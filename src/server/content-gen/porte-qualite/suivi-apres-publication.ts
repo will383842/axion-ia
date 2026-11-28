@@ -82,23 +82,26 @@ export function construireLigneSuivi(entree: {
   readonly maintenant: Date;
 }): LigneSuivi {
   const mesureLe = jourUtc(entree.maintenant);
-  if (entree.mesure === null) {
-    return {
-      url: entree.url,
-      echeance: entree.echeance,
-      mesureLe,
-      etat: "indisponible",
-      impressions: null,
-      clics: null,
-      position: null,
-    };
-  }
+  const indisponible = (): LigneSuivi => ({
+    url: entree.url,
+    echeance: entree.echeance,
+    mesureLe,
+    etat: "indisponible",
+    impressions: null,
+    clics: null,
+    position: null,
+  });
+  if (entree.mesure === null) return indisponible();
+  const impressions = compteur(entree.mesure.impressions);
+  // Mesure présente mais sans impressions : rien n'a été mesuré. On ne fabrique
+  // ni ligne « ok » ni zéro.
+  if (impressions === null) return indisponible();
   return {
     url: entree.url,
     echeance: entree.echeance,
     mesureLe,
     etat: "ok",
-    impressions: compteur(entree.mesure.impressions),
+    impressions,
     clics: compteur(entree.mesure.clics),
     position: position(entree.mesure.position),
   };

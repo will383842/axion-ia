@@ -114,6 +114,46 @@ describe("tâche après publication : suivi J+28 / J+90", () => {
     expect(dp.marquer).not.toHaveBeenCalledWith(expect.stringContaining("suivi-"));
   });
 
+  it("une mesure présente mais vide est non évaluée : aucune ligne, aucune clé marquée", async () => {
+    const { dp, lignes, signalements } = deps({
+      lireMesure: vi.fn(async () => ({ impressions: null, clics: null, position: null })),
+    });
+    const b = await tacheApresPublication([contenu()], dp, env);
+    expect(b).toMatchObject({ lignes: 0, signalements: 0, nonEvalues: 2 });
+    expect(lignes).toHaveLength(0);
+    expect(dp.ecrireLigne).not.toHaveBeenCalled();
+    expect(dp.marquer).not.toHaveBeenCalledWith(expect.stringContaining("suivi-"));
+    expect(signalements).toHaveLength(0);
+  });
+
+  it("un signalement J+90 en échec laisse l'échéance non marquée, à retenter", async () => {
+    const { dp } = deps({
+      signaler: vi.fn(async () => {
+        throw new Error("signalement indisponible");
+      }),
+    });
+    const b = await tacheApresPublication([contenu()], dp, env);
+    expect(b.nonEvalues).toBe(1);
+    expect(dp.marquer).toHaveBeenCalledWith(`suivi-j28:${contenu().url}`);
+    expect(dp.marquer).not.toHaveBeenCalledWith(`suivi-j90:${contenu().url}`);
+  });
+
+  it("une exception sur un contenu n'empêche pas de traiter le suivant", async () => {
+    const premier = contenu({ id: "c1", url: "https://axion-ia.com/fr/blog/un" });
+    const second = contenu({ id: "c2", url: "https://axion-ia.com/fr/blog/deux" });
+    const ecrireLigne = vi.fn(async (ligne: LigneSuivi) => {
+      if (ligne.url === premier.url) throw new Error("écriture impossible");
+    });
+    const { dp } = deps({ ecrireLigne });
+    const b = await tacheApresPublication([premier, second], dp, env);
+    expect(b.nonEvalues).toBe(1);
+    expect(b.lignes).toBe(2); // J+28 et J+90 du second contenu
+    expect(ecrireLigne).toHaveBeenCalledWith(
+      expect.objectContaining({ url: second.url, echeance: "j90" }),
+    );
+    expect(dp.marquer).toHaveBeenCalledWith(`suivi-j90:${second.url}`);
+  });
+
   it("une erreur de lecture est traitée comme indisponible, sans lever", async () => {
     const { dp } = deps({
       lireMesure: vi.fn(async () => {
@@ -182,5 +222,15 @@ describe("tâche après publication : maillage entrant (B13)", () => {
     const { dp } = deps();
     await tacheApresPublication([contenu({ publieLe: ilYA(3) })], dp, env);
     expect(dp.lireSourcesMaillage).not.toHaveBeenCalled();
+  });
+
+  it("le corpus est lu une seule fois pour plusieurs contenus dus", async () => {
+    const { dp } = deps();
+    const contenus = [
+      contenu({ id: "c1", url: "https://axion-ia.com/fr/blog/un", publieLe: ilYA(10) }),
+      contenu({ id: "c2", url: "https://axion-ia.com/fr/blog/deux", publieLe: ilYA(10) }),
+    ];
+    await tacheApresPublication(contenus, dp, env);
+    expect(dp.lireSourcesMaillage).toHaveBeenCalledTimes(1);
   });
 });

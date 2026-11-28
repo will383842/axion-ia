@@ -74,11 +74,17 @@ export function cheminDeContenu(
 ): string | null {
   const direct = cheminInterne(url, hotes);
   if (direct !== null) return direct;
-  // « fr/blog/x » sans slash initial : reste un chemin du site, pas une URL externe.
-  if (/^[a-z0-9]/i.test(url) && !/^[a-z][a-z0-9+.-]*:/i.test(url)) {
-    return cheminInterne(`/${url}`, hotes);
+  const h = url.trim();
+  // URL sans schéma (« axion-ia.com/fr/blog/x ») : l'hôte doit rester interne.
+  if (!/^[a-z0-9]/i.test(h) || /^[a-z][a-z0-9+.-]*:/i.test(h) || h.startsWith("//")) return null;
+  const barre = h.indexOf("/");
+  const premier = (barre === -1 ? h : h.slice(0, barre)).toLowerCase();
+  if (premier.includes(".")) {
+    if (!hotes.some((hote) => hote.toLowerCase() === premier)) return null;
+    return cheminInterne(barre === -1 ? "/" : h.slice(barre), hotes);
   }
-  return null;
+  // « fr/blog/x » sans slash initial : reste un chemin du site, pas une URL externe.
+  return cheminInterne(`/${h}`, hotes);
 }
 
 /**
@@ -97,7 +103,7 @@ export function evaluerLiensEntrants(entree: {
   const pages = new Set<string>();
   for (const source of entree.sources) {
     // Une page ne se cite pas elle-même : ce n'est pas un lien entrant.
-    if (source.id === entree.cible || cheminDeContenu(source.url, hotes) === cible) continue;
+    if (cheminDeContenu(source.url, hotes) === cible) continue;
     const pointe = liens(nettoyer(source.corpsHtml)).some(
       (lien) => cheminInterne(lien.href, hotes) === cible,
     );

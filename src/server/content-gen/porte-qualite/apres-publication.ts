@@ -94,68 +94,92 @@ export async function tacheApresPublication(
   let signalements = 0;
   let nonEvalues = 0;
 
+  // Corpus lu au plus une fois, et seulement si un maillage est réellement dû.
+  let corpusCharge = false;
+  let sourcesMaillage: ReadonlyArray<PageSourceMaillage> | null = null;
+  const chargerSourcesMaillage = async (): Promise<ReadonlyArray<PageSourceMaillage> | null> => {
+    if (!corpusCharge) {
+      corpusCharge = true;
+      sourcesMaillage = await deps.lireSourcesMaillage().catch(() => null);
+    }
+    return sourcesMaillage;
+  };
+
   for (const contenu of contenus) {
-    // ── Maillage entrant à J+7 (B13) ────────────────────────────────────────────────
-    const age = joursDepuisPublication(contenu.publieLe, maintenant);
-    if (
-      contenu.indexable !== false &&
-      Number.isFinite(age) &&
-      age >= JOURS_MAILLAGE_ENTRANT &&
-      !(await deps.dejaFait(CLE_MAILLAGE(contenu.url)))
-    ) {
-      const sources = await deps.lireSourcesMaillage().catch(() => null);
-      if (sources === null) {
-        nonEvalues += 1;
-      } else {
-        const comptage = evaluerLiensEntrants({ cible: contenu.url, sources });
-        if (comptage === null) {
+    // Une erreur sur un contenu (lecture, écriture, signalement) ne doit ni arrêter
+    // les contenus suivants ni faire croire que ce contenu a été évalué.
+    try {
+      // ── Maillage entrant à J+7 (B13) ──────────────────────────────────────────────
+      const age = joursDepuisPublication(contenu.publieLe, maintenant);
+      if (
+        contenu.indexable !== false &&
+        Number.isFinite(age) &&
+        age >= JOURS_MAILLAGE_ENTRANT &&
+        !(await deps.dejaFait(CLE_MAILLAGE(contenu.url)))
+      ) {
+        const sources = await chargerSourcesMaillage();
+        if (sources === null) {
           nonEvalues += 1;
         } else {
-          const evaluation = evaluerMaillageApresPublication({
-            cible: contenu.url,
-            publieLe: contenu.publieLe,
+          const comptage = evaluerLiensEntrants({ cible: contenu.url, sources });
+          if (comptage === null) {
+            nonEvalues += 1;
+          } else {
+            const evaluation = evaluerMaillageApresPublication({
+              cible: contenu.url,
+              publieLe: contenu.publieLe,
+              maintenant,
+              liensEntrants: comptage,
+            });
+            // Signaler AVANT de marquer : un signalement en échec sera retenté.
+            if (evaluation.signalement !== null) {
+              await deps.signaler(evaluation.signalement);
+              signalements += 1;
+            }
+            await deps.marquer(CLE_MAILLAGE(contenu.url));
+          }
+        }
+      }
+
+      // ── Suivi J+28 et J+90 ────────────────────────────────────────────────────────
+      const dues = echeancesSuiviDues(contenu.publieLe, new Set(), maintenant);
+      for (const echeance of dues) {
+        const cle = CLE_SUIVI(contenu.url, echeance);
+        if (await deps.dejaFait(cle)) continue;
+        const mesure = await deps.lireMesure(contenu.url, echeance).catch(() => null);
+        const ligne = construireLigneSuivi({
+          url: contenu.url,
+          echeance,
+          mesure,
+          maintenant,
+        });
+        // Source indisponible ou mesure vide : non évalué, jamais 0 ; aucune ligne,
+        // aucune clé marquée, on retentera au prochain passage.
+        if (ligne.etat !== "ok") {
+          nonEvalues += 1;
+          continue;
+        }
+        await deps.ecrireLigne(ligne);
+        lignes += 1;
+
+        // Élagage : seulement une mesure J+90 réellement à 0. Le signalement est
+        // informatif ; la page n'est ni supprimée, ni fusionnée, ni désindexée.
+        // Signaler AVANT de marquer : un signalement en échec sera retenté.
+        if (zeroImpressionJ90(ligne)) {
+          const rapport = signalementsElagage(
+            [pageElagage(contenu, ligne.impressions)],
             maintenant,
-            liensEntrants: comptage,
-          });
-          if (evaluation.signalement !== null) {
-            await deps.signaler(evaluation.signalement);
+          );
+          for (const signalement of rapport.signalements) {
+            await deps.signaler(signalement);
             signalements += 1;
           }
-          await deps.marquer(CLE_MAILLAGE(contenu.url));
         }
+        await deps.marquer(cle);
       }
-    }
-
-    // ── Suivi J+28 et J+90 ──────────────────────────────────────────────────────────
-    const dues = echeancesSuiviDues(contenu.publieLe, new Set(), maintenant);
-    for (const echeance of dues) {
-      const cle = CLE_SUIVI(contenu.url, echeance);
-      if (await deps.dejaFait(cle)) continue;
-      const mesure = await deps.lireMesure(contenu.url, echeance).catch(() => null);
-      if (mesure === null) {
-        // Source indisponible : non évalué, jamais 0 ; on retentera au prochain passage.
-        nonEvalues += 1;
-        continue;
-      }
-      const ligne = construireLigneSuivi({
-        url: contenu.url,
-        echeance,
-        mesure,
-        maintenant,
-      });
-      await deps.ecrireLigne(ligne);
-      await deps.marquer(cle);
-      lignes += 1;
-
-      // Élagage : seulement une mesure J+90 réellement à 0. Le signalement est
-      // informatif ; la page n'est ni supprimée, ni fusionnée, ni désindexée.
-      if (zeroImpressionJ90(ligne) && ligne.impressions !== null) {
-        const rapport = signalementsElagage([pageElagage(contenu, ligne.impressions)], maintenant);
-        for (const signalement of rapport.signalements) {
-          await deps.signaler(signalement);
-          signalements += 1;
-        }
-      }
+    } catch {
+      // Une exception sur ce contenu : non évalué, mais les suivants sont traités.
+      nonEvalues += 1;
     }
   }
 

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   JOURS_MAILLAGE_ENTRANT,
   LIENS_ENTRANTS_MIN,
+  cheminDeContenu,
   evaluerLiensEntrants,
   evaluerMaillageApresPublication,
   joursDepuisPublication,
@@ -59,6 +60,11 @@ describe("comptage des liens entrants", () => {
       sources: [source("a", lienVers("/fr/blog/cible")("bon"))],
     });
     expect(r?.nombre).toBe(1);
+  });
+
+  it("accepte une URL sans schéma (« axion-ia.com/fr/blog/x »)", () => {
+    expect(cheminDeContenu("axion-ia.com/fr/blog/cible")).toBe("/fr/blog/cible");
+    expect(cheminDeContenu("www.axion-ia.com/fr/blog/cible/")).toBe("/fr/blog/cible");
   });
 
   it("une cible hors du site est non évaluée (null)", () => {

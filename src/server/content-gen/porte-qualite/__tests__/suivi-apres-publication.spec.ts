@@ -73,6 +73,19 @@ describe("construireLigneSuivi", () => {
     expect(l.position).toBeNull();
   });
 
+  it("une mesure présente mais sans impressions reste « indisponible », jamais ok", () => {
+    const l = construireLigneSuivi({
+      url: "https://axion-ia.com/fr/blog/a",
+      echeance: "j28",
+      mesure: { impressions: null, clics: null, position: null },
+      maintenant,
+    });
+    expect(l.etat).toBe("indisponible");
+    expect(l.impressions).toBeNull();
+    expect(l.clics).toBeNull();
+    expect(l.position).toBeNull();
+  });
+
   it("une valeur aberrante devient null, sans inventer un nombre", () => {
     const l = construireLigneSuivi({
       url: "https://axion-ia.com/fr/blog/a",
