@@ -1,6 +1,6 @@
-// use-client: filtre instantané (recherche texte + tri) de la liste d'articles d'une catégorie.
 // C'est le SEUL composant client des pages de catégorie — les cartes qu'il rend
 // (`BlogArticleCard`) n'ont aucun état propre et restent sans JS dédié.
+// use-client: filtre instantané (recherche texte + tri) de la liste d'articles d'une catégorie.
 "use client";
 
 import { useMemo, useState } from "react";
