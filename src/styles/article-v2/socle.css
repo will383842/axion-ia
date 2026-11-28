@@ -189,8 +189,12 @@ body:has([data-gabarit]) {
 }
 /* Longueur de ligne lisible à TOUTES les largeurs (tablette comprise : 84 caractères mesurés à 768 px
    avant cette règle). Sur téléphone la colonne est plus étroite que le plafond : aucun effet. */
-[data-gabarit] :is(.corps-html, .prose > section) > :is(p, ul, ol, blockquote) {
+[data-gabarit] .prose > section > :is(p, ul, ol, blockquote) {
   max-width: 35em;
+}
+/* Corps HTML : la même colonne que sur ordinateur (--largeur-lecture), appliquée dès la tablette */
+[data-gabarit] .corps-html > :is(p, ul, ol, blockquote) {
+  max-width: var(--largeur-lecture);
 }
 /* Colonne de TEXTE étroite (≈ 70 caractères par ligne) ; tableaux, schémas et figures gardent toute la largeur */
 @media (min-width: 1024px) {

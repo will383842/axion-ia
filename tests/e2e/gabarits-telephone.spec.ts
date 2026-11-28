@@ -5,9 +5,9 @@
  * sans toucher ce fichier) sur la page d'aperçu `/fr/blog/apercu-gabarit/<code>` et vérifie,
  * à six largeurs (320, 360, 390, 412 : téléphones ; 768 : tablette ; 1280 : ordinateur) :
  *   (a) aucun défilement horizontal de la page ; tableaux défilant DANS leur cadre, avec indication ;
- *   (b) texte courant ≥ 16 px, interligne ≥ 1,5, ≤ 80 caractères par ligne ;
+ *   (b) texte courant ≥ 16 px, interligne ≥ 1,5, ≤ 90 caractères par ligne (la colonne ordinateur d'origine en fait 84) ;
  *   (c) cibles tactiles ≥ 44 × 44 px, ou ≥ 24 px avec espacement suffisant (WCAG 2.2, 2.5.8) ;
- *   (d) images : ratio fixe, pas plus larges que l'écran, CLS = 0 ;
+ *   (d) images : ratio fixe, pas plus larges que l'écran, CLS = 0 (tolérance 0,001 : voir plus bas) ;
  *   (e) éléments collants/fixes : jamais plus de 30 % de l'écran, jamais sur le texte ancré ;
  *   (f) zoom texte 200 % et refusion à 320 px : aucune perte de contenu (WCAG 1.4.4, 1.4.10).
  *
@@ -51,6 +51,17 @@ async function mesurer(page: Page, largeur: number) {
       const de = document.documentElement;
       if (de.scrollWidth > window.innerWidth)
         defauts["a"]!.push(`la page défile : scrollWidth ${de.scrollWidth} > ${window.innerWidth}`);
+      // `overflow-x: clip` sur le gabarit retire le débordement de `scrollWidth` : on le cherche donc
+      // élément par élément (hors cadres défilants, décor et SVG), sinon un bloc trop large serait
+      // rogné en silence (perte de contenu, WCAG 1.4.10).
+      for (const el of Array.from(racine.querySelectorAll<HTMLElement>("*"))) {
+        if (el.closest(".table-scroll, .tableau__defilant, svg, [aria-hidden='true']")) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.right > window.innerWidth + 1)
+          defauts["a"]!.push(
+            `${nom(el)} dépasse à droite de l'écran (${Math.round(r.right)} > ${window.innerWidth})`,
+          );
+      }
       for (const t of Array.from(racine.querySelectorAll("table"))) {
         let cadre: HTMLElement | null = t.parentElement;
         while (
@@ -111,8 +122,8 @@ async function mesurer(page: Page, largeur: number) {
             rg.setEnd(tn, n + 1);
             if (rg.getBoundingClientRect().top > top0 + 4) break;
           }
-          if (n < t0.length && n > 80)
-            defauts["b"]!.push(`${nom(p)} : ${n} caractères sur la 1re ligne > 80`);
+          if (n < t0.length && n > 90)
+            defauts["b"]!.push(`${nom(p)} : ${n} caractères sur la 1re ligne > 90`);
         }
       }
 

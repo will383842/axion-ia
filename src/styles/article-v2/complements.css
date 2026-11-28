@@ -117,6 +117,7 @@
   line-height: 1.5;
 }
 [data-gabarit] .table-scroll :is(th, td) {
+  overflow-wrap: break-word; /* pas `anywhere` hérité du corps : un mot ne se coupe qu'en dernier recours */
   padding: 0.7rem 0.85rem;
   text-align: left;
   vertical-align: top;
@@ -174,6 +175,11 @@
 }
 [data-gabarit] [data-aeo="ai-disclosure"] {
   padding-inline: min(1.5rem, 5vw);
+}
+@media (min-width: 640px) {
+  [data-gabarit] [data-aeo="ai-disclosure"] {
+    padding-inline: 1.75rem; /* valeur d'origine (sm:px-7) */
+  }
 }
 [data-gabarit] [data-aeo="ai-disclosure"] div,
 [data-gabarit] form,

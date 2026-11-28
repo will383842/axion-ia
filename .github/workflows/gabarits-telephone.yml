@@ -19,6 +19,10 @@ on:
       - "src/styles/article-v2/**"
       - "src/app/*/blog/apercu-gabarit/**"
       - "src/server/**/blog/gabarits.ts"
+      - "src/server/**/blog/transformations.ts"
+      - "src/lib/blog/**"
+      - "src/components/marketing/AiContentDisclaimer.tsx"
+      - "playwright.config.ts"
       - "tests/e2e/gabarits-telephone.spec.ts"
       - ".github/workflows/gabarits-telephone.yml"
   workflow_dispatch:
@@ -73,7 +77,7 @@ jobs:
         run: tail -100 /tmp/next-dev.log || true
       - name: Captures 360 et 1280 px
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: captures-gabarits-telephone
           path: docs/captures-mobile/*.jpg
@@ -81,7 +85,7 @@ jobs:
           retention-days: 30
       - name: Rapport Playwright
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-gabarits-telephone
           path: playwright-report
