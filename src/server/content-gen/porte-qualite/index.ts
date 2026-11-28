@@ -85,10 +85,7 @@ export type {
   RapportElagage,
   SignalementElagage,
 } from "./elagage";
-export {
-  DRAPEAU_SUIVI_PORTE,
-  suiviApresPublicationActif,
-} from "./interrupteur";
+export { DRAPEAU_SUIVI_PORTE, suiviApresPublicationActif } from "./interrupteur";
 export {
   ECHEANCES_SUIVI,
   ajouterJours,
