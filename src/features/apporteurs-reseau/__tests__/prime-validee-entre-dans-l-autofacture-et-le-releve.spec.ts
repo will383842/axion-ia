@@ -1,4 +1,4 @@
-// PR J (#2464) : de bout en bout, sur données simulées. La prime validée par `validerPrime` devient
+// PR J (fiche 2464) : de bout en bout, sur données simulées. La prime validée par `validerPrime` devient
 // une commission `prime_challenge` qui part dans l'autofacture (ligne distincte, TVA figée) et que
 // le relevé mensuel reprend (« Prime exceptionnelle », règle `prime_challenge`). Aucune donnée réelle.
 import { beforeEach, describe, expect, it, vi } from "vitest";

@@ -1,4 +1,4 @@
-// PR J (#2464) : valider une prime de challenge en un clic. Une prime `a_valider` devient
+// PR J (fiche 2464) : valider une prime de challenge en un clic. Une prime `a_valider` devient
 // `validee` et une `CommissionApporteur` `prime_challenge` est créée dans la même transaction ;
 // deux clics n'en créent qu'une ; registre muet, recompte sous le seuil, litige et rôle `admin`
 // refusent. Données FICTIVES (aucun nom d'apporteur réel).

@@ -1,4 +1,4 @@
-// PR J (#2464) : la liste des primes de la console est triée par NOM d'apporteur, jamais par
+// PR J (fiche 2464) : la liste des primes de la console est triée par NOM d'apporteur, jamais par
 // nombre de journées, et n'affiche aucun rang, aucune médaille, aucun « top ». Données FICTIVES.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";

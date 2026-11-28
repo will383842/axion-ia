@@ -1,4 +1,4 @@
-// Challenges d'apporteurs — validation d'un clic de la console (lot J, #2464).
+// Challenges d'apporteurs — validation d'un clic de la console (lot J, fiche 2464).
 //
 // Valider une prime la transforme en une `CommissionApporteur` ordinaire (`prime_challenge`) :
 // c'est de l'argent qui SORT vers l'apporteur, donc le rôle le plus élevé seul (`valider_prime`),

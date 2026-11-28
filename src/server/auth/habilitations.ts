@@ -135,7 +135,7 @@ export type ActeEngageant =
    */
   | "valider_changement_iban"
   /**
-   * Valider une prime de challenge d'apporteur (lot J, #2464) : transformer la prime constatée
+   * Valider une prime de challenge d'apporteur (lot J, fiche 2464) : transformer la prime constatée
    * (`ChallengePrime`) en une commission `prime_challenge` qui part vers l'apporteur.
    *
    * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL, comme `valider_changement_iban`.
