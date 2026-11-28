@@ -85,17 +85,17 @@ const { ArticleGabarit } = await import("@/components/article-v2/ArticleGabarit"
 
 const CORPS_GUIDE = [
   '<h2 id="de-quoi-avez-vous-besoin-avant-de-commencer">De quoi avez-vous besoin avant de commencer ?</h2>',
-  '<ul><li><strong>Un compte</strong> ouvert</li><li><strong>Un outil</strong> validé</li></ul>',
+  "<ul><li><strong>Un compte</strong> ouvert</li><li><strong>Un outil</strong> validé</li></ul>",
   '<h2 id="etape-1-enregistrer">Étape 1 : Enregistrer la réunion (≈ 5 min)</h2>',
-  '<p>Première étape.</p>',
+  "<p>Première étape.</p>",
   '<aside class="callout callout-warning"><p class="callout-label">Attention</p><p>Ne pas faire.</p></aside>',
   '<h2 id="etape-2-transcrire">Étape 2 : Faire transcrire</h2>',
-  '<p>Deuxième étape.</p>',
+  "<p>Deuxième étape.</p>",
   '<aside class="callout callout-info"><p class="callout-label">À savoir</p><p>Bien faire.</p></aside>',
   '<h2 id="vous-avez-termine-si">Vous avez terminé si…</h2>',
-  '<ul><li>Point un.</li><li>Point deux.</li></ul>',
+  "<ul><li>Point un.</li><li>Point deux.</li></ul>",
   '<h2 id="combien-de-temps-prevoir">Combien de temps prévoir ?</h2>',
-  '<p>Environ 1 heure la première fois.</p>',
+  "<p>Environ 1 heure la première fois.</p>",
 ].join("");
 
 function props(surcharge: Partial<ArticleGabaritProps> = {}): ArticleGabaritProps {
@@ -122,7 +122,11 @@ function props(surcharge: Partial<ArticleGabaritProps> = {}): ArticleGabaritProp
     html: CORPS_GUIDE,
     blocs: null,
     tocItems: [
-      { anchor: "etape-1-enregistrer", title: "Étape 1 : Enregistrer la réunion (≈ 5 min)", level: 2 },
+      {
+        anchor: "etape-1-enregistrer",
+        title: "Étape 1 : Enregistrer la réunion (≈ 5 min)",
+        level: 2,
+      },
       { anchor: "etape-2-transcrire", title: "Étape 2 : Faire transcrire", level: 2 },
     ],
     pageUrl: "https://example.test/fr/blog/compte-rendu-reunion-ia",
@@ -157,26 +161,38 @@ describe("GabaritGuide", () => {
 
   it("numérote les étapes : pastille, « Étape n sur N », jauge, ancres intactes", () => {
     const h = rendre(props());
-    expect(h).toContain('class="etape" style="--n: 1; --total: 2" aria-labelledby="etape-1-enregistrer"');
+    expect(h).toContain(
+      'class="etape" style="--n: 1; --total: 2" aria-labelledby="etape-1-enregistrer"',
+    );
     expect(h).toContain('<span class="etape__num" aria-hidden="true">1</span>');
     expect(h).toContain("Étape 1 sur 2");
     expect(h).toContain('<span class="etape__duree">≈ 5 min</span>');
     expect(h).toContain('<div class="etape__jauge" aria-hidden="true"></div>');
-    expect(h).toContain('<h2 id="etape-1-enregistrer">Étape 1 : Enregistrer la réunion (≈ 5 min)</h2>');
+    expect(h).toContain(
+      '<h2 id="etape-1-enregistrer">Étape 1 : Enregistrer la réunion (≈ 5 min)</h2>',
+    );
     expect(h).toContain('class="etape etape--derniere"');
   });
 
   it("rend la check-list « Avant de commencer » tirée du corps", () => {
     const h = rendre(props());
     expect(h).toContain('<div class="avant">');
-    expect(h).toContain('<ul class="cases"><li><span><strong>Un compte</strong> ouvert</span></li><li><span><strong>Un outil</strong> validé</span></li></ul>');
+    expect(h).toContain(
+      '<ul class="cases"><li><span><strong>Un compte</strong> ouvert</span></li><li><span><strong>Un outil</strong> validé</span></li></ul>',
+    );
   });
 
   it("rend le récapitulatif final en check-list cochée", () => {
     const h = rendre(props());
-    expect(h).toContain('class="resume" aria-labelledby="vous-avez-termine-si" data-aeo="key-point"');
-    expect(h).toContain('<h2 class="resume__titre" id="vous-avez-termine-si">Vous avez terminé <em>si…</em></h2>');
-    expect(h).toContain('<ul class="checklist"><li><span>Point un.</span></li><li><span>Point deux.</span></li></ul>');
+    expect(h).toContain(
+      'class="resume" aria-labelledby="vous-avez-termine-si" data-aeo="key-point"',
+    );
+    expect(h).toContain(
+      '<h2 class="resume__titre" id="vous-avez-termine-si">Vous avez terminé <em>si…</em></h2>',
+    );
+    expect(h).toContain(
+      '<ul class="checklist"><li><span>Point un.</span></li><li><span>Point deux.</span></li></ul>',
+    );
   });
 
   it("relit les encadrés du corps en « Attention » et « À savoir »", () => {
@@ -192,7 +208,11 @@ describe("GabaritGuide", () => {
     expect(h).toContain('class="guide-temps"');
     expect(h).toContain("Temps estimé");
     expect(h).toContain("1 heure");
-    const sans = rendre(props({ html: '<h2 id="e1">Étape 1 : Un</h2><p>A</p><h2 id="e2">Étape 2 : Deux</h2><p>B</p>' }));
+    const sans = rendre(
+      props({
+        html: '<h2 id="e1">Étape 1 : Un</h2><p>A</p><h2 id="e2">Étape 2 : Deux</h2><p>B</p>',
+      }),
+    );
     expect(sans).not.toContain('class="guide-temps"');
   });
 
