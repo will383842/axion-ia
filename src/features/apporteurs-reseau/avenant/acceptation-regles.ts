@@ -48,8 +48,15 @@ export interface PreuveAvenant {
   navigateur: string | null;
   /** Instant de l'acceptation, ISO 8601 (UTC). */
   accepteAt: string;
-  /** SHA-256 du texte de l'avenant accepté. */
+  /** SHA-256 du MODÈLE d'avenant stocké en base (`ApporteurAvenant.texteAvenant`). */
   texteAvenantSha256: string;
+  /**
+   * Le texte de l'avenant REMPLI au nom de l'apporteur (date d'acceptation incluse), figé au
+   * moment du clic. Il est conservé dans la preuve JSON : aucune colonne supplémentaire.
+   */
+  texteRempli: string;
+  /** SHA-256 du `texteRempli` ci-dessus, distinct de l'empreinte du modèle. */
+  texteRempliSha256: string;
   /** SHA-256 du texte de la version du contrat acceptée (2.8). */
   texteContratSha256: string;
   /** Version que l'apporteur quitte (celle qu'il a signée). */

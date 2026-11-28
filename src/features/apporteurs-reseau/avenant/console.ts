@@ -22,6 +22,7 @@ import {
   AvenantErreur,
   STATUTS_ACTIFS,
   avenantActif,
+  changerStatut,
   creerProposition,
   type StatutAvenant,
 } from "./depot";
@@ -206,8 +207,21 @@ export async function lireEligiblesAvenant(): Promise<
     orderBy: [{ creeAt: "asc" }, { id: "asc" }],
     select: { ...CHAMPS_APPORTEUR, id: true },
   });
+  if (lignes.length === 0) return [];
+  // « Proposer à tous » ne doit pas reproposer un avenant déjà EN COURS : un apporteur qui a
+  // déjà une ligne active (proposé, accepté ou enregistré) est exclu de l'aperçu. La table
+  // `apporteur_avenants` n'a pas de relation Prisma (pas de clé étrangère) : on lit à part.
+  const dejaActifs = await prisma.apporteurAvenant.findMany({
+    where: {
+      apporteurId: { in: lignes.map((l) => l.id) },
+      statut: { in: [...STATUTS_ACTIFS] },
+    },
+    select: { apporteurId: true },
+  });
+  const aExclure = new Set(dejaActifs.map((l) => l.apporteurId));
   const sorties: Array<{ id: string; nom: string; versionSignee: string }> = [];
   for (const l of lignes) {
+    if (aExclure.has(l.id)) continue;
     if (!estEligibleAvenant(l)) continue;
     sorties.push({
       id: l.id,
@@ -246,7 +260,6 @@ async function envoyerEmailAvenant(
   a: ApporteurAvenantLu,
   gabarit: GabaritAvenant,
   extra: Record<string, unknown> = {},
-  jobId?: string,
 ) {
   const lien = urlDossier(a.id, a.versionLien);
   const version = versionSignee(a.signatureApporteur);
@@ -265,7 +278,6 @@ async function envoyerEmailAvenant(
     destinataire: decryptPii(a.email) ?? "",
     entityType: "ApporteurReseau",
     entityId: a.id,
-    ...(jobId ? { jobId } : {}),
     payload,
   });
 }
@@ -365,32 +377,22 @@ export async function enregistrerAcceptationAvenant(
   const ligne = await avenantActif(apporteurId);
   if (!ligne || ligne.statut !== "accepte")
     return { ok: false, message: "Aucune acceptation à enregistrer." };
-  // Article 6 : la date d'effet est le jour de la NOTIFICATION par e-mail. La ligne est donc
-  // d'abord RÉSERVÉE par une écriture conditionnelle : un double clic ne peut pas produire
-  // deux notifications (la seconde écriture ne touche plus aucune ligne). Si l'e-mail ne part
-  // pas, la réservation est annulée pour que rien ne reste enregistré sans preuve.
-  const reservation = await prisma.apporteurAvenant.updateMany({
-    where: { id: ligne.id, statut: "accepte", enregistreAt: null },
-    data: { statut: "enregistre", enregistreAt: maintenant },
+  // Article 6 : la date d'effet est le jour de la NOTIFICATION par e-mail. Tant que cet e-mail
+  // n'est pas parti, rien n'est enregistré : sinon la date d'effet serait posée sans preuve.
+  const r = await envoyerEmailAvenant(a, "apporteur-avenant-enregistre", {
+    dateEffet: dateEffetEnToutesLettres(maintenant),
   });
-  if (reservation.count === 0) {
-    return { ok: false, message: "Acceptation déjà enregistrée." };
-  }
-  const r = await envoyerEmailAvenant(
-    a,
-    "apporteur-avenant-enregistre",
-    { dateEffet: dateEffetEnToutesLettres(maintenant) },
-    `apporteur-avenant-enregistre-${ligne.id}`,
-  );
   if (r !== "envoye" && r !== "en-validation") {
-    await prisma.apporteurAvenant.updateMany({
-      where: { id: ligne.id, statut: "enregistre", enregistreAt: maintenant },
-      data: { statut: "accepte", enregistreAt: null },
-    });
     return {
       ok: false,
       message: `Acceptation NON enregistrée : la notification par e-mail n'a pas pu partir (${r}). Réessayez.`,
     };
+  }
+  try {
+    await changerStatut(ligne.id, "enregistre", { enregistreAt: maintenant });
+  } catch (err) {
+    if (err instanceof AvenantErreur) return { ok: false, message: err.message };
+    throw err;
   }
   return { ok: true, message: "Acceptation enregistrée." };
 }

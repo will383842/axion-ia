@@ -296,56 +296,31 @@ describe("relancer l'avenant", () => {
 describe("enregistrer l'acceptation", () => {
   it("accepte → enregistre, date d'effet fixée, e-mail « acceptation enregistrée »", async () => {
     h.apporteur = apporteurEligible();
-    h.ligneActive = { id: "L1", statut: "accepte", enregistreAt: null };
+    h.ligneActive = { id: "L1", statut: "accepte" };
     const maintenant = new Date("2026-11-28T10:00:00Z");
     const r = await enregistrerAcceptationAvenant(ID, maintenant);
     expect(r).toMatchObject({ ok: true });
-    expect(h.updateMany).toHaveBeenCalledWith({
-      where: { id: "L1", statut: "accepte", enregistreAt: null },
-      data: { statut: "enregistre", enregistreAt: maintenant },
-    });
+    expect(h.changerStatut).toHaveBeenCalledWith("L1", "enregistre", { enregistreAt: maintenant });
     const e = h.envoyer.mock.calls[0]![0];
     expect(e.gabarit).toBe("apporteur-avenant-enregistre");
-    expect(e.jobId).toBe("apporteur-avenant-enregistre-L1");
     expect(e.payload.dateEffet).toBe(dateEffetEnToutesLettres(maintenant));
   });
 
-  it("double clic : un seul e-mail, la seconde demande répond « déjà enregistré »", async () => {
+  it("si la notification par e-mail échoue, ne pose pas la date d'effet et renvoie ok:false", async () => {
     h.apporteur = apporteurEligible();
-    h.ligneActive = { id: "L1", statut: "accepte", enregistreAt: null };
-    h.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
-    const maintenant = new Date("2026-11-28T10:00:00Z");
-    const [premier, second] = await Promise.all([
-      enregistrerAcceptationAvenant(ID, maintenant),
-      enregistrerAcceptationAvenant(ID, maintenant),
-    ]);
-    expect(premier.ok).toBe(true);
-    expect(second.ok).toBe(false);
-    expect((second as { message: string }).message).toMatch(/déjà enregistrée/i);
-    expect(h.envoyer).toHaveBeenCalledTimes(1);
-  });
-
-  it("si la notification par e-mail échoue, annule la réservation et renvoie ok:false", async () => {
-    h.apporteur = apporteurEligible();
-    h.ligneActive = { id: "L1", statut: "accepte", enregistreAt: null };
+    h.ligneActive = { id: "L1", statut: "accepte" };
     h.envoyer.mockResolvedValue("indisponible");
-    const maintenant = new Date("2026-11-28T10:00:00Z");
-    const r = await enregistrerAcceptationAvenant(ID, maintenant);
+    const r = await enregistrerAcceptationAvenant(ID, new Date("2026-11-28T10:00:00Z"));
     expect(r.ok).toBe(false);
     expect((r as { message: string }).message).toMatch(/notification par e-mail/i);
-    expect(h.updateMany).toHaveBeenCalledTimes(2);
-    expect(h.updateMany).toHaveBeenLastCalledWith({
-      where: { id: "L1", statut: "enregistre", enregistreAt: maintenant },
-      data: { statut: "accepte", enregistreAt: null },
-    });
+    expect(h.changerStatut).not.toHaveBeenCalled();
   });
 
-  it("sans ligne au statut accepte : refus, sans réserver ni envoyer", async () => {
+  it("sans ligne au statut accepte : refus", async () => {
     h.apporteur = apporteurEligible();
     h.ligneActive = { id: "L1", statut: "propose" };
     expect(await enregistrerAcceptationAvenant(ID)).toMatchObject({ ok: false });
-    expect(h.updateMany).not.toHaveBeenCalled();
-    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(h.changerStatut).not.toHaveBeenCalled();
   });
 });
 
@@ -379,6 +354,27 @@ describe("lectures de la console", () => {
     ]);
     const r = await lireEligiblesAvenant();
     expect(r.map((x) => x.id)).toEqual(["A1"]);
+  });
+
+  it("lireEligiblesAvenant exclut ceux qui ont déjà un avenant actif (proposé, accepté, enregistré)", async () => {
+    h.findManyApporteur.mockResolvedValue([
+      { ...apporteurEligible(), id: "A1" },
+      { ...apporteurEligible(), id: "A2" },
+      { ...apporteurEligible(), id: "A3" },
+    ]);
+    h.findManyAvenant.mockResolvedValue([
+      { apporteurId: "A1", statut: "propose" },
+      { apporteurId: "A2", statut: "accepte" },
+    ]);
+    const r = await lireEligiblesAvenant();
+    expect(r.map((x) => x.id)).toEqual(["A3"]);
+    // La lecture ne retient que les statuts ACTIFS de l'avenant.
+    expect(h.findManyAvenant).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ statut: { in: ["propose", "accepte", "enregistre"] } }),
+        select: { apporteurId: true },
+      }),
+    );
   });
 
   it("lireAvenantsDesApporteurs pose « à relancer » sur une proposition J+14", async () => {

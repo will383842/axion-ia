@@ -281,28 +281,24 @@ function appliquerConditionnel(texte: string, versionSignee: string): string {
 }
 
 /**
- * Les seuls champs qui peuvent rester vides : un entrepreneur individuel peut ne pas avoir
- * d'établissement distinct ni de représentant (il représente lui-même l'entreprise).
- */
-const CHAMPS_FACULTATIFS: ReadonlySet<string> = new Set([
-  "APPORTEUR_ETABLISSEMENT",
-  "APPORTEUR_REPRESENTANT",
-]);
-
-/**
  * Remplit le modèle pour UN apporteur. Lève si un `{{…}}` reste inconnu : mieux vaut ne rien
  * produire qu'un avenant où figure un champ technique.
+ *
+ * Seul `{{APPORTEUR_REPRESENTANT}}` accepte une valeur vide : un entrepreneur individuel est
+ * partie au contrat en son nom propre, sans représentant (le texte se lit alors « … SIREN X,
+ * dont l'adresse est Y, ci-après »). Tous les autres champs sont obligatoires.
  */
-export function remplirTexteAvenant2_8(valeurs: ValeursAvenant2_8): string {
-  const conditionnel = appliquerConditionnel(TEXTE_AVENANT_2_8, valeurs.versionSignee);
+export function remplirTexteAvenant2_8(
+  valeurs: ValeursAvenant2_8,
+  modele: string = TEXTE_AVENANT_2_8,
+): string {
+  const conditionnel = appliquerConditionnel(modele, valeurs.versionSignee);
   const rempli = conditionnel.replace(/\{\{([A-Z0-9_]+)\}\}/g, (_marque, cle: string) => {
     const champ = CHAMPS[cle];
     if (!champ) throw new Error(`Champ d'avenant inconnu : ${cle}`);
     const valeur = valeurs[champ];
-    if (typeof valeur !== "string") {
-      throw new Error(`Champ d'avenant vide : ${cle}`);
-    }
-    if (valeur.length === 0 && !CHAMPS_FACULTATIFS.has(cle)) {
+    const videAutorise = cle === "APPORTEUR_REPRESENTANT";
+    if (typeof valeur !== "string" || (valeur.length === 0 && !videAutorise)) {
       throw new Error(`Champ d'avenant vide : ${cle}`);
     }
     return valeur;
