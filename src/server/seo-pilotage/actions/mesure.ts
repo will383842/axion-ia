@@ -6,6 +6,10 @@
  *   même rapport sur les pages témoins (neutralise saisonnalité et mises à jour de Google).
  * - Verdict « dégradation confirmée » seulement si DEUX relevés consécutifs (J+21 puis J+28)
  *   le montrent ; sous 300 impressions avant, le verdict est « non concluant ».
+ * - Vocabulaire : « neutre », « amélioration » et « dégradation unique » sont des verdicts de
+ *   conservation (la modification est gardée, comme le « sinon : non concluant » du PLAN § 5.3) ;
+ *   seule « dégradation confirmée » peut déclencher un retour arrière, et jamais sans `retour_auto`.
+ * - Toute donnée invalide (NaN, négatif, témoins < 3) rend « non concluant », jamais un verdict.
  * - Le retour arrière automatique n'a lieu que si `retour_auto=true` (éteint par défaut).
  */
 import { createHash } from "node:crypto";
@@ -13,6 +17,8 @@ import { positionMoyenne } from "../donnees/agregats";
 
 export const PART_TEMOIN_DEFAUT = 0.2;
 export const IMPRESSIONS_MIN = 300;
+/** Une médiane sur une ou deux pages est trop fragile : en dessous, « non concluant ». */
+export const TEMOINS_MIN = 3;
 export const SEUIL_RAPPORT_DEGRADATION = 0.7;
 export const CLICS_PERDUS_MIN = 20;
 export const POSITION_DEGRADEE_MIN = 2;
@@ -61,6 +67,8 @@ export function mediane(valeurs: ReadonlyArray<number>): number | null {
 
 /** Rapport de clics après/avant ; `null` sans clic avant (rapport indéfini). */
 export function rapportClics(avant: Fenetre, apres: Fenetre): number | null {
+  const valide = (n: number) => Number.isFinite(n) && n >= 0;
+  if (!valide(avant.clics) || !valide(apres.clics)) return null; // donnée corrompue : indéfini
   return avant.clics > 0 ? apres.clics / avant.clics : null;
 }
 
@@ -77,7 +85,7 @@ export interface Effet {
 export function calculerEffet(r: Releve): Effet {
   const rapportsTemoins = r.temoins
     .map((t) => rapportClics(t.avant, t.apres))
-    .filter((x): x is number => x !== null);
+    .filter((x): x is number => x !== null && Number.isFinite(x));
   const med = mediane(rapportsTemoins);
   const rapportPage = rapportClics(r.avant, r.apres);
   const rapport = rapportPage !== null && med !== null && med > 0 ? rapportPage / med : null;
@@ -111,9 +119,13 @@ function degrade(e: Effet): boolean {
 export function verdict(releves: ReadonlyArray<Releve>): Verdict {
   const dernier = releves[releves.length - 1];
   if (!dernier) return "non_concluant";
-  if (releves.some((r) => r.avant.impressions < IMPRESSIONS_MIN)) return "non_concluant";
+  // `!(x >= seuil)` : un NaN ne passe jamais le plancher d'impressions.
+  if (releves.some((r) => !(r.avant.impressions >= IMPRESSIONS_MIN))) return "non_concluant";
   const effets = releves.map(calculerEffet);
-  if (effets.some((e) => e.rapport === null)) return "non_concluant";
+  if (effets.some((e) => e.rapport === null || !Number.isFinite(e.rapport))) {
+    return "non_concluant";
+  }
+  if (effets.some((e) => e.temoinsUtilises < TEMOINS_MIN)) return "non_concluant";
   const deux = effets.slice(-2);
   if (deux.length === 2 && deux.every(degrade)) return "degradation_confirmee";
   const e = effets[effets.length - 1]!;

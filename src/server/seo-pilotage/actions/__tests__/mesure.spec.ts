@@ -86,6 +86,46 @@ describe("verdict", () => {
   });
 });
 
+describe("données invalides et cas limites", () => {
+  const ok = f(100, 1000, 5);
+  it("NaN sur les impressions avant : non concluant", () => {
+    const r = releve(f(100, Number.NaN, 5), f(150, 1200, 4));
+    expect(verdict([r, r])).toBe("non_concluant");
+  });
+  it("NaN ou clics négatifs après : non concluant, jamais une dégradation", () => {
+    for (const apres of [
+      { ...ok, clics: Number.NaN },
+      { ...ok, clics: -50 },
+    ]) {
+      const r = releve(ok, apres);
+      expect(verdict([r, r])).toBe("non_concluant");
+    }
+  });
+  it("un témoin corrompu n'est pas compté", () => {
+    const e = calculerEffet({
+      avant: ok,
+      apres: ok,
+      temoins: [...temoins, { avant: ok, apres: { ...ok, clics: Number.NaN } }],
+    });
+    expect(e.temoinsUtilises).toBe(3);
+  });
+  it("moins de 3 témoins : non concluant", () => {
+    const deux: Releve = { ...mauvais, temoins: temoins.slice(0, 2) };
+    expect(verdict([deux, deux])).toBe("non_concluant");
+  });
+  it("témoins sans clic avant, ou page sans clic avant : non concluant", () => {
+    const zero = [1, 2, 3].map(() => ({ avant: f(0, 1000, 5), apres: f(0, 1000, 5) }));
+    const a: Releve = { ...mauvais, temoins: zero };
+    expect(verdict([a, a])).toBe("non_concluant");
+    const b: Releve = { avant: f(0, 1000, 5), apres: f(5, 900, 8), temoins };
+    expect(verdict([b, b])).toBe("non_concluant");
+  });
+  it("J+21 sous 300 impressions, J+28 au-dessus : non concluant", () => {
+    const peu = releve(f(100, 299, 5), f(50, 200, 8));
+    expect(verdict([peu, mauvais])).toBe("non_concluant");
+  });
+});
+
 describe("retour automatique", () => {
   it("seulement si retour_auto=true ET dégradation confirmée", () => {
     expect(retourAutomatique("degradation_confirmee", true)).toBe(true);
