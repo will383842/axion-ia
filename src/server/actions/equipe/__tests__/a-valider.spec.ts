@@ -159,7 +159,7 @@ describe("publication", () => {
 
   it("publie, journalise, revalide la fiche, le hub et le plan du site", async () => {
     const r = await validerEtPublier(ID, fiche(), VERSION);
-    expect(r).toEqual({ ok: true, slug: "julie" });
+    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "sans_email" });
     const actions = m.ev.create.mock.calls.map((c) => c[0].data.action);
     expect(actions).toContain("publication");
     const statuts = m.tm.updateMany.mock.calls.map((c) => c[0].data.status).filter(Boolean);
