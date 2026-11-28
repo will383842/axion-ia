@@ -204,8 +204,10 @@ export interface DossierVue {
    */
   restreint?: true;
   /**
-   * Apporteur RÉSILIÉ, payé, sans argent en jeu (PR K, 2464) : la page n'offre que la
-   * lecture de ses autofactures, relevés et contrat. Aucune écriture (`restreint` l'impose).
+   * Mode « archive » (résilié payé sans argent en jeu), introduit par PR 2508 puis RETIRÉ
+   * (décision écrite du dirigeant, 27/11 : le lien de l'espace est coupé à la fin du contrat).
+   * `lireDossierParLien` ne le pose plus ; le champ subsiste pour les routes et pages qui le
+   * lisent encore.
    */
   archive?: true;
   id: string;
@@ -313,20 +315,21 @@ export async function lireDossierParLien(
   // recalculé sur la version courante n'ouvre pas un dossier retiré… sauf s'il reste de
   // l'ARGENT en jeu : la page s'ouvre alors en MODE RESTREINT (dépôt des attestations de
   // vigilance seulement), pour qu'aucune commission ne soit confisquée de fait.
-  // Contrôlé AVANT l'archive : un résilié classé sans argent reste neutre (PR K).
+  // Contrôlé AVANT le résilié : un résilié classé sans argent reste neutre.
   const retire = await retraitDe(id);
   if (retire) {
     if (!(await argentEnJeu(id))) return null;
     const vue = await lireDossier(id);
     return vue ? { ...vue, restreint: true } : null;
   }
-  // Résilié (lot L1b, B1 bis ; PR K) : toujours restreint (aucune écriture). Avec de l'argent
-  // en jeu : dépôt des attestations ; sans argent : archive en lecture seule de ses pièces.
+  // Résilié (lot L1b, B1 bis) : toujours restreint (aucune écriture). Le lien de l'espace est
+  // révoqué à la prise d'effet (décision écrite du dirigeant, 27/11) : l'ancien jeton ne valide
+  // déjà plus — cette branche n'est qu'une garde. Plus d'accès « archive » (PR 2508 retirée) :
+  // sans argent en jeu, page neutre. Rien n'est effacé : tout reste en base, lisible en console.
   if (a.statut === "resilie") {
+    if (!(await argentEnJeu(id))) return null;
     const vue = await lireDossier(id);
-    if (!vue) return null;
-    if (!(await argentEnJeu(id))) return { ...vue, restreint: true, archive: true };
-    return { ...vue, restreint: true };
+    return vue ? { ...vue, restreint: true } : null;
   }
   return lireDossier(id);
 }

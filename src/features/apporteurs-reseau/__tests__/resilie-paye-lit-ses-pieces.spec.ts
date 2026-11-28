@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// PR K (2464) : un apporteur RÉSILIÉ et payé garde la lecture de SES pièces.
+// Décision écrite du dirigeant (27/11) : le lien de l'espace est COUPÉ à la prise d'effet de la
+// résiliation — l'accès « archive » du résilié payé (PR 2508) est retiré : plus aucune lecture
+// via l'ancien lien. Rien n'est supprimé : les données restent en base, visibles en console.
+// (Le nom du fichier date de la règle d'avant.)
 vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => ({
@@ -65,14 +68,12 @@ beforeEach(() => {
   h.argentEnJeu.mockResolvedValue(false);
 });
 
-describe("accès aux pièces d'un résilié payé", () => {
-  it("lien valide, résilié, rien en jeu → archive (restreint, lecture seule)", async () => {
-    const vue = await lireDossierParLien(ID, jetonDossier(ID, 3)!);
-    expect(vue).toMatchObject({ archive: true, restreint: true, statut: "resilie" });
-    expect(peutLireSesPieces(vue!)).toBe(true);
+describe("accès aux pièces d'un résilié (lien coupé à la prise d'effet)", () => {
+  it("résilié sans argent en jeu → null : plus aucune lecture via l'ancien lien (archive retirée)", async () => {
+    expect(await lireDossierParLien(ID, jetonDossier(ID, 3)!)).toBeNull();
   });
 
-  it("lien valide, résilié, argent en jeu → restreint sans archive, pièces lisibles", async () => {
+  it("résilié, argent en jeu → restreint (garde : dépôt des attestations seulement), jamais d'archive", async () => {
     h.argentEnJeu.mockResolvedValue(true);
     const vue = await lireDossierParLien(ID, jetonDossier(ID, 3)!);
     expect(vue!.restreint).toBe(true);
