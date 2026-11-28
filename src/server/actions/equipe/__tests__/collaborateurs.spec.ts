@@ -6,7 +6,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const m = vi.hoisted(() => ({
   auth: vi.fn(),
   revalidatePath: vi.fn(),
-  remettreLien: vi.fn(),
   tm: {
     findUnique: vi.fn(),
     findFirst: vi.fn(),
@@ -21,11 +20,6 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
-vi.mock("@/server/equipe/retrait/retrait", () => ({
-  effacerDefinitivement: vi.fn(),
-  retirerUnConsentement: vi.fn(),
-  remettreLienRetrait: m.remettreLien,
-}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamMember: m.tm,
@@ -45,6 +39,7 @@ import {
   proposerSlugCollaborateur,
   publierCollaborateur,
   rechercherLieux,
+  renvoyerLienRetraitCollaborateur,
 } from "../collaborateurs";
 
 const VERSION = "2026-11-01T00:00:00.000Z";
@@ -99,7 +94,6 @@ function connecte(role: string | null) {
 beforeEach(() => {
   vi.clearAllMocks();
   connecte("admin");
-  m.remettreLien.mockResolvedValue({ ok: true });
   m.tm.findFirst.mockResolvedValue(null);
   m.ap.findUnique.mockResolvedValue(null);
   m.tm.create.mockImplementation(async ({ data }: { data: { slug: string } }) => ({
@@ -485,7 +479,7 @@ describe("publier / dépublier", () => {
       }),
     );
     const r = await publierCollaborateur(ID);
-    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "envoye" });
+    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "sans_email" });
     expect(m.tm.updateMany.mock.calls[0]![0]).toMatchObject({
       where: { id: ID, status: "a_valider" },
       data: { status: "publie", validatedByAdminId: ADMIN, withdrawnAt: null },
@@ -496,32 +490,6 @@ describe("publier / dépublier", () => {
     });
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe");
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/julie");
-  });
-
-  it("publication sans adresse : le statut du lien est remonté à l'interface", async () => {
-    m.tm.findUnique.mockResolvedValue(
-      existant({
-        status: "a_valider",
-        publicationConsentAt: new Date(),
-        consentSource: "questionnaire",
-      }),
-    );
-    m.remettreLien.mockResolvedValue({ ok: false, raison: "sans_email" });
-    const r = await publierCollaborateur(ID);
-    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "sans_email" });
-  });
-
-  it("publication avec envoi du lien en échec : le statut est remonté, pas de succès silencieux", async () => {
-    m.tm.findUnique.mockResolvedValue(
-      existant({
-        status: "a_valider",
-        publicationConsentAt: new Date(),
-        consentSource: "questionnaire",
-      }),
-    );
-    m.remettreLien.mockResolvedValue({ ok: false, raison: "envoi" });
-    const r = await publierCollaborateur(ID);
-    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "echec_envoi" });
   });
 
   it("une fiche retirée exige un NOUVEL accord de publication", async () => {
@@ -576,6 +544,35 @@ describe("publier / dépublier", () => {
     m.tm.findUnique.mockResolvedValue({ id: ID, slug: "julie", status: "brouillon" });
     expect((await depublierCollaborateur(ID)).ok).toBe(false);
     expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("renvoyer le lien de retrait", () => {
+  it("refuse sans rôle administrateur", async () => {
+    connecte(null);
+    expect((await renvoyerLienRetraitCollaborateur(ID)).ok).toBe(false);
+  });
+
+  it("identifiant invalide refusé", async () => {
+    expect((await renvoyerLienRetraitCollaborateur("../../etc")).ok).toBe(false);
+  });
+
+  it("raison « introuvable » correctement remontée", async () => {
+    m.tm.findUnique.mockResolvedValue(null);
+    const r = await renvoyerLienRetraitCollaborateur(ID);
+    expect(r).toEqual({
+      ok: false,
+      erreur: "Fiche introuvable : impossible de renvoyer le lien de retrait.",
+    });
+  });
+
+  it("sans adresse : message distinct, pas d'envoi", async () => {
+    m.tm.findUnique.mockResolvedValue(existant({ status: "publie" }));
+    const r = await renvoyerLienRetraitCollaborateur(ID);
+    expect(r).toEqual({
+      ok: false,
+      erreur: "Aucune adresse e-mail sur cette fiche : le lien de retrait ne peut pas être envoyé.",
+    });
   });
 });
 
