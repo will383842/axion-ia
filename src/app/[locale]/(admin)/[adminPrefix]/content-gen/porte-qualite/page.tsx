@@ -19,7 +19,11 @@ import {
   releverPlafondSecuriteAction,
 } from "@/server/actions/content-gen/porte-qualite";
 import type { VueReglagesJournal } from "@/server/content-gen/porte-qualite-io";
-import { LIBELLES_MOTIFS, type VueCoupeCircuit, type VuePorte } from "@/server/content-gen/porte-qualite";
+import {
+  LIBELLES_MOTIFS,
+  type VueCoupeCircuit,
+  type VuePorte,
+} from "@/server/content-gen/porte-qualite";
 
 export const dynamic = "force-dynamic";
 
@@ -120,7 +124,8 @@ function CoupeCircuitEtPlafond({
           pas un objectif).
           {coupe.relevement?.propose ? (
             <>
-              {" "}Proposition : <strong>{coupe.relevement.plafondPropose}</strong>.
+              {" "}
+              Proposition : <strong>{coupe.relevement.plafondPropose}</strong>.
             </>
           ) : null}
         </p>
