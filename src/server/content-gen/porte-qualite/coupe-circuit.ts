@@ -161,7 +161,8 @@ function lireAlertes(brut: unknown): Partial<Record<CodeMotifCoupe, string>> {
 
 /** État stocké → état lisible. Un objet illisible est « indisponible », jamais « éteint ». */
 export function lireEtatCoupeCircuit(brut: unknown): Source<EtatCoupeCircuit> {
-  if (brut === null || brut === undefined) return { etat: "ok", valeur: ETAT_COUPE_CIRCUIT_INACTIF };
+  if (brut === null || brut === undefined)
+    return { etat: "ok", valeur: ETAT_COUPE_CIRCUIT_INACTIF };
   if (!estObjet(brut)) {
     return { etat: "indisponible", raison: "état du coupe-circuit illisible" };
   }
@@ -273,11 +274,7 @@ function regleSeuil(
   return { code, libelle, attendu, observe: formater(valeur), statut: ok ? "ok" : "sous_le_seuil" };
 }
 
-function regleTendance(
-  code: string,
-  libelle: string,
-  valeur: Tendance | null,
-): RegleRelevement {
+function regleTendance(code: string, libelle: string, valeur: Tendance | null): RegleRelevement {
   const attendu = "en hausse ou stable";
   if (valeur === null) {
     return { code, libelle, attendu, observe: "indisponible", statut: "indisponible" };
@@ -591,7 +588,8 @@ export function construireVueCoupeCircuit(entree: {
 }): VueCoupeCircuit {
   const action = entree.actionManuelle;
   const signalee = action.etat === "ok" ? action.valeur.signalee : null;
-  const fraiche = action.etat === "ok" && actionManuelleFraiche(action.valeur.verifieLe, entree.maintenant);
+  const fraiche =
+    action.etat === "ok" && actionManuelleFraiche(action.valeur.verifieLe, entree.maintenant);
   const actionPourRelevement = signalee !== null && fraiche ? signalee : null;
   const indicateurs: IndicateursPilotage = {
     ...entree.indicateurs,
@@ -631,11 +629,7 @@ export interface DepsVerificationCoupeCircuit {
 }
 
 export type IssueVerificationCoupeCircuit =
-  | "eteint"
-  | "sans_declenchement"
-  | "declenche"
-  | "indisponible"
-  | "erreur";
+  "eteint" | "sans_declenchement" | "declenche" | "indisponible" | "erreur";
 
 export interface ResultatVerificationCoupeCircuit {
   readonly issue: IssueVerificationCoupeCircuit;
@@ -653,9 +647,7 @@ function etatsEquivalents(a: EtatCoupeCircuit, b: EtatCoupeCircuit): boolean {
   );
 }
 
-async function revenirAuPlafondPrecedent(
-  deps: DepsVerificationCoupeCircuit,
-): Promise<void> {
+async function revenirAuPlafondPrecedent(deps: DepsVerificationCoupeCircuit): Promise<void> {
   const brut = await deps.lireConfig(CLE_PLAFOND_SECURITE);
   if (!estObjet(brut)) return;
   const precedent = brut.plafondPrecedent;
