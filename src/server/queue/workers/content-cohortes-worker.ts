@@ -34,9 +34,8 @@ export async function runContentCohortesJob(
   if (!cohortesActives(process.env)) return { issue: "saute", motif: "interrupteur_eteint" };
   if (buildStub()) return { issue: "saute", motif: "stub" };
   try {
-    const { executerInstantaneCohortes } = await import(
-      "@/server/content-gen/porte-qualite-cohortes-io"
-    );
+    const { executerInstantaneCohortes } =
+      await import("@/server/content-gen/porte-qualite-cohortes-io");
     const bilan = await executerInstantaneCohortes();
     // Des nombres seulement dans le journal.
     console.log(
@@ -51,7 +50,9 @@ export async function runContentCohortesJob(
     };
   } catch (err) {
     if (estTableAbsente(err)) {
-      console.warn("[content-cohortes-worker] sauté : table absente (migration pas encore passée).");
+      console.warn(
+        "[content-cohortes-worker] sauté : table absente (migration pas encore passée).",
+      );
       return { issue: "saute", motif: "tables_absentes" };
     }
     throw err;
