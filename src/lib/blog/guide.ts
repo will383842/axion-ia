@@ -224,9 +224,7 @@ export function marquerEtapes(
 ): { html: string; etapes: EtapeGuide[]; total: number } {
   if (!html) return { html, etapes: [], total: 0 };
   const h2s = listerH2(html);
-  const positions = h2s
-    .map((h, i) => (estEtape(h) ? i : -1))
-    .filter((i) => i >= 0);
+  const positions = h2s.map((h, i) => (estEtape(h) ? i : -1)).filter((i) => i >= 0);
   if (positions.length < 2) return { html, etapes: [], total: 0 };
 
   const total = positions.length;
