@@ -1,25 +1,25 @@
 /**
- * Avenant 2.8 (#2512, lot S2) — règles PURES de l'acceptation.
+ * Avenant 2.8 (PR 2512, lot S2) — règles PURES de l'acceptation.
  *
  * ⚠️ Module pur, sans import serveur : il est lu par le composant client (les cases de
  * l'article 7) ET par la fonction serveur, qui revérifie tout. Le navigateur ne décide
  * jamais seul.
  *
- * Les deux cases reprennent l'article 7 du contrat version 2.8 (données personnelles),
- * dont l'avenant modifie l'article 7.2 (information de la personne concernée dans le
- * premier message qui lui est adressé). Elles sont obligatoires pour accepter.
+ * Les deux cases reprennent MOT POUR MOT l'article 7 de l'avenant validé : la première
+ * atteste la lecture du résumé des changements (y compris ce qui est moins favorable),
+ * la seconde l'acceptation de l'avenant n° 1 et de la version 2.8 du contrat, annexes
+ * comprises. Elles sont obligatoires pour accepter.
  */
 
-/** Les 2 cases de l'article 7, dans l'ordre du contrat. */
+/** Les 2 cases de l'article 7 de l'avenant, dans l'ordre. */
 export const CASES_AVENANT = [
   {
-    cle: "art_7_premier_message",
-    texte:
-      "J'accepte que la personne dont je transmets les coordonnées soit informée du traitement de ses données dans le premier message qui lui est adressé (article 7.2 du contrat version 2.8).",
+    cle: "avenant_lu_moins_favorable",
+    texte: "J'ai lu le résumé des changements, y compris ce qui m'est moins favorable",
   },
   {
-    cle: "art_7_donnees",
-    texte: "J'accepte l'article 7 du contrat version 2.8 (données personnelles).",
+    cle: "avenant_accepte_2_8",
+    texte: "J'accepte l'avenant n° 1 et la version 2.8 du contrat, annexes comprises",
   },
 ] as const;
 
@@ -27,7 +27,7 @@ export type CleCaseAvenant = (typeof CASES_AVENANT)[number]["cle"];
 
 export const CLES_CASES_AVENANT: readonly CleCaseAvenant[] = CASES_AVENANT.map((c) => c.cle);
 
-/** Ne garde que les clés connues, dans l'ordre du contrat, sans doublon. */
+/** Ne garde que les clés connues, dans l'ordre de l'avenant, sans doublon. */
 export function casesConnuesAvenant(cochees: readonly string[]): CleCaseAvenant[] {
   const s = new Set(cochees);
   return CASES_AVENANT.filter((c) => s.has(c.cle)).map((c) => c.cle);
@@ -40,7 +40,7 @@ export function casesCompletesAvenant(cochees: readonly string[]): boolean {
 
 /** La preuve d'acceptation rangée dans `ApporteurAvenant.preuve` (IP hachée, navigateur, cases, horodatage). */
 export interface PreuveAvenant {
-  /** Les 2 cases cochées (clés, dans l'ordre du contrat). */
+  /** Les 2 cases cochées (clés, dans l'ordre de l'avenant). */
   cases: CleCaseAvenant[];
   /** Empreinte de l'IP (`hashIp`), jamais l'IP en clair. */
   ipHash: string | null;
@@ -50,6 +50,8 @@ export interface PreuveAvenant {
   accepteAt: string;
   /** SHA-256 du texte de l'avenant accepté. */
   texteAvenantSha256: string;
+  /** SHA-256 du texte de la version du contrat acceptée (2.8). */
+  texteContratSha256: string;
   /** Version que l'apporteur quitte (celle qu'il a signée). */
   versionDepart: string;
   /** Version qu'il accepte. */
@@ -64,7 +66,7 @@ export const LIBELLE_REFUS_AVENANT: Readonly<Record<RefusAvenant, string>> = {
   rien_a_accepter: "Aucune mise à jour de contrat ne vous est actuellement proposée.",
   cases: "Cochez les deux cases avant d'accepter.",
   texte_modifie:
-    "L'avenant a été mis à jour depuis l'affichage de cette page. Rechargez la page, relisez-le, puis acceptez.",
+    "Le texte de l'avenant ou du contrat a été mis à jour depuis l'affichage de cette page. Rechargez la page, relisez-le, puis acceptez.",
   statut_final: "Vous avez déjà répondu à cette mise à jour de contrat.",
 };
 

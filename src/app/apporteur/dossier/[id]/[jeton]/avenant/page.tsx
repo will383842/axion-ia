@@ -76,22 +76,24 @@ export default async function AvenantPage({ params }: PageProps) {
         <EcranEtat
           pastilleTexte="Version conservée"
           titre="Vous gardez votre version actuelle"
-          ligne="C'est noté : votre contrat continue de s'appliquer sans changement, et cela n'a aucune conséquence pour vous."
+          ligne="C'est noté : votre contrat continue de s'appliquer sans changement, et cela n'a aucune conséquence pour vous. Si vous changez d'avis, répondez simplement à notre e-mail : nous vous proposerons à nouveau la mise à jour."
         />
       </Coquille>
     );
   }
 
   if (avenant.statut === "accepte" || avenant.statut === "enregistre") {
-    const effet = avenant.enregistreAt
-      ? ` Elle prend effet le ${dateFrancaise(avenant.enregistreAt)}.`
-      : "";
+    // Une fois la date d'effet fixée, seule celle-ci est annoncée : pas de renvoi à un
+    // e-mail qui contredirait la date affichée.
+    const ligne = avenant.enregistreAt
+      ? `Elle prend effet le ${dateFrancaise(avenant.enregistreAt)}.`
+      : "Merci. La version 2.8 de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA vous indiquera par e-mail.";
     return (
       <Coquille titre={titre}>
         <EcranEtat
           pastilleTexte="Acceptation enregistrée"
           titre="Votre acceptation est enregistrée"
-          ligne={`Merci. La version 2.8 de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA vous indiquera par e-mail.${effet}`}
+          ligne={ligne}
           succes
         />
       </Coquille>

@@ -1,5 +1,5 @@
 "use client";
-// use-client: les 2 cases de l'article 7, et les deux boutons « J'accepte » /
+// use-client: les 2 cases de l'article 7 de l'avenant, et les deux boutons « J'accepte » /
 // « Je préfère garder ma version actuelle ». Le serveur revérifie tout.
 
 import { useState, useTransition } from "react";
@@ -112,7 +112,8 @@ export function AcceptationAvenant({
         </h2>
         <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
           C&apos;est noté : votre contrat continue de s&apos;appliquer sans changement, et cela
-          n&apos;a aucune conséquence pour vous.
+          n&apos;a aucune conséquence pour vous. Si vous changez d&apos;avis, répondez simplement à
+          notre e-mail : nous vous proposerons à nouveau la mise à jour.
         </p>
       </section>
     );

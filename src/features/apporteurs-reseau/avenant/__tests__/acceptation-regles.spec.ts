@@ -15,11 +15,17 @@ describe("les 2 cases de l'article 7", () => {
     expect(CLES_CASES_AVENANT).toHaveLength(2);
   });
 
-  it("chaque case parle de l'article 7 et de la version 2.8", () => {
-    for (const c of CASES_AVENANT) {
-      expect(c.texte).toMatch(/article 7/i);
-      expect(c.texte).toContain("2.8");
-    }
+  it("reprend mot pour mot les deux phrases de l'article 7 de l'avenant", () => {
+    expect(CASES_AVENANT.map((c) => c.cle)).toEqual([
+      "avenant_lu_moins_favorable",
+      "avenant_accepte_2_8",
+    ]);
+    expect(CASES_AVENANT[0]!.texte).toBe(
+      "J'ai lu le résumé des changements, y compris ce qui m'est moins favorable",
+    );
+    expect(CASES_AVENANT[1]!.texte).toBe(
+      "J'accepte l'avenant n° 1 et la version 2.8 du contrat, annexes comprises",
+    );
   });
 
   it("ne garde que les clés connues, dans l'ordre, sans doublon", () => {

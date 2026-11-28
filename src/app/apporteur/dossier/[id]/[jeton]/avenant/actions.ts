@@ -27,8 +27,13 @@ const TROP: Resultat = { ok: false, message: "Trop de demandes. Réessayez dans 
 async function ipHachee(): Promise<string | null> {
   try {
     return hashIp(await getClientIp());
-  } catch {
-    // Sel absent en production (`hashIp` lève) : aucune IP en clair, jamais.
+  } catch (e) {
+    // Sel absent en production (`hashIp` lève) : aucune IP en clair, jamais. Sans sel,
+    // toutes les IP partagent la même clé de débit : on alerte (sans donnée personnelle).
+    Sentry.captureException(
+      new Error(`apporteur-avenant : IP non hachée (${e instanceof Error ? e.name : "inconnue"})`),
+      { tags: { service: "apporteur-avenant", etape: "ip-hachee" } },
+    );
     return null;
   }
 }

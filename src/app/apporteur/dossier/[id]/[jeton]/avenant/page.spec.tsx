@@ -137,6 +137,8 @@ describe("la page d'acceptation de l'avenant", () => {
     const t = texte(html);
     expect(t).toContain("Vous gardez votre version actuelle");
     expect(t).toContain("aucune conséquence");
+    // Article 8.4 : un refus n'est pas une impasse, on peut revenir sur son choix.
+    expect(t).toContain("nous vous proposerons à nouveau la mise à jour");
     expect(html).not.toContain('data-testid="acceptation"');
   });
 
@@ -147,7 +149,16 @@ describe("la page d'acceptation de l'avenant", () => {
         ...(statut === "enregistre" ? { enregistreAt: new Date("2026-12-01T12:00:00.000Z") } : {}),
       });
       const html = renderToStaticMarkup(await Page(params()));
-      expect(texte(html)).toContain("Votre acceptation est enregistrée");
+      const t = texte(html);
+      expect(t).toContain("Votre acceptation est enregistrée");
+      if (statut === "enregistre") {
+        // Date d'effet fixée : seule celle-ci est annoncée, sans renvoi contradictoire à un e-mail.
+        expect(t).toContain("Elle prend effet le 1 décembre 2026");
+        expect(t).not.toContain("vous indiquera par e-mail");
+      } else {
+        expect(t).toContain("vous indiquera par e-mail");
+        expect(t).not.toContain("Elle prend effet le");
+      }
       expect(html).not.toContain('data-testid="acceptation"');
     }
   });

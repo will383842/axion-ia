@@ -47,6 +47,7 @@ vi.mock("@/lib/r2-storage", () => ({
   uploadToR2: (...a: unknown[]) => h.uploadToR2(...a),
 }));
 
+import { CONTRAT_V2_MARKDOWN } from "../../contrat-v2";
 import { deciderAvenant } from "../acceptation";
 import { CLES_CASES_AVENANT } from "../acceptation-regles";
 
@@ -54,6 +55,7 @@ const A = "00000000-0000-4000-8000-000000000001";
 const JETON = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCdE";
 const TEXTE_AVENANT = "| Article | Avant | Après |\n| --- | --- | --- |\n| 7.2 | … | … |";
 const SHA = createHash("sha256").update(TEXTE_AVENANT, "utf8").digest("hex");
+const SHA_CONTRAT = createHash("sha256").update(CONTRAT_V2_MARKDOWN, "utf8").digest("hex");
 const MAINTENANT = new Date("2026-11-28T12:00:00.000Z");
 
 const avenant = (extra: Record<string, unknown> = {}) => ({
@@ -65,6 +67,7 @@ const avenant = (extra: Record<string, unknown> = {}) => ({
   versionCible: "2.8",
   texteAvenant: TEXTE_AVENANT,
   texteAvenantSha256: SHA,
+  texteContratSha256: SHA_CONTRAT,
   proposeAt: MAINTENANT,
   ...extra,
 });
@@ -159,6 +162,14 @@ describe("accepter", () => {
     expect(h.changerStatut).not.toHaveBeenCalled();
   });
 
+  it("refuse si le texte 2.8 a changé depuis la proposition", async () => {
+    h.findFirst.mockResolvedValue(avenant({ texteContratSha256: "d".repeat(64) }));
+    const r = await accepter();
+    expect(r).toMatchObject({ ok: false, raison: "panne" });
+    expect((r as { message: string }).message).toContain("mis à jour");
+    expect(h.changerStatut).not.toHaveBeenCalled();
+  });
+
   it("accepte : preuve (cases, IP, navigateur, horodatage), PDF sur R2, écriture `accepte`", async () => {
     const r = await accepter();
     expect(r).toEqual({ ok: true, statut: "accepte" });
@@ -190,6 +201,7 @@ describe("accepter", () => {
       navigateur: "Chrome",
       accepteAt: MAINTENANT.toISOString(),
       texteAvenantSha256: SHA,
+      texteContratSha256: SHA_CONTRAT,
       versionDepart: "2.6",
       versionCible: "2.8",
     });

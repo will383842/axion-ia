@@ -50,6 +50,8 @@ describe("AcceptationAvenant", () => {
     render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" />);
     fireEvent.click(screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }));
     await screen.findByText("Vous gardez votre version actuelle");
+    // Article 8.4 : le refus n'est pas définitif, l'écran le dit.
+    expect(screen.getByText(/nous vous proposerons à nouveau la mise à jour/)).toBeInTheDocument();
     expect(h.decliner).toHaveBeenCalledTimes(1);
   });
 });

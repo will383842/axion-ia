@@ -1,7 +1,7 @@
 /**
  * L'avenant 2.8 accepté, en PDF : le texte de l'avenant, puis un CERTIFICAT DE PREUVE de
  * l'acceptation (qui a accepté, quand, avec quelle IP hachée, quel navigateur et quelles
- * cases, et l'empreinte SHA-256 du texte de l'avenant).
+ * cases, et les empreintes SHA-256 du texte de l'avenant et du texte 2.8 accepté).
  *
  * Même esprit que `contrat-pdf.tsx` : le texte est figé par son empreinte SHA-256 ; la
  * mise en page PDF passe par `pourPdf` (polices Helvetica, jeu WinAnsi). Rendu serveur
@@ -172,6 +172,10 @@ function Certificat({
         :
       </Text>
       <Text style={[s.p, s.gras]}>{sha}</Text>
+      <Text style={s.p}>
+        Empreinte SHA-256 du texte de la version {versionCible} du contrat acceptée :
+      </Text>
+      <Text style={[s.p, s.gras]}>{preuve.texteContratSha256}</Text>
       <View style={s.certif}>
         <Text style={s.gras}>Acceptation de l&apos;Apporteur</Text>
         <Text style={s.p}>

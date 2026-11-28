@@ -1,13 +1,15 @@
 /**
- * Avenant 2.8 (#2512, lot S2) — l'ACCEPTATION dans l'espace apporteur.
+ * Avenant 2.8 (PR 2512, lot S2) — l'ACCEPTATION dans l'espace apporteur.
  *
  * La fonction SERVEUR `deciderAvenant`, calquée sur la signature du contrat (`signature.ts`) :
  *
  *   1. le lien (jeton) et un dossier SIGNÉ (ni retiré, ni résilié) ;
  *   2. un avenant pour cet apporteur, encore « propose » (refus sinon : rien à accepter,
  *      ou statut déjà final) ;
- *   3. pour « accepte » : les 2 cases de l'article 7, et l'empreinte du texte lu (le texte
- *      stocké doit aussi être intègre : `texteAvenantSha256` = SHA-256 du `texteAvenant`) ;
+ *   3. pour « accepte » : les 2 cases de l'article 7 de l'avenant, l'empreinte du texte lu
+ *      (le texte stocké doit aussi être intègre : `texteAvenantSha256` = SHA-256 du
+ *      `texteAvenant`), et celle du texte 2.8 (`texteContratSha256` = SHA-256 du contrat
+ *      déployé : si le contrat a changé depuis la proposition, on refuse) ;
  *   4. le PDF de l'avenant avec son certificat de preuve, posé sur R2 ;
  *   5. l'écriture en base (statut `accepte` ou `decline`), conditionnée au statut lu : deux
  *      décisions simultanées n'en écrivent qu'une (`changerStatut`), et un double clic est
@@ -25,6 +27,7 @@ import { prisma } from "@/lib/prisma";
 import { resumerNavigateur } from "@/lib/navigateur";
 import { uploadToR2 } from "@/lib/r2-storage";
 
+import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
 import { empreinte } from "../contrat-pdf";
 import { lireDossierParLien } from "../donnees";
 import { etatDeLaPage } from "../signature-regles";
@@ -115,6 +118,11 @@ export async function deciderAvenant(e: {
     if (!empreintesEgales(e.empreinteLue, avenant.texteAvenantSha256)) {
       return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT.texte_modifie };
     }
+    // Le texte 2.8 proposé est figé par son empreinte : si le contrat déployé a changé
+    // depuis la proposition, l'apporteur accepterait un autre texte que celui annoncé.
+    if (!empreintesEgales(avenant.texteContratSha256, empreinte(CONTRAT_V2_MARKDOWN))) {
+      return { ok: false, raison: "panne", message: LIBELLE_REFUS_AVENANT.texte_modifie };
+    }
 
     const preuve: PreuveAvenant = {
       cases,
@@ -122,6 +130,7 @@ export async function deciderAvenant(e: {
       navigateur: resumerNavigateur(e.userAgent),
       accepteAt: maintenant.toISOString(),
       texteAvenantSha256: avenant.texteAvenantSha256,
+      texteContratSha256: avenant.texteContratSha256,
       versionDepart: avenant.versionDepart,
       versionCible: avenant.versionCible,
     };
