@@ -11,8 +11,11 @@ name: Veille IA → Telegram
 #   le passage suivant renvoie simplement « Veille IA activée » sans inonder.
 # - Script : scripts/veille-ia/veille.py (bibliothèque standard Python).
 #
-# SECRETS REQUIS : TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (déjà présents, les
-# mêmes que kill-switch-vers-telegram.yml).
+# SECRET REQUIS : TELEGRAM_BOT_TOKEN (robot @axion_ia_notif_bot, le même que
+# kill-switch-vers-telegram.yml).
+# Destination : le groupe Telegram « 🤖 Veille IA » (créé le 28/11/2026, à part
+# du groupe Technique où les messages étaient noyés). Son numéro n'est pas un
+# secret : sans la clé du robot, il ne permet rien.
 
 on:
   schedule:
@@ -40,13 +43,13 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: etat-veille.json
-          key: veille-ia-${{ github.run_id }}
-          restore-keys: veille-ia-
+          key: veille-ia-v2-${{ github.run_id }}
+          restore-keys: veille-ia-v2-
 
       - name: Lire les sources et prévenir sur Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHAT_ID: "-5558961574"
           ETAT: etat-veille.json
         run: python3 -I -X utf8 scripts/veille-ia/veille.py
 
@@ -55,4 +58,4 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: etat-veille.json
-          key: veille-ia-${{ github.run_id }}
+          key: veille-ia-v2-${{ github.run_id }}
