@@ -22,13 +22,7 @@ import {
 } from "./observation";
 import { DRAPEAU_POINT_FINAL, pointFinalActif } from "./point-final";
 import { evaluerPorte } from "./porte";
-import type {
-  AuteurPorte,
-  ContenuPorte,
-  MotifRefus,
-  Source,
-  VerdictPorte,
-} from "./types";
+import type { AuteurPorte, ContenuPorte, MotifRefus, Source, VerdictPorte } from "./types";
 
 export { DRAPEAU_POINT_FINAL };
 
@@ -46,9 +40,7 @@ export interface EntreePorteMiseAJour {
   readonly corpsHtml: string;
   readonly directAnswer?: string | null | undefined;
   readonly keyTakeaway?: string | null | undefined;
-  readonly champsSupplementaires?:
-    | Readonly<Record<string, string | undefined>>
-    | undefined;
+  readonly champsSupplementaires?: Readonly<Record<string, string | undefined>> | undefined;
   readonly auteur?: AuteurPorte | null | undefined;
   /** Date de première publication (AAAA-MM-JJ ou datetime). */
   readonly datePublished?: string | null | undefined;
@@ -183,9 +175,7 @@ export async function appliquerPorteMiseAJour(
     const verdict = evaluerPorte(contenu, contexte);
     const decision = deciderModeMiseAJour(verdict, mode);
     try {
-      await deps.ecrireVerdict(
-        ligneDepuisVerdict(null, contenu, verdict, "maj", entree.articleId),
-      );
+      await deps.ecrireVerdict(ligneDepuisVerdict(null, contenu, verdict, "maj", entree.articleId));
     } catch (e) {
       // Échec fermé : sans trace du verdict, aucune écriture.
       const absente = estTableAbsente(e);
