@@ -14,7 +14,13 @@ import type { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
-import { fenetreDeConstat, journeeCompte, jourParisDe, seuilAtteint } from "./challenge-regles";
+import {
+  fenetreDeConstat,
+  journeeCompte,
+  jourParisDe,
+  lendemainDe,
+  seuilAtteint,
+} from "./challenge-regles";
 import { netDeLaCommande } from "./commandes";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
@@ -111,6 +117,20 @@ async function lireJournees(): Promise<JourneeLue[]> {
       emiseAt: true,
     },
   });
+  // Les avoirs ne portent pas `devisId` (genererAvoirFacture ne le recopie pas) : lus par `avoirDeId`,
+  // comme `avoir-client.ts`.
+  const avoirsLus = await prisma.factureFormation.findMany({
+    where: { avoirDeId: { in: membres.map((m) => m.id) } },
+    select: {
+      id: true,
+      devisId: true,
+      numero: true,
+      statut: true,
+      avoirDeId: true,
+      montantHtCents: true,
+      emiseAt: true,
+    },
+  });
   // Lecture stricte : une source en échec ou incomplète interrompt le constat (jamais « pas payé »).
   const paiements = await lirePaiementsIntegrauxParFacture(cles);
   if (paiements.size < cles.length) throw new Error("paiements incomplets");
@@ -133,7 +153,7 @@ async function lireJournees(): Promise<JourneeLue[]> {
     if (!premiere?.emiseAt) continue;
     const { netCents } = netDeLaCommande(
       duDevis.map((m) => ({ ...m, emiseAt: m.emiseAt, devisId })) as never,
-      duDevis as never,
+      [...duDevis, ...avoirsLus] as never,
     );
     const journees = analyserLignesJourneeIa(lignesDuDevis.get(devisId)).journees;
     if (journees < 1) continue;
@@ -159,15 +179,16 @@ export async function constaterChallenges(maintenant: Date): Promise<number> {
   try {
     const aujourdhui = jourParisDe(maintenant);
     const challenges = await prisma.challengeApporteur.findMany({ where: { statut: "publie" } });
-    const aConstater = challenges.filter((c) =>
-      fenetreDeConstat(
-        {
-          finLe: jour(c.finLe),
-          paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
-        },
-        aujourdhui,
-      ),
+    const periodeDe = (c: (typeof challenges)[number]) => ({
+      finLe: jour(c.finLe),
+      paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
+    });
+    // La CRÉATION des primes reste limitée à la fenêtre de constat ; le RECOMPTE des primes existantes
+    // continue tant que la période est finie (un remboursement peut suivre la validation).
+    const enFenetre = new Set(
+      challenges.filter((c) => fenetreDeConstat(periodeDe(c), aujourdhui)).map((c) => c.id),
     );
+    const aConstater = challenges.filter((c) => aujourdhui > jour(c.finLe));
     if (aConstater.length === 0) return 0;
     let lues: JourneeLue[];
     try {
@@ -180,7 +201,15 @@ export async function constaterChallenges(maintenant: Date): Promise<number> {
         code: "challenge_constat_interrompu",
         titre: "Constat des challenges interrompu",
         message:
-          "Constat interrompu, source manquante : une lecture a échoué ou rendu une carte incomplète. Aucune prime n'a été modifiée ; le prochain passage recommence.",
+          "Constat interrompu, source manquante : une lecture a échoué ou rendu une carte incomplète. Aucune prime n'a été modifiée. " +
+          (aConstater.some(
+            (c) =>
+              enFenetre.has(c.id) &&
+              aujourdhui >=
+                lendemainDe(c.paiementJusquAu ? jour(c.paiementJusquAu) : jour(c.finLe)),
+          )
+            ? "C'est le DERNIER jour de la fenêtre : aucun passage automatique ne suivra, il faut relancer le passage à la main."
+            : "Le prochain passage recommence."),
         cibleType: "challenge",
         cibleId: aConstater[0]!.id,
         niveau: "critique",
@@ -198,6 +227,7 @@ export async function constaterChallenges(maintenant: Date): Promise<number> {
       const comptes = compterParApporteur(lues, periode);
       const existantes = await prisma.challengePrime.findMany({ where: { challengeId: c.id } });
       for (const [apporteurId, r] of comptes) {
+        if (!enFenetre.has(c.id)) break;
         if (!seuilAtteint(r.nbJournees, c.seuil) || r.atteintLe === null) continue;
         const prime = existantes.find((p) => p.apporteurId === apporteurId);
         const donnees = {
@@ -228,11 +258,34 @@ export async function constaterChallenges(maintenant: Date): Promise<number> {
           });
         }
       }
-      // Une prime validée dont le recompte retombe sous le seuil (remboursement) : à reprendre.
+      // Une prime dont le recompte retombe sous le seuil (remboursement) : validée → à reprendre ;
+      // à valider → refusée avec un motif automatique (le lot J ne validera pas une prime qui n'est plus due).
       for (const p of existantes) {
-        if (p.statut !== "validee") continue;
+        if (p.statut !== "validee" && p.statut !== "a_valider") continue;
         const r = comptes.get(p.apporteurId);
         if (r && seuilAtteint(r.nbJournees, c.seuil)) continue;
+        if (p.statut === "a_valider") {
+          await prisma.challengePrime.update({
+            where: { id: p.id },
+            data: {
+              statut: "refusee",
+              motif: "recompte sous le seuil",
+              decideeAt: maintenant,
+            },
+          });
+          await alerteInterne({
+            jobId: `challenge-prime-sous-le-seuil:${p.id}`,
+            code: "challenge_prime_sous_le_seuil",
+            titre: "Prime de challenge retirée avant validation",
+            message:
+              "Le recompte d'une prime à valider est repassé sous le seuil (remboursement) : elle est refusée automatiquement. Rien n'est supprimé.",
+            cibleType: "challenge_prime",
+            cibleId: p.id,
+            niveau: "critique",
+            maintenant,
+          });
+          continue;
+        }
         await prisma.challengePrime.update({
           where: { id: p.id },
           data: { statut: "a_reprendre" },

@@ -81,7 +81,8 @@ export function commande(
   if (o.avoirHtCents)
     e.factures.push({
       id: `${id}-avoir`,
-      devisId,
+      // Réel : genererAvoirFacture ne recopie PAS devisId sur l'avoir (facture-libre.ts) ; on le lit par avoirDeId.
+      devisId: null,
       numero: `AV-${n}`,
       statut: "payee",
       avoirDeId: id,
@@ -125,9 +126,10 @@ export function creerPrisma(e: Etat) {
       findMany: async (a: {
         where: { OR?: Array<Record<string, { in: string[] }>> } & Record<string, unknown>;
       }) => {
-        const ors = a.where.OR ?? [];
+        const { OR, ...reste } = a.where;
+        if (!OR) return filtre(e.factures, reste as Record<string, unknown>);
         return e.factures.filter((f) =>
-          ors.some((c) => Object.entries(c).some(([k, v]) => v.in.includes(f[k] as string))),
+          OR.some((c) => Object.entries(c).some(([k, v]) => v.in.includes(f[k] as string))),
         );
       },
     },

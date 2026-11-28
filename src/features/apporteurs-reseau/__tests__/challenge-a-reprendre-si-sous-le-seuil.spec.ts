@@ -44,7 +44,7 @@ describe("une prime validée dont le recompte retombe sous le seuil", () => {
     // Remboursement total : un avoir efface la commande.
     h.e.factures.push({
       id: "avoir-1",
-      devisId: h.e.factures[0]!["devisId"],
+      devisId: null,
       numero: "AV-1",
       statut: "payee",
       avoirDeId: f,
