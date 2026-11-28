@@ -36,22 +36,9 @@ vi.mock("@/i18n/navigation", () => ({
     className?: string;
     rel?: string;
     "aria-current"?:
-      | boolean
-      | "page"
-      | "step"
-      | "location"
-      | "date"
-      | "time"
-      | "true"
-      | "false"
-      | undefined;
+      boolean | "page" | "step" | "location" | "date" | "time" | "true" | "false" | undefined;
   }) => (
-    <a
-      href={p.href}
-      className={p.className}
-      rel={p.rel}
-      aria-current={p["aria-current"]}
-    >
+    <a href={p.href} className={p.className} rel={p.rel} aria-current={p["aria-current"]}>
       {p.children}
     </a>
   ),
@@ -253,11 +240,7 @@ describe("page 1 — mise en page et JSON-LD", () => {
 
   it("émet un seul @graph avec CollectionPage, ItemList et BreadcrumbList", () => {
     const graph = jsonLdDe(html);
-    expect(graph.map((n) => n["@type"])).toEqual([
-      "CollectionPage",
-      "ItemList",
-      "BreadcrumbList",
-    ]);
+    expect(graph.map((n) => n["@type"])).toEqual(["CollectionPage", "ItemList", "BreadcrumbList"]);
   });
 
   it("CollectionPage reprend le H1, l'introduction citable et speakable", () => {
@@ -289,9 +272,7 @@ describe("page 1 — mise en page et JSON-LD", () => {
     expect(itemList["numberOfItems"]).toBe(20);
     expect(itemList["itemListOrder"]).toBe("https://schema.org/ItemListUnordered");
     expect(items).toHaveLength(20);
-    expect(items.map((i) => i.position)).toEqual(
-      Array.from({ length: 20 }, (_, i) => i + 1),
-    );
+    expect(items.map((i) => i.position)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
     const urls = items.map((i) => i.url);
     expect(new Set(urls).size).toBe(20);
 
@@ -345,9 +326,7 @@ describe("page N — pas de contenu dupliqué du hub", () => {
     const itemList = noeud(jsonLdDe(html), "ItemList");
     expect(itemList["@id"]).toBe("https://axion-ia.com/fr/blog/page/2#itemlist");
     const items = itemList["itemListElement"] as Array<{ position: number }>;
-    expect(items.map((i) => i.position)).toEqual(
-      page2.map((_, i) => 21 + i),
-    );
+    expect(items.map((i) => i.position)).toEqual(page2.map((_, i) => 21 + i));
   });
 
   it("le fil d'Ariane inclut « Page 2 »", () => {
