@@ -19491,6 +19491,44 @@ model SeoOpportunite {
   @@map("seo_opportunites")
 }
 
+/// Journal des modifications du pilotage SEO (P13) : l'« avant » et l'« après » de chaque écriture,
+/// pour le retour arrière. `etat` : proposee | appliquee | annulee | refusee | expiree | mesuree
+/// (chaîne, pas d'énumération Postgres : deux versions du code coexistent). `cibleId` sans clé
+/// étrangère. Index unique PARTIEL hors schéma (migration.sql) :
+/// seo_modifications_une_en_cours_key (cible_type, cible_id) WHERE etat IN ('proposee','appliquee').
+/// rgpd: technique — texte public d'un article et mesures ; `decidePar` = identifiant admin seulement
+model SeoModification {
+  id          String    @id @default(cuid())
+  cibleType   String    @map("cible_type") @db.VarChar(40)
+  cibleId     String    @map("cible_id") @db.VarChar(120)
+  url         String?   @db.VarChar(1000)
+  champ       String    @db.VarChar(60)
+  avant       Json?
+  apres       Json?
+  hashAvant   String?   @map("hash_avant") @db.VarChar(64)
+  hashApres   String?   @map("hash_apres") @db.VarChar(64)
+  etat        String    @default("proposee") @db.VarChar(20)
+  origine     String    @db.VarChar(40)
+  raison      String?   @db.VarChar(500)
+  coutUsd     Float     @default(0) @map("cout_usd")
+  proposeeLe  DateTime  @default(now()) @map("proposee_le") @db.Timestamptz(3)
+  appliqueeLe DateTime? @map("appliquee_le") @db.Timestamptz(3)
+  /// Date réellement publiée avant l'écriture (ArticleTranslation.updatedAt), à restaurer à l'annulation.
+  dateAvant   DateTime? @map("date_avant") @db.Timestamptz(3)
+  decidePar   String?   @map("decide_par") @db.VarChar(80)
+  /// Administrateur qui a annulé (distinct de `decidePar`, qui garde celui qui a appliqué).
+  annulePar   String?   @map("annule_par") @db.VarChar(80)
+  annuleeLe   DateTime? @map("annulee_le") @db.Timestamptz(3)
+  mesureAvant Json?     @map("mesure_avant")
+  mesureApres Json?     @map("mesure_apres")
+  /// traite | temoin
+  groupe      String?   @db.VarChar(20)
+
+  @@index([cibleType, cibleId, appliqueeLe], map: "seo_modifications_cible_appliquee_idx")
+  @@index([etat, proposeeLe], map: "seo_modifications_etat_proposee_idx")
+  @@map("seo_modifications")
+}
+
 /// Collaborateur affiché sur /fr/equipe/{slug} (personnes réelles uniquement). La plume IA reste dans
 /// AuthorProfile ; le fondateur reste servi en statique. Identité publique : PRÉNOM seul, aucun nom
 /// de famille, aucune adresse. Catégorie et statut sont des chaînes validées côté TypeScript
@@ -19714,6 +19752,23 @@ model GeoPanelReponse {
   @@map("geo_panel_reponses")
 }
 
+/// Bing Webmaster Tools (P17) : clics, impressions et position cumulée (somme position × impressions)
+/// par page et par semaine (lundi). Table ADDITIVE, sans clé étrangère ; relevé éteint par défaut.
+/// rgpd: technique — statistiques de pages publiques ; aucune donnée sur une personne
+model BingPageSemaine {
+  id          Int      @id @default(autoincrement())
+  semaine     DateTime @db.Date
+  page        String   @db.VarChar(500)
+  clics       Int      @default(0)
+  impressions Int      @default(0)
+  positionSum Float    @default(0) @map("position_sum")
+  creeLe      DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([semaine, page], map: "bing_pages_semaine_cle_key")
+  @@index([semaine], map: "bing_pages_semaine_semaine_idx")
+  @@map("bing_pages_semaine")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Chaîne éditoriale IA (C3) : tables NOUVELLES, additives, non branchées.
 // Aucune énumération Postgres : statuts, intentions, rôles et codes de raison sont du TEXTE
@@ -19877,6 +19932,23 @@ model ContenuResultat {
   @@index([briefId])
   @@index([mesureLe])
   @@map("contenu_resultats")
+}
+
+/// Page d'origine (article lu avant la réservation) d'une réservation directe du Diagnostic IA :
+/// attribution « au dernier article lu », jamais « causé par » (conception § 7.2). Écrite par
+/// l'action de réservation seulement quand le suivi est allumé ; une ligne par rendez-vous.
+/// rgpd: technique — chemin d'un article public et URI d'événement Calendly ; aucune donnée sur une personne (ni nom, ni e-mail)
+model ContenuRendezVousOrigine {
+  id          String   @id @default(cuid())
+  /// URI de l'événement Calendly réservé (clé d'unicité : un rendez-vous, une origine).
+  eventUri    String   @unique @map("event_uri") @db.VarChar(255)
+  /// Chemin d'article normalisé (`/fr/blog/<slug>`), jamais une URL complète.
+  pageOrigine String   @map("page_origine") @db.VarChar(300)
+  choix       String?  @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([pageOrigine, createdAt])
+  @@map("contenu_rendez_vous_origines")
 }
 
 /// Proposition de l'analyste hebdomadaire : rien ne s'applique seul (§ 7.4).

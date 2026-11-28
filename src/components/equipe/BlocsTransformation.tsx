@@ -14,6 +14,7 @@ import { Link } from "@/i18n/navigation";
 import type { ContenuFiche } from "@/lib/equipe";
 import { SectionFiche } from "./visuels/SectionFiche";
 import { FriseEtapes } from "./visuels/FriseEtapes";
+import { iconeConnue, iconeDe } from "./visuels/icones";
 
 /** En-tête en question, facultatif : sans lui, le titre de la donnée sert de H2. */
 export interface EnteteProp {
@@ -28,14 +29,7 @@ type Props<K extends keyof ContenuFiche> = {
   id?: string;
 };
 
-/** Icônes de la rassurance, par clé ; à défaut, l'ordre des points décide. */
-const ICONES_RASSURANCE: Record<string, LucideIcon> = {
-  outils: Wrench,
-  etape: Footprints,
-  decision: Gavel,
-  equipes: Users,
-  pilotage: Settings2,
-};
+/** Repli de la rassurance : l'ordre des points décide quand la clé est absente ou inconnue. */
 const ORDRE_RASSURANCE: ReadonlyArray<LucideIcon> = [Wrench, Footprints, Gavel, Users, Settings2];
 
 /** Avant / après : un vrai tableau (lu par Google et les IA), habillé en schéma. */
@@ -134,7 +128,7 @@ export function Rassurance({ donnees, entete, id = "rassurance" }: Props<"rassur
       <ul role="list" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {donnees.points.map((p, i) => {
           const cle = (p as { icone?: string }).icone;
-          const Icone = (cle ? ICONES_RASSURANCE[cle] : undefined) ?? ORDRE_RASSURANCE[i % 5]!;
+          const Icone = iconeConnue(cle) ? iconeDe(cle) : ORDRE_RASSURANCE[i % 5]!;
           return (
             <li
               key={p.titre}
