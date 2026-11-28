@@ -2,19 +2,31 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   DECIDE_PAR_AUTO,
+  JOURS_ANTI_ANNULATION_AUTO,
   QUOTA_MODIFS_MAX_JOUR_DEFAUT,
   SEUIL_VALIDATIONS_AUTO,
   autoChampsDepuisValeur,
+  compterAnnulationsAutoRecentes,
+  compterAnnulationsHumaines,
+  compterEcrituresAutoDuJour,
+  compterValidationsHumaines,
   debutJourneeUtc,
   quotaModifsDepuisValeur,
   traiterPropositionsAutoBornees,
   type DependancesAutoBorne,
+  type LecteurAutoBorne,
   type PropositionCandidate,
 } from "../auto-borne";
-import { appliquerProposition, type TxApplication } from "../appliquer";
-import { hashTexte } from "../journal";
+import {
+  appliquerProposition,
+  CLE_VERROU_QUOTA,
+  type EntreeApplication,
+  type TxApplication,
+} from "../appliquer";
+import { hashTexte, MS_JOUR } from "../journal";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
+const ALLUME = { CONTENT_PILOTAGE_SEO: "true" };
 const AVANT = "Description actuelle de 3 étapes.";
 const APRES = "Description plus claire en 3 étapes.";
 
@@ -26,7 +38,9 @@ const candidate = (id: string, over: Partial<PropositionCandidate> = {}): Propos
 });
 
 /** Faux tx de P14 : une proposition ouverte, la traduction FR dans l'état « avant ». */
-function txApp() {
+function txApp(
+  over: { ecrituresJour?: number; mode?: "observation" | "proposition" | "auto_borne" } = {},
+) {
   const ligne = {
     id: "m1",
     cibleType: "article",
@@ -41,9 +55,17 @@ function txApp() {
   };
   const dateAvant = new Date("2026-06-01T00:00:00Z");
   const tx = {
+    contentGenConfig: {
+      findUnique: vi
+        .fn()
+        .mockResolvedValue({
+          value: { mode: over.mode ?? "auto_borne", auto_champs: ["metaDescription"] },
+        }),
+    },
     seoModification: {
       findUnique: vi.fn().mockResolvedValue(ligne),
       findFirst: vi.fn().mockResolvedValue(null),
+      count: vi.fn().mockResolvedValue(over.ecrituresJour ?? 0),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     articleTranslation: {
@@ -55,14 +77,95 @@ function txApp() {
       }),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
+    $executeRaw: vi.fn().mockResolvedValue(0),
   } satisfies TxApplication;
   return { tx, dateAvant };
 }
 
+/** Entrée de P14 pour une écriture automatique (tous les champs requis par défaut). */
+const entreeAuto = (over: Partial<EntreeApplication> = {}): EntreeApplication => ({
+  modificationId: "m1",
+  decidePar: DECIDE_PAR_AUTO,
+  maintenant: NOW,
+  killSwitchActif: async () => false,
+  champsAuto: ["metaDescription"],
+  quotaModifs: 3,
+  conforme: async () => true,
+  env: ALLUME,
+  ...over,
+});
+
+interface LigneJournal {
+  readonly cibleType: string;
+  readonly champ: string;
+  readonly etat: string;
+  readonly decidePar: string | null;
+  readonly appliqueeLe: Date | null;
+  readonly annuleeLe: Date | null;
+}
+
+const ligne = (over: Partial<LigneJournal> = {}): LigneJournal => ({
+  cibleType: "article",
+  champ: "metaDescription",
+  etat: "appliquee",
+  decidePar: "admin-1",
+  appliqueeLe: new Date("2026-10-01T00:00:00Z"),
+  annuleeLe: null,
+  ...over,
+});
+
+/** Faux journal qui FILTRE réellement sur `where` (etat, champ, decidePar, dates). */
+function correspond(l: LigneJournal, where: Record<string, unknown>): boolean {
+  for (const [cle, attendu] of Object.entries(where)) {
+    const valeur = (l as unknown as Record<string, unknown>)[cle];
+    if (cle === "etat") {
+      if (typeof attendu === "string") {
+        if (valeur !== attendu) return false;
+      } else if (!(attendu as { in: string[] }).in.includes(valeur as string)) {
+        return false;
+      }
+      continue;
+    }
+    if (cle === "decidePar") {
+      if (typeof attendu === "string") {
+        if (valeur !== attendu) return false;
+        continue;
+      }
+      const a = attendu as { not?: unknown; notIn?: string[] };
+      if (a.not === null && valeur === null) return false;
+      if (a.notIn && (valeur === null || a.notIn.includes(valeur as string))) return false;
+      continue;
+    }
+    if (cle === "appliqueeLe" || cle === "annuleeLe") {
+      const a = attendu as { gte?: Date };
+      if (a.gte && (!(valeur instanceof Date) || valeur.getTime() < a.gte.getTime())) return false;
+      continue;
+    }
+    if (valeur !== attendu) return false;
+  }
+  return true;
+}
+
+/** Clause `where` d'un argument de `count`, pour l'affirmer sans `any`. */
+const clause = (a: unknown): Record<string, unknown> =>
+  (a as { where: Record<string, unknown> }).where;
+
+function fauxJournal(lignes: ReadonlyArray<LigneJournal>) {
+  const count = vi.fn(async (a: unknown) => {
+    const where = clause(a);
+    return lignes.filter((l) => correspond(l, where)).length;
+  });
+  const prisma: LecteurAutoBorne = { seoModification: { count } };
+  return { prisma, count };
+}
+
 interface OptionsDeps {
-  /** Réponses successives de `count` : d'abord les validations humaines, puis les écritures du jour. */
+  /** Réponses par défaut des trois compteurs (quand `prisma` n'est pas fourni). */
   readonly validations?: number;
+  readonly annulationsHumaines?: number;
+  readonly annulationsAuto?: number;
   readonly ecrituresJour?: number;
+  readonly prisma?: LecteurAutoBorne;
   readonly config?: unknown;
   readonly quota?: unknown;
   readonly killSwitch?: () => Promise<boolean>;
@@ -71,15 +174,18 @@ interface OptionsDeps {
 }
 
 function deps(candidates: ReadonlyArray<PropositionCandidate>, o: OptionsDeps = {}) {
-  // `count` est appelé pour deux compteurs : on distingue par la clause `where`.
-  const count = vi.fn(async (a: { where: { decidePar?: unknown } }) =>
-    a.where.decidePar === DECIDE_PAR_AUTO
-      ? (o.ecrituresJour ?? 0)
-      : (o.validations ?? SEUIL_VALIDATIONS_AUTO),
-  );
+  // `count` sert à trois compteurs : on distingue par la clause `where`.
+  const count = vi.fn(async (a: unknown) => {
+    const where = (a as { where: Record<string, unknown> }).where;
+    if (where["etat"] === "annulee" && where["decidePar"] === DECIDE_PAR_AUTO)
+      return o.annulationsAuto ?? 0;
+    if (where["etat"] === "annulee") return o.annulationsHumaines ?? 0;
+    if (where["decidePar"] === DECIDE_PAR_AUTO) return o.ecrituresJour ?? 0;
+    return o.validations ?? SEUIL_VALIDATIONS_AUTO;
+  });
   const appliquer = o.appliquer ?? vi.fn().mockResolvedValue({ ok: true, cheminsARevalider: [] });
   const d: DependancesAutoBorne = {
-    prisma: { seoModification: { count } },
+    prisma: o.prisma ?? { seoModification: { count } },
     listerProposees: vi.fn().mockResolvedValue(candidates),
     lireConfigPilotage: vi
       .fn()
@@ -92,7 +198,7 @@ function deps(candidates: ReadonlyArray<PropositionCandidate>, o: OptionsDeps = 
     killSwitchActif: o.killSwitch ?? vi.fn().mockResolvedValue(false),
     appliquer,
     maintenant: NOW,
-    env: o.env ?? { CONTENT_PILOTAGE_SEO: "true" },
+    env: o.env ?? ALLUME,
   };
   return { d, count, appliquer };
 }
@@ -117,6 +223,47 @@ describe("parsing des interrupteurs", () => {
   });
   it("le jour du quota est le jour UTC", () => {
     expect(debutJourneeUtc(NOW).toISOString()).toBe("2026-12-01T00:00:00.000Z");
+  });
+});
+
+describe("clauses des compteurs du journal", () => {
+  it("validations humaines : clause COMPLÈTE, cible article", async () => {
+    const { prisma, count } = fauxJournal([]);
+    await compterValidationsHumaines(prisma, "metaDescription");
+    expect(clause(count.mock.calls[0]![0])).toEqual({
+      cibleType: "article",
+      champ: "metaDescription",
+      etat: { in: ["appliquee", "mesuree"] },
+      decidePar: { not: null, notIn: [DECIDE_PAR_AUTO] },
+    });
+  });
+  it("annulations humaines et récentes : clauses COMPLÈTES", async () => {
+    const { prisma, count } = fauxJournal([]);
+    await compterAnnulationsHumaines(prisma, "metaDescription");
+    await compterAnnulationsAutoRecentes(prisma, "metaDescription", NOW);
+    expect(clause(count.mock.calls[0]![0])).toEqual({
+      cibleType: "article",
+      champ: "metaDescription",
+      etat: "annulee",
+      decidePar: { not: null, notIn: [DECIDE_PAR_AUTO] },
+    });
+    expect(clause(count.mock.calls[1]![0])).toEqual({
+      cibleType: "article",
+      champ: "metaDescription",
+      etat: "annulee",
+      decidePar: DECIDE_PAR_AUTO,
+      annuleeLe: {
+        gte: new Date(NOW.getTime() - JOURS_ANTI_ANNULATION_AUTO * MS_JOUR),
+      },
+    });
+  });
+  it("quota : clause COMPLÈTE, début de journée UTC", async () => {
+    const { prisma, count } = fauxJournal([]);
+    await compterEcrituresAutoDuJour(prisma, NOW);
+    expect(clause(count.mock.calls[0]![0])).toEqual({
+      decidePar: DECIDE_PAR_AUTO,
+      appliqueeLe: { gte: debutJourneeUtc(NOW) },
+    });
   });
 });
 
@@ -152,37 +299,98 @@ describe("traiterPropositionsAutoBornees (P16)", () => {
     const b = await traiterPropositionsAutoBornees(d);
     expect(b.restees).toEqual([{ id: "m1", motif: "validations_insuffisantes" }]);
     expect(appliquer).not.toHaveBeenCalled();
-    // Le compteur vise le journal : état appliquée/mesurée, décision HUMAINE (pas auto).
-    const arg = count.mock.calls[0]![0] as { where: Record<string, unknown> };
-    expect(arg.where).toMatchObject({
+    // Clause COMPLÈTE : état appliquée/mesurée, décision HUMAINE, cible article.
+    expect(clause(count.mock.calls[0]![0])).toEqual({
+      cibleType: "article",
       champ: "metaDescription",
       etat: { in: ["appliquee", "mesuree"] },
       decidePar: { not: null, notIn: [DECIDE_PAR_AUTO] },
     });
   });
 
-  it("20 validations dont un retour arrière : l'annulée sort du compteur, la proposition reste en file", async () => {
-    // 20 lignes appliquées par un humain, dont 1 annulée depuis (etat "annulee") : le compteur
-    // du journal n'en voit que 19 → sous le seuil.
-    const { d, appliquer } = deps([candidate("m1")], { validations: SEUIL_VALIDATIONS_AUTO - 1 });
+  it("20 validations humaines mais un retour arrière sur le champ : la proposition reste en file", async () => {
+    // Vraie fausse base : 20 lignes encore appliquées + 1 ligne passée à `annulee`. Le compteur
+    // « valeurs appliquées » vaut bien 20, mais l'annulation humaine ferme l'ouverture du mode.
+    const { prisma } = fauxJournal([
+      ...Array.from({ length: 20 }, (_, i) =>
+        ligne({ etat: "appliquee", decidePar: `admin-${i}` }),
+      ),
+      ligne({
+        etat: "annulee",
+        decidePar: "admin-20",
+        annuleeLe: new Date("2026-11-20T00:00:00Z"),
+      }),
+    ]);
+    const { d, appliquer } = deps([candidate("m1")], { prisma });
+    const b = await traiterPropositionsAutoBornees(d);
+    expect(b.restees).toEqual([{ id: "m1", motif: "annulation_passee" }]);
+    expect(appliquer).not.toHaveBeenCalled();
+  });
+
+  it("19 appliquées + 1 annulée : le filtre d'état ramène sous le seuil", async () => {
+    const { prisma } = fauxJournal([
+      ...Array.from({ length: 19 }, (_, i) => ligne({ etat: "mesuree", decidePar: `admin-${i}` })),
+      ligne({ etat: "annulee", decidePar: "admin-19", annuleeLe: NOW }),
+    ]);
+    const { d, appliquer } = deps([candidate("m1")], { prisma });
     expect((await traiterPropositionsAutoBornees(d)).restees[0]!.motif).toBe(
       "validations_insuffisantes",
     );
     expect(appliquer).not.toHaveBeenCalled();
   });
 
-  it("quota du jour atteint : la proposition reste en file", async () => {
-    const { d, appliquer } = deps([candidate("m1")], { ecrituresJour: 3, quota: 3 });
+  it("écriture auto annulée depuis moins de 30 jours : le mode se ferme pour ce champ", async () => {
+    const { prisma } = fauxJournal([
+      ...Array.from({ length: 20 }, (_, i) =>
+        ligne({ etat: "appliquee", decidePar: `admin-${i}` }),
+      ),
+      ligne({
+        etat: "annulee",
+        decidePar: DECIDE_PAR_AUTO,
+        annuleeLe: new Date(NOW.getTime() - 10 * MS_JOUR),
+      }),
+    ]);
+    const { d, appliquer } = deps([candidate("m1")], { prisma });
     const b = await traiterPropositionsAutoBornees(d);
-    expect(b.restees).toEqual([{ id: "m1", motif: "quota_atteint" }]);
+    expect(b.restees).toEqual([{ id: "m1", motif: "annulation_auto_recente" }]);
     expect(appliquer).not.toHaveBeenCalled();
   });
 
-  it("kill switch coupé entre la décision et l'écriture : aucune écriture", async () => {
+  it("écriture auto annulée depuis plus de 30 jours : le mode reste ouvert", async () => {
+    const { prisma } = fauxJournal([
+      ...Array.from({ length: 20 }, (_, i) =>
+        ligne({ etat: "appliquee", decidePar: `admin-${i}` }),
+      ),
+      ligne({
+        etat: "annulee",
+        decidePar: DECIDE_PAR_AUTO,
+        annuleeLe: new Date(NOW.getTime() - (JOURS_ANTI_ANNULATION_AUTO + 1) * MS_JOUR),
+      }),
+    ]);
+    const { d } = deps([candidate("m1")], { prisma });
+    expect(await traiterPropositionsAutoBornees(d)).toEqual({ appliquees: 1, restees: [] });
+  });
+
+  it("quota du jour atteint : la proposition reste en file", async () => {
+    const { d, appliquer, count } = deps([candidate("m1")], { ecrituresJour: 3, quota: 3 });
+    const b = await traiterPropositionsAutoBornees(d);
+    expect(b.restees).toEqual([{ id: "m1", motif: "quota_atteint" }]);
+    expect(appliquer).not.toHaveBeenCalled();
+    const quotaCall = count.mock.calls.find(([a]) => {
+      const w = clause(a);
+      return w["decidePar"] === DECIDE_PAR_AUTO && w["appliqueeLe"] !== undefined;
+    });
+    expect(clause(quotaCall![0])).toEqual({
+      decidePar: DECIDE_PAR_AUTO,
+      appliqueeLe: { gte: debutJourneeUtc(NOW) },
+    });
+  });
+
+  it("arrêt d'urgence allumé entre deux propositions : la suivante reste en file", async () => {
     // Deux propositions éligibles ; l'arrêt d'urgence s'allume après la première écriture.
     let actif = false;
     const appliquer = vi.fn(async () => {
-      actif = true; // coupé entre-temps
+      actif = true; // allumé entre-temps
       return { ok: true as const, cheminsARevalider: [] };
     });
     const { d } = deps([candidate("m1"), candidate("m2")], {
@@ -216,15 +424,13 @@ describe("traiterPropositionsAutoBornees (P16)", () => {
   it("cas nominal : appliquée par le chemin de P14, journalisée avec la marque auto_borne", async () => {
     const { tx, dateAvant } = txApp();
     const { d } = deps([candidate("m1")], {
-      appliquer: (id) =>
+      appliquer: (e) =>
         appliquerProposition(tx, {
-          modificationId: id,
+          ...e,
           decidePar: DECIDE_PAR_AUTO,
-          maintenant: NOW,
-          mode: { mode: "auto_borne" },
-          killSwitchActif: false,
+          killSwitchActif: async () => false,
           conforme: async () => true,
-          env: { CONTENT_PILOTAGE_SEO: "true" },
+          env: ALLUME,
         }),
     });
     const b = await traiterPropositionsAutoBornees(d);
@@ -244,6 +450,11 @@ describe("traiterPropositionsAutoBornees (P16)", () => {
       dateAvant,
     });
     expect(journal.data.hashApres).toBe(hashTexte(APRES));
+    // Le quota est recompté atomiquement dans la transaction, sur le jour UTC.
+    expect(tx.seoModification.count.mock.calls[0]![0].where).toEqual({
+      decidePar: DECIDE_PAR_AUTO,
+      appliqueeLe: { gte: debutJourneeUtc(NOW) },
+    });
   });
 
   it("refus du chemin P14 (ex. verrou des 28 jours) : la proposition reste en file avec le motif", async () => {
@@ -252,5 +463,81 @@ describe("traiterPropositionsAutoBornees (P16)", () => {
     });
     const b = await traiterPropositionsAutoBornees(d);
     expect(b).toEqual({ appliquees: 0, restees: [{ id: "m1", motif: "verrou" }] });
+  });
+});
+
+describe("appliquerProposition — gardes du mode automatique", () => {
+  it("champsAuto est obligatoire et le champ LU EN BASE doit y figurer", async () => {
+    // Champ absent de la liste : refus avant toute écriture.
+    for (const champsAuto of [["metaTitle"], []]) {
+      const { tx } = txApp();
+      expect(await appliquerProposition(tx, entreeAuto({ champsAuto }))).toEqual({
+        ok: false,
+        motif: "champ_non_autorise",
+      });
+      expect(tx.articleTranslation.updateMany).not.toHaveBeenCalled();
+    }
+    // ChampsAuto absent alors que decidePar = auto : refus aussi.
+    const { tx } = txApp();
+    const sansChampsAuto: EntreeApplication = {
+      modificationId: "m1",
+      decidePar: DECIDE_PAR_AUTO,
+      maintenant: NOW,
+      killSwitchActif: async () => false,
+      quotaModifs: 3,
+      conforme: async () => true,
+      env: ALLUME,
+    };
+    expect(await appliquerProposition(tx, sansChampsAuto)).toEqual({
+      ok: false,
+      motif: "champ_non_autorise",
+    });
+  });
+
+  it("quota recompté dans la transaction sous verrou : refus quota_atteint", async () => {
+    const { tx } = txApp({ ecrituresJour: 3 });
+    expect(await appliquerProposition(tx, entreeAuto({ quotaModifs: 3 }))).toEqual({
+      ok: false,
+      motif: "quota_atteint",
+    });
+    expect(tx.articleTranslation.updateMany).not.toHaveBeenCalled();
+    // Verrou consultatif à clé fixe, pris AVANT le recompte.
+    const verrou = tx.$executeRaw.mock.calls[0]!;
+    expect((verrou[0] as TemplateStringsArray).join("?")).toContain("pg_advisory_xact_lock");
+    expect(verrou[1]).toBe(CLE_VERROU_QUOTA);
+    expect(tx.seoModification.count.mock.calls[0]![0].where).toEqual({
+      decidePar: DECIDE_PAR_AUTO,
+      appliqueeLe: { gte: debutJourneeUtc(NOW) },
+    });
+  });
+
+  it("relit le mode DANS la transaction : observation l'emporte sur la décision d'appel", async () => {
+    const { tx } = txApp({ mode: "observation" });
+    expect(await appliquerProposition(tx, entreeAuto())).toEqual({
+      ok: false,
+      motif: "mode_non_proposition",
+    });
+    expect(tx.articleTranslation.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("relit l'arrêt d'urgence DANS la transaction, pas le pré-contrôle de l'appelant", async () => {
+    // Le pré-contrôle d'auto-borne (1er appel) est passé ; l'arrêt s'allume avant l'écriture.
+    const { tx } = txApp();
+    const killSwitchActif = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const { d } = deps([candidate("m1")], {
+      killSwitch: killSwitchActif,
+      appliquer: (e) =>
+        appliquerProposition(tx, {
+          ...e,
+          decidePar: DECIDE_PAR_AUTO,
+          killSwitchActif,
+          conforme: async () => true,
+          env: ALLUME,
+        }),
+    });
+    const b = await traiterPropositionsAutoBornees(d);
+    expect(b).toEqual({ appliquees: 0, restees: [{ id: "m1", motif: "arret_urgence" }] });
+    expect(killSwitchActif).toHaveBeenCalledTimes(2);
+    expect(tx.articleTranslation.updateMany).not.toHaveBeenCalled();
   });
 });

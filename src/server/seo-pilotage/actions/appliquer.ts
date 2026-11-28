@@ -14,7 +14,31 @@ import {
   verifierTexteMeta,
   type ChampProposable,
 } from "./proposer";
-import { modeDepuisValeur, pilotageSeoActif } from "../interrupteur";
+import { CLE_CONFIG_PILOTAGE, modeDepuisValeur, pilotageSeoActif } from "../interrupteur";
+
+/**
+ * Marque posée sur `decidePar` d'une écriture automatique : aucun identifiant d'administrateur,
+ * et un repère exact pour le quota du jour et pour le compteur de validations HUMAINES.
+ */
+export const DECIDE_PAR_AUTO = "auto_borne";
+export const QUOTA_MODIFS_MAX_JOUR_DEFAUT = 3;
+export const CLE_QUOTA_MODIFS = "pilotage_modifs_max_jour";
+/** Clé FIXE du verrou consultatif qui sérialise le recompte et l'écriture du quota auto. */
+export const CLE_VERROU_QUOTA = "seo_pilotage.quota_modifs_auto";
+
+/** Quota d'écritures automatiques par jour. Défaut 3 ; une valeur invalide retombe sur le défaut. */
+export function quotaModifsDepuisValeur(valeur: unknown): number {
+  return typeof valeur === "number" && Number.isFinite(valeur) && valeur >= 0
+    ? Math.floor(valeur)
+    : QUOTA_MODIFS_MAX_JOUR_DEFAUT;
+}
+
+/** Début du jour UTC (même convention que le quota `equipe_maj_max_jour`). */
+export function debutJourneeUtc(maintenant: Date): Date {
+  const d = new Date(maintenant.getTime());
+  d.setUTCHours(0, 0, 0, 0);
+  return d;
+}
 
 export type MotifApplication =
   | "eteint"
@@ -27,6 +51,7 @@ export type MotifApplication =
   | "texte_refuse"
   | "conflit"
   | "verrou"
+  | "quota_atteint"
   | "slug_modifie";
 
 export type ResultatApplication =
@@ -41,6 +66,10 @@ export class SlugModifieError extends Error {
 }
 
 export interface TxApplication {
+  /** Relu DANS la transaction : le mode ne vient jamais d'une valeur lue avant. */
+  contentGenConfig: {
+    findUnique(a: unknown): Promise<{ value: unknown } | null>;
+  };
   seoModification: {
     findUnique(a: unknown): Promise<{
       id: string;
@@ -55,6 +84,7 @@ export interface TxApplication {
       proposeeLe: Date;
     } | null>;
     findFirst(a: unknown): Promise<{ appliqueeLe: Date | null } | null>;
+    count(a: unknown): Promise<number>;
     updateMany(a: unknown): Promise<{ count: number }>;
   };
   articleTranslation: {
@@ -66,6 +96,8 @@ export interface TxApplication {
     } | null>;
     updateMany(a: unknown): Promise<{ count: number }>;
   };
+  /** Verrou consultatif transactionnel (quota auto). */
+  $executeRaw(template: TemplateStringsArray, ...values: unknown[]): Promise<unknown>;
 }
 
 export interface EntreeApplication {
@@ -74,8 +106,18 @@ export interface EntreeApplication {
   /** « Modifier puis appliquer » : texte corrigé par l'administrateur (mêmes contrôles). */
   readonly texteModifie?: string;
   readonly maintenant: Date;
-  readonly mode: unknown;
-  readonly killSwitchActif: boolean;
+  /**
+   * Arrêt d'urgence, RELU au moment de l'écriture. Une fonction, pas le booléen de l'appelant :
+   * un arrêt survenu entre le pré-contrôle et la transaction doit encore refuser.
+   */
+  readonly killSwitchActif: () => Promise<boolean>;
+  /**
+   * Liste blanche du mode automatique. OBLIGATOIRE quand `decidePar` vaut `auto_borne` : le champ
+   * lu en base (`m.champ`) doit y figurer, sinon refus `champ_non_autorise`.
+   */
+  readonly champsAuto?: ReadonlyArray<string>;
+  /** Quota du jour des écritures auto ; le recompte transactionnel fait foi. */
+  readonly quotaModifs?: number;
   readonly conforme: (texte: string) => Promise<boolean>;
   readonly env?: Readonly<Record<string, string | undefined>>;
 }
@@ -85,12 +127,15 @@ export async function appliquerProposition(
   e: EntreeApplication,
 ): Promise<ResultatApplication> {
   if (!pilotageSeoActif(e.env)) return { ok: false, motif: "eteint" };
+  // Le mode est RELU dans la transaction : un retour à `observation` entre la décision et
+  // l'écriture fige tout (le mode reçu avant l'ouverture de la transaction peut être périmé).
   // La file de validation humaine reste ouverte en mode `auto_borne` (champs hors `auto_champs`),
-  // et P16 applique les champs listés par ce même chemin. Seul `observation` bloque l'écriture.
-  const mode = modeDepuisValeur(e.mode);
+  // et P16 applique les champs listés par ce même chemin.
+  const config = await tx.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_PILOTAGE } });
+  const mode = modeDepuisValeur(config?.value);
   if (mode !== "proposition" && mode !== "auto_borne")
     return { ok: false, motif: "mode_non_proposition" };
-  if (e.killSwitchActif) return { ok: false, motif: "arret_urgence" };
+  if (await e.killSwitchActif()) return { ok: false, motif: "arret_urgence" };
 
   const m = await tx.seoModification.findUnique({ where: { id: e.modificationId } });
   if (!m) return { ok: false, motif: "introuvable" };
@@ -106,6 +151,11 @@ export async function appliquerProposition(
     m.cibleType !== "article" ||
     !(CHAMPS_PROPOSABLES as ReadonlyArray<string>).includes(m.champ)
   ) {
+    return { ok: false, motif: "champ_non_autorise" };
+  }
+  // Écriture automatique : la liste blanche est obligatoire, et c'est le champ LU EN BASE qui
+  // doit y figurer (jamais un champ fourni par l'appelant).
+  if (e.decidePar === DECIDE_PAR_AUTO && (!e.champsAuto || !e.champsAuto.includes(m.champ))) {
     return { ok: false, motif: "champ_non_autorise" };
   }
   const champ = m.champ as ChampProposable;
@@ -140,6 +190,22 @@ export async function appliquerProposition(
     (await annuleeRecemment(tx, m.cibleId, e.maintenant))
   ) {
     return { ok: false, motif: "verrou" };
+  }
+
+  // Quota ATOMIQUE des écritures automatiques : recompté DANS la transaction, sous un verrou
+  // consultatif à clé fixe, juste avant l'écriture. Deux workers ne peuvent donc pas passer
+  // ensemble en lisant tous deux « quota − 1 ». Le quota ne concerne que le mode auto.
+  if (e.decidePar === DECIDE_PAR_AUTO) {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${CLE_VERROU_QUOTA}))`;
+    const ecrituresAuto = await tx.seoModification.count({
+      where: {
+        decidePar: DECIDE_PAR_AUTO,
+        appliqueeLe: { gte: debutJourneeUtc(e.maintenant) },
+      },
+    });
+    if (ecrituresAuto >= (e.quotaModifs ?? QUOTA_MODIFS_MAX_JOUR_DEFAUT)) {
+      return { ok: false, motif: "quota_atteint" };
+    }
   }
 
   // Écriture CONDITIONNELLE (valeur et slug lus plus haut) ; la date publiée d'origine est rendue.
