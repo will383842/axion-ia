@@ -321,8 +321,8 @@ describe("date d'effet de l'avenant : début du jour de Paris (S5-E1)", () => {
     expect(
       grilleDeLaCommande({
         signature: { version: "2.6" },
-        declareeAt: effet,
-        commandeSigneeAt: effet,
+        declareeAt: effet!,
+        commandeSigneeAt: effet!,
         avenant28EffetAt: effet,
       }),
     ).toBe("v3");
