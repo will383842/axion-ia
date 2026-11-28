@@ -100,7 +100,7 @@ export function BlogArticleCard({
         className={cn(
           // Anneau de focus DANS la carte : le cadre `overflow-hidden` rognerait
           // un anneau extérieur, et `outline-none` seul supprimerait le repère.
-          "focus-visible:ring-terracotta flex h-full flex-col focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none",
+          "focus-visible:ring-terracotta flex h-full flex-col focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
           isSide && "lg:flex-row",
         )}
       >
@@ -161,7 +161,7 @@ export function BlogArticleCard({
                     : "line-clamp-3 text-[20px] leading-[1.3] lg:text-[22px] lg:leading-[1.27]",
             )}
           >
-            <span className="transition-colors group-hover:text-terracotta-deep group-hover:underline group-hover:underline-offset-4">
+            <span className="group-hover:text-terracotta-deep transition-colors group-hover:underline group-hover:underline-offset-4">
               {post.title}
             </span>
           </Heading>
