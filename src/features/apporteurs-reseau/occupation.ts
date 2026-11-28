@@ -1,7 +1,7 @@
 /**
  * Réseau d'apporteurs — qui OCCUPE un périmètre d'entreprise ? (contrat 2.6 / 2.8, art. 3.2 et 3.5)
  *
- * Extrait de `refusBienRecu` (PR F #2464), sans changer son comportement : les présentations du SIREN,
+ * Extrait de `refusBienRecu` (PR F), sans changer son comportement : les présentations du SIREN,
  * les établissements, `memePerimetre`, `presentationOccupe`, les réservations. La file d'attente
  * (`file-attente.ts`) s'en sert pour savoir si une entreprise est libre. G y ajoutera la prise en
  * charge Société.
@@ -43,7 +43,7 @@ const CHAMPS = {
 /**
  * Les AUTRES présentations du SIREN qui visent le même périmètre que `moi`, et les réservations des
  * terminées (repos de 30 jours). Deux lectures : les ACTIVES (réservée, confirmée) ne sortent jamais de
- * la fenêtre à cause d'un SIREN qui accumule des présentations terminées (#2464, point 2) ; les terminées,
+ * la fenêtre à cause d'un SIREN qui accumule des présentations terminées ; les terminées,
  * bornées, ne servent qu'au repos : les plus récemment protégées d'abord.
  *
  * `moi.perimetre` absent : lu à partir de `moi.presentationId`.
