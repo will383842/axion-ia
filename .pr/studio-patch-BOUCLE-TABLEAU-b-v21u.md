@@ -1,0 +1,4 @@
+Rouge : tsc (projet racine) échouait sur `tests/tableau/boucle-effet-v21r.test.ts` (import `../../../src/.../charte` introuvable) ; la CI de la PR #1757 n'avait aucun test rouge, deux checks (eslint/tsc différentiels, tests ciblés 4/4) sans conclusion.
+Changé : dans ce seul test, import de la charte via l'alias `@/briques/tableau-scene/reference/charte` et chemin calculé des pages `../../studio-rendu` (au lieu de `../../..`), même promesse.
+Tests : vitest boucle-effet-v21r + boucle-tableau-rendu-v21u verts (13) ; 3 mutations de `PageReference.tsx` (condition inversée, couleur de charte retirée, borne du fondu) font toutes rougir le test du voile ; tsc sans erreur sur les fichiers touchés.
+Rouges hérités non réparés : ~157 erreurs tsc préexistantes dans d'autres tests (zernio, etc.) et `@remotion/bundler` absent en local pour studio-rendu ; non touchés.

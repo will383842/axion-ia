@@ -1,0 +1,38 @@
+From d7564b76e13e9a6be99157ebb349370609c9257b Mon Sep 17 00:00:00 2001
+From: robot-credit-api <robot@example.invalid>
+Date: Sat, 28 Nov 2026 14:31:44 +0000
+Subject: [PATCH] =?UTF-8?q?BOUCLE-TABLEAU-b-v21u=20:=20correction=20(robot?=
+ =?UTF-8?q?=20cr=C3=A9dits=20API)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ tests/tableau/boucle-effet-v21r.test.ts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tests/tableau/boucle-effet-v21r.test.ts b/tests/tableau/boucle-effet-v21r.test.ts
+index d69112db..3a168ed2 100644
+--- a/tests/tableau/boucle-effet-v21r.test.ts
++++ b/tests/tableau/boucle-effet-v21r.test.ts
+@@ -4,7 +4,7 @@ import { createElement } from "react";
+ import { renderToStaticMarkup } from "react-dom/server";
+ import { describe, expect, it, vi } from "vitest";
+ import { decisionBoucleTableau, scenesBoucleDeTableau, styleBoucleTableau } from "@/moteurs/montage-tableau/boucle-effet";
+-import { COULEURS_REFERENCE, COULEURS_REFERENCE_3 } from "../../../src/briques/tableau-scene/reference/charte";
++import { COULEURS_REFERENCE, COULEURS_REFERENCE_3 } from "@/briques/tableau-scene/reference/charte";
+ 
+ /** Le rendu statique des pages : `useCurrentFrame` est piloté par le test, `AbsoluteFill` devient un simple div. */
+ const rendu = vi.hoisted(() => ({ image: 0 }));
+@@ -14,7 +14,7 @@ vi.mock("remotion", () => ({
+ }));
+ 
+ // Chemin calculé : tsc (projet racine, qui exclut studio-rendu) ne suit pas ces imports.
+-const chemin = (f: string) => ["..", "..", "..", "studio-rendu", "compositions", "tableau", "reference", f].join("/");
++const chemin = (f: string) => ["..", "..", "studio-rendu", "compositions", "tableau", "reference", f].join("/");
+ const { PageReference } = await import(/* @vite-ignore */ chemin("PageReference"));
+ const { PageReference3 } = await import(/* @vite-ignore */ chemin("PageReference3"));
+ 
+-- 
+2.56.1
+
