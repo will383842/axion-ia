@@ -71,7 +71,11 @@ describe("mode « mise à jour » automatique", () => {
     const r = await appliquerPorteMiseAJour(entree(), "mise_a_jour", d, ON);
     expect(r.action).toBe("retenir");
     expect(d.ecrireVerdict).toHaveBeenCalledTimes(1);
-    const ligne = (d.ecrireVerdict.mock.calls[0] as unknown as [{ mode: string; articleId: string; jobId: unknown }])[0];
+    const ligne = (
+      d.ecrireVerdict.mock.calls[0] as unknown as [
+        { mode: string; articleId: string; jobId: unknown },
+      ]
+    )[0];
     expect(ligne.mode).toBe("maj");
     expect(ligne.articleId).toBe("article-1");
     expect(ligne.jobId).toBeNull();
@@ -92,12 +96,7 @@ describe("mode « mise à jour » automatique", () => {
 
   it("un corps vide n'est jamais écrit", async () => {
     const d = deps();
-    const r = await appliquerPorteMiseAJour(
-      entree({ corpsHtml: "   " }),
-      "mise_a_jour",
-      d,
-      ON,
-    );
+    const r = await appliquerPorteMiseAJour(entree({ corpsHtml: "   " }), "mise_a_jour", d, ON);
     expect(r).toMatchObject({ action: "retenir", code: "porte_sortie_inexploitable" });
     expect(d.ecrireVerdict).not.toHaveBeenCalled();
   });
@@ -153,7 +152,10 @@ describe("décision selon le mode", () => {
       avertissements: [],
     });
     for (const v of ["a_corriger", "bloque"] as const) {
-      const d = deciderModeMiseAJour(verdict({ verdict: v, motifs: [motif("B11", "corrigeable")] }), "mise_a_jour");
+      const d = deciderModeMiseAJour(
+        verdict({ verdict: v, motifs: [motif("B11", "corrigeable")] }),
+        "mise_a_jour",
+      );
       expect(d.refuse).toBe(true);
       expect(d.raisons).toHaveLength(1);
     }
