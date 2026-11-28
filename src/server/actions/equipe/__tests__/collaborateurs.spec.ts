@@ -16,10 +16,12 @@ const m = vi.hoisted(() => ({
   ev: { create: vi.fn() },
   city: { findUnique: vi.fn(), findMany: vi.fn(), groupBy: vi.fn() },
   ap: { findUnique: vi.fn() },
+  sendEmail: vi.fn(),
 }));
 
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
+vi.mock("@/lib/email/client", () => ({ sendEmail: m.sendEmail }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamMember: m.tm,
@@ -39,6 +41,7 @@ import {
   proposerSlugCollaborateur,
   publierCollaborateur,
   rechercherLieux,
+  renvoyerLienRetraitCollaborateur,
 } from "../collaborateurs";
 
 const VERSION = "2026-11-01T00:00:00.000Z";
@@ -103,6 +106,7 @@ beforeEach(() => {
   m.tm.update.mockResolvedValue({});
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.ev.create.mockResolvedValue({});
+  m.sendEmail.mockResolvedValue({ messageId: "message-1" });
 });
 
 describe("droits : administrateur seulement, dans CHAQUE action", () => {
@@ -478,7 +482,7 @@ describe("publier / dépublier", () => {
       }),
     );
     const r = await publierCollaborateur(ID);
-    expect(r).toEqual({ ok: true, slug: "julie" });
+    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "sans_email" });
     expect(m.tm.updateMany.mock.calls[0]![0]).toMatchObject({
       where: { id: ID, status: "a_valider" },
       data: { status: "publie", validatedByAdminId: ADMIN, withdrawnAt: null },
@@ -543,6 +547,113 @@ describe("publier / dépublier", () => {
     m.tm.findUnique.mockResolvedValue({ id: ID, slug: "julie", status: "brouillon" });
     expect((await depublierCollaborateur(ID)).ok).toBe(false);
     expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("renvoyer le lien de retrait", () => {
+  it("refuse sans rôle administrateur", async () => {
+    connecte(null);
+    expect((await renvoyerLienRetraitCollaborateur(ID)).ok).toBe(false);
+  });
+
+  it("identifiant invalide refusé", async () => {
+    expect((await renvoyerLienRetraitCollaborateur("../../etc")).ok).toBe(false);
+  });
+
+  it("raison « introuvable » correctement remontée", async () => {
+    m.tm.findUnique.mockResolvedValue(null);
+    const r = await renvoyerLienRetraitCollaborateur(ID);
+    expect(r).toEqual({
+      ok: false,
+      erreur: "Fiche introuvable : impossible de renvoyer le lien de retrait.",
+    });
+  });
+
+  it("sans adresse : message distinct, pas d'envoi", async () => {
+    m.tm.findUnique.mockResolvedValue(existant({ status: "publie" }));
+    const r = await renvoyerLienRetraitCollaborateur(ID);
+    expect(r).toEqual({
+      ok: false,
+      erreur: "Aucune adresse e-mail sur cette fiche : le lien de retrait ne peut pas être envoyé.",
+    });
+    expect(m.sendEmail).not.toHaveBeenCalled();
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["retirée", "retire"],
+    ["brouillon", "brouillon"],
+    ["à valider", "a_valider"],
+  ])("fiche %s : refus sans envoi ni écriture du jeton", async (_nom, status) => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      firstName: "Julie",
+      status,
+      erasureRequestedAt: null,
+      contactEmailEnc: "julie@example.org",
+    });
+    const r = await renvoyerLienRetraitCollaborateur(ID);
+    expect(r).toEqual({ ok: false, erreur: "Fiche non publiée : aucun lien à renvoyer." });
+    expect(m.sendEmail).not.toHaveBeenCalled();
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    expect(m.tm.update).not.toHaveBeenCalled();
+  });
+
+  it("fiche en cours d'effacement : refus sans envoi ni écriture du jeton", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      firstName: "Julie",
+      status: "publie",
+      erasureRequestedAt: new Date(),
+      contactEmailEnc: "julie@example.org",
+    });
+    const r = await renvoyerLienRetraitCollaborateur(ID);
+    expect(r).toEqual({ ok: false, erreur: "Fiche non publiée : aucun lien à renvoyer." });
+    expect(m.sendEmail).not.toHaveBeenCalled();
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("renvoi réussi : nouveau jeton posé puis e-mail envoyé", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      firstName: "Julie",
+      status: "publie",
+      erasureRequestedAt: null,
+      contactEmailEnc: "julie@example.org",
+      withdrawTokenHash: null,
+    });
+    const r = await renvoyerLienRetraitCollaborateur(ID);
+    expect(r).toEqual({ ok: true });
+    const pose = m.tm.updateMany.mock.calls[0]![0];
+    expect(pose.where).toEqual({ id: ID, status: "publie", erasureRequestedAt: null });
+    expect(pose.data.withdrawTokenHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(m.sendEmail).toHaveBeenCalledTimes(1);
+    expect(m.sendEmail.mock.calls[0]![0].to).toBe("julie@example.org");
+  });
+
+  it("échec d'envoi au renvoi : l'ancien jeton est remis, pas null", async () => {
+    const ANCIEN = "a".repeat(64);
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      firstName: "Julie",
+      status: "publie",
+      erasureRequestedAt: null,
+      contactEmailEnc: "julie@example.org",
+      withdrawTokenHash: ANCIEN,
+    });
+    m.sendEmail.mockRejectedValue(new Error("smtp"));
+    const r = await renvoyerLienRetraitCollaborateur(ID);
+    expect(r).toEqual({
+      ok: false,
+      erreur:
+        "L'e-mail contenant le lien de retrait n'est pas parti : vérifiez l'adresse de la fiche puis réessayez.",
+    });
+    const restauration = m.tm.updateMany.mock.calls[1]![0];
+    expect(restauration.where).toEqual({
+      id: ID,
+      withdrawTokenHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+    });
+    expect(restauration.data).toEqual({ withdrawTokenHash: ANCIEN });
   });
 });
 

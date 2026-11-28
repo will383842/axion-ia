@@ -123,8 +123,8 @@ describe("accès", () => {
     expect(h.lire).not.toHaveBeenCalled();
   });
 
-  it("résilié en archive (PR K) : 200, lecture seule, aucun bouton ni formulaire", async () => {
-    h.dossier = { id: ID, statut: "resilie", restreint: true, archive: true, regimeTva: null };
+  it("résilié en mode restreint : 200, lecture seule, aucun bouton ni formulaire", async () => {
+    h.dossier = { id: ID, statut: "resilie", restreint: true, regimeTva: null };
     h.vue = riche;
     const html = await rendre();
     expect(html).not.toMatch(/<button|<form|<input/);

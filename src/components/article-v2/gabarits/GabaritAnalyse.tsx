@@ -39,7 +39,12 @@ import { MiseEnPageLecture } from "../MiseEnPageLecture";
 import { CorpsArticle } from "../CorpsArticle";
 import { PiedArticle } from "../PiedArticle";
 import { ColonneActionsConnectee } from "../ColonneActionsConnectee";
-import { CtaMilieu, type LienSecondaire, type PrincipalCta } from "../CtaMilieu";
+import {
+  CtaMilieu,
+  type LienSecondaire,
+  type PrincipalCta,
+  type SecondaireCta,
+} from "../CtaMilieu";
 import { CtaFin } from "../CtaFin";
 import { envelopperTableaux } from "@/server/content-gen/blog/transformations";
 import type { ArticleGabaritProps } from "../types";
@@ -52,7 +57,7 @@ interface MiseEnPageAnalyseProps {
   /** Bouton principal de l'encart du milieu, propre au gabarit (PLAN §15.3). */
   readonly cta: PrincipalCta;
   /** Lien secondaire de l'encart du milieu (défaut : l'autre bouton). */
-  readonly ctaSecondaire?: LienSecondaire;
+  readonly ctaSecondaire?: SecondaireCta | LienSecondaire;
   /** Blocs propres au gabarit, rendus dans l'ouverture juste après « En bref ». */
   readonly ouvertureExtra?: ReactNode;
   /** Enveloppe du corps (ex. variable CSS d'un compteur) ; défaut : le corps tel quel. */

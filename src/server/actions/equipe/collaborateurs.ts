@@ -510,7 +510,17 @@ export async function modifierCollaborateur(
 
 // ───────────────────────── Publier, dépublier, carte ─────────────────────────
 
-export async function publierCollaborateur(id: unknown): Promise<ResultatAction<{ slug: string }>> {
+/** Issue de la remise du lien personnel de retrait, rapportée par `publierCollaborateur`. */
+export type LienRetraitStatut = "ok" | "echec_envoi" | "sans_email" | "introuvable";
+
+function statutLienRetrait(r: Awaited<ReturnType<typeof remettreLienRetrait>>): LienRetraitStatut {
+  if (r.ok) return "ok";
+  return r.raison === "envoi" ? "echec_envoi" : r.raison;
+}
+
+export async function publierCollaborateur(
+  id: unknown,
+): Promise<ResultatAction<{ slug: string; lienRetrait: LienRetraitStatut }>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
@@ -572,10 +582,12 @@ export async function publierCollaborateur(id: unknown): Promise<ResultatAction<
     aRevalider = m.slug;
     return { ok: true as const, slug: m.slug };
   });
-  if (res.ok && aRevalider) {
-    revalider(aRevalider);
+  if (res.ok) {
+    if (aRevalider) revalider(aRevalider);
     // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
-    await remettreLienRetrait(idOk.data);
+    // L'échec d'envoi ne défait pas la publication : il est rapporté à l'écran (lienRetrait).
+    const lien = await remettreLienRetrait(idOk.data);
+    return { ok: true as const, slug: res.slug, lienRetrait: statutLienRetrait(lien) };
   }
   return res;
 }
@@ -702,7 +714,7 @@ export async function effacerCollaborateurDefinitivement(
   id: unknown,
   confirmation: unknown,
   demandeLe?: unknown,
-): Promise<ResultatAction> {
+): Promise<ResultatAction<{ photosNonSupprimees: number }>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
@@ -714,4 +726,41 @@ export async function effacerCollaborateurDefinitivement(
     acteur: admin.userId,
     demandeLe: typeof demandeLe === "string" && demandeLe !== "" ? demandeLe : null,
   });
+}
+
+/**
+ * Renvoie le lien personnel de retrait à l'adresse de la fiche (réutilise `remettreLienRetrait`).
+ * Existe parce que « dépublier puis republier » exige un NOUVEL accord de publication : il faut donc
+ * une action dédiée pour renvoyer le lien sans toucher au consentement.
+ */
+export async function renvoyerLienRetraitCollaborateur(id: unknown): Promise<ResultatAction> {
+  const admin = await adminOuRefus();
+  if (!admin) return { ok: false, erreur: ERREUR_ACCES };
+  const idOk = idSchema.safeParse(id);
+  if (!idOk.success) return { ok: false, erreur: "Identifiant invalide." };
+  // Rien n'est envoyé pour une fiche non publiée (ou en cours d'effacement) : le lien de retrait
+  // n'a de sens que pour une page en ligne.
+  const fiche = await prisma.teamMember.findUnique({
+    where: { id: idOk.data },
+    select: { status: true, erasureRequestedAt: true },
+  });
+  if (fiche && (fiche.status !== "publie" || fiche.erasureRequestedAt !== null)) {
+    return { ok: false, erreur: "Fiche non publiée : aucun lien à renvoyer." };
+  }
+  const r = await remettreLienRetrait(idOk.data);
+  if (r.ok) return { ok: true };
+  if (r.raison === "introuvable") {
+    return { ok: false, erreur: "Fiche introuvable : impossible de renvoyer le lien de retrait." };
+  }
+  if (r.raison === "sans_email") {
+    return {
+      ok: false,
+      erreur: "Aucune adresse e-mail sur cette fiche : le lien de retrait ne peut pas être envoyé.",
+    };
+  }
+  return {
+    ok: false,
+    erreur:
+      "L'e-mail contenant le lien de retrait n'est pas parti : vérifiez l'adresse de la fiche puis réessayez.",
+  };
 }
