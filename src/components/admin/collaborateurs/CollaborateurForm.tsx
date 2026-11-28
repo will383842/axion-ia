@@ -571,11 +571,7 @@ export function CollaborateurForm({
               >
                 Enregistrer en brouillon
               </AdminButton>
-              <AdminButton
-                type="button"
-                disabled={!peutPublier || enCours}
-                onClick={valider}
-              >
+              <AdminButton type="button" disabled={!peutPublier || enCours} onClick={valider}>
                 Valider et publier
               </AdminButton>
             </>
