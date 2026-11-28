@@ -19,6 +19,7 @@ import {
   lireEtatCoupeCircuit,
   lireFauteDoctrinePubliee,
   motifsAAlerter,
+  type CodeMotifCoupe,
   type CohortePorte,
   type DepsVerificationCoupeCircuit,
   type EtatCoupeCircuit,
@@ -534,7 +535,7 @@ describe("exécution : interrupteur éteint, déclenchement et anti-rafale", () 
       [CLE_PLAFOND_SECURITE]: { plafondJour: 5, plafondPrecedent: 3 },
     };
     const ecritures: Array<{ cle: string; valeur: unknown }> = [];
-    const notifierDefaut = vi.fn(async () => true);
+    const notifierDefaut = vi.fn(async (_motifs: ReadonlyArray<CodeMotifCoupe>) => true);
     const deps: DepsVerificationCoupeCircuit = {
       actif: true,
       lireConfig: vi.fn(async (cle: string) => configs[cle] ?? null),
@@ -640,9 +641,7 @@ describe("exécution : interrupteur éteint, déclenchement et anti-rafale", () 
         return null;
       }),
       // Indicateurs de cohorte conformes : seul le signal manuel déclenche.
-      lireCohortes: vi.fn(async () => [
-        { ...cohorteBasse, indexes28j: 90, derogations: 0 },
-      ]),
+      lireCohortes: vi.fn(async () => [{ ...cohorteBasse, indexes28j: 90, derogations: 0 }]),
     });
     const r = await executerVerificationCoupeCircuit(deps);
     expect(r.issue).toBe("declenche");
