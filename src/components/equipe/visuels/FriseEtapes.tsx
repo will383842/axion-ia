@@ -72,8 +72,8 @@ export function FriseEtapes({
         {etapes.map((e) => (
           <li key={e.numero} className="flex flex-col lg:items-center lg:text-center">
             {aMoment ? (
-              // Étiquette secondaire : mocha-fg-muted (terracotta-on-mocha mesure 5,8:1 sur mocha).
-              <p className="text-mocha-fg-muted mb-1 h-4 text-xs leading-4 font-semibold tracking-[0.14em] uppercase">
+              // Étiquette secondaire : fg-soft #524b41, 7,1:1 sur sand, 8,1:1 sur ivoire (fonds clairs de la frise).
+              <p className="text-fg-soft mb-1 h-4 text-xs leading-4 font-semibold tracking-[0.14em] uppercase">
                 {e.moment}
               </p>
             ) : null}

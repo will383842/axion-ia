@@ -246,7 +246,12 @@ export const WILLIAMS_JOURNEE_IA = {
       titre: "Ensuite : vous avez vos chiffres.",
       // Le délai exact vient de l'art. 47.1 (c) des CGV, jamais retapé.
       texte: "",
-      puces: [`Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`],
+      puces: [
+        `Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
+        "Vos gains chiffrés.",
+        "Les tâches à automatiser classées par rentabilité.",
+        "Votre plan d'action sur 90 jours.",
+      ],
     },
     {
       titre: "Le risque est pour nous.",
@@ -257,7 +262,7 @@ export const WILLIAMS_JOURNEE_IA = {
     {
       titre: "Ensuite, vous choisissez.",
       texte:
-        "Vous repartez avec votre plan, ou nous le mettons en place pour vous. La journée n'oblige jamais à acheter la suite, et elle n'est pas obligatoire : si vous savez déjà où vous perdez du temps, nous pouvons commencer directement par la mise en place.",
+        "Vous repartez avec votre plan, ou nous le mettons en place pour vous. La journée n'oblige jamais à acheter la suite, et elle n'est pas obligatoire : si vous savez déjà où vous perdez du temps, vous pouvez commencer directement par la mise en place.",
     },
   ],
   bouton: "Réserver mon Diagnostic IA de 45 minutes",

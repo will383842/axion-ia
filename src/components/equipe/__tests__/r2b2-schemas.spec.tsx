@@ -355,6 +355,41 @@ describe("Journée IA de Williams — contenu réel", () => {
     );
   });
 
+  it("l'étiquette de moment est lisible sur fond clair, sans classe mocha", () => {
+    const { container } = rendreJournee();
+    const etiquettes = Array.from(container.querySelectorAll("ol > li > p")).filter((p) =>
+      WILLIAMS_JOURNEE_IA.moments.some((moment) => moment === p.textContent?.trim()),
+    );
+    expect(etiquettes).toHaveLength(WILLIAMS_JOURNEE_IA.moments.length);
+    for (const etiquette of etiquettes) {
+      const classes = (etiquette.getAttribute("class") ?? "").split(/\s+/);
+      expect(classes.some((c) => c.includes("mocha"))).toBe(false);
+      expect(classes).toContain("text-fg-soft");
+    }
+  });
+
+  it("l'étape 3 reprend les trois éléments du rapport complet", () => {
+    const { container } = rendreJournee();
+    const etape3 = container.querySelectorAll("ol > li")[2]!;
+    const puces = Array.from(etape3.querySelectorAll("ul > li")).map((li) =>
+      (li.textContent ?? "").trim(),
+    );
+    for (const attendu of [
+      "Vos gains chiffrés.",
+      "Les tâches à automatiser classées par rentabilité.",
+      "Votre plan d'action sur 90 jours.",
+    ]) {
+      expect(puces, attendu).toContain(attendu);
+    }
+  });
+
+  it("l'étape 5 laisse le choix de commencer par la mise en place", () => {
+    const { container } = rendreJournee();
+    const etape5 = container.querySelectorAll("ol > li")[4]!;
+    expect(etape5.textContent).toContain("vous pouvez commencer directement par la mise en place");
+    expect(etape5.textContent).not.toContain("nous pouvons commencer");
+  });
+
   it("« jusqu'à 15 personnes » figure dans l'ol de la frise", () => {
     const { container } = rendreJournee();
     const frise = container.querySelector("ol");
