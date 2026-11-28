@@ -56,11 +56,9 @@ function txApp(
   const dateAvant = new Date("2026-06-01T00:00:00Z");
   const tx = {
     contentGenConfig: {
-      findUnique: vi
-        .fn()
-        .mockResolvedValue({
-          value: { mode: over.mode ?? "auto_borne", auto_champs: ["metaDescription"] },
-        }),
+      findUnique: vi.fn().mockResolvedValue({
+        value: { mode: over.mode ?? "auto_borne", auto_champs: ["metaDescription"] },
+      }),
     },
     seoModification: {
       findUnique: vi.fn().mockResolvedValue(ligne),
