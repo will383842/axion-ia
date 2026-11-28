@@ -32,10 +32,11 @@ import {
   type ResultatApplication,
 } from "./appliquer";
 import { MS_JOUR } from "./journal";
-import { modeDepuisValeur, pilotageSeoActif } from "../interrupteur";
+import { autoChampsDepuisValeur, modeDepuisValeur, pilotageSeoActif } from "../interrupteur";
 
 export {
   appliquerProposition,
+  autoChampsDepuisValeur,
   debutJourneeUtc,
   quotaModifsDepuisValeur,
   CLE_QUOTA_MODIFS,
@@ -46,14 +47,6 @@ export {
 export const SEUIL_VALIDATIONS_AUTO = 20;
 /** Délai pendant lequel une annulation d'écriture auto ferme le mode pour ce champ. */
 export const JOURS_ANTI_ANNULATION_AUTO = 30;
-
-/** `auto_champs` de la valeur brute de la clé `pilotage_seo`. Défaut : [] (tout reste humain). */
-export function autoChampsDepuisValeur(valeur: unknown): ReadonlyArray<string> {
-  if (typeof valeur !== "object" || valeur === null || Array.isArray(valeur)) return [];
-  const brut = (valeur as Record<string, unknown>)["auto_champs"];
-  if (!Array.isArray(brut)) return [];
-  return brut.filter((c): c is string => typeof c === "string" && c.length > 0);
-}
 
 /** Lecteur minimal du journal (compteurs seulement). */
 export interface LecteurAutoBorne {

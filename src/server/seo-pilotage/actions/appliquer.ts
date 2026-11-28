@@ -1,10 +1,8 @@
 /**
- * Application d'une proposition (P14) : validée par un administrateur, ou — en mode `auto_borne`
- * (P16) — appliquée sans validation humaine pour les seuls champs de `auto_champs`, par ce même
- * chemin (décision dans `auto-borne.ts`). Jamais appelée par une tâche automatique hors P16. Liste blanche de champs, slug comparé avant et après dans la même
- * transaction (annulée s'il a changé), texte recontrôlé, `ArticleTranslation.updatedAt` d'origine
- * conservé (la date publiée ne bouge pas pour une méta), journal P13 mis à jour dans la même
- * transaction. La revalidation et la purge ciblée sont faites par l'appelant, avec `cheminsARevalider`.
+ * Application d'une proposition (P14, ou P16 en mode `auto_borne`). Liste blanche et mode relus
+ * en base dans la transaction, slug comparé avant et après, texte recontrôlé, `updatedAt`
+ * d'origine conservé, journal P13 mis à jour dans la même transaction. La revalidation est faite
+ * par l'appelant, avec `cheminsARevalider`.
  */
 import { hashTexte, MS_JOUR, verrou28Jours } from "./journal";
 import {
@@ -14,7 +12,12 @@ import {
   verifierTexteMeta,
   type ChampProposable,
 } from "./proposer";
-import { CLE_CONFIG_PILOTAGE, modeDepuisValeur, pilotageSeoActif } from "../interrupteur";
+import {
+  autoChampsDepuisValeur,
+  CLE_CONFIG_PILOTAGE,
+  modeDepuisValeur,
+  pilotageSeoActif,
+} from "../interrupteur";
 
 /**
  * Marque posée sur `decidePar` d'une écriture automatique : aucun identifiant d'administrateur,
@@ -112,8 +115,8 @@ export interface EntreeApplication {
    */
   readonly killSwitchActif: () => Promise<boolean>;
   /**
-   * Liste blanche du mode automatique. OBLIGATOIRE quand `decidePar` vaut `auto_borne` : le champ
-   * lu en base (`m.champ`) doit y figurer, sinon refus `champ_non_autorise`.
+   * Liste blanche annoncée par l'appelant, PUREMENT indicative : la transaction décide sur
+   * `auto_champs` RELU dans la config, jamais sur cette valeur.
    */
   readonly champsAuto?: ReadonlyArray<string>;
   /** Quota du jour des écritures auto ; le recompte transactionnel fait foi. */
@@ -135,6 +138,10 @@ export async function appliquerProposition(
   const mode = modeDepuisValeur(config?.value);
   if (mode !== "proposition" && mode !== "auto_borne")
     return { ok: false, motif: "mode_non_proposition" };
+  // Une écriture automatique n'est permise que si la base est ENCORE en `auto_borne` : un passage
+  // à `proposition` entre la décision et la transaction arrête l'automatique sans rien écrire.
+  if (e.decidePar === DECIDE_PAR_AUTO && mode !== "auto_borne")
+    return { ok: false, motif: "mode_non_proposition" };
   if (await e.killSwitchActif()) return { ok: false, motif: "arret_urgence" };
 
   const m = await tx.seoModification.findUnique({ where: { id: e.modificationId } });
@@ -153,9 +160,9 @@ export async function appliquerProposition(
   ) {
     return { ok: false, motif: "champ_non_autorise" };
   }
-  // Écriture automatique : la liste blanche est obligatoire, et c'est le champ LU EN BASE qui
-  // doit y figurer (jamais un champ fourni par l'appelant).
-  if (e.decidePar === DECIDE_PAR_AUTO && (!e.champsAuto || !e.champsAuto.includes(m.champ))) {
+  // Écriture automatique : c'est le champ LU EN BASE qui doit figurer dans `auto_champs` RELU
+  // dans la config — jamais la liste annoncée par l'appelant, qui peut être périmée.
+  if (e.decidePar === DECIDE_PAR_AUTO && !autoChampsDepuisValeur(config?.value).includes(m.champ)) {
     return { ok: false, motif: "champ_non_autorise" };
   }
   const champ = m.champ as ChampProposable;

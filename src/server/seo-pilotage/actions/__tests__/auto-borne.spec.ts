@@ -39,7 +39,11 @@ const candidate = (id: string, over: Partial<PropositionCandidate> = {}): Propos
 
 /** Faux tx de P14 : une proposition ouverte, la traduction FR dans l'état « avant ». */
 function txApp(
-  over: { ecrituresJour?: number; mode?: "observation" | "proposition" | "auto_borne" } = {},
+  over: {
+    ecrituresJour?: number;
+    mode?: "observation" | "proposition" | "auto_borne";
+    autoChamps?: ReadonlyArray<string>;
+  } = {},
 ) {
   const ligne = {
     id: "m1",
@@ -57,7 +61,10 @@ function txApp(
   const tx = {
     contentGenConfig: {
       findUnique: vi.fn().mockResolvedValue({
-        value: { mode: over.mode ?? "auto_borne", auto_champs: ["metaDescription"] },
+        value: {
+          mode: over.mode ?? "auto_borne",
+          auto_champs: over.autoChamps ?? ["metaDescription"],
+        },
       }),
     },
     seoModification: {
@@ -465,31 +472,32 @@ describe("traiterPropositionsAutoBornees (P16)", () => {
 });
 
 describe("appliquerProposition — gardes du mode automatique", () => {
-  it("champsAuto est obligatoire et le champ LU EN BASE doit y figurer", async () => {
-    // Champ absent de la liste : refus avant toute écriture.
-    for (const champsAuto of [["metaTitle"], []]) {
-      const { tx } = txApp();
-      expect(await appliquerProposition(tx, entreeAuto({ champsAuto }))).toEqual({
-        ok: false,
-        motif: "champ_non_autorise",
-      });
+  it("le champ doit figurer dans auto_champs RELU EN BASE, pas dans la liste de l'appelant", async () => {
+    // La liste de l'appelant contient le champ, mais la base non : refus avant toute écriture.
+    for (const autoChamps of [["metaTitle"], []]) {
+      const { tx } = txApp({ autoChamps });
+      expect(
+        await appliquerProposition(tx, entreeAuto({ champsAuto: ["metaDescription"] })),
+      ).toEqual({ ok: false, motif: "champ_non_autorise" });
       expect(tx.articleTranslation.updateMany).not.toHaveBeenCalled();
+      expect(tx.seoModification.updateMany).not.toHaveBeenCalled();
     }
-    // ChampsAuto absent alors que decidePar = auto : refus aussi.
+    // Symétriquement, une liste d'appelant périmée ne bloque pas si la base autorise.
     const { tx } = txApp();
-    const sansChampsAuto: EntreeApplication = {
-      modificationId: "m1",
-      decidePar: DECIDE_PAR_AUTO,
-      maintenant: NOW,
-      killSwitchActif: async () => false,
-      quotaModifs: 3,
-      conforme: async () => true,
-      env: ALLUME,
-    };
-    expect(await appliquerProposition(tx, sansChampsAuto)).toEqual({
-      ok: false,
-      motif: "champ_non_autorise",
+    expect(await appliquerProposition(tx, entreeAuto({ champsAuto: ["metaTitle"] }))).toEqual({
+      ok: true,
+      cheminsARevalider: ["/fr/blog/x"],
     });
+  });
+
+  it("decidePar auto_borne alors que la base dit proposition : refus sans écriture", async () => {
+    const { tx } = txApp({ mode: "proposition" });
+    expect(await appliquerProposition(tx, entreeAuto())).toEqual({
+      ok: false,
+      motif: "mode_non_proposition",
+    });
+    expect(tx.articleTranslation.updateMany).not.toHaveBeenCalled();
+    expect(tx.seoModification.updateMany).not.toHaveBeenCalled();
   });
 
   it("quota recompté dans la transaction sous verrou : refus quota_atteint", async () => {
