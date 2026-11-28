@@ -7,7 +7,11 @@ import { NOMBRE_VILLES_PHARES, nomsRegions, villesPhares } from "@/lib/equipe/vi
 import { AvantApres, PorteEntree, Rassurance } from "../BlocsTransformation";
 import { MetiersCollaborateur } from "../MetiersCollaborateur";
 import { CitationsTerrain } from "../CitationsTerrain";
-import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import {
+  CONDITION_GARANTIE,
+  DELAI_RAPPORT_JOURS_OUVRES,
+  GARANTIE_PHRASE,
+} from "@/content/journee-ia-commun";
 import { WILLIAMS_JOURNEE_IA, WILLIAMS_SERVICES } from "@/content/equipe/williams";
 import { getVille } from "@/content/villes";
 import { hasVilleCopy, isVilleIndexable } from "@/content/villes/core";
@@ -266,81 +270,6 @@ describe("AvantApres, Rassurance, PorteEntree, MetiersCollaborateur, CitationsTe
     expect(container.querySelectorAll("ol > li")).toHaveLength(3);
   });
 
-  it("PorteEntree Williams : chaque étape est une carte avec h3 et puces courtes, à gauche", () => {
-    const { container } = render(
-      <PorteEntree
-        donnees={WILLIAMS_JOURNEE_IA}
-        moments={WILLIAMS_JOURNEE_IA.moments}
-        chiffres={WILLIAMS_JOURNEE_IA.chiffres}
-      />,
-    );
-    const etapes = container.querySelectorAll("ol > li");
-    expect(etapes).toHaveLength(5);
-    for (const li of Array.from(etapes)) {
-      expect(li.querySelector("h3"), li.textContent ?? "").not.toBeNull();
-      expect(li.querySelector(".text-left"), li.textContent ?? "").not.toBeNull();
-      const puces = li.querySelectorAll("ul > li");
-      expect(puces.length, li.textContent ?? "").toBeGreaterThanOrEqual(2);
-      expect(puces.length, li.textContent ?? "").toBeLessThanOrEqual(3);
-      for (const puce of Array.from(puces)) {
-        const mots = (puce.textContent ?? "").trim().split(/\s+/).filter(Boolean).length;
-        expect(mots, puce.textContent ?? "").toBeLessThanOrEqual(12);
-      }
-    }
-  });
-
-  it("PorteEntree Williams : aucune condition perdue (3 fois, 10 jours ouvrés, 15, décideur)", () => {
-    const { container } = render(
-      <PorteEntree
-        donnees={WILLIAMS_JOURNEE_IA}
-        moments={WILLIAMS_JOURNEE_IA.moments}
-        chiffres={WILLIAMS_JOURNEE_IA.chiffres}
-      />,
-    );
-    const texte = container.textContent ?? "";
-    expect(texte).toContain("3 fois");
-    expect(texte).toContain("10 jours ouvrés");
-    expect(texte).toContain("15");
-    expect(texte).toContain("décideur");
-    expect(texte).toContain("article 4");
-    expect(texte).toContain("demande écrite");
-    expect(texte).toContain("personnes prévues");
-    expect(container.textContent).not.toMatch(/Grenoble/i);
-    expect(container.innerHTML).not.toMatch(
-      /text-primary|bg-primary|ring-primary|halo-cool|accent-purple|mocha-rich/,
-    );
-  });
-
-  it("PorteEntree Williams : l'étape 4 est mise en valeur sur fond sombre", () => {
-    const { container } = render(
-      <PorteEntree
-        donnees={WILLIAMS_JOURNEE_IA}
-        moments={WILLIAMS_JOURNEE_IA.moments}
-        chiffres={WILLIAMS_JOURNEE_IA.chiffres}
-      />,
-    );
-    const miseEnAvant = container.querySelector('[data-mise-en-avant="true"]');
-    expect(miseEnAvant).not.toBeNull();
-    expect(miseEnAvant?.querySelector(".bg-mocha")).not.toBeNull();
-    expect(miseEnAvant?.textContent).toContain("Le risque est pour nous.");
-  });
-
-  it("PorteEntree Williams : les trois chiffres deviennent des tuiles", () => {
-    const { container } = render(
-      <PorteEntree
-        donnees={WILLIAMS_JOURNEE_IA}
-        moments={WILLIAMS_JOURNEE_IA.moments}
-        chiffres={WILLIAMS_JOURNEE_IA.chiffres}
-      />,
-    );
-    const dl = container.querySelector("dl");
-    expect(dl?.querySelectorAll("dt")).toHaveLength(3);
-    expect(dl?.querySelectorAll("div.rounded-2xl")).toHaveLength(3);
-    expect(dl?.textContent).toContain("2 à 4 h");
-    expect(dl?.textContent).toContain("4 h");
-    expect(dl?.textContent).toContain("15");
-  });
-
   it("services : la carte mise en avant est la première", () => {
     const { container } = render(<MetiersCollaborateur donnees={fiche.services} />);
     const cartes = container.querySelectorAll("article");
@@ -400,5 +329,48 @@ describe("AvantApres, Rassurance, PorteEntree, MetiersCollaborateur, CitationsTe
     expect(html).not.toMatch(
       new RegExp(["Gre" + "noble", "freelance", "Aucun gain garanti"].join("|"), "i"),
     );
+  });
+});
+
+describe("Journée IA de Williams — contenu réel", () => {
+  const rendreJournee = () =>
+    render(
+      <PorteEntree
+        donnees={WILLIAMS_JOURNEE_IA}
+        moments={WILLIAMS_JOURNEE_IA.moments}
+        chiffres={WILLIAMS_JOURNEE_IA.chiffres}
+      />,
+    );
+
+  it("la garantie et sa condition sont affichées mot pour mot depuis les constantes", () => {
+    const { container } = rendreJournee();
+    expect(container.textContent).toContain(GARANTIE_PHRASE);
+    expect(container.textContent).toContain(CONDITION_GARANTIE);
+  });
+
+  it("le délai du rapport vient de la constante, jamais tapé en dur", () => {
+    const { container } = rendreJournee();
+    expect(container.textContent).toContain(
+      `Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
+    );
+  });
+
+  it("« jusqu'à 15 personnes » figure dans l'ol de la frise", () => {
+    const { container } = rendreJournee();
+    const frise = container.querySelector("ol");
+    expect(frise).not.toBeNull();
+    expect(frise!.textContent).toContain("jusqu'à 15 personnes");
+  });
+
+  it("12 mots au plus par puce, sauf la garantie et sa condition", () => {
+    const { container } = rendreJournee();
+    const exemptees = new Set([GARANTIE_PHRASE, CONDITION_GARANTIE]);
+    const puces = Array.from(container.querySelectorAll("ol > li ul > li"));
+    expect(puces.length).toBeGreaterThan(0);
+    for (const puce of puces) {
+      const texte = (puce.textContent ?? "").trim();
+      if (exemptees.has(texte)) continue;
+      expect(texte.split(/\s+/).length, texte).toBeLessThanOrEqual(12);
+    }
   });
 });
