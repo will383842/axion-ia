@@ -207,14 +207,13 @@ export default async function BlogCategoryPage({ params }: Props) {
             >
               {intro}
             </p>
-            <MisAJourLe
-              locale={loc}
-              date={hasIsoDate ? latestDate : null}
-              contenu={false}
-            />
+            <MisAJourLe locale={loc} date={hasIsoDate ? latestDate : null} contenu={false} />
 
             {/* Filtre de navigation par prestation — liens réels, zéro JS. */}
-            <nav aria-label={isFr ? "Filtrer par prestation" : "Filter by service"} className="mt-4">
+            <nav
+              aria-label={isFr ? "Filtrer par prestation" : "Filter by service"}
+              className="mt-4"
+            >
               <ul className="flex flex-wrap gap-2">
                 <li>
                   <Link
@@ -230,7 +229,10 @@ export default async function BlogCategoryPage({ params }: Props) {
                   return (
                     <li key={categorySlug}>
                       <Link
-                        href={`/blog/categorie/${categorySlug}`}
+                        href={{
+                          pathname: "/blog/categorie/[slug]",
+                          params: { slug: categorySlug },
+                        }}
                         aria-current={current ? "page" : undefined}
                         className={cn(
                           "inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-semibold no-underline transition",
@@ -255,7 +257,9 @@ export default async function BlogCategoryPage({ params }: Props) {
           >
             <p className="text-fg-soft m-0 flex-1 basis-[320px]">
               <strong className="text-fg">
-                {isFr ? `Ces articles prolongent la prestation ${label}` : `These articles extend the ${label} service`}
+                {isFr
+                  ? `Ces articles prolongent la prestation ${label}`
+                  : `These articles extend the ${label} service`}
               </strong>
               {isFr
                 ? " : des cas d'usage concrets, testés en mission. Vous validez chaque étape."
@@ -351,8 +355,11 @@ export default async function BlogCategoryPage({ params }: Props) {
               {otherCategories.map((category) => (
                 <li key={category.slug}>
                   <Link
-                    href={`/blog/categorie/${category.slug}`}
-                    className="group border-border bg-paper shadow-subtle hover:shadow-card flex h-full flex-col gap-2 rounded-xl border p-5 no-underline transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                    href={{
+                      pathname: "/blog/categorie/[slug]",
+                      params: { slug: category.slug },
+                    }}
+                    className="group border-border bg-paper shadow-subtle hover:shadow-card focus-visible:outline-terracotta flex h-full flex-col gap-2 rounded-xl border p-5 no-underline transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                   >
                     <h3
                       className="text-fg group-hover:text-terracotta-deep text-xl leading-snug font-semibold transition"

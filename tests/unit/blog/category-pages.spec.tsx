@@ -25,7 +25,7 @@ vi.mock("next/image", () => ({
         width={Number(props.width)}
         height={Number(props.height)}
         sizes={String(props.sizes)}
-        loading={priority ? "eager" : String(props.loading)}
+        loading={priority ? "eager" : props.loading === "eager" ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
         data-priority={String(priority)}
       />
@@ -38,9 +38,13 @@ vi.mock("@/i18n/navigation", () => ({
     href: string;
     children: React.ReactNode;
     className?: string;
-    "aria-current"?: string;
+    "aria-current"?: "page";
   }) => (
-    <a href={props.href} className={props.className} aria-current={props["aria-current"]}>
+    <a
+      href={props.href}
+      {...(props.className !== undefined ? { className: props.className } : {})}
+      {...(props["aria-current"] !== undefined ? { "aria-current": props["aria-current"] } : {})}
+    >
       {props.children}
     </a>
   ),
@@ -212,7 +216,11 @@ describe("JSON-LD des pages de catégorie", () => {
       dateModified: "2026-11-23",
       categories: [
         { slug: "blog-audits-ia", label: "Audits IA", description: "Diagnostiquer." },
-        { slug: "blog-formations-ia", label: "Formations IA", description: "Monter en compétence." },
+        {
+          slug: "blog-formations-ia",
+          label: "Formations IA",
+          description: "Monter en compétence.",
+        },
       ],
     });
 

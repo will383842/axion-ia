@@ -106,7 +106,7 @@ export function CategoryArticlesFilter({ items, isFr, locale }: Props) {
                 excerpt={p.excerpt}
                 publishedAt={p.publishedAt}
                 readingTime={p.readingTime}
-                author={p.author}
+                {...(p.author !== undefined ? { author: p.author } : {})}
                 imageUrl={p.featuredImage}
                 imageAlt={p.featuredImageAlt}
                 locale={locale}

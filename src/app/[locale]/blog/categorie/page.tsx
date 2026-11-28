@@ -154,8 +154,11 @@ export default async function BlogCategoriesHub({ params }: Props) {
               {categories.map((category) => (
                 <li key={category.slug}>
                   <Link
-                    href={`/blog/categorie/${category.slug}`}
-                    className="group border-border bg-paper shadow-subtle hover:shadow-card flex h-full flex-col gap-3 rounded-xl border p-6 no-underline transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                    href={{
+                      pathname: "/blog/categorie/[slug]",
+                      params: { slug: category.slug },
+                    }}
+                    className="group border-border bg-paper shadow-subtle hover:shadow-card focus-visible:outline-terracotta flex h-full flex-col gap-3 rounded-xl border p-6 no-underline transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                   >
                     <span className="flex items-start justify-between gap-3">
                       <h3
@@ -165,7 +168,8 @@ export default async function BlogCategoriesHub({ params }: Props) {
                         {category.label}
                       </h3>
                       <span className="border-border text-fg-muted shrink-0 rounded-full border px-2.5 py-1 text-xs tabular-nums">
-                        {category.count} {isFr ? `article${category.count > 1 ? "s" : ""}` : "articles"}
+                        {category.count}{" "}
+                        {isFr ? `article${category.count > 1 ? "s" : ""}` : "articles"}
                       </span>
                     </span>
                     {category.description ? (
@@ -212,7 +216,9 @@ export default async function BlogCategoriesHub({ params }: Props) {
             className="text-fg text-2xl leading-tight font-semibold tracking-[-0.01em] lg:text-4xl lg:leading-[1.17]"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            {isFr ? "Prêt à activer l'IA dans votre organisation" : "Ready to bring AI to your organisation"}
+            {isFr
+              ? "Prêt à activer l'IA dans votre organisation"
+              : "Ready to bring AI to your organisation"}
           </h2>
           <p className="text-fg-soft mx-auto mt-4 max-w-[56ch]">
             {isFr
