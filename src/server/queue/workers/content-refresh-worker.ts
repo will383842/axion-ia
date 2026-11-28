@@ -243,6 +243,7 @@ interface Retenu {
   readonly id: string;
   readonly isNews: boolean;
   readonly templateVariant: string | null;
+  readonly publishedAt: Date | null;
   readonly translations: ReadonlyArray<{ slug: string; title?: string; body?: string }>;
 }
 
@@ -267,6 +268,8 @@ async function miseAJourRetenus(
         articleId: a.id,
         titre: t.title ?? motCle,
         motCle,
+        contentType: a.isNews ? "blog_from_rss" : "blog_article",
+        datePublication: a.publishedAt?.toISOString() ?? null,
         carte,
         urlDe: async (id) => {
           const x = await prisma.article.findUnique({
@@ -354,6 +357,7 @@ async function runRefreshJob(job: Job<RefreshJobData>): Promise<ContentRefreshRe
       select: {
         id: true,
         updatedAt: true,
+        publishedAt: true,
         isNews: true,
         templateVariant: true,
         translations: {
