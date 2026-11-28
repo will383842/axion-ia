@@ -101,7 +101,13 @@ export async function tacheBingReleve(deps: DepsBingReleve): Promise<IssueBingRe
 
   const toutes = agregerParSemaine(lignes);
   const semaines = [...new Set(toutes.map((x) => x.semaine))].sort().slice(-SEMAINES_RELUES);
-  const gardees = toutes.filter((x) => semaines.includes(x.semaine)).slice(0, PAGES_MAX);
+  const gardees = toutes
+    .filter((x) => semaines.includes(x.semaine))
+    // Les semaines les plus récentes d'abord, puis les pages les plus vues : la borne coupe le bas.
+    .sort((x, y) =>
+      x.semaine < y.semaine ? 1 : x.semaine > y.semaine ? -1 : y.impressions - x.impressions,
+    )
+    .slice(0, PAGES_MAX);
 
   await deps.prisma.$transaction(
     gardees.map((x) =>
