@@ -33,6 +33,7 @@ export interface TxAnnulation {
       body: string;
       metaTitle?: string | null;
       metaDescription?: string | null;
+      updatedAt?: Date;
     } | null>;
     updateMany(a: unknown): Promise<{ count: number }>;
   };
@@ -116,7 +117,7 @@ async function annulerMeta(
   const champ = m.champ as "metaTitle" | "metaDescription";
   const actuel = await tx.articleTranslation.findFirst({
     where: { articleId: m.cibleId, locale: "fr" },
-    select: { body: true, metaTitle: true, metaDescription: true },
+    select: { body: true, metaTitle: true, metaDescription: true, updatedAt: true },
   });
   const courant = (actuel?.[champ] ?? "") as string;
   if (!actuel || !m.hashApres || hashTexte(courant) !== m.hashApres) {
@@ -131,7 +132,8 @@ async function annulerMeta(
     where: { articleId: m.cibleId, locale: "fr", [champ]: actuel[champ] ?? null },
     data: {
       [champ]: valeur === "" ? null : valeur,
-      ...(m.dateAvant ? { updatedAt: m.dateAvant } : {}),
+      // La date publiée ACTUELLE est conservée : une retouche du corps entre-temps ne recule pas.
+      ...(actuel.updatedAt ? { updatedAt: actuel.updatedAt } : {}),
     },
   });
   if (rendu.count !== 1) throw new ConflitEcritureError(m.cibleId);

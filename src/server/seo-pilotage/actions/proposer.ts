@@ -72,16 +72,12 @@ export function verifierTexteMeta(
   return { ok: true };
 }
 
-async function annuleeRecemment(
-  prisma: DependancesProposer["prisma"],
+export async function annuleeRecemment(
+  prisma: { seoModification: { findFirst(a: unknown): Promise<unknown> } },
   articleId: string,
   maintenant: Date,
 ): Promise<boolean> {
-  const l = await (
-    prisma as unknown as {
-      seoModification: { findFirst(a: unknown): Promise<unknown> };
-    }
-  ).seoModification.findFirst({
+  const l = await prisma.seoModification.findFirst({
     where: {
       cibleType: TYPE_CIBLE_ARTICLE,
       cibleId: articleId,

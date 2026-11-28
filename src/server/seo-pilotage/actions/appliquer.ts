@@ -7,6 +7,7 @@
  */
 import { hashTexte, MS_JOUR, verrou28Jours } from "./journal";
 import {
+  annuleeRecemment,
   CHAMPS_PROPOSABLES,
   JOURS_EXPIRATION,
   verifierTexteMeta,
@@ -130,7 +131,12 @@ export async function appliquerProposition(
     orderBy: { appliqueeLe: "desc" },
     select: { appliqueeLe: true },
   });
-  if (verrou28Jours(derniere?.appliqueeLe, e.maintenant)) return { ok: false, motif: "verrou" };
+  if (
+    verrou28Jours(derniere?.appliqueeLe, e.maintenant) ||
+    (await annuleeRecemment(tx, m.cibleId, e.maintenant))
+  ) {
+    return { ok: false, motif: "verrou" };
+  }
 
   // Écriture CONDITIONNELLE (valeur et slug lus plus haut) ; la date publiée d'origine est rendue.
   const ecrit = await tx.articleTranslation.updateMany({

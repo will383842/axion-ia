@@ -340,6 +340,12 @@ describe("appliquerProposition", () => {
     });
     expect(await appliquerProposition(tx, entree())).toEqual({ ok: false, motif: "verrou" });
   });
+  it("une annulation de moins de 28 jours verrouille aussi l'application", async () => {
+    const { tx } = txApp();
+    tx.seoModification.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: "x" });
+    expect(await appliquerProposition(tx, entree())).toEqual({ ok: false, motif: "verrou" });
+    expect(tx.articleTranslation.updateMany).not.toHaveBeenCalled();
+  });
   it("refuser n'écrit rien sur le site", async () => {
     const { tx } = txApp();
     expect(await refuserProposition(tx, "m1", "admin-1")).toEqual({ ok: true });
@@ -370,8 +376,13 @@ describe("annulation d'une méta appliquée", () => {
       },
       article: { update: vi.fn() },
     }) satisfies TxAnnulation;
-  it("restaure l'ancienne valeur et la date d'origine", async () => {
+  it("restaure l'ancienne valeur sans toucher à la date publiée", async () => {
     const tx = mk("Nouvelle.");
+    tx.articleTranslation.findFirst.mockResolvedValue({
+      body: "b",
+      metaDescription: "Nouvelle.",
+      updatedAt: base.dateAvant,
+    });
     expect(await annulerModification(tx, "m1", "admin-1")).toEqual({ ok: true });
     expect(tx.articleTranslation.updateMany.mock.calls[0]![0].data).toEqual({
       metaDescription: "Ancienne.",
@@ -383,6 +394,17 @@ describe("annulation d'une méta appliquée", () => {
     tx.seoModification.findUnique.mockResolvedValue({ ...base, avant: { valeur: "" } });
     await annulerModification(tx, "m1", "admin-1");
     expect(tx.articleTranslation.updateMany.mock.calls[0]![0].data.metaDescription).toBeNull();
+  });
+  it("conserve la date publiée ACTUELLE (retouche du corps entre-temps)", async () => {
+    const tx = mk("Nouvelle.");
+    const retouche = new Date("2026-09-01T00:00:00Z");
+    tx.articleTranslation.findFirst.mockResolvedValue({
+      body: "b",
+      metaDescription: "Nouvelle.",
+      updatedAt: retouche,
+    });
+    await annulerModification(tx, "m1", "admin-1");
+    expect(tx.articleTranslation.updateMany.mock.calls[0]![0].data.updatedAt).toEqual(retouche);
   });
   it("refuse en cas de retouche entre-temps", async () => {
     const tx = mk("Retouchée.");
