@@ -18,6 +18,7 @@ import {
   rechercherLieux,
   retirerConsentementCollaborateur,
   type LieuTrouve,
+  type StatutLienRetrait,
 } from "@/server/actions/equipe/collaborateurs";
 import { deposerPhotoAction, retirerPhotoAction } from "@/server/actions/equipe/photo";
 import {
@@ -181,6 +182,45 @@ export function CollaborateurForm({
       });
       if (r.ok) maj("slug", r.slug);
       else setErreur(r.erreur);
+    });
+
+  const messageLien = (lien?: StatutLienRetrait): string =>
+    lien === "sans_email"
+      ? "Fiche publiée. Aucune adresse e-mail n'est enregistrée pour cette fiche : le lien de retrait n'a pas pu être envoyé."
+      : lien === "echec_envoi"
+        ? "Fiche publiée, mais l'envoi du lien de retrait par e-mail a échoué. Réessayez plus tard."
+        : "Fiche publiée. Le lien de retrait a été envoyé à la personne.";
+
+  const publier = () =>
+    demarrer(async () => {
+      setErreur(null);
+      setInfo(null);
+      setChamps({});
+      const r = await publierCollaborateur(f.id);
+      if (!r.ok) {
+        setErreur(r.erreur ?? "Échec.");
+        setChamps(r.champs ?? {});
+        router.refresh();
+        return;
+      }
+      setInfo(messageLien(r.lienRetrait));
+      router.refresh();
+    });
+
+  const validerPublier = () =>
+    demarrer(async () => {
+      setErreur(null);
+      setInfo(null);
+      setChamps({});
+      const r = await validerEtPublier(f.id, payload(), f.version);
+      if (!r.ok) {
+        setErreur(r.erreur ?? "Échec.");
+        setChamps(r.champs ?? {});
+        router.refresh();
+        return;
+      }
+      setInfo(messageLien(r.lienRetrait));
+      router.refresh();
     });
 
   const fichierPhoto = useRef<HTMLInputElement>(null);
@@ -471,12 +511,7 @@ export function CollaborateurForm({
               <AdminButton
                 type="button"
                 disabled={!peutPublier || enCours}
-                onClick={() =>
-                  executer(
-                    () => validerEtPublier(f.id, payload(), f.version),
-                    "Fiche validée et publiée.",
-                  )
-                }
+                onClick={validerPublier}
               >
                 Valider et publier
               </AdminButton>
@@ -487,7 +522,7 @@ export function CollaborateurForm({
               type="button"
               variant="secondary"
               disabled={!peutPublier || enCours}
-              onClick={() => executer(() => publierCollaborateur(f.id), "Fiche publiée.")}
+              onClick={publier}
             >
               Publier
             </AdminButton>
