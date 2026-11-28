@@ -111,7 +111,7 @@ describe("fiche Williams — contenu v4", () => {
   });
 
   it("la date visible est la date de révision", () => {
-    expect(contenu.dateMiseAJour).toBe("2026-11-27T00:00:00.000Z");
+    expect(contenu.dateMiseAJour).toBe("2026-11-28T00:00:00.000Z");
   });
 });
 
@@ -136,8 +136,13 @@ describe("fiche Williams — réponses directes de section", () => {
     }
   });
 
-  it("la réponse « Qui est Williams Jullin ? » de la FAQ est la réponse « En bref »", () => {
-    expect(contenu.faq[0]?.answer).toBe(contenu.entetes?.["en-bref"]?.reponse);
+  it("la réponse « Qui est Williams Jullin ? » de la FAQ diffère du bloc « En bref » (40 à 60 mots)", () => {
+    const faq = contenu.faq[0];
+    expect(faq?.question).toBe("Qui est Williams Jullin ?");
+    expect(faq?.answer).not.toBe(contenu.entetes?.["en-bref"]?.reponse);
+    expect(nbMots(faq?.answer ?? "")).toBeGreaterThanOrEqual(40);
+    expect(nbMots(faq?.answer ?? "")).toBeLessThanOrEqual(60);
+    expect(faq?.answer).not.toMatch(/Grenoble/);
   });
 
   it("aucune question de la FAQ n'est aussi un H2 de section avec une autre réponse", () => {
