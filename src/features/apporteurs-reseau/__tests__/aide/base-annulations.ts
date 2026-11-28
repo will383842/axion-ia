@@ -85,6 +85,8 @@ export const fake: Ligne = {
     },
   },
   propositionRendezVousPresentation: table(bd.props),
+  // Avenants 2.8 : la bascule du passage les lit ; aucun dans ces scénarios.
+  apporteurAvenant: { findMany: async () => [] },
   annulationRendezVousPresentation: {
     ...table(bd.annulations),
     findUnique: async (a: { where: { id: string } }) => {

@@ -262,6 +262,23 @@ export interface SaisiePresentation {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * L'avenant 2.8 ENREGISTRÉ de l'apporteur, ou `null` (absent, non enregistré, table pas encore
+ * migrée sur ce conteneur : fenêtre app/worker). Lu pour `regleDe` : à sa date d'effet, la 2.8
+ * s'applique aux nouvelles déclarations (art. 13.5).
+ */
+async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
+  try {
+    return await prisma.apporteurAvenant.findFirst({
+      where: { apporteurId, statut: "enregistre" },
+      select: { statut: true, enregistreAt: true, versionCible: true, texteAvenant: true },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code === "P2021") return null;
+    throw err;
+  }
+}
+
 export async function creerPresentation(
   s: SaisiePresentation,
   maintenant: Date = new Date(),
@@ -285,6 +302,8 @@ export async function creerPresentation(
   if (!apporteur || apporteur.statut !== "signe") {
     return { ok: false, message: "Choisissez un apporteur dont le contrat est signé." };
   }
+  // Avenant 2.8 enregistré : une déclaration reçue à partir de sa date d'effet suit la 2.8.
+  const avenant = await avenantEnregistreDe(s.apporteurId);
   // Doublon (relecture de a1, 2026-10-08) : même contrôle que le formulaire de l'apporteur
   // (`declarerEntreprise`). Une entreprise que CET apporteur a déjà présentée et qui occupe encore
   // son SIREN (réservée, ou protégée et non échue) n'est pas enregistrée une seconde fois — la
@@ -335,7 +354,12 @@ export async function creerPresentation(
     s.dateEchange && /^\d{4}-\d{2}-\d{2}$/.test(s.dateEchange)
       ? new Date(`${s.dateEchange}T00:00:00Z`)
       : null;
-  const regle = regleDe(apporteur.signatureApporteur, validationParRendezVousActive());
+  const regle = regleDe(
+    apporteur.signatureApporteur,
+    validationParRendezVousActive(),
+    avenant,
+    recueAt,
+  );
   const cree = await prisma.$transaction(async (tx) => {
     const c = await tx.presentationEntreprise.create({
       data: {

@@ -67,6 +67,7 @@ import { annexesDeLEnvoiDuLien } from "./documents-joints";
 import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
 import {
   basculeVersRendezVous,
+  dateEffetAvenant,
   finDeProtectionRendezVous,
   reservationOccupe,
 } from "./regle-attribution";
@@ -676,6 +677,33 @@ async function signalerBascules(
   });
 }
 
+/**
+ * Les avenants 2.8 ENREGISTRÉS des apporteurs (clé : apporteurId). Table absente (fenêtre
+ * app/worker, migration pas encore passée) : carte vide, la bascule reste celle d'avant.
+ */
+async function lireAvenantsEnregistres(
+  apporteurIds: readonly string[],
+): Promise<Map<string, unknown>> {
+  const m = new Map<string, unknown>();
+  if (apporteurIds.length === 0) return m;
+  try {
+    const ls = await prisma.apporteurAvenant.findMany({
+      where: { apporteurId: { in: [...apporteurIds] }, statut: "enregistre" },
+      select: {
+        apporteurId: true,
+        statut: true,
+        enregistreAt: true,
+        versionCible: true,
+        texteAvenant: true,
+      },
+    });
+    for (const l of ls) m.set(l.apporteurId, l);
+  } catch (err) {
+    if (!tableAbsente(err)) throw err;
+  }
+  return m;
+}
+
 async function basculerParPages(
   maintenant: Date,
   bilan: BilanPassageReseau,
@@ -688,6 +716,7 @@ async function basculerParPages(
       denomination: string;
       recueAt: Date;
       contactEnvoyeAt: Date | null;
+      apporteurId: string;
       apporteur: { statut: string; signatureApporteur: unknown };
     }> = await prisma.presentationEntreprise.findMany({
       where: {
@@ -706,6 +735,7 @@ async function basculerParPages(
         denomination: true,
         recueAt: true,
         contactEnvoyeAt: true,
+        apporteurId: true,
         apporteur: { select: { statut: true, signatureApporteur: true } },
       },
       orderBy: [{ recueAt: "asc" }, { id: "asc" }],
@@ -719,29 +749,34 @@ async function basculerParPages(
       if (tableAbsente(err)) return;
       throw err;
     }
+    const avenants = await lireAvenantsEnregistres(lignes.map((l) => l.apporteurId));
     const sansLigne = lignes.filter((l) => !reservees.has(l.id));
     const rebonds =
       sansLigne.length > 0
         ? await idsPriseDeContactRebondie(sansLigne.map((l) => l.id))
         : new Set<string>();
     for (const p of sansLigne) {
+      const avenant = avenants.get(p.apporteurId);
+      // Avenant enregistré : la bascule est datée de sa date d'effet (art. 13.5), pas du passage.
+      const reference = dateEffetAvenant(avenant) ?? maintenant;
       const d = basculeVersRendezVous({
         statut: "reservee",
         recueAt: p.recueAt,
         apporteur: {
           statut: p.apporteur.statut,
           signature: p.apporteur.signatureApporteur,
+          avenant,
         },
-        // Même date que l'étape (a) : atteinte, la présentation est déjà acquise.
+        // Même date que l'étape (a), lue à la date de référence : atteinte, la présentation est déjà acquise.
         silenceAtteint:
           (p.contactEnvoyeAt
             ? dateConfirmationTaciteAvecContact(p.contactEnvoyeAt, p.recueAt)
             : dateConfirmationTaciteSansContact(p.recueAt)
-          ).getTime() <= maintenant.getTime(),
+          ).getTime() <= reference.getTime(),
         aUneLigne: false,
         rebond: rebonds.has(p.id),
         actif: validationParRendezVousActive(),
-        maintenant,
+        maintenant: reference,
       });
       if (d.bascule) {
         try {

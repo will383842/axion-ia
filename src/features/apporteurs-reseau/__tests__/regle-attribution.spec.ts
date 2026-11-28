@@ -28,11 +28,15 @@ import { presentationOccupe } from "../presentations";
 import {
   RESERVATION_PROVISOIRE_JOURS,
   VERSION_REGLE_RENDEZ_VOUS,
+  MARQUEUR_CLAUSE_BASCULE,
+  basculeVersRendezVous,
+  dateEffetAvenant,
   finDeProtectionRendezVous,
   finReservation,
   regleDe,
   rendezVousRecevable,
   reservationOccupe,
+  texteSigneContientClauseBascule,
   versReservationProvisoire,
   versionAuMoins,
 } from "../regle-attribution";
@@ -155,6 +159,124 @@ describe("regleDe", () => {
     expect(regleDe({ version: "2.8" }, false)).toBeNull();
     expect(regleDe({ version: "2.10" }, false)).toBeNull();
     expect(regleDe({ version: "2.6" }, false)).toBeNull();
+  });
+});
+
+describe("avenant 2.8 enregistré : lecture de l'avenant (lot S5)", () => {
+  const AVENANT = {
+    statut: "enregistre",
+    enregistreAt: new Date("2026-11-01T09:00:00Z"),
+    versionCible: "2.8",
+    texteAvenant: `… ${MARQUEUR_CLAUSE_BASCULE} le jour de l'enregistrement …`,
+  };
+
+  it("dateEffetAvenant : enregistré et lisible → la date ; sinon null", () => {
+    expect(dateEffetAvenant(AVENANT)).toEqual(new Date("2026-11-01T09:00:00Z"));
+    for (const a of [
+      null,
+      undefined,
+      {},
+      [],
+      "x",
+      { statut: "accepte", enregistreAt: new Date(), versionCible: "2.8", texteAvenant: "x" },
+      { statut: "enregistre", enregistreAt: null, versionCible: "2.8" },
+      { statut: "enregistre", enregistreAt: "2026-11-01", versionCible: "2.8" },
+      { statut: "enregistre", enregistreAt: new Date(NaN), versionCible: "2.8" },
+    ]) {
+      expect(dateEffetAvenant(a), JSON.stringify(a)).toBeNull();
+    }
+  });
+
+  it("versionAuMoins lit la versionCible d'un avenant enregistré", () => {
+    expect(versionAuMoins({ version: "2.6" }, "2.8", AVENANT)).toBe(true);
+    expect(versionAuMoins(null, "2.8", AVENANT)).toBe(true);
+    expect(versionAuMoins({ version: "2.6" }, "2.8", { ...AVENANT, versionCible: "2.6" })).toBe(
+      false,
+    );
+    expect(versionAuMoins({ version: "2.6" }, "2.8", { ...AVENANT, statut: "accepte" })).toBe(false);
+    // Sans avenant : comportement inchangé.
+    expect(versionAuMoins({ version: "2.6" }, "2.8")).toBe(false);
+    expect(versionAuMoins({ version: "2.8" }, "2.8")).toBe(true);
+  });
+
+  it("texteSigneContientClauseBascule lit le texteAvenant d'un avenant enregistré", () => {
+    expect(texteSigneContientClauseBascule({ version: "2.6" }, AVENANT)).toBe(true);
+    expect(
+      texteSigneContientClauseBascule({ version: "2.6" }, { ...AVENANT, texteAvenant: "sans" }),
+    ).toBe(false);
+    expect(
+      texteSigneContientClauseBascule({ version: "2.6" }, { ...AVENANT, statut: "accepte" }),
+    ).toBe(false);
+    // Sans avenant : la signature seule fait foi.
+    expect(texteSigneContientClauseBascule({ texte: `… ${MARQUEUR_CLAUSE_BASCULE} …` })).toBe(true);
+    expect(texteSigneContientClauseBascule({ texte: "autre" })).toBe(false);
+  });
+
+  it("regleDe lit l'avenant seulement à partir de sa date d'effet", () => {
+    const effet = new Date("2026-11-01T09:00:00Z");
+    expect(regleDe({ version: "2.6" }, true, AVENANT, new Date("2026-11-02T00:00:00Z"))).toBe(
+      "rendez_vous",
+    );
+    expect(regleDe({ version: "2.6" }, true, AVENANT, new Date("2026-10-31T23:59:59Z"))).toBeNull();
+    // Sans date transmise : l'avenant enregistré suffit.
+    expect(regleDe({ version: "2.6" }, true, AVENANT)).toBe("rendez_vous");
+    expect(regleDe({ version: "2.6" }, true, undefined)).toBeNull();
+    expect(regleDe({ version: "2.6" }, false, AVENANT, effet)).toBeNull();
+  });
+});
+
+describe("basculeVersRendezVous avec avenant enregistré (art. 13.5)", () => {
+  const J = new Date("2026-09-01T09:00:00Z");
+  const jours = (n: number) => ajouterJours(J, n);
+  const avenant = (enregistreAt: Date) => ({
+    statut: "enregistre",
+    enregistreAt,
+    versionCible: "2.8",
+    texteAvenant: `… ${MARQUEUR_CLAUSE_BASCULE} …`,
+  });
+  const base = (enregistreAt: Date) => ({
+    statut: "reservee",
+    recueAt: J,
+    apporteur: {
+      statut: "signe",
+      signature: { version: "2.6" },
+      avenant: avenant(enregistreAt),
+    },
+    silenceAtteint: false,
+    aUneLigne: false,
+    rebond: false,
+    actif: true,
+    maintenant: enregistreAt,
+  });
+
+  it("saisie J, enregistrement J+50 → terme J+80 (max(J+60, effet + 30 j))", () => {
+    expect(basculeVersRendezVous(base(jours(50)))).toEqual({
+      bascule: true,
+      reserveeJusquAt: new Date("2026-11-20T22:59:59.999Z"),
+    });
+  });
+
+  it("saisie J, enregistrement J+5 → terme J+60 (le terme normal prime)", () => {
+    expect(basculeVersRendezVous(base(jours(5)))).toEqual({
+      bascule: true,
+      reserveeJusquAt: new Date("2026-10-30T22:59:59.999Z"),
+    });
+  });
+
+  it("avenant enregistré sans la clause → pas de bascule (motif version)", () => {
+    const enr = jours(5);
+    const a = { ...avenant(enr), texteAvenant: "sans la clause" };
+    expect(
+      basculeVersRendezVous({ ...base(enr), apporteur: { ...base(enr).apporteur, avenant: a } }),
+    ).toEqual({ bascule: false, motif: "version" });
+  });
+
+  it("avenant non enregistré → pas de bascule", () => {
+    const enr = jours(5);
+    const a = { ...avenant(enr), statut: "accepte" };
+    expect(
+      basculeVersRendezVous({ ...base(enr), apporteur: { ...base(enr).apporteur, avenant: a } }),
+    ).toEqual({ bascule: false, motif: "version" });
   });
 });
 
