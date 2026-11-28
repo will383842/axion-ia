@@ -1,18 +1,24 @@
-import { Section } from "@/components/layout/Section";
-import type { ContenuFiche } from "@/lib/equipe";
+import { SectionFiche } from "./visuels/SectionFiche";
+import { FriseParcours, type JalonParcours } from "./visuels/FriseParcours";
+import type { EnteteProp } from "./BlocsTransformation";
 
 /** Parcours : faits fournis par la personne ; aucun nombre de collaborateurs. */
-export function ParcoursSection({ donnees }: { donnees: NonNullable<ContenuFiche["parcours"]> }) {
+export function ParcoursSection({
+  donnees,
+  entete,
+  id = "parcours",
+}: {
+  donnees: { titre: string; blocs: ReadonlyArray<JalonParcours> };
+  entete?: EnteteProp;
+  id?: string;
+}) {
   return (
-    <Section title={donnees.titre}>
-      <div className="max-w-3xl space-y-7">
-        {donnees.blocs.map((b) => (
-          <div key={b.titre}>
-            <p className="text-fg text-lg font-semibold">{b.titre}</p>
-            <p className="text-fg-soft mt-2 text-base leading-relaxed">{b.texte}</p>
-          </div>
-        ))}
-      </div>
-    </Section>
+    <SectionFiche
+      id={id}
+      ton="papier"
+      entete={entete ?? { surTitre: "Parcours", question: donnees.titre }}
+    >
+      <FriseParcours jalons={donnees.blocs} />
+    </SectionFiche>
   );
 }
