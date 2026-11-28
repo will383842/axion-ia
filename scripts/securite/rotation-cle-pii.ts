@@ -148,7 +148,13 @@ export async function rotationPii(opts: {
       neuf: unknown,
       maj: unknown,
     ): Promise<number> => {
-      const where = { [col.cle]: id, [col.champ]: ancien };
+      // `majAt` fait partie de la condition : si l'application a modifié la ligne (même une autre colonne) depuis la lecture,
+      // la mise à jour échoue, la ligne est relue et reprise ; `majAt` ne recule donc jamais (purge RGPD sur l'inactivité).
+      const where = {
+        [col.cle]: id,
+        [col.champ]: ancien,
+        ...(col.majAt ? { [col.majAt]: maj } : {}),
+      };
       // `majAt` remis tel quel : une valeur explicite l'emporte sur `@updatedAt` (sinon l'inactivité repartirait à zéro).
       const data = { [col.champ]: neuf, ...(col.majAt ? { [col.majAt]: maj } : {}) };
       if (!col.declencheur) return (await delegat.updateMany({ where, data })).count;

@@ -40,7 +40,11 @@ function fauxClient(tables: Record<string, Ligne[]>, hook?: () => void) {
       hook?.();
       const trouve = (tables[modele] ?? []).filter((l) =>
         Object.entries(a.where).every(([k, v]) =>
-          Buffer.isBuffer(v) ? Buffer.isBuffer(l[k]) && (l[k] as Buffer).equals(v) : l[k] === v,
+          Buffer.isBuffer(v)
+            ? Buffer.isBuffer(l[k]) && (l[k] as Buffer).equals(v)
+            : v instanceof Date
+              ? l[k] instanceof Date && (l[k] as Date).getTime() === v.getTime()
+              : l[k] === v,
         ),
       );
       // Comme Prisma : un champ `@updatedAt` (ici `majAt`) passe à « maintenant » sauf valeur explicite dans `data`.
@@ -258,6 +262,25 @@ describe("rotationPii", () => {
     expect(r.colonnes.map((c) => c.reecrites)).toEqual([1, 1]);
     expect(tables.apporteurReseau[0]!.majAt).toEqual(MAJ);
     expect(tables.presentationEntreprise[0]!.majAt).toEqual(MAJ);
+    expect(cleQuiDechiffre(tables.apporteurReseau[0]!.prenom as string)).toBe("courante");
+  });
+
+  it("écriture concurrente qui ne change que majAt : reprise, et majAt final = celui de l'application (jamais reculé)", async () => {
+    const T0 = new Date("2026-01-15T10:00:00.000Z");
+    const T1 = new Date("2026-06-01T08:00:00.000Z");
+    const tables = { apporteurReseau: [{ id: "a1", prenom: ancien.v1, majAt: T0 }] };
+    let une = true;
+    const { client } = fauxClient(tables, () => {
+      if (une) {
+        une = false;
+        // l'application modifie une AUTRE colonne : seul majAt bouge, `prenom` reste sous l'ancienne clé
+        tables.apporteurReseau[0]!.majAt = T1;
+      }
+    });
+    const colA: ColonneChiffree = { ...COL_V1, majAt: "majAt" };
+    const r = await rotationPii({ client, colonnes: [colA], mode: "appliquer" });
+    expect(r.colonnes[0]).toMatchObject({ reecrites: 1, reprises: 1 });
+    expect(tables.apporteurReseau[0]!.majAt).toEqual(T1);
     expect(cleQuiDechiffre(tables.apporteurReseau[0]!.prenom as string)).toBe("courante");
   });
 

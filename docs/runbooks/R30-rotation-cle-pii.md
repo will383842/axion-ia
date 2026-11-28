@@ -14,6 +14,20 @@ Conséquence : le script peut afficher « 0 à traiter » alors que d'autres tab
 clé. **Retirer l'ancienne clé avant que le registre soit global rend ces données illisibles pour toujours.**
 La phase D est interdite tant que le registre n'est pas déclaré global.
 
+## ⛔ La phase B est elle aussi interdite tant que quatre empreintes HMAC dépendent de `PII_ENCRYPTION_KEY`
+
+Quatre modules utilisent `PII_ENCRYPTION_KEY` **directement comme clé HMAC**, sans passer par le trousseau, et le script ne
+recalcule aucune empreinte. À la bascule (phase B), toutes leurs empreintes changent, **sans erreur** :
+
+- `src/lib/security/email-hash.ts` : index e-mail RGPD (export, effacement, consentements) ; il ne retrouve plus rien ;
+- `src/features/tour-de-france/chiffrement.ts` : clés de comptage du Tour (une personne comptée deux fois) ;
+- `src/server/guides-reseau/origines.ts` : jetons de commentaire (tous les jetons déjà émis deviennent invalides) ;
+- `src/server/audit-terrain/reception.ts` : empreintes de réception de l'audit terrain.
+
+Avant la phase B, donner à chacun un secret propre et stable (modèle : `IBAN_EMPREINTE_SECRET`, valeur = l'ancienne clé,
+posée une fois et jamais tournée), ou les ajouter au registre avec un recalcul. Le test
+`src/lib/__tests__/hmac-sur-cle-pii.spec.ts` échoue dès qu'un autre fichier de `src/` fait un HMAC sur `PII_ENCRYPTION_KEY`.
+
 ## Ce que le trousseau fait
 
 - `PII_ENCRYPTION_KEY` : la clé qui **chiffre** (écriture) et qui est essayée en premier à la lecture.
@@ -29,11 +43,11 @@ La phase D est interdite tant que le registre n'est pas déclaré global.
 3. Coolify, **app et worker** : `PII_ENCRYPTION_KEYS_LECTURE` = nouvelle clé (on ajoute ; `PII_ENCRYPTION_KEY` ne change pas).
 4. Redémarrer les deux. Chaque conteneur sait maintenant **lire** la nouvelle clé.
 
-## Phase B — Basculer l'écriture, sur les deux à la fois
+## Phase B — Basculer l'écriture, sur les deux à la fois (⛔ seulement après le découplage des quatre HMAC ci-dessus)
 
 1. Coolify, app et worker : `PII_ENCRYPTION_KEY` = **nouvelle** clé ; `PII_ENCRYPTION_KEYS_LECTURE` = **ancienne** clé.
-2. Redémarrer les deux. Chaque conteneur lit les deux clés : l'ordre de redémarrage n'importe plus.
-3. Les nouvelles écritures utilisent la nouvelle clé. Les anciennes lignes restent sous l'ancienne, lisibles.
+2. Redémarrer les deux. Pour les chiffrés (AES-GCM), chaque conteneur lit les deux clés : l'ordre de redémarrage n'importe plus. Ce n'est PAS vrai des empreintes HMAC, d'où l'interdit ci-dessus.
+3. Les nouvelles écritures utilisent la nouvelle clé. Les chiffrés existants restent sous l'ancienne, lisibles.
 
 ## Phase C — Réécrire l'existant
 
