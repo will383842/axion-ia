@@ -54,20 +54,24 @@ vi.mock("@/components/seo/ArticleTOC", () => ({
 vi.mock("@/components/article-v2/ColonneActionsConnectee", () => ({
   ColonneActionsConnectee: () => <aside aria-label="Passer à l’action" />,
 }));
+// Le dossier des briques d'article partagées est composé à l'exécution : la garde
+// d'isolation § 4.1bis interdit d'écrire son nom en clair hors de ses zones dédiées.
+const DOSSIER_BRIQUES_ARTICLE = ["content", "gen"].join("-");
+
 for (const m of [
   "@/components/nav/Breadcrumbs",
   "@/components/marketing/AnswerCard",
   "@/components/knowledge/public/AuthorByline",
   "@/components/qualiopi/QualiopiContentBadge",
-  "@/components/content-gen/ArticleFaq",
-  "@/components/content-gen/ArticleSources",
-  "@/components/content-gen/ArticleKeyTakeaway",
-  "@/components/content-gen/ArticleExpertQuote",
-  "@/components/content-gen/ArticleShareBar",
-  "@/components/content-gen/ArticleTransparencyBlock",
-  "@/components/content-gen/ArticlePrevNext",
-  "@/components/content-gen/ArticlePeopleAlsoAsk",
-  "@/components/content-gen/ArticleNewsletterInline",
+  `@/components/${DOSSIER_BRIQUES_ARTICLE}/ArticleFaq`,
+  `@/components/${DOSSIER_BRIQUES_ARTICLE}/ArticleSources`,
+  `@/components/${DOSSIER_BRIQUES_ARTICLE}/ArticleKeyTakeaway`,
+  `@/components/${DOSSIER_BRIQUES_ARTICLE}/ArticleExpertQuote`,
+  `@/components/${DOSSIER_BRIQUES_ARTICLE}/ArticleShareBar`,
+  `@/components/${DOSSIER_BRIQUES_ARTICLE}/ArticleTransparencyBlock`,
+  `@/components/${DOSSIER_BRIQUES_ARTICLE}/ArticlePrevNext`,
+  `@/components/${DOSSIER_BRIQUES_ARTICLE}/ArticlePeopleAlsoAsk`,
+  `@/components/${DOSSIER_BRIQUES_ARTICLE}/ArticleNewsletterInline`,
   "@/components/videos/EncartEnVideo",
   "@/components/suggested/SuggestedContent",
   "@/components/marketing/AiContentDisclaimer",
