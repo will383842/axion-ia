@@ -11,6 +11,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { tableAbsente } from "../reservation-presentation";
 
 export const STATUTS_AVENANT = ["propose", "accepte", "enregistre", "decline", "retire"] as const;
 export type StatutAvenant = (typeof STATUTS_AVENANT)[number];
@@ -56,6 +57,42 @@ export async function avenantActif(apporteurId: string) {
   return prisma.apporteurAvenant.findFirst({
     where: { apporteurId, statut: { in: [...STATUTS_ACTIFS] } },
   });
+}
+
+/**
+ * Les avenants 2.8 ENREGISTRÉS des apporteurs (clé : apporteurId). Table absente (fenêtre
+ * app/worker, migration pas encore passée) : carte vide, la grille reste celle d'avant.
+ *
+ * Lecture PARTAGÉE : grille d'une ligne de commission, passage quotidien (bascule) et audit
+ * Journée IA passent tous par ici. Un avenant seulement `accepte`, `propose`, `decline` ou
+ * `retire` n'y figure pas : il ne change aucune grille tant qu'il n'est pas enregistré.
+ */
+export async function lireAvenantsEnregistres(
+  apporteurIds: readonly string[],
+): Promise<Map<string, unknown>> {
+  const m = new Map<string, unknown>();
+  if (apporteurIds.length === 0) return m;
+  try {
+    const ls = await prisma.apporteurAvenant.findMany({
+      where: { apporteurId: { in: [...apporteurIds] }, statut: "enregistre" },
+      select: {
+        apporteurId: true,
+        statut: true,
+        enregistreAt: true,
+        versionCible: true,
+        texteAvenant: true,
+      },
+    });
+    for (const l of ls) m.set(l.apporteurId, l);
+  } catch (err) {
+    if (!tableAbsente(err)) throw err;
+  }
+  return m;
+}
+
+/** L'avenant 2.8 ENREGISTRÉ d'un apporteur, ou `null` (même lecture que `lireAvenantsEnregistres`). */
+export async function lireAvenantEnregistre(apporteurId: string): Promise<unknown> {
+  return (await lireAvenantsEnregistres([apporteurId])).get(apporteurId) ?? null;
 }
 
 /** Crée une proposition (statut `propose`). Refuse s'il existe déjà une ligne active. */

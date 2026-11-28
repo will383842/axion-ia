@@ -41,9 +41,11 @@ vi.mock("@/lib/prisma", () => ({
     presentationEntreprise: {
       findUnique: vi.fn(async () => ({
         recueAt: new Date("2026-11-01T00:00:00Z"),
+        apporteurId: "APP1",
         apporteur: { signatureApporteur: etat.signature },
       })),
     },
+    apporteurAvenant: { findMany: vi.fn(async () => []) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     apporteurReseau: {
       findUnique: vi.fn(async () => ({ parrainId: null, signatureApporteur: etat.signature })),

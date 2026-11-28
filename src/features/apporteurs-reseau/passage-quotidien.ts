@@ -65,6 +65,7 @@ import { envoyer } from "./envois";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
 import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
+import { lireAvenantsEnregistres } from "./avenant/depot";
 import {
   basculeVersRendezVous,
   dateEffetAvenant,
@@ -677,33 +678,6 @@ async function signalerBascules(
   });
 }
 
-/**
- * Les avenants 2.8 ENREGISTRÉS des apporteurs (clé : apporteurId). Table absente (fenêtre
- * app/worker, migration pas encore passée) : carte vide, la bascule reste celle d'avant.
- */
-async function lireAvenantsEnregistres(
-  apporteurIds: readonly string[],
-): Promise<Map<string, unknown>> {
-  const m = new Map<string, unknown>();
-  if (apporteurIds.length === 0) return m;
-  try {
-    const ls = await prisma.apporteurAvenant.findMany({
-      where: { apporteurId: { in: [...apporteurIds] }, statut: "enregistre" },
-      select: {
-        apporteurId: true,
-        statut: true,
-        enregistreAt: true,
-        versionCible: true,
-        texteAvenant: true,
-      },
-    });
-    for (const l of ls) m.set(l.apporteurId, l);
-  } catch (err) {
-    if (!tableAbsente(err)) throw err;
-  }
-  return m;
-}
-
 async function basculerParPages(
   maintenant: Date,
   bilan: BilanPassageReseau,
@@ -1135,6 +1109,10 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
   const presentations = await lirePresentationsProtegees();
   if (presentations.length === 0) return;
   const index = parSiren(presentations);
+  // Avenant 2.8 ENREGISTRÉ de chaque apporteur : sa date d'effet bascule la grille (art. 13.5).
+  const avenants = await lireAvenantsEnregistres([
+    ...new Set(presentations.map((p) => p.apporteurId)),
+  ]);
   const etablissements = await lireEtablissements(presentations.map((p) => p.id));
   const payees = await prisma.factureFormation.findMany({
     where: {
@@ -1350,13 +1328,13 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       Math.max(0, commande.baseApresAvoirsCents - recurrentCents),
       plafondBase,
     );
-    // Grille de la version signée par l'apporteur (décision du 27/11) ; date d'effet de l'avenant
-    // 2.8 : lot S1 (table de l'avenant), `null` tant qu'il n'existe pas.
+    // Grille de la version signée par l'apporteur (décision du 27/11) ; un avenant 2.8
+    // ENREGISTRÉ bascule à sa date d'effet (art. 13.5), pas avant.
     const grille = grilleDeLaCommande({
       signature: p.apporteur.signatureApporteur,
       declareeAt: p.recueAt,
       commandeSigneeAt: signeeAt,
-      avenant28EffetAt: null,
+      avenant28EffetAt: dateEffetAvenant(avenants.get(p.apporteurId)),
     });
     // Développement web (grille v3) : jamais de commission rétroactive avant la date d'effet.
     if (
