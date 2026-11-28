@@ -63,6 +63,7 @@ import { etapeConstatPrimes } from "./constat-primes-etape";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
+import { passerFileAttente } from "./file-attente";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
 import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
@@ -217,6 +218,10 @@ export interface BilanPassageReseau {
   rappelsDossier: number;
   /** Règle par rendez-vous : réservations arrivées à échéance sans rendez-vous (lot 4). */
   reservationsEchues: number;
+  /** File d'attente (art. 3.5) : premiers rangs informés, déclarations effacées, éteintes (12 mois) à ce passage. */
+  fileAttenteInformes?: number;
+  fileAttenteEffacees?: number;
+  fileAttenteEteintes?: number;
   /** Alertes internes « réservation sans rendez-vous, terme proche » parties à ce passage. */
   reservationsBientotEchues: number;
   /** E5 : alertes internes « proposition en attente depuis plus de 5 jours ouvrés » parties. */
@@ -338,6 +343,7 @@ type NomEtape =
   | "annulations-rendez-vous"
   | "reservations-sans-rendez-vous"
   | "reservations-echues"
+  | "file-attente"
   | "rappels-dossier"
   | "chiffrement-pieces"
   | "avoirs-sans-piece"
@@ -375,6 +381,9 @@ function bilanVide(): BilanPassageReseau {
     commandesSigneesAnnoncees: 0,
     rappelsDossier: 0,
     reservationsEchues: 0,
+    fileAttenteInformes: 0,
+    fileAttenteEffacees: 0,
+    fileAttenteEteintes: 0,
     reservationsBientotEchues: 0,
     propositionsEnAttente: 0,
     echeancesSuspendues: 0,
@@ -393,9 +402,9 @@ async function passer(
   const etapes: Array<[NomEtape, () => Promise<void>]> = [
     // Lot L1b (en PREMIER : les étapes suivantes ne traitent plus l'apporteur comme « signe » le jour de l'effet) : la résiliation notifiée prend effet à sa date (préavis de 30 jours en 11.1).
     ["resiliations-echues", async () => void (await executerResiliationsEchues(maintenant))],
-    // #2464 pt 9 : l'e-mail de prise d'effet qui n'est pas parti est renvoyé (idempotent, clé de journal).
+    // pt 9 : l'e-mail de prise d'effet qui n'est pas parti est renvoyé (idempotent, clé de journal).
     ["emails-effet-resiliation", async () => void (await renvoyerEmailsEffetManques(maintenant))],
-    // #2464 pt 10 : contrat signé par l'apporteur, pas contresigné depuis plus de 2 jours ouvrés.
+    // pt 10 : contrat signé par l'apporteur, pas contresigné depuis plus de 2 jours ouvrés.
     ["a-verifier-en-retard", async () => void (await alerterAVerifierEnRetard(maintenant))],
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas
     // être confirmée par le silence dans le même passage.
@@ -403,7 +412,7 @@ async function passer(
     ["confirmation-tacite", () => etapeConfirmationTacite(maintenant, bilan)],
     ["terme", () => etapeTerme(maintenant, bilan)],
     ["commissions", () => etapeCommissions(maintenant, bilan)],
-    // Lot I (#2464) : constat des primes, APRÈS les commissions (source unique des Journées).
+    // Lot I : constat des primes, APRÈS les commissions (source unique des Journées).
     ["constat-primes", async () => void (await etapeConstatPrimes(maintenant))],
     // Les commissions devenues dues (ci-dessus) sont facturées dans la foulée, puis celles que la
     // vigilance libère (ci-dessous) le sont au passage horaire suivant.
@@ -425,6 +434,8 @@ async function passer(
     ["annulations-rendez-vous", () => etapeAnnulationsRendezVous(maintenant)],
     ["reservations-sans-rendez-vous", () => etapeReservationsSansRendezVous(maintenant, bilan)],
     ["reservations-echues", () => etapeReservationsEchues(maintenant, bilan)],
+    // Art. 3.5 : la file d'attente (PR F), APRÈS les échéances : une réservation échue ce matin ouvre ses 30 jours de repos.
+    ["file-attente", () => passerFileAttente(maintenant, bilan)],
     ["rappels-dossier", () => etapeRappelsDossier(maintenant, bilan)],
     // Rattrapage (07/10) : les pièces déposées avant le chiffrement au repos sont chiffrées.
     ["chiffrement-pieces", async () => void (await chiffrerPiecesEnClair())],
@@ -441,9 +452,9 @@ async function passer(
     // Contrat 2.6 (art. 3.1, relecture de a1) : une commande à attribuer est relancée à J+10,
     // puis à J+15 (délai dépassé).
     ["commandes-a-attribuer", async () => void (await relancerAAttribuer(maintenant))],
-    // Point 12 (#2464) : le lundi, l'empreinte des contrats contresignés est revérifiée sur R2.
+    // Point 12 : le lundi, l'empreinte des contrats contresignés est revérifiée sur R2.
     ["integrite-contrats", async () => void (await verifierIntegriteContrats(maintenant))],
-    // PR N (#2464 pt 6) : purge RGPD, le 1er du mois, ÉTEINTE par défaut (APPORTEURS_PURGE_RGPD).
+    // PR N : purge RGPD, le 1er du mois, ÉTEINTE par défaut (APPORTEURS_PURGE_RGPD).
     ["purge-rgpd", async () => void (await etapePurgeRgpd(maintenant))],
     // Point 20 : relecture du registre public pour les apporteurs sous contrat (alerte interne seule).
     ["controle-registre", async () => void (await controlerRegistreApporteurs(maintenant))],
@@ -456,7 +467,7 @@ async function passer(
       bilan.erreurs += 1;
       console.error(`[reseau-apporteurs] étape « ${nom} » en échec :`, err);
       signalerErreurReseau(`passage quotidien : ${nom}`, err);
-      // #2464 pt 5 : le job finit « vert » quoi qu'il arrive ; l'étape en erreur prévient donc
+      // pt 5 : le job finit « vert » quoi qu'il arrive ; l'étape en erreur prévient donc
       // Williams, une fois par jour et par étape (jamais l'apporteur). Fail-soft.
       await alerteSurveillance({
         code: "apporteur_etape_en_erreur",
@@ -2054,7 +2065,7 @@ async function traiterReservationsEchues(
   for (const l of lignes) {
     const p = parId.get(l.presentationId);
     if (!p) continue;
-    // Une erreur sur UNE ligne n'arrête plus la page (critique #2464, point 22) : Sentry, compteur,
+    // Une erreur sur UNE ligne n'arrête plus la page (critique, point 22) : Sentry, compteur,
     // et la ligne revient au passage suivant (rien n'a été écrit pour elle).
     try {
       await traiterUneReservationEchue(l, p, maintenant, bilan);
@@ -2252,7 +2263,7 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
   }
 }
 
-// ── #2464 pt 10 : contrat signé, jamais contresigné ──────────────────────
+// ── pt 10 : contrat signé, jamais contresigné ──────────────────────
 
 /** Délai (jours ouvrés) après la signature de l'apporteur avant la relance INTERNE. */
 export const A_VERIFIER_JOURS_OUVRES = 2;
