@@ -157,7 +157,7 @@ export function marquerAvant(
   const section = html.slice(h.debut, fin);
   const liste = /<([uo]l)\b[^>]*>([\s\S]*?)<\/\1>/i.exec(section);
   if (!liste) return html;
-  const cases = [...liste[2].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)]
+  const cases = [...(liste[2] ?? "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)]
     .map((m) => `<li><span>${m[1]}</span></li>`)
     .join("");
   const bloc =
@@ -188,7 +188,7 @@ export function marquerRecap(
   const section = html.slice(h.debut, fin);
   const liste = /<([uo]l)\b[^>]*>([\s\S]*?)<\/\1>/i.exec(section);
   if (!liste) return html;
-  const points = [...liste[2].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)]
+  const points = [...(liste[2] ?? "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)]
     .map((m) => `<li><span>${m[1]}</span></li>`)
     .join("");
   const id = h.id ?? idUnique(idsPresents(html), h.texte);
