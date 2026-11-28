@@ -1,0 +1,52 @@
+/**
+ * File d'attente (art. 3.5) — le rang suivant n'est prévenu qu'à une NOUVELLE fin d'occupation après
+ * l'écartement du rang précédent (Q-F1). Règle UNIQUE, partagée par le passage quotidien
+ * (`file-attente.ts`) et par la console (`presentations.ts`).
+ *
+ * Une ligne qui vise tout le SIREN (`siret` null) doit voir les écarts de TOUS ses établissements :
+ * filtrer sur la seule clé `[siren]` raterait un rang 1 posé sur un SIRET, et le rang suivant serait
+ * prévenu dès le lendemain de l'écartement, sans attendre une nouvelle période libre. On filtre donc
+ * par SIREN (le SIREN et tous ses SIRET) quand `siret` est null, et par SIRET + SIREN sinon.
+ *
+ * ⚠️ Atteint par le WORKER : aucun `server-only`.
+ */
+
+import type { prisma } from "@/lib/prisma";
+
+type Db = Pick<typeof prisma, "declarationEnAttente" | "presentationEntreprise">;
+
+/**
+ * Un rang déjà écarté (`effacee`, `redeclaree`) sur ce périmètre l'a été à une fin d'occupation : le
+ * rang suivant attend la PROCHAINE. Vrai s'il n'y a eu aucun écart avant lui, ou si une occupation est
+ * née depuis (et, l'entreprise étant libre, s'est terminée).
+ */
+export async function avoirEuUneFinDOccupationDepuisLEcartement(
+  db: Db,
+  l: { siren: string; siret: string | null; recueAt: Date },
+): Promise<boolean> {
+  const ecartes = (await db.declarationEnAttente.findMany({
+    where: {
+      siren: l.siren,
+      // Tout le SIREN : le SIREN seul ET chaque SIRET de l'entreprise. La clé `[siren]` seule ne
+      // verrait pas un rang 1 posé sur un SIRET.
+      ...(l.siret === null ? {} : { cleFile: { in: [l.siret, l.siren] } }),
+      statut: { in: ["effacee", "redeclaree"] },
+      recueAt: { lt: l.recueAt },
+    },
+    select: { clotureeAt: true },
+    orderBy: { clotureeAt: "desc" },
+    take: 1,
+  })) as Array<{ clotureeAt: Date | null }>;
+  const dernier = ecartes[0]?.clotureeAt;
+  if (!dernier) return true;
+  const occupation = await db.presentationEntreprise.findMany({
+    where: {
+      siren: l.siren,
+      statut: { in: ["reservee", "confirmee", "terminee"] },
+      recueAt: { gte: dernier },
+    },
+    select: { id: true },
+    take: 1,
+  });
+  return occupation.length > 0;
+}
