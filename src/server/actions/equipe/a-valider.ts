@@ -20,8 +20,8 @@ import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe
 import {
   modifierCollaborateur,
   publierCollaborateur,
+  type LienRetraitStatut,
   type ResultatAction,
-  type StatutLienRetrait,
 } from "./collaborateurs";
 
 const ERREUR_ACCES = "Accès réservé aux administrateurs.";
@@ -126,7 +126,7 @@ export async function validerEtPublier(
   id: unknown,
   entree: unknown,
   version: unknown,
-): Promise<ResultatAction<{ slug: string; lienRetrait: StatutLienRetrait }>> {
+): Promise<ResultatAction<{ slug: string; lienRetrait: LienRetraitStatut }>> {
   const p = await preparer(id, version);
   if (!p.ok) return p;
   const saisie = entreeSansConsentement(entree, p.m);
