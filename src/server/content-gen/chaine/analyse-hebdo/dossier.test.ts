@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PLANCHER_ATTRIBUTION } from "../../suivi/resultat";
-import {
-  construireDossier,
-  type EntreesDossier,
-  type ResultatSemaine,
-} from "./dossier";
+import { construireDossier, type EntreesDossier, type ResultatSemaine } from "./dossier";
 
 const LUNDI = new Date("2026-11-23T00:00:00Z");
 
