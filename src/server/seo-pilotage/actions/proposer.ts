@@ -12,6 +12,7 @@ import { detecterInterdits } from "@/lib/contenu/interdits-publication";
 import {
   cibleVerrouillee,
   hashTexte,
+  JOURS_VERROU,
   MS_JOUR,
   TYPE_CIBLE_ARTICLE,
   type LecteurVerrou,
@@ -71,6 +72,27 @@ export function verifierTexteMeta(
   return { ok: true };
 }
 
+async function annuleeRecemment(
+  prisma: DependancesProposer["prisma"],
+  articleId: string,
+  maintenant: Date,
+): Promise<boolean> {
+  const l = await (
+    prisma as unknown as {
+      seoModification: { findFirst(a: unknown): Promise<unknown> };
+    }
+  ).seoModification.findFirst({
+    where: {
+      cibleType: TYPE_CIBLE_ARTICLE,
+      cibleId: articleId,
+      etat: "annulee",
+      annuleeLe: { gt: new Date(maintenant.getTime() - JOURS_VERROU * MS_JOUR) },
+    },
+    select: { id: true },
+  });
+  return l !== null && l !== undefined;
+}
+
 export interface OpportuniteEntree {
   readonly id: string;
   readonly cible: string;
@@ -103,6 +125,7 @@ export interface DependancesProposer {
   ) => Promise<{ readonly texte: string; readonly coutUsd: number } | null>;
   /** Contrôle de conformité de l'équipe éditoriale (échec fermé : faux si doute). */
   readonly conforme: (texte: string) => Promise<boolean>;
+  /** Valeur BRUTE de la clé `pilotage_seo` de ContentGenConfig (`{ mode }`), pas la chaîne du mode. */
   readonly lireMode: () => Promise<unknown>;
   readonly env?: Readonly<Record<string, string | undefined>>;
 }
@@ -144,6 +167,7 @@ export async function proposerModifications(
   let crees = 0;
   const recommandations: string[] = [];
   const refus: { id: string; motif: string }[] = [];
+  let plafondAtteint = false;
 
   for (const o of opportunites) {
     const traitement = traitementPourPage(o.typePage, o.action);
@@ -156,15 +180,30 @@ export async function proposerModifications(
       continue;
     }
     if (ouvertes >= PLAFOND_PROPOSITIONS_OUVERTES) {
-      return { crees, recommandations, refus, arret: "plafond" };
+      plafondAtteint = true;
+      continue;
     }
     const champ = o.champ ?? "";
     if (!o.articleId || !(CHAMPS_PROPOSABLES as ReadonlyArray<string>).includes(champ)) {
       refus.push({ id: o.id, motif: "champ_non_autorise" });
       continue;
     }
-    // Pré-contrôle du verrou AVANT toute dépense.
-    if (await cibleVerrouillee(d.prisma, o.articleId, maintenant)) {
+    // Les applications de plus de 28 jours sortent de l'index unique partiel (sinon chaque passage
+    // paierait un appel au modèle pour une création refusée).
+    await d.prisma.seoModification.updateMany({
+      where: {
+        cibleType: TYPE_CIBLE_ARTICLE,
+        cibleId: o.articleId,
+        etat: "appliquee",
+        appliqueeLe: { lte: new Date(maintenant.getTime() - JOURS_VERROU * MS_JOUR) },
+      },
+      data: { etat: "mesuree" },
+    });
+    // Pré-contrôle du verrou AVANT toute dépense ; une annulation de moins de 28 jours verrouille aussi.
+    if (
+      (await cibleVerrouillee(d.prisma, o.articleId, maintenant)) ||
+      (await annuleeRecemment(d.prisma, o.articleId, maintenant))
+    ) {
       refus.push({ id: o.id, motif: "verrou" });
       continue;
     }
@@ -217,5 +256,7 @@ export async function proposerModifications(
       throw err;
     }
   }
-  return { crees, recommandations, refus };
+  return plafondAtteint
+    ? { crees, recommandations, refus, arret: "plafond" }
+    : { crees, recommandations, refus };
 }

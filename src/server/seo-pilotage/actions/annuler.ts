@@ -129,7 +129,10 @@ async function annulerMeta(
   if (prise.count !== 1) return { ok: false, motif: "deja_traitee" };
   const rendu = await tx.articleTranslation.updateMany({
     where: { articleId: m.cibleId, locale: "fr", [champ]: actuel[champ] ?? null },
-    data: { [champ]: valeur, ...(m.dateAvant ? { updatedAt: m.dateAvant } : {}) },
+    data: {
+      [champ]: valeur === "" ? null : valeur,
+      ...(m.dateAvant ? { updatedAt: m.dateAvant } : {}),
+    },
   });
   if (rendu.count !== 1) throw new ConflitEcritureError(m.cibleId);
   return { ok: true };

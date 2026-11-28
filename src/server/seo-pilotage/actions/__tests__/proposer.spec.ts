@@ -176,6 +176,33 @@ describe("proposerModifications", () => {
   });
 });
 
+describe("correctifs de relecture", () => {
+  it("une application de plus de 28 jours sort de l'index avant tout appel au modèle", async () => {
+    const { d } = deps();
+    await proposerModifications(d, [opp("1")], NOW);
+    const arg = (d.prisma.seoModification.updateMany as ReturnType<typeof vi.fn>).mock.calls.find(
+      (c) => c[0].data.etat === "mesuree",
+    )![0];
+    expect(arg.where.etat).toBe("appliquee");
+    expect(arg.where.appliqueeLe.lte).toEqual(new Date(NOW.getTime() - 28 * MS_JOUR));
+  });
+  it("une annulation de moins de 28 jours verrouille la cible, sans dépense", async () => {
+    const { d } = deps();
+    (d.prisma.seoModification.findFirst as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: "x" });
+    const b = await proposerModifications(d, [opp("1")], NOW);
+    expect(b.refus).toEqual([{ id: "1", motif: "verrou" }]);
+    expect(d.produireTexte).not.toHaveBeenCalled();
+  });
+  it("le plafond ne fait pas disparaître les recommandations suivantes", async () => {
+    const { d } = deps({}, PLAFOND_PROPOSITIONS_OUVERTES);
+    const b = await proposerModifications(d, [opp("1"), opp("2", { typePage: "ville" })], NOW);
+    expect(b.recommandations).toEqual(["2"]);
+    expect(b.arret).toBe("plafond");
+  });
+});
+
 describe("expiration à 14 jours", () => {
   it("vise les propositions de plus de 14 jours", async () => {
     const { d } = deps();
@@ -350,6 +377,12 @@ describe("annulation d'une méta appliquée", () => {
       metaDescription: "Ancienne.",
       updatedAt: base.dateAvant,
     });
+  });
+  it("une valeur d'origine vide est restaurée à null (le titre retombe sur le titre de l'article)", async () => {
+    const tx = mk("Nouvelle.");
+    tx.seoModification.findUnique.mockResolvedValue({ ...base, avant: { valeur: "" } });
+    await annulerModification(tx, "m1", "admin-1");
+    expect(tx.articleTranslation.updateMany.mock.calls[0]![0].data.metaDescription).toBeNull();
   });
   it("refuse en cas de retouche entre-temps", async () => {
     const tx = mk("Retouchée.");
