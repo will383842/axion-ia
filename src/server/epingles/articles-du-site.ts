@@ -52,9 +52,7 @@ export function articlesPourEpingles(
     slug: article.slug,
     titre: reduireEspaces(article.title),
     extrait: article.excerpt === null ? "" : reduireEspaces(article.excerpt),
-    theme: article.category
-      ? { slug: article.category.slug, nom: article.category.name }
-      : null,
+    theme: article.category ? { slug: article.category.slug, nom: article.category.name } : null,
     url: `${base}/fr/blog/${encodeURIComponent(article.slug)}`,
     publieLe: article.publishedAt === null ? null : article.publishedAt.toISOString(),
   }));
