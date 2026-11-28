@@ -59,6 +59,15 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "20261128100000_apporteurs_controle_registre",
       "20261128110000_apporteurs_annexes_versionnees",
       "20261128120000_apporteurs_purge_rgpd",
+      "20261128140000_apporteurs_numeros_pieces_uniques",
+      "20261128150000_apporteurs_numeros_pieces_reservation",
+      "20261128155000_apporteurs_annulations_rendez_vous",
+      "20261128160000_porte_qualite_content_intentions",
+      "20261128170000_pilotage_seo_geo_panel",
+      "20261128180000_apporteurs_avenants",
+      "20261128190000_pilotage_seo_journal",
+      "20261128194000_bing_pages_semaine",
+      "20261128195000_contenu_rendez_vous_origines",
     ]);
     expect(dossiers.indexOf(NOM)).toBeGreaterThan(
       dossiers.indexOf("20261108140000_contacts_guide_reseau"),

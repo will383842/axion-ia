@@ -12,10 +12,12 @@
  * (AUDIT § 5 bis-4) : une app plus récente peut poser une tâche que ce worker ne connaît pas
  * encore, elle ne doit rien exécuter par défaut.
  *
- * Tâches : `ingestion-gsc` (06 h 37, Paris), `rattrapage-gsc` (un jour d'historique par passage),
+ * Tâches : `ingestion-gsc` (06 h 37, Paris), `rattrapage-gsc` (jusqu'à 30 jours d'historique par passage),
  * `purge` (dimanche), `recalcul` (P6a, 07 h 07 : champs existants depuis l'historique, sans appel
  * Google), `inspection` (07 h, rotation d'inspection d'URL sous quota partagé), `robots-ia` (P10 :
- * passages des robots d'IA, agrégats Cloudflare ; sans jeton Cloudflare la tâche saute, « indisponible »).
+ * passages des robots d'IA, agrégats Cloudflare ; sans jeton Cloudflare la tâche saute, « indisponible »),
+ * `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
+ * saute avec « clé Bing absente du worker » si `BING_WMT_API_KEY` n'est pas transmise au worker).
  * Des NOMBRES seulement dans les journaux : jamais une requête de recherche,
  * jamais un nom.
  *
@@ -45,6 +47,8 @@ export const TACHES_SEO_PILOTAGE = [
   "recalcul",
   "inspection",
   "robots-ia",
+  "panel-geo",
+  "bing-releve",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -53,12 +57,42 @@ export type IssueJob =
   | { readonly issue: "saute"; readonly motif: string }
   | { readonly issue: "fait"; readonly tache: TacheSeoPilotage };
 
+/**
+ * Tâche du panel GEO (P11), INJECTÉE par `worker.ts` : l'appel à Claude et la porte de coût vivent
+ * dans la zone du contenu automatisé ; ce fichier ne les importe pas. Absente : la tâche saute.
+ */
+export type TachePanelGeoInjectee = (deps: {
+  readonly prisma: (typeof import("@/lib/prisma"))["prisma"];
+}) => Promise<
+  | { readonly issue: "saute"; readonly motif: string; readonly anormal: boolean }
+  | {
+      readonly issue: "fait";
+      readonly posees: number;
+      readonly dejaFaites: number;
+      readonly arret: string | null;
+    }
+>;
+
+/**
+ * Lecture Bing par page (P17), INJECTÉE par `worker.ts` pour la même raison : le client Bing vit
+ * dans la zone du contenu automatisé. Absente : la tâche saute.
+ */
+export type LirePagesBingInjectee = () => Promise<ReadonlyArray<{
+  readonly page: string;
+  readonly date: Date;
+  readonly clics: number;
+  readonly impressions: number;
+  readonly position: number;
+}> | null>;
+
 function estTacheConnue(t: unknown): t is TacheSeoPilotage {
   return (TACHES_SEO_PILOTAGE as ReadonlyArray<unknown>).includes(t);
 }
 
 export async function runSeoPilotageJob(
   job: Pick<Job<SeoPilotageJobData>, "data">,
+  panelGeo?: TachePanelGeoInjectee,
+  lirePagesBing?: LirePagesBingInjectee,
 ): Promise<IssueJob> {
   const tache: unknown = job.data?.tache;
   if (!estTacheConnue(tache)) {
@@ -131,6 +165,37 @@ export async function runSeoPilotageJob(
       }
       return b.issue === "saute" ? { issue: "saute", motif: b.motif } : { issue: "fait", tache };
     }
+    if (tache === "bing-releve") {
+      // Deux interrupteurs : `CONTENT_PILOTAGE_SEO` (déjà vérifié) et `BING_RELEVE_ENABLED`, lu dans
+      // la tâche AVANT la clé. Clé absente du conteneur worker : saut, motif fixe, sans appel.
+      if (!lirePagesBing) return { issue: "saute", motif: "lecture_bing_non_branchee" };
+      const { tacheBingReleve } = await import("@/server/seo-pilotage/bing");
+      const b = await tacheBingReleve({ prisma, lirePages: lirePagesBing });
+      // Des nombres et des motifs fixes seulement : jamais la clé, jamais une URL.
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] bing-releve sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] bing-releve (${mode}) : ${b.pages} page(s), ${b.semaines} semaine(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "panel-geo") {
+      if (!panelGeo) return { issue: "saute", motif: "panel_non_branche" };
+      const b = await panelGeo({ prisma });
+      if (b.issue === "saute") {
+        (b.anormal ? console.warn : console.log)(
+          `[seo-pilotage-worker] panel-geo sauté : ${b.motif}`,
+        );
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres et un motif fixe seulement : jamais une question, une URL ni une réponse.
+      (b.arret ? console.warn : console.log)(
+        `[seo-pilotage-worker] panel-geo (${mode}) : ${b.posees} question(s) posée(s), ${b.dejaFaites} déjà faite(s)${b.arret ? `, arrêt ${b.arret}` : ""}`,
+      );
+      return { issue: "fait", tache };
+    }
     const r =
       tache === "ingestion-gsc"
         ? await ingestion.tacheIngestionGsc({ prisma })
@@ -141,6 +206,17 @@ export async function runSeoPilotageJob(
     }
     if (r.issue === "termine") {
       console.log(`[seo-pilotage-worker] ${tache} : ${r.motif}`);
+      return { issue: "fait", tache };
+    }
+    if (r.issue === "lot") {
+      // Rattrapage : jusqu'à JOURS_PAR_PASSAGE jours. Des nombres et des codes seulement.
+      const n = (k: string) => r.jours.filter((x) => x.issue === k).length;
+      const echecs = r.jours.filter((x) => x.issue === "echec");
+      const ligne =
+        `[seo-pilotage-worker] ${tache} (${mode}) : ${r.jours.length} jour(s) traité(s), ` +
+        `${n("reussi")} réussi(s), ${n("occupe") + n("abandonne") + n("deja")} ignoré(s), ` +
+        `${echecs.length} échec(s)${echecs[0]?.issue === "echec" ? ` (${echecs[0].code})` : ""}, arrêt ${r.arret}`;
+      (echecs.length > 0 ? console.error : console.warn)(ligne);
       return { issue: "fait", tache };
     }
     const j = r.jour;
@@ -167,19 +243,26 @@ export async function runSeoPilotageJob(
 
 let workerInstance: Worker<SeoPilotageJobData> | null = null;
 
-export function startSeoPilotageWorker(): Worker<SeoPilotageJobData> {
+export function startSeoPilotageWorker(
+  panelGeo?: TachePanelGeoInjectee,
+  lirePagesBing?: LirePagesBingInjectee,
+): Worker<SeoPilotageJobData> {
   if (workerInstance) return workerInstance;
   const redisUrl = process.env.REDIS_URL;
   if (!redisUrl) throw new Error("REDIS_URL not set — seo-pilotage-worker cannot start");
 
-  workerInstance = new Worker<SeoPilotageJobData>(SEO_PILOTAGE_QUEUE_NAME, runSeoPilotageJob, {
-    connection: { url: redisUrl },
-    // Un seul passage à la fois : l'ingestion et le rattrapage ne se chevauchent jamais.
-    concurrency: 1,
-    lockDuration: 600_000,
-    removeOnComplete: { count: 50 },
-    removeOnFail: { count: 100 },
-  });
+  workerInstance = new Worker<SeoPilotageJobData>(
+    SEO_PILOTAGE_QUEUE_NAME,
+    (j) => runSeoPilotageJob(j, panelGeo, lirePagesBing),
+    {
+      connection: { url: redisUrl },
+      // Un seul passage à la fois : l'ingestion et le rattrapage ne se chevauchent jamais.
+      concurrency: 1,
+      lockDuration: 600_000,
+      removeOnComplete: { count: 50 },
+      removeOnFail: { count: 100 },
+    },
+  );
   workerInstance.on("failed", (job, err) => {
     console.error(`[seo-pilotage-worker] job ${job?.id} failed: ${err.name}`);
     captureWorkerError("seo-pilotage", SEO_PILOTAGE_QUEUE_NAME, job, err);
