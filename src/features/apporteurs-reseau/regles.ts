@@ -12,7 +12,11 @@
 
 import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 import { normaliserNaf } from "@/lib/siret";
-import { COMMISSION_CONFERENCE_EUR } from "@/content/pricing";
+import {
+  COMMISSION_CONFERENCE_EUR,
+  PRICING_CATEGORIES,
+  UN_A_UN_RECURRING_TIER,
+} from "@/content/pricing";
 import { etatSeuilVigilance } from "@/lib/vigilance";
 
 import {
@@ -597,6 +601,47 @@ export function analyserLignesJourneeIa(lignes: unknown): {
   return { journees, autresLignes, ambigue };
 }
 
+/** Code catalogue de la ligne (`offreCode` ou `offreTierId`) : désigne une conférence. */
+function codeConference(l: Record<string, unknown>): boolean {
+  return [l.offreCode, l.offreTierId].some(
+    (v) => typeof v === "string" && /conf[ée]rence/i.test(v),
+  );
+}
+
+/** Désignation d'une conférence, hors frais annexes (déplacement, hébergement, support…). */
+function designationConference(l: Record<string, unknown>): boolean {
+  const d = typeof l.designation === "string" ? l.designation : "";
+  return (
+    /conf[ée]rence/i.test(d) &&
+    !/frais|d[ée]placement|h[ée]bergement|transport|repas|support|mat[ée]riel|location/i.test(d)
+  );
+}
+
+/**
+ * Nombre de conférences d'un devis (A1.4 bis : 500 € par conférence). Même méthode que
+ * `analyserLignesJourneeIa` : somme des quantités entières positives des lignes de conférence.
+ * `quantite` vaut `null` si elle est illisible (pas de lignes, aucune ligne de conférence,
+ * quantité non entière, nulle ou négative, total hors de 1 à 99). Les lignes de frais
+ * annexes ne comptent pas : jamais 1 par défaut. Pur.
+ */
+export function analyserLignesConference(lignes: unknown): { quantite: number | null } {
+  if (!Array.isArray(lignes)) return { quantite: null };
+  let total = 0;
+  let trouvee = false;
+  const objets = lignes.filter((l): l is Record<string, unknown> => !!l && typeof l === "object");
+  // Le code catalogue fait foi : dès qu'une ligne en porte un, seules ces lignes comptent. La
+  // désignation ne sert qu'en l'absence de tout code (« Frais pour la conférence » n'en est pas une).
+  const parCode = objets.some(codeConference);
+  for (const o of objets) {
+    if (!(parCode ? codeConference(o) : designationConference(o))) continue;
+    trouvee = true;
+    if (typeof o.quantite === "number" && Number.isInteger(o.quantite) && o.quantite > 0)
+      total += o.quantite;
+    else return { quantite: null };
+  }
+  return { quantite: trouvee && total >= 1 && total <= 99 ? total : null };
+}
+
 /**
  * Commission d'une commande dont le devis est marqué Journée IA (A1.1). Elle ne se calcule seule
  * que si la commande est UNIQUEMENT des Journées IA, lisibles, d'une activité de facturation
@@ -827,10 +872,36 @@ export function calculerCommissionSelonGrilleAvecRegle(
 }
 
 /**
- * Lignes d'abonnement, de maintenance, d'hébergement ou de licence portées par un devis (règle du
- * 25/11 : rien dessus ; seule la mise en service donne 15 %). Repère : désignation. Pur.
+ * Lignes d'abonnement, de maintenance, d'hébergement, de licence, de support, de TMA ou
+ * d'infogérance portées par un devis (règle de Will : aucune commission sur les abonnements, la
+ * maintenance ni le coaching ; seule la mise en service donne 15 %). Pur (#2464, point 16).
+ *
+ * Repère PRINCIPAL : le CATALOGUE des offres. Les seuls champs produit qu'une ligne de devis
+ * stocke sont `offreCode` et `offreTierId` (`devis-edition-lignes.ts`, `vers-payload.ts`) ; la
+ * colonne est MIXTE (d'anciennes lignes rangent le code dans `offreTierId`). Une ligne dont l'un
+ * des deux désigne un palier récurrent du catalogue (`recurrenceFr` : maintenance, coaching
+ * régulier) est récurrente, quelle que soit sa désignation (« Forfait mensuel »). La désignation
+ * (regex) n'est qu'un FILET en dernier recours : elle ne retire jamais un palier du catalogue.
  */
-const LIGNE_RECURRENTE = /maintenance|abonnement|h[ée]bergement|licence/i;
+const MOTS_RECURRENTS =
+  "maintenance|abonnement|h[ée]bergement|licence|support\\s+(?:mensuel|r[ée]current|annuel)|tma(?![\\p{L}\\d])|infog[ée]rance|tierce\\s+maintenance";
+const LIGNE_RECURRENTE = new RegExp(`(?<![\\p{L}\\d])(?:${MOTS_RECURRENTS})`, "iu");
+
+/** Les identifiants de palier du catalogue (`pricing.ts`) qui se facturent à la période. */
+export const TIERS_RECURRENTS: ReadonlySet<string> = new Set(
+  [...Object.values(PRICING_CATEGORIES).flat(), UN_A_UN_RECURRING_TIER]
+    .filter((t) => !!t.recurrenceFr)
+    .map((t) => t.id.toLowerCase()),
+);
+
+function ligneRecurrente(o: Record<string, unknown>): boolean {
+  for (const champ of ["offreTierId", "offreCode"]) {
+    const v = o[champ];
+    if (typeof v === "string" && TIERS_RECURRENTS.has(v.trim().toLowerCase())) return true;
+  }
+  const d = typeof o.designation === "string" ? o.designation : "";
+  return LIGNE_RECURRENTE.test(d);
+}
 
 export function htLignesRecurrentesCents(lignes: unknown): number {
   if (!Array.isArray(lignes)) return 0;
@@ -838,8 +909,7 @@ export function htLignesRecurrentesCents(lignes: unknown): number {
   for (const l of lignes) {
     if (!l || typeof l !== "object") continue;
     const o = l as Record<string, unknown>;
-    const d = typeof o.designation === "string" ? o.designation : "";
-    if (!LIGNE_RECURRENTE.test(d)) continue;
+    if (!ligneRecurrente(o)) continue;
     // Quantité 0 ou négative (option non retenue) : la ligne ne pèse rien ; illisible : 1.
     const q = typeof o.quantite === "number" ? Math.max(0, o.quantite) : 1;
     const pu = typeof o.prixUnitaireHtCents === "number" ? o.prixUnitaireHtCents : 0;

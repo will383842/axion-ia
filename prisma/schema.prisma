@@ -2816,6 +2816,29 @@ model PorteCohorte {
   @@map("porte_cohortes")
 }
 
+/// Porte qualité (CONCEPTION-PORTE-QUALITE.md § 7.1 et § 13, PR Q5a) — registre des intentions :
+/// « une intention = une page ». Table NOUVELLE, aucune lecture ni écriture branchée en Q5a
+/// (le remplissage et le critère B05 arrivent en Q5). Aucune clé étrangère, aucune énumération :
+/// `etat` (libre | reservee | couverte | a_fusionner) et `intention` sont du texte libre (règle 6 du § 3).
+/// rgpd: technique — requête de recherche normalisée et page du site ; aucune donnée sur une personne
+model ContentIntention {
+  id                String   @id @default(cuid())
+  requeteNormalisee String   @unique @map("requete_normalisee") @db.VarChar(300)
+  intention         String?  @db.VarChar(40)
+  persona           String?  @db.VarChar(200)
+  sousQuestions     Json?    @map("sous_questions")
+  pageType          String?  @map("page_type") @db.VarChar(60)
+  pageProprietaire  String?  @map("page_proprietaire") @db.VarChar(500)
+  etat              String   @default("libre") @db.VarChar(20)
+  source            String?  @db.VarChar(60)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@index([etat])
+  @@index([pageProprietaire])
+  @@map("content_intentions")
+}
+
 /// City Domination 2026-05-18 P1-9 (audit A10) — Audit trail SOC2 immuable
 /// pour toute modification de ContentGenConfig + autres settings admin
 /// content-gen. Append-only : pas d'UPDATE/DELETE exposés via le helper
@@ -8715,6 +8738,8 @@ model FactureFormation {
   /// Avoir : facture d'origine rectifiée (montants de CETTE facture négatifs).
   avoirDeId                     String?                      @map("avoir_de_id") @db.Uuid
   avoirDe                       FactureFormation?            @relation("FactureFormationAvoir", fields: [avoirDeId], references: [id], onDelete: Restrict)
+  /// Avoir émis à titre de GESTE COMMERCIAL (bon d'achat offert, hors délai) : la commission de l'apporteur est GARDÉE (contrat 2.8, art. 4.5 ; #2464 pt 18). Faux pour un avoir normal.
+  gesteCommercial               Boolean                      @default(false) @map("geste_commercial")
   avoirs                        FactureFormation[]           @relation("FactureFormationAvoir")
   /// DocumentGenere (PDF) associé.
   documentId                    String?                      @map("document_id") @db.Uuid
@@ -16544,6 +16569,36 @@ model ApporteurReseauSiret {
   @@map("apporteur_reseau_siret")
 }
 
+/// Avenant 2.8 proposé à un apporteur déjà signé en 2.6 (#2512, lot S1). Table séparée SANS clé étrangère,
+/// comme `ApporteurReseauSiret` (fenêtre app/worker). Une seule ligne active par apporteur : index unique
+/// partiel SQL (statut IN propose, accepte, enregistre), non exprimable dans ce schéma.
+/// `statut` : chaîne contrôlée par CHECK (propose | accepte | enregistre | decline | retire), pas d'enum Postgres.
+/// `enregistreAt` = date d'effet de l'avenant, fixée une seule fois.
+/// rgpd: dossier-client
+model ApporteurAvenant {
+  id                 String    @id @default(uuid()) @db.Uuid
+  apporteurId        String    @map("apporteur_id") @db.Uuid
+  numero             Int
+  versionCible       String    @map("version_cible") @db.VarChar(16)
+  versionDepart      String    @map("version_depart") @db.VarChar(16)
+  texteAvenant       String    @map("texte_avenant")
+  texteAvenantSha256 String    @map("texte_avenant_sha256") @db.Char(64)
+  texteContratSha256 String    @map("texte_contrat_sha256") @db.Char(64)
+  statut             String    @default("propose") @db.VarChar(16)
+  proposeAt          DateTime  @default(now()) @map("propose_at") @db.Timestamptz(3)
+  relanceAt          DateTime? @map("relance_at") @db.Timestamptz(3)
+  accepteAt          DateTime? @map("accepte_at") @db.Timestamptz(3)
+  /// IP hachée, navigateur, cases cochées.
+  preuve             Json?
+  enregistreAt       DateTime? @map("enregistre_at") @db.Timestamptz(3)
+  pdfCle             String?   @map("pdf_cle")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([apporteurId])
+  @@map("apporteur_avenants")
+}
+
 /// Dernier contrôle du registre public pour un apporteur sous contrat. Sans clé étrangère.
 /// rgpd: technique — état au registre public d'une entreprise, dates ; aucun nom, e-mail ni téléphone
 model ApporteurControleRegistre {
@@ -16814,6 +16869,18 @@ model ApporteurVirementCompte {
   @@unique([autofactureNumero, verseAt], map: "apporteur_virements_compte_numero_verse_key")
   @@index([apporteurId, declareAt], map: "apporteur_virements_compte_apporteur_idx")
   @@map("apporteur_virements_compte")
+}
+
+/// Réservation d'un numéro d'autofacture ou d'avoir : un numéro n'appartient qu'à UN apporteur, y compris en
+/// concurrence (clé primaire sur le numéro, remplie par le déclencheur de `commissions_apporteur`). Sans clé étrangère.
+/// rgpd: technique — numéro de pièce et identifiant d'apporteur ; aucun nom, e-mail ni téléphone
+model ApporteurNumeroReserve {
+  numero      String   @id @db.VarChar(40)
+  apporteurId String   @map("apporteur_id") @db.Uuid
+  reserveAt   DateTime @default(now()) @map("reserve_at") @db.Timestamptz(3)
+
+  @@index([apporteurId], map: "apporteur_numeros_reserves_apporteur_idx")
+  @@map("apporteur_numeros_reserves")
 }
 
 /// Ce que la purge RGPD a effacé, quand et selon quelle règle. Ajout seul (déclencheurs). La fiche de l'apporteur reste.
@@ -19398,6 +19465,44 @@ model SeoOpportunite {
   @@map("seo_opportunites")
 }
 
+/// Journal des modifications du pilotage SEO (P13) : l'« avant » et l'« après » de chaque écriture,
+/// pour le retour arrière. `etat` : proposee | appliquee | annulee | refusee | expiree | mesuree
+/// (chaîne, pas d'énumération Postgres : deux versions du code coexistent). `cibleId` sans clé
+/// étrangère. Index unique PARTIEL hors schéma (migration.sql) :
+/// seo_modifications_une_en_cours_key (cible_type, cible_id) WHERE etat IN ('proposee','appliquee').
+/// rgpd: technique — texte public d'un article et mesures ; `decidePar` = identifiant admin seulement
+model SeoModification {
+  id          String    @id @default(cuid())
+  cibleType   String    @map("cible_type") @db.VarChar(40)
+  cibleId     String    @map("cible_id") @db.VarChar(120)
+  url         String?   @db.VarChar(1000)
+  champ       String    @db.VarChar(60)
+  avant       Json?
+  apres       Json?
+  hashAvant   String?   @map("hash_avant") @db.VarChar(64)
+  hashApres   String?   @map("hash_apres") @db.VarChar(64)
+  etat        String    @default("proposee") @db.VarChar(20)
+  origine     String    @db.VarChar(40)
+  raison      String?   @db.VarChar(500)
+  coutUsd     Float     @default(0) @map("cout_usd")
+  proposeeLe  DateTime  @default(now()) @map("proposee_le") @db.Timestamptz(3)
+  appliqueeLe DateTime? @map("appliquee_le") @db.Timestamptz(3)
+  /// Date réellement publiée avant l'écriture (ArticleTranslation.updatedAt), à restaurer à l'annulation.
+  dateAvant   DateTime? @map("date_avant") @db.Timestamptz(3)
+  decidePar   String?   @map("decide_par") @db.VarChar(80)
+  /// Administrateur qui a annulé (distinct de `decidePar`, qui garde celui qui a appliqué).
+  annulePar   String?   @map("annule_par") @db.VarChar(80)
+  annuleeLe   DateTime? @map("annulee_le") @db.Timestamptz(3)
+  mesureAvant Json?     @map("mesure_avant")
+  mesureApres Json?     @map("mesure_apres")
+  /// traite | temoin
+  groupe      String?   @db.VarChar(20)
+
+  @@index([cibleType, cibleId, appliqueeLe], map: "seo_modifications_cible_appliquee_idx")
+  @@index([etat, proposeeLe], map: "seo_modifications_etat_proposee_idx")
+  @@map("seo_modifications")
+}
+
 /// Collaborateur affiché sur /fr/equipe/{slug} (personnes réelles uniquement). La plume IA reste dans
 /// AuthorProfile ; le fondateur reste servi en statique. Identité publique : PRÉNOM seul, aucun nom
 /// de famille, aucune adresse. Catégorie et statut sont des chaînes validées côté TypeScript
@@ -19597,6 +19702,47 @@ model RobotIaJour {
   @@map("robot_ia_jours")
 }
 
+/// Panel GEO (P11) : une question posée à Claude + `web_search`, un jour donné. On garde les URL et
+/// domaines cités, la présence et le rang d'axion-ia.com ; JAMAIS le texte intégral de la réponse.
+/// `question_id` + `version` désignent la question de la liste validée par Will.
+/// rgpd: technique — questions génériques de dirigeants et URL publiques citées ; aucune donnée sur une personne
+model GeoPanelReponse {
+  id             Int      @id @default(autoincrement())
+  date           DateTime @db.Date
+  questionId     String   @map("question_id") @db.VarChar(20)
+  version        String   @db.VarChar(20)
+  moteur         String   @db.VarChar(40)
+  question       String   @db.VarChar(300)
+  urlsCitees     Json     @default("[]") @map("urls_citees")
+  domainesCites  Json     @default("[]") @map("domaines_cites")
+  presente       Boolean  @default(false)
+  rang           Int?
+  nbRecherches   Int      @default(0) @map("nb_recherches")
+  coutUsd        Float    @default(0) @map("cout_usd")
+  creeLe         DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([date, questionId, version, moteur], map: "geo_panel_reponses_cle_key")
+  @@index([date], map: "geo_panel_reponses_date_idx")
+  @@map("geo_panel_reponses")
+}
+
+/// Bing Webmaster Tools (P17) : clics, impressions et position cumulée (somme position × impressions)
+/// par page et par semaine (lundi). Table ADDITIVE, sans clé étrangère ; relevé éteint par défaut.
+/// rgpd: technique — statistiques de pages publiques ; aucune donnée sur une personne
+model BingPageSemaine {
+  id          Int      @id @default(autoincrement())
+  semaine     DateTime @db.Date
+  page        String   @db.VarChar(500)
+  clics       Int      @default(0)
+  impressions Int      @default(0)
+  positionSum Float    @default(0) @map("position_sum")
+  creeLe      DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([semaine, page], map: "bing_pages_semaine_cle_key")
+  @@index([semaine], map: "bing_pages_semaine_semaine_idx")
+  @@map("bing_pages_semaine")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Chaîne éditoriale IA (C3) : tables NOUVELLES, additives, non branchées.
 // Aucune énumération Postgres : statuts, intentions, rôles et codes de raison sont du TEXTE
@@ -19762,6 +19908,23 @@ model ContenuResultat {
   @@map("contenu_resultats")
 }
 
+/// Page d'origine (article lu avant la réservation) d'une réservation directe du Diagnostic IA :
+/// attribution « au dernier article lu », jamais « causé par » (conception § 7.2). Écrite par
+/// l'action de réservation seulement quand le suivi est allumé ; une ligne par rendez-vous.
+/// rgpd: technique — chemin d'un article public et URI d'événement Calendly ; aucune donnée sur une personne (ni nom, ni e-mail)
+model ContenuRendezVousOrigine {
+  id          String   @id @default(cuid())
+  /// URI de l'événement Calendly réservé (clé d'unicité : un rendez-vous, une origine).
+  eventUri    String   @unique @map("event_uri") @db.VarChar(255)
+  /// Chemin d'article normalisé (`/fr/blog/<slug>`), jamais une URL complète.
+  pageOrigine String   @map("page_origine") @db.VarChar(300)
+  choix       String?  @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([pageOrigine, createdAt])
+  @@map("contenu_rendez_vous_origines")
+}
+
 /// Proposition de l'analyste hebdomadaire : rien ne s'applique seul (§ 7.4).
 /// rgpd: technique — propositions de l'analyste hebdomadaire sur des contenus ; aucune donnée sur une personne, seul le nom du décideur de l'équipe figure
 model ContenuProposition {
@@ -19791,4 +19954,36 @@ model ContenuProposition {
   @@index([semaine])
   @@index([statut])
   @@map("contenu_propositions")
+}
+
+/// Un rendez-vous rattaché à une présentation réservée (proposition ou ligne de réservation) constaté NON TENU
+/// à la source (Calendly canceled/no_show, Rencontre annule/absent/reporte). Qualifié par un administrateur.
+/// Sans clé étrangère (fenêtre app/worker).
+/// rgpd: technique — identifiants de présentation et de rendez-vous, dates, auteur qualifié et motif d'administrateur ; aucun nom, e-mail ni téléphone
+model AnnulationRendezVousPresentation {
+  id                String    @id @default(uuid()) @db.Uuid
+  presentationId    String    @map("presentation_id") @db.Uuid
+  rendezVousCle     String    @map("rendez_vous_cle") @db.VarChar(80)
+  prisAt            DateTime  @map("pris_at") @db.Timestamptz(3)
+  /// Date à laquelle il était FIXÉ (sert de date de tenue réputée quand Axion a annulé).
+  prevuAt           DateTime? @map("prevu_at") @db.Timestamptz(3)
+  /// Premier constat par le passage (Calendly ne donne pas la date d'annulation).
+  constateeAt       DateTime  @map("constatee_at") @db.Timestamptz(3)
+  /// canceled | no_show | annule | absent | reporte (CHECK)
+  etatSource        String    @map("etat_source") @db.VarChar(20)
+  /// axion | entreprise (CHECK) ; NULL = à qualifier
+  auteur            String?   @db.VarChar(12)
+  qualifieeAt       DateTime? @map("qualifiee_at") @db.Timestamptz(3)
+  qualifieePar      String?   @map("qualifiee_par") @db.VarChar(64)
+  motif             String?   @db.Text
+  /// Report convenu : clé du NOUVEAU rendez-vous (« calendly:<id> » | « rencontre:<id> »).
+  reportCle         String?   @map("report_cle") @db.VarChar(80)
+  reportLieAt       DateTime? @map("report_lie_at") @db.Timestamptz(3)
+  /// Axion : validation faite par le passage (évite de la rejouer).
+  validationFaiteAt DateTime? @map("validation_faite_at") @db.Timestamptz(3)
+  creeAt            DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@unique([presentationId, rendezVousCle], map: "annulations_rdv_presentation_cle_key")
+  @@index([auteur, constateeAt], map: "annulations_rdv_auteur_constatee_idx")
+  @@map("annulations_rendez_vous_presentation")
 }
