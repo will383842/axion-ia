@@ -232,25 +232,51 @@ export const WILLIAMS_JOURNEE_IA = {
       titre: "Le matin, dans vos locaux : nous trouvons où part votre argent.",
       texte:
         "De 2 à 4 heures, service par service, avec vous et les personnes prévues. Nous retenons les 3 à 5 tâches qui vous rapporteront le plus, le plus vite.",
+      puces: [
+        "De 2 à 4 heures d'audit, service par service, dans vos locaux.",
+        "Avec vous et les personnes prévues pendant l'audit.",
+        "Les 3 à 5 tâches les plus rentables et les plus rapides.",
+      ],
     },
     {
       titre: "L'après-midi : vos équipes deviennent plus productives.",
       texte:
         "Quatre heures de formation, jusqu'à 15 personnes, sur leurs propres dossiers. Chaque participant produit un résultat utilisable le jour même et repart avec son attestation. Cette formation pratique contribue à développer la maîtrise de l'IA de vos équipes, comme le demande l'article 4 du règlement européen sur l'IA.",
+      puces: [
+        "4 heures de formation, jusqu'à 15 personnes, sur leurs dossiers.",
+        "Résultat utilisable le jour même et attestation par participant.",
+        "Contribue à la maîtrise de l'IA (article 4 du règlement européen).",
+      ],
     },
     {
       titre: "Ensuite : vous avez vos chiffres.",
       // Le délai exact vient de RAPPORT_COMPLET (art. 47.1 c des CGV).
       texte: RAPPORT_COMPLET,
+      puces: [
+        "Rapport complet sous 10 jours ouvrés après la journée.",
+        "Vos gains chiffrés et les tâches à automatiser, classées par rentabilité.",
+        "Votre plan d'action sur 90 jours.",
+      ],
     },
     {
       titre: "Le risque est pour nous.",
       texte: `${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`,
+      miseEnAvant: true,
+      puces: [
+        "Gains identifiés sous 3 fois le prix HT de la journée.",
+        "Remboursé sur demande écrite.",
+        "Condition : le décideur et les personnes prévues présents pendant l'audit.",
+      ],
     },
     {
       titre: "Ensuite, vous choisissez.",
       texte:
         "Vous repartez avec votre plan, ou nous le mettons en place pour vous. La journée n'oblige jamais à acheter la suite, et elle n'est pas obligatoire : si vous savez déjà où vous perdez du temps, nous pouvons commencer directement par la mise en place.",
+      puces: [
+        "Vous repartez avec votre plan, ou nous le mettons en place.",
+        "Facultative : la journée n'oblige jamais à acheter la suite.",
+        "Si vous savez déjà où vous perdez du temps, démarrez directement.",
+      ],
     },
   ],
   bouton: "Réserver mon Diagnostic IA de 45 minutes",
