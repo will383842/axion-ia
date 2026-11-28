@@ -29,7 +29,11 @@ export interface TxAnnulation {
     updateMany(a: unknown): Promise<{ count: number }>;
   };
   articleTranslation: {
-    findFirst(a: unknown): Promise<{ body: string } | null>;
+    findFirst(a: unknown): Promise<{
+      body: string;
+      metaTitle?: string | null;
+      metaDescription?: string | null;
+    } | null>;
     updateMany(a: unknown): Promise<{ count: number }>;
   };
   article: { update(a: unknown): Promise<unknown> };
@@ -47,6 +51,9 @@ export async function annulerModification(
   const m = await tx.seoModification.findUnique({ where: { id: modificationId } });
   if (!m) return { ok: false, motif: "introuvable" };
   if (m.etat !== "appliquee" && m.etat !== "mesuree") return { ok: false, motif: "deja_traitee" };
+  if (m.cibleType === "article" && (m.champ === "metaTitle" || m.champ === "metaDescription")) {
+    return annulerMeta(tx, m, decidePar);
+  }
   if (m.champ !== CHAMP_CORPS || m.cibleType !== "article") {
     return { ok: false, motif: "champ_non_gere" };
   }
@@ -88,5 +95,42 @@ export async function annulerModification(
       data: { updatedAt: new Date(avant.articleUpdatedAt) },
     });
   }
+  return { ok: true };
+}
+
+/** Retour arrière d'une méta (P14) : refusé si le champ a été retouché depuis l'application. */
+async function annulerMeta(
+  tx: TxAnnulation,
+  m: {
+    id: string;
+    cibleId: string;
+    champ: string;
+    avant: unknown;
+    hashApres: string | null;
+    dateAvant: Date | null;
+  },
+  decidePar: string,
+): Promise<ResultatAnnulation> {
+  const valeur = (m.avant as { valeur?: unknown } | null)?.valeur;
+  if (typeof valeur !== "string") return { ok: false, motif: "avant_absent" };
+  const champ = m.champ as "metaTitle" | "metaDescription";
+  const actuel = await tx.articleTranslation.findFirst({
+    where: { articleId: m.cibleId, locale: "fr" },
+    select: { body: true, metaTitle: true, metaDescription: true },
+  });
+  const courant = (actuel?.[champ] ?? "") as string;
+  if (!actuel || !m.hashApres || hashTexte(courant) !== m.hashApres) {
+    return { ok: false, motif: "conflit" };
+  }
+  const prise = await tx.seoModification.updateMany({
+    where: { id: m.id, etat: { in: ["appliquee", "mesuree"] } },
+    data: { etat: "annulee", annulePar: decidePar, annuleeLe: new Date() },
+  });
+  if (prise.count !== 1) return { ok: false, motif: "deja_traitee" };
+  const rendu = await tx.articleTranslation.updateMany({
+    where: { articleId: m.cibleId, locale: "fr", [champ]: actuel[champ] ?? null },
+    data: { [champ]: valeur, ...(m.dateAvant ? { updatedAt: m.dateAvant } : {}) },
+  });
+  if (rendu.count !== 1) throw new ConflitEcritureError(m.cibleId);
   return { ok: true };
 }
