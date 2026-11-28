@@ -65,14 +65,14 @@ export function dateEffetAvenant(avenant: unknown): Date | null {
 /** `versionCible` d'un avenant enregistré (propriété propre) ; `undefined` sinon. */
 function versionCibleAvenant(avenant: unknown): unknown {
   if (dateEffetAvenant(avenant) === null) return undefined;
-  if (!Object.hasOwn(avenant, "versionCible")) return undefined;
+  if (!Object.hasOwn(avenant as object, "versionCible")) return undefined;
   return (avenant as { versionCible?: unknown }).versionCible;
 }
 
 /** `texteAvenant` d'un avenant enregistré (propriété propre, chaîne) ; `undefined` sinon. */
 function texteAvenant(avenant: unknown): string | undefined {
   if (dateEffetAvenant(avenant) === null) return undefined;
-  if (!Object.hasOwn(avenant, "texteAvenant")) return undefined;
+  if (!Object.hasOwn(avenant as object, "texteAvenant")) return undefined;
   const t = (avenant as { texteAvenant?: unknown }).texteAvenant;
   return typeof t === "string" ? t : undefined;
 }
