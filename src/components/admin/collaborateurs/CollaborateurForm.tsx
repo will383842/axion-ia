@@ -16,9 +16,9 @@ import {
   proposerSlugCollaborateur,
   publierCollaborateur,
   rechercherLieux,
+  renvoyerLienRetraitCollaborateur,
   retirerConsentementCollaborateur,
   type LieuTrouve,
-  type StatutLienRetrait,
 } from "@/server/actions/equipe/collaborateurs";
 import { deposerPhotoAction, retirerPhotoAction } from "@/server/actions/equipe/photo";
 import {
@@ -66,6 +66,36 @@ const liste = (s: string): string[] =>
     .map((x) => x.trim())
     .filter(Boolean);
 
+/** Message d'avertissement (role="alert") quand le lien personnel de retrait n'a pas pu être posé. */
+export function messageLienRetrait(statut: string): string {
+  if (statut === "echec_envoi") {
+    return (
+      "Fiche publiée, mais l'e-mail contenant le lien de retrait n'est pas parti. " +
+      "Renvoyez-le avec le bouton « Renvoyer le lien » ci-dessous. En attendant, la personne peut " +
+      "demander son retrait par la console."
+    );
+  }
+  if (statut === "sans_email") {
+    return (
+      "Fiche publiée, mais aucune adresse e-mail n'est enregistrée : le lien de retrait n'a pas pu " +
+      "être envoyé. La personne peut demander son retrait par la console."
+    );
+  }
+  // introuvable : cas distinct, la fiche a disparu entre la publication et la pose du lien.
+  return (
+    "Fiche publiée, mais la fiche est devenue introuvable au moment de poser le lien de retrait. " +
+    "La personne peut demander son retrait par la console."
+  );
+}
+
+/** Message d'avertissement quand des fichiers photo n'ont pas pu être supprimés du disque. */
+export function messagePhotosNonSupprimees(n: number): string {
+  if (n <= 1) {
+    return "Données effacées, mais 1 fichier photo n'a pas pu être supprimé du disque : à supprimer à la main.";
+  }
+  return `Données effacées, mais ${n} fichiers photo n'ont pas pu être supprimés du disque : à supprimer à la main.`;
+}
+
 export function CollaborateurForm({
   initial,
   modeValidation = false,
@@ -81,6 +111,8 @@ export function CollaborateurForm({
   const [erreur, setErreur] = useState<string | null>(null);
   const [champs, setChamps] = useState<Record<string, string>>({});
   const [info, setInfo] = useState<string | null>(null);
+  const [avertissement, setAvertissement] = useState<string | null>(null);
+  const [avertissementPhoto, setAvertissementPhoto] = useState<string | null>(null);
   const [noteRefus, setNoteRefus] = useState("");
   const [confirmationEffacement, setConfirmationEffacement] = useState("");
   const [demandeLe, setDemandeLe] = useState("");
@@ -131,6 +163,8 @@ export function CollaborateurForm({
     demarrer(async () => {
       setErreur(null);
       setInfo(null);
+      setAvertissement(null);
+      setAvertissementPhoto(null);
       setChamps({});
       const r = await travail();
       if (!r.ok) {
@@ -148,6 +182,8 @@ export function CollaborateurForm({
     demarrer(async () => {
       setErreur(null);
       setInfo(null);
+      setAvertissement(null);
+      setAvertissementPhoto(null);
       setChamps({});
       const r = f.id
         ? await modifierCollaborateur(f.id, payload(), f.version)
@@ -162,6 +198,59 @@ export function CollaborateurForm({
         return;
       }
       setInfo("Fiche enregistrée.");
+      router.refresh();
+    });
+
+  const publier = () =>
+    demarrer(async () => {
+      setErreur(null);
+      setInfo(null);
+      setAvertissement(null);
+      setAvertissementPhoto(null);
+      setChamps({});
+      const r = await publierCollaborateur(f.id);
+      if (!r.ok) {
+        setErreur(r.erreur);
+        setChamps(r.champs ?? {});
+        return;
+      }
+      setInfo("Fiche publiée.");
+      if (r.lienRetrait !== "ok") setAvertissement(messageLienRetrait(r.lienRetrait));
+      router.refresh();
+    });
+
+  const valider = () =>
+    demarrer(async () => {
+      setErreur(null);
+      setInfo(null);
+      setAvertissement(null);
+      setAvertissementPhoto(null);
+      setChamps({});
+      const r = await validerEtPublier(f.id, payload(), f.version);
+      if (!r.ok) {
+        setErreur(r.erreur ?? "Échec.");
+        setChamps(r.champs ?? {});
+        router.refresh();
+        return;
+      }
+      setInfo("Fiche validée et publiée.");
+      if (r.lienRetrait !== "ok") setAvertissement(messageLienRetrait(r.lienRetrait));
+      router.refresh();
+    });
+
+  const renvoyerLien = () =>
+    demarrer(async () => {
+      setErreur(null);
+      setInfo(null);
+      setAvertissement(null);
+      setAvertissementPhoto(null);
+      setChamps({});
+      const r = await renvoyerLienRetraitCollaborateur(f.id);
+      if (!r.ok) {
+        setErreur(r.erreur);
+        return;
+      }
+      setInfo("Lien de retrait renvoyé.");
       router.refresh();
     });
 
@@ -182,45 +271,6 @@ export function CollaborateurForm({
       });
       if (r.ok) maj("slug", r.slug);
       else setErreur(r.erreur);
-    });
-
-  const messageLien = (lien?: StatutLienRetrait): string =>
-    lien === "sans_email"
-      ? "Fiche publiée. Aucune adresse e-mail n'est enregistrée pour cette fiche : le lien de retrait n'a pas pu être envoyé."
-      : lien === "echec_envoi"
-        ? "Fiche publiée, mais l'envoi du lien de retrait par e-mail a échoué. Réessayez plus tard."
-        : "Fiche publiée. Le lien de retrait a été envoyé à la personne.";
-
-  const publier = () =>
-    demarrer(async () => {
-      setErreur(null);
-      setInfo(null);
-      setChamps({});
-      const r = await publierCollaborateur(f.id);
-      if (!r.ok) {
-        setErreur(r.erreur ?? "Échec.");
-        setChamps(r.champs ?? {});
-        router.refresh();
-        return;
-      }
-      setInfo(messageLien(r.lienRetrait));
-      router.refresh();
-    });
-
-  const validerPublier = () =>
-    demarrer(async () => {
-      setErreur(null);
-      setInfo(null);
-      setChamps({});
-      const r = await validerEtPublier(f.id, payload(), f.version);
-      if (!r.ok) {
-        setErreur(r.erreur ?? "Échec.");
-        setChamps(r.champs ?? {});
-        router.refresh();
-        return;
-      }
-      setInfo(messageLien(r.lienRetrait));
-      router.refresh();
     });
 
   const fichierPhoto = useRef<HTMLInputElement>(null);
@@ -266,6 +316,19 @@ export function CollaborateurForm({
           </p>
         ) : null}
         {info ? <p role="status">{info}</p> : null}
+        {avertissement ? (
+          <p role="alert" className="text-[color:var(--color-admin-destructive)]">
+            {avertissement}
+          </p>
+        ) : null}
+        {avertissementPhoto ? (
+          <p role="alert" className="text-[color:var(--color-admin-destructive)]">
+            {avertissementPhoto}{" "}
+            <a href="./" className="underline">
+              Retour à la liste
+            </a>
+          </p>
+        ) : null}
 
         <label className="flex flex-col gap-1">
           Catégorie
@@ -511,7 +574,7 @@ export function CollaborateurForm({
               <AdminButton
                 type="button"
                 disabled={!peutPublier || enCours}
-                onClick={validerPublier}
+                onClick={valider}
               >
                 Valider et publier
               </AdminButton>
@@ -566,6 +629,18 @@ export function CollaborateurForm({
         {f.id && !modeValidation ? (
           <section aria-label="Retrait et effacement" className="space-y-3 rounded border p-4">
             <h2 className="text-lg font-semibold">Retrait et effacement</h2>
+            {f.status === "publie" ? (
+              <div className="flex flex-wrap gap-2">
+                <AdminButton
+                  type="button"
+                  variant="secondary"
+                  disabled={enCours}
+                  onClick={renvoyerLien}
+                >
+                  Renvoyer le lien
+                </AdminButton>
+              </div>
+            ) : null}
             <div className="flex flex-wrap gap-2">
               {f.photoConsent ? (
                 <AdminButton
@@ -628,6 +703,9 @@ export function CollaborateurForm({
                 onClick={() =>
                   demarrer(async () => {
                     setErreur(null);
+                    setInfo(null);
+                    setAvertissement(null);
+                    setAvertissementPhoto(null);
                     const r = await effacerCollaborateurDefinitivement(
                       f.id,
                       confirmationEffacement,
@@ -635,6 +713,12 @@ export function CollaborateurForm({
                     );
                     if (!r.ok) {
                       setErreur(r.erreur);
+                      return;
+                    }
+                    if (r.photosNonSupprimees > 0) {
+                      // Pas de retour silencieux : l'administrateur voit l'avertissement et la
+                      // liste reste accessible pour la reprise à la main.
+                      setAvertissementPhoto(messagePhotosNonSupprimees(r.photosNonSupprimees));
                       return;
                     }
                     router.push("./");
