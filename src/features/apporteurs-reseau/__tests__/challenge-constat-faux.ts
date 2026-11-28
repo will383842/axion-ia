@@ -97,6 +97,8 @@ export function commande(
     factureId: id,
     parrainage: o.parrainage ?? false,
     activite: "formation",
+    palier: null,
+    factureHtCents: o.montantHtCents ?? 150_000 * o.journees,
     statut: o.statut ?? "due",
   });
   return id;

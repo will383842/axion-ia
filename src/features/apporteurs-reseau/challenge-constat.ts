@@ -21,9 +21,10 @@ import {
   lendemainDe,
   seuilAtteint,
 } from "./challenge-regles";
-import { netDeLaCommande } from "./commandes";
+import { netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
+import { PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { analyserLignesJourneeIa } from "./regles";
 import { tableAbsente } from "./reservation-presentation";
 import { signalerErreurReseau } from "./signaler";
@@ -90,10 +91,18 @@ async function lireJournees(): Promise<JourneeLue[]> {
       activite: { not: ACTIVITE_PRIME_CHALLENGE },
       statut: { notIn: ["annulee", "reprise", "retenue"] },
     },
-    select: { apporteurId: true, factureId: true },
+    select: { apporteurId: true, factureId: true, palier: true, factureHtCents: true },
   });
-  if (commissions.length === 0) return [];
-  const cles = [...new Set(commissions.map((c) => c.factureId))];
+  // Les compléments et les reprises n'ont aucune facture derrière (leur `factureId` est un identifiant
+  // aléatoire) : ils ne portent aucune Journée et ne doivent pas faire échouer la lecture des paiements.
+  const reelles = commissions.filter(
+    (c) =>
+      !(c.palier ?? "").startsWith(PREFIXE_PALIER_COMPLEMENT) &&
+      !(c.palier ?? "").startsWith(PREFIXE_PALIER_REPRISE) &&
+      (c.factureHtCents ?? 0) > 0,
+  );
+  if (reelles.length === 0) return [];
+  const cles = [...new Set(reelles.map((c) => c.factureId))];
   const cle = await prisma.factureFormation.findMany({
     where: { OR: [{ id: { in: cles } }] },
     select: { id: true, devisId: true },
@@ -137,7 +146,7 @@ async function lireJournees(): Promise<JourneeLue[]> {
   const devisDeLaFacture = new Map(cle.map((f) => [f.id, f.devisId]));
   const lues: JourneeLue[] = [];
   const vues = new Set<string>();
-  for (const c of commissions) {
+  for (const c of reelles) {
     const devisId = devisDeLaFacture.get(c.factureId);
     if (!devisId || !lignesDuDevis.has(devisId)) continue;
     const dedoublon = `${c.apporteurId}:${devisId}`;
@@ -225,9 +234,25 @@ export async function constaterChallenges(maintenant: Date): Promise<number> {
         seuil: c.seuil,
       };
       const comptes = compterParApporteur(lues, periode);
+      if (c.paiementJusquAu === null && enFenetre.has(c.id)) {
+        // Règle publiée sans date limite de paiement : une vente payée après le lendemain de la fin serait
+        // perdue en silence. On ne crée rien : décision de Will (cf. plan #2464, lot I).
+        await alerteInterne({
+          jobId: `challenge-sans-date-limite:${c.id}`,
+          code: "challenge_sans_date_limite",
+          titre: "Challenge sans date limite de paiement : constat suspendu",
+          message:
+            "Le règlement publié n'a pas de date limite de paiement : aucune prime n'est créée. Décision de Will nécessaire.",
+          cibleType: "challenge",
+          cibleId: c.id,
+          niveau: "critique",
+          maintenant,
+        });
+      }
       const existantes = await prisma.challengePrime.findMany({ where: { challengeId: c.id } });
       for (const [apporteurId, r] of comptes) {
         if (!enFenetre.has(c.id)) break;
+        if (c.paiementJusquAu === null) break; // création suspendue (alerte plus haut)
         if (!seuilAtteint(r.nbJournees, c.seuil) || r.atteintLe === null) continue;
         const prime = existantes.find((p) => p.apporteurId === apporteurId);
         const donnees = {
