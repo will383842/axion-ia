@@ -8,7 +8,7 @@ import { BandeauAppel } from "../visuels/BandeauAppel";
 import { ChiffresCles } from "../visuels/ChiffresCles";
 import { EnteteQuestion } from "../visuels/EnteteQuestion";
 import { GrilleEnBref } from "../visuels/GrilleEnBref";
-import { ICONES_FICHE, iconeDe } from "../visuels/icones";
+import { ICONES_FICHE, iconeConnue, iconeDe } from "../visuels/icones";
 import { SectionFiche } from "../visuels/SectionFiche";
 
 vi.mock("next/image", () => ({
@@ -119,6 +119,26 @@ describe("GrilleEnBref", () => {
     expect(iconeDe("inconnue")).toBe(iconeDe(undefined));
     expect(iconeDe("zone")).toBe(ICONES_FICHE.zone);
     expect(iconeDe("toString")).toBe(iconeDe(undefined));
+  });
+  it("rassurance et services passent par la table unique iconeDe", () => {
+    const cles = [
+      "outils",
+      "etape",
+      "decision",
+      "equipes",
+      "pilotage",
+      "mise-en-place",
+      "automatisation",
+      "formation",
+      "coaching",
+      "transformation",
+    ];
+    for (const cle of cles) {
+      expect(iconeConnue(cle), cle).toBe(true);
+      expect(iconeDe(cle), cle).not.toBe(iconeDe(undefined));
+    }
+    expect(iconeConnue("inconnue")).toBe(false);
+    expect(iconeConnue(undefined)).toBe(false);
   });
   it("lien vérifiable : rel conservé, mention nouvel onglet", () => {
     const { container } = render(
