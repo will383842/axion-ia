@@ -69,11 +69,12 @@ export async function avenantActif(apporteurId: string) {
  */
 export async function lireAvenantsEnregistres(
   apporteurIds: readonly string[],
+  db: Pick<typeof prisma, "apporteurAvenant"> = prisma,
 ): Promise<Map<string, unknown>> {
   const m = new Map<string, unknown>();
   if (apporteurIds.length === 0) return m;
   try {
-    const ls = await prisma.apporteurAvenant.findMany({
+    const ls = await db.apporteurAvenant.findMany({
       where: { apporteurId: { in: [...apporteurIds] }, statut: "enregistre" },
       select: {
         apporteurId: true,
@@ -91,8 +92,11 @@ export async function lireAvenantsEnregistres(
 }
 
 /** L'avenant 2.8 ENREGISTRÉ d'un apporteur, ou `null` (même lecture que `lireAvenantsEnregistres`). */
-export async function lireAvenantEnregistre(apporteurId: string): Promise<unknown> {
-  return (await lireAvenantsEnregistres([apporteurId])).get(apporteurId) ?? null;
+export async function lireAvenantEnregistre(
+  apporteurId: string,
+  db: Pick<typeof prisma, "apporteurAvenant"> = prisma,
+): Promise<unknown> {
+  return (await lireAvenantsEnregistres([apporteurId], db)).get(apporteurId) ?? null;
 }
 
 /** Crée une proposition (statut `propose`). Refuse s'il existe déjà une ligne active. */

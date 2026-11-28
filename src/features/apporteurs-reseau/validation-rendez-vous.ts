@@ -34,6 +34,7 @@ import {
   rattrapageEnConflit,
 } from "./conflit-rattrapage";
 import { annoncerAttribution } from "./attribution-annonce";
+import { lireAvenantEnregistre } from "./avenant/depot";
 import { finDuNiemeJourParis } from "./regles";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
@@ -42,8 +43,8 @@ import {
   type MotifRendezVousRefuse,
   finDeProtectionRendezVous,
   presentationOccupe,
-  regleDe,
   rendezVousRecevable,
+  versionAuMoins,
 } from "./regle-attribution";
 import { lireIdsEnGrace, tableAbsente } from "./reservation-presentation";
 import { heureConsole, lireSourceRendezVous, rendezVousNonTenu } from "./statut-rendez-vous";
@@ -238,7 +239,10 @@ export async function validerParRendezVous(
           throw new Refus(
             "Cet apporteur n'a pas de contrat signé : rien ne peut lui être attribué.",
           );
-        if (regleDe(p.apporteur.signatureApporteur, true) !== "rendez_vous")
+        // Un avenant 2.8 ENREGISTRÉ compte aussi, SANS condition de date d'effet : une présentation
+        // basculée est antérieure à l'effet mais porte déjà la ligne « rendez_vous » exigée plus haut.
+        const avenant = await lireAvenantEnregistre(p.apporteurId, tx);
+        if (!versionAuMoins(p.apporteur.signatureApporteur, "2.8", avenant))
           throw new Refus(
             "Le contrat signé de cet apporteur est antérieur à la version 2.8 : il suit la confirmation habituelle.",
           );

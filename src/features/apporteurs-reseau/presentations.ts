@@ -778,6 +778,13 @@ async function chargerDonneesEnvoi(
     },
   });
   if (!p) return null;
+  // L'accusé suit la règle de CETTE présentation : une ligne de réservation « rendez_vous »
+  // (déclaration après l'effet de l'avenant, ou présentation basculée) vaut pour un apporteur
+  // dont la signature seule est 2.6. Sans ligne : la règle de l'apporteur, inchangée.
+  const reservations = await lireReservations([p.id]);
+  const regle: RegleAttribution = suitLaRegleRendezVous(reservations.get(p.id))
+    ? "rendez_vous"
+    : regleDe(p.apporteur.signatureApporteur, validationParRendezVousActive());
   return {
     statut: p.statut,
     contactEnvoyeAt: p.contactEnvoyeAt,
@@ -794,7 +801,7 @@ async function chargerDonneesEnvoi(
       nom: decryptPii(p.apporteur.nom) ?? "",
       email: decryptPii(p.apporteur.email) ?? "",
     },
-    regle: regleDe(p.apporteur.signatureApporteur, validationParRendezVousActive()),
+    regle,
   };
 }
 
