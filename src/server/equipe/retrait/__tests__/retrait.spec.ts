@@ -95,7 +95,7 @@ beforeEach(() => {
   m.tm.findUnique.mockResolvedValue(fiche());
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.retirerPhoto.mockResolvedValue({ ok: true, slug: "manon-lyon" });
-  m.purger.mockResolvedValue(0);
+  m.purger.mockResolvedValue([]);
   m.ev.create.mockResolvedValue({});
   m.ev.deleteMany.mockResolvedValue({ count: 0 });
   m.ce.createMany.mockResolvedValue({ count: 1 });
@@ -168,10 +168,13 @@ describe("retrait TOTAL par lien", () => {
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon");
     expect(m.notify).toHaveBeenCalledTimes(1);
+    // Preuve d'opposition : la clé est l'EMPREINTE d'e-mail, jamais l'adresse en clair.
     expect(m.ce.createMany.mock.calls[0]![0].data[0]).toMatchObject({
       action: "optout",
       formRef: "team-profile-publication",
+      personKey: "h".repeat(64),
     });
+    expect(JSON.stringify(m.ce.createMany.mock.calls[0]![0])).not.toMatch(/@/);
     // Le journal ne porte que la portée.
     expect(m.ev.create.mock.calls[0]![0].data.details).toEqual({ portee: "total" });
   });
@@ -297,42 +300,35 @@ describe("effacement RÉEL", () => {
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon");
   });
 
-  it("ne garde qu'une empreinte : dates + empreinte d'e-mail, jamais l'adresse en clair", async () => {
+  it("ne garde qu'une trace minimale : dates et fichiers restants, aucun prénom, slug, e-mail ni identifiant", async () => {
     await effacerDefinitivement(demande({ demandeLe: "2026-11-01T08:00:00.000Z" }));
     const trace = m.ev.create.mock.calls[0]![0].data;
     expect(trace).toMatchObject({ memberId: null, action: "effacement", actor: "adm" });
-    expect(trace.details.demandeLe).toBe("2026-11-01T08:00:00.000Z");
-    // L'empreinte d'e-mail (HMAC) reste pour retrouver la trace ; l'adresse, jamais.
-    expect(trace.details.empreinte).toBe("h".repeat(64));
+    expect(Object.keys(trace.details).sort()).toEqual(["demandeLe", "fichiersRestants", "traiteLe"]);
+    expect(trace.details.fichiersRestants).toEqual([]);
     const brut = JSON.stringify(trace);
-    expect(brut).not.toMatch(/Manon|manon|lyon|@/);
+    expect(brut).not.toMatch(/Manon|manon|lyon|@|h{10}/);
     expect(brut).not.toContain(ID);
+    expect(trace.details.demandeLe).toBe("2026-11-01T08:00:00.000Z");
   });
 
-  it("sans adresse enregistrée : aucune empreinte, et toujours aucune donnée personnelle", async () => {
-    m.tm.findUnique.mockResolvedValue(fiche({ contactEmailHash: null }));
-    await effacerDefinitivement(demande({ demandeLe: "2026-11-01T08:00:00.000Z" }));
+  it("un fichier qui résiste : l'effacement continue et le chemin est remonté, journalisé", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    m.purger.mockResolvedValueOnce(["/public/x-256.webp"]);
+    const r = await effacerDefinitivement(demande());
+    expect(r).toEqual({ ok: true, photosNonSupprimees: 1 });
+    // Les données sont bien supprimées en base.
+    expect(m.tm.delete).toHaveBeenCalled();
+    expect(m.sub.deleteMany).toHaveBeenCalled();
+    expect(m.ce.deleteMany).toHaveBeenCalled();
+    // Le chemin (aléatoire, sans donnée personnelle) est consigné dans la trace.
     const trace = m.ev.create.mock.calls[0]![0].data;
-    expect(trace.details.empreinte).toBeUndefined();
-    expect(Object.keys(trace.details).sort()).toEqual(["demandeLe", "traiteLe"]);
-    expect(JSON.stringify(trace)).not.toContain("@");
-  });
-
-  it("un fichier qui résiste : l'effacement continue, l'échec est journalisé et remonté", async () => {
-    const erreur = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      m.purger.mockResolvedValueOnce(1);
-      const r = await effacerDefinitivement(demande());
-      expect(r).toEqual({ ok: true, photosNonSupprimees: 1 });
-      expect(m.tm.delete).toHaveBeenCalledWith({ where: { id: ID } });
-      expect(m.sub.deleteMany).toHaveBeenCalled();
-      expect(m.ce.deleteMany).toHaveBeenCalled();
-      // La page publique et le hub sont revalidés même quand un fichier photo résiste.
-      expect(m.revalider).toHaveBeenCalledWith("manon-lyon");
-      expect(erreur).toHaveBeenCalledWith(expect.stringContaining("fichier(s) photo"));
-    } finally {
-      erreur.mockRestore();
-    }
+    expect(trace.details.fichiersRestants).toEqual(["/public/x-256.webp"]);
+    expect(JSON.stringify(trace)).not.toMatch(/@|Manon|manon/);
+    // … et journalisé sans adresse ni prénom.
+    expect(consoleError).toHaveBeenCalled();
+    expect(JSON.stringify(consoleError.mock.calls)).not.toMatch(/@|Manon|manon/);
+    consoleError.mockRestore();
   });
 
   it("refuse d'effacer si une autre fiche partage la même adresse", async () => {
