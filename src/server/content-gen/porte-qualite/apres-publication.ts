@@ -167,7 +167,7 @@ export async function tacheApresPublication(
         // Signaler AVANT de marquer : un signalement en échec sera retenté.
         if (zeroImpressionJ90(ligne)) {
           const rapport = signalementsElagage(
-            [pageElagage(contenu, ligne.impressions)],
+            [pageElagage(contenu, ligne.impressions ?? 0)],
             maintenant,
           );
           for (const signalement of rapport.signalements) {
