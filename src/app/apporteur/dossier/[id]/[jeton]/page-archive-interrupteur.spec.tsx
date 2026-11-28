@@ -1,5 +1,6 @@
-// PR K (2464) : la page d'archive d'un résilié payé ne montre pas de lien mort quand
-// l'interrupteur « Mes commissions » est éteint.
+// Le lien de l'espace est coupé à la fin du contrat : un résilié dont l'argent est encore
+// en jeu ne voit que le mode restreint (dépôt des attestations), plus les liens de l'ancienne
+// archive. Le nom du fichier date de la règle d'avant.
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -20,7 +21,6 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
     prenom: "Marie",
     nom: "Dupont",
     restreint: true,
-    archive: true,
     statut: "resilie",
     aContratSigne: true,
     pieces: [],
@@ -49,11 +49,6 @@ vi.mock("./DepotPiece", () => ({ DepotPiece: () => null }));
 vi.mock("./DossierEnLigne", () => ({ DossierEnLigne: () => null }));
 vi.mock("./ContratLisible", () => ({ ContratLisible: () => null }));
 
-const etat = vi.hoisted(() => ({ actif: true }));
-vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
-  mesCommissionsActive: () => etat.actif,
-}));
-
 import Page from "./page";
 
 async function rendre() {
@@ -62,18 +57,12 @@ async function rendre() {
   );
 }
 
-describe("page d'archive d'un résilié payé", () => {
-  it("interrupteur allumé : autofactures, relevés et contrat", async () => {
-    etat.actif = true;
+describe("résilié en mode restreint", () => {
+  it("ne propose que le dépôt des attestations, plus aucun lien d'archive", async () => {
     const html = await rendre();
-    expect(html).toContain("mes-commissions#pieces");
-    expect(html).toContain("mes-commissions#releves");
-    expect(html).toContain("/contrat?dl=1");
-  });
-  it("interrupteur éteint : plus de lien vers mes-commissions (404), le contrat reste", async () => {
-    etat.actif = false;
-    const html = await rendre();
+    expect(html).toContain("Vos commissions restent dues");
+    expect(html).not.toContain("Votre contrat a pris fin");
     expect(html).not.toContain("mes-commissions");
-    expect(html).toContain("/contrat?dl=1");
+    expect(html).not.toContain("/contrat?dl=1");
   });
 });

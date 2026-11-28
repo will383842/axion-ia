@@ -23,7 +23,12 @@ import {
 import { MessagesRecus } from "@/components/admin/apporteurs/fiche/MessagesRecus";
 import { LienArchive } from "@/components/admin/apporteurs/fiche/LienArchive";
 import { RetraitDuReseau } from "@/components/admin/apporteurs/fiche/RetraitDuReseau";
-import { etatSuppression, refusSuppression, retraitDe } from "@/features/apporteurs-reseau/retrait";
+import {
+  argentEnJeu,
+  etatSuppression,
+  refusSuppression,
+  retraitDe,
+} from "@/features/apporteurs-reseau/retrait";
 import {
   CumulVigilance,
   FinDeVie,
@@ -120,6 +125,9 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
     siretDe(d.id),
     lireChangementsRegimeTva(d.id),
   ]);
+  // À la fin du contrat, le lien de l'espace est coupé : plus de bouton pour le copier.
+  // Seule exception, le mode restreint quand de l'argent est encore dû (attestations).
+  const lienPiecesOuvert = d.statut === "resilie" ? await argentEnJeu(d.id) : false;
   // Messages reçus (e-mails + demandes d'aide) : contenu personnel, réservé aux rôles autorisés.
   const messagesRecus = peutOuvrirDossierApporteur(acces.role)
     ? await lireMessagesRecus(d.id).catch(() => [])
@@ -338,7 +346,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               />
             </div>
           ) : null}
-          {d.statut === "resilie" ? (
+          {d.statut === "resilie" && lienPiecesOuvert ? (
             <div className="mt-[var(--space-admin-4)]">
               <LienArchive apporteurId={d.id} />
             </div>
