@@ -52,8 +52,7 @@ function ports(etat: Etat): PortsApplication {
         statut: data.statut,
         templateVersionRef:
           data.templateVersionRef !== undefined ? data.templateVersionRef : p.templateVersionRef,
-        resultatMesure:
-          data.resultatMesure !== undefined ? data.resultatMesure : p.resultatMesure,
+        resultatMesure: data.resultatMesure !== undefined ? data.resultatMesure : p.resultatMesure,
       });
     },
     listerAppliquees: async (): Promise<ReadonlyArray<AppliqueeRow>> =>
@@ -66,8 +65,7 @@ function ports(etat: Etat): PortsApplication {
           gabaritSlug: gabaritSlugDe(p.resultatMesure),
           retourArriere: aRetourArriere(p.resultatMesure),
         })),
-    lireGabarit: async (slug) =>
-      [...etat.gabarits.values()].find((g) => g.slug === slug) ?? null,
+    lireGabarit: async (slug) => [...etat.gabarits.values()].find((g) => g.slug === slug) ?? null,
     verifierPrompt: async (prompt) =>
       prompt.includes("INJECTION") ? { ok: false, raison: "motif interdit" } : { ok: true },
     creerSnapshot: async (gabaritId) => {
@@ -223,7 +221,10 @@ describe("application des propositions (C15)", () => {
             id: "p2",
             statut: "appliquee",
             role: "redacteur",
-            resultatMesure: { gabaritSlug: "blog-from-title-v1", retourArriere: { le: "2026-11-25" } },
+            resultatMesure: {
+              gabaritSlug: "blog-from-title-v1",
+              retourArriere: { le: "2026-11-25" },
+            },
           }),
         ],
       ]),
@@ -245,9 +246,7 @@ describe("application des propositions (C15)", () => {
     expect([...etat.gabarits.values()][0]?.systemPrompt).toBe("Ancien prompt complet.");
     // Deux écritures : l'application puis la restauration. Un 2e snapshot fige l'état quitté.
     expect(etat.ecritures).toHaveLength(2);
-    expect(etat.snapshots.get("snap-2")?.systemPrompt).toBe(
-      "Nouveau prompt complet et conforme.",
-    );
+    expect(etat.snapshots.get("snap-2")?.systemPrompt).toBe("Nouveau prompt complet et conforme.");
     const p = etat.propositions.get("p1")!;
     expect(p.statut).toBe("reportee");
     expect(aRetourArriere(p.resultatMesure)).toBe(true);
