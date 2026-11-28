@@ -1,5 +1,5 @@
 /**
- * Avenant 2.8 (#2512, lot S3) — la CONSOLE : éligibilité, proposition, relance, enregistrement.
+ * Avenant 2.8 (lot S3) — la CONSOLE : éligibilité, proposition, relance, enregistrement.
  *
  * S'appuie sur `depot.ts` (S1, transitions et écritures) et sur `envois.ts` (S4, gabarits
  * « apporteur-avenant-propose / -relance / -enregistre »). Toute écriture est conditionnée au
@@ -364,20 +364,22 @@ export async function enregistrerAcceptationAvenant(
   const ligne = await avenantActif(apporteurId);
   if (!ligne || ligne.statut !== "accepte")
     return { ok: false, message: "Aucune acceptation à enregistrer." };
+  // Article 6 : la date d'effet est le jour de la NOTIFICATION par e-mail. Tant que cet e-mail
+  // n'est pas parti, rien n'est enregistré : sinon la date d'effet serait posée sans preuve.
+  const r = await envoyerEmailAvenant(a, "apporteur-avenant-enregistre", {
+    dateEffet: dateEffetEnToutesLettres(maintenant),
+  });
+  if (r !== "envoye" && r !== "en-validation") {
+    return {
+      ok: false,
+      message: `Acceptation NON enregistrée : la notification par e-mail n'a pas pu partir (${r}). Réessayez.`,
+    };
+  }
   try {
     await changerStatut(ligne.id, "enregistre", { enregistreAt: maintenant });
   } catch (err) {
     if (err instanceof AvenantErreur) return { ok: false, message: err.message };
     throw err;
   }
-  const r = await envoyerEmailAvenant(a, "apporteur-avenant-enregistre", {
-    dateEffet: dateEffetEnToutesLettres(maintenant),
-  });
-  return {
-    ok: true,
-    message:
-      r === "envoye" || r === "en-validation"
-        ? "Acceptation enregistrée."
-        : `Acceptation enregistrée (e-mail : ${r}).`,
-  };
+  return { ok: true, message: "Acceptation enregistrée." };
 }

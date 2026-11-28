@@ -1,14 +1,13 @@
 /**
- * Avenant 2.8 (#2512, lot S3) — le texte FIGÉ de l'avenant et ses empreintes.
+ * Avenant 2.8 (lot S3) — le texte de l'avenant et ses empreintes.
  *
- * Le texte est identique pour tous les apporteurs éligibles (aucune donnée personnelle) :
- * il décrit le remplacement de la version signée par la version 2.8, sans rien dire de la
- * règle du rendez-vous ni de la bascule des présentations (S5 s'en charge, en silence —
- * verrouillé par `apporteur-avenant.spec.tsx`, lot S4).
+ * Le MODÈLE (`TEXTE_AVENANT_2_8`) est identique pour tous : il porte des `{{…}}` et un passage
+ * conditionnel, remplis pour chaque apporteur par `remplirTexteAvenant2_8` (dans
+ * `texte-avenant-2-8.ts`). Ce n'est donc pas un texte prêt à envoyer tel quel.
  *
- * `texteContratSha256` est l'empreinte du texte 2.8 canonique (`CONTRAT_V2_MARKDOWN`) :
- * elle identifie LA version du contrat que l'avenant met en place, pas le contrat rempli
- * d'un apporteur donné.
+ * `TEXTE_CONTRAT_SHA256` est l'empreinte du texte 2.8 canonique (`CONTRAT_V2_MARKDOWN`) : elle
+ * identifie LA version du contrat que l'avenant met en place, pas le contrat rempli d'un
+ * apporteur donné.
  *
  * Module léger : `node:crypto` + `contrat-v2.ts`, ni Prisma, ni `server-only`.
  */
@@ -16,38 +15,16 @@
 import { createHash } from "node:crypto";
 
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
+import { TEXTE_AVENANT_2_8 } from "./texte-avenant-2-8";
+
+export {
+  TEXTE_AVENANT_2_8,
+  remplirTexteAvenant2_8,
+  type ValeursAvenant2_8,
+} from "./texte-avenant-2-8";
 
 /** Version que l'avenant met en place. */
 export const VERSION_AVENANT_CIBLE = "2.8";
-
-export const TEXTE_AVENANT_2_8 = `Avenant n° 2.8 au contrat d'apporteur d'affaires
-
-Entre :
-
-AXION IA, société par actions simplifiée, ci-après « la Société »,
-
-et
-
-l'Apporteur, déjà lié à la Société par un contrat d'apporteur d'affaires dans sa version 2.6, ci-après « l'Apporteur »,
-
-il a été convenu ce qui suit.
-
-Article 1 — Remplacement de la version du contrat.
-
-Le contrat d'apporteur d'affaires conclu entre les parties dans sa version 2.6 est remplacé, dans son intégralité, par la version 2.8 dont le texte est joint au présent avenant. La version 2.8 et ses annexes se substituent à la version 2.6 et à ses annexes.
-
-Article 2 — Prise d'effet.
-
-La version 2.8 s'applique à compter de la date à laquelle la Société notifie à l'Apporteur avoir enregistré son acceptation, conformément à l'article 13.5 de cette version. Les déclarations enregistrées avant cette date, ainsi que les commandes et les commissions qui s'y rattachent, restent régies jusqu'à leur extinction par la version 2.6.
-
-Article 3 — Absence d'acceptation.
-
-Le refus ou l'absence de signature du présent avenant n'est pas un manquement et n'emporte aucune conséquence : l'Apporteur conserve l'intégralité de ses droits sous la version 2.6.
-
-Article 4 — Maintien des autres stipulations.
-
-Les autres stipulations du contrat demeurent inchangées, sous réserve de ce qui précède.
-`;
 
 /** Empreinte SHA-256 hexadécimale d'un texte, en UTF-8. */
 export function sha256Texte(texte: string): string {
@@ -56,3 +33,15 @@ export function sha256Texte(texte: string): string {
 
 export const TEXTE_AVENANT_SHA256 = sha256Texte(TEXTE_AVENANT_2_8);
 export const TEXTE_CONTRAT_SHA256 = sha256Texte(CONTRAT_V2_MARKDOWN);
+
+/**
+ * Empreintes des modèles de contrat 2.8 NON REMPLIS qui portent la clause transitoire de
+ * l'article 13.5 (« Par exception, les présentations encore en attente d'attribution… »).
+ *
+ * C'est la liste figée que la bascule (lot S5) vérifie contre `texteContratSha256` avant de
+ * faire passer une présentation en attente à la règle du premier rendez-vous tenu : une ligne
+ * dont l'empreinte n'y figure pas ne porte pas la clause et ne doit pas basculer.
+ */
+export const EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE: readonly string[] = [
+  TEXTE_CONTRAT_SHA256,
+];

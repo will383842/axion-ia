@@ -63,11 +63,14 @@ import {
   dateEffetEnToutesLettres,
 } from "../console";
 import {
+  EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE,
   TEXTE_AVENANT_2_8,
   TEXTE_AVENANT_SHA256,
   TEXTE_CONTRAT_SHA256,
+  VERSION_AVENANT_CIBLE,
   sha256Texte,
 } from "../console-texte";
+import { CONTRAT_V2_MARKDOWN, CONTRAT_VERSION } from "../../contrat-v2";
 
 const ID = "6f1f6f1f-6f1f-4f1f-8f1f-6f1f6f1f6f1f";
 const LIEN = "https://exemple.test/apporteur/dossier/6f1f6f1f-6f1f-4f1f-8f1f-6f1f6f1f6f1f/JETON";
@@ -110,8 +113,41 @@ describe("texte figé de l'avenant", () => {
     expect(TEXTE_CONTRAT_SHA256).not.toBe(TEXTE_AVENANT_SHA256);
   });
 
-  it("le texte ne parle ni de rendez-vous, ni de bascule, ni de présentation", () => {
-    expect(TEXTE_AVENANT_2_8).not.toMatch(/rendez-?vous|bascule|présentation/i);
+  it("le modèle non rempli est exactement le texte validé (empreinte figée)", () => {
+    expect(TEXTE_AVENANT_SHA256).toBe(
+      "4c95404ca561be1a190680cf26b5c6b2bde16656c3b702defa8e020254febd14",
+    );
+  });
+
+  it("porte l'exception 4.2 des présentations encore en attente", () => {
+    expect(TEXTE_AVENANT_2_8).toContain(
+      "**4.2 — Exception : les présentations encore en attente.**",
+    );
+    expect(TEXTE_AVENANT_2_8).toContain("**n'est pas encore confirmée**");
+    expect(TEXTE_AVENANT_2_8).toContain("premier rendez-vous tenu");
+    expect(TEXTE_AVENANT_2_8).toContain("au moins 30 jours");
+  });
+
+  it("reprend le titre et les parties du texte validé, sans figer 2.6 en dur", () => {
+    expect(TEXTE_AVENANT_2_8).toContain(
+      "Avenant n° 1 — passage au contrat d'apporteur d'affaires version 2.8",
+    );
+    expect(TEXTE_AVENANT_2_8).toContain(
+      "**AXION IA SAS**, société par actions simplifiée au capital de 1 000 €",
+    );
+    expect(TEXTE_AVENANT_2_8).toContain("{{VERSION_SIGNEE}}");
+    expect(TEXTE_AVENANT_2_8).not.toMatch(/\b2\.6\b/);
+  });
+
+  it("le modèle de contrat 2.8 enregistré porte la clause 13.5", () => {
+    expect(CONTRAT_V2_MARKDOWN).toContain(
+      "Par exception, les présentations encore en attente d'attribution",
+    );
+    expect(EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE).toContain(TEXTE_CONTRAT_SHA256);
+  });
+
+  it("la version cible de l'avenant est bien celle du contrat", () => {
+    expect(VERSION_AVENANT_CIBLE).toBe(CONTRAT_VERSION);
   });
 });
 
@@ -268,6 +304,16 @@ describe("enregistrer l'acceptation", () => {
     const e = h.envoyer.mock.calls[0]![0];
     expect(e.gabarit).toBe("apporteur-avenant-enregistre");
     expect(e.payload.dateEffet).toBe(dateEffetEnToutesLettres(maintenant));
+  });
+
+  it("si la notification par e-mail échoue, ne pose pas la date d'effet et renvoie ok:false", async () => {
+    h.apporteur = apporteurEligible();
+    h.ligneActive = { id: "L1", statut: "accepte" };
+    h.envoyer.mockResolvedValue("indisponible");
+    const r = await enregistrerAcceptationAvenant(ID, new Date("2026-11-28T10:00:00Z"));
+    expect(r.ok).toBe(false);
+    expect((r as { message: string }).message).toMatch(/notification par e-mail/i);
+    expect(h.changerStatut).not.toHaveBeenCalled();
   });
 
   it("sans ligne au statut accepte : refus", async () => {
