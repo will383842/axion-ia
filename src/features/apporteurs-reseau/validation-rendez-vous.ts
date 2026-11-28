@@ -188,6 +188,22 @@ export async function validerParRendezVous(
     return { ok: false, message: "Date de prise du rendez-vous illisible." };
   }
 
+  // La table des avenants peut ne pas exister (migration pas encore passée). Sous Postgres,
+  // rattraper une erreur P2021 DANS une transaction l'annule (25P02) : on lit donc l'avenant
+  // AVANT, avec le client normal, et seulement pour un contrat antérieur à 2.8 (le seul cas où
+  // un avenant enregistré peut changer le verdict).
+  const presentationAvant = await prisma.presentationEntreprise.findUnique({
+    where: { id: e.presentationId },
+    select: {
+      apporteurId: true,
+      apporteur: { select: { signatureApporteur: true } },
+    },
+  });
+  const avenant =
+    presentationAvant && !versionAuMoins(presentationAvant.apporteur.signatureApporteur, "2.8")
+      ? await lireAvenantEnregistre(presentationAvant.apporteurId)
+      : null;
+
   const avertissements: string[] = [];
   let retire = false;
   let rattrapage = false;
@@ -241,7 +257,7 @@ export async function validerParRendezVous(
           );
         // Un avenant 2.8 ENREGISTRÉ compte aussi, SANS condition de date d'effet : une présentation
         // basculée est antérieure à l'effet mais porte déjà la ligne « rendez_vous » exigée plus haut.
-        const avenant = await lireAvenantEnregistre(p.apporteurId, tx);
+        // (Lu AVANT la transaction : voir plus haut, P2021 / 25P02.)
         if (!versionAuMoins(p.apporteur.signatureApporteur, "2.8", avenant))
           throw new Refus(
             "Le contrat signé de cet apporteur est antérieur à la version 2.8 : il suit la confirmation habituelle.",

@@ -71,6 +71,7 @@ import { lireAvenantsEnregistres } from "./avenant/depot";
 import {
   basculeVersRendezVous,
   dateEffetAvenant,
+  DELAI_MINIMAL_BASCULE_JOURS,
   finDeProtectionRendezVous,
   reservationOccupe,
 } from "./regle-attribution";
@@ -768,6 +769,13 @@ async function basculerParPages(
         maintenant: reference,
       });
       if (d.bascule) {
+        // Terme calculé à la date d'effet de l'avenant (art. 13.5). Si le passage survient
+        // longtemps après, max(saisie + 60 j, effet + 30 j) est déjà passé : on ne date jamais
+        // une réservation dans le passé, elle court alors 30 jours à compter de maintenant.
+        const terme =
+          d.reserveeJusquAt.getTime() < maintenant.getTime()
+            ? ajouterJours(maintenant, DELAI_MINIMAL_BASCULE_JOURS)
+            : d.reserveeJusquAt;
         try {
           const ok = await prisma.$transaction(async (tx) => {
             // Garde RELUE dans la transaction : une confirmation ou une ligne née depuis la lecture l'emporte.
@@ -778,14 +786,14 @@ async function basculerParPages(
             if (cur?.statut !== "reservee") return false;
             if (await tx.presentationReservation.findUnique({ where: { presentationId: p.id } }))
               return false;
-            await enregistrerReservation(p.id, d.reserveeJusquAt, tx);
+            await enregistrerReservation(p.id, terme, tx);
             await tx.activityLog.create({
               data: {
                 action: "apporteur.presentation_basculee_rendez_vous",
                 targetType: "presentation_entreprise",
                 targetId: p.id,
                 changes: {
-                  reserveeJusquAt: d.reserveeJusquAt.toISOString(),
+                  reserveeJusquAt: terme.toISOString(),
                   // Date d'effet qui a servi à décider la bascule (art. 13.5) : utile en cas de litige.
                   dateEffet: reference.toISOString(),
                 } as object,
@@ -795,7 +803,7 @@ async function basculerParPages(
           });
           if (ok) {
             bilan.basculees += 1;
-            basculees.push({ id: p.id, denomination: p.denomination, terme: d.reserveeJusquAt });
+            basculees.push({ id: p.id, denomination: p.denomination, terme });
           }
         } catch (err) {
           // Table absente (migration pas encore passée) : on s'arrête, sans erreur.

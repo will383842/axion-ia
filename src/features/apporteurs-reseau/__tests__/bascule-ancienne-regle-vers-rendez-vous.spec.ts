@@ -802,6 +802,21 @@ describe("avenant 2.8 enregistré : bascule datée de la date d'effet (lot S5)",
     expect(db.res[0]!.reserveeJusquAt).toEqual(new Date("2026-11-20T22:59:59.999Z"));
   });
 
+  it("passage LONGUEMENT après l'effet : le terme écrit n'est jamais dans le passé", async () => {
+    allume();
+    const recueAt = new Date("2026-09-01T09:00:00Z");
+    const effet = j(recueAt, 50); // 21/10/2026
+    const passage = j(recueAt, 200); // 20/03/2027, bien après effet + 30 j
+    db.pres.push(pres({ recueAt, apporteur: signe26() }));
+    db.avenants.push(avenant28(effet));
+    const b = await passerReseauApporteurs(passage);
+    expect(b.basculees).toBe(1);
+    expect(db.res).toHaveLength(1);
+    // Le terme « naturel » (effet + 30 j) est passé : la bascule repart de maintenant + 30 j.
+    expect(db.res[0]!.reserveeJusquAt).toEqual(j(passage, 30));
+    expect(db.res[0]!.reserveeJusquAt.getTime()).toBeGreaterThan(passage.getTime());
+  });
+
   it("sans avenant : un signataire 2.6 n'est pas basculé (non-régression)", async () => {
     allume();
     db.pres.push(pres({ recueAt: J, apporteur: signe26() }));
