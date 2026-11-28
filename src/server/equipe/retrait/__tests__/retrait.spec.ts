@@ -304,7 +304,11 @@ describe("effacement RÉEL", () => {
     await effacerDefinitivement(demande({ demandeLe: "2026-11-01T08:00:00.000Z" }));
     const trace = m.ev.create.mock.calls[0]![0].data;
     expect(trace).toMatchObject({ memberId: null, action: "effacement", actor: "adm" });
-    expect(Object.keys(trace.details).sort()).toEqual(["demandeLe", "fichiersRestants", "traiteLe"]);
+    expect(Object.keys(trace.details).sort()).toEqual([
+      "demandeLe",
+      "fichiersRestants",
+      "traiteLe",
+    ]);
     expect(trace.details.fichiersRestants).toEqual([]);
     const brut = JSON.stringify(trace);
     expect(brut).not.toMatch(/Manon|manon|lyon|@|h{10}/);
