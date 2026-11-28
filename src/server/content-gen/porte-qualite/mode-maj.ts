@@ -94,7 +94,12 @@ export function deciderModeMiseAJour(
     if (verdict.verdict === "publiable") {
       return { refuse: false, raisons: [], avertissements: [] };
     }
-    return { refuse: true, raisons: verdict.motifs.map(ligne), avertissements: [] };
+    const raisons = verdict.motifs.map(ligne);
+    return {
+      refuse: true,
+      raisons: raisons.length ? raisons : [`verdict ${verdict.verdict}`],
+      avertissements: [],
+    };
   }
   const absents = new Set(verdict.criteresAbsents);
   const reels = verdict.motifs.filter((m) => !absents.has(m.id));

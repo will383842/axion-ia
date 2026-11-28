@@ -161,6 +161,14 @@ describe("décision selon le mode", () => {
     }
   });
 
+  it("automatique : un verdict non publiable sans motif garde une raison lisible", () => {
+    for (const v of ["a_corriger", "bloque"] as const) {
+      const d = deciderModeMiseAJour(verdict({ verdict: v, motifs: [] }), "mise_a_jour");
+      expect(d.refuse).toBe(true);
+      expect(d.raisons).toEqual([`verdict ${v}`]);
+    }
+  });
+
   it("manuel : B01 et B03 bloquent, les autres motifs sont des avertissements", () => {
     const d = deciderModeMiseAJour(
       verdict({
