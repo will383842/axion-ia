@@ -16,10 +16,10 @@ import {
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
-import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 
@@ -96,7 +96,7 @@ interface PageProps {
 
 export default async function PrimesChallengePage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardeLectureEchanges(`/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!challengesConsoleActifs() || !challengesPrimesActifs()) return <ChallengesEteints />;
   if (!UUID.test(id)) notFound();
