@@ -17,6 +17,13 @@ import {
   type CodeEcheance,
 } from "./echeances";
 import { DELAI_PASSAGE_MORT_MS, TENTATIVES_MAX } from "@/server/seo-pilotage/ingestion/jour";
+import {
+  citationsIaActives,
+  detailsCitationsIa,
+  lireObservationsPanel,
+  mesureCitationsIa,
+  type ObservationPanel,
+} from "@/server/content-gen/chaine/citations-ia";
 import { construireResultat, type MesureGsc } from "./resultat";
 
 export const HOTE_SITE = "https://axion-ia.com";
@@ -34,6 +41,7 @@ type PrismaSuivi = Pick<
   | "gscImportRun"
   | "contentGenConfig"
   | "contenuRendezVousOrigine"
+  | "geoPanelReponse"
 >;
 
 export interface DepsSuivi {
@@ -50,6 +58,11 @@ export interface BilanSuivi {
 export async function tacheSuiviResultats(deps: DepsSuivi): Promise<BilanSuivi> {
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const depuis = ajouterJours(jourUtc(maintenant), -FENETRE_SUIVI_JOURS);
+  // C13 : lecture seule des citations IA du panel (P10), une seule requête par passage.
+  // Éteint par défaut : sans `CONTENT_CHAINE_EDITORIALE="true"`, aucune lecture n'est faite.
+  const observationsCitations = citationsIaActives()
+    ? await lireObservationsPanel(deps.prisma, depuis, maintenant)
+    : null;
   const routes = await deps.prisma.siteRoute.findMany({
     where: {
       visibility: "public",
@@ -99,6 +112,7 @@ export async function tacheSuiviResultats(deps: DepsSuivi): Promise<BilanSuivi> 
         code,
         maintenant,
         debutCapture,
+        observationsCitations,
       );
       // Fenêtre Search Console pas encore entièrement collectée : on attend le passage suivant.
       if (ligne === null) continue;
@@ -168,6 +182,7 @@ async function mesurer(
   code: CodeEcheance,
   maintenant: Date,
   debutCapture: Date | null,
+  observationsCitations: ReadonlyArray<ObservationPanel> | null,
 ) {
   const { debut, finExclue } = fenetreGsc(code, publieLe);
   const finInspection = ajouterJours(jourUtc(publieLe), joursDe(code) + TOLERANCE_INDEXATION_JOURS);
@@ -229,8 +244,26 @@ async function mesurer(
         joursAvecDonnees: joursReussis,
       }
     : null;
-  const ligne = construireResultat({ code, publieLe, gsc, inspection, rendezVous: rdv });
-  return joursAbandonnes > 0 ? { ...ligne, details: { ...ligne.details, joursAbandonnes } } : ligne;
+  // C13 : citations IA lues dans le panel. Une lecture impossible (`null`) ne prétend pas zéro ;
+  // un échantillon absent non plus (`mesureCitationsIa` rend `null`).
+  const mesureCitations =
+    observationsCitations === null
+      ? null
+      : mesureCitationsIa(observationsCitations, chemin, publieLe, maintenant);
+  const ligne = construireResultat({
+    code,
+    publieLe,
+    gsc,
+    inspection,
+    rendezVous: rdv,
+    citationsIa: mesureCitations?.citations ?? null,
+  });
+  const details: Record<string, unknown> = {
+    ...ligne.details,
+    ...(observationsCitations !== null ? { citationsIa: detailsCitationsIa(mesureCitations) } : {}),
+    ...(joursAbandonnes > 0 ? { joursAbandonnes } : {}),
+  };
+  return { ...ligne, details };
 }
 
 /**
