@@ -69,11 +69,7 @@ export function BlogPagination({
       <ul className="flex flex-wrap items-center gap-2">
         {currentPage > 1 ? (
           <li>
-            <Link
-              rel="prev"
-              href={blogPagePath(currentPage - 1) as never}
-              className={linkPill}
-            >
+            <Link rel="prev" href={blogPagePath(currentPage - 1) as never} className={linkPill}>
               <span aria-hidden="true">← </span>
               {isFr ? "Précédent" : "Previous"}
             </Link>
@@ -102,11 +98,7 @@ export function BlogPagination({
 
         {currentPage < totalPages ? (
           <li>
-            <Link
-              rel="next"
-              href={blogPagePath(currentPage + 1) as never}
-              className={linkPill}
-            >
+            <Link rel="next" href={blogPagePath(currentPage + 1) as never} className={linkPill}>
               {isFr ? "Suivant" : "Next"}
               <span aria-hidden="true"> →</span>
             </Link>
