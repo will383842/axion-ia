@@ -22,6 +22,7 @@ import {
 } from "@/components/admin/apporteurs/fiche/NomEtEntreprise";
 import { MessagesRecus } from "@/components/admin/apporteurs/fiche/MessagesRecus";
 import { LienArchive } from "@/components/admin/apporteurs/fiche/LienArchive";
+import { BlocAvenant } from "@/components/admin/apporteurs/fiche/BlocAvenant";
 import { RetraitDuReseau } from "@/components/admin/apporteurs/fiche/RetraitDuReseau";
 import {
   argentEnJeu,
@@ -51,6 +52,7 @@ import {
 } from "@/features/apporteurs-reseau/requetes-console";
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
 import { CLE_REGISTRE_INDISPONIBLE } from "@/features/apporteurs-reseau/signature-regles";
+import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 
@@ -118,12 +120,13 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const jourParisAujourdhui = jourParis(new Date());
   const aVerifier = d.statut === "a_verifier";
   // Retirer / supprimer (2026-10-07) : l'état se relit ici, les contrôles se refont au serveur.
-  const [retireAt, etatSuppr, solde, siret, changementsTva] = await Promise.all([
+  const [retireAt, etatSuppr, solde, siret, changementsTva, avenant] = await Promise.all([
     retraitDe(d.id),
     etatSuppression(d.id),
     lireSoldeNegatif(d.id),
     siretDe(d.id),
     lireChangementsRegimeTva(d.id),
+    lireAvenantPourLaConsole(d.id),
   ]);
   // À la fin du contrat, le lien de l'espace est coupé : plus de bouton pour le copier.
   // Seule exception, le mode restreint quand de l'argent est encore dû (attestations).
@@ -351,6 +354,31 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               <LienArchive apporteurId={d.id} />
             </div>
           ) : null}
+          <div className="mt-[var(--space-admin-4)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)]">
+            <h3 className="mb-[var(--space-admin-2)] font-semibold">Avenant 2.8</h3>
+            <BlocAvenant
+              apporteurId={d.id}
+              eligibilite={avenant?.eligibilite ?? false}
+              versionSignee={avenant?.versionSignee ?? null}
+              ligne={
+                avenant?.ligne
+                  ? {
+                      statut: avenant.ligne.statut,
+                      proposeLe: jour(avenant.ligne.proposeAt),
+                      relanceLe: avenant.ligne.relanceAt ? jour(avenant.ligne.relanceAt) : null,
+                      accepteLe: avenant.ligne.accepteAt ? jour(avenant.ligne.accepteAt) : null,
+                      enregistreLe: avenant.ligne.enregistreAt
+                        ? jour(avenant.ligne.enregistreAt)
+                        : null,
+                      aPreuve: avenant.ligne.aPreuve,
+                      pdfHref: avenant.ligne.pdfCle ? `${base}/${d.id}/avenant/pdf` : null,
+                    }
+                  : null
+              }
+              relancePossible={avenant?.relancePossible ?? false}
+              enregistrable={avenant?.enregistrable ?? false}
+            />
+          </div>
         </AdminCard>
 
         <AdminCard as="section">
