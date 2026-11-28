@@ -258,6 +258,28 @@ describe("décision du 27/11 : la grille du contrat SIGNÉ (signataire 2.6 sans 
     expect(r.ok).toBe(false);
     expect(etat.maj).toEqual([]);
   });
+  it("classement en conférence, quantité illisible, grille v3 signée avant le 26/11 : refus, rien d'écrit", async () => {
+    // Grille v3 (signataire 2.8) mais commande signée AVANT le 26/11 : le forfait de 500 € par
+    // conférence s'appliquerait — jamais « 1 conférence » en silence (même règle que le passage).
+    etat.version = "2.8";
+    etat.signeeAt = new Date("2026-11-20T00:00:00Z");
+    etat.lignes = [{ designation: "Conférence plénière", quantite: 1.5 }];
+    const r = await classerActiviteCommission("C1", "conference");
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/Nombre de conférences illisible/);
+    expect(etat.maj).toEqual([]);
+  });
+  it("classement en conférence, 3 conférences lisibles, grille v3 signée avant le 26/11 : 1 500 €, inchangé", async () => {
+    etat.version = "2.8";
+    etat.signeeAt = new Date("2026-11-20T00:00:00Z");
+    etat.lignes = [
+      { designation: "Conférence plénière", quantite: 3, prixUnitaireHtCents: 240_000 },
+    ];
+    etat.commission = { ...ligne, factureHtCents: 720_000 };
+    const r = await classerActiviteCommission("C1", "conference");
+    expect(r.ok).toBe(true);
+    expect(etat.maj[0]!.data).toMatchObject({ montantCents: 150_000 });
+  });
   it("développement web : aucune commission (A1.5 de la 2.6), ligne close à 0 €", async () => {
     const r = await classerActiviteCommission("C1", "site_web");
     expect(r.ok).toBe(true);

@@ -528,12 +528,6 @@ export async function classerActiviteCommission(
       select: { lignes: true, devis: { select: { lignes: true } } },
     });
     quantiteConf = analyserLignesConference(fac?.devis?.lignes ?? fac?.lignes).quantite;
-    if (quantiteConf === null && grille === "v2")
-      return {
-        ok: false,
-        message:
-          "Nombre de conférences illisible sur le devis : qualifiez la ligne avec le palier « Conférence » et la quantité.",
-      };
   }
   const avecRegle = venteAnterieure
     ? null
@@ -545,6 +539,15 @@ export async function classerActiviteCommission(
         grille,
       });
   const calc: CalculCommission = avecRegle ? avecRegle.calcul : { statut: "aucune" };
+  // Quantité illisible : même règle que le passage quotidien (PR 2521) — refus dès que le calcul
+  // tomberait sur 1 conférence = 500 € par défaut, quelle que soit la grille. Si la grille ne paie
+  // rien (« aucune »), le nombre est sans objet et la ligne se clôt à 0 € comme avant.
+  if (choisie === "conference" && quantiteConf === null && calc.statut === "calculee")
+    return {
+      ok: false,
+      message:
+        "Nombre de conférences illisible sur le devis : qualifiez la ligne avec le palier « Conférence » et la quantité.",
+    };
   if (calc.statut === "aucune") {
     // La vraie raison, jamais un message générique : une commande de développement web signée avant
     // la date d'effet n'est pas « sans commission », elle est antérieure au contrat 2.8.
