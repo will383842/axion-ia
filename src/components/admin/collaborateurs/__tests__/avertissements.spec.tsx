@@ -135,6 +135,21 @@ describe("effacement définitif : fichiers photo non supprimés", () => {
       "Données effacées, mais 1 fichier photo n'a pas pu être supprimé du disque : à supprimer à la main.",
     );
   });
+
+  it("après effacement, les boutons Dépublier / Retirer la photo sont désactivés", async () => {
+    m.effacer.mockResolvedValue({ ok: true, photosNonSupprimees: 1 });
+    const u = userEvent.setup();
+    render(<CollaborateurForm initial={fiche({ photoConsent: true })} />);
+
+    await u.type(screen.getByLabelText(/Tapez EFFACER pour confirmer/), "EFFACER");
+    await u.click(screen.getByRole("button", { name: "Effacer définitivement" }));
+
+    await screen.findByRole("alert");
+    expect(screen.getByRole("button", { name: "Dépublier maintenant" })).toBeDisabled();
+    const retirerPhoto = screen.getAllByRole("button", { name: "Retirer la photo" });
+    expect(retirerPhoto.length).toBeGreaterThan(0);
+    for (const bouton of retirerPhoto) expect(bouton).toBeDisabled();
+  });
 });
 
 describe("publication : lien de retrait non parti", () => {
@@ -193,6 +208,22 @@ describe("publication : lien de retrait non parti", () => {
       "Fiche publiée, mais aucune adresse e-mail n'est enregistrée : le lien de retrait n'a pas pu être envoyé.",
     );
     expect(alerte).not.toHaveTextContent("console");
+  });
+});
+
+describe("renvoi du lien : échec d'envoi", () => {
+  it("renvoi en échec : le bouton Renvoyer le lien reste affiché", async () => {
+    m.valider.mockResolvedValue({ ok: true, slug: "julie", lienRetrait: "echec_envoi" });
+    m.renvoyerLien.mockResolvedValue({ ok: false, erreur: "L'envoi a échoué." });
+    const u = userEvent.setup();
+    render(<CollaborateurForm initial={fiche({ status: "a_valider" })} modeValidation />);
+
+    await u.click(screen.getByRole("button", { name: "Valider et publier" }));
+    await screen.findByRole("button", { name: "Renvoyer le lien" });
+    await u.click(screen.getByRole("button", { name: "Renvoyer le lien" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("L'envoi a échoué.");
+    expect(screen.getByRole("button", { name: "Renvoyer le lien" })).toBeInTheDocument();
   });
 });
 

@@ -261,13 +261,15 @@ export function CollaborateurForm({
       setInfo(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
-      setStatutLien(null);
       setChamps({});
       const r = await renvoyerLienRetraitCollaborateur(f.id);
       if (!r.ok) {
+        // Le bouton « Renvoyer le lien » reste affiché pour une nouvelle tentative.
         setErreur(r.erreur);
+        setStatutLien("echec_envoi");
         return;
       }
+      setStatutLien(null);
       setInfo("Lien de retrait renvoyé.");
       router.refresh();
     });
@@ -335,21 +337,19 @@ export function CollaborateurForm({
         ) : null}
         {info ? <p role="status">{info}</p> : null}
         {avertissement ? (
-          <div className="space-y-2">
-            <p role="alert" className="text-[color:var(--color-admin-destructive)]">
-              {avertissement}
-            </p>
-            {modeValidation && f.id && statutLien === "echec_envoi" ? (
-              <AdminButton
-                type="button"
-                variant="secondary"
-                disabled={enCours}
-                onClick={renvoyerLien}
-              >
-                Renvoyer le lien
-              </AdminButton>
-            ) : null}
-          </div>
+          <p role="alert" className="text-[color:var(--color-admin-destructive)]">
+            {avertissement}
+          </p>
+        ) : null}
+        {modeValidation && f.id && statutLien === "echec_envoi" ? (
+          <AdminButton
+            type="button"
+            variant="secondary"
+            disabled={enCours || efface}
+            onClick={renvoyerLien}
+          >
+            Renvoyer le lien
+          </AdminButton>
         ) : null}
         {avertissementPhoto ? (
           <p role="alert" className="text-[color:var(--color-admin-destructive)]">
@@ -458,6 +458,7 @@ export function CollaborateurForm({
               <button
                 type="button"
                 className="ml-2 underline"
+                disabled={efface}
                 onClick={() =>
                   setF((p) => ({
                     ...p,
@@ -486,6 +487,7 @@ export function CollaborateurForm({
                   <button
                     type="button"
                     className="underline"
+                    disabled={efface}
                     onClick={() => {
                       setF((p) => ({
                         ...p,
@@ -531,7 +533,7 @@ export function CollaborateurForm({
                 variant="secondary"
                 size="sm"
                 onClick={proposer}
-                disabled={f.firstName.trim() === ""}
+                disabled={efface || f.firstName.trim() === ""}
               >
                 Proposer
               </AdminButton>
@@ -591,7 +593,7 @@ export function CollaborateurForm({
               <AdminButton
                 type="button"
                 variant="secondary"
-                disabled={enCours}
+                disabled={enCours || efface}
                 onClick={() =>
                   executer(
                     () => enregistrerEnBrouillon(f.id, payload(), f.version),
@@ -601,7 +603,11 @@ export function CollaborateurForm({
               >
                 Enregistrer en brouillon
               </AdminButton>
-              <AdminButton type="button" disabled={!peutPublier || enCours} onClick={valider}>
+              <AdminButton
+                type="button"
+                disabled={!peutPublier || enCours || efface}
+                onClick={valider}
+              >
                 Valider et publier
               </AdminButton>
             </>
@@ -620,7 +626,7 @@ export function CollaborateurForm({
             <AdminButton
               type="button"
               variant="danger"
-              disabled={enCours}
+              disabled={enCours || efface}
               onClick={() => executer(() => depublierCollaborateur(f.id), "Fiche dépubliée.")}
             >
               Dépublier maintenant
@@ -643,7 +649,7 @@ export function CollaborateurForm({
             <AdminButton
               type="button"
               variant="danger"
-              disabled={enCours || noteRefus.trim().length < NOTE_REFUS_MIN}
+              disabled={enCours || efface || noteRefus.trim().length < NOTE_REFUS_MIN}
               onClick={() =>
                 executer(() => refuserFiche(f.id, noteRefus, f.version), "Fiche refusée.")
               }
@@ -660,7 +666,7 @@ export function CollaborateurForm({
                 <AdminButton
                   type="button"
                   variant="secondary"
-                  disabled={enCours}
+                  disabled={enCours || efface}
                   onClick={renvoyerLien}
                 >
                   Renvoyer le lien
@@ -672,7 +678,7 @@ export function CollaborateurForm({
                 <AdminButton
                   type="button"
                   variant="secondary"
-                  disabled={enCours}
+                  disabled={enCours || efface}
                   onClick={() =>
                     executer(
                       () => retirerConsentementCollaborateur(f.id, "photo"),
@@ -687,7 +693,7 @@ export function CollaborateurForm({
                 <AdminButton
                   type="button"
                   variant="secondary"
-                  disabled={enCours}
+                  disabled={enCours || efface}
                   onClick={() =>
                     executer(
                       () => retirerConsentementCollaborateur(f.id, "linkedin"),
@@ -841,7 +847,7 @@ export function CollaborateurForm({
               <AdminButton
                 type="button"
                 variant="secondary"
-                disabled={enCours}
+                disabled={enCours || efface}
                 onClick={deposerPhoto}
               >
                 {aPhoto ? "Remplacer" : "Déposer"}
@@ -850,7 +856,7 @@ export function CollaborateurForm({
                 <AdminButton
                   type="button"
                   variant="danger"
-                  disabled={enCours}
+                  disabled={enCours || efface}
                   onClick={() => {
                     if (window.confirm("Retirer la photo et l'accord photo ? Retour à l'avatar.")) {
                       executer(

@@ -104,7 +104,12 @@ export async function remettreLienRetrait(
           where: { id: m.id, withdrawTokenHash: nouveauHash },
           data: { withdrawTokenHash: m.withdrawTokenHash ?? null },
         })
-        .catch(() => undefined);
+        .catch((e) =>
+          console.error(
+            "[equipe-retrait] restauration du jeton échouée",
+            (e as { code?: unknown })?.code,
+          ),
+        );
       return { ok: false, raison: "envoi" };
     }
     await prisma.teamMemberEvent
