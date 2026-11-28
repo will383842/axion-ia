@@ -148,8 +148,13 @@ function aplatir(o: Json, prefixe = ""): string[] {
 
 describe("messages des gabarits", () => {
   it("un couple fr/en par code, mêmes clés", () => {
-    // commun + les huit gabarits du blog + le guide pilier (PR M-GU1, page autonome)
-    expect(CODES_MESSAGES_GABARITS).toEqual(["commun", ...GABARITS_ARTICLE, "guide-pilier"]);
+    // commun + les huit gabarits du blog + l'actualité (PR M-A1) + le guide pilier (PR M-GU1), pages autonomes
+    expect(CODES_MESSAGES_GABARITS).toEqual([
+      "commun",
+      ...GABARITS_ARTICLE,
+      "actualite",
+      "guide-pilier",
+    ]);
     for (const code of CODES_MESSAGES_GABARITS) {
       const fr = JSON.parse(lire(`src/messages/gabarits/${code}.fr.json`)) as Json;
       const en = JSON.parse(lire(`src/messages/gabarits/${code}.en.json`)) as Json;

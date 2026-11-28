@@ -8,11 +8,44 @@
  *  - LinkedIn seulement avec consentement LinkedIn daté et URL https ;
  *  - aucun e-mail : la ligne publique n'en porte pas.
  */
-import type { ContenuFiche } from "./contenu";
+import { CATEGORIES } from "./categories";
+import type { CleIcone, ContenuFiche, EnteteSection, SectionFiche } from "./contenu";
+import { remplirPrenom } from "./modeles-categorie";
+import { phraseLieu, villeAffichable } from "./presence";
 import { categoriePublique } from "./depuis-membre-categorie";
 import { estTextePropre, fichePublique } from "./regles";
 import type { FicheCollaborateur } from "./types";
 import type { FicheComplete } from "./adaptateurs";
+
+export type { EnteteSection };
+
+/**
+ * Champs propres à une fiche de membre, ajoutés par le lot R2c2 ; les autres (entetes, vousEtes,
+ * pourQui, chiffresCles, presence) vivent désormais dans `ContenuFiche`.
+ */
+export interface ExtensionContenuR2c2 {
+  /** Phrase de lieu si le lieu est connu. */
+  presence: NonNullable<ContenuFiche["presence"]>;
+  /** Clé d'icône de chaque ligne d'identité (même ordre que `identite`). */
+  iconesIdentite?: ReadonlyArray<string>;
+}
+
+const TITRE_MAX = 60;
+
+/** « {prénom}, {fonction} · Axion-IA », 60 caractères au plus (fonction tronquée au besoin). */
+export function titreCollaborateur(prenom: string, fonction: string): string {
+  const suffixe = " · Axion-IA";
+  if (!fonction) return `${prenom}${suffixe}`;
+  const entete = `${prenom}, `;
+  const place = Math.max(0, TITRE_MAX - entete.length - suffixe.length);
+  const f =
+    fonction.length <= place ? fonction : `${fonction.slice(0, Math.max(0, place - 1)).trimEnd()}…`;
+  return `${entete}${f}${suffixe}`;
+}
+
+function nombreDeMots(t: string): number {
+  return t.trim().split(/\s+/).filter(Boolean).length;
+}
 
 /** Les seuls champs lus en base pour une fiche publique (cf. `SELECT_PUBLIC`). */
 export interface MembrePublic {
@@ -63,6 +96,26 @@ function premierParagraphe(md: string | null): string {
   return p.length > 450 ? `${p.slice(0, 447).trimEnd()}…` : p;
 }
 
+/** Sections propres à la catégorie : une section sans contenu n'est jamais produite. */
+function sectionsDeCategorie(
+  categorie: FicheCollaborateur["categorie"],
+  prenom: string,
+  competences: ReadonlyArray<string>,
+): SectionFiche[] {
+  const sections: SectionFiche[] = [];
+  for (const s of CATEGORIES[categorie].modele.sections) {
+    if (s.exigeDonnees === "competences" && competences.length === 0) continue;
+    sections.push({
+      id: s.id,
+      titre: remplirPrenom(s.titre, prenom),
+      paragraphes: s.paragraphes.map((p) => remplirPrenom(p, prenom)),
+      ...(s.lien ? { lien: s.lien } : {}),
+      ...(s.exigeDonnees === "competences" ? { liste: competences } : {}),
+    });
+  }
+  return sections;
+}
+
 export function ficheDepuisMembre(m: MembrePublic): FicheComplete {
   const photoOk =
     m.photoKind === "reelle" &&
@@ -102,22 +155,98 @@ export function ficheDepuisMembre(m: MembrePublic): FicheComplete {
   const pub = fichePublique(fiche);
   const fonctionPropre = pub?.fonction ?? "";
   const reponsePropre = pub?.reponseQui ?? "";
-  const villePropre = pub?.ville ?? "";
+  const villePropre = villeAffichable(pub?.ville) ?? "";
   const propre = (t: string): boolean => estTextePropre(t);
 
-  const identite: Array<{ terme: string; valeur: string }> = [];
-  if (fonctionPropre) identite.push({ terme: "Fonction", valeur: fonctionPropre });
-  if (villePropre) identite.push({ terme: "Lieu", valeur: villePropre });
+  const identite: Array<{ terme: string; valeur: string; icone?: CleIcone }> = [];
+  const iconesIdentite: string[] = [];
+  const ligne = (terme: string, valeur: string, icone: CleIcone) => {
+    identite.push({ terme, valeur, icone });
+    iconesIdentite.push(icone);
+  };
+  if (fonctionPropre) ligne("Fonction", fonctionPropre, "fonction");
+  if (villePropre) ligne("Lieu", villePropre, "lieu");
   const langues = m.languages.map((l) => l.trim()).filter((l) => l !== "" && propre(l));
-  if (langues.length > 0) identite.push({ terme: "Langues", valeur: langues.join(", ") });
+  if (langues.length > 0) ligne("Langues", langues.join(", "), "langues");
   const competences = m.skills.map((s) => s.trim()).filter((c) => c !== "" && propre(c));
-  if (competences.length > 0)
-    identite.push({ terme: "Compétences", valeur: competences.join(", ") });
+  if (competences.length > 0) ligne("Compétences", competences.join(", "), "competences");
 
-  const contenu: ContenuFiche = {
-    titreSeo: fonctionPropre
-      ? `${m.firstName}, ${fonctionPropre} chez Axion-IA`
-      : `${m.firstName} chez Axion-IA`,
+  const modele = CATEGORIES[fiche.categorie].modele;
+  const prenomPublic = pub?.nom ?? m.firstName.trim();
+  const sectionsCategorie = sectionsDeCategorie(fiche.categorie, prenomPublic, competences);
+  // Réponses propres à la personne d'abord (aucune à ce jour), puis les réponses modèles.
+  const faqPersonne: ContenuFiche["faq"] = [];
+  const faqModele: ContenuFiche["faq"] = modele.faq.map((q) => ({
+    id: `modele-${q.id}`,
+    question: remplirPrenom(q.question, prenomPublic),
+    answer: remplirPrenom(q.answer, prenomPublic),
+  }));
+
+  // En-têtes en question : une réponse de la fiche (25 à 80 mots) sous « en bref », jamais une
+  // réponse de registre identique d'une fiche à l'autre ; ailleurs, la réponse du registre (30 mots
+  // au plus). Sans réponse : H2 seul.
+  const entetes: Record<string, EnteteSection> = {
+    "en-bref": {
+      surTitre: "En bref",
+      question: `Qui est ${prenomPublic}, en bref ?`,
+      ...(reponsePropre && nombreDeMots(reponsePropre) >= 25 && nombreDeMots(reponsePropre) <= 80
+        ? { reponse: reponsePropre }
+        : {}),
+    },
+  };
+  for (const s of modele.sections) {
+    if (!s.question) continue;
+    if (s.exigeDonnees === "competences" && competences.length === 0) continue;
+    entetes[s.id] = {
+      surTitre: s.surTitre ?? "",
+      question: remplirPrenom(s.question, prenomPublic),
+      ...(s.reponse ? { reponse: remplirPrenom(s.reponse, prenomPublic) } : {}),
+    };
+  }
+
+  // Chiffres clés : seulement des champs réellement remplis et autorisés par la catégorie ; moins
+  // de deux chiffres : aucun bloc.
+  const chiffres: Array<{ valeur: string; libelle: string }> = [];
+  if ((modele.chiffresAutorises ?? []).includes("langues") && langues.length >= 2) {
+    chiffres.push({ valeur: String(langues.length), libelle: "langues de travail" });
+  }
+
+  const lieu = phraseLieu(prenomPublic, { ville: villePropre, departement: pub?.departement });
+  const extension: Pick<ContenuFiche, "entetes" | "vousEtes" | "pourQui" | "chiffresCles"> &
+    ExtensionContenuR2c2 = {
+    entetes,
+    ...(modele.vousEtes.length > 0
+      ? {
+          vousEtes: modele.vousEtes.slice(0, 3).map((c) => ({
+            ...c,
+            titre: remplirPrenom(c.titre, prenomPublic),
+            cout: remplirPrenom(c.cout, prenomPublic),
+            action: remplirPrenom(c.action, prenomPublic),
+            gain: remplirPrenom(c.gain, prenomPublic),
+          })),
+        }
+      : {}),
+    presence: {
+      surTitre: "Partout en France",
+      question: remplirPrenom(modele.presence.question, prenomPublic),
+      reponse: remplirPrenom(modele.presence.reponse, prenomPublic),
+      ...(lieu ? { phraseLieu: lieu } : {}),
+    },
+    ...(modele.pourQui
+      ? {
+          pourQui: {
+            ...modele.pourQui,
+            question: remplirPrenom(modele.pourQui.question, prenomPublic),
+          },
+        }
+      : {}),
+    ...(chiffres.length >= 2 ? { chiffresCles: chiffres } : {}),
+    iconesIdentite,
+  };
+
+  const contenu: ContenuFiche & ExtensionContenuR2c2 = {
+    ...extension,
+    titreSeo: titreCollaborateur(pub?.nom ?? m.firstName.trim(), fonctionPropre),
     metaDescription:
       reponsePropre ||
       (fonctionPropre
@@ -127,12 +256,18 @@ export function ficheDepuisMembre(m: MembrePublic): FicheComplete {
     dateMiseAJour: m.updatedAt.toISOString(),
     pastilles: competences.slice(0, 4),
     identite,
-    faq: [],
+    ...(competences.length > 0 ? { competences } : {}),
+    ...(sectionsCategorie.length > 0 ? { sectionsCategorie } : {}),
+    faq: [...faqPersonne, ...faqModele],
     appelFinal: {
       titre: "Parlons de votre projet",
-      texte: `Réservez un appel pour voir ensemble ce que l'IA peut faire concrètement dans votre entreprise.`,
+      texte:
+        modele.actions.length > 0 && !modele.actions.some((a) => a.href === "/appel")
+          ? "Décrivez votre besoin : l'équipe Axion-IA vous répond et organise la suite avec vous."
+          : `Réservez un appel pour voir ensemble ce que l'IA peut faire concrètement dans votre entreprise.`,
       bouton: "Réserver un appel",
       boutonSecondaire: "Nous écrire",
+      ...(modele.actions.length > 0 ? { actions: modele.actions } : {}),
     },
     liens: linkedinOk ? { linkedin: (m.linkedinUrl as string).trim() } : {},
   };

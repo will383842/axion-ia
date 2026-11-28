@@ -10,7 +10,9 @@
  * associées, articles liés, précédent/suivant, vidéo, newsletter, CTA.
  */
 import "@/styles/article-v2/analyse.css";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { preparerCorpsAnalyse } from "@/lib/blog/analyse";
 import { Link } from "@/i18n/navigation";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
@@ -37,31 +39,73 @@ import { MiseEnPageLecture } from "../MiseEnPageLecture";
 import { CorpsArticle } from "../CorpsArticle";
 import { PiedArticle } from "../PiedArticle";
 import { ColonneActionsConnectee } from "../ColonneActionsConnectee";
-import { CtaMilieu, type PrincipalCta } from "../CtaMilieu";
+import { CtaMilieu, type LienSecondaire, type PrincipalCta } from "../CtaMilieu";
 import { CtaFin } from "../CtaFin";
+import { envelopperTableaux } from "@/server/content-gen/blog/transformations";
 import type { ArticleGabaritProps } from "../types";
+
+const avecTableauxDefilants = (html: string | null | undefined): string | null =>
+  html ? envelopperTableaux(html, "Tableau de données") : null;
 
 interface MiseEnPageAnalyseProps {
   readonly p: ArticleGabaritProps;
   /** Bouton principal de l'encart du milieu, propre au gabarit (PLAN §15.3). */
   readonly cta: PrincipalCta;
+  /** Lien secondaire de l'encart du milieu (défaut : l'autre bouton). */
+  readonly ctaSecondaire?: LienSecondaire;
+  /** Blocs propres au gabarit, rendus dans l'ouverture juste après « En bref ». */
+  readonly ouvertureExtra?: ReactNode;
+  /** Enveloppe du corps (ex. variable CSS d'un compteur) ; défaut : le corps tel quel. */
+  readonly enveloppeCorps?: (corps: ReactNode) => ReactNode;
+  /** Blocs rendus juste après le corps, avant l'encart du milieu. */
+  readonly apresCorps?: ReactNode;
 }
 
-export function MiseEnPageAnalyse({ p, cta }: MiseEnPageAnalyseProps) {
+/** Cible des liens « Revenir au sommaire » (pastille vide posée avant le sommaire). */
+const ANCRE_SOMMAIRE = "sommaire-article";
+
+export function MiseEnPageAnalyse({
+  p,
+  cta,
+  ctaSecondaire,
+  ouvertureExtra,
+  enveloppeCorps,
+  apresCorps,
+}: MiseEnPageAnalyseProps) {
   const t = useTranslations("articleV2");
   const c = useTranslations("articleGabarits.commun");
+  const a = useTranslations("articleGabarits.analyse");
   const { view, locale: loc } = p;
+
+  // Repères posés sur le corps HTML (numéros, relance, retours) et coupe avant la 4e section :
+  // l'encart du milieu s'insère après la 3e. Un article en fichier garde ses blocs tels quels.
+  // Un gabarit qui enveloppe le corps ou pose des blocs après lui (Sélection) le garde entier.
+  // Tableaux enveloppés UNE seule fois sur le corps entier (avant la coupe) : les identifiants de
+  // légende (`cap-N`) restent uniques d'une moitié à l'autre.
+  const htmlCorps = avecTableauxDefilants(p.html);
+  const corps =
+    htmlCorps && !enveloppeCorps && !apresCorps
+      ? preparerCorpsAnalyse(htmlCorps, {
+          ancreLabel: (titre) => a("ancreLabel", { titre }),
+          relanceLibelle: a("relance"),
+          retourLibelle: p.tocItems.length >= 2 ? a("retourSommaire") : null,
+          ancreSommaire: ANCRE_SOMMAIRE,
+        })
+      : null;
 
   const sommaire =
     p.tocItems.length >= 2 ? (
-      <ArticleTOC
-        items={[...p.tocItems]}
-        pageUrl={p.pageUrl}
-        locale={loc}
-        variante="v2"
-        cibleTactile
-        libelle={c("sommaire")}
-      />
+      <>
+        <span id={ANCRE_SOMMAIRE} />
+        <ArticleTOC
+          items={[...p.tocItems]}
+          pageUrl={p.pageUrl}
+          locale={loc}
+          variante="v2"
+          cibleTactile
+          libelle={c("sommaire")}
+        />
+      </>
     ) : null;
 
   const ouverture = (
@@ -93,6 +137,7 @@ export function MiseEnPageAnalyse({ p, cta }: MiseEnPageAnalyseProps) {
             {p.tldr}
           </AnswerCard>
         ) : null}
+        {ouvertureExtra}
       </div>
     </>
   );
@@ -113,8 +158,14 @@ export function MiseEnPageAnalyse({ p, cta }: MiseEnPageAnalyseProps) {
         colonne={<ColonneActionsConnectee gabarit={p.gabarit} />}
       >
         <ArticleKeyTakeaway text={view.keyTakeaway} locale={loc} />
-        <CorpsArticle html={p.html} blocs={p.blocs} />
-        <CtaMilieu gabarit={p.gabarit} principal={cta} />
+        {/* Les <table> du corps défilent dans un cadre focusable (`.table-scroll`) : sans lui, un tableau
+            large fait défiler toute la page sur téléphone (WCAG 1.4.10). */}
+        {(enveloppeCorps ?? ((c: ReactNode) => c))(
+          <CorpsArticle html={corps ? corps.avant : htmlCorps} blocs={p.blocs} />,
+        )}
+        {apresCorps}
+        <CtaMilieu gabarit={p.gabarit} principal={cta} secondaire={ctaSecondaire} />
+        {corps?.apres ? <CorpsArticle html={corps.apres} blocs={null} /> : null}
         <ArticleExpertQuote quote={view.expertQuote} locale={loc} />
         <ArticleFaq
           items={view.faqItems}

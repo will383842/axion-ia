@@ -108,9 +108,10 @@ export function GabaritGuidePilier(p: ArticleGuidePilierProps) {
         principal="diagnostic"
         titre={a("ctaMilieu1.titre")}
         texte={a("ctaMilieu1.texte")}
-        lienSecondaire={{
-          label: a("ctaMilieu1.lien", { pages: GUIDE_IA_PAGES }),
+        secondaire={{
+          libelle: a("ctaMilieu1.lien", { pages: GUIDE_IA_PAGES }),
           href: ROUTES.guideAi,
+          code: "guide-ia",
         }}
       />
     ) : (
