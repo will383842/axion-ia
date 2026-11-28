@@ -56,8 +56,8 @@ export default async function AvenantPage({ params }: PageProps) {
   const { id, jeton } = await params;
   const dossier = await lireDossierParLien(id, jeton);
   if (!dossier) notFound();
-  // Retiré du réseau, résilié (archive ou restreint) ou non signé : aucune acceptation.
-  if (dossier.restreint || dossier.archive || etatDeLaPage(dossier.statut) !== "signe") {
+  // Retiré du réseau (restreint) ou non signé : aucune acceptation (résilié : plus de lien).
+  if (dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
     notFound();
   }
 

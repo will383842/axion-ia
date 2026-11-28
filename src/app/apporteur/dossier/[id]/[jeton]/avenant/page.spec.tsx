@@ -96,11 +96,6 @@ describe("la page d'acceptation de l'avenant", () => {
       () => avenantPropose(),
     ],
     [
-      "dossier résilié (archive)",
-      () => void (h.dossier = dossierSigne({ archive: true })),
-      () => avenantPropose(),
-    ],
-    [
       "dossier non signé",
       () => void (h.dossier = dossierSigne({ statut: "dossier_en_cours" })),
       () => avenantPropose(),

@@ -67,8 +67,8 @@ export async function deciderAvenant(e: {
   maintenant?: Date;
 }): Promise<ResultatDecision> {
   const dossier = await lireDossierParLien(e.apporteurId, e.jeton);
-  // Mode restreint (retiré du réseau) et archive (résilié, payé) : aucune acceptation.
-  if (!dossier || dossier.restreint || dossier.archive) {
+  // Mode restreint (retiré du réseau) : aucune acceptation (résilié : plus de lien).
+  if (!dossier || dossier.restreint) {
     return { ok: false, raison: "introuvable", message: INTROUVABLE };
   }
   if (etatDeLaPage(dossier.statut) !== "signe") {

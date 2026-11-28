@@ -110,8 +110,8 @@ describe("l'accès", () => {
     expect(h.findFirst).not.toHaveBeenCalled();
   });
 
-  it("dossier retiré (mode restreint) ou résilié (archive) : introuvable", async () => {
-    for (const d of [dossierSigne({ restreint: true }), dossierSigne({ archive: true })]) {
+  it("dossier retiré (mode restreint) : introuvable", async () => {
+    for (const d of [dossierSigne({ restreint: true })]) {
       h.lireDossierParLien.mockResolvedValue(d);
       expect(await accepter()).toMatchObject({ ok: false, raison: "introuvable" });
     }
