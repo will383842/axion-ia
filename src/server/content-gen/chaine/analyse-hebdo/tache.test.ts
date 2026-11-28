@@ -75,7 +75,9 @@ const PROPOSITION = {
   critereEvaluation: "Taux de réussite sur 20 contenus.",
 };
 
-const analyste = (texte: string): AppelAnalyste => async () => ({ texte, coutUsd: 0.08 });
+const analyste =
+  (texte: string): AppelAnalyste =>
+  async () => ({ texte, coutUsd: 0.08 });
 
 describe("tâche d'analyse hebdomadaire (C15)", () => {
   it("écrit les propositions en `a_relire`, avec la semaine du lundi et le gabarit visé", async () => {
