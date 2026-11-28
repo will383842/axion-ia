@@ -75,7 +75,11 @@ describe("indexation à J7 / J14 / J28", () => {
   const c = contenu("/fr/blog/a", "2026-11-02");
 
   it("un PASS au plus tard à l'échéance compte à tous les horizons atteints", () => {
-    const r = calculerIndexations([c], [inspection("/fr/blog/a", "2026-11-09", "PASS")], d("2026-12-02"));
+    const r = calculerIndexations(
+      [c],
+      [inspection("/fr/blog/a", "2026-11-09", "PASS")],
+      d("2026-12-02"),
+    );
     expect(r).toEqual({ j7: 1, j14: 1, j28: 1 });
   });
 
