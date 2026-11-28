@@ -11,10 +11,16 @@ const m = vi.hoisted(() => ({
   sub: { updateMany: vi.fn() },
   city: { findUnique: vi.fn(), findMany: vi.fn() },
   ap: { findUnique: vi.fn() },
+  remettreLien: vi.fn(),
 }));
 
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
+vi.mock("@/server/equipe/retrait/retrait", () => ({
+  remettreLienRetrait: m.remettreLien,
+  effacerDefinitivement: vi.fn(),
+  retirerUnConsentement: vi.fn(),
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamMember: m.tm,
@@ -80,6 +86,7 @@ beforeEach(() => {
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.ev.create.mockResolvedValue({});
   m.sub.updateMany.mockResolvedValue({ count: 1 });
+  m.remettreLien.mockResolvedValue({ ok: true });
 });
 
 describe("rôle revérifié dans chaque action, avant toute lecture", () => {
@@ -159,7 +166,7 @@ describe("publication", () => {
 
   it("publie, journalise, revalide la fiche, le hub et le plan du site", async () => {
     const r = await validerEtPublier(ID, fiche(), VERSION);
-    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "sans_email" });
+    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "ok" });
     const actions = m.ev.create.mock.calls.map((c) => c[0].data.action);
     expect(actions).toContain("publication");
     const statuts = m.tm.updateMany.mock.calls.map((c) => c[0].data.status).filter(Boolean);
@@ -168,6 +175,15 @@ describe("publication", () => {
     expect(chemins).toEqual(
       expect.arrayContaining(["/fr/equipe/julie", "/fr/equipe", "/sitemap.xml"]),
     );
+    expect(m.sub.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "validee" }) }),
+    );
+  });
+
+  it("lien de retrait en échec d'envoi : rapporté sans défaire la publication", async () => {
+    m.remettreLien.mockResolvedValue({ ok: false, raison: "envoi" });
+    const r = await validerEtPublier(ID, fiche(), VERSION);
+    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "echec_envoi" });
     expect(m.sub.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: "validee" }) }),
     );
