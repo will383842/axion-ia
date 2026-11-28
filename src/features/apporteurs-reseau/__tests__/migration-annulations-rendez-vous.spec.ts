@@ -26,6 +26,7 @@ describe("migration des annulations de rendez-vous", () => {
         !d.endsWith("_apporteurs_avenants") &&
         !d.endsWith("_pilotage_seo_journal") &&
         !d.endsWith("_apporteurs_challenges_primes") &&
+        !d.endsWith("_apporteurs_rotation_rib") &&
         !d.endsWith("_bing_pages_semaine"),
     );
     // Les migrations d'autres chantiers, posées après, sont admises : liste fermée.
