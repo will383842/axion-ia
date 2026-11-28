@@ -64,7 +64,7 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
 };
 
 const texte = (code: string | undefined, table: Readonly<Record<string, string>>): string | null =>
-  code !== undefined && Object.hasOwn(table, code) ? table[code] : null;
+  code !== undefined && Object.hasOwn(table, code) ? (table[code] ?? null) : null;
 
 interface LignePrime {
   id: string;
@@ -156,9 +156,9 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           getRowId={(l) => l.id}
           caption="Primes à valider ou à refuser"
           emptyState={<p>Aucune prime pour ce challenge.</p>}
-          rowAction={
-            peutDecider
-              ? (l) =>
+          {...(peutDecider
+            ? {
+                rowAction: (l: LignePrime) =>
                   l.statut === "a_valider" ? (
                     <div className="flex flex-wrap items-center justify-end gap-[var(--space-admin-3)]">
                       <form action={validerPrimeAction}>
@@ -192,9 +192,9 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                         </button>
                       </form>
                     </div>
-                  ) : null
-              : undefined
-          }
+                  ) : null,
+              }
+            : {})}
         />
       </AdminCard>
       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
