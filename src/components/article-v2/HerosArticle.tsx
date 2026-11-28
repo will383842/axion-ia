@@ -26,6 +26,8 @@ interface HerosArticleProps {
   readonly dateUne?: { readonly jour: string; readonly iso: string; readonly lisible: string };
   /** Pastille de source d'origine (actualités), déjà construite et traduite. */
   readonly pastilleSource?: ReactNode;
+  /** Date de publication déjà formatée (défaut : la valeur brute de `publieLe`). */
+  readonly publieLisible?: string;
   /** Date de mise à jour déjà formatée (défaut : la valeur brute de `misAJourLe`). */
   readonly misAJourLisible?: string;
 }
@@ -52,6 +54,7 @@ export function HerosArticle({
   signe,
   dateUne,
   pastilleSource,
+  publieLisible,
   misAJourLisible,
 }: HerosArticleProps) {
   const c = useTranslations("articleGabarits.commun");
@@ -122,7 +125,7 @@ export function HerosArticle({
         {dateUne || !publieLe ? null : (
           <li>
             <time dateTime={publieLe}>
-              {c("publieLe")} {publieLe}
+              {c("publieLe")} {publieLisible ?? publieLe}
             </time>
           </li>
         )}

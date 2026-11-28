@@ -16,6 +16,7 @@ export const CODES_MESSAGES_GABARITS = [
   "faq",
   "chiffres",
   "actualite",
+  "guide-pilier",
 ] as const;
 
 export type CodeMessagesGabarits = (typeof CODES_MESSAGES_GABARITS)[number];
@@ -39,6 +40,7 @@ const CHARGEURS: Record<
     faq: () => import("../messages/gabarits/faq.fr.json"),
     chiffres: () => import("../messages/gabarits/chiffres.fr.json"),
     actualite: () => import("../messages/gabarits/actualite.fr.json"),
+    "guide-pilier": () => import("../messages/gabarits/guide-pilier.fr.json"),
   },
   en: {
     commun: () => import("../messages/gabarits/commun.en.json"),
@@ -51,6 +53,7 @@ const CHARGEURS: Record<
     faq: () => import("../messages/gabarits/faq.en.json"),
     chiffres: () => import("../messages/gabarits/chiffres.en.json"),
     actualite: () => import("../messages/gabarits/actualite.en.json"),
+    "guide-pilier": () => import("../messages/gabarits/guide-pilier.en.json"),
   },
 };
 
