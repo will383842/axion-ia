@@ -162,17 +162,17 @@ describe("grille d'une ligne : avenant 2.8 ENREGISTRÉ lu en base", () => {
     etat.avenants.push(enregistre());
     const g = await grille();
     expect(g.grille).toBe("v3");
-    expect(montant(calculerCommissionSelonGrilleAvecRegle({ ...e, grille: g.grille! }).calcul)).toBe(
-      v3,
-    );
+    expect(
+      montant(calculerCommissionSelonGrilleAvecRegle({ ...e, grille: g.grille! }).calcul),
+    ).toBe(v3);
   });
 
   it.each(cas)("sans avenant enregistré : $nom reste en v2 → $v2", async ({ e, v2 }) => {
     const g = await grille();
     expect(g.grille).toBe("v2");
-    expect(montant(calculerCommissionSelonGrilleAvecRegle({ ...e, grille: g.grille! }).calcul)).toBe(
-      v2,
-    );
+    expect(
+      montant(calculerCommissionSelonGrilleAvecRegle({ ...e, grille: g.grille! }).calcul),
+    ).toBe(v2);
   });
 
   it("art. 13.5 : déclaration ANTÉRIEURE à la date d'effet → la grille signée (v2) reste", async () => {
