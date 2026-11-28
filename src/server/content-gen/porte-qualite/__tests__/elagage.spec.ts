@@ -10,8 +10,7 @@ import {
 
 const d = (s: string) => new Date(`${s}T00:00:00Z`);
 const MAINTENANT = d("2026-11-28");
-const PUBLIE_IL_Y_A = (jours: number) =>
-  new Date(MAINTENANT.getTime() - jours * 86_400_000);
+const PUBLIE_IL_Y_A = (jours: number) => new Date(MAINTENANT.getTime() - jours * 86_400_000);
 
 function page(p: Partial<PagePublieeElagage> & { id: string }): PagePublieeElagage {
   return {
@@ -117,7 +116,10 @@ describe("signalementsElagage", () => {
 
   it("tri déterministe par URL puis identifiant", () => {
     const r = signalementsElagage(
-      [page({ id: "z", url: "https://axion-ia.com/b" }), page({ id: "a", url: "https://axion-ia.com/a" })],
+      [
+        page({ id: "z", url: "https://axion-ia.com/b" }),
+        page({ id: "a", url: "https://axion-ia.com/a" }),
+      ],
       MAINTENANT,
     );
     expect(r.signalements.map((s) => s.id)).toEqual(["a", "z"]);
