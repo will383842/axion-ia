@@ -21,6 +21,10 @@
  *   - adresse avec ancre (#…) → le navigateur va à l'ancre, on ne touche rien ;
  *   - bouton Précédent/Suivant (popstate) → le navigateur restaure lui-même
  *     la position de défilement, on ne touche rien non plus.
+ *
+ * Choix assumé : un lien qui ne change que la query string (?page=2, filtres)
+ * garde la position (comportement de Next.js). Suivre useSearchParams ici
+ * imposerait un <Suspense> et rendrait le layout dynamique.
  */
 
 import { useEffect, useRef } from "react";
@@ -29,27 +33,39 @@ import { usePathname } from "next/navigation";
 export function ScrollToTop() {
   const pathname = usePathname();
   const precedentOuSuivant = useRef(false);
-  const premierRendu = useRef(true);
+  // Chemin déjà vu : comparer au chemin précédent (plutôt qu'un booléen
+  // « premier rendu ») résiste au double montage du mode strict de React et
+  // ignore les rendus qui ne changent pas de page.
+  const cheminPrecedent = useRef(pathname);
 
   // popstate = bouton Précédent/Suivant du navigateur. L'événement part AVANT
   // la mise à jour du pathname par le routeur : le drapeau est donc déjà levé
   // quand l'effet ci-dessous se déclenche, et la restauration native du
   // défilement n'est pas écrasée.
+  // Un popstate peut ne PAS changer de pathname (retour entre deux ancres ou
+  // deux query strings d'une même page) : le drapeau resterait levé et ferait
+  // sauter la remontée du prochain clic. Tout clic de l'utilisateur le baisse
+  // donc (écouteur en capture, avant la navigation du lien).
   useEffect(() => {
     const marquer = () => {
       precedentOuSuivant.current = true;
     };
+    const baisser = () => {
+      precedentOuSuivant.current = false;
+    };
     window.addEventListener("popstate", marquer);
-    return () => window.removeEventListener("popstate", marquer);
+    document.addEventListener("click", baisser, true);
+    return () => {
+      window.removeEventListener("popstate", marquer);
+      document.removeEventListener("click", baisser, true);
+    };
   }, []);
 
   useEffect(() => {
-    // Montage initial : ce n'est pas un changement de page — le navigateur
-    // gère déjà (nouvelle visite en haut, rechargement restauré).
-    if (premierRendu.current) {
-      premierRendu.current = false;
-      return;
-    }
+    // Même chemin (montage initial, double effet du mode strict, ou
+    // changement de query string seule) : rien à faire, le navigateur gère.
+    if (cheminPrecedent.current === pathname) return;
+    cheminPrecedent.current = pathname;
     if (precedentOuSuivant.current) {
       precedentOuSuivant.current = false;
       return;
