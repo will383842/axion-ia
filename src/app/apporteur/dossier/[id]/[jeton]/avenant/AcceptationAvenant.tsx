@@ -22,7 +22,10 @@ const boutonSecondaire =
 function Erreur({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="bg-terracotta-soft text-error mt-4 rounded-xl p-3 text-[16px] font-semibold">
+    <p
+      role="alert"
+      className="bg-terracotta-soft text-error mt-4 rounded-xl p-3 text-[16px] font-semibold"
+    >
       {message}
     </p>
   );
@@ -77,8 +80,14 @@ export function AcceptationAvenant({
 
   if (fini === "accepte") {
     return (
-      <section aria-labelledby="avenant-accepte" className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 text-center sm:p-8">
-        <h2 id="avenant-accepte" className="font-serif text-[26px] leading-tight font-medium tracking-tight">
+      <section
+        aria-labelledby="avenant-accepte"
+        className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 text-center sm:p-8"
+      >
+        <h2
+          id="avenant-accepte"
+          className="font-serif text-[26px] leading-tight font-medium tracking-tight"
+        >
           Votre acceptation est enregistrée
         </h2>
         <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
@@ -91,8 +100,14 @@ export function AcceptationAvenant({
 
   if (fini === "decline") {
     return (
-      <section aria-labelledby="avenant-decline" className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 text-center sm:p-8">
-        <h2 id="avenant-decline" className="font-serif text-[26px] leading-tight font-medium tracking-tight">
+      <section
+        aria-labelledby="avenant-decline"
+        className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 text-center sm:p-8"
+      >
+        <h2
+          id="avenant-decline"
+          className="font-serif text-[26px] leading-tight font-medium tracking-tight"
+        >
           Vous gardez votre version actuelle
         </h2>
         <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
@@ -126,7 +141,9 @@ export function AcceptationAvenant({
         </label>
       ))}
       {!completes ? (
-        <p className="text-fg-soft mt-4 text-[15px]">Cochez les deux cases avant d&apos;accepter.</p>
+        <p className="text-fg-soft mt-4 text-[15px]">
+          Cochez les deux cases avant d&apos;accepter.
+        </p>
       ) : null}
       <Erreur message={erreur} />
       <div className="mt-5 grid gap-3">

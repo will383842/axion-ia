@@ -11,7 +11,10 @@ const h = vi.hoisted(() => ({
   rendreAvenantPdf: vi.fn(),
   uploadToR2: vi.fn(),
   AvenantErreur: class AvenantErreur extends Error {
-    constructor(readonly code: string, message: string) {
+    constructor(
+      readonly code: string,
+      message: string,
+    ) {
       super(message);
       this.name = "AvenantErreur";
     }
@@ -160,7 +163,11 @@ describe("accepter", () => {
     const r = await accepter();
     expect(r).toEqual({ ok: true, statut: "accepte" });
     expect(h.rendreAvenantPdf).toHaveBeenCalledWith(
-      expect.objectContaining({ texteAvenant: TEXTE_AVENANT, versionDepart: "2.6", versionCible: "2.8" }),
+      expect.objectContaining({
+        texteAvenant: TEXTE_AVENANT,
+        versionDepart: "2.6",
+        versionCible: "2.8",
+      }),
     );
     expect(h.uploadToR2).toHaveBeenCalledWith(
       expect.stringMatching(/^apporteurs\/00000000-0000-4000-8000-000000000001\/avenant-2.8-/),

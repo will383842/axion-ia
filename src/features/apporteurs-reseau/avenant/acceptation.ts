@@ -89,7 +89,10 @@ export async function deciderAvenant(e: {
 
   // Course perdue (double clic, deux onglets) : le statut a changé entre la lecture et
   // l'écriture. Si la décision est déjà actée, c'est idempotent ; sinon, refus.
-  const rattraperCourse = async (decision: DecisionAvenant, err: unknown): Promise<ResultatDecision> => {
+  const rattraperCourse = async (
+    decision: DecisionAvenant,
+    err: unknown,
+  ): Promise<ResultatDecision> => {
     if (err instanceof AvenantErreur) {
       const relu = await prisma.apporteurAvenant.findUnique({ where: { id: avenant.id } });
       if (relu?.statut === decision) return { ok: true, statut: decision };

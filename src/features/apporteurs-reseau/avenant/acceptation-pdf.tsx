@@ -168,8 +168,8 @@ function Certificat({
       <Text style={s.certifTitre}>Certificat de preuve d&apos;acceptation</Text>
       <Text style={s.p}>
         Document : avenant au contrat d&apos;apporteur d&apos;affaires, de la version{" "}
-        {versionDepart} vers la version {versionCible}. Empreinte SHA-256 du texte de
-        l&apos;avenant :
+        {versionDepart} vers la version {versionCible}. Empreinte SHA-256 du texte de l&apos;avenant
+        :
       </Text>
       <Text style={[s.p, s.gras]}>{sha}</Text>
       <View style={s.certif}>

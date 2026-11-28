@@ -57,11 +57,7 @@ export interface PreuveAvenant {
 }
 
 export type RefusAvenant =
-  | "non_signe"
-  | "rien_a_accepter"
-  | "cases"
-  | "texte_modifie"
-  | "statut_final";
+  "non_signe" | "rien_a_accepter" | "cases" | "texte_modifie" | "statut_final";
 
 export const LIBELLE_REFUS_AVENANT: Readonly<Record<RefusAvenant, string>> = {
   non_signe: "Cette page est réservée aux apporteurs dont le contrat est signé.",

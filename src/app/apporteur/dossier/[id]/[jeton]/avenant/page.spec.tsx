@@ -90,11 +90,27 @@ describe("la page d'acceptation de l'avenant", () => {
 
   it.each([
     ["lien invalide", () => void (h.dossier = null), () => avenantPropose()],
-    ["dossier retiré (restreint)", () => void (h.dossier = dossierSigne({ restreint: true })), () => avenantPropose()],
-    ["dossier résilié (archive)", () => void (h.dossier = dossierSigne({ archive: true })), () => avenantPropose()],
-    ["dossier non signé", () => void (h.dossier = dossierSigne({ statut: "dossier_en_cours" })), () => avenantPropose()],
+    [
+      "dossier retiré (restreint)",
+      () => void (h.dossier = dossierSigne({ restreint: true })),
+      () => avenantPropose(),
+    ],
+    [
+      "dossier résilié (archive)",
+      () => void (h.dossier = dossierSigne({ archive: true })),
+      () => avenantPropose(),
+    ],
+    [
+      "dossier non signé",
+      () => void (h.dossier = dossierSigne({ statut: "dossier_en_cours" })),
+      () => avenantPropose(),
+    ],
     ["aucun avenant", () => void (h.dossier = dossierSigne()), () => void (h.avenant = null)],
-    ["avenant retiré", () => void (h.dossier = dossierSigne()), () => void (h.avenant = avenantPropose({ statut: "retire" }))],
+    [
+      "avenant retiré",
+      () => void (h.dossier = dossierSigne()),
+      () => void (h.avenant = avenantPropose({ statut: "retire" })),
+    ],
   ])("%s : page neutre (404)", async (_cas, preparerDossier, preparerAvenant) => {
     preparerDossier();
     preparerAvenant();
@@ -121,7 +137,7 @@ describe("la page d'acceptation de l'avenant", () => {
     const t = texte(html);
     expect(t).toContain("Vous gardez votre version actuelle");
     expect(t).toContain("aucune conséquence");
-    expect(html).not.toContain("data-testid=\"acceptation\"");
+    expect(html).not.toContain('data-testid="acceptation"');
   });
 
   it("déjà accepté ou enregistré : l'état « acceptation enregistrée », sans formulaire", async () => {
@@ -132,7 +148,7 @@ describe("la page d'acceptation de l'avenant", () => {
       });
       const html = renderToStaticMarkup(await Page(params()));
       expect(texte(html)).toContain("Votre acceptation est enregistrée");
-      expect(html).not.toContain("data-testid=\"acceptation\"");
+      expect(html).not.toContain('data-testid="acceptation"');
     }
   });
 });

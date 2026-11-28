@@ -48,9 +48,7 @@ describe("AcceptationAvenant", () => {
   it("« garder ma version » envoie sans exiger de case", async () => {
     h.decliner.mockResolvedValue({ ok: true });
     render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" />);
-    fireEvent.click(
-      screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }));
     await screen.findByText("Vous gardez votre version actuelle");
     expect(h.decliner).toHaveBeenCalledTimes(1);
   });

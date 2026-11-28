@@ -18,7 +18,11 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
-import { dateFrancaise, etatDeLaPage, valeursDuContrat } from "@/features/apporteurs-reseau/signature-regles";
+import {
+  dateFrancaise,
+  etatDeLaPage,
+  valeursDuContrat,
+} from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranEtat } from "../Coquille";
 import { ContratLisible } from "../ContratLisible";
@@ -79,7 +83,9 @@ export default async function AvenantPage({ params }: PageProps) {
   }
 
   if (avenant.statut === "accepte" || avenant.statut === "enregistre") {
-    const effet = avenant.enregistreAt ? ` Elle prend effet le ${dateFrancaise(avenant.enregistreAt)}.` : "";
+    const effet = avenant.enregistreAt
+      ? ` Elle prend effet le ${dateFrancaise(avenant.enregistreAt)}.`
+      : "";
     return (
       <Coquille titre={titre}>
         <EcranEtat
@@ -99,7 +105,10 @@ export default async function AvenantPage({ params }: PageProps) {
   return (
     <Coquille titre={titre}>
       <section aria-labelledby="avenant-titre">
-        <h1 id="avenant-titre" className="font-serif text-[26px] leading-tight font-medium tracking-tight">
+        <h1
+          id="avenant-titre"
+          className="font-serif text-[26px] leading-tight font-medium tracking-tight"
+        >
           {AVENANT.titre}
         </h1>
         <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">{AVENANT.ligne}</p>
@@ -115,7 +124,9 @@ export default async function AvenantPage({ params }: PageProps) {
           </div>
           <div>
             <dt className="text-fg-soft font-semibold">{AVENANT.empreinte}</dt>
-            <dd className="text-fg mt-1 break-all font-mono text-[13px]">{avenant.texteAvenantSha256}</dd>
+            <dd className="text-fg mt-1 font-mono text-[13px] break-all">
+              {avenant.texteAvenantSha256}
+            </dd>
           </div>
         </dl>
       </section>

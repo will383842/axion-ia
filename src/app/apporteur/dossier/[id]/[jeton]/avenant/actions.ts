@@ -15,7 +15,10 @@ import * as Sentry from "@sentry/nextjs";
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
-import { deciderAvenant, type DecisionAvenant } from "@/features/apporteurs-reseau/avenant/acceptation";
+import {
+  deciderAvenant,
+  type DecisionAvenant,
+} from "@/features/apporteurs-reseau/avenant/acceptation";
 
 export type Resultat = { ok: true } | { ok: false; message: string };
 
