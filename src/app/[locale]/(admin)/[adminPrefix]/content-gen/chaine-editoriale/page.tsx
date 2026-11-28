@@ -412,12 +412,7 @@ export default async function ChaineEditorialePage({ params, searchParams }: Pag
         </AdminCard>
       ) : null}
       <AdminCard>
-        <Contenu
-          vue={vue}
-          onglet={onglet}
-          propositions={propositions}
-          retour={retour}
-        />
+        <Contenu vue={vue} onglet={onglet} propositions={propositions} retour={retour} />
       </AdminCard>
     </AdminPageShell>
   );
