@@ -125,7 +125,7 @@ export interface DependancesProposer {
   ) => Promise<{ readonly texte: string; readonly coutUsd: number } | null>;
   /** Contrôle de conformité de l'équipe éditoriale (échec fermé : faux si doute). */
   readonly conforme: (texte: string) => Promise<boolean>;
-  /** Valeur BRUTE de la clé `pilotage_seo` de ContentGenConfig (`{ mode }`), pas la chaîne du mode. */
+  /** Valeur BRUTE de la clé `pilotage_seo` de la table de réglages du pilotage (`{ mode }`), pas la chaîne du mode. */
   readonly lireMode: () => Promise<unknown>;
   readonly env?: Readonly<Record<string, string | undefined>>;
 }
