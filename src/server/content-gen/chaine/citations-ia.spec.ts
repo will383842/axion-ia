@@ -137,7 +137,12 @@ describe("mesure d'un contenu", () => {
   });
 
   it("zéro citation sur un échantillon > 0 reste une mesure", () => {
-    const m = mesureCitationsIa(observations, "/fr/blog/inconnu", d("2026-11-01"), d("2026-11-04"))!;
+    const m = mesureCitationsIa(
+      observations,
+      "/fr/blog/inconnu",
+      d("2026-11-01"),
+      d("2026-11-04"),
+    )!;
     expect(m.citations).toBe(0);
     expect(m.echantillon).toBe(3);
   });
@@ -151,17 +156,15 @@ describe("lecture des réponses du panel", () => {
         urlsCitees: [URL_ARTICLE, URL_ARTICLE, 42, "pas une url", "https://example.fr/x"],
       },
     ]);
-    const obs = await lireObservationsPanel(
-      prisma as never,
-      d("2026-11-01"),
-      d("2026-11-02"),
-    );
+    const obs = await lireObservationsPanel(prisma as never, d("2026-11-01"), d("2026-11-02"));
     expect(obs).toEqual([{ date: d("2026-11-02"), chemins: [ARTICLE] }]);
   });
 
   it("lecture en échec (table absente) : null, l'appelant dira indisponible", async () => {
     const prisma = prismaPanel(Object.assign(new Error("absente"), { code: "P2021" }));
-    expect(await lireObservationsPanel(prisma as never, d("2026-11-01"), d("2026-11-02"))).toBeNull();
+    expect(
+      await lireObservationsPanel(prisma as never, d("2026-11-01"), d("2026-11-02")),
+    ).toBeNull();
   });
 
   it("au-delà de la borne : null plutôt qu'un total tronqué", async () => {
@@ -170,7 +173,9 @@ describe("lecture des réponses du panel", () => {
       urlsCitees: [],
     }));
     const prisma = prismaPanel(lignes);
-    expect(await lireObservationsPanel(prisma as never, d("2026-11-01"), d("2026-11-02"))).toBeNull();
+    expect(
+      await lireObservationsPanel(prisma as never, d("2026-11-01"), d("2026-11-02")),
+    ).toBeNull();
   });
 });
 
