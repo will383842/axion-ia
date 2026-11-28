@@ -66,8 +66,8 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "20261128170000_pilotage_seo_geo_panel",
       "20261128180000_apporteurs_avenants",
       "20261128190000_pilotage_seo_journal",
-      "20261128191000_apporteurs_rotation_rib",
       "20261128195000_contenu_rendez_vous_origines",
+      "20261128201000_apporteurs_rotation_rib",
     ]);
     expect(dossiers.indexOf(NOM)).toBeGreaterThan(
       dossiers.indexOf("20261108140000_contacts_guide_reseau"),
