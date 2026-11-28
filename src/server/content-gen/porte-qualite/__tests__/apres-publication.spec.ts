@@ -175,9 +175,7 @@ describe("tâche après publication : maillage entrant (B13)", () => {
     const { dp } = deps({ lireSourcesMaillage: vi.fn(async () => null) });
     const b = await tacheApresPublication([contenu({ publieLe: ilYA(10) })], dp, env);
     expect(b.nonEvalues).toBe(1);
-    expect(dp.marquer).not.toHaveBeenCalledWith(
-      expect.stringContaining("maillage-j7:"),
-    );
+    expect(dp.marquer).not.toHaveBeenCalledWith(expect.stringContaining("maillage-j7:"));
   });
 
   it("avant J+7, le maillage n'est pas mesuré", async () => {
