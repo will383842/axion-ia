@@ -52,10 +52,12 @@ import {
   lireIdsEnGrace,
   lireReservations,
   suitLaRegleRendezVous,
+  tableAbsente,
 } from "./reservation-presentation";
 import { annoncerRefus } from "./refus-annonce";
 import { annoncerAttribution } from "./attribution-annonce";
 import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
+import { ordreDeFile } from "./file-attente-regles";
 import { lireAutresOccupants } from "./occupation";
 
 // ── Signalements avant de répondre ───────────────────────────────────────
@@ -555,13 +557,104 @@ export function existeDeclarationPlusAncienne(
   );
 }
 
+interface LigneFileAttente {
+  id: string;
+  siren: string;
+  siret: string | null;
+  cleFile: string;
+  recueAt: Date;
+  statut: string;
+  clotureeAt?: Date | null;
+}
+
+/** La ligne de file vise-t-elle le périmètre de la déclaration répondue ? */
+function ligneRecoupePerimetre(l: LigneFileAttente, p: Etablissement): boolean {
+  if (p.siret === null || p.entreprise) return true;
+  return l.siret === null || l.siret === p.siret;
+}
+
+/**
+ * Même règle que le passage quotidien : un rang écarté avant celui-ci a été écarté à une fin
+ * d'occupation, donc le suivant attend la PROCHAINE occupation (et sa fin) pour être informé.
+ */
+async function avoirEuUneFinDOccupationDepuisLEcartement(
+  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
+  l: LigneFileAttente,
+): Promise<boolean> {
+  const file = db.declarationEnAttente as typeof db.declarationEnAttente | undefined;
+  if (!file) return false;
+  let ecartes: Array<{ clotureeAt: Date | null }>;
+  try {
+    ecartes = (await file.findMany({
+      where: {
+        siren: l.siren,
+        cleFile: { in: l.siret ? [l.siret, l.siren] : [l.siren] },
+        statut: { in: ["effacee", "redeclaree"] },
+        recueAt: { lt: l.recueAt },
+      },
+      select: { clotureeAt: true },
+      orderBy: { clotureeAt: "desc" },
+      take: 1,
+    })) as Array<{ clotureeAt: Date | null }>;
+  } catch (err) {
+    if (tableAbsente(err)) return false;
+    throw err;
+  }
+  const dernier = ecartes[0]?.clotureeAt;
+  if (!dernier) return true;
+  const occupation = await db.presentationEntreprise.findMany({
+    where: {
+      siren: l.siren,
+      statut: { in: ["reservee", "confirmee", "terminee"] },
+      recueAt: { gte: dernier },
+    },
+    select: { id: true },
+    take: 1,
+  });
+  return occupation.length > 0;
+}
+
+/**
+ * Un AUTRE apporteur a-t-il, sur ce périmètre, une déclaration en attente qui serait informée
+ * MAINTENANT ? Entre la libération et le passage quotidien (jusqu'à vingt-quatre heures), cette
+ * ligne n'est pas encore `informee` : sans ce contrôle, un « Bien reçu » d'un tiers passerait
+ * devant le premier rang, qui ne serait jamais prévenu.
+ */
+async function premierRangEnAttenteQuiSeraitInforme(
+  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
+  p: { siren: string; apporteurId: string },
+  perimetre: Etablissement,
+): Promise<boolean> {
+  const file = db.declarationEnAttente as typeof db.declarationEnAttente | undefined;
+  // Table absente (fenêtre app/worker) : aucune file, aucun blocage.
+  if (!file) return false;
+  let lignes: LigneFileAttente[];
+  try {
+    lignes = (await file.findMany({
+      where: {
+        siren: p.siren,
+        statut: "en_attente",
+        apporteurId: { not: p.apporteurId },
+      },
+      orderBy: [{ recueAt: "asc" }, { id: "asc" }],
+      take: 50,
+    })) as LigneFileAttente[];
+  } catch (err) {
+    if (tableAbsente(err)) return false;
+    throw err;
+  }
+  const premier = ordreDeFile(lignes.filter((l) => ligneRecoupePerimetre(l, perimetre)))[0];
+  if (!premier) return false;
+  return avoirEuUneFinDOccupationDepuisLEcartement(db, premier);
+}
+
 /**
  * Le refus éventuel de « Bien reçu » (message), ou `null`. Lu dans `db` : appelé DANS la
  * transaction qui prend la ligne, pour que deux clics simultanés (sur deux apporteurs du même
  * SIREN) ne passent pas tous les deux.
  */
 async function refusBienRecu(
-  db: Pick<typeof prisma, "presentationEntreprise">,
+  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
   presentationId: string,
   maintenant: Date,
 ): Promise<string | null> {
@@ -604,6 +697,16 @@ async function refusBienRecu(
       { siren: p.siren, apporteurId: p.apporteurId },
       perimetre,
       maintenant,
+    )
+  )
+    return MESSAGE_FENETRE_PREMIER_RANG;
+  // Art. 3.5 : le premier rang est prévenu dès la libération ; entre cette libération et le
+  // passage quotidien, sa ligne est encore `en_attente` mais lui revient de droit.
+  if (
+    await premierRangEnAttenteQuiSeraitInforme(
+      db,
+      { siren: p.siren, apporteurId: p.apporteurId },
+      perimetre,
     )
   )
     return MESSAGE_FENETRE_PREMIER_RANG;

@@ -45,6 +45,12 @@ export interface BilanFileAttente {
 
 const VIVANTES = ["en_attente", "informee"];
 
+/**
+ * L'effacement art. 17 remplace l'adresse par ce marqueur EN CLAIR : ce n'est pas une adresse, et
+ * surtout pas une adresse à qui écrire. Une ligne dont l'apporteur en est là n'a plus de suite.
+ */
+const MARQUE_EFFACEMENT = "[erased-rgpd-art17]";
+
 export const gabaritFileAttente = "apporteur-file-attente-premier-rang" as const;
 export const jobIdFileAttente = (id: string): string => `apporteur-file-attente-${id}`;
 
@@ -243,10 +249,13 @@ export async function passerFileAttente(
     if (tableAbsente(err)) return;
     throw err;
   }
-  const parCle = new Map<string, Ligne[]>();
-  for (const l of vivantes) parCle.set(l.cleFile, [...(parCle.get(l.cleFile) ?? []), l]);
+  // Une entreprise peut avoir plusieurs clés de file : une déclaration « toute l'entreprise »
+  // (clé SIREN) et celles de ses établissements (clé SIRET) se disputent le même périmètre. On
+  // les traite donc ensemble, par SIREN, et c'est le périmètre qui décide qui concourt.
+  const parSiren = new Map<string, Ligne[]>();
+  for (const l of vivantes) parSiren.set(l.siren, [...(parSiren.get(l.siren) ?? []), l]);
 
-  for (const [, lignes] of parCle) {
+  for (const [, lignes] of parSiren) {
     try {
       await passerUneFile(db, lignes, maintenant, bilan);
     } catch (err) {
@@ -295,15 +304,67 @@ async function passerUneFile(
     } else apres.push(l);
   }
   restantes = apres;
-  if (effacees.length > 0 && !RANG_2_PROMU_AVEC_FENETRE) return; // Q-F1 : le suivant attend la prochaine fin d'occupation.
 
-  // 3. Ouverture : le premier rang, seulement si personne n'est déjà informé et si l'entreprise est libre.
-  if (restantes.some((l) => l.statut === "informee")) return;
-  const premier = ordreDeFile(restantes.filter((l) => l.statut === "en_attente"))[0];
-  if (!premier) return;
-  if (!(await perimetreLibre(db, premier, maintenant))) return;
-  if (!(await avoirEuUneFinDOccupationDepuisLEcartement(db, premier, maintenant))) return;
-  await informerPremierRang(db, premier, maintenant, bilan);
+  // 3. Ouverture : un seul premier rang par ENSEMBLE de déclarations qui se disputent la même
+  //    entreprise. Une ligne SIREN et une ligne SIRET du même établissement ne font qu'une file ;
+  //    deux établissements distincts restent deux files. Une fenêtre qui vient d'être effacée ferme
+  //    son ensemble (Q-F1 : le suivant attend la prochaine fin d'occupation).
+  for (const groupe of groupesQuiSeDisputent(restantes)) {
+    const premier = ordreDeFile(groupe)[0]!;
+    if (!RANG_2_PROMU_AVEC_FENETRE && effacees.some((e) => perimetresRecoupent(e, premier))) {
+      continue;
+    }
+    if (await dejaInformeSurLePerimetre(db, premier)) continue;
+    if (!(await perimetreLibre(db, premier, maintenant))) continue;
+    if (!(await avoirEuUneFinDOccupationDepuisLEcartement(db, premier, maintenant))) continue;
+    await informerPremierRang(db, premier, maintenant, bilan);
+  }
+}
+
+/**
+ * Partitionne les lignes `en_attente` en files concurrentes : deux lignes qui visent la même
+ * entreprise (même SIREN, et l'une vise tout le SIREN ou le même SIRET) sont dans le même groupe.
+ */
+function groupesQuiSeDisputent(restantes: Ligne[]): Ligne[][] {
+  const lignes = restantes.filter((l) => l.statut === "en_attente");
+  const parent = lignes.map((_, i) => i);
+  const racine = (i: number): number => {
+    let r = i;
+    while (parent[r] !== r) r = parent[r]!;
+    return r;
+  };
+  for (let i = 0; i < lignes.length; i += 1) {
+    for (let j = i + 1; j < lignes.length; j += 1) {
+      if (perimetresRecoupent(lignes[i]!, lignes[j]!)) parent[racine(i)] = racine(j);
+    }
+  }
+  const groupes = new Map<number, Ligne[]>();
+  for (let i = 0; i < lignes.length; i += 1) {
+    const r = racine(i);
+    groupes.set(r, [...(groupes.get(r) ?? []), lignes[i]!]);
+  }
+  return [...groupes.values()];
+}
+
+/** Deux déclarations visent-elles la même entreprise ? Même règle que `mettreEnAttente`. */
+function perimetresRecoupent(a: Ligne, b: Ligne): boolean {
+  if (a.siren !== b.siren) return false;
+  return a.siret === null || b.siret === null || a.siret === b.siret;
+}
+
+/**
+ * Une ligne `informee` court-elle déjà sur le périmètre de `l` ? Si `l` vise toute l'entreprise
+ * (clé SIREN), TOUTES les lignes du SIREN concourent ; sinon le SIRET et le SIREN.
+ */
+async function dejaInformeSurLePerimetre(
+  db: Pick<typeof prisma, "declarationEnAttente">,
+  l: Ligne,
+): Promise<boolean> {
+  const where =
+    l.siret === null
+      ? { siren: l.siren, statut: "informee" }
+      : { siren: l.siren, statut: "informee", cleFile: { in: clesDuPerimetre(l.siren, l.siret) } };
+  return (await db.declarationEnAttente.count({ where })) > 0;
 }
 
 async function perimetreLibre(
@@ -354,12 +415,30 @@ async function informerPremierRang(
     where: { id: l.presentationId },
     select: {
       denomination: true,
-      apporteur: { select: { prenom: true, email: true } },
+      apporteur: { select: { prenom: true, email: true, statut: true } },
     },
   });
   if (!p) return;
   const email = decryptPii(p.apporteur.email) ?? "";
-  if (!email) return;
+  const eteindre = async (): Promise<void> => {
+    await db.declarationEnAttente.updateMany({
+      where: { id: l.id, statut: "en_attente" },
+      data: { statut: "eteinte", clotureeAt: maintenant },
+    });
+    bilan.fileAttenteEteintes = (bilan.fileAttenteEteintes ?? 0) + 1;
+  };
+  // Une fiche effacée (art. 17), refusée ou résiliée n'a plus de suite : lui écrire, c'est envoyer
+  // un e-mail à un marqueur, puis bloquer quinze jours les tiers pour une personne absente.
+  // Sans adresse lisible, la ligne resterait premier rang jusqu'à douze mois : on l'éteint.
+  if (
+    p.apporteur.statut === "refuse" ||
+    p.apporteur.statut === "resilie" ||
+    !email ||
+    email === MARQUE_EFFACEMENT
+  ) {
+    await eteindre();
+    return;
+  }
   const fin = finFenetre(maintenant);
   const jobId = jobIdFileAttente(l.id);
   const envoi: EnvoiApporteur = {
@@ -378,11 +457,7 @@ async function informerPremierRang(
   const r = await envoyer(envoi);
   if (r === "fiche-retiree") {
     // L'apporteur n'est plus au réseau : sa déclaration n'a plus de suite, le rang suivant avance.
-    await db.declarationEnAttente.updateMany({
-      where: { id: l.id, statut: "en_attente" },
-      data: { statut: "eteinte", clotureeAt: maintenant },
-    });
-    bilan.fileAttenteEteintes = (bilan.fileAttenteEteintes ?? 0) + 1;
+    await eteindre();
     return;
   }
   // `informeeAt` n'est posé QUE si la mise en file a réussi : sinon on réessaie au passage suivant.

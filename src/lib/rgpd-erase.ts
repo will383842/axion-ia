@@ -3107,6 +3107,27 @@ export async function eraseReseauApporteurForEmail(
     },
   });
   if (!a) return { apporteur: "aucun", presentationsAnonymisees: presentations.count };
+  // File d'attente du réseau : une déclaration effacée ne doit ni rester premier rang, ni
+  // recevoir d'e-mail (l'adresse est remplacée par le marqueur, en clair), ni bloquer les tiers.
+  // On l'éteint, on ne la supprime pas. Table absente (fenêtre app/worker) : rien à éteindre.
+  try {
+    const file = (
+      prisma as unknown as {
+        declarationEnAttente?: {
+          updateMany: (a: {
+            where: { apporteurId: string; statut: { in: string[] } };
+            data: { statut: string; clotureeAt: Date };
+          }) => Promise<unknown>;
+        };
+      }
+    ).declarationEnAttente;
+    await file?.updateMany({
+      where: { apporteurId: a.id, statut: { in: ["en_attente", "informee"] } },
+      data: { statut: "eteinte", clotureeAt: new Date() },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   // Les messages reçus de l'apporteur (e-mails, demandes d'aide) : supprimés dans tous les cas,
   // aucune obligation légale ne les impose (contrairement aux autofactures).
   await prisma.apporteurMessageRecu.deleteMany({

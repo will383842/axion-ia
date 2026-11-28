@@ -233,3 +233,107 @@ describe("file-attente — tolérance", () => {
     await expect(passerFileAttente(MAINT, bilan(), db)).resolves.toBeUndefined();
   });
 });
+
+describe("file-attente — une entreprise, plusieurs clés", () => {
+  const siren = "123456782";
+  const siret = "12345678200017";
+
+  it("une ligne SIREN et une ligne SIRET : un seul e-mail (la ligne SIREN est première)", async () => {
+    const { etat, db } = creerFaux({
+      file: [
+        ligne({
+          id: "siren",
+          presentationId: "P-x",
+          siret: null,
+          cleFile: siren,
+          recueAt: D("2026-11-01T10:00:00Z"),
+        }),
+        ligne({
+          id: "siret",
+          presentationId: "P-y",
+          siret,
+          cleFile: siret,
+          recueAt: D("2026-11-02T10:00:00Z"),
+        }),
+      ],
+      presentations: [presentation("P-x"), presentation("P-y")],
+    });
+    const b = bilan();
+    await passerFileAttente(MAINT, b, db);
+    expect(m.envoyes).toHaveLength(1);
+    expect(m.envoyes[0]!.entityId).toBe("P-x");
+    expect(etat.file.find((l) => l.id === "siren")!.statut).toBe("informee");
+    expect(etat.file.find((l) => l.id === "siret")!.statut).toBe("en_attente");
+    expect(b.fileAttenteInformes).toBe(1);
+  });
+
+  it("une ligne SIREN et une ligne SIRET : un seul e-mail (la ligne SIRET est première)", async () => {
+    const { etat, db } = creerFaux({
+      file: [
+        ligne({
+          id: "siret",
+          presentationId: "P-y",
+          siret,
+          cleFile: siret,
+          recueAt: D("2026-11-01T10:00:00Z"),
+        }),
+        ligne({
+          id: "siren",
+          presentationId: "P-x",
+          siret: null,
+          cleFile: siren,
+          recueAt: D("2026-11-02T10:00:00Z"),
+        }),
+      ],
+      presentations: [presentation("P-x"), presentation("P-y")],
+    });
+    await passerFileAttente(MAINT, bilan(), db);
+    expect(m.envoyes).toHaveLength(1);
+    expect(m.envoyes[0]!.entityId).toBe("P-y");
+    expect(etat.file.find((l) => l.id === "siret")!.statut).toBe("informee");
+    expect(etat.file.find((l) => l.id === "siren")!.statut).toBe("en_attente");
+  });
+
+  it("deux établissements distincts restent deux files : deux e-mails", async () => {
+    const { etat, db } = creerFaux({
+      file: [
+        ligne({ id: "a", presentationId: "P-a", siret, cleFile: siret }),
+        ligne({
+          id: "b",
+          presentationId: "P-b",
+          siret: "12345678200025",
+          cleFile: "12345678200025",
+          recueAt: D("2026-11-02T10:00:00Z"),
+        }),
+      ],
+      presentations: PRES,
+    });
+    await passerFileAttente(MAINT, bilan(), db);
+    expect(m.envoyes).toHaveLength(2);
+    expect(etat.file.every((l) => l.statut === "informee")).toBe(true);
+  });
+});
+
+describe("file-attente — apporteur effacé, refusé ou sans adresse", () => {
+  const cas = [
+    [
+      "effacé (marqueur RGPD en clair)",
+      { prenom: "Ana", nom: "Bel", email: "[erased-rgpd-art17]", statut: "refuse" },
+    ],
+    ["refusé", { prenom: "Ana", nom: "Bel", email: "ana@x.fr", statut: "refuse" }],
+    ["résilié", { prenom: "Ana", nom: "Bel", email: "ana@x.fr", statut: "resilie" }],
+    ["sans adresse lisible", { prenom: "Ana", nom: "Bel", email: null, statut: "signe" }],
+  ] as const;
+
+  it.each(cas)("%s : la ligne s'éteint, aucun e-mail", async (_nom, apporteur) => {
+    const { etat, db } = creerFaux({
+      file: [ligne({ id: "a" })],
+      presentations: [presentation("P-a", { apporteur })],
+    });
+    const b = bilan();
+    await passerFileAttente(MAINT, b, db);
+    expect(m.envoyes).toHaveLength(0);
+    expect(etat.file[0]).toMatchObject({ statut: "eteinte", clotureeAt: MAINT });
+    expect(b.fileAttenteEteintes).toBe(1);
+  });
+});
