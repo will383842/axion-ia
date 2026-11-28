@@ -74,10 +74,9 @@ describe("marquerEtapes", () => {
   });
 
   it("pose un id si le h2 d'étape n'en a pas", () => {
-    const r = marquerEtapes(
-      "<h2>Étape 1 : Un</h2><p>A</p><h2>Étape 2 : Deux</h2><p>B</p>",
-      { libelleEtape: LIBELLE },
-    );
+    const r = marquerEtapes("<h2>Étape 1 : Un</h2><p>A</p><h2>Étape 2 : Deux</h2><p>B</p>", {
+      libelleEtape: LIBELLE,
+    });
     expect(r.total).toBe(2);
     expect(r.html).toContain('aria-labelledby="etape-1-un"');
     expect(r.html).toContain('<h2 id="etape-1-un">Étape 1 : Un</h2>');
@@ -119,7 +118,7 @@ describe("marquerAvant", () => {
 
   it("reconnaît « De quoi avez-vous besoin avant de commencer ? »", () => {
     const h = marquerAvant(
-      "<h2 id=\"de-quoi\">De quoi avez-vous besoin avant de commencer ?</h2><ul><li>Un compte</li></ul>",
+      '<h2 id="de-quoi">De quoi avez-vous besoin avant de commencer ?</h2><ul><li>Un compte</li></ul>',
       PARAMS,
     );
     expect(h).toContain('<div class="avant">');
@@ -127,7 +126,7 @@ describe("marquerAvant", () => {
   });
 
   it("rend le HTML inchangé sans section de prérequis", () => {
-    const html = "<h2 id=\"a\">Un</h2><ul><li>x</li></ul>";
+    const html = '<h2 id="a">Un</h2><ul><li>x</li></ul>';
     expect(marquerAvant(html, PARAMS)).toBe(html);
   });
 });
@@ -146,11 +145,13 @@ describe("marquerRecap", () => {
     expect(h).toContain(
       '<h2 class="resume__titre" id="vous-avez-termine-si">Vous avez terminé <em>si…</em></h2>',
     );
-    expect(h).toContain('<ul class="checklist"><li><span>P1</span></li><li><span>P2</span></li></ul>');
+    expect(h).toContain(
+      '<ul class="checklist"><li><span>P1</span></li><li><span>P2</span></li></ul>',
+    );
   });
 
   it("rend le HTML inchangé sans récapitulatif", () => {
-    const html = "<h2 id=\"a\">Un</h2><ul><li>x</li></ul>";
+    const html = '<h2 id="a">Un</h2><ul><li>x</li></ul>';
     expect(marquerRecap(html, PARAMS)).toBe(html);
   });
 });
