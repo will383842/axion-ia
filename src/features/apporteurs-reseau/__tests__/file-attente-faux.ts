@@ -66,6 +66,8 @@ export function creerFaux(init: { file?: Ligne[]; presentations?: Ligne[] } = {}
       const p = etat.presentations.find((x) => x.id === a.where.id);
       return p ?? null;
     },
+    findMany: async (a: { where?: Ligne; take?: number }) =>
+      etat.presentations.filter((l) => correspond(l, a.where)),
     count: async (a: { where: Ligne }) =>
       etat.presentations.filter((l) => correspond(l, a.where)).length,
   };

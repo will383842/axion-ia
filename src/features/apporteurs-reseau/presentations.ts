@@ -57,6 +57,7 @@ import {
 import { annoncerRefus } from "./refus-annonce";
 import { annoncerAttribution } from "./attribution-annonce";
 import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
+import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-suivant";
 import { ordreDeFile } from "./file-attente-regles";
 import { lireAutresOccupants } from "./occupation";
 
@@ -574,47 +575,6 @@ function ligneRecoupePerimetre(l: LigneFileAttente, p: Etablissement): boolean {
 }
 
 /**
- * Même règle que le passage quotidien : un rang écarté avant celui-ci a été écarté à une fin
- * d'occupation, donc le suivant attend la PROCHAINE occupation (et sa fin) pour être informé.
- */
-async function avoirEuUneFinDOccupationDepuisLEcartement(
-  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
-  l: LigneFileAttente,
-): Promise<boolean> {
-  const file = db.declarationEnAttente as typeof db.declarationEnAttente | undefined;
-  if (!file) return false;
-  let ecartes: Array<{ clotureeAt: Date | null }>;
-  try {
-    ecartes = (await file.findMany({
-      where: {
-        siren: l.siren,
-        cleFile: { in: l.siret ? [l.siret, l.siren] : [l.siren] },
-        statut: { in: ["effacee", "redeclaree"] },
-        recueAt: { lt: l.recueAt },
-      },
-      select: { clotureeAt: true },
-      orderBy: { clotureeAt: "desc" },
-      take: 1,
-    })) as Array<{ clotureeAt: Date | null }>;
-  } catch (err) {
-    if (tableAbsente(err)) return false;
-    throw err;
-  }
-  const dernier = ecartes[0]?.clotureeAt;
-  if (!dernier) return true;
-  const occupation = await db.presentationEntreprise.findMany({
-    where: {
-      siren: l.siren,
-      statut: { in: ["reservee", "confirmee", "terminee"] },
-      recueAt: { gte: dernier },
-    },
-    select: { id: true },
-    take: 1,
-  });
-  return occupation.length > 0;
-}
-
-/**
  * Un AUTRE apporteur a-t-il, sur ce périmètre, une déclaration en attente qui serait informée
  * MAINTENANT ? Entre la libération et le passage quotidien (jusqu'à vingt-quatre heures), cette
  * ligne n'est pas encore `informee` : sans ce contrôle, un « Bien reçu » d'un tiers passerait
@@ -645,7 +605,12 @@ async function premierRangEnAttenteQuiSeraitInforme(
   }
   const premier = ordreDeFile(lignes.filter((l) => ligneRecoupePerimetre(l, perimetre)))[0];
   if (!premier) return false;
-  return avoirEuUneFinDOccupationDepuisLEcartement(db, premier);
+  try {
+    return await avoirEuUneFinDOccupationDepuisLEcartement(db, premier);
+  } catch (err) {
+    if (tableAbsente(err)) return false;
+    throw err;
+  }
 }
 
 /**

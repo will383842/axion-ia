@@ -30,6 +30,7 @@ import {
   ordreDeFile,
   peutEntrerEnFile,
 } from "./file-attente-regles";
+import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-suivant";
 import { perimetreOccupe } from "./occupation";
 import { tableAbsente } from "./reservation-presentation";
 import { signalerErreurReseau } from "./signaler";
@@ -210,25 +211,6 @@ interface Ligne {
 
 const PARTI: ReadonlySet<ResultatEnvoi> = new Set(["envoye", "en-validation"]);
 
-/**
- * L'entreprise a-t-elle eu un nouvel occupant depuis que le premier rang a été écarté ? Q-F1 : le second
- * rang n'est informé qu'à la PROCHAINE fin d'occupation, pas aussitôt que le premier est effacé.
- */
-async function nouvelleOccupationDepuis(
-  db: Pick<typeof prisma, "presentationEntreprise">,
-  l: Ligne,
-  depuis: Date,
-): Promise<boolean> {
-  const n = await db.presentationEntreprise.count({
-    where: {
-      siren: l.siren,
-      statut: { in: ["reservee", "confirmee", "terminee"] },
-      recueAt: { gte: depuis },
-    },
-  });
-  return n > 0;
-}
-
 /** L'étape quotidienne « file-attente ». Une ligne en échec ne bloque pas les suivantes. */
 export async function passerFileAttente(
   maintenant: Date,
@@ -316,7 +298,7 @@ async function passerUneFile(
     }
     if (await dejaInformeSurLePerimetre(db, premier)) continue;
     if (!(await perimetreLibre(db, premier, maintenant))) continue;
-    if (!(await avoirEuUneFinDOccupationDepuisLEcartement(db, premier, maintenant))) continue;
+    if (!(await avoirEuUneFinDOccupationDepuisLEcartement(db, premier))) continue;
     await informerPremierRang(db, premier, maintenant, bilan);
   }
 }
@@ -377,32 +359,6 @@ async function perimetreLibre(
     { siren: l.siren, siret: l.siret, entreprise: l.siret === null },
     maintenant,
   ));
-}
-
-/**
- * Un premier rang déjà écarté (`effacee`, `redeclaree`) avant ce rang l'a été à une fin d'occupation : le
- * rang suivant attend la PROCHAINE. Vrai s'il n'y a eu aucun écart avant lui, ou si une occupation est née
- * depuis (et, l'entreprise étant libre, s'est terminée).
- */
-async function avoirEuUneFinDOccupationDepuisLEcartement(
-  db: Pick<typeof prisma, "declarationEnAttente" | "presentationEntreprise">,
-  l: Ligne,
-  _maintenant: Date,
-): Promise<boolean> {
-  const ecartes = (await db.declarationEnAttente.findMany({
-    where: {
-      siren: l.siren,
-      cleFile: { in: clesDuPerimetre(l.siren, l.siret) },
-      statut: { in: ["effacee", "redeclaree"] },
-      recueAt: { lt: l.recueAt },
-    },
-    select: { clotureeAt: true },
-    orderBy: { clotureeAt: "desc" },
-    take: 1,
-  })) as Array<{ clotureeAt: Date | null }>;
-  const dernier = ecartes[0]?.clotureeAt;
-  if (!dernier) return true;
-  return nouvelleOccupationDepuis(db, l, dernier);
 }
 
 async function informerPremierRang(
