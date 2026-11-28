@@ -14,6 +14,7 @@
  * (`interrupteur-rendez-vous.ts`) et se passe en argument (`regleDe(signature, actif)`).
  */
 
+import { EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE } from "./avenant/console-texte";
 import { PROTECTION_MOIS, ajouterMois, finDuNiemeJourParis } from "./regles";
 
 /** Durée de la réservation provisoire, à compter de la saisie (`recueAt`). */
@@ -69,12 +70,16 @@ function versionCibleAvenant(avenant: unknown): unknown {
   return (avenant as { versionCible?: unknown }).versionCible;
 }
 
-/** `texteAvenant` d'un avenant enregistré (propriété propre, chaîne) ; `undefined` sinon. */
-function texteAvenant(avenant: unknown): string | undefined {
+/**
+ * `texteContratSha256` d'un avenant enregistré (propriété propre, chaîne) ; `undefined` sinon.
+ * C'est l'empreinte du CONTRAT 2.8 joint, seul témoin de la clause transitoire : le texte de
+ * l'avenant lui-même ne la porte pas.
+ */
+function empreinteContratAvenant(avenant: unknown): string | undefined {
   if (dateEffetAvenant(avenant) === null) return undefined;
-  if (!Object.hasOwn(avenant as object, "texteAvenant")) return undefined;
-  const t = (avenant as { texteAvenant?: unknown }).texteAvenant;
-  return typeof t === "string" ? t : undefined;
+  if (!Object.hasOwn(avenant as object, "texteContratSha256")) return undefined;
+  const h = (avenant as { texteContratSha256?: unknown }).texteContratSha256;
+  return typeof h === "string" ? h : undefined;
 }
 
 /** Compare une version (déjà extraite) à `min` : composante par composante, en NOMBRES. */
@@ -162,18 +167,28 @@ export const DELAI_MINIMAL_BASCULE_JOURS = 30;
  * Marqueur de la clause transitoire de l'article 13.5 dans le TEXTE SIGNÉ archivé. La bascule ne
  * vaut que pour un apporteur dont le texte signé contient cette clause : une 2.8 signée avant
  * son ajout (même numéro de version, autre texte) n'a pas accepté cette exception.
+ *
+ * Un avenant, lui, ne range dans `texteAvenant` que le texte de l'AVENANT (sans ce marqueur) :
+ * sa clause se décide par l'empreinte du contrat joint (`texteContratSha256`).
  */
 export const MARQUEUR_CLAUSE_BASCULE =
   "Par exception, les présentations encore en attente d'attribution";
 
 /**
- * Le texte signé archivé porte-t-il la clause transitoire ? Sans texte archivé : non. Un avenant
- * 2.8 enregistré compte AUSSI : c'est son `texteAvenant` (le texte joint) qui porte la clause.
+ * Le texte signé archivé porte-t-il la clause transitoire ? Sans texte archivé : non.
+ *
+ * Pour un avenant 2.8 ENREGISTRÉ, la clause est présente si et seulement si l'empreinte du
+ * contrat joint (`texteContratSha256`) figure parmi les contrats 2.8 qui la portent. Sinon, c'est
+ * le texte de la signature qui fait foi (contrat signé directement en 2.8).
  */
 export function texteSigneContientClauseBascule(signature: unknown, avenant?: unknown): boolean {
-  if (texteDeLaSignature(signature).includes(MARQUEUR_CLAUSE_BASCULE)) return true;
-  const t = texteAvenant(avenant);
-  return t !== undefined && t.includes(MARQUEUR_CLAUSE_BASCULE);
+  if (dateEffetAvenant(avenant) !== null) {
+    const empreinte = empreinteContratAvenant(avenant);
+    return (
+      empreinte !== undefined && EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE.includes(empreinte)
+    );
+  }
+  return texteDeLaSignature(signature).includes(MARQUEUR_CLAUSE_BASCULE);
 }
 
 /**
@@ -204,9 +219,9 @@ export type MotifBasculeRefusee =
  * la traite) et le terme (`finReservation`) n'est pas déjà dépassé. Une prise de contact revenue en
  * erreur suspend l'ancienne règle sans limite : la présentation peut avoir plus de 60 jours, elle
  * n'est pas basculée (l'appelant la signale). Ne modifie rien, rend le terme à enregistrer
- * (`termeApresBascule` : au moins 30 jours à compter de la bascule). Le texte signé archivé — ou le
- * `texteAvenant` joint d'un avenant enregistré — doit contenir la clause transitoire
- * (`MARQUEUR_CLAUSE_BASCULE`), sinon motif « version ». Pour un avenant, l'appelant passe
+ * (`termeApresBascule` : au moins 30 jours à compter de la bascule). Le texte signé archivé doit
+ * contenir la clause transitoire (`MARQUEUR_CLAUSE_BASCULE`) ; pour un avenant enregistré, c'est
+ * l'empreinte de son contrat joint (`texteContratSha256`) qui en décide. Sinon motif « version ». Pour un avenant, l'appelant passe
  * `maintenant` = date d'effet de l'avenant (le terme vaut alors max(saisie + 60 j, effet + 30 j)).
  */
 export function basculeVersRendezVous(e: {

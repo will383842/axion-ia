@@ -259,6 +259,7 @@ vi.mock("@/lib/prisma", () => {
   return { prisma: fake };
 });
 
+import { TEXTE_AVENANT_2_8, TEXTE_CONTRAT_SHA256 } from "../avenant/console-texte";
 import { passerReseauApporteurs } from "../passage-quotidien";
 import {
   DELAI_MINIMAL_BASCULE_JOURS,
@@ -765,7 +766,8 @@ describe("avenant 2.8 enregistré : bascule datée de la date d'effet (lot S5)",
     statut: "enregistre",
     enregistreAt,
     versionCible: "2.8",
-    texteAvenant: `… ${MARQUEUR_CLAUSE_BASCULE} le jour de l'enregistrement …`,
+    texteAvenant: TEXTE_AVENANT_2_8,
+    texteContratSha256: TEXTE_CONTRAT_SHA256,
     ...o,
   });
 
@@ -816,10 +818,10 @@ describe("avenant 2.8 enregistré : bascule datée de la date d'effet (lot S5)",
     expect(db.res).toHaveLength(0);
   });
 
-  it("avenant enregistré sans la clause transitoire dans son texte : pas de bascule", async () => {
+  it("avenant enregistré à empreinte de contrat inconnue : pas de bascule", async () => {
     allume();
     db.pres.push(pres({ recueAt: J, apporteur: signe26() }));
-    db.avenants.push(avenant28(j(J, 5), { texteAvenant: "sans la clause transitoire" }));
+    db.avenants.push(avenant28(j(J, 5), { texteContratSha256: "0".repeat(64) }));
     const b = await passerReseauApporteurs(j(J, 5));
     expect(b.basculees).toBe(0);
     expect(db.res).toHaveLength(0);

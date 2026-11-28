@@ -22,6 +22,12 @@ vi.mock("../attribution-annonce", () => ({}));
 vi.mock("../rebonds", () => ({}));
 vi.mock("../annuaire", () => ({}));
 
+import {
+  EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE,
+  TEXTE_AVENANT_2_8,
+  TEXTE_CONTRAT_SHA256,
+} from "../avenant/console-texte";
+import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
 import { etatPourApporteur } from "../declaration-regles";
 import { validationParRendezVousActive } from "../interrupteur-rendez-vous";
 import { presentationOccupe } from "../presentations";
@@ -167,8 +173,14 @@ describe("avenant 2.8 enregistré : lecture de l'avenant (lot S5)", () => {
     statut: "enregistre",
     enregistreAt: new Date("2026-11-01T09:00:00Z"),
     versionCible: "2.8",
-    texteAvenant: `… ${MARQUEUR_CLAUSE_BASCULE} le jour de l'enregistrement …`,
+    texteAvenant: TEXTE_AVENANT_2_8,
+    texteContratSha256: TEXTE_CONTRAT_SHA256,
   };
+
+  it("le contrat 2.8 canonique porte la clause et son empreinte est déclarée", () => {
+    expect(CONTRAT_V2_MARKDOWN).toContain(MARQUEUR_CLAUSE_BASCULE);
+    expect(EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE).toContain(TEXTE_CONTRAT_SHA256);
+  });
 
   it("dateEffetAvenant : enregistré et lisible → la date ; sinon null", () => {
     expect(dateEffetAvenant(AVENANT)).toEqual(new Date("2026-11-01T09:00:00Z"));
@@ -201,14 +213,27 @@ describe("avenant 2.8 enregistré : lecture de l'avenant (lot S5)", () => {
     expect(versionAuMoins({ version: "2.8" }, "2.8")).toBe(true);
   });
 
-  it("texteSigneContientClauseBascule lit le texteAvenant d'un avenant enregistré", () => {
+  it("texteSigneContientClauseBascule lit l'empreinte du contrat joint d'un avenant enregistré", () => {
     expect(texteSigneContientClauseBascule({ version: "2.6" }, AVENANT)).toBe(true);
+    // Une empreinte inconnue : le contrat joint ne porte pas la clause.
     expect(
-      texteSigneContientClauseBascule({ version: "2.6" }, { ...AVENANT, texteAvenant: "sans" }),
+      texteSigneContientClauseBascule(
+        { version: "2.6" },
+        { ...AVENANT, texteContratSha256: "0".repeat(64) },
+      ),
     ).toBe(false);
     expect(
       texteSigneContientClauseBascule({ version: "2.6" }, { ...AVENANT, statut: "accepte" }),
     ).toBe(false);
+    // L'avenant enregistré fait foi, même si la signature portait le marqueur.
+    expect(
+      texteSigneContientClauseBascule(
+        { texte: `… ${MARQUEUR_CLAUSE_BASCULE} …` },
+        { ...AVENANT, texteContratSha256: "0".repeat(64) },
+      ),
+    ).toBe(false);
+    // Le texte de l'AVENANT ne fait plus foi (il ne contient pas le marqueur).
+    expect(TEXTE_AVENANT_2_8).not.toContain(MARQUEUR_CLAUSE_BASCULE);
     // Sans avenant : la signature seule fait foi.
     expect(texteSigneContientClauseBascule({ texte: `… ${MARQUEUR_CLAUSE_BASCULE} …` })).toBe(true);
     expect(texteSigneContientClauseBascule({ texte: "autre" })).toBe(false);
@@ -234,7 +259,8 @@ describe("basculeVersRendezVous avec avenant enregistré (art. 13.5)", () => {
     statut: "enregistre",
     enregistreAt,
     versionCible: "2.8",
-    texteAvenant: `… ${MARQUEUR_CLAUSE_BASCULE} …`,
+    texteAvenant: TEXTE_AVENANT_2_8,
+    texteContratSha256: TEXTE_CONTRAT_SHA256,
   });
   const base = (enregistreAt: Date) => ({
     statut: "reservee",
@@ -265,12 +291,20 @@ describe("basculeVersRendezVous avec avenant enregistré (art. 13.5)", () => {
     });
   });
 
-  it("avenant enregistré sans la clause → pas de bascule (motif version)", () => {
+  it("avenant enregistré à empreinte inconnue → pas de bascule (motif version)", () => {
     const enr = jours(5);
-    const a = { ...avenant(enr), texteAvenant: "sans la clause" };
+    const a = { ...avenant(enr), texteContratSha256: "0".repeat(64) };
     expect(
       basculeVersRendezVous({ ...base(enr), apporteur: { ...base(enr).apporteur, avenant: a } }),
     ).toEqual({ bascule: false, motif: "version" });
+  });
+
+  it("avenant enregistré à empreinte connue, texte d'avenant réel → bascule", () => {
+    const enr = jours(5);
+    expect(basculeVersRendezVous(base(enr))).toEqual({
+      bascule: true,
+      reserveeJusquAt: new Date("2026-10-30T22:59:59.999Z"),
+    });
   });
 
   it("avenant non enregistré → pas de bascule", () => {
@@ -583,12 +617,13 @@ describe("durcissements mineurs (relecture du 25/11)", () => {
 describe("verrous du lot 2 : module pur, aucun branchement", () => {
   const DOSSIER = join(process.cwd(), "src/features/apporteurs-reseau");
 
-  it("regle-attribution.ts n'importe que ./regles", () => {
+  it("regle-attribution.ts n'importe que l'empreinte du contrat 2.8 et ./regles", () => {
     const source = readFileSync(join(DOSSIER, "regle-attribution.ts"), "utf8");
     const imports = [...source.matchAll(/\bfrom\s+"([^"]+)"|\bimport\s+"([^"]+)"|import\(/g)].map(
       (m) => m[1] ?? m[2] ?? "import()",
     );
-    expect(imports).toEqual(["./regles"]);
+    // L'empreinte du contrat joint (art. 13.5) vient de `console-texte.ts` : la liste est figée là-bas.
+    expect(imports).toEqual(["./avenant/console-texte", "./regles"]);
     expect(source).not.toMatch(/process\.env|require\(/);
   });
 });

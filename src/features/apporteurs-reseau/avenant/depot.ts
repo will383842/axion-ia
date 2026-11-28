@@ -82,6 +82,7 @@ export async function lireAvenantsEnregistres(
         enregistreAt: true,
         versionCible: true,
         texteAvenant: true,
+        texteContratSha256: true,
       },
     });
     for (const l of ls) m.set(l.apporteurId, l);

@@ -773,7 +773,11 @@ async function basculerParPages(
                 action: "apporteur.presentation_basculee_rendez_vous",
                 targetType: "presentation_entreprise",
                 targetId: p.id,
-                changes: { reserveeJusquAt: d.reserveeJusquAt.toISOString() } as object,
+                changes: {
+                  reserveeJusquAt: d.reserveeJusquAt.toISOString(),
+                  // Date d'effet qui a servi à décider la bascule (art. 13.5) : utile en cas de litige.
+                  dateEffet: reference.toISOString(),
+                } as object,
               },
             });
             return true;
