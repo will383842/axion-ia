@@ -12,16 +12,11 @@ describe("échéances J+28 / J+90", () => {
   it("aucune échéance avant J+28, puis J+28, puis J+90", () => {
     expect(echeancesSuiviDues(d("2026-11-01"), new Set(), d("2026-11-28"))).toEqual([]);
     expect(echeancesSuiviDues(d("2026-11-01"), new Set(), d("2026-11-29"))).toEqual(["j28"]);
-    expect(echeancesSuiviDues(d("2026-11-01"), new Set(), d("2027-01-30"))).toEqual([
-      "j28",
-      "j90",
-    ]);
+    expect(echeancesSuiviDues(d("2026-11-01"), new Set(), d("2027-01-30"))).toEqual(["j28", "j90"]);
   });
 
   it("une échéance déjà mesurée n'est plus due", () => {
-    expect(echeancesSuiviDues(d("2026-11-01"), new Set(["j28"]), d("2027-01-30"))).toEqual([
-      "j90",
-    ]);
+    expect(echeancesSuiviDues(d("2026-11-01"), new Set(["j28"]), d("2027-01-30"))).toEqual(["j90"]);
     expect(echeancesSuiviDues(d("2026-11-01"), new Set(["j28", "j90"]), d("2027-03-01"))).toEqual(
       [],
     );
