@@ -37,10 +37,10 @@ Résultat : **7 tests passés** (1 fichier). Couverture ajoutée ou renforcée :
 - `pnpm exec vitest run src/components/admin/collaborateurs/__tests__/avertissements.spec.tsx` :
   7/7 tests passés.
 - `pnpm exec eslint src/components/admin/collaborateurs/CollaborateurForm.tsx
-  src/components/admin/collaborateurs/__tests__/avertissements.spec.tsx` : aucune erreur.
+src/components/admin/collaborateurs/__tests__/avertissements.spec.tsx` : aucune erreur.
 - `pnpm exec tsc --noEmit` : n'a pas pu aboutir dans cet environnement. Deux tentatives se sont
   arrêtées sur `FATAL ERROR: Ineffective mark-compacts near heap limit — JavaScript heap out of
-  memory` (plafond Node d'environ 4 Go). Aucune erreur de type n'a donc été relevée, mais le
+memory` (plafond Node d'environ 4 Go). Aucune erreur de type n'a donc été relevée, mais le
   typecheck n'a pas produit de résultat exploitable. Une variante avec `NODE_OPTIONS` pour
   augmenter le tas a été refusée par l'environnement (approbation requise).
 - `prettier --write` : commande refusée par l'environnement (approbation requise). La mise en forme
