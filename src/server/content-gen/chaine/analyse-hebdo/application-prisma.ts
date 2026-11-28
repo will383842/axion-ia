@@ -4,6 +4,10 @@
  *
  * Le versionnage s'appuie sur `ContentTemplateHistory` (snapshot PRE-édition) et
  * `ContentTemplate.version`. L'audit passe par le journal SOC2 existant (`ContentGenAuditLog`).
+ *
+ * Atomicité : `enTransaction` exécute la réservation conditionnelle (`updateMany` sur le statut),
+ * le snapshot, l'écriture du gabarit et le statut final dans UN seul `prisma.$transaction`. Une
+ * panne au milieu ou une double application simultanée n'écrit donc rien de partiel.
  */
 
 import type { Prisma, PrismaClient } from "../../../../../prisma/generated/client";
@@ -21,15 +25,19 @@ import {
   type AuditInput,
   type GabaritRow,
   type PortsApplication,
+  type PortsTransaction,
   type PropositionRow,
   type ResultatDecision,
   type SnapshotRow,
+  type StatutChange,
 } from "./application";
 
-type PrismaApplication = Pick<
+type ClientApplication = Pick<
   PrismaClient,
   "contenuProposition" | "contentTemplate" | "contentTemplateHistory"
 >;
+
+type PrismaApplication = ClientApplication & Pick<PrismaClient, "$transaction">;
 
 export interface PropositionVue {
   readonly id: string;
@@ -50,7 +58,42 @@ export interface PropositionVue {
   readonly retourArriere: boolean;
 }
 
-export function portsApplicationPrisma(client: PrismaApplication = prisma): PortsApplication {
+/** Données de statut communes à `update` et `updateMany`. */
+function donneesStatut(data: StatutChange): {
+  statut: string;
+  decidePar: string;
+  decideLe: Date;
+  templateVersionRef?: string | null;
+  resultatMesure?: Prisma.InputJsonValue;
+} {
+  const update: {
+    statut: string;
+    decidePar: string;
+    decideLe: Date;
+    templateVersionRef?: string | null;
+    resultatMesure?: Prisma.InputJsonValue;
+  } = {
+    statut: data.statut,
+    decidePar: data.decidePar,
+    decideLe: data.decideLe,
+  };
+  if (data.templateVersionRef !== undefined) update.templateVersionRef = data.templateVersionRef;
+  if (data.resultatMesure !== undefined) {
+    update.resultatMesure = data.resultatMesure as Prisma.InputJsonValue;
+  }
+  return update;
+}
+
+/**
+ * Opérations liées à un client Prisma (global ou transactionnel). La même fabrique sert aux deux :
+ * c'est ce qui garantit que le code exécuté dans `$transaction` est exactement celui testé.
+ */
+function operations(client: ClientApplication): PortsTransaction & {
+  readonly chargerProposition: (id: string) => Promise<PropositionRow | null>;
+  readonly listerAppliquees: () => Promise<ReadonlyArray<AppliqueeRow>>;
+  readonly lireGabarit: (slug: string) => Promise<GabaritRow | null>;
+  readonly lireSnapshot: (id: string) => Promise<SnapshotRow | null>;
+} {
   return {
     async chargerProposition(id: string): Promise<PropositionRow | null> {
       return client.contenuProposition.findUnique({
@@ -70,19 +113,21 @@ export function portsApplicationPrisma(client: PrismaApplication = prisma): Port
       });
     },
 
-    async changerStatut(id, data) {
-      const update: Prisma.ContenuPropositionUpdateInput = {
-        statut: data.statut,
-        decidePar: data.decidePar,
-        decideLe: data.decideLe,
-      };
-      if (data.templateVersionRef !== undefined) {
-        update.templateVersionRef = data.templateVersionRef;
-      }
-      if (data.resultatMesure !== undefined) {
-        update.resultatMesure = data.resultatMesure as Prisma.InputJsonValue;
-      }
-      await client.contenuProposition.update({ where: { id }, data: update });
+    async changerStatut(id: string, data: StatutChange): Promise<void> {
+      await client.contenuProposition.update({
+        where: { id },
+        data: donneesStatut(data),
+      });
+    },
+
+    async changerStatutSi(id: string, statutAttendu: string, data: StatutChange): Promise<boolean> {
+      // La condition de statut est DANS la requête : deux exécutions simultanées ne peuvent pas
+      // toutes deux obtenir count === 1.
+      const { count } = await client.contenuProposition.updateMany({
+        where: { id, statut: statutAttendu },
+        data: donneesStatut(data),
+      });
+      return count === 1;
     },
 
     async listerAppliquees(): Promise<ReadonlyArray<AppliqueeRow>> {
@@ -106,15 +151,6 @@ export function portsApplicationPrisma(client: PrismaApplication = prisma): Port
       });
     },
 
-    async verifierPrompt(prompt: string) {
-      try {
-        guardTemplateSystemPrompt(prompt);
-        return { ok: true };
-      } catch {
-        return { ok: false, raison: "longueur ou motif d'injection refusé" };
-      }
-    },
-
     async creerSnapshot(gabaritId: string, changedBy: string): Promise<string> {
       const gabarit = await client.contentTemplate.findUniqueOrThrow({
         where: { id: gabaritId },
@@ -127,6 +163,7 @@ export function portsApplicationPrisma(client: PrismaApplication = prisma): Port
           defaultMaxTokens: true,
         },
       });
+      // Calcul de version DANS la transaction : le max + 1 ne peut pas être lu hors du verrou.
       const dernier = await client.contentTemplateHistory.findFirst({
         where: { templateId: gabaritId },
         orderBy: { version: "desc" },
@@ -179,7 +216,11 @@ export function portsApplicationPrisma(client: PrismaApplication = prisma): Port
           };
     },
 
-    async restaurerSnapshot(gabaritId, snapshot, changedBy): Promise<void> {
+    async restaurerSnapshot(
+      gabaritId: string,
+      snapshot: SnapshotRow,
+      changedBy: string,
+    ): Promise<void> {
       void changedBy; // La trace du retour arrière est dans l'audit et le snapshot courant.
       await client.contentTemplate.update({
         where: { id: gabaritId },
@@ -200,6 +241,22 @@ export function portsApplicationPrisma(client: PrismaApplication = prisma): Port
         },
       });
     },
+  };
+}
+
+export function portsApplicationPrisma(client: PrismaApplication = prisma): PortsApplication {
+  const ops = operations(client);
+  return {
+    ...ops,
+
+    async verifierPrompt(prompt: string) {
+      try {
+        guardTemplateSystemPrompt(prompt);
+        return { ok: true };
+      } catch {
+        return { ok: false, raison: "longueur ou motif d'injection refusé" };
+      }
+    },
 
     async journaliserAudit(input: AuditInput): Promise<void> {
       await writeAuditLog({
@@ -211,6 +268,10 @@ export function portsApplicationPrisma(client: PrismaApplication = prisma): Port
         description: input.description,
       });
     },
+
+    // Transaction interactive : toutes les opérations de `fn` partagent le même client `tx`.
+    enTransaction: <T>(fn: (tx: PortsTransaction) => Promise<T>) =>
+      client.$transaction((tx) => fn(operations(tx))),
 
     maintenant: () => new Date(),
   };
@@ -243,7 +304,7 @@ export function retourArrierePropositionPrisma(
 
 /** Liste des propositions pour l'écran (C14 › Propositions). Lecture seule. */
 export async function listerPropositions(
-  client: PrismaApplication = prisma,
+  client: ClientApplication = prisma,
   limite = 100,
 ): Promise<ReadonlyArray<PropositionVue>> {
   const rows = await client.contenuProposition.findMany({

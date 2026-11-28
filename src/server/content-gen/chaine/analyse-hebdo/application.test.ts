@@ -10,8 +10,10 @@ import {
   type AuditInput,
   type GabaritRow,
   type PortsApplication,
+  type PortsTransaction,
   type PropositionRow,
   type SnapshotRow,
+  type StatutChange,
 } from "./application";
 
 const LUNDI = new Date("2026-11-23T00:00:00Z");
@@ -41,19 +43,97 @@ interface Etat {
   n: number;
 }
 
-function ports(etat: Etat): PortsApplication {
+function appliquerStatut(p: PropositionRow, data: StatutChange): PropositionRow {
+  return {
+    ...p,
+    statut: data.statut,
+    templateVersionRef:
+      data.templateVersionRef !== undefined ? data.templateVersionRef : p.templateVersionRef,
+    resultatMesure: data.resultatMesure !== undefined ? data.resultatMesure : p.resultatMesure,
+  };
+}
+
+const trouverGabarit = (etat: Etat, id: string): GabaritRow | undefined =>
+  [...etat.gabarits.values()].find((x) => x.id === id);
+
+/**
+ * Opérations transactionnelles du faux client : elles mutent l'état partagé et empilent une
+ * annulation. `enTransaction` rejoue les annulations à l'envers si le bloc échoue (rollback).
+ */
+function portsTransaction(
+  etat: Etat,
+  annulations: Array<() => void>,
+  options: OptionsPorts,
+): PortsTransaction {
+  return {
+    changerStatutSi: async (id, statutAttendu, data) => {
+      const p = etat.propositions.get(id);
+      if (!p || p.statut !== statutAttendu) return false;
+      etat.propositions.set(id, appliquerStatut(p, data));
+      annulations.push(() => etat.propositions.set(id, p));
+      return true;
+    },
+    changerStatut: async (id, data) => {
+      const p = etat.propositions.get(id);
+      if (!p) throw new Error("proposition absente");
+      etat.propositions.set(id, appliquerStatut(p, data));
+      annulations.push(() => etat.propositions.set(id, p));
+    },
+    creerSnapshot: async (gabaritId) => {
+      const g = trouverGabarit(etat, gabaritId);
+      if (!g) throw new Error("gabarit absent");
+      const nAvant = etat.n;
+      etat.n += 1;
+      const id = `snap-${etat.n}`;
+      etat.snapshots.set(id, {
+        systemPrompt: g.systemPrompt,
+        userPromptTemplate: "modele",
+        outputSchemaZod: "schema",
+        defaultModel: "claude-opus-5-5",
+        defaultTemperature: "0.2",
+        defaultMaxTokens: 4000,
+      });
+      annulations.push(() => {
+        etat.snapshots.delete(id);
+        etat.n = nAvant;
+      });
+      return id;
+    },
+    ecrireGabarit: async (gabaritId, systemPrompt) => {
+      if (options.panneEcrireGabarit) throw new Error("panne simulée");
+      const g = trouverGabarit(etat, gabaritId);
+      if (!g) throw new Error("gabarit absent");
+      etat.gabarits.set(g.slug, { ...g, systemPrompt });
+      etat.ecritures.push({ gabaritId, systemPrompt });
+      annulations.push(() => {
+        etat.gabarits.set(g.slug, g);
+        etat.ecritures.pop();
+      });
+    },
+    restaurerSnapshot: async (gabaritId, snapshot) => {
+      const g = trouverGabarit(etat, gabaritId);
+      if (!g || snapshot.systemPrompt === null) throw new Error("snapshot absent");
+      etat.gabarits.set(g.slug, { ...g, systemPrompt: snapshot.systemPrompt });
+      etat.ecritures.push({ gabaritId, systemPrompt: snapshot.systemPrompt });
+      annulations.push(() => {
+        etat.gabarits.set(g.slug, g);
+        etat.ecritures.pop();
+      });
+    },
+  };
+}
+
+interface OptionsPorts {
+  readonly panneEcrireGabarit?: boolean;
+}
+
+function ports(etat: Etat, options: OptionsPorts = {}): PortsApplication {
   return {
     chargerProposition: async (id) => etat.propositions.get(id) ?? null,
     changerStatut: async (id, data) => {
       const p = etat.propositions.get(id);
       if (!p) throw new Error("proposition absente");
-      etat.propositions.set(id, {
-        ...p,
-        statut: data.statut,
-        templateVersionRef:
-          data.templateVersionRef !== undefined ? data.templateVersionRef : p.templateVersionRef,
-        resultatMesure: data.resultatMesure !== undefined ? data.resultatMesure : p.resultatMesure,
-      });
+      etat.propositions.set(id, appliquerStatut(p, data));
     },
     listerAppliquees: async (): Promise<ReadonlyArray<AppliqueeRow>> =>
       [...etat.propositions.values()]
@@ -69,7 +149,7 @@ function ports(etat: Etat): PortsApplication {
     verifierPrompt: async (prompt) =>
       prompt.includes("INJECTION") ? { ok: false, raison: "motif interdit" } : { ok: true },
     creerSnapshot: async (gabaritId) => {
-      const g = [...etat.gabarits.values()].find((x) => x.id === gabaritId);
+      const g = trouverGabarit(etat, gabaritId);
       if (!g) throw new Error("gabarit absent");
       etat.n += 1;
       const id = `snap-${etat.n}`;
@@ -84,20 +164,30 @@ function ports(etat: Etat): PortsApplication {
       return id;
     },
     ecrireGabarit: async (gabaritId, systemPrompt) => {
-      const g = [...etat.gabarits.values()].find((x) => x.id === gabaritId);
+      if (options.panneEcrireGabarit) throw new Error("panne simulée");
+      const g = trouverGabarit(etat, gabaritId);
       if (!g) throw new Error("gabarit absent");
       etat.gabarits.set(g.slug, { ...g, systemPrompt });
       etat.ecritures.push({ gabaritId, systemPrompt });
     },
     lireSnapshot: async (id) => etat.snapshots.get(id) ?? null,
     restaurerSnapshot: async (gabaritId, snapshot) => {
-      const g = [...etat.gabarits.values()].find((x) => x.id === gabaritId);
+      const g = trouverGabarit(etat, gabaritId);
       if (!g || snapshot.systemPrompt === null) throw new Error("snapshot absent");
       etat.gabarits.set(g.slug, { ...g, systemPrompt: snapshot.systemPrompt });
       etat.ecritures.push({ gabaritId, systemPrompt: snapshot.systemPrompt });
     },
     journaliserAudit: async (input) => {
       etat.audits.push(input);
+    },
+    enTransaction: async (fn) => {
+      const annulations: Array<() => void> = [];
+      try {
+        return await fn(portsTransaction(etat, annulations, options));
+      } catch (err) {
+        for (let i = annulations.length - 1; i >= 0; i -= 1) annulations[i]!();
+        throw err;
+      }
     },
     maintenant: () => MAINTENANT,
   };
@@ -133,6 +223,37 @@ describe("application des propositions (C15)", () => {
     expect(p.statut).toBe("appliquee");
     expect(p.templateVersionRef).toBe("snap-1");
     expect(etat.audits[0]?.action).toBe("chaine.proposition.appliquee");
+  });
+
+  it("deux applications simultanées : une seule réussit, l'autre est refusée", async () => {
+    const etat = etatAvec();
+    const portsEtat = ports(etat);
+    const [r1, r2] = await Promise.all([
+      appliquerProposition("p1", "will@axion-ia.com", portsEtat),
+      appliquerProposition("p1", "will@axion-ia.com", portsEtat),
+    ]);
+    expect([r1, r2].filter((r) => r.ok)).toHaveLength(1);
+    expect([r1, r2].find((r) => !r.ok)).toEqual({
+      ok: false,
+      raison: "Cette proposition a déjà été traitée",
+    });
+    expect(etat.propositions.get("p1")?.statut).toBe("appliquee");
+    expect(etat.ecritures).toHaveLength(1);
+    expect(etat.snapshots.size).toBe(1);
+  });
+
+  it("une panne au milieu de la transaction n'écrit rien", async () => {
+    const etat = etatAvec();
+    const avant = etat.gabarits.get("blog-from-title-v1")!;
+    await expect(
+      appliquerProposition("p1", "will@axion-ia.com", ports(etat, { panneEcrireGabarit: true })),
+    ).rejects.toThrow("panne simulée");
+    // Réservation et snapshot sont annulés avec l'écriture : rien de partiel.
+    expect(etat.propositions.get("p1")?.statut).toBe("a_relire");
+    expect(etat.gabarits.get("blog-from-title-v1")).toEqual(avant);
+    expect(etat.ecritures).toHaveLength(0);
+    expect(etat.snapshots.size).toBe(0);
+    expect(etat.audits).toHaveLength(0);
   });
 
   it("applique un type non-prompt sans version de gabarit", async () => {

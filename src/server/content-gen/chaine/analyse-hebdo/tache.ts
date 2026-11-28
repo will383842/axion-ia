@@ -99,7 +99,10 @@ function ligneProposition(
 
 export async function tacheAnalyseHebdo(deps: DepsAnalyseHebdo): Promise<IssueAnalyseHebdo> {
   const maintenant = (deps.maintenant ?? (() => new Date()))();
-  const lundi = lundiDe(maintenant);
+  // La tâche tourne le lundi matin : elle analyse la semaine ÉCOULÉE, du lundi précédent au
+  // lundi courant exclu. Analyser `lundiDe(maintenant)` viserait la semaine qui commence, vide.
+  const lundiCourant = lundiDe(maintenant);
+  const lundi = new Date(lundiCourant.getTime() - 7 * JOUR_MS);
   const semaine = cleSemaine(lundi);
   const { debut, finExclue } = bornesSemaine(lundi);
 
@@ -188,18 +191,22 @@ export async function tacheAnalyseHebdo(deps: DepsAnalyseHebdo): Promise<IssueAn
     };
   }
 
-  let ecrites = 0;
-  for (const [rang, proposition] of analyse.propositions.entries()) {
+  // Un seul lot : `createMany` est atomique. Un lot partiel ne peut donc jamais être écrit puis
+  // classé « déjà fait » au passage suivant. Deux passages simultanés écrivent les mêmes
+  // identifiants déterministes : le second échoue en P2002 et la semaine est déjà faite.
+  const lignes = analyse.propositions.map((proposition, rang) =>
+    ligneProposition(proposition, lundi, rang),
+  );
+  if (lignes.length > 0) {
     try {
-      await deps.prisma.contenuProposition.create({
-        data: ligneProposition(proposition, lundi, rang),
-      });
-      ecrites += 1;
+      await deps.prisma.contenuProposition.createMany({ data: lignes });
     } catch (err) {
-      // Deux passages simultanés : l'identifiant déterministe fait échouer le second, sans doublon.
-      if ((err as { code?: unknown }).code !== "P2002") throw err;
+      if ((err as { code?: unknown }).code === "P2002") {
+        return { issue: "deja_faite", semaine };
+      }
+      throw err;
     }
   }
 
-  return { issue: "fait", semaine, propositions: ecrites, coutUsd: analyse.coutUsd };
+  return { issue: "fait", semaine, propositions: lignes.length, coutUsd: analyse.coutUsd };
 }

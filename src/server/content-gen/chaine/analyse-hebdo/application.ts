@@ -48,6 +48,35 @@ export interface AppliqueeRow {
   readonly retourArriere: boolean;
 }
 
+export interface StatutChange {
+  readonly statut: string;
+  readonly decidePar: string;
+  readonly decideLe: Date;
+  readonly templateVersionRef?: string | null;
+  readonly resultatMesure?: unknown;
+}
+
+/**
+ * Opérations exécutables DANS une transaction. `changerStatutSi` porte la condition de statut
+ * (`updateMany … where statut = attendu`) : son booléen dit si cette exécution a réservé la ligne.
+ * Les autres méthodes écrivent le gabarit au sein de la même transaction.
+ */
+export interface PortsTransaction {
+  readonly changerStatutSi: (
+    id: string,
+    statutAttendu: string,
+    data: StatutChange,
+  ) => Promise<boolean>;
+  readonly changerStatut: (id: string, data: StatutChange) => Promise<void>;
+  readonly creerSnapshot: (gabaritId: string, changedBy: string) => Promise<string>;
+  readonly ecrireGabarit: (gabaritId: string, systemPrompt: string) => Promise<void>;
+  readonly restaurerSnapshot: (
+    gabaritId: string,
+    snapshot: SnapshotRow,
+    changedBy: string,
+  ) => Promise<void>;
+}
+
 export interface AuditInput {
   readonly action: string;
   readonly settingKey: string;
@@ -83,6 +112,8 @@ export interface PortsApplication {
     changedBy: string,
   ) => Promise<void>;
   readonly journaliserAudit: (input: AuditInput) => Promise<void>;
+  /** Exécute un bloc dans une transaction unique : tout ou rien. */
+  readonly enTransaction: <T>(fn: (tx: PortsTransaction) => Promise<T>) => Promise<T>;
   readonly maintenant: () => Date;
 }
 
@@ -171,15 +202,19 @@ export async function appliquerProposition(
   }
 
   if (p.type !== "prompt") {
-    await ports.changerStatut(id, {
-      statut: "appliquee",
-      decidePar,
-      decideLe,
-      resultatMesure: fusionner(p.resultatMesure, {
-        appliqueLe: decideLe.toISOString(),
-        appliquePar: decidePar,
+    // Une seule écriture conditionnelle : si une autre exécution a déjà traité la ligne, count = 0.
+    const appliquee = await ports.enTransaction((tx) =>
+      tx.changerStatutSi(id, "a_relire", {
+        statut: "appliquee",
+        decidePar,
+        decideLe,
+        resultatMesure: fusionner(p.resultatMesure, {
+          appliqueLe: decideLe.toISOString(),
+          appliquePar: decidePar,
+        }),
       }),
-    });
+    );
+    if (!appliquee) return refus("Cette proposition a déjà été traitée");
     await ports.journaliserAudit(
       auditDe(
         p,
@@ -209,19 +244,39 @@ export async function appliquerProposition(
   const verif = await ports.verifierPrompt(p.changement);
   if (!verif.ok) return refus(`Prompt refusé (${verif.raison})`);
 
-  // Snapshot AVANT l'écriture : c'est lui qui rend le retour arrière possible.
-  const snapshotId = await ports.creerSnapshot(gabarit.id, decidePar);
-  await ports.ecrireGabarit(gabarit.id, p.changement);
-  await ports.changerStatut(id, {
-    statut: "appliquee",
-    decidePar,
-    decideLe,
-    templateVersionRef: snapshotId,
-    resultatMesure: fusionner(p.resultatMesure, {
-      appliqueLe: decideLe.toISOString(),
-      appliquePar: decidePar,
-    }),
-  });
+  // TOUT ou RIEN : réservation conditionnelle de la proposition, snapshot AVANT l'écriture
+  // (c'est lui qui rend le retour arrière possible), écriture du gabarit, puis statut final et
+  // `templateVersionRef`. La version (max + 1) est calculée dans la même transaction. Si une
+  // autre exécution a déjà réservé la ligne, `changerStatutSi` renvoie faux et rien n'est écrit.
+  const issue = await ports.enTransaction(
+    async (
+      tx,
+    ): Promise<
+      | { readonly ok: true; readonly snapshotId: string }
+      | { readonly ok: false; readonly raison: string }
+    > => {
+      const reserve = await tx.changerStatutSi(id, "a_relire", {
+        statut: "appliquee",
+        decidePar,
+        decideLe,
+      });
+      if (!reserve) return { ok: false, raison: "Cette proposition a déjà été traitée" };
+      const snapshotId = await tx.creerSnapshot(gabarit.id, decidePar);
+      await tx.ecrireGabarit(gabarit.id, p.changement);
+      await tx.changerStatut(id, {
+        statut: "appliquee",
+        decidePar,
+        decideLe,
+        templateVersionRef: snapshotId,
+        resultatMesure: fusionner(p.resultatMesure, {
+          appliqueLe: decideLe.toISOString(),
+          appliquePar: decidePar,
+        }),
+      });
+      return { ok: true, snapshotId };
+    },
+  );
+  if (!issue.ok) return refus(issue.raison);
   await ports.journaliserAudit(
     auditDe(
       p,
@@ -232,7 +287,7 @@ export async function appliquerProposition(
       { statut: "appliquee", gabaritSlug: slug, version: p.changement },
     ),
   );
-  return { ok: true, statut: "appliquee", templateVersionRef: snapshotId };
+  return { ok: true, statut: "appliquee", templateVersionRef: issue.snapshotId };
 }
 
 async function deciderSansApplication(
@@ -301,21 +356,37 @@ export async function retourArriereProposition(
   }
 
   const decideLe = ports.maintenant();
-  // Traçabilité append-only : on fige aussi l'état que l'on quitte avant de restaurer.
-  const snapshotActuel = await ports.creerSnapshot(gabarit.id, decidePar);
-  await ports.restaurerSnapshot(gabarit.id, snapshot, decidePar);
-  await ports.changerStatut(id, {
-    statut: "reportee",
-    decidePar,
-    decideLe,
-    resultatMesure: fusionner(p.resultatMesure, {
-      retourArriere: {
-        le: decideLe.toISOString(),
-        par: decidePar,
-        snapshotAvantRetour: snapshotActuel,
-      },
-    }),
-  });
+  // TOUT ou RIEN, avec la même condition de statut que l'application : une seule exécution peut
+  // annuler, et un échec au milieu laisse le gabarit et la proposition intacts.
+  const issue = await ports.enTransaction(
+    async (
+      tx,
+    ): Promise<{ readonly ok: true } | { readonly ok: false; readonly raison: string }> => {
+      const reserve = await tx.changerStatutSi(id, "appliquee", {
+        statut: "reportee",
+        decidePar,
+        decideLe,
+      });
+      if (!reserve) return { ok: false, raison: "Cette proposition a déjà été traitée" };
+      // Traçabilité append-only : on fige aussi l'état que l'on quitte avant de restaurer.
+      const snapshotActuel = await tx.creerSnapshot(gabarit.id, decidePar);
+      await tx.restaurerSnapshot(gabarit.id, snapshot, decidePar);
+      await tx.changerStatut(id, {
+        statut: "reportee",
+        decidePar,
+        decideLe,
+        resultatMesure: fusionner(p.resultatMesure, {
+          retourArriere: {
+            le: decideLe.toISOString(),
+            par: decidePar,
+            snapshotAvantRetour: snapshotActuel,
+          },
+        }),
+      });
+      return { ok: true };
+    },
+  );
+  if (!issue.ok) return refus(issue.raison);
   await ports.journaliserAudit(
     auditDe(
       p,

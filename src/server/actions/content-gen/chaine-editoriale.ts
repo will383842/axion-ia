@@ -9,6 +9,7 @@
 import { redirect } from "next/navigation";
 
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
+import { analyseHebdoActive } from "@/server/content-gen/chaine/analyse-hebdo/interrupteur";
 import { lireVueChaine } from "@/server/content-gen/chaine/vue-console-io";
 import type { VueChaine } from "@/server/content-gen/chaine/vue-console";
 import {
@@ -49,6 +50,13 @@ export async function deciderPropositionAction(formData: FormData): Promise<void
   const decision = String(formData.get("decision") ?? "");
   const retour = cheminRetour(String(formData.get("retour") ?? ""));
   const decidePar = session.email;
+
+  // Aucune décision tant que la chaîne éditoriale n'est pas explicitement allumée : la console
+  // peut rester lisible, mais appliquer/refuser/reporter/annuler est interdit interrupteur éteint.
+  if (!analyseHebdoActive()) {
+    const separateur = retour.includes("?") ? "&" : "?";
+    redirect(`${retour}${separateur}erreur=${encodeURIComponent("Chaîne éditoriale éteinte")}`);
+  }
 
   let resultat: ResultatDecision;
   switch (decision) {
