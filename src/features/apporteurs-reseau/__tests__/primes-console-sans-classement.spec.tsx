@@ -16,8 +16,8 @@ vi.mock("next/navigation", () => ({
     throw new Error("NOT_FOUND");
   },
 }));
-vi.mock("@/server/auth/garde-page", () => ({
-  gardePage: async () => ({ autorise: true, role: "super_admin" }),
+vi.mock("@/features/dossier-client/acces", () => ({
+  gardeLectureEchanges: async () => ({ autorise: true, role: "super_admin" }),
 }));
 vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   validerPrimeAction: vi.fn(),
