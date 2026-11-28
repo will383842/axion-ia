@@ -48,6 +48,9 @@ function arrondi2(n: number): number {
 
 const revalider = revaliderFicheEquipe;
 
+/** Sort du lien personnel de retrait après une publication : ce que l'interface doit annoncer. */
+export type StatutLienRetrait = "envoye" | "sans_email" | "echec_envoi";
+
 type Tx = Pick<typeof prisma, "teamMember" | "teamMemberEvent" | "city" | "authorProfile">;
 
 interface Lieu {
@@ -510,13 +513,14 @@ export async function modifierCollaborateur(
 
 // ───────────────────────── Publier, dépublier, carte ─────────────────────────
 
-export async function publierCollaborateur(id: unknown): Promise<ResultatAction<{ slug: string }>> {
+export async function publierCollaborateur(
+  id: unknown,
+): Promise<ResultatAction<{ slug: string; lienRetrait: StatutLienRetrait }>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
   if (!idOk.success) return { ok: false, erreur: "Identifiant invalide." };
   const maintenant = new Date();
-  let aRevalider: string | null = null;
   const res = await prisma.$transaction(async (tx) => {
     const m = await tx.teamMember.findUnique({ where: { id: idOk.data } });
     if (!m) return { ok: false as const, erreur: "Fiche introuvable." };
@@ -569,15 +573,19 @@ export async function publierCollaborateur(id: unknown): Promise<ResultatAction<
         details: { depuis: m.status },
       },
     });
-    aRevalider = m.slug;
     return { ok: true as const, slug: m.slug };
   });
-  if (res.ok && aRevalider) {
-    revalider(aRevalider);
-    // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
-    await remettreLienRetrait(idOk.data);
-  }
-  return res;
+  if (!res.ok) return res;
+  revalider(res.slug);
+  // Le lien personnel de retrait est remis à la publication. Sans adresse, ou si l'envoi échoue,
+  // l'administrateur en est averti dans l'interface (plus de succès silencieux).
+  const lien = await remettreLienRetrait(idOk.data);
+  const lienRetrait: StatutLienRetrait = lien.ok
+    ? "envoye"
+    : lien.raison === "sans_email"
+      ? "sans_email"
+      : "echec_envoi";
+  return { ok: true, slug: res.slug, lienRetrait };
 }
 
 export async function depublierCollaborateur(
@@ -702,7 +710,7 @@ export async function effacerCollaborateurDefinitivement(
   id: unknown,
   confirmation: unknown,
   demandeLe?: unknown,
-): Promise<ResultatAction> {
+): Promise<ResultatAction<{ photosNonSupprimees: number }>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
