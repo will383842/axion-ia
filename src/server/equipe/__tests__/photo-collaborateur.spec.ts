@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  */
-import { mkdtempSync, existsSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, existsSync, readdirSync, rmSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -28,6 +28,8 @@ process.env["TEAM_PHOTO_PUBLIC_PATH"] = join(racine, "public");
 
 import {
   deposerPhotoCollaborateur,
+  purgerFichiers,
+  racinePublique,
   retirerPhotoCollaborateur,
   traiterPhoto,
 } from "../photo-collaborateur";
@@ -301,5 +303,31 @@ describe("retirerPhotoCollaborateur", () => {
     const r = await retirerPhotoCollaborateur({ memberId: ID, acteur: "a" });
     expect(r.ok).toBe(false);
     expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("purgerFichiers", () => {
+  it("renvoie la liste des chemins qui n'ont pas pu être supprimés", async () => {
+    const jeton = "a".repeat(32);
+    const chemin256 = join(racinePublique(), `${jeton}-256.webp`);
+    // Un répertoire à la place du fichier : la suppression échoue (autre chose que « déjà absent »).
+    mkdirSync(chemin256, { recursive: true });
+    const restants = await purgerFichiers({
+      photoStoragePath: null,
+      photoUrl256: `/api/equipe/photo/${jeton}/256`,
+      photoUrl1024: null,
+    });
+    expect(restants).toEqual([chemin256]);
+    rmSync(chemin256, { recursive: true, force: true });
+  });
+
+  it("renvoie une liste vide quand tout est déjà absent", async () => {
+    const jeton = "b".repeat(32);
+    const restants = await purgerFichiers({
+      photoStoragePath: null,
+      photoUrl256: `/api/equipe/photo/${jeton}/256`,
+      photoUrl1024: `/api/equipe/photo/${jeton}/1024`,
+    });
+    expect(restants).toEqual([]);
   });
 });
