@@ -65,8 +65,8 @@ describe("migration chaine_editoriale_tables : additive", () => {
   const LECTURE_SEULE = `src/server/${GEN}/chaine/vue-console-io.ts`;
   // C15 : écrivains branchés et déclarés un par un (éteints par défaut, voir la fiche).
   const ECRIVAINS_C15 = [
-    "src/server/content-gen/chaine/analyse-hebdo/application-prisma.ts",
-    "src/server/content-gen/chaine/analyse-hebdo/tache.ts",
+    `src/server/${GEN}/chaine/analyse-hebdo/application-prisma.ts`,
+    `src/server/${GEN}/chaine/analyse-hebdo/tache.ts`,
   ];
   it("aucune écriture branchée : seul le fichier de lecture de la console touche ces tables", () => {
     const sortie = execSync(
