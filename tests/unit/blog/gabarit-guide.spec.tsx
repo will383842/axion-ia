@@ -99,7 +99,7 @@ const CORPS_GUIDE = [
   '<h2 id="vous-avez-termine-si">Vous avez terminé si…</h2>',
   "<ul><li>Point un.</li><li>Point deux.</li></ul>",
   '<h2 id="combien-de-temps-prevoir">Combien de temps prévoir ?</h2>',
-  "<p>Environ 1 heure la première fois.</p>",
+  "<p>Temps total : 1 heure la première fois.</p>",
 ].join("");
 
 function props(surcharge: Partial<ArticleGabaritProps> = {}): ArticleGabaritProps {
@@ -199,6 +199,52 @@ describe("GabaritGuide", () => {
     );
   });
 
+  it("récap : ne relit que la liste, garde paragraphes, seconde liste et conclusion", () => {
+    const html = [
+      '<h2 id="etape-1-un">Étape 1 : Un</h2><p>A</p>',
+      '<h2 id="etape-2-deux">Étape 2 : Deux</h2><p>B</p>',
+      '<h2 id="vous-avez-termine-si">Vous avez terminé si…</h2>',
+      "<p>Vérifiez ces points.</p>",
+      "<ul><li>Point un.</li><li>Point deux.</li></ul>",
+      "<p>Poursuivez avec la conclusion.</p>",
+      "<ul><li>Liste suivante.</li></ul>",
+      '<p>Sources : <a href="/source">référence</a></p>',
+    ].join("");
+    const h = rendre(props({ html }));
+    expect(h).toContain(
+      '<ul class="checklist"><li><span>Point un.</span></li><li><span>Point deux.</span></li></ul>',
+    );
+    expect(h).toContain("<p>Vérifiez ces points.</p>");
+    expect(h).toContain("<p>Poursuivez avec la conclusion.</p>");
+    expect(h).toContain("<ul><li>Liste suivante.</li></ul>");
+    expect(h).toContain('Sources : <a href="/source">référence</a>');
+  });
+
+  it("ignore les étapes nommées « Prérequis » et « à retenir » : HTML bien formé", () => {
+    const html = [
+      '<h2 id="etape-1-prerequis">Étape 1 : Prérequis</h2>',
+      "<p>Rassembler les documents.</p>",
+      "<ul><li>Documents</li></ul>",
+      '<h2 id="etape-2-faire">Étape 2 : Faire</h2>',
+      "<p>Agir.</p>",
+      "<ul><li>Action</li></ul>",
+      '<h2 id="etape-3-retenir">Étape 3 : à retenir</h2>',
+      "<p>Conclusion.</p>",
+      "<ul><li>Point clé</li></ul>",
+    ].join("");
+    const h = rendre(props({ html }));
+    expect(h).not.toContain('<div class="avant">');
+    expect(h).not.toContain('class="resume"');
+    const ouvertures = (h.match(/<section\b/g) ?? []).length;
+    const fermetures = (h.match(/<\/section>/g) ?? []).length;
+    expect(fermetures).toBe(ouvertures);
+    expect(h.match(/<section class="etape/g)).toHaveLength(3);
+    expect(h).toContain('<h2 id="etape-1-prerequis">Étape 1 : Prérequis</h2>');
+    expect(h).toContain('<h2 id="etape-3-retenir">Étape 3 : à retenir</h2>');
+    expect(h).toContain("<ul><li>Documents</li></ul>");
+    expect(h).toContain("<p>Conclusion.</p>");
+  });
+
   it("relit les encadrés du corps en « Attention » et « À savoir »", () => {
     const h = rendre(props());
     expect(h).toContain('class="encadre encadre--attention"');
@@ -218,6 +264,17 @@ describe("GabaritGuide", () => {
       }),
     );
     expect(sans).not.toContain('class="guide-temps"');
+  });
+
+  it("n'affiche aucun temps estimé pour « les équipes perdent environ 2 heures par jour »", () => {
+    const html = [
+      "<p>Les équipes perdent environ 2 heures par jour.</p>",
+      '<h2 id="etape-1-un">Étape 1 : Un</h2><p>A</p>',
+      '<h2 id="etape-2-deux">Étape 2 : Deux</h2><p>B</p>',
+    ].join("");
+    const h = rendre(props({ html }));
+    expect(h).not.toContain('class="guide-temps"');
+    expect(h).not.toContain("Temps estimé");
   });
 
   it("construit le sommaire à partir des étapes", () => {

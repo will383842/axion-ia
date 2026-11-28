@@ -157,10 +157,24 @@ describe("marquerRecap", () => {
 });
 
 describe("extraireTempsEstime", () => {
-  it("relève un temps total annoncé, seulement s'il est annoncé", () => {
-    expect(extraireTempsEstime("<p>Environ 1 heure la première fois.</p>")).toBe("1 heure");
-    expect(extraireTempsEstime("<p>Total la première fois : ≈ 1 h</p>")).toBe("≈ 1 h");
+  it("relève un temps total explicitement annoncé", () => {
+    expect(extraireTempsEstime("<p>Temps total : 1 heure la première fois.</p>")).toBe("1 heure");
+    expect(extraireTempsEstime("<p>Durée totale : ≈ 1 h</p>")).toBe("≈ 1 h");
+    expect(extraireTempsEstime("<p>Au total, comptez 90 minutes.</p>")).toBe("90 minutes");
+    expect(
+      extraireTempsEstime(
+        '<h2 id="d">Combien de temps prévoir ?</h2><p>Temps total : environ 2 heures.</p>',
+      ),
+    ).toBe("environ 2 heures");
+  });
+
+  it("rend null sans annonce explicite de temps total", () => {
+    expect(extraireTempsEstime("<p>Environ 1 heure la première fois.</p>")).toBeNull();
+    expect(extraireTempsEstime("<p>Les équipes perdent environ 2 heures par jour.</p>")).toBeNull();
     expect(extraireTempsEstime("<p>Il faut 5 min.</p>")).toBeNull();
+    expect(
+      extraireTempsEstime('<h2 id="etape-1">Étape 1 : Faire</h2><p>Temps total : 2 heures.</p>'),
+    ).toBeNull();
     expect(extraireTempsEstime("")).toBeNull();
   });
 });

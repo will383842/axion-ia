@@ -150,7 +150,8 @@ export function marquerAvant(
 ): string {
   if (!html) return html;
   const h2s = listerH2(html);
-  const index = h2s.findIndex((h) => RE_AVANT.test(h.texte));
+  // Un titre d'étape peut contenir « Prérequis » : on ne le traite jamais comme une section.
+  const index = h2s.findIndex((h) => !estEtape(h) && RE_AVANT.test(h.texte));
   if (index < 0) return html;
   const h = h2s[index]!;
   const fin = h2s[index + 1]?.debut ?? html.length;
@@ -181,7 +182,8 @@ export function marquerRecap(
 ): string {
   if (!html) return html;
   const h2s = listerH2(html);
-  const index = h2s.findIndex((h) => RE_RECAP.test(h.texte));
+  // Un titre d'étape peut se terminer par « à retenir » : on ne le traite jamais comme un récap.
+  const index = h2s.findIndex((h) => !estEtape(h) && RE_RECAP.test(h.texte));
   if (index < 0) return html;
   const h = h2s[index]!;
   const fin = h2s[index + 1]?.debut ?? html.length;
@@ -192,11 +194,17 @@ export function marquerRecap(
     .map((m) => `<li><span>${m[1]}</span></li>`)
     .join("");
   const id = h.id ?? idUnique(idsPresents(html), h.texte);
-  const nouveau =
+  const entete =
     `<section class="resume" aria-labelledby="${id}" data-aeo="key-point">` +
-    `<h2 class="resume__titre" id="${id}">${echapper(params.titreDebut)} <em>${echapper(params.titreEm)}</em></h2>` +
+    `<h2 class="resume__titre" id="${id}">${echapper(params.titreDebut)} <em>${echapper(params.titreEm)}</em></h2>`;
+  // Seul le titre et la première liste sont relus : les paragraphes avant/après la liste,
+  // une éventuelle deuxième liste et le contenu final (sources, appel à l'action) restent en place.
+  const nouveau =
+    entete +
+    section.slice(h.fin - h.debut, liste.index) +
     `<ul class="checklist">${points}</ul>` +
-    `</section>`;
+    `</section>` +
+    section.slice(liste.index + liste[0].length);
   return html.slice(0, h.debut) + nouveau + html.slice(fin);
 }
 
@@ -266,12 +274,36 @@ export function marquerEtapes(
   return { html: sortie, etapes, total };
 }
 
-/** Temps estimé total, seulement s'il est annoncé dans le corps (« environ », « total »…). */
+/**
+ * Temps estimé total, seulement s'il est annoncé explicitement dans le premier paragraphe ou
+ * une section dédiée : « temps total », « durée totale » ou « au total », suivi d'une durée.
+ * Une phrase comme « les équipes perdent environ 2 heures par jour » ne donne aucun temps estimé.
+ */
 const RE_TEMPS_TOTAL =
-  /(?:total|environ|comptez|pr[ée]voyez|au total|premi[èe]re fois)[^.!?]{0,80}?((?:≈|~)?\s*\d+(?:[.,]\d+)?\s*(?:h\b(?:\s*\d+)?|heures?|heure|min(?:utes?)?|mn)\b)/i;
+  /(?:temps\s+total|dur[ée]e\s+totale|au\s+total)[^.!?]{0,80}?((?:≈|~|environ\s+)?\s*\d+(?:[.,]\d+)?\s*(?:h\b(?:\s*\d+)?|heures?|heure|min(?:utes?)?|mn)\b)/i;
+
+/** Section dédiée à la durée : « Combien de temps prévoir ? », « Temps total »… */
+const RE_SECTION_DUREE = /\b(?:temps|dur[ée]e)\b/i;
 
 export function extraireTempsEstime(html: string): string | null {
   if (!html) return null;
-  const m = RE_TEMPS_TOTAL.exec(texteBrut(html));
-  return m?.[1] ? m[1].replace(/\s+/g, " ").trim() : null;
+  const h2s = listerH2(html);
+  const zones: string[] = [];
+
+  // Le premier paragraphe de l'article (avant le premier <h2>).
+  const intro = html.slice(0, h2s[0]?.debut ?? html.length);
+  const premierP = /<p\b[^>]*>([\s\S]*?)<\/p>/i.exec(intro);
+  if (premierP) zones.push(premierP[1] ?? "");
+
+  // Les sections dont le titre porte sur la durée.
+  for (const [i, h] of h2s.entries()) {
+    if (!RE_SECTION_DUREE.test(h.texte)) continue;
+    zones.push(`${h.texte} ${html.slice(h.fin, h2s[i + 1]?.debut ?? html.length)}`);
+  }
+
+  for (const zone of zones) {
+    const m = RE_TEMPS_TOTAL.exec(texteBrut(zone));
+    if (m?.[1]) return m[1].replace(/\s+/g, " ").trim();
+  }
+  return null;
 }
