@@ -262,10 +262,7 @@ describe("citations IA (C13) : lecture seule du panel", () => {
       { date: d("2026-11-03"), urlsCitees: ["https://axion-ia.com/fr/blog/mon-article"] },
       {
         date: d("2026-11-04"),
-        urlsCitees: [
-          "https://example.fr/x",
-          "https://www.axion-ia.com/fr/blog/mon-article/",
-        ],
+        urlsCitees: ["https://example.fr/x", "https://www.axion-ia.com/fr/blog/mon-article/"],
       },
       { date: d("2026-11-05"), urlsCitees: ["https://example.fr/y"] },
       { date: d("2026-11-06"), urlsCitees: [] },
