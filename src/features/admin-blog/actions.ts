@@ -290,17 +290,24 @@ export async function upsertArticleAction(
     // pour pouvoir détecter un rename et créer ArticleSlugHistory + ping IndexNow.
     const oldSlugs: { fr?: string; en?: string } = {};
     let ancienCorpsFr: string | null = null;
+    let articleIsNews = false;
     if (parsed.data.id) {
-      const existing = await prisma.articleTranslation.findMany({
-        where: { articleId: parsed.data.id },
-        select: { locale: true, slug: true, body: true },
+      const existing = await prisma.article.findUnique({
+        where: { id: parsed.data.id },
+        select: {
+          isNews: true,
+          translations: { select: { locale: true, slug: true, body: true } },
+        },
       });
-      for (const e of existing) {
-        if (e.locale === "fr") {
-          oldSlugs.fr = e.slug;
-          ancienCorpsFr = e.body;
+      if (existing) {
+        articleIsNews = existing.isNews;
+        for (const e of existing.translations) {
+          if (e.locale === "fr") {
+            oldSlugs.fr = e.slug;
+            ancienCorpsFr = e.body;
+          }
+          if (e.locale === "en") oldSlugs.en = e.slug;
         }
-        if (e.locale === "en") oldSlugs.en = e.slug;
       }
     }
 
@@ -310,7 +317,7 @@ export async function upsertArticleAction(
       const porte = await controlerMiseAJourPorte(
         {
           articleId: parsed.data.id,
-          contentType: "blog_article",
+          contentType: articleIsNews ? "blog_from_rss" : "blog_article",
           titre: parsed.data.fr.title,
           metaDescription: parsed.data.fr.metaDescription ?? null,
           corpsHtml: parsed.data.fr.body,
