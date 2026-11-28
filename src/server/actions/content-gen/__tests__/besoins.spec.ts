@@ -21,8 +21,7 @@ vi.mock("next/cache", () => ({
 }));
 
 vi.mock("../_auth", () => ({
-  requireAdminWriteRateLimited: (actionId: string) =>
-    requireAdminWriteRateLimitedMock(actionId),
+  requireAdminWriteRateLimited: (actionId: string) => requireAdminWriteRateLimitedMock(actionId),
 }));
 
 import { ajouterQuestionDirigeant } from "../besoins";
