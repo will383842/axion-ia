@@ -1,6 +1,7 @@
 /**
- * Application d'une proposition VALIDÉE par un administrateur (P14). Jamais appelée par une
- * tâche automatique. Liste blanche de champs, slug comparé avant et après dans la même
+ * Application d'une proposition (P14) : validée par un administrateur, ou — en mode `auto_borne`
+ * (P16) — appliquée sans validation humaine pour les seuls champs de `auto_champs`, par ce même
+ * chemin (décision dans `auto-borne.ts`). Jamais appelée par une tâche automatique hors P16. Liste blanche de champs, slug comparé avant et après dans la même
  * transaction (annulée s'il a changé), texte recontrôlé, `ArticleTranslation.updatedAt` d'origine
  * conservé (la date publiée ne bouge pas pour une méta), journal P13 mis à jour dans la même
  * transaction. La revalidation et la purge ciblée sont faites par l'appelant, avec `cheminsARevalider`.
@@ -84,7 +85,10 @@ export async function appliquerProposition(
   e: EntreeApplication,
 ): Promise<ResultatApplication> {
   if (!pilotageSeoActif(e.env)) return { ok: false, motif: "eteint" };
-  if (modeDepuisValeur(e.mode) !== "proposition")
+  // La file de validation humaine reste ouverte en mode `auto_borne` (champs hors `auto_champs`),
+  // et P16 applique les champs listés par ce même chemin. Seul `observation` bloque l'écriture.
+  const mode = modeDepuisValeur(e.mode);
+  if (mode !== "proposition" && mode !== "auto_borne")
     return { ok: false, motif: "mode_non_proposition" };
   if (e.killSwitchActif) return { ok: false, motif: "arret_urgence" };
 
