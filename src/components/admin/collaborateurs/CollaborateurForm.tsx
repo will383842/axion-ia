@@ -72,19 +72,20 @@ export function messageLienRetrait(statut: string): string {
     return (
       "Fiche publiée, mais l'e-mail contenant le lien de retrait n'est pas parti. " +
       "Renvoyez-le avec le bouton « Renvoyer le lien » ci-dessous. En attendant, la personne peut " +
-      "demander son retrait par la console."
+      "vous écrire pour demander le retrait, que vous ferez depuis cette fiche."
     );
   }
   if (statut === "sans_email") {
     return (
       "Fiche publiée, mais aucune adresse e-mail n'est enregistrée : le lien de retrait n'a pas pu " +
-      "être envoyé. La personne peut demander son retrait par la console."
+      "être envoyé. La personne peut vous écrire pour demander le retrait, que vous ferez depuis " +
+      "cette fiche."
     );
   }
   // introuvable : cas distinct, la fiche a disparu entre la publication et la pose du lien.
   return (
     "Fiche publiée, mais la fiche est devenue introuvable au moment de poser le lien de retrait. " +
-    "La personne peut demander son retrait par la console."
+    "La personne peut vous écrire pour demander le retrait, que vous ferez depuis cette fiche."
   );
 }
 
@@ -113,6 +114,10 @@ export function CollaborateurForm({
   const [info, setInfo] = useState<string | null>(null);
   const [avertissement, setAvertissement] = useState<string | null>(null);
   const [avertissementPhoto, setAvertissementPhoto] = useState<string | null>(null);
+  /** Statut du lien de retrait à la dernière publication (renvoi proposé en validation). */
+  const [statutLien, setStatutLien] = useState<string | null>(null);
+  /** Fiche effacée dont des fichiers photo restent à supprimer : plus aucune action n'est possible. */
+  const [efface, setEfface] = useState(false);
   const [noteRefus, setNoteRefus] = useState("");
   const [confirmationEffacement, setConfirmationEffacement] = useState("");
   const [demandeLe, setDemandeLe] = useState("");
@@ -207,6 +212,7 @@ export function CollaborateurForm({
       setInfo(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
+      setStatutLien(null);
       setChamps({});
       const r = await publierCollaborateur(f.id);
       if (!r.ok) {
@@ -215,7 +221,12 @@ export function CollaborateurForm({
         return;
       }
       setInfo("Fiche publiée.");
-      if (r.lienRetrait !== "ok") setAvertissement(messageLienRetrait(r.lienRetrait));
+      // Statut mis à jour localement : le bouton « Renvoyer le lien » apparaît sans rechargement.
+      setF((p) => ({ ...p, status: "publie" }));
+      if (r.lienRetrait !== "ok") {
+        setStatutLien(r.lienRetrait);
+        setAvertissement(messageLienRetrait(r.lienRetrait));
+      }
       router.refresh();
     });
 
@@ -225,6 +236,7 @@ export function CollaborateurForm({
       setInfo(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
+      setStatutLien(null);
       setChamps({});
       const r = await validerEtPublier(f.id, payload(), f.version);
       if (!r.ok) {
@@ -234,7 +246,12 @@ export function CollaborateurForm({
         return;
       }
       setInfo("Fiche validée et publiée.");
-      if (r.lienRetrait !== "ok") setAvertissement(messageLienRetrait(r.lienRetrait));
+      // Statut mis à jour localement : le bouton « Renvoyer le lien » apparaît sans rechargement.
+      setF((p) => ({ ...p, status: "publie" }));
+      if (r.lienRetrait !== "ok") {
+        setStatutLien(r.lienRetrait);
+        setAvertissement(messageLienRetrait(r.lienRetrait));
+      }
       router.refresh();
     });
 
@@ -244,6 +261,7 @@ export function CollaborateurForm({
       setInfo(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
+      setStatutLien(null);
       setChamps({});
       const r = await renvoyerLienRetraitCollaborateur(f.id);
       if (!r.ok) {
@@ -317,9 +335,21 @@ export function CollaborateurForm({
         ) : null}
         {info ? <p role="status">{info}</p> : null}
         {avertissement ? (
-          <p role="alert" className="text-[color:var(--color-admin-destructive)]">
-            {avertissement}
-          </p>
+          <div className="space-y-2">
+            <p role="alert" className="text-[color:var(--color-admin-destructive)]">
+              {avertissement}
+            </p>
+            {modeValidation && f.id && statutLien === "echec_envoi" ? (
+              <AdminButton
+                type="button"
+                variant="secondary"
+                disabled={enCours}
+                onClick={renvoyerLien}
+              >
+                Renvoyer le lien
+              </AdminButton>
+            ) : null}
+          </div>
         ) : null}
         {avertissementPhoto ? (
           <p role="alert" className="text-[color:var(--color-admin-destructive)]">
@@ -553,7 +583,7 @@ export function CollaborateurForm({
         </fieldset>
 
         <div className="flex flex-wrap gap-2">
-          <AdminButton type="submit" loading={enCours}>
+          <AdminButton type="submit" loading={enCours} disabled={efface}>
             Enregistrer
           </AdminButton>
           {modeValidation && f.id ? (
@@ -580,7 +610,7 @@ export function CollaborateurForm({
             <AdminButton
               type="button"
               variant="secondary"
-              disabled={!peutPublier || enCours}
+              disabled={!peutPublier || enCours || efface}
               onClick={publier}
             >
               Publier
@@ -695,7 +725,7 @@ export function CollaborateurForm({
               <AdminButton
                 type="button"
                 variant="danger"
-                disabled={enCours || confirmationEffacement !== "EFFACER"}
+                disabled={enCours || efface || confirmationEffacement !== "EFFACER"}
                 onClick={() =>
                   demarrer(async () => {
                     setErreur(null);
@@ -713,7 +743,9 @@ export function CollaborateurForm({
                     }
                     if (r.photosNonSupprimees > 0) {
                       // Pas de retour silencieux : l'administrateur voit l'avertissement et la
-                      // liste reste accessible pour la reprise à la main.
+                      // liste reste accessible pour la reprise à la main. La fiche n'existe plus :
+                      // toutes les actions du formulaire sont neutralisées.
+                      setEfface(true);
                       setAvertissementPhoto(messagePhotosNonSupprimees(r.photosNonSupprimees));
                       return;
                     }

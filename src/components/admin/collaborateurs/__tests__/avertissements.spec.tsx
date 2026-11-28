@@ -118,6 +118,9 @@ describe("effacement définitif : fichiers photo non supprimés", () => {
       "Données effacées, mais 2 fichiers photo n'ont pas pu être supprimés du disque : à supprimer à la main.",
     );
     expect(screen.getByRole("link", { name: "Retour à la liste" })).toBeInTheDocument();
+    // La fiche n'existe plus : les actions du formulaire sont neutralisées.
+    expect(screen.getByRole("button", { name: "Enregistrer" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Effacer définitivement" })).toBeDisabled();
   });
 
   it("accorde le singulier pour un seul fichier restant", async () => {
@@ -135,7 +138,23 @@ describe("effacement définitif : fichiers photo non supprimés", () => {
 });
 
 describe("publication : lien de retrait non parti", () => {
-  it("echec_envoi : avertissement, pas un succès silencieux", async () => {
+  it("echec_envoi sur Publier : renvoi visible, message sans « console »", async () => {
+    m.publier.mockResolvedValue({ ok: true, slug: "julie", lienRetrait: "echec_envoi" });
+    const u = userEvent.setup();
+    render(<CollaborateurForm initial={fiche({ status: "brouillon" })} />);
+
+    await u.click(screen.getByRole("button", { name: "Publier" }));
+
+    const alerte = await screen.findByRole("alert");
+    expect(alerte).toHaveTextContent(
+      "Fiche publiée, mais l'e-mail contenant le lien de retrait n'est pas parti.",
+    );
+    expect(alerte).not.toHaveTextContent("console");
+    // Le statut est mis à jour localement : le renvoi est proposé sans rechargement.
+    expect(screen.getByRole("button", { name: "Renvoyer le lien" })).toBeInTheDocument();
+  });
+
+  it("echec_envoi sur Valider et publier : renvoi proposé aussi en mode validation", async () => {
     m.valider.mockResolvedValue({ ok: true, slug: "julie", lienRetrait: "echec_envoi" });
     const u = userEvent.setup();
     render(<CollaborateurForm initial={fiche({ status: "a_valider" })} modeValidation />);
@@ -145,6 +164,35 @@ describe("publication : lien de retrait non parti", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Fiche publiée, mais l'e-mail contenant le lien de retrait n'est pas parti.",
     );
+    expect(screen.getByRole("button", { name: "Renvoyer le lien" })).toBeInTheDocument();
+  });
+
+  it("introuvable à la publication : message distinct", async () => {
+    m.publier.mockResolvedValue({ ok: true, slug: "julie", lienRetrait: "introuvable" });
+    const u = userEvent.setup();
+    render(<CollaborateurForm initial={fiche({ status: "brouillon" })} />);
+
+    await u.click(screen.getByRole("button", { name: "Publier" }));
+
+    const alerte = await screen.findByRole("alert");
+    expect(alerte).toHaveTextContent(
+      "Fiche publiée, mais la fiche est devenue introuvable au moment de poser le lien de retrait.",
+    );
+    expect(alerte).not.toHaveTextContent("console");
+  });
+
+  it("sans_email : message dédié", async () => {
+    m.publier.mockResolvedValue({ ok: true, slug: "julie", lienRetrait: "sans_email" });
+    const u = userEvent.setup();
+    render(<CollaborateurForm initial={fiche({ status: "brouillon" })} />);
+
+    await u.click(screen.getByRole("button", { name: "Publier" }));
+
+    const alerte = await screen.findByRole("alert");
+    expect(alerte).toHaveTextContent(
+      "Fiche publiée, mais aucune adresse e-mail n'est enregistrée : le lien de retrait n'a pas pu être envoyé.",
+    );
+    expect(alerte).not.toHaveTextContent("console");
   });
 });
 
