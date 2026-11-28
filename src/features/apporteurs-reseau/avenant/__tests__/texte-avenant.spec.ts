@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { TEXTE_AVENANT_SHA256 } from "../console-texte";
 import {
   remplirTexteAvenant2_8,
   TEXTE_AVENANT_2_8,
@@ -49,6 +50,53 @@ describe("remplissage du texte de l'avenant 2.8", () => {
   it("refuse une valeur vide plutôt que de produire un texte troué", () => {
     expect(() => remplirTexteAvenant2_8({ ...VALEURS, apporteurPartie: "" })).toThrow(
       /Champ d'avenant vide/,
+    );
+  });
+
+  it("accepte un établissement et un représentant vides (entrepreneur individuel sans représentant)", () => {
+    const texte = remplirTexteAvenant2_8({
+      ...VALEURS,
+      apporteurEtablissement: "",
+      apporteurRepresentant: "",
+    });
+    expect(texte).toContain("**Camille Durand EI**, entrepreneur individuel, SIREN 987 654 321");
+    expect(texte).not.toContain("{{");
+    expect(texte).not.toContain("[[");
+  });
+
+  it('refuse une valeur non textuelle, même pour un champ facultatif (seul "" est admis)', () => {
+    expect(() =>
+      remplirTexteAvenant2_8({ ...VALEURS, apporteurSiren: null as unknown as string }),
+    ).toThrow(/Champ d'avenant vide/);
+    expect(() =>
+      remplirTexteAvenant2_8({ ...VALEURS, apporteurEtablissement: null as unknown as string }),
+    ).toThrow(/Champ d'avenant vide/);
+  });
+
+  it("garde tous les autres champs obligatoires", () => {
+    const obligatoires: Array<keyof ValeursAvenant2_8> = [
+      "apporteurPartie",
+      "apporteurStatut",
+      "apporteurSiren",
+      "versionSignee",
+      "dateContresignature",
+      "contratSigneSha256",
+      "apporteurSignataire",
+      "dateAcceptation",
+      "contrat2_8Sha256",
+    ];
+    for (const champ of obligatoires) {
+      expect(() => remplirTexteAvenant2_8({ ...VALEURS, [champ]: "" })).toThrow(
+        /Champ d'avenant vide/,
+      );
+    }
+  });
+
+  it("l'empreinte du modèle est figée : aucun caractère ne doit changer", () => {
+    // SHA-256 du texte RENDU (les \` du source ne sont que des échappements) : c'est
+    // l'empreinte enregistrée avec la proposition, puis vérifiée à l'acceptation.
+    expect(TEXTE_AVENANT_SHA256).toBe(
+      "4c95404ca561be1a190680cf26b5c6b2bde16656c3b702defa8e020254febd14",
     );
   });
 

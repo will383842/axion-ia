@@ -172,7 +172,10 @@ export async function lireAvenantPourLaConsole(
     relancePossible: ligne
       ? ligne.statut === "propose" && relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)
       : false,
-    enregistrable: ligne?.statut === "accepte",
+    // Sans le PDF, l'acceptation ne peut pas être enregistrée : c'est la pièce de preuve
+    // promise à l'article 7, et l'e-mail de notification la joint. Une clé vide vaut absence,
+    // comme dans `enregistrerAcceptationAvenant` (même prédicat des deux côtés).
+    enregistrable: ligne?.statut === "accepte" && Boolean(ligne.pdfCle),
   };
 }
 
@@ -247,6 +250,7 @@ async function envoyerEmailAvenant(
   a: ApporteurAvenantLu,
   gabarit: GabaritAvenant,
   extra: Record<string, unknown> = {},
+  pieces: Array<{ filename: string; r2Key: string; contentType?: string }> = [],
 ) {
   const lien = urlDossier(a.id, a.versionLien);
   const version = versionSignee(a.signatureApporteur);
@@ -266,6 +270,7 @@ async function envoyerEmailAvenant(
     entityType: "ApporteurReseau",
     entityId: a.id,
     payload,
+    ...(pieces.length > 0 ? { attachments: pieces } : {}),
   });
 }
 
@@ -364,11 +369,27 @@ export async function enregistrerAcceptationAvenant(
   const ligne = await avenantActif(apporteurId);
   if (!ligne || ligne.statut !== "accepte")
     return { ok: false, message: "Aucune acceptation à enregistrer." };
+  if (!ligne.pdfCle) {
+    return {
+      ok: false,
+      message:
+        "Le PDF de l'avenant est absent : l'acceptation ne peut pas être enregistrée sans sa pièce de preuve.",
+    };
+  }
   // Article 6 : la date d'effet est le jour de la NOTIFICATION par e-mail. Tant que cet e-mail
   // n'est pas parti, rien n'est enregistré : sinon la date d'effet serait posée sans preuve.
-  const r = await envoyerEmailAvenant(a, "apporteur-avenant-enregistre", {
-    dateEffet: dateEffetEnToutesLettres(maintenant),
-  });
+  const r = await envoyerEmailAvenant(
+    a,
+    "apporteur-avenant-enregistre",
+    { dateEffet: dateEffetEnToutesLettres(maintenant) },
+    [
+      {
+        filename: "avenant-apporteur-2-8.pdf",
+        r2Key: ligne.pdfCle,
+        contentType: "application/pdf",
+      },
+    ],
+  );
   if (r !== "envoye" && r !== "en-validation") {
     return {
       ok: false,

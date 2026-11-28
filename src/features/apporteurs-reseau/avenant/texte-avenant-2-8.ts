@@ -281,6 +281,15 @@ function appliquerConditionnel(texte: string, versionSignee: string): string {
 }
 
 /**
+ * Les seuls champs qui peuvent rester vides : un entrepreneur individuel peut ne pas avoir
+ * d'établissement distinct ni de représentant (il représente lui-même l'entreprise).
+ */
+const CHAMPS_FACULTATIFS: ReadonlySet<string> = new Set([
+  "APPORTEUR_ETABLISSEMENT",
+  "APPORTEUR_REPRESENTANT",
+]);
+
+/**
  * Remplit le modèle pour UN apporteur. Lève si un `{{…}}` reste inconnu : mieux vaut ne rien
  * produire qu'un avenant où figure un champ technique.
  */
@@ -290,7 +299,10 @@ export function remplirTexteAvenant2_8(valeurs: ValeursAvenant2_8): string {
     const champ = CHAMPS[cle];
     if (!champ) throw new Error(`Champ d'avenant inconnu : ${cle}`);
     const valeur = valeurs[champ];
-    if (typeof valeur !== "string" || valeur.length === 0) {
+    if (typeof valeur !== "string") {
+      throw new Error(`Champ d'avenant vide : ${cle}`);
+    }
+    if (valeur.length === 0 && !CHAMPS_FACULTATIFS.has(cle)) {
       throw new Error(`Champ d'avenant vide : ${cle}`);
     }
     return valeur;
