@@ -1,4 +1,4 @@
-// La page d'acceptation de l'avenant 2.8 dans l'espace apporteur (lot S2, #2512).
+// La page d'acceptation de l'avenant 2.8 dans l'espace apporteur (lot S2, PR 2512).
 //
 // `/apporteur/dossier/<apporteurId>/<jeton>/avenant` : même garde de jeton que l'espace.
 //   · lien faux, révoqué, dossier inconnu, retiré, résilié ou non « signé » → 404 neutre ;

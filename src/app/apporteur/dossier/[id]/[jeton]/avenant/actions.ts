@@ -1,5 +1,5 @@
 /**
- * Les actions de la page d'acceptation de l'avenant 2.8 (lot S2, #2512).
+ * Les actions de la page d'acceptation de l'avenant 2.8 (lot S2, PR 2512).
  *
  * Chaque action passe la limite de débit par IP HACHÉE, puis appelle `deciderAvenant`,
  * qui revérifie tout (lien, dossier signé, avenant « propose », cases, empreinte).
