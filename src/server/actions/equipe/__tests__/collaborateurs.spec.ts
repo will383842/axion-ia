@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const m = vi.hoisted(() => ({
   auth: vi.fn(),
   revalidatePath: vi.fn(),
+  remettreLien: vi.fn(),
   tm: {
     findUnique: vi.fn(),
     findFirst: vi.fn(),
@@ -20,6 +21,11 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
+vi.mock("@/server/equipe/retrait/retrait", () => ({
+  effacerDefinitivement: vi.fn(),
+  retirerUnConsentement: vi.fn(),
+  remettreLienRetrait: m.remettreLien,
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamMember: m.tm,
@@ -93,6 +99,7 @@ function connecte(role: string | null) {
 beforeEach(() => {
   vi.clearAllMocks();
   connecte("admin");
+  m.remettreLien.mockResolvedValue({ ok: true });
   m.tm.findFirst.mockResolvedValue(null);
   m.ap.findUnique.mockResolvedValue(null);
   m.tm.create.mockImplementation(async ({ data }: { data: { slug: string } }) => ({
@@ -478,7 +485,7 @@ describe("publier / dépublier", () => {
       }),
     );
     const r = await publierCollaborateur(ID);
-    expect(r).toEqual({ ok: true, slug: "julie" });
+    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "envoye" });
     expect(m.tm.updateMany.mock.calls[0]![0]).toMatchObject({
       where: { id: ID, status: "a_valider" },
       data: { status: "publie", validatedByAdminId: ADMIN, withdrawnAt: null },
@@ -489,6 +496,32 @@ describe("publier / dépublier", () => {
     });
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe");
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/julie");
+  });
+
+  it("publication sans adresse : le statut du lien est remonté à l'interface", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      existant({
+        status: "a_valider",
+        publicationConsentAt: new Date(),
+        consentSource: "questionnaire",
+      }),
+    );
+    m.remettreLien.mockResolvedValue({ ok: false, raison: "sans_email" });
+    const r = await publierCollaborateur(ID);
+    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "sans_email" });
+  });
+
+  it("publication avec envoi du lien en échec : le statut est remonté, pas de succès silencieux", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      existant({
+        status: "a_valider",
+        publicationConsentAt: new Date(),
+        consentSource: "questionnaire",
+      }),
+    );
+    m.remettreLien.mockResolvedValue({ ok: false, raison: "envoi" });
+    const r = await publierCollaborateur(ID);
+    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "echec_envoi" });
   });
 
   it("une fiche retirée exige un NOUVEL accord de publication", async () => {
