@@ -50,9 +50,7 @@ export interface PropositionVue {
   readonly retourArriere: boolean;
 }
 
-export function portsApplicationPrisma(
-  client: PrismaApplication = prisma,
-): PortsApplication {
+export function portsApplicationPrisma(client: PrismaApplication = prisma): PortsApplication {
   return {
     async chargerProposition(id: string): Promise<PropositionRow | null> {
       return client.contenuProposition.findUnique({
@@ -186,9 +184,15 @@ export function portsApplicationPrisma(
       await client.contentTemplate.update({
         where: { id: gabaritId },
         data: {
-          systemPrompt: snapshot.systemPrompt ?? undefined,
-          userPromptTemplate: snapshot.userPromptTemplate ?? undefined,
-          outputSchemaZod: snapshot.outputSchemaZod ?? undefined,
+          // `exactOptionalPropertyTypes` interdit `undefined` dans une mise à jour Prisma :
+          // un champ absent du snapshot n'est pas réécrit (même comportement que `?? undefined`).
+          ...(snapshot.systemPrompt !== null ? { systemPrompt: snapshot.systemPrompt } : {}),
+          ...(snapshot.userPromptTemplate !== null
+            ? { userPromptTemplate: snapshot.userPromptTemplate }
+            : {}),
+          ...(snapshot.outputSchemaZod !== null
+            ? { outputSchemaZod: snapshot.outputSchemaZod }
+            : {}),
           defaultModel: snapshot.defaultModel,
           defaultTemperature: snapshot.defaultTemperature,
           defaultMaxTokens: snapshot.defaultMaxTokens,
@@ -219,10 +223,7 @@ export function appliquerPropositionPrisma(
   return appliquerProposition(id, decidePar, portsApplicationPrisma());
 }
 
-export function refuserPropositionPrisma(
-  id: string,
-  decidePar: string,
-): Promise<ResultatDecision> {
+export function refuserPropositionPrisma(id: string, decidePar: string): Promise<ResultatDecision> {
   return refuserProposition(id, decidePar, portsApplicationPrisma());
 }
 
