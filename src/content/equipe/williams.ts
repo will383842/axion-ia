@@ -412,7 +412,7 @@ export const WILLIAMS_ENTETES = {
   "pour-qui": {
     surTitre: "Pour qui",
     question: "Votre entreprise ressemble-t-elle à l'une de celles que l'équipe accompagne ?",
-    reponse: `L'équipe de ${FOUNDER.fullName} travaille avec des TPE et des PME de tous secteurs, de l'artisan du bâtiment au cabinet comptable. Le point commun n'est pas le métier : c'est une équipe qui perd des heures en ressaisies, devis, relances et comptes rendus, et un dirigeant qui veut récupérer ce temps sans recruter.`,
+    reponse: `L'équipe de ${FOUNDER.fullName} travaille avec des TPE et des PME de tous secteurs, de l'artisan du bâtiment à l'industriel. Le point commun n'est pas le métier : c'est un dirigeant qui veut que l'IA règle ses vrais problèmes, qu'il s'agisse de vendre, de produire, de répondre aux clients, de gérer ou de décider, avec l'équipe qu'il a déjà.`,
   },
   "avant-apres": {
     surTitre: "Avant et après",
