@@ -32,8 +32,9 @@ describe("migration apporteurs_annexes_versionnees", () => {
         !d.endsWith("_porte_qualite_content_intentions") &&
         !d.endsWith("_pilotage_seo_geo_panel") &&
         !d.endsWith("_apporteurs_avenants") &&
+        !d.endsWith("_pilotage_seo_journal") &&
         !d.endsWith("_apporteurs_rotation_rib") &&
-        !d.endsWith("_pilotage_seo_journal"),
+        !d.endsWith("_contenu_rendez_vous_origines"),
     );
     expect(DOSSIER.slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });
