@@ -1,7 +1,7 @@
 "use server";
 
 /**
- * Avenant 2.8 (#2512, lot S3) — les actions de la CONSOLE. Même garde que la contresignature
+ * Avenant 2.8 (lot S3) — les actions de la CONSOLE. Même garde que la contresignature
  * existante : droit « contresigner » (`peutEngager`), jamais une liste de rôles écrite ici.
  * Les règles (éligibilité, J+14, une seule relance, transition `accepte` → `enregistre`) sont
  * refaites côté serveur dans `console.ts` : l'écran ne fait que proposer.
