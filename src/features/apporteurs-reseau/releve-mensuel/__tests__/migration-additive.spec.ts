@@ -77,6 +77,7 @@ describe("la migration du relevé mensuel est additive", () => {
             "_apporteurs_numeros_pieces_reservation",
             "_porte_qualite_content_intentions",
             "_pilotage_seo_geo_panel",
+            "_bing_pages_semaine",
           ].some((s) => d.endsWith(s)),
         ),
     );
