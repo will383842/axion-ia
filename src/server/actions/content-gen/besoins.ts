@@ -30,8 +30,7 @@ export interface EntreeQuestionDirigeant {
 }
 
 export type ResultatQuestionDirigeant =
-  | { readonly ok: true; readonly id: string }
-  | { readonly ok: false; readonly raison: string };
+  { readonly ok: true; readonly id: string } | { readonly ok: false; readonly raison: string };
 
 export async function ajouterQuestionDirigeant(
   entree: EntreeQuestionDirigeant,
