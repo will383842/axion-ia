@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { INTERRUPTEUR_CITATIONS_IA } from "../../chaine/citations-ia";
 import { echeancesDues, fenetreGsc, indexationMesurable } from "../echeances";
 import { construireResultat } from "../resultat";
 import { tacheSuiviResultats } from "../tache";
@@ -131,6 +132,9 @@ function fauxPrisma(
       findUnique: vi.fn().mockResolvedValue({ value: { debut: "2026-10-01T00:00:00.000Z" } }),
       create: vi.fn().mockResolvedValue({}),
     },
+    geoPanelReponse: {
+      findMany: vi.fn().mockResolvedValue([]),
+    },
   };
 }
 
@@ -236,5 +240,67 @@ describe("tacheSuiviResultats", () => {
     p.contenuResultat.create.mockRejectedValue(Object.assign(new Error("dup"), { code: "P2002" }));
     const b = await tacheSuiviResultats({ prisma: p as never, maintenant: () => d("2026-11-09") });
     expect(b).toEqual({ contenus: 1, ecrites: 0, dejaEcrites: 2 });
+  });
+});
+
+describe("citations IA (C13) : lecture seule du panel", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("éteint par défaut : ne lit jamais le panel, citations null", async () => {
+    const p = fauxPrisma();
+    await tacheSuiviResultats({ prisma: p as never, maintenant: () => d("2026-11-09") });
+    expect(p.geoPanelReponse.findMany).not.toHaveBeenCalled();
+    const data = p.contenuResultat.create.mock.calls[0]![0].data;
+    expect(data.citationsIa).toBeNull();
+    expect(data.details.citationsIa).toBeUndefined();
+  });
+
+  it("allumé : une seule lecture, citations, échantillon et intervalle sur chaque ligne", async () => {
+    vi.stubEnv(INTERRUPTEUR_CITATIONS_IA, "true");
+    const p = fauxPrisma();
+    p.geoPanelReponse.findMany.mockResolvedValue([
+      { date: d("2026-11-03"), urlsCitees: ["https://axion-ia.com/fr/blog/mon-article"] },
+      {
+        date: d("2026-11-04"),
+        urlsCitees: ["https://example.fr/x", "https://www.axion-ia.com/fr/blog/mon-article/"],
+      },
+      { date: d("2026-11-05"), urlsCitees: ["https://example.fr/y"] },
+      { date: d("2026-11-06"), urlsCitees: [] },
+    ]);
+    await tacheSuiviResultats({ prisma: p as never, maintenant: () => d("2026-11-09") });
+    expect(p.geoPanelReponse.findMany).toHaveBeenCalledTimes(1);
+    const data = p.contenuResultat.create.mock.calls[0]![0].data;
+    expect(data.citationsIa).toBe(2);
+    expect(data.details.citationsIa).toMatchObject({
+      source: "geo_panel_reponses",
+      echantillon: 4,
+      periode: { debut: "2026-11-01", fin: "2026-11-09" },
+    });
+    expect(data.details.citationsIa.intervalle.bas).toBeGreaterThan(0);
+  });
+
+  it("table absente ou panne : la tâche continue, citations null", async () => {
+    vi.stubEnv(INTERRUPTEUR_CITATIONS_IA, "true");
+    const p = fauxPrisma();
+    p.geoPanelReponse.findMany.mockRejectedValue(
+      Object.assign(new Error("absente"), { code: "P2021" }),
+    );
+    const b = await tacheSuiviResultats({ prisma: p as never, maintenant: () => d("2026-11-09") });
+    expect(b.ecrites).toBe(2);
+    const data = p.contenuResultat.create.mock.calls[0]![0].data;
+    expect(data.citationsIa).toBeNull();
+    expect(data.details.citationsIa).toBeUndefined();
+  });
+
+  it("panel lu sans réponse sur la fenêtre : indisponible, jamais 0", async () => {
+    vi.stubEnv(INTERRUPTEUR_CITATIONS_IA, "true");
+    const p = fauxPrisma();
+    await tacheSuiviResultats({ prisma: p as never, maintenant: () => d("2026-11-09") });
+    const data = p.contenuResultat.create.mock.calls[0]![0].data;
+    expect(data.citationsIa).toBeNull();
+    expect(data.details.citationsIa).toEqual({
+      etat: "indisponible",
+      raison: "Aucune réponse du panel sur la fenêtre de mesure.",
+    });
   });
 });

@@ -165,6 +165,7 @@ export function PorteEntree({
     numero: String(i + 1),
     titre: p.titre,
     texte: p.texte,
+    ...(p.puces ? { puces: p.puces } : {}),
     ...(moments?.[i] ? { moment: moments[i] } : {}),
   }));
   return (

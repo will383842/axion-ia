@@ -61,6 +61,13 @@ vi.mock("@/features/apporteurs-reseau/resiliation", () => ({
 vi.mock("@/components/admin/apporteurs/fiche/RetraitDuReseau", () => ({
   RetraitDuReseau: () => null,
 }));
+// Avenant 2.8 (lot S3) : hors du sujet de ce test, simulés.
+vi.mock("@/components/admin/apporteurs/fiche/BlocAvenant", () => ({
+  BlocAvenant: () => null,
+}));
+vi.mock("@/features/apporteurs-reseau/avenant/console", () => ({
+  lireAvenantPourLaConsole: async () => null,
+}));
 vi.mock("@/features/apporteurs-reseau/retrait", () => ({
   retraitDe: async () => null,
   etatSuppression: async () => null,

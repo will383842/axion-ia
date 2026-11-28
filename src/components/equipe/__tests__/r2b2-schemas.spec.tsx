@@ -7,8 +7,12 @@ import { NOMBRE_VILLES_PHARES, nomsRegions, villesPhares } from "@/lib/equipe/vi
 import { AvantApres, PorteEntree, Rassurance } from "../BlocsTransformation";
 import { MetiersCollaborateur } from "../MetiersCollaborateur";
 import { CitationsTerrain } from "../CitationsTerrain";
-import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
-import { WILLIAMS_SERVICES } from "@/content/equipe/williams";
+import {
+  CONDITION_GARANTIE,
+  DELAI_RAPPORT_JOURS_OUVRES,
+  GARANTIE_PHRASE,
+} from "@/content/journee-ia-commun";
+import { WILLIAMS_JOURNEE_IA, WILLIAMS_SERVICES } from "@/content/equipe/williams";
 import { getVille } from "@/content/villes";
 import { hasVilleCopy, isVilleIndexable } from "@/content/villes/core";
 import { getRegion } from "@/content/regions";
@@ -325,5 +329,83 @@ describe("AvantApres, Rassurance, PorteEntree, MetiersCollaborateur, CitationsTe
     expect(html).not.toMatch(
       new RegExp(["Gre" + "noble", "freelance", "Aucun gain garanti"].join("|"), "i"),
     );
+  });
+});
+
+describe("Journée IA de Williams — contenu réel", () => {
+  const rendreJournee = () =>
+    render(
+      <PorteEntree
+        donnees={WILLIAMS_JOURNEE_IA}
+        moments={WILLIAMS_JOURNEE_IA.moments}
+        chiffres={WILLIAMS_JOURNEE_IA.chiffres}
+      />,
+    );
+
+  it("la garantie et sa condition sont affichées mot pour mot depuis les constantes", () => {
+    const { container } = rendreJournee();
+    expect(container.textContent).toContain(GARANTIE_PHRASE);
+    expect(container.textContent).toContain(CONDITION_GARANTIE);
+  });
+
+  it("le délai du rapport vient de la constante, jamais tapé en dur", () => {
+    const { container } = rendreJournee();
+    expect(container.textContent).toContain(
+      `Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
+    );
+  });
+
+  it("l'étiquette de moment est lisible sur fond clair, sans classe mocha", () => {
+    const { container } = rendreJournee();
+    const etiquettes = Array.from(container.querySelectorAll("ol > li > p")).filter((p) =>
+      WILLIAMS_JOURNEE_IA.moments.some((moment) => moment === p.textContent?.trim()),
+    );
+    expect(etiquettes).toHaveLength(WILLIAMS_JOURNEE_IA.moments.length);
+    for (const etiquette of etiquettes) {
+      const classes = (etiquette.getAttribute("class") ?? "").split(/\s+/);
+      expect(classes.some((c) => c.includes("mocha"))).toBe(false);
+      expect(classes).toContain("text-fg-soft");
+    }
+  });
+
+  it("l'étape 3 reprend les trois éléments du rapport complet", () => {
+    const { container } = rendreJournee();
+    const etape3 = container.querySelectorAll("ol > li")[2]!;
+    const puces = Array.from(etape3.querySelectorAll("ul > li")).map((li) =>
+      (li.textContent ?? "").trim(),
+    );
+    for (const attendu of [
+      "Vos gains chiffrés.",
+      "Les tâches à automatiser classées par rentabilité.",
+      "Votre plan d'action sur 90 jours.",
+    ]) {
+      expect(puces, attendu).toContain(attendu);
+    }
+  });
+
+  it("l'étape 5 laisse le choix de commencer par la mise en place", () => {
+    const { container } = rendreJournee();
+    const etape5 = container.querySelectorAll("ol > li")[4]!;
+    expect(etape5.textContent).toContain("vous pouvez commencer directement par la mise en place");
+    expect(etape5.textContent).not.toContain("nous pouvons commencer");
+  });
+
+  it("« jusqu'à 15 personnes » figure dans l'ol de la frise", () => {
+    const { container } = rendreJournee();
+    const frise = container.querySelector("ol");
+    expect(frise).not.toBeNull();
+    expect(frise!.textContent).toContain("jusqu'à 15 personnes");
+  });
+
+  it("12 mots au plus par puce, sauf la garantie et sa condition", () => {
+    const { container } = rendreJournee();
+    const exemptees = new Set([GARANTIE_PHRASE, CONDITION_GARANTIE]);
+    const puces = Array.from(container.querySelectorAll("ol > li ul > li"));
+    expect(puces.length).toBeGreaterThan(0);
+    for (const puce of puces) {
+      const texte = (puce.textContent ?? "").trim();
+      if (exemptees.has(texte)) continue;
+      expect(texte.split(/\s+/).length, texte).toBeLessThanOrEqual(12);
+    }
   });
 });

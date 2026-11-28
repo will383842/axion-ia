@@ -13,6 +13,7 @@ import { Queue } from "bullmq";
 import {
   FUSEAU_SEO_PILOTAGE,
   PATTERN_CHAINE_SUIVI,
+  PATTERN_PORTE_COHORTES,
   PATTERN_SEO_INGESTION,
   PATTERN_SEO_INSPECTION,
   PATTERN_SEO_ROBOTS_IA,
@@ -62,6 +63,7 @@ import type {
   VisioBalayageJobData,
   SeoPilotageJobData,
   ChaineSuiviJobData,
+  PorteCohortesJobData,
   OpcoSiroImportJobData,
   VisioJobData,
   VisioJobName,
@@ -336,6 +338,23 @@ export const visioBalayageQueue: Queue<VisioBalayageJobData> | null = connection
  */
 export const chaineSuiviQueue: Queue<ChaineSuiviJobData> | null = connection
   ? new Queue<ChaineSuiviJobData>("chaine-suivi", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 50 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/**
+ * Porte qualité — cohortes (Q12) — file `content-cohortes`, une tâche par semaine.
+ * Cron posé TOUJOURS ; l'interrupteur `CONTENT_PORTE_COHORTES` est lu par le worker (éteint :
+ * aucune lecture ni écriture).
+ */
+export const contentCohortesQueue: Queue<PorteCohortesJobData> | null = connection
+  ? new Queue<PorteCohortesJobData>("content-cohortes", {
       connection,
       defaultJobOptions: {
         ...defaultJobOptions,
@@ -1863,6 +1882,22 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         repeat: { pattern: PATTERN_CHAINE_SUIVI, tz: FUSEAU_SEO_PILOTAGE },
         jobId: "chaine-suivi-suivi-resultats-cron",
+      },
+    );
+  }
+
+  // ── Porte qualité Q12 — instantané hebdomadaire des cohortes (lundi 08 h 47 à Paris,
+  // après le suivi de 08 h 17). Le drapeau est lu par le worker, qui sort sans rien faire.
+  if (contentCohortesQueue) {
+    for (const existing of await contentCohortesQueue.getRepeatableJobs()) {
+      await contentCohortesQueue.removeRepeatableByKey(existing.key);
+    }
+    await contentCohortesQueue.add(
+      "instantane",
+      { tick: new Date().toISOString() },
+      {
+        repeat: { pattern: PATTERN_PORTE_COHORTES, tz: FUSEAU_SEO_PILOTAGE },
+        jobId: "content-cohortes-instantane-cron",
       },
     );
   }

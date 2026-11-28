@@ -14,6 +14,8 @@ export interface LigneAvantApres {
 export interface PointTitre {
   titre: string;
   texte: string;
+  /** Compléments en puces, rendus après le texte (ex. garantie et sa condition). */
+  puces?: ReadonlyArray<string>;
 }
 
 export interface LienFiche {
