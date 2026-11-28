@@ -1,5 +1,5 @@
 /**
- * `GET /api/interne/articles-epingles` — le Studio lit la liste des articles du
+ * `GET /api/content-gen/articles-epingles` — le Studio lit la liste des articles du
  * blog publiés et indexables pour fabriquer ses épingles d'articles.
  *
  * Même signature HMAC que les autres adresses `/api/interne/*`
@@ -16,7 +16,7 @@
 import type { NextRequest } from "next/server";
 import { listPublishedArticles, type ArticleSummary } from "@/lib/knowledge/readers";
 import { SITE_URL } from "@/lib/site-url";
-import { articlesPourEpingles } from "@/server/epingles/articles-du-site";
+import { articlesPourEpingles } from "@/server/content-gen/epingles/articles-du-site";
 import { secretsOppositionsReseau } from "@/server/guides-reseau/config";
 import { controlerEntree } from "@/server/videos/entree";
 import { refus, reponseJson } from "@/server/videos/reponse";
@@ -35,7 +35,7 @@ async function lireArticles(): Promise<readonly ArticleSummary[] | null> {
 export async function GET(req: NextRequest): Promise<Response> {
   const entree = await controlerEntree(req, {
     methode: "GET",
-    chemin: "/api/interne/articles-epingles",
+    chemin: "/api/content-gen/articles-epingles",
     drapeau: () => true,
     secrets: () => secretsOppositionsReseau(),
     prefixeDebit: "internal:articles-epingles",

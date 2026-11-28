@@ -1,7 +1,7 @@
 /**
  * ARTICLES POUR LES ÉPINGLES (S1s) : liste pure des articles du blog publiés,
  * indexables et routables sous /blog, lue par le Studio par
- * GET /api/interne/articles-epingles. Aucune image, aucun auteur, aucun
+ * GET /api/content-gen/articles-epingles. Aucune image, aucun auteur, aucun
  * identifiant interne.
  *
  * PUR : ni Prisma, ni Next, ni lecture d'environnement. L'adresse du site est

@@ -1,6 +1,6 @@
 // @vitest-environment node
 //
-// `GET /api/interne/articles-epingles` — secret des guides, signature, nonce,
+// `GET /api/content-gen/articles-epingles` — secret des guides, signature, nonce,
 // expiration, rotation, débit, filtres de lien et forme exacte des épingles.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import crypto from "node:crypto";
@@ -45,7 +45,7 @@ import { SITE_URL } from "@/lib/site-url";
 const SECRET = "g".repeat(40);
 const SECRET_PRECEDENT = "p".repeat(40);
 const SECRET_VIDEOS = "v".repeat(40);
-const CHEMIN = "/api/interne/articles-epingles";
+const CHEMIN = "/api/content-gen/articles-epingles";
 const T0 = 1_800_000_000;
 
 function article(over: {
@@ -348,7 +348,7 @@ describe("l · garde texte", () => {
   it("aucun calcul de HMAC ni secret des vidéos dans les deux sources", () => {
     const route = readFileSync(new URL("./route.ts", import.meta.url), "utf8");
     const articles = readFileSync(
-      new URL("../../../../server/epingles/articles-du-site.ts", import.meta.url),
+      new URL("../../../../server/content-gen/epingles/articles-du-site.ts", import.meta.url),
       "utf8",
     );
 
