@@ -192,10 +192,7 @@
     top: 6.75rem;
     bottom: -3rem;
     width: 4px;
-    background: repeating-linear-gradient(
-      var(--color-terracotta) 0 8px,
-      transparent 8px 16px
-    );
+    background: repeating-linear-gradient(var(--color-terracotta) 0 8px, transparent 8px 16px);
   }
   [data-gabarit="guide"] .etape--derniere::before {
     display: none;
