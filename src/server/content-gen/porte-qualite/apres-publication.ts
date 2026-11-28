@@ -10,11 +10,7 @@
  * Toutes les E/S sont injectées : le module reste pur et testable sans base.
  */
 
-import {
-  signalementsElagage,
-  type SignalementElagage,
-  type PagePublieeElagage,
-} from "./elagage";
+import { signalementsElagage, type SignalementElagage, type PagePublieeElagage } from "./elagage";
 import {
   evaluerLiensEntrants,
   evaluerMaillageApresPublication,
@@ -66,8 +62,7 @@ export interface BilanApresPublication {
   readonly nonEvalues: number;
 }
 
-const CLE_SUIVI = (url: string, echeance: EcheanceSuivi): string =>
-  `suivi-${echeance}:${url}`;
+const CLE_SUIVI = (url: string, echeance: EcheanceSuivi): string => `suivi-${echeance}:${url}`;
 const CLE_MAILLAGE = (url: string): string => `maillage-j7:${url}`;
 
 function pageElagage(contenu: ContenuPublieSuivi, impressions90j: number): PagePublieeElagage {
