@@ -166,7 +166,6 @@ export function PorteEntree({
     titre: p.titre,
     texte: p.texte,
     ...(p.puces ? { puces: p.puces } : {}),
-    ...(p.miseEnAvant ? { miseEnAvant: true } : {}),
     ...(moments?.[i] ? { moment: moments[i] } : {}),
   }));
   return (
@@ -183,13 +182,11 @@ export function PorteEntree({
     >
       <FriseEtapes etapes={etapes} ton="creme" />
       {chiffres && chiffres.length > 0 ? (
-        <dl className="mt-10 grid max-w-4xl gap-4 sm:grid-cols-3">
+        <dl className="mt-10 grid max-w-3xl gap-6 sm:grid-cols-3">
           {chiffres.map((c) => (
-            <div key={c.libelle} className="border-border bg-bg rounded-2xl border p-5">
-              <dt className="text-terracotta-deep font-serif text-4xl leading-none font-semibold">
-                {c.valeur}
-              </dt>
-              <dd className="text-fg-soft mt-2 text-sm leading-snug">{c.libelle}</dd>
+            <div key={c.libelle}>
+              <dt className="text-terracotta-deep font-serif text-3xl">{c.valeur}</dt>
+              <dd className="text-fg-soft mt-1 text-base">{c.libelle}</dd>
             </div>
           ))}
         </dl>
