@@ -197,10 +197,16 @@ describe("GabaritComparatif", () => {
     expect(h).toContain('id="tableau-recapitulatif-2"');
   });
 
-  it("une seule région nommée par le titre du tableau (pas de région imbriquée)", () => {
+  it("une seule région nommée par le titre du tableau remonté (pas de région imbriquée)", () => {
     const h = rendre(props());
-    expect(h.match(/role="region"/g)).toHaveLength(1);
+    // Les autres tableaux du corps reçoivent leur propre enveloppe (`envelopperTableaux`, G1) :
+    // seule la région du tableau remonté nous concerne, et elle ne contient aucune autre région.
+    expect(h.match(/aria-labelledby="tableau-recapitulatif-titre"/g)).toHaveLength(1);
     expect(h).toMatch(/role="region" tabindex="0" aria-labelledby="tableau-recapitulatif-titre"/);
+    const debut = h.indexOf('aria-labelledby="tableau-recapitulatif-titre"');
+    const fin = h.indexOf("</table>", debut);
+    expect(h.slice(debut, fin)).not.toContain("table-scroll");
+    expect(h.match(/<table/g)).toHaveLength(2);
   });
 
   it("la phrase de neutralité s'en tient à ce que le gabarit sait : aucune offre classée, aucun éditeur", () => {
