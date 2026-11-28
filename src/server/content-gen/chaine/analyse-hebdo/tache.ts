@@ -139,8 +139,7 @@ export async function tacheAnalyseHebdo(deps: DepsAnalyseHebdo): Promise<IssueAn
     }),
   ]);
 
-  const matiere =
-    besoins.length + briefs.length + refus.length + couts.length + resultats.length;
+  const matiere = besoins.length + briefs.length + refus.length + couts.length + resultats.length;
   if (matiere === 0) return { issue: "vide", semaine };
 
   const idsJobs = [...new Set(couts.flatMap((c) => (c.jobId ? [c.jobId] : [])))];
