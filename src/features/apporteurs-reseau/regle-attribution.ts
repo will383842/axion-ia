@@ -51,7 +51,19 @@ export function versionNormalisee(version: unknown): string | null {
 }
 
 /**
+ * 00:00, heure de Paris (heure d'été/hiver comprise), du jour calendaire de `d` à Paris.
+ * `finDuNiemeJourParis(d, 0)` rend 23:59:59.999 du jour PRÉCÉDENT : une milliseconde plus tard
+ * est le début du jour de `d`, sans jamais supposer un décalage fixe avec UTC.
+ */
+function debutDuJourParis(d: Date): Date {
+  return new Date(finDuNiemeJourParis(d, 0).getTime() + 1);
+}
+
+/**
  * Un avenant ENREGISTRÉ (statut `enregistre`, `enregistreAt` lisible) : sa date d'effet.
+ * L'article 6 de l'avenant la fixe au JOUR de la notification, et non à l'instant : c'est
+ * 00:00, heure de Paris, du jour de `enregistreAt` (heure d'été/hiver comprise). Une déclaration
+ * du même jour, mais antérieure à l'heure d'enregistrement, est donc bien couverte.
  * `null` pour tout le reste (absent, autre statut, date absente ou illisible).
  */
 export function dateEffetAvenant(avenant: unknown): Date | null {
@@ -60,7 +72,7 @@ export function dateEffetAvenant(avenant: unknown): Date | null {
   if ((avenant as { statut?: unknown }).statut !== "enregistre") return null;
   if (!Object.hasOwn(avenant, "enregistreAt")) return null;
   const at = (avenant as { enregistreAt?: unknown }).enregistreAt;
-  return at instanceof Date && Number.isFinite(at.getTime()) ? at : null;
+  return at instanceof Date && Number.isFinite(at.getTime()) ? debutDuJourParis(at) : null;
 }
 
 /** `versionCible` d'un avenant enregistré (propriété propre) ; `undefined` sinon. */
@@ -128,7 +140,9 @@ export function versionAuMoins(signature: unknown, min: string, avenant?: unknow
 /**
  * La règle d'un apporteur : par rendez-vous seulement si l'interrupteur est allumé ET son contrat
  * ≥ 2.8. Un avenant 2.8 enregistré y mène aussi, mais seulement pour une déclaration reçue à sa
- * date d'effet (`recueAt`) ou après (art. 13.5) : avant, l'ancienne règle demeure.
+ * date d'effet (`recueAt`) ou après (art. 13.5) : avant, l'ancienne règle demeure. Sur le chemin
+ * de l'avenant enregistré, `recueAt` est donc OBLIGATOIRE : sans lui, lève une erreur (on ne peut
+ * pas situer la déclaration par rapport à la date d'effet).
  */
 export function regleDe(
   signature: unknown,
@@ -139,7 +153,12 @@ export function regleDe(
   if (actif !== true) return null;
   if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) return "rendez_vous";
   const effet = dateEffetAvenant(avenant);
-  if (effet === null || (recueAt && recueAt.getTime() < effet.getTime())) return null;
+  if (effet === null) return null;
+  if (!(recueAt instanceof Date) || !Number.isFinite(recueAt.getTime()))
+    throw new Error(
+      "regleDe : `recueAt` est obligatoire pour un avenant enregistré (la règle se situe par rapport à sa date d'effet).",
+    );
+  if (recueAt.getTime() < effet.getTime()) return null;
   return versionAtteint(versionCibleAvenant(avenant), VERSION_REGLE_RENDEZ_VOUS)
     ? "rendez_vous"
     : null;

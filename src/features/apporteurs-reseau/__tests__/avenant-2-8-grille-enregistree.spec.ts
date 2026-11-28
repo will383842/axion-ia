@@ -177,19 +177,33 @@ describe("grille d'une ligne : avenant 2.8 ENREGISTRÉ lu en base", () => {
 
   it("art. 13.5 : déclaration ANTÉRIEURE à la date d'effet → la grille signée (v2) reste", async () => {
     etat.avenants.push(enregistre());
-    etat.recueAt = new Date(E.getTime() - 1);
+    // 14/12/2026, 23:59:59.999 heure de Paris : avant le début du jour de l'effet.
+    etat.recueAt = new Date("2026-12-14T22:59:59.999Z");
     expect((await grille()).grille).toBe("v2");
+  });
+
+  it("déclaration le jour de l'enregistrement, avant son heure → grille v3", async () => {
+    etat.avenants.push(enregistre());
+    // 15/12/2026, 10:00 heure de Paris, avant l'enregistrement de 11:00 : l'effet est à 00:00.
+    etat.recueAt = new Date("2026-12-15T09:00:00Z");
+    expect((await grille()).grille).toBe("v3");
   });
 
   it("déclaration à la date d'effet (borne incluse) → grille v3", async () => {
     etat.avenants.push(enregistre());
-    etat.recueAt = new Date(E);
+    etat.recueAt = new Date("2026-12-14T23:00:00Z"); // 15/12/2026, 00:00 heure de Paris
     expect((await grille()).grille).toBe("v3");
   });
 
   it("art. 13.5 : commande signée AVANT la date d'effet → la grille signée (v2) reste", async () => {
     etat.avenants.push(enregistre());
-    etat.emiseAt = new Date(E.getTime() - 1);
+    etat.emiseAt = new Date("2026-12-14T22:59:59.999Z");
     expect((await grille()).grille).toBe("v2");
+  });
+
+  it("commande signée le jour de l'enregistrement, avant son heure → grille v3", async () => {
+    etat.avenants.push(enregistre());
+    etat.emiseAt = new Date("2026-12-15T09:00:00Z");
+    expect((await grille()).grille).toBe("v3");
   });
 });

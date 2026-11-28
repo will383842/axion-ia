@@ -53,6 +53,7 @@ import {
   ajouterMois,
   commandeCouverte,
   finDeProtection,
+  grilleDeLaCommande,
 } from "../regles";
 
 const SAISIE = new Date("2026-03-10T09:30:00.000Z");
@@ -182,8 +183,9 @@ describe("avenant 2.8 enregistré : lecture de l'avenant (lot S5)", () => {
     expect(EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE).toContain(TEXTE_CONTRAT_SHA256);
   });
 
-  it("dateEffetAvenant : enregistré et lisible → la date ; sinon null", () => {
-    expect(dateEffetAvenant(AVENANT)).toEqual(new Date("2026-11-01T09:00:00Z"));
+  it("dateEffetAvenant : enregistré et lisible → 00:00 heure de Paris du jour ; sinon null", () => {
+    // 1er novembre 2026, 09:00Z = 10:00 à Paris (CET) : l'effet est le début du jour Paris.
+    expect(dateEffetAvenant(AVENANT)).toEqual(new Date("2026-10-31T23:00:00.000Z"));
     for (const a of [
       null,
       undefined,
@@ -239,16 +241,97 @@ describe("avenant 2.8 enregistré : lecture de l'avenant (lot S5)", () => {
     expect(texteSigneContientClauseBascule({ texte: "autre" })).toBe(false);
   });
 
-  it("regleDe lit l'avenant seulement à partir de sa date d'effet", () => {
-    const effet = new Date("2026-11-01T09:00:00Z");
+  it("regleDe lit l'avenant seulement à partir de sa date d'effet (00:00 Paris)", () => {
+    const effet = new Date("2026-10-31T23:00:00.000Z"); // 1er nov. 2026, 00:00 à Paris
     expect(regleDe({ version: "2.6" }, true, AVENANT, new Date("2026-11-02T00:00:00Z"))).toBe(
       "rendez_vous",
     );
-    expect(regleDe({ version: "2.6" }, true, AVENANT, new Date("2026-10-31T23:59:59Z"))).toBeNull();
-    // Sans date transmise : l'avenant enregistré suffit.
-    expect(regleDe({ version: "2.6" }, true, AVENANT)).toBe("rendez_vous");
+    expect(regleDe({ version: "2.6" }, true, AVENANT, effet)).toBe("rendez_vous");
+    expect(
+      regleDe({ version: "2.6" }, true, AVENANT, new Date("2026-10-31T22:59:59.999Z")),
+    ).toBeNull();
     expect(regleDe({ version: "2.6" }, true, undefined)).toBeNull();
     expect(regleDe({ version: "2.6" }, false, AVENANT, effet)).toBeNull();
+  });
+
+  it("regleDe : un avenant enregistré sans recueAt lève une erreur claire", () => {
+    expect(() => regleDe({ version: "2.6" }, true, AVENANT)).toThrow(/recueAt/);
+  });
+});
+
+describe("date d'effet de l'avenant : début du jour de Paris (S5-E1)", () => {
+  const avenantEnregistreLe = (enregistreAt: Date) => ({
+    statut: "enregistre",
+    enregistreAt,
+    versionCible: "2.8",
+    texteAvenant: TEXTE_AVENANT_2_8,
+    texteContratSha256: TEXTE_CONTRAT_SHA256,
+  });
+
+  // 15/12/2026, 15:00 heure de Paris (CET, UTC+1) = 14:00Z.
+  const ENREGISTRE = new Date("2026-12-15T14:00:00.000Z");
+  // L'effet est le début du jour de Paris : 15/12/2026, 00:00 = 14/12/2026, 23:00Z.
+  const EFFET = new Date("2026-12-14T23:00:00.000Z");
+
+  it("l'effet est 00:00 heure de Paris du jour, pas l'instant d'enregistrement", () => {
+    expect(dateEffetAvenant(avenantEnregistreLe(ENREGISTRE))).toEqual(EFFET);
+  });
+
+  it("déclaration le 14/12 à 23:59 (Paris) → règle 2.6 et grille v2", () => {
+    const avenant = avenantEnregistreLe(ENREGISTRE);
+    const recueAt = new Date("2026-12-14T22:59:59.999Z"); // 14/12, 23:59:59.999 à Paris
+    expect(regleDe({ version: "2.6" }, true, avenant, recueAt)).toBeNull();
+    expect(
+      grilleDeLaCommande({
+        signature: { version: "2.6" },
+        declareeAt: recueAt,
+        commandeSigneeAt: recueAt,
+        avenant28EffetAt: dateEffetAvenant(avenant),
+      }),
+    ).toBe("v2");
+  });
+
+  it("déclaration le 15/12 à 00:00, avant l'enregistrement de 15:00 → rendez-vous et grille v3", () => {
+    const avenant = avenantEnregistreLe(ENREGISTRE);
+    const recueAt = new Date("2026-12-14T23:00:00.000Z"); // 15/12, 00:00 à Paris
+    expect(regleDe({ version: "2.6" }, true, avenant, recueAt)).toBe("rendez_vous");
+    expect(
+      grilleDeLaCommande({
+        signature: { version: "2.6" },
+        declareeAt: recueAt,
+        commandeSigneeAt: recueAt,
+        avenant28EffetAt: dateEffetAvenant(avenant),
+      }),
+    ).toBe("v3");
+  });
+
+  it("même borne pour la commande : 14/12 23:59 Paris → v2, 15/12 00:00 Paris → v3", () => {
+    const avenant = avenantEnregistreLe(ENREGISTRE);
+    const effet = dateEffetAvenant(avenant);
+    const veille = new Date("2026-12-14T22:59:59.999Z");
+    const apres = new Date("2026-12-20T10:00:00.000Z");
+    expect(
+      grilleDeLaCommande({
+        signature: { version: "2.6" },
+        declareeAt: apres,
+        commandeSigneeAt: veille,
+        avenant28EffetAt: effet,
+      }),
+    ).toBe("v2");
+    expect(
+      grilleDeLaCommande({
+        signature: { version: "2.6" },
+        declareeAt: effet,
+        commandeSigneeAt: effet,
+        avenant28EffetAt: effet,
+      }),
+    ).toBe("v3");
+  });
+
+  it("heure d'été : enregistrement le 29/03/2027 à 10:00 Paris → effet le 28/03/2027 à 22:00Z", () => {
+    // 29/03/2027, 10:00 heure de Paris (CEST, UTC+2) = 08:00Z.
+    const avenant = avenantEnregistreLe(new Date("2027-03-29T08:00:00.000Z"));
+    expect(dateEffetAvenant(avenant)).toEqual(new Date("2027-03-28T22:00:00.000Z"));
   });
 });
 
