@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// PR K (2464) : en archive (résilié, payé), toute écriture est refusée côté serveur.
+// Contrat résilié, argent encore en jeu : le mode restreint n'ouvre QUE le dépôt des
+// attestations de vigilance. Toute autre écriture est refusée côté serveur.
 vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => ({
@@ -34,32 +35,47 @@ import { peutLireSesPieces } from "@/features/apporteurs-reseau/acces-pieces";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const JETON = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCdE";
-const ARCHIVE = {
+const RESTREINT = {
   id: ID,
   statut: "resilie" as const,
   restreint: true as const,
-  archive: true as const,
   pieces: [],
 };
 
-function depot(type: string): FormData {
+function depot(type: string, champsEnPlus: Record<string, unknown> = {}): FormData {
   const fichier = new File([new Uint8Array([37, 80, 68, 70])], "p.pdf", {
     type: "application/pdf",
   });
   Object.defineProperty(fichier, "arrayBuffer", {
     value: async () => new Uint8Array([37, 80, 68, 70]).buffer,
   });
-  const champs: Record<string, unknown> = { id: ID, jeton: JETON, type, fichier };
+  const champs: Record<string, unknown> = {
+    id: ID,
+    jeton: JETON,
+    type,
+    fichier,
+    ...champsEnPlus,
+  };
   return { get: (k: string) => champs[k] ?? null, getAll: () => [] } as unknown as FormData;
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
-  h.lireDossierParLien.mockResolvedValue(ARCHIVE);
+  h.lireDossierParLien.mockResolvedValue(RESTREINT);
+  h.deposerPiece.mockResolvedValue({ ok: true, message: "Reçu." });
 });
 
-describe("archive : aucune écriture", () => {
-  it.each(["vigilance", "immatriculation", "rib", "identite", "rc_pro"])(
+describe("mode restreint : les attestations seulement", () => {
+  it.each(["vigilance", "immatriculation"])("dépôt de « %s » : accepté", async (t) => {
+    const aujourdHui = new Date().toISOString().slice(0, 10);
+    const r = await deposerPieceAction(
+      depot(t, t === "vigilance" ? { dateDelivrance: aujourdHui } : {}),
+    );
+    expect(r.ok).toBe(true);
+    expect(h.deposerPiece).toHaveBeenCalled();
+  });
+
+  it.each(["rib", "identite", "rc_pro"])(
     "dépôt de « %s » : refusé, rien n'est écrit",
     async (t) => {
       expect((await deposerPieceAction(depot(t))).ok).toBe(false);
@@ -87,6 +103,6 @@ describe("archive : aucune écriture", () => {
     ]) {
       expect(readFileSync(base + f, "utf8"), f).toMatch(/dossier\.restreint|d\.restreint/);
     }
-    expect(peutLireSesPieces(ARCHIVE)).toBe(true); // la lecture reste ouverte, seule elle
+    expect(peutLireSesPieces(RESTREINT)).toBe(true); // la lecture de ses pièces reste ouverte
   });
 });

@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Décision écrite du dirigeant (27/11) : le lien de l'espace est COUPÉ à la prise d'effet de la
-// résiliation — l'accès « archive » du résilié payé (PR 2508) est retiré : plus aucune lecture
-// via l'ancien lien. Rien n'est supprimé : les données restent en base, visibles en console.
-// (Le nom du fichier date de la règle d'avant.)
+// résiliation — plus aucune lecture via l'ancien jeton. Seul le mode restreint (de l'argent est
+// encore dû) garde le dépôt des attestations. Rien n'est supprimé : les données restent en base,
+// visibles en console. (Le nom du fichier date de la règle d'avant.)
 vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => ({
@@ -69,15 +69,24 @@ beforeEach(() => {
 });
 
 describe("accès aux pièces d'un résilié (lien coupé à la prise d'effet)", () => {
-  it("résilié sans argent en jeu → null : plus aucune lecture via l'ancien lien (archive retirée)", async () => {
+  it("prise d'effet de la résiliation (versionLien incrémenté) : l'ancien jeton ne lit plus rien", async () => {
+    const signe = { ...LIGNE, statut: "signe", versionLien: 1 };
+    h.findUnique.mockResolvedValue(signe);
+    const ancienJeton = jetonDossier(ID, 1)!;
+    expect(await lireDossierParLien(ID, ancienJeton)).not.toBeNull();
+    // Prise d'effet : statut et versionLien changent dans la même écriture.
+    h.findUnique.mockResolvedValue({ ...signe, statut: "resilie", versionLien: 2 });
+    expect(await lireDossierParLien(ID, ancienJeton)).toBeNull();
+  });
+
+  it("résilié sans argent en jeu → null : plus aucune lecture via l'ancien lien", async () => {
     expect(await lireDossierParLien(ID, jetonDossier(ID, 3)!)).toBeNull();
   });
 
-  it("résilié, argent en jeu → restreint (garde : dépôt des attestations seulement), jamais d'archive", async () => {
+  it("résilié, argent en jeu → restreint (garde : dépôt des attestations seulement)", async () => {
     h.argentEnJeu.mockResolvedValue(true);
     const vue = await lireDossierParLien(ID, jetonDossier(ID, 3)!);
     expect(vue!.restreint).toBe(true);
-    expect(vue!.archive).toBeUndefined();
     expect(peutLireSesPieces(vue!)).toBe(true);
   });
 
@@ -88,18 +97,17 @@ describe("accès aux pièces d'un résilié (lien coupé à la prise d'effet)", 
   it("garde pur : signé libre oui ; signé restreint (retiré) non ; autres statuts non", () => {
     expect(peutLireSesPieces({ statut: "signe" })).toBe(true);
     expect(peutLireSesPieces({ statut: "signe", restreint: true })).toBe(false);
-    expect(peutLireSesPieces({ statut: "resilie", restreint: true, archive: true })).toBe(true);
+    expect(peutLireSesPieces({ statut: "resilie", restreint: true })).toBe(true);
     for (const s of ["dossier_en_cours", "a_completer", "a_verifier", "refuse"] as const)
       expect(peutLireSesPieces({ statut: s })).toBe(false);
   });
 });
 
-describe("routes en archive", () => {
-  const ARCHIVE = {
+describe("routes en lecture d'un résilié", () => {
+  const LECTURE = {
     id: ID,
     statut: "resilie",
     restreint: true,
-    archive: true,
     aContratSigne: true,
   };
 
@@ -123,7 +131,7 @@ describe("routes en archive", () => {
     vi.doMock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash" }));
     vi.doMock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
     process.env.APPORTEUR_MES_COMMISSIONS_ENABLED = "true";
-    h.lireDossierParLien.mockResolvedValue(ARCHIVE);
+    h.lireDossierParLien.mockResolvedValue(LECTURE);
     h.numeroDePiece.mockImplementation(async (_i: string, n: string) =>
       n.endsWith("0014") ? n : null,
     );

@@ -203,13 +203,6 @@ export interface DossierVue {
    * dossier sont refusés (page ET actions).
    */
   restreint?: true;
-  /**
-   * Mode « archive » (résilié payé sans argent en jeu), introduit par PR 2508 puis RETIRÉ
-   * (décision écrite du dirigeant, 27/11 : le lien de l'espace est coupé à la fin du contrat).
-   * `lireDossierParLien` ne le pose plus ; le champ subsiste pour les routes et pages qui le
-   * lisent encore.
-   */
-  archive?: true;
   id: string;
   statut: ApporteurReseauStatut;
   versionLien: number;
@@ -324,8 +317,8 @@ export async function lireDossierParLien(
   }
   // Résilié (lot L1b, B1 bis) : toujours restreint (aucune écriture). Le lien de l'espace est
   // révoqué à la prise d'effet (décision écrite du dirigeant, 27/11) : l'ancien jeton ne valide
-  // déjà plus — cette branche n'est qu'une garde. Plus d'accès « archive » (PR 2508 retirée) :
-  // sans argent en jeu, page neutre. Rien n'est effacé : tout reste en base, lisible en console.
+  // déjà plus — cette branche n'est qu'une garde. Sans argent en jeu, page neutre. Rien n'est
+  // effacé : tout reste en base, lisible en console.
   if (a.statut === "resilie") {
     if (!(await argentEnJeu(id))) return null;
     const vue = await lireDossier(id);
