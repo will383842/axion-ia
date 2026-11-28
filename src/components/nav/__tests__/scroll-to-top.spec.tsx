@@ -72,4 +72,29 @@ describe("ScrollToTop", () => {
 
     expect(scrollToSpy).not.toHaveBeenCalled();
   });
+
+  it("popstate SANS changement de pathname, puis clic normal → la remontée a bien lieu", () => {
+    const scrollToSpy = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const { rerender } = render(<ScrollToTop />);
+
+    // Retour entre deux ancres de la même page : popstate, pathname inchangé.
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    rerender(<ScrollToTop />);
+    expect(scrollToSpy).not.toHaveBeenCalled();
+
+    // Clic normal sur un lien vers une autre page.
+    document.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    usePathnameMock.mockReturnValue("/fr/contact");
+    rerender(<ScrollToTop />);
+
+    expect(scrollToSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("nouveau rendu sur le même pathname (mode strict, query string) → scrollTo non appelé", () => {
+    const scrollToSpy = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const { rerender } = render(<ScrollToTop />);
+    rerender(<ScrollToTop />);
+    rerender(<ScrollToTop />);
+    expect(scrollToSpy).not.toHaveBeenCalled();
+  });
 });
