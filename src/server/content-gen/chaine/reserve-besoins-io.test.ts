@@ -6,6 +6,7 @@ import {
   enregistrerBesoins,
   lireRequetesSearchConsole,
   type DependancesAlimenterReserve,
+  type PrismaReserveBesoins,
   type PrismaSearchConsole,
 } from "./reserve-besoins-io";
 import { ligneDepuisQuestionDirigeant } from "./reserve-besoins";
@@ -46,8 +47,9 @@ function prismaFake(
   return p;
 }
 
-const typePrisma = (p: ReturnType<typeof prismaFake>) =>
-  p as unknown as PrismaSearchConsole;
+const typePrisma = (p: ReturnType<typeof prismaFake>) => p as unknown as PrismaSearchConsole;
+
+const typeReserve = (p: ReturnType<typeof prismaFake>) => p as unknown as PrismaReserveBesoins;
 
 describe("composerRequetesSearchConsole", () => {
   it("garde les requêtes sans clic ou en positions 8-30, au-dessus du plancher d'impressions", () => {
@@ -126,7 +128,9 @@ describe("lireRequetesSearchConsole : l'ingestion du pilotage est la seule condi
 describe("enregistrerBesoins", () => {
   it("écrit une ligne nouvelle et rend son identifiant", async () => {
     const p = prismaFake();
-    const r = await enregistrerBesoins(p, [ligne("Comment automatiser les notes de frais ?")]);
+    const r = await enregistrerBesoins(typeReserve(p), [
+      ligne("Comment automatiser les notes de frais ?"),
+    ]);
     expect(r).toMatchObject({ inseres: 1, ids: ["besoin-1"], ignorees: [] });
     expect(p.contenuBesoin.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
@@ -140,7 +144,9 @@ describe("enregistrerBesoins", () => {
 
   it("ne duplique pas une question déjà présente", async () => {
     const p = prismaFake({ existantes: ["comment automatiser les notes de frais"] });
-    const r = await enregistrerBesoins(p, [ligne("Comment automatiser les notes de frais ?")]);
+    const r = await enregistrerBesoins(typeReserve(p), [
+      ligne("Comment automatiser les notes de frais ?"),
+    ]);
     expect(r.inseres).toBe(0);
     expect(p.contenuBesoin.create).not.toHaveBeenCalled();
     expect(r.ignorees[0]?.raison).toBe("doublon");
@@ -148,7 +154,11 @@ describe("enregistrerBesoins", () => {
 
   it("ne fait rien sans ligne", async () => {
     const p = prismaFake();
-    expect(await enregistrerBesoins(p, [])).toEqual({ inseres: 0, ids: [], ignorees: [] });
+    expect(await enregistrerBesoins(typeReserve(p), [])).toEqual({
+      inseres: 0,
+      ids: [],
+      ignorees: [],
+    });
     expect(p.contenuBesoin.findMany).not.toHaveBeenCalled();
   });
 });
