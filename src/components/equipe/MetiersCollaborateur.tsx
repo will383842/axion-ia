@@ -1,26 +1,19 @@
-import {
-  ArrowRight,
-  Compass,
-  GraduationCap,
-  Sparkles,
-  Workflow,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { createElement } from "react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { ContenuFiche } from "@/lib/equipe";
 import { SectionFiche, HALO_TERRACOTTA } from "./visuels/SectionFiche";
 import type { EnteteProp } from "./BlocsTransformation";
+import { iconeConnue, iconeDe } from "./visuels/icones";
 
-/** Icônes des services, par clé (`icone`) ; à défaut, l'ordre des cartes. */
-const ICONES_SERVICES: Record<string, LucideIcon> = {
-  "mise-en-place": Wrench,
-  automatisation: Workflow,
-  formation: GraduationCap,
-  coaching: Compass,
-  transformation: Sparkles,
-};
-const ORDRE: ReadonlyArray<LucideIcon> = [Sparkles, Wrench, Workflow, GraduationCap, Compass];
+/** Repli des services : l'ordre des cartes décide quand `icone` est absente ou inconnue. */
+const ORDRE_CLES: ReadonlyArray<string> = [
+  "transformation",
+  "mise-en-place",
+  "automatisation",
+  "formation",
+  "coaching",
+];
 
 type Service = NonNullable<ContenuFiche["services"]>["items"][number] & {
   icone?: string;
@@ -36,9 +29,8 @@ function Pictogramme({
   rang: number;
   className: string;
 }) {
-  const Icone =
-    (service.icone ? ICONES_SERVICES[service.icone] : undefined) ?? ORDRE[rang % ORDRE.length]!;
-  return <Icone aria-hidden="true" className={className} />;
+  const cle = iconeConnue(service.icone) ? service.icone : ORDRE_CLES[rang % ORDRE_CLES.length];
+  return createElement(iconeDe(cle), { "aria-hidden": "true", className });
 }
 
 function Liens({ liens, clair }: { liens: Service["liens"]; clair?: boolean }) {
