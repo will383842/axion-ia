@@ -38,7 +38,11 @@ import type {
   LienFiche,
   ReponseDirecte,
 } from "@/lib/equipe/contenu";
-import { CONDITION_GARANTIE, GARANTIE_PHRASE, RAPPORT_COMPLET } from "@/content/journee-ia-commun";
+import {
+  CONDITION_GARANTIE,
+  DELAI_RAPPORT_JOURS_OUVRES,
+  GARANTIE_PHRASE,
+} from "@/content/journee-ia-commun";
 
 /**
  * Date de dernière révision ÉDITORIALE de la fiche — `dateModified` du
@@ -240,17 +244,25 @@ export const WILLIAMS_JOURNEE_IA = {
     },
     {
       titre: "Ensuite : vous avez vos chiffres.",
-      // Le délai exact vient de RAPPORT_COMPLET (art. 47.1 c des CGV).
-      texte: RAPPORT_COMPLET,
+      // Le délai exact vient de l'art. 47.1 (c) des CGV, jamais retapé.
+      texte: "",
+      puces: [
+        `Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
+        "Vos gains chiffrés.",
+        "Les tâches à automatiser classées par rentabilité.",
+        "Votre plan d'action sur 90 jours.",
+      ],
     },
     {
       titre: "Le risque est pour nous.",
-      texte: `${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`,
+      // La garantie et sa condition sont affichées mot pour mot : jamais retapées.
+      texte: "",
+      puces: [GARANTIE_PHRASE, CONDITION_GARANTIE],
     },
     {
       titre: "Ensuite, vous choisissez.",
       texte:
-        "Vous repartez avec votre plan, ou nous le mettons en place pour vous. La journée n'oblige jamais à acheter la suite, et elle n'est pas obligatoire : si vous savez déjà où vous perdez du temps, nous pouvons commencer directement par la mise en place.",
+        "Vous repartez avec votre plan, ou nous le mettons en place pour vous. La journée n'oblige jamais à acheter la suite, et elle n'est pas obligatoire : si vous savez déjà où vous perdez du temps, vous pouvez commencer directement par la mise en place.",
     },
   ],
   bouton: "Réserver mon Diagnostic IA de 45 minutes",
@@ -412,7 +424,7 @@ export const WILLIAMS_ENTETES = {
   "pour-qui": {
     surTitre: "Pour qui",
     question: "Votre entreprise ressemble-t-elle à l'une de celles que l'équipe accompagne ?",
-    reponse: `L'équipe de ${FOUNDER.fullName} travaille avec des TPE et des PME de tous secteurs, de l'artisan du bâtiment au cabinet comptable. Le point commun n'est pas le métier : c'est une équipe qui perd des heures en ressaisies, devis, relances et comptes rendus, et un dirigeant qui veut récupérer ce temps sans recruter.`,
+    reponse: `L'équipe de ${FOUNDER.fullName} travaille avec des TPE et des PME de tous secteurs, de l'artisan du bâtiment à l'industriel. Le point commun n'est pas le métier : c'est un dirigeant qui veut que l'IA règle ses vrais problèmes, qu'il s'agisse de vendre, de produire, de répondre aux clients, de gérer ou de décider, avec l'équipe qu'il a déjà.`,
   },
   "avant-apres": {
     surTitre: "Avant et après",

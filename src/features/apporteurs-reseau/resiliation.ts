@@ -29,7 +29,6 @@ import { prisma } from "@/lib/prisma";
 
 import { jourParis } from "./autofacture-donnees";
 import { envoyer } from "./envois";
-import { urlDossier } from "./jeton";
 import { euros, ajouterMois } from "./regles";
 import { lireReservations, tableAbsente } from "./reservation-presentation";
 import { argentEnJeu } from "./retrait";
@@ -235,7 +234,11 @@ export async function executerResiliation(
   if (!a) return { ok: false, message: "Apporteur introuvable." };
   if (!(STATUTS_RESILIABLES as readonly string[]).includes(a.statut))
     return { ok: false, message: "Seul un contrat signé peut être résilié." };
-  // PR K : le lien n'est JAMAIS révoqué à la prise d'effet (mode restreint ou archive en lecture).
+  // Décision écrite du dirigeant (27/11) : à la PRISE D'EFFET, le lien de l'espace est COUPÉ,
+  // par le mécanisme commun de révocation (`versionLien` incrémentée dans la même écriture
+  // conditionnelle : l'ancien jeton cesse aussitôt de valider). Jamais à la notification :
+  // pendant le préavis, l'apporteur présente encore des entreprises depuis son espace.
+  // (PR 2508 l'avait laissé vivant, avec un mode « archive » en lecture : retiré aussi.)
 
   // Lues AVANT la transaction (tolérant à la table absente : une erreur dans une transaction Postgres
   // l'aurait annulée). Aucune ligne : rien à ramener.
@@ -254,6 +257,7 @@ export async function executerResiliation(
         data: {
           statut: "resilie",
           resilieAt: effetLe,
+          versionLien: { increment: 1 },
         },
       });
       if (r.count !== 1) return null;
@@ -303,7 +307,7 @@ export async function executerResiliation(
   await envoyerEmailPriseEffet(apporteurId, effetLe, maintenant);
   return {
     ok: true,
-    message: `Contrat résilié : ${termine} attribution(s) terminée(s), rappels coupés. Les commissions acquises restent à verser : elles sont facturées comme les autres.`,
+    message: `Contrat résilié : ${termine} attribution(s) terminée(s), lien de l'espace révoqué, rappels coupés. Les commissions acquises restent à verser : elles sont facturées comme les autres.`,
   };
 }
 
@@ -320,12 +324,13 @@ export async function envoyerEmailPriseEffet(
   try {
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
-      select: { prenom: true, email: true, versionLien: true },
+      select: { prenom: true, email: true },
     });
     if (!a) return "non-envoye";
     const argent = await argentEnJeu(apporteurId);
     const destinataire = decryptPii(a.email) ?? "";
-    const lien = argent ? urlDossier(apporteurId, a.versionLien) : null;
+    // Le lien est révoqué à la prise d'effet : aucun lien dans la charge, même avec de l'argent
+    // en jeu (le versement ne dépend pas du lien ; le gabarit annonce la fin de l'accès).
     if (!destinataire) return "non-envoye";
     const r = await envoyer({
       gabarit: "apporteur-resiliation-effective",
@@ -334,7 +339,6 @@ export async function envoyerEmailPriseEffet(
         prenom: decryptPii(a.prenom) ?? "",
         effetLe: jourLong(effetLe),
         argentEnJeu: argent,
-        ...(lien ? { lien } : {}),
       },
       entityType: "ApporteurReseau",
       entityId: apporteurId,
