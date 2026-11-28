@@ -64,7 +64,13 @@ describe("propositions de l'analyste (C15)", () => {
 
   it("refuse plus de deux propositions", () => {
     const r = validerPropositions(
-      { propositions: [proposition(), proposition({ role: "expert" }), proposition({ role: "editeur" })] },
+      {
+        propositions: [
+          proposition(),
+          proposition({ role: "expert" }),
+          proposition({ role: "editeur" }),
+        ],
+      },
       dossier(),
     );
     expect(r).toEqual({ ok: false, raison: "Plus de 2 propositions" });
@@ -73,10 +79,7 @@ describe("propositions de l'analyste (C15)", () => {
   it("refuse deux changements de prompt pour le même rôle", () => {
     const r = validerPropositions(
       {
-        propositions: [
-          proposition(),
-          proposition({ gabaritSlug: "guide-pilier-v1" }),
-        ],
+        propositions: [proposition(), proposition({ gabaritSlug: "guide-pilier-v1" })],
       },
       dossier(),
     );
@@ -106,7 +109,12 @@ describe("propositions de l'analyste (C15)", () => {
     const r = validerPropositions(
       {
         propositions: [
-          proposition({ type: "regle-abandon", role: undefined, gabaritSlug: undefined, changement: "Relever le plafond de coût à 5 $." }),
+          proposition({
+            type: "regle-abandon",
+            role: undefined,
+            gabaritSlug: undefined,
+            changement: "Relever le plafond de coût à 5 $.",
+          }),
         ],
       },
       dossier(),
@@ -120,7 +128,12 @@ describe("propositions de l'analyste (C15)", () => {
     const r = validerPropositions(
       {
         propositions: [
-          proposition({ type: "regle-abandon", role: undefined, gabaritSlug: undefined, changement: "Baisser le seuil de la porte qualité à 70." }),
+          proposition({
+            type: "regle-abandon",
+            role: undefined,
+            gabaritSlug: undefined,
+            changement: "Baisser le seuil de la porte qualité à 70.",
+          }),
         ],
       },
       dossier(),
@@ -134,7 +147,12 @@ describe("propositions de l'analyste (C15)", () => {
     const r = validerPropositions(
       {
         propositions: [
-          proposition({ type: "brief", role: "strateg", gabaritSlug: undefined, changement: "Supprimer la règle de marque sur les témoignages." }),
+          proposition({
+            type: "brief",
+            role: "strateg",
+            gabaritSlug: undefined,
+            changement: "Supprimer la règle de marque sur les témoignages.",
+          }),
         ],
       },
       dossier(),
