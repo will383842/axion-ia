@@ -24,6 +24,8 @@ const h = vi.hoisted(() => ({
   apporteur: {} as Record<string, unknown>,
   commissions: [] as Array<Record<string, unknown>>,
   journal: [] as Array<Record<string, unknown>>,
+  demandesVigilance: [] as Array<[string, string]>,
+  erreurTransaction: null as { code?: string } | null,
 }));
 
 const primeDefaut = () => ({
@@ -76,9 +78,12 @@ const remettreAZero = () => {
     siren: "123456789",
     signatureApporteur: { version: "2.8" },
     signeParSocieteAt: new Date("2026-12-01T00:00:00Z"),
+    resilieAt: null,
   };
   h.commissions = [];
   h.journal = [];
+  h.demandesVigilance = [];
+  h.erreurTransaction = null;
 };
 
 vi.mock("@/auth", () => ({
@@ -91,7 +96,13 @@ vi.mock("../annuaire", () => ({
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: vi.fn(async () => h.siret) }));
 vi.mock("../challenge-constat", () => ({ recompterPrime: vi.fn(async () => h.recompte) }));
-vi.mock("../commissions", () => ({ statutApresVigilance: vi.fn(async () => h.vigilance) }));
+vi.mock("../commissions", () => ({
+  statutApresVigilance: vi.fn(async () => h.vigilance),
+  demanderVigilance: vi.fn(async (apporteurId: string, variante: string) => {
+    h.demandesVigilance.push([apporteurId, variante]);
+    return "envoye";
+  }),
+}));
 vi.mock("@/lib/prisma", () => {
   const make = () => ({
     challengePrime: {
@@ -152,7 +163,10 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       ...prisma,
-      $transaction: async (cb: (tx: unknown) => Promise<unknown>) => cb(make()),
+      $transaction: async (cb: (tx: unknown) => Promise<unknown>) => {
+        if (h.erreurTransaction) throw h.erreurTransaction;
+        return cb(make());
+      },
     },
   };
 });
@@ -225,6 +239,76 @@ describe("validerPrime : un clic, une commission", () => {
     const r = await validerPrime(PRIME);
     expect(r).toMatchObject({ ok: false, code: "role" });
     expect(h.commissions).toHaveLength(0);
+  });
+
+  it.each([
+    ["le jour d'atteinte", "2026-12-15T00:00:00Z"],
+    ["la veille de l'atteinte", "2026-12-14T00:00:00Z"],
+  ])("contrat résilié %s → refus, rien n'est écrit", async (_cas, resilieAt) => {
+    h.apporteur["resilieAt"] = new Date(resilieAt);
+    const r = await validerPrime(PRIME);
+    expect(r).toMatchObject({ ok: false, code: "contrat" });
+    expect(h.prime["statut"]).toBe("a_valider");
+    expect(h.commissions).toHaveLength(0);
+    expect(h.journal).toHaveLength(0);
+  });
+
+  it("contrat résilié APRÈS le jour d'atteinte → la prime reste due", async () => {
+    h.apporteur["resilieAt"] = new Date("2026-12-16T00:00:00Z");
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.commissions).toHaveLength(1);
+  });
+
+  it("challenge non publié (archivé) → refus, rien n'est écrit", async () => {
+    h.challenge["statut"] = "archive";
+    const r = await validerPrime(PRIME);
+    expect(r).toMatchObject({ ok: false, code: "inconnu" });
+    expect(h.prime["statut"]).toBe("a_valider");
+    expect(h.commissions).toHaveLength(0);
+    expect(h.journal).toHaveLength(0);
+  });
+
+  it("seuil de vigilance franchi : la commission attend et les pièces sont demandées après la transaction", async () => {
+    h.vigilance = { statut: "en_attente_vigilance", demander: true };
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.commissions[0]).toMatchObject({ statut: "en_attente_vigilance" });
+    expect(h.demandesVigilance).toEqual([[APP, "premiere"]]);
+  });
+
+  it("pas de demande de vigilance quand le seuil n'est pas franchi", async () => {
+    h.vigilance = { statut: "due", demander: false };
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.demandesVigilance).toHaveLength(0);
+  });
+
+  it("aucune demande de vigilance si la validation échoue avant la transaction", async () => {
+    h.vigilance = { statut: "en_attente_vigilance", demander: true };
+    h.recompte = { nbJournees: 9, atteintLe: null, preuves: [] };
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "sous_seuil" });
+    expect(h.demandesVigilance).toHaveLength(0);
+  });
+
+  it("journal d'audit : montant, commission et apporteur sont tracés", async () => {
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.journal).toHaveLength(1);
+    expect(h.journal[0]).toMatchObject({
+      action: "challenge_prime.validee",
+      targetId: PRIME,
+      changes: {
+        statut: "validee",
+        challengeId: CH,
+        apporteurId: APP,
+        commissionId: "comm-1",
+        montantCents: 200_000,
+        nbJournees: 10,
+      },
+    });
+  });
+
+  it("course sérialisable (P2034) : le second clic reçoit « déjà décidée », pas « technique »", async () => {
+    h.erreurTransaction = { code: "P2034" };
+    const r = await validerPrime(PRIME);
+    expect(r).toMatchObject({ ok: false, code: "deja_decidee" });
   });
 });
 

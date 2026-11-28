@@ -8,8 +8,9 @@
 // la commission sont écrites dans UNE transaction sérialisable : deux clics ne créent qu'une
 // commission. L'autofacture part au passage horaire suivant, le relevé mensuel la reprend (H).
 //
-// Aucun e-mail, aucun message à un apporteur ne part d'ici. Chaque geste est tracé au journal d'audit,
-// sans jamais bloquer le geste.
+// Seule la demande de pièces de vigilance peut partir d'ici, APRÈS la transaction réussie, quand le
+// seuil de vigilance est franchi : c'est ce que font les autres créations de commission. Chaque geste
+// est tracé au journal d'audit, sans jamais bloquer le geste.
 
 "use server";
 
@@ -23,9 +24,10 @@ import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
+import { jourParis } from "./autofacture-donnees";
 import { recompterPrime } from "./challenge-constat";
 import { seuilAtteint } from "./challenge-regles";
-import { statutApresVigilance } from "./commissions";
+import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
 import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
 import { ACTIVITE_PRIME_CHALLENGE, PREFIXE_PALIER_CHALLENGE } from "./prime-challenge";
@@ -33,7 +35,7 @@ import { versionContratSignee } from "./regles";
 import { siretDe } from "./siret-apporteur";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const JOUR_MS = 86_400_000;
+const MESSAGE_DEJA_DECIDEE = "prime déjà décidée (double clic)";
 
 export type CodeErreurPrime =
   | "eteint"
@@ -93,10 +95,29 @@ async function sessionPrime(): Promise<Session> {
   return { ok: true, adminId: session.user.id };
 }
 
-/** Le contrat est conclu (contresigné) au plus tard le jour d'atteinte du seuil. */
-function contratEnCoursLe(signeParSocieteAt: Date | null, atteintLe: Date): boolean {
+/**
+ * Le contrat est conclu (contresigné) au plus tard le jour d'atteinte du seuil, et il n'a pas été
+ * résilié au plus tard ce même jour. Comparaison en jours de Paris : `atteintLe` est stocké à minuit
+ * UTC, une contresignature du lendemain à 00 h 30 (Paris) reste donc refusée.
+ */
+function contratEnCoursLe(
+  signeParSocieteAt: Date | null,
+  resilieAt: Date | null,
+  atteintLe: Date,
+): boolean {
   if (!signeParSocieteAt) return false;
-  return signeParSocieteAt.getTime() < atteintLe.getTime() + JOUR_MS;
+  const jourAtteint = jourParis(atteintLe);
+  if (jourParis(signeParSocieteAt) > jourAtteint) return false;
+  if (resilieAt && jourParis(resilieAt) <= jourAtteint) return false;
+  return true;
+}
+
+/** Une collision de sérialisation ou d'unicité signifie qu'un autre clic a déjà décidé. */
+function estDejaDecidee(err: unknown): boolean {
+  if (err instanceof Error && err.message === MESSAGE_DEJA_DECIDEE) return true;
+  if (!err || typeof err !== "object") return false;
+  const code = (err as { code?: unknown }).code;
+  return code === "P2002" || code === "P2034";
 }
 
 async function tracer(
@@ -115,8 +136,9 @@ async function tracer(
         changes: changes as object,
       },
     });
-  } catch {
-    // La trace ne doit jamais faire échouer le geste.
+  } catch (err) {
+    // La trace ne doit jamais faire échouer le geste, mais son échec doit être visible.
+    Sentry.captureException(err, { tags: { action: "apporteurs-prime-audit" } });
   }
 }
 
@@ -137,15 +159,23 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
     const challenge = await prisma.challengeApporteur.findUnique({
       where: { id: prime.challengeId },
     });
-    if (!challenge) return refus("inconnu");
+    // Le constat ne traite que les challenges publiés : un challenge archivé (arrêté) ne paie plus.
+    if (!challenge || challenge.statut !== "publie") return refus("inconnu");
 
     const apporteur = await prisma.apporteurReseau.findUnique({
       where: { id: prime.apporteurId },
-      select: { id: true, siren: true, signatureApporteur: true, signeParSocieteAt: true },
+      select: {
+        id: true,
+        siren: true,
+        signatureApporteur: true,
+        signeParSocieteAt: true,
+        resilieAt: true,
+      },
     });
     if (!apporteur) return refus("inconnu");
 
-    if (!contratEnCoursLe(apporteur.signeParSocieteAt, prime.atteintLe)) return refus("contrat");
+    if (!contratEnCoursLe(apporteur.signeParSocieteAt, apporteur.resilieAt, prime.atteintLe))
+      return refus("contrat");
 
     // Registre, lu au clic SANS cache : l'établissement (SIRET) s'il existe, sinon l'entreprise (SIREN).
     const siret = await siretDe(prime.apporteurId);
@@ -189,10 +219,10 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
     const maintenant = new Date();
 
     const ecrit = await prisma.$transaction(
-      async (tx) => {
+      async (tx): Promise<{ commissionId: string } | null> => {
         // Relue SOUS VERROU : un second clic arrivé entre-temps ne crée rien.
         const relue = await tx.challengePrime.findUnique({ where: { id } });
-        if (!relue || relue.statut !== "a_valider") return false;
+        if (!relue || relue.statut !== "a_valider") return null;
         const commission = await tx.commissionApporteur.create({
           data: {
             apporteurId: prime.apporteurId,
@@ -219,15 +249,34 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
             commissionId: commission.id,
           },
         });
-        if (maj.count !== 1) throw new Error("prime déjà décidée (double clic)");
-        return true;
+        if (maj.count !== 1) throw new Error(MESSAGE_DEJA_DECIDEE);
+        return { commissionId: commission.id };
       },
       { isolationLevel: "Serializable" },
     );
     if (!ecrit) return refus("deja_decidee");
-    await tracer("challenge_prime.validee", id, s.adminId, { statut: "validee" });
+    await tracer("challenge_prime.validee", id, s.adminId, {
+      statut: "validee",
+      challengeId: challenge.id,
+      apporteurId: prime.apporteurId,
+      commissionId: ecrit.commissionId,
+      montantCents: challenge.primeHtCents,
+      nbJournees: recompte.nbJournees,
+      atteintLe: prime.atteintLe.toISOString(),
+      statutVigilance: vigilance.statut,
+    });
+    // Après la transaction, comme les autres créations de commission : le franchissement du seuil
+    // de vigilance déclenche la demande de pièces. Son échec ne remet pas en cause l'écriture.
+    if (vigilance.demander) {
+      try {
+        await demanderVigilance(prime.apporteurId, "premiere");
+      } catch (err) {
+        Sentry.captureException(err, { tags: { action: "apporteurs-prime-vigilance" } });
+      }
+    }
     return { ok: true };
   } catch (err) {
+    if (estDejaDecidee(err)) return refus("deja_decidee");
     Sentry.captureException(err, { tags: { action: "apporteurs-prime-valider" } });
     return refus("technique");
   }
