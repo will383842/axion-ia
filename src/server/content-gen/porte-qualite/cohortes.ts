@@ -207,22 +207,17 @@ export function calculerImpressions(
 
 /** Moyenne arrondie à une décimale ; aucune note valide = `null` (indisponible), jamais 0. */
 export function moyenneNotes(notes: ReadonlyArray<number | null>): number | null {
-  const valides = notes.filter(
-    (n): n is number => typeof n === "number" && Number.isFinite(n),
-  );
+  const valides = notes.filter((n): n is number => typeof n === "number" && Number.isFinite(n));
   if (valides.length === 0) return null;
   const somme = valides.reduce((s, n) => s + n, 0);
   return Math.round((somme / valides.length) * 10) / 10;
 }
 
 /** Nombre de verdicts décorés d'un approbateur. Table illisible (`null`) = indisponible. */
-export function compterDerogations(
-  verdicts: ReadonlyArray<VerdictCohorte> | null,
-): number | null {
+export function compterDerogations(verdicts: ReadonlyArray<VerdictCohorte> | null): number | null {
   if (verdicts === null) return null;
-  return verdicts.filter(
-    (v) => typeof v.decidePar === "string" && v.decidePar.trim() !== "",
-  ).length;
+  return verdicts.filter((v) => typeof v.decidePar === "string" && v.decidePar.trim() !== "")
+    .length;
 }
 
 // ── Instantané complet ───────────────────────────────────────────────────────────────────
@@ -328,9 +323,7 @@ export interface VueCohortes {
   readonly lignes: Source<ReadonlyArray<CohorteAffichee>>;
 }
 
-export function construireVueCohortes(
-  lignes: Source<ReadonlyArray<LigneCohorteLue>>,
-): VueCohortes {
+export function construireVueCohortes(lignes: Source<ReadonlyArray<LigneCohorteLue>>): VueCohortes {
   if (lignes.etat === "indisponible") return { lignes };
   return { lignes: { etat: "ok", valeur: lignes.valeur.map(lireCohorte) } };
 }
