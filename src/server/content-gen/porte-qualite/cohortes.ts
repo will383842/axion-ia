@@ -17,7 +17,7 @@ import type { Source } from "./types";
 
 /** Interrupteur du worker, ÉTEINT par défaut : seul `"true"` EXACT l'allume. */
 export const DRAPEAU_COHORTES = "CONTENT_PORTE_COHORTES";
-/** Interrupteur maître de la porte (Q10) : allumé, il allume aussi les cohortes (Q12 en dépend). */
+/** Interrupteur maître de la porte (Q10) : il n'allume PAS les cohortes, qui ont leur drapeau. */
 export const DRAPEAU_PORTE_QUALITE = "CONTENT_PORTE_QUALITE";
 
 /** Horizons d'indexation de l'écran (§ 12.2). */
@@ -39,7 +39,7 @@ const JOUR_MS = 86_400_000;
 
 /** L'environnement est TOUJOURS passé par l'appelant : ce module n'a aucune E/S. */
 export function cohortesActives(env: Readonly<Record<string, string | undefined>>): boolean {
-  return env[DRAPEAU_COHORTES] === "true" || env[DRAPEAU_PORTE_QUALITE] === "true";
+  return env[DRAPEAU_COHORTES] === "true";
 }
 
 export const jourUtc = (d: Date): Date =>
@@ -110,11 +110,13 @@ const inspectionPass = (verdict: string | null): boolean =>
   typeof verdict === "string" && verdict.toUpperCase() === "PASS";
 
 /**
- * État d'indexation d'un contenu à un horizon :
- * - `true` : une inspection PASS existe au plus tard à l'échéance (+ tolérance) ;
- * - `false` : l'inspection la plus récente près de l'échéance n'est PAS un PASS ;
- * - `null` : échéance non atteinte, aucune inspection, ou inspection non-PASS trop ancienne
- *   pour affirmer un NON. Un `null` rend l'horizon entier « indisponible ».
+ * État d'indexation d'un contenu à un horizon. On retient la DERNIÈRE inspection du contenu
+ * au plus tard à l'échéance + 2 jours (les inspections postérieures ne parlent pas pour elle) :
+ * - `true` : cette dernière inspection est un PASS ;
+ * - `false` : ce n'est pas un PASS, mais elle se situe à ±2 jours de l'échéance ;
+ * - `null` : échéance non atteinte, aucune inspection dans la fenêtre, ou dernière inspection
+ *   non-PASS trop éloignée de l'échéance pour affirmer un NON. Un `null` rend l'horizon entier
+ *   « indisponible ».
  */
 function statutIndexation(
   contenu: ContenuCohorte,
@@ -213,9 +215,12 @@ export function moyenneNotes(notes: ReadonlyArray<number | null>): number | null
   return Math.round((somme / valides.length) * 10) / 10;
 }
 
-/** Nombre de verdicts décorés d'un approbateur. Table illisible (`null`) = indisponible. */
+/**
+ * Nombre de verdicts décorés d'un approbateur. Table illisible (`null`) ou aucun verdict
+ * (aucun contenu de la cohorte n'a été jugé) = indisponible, jamais 0.
+ */
 export function compterDerogations(verdicts: ReadonlyArray<VerdictCohorte> | null): number | null {
-  if (verdicts === null) return null;
+  if (verdicts === null || verdicts.length === 0) return null;
   return verdicts.filter((v) => typeof v.decidePar === "string" && v.decidePar.trim() !== "")
     .length;
 }
@@ -232,7 +237,10 @@ export interface EntreeInstantaneCohorte {
   readonly joursGsc: ReadonlyArray<JourGscCohorte> | null;
   /** Tous les jours de la fenêtre d'impressions ont été collectés (`gsc_import_runs`). */
   readonly fenetreGscComplete: boolean;
-  /** `null` = table des verdicts absente ou illisible : notes et dérogations indisponibles. */
+  /**
+   * `null` = table des verdicts absente ou illisible : notes et dérogations indisponibles.
+   * Un tableau vide (aucun contenu jugé) rend lui aussi les dérogations indisponibles.
+   */
   readonly verdicts: ReadonlyArray<VerdictCohorte> | null;
 }
 

@@ -30,6 +30,15 @@ describe("worker des cohortes de la porte qualité", () => {
     }
   });
 
+  it("CONTENT_PORTE_QUALITE seul n'allume pas les cohortes", async () => {
+    vi.stubEnv("CONTENT_PORTE_COHORTES", "");
+    vi.stubEnv("CONTENT_PORTE_QUALITE", "true");
+    expect(await runContentCohortesJob({ data: {} })).toEqual({
+      issue: "saute",
+      motif: "interrupteur_eteint",
+    });
+  });
+
   it("sous l'URL stub du build : rien ne part", async () => {
     vi.stubEnv("CONTENT_PORTE_COHORTES", "true");
     vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
