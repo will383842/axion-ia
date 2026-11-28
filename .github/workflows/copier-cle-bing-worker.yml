@@ -23,8 +23,7 @@ name: Coolify — copie unique de la clé Bing vers le worker (manuel)
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: copier-cle-bing-worker
@@ -74,47 +73,67 @@ jobs:
           printf 'Authorization: Bearer %s\n' "$COOLIFY_API_TOKEN" > "$entete"
 
           # Un secret posé par `… | gh secret set` peut porter un retour à la ligne
-          # final ou un BOM UTF-8 en tête : on les retire, rien d'autre.
+          # final ou un BOM UTF-8 en tête : on coupe au premier retour à la ligne et
+          # on retire le BOM (une clé d'API tient sur une seule ligne).
           valeur="${BING_WMT_API_KEY%%[$'\r\n']*}"
           valeur="${valeur#$'\xEF\xBB\xBF'}"
           [ -n "$valeur" ] || { echo "::error::secret BING_WMT_API_KEY vide après nettoyage"; exit 1; }
           echo "::add-mask::$valeur"
 
           # 1. Lister les variables du worker (réponse jamais affichée).
+          #    Une réponse qui n'est pas un tableau fait échouer proprement.
+          compter='if type == "array" then [.[] | select(.key == $k and ((.is_preview // false) == false))] | length else error("réponse inattendue") end'
           code=$(curl -sS -m 20 -o "$reponse" -w '%{http_code}' \
-            -H @"$entete" -H 'Accept: application/json' "$URL_ENVS")
+            -H @"$entete" -H 'Accept: application/json' "$URL_ENVS") || code=000
           echo "Lecture des variables du worker : HTTP $code"
           [ "$code" = "200" ] || { echo "::error::lecture refusée ($code)"; exit 1; }
-          existe=$(jq --arg k "$CLE" \
-            '[.[] | select(.key == $k and .is_preview == false)] | length' "$reponse")
+          existe=$(jq --arg k "$CLE" "$compter" "$reponse") \
+            || { echo "::error::réponse de lecture inattendue"; exit 1; }
           echo "Déjà présente (hors preview) : $([ "$existe" -gt 0 ] && echo oui || echo non)"
 
-          # 2. Corps construit par jq dans un fichier privé : la valeur ne passe
-          #    jamais par la ligne de commande.
-          # ⚠️ Pas de `is_build_time` : l'API Coolify le rejette (422 « field not
-          #    allowed », mesuré le 2026-09-02). Sans lui, la variable est d'exécution.
-          jq -n --arg k "$CLE" --arg v "$valeur" \
-            '{key: $k, value: $v, is_preview: false, is_literal: true}' > "$corps"
+          # 2. Corps construit par jq, valeur lue dans l'ENVIRONNEMENT (env.VALEUR) :
+          #    ni `--arg` ni argument de processus, donc rien dans /proc/<pid>/cmdline.
+          #    Le corps va dans un fichier privé, envoyé par `--data-binary @fichier`.
+          export VALEUR="$valeur"
+          charge() { # $1 = true : demander explicitement « exécution seulement »
+            jq -n --arg k "$CLE" --argjson ext "$1" '{
+              key: $k, value: env.VALEUR, is_preview: false, is_literal: true
+            } + (if $ext then {is_buildtime: false, is_runtime: true} else {} end)' > "$corps"
+          }
+          ecrire() { # $1 = true/false → affiche le code HTTP (jamais le corps)
+            local c
+            charge "$1"
+            c=$(curl -sS -m 20 -o "$reponse" -w '%{http_code}' -X "$methode" \
+              -H @"$entete" -H 'Content-Type: application/json' \
+              --data-binary @"$corps" "$URL_ENVS") || c=000
+            echo "$c"
+          }
 
           if [ "$existe" -gt 0 ]; then methode=PATCH; else methode=POST; fi
           echo "Méthode : $methode"
 
-          code=$(curl -sS -m 20 -o "$reponse" -w '%{http_code}' -X "$methode" \
-            -H @"$entete" -H 'Content-Type: application/json' \
-            --data @"$corps" "$URL_ENVS")
+          # Variable d'EXÉCUTION seulement (jamais en ARG de build). Si cette version de
+          # l'API refuse ces champs (422), nouvel essai sans eux, comme
+          # coolify-poser-secret-empreinte-iban.yml.
+          code=$(ecrire true)
           echo "Écriture : HTTP $code"   # le corps de la réponse n'est JAMAIS affiché
+          if [ "$code" = "422" ]; then
+            echo "::warning::champs build/exécution refusés (422), nouvel essai sans eux. Vérifier dans Coolify que « Build Variable » est DÉCOCHÉE avant le prochain déploiement du worker"
+            code=$(ecrire false)
+            echo "Écriture (sans champs) : HTTP $code"
+          fi
           case "$code" in
             200 | 201) ;;
             *) echo "::error::écriture refusée (HTTP $code)"; exit 1 ;;
           esac
 
-          # 3. Seconde lecture : la clé existe-t-elle ? (présence seulement)
+          # 3. Seconde lecture : la clé existe-t-elle ? (présence seulement, sans valeur)
           code=$(curl -sS -m 20 -o "$reponse" -w '%{http_code}' \
-            -H @"$entete" -H 'Accept: application/json' "$URL_ENVS")
+            -H @"$entete" -H 'Accept: application/json' "$URL_ENVS") || code=000
           echo "Relecture : HTTP $code"
           [ "$code" = "200" ] || { echo "::error::relecture refusée ($code)"; exit 1; }
-          present=$(jq --arg k "$CLE" \
-            '[.[] | select(.key == $k and .is_preview == false)] | length' "$reponse")
+          present=$(jq --arg k "$CLE" "$compter" "$reponse") \
+            || { echo "::error::réponse de relecture inattendue"; exit 1; }
           if [ "$present" -ge 1 ]; then
             echo "clé présente : oui"
           else
