@@ -90,8 +90,7 @@ const PRESTATIONS: ReadonlyArray<Prestation> = [
     slug: "blog-coaching-1-to-1",
     labelFr: libelleCategorieBlog("blog-coaching-1-to-1", "Coaching IA"),
     labelEn: "AI coaching",
-    descriptionFr:
-      "Un dirigeant ou un collaborateur suivi en tête-à-tête pour s’approprier l’IA.",
+    descriptionFr: "Un dirigeant ou un collaborateur suivi en tête-à-tête pour s’approprier l’IA.",
     descriptionEn: "A leader or team member supported one-to-one to make AI their own.",
     serviceHref: "/un-a-un",
     serviceLabelFr: "Découvrir la prestation Coaching IA",
@@ -103,8 +102,7 @@ const PRESTATIONS: ReadonlyArray<Prestation> = [
     labelEn: "AI websites",
     descriptionFr:
       "Un site web qui s’appuie sur l’IA : contenus, recherche, conversion et maintenance.",
-    descriptionEn:
-      "A website powered by AI: content, search, conversion and maintenance.",
+    descriptionEn: "A website powered by AI: content, search, conversion and maintenance.",
     serviceHref: "/sites-web-augmentes",
     serviceLabelFr: "Découvrir la prestation Sites web IA",
     serviceLabelEn: "Discover the AI website service",
@@ -147,12 +145,7 @@ interface ItemListInput {
 }
 
 /** `ItemList` aligné sur l'ordre d'affichage réel de la page courante. */
-export function buildHubItemListJsonLd({
-  locale,
-  page,
-  posts,
-  pageSize = 20,
-}: ItemListInput) {
+export function buildHubItemListJsonLd({ locale, page, posts, pageSize = 20 }: ItemListInput) {
   const isFr = locale === "fr";
   const offset = (page - 1) * pageSize;
   return {
@@ -195,7 +188,11 @@ export function BlogListingContent({
 }: BlogListingContentProps) {
   const isFr = locale === "fr";
   const isFirstPage = page === 1;
-  const h1 = isFirstPage ? (isFr ? HUB_H1_FR : HUB_H1_EN) : `${isFr ? HUB_H1_FR : HUB_H1_EN}, page ${page}`;
+  const h1 = isFirstPage
+    ? isFr
+      ? HUB_H1_FR
+      : HUB_H1_EN
+    : `${isFr ? HUB_H1_FR : HUB_H1_EN}, page ${page}`;
   const intro = isFirstPage
     ? isFr
       ? HUB_INTRO_FR
@@ -266,22 +263,20 @@ export function BlogListingContent({
             <p className="text-terracotta m-0 mb-3 text-[13px] font-semibold tracking-[0.02em]">
               Blog
             </p>
-            <h1 className="text-fg m-0 max-w-[28ch] text-balance font-serif text-[clamp(2.25rem,1.6rem+2.6vw,3.5rem)] leading-[1.1] font-medium tracking-[-0.015em]">
+            <h1 className="text-fg m-0 max-w-[28ch] font-serif text-[clamp(2.25rem,1.6rem+2.6vw,3.5rem)] leading-[1.1] font-medium tracking-[-0.015em] text-balance">
               {h1}
             </h1>
             <p
               id="axion-direct-answer"
               data-speakable
-              className="text-fg-soft mt-5 m-0 max-w-[66ch] text-[18px] leading-[1.62] lg:text-[20px] lg:leading-[1.6]"
+              className="text-fg-soft m-0 mt-5 max-w-[66ch] text-[18px] leading-[1.62] lg:text-[20px] lg:leading-[1.6]"
             >
               {intro}
             </p>
             {isFirstPage && latestUpdate ? (
-              <p className="text-fg-muted mt-3 m-0 text-[14px]">
+              <p className="text-fg-muted m-0 mt-3 text-[14px]">
                 {isFr ? "Mis à jour le " : "Updated "}
-                <time dateTime={latestUpdate}>
-                  {formaterDateAffichee(latestUpdate, locale)}
-                </time>
+                <time dateTime={latestUpdate}>{formaterDateAffichee(latestUpdate, locale)}</time>
               </p>
             ) : null}
 
@@ -315,7 +310,10 @@ export function BlogListingContent({
               </div>
             </form>
 
-            <nav aria-label={isFr ? "Filtrer par prestation" : "Filter by service"} className="mt-5">
+            <nav
+              aria-label={isFr ? "Filtrer par prestation" : "Filter by service"}
+              className="mt-5"
+            >
               <ul className="flex flex-wrap gap-2">
                 <li>
                   <Link
@@ -329,7 +327,9 @@ export function BlogListingContent({
                 {PRESTATIONS.map((prestation) => (
                   <li key={prestation.slug}>
                     <Link
-                      href={`/${isFr ? "blog/categorie" : "blog/category"}/${prestation.slug}` as never}
+                      href={
+                        `/${isFr ? "blog/categorie" : "blog/category"}/${prestation.slug}` as never
+                      }
                       className="border-border-strong bg-paper text-fg hover:border-terracotta hover:text-terracotta-deep inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-semibold transition-colors"
                     >
                       {isFr ? prestation.labelFr : prestation.labelEn}
@@ -432,21 +432,21 @@ export function BlogListingContent({
                   <div
                     key={prestation.slug}
                     className={cn(
-                      index === 0
-                        ? "mt-0 border-t-0 pt-0"
-                        : "border-border mt-10 border-t pt-10",
+                      index === 0 ? "mt-0 border-t-0 pt-0" : "border-border mt-10 border-t pt-10",
                     )}
                   >
                     <div className="max-w-[760px]">
                       <h3 className="text-fg m-0 font-serif text-[26px] leading-[1.25] font-semibold">
                         {isFr ? prestation.labelFr : prestation.labelEn}
                       </h3>
-                      <p className="text-fg-soft mt-2 m-0 text-[16px]">
+                      <p className="text-fg-soft m-0 mt-2 text-[16px]">
                         {isFr ? prestation.descriptionFr : prestation.descriptionEn}
                       </p>
                       <div className="mt-3 flex flex-wrap items-center gap-x-6">
                         <Link
-                          href={`/${isFr ? "blog/categorie" : "blog/category"}/${prestation.slug}` as never}
+                          href={
+                            `/${isFr ? "blog/categorie" : "blog/category"}/${prestation.slug}` as never
+                          }
                           className="text-terracotta hover:text-terracotta-deep inline-flex min-h-11 items-center text-[16px] font-semibold hover:underline hover:underline-offset-4"
                         >
                           {isFr
@@ -478,12 +478,7 @@ export function BlogListingContent({
                 ))}
 
                 {autres.length > 0 ? (
-                  <div
-                    className={cn(
-                      groups.length > 0 &&
-                        "border-border mt-10 border-t pt-10",
-                    )}
-                  >
+                  <div className={cn(groups.length > 0 && "border-border mt-10 border-t pt-10")}>
                     <h3 className="text-fg m-0 font-serif text-[26px] leading-[1.25] font-semibold">
                       {isFr ? "Autres articles" : "Other articles"}
                     </h3>
@@ -550,7 +545,7 @@ export function BlogListingContent({
                     <h3 className="text-fg m-0 font-serif text-[20px] leading-[1.3] font-semibold">
                       {item.question}
                     </h3>
-                    <p className="text-fg-soft mt-1.5 m-0 max-w-[70ch] text-[16px]">
+                    <p className="text-fg-soft m-0 mt-1.5 max-w-[70ch] text-[16px]">
                       {item.answer}
                     </p>
                   </div>
@@ -563,11 +558,13 @@ export function BlogListingContent({
             <div className="mx-auto w-full max-w-[1366px] px-4 py-12 text-center sm:px-6 lg:px-10 lg:py-20 xl:px-16">
               <h2
                 id="blog-fin-titre"
-                className="text-fg mx-auto m-0 max-w-[22ch] font-serif text-[clamp(2rem,1.4rem+2.4vw,3rem)] leading-[1.08] font-medium tracking-[-0.02em] text-balance"
+                className="text-fg m-0 mx-auto max-w-[22ch] font-serif text-[clamp(2rem,1.4rem+2.4vw,3rem)] leading-[1.08] font-medium tracking-[-0.02em] text-balance"
               >
-                {isFr ? "Passer de la lecture à votre entreprise" : "Move from reading to your company"}
+                {isFr
+                  ? "Passer de la lecture à votre entreprise"
+                  : "Move from reading to your company"}
               </h2>
-              <p className="text-fg-soft mx-auto mt-4 m-0 max-w-[56ch] text-[16px]">
+              <p className="text-fg-soft m-0 mx-auto mt-4 max-w-[56ch] text-[16px]">
                 {isFr
                   ? "Une journée sur place pour repérer ce que l’IA peut faire chez vous, et former vos équipes."
                   : "A one-day session on site to identify what AI can do for you, and train your teams."}
@@ -590,10 +587,7 @@ export function BlogListingContent({
           </section>
         </>
       ) : (
-        <section
-          aria-labelledby="blog-page-articles-titre"
-          className="bg-bg mt-10 pb-16 lg:mt-14"
-        >
+        <section aria-labelledby="blog-page-articles-titre" className="bg-bg mt-10 pb-16 lg:mt-14">
           <div className="mx-auto w-full max-w-[1366px] px-4 sm:px-6 lg:px-10 xl:px-16">
             {/* Un seul bloc de contenu sur une page N : le H2 reste masqué pour
                 que les titres de cartes (H3) ne sautent pas un niveau. */}
@@ -613,7 +607,10 @@ export function BlogListingContent({
       )}
 
       {isFirstPage ? (
-        <section aria-label={isFr ? "Pagination des articles" : "Articles pagination"} className="bg-bg pb-16">
+        <section
+          aria-label={isFr ? "Pagination des articles" : "Articles pagination"}
+          className="bg-bg pb-16"
+        >
           <div className="mx-auto w-full max-w-[1366px] px-4 sm:px-6 lg:px-10 xl:px-16">
             <BlogPagination currentPage={page} totalPages={totalPages} locale={locale} />
           </div>
