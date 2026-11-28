@@ -85,7 +85,7 @@ describe("fiche Williams — contenu v4", () => {
     const j = JSON.stringify(contenu.porteEntree);
     expect(j).toContain(JSON.stringify(GARANTIE_PHRASE).slice(1, -1));
     expect(j).toContain(JSON.stringify(CONDITION_GARANTIE).slice(1, -1));
-    expect(j).toContain(`Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
+    expect(j).toContain(`Rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`);
     expect(contenu.porteEntree?.points.map((p) => p.titre)).toContain(
       "Ensuite : vous avez vos chiffres.",
     );
