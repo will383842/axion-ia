@@ -136,7 +136,7 @@ async function chargerLecture(): Promise<{
     etat: lireEtatCoupeCircuit(coupeBrut),
     actionManuelle,
     indicateurs: {
-      ...indicateursDepuisCohortes(cohortes),
+      ...indicateursDepuisCohortes(cohortes, new Date()),
       fauteDoctrinePubliee: lireFauteDoctrinePubliee(fauteBrut),
     },
     plafondActuel,

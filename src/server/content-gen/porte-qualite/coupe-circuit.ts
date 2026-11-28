@@ -28,6 +28,9 @@ export const CLE_FAUTE_DOCTRINE_PUBLIEE = "porte_faute_doctrine_publiee";
 export const ANTI_REPETITION_ALERTE_SEC = 30 * 24 * 60 * 60;
 /** Sans confirmation récente de Will, le plafond ne monte pas (D6, rappel hebdomadaire). */
 export const FRAICHEUR_ACTION_MANUELLE_JOURS = 7;
+/** Une cohorte n'est « arrivée à 28 jours » qu'une fois sa publication vieille d'autant. */
+export const FENETRE_COHORTE_28J_JOURS = 28;
+const JOUR_MS = 24 * 60 * 60 * 1000;
 
 export const SEUILS_COUPE_CIRCUIT = Object.freeze({
   indexation28jMinPct: 50,
@@ -544,12 +547,19 @@ const impressionsParPage = (c: CohortePorte): number | null =>
  */
 export function indicateursDepuisCohortes(
   cohortes: ReadonlyArray<CohortePorte>,
+  maintenant: Date,
 ): IndicateursPilotage {
   const triees = [...cohortes].sort((a, b) => b.semaine.getTime() - a.semaine.getTime());
   // § 10.2 : on juge la DERNIÈRE COHORTE ARRIVÉE À 28 JOURS. Une cohorte récente
   // dont `indexes28j` est encore nul n'a pas fini sa fenêtre : elle ne remplace pas
   // la précédente, sinon on refuserait le relèvement pendant quatre semaines.
-  const arrivees28j = triees.filter((c) => c.indexes28j !== null);
+  // Une valeur `indexes28j` renseignée ne suffit pas : tant que la publication a
+  // moins de 28 jours, la fenêtre n'est pas écoulée et la cohorte est ignorée.
+  const arrivees28j = triees.filter(
+    (c) =>
+      c.indexes28j !== null &&
+      maintenant.getTime() - c.semaine.getTime() >= FENETRE_COHORTE_28J_JOURS * JOUR_MS,
+  );
   const derniere = arrivees28j[0] ?? null;
   const precedente = arrivees28j[1] ?? null;
   const parPage = derniere ? impressionsParPage(derniere) : null;
@@ -689,13 +699,13 @@ export async function executerVerificationCoupeCircuit(
       deps.journal("porte_coupe_circuit_cohortes_indisponibles");
     }
 
+    const maintenant = deps.maintenant();
     const indicateurs: IndicateursPilotage = {
-      ...indicateursDepuisCohortes(cohortes),
+      ...indicateursDepuisCohortes(cohortes, maintenant),
       actionManuelleSignalee: action.etat === "ok" ? action.valeur.signalee : null,
       fauteDoctrinePubliee: lireFauteDoctrinePubliee(fauteBrut),
     };
     const resultat = evaluerCoupeCircuit(indicateurs);
-    const maintenant = deps.maintenant();
     const fusionne = fusionnerEvaluation(etatLu.valeur, resultat, maintenant);
 
     if (!resultat.declenche) {

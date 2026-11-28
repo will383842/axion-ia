@@ -30,9 +30,20 @@ import {
 } from "@/server/content-gen/porte-qualite";
 
 const prefixeAdmin = (): string => process.env.ADMIN_URL_PREFIX ?? "admin";
-const retourPorte = (): string => `/fr/${prefixeAdmin()}/content-gen/porte-qualite`;
+const CHEMIN_PORTE = (): string => `/fr/${prefixeAdmin()}/content-gen/porte-qualite`;
+
+/** Construit une URL de la porte avec une chaîne de requête toujours valide. */
+const urlPorte = (parametres: Readonly<Record<string, string>>): string =>
+  `${CHEMIN_PORTE()}?${new URLSearchParams(parametres).toString()}`;
+
+/**
+ * Retour par défaut : l'onglet « Vue d'ensemble ». L'URL contient déjà un « ? »,
+ * sinon les paramètres ajoutés (`&etat=ok`, `&erreur=…`) produisaient un 404.
+ */
+const retourPorte = (): string => urlPorte({ onglet: "vue" });
 const versErreur = (raison: string): string =>
-  `${retourPorte()}&erreur=${encodeURIComponent(raison.slice(0, 300))}`;
+  urlPorte({ onglet: "vue", erreur: raison.slice(0, 300) });
+const versSucces = (): string => urlPorte({ onglet: "vue", etat: "ok" });
 
 export async function getVuePorteQualite(): Promise<VuePorte> {
   await requireAdmin();
@@ -56,19 +67,19 @@ export async function getVueCoupeCircuit(): Promise<VueCoupeCircuit> {
  */
 export async function releverPlafondSecuriteAction(): Promise<void> {
   const session = await requireAdminWriteRateLimited("porte-qualite:relever-plafond");
-  const r = await releverPlafondSecurite(session.email);
+  const r = await releverPlafondSecurite(session.userId);
   if (!r.ok) redirect(versErreur(r.raison));
   revalidatePath(retourPorte());
-  redirect(`${retourPorte()}&etat=ok`);
+  redirect(versSucces());
 }
 
 /** Réarmement humain du coupe-circuit : jamais automatique (§ 10.3). */
 export async function rearmerCoupeCircuitAction(): Promise<void> {
   const session = await requireAdminWriteRateLimited("porte-qualite:rearmer-coupe-circuit");
-  const r = await rearmerCoupeCircuit(session.email);
+  const r = await rearmerCoupeCircuit(session.userId);
   if (!r.ok) redirect(versErreur(r.raison));
   revalidatePath(retourPorte());
-  redirect(`${retourPorte()}&etat=ok`);
+  redirect(versSucces());
 }
 
 /**
@@ -86,13 +97,13 @@ export async function enregistrerActionManuelleAction(formData: FormData): Promi
   const note =
     typeof noteBrute === "string" && noteBrute.trim() ? noteBrute.trim().slice(0, 300) : null;
   const r = await enregistrerActionManuelle({
-    acteur: session.email,
+    acteur: session.userId,
     signalee: action === "signalee",
     note,
   });
   if (!r.ok) redirect(versErreur(r.raison));
   revalidatePath(retourPorte());
-  redirect(`${retourPorte()}&etat=ok`);
+  redirect(versSucces());
 }
 
 /** Formulaire de l'onglet 4 : validé par le schéma Zod unique du back-end, tracé au journal d'audit. */
@@ -103,10 +114,9 @@ export async function enregistrerReglagesPorte(formData: FormData): Promise<void
   // Lecture qui lève : une panne ne doit jamais faire écraser la config (phase, plafond) par des défauts.
   const existante = await readContentGenConfigDirect<unknown>(CLE_CONFIG_PORTE, {});
   const r = fusionnerReglages(existante, saisie);
-  const prefixe = process.env.ADMIN_URL_PREFIX ?? "admin";
-  const retour = `/fr/${prefixe}/content-gen/porte-qualite?onglet=reglages`;
+  const retour = urlPorte({ onglet: "reglages" });
   if (!r.ok) {
-    redirect(`${retour}&erreur=${encodeURIComponent(r.erreurs.join(" ; ").slice(0, 300))}`);
+    redirect(urlPorte({ onglet: "reglages", erreur: r.erreurs.join(" ; ").slice(0, 300) }));
   }
   await writeContentGenConfig(
     CLE_CONFIG_PORTE,
@@ -115,5 +125,5 @@ export async function enregistrerReglagesPorte(formData: FormData): Promise<void
     "Porte qualité — réglages modifiés depuis l'écran de la console",
   );
   revalidatePath(retour);
-  redirect(`${retour}&etat=ok`);
+  redirect(urlPorte({ onglet: "reglages", etat: "ok" }));
 }

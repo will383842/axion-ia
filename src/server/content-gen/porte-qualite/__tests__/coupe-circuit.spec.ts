@@ -237,6 +237,8 @@ describe("proposition de relèvement : toutes les conditions § 10.2", () => {
 });
 
 describe("lecture des cohortes (Q12) : null quand la donnée manque", () => {
+  // La cohorte de référence (2026-11-23) a exactement 28 jours le 2026-12-21.
+  const MAINTENANT_COHORTES = new Date("2026-12-21T00:00:00Z");
   const cohorte = (surcharge: Partial<CohortePorte>): CohortePorte => ({
     semaine: new Date("2026-11-23T00:00:00Z"),
     publies: 100,
@@ -247,44 +249,84 @@ describe("lecture des cohortes (Q12) : null quand la donnée manque", () => {
   });
 
   it("calcule l'indexation et le taux de dérogation de la dernière cohorte", () => {
-    const i = indicateursDepuisCohortes([cohorte({})]);
+    const i = indicateursDepuisCohortes([cohorte({})], MAINTENANT_COHORTES);
     expect(i.indexation28jPct).toBe(70);
     expect(i.tauxDerogationPct).toBe(3);
   });
 
   it("trie par semaine : la plus récente d'abord, même si l'entrée n'est pas triée", () => {
-    const i = indicateursDepuisCohortes([
-      cohorte({ semaine: new Date("2026-11-16T00:00:00Z"), indexes28j: 10 }),
-      cohorte({ semaine: new Date("2026-11-23T00:00:00Z"), indexes28j: 90 }),
-    ]);
+    const i = indicateursDepuisCohortes(
+      [
+        cohorte({ semaine: new Date("2026-11-16T00:00:00Z"), indexes28j: 10 }),
+        cohorte({ semaine: new Date("2026-11-23T00:00:00Z"), indexes28j: 90 }),
+      ],
+      MAINTENANT_COHORTES,
+    );
     expect(i.indexation28jPct).toBe(90);
   });
 
   it("ignore une cohorte récente qui n'a pas encore atteint 28 jours", () => {
-    const i = indicateursDepuisCohortes([
-      cohorte({ semaine: new Date("2026-11-16T00:00:00Z"), indexes28j: 60 }),
-      cohorte({ semaine: new Date("2026-11-23T00:00:00Z"), indexes28j: null }),
-    ]);
+    const i = indicateursDepuisCohortes(
+      [
+        cohorte({ semaine: new Date("2026-11-16T00:00:00Z"), indexes28j: 60 }),
+        cohorte({ semaine: new Date("2026-11-23T00:00:00Z"), indexes28j: null }),
+      ],
+      MAINTENANT_COHORTES,
+    );
     expect(i.indexation28jPct).toBe(60);
   });
 
+  it("ignore une cohorte de moins de 28 jours même si indexes28j vaut 0", () => {
+    const maintenant = new Date("2026-11-28T00:00:00Z");
+    // Publiée il y a 5 jours : un 0 explicite ne prouve pas encore l'indexation.
+    const recente = cohorte({ semaine: new Date("2026-11-23T00:00:00Z"), indexes28j: 0 });
+    const seule = indicateursDepuisCohortes([recente], maintenant);
+    expect(seule.indexation28jPct).toBeNull();
+    expect(evaluerCoupeCircuit(seule)).toEqual({ declenche: false, motifs: [] });
+
+    // Une cohorte arrivée à 28 jours révolus reste, elle, prise en compte.
+    const ancienne = cohorte({ semaine: new Date("2026-10-31T00:00:00Z"), indexes28j: 80 });
+    const melange = indicateursDepuisCohortes([recente, ancienne], maintenant);
+    expect(melange.indexation28jPct).toBe(80);
+  });
+
+  it("à 28 jours révolus, indexes28j = 0 compte et déclenche le seuil", () => {
+    const i = indicateursDepuisCohortes(
+      [cohorte({ semaine: new Date("2026-10-31T00:00:00Z"), indexes28j: 0 })],
+      new Date("2026-11-28T00:00:00Z"),
+    );
+    expect(i.indexation28jPct).toBe(0);
+    expect(evaluerCoupeCircuit(i)).toEqual({ declenche: true, motifs: ["indexation_sous_50"] });
+  });
+
   it("impressions par page indexée : évolution vs cohorte précédente", () => {
-    const i = indicateursDepuisCohortes([
-      cohorte({ semaine: new Date("2026-11-16T00:00:00Z"), indexes28j: 50, impressions: 500 }),
-      cohorte({ semaine: new Date("2026-11-23T00:00:00Z"), indexes28j: 100, impressions: 2000 }),
-    ]);
+    const i = indicateursDepuisCohortes(
+      [
+        cohorte({ semaine: new Date("2026-11-16T00:00:00Z"), indexes28j: 50, impressions: 500 }),
+        cohorte({ semaine: new Date("2026-11-23T00:00:00Z"), indexes28j: 100, impressions: 2000 }),
+      ],
+      MAINTENANT_COHORTES,
+    );
     // 20 impressions/page contre 10 : +100 %.
     expect(i.evolutionImpressionsParPagePct).toBe(100);
   });
 
   it("publies absent ou nul : null, jamais 0", () => {
-    expect(indicateursDepuisCohortes([cohorte({ publies: null })]).indexation28jPct).toBeNull();
-    expect(indicateursDepuisCohortes([cohorte({ publies: 0 })]).indexation28jPct).toBeNull();
-    expect(indicateursDepuisCohortes([])).toEqual(INDICATEURS_VIDES);
+    const sansPublies = indicateursDepuisCohortes(
+      [cohorte({ publies: null })],
+      MAINTENANT_COHORTES,
+    );
+    const sansDenominateur = indicateursDepuisCohortes(
+      [cohorte({ publies: 0 })],
+      MAINTENANT_COHORTES,
+    );
+    expect(sansPublies.indexation28jPct).toBeNull();
+    expect(sansDenominateur.indexation28jPct).toBeNull();
+    expect(indicateursDepuisCohortes([], MAINTENANT_COHORTES)).toEqual(INDICATEURS_VIDES);
   });
 
   it("les indicateurs absents du modèle restent indisponibles", () => {
-    const i = indicateursDepuisCohortes([cohorte({})]);
+    const i = indicateursDepuisCohortes([cohorte({})], MAINTENANT_COHORTES);
     expect(i.partExploreeNonIndexeePct).toBeNull();
     expect(i.partPagesAvecImpression28jPct).toBeNull();
     expect(i.clicsEtPosition).toBeNull();
@@ -520,7 +562,8 @@ describe("vue de console : null s'affiche indisponible, jamais conforme", () => 
 
 describe("exécution : interrupteur éteint, déclenchement et anti-rafale", () => {
   const cohorteBasse: CohortePorte = {
-    semaine: new Date("2026-11-23T00:00:00Z"),
+    // 28 jours révolus avant MAINTENANT (2026-11-28) : la fenêtre est écoulée.
+    semaine: new Date("2026-10-31T00:00:00Z"),
     publies: 100,
     indexes28j: 40,
     impressions: 1000,

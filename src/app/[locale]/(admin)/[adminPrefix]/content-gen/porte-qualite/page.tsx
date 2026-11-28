@@ -215,11 +215,13 @@ function CoupeCircuitEtPlafond({
 function VueEnsemble({
   vue,
   coupe,
+  coupeIndisponible,
   etat,
   erreur,
 }: {
   vue: VuePorte;
   coupe: VueCoupeCircuit | null;
+  coupeIndisponible: boolean;
   etat: string | null;
   erreur: string | null;
 }): React.ReactElement {
@@ -256,7 +258,16 @@ function VueEnsemble({
           </li>
         </ul>
       </AdminCard>
-      {coupe ? <CoupeCircuitEtPlafond coupe={coupe} etat={etat} erreur={erreur} /> : null}
+      {coupe ? (
+        <CoupeCircuitEtPlafond coupe={coupe} etat={etat} erreur={erreur} />
+      ) : coupeIndisponible ? (
+        <AdminCard>
+          <h2 className="admin-h2">Coupe-circuit</h2>
+          <p className="admin-meta-block" role="alert">
+            Coupe-circuit indisponible.
+          </p>
+        </AdminCard>
+      ) : null}
       <AdminCard>
         <h2 className="admin-h2">Verdicts enregistrés</h2>
         {vue.verdicts.etat === "indisponible" ? (
@@ -589,11 +600,14 @@ export default async function PorteQualitePage({ params, searchParams }: PagePro
     }
   }
   let coupe: VueCoupeCircuit | null = null;
+  let coupeIndisponible = false;
   if (!surReglages && !surContenus) {
     try {
       coupe = await getVueCoupeCircuit();
     } catch {
-      redirect(`/fr/${adminPrefix}`);
+      // Une panne de lecture du coupe-circuit ne doit pas masquer le reste de
+      // l'écran : on affiche « indisponible » et on garde la page.
+      coupeIndisponible = true;
     }
   }
 
@@ -638,7 +652,13 @@ export default async function PorteQualitePage({ params, searchParams }: PagePro
           filtre={verdict && verdict in LIBELLE_VERDICT ? verdict : null}
         />
       ) : (
-        <VueEnsemble vue={vue} coupe={coupe} etat={etat ?? null} erreur={erreur ?? null} />
+        <VueEnsemble
+          vue={vue}
+          coupe={coupe}
+          coupeIndisponible={coupeIndisponible}
+          etat={etat ?? null}
+          erreur={erreur ?? null}
+        />
       )}
     </AdminPageShell>
   );
