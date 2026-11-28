@@ -513,9 +513,7 @@ export async function modifierCollaborateur(
 /** Issue de la remise du lien personnel de retrait, rapportée par `publierCollaborateur`. */
 export type LienRetraitStatut = "ok" | "echec_envoi" | "sans_email" | "introuvable";
 
-function statutLienRetrait(
-  r: Awaited<ReturnType<typeof remettreLienRetrait>>,
-): LienRetraitStatut {
+function statutLienRetrait(r: Awaited<ReturnType<typeof remettreLienRetrait>>): LienRetraitStatut {
   if (r.ok) return "ok";
   return r.raison === "envoi" ? "echec_envoi" : r.raison;
 }
