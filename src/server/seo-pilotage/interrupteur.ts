@@ -37,6 +37,14 @@ export function modeDepuisValeur(valeur: unknown): ModePilotage {
     : "observation";
 }
 
+/** `auto_champs` de la valeur brute de la clé `pilotage_seo`. Défaut : [] (tout reste humain). */
+export function autoChampsDepuisValeur(valeur: unknown): ReadonlyArray<string> {
+  if (typeof valeur !== "object" || valeur === null || Array.isArray(valeur)) return [];
+  const brut = (valeur as Record<string, unknown>)["auto_champs"];
+  if (!Array.isArray(brut)) return [];
+  return brut.filter((c): c is string => typeof c === "string" && c.length > 0);
+}
+
 /** Lit le mode. Une panne de lecture tombe sur `observation` : jamais sur un mode plus permissif. */
 export async function lireModePilotage(
   prisma: Pick<PrismaClient, "contentGenConfig">,
