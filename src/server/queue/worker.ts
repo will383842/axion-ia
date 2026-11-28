@@ -81,6 +81,7 @@ import { startChatbotIngestWorker } from "./workers/chatbot-ingest-worker";
 import { startVisioBalayageWorker } from "./workers/visio-balayage-worker";
 import { startSeoPilotageWorker } from "./workers/seo-pilotage-worker";
 import { startChaineSuiviWorker } from "./workers/content-suivi-worker";
+import { startChaineAnalyseWorker } from "./workers/content-chaine-analyse-worker";
 // Chantier visio (PR 6) — transcription et compte rendu par l'API OpenAI, file `visio`.
 import { startVisioWorker } from "./workers/visio-worker";
 // INT-T60-A — import mensuel de la table IDCC → OPCO (SIRO), le 20 à 06:00 Paris.
@@ -222,6 +223,9 @@ async function main() {
     // Chaîne éditoriale (C12) — suivi des résultats. TOUJOURS démarré, ÉTEINT par défaut : sans
     // `CONTENT_CHAINE_SUIVI="true"` la tâche sort sans rien lire ; table absente = tâche sautée.
     startChaineSuiviWorker(),
+    // Chaîne éditoriale (C15) — analyse hebdomadaire. TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `CONTENT_CHAINE_EDITORIALE="true"` la tâche sort sans lire la base ni appeler de modèle.
+    startChaineAnalyseWorker(),
     // Chantier visio (PR 6) — le circuit du compte rendu (concurrence 1). Inerte
     // tant qu'aucun enregistrement n'est déposé : le balayage ne trouve rien et
     // aucun appel à OpenAI n'est émis. Charges de job : identifiants seulement.

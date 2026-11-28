@@ -356,6 +356,12 @@ export interface ChaineSuiviJobData {
   readonly tick?: string;
 }
 
+/** Analyse hebdomadaire de la chaîne éditoriale (C15) : la charge ne porte qu'un horodatage. */
+export interface ChaineAnalyseJobData {
+  readonly tache: string;
+  readonly tick?: string;
+}
+
 /**
  * INT-T60-A — import mensuel de la table IDCC → OPCO (SIRO). La charge ne porte
  * qu'un horodatage : la ressource du mois se retrouve par l'API au passage.
