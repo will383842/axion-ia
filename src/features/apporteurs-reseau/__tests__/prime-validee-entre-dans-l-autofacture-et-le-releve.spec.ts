@@ -64,7 +64,12 @@ vi.mock("@/lib/prisma", async () => {
     },
   };
   // Le `$transaction` du simulateur passe SON client (sans challengePrime) : on le remplace.
-  return { prisma: { ...prisma, $transaction: async (cb: (tx: unknown) => Promise<unknown>) => cb(prisma) } };
+  return {
+    prisma: {
+      ...prisma,
+      $transaction: async (cb: (tx: unknown) => Promise<unknown>) => cb(prisma),
+    },
+  };
 });
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async (siren: string) => ({

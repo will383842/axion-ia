@@ -80,15 +80,12 @@ function texte(fd: FormData, cle: string): string {
 
 const liste = () => adminPath("fr", "apporteurs/challenges");
 const primesListe = (challengeId: string) =>
-  UUID.test(challengeId)
-    ? adminPath("fr", `apporteurs/challenges/${challengeId}/primes`)
-    : liste();
+  UUID.test(challengeId) ? adminPath("fr", `apporteurs/challenges/${challengeId}/primes`) : liste();
 
 type Session = { ok: true; adminId: string } | { ok: false; code: CodeErreurPrime };
 
 async function sessionPrime(): Promise<Session> {
-  if (!challengesConsoleActifs() || !challengesPrimesActifs())
-    return { ok: false, code: "eteint" };
+  if (!challengesConsoleActifs() || !challengesPrimesActifs()) return { ok: false, code: "eteint" };
   const session = await auth();
   if (!session?.user?.id) return { ok: false, code: "session" };
   const role = (session.user as { role?: string }).role;

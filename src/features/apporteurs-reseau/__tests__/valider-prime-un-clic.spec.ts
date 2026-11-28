@@ -12,7 +12,11 @@ const h = vi.hoisted(() => ({
   role: "super_admin" as string | undefined,
   user: true,
   registre: {} as { ok: boolean; entreprise?: { active: boolean } },
-  recompte: {} as { nbJournees: number; atteintLe: string | null; preuves: Array<Record<string, unknown>> },
+  recompte: {} as {
+    nbJournees: number;
+    atteintLe: string | null;
+    preuves: Array<Record<string, unknown>>;
+  },
   vigilance: {} as { statut: "due" | "en_attente_vigilance"; demander: boolean },
   siret: null as string | null,
   prime: {} as Record<string, unknown>,
@@ -118,7 +122,8 @@ vi.mock("@/lib/prisma", () => {
     commissionApporteur: {
       findMany: async ({ where }: { where: Record<string, unknown> }) => {
         const ids = (where["factureId"] as { in?: string[] } | undefined)?.in;
-        const litigeNonNull = (where["litigeDepuis"] as { not?: unknown } | undefined)?.not === null;
+        const litigeNonNull =
+          (where["litigeDepuis"] as { not?: unknown } | undefined)?.not === null;
         return h.commissions.filter((c) => {
           if (where["apporteurId"] !== undefined && c["apporteurId"] !== where["apporteurId"])
             return false;
