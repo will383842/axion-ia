@@ -34,6 +34,7 @@ describe("migration apporteurs_annexes_versionnees", () => {
         !d.endsWith("_apporteurs_avenants") &&
         !d.endsWith("_pilotage_seo_journal") &&
         !d.endsWith("_contenu_rendez_vous_origines") &&
+        !d.endsWith("_apporteurs_challenges_primes") &&
         !d.endsWith("_apporteurs_rotation_rib") &&
         !d.endsWith("_bing_pages_semaine"),
     );
