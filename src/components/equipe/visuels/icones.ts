@@ -101,6 +101,12 @@ export const ICONES_NOMMEES: Readonly<Record<string, LucideIcon>> = {
   formation: GraduationCap,
   coaching: Compass,
   transformation: Sparkles,
+  // Noms lucide déclarés par `WILLIAMS_SERVICES[].icone`.
+  Wrench,
+  Workflow,
+  GraduationCap,
+  Compass,
+  Sparkles,
 };
 
 const possede = (table: object, cle: string): boolean =>

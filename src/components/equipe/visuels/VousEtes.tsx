@@ -10,14 +10,7 @@ import { Silhouettes } from "./Silhouettes";
  * Chaque carte suit trois temps : ce qui coûte → ce que l'on met en place → ce que l'on y gagne.
  */
 export type IconeMetier =
-  | "btp"
-  | "commerce"
-  | "industrie"
-  | "transport"
-  | "cabinet"
-  | "immobilier"
-  | "restauration"
-  | "services";
+  "btp" | "commerce" | "industrie" | "transport" | "cabinet" | "immobilier" | "restauration";
 
 export type TonCarte = "terracotta" | "ochre" | "sage" | "plum" | "mocha";
 

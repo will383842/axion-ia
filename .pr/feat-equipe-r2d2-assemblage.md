@@ -66,4 +66,10 @@ Note d'environnement : `.github/workflows` et `scripts/veille-ia` sont en lectur
 - `pnpm typecheck` : propre. ESLint et `prettier --check` sur les fichiers touchés : propres.
 - `pnpm vitest run src/components/equipe src/lib/equipe src/content src/app/[locale]/equipe tests/unit/seo` + `src/app/textes-publics-positionnement.spec.ts` : 178 fichiers passés, 2 450 tests passés.
 
-VERDICT OPUS : EN COURS
+## Relecture Opus (reprise)
+
+Sept remarques. Corrigées : (1) les cinq noms lucide déclarés par `WILLIAMS_SERVICES[].icone` (Wrench, Workflow, GraduationCap, Compass, Sparkles) n'étaient pas dans la table, donc les icônes des services tombaient sur le repli par ordre : ajoutés à `ICONES_NOMMEES`, assertion ajoutée dans `r2a-briques.spec.tsx` ; (2) `"services"` retiré du type `IconeMetier` (il changeait d'icône sans le dire). Acceptées : (3) le repli par ordre de la rassurance garde des composants lucide (la consigne vise les tables) ; (4) un code de département connu mais sans phrase de lieu n'émet rien (voulu : « jamais deviné »), à couvrir plus tard ; (5) motif `agence(?! immobilière)` du test, à cause de la carte « agence immobilière » ; (6) FAQ et H2 « en bref » proches par la question, pas par la réponse (exigence des tests de textes). (7) First Load JS non mesuré, à faire avant fusion.
+
+Après corrections : typecheck propre, eslint propre, prettier propre, `vitest run src/components/equipe src/content` : 1 970 tests passés.
+
+VERDICT OPUS : BON

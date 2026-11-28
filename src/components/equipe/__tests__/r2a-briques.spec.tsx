@@ -137,6 +137,10 @@ describe("GrilleEnBref", () => {
       expect(iconeConnue(cle), cle).toBe(true);
       expect(iconeDe(cle), cle).not.toBe(iconeDe(undefined));
     }
+    // Noms lucide déclarés par les services de Williams : reconnus, pas de repli par ordre.
+    for (const nom of ["Wrench", "Workflow", "GraduationCap", "Compass", "Sparkles"]) {
+      expect(iconeConnue(nom), nom).toBe(true);
+    }
     expect(iconeConnue("inconnue")).toBe(false);
     expect(iconeConnue(undefined)).toBe(false);
   });
