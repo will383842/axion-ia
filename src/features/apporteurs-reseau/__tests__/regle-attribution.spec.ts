@@ -193,7 +193,9 @@ describe("avenant 2.8 enregistré : lecture de l'avenant (lot S5)", () => {
     expect(versionAuMoins({ version: "2.6" }, "2.8", { ...AVENANT, versionCible: "2.6" })).toBe(
       false,
     );
-    expect(versionAuMoins({ version: "2.6" }, "2.8", { ...AVENANT, statut: "accepte" })).toBe(false);
+    expect(versionAuMoins({ version: "2.6" }, "2.8", { ...AVENANT, statut: "accepte" })).toBe(
+      false,
+    );
     // Sans avenant : comportement inchangé.
     expect(versionAuMoins({ version: "2.6" }, "2.8")).toBe(false);
     expect(versionAuMoins({ version: "2.8" }, "2.8")).toBe(true);

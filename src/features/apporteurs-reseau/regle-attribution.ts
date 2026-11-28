@@ -92,7 +92,8 @@ function versionAtteint(version: unknown, min: string): boolean {
 
 /** La `version` de la signature, lue en propriété propre (jamais héritée) ; `undefined` sinon. */
 function versionDeLaSignature(signature: unknown): unknown {
-  if (typeof signature !== "object" || signature === null || Array.isArray(signature)) return undefined;
+  if (typeof signature !== "object" || signature === null || Array.isArray(signature))
+    return undefined;
   if (!Object.hasOwn(signature, "version")) return undefined;
   return (signature as { version?: unknown }).version;
 }
