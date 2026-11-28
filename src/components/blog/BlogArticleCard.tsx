@@ -65,7 +65,7 @@ export function BlogArticleCard({
   return (
     <article
       className={cn(
-        "group border-border bg-paper shadow-subtle hover:shadow-card relative flex h-full flex-col overflow-hidden rounded-xl border transition duration-200 ease-out hover:-translate-y-0.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-terracotta motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+        "group border-border bg-paper shadow-subtle hover:shadow-card focus-within:outline-terracotta relative flex h-full flex-col overflow-hidden rounded-xl border transition duration-200 ease-out focus-within:outline-2 focus-within:outline-offset-2 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         className,
       )}
     >
@@ -98,7 +98,9 @@ export function BlogArticleCard({
         <h3
           className={cn(
             "text-fg font-semibold",
-            featured ? "text-2xl leading-[1.2] lg:text-4xl lg:leading-[1.17]" : "text-xl leading-snug",
+            featured
+              ? "text-2xl leading-[1.2] lg:text-4xl lg:leading-[1.17]"
+              : "text-xl leading-snug",
           )}
           style={{ fontFamily: "var(--font-serif)" }}
         >
