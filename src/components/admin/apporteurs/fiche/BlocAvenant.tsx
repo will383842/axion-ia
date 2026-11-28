@@ -1,5 +1,5 @@
 "use client";
-// use-client : boutons d'action et retour du serveur.
+// use-client: boutons d'action et retour du serveur.
 
 // Fiche apporteur : le bloc « Avenant 2.8 » (état, dates, preuve, lien PDF). Les règles
 // (éligibilité, J+14, une seule relance, transition accepte → enregistre) sont refaites côté

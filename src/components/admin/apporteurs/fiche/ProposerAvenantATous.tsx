@@ -1,5 +1,5 @@
 "use client";
-// use-client : aperçu des éligibles puis double confirmation explicite.
+// use-client: aperçu des éligibles puis double confirmation explicite.
 
 // « Proposer à tous les éligibles » (liste « Actifs ») : d'abord un APERÇU (liste + nombre),
 // puis une DOUBLE confirmation. Aucun envoi en un clic : le bouton final reste désactivé tant
