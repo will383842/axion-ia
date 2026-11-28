@@ -13,6 +13,7 @@
  * Module pur : toutes les E/S sont injectées.
  */
 
+import { CLE_COUPE_CIRCUIT } from "./coupe-circuit";
 import {
   contenuDepuisSortie,
   contexteDepuisEnv,
@@ -25,8 +26,8 @@ import { evaluerB01, evaluerB03 } from "./criteres/doctrine";
 import type { ContenuPorte, Source, VerdictPorte } from "./types";
 
 export const DRAPEAU_POINT_FINAL = "CONTENT_PORTE_QUALITE";
-/** Clé `ContentGenConfig` du coupe-circuit : `{ actif: boolean, motif?: string, depuis?: string }`. */
-export const CLE_COUPE_CIRCUIT = "porte_coupe_circuit";
+/** Clé `ContentGenConfig` du coupe-circuit, définie dans `coupe-circuit.ts` (Q13). */
+export { CLE_COUPE_CIRCUIT };
 
 type Env = Readonly<Record<string, string | undefined>>;
 

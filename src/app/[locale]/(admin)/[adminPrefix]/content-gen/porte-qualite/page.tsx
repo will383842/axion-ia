@@ -10,12 +10,16 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import {
+  enregistrerActionManuelleAction,
   enregistrerReglagesPorte,
+  getVueCoupeCircuit,
   getVuePorteQualite,
   getVueReglagesJournal,
+  rearmerCoupeCircuitAction,
+  releverPlafondSecuriteAction,
 } from "@/server/actions/content-gen/porte-qualite";
 import type { VueReglagesJournal } from "@/server/content-gen/porte-qualite-io";
-import type { VuePorte } from "@/server/content-gen/porte-qualite";
+import { LIBELLES_MOTIFS, type VueCoupeCircuit, type VuePorte } from "@/server/content-gen/porte-qualite";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +43,11 @@ const LIBELLE_CLASSE: Record<string, string> = {
   corrigeable: "Corrigeable",
   derogeable: "Dérogation possible",
 };
+const LIBELLE_STATUT_REGLE: Record<string, string> = {
+  ok: "Conforme",
+  sous_le_seuil: "Sous le seuil",
+  indisponible: "Indisponible",
+};
 
 const nombre = (n: number | null): string => (n === null ? "indisponible" : String(n));
 
@@ -52,7 +61,163 @@ function dateLisible(d: Date): string {
   });
 }
 
-function VueEnsemble({ vue }: { vue: VuePorte }): React.ReactElement {
+function CoupeCircuitEtPlafond({
+  coupe,
+  etat,
+  erreur,
+}: {
+  coupe: VueCoupeCircuit;
+  etat: string | null;
+  erreur: string | null;
+}): React.ReactElement {
+  const circuitActif = coupe.etat.etat === "ok" && coupe.etat.valeur.actif;
+  const peutRelever =
+    coupe.interrupteurActif && !circuitActif && coupe.relevement?.propose === true;
+  return (
+    <>
+      <AdminCard>
+        <h2 className="admin-h2">Coupe-circuit</h2>
+        {etat === "ok" ? <p role="status">Action enregistrée.</p> : null}
+        {erreur && erreur.length <= 300 && !/[<>]/.test(erreur) ? (
+          <p role="alert">Refusé : {erreur}</p>
+        ) : null}
+        {!coupe.interrupteurActif ? (
+          <p className="admin-meta-block">
+            La porte est éteinte (interrupteur <code>CONTENT_PORTE_QUALITE</code>). Le coupe-circuit
+            et le relèvement du plafond ne s’appliquent pas tant qu’il n’est pas allumé.
+          </p>
+        ) : null}
+        {coupe.etat.etat === "indisponible" ? (
+          <p className="admin-meta-block">Indisponible : {coupe.etat.raison}</p>
+        ) : coupe.etat.valeur.actif ? (
+          <>
+            <p role="alert">
+              Coupe-circuit déclenché
+              {coupe.etat.valeur.depuis
+                ? ` depuis le ${dateLisible(new Date(coupe.etat.valeur.depuis))}`
+                : ""}
+              {" : "}publications en pause, contenus en attente (jamais refusés).
+            </p>
+            <ul className="admin-meta-block">
+              {coupe.etat.valeur.motifs.map((code) => (
+                <li key={code}>{LIBELLES_MOTIFS[code] ?? code}</li>
+              ))}
+            </ul>
+            <form action={rearmerCoupeCircuitAction}>
+              <button type="submit" className="admin-button" disabled={!coupe.interrupteurActif}>
+                Réarmer le coupe-circuit (Will)
+              </button>
+            </form>
+          </>
+        ) : (
+          <p className="admin-meta-block">Non déclenché.</p>
+        )}
+      </AdminCard>
+      <AdminCard>
+        <h2 className="admin-h2">Plafond de sécurité et relèvement</h2>
+        <p className="admin-meta-block">
+          Plafond configuré : <strong>{nombre(coupe.plafondActuel)}</strong> par jour (une limite,
+          pas un objectif).
+          {coupe.relevement?.propose ? (
+            <>
+              {" "}Proposition : <strong>{coupe.relevement.plafondPropose}</strong>.
+            </>
+          ) : null}
+        </p>
+        <p className="admin-meta-block">
+          Le relèvement n’est possible que si tous les indicateurs de la dernière cohorte arrivée à
+          28 jours sont disponibles et au-dessus de leur seuil. Will valide d’un clic ; rien n’est
+          automatique. Un indicateur indisponible ne vaut pas conforme.
+        </p>
+        {coupe.relevement === null ? (
+          <p className="admin-meta-block">
+            Données indisponibles : aucune proposition de relèvement.
+          </p>
+        ) : (
+          <>
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Indicateur</th>
+                  <th>Attendu</th>
+                  <th>Observé</th>
+                  <th>État</th>
+                </tr>
+              </thead>
+              <tbody>
+                {coupe.relevement.regles.map((r) => (
+                  <tr key={r.code}>
+                    <td>{r.libelle}</td>
+                    <td>{r.attendu}</td>
+                    <td>{r.observe}</td>
+                    <td>{LIBELLE_STATUT_REGLE[r.statut] ?? r.statut}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <form action={releverPlafondSecuriteAction}>
+              <button type="submit" className="admin-button" disabled={!peutRelever}>
+                {coupe.relevement.propose
+                  ? `Relever le plafond à ${coupe.relevement.plafondPropose}`
+                  : "Relever le plafond (conditions non réunies)"}
+              </button>
+            </form>
+          </>
+        )}
+      </AdminCard>
+      <AdminCard>
+        <h2 className="admin-h2">Action manuelle Google (vérification hebdomadaire)</h2>
+        <p className="admin-meta-block">
+          {coupe.actionManuelle.etat === "indisponible"
+            ? `Indisponible : ${coupe.actionManuelle.raison}`
+            : coupe.actionManuelle.valeur.verifieLe
+              ? `Dernière vérification : ${dateLisible(new Date(coupe.actionManuelle.valeur.verifieLe))} — ${
+                  coupe.actionManuelle.valeur.signalee === true
+                    ? "une action manuelle est signalée"
+                    : "aucune action manuelle signalée"
+                }.`
+              : "Aucune vérification enregistrée. Tant que Will n’a rien saisi, le plafond ne peut pas être relevé."}
+        </p>
+        <form action={enregistrerActionManuelleAction}>
+          <p>
+            <label htmlFor="action-manuelle-note">Note (facultative)</label>{" "}
+            <input id="action-manuelle-note" name="note" type="text" maxLength={300} />
+          </p>
+          <button
+            type="submit"
+            name="action"
+            value="aucune"
+            className="admin-button"
+            disabled={!coupe.interrupteurActif}
+          >
+            Je confirme : aucune action manuelle
+          </button>{" "}
+          <button
+            type="submit"
+            name="action"
+            value="signalee"
+            className="admin-button"
+            disabled={!coupe.interrupteurActif}
+          >
+            Signaler une action manuelle
+          </button>
+        </form>
+      </AdminCard>
+    </>
+  );
+}
+
+function VueEnsemble({
+  vue,
+  coupe,
+  etat,
+  erreur,
+}: {
+  vue: VuePorte;
+  coupe: VueCoupeCircuit | null;
+  etat: string | null;
+  erreur: string | null;
+}): React.ReactElement {
   return (
     <>
       <AdminCard>
@@ -86,6 +251,7 @@ function VueEnsemble({ vue }: { vue: VuePorte }): React.ReactElement {
           </li>
         </ul>
       </AdminCard>
+      {coupe ? <CoupeCircuitEtPlafond coupe={coupe} etat={etat} erreur={erreur} /> : null}
       <AdminCard>
         <h2 className="admin-h2">Verdicts enregistrés</h2>
         {vue.verdicts.etat === "indisponible" ? (
@@ -408,6 +574,7 @@ export default async function PorteQualitePage({ params, searchParams }: PagePro
   }
 
   const surReglages = onglet === "reglages";
+  const surContenus = onglet === "contenus";
   let extra: VueReglagesJournal | null = null;
   if (surReglages) {
     try {
@@ -416,9 +583,16 @@ export default async function PorteQualitePage({ params, searchParams }: PagePro
       redirect(`/fr/${adminPrefix}`);
     }
   }
+  let coupe: VueCoupeCircuit | null = null;
+  if (!surReglages && !surContenus) {
+    try {
+      coupe = await getVueCoupeCircuit();
+    } catch {
+      redirect(`/fr/${adminPrefix}`);
+    }
+  }
 
   const base = `/fr/${adminPrefix}/content-gen/porte-qualite`;
-  const surContenus = onglet === "contenus";
   return (
     <AdminPageShell>
       <AdminPageHeader
@@ -459,7 +633,7 @@ export default async function PorteQualitePage({ params, searchParams }: PagePro
           filtre={verdict && verdict in LIBELLE_VERDICT ? verdict : null}
         />
       ) : (
-        <VueEnsemble vue={vue} />
+        <VueEnsemble vue={vue} coupe={coupe} etat={etat ?? null} erreur={erreur ?? null} />
       )}
     </AdminPageShell>
   );

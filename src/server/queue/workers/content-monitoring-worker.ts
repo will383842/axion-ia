@@ -60,6 +60,7 @@ import {
   alertIndexationStagnant,
   alertCityEquityImbalance,
 } from "@/server/content-gen/shared/content-gen-alerts";
+import { verifierCoupeCircuitPorte } from "@/server/content-gen/porte-qualite-coupe-circuit-io";
 import { ssrfSafeFetch } from "@/lib/ssrf-safe-fetch";
 import { redis as sharedRedis } from "@/lib/redis";
 import {
@@ -695,7 +696,12 @@ async function processJob(job: Job<{ readonly trigger: string }>): Promise<void>
   // P18 : la veille d'indexation a son cron hebdomadaire ; le tick horaire ne la lance plus.
   const checks: ReadonlyArray<readonly [string, Promise<void>]> =
     job.data?.trigger === INDEXATION_HEBDO_TRIGGER
-      ? [["indexationStagnant", checkIndexationStagnant()]]
+      ? [
+          ["indexationStagnant", checkIndexationStagnant()],
+          // Q13 : les cohortes sont hebdomadaires ; le coupe-circuit se vérifie au
+          // même rythme. Éteint tant que CONTENT_PORTE_QUALITE n'est pas « true ».
+          ["coupeCircuitPorte", verifierCoupeCircuitPorte().then(() => undefined)],
+        ]
       : [
           ["queueStuck", checkQueueStuck()],
           ["soft404", checkSoft404()],

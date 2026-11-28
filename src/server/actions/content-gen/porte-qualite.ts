@@ -8,7 +8,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "./_auth";
+import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
 import { writeContentGenConfig } from "./_settings";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import {
@@ -17,10 +17,22 @@ import {
   type VueReglagesJournal,
 } from "@/server/content-gen/porte-qualite-io";
 import {
+  enregistrerActionManuelle,
+  lireVueCoupeCircuitIo,
+  rearmerCoupeCircuit,
+  releverPlafondSecurite,
+} from "@/server/content-gen/porte-qualite-coupe-circuit-io";
+import {
   CLE_CONFIG_PORTE,
   fusionnerReglages,
+  type VueCoupeCircuit,
   type VuePorte,
 } from "@/server/content-gen/porte-qualite";
+
+const prefixeAdmin = (): string => process.env.ADMIN_URL_PREFIX ?? "admin";
+const retourPorte = (): string => `/fr/${prefixeAdmin()}/content-gen/porte-qualite`;
+const versErreur = (raison: string): string =>
+  `${retourPorte()}&erreur=${encodeURIComponent(raison.slice(0, 300))}`;
 
 export async function getVuePorteQualite(): Promise<VuePorte> {
   await requireAdmin();
@@ -30,6 +42,57 @@ export async function getVuePorteQualite(): Promise<VuePorte> {
 export async function getVueReglagesJournal(): Promise<VueReglagesJournal> {
   await requireAdmin();
   return lireVueReglagesJournal();
+}
+
+/** Onglet 1 : état du coupe-circuit et proposition de relèvement (Q13). */
+export async function getVueCoupeCircuit(): Promise<VueCoupeCircuit> {
+  await requireAdmin();
+  return lireVueCoupeCircuitIo();
+}
+
+/**
+ * Bouton de Will (§ 12.2) : relève le plafond d'un pas. Le back-end recalcule
+ * toutes les conditions ; une proposition périmée est refusée.
+ */
+export async function releverPlafondSecuriteAction(): Promise<void> {
+  const session = await requireAdminWriteRateLimited("porte-qualite:relever-plafond");
+  const r = await releverPlafondSecurite(session.email);
+  if (!r.ok) redirect(versErreur(r.raison));
+  revalidatePath(retourPorte());
+  redirect(`${retourPorte()}&etat=ok`);
+}
+
+/** Réarmement humain du coupe-circuit : jamais automatique (§ 10.3). */
+export async function rearmerCoupeCircuitAction(): Promise<void> {
+  const session = await requireAdminWriteRateLimited("porte-qualite:rearmer-coupe-circuit");
+  const r = await rearmerCoupeCircuit(session.email);
+  if (!r.ok) redirect(versErreur(r.raison));
+  revalidatePath(retourPorte());
+  redirect(`${retourPorte()}&etat=ok`);
+}
+
+/**
+ * D6 : Will confirme (ou signale) l'action manuelle Google. Une confirmation
+ * « aucune » rend le relèvement possible pendant 7 jours ; une action signalée
+ * déclenche le coupe-circuit sans attendre le cron.
+ */
+export async function enregistrerActionManuelleAction(formData: FormData): Promise<void> {
+  const session = await requireAdminWriteRateLimited("porte-qualite:action-manuelle");
+  const action = formData.get("action");
+  if (action !== "aucune" && action !== "signalee") {
+    redirect(versErreur("Action manuelle inconnue."));
+  }
+  const noteBrute = formData.get("note");
+  const note =
+    typeof noteBrute === "string" && noteBrute.trim() ? noteBrute.trim().slice(0, 300) : null;
+  const r = await enregistrerActionManuelle({
+    acteur: session.email,
+    signalee: action === "signalee",
+    note,
+  });
+  if (!r.ok) redirect(versErreur(r.raison));
+  revalidatePath(retourPorte());
+  redirect(`${retourPorte()}&etat=ok`);
 }
 
 /** Formulaire de l'onglet 4 : validé par le schéma Zod unique du back-end, tracé au journal d'audit. */

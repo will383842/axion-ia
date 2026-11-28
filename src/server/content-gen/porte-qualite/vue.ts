@@ -123,6 +123,11 @@ export function construireVue(entree: {
   configLisible?: boolean;
   dernierVerdictLe?: Date | null;
   lignes: Source<ReadonlyArray<LigneVerdictLue>>;
+  /**
+   * Plafond réellement lu dans la clé Q11 (`porte_plafond_securite`). Fourni par
+   * l'accès base : l'écran ne doit pas afficher un ancien champ de `porte_qualite`.
+   */
+  plafondSecuriteParJour?: number | null;
 }): VuePorte {
   const cfg =
     typeof entree.config === "object" && entree.config !== null
@@ -157,7 +162,11 @@ export function construireVue(entree: {
     phase: chaine(cfg.phase),
     mode: chaine(cfg.mode),
     plafondSecuriteParJour:
-      typeof cfg.plafondSecuriteParJour === "number" ? cfg.plafondSecuriteParJour : null,
+      entree.plafondSecuriteParJour !== undefined
+        ? entree.plafondSecuriteParJour
+        : typeof cfg.plafondSecuriteParJour === "number"
+          ? cfg.plafondSecuriteParJour
+          : null,
     reglagesPorte,
     reglagesFiables: entree.configLisible !== false && reglagesStockesValides(entree.config),
     criteres: CRITERES.map((c) => ({
