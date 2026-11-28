@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// PR K (2464) — non-régression : un apporteur RETIRÉ du réseau, sans argent en jeu,
-// reste sur la page neutre (null), même avec un lien valide. L'archive ne vaut que
-// pour un contrat résilié.
+// Non-régression : un apporteur RETIRÉ du réseau (ou résilié), sans argent en jeu, reste
+// sur la page neutre (null), même avec un lien valide. Aucun accès « archive » ne subsiste.
 vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => ({
@@ -31,12 +30,12 @@ beforeEach(() => {
 });
 
 describe("retiré sans argent", () => {
-  it("lien valide → page neutre (null), sans archive", async () => {
+  it("lien valide → page neutre (null)", async () => {
     expect(await lireDossierParLien(ID, jetonDossier(ID, 3)!)).toBeNull();
     expect(h.retraitDe).toHaveBeenCalledWith(ID);
   });
 
-  it("résilié PUIS classé, sans argent → page neutre (null), pas d'archive", async () => {
+  it("résilié PUIS classé, sans argent → page neutre (null)", async () => {
     h.findUnique.mockResolvedValue({ versionLien: 3, statut: "resilie" });
     expect(await lireDossierParLien(ID, jetonDossier(ID, 3)!)).toBeNull();
     expect(h.retraitDe).toHaveBeenCalledWith(ID);

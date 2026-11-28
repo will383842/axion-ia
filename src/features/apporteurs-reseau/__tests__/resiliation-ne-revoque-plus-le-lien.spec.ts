@@ -2,12 +2,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// PR K (2464) : la prise d'effet d'une résiliation n'incrémente plus `versionLien`.
+// Décision écrite du dirigeant (27/11) : le lien de l'espace est COUPÉ à la prise d'effet de la
+// résiliation, comme avant PR 2508 — le verrou de source est donc INVERSÉ (le nom du fichier,
+// figé, date de la règle d'avant).
 // (Le comportement est aussi vérifié dans resiliation.spec.ts ; ici, le verrou de source.)
 const src = readFileSync(join(__dirname, "..", "resiliation.ts"), "utf8");
 
-describe("la résiliation ne révoque plus le lien", () => {
-  it("aucune incrémentation de versionLien dans resiliation.ts", () => {
-    expect(src).not.toMatch(/versionLien\s*:\s*\{\s*increment/);
+describe("la résiliation révoque le lien à la prise d'effet", () => {
+  it("versionLien est incrémentée dans resiliation.ts (mécanisme commun de révocation)", () => {
+    expect(src).toMatch(/versionLien\s*:\s*\{\s*increment/);
   });
 });

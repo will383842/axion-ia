@@ -9,6 +9,8 @@ export interface EtapeFrise {
   numero: string;
   titre: string;
   texte: string;
+  /** Compléments en puces, rendus sous le texte (ex. garantie et sa condition). */
+  puces?: ReadonlyArray<string>;
   /** Étiquette de moment (variante horaire) : « Matin », « Après-midi »… */
   moment?: string;
   /** Ligne « Ce que vous obtenez ». */
@@ -70,7 +72,8 @@ export function FriseEtapes({
         {etapes.map((e) => (
           <li key={e.numero} className="flex flex-col lg:items-center lg:text-center">
             {aMoment ? (
-              <p className="text-terracotta-deep mb-1 h-4 text-xs leading-4 font-semibold tracking-[0.14em] uppercase">
+              // Étiquette secondaire : jeton fg-soft, 7,1:1 sur sand, 8,1:1 sur ivoire (fonds clairs de la frise).
+              <p className="text-fg-soft mb-1 h-4 text-xs leading-4 font-semibold tracking-[0.14em] uppercase">
                 {e.moment}
               </p>
             ) : null}
@@ -81,7 +84,16 @@ export function FriseEtapes({
               {e.numero}
             </span>
             <h3 className="text-fg mt-4 font-serif text-2xl leading-snug">{e.titre}</h3>
-            <p className="text-fg-soft mt-2 text-base leading-relaxed">{e.texte}</p>
+            {e.texte ? (
+              <p className="text-fg-soft mt-2 text-base leading-relaxed">{e.texte}</p>
+            ) : null}
+            {e.puces && e.puces.length > 0 ? (
+              <ul className="text-fg-soft marker:text-terracotta mt-2 list-disc space-y-1 pl-5 text-left text-base leading-relaxed">
+                {e.puces.map((puce) => (
+                  <li key={puce}>{puce}</li>
+                ))}
+              </ul>
+            ) : null}
             {e.obtenu ? (
               <p className="text-terracotta-deep mt-3 text-base font-bold">
                 <span className="font-semibold">Ce que vous obtenez : </span>

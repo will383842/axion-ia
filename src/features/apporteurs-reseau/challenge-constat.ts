@@ -1,5 +1,5 @@
 /**
- * Challenges d'apporteurs — le CONSTAT, après la fin de la période (lot I, #2464).
+ * Challenges d'apporteurs — le CONSTAT, après la fin de la période (lot I, fiche 2464).
  *
  * Appelé par le WORKER seul (aucun `server-only`). Pour chaque challenge publié dans sa fenêtre de
  * constat, on compte, par apporteur, les Journées IA qui comptent ; tout apporteur qui atteint le
@@ -182,6 +182,38 @@ async function lireJournees(): Promise<JourneeLue[]> {
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);
 
+/** Le recompte d'un apporteur, lu au moment du clic de validation (lot J). */
+export interface RecomptePrime {
+  nbJournees: number;
+  atteintLe: string | null;
+  preuves: PreuveJournee[];
+}
+
+/**
+ * Recompter un apporteur avec la MÊME source et la MÊME règle que le constat, sans rien écrire.
+ * Une source manquante ou incomplète LÈVE (le clic refuse, rien n'est validé) ; un apporteur hors
+ * du compte rend `{ nbJournees: 0, atteintLe: null, preuves: [] }`.
+ */
+export async function recompterPrime(
+  challenge: { debutLe: Date; finLe: Date; paiementJusquAu: Date | null; seuil: number },
+  apporteurId: string,
+): Promise<RecomptePrime> {
+  const lues = await lireJournees();
+  const periode: Periode = {
+    debutLe: jour(challenge.debutLe),
+    finLe: jour(challenge.finLe),
+    paiementJusquAu: challenge.paiementJusquAu ? jour(challenge.paiementJusquAu) : null,
+    seuil: challenge.seuil,
+  };
+  return (
+    compterParApporteur(lues, periode).get(apporteurId) ?? {
+      nbJournees: 0,
+      atteintLe: null,
+      preuves: [],
+    }
+  );
+}
+
 /** Le constat de tous les challenges publiés dans leur fenêtre. Ne lève pas : une table absente = rien. */
 export async function constaterChallenges(maintenant: Date): Promise<number> {
   let creees = 0;
@@ -236,7 +268,7 @@ export async function constaterChallenges(maintenant: Date): Promise<number> {
       const comptes = compterParApporteur(lues, periode);
       if (c.paiementJusquAu === null && enFenetre.has(c.id)) {
         // Règle publiée sans date limite de paiement : une vente payée après le lendemain de la fin serait
-        // perdue en silence. On ne crée rien : décision de Will (cf. plan #2464, lot I).
+        // perdue en silence. On ne crée rien : décision de Will (cf. plan fiche 2464, lot I).
         await alerteInterne({
           jobId: `challenge-sans-date-limite:${c.id}`,
           code: "challenge_sans_date_limite",
