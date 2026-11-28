@@ -126,9 +126,7 @@ export async function BlogListingView({ locale, currentPageRequested }: ViewProp
   // récente de l'index ; page N : la plus récente de la page servie. Repli sur
   // la date de la route statique `/blog` quand le build stub ne rend rien.
   const latestUpdate =
-    (currentPage === 1
-      ? dateLaPlusRecente(sortedPosts)
-      : dateLaPlusRecente(paginatedPosts)) ??
+    (currentPage === 1 ? dateLaPlusRecente(sortedPosts) : dateLaPlusRecente(paginatedPosts)) ??
     dateAfficheeDeChemin(blogPagePath(currentPage), loc) ??
     null;
 
