@@ -25,12 +25,14 @@
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   counter-reset: gq;
 }
 [data-gabarit="faq"] .grille-q__liste li {
   counter-increment: gq;
   margin: 0;
+  min-width: 0;
 }
 [data-gabarit="faq"] .grille-q__liste a {
   display: flex;
@@ -47,6 +49,8 @@
   text-decoration: none;
   font-size: 0.9375rem;
   line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 [data-gabarit="faq"] .grille-q__liste a::before {
   content: counter(gq, decimal-leading-zero);
@@ -64,7 +68,7 @@
 }
 @media (min-width: 640px) {
   [data-gabarit="faq"] .grille-q__liste {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
