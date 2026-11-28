@@ -199,8 +199,12 @@ describe("GabaritComparatif", () => {
 
   it("une seule région nommée par le titre du tableau (pas de région imbriquée)", () => {
     const h = rendre(props());
-    expect(h.match(/role="region"/g)).toHaveLength(1);
+    // Une région par tableau : le récapitulatif (nommé par son titre) et le second tableau du corps,
+    // enveloppé par la mise en page Analyse (`.table-scroll`). Aucune région dans une autre.
+    expect(h.match(/role="region"/g)).toHaveLength(2);
+    expect(h.match(/class="tableau__defilant" role="region"/g)).toHaveLength(1);
     expect(h).toMatch(/role="region" tabindex="0" aria-labelledby="tableau-recapitulatif-titre"/);
+    expect(h.match(/<div class="table-scroll" role="region"/g)).toHaveLength(1);
   });
 
   it("la phrase de neutralité s'en tient à ce que le gabarit sait : aucune offre classée, aucun éditeur", () => {
