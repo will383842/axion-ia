@@ -14,14 +14,8 @@ export interface LigneAvantApres {
 export interface PointTitre {
   titre: string;
   texte: string;
-}
-
-/** Point de la Journée IA : le texte long reste la source, les puces portent le rendu. */
-export interface PointJournee extends PointTitre {
-  /** Puces courtes, une idée par puce ; présentes : l'étape est rendue en carte. */
+  /** Compléments en puces, rendus après le texte (ex. garantie et sa condition). */
   puces?: ReadonlyArray<string>;
-  /** Étape mise en valeur (contraste fort). */
-  miseEnAvant?: boolean;
 }
 
 export interface LienFiche {
@@ -157,7 +151,7 @@ export interface ContenuFiche {
   porteEntree?: {
     titre: string;
     accroche: string;
-    points: ReadonlyArray<PointJournee>;
+    points: ReadonlyArray<PointTitre>;
     bouton: string;
     lien: LienFiche;
     /** Étiquette de moment de chaque étape (« Matin », « Après-midi »…), dans l'ordre des points. */
