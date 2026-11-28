@@ -89,9 +89,9 @@ describe("validerQuestionDirigeant", () => {
   });
 
   it("applique les règles de marque du dépôt à la saisie", () => {
-    expect(
-      validerQuestionDirigeant({ question: `Comment se former à l'IA à ${VILLE} ?` }),
-    ).toEqual({ ok: false, raison: "regle_de_marque" });
+    expect(validerQuestionDirigeant({ question: `Comment se former à l'IA à ${VILLE} ?` })).toEqual(
+      { ok: false, raison: "regle_de_marque" },
+    );
   });
 });
 
@@ -157,7 +157,10 @@ describe("dédoublonnage de la réserve", () => {
       cleQuestion("comment automatiser les notes de frais"),
     );
     const r = filtrerNouvelles(
-      [ligne("Comment automatiser les notes de frais ?"), ligne("comment automatiser les notes de frais")],
+      [
+        ligne("Comment automatiser les notes de frais ?"),
+        ligne("comment automatiser les notes de frais"),
+      ],
       [],
     );
     expect(r.aInserer).toHaveLength(1);
