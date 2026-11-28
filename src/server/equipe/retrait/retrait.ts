@@ -70,17 +70,21 @@ export async function remettreLienRetrait(
   try {
     const m = await prisma.teamMember.findUnique({
       where: { id: memberId },
-      select: { id: true, firstName: true, contactEmailEnc: true },
+      select: { id: true, firstName: true, contactEmailEnc: true, withdrawTokenHash: true },
     });
     if (!m) return { ok: false, raison: "introuvable" };
     if (!m.contactEmailEnc) return { ok: false, raison: "sans_email" };
     const adresse = decryptPii(m.contactEmailEnc);
     if (!adresse || !adresse.includes("@")) return { ok: false, raison: "sans_email" };
     const jeton = genererJetonQuestionnaire();
-    await prisma.teamMember.update({
-      where: { id: m.id },
-      data: { withdrawTokenHash: hacherJetonQuestionnaire(jeton) },
+    const nouveauHash = hacherJetonQuestionnaire(jeton);
+    // Fiche non publiée ou en cours d'effacement : rien à poser. La condition est dans le where
+    // pour couvrir une dépublication concurrente ; « 0 ligne écrite » vaut fiche introuvable.
+    const pose = await prisma.teamMember.updateMany({
+      where: { id: m.id, status: "publie", erasureRequestedAt: null },
+      data: { withdrawTokenHash: nouveauHash },
     });
+    if (pose.count !== 1) return { ok: false, raison: "introuvable" };
     const lien = lienRetrait(jeton);
     const salut = `Bonjour ${m.firstName},`;
     const corps =
@@ -93,8 +97,13 @@ export async function remettreLienRetrait(
         text: `${salut}\n\n${corps}\n\nRetirer ma page ou une partie : ${lien}\n\nL'équipe Axion-IA`,
       });
     } catch {
+      // Envoi raté : on remet l'ANCIEN jeton (et non null s'il existait), seulement si notre
+      // écriture est toujours en place. Un échec de restauration n'est jamais propagé.
       await prisma.teamMember
-        .updateMany({ where: { id: m.id }, data: { withdrawTokenHash: null } })
+        .updateMany({
+          where: { id: m.id, withdrawTokenHash: nouveauHash },
+          data: { withdrawTokenHash: m.withdrawTokenHash ?? null },
+        })
         .catch(() => undefined);
       return { ok: false, raison: "envoi" };
     }
@@ -466,7 +475,16 @@ export async function effacerDefinitivement(entree: {
         },
       });
     });
-  } catch {
+  } catch (e) {
+    // Cause journalisée SANS donnée personnelle : uniquement le code d'erreur éventuel.
+    const code =
+      typeof e === "object" && e !== null && "code" in e
+        ? (e as { code?: unknown }).code
+        : undefined;
+    console.error(
+      "[equipe-effacement] transaction échouée",
+      typeof code === "string" ? code : undefined,
+    );
     return {
       ok: false,
       erreur: "Effacement non terminé (fiche modifiée ou déjà effacée) : rechargez et réessayez.",

@@ -738,6 +738,15 @@ export async function renvoyerLienRetraitCollaborateur(id: unknown): Promise<Res
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
   if (!idOk.success) return { ok: false, erreur: "Identifiant invalide." };
+  // Rien n'est envoyé pour une fiche non publiée (ou en cours d'effacement) : le lien de retrait
+  // n'a de sens que pour une page en ligne.
+  const fiche = await prisma.teamMember.findUnique({
+    where: { id: idOk.data },
+    select: { status: true, erasureRequestedAt: true },
+  });
+  if (fiche && (fiche.status !== "publie" || fiche.erasureRequestedAt !== null)) {
+    return { ok: false, erreur: "Fiche non publiée : aucun lien à renvoyer." };
+  }
   const r = await remettreLienRetrait(idOk.data);
   if (r.ok) return { ok: true };
   if (r.raison === "introuvable") {
@@ -749,5 +758,9 @@ export async function renvoyerLienRetraitCollaborateur(id: unknown): Promise<Res
       erreur: "Aucune adresse e-mail sur cette fiche : le lien de retrait ne peut pas être envoyé.",
     };
   }
-  return { ok: false, erreur: "L'e-mail contenant le lien de retrait n'est pas parti." };
+  return {
+    ok: false,
+    erreur:
+      "L'e-mail contenant le lien de retrait n'est pas parti : vérifiez l'adresse de la fiche puis réessayez.",
+  };
 }
