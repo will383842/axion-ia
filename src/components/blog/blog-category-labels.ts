@@ -16,10 +16,7 @@ export const LIBELLES_CATEGORIES_BLOG: Readonly<Record<string, string>> = {
 };
 
 /** Libellé de navigation d'une catégorie, ou le libellé de la donnée en repli. */
-export function libelleCategorieBlog(
-  slug: string | null | undefined,
-  repli: string,
-): string {
+export function libelleCategorieBlog(slug: string | null | undefined, repli: string): string {
   if (!slug) return repli;
   return LIBELLES_CATEGORIES_BLOG[slug] ?? repli;
 }
