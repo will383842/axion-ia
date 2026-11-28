@@ -22,7 +22,6 @@ import {
   AvenantErreur,
   STATUTS_ACTIFS,
   avenantActif,
-  changerStatut,
   creerProposition,
   type StatutAvenant,
 } from "./depot";
@@ -172,10 +171,7 @@ export async function lireAvenantPourLaConsole(
     relancePossible: ligne
       ? ligne.statut === "propose" && relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)
       : false,
-    // Sans le PDF, l'acceptation ne peut pas être enregistrée : c'est la pièce de preuve
-    // promise à l'article 7, et l'e-mail de notification la joint. Une clé vide vaut absence,
-    // comme dans `enregistrerAcceptationAvenant` (même prédicat des deux côtés).
-    enregistrable: ligne?.statut === "accepte" && Boolean(ligne.pdfCle),
+    enregistrable: ligne?.statut === "accepte",
   };
 }
 
@@ -250,7 +246,7 @@ async function envoyerEmailAvenant(
   a: ApporteurAvenantLu,
   gabarit: GabaritAvenant,
   extra: Record<string, unknown> = {},
-  pieces: Array<{ filename: string; r2Key: string; contentType?: string }> = [],
+  jobId?: string,
 ) {
   const lien = urlDossier(a.id, a.versionLien);
   const version = versionSignee(a.signatureApporteur);
@@ -269,8 +265,8 @@ async function envoyerEmailAvenant(
     destinataire: decryptPii(a.email) ?? "",
     entityType: "ApporteurReseau",
     entityId: a.id,
+    ...(jobId ? { jobId } : {}),
     payload,
-    ...(pieces.length > 0 ? { attachments: pieces } : {}),
   });
 }
 
@@ -369,38 +365,32 @@ export async function enregistrerAcceptationAvenant(
   const ligne = await avenantActif(apporteurId);
   if (!ligne || ligne.statut !== "accepte")
     return { ok: false, message: "Aucune acceptation à enregistrer." };
-  if (!ligne.pdfCle) {
-    return {
-      ok: false,
-      message:
-        "Le PDF de l'avenant est absent : l'acceptation ne peut pas être enregistrée sans sa pièce de preuve.",
-    };
+  // Article 6 : la date d'effet est le jour de la NOTIFICATION par e-mail. La ligne est donc
+  // d'abord RÉSERVÉE par une écriture conditionnelle : un double clic ne peut pas produire
+  // deux notifications (la seconde écriture ne touche plus aucune ligne). Si l'e-mail ne part
+  // pas, la réservation est annulée pour que rien ne reste enregistré sans preuve.
+  const reservation = await prisma.apporteurAvenant.updateMany({
+    where: { id: ligne.id, statut: "accepte", enregistreAt: null },
+    data: { statut: "enregistre", enregistreAt: maintenant },
+  });
+  if (reservation.count === 0) {
+    return { ok: false, message: "Acceptation déjà enregistrée." };
   }
-  // Article 6 : la date d'effet est le jour de la NOTIFICATION par e-mail. Tant que cet e-mail
-  // n'est pas parti, rien n'est enregistré : sinon la date d'effet serait posée sans preuve.
   const r = await envoyerEmailAvenant(
     a,
     "apporteur-avenant-enregistre",
     { dateEffet: dateEffetEnToutesLettres(maintenant) },
-    [
-      {
-        filename: "avenant-apporteur-2-8.pdf",
-        r2Key: ligne.pdfCle,
-        contentType: "application/pdf",
-      },
-    ],
+    `apporteur-avenant-enregistre-${ligne.id}`,
   );
   if (r !== "envoye" && r !== "en-validation") {
+    await prisma.apporteurAvenant.updateMany({
+      where: { id: ligne.id, statut: "enregistre", enregistreAt: maintenant },
+      data: { statut: "accepte", enregistreAt: null },
+    });
     return {
       ok: false,
       message: `Acceptation NON enregistrée : la notification par e-mail n'a pas pu partir (${r}). Réessayez.`,
     };
-  }
-  try {
-    await changerStatut(ligne.id, "enregistre", { enregistreAt: maintenant });
-  } catch (err) {
-    if (err instanceof AvenantErreur) return { ok: false, message: err.message };
-    throw err;
   }
   return { ok: true, message: "Acceptation enregistrée." };
 }
