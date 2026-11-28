@@ -83,16 +83,21 @@ export default async function AvenantPage({ params }: PageProps) {
   }
 
   if (avenant.statut === "accepte" || avenant.statut === "enregistre") {
-    // Une fois la date d'effet fixée, seule celle-ci est annoncée : pas de renvoi à un
-    // e-mail qui contredirait la date affichée.
+    // « Enregistrée » est réservé à l'enregistrement par Axion-IA (date d'effet posée) :
+    // avant, l'acceptation n'est que reçue, et la date d'effet n'est pas acquise. Une fois
+    // la date d'effet fixée, seule celle-ci est annoncée : pas de renvoi à un e-mail qui
+    // contredirait la date affichée.
+    const enregistre = avenant.enregistreAt !== null;
     const ligne = avenant.enregistreAt
       ? `Elle prend effet le ${dateFrancaise(avenant.enregistreAt)}.`
       : "Merci. La version 2.8 de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA vous indiquera par e-mail.";
     return (
       <Coquille titre={titre}>
         <EcranEtat
-          pastilleTexte="Acceptation enregistrée"
-          titre="Votre acceptation est enregistrée"
+          pastilleTexte={enregistre ? "Acceptation enregistrée" : "Acceptation reçue"}
+          titre={
+            enregistre ? "Votre acceptation est enregistrée" : "Votre acceptation est bien reçue"
+          }
           ligne={ligne}
           succes
         />

@@ -142,24 +142,29 @@ describe("la page d'acceptation de l'avenant", () => {
     expect(html).not.toContain('data-testid="acceptation"');
   });
 
-  it("déjà accepté ou enregistré : l'état « acceptation enregistrée », sans formulaire", async () => {
-    for (const statut of ["accepte", "enregistre"]) {
-      h.avenant = avenantPropose({
-        statut,
-        ...(statut === "enregistre" ? { enregistreAt: new Date("2026-12-01T12:00:00.000Z") } : {}),
-      });
-      const html = renderToStaticMarkup(await Page(params()));
-      const t = texte(html);
-      expect(t).toContain("Votre acceptation est enregistrée");
-      if (statut === "enregistre") {
-        // Date d'effet fixée : seule celle-ci est annoncée, sans renvoi contradictoire à un e-mail.
-        expect(t).toContain("Elle prend effet le 1 décembre 2026");
-        expect(t).not.toContain("vous indiquera par e-mail");
-      } else {
-        expect(t).toContain("vous indiquera par e-mail");
-        expect(t).not.toContain("Elle prend effet le");
-      }
-      expect(html).not.toContain('data-testid="acceptation"');
-    }
+  it("déjà accepté mais pas enregistré : « acceptation bien reçue », sans formulaire", async () => {
+    h.avenant = avenantPropose({ statut: "accepte", enregistreAt: null });
+    const html = renderToStaticMarkup(await Page(params()));
+    const t = texte(html);
+    // L'acceptation est reçue, pas encore enregistrée : la date d'effet n'est pas acquise.
+    expect(t).toContain("Votre acceptation est bien reçue");
+    expect(t).not.toContain("Votre acceptation est enregistrée");
+    expect(t).toContain("vous indiquera par e-mail");
+    expect(t).not.toContain("Elle prend effet le");
+    expect(html).not.toContain('data-testid="acceptation"');
+  });
+
+  it("enregistré : « acceptation enregistrée » et date d'effet, sans formulaire", async () => {
+    h.avenant = avenantPropose({
+      statut: "enregistre",
+      enregistreAt: new Date("2026-12-01T12:00:00.000Z"),
+    });
+    const html = renderToStaticMarkup(await Page(params()));
+    const t = texte(html);
+    expect(t).toContain("Votre acceptation est enregistrée");
+    // Date d'effet fixée : seule celle-ci est annoncée, sans renvoi contradictoire à un e-mail.
+    expect(t).toContain("Elle prend effet le 1 décembre 2026");
+    expect(t).not.toContain("vous indiquera par e-mail");
+    expect(html).not.toContain('data-testid="acceptation"');
   });
 });

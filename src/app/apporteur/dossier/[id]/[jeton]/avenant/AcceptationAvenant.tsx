@@ -46,6 +46,7 @@ export function AcceptationAvenant({
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [fini, setFini] = useState<"accepte" | "decline" | null>(null);
+  const [confirmeRefus, setConfirmeRefus] = useState(false);
 
   const cochees = casesConnuesAvenant(cases);
   const completes = casesCompletesAvenant(cases);
@@ -79,6 +80,8 @@ export function AcceptationAvenant({
   }
 
   if (fini === "accepte") {
+    // L'acceptation vient d'être reçue : l'enregistrement (et donc la date d'effet) est
+    // postérieur. Ne jamais afficher « enregistrée » ici.
     return (
       <section
         aria-labelledby="avenant-accepte"
@@ -88,7 +91,7 @@ export function AcceptationAvenant({
           id="avenant-accepte"
           className="font-serif text-[26px] leading-tight font-medium tracking-tight"
         >
-          Votre acceptation est enregistrée
+          Votre acceptation est bien reçue
         </h2>
         <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
           Merci. La version 2.8 s&apos;appliquera à partir de la date d&apos;effet qu&apos;Axion-IA
@@ -147,24 +150,52 @@ export function AcceptationAvenant({
         </p>
       ) : null}
       <Erreur message={erreur} />
-      <div className="mt-5 grid gap-3">
-        <button
-          type="button"
-          className={boutonPrincipal}
-          disabled={enCours || !completes}
-          onClick={() => envoyer(accepterAvenantAction, "accepte")}
-        >
-          J&apos;accepte
-        </button>
-        <button
-          type="button"
-          className={boutonSecondaire}
-          disabled={enCours}
-          onClick={() => envoyer(declinerAvenantAction, "decline")}
-        >
-          Je préfère garder ma version actuelle
-        </button>
-      </div>
+      {confirmeRefus ? (
+        <div className="mt-5 grid gap-3">
+          <p className="text-fg-soft text-[15px]" role="status">
+            Vous garderez alors votre version actuelle, sans changement. Confirmez-vous votre refus
+            ?
+          </p>
+          <button
+            type="button"
+            className={boutonSecondaire}
+            disabled={enCours}
+            onClick={() => envoyer(declinerAvenantAction, "decline")}
+          >
+            Oui, je refuse
+          </button>
+          <button
+            type="button"
+            className={boutonSecondaire}
+            disabled={enCours}
+            onClick={() => setConfirmeRefus(false)}
+          >
+            Annuler
+          </button>
+        </div>
+      ) : (
+        <div className="mt-5 grid gap-3">
+          <button
+            type="button"
+            className={boutonPrincipal}
+            disabled={enCours || !completes}
+            onClick={() => envoyer(accepterAvenantAction, "accepte")}
+          >
+            J&apos;accepte
+          </button>
+          <button
+            type="button"
+            className={boutonSecondaire}
+            disabled={enCours}
+            onClick={() => {
+              setErreur(null);
+              setConfirmeRefus(true);
+            }}
+          >
+            Je préfère garder ma version actuelle
+          </button>
+        </div>
+      )}
     </section>
   );
 }

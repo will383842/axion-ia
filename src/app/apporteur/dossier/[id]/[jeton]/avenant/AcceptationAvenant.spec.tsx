@@ -40,18 +40,42 @@ describe("AcceptationAvenant", () => {
     const bouton = screen.getByRole("button", { name: "J'accepte" });
     expect(bouton).toBeEnabled();
     fireEvent.click(bouton);
-    await screen.findByText("Votre acceptation est enregistrée");
+    await screen.findByText("Votre acceptation est bien reçue");
     expect(h.accepter).toHaveBeenCalledTimes(1);
     expect(h.refresh).toHaveBeenCalled();
   });
 
-  it("« garder ma version » envoie sans exiger de case", async () => {
+  it("après acceptation, l'écran ne dit jamais « enregistrée »", async () => {
+    h.accepter.mockResolvedValue({ ok: true });
+    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" />);
+    for (const c of screen.getAllByRole("checkbox")) fireEvent.click(c);
+    fireEvent.click(screen.getByRole("button", { name: "J'accepte" }));
+    await screen.findByText("Votre acceptation est bien reçue");
+    // La date d'effet n'est pas acquise : l'enregistrement est postérieur.
+    expect(screen.queryByText(/acceptation est enregistrée/i)).not.toBeInTheDocument();
+  });
+
+  it("« garder ma version » demande une confirmation avant l'envoi", async () => {
     h.decliner.mockResolvedValue({ ok: true });
     render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" />);
     fireEvent.click(screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }));
+    // Premier clic : rien n'est envoyé, la confirmation est demandée.
+    expect(h.decliner).not.toHaveBeenCalled();
+    await screen.findByText(/Confirmez-vous votre refus/);
+    fireEvent.click(screen.getByRole("button", { name: "Oui, je refuse" }));
     await screen.findByText("Vous gardez votre version actuelle");
     // Article 8.4 : le refus n'est pas définitif, l'écran le dit.
     expect(screen.getByText(/nous vous proposerons à nouveau la mise à jour/)).toBeInTheDocument();
     expect(h.decliner).toHaveBeenCalledTimes(1);
+  });
+
+  it("« Annuler » referme la confirmation sans rien envoyer", () => {
+    render(<AcceptationAvenant id="ID" jeton="J" empreinteLue="SHA" />);
+    fireEvent.click(screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }));
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    expect(
+      screen.getByRole("button", { name: "Je préfère garder ma version actuelle" }),
+    ).toBeEnabled();
+    expect(h.decliner).not.toHaveBeenCalled();
   });
 });
