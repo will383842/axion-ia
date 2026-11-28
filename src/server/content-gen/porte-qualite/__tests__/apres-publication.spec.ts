@@ -92,6 +92,18 @@ describe("tâche après publication : suivi J+28 / J+90", () => {
     });
   });
 
+  it("signale l'élagage à J+90 en jour UTC, même mesuré tôt le matin", async () => {
+    // Publié à 15:00 UTC, passage à 00:30 UTC le jour J+90 : l'âge exact vaut
+    // moins de 90 jours, mais le jour UTC a bien 90 jours d'écart.
+    const publieLe = new Date("2026-08-30T15:00:00Z");
+    const maintenant = new Date("2026-11-28T00:30:00Z");
+    const { dp, signalements } = deps({ maintenant: () => maintenant });
+    const b = await tacheApresPublication([contenu({ publieLe })], dp, env);
+    expect(b.signalements).toBe(1);
+    expect(signalements).toHaveLength(1);
+    expect(signalements[0]).toMatchObject({ famille: "elagage-90-jours" });
+  });
+
   it("J+28 seulement : aucune revue d'élagage", async () => {
     const { dp, lignes, signalements } = deps();
     const b = await tacheApresPublication([contenu({ publieLe: ilYA(30) })], dp, env);
@@ -150,6 +162,7 @@ describe("tâche après publication : suivi J+28 / J+90", () => {
     expect(b.lignes).toBe(2); // J+28 et J+90 du second contenu
     expect(ecrireLigne).toHaveBeenCalledWith(
       expect.objectContaining({ url: second.url, echeance: "j90" }),
+      expect.any(String),
     );
     expect(dp.marquer).toHaveBeenCalledWith(`suivi-j90:${second.url}`);
   });
@@ -172,6 +185,44 @@ describe("tâche après publication : suivi J+28 / J+90", () => {
     expect(b).toEqual({ issue: "fait", lignes: 0, signalements: 0, nonEvalues: 0 });
     expect(lignes).toHaveLength(2);
     expect(signalements).toHaveLength(1);
+  });
+
+  it("marquer échoue après signaler : pas de ligne en double", async () => {
+    const url = contenu().url;
+    const parCle = new Map<string, LigneSuivi>();
+    const faits = new Set<string>();
+    let echecsJ90 = 0;
+    // Écrivain idempotent par clé (contenu + échéance) : réécrire met à jour.
+    const ecrireLigne = vi.fn(async (ligne: LigneSuivi, cle: string) => {
+      parCle.set(cle, ligne);
+    });
+    const marquer = vi.fn(async (cle: string) => {
+      // Le marquage de J+90 échoue au premier passage, APRÈS le signalement.
+      if (cle === `suivi-j90:${url}` && echecsJ90++ === 0) {
+        throw new Error("marquage indisponible");
+      }
+      faits.add(cle);
+    });
+    const { dp, signalements } = deps({
+      ecrireLigne,
+      marquer,
+      dejaFait: vi.fn(async (cle: string) => faits.has(cle)),
+    });
+
+    const premier = await tacheApresPublication([contenu()], dp, env);
+    expect(premier.nonEvalues).toBe(1);
+    expect(parCle.size).toBe(2);
+
+    const second = await tacheApresPublication([contenu()], dp, env);
+    expect(second.nonEvalues).toBe(0);
+    expect(parCle.size).toBe(2); // une seule ligne J+28 et une seule J+90
+    expect(parCle.get(`suivi-j90:${url}`)?.echeance).toBe("j90");
+    expect(signalements).toHaveLength(1); // pas de signalement en double non plus
+    // Le second passage réutilise la même clé, donc met à jour sans doublon.
+    expect(ecrireLigne).toHaveBeenCalledWith(
+      expect.objectContaining({ url, echeance: "j90" }),
+      `suivi-j90:${url}`,
+    );
   });
 
   it("une page noindex n'est jamais signalée à l'élagage", async () => {

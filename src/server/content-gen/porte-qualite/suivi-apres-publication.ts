@@ -107,7 +107,14 @@ export function construireLigneSuivi(entree: {
   };
 }
 
-/** Une mesure de J+90 avec 0 impression mesurée : la page entre en revue d'élagage. */
-export function zeroImpressionJ90(ligne: LigneSuivi): boolean {
+/**
+ * Une mesure de J+90 avec 0 impression mesurée : la page entre en revue d'élagage.
+ * Garde de type : après elle, `impressions` vaut forcément `0` (jamais `null`).
+ */
+export function zeroImpressionJ90(ligne: LigneSuivi): ligne is LigneSuivi & {
+  readonly echeance: "j90";
+  readonly etat: "ok";
+  readonly impressions: 0;
+} {
   return ligne.echeance === "j90" && ligne.etat === "ok" && ligne.impressions === 0;
 }

@@ -14,6 +14,8 @@
  * Module PUR : aucune base, aucun réseau, horloge injectée.
  */
 
+import { jourUtc } from "./suivi-apres-publication";
+
 /** Ancienneté à partir de laquelle une page sans impression passe en revue. */
 export const JOURS_AVANT_REVUE_ELAGAGE = 90;
 
@@ -68,8 +70,14 @@ function dateValide(d: Date | null): d is Date {
   return d instanceof Date && Number.isFinite(d.getTime());
 }
 
+/**
+ * Ancienneté en jours calendaires UTC. C'est le MÊME critère que
+ * `echeancesSuiviDues` : `jourUtc(publieLe) + n jours <= jourUtc(maintenant)`.
+ * Un âge exact en millisecondes ferait rater la revue à J+90 quand la mesure
+ * tombe tôt le matin alors que la publication a eu lieu l'après-midi.
+ */
 export function ageEnJours(publieLe: Date, maintenant: Date): number {
-  return (maintenant.getTime() - publieLe.getTime()) / JOUR_MS;
+  return (jourUtc(maintenant).getTime() - jourUtc(publieLe).getTime()) / JOUR_MS;
 }
 
 /** Page hors périmètre de l'élagage (catégorie protégée ou noindex). */

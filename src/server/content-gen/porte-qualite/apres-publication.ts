@@ -44,7 +44,13 @@ export type SignalementApresPublication = SignalementElagage | SignalementMailla
 export interface DepsApresPublication {
   /** Mesure Search Console d'une échéance ; `null` = indisponible. */
   readonly lireMesure: (url: string, echeance: EcheanceSuivi) => Promise<MesureSuivi | null>;
-  readonly ecrireLigne: (ligne: LigneSuivi) => Promise<unknown>;
+  /**
+   * Écrit la ligne de suivi. **Idempotent par `cle`** (contenu + échéance) :
+   * réécrire la même clé met à jour la ligne existante au lieu d'en créer une
+   * seconde. Une implémentation peut tenir ce contrat sans migration en
+   * cherchant d'abord la ligne par `url` + `echeance`.
+   */
+  readonly ecrireLigne: (ligne: LigneSuivi, cle: string) => Promise<unknown>;
   /** Tous les contenus publiés du site ; `null` = corpus indisponible. */
   readonly lireSourcesMaillage: () => Promise<ReadonlyArray<PageSourceMaillage> | null>;
   /** Enregistre un signalement pour un humain. Aucune action automatique n'en découle. */
@@ -64,6 +70,7 @@ export interface BilanApresPublication {
 
 const CLE_SUIVI = (url: string, echeance: EcheanceSuivi): string => `suivi-${echeance}:${url}`;
 const CLE_MAILLAGE = (url: string): string => `maillage-j7:${url}`;
+const CLE_SIGNAL_ELAGAGE = (url: string): string => `elagage-j90:${url}`;
 
 function pageElagage(contenu: ContenuPublieSuivi, impressions90j: number): PagePublieeElagage {
   return {
@@ -159,26 +166,37 @@ export async function tacheApresPublication(
           nonEvalues += 1;
           continue;
         }
-        await deps.ecrireLigne(ligne);
+        // Même clé qu'au passage précédent : réécrire ne crée pas de doublon
+        // si `marquer` a échoué après le signalement.
+        await deps.ecrireLigne(ligne, cle);
         lignes += 1;
 
         // Élagage : seulement une mesure J+90 réellement à 0. Le signalement est
         // informatif ; la page n'est ni supprimée, ni fusionnée, ni désindexée.
         // Signaler AVANT de marquer : un signalement en échec sera retenté.
         if (zeroImpressionJ90(ligne)) {
+          // Garde de type : ici `ligne.impressions` vaut forcément 0.
           const rapport = signalementsElagage(
-            [pageElagage(contenu, ligne.impressions ?? 0)],
+            [pageElagage(contenu, ligne.impressions)],
             maintenant,
           );
-          for (const signalement of rapport.signalements) {
-            await deps.signaler(signalement);
-            signalements += 1;
+          const cleSignal = CLE_SIGNAL_ELAGAGE(contenu.url);
+          // Un signalement déjà émis n'est pas réémis si seul le marquage de
+          // l'échéance a échoué au passage précédent.
+          if (rapport.signalements.length > 0 && !(await deps.dejaFait(cleSignal))) {
+            for (const signalement of rapport.signalements) {
+              await deps.signaler(signalement);
+              signalements += 1;
+            }
+            await deps.marquer(cleSignal);
           }
         }
         await deps.marquer(cle);
       }
-    } catch {
+    } catch (erreur) {
       // Une exception sur ce contenu : non évalué, mais les suivants sont traités.
+      // Journalisé avec le seul identifiant interne, sans donnée personnelle.
+      console.error(`[porte-qualite] après-publication : contenu ${contenu.id} non évalué`, erreur);
       nonEvalues += 1;
     }
   }

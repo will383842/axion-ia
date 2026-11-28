@@ -32,6 +32,17 @@ describe("éligibilité à l'élagage", () => {
     expect(ageEnJours(pile.publieLe as Date, MAINTENANT)).toBe(90);
   });
 
+  it("compare des jours calendaires UTC, pas un âge exact en millisecondes", () => {
+    // Publié à 15:00 UTC, revu à 00:30 UTC le jour J+90 : l'âge exact vaut
+    // 89,4 jours, mais le jour UTC a bien 90 jours d'écart.
+    const publieLe = new Date("2026-08-30T15:00:00Z");
+    const maintenant = new Date("2026-11-28T00:30:00Z");
+    const pageJourUtc = page({ id: "jour-utc", publieLe });
+    expect(ageEnJours(publieLe, maintenant)).toBe(90);
+    expect(revueElagageDue(pageJourUtc, maintenant)).toBe(true);
+    expect(signalementsElagage([pageJourUtc], maintenant).signalements).toHaveLength(1);
+  });
+
   it("exclut legal, conversion et les pages non indexables", () => {
     expect(pageExclueElagage(page({ id: "legal", categorie: "legal" }))).toBe(true);
     expect(pageExclueElagage(page({ id: "conv", categorie: "conversion" }))).toBe(true);
