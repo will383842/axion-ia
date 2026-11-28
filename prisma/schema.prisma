@@ -19726,6 +19726,23 @@ model GeoPanelReponse {
   @@map("geo_panel_reponses")
 }
 
+/// Bing Webmaster Tools (P17) : clics, impressions et position cumulée (somme position × impressions)
+/// par page et par semaine (lundi). Table ADDITIVE, sans clé étrangère ; relevé éteint par défaut.
+/// rgpd: technique — statistiques de pages publiques ; aucune donnée sur une personne
+model BingPageSemaine {
+  id          Int      @id @default(autoincrement())
+  semaine     DateTime @db.Date
+  page        String   @db.VarChar(500)
+  clics       Int      @default(0)
+  impressions Int      @default(0)
+  positionSum Float    @default(0) @map("position_sum")
+  creeLe      DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([semaine, page], map: "bing_pages_semaine_cle_key")
+  @@index([semaine], map: "bing_pages_semaine_semaine_idx")
+  @@map("bing_pages_semaine")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Chaîne éditoriale IA (C3) : tables NOUVELLES, additives, non branchées.
 // Aucune énumération Postgres : statuts, intentions, rôles et codes de raison sont du TEXTE
@@ -19889,6 +19906,23 @@ model ContenuResultat {
   @@index([briefId])
   @@index([mesureLe])
   @@map("contenu_resultats")
+}
+
+/// Page d'origine (article lu avant la réservation) d'une réservation directe du Diagnostic IA :
+/// attribution « au dernier article lu », jamais « causé par » (conception § 7.2). Écrite par
+/// l'action de réservation seulement quand le suivi est allumé ; une ligne par rendez-vous.
+/// rgpd: technique — chemin d'un article public et URI d'événement Calendly ; aucune donnée sur une personne (ni nom, ni e-mail)
+model ContenuRendezVousOrigine {
+  id          String   @id @default(cuid())
+  /// URI de l'événement Calendly réservé (clé d'unicité : un rendez-vous, une origine).
+  eventUri    String   @unique @map("event_uri") @db.VarChar(255)
+  /// Chemin d'article normalisé (`/fr/blog/<slug>`), jamais une URL complète.
+  pageOrigine String   @map("page_origine") @db.VarChar(300)
+  choix       String?  @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([pageOrigine, createdAt])
+  @@map("contenu_rendez_vous_origines")
 }
 
 /// Proposition de l'analyste hebdomadaire : rien ne s'applique seul (§ 7.4).

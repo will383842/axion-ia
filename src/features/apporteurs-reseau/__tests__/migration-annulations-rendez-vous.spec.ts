@@ -24,12 +24,16 @@ describe("migration des annulations de rendez-vous", () => {
         d !== nom &&
         !d.endsWith("_pilotage_seo_geo_panel") &&
         !d.endsWith("_apporteurs_avenants") &&
+        !d.endsWith("_pilotage_seo_journal") &&
         !d.endsWith("_apporteurs_file_attente") &&
-        !d.endsWith("_pilotage_seo_journal"),
+        !d.endsWith("_bing_pages_semaine"),
     );
     // Les migrations d'autres chantiers, posées après, sont admises : liste fermée.
     const fautives = autres.filter(
-      (d) => horodatage(d) >= horodatage(nom) && !d.endsWith("_porte_qualite_content_intentions"),
+      (d) =>
+        horodatage(d) >= horodatage(nom) &&
+        !d.endsWith("_porte_qualite_content_intentions") &&
+        !d.endsWith("_contenu_rendez_vous_origines"),
     );
     expect(fautives).toEqual([]);
   });
