@@ -37,7 +37,9 @@ function rafraichir(apporteurId?: string): void {
   if (apporteurId) revalidatePath(`/[locale]/[adminPrefix]/apporteurs/${apporteurId}`, "page");
 }
 
-export async function proposerAvenantAction(input: { apporteurId: string }): Promise<RetourAvenant> {
+export async function proposerAvenantAction(input: {
+  apporteurId: string;
+}): Promise<RetourAvenant> {
   const a = await acteur();
   if ("erreur" in a) return { ok: false, message: a.erreur };
   if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
@@ -81,7 +83,9 @@ export async function proposerAvenantATousAction(): Promise<
   }
 }
 
-export async function relancerAvenantAction(input: { apporteurId: string }): Promise<RetourAvenant> {
+export async function relancerAvenantAction(input: {
+  apporteurId: string;
+}): Promise<RetourAvenant> {
   const a = await acteur();
   if ("erreur" in a) return { ok: false, message: a.erreur };
   if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };

@@ -13,9 +13,11 @@ import {
 } from "@/features/apporteurs-reseau/avenant/console-actions";
 
 export function ProposerAvenantATous() {
-  const [eligibles, setEligibles] = useState<Array<{ id: string; nom: string; versionSignee: string }> | null>(
-    null,
-  );
+  const [eligibles, setEligibles] = useState<Array<{
+    id: string;
+    nom: string;
+    versionSignee: string;
+  }> | null>(null);
   const [confirmeListe, setConfirmeListe] = useState(false);
   const [confirmeEnvoi, setConfirmeEnvoi] = useState(false);
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
@@ -45,7 +47,12 @@ export function ProposerAvenantATous() {
 
       {eligibles === null ? (
         <div>
-          <button type="button" className="admin-button-secondary" disabled={enCours} onClick={apercu}>
+          <button
+            type="button"
+            className="admin-button-secondary"
+            disabled={enCours}
+            onClick={apercu}
+          >
             Aperçu des éligibles à l&apos;avenant 2.8
           </button>
         </div>
@@ -58,7 +65,7 @@ export function ProposerAvenantATous() {
           <p>
             <strong>{eligibles.length}</strong> apporteur(s) éligible(s) :
           </p>
-          <ul className="max-h-64 overflow-auto border border-[color:var(--color-admin-border)] rounded-[var(--radius-admin-md)] p-[var(--space-admin-2)]">
+          <ul className="max-h-64 overflow-auto rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-2)]">
             {eligibles.map((e) => (
               <li key={e.id}>
                 {e.nom} — version {e.versionSignee || "inconnue"}
@@ -71,7 +78,9 @@ export function ProposerAvenantATous() {
               ev.preventDefault();
               demarrer(async () => {
                 const r = await proposerAvenantATousAction();
-                setRetour(r.ok ? { ok: true, message: r.message } : { ok: false, message: r.message });
+                setRetour(
+                  r.ok ? { ok: true, message: r.message } : { ok: false, message: r.message },
+                );
               });
             }}
           >

@@ -69,7 +69,9 @@ describe("actions avenant : session et droit « contresigner »", () => {
 
   it("administrateur : l'action passe, avec un UUID valide seulement", async () => {
     etat.session = { user: { id: "U1", role: "super_admin" } };
-    expect(await proposerAvenantAction({ apporteurId: "pas-un-uuid" })).toMatchObject({ ok: false });
+    expect(await proposerAvenantAction({ apporteurId: "pas-un-uuid" })).toMatchObject({
+      ok: false,
+    });
     expect(await proposerAvenantAction({ apporteurId: ID })).toMatchObject({ ok: true });
     expect(etat.appels).toEqual(["proposer"]);
   });

@@ -190,7 +190,8 @@ export async function lireAvenantsDesApporteurs(
   for (const l of lignes) {
     sortie[l.apporteurId] = {
       statut: l.statut as StatutAvenant,
-      relancePossible: l.statut === "propose" && relancePossible(l.proposeAt, l.relanceAt, maintenant),
+      relancePossible:
+        l.statut === "propose" && relancePossible(l.proposeAt, l.relanceAt, maintenant),
     };
   }
   return sortie;
@@ -349,7 +350,9 @@ export async function relancerAvenant(
   return {
     ok: true,
     message:
-      r === "envoye" || r === "en-validation" ? "Relance envoyée." : `Relance enregistrée (e-mail : ${r}).`,
+      r === "envoye" || r === "en-validation"
+        ? "Relance envoyée."
+        : `Relance enregistrée (e-mail : ${r}).`,
   };
 }
 

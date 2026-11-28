@@ -62,7 +62,12 @@ import {
   versionSignee,
   dateEffetEnToutesLettres,
 } from "../console";
-import { TEXTE_AVENANT_2_8, TEXTE_AVENANT_SHA256, TEXTE_CONTRAT_SHA256, sha256Texte } from "../console-texte";
+import {
+  TEXTE_AVENANT_2_8,
+  TEXTE_AVENANT_SHA256,
+  TEXTE_CONTRAT_SHA256,
+  sha256Texte,
+} from "../console-texte";
 
 const ID = "6f1f6f1f-6f1f-4f1f-8f1f-6f1f6f1f6f1f";
 const LIEN = "https://exemple.test/apporteur/dossier/6f1f6f1f-6f1f-4f1f-8f1f-6f1f6f1f6f1f/JETON";
@@ -236,10 +241,19 @@ describe("relancer l'avenant", () => {
 
   it("déjà relancée ou statut autre que propose : refus", async () => {
     h.apporteur = apporteurEligible();
-    h.ligneActive = { id: "L1", statut: "propose", proposeAt, relanceAt: new Date("2026-11-16T00:00:00Z") };
-    expect(await relancerAvenant(ID, new Date("2026-11-20T00:00:00Z"))).toMatchObject({ ok: false });
+    h.ligneActive = {
+      id: "L1",
+      statut: "propose",
+      proposeAt,
+      relanceAt: new Date("2026-11-16T00:00:00Z"),
+    };
+    expect(await relancerAvenant(ID, new Date("2026-11-20T00:00:00Z"))).toMatchObject({
+      ok: false,
+    });
     h.ligneActive = { id: "L1", statut: "accepte", proposeAt, relanceAt: null };
-    expect(await relancerAvenant(ID, new Date("2026-11-20T00:00:00Z"))).toMatchObject({ ok: false });
+    expect(await relancerAvenant(ID, new Date("2026-11-20T00:00:00Z"))).toMatchObject({
+      ok: false,
+    });
   });
 });
 
@@ -298,8 +312,18 @@ describe("lectures de la console", () => {
 
   it("lireAvenantsDesApporteurs pose « à relancer » sur une proposition J+14", async () => {
     h.findManyAvenant.mockResolvedValue([
-      { apporteurId: "A1", statut: "propose", proposeAt: new Date("2026-11-01T00:00:00Z"), relanceAt: null },
-      { apporteurId: "A2", statut: "enregistre", proposeAt: new Date("2026-11-01T00:00:00Z"), relanceAt: null },
+      {
+        apporteurId: "A1",
+        statut: "propose",
+        proposeAt: new Date("2026-11-01T00:00:00Z"),
+        relanceAt: null,
+      },
+      {
+        apporteurId: "A2",
+        statut: "enregistre",
+        proposeAt: new Date("2026-11-01T00:00:00Z"),
+        relanceAt: null,
+      },
     ]);
     const r = await lireAvenantsDesApporteurs(["A1", "A2"], new Date("2026-11-20T00:00:00Z"));
     expect(r["A1"]).toEqual({ statut: "propose", relancePossible: true });
