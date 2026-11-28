@@ -19,6 +19,8 @@ import {
   lireEtatCoupeCircuit,
   lireFauteDoctrinePubliee,
   motifsAAlerter,
+  rearmementRefuse,
+  verifierPlafondAttendu,
   type CodeMotifCoupe,
   type CohortePorte,
   type DepsVerificationCoupeCircuit,
@@ -459,7 +461,7 @@ describe("relèvement et réarmement : écritures minimales", () => {
     expect(configPlafondReleve({ plafondJour: 3 }, refuse)).toBeNull();
   });
 
-  it("le réarmement lève la pause sans effacer l'historique d'alertes", () => {
+  it("le réarmement lève la pause et remet l'anti-rafale à zéro", () => {
     const actif: EtatCoupeCircuit = {
       ...etatInactif(),
       actif: true,
@@ -470,9 +472,37 @@ describe("relèvement et réarmement : écritures minimales", () => {
     const rearme = configRearmement(actif, MAINTENANT, "will@axion-ia.com");
     expect(rearme.actif).toBe(false);
     expect(rearme.motifs).toEqual([]);
+    expect(rearme.depuis).toBeNull();
     expect(rearme.rearmeLe).toBe(MAINTENANT.toISOString());
     expect(rearme.rearmePar).toBe("will@axion-ia.com");
-    expect(rearme.alertes).toEqual(actif.alertes);
+    // Un nouveau déclenchement après réarmement doit pouvoir alerter de nouveau.
+    expect(rearme.alertes).toEqual({});
+  });
+
+  it("le réarmement refuse tant qu'une action manuelle reste signalée", () => {
+    const signalee = {
+      etat: "ok" as const,
+      valeur: { signalee: true, verifieLe: "2026-11-27T10:00:00Z", note: null },
+    };
+    expect(rearmementRefuse(signalee, false)).toMatch(/encore signalée/);
+    expect(rearmementRefuse(signalee, true)).toBeNull();
+    expect(
+      rearmementRefuse(
+        { etat: "ok", valeur: { signalee: false, verifieLe: null, note: null } },
+        false,
+      ),
+    ).toBeNull();
+    // État illisible = échec fermé : il faut cocher la confirmation.
+    expect(rearmementRefuse({ etat: "indisponible", raison: "panne" }, false)).toMatch(
+      /indisponible/,
+    );
+  });
+
+  it("le plafond affiché doit correspondre à celui de la base (double envoi)", () => {
+    expect(verifierPlafondAttendu(3, 3)).toBeNull();
+    expect(verifierPlafondAttendu(3, 4)).toMatch(/changé depuis l’affichage/);
+    expect(verifierPlafondAttendu(null, 3)).toMatch(/manquant ou invalide/);
+    expect(verifierPlafondAttendu(3, null)).toMatch(/indisponible/);
   });
 });
 
@@ -615,7 +645,7 @@ describe("exécution : interrupteur éteint, déclenchement et anti-rafale", () 
     expect(r.issue).toBe("declenche");
     expect(r.alertesEnvoyees).toEqual(["indexation_sous_50"]);
     expect(notifier).toHaveBeenCalledTimes(1);
-    expect(notifier).toHaveBeenCalledWith(["indexation_sous_50"]);
+    expect(notifier).toHaveBeenCalledWith(["indexation_sous_50"], null);
     const etatEcrit = ecritures.find((e) => e.cle === CLE_COUPE_CIRCUIT);
     expect(etatEcrit?.valeur).toMatchObject({
       actif: true,
@@ -643,6 +673,28 @@ describe("exécution : interrupteur éteint, déclenchement et anti-rafale", () 
     expect(notifier).toHaveBeenCalledTimes(1);
     expect(notifier.mock.calls[0]?.[0]).toHaveLength(3);
     expect(r.alertesEnvoyees).toHaveLength(3);
+  });
+
+  it("transmet la date de réarmement : un nouvel épisode peut alerter", async () => {
+    const { deps, notifier } = preparer({
+      lireConfig: vi.fn(async (cle: string) => {
+        if (cle === CLE_COUPE_CIRCUIT) {
+          return {
+            actif: true,
+            motifs: ["indexation_sous_50"],
+            depuis: null,
+            alertes: {},
+            rearmeLe: "2026-11-27T10:00:00.000Z",
+            rearmePar: "will@axion-ia.com",
+          };
+        }
+        if (cle === CLE_PLAFOND_SECURITE) return { plafondJour: 3 };
+        return null;
+      }),
+    });
+    const r = await executerVerificationCoupeCircuit(deps);
+    expect(r.issue).toBe("declenche");
+    expect(notifier).toHaveBeenCalledWith(["indexation_sous_50"], "2026-11-27T10:00:00.000Z");
   });
 
   it("une seconde évaluation le même jour n'alerte pas de nouveau", async () => {
@@ -689,7 +741,7 @@ describe("exécution : interrupteur éteint, déclenchement et anti-rafale", () 
     const r = await executerVerificationCoupeCircuit(deps);
     expect(r.issue).toBe("declenche");
     expect(r.etat?.motifs).toEqual(["action_manuelle"]);
-    expect(notifier).toHaveBeenCalledWith(["action_manuelle"]);
+    expect(notifier).toHaveBeenCalledWith(["action_manuelle"], null);
   });
 
   it("sans déclenchement : aucune écriture et un coupe-circuit déjà actif reste actif", async () => {

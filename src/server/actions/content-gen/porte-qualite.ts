@@ -8,7 +8,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
+import { requireAdmin, requireSuperAdminWriteRateLimited } from "./_auth";
 import { writeContentGenConfig } from "./_settings";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import {
@@ -65,18 +65,29 @@ export async function getVueCoupeCircuit(): Promise<VueCoupeCircuit> {
  * Bouton de Will (§ 12.2) : relève le plafond d'un pas. Le back-end recalcule
  * toutes les conditions ; une proposition périmée est refusée.
  */
-export async function releverPlafondSecuriteAction(): Promise<void> {
-  const session = await requireAdminWriteRateLimited("porte-qualite:relever-plafond");
-  const r = await releverPlafondSecurite(session.userId);
+export async function releverPlafondSecuriteAction(formData: FormData): Promise<void> {
+  const session = await requireSuperAdminWriteRateLimited("porte-qualite:relever-plafond");
+  // Le plafond affiché est renvoyé par le formulaire : s'il a changé en base
+  // depuis (double envoi, autre onglet), le back-end refuse au lieu de relever
+  // deux fois la même proposition.
+  const brutAttendu = formData.get("plafondAttendu");
+  const plafondAttendu =
+    typeof brutAttendu === "string" && /^\d+$/.test(brutAttendu.trim())
+      ? Number(brutAttendu.trim())
+      : null;
+  const r = await releverPlafondSecurite(session, plafondAttendu).catch(() => null);
+  if (r === null) redirect(versErreur("Le relèvement du plafond a échoué. Réessayez."));
   if (!r.ok) redirect(versErreur(r.raison));
   revalidatePath(retourPorte());
   redirect(versSucces());
 }
 
 /** Réarmement humain du coupe-circuit : jamais automatique (§ 10.3). */
-export async function rearmerCoupeCircuitAction(): Promise<void> {
-  const session = await requireAdminWriteRateLimited("porte-qualite:rearmer-coupe-circuit");
-  const r = await rearmerCoupeCircuit(session.userId);
+export async function rearmerCoupeCircuitAction(formData: FormData): Promise<void> {
+  const session = await requireSuperAdminWriteRateLimited("porte-qualite:rearmer-coupe-circuit");
+  const aucuneActionManuelle = formData.get("aucuneActionManuelle") === "oui";
+  const r = await rearmerCoupeCircuit({ acteur: session, aucuneActionManuelle }).catch(() => null);
+  if (r === null) redirect(versErreur("Le réarmement a échoué. Réessayez."));
   if (!r.ok) redirect(versErreur(r.raison));
   revalidatePath(retourPorte());
   redirect(versSucces());
@@ -88,7 +99,7 @@ export async function rearmerCoupeCircuitAction(): Promise<void> {
  * déclenche le coupe-circuit sans attendre le cron.
  */
 export async function enregistrerActionManuelleAction(formData: FormData): Promise<void> {
-  const session = await requireAdminWriteRateLimited("porte-qualite:action-manuelle");
+  const session = await requireSuperAdminWriteRateLimited("porte-qualite:action-manuelle");
   const action = formData.get("action");
   if (action !== "aucune" && action !== "signalee") {
     redirect(versErreur("Action manuelle inconnue."));
@@ -97,7 +108,7 @@ export async function enregistrerActionManuelleAction(formData: FormData): Promi
   const note =
     typeof noteBrute === "string" && noteBrute.trim() ? noteBrute.trim().slice(0, 300) : null;
   const r = await enregistrerActionManuelle({
-    acteur: session.userId,
+    acteur: session,
     signalee: action === "signalee",
     note,
   });

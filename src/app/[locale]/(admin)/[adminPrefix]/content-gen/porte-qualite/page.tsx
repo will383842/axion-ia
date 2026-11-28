@@ -108,6 +108,12 @@ function CoupeCircuitEtPlafond({
               ))}
             </ul>
             <form action={rearmerCoupeCircuitAction}>
+              <p>
+                <label>
+                  <input type="checkbox" name="aucuneActionManuelle" value="oui" /> Aucune action
+                  manuelle (à cocher pour réarmer malgré un signalement)
+                </label>
+              </p>
               <button type="submit" className="admin-button" disabled={!coupe.interrupteurActif}>
                 Réarmer le coupe-circuit (Will)
               </button>
@@ -161,6 +167,12 @@ function CoupeCircuitEtPlafond({
               </tbody>
             </table>
             <form action={releverPlafondSecuriteAction}>
+              <input
+                type="hidden"
+                name="plafondAttendu"
+                value={coupe.plafondActuel ?? ""}
+                readOnly
+              />
               <button type="submit" className="admin-button" disabled={!peutRelever}>
                 {coupe.relevement.propose
                   ? `Relever le plafond à ${coupe.relevement.plafondPropose}`

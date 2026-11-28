@@ -11,7 +11,7 @@ const {
   redirectMock,
   revalidatePathMock,
   requireAdminMock,
-  requireAdminWriteRateLimitedMock,
+  requireSuperAdminWriteRateLimitedMock,
   releverPlafondSecuriteMock,
   rearmerCoupeCircuitMock,
   enregistrerActionManuelleMock,
@@ -21,7 +21,7 @@ const {
   }),
   revalidatePathMock: vi.fn(),
   requireAdminMock: vi.fn(),
-  requireAdminWriteRateLimitedMock: vi.fn(),
+  requireSuperAdminWriteRateLimitedMock: vi.fn(),
   releverPlafondSecuriteMock: vi.fn(),
   rearmerCoupeCircuitMock: vi.fn(),
   enregistrerActionManuelleMock: vi.fn(),
@@ -31,7 +31,7 @@ vi.mock("next/navigation", () => ({ redirect: redirectMock }));
 vi.mock("next/cache", () => ({ revalidatePath: revalidatePathMock }));
 vi.mock("../_auth", () => ({
   requireAdmin: requireAdminMock,
-  requireAdminWriteRateLimited: requireAdminWriteRateLimitedMock,
+  requireSuperAdminWriteRateLimited: requireSuperAdminWriteRateLimitedMock,
 }));
 vi.mock("../_settings", () => ({ writeContentGenConfig: vi.fn() }));
 vi.mock("@/server/content-gen/config-store", () => ({
@@ -52,6 +52,14 @@ const { releverPlafondSecuriteAction, rearmerCoupeCircuitAction, enregistrerActi
   await import("../porte-qualite");
 
 const BASE = "/fr/admin/content-gen/porte-qualite";
+const SESSION = { userId: "u-42", email: "will@axion-ia.com", role: "super_admin" };
+
+/** Formulaire du relèvement, avec le plafond affiché renvoyé en champ caché. */
+function formulairePlafond(plafondAttendu: string): FormData {
+  const fd = new FormData();
+  fd.set("plafondAttendu", plafondAttendu);
+  return fd;
+}
 
 /** Exécute l'action et renvoie l'URL passée à `redirect` (qui lève pour arrêter). */
 async function urlDeRedirection(action: Promise<void>): Promise<string> {
@@ -69,47 +77,110 @@ async function urlDeRedirection(action: Promise<void>): Promise<string> {
 beforeEach(() => {
   vi.clearAllMocks();
   process.env.ADMIN_URL_PREFIX = "admin";
-  requireAdminWriteRateLimitedMock.mockResolvedValue({
-    userId: "u-42",
-    email: "will@axion-ia.com",
-    role: "admin",
-  });
+  requireSuperAdminWriteRateLimitedMock.mockResolvedValue(SESSION);
   releverPlafondSecuriteMock.mockResolvedValue({ ok: true, plafond: 4 });
   rearmerCoupeCircuitMock.mockResolvedValue({ ok: true });
   enregistrerActionManuelleMock.mockResolvedValue({ ok: true });
 });
 
 describe("retours de la porte qualité : URL valide, jamais 404", () => {
+  it("les trois écritures sont réservées au super administrateur", async () => {
+    requireSuperAdminWriteRateLimitedMock.mockResolvedValue(SESSION);
+    await urlDeRedirection(releverPlafondSecuriteAction(formulairePlafond("3")));
+    await urlDeRedirection(rearmerCoupeCircuitAction(new FormData()));
+    const fd = new FormData();
+    fd.set("action", "aucune");
+    await urlDeRedirection(enregistrerActionManuelleAction(fd));
+
+    expect(requireSuperAdminWriteRateLimitedMock.mock.calls.map((c) => c[0])).toEqual([
+      "porte-qualite:relever-plafond",
+      "porte-qualite:rearmer-coupe-circuit",
+      "porte-qualite:action-manuelle",
+    ]);
+  });
+
   it("relèvement réussi : redirige vers l'onglet Vue avec etat=ok", async () => {
-    const url = await urlDeRedirection(releverPlafondSecuriteAction());
+    const url = await urlDeRedirection(releverPlafondSecuriteAction(formulairePlafond("3")));
 
     expect(url).toBe(`${BASE}?onglet=vue&etat=ok`);
-    expect(releverPlafondSecuriteMock).toHaveBeenCalledWith("u-42");
+    expect(releverPlafondSecuriteMock).toHaveBeenCalledWith(SESSION, 3);
     expect(revalidatePathMock).toHaveBeenCalledWith(`${BASE}?onglet=vue`);
   });
 
   it("relèvement refusé : redirige vers l'onglet Vue avec erreur encodée", async () => {
     releverPlafondSecuriteMock.mockResolvedValue({ ok: false, raison: "Refus simple." });
 
-    const url = await urlDeRedirection(releverPlafondSecuriteAction());
+    const url = await urlDeRedirection(releverPlafondSecuriteAction(formulairePlafond("3")));
 
     expect(url).toBe(`${BASE}?onglet=vue&erreur=Refus+simple.`);
     expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 
+  it("double envoi : le second envoi repart avec le même plafond affiché", async () => {
+    releverPlafondSecuriteMock
+      .mockResolvedValueOnce({ ok: true, plafond: 4 })
+      .mockResolvedValueOnce({ ok: false, raison: "Le plafond a changé depuis l’affichage." });
+
+    const premier = await urlDeRedirection(releverPlafondSecuriteAction(formulairePlafond("3")));
+    const second = await urlDeRedirection(releverPlafondSecuriteAction(formulairePlafond("3")));
+
+    expect(premier).toBe(`${BASE}?onglet=vue&etat=ok`);
+    expect(new URL(second, "http://x").searchParams.get("erreur")).toMatch(/changé/);
+    expect(releverPlafondSecuriteMock).toHaveBeenNthCalledWith(1, SESSION, 3);
+    expect(releverPlafondSecuriteMock).toHaveBeenNthCalledWith(2, SESSION, 3);
+  });
+
+  it("relèvement sans plafond attendu : refus explicite, pas un 500", async () => {
+    releverPlafondSecuriteMock.mockResolvedValue({
+      ok: false,
+      raison: "Plafond attendu manquant ou invalide.",
+    });
+
+    const url = await urlDeRedirection(releverPlafondSecuriteAction(new FormData()));
+
+    expect(releverPlafondSecuriteMock).toHaveBeenCalledWith(SESSION, null);
+    expect(url).toContain("erreur=");
+  });
+
   it("réarmement réussi : redirige vers l'onglet Vue avec etat=ok", async () => {
-    const url = await urlDeRedirection(rearmerCoupeCircuitAction());
+    const url = await urlDeRedirection(rearmerCoupeCircuitAction(new FormData()));
 
     expect(url).toBe(`${BASE}?onglet=vue&etat=ok`);
-    expect(rearmerCoupeCircuitMock).toHaveBeenCalledWith("u-42");
+    expect(rearmerCoupeCircuitMock).toHaveBeenCalledWith({
+      acteur: SESSION,
+      aucuneActionManuelle: false,
+    });
+  });
+
+  it("réarmement : la case « aucune action manuelle » est transmise", async () => {
+    const fd = new FormData();
+    fd.set("aucuneActionManuelle", "oui");
+
+    await urlDeRedirection(rearmerCoupeCircuitAction(fd));
+
+    expect(rearmerCoupeCircuitMock).toHaveBeenCalledWith({
+      acteur: SESSION,
+      aucuneActionManuelle: true,
+    });
   });
 
   it("réarmement refusé : redirige avec l'erreur, sans revalider", async () => {
     rearmerCoupeCircuitMock.mockResolvedValue({ ok: false, raison: "Porte éteinte." });
 
-    const url = await urlDeRedirection(rearmerCoupeCircuitAction());
+    const url = await urlDeRedirection(rearmerCoupeCircuitAction(new FormData()));
 
     expect(url).toBe(`${BASE}?onglet=vue&erreur=Porte+%C3%A9teinte.`);
+  });
+
+  it("réarmement en échec : redirige avec une erreur au lieu d'une page d'erreur", async () => {
+    rearmerCoupeCircuitMock.mockRejectedValue(new Error("db down"));
+
+    const url = await urlDeRedirection(rearmerCoupeCircuitAction(new FormData()));
+
+    expect(new URL(url, "http://x").searchParams.get("erreur")).toBe(
+      "Le réarmement a échoué. Réessayez.",
+    );
+    expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 
   it("action manuelle introduite par l'utilisateur admin (userId), succès puis refus", async () => {
@@ -120,7 +191,7 @@ describe("retours de la porte qualité : URL valide, jamais 404", () => {
 
     expect(succes).toBe(`${BASE}?onglet=vue&etat=ok`);
     expect(enregistrerActionManuelleMock).toHaveBeenCalledWith({
-      acteur: "u-42",
+      acteur: SESSION,
       signalee: false,
       note: null,
     });

@@ -34,6 +34,9 @@ import {
   lireFauteDoctrinePubliee,
   evaluerRelevementPlafond,
   actionManuelleFraiche,
+  rearmementRefuse,
+  verifierPlafondAttendu,
+  type ActionManuelle,
   type CohortePorte,
   type CodeMotifCoupe,
   type EtatCoupeCircuit,
@@ -42,6 +45,12 @@ import {
   type VueCoupeCircuit,
 } from "@/server/content-gen/porte-qualite/coupe-circuit";
 import type { Source } from "@/server/content-gen/porte-qualite";
+
+/** Acteur humain d'une action de la console (session admin). */
+export interface ActeurPorte {
+  readonly userId: string;
+  readonly email?: string;
+}
 
 const ACTEUR_SYSTEME = "content-monitoring-worker";
 
@@ -82,7 +91,10 @@ async function lireCohortes(): Promise<ReadonlyArray<CohortePorte>> {
  * config (`alertes` par motif, 30 jours) ; la clé de dédup Redis est une seconde
  * ceinture contre deux passages concurrents.
  */
-async function notifierCoupeCircuit(motifs: ReadonlyArray<CodeMotifCoupe>): Promise<boolean> {
+async function notifierCoupeCircuit(
+  motifs: ReadonlyArray<CodeMotifCoupe>,
+  rearmeLe: string | null,
+): Promise<boolean> {
   if (motifs.length === 0) return false;
   const lignes = motifs.map((m) => `• ${LIBELLES_MOTIFS[m]}`).join("\n");
   const texte =
@@ -93,7 +105,9 @@ async function notifierCoupeCircuit(motifs: ReadonlyArray<CodeMotifCoupe>): Prom
     category: "MONITORING_ALERT",
     severity: "warn",
     payload: { kind: "PORTE_COUPE_CIRCUIT", details: { legacyBody: texte } },
-    dedupKey: `porte-coupe-circuit:${[...motifs].sort().join("+")}`,
+    // La date de réarmement distingue deux épisodes : sans elle, l'anti-doublon
+    // Redis de 30 jours tairait une alerte légitime après réarmement.
+    dedupKey: `porte-coupe-circuit:${rearmeLe ?? "initial"}:${[...motifs].sort().join("+")}`,
     dedupTtlSec: ANTI_REPETITION_ALERTE_SEC,
     sync: true,
   });
@@ -114,6 +128,21 @@ export async function verifierCoupeCircuitPorte(): Promise<ResultatVerificationC
   });
 }
 
+type LectureCoupe = { readonly lue: true; readonly valeur: unknown } | { readonly lue: false };
+
+/**
+ * Une lecture en échec n'est PAS « clé absente » : elle rend l'état
+ * « indisponible », jamais « inactif ». Sinon une panne DB éteindrait
+ * silencieusement le coupe-circuit et autoriserait un relèvement.
+ */
+async function lireCoupeCircuitTolerant(): Promise<LectureCoupe> {
+  try {
+    return { lue: true, valeur: await lireConfig(CLE_COUPE_CIRCUIT) };
+  } catch {
+    return { lue: false };
+  }
+}
+
 async function chargerLecture(): Promise<{
   readonly etat: Source<EtatCoupeCircuit>;
   readonly actionManuelle: ReturnType<typeof lireActionManuelle>;
@@ -122,8 +151,8 @@ async function chargerLecture(): Promise<{
   /** Config brute du plafond, lue une seule fois (évite de valider sur une seconde lecture). */
   readonly plafondConfig: unknown;
 }> {
-  const [coupeBrut, actionsBrut, fauteBrut, plafondBrut] = await Promise.all([
-    lireConfig(CLE_COUPE_CIRCUIT).catch(() => null),
+  const [coupeLu, actionsBrut, fauteBrut, plafondBrut] = await Promise.all([
+    lireCoupeCircuitTolerant(),
     lireConfig(CLE_ACTIONS_MANUELLES).catch(() => null),
     lireConfig(CLE_FAUTE_DOCTRINE_PUBLIEE).catch(() => null),
     lireConfig(CLE_PLAFOND_SECURITE).catch(() => undefined),
@@ -133,7 +162,9 @@ async function chargerLecture(): Promise<{
   const plafondActuel =
     plafondBrut === undefined ? null : reglagePlafondDepuisConfig(plafondBrut).plafondJour;
   return {
-    etat: lireEtatCoupeCircuit(coupeBrut),
+    etat: coupeLu.lue
+      ? lireEtatCoupeCircuit(coupeLu.valeur)
+      : { etat: "indisponible", raison: "lecture de l’état du coupe-circuit impossible" },
     actionManuelle,
     indicateurs: {
       ...indicateursDepuisCohortes(cohortes, new Date()),
@@ -166,7 +197,11 @@ export type IssueActionCoupeCircuit =
  * si le coupe-circuit est actif ou si UN indicateur manque / est sous son seuil.
  * Recalcule tout à la lecture : l'écran ne peut pas valider une proposition périmée.
  */
-export async function releverPlafondSecurite(acteur: string): Promise<IssueActionCoupeCircuit> {
+export async function releverPlafondSecurite(
+  acteur: ActeurPorte,
+  /** Plafond affiché par le formulaire : refuse si la base a changé depuis. */
+  plafondAttendu: number | null,
+): Promise<IssueActionCoupeCircuit> {
   if (!porteAllumee()) {
     return { ok: false, raison: "La porte qualité est éteinte (CONTENT_PORTE_QUALITE)." };
   }
@@ -179,6 +214,10 @@ export async function releverPlafondSecurite(acteur: string): Promise<IssueActio
   }
   if (lecture.plafondActuel === null) {
     return { ok: false, raison: "Plafond de sécurité indisponible." };
+  }
+  const refusPlafond = verifierPlafondAttendu(plafondAttendu, lecture.plafondActuel);
+  if (refusPlafond !== null) {
+    return { ok: false, raison: refusPlafond };
   }
   const actionManuelle = lecture.actionManuelle;
   const signalee = actionManuelle.etat === "ok" ? actionManuelle.valeur.signalee : null;
@@ -212,34 +251,81 @@ export async function releverPlafondSecurite(acteur: string): Promise<IssueActio
   await persistContentGenConfig(
     CLE_PLAFOND_SECURITE,
     config,
-    acteur,
+    acteur.userId,
     "Porte qualité — relèvement du plafond de sécurité validé par Will",
+    acteur,
   );
   return { ok: true, plafond: resultat.plafondPropose };
 }
 
-/** Réarmement humain : lève la pause, sans effacer l'historique des alertes. */
-export async function rearmerCoupeCircuit(acteur: string): Promise<IssueActionCoupeCircuit> {
+/**
+ * Réarmement humain : lève la pause et remet l'anti-rafale à zéro. Une action
+ * manuelle encore signalée bloque le réarmement, sauf confirmation explicite
+ * (« aucune action manuelle » cochée), qui est alors enregistrée.
+ */
+export async function rearmerCoupeCircuit(entree: {
+  readonly acteur: ActeurPorte;
+  readonly aucuneActionManuelle: boolean;
+}): Promise<IssueActionCoupeCircuit> {
   if (!porteAllumee()) {
     return { ok: false, raison: "La porte qualité est éteinte (CONTENT_PORTE_QUALITE)." };
   }
-  const brut = await lireConfig(CLE_COUPE_CIRCUIT);
+  let brut: unknown;
+  try {
+    brut = await lireConfig(CLE_COUPE_CIRCUIT);
+  } catch {
+    return { ok: false, raison: "État du coupe-circuit indisponible." };
+  }
   const etat = lireEtatCoupeCircuit(brut);
   if (etat.etat !== "ok") {
     return { ok: false, raison: "État du coupe-circuit indisponible." };
   }
+
+  let action: Source<ActionManuelle>;
+  try {
+    action = lireActionManuelle(await lireConfig(CLE_ACTIONS_MANUELLES));
+  } catch {
+    action = {
+      etat: "indisponible",
+      raison: "lecture de l’état de l’action manuelle impossible",
+    };
+  }
+  const refus = rearmementRefuse(action, entree.aucuneActionManuelle);
+  if (refus !== null) {
+    return { ok: false, raison: refus };
+  }
+
+  const maintenant = new Date();
+  const par = entree.acteur.email ?? entree.acteur.userId;
+  if (entree.aucuneActionManuelle) {
+    // La case vaut confirmation : on enregistre l'absence d'action manuelle,
+    // sinon le motif `action_manuelle` redéclencherait au prochain passage.
+    await persistContentGenConfig(
+      CLE_ACTIONS_MANUELLES,
+      {
+        actionSignalee: false,
+        verifieLe: maintenant.toISOString(),
+        verifiePar: par,
+        note: null,
+      },
+      entree.acteur.userId,
+      "Porte qualité — aucune action manuelle Google (confirmation au réarmement)",
+      entree.acteur,
+    );
+  }
   await persistContentGenConfig(
     CLE_COUPE_CIRCUIT,
-    configRearmement(etat.valeur, new Date(), acteur),
-    acteur,
+    configRearmement(etat.valeur, maintenant, par),
+    entree.acteur.userId,
     "Porte qualité — coupe-circuit réarmé",
+    entree.acteur,
   );
   return { ok: true };
 }
 
 /** D6 : Will confirme chaque semaine l'absence (ou la présence) d'action manuelle. */
 export async function enregistrerActionManuelle(entree: {
-  readonly acteur: string;
+  readonly acteur: ActeurPorte;
   readonly signalee: boolean;
   readonly note: string | null;
 }): Promise<IssueActionCoupeCircuit> {
@@ -251,13 +337,14 @@ export async function enregistrerActionManuelle(entree: {
     {
       actionSignalee: entree.signalee,
       verifieLe: new Date().toISOString(),
-      verifiePar: entree.acteur,
+      verifiePar: entree.acteur.email ?? entree.acteur.userId,
       note: entree.note,
     },
-    entree.acteur,
+    entree.acteur.userId,
     entree.signalee
       ? "Porte qualité — action manuelle Google signalée"
       : "Porte qualité — aucune action manuelle Google",
+    entree.acteur,
   );
   if (entree.signalee) {
     // Application immédiate : le coupe-circuit ne doit pas attendre le cron suivant.

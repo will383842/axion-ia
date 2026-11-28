@@ -49,7 +49,7 @@ describe("observation de la porte qualité", () => {
     expect(ACTION).toMatch(/releverPlafondSecuriteAction/);
     expect(ACTION).toMatch(/rearmerCoupeCircuitAction/);
     expect(ACTION).toMatch(/enregistrerActionManuelleAction/);
-    expect(ACTION.match(/requireAdminWriteRateLimited\(/g)?.length ?? 0).toBe(3);
+    expect(ACTION.match(/requireSuperAdminWriteRateLimited\(/g)?.length ?? 0).toBe(3);
     expect(ACTION).not.toMatch(/import[^;]*interdits-publication|MOTIFS_INTERDITS/);
     // La seule écriture de l'accès base est la ligne de verdict.
     expect(IO.match(/\.(create|update|upsert|delete|deleteMany|updateMany)\(/g)).toEqual([

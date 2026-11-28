@@ -454,6 +454,25 @@ export function motifsAAlerter(
   });
 }
 
+/**
+ * Idempotence du relèvement : le formulaire renvoie le plafond qu'il affichait.
+ * S'il ne correspond plus à la base (un autre envoi est passé avant), on refuse
+ * plutôt que de relever deux fois la même proposition.
+ */
+export function verifierPlafondAttendu(
+  attendu: number | null,
+  actuel: number | null,
+): string | null {
+  if (attendu === null || !Number.isInteger(attendu) || attendu < 0) {
+    return "Plafond attendu manquant ou invalide : rechargez la page avant de relever.";
+  }
+  if (actuel === null) return "Plafond de sécurité indisponible.";
+  if (attendu !== actuel) {
+    return "Le plafond a changé depuis l’affichage : rechargez la page avant de relever.";
+  }
+  return null;
+}
+
 /** Relevé validé par Will : mémorise l'ancien plafond pour le retour arrière. */
 export function configPlafondReleve(
   configActuelle: unknown,
@@ -468,7 +487,12 @@ export function configPlafondReleve(
   };
 }
 
-/** Réarmement humain : le coupe-circuit ne se lève jamais seul. */
+/**
+ * Réarmement humain : le coupe-circuit ne se lève jamais seul. Les alertes déjà
+ * envoyées et la date du déclenchement repartent à zéro : un nouveau
+ * déclenchement après réarmement doit pouvoir alerter de nouveau, sans attendre
+ * l'anti-rafale de 30 jours héritée de l'épisode précédent.
+ */
 export function configRearmement(
   etat: EtatCoupeCircuit,
   maintenant: Date,
@@ -478,6 +502,8 @@ export function configRearmement(
     ...etat,
     actif: false,
     motifs: [],
+    depuis: null,
+    alertes: {},
     rearmeLe: maintenant.toISOString(),
     rearmePar: par,
   };
@@ -507,6 +533,25 @@ export function lireActionManuelle(brut: unknown): Source<ActionManuelle> {
       note: typeof brut.note === "string" && brut.note ? brut.note : null,
     },
   };
+}
+
+/**
+ * Un réarmement ne doit pas masquer une action manuelle encore signalée : il est
+ * refusé tant que Will n'a pas explicitement coché « aucune action manuelle ».
+ * Un état illisible est traité comme un signalement à lever (échec fermé).
+ */
+export function rearmementRefuse(
+  action: Source<ActionManuelle>,
+  aucuneActionManuelle: boolean,
+): string | null {
+  if (aucuneActionManuelle) return null;
+  if (action.etat === "indisponible") {
+    return "État de l’action manuelle indisponible : cochez « aucune action manuelle » pour réarmer.";
+  }
+  if (action.valeur.signalee === true) {
+    return "Une action manuelle est encore signalée : cochez « aucune action manuelle » pour réarmer.";
+  }
+  return null;
 }
 
 export function actionManuelleFraiche(verifieLe: string | null, maintenant: Date): boolean {
@@ -632,8 +677,15 @@ export interface DepsVerificationCoupeCircuit {
   readonly lireConfig: (cle: string) => Promise<unknown>;
   readonly ecrireConfig: (cle: string, valeur: unknown, description: string) => Promise<unknown>;
   readonly lireCohortes: () => Promise<ReadonlyArray<CohortePorte>>;
-  /** Une SEULE alerte, tous motifs confondus. Les motifs déjà alertés sont filtrés avant. */
-  readonly notifier: (motifs: ReadonlyArray<CodeMotifCoupe>) => Promise<boolean>;
+  /**
+   * Une SEULE alerte, tous motifs confondus. Les motifs déjà alertés sont filtrés
+   * avant. `rearmeLe` fait partie de la clé anti-doublon durable de l'appelant :
+   * après un réarmement, le même motif doit pouvoir alerter de nouveau.
+   */
+  readonly notifier: (
+    motifs: ReadonlyArray<CodeMotifCoupe>,
+    rearmeLe: string | null,
+  ) => Promise<boolean>;
   readonly maintenant: () => Date;
   readonly journal: (message: string, detail?: Record<string, unknown>) => void;
 }
@@ -716,7 +768,7 @@ export async function executerVerificationCoupeCircuit(
     let alerteEnvoyee = false;
     if (aAlerter.length > 0) {
       try {
-        alerteEnvoyee = await deps.notifier(aAlerter);
+        alerteEnvoyee = await deps.notifier(aAlerter, fusionne.rearmeLe);
       } catch {
         alerteEnvoyee = false;
       }
