@@ -74,6 +74,7 @@ export type WorkerName =
   | "observatoire-snapshot"
   // Sprint Final 2026-05-22 (P1-2 ratchet Sentry 17/33 → 33/33 audit final)
   | "google-indexing"
+  | "sitemap-submit"
   | "keyword-sync"
   | "content-monitoring"
   | "news-lifecycle"
@@ -98,6 +99,7 @@ export type WorkerName =
   | "site-route-gsc"
   // Pilotage SEO (P4) — collecte Search Console, rattrapage, purge
   | "seo-pilotage"
+  | "chaine-suivi"
   // Chatbot (T-05) — ingestion RAG chat_kb_chunks
   | "chatbot-ingest"
   // Sprint v7 Phase 9 — GSC HCU monitoring daily cron

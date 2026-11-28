@@ -212,6 +212,10 @@ export type EmailJobName =
   | "apporteur-file-attente-premier-rang"
   | "apporteur-virement-fait"
   | "apporteur-lien-espace"
+  // Lot S4 (#2512) : avenant 2.8, sans émetteur avant le lot S3.
+  | "apporteur-avenant-propose"
+  | "apporteur-avenant-relance"
+  | "apporteur-avenant-enregistre"
   // Lot L4 2026-08-14 — information RGPD au stock de candidatures avant
   // intégration au vivier (lien d'opposition, fenêtre de 30 jours).
   | "vivier-information"
@@ -342,6 +346,12 @@ export interface VisioBalayageJobData {
  * valeur qu'il ne connaît pas, pour tolérer une app plus récente que lui.
  */
 export interface SeoPilotageJobData {
+  readonly tache: string;
+  readonly tick?: string;
+}
+
+/** Suivi des résultats de la chaîne éditoriale (C12) : jamais de donnée de contenu dans la charge. */
+export interface ChaineSuiviJobData {
   readonly tache: string;
   readonly tick?: string;
 }
