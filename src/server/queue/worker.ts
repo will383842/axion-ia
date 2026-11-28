@@ -210,8 +210,14 @@ async function main() {
     // Pilotage SEO (P4) — TOUJOURS démarré, ÉTEINT par défaut : sans `CONTENT_PILOTAGE_SEO="true"`
     // chaque tâche sort sans rien lire ni appeler ; une table absente (fenêtre app/worker) fait sauter.
     // Panel GEO (P11) injecté ici (zone du contenu automatisé) : éteint par défaut, trois verrous.
-    startSeoPilotageWorker(async (d) =>
-      (await import("@/server/content-gen/seo/panel-geo/panel")).tachePanelGeo(d),
+    startSeoPilotageWorker(
+      async (d) => (await import("@/server/content-gen/seo/panel-geo/panel")).tachePanelGeo(d),
+      async () => {
+        const l = await (
+          await import("@/server/content-gen/seo/bing-wmt-client")
+        ).bingWmtGetPageStats();
+        return l === null ? null : l.map(({ cle, ...r }) => ({ page: cle, ...r }));
+      },
     ),
     // Chaîne éditoriale (C12) — suivi des résultats. TOUJOURS démarré, ÉTEINT par défaut : sans
     // `CONTENT_CHAINE_SUIVI="true"` la tâche sort sans rien lire ; table absente = tâche sautée.
