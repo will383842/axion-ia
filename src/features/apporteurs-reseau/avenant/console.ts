@@ -205,7 +205,7 @@ export async function lireEligiblesAvenant(): Promise<
   const lignes = await prisma.apporteurReseau.findMany({
     where: { statut: "signe", signeParSocieteAt: { not: null }, resilieAt: null },
     orderBy: [{ creeAt: "asc" }, { id: "asc" }],
-    select: CHAMPS_APPORTEUR,
+    select: { ...CHAMPS_APPORTEUR, id: true },
   });
   const sorties: Array<{ id: string; nom: string; versionSignee: string }> = [];
   for (const l of lignes) {
