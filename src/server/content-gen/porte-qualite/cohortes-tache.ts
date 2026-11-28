@@ -107,8 +107,7 @@ async function lireGsc(
     );
     // La fenêtre n'est complète que si elle est révolue ET si chaque jour a été collecté.
     const complete =
-      jourUtc(maintenant).getTime() >= fenetre.finExclue.getTime() &&
-      joursReussis >= joursFenetre;
+      jourUtc(maintenant).getTime() >= fenetre.finExclue.getTime() && joursReussis >= joursFenetre;
     return { inspections, jours, complete, disponible: true };
   } catch (e) {
     if (!estTableAbsente(e)) throw e;
