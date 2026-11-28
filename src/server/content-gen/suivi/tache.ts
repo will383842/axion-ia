@@ -260,9 +260,7 @@ async function mesurer(
   });
   const details: Record<string, unknown> = {
     ...ligne.details,
-    ...(observationsCitations !== null
-      ? { citationsIa: detailsCitationsIa(mesureCitations) }
-      : {}),
+    ...(observationsCitations !== null ? { citationsIa: detailsCitationsIa(mesureCitations) } : {}),
     ...(joursAbandonnes > 0 ? { joursAbandonnes } : {}),
   };
   return { ...ligne, details };
