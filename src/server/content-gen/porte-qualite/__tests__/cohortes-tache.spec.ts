@@ -131,6 +131,25 @@ describe("tâche instantané des cohortes", () => {
     expect(cohorte(a, "2026-11-02").impressions).toBeNull();
   });
 
+  it("frontière : fenêtre révolue le jour même et tous les jours collectés", async () => {
+    // Fenêtre du contenu publié le 2026-11-03 : [2026-11-03, 2026-12-01), soit 28 jours.
+    const a = fauxAcces({ joursCollectes: 28 });
+    await tacheInstantaneCohortes({ acces: a, maintenant: () => d("2026-12-01") });
+    expect(cohorte(a, "2026-11-02").impressions).toBe(20);
+  });
+
+  it("frontière : la veille de la fin de fenêtre, même tous les jours collectés", async () => {
+    const a = fauxAcces({ joursCollectes: 28 });
+    await tacheInstantaneCohortes({ acces: a, maintenant: () => d("2026-11-30") });
+    expect(cohorte(a, "2026-11-02").impressions).toBeNull();
+  });
+
+  it("frontière : fenêtre révolue mais un jour non collecté", async () => {
+    const a = fauxAcces({ joursCollectes: 27 });
+    await tacheInstantaneCohortes({ acces: a, maintenant: () => d("2026-12-01") });
+    expect(cohorte(a, "2026-11-02").impressions).toBeNull();
+  });
+
   it("table des verdicts absente : note et dérogations null, la cohorte est écrite", async () => {
     const a = fauxAcces({ verdictsAbsents: true });
     await tacheInstantaneCohortes({ acces: a, maintenant: () => d("2026-12-07") });

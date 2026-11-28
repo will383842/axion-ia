@@ -35,7 +35,7 @@ const inspection = (
 ): InspectionCohorte => ({ chemin, inspecteLe: d(inspecteLe), verdict });
 
 describe("interrupteur", () => {
-  it("éteint par défaut : seul « true » exact allume", () => {
+  it("éteint par défaut : seul CONTENT_PORTE_COHORTES « true » exact allume", () => {
     expect(DRAPEAU_COHORTES).toBe("CONTENT_PORTE_COHORTES");
     expect(DRAPEAU_PORTE_QUALITE).toBe("CONTENT_PORTE_QUALITE");
     expect(cohortesActives({})).toBe(false);
@@ -44,8 +44,8 @@ describe("interrupteur", () => {
       expect(cohortesActives({ [DRAPEAU_PORTE_QUALITE]: v })).toBe(false);
     }
     expect(cohortesActives({ [DRAPEAU_COHORTES]: "true" })).toBe(true);
-    // Q12 dépend de Q10 : l'interrupteur maître de la porte allume aussi les cohortes.
-    expect(cohortesActives({ [DRAPEAU_PORTE_QUALITE]: "true" })).toBe(true);
+    // L'interrupteur maître de la porte (Q10) n'allume PAS les cohortes.
+    expect(cohortesActives({ [DRAPEAU_PORTE_QUALITE]: "true" })).toBe(false);
   });
 });
 
@@ -174,9 +174,9 @@ describe("notes et dérogations", () => {
     expect(moyenneNotes([null, null])).toBeNull();
   });
 
-  it("table des verdicts illisible : dérogations indisponibles ; table lisible vide : 0", () => {
+  it("table illisible ou aucun verdict : dérogations indisponibles, jamais 0", () => {
     expect(compterDerogations(null)).toBeNull();
-    expect(compterDerogations([])).toBe(0);
+    expect(compterDerogations([])).toBeNull();
     expect(
       compterDerogations([
         { note: 90, decidePar: "will" },
@@ -214,7 +214,7 @@ describe("instantané", () => {
     expect(i.semaine).toEqual(d("2026-11-02"));
   });
 
-  it("une cohorte sans contenu vaut des zéros réels", () => {
+  it("une cohorte sans contenu vaut des zéros réels pour les mesures disponibles", () => {
     const i = construireInstantane({
       ...base,
       contenus: [],
@@ -230,8 +230,22 @@ describe("instantané", () => {
       indexes28j: 0,
       impressions: 0,
       noteMoyenne: null,
-      derogations: 0,
+      // Aucun contenu jugé : les dérogations sont indisponibles, pas un zéro trompeur.
+      derogations: null,
     });
+  });
+
+  it("aucun contenu de la cohorte n'a de verdict : dérogations indisponibles", () => {
+    const i = construireInstantane({
+      ...base,
+      inspections: [],
+      joursGsc: [],
+      fenetreGscComplete: true,
+      verdicts: [],
+    });
+    expect(i.publies).toBe(1);
+    expect(i.noteMoyenne).toBeNull();
+    expect(i.derogations).toBeNull();
   });
 
   it("relit une ligne de la table sans recalcul et sans transformer null en 0", () => {
