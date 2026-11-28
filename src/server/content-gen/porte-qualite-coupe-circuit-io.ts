@@ -14,7 +14,10 @@ import {
   readContentGenConfigDirect,
 } from "@/server/content-gen/config-store";
 import { DRAPEAU_POINT_FINAL } from "@/server/content-gen/porte-qualite/point-final";
-import { CLE_PLAFOND_SECURITE, reglagePlafondDepuisConfig } from "@/server/content-gen/porte-qualite";
+import {
+  CLE_PLAFOND_SECURITE,
+  reglagePlafondDepuisConfig,
+} from "@/server/content-gen/porte-qualite";
 import {
   ANTI_REPETITION_ALERTE_SEC,
   CLE_ACTIONS_MANUELLES,
@@ -79,9 +82,7 @@ async function lireCohortes(): Promise<ReadonlyArray<CohortePorte>> {
  * config (`alertes` par motif, 30 jours) ; la clé de dédup Redis est une seconde
  * ceinture contre deux passages concurrents.
  */
-async function notifierCoupeCircuit(
-  motifs: ReadonlyArray<CodeMotifCoupe>,
-): Promise<boolean> {
+async function notifierCoupeCircuit(motifs: ReadonlyArray<CodeMotifCoupe>): Promise<boolean> {
   if (motifs.length === 0) return false;
   const lignes = motifs.map((m) => `• ${LIBELLES_MOTIFS[m]}`).join("\n");
   const texte =
@@ -130,9 +131,7 @@ async function chargerLecture(): Promise<{
   const cohortes = await lireCohortes().catch(() => []);
   const actionManuelle = lireActionManuelle(actionsBrut);
   const plafondActuel =
-    plafondBrut === undefined
-      ? null
-      : reglagePlafondDepuisConfig(plafondBrut).plafondJour;
+    plafondBrut === undefined ? null : reglagePlafondDepuisConfig(plafondBrut).plafondJour;
   return {
     etat: lireEtatCoupeCircuit(coupeBrut),
     actionManuelle,
@@ -167,9 +166,7 @@ export type IssueActionCoupeCircuit =
  * si le coupe-circuit est actif ou si UN indicateur manque / est sous son seuil.
  * Recalcule tout à la lecture : l'écran ne peut pas valider une proposition périmée.
  */
-export async function releverPlafondSecurite(
-  acteur: string,
-): Promise<IssueActionCoupeCircuit> {
+export async function releverPlafondSecurite(acteur: string): Promise<IssueActionCoupeCircuit> {
   if (!porteAllumee()) {
     return { ok: false, raison: "La porte qualité est éteinte (CONTENT_PORTE_QUALITE)." };
   }
