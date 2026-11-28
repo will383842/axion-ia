@@ -241,9 +241,7 @@ export function dateEffetEnToutesLettres(d: Date): string {
 }
 
 type GabaritAvenant =
-  | "apporteur-avenant-propose"
-  | "apporteur-avenant-relance"
-  | "apporteur-avenant-enregistre";
+  "apporteur-avenant-propose" | "apporteur-avenant-relance" | "apporteur-avenant-enregistre";
 
 async function envoyerEmailAvenant(
   a: ApporteurAvenantLu,

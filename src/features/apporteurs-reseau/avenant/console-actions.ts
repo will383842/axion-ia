@@ -68,8 +68,7 @@ export async function apercuTousEligiblesAction(): Promise<
 }
 
 export async function proposerAvenantATousAction(): Promise<
-  | { ok: true; proposes: number; enEchec: number; message: string }
-  | { ok: false; message: string }
+  { ok: true; proposes: number; enEchec: number; message: string } | { ok: false; message: string }
 > {
   const a = await acteur();
   if ("erreur" in a) return { ok: false, message: a.erreur };

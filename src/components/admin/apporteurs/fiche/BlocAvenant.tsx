@@ -145,20 +145,15 @@ export function BlocAvenant({
       ) : null}
 
       {ligne?.statut === "enregistre" && ligne.pdfHref ? (
-        <a
-          className="admin-button-secondary"
-          href={ligne.pdfHref}
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a className="admin-button-secondary" href={ligne.pdfHref} target="_blank" rel="noreferrer">
           Avenant 2.8 (PDF)
         </a>
       ) : null}
 
       {!proposable && !ligne ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">
-          Non éligible : actif, contresigné, en version antérieure à 2.8, non résilié, hors
-          dossier d&apos;essai.
+          Non éligible : actif, contresigné, en version antérieure à 2.8, non résilié, hors dossier
+          d&apos;essai.
         </p>
       ) : null}
     </div>
