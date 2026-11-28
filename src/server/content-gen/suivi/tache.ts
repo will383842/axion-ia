@@ -156,7 +156,8 @@ async function dateDebutCapture(prisma: PrismaSuivi, maintenant: Date): Promise<
 
 const SEGMENTS_INDEX = new Set(["categorie", "tag", "auteur", "secteur", "taille", "service"]);
 
-function estUnArticle(chemin: string): boolean {
+/** Même définition que le suivi : un article = UN segment après `/fr/blog/`. */
+export function estUnArticle(chemin: string): boolean {
   const m = /^\/fr\/blog\/([a-z0-9][a-z0-9-]*)$/.exec(chemin);
   return m !== null && !SEGMENTS_INDEX.has(m[1] ?? "");
 }
