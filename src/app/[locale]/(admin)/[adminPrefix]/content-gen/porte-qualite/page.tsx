@@ -11,11 +11,12 @@ import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import {
   enregistrerReglagesPorte,
+  getVueCohortes,
   getVuePorteQualite,
   getVueReglagesJournal,
 } from "@/server/actions/content-gen/porte-qualite";
 import type { VueReglagesJournal } from "@/server/content-gen/porte-qualite-io";
-import type { VuePorte } from "@/server/content-gen/porte-qualite";
+import type { VueCohortes, VuePorte } from "@/server/content-gen/porte-qualite";
 
 export const dynamic = "force-dynamic";
 
@@ -234,6 +235,70 @@ function Contenus({
   );
 }
 
+function dateJour(d: Date): string {
+  return new Date(d).toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function Cohortes({ vue }: { vue: VueCohortes }): React.ReactElement {
+  if (vue.lignes.etat === "indisponible") {
+    return (
+      <AdminCard>
+        <p className="admin-meta-block">Indisponible : {vue.lignes.raison}</p>
+      </AdminCard>
+    );
+  }
+  return (
+    <AdminCard>
+      <h2 className="admin-h2">Cohortes hebdomadaires</h2>
+      <p className="admin-meta-block">
+        Une cohorte = les contenus publiés la même semaine (lundi → dimanche, UTC). Les durées se
+        lisent sur les 28 premiers jours de chaque contenu. « indisponible » signifie que
+        l’ingestion Search Console du pilotage ne couvre pas encore la fenêtre : ce n’est jamais
+        zéro.
+      </p>
+      {vue.lignes.valeur.length === 0 ? (
+        <p className="admin-meta-block">
+          Indisponible : aucun instantané de cohorte enregistré (le worker est éteint par défaut).
+        </p>
+      ) : (
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Semaine du</th>
+              <th>Publiés</th>
+              <th>Indexés à 7 j</th>
+              <th>Indexés à 14 j</th>
+              <th>Indexés à 28 j</th>
+              <th>Impressions (28 j)</th>
+              <th>Dérogations</th>
+              <th>Note moyenne</th>
+            </tr>
+          </thead>
+          <tbody>
+            {vue.lignes.valeur.map((l) => (
+              <tr key={l.id}>
+                <td>{dateJour(l.semaine)}</td>
+                <td>{nombre(l.publies)}</td>
+                <td>{nombre(l.indexes7j)}</td>
+                <td>{nombre(l.indexes14j)}</td>
+                <td>{nombre(l.indexes28j)}</td>
+                <td>{nombre(l.impressions)}</td>
+                <td>{nombre(l.derogations)}</td>
+                <td>{nombre(l.noteMoyenne)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </AdminCard>
+  );
+}
+
 function ReglagesJournal({
   vue,
   extra,
@@ -417,6 +482,16 @@ export default async function PorteQualitePage({ params, searchParams }: PagePro
     }
   }
 
+  const surCohortes = onglet === "cohortes";
+  let cohortes: VueCohortes | null = null;
+  if (surCohortes) {
+    try {
+      cohortes = await getVueCohortes();
+    } catch {
+      redirect(`/fr/${adminPrefix}`);
+    }
+  }
+
   const base = `/fr/${adminPrefix}/content-gen/porte-qualite`;
   const surContenus = onglet === "contenus";
   return (
@@ -429,7 +504,7 @@ export default async function PorteQualitePage({ params, searchParams }: PagePro
         <Link
           href={base}
           className="admin-link"
-          aria-current={surContenus || surReglages ? undefined : "page"}
+          aria-current={surContenus || surCohortes || surReglages ? undefined : "page"}
         >
           Vue d’ensemble
         </Link>
@@ -443,6 +518,14 @@ export default async function PorteQualitePage({ params, searchParams }: PagePro
         </Link>
         {" · "}
         <Link
+          href={`${base}?onglet=cohortes`}
+          className="admin-link"
+          aria-current={surCohortes ? "page" : undefined}
+        >
+          Cohortes
+        </Link>
+        {" · "}
+        <Link
           href={`${base}?onglet=reglages`}
           className="admin-link"
           aria-current={surReglages ? "page" : undefined}
@@ -452,6 +535,8 @@ export default async function PorteQualitePage({ params, searchParams }: PagePro
       </nav>
       {surReglages && extra ? (
         <ReglagesJournal vue={vue} extra={extra} etat={etat ?? null} erreur={erreur ?? null} />
+      ) : surCohortes && cohortes ? (
+        <Cohortes vue={cohortes} />
       ) : surContenus ? (
         <Contenus
           vue={vue}
