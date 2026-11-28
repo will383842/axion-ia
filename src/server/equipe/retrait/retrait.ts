@@ -12,9 +12,11 @@
  *  - IDOR impossible : la fiche est trouvée PAR l'empreinte du jeton, jamais par un identifiant fourni ;
  *  - effet immédiat : `revalidatePath` fiche + hub + sitemap ; alerte à l'administrateur sans donnée
  *    personnelle autre que le prénom ;
- *  - effacement réel : fichiers d'abord (si l'un résiste, rien n'est supprimé en base), puis UNE
- *    transaction qui supprime la fiche, ses réponses, ses invitations, son journal et la preuve de
- *    consentement liée, et ne laisse qu'une ligne d'effacement minimale (dates, aucun prénom/e-mail).
+ *  - effacement réel : fichiers d'abord (idempotent), puis UNE transaction qui supprime la fiche,
+ *    ses réponses, ses invitations, son journal et la preuve de consentement liée. Un fichier photo
+ *    qui résiste ne bloque pas l'effacement des données : l'échec est journalisé et remonté dans le
+ *    résultat (`photosNonSupprimees`). Il ne reste qu'une ligne d'effacement : dates et empreinte
+ *    d'e-mail (HMAC), jamais l'adresse en clair.
  */
 import "server-only";
 import { createHash } from "node:crypto";
@@ -358,7 +360,7 @@ export async function effacerDefinitivement(entree: {
   acteur: string;
   /** Date de réception de la demande (ISO) ; à défaut, la date de la fiche ou aujourd'hui. */
   demandeLe?: string | null;
-}): Promise<ResultatConsole> {
+}): Promise<ResultatConsole<{ photosNonSupprimees: number }>> {
   if (entree.confirmation !== MOT_DE_CONFIRMATION) {
     return { ok: false, erreur: `Tapez « ${MOT_DE_CONFIRMATION} » pour confirmer.` };
   }
@@ -407,7 +409,9 @@ export async function effacerDefinitivement(entree: {
     }),
   ]);
 
-  // 1. Fichiers d'abord (idempotent) : si l'un résiste, la base n'est pas touchée et on peut réessayer.
+  // 1. Fichiers d'abord (idempotent). Un fichier qui résiste est journalisé et compté, sans
+  // bloquer l'effacement des données : une fois la fiche retirée de la base, la route photo (qui
+  // relit la base à chaque requête) ne sert plus l'image.
   let echecs = await purgerFichiers(m);
   for (const s of soumissions) {
     echecs += await purgerFichiers({
@@ -417,10 +421,9 @@ export async function effacerDefinitivement(entree: {
     });
   }
   if (echecs > 0) {
-    return {
-      ok: false,
-      erreur: `${echecs} fichier(s) photo n'ont pas pu être supprimés : rien n'a été effacé en base, réessayez.`,
-    };
+    console.error(
+      `[equipe] effacement : ${echecs} fichier(s) photo non supprimé(s) — données effacées quand même`,
+    );
   }
 
   // 2. UNE transaction : tout ou rien.
@@ -447,13 +450,18 @@ export async function effacerDefinitivement(entree: {
       });
       await tx.teamMemberEvent.deleteMany({ where: { memberId: m.id } });
       await tx.teamMember.delete({ where: { id: m.id } });
-      // Trace minimale : aucune référence à la personne (ni prénom, ni slug, ni e-mail, ni identifiant).
+      // Trace minimale : ni prénom, ni slug, ni e-mail en clair, ni identifiant. Seule l'empreinte
+      // d'e-mail (HMAC) reste, pour retrouver la trace le jour où quelqu'un conteste l'effacement.
       await tx.teamMemberEvent.create({
         data: {
           memberId: null,
           action: "effacement",
           actor: entree.acteur,
-          details: { demandeLe: demande.toISOString(), traiteLe: maintenant.toISOString() },
+          details: {
+            demandeLe: demande.toISOString(),
+            traiteLe: maintenant.toISOString(),
+            ...(m.contactEmailHash ? { empreinte: m.contactEmailHash } : {}),
+          },
         },
       });
     });
@@ -464,5 +472,5 @@ export async function effacerDefinitivement(entree: {
     };
   }
   revaliderFicheEquipe(m.slug);
-  return { ok: true };
+  return { ok: true, photosNonSupprimees: echecs };
 }
