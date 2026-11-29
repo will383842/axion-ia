@@ -89,6 +89,8 @@ export function relancePossible(
 // ── Lecture ──────────────────────────────────────────────────────────────
 
 const CHAMPS_APPORTEUR = {
+  // L'identifiant sert au lien de l'e-mail : sans lui, l'envoi plante après l'écriture de la ligne.
+  id: true,
   statut: true,
   signeParSocieteAt: true,
   resilieAt: true,
@@ -335,6 +337,26 @@ export async function proposerAvenantATous(): Promise<
     enEchec,
     message: `Avenant proposé à ${proposes} apporteur(s)${enEchec > 0 ? `, ${enEchec} en échec` : ""}.`,
   };
+}
+
+/**
+ * Retire une proposition encore en attente (statut `propose` → `retire`). La ligne est gardée ;
+ * l'avenant peut ensuite être proposé de nouveau (nouvelle ligne, nouvel e-mail). Sert aussi à
+ * rattraper une proposition écrite sans que son e-mail parte.
+ */
+export async function retirerPropositionAvenant(apporteurId: string): Promise<RetourAvenant> {
+  const ligne = await avenantActif(apporteurId);
+  if (!ligne || ligne.statut !== "propose")
+    return { ok: false, message: "Aucune proposition en attente à retirer." };
+  // Écriture conditionnelle au statut lu : une course (acceptation ou retrait concurrent) ne
+  // peut pas retirer autre chose qu'une proposition encore en attente.
+  const retrait = await prisma.apporteurAvenant.updateMany({
+    where: { id: ligne.id, statut: "propose" },
+    data: { statut: "retire" },
+  });
+  if (retrait.count !== 1)
+    return { ok: false, message: "Aucune proposition en attente à retirer." };
+  return { ok: true, message: "Proposition retirée : vous pouvez la refaire." };
 }
 
 /** Relance : active à J+14 après `proposeAt`, une seule fois (`relanceAt`). */

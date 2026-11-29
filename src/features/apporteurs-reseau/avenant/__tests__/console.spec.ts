@@ -4,7 +4,6 @@ const h = vi.hoisted(() => ({
   apporteur: null as Record<string, unknown> | null,
   ligneActive: null as Record<string, unknown> | null,
   creerProposition: vi.fn(),
-  changerStatut: vi.fn(),
   avenantActif: vi.fn(),
   updateMany: vi.fn(),
   envoyer: vi.fn(),
@@ -30,7 +29,6 @@ vi.mock("../depot", () => {
     STATUTS_ACTIFS: ["propose", "accepte", "enregistre"],
     avenantActif: (...a: unknown[]) => h.avenantActif(...a),
     creerProposition: (...a: unknown[]) => h.creerProposition(...a),
-    changerStatut: (...a: unknown[]) => h.changerStatut(...a),
   };
 });
 vi.mock("../../envois", () => ({ envoyer: (...a: unknown[]) => h.envoyer(...a) }));
@@ -58,6 +56,7 @@ import {
   proposerAvenant,
   relancerAvenant,
   relancePossible,
+  retirerPropositionAvenant,
   enregistrerAcceptationAvenant,
   versionSignee,
   dateEffetEnToutesLettres,
@@ -96,7 +95,6 @@ beforeEach(() => {
   h.urlDossier.mockReturnValue(LIEN);
   h.envoyer.mockResolvedValue("envoye");
   h.creerProposition.mockResolvedValue({ id: "L1", statut: "propose", numero: 1 });
-  h.changerStatut.mockResolvedValue({ id: "L1", statut: "enregistre" });
   h.avenantActif.mockImplementation(async () => h.ligneActive);
   h.updateMany.mockResolvedValue({ count: 1 });
   h.findUnique.mockImplementation(async () => h.apporteur);
@@ -241,6 +239,17 @@ describe("proposer l'avenant (un apporteur)", () => {
     });
   });
 
+  it("lit l'identifiant de l'apporteur : le lien de l'e-mail en dépend", async () => {
+    // La base ne rend que les champs demandés : sans `id` dans la sélection, le lien plantait.
+    h.findUnique.mockImplementation(async (a: { select: Record<string, boolean> }) =>
+      Object.fromEntries(Object.entries(apporteurEligible()).filter(([k]) => a.select[k])),
+    );
+    const r = await proposerAvenant(ID);
+    expect(r).toMatchObject({ ok: true });
+    expect(h.urlDossier).toHaveBeenCalledWith(ID, 1);
+    expect(h.envoyer).toHaveBeenCalledTimes(1);
+  });
+
   it("refuse un apporteur non éligible, sans rien écrire ni envoyer", async () => {
     h.apporteur = apporteurEligible({ signatureApporteur: { version: "2.8" } });
     expect(await proposerAvenant(ID)).toMatchObject({ ok: false });
@@ -255,6 +264,67 @@ describe("proposer l'avenant (un apporteur)", () => {
     const r = await proposerAvenant(ID);
     expect(r).toMatchObject({ ok: false });
     expect((r as { message: string }).message).toMatch(/déjà actif/i);
+  });
+});
+
+describe("retirer une proposition", () => {
+  it("passe une proposition en attente à « retire » par écriture conditionnelle, sans rien envoyer", async () => {
+    h.ligneActive = { id: "L1", statut: "propose", proposeAt: new Date(), relanceAt: null };
+    const r = await retirerPropositionAvenant(ID);
+    expect(r).toEqual({ ok: true, message: "Proposition retirée : vous pouvez la refaire." });
+    expect(h.updateMany).toHaveBeenCalledWith({
+      where: { id: "L1", statut: "propose" },
+      data: { statut: "retire" },
+    });
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("refuse un statut « enregistre » ou une absence de ligne, message exact", async () => {
+    h.ligneActive = { id: "L1", statut: "enregistre", proposeAt: new Date(), relanceAt: null };
+    expect(await retirerPropositionAvenant(ID)).toEqual({
+      ok: false,
+      message: "Aucune proposition en attente à retirer.",
+    });
+    h.ligneActive = null;
+    expect(await retirerPropositionAvenant(ID)).toEqual({
+      ok: false,
+      message: "Aucune proposition en attente à retirer.",
+    });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("course : updateMany ne touche aucune ligne → refus, message exact", async () => {
+    h.ligneActive = { id: "L1", statut: "propose", proposeAt: new Date(), relanceAt: null };
+    h.updateMany.mockResolvedValue({ count: 0 });
+    expect(await retirerPropositionAvenant(ID)).toEqual({
+      ok: false,
+      message: "Aucune proposition en attente à retirer.",
+    });
+  });
+
+  it("après retrait, une re-proposition crée une nouvelle ligne (numéro + 1) et un nouvel envoi", async () => {
+    h.apporteur = apporteurEligible();
+    h.creerProposition
+      .mockResolvedValueOnce({ id: "L1", statut: "propose", numero: 1 })
+      .mockResolvedValueOnce({ id: "L2", statut: "propose", numero: 2 });
+
+    // Proposition initiale (ligne n° 1).
+    expect(await proposerAvenant(ID)).toMatchObject({ ok: true });
+
+    // Retrait de la proposition encore en attente : plus aucune ligne active.
+    h.ligneActive = { id: "L1", statut: "propose", proposeAt: new Date(), relanceAt: null };
+    expect(await retirerPropositionAvenant(ID)).toEqual({
+      ok: true,
+      message: "Proposition retirée : vous pouvez la refaire.",
+    });
+    h.ligneActive = null;
+
+    // Re-proposition : nouvelle ligne n° 2, nouvel e-mail.
+    expect(await proposerAvenant(ID)).toMatchObject({ ok: true });
+    expect(h.creerProposition).toHaveBeenCalledTimes(2);
+    await expect(h.creerProposition.mock.results[1]!.value).resolves.toMatchObject({ numero: 2 });
+    expect(h.envoyer).toHaveBeenCalledTimes(2);
+    expect(h.envoyer.mock.calls[1]![0].gabarit).toBe("apporteur-avenant-propose");
   });
 });
 

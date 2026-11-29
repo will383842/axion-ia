@@ -11,6 +11,7 @@ import {
   enregistrerAcceptationAvenantAction,
   proposerAvenantAction,
   relancerAvenantAction,
+  retirerPropositionAvenantAction,
 } from "@/features/apporteurs-reseau/avenant/console-actions";
 
 export interface LigneAvenantAffichee {
@@ -126,6 +127,22 @@ export function BlocAvenant({
             Relance possible à J+14 après la proposition, une seule fois.
           </p>
         )
+      ) : null}
+
+      {ligne?.statut === "propose" ? (
+        <div>
+          <button
+            type="button"
+            className="admin-button-secondary"
+            disabled={enCours}
+            onClick={() => agir(() => retirerPropositionAvenantAction({ apporteurId }))}
+          >
+            Retirer la proposition
+          </button>
+          <p className="mt-1 text-[color:var(--color-admin-fg-muted)]">
+            La ligne est gardée ; vous pourrez proposer de nouveau (nouvel e-mail).
+          </p>
+        </div>
       ) : null}
 
       {enregistrable ? (

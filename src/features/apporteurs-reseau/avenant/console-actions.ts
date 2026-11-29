@@ -19,6 +19,7 @@ import {
   proposerAvenant,
   proposerAvenantATous,
   relancerAvenant,
+  retirerPropositionAvenant,
   type RetourAvenant,
 } from "./console";
 
@@ -95,6 +96,22 @@ export async function relancerAvenantAction(input: {
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "apporteurs-avenant-relancer" } });
     return { ok: false, message: "La relance n'a pas pu être enregistrée." };
+  }
+}
+
+export async function retirerPropositionAvenantAction(input: {
+  apporteurId: string;
+}): Promise<RetourAvenant> {
+  const a = await acteur();
+  if ("erreur" in a) return { ok: false, message: a.erreur };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  try {
+    const r = await retirerPropositionAvenant(input.apporteurId.toLowerCase());
+    if (r.ok) rafraichir(input.apporteurId.toLowerCase());
+    return r;
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "apporteurs-avenant-retirer" } });
+    return { ok: false, message: "La proposition n'a pas pu être retirée." };
   }
 }
 
