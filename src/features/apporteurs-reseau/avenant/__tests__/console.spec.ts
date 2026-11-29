@@ -294,33 +294,65 @@ describe("relancer l'avenant", () => {
 });
 
 describe("enregistrer l'acceptation", () => {
-  it("accepte → enregistre, date d'effet fixée, e-mail « acceptation enregistrée »", async () => {
+  const maintenant = new Date("2026-11-28T10:00:00Z");
+  const ligneAcceptee = { id: "L1", statut: "accepte", pdfCle: "avenants/L1.pdf" };
+
+  it("accepte → enregistre, date d'effet fixée, e-mail « acceptation enregistrée » avec jobId", async () => {
     h.apporteur = apporteurEligible();
-    h.ligneActive = { id: "L1", statut: "accepte" };
-    const maintenant = new Date("2026-11-28T10:00:00Z");
+    h.ligneActive = ligneAcceptee;
     const r = await enregistrerAcceptationAvenant(ID, maintenant);
     expect(r).toMatchObject({ ok: true });
-    expect(h.changerStatut).toHaveBeenCalledWith("L1", "enregistre", { enregistreAt: maintenant });
+    expect(h.updateMany).toHaveBeenCalledWith({
+      where: { id: "L1", statut: "accepte", enregistreAt: null },
+      data: { statut: "enregistre", enregistreAt: maintenant },
+    });
     const e = h.envoyer.mock.calls[0]![0];
     expect(e.gabarit).toBe("apporteur-avenant-enregistre");
+    expect(e.jobId).toBe("apporteur-avenant-enregistre-L1");
     expect(e.payload.dateEffet).toBe(dateEffetEnToutesLettres(maintenant));
   });
 
-  it("si la notification par e-mail échoue, ne pose pas la date d'effet et renvoie ok:false", async () => {
+  it("double clic : une seule réservation, un seul envoi", async () => {
     h.apporteur = apporteurEligible();
-    h.ligneActive = { id: "L1", statut: "accepte" };
+    h.ligneActive = ligneAcceptee;
+    h.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+    const premier = await enregistrerAcceptationAvenant(ID, maintenant);
+    const second = await enregistrerAcceptationAvenant(ID, maintenant);
+    expect(premier).toMatchObject({ ok: true });
+    expect(second).toMatchObject({ ok: false });
+    expect((second as { message: string }).message).toMatch(/déjà enregistré/i);
+    expect(h.envoyer).toHaveBeenCalledTimes(1);
+  });
+
+  it("si la notification par e-mail échoue, remet l'état d'avant et renvoie ok:false", async () => {
+    h.apporteur = apporteurEligible();
+    h.ligneActive = ligneAcceptee;
     h.envoyer.mockResolvedValue("indisponible");
-    const r = await enregistrerAcceptationAvenant(ID, new Date("2026-11-28T10:00:00Z"));
+    const r = await enregistrerAcceptationAvenant(ID, maintenant);
     expect(r.ok).toBe(false);
     expect((r as { message: string }).message).toMatch(/notification par e-mail/i);
-    expect(h.changerStatut).not.toHaveBeenCalled();
+    expect(h.updateMany).toHaveBeenNthCalledWith(2, {
+      where: { id: "L1", statut: "enregistre", enregistreAt: maintenant },
+      data: { statut: "accepte", enregistreAt: null },
+    });
+  });
+
+  it("refuse sans PDF, sans écrire ni envoyer", async () => {
+    h.apporteur = apporteurEligible();
+    h.ligneActive = { id: "L1", statut: "accepte", pdfCle: null };
+    const r = await enregistrerAcceptationAvenant(ID, maintenant);
+    expect(r).toMatchObject({ ok: false });
+    expect((r as { message: string }).message).toMatch(/PDF de l'avenant manque/i);
+    expect(h.updateMany).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
   });
 
   it("sans ligne au statut accepte : refus", async () => {
     h.apporteur = apporteurEligible();
-    h.ligneActive = { id: "L1", statut: "propose" };
+    h.ligneActive = { id: "L1", statut: "propose", pdfCle: "avenants/L1.pdf" };
     expect(await enregistrerAcceptationAvenant(ID)).toMatchObject({ ok: false });
-    expect(h.changerStatut).not.toHaveBeenCalled();
+    expect(h.updateMany).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
   });
 });
 

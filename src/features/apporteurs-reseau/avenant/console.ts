@@ -22,7 +22,6 @@ import {
   AvenantErreur,
   STATUTS_ACTIFS,
   avenantActif,
-  changerStatut,
   creerProposition,
   type StatutAvenant,
 } from "./depot";
@@ -260,6 +259,7 @@ async function envoyerEmailAvenant(
   a: ApporteurAvenantLu,
   gabarit: GabaritAvenant,
   extra: Record<string, unknown> = {},
+  jobId?: string,
 ) {
   const lien = urlDossier(a.id, a.versionLien);
   const version = versionSignee(a.signatureApporteur);
@@ -278,6 +278,7 @@ async function envoyerEmailAvenant(
     destinataire: decryptPii(a.email) ?? "",
     entityType: "ApporteurReseau",
     entityId: a.id,
+    ...(jobId ? { jobId } : {}),
     payload,
   });
 }
@@ -375,24 +376,48 @@ export async function enregistrerAcceptationAvenant(
   const a = await lireApporteur(apporteurId);
   if (!a) return { ok: false, message: "Apporteur inconnu." };
   const ligne = await avenantActif(apporteurId);
-  if (!ligne || ligne.statut !== "accepte")
+  if (!ligne) return { ok: false, message: "Aucune acceptation à enregistrer." };
+  if (!ligne.pdfCle) {
+    return {
+      ok: false,
+      message: "Le PDF de l'avenant manque : l'acceptation ne peut pas être enregistrée.",
+    };
+  }
+  if (ligne.statut === "enregistre") {
+    return { ok: false, message: "Avenant déjà enregistré." };
+  }
+  if (ligne.statut !== "accepte") {
     return { ok: false, message: "Aucune acceptation à enregistrer." };
-  // Article 6 : la date d'effet est le jour de la NOTIFICATION par e-mail. Tant que cet e-mail
-  // n'est pas parti, rien n'est enregistré : sinon la date d'effet serait posée sans preuve.
-  const r = await envoyerEmailAvenant(a, "apporteur-avenant-enregistre", {
-    dateEffet: dateEffetEnToutesLettres(maintenant),
+  }
+
+  // Réservation AVANT l'envoi : un seul clic peut passer, et la ligne est marquée
+  // `enregistre` le temps de la notification. Un second clic (autre onglet, double clic)
+  // trouve `count === 0` et n'envoie rien.
+  const reservation = await prisma.apporteurAvenant.updateMany({
+    where: { id: ligne.id, statut: "accepte", enregistreAt: null },
+    data: { statut: "enregistre", enregistreAt: maintenant },
   });
+  if (reservation.count === 0) {
+    return { ok: false, message: "Avenant déjà enregistré." };
+  }
+
+  // Article 6 : la date d'effet est le jour de la NOTIFICATION par e-mail. Si l'e-mail ne
+  // part pas, la réservation est annulée : rien n'est enregistré sans preuve d'envoi.
+  const r = await envoyerEmailAvenant(
+    a,
+    "apporteur-avenant-enregistre",
+    { dateEffet: dateEffetEnToutesLettres(maintenant) },
+    `apporteur-avenant-enregistre-${ligne.id}`,
+  );
   if (r !== "envoye" && r !== "en-validation") {
+    await prisma.apporteurAvenant.updateMany({
+      where: { id: ligne.id, statut: "enregistre", enregistreAt: maintenant },
+      data: { statut: "accepte", enregistreAt: null },
+    });
     return {
       ok: false,
       message: `Acceptation NON enregistrée : la notification par e-mail n'a pas pu partir (${r}). Réessayez.`,
     };
-  }
-  try {
-    await changerStatut(ligne.id, "enregistre", { enregistreAt: maintenant });
-  } catch (err) {
-    if (err instanceof AvenantErreur) return { ok: false, message: err.message };
-    throw err;
   }
   return { ok: true, message: "Acceptation enregistrée." };
 }

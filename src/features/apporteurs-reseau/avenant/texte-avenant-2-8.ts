@@ -236,6 +236,12 @@ export interface ValeursAvenant2_8 {
   contrat2_8Sha256: string;
 }
 
+/** Champs dont une valeur VIDE est admise : le texte se lit alors sans eux. */
+const CHAMPS_FACULTATIFS: ReadonlySet<string> = new Set([
+  "APPORTEUR_ETABLISSEMENT",
+  "APPORTEUR_REPRESENTANT",
+]);
+
 const CHAMPS: Readonly<Record<string, keyof ValeursAvenant2_8>> = {
   APPORTEUR_PARTIE: "apporteurPartie",
   APPORTEUR_STATUT: "apporteurStatut",
@@ -284,9 +290,12 @@ function appliquerConditionnel(texte: string, versionSignee: string): string {
  * Remplit le modèle pour UN apporteur. Lève si un `{{…}}` reste inconnu : mieux vaut ne rien
  * produire qu'un avenant où figure un champ technique.
  *
- * Seul `{{APPORTEUR_REPRESENTANT}}` accepte une valeur vide : un entrepreneur individuel est
- * partie au contrat en son nom propre, sans représentant (le texte se lit alors « … SIREN X,
- * dont l'adresse est Y, ci-après »). Tous les autres champs sont obligatoires.
+ * Deux champs acceptent une valeur vide, et seulement eux :
+ * - `{{APPORTEUR_ETABLISSEMENT}}`, quand le dossier ne porte pas d'établissement distinct ;
+ * - `{{APPORTEUR_REPRESENTANT}}`, car un entrepreneur individuel est partie au contrat en son
+ *   nom propre, sans représentant (le texte se lit alors « … SIREN X, dont l'adresse est Y,
+ *   ci-après »).
+ * Tous les autres champs sont obligatoires : mieux vaut refuser que produire un texte troué.
  */
 export function remplirTexteAvenant2_8(
   valeurs: ValeursAvenant2_8,
@@ -297,8 +306,7 @@ export function remplirTexteAvenant2_8(
     const champ = CHAMPS[cle];
     if (!champ) throw new Error(`Champ d'avenant inconnu : ${cle}`);
     const valeur = valeurs[champ];
-    const videAutorise = cle === "APPORTEUR_REPRESENTANT";
-    if (typeof valeur !== "string" || (valeur.length === 0 && !videAutorise)) {
+    if (typeof valeur !== "string" || (valeur.length === 0 && !CHAMPS_FACULTATIFS.has(cle))) {
       throw new Error(`Champ d'avenant vide : ${cle}`);
     }
     return valeur;
