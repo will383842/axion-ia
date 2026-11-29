@@ -18,6 +18,7 @@ const { bd, tx } = vi.hoisted(() => {
     journal: [] as Ligne[],
     annonces: [] as string[],
     alertes: [] as Ligne[],
+    avenants: [] as Ligne[],
     conflit: false,
     /** Appelée au début de la première écriture conditionnelle : simule une écriture concurrente. */
     avantEcriture: null as null | (() => void),
@@ -69,6 +70,9 @@ const { bd, tx } = vi.hoisted(() => {
     apporteurReseauRetrait: {
       findUnique: async ({ where }: any) =>
         bd.retraits.find((r) => r.apporteurId === where.apporteurId) ?? null,
+    },
+    apporteurAvenant: {
+      findMany: async ({ where }: any) => bd.avenants.filter((a) => correspond(a, where)),
     },
     presentationEtablissement: { findMany: async () => bd.etablissements },
     activityLog: {
@@ -249,6 +253,7 @@ beforeEach(() => {
     "journal",
     "annonces",
     "alertes",
+    "avenants",
   ] as const)
     bd[k].length = 0;
   bd.conflit = false;
@@ -362,6 +367,36 @@ describe("validerParRendezVous", () => {
       apporteur: { statut: "signe", signatureApporteur: { version: "2.6" } },
     });
     expect((await validerParRendezVous(saisie("p1"), MAINTENANT)).ok).toBe(false);
+  });
+
+  it("signataire 2.6 + avenant enregistré + ligne « rendez_vous » : validé", async () => {
+    entreprise("p1", A1, {
+      apporteur: { statut: "signe", signatureApporteur: { version: "2.6" } },
+    });
+    bd.avenants.push({
+      apporteurId: A1,
+      statut: "enregistre",
+      enregistreAt: new Date("2026-11-05T10:00:00Z"),
+      versionCible: "2.8",
+    });
+    const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(r.ok).toBe(true);
+    expect(bd.presentations[0]!["statut"]).toBe("confirmee");
+  });
+
+  it("présentation basculée (recueAt antérieur à la date d'effet de l'avenant) : validée", async () => {
+    entreprise("p1", A1, {
+      apporteur: { statut: "signe", signatureApporteur: { version: "2.6" } },
+    });
+    bd.avenants.push({
+      apporteurId: A1,
+      statut: "enregistre",
+      enregistreAt: new Date("2026-11-15T10:00:00Z"), // après la saisie (01/11)
+      versionCible: "2.8",
+    });
+    const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(r.ok).toBe(true);
+    expect(bd.presentations[0]!["statut"]).toBe("confirmee");
   });
 
   // La date de TENUE vient de la source ; la date de PRISE, de la proposition.

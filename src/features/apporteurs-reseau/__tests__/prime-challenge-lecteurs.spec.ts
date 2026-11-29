@@ -61,6 +61,7 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: async () => ({ count: 1 }),
     },
     apporteurReseau: { findMany: async () => [] },
+    apporteurAvenant: { findMany: vi.fn(async () => []) },
   },
 }));
 

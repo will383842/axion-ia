@@ -95,7 +95,7 @@ beforeEach(() => {
   m.tm.findUnique.mockResolvedValue(fiche());
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.retirerPhoto.mockResolvedValue({ ok: true, slug: "manon-lyon" });
-  m.purger.mockResolvedValue(0);
+  m.purger.mockResolvedValue([]);
   m.ev.create.mockResolvedValue({});
   m.ev.deleteMany.mockResolvedValue({ count: 0 });
   m.ce.createMany.mockResolvedValue({ count: 1 });
@@ -168,10 +168,13 @@ describe("retrait TOTAL par lien", () => {
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon");
     expect(m.notify).toHaveBeenCalledTimes(1);
+    // Preuve d'opposition : la clé est l'EMPREINTE d'e-mail, jamais l'adresse en clair.
     expect(m.ce.createMany.mock.calls[0]![0].data[0]).toMatchObject({
       action: "optout",
       formRef: "team-profile-publication",
+      personKey: "h".repeat(64),
     });
+    expect(JSON.stringify(m.ce.createMany.mock.calls[0]![0])).not.toMatch(/@/);
     // Le journal ne porte que la portée.
     expect(m.ev.create.mock.calls[0]![0].data.details).toEqual({ portee: "total" });
   });
@@ -214,15 +217,23 @@ describe("retrait PARTIEL par lien", () => {
 });
 
 describe("remise du lien à la publication", () => {
+  const ANCIEN = "b".repeat(64);
+
   it("pose l'empreinte (jamais le jeton) et envoie le lien à l'adresse de la fiche", async () => {
     m.tm.findUnique.mockResolvedValue({
       id: ID,
       firstName: "Manon",
+      status: "publie",
+      erasureRequestedAt: null,
       contactEmailEnc: "enc:manon@example.org",
+      withdrawTokenHash: ANCIEN,
     });
     expect(await remettreLienRetrait(ID)).toEqual({ ok: true });
-    const hash = m.tm.update.mock.calls[0]![0].data.withdrawTokenHash as string;
+    const pose = m.tm.updateMany.mock.calls[0]![0];
+    expect(pose.where).toEqual({ id: ID, status: "publie", erasureRequestedAt: null });
+    const hash = pose.data.withdrawTokenHash as string;
     expect(hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(hash).not.toBe(ANCIEN);
     const mail = m.sendEmail.mock.calls[0]![0];
     expect(mail.to).toBe("manon@example.org");
     const jeton = /retrait\/([A-Za-z0-9_-]{43})/.exec(mail.text)![1]!;
@@ -232,18 +243,53 @@ describe("remise du lien à la publication", () => {
   it("sans adresse : rien n'est posé", async () => {
     m.tm.findUnique.mockResolvedValue({ id: ID, firstName: "Manon", contactEmailEnc: null });
     expect(await remettreLienRetrait(ID)).toEqual({ ok: false, raison: "sans_email" });
-    expect(m.tm.update).not.toHaveBeenCalled();
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
 
-  it("e-mail non parti : l'empreinte est retirée", async () => {
+  it("e-mail non parti : l'ANCIEN jeton est remis, pas null", async () => {
     m.tm.findUnique.mockResolvedValue({
       id: ID,
       firstName: "Manon",
+      status: "publie",
+      erasureRequestedAt: null,
       contactEmailEnc: "enc:manon@example.org",
+      withdrawTokenHash: ANCIEN,
     });
     m.sendEmail.mockRejectedValue(new Error("smtp"));
     expect(await remettreLienRetrait(ID)).toEqual({ ok: false, raison: "envoi" });
-    expect(m.tm.updateMany.mock.calls[0]![0].data).toEqual({ withdrawTokenHash: null });
+    const nouveau = m.tm.updateMany.mock.calls[0]![0].data.withdrawTokenHash as string;
+    const restauration = m.tm.updateMany.mock.calls[1]![0];
+    expect(restauration.where).toEqual({ id: ID, withdrawTokenHash: nouveau });
+    expect(restauration.data).toEqual({ withdrawTokenHash: ANCIEN });
+  });
+
+  it("e-mail non parti et aucun ancien jeton : remise à null", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      firstName: "Manon",
+      status: "publie",
+      erasureRequestedAt: null,
+      contactEmailEnc: "enc:manon@example.org",
+      withdrawTokenHash: null,
+    });
+    m.sendEmail.mockRejectedValue(new Error("smtp"));
+    expect(await remettreLienRetrait(ID)).toEqual({ ok: false, raison: "envoi" });
+    expect(m.tm.updateMany.mock.calls[1]![0].data).toEqual({ withdrawTokenHash: null });
+  });
+
+  it("aucune ligne écrite (fiche dépubliée entre-temps) : introuvable, rien n'est envoyé", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      firstName: "Manon",
+      status: "publie",
+      erasureRequestedAt: null,
+      contactEmailEnc: "enc:manon@example.org",
+      withdrawTokenHash: ANCIEN,
+    });
+    m.tm.updateMany.mockResolvedValue({ count: 0 });
+    expect(await remettreLienRetrait(ID)).toEqual({ ok: false, raison: "introuvable" });
+    expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
+    expect(m.sendEmail).not.toHaveBeenCalled();
   });
 });
 
@@ -281,7 +327,7 @@ describe("effacement RÉEL", () => {
 
   it("supprime fiche, réponses, invitations, journal, preuves et fichiers", async () => {
     const r = await effacerDefinitivement(demande({ demandeLe: "2026-11-01T08:00:00.000Z" }));
-    expect(r).toEqual({ ok: true });
+    expect(r).toEqual({ ok: true, photosNonSupprimees: 0 });
     // originaux privés + variantes publiques de la fiche, et photo de chaque réponse
     expect(m.purger).toHaveBeenCalledTimes(2);
     expect(m.sub.deleteMany).toHaveBeenCalledWith({ where: { memberId: ID } });
@@ -297,24 +343,39 @@ describe("effacement RÉEL", () => {
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon");
   });
 
-  it("ne garde qu'une trace minimale : deux dates, aucun prénom, slug, e-mail ni identifiant", async () => {
+  it("ne garde qu'une trace minimale : dates et fichiers restants, aucun prénom, slug, e-mail ni identifiant", async () => {
     await effacerDefinitivement(demande({ demandeLe: "2026-11-01T08:00:00.000Z" }));
     const trace = m.ev.create.mock.calls[0]![0].data;
     expect(trace).toMatchObject({ memberId: null, action: "effacement", actor: "adm" });
-    expect(Object.keys(trace.details).sort()).toEqual(["demandeLe", "traiteLe"]);
+    expect(Object.keys(trace.details).sort()).toEqual([
+      "demandeLe",
+      "fichiersRestants",
+      "traiteLe",
+    ]);
+    expect(trace.details.fichiersRestants).toEqual([]);
     const brut = JSON.stringify(trace);
     expect(brut).not.toMatch(/Manon|manon|lyon|@|h{10}/);
     expect(brut).not.toContain(ID);
     expect(trace.details.demandeLe).toBe("2026-11-01T08:00:00.000Z");
   });
 
-  it("un fichier qui résiste : RIEN n'est supprimé en base", async () => {
-    m.purger.mockResolvedValueOnce(1);
+  it("un fichier qui résiste : l'effacement continue et le chemin est remonté, journalisé", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    m.purger.mockResolvedValueOnce(["/public/x-256.webp"]);
     const r = await effacerDefinitivement(demande());
-    expect(r.ok).toBe(false);
-    expect(m.tm.delete).not.toHaveBeenCalled();
-    expect(m.sub.deleteMany).not.toHaveBeenCalled();
-    expect(m.ce.deleteMany).not.toHaveBeenCalled();
+    expect(r).toEqual({ ok: true, photosNonSupprimees: 1 });
+    // Les données sont bien supprimées en base.
+    expect(m.tm.delete).toHaveBeenCalled();
+    expect(m.sub.deleteMany).toHaveBeenCalled();
+    expect(m.ce.deleteMany).toHaveBeenCalled();
+    // Le chemin (aléatoire, sans donnée personnelle) est consigné dans la trace.
+    const trace = m.ev.create.mock.calls[0]![0].data;
+    expect(trace.details.fichiersRestants).toEqual(["/public/x-256.webp"]);
+    expect(JSON.stringify(trace)).not.toMatch(/@|Manon|manon/);
+    // … et journalisé sans adresse ni prénom.
+    expect(consoleError).toHaveBeenCalled();
+    expect(JSON.stringify(consoleError.mock.calls)).not.toMatch(/@|Manon|manon/);
+    consoleError.mockRestore();
   });
 
   it("refuse d'effacer si une autre fiche partage la même adresse", async () => {

@@ -123,11 +123,17 @@ export function reglagesStockesValides(valeur: unknown): boolean {
   return ReglagesPorteSchema.safeParse(fusion).success;
 }
 
+/** `ombre` et `reel` : point final / observation. `maj` : écriture après publication (Q15). */
+export type ModeVerdictPorte = "ombre" | "reel" | "maj";
+
 export interface LigneVerdictEcrite {
-  readonly jobId: string;
+  /** `null` pour une mise à jour : elle n'a pas de job `ContentGenJob`. */
+  readonly jobId: string | null;
+  /** `null` quand l'écriture ne porte pas sur un article identifié. */
+  readonly articleId: string | null;
   readonly contentKind: string;
   readonly versionPorte: string;
-  readonly mode: "ombre" | "reel";
+  readonly mode: ModeVerdictPorte;
   readonly verdict: string;
   readonly note: number;
   /** Enveloppe relue telle quelle par l'écran (titre, critères, motifs, critères absents). */
@@ -141,13 +147,15 @@ export interface LigneVerdictEcrite {
 }
 
 export function ligneDepuisVerdict(
-  jobId: string,
+  jobId: string | null,
   contenu: ContenuPorte,
   v: VerdictPorte,
-  mode: "ombre" | "reel" = "ombre",
+  mode: ModeVerdictPorte = "ombre",
+  articleId: string | null = null,
 ): LigneVerdictEcrite {
   return {
     jobId,
+    articleId,
     contentKind: contenu.contentType.slice(0, 40),
     versionPorte: v.versionPorte,
     mode,

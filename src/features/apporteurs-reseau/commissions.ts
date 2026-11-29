@@ -48,6 +48,8 @@ import { envoyer, type ResultatEnvoi } from "./envois";
 import { urlDossier } from "./jeton";
 import { MESSAGE_JOURNEE_IA_GRILLE_V2 } from "./journee-ia-grille";
 import { signalerErreurReseau } from "./signaler";
+import { dateEffetAvenant } from "./regle-attribution";
+import { lireAvenantEnregistre } from "./avenant/depot";
 import {
   calculerCommissionSelonGrilleAvecRegle,
   analyserLignesConference,
@@ -337,19 +339,25 @@ export async function grilleDeLaLigne(c: {
     c.presentationId
       ? prisma.presentationEntreprise.findUnique({
           where: { id: c.presentationId },
-          select: { recueAt: true, apporteur: { select: { signatureApporteur: true } } },
+          select: {
+            recueAt: true,
+            apporteurId: true,
+            apporteur: { select: { signatureApporteur: true } },
+          },
         })
       : null,
   ]);
   const signeeAt = fac?.devis?.acceptedAt ?? fac?.emiseAt ?? null;
   if (!pres || !signeeAt) return { grille: null, signeeAt };
+  // Avenant 2.8 ENREGISTRÉ : sa date d'effet bascule la grille (art. 13.5), pas celle d'une
+  // simple acceptation ni d'un refus.
+  const avenant = await lireAvenantEnregistre(pres.apporteurId);
   return {
     grille: grilleDeLaCommande({
       signature: pres.apporteur?.signatureApporteur,
       declareeAt: pres.recueAt,
       commandeSigneeAt: signeeAt,
-      // Date d'effet de l'avenant 2.8 : lot S1 (table de l'avenant).
-      avenant28EffetAt: null,
+      avenant28EffetAt: dateEffetAvenant(avenant),
     }),
     signeeAt,
   };
@@ -527,13 +535,7 @@ export async function classerActiviteCommission(
       where: { id: c.factureId },
       select: { lignes: true, devis: { select: { lignes: true } } },
     });
-    quantiteConf = analyserLignesConference(fac?.devis?.lignes ?? fac?.lignes).quantite;
-    if (quantiteConf === null && grille === "v2")
-      return {
-        ok: false,
-        message:
-          "Nombre de conférences illisible sur le devis : qualifiez la ligne avec le palier « Conférence » et la quantité.",
-      };
+    quantiteConf = analyserLignesConference(fac?.devis ? fac.devis.lignes : fac?.lignes).quantite;
   }
   const avecRegle = venteAnterieure
     ? null
@@ -545,6 +547,24 @@ export async function classerActiviteCommission(
         grille,
       });
   const calc: CalculCommission = avecRegle ? avecRegle.calcul : { statut: "aucune" };
+  // Quantité illisible : même règle que le passage quotidien (PR 2521) — refus dès que le calcul
+  // tomberait sur 1 conférence = 500 € par défaut, quelle que soit la grille. Si la grille ne paie
+  // rien (« aucune »), le nombre est sans objet et la ligne se clôt à 0 € comme avant.
+  if (choisie === "conference" && quantiteConf === null && calc.statut === "calculee") {
+    // Rien n'est calculé, mais l'activité est posée : la console ne propose le palier « Conférence »
+    // que sur une ligne d'activité conférence. La ligne reste « à qualifier », sans montant, pour que
+    // la quantité puisse être saisie ensuite.
+    const r = await prisma.commissionApporteur.updateMany({
+      where: { id, statut: "a_qualifier" },
+      data: { activite: "conference" },
+    });
+    if (r.count !== 1) return { ok: false, message: "Cette commission vient d'être modifiée." };
+    return {
+      ok: false,
+      message:
+        "Nombre de conférences illisible sur le devis : qualifiez la ligne avec le palier « Conférence » et la quantité.",
+    };
+  }
   if (calc.statut === "aucune") {
     // La vraie raison, jamais un message générique : une commande de développement web signée avant
     // la date d'effet n'est pas « sans commission », elle est antérieure au contrat 2.8.

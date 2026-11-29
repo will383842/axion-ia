@@ -137,33 +137,35 @@ async function supprimerFichier(chemin: string): Promise<boolean> {
 
 /**
  * Supprime variantes et original d'une fiche. Idempotent ; ignore tout chemin hors racine.
- * Rend le nombre de fichiers qui n'ont PAS pu être supprimés (hors « déjà absent ») : l'effacement
- * réel s'arrête s'il est non nul.
+ * Rend la LISTE des chemins qui n'ont PAS pu être supprimés (hors « déjà absent ») : l'appelant
+ * décide de la suite (journalisation, trace d'effacement, suppression à la main). Ces chemins sont
+ * aléatoires (jeton ou UUID, jamais de donnée personnelle) et restent sous les racines attendues.
  */
 export async function purgerFichiers(photo: {
   photoStoragePath: string | null;
   photoUrl256: string | null;
   photoUrl1024: string | null;
-}): Promise<number> {
-  let echecs = 0;
+}): Promise<string[]> {
+  const restants: string[] = [];
   const pub = racinePublique();
   for (const url of [photo.photoUrl256, photo.photoUrl1024]) {
     const jeton = jetonDe(url);
     if (!jeton) continue;
     for (const cote of [COTE_PETITE, COTE_GRANDE]) {
-      if (!(await supprimerFichier(join(pub, `${jeton}-${cote}.webp`)))) echecs++;
+      const chemin = join(pub, `${jeton}-${cote}.webp`);
+      if (!(await supprimerFichier(chemin))) restants.push(chemin);
     }
   }
   const prive = photo.photoStoragePath;
   if (prive && sousRacine(racinePrivee(), prive)) {
-    if (!(await supprimerFichier(prive))) echecs++;
+    if (!(await supprimerFichier(prive))) restants.push(prive);
     try {
       await rmdir(dirname(prive)); // dossier aléatoire de l'original, s'il est vide
     } catch {
       // non vide ou absent : sans effet
     }
   }
-  return echecs;
+  return restants;
 }
 
 function revalider(slug: string): void {

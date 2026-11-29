@@ -52,9 +52,14 @@ import {
   lireIdsEnGrace,
   lireReservations,
   suitLaRegleRendezVous,
+  tableAbsente,
 } from "./reservation-presentation";
 import { annoncerRefus } from "./refus-annonce";
 import { annoncerAttribution } from "./attribution-annonce";
+import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
+import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-suivant";
+import { ordreDeFile } from "./file-attente-regles";
+import { lireAutresOccupants } from "./occupation";
 
 // ── Signalements avant de répondre ───────────────────────────────────────
 
@@ -262,6 +267,31 @@ export interface SaisiePresentation {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * L'avenant 2.8 ENREGISTRÉ de l'apporteur, ou `null` (absent, non enregistré, table pas encore
+ * migrée sur ce conteneur : fenêtre app/worker). Lu pour `regleDe` : à sa date d'effet, la 2.8
+ * s'applique aux nouvelles déclarations (art. 13.5).
+ */
+async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
+  try {
+    // Même filtre et mêmes champs que `lireAvenantEnregistre` (`avenant/depot.ts`) : la
+    // date d'effet et l'empreinte du contrat 2.8 se lisent au même endroit, sans divergence.
+    return await prisma.apporteurAvenant.findFirst({
+      where: { apporteurId, statut: "enregistre" },
+      select: {
+        statut: true,
+        enregistreAt: true,
+        versionCible: true,
+        texteAvenant: true,
+        texteContratSha256: true,
+      },
+    });
+  } catch (err) {
+    if (tableAbsente(err)) return null;
+    throw err;
+  }
+}
+
 export async function creerPresentation(
   s: SaisiePresentation,
   maintenant: Date = new Date(),
@@ -285,6 +315,8 @@ export async function creerPresentation(
   if (!apporteur || apporteur.statut !== "signe") {
     return { ok: false, message: "Choisissez un apporteur dont le contrat est signé." };
   }
+  // Avenant 2.8 enregistré : une déclaration reçue à partir de sa date d'effet suit la 2.8.
+  const avenant = await avenantEnregistreDe(s.apporteurId);
   // Doublon (relecture de a1, 2026-10-08) : même contrôle que le formulaire de l'apporteur
   // (`declarerEntreprise`). Une entreprise que CET apporteur a déjà présentée et qui occupe encore
   // son SIREN (réservée, ou protégée et non échue) n'est pas enregistrée une seconde fois — la
@@ -335,7 +367,12 @@ export async function creerPresentation(
     s.dateEchange && /^\d{4}-\d{2}-\d{2}$/.test(s.dateEchange)
       ? new Date(`${s.dateEchange}T00:00:00Z`)
       : null;
-  const regle = regleDe(apporteur.signatureApporteur, validationParRendezVousActive());
+  const regle = regleDe(
+    apporteur.signatureApporteur,
+    validationParRendezVousActive(),
+    avenant,
+    recueAt,
+  );
   const cree = await prisma.$transaction(async (tx) => {
     const c = await tx.presentationEntreprise.create({
       data: {
@@ -516,6 +553,10 @@ export function dejaAttribueeAUnAutre(
 export const MESSAGE_EN_REPOS =
   "Cette entreprise est encore dans ses 30 jours de repos après la réservation d'un autre apporteur : elle n'est pas disponible. Répondez « Pas disponible » à cet apporteur.";
 
+/** Console seulement : ce message n'est jamais montré à l'apporteur. */
+export const MESSAGE_FENETRE_PREMIER_RANG =
+  "Un apporteur en attente au premier rang dispose encore de son délai de quinze jours (art. 3.5) : répondez « Pas disponible ».";
+
 export const MESSAGE_DECLARATION_PLUS_ANCIENNE =
   "Une déclaration plus ancienne existe encore pour ce SIREN, déposée par un autre apporteur : elle passe en premier (contrat art. 3.5). Traitez d'abord la plus ancienne ; cette entreprise ne peut pas être contactée sur celle-ci tant que l'autre court.";
 
@@ -549,13 +590,68 @@ export function existeDeclarationPlusAncienne(
   );
 }
 
+interface LigneFileAttente {
+  id: string;
+  siren: string;
+  siret: string | null;
+  cleFile: string;
+  recueAt: Date;
+  statut: string;
+  clotureeAt?: Date | null;
+}
+
+/** La ligne de file vise-t-elle le périmètre de la déclaration répondue ? */
+function ligneRecoupePerimetre(l: LigneFileAttente, p: Etablissement): boolean {
+  if (p.siret === null || p.entreprise) return true;
+  return l.siret === null || l.siret === p.siret;
+}
+
+/**
+ * Un AUTRE apporteur a-t-il, sur ce périmètre, une déclaration en attente qui serait informée
+ * MAINTENANT ? Entre la libération et le passage quotidien (jusqu'à vingt-quatre heures), cette
+ * ligne n'est pas encore `informee` : sans ce contrôle, un « Bien reçu » d'un tiers passerait
+ * devant le premier rang, qui ne serait jamais prévenu.
+ */
+async function premierRangEnAttenteQuiSeraitInforme(
+  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
+  p: { siren: string; apporteurId: string },
+  perimetre: Etablissement,
+): Promise<boolean> {
+  const file = db.declarationEnAttente as typeof db.declarationEnAttente | undefined;
+  // Table absente (fenêtre app/worker) : aucune file, aucun blocage.
+  if (!file) return false;
+  let lignes: LigneFileAttente[];
+  try {
+    lignes = (await file.findMany({
+      where: {
+        siren: p.siren,
+        statut: "en_attente",
+        apporteurId: { not: p.apporteurId },
+      },
+      orderBy: [{ recueAt: "asc" }, { id: "asc" }],
+      take: 50,
+    })) as LigneFileAttente[];
+  } catch (err) {
+    if (tableAbsente(err)) return false;
+    throw err;
+  }
+  const premier = ordreDeFile(lignes.filter((l) => ligneRecoupePerimetre(l, perimetre)))[0];
+  if (!premier) return false;
+  try {
+    return await avoirEuUneFinDOccupationDepuisLEcartement(db, premier);
+  } catch (err) {
+    if (tableAbsente(err)) return false;
+    throw err;
+  }
+}
+
 /**
  * Le refus éventuel de « Bien reçu » (message), ou `null`. Lu dans `db` : appelé DANS la
  * transaction qui prend la ligne, pour que deux clics simultanés (sur deux apporteurs du même
  * SIREN) ne passent pas tous les deux.
  */
 async function refusBienRecu(
-  db: Pick<typeof prisma, "presentationEntreprise">,
+  db: Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente">,
   presentationId: string,
   maintenant: Date,
 ): Promise<string | null> {
@@ -564,58 +660,25 @@ async function refusBienRecu(
     select: { siren: true, apporteurId: true, recueAt: true },
   });
   if (!p) return null;
-  // Deux lectures : les présentations ACTIVES (réservée, confirmée) ne doivent jamais sortir de la
-  // fenêtre à cause d'un SIREN qui accumule des présentations terminées (#2464, point 2). Les
-  // terminées, bornées, ne servent qu'au repos de 30 jours : les plus récemment protégées d'abord.
-  const commun = {
+  const { autres, reservations } = await lireAutresOccupants(db, {
     siren: p.siren,
-    id: { not: presentationId },
-    apporteurId: { not: p.apporteurId },
-  };
-  const champs = {
-    id: true,
-    apporteurId: true,
-    statut: true,
-    contactEnvoyeAt: true,
-    recueAt: true,
-    protegeeJusquAt: true,
-  } as const;
-  const [actives, terminees20] = await Promise.all([
-    db.presentationEntreprise.findMany({
-      where: { ...commun, statut: { in: ["reservee", "confirmee"] } },
-      select: champs,
-      orderBy: { recueAt: "asc" },
-      take: 100,
-    }),
-    db.presentationEntreprise.findMany({
-      where: { ...commun, statut: "terminee" },
-      select: champs,
-      orderBy: { protegeeJusquAt: { sort: "desc", nulls: "first" } },
-      take: 20,
-    }),
-  ]);
-  const tous = [...actives, ...terminees20];
-  // Contrat 2.6 : seuls comptent ceux qui visent le même périmètre (même établissement, ou
-  // toute l'entreprise) ; un autre établissement de la même entreprise ne bloque rien.
-  const etabs = await lireEtablissements([presentationId, ...tous.map((a) => a.id)]);
-  const autres = tous.filter((a) => memePerimetre(etabs.get(presentationId)!, etabs.get(a.id)!));
+    presentationId,
+    saufApporteurId: p.apporteurId,
+  });
   if (dejaAttribueeAUnAutre(autres, p.apporteurId)) return MESSAGE_DEJA_ATTRIBUEE;
   // Contrat 2.8 (art. 3.2 / 3.5) : une présentation `terminee` encore dans ses 30 jours de repos
   // occupe toujours l'entreprise (même garde que la saisie : `presentationOccupe`).
   const terminees = autres.filter((a) => a.statut === "terminee");
-  if (terminees.length > 0) {
-    const reservations = await lireReservations(terminees.map((a) => a.id));
-    if (
-      terminees.some((a) =>
-        presentationOccupe(
-          { statut: a.statut, protegeeJusquAt: a.protegeeJusquAt ?? null },
-          maintenant,
-          versReservationProvisoire(a.recueAt ?? p.recueAt, reservations.get(a.id)),
-        ),
-      )
+  if (
+    terminees.some((a) =>
+      presentationOccupe(
+        { statut: a.statut, protegeeJusquAt: a.protegeeJusquAt ?? null },
+        maintenant,
+        versReservationProvisoire(a.recueAt ?? p.recueAt, reservations.get(a.id)),
+      ),
     )
-      return MESSAGE_EN_REPOS;
-  }
+  )
+    return MESSAGE_EN_REPOS;
   if (
     existeDeclarationPlusAncienne(
       autres,
@@ -624,6 +687,26 @@ async function refusBienRecu(
     )
   )
     return MESSAGE_DECLARATION_PLUS_ANCIENNE;
+  // Art. 3.5 : le premier rang de la file d'attente d'une AUTRE déclaration dispose encore de ses 15 jours.
+  const perimetre = (await lireEtablissements([presentationId])).get(presentationId)!;
+  if (
+    await fenetreOuverteParUnAutre(
+      { siren: p.siren, apporteurId: p.apporteurId },
+      perimetre,
+      maintenant,
+    )
+  )
+    return MESSAGE_FENETRE_PREMIER_RANG;
+  // Art. 3.5 : le premier rang est prévenu dès la libération ; entre cette libération et le
+  // passage quotidien, sa ligne est encore `en_attente` mais lui revient de droit.
+  if (
+    await premierRangEnAttenteQuiSeraitInforme(
+      db,
+      { siren: p.siren, apporteurId: p.apporteurId },
+      perimetre,
+    )
+  )
+    return MESSAGE_FENETRE_PREMIER_RANG;
   return null;
 }
 
@@ -754,6 +837,13 @@ async function chargerDonneesEnvoi(
     },
   });
   if (!p) return null;
+  // L'accusé suit la règle de CETTE présentation : une ligne de réservation « rendez_vous »
+  // (déclaration après l'effet de l'avenant, ou présentation basculée) vaut pour un apporteur
+  // dont la signature seule est 2.6. Sans ligne : la règle de l'apporteur, inchangée.
+  const reservations = await lireReservations([p.id]);
+  const regle: RegleAttribution = suitLaRegleRendezVous(reservations.get(p.id))
+    ? "rendez_vous"
+    : regleDe(p.apporteur.signatureApporteur, validationParRendezVousActive());
   return {
     statut: p.statut,
     contactEnvoyeAt: p.contactEnvoyeAt,
@@ -770,7 +860,7 @@ async function chargerDonneesEnvoi(
       nom: decryptPii(p.apporteur.nom) ?? "",
       email: decryptPii(p.apporteur.email) ?? "",
     },
-    regle: regleDe(p.apporteur.signatureApporteur, validationParRendezVousActive()),
+    regle,
   };
 }
 
@@ -789,6 +879,8 @@ export async function apercuReponse(
   const emails = await Promise.all(construireEnvoisReponse(d, reponse, o).map((e) => apercu(e)));
   return { ok: true, emails };
 }
+
+const ATTENTE_PAYLOAD = { en_attente: "conservee", file_complete: "file_complete" } as const;
 
 const PARTI: ReadonlySet<ResultatEnvoi> = new Set(["envoye", "en-validation"]);
 
@@ -818,13 +910,22 @@ export async function appliquerReponse(
             },
     });
   let prise: { count: number };
-  if (reponse === "bien_recu") {
-    // Vérification (déjà attribuée / déclaration plus ancienne) ET prise de la ligne dans une
+  // Art. 3.5 : « Pas disponible » conserve la déclaration en attente (2 au plus par entreprise).
+  let attente: "en_attente" | "file_complete" | null = null;
+  if (reponse === "bien_recu" || reponse === "pas_disponible") {
+    // « Bien reçu » : vérification (déjà attribuée / déclaration plus ancienne) ET prise de la ligne dans une
     // même transaction sérialisable : deux « Bien reçu » simultanés sur un même SIREN ne passent
     // pas tous les deux (l'un échoue et rend la main).
+    // « Pas disponible » : la prise de la ligne ET la mise en attente, dans la même transaction : deux
+    // réponses simultanées sur une même entreprise n'excèdent jamais deux déclarations en attente.
     try {
       const r = await prisma.$transaction(
         async (tx) => {
+          if (reponse === "pas_disponible") {
+            const p = await prendre(tx);
+            if (p.count === 1) attente = await mettreEnAttente(tx, id, maintenant);
+            return { prise: p } as const;
+          }
           const refus = await refusBienRecu(tx, id, maintenant);
           if (refus) return { refus } as const;
           return { prise: await prendre(tx) } as const;
@@ -869,7 +970,13 @@ export async function appliquerReponse(
         : `Entreprise contactée, mais l'accusé à l'apporteur n'est pas parti (${r2}).`,
     };
   }
-  const r = await envoyer(envois[0]!);
+  // Champ FACULTATIF de la charge : un worker plus ancien l'ignore.
+  const premier = envois[0]!;
+  const r = await envoyer(
+    attente
+      ? { ...premier, payload: { ...premier.payload, attente: ATTENTE_PAYLOAD[attente] } }
+      : premier,
+  );
   return {
     ok: true,
     message: PARTI.has(r)
