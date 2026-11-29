@@ -9,6 +9,7 @@ import {
   LISTE_PROPOSEE,
   type ListeQuestionsPanel,
 } from "../../../src/server/content-gen/seo/panel-geo/panel-questions";
+import { CLE_CONFIG_PILOTAGE } from "../../../src/server/seo-pilotage/interrupteur";
 
 export const CLE_QUESTIONS_PANEL = "geo_panel_questions";
 export const VERSION_QUESTIONS_VALIDEES = "2026-11-29";
@@ -59,5 +60,18 @@ export function seedGeoPanelActif(prisma: Pick<PrismaClient, "contentGenConfig">
     CLE_PANEL,
     { actif: true },
     "Panel GEO : actif (accord de Will, 29/11/2026)",
+  );
+}
+
+/**
+ * Pose `pilotage_seo` = { mode: "proposition" } SEULEMENT si la clé est absente : un mode choisi
+ * ensuite (observation, auto_borne) n'est jamais écrasé.
+ */
+export function seedPilotageSeoMode(prisma: Pick<PrismaClient, "contentGenConfig">) {
+  return creerSiAbsente(
+    prisma,
+    CLE_CONFIG_PILOTAGE,
+    { mode: "proposition" },
+    "Pilotage SEO : mode proposition (accord de Will, 29/11/2026)",
   );
 }
