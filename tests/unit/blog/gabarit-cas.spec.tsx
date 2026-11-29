@@ -142,10 +142,10 @@ describe("GabaritCas", () => {
     expect(h).not.toMatch(/visuel__cadre">(?:(?!<\/div>).)*<svg/s);
   });
 
-  it("rend la fiche contexte : catégorie et ville, tampon « Exemple type, pas un client »", () => {
+  it("rend la fiche contexte : catégorie et ville, tampon « Démarche concrète »", () => {
     const h = rendre(props());
     expect(h).toContain('class="cas-fiche"');
-    expect(h).toContain("Exemple type, pas un client");
+    expect(h).toContain("Démarche concrète");
     expect(h).toContain("Cas d’usage");
     expect(h).toContain("Nantes");
     expect(h).toContain("<dt>Ville</dt>");
@@ -165,7 +165,7 @@ describe("GabaritCas", () => {
   it("sans ville ni catégorie : pas de grille vide, le tampon et la note restent", () => {
     const h = rendre(props({ villeAncree: null, view: { ...props().view, category: "" } }));
     expect(h).not.toContain("<dl");
-    expect(h).toContain("Exemple type, pas un client");
+    expect(h).toContain("Démarche concrète");
   });
 
   it("garde-fou : aucun chiffre ni <strong> produit par le gabarit, aucun témoignage", () => {
@@ -181,6 +181,29 @@ describe("GabaritCas", () => {
     const h = rendre(props({ html: null, blocs: [{ kind: "p", text: "Texte" }] }));
     expect(h).toContain("<p>Texte</p>");
     expect(h).toContain('class="cas-fiche"');
+  });
+
+  it("la note « aucun client cité » n'apparaît pas quand le contrôle trouve un problème", () => {
+    // CORPS est court et sans source : le contrôle des cas le refuse.
+    const h = rendre(props());
+    expect(h).not.toContain("Aucun client cité");
+    expect(h).toContain('class="cas-fiche"');
+  });
+
+  it("la note « aucun client cité » apparaît quand le contrôle ne trouve aucun problème", () => {
+    const remplissage =
+      "<p>" +
+      "Cette étape demande de lister les tâches, de choisir un outil adapté et de former les équipes. ".repeat(
+        110,
+      ) +
+      "</p>";
+    const conforme =
+      `<h2 id="a">Cadre</h2>${remplissage}<h2 id="b">Étapes</h2>${remplissage}` +
+      `<h2 id="c">Repères</h2><p>Voir <a href="https://www.insee.fr/a">INSEE</a>, ` +
+      `<a href="https://dares.travail-emploi.gouv.fr/b">DARES</a>, <a href="https://www.cci.fr/c">CCI</a> ` +
+      `et <a href="https://www.bpifrance.fr/d">Bpifrance</a>.</p>`;
+    const h = rendre(props({ html: conforme }));
+    expect(h).toContain("Aucun client cité");
   });
 
   it("CtaMilieu : bouton principal Journée IA en terracotta, lien Diagnostic IA 45 min", () => {

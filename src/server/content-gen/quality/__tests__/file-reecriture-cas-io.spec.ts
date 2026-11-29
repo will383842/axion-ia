@@ -1,0 +1,198 @@
+/**
+ * Tests : branchement réel de la file de réécriture (tout est simulé : aucune base, aucun Redis,
+ * aucun appel Claude).
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => {
+  const tx = { articleTranslation: { findFirst: vi.fn() } };
+  return {
+    tx,
+    prisma: {
+      $transaction: vi.fn(async (fn: (t: unknown) => Promise<unknown>) => fn(tx)),
+      contentGenJob: { findMany: vi.fn() },
+      article: { findMany: vi.fn() },
+    },
+    redis: {
+      get: vi.fn(),
+      incr: vi.fn(),
+      expire: vi.fn(),
+      incrbyfloat: vi.fn(),
+    },
+    porte: vi.fn(),
+    conformite: vi.fn(),
+    dossier: vi.fn(),
+    verifier: vi.fn(),
+    ecrire: vi.fn(),
+    claude: vi.fn(),
+  };
+});
+
+vi.mock("@/lib/prisma", () => ({ prisma: m.prisma }));
+vi.mock("@/lib/redis", () => ({ redis: m.redis }));
+vi.mock("../../porte-qualite-mise-a-jour-io", () => ({ controlerMiseAJourPorte: m.porte }));
+vi.mock("../../equipe/conformite", () => ({ controlerConformite: m.conformite }));
+vi.mock("../../equipe/mise-a-jour-reel", () => ({
+  phrasesAVerifier: () => ["Une phrase chiffrée de 12 % à vérifier."],
+}));
+vi.mock("../../fact-check/fidelite-llm-sources", () => ({
+  jugerAvecClaude: vi.fn(),
+  rechercherFichesPertinentes: vi.fn(),
+}));
+vi.mock("../../fact-check/faits-offre", () => ({ faitsReferenceOffre: vi.fn() }));
+vi.mock("../../fact-check/verificateur-deux-phases", () => ({
+  constituerDossierPreuves: m.dossier,
+  verifierTexteFinal: m.verifier,
+}));
+vi.mock("../../providers/blog-claude", () => ({ genererTexteBlogClaude: m.claude }));
+vi.mock("../../providers/job-porteur", () => ({
+  creerJobPorteur: vi.fn(async () => ({ jobId: "job-1", contentType: "blog" })),
+}));
+vi.mock("../../../seo-pilotage/actions/journal", () => ({ ecrireCorpsJournalise: m.ecrire }));
+
+import { REGLE_CHIFFRES_SOURCES } from "../../kb/chiffres-verifies";
+import {
+  dependancesFileCas,
+  preparerHtmlReecrit,
+  SYSTEME_REECRITURE_CAS,
+  systemeReecritureCas,
+} from "../file-reecriture-cas-io";
+import type { CasPublie } from "../file-reecriture-cas";
+
+const MAINTENANT = new Date("2026-11-29T10:00:00Z");
+const CAS: CasPublie = {
+  id: "a1",
+  slug: "cas-a1",
+  titre: "Démarche concrète",
+  html: "<p>ancien</p>",
+  essais: 0,
+};
+const NOUVEAU = "<h2>Démarche</h2><p>nouveau texte</p>";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.porte.mockResolvedValue({ action: "autoriser", verdict: {}, avertissements: [] });
+  m.conformite.mockResolvedValue({ actif: true, decision: "publier", constats: [], coutUsd: 0.01 });
+  m.dossier.mockResolvedValue({ preuves: [], recherches: 0, coutUsd: 0.02 });
+  m.verifier.mockResolvedValue({ aRetirer: [], coutUsd: 0.03 });
+  m.tx.articleTranslation.findFirst.mockResolvedValue({ body: CAS.html });
+  m.ecrire.mockResolvedValue({ id: "j" });
+});
+
+describe("preparerHtmlReecrit", () => {
+  it("retire les clôtures de code et le h1", () => {
+    const sortie = preparerHtmlReecrit("```html\n<h1>Titre</h1><h2>Etape</h2><p>Texte</p>\n```");
+    expect(sortie).not.toMatch(/```|<h1/i);
+    expect(sortie).toContain("<h2>Etape</h2>");
+  });
+
+  it("retire le HTML dangereux (script)", () => {
+    const sortie = preparerHtmlReecrit('<p>ok</p><script>alert(1)</script><p onclick="x()">b</p>');
+    expect(sortie).not.toMatch(/script|onclick/i);
+  });
+});
+
+describe("prompt système", () => {
+  it("reprend la règle des chiffres, les mots interdits, le financement et la règle de ville", () => {
+    expect(SYSTEME_REECRITURE_CAS).toContain(REGLE_CHIFFRES_SOURCES);
+    expect(SYSTEME_REECRITURE_CAS).toMatch(/garanti/);
+    expect(SYSTEME_REECRITURE_CAS).toMatch(/FINANCEMENT/);
+    expect(SYSTEME_REECRITURE_CAS).toMatch(/partout en France/);
+    expect(SYSTEME_REECRITURE_CAS).not.toMatch(/Grenoble/);
+    expect(SYSTEME_REECRITURE_CAS).toMatch(/lien <a href>/);
+    expect(systemeReecritureCas(CAS).startsWith(SYSTEME_REECRITURE_CAS)).toBe(true);
+  });
+});
+
+describe("dependancesFileCas", () => {
+  it("reserverQuota : INCR atomique, rend la valeur réservée", async () => {
+    m.redis.incr.mockResolvedValueOnce(1).mockResolvedValueOnce(2);
+    const d = dependancesFileCas(MAINTENANT);
+    expect(await d.reserverQuota()).toBe(1);
+    expect(await d.reserverQuota()).toBe(2);
+    expect(m.redis.incr).toHaveBeenCalledWith("cas-reecriture:nb:2026-11-29");
+  });
+
+  it("noter : compte le coût et l'essai, sans toucher au compteur du jour", async () => {
+    await dependancesFileCas(MAINTENANT).noter({ articleId: "a1", coutUsd: 0.4 });
+    expect(m.redis.incr).toHaveBeenCalledTimes(1);
+    expect(m.redis.incr).toHaveBeenCalledWith("cas-reecriture:essais:a1");
+    expect(m.redis.incrbyfloat).toHaveBeenCalledWith("cas-reecriture:cout:2026-11-29", 0.4);
+  });
+
+  it("reecrire rend un HTML nettoyé (sans clôture de code ni h1)", async () => {
+    m.claude.mockResolvedValue({ output: "```html\n<h1>T</h1><p>corps</p>\n```", costUsd: 0.2 });
+    const r = await dependancesFileCas(MAINTENANT).reecrire({ cas: CAS, problemes: ["x"] });
+    expect(r.html).toBe("<p>corps</p>");
+    expect(r.coutUsd).toBe(0.2);
+  });
+
+  describe("enregistrer", () => {
+    const enregistrer = () =>
+      dependancesFileCas(MAINTENANT).enregistrer({ cas: CAS, html: NOUVEAU });
+
+    it("écrit quand porte, conformité, vérification des faits et corps courant sont bons", async () => {
+      expect(await enregistrer()).toBe(true);
+      expect(m.ecrire).toHaveBeenCalledOnce();
+      // coût de la vérification ajouté au coût du jour
+      expect(m.redis.incrbyfloat).toHaveBeenCalledWith(
+        "cas-reecriture:cout:2026-11-29",
+        expect.closeTo(0.06, 5),
+      );
+    });
+
+    it("refuse si la porte rend « inerte »", async () => {
+      m.porte.mockResolvedValue({ action: "inerte" });
+      expect(await enregistrer()).toBe(false);
+      expect(m.ecrire).not.toHaveBeenCalled();
+    });
+
+    it("refuse si la porte rend « retenir »", async () => {
+      m.porte.mockResolvedValue({ action: "retenir", raison: "x" });
+      expect(await enregistrer()).toBe(false);
+      expect(m.ecrire).not.toHaveBeenCalled();
+    });
+
+    it("refuse si la conformité ne dit pas « publier » (mots interdits, ville, prix…)", async () => {
+      m.conformite.mockResolvedValue({
+        actif: true,
+        decision: "relecture-humaine",
+        constats: [],
+        coutUsd: 0,
+      });
+      expect(await enregistrer()).toBe(false);
+      expect(m.verifier).not.toHaveBeenCalled();
+      expect(m.ecrire).not.toHaveBeenCalled();
+    });
+
+    it("refuse si la conformité est éteinte (« inchange »)", async () => {
+      m.conformite.mockResolvedValue({
+        actif: false,
+        decision: "inchange",
+        constats: [],
+        coutUsd: 0,
+      });
+      expect(await enregistrer()).toBe(false);
+      expect(m.ecrire).not.toHaveBeenCalled();
+    });
+
+    it("refuse si une phrase chiffrée est à retirer (faits non confirmés)", async () => {
+      m.verifier.mockResolvedValue({ aRetirer: ["Une phrase"], coutUsd: 0.03 });
+      expect(await enregistrer()).toBe(false);
+      expect(m.ecrire).not.toHaveBeenCalled();
+    });
+
+    it("refuse si la vérification des faits plante : texte non vérifié", async () => {
+      m.verifier.mockRejectedValue(new Error("panne"));
+      expect(await enregistrer()).toBe(false);
+      expect(m.ecrire).not.toHaveBeenCalled();
+    });
+
+    it("refuse si le corps a changé depuis la lecture (relu dans la transaction)", async () => {
+      m.tx.articleTranslation.findFirst.mockResolvedValue({ body: "<p>modifié entre-temps</p>" });
+      expect(await enregistrer()).toBe(false);
+      expect(m.ecrire).not.toHaveBeenCalled();
+    });
+  });
+});

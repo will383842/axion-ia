@@ -43,6 +43,7 @@ import {
 import { listFaqs, isFaqItemIndexable } from "@/lib/knowledge/readers";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
 import { prisma } from "@/lib/prisma";
+import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-io";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
@@ -1034,6 +1035,11 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
     if (strict) throw new SitemapDbIndisponibleError("blog");
     dbArticles = [];
   }
+
+  // P-CAS : les études de cas qui ne passent pas le contrôle d'honnêteté sont hors sitemap
+  // (noindex posé aussi sur la page). Filet temporaire, réversible, rien n'est supprimé.
+  const casMasques = await slugsCasNonConformes();
+  if (casMasques.size > 0) dbArticles = dbArticles.filter((a) => !casMasques.has(a.slug));
 
   // Inject DB slugs not already in FS
   for (const a of dbArticles) {
