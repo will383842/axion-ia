@@ -106,7 +106,7 @@ function blocEtablissementsActifs(
   return {
     id: "etablissements-actifs",
     texte:
-      `Sur ${donnees.etablissementsActifs} établissements actifs recensés, ` +
+      `Sur ${donnees.etablissementsActifs} entreprises actives recensées, ` +
       `${intro} ${joindreFr(liste)}, soit ` +
       `${pourcent(part, donnees.etablissementsActifs)} % du total.`,
     source: donnees.sources.entreprises,
