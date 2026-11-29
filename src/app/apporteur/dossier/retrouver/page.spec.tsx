@@ -11,8 +11,18 @@ vi.mock("./FormulaireRetrouver", () => ({ FormulaireRetrouver: () => null }));
 
 import Page from "./page";
 
-const rendre = async (params: Record<string, string | string[] | undefined> = {}) =>
+type Params = Record<string, string | string[] | undefined>;
+
+const rendre = async (params: Params = {}) =>
   renderToStaticMarkup(await Page({ searchParams: Promise.resolve(params) }));
+
+// Tout ce qui n'est PAS exactement la chaîne "1" garde la page neutre.
+const CAS_SANS_BANDEAU: Array<[string, Params]> = [
+  ["'0'", { deconnecte: "0" }],
+  ["'true'", { deconnecte: "true" }],
+  ["tableau ['1']", { deconnecte: ["1"] }],
+  ["'1 ' (espace final)", { deconnecte: "1 " }],
+];
 
 describe("retrouver mon espace", () => {
   it("après déconnexion : le bandeau et le titre de reconnexion", async () => {
@@ -30,4 +40,16 @@ describe("retrouver mon espace", () => {
     expect(html).not.toContain("Recevoir mon lien de connexion");
     expect(html).toContain("Retrouver mon espace");
   });
+
+  it.each(CAS_SANS_BANDEAU)(
+    "deconnecte=%s : aucun bandeau, titre inchangé",
+    async (_nom, params) => {
+      const html = await rendre(params);
+      expect(html).not.toContain("bg-sage-soft");
+      expect(html).not.toContain('role="status"');
+      expect(html).not.toContain("Vous êtes déconnecté.");
+      expect(html).not.toContain("Recevoir mon lien de connexion");
+      expect(html).toContain("Retrouver mon espace");
+    },
+  );
 });
