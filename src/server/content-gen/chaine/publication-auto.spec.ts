@@ -52,9 +52,9 @@ describe("borne basse de Wilson à 95 %", () => {
     expect(r.raisons.join(" ")).toContain("moins de 50");
   });
 
-  it("une valeur incohérente (accords > relus) est ramenée dans [0, 1]", () => {
-    expect(borneBasseWilson(60, 50)).toBeLessThanOrEqual(1);
-    expect(borneBasseWilson(-1, 50)).toBeGreaterThanOrEqual(0);
+  it("une valeur incohérente (accords > relus ou négatifs) donne 0, jamais un accord parfait", () => {
+    expect(borneBasseWilson(60, 50)).toBe(0);
+    expect(borneBasseWilson(-1, 50)).toBe(0);
   });
 });
 
@@ -122,6 +122,12 @@ describe("garde-fous même à l'automatique", () => {
 
   it("à 0,1 exactement, le contenu n'est pas dans l'échantillon", () => {
     expect(evaluerPublicationAuto({ ...BASE, tirage: 0.1 }).auto).toBe(true);
+  });
+
+  it("un tirage invalide (NaN) part en relecture humaine", () => {
+    const r = evaluerPublicationAuto({ ...BASE, tirage: Number.NaN });
+    expect(r.auto).toBe(false);
+    expect(r.raisons.join(" ")).toContain("échantillon");
   });
 });
 
