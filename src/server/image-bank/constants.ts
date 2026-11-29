@@ -59,6 +59,17 @@ export const DEFAULT_COPYRIGHT_HOLDER = "Axion-IA";
 export const DEFAULT_CREDIT_TEXT = "Axion-IA";
 
 /**
+ * Type de source numérique IPTC déclarant un média généré par un algorithme
+ * entraîné — la valeur `digitalSourceType` recommandée par Google Images et la
+ * transparence IA. Toute la banque d'images Axion-IA est générée par IA : le
+ * champ est donc émis sur chaque `ImageObject`, quel que soit `sourceType`.
+ *
+ * @see https://cv.iptc.org/newscodes/digitalsourcetype/
+ */
+export const AI_DIGITAL_SOURCE_TYPE =
+  "https://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia";
+
+/**
  * Normalise un copyright holder pour l'affichage/JSON-LD (2026-06-14).
  * L'entité est une **SAS française** (« Axion-IA ») — JAMAIS « Axion-IA OÜ »
  * (modélisation estonienne historique). Toute valeur legacy contenant « OÜ »

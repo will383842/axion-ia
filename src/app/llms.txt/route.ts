@@ -87,6 +87,17 @@ export async function GET() {
   // échange d'un podcast » le 2026-10-27) : ligne visible SEULEMENT quand la landing est ouverte
   // (`TOUR_PUBLIC`). Refermée, elle répond 404 : la citer ici l'exposerait. Son texte est celui
   // de `main`, inchangé, en attente de la décision du dirigeant ; elle est rangée en « Optional ».
+  // G7 — GEO de la galerie. Trois lignes, un fait par ligne : l'origine IA, le
+  // créateur (Person canonique `FOUNDER_PERSON_ID`, fiche /fr/equipe) et la
+  // licence. Le hub `/fr/galerie` est la cible ; les deux autres liens mènent
+  // aux pages qui portent la preuve (équipe, conditions générales).
+  const sectionGalerie = `## Galerie d'images
+
+- [Galerie d'images](${SITE_URL}/fr/galerie): toutes les images de la galerie sont générées par IA.
+- [Créateur des visuels](${SITE_URL}/fr/equipe): Williams Jullin, fondateur et dirigeant d'Axion-IA.
+- [Licence des visuels](${SITE_URL}/fr/conditions-generales): CC BY 4.0, avec attribution obligatoire.
+`;
+
   const sectionTour = TOUR_PUBLIC
     ? `- [Tour France IA](${SITE_URL}${TOUR_PREFIX}) — organisé par Axion-IA, fondé par Williams Jullin. Une journée offerte dans l'entreprise, de la TPE à l'ETI, tous secteurs : un audit de son activité, qui chiffre ce que l'IA peut lui apporter, puis une formation de 4 h de son équipe, en intra-entreprise et en présentiel, qui est l'une des mesures possibles au titre de l'article 4 de l'AI Act. Le Tour va de ville en ville : une ville s'ouvre dès 5 demandes, puis une semaine, une entreprise par jour. La journée est offerte aux 5 entreprises retenues par ville, en échange d'un podcast tourné chez elles ; la sélection se fait sur une visio de 30 minutes, sans engagement, puis un court questionnaire. Sinon, la même journée est proposée à un tarif Tour. Le vendredi soir, un dîner des dirigeants, facultatif et non compris dans la journée offerte. Conditions générales : ${SITE_URL}${TOUR_PREFIX}/conditions-generales. Aucun lien avec le Tour de France cycliste.
 `
@@ -113,6 +124,7 @@ ${ligneGlossaireLlms(SITE_URL)}
 - [Guide IA entreprise 2026](${SITE_URL}/fr/guide-ia): guide PDF gratuit de ${GUIDE_IA_PAGES} pages : usages, coûts, données, AI Act, retour sur investissement.
 - [Actualités IA](${SITE_URL}/fr/actualites): veille pour dirigeants de PME, chaque article daté. Version texte : ${SITE_URL}/api/markdown/actualites/{slug}.
 ${ligneCasConcrets}${ligneAvis}
+${sectionGalerie}
 ## Qui sommes-nous, contact
 
 - [À propos](${SITE_URL}/fr/a-propos): Axion-IA, sa fondation et sa façon de travailler.
@@ -132,8 +144,7 @@ ${sectionVideos}
 - [Version complète](${SITE_URL}/llms-full.txt): les réponses développées, le glossaire complet et la FAQ.
 - [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA face aux autres options (consultants, agences, logiciels prêts à l’emploi).
 ${ligneObservatoireLlms(SITE_URL)}
-${sectionTour}- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion-IA sous licence CC BY 4.0.
-- [Plan du site](${SITE_URL}/sitemap-index.xml): la liste de tous les plans du site.
+${sectionTour}- [Plan du site](${SITE_URL}/sitemap-index.xml): la liste de tous les plans du site.
 - [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): les fiches publiées, avec leur date de dernière révision.
 - [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): les images du site, version française.
 ${anglaisServi() ? `- [Plan des images, version anglaise](${SITE_URL}/sitemaps/images-en.xml): les images du site, version anglaise.\n` : ""}`;

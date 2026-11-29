@@ -16,7 +16,8 @@
  */
 
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
-import { buildImageObjectJsonLd } from "./image-seo.service";
+import { AI_DIGITAL_SOURCE_TYPE, DEFAULT_CREDIT_TEXT, DEFAULT_LICENSE_URL } from "../constants";
+import { buildImageCreatorPerson, buildImageObjectJsonLd } from "./image-seo.service";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { BRAND } from "@/lib/brand";
 import { ORGANIZATION_SAME_AS } from "@/lib/seo";
@@ -311,21 +312,32 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
 } {
   const inLanguage = args.locale === "fr" ? "fr-FR" : "en-US";
 
-  const itemListElement = args.images.slice(0, 24).map((img, idx) => ({
-    "@type": "ListItem",
-    position: idx + 1,
-    item: {
-      "@type": "ImageObject",
-      "@id": `${SITE_URL}/${args.locale}/galerie/${img.slug}#image`,
-      url: `${SITE_URL}/${args.locale}/galerie/${img.slug}`,
-      // P0 2026-06-14 — Fix : l'ancien `/image-bank/{id}/image-md.webp` renvoyait
-      // 404 (variant non servie) → Google Images recevait des contentUrl mortes.
-      // On aligne sur l'URL publique servie en 200 (idem détail + sitemap-images).
-      contentUrl: `${SITE_URL}/images/${img.slug}.webp`,
-      width: img.width,
-      height: img.height,
-    },
-  }));
+  const itemListElement = args.images.slice(0, 24).map((img, idx) => {
+    const detailUrl = `${SITE_URL}/${args.locale}/galerie/${img.slug}`;
+    return {
+      "@type": "ListItem",
+      position: idx + 1,
+      item: {
+        "@type": "ImageObject",
+        "@id": `${detailUrl}#image`,
+        url: detailUrl,
+        // P0 2026-06-14 — Fix : l'ancien `/image-bank/{id}/image-md.webp` renvoyait
+        // 404 (variant non servie) → Google Images recevait des contentUrl mortes.
+        // On aligne sur l'URL publique servie en 200 (idem détail + sitemap-images).
+        contentUrl: `${SITE_URL}/images/${img.slug}.webp`,
+        width: img.width,
+        height: img.height,
+        // G7 — le hub porte les mêmes faits d'attribution que la page détail :
+        // créateur Person canonique, licence CC BY 4.0, page d'acquisition et
+        // transparence « générée par IA » pour chaque vignette listée.
+        creator: buildImageCreatorPerson(),
+        license: DEFAULT_LICENSE_URL,
+        acquireLicensePage: detailUrl,
+        creditText: DEFAULT_CREDIT_TEXT,
+        digitalSourceType: AI_DIGITAL_SOURCE_TYPE,
+      },
+    };
+  });
 
   const moduleLabel =
     args.hubModule === "audits"

@@ -92,6 +92,7 @@ const SECTIONS_LLMS = [
   "Formation, mise en place, intégration (sur devis)",
   "Questions de dirigeants : réponses courtes",
   "Ressources de référence",
+  "Galerie d'images",
   "Qui sommes-nous, contact",
   "Réseau d'apporteurs d'affaires indépendants",
   "Optional",
@@ -123,7 +124,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     );
   });
 
-  it("llms.txt : sept sections, dans cet ordre, « Optional » en dernier", async () => {
+  it("llms.txt : neuf sections, dans cet ordre, « Optional » en dernier", async () => {
     expect(titresH2(await lireLlms())).toEqual([...SECTIONS_LLMS]);
   });
 
@@ -185,7 +186,10 @@ describe("2. Format de la norme llms.txt", () => {
   it("taille : un index, pas un dossier", async () => {
     const corps = await lireLlms();
     expect(corps.length).toBeGreaterThan(6000);
-    expect(corps.length).toBeLessThan(14000);
+    // G7 (GEO de la galerie) ajoute la section « Galerie d'images » et ses trois
+    // lignes d'attribution : le plafond passe de 14 000 à 14 500 caractères.
+    // Le canal reste un index.
+    expect(corps.length).toBeLessThan(14500);
   });
 
   it("les deux fichiers sont servis en texte, hors des résultats de recherche", async () => {

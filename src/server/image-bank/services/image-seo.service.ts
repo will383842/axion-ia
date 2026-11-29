@@ -9,6 +9,7 @@
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
 
 import {
+  AI_DIGITAL_SOURCE_TYPE,
   ALT_LENGTH_MAX,
   ALT_LENGTH_MIN,
   CACHE_TAGS,
@@ -27,7 +28,25 @@ import {
 } from "../constants";
 import { absoluteUrl, pageUrlFor } from "../utils/paths";
 import type { SeoScoreBreakdown } from "../types";
+import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+
+/**
+ * Nœud `Person` canonique du créateur des visuels : Williams Jullin.
+ *
+ * On réutilise `FOUNDER_PERSON_ID` (et non un `@id` local) pour que le
+ * `creator` de chaque `ImageObject` se rattache au MÊME nœud Person que la
+ * fiche `/fr/equipe/williams`, l'auteur des articles et l'`Organization`. Un
+ * second `@id` créerait une seconde personne à moitié décrite.
+ */
+export function buildImageCreatorPerson(): Record<string, unknown> {
+  return {
+    "@type": "Person",
+    "@id": FOUNDER_PERSON_ID,
+    name: FOUNDER.fullName,
+    url: founderUrl(),
+  };
+}
 
 interface SiteConfig {
   siteUrl: string;
@@ -85,12 +104,9 @@ export class ImageSeoService {
       accessibilityFeature: [...DEFAULT_ACCESSIBILITY_FEATURES],
       accessibilityHazard: DEFAULT_ACCESSIBILITY_HAZARD,
       accessibilityControl: [...DEFAULT_ACCESSIBILITY_CONTROL],
-      creator: {
-        "@type": "Organization",
-        "@id": this.config.organizationId,
-        name: this.config.siteName,
-        url: this.config.siteUrl,
-      },
+      // Créateur personne (et non organisation) : Williams Jullin crée les
+      // visuels, Axion-IA en est l'éditeur/copyright holder ci-dessous.
+      creator: buildImageCreatorPerson(),
       copyrightHolder: {
         "@type": "Organization",
         name: resolveCopyrightHolder(image.copyrightHolder),
@@ -100,6 +116,11 @@ export class ImageSeoService {
       license: image.licenseUrl || DEFAULT_LICENSE_URL,
       acquireLicensePage: pageUrl,
       creditText: resolveCopyrightHolder(image.copyrightHolder),
+      // Transparence IA (GEO) : TOUTES les images de la banque sont générées
+      // par un algorithme entraîné, pas seulement celles que `sourceType` ou
+      // `isAiGenerated` marquent explicitement. Le champ ne dépend donc
+      // d'aucune donnée optionnelle et ne peut pas disparaître à l'import.
+      digitalSourceType: AI_DIGITAL_SOURCE_TYPE,
       // Selectors alignés sur le DOM réel de `/galerie/[slug]/page.tsx` :
       // h1 (titre) + figcaption (légende) + .image-description (paragraphe
       // principal) + .image-about (résumé IA). Doivent matcher des éléments
@@ -206,16 +227,12 @@ export class ImageSeoService {
     // isBasedOn — si image AI-generated, on cite la SoftwareApplication source
     // (transparence schema.org : Google distingue désormais human vs AI content).
     if (image.sourceType === "ai_generated" && image.aiModel) {
+      // Le créateur reste Williams Jullin (Person) ; `isBasedOn` documente
+      // l'outil utilisé sans écraser `creator` ni le remplacer par un outil.
       schema.isBasedOn = {
         "@type": "SoftwareApplication",
         name: image.aiModel,
         applicationCategory: "MultimediaApplication",
-      };
-      // Override creator pour préciser que c'est un Tool, pas un humain.
-      schema.creator = {
-        ...((schema.creator as Record<string, unknown>) ?? {}),
-        // On garde Organization parent mais on ajoute usingTool
-        productionCompany: schema.creator,
       };
     }
 
