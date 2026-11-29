@@ -72,7 +72,6 @@ export const D = (iso: string) => new Date(iso);
 
 export function prise(o: Partial<Record<string, unknown>> & { id: string }): Ligne {
   return {
-    id: o.id,
     siren: "123456782",
     siret: "12345678200017",
     enregistreeAt: D("2026-11-01T10:00:00Z"),
@@ -91,7 +90,6 @@ export function prise(o: Partial<Record<string, unknown>> & { id: string }): Lig
 
 export function ligneFile(o: Partial<Record<string, unknown>> & { id: string }): Ligne {
   return {
-    id: o.id,
     siren: "123456782",
     siret: "12345678200017",
     statut: "informee",
