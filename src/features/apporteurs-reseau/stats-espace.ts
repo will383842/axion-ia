@@ -200,9 +200,11 @@ export function assemblerStats(
   const verseesIds = new Set<string>();
   for (const x of commissions) {
     if (x.presentationId === null) continue;
+    // Parrainage et prime de challenge sont hors parcours : même rattachés à une présentation,
+    // ils ne la rendent ni réglée ni versée.
+    if (x.parrainage || x.activite === "prime_challenge") continue;
     if (x.statut === "versee") verseesIds.add(x.presentationId);
-    if (!x.parrainage && x.activite !== "prime_challenge" && x.statut !== "annulee")
-      regleesIds.add(x.presentationId);
+    if (x.statut !== "annulee") regleesIds.add(x.presentationId);
   }
 
   const declarees = enPeriode.length;

@@ -206,6 +206,122 @@ describe("assemblerStats — vue vide et bornes", () => {
     expect(v.maxVerseCents).toBe(0);
     expect(v.maxDeclarees).toBe(0);
   });
+
+  it("n'est pas vide si 0 déclarée mais des versements", () => {
+    const v = stats([], [comm({ montantCents: 1_500 })]);
+    expect(v.entonnoir.declarees).toBe(0);
+    expect(v.verseCentsPeriode).toBe(1_500);
+    expect(v.vide).toBe(false);
+  });
+
+  it("n'est pas vide si des déclarations sans aucun versement", () => {
+    const v = stats([pres("p1", new Date("2026-10-01T10:00:00Z"))]);
+    expect(v.entonnoir.declarees).toBe(1);
+    expect(v.verseCentsPeriode).toBe(0);
+    expect(v.vide).toBe(false);
+  });
+
+  it("maxVerseCents suit le mois le plus versé (non nul)", () => {
+    const v = stats(
+      [],
+      [
+        comm({ montantCents: 7_000, verseeAt: new Date("2026-11-05T10:00:00Z") }),
+        comm({ montantCents: 3_000, verseeAt: new Date("2026-10-05T10:00:00Z") }),
+      ],
+    );
+    expect(v.maxVerseCents).toBe(7_000);
+  });
+});
+
+describe("assemblerStats — périodes de 6 et 12 mois", () => {
+  const JANVIER = new Date("2026-01-15T12:00:00Z");
+
+  it("période 12 : clés ordonnées et passage d'année", () => {
+    expect(moisDeLaPeriode(JANVIER, 12)).toEqual([
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+    ]);
+    expect(debutDeRequete(JANVIER, 12).toISOString()).toBe("2025-01-30T00:00:00.000Z");
+  });
+
+  it("période 6 : clés ordonnées et passage d'année", () => {
+    expect(moisDeLaPeriode(JANVIER, 6)).toEqual([
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+    ]);
+    expect(debutDeRequete(JANVIER, 6).toISOString()).toBe("2025-07-30T00:00:00.000Z");
+  });
+});
+
+describe("assemblerStats — commissions hors sommes et entonnoir", () => {
+  it("ignore une commission versée de 0 ou négative", () => {
+    const v = stats([], [comm({ montantCents: 0 }), comm({ montantCents: -1_000 })]);
+    expect(v.verseCentsPeriode).toBe(0);
+    expect(v.parType).toEqual([]);
+  });
+
+  it("une commission annulée avec verseeAt ne compte ni dans les sommes ni dans parType", () => {
+    const v = stats([], [comm({ statut: "annulee", montantCents: 5_000 })]);
+    expect(v.verseCentsPeriode).toBe(0);
+    expect(v.parType).toEqual([]);
+    expect(v.mois.every((m) => m.verseCents === 0)).toBe(true);
+  });
+
+  it("réglées : seule « annulee » est exclue ; due, reprise et versee comptent", () => {
+    const presentations = [
+      pres("p-due", new Date("2026-10-01T10:00:00Z")),
+      pres("p-reprise", new Date("2026-10-02T10:00:00Z")),
+      pres("p-versee", new Date("2026-10-03T10:00:00Z")),
+      pres("p-annulee", new Date("2026-10-04T10:00:00Z")),
+    ];
+    const v = stats(presentations, [
+      comm({ presentationId: "p-due", statut: "due" }),
+      comm({ presentationId: "p-reprise", statut: "reprise" }),
+      comm({ presentationId: "p-versee", statut: "versee" }),
+      comm({ presentationId: "p-annulee", statut: "annulee" }),
+    ]);
+    expect(v.entonnoir).toEqual({ declarees: 4, validees: 0, reglees: 3, versees: 1 });
+  });
+
+  it("un parrainage ou une prime avec presentationId ne rend pas la présentation versée", () => {
+    const presentations = [pres("p1", new Date("2026-10-01T10:00:00Z"))];
+    const v = stats(presentations, [
+      comm({ presentationId: "p1", parrainage: true, statut: "versee" }),
+      comm({ presentationId: "p1", activite: "prime_challenge", statut: "versee" }),
+    ]);
+    expect(v.entonnoir).toEqual({ declarees: 1, validees: 0, reglees: 0, versees: 0 });
+    // Elles alimentent bien les sommes, hors parcours de la présentation.
+    expect(v.verseCentsPeriode).toBe(20_000);
+  });
+});
+
+describe("assemblerStats — présentations terminées", () => {
+  it("« terminee » compte validée seulement avec confirmeeAt", () => {
+    const v = stats([
+      pres(
+        "p-avec",
+        new Date("2026-10-01T10:00:00Z"),
+        "terminee",
+        new Date("2026-10-05T10:00:00Z"),
+      ),
+      pres("p-sans", new Date("2026-10-02T10:00:00Z"), "terminee", null),
+    ]);
+    expect(v.entonnoir).toEqual({ declarees: 2, validees: 1, reglees: 0, versees: 0 });
+  });
 });
 
 describe("libelleType", () => {
@@ -249,6 +365,8 @@ describe("assemblerStats — rien qui vienne d'autres apporteurs", () => {
       [pres("p1", new Date("2026-10-10T10:00:00Z"), "terminee", new Date("2026-10-12T10:00:00Z"))],
       [comm({ montantCents: 4_500 }), comm({ presentationId: null, parrainage: true })],
     );
-    expect(JSON.stringify(v)).not.toMatch(/moyenne|rang|classement/i);
+    expect(JSON.stringify(v)).not.toMatch(
+      /moyenne|rang|classement|pourcentage|évolution|taux|variation|%/i,
+    );
   });
 });

@@ -102,9 +102,12 @@ export async function lireProchainRendezVous(
 ): Promise<{ denomination: string; le: Date } | null> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return null;
 
+  // Liste COMPLÈTE des présentations de cet apporteur (aucun `take`) : le prochain rendez-vous
+  // ne doit pas dépendre d'un sous-ensemble arbitraire. Le filtre par `presentationId` ci-dessous
+  // est donc exhaustif, et le cloisonnement reste prouvé par la requête filtrée sur `apporteurId`.
   const presentations = await prisma.presentationEntreprise.findMany({
     where: { apporteurId, statut: { in: ["reservee", "confirmee"] } },
-    take: 200,
+    orderBy: { recueAt: "desc" },
     select: { id: true, denomination: true },
   });
   const ids = presentations.map((p) => p.id);
