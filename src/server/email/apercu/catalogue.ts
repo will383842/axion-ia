@@ -661,6 +661,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-proposition-ecartee": {
+    categorie: "recrutement",
+    quand:
+      "Le dirigeant écarte une proposition de rendez-vous (« Ce n'est pas lui ») ; le motif saisi est transmis à l'apporteur",
+    destinataire: "l'apporteur qui a présenté l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "entreprise-prise-de-contact-apporteur": {
     categorie: "recrutement",
     quand: "Avec « Bien reçu » : la prise de contact de Williams, de la part de l'apporteur",

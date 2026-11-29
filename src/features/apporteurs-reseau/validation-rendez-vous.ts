@@ -34,6 +34,7 @@ import {
   rattrapageEnConflit,
 } from "./conflit-rattrapage";
 import { annoncerAttribution } from "./attribution-annonce";
+import { annoncerPropositionEcarte } from "./ecart-annonce";
 import { lireAvenantEnregistre } from "./avenant/depot";
 import { finDuNiemeJourParis } from "./regles";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
@@ -181,6 +182,10 @@ export async function validerParRendezVous(
   // Dates illisibles : refus net (elles ne doivent jamais ouvrir six mois de protection).
   if (!dateValide(e.tenuAt) || !dateValide(maintenant))
     return { ok: false, message: "Date du rendez-vous illisible." };
+  // Toute saisie MANUELLE exige un motif écrit : `validationMotif` est obligatoire pour la source
+  // « saisie » (les autres sources sont relues à l'outil, qui fait foi sans motif).
+  if (e.source === "saisie" && !(e.motif?.trim() ?? ""))
+    return { ok: false, message: "Indiquez le motif de cette saisie (en quelques mots)." };
   if (e.rendezVousCle) {
     // Une clé de rendez-vous sans proposition : on ne sait pas de quelle date de prise il s'agit.
     if (!e.propositionId) return { ok: false, message: MESSAGE_SANS_PROPOSITION };
@@ -581,24 +586,37 @@ export async function validerParRendezVous(
 }
 
 /**
- * Écarte une proposition du rapprochement. NE SUPPRIME JAMAIS : la ligne reste, datée et signée,
- * et le rapprochement ne la recrée pas. Écriture conditionnelle : un second clic ne change rien.
+ * Écarte une proposition du rapprochement. NE SUPPRIME JAMAIS : la ligne reste, datée, signée et
+ * motivée, et le rapprochement ne la recrée pas. Écriture conditionnelle : un second clic ne
+ * change rien. Le motif est obligatoire : il est journalisé dans la transaction puis transmis à
+ * l'apporteur (l'e-mail est enfilé après la transaction, jamais dedans).
  */
 export async function ecarterProposition(
   id: string,
   acteurId: string,
+  motif: string,
   maintenant: Date = new Date(),
 ): Promise<{ ok: true } | { ok: false; message: string }> {
+  const motifNettoye = motif.trim();
+  if (!motifNettoye)
+    return { ok: false, message: "Indiquez le motif de l'écartement (en quelques mots)." };
+  let presentationId: string | null = null;
   try {
     // Valider et écarter écrivent la MÊME ligne sous condition (`ecarteeAt`/`retenueAt` vides),
     // chacune dans une transaction Serializable : l'une des deux échoue (count 0 ou P2034).
     const r = await prisma.$transaction(
       async (tx) => {
+        // La proposition porte la présentation concernée : relue ici pour prévenir l'apporteur.
+        const proposition = await tx.propositionRendezVousPresentation.findUnique({
+          where: { id },
+          select: { presentationId: true },
+        });
+        if (proposition) presentationId = proposition.presentationId;
         const ecartee = await tx.propositionRendezVousPresentation.updateMany({
           where: { id, ecarteeAt: null, retenueAt: null },
-          data: { ecarteeAt: maintenant, ecarteeParId: acteurId },
+          data: { ecarteeAt: maintenant, ecarteeParId: acteurId, ecarteeMotif: motifNettoye },
         });
-        // Trace du geste (identifiants seuls) : écarter peut libérer l'entreprise.
+        // Trace du geste et du motif (jamais de donnée personnelle de l'apporteur).
         if (ecartee.count === 1)
           await tx.activityLog.create({
             data: {
@@ -606,16 +624,24 @@ export async function ecarterProposition(
               action: "presentation.proposition_ecartee",
               targetType: "proposition_rendez_vous_presentation",
               targetId: id,
-              changes: { ecarteeAt: maintenant.toISOString() },
+              changes: { ecarteeAt: maintenant.toISOString(), motif: motifNettoye },
             },
           });
         return ecartee;
       },
       { isolationLevel: "Serializable", timeout: 15_000 },
     );
-    return r.count === 1
-      ? { ok: true }
-      : { ok: false, message: "Cette proposition a déjà été traitée." };
+    if (r.count !== 1) return { ok: false, message: "Cette proposition a déjà été traitée." };
+    // Hors transaction : l'e-mail à l'apporteur est enfilé après l'écartement acté.
+    if (presentationId) {
+      const notifie = await annoncerPropositionEcarte(presentationId, motifNettoye);
+      if (notifie)
+        await prisma.propositionRendezVousPresentation.updateMany({
+          where: { id },
+          data: { ecarteeNotifieeAt: maintenant },
+        });
+    }
+    return { ok: true };
   } catch (err) {
     if (tableAbsente(err)) return { ok: false, message: "Proposition introuvable." };
     if ((err as { code?: unknown } | null)?.code === "P2034")

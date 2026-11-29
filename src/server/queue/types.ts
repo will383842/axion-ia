@@ -201,6 +201,8 @@ export type EmailJobName =
   | "entreprise-prise-de-contact-apporteur"
   // Lot 7b : accusé « 60 jours, rendez-vous » (branché).
   | "apporteur-presentation-recue-rendez-vous"
+  // L4a : un rendez-vous proposé a été écarté ; le motif est transmis à l'apporteur.
+  | "apporteur-proposition-ecartee"
   | "apporteur-vigilance"
   | "apporteur-commande-signee"
   | "apporteur-commande-non-attribuee"

@@ -392,8 +392,11 @@ export async function ecarterPropositionAction(
   if (!UUID.test(id)) return { etat: "erreur", message: "Proposition inconnue." };
   // Écarter peut libérer l'entreprise pour un autre apporteur : confirmation vérifiée ici.
   if (texte(fd, "confirmer") !== "oui") return { etat: "erreur", message: MESSAGE_CONFIRMER };
+  const motif = texte(fd, "motif").slice(0, 200);
+  if (!motif)
+    return { etat: "erreur", message: "Indiquez le motif de l'écartement (en quelques mots)." };
   try {
-    const r = await ecarterProposition(id, acteur.id);
+    const r = await ecarterProposition(id, acteur.id, motif);
     if (!r.ok) return { etat: "erreur", message: r.message };
     rafraichir();
     return { etat: "ok", message: "Proposition écartée (elle reste conservée)." };
