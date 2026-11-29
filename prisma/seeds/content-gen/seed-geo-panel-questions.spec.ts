@@ -1,0 +1,56 @@
+import { describe, it, expect, vi } from "vitest";
+import {
+  construireListeValidee,
+  seedGeoPanelQuestions,
+  CLE_QUESTIONS_PANEL,
+} from "./seed-geo-panel-questions";
+import { listeValidee } from "../../../src/server/content-gen/seo/panel-geo/panel-questions";
+
+function prismaSimule(existante: unknown) {
+  const findUnique = vi.fn().mockResolvedValue(existante);
+  const create = vi.fn().mockResolvedValue({});
+  const update = vi.fn();
+  const upsert = vi.fn();
+  const deleteFn = vi.fn();
+  return {
+    prisma: { contentGenConfig: { findUnique, create, update, upsert, delete: deleteFn } } as never,
+    findUnique,
+    create,
+    update,
+    upsert,
+    deleteFn,
+  };
+}
+
+describe("construireListeValidee", () => {
+  const liste = construireListeValidee();
+  it("validée, version datée, 30 questions", () => {
+    expect(liste.validee).toBe(true);
+    expect(liste.version).toBe("2026-11-29");
+    expect(liste.questions).toHaveLength(30);
+  });
+  it("identifiants uniques et aucune question ne contient Grenoble", () => {
+    expect(new Set(liste.questions.map((q) => q.id)).size).toBe(30);
+    expect(liste.questions.some((q) => /grenoble/i.test(q.texte))).toBe(false);
+  });
+  it("est acceptée par le lecteur du panel", () => {
+    expect(listeValidee(liste)).not.toBeNull();
+  });
+});
+
+describe("seedGeoPanelQuestions", () => {
+  it("crée la clé si absente", async () => {
+    const s = prismaSimule(null);
+    expect(await seedGeoPanelQuestions(s.prisma)).toBe(true);
+    expect(s.create).toHaveBeenCalledOnce();
+    expect(s.create.mock.calls[0]?.[0].data.key).toBe(CLE_QUESTIONS_PANEL);
+  });
+  it("n'écrase rien si la clé existe déjà", async () => {
+    const s = prismaSimule({ key: CLE_QUESTIONS_PANEL });
+    expect(await seedGeoPanelQuestions(s.prisma)).toBe(false);
+    expect(s.create).not.toHaveBeenCalled();
+    expect(s.update).not.toHaveBeenCalled();
+    expect(s.upsert).not.toHaveBeenCalled();
+    expect(s.deleteFn).not.toHaveBeenCalled();
+  });
+});
