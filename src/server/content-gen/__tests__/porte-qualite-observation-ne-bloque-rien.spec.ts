@@ -40,11 +40,16 @@ describe("observation de la porte qualité", () => {
       expect(src).not.toMatch(/\.(create|update|upsert|delete|deleteMany|updateMany)\(/);
       expect(src).not.toMatch(/onClick|"use client"/);
     }
-    // Q14 : le seul formulaire est celui des réglages, et la seule écriture passe par le
-    // chokepoint audité ; l'écran ne touche jamais la liste des interdits.
-    expect(PAGE.match(/<form/g)).toHaveLength(1);
+    // Q14/Q13 : tous les formulaires (réglages, relèvement, réarmement, action manuelle)
+    // passent par des Server Actions gardées ; l'écran ne touche jamais la liste des interdits.
+    expect(PAGE.match(/<form/g)?.length ?? 0).toBeGreaterThanOrEqual(1);
     expect(PAGE).not.toMatch(/import[^;]*interdits-publication|MOTIFS_INTERDITS/);
     expect(ACTION.match(/writeContentGenConfig\(/g)).toHaveLength(1);
+    // Les trois boutons de Q13 sont bien branchés sur leurs actions gardées.
+    expect(ACTION).toMatch(/releverPlafondSecuriteAction/);
+    expect(ACTION).toMatch(/rearmerCoupeCircuitAction/);
+    expect(ACTION).toMatch(/enregistrerActionManuelleAction/);
+    expect(ACTION.match(/requireSuperAdminWriteRateLimited\(/g)?.length ?? 0).toBe(3);
     expect(ACTION).not.toMatch(/import[^;]*interdits-publication|MOTIFS_INTERDITS/);
     // La seule écriture de l'accès base est la ligne de verdict.
     expect(IO.match(/\.(create|update|upsert|delete|deleteMany|updateMany)\(/g)).toEqual([

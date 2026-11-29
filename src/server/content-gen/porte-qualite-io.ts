@@ -9,12 +9,14 @@ import { prisma } from "@/lib/prisma";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import {
   CLE_CONFIG_PORTE,
+  CLE_PLAFOND_SECURITE,
   construireVue,
   lireDerogations,
   lireJournal,
   listerInterdits,
   observationActive,
   observerSortie,
+  reglagePlafondDepuisConfig,
   type DerogationAffichee,
   type EntreeJournal,
   type InterditAffiche,
@@ -82,6 +84,15 @@ export async function lireVuePorte(): Promise<VuePorte> {
       raison: absente ? "La table des verdicts n'existe pas encore." : "Lecture impossible.",
     };
   }
+  // Q11 : le plafond vit dans `porte_plafond_securite`, pas dans `porte_qualite`.
+  // Une lecture en panne affiche « indisponible », jamais un 0 trompeur.
+  let plafondSecuriteParJour: number | null = null;
+  try {
+    const brut = await readContentGenConfigDirect<unknown>(CLE_PLAFOND_SECURITE, null);
+    plafondSecuriteParJour = reglagePlafondDepuisConfig(brut).plafondJour;
+  } catch {
+    // indisponible
+  }
   return construireVue({
     config,
     interrupteurActif: observationActive(process.env),
@@ -89,6 +100,7 @@ export async function lireVuePorte(): Promise<VuePorte> {
     // Dernier verdict écrit : seule preuve que le WORKER observe (le drapeau se lit ici côté application).
     dernierVerdictLe: lignes.etat === "ok" ? (lignes.valeur[0]?.createdAt ?? null) : null,
     lignes,
+    plafondSecuriteParJour,
   });
 }
 
