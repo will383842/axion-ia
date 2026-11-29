@@ -30,7 +30,7 @@ import { seedRssSources } from "./rss-sources";
 import { seedCaseStudies } from "./case-studies";
 import { seedKeywords } from "./seed-keywords";
 import { seedKbFacts } from "./seed-kb-facts";
-import { seedGeoPanelQuestions } from "./seed-geo-panel-questions";
+import { seedGeoPanelQuestions, seedGeoPanelActif } from "./seed-geo-panel-questions";
 
 const prisma = new PrismaClient();
 
@@ -92,6 +92,9 @@ async function main() {
   console.log(
     `  ✓ geo_panel_questions : ${panelCree ? "créée" : "déjà présente, laissée intacte"}`,
   );
+
+  const panelActif = await seedGeoPanelActif(prisma);
+  console.log(`  ✓ geo_panel : ${panelActif ? "créée (actif)" : "déjà présente, laissée intacte"}`);
 
   console.log("[content-gen seed] done.");
 }
