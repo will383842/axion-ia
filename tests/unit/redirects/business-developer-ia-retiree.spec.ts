@@ -35,14 +35,11 @@ const SOURCES = [
 ];
 
 /** Les règles telles que Next les sert réellement (après `etendreRedirections`). */
-const regles = async (): Promise<Regle[]> =>
-  (await nextConfig.redirects!()) as Regle[];
+const regles = async (): Promise<Regle[]> => (await nextConfig.redirects!()) as Regle[];
 
 describe("offre business-developer-ia retirée", () => {
   it.each(SOURCES)("301 de %s vers la page apporteur d'affaires", async (source) => {
-    const regle = (await regles()).find(
-      (r) => r.source === source && !r.has && !r.missing,
-    );
+    const regle = (await regles()).find((r) => r.source === source && !r.has && !r.missing);
     expect(regle, `source ${source} absente des redirections effectives`).toBeDefined();
     expect(regle?.destination).toBe(CIBLE);
     expect(regle?.statusCode).toBe(301);

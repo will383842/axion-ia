@@ -38,9 +38,7 @@ describe("offre business-developer-ia retirée du semis", () => {
   it("le semis ne peut pas la recréer et n'archive que les slugs retirés", () => {
     const seed = lire("scripts/seed-careers-offers.ts");
     // Un seed saute tout slug archivé : aucun upsert ne peut le republier.
-    expect(seed).toMatch(
-      /if \(SLUGS_OFFRES_ARCHIVEES\.includes\(p\.slug\)\) \{[\s\S]*?continue;/,
-    );
+    expect(seed).toMatch(/if \(SLUGS_OFFRES_ARCHIVEES\.includes\(p\.slug\)\) \{[\s\S]*?continue;/);
     // L'archivage ne vise QUE la liste. Sans le filtre `slug`, un semis passerait
     // hors ligne TOUTES les offres publiées à chaque exécution.
     const i = seed.indexOf("prisma.jobOffer.updateMany(");
