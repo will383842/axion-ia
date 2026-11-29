@@ -16,10 +16,23 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RetrouverMonEspacePage() {
+export default async function RetrouverMonEspacePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const deconnecte = (await searchParams).deconnecte === "1";
   return (
     <Coquille>
-      <h1 className="font-serif text-[28px] leading-tight font-medium">Retrouver mon espace</h1>
+      {deconnecte ? (
+        <p role="status" className="bg-sage-soft text-fg rounded-2xl p-4 text-[16px] font-bold">
+          Vous êtes déconnecté. Le lien que vous utilisiez ne fonctionne plus. Recevez un nouveau
+          lien par e-mail ci-dessous.
+        </p>
+      ) : null}
+      <h1 className="font-serif text-[28px] leading-tight font-medium">
+        {deconnecte ? "Recevoir mon lien de connexion" : "Retrouver mon espace"}
+      </h1>
       <p className="text-fg-soft mt-3 text-[16px] leading-relaxed">
         Vous êtes apporteur d&apos;affaires du réseau Axion-IA et vous ne retrouvez plus le lien de
         votre espace ? Indiquez l&apos;adresse e-mail que vous nous avez donnée : nous vous
