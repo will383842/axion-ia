@@ -200,6 +200,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // partagé qui les relie, pas une dépendance de module.
   "src/components/sections/PressImageCarousel.tsx",
   "src/server/press/queries.ts",
+  // 2026-11-29 (G0, URL unique des images) : ces deux tests de garde SEO
+  // vérifient que la galerie et le sitemap ne donnent qu'UNE URL par image ;
+  // ils lisent donc volontairement le module image-bank pour le contrôler.
+  "tests/unit/seo/galerie-url-unique.spec.ts",
+  "tests/unit/seo/sitemap-hygiene.spec.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {
