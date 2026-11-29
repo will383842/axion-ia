@@ -84,7 +84,9 @@ export function minMotsPourType(contentTypeSlug: string): number {
 }
 
 /** Types de la base de connaissances injectés comme sources internes. Les cas (`case_study`) sont exclus pour la démarche concrète : aucun client à recopier. */
-export function typesSourcesInternes(contentTypeSlug: string): string[] {
+type TypesKb = NonNullable<Parameters<typeof kbRetrieve>[0]["filters"]>["types"];
+
+export function typesSourcesInternes(contentTypeSlug: string): NonNullable<TypesKb> {
   return contentTypeSlug === TYPE_CAS
     ? ["methodology", "doctrine", "industry_use_case"]
     : ["methodology", "doctrine", "case_study", "industry_use_case"];
