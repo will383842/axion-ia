@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import {
   construireListeValidee,
   seedGeoPanelQuestions,
+  seedGeoPanelActif,
   CLE_QUESTIONS_PANEL,
 } from "./seed-geo-panel-questions";
 import { listeValidee } from "../../../src/server/content-gen/seo/panel-geo/panel-questions";
@@ -52,5 +53,22 @@ describe("seedGeoPanelQuestions", () => {
     expect(s.update).not.toHaveBeenCalled();
     expect(s.upsert).not.toHaveBeenCalled();
     expect(s.deleteFn).not.toHaveBeenCalled();
+  });
+});
+
+describe("seedGeoPanelActif", () => {
+  it("crée geo_panel = { actif: true } si absente", async () => {
+    const s = prismaSimule(null);
+    expect(await seedGeoPanelActif(s.prisma)).toBe(true);
+    const data = s.create.mock.calls[0]?.[0].data;
+    expect(data.key).toBe("geo_panel");
+    expect(data.value).toEqual({ actif: true });
+  });
+  it("ne rallume pas une clé présente avec actif:false", async () => {
+    const s = prismaSimule({ key: "geo_panel", value: { actif: false } });
+    expect(await seedGeoPanelActif(s.prisma)).toBe(false);
+    expect(s.create).not.toHaveBeenCalled();
+    expect(s.update).not.toHaveBeenCalled();
+    expect(s.upsert).not.toHaveBeenCalled();
   });
 });
