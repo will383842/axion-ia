@@ -1,0 +1,166 @@
+/**
+ * Contrôle automatique des articles « étude de cas » (ContentType `case_study_local`).
+ *
+ * Module PUR : aucune base, aucun réseau, aucune horloge. Il lit le HTML d'un article et
+ * rend la liste des problèmes d'honnêteté : faux témoignage, chiffre de résultat sans
+ * source, cas présenté comme réel alors que la fiche dit « exemple », absence de cadrage
+ * explicite, sources de pied de page jamais citées dans le texte.
+ *
+ * Les autres types ne sont jamais touchés (liste vide).
+ *
+ * Usages : (1) `generateMetadata` du blog et le sitemap (noindex TEMPORAIRE, règle de rendu
+ * réversible, rien n'est supprimé en base) ; (2) refus de publication automatique dans le
+ * worker de publication. Le noindex n'est qu'un filet : dès que le texte est réécrit et
+ * passe ce contrôle, l'article redevient indexable tout seul.
+ */
+
+export const TYPE_CAS = "case_study_local";
+
+export interface ResultatControleCas {
+  readonly problemes: string[];
+}
+
+/** Vrai si le type d'article est soumis au contrôle. */
+export function typeControleParCas(type: string | null | undefined): boolean {
+  return type === TYPE_CAS;
+}
+
+const ROLES =
+  "directeur|directrice|dirigeant|dirigeante|responsable|client|cliente|pdg|gérant|gérante";
+const VERBES_PAROLE = "déclare|explique|témoigne|affirme|confie|précise|raconte|souligne|indique";
+
+const RE_ATTRIBUTION = new RegExp(`\\b(?:${ROLES})\\b`, "i");
+const RE_CLIENT_REEL_DECLARE =
+  /client r[ée]el|avec l['’]accord (?:écrit )?du client|t[ée]moignage (?:authentique|r[ée]el)/i;
+
+// Marques de cadrage « exemple » (la fiche) ou de démarche explicite.
+const RE_CADRAGE_EXEMPLE =
+  /exemple (?:type|fictif|illustratif)|cas fictif|sc[ée]nario (?:type|illustratif|fictif)|pas un client|n['’]est pas un client|d[ée]marche concr[èe]te/i;
+const RE_DECLARE_EXEMPLE =
+  /exemple (?:type|fictif|illustratif)|cas fictif|sc[ée]nario (?:type|illustratif|fictif)|pas un client|n['’]est pas un client/i;
+const RE_PRESENTE_REEL =
+  /notre client\b|ce client\b|nos clients? (?:a|ont)\b|l['’]entreprise a (?:r[ée]duit|obtenu|gagn[ée]|[ée]conomis[ée]|r[ée]alis[ée]|divis[ée]|augment[ée])|nous avons accompagn[ée]|a [ée]t[ée] accompagn[ée]e?|cas r[ée]el\b|client r[ée]el\b/i;
+
+const RE_RESULTAT_CHIFFRE = /(?:\d[\d\s.,  ]*\s?(?:%|pour cent|€|euros?\b|mois\b))/i;
+const RE_VERBE_RESULTAT =
+  /r[ée]duit|r[ée]duction|gagn|[ée]conomis|[ée]conomie|augment|am[ée]lior|pass[ée] de|divis|hausse|baisse|diminu|gain|progress|multipli|passe de|a atteint|permis de/i;
+const RE_SOURCE_SECTION =
+  /\bsources?\s*:|d['’]apr[èe]s (?:l['’]|le |la |les |une |un )?(?:[ée]tude|rapport|enqu[êe]te|baromètre|insee|dares|cci|eurostat|data\.gouv|bpifrance|ocde|commission)|selon (?:l['’]|le |la |les |une |un )?(?:[ée]tude|rapport|enqu[êe]te|baromètre|insee|dares|cci|eurostat|data\.gouv|bpifrance|ocde|commission)|<a\s[^>]*href=["']https?:\/\//i;
+
+const RE_TITRE_SOURCES = /sources?\b|r[ée]f[ée]rences?|bibliographie/i;
+
+function enTexte(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;|&#xa0;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+interface Section {
+  readonly titre: string;
+  readonly html: string;
+}
+
+/** Coupe le HTML à chaque titre h1 à h4. Le texte avant le premier titre forme une section sans titre. */
+function decouperSections(html: string): Section[] {
+  const morceaux = html.split(/(?=<h[1-4]\b)/i);
+  return morceaux.map((m) => {
+    const t = /^<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/i.exec(m);
+    return { titre: t ? enTexte(t[1] ?? "") : "", html: m };
+  });
+}
+
+function aTemoignageInvente(html: string, texte: string): boolean {
+  if (RE_CLIENT_REEL_DECLARE.test(texte)) return false;
+  for (const m of html.matchAll(/<blockquote\b[\s\S]*?<\/blockquote>/gi)) {
+    if (RE_ATTRIBUTION.test(enTexte(m[0]))) return true;
+  }
+  // « citation » suivie d'une attribution à un rôle.
+  const apres = new RegExp(`[«"“][^»"”]{15,}[»"”][^.<]{0,100}\\b(?:${ROLES})\\b`, "i");
+  if (apres.test(texte)) return true;
+  // Rôle puis verbe de parole puis citation.
+  const avant = new RegExp(
+    `\\b(?:${ROLES})\\b[^.<«"“]{0,80}\\b(?:${VERBES_PAROLE})\\b[^«"“]{0,15}[«"“]`,
+    "i",
+  );
+  return avant.test(texte);
+}
+
+function resultatsSansSource(html: string): boolean {
+  for (const s of decouperSections(html)) {
+    if (RE_TITRE_SOURCES.test(s.titre)) continue;
+    const texte = enTexte(s.html);
+    const phrases = texte.split(/(?<=[.!?])\s+/);
+    const aResultat = phrases.some((p) => RE_RESULTAT_CHIFFRE.test(p) && RE_VERBE_RESULTAT.test(p));
+    if (aResultat && !RE_SOURCE_SECTION.test(s.html)) return true;
+  }
+  return false;
+}
+
+function etiquetteHote(url: string): string {
+  const h = /^https?:\/\/(?:www\.)?([^/?#:]+)/i.exec(url);
+  const hote = (h?.[1] ?? "").toLowerCase();
+  const parties = hote.split(".");
+  return parties.length >= 2 ? (parties[parties.length - 2] ?? hote) : hote;
+}
+
+/** Vrai si le pied de page liste des sources dont AUCUNE n'est citée dans le texte. */
+function sourcesPiedJamaisCitees(html: string): boolean {
+  const sections = decouperSections(html);
+  const iSources = sections.findIndex((s) => RE_TITRE_SOURCES.test(s.titre));
+  if (iSources < 0) return false;
+  const bloc = sections[iSources]?.html ?? "";
+  const liens = [...bloc.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)];
+  if (liens.length === 0) return false;
+  const corps = sections
+    .filter((_, i) => i !== iSources)
+    .map((s) => s.html)
+    .join(" ");
+  const corpsTexte = enTexte(corps).toLowerCase();
+  const corpsLiens = [...corps.matchAll(/href=["']([^"']+)["']/gi)].map((m) => m[1] ?? "");
+  const citee = liens.some((l) => {
+    const url = l[1] ?? "";
+    const nom = enTexte(l[2] ?? "").toLowerCase();
+    const etiquette = etiquetteHote(url);
+    if (corpsLiens.includes(url)) return true;
+    if (etiquette.length >= 3 && corpsTexte.includes(etiquette)) return true;
+    return nom.length >= 6 && corpsTexte.includes(nom);
+  });
+  return !citee;
+}
+
+/** Analyse un article. Hors `case_study_local` : aucune règle appliquée. */
+export function analyserArticleCas(
+  html: string | null | undefined,
+  type: string | null | undefined,
+): ResultatControleCas {
+  if (!typeControleParCas(type)) return { problemes: [] };
+  const corps = html ?? "";
+  const texte = enTexte(corps);
+  const problemes: string[] = [];
+
+  if (aTemoignageInvente(corps, texte)) {
+    problemes.push(
+      "Témoignage inventé : citation attribuée à un directeur, dirigeant, client ou responsable sans client réel déclaré.",
+    );
+  }
+  if (resultatsSansSource(corps)) {
+    problemes.push(
+      "Résultat chiffré (pourcentage, durée en mois ou montant en euros) sans source liée ou citée dans la même section.",
+    );
+  }
+  if (RE_DECLARE_EXEMPLE.test(texte) && RE_PRESENTE_REEL.test(texte)) {
+    problemes.push(
+      "Contradiction : le texte est présenté comme un cas réel alors que la fiche le déclare « exemple ».",
+    );
+  }
+  if (!RE_CADRAGE_EXEMPLE.test(texte)) {
+    problemes.push("Aucune section « exemple fictif » ou « démarche concrète » explicite.");
+  }
+  if (sourcesPiedJamaisCitees(corps)) {
+    problemes.push("Sources de pied de page dont aucune n'est citée dans le texte.");
+  }
+  return { problemes };
+}

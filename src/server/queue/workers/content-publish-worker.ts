@@ -31,6 +31,7 @@
 // intercepté et n'émet PAS l'event `failed`).
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
+import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
 import { Queue, Worker, DelayedError, type Job } from "bullmq";
 import { prisma } from "@/lib/prisma";
@@ -498,6 +499,36 @@ async function executePublishPipeline(
         data: {
           status: "pending",
           reviewNotes: "[Journée IA] relecture humaine obligatoire avant publication",
+        },
+      });
+      return;
+    }
+  }
+  // Contrôle d'honnêteté des « études de cas » : faux témoignage, chiffre de résultat sans
+  // source, contradiction avec la fiche « exemple »… Un cas avec problèmes n'est JAMAIS publié
+  // automatiquement : il reste en relecture (puis réécriture). Autres types : jamais touchés.
+  if (!existingArticle && !review.reviewedBy) {
+    const controleCas = analyserArticleCas(
+      typeof output.bodyHtml === "string" ? output.bodyHtml : "",
+      cgJob.contentType,
+    );
+    if (controleCas.problemes.length > 0) {
+      const resumeCas = controleCas.problemes.join(" | ").slice(0, 400);
+      await logStepError(
+        cgJob.id,
+        "quality_check",
+        "Publication refusée : étude de cas qui ne passe pas le contrôle d'honnêteté",
+        { problemes: controleCas.problemes },
+      );
+      await prisma.contentGenJob.update({
+        where: { id: cgJob.id },
+        data: { status: "needs_review", errorMessage: "controle_cas_non_passe" },
+      });
+      await prisma.reviewQueue.update({
+        where: { id: reviewQueueId },
+        data: {
+          status: "pending",
+          reviewNotes: `[contrôle des cas] réécriture ou relecture humaine requise : ${resumeCas}`,
         },
       });
       return;

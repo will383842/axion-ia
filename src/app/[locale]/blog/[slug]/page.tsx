@@ -36,6 +36,7 @@ import {
   loadPeopleAlsoAsk,
   chargerTypeContenu,
 } from "@/server/content-gen/blog/loader";
+import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { isRenderableBlogCategorySlug } from "@/server/content-gen/blog/category-loader";
 import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
@@ -173,6 +174,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   if (view.tier === "tier-3-noindex-nofollow") {
     return { ...meta, robots: { index: false, follow: false } };
+  }
+  // Contrôle d'honnêteté des études de cas (P-CAS) : filet TEMPORAIRE. Un cas qui ne passe
+  // pas le contrôle est noindex,follow tant qu'il n'est pas réécrit ; dès qu'il passe, il
+  // redevient indexable tout seul. Règle de rendu, rien n'est écrit ni supprimé en base.
+  // Les autres types ne sont pas touchés (`chargerTypeContenu` ne lit que le job d'origine).
+  const typeContenu = await chargerTypeContenu(view);
+  if (analyserArticleCas(view.body, typeContenu).problemes.length > 0) {
+    return { ...meta, robots: { index: false, follow: true } };
   }
   return meta;
 }
