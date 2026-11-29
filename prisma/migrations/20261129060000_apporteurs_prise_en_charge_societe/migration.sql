@@ -16,6 +16,8 @@ CREATE TABLE "prises_en_charge_societe" (
   "protegee_jusqu_at" TIMESTAMPTZ(3),
   "prolongee_at" TIMESTAMPTZ(3),
   "echue_at" TIMESTAMPTZ(3),
+  "terminee_at" TIMESTAMPTZ(3),
+  "rendez_vous_pris_at" TIMESTAMPTZ(3),
   "par_id" VARCHAR(64) NOT NULL,
   "motif" TEXT,
   "cree_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

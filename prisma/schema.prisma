@@ -20058,6 +20058,10 @@ model PriseEnChargeSociete {
   protegeeJusquAt DateTime? @map("protegee_jusqu_at") @db.Timestamptz(3)
   prolongeeAt     DateTime? @map("prolongee_at") @db.Timestamptz(3)
   echueAt         DateTime? @map("echue_at") @db.Timestamptz(3)
+  /// Posée quand la protection est terminée : la ligne n est plus réévaluée.
+  termineeAt      DateTime? @map("terminee_at") @db.Timestamptz(3)
+  /// Rendez-vous pris pendant les 60 jours mais pas encore tenu : suspend l échéance.
+  rendezVousPrisAt DateTime? @map("rendez_vous_pris_at") @db.Timestamptz(3)
   parId           String    @map("par_id") @db.VarChar(64)
   motif           String?   @db.Text
   creeAt          DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
