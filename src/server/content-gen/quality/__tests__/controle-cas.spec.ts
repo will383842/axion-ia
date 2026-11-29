@@ -16,14 +16,24 @@ const CAS_FAUX = `
 <ul><li><a href="https://exemple-sans-rapport.fr/page">Un site sans rapport</a></li></ul>
 `;
 
+// Remplissage sans chiffre ni verbe de résultat, pour atteindre la longueur exigée.
+const REMPLISSAGE =
+  "<p>" +
+  "Cette étape demande de lister les tâches, de choisir un outil adapté et de former les équipes. ".repeat(
+    110,
+  ) +
+  "</p>";
+
 const CAS_HONNETE = `
 <h1>Démarche concrète : l'IA dans une ETI industrielle</h1>
 <h2>Cadre</h2>
-<p>Exemple type pour une entreprise industrielle de 200 salariés, pas un client.</p>
+<p>Guide pour une entreprise industrielle de 200 salariés.</p>
+${REMPLISSAGE}
 <h2>Étapes</h2>
 <p>D'abord cartographier les usages, puis tester un outil de recherche documentaire.</p>
+${REMPLISSAGE}
 <h2>Repères</h2>
-<p>D'après l'étude de l'INSEE, 10 % des entreprises utilisaient l'IA, voir <a href="https://www.insee.fr/fr/statistiques/1">INSEE</a>. Cela fait gagner 20 % de temps selon le rapport de la DARES.</p>
+<p>D'après l'étude de l'INSEE, 10 % des entreprises utilisaient l'IA, voir <a href="https://www.insee.fr/fr/statistiques/1">INSEE</a>. Cela fait gagner 20 % de temps selon le rapport de la DARES (<a href="https://dares.travail-emploi.gouv.fr/r">DARES</a>), la <a href="https://www.cci.fr/x">CCI</a> et <a href="https://www.bpifrance.fr/y">Bpifrance</a>.</p>
 <h2>Sources</h2>
 <ul><li><a href="https://www.insee.fr/fr/statistiques/1">INSEE</a></li></ul>
 `;
@@ -47,12 +57,26 @@ describe("analyserArticleCas", () => {
     expect(problemes.join(" ")).toMatch(/Contradiction/);
   });
 
-  it("exige un cadrage explicite", () => {
-    const { problemes } = analyserArticleCas(
-      "<h2>Texte</h2><p>Rien de précis.</p>",
-      "case_study_local",
+  it("n'exige plus de section « exemple fictif »", () => {
+    const { problemes } = analyserArticleCas(CAS_HONNETE, "case_study_local");
+    expect(problemes.join(" ")).not.toMatch(/exemple fictif/);
+  });
+
+  it("exige au moins 4 sources réelles citées dans le texte", () => {
+    const html = CAS_HONNETE.replace(
+      /<a href="https:\/\/(?:www\.cci|www\.bpifrance)[^>]*>[^<]*<\/a>/g,
+      "x",
     );
-    expect(problemes.join(" ")).toMatch(/Aucune section/);
+    expect(analyserArticleCas(html, "case_study_local").problemes.join(" ")).toMatch(
+      /Moins de 4 sources/,
+    );
+  });
+
+  it("exige 1 500 mots", () => {
+    const html = CAS_HONNETE.replaceAll(REMPLISSAGE, "<p>Court.</p>");
+    expect(analyserArticleCas(html, "case_study_local").problemes.join(" ")).toMatch(
+      /Texte trop court/,
+    );
   });
 
   it("laisse passer un scénario honnête", () => {

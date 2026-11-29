@@ -6,7 +6,7 @@
     "guide": "Guide pratique",
     "comparatif": "Comparatif",
     "selection": "Sélection",
-    "cas": "Étude de cas",
+    "cas": "Démarche concrète",
     "definition": "Définition",
     "faq": "Questions-réponses",
     "chiffres": "Chiffres"
@@ -46,7 +46,7 @@
     },
     "cas": {
       "grand": "Cas",
-      "legende": "un exemple, pas une mesure"
+      "legende": "étapes, outils et sources"
     },
     "definition": {
       "grand": "Déf.",

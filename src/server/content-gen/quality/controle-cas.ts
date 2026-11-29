@@ -3,8 +3,13 @@
  *
  * Module PUR : aucune base, aucun réseau, aucune horloge. Il lit le HTML d'un article et
  * rend la liste des problèmes d'honnêteté : faux témoignage, chiffre de résultat sans
- * source, cas présenté comme réel alors que la fiche dit « exemple », absence de cadrage
- * explicite, sources de pied de page jamais citées dans le texte.
+ * source, cas présenté comme réel alors que la fiche dit « exemple », sources de pied de page
+ * jamais citées dans le texte, moins de 4 sources réelles citées, moins de 1 500 mots.
+ *
+ * Décision de Will : pas de bandeau « exemple fictif » ni de faux client. Le type devient une
+ * « démarche concrète » (guide d'expert) : un article est bon s'il n'a aucun faux témoignage,
+ * aucun chiffre de résultat sans source dans la même section, aucune contradiction, au moins
+ * 4 sources réelles citées dans le texte et 1 500 mots.
  *
  * Les autres types ne sont jamais touchés (liste vide).
  *
@@ -15,6 +20,10 @@
  */
 
 export const TYPE_CAS = "case_study_local";
+
+/** Seuils de la démarche concrète. */
+export const MIN_SOURCES_CITEES = 4;
+export const MIN_MOTS = 1500;
 
 export interface ResultatControleCas {
   readonly problemes: string[];
@@ -33,9 +42,7 @@ const RE_ATTRIBUTION = new RegExp(`\\b(?:${ROLES})\\b`, "i");
 const RE_CLIENT_REEL_DECLARE =
   /client r[ée]el|avec l['’]accord (?:écrit )?du client|t[ée]moignage (?:authentique|r[ée]el)/i;
 
-// Marques de cadrage « exemple » (la fiche) ou de démarche explicite.
-const RE_CADRAGE_EXEMPLE =
-  /exemple (?:type|fictif|illustratif)|cas fictif|sc[ée]nario (?:type|illustratif|fictif)|pas un client|n['’]est pas un client|d[ée]marche concr[èe]te/i;
+// Marques « exemple » : servent seulement à détecter une contradiction avec un cas présenté comme réel.
 const RE_DECLARE_EXEMPLE =
   /exemple (?:type|fictif|illustratif)|cas fictif|sc[ée]nario (?:type|illustratif|fictif)|pas un client|n['’]est pas un client/i;
 const RE_PRESENTE_REEL =
@@ -106,29 +113,53 @@ function etiquetteHote(url: string): string {
   return parties.length >= 2 ? (parties[parties.length - 2] ?? hote) : hote;
 }
 
-/** Vrai si le pied de page liste des sources dont AUCUNE n'est citée dans le texte. */
-function sourcesPiedJamaisCitees(html: string): boolean {
+interface BilanSources {
+  readonly aUnePiedDePage: boolean;
+  /** Liens du pied de page (avec une cible http). */
+  readonly nbLiensPied: number;
+  /** URL distinctes réellement citées dans le texte (corps, ou pied de page cité par le corps). */
+  readonly urlsCitees: Set<string>;
+}
+
+function bilanSources(html: string): BilanSources {
   const sections = decouperSections(html);
   const iSources = sections.findIndex((s) => RE_TITRE_SOURCES.test(s.titre));
-  if (iSources < 0) return false;
-  const bloc = sections[iSources]?.html ?? "";
-  const liens = [...bloc.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)];
-  if (liens.length === 0) return false;
   const corps = sections
     .filter((_, i) => i !== iSources)
     .map((s) => s.html)
     .join(" ");
   const corpsTexte = enTexte(corps).toLowerCase();
-  const corpsLiens = [...corps.matchAll(/href=["']([^"']+)["']/gi)].map((m) => m[1] ?? "");
-  const citee = liens.some((l) => {
+  const corpsLiens = [...corps.matchAll(/href=["'](https?:\/\/[^"']+)["']/gi)].map(
+    (m) => m[1] ?? "",
+  );
+  const urlsCitees = new Set<string>(corpsLiens);
+  const bloc = iSources >= 0 ? (sections[iSources]?.html ?? "") : "";
+  const liens = [...bloc.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)];
+  for (const l of liens) {
     const url = l[1] ?? "";
     const nom = enTexte(l[2] ?? "").toLowerCase();
     const etiquette = etiquetteHote(url);
-    if (corpsLiens.includes(url)) return true;
-    if (etiquette.length >= 3 && corpsTexte.includes(etiquette)) return true;
-    return nom.length >= 6 && corpsTexte.includes(nom);
-  });
-  return !citee;
+    const citee =
+      corpsLiens.includes(url) ||
+      (etiquette.length >= 3 && corpsTexte.includes(etiquette)) ||
+      (nom.length >= 6 && corpsTexte.includes(nom));
+    if (citee && /^https?:\/\//i.test(url)) urlsCitees.add(url);
+  }
+  return { aUnePiedDePage: iSources >= 0, nbLiensPied: liens.length, urlsCitees };
+}
+
+/** Vrai si le pied de page liste des sources dont AUCUNE n'est citée dans le texte. */
+function sourcesPiedJamaisCitees(b: BilanSources, html: string): boolean {
+  if (!b.aUnePiedDePage || b.nbLiensPied === 0) return false;
+  const sections = decouperSections(html);
+  const iSources = sections.findIndex((s) => RE_TITRE_SOURCES.test(s.titre));
+  const bloc = sections[iSources]?.html ?? "";
+  const liensPied = [...bloc.matchAll(/href=["']([^"']+)["']/gi)].map((m) => m[1] ?? "");
+  return !liensPied.some((u) => b.urlsCitees.has(u));
+}
+
+function nombreDeMots(texte: string): number {
+  return texte.split(/\s+/).filter((m) => /[\p{L}\p{N}]/u.test(m)).length;
 }
 
 /** Analyse un article. Hors `case_study_local` : aucune règle appliquée. */
@@ -156,11 +187,18 @@ export function analyserArticleCas(
       "Contradiction : le texte est présenté comme un cas réel alors que la fiche le déclare « exemple ».",
     );
   }
-  if (!RE_CADRAGE_EXEMPLE.test(texte)) {
-    problemes.push("Aucune section « exemple fictif » ou « démarche concrète » explicite.");
-  }
-  if (sourcesPiedJamaisCitees(corps)) {
+  const sources = bilanSources(corps);
+  if (sourcesPiedJamaisCitees(sources, corps)) {
     problemes.push("Sources de pied de page dont aucune n'est citée dans le texte.");
+  }
+  if (sources.urlsCitees.size < MIN_SOURCES_CITEES) {
+    problemes.push(
+      `Moins de ${MIN_SOURCES_CITEES} sources réelles citées dans le texte (${sources.urlsCitees.size}).`,
+    );
+  }
+  const mots = nombreDeMots(texte);
+  if (mots < MIN_MOTS) {
+    problemes.push(`Texte trop court : ${mots} mots pour ${MIN_MOTS} au moins.`);
   }
   return { problemes };
 }

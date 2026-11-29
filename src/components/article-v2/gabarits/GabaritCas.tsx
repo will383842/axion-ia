@@ -1,7 +1,7 @@
 /**
- * Gabarit « Étude de cas » (G5) : la mise en page de lecture commune, plus, dans l'ouverture,
+ * Gabarit « Démarche concrète » (G5, type case_study_local) : la mise en page de lecture commune, plus, dans l'ouverture,
  * une fiche « Contexte » en carte mocha alimentée UNIQUEMENT par des métadonnées existantes
- * (catégorie, ville ancrée) et le tampon « Exemple type, pas un client ».
+ * (catégorie, ville ancrée) et le tampon « Démarche concrète ».
  *
  * Aucun chiffre, aucun résultat chiffré, aucun témoignage n'est produit ici. La frise
  * Avant / Pendant / Après et « Ce que l'équipe a appris » du plan n'existent pas comme

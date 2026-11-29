@@ -16,7 +16,7 @@
  *   9. glossary_term           — Définition glossaire pour topic IA
  *  10. what_is_x               — "Qu'est-ce que X" (intent informationnel)
  *  11. faq_geo                 — FAQ géolocalisée (paire ville × topic)
- *  12. case_study_local        — Cas concret client local
+ *  12. case_study_local        — Démarche concrète par secteur
  *
  * Audit runtime 2026-05-24 — Productionisation V2 :
  *   + parseLlmJson helper centralisé (strip markdown fences)
