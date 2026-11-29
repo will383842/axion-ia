@@ -26,13 +26,15 @@ import { timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { resumerNavigateur } from "@/lib/navigateur";
 import { uploadToR2 } from "@/lib/r2-storage";
+import { STATUTS_JURIDIQUES } from "@/lib/statut-juridique";
 
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
 import { empreinte } from "../contrat-pdf";
 import { lireDossierParLien } from "../donnees";
-import { etatDeLaPage } from "../signature-regles";
+import { dateFrancaise, etatDeLaPage, valeursDuContrat } from "../signature-regles";
 import { AvenantErreur, changerStatut } from "./depot";
 import { rendreAvenantPdf } from "./acceptation-pdf";
+import { remplirTexteAvenant2_8, sha256Texte, type ValeursAvenant2_8 } from "./console-texte";
 import {
   casesCompletesAvenant,
   casesConnuesAvenant,
@@ -53,6 +55,62 @@ const INTROUVABLE = "Ce lien ne fonctionne plus.";
 function empreintesEgales(lue: string, calculee: string): boolean {
   if (!lue || lue.length !== calculee.length) return false;
   return timingSafeEqual(Buffer.from(lue, "utf8"), Buffer.from(calculee, "utf8"));
+}
+
+/** Le libellé contractuel du statut (« SAS », « Entrepreneur individuel »…), comme au contrat. */
+function libelleStatut(valeur: string): string {
+  return STATUTS_JURIDIQUES.find((s) => s.valeur === valeur)?.libelle ?? valeur;
+}
+
+/** Ce qu'il faut du dossier pour remplir l'avenant (les valeurs du contrat y suffisent). */
+type DossierAvenant = {
+  prenom: string;
+  nom: string;
+  statutJuridique: string | null;
+  siren: string | null;
+  siret?: string | null;
+  adresse: string | null;
+  denomination?: string | null;
+  signeParSocieteAt: Date | null;
+  contratSigneSha256?: string | null;
+};
+
+/**
+ * Le texte de l'avenant REMPLI au nom de l'apporteur, figé au moment du clic : date
+ * d'acceptation réelle, valeurs du dossier et empreinte du contrat signé. Le modèle stocké
+ * en base (`ApporteurAvenant.texteAvenant`) reste, lui, non rempli et garde son empreinte.
+ */
+export function remplirAvenantAccepte(
+  dossier: DossierAvenant,
+  avenant: { texteAvenant: string; versionDepart: string; texteContratSha256: string },
+  maintenant: Date,
+): { texte: string; sha256: string } {
+  const v = valeursDuContrat(dossier, maintenant);
+  const identite = v.identite;
+  const valeurs: ValeursAvenant2_8 = {
+    apporteurPartie: v.denomination ?? identite,
+    apporteurStatut: libelleStatut(v.statutJuridique),
+    apporteurSiren: v.siren,
+    apporteurEtablissement: v.siret
+      ? `SIRET de l'établissement ${v.siret}, dont l'établissement est situé ${v.siege}`
+      : `dont l'adresse est ${v.siege}`,
+    // Un entrepreneur individuel est partie en son nom propre : pas de représentant.
+    apporteurRepresentant: v.denomination ? `, représentée par ${identite}` : "",
+    versionSignee: avenant.versionDepart,
+    dateContresignature: dateFrancaise(dossier.signeParSocieteAt ?? maintenant),
+    // La preuve cite l'empreinte du contrat signé. Un dossier sans contresignature archivée
+    // (donnée ancienne) garde une mention explicite plutôt qu'un champ vide.
+    contratSigneSha256: dossier.contratSigneSha256 ?? "empreinte non disponible",
+    apporteurSignataire: v.denomination
+      ? `${v.denomination}, représentée par ${identite}`
+      : identite,
+    dateAcceptation: dateFrancaise(maintenant),
+    contrat2_8Sha256: avenant.texteContratSha256,
+  };
+  // On remplit le texte STOCKÉ (le modèle de la proposition), pas un modèle global : le texte
+  // figé dans la preuve reste exactement celui que l'apporteur a lu.
+  const texte = remplirTexteAvenant2_8(valeurs, avenant.texteAvenant);
+  return { texte, sha256: sha256Texte(texte) };
 }
 
 export async function deciderAvenant(e: {
@@ -124,19 +182,24 @@ export async function deciderAvenant(e: {
       return { ok: false, raison: "panne", message: LIBELLE_REFUS_AVENANT.texte_modifie };
     }
 
+    // Le texte ACCEPTÉ est le texte rempli (date du clic comprise) : on le fige dans la
+    // preuve JSON, à côté de l'empreinte du modèle déjà stockée en base.
+    const rempli = remplirAvenantAccepte(dossier, avenant, maintenant);
     const preuve: PreuveAvenant = {
       cases,
       ipHash: e.ipHash,
       navigateur: resumerNavigateur(e.userAgent),
       accepteAt: maintenant.toISOString(),
       texteAvenantSha256: avenant.texteAvenantSha256,
+      texteRempli: rempli.texte,
+      texteRempliSha256: rempli.sha256,
       texteContratSha256: avenant.texteContratSha256,
       versionDepart: avenant.versionDepart,
       versionCible: avenant.versionCible,
     };
 
     const pdf = await rendreAvenantPdf({
-      texteAvenant: avenant.texteAvenant,
+      texteAvenant: rempli.texte,
       versionDepart: avenant.versionDepart,
       versionCible: avenant.versionCible,
       preuve,

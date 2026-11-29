@@ -205,6 +205,35 @@ describe("accepter", () => {
       versionDepart: "2.6",
       versionCible: "2.8",
     });
+    // Le texte REMPLI est figé dans la preuve, avec sa propre empreinte (le texte fictif
+    // ci-dessus n'a aucun champ à remplir : le remplissage est l'identité).
+    expect(champs.preuve.texteRempli).toBe(TEXTE_AVENANT);
+    expect(champs.preuve.texteRempliSha256).toBe(SHA);
+  });
+
+  it("fige le texte REMPLI avec la date réelle du clic et son empreinte", async () => {
+    const MODELE = "Accepté le {{DATE_ACCEPTATION}} par {{APPORTEUR_PARTIE}}.";
+    const SHA_MODELE = createHash("sha256").update(MODELE, "utf8").digest("hex");
+    h.findFirst.mockResolvedValue(
+      avenant({ texteAvenant: MODELE, texteAvenantSha256: SHA_MODELE }),
+    );
+    const r = await accepter({ empreinteLue: SHA_MODELE });
+    expect(r).toEqual({ ok: true, statut: "accepte" });
+
+    const rempli = "Accepté le 28 novembre 2026 par Camille TEST.";
+    const shaRempli = createHash("sha256").update(rempli, "utf8").digest("hex");
+    const [, , champs] = h.changerStatut.mock.calls[0] as unknown as [
+      string,
+      string,
+      { preuve: Record<string, unknown> },
+    ];
+    expect(champs.preuve.texteRempli).toBe(rempli);
+    expect(champs.preuve.texteRempliSha256).toBe(shaRempli);
+    // L'empreinte du MODÈLE reste stockée, distincte de celle du texte rempli.
+    expect(champs.preuve.texteAvenantSha256).toBe(SHA_MODELE);
+    expect(h.rendreAvenantPdf).toHaveBeenCalledWith(
+      expect.objectContaining({ texteAvenant: rempli }),
+    );
   });
 });
 

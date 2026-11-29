@@ -46,10 +46,44 @@ describe("remplissage du texte de l'avenant 2.8", () => {
     }
   });
 
-  it("refuse une valeur vide plutôt que de produire un texte troué", () => {
-    expect(() => remplirTexteAvenant2_8({ ...VALEURS, apporteurPartie: "" })).toThrow(
+  it.each<keyof ValeursAvenant2_8>([
+    "apporteurPartie",
+    "apporteurStatut",
+    "apporteurSiren",
+    "versionSignee",
+    "dateContresignature",
+    "contratSigneSha256",
+    "apporteurSignataire",
+    "dateAcceptation",
+    "contrat2_8Sha256",
+  ])("refuse une valeur vide pour %s plutôt que de produire un texte troué", (champ) => {
+    expect(() => remplirTexteAvenant2_8({ ...VALEURS, [champ]: "" })).toThrow(
       /Champ d'avenant vide/,
     );
+  });
+
+  it("accepte l'absence de représentant (entrepreneur individuel)", () => {
+    const texte = remplirTexteAvenant2_8({ ...VALEURS, apporteurRepresentant: "" });
+    expect(texte).toContain(
+      "SIREN 987 654 321, établissement de Grenoble (SIRET 987 654 321 00012),",
+    );
+    expect(texte).not.toContain("[[");
+  });
+
+  it("accepte l'absence d'établissement distinct", () => {
+    const texte = remplirTexteAvenant2_8({ ...VALEURS, apporteurEtablissement: "" });
+    expect(texte).toContain("SIREN 987 654 321,");
+    expect(texte).toContain("représentée par Camille Durand");
+    expect(texte).not.toContain("[[");
+  });
+
+  it("remplit le modèle qu'on lui donne (le texte stocké), pas seulement le modèle global", () => {
+    expect(
+      remplirTexteAvenant2_8(
+        { ...VALEURS, apporteurPartie: "Camille Durand" },
+        "Partie : {{APPORTEUR_PARTIE}}.",
+      ),
+    ).toBe("Partie : Camille Durand.");
   });
 
   it("le modèle reste le texte validé, avec ses huit articles et sa signature", () => {

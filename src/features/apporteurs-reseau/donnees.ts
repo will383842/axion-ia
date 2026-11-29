@@ -225,6 +225,8 @@ export interface DossierVue {
   dernierMessage: string | null;
   signeParApporteurAt: Date | null;
   signeParSocieteAt: Date | null;
+  /** SHA-256 du contrat contresigné (empreinte du texte signé, citée par l'avenant). */
+  contratSigneSha256: string | null;
   /** Le contrat signé des deux parties existe (téléchargeable par l'apporteur). */
   aContratSigne: boolean;
   /** `regleDe(signature, interrupteur)` : « rendez_vous » ou `null` (contrat 2.6, inchangé). */
@@ -282,6 +284,7 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     dernierMessage: a.dernierMessage,
     signeParApporteurAt: a.signeParApporteurAt,
     signeParSocieteAt: a.signeParSocieteAt,
+    contratSigneSha256: a.contratSigneSha256,
     aContratSigne: !!a.contratSigneCle,
     regleAttribution: regleDe(a.signatureApporteur, validationParRendezVousActive()),
     contratDepuis2_8: versionAuMoins(a.signatureApporteur, "2.8"),
