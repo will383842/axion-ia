@@ -20,7 +20,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import Redis from "ioredis";
 import sharp from "sharp";
 import { PrismaClient } from "../../prisma/generated/client/index.js";
@@ -51,6 +51,13 @@ const compteQuiSeTerminePar = (fin: string): RegExp =>
   new RegExp(`compte qui se termine par ${fin}`);
 /** La seule forme d'un compte dans la liste de la console : « compte se terminant par 2606 ». */
 const compteSeTerminantPar = (fin: string): RegExp => new RegExp(`compte se terminant par ${fin}`);
+/**
+ * La section « compte bancaire » de l'espace, ancrée sur son titre RÉEL : le `<section>` porte
+ * `aria-labelledby` vers son `<h2>`, dont le texte dépend de l'état (demande en cours, refusée,
+ * sans téléphone…). On ne peut donc pas chercher « Mon compte bancaire » dans tous les cas.
+ */
+const sectionCompte = (page: Page, titre: string): Locator =>
+  page.getByRole("region", { name: titre, exact: true });
 
 let n = 0;
 async function capture(page: Page, etape: string): Promise<void> {
@@ -322,7 +329,8 @@ test.describe("@apporteur changement de RIB", () => {
       await page.goto(lien, { waitUntil: "domcontentloaded" });
       await refuserCookies(page);
       await expect(page.getByRole("heading", { name: "Votre contrat est signé" })).toBeVisible();
-      await expect(page.getByText(compteQuiSeTerminePar(FIN_INITIAL)).first()).toBeVisible();
+      const compte = sectionCompte(page, "Mon compte bancaire");
+      await expect(compte.getByText(compteQuiSeTerminePar(FIN_INITIAL))).toBeVisible();
       await capture(page, "espace-compte-initial");
       await page.getByRole("button", { name: "Changer de compte" }).click();
       await page.getByLabel("Votre nouvel IBAN").fill(IBAN_NOUVEAU);
@@ -383,7 +391,8 @@ test.describe("@apporteur changement de RIB", () => {
       await page.context().clearCookies();
       await page.goto(nouveauLien, { waitUntil: "domcontentloaded" });
       await refuserCookies(page);
-      await expect(page.getByText(compteQuiSeTerminePar(FIN_NOUVEAU)).first()).toBeVisible();
+      const compte = sectionCompte(page, "Mon compte bancaire");
+      await expect(compte.getByText(compteQuiSeTerminePar(FIN_NOUVEAU))).toBeVisible();
       const corpsEspace = await page.locator("body").innerText();
       expect(corpsEspace).not.toContain(sansEspaces(IBAN_NOUVEAU));
       expect(corpsEspace).not.toContain(FIN_INITIAL);
@@ -442,11 +451,12 @@ test.describe("@apporteur changement de RIB", () => {
       await page.context().clearCookies();
       await page.goto(lien, { waitUntil: "domcontentloaded" });
       await refuserCookies(page);
-      await expect(
-        page.getByRole("heading", { name: "Votre demande n'a pas été acceptée" }),
-      ).toBeVisible();
-      await expect(page.getByText(compteQuiSeTerminePar(FIN_NOUVEAU)).first()).toBeVisible();
-      await expect(page.getByText(/Raison/).first()).toBeVisible();
+      // Le titre de la section devient « Votre demande n'a pas été acceptée » : on ancre la
+      // section sur ce titre réel avant de vérifier le compte affiché à l'intérieur.
+      const compte = sectionCompte(page, "Votre demande n'a pas été acceptée");
+      await expect(compte).toBeVisible();
+      await expect(compte.getByText(compteQuiSeTerminePar(FIN_NOUVEAU))).toBeVisible();
+      await expect(compte.getByText(/Raison/)).toBeVisible();
       await capture(page, "espace-compte-inchange-apres-refus");
 
       // Console : la fiche porte toujours le nouveau compte, pas le compte refusé.
