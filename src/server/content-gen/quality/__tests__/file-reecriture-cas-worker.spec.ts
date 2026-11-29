@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ lancer: vi.fn() }));
 
 // La file réelle (base, Redis, Claude) n'est jamais chargée dans ces tests.
-vi.mock("../file-reecriture-cas-io", () => ({ lancerFileReecritureCas: m.lancer }));
+// Le double porte la MÊME signature que le point d'entrée réel
+// (`lancerFileReecritureCas(maintenant = new Date())`) : l'argument traverse.
+vi.mock("../file-reecriture-cas-io", () => ({
+  lancerFileReecritureCas: (maintenant?: Date) => m.lancer(maintenant),
+}));
 vi.mock("@/lib/prisma", () => {
   throw new Error("Prisma ne doit pas être chargé quand la réécriture des cas est éteinte");
 });
