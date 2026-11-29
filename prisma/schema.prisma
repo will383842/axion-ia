@@ -20042,3 +20042,27 @@ model DeclarationEnAttente {
   @@index([statut, fenetreFinAt])
   @@map("declarations_en_attente")
 }
+
+/// Une prise en charge d'une entreprise par la Société ou ses préposés (art. 3.5) : mêmes bornes qu'un
+/// apporteur, la Société comptant pour un seul occupant. Sans clé étrangère.
+/// rgpd: technique — SIREN/SIRET, dates, administrateur auteur et motif ; aucun nom, e-mail ni téléphone
+model PriseEnChargeSociete {
+  id              String    @id @default(uuid()) @db.Uuid
+  siren           String    @db.Char(9)
+  siret           String?   @db.Char(14)
+  enregistreeAt   DateTime  @map("enregistree_at") @db.Timestamptz(3)
+  /// finReservation(enregistreeAt) : fin du 60e jour, heure de Paris.
+  reserveeJusquAt DateTime  @map("reservee_jusqu_at") @db.Timestamptz(3)
+  rendezVousAt    DateTime? @map("rendez_vous_at") @db.Timestamptz(3)
+  commandeAt      DateTime? @map("commande_at") @db.Timestamptz(3)
+  protegeeJusquAt DateTime? @map("protegee_jusqu_at") @db.Timestamptz(3)
+  prolongeeAt     DateTime? @map("prolongee_at") @db.Timestamptz(3)
+  echueAt         DateTime? @map("echue_at") @db.Timestamptz(3)
+  parId           String    @map("par_id") @db.VarChar(64)
+  motif           String?   @db.Text
+  creeAt          DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@index([siren])
+  @@index([reserveeJusquAt])
+  @@map("prises_en_charge_societe")
+}
