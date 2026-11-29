@@ -1,87 +1,553 @@
 /**
- * Exemples concrets d'usage de l'IA, propres à chaque ville du lot pilote.
+ * Exemples concrets d'usage de l'IA, propres à chaque ville.
  *
- * Chaque texte décrit UN usage pour une entreprise d'un secteur présent dans
- * les données économiques de la ville (`economic-data/<slug>.ts`). Aucun
- * chiffre, aucun pourcentage, aucune promesse de résultat : seulement une
- * tâche et la relecture humaine qui l'accompagne.
+ * Chaque ville reçoit trois ou quatre phrases (quatre pour les dix plus grandes) choisies
+ * dans `catalogue-usages-ia.ts` selon les secteurs réels de son tissu économique, puis
+ * réécrites pour ce secteur. Une phrase = un usage, de 20 à 45 mots. Aucun chiffre,
+ * aucune promesse de résultat, aucune fausse présence locale.
  *
- * Clé = slug de la ville. Consommé par la porte de qualité des villes.
+ * `USAGES_IA_VILLES` donne, dans le même ordre, l'identifiant de catalogue de chaque
+ * phrase : il sert à vérifier la diversité (identifiants, fonctions, couverture) et la
+ * présence d'un tableau de bord ou d'une équipe d'agents dans chaque ville.
  */
 
-export const EXEMPLES_IA_VILLES: Readonly<Record<string, string>> = {
-  paris:
-    "Dans une société de gestion parisienne, les notes d'analystes sont résumées par l'IA, qui signale aussi les clauses sensibles des contrats de financement. La synthèse sert de support : chaque conclusion est vérifiée dans les documents d'origine.",
-  marseille:
-    "Chez un transitaire marseillais, l'IA lit les connaissements et les documents douaniers d'une expédition. L'agent reçoit ensuite un résumé des pièces reçues, des informations manquantes et des points à contrôler avant l'envoi du dossier au client.",
-  lyon: "Dans une biotech lyonnaise, les comptes rendus d'essais sont synthétisés par l'IA, qui repère les écarts entre le protocole et les résultats observés. Les chercheurs relisent la note, corrigent les formulations et gardent la main sur toute interprétation scientifique.",
-  toulouse:
-    "Chez un sous-traitant aéronautique toulousain, une panne décrite en langage courant peut être rapprochée par l'IA de la procédure correspondante dans les manuels de maintenance. Le technicien contrôle la référence et la version du document avant d'intervenir.",
-  nice: "Un hôtel indépendant niçois fait rédiger par l'IA ses réponses multilingues aux demandes de clients, puis résume les avis de la semaine par thème. Le responsable ajuste le ton et vérifie chaque information avant publication.",
-  nantes:
-    "Pour une agence d'architecture nantaise, l'IA résume les comptes rendus de chantier et les remarques des bureaux d'études. L'architecte retrouve un relevé des points à trancher, valide les décisions et les transmet à l'équipe.",
-  montpellier:
-    "Dans une jeune entreprise montpelliéraine de santé numérique, les demandes du service client sont classées par l'IA. Un conseiller s'appuie sur une réponse proposée à partir de la base de connaissances, la relit et l'adapte avant envoi.",
-  strasbourg:
-    "Un cabinet strasbourgeois spécialisé en droit européen demande à l'IA de comparer plusieurs versions d'un texte réglementaire et de relever les passages modifiés. Le juriste vérifie les références et rédige lui-même l'avis final.",
-  bordeaux:
-    "Une maison de négoce bordelaise fait rédiger par l'IA ses fiches produits et traduire les mentions d'étiquetage pour ses marchés étrangers. Le responsable commercial relit les textes et valide les informations réglementaires.",
-  lille:
-    "Chez un distributeur lillois, l'IA enrichit les fiches de nombreuses références à partir des factures fournisseurs et des descriptions techniques. Un acheteur contrôle les attributs essentiels avant la mise en ligne du catalogue.",
-  rennes:
-    "Une PME rennaise du numérique s'appuie sur l'IA pour résumer les alertes de sécurité et préparer un compte rendu d'incident lisible par les équipes non techniques. L'ingénieur vérifie les journaux et complète l'analyse avant diffusion.",
-  toulon:
-    "Un sous-traitant de la construction navale toulonnaise fait extraire par l'IA les exigences d'un cahier des charges, puis les rapproche des procédures internes. Le responsable qualité valide la correspondance avant de lancer la production.",
-  reims:
-    "Une maison de champagne rémoise consigne avec l'IA ses observations de vignoble, formalisées en fiches par parcelle. Le vigneron retrouve ensuite l'historique d'une cuvée, relit les notes et décide des travaux à engager.",
-  "saint-etienne":
-    "Dans une PME stéphanoise de mécanique de précision, l'IA rédige les gammes de contrôle et synthétise les non-conformités relevées en atelier. L'opérateur vérifie les cotes et signe le dossier de fabrication.",
-  "le-havre":
-    "Un cabinet de courtage maritime havrais fait lire par l'IA les conditions de transport et les réserves portées sur les documents de livraison. Le gestionnaire vérifie les pièces, prépare une note de litige et engage la démarche auprès de l'assureur.",
-  villeurbanne:
-    "Une société villeurbannaise d'édition logicielle transforme avec l'IA ses tickets de support en articles de documentation et repère les questions récurrentes. L'équipe produit relit chaque fiche avant sa publication en ligne.",
-  dijon:
-    "Une entreprise agroalimentaire dijonnaise demande à l'IA de synthétiser les résultats de contrôles qualité et de préparer les fiches de traçabilité d'un lot. La responsable qualité vérifie les données avant de valider la libération du produit.",
-  angers:
-    "Un semencier angevin rédige avec l'IA les fiches descriptives de ses variétés à partir des observations de terrain et des comptes rendus d'essais. L'ingénieur vérifie les caractéristiques avant l'inscription au catalogue.",
-  nimes:
-    "Une entreprise nîmoise du bâtiment fait préparer par l'IA ses devis à partir de métrés et de descriptions de travaux, puis générer le planning prévisionnel du chantier. Le conducteur de travaux contrôle les quantités et ajuste les postes avant l'envoi.",
-  "aix-en-provence":
-    "Un bureau d'études aixois spécialisé en énergie confie à l'IA la synthèse des normes applicables et la préparation des réponses aux appels d'offres. L'ingénieur vérifie les références techniques et valide les engagements pris.",
-  "saint-denis":
-    "Une société de production installée à Saint-Denis utilise l'IA pour dépouiller les scénarios et repérer les scènes nécessitant des autorisations de tournage. La scripte relit le relevé et transmet les demandes aux équipes.",
-  "clermont-ferrand":
-    "Un industriel clermontois demande à l'IA de classer les rapports d'intervention de maintenance et de retrouver les pannes déjà traitées sur une ligne. Le technicien confirme le diagnostic sur place avant toute réparation.",
-  "le-mans":
-    "Un courtier en assurance manceau s'appuie sur l'IA pour résumer les déclarations de sinistres et préparer les courriers de suivi destinés aux clients. Le gestionnaire vérifie les pièces et valide chaque réponse avant envoi.",
-  brest:
-    "Une PME brestoise de technologies marines emploie l'IA pour résumer les rapports de campagne en mer et relever les mesures à comparer d'une mission à l'autre. L'ingénieur contrôle les séries de données avant de publier la synthèse.",
-  tours:
-    "Une agence tourangelle de tourisme réceptif compose avec l'IA des itinéraires de visite à partir des demandes de groupes et des disponibilités des guides. La responsable ajuste le programme et vérifie les horaires avant confirmation.",
-  amiens:
-    "Une PME amiénoise de la bioéconomie confie à l'IA la synthèse des études techniques et la préparation des dossiers d'appels à projets. Le responsable vérifie les sources et complète les éléments financiers avant le dépôt.",
-  annecy:
-    "Un studio d'animation annécien utilise l'IA pour résumer les points de production d'une séquence et repérer les plans dont les validations manquent. Le chef de projet relit la liste et relance les bonnes personnes avant la revue.",
-  limoges:
-    "Une manufacture de porcelaine limougeaude emploie l'IA pour rédiger les descriptifs de ses collections et retrouver l'historique d'un modèle dans ses archives. La responsable éditoriale vérifie les références avant la publication du catalogue.",
-  metz: "Un équipementier automobile messin demande à l'IA de synthétiser les retours d'atelier et de rapprocher les défauts observés des gammes de contrôle existantes. Le responsable qualité valide les actions correctives avant leur diffusion.",
-  perpignan:
-    "Une conserverie perpignanaise confie à l'IA la préparation des dossiers de traçabilité et la rédaction des fiches de contrôle d'un lot. La responsable qualité vérifie les relevés et signe la libération avant expédition.",
-  "boulogne-billancourt":
-    "Une société de production audiovisuelle de Boulogne-Billancourt utilise l'IA pour transcrire les rushes et repérer les séquences correspondant à un thème demandé. La monteuse vérifie les extraits et valide le montage final.",
-  besancon:
-    "Une PME horlogère bisontine emploie l'IA pour résumer les rapports de contrôle et préparer les dossiers de certification d'un mouvement. L'horloger vérifie les mesures et valide les pièces avant l'assemblage.",
-  rouen:
-    "Un prestataire logistique rouennais confie à l'IA la lecture des documents d'expédition et la préparation des instructions de chargement. L'exploitant vérifie les quantités et les mentions de sécurité avant le départ du camion.",
-  orleans:
-    "Un cabinet orléanais de recrutement utilise l'IA pour classer les candidatures reçues et préparer une synthèse des entretiens téléphoniques. Le consultant relit chaque profil et vérifie les informations avant de transmettre une sélection.",
-  montreuil:
-    "Un studio de jeu vidéo montreuillois emploie l'IA pour regrouper les rapports de test par fonctionnalité et repérer les bugs décrits de façon similaire. Le testeur confirme chaque anomalie avant son entrée dans le suivi.",
-  caen: "Un haras caennais confie à l'IA la rédaction des fiches de suivi de chaque cheval à partir des notes du palefrenier et des comptes rendus vétérinaires. Le responsable relit les informations et planifie les soins.",
-  argenteuil:
-    "Une entreprise argenteuillaise du second œuvre utilise l'IA pour rédiger les comptes rendus de réunion de chantier et suivre les réserves signalées par le maître d'ouvrage. Le conducteur vérifie chaque point et met à jour le planning.",
-  mulhouse:
-    "Un industriel mulhousien du textile technique demande à l'IA de résumer les résultats de tests et de préparer les fiches de conformité destinées aux clients. L'ingénieur vérifie les valeurs et valide le dossier avant livraison.",
-  nancy:
-    "Une PME industrielle nancéienne emploie l'IA pour résumer les publications techniques utiles à un nouveau procédé et préparer une note de veille pour l'équipe. L'ingénieur vérifie les sources et complète l'analyse avant diffusion.",
+import type { SecteurUsage } from "./catalogue-usages-ia";
+
+/** Affichage futur sous le bloc d'exemples. Volontairement hors du texte comparé. */
+export const MENTION_NON_EXHAUSTIF =
+  "Ces exemples ne sont pas exhaustifs : l'IA peut s'appliquer à presque tous les processus d'une entreprise.";
+
+export const EXEMPLES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>> = {
+  paris: [
+    "Dans une société parisienne de conseil, la direction abandonne ses fichiers tableur pour un écran unique qui réunit la charge des consultants et les échéances des missions ; les indicateurs sont bâtis avec vos associés, puis chacun relit les écarts.",
+    "Chez un cabinet parisien tourné vers la finance, une veille préparée avec l'IA repère les appels d'offres et les consultations qui correspondent à vos références ; un associé vérifie chaque avis avant de décider de répondre, selon la façon dont vous travaillez déjà.",
+    "Pour une entreprise de services parisienne, les contrats de mission sont résumés par l'IA, qui signale les clauses de responsabilité et les engagements de délai ; le juriste interne relit chaque point dans le document d'origine et adapte la synthèse à vos usages.",
+    "Une agence immobilière de la capitale fait rédiger par l'IA les annonces de ses biens à partir des diagnostics et des photos ; le négociateur ajuste le texte au bien et vérifie les informations avant publication, sans rien inventer sur l'état du logement.",
+  ],
+  marseille: [
+    "Dans une société marseillaise de négoce maritime, le tableau de bord des ventes remplace les fichiers tableur et rassemble les commandes, les marges et les départs prévus ; la construction suit vos familles de produits, puis le directeur commercial contrôle les écarts.",
+    "Chez un transitaire du port de Marseille, l'IA lit les connaissements et les documents douaniers d'une expédition ; l'exploitant reçoit un résumé des pièces reçues et des informations manquantes, vérifie chaque référence puis transmet le dossier au client.",
+    "Pour un prestataire touristique marseillais, les demandes de groupes sont triées et une proposition de programme est préparée à partir de vos circuits habituels ; le responsable ajuste les étapes et confirme les disponibilités avant de répondre.",
+    "Une entreprise marseillaise qui reçoit des clients étrangers fait préparer par l'IA des réponses en plusieurs langues à partir de sa base de connaissances ; un conseiller relit la traduction et corrige les termes métier avant l'envoi.",
+  ],
+  lyon: [
+    "Dans une PME lyonnaise de la santé, le CRM résume avec l'IA chaque échange avec les établissements clients ; le commercial retrouve l'historique des demandes et prépare sa visite, la fiche se construisant selon votre façon de suivre les comptes.",
+    "Chez un industriel lyonnais de la chimie, le rapprochement des relevés bancaires est préparé automatiquement chaque semaine ; le comptable vérifie les écarts signalés et valide les écritures dans votre logiciel actuel.",
+    "Pour une biotech lyonnaise, l'IA résume les recommandations et les protocoles utiles aux équipes ; le responsable scientifique vérifie les références et adapte la note aux essais en cours, sans remplacer la lecture des textes officiels.",
+    "Une société lyonnaise de services fait remplacer son fichier tableur des effectifs par un tableau de bord unique qui montre les absences, les arrivées et les compétences ; la vue est construite avec vos règles internes, puis les RH la relisent.",
+  ],
+  toulouse: [
+    "Dans un sous-traitant aéronautique toulousain, un tableau de bord unique remplace les fichiers tableur de suivi commercial ; il rassemble les commandes, les livraisons et les relances, la vue étant construite à partir de vos affaires et relue par le responsable des ventes.",
+    "Chez un équipementier toulousain, une panne décrite en langage courant est rapprochée par l'IA des procédures de maintenance déjà utilisées ; le technicien contrôle la référence et la version du document avant d'intervenir sur la ligne.",
+    "Pour une société toulousaine de services techniques, les dossiers de réponse aux appels d'offres se remplissent à partir de vos anciennes réponses ; le chargé d'affaires vérifie les engagements et adapte chaque pièce au règlement de la consultation.",
+    "Une PME toulousaine de conseil en ingénierie remplace son fichier tableur de trésorerie par un écran unique qui rapproche les encaissements et les échéances ; la construction suit votre plan de trésorerie et le dirigeant relit les alertes.",
+  ],
+  nice: [
+    "Un hôtel indépendant niçois fait préparer par l'IA ses réponses aux avis des clients, dans plusieurs langues, à partir des commentaires reçus ; le responsable ajuste le ton et vérifie chaque information avant publication.",
+    "Chez un réceptif niçois, les itinéraires de visite sont composés avec l'IA à partir des demandes de groupes et des disponibilités des guides ; la responsable adapte le programme à votre rythme et confirme les horaires avant l'envoi.",
+    "Pour une PME niçoise du numérique, les contrôles de sécurité de base sont regroupés dans une liste adaptée à votre parc ; le prestataire informatique vérifie les points ouverts et explique chaque correction.",
+    "Une société niçoise de services regroupe ses dossiers, ses échéances et la charge de l'équipe dans un écran qui remplace les tableurs ; les indicateurs sont choisis avec vous et la direction vérifie les écarts avant le point hebdomadaire.",
+  ],
+  nantes: [
+    "Dans une entreprise nantaise du bâtiment, le planning prévisionnel d'un chantier est préparé avec l'IA à partir des lots et des durées connues ; le conducteur de travaux ajuste les enchaînements selon votre organisation et valide les dates avant diffusion.",
+    "Chez un industriel nantais de l'agroalimentaire, les fiches produits sont rédigées à partir des informations techniques et des mentions obligatoires ; le responsable qualité relit les allergènes et les origines avant la mise en ligne.",
+    "Pour une PME nantaise, les factures fournisseurs sont présaisies avant le contrôle du comptable, qui vérifie les montants et les imputations dans votre logiciel ; le traitement se règle sur vos fournisseurs habituels et vos règles de validation.",
+    "Une société nantaise de distribution abandonne son tableur de stocks pour un écran qui croise les quantités en entrepôt, les commandes en cours et les seuils de réassort ; les règles de calcul reprennent vos habitudes et le responsable logistique valide les alertes.",
+  ],
+  montpellier: [
+    "Dans une entreprise montpelliéraine de santé numérique, les dossiers patients sont préparés et classés avant la consultation ; l'IA rassemble les pièces utiles, le soignant vérifie les informations et complète le dossier selon votre pratique.",
+    "Chez un éditeur montpelliérain de logiciels de santé, les réponses au support s'appuient sur une base de connaissances relue ; le conseiller vérifie la réponse proposée et l'adapte au dossier du client avant l'envoi.",
+    "Pour une PME montpelliéraine, les candidatures reçues sont classées et résumées à partir des critères de vos fiches de poste ; le responsable recrutement relit les profils et garde la décision finale.",
+    "Une jeune société montpelliéraine quitte ses tableurs de ventes pour une vue qui rapproche les abonnements, les renouvellements et les impayés ; le modèle commercial est repris tel que vous le suivez et le dirigeant relit les écarts.",
+  ],
+  strasbourg: [
+    "Dans un cabinet strasbourgeois spécialisé en droit européen, l'IA compare plusieurs versions d'un texte réglementaire et relève les passages modifiés ; le juriste vérifie les références et rédige lui-même l'avis final.",
+    "Chez une structure strasbourgeoise de soins, les plannings de consultation et les rappels sont organisés à partir des disponibilités de l'équipe ; la responsable adapte les créneaux à votre organisation et confirme les rendez-vous.",
+    "Pour une entreprise strasbourgeoise de l'agroalimentaire, les contenus destinés à l'export sont traduits et adaptés par l'IA ; le responsable commercial relit les mentions réglementaires et corrige les termes avant diffusion.",
+    "Une PME strasbourgeoise de logistique remplace son fichier tableur de planning par un écran unique qui montre les tournées, les absences et les pics d'activité ; la vue se construit avec vos contraintes et l'exploitant la relit.",
+  ],
+  bordeaux: [
+    "Dans une maison de négoce bordelaise, les mentions d'étiquetage sont vérifiées par l'IA pour les marchés étrangers ; le responsable commercial relit les appellations et les obligations propres à chaque pays avant validation, selon vos gammes.",
+    "Chez un industriel bordelais de l'aéronautique, la veille commerciale signale les consultations proches de vos savoir-faire ; le chargé d'affaires examine les critères et arbitre la réponse en fonction de la charge de l'équipe.",
+    "Pour une PME bordelaise de services, les affaires signées, les devis en cours et les échéances sont réunis dans un écran qui remplace le tableur commercial ; le cycle de vente reste le vôtre et la direction valide la lecture.",
+    "Une société bordelaise de conseil remplace son fichier tableur de trésorerie par un écran unique qui montre les encaissements attendus et les sorties prévues ; la construction reprend vos habitudes et le dirigeant vérifie les alertes.",
+  ],
+  lille: [
+    "Dans un distributeur lillois, les tournées de livraison sont préparées avec l'IA à partir des commandes et des contraintes horaires ; l'exploitant ajuste le plan selon votre organisation et vérifie les quantités avant le départ.",
+    "Chez un commerce de détail lillois, la préparation des inventaires et des réassortiments s'appuie sur les ventes et les seuils que vous avez fixés ; le responsable vérifie les écarts avant de passer les commandes.",
+    "Pour une PME lilloise du e-commerce, chaque demande client est résumée dans une fiche qui garde l'historique des échanges ; le conseiller la relit et prépare la réponse suivante selon votre façon de servir.",
+    "Une entreprise lilloise de logistique remplace son fichier tableur des effectifs par un tableau de bord unique qui montre les absences, les renforts et les compétences ; la vue est construite avec vos règles et les RH la relisent.",
+  ],
+  rennes: [
+    "Dans une PME rennaise du numérique, l'IA aide à résumer les alertes de sécurité et à préparer un compte rendu lisible par les équipes ; l'ingénieur vérifie les journaux et complète l'analyse avant diffusion.",
+    "Chez un industriel rennais de l'agroalimentaire, la traçabilité d'un lot est reconstituée à partir des relevés de production ; la responsable qualité contrôle les données puis autorise l'expédition.",
+    "Pour une société rennaise de services, un écran unique remplace le suivi tableur des contrats et montre les renouvellements à venir et les relances à faire ; les indicateurs suivent vos offres et le dirigeant contrôle la vue.",
+  ],
+  toulon: [
+    "Au sein d'un chantier naval toulonnais, les documents de transport sont préparés et contrôlés avec l'IA ; le responsable vérifie les références et les mentions de sécurité avant l'envoi du dossier.",
+    "Chez un prestataire touristique toulonnais, les avis des voyageurs sont résumés par l'IA et les réponses préparées ; le responsable relit chaque texte et l'adapte à l'expérience réellement proposée.",
+    "Pour une PME toulonnaise de services maritimes, les contrats, les escales et les échéances sont regroupés dans un tableau de bord qui remplace le tableur ; l'organisation reste la vôtre et la direction relit les points sensibles.",
+  ],
+  reims: [
+    "Dans une maison champenoise, un tableau de bord simple remplace le fichier tableur qui suit les ventes et les stocks ; la vue se construit avec vos cuvées et vos canaux, puis le dirigeant la relit chaque semaine.",
+    "Chez un exploitant rémois, la saisie des factures est préparée avant relecture du comptable ; le classement reprend vos fournisseurs et vos règles de validation, puis chaque écriture est contrôlée avant d'être enregistrée.",
+    "Pour une exploitation rémoise, les observations de parcelle et les relevés de cave nourrissent les dossiers de traçabilité ; le responsable contrôle les informations avant de confirmer la libération.",
+  ],
+  "saint-etienne": [
+    "Dans une PME stéphanoise de mécanique de précision, le plan de maintenance préventive est préparé à partir de l'historique des machines ; le responsable d'atelier ajuste les fréquences selon votre usage réel et valide les interventions.",
+    "Chez un industriel stéphanois, les rapports d'atelier servent à retrouver les pannes comparables et les solutions déjà essayées ; le technicien confirme la procédure sur la machine et complète le compte rendu.",
+    "Pour une entreprise stéphanoise de mécanique, un tableau de bord qualité remplace les fichiers tableur et rassemble les non-conformités, les contrôles et les actions ; la vue suit vos gammes et le responsable qualité la relit.",
+  ],
+  "le-havre": [
+    "Dans un cabinet de courtage maritime havrais, l'IA lit les conditions de transport et les réserves portées sur les documents de livraison ; le gestionnaire vérifie les pièces et prépare une note de litige pour l'assureur.",
+    "Chez un industriel havrais, les propositions des fournisseurs sont mises côte à côte selon vos critères de choix ; l'acheteur examine les écarts et vérifie les conditions avant de s'engager, dans le respect de votre façon de négocier.",
+    "Pour une PME havraise de logistique, les stocks portuaires sont rassemblés dans un tableau de bord qui remplace le tableur et met en évidence les rotations lentes ; le paramétrage reprend vos seuils et l'exploitant vérifie les réassorts proposés.",
+  ],
+  villeurbanne: [
+    "Dans une société villeurbannaise d'édition logicielle, les tickets de support deviennent des articles d'une base de connaissances relue ; l'équipe produit vérifie chaque fiche et l'adapte à votre produit avant publication.",
+    "Chez un organisme villeurbannais de formation, les supports de cours sont préparés à partir de vos contenus existants ; le formateur relit chaque fiche et ajuste le niveau selon le public accueilli.",
+    "Pour une PME villeurbannaise, les sessions, les salles et les formateurs sont réunis dans un écran qui remplace le tableur de planning ; l'organisation reste la vôtre et la responsable valide la vue.",
+  ],
+  dijon: [
+    "Dans une entreprise agroalimentaire dijonnaise, les contrôles d'un lot et les pièces de traçabilité sont préparés pour la libération ; la responsable qualité vérifie les résultats et valide le départ du produit.",
+    "Chez un industriel dijonnais, les écritures bancaires sont préparées pour le rapprochement, avec les écarts mis en évidence ; le comptable contrôle les lignes signalées et valide les opérations dans votre logiciel.",
+    "Pour une PME dijonnaise de la pharmacie, les contrôles, les écarts et les actions correctives sont regroupés dans un tableau de bord qui remplace le tableur ; les rubriques suivent votre système qualité et le responsable valide les fiches ouvertes.",
+  ],
+  angers: [
+    "Dans un semencier angevin, les fiches descriptives des variétés sont rédigées à partir des observations de terrain et des comptes rendus d'essais ; l'ingénieur vérifie les caractéristiques avant l'inscription au catalogue.",
+    "Chez un industriel angevin de l'agroalimentaire, les descriptions de produits partent de vos données techniques et des obligations d'étiquetage ; le responsable contrôle les allergènes et l'origine avant de publier.",
+    "Pour une PME angevine, la trésorerie quitte le tableur pour un tableau de bord qui rapproche les encaissements attendus, les échéances fournisseurs et les sorties prévues ; les règles suivent votre gestion et le dirigeant relit les alertes.",
+  ],
+  nimes: [
+    "Dans une entreprise nîmoise du bâtiment, les devis sont préparés à partir des métrés et des descriptions de travaux, puis le planning prévisionnel est proposé ; le conducteur contrôle les quantités et ajuste les postes avant l'envoi.",
+    "Pour un réceptif nîmois, chaque demande de groupe est examinée puis une esquisse de visite est proposée à partir de vos parcours ; la responsable affine le déroulé et contrôle les créneaux avant de répondre.",
+    "Pour une PME nîmoise de tourisme, les groupes, les guides et les réservations sortent du tableur pour un écran de planning ; la vue épouse votre saison et la responsable la met à jour.",
+  ],
+  "aix-en-provence": [
+    "Dans un bureau d'études aixois spécialisé en énergie, les normes applicables et vos anciens dossiers servent à préparer une trame de réponse ; l'ingénieur contrôle les références techniques et valide les engagements avant l'envoi.",
+    "Chez une école aixoise, les questions d'orientation des familles sont préparées à partir de vos formations et des parcours connus ; le responsable relit chaque réponse et l'adapte au profil de l'élève.",
+    "Pour une société aixoise de conseil, les missions, la charge des consultants et les échéances sont réunies dans un tableau de bord qui remplace le tableur ; les rubriques suivent votre activité et la direction relit la synthèse.",
+  ],
+  "saint-denis": [
+    "Dans une société francilienne de production audiovisuelle, l'assistance informatique traite les demandes courantes à partir d'une base de réponses relue ; un technicien vérifie chaque solution avant de la transmettre.",
+    "Chez un studio d'images animées, les textes destinés aux réseaux sont préparés à partir des projets en cours et des dates de sortie ; la chargée de communication ajuste le ton et valide chaque publication.",
+    "Pour une PME francilienne de production, un tableau de bord unique remplace les fichiers de suivi et réunit les tournages, les budgets engagés et les dates de livraison ; la vue suit vos projets et la production valide les chiffres.",
+  ],
+  "clermont-ferrand": [
+    "Dans un industriel clermontois, les interventions de maintenance sont classées et une panne peut être rapprochée des cas déjà traités sur la ligne ; le technicien vérifie le diagnostic sur la machine avant de réparer.",
+    "Chez une PME clermontoise, le suivi de la paie et des absences est préparé à partir des plannings et des contrats en cours ; la responsable RH vérifie les écarts et valide les éléments avant la transmission au comptable.",
+    "Pour une entreprise clermontoise de l'industrie, un écran unique remplace les fichiers qualité et montre les contrôles réalisés, les écarts et leur avancement ; la trame reprend vos référentiels et le responsable la relit.",
+  ],
+  "le-mans": [
+    "Dans une PME mancelle de l'automobile, le suivi des commandes fournisseurs et les relances sont préparés à partir de vos échéances ; l'acheteur vérifie les retards signalés et relance les bons interlocuteurs avant l'arrêt de ligne.",
+    "Chez un industriel manceau, les relevés de contrôle et la traçabilité d'un lot sont rassemblés par l'IA ; le responsable qualité vérifie les mesures et complète le dossier avant la libération.",
+    "Pour une entreprise mancelle, les effectifs et les absences sortent du tableur pour une vue unique qui montre les équipes présentes et les besoins de renfort ; la construction reprend vos règles de planning et les RH valident les écarts.",
+  ],
+  brest: [
+    "Dans une PME brestoise de technologies marines, l'hygiène informatique de base est passée en revue selon un plan simple ; le prestataire contrôle les sauvegardes, les accès et les mises à jour, puis adapte les actions à votre matériel.",
+    "Chez un armateur brestois, les documents d'expédition et les rapports de campagne sont résumés par l'IA ; l'ingénieur contrôle les références et les mesures avant de diffuser la synthèse aux équipes.",
+    "Pour une TPE brestoise de services, un écran simple remplace le tableur du quotidien et montre les chantiers ouverts, les factures à établir et les échéances ; les priorités viennent de votre organisation et le dirigeant valide la vue.",
+  ],
+  tours: [
+    "Dans une agence tourangelle de tourisme réceptif, les groupes, les guides et les réservations quittent le tableur pour un écran unique ; la vue suit votre saison et la responsable la relit.",
+    "Chez un vigneron tourangeau, chaque projet d'étiquette est confronté aux règles applicables et à vos cuvées ; le responsable contrôle les appellations et les mentions avant d'envoyer en impression.",
+    "Pour une PME tourangelle, le service client s'appuie sur une base de réponses validées par vos soins ; le conseiller contrôle la proposition et la complète selon les particularités du dossier.",
+  ],
+  amiens: [
+    "Dans une PME amiénoise de la bioéconomie, les dossiers de traçabilité et les synthèses d'études techniques sont préparés par l'IA ; le responsable vérifie les sources et complète les éléments avant le dépôt.",
+    "Chez une entreprise amiénoise, les absences et les éléments variables de paie sont rassemblés à partir des plannings ; la responsable RH contrôle les écarts et confirme les données avant de les transmettre.",
+    "Pour un industriel amiénois, un écran unique remplace le fichier de trésorerie et montre les entrées attendues, les paiements à venir et les tensions possibles ; la construction reprend vos habitudes et le dirigeant contrôle les points signalés.",
+  ],
+  annecy: [
+    "Dans une PME annécienne de mécanique de précision, les fiches d'intervention anciennes sont retrouvées à partir d'une panne décrite simplement ; le technicien contrôle la procédure proposée et l'adapte à la machine avant de toucher aux réglages.",
+    "Chez un industriel annécien, les contenus destinés aux clients étrangers sont traduits et adaptés par l'IA ; le responsable commercial relit les termes techniques et les mentions avant diffusion, selon vos marchés.",
+    "Pour une entreprise annécienne de production, les niveaux de stock sont réunis dans un tableau de bord construit avec vos seuils ; les réassorts proposés sont relus par le responsable logistique avant toute commande, afin de coller à votre rythme de fabrication.",
+  ],
+  limoges: [
+    "Dans une manufacture limougeaude, les descriptifs des collections et l'historique d'un modèle sont retrouvés dans les archives par l'IA ; la responsable éditoriale vérifie les références avant la publication du catalogue.",
+    "Chez une PME limougeaude, chaque candidature est examinée au regard de votre fiche de poste puis résumée ; le responsable parcourt les profils et choisit seul les entretiens à mener.",
+    "Pour une entreprise limougeaude de l'industrie, les ateliers, les commandes et les échéances sortent des tableurs pour une vue unique ; les indicateurs sont définis avec vos responsables et la direction valide la lecture.",
+  ],
+  metz: [
+    "Dans un équipementier automobile messin, les retours d'atelier sont synthétisés et les défauts rapprochés des gammes de contrôle par l'IA ; le responsable qualité valide les actions avant diffusion.",
+    "Chez un industriel messin, un suivi des consultations publiques repère les dossiers qui touchent vos compétences ; le chargé d'affaires contrôle les exigences et choisit de répondre selon le temps disponible.",
+    "Pour une TPE messine, les commandes, les livraisons et les échéances sont réunies dans un écran qui remplace le fichier tableur ; la construction suit vos priorités et le dirigeant vérifie la vue chaque semaine.",
+  ],
+  perpignan: [
+    "Dans une conserverie perpignanaise, les fiches de contrôle et les pièces de traçabilité d'une production sont assemblées avant expédition ; la responsable qualité relit les relevés et confirme la libération du lot.",
+    "Chez un transporteur perpignanais, les tournées et les plannings sont préparés à partir des commandes et des contraintes horaires ; l'exploitant ajuste le plan selon votre organisation et vérifie les quantités avant le départ.",
+    "Pour une PME perpignanaise de logistique, un écran unique remplace le suivi tableur des marchandises et signale les références proches de la rupture ; l'exploitant ajuste les seuils selon vos flux et contrôle les propositions de réassort.",
+  ],
+  "boulogne-billancourt": [
+    "Dans une société boulonnaise de production audiovisuelle, une équipe d'agents suit une commande de la demande à la facture ; chaque étape est préparée puis un chargé de production vérifie les éléments avant validation, selon vos projets.",
+    "Chez une PME boulonnaise, les questions informatiques du quotidien trouvent une réponse dans une base relue ; le prestataire valide la solution et l'ajuste au poste concerné.",
+    "Pour un studio boulonnais, un calendrier de publications est préparé à partir des tournages et des échéances ; la chargée de communication relit les textes et choisit les visuels avant diffusion.",
+  ],
+  besancon: [
+    "Dans une PME horlogère bisontine, les rapports de contrôle et les dossiers de certification d'un mouvement sont préparés par l'IA ; l'horloger vérifie les mesures et valide les pièces avant l'assemblage.",
+    "Chez un industriel bisontin, l'IA prépare le pointage entre les relevés bancaires et la comptabilité ; le comptable examine les différences et confirme les écritures avant clôture.",
+    "Pour une TPE bisontine de mécanique, le suivi tableur des commandes et des livraisons devient un tableau de bord unique ; les colonnes reprennent vos étapes de fabrication et le dirigeant relit les retards signalés.",
+  ],
+  rouen: [
+    "Dans un industriel rouennais, un tableau de comparaison construit avec vos critères rapproche les offres reçues ; l'acheteur relit les différences et contrôle les clauses avant de décider, selon votre pratique d'achat.",
+    "Chez un équipementier rouennais, le suivi des commandes et des délais de production est préparé à partir de vos ordres ; le responsable vérifie les échéances signalées et ajuste le planning selon votre organisation.",
+    "Dans une PME rouennaise de logistique, la gestion des stocks quitte le tableur pour une vue qui montre les quantités disponibles, les mouvements et les manques à venir ; la construction suit vos entrepôts et l'exploitant relit chaque alerte.",
+  ],
+  orleans: [
+    "Dans une exploitation orléanaise, les fiches de parcelles et les observations de terrain sont classées par l'IA ; l'exploitant vérifie les informations et planifie les travaux selon la saison et vos pratiques.",
+    "Chez une PME orléanaise, la description de l'activité est préparée pour les annuaires en ligne à partir de vos services ; le responsable relit le texte et vérifie les informations avant publication.",
+    "Pour une entreprise orléanaise, le suivi de trésorerie sort du tableur et devient une vue qui croise les encaissements clients et les sorties programmées ; le paramétrage suit vos échéances et le dirigeant vérifie les alertes.",
+  ],
+  montreuil: [
+    "Dans une société montreuilloise de jeu vidéo, les rapports de test sont regroupés et les bugs similaires rapprochés par l'IA ; le testeur confirme chaque anomalie et l'ajoute à la base de connaissances de l'équipe.",
+    "Chez un studio montreuillois, les contenus pour les réseaux sont esquissés à partir des jeux en développement et des sorties ; la chargée de communication vérifie les informations et adapte le message au public.",
+    "Pour une PME montreuilloise, un écran rassemble les équipes, les contrats et les absences à la place du fichier partagé ; les catégories sont définies avec vos responsables et les RH contrôlent les données avant diffusion.",
+  ],
+  caen: [
+    "Dans un haras caennais, les fiches de suivi de chaque cheval sont rédigées à partir des notes du palefrenier et des comptes rendus vétérinaires ; le responsable relit les informations et planifie les soins.",
+    "Chez une structure de soins caennaise, les pièces d'un dossier patient sont rassemblées avant le rendez-vous ; le soignant contrôle les informations, corrige ce qui manque et complète la fiche selon sa pratique.",
+    "Pour une PME caennaise, le suivi des effectifs quitte le tableur pour un tableau de bord qui distingue les présences, les congés et les remplacements ; la vue s'adapte à vos métiers et les RH la mettent à jour.",
+  ],
+  argenteuil: [
+    "Dans une entreprise argenteuillaise du second œuvre, les comptes rendus de réunion de chantier et les réserves sont suivis par l'IA ; le conducteur vérifie chaque point et met à jour le planning selon l'avancement réel.",
+    "Chez un artisan argenteuillais, les offres de matériaux sont comparées sur les mêmes critères à partir de vos demandes ; l'acheteur relit les écarts et vérifie les conditions avant de commander.",
+    "Pour une TPE argenteuillaise du bâtiment, les chantiers, les équipes et les livraisons sont rassemblés dans un tableau de bord qui remplace le tableur ; les priorités suivent votre terrain et le dirigeant contrôle la vue.",
+  ],
+  mulhouse: [
+    "Dans un industriel mulhousien du textile technique, les résultats de tests et les fiches de conformité sont préparés par l'IA ; l'ingénieur vérifie les valeurs et valide le dossier avant livraison.",
+    "Chez une TPE mulhousienne de mécanique, le tableur de suivi cède la place à un tableau de bord simple qui montre les commandes en cours et les livraisons attendues ; les rubriques suivent votre atelier et le dirigeant les relit.",
+    "Pour une PME mulhousienne de l'industrie, le suivi qualité quitte le tableur pour une vue qui rapproche les contrôles, les non-conformités et les actions ; les indicateurs sont choisis avec vous et le responsable vérifie les mises à jour.",
+  ],
+  nancy: [
+    "Dans une PME nancéienne de santé, les publications scientifiques utiles à un protocole sont résumées par l'IA ; le responsable vérifie les sources et complète la note avant diffusion.",
+    "Chez un centre de formation nancéien, les fiches de cours sont construites à partir de vos supports déjà utilisés ; le formateur corrige le contenu et adapte les exemples au groupe.",
+    "Pour une entreprise nancéienne de santé, les contrôles et les actions qualité sont réunis dans un tableau de bord construit avec vos référentiels ; le responsable relit les écarts avant de valider la synthèse destinée aux équipes.",
+  ],
+  grenoble: [
+    "Dans une entreprise de microélectronique alpine, l'IA rapproche un symptôme observé des incidents déjà documentés sur les équipements ; le technicien valide la piste et vérifie la version du manuel avant d'intervenir.",
+    "Chez une PME de logiciels alpins, les points de sécurité essentiels sont suivis sur une liste construite avec vous ; le prestataire vérifie les accès et les sauvegardes, puis ajuste la procédure au parc existant.",
+    "Pour une société alpine de conseil technique, un écran remplace les tableurs et montre les missions en cours, le temps engagé et les prochaines échéances ; la construction reprend vos indicateurs et la direction contrôle les écarts.",
+  ],
+};
+
+export const USAGES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>> = {
+  paris: ["tableau-bord-activite", "com-appels-offres-veille", "jur-contrats", "met-immo-annonces"],
+  marseille: [
+    "tableau-bord-ventes",
+    "log-documents-expedition",
+    "met-tour-groupes",
+    "sc-multilingue",
+  ],
+  lyon: ["com-crm", "cpt-rapprochement", "met-sante-protocoles", "tableau-bord-effectifs"],
+  toulouse: [
+    "tableau-bord-ventes",
+    "met-ind-pannes",
+    "com-appels-offres-dossier",
+    "tableau-bord-tresorerie",
+  ],
+  nice: ["met-res-avis", "met-tour-programmes", "dsi-securite", "tableau-bord-activite"],
+  nantes: ["met-bat-planning", "mkt-fiches-produits", "cpt-preasaisie", "tableau-bord-stocks"],
+  montpellier: ["met-sante-dossiers", "sc-base", "rh-tri-candidatures", "tableau-bord-ventes"],
+  strasbourg: ["jur-veille", "met-sante-plannings", "mkt-export", "tableau-bord-planning"],
+  bordeaux: [
+    "met-agri-etiquettes",
+    "com-appels-offres-veille",
+    "tableau-bord-ventes",
+    "tableau-bord-tresorerie",
+  ],
+  lille: ["log-tournees", "met-com-inventaire", "com-crm", "tableau-bord-effectifs"],
+  rennes: ["dsi-securite", "met-agri-tracabilite", "tableau-bord-ventes"],
+  toulon: ["met-tra-documents", "met-tour-avis", "tableau-bord-ventes"],
+  reims: ["tableau-bord-simple", "cpt-preasaisie", "met-agri-tracabilite"],
+  "saint-etienne": ["prod-maintenance", "met-ind-pannes", "tableau-bord-qualite"],
+  "le-havre": ["met-tra-documents", "ach-comparaison", "tableau-bord-stocks"],
+  villeurbanne: ["dsi-base-connaissances", "for-supports", "tableau-bord-planning"],
+  dijon: ["met-agri-tracabilite", "cpt-rapprochement", "tableau-bord-qualite"],
+  angers: ["met-agri-parcelles", "mkt-fiches-produits", "tableau-bord-tresorerie"],
+  nimes: ["met-bat-devis", "met-tour-groupes", "tableau-bord-planning"],
+  "aix-en-provence": ["com-appels-offres-dossier", "met-edu-orientation", "tableau-bord-activite"],
+  "saint-denis": ["dsi-assistance", "mkt-reseaux", "tableau-bord-activite"],
+  "clermont-ferrand": ["met-ind-pannes", "rh-paie-absences", "tableau-bord-qualite"],
+  "le-mans": ["ach-commandes", "met-ind-controle", "tableau-bord-effectifs"],
+  brest: ["dsi-securite", "log-documents-expedition", "tableau-bord-simple"],
+  tours: ["tableau-bord-simple", "met-agri-etiquettes", "sc-base"],
+  amiens: ["met-agri-tracabilite", "rh-paie-absences", "tableau-bord-tresorerie"],
+  annecy: ["met-ind-pannes", "mkt-export", "tableau-bord-stocks"],
+  limoges: ["met-art-realisations", "rh-tri-candidatures", "tableau-bord-activite"],
+  metz: ["met-ind-pannes", "com-appels-offres-veille", "tableau-bord-simple"],
+  perpignan: ["met-agri-tracabilite", "met-tra-tournees", "tableau-bord-stocks"],
+  "boulogne-billancourt": ["agents-commande-facture", "dsi-assistance", "mkt-reseaux"],
+  besancon: ["met-ind-controle", "cpt-rapprochement", "tableau-bord-simple"],
+  rouen: ["ach-comparaison", "met-ind-commandes", "tableau-bord-stocks"],
+  orleans: ["met-agri-parcelles", "mkt-annuaires", "tableau-bord-tresorerie"],
+  montreuil: ["dsi-base-connaissances", "mkt-reseaux", "tableau-bord-effectifs"],
+  caen: ["met-agri-elevage", "met-sante-dossiers", "tableau-bord-effectifs"],
+  argenteuil: ["met-bat-chantier", "ach-comparaison", "tableau-bord-planning"],
+  mulhouse: ["met-ind-controle", "tableau-bord-simple", "tableau-bord-qualite"],
+  nancy: ["met-sante-protocoles", "for-supports", "tableau-bord-qualite"],
+  grenoble: ["met-ind-pannes", "dsi-securite", "tableau-bord-activite"],
+};
+
+/** Secteurs réels retenus pour chaque ville, dans le vocabulaire du catalogue. */
+export const SECTEURS_VILLES: Readonly<Record<string, ReadonlyArray<SecteurUsage>>> = {
+  paris: [
+    "services-aux-entreprises",
+    "conseil",
+    "banque-finance",
+    "it-numerique",
+    "mode-luxe",
+    "immobilier",
+    "juridique",
+    "communication-medias",
+    "administration-publique",
+  ],
+  marseille: ["maritime-portuaire", "logistique", "transport", "sante", "biotech", "tourisme"],
+  lyon: [
+    "chimie",
+    "pharmacie",
+    "sante",
+    "biotech",
+    "banque-finance",
+    "assurance",
+    "juridique",
+    "tourisme",
+    "it-numerique",
+  ],
+  toulouse: ["aeronautique", "defense", "it-numerique", "agroalimentaire", "construction-batiment"],
+  nice: ["tourisme", "hotellerie-restauration", "it-numerique", "sante", "biotech", "immobilier"],
+  nantes: [
+    "aeronautique",
+    "agroalimentaire",
+    "it-numerique",
+    "construction-batiment",
+    "logistique",
+  ],
+  montpellier: ["sante", "biotech", "it-numerique", "agroalimentaire", "formation-enseignement"],
+  strasbourg: [
+    "sante",
+    "biotech",
+    "pharmacie",
+    "agroalimentaire",
+    "administration-publique",
+    "it-numerique",
+    "communication-medias",
+  ],
+  bordeaux: ["viticulture", "aeronautique", "defense", "it-numerique", "commerce-detail"],
+  lille: ["commerce-detail", "e-commerce", "logistique", "transport", "it-numerique"],
+  rennes: [
+    "it-numerique",
+    "automobile",
+    "agroalimentaire",
+    "cybersecurite",
+    "communication-medias",
+  ],
+  toulon: ["maritime-portuaire", "defense", "tourisme", "hotellerie-restauration"],
+  reims: ["viticulture", "agroalimentaire", "logistique"],
+  "saint-etienne": [
+    "industrie-manufacturiere",
+    "mecanique-precision",
+    "arts-creatif-design",
+    "textile",
+    "sante",
+  ],
+  "le-havre": [
+    "maritime-portuaire",
+    "logistique",
+    "industrie-manufacturiere",
+    "energie",
+    "environnement",
+  ],
+  villeurbanne: [
+    "it-numerique",
+    "logiciel-edition",
+    "chimie",
+    "pharmacie",
+    "formation-enseignement",
+    "recherche",
+  ],
+  dijon: ["viticulture", "agroalimentaire", "pharmacie", "chimie", "sante"],
+  angers: ["agroalimentaire", "industrie-manufacturiere", "it-numerique", "agriculture-elevage"],
+  nimes: [
+    "tourisme",
+    "agroalimentaire",
+    "industrie-manufacturiere",
+    "construction-batiment",
+    "viticulture",
+  ],
+  "aix-en-provence": [
+    "aeronautique",
+    "defense",
+    "energie",
+    "environnement",
+    "formation-enseignement",
+    "recherche",
+    "agroalimentaire",
+    "tourisme",
+  ],
+  "saint-denis": [
+    "audiovisuel",
+    "communication-medias",
+    "it-numerique",
+    "logistique",
+    "construction-batiment",
+    "commerce-detail",
+  ],
+  "clermont-ferrand": [
+    "automobile",
+    "industrie-manufacturiere",
+    "agroalimentaire",
+    "sante",
+    "formation-enseignement",
+    "recherche",
+  ],
+  "le-mans": [
+    "automobile",
+    "assurance",
+    "agroalimentaire",
+    "industrie-manufacturiere",
+    "formation-enseignement",
+  ],
+  brest: [
+    "maritime-portuaire",
+    "defense",
+    "cybersecurite",
+    "it-numerique",
+    "formation-enseignement",
+    "recherche",
+  ],
+  tours: [
+    "industrie-manufacturiere",
+    "energie",
+    "environnement",
+    "viticulture",
+    "agroalimentaire",
+    "sante",
+    "pharmacie",
+  ],
+  amiens: [
+    "industrie-manufacturiere",
+    "automobile",
+    "sante",
+    "biotech",
+    "bioeconomie",
+    "agriculture-elevage",
+    "formation-enseignement",
+  ],
+  annecy: [
+    "mecanique-precision",
+    "industrie-manufacturiere",
+    "arts-creatif-design",
+    "agroalimentaire",
+    "tourisme",
+    "hotellerie-restauration",
+  ],
+  limoges: [
+    "industrie-manufacturiere",
+    "agroalimentaire",
+    "arts-creatif-design",
+    "porcelaine-ceramique",
+    "sante",
+    "formation-enseignement",
+  ],
+  metz: [
+    "automobile",
+    "industrie-manufacturiere",
+    "it-numerique",
+    "formation-enseignement",
+    "logistique",
+  ],
+  perpignan: [
+    "agroalimentaire",
+    "logistique",
+    "transport",
+    "energie",
+    "environnement",
+    "viticulture",
+    "tourisme",
+  ],
+  "boulogne-billancourt": [
+    "audiovisuel",
+    "communication-medias",
+    "automobile",
+    "banque-finance",
+    "it-numerique",
+  ],
+  besancon: [
+    "mecanique-precision",
+    "horlogerie",
+    "sante",
+    "biotech",
+    "agroalimentaire",
+    "formation-enseignement",
+    "industrie-manufacturiere",
+  ],
+  rouen: [
+    "automobile",
+    "chimie",
+    "pharmacie",
+    "logistique",
+    "maritime-portuaire",
+    "industrie-manufacturiere",
+  ],
+  orleans: [
+    "pharmacie",
+    "chimie",
+    "agriculture-elevage",
+    "agroalimentaire",
+    "logistique",
+    "formation-enseignement",
+    "environnement",
+  ],
+  montreuil: [
+    "arts-creatif-design",
+    "jeu-video",
+    "audiovisuel",
+    "it-numerique",
+    "banque-finance",
+    "commerce-detail",
+  ],
+  caen: [
+    "automobile",
+    "agriculture-elevage",
+    "agroalimentaire",
+    "sante",
+    "formation-enseignement",
+    "recherche",
+  ],
+  argenteuil: [
+    "construction-batiment",
+    "automobile",
+    "industrie-manufacturiere",
+    "it-numerique",
+    "logistique",
+    "commerce-detail",
+  ],
+  mulhouse: [
+    "automobile",
+    "industrie-manufacturiere",
+    "chimie",
+    "pharmacie",
+    "textile",
+    "formation-enseignement",
+  ],
+  nancy: [
+    "sante",
+    "biotech",
+    "industrie-manufacturiere",
+    "agroalimentaire",
+    "formation-enseignement",
+    "recherche",
+    "administration-publique",
+  ],
+  grenoble: [
+    "it-numerique",
+    "logiciel-edition",
+    "mecanique-precision",
+    "industrie-manufacturiere",
+    "energie",
+    "environnement",
+    "formation-enseignement",
+    "recherche",
+    "tourisme",
+  ],
 };
