@@ -19,7 +19,6 @@ export const VILLES_PUBLIABLES_CAP: ReadonlyArray<string> = [
   "caen",
   "clermont-ferrand",
   "dijon",
-  "grenoble",
   "le-havre",
   "le-mans",
   "lille",

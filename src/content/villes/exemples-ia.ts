@@ -224,11 +224,6 @@ export const EXEMPLES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>>
     "Un centre de santé nancéien organise la veille sur les recommandations et les protocoles avec l'IA, et le médecin référent confirme ce qui change la pratique.",
     "Une jeune entreprise nancéienne de biotechnologie classe ses documents pour les retrouver plus facilement, et la responsable administrative contrôle les dossiers sensibles.",
   ],
-  grenoble: [
-    "Un éditeur isérois de logiciels répond à ses clients à partir d'une base de connaissances relue, et un conseiller adapte la réponse avant de l'envoyer.",
-    "Un atelier isérois de mécanique de précision synthétise les résultats de ses contrôles, et le responsable qualité décide des réglages à revoir.",
-    "Un bureau isérois d'études du secteur de l'énergie prépare des notes d'aide à la décision, et son dirigeant tranche après les avoir discutées avec ses équipes.",
-  ],
 };
 
 export const USAGES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>> = {
@@ -276,7 +271,6 @@ export const USAGES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>> =
   argenteuil: ["agents-chantier", "met-com-inventaire", "sc-reponses"],
   mulhouse: ["met-ind-commandes", "prod-ordres", "for-tutorat"],
   nancy: ["met-edu-orientation", "met-sante-protocoles", "adm-classement"],
-  grenoble: ["sc-base", "prod-controle", "dir-note-decision"],
 };
 
 /** Secteurs réels retenus pour chaque ville, dans le vocabulaire du catalogue. */
@@ -529,16 +523,5 @@ export const SECTEURS_VILLES: Readonly<Record<string, ReadonlyArray<SecteurUsage
     "formation-enseignement",
     "recherche",
     "administration-publique",
-  ],
-  grenoble: [
-    "it-numerique",
-    "logiciel-edition",
-    "mecanique-precision",
-    "industrie-manufacturiere",
-    "energie",
-    "environnement",
-    "formation-enseignement",
-    "recherche",
-    "tourisme",
   ],
 };

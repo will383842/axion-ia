@@ -63,9 +63,6 @@ const SLUGS = [
   "nancy",
 ] as const;
 
-/** Grenoble figure dans les données (la porte compare toutes les villes) mais pas dans le lot. */
-const SLUGS_DATA = [...SLUGS, "grenoble"] as const;
-
 /** Les dix plus grandes villes du lot : quatre usages au lieu de trois. */
 const GRANDES = new Set<string>([
   "paris",
@@ -131,13 +128,13 @@ const ouverture = (t: string): string => normaliser(t).slice(0, 4).join(" ");
 const usageParId = new Map(CATALOGUE_USAGES_IA.map((u) => [u.id, u] as const));
 
 describe("exemples d'usage de l'IA par ville", () => {
-  it("couvre les 39 slugs du lot pilote et Grenoble dans les données", () => {
-    expect(Object.keys(EXEMPLES_IA_VILLES).sort()).toEqual([...SLUGS_DATA].sort());
+  it("couvre les 39 slugs du lot pilote", () => {
+    expect(Object.keys(EXEMPLES_IA_VILLES).sort()).toEqual([...SLUGS].sort());
   });
 
   it("chaque slug existe dans le catalogue des villes", () => {
     const connus = new Set(VILLES.map((v) => v.slug));
-    for (const slug of SLUGS_DATA) expect(connus.has(slug), slug).toBe(true);
+    for (const slug of SLUGS) expect(connus.has(slug), slug).toBe(true);
   });
 
   it("la porte de qualité conserve son seuil de similarité entre villes", () => {
@@ -145,7 +142,7 @@ describe("exemples d'usage de l'IA par ville", () => {
   });
 
   it("chaque ville a trois usages, ou quatre pour les dix plus grandes", () => {
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       const attendu = GRANDES.has(slug) ? 4 : 3;
       expect(EXEMPLES_IA_VILLES[slug]!.length, slug).toBe(attendu);
       expect(USAGES_IA_VILLES[slug]!.length, slug).toBe(attendu);
@@ -153,7 +150,7 @@ describe("exemples d'usage de l'IA par ville", () => {
   });
 
   it("chaque phrase fait de 20 à 45 mots", () => {
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       for (const [i, texte] of EXEMPLES_IA_VILLES[slug]!.entries()) {
         const n = nbMots(texte);
         expect(n, `${slug}[${i}] : ${n} mots`).toBeGreaterThanOrEqual(MOTS_MIN);
@@ -163,7 +160,7 @@ describe("exemples d'usage de l'IA par ville", () => {
   });
 
   it("chaque phrase est une phrase unique", () => {
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       for (const [i, texte] of EXEMPLES_IA_VILLES[slug]!.entries()) {
         expect(phrases(texte).length, `${slug}[${i}]`).toBe(1);
       }
@@ -171,7 +168,7 @@ describe("exemples d'usage de l'IA par ville", () => {
   });
 
   it("aucun mot interdit ni jargon dans les exemples", () => {
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       for (const texte of EXEMPLES_IA_VILLES[slug]!) {
         for (const motif of [...MOTS_INTERDITS, ...JARGON]) {
           expect(motif.test(texte), `${slug} : ${String(motif)}`).toBe(false);
@@ -182,7 +179,7 @@ describe("exemples d'usage de l'IA par ville", () => {
 
   it("aucun début de phrase de quatre mots n'est répété dans le fichier", () => {
     const vues = new Map<string, string>();
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       for (const texte of EXEMPLES_IA_VILLES[slug]!) {
         const cle = ouverture(texte);
         expect(vues.has(cle), `${slug} reprend « ${cle} » de ${vues.get(cle)}`).toBe(false);
@@ -193,7 +190,7 @@ describe("exemples d'usage de l'IA par ville", () => {
 
   it("aucune phrase entière n'est réutilisée d'une ville à l'autre", () => {
     const vues = new Map<string, string>();
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       for (const phrase of EXEMPLES_IA_VILLES[slug]!) {
         const cle = phrase.toLowerCase().replace(/\s+/g, " ");
         expect(vues.has(cle), `${slug} reprend une phrase de ${vues.get(cle)}`).toBe(false);
@@ -203,13 +200,13 @@ describe("exemples d'usage de l'IA par ville", () => {
   });
 
   it("deux villes ne se ressemblent pas au-delà du seuil resserré (5-grammes)", () => {
-    for (let i = 0; i < SLUGS_DATA.length; i++) {
-      for (let j = i + 1; j < SLUGS_DATA.length; j++) {
+    for (let i = 0; i < SLUGS.length; i++) {
+      for (let j = i + 1; j < SLUGS.length; j++) {
         const s = similariteEntreVilles(
-          { nom: "", texte: EXEMPLES_IA_VILLES[SLUGS_DATA[i]!]!.join(" ") },
-          { nom: "", texte: EXEMPLES_IA_VILLES[SLUGS_DATA[j]!]!.join(" ") },
+          { nom: "", texte: EXEMPLES_IA_VILLES[SLUGS[i]!]!.join(" ") },
+          { nom: "", texte: EXEMPLES_IA_VILLES[SLUGS[j]!]!.join(" ") },
         );
-        expect(s, `${SLUGS_DATA[i]} / ${SLUGS_DATA[j]} : ${s.toFixed(3)}`).toBeLessThanOrEqual(
+        expect(s, `${SLUGS[i]} / ${SLUGS[j]} : ${s.toFixed(3)}`).toBeLessThanOrEqual(
           0.15,
         );
       }
@@ -218,7 +215,7 @@ describe("exemples d'usage de l'IA par ville", () => {
 
   // ─── Diversité des usages ───────────────────────────────────────────────
   it("chaque identifiant d'usage existe dans le catalogue", () => {
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       for (const id of USAGES_IA_VILLES[slug]!) {
         expect(usageParId.has(id), `${slug} : ${id}`).toBe(true);
       }
@@ -226,7 +223,7 @@ describe("exemples d'usage de l'IA par ville", () => {
   });
 
   it("chaque ville a au moins trois identifiants et trois fonctions différentes", () => {
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       const ids = USAGES_IA_VILLES[slug]!;
       expect(new Set(ids).size, slug).toBeGreaterThanOrEqual(3);
       const fonctions = new Set(ids.map((id) => usageParId.get(id)!.fonction));
@@ -236,7 +233,7 @@ describe("exemples d'usage de l'IA par ville", () => {
 
   it("aucun usage ne sert plus de quatre villes du lot", () => {
     const compte = new Map<string, string[]>();
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       for (const id of USAGES_IA_VILLES[slug]!) {
         const villes = compte.get(id) ?? [];
         villes.push(slug);
@@ -251,17 +248,17 @@ describe("exemples d'usage de l'IA par ville", () => {
   });
 
   it("au plus une ville sur quatre propose un tableau de bord ou une équipe d'agents", () => {
-    const avec = SLUGS_DATA.filter((slug) =>
+    const avec = SLUGS.filter((slug) =>
       USAGES_IA_VILLES[slug]!.some(
         (id) => id.startsWith("tableau-bord-") || id.startsWith("agents-"),
       ),
     );
-    expect(avec.length, avec.join(", ")).toBeLessThanOrEqual(Math.floor(SLUGS_DATA.length / 4));
+    expect(avec.length, avec.join(", ")).toBeLessThanOrEqual(Math.floor(SLUGS.length / 4));
   });
 
   it("aucun squelette de fin de phrase (après « ; ») n'est répété plus de trois fois", () => {
     const fins = new Map<string, number>();
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       for (const texte of EXEMPLES_IA_VILLES[slug]!) {
         const reste = texte.split(";").slice(1).join(";").trim();
         if (!reste) continue;
@@ -273,12 +270,12 @@ describe("exemples d'usage de l'IA par ville", () => {
   });
 
   it("« remplace le tableur » apparaît au plus trois fois au total", () => {
-    const tous = SLUGS_DATA.flatMap((slug) => EXEMPLES_IA_VILLES[slug]!).join(" ");
+    const tous = SLUGS.flatMap((slug) => EXEMPLES_IA_VILLES[slug]!).join(" ");
     expect((tous.match(/remplace le tableur/gi) ?? []).length).toBeLessThanOrEqual(3);
   });
 
   it("aucune formule de gain implicite (« plus vite », « réduit », « moins de »)", () => {
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       for (const texte of EXEMPLES_IA_VILLES[slug]!) {
         expect(texte, slug).not.toMatch(/plus vite|réduit|moins de/i);
       }
@@ -286,7 +283,7 @@ describe("exemples d'usage de l'IA par ville", () => {
   });
 
   it("au plus quatre phrases commencent par « Pour une PME » ou « Chez un industriel »", () => {
-    const n = SLUGS_DATA.flatMap((slug) => EXEMPLES_IA_VILLES[slug]!).filter((t) =>
+    const n = SLUGS.flatMap((slug) => EXEMPLES_IA_VILLES[slug]!).filter((t) =>
       /^(Pour une PME|Chez un industriel)/.test(t),
     ).length;
     expect(n).toBeLessThanOrEqual(4);
@@ -294,13 +291,13 @@ describe("exemples d'usage de l'IA par ville", () => {
 
   it("les usages génériques (sécurité informatique, pannes) servent au plus deux villes", () => {
     for (const id of ["dsi-securite", "met-ind-pannes"]) {
-      const villes = SLUGS_DATA.filter((slug) => USAGES_IA_VILLES[slug]!.includes(id));
+      const villes = SLUGS.filter((slug) => USAGES_IA_VILLES[slug]!.includes(id));
       expect(villes.length, `${id} : ${villes.join(", ")}`).toBeLessThanOrEqual(2);
     }
   });
 
   it("chaque ville parle à des TPE et à des PME", () => {
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       const cibles = USAGES_IA_VILLES[slug]!.map((id) => usageParId.get(id)!.cibles);
       expect(
         cibles.some((c) => c === "TPE" || c === "TPE+PME"),
@@ -314,7 +311,7 @@ describe("exemples d'usage de l'IA par ville", () => {
   });
 
   it("chaque usage choisi correspond aux secteurs réels de la ville", () => {
-    for (const slug of SLUGS_DATA) {
+    for (const slug of SLUGS) {
       const secteursVille = new Set(SECTEURS_VILLES[slug]!);
       for (const id of USAGES_IA_VILLES[slug]!) {
         const usage = usageParId.get(id)!;
@@ -363,7 +360,7 @@ describe("exemples d'usage de l'IA par ville", () => {
   });
 
   it("propage l'exemple jusqu'au verdict de la porte de qualité", () => {
-    const pilotes = new Set(["paris", "lille", "marseille", "lyon", "grenoble"]);
+    const pilotes = new Set(["paris", "lille", "marseille", "lyon"]);
     const lignes = rapportVilles().filter((l) => pilotes.has(l.slug));
     expect(lignes).toHaveLength(pilotes.size);
     for (const ligne of lignes) {
