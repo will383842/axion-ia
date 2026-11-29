@@ -106,7 +106,7 @@ const JARGON: ReadonlyArray<RegExp> = [/\bLLM\b/i, /\bRAG\b/i, /pipeline/i, /wor
 
 const MOTS_MIN = 20;
 const MOTS_MAX = 45;
-const USAGES_MAX_PAR_VILLE = 6;
+const USAGES_MAX_PAR_VILLE = 4;
 
 const nbMots = (t: string): number => t.trim().split(/\s+/).filter(Boolean).length;
 
@@ -234,7 +234,7 @@ describe("exemples d'usage de l'IA par ville", () => {
     }
   });
 
-  it("chaque usage ne sert au plus que six villes du lot", () => {
+  it("aucun usage ne sert plus de quatre villes du lot", () => {
     const compte = new Map<string, string[]>();
     for (const slug of SLUGS_DATA) {
       for (const id of USAGES_IA_VILLES[slug]!) {
@@ -250,12 +250,52 @@ describe("exemples d'usage de l'IA par ville", () => {
     }
   });
 
-  it("chaque ville contient un tableau de bord ou une équipe d'agents", () => {
-    for (const slug of SLUGS_DATA) {
-      const aDashboard = USAGES_IA_VILLES[slug]!.some(
+  it("au plus une ville sur quatre propose un tableau de bord ou une équipe d'agents", () => {
+    const avec = SLUGS_DATA.filter((slug) =>
+      USAGES_IA_VILLES[slug]!.some(
         (id) => id.startsWith("tableau-bord-") || id.startsWith("agents-"),
-      );
-      expect(aDashboard, slug).toBe(true);
+      ),
+    );
+    expect(avec.length, avec.join(", ")).toBeLessThanOrEqual(Math.floor(SLUGS_DATA.length / 4));
+  });
+
+  it("aucun squelette de fin de phrase (après « ; ») n'est répété plus de trois fois", () => {
+    const fins = new Map<string, number>();
+    for (const slug of SLUGS_DATA) {
+      for (const texte of EXEMPLES_IA_VILLES[slug]!) {
+        const reste = texte.split(";").slice(1).join(";").trim();
+        if (!reste) continue;
+        const cle = normaliser(reste).join(" ");
+        fins.set(cle, (fins.get(cle) ?? 0) + 1);
+      }
+    }
+    for (const [cle, n] of fins) expect(n, cle).toBeLessThanOrEqual(3);
+  });
+
+  it("« remplace le tableur » apparaît au plus trois fois au total", () => {
+    const tous = SLUGS_DATA.flatMap((slug) => EXEMPLES_IA_VILLES[slug]!).join(" ");
+    expect((tous.match(/remplace le tableur/gi) ?? []).length).toBeLessThanOrEqual(3);
+  });
+
+  it("aucune formule de gain implicite (« plus vite », « réduit », « moins de »)", () => {
+    for (const slug of SLUGS_DATA) {
+      for (const texte of EXEMPLES_IA_VILLES[slug]!) {
+        expect(texte, slug).not.toMatch(/plus vite|réduit|moins de/i);
+      }
+    }
+  });
+
+  it("au plus quatre phrases commencent par « Pour une PME » ou « Chez un industriel »", () => {
+    const n = SLUGS_DATA.flatMap((slug) => EXEMPLES_IA_VILLES[slug]!).filter((t) =>
+      /^(Pour une PME|Chez un industriel)/.test(t),
+    ).length;
+    expect(n).toBeLessThanOrEqual(4);
+  });
+
+  it("les usages génériques (sécurité informatique, pannes) servent au plus deux villes", () => {
+    for (const id of ["dsi-securite", "met-ind-pannes"]) {
+      const villes = SLUGS_DATA.filter((slug) => USAGES_IA_VILLES[slug]!.includes(id));
+      expect(villes.length, `${id} : ${villes.join(", ")}`).toBeLessThanOrEqual(2);
     }
   });
 
