@@ -210,7 +210,7 @@ export const EXEMPLES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>>
     "Un fournisseur caennais de l'automobile prépare des relances de prospects datées, et le commercial choisit quand et comment reprendre contact.",
   ],
   argenteuil: [
-    "Dans une entreprise du bâtiment d'Argenteuil, une équipe d'agents suit un chantier de l'ouverture à la clôture, et le conducteur de travaux tranche chaque désaccord entre les pièces.",
+    "Une société argenteuillaise de rénovation consigne les réserves relevées à la réception d'un chantier avec l'IA, qui prépare le compte rendu, et le conducteur de travaux vérifie chaque point avant l'envoi.",
     "Un commerce argenteuillais prépare ses inventaires et ses réassortiments avec l'IA, et le gérant compte à la main les références sensibles.",
     "Un garage argenteuillais rédige ses réponses aux demandes courantes de clients avec l'IA, que la réceptionniste relit avant de les envoyer.",
   ],
@@ -268,7 +268,7 @@ export const USAGES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>> =
   orleans: ["qua-non-conformites", "met-agri-elevage", "log-inventaire"],
   montreuil: ["mkt-reseaux", "met-com-fiches", "com-suivi"],
   caen: ["met-agri-tracabilite", "met-sante-comptes-rendus", "com-relances"],
-  argenteuil: ["agents-chantier", "met-com-inventaire", "sc-reponses"],
+  argenteuil: ["met-bat-chantier", "met-com-inventaire", "sc-reponses"],
   mulhouse: ["met-ind-commandes", "prod-ordres", "for-tutorat"],
   nancy: ["met-edu-orientation", "met-sante-protocoles", "adm-classement"],
 };
