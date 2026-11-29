@@ -136,5 +136,47 @@ describe("analyserArticleCas", () => {
       const html = `<h2>Effet</h2><p>On a gagné 20 % de temps, voir <a href="https://www.axion-ia.com/blog/x">notre article</a>.</p>`;
       expect(sans(html)).toMatch(/Résultat chiffré/);
     });
+
+    it("« a économisé 12 000 € » sans source est refusé (verbe accentué)", () => {
+      const html = `<h2>Effet</h2><p>Le service a économisé 12 000 € sur l'année.</p>`;
+      expect(sans(html)).toMatch(/Résultat chiffré/);
+    });
+
+    it("deux sections Sources : toutes deux sont des pieds de page", () => {
+      const html = `<h2>Cadre</h2><p>Texte sans aucun lien.</p>
+<h2>Sources</h2><ul><li><a href="https://www.insee.fr/a">INSEE</a></li><li><a href="https://www.cnil.fr/b">CNIL</a></li></ul>
+<h2>Sources</h2><ul><li><a href="https://www.dares.travail-emploi.gouv.fr/c">DARES</a></li><li><a href="https://www.bpifrance.fr/d">Bpifrance</a></li></ul>`;
+      const r = sans(html);
+      expect(r).toMatch(/Sources de pied de page/);
+      expect(r).toMatch(/Moins de 4 sources réelles citées dans le texte \(0\)/);
+    });
+
+    it("étiquette d'hôte cherchée comme mot entier (« insee » dans « inseeable »)", () => {
+      const html = `<h2>Cadre</h2><p>Ce mot inseeable ne cite rien.</p>
+<h2>Sources</h2><ul><li><a href="https://www.insee.fr/a">Une page</a></li></ul>`;
+      expect(sans(html)).toMatch(/Sources de pied de page/);
+    });
+
+    it("étiquette d'hôte citée comme mot entier : source comptée", () => {
+      const html = `<h2>Cadre</h2><p>Selon l'INSEE, la part augmente.</p>
+<h2>Sources</h2><ul><li><a href="https://www.insee.fr/a">Une page</a></li></ul>`;
+      expect(sans(html)).not.toMatch(/Sources de pied de page/);
+    });
+
+    it("noms génériques (data, economie, service-public, entreprendre) ne comptent pas comme citation", () => {
+      const html = `<h2>Cadre</h2><p>Les data et l'economie, avec le service-public pour entreprendre.</p>
+<h2>Sources</h2><ul><li><a href="https://www.data.gouv.fr/a">Une page</a></li><li><a href="https://www.economie.gouv.fr/b">Une page</a></li><li><a href="https://www.service-public.fr/c">Une page</a></li><li><a href="https://entreprendre.service-public.fr/d">Une page</a></li></ul>`;
+      expect(sans(html)).toMatch(/Sources de pied de page/);
+    });
+
+    it("un lien vers un sous-domaine d'axion-ia.com ne vaut pas source", () => {
+      const html = `<h2>Effet</h2><p>On a gagné 20 % de temps, voir <a href="https://blog.axion-ia.com/x">notre article</a>.</p>`;
+      expect(sans(html)).toMatch(/Résultat chiffré/);
+    });
+
+    it("blockquote avec lien vers axion-ia.com (sous-domaine compris) : reste un témoignage inventé", () => {
+      const html = `<blockquote>Cela a changé notre façon de travailler — le directeur <a href="https://app.axion-ia.com/x">lien</a></blockquote>`;
+      expect(sans(html)).toMatch(/Témoignage inventé/);
+    });
   });
 });

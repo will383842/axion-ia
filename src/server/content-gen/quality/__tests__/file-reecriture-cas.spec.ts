@@ -36,7 +36,7 @@ const cas = (id: string, html: string, essais = 0): CasPublie => ({
 function deps(over: Partial<DependancesFileCas> = {}): DependancesFileCas {
   return {
     env: { CAS_REECRITURE_ACTIVE: "true" },
-    faitesAujourdhui: async () => 0,
+    reserverQuota: async () => 1,
     coutAujourdhuiUsd: async () => 0,
     candidats: async () => [cas("a", MAUVAIS)],
     noter: vi.fn(async () => {}),
@@ -74,7 +74,7 @@ describe("executerFileReecritureCas", () => {
   });
 
   it("une par jour : quota atteint, aucun appel", async () => {
-    const d = deps({ faitesAujourdhui: async () => 1 });
+    const d = deps({ reserverQuota: async () => 2 });
     expect((await executerFileReecritureCas(d)).statut).toBe("quota");
     expect(d.reecrire).not.toHaveBeenCalled();
   });
@@ -109,5 +109,50 @@ describe("executerFileReecritureCas", () => {
   it("refus d'écriture (porte, verrou) : non enregistré", async () => {
     const d = deps({ enregistrer: vi.fn(async () => false) });
     expect((await executerFileReecritureCas(d)).statut).toBe("non-enregistre");
+  });
+
+  it("reecrire lève une erreur : l'essai est compté (noter), rien n'est écrit", async () => {
+    const d = deps({
+      reecrire: vi.fn(async () => {
+        throw new Error("panne Claude");
+      }),
+    });
+    const r = await executerFileReecritureCas(d);
+    expect(r.statut).toBe("erreur-reecriture");
+    expect(d.noter).toHaveBeenCalledOnce();
+    expect(d.noter).toHaveBeenCalledWith({ articleId: "a", coutUsd: 0 });
+    expect(d.enregistrer).not.toHaveBeenCalled();
+  });
+
+  it("deux lancements en même temps : une seule réécriture payée", async () => {
+    let compteur = 0;
+    const reecrire = vi.fn(async () => ({ html: BON, coutUsd: 0.4 }));
+    const commun = {
+      // INCR atomique simulé : la valeur rendue est propre à chaque appel.
+      reserverQuota: async () => ++compteur,
+      reecrire,
+    };
+    const [r1, r2] = await Promise.all([
+      executerFileReecritureCas(deps(commun)),
+      executerFileReecritureCas(deps(commun)),
+    ]);
+    expect([r1.statut, r2.statut].sort()).toEqual(["quota", "reecrit"]);
+    expect(reecrire).toHaveBeenCalledOnce();
+  });
+
+  it("le quota est réservé avant l'appel payant", async () => {
+    const ordre: string[] = [];
+    const d = deps({
+      reserverQuota: async () => {
+        ordre.push("reserver");
+        return 1;
+      },
+      reecrire: vi.fn(async () => {
+        ordre.push("reecrire");
+        return { html: BON, coutUsd: 0.1 };
+      }),
+    });
+    await executerFileReecritureCas(d);
+    expect(ordre).toEqual(["reserver", "reecrire"]);
   });
 });

@@ -183,6 +183,29 @@ describe("GabaritCas", () => {
     expect(h).toContain('class="cas-fiche"');
   });
 
+  it("la note « aucun client cité » n'apparaît pas quand le contrôle trouve un problème", () => {
+    // CORPS est court et sans source : le contrôle des cas le refuse.
+    const h = rendre(props());
+    expect(h).not.toContain("Aucun client cité");
+    expect(h).toContain('class="cas-fiche"');
+  });
+
+  it("la note « aucun client cité » apparaît quand le contrôle ne trouve aucun problème", () => {
+    const remplissage =
+      "<p>" +
+      "Cette étape demande de lister les tâches, de choisir un outil adapté et de former les équipes. ".repeat(
+        110,
+      ) +
+      "</p>";
+    const conforme =
+      `<h2 id="a">Cadre</h2>${remplissage}<h2 id="b">Étapes</h2>${remplissage}` +
+      `<h2 id="c">Repères</h2><p>Voir <a href="https://www.insee.fr/a">INSEE</a>, ` +
+      `<a href="https://dares.travail-emploi.gouv.fr/b">DARES</a>, <a href="https://www.cci.fr/c">CCI</a> ` +
+      `et <a href="https://www.bpifrance.fr/d">Bpifrance</a>.</p>`;
+    const h = rendre(props({ html: conforme }));
+    expect(h).toContain("Aucun client cité");
+  });
+
   it("CtaMilieu : bouton principal Journée IA en terracotta, lien Diagnostic IA 45 min", () => {
     const h = rendre(props());
     const milieu = h.slice(h.indexOf('class="cta-milieu"'));

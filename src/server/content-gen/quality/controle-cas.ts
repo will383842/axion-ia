@@ -53,13 +53,21 @@ const RE_PRESENTE_REEL =
 const RE_RESULTAT_CHIFFRE =
   /(?:\d[\d\s.,  ]*\s?(?:%|pour cent|€|euros?\b)|\ben\s+\d+(?:[.,]\d+)?\s+mois\b)/i;
 const RE_VERBE_RESULTAT =
-  /\b(?:r[ée]duit|r[ée]duction|gagn|[ée]conomis|[ée]conomie|augment|am[ée]lior|pass[ée] de|divis|hausse|baisse|diminu|gain|progress|multipli|passe de|a atteint|permis de)/i;
+  /(?<![\p{L}\p{N}])(?:r[ée]duit|r[ée]duction|gagn|[ée]conomis|[ée]conomie|augment|am[ée]lior|pass[ée] de|divis|hausse|baisse|diminu|gain|progress|multipli|passe de|a atteint|permis de)/iu;
 // Montants de NOS offres (ex. 1 490 euros) : ce ne sont pas des résultats de cas.
 const RE_MONTANT_OFFRE = /\b(?:1[\s  ]?490|4[\s  ]?470|1[\s  ]?500)\s?(?:€|euros?\b)/gi;
 const RE_SOURCE_SECTION =
-  /\bsources?\s*:|d['’]apr[èe]s (?:l['’]|le |la |les |une |un )?(?:[ée]tude|rapport|enqu[êe]te|baromètre|insee|dares|cci|eurostat|data\.gouv|bpifrance|ocde|commission)|selon (?:l['’]|le |la |les |une |un )?(?:[ée]tude|rapport|enqu[êe]te|baromètre|insee|dares|cci|eurostat|data\.gouv|bpifrance|ocde|commission)|<a\s[^>]*href=["']https?:\/\/(?!(?:www\.)?axion-ia\.com)/i;
+  /\bsources?\s*:|d['’]apr[èe]s (?:l['’]|le |la |les |une |un )?(?:[ée]tude|rapport|enqu[êe]te|baromètre|insee|dares|cci|eurostat|data\.gouv|bpifrance|ocde|commission)|selon (?:l['’]|le |la |les |une |un )?(?:[ée]tude|rapport|enqu[êe]te|baromètre|insee|dares|cci|eurostat|data\.gouv|bpifrance|ocde|commission)/i;
 
 const RE_TITRE_SOURCES = /^\s*(?:les\s+)?(?:sources?|r[ée]f[ée]rences?|bibliographie)\b/i;
+
+/** Vrai si le HTML contient au moins un lien http(s) vers un site autre que le nôtre (sous-domaines compris). */
+function aLienHorsAxion(html: string): boolean {
+  for (const m of html.matchAll(/href=["'](https?:\/\/[^"']+)["']/gi)) {
+    if (!estLienAxion(m[1] ?? "")) return true;
+  }
+  return false;
+}
 
 function enTexte(html: string): string {
   return html
@@ -87,7 +95,7 @@ function decouperSections(html: string): Section[] {
 /** Texte d'attribution d'un blockquote : <cite>, <footer>, ou ce qui suit « — » en fin de bloc. */
 function attributionBlockquote(bq: string): string {
   // Un blockquote qui cite un lien https est une citation de source, pas un témoin.
-  if (/href=["']https?:/i.test(bq)) return "";
+  if (aLienHorsAxion(bq)) return "";
   const parts: string[] = [];
   for (const m of bq.matchAll(/<(cite|footer)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
     parts.push(enTexte(m[2] ?? ""));
@@ -123,7 +131,7 @@ function resultatsSansSource(html: string): boolean {
     const texte = enTexte(s.html);
     const phrases = texte.replace(RE_MONTANT_OFFRE, " ").split(/(?<=[.!?])\s+/);
     const aResultat = phrases.some((p) => RE_RESULTAT_CHIFFRE.test(p) && RE_VERBE_RESULTAT.test(p));
-    if (aResultat && !RE_SOURCE_SECTION.test(s.html)) return true;
+    if (aResultat && !RE_SOURCE_SECTION.test(s.html) && !aLienHorsAxion(s.html)) return true;
   }
   return false;
 }
@@ -137,6 +145,15 @@ function etiquetteHote(url: string): string {
     return parties[0] ?? hote;
   }
   return parties.length >= 2 ? (parties[parties.length - 2] ?? hote) : hote;
+}
+
+/** Noms d'hôte trop courants pour prouver qu'une source est citée par son nom. */
+const ETIQUETTES_GENERIQUES = new Set(["data", "economie", "service-public", "entreprendre"]);
+
+/** Cherche `mot` comme mot entier (lettres et chiffres Unicode) dans `texte`. */
+function motEntier(texte: string, mot: string): boolean {
+  const echappe = mot.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\p{L}\\p{N}])${echappe}(?![\\p{L}\\p{N}])`, "iu").test(texte);
 }
 
 /** Un lien vers notre propre site ne vaut pas source. */
@@ -154,9 +171,10 @@ interface BilanSources {
 
 function bilanSources(html: string): BilanSources {
   const sections = decouperSections(html);
-  const iSources = sections.findIndex((s) => RE_TITRE_SOURCES.test(s.titre));
+  // Toute section « Sources » est un pied de page (le générateur en ajoute une en plus de celle du modèle).
+  const pieds = sections.filter((s) => RE_TITRE_SOURCES.test(s.titre));
   const corps = sections
-    .filter((_, i) => i !== iSources)
+    .filter((s) => !RE_TITRE_SOURCES.test(s.titre))
     .map((s) => s.html)
     .join(" ");
   const corpsTexte = enTexte(corps).toLowerCase();
@@ -164,7 +182,7 @@ function bilanSources(html: string): BilanSources {
     (m) => m[1] ?? "",
   );
   const urlsCitees = new Set<string>(corpsLiens.filter((u) => !estLienAxion(u)));
-  const bloc = iSources >= 0 ? (sections[iSources]?.html ?? "") : "";
+  const bloc = pieds.map((s) => s.html).join(" ");
   const liens = [...bloc.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)];
   for (const l of liens) {
     const url = l[1] ?? "";
@@ -172,19 +190,23 @@ function bilanSources(html: string): BilanSources {
     const etiquette = etiquetteHote(url);
     const citee =
       corpsLiens.includes(url) ||
-      (etiquette.length >= 3 && corpsTexte.includes(etiquette)) ||
+      (etiquette.length >= 3 &&
+        !ETIQUETTES_GENERIQUES.has(etiquette) &&
+        motEntier(corpsTexte, etiquette)) ||
       (nom.length >= 6 && corpsTexte.includes(nom));
     if (citee && /^https?:\/\//i.test(url) && !estLienAxion(url)) urlsCitees.add(url);
   }
-  return { aUnePiedDePage: iSources >= 0, nbLiensPied: liens.length, urlsCitees };
+  return { aUnePiedDePage: pieds.length > 0, nbLiensPied: liens.length, urlsCitees };
 }
 
 /** Vrai si le pied de page liste des sources dont AUCUNE n'est citée dans le texte. */
 function sourcesPiedJamaisCitees(b: BilanSources, html: string): boolean {
   if (!b.aUnePiedDePage || b.nbLiensPied === 0) return false;
   const sections = decouperSections(html);
-  const iSources = sections.findIndex((s) => RE_TITRE_SOURCES.test(s.titre));
-  const bloc = sections[iSources]?.html ?? "";
+  const bloc = sections
+    .filter((s) => RE_TITRE_SOURCES.test(s.titre))
+    .map((s) => s.html)
+    .join(" ");
   const liensPied = [...bloc.matchAll(/href=["']([^"']+)["']/gi)].map((m) => m[1] ?? "");
   return !liensPied.some((u) => b.urlsCitees.has(u));
 }
