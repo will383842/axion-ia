@@ -36,11 +36,13 @@ export function creerFauxPrisesEnCharge(init: { prises?: Ligne[]; file?: Ligne[]
       const l = {
         id: `PEC${++etat.seq}`,
         creeAt: D("2026-11-01T10:00:00Z"),
+        rendezVousPrisAt: null,
         rendezVousAt: null,
         commandeAt: null,
         protegeeJusquAt: null,
         prolongeeAt: null,
         echueAt: null,
+        termineeAt: null,
         ...a.data,
       };
       etat.prises.push(l);
@@ -76,11 +78,13 @@ export function prise(o: Partial<Record<string, unknown>> & { id: string }): Lig
     siret: "12345678200017",
     enregistreeAt: D("2026-11-01T10:00:00Z"),
     reserveeJusquAt: D("2026-12-31T22:59:59.999Z"),
+    rendezVousPrisAt: null,
     rendezVousAt: null,
     commandeAt: null,
     protegeeJusquAt: null,
     prolongeeAt: null,
     echueAt: null,
+    termineeAt: null,
     parId: "ADMIN",
     motif: null,
     creeAt: D("2026-11-01T10:00:00Z"),

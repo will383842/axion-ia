@@ -4,7 +4,12 @@
 // la date est celle de l'enregistrement, quelle que soit la date transmise.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ create: vi.fn(), apporteur: vi.fn(), siennes: vi.fn() }));
+const h = vi.hoisted(() => ({
+  create: vi.fn(),
+  apporteur: vi.fn(),
+  siennes: vi.fn(),
+  priseEnChargeSocieteOccupe: vi.fn(),
+}));
 // Contrat 2.6 : présentations existantes d'avant la 2.6 (toute l'entreprise) ; écriture du SIRET simulée.
 vi.mock("../etablissement-presentation", async (orig) => {
   const vrai = await orig<typeof import("../etablissement-presentation")>();
@@ -27,6 +32,9 @@ vi.mock("../annuaire", () => ({
   lireEtablissementParSiret: vi.fn(),
 }));
 vi.mock("../rebonds", () => ({ idsPriseDeContactRebondie: vi.fn(async () => new Set()) }));
+vi.mock("../occupation", () => ({
+  priseEnChargeSocieteOccupe: (...a: unknown[]) => h.priseEnChargeSocieteOccupe(...a),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: { findUnique: (...a: unknown[]) => h.apporteur(...a) },
@@ -61,6 +69,7 @@ beforeEach(() => {
   h.apporteur.mockResolvedValue({ statut: "signe" });
   h.create.mockResolvedValue({ id: "p1" });
   h.siennes.mockResolvedValue([]);
+  h.priseEnChargeSocieteOccupe.mockResolvedValue(false);
 });
 
 describe("saisie console d'une déclaration", () => {
@@ -112,5 +121,12 @@ describe("saisie console — doublon (même contrôle que le formulaire)", () =>
     ]);
     expect((await creerPresentation({ ...SAISIE } as never, MAINTENANT)).ok).toBe(true);
     expect(h.create).toHaveBeenCalledOnce();
+  });
+
+  it("une entreprise prise en charge par la Société : refusée, rien créé", async () => {
+    h.priseEnChargeSocieteOccupe.mockResolvedValue(true);
+    const r = await creerPresentation({ ...SAISIE } as never, MAINTENANT);
+    expect(r.ok).toBe(false);
+    expect(h.create).not.toHaveBeenCalled();
   });
 });

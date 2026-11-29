@@ -44,6 +44,7 @@ function prise(o: Record<string, unknown>): Record<string, unknown> {
     reserveeJusquAt: new Date("2026-12-30T22:59:59.999Z"),
     protegeeJusquAt: null,
     echueAt: null,
+    rendezVousPrisAt: null,
     ...o,
   };
 }
@@ -80,6 +81,26 @@ describe("perimetreOccupe — prise en charge Société", () => {
       prise({
         reserveeJusquAt: new Date("2026-10-30T22:59:59.999Z"),
         echueAt: new Date("2026-10-01T00:00:00Z"),
+      }),
+    ];
+    expect(await occupe()).toBe(false);
+  });
+
+  it("un rendez-vous PRIS pendant les 60 jours, pas encore tenu : occupée après le terme", async () => {
+    // Les 60 jours sont passés, mais le rendez-vous pris dans la fenêtre peut encore valider :
+    // un apporteur ne doit pas pouvoir saisir l'entreprise entre-temps.
+    etat.prises = [
+      prise({
+        reserveeJusquAt: new Date("2026-11-10T22:59:59.999Z"),
+        rendezVousPrisAt: new Date("2026-11-05T10:00:00Z"),
+      }),
+    ];
+    expect(await occupe()).toBe(true);
+    // Pris APRÈS la réservation : il ne garde plus rien.
+    etat.prises = [
+      prise({
+        reserveeJusquAt: new Date("2026-11-10T22:59:59.999Z"),
+        rendezVousPrisAt: new Date("2026-11-15T10:00:00Z"),
       }),
     ];
     expect(await occupe()).toBe(false);

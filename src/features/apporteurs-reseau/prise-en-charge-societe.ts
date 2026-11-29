@@ -35,11 +35,15 @@ export interface LignePriseEnCharge {
   siret: string | null;
   enregistreeAt: Date;
   reserveeJusquAt: Date;
+  /** Rendez-vous PRIS pendant la réservation (il peut encore valider), avant d'être tenu. */
+  rendezVousPrisAt: Date | null;
   rendezVousAt: Date | null;
   commandeAt: Date | null;
   protegeeJusquAt: Date | null;
   prolongeeAt: Date | null;
   echueAt: Date | null;
+  /** Protection arrivée à son terme sans prolongation : marquée terminée, jamais réévaluée. */
+  termineeAt: Date | null;
   parId: string;
   motif: string | null;
   creeAt: Date;
@@ -183,6 +187,7 @@ export type FaitsProlongation = {
 export interface BilanPrisesEnCharge {
   prisesEnChargeEchues?: number;
   prisesEnChargeProlongees?: number;
+  prisesEnChargeTerminees?: number;
   erreurs: number;
 }
 
@@ -191,8 +196,8 @@ export interface BilanPrisesEnCharge {
  *   1. une prise en charge non validée dont le terme (`reserveeJusquAt`) est passé devient `echueAt`
  *      (le jour du passage) : `perimetreOccupe` en tire les 30 jours de repos, comme pour un apporteur ;
  *   2. une prise en charge protégée arrivée à son terme est prolongée UNE SEULE FOIS de trois mois si
- *      un fait de la Société le justifie (`motifDeProlongation`, art. 3.4) ; sinon elle s'éteint
- *      d'elle-même (aucun marqueur : `protegeeJusquAt` passé ne retient plus rien).
+ *      un fait de la Société le justifie (`motifDeProlongation`, art. 3.4) ; sinon elle est marquée
+ *      `termineeAt` (le jour du passage), et n'est JAMAIS réévaluée ensuite.
  *
  * `lireFaits` est injecté par `passage-quotidien.ts` (qui possède `faitsDeLaSociete`) : sans lui,
  * aucune prolongation n'est lue. Une ligne en échec ne bloque pas les suivantes. Table absente :
@@ -212,7 +217,7 @@ export async function passerPrisesEnCharge(
   let lignes: Array<Record<string, unknown>>;
   try {
     lignes = await delegate.findMany({
-      where: { echueAt: null, reserveeJusquAt: { lte: maintenant }, protegeeJusquAt: null },
+      where: { echueAt: null, reserveeJusquAt: { lt: maintenant }, protegeeJusquAt: null },
       select: { id: true },
       take: 2000,
     });
@@ -237,7 +242,7 @@ export async function passerPrisesEnCharge(
   let aTerme: Array<Record<string, unknown>>;
   try {
     aTerme = await delegate.findMany({
-      where: { protegeeJusquAt: { lte: maintenant } },
+      where: { protegeeJusquAt: { lt: maintenant }, termineeAt: null },
       select: { id: true, siren: true, protegeeJusquAt: true, prolongeeAt: true },
       take: 2000,
     });
@@ -263,6 +268,15 @@ export async function passerPrisesEnCharge(
         });
         if (r.count === 1)
           bilan.prisesEnChargeProlongees = (bilan.prisesEnChargeProlongees ?? 0) + 1;
+      } else {
+        // Aucune prolongation (fait absent, ou déjà prolongée une fois) : la protection est
+        // terminée. On la marque pour ne JAMAIS la réévaluer — un fait qui survient plus tard ne
+        // doit pas la prolonger en retard (art. 3.4 : la prolongation se décide au terme, une fois).
+        const r = await delegate.updateMany({
+          where: { id: l.id as string, protegeeJusquAt: terme, termineeAt: null },
+          data: { termineeAt: maintenant },
+        });
+        if (r.count === 1) bilan.prisesEnChargeTerminees = (bilan.prisesEnChargeTerminees ?? 0) + 1;
       }
     } catch (err) {
       bilan.erreurs += 1;

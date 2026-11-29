@@ -153,6 +153,37 @@ describe("prise-en-charge-societe — prolongation unique", () => {
     expect(b.prisesEnChargeProlongees).toBe(1);
     expect(lireFaits).toHaveBeenCalledTimes(1);
   });
+
+  it("une protection non prolongée est marquée terminée, jamais réévaluée", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [
+        prise({
+          id: "a",
+          protegeeJusquAt: D("2026-12-30T22:59:59.999Z"),
+          prolongeeAt: null,
+        }),
+      ],
+    });
+    const b = bilan();
+    const lireFaits = vi.fn(async () => ({
+      devisEnCours: false,
+      dernierEchangeAt: null,
+      financementEnCours: false,
+    }));
+    await passerPrisesEnCharge(D("2026-12-31T10:00:00Z"), b, db, lireFaits);
+    expect(b.prisesEnChargeTerminees).toBe(1);
+    expect(etat.prises[0]!.termineeAt).toEqual(D("2026-12-31T10:00:00Z"));
+
+    // Un fait qui survient APRÈS le terme ne doit plus la prolonger : la ligne est terminée.
+    lireFaits.mockResolvedValue({
+      devisEnCours: true,
+      dernierEchangeAt: null,
+      financementEnCours: false,
+    });
+    await passerPrisesEnCharge(D("2027-01-01T10:00:00Z"), b, db, lireFaits);
+    expect(b.prisesEnChargeTerminees).toBe(1);
+    expect(lireFaits).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("prise-en-charge-societe — échéance quotidienne", () => {
@@ -171,5 +202,23 @@ describe("prise-en-charge-societe — échéance quotidienne", () => {
     await passerPrisesEnCharge(D("2026-12-31T10:00:00Z"), b, db);
     expect(b.prisesEnChargeEchues).toBe(1);
     expect(etat.prises[0]!.echueAt).toEqual(D("2026-12-31T10:00:00Z"));
+  });
+
+  it("au terme exact, la prise en charge n'est pas encore échue (borne stricte)", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [
+        prise({
+          id: "a",
+          reserveeJusquAt: D("2026-12-30T22:59:59.999Z"),
+          protegeeJusquAt: null,
+          echueAt: null,
+        }),
+      ],
+    });
+    const b = bilan();
+    // Le 60e jour est inclusif : à l'instant même du terme, rien n'est encore échu.
+    await passerPrisesEnCharge(D("2026-12-30T22:59:59.999Z"), b, db);
+    expect(b.prisesEnChargeEchues).toBeUndefined();
+    expect(etat.prises[0]!.echueAt).toBeNull();
   });
 });

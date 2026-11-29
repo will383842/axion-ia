@@ -227,9 +227,10 @@ export interface BilanPassageReseau {
   fileAttenteInformes?: number;
   fileAttenteEffacees?: number;
   fileAttenteEteintes?: number;
-  /** Prise en charge Société (art. 3.5) : échues (60 jours sans rendez-vous) et prolongées (une fois). */
+  /** Prise en charge Société (art. 3.5) : échues (60 jours sans rendez-vous), prolongées (une fois) et terminées (protection non prolongée). */
   prisesEnChargeEchues?: number;
   prisesEnChargeProlongees?: number;
+  prisesEnChargeTerminees?: number;
   /** Alertes internes « réservation sans rendez-vous, terme proche » parties à ce passage. */
   reservationsBientotEchues: number;
   /** E5 : alertes internes « proposition en attente depuis plus de 5 jours ouvrés » parties. */
@@ -395,6 +396,7 @@ function bilanVide(): BilanPassageReseau {
     fileAttenteEteintes: 0,
     prisesEnChargeEchues: 0,
     prisesEnChargeProlongees: 0,
+    prisesEnChargeTerminees: 0,
     reservationsBientotEchues: 0,
     propositionsEnAttente: 0,
     echeancesSuspendues: 0,

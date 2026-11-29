@@ -133,10 +133,8 @@ export async function perimetreOccupe(
   );
   if (occupeParPresentation) return true;
   // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe aussi le périmètre, dans les
-  // mêmes bornes qu'un apporteur (60 jours, rendez-vous tenu → 6 mois, 30 jours de repos après échue).
-  for (const l of await lirePrisesEnChargeVivantes(perimetre.siren))
-    if (priseEnChargeOccupe(perimetre, l, maintenant)) return true;
-  return false;
+  // mêmes bornes qu'un apporteur (60 jours, rendez-vous pris ou tenu → 6 mois, 30 jours de repos).
+  return priseEnChargeSocieteOccupe(perimetre, maintenant);
 }
 
 /** Une prise en charge Société, telle que la lira `perimetreOccupe`. */
@@ -146,6 +144,8 @@ interface PriseEnChargeVue {
   reserveeJusquAt: Date;
   protegeeJusquAt: Date | null;
   echueAt: Date | null;
+  /** Rendez-vous PRIS pendant la réservation, pas encore validé : il garde le droit vivant (art. 3.5). */
+  rendezVousPrisAt: Date | null;
 }
 
 /**
@@ -174,6 +174,7 @@ async function lirePrisesEnChargeVivantes(siren: string): Promise<PriseEnChargeV
         reserveeJusquAt: true,
         protegeeJusquAt: true,
         echueAt: true,
+        rendezVousPrisAt: true,
       },
       take: 100,
     });
@@ -204,9 +205,26 @@ function priseEnChargeOccupe(
     {
       recueAt: l.enregistreeAt,
       reserveeJusquAt: l.reserveeJusquAt,
-      rendezVousEnAttentePrisAt: undefined,
+      // Un rendez-vous PRIS pendant les 60 jours mais tenu après compte : il peut encore valider
+      // la prise en charge, donc un apporteur ne doit pas pouvoir saisir l'entreprise entre-temps.
+      rendezVousEnAttentePrisAt: l.rendezVousPrisAt,
       echueAt: l.echueAt,
     },
     maintenant,
   );
+}
+
+/**
+ * Le périmètre est-il occupé par une PRISE EN CHARGE VIVANTE de la Société ? Même lecture que la
+ * fin de `perimetreOccupe`, SANS les présentations d'apporteurs : la saisie d'un apporteur et la
+ * réponse « Bien reçu » s'en servent pour ne jamais laisser la Société et un apporteur occuper le
+ * même périmètre en même temps.
+ */
+export async function priseEnChargeSocieteOccupe(
+  perimetre: { siren: string; siret: string | null; entreprise: boolean },
+  maintenant: Date,
+): Promise<boolean> {
+  for (const l of await lirePrisesEnChargeVivantes(perimetre.siren))
+    if (priseEnChargeOccupe(perimetre, l, maintenant)) return true;
+  return false;
 }

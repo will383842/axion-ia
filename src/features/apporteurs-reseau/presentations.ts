@@ -59,7 +59,7 @@ import { annoncerAttribution } from "./attribution-annonce";
 import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
 import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-suivant";
 import { ordreDeFile } from "./file-attente-regles";
-import { lireAutresOccupants } from "./occupation";
+import { lireAutresOccupants, priseEnChargeSocieteOccupe } from "./occupation";
 
 // ── Signalements avant de répondre ───────────────────────────────────────
 
@@ -356,6 +356,16 @@ export async function creerPresentation(
       message: "Cet apporteur a déjà présenté cette entreprise : elle est encore en cours.",
     };
   }
+  // G (art. 3.5) : la Société ne laisse jamais un apporteur saisir une entreprise qu'elle a prise
+  // en charge. Le formulaire de l'apporteur (`declarerEntreprise`) traduit ce refus en message
+  // neutre ; la console, elle, peut nommer l'occupant.
+  if (await priseEnChargeSocieteOccupe({ siren, siret, entreprise: entiere }, maintenant)) {
+    return {
+      ok: false,
+      message:
+        "Cette entreprise est déjà prise en charge par la Société : elle n'est pas disponible.",
+    };
+  }
   let denomination = s.denomination.trim();
   if (!denomination) {
     const r = await lireEtablissementParSiret(siret);
@@ -553,6 +563,10 @@ export function dejaAttribueeAUnAutre(
 export const MESSAGE_EN_REPOS =
   "Cette entreprise est encore dans ses 30 jours de repos après la réservation d'un autre apporteur : elle n'est pas disponible. Répondez « Pas disponible » à cet apporteur.";
 
+/** Console seulement : la Société occupe l'entreprise, jamais montré à l'apporteur. */
+export const MESSAGE_PRISE_EN_CHARGE_SOCIETE =
+  "Cette entreprise est prise en charge par la Société : elle n'est pas disponible. Répondez « Pas disponible » à cet apporteur.";
+
 /** Console seulement : ce message n'est jamais montré à l'apporteur. */
 export const MESSAGE_FENETRE_PREMIER_RANG =
   "Un apporteur en attente au premier rang dispose encore de son délai de quinze jours (art. 3.5) : répondez « Pas disponible ».";
@@ -666,6 +680,16 @@ async function refusBienRecu(
     saufApporteurId: p.apporteurId,
   });
   if (dejaAttribueeAUnAutre(autres, p.apporteurId)) return MESSAGE_DEJA_ATTRIBUEE;
+  // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe le périmètre ; « Bien reçu »
+  // laisserait l'apporteur et la Société sur la même entreprise.
+  const perimetre = (await lireEtablissements([presentationId])).get(presentationId)!;
+  if (
+    await priseEnChargeSocieteOccupe(
+      { siren: p.siren, siret: perimetre.siret, entreprise: perimetre.entreprise },
+      maintenant,
+    )
+  )
+    return MESSAGE_PRISE_EN_CHARGE_SOCIETE;
   // Contrat 2.8 (art. 3.2 / 3.5) : une présentation `terminee` encore dans ses 30 jours de repos
   // occupe toujours l'entreprise (même garde que la saisie : `presentationOccupe`).
   const terminees = autres.filter((a) => a.statut === "terminee");
@@ -688,7 +712,6 @@ async function refusBienRecu(
   )
     return MESSAGE_DECLARATION_PLUS_ANCIENNE;
   // Art. 3.5 : le premier rang de la file d'attente d'une AUTRE déclaration dispose encore de ses 15 jours.
-  const perimetre = (await lireEtablissements([presentationId])).get(presentationId)!;
   if (
     await fenetreOuverteParUnAutre(
       { siren: p.siren, apporteurId: p.apporteurId },

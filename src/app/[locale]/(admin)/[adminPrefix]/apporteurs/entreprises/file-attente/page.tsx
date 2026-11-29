@@ -43,7 +43,7 @@ export default async function FileAttentePage({ params }: PageProps) {
           <ul className="flex flex-col gap-[var(--space-admin-2)]">
             {prises.map((p) => (
               <li key={p.id}>
-                {p.siret ?? "Toute l&apos;entreprise"} ({p.siren}) — prise en charge le{" "}
+                {p.siret ?? "Toute l'entreprise"} ({p.siren}) — prise en charge le{" "}
                 {heureConsole(p.enregistreeAt)}
                 {p.protegeeJusquAt
                   ? `, protégée jusqu'au ${heureConsole(p.protegeeJusquAt)}${
