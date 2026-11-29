@@ -33,3 +33,26 @@ export async function slugsCasNonConformes(): Promise<Set<string>> {
   }
   return masques;
 }
+
+/**
+ * Vrai si l'article est une étude de cas qui ne passe pas le contrôle (noindex temporaire).
+ * Lit elle-même le type du job d'origine (indépendant de l'interrupteur des gabarits).
+ * Lecture seule ; panne de lecture ou article sans job = faux (rien n'est masqué).
+ */
+export async function casAMasquer(view: {
+  readonly generatedByJobId?: string | null;
+  readonly body: string;
+}): Promise<boolean> {
+  const jobId = view.generatedByJobId;
+  if (!jobId) return false;
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return false;
+  try {
+    const job = await prisma.contentGenJob.findUnique({
+      where: { id: jobId },
+      select: { contentType: true },
+    });
+    return analyserArticleCas(view.body, job?.contentType ?? null).problemes.length > 0;
+  } catch {
+    return false;
+  }
+}
