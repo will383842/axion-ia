@@ -22,7 +22,6 @@ import {
   AvenantErreur,
   STATUTS_ACTIFS,
   avenantActif,
-  changerStatut,
   creerProposition,
   type StatutAvenant,
 } from "./depot";
@@ -349,7 +348,14 @@ export async function retirerPropositionAvenant(apporteurId: string): Promise<Re
   const ligne = await avenantActif(apporteurId);
   if (!ligne || ligne.statut !== "propose")
     return { ok: false, message: "Aucune proposition en attente à retirer." };
-  await changerStatut(ligne.id, "retire");
+  // Écriture conditionnelle au statut lu : une course (acceptation ou retrait concurrent) ne
+  // peut pas retirer autre chose qu'une proposition encore en attente.
+  const retrait = await prisma.apporteurAvenant.updateMany({
+    where: { id: ligne.id, statut: "propose" },
+    data: { statut: "retire" },
+  });
+  if (retrait.count !== 1)
+    return { ok: false, message: "Aucune proposition en attente à retirer." };
   return { ok: true, message: "Proposition retirée : vous pouvez la refaire." };
 }
 
