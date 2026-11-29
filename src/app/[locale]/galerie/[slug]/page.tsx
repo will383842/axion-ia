@@ -4,8 +4,10 @@
  */
 
 import type { Metadata } from "next";
+import { getImageProps } from "next/image";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import ReactDOM from "react-dom";
 
 import { prisma } from "@/lib/prisma";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
@@ -179,6 +181,46 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   // Piste AVIF servie en amont du WebP quand le pipeline l'a produite.
   const avifPath = image.avifPath ? absoluteUrl(siteUrl, image.avifPath) : null;
 
+  // G0 (suite) — `<img>` natif (src = contentUrl déclaré, cf. plus bas) MAIS
+  // attributs responsive produits par `getImageProps`, sans le composant :
+  //   - sans `srcSet`/`sizes`, le `<source type="image/avif">` imposait l'AVIF
+  //     PLEINE TAILLE au mobile (227 Ko mesurés) alors que le variant adapté
+  //     pèse ~40 Ko ;
+  //   - `getImageProps` renvoie les mêmes URLs `/_next/image` que celui-ci
+  //     optimiserait, donc on garde la main sur le `src` (URL unique déclarée
+  //     en JSON-LD) sans réintroduire le composant `<Image>`.
+  // La source passée au loader doit rester un chemin local (même origine) :
+  // `contentUrl` absolu serait refusé par `images.remotePatterns`.
+  const heroWidth = image.width ?? 1280;
+  const heroHeight = image.height ?? 720;
+  const heroSizes = "(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 1120px";
+  const heroOptimisationSrc = /^https?:\/\//.test(image.filePath)
+    ? image.filePath
+    : image.filePath.startsWith("/")
+      ? image.filePath
+      : `/${image.filePath}`;
+  const {
+    props: { srcSet: heroSrcSet, sizes: heroSrcSizes },
+  } = getImageProps({
+    src: heroOptimisationSrc,
+    alt: tr.alt ?? tr.title ?? "",
+    width: heroWidth,
+    height: heroHeight,
+    sizes: heroSizes,
+  });
+
+  // `getImageProps` ne rend aucun composant : il n'émet donc pas le
+  // `<link rel="preload" as="image">` qu'un `<Image priority>` poserait. On le
+  // déclare explicitement, aligné sur le `srcSet` réellement servi, pour que
+  // le LCP démarre avant le parse complet du HTML.
+  ReactDOM.preload(avifPath ?? contentUrl, {
+    as: "image",
+    fetchPriority: "high",
+    imageSrcSet: heroSrcSet,
+    imageSizes: heroSrcSizes,
+    ...(avifPath ? { type: "image/avif" } : {}),
+  });
+
   // Download URLs
   const dlBase = `/${locale}/${segment}/${tr.slug}/${downloadSegment}`;
   const dlWebp = `${dlBase}`;
@@ -281,14 +323,15 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
           <figure className="relative">
             <div className="bg-bg relative overflow-hidden rounded-xl border border-gray-100">
               <picture>
-                {avifPath && <source type="image/avif" srcSet={avifPath} />}
+                {avifPath && <source type="image/avif" srcSet={heroSrcSet} sizes={heroSrcSizes} />}
                 <img
                   src={contentUrl}
+                  srcSet={heroSrcSet}
+                  sizes={heroSrcSizes}
                   alt={tr.alt ?? tr.title ?? ""}
-                  width={image.width ?? 1280}
-                  height={image.height ?? 720}
+                  width={heroWidth}
+                  height={heroHeight}
                   fetchPriority="high"
-                  decoding="async"
                   className="h-auto w-full"
                 />
               </picture>

@@ -20,6 +20,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { buildGalleryHubGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
+
 function source(relatif: string): string {
   return readFileSync(path.join(process.cwd(), relatif), "utf8");
 }
@@ -39,24 +41,43 @@ function sansCommentaires(src: string): string {
 }
 
 const DETAIL = sansCommentaires(source("src/app/[locale]/galerie/[slug]/page.tsx"));
-const HUB_GRAPH = sansCommentaires(
-  source("src/server/image-bank/services/image-jsonld-graph.service.ts"),
-);
-const HUB_PAGE = sansCommentaires(source("src/app/[locale]/galerie/page.tsx"));
 
-describe("détail galerie — <picture> natif, pas next/image (G0)", () => {
-  it("n'importe plus next/image et rend une image principale en <picture>", () => {
-    expect(DETAIL, "next/image est revenu sur l'image principale").not.toMatch(
-      /from\s+["']next\/image["']/,
+describe("détail galerie — <picture> natif, getImageProps seulement (G0)", () => {
+  it("n'importe de next/image QUE getImageProps (jamais le composant)", () => {
+    expect(DETAIL, "le composant <Image> est revenu sur l'image principale").not.toMatch(
+      /import\s+(?:Image|\*\s+as\s+\w+)\s+from\s+["']next\/image["']/,
     );
-    expect(DETAIL).toContain("<picture>");
-    expect(DETAIL).toContain('type="image/avif"');
-    expect(DETAIL).toContain("srcSet={avifPath}");
+    const importNomme = DETAIL.match(
+      /import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+["']next\/image["']/,
+    );
+    expect(importNomme, "getImageProps doit venir de next/image").not.toBeNull();
+    const symboles = importNomme![1]
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    expect(symboles, "seul `getImageProps` est autorisé dans l'import").toEqual(["getImageProps"]);
   });
 
-  it("garde un chargement prioritaire jamais lazy", () => {
+  it("rend une image principale en <picture> avec un srcSet responsive", () => {
+    expect(DETAIL).toContain("<picture>");
+    expect(DETAIL).toContain('type="image/avif"');
+    // Le srcSet vient de getImageProps : c'est ce qui évite au mobile de
+    // télécharger l'AVIF pleine taille (227 Ko au lieu de ~40 Ko).
+    expect(DETAIL, "le srcSet responsive a disparu de l'image principale").toContain(
+      "srcSet={heroSrcSet}",
+    );
+    expect(DETAIL).toContain("sizes={heroSrcSizes}");
+  });
+
+  it("précharge explicitement l'image LCP et ne la décode plus en async", () => {
     expect(DETAIL).toContain('fetchPriority="high"');
-    expect(DETAIL).toContain('decoding="async"');
+    expect(
+      DETAIL,
+      "getImageProps n'émet aucun <link rel=preload> : le preload doit être explicite",
+    ).toContain("preload(avifPath ?? contentUrl");
+    expect(DETAIL, "l'image LCP ne doit plus être décodée en async").not.toContain(
+      'decoding="async"',
+    );
     expect(DETAIL.toLowerCase()).not.toContain('loading="lazy"');
   });
 
@@ -73,23 +94,44 @@ describe("détail galerie — <picture> natif, pas next/image (G0)", () => {
   });
 });
 
+// ── Hub galerie — test de COMPORTEMENT (plus de `toContain` sur la source) ────
+//
+// Le contenu réel du graphe est la seule chose qui compte : on exécute
+// `buildGalleryHubGraph` et on lit le `contentUrl` publié pour l'image.
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
+
+function contentUrls(filePaths: string[]): string[] {
+  const graph = buildGalleryHubGraph({
+    locale: "fr",
+    pageUrl: `${SITE_URL}/fr/galerie`,
+    totalImages: filePaths.length,
+    images: filePaths.map((filePath, index) => ({
+      id: `image-${index}`,
+      slug: `image-${index}`,
+      filePath,
+      width: 1280,
+      height: 720,
+    })),
+    breadcrumb: [],
+  });
+
+  const itemList = graph["@graph"].find((node) => node["@type"] === "ItemList");
+  expect(itemList, "ItemList absent du graphe hub").toBeDefined();
+  const elements = itemList?.["itemListElement"] as
+    Array<{ item: { contentUrl: string } }> | undefined;
+  return (elements ?? []).map((element) => element.item.contentUrl);
+}
+
 describe("hub galerie — contentUrl dérivé de filePath (G0)", () => {
-  it("ne forge plus /images/${img.slug}", () => {
-    expect(
-      HUB_GRAPH,
-      "le hub redéduit l'URL de l'image depuis le slug de traduction : faux " +
-        "pour tout upload admin stocké sous /image-bank/{uuid}/…",
-    ).not.toContain("/images/${img.slug}");
+  it("utilise tel quel un filePath d'upload admin /image-bank/<uuid>/…", () => {
+    const uuid = "3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b";
+    expect(contentUrls([`/image-bank/${uuid}/image-lg.webp`])).toEqual([
+      `${SITE_URL}/image-bank/${uuid}/image-lg.webp`,
+    ]);
   });
 
-  it("utilise l'URL absolue de filePath", () => {
-    expect(HUB_GRAPH).toContain("absoluteUrl(SITE_URL, img.filePath)");
-  });
-
-  it("la page hub transmet filePath au graphe", () => {
-    expect(
-      HUB_PAGE,
-      "sans filePath dans le select, le graphe ne peut pas publier le bon contentUrl",
-    ).toContain("filePath: i.filePath");
+  it("absolutise un filePath seedé relatif (images/x.webp)", () => {
+    expect(contentUrls(["images/x.webp"])).toEqual([`${SITE_URL}/images/x.webp`]);
   });
 });

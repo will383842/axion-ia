@@ -113,8 +113,10 @@ export async function GET(): Promise<Response> {
 
   const urlBlocks: string[] = [];
 
-  const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}/`;
-  const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}/`;
+  // Sans barre finale : `/en/gallery/` répond 308 vers `/en/gallery`, et un
+  // sitemap ne doit déclarer que l'URL finale (200), pas une redirection.
+  const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}`;
+  const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}`;
   urlBlocks.push(
     `  <url>
     <loc>${indexUrl}</loc>

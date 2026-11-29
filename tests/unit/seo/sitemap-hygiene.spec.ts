@@ -36,6 +36,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { routing } from "@/i18n/routing";
+import { galleryIndexUrlFor } from "@/server/image-bank/utils/paths";
 
 function source(relatif: string): string {
   return readFileSync(path.join(process.cwd(), relatif), "utf8");
@@ -243,22 +244,39 @@ const FAMILLES: Famille[] = [
  * deux seules constructions suffixées d'un `/` dans ce fichier.
  */
 describe("G0 · l'index galerie est déclaré sans barre finale (plus de 308)", () => {
-  const IMAGES_FR = sansCommentaires(source("src/app/sitemaps/images-fr.xml/route.ts"));
+  const ROUTES = {
+    "images-fr.xml": sansCommentaires(source("src/app/sitemaps/images-fr.xml/route.ts")),
+    "images-en.xml": sansCommentaires(source("src/app/sitemaps/images-en.xml/route.ts")),
+  };
 
-  it("garde anti-test-vide : l'index est bien construit dans la route", () => {
-    expect(IMAGES_FR).toContain("const indexUrl");
-    expect(IMAGES_FR).toContain("<loc>${indexUrl}</loc>");
+  it("garde anti-test-vide : l'index est bien construit dans les DEUX routes", () => {
+    for (const [nom, src] of Object.entries(ROUTES)) {
+      expect(src.length, `${nom} lu vide`).toBeGreaterThan(500);
+      expect(src, `${nom} ne construit plus indexUrl`).toContain("const indexUrl");
+      expect(src, `${nom} n'émet plus l'index`).toContain("<loc>${indexUrl}</loc>");
+    }
   });
 
-  it("`indexUrl` et `indexUrlOther` n'ont plus de barre finale", () => {
-    expect(
-      IMAGES_FR,
-      "`/fr/galerie/` est de nouveau déclaré : la loc 308 au lieu de la page 200.",
-    ).not.toContain("GALLERY_SEGMENT[LANG]}/");
-    expect(
-      IMAGES_FR,
-      "l'alternate EN `/en/gallery/` est de nouveau déclaré avec une barre finale.",
-    ).not.toContain("GALLERY_SEGMENT[OTHER_LANG]}/");
+  it("`indexUrl` et `indexUrlOther` n'ont plus de barre finale (FR et EN)", () => {
+    for (const [nom, src] of Object.entries(ROUTES)) {
+      expect(
+        src,
+        `${nom} : l'index /fr/galerie/ est de nouveau déclaré — la loc 308 au lieu de la page 200.`,
+      ).not.toContain("GALLERY_SEGMENT[LANG]}/");
+      expect(
+        src,
+        `${nom} : l'index /en/gallery/ est de nouveau déclaré avec une barre finale.`,
+      ).not.toContain("GALLERY_SEGMENT[OTHER_LANG]}/");
+    }
+  });
+
+  it("`galleryIndexUrlFor` renvoie l'URL 200, jamais la redirection 308", () => {
+    expect(galleryIndexUrlFor("https://exemple.test", "fr")).toBe(
+      "https://exemple.test/fr/galerie",
+    );
+    expect(galleryIndexUrlFor("https://exemple.test", "en")).toBe(
+      "https://exemple.test/en/gallery",
+    );
   });
 });
 
