@@ -2,6 +2,7 @@
    socle porté. Toutes bornées à [data-gabarit]. */
 [data-gabarit] .visuel__cadre img {
   object-fit: cover;
+  object-position: center;
 }
 [data-gabarit] .visuel__etiquette {
   position: absolute;
