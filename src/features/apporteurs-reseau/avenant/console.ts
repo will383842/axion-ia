@@ -22,6 +22,7 @@ import {
   AvenantErreur,
   STATUTS_ACTIFS,
   avenantActif,
+  changerStatut,
   creerProposition,
   type StatutAvenant,
 } from "./depot";
@@ -337,6 +338,19 @@ export async function proposerAvenantATous(): Promise<
     enEchec,
     message: `Avenant proposé à ${proposes} apporteur(s)${enEchec > 0 ? `, ${enEchec} en échec` : ""}.`,
   };
+}
+
+/**
+ * Retire une proposition encore en attente (statut `propose` → `retire`). La ligne est gardée ;
+ * l'avenant peut ensuite être proposé de nouveau (nouvelle ligne, nouvel e-mail). Sert aussi à
+ * rattraper une proposition écrite sans que son e-mail parte.
+ */
+export async function retirerPropositionAvenant(apporteurId: string): Promise<RetourAvenant> {
+  const ligne = await avenantActif(apporteurId);
+  if (!ligne || ligne.statut !== "propose")
+    return { ok: false, message: "Aucune proposition en attente à retirer." };
+  await changerStatut(ligne.id, "retire");
+  return { ok: true, message: "Proposition retirée : vous pouvez la refaire." };
 }
 
 /** Relance : active à J+14 après `proposeAt`, une seule fois (`relanceAt`). */

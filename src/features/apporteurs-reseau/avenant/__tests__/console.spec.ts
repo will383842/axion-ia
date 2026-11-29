@@ -58,6 +58,7 @@ import {
   proposerAvenant,
   relancerAvenant,
   relancePossible,
+  retirerPropositionAvenant,
   enregistrerAcceptationAvenant,
   versionSignee,
   dateEffetEnToutesLettres,
@@ -266,6 +267,24 @@ describe("proposer l'avenant (un apporteur)", () => {
     const r = await proposerAvenant(ID);
     expect(r).toMatchObject({ ok: false });
     expect((r as { message: string }).message).toMatch(/déjà actif/i);
+  });
+});
+
+describe("retirer une proposition", () => {
+  it("passe une proposition en attente à « retiré », sans rien envoyer", async () => {
+    h.ligneActive = { id: "L1", statut: "propose", proposeAt: new Date(), relanceAt: null };
+    const r = await retirerPropositionAvenant(ID);
+    expect(r).toMatchObject({ ok: true });
+    expect(h.changerStatut).toHaveBeenCalledWith("L1", "retire");
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("refuse si l'avenant est déjà accepté ou absent", async () => {
+    h.ligneActive = { id: "L1", statut: "accepte", proposeAt: new Date(), relanceAt: null };
+    expect(await retirerPropositionAvenant(ID)).toMatchObject({ ok: false });
+    h.ligneActive = null;
+    expect(await retirerPropositionAvenant(ID)).toMatchObject({ ok: false });
+    expect(h.changerStatut).not.toHaveBeenCalled();
   });
 });
 
