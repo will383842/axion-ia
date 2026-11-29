@@ -24,6 +24,7 @@ on:
       - "src/components/marketing/AiContentDisclaimer.tsx"
       - "playwright.config.ts"
       - "tests/e2e/gabarits-telephone.spec.ts"
+      - "tests/e2e/gabarits-articles.spec.ts"
       - ".github/workflows/gabarits-telephone.yml"
   workflow_dispatch:
 
@@ -69,7 +70,7 @@ jobs:
           done
           echo "La page d'aperçu ne répond pas (dernier code : $code)"; tail -50 /tmp/next-dev.log; exit 1
       - name: Contrôle téléphone
-        run: pnpm exec playwright test tests/e2e/gabarits-telephone.spec.ts --project=chromium --workers=2
+        run: pnpm exec playwright test tests/e2e/gabarits-telephone.spec.ts tests/e2e/gabarits-articles.spec.ts --project=chromium --workers=2
         env:
           CAPTURES_MOBILE: "1"
       - name: Journal du serveur
