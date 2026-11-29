@@ -274,12 +274,20 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  */
 async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
   try {
+    // Même filtre et mêmes champs que `lireAvenantEnregistre` (`avenant/depot.ts`) : la
+    // date d'effet et l'empreinte du contrat 2.8 se lisent au même endroit, sans divergence.
     return await prisma.apporteurAvenant.findFirst({
       where: { apporteurId, statut: "enregistre" },
-      select: { statut: true, enregistreAt: true, versionCible: true, texteAvenant: true },
+      select: {
+        statut: true,
+        enregistreAt: true,
+        versionCible: true,
+        texteAvenant: true,
+        texteContratSha256: true,
+      },
     });
   } catch (err) {
-    if ((err as { code?: unknown } | null)?.code === "P2021") return null;
+    if (tableAbsente(err)) return null;
     throw err;
   }
 }
