@@ -51,7 +51,7 @@ describe("détail galerie — <picture> natif, getImageProps seulement (G0)", ()
       /import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+["']next\/image["']/,
     );
     expect(importNomme, "getImageProps doit venir de next/image").not.toBeNull();
-    const symboles = importNomme![1]
+    const symboles = (importNomme![1] ?? "")
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
