@@ -1,11 +1,11 @@
 // C'est le SEUL composant client des pages de catégorie — les cartes qu'il rend
-// (`BlogArticleCard`) n'ont aucun état propre et restent sans JS dédié.
+// (`CategoryArticleCard`) n'ont aucun état propre et restent sans JS dédié.
 // use-client: filtre instantané (recherche texte + tri) de la liste d'articles d'une catégorie.
 "use client";
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { BlogArticleCard } from "@/components/blog/BlogArticleCard";
+import { CategoryArticleCard } from "@/components/blog/CategoryArticleCard";
 
 export interface CategoryArticleItem {
   readonly slug: string;
@@ -100,7 +100,7 @@ export function CategoryArticlesFilter({ items, isFr, locale }: Props) {
         <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => (
             <li key={p.slug}>
-              <BlogArticleCard
+              <CategoryArticleCard
                 href={`/${p.route}/${p.slug}`}
                 title={p.title}
                 excerpt={p.excerpt}
