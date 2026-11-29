@@ -1,4 +1,5 @@
 import { grilleDeLaCommande } from "./regles";
+import { dateEffetAvenant } from "./regle-attribution";
 
 /**
  * AUDIT EN LECTURE SEULE (point 17, #2464) : quelles commissions Journée IA ont déjà été posées
@@ -17,7 +18,8 @@ export type CommissionAuditee = {
   parrainage: boolean;
   creeAt: Date;
   presentation: { recueAt: Date } | null;
-  apporteur: { signatureApporteur: unknown };
+  /** `avenant` : l'avenant 2.8 ENREGISTRÉ de l'apporteur, s'il existe (lecture partagée). */
+  apporteur: { signatureApporteur: unknown; avenant?: unknown };
 };
 
 export type LigneAudit = {
@@ -38,7 +40,7 @@ export function auditerJourneeIaGrilleV2(lues: readonly CommissionAuditee[]): Li
           signature: c.apporteur.signatureApporteur,
           declareeAt: c.presentation?.recueAt ?? c.creeAt,
           commandeSigneeAt: c.creeAt,
-          avenant28EffetAt: null,
+          avenant28EffetAt: dateEffetAvenant(c.apporteur.avenant),
         }) === "v2",
     )
     .map((c) => ({

@@ -362,6 +362,11 @@ export interface ChaineAnalyseJobData {
   readonly tick?: string;
 }
 
+/** Porte qualité — cohortes (Q12) : la charge ne porte qu'un horodatage. */
+export interface PorteCohortesJobData {
+  readonly tick?: string;
+}
+
 /**
  * INT-T60-A — import mensuel de la table IDCC → OPCO (SIRO). La charge ne porte
  * qu'un horodatage : la ressource du mois se retrouve par l'API au passage.

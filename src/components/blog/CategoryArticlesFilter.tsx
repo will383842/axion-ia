@@ -1,9 +1,11 @@
+// C'est le SEUL composant client des pages de catégorie — les cartes qu'il rend
+// (`CategoryArticleCard`) n'ont aucun état propre et restent sans JS dédié.
 // use-client: filtre instantané (recherche texte + tri) de la liste d'articles d'une catégorie.
 "use client";
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { ArticleCard } from "@/components/marketing/ArticleCard";
+import { CategoryArticleCard } from "@/components/blog/CategoryArticleCard";
 
 export interface CategoryArticleItem {
   readonly slug: string;
@@ -11,6 +13,7 @@ export interface CategoryArticleItem {
   readonly excerpt: string;
   readonly publishedAt: string;
   readonly readingTime: string;
+  readonly author?: string;
   readonly route: "blog" | "actualites" | "guides";
   readonly featuredImage: string | null;
   readonly featuredImageAlt: string | null;
@@ -19,6 +22,7 @@ export interface CategoryArticleItem {
 interface Props {
   readonly items: ReadonlyArray<CategoryArticleItem>;
   readonly isFr: boolean;
+  readonly locale: "fr" | "en";
 }
 
 type SortKey = "recent" | "alpha";
@@ -31,7 +35,10 @@ function normalize(s: string): string {
     .replace(/\p{Diacritic}/gu, "");
 }
 
-export function CategoryArticlesFilter({ items, isFr }: Props) {
+const focusClasses =
+  "focus-visible:border-terracotta focus-visible:ring-terracotta/30 focus-visible:outline-none focus-visible:ring-2";
+
+export function CategoryArticlesFilter({ items, isFr, locale }: Props) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("recent");
 
@@ -52,7 +59,7 @@ export function CategoryArticlesFilter({ items, isFr }: Props) {
 
   return (
     <div>
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <label className="relative block w-full sm:max-w-xs">
           <Search
             aria-hidden="true"
@@ -65,11 +72,11 @@ export function CategoryArticlesFilter({ items, isFr }: Props) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={isFr ? "Rechercher dans cette catégorie…" : "Search this category…"}
-            className="border-border bg-paper text-fg placeholder:text-fg-muted focus-visible:border-primary focus-visible:ring-primary/30 w-full rounded-lg border py-2.5 pr-3 pl-9 text-sm transition focus-visible:ring-2 focus-visible:outline-none"
+            className={`border-border-field bg-paper text-fg placeholder:text-fg-muted w-full rounded-lg border py-3 pr-3 pl-9 text-base transition ${focusClasses}`}
           />
         </label>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <span className="text-fg-muted text-sm tabular-nums" aria-live="polite">
             {query
               ? `${shown} / ${total} ${isFr ? "articles" : "articles"}`
@@ -80,7 +87,7 @@ export function CategoryArticlesFilter({ items, isFr }: Props) {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="border-border bg-paper text-fg focus-visible:border-primary focus-visible:ring-primary/30 rounded-lg border px-3 py-2 text-sm transition focus-visible:ring-2 focus-visible:outline-none"
+              className={`border-border-field bg-paper text-fg rounded-lg border px-3 py-2.5 text-base transition ${focusClasses}`}
             >
               <option value="recent">{isFr ? "Plus récents" : "Most recent"}</option>
               <option value="alpha">{isFr ? "A → Z" : "A → Z"}</option>
@@ -90,25 +97,26 @@ export function CategoryArticlesFilter({ items, isFr }: Props) {
       </div>
 
       {shown > 0 ? (
-        // 3 colonnes max (cartes plus larges) — md/lg (on évite `sm:`, buggé ici).
-        <ul className="xs:grid-cols-2 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => (
             <li key={p.slug}>
-              <ArticleCard
+              <CategoryArticleCard
                 href={`/${p.route}/${p.slug}`}
                 title={p.title}
                 excerpt={p.excerpt}
                 publishedAt={p.publishedAt}
                 readingTime={p.readingTime}
+                {...(p.author !== undefined ? { author: p.author } : {})}
                 imageUrl={p.featuredImage}
                 imageAlt={p.featuredImageAlt}
-                compact
+                locale={locale}
+                priority={false}
               />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-fg-soft border-border rounded-xl border border-dashed py-12 text-center text-sm">
+        <p className="text-fg-soft border-border rounded-xl border border-dashed px-4 py-12 text-center text-sm">
           {isFr ? `Aucun article ne correspond à « ${query} ».` : `No article matches “${query}”.`}
         </p>
       )}

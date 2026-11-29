@@ -68,6 +68,11 @@ describe("migration chaine_editoriale_tables : additive", () => {
     `src/server/${GEN}/chaine/analyse-hebdo/application-prisma.ts`,
     `src/server/${GEN}/chaine/analyse-hebdo/tache.ts`,
   ];
+  // C11 : écrivains branchés et déclarés un par un (éteints par défaut, voir la fiche).
+  const ECRIVAINS_C11 = [
+    `src/server/${GEN}/chaine/reserve-besoins-io.ts`,
+    `src/server/${GEN}/chaine/reserve-besoins-io.test.ts`,
+  ];
   it("aucune écriture branchée : seul le fichier de lecture de la console touche ces tables", () => {
     const sortie = execSync(
       // C12 : le suivi des résultats (`suivi/`) est le seul lecteur/écrivain branché, et il reste
@@ -77,7 +82,7 @@ describe("migration chaine_editoriale_tables : additive", () => {
     )
       .split("\n")
       .map((l) => l.trim())
-      .filter((l) => l !== "" && l !== LECTURE_SEULE && !ECRIVAINS_C15.includes(l));
+      .filter((l) => l !== "" && l !== LECTURE_SEULE && !ECRIVAINS_C15.includes(l) && !ECRIVAINS_C11.includes(l));
     expect(sortie).toEqual([]);
   });
   it("le fichier de lecture de la console n'écrit jamais", () => {

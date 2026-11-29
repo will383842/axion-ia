@@ -134,7 +134,9 @@ export type WorkerName =
   // Chantier visio (PR 4, 2026-09-29) — balayage du dossier client (5 min)
   | "visio-balayage"
   // Chantier visio (PR 6, 2026-09-29) — transcription et compte rendu (file `visio`)
-  | "visio";
+  | "visio"
+  // Porte qualité — cohortes (Q12, 2026-11-28) — instantané hebdomadaire (file `content-cohortes`)
+  | "content-cohortes";
 
 /**
  * Resout `captureException`, en contournant les exports conditionnels du paquet.

@@ -17,7 +17,12 @@ import { prisma } from "@/lib/prisma";
 import { NOTE_PREUVE_MIN, champsFicheSchema, idSchema } from "@/lib/equipe/console/schemas";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 
-import { modifierCollaborateur, publierCollaborateur, type ResultatAction } from "./collaborateurs";
+import {
+  modifierCollaborateur,
+  publierCollaborateur,
+  type LienRetraitStatut,
+  type ResultatAction,
+} from "./collaborateurs";
 
 const ERREUR_ACCES = "Accès réservé aux administrateurs.";
 const NOTE_REFUS_MAX = 2000;
@@ -121,7 +126,7 @@ export async function validerEtPublier(
   id: unknown,
   entree: unknown,
   version: unknown,
-): Promise<ResultatAction<{ slug: string }>> {
+): Promise<ResultatAction<{ slug: string; lienRetrait: LienRetraitStatut }>> {
   const p = await preparer(id, version);
   if (!p.ok) return p;
   const saisie = entreeSansConsentement(entree, p.m);
@@ -159,7 +164,7 @@ export async function validerEtPublier(
   if (!publie.ok) return publie;
   await clore(p.id, "validee", null);
   revalidatePath("/sitemap.xml");
-  return { ok: true, slug: publie.slug };
+  return { ok: true, slug: publie.slug, lienRetrait: publie.lienRetrait };
 }
 
 export async function refuserFiche(

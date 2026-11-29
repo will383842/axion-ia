@@ -32,6 +32,28 @@ describe("audit Journée IA en grille v2 (lecture seule)", () => {
       { id: "v2", statut: "due", montantCents: 50_000, autofactureNumero: "AF-2026-001" },
     ]);
   });
+  it("un avenant 2.8 ENREGISTRÉ avant la commande fait passer le 2.6 en v3 : la ligne sort de l'audit", () => {
+    const enregistre = {
+      statut: "enregistre",
+      enregistreAt: new Date("2026-10-15T00:00:00Z"),
+      versionCible: "2.8",
+    };
+    const r = auditerJourneeIaGrilleV2([
+      c("reste", "2.6"),
+      c("bascule", "2.6", {
+        presentation: { recueAt: new Date("2026-10-20T00:00:00Z") },
+        apporteur: { signatureApporteur: { version: "2.6" }, avenant: enregistre },
+      }),
+      c("accepte seulement", "2.6", {
+        presentation: { recueAt: new Date("2026-10-20T00:00:00Z") },
+        apporteur: {
+          signatureApporteur: { version: "2.6" },
+          avenant: { ...enregistre, statut: "accepte", enregistreAt: null },
+        },
+      }),
+    ]);
+    expect(r.map((l) => l.id)).toEqual(["reste", "accepte seulement"]);
+  });
   it("la sortie ne contient que identifiant, statut, montant, autofacture", () => {
     const r = auditerJourneeIaGrilleV2([c("v2", "2.6")]);
     expect(Object.keys(r[0]!).sort()).toEqual([

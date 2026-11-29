@@ -71,6 +71,7 @@ vi.mock("@/lib/prisma", () => ({
       }),
     },
     presentationReservation: { findMany: vi.fn(async () => []) },
+    apporteurAvenant: { findMany: vi.fn(async () => []) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     devis: { findMany: vi.fn(async () => []) },
     apporteurReseau: {

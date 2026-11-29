@@ -10,6 +10,7 @@
  */
 import { PrismaClient } from "../../../prisma/generated/client";
 import { auditerJourneeIaGrilleV2, formaterAudit, PALIER_AUDITE } from "./audit-journee-ia-v2";
+import { lireAvenantsEnregistres } from "./avenant/depot";
 
 const prisma = new PrismaClient();
 
@@ -24,13 +25,21 @@ async function main() {
       palier: true,
       parrainage: true,
       creeAt: true,
+      apporteurId: true,
       presentation: { select: { recueAt: true } },
       apporteur: { select: { signatureApporteur: true } },
     },
     orderBy: { creeAt: "asc" },
   });
+  // Même lecture partagée que la grille d'une ligne : un avenant seulement accepté ou refusé
+  // n'entre pas dans cette carte et l'audit reste en v2.
+  const avenants = await lireAvenantsEnregistres([...new Set(lues.map((l) => l.apporteurId))]);
+  const enrichies = lues.map((l) => ({
+    ...l,
+    apporteur: { ...l.apporteur, avenant: avenants.get(l.apporteurId) },
+  }));
   // eslint-disable-next-line no-console -- sortie du script
-  console.log(formaterAudit(auditerJourneeIaGrilleV2(lues)));
+  console.log(formaterAudit(auditerJourneeIaGrilleV2(enrichies)));
 }
 
 main()

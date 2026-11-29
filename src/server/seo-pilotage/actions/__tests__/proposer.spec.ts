@@ -213,7 +213,14 @@ describe("expiration à 14 jours", () => {
   });
 });
 
-function txApp(over: { proposeeLe?: Date; metaDescription?: string | null; slug?: string } = {}) {
+function txApp(
+  over: {
+    proposeeLe?: Date;
+    metaDescription?: string | null;
+    slug?: string;
+    mode?: "observation" | "proposition" | "auto_borne";
+  } = {},
+) {
   const avantTexte = "Description actuelle de 3 étapes.";
   const ligne = {
     id: "m1",
@@ -235,15 +242,20 @@ function txApp(over: { proposeeLe?: Date; metaDescription?: string | null; slug?
     updatedAt: dateAvant,
   };
   const tx = {
+    contentGenConfig: {
+      findUnique: vi.fn().mockResolvedValue({ value: { mode: over.mode ?? "proposition" } }),
+    },
     seoModification: {
       findUnique: vi.fn().mockResolvedValue(ligne),
       findFirst: vi.fn().mockResolvedValue(null),
+      count: vi.fn().mockResolvedValue(0),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     articleTranslation: {
       findFirst: vi.fn().mockResolvedValue(traduction),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
+    $executeRaw: vi.fn().mockResolvedValue(0),
   } satisfies TxApplication;
   return { tx, dateAvant };
 }
@@ -251,8 +263,7 @@ const entree = (over = {}) => ({
   modificationId: "m1",
   decidePar: "admin-1",
   maintenant: NOW,
-  mode: { mode: "proposition" },
-  killSwitchActif: false,
+  killSwitchActif: async () => false,
   conforme: async () => true,
   env: ALLUME,
   ...over,
@@ -260,13 +271,28 @@ const entree = (over = {}) => ({
 
 describe("appliquerProposition", () => {
   it("éteint, hors mode proposition ou arrêt d'urgence : rien n'est écrit", async () => {
-    for (const [over, motif] of [
-      [{ env: {} }, "eteint"],
-      [{ mode: { mode: "observation" } }, "mode_non_proposition"],
-      [{ killSwitchActif: true }, "arret_urgence"],
-    ] as const) {
+    {
       const { tx } = txApp();
-      expect(await appliquerProposition(tx, entree(over))).toEqual({ ok: false, motif });
+      expect(await appliquerProposition(tx, entree({ env: {} }))).toEqual({
+        ok: false,
+        motif: "eteint",
+      });
+      expect(tx.articleTranslation.updateMany).not.toHaveBeenCalled();
+    }
+    {
+      // Le mode est relu dans la transaction (et non reçu de l'appelant).
+      const { tx } = txApp({ mode: "observation" });
+      expect(await appliquerProposition(tx, entree())).toEqual({
+        ok: false,
+        motif: "mode_non_proposition",
+      });
+      expect(tx.articleTranslation.updateMany).not.toHaveBeenCalled();
+    }
+    {
+      const { tx } = txApp();
+      expect(await appliquerProposition(tx, entree({ killSwitchActif: async () => true }))).toEqual(
+        { ok: false, motif: "arret_urgence" },
+      );
       expect(tx.articleTranslation.updateMany).not.toHaveBeenCalled();
     }
   });

@@ -203,13 +203,6 @@ export interface DossierVue {
    * dossier sont refusés (page ET actions).
    */
   restreint?: true;
-  /**
-   * Mode « archive » (résilié payé sans argent en jeu), introduit par PR 2508 puis RETIRÉ
-   * (décision écrite du dirigeant, 27/11 : le lien de l'espace est coupé à la fin du contrat).
-   * `lireDossierParLien` ne le pose plus ; le champ subsiste pour les routes et pages qui le
-   * lisent encore.
-   */
-  archive?: true;
   id: string;
   statut: ApporteurReseauStatut;
   versionLien: number;
@@ -232,6 +225,8 @@ export interface DossierVue {
   dernierMessage: string | null;
   signeParApporteurAt: Date | null;
   signeParSocieteAt: Date | null;
+  /** SHA-256 du contrat contresigné (empreinte du texte signé, citée par l'avenant). */
+  contratSigneSha256: string | null;
   /** Le contrat signé des deux parties existe (téléchargeable par l'apporteur). */
   aContratSigne: boolean;
   /** `regleDe(signature, interrupteur)` : « rendez_vous » ou `null` (contrat 2.6, inchangé). */
@@ -289,6 +284,7 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     dernierMessage: a.dernierMessage,
     signeParApporteurAt: a.signeParApporteurAt,
     signeParSocieteAt: a.signeParSocieteAt,
+    contratSigneSha256: a.contratSigneSha256,
     aContratSigne: !!a.contratSigneCle,
     regleAttribution: regleDe(a.signatureApporteur, validationParRendezVousActive()),
     contratDepuis2_8: versionAuMoins(a.signatureApporteur, "2.8"),
@@ -324,8 +320,8 @@ export async function lireDossierParLien(
   }
   // Résilié (lot L1b, B1 bis) : toujours restreint (aucune écriture). Le lien de l'espace est
   // révoqué à la prise d'effet (décision écrite du dirigeant, 27/11) : l'ancien jeton ne valide
-  // déjà plus — cette branche n'est qu'une garde. Plus d'accès « archive » (PR 2508 retirée) :
-  // sans argent en jeu, page neutre. Rien n'est effacé : tout reste en base, lisible en console.
+  // déjà plus — cette branche n'est qu'une garde. Sans argent en jeu, page neutre. Rien n'est
+  // effacé : tout reste en base, lisible en console.
   if (a.statut === "resilie") {
     if (!(await argentEnJeu(id))) return null;
     const vue = await lireDossier(id);

@@ -368,7 +368,9 @@ export async function loadBlogIndexForView(
     excerpt: a.excerpt ?? "",
     body: "",
     publishedAt: isoDate(a.publishedAt),
-    updatedAt: null,
+    // Même date que la page article (`updatedAt ?? publishedAt`) : la carte du
+    // hub et le `CollectionPage` n'ont pas à afficher une autre fraîcheur.
+    updatedAt: a.updatedAt ? isoDate(a.updatedAt) : null,
     readingTime: a.readingTime ? `${a.readingTime} min` : "5 min",
     author: a.author?.name ?? "Manon",
     category: a.category?.name ?? "Cas d'usage",
