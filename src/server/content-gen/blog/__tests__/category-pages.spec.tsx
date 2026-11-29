@@ -50,7 +50,7 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-import { BlogArticleCard } from "@/components/blog/BlogArticleCard";
+import { CategoryArticleCard } from "@/components/blog/CategoryArticleCard";
 import { CategoryArticlesFilter } from "@/components/blog/CategoryArticlesFilter";
 import {
   buildCategoryHubJsonLd,
@@ -81,10 +81,10 @@ const second = {
   featuredImageAlt: "Bureau avec des documents.",
 };
 
-describe("BlogArticleCard — photo et priorité", () => {
+describe("CategoryArticleCard — photo et priorité", () => {
   it("rend la photo avec des dimensions fixes et un alt explicite", () => {
     const { container } = render(
-      <BlogArticleCard
+      <CategoryArticleCard
         href="/blog/compte-rendu-reunion-ia"
         title={article.title}
         excerpt={article.excerpt}
@@ -107,7 +107,7 @@ describe("BlogArticleCard — photo et priorité", () => {
 
   it("charge la carte « À la une » en priority (LCP), pas les autres", () => {
     const { container } = render(
-      <BlogArticleCard
+      <CategoryArticleCard
         href="/blog/compte-rendu-reunion-ia"
         title={article.title}
         excerpt={article.excerpt}
@@ -127,7 +127,7 @@ describe("BlogArticleCard — photo et priorité", () => {
 
   it("pointe vers l'article et expose un titre de niveau 3", () => {
     render(
-      <BlogArticleCard
+      <CategoryArticleCard
         href="/blog/compte-rendu-reunion-ia"
         title={article.title}
         excerpt={article.excerpt}
@@ -144,7 +144,7 @@ describe("BlogArticleCard — photo et priorité", () => {
 
   it("affiche un alt vide explicite quand la photo est décorative", () => {
     const { container } = render(
-      <BlogArticleCard href="/blog/x" title="Article" excerpt="Résumé." imageUrl="/photo.jpg" />,
+      <CategoryArticleCard href="/blog/x" title="Article" excerpt="Résumé." imageUrl="/photo.jpg" />,
     );
     expect(container.querySelector("img")).toHaveAttribute("alt", "");
   });
@@ -242,7 +242,7 @@ describe("JSON-LD des pages de catégorie", () => {
     }
     expect(cat).toContain("buildCategoryJsonLd");
     expect(cat).toContain("<JsonLd data={itemListJsonLd} />");
-    expect(cat).toContain("<BlogArticleCard");
+    expect(cat).toContain("<CategoryArticleCard");
     expect(cat).toContain("priority");
     expect(hub).toContain("buildCategoryHubJsonLd");
     expect(hub).toContain("<JsonLd data={itemListJsonLd} />");
