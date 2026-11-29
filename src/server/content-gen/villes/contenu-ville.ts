@@ -7,6 +7,7 @@
 
 import type { VilleEconomicData } from "@/content/villes/economic-data/types";
 import type { FicheLocale } from "@/content/villes/fiches-locales/types";
+import { blocsDepuisDonneesOuvertes, type DonneesOuvertesVille } from "./donnees-ouvertes";
 import type { BlocFait, ContenuVille } from "./porte-qualite-ville";
 
 export interface EntreeVille {
@@ -15,6 +16,8 @@ export interface EntreeVille {
   readonly copy?: { readonly pitchFr?: string; readonly directAnswerFr?: string } | undefined;
   readonly economicData?: VilleEconomicData | undefined;
   readonly fiche?: FicheLocale | undefined;
+  /** Données ouvertes réelles collectées pour la commune (fichier data/villes-donnees-ouvertes). */
+  readonly donneesOuvertes?: DonneesOuvertesVille | undefined;
   /** Exemple concret d'usage de l'IA propre à la ville. Aucune source de données aujourd'hui. */
   readonly exempleIa?: string | undefined;
 }
@@ -86,6 +89,11 @@ export function contenuDepuisEntree(e: EntreeVille): ContenuVille {
       texte: `${f.epci.nom} ${f.epci.nombreCommunes} communes ${f.epci.population} habitants`,
       source: f.epci.url,
     });
+  }
+  // Blocs des données ouvertes réelles : ajoutés APRÈS tous les blocs existants, et
+  // strictement aucun effet quand la commune n'a pas encore été collectée.
+  if (e.donneesOuvertes) {
+    blocs.push(...blocsDepuisDonneesOuvertes(e.donneesOuvertes));
   }
   const texteVisible = [
     e.copy?.pitchFr ?? "",
