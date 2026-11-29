@@ -206,9 +206,7 @@ describe("exemples d'usage de l'IA par ville", () => {
           { nom: "", texte: EXEMPLES_IA_VILLES[SLUGS[i]!]!.join(" ") },
           { nom: "", texte: EXEMPLES_IA_VILLES[SLUGS[j]!]!.join(" ") },
         );
-        expect(s, `${SLUGS[i]} / ${SLUGS[j]} : ${s.toFixed(3)}`).toBeLessThanOrEqual(
-          0.15,
-        );
+        expect(s, `${SLUGS[i]} / ${SLUGS[j]} : ${s.toFixed(3)}`).toBeLessThanOrEqual(0.15);
       }
     }
   });
