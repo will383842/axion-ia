@@ -4,6 +4,7 @@
  * (le runtime lit la liste générée `src/generated/villes-publiables.ts`).
  */
 import { VILLES } from "@/content/villes";
+import { EXEMPLES_IA_VILLES } from "@/content/villes/exemples-ia";
 import { ficheLocale } from "@/content/villes/fiches-locales";
 import { contenuDepuisEntree } from "./contenu-ville";
 import { evaluerToutesLesVilles, type VerdictVille } from "./porte-qualite-ville";
@@ -22,6 +23,7 @@ export function rapportVilles(): ReadonlyArray<LigneRapport> {
       copy: v.copy,
       economicData: v.economicData,
       fiche: ficheLocale(v.slug),
+      exempleIa: EXEMPLES_IA_VILLES[v.slug],
     }),
   );
   const verdicts = evaluerToutesLesVilles(contenus);
