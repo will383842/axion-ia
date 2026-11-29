@@ -48,6 +48,8 @@ import { envoyer, type ResultatEnvoi } from "./envois";
 import { urlDossier } from "./jeton";
 import { MESSAGE_JOURNEE_IA_GRILLE_V2 } from "./journee-ia-grille";
 import { signalerErreurReseau } from "./signaler";
+import { dateEffetAvenant } from "./regle-attribution";
+import { lireAvenantEnregistre } from "./avenant/depot";
 import {
   calculerCommissionSelonGrilleAvecRegle,
   analyserLignesConference,
@@ -337,19 +339,25 @@ export async function grilleDeLaLigne(c: {
     c.presentationId
       ? prisma.presentationEntreprise.findUnique({
           where: { id: c.presentationId },
-          select: { recueAt: true, apporteur: { select: { signatureApporteur: true } } },
+          select: {
+            recueAt: true,
+            apporteurId: true,
+            apporteur: { select: { signatureApporteur: true } },
+          },
         })
       : null,
   ]);
   const signeeAt = fac?.devis?.acceptedAt ?? fac?.emiseAt ?? null;
   if (!pres || !signeeAt) return { grille: null, signeeAt };
+  // Avenant 2.8 ENREGISTRÉ : sa date d'effet bascule la grille (art. 13.5), pas celle d'une
+  // simple acceptation ni d'un refus.
+  const avenant = await lireAvenantEnregistre(pres.apporteurId);
   return {
     grille: grilleDeLaCommande({
       signature: pres.apporteur?.signatureApporteur,
       declareeAt: pres.recueAt,
       commandeSigneeAt: signeeAt,
-      // Date d'effet de l'avenant 2.8 : lot S1 (table de l'avenant).
-      avenant28EffetAt: null,
+      avenant28EffetAt: dateEffetAvenant(avenant),
     }),
     signeeAt,
   };

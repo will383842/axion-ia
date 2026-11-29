@@ -139,6 +139,14 @@ describe("texte figé de l'avenant", () => {
     expect(TEXTE_AVENANT_2_8).not.toMatch(/\b2\.6\b/);
   });
 
+  it("l'empreinte figée du contrat ne suit pas une retouche silencieuse du texte", () => {
+    // Figée en dur dans `console-texte.ts` : toute retouche du contrat casse ici, au lieu de
+    // retirer sans bruit la clause transitoire de la liste des contrats qui la portent.
+    expect(sha256Texte(CONTRAT_V2_MARKDOWN)).toBe(
+      "d8884a8145c20fefe432dfffe860d0b7016a118800b126ade4623755b889663c",
+    );
+  });
+
   it("le modèle de contrat 2.8 enregistré porte la clause 13.5", () => {
     expect(CONTRAT_V2_MARKDOWN).toContain(
       "Par exception, les présentations encore en attente d'attribution",

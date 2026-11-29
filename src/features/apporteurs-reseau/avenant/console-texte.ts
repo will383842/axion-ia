@@ -41,7 +41,11 @@ export const TEXTE_CONTRAT_SHA256 = sha256Texte(CONTRAT_V2_MARKDOWN);
  * C'est la liste figée que la bascule (lot S5) vérifie contre `texteContratSha256` avant de
  * faire passer une présentation en attente à la règle du premier rendez-vous tenu : une ligne
  * dont l'empreinte n'y figure pas ne porte pas la clause et ne doit pas basculer.
+ *
+ * L'empreinte est FIGÉE EN DUR, pas recalculée depuis `CONTRAT_V2_MARKDOWN` : si le contrat est
+ * retouché, le test d'empreinte échoue (et la liste ne se met pas à jour toute seule, ce qui
+ * ferait basculer en silence un contrat qui ne porte plus la clause).
  */
 export const EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE: readonly string[] = [
-  TEXTE_CONTRAT_SHA256,
+  "d8884a8145c20fefe432dfffe860d0b7016a118800b126ade4623755b889663c",
 ];

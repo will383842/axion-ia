@@ -61,6 +61,8 @@ vi.mock("@/lib/prisma", () => {
       }),
       updateMany: vi.fn(async () => ({ count: 1 })),
     },
+    // Aucune réservation : l'accusé suit la règle de l'apporteur.
+    presentationReservation: { findMany: vi.fn(async () => []) },
   };
   return { prisma };
 });

@@ -18,6 +18,7 @@ const db = vi.hoisted(() => ({
   lignes: [] as unknown[],
   devis: [] as unknown[],
   apporteurs: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
+  avenants: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
   alertes: [] as Array<{
     gabarit: string;
     to: unknown;
@@ -211,6 +212,11 @@ vi.mock("@/lib/prisma", () => {
       updateMany: vi.fn(async () => ({ count: 0 })),
       findMany: vi.fn(async () => []),
     },
+    apporteurAvenant: {
+      findMany: vi.fn(async (a: { where: Ligne }) =>
+        db.avenants.filter((x) => ok(x, a.where)).map((x) => ({ ...x })),
+      ),
+    },
     activityLog: { create: vi.fn(async () => ({})) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     devis: {
@@ -324,6 +330,7 @@ beforeEach(() => {
     "lignes",
     "devis",
     "apporteurs",
+    "avenants",
     "alertes",
     "retraits",
   ] as const)

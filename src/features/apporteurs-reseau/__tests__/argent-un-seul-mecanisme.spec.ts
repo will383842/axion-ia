@@ -131,6 +131,7 @@ vi.mock("@/lib/prisma", () => {
       updateMany: vi.fn(async () => ({ count: 0 })),
     },
     presentationReservation: { findMany: vi.fn(async () => []) },
+    apporteurAvenant: { findMany: vi.fn(async () => []) },
     factureFormation: {
       findMany: vi.fn(async (a: { where: Row }) =>
         s.factures.filter((f) => match(f, a.where)).map(copie),

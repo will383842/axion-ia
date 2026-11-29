@@ -67,8 +67,11 @@ import { passerFileAttente } from "./file-attente";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
 import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
+import { lireAvenantsEnregistres } from "./avenant/depot";
 import {
   basculeVersRendezVous,
+  dateEffetAvenant,
+  DELAI_MINIMAL_BASCULE_JOURS,
   finDeProtectionRendezVous,
   reservationOccupe,
 } from "./regle-attribution";
@@ -112,6 +115,7 @@ import { signalerErreurReseau } from "./signaler";
 import {
   ajouterJours,
   ajouterMois,
+  finDuNiemeJourParis,
   htLignesRecurrentesRestantesCents,
   plafondBaseCommissionnableCents,
   calculerCommissionSelonGrilleAvecRegle,
@@ -703,6 +707,7 @@ async function basculerParPages(
       denomination: string;
       recueAt: Date;
       contactEnvoyeAt: Date | null;
+      apporteurId: string;
       apporteur: { statut: string; signatureApporteur: unknown };
     }> = await prisma.presentationEntreprise.findMany({
       where: {
@@ -721,6 +726,7 @@ async function basculerParPages(
         denomination: true,
         recueAt: true,
         contactEnvoyeAt: true,
+        apporteurId: true,
         apporteur: { select: { statut: true, signatureApporteur: true } },
       },
       orderBy: [{ recueAt: "asc" }, { id: "asc" }],
@@ -734,31 +740,43 @@ async function basculerParPages(
       if (tableAbsente(err)) return;
       throw err;
     }
+    const avenants = await lireAvenantsEnregistres(lignes.map((l) => l.apporteurId));
     const sansLigne = lignes.filter((l) => !reservees.has(l.id));
     const rebonds =
       sansLigne.length > 0
         ? await idsPriseDeContactRebondie(sansLigne.map((l) => l.id))
         : new Set<string>();
     for (const p of sansLigne) {
+      const avenant = avenants.get(p.apporteurId);
+      // Avenant enregistré : la bascule est datée de sa date d'effet (art. 13.5), pas du passage.
+      const reference = dateEffetAvenant(avenant) ?? maintenant;
       const d = basculeVersRendezVous({
         statut: "reservee",
         recueAt: p.recueAt,
         apporteur: {
           statut: p.apporteur.statut,
           signature: p.apporteur.signatureApporteur,
+          avenant,
         },
-        // Même date que l'étape (a) : atteinte, la présentation est déjà acquise.
+        // Même date que l'étape (a), lue à la date de référence : atteinte, la présentation est déjà acquise.
         silenceAtteint:
           (p.contactEnvoyeAt
             ? dateConfirmationTaciteAvecContact(p.contactEnvoyeAt, p.recueAt)
             : dateConfirmationTaciteSansContact(p.recueAt)
-          ).getTime() <= maintenant.getTime(),
+          ).getTime() <= reference.getTime(),
         aUneLigne: false,
         rebond: rebonds.has(p.id),
         actif: validationParRendezVousActive(),
-        maintenant,
+        maintenant: reference,
       });
       if (d.bascule) {
+        // Terme calculé à la date d'effet de l'avenant (art. 13.5). Si le passage survient
+        // longtemps après, max(saisie + 60 j, effet + 30 j) est déjà passé : on ne date jamais
+        // une réservation dans le passé, elle court alors jusqu'à la fin (heure de Paris) du 30e jour suivant, comme termeApresBascule.
+        const terme =
+          d.reserveeJusquAt.getTime() < maintenant.getTime()
+            ? finDuNiemeJourParis(maintenant, DELAI_MINIMAL_BASCULE_JOURS + 1)
+            : d.reserveeJusquAt;
         try {
           const ok = await prisma.$transaction(async (tx) => {
             // Garde RELUE dans la transaction : une confirmation ou une ligne née depuis la lecture l'emporte.
@@ -769,20 +787,24 @@ async function basculerParPages(
             if (cur?.statut !== "reservee") return false;
             if (await tx.presentationReservation.findUnique({ where: { presentationId: p.id } }))
               return false;
-            await enregistrerReservation(p.id, d.reserveeJusquAt, tx);
+            await enregistrerReservation(p.id, terme, tx);
             await tx.activityLog.create({
               data: {
                 action: "apporteur.presentation_basculee_rendez_vous",
                 targetType: "presentation_entreprise",
                 targetId: p.id,
-                changes: { reserveeJusquAt: d.reserveeJusquAt.toISOString() } as object,
+                changes: {
+                  reserveeJusquAt: terme.toISOString(),
+                  // Date d'effet qui a servi à décider la bascule (art. 13.5) : utile en cas de litige.
+                  dateEffet: reference.toISOString(),
+                } as object,
               },
             });
             return true;
           });
           if (ok) {
             bilan.basculees += 1;
-            basculees.push({ id: p.id, denomination: p.denomination, terme: d.reserveeJusquAt });
+            basculees.push({ id: p.id, denomination: p.denomination, terme });
           }
         } catch (err) {
           // Table absente (migration pas encore passée) : on s'arrête, sans erreur.
@@ -1115,6 +1137,10 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
   const presentations = await lirePresentationsProtegees();
   if (presentations.length === 0) return;
   const index = parSiren(presentations);
+  // Avenant 2.8 ENREGISTRÉ de chaque apporteur : sa date d'effet bascule la grille (art. 13.5).
+  const avenants = await lireAvenantsEnregistres([
+    ...new Set(presentations.map((p) => p.apporteurId)),
+  ]);
   const etablissements = await lireEtablissements(presentations.map((p) => p.id));
   const payees = await prisma.factureFormation.findMany({
     where: {
@@ -1330,13 +1356,13 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       Math.max(0, commande.baseApresAvoirsCents - recurrentCents),
       plafondBase,
     );
-    // Grille de la version signée par l'apporteur (décision du 27/11) ; date d'effet de l'avenant
-    // 2.8 : lot S1 (table de l'avenant), `null` tant qu'il n'existe pas.
+    // Grille de la version signée par l'apporteur (décision du 27/11) ; un avenant 2.8
+    // ENREGISTRÉ bascule à sa date d'effet (art. 13.5), pas avant.
     const grille = grilleDeLaCommande({
       signature: p.apporteur.signatureApporteur,
       declareeAt: p.recueAt,
       commandeSigneeAt: signeeAt,
-      avenant28EffetAt: null,
+      avenant28EffetAt: dateEffetAvenant(avenants.get(p.apporteurId)),
     });
     // Développement web (grille v3) : jamais de commission rétroactive avant la date d'effet.
     if (
