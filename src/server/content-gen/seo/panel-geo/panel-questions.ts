@@ -3,10 +3,11 @@
  * Questions 1 à 24 : intention prestataire (dont 8 par secteur) ; 25 à 30 : informatives.
  * Sans marque, sans année, sans promesse. Identifiants Q01 à Q30 : une fois en ligne, ne jamais en réutiliser un.
  *
- * ⛔ À VALIDER PAR WILL. Cette liste n'est PAS utilisée tant qu'elle n'est pas validée : le panel ne
+ * Liste validée par Will le 29/11/2026. Le panel ne
  * lit que la liste posée dans la console (clé `geo_panel_questions` de `la table de réglages du contenu`, avec
- * `validee: true`). Cette constante sert de point de départ à recopier/éditer, jamais de source
- * d'exécution (`LISTE_PROPOSEE.validee` vaut `false`, verrouillé par test).
+ * `validee: true`), posée par le seed content-gen à partir de cette constante (création seulement
+ * si la clé est absente). La constante elle-même n'est jamais lue à l'exécution
+ * (`LISTE_PROPOSEE.validee` vaut `false`, verrouillé par test).
  *
  * Sources : questions de `docs/contenu/PLAN-EDITORIAL-365.md`, reformulées comme les poserait un
  * dirigeant à un assistant. Aucun nom de personne, aucune ville, aucun prix.
@@ -26,7 +27,7 @@ export interface ListeQuestionsPanel {
 
 export const LISTE_PROPOSEE: ListeQuestionsPanel = {
   version: "v1",
-  validee: false, // « à valider par Will »
+  validee: false, // validées par Will le 29/11/2026 ; le drapeau reste false ici (le seed pose true)
   questions: [
     "Par où commencer pour introduire l'IA dans une entreprise de moins de cinquante salariés ?",
     "Quel prestataire peut réaliser un audit IA dans une PME française ?",
