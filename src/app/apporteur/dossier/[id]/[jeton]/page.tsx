@@ -7,10 +7,10 @@
 //     statut 404 (`not-found.tsx`) : rien ne dit lequel ;
 //   · dossier en cours ou à compléter → le parcours en 4 étapes (`DossierEnLigne`) ;
 //   · à vérifier → « Dossier reçu », plus rien ne se modifie ;
-//   · signé → « Votre contrat est signé », la déclaration d'entreprise (art. 3.2 du
-//     contrat) avec la liste de SES déclarations, et le dépôt des pièces de vigilance
-//     (attestation URSSAF, extrait d'immatriculation), demandées à 5 000 € puis tous
-//     les 6 mois.
+//   · signé → « Votre contrat est signé », les liens de l'espace (documents, grille,
+//     outils) et le dépôt des pièces de vigilance (attestation URSSAF, extrait
+//     d'immatriculation), demandées à 5 000 € puis tous les 6 mois. La déclaration
+//     d'entreprise (art. 3.2) et SES déclarations vivent sur `/entreprises`.
 //
 // Rendu à la demande (`force-dynamic`), jamais au build : `lireDossierParLien` refuse
 // lui-même la base factice (contrat `stub.invalid`, `AGENTS.md`).
@@ -21,12 +21,7 @@ import { notFound } from "next/navigation";
 
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
 import { lireDossierParLien, vigilanceDemandeeA } from "@/features/apporteurs-reseau/donnees";
-import {
-  AIDE_PIECE,
-  LIBELLE_PIECE,
-  PIECES_VIGILANCE,
-  PROTECTION_MOIS,
-} from "@/features/apporteurs-reseau/regles";
+import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import {
   etatDeLaPage,
   libelleMotif,
@@ -34,8 +29,6 @@ import {
   valeursDuContrat,
 } from "@/features/apporteurs-reseau/signature";
 
-import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
-import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
 import {
@@ -45,11 +38,8 @@ import {
 } from "./challenge/EncartChallenge";
 import { ContratLisible } from "./ContratLisible";
 import { Coquille, EcranEtat } from "./Coquille";
-import { DeclarationEntreprise } from "./DeclarationEntreprise";
-import { lignesComment } from "./textes-comment";
 import { DepotPiece } from "./DepotPiece";
 import { DossierEnLigne, type DossierPublic } from "./DossierEnLigne";
-import { ListeDeclarations } from "./ListeDeclarations";
 import { TEXTES } from "./textes";
 import { MonCompteBancaire, type VueCompte } from "./MonCompteBancaire";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
@@ -166,7 +156,6 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   }
 
   if (etat === "signe") {
-    const declarations = await lireDeclarationsDe(dossier.id);
     // Les attestations ne sont « demandées » qu'à l'approche du seuil : avant, pas de dépôt proposé.
     const vigilance = await vigilanceDemandeeA(dossier.id);
     // Préavis de résiliation en cours (lot L1b) : une ligne d'information, rien à faire.
@@ -195,19 +184,6 @@ export default async function DossierApporteurPage({ params }: PageProps) {
         {/* Challenge publié : la règle seulement (invitation libre). */}
         <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={jeton} />
         <LienReglementsPasses id={dossier.id} jeton={jeton} />
-        <DeclarationEntreprise
-          id={dossier.id}
-          jeton={jeton}
-          lignesComment={lignesComment(
-            dossier.regleAttribution ?? null,
-            PROTECTION_MOIS,
-            RESERVATION_PROVISOIRE_JOURS,
-          )}
-        />
-        <ListeDeclarations
-          declarations={declarations}
-          contratDepuis2_8={dossier.contratDepuis2_8 === true}
-        />
         {/* Tout ce qui lui a été remis, au même endroit (2026-11-25). */}
         <a
           href={`/apporteur/dossier/${dossier.id}/${jeton}/documents`}
