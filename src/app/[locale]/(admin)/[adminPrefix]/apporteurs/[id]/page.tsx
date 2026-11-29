@@ -53,6 +53,12 @@ import {
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
 import { CLE_REGISTRE_INDISPONIBLE } from "@/features/apporteurs-reseau/signature-regles";
 import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
+import { VERSION_AVENANT_CIBLE } from "@/features/apporteurs-reseau/avenant/console-texte";
+import { dateEffetAvenant } from "@/features/apporteurs-reseau/regle-attribution";
+import {
+  lireReservations,
+  suitLaRegleRendezVous,
+} from "@/features/apporteurs-reseau/reservation-presentation";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 
@@ -128,6 +134,23 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
     lireChangementsRegimeTva(d.id),
     lireAvenantPourLaConsole(d.id),
   ]);
+  // Version réellement signée, complétée par l'avenant 2.8 quand il est accepté ou enregistré.
+  // La date d'effet est lue comme partout ailleurs (`dateEffetAvenant`), en jour de Paris.
+  const versionSignee =
+    typeof fiche.signature?.["version"] === "string" ? fiche.signature["version"] : null;
+  const statutAvenant = avenant?.ligne?.statut ?? null;
+  const effetAvenant = dateEffetAvenant(avenant?.ligne ?? null);
+  const libelleVersionSignee =
+    versionSignee === null
+      ? null
+      : statutAvenant === "enregistre" && effetAvenant
+        ? `Contrat ${versionSignee} → ${VERSION_AVENANT_CIBLE} (avenant du ${jour(effetAvenant)})`
+        : statutAvenant === "accepte"
+          ? `Contrat ${versionSignee} (avenant ${VERSION_AVENANT_CIBLE} accepté, à enregistrer)`
+          : `Contrat ${versionSignee}`;
+  // Règle de chaque présentation : la ligne de réservation fait foi (règle calculée à la
+  // déclaration) ; sans ligne, la présentation est d'avant la règle du rendez-vous.
+  const reservations = await lireReservations(fiche.entreprises.map((e) => e.id));
   // À la fin du contrat, le lien de l'espace est coupé : plus de bouton pour le copier.
   // Seule exception, le mode restreint quand de l'argent est encore dû (attestations).
   const lienPiecesOuvert = d.statut === "resilie" ? await argentEnJeu(d.id) : false;
@@ -307,14 +330,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           />
           {/* Relecture de a1 (08/10) : la version du texte RÉELLEMENT signé par cet apporteur,
               lue dans sa signature archivée — pas la dernière version publiée. */}
-          <Ligne
-            libelle="Version signée"
-            valeur={
-              typeof fiche.signature?.["version"] === "string"
-                ? `Contrat ${fiche.signature["version"]}`
-                : null
-            }
-          />
+          <Ligne libelle="Version signée" valeur={libelleVersionSignee} />
           <div className="mt-[var(--space-admin-3)] flex flex-wrap gap-[var(--space-admin-2)]">
             {voitPii && fiche.aContratApporteur ? (
               <a
@@ -440,6 +456,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
                     Entreprise
                   </th>
                   <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">État</th>
+                  <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">Règle</th>
                   <th className="py-[var(--space-admin-2)]">Protégée jusqu&apos;au</th>
                 </tr>
               </thead>
@@ -456,6 +473,11 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
                       {LIBELLE_PRESENTATION[e.statut] ?? e.statut}
                       {e.prolongeeAt ? " (prolongée)" : ""}
+                    </td>
+                    <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
+                      {suitLaRegleRendezVous(reservations.get(e.id))
+                        ? "règle du rendez-vous"
+                        : "règle 2.6 (silence)"}
                     </td>
                     <td className="py-[var(--space-admin-2)]">
                       {e.protegeeJusquAt ? jour(e.protegeeJusquAt) : "—"}
