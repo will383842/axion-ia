@@ -58,6 +58,12 @@ const entreeSchema = z
   .strict();
 
 /**
+ * Montant en euros dans une saisie : le prix n'a pas sa place dans la réserve, qui alimente
+ * les prompts et les briefs (règles de marque). « €490 » et « 1500 euros » sont visés aussi.
+ */
+const RE_PRIX_EUROS = /(?<![\p{L}\p{N}])\d[\d\s.,]{0,12}(?:€|euros?\b|eur\b)|€\s?\d/iu;
+
+/**
  * Valide une question de dirigeant avant écriture. Ne lève jamais : rend un code stable, que
  * l'appelant traduit en message. La question est rognée ; une référence absente vaut `null`.
  */
@@ -74,7 +80,8 @@ export function validerQuestionDirigeant(brut: unknown): ValidationQuestion {
 
   const texte = `${question}\n${reference}`;
   if (contientDonneePersonnelle(texte)) return { ok: false, raison: "donnee_personnelle" };
-  if (verifierReglesMarque(texte).length > 0) return { ok: false, raison: "regle_de_marque" };
+  if (verifierReglesMarque(texte).length > 0 || RE_PRIX_EUROS.test(texte))
+    return { ok: false, raison: "regle_de_marque" };
 
   return {
     ok: true,

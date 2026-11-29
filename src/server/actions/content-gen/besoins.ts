@@ -40,9 +40,15 @@ export async function ajouterQuestionDirigeant(
   const validee = validerQuestionDirigeant(entree);
   if (!validee.ok) return { ok: false, raison: validee.raison };
 
-  const ecriture = await enregistrerBesoins(prisma, [
-    ligneDepuisQuestionDirigeant(validee.valeur, new Date()),
-  ]);
+  let ecriture;
+  try {
+    ecriture = await enregistrerBesoins(prisma, [
+      ligneDepuisQuestionDirigeant(validee.valeur, new Date()),
+    ]);
+  } catch {
+    // La lecture ou la transaction a échoué : rien n'a été écrit, on le dit sans lever.
+    return { ok: false, raison: "erreur_ecriture" };
+  }
   if (ecriture.inseres === 0) {
     const raison = ecriture.ignorees[0]?.raison;
     return { ok: false, raison: raison === "doublon" ? "deja_presente" : "non_inseree" };

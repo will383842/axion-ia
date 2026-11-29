@@ -66,6 +66,42 @@ describe("validerQuestionDirigeant", () => {
     expect(validerQuestionDirigeant(null)).toEqual({ ok: false, raison: "vide" });
   });
 
+  it("applique la borne basse de la question : 7 refusée, 8 acceptée", () => {
+    expect(validerQuestionDirigeant({ question: "Questio" })).toEqual({
+      ok: false,
+      raison: "trop_courte",
+    });
+    expect(validerQuestionDirigeant({ question: "Question" })).toEqual({
+      ok: true,
+      valeur: { question: "Question", reference: null },
+    });
+  });
+
+  it("applique la borne haute de la question : 300 acceptée, 301 refusée", () => {
+    const troisCents = "x".repeat(300);
+    expect(validerQuestionDirigeant({ question: troisCents })).toEqual({
+      ok: true,
+      valeur: { question: troisCents, reference: null },
+    });
+    expect(validerQuestionDirigeant({ question: "x".repeat(301) })).toEqual({
+      ok: false,
+      raison: "trop_longue",
+    });
+  });
+
+  it("applique la borne de la référence : 500 acceptée, 501 refusée", () => {
+    const question = "Comment automatiser les notes de frais dans une PME ?";
+    const cinqCents = "r".repeat(500);
+    expect(validerQuestionDirigeant({ question, reference: cinqCents })).toEqual({
+      ok: true,
+      valeur: { question, reference: cinqCents },
+    });
+    expect(validerQuestionDirigeant({ question, reference: "r".repeat(501) })).toEqual({
+      ok: false,
+      raison: "reference_invalide",
+    });
+  });
+
   it("refuse une référence trop longue", () => {
     expect(
       validerQuestionDirigeant({
@@ -92,6 +128,19 @@ describe("validerQuestionDirigeant", () => {
     expect(validerQuestionDirigeant({ question: `Comment se former à l'IA à ${VILLE} ?` })).toEqual(
       { ok: false, raison: "regle_de_marque" },
     );
+  });
+
+  it("refuse un prix en euros dans la saisie (règle de marque)", () => {
+    expect(
+      validerQuestionDirigeant({
+        question: "Combien coûte une formation IA à 1 490 € pour une PME ?",
+      }),
+    ).toEqual({ ok: false, raison: "regle_de_marque" });
+    expect(
+      validerQuestionDirigeant({
+        question: "Combien coûte une formation IA à 1500 euros pour une PME ?",
+      }),
+    ).toEqual({ ok: false, raison: "regle_de_marque" });
   });
 });
 

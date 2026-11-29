@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  MAX_REQUETES,
+  PLANCHER_IMPRESSIONS,
   alimenterReserveBesoins,
   composerRequetesSearchConsole,
   enregistrerBesoins,
@@ -29,20 +31,35 @@ function prismaFake(
     readonly creationEchoue?: boolean;
   } = {},
 ) {
+  const ecrites: string[] = [];
   const create = vi.fn(async () => {
     if (over.creationEchoue) throw new Error("écriture impossible");
-    return { id: `besoin-${create.mock.calls.length}` };
+    const id = `besoin-${create.mock.calls.length}`;
+    ecrites.push(id);
+    return { id };
   });
+  const contenuBesoin = {
+    findMany: vi.fn().mockResolvedValue((over.existantes ?? []).map((question) => ({ question }))),
+    create,
+  };
   const p = {
     gscImportRun: { findFirst: vi.fn().mockResolvedValue(over.run ?? null) },
     gscPageRequeteJour: { groupBy: vi.fn().mockResolvedValue(over.groupes ?? []) },
     gscRequete: { findMany: vi.fn().mockResolvedValue(over.textes ?? []) },
-    contenuBesoin: {
-      findMany: vi
-        .fn()
-        .mockResolvedValue((over.existantes ?? []).map((question) => ({ question }))),
-      create,
-    },
+    contenuBesoin,
+    // Transaction interactive : ce qui est créé est annulé si le passage échoue.
+    $transaction: vi.fn(
+      async (fn: (tx: { contenuBesoin: typeof contenuBesoin }) => Promise<unknown>) => {
+        const avant = ecrites.length;
+        try {
+          return await fn({ contenuBesoin });
+        } catch (e) {
+          ecrites.length = avant;
+          throw e;
+        }
+      },
+    ),
+    ecrites,
   };
   return p;
 }
@@ -81,6 +98,61 @@ describe("composerRequetesSearchConsole", () => {
       ),
     ).toEqual([]);
   });
+
+  it("retient exactement le plancher d'impressions (3) et rejette 2", () => {
+    const textes = new Map([
+      [1, "requete au plancher"],
+      [2, "requete sous le plancher"],
+    ]);
+    expect(
+      composerRequetesSearchConsole(
+        [
+          { requeteId: 1, clics: 0, impressions: 3, positionSum: 30 },
+          { requeteId: 2, clics: 0, impressions: 2, positionSum: 20 },
+        ],
+        textes,
+      ),
+    ).toEqual([{ requete: "requete au plancher", impressions: 3 }]);
+  });
+
+  it("garde les positions 8 et 30, rejette 7 et 31", () => {
+    const textes = new Map([
+      [7, "requete position 7"],
+      [8, "requete position 8"],
+      [30, "requete position 30"],
+      [31, "requete position 31"],
+    ]);
+    expect(
+      composerRequetesSearchConsole(
+        [
+          { requeteId: 7, clics: 1, impressions: 30, positionSum: 7 * 30 },
+          { requeteId: 8, clics: 1, impressions: 20, positionSum: 8 * 20 },
+          { requeteId: 30, clics: 1, impressions: 10, positionSum: 30 * 10 },
+          { requeteId: 31, clics: 1, impressions: 5, positionSum: 31 * 5 },
+        ],
+        textes,
+      ),
+    ).toEqual([
+      { requete: "requete position 8", impressions: 20 },
+      { requete: "requete position 30", impressions: 10 },
+    ]);
+  });
+
+  it(`tronque à MAX_REQUETES (${MAX_REQUETES}) en gardant les plus fortes impressions`, () => {
+    const groupes = Array.from({ length: MAX_REQUETES + 5 }, (_, i) => ({
+      requeteId: i,
+      clics: 0,
+      // Toutes au-dessus du plancher ; les impressions croissent avec l'identifiant.
+      impressions: PLANCHER_IMPRESSIONS + i,
+      positionSum: 0,
+    }));
+    const textes = new Map(groupes.map((g) => [g.requeteId, `requete ${g.requeteId}`] as const));
+    const sortie = composerRequetesSearchConsole(groupes, textes);
+    expect(sortie).toHaveLength(MAX_REQUETES);
+    expect(sortie[0]?.impressions).toBe(PLANCHER_IMPRESSIONS + MAX_REQUETES + 4);
+    // Les cinq plus faibles (impressions 3 à 7) sont écartées, pas les plus fortes.
+    expect(sortie.at(-1)?.impressions).toBe(PLANCHER_IMPRESSIONS + 5);
+  });
 });
 
 describe("lireRequetesSearchConsole : l'ingestion du pilotage est la seule condition de disponibilité", () => {
@@ -108,6 +180,22 @@ describe("lireRequetesSearchConsole : l'ingestion du pilotage est la seule condi
   it("rend [] quand l'ingestion existe mais que la fenêtre est vide", async () => {
     const p = prismaFake({ run: { jour: new Date() }, groupes: [] });
     expect(await lireRequetesSearchConsole(typePrisma(p), { env: {} })).toEqual([]);
+  });
+
+  it("ne lit que la fenêtre des 28 derniers jours (date >= depuis)", async () => {
+    const p = prismaFake({ run: { jour: new Date("2026-11-27T00:00:00Z") } });
+    await lireRequetesSearchConsole(typePrisma(p), {
+      env: {},
+      maintenant: () => new Date("2026-11-28T10:00:00Z"),
+    });
+    expect(p.gscPageRequeteJour.groupBy).toHaveBeenCalledWith({
+      by: ["requeteId"],
+      where: {
+        date: { gte: new Date("2026-10-31T10:00:00Z") },
+        typeRecherche: "web",
+      },
+      _sum: { clics: true, impressions: true, positionSum: true },
+    });
   });
 
   it("lit les requêtes de l'ingestion quand elle existe", async () => {
@@ -160,6 +248,47 @@ describe("enregistrerBesoins", () => {
       ignorees: [],
     });
     expect(p.contenuBesoin.findMany).not.toHaveBeenCalled();
+  });
+
+  it("écrit toutes les lignes dans une seule transaction", async () => {
+    const p = prismaFake();
+    const r = await enregistrerBesoins(typeReserve(p), [
+      ligne("Comment automatiser les notes de frais ?"),
+      ligne("Comment former les équipes à l'IA ?"),
+    ]);
+    expect(r.inseres).toBe(2);
+    expect(p.$transaction).toHaveBeenCalledOnce();
+    expect(p.contenuBesoin.create).toHaveBeenCalledTimes(2);
+  });
+
+  it("échec de create : rien n'est écrit (aucune insertion partielle)", async () => {
+    const p = prismaFake({ creationEchoue: true });
+    await expect(
+      enregistrerBesoins(typeReserve(p), [
+        ligne("Comment automatiser les notes de frais ?"),
+        ligne("Comment former les équipes à l'IA ?"),
+      ]),
+    ).rejects.toThrow("écriture impossible");
+    expect(p.ecrites).toEqual([]);
+  });
+
+  it("échec au milieu de la transaction : les lignes déjà créées sont annulées", async () => {
+    const p = prismaFake();
+    let appels = 0;
+    p.contenuBesoin.create.mockImplementation(async () => {
+      appels += 1;
+      if (appels === 2) throw new Error("écriture impossible");
+      const id = `besoin-${appels}`;
+      p.ecrites.push(id);
+      return { id };
+    });
+    await expect(
+      enregistrerBesoins(typeReserve(p), [
+        ligne("Comment automatiser les notes de frais ?"),
+        ligne("Comment former les équipes à l'IA ?"),
+      ]),
+    ).rejects.toThrow("écriture impossible");
+    expect(p.ecrites).toEqual([]);
   });
 });
 

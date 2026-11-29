@@ -141,7 +141,7 @@ export async function lireRequetesSearchConsole(
 
 // ── Écriture de la réserve ──────────────────────────────────────────────────
 
-export type PrismaReserveBesoins = Pick<PrismaClient, "contenuBesoin">;
+export type PrismaReserveBesoins = Pick<PrismaClient, "contenuBesoin" | "$transaction">;
 
 export interface ResultatEcritureReserve {
   readonly inseres: number;
@@ -149,7 +149,11 @@ export interface ResultatEcritureReserve {
   readonly ignorees: ReadonlyArray<{ readonly question: string; readonly raison: string }>;
 }
 
-/** Écrit les lignes nouvelles ; une question déjà présente n'est jamais dupliquée. */
+/**
+ * Écrit les lignes nouvelles ; une question déjà présente n'est jamais dupliquée.
+ * Toutes les insertions passent par UNE transaction : un échec en cours de route
+ * annule l'ensemble, la réserve ne contient jamais une écriture partielle.
+ */
 export async function enregistrerBesoins(
   prisma: PrismaReserveBesoins,
   lignes: ReadonlyArray<LigneReserve>,
@@ -164,11 +168,15 @@ export async function enregistrerBesoins(
     lignes,
     existantes.map((e) => e.question),
   );
-  const ids: string[] = [];
-  for (const ligne of aInserer) {
-    const cree = await prisma.contenuBesoin.create({ data: ligne });
-    ids.push(cree.id);
-  }
+  if (aInserer.length === 0) return { inseres: 0, ids: [], ignorees };
+  const ids = await prisma.$transaction(async (tx) => {
+    const ecrits: string[] = [];
+    for (const ligne of aInserer) {
+      const cree = await tx.contenuBesoin.create({ data: ligne });
+      ecrits.push(cree.id);
+    }
+    return ecrits;
+  });
   return { inseres: ids.length, ids, ignorees };
 }
 

@@ -13,6 +13,12 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (args: unknown) => findManyMock(args),
       create: (args: unknown) => createMock(args),
     },
+    // La réserve écrit dans une transaction interactive : le client de transaction
+    // expose le même `create` simulé.
+    $transaction: (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        contenuBesoin: { create: (args: unknown) => createMock(args) },
+      }),
   },
 }));
 
@@ -103,6 +109,49 @@ describe("ajouterQuestionDirigeant", () => {
       }),
     ).toEqual({ ok: false, raison: "deja_presente" });
     expect(createMock).not.toHaveBeenCalled();
+    expect(revalidatePathMock).not.toHaveBeenCalled();
+  });
+
+  it("rejet de la garde admin : aucune écriture, aucune revalidation", async () => {
+    requireAdminWriteRateLimitedMock.mockRejectedValueOnce(new Error("accès refusé"));
+    await expect(
+      ajouterQuestionDirigeant({
+        question: "Comment automatiser les notes de frais dans une PME ?",
+      }),
+    ).rejects.toThrow("accès refusé");
+    expect(findManyMock).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
+    expect(revalidatePathMock).not.toHaveBeenCalled();
+  });
+
+  it("question d'au moins 8 caractères faite uniquement de mots vides : non insérée", async () => {
+    findManyMock.mockResolvedValueOnce([]);
+    expect(await ajouterQuestionDirigeant({ question: "le la les un une des" })).toEqual({
+      ok: false,
+      raison: "non_inseree",
+    });
+    expect(createMock).not.toHaveBeenCalled();
+    expect(revalidatePathMock).not.toHaveBeenCalled();
+  });
+
+  it("saisie contenant un prix en euros : refusée par la règle de marque", async () => {
+    expect(
+      await ajouterQuestionDirigeant({
+        question: "Combien coûte une formation IA à 1 490 € pour une PME ?",
+      }),
+    ).toEqual({ ok: false, raison: "regle_de_marque" });
+    expect(findManyMock).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
+  });
+
+  it("échec de l'écriture : renvoie erreur_ecriture au lieu de laisser remonter", async () => {
+    findManyMock.mockResolvedValueOnce([]);
+    createMock.mockRejectedValueOnce(new Error("écriture impossible"));
+    expect(
+      await ajouterQuestionDirigeant({
+        question: "Comment automatiser les notes de frais dans une PME ?",
+      }),
+    ).toEqual({ ok: false, raison: "erreur_ecriture" });
     expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 });
