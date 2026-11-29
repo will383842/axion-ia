@@ -3,7 +3,9 @@
 
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { PriseEnChargeSociete } from "@/components/admin/apporteurs/entreprises/PriseEnChargeSociete";
 import { lireFilesAttente } from "@/features/apporteurs-reseau/file-attente-console";
+import { lirePrisesEnChargeEnCours } from "@/features/apporteurs-reseau/prise-en-charge-societe";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
 import { gardePage } from "@/server/auth/garde-page";
 
@@ -17,13 +19,43 @@ export default async function FileAttentePage({ params }: PageProps) {
   const { adminPrefix } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
-  const files = await lireFilesAttente();
+  const maintenant = new Date();
+  const [files, prises] = await Promise.all([
+    lireFilesAttente(),
+    lirePrisesEnChargeEnCours(maintenant),
+  ]);
   return (
     <div className="flex flex-col gap-[var(--space-admin-4)]">
       <AdminPageHeader
         title="File d'attente (article 3.5)"
         description="Les déclarations conservées en attente, deux au plus par entreprise. Seul le premier rang reçoit un e-mail, puis dispose de quinze jours."
       />
+      {acces.peutEcrire ? (
+        <AdminCard as="section">
+          <PriseEnChargeSociete />
+        </AdminCard>
+      ) : null}
+      <AdminCard as="section">
+        <h2>Prises en charge par Axion IA (en cours)</h2>
+        {prises.length === 0 ? (
+          <p>Aucune prise en charge en cours.</p>
+        ) : (
+          <ul className="flex flex-col gap-[var(--space-admin-2)]">
+            {prises.map((p) => (
+              <li key={p.id}>
+                {p.siret ?? "Toute l&apos;entreprise"} ({p.siren}) — prise en charge le{" "}
+                {heureConsole(p.enregistreeAt)}
+                {p.protegeeJusquAt
+                  ? `, protégée jusqu'au ${heureConsole(p.protegeeJusquAt)}${
+                      p.prolongeeAt ? " (prolongée)" : ""
+                    }`
+                  : `, réservée jusqu'au ${heureConsole(p.reserveeJusquAt)}`}
+                {p.motif ? ` — ${p.motif}` : ""}
+              </li>
+            ))}
+          </ul>
+        )}
+      </AdminCard>
       {files.length === 0 ? (
         <AdminCard>
           <p>Aucune déclaration en attente.</p>

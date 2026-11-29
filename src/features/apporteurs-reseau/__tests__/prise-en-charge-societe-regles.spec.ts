@@ -1,0 +1,175 @@
+// Les règles de la prise en charge Société (art. 3.5) : 60 jours, rendez-vous pris pendant les
+// 60 jours, protection de six mois, prolongation unique, échéance quotidienne.
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("../occupation", () => ({ perimetreOccupe: vi.fn(async () => false) }));
+vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
+
+import { finDeProtectionRendezVous, finReservation } from "../regle-attribution";
+import {
+  noterRendezVousPriseEnCharge,
+  passerPrisesEnCharge,
+  prendreEnCharge,
+} from "../prise-en-charge-societe";
+import { creerFauxPrisesEnCharge, D, prise } from "./prise-en-charge-faux";
+
+const MAINT = D("2026-11-01T10:00:00Z");
+const bilan = () => ({ erreurs: 0 }) as { erreurs: number } & Record<string, number>;
+
+describe("prise-en-charge-societe — 60 jours", () => {
+  it("prendreEnCharge réserve l'entreprise 60 jours à compter de l'enregistrement", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge();
+    const r = await prendreEnCharge("123456782", "12345678200017", "ADMIN", "motif", MAINT, db);
+    expect(r).toEqual({ ok: true, id: "PEC1" });
+    const l = etat.prises[0]!;
+    expect(l.enregistreeAt).toEqual(MAINT);
+    expect((l.reserveeJusquAt as Date).toISOString()).toBe(finReservation(MAINT).toISOString());
+    expect(l.siret).toBe("12345678200017");
+    expect(l.parId).toBe("ADMIN");
+    expect(l.motif).toBe("motif");
+  });
+
+  it("la date de fin est bien la fin du 60e jour, heure de Paris", () => {
+    // Le jour de l'enregistrement est le jour 1 : le 1er novembre, 60 jours → 30 décembre inclus.
+    expect(finReservation(D("2026-11-01T10:00:00Z")).toISOString()).toBe(
+      "2026-12-30T22:59:59.999Z",
+    );
+  });
+});
+
+describe("prise-en-charge-societe — validation par le rendez-vous", () => {
+  const enregistreeAt = D("2026-11-01T10:00:00Z");
+
+  it("un rendez-vous pris pendant les 60 jours et tenu valide : protection de six mois depuis la tenue", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [prise({ id: "a", enregistreeAt, reserveeJusquAt: finReservation(enregistreeAt) })],
+    });
+    const prisAt = D("2026-11-20T10:00:00Z");
+    const tenuAt = D("2026-12-15T10:00:00Z");
+    const r = await noterRendezVousPriseEnCharge(
+      "a",
+      tenuAt,
+      prisAt,
+      D("2026-12-20T10:00:00Z"),
+      db,
+    );
+    expect(r).toEqual({ ok: true });
+    const l = etat.prises[0]!;
+    expect(l.rendezVousAt).toEqual(tenuAt);
+    expect((l.protegeeJusquAt as Date).toISOString()).toBe(
+      finDeProtectionRendezVous(tenuAt).toISOString(),
+    );
+  });
+
+  it("un rendez-vous pris APRÈS les 60 jours ne valide pas", async () => {
+    const { db } = creerFauxPrisesEnCharge({
+      prises: [prise({ id: "a", enregistreeAt, reserveeJusquAt: finReservation(enregistreeAt) })],
+    });
+    const prisAt = D("2027-01-05T10:00:00Z");
+    const tenuAt = D("2027-01-10T10:00:00Z");
+    const r = await noterRendezVousPriseEnCharge("a", tenuAt, prisAt, tenuAt, db);
+    expect(r).toEqual({ ok: false, motif: "pris_apres_reservation" });
+  });
+
+  it("un rendez-vous pris AVANT l'enregistrement ne valide pas", async () => {
+    const { db } = creerFauxPrisesEnCharge({
+      prises: [prise({ id: "a", enregistreeAt, reserveeJusquAt: finReservation(enregistreeAt) })],
+    });
+    const r = await noterRendezVousPriseEnCharge(
+      "a",
+      D("2026-11-15T10:00:00Z"),
+      D("2026-10-20T10:00:00Z"),
+      D("2026-11-16T10:00:00Z"),
+      db,
+    );
+    expect(r).toEqual({ ok: false, motif: "pris_avant_saisie" });
+  });
+
+  it("une prise en charge déjà échue ou déjà protégée ne se valide pas", async () => {
+    const { db } = creerFauxPrisesEnCharge({
+      prises: [
+        prise({
+          id: "echue",
+          enregistreeAt,
+          reserveeJusquAt: finReservation(enregistreeAt),
+          echueAt: D("2026-12-31T10:00:00Z"),
+        }),
+        prise({
+          id: "protegee",
+          enregistreeAt,
+          reserveeJusquAt: finReservation(enregistreeAt),
+          protegeeJusquAt: D("2027-03-01T10:00:00Z"),
+        }),
+      ],
+    });
+    await expect(
+      noterRendezVousPriseEnCharge(
+        "echue",
+        D("2026-12-20T10:00:00Z"),
+        D("2026-11-20T10:00:00Z"),
+        D("2026-12-21T10:00:00Z"),
+        db,
+      ),
+    ).resolves.toEqual({ ok: false, motif: "echue" });
+    await expect(
+      noterRendezVousPriseEnCharge(
+        "protegee",
+        D("2026-12-20T10:00:00Z"),
+        D("2026-11-20T10:00:00Z"),
+        D("2026-12-21T10:00:00Z"),
+        db,
+      ),
+    ).resolves.toEqual({ ok: false, motif: "deja_protegee" });
+  });
+});
+
+describe("prise-en-charge-societe — prolongation unique", () => {
+  it("une protection arrivée à terme se prolonge une seule fois, de trois mois", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [
+        prise({
+          id: "a",
+          protegeeJusquAt: D("2026-12-30T22:59:59.999Z"),
+          prolongeeAt: null,
+        }),
+      ],
+    });
+    const b = bilan();
+    const lireFaits = vi.fn(async () => ({
+      devisEnCours: true,
+      dernierEchangeAt: null,
+      financementEnCours: false,
+    }));
+    await passerPrisesEnCharge(D("2026-12-31T10:00:00Z"), b, db, lireFaits);
+    expect(b.prisesEnChargeProlongees).toBe(1);
+    const l = etat.prises[0]!;
+    expect(l.prolongeeAt).toEqual(D("2026-12-31T10:00:00Z"));
+    expect((l.protegeeJusquAt as Date).toISOString()).toBe("2027-03-30T22:59:59.999Z");
+
+    // Au terme suivant, elle est déjà prolongée : aucune nouvelle prolongation, faits non relus.
+    await passerPrisesEnCharge(D("2027-03-31T10:00:00Z"), b, db, lireFaits);
+    expect(b.prisesEnChargeProlongees).toBe(1);
+    expect(lireFaits).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("prise-en-charge-societe — échéance quotidienne", () => {
+  it("une prise en charge non validée au terme devient échue (puis 30 jours de repos)", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [
+        prise({
+          id: "a",
+          reserveeJusquAt: D("2026-12-30T22:59:59.999Z"),
+          protegeeJusquAt: null,
+          echueAt: null,
+        }),
+      ],
+    });
+    const b = bilan();
+    await passerPrisesEnCharge(D("2026-12-31T10:00:00Z"), b, db);
+    expect(b.prisesEnChargeEchues).toBe(1);
+    expect(etat.prises[0]!.echueAt).toEqual(D("2026-12-31T10:00:00Z"));
+  });
+});
