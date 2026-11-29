@@ -179,7 +179,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // pas le contrôle est noindex,follow tant qu'il n'est pas réécrit ; dès qu'il passe, il
   // redevient indexable tout seul. Règle de rendu, rien n'est écrit ni supprimé en base.
   // Les autres types ne sont pas touchés ; la lecture du type est propre au helper.
-  if (await casAMasquer(view)) {
+  if (await casAMasquer(view, locale)) {
     return { ...meta, robots: { index: false, follow: true } };
   }
   return meta;

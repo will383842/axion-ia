@@ -16,7 +16,7 @@
  *   9. glossary_term           — Définition glossaire pour topic IA
  *  10. what_is_x               — "Qu'est-ce que X" (intent informationnel)
  *  11. faq_geo                 — FAQ géolocalisée (paire ville × topic)
- *  12. case_study_local        — Cas concret client local
+ *  12. case_study_local        — Démarche concrète par secteur
  *
  * Audit runtime 2026-05-24 — Productionisation V2 :
  *   + parseLlmJson helper centralisé (strip markdown fences)
@@ -48,6 +48,7 @@ import { computeReadabilityFr, readabilityFitScore } from "../quality/readabilit
 import { controlerLisibiliteV2 } from "../quality/lisibilite-v2";
 import { seoContentKind } from "./seo-content-kind";
 import { appendSourcesSection } from "../quality/article-quality";
+import { analyserArticleCas, TYPE_CAS } from "../quality/controle-cas";
 import { computeSeoScore, buildAuxBodyText } from "../quality/seo-score";
 import { keywordPresentInText } from "@/server/content-gen/shared/keyword-match";
 import { checkDoctrine } from "../quality/doctrine-check";
@@ -75,6 +76,21 @@ const QUALITY_THRESHOLD = 60;
 const MAX_QUALITY_ITERATIONS = 3;
 const BUDGET_CAP_USD = 0.15;
 const MIN_WORD_COUNT = 1200;
+/** « Démarche concrète » : le contrôle des cas exige 1 500 mots au moins. */
+const MIN_WORD_COUNT_CAS = 1500;
+
+export function minMotsPourType(contentTypeSlug: string): number {
+  return contentTypeSlug === TYPE_CAS ? MIN_WORD_COUNT_CAS : MIN_WORD_COUNT;
+}
+
+/** Types de la base de connaissances injectés comme sources internes. Les cas (`case_study`) sont exclus pour la démarche concrète : aucun client à recopier. */
+type TypesKb = NonNullable<Parameters<typeof kbRetrieve>[0]["filters"]>["types"];
+
+export function typesSourcesInternes(contentTypeSlug: string): NonNullable<TypesKb> {
+  return contentTypeSlug === TYPE_CAS
+    ? ["methodology", "doctrine", "industry_use_case"]
+    : ["methodology", "doctrine", "case_study", "industry_use_case"];
+}
 
 export interface V7Phase8GeneratorConfig {
   /** Slug enum ContentType (string cast côté local en attendant regen client). */
@@ -163,7 +179,7 @@ export async function runV7Phase8Pipeline(
     k: 8,
     filters: {
       audiences: ["public"],
-      types: ["methodology", "doctrine", "case_study", "industry_use_case"],
+      types: typesSourcesInternes(config.contentTypeSlug),
     },
     mode: "hybrid",
   });
@@ -204,7 +220,7 @@ ${localAnchorBlock ? `\n${localAnchorBlock}\n` : safeVilleSlug ? `Ville cible : 
 ${config.userPromptFocusSection}
 
 ## CONTRAINTES STRICTES (re-gen si non-respect)
-- Body HTML : ${MIN_WORD_COUNT}-2000 mots minimum (anti-doorway HCU 2024)
+- Body HTML : ${minMotsPourType(config.contentTypeSlug)}-2000 mots minimum (anti-doorway HCU 2024)
 - Structure : ≥ 6 balises <h2> + ≥ 10 balises <h3>
 - Sous CHAQUE <h2>, commence la section par une réponse autonome de 40 à 60 mots, en une phrase complète qui répond directement au titre de la section et reste citable hors contexte. Enveloppe-la dans <p data-aeo="answer">…</p>. Le reste du développement suit ensuite.
 - ${REGLE_CHIFFRES_SOURCES}
@@ -369,12 +385,15 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
       };
     }
 
-    if (score >= QUALITY_THRESHOLD && wordCount >= MIN_WORD_COUNT) break;
+    // Démarche concrète : les problèmes du contrôle des cas (témoignage, chiffre sans source, sources) sont rendus au modèle.
+    const problemesCas = analyserArticleCas(parsed.bodyHtml, config.contentTypeSlug).problemes;
+    const minMots = minMotsPourType(config.contentTypeSlug);
+    if (score >= QUALITY_THRESHOLD && wordCount >= minMots && problemesCas.length === 0) break;
     if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
 
     const issues: string[] = [];
-    if (wordCount < MIN_WORD_COUNT)
-      issues.push(`wordCount=${wordCount} < ${MIN_WORD_COUNT} requis — étoffer chaque section`);
+    if (wordCount < minMots)
+      issues.push(`wordCount=${wordCount} < ${minMots} requis — étoffer chaque section`);
     if (seo.score < 60) issues.push("densité keyword faible OU balises H2/H3 insuffisantes");
     if (readability.score < 60) issues.push("phrases trop longues — viser 15-20 mots/phrase max");
     // Lisibilité V2 (CONTENU_LISIBILITE_V2) : liste vide si l'interrupteur est éteint.
@@ -392,6 +411,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
       issues.push(
         `internal_links ${internalLinkCount} < 3 — lier /audit, /formations, /implementation`,
       );
+    issues.push(...problemesCas);
     prevFeedback = `Score ${score}/100 insuffisant. À corriger : ${issues.join(" ; ")}.`;
   }
 

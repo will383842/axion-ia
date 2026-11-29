@@ -528,7 +528,13 @@ async function executePublishPipeline(
         where: { id: reviewQueueId },
         data: {
           status: "pending",
-          reviewNotes: `[contrôle des cas] réécriture ou relecture humaine requise : ${resumeCas}`,
+          reviewNotes: [
+            review.reviewNotes?.slice(0, 500),
+            `[contrôle des cas] réécriture ou relecture humaine requise : ${resumeCas}`,
+          ]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 1000),
         },
       });
       return;

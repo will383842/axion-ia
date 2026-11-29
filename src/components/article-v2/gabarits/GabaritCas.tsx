@@ -1,7 +1,7 @@
 /**
- * Gabarit « Étude de cas » (G5) : la mise en page de lecture commune, plus, dans l'ouverture,
+ * Gabarit « Démarche concrète » (G5, type case_study_local) : la mise en page de lecture commune, plus, dans l'ouverture,
  * une fiche « Contexte » en carte mocha alimentée UNIQUEMENT par des métadonnées existantes
- * (catégorie, ville ancrée) et le tampon « Exemple type, pas un client ».
+ * (catégorie, ville ancrée) et le tampon « Démarche concrète ».
  *
  * Aucun chiffre, aucun résultat chiffré, aucun témoignage n'est produit ici. La frise
  * Avant / Pendant / Après et « Ce que l'équipe a appris » du plan n'existent pas comme
@@ -10,9 +10,18 @@
  */
 import "@/styles/article-v2/cas.css";
 import { useTranslations } from "next-intl";
+import { analyserArticleCas, TYPE_CAS } from "@/server/content-gen/quality/controle-cas";
 import type { ArticleGabaritProps } from "../types";
 import { FicheContexte } from "../FicheContexte";
 import { MiseEnPageAnalyse } from "./GabaritAnalyse";
+
+/**
+ * La note « aucun client cité » n'est une promesse que si le contrôle automatique ne trouve
+ * aucun problème dans le texte affiché ; sinon (ou sans corps HTML) rien n'est affiché.
+ */
+export function noteCasAffichable(html: string | null): boolean {
+  return html !== null && analyserArticleCas(html, TYPE_CAS).problemes.length === 0;
+}
 
 export function GabaritCas(p: ArticleGabaritProps) {
   const t = useTranslations("articleGabarits.cas");
@@ -25,7 +34,7 @@ export function GabaritCas(p: ArticleGabaritProps) {
           { libelle: t("ville"), valeur: p.villeAncree?.nom },
         ]}
       />
-      <p className="cas-fiche__note">{t("note")}</p>
+      {noteCasAffichable(p.html) ? <p className="cas-fiche__note">{t("note")}</p> : null}
     </div>
   );
   return <MiseEnPageAnalyse p={p} cta="journee" ouvertureExtra={extra} />;
