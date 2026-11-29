@@ -5,6 +5,8 @@ export async function deconnecterApporteur(
   apporteurId: string,
   versionLue: number,
 ): Promise<boolean> {
+  if (typeof apporteurId !== "string" || apporteurId.length === 0) return false;
+  if (!Number.isInteger(versionLue)) return false;
   return prisma.$transaction(async (tx) => {
     const r = await tx.apporteurReseau.updateMany({
       where: { id: apporteurId, versionLien: versionLue },
