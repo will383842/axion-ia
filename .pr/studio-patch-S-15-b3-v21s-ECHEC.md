@@ -1,0 +1,6 @@
+# studio-patch S-15-b3-v21s : ECHEC (aucune correction possible dans le périmètre)
+
+1. Rouge : seul check en échec sur 02b81db2 = « tests existants de la zone modifiée » (résumé vide, API GitHub limitée en débit). Rejoué en local : la zone `tests/facecam-animee` donne 4 échecs, tous dans `tests/facecam-animee/panne-passagere-rendu.test.ts` (lignes 49, 64, 80, 89 : `muets?.rendu` indéfini, statut `en_cours` au lieu de `echec`) ; `tests/retouche-chat/v4-inchange.test.ts` (« mémo planScenes ») échoue aussi.
+2. Ces 5 échecs sont HÉRITÉS : ils échouent à l'identique sur la base (merge-base 6c3720b4 et master 9a100e99) ; la branche ne touche ni ces tests ni `chaine-v4.ts` / `services/facecam-animee.ts` (hors des 11 fichiers de la fiche). Aucun changement fait, donc aucun commit normal à livrer.
+3. Lancés : les 6 fichiers de test de la fiche (66/66 verts), `tests/facecam-animee` entier (1502 verts, 4 hérités), `tests/retouche-chat` + `briques/retouche-portee` + `usine/inventaire` (1048 verts, 1 hérité), `tsc --noEmit` (aucune erreur neuve vs base).
+4. Non réparés : les 5 rouges hérités ci-dessus (hors périmètre de la fiche). Si le rouge de la CI est autre chose, le résumé du check est nécessaire ; je n'ai pas pu le lire.
