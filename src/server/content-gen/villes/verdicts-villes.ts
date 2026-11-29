@@ -84,7 +84,7 @@ export function rapportVilles(): ReadonlyArray<LigneRapport> {
       economicData: v.economicData,
       fiche: ficheLocale(v.slug),
       donneesOuvertes: lireDonneesOuvertes(v.slug),
-      exempleIa: EXEMPLES_IA_VILLES[v.slug],
+      exempleIa: EXEMPLES_IA_VILLES[v.slug]?.join(" "),
     }),
   );
   const verdicts = evaluerToutesLesVilles(contenus);

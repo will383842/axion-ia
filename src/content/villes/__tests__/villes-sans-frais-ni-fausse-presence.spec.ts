@@ -17,6 +17,7 @@ const SOURCES: ReadonlyArray<string> = [
     .filter((n) => n.endsWith(".ts") && n !== "index.ts" && n !== "types.ts")
     .map((n) => `fiches-locales/${n}`),
   "journee-ia-locale.ts",
+  "exemples-ia.ts",
 ].sort();
 
 const estCommentaire = (l: string) => /^\s*(\/\/|\/?\*)/.test(l);
