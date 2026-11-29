@@ -34,7 +34,7 @@ const offre = (o: Partial<Parameters<typeof proposerOffre>[0]> = {}) => ({
 });
 
 describe("plan — offres d'emploi", () => {
-  it("les 3 offres de financement sont ARCHIVÉES (statut), jamais supprimées ni réécrites", () => {
+  it("les offres retirées sont ARCHIVÉES (statut), jamais supprimées ni réécrites", () => {
     for (const slug of SLUGS_OFFRES_ARCHIVEES) {
       const p = proposerOffre(
         offre({ slug, titleFr: "Assistant — OPCO", bodyFr: "<p>CPF, OPCO</p>" }),

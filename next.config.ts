@@ -402,6 +402,32 @@ const nextConfig: NextConfig = {
           destination: "/fr/carrieres",
           permanent: true,
         },
+        // 2026-11-29 (décision de Will) : l'offre « Commercial·e terrain B2B » est retirée
+        // (elle fait doublon avec le parcours apporteur d'affaires). 301 direct vers la page
+        // apporteur, FR comme EN (EN désactivé) et sans préfixe de langue. La ligne en base
+        // n'est pas supprimée : elle passe en statut `archived` (candidatures conservées).
+        // La destination contient « apporteur » : `etendreRedirections` la laisse telle
+        // quelle (règles apporteur intouchables), d'où les formes sans langue explicites.
+        {
+          source: "/:locale(fr|en)/carrieres/business-developer-ia",
+          destination: "/fr/apporteur-affaires",
+          statusCode: 301,
+        },
+        {
+          source: "/carrieres/business-developer-ia",
+          destination: "/fr/apporteur-affaires",
+          statusCode: 301,
+        },
+        {
+          source: "/:locale(fr|en)/carrieres/business-developer-ia/postuler",
+          destination: "/fr/apporteur-affaires",
+          statusCode: 301,
+        },
+        {
+          source: "/carrieres/business-developer-ia/postuler",
+          destination: "/fr/apporteur-affaires",
+          statusCode: 301,
+        },
         // 2026-11-18 : la page « financement OPCO / France Travail » est retirée du site
         // (décision du dirigeant). 301 permanent vers le catalogue des formations ; ne pas
         // recréer la page ni ses liens (garde : tests/unit/ci/page-financement-retiree.spec.ts).
