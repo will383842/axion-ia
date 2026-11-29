@@ -12,6 +12,13 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// `founderUrl()` lit `NEXT_PUBLIC_SITE_URL` via `@/env`, évalué à l'import :
+// on fige la même origine que le mock de `SITE_URL` ci-dessous, sinon le test
+// dépend de l'environnement de la machine (défaut `localhost:3000`).
+vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_SITE_URL = "https://axion-ia.com";
+});
+
 vi.mock("@/lib/seo", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/seo")>();
   return { ...actual, SITE_URL: "https://axion-ia.com" };
@@ -128,6 +135,25 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(titresH2(await lireLlms())).toEqual([...SECTIONS_LLMS]);
   });
 
+  it("llms.txt : la section Galerie cite le hub /fr/galerie, sans OU ni Estonie", async () => {
+    const corps = await lireLlms();
+    const galerie = section(corps, "Galerie d'images");
+    // Lignes complètes : un changement d'adresse (licence, fiche du créateur) ou de
+    // libellé doit rougir, pas seulement la présence du hub ailleurs dans la section.
+    expect(galerie).toContain(
+      `- [Galerie d'images](${SITE}/fr/galerie): toutes les images de la galerie sont générées par IA.`,
+    );
+    expect(galerie).toContain(
+      `- [Créateur des visuels](${SITE}/fr/equipe/williams): Williams Jullin, fondateur et dirigeant d'Axion-IA.`,
+    );
+    expect(galerie).toContain(
+      `- [Licence des visuels](${SITE}/fr/galerie): CC BY 4.0, avec attribution obligatoire.`,
+    );
+    expect(corps).not.toContain("/fr/conditions-generales");
+    expect(corps).not.toMatch(/\bOU\b/);
+    expect(corps).not.toMatch(/OÜ|estoni/i);
+  });
+
   it("llms.txt : avec une vidéo publiée, « Vidéos » se glisse juste avant « Optional »", async () => {
     h.videos = [uneVideo({})];
     const titres = titresH2(await lireLlms());
@@ -204,7 +230,19 @@ describe("2. Format de la norme llms.txt", () => {
 describe("3. Aucun doublon", () => {
   it("hors questions, chaque adresse n'est la cible principale que d'une seule ligne", async () => {
     const corps = await lireLlms();
-    const hors = corps.replace(section(corps, SECTIONS_LLMS[3]), "");
+    // Deux lignes d'attribution de la galerie répètent volontairement une adresse
+    // citée ailleurs : la licence renvoie au hub `/fr/galerie` (comme la ligne
+    // « Galerie d'images ») et le créateur à la fiche `/fr/equipe/williams`
+    // (comme « Qui sommes-nous »). Seules ces deux lignes sont exemptées ; tout
+    // autre doublon, y compris dans la section Galerie, doit rougir.
+    const hors = corps
+      .replace(section(corps, SECTIONS_LLMS[3]), "")
+      .split("\n")
+      .filter(
+        (l) =>
+          !l.startsWith("- [Licence des visuels]") && !l.startsWith("- [Créateur des visuels]"),
+      )
+      .join("\n");
     const cibles = [...hors.matchAll(/^- \[[^\]]+\]\(([^)\s]+)\)/gm)].map((m) => m[1]);
     expect(cibles.length).toBeGreaterThan(20);
     expect(cibles).toEqual([...new Set(cibles)]);

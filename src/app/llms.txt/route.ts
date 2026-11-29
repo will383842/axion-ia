@@ -36,7 +36,7 @@ import {
 } from "@/content/journee-ia-commun";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { TOUR_PREFIX, TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
-import { FOUNDER } from "@/lib/brand";
+import { FOUNDER, founderUrl } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { EN_BREF_APPORTEURS } from "@/content/recrutement/en-bref-apporteurs";
 import { SITE_URL } from "@/lib/seo";
@@ -88,14 +88,13 @@ export async function GET() {
   // (`TOUR_PUBLIC`). Refermée, elle répond 404 : la citer ici l'exposerait. Son texte est celui
   // de `main`, inchangé, en attente de la décision du dirigeant ; elle est rangée en « Optional ».
   // G7 — GEO de la galerie. Trois lignes, un fait par ligne : l'origine IA, le
-  // créateur (Person canonique `FOUNDER_PERSON_ID`, fiche /fr/equipe) et la
-  // licence. Le hub `/fr/galerie` est la cible ; les deux autres liens mènent
-  // aux pages qui portent la preuve (équipe, conditions générales).
+  // créateur (Person canonique `FOUNDER_PERSON_ID`, fiche /fr/equipe/williams
+  // via `founderUrl()`) et la licence, portée par le hub `/fr/galerie`.
   const sectionGalerie = `## Galerie d'images
 
 - [Galerie d'images](${SITE_URL}/fr/galerie): toutes les images de la galerie sont générées par IA.
-- [Créateur des visuels](${SITE_URL}/fr/equipe): Williams Jullin, fondateur et dirigeant d'Axion-IA.
-- [Licence des visuels](${SITE_URL}/fr/conditions-generales): CC BY 4.0, avec attribution obligatoire.
+- [Créateur des visuels](${founderUrl()}): Williams Jullin, fondateur et dirigeant d'Axion-IA.
+- [Licence des visuels](${SITE_URL}/fr/galerie): CC BY 4.0, avec attribution obligatoire.
 `;
 
   const sectionTour = TOUR_PUBLIC

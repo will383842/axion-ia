@@ -51,7 +51,6 @@ export function buildImageCreatorPerson(): Record<string, unknown> {
 interface SiteConfig {
   siteUrl: string;
   siteName: string;
-  organizationId: string;
 }
 
 export class ImageSeoService {
@@ -383,7 +382,6 @@ export function buildImageObjectJsonLd(args: {
   const service = new ImageSeoService({
     siteUrl,
     siteName: "Axion-IA",
-    organizationId: `${siteUrl}/#organization`,
   });
   return service.generateImageObjectJsonLd(args.image, args.translation, args.locale);
 }
