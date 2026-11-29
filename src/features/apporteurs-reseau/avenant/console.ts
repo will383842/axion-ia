@@ -89,6 +89,8 @@ export function relancePossible(
 // ── Lecture ──────────────────────────────────────────────────────────────
 
 const CHAMPS_APPORTEUR = {
+  // L'identifiant sert au lien de l'e-mail : sans lui, l'envoi plante après l'écriture de la ligne.
+  id: true,
   statut: true,
   signeParSocieteAt: true,
   resilieAt: true,

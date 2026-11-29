@@ -241,6 +241,17 @@ describe("proposer l'avenant (un apporteur)", () => {
     });
   });
 
+  it("lit l'identifiant de l'apporteur : le lien de l'e-mail en dépend", async () => {
+    // La base ne rend que les champs demandés : sans `id` dans la sélection, le lien plantait.
+    h.findUnique.mockImplementation(async (a: { select: Record<string, boolean> }) =>
+      Object.fromEntries(Object.entries(apporteurEligible()).filter(([k]) => a.select[k])),
+    );
+    const r = await proposerAvenant(ID);
+    expect(r).toMatchObject({ ok: true });
+    expect(h.urlDossier).toHaveBeenCalledWith(ID, 1);
+    expect(h.envoyer).toHaveBeenCalledTimes(1);
+  });
+
   it("refuse un apporteur non éligible, sans rien écrire ni envoyer", async () => {
     h.apporteur = apporteurEligible({ signatureApporteur: { version: "2.8" } });
     expect(await proposerAvenant(ID)).toMatchObject({ ok: false });
