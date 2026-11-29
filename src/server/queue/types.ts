@@ -356,6 +356,12 @@ export interface ChaineSuiviJobData {
   readonly tick?: string;
 }
 
+/** Analyse hebdomadaire de la chaîne éditoriale (C15) : la charge ne porte qu'un horodatage. */
+export interface ChaineAnalyseJobData {
+  readonly tache: string;
+  readonly tick?: string;
+}
+
 /** Porte qualité — cohortes (Q12) : la charge ne porte qu'un horodatage. */
 export interface PorteCohortesJobData {
   readonly tick?: string;

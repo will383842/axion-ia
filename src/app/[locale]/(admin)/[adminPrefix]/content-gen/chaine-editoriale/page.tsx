@@ -1,6 +1,7 @@
 /**
- * Content Generator — Écran « Chaîne éditoriale » (C14, lecture seule).
- * Aucune écriture, aucun JavaScript client : onglets et période sont des liens.
+ * Content Generator — Écran « Chaîne éditoriale » (C14) et propositions de l'analyse
+ * hebdomadaire (C15). Les vues restent en lecture seule ; seules les décisions sur les
+ * propositions (appliquer / refuser / reporter / retour arrière) écrivent, sur validation humaine.
  * Un chiffre = un compte sur une table ; une source vide ou illisible = « indisponible ».
  */
 
@@ -8,14 +9,24 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
-import { getVueChaineEditoriale } from "@/server/actions/content-gen/chaine-editoriale";
+import {
+  deciderPropositionAction,
+  getPropositionsSemaine,
+  getVueChaineEditoriale,
+} from "@/server/actions/content-gen/chaine-editoriale";
 import type { Source, VueChaine } from "@/server/content-gen/chaine/vue-console";
+import type { PropositionVue } from "@/server/content-gen/chaine/analyse-hebdo/application-prisma";
 
 export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ locale: string; adminPrefix: string }>;
-  searchParams: Promise<{ onglet?: string; jours?: string }>;
+  searchParams: Promise<{
+    onglet?: string;
+    jours?: string;
+    decision?: string;
+    erreur?: string;
+  }>;
 }
 
 const ONGLETS = [
@@ -35,7 +46,156 @@ function Indispo({ s }: { s: Extract<Source<unknown>, { etat: "indisponible" }> 
   return <p className="admin-meta-block">Indisponible : {s.raison}</p>;
 }
 
-function Contenu({ vue, onglet }: { vue: VueChaine; onglet: string }): React.ReactElement {
+const LIBELLE_STATUT: Readonly<Record<string, string>> = {
+  a_relire: "à relire",
+  appliquee: "appliquée",
+  refusee: "refusée",
+  reportee: "reportée",
+};
+
+function BoutonDecision({
+  proposition,
+  decision,
+  libelle,
+  retour,
+  variante,
+}: {
+  proposition: PropositionVue;
+  decision: string;
+  libelle: string;
+  retour: string;
+  variante?: string;
+}): React.ReactElement {
+  return (
+    <form action={deciderPropositionAction} className="admin-inline-form">
+      <input type="hidden" name="id" value={proposition.id} />
+      <input type="hidden" name="decision" value={decision} />
+      <input type="hidden" name="retour" value={retour} />
+      <button type="submit" className={variante ?? "admin-button-ghost"}>
+        {libelle}
+      </button>
+    </form>
+  );
+}
+
+function Propositions({
+  propositions,
+  retour,
+}: {
+  propositions: ReadonlyArray<PropositionVue>;
+  retour: string;
+}): React.ReactElement {
+  if (propositions.length === 0) {
+    return (
+      <p className="admin-meta-block">
+        Aucune proposition : l&apos;analyse hebdomadaire n&apos;a pas encore tourné, ou la semaine
+        ne contenait aucune matière.
+      </p>
+    );
+  }
+  return (
+    <table className="admin-table">
+      <thead>
+        <tr>
+          <th>Semaine</th>
+          <th>Type</th>
+          <th>Rôle / gabarit</th>
+          <th>État</th>
+          <th>Constat</th>
+          <th>Changement exact</th>
+          <th>Décision</th>
+        </tr>
+      </thead>
+      <tbody>
+        {propositions.map((p) => {
+          const active = p.statut === "a_relire";
+          const annulable = p.statut === "appliquee" && p.type === "prompt" && !p.retourArriere;
+          return (
+            <tr key={p.id}>
+              <td>{p.semaine}</td>
+              <td>{p.type}</td>
+              <td>
+                {p.role ?? "—"}
+                {p.gabaritSlug ? ` · ${p.gabaritSlug}` : ""}
+              </td>
+              <td>{LIBELLE_STATUT[p.statut] ?? p.statut}</td>
+              <td>
+                <p>{p.constat}</p>
+                <p className="admin-meta-block">Hypothèse : {p.hypothese}</p>
+                {p.effetAttendu ? (
+                  <p className="admin-meta-block">Effet attendu : {p.effetAttendu}</p>
+                ) : null}
+                {p.risque ? <p className="admin-meta-block">Risque : {p.risque}</p> : null}
+                {p.critereEvaluation ? (
+                  <p className="admin-meta-block">Critère : {p.critereEvaluation}</p>
+                ) : null}
+              </td>
+              <td>
+                <details>
+                  <summary>Voir le changement</summary>
+                  <pre className="admin-meta-block">{p.changement}</pre>
+                </details>
+              </td>
+              <td>
+                <div className="admin-actions-row">
+                  {active ? (
+                    <>
+                      <BoutonDecision
+                        proposition={p}
+                        decision="appliquer"
+                        libelle="Appliquer"
+                        retour={retour}
+                        variante="admin-button"
+                      />
+                      <BoutonDecision
+                        proposition={p}
+                        decision="refuser"
+                        libelle="Refuser"
+                        retour={retour}
+                      />
+                      <BoutonDecision
+                        proposition={p}
+                        decision="reporter"
+                        libelle="Reporter"
+                        retour={retour}
+                      />
+                    </>
+                  ) : null}
+                  {annulable ? (
+                    <BoutonDecision
+                      proposition={p}
+                      decision="retour-arriere"
+                      libelle="Retour arrière"
+                      retour={retour}
+                      variante="admin-button-secondary"
+                    />
+                  ) : null}
+                  {!active && !annulable ? (
+                    <span className="admin-meta-block">
+                      {p.decidePar ? `Décidé par ${p.decidePar}` : "Aucune action"}
+                    </span>
+                  ) : null}
+                </div>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+function Contenu({
+  vue,
+  onglet,
+  propositions,
+  retour,
+}: {
+  vue: VueChaine;
+  onglet: string;
+  propositions: ReadonlyArray<PropositionVue>;
+  retour: string;
+}): React.ReactElement {
   if (onglet === "refus") {
     const s = vue.refus;
     if (s.etat === "indisponible") return <Indispo s={s} />;
@@ -129,14 +289,25 @@ function Contenu({ vue, onglet }: { vue: VueChaine; onglet: string }): React.Rea
       </>
     );
   }
-  if (onglet === "resultats" || onglet === "propositions") {
-    const s = onglet === "resultats" ? vue.resultats : vue.propositions;
+  if (onglet === "propositions") {
+    return (
+      <>
+        <p className="admin-meta-block">
+          Rien ne s&apos;applique seul : chaque proposition attend une décision humaine. Au plus un
+          changement de prompt par rôle et deux au total par semaine ; un changement de prompt est
+          versionné et peut être annulé.
+        </p>
+        <Propositions propositions={propositions} retour={retour} />
+      </>
+    );
+  }
+  if (onglet === "resultats") {
+    const s = vue.resultats;
     if (s.etat === "indisponible") return <Indispo s={s} />;
-    const n = "mesures" in s.valeur ? s.valeur.mesures : s.valeur.total;
     return (
       <p className="admin-meta-block">
-        {n} ligne(s) enregistrée(s). Le détail s&apos;affichera quand le suivi sera branché ; sous
-        les planchers statistiques du pilotage, aucune décision n&apos;est tirée.
+        {s.valeur.mesures} ligne(s) enregistrée(s). Sous les planchers statistiques du pilotage,
+        aucune décision n&apos;est tirée.
       </p>
     );
   }
@@ -188,12 +359,22 @@ export default async function ChaineEditorialePage({ params, searchParams }: Pag
     redirect(`/${locale}/${adminPrefix}`);
   }
   const base = `/${locale}/${adminPrefix}/content-gen/chaine-editoriale`;
+  const retour = `${base}?onglet=propositions&jours=${jours}`;
+  let propositions: ReadonlyArray<PropositionVue> = [];
+  if (onglet === "propositions") {
+    try {
+      propositions = await getPropositionsSemaine();
+    } catch {
+      // Lecture impossible : l'écran dit « aucune proposition », jamais un faux chiffre.
+      propositions = [];
+    }
+  }
 
   return (
     <AdminPageShell>
       <AdminPageHeader
         title="Chaîne éditoriale"
-        description="Lecture seule : entonnoir, refus, coût, résultats et propositions de la chaîne IA. Rien ici ne modifie la production."
+        description="Entonnoir, refus, coût, résultats et propositions de la chaîne IA. Seules les propositions peuvent être appliquées, sur décision humaine ; rien ne part en production depuis cet écran."
       />
       <AdminCard>
         <nav className="admin-meta-block" aria-label="Vues">
@@ -216,8 +397,22 @@ export default async function ChaineEditorialePage({ params, searchParams }: Pag
           ))}
         </p>
       </AdminCard>
+      {sp.erreur ? (
+        <AdminCard>
+          <p className="admin-meta-block" role="alert">
+            Décision non appliquée : {sp.erreur}
+          </p>
+        </AdminCard>
+      ) : null}
+      {sp.decision ? (
+        <AdminCard>
+          <p className="admin-meta-block" role="status">
+            Décision enregistrée : {sp.decision}.
+          </p>
+        </AdminCard>
+      ) : null}
       <AdminCard>
-        <Contenu vue={vue} onglet={onglet} />
+        <Contenu vue={vue} onglet={onglet} propositions={propositions} retour={retour} />
       </AdminCard>
     </AdminPageShell>
   );
