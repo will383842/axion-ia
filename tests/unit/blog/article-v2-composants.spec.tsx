@@ -41,6 +41,7 @@ vi.mock("next/image", () => ({
       sizes={String(p.sizes)}
       data-fetchpriority={String(p.fetchPriority)}
       data-priority={String(p.priority)}
+      className={p.className as string | undefined}
     />
   ),
 }));
@@ -171,6 +172,7 @@ describe("composants communs (S2)", () => {
       />,
     );
     expect(html).toContain('<figure class="visuel"><div class="visuel__cadre">');
+    expect(html).toContain('class="object-cover object-center"');
     expect(html).toContain('loading="eager"');
     expect(html).toContain('data-fetchpriority="high"');
     expect(html).toContain('data-priority="undefined"');
