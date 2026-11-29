@@ -88,4 +88,53 @@ describe("analyserArticleCas", () => {
     expect(analyserArticleCas(CAS_FAUX, null).problemes).toEqual([]);
     expect(analyserArticleCas(CAS_FAUX, undefined).problemes).toEqual([]);
   });
+
+  describe("non-faux-positifs", () => {
+    const sans = (html: string) => analyserArticleCas(html, "case_study_local").problemes.join(" ");
+
+    it("blockquote RGPD « responsable du traitement » : pas un témoignage", () => {
+      const html = `<h2>RGPD</h2><blockquote>Le responsable du traitement informe les personnes concernées de leurs droits.</blockquote>`;
+      expect(sans(html)).not.toMatch(/Témoignage inventé/);
+    });
+
+    it("blockquote avec un lien de source : pas un témoignage", () => {
+      const html = `<blockquote>Les entreprises doivent former leurs équipes — <a href="https://www.cnil.fr/x">client CNIL</a></blockquote>`;
+      expect(sans(html)).not.toMatch(/Témoignage inventé/);
+    });
+
+    it("nom de produit entre guillemets suivi du mot client : pas un témoignage", () => {
+      const html = `<p>L'outil « Assistant documentaire maison » sert un client interne par service.</p>`;
+      expect(sans(html)).not.toMatch(/Témoignage inventé/);
+    });
+
+    it("citation suivie d'un tiret et d'un rôle : témoignage inventé", () => {
+      const html = `<p>« Cela a changé notre façon de travailler » - le directeur</p>`;
+      expect(sans(html)).toMatch(/Témoignage inventé/);
+    });
+
+    it("« Ressources utiles » n'est pas un pied de page « Sources »", () => {
+      const html = `<h2>Ressources utiles</h2><ul><li><a href="https://exemple-sans-rapport.fr/p">Un site</a></li></ul>`;
+      expect(sans(html)).not.toMatch(/Sources de pied de page/);
+    });
+
+    it("« 3 mois » sans résultat n'est pas un résultat chiffré", () => {
+      const html = `<h2>Délais</h2><p>Prévoyez environ 3 mois pour la phase pilote.</p>`;
+      expect(sans(html)).not.toMatch(/Résultat chiffré/);
+    });
+
+    it("« réduit en 3 mois » sans source reste un résultat chiffré", () => {
+      const html = `<h2>Effet</h2><p>L'équipe a réduit ses délais en 3 mois.</p>`;
+      expect(sans(html)).toMatch(/Résultat chiffré/);
+    });
+
+    it("un montant de nos offres n'est pas un résultat", () => {
+      const html = `<h2>Offre</h2><p>La Journée IA coûte 1 490 € et permet de former l'équipe.</p>`;
+      expect(sans(html)).not.toMatch(/Résultat chiffré/);
+    });
+
+    it("un lien vers axion-ia.com ne vaut pas source", () => {
+      const html = `<h2>Effet</h2><p>On a gagné 20 % de temps, voir <a href="https://www.axion-ia.com/blog/x">notre article</a>.</p>`;
+      expect(sans(html)).toMatch(/Résultat chiffré/);
+    });
+  });
 });

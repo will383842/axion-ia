@@ -142,10 +142,10 @@ describe("GabaritCas", () => {
     expect(h).not.toMatch(/visuel__cadre">(?:(?!<\/div>).)*<svg/s);
   });
 
-  it("rend la fiche contexte : catégorie et ville, tampon « Exemple type, pas un client »", () => {
+  it("rend la fiche contexte : catégorie et ville, tampon « Démarche concrète »", () => {
     const h = rendre(props());
     expect(h).toContain('class="cas-fiche"');
-    expect(h).toContain("Exemple type, pas un client");
+    expect(h).toContain("Démarche concrète");
     expect(h).toContain("Cas d’usage");
     expect(h).toContain("Nantes");
     expect(h).toContain("<dt>Ville</dt>");
@@ -165,7 +165,7 @@ describe("GabaritCas", () => {
   it("sans ville ni catégorie : pas de grille vide, le tampon et la note restent", () => {
     const h = rendre(props({ villeAncree: null, view: { ...props().view, category: "" } }));
     expect(h).not.toContain("<dl");
-    expect(h).toContain("Exemple type, pas un client");
+    expect(h).toContain("Démarche concrète");
   });
 
   it("garde-fou : aucun chiffre ni <strong> produit par le gabarit, aucun témoignage", () => {

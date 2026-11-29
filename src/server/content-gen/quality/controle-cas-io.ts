@@ -11,6 +11,8 @@ import { analyserArticleCas, TYPE_CAS } from "./controle-cas";
 
 export async function slugsCasNonConformes(): Promise<Set<string>> {
   const masques = new Set<string>();
+  // Build avec les stubs : aucune lecture de base.
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return masques;
   try {
     const jobs = await prisma.contentGenJob.findMany({
       where: { contentType: TYPE_CAS },
@@ -39,10 +41,15 @@ export async function slugsCasNonConformes(): Promise<Set<string>> {
  * Lit elle-même le type du job d'origine (indépendant de l'interrupteur des gabarits).
  * Lecture seule ; panne de lecture ou article sans job = faux (rien n'est masqué).
  */
-export async function casAMasquer(view: {
-  readonly generatedByJobId?: string | null;
-  readonly body: string;
-}): Promise<boolean> {
+export async function casAMasquer(
+  view: {
+    readonly generatedByJobId?: string | null;
+    readonly body: string;
+  },
+  locale: string,
+): Promise<boolean> {
+  // Le contrôle ne vaut que pour le texte français ; les autres langues ne sont jamais masquées.
+  if (locale !== "fr") return false;
   const jobId = view.generatedByJobId;
   if (!jobId) return false;
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return false;
