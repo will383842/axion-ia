@@ -82,7 +82,13 @@ describe("migration chaine_editoriale_tables : additive", () => {
     )
       .split("\n")
       .map((l) => l.trim())
-      .filter((l) => l !== "" && l !== LECTURE_SEULE && !ECRIVAINS_C15.includes(l) && !ECRIVAINS_C11.includes(l));
+      .filter(
+        (l) =>
+          l !== "" &&
+          l !== LECTURE_SEULE &&
+          !ECRIVAINS_C15.includes(l) &&
+          !ECRIVAINS_C11.includes(l),
+      );
     expect(sortie).toEqual([]);
   });
   it("le fichier de lecture de la console n'écrit jamais", () => {
