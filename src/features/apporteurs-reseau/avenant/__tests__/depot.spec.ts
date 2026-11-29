@@ -31,6 +31,12 @@ vi.mock("@/lib/prisma", () => {
           return r[0] ?? null;
         }),
         findUnique: vi.fn(async ({ where }: Arg) => lignes.find((l) => l.id === where.id) ?? null),
+        findMany: vi.fn(async ({ where }: Arg) => {
+          const ids = (where.apporteurId as { in: string[] } | undefined)?.in ?? [];
+          return lignes.filter(
+            (l) => ids.includes(l.apporteurId) && (!where.statut || l.statut === where.statut),
+          );
+        }),
         create: vi.fn(async ({ data }: Arg) => {
           if (
             lignes.some(
@@ -65,6 +71,8 @@ import {
   avenantActif,
   changerStatut,
   creerProposition,
+  lireAvenantEnregistre,
+  lireAvenantsEnregistres,
   transitionAutorisee,
 } from "../depot";
 
@@ -175,5 +183,38 @@ describe("dépôt des avenants", () => {
     const { prisma } = await import("@/lib/prisma");
     vi.mocked(prisma.apporteurAvenant.updateMany).mockResolvedValueOnce({ count: 0 });
     await expect(changerStatut(l.id, "retire")).rejects.toMatchObject({ code: "ligne_changee" });
+  });
+});
+
+describe("lecture partagée des avenants ENREGISTRÉS", () => {
+  const B = "00000000-0000-4000-8000-000000000002";
+
+  it("ne rend que les lignes enregistrées, par apporteur", async () => {
+    const l = await creerProposition(entree());
+    await changerStatut(l.id, "accepte");
+    // Accepté, pas encore enregistré : absent de la carte.
+    expect((await lireAvenantsEnregistres([A])).has(A)).toBe(false);
+    await changerStatut(l.id, "enregistre", { enregistreAt: new Date("2026-12-01T00:00:00Z") });
+    const carte = await lireAvenantsEnregistres([A, B]);
+    expect([...carte.keys()]).toEqual([A]);
+    expect((await lireAvenantEnregistre(A)) as { statut: string }).toMatchObject({
+      statut: "enregistre",
+    });
+    expect(await lireAvenantEnregistre(B)).toBeNull();
+  });
+
+  it("liste vide : aucune requête, carte vide", async () => {
+    const { prisma } = await import("@/lib/prisma");
+    vi.mocked(prisma.apporteurAvenant.findMany).mockClear();
+    expect((await lireAvenantsEnregistres([])).size).toBe(0);
+    expect(prisma.apporteurAvenant.findMany).not.toHaveBeenCalled();
+  });
+
+  it("table absente (migration pas encore passée) : carte vide, jamais une erreur", async () => {
+    const { prisma } = await import("@/lib/prisma");
+    vi.mocked(prisma.apporteurAvenant.findMany).mockRejectedValueOnce(
+      Object.assign(new Error("table absente"), { code: "P2021" }),
+    );
+    expect((await lireAvenantsEnregistres([A])).size).toBe(0);
   });
 });

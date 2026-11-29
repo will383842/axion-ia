@@ -58,7 +58,6 @@ describe("contrat/route.ts", () => {
       id: ID,
       statut: "resilie",
       restreint: true,
-      archive: true,
       aContratSigne: true,
     });
     expect((await appel("?dl=1")).status).toBe(200);

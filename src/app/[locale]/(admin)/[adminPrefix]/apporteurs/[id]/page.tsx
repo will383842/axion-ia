@@ -22,8 +22,14 @@ import {
 } from "@/components/admin/apporteurs/fiche/NomEtEntreprise";
 import { MessagesRecus } from "@/components/admin/apporteurs/fiche/MessagesRecus";
 import { LienArchive } from "@/components/admin/apporteurs/fiche/LienArchive";
+import { BlocAvenant } from "@/components/admin/apporteurs/fiche/BlocAvenant";
 import { RetraitDuReseau } from "@/components/admin/apporteurs/fiche/RetraitDuReseau";
-import { etatSuppression, refusSuppression, retraitDe } from "@/features/apporteurs-reseau/retrait";
+import {
+  argentEnJeu,
+  etatSuppression,
+  refusSuppression,
+  retraitDe,
+} from "@/features/apporteurs-reseau/retrait";
 import {
   CumulVigilance,
   FinDeVie,
@@ -46,6 +52,13 @@ import {
 } from "@/features/apporteurs-reseau/requetes-console";
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
 import { CLE_REGISTRE_INDISPONIBLE } from "@/features/apporteurs-reseau/signature-regles";
+import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
+import { VERSION_AVENANT_CIBLE } from "@/features/apporteurs-reseau/avenant/console-texte";
+import { dateEffetAvenant } from "@/features/apporteurs-reseau/regle-attribution";
+import {
+  lireReservations,
+  suitLaRegleRendezVous,
+} from "@/features/apporteurs-reseau/reservation-presentation";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 
@@ -113,13 +126,34 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const jourParisAujourdhui = jourParis(new Date());
   const aVerifier = d.statut === "a_verifier";
   // Retirer / supprimer (2026-10-07) : l'état se relit ici, les contrôles se refont au serveur.
-  const [retireAt, etatSuppr, solde, siret, changementsTva] = await Promise.all([
+  const [retireAt, etatSuppr, solde, siret, changementsTva, avenant] = await Promise.all([
     retraitDe(d.id),
     etatSuppression(d.id),
     lireSoldeNegatif(d.id),
     siretDe(d.id),
     lireChangementsRegimeTva(d.id),
+    lireAvenantPourLaConsole(d.id),
   ]);
+  // Version réellement signée, complétée par l'avenant 2.8 quand il est accepté ou enregistré.
+  // La date d'effet est lue comme partout ailleurs (`dateEffetAvenant`), en jour de Paris.
+  const versionSignee =
+    typeof fiche.signature?.["version"] === "string" ? fiche.signature["version"] : null;
+  const statutAvenant = avenant?.ligne?.statut ?? null;
+  const effetAvenant = dateEffetAvenant(avenant?.ligne ?? null);
+  const libelleVersionSignee =
+    versionSignee === null
+      ? null
+      : statutAvenant === "enregistre" && effetAvenant
+        ? `Contrat ${versionSignee} → ${VERSION_AVENANT_CIBLE} (avenant du ${jour(effetAvenant)})`
+        : statutAvenant === "accepte"
+          ? `Contrat ${versionSignee} (avenant ${VERSION_AVENANT_CIBLE} accepté, à enregistrer)`
+          : `Contrat ${versionSignee}`;
+  // Règle de chaque présentation : la ligne de réservation fait foi (règle calculée à la
+  // déclaration) ; sans ligne, la présentation est d'avant la règle du rendez-vous.
+  const reservations = await lireReservations(fiche.entreprises.map((e) => e.id));
+  // À la fin du contrat, le lien de l'espace est coupé : plus de bouton pour le copier.
+  // Seule exception, le mode restreint quand de l'argent est encore dû (attestations).
+  const lienPiecesOuvert = d.statut === "resilie" ? await argentEnJeu(d.id) : false;
   // Messages reçus (e-mails + demandes d'aide) : contenu personnel, réservé aux rôles autorisés.
   const messagesRecus = peutOuvrirDossierApporteur(acces.role)
     ? await lireMessagesRecus(d.id).catch(() => [])
@@ -296,14 +330,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           />
           {/* Relecture de a1 (08/10) : la version du texte RÉELLEMENT signé par cet apporteur,
               lue dans sa signature archivée — pas la dernière version publiée. */}
-          <Ligne
-            libelle="Version signée"
-            valeur={
-              typeof fiche.signature?.["version"] === "string"
-                ? `Contrat ${fiche.signature["version"]}`
-                : null
-            }
-          />
+          <Ligne libelle="Version signée" valeur={libelleVersionSignee} />
           <div className="mt-[var(--space-admin-3)] flex flex-wrap gap-[var(--space-admin-2)]">
             {voitPii && fiche.aContratApporteur ? (
               <a
@@ -338,11 +365,36 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               />
             </div>
           ) : null}
-          {d.statut === "resilie" ? (
+          {d.statut === "resilie" && lienPiecesOuvert ? (
             <div className="mt-[var(--space-admin-4)]">
               <LienArchive apporteurId={d.id} />
             </div>
           ) : null}
+          <div className="mt-[var(--space-admin-4)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)]">
+            <h3 className="mb-[var(--space-admin-2)] font-semibold">Avenant 2.8</h3>
+            <BlocAvenant
+              apporteurId={d.id}
+              eligibilite={avenant?.eligibilite ?? false}
+              versionSignee={avenant?.versionSignee ?? null}
+              ligne={
+                avenant?.ligne
+                  ? {
+                      statut: avenant.ligne.statut,
+                      proposeLe: jour(avenant.ligne.proposeAt),
+                      relanceLe: avenant.ligne.relanceAt ? jour(avenant.ligne.relanceAt) : null,
+                      accepteLe: avenant.ligne.accepteAt ? jour(avenant.ligne.accepteAt) : null,
+                      enregistreLe: avenant.ligne.enregistreAt
+                        ? jour(avenant.ligne.enregistreAt)
+                        : null,
+                      aPreuve: avenant.ligne.aPreuve,
+                      pdfHref: avenant.ligne.pdfCle ? `${base}/${d.id}/avenant/pdf` : null,
+                    }
+                  : null
+              }
+              relancePossible={avenant?.relancePossible ?? false}
+              enregistrable={avenant?.enregistrable ?? false}
+            />
+          </div>
         </AdminCard>
 
         <AdminCard as="section">
@@ -404,6 +456,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
                     Entreprise
                   </th>
                   <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">État</th>
+                  <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">Règle</th>
                   <th className="py-[var(--space-admin-2)]">Protégée jusqu&apos;au</th>
                 </tr>
               </thead>
@@ -420,6 +473,11 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
                       {LIBELLE_PRESENTATION[e.statut] ?? e.statut}
                       {e.prolongeeAt ? " (prolongée)" : ""}
+                    </td>
+                    <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
+                      {suitLaRegleRendezVous(reservations.get(e.id))
+                        ? "règle du rendez-vous"
+                        : "règle 2.6 (silence)"}
                     </td>
                     <td className="py-[var(--space-admin-2)]">
                       {e.protegeeJusquAt ? jour(e.protegeeJusquAt) : "—"}

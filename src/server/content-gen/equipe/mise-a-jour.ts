@@ -76,6 +76,18 @@ export interface DependancesMiseAJour {
     html: string,
     coutDepenseUsd: number,
   ) => Promise<{ readonly decision: DecisionEnChef; readonly coutUsd: number }>;
+  /**
+   * Porte qualité, mode « mise à jour » (Q15). Appelée sur le texte FINAL, juste avant
+   * l'écriture : un refus laisse l'article en relecture humaine, rien n'est écrasé.
+   * Absente : comportement d'avant (utile aux tests et au drapeau éteint).
+   */
+  readonly porte?:
+    | ((a: {
+        readonly articleId: string;
+        readonly ancienHtml: string;
+        readonly nouveauHtml: string;
+      }) => Promise<{ readonly autorise: boolean; readonly raison?: string }>)
+    | undefined;
   /** Vrai si l'article a déjà été modifié depuis moins de 28 jours (journal P13). Optionnel. */
   readonly verrouActif?: (articleId: string) => Promise<boolean>;
   /** Écrit le corps ET `dateModifiee`. Jamais appelée si le contenu est identique. */
@@ -291,6 +303,32 @@ export async function executerMiseAJour(
     cout += chef.coutUsd;
     if (chef.decision.type !== "publier") {
       return fin("relecture-humaine", slug, cout, `Rédacteur en chef : ${chef.decision.type}`);
+    }
+
+    // 8. Porte qualité en mode « mise à jour » (Q15) : sur le texte FINAL, avant l'écriture.
+    if (deps.porte) {
+      try {
+        const p = await deps.porte({
+          articleId: article.id,
+          ancienHtml: article.html,
+          nouveauHtml: final,
+        });
+        if (!p.autorise) {
+          return fin(
+            "relecture-humaine",
+            slug,
+            cout,
+            `Porte qualité : ${p.raison ?? "mise à jour refusée."}`,
+          );
+        }
+      } catch (e) {
+        return fin(
+          "relecture-humaine",
+          slug,
+          cout,
+          `Porte qualité en erreur : ${(e as Error).message}`,
+        );
+      }
     }
 
     await deps.enregistrer({ articleId: article.id, html: final, dateModifiee: deps.maintenant });

@@ -16,6 +16,7 @@ import {
   lireVueReglagesJournal,
   type VueReglagesJournal,
 } from "@/server/content-gen/porte-qualite-io";
+import { lireVueCohortes } from "@/server/content-gen/porte-qualite-cohortes-io";
 import {
   enregistrerActionManuelle,
   lireVueCoupeCircuitIo,
@@ -25,6 +26,7 @@ import {
 import {
   CLE_CONFIG_PORTE,
   fusionnerReglages,
+  type VueCohortes,
   type VueCoupeCircuit,
   type VuePorte,
 } from "@/server/content-gen/porte-qualite";
@@ -115,6 +117,12 @@ export async function enregistrerActionManuelleAction(formData: FormData): Promi
   if (!r.ok) redirect(versErreur(r.raison));
   revalidatePath(retourPorte());
   redirect(versSucces());
+}
+
+/** Onglet 3 (Q12) : instantanés hebdomadaires, lecture seule. */
+export async function getVueCohortes(): Promise<VueCohortes> {
+  await requireAdmin();
+  return lireVueCohortes();
 }
 
 /** Formulaire de l'onglet 4 : validé par le schéma Zod unique du back-end, tracé au journal d'audit. */
