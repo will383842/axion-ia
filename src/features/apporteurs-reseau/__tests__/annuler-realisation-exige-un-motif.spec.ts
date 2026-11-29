@@ -27,22 +27,30 @@ vi.mock("@/lib/prisma", () => {
         async (a: {
           where: {
             id: string;
-            prestationRealiseeAt: Date;
-            autofactureNumero: null;
+            prestationRealiseeAt: Date | null;
+            autofactureNumero?: null;
             statut: { in: string[] };
           };
           data: Partial<Ligne>;
         }) => {
           const l = etat.ligne;
-          if (
-            !l ||
-            l.id !== a.where.id ||
-            l.autofactureNumero !== null ||
-            !a.where.statut.in.includes(l.statut) ||
-            !l.prestationRealiseeAt ||
-            l.prestationRealiseeAt.getTime() !== a.where.prestationRealiseeAt.getTime()
-          )
+          if (!l || l.id !== a.where.id || !a.where.statut.in.includes(l.statut)) {
             return { count: 0 };
+          }
+          const attendu = a.where.prestationRealiseeAt;
+          if (attendu === null) {
+            // « Marquer la prestation réalisée » : seulement si elle ne l'est pas déjà.
+            if (l.prestationRealiseeAt !== null) return { count: 0 };
+          } else {
+            // « Annuler » : la réalisation doit être exactement celle lue, et pas encore facturée.
+            if (
+              !l.prestationRealiseeAt ||
+              l.prestationRealiseeAt.getTime() !== attendu.getTime() ||
+              l.autofactureNumero !== null
+            ) {
+              return { count: 0 };
+            }
+          }
           Object.assign(l, a.data);
           return { count: 1 };
         },
@@ -71,9 +79,11 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 
-import { annulerRealisation } from "../realisation";
+import { annulerRealisation, marquerPrestationRealisee } from "../realisation";
 
 const REALISEE_LE = new Date("2026-10-01T12:00:00.000Z");
+const MAINT = new Date("2026-11-29T09:00:00.000Z");
+const MESSAGE_MOTIF = "Indiquez le motif de l'annulation (3 à 500 caractères).";
 
 beforeEach(() => {
   etat.journal = [];
@@ -90,16 +100,36 @@ beforeEach(() => {
 describe("annuler une réalisation — le motif est obligatoire", () => {
   it("sans motif : refus, rien n'est écrit (ni commission, ni journal)", async () => {
     const r = await annulerRealisation("c1", "   ", "admin-1");
-    expect(r).toMatchObject({ ok: false });
+    expect(r).toEqual({ ok: false, message: MESSAGE_MOTIF });
     expect(etat.ligne!.prestationRealiseeAt).toEqual(REALISEE_LE);
     expect(etat.ligne!.prestationRealiseePar).toBe("console");
     expect(etat.journal).toEqual([]);
   });
 
-  it("motif trop court : refus, rien ne change", async () => {
+  it("motif trop court : refus avec le message exact, rien ne change", async () => {
     const r = await annulerRealisation("c1", "ok", "admin-1");
-    expect(r).toMatchObject({ ok: false });
+    expect(r).toEqual({ ok: false, message: MESSAGE_MOTIF });
     expect(etat.ligne!.prestationRealiseeAt).toEqual(REALISEE_LE);
+    expect(etat.journal).toEqual([]);
+  });
+
+  it("motif de 500 caractères : accepté (borne haute incluse)", async () => {
+    const motif = "a".repeat(500);
+    const r = await annulerRealisation("c1", motif, "admin-1");
+    expect(r).toEqual({ ok: true });
+    expect(etat.ligne).toMatchObject({
+      prestationRealiseeAt: null,
+      prestationRealiseePar: "annulee-console",
+    });
+    expect(etat.journal).toHaveLength(1);
+    expect(etat.journal[0]).toMatchObject({ changes: { motif } });
+  });
+
+  it("motif de 501 caractères : refusé, message exact, rien ne change", async () => {
+    const r = await annulerRealisation("c1", "a".repeat(501), "admin-1");
+    expect(r).toEqual({ ok: false, message: MESSAGE_MOTIF });
+    expect(etat.ligne!.prestationRealiseeAt).toEqual(REALISEE_LE);
+    expect(etat.ligne!.prestationRealiseePar).toBe("console");
     expect(etat.journal).toEqual([]);
   });
 
@@ -129,6 +159,29 @@ describe("annuler une réalisation — le motif est obligatoire", () => {
     expect(r).toMatchObject({ ok: false });
     expect(etat.ligne!.prestationRealiseeAt).toEqual(REALISEE_LE);
     expect(etat.ligne!.prestationRealiseePar).toBe("console");
+    expect(etat.journal).toEqual([]);
+  });
+});
+
+describe("marquer une prestation réalisée — la trace et le geste sont un seul fait", () => {
+  it("journal en échec : RETOUR ARRIÈRE, la prestation n'est pas marquée", async () => {
+    etat.ligne = {
+      id: "c1",
+      statut: "due",
+      autofactureNumero: null,
+      prestationRealiseeAt: null,
+      prestationRealiseePar: null,
+    };
+    etat.journalKo = true;
+    const r = await marquerPrestationRealisee(
+      "c1",
+      new Date("2026-11-20T12:00:00.000Z"),
+      MAINT,
+      "admin-1",
+    );
+    expect(r).toMatchObject({ ok: false });
+    expect(etat.ligne!.prestationRealiseeAt).toBeNull();
+    expect(etat.ligne!.prestationRealiseePar).toBeNull();
     expect(etat.journal).toEqual([]);
   });
 });

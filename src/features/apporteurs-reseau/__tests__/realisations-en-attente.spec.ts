@@ -31,10 +31,18 @@ const etat = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     commissionApporteur: {
-      findMany: vi.fn(async (a: { where: { prestationRealiseeAt: null } }) =>
-        a.where.prestationRealiseeAt === null
-          ? etat.lignes.filter((l) => l.prestationRealiseeAt === null)
-          : [],
+      findMany: vi.fn(
+        async (a: {
+          where: { prestationRealiseeAt: null; id?: { gt: string } };
+          take?: number;
+        }) => {
+          if (a.where.prestationRealiseeAt !== null) return [];
+          const filtrees = etat.lignes
+            .filter((l) => l.prestationRealiseeAt === null)
+            .filter((l) => !a.where.id?.gt || l.id > a.where.id.gt)
+            .sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+          return filtrees.slice(0, a.take ?? filtrees.length);
+        },
       ),
     },
     factureFormation: {
@@ -72,6 +80,8 @@ vi.mock("../commissions", () => ({
 
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 
+import { prisma } from "@/lib/prisma";
+
 import { alerterRealisationsEnAttente } from "../alerte-realisation";
 
 const MAINT = new Date("2026-11-29T09:00:00.000Z");
@@ -93,6 +103,7 @@ beforeEach(() => {
   etat.jobIds = new Set<string>();
   etat.lignes = [];
   etat.factures = {};
+  vi.mocked(prisma.commissionApporteur.findMany).mockClear();
 });
 
 describe("alerte interne « réalisation en attente »", () => {
@@ -103,9 +114,16 @@ describe("alerte interne « réalisation en attente »", () => {
     expect(etat.alertes).toEqual([]);
   });
 
-  it("payée depuis 60 jours : une alerte interne, une fois par commission", async () => {
+  it("payée depuis exactement 60 jours : rien (« plus de » soixante jours, pas soixante)", async () => {
     etat.lignes = [ligne()];
     etat.factures = { F1: ilYA(60) };
+    expect(await alerterRealisationsEnAttente(MAINT)).toBe(0);
+    expect(etat.alertes).toEqual([]);
+  });
+
+  it("payée depuis 61 jours : une alerte interne, une fois par commission", async () => {
+    etat.lignes = [ligne()];
+    etat.factures = { F1: ilYA(61) };
     expect(await alerterRealisationsEnAttente(MAINT)).toBe(1);
     expect(etat.alertes).toHaveLength(1);
     expect(etat.alertes[0]).toMatchObject({
@@ -116,9 +134,35 @@ describe("alerte interne « réalisation en attente »", () => {
     });
   });
 
+  it("paiement inconnu (`paye === null`) : aucune alerte, aucun plantage", async () => {
+    etat.lignes = [ligne()];
+    etat.factures = { F1: null };
+    expect(await alerterRealisationsEnAttente(MAINT)).toBe(0);
+    expect(etat.alertes).toEqual([]);
+  });
+
+  it("le mail interne porte le payload complet (titre, message, chemin)", async () => {
+    etat.lignes = [ligne()];
+    etat.factures = { F1: ilYA(61) };
+    await alerterRealisationsEnAttente(MAINT);
+    expect(etat.alertes).toHaveLength(1);
+    expect(etat.alertes[0]!.payload).toEqual({
+      niveau: "important",
+      code: "apporteur_realisation_en_attente",
+      titre: "Prestation non marquée réalisée depuis plus de soixante jours",
+      message:
+        "Le client a payé l'intégralité de la commande le 29 septembre 2026, il y a plus de 60 jours, et la prestation n'est toujours pas marquée réalisée. Cela ne retient ni la facturation ni le versement de la commission (elle est due au paiement intégral) : c'est la diligence d'Axion qui est en cause. À constater dans la console (Commissions apporteurs).",
+      cibleType: "CommissionApporteur",
+      cibleId: "c1",
+      rubrique: "apporteurs",
+      chemin: "apporteurs/commissions",
+      createdAt: MAINT.toLocaleDateString("fr-FR"),
+    });
+  });
+
   it("deuxième passage : pas de seconde alerte", async () => {
     etat.lignes = [ligne()];
-    etat.factures = { F1: ilYA(60) };
+    etat.factures = { F1: ilYA(61) };
     expect(await alerterRealisationsEnAttente(MAINT)).toBe(1);
     expect(await alerterRealisationsEnAttente(MAINT)).toBe(0);
     expect(etat.alertes).toHaveLength(1);
@@ -131,5 +175,22 @@ describe("alerte interne « réalisation en attente »", () => {
     expect(etat.alertes.every((a) => a.gabarit === "qualiopi-alerte-interne")).toBe(true);
     expect(etat.alertes.some((a) => a.gabarit.startsWith("apporteur-"))).toBe(false);
     expect(etat.alertes.every((a) => a.destinataire === "will@interne")).toBe(true);
+  });
+
+  it("plus de 500 lignes : lecture par lots, aucune commission oubliée", async () => {
+    const total = 501;
+    etat.lignes = Array.from({ length: total }, (_, i) =>
+      ligne({ id: `c${String(i).padStart(4, "0")}`, factureId: "F1" }),
+    );
+    etat.factures = { F1: ilYA(90) };
+    expect(await alerterRealisationsEnAttente(MAINT)).toBe(total);
+    expect(etat.alertes).toHaveLength(total);
+    expect(new Set(etat.alertes.map((a) => a.jobId)).size).toBe(total);
+    // Deux pages : la première pleine (500), la seconde avec la seule ligne restante.
+    expect(vi.mocked(prisma.commissionApporteur.findMany)).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(prisma.commissionApporteur.findMany).mock.calls[1]![0]).toMatchObject({
+      where: { id: { gt: "c0499" } },
+      take: 500,
+    });
   });
 });
