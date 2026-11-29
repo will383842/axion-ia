@@ -8,7 +8,7 @@ import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Container } from "@/components/layout/Container";
 import { FaqBlock } from "@/components/sections/FaqBlock";
 import { CategoryArticlesFilter } from "@/components/blog/CategoryArticlesFilter";
-import { BlogArticleCard } from "@/components/blog/BlogArticleCard";
+import { CategoryArticleCard } from "@/components/blog/CategoryArticleCard";
 import { Cta } from "@/components/marketing/Cta";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -284,7 +284,7 @@ export default async function BlogCategoryPage({ params }: Props) {
                 {isFr ? "À la une dans cette catégorie" : "Featured in this category"}
               </h2>
               <div className="max-w-[1000px]">
-                <BlogArticleCard
+                <CategoryArticleCard
                   href={`/${featured.route}/${featured.slug}`}
                   title={featured.title}
                   excerpt={featured.excerpt}
