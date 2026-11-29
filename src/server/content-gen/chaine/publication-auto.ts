@@ -43,6 +43,8 @@ const Z_95 = 1.959963984540054;
  */
 export function borneBasseWilson(accords: number, relus: number, z: number = Z_95): number {
   if (!Number.isFinite(accords) || !Number.isFinite(relus) || relus <= 0) return 0;
+  // Donnée incohérente : jamais traitée comme un accord parfait.
+  if (accords < 0 || accords > relus) return 0;
   const n = Math.max(0, relus);
   const p = Math.min(Math.max(accords / n, 0), 1);
   const z2 = z * z;
@@ -159,7 +161,8 @@ export function evaluerPublicationAuto(e: EntreePublicationAuto): ResultatPublic
   if (e.sujetSensible) {
     raisons.push("sujet sensible (réglementation ou financement) : relecture humaine obligatoire");
   }
-  if (Number.isFinite(e.tirage) && e.tirage < TAUX_ECHANTILLON) {
+  // Tirage invalide (NaN, absent) : dans le doute, relecture humaine.
+  if (!(Number.isFinite(e.tirage) && e.tirage >= TAUX_ECHANTILLON)) {
     raisons.push("échantillon tiré au sort avant publication : relecture humaine");
   }
 
