@@ -9,10 +9,7 @@ import {
   collecterCommune,
   collecterToutesCommunes,
   creerLimiteur,
-  ilYA12Mois,
   resoudreCodeInsee,
-  urlCreations,
-  urlCreationsSansFiltre,
   urlEntreprises,
   urlGeo,
   urlSection,
@@ -64,7 +61,6 @@ const DONNEES: DonneesOuvertesVille = {
     { section: "J", libelle: "Information et communication", etablissements: 40 },
     { section: "C", libelle: "Fabrication", etablissements: 10 },
   ],
-  creations12Mois: 42,
   sources: SOURCES,
 };
 
@@ -174,7 +170,7 @@ describe("blocsDepuisDonneesOuvertes", () => {
     const texte = texteDesBlocs(blocs);
     expect(texte).not.toContain("Agriculture, sylviculture et pêche");
     expect(blocs[1]!.texte).toBe(
-      "Sur 1000 établissements actifs recensés, la section la plus représentée est " +
+      "Sur 1000 entreprises actives recensées, la section la plus représentée est " +
         "Construction (300 établissements), soit 30,0 % du total.",
     );
   });
@@ -220,7 +216,7 @@ describe("blocsDepuisDonneesOuvertes", () => {
     const blocs = blocsDepuisDonneesOuvertes(uneSection);
     expect(blocs).toHaveLength(3);
     expect(blocs[1]!.texte).toBe(
-      "Sur 1000 établissements actifs recensés, la section la plus représentée est " +
+      "Sur 1000 entreprises actives recensées, la section la plus représentée est " +
         "Construction (300 établissements), soit 30,0 % du total.",
     );
     expect(blocs[2]!.texte).toBe(
@@ -315,9 +311,6 @@ function serveurComplet(options: OptionsServeur = {}): { fetchHttp: FetchHttp; a
         region: { nom: "Région fictive" },
       });
     }
-    if (url.includes("date_creation_min=")) {
-      return reponse({ total_results: 42 });
-    }
     if (url.includes("section_activite_principale=")) {
       const section = new URL(url).searchParams.get("section_activite_principale") ?? "";
       if (section === options.sectionIndisponible) {
@@ -364,7 +357,6 @@ describe("collecterCommune", () => {
       departement: "Département fictif",
       region: "Région fictive",
       etablissementsActifs: 1000,
-      creations12Mois: 42,
     });
     expect(donnees!.parSection).toHaveLength(SECTIONS_NAF.length);
     expect(donnees!.parSection[0]).toEqual({
@@ -492,8 +484,8 @@ describe("collecterCommune", () => {
     const donnees = await collecterCommune(COMMUNE, depsAvec(serveur.fetchHttp, attendre));
     expect(donnees).toBeDefined();
     expect(INTERVALLE_MIN_MS).toBe(200);
-    // geo + total + 21 sections + total sans filtre de date + créations sur 12 mois.
-    expect(serveur.appels).toHaveLength(1 + 1 + SECTIONS_NAF.length + 2);
+    // geo + total + 21 sections.
+    expect(serveur.appels).toHaveLength(1 + 1 + SECTIONS_NAF.length);
     const attentesLimiteur = attendre.mock.calls.filter(([ms]) => ms === 200);
     expect(attentesLimiteur).toHaveLength(serveur.appels.length - 1);
   });
@@ -505,91 +497,9 @@ describe("collecterCommune", () => {
     expect(donnees!.parSection).toHaveLength(SECTIONS_NAF.length - 1);
     expect(donnees!.parSection.some((section) => section.section === "U")).toBe(false);
   });
-
-  it("n'invente pas les créations quand date_creation_min est refusé (400)", async () => {
-    const serveur = serveurComplet();
-    const appels: string[] = [];
-    const fetchHttp: FetchHttp = async (url) => {
-      appels.push(url);
-      if (url.includes("date_creation_min=")) {
-        return reponse({}, { ok: false, status: 400 });
-      }
-      return serveur.fetchHttp(url);
-    };
-    const donnees = await collecterCommune(COMMUNE, depsAvec(fetchHttp));
-    expect(donnees).toBeDefined();
-    expect(donnees && "creations12Mois" in donnees).toBe(false);
-    expect(appels.filter((url) => url.includes("date_creation_min="))).toHaveLength(1);
-  });
-
-  it("réessaie trois fois un 500 sur les créations puis n'invente rien", async () => {
-    const serveur = serveurComplet();
-    const appels: string[] = [];
-    const fetchHttp: FetchHttp = async (url) => {
-      appels.push(url);
-      if (url.includes("date_creation_min=")) {
-        return reponse({}, { ok: false, status: 500 });
-      }
-      return serveur.fetchHttp(url);
-    };
-    const donnees = await collecterCommune(COMMUNE, depsAvec(fetchHttp));
-    expect(donnees).toBeDefined();
-    expect(donnees && "creations12Mois" in donnees).toBe(false);
-    expect(appels.filter((url) => url.includes("date_creation_min="))).toHaveLength(3);
-  });
-
-  it("n'invente pas les créations quand le filtre de date est ignoré (200 identique)", async () => {
-    const serveur = serveurComplet();
-    const fetchHttp: FetchHttp = async (url) => {
-      if (url.includes("date_creation_min=")) {
-        return reponse({ total_results: 1000 });
-      }
-      return serveur.fetchHttp(url);
-    };
-    const donnees = await collecterCommune(COMMUNE, depsAvec(fetchHttp));
-    expect(donnees).toBeDefined();
-    expect(donnees && "creations12Mois" in donnees).toBe(false);
-  });
-
-  it("produit les créations quand le filtre de date change le total", async () => {
-    const serveur = serveurComplet();
-    const donnees = await collecterCommune(COMMUNE, depsAvec(serveur.fetchHttp));
-    expect(donnees!.creations12Mois).toBe(42);
-  });
 });
 
-describe("urls et bornes des 12 derniers mois", () => {
-  it("recule d'exactement un an", () => {
-    expect(ilYA12Mois(new Date("2026-11-29T12:00:00.000Z")).toISOString()).toBe(
-      "2025-11-29T12:00:00.000Z",
-    );
-  });
-
-  it("ramène un 29 février au 28 février de l'année précédente", () => {
-    expect(ilYA12Mois(new Date("2028-02-29T00:00:00.000Z")).toISOString()).toBe(
-      "2027-02-28T00:00:00.000Z",
-    );
-  });
-
-  it("change d'année sans dériver", () => {
-    expect(ilYA12Mois(new Date("2026-01-15T08:30:00.000Z")).toISOString()).toBe(
-      "2025-01-15T08:30:00.000Z",
-    );
-  });
-
-  it("produit l'URL exacte des créations sur 12 mois", () => {
-    expect(urlCreations("00000", ilYA12Mois(new Date("2026-11-29T12:00:00.000Z")))).toBe(
-      "https://recherche-entreprises.api.gouv.fr/search?" +
-        "code_commune=00000&per_page=1&date_creation_min=2025-11-29",
-    );
-  });
-
-  it("produit l'URL exacte sans filtre de date", () => {
-    expect(urlCreationsSansFiltre("00000")).toBe(
-      "https://recherche-entreprises.api.gouv.fr/search?code_commune=00000&per_page=1",
-    );
-  });
-
+describe("urls", () => {
   it("produit l'URL exacte d'une section", () => {
     expect(urlSection("00000", "F")).toBe(
       "https://recherche-entreprises.api.gouv.fr/search?" +

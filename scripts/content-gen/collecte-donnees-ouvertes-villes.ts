@@ -124,35 +124,6 @@ export function urlSection(codeInsee: string, section: string): string {
   return `${urlEntreprises(codeInsee)}&section_activite_principale=${encodeURIComponent(section)}`;
 }
 
-/** Même requête que `urlCreations`, sans le filtre de date (sert à vérifier qu'il s'applique). */
-export function urlCreationsSansFiltre(codeInsee: string): string {
-  return `${ENTREPRISES_BASE}?code_commune=${encodeURIComponent(codeInsee)}&per_page=1`;
-}
-
-export function urlCreations(codeInsee: string, depuis: Date): string {
-  return `${urlCreationsSansFiltre(codeInsee)}&date_creation_min=${dateIso(depuis)}`;
-}
-
-function dateIso(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-/**
- * Même jour, un an plus tôt (les 12 derniers mois), calculé en UTC et sans déborder sur
- * le mois suivant : le 29 février d'une année bissextile devient le 28 février.
- */
-export function ilYA12Mois(depuis: Date): Date {
-  const date = new Date(depuis.getTime());
-  const jour = date.getUTCDate();
-  date.setUTCDate(1);
-  date.setUTCFullYear(date.getUTCFullYear() - 1);
-  const dernierJourDuMois = new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0),
-  ).getUTCDate();
-  date.setUTCDate(Math.min(jour, dernierJourDuMois));
-  return date;
-}
-
 /**
  * Limiteur séquentiel : après la première requête, chaque requête suivante attend
  * `intervalleMs`. Il est paresseux (n'attend pas avant la première requête) et ne
@@ -221,39 +192,6 @@ export async function recupererJson(
   return undefined;
 }
 
-/**
- * Compte les entreprises créées sur les 12 derniers mois, UNIQUEMENT si l'API applique
- * réellement `date_creation_min`. On compare avec la même requête sans le filtre : une
- * réponse en erreur, ou un total identique (paramètre ignoré), renvoie `undefined` — on
- * ne publie jamais un total non filtré présenté comme des créations sur 12 mois.
- */
-async function compterCreations12Mois(
-  codeInsee: string,
-  date: Date,
-  deps: Pick<DependancesCollecte, "fetch" | "attendre" | "limiteur" | "journal">,
-): Promise<number | undefined> {
-  const sansFiltre = objet(await recupererJson(urlCreationsSansFiltre(codeInsee), deps));
-  const totalSansFiltre = sansFiltre ? nombre(sansFiltre.total_results) : undefined;
-  if (totalSansFiltre === undefined) {
-    deps.journal?.(`[${codeInsee}] total sans filtre de date indisponible`);
-    return undefined;
-  }
-
-  const avecFiltre = objet(await recupererJson(urlCreations(codeInsee, ilYA12Mois(date)), deps));
-  const totalFiltre = avecFiltre ? nombre(avecFiltre.total_results) : undefined;
-  if (totalFiltre === undefined) {
-    deps.journal?.(`[${codeInsee}] créations 12 mois indisponibles`);
-    return undefined;
-  }
-  if (totalFiltre === totalSansFiltre) {
-    deps.journal?.(
-      `[${codeInsee}] date_creation_min semble ignoré (total identique), créations non produites`,
-    );
-    return undefined;
-  }
-  return totalFiltre;
-}
-
 /** Résout un code INSEE par nom quand `src/content/villes` n'en fournit pas. */
 export async function resoudreCodeInsee(
   nom: string,
@@ -315,7 +253,6 @@ export async function collecterCommune(
   );
 
   const date = deps.maintenant();
-  const creations12Mois = await compterCreations12Mois(codeInsee, date, deps);
 
   return {
     slug: commune.slug,
@@ -327,7 +264,6 @@ export async function collecterCommune(
     region,
     etablissementsActifs,
     parSection,
-    ...(creations12Mois !== undefined ? { creations12Mois } : {}),
     sources: {
       geo: urlGeo(codeInsee),
       entreprises: urlEntreprises(codeInsee),
