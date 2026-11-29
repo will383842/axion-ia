@@ -79,6 +79,7 @@ import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { facturerCommissionsDues } from "./facturation";
 import { basculerRegimesDuJour } from "./regime-tva";
 import { figerPiecesManquantes } from "./tva-pieces";
+import { alerterRealisationsEnAttente } from "./alerte-realisation";
 import { alerterPiecesVigilanceDeposees } from "./alerte-vigilance";
 import {
   AVANT_2_6,
@@ -352,6 +353,7 @@ type NomEtape =
   | "chiffrement-pieces"
   | "avoirs-sans-piece"
   | "hors-grille"
+  | "realisations-en-attente"
   | "declarations-sans-reponse"
   | "purge-rgpd"
   | "commandes-a-attribuer"
@@ -448,6 +450,9 @@ async function passer(
     // Annexe 1, A1.7 : une commission « à qualifier » se règle sous soixante jours ; Williams
     // est alerté dix jours avant, puis le jour du dépassement.
     ["hors-grille", async () => void (await alerterHorsGrille(maintenant))],
+    // Diligence INTERNE (non contractuelle) : une commission payée à 100 % depuis plus de
+    // soixante jours dont la prestation n'est pas marquée réalisée. Aucun e-mail à l'apporteur.
+    ["realisations-en-attente", async () => void (await alerterRealisationsEnAttente(maintenant))],
     // Rappel INTERNE (non contractuel) : une déclaration sans réponse depuis 15 jours.
     [
       "declarations-sans-reponse",

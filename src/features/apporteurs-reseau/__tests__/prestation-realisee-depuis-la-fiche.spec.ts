@@ -62,7 +62,9 @@ describe("actions de la fiche — garde serveur et retour sur la fiche", () => {
     const a = await redirection(
       marquerRealiseeFicheAction(form({ id: ID, realiseeLe: "2026-10-01", onglet: "toutes" })),
     );
-    const b = await redirection(annulerRealisationFicheAction(form({ id: ID, onglet: "toutes" })));
+    const b = await redirection(
+      annulerRealisationFicheAction(form({ id: ID, motif: "erreur de saisie", onglet: "toutes" })),
+    );
     expect(a).toContain("prestationErreur=");
     expect(b).toContain("prestationErreur=");
     expect(h.marquer).not.toHaveBeenCalled();
@@ -86,8 +88,10 @@ describe("actions de la fiche — garde serveur et retour sur la fiche", () => {
   it("annuler : le métier reçoit l'identifiant et l'auteur ; son refus revient en erreur", async () => {
     h.session = { user: { id: "adm-1", role: "admin" } };
     h.annuler.mockResolvedValue({ ok: false, message: "Cette commission est déjà facturée." });
-    const url = await redirection(annulerRealisationFicheAction(form({ id: ID, onglet: "x" })));
-    expect(h.annuler).toHaveBeenCalledWith(ID, "adm-1");
+    const url = await redirection(
+      annulerRealisationFicheAction(form({ id: ID, motif: "erreur de saisie", onglet: "x" })),
+    );
+    expect(h.annuler).toHaveBeenCalledWith(ID, "erreur de saisie", "adm-1");
     // Un onglet inconnu ne passe pas dans l'adresse de retour.
     expect(url).toContain("onglet=toutes");
     expect(url).toContain("prestationErreur=Cette commission est déjà facturée.");

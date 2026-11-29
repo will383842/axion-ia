@@ -297,9 +297,10 @@ export async function annulerRealisationAction(fd: FormData): Promise<void> {
   if (refus) versCommissions("erreur", refus);
   const id = texte(fd, "id");
   if (!UUID.test(id)) versCommissions("erreur", "Commission inconnue.");
+  const motif = texte(fd, "motif");
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await annulerRealisation(id, await acteur());
+    r = await annulerRealisation(id, motif, await acteur());
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "apporteurs-commission-realisation-annulee" } });
     r = { ok: false, message: "L'annulation n'a pas pu être enregistrée. Réessayez." };

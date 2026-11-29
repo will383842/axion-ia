@@ -73,9 +73,10 @@ export async function annulerRealisationFicheAction(fd: FormData): Promise<void>
   if ("refus" in s) retour(fd, "prestationErreur", s.refus);
   const id = texte(fd, "id");
   if (!UUID.test(id)) retour(fd, "prestationErreur", "Commission inconnue.");
+  const motif = texte(fd, "motif");
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await annulerRealisation(id, s.acteur);
+    r = await annulerRealisation(id, motif, s.acteur);
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "apporteurs-fiche-realisation-annulee" } });
     r = { ok: false, message: "L'annulation n'a pas pu être enregistrée. Réessayez." };

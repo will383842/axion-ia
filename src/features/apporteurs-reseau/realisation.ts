@@ -45,6 +45,15 @@ export function oublierRealisationDisponible(): void {
 export const MESSAGE_EN_ATTENTE_DE_REALISATION =
   "En attente de réalisation : la prestation n'est pas encore marquée réalisée. Aucune commission n'est facturée ni versée avant (contrat, art. 4.2).";
 
+/** Bornes du motif d'annulation : il est obligatoire, court et lisible, jamais un roman. */
+export const MOTIF_ANNULATION_MIN = 3;
+export const MOTIF_ANNULATION_MAX = 500;
+
+/**
+ * Trace « jamais bloquante » : réservée au passage AUTOMATIQUE, qui doit continuer même si le
+ * journal échoue. Les gestes MANUELS ci-dessous écrivent leur trace DANS la transaction du geste :
+ * si la trace ne part pas, le geste est annulé.
+ */
 async function tracer(
   action: "commission_apporteur.prestation_realisee" | "commission_apporteur.realisation_annulee",
   id: string,
@@ -83,29 +92,60 @@ export async function marquerPrestationRealisee(
   if (Number.isNaN(realiseeLe.getTime()) || jourParis(realiseeLe) > jourParis(maintenant)) {
     return { ok: false, message: "Date de réalisation invalide (elle ne peut pas être future)." };
   }
-  const r = await prisma.commissionApporteur.updateMany({
-    where: { id, prestationRealiseeAt: null, statut: { in: [...MARQUABLES] } },
-    data: { prestationRealiseeAt: realiseeLe, prestationRealiseePar: "console" },
-  });
-  if (r.count !== 1) {
+  // Le geste et sa trace sont UN SEUL fait : si le journal ne s'écrit pas, la réalisation est
+  // annulée (aucune trace « jamais bloquante » pour les gestes manuels).
+  try {
+    const r = await prisma.$transaction(async (tx) => {
+      const u = await tx.commissionApporteur.updateMany({
+        where: { id, prestationRealiseeAt: null, statut: { in: [...MARQUABLES] } },
+        data: { prestationRealiseeAt: realiseeLe, prestationRealiseePar: "console" },
+      });
+      if (u.count !== 1) return u;
+      await tx.activityLog.create({
+        data: {
+          adminUserId: acteurId,
+          action: "commission_apporteur.prestation_realisee",
+          targetType: "commission_apporteur",
+          targetId: id,
+          changes: { realiseeLe: realiseeLe.toISOString(), source: "console" },
+        },
+      });
+      return u;
+    });
+    if (r.count !== 1) {
+      return {
+        ok: false,
+        message:
+          "Cette prestation est déjà marquée réalisée, ou la commission est versée ou reprise.",
+      };
+    }
+  } catch {
     return {
       ok: false,
       message:
-        "Cette prestation est déjà marquée réalisée, ou la commission est versée ou reprise.",
+        "La réalisation n'a pas pu être enregistrée : la trace n'a pas pu être écrite. Rien n'a changé. Réessayez.",
     };
   }
-  await tracer("commission_apporteur.prestation_realisee", id, acteurId, {
-    realiseeLe: realiseeLe.toISOString(),
-    source: "console",
-  });
   return { ok: true };
 }
 
-/** « Annuler » : seulement tant que la commission n'est pas facturée (sinon, c'est une reprise). */
+/**
+ * « Annuler » : seulement tant que la commission n'est pas facturée (sinon, c'est une reprise).
+ * Le MOTIF est obligatoire (3 à 500 caractères) : une annulation sans raison n'est pas traçable.
+ * L'écriture et sa trace forment une même transaction.
+ */
 export async function annulerRealisation(
   id: string,
+  motif: string,
   acteurId: string | null = null,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
+  const m = typeof motif === "string" ? motif.trim() : "";
+  if (m.length < MOTIF_ANNULATION_MIN || m.length > MOTIF_ANNULATION_MAX) {
+    return {
+      ok: false,
+      message: `Indiquez le motif de l'annulation (${MOTIF_ANNULATION_MIN} à ${MOTIF_ANNULATION_MAX} caractères).`,
+    };
+  }
   const avant = await prisma.commissionApporteur.findUnique({
     where: { id },
     select: { prestationRealiseeAt: true, prestationRealiseePar: true },
@@ -115,27 +155,44 @@ export async function annulerRealisation(
   }
   const le = new Date(avant.prestationRealiseeAt.getTime());
   const par = avant.prestationRealiseePar;
-  const r = await prisma.commissionApporteur.updateMany({
-    where: {
-      id,
-      prestationRealiseeAt: le,
-      autofactureNumero: null,
-      statut: { in: [...MARQUABLES] },
-    },
-    // Marqueur : l'automatisme ne la refera plus ; seul le bouton peut la reposer.
-    data: { prestationRealiseeAt: null, prestationRealiseePar: ANNULEE_A_LA_MAIN },
-  });
-  if (r.count !== 1) {
+  try {
+    const r = await prisma.$transaction(async (tx) => {
+      const u = await tx.commissionApporteur.updateMany({
+        where: {
+          id,
+          prestationRealiseeAt: le,
+          autofactureNumero: null,
+          statut: { in: [...MARQUABLES] },
+        },
+        // Marqueur : l'automatisme ne la refera plus ; seul le bouton peut la reposer.
+        data: { prestationRealiseeAt: null, prestationRealiseePar: ANNULEE_A_LA_MAIN },
+      });
+      if (u.count !== 1) return u;
+      await tx.activityLog.create({
+        data: {
+          adminUserId: acteurId,
+          action: "commission_apporteur.realisation_annulee",
+          targetType: "commission_apporteur",
+          targetId: id,
+          changes: { realiseeLe: le.toISOString(), source: par, motif: m },
+        },
+      });
+      return u;
+    });
+    if (r.count !== 1) {
+      return {
+        ok: false,
+        message:
+          "Cette commission est déjà facturée : on n'annule plus la réalisation, on enregistre une reprise.",
+      };
+    }
+  } catch {
     return {
       ok: false,
       message:
-        "Cette commission est déjà facturée : on n'annule plus la réalisation, on enregistre une reprise.",
+        "L'annulation n'a pas pu être enregistrée : la trace n'a pas pu être écrite. Rien n'a changé. Réessayez.",
     };
   }
-  await tracer("commission_apporteur.realisation_annulee", id, acteurId, {
-    realiseeLe: le.toISOString(),
-    source: par,
-  });
   return { ok: true };
 }
 
