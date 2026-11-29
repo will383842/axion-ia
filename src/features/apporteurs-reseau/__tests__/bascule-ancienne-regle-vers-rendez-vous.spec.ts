@@ -269,6 +269,7 @@ import {
   termeApresBascule,
 } from "../regle-attribution";
 import { idsPriseDeContactRebondie } from "../rebonds";
+import { finDuNiemeJourParis } from "../regles";
 import { envoyer } from "../envois";
 
 const JOUR = 86_400_000;
@@ -813,7 +814,7 @@ describe("avenant 2.8 enregistré : bascule datée de la date d'effet (lot S5)",
     expect(b.basculees).toBe(1);
     expect(db.res).toHaveLength(1);
     // Le terme « naturel » (effet + 30 j) est passé : la bascule repart de maintenant + 30 j.
-    expect(db.res[0]!.reserveeJusquAt).toEqual(j(passage, 30));
+    expect(db.res[0]!.reserveeJusquAt).toEqual(finDuNiemeJourParis(passage, 31));
     expect(db.res[0]!.reserveeJusquAt.getTime()).toBeGreaterThan(passage.getTime());
   });
 

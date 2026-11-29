@@ -115,6 +115,7 @@ import { signalerErreurReseau } from "./signaler";
 import {
   ajouterJours,
   ajouterMois,
+  finDuNiemeJourParis,
   htLignesRecurrentesRestantesCents,
   plafondBaseCommissionnableCents,
   calculerCommissionSelonGrilleAvecRegle,
@@ -771,10 +772,10 @@ async function basculerParPages(
       if (d.bascule) {
         // Terme calculé à la date d'effet de l'avenant (art. 13.5). Si le passage survient
         // longtemps après, max(saisie + 60 j, effet + 30 j) est déjà passé : on ne date jamais
-        // une réservation dans le passé, elle court alors 30 jours à compter de maintenant.
+        // une réservation dans le passé, elle court alors jusqu'à la fin (heure de Paris) du 30e jour suivant, comme termeApresBascule.
         const terme =
           d.reserveeJusquAt.getTime() < maintenant.getTime()
-            ? ajouterJours(maintenant, DELAI_MINIMAL_BASCULE_JOURS)
+            ? finDuNiemeJourParis(maintenant, DELAI_MINIMAL_BASCULE_JOURS + 1)
             : d.reserveeJusquAt;
         try {
           const ok = await prisma.$transaction(async (tx) => {
