@@ -144,7 +144,12 @@ describe("CategoryArticleCard — photo et priorité", () => {
 
   it("affiche un alt vide explicite quand la photo est décorative", () => {
     const { container } = render(
-      <CategoryArticleCard href="/blog/x" title="Article" excerpt="Résumé." imageUrl="/photo.jpg" />,
+      <CategoryArticleCard
+        href="/blog/x"
+        title="Article"
+        excerpt="Résumé."
+        imageUrl="/photo.jpg"
+      />,
     );
     expect(container.querySelector("img")).toHaveAttribute("alt", "");
   });
