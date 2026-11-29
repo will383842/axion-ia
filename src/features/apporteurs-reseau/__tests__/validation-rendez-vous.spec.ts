@@ -466,7 +466,12 @@ describe("validerParRendezVous", () => {
   it("saisie manuelle (téléphone ou sur place) : sans clé de rendez-vous, source « saisie »", async () => {
     entreprise("p1", A1);
     const r = await validerParRendezVous(
-      saisie("p1", { rendezVousCle: null, source: "saisie", motif: "Appel saisi à la main", prisAt: TENU }),
+      saisie("p1", {
+        rendezVousCle: null,
+        source: "saisie",
+        motif: "Appel saisi à la main",
+        prisAt: TENU,
+      }),
       MAINTENANT,
     );
     expect(r.ok).toBe(true);
@@ -875,15 +880,21 @@ describe("acteur système : le journal n'a que des UUID d'administrateurs", () =
 describe("ecarterProposition", () => {
   it("écarte sans jamais supprimer, une seule fois", async () => {
     bd.propositions.push({ id: "x", ecarteeAt: null, retenueAt: null });
-    expect((await ecarterProposition("x", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(true);
-    expect((await ecarterProposition("x", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(false);
+    expect((await ecarterProposition("x", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      true,
+    );
+    expect((await ecarterProposition("x", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      false,
+    );
     expect(bd.propositions).toHaveLength(1);
     expect(bd.propositions[0]).toMatchObject({ ecarteeAt: MAINTENANT, ecarteeParId: "admin-1" });
   });
 
   it("une proposition retenue ne peut plus être écartée", async () => {
     bd.propositions.push({ id: "y", ecarteeAt: null, retenueAt: MAINTENANT });
-    expect((await ecarterProposition("y", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(false);
+    expect((await ecarterProposition("y", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      false,
+    );
     expect(bd.propositions[0]!["ecarteeAt"] ?? null).toBeNull();
   });
 
@@ -1195,7 +1206,9 @@ describe("journal et messages (tour d'audit)", () => {
 
   it("« Ce n'est pas lui » est inscrit au journal (identifiants seuls)", async () => {
     bd.propositions.push({ id: "pr9", presentationId: "p1", ecarteeAt: null, retenueAt: null });
-    expect((await ecarterProposition("pr9", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(true);
+    expect((await ecarterProposition("pr9", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      true,
+    );
     expect(bd.journal).toHaveLength(1);
     expect(bd.journal[0]).toMatchObject({
       adminUserId: "admin-1",
