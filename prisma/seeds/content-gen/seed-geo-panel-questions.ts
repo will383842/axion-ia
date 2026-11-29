@@ -54,5 +54,10 @@ export function seedGeoPanelQuestions(prisma: Pick<PrismaClient, "contentGenConf
  * est absente : si Will l'a éteinte (actif: false), on ne la rallume jamais.
  */
 export function seedGeoPanelActif(prisma: Pick<PrismaClient, "contentGenConfig">) {
-  return creerSiAbsente(prisma, CLE_PANEL, { actif: true }, "Panel GEO : actif (accord de Will, 29/11/2026)");
+  return creerSiAbsente(
+    prisma,
+    CLE_PANEL,
+    { actif: true },
+    "Panel GEO : actif (accord de Will, 29/11/2026)",
+  );
 }
