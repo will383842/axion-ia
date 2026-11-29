@@ -233,6 +233,35 @@ const FAMILLES: Famille[] = [
   },
 ];
 
+/**
+ * G0 — aucune `<loc>` ne se termine par `/`. Une barre finale n'est pas une
+ * URL : `/fr/galerie/` répond 308 vers `/fr/galerie`. Déclarer la redirection
+ * dans un sitemap demande à Google d'indexer une URL qui ne sert jamais 200.
+ *
+ * On vérifie la SOURCE du Route Handler (il lit la base, l'exécuter ici
+ * demanderait un harnais) : l'index galerie et son alternate EN étaient les
+ * deux seules constructions suffixées d'un `/` dans ce fichier.
+ */
+describe("G0 · l'index galerie est déclaré sans barre finale (plus de 308)", () => {
+  const IMAGES_FR = sansCommentaires(source("src/app/sitemaps/images-fr.xml/route.ts"));
+
+  it("garde anti-test-vide : l'index est bien construit dans la route", () => {
+    expect(IMAGES_FR).toContain("const indexUrl");
+    expect(IMAGES_FR).toContain("<loc>${indexUrl}</loc>");
+  });
+
+  it("`indexUrl` et `indexUrlOther` n'ont plus de barre finale", () => {
+    expect(
+      IMAGES_FR,
+      "`/fr/galerie/` est de nouveau déclaré : la loc 308 au lieu de la page 200.",
+    ).not.toContain("GALLERY_SEGMENT[LANG]}/");
+    expect(
+      IMAGES_FR,
+      "l'alternate EN `/en/gallery/` est de nouveau déclaré avec une barre finale.",
+    ).not.toContain("GALLERY_SEGMENT[OTHER_LANG]}/");
+  });
+});
+
 describe("S2-4 · la page et le plan du site appellent le même prédicat d'indexabilité", () => {
   for (const f of FAMILLES) {
     const actif = !f.exigeSiExiste || existsSync(path.join(process.cwd(), f.exigeSiExiste));

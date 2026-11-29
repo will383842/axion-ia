@@ -124,8 +124,10 @@ export async function GET(): Promise<Response> {
   const urlBlocks: string[] = [];
 
   // Index galerie (page liste)
-  const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}/`;
-  const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}/`;
+  // Sans barre finale : `/fr/galerie/` répondait 308 vers `/fr/galerie`, et un
+  // sitemap ne doit déclarer que l'URL finale (200), pas une redirection.
+  const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}`;
+  const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}`;
   const indexAlternates = [
     `<xhtml:link rel="alternate" hreflang="${LOCALE_BCP47[LANG]}" href="${indexUrl}" />`,
     // A-04 : alternate EN émis seulement si EN réactivé (sinon fuite vers 301).

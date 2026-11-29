@@ -167,6 +167,8 @@ export default async function GalleryIndexPage({
     images: images.map((i) => ({
       id: i.id,
       slug: i.translations[0]?.slug ?? i.id,
+      // filePath = source de vérité du contentUrl JSON-LD (cf. buildGalleryHubGraph).
+      filePath: i.filePath,
       width: i.width,
       height: i.height,
     })),
