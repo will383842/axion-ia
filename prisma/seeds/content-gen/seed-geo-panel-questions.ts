@@ -22,21 +22,37 @@ export function construireListeValidee(): ListeQuestionsPanel {
   };
 }
 
-/** Crée la clé si absente. Renvoie `true` si créée, `false` si une valeur existait déjà. */
-export async function seedGeoPanelQuestions(
+export const CLE_PANEL = "geo_panel";
+
+async function creerSiAbsente(
   prisma: Pick<PrismaClient, "contentGenConfig">,
+  key: string,
+  value: unknown,
+  description: string,
 ): Promise<boolean> {
   const existante = await prisma.contentGenConfig.findUnique({
-    where: { key: CLE_QUESTIONS_PANEL },
+    where: { key },
     select: { key: true },
   });
   if (existante) return false;
-  await prisma.contentGenConfig.create({
-    data: {
-      key: CLE_QUESTIONS_PANEL,
-      value: construireListeValidee() as never,
-      description: "Panel GEO : 30 questions validées par Will le 29/11/2026",
-    },
-  });
+  await prisma.contentGenConfig.create({ data: { key, value: value as never, description } });
   return true;
+}
+
+/** Crée la clé des questions si absente. Renvoie `true` si créée, `false` si une valeur existait déjà. */
+export function seedGeoPanelQuestions(prisma: Pick<PrismaClient, "contentGenConfig">) {
+  return creerSiAbsente(
+    prisma,
+    CLE_QUESTIONS_PANEL,
+    construireListeValidee(),
+    "Panel GEO : 30 questions validées par Will le 29/11/2026",
+  );
+}
+
+/**
+ * Allume le panel (`geo_panel` = { actif: true }, seul champ lu par panel.ts) SEULEMENT si la clé
+ * est absente : si Will l'a éteinte (actif: false), on ne la rallume jamais.
+ */
+export function seedGeoPanelActif(prisma: Pick<PrismaClient, "contentGenConfig">) {
+  return creerSiAbsente(prisma, CLE_PANEL, { actif: true }, "Panel GEO : actif (accord de Will, 29/11/2026)");
 }
