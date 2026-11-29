@@ -18,7 +18,7 @@ vi.mock("@/features/apporteurs-reseau/deconnexion", () => ({
   deconnecterApporteur: (...a: unknown[]) => h.deconnecter(...a),
 }));
 vi.mock("next/navigation", () => ({
-  redirect: (...a: unknown[]) => h.redirect(...a),
+  redirect: (url: string) => h.redirect(url),
 }));
 
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
