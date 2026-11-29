@@ -1,0 +1,4 @@
+Rien à corriger : aucun patch produit pour video/ALLUMER-NOIR-BLANC-v21t (tête 86eb9c4a, déjà fusionnée avec master).
+Rouge introuvable : aucune PR pour cette branche (pulls?head=…, pulls/0 → rien) et 0 check-run sur 86eb9c4a ; impossible de déduire la demande depuis la CI.
+Local : plages-noir-blanc*.test.ts et noir-blanc-allume-v21t.test.ts verts ; 81 fichiers voisins (composition, motion, texte-effets, bibliotheque-video) verts ; 3 mutations (NOIR_BLANC_ACTIF=false, garde de bord supprimée, bornes 4→5 s / 2→3 plages) font toutes rougir un test.
+Rouges hérités, identiques sur origin/master, non réparés : tests/e7-series.test.ts (Zernio non relié), tests/chantier5/plan-sur-texte-pur.test.ts (studio-rendu/scripts/temoin-objets-cas-concret.ts), tests/fin-propre/fin-propre-reel.test.ts (ffmpeg absent) ; tsc : erreurs hors fichiers de la branche (aucune dans plages-noir-blanc.ts). Aucun commit normal possible sans inventer un changement : précisez la demande.
