@@ -81,6 +81,7 @@ import { startChatbotIngestWorker } from "./workers/chatbot-ingest-worker";
 import { startVisioBalayageWorker } from "./workers/visio-balayage-worker";
 import { startSeoPilotageWorker } from "./workers/seo-pilotage-worker";
 import { startChaineSuiviWorker } from "./workers/content-suivi-worker";
+import { startChaineAnalyseWorker } from "./workers/content-chaine-analyse-worker";
 // Porte qualité — cohortes (Q12) : instantané hebdomadaire, éteint par défaut.
 import { startContentCohortesWorker } from "./workers/content-cohortes-worker";
 // Chantier visio (PR 6) — transcription et compte rendu par l'API OpenAI, file `visio`.
@@ -224,6 +225,9 @@ async function main() {
     // Chaîne éditoriale (C12) — suivi des résultats. TOUJOURS démarré, ÉTEINT par défaut : sans
     // `CONTENT_CHAINE_SUIVI="true"` la tâche sort sans rien lire ; table absente = tâche sautée.
     startChaineSuiviWorker(),
+    // Chaîne éditoriale (C15) — analyse hebdomadaire. TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `CONTENT_CHAINE_EDITORIALE="true"` la tâche sort sans lire la base ni appeler de modèle.
+    startChaineAnalyseWorker(),
     // Porte qualité (Q12) — cohortes. TOUJOURS démarré, ÉTEINT par défaut : sans
     // `CONTENT_PORTE_COHORTES="true"` la tâche sort sans rien lire ; table absente = saut.
     startContentCohortesWorker(),

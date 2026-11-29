@@ -63,6 +63,11 @@ describe("migration chaine_editoriale_tables : additive", () => {
   });
   // C14 : seul `vue-console-io.ts` (écran de console, LECTURE SEULE) touche ces tables.
   const LECTURE_SEULE = `src/server/${GEN}/chaine/vue-console-io.ts`;
+  // C15 : écrivains branchés et déclarés un par un (éteints par défaut, voir la fiche).
+  const ECRIVAINS_C15 = [
+    `src/server/${GEN}/chaine/analyse-hebdo/application-prisma.ts`,
+    `src/server/${GEN}/chaine/analyse-hebdo/tache.ts`,
+  ];
   // C11 : écrivains branchés et déclarés un par un (éteints par défaut, voir la fiche).
   const ECRIVAINS_C11 = [
     `src/server/${GEN}/chaine/reserve-besoins-io.ts`,
@@ -77,7 +82,13 @@ describe("migration chaine_editoriale_tables : additive", () => {
     )
       .split("\n")
       .map((l) => l.trim())
-      .filter((l) => l !== "" && l !== LECTURE_SEULE && !ECRIVAINS_C11.includes(l));
+      .filter(
+        (l) =>
+          l !== "" &&
+          l !== LECTURE_SEULE &&
+          !ECRIVAINS_C15.includes(l) &&
+          !ECRIVAINS_C11.includes(l),
+      );
     expect(sortie).toEqual([]);
   });
   it("le fichier de lecture de la console n'écrit jamais", () => {

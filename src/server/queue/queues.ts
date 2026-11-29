@@ -12,6 +12,7 @@ import { redactEmail } from "@/lib/pii-redaction";
 import { Queue } from "bullmq";
 import {
   FUSEAU_SEO_PILOTAGE,
+  PATTERN_CHAINE_ANALYSE,
   PATTERN_CHAINE_SUIVI,
   PATTERN_PORTE_COHORTES,
   PATTERN_SEO_INGESTION,
@@ -62,6 +63,7 @@ import type {
   AlertesClientsCronJobData,
   VisioBalayageJobData,
   SeoPilotageJobData,
+  ChaineAnalyseJobData,
   ChaineSuiviJobData,
   PorteCohortesJobData,
   OpcoSiroImportJobData,
@@ -361,6 +363,23 @@ export const contentCohortesQueue: Queue<PorteCohortesJobData> | null = connecti
         attempts: 1,
         removeOnComplete: { age: 24 * 3600, count: 50 },
         removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/**
+ * Analyse hebdomadaire de la chaîne éditoriale (C15) — file `chaine-analyse`, une tâche par
+ * semaine. Cron posé TOUJOURS ; l'interrupteur de la chaîne (`CONTENT_CHAINE_EDITORIALE`) est lu
+ * par le worker : éteint, la tâche sort sans lire la base ni appeler de modèle.
+ */
+export const chaineAnalyseQueue: Queue<ChaineAnalyseJobData> | null = connection
+  ? new Queue<ChaineAnalyseJobData>("chaine-analyse", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 7 * 24 * 3600, count: 50 },
+        removeOnFail: { age: 30 * 24 * 3600, count: 100 },
       },
     })
   : null;
@@ -1898,6 +1917,21 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         repeat: { pattern: PATTERN_PORTE_COHORTES, tz: FUSEAU_SEO_PILOTAGE },
         jobId: "content-cohortes-instantane-cron",
+      },
+    );
+  }
+
+  // ── Chaîne éditoriale C15 — analyse hebdomadaire (lundi 09 h 17 à Paris) ──
+  if (chaineAnalyseQueue) {
+    for (const existing of await chaineAnalyseQueue.getRepeatableJobs()) {
+      await chaineAnalyseQueue.removeRepeatableByKey(existing.key);
+    }
+    await chaineAnalyseQueue.add(
+      "chaine-analyse-hebdo",
+      { tache: "chaine-analyse-hebdo", tick: new Date().toISOString() },
+      {
+        repeat: { pattern: PATTERN_CHAINE_ANALYSE, tz: FUSEAU_SEO_PILOTAGE },
+        jobId: "chaine-analyse-hebdo-cron",
       },
     );
   }
