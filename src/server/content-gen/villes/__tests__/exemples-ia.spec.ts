@@ -101,6 +101,61 @@ const MOTS_INTERDITS: ReadonlyArray<RegExp> = [
 
 const JARGON: ReadonlyArray<RegExp> = [/\bLLM\b/i, /\bRAG\b/i, /pipeline/i, /workflow/i];
 
+const MOTS_CLES_SECTEURS: Readonly<Record<string, RegExp>> = {
+  "services-aux-entreprises": /services? aux entreprises|conseil/,
+  conseil: /conseil/,
+  "banque-finance": /banque|financ/,
+  assurance: /assurance|mutuelle/,
+  "it-numerique":
+    /numérique|informatique|information et communication|french tech|logiciel|digital/,
+  "logiciel-edition": /logiciel|éditeur/,
+  cybersecurite: /cyber/,
+  juridique: /juridique|droit|avocat|tribunal/,
+  "communication-medias": /média|communication|presse/,
+  audiovisuel: /audiovisuel|cinéma|production/,
+  "jeu-video": /jeux? vidéo|video game/,
+  "mode-luxe": /mode|luxe|couture/,
+  "commerce-detail": /commerce/,
+  "e-commerce": /e-commerce|vente à distance|commerce en ligne|commerce/,
+  logistique: /logisti|entrepôt/,
+  transport: /transport/,
+  "maritime-portuaire": /port|maritime|naval/,
+  sante: /santé|hôpital|chu|clinique/,
+  biotech: /biotech|biomédic|sciences? du vivant|biologie/,
+  pharmacie: /pharma|médicament/,
+  chimie: /chimi/,
+  agroalimentaire: /agroalimentaire|alimentaire/,
+  viticulture: /\bvins?\b|viticol|vignoble|champagne/,
+  "agriculture-elevage": /agricul|élevage|céréal|lait/,
+  "construction-batiment": /construction|bâtiment|btp/,
+  "industrie-manufacturiere": /industri|usine|manufactur/,
+  "mecanique-precision": /mécanique|précision|décolletage/,
+  automobile: /automobile|\bauto\b/,
+  aeronautique: /aéronautique|aéro|airbus/,
+  energie: /énergie|nucléaire|électri/,
+  environnement: /environnement|déchet|écolog/,
+  tourisme: /touris|hébergement|patrimoine/,
+  "hotellerie-restauration": /hôtel|restaura|hébergement/,
+  "arts-creatif-design": /design|créati|\bart/,
+  "formation-enseignement": /enseignement|universit|formation|école/,
+  recherche: /recherche|cnrs|laboratoire/,
+  "porcelaine-ceramique": /porcelaine|céramique/,
+  horlogerie: /horlog/,
+  textile: /textile/,
+  bioeconomie: /bioéconom/,
+  immobilier: /immobilier/,
+  "administration-publique": /administration publique/,
+  defense: /défense|militaire/,
+};
+
+/** Toutes les valeurs texte d'un objet (les noms de champs sont ignorés). */
+const textesDe = (valeur: unknown): string => {
+  if (typeof valeur === "string") return valeur;
+  if (Array.isArray(valeur)) return valeur.map(textesDe).join(" ");
+  if (valeur && typeof valeur === "object") return Object.values(valeur).map(textesDe).join(" ");
+  return "";
+};
+
 const MOTS_MIN = 20;
 const MOTS_MAX = 45;
 const USAGES_MAX_PAR_VILLE = 4;
@@ -254,13 +309,11 @@ describe("exemples d'usage de l'IA par ville", () => {
     expect(avec.length, avec.join(", ")).toBeLessThanOrEqual(Math.floor(SLUGS.length / 4));
   });
 
-  it("aucun squelette de fin de phrase (après « ; ») n'est répété plus de trois fois", () => {
+  it("aucune fin de phrase (trois derniers mots) n'est répétée plus de trois fois", () => {
     const fins = new Map<string, number>();
     for (const slug of SLUGS) {
       for (const texte of EXEMPLES_IA_VILLES[slug]!) {
-        const reste = texte.split(";").slice(1).join(";").trim();
-        if (!reste) continue;
-        const cle = normaliser(reste).join(" ");
+        const cle = normaliser(texte).slice(-3).join(" ");
         fins.set(cle, (fins.get(cle) ?? 0) + 1);
       }
     }
@@ -272,10 +325,12 @@ describe("exemples d'usage de l'IA par ville", () => {
     expect((tous.match(/remplace le tableur/gi) ?? []).length).toBeLessThanOrEqual(3);
   });
 
-  it("aucune formule de gain implicite (« plus vite », « réduit », « moins de »)", () => {
+  it("aucune formule de gain implicite (« plus vite », « rapidement », « évite », « gagn- »…)", () => {
     for (const slug of SLUGS) {
       for (const texte of EXEMPLES_IA_VILLES[slug]!) {
-        expect(texte, slug).not.toMatch(/plus vite|réduit|moins de/i);
+        expect(texte, slug).not.toMatch(
+          /plus vite|réduit|moins de|rapidement|facilement|évite|gagn|économis|simplifi/i,
+        );
       }
     }
   });
@@ -305,6 +360,17 @@ describe("exemples d'usage de l'IA par ville", () => {
         cibles.some((c) => c === "PME" || c === "TPE+PME"),
         `${slug} PME`,
       ).toBe(true);
+    }
+  });
+
+  it("chaque secteur annoncé pour une ville figure dans ses données économiques", () => {
+    const parSlug = new Map(VILLES.map((v) => [v.slug, v] as const));
+    for (const slug of SLUGS) {
+      const texte = textesDe(parSlug.get(slug)?.economicData).toLowerCase();
+      expect(texte.length, `${slug} : données économiques absentes`).toBeGreaterThan(0);
+      for (const secteur of SECTEURS_VILLES[slug]!) {
+        expect(MOTS_CLES_SECTEURS[secteur]!.test(texte), `${slug} : ${secteur}`).toBe(true);
+      }
     }
   });
 

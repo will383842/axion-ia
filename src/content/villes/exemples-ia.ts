@@ -27,12 +27,12 @@ export const EXEMPLES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>>
   ],
   marseille: [
     "Un transitaire du port de Marseille laisse l'IA lire connaissements et papiers douaniers, puis reçoit pour chaque expédition la liste des pièces manquantes avant de joindre son client.",
-    "Dans une société marseillaise de transport, les litiges de livraison sont regroupés par cause avec l'historique des échanges, ce qui évite au responsable d'exploitation de fouiller les messages un à un.",
+    "Dans une société marseillaise de transport, les litiges de livraison sont regroupés par cause avec l'historique des échanges, et le responsable d'exploitation répond au client à partir d'un seul dossier.",
     "Un organisateur de visites marseillais fait trier par l'IA les demandes de groupes ; elle prépare une proposition de programme que le responsable ajuste selon les disponibilités.",
     "Une clinique marseillaise organise ses plannings de consultation et ses rappels de rendez-vous avec l'IA, tandis que le secrétariat médical conserve la main sur les cas particuliers.",
   ],
   lyon: [
-    "Dans un laboratoire pharmaceutique lyonnais, un seul écran réunit absences, arrivées et compétences des équipes ; il suit vos règles internes et les ressources humaines en contrôlent les chiffres.",
+    "Dans un laboratoire pharmaceutique lyonnais, un seul écran réunit absences, arrivées et compétences des équipes ; il suit ses règles internes et les ressources humaines en contrôlent les chiffres.",
     "Une biotech lyonnaise suit avec l'IA les recommandations et les protocoles utiles à ses essais, son responsable scientifique vérifiant chaque référence avant de diffuser la note.",
     "Un industriel lyonnais de la chimie fait préparer chaque semaine le rapprochement de ses relevés bancaires, et le comptable valide les écarts signalés dans son logiciel habituel.",
     "Un courtier en assurance lyonnais tient son registre des traitements de données à jour grâce à l'IA, qui signale les changements de pratique que le dirigeant tranche ensuite.",
@@ -82,7 +82,7 @@ export const EXEMPLES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>>
   rennes: [
     "Une entreprise rennaise du numérique fait vérifier chaque mois la sécurité informatique de base avec une liste adaptée à son parc, le prestataire expliquant ensuite chaque point ouvert.",
     "Un équipementier rennais de l'automobile compare les offres de ses fournisseurs sur les mêmes critères, l'acheteur gardant la négociation et le choix final.",
-    "Une agence rennaise de communication prépare à l'avance les publications de ses clients sur les réseaux sociaux, et le chargé de clientèle valide chaque message.",
+    "Un fabricant rennais de l'agroalimentaire prépare à l'avance ses publications sur les réseaux sociaux, et la responsable de la marque valide chaque message.",
   ],
   toulon: [
     "Un agent maritime toulonnais fait préparer ses documents de transport par l'IA, qui contrôle les mentions obligatoires avant que l'exploitant ne signe le dossier.",
@@ -131,7 +131,7 @@ export const EXEMPLES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>>
   ],
   "saint-denis": [
     "Une société de production audiovisuelle de Saint-Denis fait rédiger les comptes rendus de ses réunions de tournage, et le producteur les corrige avant de les partager.",
-    "Un entrepôt de Saint-Denis organise ses inventaires avec l'IA, qui prépare les listes de contrôle, et l'équipe confronte ensuite les écarts avec les stocks réels.",
+    "Une boutique de Saint-Denis prépare ses inventaires et ses réassortiments avec l'IA, la gérante vérifiant à la main les références qui comptent le plus.",
     "Une entreprise du bâtiment de Saint-Denis suit ses comptes rendus de chantier et ses réserves dans un même document, que le conducteur de travaux tient à jour.",
   ],
   "clermont-ferrand": [
@@ -152,20 +152,20 @@ export const EXEMPLES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>>
   tours: [
     "Un producteur tourangeau de vins vérifie ses étiquettes avec l'IA avant impression, et la responsable de la cave tranche sur chaque mention signalée.",
     "Un artisan tourangeau de l'énergie fait contrôler ses justificatifs de dépenses avant remboursement, et son associé valide les cas douteux.",
-    "Un laboratoire pharmaceutique tourangeau rassemble ses relevés de contrôle et sa traçabilité dans un dossier consultable, que le pharmacien responsable relit avant chaque audit.",
+    "Un industriel tourangeau rassemble ses relevés de contrôle et sa traçabilité dans un dossier consultable, que le responsable qualité relit avant chaque audit.",
   ],
   amiens: [
-    "Une exploitation d'élevage picarde tient ses registres de soins avec l'IA, qui rappelle les échéances, et l'éleveur reste seul juge des actes à inscrire.",
+    "Une clinique amiénoise organise ses rendez-vous et les rappels adressés aux patients avec l'IA, et le secrétariat reprend la main pour les demandes particulières.",
     "Un industriel amiénois prépare le suivi de sa paie et de ses absences avec l'IA, et le service du personnel contrôle chaque variable avant validation.",
     "Un sous-traitant amiénois de l'automobile suit ses commandes et ses délais de production dans une vue préparée automatiquement, que le directeur d'usine consulte avant de s'engager.",
   ],
   annecy: [
-    "Un fabricant annécien de pièces de précision retrouve facilement l'historique des pannes et des interventions de ses machines, et le technicien en tire la bonne procédure.",
-    "Un restaurant annécien prépare ses commandes de produits avec l'IA à partir de ses ventes passées, et le chef adapte les quantités à la saison.",
+    "Un fabricant annécien de pièces de précision retrouve l'historique des pannes et des interventions de ses machines en une seule recherche, et le technicien en tire la bonne procédure.",
+    "Un organisateur de séjours annécien compose ses programmes de visite avec l'IA à partir des demandes reçues, et la responsable confirme les horaires avant de répondre.",
     "Une PME annécienne d'équipements sportifs met à jour ses conditions commerciales sans oubli, la responsable des ventes validant chaque version avant diffusion.",
   ],
   limoges: [
-    "Une manufacture limougeaude de porcelaine classe ses fiches de réalisation et ses photos avec l'IA, afin de retrouver rapidement une pièce quand un client la demande.",
+    "Une manufacture limougeaude de porcelaine classe ses fiches de réalisation et ses photos avec l'IA, afin de retrouver une pièce au moment où un client la demande.",
     "Dans une entreprise agroalimentaire de Limoges, un tableau de bord de l'activité regroupe commandes, livraisons et relances, et le dirigeant en discute chaque semaine avec ses équipes.",
     "Un industriel limougeaud regroupe les non-conformités constatées par cause avec l'IA, le responsable qualité priorisant les actions correctives à lancer.",
   ],
@@ -180,7 +180,7 @@ export const EXEMPLES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>>
     "Une petite entreprise perpignanaise de tourisme suit les aides et dispositifs utiles à son activité grâce à l'IA, et la dirigeante choisit les dossiers à déposer.",
   ],
   "boulogne-billancourt": [
-    "À Boulogne-Billancourt, une société de production audiovisuelle résume chaque échange avec ses clients dans un CRM intelligent, et la chargée de production retrouve l'historique avant de les rappeler.",
+    "À Boulogne-Billancourt, une société de production audiovisuelle résume chaque échange avec ses clients dans un outil de suivi de la relation client, et la chargée de production retrouve l'historique avant de les rappeler.",
     "Une société financière de Boulogne-Billancourt reçoit une synthèse hebdomadaire préparée pour son point de direction, et le dirigeant la complète avec ce qui lui semble important.",
     "Un éditeur de Boulogne-Billancourt confie à l'IA les demandes courantes d'assistance de ses salariés, tandis que le service informatique reprend les cas plus délicats.",
   ],
@@ -222,7 +222,7 @@ export const EXEMPLES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>>
   nancy: [
     "Une école nancéienne prépare les réponses aux questions d'orientation des élèves et des familles, et un conseiller les complète avant de les transmettre.",
     "Un centre de santé nancéien organise la veille sur les recommandations et les protocoles avec l'IA, et le médecin référent confirme ce qui change la pratique.",
-    "Une jeune entreprise nancéienne de biotechnologie classe ses documents pour les retrouver plus facilement, et la responsable administrative contrôle les dossiers sensibles.",
+    "Une jeune entreprise nancéienne de biotechnologie classe ses documents pour s'y retrouver au quotidien, et la responsable administrative contrôle les dossiers sensibles.",
   ],
 };
 
@@ -252,13 +252,13 @@ export const USAGES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>> =
   angers: ["tableau-bord-tresorerie", "met-agri-parcelles", "mkt-fiches-produits"],
   nimes: ["met-bat-devis", "met-tour-avis", "ach-matieres"],
   "aix-en-provence": ["met-edu-supports", "dir-veille-marche", "met-tour-groupes"],
-  "saint-denis": ["adm-comptes-rendus", "log-inventaire", "met-bat-chantier"],
+  "saint-denis": ["adm-comptes-rendus", "met-com-inventaire", "met-bat-chantier"],
   "clermont-ferrand": ["prod-amelioration", "met-edu-evaluations", "rh-integration"],
   "le-mans": ["com-devis", "jur-litiges", "prod-planning-atelier"],
   brest: ["met-tra-documents", "dsi-acces", "tableau-bord-simple"],
   tours: ["met-agri-etiquettes", "cpt-depenses", "met-ind-controle"],
-  amiens: ["met-agri-elevage", "rh-paie-absences", "met-ind-commandes"],
-  annecy: ["met-ind-pannes", "met-res-commandes", "com-tarifs"],
+  amiens: ["met-lib-rendez-vous", "rh-paie-absences", "met-ind-commandes"],
+  annecy: ["met-ind-pannes", "met-tour-programmes", "com-tarifs"],
   limoges: ["met-art-realisations", "tableau-bord-activite", "qua-non-conformites"],
   metz: ["met-ind-technique", "log-reappro", "for-quiz"],
   perpignan: ["met-tra-tournees", "tableau-bord-stocks", "dgt-aides"],
@@ -319,13 +319,7 @@ export const SECTEURS_VILLES: Readonly<Record<string, ReadonlyArray<SecteurUsage
   ],
   bordeaux: ["viticulture", "aeronautique", "defense", "it-numerique", "commerce-detail"],
   lille: ["commerce-detail", "e-commerce", "logistique", "transport", "it-numerique"],
-  rennes: [
-    "it-numerique",
-    "automobile",
-    "agroalimentaire",
-    "cybersecurite",
-    "communication-medias",
-  ],
+  rennes: ["it-numerique", "automobile", "agroalimentaire", "cybersecurite"],
   toulon: ["maritime-portuaire", "defense", "tourisme", "hotellerie-restauration"],
   reims: ["viticulture", "agroalimentaire", "logistique"],
   "saint-etienne": [
@@ -335,13 +329,7 @@ export const SECTEURS_VILLES: Readonly<Record<string, ReadonlyArray<SecteurUsage
     "textile",
     "sante",
   ],
-  "le-havre": [
-    "maritime-portuaire",
-    "logistique",
-    "industrie-manufacturiere",
-    "energie",
-    "environnement",
-  ],
+  "le-havre": ["maritime-portuaire", "logistique", "industrie-manufacturiere", "energie"],
   villeurbanne: [
     "it-numerique",
     "logiciel-edition",
@@ -373,7 +361,6 @@ export const SECTEURS_VILLES: Readonly<Record<string, ReadonlyArray<SecteurUsage
     "audiovisuel",
     "communication-medias",
     "it-numerique",
-    "logistique",
     "construction-batiment",
     "commerce-detail",
   ],
@@ -407,7 +394,6 @@ export const SECTEURS_VILLES: Readonly<Record<string, ReadonlyArray<SecteurUsage
     "viticulture",
     "agroalimentaire",
     "sante",
-    "pharmacie",
   ],
   amiens: [
     "industrie-manufacturiere",
@@ -415,7 +401,6 @@ export const SECTEURS_VILLES: Readonly<Record<string, ReadonlyArray<SecteurUsage
     "sante",
     "biotech",
     "bioeconomie",
-    "agriculture-elevage",
     "formation-enseignement",
   ],
   annecy: [
@@ -424,7 +409,6 @@ export const SECTEURS_VILLES: Readonly<Record<string, ReadonlyArray<SecteurUsage
     "arts-creatif-design",
     "agroalimentaire",
     "tourisme",
-    "hotellerie-restauration",
   ],
   limoges: [
     "industrie-manufacturiere",
@@ -441,15 +425,7 @@ export const SECTEURS_VILLES: Readonly<Record<string, ReadonlyArray<SecteurUsage
     "formation-enseignement",
     "logistique",
   ],
-  perpignan: [
-    "agroalimentaire",
-    "logistique",
-    "transport",
-    "energie",
-    "environnement",
-    "viticulture",
-    "tourisme",
-  ],
+  perpignan: ["agroalimentaire", "logistique", "transport", "energie", "viticulture", "tourisme"],
   "boulogne-billancourt": [
     "audiovisuel",
     "communication-medias",
