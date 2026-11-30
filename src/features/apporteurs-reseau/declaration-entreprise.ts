@@ -8,7 +8,9 @@
  *     réception, via `creerPresentation` (même validation que la saisie de la console) ;
  *   · n'envoie RIEN à l'entreprise : Williams répond ensuite d'un clic « Bien reçu »
  *     (`appliquerReponse`), seul chemin qui contacte l'entreprise ;
- *   · prévient Williams par un e-mail INTERNE sans aucune donnée sur la personne.
+ *   · prévient Williams par un e-mail INTERNE sans aucune donnée sur la personne,
+ *     et par un message Telegram dans le salon DÉDIÉ « Entreprise présentée par
+ *     apporteur » (prénom + initiale seulement, jamais le nom complet).
  *
  * Doublons : une entreprise que l'apporteur a DÉJÀ déclarée et qui occupe encore son
  * SIREN (`presentationOccupe`) n'est pas redéclarée. Une entreprise déjà attribuée à un
@@ -28,6 +30,7 @@ import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { enqueueEmail } from "@/server/queue/queues";
 
+import { alerterEntreprisePresentee } from "./alerte-telegram";
 import { etatPourApporteur, validerDeclaration, type EtatDeclaration } from "./declaration-regles";
 import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
@@ -170,7 +173,26 @@ export async function declarerEntreprise(
     recueAt: maintenant,
   });
   await prevenirWilliams(r.id, d.denomination, nomComplet(apporteur.prenom, apporteur.nom));
+  try {
+    await alerterEntreprisePresentee({
+      presentationId: r.id,
+      denomination: d.denomination,
+      ville: null,
+      recueAt: maintenant,
+      prenom: apporteur.prenom,
+      nom: apporteur.nom,
+      lienConsole: lienConsoleEntreprises(),
+    });
+  } catch {
+    // Le fail-soft de `alerterEntreprisePresentee` est déjà total ; cette garde couvre
+    // une panne inattendue : une déclaration déjà écrite ne doit pas échouer pour Telegram.
+  }
   return { ok: true };
+}
+
+/** La console des entreprises présentées — même lien que l'e-mail interne. */
+function lienConsoleEntreprises(): string {
+  return `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", "apporteurs/entreprises?onglet=a-traiter")}`;
 }
 
 /**
@@ -183,7 +205,7 @@ async function prevenirWilliams(
   apporteur: string,
 ): Promise<void> {
   try {
-    const consoleUrl = `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", "apporteurs/entreprises?onglet=a-traiter")}`;
+    const consoleUrl = lienConsoleEntreprises();
     await enqueueEmail(
       "apporteur-declaration-recue",
       destinataireAlertesInternes(),

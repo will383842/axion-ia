@@ -21,6 +21,7 @@ const findMany = vi.fn();
 const creerPresentation = vi.fn();
 const enqueueEmail = vi.fn();
 const envoyer = vi.fn();
+const alerterEntreprisePresentee = vi.fn();
 
 vi.mock("../file-attente", () => ({
   consommerSiRedeclaration: vi.fn(async () => false),
@@ -46,6 +47,9 @@ vi.mock("../reservation-presentation", () => ({
   lireIdsEnGrace: async () => [],
 }));
 vi.mock("../envois", () => ({ envoyer: (...a: unknown[]) => envoyer(...a) }));
+vi.mock("../alerte-telegram", () => ({
+  alerterEntreprisePresentee: (...a: unknown[]) => alerterEntreprisePresentee(...a),
+}));
 vi.mock("@/server/queue/queues", () => ({
   enqueueEmail: (...a: unknown[]) => enqueueEmail(...a),
 }));
@@ -72,6 +76,7 @@ beforeEach(() => {
   findMany.mockResolvedValue([]);
   creerPresentation.mockResolvedValue({ ok: true, id: "p1" });
   enqueueEmail.mockResolvedValue({ garePourValidation: false });
+  alerterEntreprisePresentee.mockResolvedValue("envoye");
 });
 
 describe("declarerEntreprise", () => {
@@ -94,6 +99,21 @@ describe("declarerEntreprise", () => {
     expect(JSON.stringify(payload)).not.toContain("claire@exemple.fr");
     expect(JSON.stringify(payload)).not.toContain("Durand");
     expect(envoyer).not.toHaveBeenCalled();
+    // Telegram : salon DÉDIÉ, prénom + initiale seulement, ville encore inconnue.
+    expect(alerterEntreprisePresentee).toHaveBeenCalledWith({
+      presentationId: "p1",
+      denomination: "Boulangerie Martin",
+      ville: null,
+      recueAt: MAINTENANT,
+      prenom: "x",
+      nom: "y",
+      lienConsole: expect.stringContaining("/apporteurs/entreprises?onglet=a-traiter"),
+    });
+  });
+
+  it("une panne de l'alerte Telegram n'annule pas la déclaration", async () => {
+    alerterEntreprisePresentee.mockRejectedValue(new Error("telegram"));
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
   });
 
   it("refuse un apporteur dont le contrat n'est pas signé", async () => {

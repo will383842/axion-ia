@@ -220,6 +220,9 @@ export type TelegramGroup =
   // Réseau d'apporteurs (2026-11-27) : signature et contresignature d'un contrat. Aucune
   // catégorie du hub n'y mène : les messages partent de `apporteurs-reseau/alerte-telegram.ts`.
   | "apporteurs"
+  // Réseau d'apporteurs — ENTREPRISE PRÉSENTÉE : salon DISTINCT de celui de la
+  // signature/contresignature. Aucune catégorie du hub n'y mène non plus.
+  | "presentations"
   | "system";
 
 /**
@@ -474,6 +477,7 @@ const CHAT_ID_ENV: Record<TelegramGroup, string> = {
   "questionnaire-audit": "TELEGRAM_CHAT_ID_QUESTIONNAIRE_AUDIT",
   tour: "TELEGRAM_CHAT_ID_TOUR",
   apporteurs: "TELEGRAM_CHAT_ID_APPORTEURS",
+  presentations: "TELEGRAM_CHAT_ID_PRESENTATIONS",
   system: "TELEGRAM_CHAT_ID_SYSTEM",
 };
 
@@ -532,6 +536,9 @@ const CHAT_ID_FALLBACKS: Record<TelegramGroup, readonly string[]> = {
   // Apporteurs (2026-11-27) : AUCUN repli. Variable absente = rien n'est envoyé (ces salons
   // de repli ont d'autres membres).
   apporteurs: [],
+  // Entreprises présentées (2026-11-30) : AUCUN repli, comme « apporteurs ». Variable absente
+  // = rien n'est envoyé, sans erreur (ces salons de repli ont d'autres membres).
+  presentations: [],
   // Le salon général (`TELEGRAM_CHAT_ID`) se nomme « 🔧 Axion-IA — Technique » dans Telegram.
   system: ["TELEGRAM_CHAT_ID"],
 };
