@@ -37,7 +37,7 @@ import {
 } from "@/server/image-bank/constants";
 import { escapeXml } from "@/lib/xml";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
-import { absoluteUrl, pageUrlFor } from "@/server/image-bank/utils/paths";
+import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
 
 const LANG = "fr" as const;
 const OTHER_LANG = "en" as const;
@@ -62,6 +62,7 @@ export const revalidate = 3600;
 
 interface ImageRow {
   filePath: string;
+  fileHash: string | null;
   geoPlacename: string | null;
   licenseUrl: string | null;
   updatedAt: Date;
@@ -154,7 +155,8 @@ export async function GET(): Promise<Response> {
     if (!isGalleryPageIndexable(LANG, langTr)) continue;
 
     const pageUrl = pageUrlFor(SITE_URL, LANG, langTr.slug);
-    const imageUrl = absoluteUrl(SITE_URL, image.filePath);
+    // D3 — même URL verrouillée par l'empreinte que le DOM et le JSON-LD.
+    const imageUrl = versionedImageUrl(SITE_URL, image.filePath, image);
     const lastmod = (image.updatedAt ?? image.publishedAt ?? image.createdAt).toISOString();
 
     // Hreflang alternates pour toutes les translations publiées de cette image

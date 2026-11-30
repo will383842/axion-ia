@@ -17,7 +17,7 @@
 
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
 import { buildImageObjectJsonLd } from "./image-seo.service";
-import { absoluteUrl } from "../utils/paths";
+import { versionedImageUrl } from "../utils/paths";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { BRAND } from "@/lib/brand";
 import { ORGANIZATION_SAME_AS } from "@/lib/seo";
@@ -50,7 +50,12 @@ export type GalleryHubGraphArgs = {
   pageUrl: string;
   hubModule?: "interventions" | "audits" | "implementations" | null;
   totalImages: number;
-  images: Pick<ImageAsset, "id" | "slug" | "filePath" | "width" | "height">[];
+  images: Array<
+    Pick<ImageAsset, "id" | "slug" | "filePath" | "width" | "height"> & {
+      fileHash?: string | null;
+      updatedAt?: Date | null;
+    }
+  >;
   breadcrumb: { name: string; url: string }[];
 };
 
@@ -327,7 +332,8 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
       // `/images/${slug}.webp` était une convention du seed, fausse pour tout
       // upload admin (`/image-bank/{uuid}/…`). `filePath` est la SEULE source de
       // vérité du fichier servi — la même que le détail et le sitemap images.
-      contentUrl: absoluteUrl(SITE_URL, img.filePath),
+      // D3 — même verrou de contenu que le détail et le sitemap : `?v=<empreinte>`.
+      contentUrl: versionedImageUrl(SITE_URL, img.filePath, img),
       width: img.width,
       height: img.height,
     },
