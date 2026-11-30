@@ -201,6 +201,12 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // 2026-11-29 (G0, URL unique des images) : ces deux tests de garde SEO
   // vérifient que la galerie et le sitemap ne donnent qu'UNE URL par image ;
   // ils lisent donc volontairement le module image-bank pour le contrôler.
+  // 2026-11-30 (G4, cache d'un an sur URL versionnée) : la route qui SERT les
+  // fichiers de la banque (`/image-bank/<id>/<fichier>`) et son test lisent le
+  // dossier de stockage et l'en-tête de cache du module : c'est elle qui
+  // applique la règle D3 (immutable seulement si `?v=` est présent).
+  "src/app/image-bank/[id]/[file]/route.ts",
+  "src/app/image-bank/[id]/[file]/route.test.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {
