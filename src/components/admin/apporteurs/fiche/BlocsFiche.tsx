@@ -134,7 +134,9 @@ export function EnvoiLienDossier({
   const [texte, setTexte] = useState<string | null>(null);
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   // Envoi qui vient d'aboutir : le suivi se met à jour tout de suite, sans attendre la relecture.
-  const [envoiFait, setEnvoiFait] = useState<Date | null>(null);
+  const [envoiFaitEtat, setEnvoiFait] = useState<{ pour: typeof suivi; le: Date } | null>(null);
+  // Valable seulement tant que la fiche n'a pas été relue : un `suivi` neuf l'efface sans effet.
+  const envoiFait = envoiFaitEtat && envoiFaitEtat.pour === suivi ? envoiFaitEtat.le : null;
   const [enCours, demarrer] = useTransition();
   const apercuDemande = useRef(false);
   const suiviAffiche: SuiviEnvoi = envoiFait
@@ -167,9 +169,6 @@ export function EnvoiLienDossier({
   }, [apercuDirect, apporteurId]);
   // La fiche relue (`router.refresh`) rend un suivi neuf : c'est LUI qui fait foi, avec la ligne
   // du journal — donc « Voir l'e-mail envoyé ». L'affichage local ne sert qu'entre les deux.
-  useEffect(() => {
-    setEnvoiFait(null);
-  }, [suivi]);
   return (
     <div className="flex flex-col gap-[var(--space-admin-2)]">
       <h3 className="font-semibold">Contrat et documents</h3>
@@ -266,7 +265,7 @@ export function EnvoiLienDossier({
                       setDejaEnvoyeLe(null);
                       // Le suivi se met à jour tout de suite, puis la fiche se relit (le
                       // journal des e-mails fait foi : « Voir l'e-mail envoyé » y renvoie).
-                      setEnvoiFait(new Date());
+                      setEnvoiFait({ pour: suivi, le: new Date() });
                       router.refresh();
                       apresEnvoi?.();
                     }
