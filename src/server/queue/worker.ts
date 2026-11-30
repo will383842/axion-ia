@@ -86,6 +86,7 @@ import { startChaineAnalyseWorker } from "./workers/content-chaine-analyse-worke
 import { startContentCohortesWorker } from "./workers/content-cohortes-worker";
 // Réécriture des articles « cas » : une tâche répétable par jour, éteinte par défaut.
 import { startFileReecritureCasWorker } from "@/server/content-gen/quality/file-reecriture-cas-worker";
+import { startFileMajArticlesWorker } from "@/server/content-gen/quality/file-maj-articles-worker";
 // Chantier visio (PR 6) — transcription et compte rendu par l'API OpenAI, file `visio`.
 import { startVisioWorker } from "./workers/visio-worker";
 // INT-T60-A — import mensuel de la table IDCC → OPCO (SIRO), le 20 à 06:00 Paris.
@@ -236,6 +237,9 @@ async function main() {
     // Réécriture des articles « cas » — TOUJOURS démarré, ÉTEINT par défaut : sans
     // `CAS_REECRITURE_ACTIVE="true"` exact, la tâche sort avant tout accès base, Redis ou Claude.
     startFileReecritureCasWorker(),
+    // Mise à jour ciblée d'articles publiés — TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `MAJ_ARTICLES_ACTIVE="true"` exact, la tâche sort avant tout accès base, Redis ou Claude.
+    startFileMajArticlesWorker(),
     // Chantier visio (PR 6) — le circuit du compte rendu (concurrence 1). Inerte
     // tant qu'aucun enregistrement n'est déposé : le balayage ne trouve rien et
     // aucun appel à OpenAI n'est émis. Charges de job : identifiants seulement.

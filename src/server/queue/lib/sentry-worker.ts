@@ -138,7 +138,9 @@ export type WorkerName =
   // Porte qualité — cohortes (Q12, 2026-11-28) — instantané hebdomadaire (file `content-cohortes`)
   | "content-cohortes"
   // Réécriture des articles « cas » (2026-11-29) — une réécriture par jour (file `cas-reecriture`)
-  | "file-reecriture-cas";
+  | "file-reecriture-cas"
+  // Mise à jour ciblée d'articles publiés (2026-11-30) — file `maj-articles`
+  | "file-maj-articles";
 
 /**
  * Resout `captureException`, en contournant les exports conditionnels du paquet.

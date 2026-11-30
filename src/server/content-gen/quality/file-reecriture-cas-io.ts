@@ -37,6 +37,7 @@ import {
 /** Plafond de coût d'UNE réécriture (job porteur). Le plafond du jour est réglé par l'env. */
 export const PLAFOND_PORTEUR_CAS_USD = 3;
 const SECONDES_2_JOURS = 2 * 24 * 3600;
+export const SECONDES_2_JOURS_FILE = SECONDES_2_JOURS;
 
 export const SYSTEME_REECRITURE_CAS =
   "Tu es Manon, la plume IA d'Axion-IA. Tu réécris un article en « démarche concrète » : un guide d'expert " +
@@ -149,82 +150,109 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
       // Le texte contrôlé par la file est déjà nettoyé : ce qui est contrôlé = ce qui sera écrit.
       return { html: preparerHtmlReecrit(rep.output), coutUsd: rep.costUsd ?? 0 };
     },
-    enregistrer: async ({ cas, html }) => {
-      const issue = await controlerMiseAJourPorte(
-        {
-          articleId: cas.id,
-          contentType: TYPE_CAS,
-          titre: cas.titre,
-          corpsHtml: html,
-          datePublished: null,
-          dateModified: maintenant.toISOString(),
-          corpsDejaPublie: cas.html,
-          miseAJourDeLaPageProprietaire: true,
-        },
-        "mise_a_jour",
-      );
-      // Porte : seule une autorisation explicite écrit (retenir ET inerte = pas d'écriture).
-      if (issue.action !== "autoriser") return false;
-
-      const { jobId, contentType } = await obtenirPorteur();
-      let coutVerif = 0;
-      try {
-        // Conformité (mots interdits, prix hors référentiel, tutoiement, fidélité aux sources).
-        const conf = await controlerConformite(
-          { jobId, contentType, output: { title: cas.titre, bodyHtml: html } },
-          {
-            rechercherFiches: rechercherFichesPertinentes,
-            juger: jugerAvecClaude,
-            faitsOffre: faitsReferenceOffre,
-          },
-        );
-        coutVerif += conf.coutUsd;
-        if (conf.decision !== "publier") return false;
-        // Vérification des faits : une phrase chiffrée non confirmée par une source bloque l'écriture.
-        const dossier = await constituerDossierPreuves({ jobId, contentType, sujet: cas.titre });
-        coutVerif += dossier.coutUsd;
-        const verif = await verifierTexteFinal({
-          jobId,
-          contentType,
-          phrases: phrasesAVerifier(html),
-          dossier,
-        });
-        coutVerif += verif.coutUsd;
-        if (verif.aRetirer.length > 0) return false;
-      } catch {
-        // Vérification impossible = texte NON vérifié : rien n'est écrit.
-        return false;
-      } finally {
-        if (coutVerif > 0) {
-          await redis.incrbyfloat(cleJour("cout", maintenant), coutVerif);
-          await redis.expire(cleJour("cout", maintenant), SECONDES_2_JOURS);
-        }
-      }
-      try {
-        await prisma.$transaction(async (tx) => {
-          // Le corps a pu changer depuis la lecture des candidats : on n'écrase que le texte contrôlé.
-          const actuel = await tx.articleTranslation.findFirst({
-            where: { articleId: cas.id, locale: "fr" },
-            select: { body: true },
-          });
-          if (!actuel || actuel.body !== cas.html) {
-            throw new Error("corps modifié depuis la lecture");
-          }
-          await ecrireCorpsJournalise(tx as unknown as TxJournal, {
-            articleId: cas.id,
-            html,
-            texteBrut: texteBrut(html),
-            dateModifiee: maintenant,
-            origine: "equipe_maj",
-          });
-        });
-        return true;
-      } catch {
-        // Verrou des 28 jours ou traduction absente : on n'écrase rien, l'article reste noindex.
-        return false;
-      }
-    },
+    enregistrer: async ({ cas, html }) =>
+      ecrireTexteSurPorteSure({
+        cas,
+        html,
+        contentType: TYPE_CAS,
+        maintenant,
+        obtenirPorteur,
+        prefixeCle: "cas-reecriture",
+      }),
   };
+}
+
+export interface EntreeEcritureSure {
+  readonly cas: Pick<CasPublie, "id" | "titre" | "html">;
+  readonly html: string;
+  readonly contentType: string;
+  readonly maintenant: Date;
+  readonly obtenirPorteur: () => Promise<JobPorteur>;
+  /** Préfixe des clés Redis du coût du jour (une file = un compteur). */
+  readonly prefixeCle: string;
+}
+
+/**
+ * Chemin d'écriture SÛR, partagé par les files de réécriture (cas, mise à jour ciblée) :
+ * porte qualité, conformité, vérification des faits, puis écriture journalisée sous verrou
+ * (l'ancien corps est gardé dans le journal). Rend `false` à tout refus : rien n'est écrasé.
+ */
+export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<boolean> {
+  const { cas, html, maintenant, obtenirPorteur } = e;
+  const cleCout = `${e.prefixeCle}:cout:${maintenant.toISOString().slice(0, 10)}`;
+  const issue = await controlerMiseAJourPorte(
+    {
+      articleId: cas.id,
+      contentType: e.contentType,
+      titre: cas.titre,
+      corpsHtml: html,
+      datePublished: null,
+      dateModified: maintenant.toISOString(),
+      corpsDejaPublie: cas.html,
+      miseAJourDeLaPageProprietaire: true,
+    },
+    "mise_a_jour",
+  );
+  // Porte : seule une autorisation explicite écrit (retenir ET inerte = pas d'écriture).
+  if (issue.action !== "autoriser") return false;
+
+  const { jobId, contentType } = await obtenirPorteur();
+  let coutVerif = 0;
+  try {
+    // Conformité (mots interdits, prix hors référentiel, tutoiement, fidélité aux sources).
+    const conf = await controlerConformite(
+      { jobId, contentType, output: { title: cas.titre, bodyHtml: html } },
+      {
+        rechercherFiches: rechercherFichesPertinentes,
+        juger: jugerAvecClaude,
+        faitsOffre: faitsReferenceOffre,
+      },
+    );
+    coutVerif += conf.coutUsd;
+    if (conf.decision !== "publier") return false;
+    // Vérification des faits : une phrase chiffrée non confirmée par une source bloque l'écriture.
+    const dossier = await constituerDossierPreuves({ jobId, contentType, sujet: cas.titre });
+    coutVerif += dossier.coutUsd;
+    const verif = await verifierTexteFinal({
+      jobId,
+      contentType,
+      phrases: phrasesAVerifier(html),
+      dossier,
+    });
+    coutVerif += verif.coutUsd;
+    if (verif.aRetirer.length > 0) return false;
+  } catch {
+    // Vérification impossible = texte NON vérifié : rien n'est écrit.
+    return false;
+  } finally {
+    if (coutVerif > 0) {
+      await redis.incrbyfloat(cleCout, coutVerif);
+      await redis.expire(cleCout, SECONDES_2_JOURS);
+    }
+  }
+  try {
+    await prisma.$transaction(async (tx) => {
+      // Le corps a pu changer depuis la lecture des candidats : on n'écrase que le texte contrôlé.
+      const actuel = await tx.articleTranslation.findFirst({
+        where: { articleId: cas.id, locale: "fr" },
+        select: { body: true },
+      });
+      if (!actuel || actuel.body !== cas.html) {
+        throw new Error("corps modifié depuis la lecture");
+      }
+      await ecrireCorpsJournalise(tx as unknown as TxJournal, {
+        articleId: cas.id,
+        html,
+        texteBrut: texteBrut(html),
+        dateModifiee: maintenant,
+        origine: "equipe_maj",
+      });
+    });
+    return true;
+  } catch {
+    // Verrou des 28 jours ou traduction absente : on n'écrase rien, l'article reste noindex.
+    return false;
+  }
 }
 
 /** Point d'entrée de la file (une réécriture par jour). Éteinte : sort sans rien toucher. */
