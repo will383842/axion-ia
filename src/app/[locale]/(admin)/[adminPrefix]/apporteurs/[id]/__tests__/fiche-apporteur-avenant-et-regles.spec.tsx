@@ -167,6 +167,11 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", async () => {
   };
 });
 
+// Suivi d'envoi du bloc « Contrat et documents » : lu au journal des e-mails, hors du sujet.
+vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
+  lireSuiviEnvoiContrat: async () => ({ envoiDossier: null, envoiEspace: null, relances: [] }),
+}));
+
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page";
 
 const EFFET = new Date("2026-11-02T09:00:00Z");
