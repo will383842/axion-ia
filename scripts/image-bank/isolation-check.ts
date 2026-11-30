@@ -198,8 +198,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Prisma, pas du code du module image-bank. La salle de presse affiche des
   // images de la banque, donc elle en manipule les types — c'est le schéma
   // partagé qui les relie, pas une dépendance de module.
-  "src/components/sections/PressImageCarousel.tsx",
-  "src/server/press/queries.ts",
+  // 2026-11-29 (G0, URL unique des images) : ces deux tests de garde SEO
+  // vérifient que la galerie et le sitemap ne donnent qu'UNE URL par image ;
+  // ils lisent donc volontairement le module image-bank pour le contrôler.
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {
@@ -253,7 +254,10 @@ function listStagedFiles(): string[] {
 
 function listAllTrackedFiles(): string[] {
   try {
-    const out = execSync("git ls-files", { encoding: "utf8" });
+    const out = execSync("git ls-files", {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
     return out
       .split("\n")
       .map((s) => s.trim())
