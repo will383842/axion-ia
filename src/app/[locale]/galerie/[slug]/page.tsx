@@ -15,8 +15,11 @@ import { imageBankService } from "@/server/image-bank/services/image-bank.servic
 import { resolveCopyrightHolder } from "@/server/image-bank/constants";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl } from "@/server/image-bank/utils/paths";
+import { buildImagePageTitle } from "@/server/image-bank/utils/page-title";
+import { buildImageFaq } from "@/server/image-bank/utils/image-page-faq";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
+import { FOUNDER, founderUrl } from "@/lib/brand";
 
 export const revalidate = 3600;
 
@@ -67,10 +70,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: tr.metaTitle ?? `${tr.title} | Axion-IA`,
+    // D1 + G2 — titre propre : la marque n'est ni préfixée ni suffixée, et
+    // `absolute` court-circuite le template « %s · Axion-IA » du layout.
+    // Sans cela, « Axion-IA — X | Axion-IA · Axion-IA » sortait en SERP.
+    title: { absolute: buildImagePageTitle({ title: tr.title, metaTitle: tr.metaTitle }) },
     description: tr.metaDescription ?? tr.caption ?? tr.alt,
-    authors: [{ name: "Axion-IA", url: siteUrl }],
-    creator: "Axion-IA",
+    authors: [{ name: FOUNDER.fullName, url: founderUrl() }],
+    creator: FOUNDER.fullName,
     publisher: "Axion-IA",
     ...(metaKeywords.length > 0 ? { keywords: metaKeywords } : {}),
     ...(tr.image.module ? { category: tr.image.module } : {}),
@@ -157,12 +163,20 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const pageUrl = `${siteUrl}/${locale}/${segment}/${tr.slug}`;
   const downloadSegment = locale === "fr" ? "telecharger" : "download";
 
+  // Titre propre partagé par le `<h1>` et le `<title>` (fabrique unique).
+  const pageTitle = buildImagePageTitle({ title: tr.title, metaTitle: tr.metaTitle });
+  // Attribution CC BY 4.0 — sert aussi de réponse à la FAQ « comment citer ».
+  const attribution = `© ${resolveCopyrightHolder(image.copyrightHolder)} — « ${tr.title} ». Licence CC BY 4.0. Source : ${pageUrl}`;
+  // FAQ visible ET JSON-LD : un seul tableau, un seul texte.
+  const faq = buildImageFaq({ attribution });
+
   const graph = buildImageDetailGraph({
     image,
     translation: tr,
     locale,
     cdnUrl,
     pageUrl,
+    faq,
     breadcrumb: [
       { name: locale === "fr" ? "Accueil" : "Home", url: `${siteUrl}/${locale}` },
       {
@@ -268,7 +282,6 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const secondaryKeywords = Array.isArray(image.keywordsSecondary)
     ? (image.keywordsSecondary.filter((k) => typeof k === "string" && k.length > 0) as string[])
     : [];
-  const attribution = `© ${resolveCopyrightHolder(image.copyrightHolder)} — « ${tr.title} ». Licence CC BY 4.0. Source : ${pageUrl}`;
 
   return (
     // GEO-123 (audit GEO/AEO 2026-08-14) — conteneur de mise en page, pas un
@@ -340,6 +353,14 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 CC BY 4.0
               </span>
             </div>
+            {/* D1 (Will) — mention visible sous l'image : le visuel est généré
+                par IA et la création est attribuée à une personne, pas à
+                l'organisation seule. */}
+            <p className="mt-3 text-xs text-gray-600">
+              {isFr
+                ? `Image générée par IA · Créée par ${FOUNDER.fullName}`
+                : `AI-generated image · Created by ${FOUNDER.fullName}`}
+            </p>
             {tr.caption && (
               <figcaption className="mt-3 text-sm text-gray-500 italic">{tr.caption}</figcaption>
             )}
@@ -358,15 +379,16 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
           <header>
             <h1 className="text-2xl leading-snug font-bold text-gray-900 lg:text-3xl">
-              {tr.title}
+              {pageTitle}
             </h1>
-            {/* Byline E-E-A-T : autorité (qui ?) + fraîcheur (quand ?) visibles. */}
+            {/* Byline E-E-A-T : autorité (qui ?) + fraîcheur (quand ?) visibles.
+                D1 — le créateur est Williams (fiche d'entité), pas l'organisation. */}
             <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
               <Link
-                href={`/${locale}/a-propos`}
+                href={`/${FOUNDER.pageLocale}${FOUNDER.pagePath}`}
                 className="hover:text-terracotta font-medium text-gray-600"
               >
-                {isFr ? "Par Axion-IA" : "By Axion-IA"}
+                {isFr ? `Par ${FOUNDER.fullName}` : `By ${FOUNDER.fullName}`}
               </Link>
               {publishedLabel && (
                 <>
@@ -435,6 +457,22 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               </ul>
             </section>
           )}
+
+          {/* FAQ visible — MÊME tableau que le nœud FAQPage du JSON-LD :
+              question/réponse affichées = question/réponse structurées. */}
+          <section>
+            <h2 className="mb-3 text-lg font-semibold text-gray-900">
+              {isFr ? "Questions fréquentes" : "Frequently asked questions"}
+            </h2>
+            <dl className="space-y-4">
+              {faq.map((entry) => (
+                <div key={entry.question}>
+                  <dt className="text-sm font-semibold text-gray-900">{entry.question}</dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-gray-600">{entry.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </div>
 
         {/* Sidebar métadonnées */}

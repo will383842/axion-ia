@@ -28,6 +28,7 @@ import {
 import { absoluteUrl, pageUrlFor } from "../utils/paths";
 import type { SeoScoreBreakdown } from "../types";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 
 interface SiteConfig {
   siteUrl: string;
@@ -85,11 +86,15 @@ export class ImageSeoService {
       accessibilityFeature: [...DEFAULT_ACCESSIBILITY_FEATURES],
       accessibilityHazard: DEFAULT_ACCESSIBILITY_HAZARD,
       accessibilityControl: [...DEFAULT_ACCESSIBILITY_CONTROL],
+      // D1 (Will) — le créateur d'une image de la galerie est une PERSONNE,
+      // pas l'organisation seule : Williams Jullin, auteur des visuels.
+      // L'organisation reste le titulaire des droits (`copyrightHolder`) et
+      // l'éditeur du site (`publisher`, posé ailleurs dans le graphe).
       creator: {
-        "@type": "Organization",
-        "@id": this.config.organizationId,
-        name: this.config.siteName,
-        url: this.config.siteUrl,
+        "@type": "Person",
+        "@id": FOUNDER_PERSON_ID,
+        name: FOUNDER.fullName,
+        url: founderUrl(),
       },
       copyrightHolder: {
         "@type": "Organization",
@@ -211,11 +216,14 @@ export class ImageSeoService {
         name: image.aiModel,
         applicationCategory: "MultimediaApplication",
       };
-      // Override creator pour préciser que c'est un Tool, pas un humain.
-      schema.creator = {
-        ...((schema.creator as Record<string, unknown>) ?? {}),
-        // On garde Organization parent mais on ajoute usingTool
-        productionCompany: schema.creator,
+      // Le créateur reste la Person (D1) : on ne remplace jamais Williams par
+      // l'outil. L'organisation est déclarée comme productrice du visuel —
+      // `productionCompany` ne doit pas recevoir une Person.
+      schema.productionCompany = {
+        "@type": "Organization",
+        "@id": this.config.organizationId,
+        name: this.config.siteName,
+        url: this.config.siteUrl,
       };
     }
 

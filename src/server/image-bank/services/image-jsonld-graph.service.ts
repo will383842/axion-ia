@@ -18,6 +18,7 @@
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
 import { buildImageObjectJsonLd } from "./image-seo.service";
 import { absoluteUrl } from "../utils/paths";
+import { buildFaqPageJsonLd, type ImageFaqEntry } from "../utils/image-page-faq";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { BRAND } from "@/lib/brand";
 import { ORGANIZATION_SAME_AS } from "@/lib/seo";
@@ -41,6 +42,8 @@ export type ImageDetailGraphArgs = {
   cdnUrl: string;
   pageUrl: string;
   breadcrumb: { name: string; url: string }[];
+  // FAQ visible de la page (même tableau que le rendu) → nœud FAQPage.
+  faq?: ImageFaqEntry[];
   // Wikidata Q-id (optionnel, cf. inputs-will-required B7)
   wikidataQid?: string;
 };
@@ -296,6 +299,14 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
     inLanguage,
   });
   if (subject) nodes.push(subject);
+
+  // FAQPage — le texte visible de la page, mot pour mot. Pas de nœud si la
+  // page n'affiche pas de FAQ (aucune donnée structurée sans contenu visible).
+  if (args.faq && args.faq.length > 0) {
+    nodes.push(
+      buildFaqPageJsonLd({ pageUrl: args.pageUrl, entries: args.faq }) as unknown as SchemaOrgNode,
+    );
+  }
 
   return {
     "@context": "https://schema.org",
