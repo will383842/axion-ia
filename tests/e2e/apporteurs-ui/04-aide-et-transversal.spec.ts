@@ -29,7 +29,7 @@ test("7.1 « Besoin d'aide » : message trop court refusé, puis envoyé et capt
   await page.goto(a.lien, { waitUntil: "domcontentloaded" });
   await refuserCookies(page);
   await page
-    .getByRole("link", { name: /Besoin d'aide/ })
+    .getByRole("link", { name: /Besoin d'aide|^Aide/ })
     .first()
     .click();
   await page.waitForURL(/\/aide$/);
