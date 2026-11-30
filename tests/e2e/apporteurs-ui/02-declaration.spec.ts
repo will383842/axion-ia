@@ -1,4 +1,6 @@
 // Parcours 2 — déclaration d'une entreprise par l'interface (données fictives, bac à sable).
+// Le formulaire et « Vos déclarations » vivent sur `/entreprises` (déplacés depuis l'accueil) :
+// chaque parcours ouvre donc `<lien>/entreprises`, jamais la seule racine de l'espace.
 // Ce que la main actuelle fait (règle « 6 mois », contrat 2.6) : les écarts avec les règles cibles
 // (60 jours, 30 jours de repos…) sont consignés dans le rapport, pas masqués ici.
 import { expect, test, type Page } from "@playwright/test";
@@ -49,7 +51,7 @@ test.describe.serial("@apporteur parcours 2 — déclaration", () => {
   test("2.1 déclaration valide : « Déclaration reçue », puis visible dans « Vos déclarations »", async ({
     page,
   }) => {
-    await page.goto(a.lien, { waitUntil: "domcontentloaded" });
+    await page.goto(`${a.lien}/entreprises`, { waitUntil: "domcontentloaded" });
     await refuserCookies(page);
     await expect(page.getByText("Aucune déclaration pour le moment.")).toBeVisible(); // état vide
     await capture(page, "p2-01-etat-vide");
@@ -62,7 +64,7 @@ test.describe.serial("@apporteur parcours 2 — déclaration", () => {
   });
 
   test("2.2 échec : SIRET invalide, date future, e-mail invalide", async ({ page }) => {
-    await page.goto(a.lien, { waitUntil: "domcontentloaded" });
+    await page.goto(`${a.lien}/entreprises`, { waitUntil: "domcontentloaded" });
     await remplir(page, "12345678901234", "Entreprise Bidon");
     await page.getByRole("button", { name: "Déclarer cette entreprise" }).click();
     await expect(page.getByText(/SIRET n'est pas valide/)).toBeVisible();
@@ -89,7 +91,7 @@ test.describe.serial("@apporteur parcours 2 — déclaration", () => {
   test("2.3 doublon du même apporteur : « Vous avez déjà déclaré cet établissement. »", async ({
     page,
   }) => {
-    await page.goto(a.lien, { waitUntil: "domcontentloaded" });
+    await page.goto(`${a.lien}/entreprises`, { waitUntil: "domcontentloaded" });
     await remplir(page, SIRET, NOM);
     await page.getByRole("button", { name: "Déclarer cette entreprise" }).click();
     await expect(page.getByText("Vous avez déjà déclaré cet établissement.")).toBeVisible({
@@ -101,7 +103,7 @@ test.describe.serial("@apporteur parcours 2 — déclaration", () => {
   test("2.4 doublon d'un AUTRE apporteur : état actuel de main (déclaration reçue, arbitrage par la console), rien ne révèle le premier", async ({
     page,
   }) => {
-    await page.goto(b.lien, { waitUntil: "domcontentloaded" });
+    await page.goto(`${b.lien}/entreprises`, { waitUntil: "domcontentloaded" });
     await remplir(page, SIRET, NOM);
     await page.getByRole("button", { name: "Déclarer cette entreprise" }).click();
     // ÉCART au rapport : la règle cible (« personne d'autre ne peut la déclarer ») n'est pas appliquée à
