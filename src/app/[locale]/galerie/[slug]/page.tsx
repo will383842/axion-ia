@@ -12,9 +12,14 @@ import ReactDOM from "react-dom";
 import { prisma } from "@/lib/prisma";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
+import {
+  buildImageFaqItems,
+  buildImageFaqJsonLd,
+} from "@/server/image-bank/services/image-faq.service";
 import { resolveCopyrightHolder } from "@/server/image-bank/constants";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
+import { cleanImageTitle } from "@/server/image-bank/utils/title";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 
@@ -67,7 +72,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: tr.metaTitle ?? `${tr.title} | Axion-IA`,
+    // G2 (D1) — `<title>` propre : ni doublon, ni suffixe de gabarit. `absolute`
+    // évite le `template: "%s · Axion-IA"` du layout, qui rallongeait le titre
+    // au-delà des ~60 signes utiles.
+    title: { absolute: cleanImageTitle(tr.metaTitle ?? tr.title) },
     description: tr.metaDescription ?? tr.caption ?? tr.alt,
     authors: [{ name: "Axion-IA", url: siteUrl }],
     creator: "Axion-IA",
@@ -252,6 +260,8 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const ratioStr = image.width && image.height ? calcRatio(image.width, image.height) : "—";
 
   const isFr = locale === "fr";
+  // G2 (D1) — même titre nettoyé pour `<h1>` et pour `<title>`.
+  const pageTitle = cleanImageTitle(tr.title);
 
   // Dates lisibles (E-E-A-T fraîcheur) — formatées côté serveur (Server Component,
   // pas de risque d'hydration mismatch).
@@ -279,6 +289,17 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     : [];
   const attribution = `© ${resolveCopyrightHolder(image.copyrightHolder)} — « ${tr.title} ». Licence CC BY 4.0. Source : ${pageUrl}`;
 
+  // G2 (D1) — FAQ courte (licence, citation, génération IA). La liste est
+  // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
+  // chaînes, mot pour mot.
+  const licenseLabel = image.licenseType ?? "CC BY 4.0";
+  const faqItems = buildImageFaqItems({ attribution, licenseLabel, locale });
+  const faqJsonLd = buildImageFaqJsonLd({ pageUrl, locale, items: faqItems });
+  const pageGraph = {
+    ...graph,
+    "@graph": [...graph["@graph"], faqJsonLd],
+  };
+
   return (
     // GEO-123 (audit GEO/AEO 2026-08-14) — conteneur de mise en page, pas un
     // `<main>` : le layout `[locale]` en porte deja un, et deux `<main>`
@@ -286,7 +307,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     <div className="container mx-auto max-w-6xl px-4 py-10">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph) }}
       />
 
       {/* Breadcrumb visible — complète le BreadcrumbList JSON-LD + maillage. */}
@@ -349,6 +370,13 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 CC BY 4.0
               </span>
             </div>
+            {/* D1 (G2) — transparence visible : l'image est générée par IA et
+                son auteur est une personne identifiable. */}
+            <p className="mt-3 text-sm text-gray-600">
+              {isFr
+                ? "Image générée par IA · Créée par Williams Jullin"
+                : "AI-generated image · Created by Williams Jullin"}
+            </p>
             {tr.caption && (
               <figcaption className="mt-3 text-sm text-gray-500 italic">{tr.caption}</figcaption>
             )}
@@ -367,7 +395,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
           <header>
             <h1 className="text-2xl leading-snug font-bold text-gray-900 lg:text-3xl">
-              {tr.title}
+              {pageTitle}
             </h1>
             {/* Byline E-E-A-T : autorité (qui ?) + fraîcheur (quand ?) visibles. */}
             <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
@@ -428,6 +456,22 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               </Link>
             </section>
           )}
+
+          {/* D1 (G2) — FAQ courte : licence, citation, génération IA. Le texte
+              affiché est la source exacte du nœud `FAQPage` du JSON-LD. */}
+          <section>
+            <h2 className="mb-2 text-lg font-semibold text-gray-900">
+              {isFr ? "Questions fréquentes" : "Frequently asked questions"}
+            </h2>
+            <dl className="space-y-4">
+              {faqItems.map((item) => (
+                <div key={item.question}>
+                  <dt className="text-sm font-semibold text-gray-900">{item.question}</dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-gray-600">{item.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
           {/* Sujets (keywords secondaires enrichis) — densité sémantique. */}
           {secondaryKeywords.length > 0 && (
