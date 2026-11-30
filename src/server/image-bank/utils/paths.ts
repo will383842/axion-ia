@@ -53,9 +53,15 @@ export function downloadUrlFor(siteUrl: string, locale: ImageBankLocale, slug: s
   return `${siteUrl}/${locale}/${GALLERY_SEGMENT[locale]}/${slug}/${DOWNLOAD_SEGMENT[locale]}`;
 }
 
-/** URL absolue de la galerie index. */
+/**
+ * URL absolue de la galerie index.
+ *
+ * G0 — PAS de barre finale : `/fr/galerie/` répond 308 vers `/fr/galerie`.
+ * Un plan du site (ou un canonical/JSON-LD) doit déclarer l'URL finale servie
+ * en 200, jamais la redirection.
+ */
 export function galleryIndexUrlFor(siteUrl: string, locale: ImageBankLocale): string {
-  return `${siteUrl}/${locale}/${GALLERY_SEGMENT[locale]}/`;
+  return `${siteUrl}/${locale}/${GALLERY_SEGMENT[locale]}`;
 }
 
 /**

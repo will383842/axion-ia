@@ -17,6 +17,7 @@
 
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
 import { buildImageObjectJsonLd } from "./image-seo.service";
+import { absoluteUrl } from "../utils/paths";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { BRAND } from "@/lib/brand";
 import { ORGANIZATION_SAME_AS } from "@/lib/seo";
@@ -49,7 +50,7 @@ export type GalleryHubGraphArgs = {
   pageUrl: string;
   hubModule?: "interventions" | "audits" | "implementations" | null;
   totalImages: number;
-  images: Pick<ImageAsset, "id" | "slug" | "width" | "height">[];
+  images: Pick<ImageAsset, "id" | "slug" | "filePath" | "width" | "height">[];
   breadcrumb: { name: string; url: string }[];
 };
 
@@ -321,7 +322,12 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
       // P0 2026-06-14 — Fix : l'ancien `/image-bank/{id}/image-md.webp` renvoyait
       // 404 (variant non servie) → Google Images recevait des contentUrl mortes.
       // On aligne sur l'URL publique servie en 200 (idem détail + sitemap-images).
-      contentUrl: `${SITE_URL}/images/${img.slug}.webp`,
+      //
+      // G0 2026-11-29 — L'URL ne se déduit PLUS du slug de traduction :
+      // `/images/${slug}.webp` était une convention du seed, fausse pour tout
+      // upload admin (`/image-bank/{uuid}/…`). `filePath` est la SEULE source de
+      // vérité du fichier servi — la même que le détail et le sitemap images.
+      contentUrl: absoluteUrl(SITE_URL, img.filePath),
       width: img.width,
       height: img.height,
     },
