@@ -38,6 +38,7 @@ import {
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { lireSoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
+import { lireSuiviEnvoiContrat } from "@/features/apporteurs-reseau/suivi-envoi-contrat";
 import { siretDe } from "@/features/apporteurs-reseau/siret-apporteur";
 import {
   PiecesVerification,
@@ -123,6 +124,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   if (!fiche) notFound();
   const { dossier: d } = fiche;
   const base = `/fr/${adminPrefix}/apporteurs`;
+  const baseEmails = `/fr/${adminPrefix}/emails-envoyes`;
   const jourParisAujourdhui = jourParis(new Date());
   const aVerifier = d.statut === "a_verifier";
   // Retirer / supprimer (2026-10-07) : l'état se relit ici, les contrôles se refont au serveur.
@@ -164,6 +166,20 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // Historique des e-mails : administrateurs seulement (les objets citent des montants, des noms).
   const voitEmails = acces.role === "admin" || acces.role === "super_admin";
   const emails = voitEmails ? await lireHistoriqueEmailsApporteur(d.id, d.email) : [];
+  // « Contrat et documents » : le suivi d'envoi est lu dans le journal des e-mails — la MÊME
+  // source que « déjà envoyé le … » — et affiché en permanence dans le bloc, sans cliquer.
+  const lienEspace = d.statut === "a_verifier" || d.statut === "signe";
+  // Un dossier fermé (refusé, terminé) ou une fiche retirée du réseau n'envoie plus rien :
+  // `preparerLien` le refuse côté serveur, et le bloc le DIT au lieu de montrer un bouton
+  // qui échouerait. Les autres statuts envoient, toujours après aperçu et confirmation.
+  const raisonSansEnvoi = retireAt
+    ? "Cette fiche est retirée du réseau : remettez-la dans le réseau pour envoyer."
+    : d.statut === "refuse"
+      ? "Dossier refusé : plus rien ne peut être envoyé depuis cette fiche."
+      : d.statut === "resilie"
+        ? "Contrat terminé : plus rien ne peut être envoyé depuis cette fiche."
+        : null;
+  const suivi = await lireSuiviEnvoiContrat(d.id);
   // Relevés mensuels (lot 4b', lecture seule) : mêmes rôles que le dossier (montants par apporteur).
   const releves = voitPii ? await lireRelevesDeLApporteur(d.id) : [];
   const MASQUE = "Réservé aux rôles autorisés";
@@ -353,18 +369,19 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               </a>
             ) : null}
           </div>
-          {d.statut === "dossier_en_cours" ||
-          d.statut === "a_completer" ||
-          d.statut === "a_verifier" ||
-          d.statut === "signe" ? (
-            <div className="mt-[var(--space-admin-4)]">
-              <EnvoiLienDossier
-                apporteurId={d.id}
-                contratSigne={d.statut === "signe" && fiche.aContratSigne}
-                lienEspace={d.statut === "a_verifier" || d.statut === "signe"}
-              />
-            </div>
-          ) : null}
+          {/* Contrat et documents : le SUIVI est visible sur la fiche de tout apporteur — même
+              fermée, où il ne reste que la trace de ce qui est parti. Les boutons, eux, ne
+              s'affichent que si un envoi a un sens, et jamais sans aperçu ni confirmation. */}
+          <div className="mt-[var(--space-admin-4)]">
+            <EnvoiLienDossier
+              apporteurId={d.id}
+              contratSigne={d.statut === "signe" && fiche.aContratSigne}
+              lienEspace={lienEspace}
+              suivi={suivi}
+              raisonSansEnvoi={raisonSansEnvoi}
+              baseEmailsEnvoyes={voitEmails ? baseEmails : null}
+            />
+          </div>
           {d.statut === "resilie" && lienPiecesOuvert ? (
             <div className="mt-[var(--space-admin-4)]">
               <LienArchive apporteurId={d.id} />

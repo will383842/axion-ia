@@ -73,7 +73,11 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { CLE_R2_LIVRET, PREFIXE_DOCUMENTS_APPORTEURS } from "../documents-prives";
+import {
+  CLE_R2_FICHE_LOI_IA,
+  CLE_R2_LIVRET,
+  PREFIXE_DOCUMENTS_APPORTEURS,
+} from "../documents-prives";
 import { cleVersionnee, deposerVersionAnnexe, versionCourante } from "../annexes-versions";
 
 const pdf = (texte: string) => Buffer.from(`%PDF-1.4 ${texte}`);
@@ -133,6 +137,27 @@ describe("annexes versionnées", () => {
     expect(b.cleR2).not.toBe(a.cleR2);
     expect(h.objets.has(a.cleR2)).toBe(true);
     expect((await versionCourante("livret"))?.cleR2).toBe(b.cleR2);
+  });
+
+  it("document non versionné (versionnee:false) : clé fixe seule, aucune version enregistrée", async () => {
+    // La fiche Loi IA n'est pas encore acceptée par le CHECK figé du registre : l'insérer dans
+    // `documentAnnexeVersion` violerait la migration. Le retour anticipé doit donc rester.
+    const f = pdf("loi-ia");
+    const r = await deposerVersionAnnexe(
+      { id: "fiche-loi-ia", cleR2: CLE_R2_FICHE_LOI_IA, versionnee: false },
+      f,
+      { deposePar: "script" },
+    );
+    expect(r).toEqual({
+      sha256: sha(f),
+      cleR2: CLE_R2_FICHE_LOI_IA,
+      taille: f.byteLength,
+      dejaDeposee: false,
+    });
+    expect(h.upload).toHaveBeenCalledTimes(1);
+    expect(h.upload.mock.calls[0]![0]).toBe(CLE_R2_FICHE_LOI_IA);
+    // Aucune ligne de version : ni `findUnique`, ni `upsert` n'ont pu en poser.
+    expect(h.lignes).toHaveLength(0);
   });
 
   it("refuse un fichier qui n'est pas un PDF", async () => {

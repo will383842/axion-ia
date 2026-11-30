@@ -2269,8 +2269,9 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
     const url = urlDossier(a.id, a.versionLien);
     const destinataire = decryptPii(a.email);
     if (!url || !destinataire) continue;
-    // Les relances portent aussi la fiche, le livret et le guide (facultatifs, jamais d'erreur).
-    // Lus une seule fois par passage, et seulement s'il y a au moins une relance à envoyer.
+    // Les relances portent aussi les annexes (fiche des commissions, livret, guide de démarrage,
+    // fiche Loi IA : facultatives, jamais d'erreur). Lus
+    // une seule fois par passage, et seulement s'il y a au moins une relance à envoyer.
     annexesDuPassage ??= annexesDeLEnvoiDuLien();
     const annexes = await annexesDuPassage;
     const r = await envoyer({

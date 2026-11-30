@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   lireDossier: vi.fn(),
   entete: vi.fn(),
   dernierLog: vi.fn(),
+  challenge: vi.fn(),
 }));
 
 vi.mock("../annuaire", () => ({ lireEntrepriseParSiren: vi.fn(), lireRegistre: vi.fn() }));
@@ -49,6 +50,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: { findUnique: async () => ({ submissionId: null }) },
     emailLog: { findFirst: (...a: unknown[]) => h.dernierLog(...a) },
+    challengeApporteur: { findFirst: (...a: unknown[]) => h.challenge(...a) },
   },
 }));
 
@@ -70,10 +72,11 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   h.entete.mockResolvedValue({ taille: 1000, etag: "e" });
   h.dernierLog.mockResolvedValue(null);
+  h.challenge.mockResolvedValue(null);
 });
 
 describe("preparerLien : pièces jointes du lien du contrat à signer", () => {
-  it("dossier en cours : le lien porte les trois annexes facultatives et leur liste", async () => {
+  it("dossier en cours : le lien porte les quatre annexes facultatives et leur liste", async () => {
     h.lireDossier.mockResolvedValue(dossier("dossier_en_cours"));
     const r = await preparerLien(ID, "Bonjour", undefined);
     if (!r.ok) throw new Error("préparation refusée");
@@ -83,7 +86,7 @@ describe("preparerLien : pièces jointes du lien du contrat à signer", () => {
     expect(r.envoi.payload).toMatchObject({
       dossierUrl: expect.stringContaining(ID),
       motPersonnel: "Bonjour",
-      annexesJointes: ["fiche-commissions", "livret", "guide-demarrage"],
+      annexesJointes: ["fiche-commissions", "livret", "guide-demarrage", "fiche-loi-ia"],
     });
   });
 
@@ -110,4 +113,29 @@ describe("preparerLien : pièces jointes du lien du contrat à signer", () => {
       expect(h.entete).not.toHaveBeenCalled();
     },
   );
+
+  it("challenge publié en cours : le lien porte le bloc « Le challenge du mois »", async () => {
+    h.lireDossier.mockResolvedValue(dossier("dossier_en_cours"));
+    h.challenge.mockResolvedValue({
+      titre: "Prime exceptionnelle de décembre",
+      reglement:
+        "Une prime est versée à tout apporteur pour qui deux Journées IA ont été facturées dans la période. Rien n'est attendu de vous.",
+      debutLe: new Date("2026-12-01T00:00:00.000Z"),
+      finLe: new Date("2026-12-31T00:00:00.000Z"),
+    });
+    const r = await preparerLien(ID, null, undefined);
+    if (!r.ok) throw new Error("préparation refusée");
+    expect(r.envoi.payload["challengeDuMois"]).toEqual({
+      titre: "Prime exceptionnelle de décembre",
+      periode: "entre le 1er et le 31 décembre 2026",
+      reglement: expect.stringContaining("Rien n'est attendu de vous"),
+    });
+  });
+
+  it("aucun challenge publié en cours : aucun bloc, l'e-mail part quand même", async () => {
+    h.lireDossier.mockResolvedValue(dossier("dossier_en_cours"));
+    const r = await preparerLien(ID, null, undefined);
+    if (!r.ok) throw new Error("préparation refusée");
+    expect(r.envoi.payload).not.toHaveProperty("challengeDuMois");
+  });
 });

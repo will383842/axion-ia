@@ -27,6 +27,7 @@ import { deleteFromR2, getObjectBufferR2, isR2Configured, uploadToR2 } from "@/l
 import { empreinte, rendreContratPdf, texteDuContrat, type ValeursContrat } from "./contrat-pdf";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien, bilanDesPieces, piecesDuContratSigne } from "./documents-joints";
+import { lireChallengeDuMois } from "./challenge-donnees";
 import { lireDossier, purgerContenuPieces } from "./donnees";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { inviterCollaborateur } from "@/server/equipe/questionnaire/inviter";
@@ -688,6 +689,9 @@ export async function preparerLien(apporteurId: string, mot: string | null, text
   // Fiche des commissions, livret, guide : joints dès ce premier e-mail (pas de contrat signé
   // ici, il n'existe pas encore). Facultatifs : une panne de R2 ne retient pas le lien.
   const annexes = await annexesDeLEnvoiDuLien();
+  // Challenge du mois (2026-11-29) : lu en base au moment de l'envoi. Aucun challenge publié en
+  // cours, ou texte refusé par le filtre des formules de pression : l'e-mail part sans le bloc.
+  const challenge = await lireChallengeDuMois();
   const envoi: EnvoiApporteur = {
     gabarit: "apporteur-dossier-lien",
     destinataire: d.email,
@@ -697,6 +701,7 @@ export async function preparerLien(apporteurId: string, mot: string | null, text
         dossierUrl: url,
         ...(mot?.trim() ? { motPersonnel: mot.trim() } : {}),
         ...annexes.payload,
+        ...(challenge ? { challengeDuMois: challenge } : {}),
       },
       texte,
     ),
@@ -808,7 +813,7 @@ export async function envoyerLien(
     await tracerRemise(apporteurId, prep.envoi.attachments, "lien_dossier", jobIdLien);
   return {
     ok: true as const,
-    message: r === "envoye" ? "Lien envoyé." : `Lien préparé (e-mail : ${r}).`,
+    message: r === "envoye" ? "Contrat et documents envoyés." : `Lien préparé (e-mail : ${r}).`,
   };
 }
 

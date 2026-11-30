@@ -520,7 +520,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-dossier-lien": {
     categorie: "recrutement",
     quand:
-      "Bouton « Envoyer le lien du dossier » de la fiche apporteur, après aperçu (le lien part aussi dans l'e-mail « Retenu »)",
+      "Bouton « Envoyer le contrat et les documents » de la fiche apporteur, après aperçu (le lien part aussi dans l'e-mail « Retenu »)",
     destinataire: "l'apporteur retenu qui doit compléter son dossier",
     source: "features/apporteurs-reseau/envois.ts",
   },

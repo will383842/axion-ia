@@ -56,7 +56,7 @@ describe("pièces jointes : la clé versionnée", () => {
     }));
     const pieces = await documentsAnnexesAJoindre();
     expect(pieces.map((p) => p.r2Key)).toEqual(
-      DOCUMENTS_ANNEXES.map((d) => cleVersionnee(d.id, SHA)),
+      DOCUMENTS_ANNEXES.map((d) => (d.versionnee === false ? d.cleR2 : cleVersionnee(d.id, SHA))),
     );
     // la taille est lue sur la clé versionnée, pas sur l'ancienne
     expect(h.entete).toHaveBeenCalledWith(cleVersionnee(FICHE.id, SHA));

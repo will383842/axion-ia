@@ -125,7 +125,7 @@ export interface ResultatDepot {
  * app/worker, tant qu'un lecteur plus ancien lit encore cette clé.
  */
 export async function deposerVersionAnnexe(
-  doc: { id: string; cleR2: string },
+  doc: { id: string; cleR2: string; versionnee?: boolean },
   pdf: Buffer,
   options: { deposePar: string | null },
 ): Promise<ResultatDepot> {
@@ -133,8 +133,16 @@ export async function deposerVersionAnnexe(
     throw new Error("Ce fichier n'est pas un PDF (il ne commence pas par « %PDF- ») : refusé.");
   }
   const sha256 = createHash("sha256").update(pdf).digest("hex");
-  const cleR2 = cleVersionnee(doc.id, sha256);
   const taille = pdf.byteLength;
+  // Document que le registre n'accepte PAS encore (`versionnee: false`, CHECK figé de la migration
+  // `20261128110000_apporteurs_annexes_versionnees`) : il est déposé à sa seule clé fixe, sans
+  // version ni empreinte enregistrée, donc sans remise tracée. À retirer le jour où le registre
+  // accepte son identifiant : la ligne ci-dessous redevient alors inutile.
+  if (doc.versionnee === false) {
+    await uploadToR2(doc.cleR2, pdf, "application/pdf", { sha256 });
+    return { sha256, cleR2: doc.cleR2, taille, dejaDeposee: false };
+  }
+  const cleR2 = cleVersionnee(doc.id, sha256);
 
   const connue = await prisma.documentAnnexeVersion.findUnique({
     where: { documentId_sha256: { documentId: doc.id, sha256 } },

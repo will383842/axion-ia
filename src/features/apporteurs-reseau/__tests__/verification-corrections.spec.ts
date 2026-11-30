@@ -202,7 +202,7 @@ describe("D4 : renvoyer le contrat signé", () => {
     expect(r).toEqual({
       ok: true,
       message:
-        "Contrat signé renvoyé. Pièce jointe : le contrat seul. Non joints (absents ou illisibles sur le stockage) : la fiche des commissions, le livret et le guide de démarrage.",
+        "Contrat signé renvoyé. Pièce jointe : le contrat seul. Non joints (absents ou illisibles sur le stockage) : la fiche des commissions, le livret, le guide de démarrage et la fiche Loi IA.",
     });
     const e = h.envoyer.mock.calls[0]![0];
     expect(e).toMatchObject({
@@ -329,7 +329,7 @@ describe("B3 : la contresignature fabrique le PDF depuis le texte archivé à la
     expect(await appliquerDecision(ID, "contresigner", null)).toEqual({
       ok: true,
       message:
-        "Contrat contresigné et envoyé. Pièces jointes : le contrat, la fiche des commissions, le livret et le guide de démarrage.",
+        "Contrat contresigné et envoyé. Pièces jointes : le contrat, la fiche des commissions, le livret, le guide de démarrage et la fiche Loi IA.",
     });
   });
 
@@ -340,7 +340,7 @@ describe("B3 : la contresignature fabrique le PDF depuis le texte archivé à la
     });
     const r = await appliquerDecision(ID, "contresigner", null);
     expect(r.message).toBe(
-      "Contrat contresigné et envoyé. Pièce jointe : le contrat seul. Non joints (absents ou illisibles sur le stockage) : la fiche des commissions, le livret et le guide de démarrage.",
+      "Contrat contresigné et envoyé. Pièce jointe : le contrat seul. Non joints (absents ou illisibles sur le stockage) : la fiche des commissions, le livret, le guide de démarrage et la fiche Loi IA.",
     );
   });
 
