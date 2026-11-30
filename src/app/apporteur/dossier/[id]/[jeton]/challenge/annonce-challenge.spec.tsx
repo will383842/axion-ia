@@ -3,16 +3,23 @@
 // en avant, aucun mot de pression ou d'urgence (garde `challenges-invitation-libre`). Le montage
 // reprend celui de `l-espace-ne-montre-que-la-regle.spec.tsx`.
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   annonce: null as Record<string, unknown> | null,
   lectureEchoue: false,
+  /**
+   * Mode « borne du 20 » : le mock répond selon le jour qu'il REÇOIT, comme le fait la vraie
+   * lecture (hors fenêtre d'annonce, rien n'est publié). Éteint, il rend toujours `h.annonce`.
+   */
+  selonLeJour: false,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
-  lireAnnonceChallenge: vi.fn(async () => {
+  lireAnnonceChallenge: vi.fn(async (jour: string) => {
     if (h.lectureEchoue) throw new Error("table absente");
+    // Avant le 20, la fenêtre d'annonce n'est pas ouverte : rien à annoncer.
+    if (h.selonLeJour && Number(jour.slice(8, 10)) < 20) return null;
     return h.annonce;
   }),
 }));
@@ -50,6 +57,7 @@ beforeEach(() => {
   vi.mocked(lireAnnonceChallenge).mockClear();
   h.annonce = { ...VUE };
   h.lectureEchoue = false;
+  h.selonLeJour = false;
   process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
 });
 
@@ -109,6 +117,36 @@ describe("lireAnnoncePourEspace : tolérante, l'espace ne casse jamais", () => {
 
   it("dans la fenêtre : la vue de l'annonce, lue au jour de Paris", async () => {
     expect(await lireAnnoncePourEspace()).toEqual(VUE);
-    expect(lireAnnonceChallenge).toHaveBeenCalledWith(expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
+  });
+});
+
+// La borne du 20 se juge au JOUR DE PARIS, pas au jour UTC : à 23 h 30 UTC la veille, il est déjà
+// le 20 à Paris (UTC+1 en novembre) et la fenêtre d'annonce est ouverte.
+describe("lireAnnoncePourEspace : la borne du 20, à l'horloge figée", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("le 19 à 10 h UTC : la lecture reçoit le 19", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-19T10:00:00Z"));
+    await lireAnnoncePourEspace();
+    expect(lireAnnonceChallenge).toHaveBeenCalledWith("2026-11-19");
+  });
+
+  it("le 19 à 23 h 30 UTC, déjà le 20 à Paris : la lecture reçoit le 20", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-19T23:30:00Z"));
+    await lireAnnoncePourEspace();
+    expect(lireAnnonceChallenge).toHaveBeenCalledWith("2026-11-20");
+  });
+
+  it("le jour reçu commande la réponse : rien le 19, la vue le 20", async () => {
+    h.selonLeJour = true;
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-19T10:00:00Z"));
+    expect(await lireAnnoncePourEspace()).toBeNull();
+    vi.setSystemTime(new Date("2026-11-20T10:00:00Z"));
+    expect(await lireAnnoncePourEspace()).toEqual(VUE);
   });
 });
