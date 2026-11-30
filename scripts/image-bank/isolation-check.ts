@@ -198,13 +198,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Prisma, pas du code du module image-bank. La salle de presse affiche des
   // images de la banque, donc elle en manipule les types — c'est le schéma
   // partagé qui les relie, pas une dépendance de module.
-  "src/components/sections/PressImageCarousel.tsx",
-  "src/server/press/queries.ts",
   // 2026-11-29 (G0, URL unique des images) : ces deux tests de garde SEO
   // vérifient que la galerie et le sitemap ne donnent qu'UNE URL par image ;
   // ils lisent donc volontairement le module image-bank pour le contrôler.
-  "tests/unit/seo/galerie-url-unique.spec.ts",
-  "tests/unit/seo/sitemap-hygiene.spec.ts",
   // 2026-11-30 (G4, cache d'un an sur URL versionnée) : la route qui SERT les
   // fichiers de la banque (`/image-bank/<id>/<fichier>`) et son test lisent le
   // dossier de stockage et l'en-tête de cache du module (règle D3 : immutable
