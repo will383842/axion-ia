@@ -4,15 +4,17 @@
  */
 
 import type { Metadata } from "next";
+import { getImageProps } from "next/image";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
+import ReactDOM from "react-dom";
 
 import { prisma } from "@/lib/prisma";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import { resolveCopyrightHolder } from "@/server/image-bank/constants";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
+import { absoluteUrl } from "@/server/image-bank/utils/paths";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 
@@ -171,13 +173,53 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     ],
   });
 
-  // Resolve image URL (slug-based vs UUID-based)
-  const isSlugBased = image.filePath && !image.filePath.startsWith("/image-bank");
-  const imgSrc = isSlugBased
-    ? image.filePath.startsWith("/")
+  // URL principale = EXACTEMENT le `contentUrl` du JSON-LD (image-seo.service) :
+  // construit depuis `filePath`, jamais depuis le slug de traduction ni le CDN.
+  // Une seule URL pour le <img> et pour les données structurées — Google Images
+  // peut alors recouper ce qu'on déclare avec ce qu'on sert.
+  const contentUrl = absoluteUrl(siteUrl, image.filePath);
+  // Piste AVIF servie en amont du WebP quand le pipeline l'a produite.
+  const avifPath = image.avifPath ? absoluteUrl(siteUrl, image.avifPath) : null;
+
+  // G0 (suite) — `<img>` natif (src = contentUrl déclaré, cf. plus bas) MAIS
+  // attributs responsive produits par `getImageProps`, sans le composant :
+  //   - sans `srcSet`/`sizes`, le `<source type="image/avif">` imposait l'AVIF
+  //     PLEINE TAILLE au mobile (227 Ko mesurés) alors que le variant adapté
+  //     pèse ~40 Ko ;
+  //   - `getImageProps` renvoie les mêmes URLs `/_next/image` que celui-ci
+  //     optimiserait, donc on garde la main sur le `src` (URL unique déclarée
+  //     en JSON-LD) sans réintroduire le composant `<Image>`.
+  // La source passée au loader doit rester un chemin local (même origine) :
+  // `contentUrl` absolu serait refusé par `images.remotePatterns`.
+  const heroWidth = image.width ?? 1280;
+  const heroHeight = image.height ?? 720;
+  const heroSizes = "(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 1120px";
+  const heroOptimisationSrc = /^https?:\/\//.test(image.filePath)
+    ? image.filePath
+    : image.filePath.startsWith("/")
       ? image.filePath
-      : `/${image.filePath}`
-    : `${cdnUrl}/image-bank/${image.id}/image-lg.webp`;
+      : `/${image.filePath}`;
+  const {
+    props: { srcSet: heroSrcSet, sizes: heroSrcSizes },
+  } = getImageProps({
+    src: heroOptimisationSrc,
+    alt: tr.alt ?? tr.title ?? "",
+    width: heroWidth,
+    height: heroHeight,
+    sizes: heroSizes,
+  });
+
+  // `getImageProps` ne rend aucun composant : il n'émet donc pas le
+  // `<link rel="preload" as="image">` qu'un `<Image priority>` poserait. On le
+  // déclare explicitement, aligné sur le `srcSet` réellement servi, pour que
+  // le LCP démarre avant le parse complet du HTML.
+  ReactDOM.preload(avifPath ?? contentUrl, {
+    as: "image",
+    fetchPriority: "high",
+    imageSrcSet: heroSrcSet,
+    imageSizes: heroSrcSizes,
+    ...(avifPath ? { type: "image/avif" } : {}),
+  });
 
   // Download URLs
   const dlBase = `/${locale}/${segment}/${tr.slug}/${downloadSegment}`;
@@ -280,19 +322,19 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         <div className="flex flex-col gap-8">
           <figure className="relative">
             <div className="bg-bg relative overflow-hidden rounded-xl border border-gray-100">
-              <Image
-                src={imgSrc}
-                alt={tr.alt ?? tr.title ?? ""}
-                width={image.width ?? 1280}
-                height={image.height ?? 720}
-                sizes="(min-width: 1024px) 66vw, 100vw"
-                priority
-                fetchPriority="high"
-                {...(image.lqipDataUri
-                  ? { placeholder: "blur" as const, blurDataURL: image.lqipDataUri }
-                  : {})}
-                className="h-auto w-full"
-              />
+              <picture>
+                {avifPath && <source type="image/avif" srcSet={heroSrcSet} sizes={heroSrcSizes} />}
+                <img
+                  src={contentUrl}
+                  srcSet={heroSrcSet}
+                  sizes={heroSrcSizes}
+                  alt={tr.alt ?? tr.title ?? ""}
+                  width={heroWidth}
+                  height={heroHeight}
+                  fetchPriority="high"
+                  className="h-auto w-full"
+                />
+              </picture>
               {/* Badge CC BY 4.0 */}
               <span className="absolute right-3 bottom-3 rounded bg-black/60 px-2 py-1 text-[11px] font-semibold text-white">
                 CC BY 4.0

@@ -42,7 +42,7 @@ export function PhotoArticle({
           loading="eager"
           fetchPriority="high"
           sizes="(min-width: 1024px) 800px, calc(100vw - 32px)"
-          className="object-cover"
+          className="object-cover object-center"
         />
         {etiquette ? (
           <span className="visuel__etiquette" aria-hidden="true">

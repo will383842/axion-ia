@@ -88,6 +88,7 @@ import type {
   DocumentsAutoJobData,
   DocumentsAutoJobType,
 } from "./workers/qualiopi-documents-worker";
+import type { FileReecritureCasJobData } from "@/server/content-gen/quality/file-reecriture-cas-worker";
 
 const connection = getBullConnection();
 
@@ -366,6 +367,27 @@ export const contentCohortesQueue: Queue<PorteCohortesJobData> | null = connecti
       },
     })
   : null;
+
+/**
+ * Réécriture des articles « cas » (démarches concrètes) — file `cas-reecriture`, une tâche par
+ * jour. Cron posé TOUJOURS ; l'interrupteur `CAS_REECRITURE_ACTIVE` est lu par le worker (éteint :
+ * aucun accès base, Redis ou Claude). Le quota « une réécriture par jour » vit dans le module pur
+ * `file-reecriture-cas.ts`, jamais ici.
+ */
+export const casReecritureQueue: Queue<FileReecritureCasJobData> | null = connection
+  ? new Queue<FileReecritureCasJobData>("cas-reecriture", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 50 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/** 9 h 37 à PARIS : après l'ingestion SEO (06 h 37) et le suivi éditorial (08 h 17). */
+export const PATTERN_REECRITURE_CAS = "37 9 * * *";
 
 /**
  * Analyse hebdomadaire de la chaîne éditoriale (C15) — file `chaine-analyse`, une tâche par
@@ -1917,6 +1939,24 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         repeat: { pattern: PATTERN_PORTE_COHORTES, tz: FUSEAU_SEO_PILOTAGE },
         jobId: "content-cohortes-instantane-cron",
+      },
+    );
+  }
+
+  // ── Réécriture des articles « cas » (démarches concrètes) — une tâche par jour, 09 h 37 Paris.
+  // Purge exhaustive d'abord (un seul répétable, cadence à jour). Le drapeau
+  // `CAS_REECRITURE_ACTIVE` est lu par le worker, qui sort sans rien lire quand il est éteint ;
+  // le quota « une réécriture par jour » est tenu par le module pur, pas par cette planification.
+  if (casReecritureQueue) {
+    for (const existing of await casReecritureQueue.getRepeatableJobs()) {
+      await casReecritureQueue.removeRepeatableByKey(existing.key);
+    }
+    await casReecritureQueue.add(
+      "reecriture-quotidienne",
+      { tick: new Date().toISOString() },
+      {
+        repeat: { pattern: PATTERN_REECRITURE_CAS, tz: FUSEAU_SEO_PILOTAGE },
+        jobId: "cas-reecriture-quotidienne-cron",
       },
     );
   }
