@@ -545,7 +545,7 @@ jobs:
             NB=$t
             P=$((t - 1))
             if [ $(( $(date +%s) - DEBUT )) -gt 1500 ]; then ARRET=budget; break; fi
-            if [ "$(wc -c < "$D/patch-$P.patch")" -gt 153600 ]; then ARRET=patch_trop_gros; break; fi
+            if [ "$(wc -c < "$D/patch-$P.patch")" -gt 92160 ]; then ARRET=patch_trop_gros; break; fi
             # Garde deterministe : fichiers touches et interdits (regex INTERDIT du workflow). Aucun nom n'est affiche.
             ( cd "$GITHUB_WORKSPACE" && git -c core.quotePath=false diff --cached --no-renames --name-only HEAD ) > "$RUNNER_TEMP/touches-$t.txt"
             grep -Ei "$INTERDIT" "$RUNNER_TEMP/touches-$t.txt" > "$RUNNER_TEMP/interdits-$t.txt" || true
