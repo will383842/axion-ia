@@ -813,7 +813,7 @@ export async function envoyerLien(
     await tracerRemise(apporteurId, prep.envoi.attachments, "lien_dossier", jobIdLien);
   return {
     ok: true as const,
-    message: r === "envoye" ? "Lien envoyé." : `Lien préparé (e-mail : ${r}).`,
+    message: r === "envoye" ? "Contrat et documents envoyés." : `Lien préparé (e-mail : ${r}).`,
   };
 }
 

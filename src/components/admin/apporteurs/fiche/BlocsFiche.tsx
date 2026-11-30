@@ -19,6 +19,7 @@ import {
   revoquerEtRenvoyerLienAction,
   type CandidatTrouve,
 } from "@/features/apporteurs-reseau/actions-apporteurs";
+import { LISTE_LIBELLES_ANNEXES } from "@/features/apporteurs-reseau/documents-annexes-libelles";
 
 import { ApercuEmail, MessageRetour, type EmailApercu } from "./ApercuEmail";
 
@@ -75,6 +76,14 @@ export function envoiMisEnAvant(
   return null;
 }
 
+/** « la fiche des commissions, le livret, le guide de démarrage et la fiche Loi IA ». */
+function listeDocumentsAnnexes(): string {
+  const libelles = LISTE_LIBELLES_ANNEXES;
+  return libelles.length <= 1
+    ? libelles.join("")
+    : `${libelles.slice(0, -1).join(", ")} et ${libelles.at(-1)}`;
+}
+
 /** La ligne d'état du bloc : « Pas encore envoyé », ou ce qui est parti et quand. */
 export function libelleSuiviEnvoi(suivi: SuiviEnvoi, lienEspace: boolean): string {
   const envoi = envoiMisEnAvant(suivi, lienEspace);
@@ -82,7 +91,7 @@ export function libelleSuiviEnvoi(suivi: SuiviEnvoi, lienEspace: boolean): strin
   const quand = dateHeureCourte(envoi.le);
   return envoi.espace
     ? `Lien de son espace envoyé le ${quand}.`
-    : `Contrat et documents envoyés le ${quand} (fiche des commissions, livret, guide de démarrage).`;
+    : `Contrat et documents envoyés le ${quand} (${listeDocumentsAnnexes()}).`;
 }
 
 /** « Relance J+3 envoyée. » / « Relances J+3 et J+7 envoyées. » ; `null` s'il n'y en a aucune. */
@@ -228,8 +237,8 @@ export function EnvoiLienDossier({
             <>
               {dejaEnvoyeLe ? (
                 <p role="alert" className="text-[color:var(--color-admin-warning)]">
-                  ⚠️ Lien déjà envoyé le {dejaEnvoyeLe}. Confirmez seulement si vous voulez le
-                  renvoyer.
+                  ⚠️ Contrat et documents déjà envoyés le {dejaEnvoyeLe}. Confirmez seulement si
+                  vous voulez les renvoyer.
                 </p>
               ) : null}
               <ApercuEmail

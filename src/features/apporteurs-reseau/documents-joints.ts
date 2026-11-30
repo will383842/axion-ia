@@ -41,6 +41,7 @@ import {
   CLE_R2_LIVRET,
   PREFIXE_DOCUMENTS_APPORTEURS,
 } from "./documents-prives";
+import { LIBELLES_ANNEXES } from "./documents-annexes-libelles";
 import { NOM_FICHIER_GUIDE } from "./guide-demarrage";
 import { signalerErreurReseau } from "./signaler";
 
@@ -78,28 +79,28 @@ export const DOCUMENTS_ANNEXES = [
     id: "fiche-commissions",
     nomFichier: "Fiche-des-commissions-Axion-IA.pdf",
     cleR2: CLE_R2_FICHE_COMMISSIONS,
-    libelleConsole: "la fiche des commissions",
+    libelleConsole: LIBELLES_ANNEXES["fiche-commissions"],
     versionnee: true,
   },
   {
     id: "livret",
     nomFichier: "Livret-apporteur-Axion-IA.pdf",
     cleR2: CLE_R2_LIVRET,
-    libelleConsole: "le livret",
+    libelleConsole: LIBELLES_ANNEXES.livret,
     versionnee: true,
   },
   {
     id: "guide-demarrage",
     nomFichier: NOM_FICHIER_GUIDE,
     cleR2: CLE_R2_GUIDE,
-    libelleConsole: "le guide de démarrage",
+    libelleConsole: LIBELLES_ANNEXES["guide-demarrage"],
     versionnee: true,
   },
   {
     id: "fiche-loi-ia",
     nomFichier: "Fiche-Loi-IA-Axion-IA.pdf",
     cleR2: CLE_R2_FICHE_LOI_IA,
-    libelleConsole: "la fiche Loi IA",
+    libelleConsole: LIBELLES_ANNEXES["fiche-loi-ia"],
     // Le registre des versions n'accepte encore que les trois identifiants d'origine (CHECK figé
     // de la migration `20261128110000_apporteurs_annexes_versionnees`) : clé fixe seule.
     versionnee: false,

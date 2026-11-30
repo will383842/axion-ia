@@ -67,7 +67,8 @@ vi.mock("@/lib/prisma", () => ({
     pieceApporteur: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) },
     devis: { findMany: vi.fn(async () => []) },
     apporteurReseau: { findMany: (...a: unknown[]) => h.apporteurs(...a) },
-    // Challenge du mois : publié et en cours, il part avec la relance.
+    // Challenge du mois publié en cours : il ne doit PAS partir avec la relance (garde
+    // challenges-invitation-libre) — ce mock sert à prouver qu'il est bien écarté.
     challengeApporteur: {
       findFirst: async () => ({
         titre: "Prime exceptionnelle de décembre",
@@ -132,6 +133,8 @@ describe("rappel du dossier : pièces jointes du lien du contrat", () => {
       rappel: 1,
       annexesJointes: ["fiche-commissions", "livret", "guide-demarrage", "fiche-loi-ia"],
     });
+    // Le challenge du mois ne part QUE dans le lien initial : jamais dans une relance.
+    expect(e?.["payload"]).not.toHaveProperty("challengeDuMois");
     expect(bilan.rappelsDossier).toBe(1);
   });
 
