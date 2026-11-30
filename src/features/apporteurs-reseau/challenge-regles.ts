@@ -210,6 +210,55 @@ export function reglementVisible(
   return (c.statut === "publie" || c.statut === "archive") && c.debutLe <= aujourdhui;
 }
 
+const JOURS_DU_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/** Nombre de jours du mois `m` (1-12) de l'année `a`, février bissextile compris. */
+function joursDansLeMois(a: number, m: number): number {
+  if (m !== 2) return JOURS_DU_MOIS[m - 1]!;
+  return (a % 4 === 0 && a % 100 !== 0) || a % 400 === 0 ? 29 : 28;
+}
+
+/** Le mois qui suit (année, mois 1-12) : l'année bascule après décembre. */
+function moisDapres(a: number, m: number): { annee: number; mois: number } {
+  return m === 12 ? { annee: a + 1, mois: 1 } : { annee: a, mois: m + 1 };
+}
+
+const deuxChiffres = (n: number): string => String(n).padStart(2, "0");
+
+/**
+ * La fenêtre d'annonce du challenge du MOIS SUIVANT, ouverte à partir du 20 : `debutMin` et
+ * `debutMax` encadrent les premiers jours possibles de ce challenge (du 1er au dernier jour du
+ * mois suivant). Avant le 20 : `null`, il n'y a rien à annoncer. Purement textuel et numérique
+ * (aucun fuseau, aucune horloge) : le mois suivant se déduit du mois courant, l'année bascule en
+ * décembre et février compte 28 ou 29 jours selon l'année.
+ */
+export function fenetreAnnonce(aujourdhui: string): { debutMin: string; debutMax: string } | null {
+  const [a, m, d] = aujourdhui.split("-").map(Number) as [number, number, number];
+  if (d < 20) return null;
+  const suivant = moisDapres(a, m);
+  const mois = deuxChiffres(suivant.mois);
+  const dernier = deuxChiffres(joursDansLeMois(suivant.annee, suivant.mois));
+  return {
+    debutMin: `${suivant.annee}-${mois}-01`,
+    debutMax: `${suivant.annee}-${mois}-${dernier}`,
+  };
+}
+
+/**
+ * L'annonce du challenge du mois suivant dans l'espace : publié, et son premier jour tombe dans la
+ * fenêtre d'annonce (`fenetreAnnonce`). L'annonce s'AJOUTE à l'encart en cours : elle ne le
+ * remplace jamais.
+ */
+export function annonceVisible(
+  c: { statut: StatutChallenge; debutLe: string },
+  aujourdhui: string,
+): boolean {
+  if (c.statut !== "publie") return false;
+  const fenetre = fenetreAnnonce(aujourdhui);
+  if (fenetre === null) return false;
+  return fenetre.debutMin <= c.debutLe && c.debutLe <= fenetre.debutMax;
+}
+
 const MOIS = [
   "janvier",
   "février",

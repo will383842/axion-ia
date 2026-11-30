@@ -11,6 +11,7 @@ import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 
 import {
   empreinteChallenge,
+  fenetreAnnonce,
   periodeEnLettres,
   periodesSeChevauchent,
   type CritereChallenge,
@@ -71,6 +72,44 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
       finLe: { gte: deJour(aujourdhui) },
     },
     orderBy: { debutLe: "desc" },
+    select: {
+      id: true,
+      titre: true,
+      produit: true,
+      seuil: true,
+      primeHtCents: true,
+      paiementJusquAu: true,
+      debutLe: true,
+      finLe: true,
+    },
+  });
+  if (!c) return null;
+  return {
+    id: c.id,
+    titre: c.titre,
+    produit: c.produit as ProduitChallenge,
+    seuil: c.seuil,
+    primeHtCents: c.primeHtCents,
+    debutLe: enJour(c.debutLe),
+    finLe: enJour(c.finLe),
+    paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+  };
+}
+
+/**
+ * L'annonce du challenge du MOIS SUIVANT, dès le 20 : le challenge publié dont le premier jour
+ * tombe dans la fenêtre d'annonce, le plus proche d'abord. Hors fenêtre : `null` SANS requête (rien
+ * ne s'annonce avant le 20). L'annonce s'ajoute à l'encart en cours : elle ne le remplace pas.
+ */
+export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncartChallenge | null> {
+  const fenetre = fenetreAnnonce(aujourdhui);
+  if (fenetre === null) return null;
+  const c = await prisma.challengeApporteur.findFirst({
+    where: {
+      statut: "publie",
+      debutLe: { gte: deJour(fenetre.debutMin), lte: deJour(fenetre.debutMax) },
+    },
+    orderBy: { debutLe: "asc" },
     select: {
       id: true,
       titre: true,
