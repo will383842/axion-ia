@@ -24,6 +24,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { relevesDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 
 import { Coquille, EcranEtat } from "../Coquille";
+import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { SectionReleves } from "./SectionReleves";
 import { TEXTES_COMMISSIONS as T, texteEtat } from "./textes";
@@ -129,9 +130,12 @@ export default async function MesCommissionsPage({
   );
   // Seuls les relevés ENVOYÉS apparaissent ; la phrase d'annonce attend un premier relevé reçu.
   const releves = await relevesDeLEspace(dossier.id);
+  // Le CADRE (menu de l'espace) n'ouvre que la branche SIGNÉE hors mode restreint : un résilié
+  // garde la coquille simple, comme les autres branches.
+  const sousContrat = dossier.statut === "signe" && !dossier.restreint;
 
-  return (
-    <Coquille titre={T.titre}>
+  const contenu = (
+    <>
       <a href={base} className={LIEN}>
         {T.retour}
       </a>
@@ -249,6 +253,21 @@ export default async function MesCommissionsPage({
           {T.grille} →
         </a>
       </section>
-    </Coquille>
+    </>
+  );
+
+  return sousContrat ? (
+    <EspaceCadre
+      actif="commissions"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre={T.titre}
+    >
+      {contenu}
+    </EspaceCadre>
+  ) : (
+    <Coquille titre={T.titre}>{contenu}</Coquille>
   );
 }

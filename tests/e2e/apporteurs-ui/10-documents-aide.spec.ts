@@ -37,7 +37,7 @@ test.describe.serial("@apporteur parcours 10 — documents, guide, aide, contrat
     await page.goto(signe.lien, { waitUntil: "domcontentloaded" });
     await refuserCookies(page);
     await page
-      .getByRole("link", { name: /Mes documents/ })
+      .getByRole("link", { name: /^(Mes d|D)ocuments/ })
       .first()
       .click();
     await page.waitForURL(/\/documents$/);
@@ -74,7 +74,7 @@ test.describe.serial("@apporteur parcours 10 — documents, guide, aide, contrat
     await page.goto(signe.lien, { waitUntil: "domcontentloaded" });
     await refuserCookies(page);
     await page
-      .getByRole("link", { name: /Besoin d'aide/ })
+      .getByRole("link", { name: /Besoin d'aide|^Aide/ })
       .first()
       .click();
     await page.waitForURL(/\/aide$/);
@@ -100,7 +100,7 @@ test.describe.serial("@apporteur parcours 10 — documents, guide, aide, contrat
     page,
   }) => {
     await page.goto(`${signe.lien}/documents`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("link", { name: /Besoin d'aide/ }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /Besoin d'aide|^Aide/ }).first()).toBeVisible();
     const faux = signe.lien.replace(/\/[^/]+$/, "/jeton-falsifie");
     const r = await page.goto(`${faux}/documents`, { waitUntil: "domcontentloaded" });
     // « Réservé » : écran neutre, rien ne révèle l'existence du dossier.

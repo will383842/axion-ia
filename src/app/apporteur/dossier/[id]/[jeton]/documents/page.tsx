@@ -35,6 +35,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { dateFrancaise, etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranEtat } from "../Coquille";
+import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 
 export const dynamic = "force-dynamic";
@@ -117,9 +118,8 @@ export default async function MesDocumentsPage({ params }: PageProps) {
     versionSignee: avenant && avenantAccepte ? avenant.versionDepart : null,
   });
 
-  return (
-    <Coquille titre={TEXTES.bonjour(dossier.prenom)}>
-      <h1 className="mt-6 font-serif text-[28px] leading-tight font-medium">{DOCUMENTS_TITRE}</h1>
+  const contenu = (
+    <>
       <p className="text-fg-soft mt-3 text-[16px] leading-relaxed">{DOCUMENTS_INTRO}</p>
 
       {vueAvenant?.statut === "propose" ? (
@@ -189,6 +189,30 @@ export default async function MesDocumentsPage({ params }: PageProps) {
       <a href={espace} className={`${LIEN} mt-8`}>
         ← Retour à mon espace
       </a>
+    </>
+  );
+
+  // Le CADRE (menu de l'espace) n'ouvre que la branche SIGNÉE hors mode restreint. Les autres
+  // branches gardent la coquille, qui porte alors le titre de la page.
+  if (sousContrat) {
+    return (
+      <EspaceCadre
+        actif="documents"
+        base={espace}
+        id={dossier.id}
+        jeton={jeton}
+        prenom={dossier.prenom}
+        titre={DOCUMENTS_TITRE}
+      >
+        {contenu}
+      </EspaceCadre>
+    );
+  }
+
+  return (
+    <Coquille titre={TEXTES.bonjour(dossier.prenom)}>
+      <h1 className="mt-6 font-serif text-[28px] leading-tight font-medium">{DOCUMENTS_TITRE}</h1>
+      {contenu}
     </Coquille>
   );
 }
