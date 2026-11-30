@@ -26,7 +26,7 @@ lue par les deux se pose sur les deux.
 | `RESERVATION_DIRECTE_ACTIVE`                        | app                              | Formulaire de réservation directe et liens de rendez-vous.                                                                         |
 | `PII_ENCRYPTION_KEY`                                | app **et** worker, **identique** | Chiffre IBAN et pièces. Une valeur différente rend les données illisibles d'un côté.                                               |
 | `CALENDLY_APPORTEUR_URL`, `CALENDLY_API_TOKEN`      | app **et** worker                | Lien et lecture des rendez-vous. Lien absent = passage suspendu (dit au journal).                                                  |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID_APPORTEURS` | app **et** worker                | Alertes Telegram (facultatives). Sur le worker : alertes de surveillance (passage absent). Sans elles, seul l'e-mail interne part. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID_APPORTEURS`, `TELEGRAM_CHAT_ID_PRESENTATIONS` | app **et** worker                | Alertes Telegram (facultatives). Sur le worker : alertes de surveillance (passage absent). Sans elles, seul l'e-mail interne part. |
 
 ## Ordre d'allumage
 
