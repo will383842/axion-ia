@@ -246,10 +246,10 @@ test.describe("@apporteur parcours complet", () => {
     await test.step("8. espace apporteur : accueil et « Mes documents »", async () => {
       await page.context().clearCookies();
       await page.goto(lien, { waitUntil: "domcontentloaded" });
-      await expect(page.getByRole("heading", { name: "Votre contrat est signé" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: /Bonjour/ })).toBeVisible();
       await capture(page, "espace-accueil");
       await page
-        .getByRole("link", { name: /Mes documents/ })
+        .getByRole("link", { name: /^(Mes d|D)ocuments/ })
         .first()
         .click();
       await page.waitForURL(/\/documents$/);
