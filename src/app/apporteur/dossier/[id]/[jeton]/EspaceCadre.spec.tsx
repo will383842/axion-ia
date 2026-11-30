@@ -33,7 +33,7 @@ vi.mock("./actions-deconnexion", () => ({
 }));
 
 import { EspaceCadre, ongletsVisibles } from "./EspaceCadre";
-import type { Onglet } from "./textes-espace";
+import { ONGLETS, TEXTES_ESPACE, type Onglet } from "./textes-espace";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const JETON = "jeton-valide";
@@ -45,11 +45,27 @@ const INTERDITS_ESPACE = [
   "classement",
   "rang",
   "salarié",
+  // Les deux interdits nommés par l'en-tête de `textes-espace.ts` (« aucun mot de
+  // pression ni de subordination ») : la subordination, et l'obligation qui la porte.
   "subordination",
+  "pression",
+  "obligation",
   "comparaison",
   "comparer",
   "comparatif",
 ];
+
+/** L'adresse de chaque onglet, sous l'espace personnel (id + jeton). */
+const CHEMINS: Record<Onglet, string> = {
+  accueil: BASE,
+  entreprises: `${BASE}/entreprises`,
+  commissions: `${BASE}/mes-commissions`,
+  stats: `${BASE}/stats`,
+  challenge: `${BASE}/challenge`,
+  documents: `${BASE}/documents`,
+  factures: `${BASE}/factures`,
+  aide: `${BASE}/aide`,
+};
 
 const rendre = (actif: Onglet = "accueil", prenom = "Ana"): string =>
   renderToStaticMarkup(
@@ -82,6 +98,10 @@ const barreDuBas = (doc: Document): Element => {
 const contientMot = (texte: string, mot: string): boolean =>
   new RegExp(`(^|[^\\p{L}])${mot}\\p{L}*([^\\p{L}]|$)`, "iu").test(texte);
 
+/** Toutes les valeurs d'attributs du document : le vocabulaire s'y lit aussi. */
+const valeursAttributs = (doc: Document): string[] =>
+  [...doc.querySelectorAll("*")].flatMap((el) => Array.from(el.attributes).map((a) => a.value));
+
 beforeEach(() => {
   h.commissions = true;
   h.challenges = true;
@@ -113,24 +133,68 @@ describe("ongletsVisibles", () => {
       "factures",
       "aide",
     ]);
+    // Les deux interrupteurs éteints : ni commissions, ni stats, ni factures, ni challenge.
+    h.commissions = false;
+    expect(ongletsVisibles()).toEqual(["accueil", "entreprises", "documents", "aide"]);
   });
 });
 
 describe("menu et onglets", () => {
-  it("(a) les deux interrupteurs allumés : huit liens dans l'aside, avec les bons href", () => {
-    const doc = analyser(rendre());
-    const liens = [...doc.querySelectorAll("aside nav a")];
-    expect(liens).toHaveLength(8);
-    expect(liens.map((a) => a.getAttribute("href"))).toEqual([
-      BASE,
-      `${BASE}/entreprises`,
-      `${BASE}/mes-commissions`,
-      `${BASE}/stats`,
-      `${BASE}/challenge`,
-      `${BASE}/documents`,
-      `${BASE}/factures`,
-      `${BASE}/aide`,
-    ]);
+  it("(a) l'aside fige la liste exacte des liens pour les quatre combinaisons", () => {
+    const cas: Array<{ commissions: boolean; challenges: boolean; onglets: Onglet[] }> = [
+      {
+        commissions: true,
+        challenges: true,
+        onglets: [
+          "accueil",
+          "entreprises",
+          "commissions",
+          "stats",
+          "challenge",
+          "documents",
+          "factures",
+          "aide",
+        ],
+      },
+      {
+        commissions: false,
+        challenges: true,
+        onglets: ["accueil", "entreprises", "challenge", "documents", "aide"],
+      },
+      {
+        commissions: true,
+        challenges: false,
+        onglets: [
+          "accueil",
+          "entreprises",
+          "commissions",
+          "stats",
+          "documents",
+          "factures",
+          "aide",
+        ],
+      },
+      {
+        commissions: false,
+        challenges: false,
+        onglets: ["accueil", "entreprises", "documents", "aide"],
+      },
+    ];
+
+    for (const c of cas) {
+      h.commissions = c.commissions;
+      h.challenges = c.challenges;
+      const contexte = `commissions=${c.commissions}, challenges=${c.challenges}`;
+      const liens = [...analyser(rendre()).querySelectorAll("aside nav a")];
+      expect(
+        liens.map((a) => a.textContent?.trim()),
+        contexte,
+      ).toEqual(c.onglets.map((o) => ONGLETS[o]));
+      expect(
+        liens.map((a) => a.getAttribute("href")),
+        contexte,
+      ).toEqual(c.onglets.map((o) => CHEMINS[o]));
+    }
   });
 
   it("(b) l'onglet actif porte aria-current dans l'aside et dans la barre du bas", () => {
@@ -158,6 +222,19 @@ describe("menu et onglets", () => {
   it("(f) la barre du bas a au plus six liens", () => {
     const doc = analyser(rendre());
     expect(barreDuBas(doc).querySelectorAll("a").length).toBeLessThanOrEqual(6);
+  });
+
+  it("(f bis) les deux nav portent le nom accessible TEXTES_ESPACE.menu", () => {
+    const doc = analyser(rendre());
+    const navs = [...doc.querySelectorAll("nav")];
+    expect(navs).toHaveLength(2);
+    expect(navs.map((n) => n.getAttribute("aria-label"))).toEqual([
+      TEXTES_ESPACE.menu,
+      TEXTES_ESPACE.menu,
+    ]);
+    // L'un est la colonne d'ordinateur (dans l'aside), l'autre la barre du bas.
+    expect(navs[0]?.closest("aside")?.tagName).toBe("ASIDE");
+    expect(navs[1]).toBe(barreDuBas(doc));
   });
 
   it("(b bis) la barre du bas fige la liste exacte des onglets pour chaque combinaison", () => {
@@ -226,24 +303,38 @@ describe("titre, contenu et en-tête", () => {
     expect(doc.querySelector("main#contenu")?.textContent).toContain("Contenu de la page");
   });
 
-  it("(e bis) l'en-tête rend les liens Factures, Aide et le bouton Quitter", () => {
-    const doc = analyser(rendre());
-    const entete = doc.querySelector("header");
-    if (!entete) throw new Error("En-tête introuvable");
+  it("(e bis) l'en-tête rend les liens Factures, Aide et le bouton Quitter, sur les quatre combinaisons", () => {
+    const cas: Array<{ commissions: boolean; challenges: boolean }> = [
+      { commissions: true, challenges: true },
+      { commissions: false, challenges: true },
+      { commissions: true, challenges: false },
+      { commissions: false, challenges: false },
+    ];
 
-    const liens = [...entete.querySelectorAll("a")];
-    expect(liens.map((a) => a.getAttribute("href"))).toEqual([`${BASE}/factures`, `${BASE}/aide`]);
-    expect(liens.map((a) => a.getAttribute("aria-label"))).toEqual(["Factures", "Aide"]);
-    expect(entete.querySelector('button[aria-label="Se déconnecter"]')?.textContent?.trim()).toBe(
-      "Quitter",
-    );
+    for (const c of cas) {
+      h.commissions = c.commissions;
+      h.challenges = c.challenges;
+      const contexte = `commissions=${c.commissions}, challenges=${c.challenges}`;
+      const entete = analyser(rendre()).querySelector("header");
+      if (!entete) throw new Error("En-tête introuvable");
 
-    h.commissions = false;
-    const sansFactures = analyser(rendre()).querySelector("header");
-    if (!sansFactures) throw new Error("En-tête introuvable");
-    expect([...sansFactures.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
-      `${BASE}/aide`,
-    ]);
+      // Factures suit « Mes commissions », Aide est toujours là, le challenge n'y paraît jamais.
+      const attendus: Onglet[] = c.commissions ? ["factures", "aide"] : ["aide"];
+      const liens = [...entete.querySelectorAll("a")];
+      expect(
+        liens.map((a) => a.getAttribute("href")),
+        contexte,
+      ).toEqual(attendus.map((o) => CHEMINS[o]));
+      expect(
+        liens.map((a) => a.getAttribute("aria-label")),
+        contexte,
+      ).toEqual(attendus.map((o) => ONGLETS[o]));
+
+      const bouton = entete.querySelector("button");
+      expect(bouton?.textContent?.trim(), contexte).toBe(TEXTES_ESPACE.quitterCourt);
+      // WCAG 2.5.3 : le nom accessible est le texte visible « Quitter », sans aria-label.
+      expect(bouton?.getAttribute("aria-label"), contexte).toBeNull();
+    }
   });
 
   it("(d bis) l'initiale du prénom gère le prénom vide et les espaces autour", () => {
@@ -256,18 +347,31 @@ describe("titre, contenu et en-tête", () => {
 });
 
 describe("déconnexion", () => {
-  it("(e) le formulaire contient les champs cachés id et jeton", () => {
+  it("(e) un formulaire dans l'aside, l'autre dans l'en-tête, avec les champs cachés id et jeton", () => {
     const doc = analyser(rendre());
+    const dansAside = doc.querySelector("aside form");
+    const dansEntete = doc.querySelector("header form");
+    if (!dansAside || !dansEntete) throw new Error("Formulaire de déconnexion introuvable");
+    // Un FormDeconnexion par emplacement, dans cet ordre : aside puis en-tête.
     const formulaires = [...doc.querySelectorAll("form")];
-    expect(formulaires.length).toBeGreaterThanOrEqual(2);
-    for (const formulaire of formulaires) {
+    expect(formulaires).toHaveLength(2);
+    expect(formulaires[0]).toBe(dansAside);
+    expect(formulaires[1]).toBe(dansEntete);
+
+    for (const [formulaire, libelle] of [
+      [dansAside, TEXTES_ESPACE.quitter],
+      [dansEntete, TEXTES_ESPACE.quitterCourt],
+    ] as const) {
       const id = formulaire.querySelector<HTMLInputElement>('input[type="hidden"][name="id"]');
       const jeton = formulaire.querySelector<HTMLInputElement>(
         'input[type="hidden"][name="jeton"]',
       );
       expect(id?.value).toBe(ID);
       expect(jeton?.value).toBe(JETON);
-      expect(formulaire.querySelector('button[aria-label="Se déconnecter"]')).not.toBeNull();
+      // Le nom accessible est le libellé visible (WCAG 2.5.3), jamais un aria-label.
+      const bouton = formulaire.querySelector("button");
+      expect(bouton?.textContent?.trim()).toBe(libelle);
+      expect(bouton?.getAttribute("aria-label")).toBeNull();
     }
   });
 
@@ -283,11 +387,39 @@ describe("déconnexion", () => {
 });
 
 describe("vocabulaire", () => {
-  it("(g) le texte ne contient aucun mot de la liste INTERDITS_ESPACE", () => {
+  it("(g) ni le texte ni les valeurs d'attributs ne portent un mot de INTERDITS_ESPACE", () => {
     const doc = analyser(rendre());
     const texte = (doc.body.textContent ?? "").toLowerCase();
     for (const mot of INTERDITS_ESPACE) {
       expect(contientMot(texte, mot), mot).toBe(false);
+    }
+    // Les attributs (href, aria-label, class…) sont scannés comme le texte visible.
+    for (const valeur of valeursAttributs(doc)) {
+      for (const mot of INTERDITS_ESPACE) {
+        expect(contientMot(valeur.toLowerCase(), mot), `${mot} dans « ${valeur} »`).toBe(false);
+      }
+    }
+  });
+
+  it("(g bis) les textes de textes-espace.ts sont propres et la marque est figée", () => {
+    const textes: string[] = [
+      ...Object.values(ONGLETS),
+      ...Object.values(TEXTES_ESPACE).map((v) => (typeof v === "string" ? v : v("Ana"))),
+    ];
+    for (const texte of textes) {
+      for (const mot of INTERDITS_ESPACE) {
+        expect(contientMot(texte.toLowerCase(), mot), `${mot} dans « ${texte} »`).toBe(false);
+      }
+    }
+    // La marque, avec son « · » : elle paraît entière deux fois (aside + en-tête).
+    expect(TEXTES_ESPACE.marque).toBe("AXION·IA");
+    expect(analyser(rendre()).body.textContent?.split(TEXTES_ESPACE.marque)).toHaveLength(3);
+  });
+
+  it("(g ter) les deux interdits nommés par textes-espace.ts sont dans la liste", () => {
+    // « Aucun mot de pression ni de subordination ne doit y entrer » (textes-espace.ts).
+    for (const mot of ["pression", "subordination"]) {
+      expect(INTERDITS_ESPACE, `${mot} doit être dans INTERDITS_ESPACE`).toContain(mot);
     }
   });
 
