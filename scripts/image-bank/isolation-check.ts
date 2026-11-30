@@ -258,7 +258,10 @@ function listStagedFiles(): string[] {
 
 function listAllTrackedFiles(): string[] {
   try {
-    const out = execSync("git ls-files", { encoding: "utf8" });
+    const out = execSync("git ls-files", {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
     return out
       .split("\n")
       .map((s) => s.trim())
