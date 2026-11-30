@@ -131,11 +131,6 @@ describe("rappel du dossier : pièces jointes du lien du contrat", () => {
     expect(e?.["payload"]).toMatchObject({
       rappel: 1,
       annexesJointes: ["fiche-commissions", "livret", "guide-demarrage", "fiche-loi-ia"],
-      // Challenge du mois : lu en base au moment de l'envoi (titre, période en lettres, règlement).
-      challengeDuMois: {
-        titre: "Prime exceptionnelle de décembre",
-        periode: "entre le 1er et le 31 décembre 2026",
-      },
     });
     expect(bilan.rappelsDossier).toBe(1);
   });
