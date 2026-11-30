@@ -66,7 +66,6 @@ import { envoyer } from "./envois";
 import { passerFileAttente } from "./file-attente";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
-import { lireChallengeDuMois, type VueChallengeDuMois } from "./challenge-donnees";
 import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import {
@@ -2232,9 +2231,6 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
     select: { id: true, prenom: true, email: true, versionLien: true, submissionId: true },
   });
   let annexesDuPassage: ReturnType<typeof annexesDeLEnvoiDuLien> | undefined;
-  // Challenge du mois de l'e-mail du contrat : `undefined` = pas encore lu, `null` = aucun
-  // challenge publié en cours (la relance part sans le bloc).
-  let challengeDuPassage: VueChallengeDuMois | null | undefined;
   for (const a of candidats) {
     const envoisLien = await prisma.emailLog.findMany({
       where: {
@@ -2274,11 +2270,10 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
     const destinataire = decryptPii(a.email);
     if (!url || !destinataire) continue;
     // Les relances portent aussi les annexes (fiche des commissions, livret, guide de démarrage,
-    // fiche Loi IA : facultatives, jamais d'erreur) et, s'il y en a un, le challenge du mois. Lus
+    // fiche Loi IA : facultatives, jamais d'erreur). Lus
     // une seule fois par passage, et seulement s'il y a au moins une relance à envoyer.
     annexesDuPassage ??= annexesDeLEnvoiDuLien();
     const annexes = await annexesDuPassage;
-    if (challengeDuPassage === undefined) challengeDuPassage = await lireChallengeDuMois();
     const r = await envoyer({
       gabarit: "apporteur-dossier-lien",
       destinataire,
@@ -2287,7 +2282,6 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
         dossierUrl: url,
         rappel,
         ...annexes.payload,
-        ...(challengeDuPassage ? { challengeDuMois: challengeDuPassage } : {}),
       },
       entityType: "ApporteurReseau",
       entityId: a.id,
