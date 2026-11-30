@@ -22,9 +22,7 @@ function normaliser(texte: string): string {
 
 /** Clé de comparaison : casse et ponctuation neutralisées. */
 function cle(mot: string): string {
-  return mot
-    .toLocaleLowerCase("fr")
-    .replace(/[.,;:!?«»"'’()\[\]]/g, "");
+  return mot.toLocaleLowerCase("fr").replace(/[.,;:!?«»"'’()\[\]]/g, "");
 }
 
 /**
@@ -68,7 +66,9 @@ export function cleanImageTitle(titre: string): string {
     const tranche = resultat.slice(0, IMAGE_TITLE_MAX_LENGTH + 1);
     const derniereEspace = tranche.lastIndexOf(" ");
     resultat = (
-      derniereEspace > 0 ? tranche.slice(0, derniereEspace) : resultat.slice(0, IMAGE_TITLE_MAX_LENGTH)
+      derniereEspace > 0
+        ? tranche.slice(0, derniereEspace)
+        : resultat.slice(0, IMAGE_TITLE_MAX_LENGTH)
     ).trim();
   }
 
