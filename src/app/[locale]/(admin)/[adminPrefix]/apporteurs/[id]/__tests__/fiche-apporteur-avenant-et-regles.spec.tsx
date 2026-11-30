@@ -164,6 +164,7 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", async () => {
     lireFicheApporteur: () => Promise.resolve(fiche),
     lireChangementsRegimeTva: async () => [],
     lireHistoriqueEmailsApporteur: async () => [],
+    lireHistoriqueEmailsApporteurDetail: async () => ({ emails: [], tronque: false, adresses: [] }),
   };
 });
 

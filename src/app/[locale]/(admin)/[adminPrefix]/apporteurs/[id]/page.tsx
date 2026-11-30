@@ -10,6 +10,7 @@ import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { EnvoiLienDossier, ParrainEtNote } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ChangerRegimeTva } from "@/components/admin/apporteurs/fiche/ChangerRegimeTva";
+import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
@@ -49,7 +50,7 @@ import {
   LIBELLE_STATUT_APPORTEUR,
   lireChangementsRegimeTva,
   lireFicheApporteur,
-  lireHistoriqueEmailsApporteur,
+  lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
 import { CLE_REGISTRE_INDISPONIBLE } from "@/features/apporteurs-reseau/signature-regles";
@@ -164,8 +165,16 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // Un compte de consultation (`reader`) ne lit pas les données personnelles de l'apporteur.
   const voitPii = peutOuvrirDossierApporteur(acces.role);
   // Historique des e-mails : administrateurs seulement (les objets citent des montants, des noms).
-  const voitEmails = acces.role === "admin" || acces.role === "super_admin";
-  const emails = voitEmails ? await lireHistoriqueEmailsApporteur(d.id, d.email) : [];
+  const voitEmails = peutVoirEmailsDesFiches(acces.role);
+  const historiqueVide = { emails: [], tronque: false, adresses: [] as string[] };
+  // Une panne de lecture du journal ne doit pas casser la fiche : on l'affiche (« panne »).
+  let panneEmails = false;
+  const historique = voitEmails
+    ? await lireHistoriqueEmailsApporteurDetail(d.id, d.email).catch(() => {
+        panneEmails = true;
+        return historiqueVide;
+      })
+    : historiqueVide;
   // « Contrat et documents » : le suivi d'envoi est lu dans le journal des e-mails — la MÊME
   // source que « déjà envoyé le … » — et affiché en permanence dans le bloc, sans cliquer.
   const lienEspace = d.statut === "a_verifier" || d.statut === "signe";
@@ -515,7 +524,15 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           peutRectifier={peutEngager(acces.role, "facturer")}
         />
       ) : null}
-      {voitEmails ? <HistoriqueEmails emails={emails} base={`/fr/${adminPrefix}`} /> : null}
+      {voitEmails ? (
+        <HistoriqueEmails
+          emails={historique.emails}
+          tronque={historique.tronque}
+          adresses={historique.adresses}
+          panne={panneEmails}
+          base={`/fr/${adminPrefix}`}
+        />
+      ) : null}
 
       <div className="grid gap-[var(--space-admin-4)] lg:grid-cols-2">
         <CumulVigilance v={fiche.vigilance} />

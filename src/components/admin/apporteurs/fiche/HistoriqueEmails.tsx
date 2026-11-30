@@ -10,9 +10,15 @@ import type { EmailDeLApporteur } from "@/features/apporteurs-reseau/requetes-co
 
 export function HistoriqueEmails({
   emails,
+  tronque = false,
+  adresses,
+  panne = false,
   base,
 }: {
   emails: readonly EmailDeLApporteur[];
+  tronque?: boolean;
+  adresses?: readonly string[];
+  panne?: boolean;
   /** `/fr/<adminPrefix>` */
   base: string;
 }) {
@@ -20,6 +26,9 @@ export function HistoriqueEmails({
     <EmailsEnvoyesDeLaFiche
       titre="Historique des e-mails"
       emails={emails}
+      tronque={tronque}
+      {...(adresses ? { adresses } : {})}
+      panne={panne}
       base={base}
       libelleGabarit={libelleGabaritApporteur}
     />

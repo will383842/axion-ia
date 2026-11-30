@@ -140,6 +140,20 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", async () => {
         error: null,
       },
     ],
+    lireHistoriqueEmailsApporteurDetail: async () => ({
+      emails: [
+        {
+          id: "eeeeeeee-1111-4222-8333-444455556666",
+          template: "apporteur-lien-espace",
+          objet: "Votre espace apporteur",
+          status: "sent",
+          date: new Date("2026-10-02T09:30:00Z"),
+          error: null,
+        },
+      ],
+      tronque: false,
+      adresses: [],
+    }),
   };
 });
 
