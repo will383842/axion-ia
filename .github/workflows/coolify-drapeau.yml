@@ -127,6 +127,12 @@ on:
           # Pilotage SEO & IA (P4 à P16) : file seo-pilotage, collecte Search Console, robots d'IA, panel GEO.
           # Lu par le worker ET la console du site : cible les-deux. Valeurs : true | false. ÉTEINT par défaut.
           - "CONTENT_PILOTAGE_SEO"
+          # File de réécriture des articles « cas » (#2630) : 1 réécriture par jour, plafond CAS_REECRITURE_PLAFOND_USD
+          # (3 $ par défaut). Lue par le worker : cible les-deux. Valeurs : true | false. ÉTEINT par défaut.
+          - "CAS_REECRITURE_ACTIVE"
+          # Porte de qualité des pages de villes : seules les villes de la liste générée deviennent indexables.
+          # Lue par le proxy du site : cible les-deux. Valeurs : true | false. ÉTEINT par défaut.
+          - "VILLES_PORTE_QUALITE_ACTIVE"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
