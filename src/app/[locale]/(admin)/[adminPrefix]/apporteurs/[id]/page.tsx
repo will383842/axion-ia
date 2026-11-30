@@ -524,13 +524,15 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           peutRectifier={peutEngager(acces.role, "facturer")}
         />
       ) : null}
-      {voitEmails ? <HistoriqueEmails
+      {voitEmails ? (
+        <HistoriqueEmails
           emails={historique.emails}
           tronque={historique.tronque}
           adresses={historique.adresses}
           panne={panneEmails}
           base={`/fr/${adminPrefix}`}
-        /> : null}
+        />
+      ) : null}
 
       <div className="grid gap-[var(--space-admin-4)] lg:grid-cols-2">
         <CumulVigilance v={fiche.vigilance} />
