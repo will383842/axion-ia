@@ -12,7 +12,10 @@ import ReactDOM from "react-dom";
 import { prisma } from "@/lib/prisma";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
-import { buildImageFaqItems, buildImageFaqJsonLd } from "@/server/image-bank/services/image-faq.service";
+import {
+  buildImageFaqItems,
+  buildImageFaqJsonLd,
+} from "@/server/image-bank/services/image-faq.service";
 import { resolveCopyrightHolder } from "@/server/image-bank/constants";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
