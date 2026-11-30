@@ -48,6 +48,14 @@ export function rattachement(
         libelle: "Fiche contact / candidat",
         lien: id === null ? null : `${base}/contacts/messages/${id}`,
       };
+    // La candidature à une offre a SON écran. Sans ce cas, la colonne « Rattaché
+    // à » de la fiche d'une candidature afficherait « JobApplication » — le nom
+    // technique du modèle, sur l'écran même où ces lignes sont lues.
+    case "JobApplication":
+      return {
+        libelle: "Candidature à une offre",
+        lien: id === null ? null : `${base}/contacts/candidatures/${id}`,
+      };
     // L'entreprise présentée n'a pas d'écran par identifiant : la liste des
     // entreprises présentées est le seul endroit où la retrouver.
     case "PresentationEntreprise":

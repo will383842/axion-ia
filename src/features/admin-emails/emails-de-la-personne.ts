@@ -91,19 +91,33 @@ export function peutVoirEmailsDesFiches(role: string | null | undefined): boolea
  *     fiche apporteur, des mots de SÉLECTION que le contrat interdit d'écrire à
  *     un apporteur (docs/partners/ANTI-REQUALIFICATION.md).
  *
+ * `inclureCandidatures` (défaut `false`) lève la seconde exclusion, et elle
+ * seule. La fiche d'une CANDIDATURE à une offre est le seul écran qui la
+ * demande : là, ces lignes ne sont pas un débordement, elles sont le sujet du
+ * bloc (accusé de réception, réponses du composeur, invitation à l'échange) — et
+ * le lecteur y est déjà administrateur. Le défaut reste l'exclusion : une fiche
+ * apporteur qui oublierait l'option ne peut pas laisser fuiter de mots de
+ * sélection. Les gabarits INTERNES, eux, restent écartés dans les deux cas.
+ *
  * `tronque` est vrai quand la limite a mordu : l'écran doit pouvoir le dire.
  */
 export async function lireEmailsAdressesA(
   adresses: readonly string[],
   limite: number = LIMITE_EMAILS_FICHE,
+  options: { inclureCandidatures?: boolean } = {},
 ): Promise<{ emails: EmailDeLaFiche[]; tronque: boolean }> {
   const liste = normaliserAdresses(adresses);
   if (liste.length === 0) return { emails: [], tronque: false };
+  const inclureCandidatures = options.inclureCandidatures === true;
   const lignes = await prisma.emailLog.findMany({
     where: {
       recipient: { in: liste },
       template: { notIn: [...GABARITS_INTERNES] },
-      OR: [{ entityType: null }, { entityType: { not: "JobApplication" } }],
+      // Écrit en toutes lettres plutôt que « OR: undefined » : le `where` d'une
+      // lecture par adresse doit rester exactement celui qu'on croit relire.
+      ...(inclureCandidatures
+        ? {}
+        : { OR: [{ entityType: null }, { entityType: { not: "JobApplication" } }] }),
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     // Une ligne de plus que la limite : c'est ainsi qu'on SAIT qu'on tronque,
