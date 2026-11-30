@@ -1,9 +1,7 @@
 // Réseau d'apporteurs — PRESTATION RÉALISÉE (contrat 2.3, art. 4.2 ; règle ferme de Will, 07/10/2026).
 //
-// AUCUNE commission n'est facturée (autofacture) ni versée (« Virement fait ») avant que la
-// prestation soit marquée réalisée. Le contrôle vit CÔTÉ SERVEUR, dans `facturation.ts`, sur tous
-// les chemins : passage horaire, autofacture (y compris après une régularisation SIREN ou de
-// vigilance, et en mode restreint), « Virement fait » avec ou sans numéro d'autofacture.
+// Règle du 25/11 : l'autofacture naît du paiement intégral du client, voir `facturation.ts` ; ce
+// module ne conditionne plus la facturation. Il date et trace la réalisation de la prestation.
 //
 // Deux façons de marquer une prestation réalisée :
 //   · automatiquement, quand une source fiable existe : la SESSION de formation de la facture est
@@ -12,7 +10,7 @@
 //     et l'action inverse « Annuler » tant que la commission n'est pas facturée. Tout est tracé.
 //
 // ⚠️ Atteint par le WORKER, qui peut tourner AVANT la migration de la colonne (~50 min) : sans la
-// colonne, on ne peut pas savoir si la prestation est réalisée, donc RIEN n'est facturé ni versé.
+// colonne, on ne peut pas dater la réalisation ; la facturation, elle, n'en dépend plus.
 // Aucun `server-only`.
 
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
