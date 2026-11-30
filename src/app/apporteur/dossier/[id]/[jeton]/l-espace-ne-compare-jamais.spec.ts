@@ -50,6 +50,8 @@ import { ONGLETS, TEXTES_ESPACE } from "./textes-espace";
 export const INTERDITS_ESPACE =
   /classement|\brang\b|objectif|moyenne|record|bravo|félicitations|performance|progression|il vous reste|plus que|jours restants|dépêchez|quota|vs\b|▲|▼|Grenoble|Aucun gain garanti/i;
 
+const TEXTES_ESPACE_NORMAL = "Vos commissions versées en novembre";
+
 const ICI = dirname(fileURLToPath(import.meta.url));
 const source = (chemin: string): string => readFileSync(join(ICI, chemin), "utf8");
 
@@ -149,6 +151,37 @@ describe("les textes de l'espace", () => {
   it("les sources des pages stats, factures et du dossier sont propres", () => {
     for (const chemin of ["stats/page.tsx", "factures/page.tsx", "page.tsx"]) {
       expect(source(chemin), chemin).not.toMatch(INTERDITS_ESPACE);
+    }
+  });
+});
+
+describe("la garde rougit vraiment", () => {
+  it.each([
+    "Grenoble",
+    "Aucun gain garanti",
+    "Comparaison entre apporteurs",
+    "Comparez-vous aux autres",
+    "Vous êtes le meilleur",
+    "Un classement des apporteurs",
+  ])("reconnaît « %s »", (phrase) => {
+    expect(phrase).toMatch(INTERDITS_ESPACE);
+  });
+
+  it("ne bloque pas un texte normal", () => {
+    expect(TEXTES_ESPACE_NORMAL).not.toMatch(INTERDITS_ESPACE);
+  });
+
+  it("les modules de textes affichés sont propres (commentaires exclus)", () => {
+    for (const chemin of [
+      "textes.ts",
+      "textes-compte.ts",
+      "textes-declaration.ts",
+      "mes-commissions/textes.ts",
+    ]) {
+      const sansCommentaires = source(chemin).replace(/^\s*\/\/.*$/gm, "");
+      expect(sansCommentaires, chemin).not.toMatch(
+        /Grenoble|Aucun gain garanti|compar(?:aison|er|ez|atif)|meilleur|devance|classement/i,
+      );
     }
   });
 });
