@@ -53,6 +53,9 @@ const INTERDITS_ESPACE = [
   "comparaison",
   "comparer",
   "comparatif",
+  // Interdits de communication de Will : jamais le nom de la ville, jamais « aucun gain garanti ».
+  "grenoble",
+  "aucun gain garanti",
 ];
 
 /** L'adresse de chaque onglet, sous l'espace personnel (id + jeton). */
