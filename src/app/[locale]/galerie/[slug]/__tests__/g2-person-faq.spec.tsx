@@ -203,9 +203,7 @@ describe("G2 — créateur Person", () => {
 describe("G2 — mention visible", () => {
   it("affiche sous l'image la ligne de transparence", async () => {
     const html = await rendreHtml();
-    expect(visibleSansJsonLd(html)).toContain(
-      "Image générée par IA · Créée par Williams Jullin",
-    );
+    expect(visibleSansJsonLd(html)).toContain("Image générée par IA · Créée par Williams Jullin");
   });
 });
 
