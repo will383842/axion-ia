@@ -10,6 +10,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
@@ -74,14 +75,20 @@ export async function generateMetadata({
     }
   }
 
-  const canonicalPath = `/${locale}/galerie${buildQueryString(filters)}`;
-  const canonicalUrl = `${siteUrl}${canonicalPath}`;
+  // G1 — chaque page paginée FR est sa PROPRE canonique. La page 1 reste le
+  // hub nu (`/fr/galerie`), les suivantes déclarent `?page=N`. Sans cela, les
+  // pages 2 à 12 se déclaraient toutes copies de la page 1.
+  // L'EN est laissé tel quel : sa canonique ne porte toujours pas `page`.
+  const pageForCanonical = parsePageNumber(filters.page) ?? 1;
+  const frCanonicalUrl = `${siteUrl}/fr/galerie${buildQueryString(filters, pageForCanonical)}`;
+  const canonicalUrl =
+    locale === "fr" ? frCanonicalUrl : `${siteUrl}/${locale}/galerie${buildQueryString(filters)}`;
 
   // EN désactivé (cf. en-to-fr-redirect) → ne pas émettre l'alternate `en-US`,
   // aligné sur buildProductMetadata dans seo.ts. fr + x-default conservés.
   const languages: Record<string, string> = {
-    "fr-FR": `${siteUrl}/fr/galerie${buildQueryString(filters)}`,
-    "x-default": `${siteUrl}/fr/galerie`,
+    "fr-FR": frCanonicalUrl,
+    "x-default": locale === "fr" ? frCanonicalUrl : `${siteUrl}/fr/galerie`,
   };
   if (!isEnLocaleDisabled()) {
     languages["en-US"] = `${siteUrl}/en/gallery${buildQueryString(filters)}`;
@@ -123,7 +130,12 @@ export default async function GalleryIndexPage({
 }) {
   const { locale } = await params;
   const filters = await searchParams;
-  const pageNum = Math.max(1, Number(filters.page ?? "1"));
+
+  // G1 — validation stricte AVANT toute requête : <1, non entier et écritures
+  // non canoniques (`01`, `2.5`, `+2`…) sont des 404 francs, pas des alias.
+  const pageNum = parsePageNumber(filters.page);
+  if (pageNum === null) notFound();
+
   const offset = (pageNum - 1) * PAGE_SIZE;
 
   const where = {
@@ -152,8 +164,18 @@ export default async function GalleryIndexPage({
     prisma.imageAsset.count({ where }),
   ]);
 
+  // G1 — `> dernière page` est un 404, calculé sur le compte réel. Le plancher
+  // à 1 garde la page 1 valide quand la banque est vide.
+  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (pageNum > lastPage) notFound();
+
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
-  const pageUrl = `${siteUrl}/${locale}/galerie${buildQueryString(filters)}`;
+  // JSON-LD aligné sur la canonique auto-référencée de la page FR servie ;
+  // l'URL JSON-LD EN reste inchangée.
+  const pageUrl = `${siteUrl}/${locale}/galerie${buildQueryString(
+    filters,
+    locale === "fr" ? pageNum : undefined,
+  )}`;
 
   const graph = buildGalleryHubGraph({
     locale,
@@ -167,6 +189,8 @@ export default async function GalleryIndexPage({
     images: images.map((i) => ({
       id: i.id,
       slug: i.translations[0]?.slug ?? i.id,
+      // filePath = source de vérité du contentUrl JSON-LD (cf. buildGalleryHubGraph).
+      filePath: i.filePath,
       width: i.width,
       height: i.height,
     })),
@@ -205,20 +229,43 @@ export default async function GalleryIndexPage({
 
       <GalleryGrid images={images} locale={locale} />
 
-      {/* Pagination */}
+      {/* Pagination — `rel="prev"` / `rel="next"` explicites dans le corps de
+          page (G1). La page 1 n'a pas de `prev`, la dernière pas de `next`. */}
       {total > PAGE_SIZE && (
-        <nav aria-label="Pagination" className="mt-12 flex justify-center gap-2">
-          {Array.from({ length: Math.ceil(total / PAGE_SIZE) }, (_, i) => i + 1).map((p) => (
-            <Link
-              key={p}
-              href={`/${locale}/galerie?${new URLSearchParams({ ...(filters.module ? { module: filters.module } : {}), page: String(p) })}`}
-              className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm font-medium transition-colors ${pageNum === p ? "border-terracotta bg-terracotta text-white" : "hover:border-terracotta hover:text-terracotta border-gray-200 bg-white text-gray-700"}`}
-              aria-current={pageNum === p ? "page" : undefined}
-            >
-              {p}
-            </Link>
-          ))}
-        </nav>
+        <>
+          {pageNum > 1 && <link rel="prev" href={pageHref(locale, filters, pageNum - 1)} />}
+          {pageNum < lastPage && <link rel="next" href={pageHref(locale, filters, pageNum + 1)} />}
+          <nav aria-label="Pagination" className="mt-12 flex items-center justify-center gap-2">
+            {pageNum > 1 && (
+              <Link
+                rel="prev"
+                href={pageHref(locale, filters, pageNum - 1)}
+                className="hover:border-terracotta hover:text-terracotta flex h-9 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-colors"
+              >
+                {locale === "fr" ? "Précédent" : "Previous"}
+              </Link>
+            )}
+            {Array.from({ length: lastPage }, (_, i) => i + 1).map((p) => (
+              <Link
+                key={p}
+                href={pageHref(locale, filters, p)}
+                className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm font-medium transition-colors ${pageNum === p ? "border-terracotta bg-terracotta text-white" : "hover:border-terracotta hover:text-terracotta border-gray-200 bg-white text-gray-700"}`}
+                aria-current={pageNum === p ? "page" : undefined}
+              >
+                {p}
+              </Link>
+            ))}
+            {pageNum < lastPage && (
+              <Link
+                rel="next"
+                href={pageHref(locale, filters, pageNum + 1)}
+                className="hover:border-terracotta hover:text-terracotta flex h-9 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-colors"
+              >
+                {locale === "fr" ? "Suivant" : "Next"}
+              </Link>
+            )}
+          </nav>
+        </>
       )}
     </div>
   );
@@ -233,13 +280,35 @@ export const revalidate = 60;
 // Helpers
 // ──────────────────────────────────────────────────────────
 
-function buildQueryString(filters: Filters): string {
+/**
+ * `page` est optionnel : sans lui, la query ne porte que les filtres (alternate
+ * EN, comportement inchangé). Avec lui, la page 1 est omise — `/fr/galerie` est
+ * l'URL canonique nue — et les suivantes portent `page=N`.
+ */
+function buildQueryString(filters: Filters, page?: number): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
     if (value && key !== "page") params.set(key, value);
   }
+  if (page !== undefined && page > 1) params.set("page", String(page));
   const str = params.toString();
   return str ? `?${str}` : "";
+}
+
+/**
+ * G1 — n'accepte que l'écriture canonique d'un entier ≥ 1 (`/^[1-9]\d*$/`).
+ * Absence de paramètre = page 1. Tout le reste (0, `-1`, `2.5`, `abc`, `01`,
+ * chaîne vide) vaut `null` → 404. Le plafond `> dernière page` est vérifié
+ * séparément, une fois le total connu.
+ */
+function parsePageNumber(raw: string | undefined): number | null {
+  if (raw === undefined) return 1;
+  if (!/^[1-9]\d*$/.test(raw)) return null;
+  return Number(raw);
+}
+
+function pageHref(locale: "fr" | "en", filters: Filters, page: number): string {
+  return `/${locale}/galerie${buildQueryString(filters, page)}`;
 }
 
 function capitalizeCity(slug: string): string {
