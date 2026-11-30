@@ -22,8 +22,9 @@ test.use({ viewport: { width: 1280, height: 900 } });
 
 const MS_JOUR = 86_400_000;
 
+/** Le formulaire de déclaration vit sur `/entreprises`, pas sur la racine de l'espace. */
 async function declarer(page: Page, lien: string, siren: string, nom: string): Promise<void> {
-  await page.goto(lien, { waitUntil: "domcontentloaded" });
+  await page.goto(`${lien}/entreprises`, { waitUntil: "domcontentloaded" });
   await refuserCookies(page);
   await page
     .getByLabel("Numéro SIRET de l'établissement", { exact: false })

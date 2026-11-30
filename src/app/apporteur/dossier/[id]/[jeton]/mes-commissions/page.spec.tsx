@@ -29,6 +29,13 @@ vi.mock("@/features/apporteurs-reseau/releve-mensuel/espace", () => ({
   relevesDeLEspace: async () => h.releves,
 }));
 
+// Le CADRE est rendu et gardé à part (`EspaceCadre.spec.tsx`) : ici il ne rend que le contenu, si
+// bien que la garde de vocabulaire ci-dessous porte sur la PAGE, pas sur les libellés du menu
+// (dont « Challenge »). La navigation a sa propre garde.
+vi.mock("../EspaceCadre", () => ({
+  EspaceCadre: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
 import Page, { metadata } from "./page";

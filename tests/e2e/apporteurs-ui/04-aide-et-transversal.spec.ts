@@ -29,7 +29,7 @@ test("7.1 « Besoin d'aide » : message trop court refusé, puis envoyé et capt
   await page.goto(a.lien, { waitUntil: "domcontentloaded" });
   await refuserCookies(page);
   await page
-    .getByRole("link", { name: /Besoin d'aide/ })
+    .getByRole("link", { name: /Besoin d'aide|^Aide/ })
     .first()
     .click();
   await page.waitForURL(/\/aide$/);
@@ -55,7 +55,8 @@ test("7.2 clavier : la tabulation atteint les champs de la déclaration avec un 
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(a.lien, { waitUntil: "domcontentloaded" });
+  // Les champs de la déclaration vivent sur `/entreprises`, pas sur la racine de l'espace.
+  await page.goto(`${a.lien}/entreprises`, { waitUntil: "domcontentloaded" });
   await refuserCookies(page);
   const vus = new Set<string>();
   for (let i = 0; i < 30; i++) {

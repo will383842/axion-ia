@@ -7,7 +7,8 @@
 //   3. dossier en ligne (lien reçu) : coordonnées, SIRET (registre simulé « actif »), IBAN de test,
 //      pièce d'identité (PNG fictif) et RIB, contrat lu, deux cases, signature ;
 //   4. console admin : pièces jugées conformes, puis contresignature ;
-//   5. espace apporteur : « Mes documents » ; réservation d'une entreprise fictive.
+//   5. espace apporteur : « Mes documents » ; réservation d'une entreprise fictive
+//      (formulaire de déclaration sur `/entreprises`).
 //
 // Services simulés (voir `apporteur-parcours-complet/outillage/`) : stockage R2, registre SIRENE et
 // antivirus répondent depuis 127.0.0.1 (hôtes renvoyés par /etc/hosts du bac à sable) ; l'e-mail
@@ -245,10 +246,10 @@ test.describe("@apporteur parcours complet", () => {
     await test.step("8. espace apporteur : accueil et « Mes documents »", async () => {
       await page.context().clearCookies();
       await page.goto(lien, { waitUntil: "domcontentloaded" });
-      await expect(page.getByRole("heading", { name: "Votre contrat est signé" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: /Bonjour/ })).toBeVisible();
       await capture(page, "espace-accueil");
       await page
-        .getByRole("link", { name: /Mes documents/ })
+        .getByRole("link", { name: /^(Mes d|D)ocuments/ })
         .first()
         .click();
       await page.waitForURL(/\/documents$/);
@@ -257,7 +258,8 @@ test.describe("@apporteur parcours complet", () => {
     });
 
     await test.step("9. espace apporteur : réservation d'une entreprise fictive", async () => {
-      await page.goto(lien, { waitUntil: "domcontentloaded" });
+      // La déclaration vit sur `/entreprises` (déplacée depuis l'accueil) : c'est cette page qu'on ouvre.
+      await page.goto(`${lien}/entreprises`, { waitUntil: "domcontentloaded" });
       await page
         .getByLabel("Numéro SIRET de l'établissement", { exact: false })
         .first()

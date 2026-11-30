@@ -20,6 +20,13 @@ vi.mock("@/features/apporteurs-reseau/demande-aide", () => ({
   envoyerDemandeAide: (...a: unknown[]) => h.envoyer(...a),
 }));
 
+// Le CADRE est rendu et gardé à part (`EspaceCadre.spec.tsx`) : ici il ne rend que le contenu, si
+// bien que « la page d'aide ne renvoie pas vers elle-même » porte sur la PAGE. Le lien vers l'aide
+// du menu, lui, est du ressort du cadre.
+vi.mock("../EspaceCadre", () => ({
+  EspaceCadre: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 import { TEXTES_AIDE as T } from "@/features/apporteurs-reseau/demande-aide-textes";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
