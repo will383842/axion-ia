@@ -7,8 +7,14 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
-import type { ApporteurReseauStatut, EmailLogStatus } from "../../../prisma/generated/client";
+import type { ApporteurReseauStatut } from "../../../prisma/generated/client";
+import {
+  LIMITE_EMAILS_FICHE,
+  lireEmailsAdressesA,
+  type EmailDeLaFiche,
+} from "@/features/admin-emails/emails-de-la-personne";
 
+import { adressesConnuesDeLApporteur } from "./adresses-de-la-personne";
 import { lireContenuPiece } from "./pieces-chiffrement";
 import { STATUTS_CUMUL, cumulVigilanceCents, piecesVigilanceConformes } from "./commissions";
 import { lireDossier } from "./donnees";
@@ -499,87 +505,37 @@ export async function lireChangementsRegimeTva(
   }
 }
 
-/**
- * Libellé lisible d'un gabarit quand la copie du journal (donc l'objet réel) est absente :
- * « apporteur-lien-espace » → « Lien espace ». Le préfixe « apporteur- » est retiré, les tirets
- * deviennent des espaces, la première lettre passe en capitale. Jamais le nom technique brut.
- */
-export function libelleGabaritApporteur(template: string): string {
-  const sans = template
-    .replace(/^apporteur-/, "")
-    .replace(/[-_]+/g, " ")
-    .trim();
-  if (!sans) return "E-mail";
-  return sans.charAt(0).toUpperCase() + sans.slice(1);
-}
+/** Nombre maximal d'e-mails relus dans l'historique de la fiche (limite partagée). */
+export const LIMITE_HISTORIQUE_EMAILS = LIMITE_EMAILS_FICHE;
 
-/** Nombre maximal d'e-mails relus dans l'historique de la fiche. */
-export const LIMITE_HISTORIQUE_EMAILS = 50;
-
-export interface EmailDeLApporteur {
-  id: string;
-  template: string;
-  /** Objet réel, relu dans la copie du journal ; null si la copie n'existe pas (ou plus). */
-  objet: string | null;
-  status: EmailLogStatus;
-  /** Date d'envoi si partie, sinon date de création de la ligne. */
-  date: Date;
-  error: string | null;
-}
+/** Une ligne de l'historique : le type est commun à toutes les fiches d'une personne. */
+export type EmailDeLApporteur = EmailDeLaFiche;
 
 /**
  * Historique des e-mails envoyés à un apporteur (lecture seule), lus dans `EmailLog`.
  *
- * Deux clés de traçabilité posées par `envoyer()` rattachent un e-mail à l'apporteur :
- * `ApporteurReseau` / id de l'apporteur, et `PresentationEntreprise` / id d'une de SES
- * présentations (annonce d'attribution…). Mais certains e-mails posés sur ces clés ne lui
- * sont PAS adressés (alerte interne à Axion, courrier à l'entreprise présentée) : on ne garde
- * donc que ceux dont le DESTINATAIRE est son adresse actuelle (`recipient` est en `citext`).
- * Limite assumée : un e-mail parti vers une ancienne adresse n'apparaît pas. Sans adresse, la
- * liste est vide plutôt que de montrer des courriers d'autrui. Plus récents d'abord, 50 au plus.
+ * 🔴 La lecture se fait par ADRESSE, et non plus par entité. L'ancienne version ne
+ * gardait que les lignes posées sur `ApporteurReseau` / id de l'apporteur ou sur
+ * `PresentationEntreprise` / id d'une de ses présentations. Or l'e-mail de bienvenue
+ * « apporteur-issue-retenu » part sur la clé de sa CANDIDATURE (`Submission` /
+ * `submissionId`) : la fiche de Gaëlle affichait « 0 » alors qu'il était parti.
+ *
+ * On lit donc toutes les lignes dont le DESTINATAIRE est une de ses adresses connues
+ * (`recipient` est en clair, `citext`) : l'adresse du dossier, et celle de sa
+ * candidature d'origine (déchiffrée, cf. `adressesConnuesDeLApporteur`). Le filtre par
+ * destinataire reste indispensable : beaucoup de lignes rattachées à ses fiches ne lui
+ * sont PAS adressées (alerte interne à Axion, courrier à l'entreprise présentée).
+ *
+ * Limite assumée : une adresse que ni le dossier ni la candidature n'enregistrent
+ * (adresse changée puis effacée des deux côtés) n'apparaît pas. Sans adresse connue,
+ * la liste est vide plutôt que de montrer les courriers d'autrui. Plus récents
+ * d'abord, 50 au plus.
  */
 export async function lireHistoriqueEmailsApporteur(
   apporteurId: string,
   email: string | null,
 ): Promise<EmailDeLApporteur[]> {
-  if (!email) return [];
-  const presentations = await prisma.presentationEntreprise.findMany({
-    where: { apporteurId },
-    select: { id: true },
-  });
-  const lignes = await prisma.emailLog.findMany({
-    where: {
-      recipient: email,
-      OR: [
-        { entityType: "ApporteurReseau", entityId: apporteurId },
-        ...(presentations.length > 0
-          ? [
-              {
-                entityType: "PresentationEntreprise",
-                entityId: { in: presentations.map((p) => p.id) },
-              },
-            ]
-          : []),
-      ],
-    },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: LIMITE_HISTORIQUE_EMAILS,
-    select: {
-      id: true,
-      template: true,
-      status: true,
-      createdAt: true,
-      sentAt: true,
-      error: true,
-      contenu: { select: { subject: true } },
-    },
-  });
-  return lignes.map((l) => ({
-    id: l.id,
-    template: l.template,
-    objet: l.contenu?.subject ?? null,
-    status: l.status,
-    date: l.sentAt ?? l.createdAt,
-    error: l.error,
-  }));
+  const adresses = await adressesConnuesDeLApporteur(apporteurId, email);
+  const { emails } = await lireEmailsAdressesA(adresses, LIMITE_EMAILS_FICHE);
+  return emails;
 }
