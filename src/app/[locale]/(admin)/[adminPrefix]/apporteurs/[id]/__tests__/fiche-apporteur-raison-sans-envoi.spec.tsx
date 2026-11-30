@@ -109,6 +109,7 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
   lireFicheApporteur: () => fiches.lireFicheApporteur(),
   lireChangementsRegimeTva: async () => [],
   lireHistoriqueEmailsApporteur: async () => [],
+  lireHistoriqueEmailsApporteurDetail: async () => ({ emails: [], tronque: false, adresses: [] }),
 }));
 
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page";
