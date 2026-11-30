@@ -1,9 +1,13 @@
 /**
  * DÉPÔT D'UN DOCUMENT JOINT AUX E-MAILS DES APPORTEURS — un PDF local vers sa clé R2 fixe.
  *
- * Les documents annexes (fiche des commissions, livret, guide de démarrage) partent avec l'e-mail « contrat signé »
- * dès qu'ils existent sur R2. Ils ne sont pas dans le dépôt : ce script les dépose, APRÈS
- * relecture par le dirigeant.
+ * Les documents annexes (fiche des commissions, livret, guide de démarrage, fiche Loi IA) partent
+ * avec l'e-mail « contrat signé » dès qu'ils existent sur R2. Ils ne sont pas dans le dépôt : ce
+ * script les dépose, APRÈS relecture par le dirigeant.
+ *
+ * ⚠️ La FICHE LOI IA n'est pas encore acceptée par le registre des versions (`CHECK` figé de la
+ * migration `20261128110000_apporteurs_annexes_versionnees`) : elle est déposée à sa SEULE clé
+ * fixe, sans version enregistrée ni remise tracée. Le reste du script ne change pas.
  *
  * DÉPOSER = ENREGISTRER UNE NOUVELLE VERSION. Avec `--appliquer`, le script appelle
  * `deposerVersionAnnexe` (`src/features/apporteurs-reseau/annexes-versions.ts`) : le PDF est écrit
@@ -27,6 +31,7 @@
  *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts fiche-commissions ./fiche.pdf            # essai à blanc
  *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts fiche-commissions ./fiche.pdf --appliquer
  *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts livret ./livret.pdf --appliquer
+ *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts fiche-loi-ia ./loi-ia.pdf --appliquer
  *
  * Sans `--appliquer` (essai à blanc), RIEN n'est écrit et il n'y a aucun accès à la base ni à R2.
  * Avec `--appliquer` : `DATABASE_URL` et les variables R2 de l'application (`R2_ACCOUNT_ID`,
@@ -140,6 +145,14 @@ async function main(): Promise<void> {
   const depot = await deposerVersionAnnexe(doc, pdf, {
     deposePar: "script-deposer-document-joint",
   });
+  // Document non versionné (registre fermé à son identifiant) : seule la clé fixe a été écrite.
+  if (doc.versionnee === false) {
+    console.log(`Clé fixe : ${depot.cleR2} (sha256 ${depot.sha256})`);
+    console.log(
+      "Ce document n'est pas accepté par le registre des versions : il est déposé à sa clé fixe seule, sans version enregistrée ni remise tracée. Il partira avec le prochain e-mail « contrat signé ».",
+    );
+    return;
+  }
   console.log(`Clé versionnée : ${depot.cleR2} (sha256 ${depot.sha256})`);
   if (depot.dejaDeposee) {
     console.log(

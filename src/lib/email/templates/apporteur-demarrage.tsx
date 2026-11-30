@@ -34,6 +34,7 @@ import { assemblerParagraphes, listeTexte } from "../texte-par-defaut";
 import { paragraphesLibres } from "./texte-libre-reseau";
 import { ligneAPreparer } from "./_bareme-apporteur";
 import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/regles";
+import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 import { FENETRE_ATTRIBUTION_APPORTEUR_MOIS } from "@/lib/commercial-application/kit-apporteur";
 import { IDENTITE_LEGALE, adresseSiegeUneLigne } from "@/lib/identite-legale-ssot";
 import { SITE_URL as SITE_URL_BRUT } from "@/lib/site-url";
@@ -67,6 +68,12 @@ interface Payload {
   etat?: string;
   /** Lien du dossier et rappels : annexes réellement jointes (facultatif, ignoré s'il est absent). */
   annexesJointes?: string[];
+  /**
+   * Challenge du mois (facultatif) : lu en base au moment de l'envoi. Titre, période et règlement
+   * publiés. Absent, incomplet, ou refusé par le filtre des formules de pression : aucun bloc —
+   * l'e-mail ne porte jamais d'objectif imposé, de classement ni de pression.
+   */
+  challengeDuMois?: { titre: string; periode: string; reglement: string };
   /** Nom de l'apporteur (ou de la personne présentée) : seul le premier mot est dit, sauf `civilite`. */
   contactName?: string;
   /** Entreprise présentée, telle que saisie. */
@@ -789,6 +796,28 @@ export function EntrepriseConfirmationApporteurEmail({ locale, payload }: Props)
 export const apporteurDossierLienSubject = (_locale: Locale): string =>
   COPY_DEMARRAGE.dossierLien.subject;
 
+/**
+ * Le bloc « Le challenge du mois », ou `null` : titre, période et règlement non vides ET sans
+ * formule de pression (même filtre que la console et l'espace). Pure : le gabarit ne fait jamais
+ * confiance au payload pour un texte qui engage la maison.
+ */
+function blocChallengeDuMois(
+  v: unknown,
+): { titre: string; periode: string; reglement: string } | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  const texte = (x: unknown): string | null => {
+    const s = typeof x === "string" ? x.trim() : "";
+    return s === "" ? null : s;
+  };
+  const titre = texte(o["titre"]);
+  const periode = texte(o["periode"]);
+  const reglement = texte(o["reglement"]);
+  if (!titre || !periode || !reglement) return null;
+  if ([titre, periode, reglement].some((t) => formulesInterdites(t).length > 0)) return null;
+  return { titre, periode, reglement };
+}
+
 export function ApporteurDossierLienEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const t = COPY_DEMARRAGE.dossierLien;
@@ -798,6 +827,7 @@ export function ApporteurDossierLienEmail({ locale, payload }: Props) {
   const r = COPY_DEMARRAGE.dossierRappel;
   const libres = paragraphesLibres(p.texteLibre);
   const piecesJointes = phrasePiecesJointes(p.annexesJointes);
+  const challenge = blocChallengeDuMois(p.challengeDuMois);
   return (
     <EmailLayout
       famille="B"
@@ -827,6 +857,14 @@ export function ApporteurDossierLienEmail({ locale, payload }: Props) {
       )}
       {piecesJointes ? <Text style={emailStyles.paragraphStyle}>{piecesJointes}</Text> : null}
       <Text style={puce}>{ligneAPreparer()}</Text>
+      {challenge ? (
+        <>
+          <Text style={intertitre}>Le challenge du mois</Text>
+          <Text style={emailStyles.paragraphStyle}>{challenge.titre}</Text>
+          <Text style={emailStyles.paragraphStyle}>{challenge.periode}</Text>
+          <Text style={emailStyles.paragraphStyle}>{challenge.reglement}</Text>
+        </>
+      ) : null}
     </EmailLayout>
   );
 }

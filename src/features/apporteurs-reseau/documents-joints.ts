@@ -4,7 +4,8 @@
  * Trois envois portent une pièce :
  *   · l'accusé de signature (« dossier bien reçu ») : le contrat que l'apporteur vient de signer ;
  *   · l'e-mail « contrat signé » (contresignature) et son renvoi : le contrat des deux parties,
- *     plus les documents ANNEXES déclarés ici (fiche des commissions, livret).
+ *     plus les documents ANNEXES déclarés ici (quatre aujourd'hui : fiche des commissions, livret,
+ *     guide de démarrage, fiche Loi IA).
  *
  * 🔑 Le worker d'e-mails REFUSE d'envoyer quand une pièce EXIGÉE est introuvable sur R2
  * (`resoudrePiecesJointes`, fail-hard, puis nouvelles tentatives). On ne lui demande donc QUE ce
@@ -19,10 +20,11 @@
  * le journalise et le signale. Un worker plus ancien ignore ce champ et garde son comportement
  * d'avant (il exige toutes les pièces) : rien ne casse dans la fenêtre app/worker.
  *
- * 🔒 La fiche, le livret et le GUIDE DE DÉMARRAGE ne sont PAS dans le dépôt (public, ils portent
- * des montants) : ils sont déposés UNE fois sur R2 à la main (`deposer-document-joint.ts`), à
- * la clé déclarée ci-dessous. Absent de R2 : la pièce n'est pas jointe, l'e-mail part sans elle,
- * une alerte est journalisée (console + Sentry). Jamais de dépôt automatique.
+ * 🔒 La fiche, le livret, le GUIDE DE DÉMARRAGE et la FICHE LOI IA ne sont PAS dans le dépôt
+ * (public, ils portent des montants) : ils sont déposés UNE fois sur R2 à la main
+ * (`deposer-document-joint.ts`), à la clé déclarée ci-dessous. Absent de R2 : la pièce n'est pas
+ * jointe, l'e-mail part sans elle, une alerte est journalisée (console + Sentry). Jamais de dépôt
+ * automatique.
  *
  * ⚠️ Aucun `server-only` ici : le script de dépôt (tsx, hors Next) lit ces déclarations.
  * ⚠️ Journaux sans donnée personnelle : jamais la clé d'un contrat (elle porte l'identifiant du
@@ -34,6 +36,7 @@ import { enteteObjetR2, isR2Configured } from "@/lib/r2-storage";
 import { lireCleVersionnee, versionCourante } from "./annexes-versions";
 import {
   CLE_R2_FICHE_COMMISSIONS,
+  CLE_R2_FICHE_LOI_IA,
   CLE_R2_GUIDE,
   CLE_R2_LIVRET,
   PREFIXE_DOCUMENTS_APPORTEURS,
@@ -60,6 +63,12 @@ export interface DocumentAnnexe {
   cleR2: string;
   /** Nom du document dans les messages de la CONSOLE (jamais montré à l'apporteur). */
   libelleConsole: string;
+  /**
+   * `false` quand le registre des versions (`documents_annexes_versions`) n'accepte pas encore cet
+   * identifiant : le document vit alors à sa SEULE clé fixe (déposé, joint, remplacé au même
+   * endroit), sans version enregistrée ni remise tracée. `true` : comportement d'origine.
+   */
+  versionnee: boolean;
 }
 
 export { PREFIXE_DOCUMENTS_APPORTEURS };
@@ -70,18 +79,30 @@ export const DOCUMENTS_ANNEXES = [
     nomFichier: "Fiche-des-commissions-Axion-IA.pdf",
     cleR2: CLE_R2_FICHE_COMMISSIONS,
     libelleConsole: "la fiche des commissions",
+    versionnee: true,
   },
   {
     id: "livret",
     nomFichier: "Livret-apporteur-Axion-IA.pdf",
     cleR2: CLE_R2_LIVRET,
     libelleConsole: "le livret",
+    versionnee: true,
   },
   {
     id: "guide-demarrage",
     nomFichier: NOM_FICHIER_GUIDE,
     cleR2: CLE_R2_GUIDE,
     libelleConsole: "le guide de démarrage",
+    versionnee: true,
+  },
+  {
+    id: "fiche-loi-ia",
+    nomFichier: "Fiche-Loi-IA-Axion-IA.pdf",
+    cleR2: CLE_R2_FICHE_LOI_IA,
+    libelleConsole: "la fiche Loi IA",
+    // Le registre des versions n'accepte encore que les trois identifiants d'origine (CHECK figé
+    // de la migration `20261128110000_apporteurs_annexes_versionnees`) : clé fixe seule.
+    versionnee: false,
   },
 ] as const satisfies readonly DocumentAnnexe[];
 
@@ -165,8 +186,10 @@ export async function documentsAnnexesAJoindre(octetsDejaPris = 0): Promise<Piec
   let cumul = octetsDejaPris;
   for (const doc of DOCUMENTS_ANNEXES) {
     const libelle = `document « ${doc.id} »`;
-    // Point 11 : la version courante (clé immuable) ; à défaut, l'ancienne clé fixe.
-    const cle = (await versionCourante(doc.id))?.cleR2 ?? doc.cleR2;
+    // Point 11 : la version courante (clé immuable) ; à défaut, l'ancienne clé fixe. Un document
+    // que le registre n'accepte pas n'a QUE sa clé fixe : on n'interroge pas la table pour lui.
+    const cle =
+      doc.versionnee === false ? doc.cleR2 : ((await versionCourante(doc.id))?.cleR2 ?? doc.cleR2);
     const taille = await tailleSiJoignable(cle, libelle, true);
     if (taille === null) continue;
     if (cumul + taille > TAILLE_MAX_PIECES_OCTETS) {
