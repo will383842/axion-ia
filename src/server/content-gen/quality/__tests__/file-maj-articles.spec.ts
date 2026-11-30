@@ -2,7 +2,7 @@
  * Tests : file de mise à jour ciblée d'articles publiés (aucun appel Claude, tout est injecté).
  */
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   articlesAMettreAJour,
   executerFileMajArticles,
@@ -17,6 +17,48 @@ import {
   type ArticleAMettreAJour,
   type DependancesFileMaj,
 } from "../file-maj-articles";
+
+// ── Amorçage de la file (voir le bloc `describe` en fin de fichier) ──────────
+// `bootRepeatableJobs` vit dans `src/server/queue/queues.ts`, qui instancie les files
+// BullMQ au chargement et importe les modules e-mail. On mocke la file et la connexion
+// pour ne mesurer QUE la planification : aucun Redis, aucune base, aucun réseau.
+//
+// Le mock enregistre chaque `add` (file, nom, données, options) : c'est ce journal qui
+// permet de distinguer l'amorçage du cron quotidien, tous deux posés sur `maj-articles`.
+const h = vi.hoisted(() => ({
+  ajouts: [] as Array<{
+    file: string;
+    nom: string;
+    donnees: unknown;
+    options: Record<string, unknown> | undefined;
+  }>,
+}));
+
+vi.mock("bullmq", () => ({
+  Queue: class {
+    readonly nom: string;
+    readonly add = vi.fn(
+      async (nom: string, donnees: unknown, options?: Record<string, unknown>) => {
+        h.ajouts.push({ file: this.nom, nom, donnees, options });
+        return { id: "tache" };
+      },
+    );
+    readonly getRepeatableJobs = vi.fn(async () => []);
+    readonly removeRepeatable = vi.fn(async () => undefined);
+    readonly removeRepeatableByKey = vi.fn(async () => undefined);
+    constructor(nom: string) {
+      this.nom = nom;
+    }
+  },
+}));
+
+vi.mock("@/server/queue/connection", () => ({
+  getBullConnection: () => ({ status: "ready" }),
+  getBullConnectionOrThrow: () => ({ status: "ready" }),
+  isBullmqDisabled: () => false,
+}));
+
+import { bootRepeatableJobs } from "@/server/queue/queues";
 
 const mots = (n: number, m = "mot") => Array.from({ length: n }, () => m).join(" ");
 const para = (n: number) => `<p>${mots(n, "concret")}.</p>`;
@@ -277,5 +319,76 @@ describe("executerFileMajArticles", () => {
     const r = await executerFileMajArticles(d);
     expect(d.reecrire).toHaveBeenCalledTimes(2);
     expect(r.resultats.length).toBe(2);
+  });
+});
+
+describe("amorçage : un premier passage dès la mise en ligne", () => {
+  const amorcages = () =>
+    h.ajouts.filter((a) => a.file === "maj-articles" && a.nom === "maj-articles-amorcage");
+
+  afterEach(() => {
+    vi.useRealTimers();
+    h.ajouts.length = 0;
+  });
+
+  it("ajoute le passage du jour sous un jobId daté, sans toucher au cron", async () => {
+    // Instant figé à 23 h 41 UTC, tout près de la bascule de jour. La date attendue
+    // est celle du jour UTC (`toISOString`), pas une date locale : c'est le contrat,
+    // et il doit tenir quel que soit le fuseau de la machine.
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-03-04T23:41:00.000Z"));
+
+    await bootRepeatableJobs();
+
+    const jourUtc = new Date().toISOString().slice(0, 10);
+    const poses = amorcages();
+    expect(poses.length).toBe(1);
+    expect(poses[0]?.options).toMatchObject({
+      jobId: `maj-articles-amorcage-${jourUtc}`,
+      attempts: 1,
+      removeOnComplete: { count: 50 },
+      removeOnFail: { count: 100 },
+    });
+    // Un passage unique, pas un second cron : pas de `repeat`, sinon le jobId
+    // cesserait de dédoublonner et l'amorçage se reposerait chaque jour.
+    expect(poses[0]?.options?.["repeat"]).toBeUndefined();
+    // Mêmes données que le cron : la charge ne porte qu'un horodatage.
+    expect(poses[0]?.donnees).toEqual({ tick: "2027-03-04T23:41:00.000Z" });
+
+    // Le cron de 10 h 07 reste posé, inchangé, à côté de l'amorçage.
+    const crons = h.ajouts.filter(
+      (a) => a.file === "maj-articles" && a.nom === "maj-articles-quotidienne",
+    );
+    expect(crons.length).toBe(1);
+    expect(crons[0]?.options).toMatchObject({ jobId: "maj-articles-quotidienne-cron" });
+    expect(crons[0]?.donnees).toEqual({ tick: "2027-03-04T23:41:00.000Z" });
+  });
+
+  it("deux démarrages le même jour donnent le même jobId — donc un seul passage", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-03-04T06:05:00.000Z"));
+    await bootRepeatableJobs();
+    vi.setSystemTime(new Date("2027-03-04T18:55:00.000Z"));
+    await bootRepeatableJobs();
+
+    const poses = amorcages();
+    expect(poses.length).toBe(2);
+    expect(poses.map((p) => p.options?.["jobId"])).toEqual([
+      "maj-articles-amorcage-2027-03-04",
+      "maj-articles-amorcage-2027-03-04",
+    ]);
+  });
+
+  it("le lendemain, le jobId change : un amorçage par jour au plus", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-03-04T06:05:00.000Z"));
+    await bootRepeatableJobs();
+    vi.setSystemTime(new Date("2027-03-05T06:05:00.000Z"));
+    await bootRepeatableJobs();
+
+    expect(amorcages().map((p) => p.options?.["jobId"])).toEqual([
+      "maj-articles-amorcage-2027-03-04",
+      "maj-articles-amorcage-2027-03-05",
+    ]);
   });
 });

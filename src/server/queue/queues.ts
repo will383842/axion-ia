@@ -1988,12 +1988,43 @@ export async function bootRepeatableJobs(): Promise<void> {
     for (const existing of await majArticlesQueue.getRepeatableJobs()) {
       await majArticlesQueue.removeRepeatableByKey(existing.key);
     }
+    // Un seul instant pour les deux ajouts ci-dessous : le tick du cron et la date UTC
+    // qui sert de clé d'idempotence à l'amorçage ne peuvent pas tomber de part et
+    // d'autre de minuit.
+    const maintenant = new Date();
+    const tick = maintenant.toISOString();
     await majArticlesQueue.add(
       "maj-articles-quotidienne",
-      { tick: new Date().toISOString() },
+      { tick },
       {
         repeat: { pattern: PATTERN_MAJ_ARTICLES, tz: FUSEAU_SEO_PILOTAGE },
         jobId: "maj-articles-quotidienne-cron",
+      },
+    );
+
+    // ── Amorçage : un premier passage TOUT DE SUITE après la mise en ligne, sans attendre
+    // le cron de 10 h 07. Sans lui, un déploiement à 11 h laisse la file muette jusqu'au
+    // lendemain matin — une journée entière d'attente pour le correctif qu'on vient de
+    // mettre en ligne.
+    //
+    // Le jobId porte la DATE UTC du jour, et c'est lui seul qui rend l'ajout idempotent :
+    // BullMQ ignore un `add` dont le jobId existe déjà (en attente, actif, ou terminé tant
+    // qu'il n'a pas été purgé — `removeOnComplete.count` le garde). Plusieurs redémarrages
+    // le même jour donnent donc le MÊME identifiant, donc UN seul passage. Le lendemain la
+    // date change : nouvel amorçage, un par jour au plus.
+    //
+    // Ce passage ne coûte rien tant que `MAJ_ARTICLES_ACTIVE` n'est pas exactement "true" :
+    // le worker sort avant toute lecture base, Redis ou Claude (cf. `runMajArticlesJob`).
+    // Le rythme, le quota et le plafond ne bougent pas — c'est le même passage que le cron,
+    // simplement plus tôt.
+    await majArticlesQueue.add(
+      "maj-articles-amorcage",
+      { tick },
+      {
+        jobId: `maj-articles-amorcage-${tick.slice(0, 10)}`,
+        attempts: 1,
+        removeOnComplete: { count: 50 },
+        removeOnFail: { count: 100 },
       },
     );
   }
