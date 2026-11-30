@@ -45,8 +45,10 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
 import { BarresMois } from "./BarresMois";
 import {
+  AnnonceChallenge,
   EncartChallenge,
   LienReglementsPasses,
+  lireAnnoncePourEspace,
   lireEncartPourEspace,
 } from "./challenge/EncartChallenge";
 import { ContratLisible } from "./ContratLisible";
@@ -207,6 +209,7 @@ export default async function DossierApporteurPage({ params }: PageProps) {
       vigilance,
       fin,
       encartChallenge,
+      annonceChallenge,
       sectionCompte,
       declarations,
       espaceCommissions,
@@ -218,6 +221,8 @@ export default async function DossierApporteurPage({ params }: PageProps) {
       // Préavis de résiliation en cours (lot L1b) : une ligne d'information, rien à faire.
       lireResiliationEnCours(dossier.id),
       lireEncartPourEspace(),
+      // Dès le 20, l'annonce du mois suivant s'AJOUTE à l'encart en cours (elle ne le remplace pas).
+      lireAnnoncePourEspace(),
       vueSectionCompte(dossier.id),
       lireDeclarationsDe(dossier.id),
       commissions
@@ -392,6 +397,8 @@ export default async function DossierApporteurPage({ params }: PageProps) {
 
         {/* 6. Challenge publié : la règle seulement (invitation libre). */}
         <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={jeton} />
+        {/* 6 bis. L'annonce du mois suivant s'ajoute à l'encart, jamais à sa place. */}
+        <AnnonceChallenge vue={annonceChallenge} id={dossier.id} jeton={jeton} />
         <LienReglementsPasses id={dossier.id} jeton={jeton} />
 
         {/* 7. Le compte bancaire, puis le contrat signé. */}
