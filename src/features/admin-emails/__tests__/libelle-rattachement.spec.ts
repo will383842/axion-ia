@@ -25,6 +25,13 @@ describe("rattachement", () => {
     });
   });
 
+  it("nomme et lie la candidature à une offre (l'écran qui la lit est celui-là)", () => {
+    expect(rattachement("JobApplication", ID, BASE)).toEqual({
+      libelle: "Candidature à une offre",
+      lien: `${BASE}/contacts/candidatures/${ID}`,
+    });
+  });
+
   it("nomme l'entreprise présentée et renvoie à la liste des entreprises présentées", () => {
     expect(rattachement("PresentationEntreprise", ID, BASE)).toEqual({
       libelle: "Entreprise présentée",
