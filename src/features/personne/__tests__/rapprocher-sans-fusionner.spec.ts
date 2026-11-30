@@ -33,7 +33,11 @@ vi.mock("@/lib/prisma", () => ({
     rencontre: { findMany: async () => [] },
   },
 }));
-vi.mock("@/lib/pii-crypto", () => ({
+// Seul `decryptPii` est doublé (les fixtures portent `chiffre(…)`) ;
+// `isDecryptedEmailUsable` reste le vrai prédicat : c'est lui qui écarte une
+// adresse illisible, et le recopier ici ne prouverait rien.
+vi.mock("@/lib/pii-crypto", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/pii-crypto")>()),
   decryptPii: (v: string) => String(v).replace(/^chiffre\(|\)$/g, ""),
 }));
 
@@ -62,6 +66,7 @@ function personneDesDeuxCotes() {
       },
       submittedAt: new Date("2026-06-01T10:00:00Z"),
       contactName: "chiffre(Camille)",
+      contactEmail: "chiffre(Camille@Exemple.test)",
     },
   ]);
   chercherCandidatures.mockResolvedValue([
@@ -72,6 +77,8 @@ function personneDesDeuxCotes() {
       firstName: "chiffre(Camille)",
       lastName: "chiffre(Durand)",
       offerTitleSnap: "Monteur vidéo",
+      // La MÊME adresse, écrite autrement : le tunnel puis le dossier.
+      email: "chiffre(camille@exemple.test)",
     },
   ]);
 }
@@ -159,6 +166,7 @@ describe("la fiche personne rapproche sans fusionner", () => {
       chercherSubmissions.mockClear();
       const f = await lireFichePersonne(mauvaise);
       expect(f.traces).toEqual([]);
+      expect(f.adresses, "sans lecture, aucune adresse à donner").toEqual([]);
       expect(chercherSubmissions, `« ${mauvaise} » ne doit rien interroger`).not.toHaveBeenCalled();
     }
   });
@@ -244,5 +252,93 @@ describe("la fiche personne rapproche sans fusionner", () => {
     expect(parId["sub-dossier"]?.intitule).toBe("Candidature apporteur");
     expect(parId["sub-premier"]?.chemin).toBe("contacts/commercial/sub-premier");
     expect(parId["sub-dossier"]?.chemin).toBe("contacts/commercial/sub-dossier");
+  });
+});
+
+/**
+ * Les adresses de la personne — ce par quoi se relit son journal d'e-mails.
+ *
+ * 🔑 Elles sont CHIFFRÉES dans les deux tables (`Submission.contactEmail`,
+ * `JobApplication.email`, IV aléatoire) : il faut les DÉCHIFFRER avant de bâtir
+ * la liste. Une comparaison sur un chiffré ne rendrait jamais rien, et l'écran
+ * des e-mails envoyés paraîtrait simplement vide — sans la moindre erreur.
+ */
+describe("la fiche personne donne les adresses connues, déchiffrées", () => {
+  it("déchiffre les deux tables et fond les doublons sous une seule écriture", async () => {
+    // Le tunnel a écrit « Camille@Exemple.test », le dossier « camille@exemple.test » :
+    // c'est la MÊME personne, et une seule adresse à interroger.
+    personneDesDeuxCotes();
+    const f = await lireFichePersonne(EMPREINTE);
+    expect(f.adresses).toEqual(["camille@exemple.test"]);
+  });
+
+  it("garde TOUTES les adresses vivantes, pas seulement la plus récente", async () => {
+    // Un changement d'adresse en cours de dossier laisse les deux vivantes : n'en
+    // garder qu'une reproduirait le défaut d'origine — « 0 » alors que c'est parti.
+    chercherSubmissions.mockResolvedValue([
+      {
+        id: "sub-1",
+        type: "contact",
+        details: { unifiedType: "recrutement", subType: CANDIDATURE_COMMERCIALE_SUBTYPE },
+        submittedAt: new Date("2026-06-01T10:00:00Z"),
+        contactName: "chiffre(Camille)",
+        contactEmail: "chiffre(ancienne@exemple.test)",
+      },
+    ]);
+    chercherCandidatures.mockResolvedValue([
+      {
+        id: "cand-1",
+        status: "hired",
+        submittedAt: new Date("2026-03-01T10:00:00Z"),
+        firstName: "chiffre(Camille)",
+        lastName: "chiffre(Durand)",
+        offerTitleSnap: "Monteur vidéo",
+        email: "chiffre(nouvelle@exemple.test)",
+      },
+    ]);
+    const f = await lireFichePersonne(EMPREINTE);
+    expect(f.adresses).toEqual(["ancienne@exemple.test", "nouvelle@exemple.test"]);
+  });
+
+  it("🔴 une adresse illisible n'entre pas dans la liste — le placeholder n'est pas une adresse", async () => {
+    // Clé absente : `decryptPii` rend « [encrypted — key missing] ». Affiché tel
+    // quel, ce texte passerait pour l'adresse de la personne, et partirait dans
+    // un `recipient IN (…)` qui ne peut rien trouver.
+    chercherSubmissions.mockResolvedValue([
+      {
+        id: "sub-1",
+        type: "contact",
+        details: { unifiedType: "recrutement" },
+        submittedAt: new Date("2026-06-01T10:00:00Z"),
+        contactName: "chiffre(Camille)",
+        contactEmail: "[encrypted — key missing]",
+      },
+      {
+        id: "sub-2",
+        type: "contact",
+        details: { unifiedType: "recrutement" },
+        submittedAt: new Date("2026-05-01T10:00:00Z"),
+        contactName: "chiffre(Camille)",
+        contactEmail: "pas-une-adresse",
+      },
+    ]);
+    const f = await lireFichePersonne(EMPREINTE);
+    expect(f.adresses).toEqual([]);
+    // Les traces, elles, restent là : une adresse qu'on ne sait pas relire ne
+    // rend pas la fiche muette.
+    expect(f.traces).toHaveLength(2);
+  });
+
+  it("demande les colonnes chiffrées : sans elles, la liste serait vide sans erreur", async () => {
+    await lireFichePersonne(EMPREINTE);
+    const s1 = chercherSubmissions.mock.calls[0]?.[0] as { select: Record<string, unknown> };
+    const s2 = chercherCandidatures.mock.calls[0]?.[0] as { select: Record<string, unknown> };
+    expect(s1.select).toHaveProperty("contactEmail");
+    expect(s2.select).toHaveProperty("email");
+  });
+
+  it("aucune trace : aucune adresse, et surtout aucune adresse inventée", async () => {
+    const f = await lireFichePersonne(EMPREINTE);
+    expect(f.adresses).toEqual([]);
   });
 });

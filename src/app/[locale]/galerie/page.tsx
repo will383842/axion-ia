@@ -193,6 +193,9 @@ export default async function GalleryIndexPage({
       filePath: i.filePath,
       width: i.width,
       height: i.height,
+      // D3 — empreinte de contenu portée par l'URL (`?v=…`), déjà en base.
+      fileHash: i.fileHash,
+      updatedAt: i.updatedAt,
     })),
     breadcrumb: [
       { name: locale === "fr" ? "Accueil" : "Home", url: `${siteUrl}/${locale}` },
