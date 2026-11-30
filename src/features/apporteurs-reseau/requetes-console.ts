@@ -535,7 +535,18 @@ export async function lireHistoriqueEmailsApporteur(
   apporteurId: string,
   email: string | null,
 ): Promise<EmailDeLApporteur[]> {
+  return (await lireHistoriqueEmailsApporteurDetail(apporteurId, email)).emails;
+}
+
+/**
+ * Même lecture, avec ce que l'écran doit pouvoir dire : la limite a-t-elle mordu
+ * (`tronque`) et quelles adresses ont été lues (`adresses`, proposées en filtre).
+ */
+export async function lireHistoriqueEmailsApporteurDetail(
+  apporteurId: string,
+  email: string | null,
+): Promise<{ emails: EmailDeLApporteur[]; tronque: boolean; adresses: string[] }> {
   const adresses = await adressesConnuesDeLApporteur(apporteurId, email);
-  const { emails } = await lireEmailsAdressesA(adresses, LIMITE_EMAILS_FICHE);
-  return emails;
+  const { emails, tronque } = await lireEmailsAdressesA(adresses, LIMITE_EMAILS_FICHE);
+  return { emails, tronque, adresses };
 }
