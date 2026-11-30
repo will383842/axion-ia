@@ -14,7 +14,7 @@ import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import { resolveCopyrightHolder } from "@/server/image-bank/constants";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
-import { absoluteUrl } from "@/server/image-bank/utils/paths";
+import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 
@@ -177,9 +177,15 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   // construit depuis `filePath`, jamais depuis le slug de traduction ni le CDN.
   // Une seule URL pour le <img> et pour les données structurées — Google Images
   // peut alors recouper ce qu'on déclare avec ce qu'on sert.
-  const contentUrl = absoluteUrl(siteUrl, image.filePath);
+  // D3 — l'URL porte l'empreinte de contenu (`?v=…`) : cache d'un an immuable
+  // possible, et nouvelle adresse dès que l'image change. Même valeur que le
+  // JSON-LD (`image-seo.service`) et le sitemap images.
+  const imageVersion = imageVersionFor(image);
+  const contentUrl = withImageVersion(absoluteUrl(siteUrl, image.filePath), imageVersion);
   // Piste AVIF servie en amont du WebP quand le pipeline l'a produite.
-  const avifPath = image.avifPath ? absoluteUrl(siteUrl, image.avifPath) : null;
+  const avifPath = image.avifPath
+    ? withImageVersion(absoluteUrl(siteUrl, image.avifPath), imageVersion)
+    : null;
 
   // G0 (suite) — `<img>` natif (src = contentUrl déclaré, cf. plus bas) MAIS
   // attributs responsive produits par `getImageProps`, sans le composant :
@@ -194,11 +200,14 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const heroWidth = image.width ?? 1280;
   const heroHeight = image.height ?? 720;
   const heroSizes = "(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 1120px";
-  const heroOptimisationSrc = /^https?:\/\//.test(image.filePath)
-    ? image.filePath
-    : image.filePath.startsWith("/")
+  const heroOptimisationSrc = withImageVersion(
+    /^https?:\/\//.test(image.filePath)
       ? image.filePath
-      : `/${image.filePath}`;
+      : image.filePath.startsWith("/")
+        ? image.filePath
+        : `/${image.filePath}`,
+    imageVersion,
+  );
   const {
     props: { srcSet: heroSrcSet, sizes: heroSrcSizes },
   } = getImageProps({
