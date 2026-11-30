@@ -28,6 +28,8 @@ lue par les deux se pose sur les deux.
 | `CALENDLY_APPORTEUR_URL`, `CALENDLY_API_TOKEN`      | app **et** worker                | Lien et lecture des rendez-vous. Lien absent = passage suspendu (dit au journal).                                                  |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID_APPORTEURS` | app **et** worker                | Alertes Telegram (facultatives). Sur le worker : alertes de surveillance (passage absent). Sans elles, seul l'e-mail interne part. |
 
+L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRESENTATIONS` (app seulement, facultative).
+
 ## Ordre d'allumage
 
 1. **Worker d'abord** pour tout ce qui touche un contrat app↔worker : poser `PII_ENCRYPTION_KEY`
