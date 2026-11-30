@@ -37,7 +37,7 @@ function retirerDoublons(mots: string[]): string[] {
     while (i + taille * 2 <= mots.length) {
       let identique = true;
       for (let k = 0; k < taille; k++) {
-        if (cle(mots[i + k]) !== cle(mots[i + taille + k])) {
+        if (cle(mots[i + k] ?? "") !== cle(mots[i + taille + k] ?? "")) {
           identique = false;
           break;
         }
