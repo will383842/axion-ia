@@ -7,7 +7,9 @@
  *
  * 1. La TÂCHE quotidienne (`runReecritureCasJob`) : éteinte par défaut, seule la
  *    valeur exacte « true » allume, et un passage allumé appelle le point
- *    d'entrée de la file UNE fois. Éteinte, ni Prisma ni Redis ne sont chargés.
+ *    d'entrée de la file UNE fois, SANS argument — le `tick` du job ne devient
+ *    jamais la date de la réécriture. Éteinte, ni Prisma ni Redis ne sont
+ *    chargés.
  * 2. La CADENCE (`bootRepeatableJobs()`) : le répétable est posé TOUJOURS, même
  *    drapeau éteint. Ce test épingle les trois valeurs qui décident du
  *    déclenchement — pattern « 37 9 * * * », fuseau « Europe/Paris », jobId
@@ -48,7 +50,13 @@ const m = vi.hoisted(() => ({ lancer: vi.fn() }));
 const d = vi.hoisted(() => ({
   ajouts: [] as Array<{ file: string; nom: string; data: unknown; opts: Record<string, unknown> }>,
   retraits: [] as Array<{ file: string; cle: string }>,
-  anciens: [{ key: "ancienne-cle-cas", name: "reecriture-quotidienne", pattern: "37 8 * * *" }],
+  // DEUX entrées périmées, parce qu'une cadence peut périmer de deux façons :
+  // l'ancien pattern (minute/heure changées, même jobId) et l'ancien jobId
+  // (renommé, cadence déjà à jour). Les deux doivent tomber.
+  anciens: [
+    { key: "ancien-pattern-cas", name: "reecriture-quotidienne", pattern: "37 8 * * *" },
+    { key: "ancien-jobid-cas", name: "reecriture-quotidienne", pattern: "37 9 * * *" },
+  ],
 }));
 
 /** Double de `Worker` (démarrage) et espion Sentry. */
@@ -93,10 +101,13 @@ vi.mock("bullmq", () => {
 });
 
 // La file réelle (base, Redis, Claude) n'est jamais chargée dans ces tests.
-// Le double porte la MÊME signature que le point d'entrée réel
-// (`lancerFileReecritureCas(maintenant = new Date())`) : l'argument traverse.
+// Le double EST le `vi.fn` : il enregistre les arguments exactement comme le
+// worker les passe, sans en inventer. C'est indispensable pour que l'assertion
+// « sans argument » du volet allumé veuille dire quelque chose : une enveloppe
+// `(maintenant?: Date) => m.lancer(maintenant)` appellerait toujours `m.lancer`
+// avec UN argument (`undefined`) et l'assertion passerait quoi qu'il arrive.
 vi.mock("../file-reecriture-cas-io", () => ({
-  lancerFileReecritureCas: (maintenant?: Date) => m.lancer(maintenant),
+  lancerFileReecritureCas: m.lancer,
 }));
 
 // `@/lib/prisma` est chargé par la chaîne d'imports de `@/server/queue/queues`
@@ -147,7 +158,7 @@ describe("worker quotidien de la file de réécriture des cas", () => {
     expect(m.lancer).not.toHaveBeenCalled();
   });
 
-  it("allumé : appelle le point d'entrée UNE fois et rend son résultat", async () => {
+  it("allumé : appelle le point d'entrée UNE fois, sans argument", async () => {
     vi.stubEnv("CAS_REECRITURE_ACTIVE", "true");
     m.lancer.mockResolvedValue({ statut: "reecrit", slug: "cas-a1", coutUsd: 0.2 });
 
@@ -157,6 +168,14 @@ describe("worker quotidien de la file de réécriture des cas", () => {
       coutUsd: 0.2,
     });
     expect(m.lancer).toHaveBeenCalledOnce();
+    // ZÉRO argument, pas « un argument indéfini » : le `tick` de la file n'est
+    // PAS la date de la réécriture. C'est le module pur qui décide de
+    // « maintenant » (défaut `new Date()`), et lui seul ; un job rejoué avec un
+    // vieux `tick` antidaterait la réécriture et fausserait le quota du jour.
+    // Mutation qui fait rougir : `lancerFileReecritureCas(new Date(job.data.tick))`.
+    // `toHaveBeenCalledWith()` sans argument exige zéro argument : un appel à
+    // `m.lancer(undefined)` (ce que produirait une enveloppe) rougirait aussi.
+    expect(m.lancer).toHaveBeenCalledWith();
   });
 });
 
@@ -164,18 +183,31 @@ describe("programmation quotidienne de la réécriture des cas", () => {
   beforeEach(() => {
     d.ajouts.length = 0;
     d.retraits.length = 0;
+    // Drapeau ÉTEINT, forcé : la planification ne doit PAS en dépendre, et le
+    // test ne doit pas dépendre de l'environnement ambiant. L'`afterEach`
+    // global du fichier restaure l'environnement (`vi.unstubAllEnvs`).
+    vi.stubEnv("CAS_REECRITURE_ACTIVE", "false");
   });
 
   it("9 h 37 à Paris : pattern, fuseau et jobId, après purge des répétables existants", async () => {
     await bootRepeatableJobs();
 
+    expect(process.env.CAS_REECRITURE_ACTIVE).toBe("false");
     expect(PATTERN_REECRITURE_CAS).toBe("37 9 * * *");
 
     const ajouts = d.ajouts.filter((a) => a.file === "cas-reecriture");
     expect(ajouts).toHaveLength(1);
     expect(ajouts[0]!.opts["repeat"]).toEqual({ pattern: "37 9 * * *", tz: "Europe/Paris" });
     expect(ajouts[0]!.opts["jobId"]).toBe("cas-reecriture-quotidienne-cron");
-    expect(d.retraits).toContainEqual({ file: "cas-reecriture", cle: "ancienne-cle-cas" });
+  });
+
+  it("purge TOUTES les entrées périmées : ancien pattern ET ancien jobId", async () => {
+    await bootRepeatableJobs();
+
+    const retraits = d.retraits.filter((r) => r.file === "cas-reecriture");
+    expect(retraits).toHaveLength(2);
+    expect(retraits).toContainEqual({ file: "cas-reecriture", cle: "ancien-pattern-cas" });
+    expect(retraits).toContainEqual({ file: "cas-reecriture", cle: "ancien-jobid-cas" });
   });
 });
 
