@@ -28,6 +28,7 @@ import {
 import { pageUrlFor, versionedImageUrl } from "../utils/paths";
 import type { SeoScoreBreakdown } from "../types";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+import { FOUNDER, founderUrl } from "@/lib/brand";
 
 interface SiteConfig {
   siteUrl: string;
@@ -87,11 +88,12 @@ export class ImageSeoService {
       accessibilityFeature: [...DEFAULT_ACCESSIBILITY_FEATURES],
       accessibilityHazard: DEFAULT_ACCESSIBILITY_HAZARD,
       accessibilityControl: [...DEFAULT_ACCESSIBILITY_CONTROL],
+      // D1 (G2) — l'auteur de chaque image est une Person, pas l'organisation
+      // seule : « Williams Jullin », avec sa fiche d'autorité comme URL.
       creator: {
-        "@type": "Organization",
-        "@id": this.config.organizationId,
-        name: this.config.siteName,
-        url: this.config.siteUrl,
+        "@type": "Person",
+        name: FOUNDER.fullName,
+        url: founderUrl(),
       },
       copyrightHolder: {
         "@type": "Organization",
@@ -213,12 +215,8 @@ export class ImageSeoService {
         name: image.aiModel,
         applicationCategory: "MultimediaApplication",
       };
-      // Override creator pour préciser que c'est un Tool, pas un humain.
-      schema.creator = {
-        ...((schema.creator as Record<string, unknown>) ?? {}),
-        // On garde Organization parent mais on ajoute usingTool
-        productionCompany: schema.creator,
-      };
+      // D1 (G2) — le créateur reste la Person « Williams Jullin ». Le modèle
+      // utilisé est déclaré par `isBasedOn` ; il ne remplace pas l'auteur.
     }
 
     return schema;
