@@ -98,8 +98,9 @@ function LienOnglet({ onglet, actif, href }: { onglet: Onglet; actif: boolean; h
 }
 
 /**
- * La déconnexion : deux champs cachés (id + jeton) et un bouton dont le libellé
- * accessible est toujours « Se déconnecter », court ou non.
+ * La déconnexion : deux champs cachés (id + jeton) et un bouton dont le nom
+ * accessible est le texte visible (« Se déconnecter », « Quitter » dans
+ * l'en-tête). Aucun aria-label : il contredirait le libellé affiché (WCAG 2.5.3).
  */
 function FormDeconnexion({
   id,
@@ -116,7 +117,6 @@ function FormDeconnexion({
       <input type="hidden" name="jeton" value={jeton} />
       <button
         type="submit"
-        aria-label={TEXTES_ESPACE.quitter}
         className="text-mocha-fg-muted flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[15px] font-semibold hover:bg-white/10"
       >
         {icone(QUITTER, "h-5 w-5")}
