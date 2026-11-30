@@ -27,7 +27,7 @@ export function HistoriqueEmails({
       titre="Historique des e-mails"
       emails={emails}
       tronque={tronque}
-      adresses={adresses}
+      {...(adresses ? { adresses } : {})}
       panne={panne}
       base={base}
       libelleGabarit={libelleGabaritApporteur}
