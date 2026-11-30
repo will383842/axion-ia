@@ -933,7 +933,7 @@ function listFiles(mode: "staged" | "all"): string[] {
   const cmd =
     mode === "staged" ? "git diff --cached --name-only --diff-filter=ACMR" : "git ls-files";
   try {
-    return execSync(cmd, { encoding: "utf8" })
+    return execSync(cmd, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
       .split("\n")
       .map((s) => s.trim())
       .filter((s) => s.length > 0);
