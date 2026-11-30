@@ -25,7 +25,7 @@ import {
   type ImageBankLocale,
   type ImageWithRelations,
 } from "../constants";
-import { absoluteUrl, pageUrlFor } from "../utils/paths";
+import { pageUrlFor, versionedImageUrl } from "../utils/paths";
 import type { SeoScoreBreakdown } from "../types";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 
@@ -48,7 +48,9 @@ export class ImageSeoService {
     lang: ImageBankLocale,
   ): Record<string, unknown> {
     const pageUrl = pageUrlFor(this.config.siteUrl, lang, translation.slug);
-    const contentUrl = absoluteUrl(this.config.siteUrl, image.filePath);
+    // D3 — l'URL déclarée porte l'empreinte de contenu (`?v=…`), exactement
+    // comme le `<img>` de la page détail et le sitemap images : une seule URL.
+    const contentUrl = versionedImageUrl(this.config.siteUrl, image.filePath, image);
 
     const referenceDate = image.publishedAt ?? image.updatedAt ?? image.createdAt;
     const modifiedAt = image.updatedAt ?? image.publishedAt ?? image.createdAt;
@@ -123,7 +125,7 @@ export class ImageSeoService {
     }
 
     if (image.thumbnailPath) {
-      const thumbnailUrl = absoluteUrl(this.config.siteUrl, image.thumbnailPath);
+      const thumbnailUrl = versionedImageUrl(this.config.siteUrl, image.thumbnailPath, image);
       schema.thumbnailUrl = thumbnailUrl;
       schema.thumbnail = { "@type": "ImageObject", contentUrl: thumbnailUrl };
     }
