@@ -1199,7 +1199,7 @@ jobs:
           printf 'sha=%s\nbase=%s\n' "$SHA" "$BASE" >> "$GITHUB_OUTPUT"
           gh api -H "Accept: application/vnd.github.v3.diff" "repos/${{ github.repository }}/compare/$BASE...$SHA" > "$RUNNER_TEMP/pr.diff" || { echo "::error::Diff de la PR illisible."; exit 1; }
           [ -s "$RUNNER_TEMP/pr.diff" ] || { echo "::error::Diff de la PR vide."; exit 1; }
-          if [ "$(wc -c < "$RUNNER_TEMP/pr.diff")" -gt 92160 ]; then echo "::error::ARRET=patch_trop_gros"; exit 1; fi
+          if [ "$(wc -c < "$RUNNER_TEMP/pr.diff")" -gt 153600 ]; then echo "::error::ARRET=patch_trop_gros"; exit 1; fi
           # Garde deterministe : fichiers touches et interdits (regex INTERDIT du workflow). Aucun nom n'est affiche.
           gh api "repos/${{ github.repository }}/compare/$BASE...$SHA" --jq '.files[].filename' > "$RUNNER_TEMP/touches.txt" || { echo "::error::Liste des fichiers illisible."; exit 1; }
           NBF=$(gh api "repos/${{ github.repository }}/compare/$BASE...$SHA" --jq '.files | length') || { echo "::error::Liste des fichiers illisible."; exit 1; }
