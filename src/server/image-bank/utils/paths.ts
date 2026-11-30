@@ -43,6 +43,82 @@ export function absoluteUrl(siteUrl: string, path: string): string {
   return `${siteUrl}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
+// ─── Verrou de contenu dans l'URL (D3 Will) ──────────────────────────────────
+//
+// Décision D3 : une image peut être servie avec un cache d'UN AN en `immutable`
+// À CONDITION que son adresse change quand son contenu change. Sans empreinte,
+// l'adresse est stable : un cache long y figerait l'ancienne image.
+//
+// L'empreinte est donc portée par l'URL (`?v=…`) et dérivée de données DÉJÀ en
+// base, sans migration : `ImageAsset.fileHash` (SHA-256 de l'original, présent
+// pour tout upload admin) ou, à défaut, `updatedAt` (images seedées). Les deux
+// changent avec le contenu ; `fileHash` est simplement plus précis.
+
+/** Cache long : UNIQUEMENT pour une URL qui porte une empreinte de contenu. */
+export const IMAGE_CACHE_IMMUTABLE = "public, max-age=31536000, immutable";
+
+/** Cache court : anciennes URLs sans empreinte, dont l'adresse ne change pas. */
+export const IMAGE_CACHE_COURT = "public, max-age=3600";
+
+/** Champs suffisants pour dériver une empreinte stable (déjà chargés en base). */
+export type ImageVersionSource = {
+  fileHash?: string | null;
+  updatedAt?: Date | string | null;
+};
+
+/**
+ * Empreinte courte et stable d'une image.
+ *
+ * `fileHash` est un SHA-256 : on en garde 12 caractères (48 bits), largement
+ * assez pour distinguer deux contenus, assez court pour rester lisible.
+ * Repli sur `updatedAt` en base 36 quand l'image n'a pas de hash (seed).
+ * Renvoie `null` si aucune source fiable n'est disponible : l'appelant produit
+ * alors l'URL nue, servie en cache court.
+ */
+export function imageVersionFor(image: ImageVersionSource): string | null {
+  const hash = image.fileHash?.trim();
+  if (hash) return hash.slice(0, 12).toLowerCase();
+
+  if (image.updatedAt) {
+    const date = image.updatedAt instanceof Date ? image.updatedAt : new Date(image.updatedAt);
+    const ms = date.getTime();
+    if (Number.isFinite(ms)) return ms.toString(36);
+  }
+  return null;
+}
+
+/** Ajoute `?v=<empreinte>` à une URL (respecte une query existante). */
+export function withImageVersion(url: string, version: string | null): string {
+  if (!version) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}`;
+}
+
+/** URL absolue d'un fichier image, verrouillée par l'empreinte de l'image. */
+export function versionedImageUrl(
+  siteUrl: string,
+  filePath: string,
+  image: ImageVersionSource,
+): string {
+  return withImageVersion(absoluteUrl(siteUrl, filePath), imageVersionFor(image));
+}
+
+/**
+ * `Cache-Control` de la réponse qui sert un fichier image.
+ *
+ * La décision dépend de la PRÉSENCE d'une empreinte `v` dans l'URL, jamais de
+ * l'hôte ni du fichier : une adresse versionnée peut être immuable (son contenu
+ * ne changera pas sans nouvelle adresse), une adresse nue doit rester courte.
+ */
+export function imageCacheControl(url: string | URL): string {
+  let searchParams: URLSearchParams;
+  try {
+    searchParams = (typeof url === "string" ? new URL(url, "http://localhost") : url).searchParams;
+  } catch {
+    return IMAGE_CACHE_COURT;
+  }
+  return searchParams.get("v")?.trim() ? IMAGE_CACHE_IMMUTABLE : IMAGE_CACHE_COURT;
+}
+
 /** Page URL absolue d'une image (détail). */
 export function pageUrlFor(siteUrl: string, locale: ImageBankLocale, slug: string): string {
   return `${siteUrl}/${locale}/${GALLERY_SEGMENT[locale]}/${slug}`;

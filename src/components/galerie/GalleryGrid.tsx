@@ -8,6 +8,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import type { ImageAsset, ImageAssetTranslation } from "../../../prisma/generated/client";
 
 type ImageWithTranslation = ImageAsset & {
@@ -40,13 +41,17 @@ type Props = {
  *  pour éviter les rendus flous sur la grille publique.
  */
 function resolveImgSrc(img: ImageWithTranslation, baseUrl: string): string {
+  // D3 — l'adresse d'affichage porte l'empreinte de contenu (`?v=…`), la même
+  // que le JSON-LD et le sitemap : cache long possible, invalidation par l'URL.
+  const version = imageVersionFor(img);
   // Slug-based : image principale depuis public/ (Next.js optimise la taille)
-  if (img.filePath && !img.filePath.startsWith("/image-bank")) {
+  if (!img.filePath.startsWith("/image-bank")) {
     const p = img.filePath.startsWith("/") ? img.filePath : `/${img.filePath}`;
-    return p;
+    return withImageVersion(p, version);
   }
-  // UUID-based (admin upload via Docker volume) — medium variant
-  return `${baseUrl}/image-bank/${img.id}/image-md.webp`;
+  // UUID-based (admin upload) — `filePath` est la source de vérité (G0), plus un
+  // variant deviné : l'URL servie est exactement celle déclarée.
+  return withImageVersion(`${baseUrl}${img.filePath}`, version);
 }
 
 export function GalleryGrid({
