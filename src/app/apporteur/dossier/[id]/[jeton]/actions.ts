@@ -308,7 +308,12 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
   try {
     return await deposerPiece(dossier.id, type, fichier.name || "piece", octets, expireAt);
   } catch (err) {
-    Sentry.captureException(err, { tags: { service: "apporteur-dossier", etape: "depot-piece" } });
+    // Contexte MINIMAL (comme la signature) : l'erreur brute peut citer une clé de stockage, le
+    // jeton ou le nom du fichier. Seul le nom de l'erreur part à Sentry.
+    const nom = err instanceof Error ? err.name : "inconnue";
+    Sentry.captureException(new Error(`apporteur-dossier : dépôt de pièce échoué (${nom})`), {
+      tags: { service: "apporteur-dossier", etape: "depot-piece" },
+    });
     return {
       ok: false,
       message:

@@ -79,6 +79,7 @@ beforeEach(() => {
     entreprise: {
       siren: "732829320",
       active: true,
+      francaise: true,
       personnes: [{ nom: "MARTIN", prenoms: "CLAIRE", qualite: null }],
       dirigeantsSocietes: 0,
     },

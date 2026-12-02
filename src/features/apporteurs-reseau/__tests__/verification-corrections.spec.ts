@@ -111,7 +111,10 @@ beforeEach(() => {
   h.envoyer.mockResolvedValue("envoye");
   h.lireDossier.mockResolvedValue(dossier());
   h.purgerContenuPieces.mockResolvedValue(2);
-  h.registre.mockResolvedValue({ ok: true, entreprise: { siren: "732829320", active: true } });
+  h.registre.mockResolvedValue({
+    ok: true,
+    entreprise: { siren: "732829320", active: true, francaise: true },
+  });
   vi.stubEnv("AUTH_SECRET", "secret-de-test");
 });
 
@@ -128,14 +131,15 @@ describe("07/10 (ordre de Will) : aucune contresignature sans SIREN valide et AC
   });
 
   it.each([
-    [{ ok: false, raison: "indisponible" }, "ne répond pas"],
-    [{ ok: false, raison: "introuvable" }, "introuvable"],
+    // Lot 39 : registre muet = « Kbis non reçu » (la preuve de remplacement est le Kbis).
+    [{ ok: false, raison: "indisponible" }, "Kbis non reçu"],
+    [{ ok: false, raison: "introuvable" }, "Kbis non reçu"],
     [{ ok: true, entreprise: { siren: "732829320", active: false } }, "cessée"],
   ])("registre %j : refus avec un message clair, aucun envoi", async (rep, motif) => {
     h.registre.mockResolvedValue(rep);
     const r = await appliquerDecision(ID, "contresigner", null);
     expect(r).toMatchObject({ ok: false });
-    expect((r as { message: string }).message).toContain("SIREN à vérifier");
+    expect((r as { message: string }).message).toMatch(/SIREN à vérifier|Kbis non reçu/);
     expect((r as { message: string }).message).toContain(motif);
     expect(h.envoyer).not.toHaveBeenCalled();
   });
@@ -147,7 +151,7 @@ describe("07/10 (ordre de Will) : aucune contresignature sans SIREN valide et AC
   });
 });
 
-describe("refus définitif : identité ET RIB purgés", () => {
+describe("refus définitif : identité, RIB ET Kbis purgés", () => {
   it("purge les deux types dans la même transaction que le changement de statut", async () => {
     const r = await appliquerDecision(ID, "refuser", "Hors périmètre");
     expect(r).toMatchObject({ ok: true });
@@ -157,7 +161,7 @@ describe("refus définitif : identité ET RIB purgés", () => {
     expect(maj.data.iban).toBeNull();
     expect(h.purgerContenuPieces).toHaveBeenCalledTimes(1);
     const [, filtre] = h.purgerContenuPieces.mock.calls[0]!;
-    expect(filtre).toEqual({ apporteurId: ID, types: ["identite", "rib"] });
+    expect(filtre).toEqual({ apporteurId: ID, types: ["identite", "rib", "immatriculation"] });
     // L'ordre : d'abord le statut, puis la purge (même transaction).
     expect(h.appUpdate.mock.invocationCallOrder[0]).toBeLessThan(
       h.purgerContenuPieces.mock.invocationCallOrder[0]!,
