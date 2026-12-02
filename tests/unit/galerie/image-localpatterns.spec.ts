@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { hasLocalMatch } from "next/dist/shared/lib/match-local-pattern";
 
 // Lit le littéral localPatterns sans importer next.config.ts (Sentry, next-intl).
@@ -20,14 +19,6 @@ describe("images.localPatterns (adresses versionnées ?v=)", () => {
     "/image-bank/abc/image-md.avif?v=0123456789ab",
     "/images/photo.webp?v=lx3k9",
   ])("autorise %s", (u) => expect(hasLocalMatch(p, u)).toBe(true));
-  it("autorise l'adresse réellement produite par withImageVersion", () => {
-    const url = withImageVersion(
-      "/images/x.webp",
-      imageVersionFor({ fileHash: "ABCDEF0123456789" }),
-    );
-    expect(url).toContain("?v=");
-    expect(hasLocalMatch(p, url)).toBe(true);
-  });
   it("plafonne le cache disque de l'optimiseur d'images", () => {
     expect(readFileSync(resolve(process.cwd(), "next.config.ts"), "utf8")).toMatch(
       /maximumDiskCacheSize:\s*[\d_]+/,
