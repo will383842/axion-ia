@@ -36,6 +36,7 @@ import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { priseEnChargeSocieteOccupe } from "./occupation";
 import { creerPresentation, nomComplet, presentationOccupe } from "./presentations";
+import { MESSAGE_CONFLIT_SERIALISATION } from "./serialisation";
 import { versReservationProvisoire } from "./regle-attribution";
 import { lireReservations } from "./reservation-presentation";
 import {
@@ -184,7 +185,10 @@ export async function declarerEntreprise(
   if (!r.ok)
     return {
       ok: false,
-      message: r.etatRegistre === "fermee" ? r.message : MESSAGE_NEUTRE,
+      message:
+        r.etatRegistre === "fermee" || r.message === MESSAGE_CONFLIT_SERIALISATION
+          ? r.message
+          : MESSAGE_NEUTRE,
     };
 
   // Art. 3.5 : si le déclarant était informé au premier rang, sa nouvelle déclaration consomme son délai.
