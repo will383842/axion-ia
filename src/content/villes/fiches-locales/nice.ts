@@ -165,7 +165,7 @@ export const FICHE_NICE: FicheLocale = {
     },
     {
       q: "La journée peut-elle se tenir à Cagnes-sur-Mer, à Vence ou dans la vallée de la Vésubie ?",
-      a: "Oui, les 51 communes de la métropole sont concernées, de Cagnes-sur-Mer et Vence à Saint-Martin-Vésubie, Roquebillière ou Utelle. Nous n’avons pas de bureau à Nice : tout se passe dans vos locaux. Le Diagnostic IA offert de 45 minutes arrête la date, l’adresse et le nombre de participants, jusqu’à 15 personnes pour l’atelier de l’après-midi.",
+      a: "Oui, les 51 communes de la métropole sont concernées, de Cagnes-sur-Mer et Vence à Saint-Martin-Vésubie, Roquebillière ou Utelle. Nous n’avons pas de bureau à Nice : tout se passe dans vos locaux. Le Diagnostic IA offert de 45 minutes arrête la date, l’adresse et le nombre de participants ; la formation de l’après-midi accueille jusqu’à 15 personnes.",
     },
     {
       q: "Quelles institutions niçoises citez-vous, et pourquoi ?",

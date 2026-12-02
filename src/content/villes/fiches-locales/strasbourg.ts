@@ -147,7 +147,7 @@ export const FICHE_STRASBOURG: FicheLocale = {
     },
     {
       q: "Peut-on organiser la journée à Schiltigheim ou à Illkirch-Graffenstaden ?",
-      a: "Oui, partout dans l’Eurométropole : ses 33 communes, de Schiltigheim à Wolfisheim, en passant par Bischheim, Ostwald ou Vendenheim. L’audit puis la formation ont lieu chez vous, faute de bureau strasbourgeois. La conversation préalable, gratuite et de 45 minutes, détermine la date et l’adresse ; l’atelier de l’après-midi accueille jusqu’à 15 personnes, pas davantage.",
+      a: "Oui, partout dans l’Eurométropole : ses 33 communes, de Schiltigheim à Wolfisheim, en passant par Bischheim, Ostwald ou Vendenheim. L’audit puis la formation ont lieu chez vous, faute de bureau strasbourgeois. La conversation préalable, gratuite et de 45 minutes, détermine la date et l’adresse ; la formation de l’après-midi accueille jusqu’à 15 personnes, pas davantage.",
     },
     {
       q: "Les 394 établissements du numérique sont-ils les seuls concernés ?",

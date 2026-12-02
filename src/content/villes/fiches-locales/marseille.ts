@@ -213,7 +213,7 @@ export const FICHE_MARSEILLE: FicheLocale = {
     },
     {
       q: "Faut-il se trouver à Marseille même pour organiser la journée ?",
-      a: "Non : la métropole compte 92 communes, d’Aubagne à Martigues, d’Istres à Cassis, de Vitrolles à La Ciotat. Aucun bureau à Marseille ne vous attend ; la journée se tient dans vos locaux, à l’adresse que vous indiquez. Au préalable, un échange gratuit de 45 minutes arrête la date et le nombre de participants. L’atelier de l’après-midi accueille jusqu’à 15 personnes.",
+      a: "Non : la métropole compte 92 communes, d’Aubagne à Martigues, d’Istres à Cassis, de Vitrolles à La Ciotat. Aucun bureau à Marseille ne vous attend ; la journée se tient dans vos locaux, à l’adresse que vous indiquez. Au préalable, un échange gratuit de 45 minutes arrête la date et le nombre de participants. La formation de l’après-midi accueille jusqu’à 15 personnes.",
     },
     {
       q: "Les institutions marseillaises citées sont-elles vos partenaires ?",

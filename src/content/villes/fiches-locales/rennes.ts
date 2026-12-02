@@ -157,7 +157,7 @@ export const FICHE_RENNES: FicheLocale = {
     },
     {
       q: "Le déroulé change-t-il à Cesson-Sévigné ou à Saint-Grégoire ?",
-      a: "Non. Dans chacune des 43 communes de Rennes Métropole, de Bruz à Pacé, la journée suit le même programme : audit le matin, formation de 4 h l’après-midi, jusqu’à 15 personnes. Aucun bureau rennais ; l’équipe vient chez vous. Le Diagnostic IA gratuit fixe la date et l’adresse en 45 minutes, sans réservation préalable de la journée.",
+      a: "Non. Dans chacune des 43 communes de Rennes Métropole, de Bruz à Pacé, la journée suit le même programme : audit le matin, formation de 4 h l’après-midi, jusqu’à 15 personnes. Aucun bureau rennais ; l’équipe vient chez vous. Le Diagnostic IA gratuit fixe la date et l’adresse en 45 minutes.",
     },
     {
       q: "Quels organismes rennais sont cités, et sont-ils vos partenaires ?",
