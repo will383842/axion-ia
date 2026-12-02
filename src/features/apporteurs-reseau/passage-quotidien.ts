@@ -64,6 +64,7 @@ import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
 import { passerFileAttente } from "./file-attente";
+import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { passerPrisesEnCharge } from "./prise-en-charge-societe";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
@@ -1691,10 +1692,25 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
       // entre la saisie et le terme (la couverture de `presentationPourEtablissement` l'a déjà vérifié).
       const rattrapable =
         p.statut === "terminee" && p.confirmeeAt === null && !!p.reservation?.echueAt;
+      const issue = { societePremiere: false };
       const validee =
         dejaValidee ||
         ((p.statut === "reservee" || rattrapable) &&
-          (await validerParCommande(p.id, d.acceptedAt!, maintenant)));
+          (await validerParCommande(p.id, d.acceptedAt!, maintenant, issue)));
+      if (issue.societePremiere) {
+        // La Société était là avant : rien n'est validé, rien n'est annoncé à l'apporteur, et
+        // surtout aucune « commission due ». Williams répond « Pas disponible ».
+        await alerteInterne({
+          jobId: `apporteur-commande-societe-premiere-${d.id}`,
+          code: "apporteur_commande_societe_premiere",
+          titre: `Société première, répondre « Pas disponible » : ${p.denomination}`,
+          message: `${p.denomination} a signé une commande le ${dateEnClair(d.acceptedAt!)}, mais la déclaration de l'apporteur a été reçue pendant une prise en charge de la Société (art. 3.5). Société première : aucune validation n'est enregistrée et l'apporteur n'est pas prévenu. Répondre « Pas disponible » à la déclaration en console.`,
+          cibleType: "PresentationEntreprise",
+          cibleId: p.id,
+          maintenant,
+        });
+        continue;
+      }
       if (validee && !dejaValidee) {
         bilan.validationsParCommande += 1;
         p.statut = "confirmee";
@@ -1765,6 +1781,7 @@ async function validerParCommande(
   presentationId: string,
   signeeAt: Date,
   maintenant: Date,
+  issue: { societePremiere: boolean } = { societePremiere: false },
 ): Promise<boolean> {
   let conflit = false;
   try {
@@ -1778,9 +1795,30 @@ async function validerParCommande(
       if (ligne.echueAt && !(signeeAt.getTime() <= ligne.reserveeJusquAt.getTime())) return false;
       const p = await tx.presentationEntreprise.findUnique({
         where: { id: presentationId },
-        select: { id: true, siren: true, apporteurId: true, statut: true, confirmeeAt: true },
+        select: {
+          id: true,
+          siren: true,
+          apporteurId: true,
+          statut: true,
+          confirmeeAt: true,
+          recueAt: true,
+        },
       });
       if (!p || p.confirmeeAt) return false;
+      // Art. 3.5 : même contrôle que `validation-rendez-vous.ts`. Une déclaration reçue pendant une
+      // prise en charge de la Société est postérieure : elle ne se valide jamais contre elle, pas
+      // non plus par un devis signé. Évalué à la date de réception, avant toute écriture.
+      const perim = (await lireEtablissements([p.id], tx)).get(p.id)!;
+      if (
+        await priseEnChargeSocieteOccupe(
+          { siren: p.siren, siret: perim.siret, entreprise: perim.entreprise },
+          p.recueAt,
+          tx as unknown as DbSociete,
+        )
+      ) {
+        issue.societePremiere = true;
+        return false;
+      }
       const rattrapage = p.statut === "terminee";
       if (rattrapage && !ligne.echueAt) return false; // terminée par résiliation : rien à rattraper
       if (p.statut !== "reservee" && !rattrapage) return false;
