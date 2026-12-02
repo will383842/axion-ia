@@ -218,7 +218,13 @@ export async function passerPrisesEnCharge(
   try {
     lignes = await delegate.findMany({
       where: { echueAt: null, reserveeJusquAt: { lt: maintenant }, protegeeJusquAt: null },
-      select: { id: true },
+      select: {
+        id: true,
+        enregistreeAt: true,
+        reserveeJusquAt: true,
+        rendezVousPrisAt: true,
+        rendezVousAt: true,
+      },
       take: 2000,
     });
   } catch (err) {
@@ -226,6 +232,14 @@ export async function passerPrisesEnCharge(
     throw err;
   }
   for (const l of lignes) {
+    // Comme `reservationOccupe` : un rendez-vous PRIS pendant les 60 jours (bornes incluses) et pas
+    // encore tenu peut encore valider la prise en charge : la ligne n'est pas déclarée échue.
+    const pris = l.rendezVousPrisAt as Date | null | undefined;
+    if (pris && !l.rendezVousAt) {
+      const enreg = (l.enregistreeAt as Date).getTime();
+      const fin = (l.reserveeJusquAt as Date).getTime();
+      if (!(pris.getTime() < enreg) && !(pris.getTime() > fin)) continue;
+    }
     try {
       const r = await delegate.updateMany({
         where: { id: l.id as string, echueAt: null, protegeeJusquAt: null },

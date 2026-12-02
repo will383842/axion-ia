@@ -222,3 +222,36 @@ describe("prise-en-charge-societe — échéance quotidienne", () => {
     expect(etat.prises[0]!.echueAt).toBeNull();
   });
 });
+
+describe("prise-en-charge-societe — rendez-vous pris, pas encore tenu", () => {
+  it("une ligne dont le rendez-vous a été PRIS pendant les 60 jours n'est pas déclarée échue", async () => {
+    const enregistreeAt = D("2026-11-01T10:00:00Z");
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [
+        prise({
+          id: "attend",
+          enregistreeAt,
+          reserveeJusquAt: finReservation(enregistreeAt),
+          rendezVousPrisAt: D("2026-12-20T10:00:00Z"),
+        }),
+        prise({
+          id: "sans",
+          enregistreeAt,
+          reserveeJusquAt: finReservation(enregistreeAt),
+        }),
+        prise({
+          id: "pris-hors-fenetre",
+          enregistreeAt,
+          reserveeJusquAt: finReservation(enregistreeAt),
+          rendezVousPrisAt: D("2026-12-31T10:00:00Z"),
+        }),
+      ],
+    });
+    const b = bilan();
+    await passerPrisesEnCharge(D("2027-01-05T10:00:00Z"), b, db);
+    expect(b.prisesEnChargeEchues).toBe(2);
+    expect(etat.prises.find((l) => l.id === "attend")!.echueAt).toBeNull();
+    expect(etat.prises.find((l) => l.id === "sans")!.echueAt).not.toBeNull();
+    expect(etat.prises.find((l) => l.id === "pris-hors-fenetre")!.echueAt).not.toBeNull();
+  });
+});
