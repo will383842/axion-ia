@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { SOURCE_TYPES } from "../../../src/server/image-bank/constants";
 
 const racine = process.cwd();
 const dossier = readdirSync(join(racine, "prisma/migrations")).find((d) =>
@@ -61,9 +60,14 @@ describe("migration epingles_sur_page : additive et rejouable (AGENTS.md, DEUX c
 });
 
 describe("SOURCE_TYPES", () => {
-  it("accepte « epingle », jamais à la place de ai_generated", () => {
-    expect(SOURCE_TYPES).toContain("epingle");
-    expect(SOURCE_TYPES).toContain("ai_generated");
+  // Lu comme du texte : importer le module image-bank hors de ses zones est interdit
+  // par `pnpm image-bank:isolation-check` (§ 7.1).
+  const constantes = readFileSync(join(racine, "src/server/image-bank/constants.ts"), "utf8");
+  const ligne = /export const SOURCE_TYPES = \[([^\]]*)\] as const;/.exec(constantes);
+  const valeurs = (ligne?.[1] ?? "").split(",").map((v) => v.trim().replace(/"/g, ""));
+  it("accepte « epingle » sans retirer ai_generated", () => {
+    expect(valeurs).toContain("epingle");
+    expect(valeurs).toContain("ai_generated");
     expect("epingle".length).toBeLessThanOrEqual(20); // image_assets.source_type VARCHAR(20)
   });
 });
