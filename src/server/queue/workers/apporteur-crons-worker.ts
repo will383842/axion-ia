@@ -23,6 +23,8 @@
  *     vigilance, « commande signée » (`features/apporteurs-reseau/passage-quotidien.ts`).
  *   · `reseau-facturation` (toutes les heures, minute 10 UTC, 2026-10-06) — seulement
  *     « commissions » et « autofacturation » : l'apporteur est facturé dès que sa commission est due.
+ *     Même passage horaire (#39, PR 4) : demande de Kbis automatique + relance J+7, interrupteur
+ *     `APPORTEURS_KBIS_AUTO` éteint par défaut (`features/apporteurs-reseau/kbis-auto.ts`).
  *
  * Doctrine de log : on ne journalise que ce qui s'est passé. Un passage qui ne
  * trouve rien à faire se tait ; un passage suspendu (lien de réservation absent)
@@ -201,6 +203,29 @@ async function passerFacturation(): Promise<void> {
   if (erreurs === 0) await noterReussite("reseau-facturation");
   if (Object.values(faits).some((n) => n > 0) || erreurs > 0) {
     console.warn(`[apporteur-crons] réseau facturation : ${JSON.stringify(r)}`);
+  }
+  await passerKbisAutomatique();
+}
+
+/**
+ * Demande de Kbis automatique et relance J+7 (#39, PR 4), au rythme horaire. Isolée : une panne ici
+ * ne fait jamais échouer la facturation, et la charge d'erreur ne porte ni adresse ni lien.
+ * Interrupteur `APPORTEURS_KBIS_AUTO` (éteint par défaut) lu par le passage lui-même.
+ */
+async function passerKbisAutomatique(): Promise<void> {
+  try {
+    const { passerKbisAuto } = await import("@/features/apporteurs-reseau/kbis-auto");
+    const r = await passerKbisAuto();
+    if (r.suspendu) return;
+    if (r.demandes + r.relances + r.registreRevenu + r.erreurs > 0) {
+      console.warn(`[apporteur-crons] kbis automatique : ${JSON.stringify(r)}`);
+    }
+  } catch (err) {
+    console.error(
+      "[apporteur-crons] kbis automatique en échec :",
+      (err as Error)?.name ?? "Erreur",
+    );
+    captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, undefined, err);
   }
 }
 

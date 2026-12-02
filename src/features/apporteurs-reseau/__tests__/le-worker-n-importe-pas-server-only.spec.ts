@@ -17,6 +17,8 @@ const ATTEINTS_PAR_LE_WORKER = [
   "alerte-vigilance.ts",
   "signaler.ts",
   "rebonds.ts",
+  "kbis-auto.ts",
+  "interrupteur-kbis-auto.ts",
 ];
 
 describe("modules atteints par le worker des apporteurs", () => {
