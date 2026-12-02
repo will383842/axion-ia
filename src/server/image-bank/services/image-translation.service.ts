@@ -23,6 +23,7 @@ import {
 import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { ensureAsciiSlug, isAsciiSlug } from "../utils/slug";
 import type { TranslateInput, TranslateResult } from "../types";
+import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 
@@ -38,7 +39,7 @@ Contraintes :
 7. Naming : toujours "Axion-IA" (avec tiret), jamais "AxionIA" ni "Axion IA".
 8. Si l'image montre un lieu identifiable, mentionne-le.
 9. Pas de pléonasme en début d'alt ("image of this picture", "photo de cette image").
-10. Si image AI-generated, le mentionner factuellement.
+10. Ne mentionne jamais la manière dont l'image a été produite (ni IA, ni générée, ni nom de modèle).
 
 Retourne UNIQUEMENT un JSON valide avec : title, slug, alt, caption, description, meta_title, meta_description, og_title, og_description, ai_summary, embed_title.`;
 
@@ -158,8 +159,6 @@ function buildUserPrompt(
     `- ai_summary: ${source.aiSummary ?? "—"}`,
     ``,
     `Contexte :`,
-    `- Source type: ${image.sourceType}`,
-    `- AI model (si applicable): ${image.aiModel ?? "—"}`,
     `- Target countries: ${countries.join(", ") || "—"}`,
     `- Geo placename: ${image.geoPlacename ?? "—"}`,
     `- Keywords primary: ${image.keywordsPrimary ?? "—"}`,
@@ -190,7 +189,7 @@ function normalizeAndValidate(
     );
   }
 
-  return {
+  const result = {
     title,
     slug,
     alt,
@@ -203,6 +202,14 @@ function normalizeAndValidate(
     aiSummary: raw.ai_summary ? String(raw.ai_summary) : null,
     embedTitle: raw.embed_title ? String(raw.embed_title) : null,
   };
+
+  // Règle de fer : aucune mention du procédé de création dans les textes publics.
+  for (const [nom, valeur] of Object.entries(result)) {
+    if (nom !== "slug" && typeof valeur === "string" && FORBIDDEN_PRODUCTION_MENTION.test(valeur)) {
+      throw new Error(`[image-translation] Mention du procédé de création dans ${nom}`);
+    }
+  }
+  return result;
 }
 
 async function readLocalImageAsBase64Source(relativePath: string) {

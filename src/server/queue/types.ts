@@ -182,6 +182,8 @@ export type EmailJobName =
   | "apporteur-dossier-refuse"
   | "apporteur-dossier-a-verifier"
   | "apporteur-dossier-recu"
+  // Chantier Kbis (#39, PR 1) : livré au worker AVANT son émetteur (PR 4).
+  | "apporteur-kbis-a-deposer"
   | "apporteur-commission-suspension"
   | "apporteur-regime-tva"
   | "apporteur-manquement"

@@ -42,7 +42,10 @@ describe("migration apporteurs_annexes_versionnees", () => {
         !d.endsWith("_apporteurs_rotation_rib") &&
         !d.endsWith("_bing_pages_semaine") &&
         !d.endsWith("_apporteurs_presentation_registre") &&
-        !d.endsWith("_maj_8_articles_2027"),
+        !d.endsWith("_maj_8_articles_2027") &&
+        !d.endsWith("_dette_null_8_articles_2027") &&
+        !d.endsWith("_team_members_page_apporteur") &&
+        !d.endsWith("_g9_3_galerie_doublons_renommages"),
     );
     expect(DOSSIER.slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });

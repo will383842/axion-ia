@@ -107,6 +107,12 @@ export const TEXTES = {
   recuPastille: "Dossier reçu",
   recuTitre: "Dossier reçu, en cours de vérification",
   recuLigne: "Vous recevrez votre contrat contresigné par e‑mail.",
+  // Registre public muet : le Kbis remplace ce que nous n'avons pas pu lire nous-mêmes.
+  kbisTitre: "Ajoutez votre extrait Kbis",
+  kbisLigne:
+    "Le registre public ne nous a pas répondu : avec votre extrait, nous pouvons finir de vérifier votre dossier.",
+  kbisAide:
+    "Extrait Kbis ou extrait RNE de moins de 3 mois, à télécharger sur data.inpi.fr (PDF, photo ou scan lisible).",
   signePastille: "Contrat signé",
   signeTitre: "Votre contrat est signé",
   signeLigne: "Vous pouvez nous déclarer une entreprise ci-dessous.",

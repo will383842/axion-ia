@@ -46,13 +46,11 @@ describe("aiguillage dans page.tsx", () => {
     expect([...src.matchAll(/gabaritsV2Actifs\(\)/g)]).toHaveLength(1);
   });
 
-  it("le JSON-LD passé au gabarit est celui de la V1 (articleJsonLd, personJsonLd), sans nouveau nœud", () => {
+  it("le JSON-LD passé au gabarit est celui de la V1 (articleJsonLd + FAQPage du corps éventuel : l\u2019auteur est émis en ligne depuis le 02/12/2026), sans nouveau nœud", () => {
     const garde = src.indexOf("if (gabaritsV2Actifs())");
     const retourV1 = src.indexOf("return (\n    <>\n      {/* Refonte templates 2026-06-22");
     const bloc = src.slice(garde, retourV1);
-    expect(bloc).toContain(
-      "jsonLd={personJsonLd ? [articleJsonLd, personJsonLd] : [articleJsonLd]}",
-    );
+    expect(bloc).toContain("jsonLd={[articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])]}");
     expect(bloc).not.toMatch(/build\w*JsonLd\(/);
   });
 

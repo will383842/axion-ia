@@ -163,6 +163,19 @@ const nextConfig: NextConfig = {
     // doctrine = 1 an immutable (les hashes URL `next/image` garantissent
     // invalidation sur changement de source).
     minimumCacheTTL: 31536000,
+    // Adresses locales versionnées (?v=<empreinte>, withImageVersion, #2639) :
+    // sans localPatterns, Next 16 n'accepte que `search: ""` et répond 400 sur
+    // /_next/image. `search` est omis exprès sur la banque d'images : l'empreinte
+    // varie par image (comparaison exacte côté Next).
+    localPatterns: [
+      { pathname: "**", search: "" }, // défaut conservé : chemins nus
+      { pathname: "/image-bank/**" },
+      { pathname: "/images/**" },
+    ],
+    // ?v= est libre sur la banque d'images : on plafonne le cache disque de
+    // /_next/image (sinon 50 % du disque libre, gardé 1 an) pour qu'on ne puisse
+    // pas le remplir avec des adresses inventées. Recommandation Opus, PR #2684.
+    maximumDiskCacheSize: 2_000_000_000,
   },
   experimental: {
     // Recovery build OOM 2026-06-08 — la compilation webpack (`next build
@@ -301,6 +314,21 @@ const nextConfig: NextConfig = {
         {
           source: "/observatoire-ia/participer",
           destination: "/fr/diagnostic#observatoire",
+          statusCode: 301,
+        },
+        // Auteur des articles (décision de Williams, 02/12/2026) : l'ancienne URL d'auteur du
+        // personnage « Manon » (404 jusqu'ici) renvoie en 301 vers la fiche de Williams Jullin.
+        // Aucune page n'est supprimée (`/fr/equipe/manon` reste servie). L'EN (désactivé)
+        // atterrit sur la cible FR, comme le fait le proxy pour tout /en/*.
+        // Garde : tests/unit/seo/auteur-articles-williams.spec.ts.
+        {
+          source: "/:locale(fr|en)/blog/auteur/manon",
+          destination: "/fr/equipe/williams",
+          statusCode: 301,
+        },
+        {
+          source: "/:locale(fr|en)/blog/author/manon",
+          destination: "/fr/equipe/williams",
           statusCode: 301,
         },
         // Cas concrets éteints (2026-11-08, retrait juridique) : URLs déjà indexées → 301 vers la
@@ -628,6 +656,17 @@ const nextConfig: NextConfig = {
           source: "/:locale(fr|en)/faq/billing",
           destination: "/:locale/faq/facturation",
           permanent: true,
+        },
+        // 2026-12-02 (SEO) — pages croisées /secteurs/<secteur>/<prestation> (50 URLs) quasi
+        // vides en production (~1 400 caractères) alors que des épingles Pinterest y envoient du
+        // public : 301 vers le pilier /secteurs/<secteur> (complet). Les croisées sont aussi
+        // retirées du sitemap et des liens internes. Retour : cf. PR « seo/secteurs-prestations-vides ».
+        // `etendreRedirections` génère les formes /fr, /en et sans langue en un seul saut.
+        {
+          source:
+            "/:locale(fr|en)/secteurs/:secteur(comptabilite_finance|btp_immobilier|restauration_hotellerie|sante_medecine|juridique|commerce_retail|industrie_logistique|artisanat_services|rh_recrutement|collectivites_public)/:prestation(audit|implementation|un-a-un|sites-web-augmentes|interventions-formations)",
+          destination: "/:locale/secteurs/:secteur",
+          statusCode: 301,
         },
         {
           source: "/:locale(fr|en)/faq/secteurs",

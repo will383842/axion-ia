@@ -59,9 +59,21 @@ export function vigilanceDemandee(e: {
   return e.enAttente || e.piecesDeposees > 0 || e.cumulCents >= APPROCHE_VIGILANCE_CENTS;
 }
 
-/** Types de pièces que l'apporteur peut déposer, selon l'état de son dossier. */
-export function piecesDeposables(etat: EtatPage): readonly TypePiece[] {
-  if (etat === "modifiable") return ["identite", "rib", "rc_pro"];
+/**
+ * Types de pièces que l'apporteur peut déposer, selon l'état de son dossier.
+ *
+ * Le Kbis (`immatriculation`) s'ouvre AUSSI avant la signature, et pendant l'attente de
+ * contresignature, quand le registre public est resté muet (`kbisExige`) : c'est alors la
+ * seule pièce déposable à l'état « en vérification ».
+ */
+export function piecesDeposables(
+  etat: EtatPage,
+  options: { kbisExige?: boolean } = {},
+): readonly TypePiece[] {
+  const kbis = options.kbisExige === true;
+  if (etat === "modifiable")
+    return kbis ? ["identite", "rib", "rc_pro", "immatriculation"] : ["identite", "rib", "rc_pro"];
+  if (etat === "a_verifier") return kbis ? ["immatriculation"] : [];
   if (etat === "signe") return ["vigilance", "immatriculation"];
   return [];
 }
@@ -138,8 +150,19 @@ export function nomAjoutable(
   return propre === "" ? null : propre;
 }
 
-/** Marqueur, dans le JSON `declarations`, d'une admission non jugée (registre muet). */
-export const CLE_REGISTRE_INDISPONIBLE = "_registre_indisponible";
+export {
+  CLE_REGISTRE_INDISPONIBLE,
+  CLE_REGISTRE_RAISON,
+  kbisExige,
+  type RaisonRegistre,
+} from "./marqueur-registre";
+
+/** Libellé de la raison du registre muet ; absente ou inconnue : le cas général. */
+export function libelleRaisonRegistre(raison: string | null | undefined): string {
+  if (raison === "introuvable") return "Registre : numéro introuvable";
+  if (raison === "indisponible") return "Registre : indisponible, ne répond pas";
+  return "Registre indisponible ou introuvable";
+}
 
 // ── Cases ────────────────────────────────────────────────────────────────
 

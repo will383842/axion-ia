@@ -76,6 +76,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import { getPageImages } from "@/lib/seo/page-images";
+import { dateRoute } from "@/lib/seo/fraicheur";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -84,8 +85,11 @@ interface Props {
 
 const PATH = "/roi";
 
-/** Date de dernière révision éditoriale du modèle — alimente `dateModified`. */
-const MODEL_REVISED_AT = "2026-08-12T00:00:00.000Z";
+/**
+ * Date de dernière révision du modèle — alimente `dateModified` et la date affichée.
+ * Même source que le `<lastmod>` du sitemap (`dateRoute`) : les deux ne peuvent plus diverger.
+ */
+const MODEL_REVISED_AT = dateRoute(PATH);
 
 export const revalidate = 3600;
 

@@ -13,11 +13,11 @@
 // (un lecteur RSS déduplique par <guid> ; un flux vide entre deux publications
 // serait pire qu'un flux stable).
 
+import { AUTEUR_ARTICLE } from "@/lib/blog/auteur-article";
 import { prisma } from "@/lib/prisma";
 import { routing, type Locale } from "@/i18n/routing";
 import { hasLocale } from "next-intl";
 import { SITE_URL } from "@/lib/seo";
-import { BRAND } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 300;
@@ -91,7 +91,7 @@ export async function GET(_req: Request, { params }: RouteContext) {
       // routage que `buildBlogSitemap`). Le feed pointe directement la canonique.
       const isGuide = t.slug.startsWith("guide-") || t.slug.startsWith("guide_");
       const link = `${SITE_URL}/${locale}/${isGuide ? "guides" : "blog"}/${t.slug}`;
-      const creator = row.author?.name ?? BRAND.name;
+      const creator = AUTEUR_ARTICLE.nom;
       return `    <item>
       <title>${escapeXml(t.title)}</title>
       <link>${link}</link>

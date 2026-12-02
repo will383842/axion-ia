@@ -10,6 +10,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "../../../prisma/generated/client";
 import type { StatutPresentation } from "../../../prisma/generated/client";
 
 import {
@@ -59,12 +60,15 @@ export async function lireAutresOccupants(
     presentationId?: string;
     saufApporteurId?: string;
     perimetre?: Etablissement;
+    /** Seules comptent les déclarations REÇUES strictement avant cette date (art. 3.5, l. 213). */
+    recuesAvant?: Date;
   },
 ): Promise<{ autres: PresentationAutre[]; reservations: Map<string, Reservation> }> {
   const commun = {
     siren: moi.siren,
     ...(moi.presentationId ? { id: { not: moi.presentationId } } : {}),
     ...(moi.saufApporteurId ? { apporteurId: { not: moi.saufApporteurId } } : {}),
+    ...(moi.recuesAvant ? { recueAt: { lt: moi.recuesAvant } } : {}),
   };
   const [actives, terminees20] = await Promise.all([
     db.presentationEntreprise.findMany({
@@ -121,7 +125,7 @@ export async function perimetreOccupeParPresentation(
   db: Db,
   perimetre: { siren: string; siret: string | null; entreprise: boolean },
   maintenant: Date,
-  opts: { saufApporteurId?: string } = {},
+  opts: { saufApporteurId?: string; recuesAvant?: Date } = {},
 ): Promise<boolean> {
   const etab: Etablissement = {
     siret: perimetre.entreprise ? null : perimetre.siret,
@@ -131,6 +135,7 @@ export async function perimetreOccupeParPresentation(
   const { autres, reservations } = await lireAutresOccupants(db, {
     siren: perimetre.siren,
     ...(opts.saufApporteurId ? { saufApporteurId: opts.saufApporteurId } : {}),
+    ...(opts.recuesAvant ? { recuesAvant: opts.recuesAvant } : {}),
     perimetre: etab,
   });
   const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
@@ -151,7 +156,8 @@ export async function perimetreOccupeParPresentation(
 export type DbSociete = {
   priseEnChargeSociete?: {
     findMany: (a: {
-      where: { siren: string };
+      where: Prisma.PriseEnChargeSocieteWhereInput;
+      orderBy?: Prisma.PriseEnChargeSocieteOrderByWithRelationInput[];
       select: Record<string, unknown>;
       take?: number;
     }) => Promise<PriseEnChargeVue[]>;
@@ -173,8 +179,9 @@ interface PriseEnChargeVue {
  * Les prises en charge du SIREN. Table absente (P2021) ou délégué absent de la copie : aucune.
  * Toute autre erreur remonte.
  */
-async function lirePrisesEnChargeVivantes(
+export async function lirePrisesEnChargeVivantes(
   siren: string,
+  maintenant: Date,
   db?: DbSociete,
 ): Promise<PriseEnChargeVue[]> {
   // Le client de l'appelant (transaction) s'il porte la table, sinon le client global.
@@ -183,7 +190,17 @@ async function lirePrisesEnChargeVivantes(
   if (!delegate) return [];
   try {
     return await delegate.findMany({
-      where: { siren },
+      // Filtre en base : une ligne terminée, ou échue depuis plus de 32 jours (30 jours de repos
+      // + marge), n'occupe plus rien ; sans ce filtre, `take` pouvait écarter une ligne vivante.
+      where: {
+        siren,
+        termineeAt: null,
+        OR: [
+          { echueAt: null },
+          { echueAt: { gt: new Date(maintenant.getTime() - 32 * 86_400_000) } },
+        ],
+      },
+      orderBy: [{ enregistreeAt: "asc" }, { id: "asc" }],
       select: {
         siret: true,
         enregistreeAt: true,
@@ -210,6 +227,9 @@ function priseEnChargeOccupe(
   l: PriseEnChargeVue,
   maintenant: Date,
 ): boolean {
+  // Une prise en charge enregistrée APRÈS la date évaluée n'existait pas : elle ne retient rien
+  // (la déclaration reçue avant elle est antérieure, art. 3.5).
+  if (l.enregistreeAt.getTime() > maintenant.getTime()) return false;
   const meme =
     perimetre.entreprise ||
     perimetre.siret === null ||
@@ -241,7 +261,7 @@ export async function priseEnChargeSocieteOccupe(
   maintenant: Date,
   db?: DbSociete,
 ): Promise<boolean> {
-  for (const l of await lirePrisesEnChargeVivantes(perimetre.siren, db))
+  for (const l of await lirePrisesEnChargeVivantes(perimetre.siren, maintenant, db))
     if (priseEnChargeOccupe(perimetre, l, maintenant)) return true;
   return false;
 }

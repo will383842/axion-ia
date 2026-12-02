@@ -79,3 +79,15 @@ export function faqDejaDansLeCorps(
   const communes = items.filter((i) => corps.has(norm(i.question))).length;
   return communes * 2 >= items.length;
 }
+
+/**
+ * Questions de `faqJson` ABSENTES du corps : quand la FAQ du corps recouvre déjà la
+ * majorité de `faqJson`, `ArticleFaq` n'affiche que celles-ci au lieu de tout masquer.
+ */
+export function questionsAbsentesDuCorps<T extends FaqItem>(
+  items: ReadonlyArray<T>,
+  html: string | null | undefined,
+): T[] {
+  const corps = new Set(extraireFaqDuCorps(html).map((i) => norm(i.question)));
+  return items.filter((i) => !corps.has(norm(i.question)));
+}

@@ -9,6 +9,7 @@
  */
 
 import type { Metadata } from "next";
+import type { Prisma } from "../../../../prisma/generated/client";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -16,24 +17,23 @@ import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { buildGalleryHubGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import {
-  type Module,
-  isValidModule,
-  getModuleLabel,
   MODULE_LABELS_FR,
   MODULE_LABELS_EN,
+  isValidModule,
+  type Module,
 } from "@/server/image-bank/taxonomy";
-
-type Filters = {
-  module?: string;
-  subModule?: string;
-  targetCity?: string;
-  targetRegion?: string;
-  targetSize?: string;
-  targetPersona?: string;
-  targetSector?: string;
-  targetTechno?: string;
-  page?: string;
-};
+import {
+  type Filters,
+  HUB_INTRO_FR,
+  activeFreeFilters,
+  buildHubDescription,
+  buildHubH1,
+  buildHubTitle,
+  buildQueryString,
+  hasUnknownFilter,
+  isBareHub,
+  parsePageNumber,
+} from "./filtres";
 
 const PAGE_SIZE = 24;
 
@@ -52,34 +52,23 @@ export async function generateMetadata({
   const filters = await searchParams;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
 
-  let title =
-    locale === "fr"
-      ? "Banque d'images IA — Visuels libres CC BY · Axion-IA"
-      : "AI Image Bank — Free CC BY visuals · Axion-IA";
-  const description =
-    locale === "fr"
-      ? "Banque d'images Axion-IA — IA opérationnelle, audits IA, implémentations Claude. Toutes sous licence CC BY 4.0."
-      : "Axion-IA image bank — operational AI, AI audits, Claude implementations. All under CC BY 4.0 license.";
-
-  if (filters.module && isValidModule(filters.module)) {
-    const moduleLabel = getModuleLabel(filters.module as Module, locale);
-    title =
-      locale === "fr"
-        ? `${moduleLabel} — Banque d'images | Axion-IA`
-        : `${moduleLabel} — Image bank | Axion-IA`;
-    if (filters.targetCity) {
-      title =
-        locale === "fr"
-          ? `${moduleLabel} à ${capitalizeCity(filters.targetCity)} — Banque d'images | Axion-IA`
-          : `${moduleLabel} in ${capitalizeCity(filters.targetCity)} — Image bank | Axion-IA`;
-    }
+  const pageNum = parsePageNumber(filters.page) ?? 1;
+  // G9-4 — vue filtrée sans aucune image publiée : 200 mais noindex,follow.
+  let vueSansImage = false;
+  if (!hasUnknownFilter(filters) && !isBareHub(filters, 1)) {
+    const nb = await prisma.imageAsset.count({
+      where: buildWhere(filters, locale),
+    });
+    vueSansImage = nb === 0;
   }
+  const title = buildHubTitle(filters, pageNum, locale);
+  const description = buildHubDescription(filters, pageNum, locale);
 
   // G1 — chaque page paginée FR est sa PROPRE canonique. La page 1 reste le
   // hub nu (`/fr/galerie`), les suivantes déclarent `?page=N`. Sans cela, les
   // pages 2 à 12 se déclaraient toutes copies de la page 1.
   // L'EN est laissé tel quel : sa canonique ne porte toujours pas `page`.
-  const pageForCanonical = parsePageNumber(filters.page) ?? 1;
+  const pageForCanonical = pageNum;
   const frCanonicalUrl = `${siteUrl}/fr/galerie${buildQueryString(filters, pageForCanonical)}`;
   const canonicalUrl =
     locale === "fr" ? frCanonicalUrl : `${siteUrl}/${locale}/galerie${buildQueryString(filters)}`;
@@ -95,7 +84,7 @@ export async function generateMetadata({
   }
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
       canonical: canonicalUrl,
@@ -109,7 +98,7 @@ export async function generateMetadata({
       type: "website",
     },
     robots: {
-      index: true,
+      index: !vueSansImage,
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
@@ -136,22 +125,12 @@ export default async function GalleryIndexPage({
   const pageNum = parsePageNumber(filters.page);
   if (pageNum === null) notFound();
 
+  // G9-4 — module inconnu ou valeur mal formée : 404 franc.
+  if (hasUnknownFilter(filters)) notFound();
+
   const offset = (pageNum - 1) * PAGE_SIZE;
 
-  const where = {
-    deletedAt: null,
-    isActive: true,
-    publishedAt: { not: null },
-    ...(filters.module ? { module: filters.module } : {}),
-    ...(filters.subModule ? { subModule: filters.subModule } : {}),
-    ...(filters.targetCity ? { targetCity: filters.targetCity } : {}),
-    ...(filters.targetRegion ? { targetRegion: filters.targetRegion } : {}),
-    ...(filters.targetSize ? { targetSize: filters.targetSize } : {}),
-    ...(filters.targetPersona ? { targetPersona: filters.targetPersona } : {}),
-    ...(filters.targetSector ? { targetSector: filters.targetSector } : {}),
-    ...(filters.targetTechno ? { targetTechno: filters.targetTechno } : {}),
-    translations: { some: { languageCode: locale, isPublished: true } },
-  };
+  const where = buildWhere(filters, locale);
 
   const [images, total] = await Promise.all([
     prisma.imageAsset.findMany({
@@ -168,6 +147,20 @@ export default async function GalleryIndexPage({
   // à 1 garde la page 1 valide quand la banque est vide.
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if (pageNum > lastPage) notFound();
+
+  // G9-4 — vue sans image : une valeur (ville, région…) qui n'existe nulle part
+  // en base est un 404 ; une valeur réelle sans image publiée reste une page
+  // 200 en noindex,follow. Les valeurs valides viennent de la base elle-même
+  // (même source que les images), jamais d'une liste figée : on ne met pas en
+  // 404 une ville réelle.
+  if (total === 0) {
+    for (const { key, value } of activeFreeFilters(filters)) {
+      const existe = await prisma.imageAsset.count({
+        where: { [key]: value } as Prisma.ImageAssetWhereInput,
+      });
+      if (existe === 0) notFound();
+    }
+  }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   // JSON-LD aligné sur la canonique auto-référencée de la page FR servie ;
@@ -218,7 +211,7 @@ export default async function GalleryIndexPage({
 
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">
-          {locale === "fr" ? "Banque d'images Axion-IA" : "Axion-IA Image Bank"}
+          {buildHubH1(filters, pageNum, locale)}
         </h1>
         <p className="text-sm text-gray-500">
           {locale === "fr"
@@ -226,6 +219,10 @@ export default async function GalleryIndexPage({
             : `${total} royalty-free image${total > 1 ? "s" : ""} · CC BY 4.0`}
         </p>
       </header>
+
+      {locale === "fr" && isBareHub(filters, pageNum) && (
+        <p className="mb-8 max-w-3xl text-base leading-relaxed text-gray-700">{HUB_INTRO_FR}</p>
+      )}
 
       {/* Filtres par catégorie */}
       <GalleryFilters locale={locale} currentModule={filters.module ?? ""} />
@@ -283,42 +280,25 @@ export const revalidate = 60;
 // Helpers
 // ──────────────────────────────────────────────────────────
 
-/**
- * `page` est optionnel : sans lui, la query ne porte que les filtres (alternate
- * EN, comportement inchangé). Avec lui, la page 1 est omise — `/fr/galerie` est
- * l'URL canonique nue — et les suivantes portent `page=N`.
- */
-function buildQueryString(filters: Filters, page?: number): string {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(filters)) {
-    if (value && key !== "page") params.set(key, value);
-  }
-  if (page !== undefined && page > 1) params.set("page", String(page));
-  const str = params.toString();
-  return str ? `?${str}` : "";
-}
-
-/**
- * G1 — n'accepte que l'écriture canonique d'un entier ≥ 1 (`/^[1-9]\d*$/`).
- * Absence de paramètre = page 1. Tout le reste (0, `-1`, `2.5`, `abc`, `01`,
- * chaîne vide) vaut `null` → 404. Le plafond `> dernière page` est vérifié
- * séparément, une fois le total connu.
- */
-function parsePageNumber(raw: string | undefined): number | null {
-  if (raw === undefined) return 1;
-  if (!/^[1-9]\d*$/.test(raw)) return null;
-  return Number(raw);
+function buildWhere(filters: Filters, locale: "fr" | "en"): Prisma.ImageAssetWhereInput {
+  return {
+    deletedAt: null,
+    isActive: true,
+    publishedAt: { not: null },
+    ...(filters.module ? { module: filters.module } : {}),
+    ...(filters.subModule ? { subModule: filters.subModule } : {}),
+    ...(filters.targetCity ? { targetCity: filters.targetCity } : {}),
+    ...(filters.targetRegion ? { targetRegion: filters.targetRegion } : {}),
+    ...(filters.targetSize ? { targetSize: filters.targetSize } : {}),
+    ...(filters.targetPersona ? { targetPersona: filters.targetPersona } : {}),
+    ...(filters.targetSector ? { targetSector: filters.targetSector } : {}),
+    ...(filters.targetTechno ? { targetTechno: filters.targetTechno } : {}),
+    translations: { some: { languageCode: locale, isPublished: true } },
+  };
 }
 
 function pageHref(locale: "fr" | "en", filters: Filters, page: number): string {
   return `/${locale}/galerie${buildQueryString(filters, page)}`;
-}
-
-function capitalizeCity(slug: string): string {
-  return slug
-    .split("-")
-    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-    .join(" ");
 }
 
 // Filtres visuels par catégorie — liens URL (SSR, SEO-friendly, 0 JS)

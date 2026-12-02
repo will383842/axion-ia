@@ -174,7 +174,9 @@ export interface DependancesFileMaj {
   /** Coût déjà dépensé aujourd'hui par cette file, en dollars. */
   readonly coutAujourdhuiUsd: () => Promise<number>;
   /** Articles de la liste publiés (lecture seule). */
-  readonly candidats: () => Promise<ReadonlyArray<ArticleAMettreAJour>>;
+  readonly candidats: (
+    slugs?: ReadonlyArray<string>,
+  ) => Promise<ReadonlyArray<ArticleAMettreAJour>>;
   /** Compte l'essai et le coût (toujours appelée après la tentative : `finally`). */
   readonly noter: (a: { readonly articleId: string; readonly coutUsd: number }) => Promise<void>;
   /** Réécrit l'article pour 2027. L'intention est déjà déterminée. */
@@ -191,6 +193,14 @@ export interface DependancesFileMaj {
   }) => Promise<boolean>;
   /** Pose le marqueur « mis à jour » : l'article ne revient plus dans la file. */
   readonly marquerFait: (articleId: string) => Promise<void>;
+  /**
+   * Passage ciblé forcé : liste de slugs qui remplace la liste fermée pour CE passage. N'allume rien
+   * (la file doit être active) et ne contourne ni le quota du jour, ni le plafond de coût, ni
+   * « fait », ni la limite d'essais, ni les refus consignés : un slug déjà fait n'est pas retraité.
+   */
+  readonly slugsForces?: ReadonlyArray<string>;
+  /** Trace de fin de traitement d'un article (journal, suivi). Facultative ; sa panne est sans effet. */
+  readonly tracer?: (t: TraceMajArticle) => Promise<void>;
   /**
    * Garde le texte refusé (avant, après, raison) pour la liste « Refusés à valider ». Facultative ;
    * un échec ici ne change jamais le résultat de la file.
@@ -209,8 +219,33 @@ export type StatutMajArticle =
   | "refuse-par-doctrine"
   | "non-enregistre";
 
+/** Étape où le traitement d'un article s'est arrêté (ou a abouti : « ecriture »). Le brief (intention) ne peut pas échouer : pas d'étape propre. */
+export type EtapeMajArticle = "redaction" | "verification" | "porte-qualite" | "ecriture";
+
+export interface TraceMajArticle {
+  readonly slug: string;
+  readonly statut: StatutMajArticle;
+  readonly etape: EtapeMajArticle;
+  /** NOM de l'erreur d'appel (jamais son message : il peut contenir une clé ou une réponse d'API). */
+  readonly erreur?: string;
+  readonly nbProblemes?: number;
+}
+
+/**
+ * Nom d'erreur sûr : `nom` ou `nom:code` (ex. `BlogClaudeRefusError:eteint`). Lettres, chiffres,
+ * `_`, `.`, `-` seulement ; jamais le message. Un code hors de ce format est ignoré.
+ */
+export function nomErreur(e: unknown): string {
+  const n = e instanceof Error ? e.name : "";
+  const nom = /^[A-Za-z][A-Za-z0-9_.-]{0,79}$/.test(n) ? n : "ErreurInconnue";
+  const c = e instanceof Error ? (e as { code?: unknown }).code : undefined;
+  return typeof c === "string" && /^[A-Za-z0-9_.-]{1,60}$/.test(c) ? `${nom}:${c}` : nom;
+}
+
 export interface ResultatMajArticle {
   readonly statut: StatutMajArticle;
+  readonly etape: EtapeMajArticle;
+  readonly erreur?: string;
   readonly slug: string;
   readonly problemes?: ReadonlyArray<string>;
   readonly coutUsd: number;
@@ -245,6 +280,25 @@ async function traiter(
   d: DependancesFileMaj,
   article: ArticleAMettreAJour,
 ): Promise<ResultatMajArticle> {
+  const res = await traiterSansTrace(d, article);
+  try {
+    await d.tracer?.({
+      slug: res.slug,
+      statut: res.statut,
+      etape: res.etape,
+      ...(res.erreur ? { erreur: res.erreur } : {}),
+      ...(res.problemes ? { nbProblemes: res.problemes.length } : {}),
+    });
+  } catch {
+    // La trace est une aide : sa panne ne doit pas faire échouer la file.
+  }
+  return res;
+}
+
+async function traiterSansTrace(
+  d: DependancesFileMaj,
+  article: ArticleAMettreAJour,
+): Promise<ResultatMajArticle> {
   // Intention déterminée AVANT l'écriture, puis imposée à la réécriture et au contrôle.
   const intention = intentionDe(article);
   let r: { readonly html: string; readonly coutUsd: number };
@@ -252,21 +306,34 @@ async function traiter(
   try {
     r = await d.reecrire({ article, intention });
     cout = r.coutUsd;
-  } catch {
-    return { statut: "erreur-reecriture", slug: article.slug, coutUsd: 0 };
+  } catch (e) {
+    return {
+      statut: "erreur-reecriture",
+      etape: "redaction",
+      erreur: nomErreur(e),
+      slug: article.slug,
+      coutUsd: 0,
+    };
   } finally {
     await d.noter({ articleId: article.id, coutUsd: cout });
   }
   const problemes = problemesDeContenu(r.html, intention);
   if (problemes.length > 0) {
     await consigner(d, article, r.html, `Contrôle de contenu : ${problemes.join(" ; ")}`);
-    return { statut: "refuse-par-controle", slug: article.slug, problemes, coutUsd: r.coutUsd };
+    return {
+      statut: "refuse-par-controle",
+      etape: "verification",
+      slug: article.slug,
+      problemes,
+      coutUsd: r.coutUsd,
+    };
   }
   const doctrine = await d.controlerDoctrine(r.html);
   if (doctrine.length > 0) {
     await consigner(d, article, r.html, `Contrôle doctrine : ${doctrine.join(" ; ")}`);
     return {
       statut: "refuse-par-doctrine",
+      etape: "verification",
       slug: article.slug,
       problemes: doctrine,
       coutUsd: r.coutUsd,
@@ -274,10 +341,15 @@ async function traiter(
   }
   if (!(await d.enregistrer({ article, html: r.html }))) {
     await consigner(d, article, r.html, RAISON_NON_ENREGISTRE);
-    return { statut: "non-enregistre", slug: article.slug, coutUsd: r.coutUsd };
+    return {
+      statut: "non-enregistre",
+      etape: "porte-qualite",
+      slug: article.slug,
+      coutUsd: r.coutUsd,
+    };
   }
   await d.marquerFait(article.id);
-  return { statut: "mis-a-jour", slug: article.slug, coutUsd: r.coutUsd };
+  return { statut: "mis-a-jour", etape: "ecriture", slug: article.slug, coutUsd: r.coutUsd };
 }
 
 export async function executerFileMajArticles(d: DependancesFileMaj): Promise<ResultatFileMaj> {
@@ -290,6 +362,11 @@ export async function executerFileMajArticles(d: DependancesFileMaj): Promise<Re
   let total = 0;
   let statut: StatutFileMaj = "rien-a-faire";
   const vus = new Set<string>();
+  const forces = [...new Set((d.slugsForces ?? []).map((s) => s.trim()).filter(Boolean))].slice(
+    0,
+    SLUGS_MAX,
+  );
+  const slugsDuPassage = forces.length > 0 ? forces : slugsMajArticles(env);
   // Lu UNE fois : `noter` écrit déjà le coût de chaque article dans le compteur du jour,
   // donc relire ce compteur à chaque tour et y ajouter `total` compterait le coût deux fois.
   const coutAvantPassage = await d.coutAujourdhuiUsd();
@@ -299,7 +376,7 @@ export async function executerFileMajArticles(d: DependancesFileMaj): Promise<Re
       statut = resultats.length > 0 ? "termine" : "plafond";
       break;
     }
-    const restants = articlesAMettreAJour(await d.candidats(), slugsMajArticles(env)).filter(
+    const restants = articlesAMettreAJour(await d.candidats(slugsDuPassage), slugsDuPassage).filter(
       (a) => !vus.has(a.id),
     );
     const article = restants[0];

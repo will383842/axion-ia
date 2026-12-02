@@ -88,7 +88,7 @@ import {
   lienDossierBienForme,
   urlDossierExemple,
 } from "../jeton";
-import { CLE_REGISTRE_INDISPONIBLE } from "../signature-regles";
+import { CLE_REGISTRE_INDISPONIBLE, CLE_REGISTRE_RAISON } from "../signature-regles";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const JETON = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCdE"; // 43 caractères
@@ -234,6 +234,38 @@ describe("D10 : registre muet, le dossier est marqué « à contrôler »", () =
   it("retire le marqueur quand le registre répond ensuite", async () => {
     p.apporteurFindUnique.mockResolvedValue({
       declarations: { dec_1: "x", [CLE_REGISTRE_INDISPONIBLE]: "2026-10-05" },
+    });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: false });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).toEqual({ dec_1: "x" });
+  });
+
+  it("pose la raison (introuvable / indisponible) à côté du marqueur", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ declarations: {} });
+    await enregistrerActivite(ID, {
+      ...saisie,
+      registreIndisponible: true,
+      registreRaison: "introuvable",
+    });
+    const d = p.apporteurUpdate.mock.calls[0]![0].data.declarations;
+    expect(d[CLE_REGISTRE_RAISON]).toBe("introuvable");
+    expect(typeof d[CLE_REGISTRE_INDISPONIBLE]).toBe("string");
+  });
+
+  it("raison absente : « indisponible » par défaut", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ declarations: {} });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: true });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations[CLE_REGISTRE_RAISON]).toBe(
+      "indisponible",
+    );
+  });
+
+  it("retire la raison avec le marqueur quand le registre répond", async () => {
+    p.apporteurFindUnique.mockResolvedValue({
+      declarations: {
+        dec_1: "x",
+        [CLE_REGISTRE_INDISPONIBLE]: "2026-10-05",
+        [CLE_REGISTRE_RAISON]: "introuvable",
+      },
     });
     await enregistrerActivite(ID, { ...saisie, registreIndisponible: false });
     expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).toEqual({ dec_1: "x" });
