@@ -1,0 +1,392 @@
+// G9-11, plan §2 et §8 : les contrôles PAR SCRIPT d'une fiche réécrite (0 $).
+//
+// Ils passent avant les agents de contrôle. Chaque manquement porte le numéro du
+// critère de la grille (`grille.ts`) : c'est la liste exacte renvoyée au rédacteur.
+//
+// Critère 7 : les interdits communs de la galerie (`../utils/forbidden-claims`) sont
+// importés tels quels et appliqués à chaque champ ; les règles d'ici les durcissent.
+
+import { estFicheGrenoble, forbiddenClaimsFor } from "../utils/forbidden-claims";
+import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
+import type { Module } from "../taxonomy";
+
+import {
+  LIENS,
+  LIENS_SERVICE_PAR_MODULE,
+  OFFRES,
+  estLienAutorise,
+  lienVille,
+  type OffreId,
+} from "./faits-autorises";
+import { jargonNonTolere, trouverJargon } from "./jargon";
+import { PROCESSUS_IDS, type ProcessusId } from "./processus";
+
+export type Profil = "TPE" | "PME" | "ETI";
+
+export interface QuestionReponse {
+  question: string;
+  reponse: string;
+}
+
+/** Les champs qu'une fiche réécrite propose. `embeddedText` et le slug n'en font pas partie. */
+export interface FicheReecrite {
+  title: string;
+  alt: string;
+  caption: string;
+  description: string;
+  aiSummary: string;
+  metaTitle: string;
+  metaDescription: string;
+  ogTitle: string;
+  ogDescription: string;
+  embedTitle: string;
+  keywordsPrimary: string;
+  keywordsSecondary: string[];
+  faq: QuestionReponse[];
+  liens: string[];
+  angle: {
+    profil: Profil;
+    situation: string;
+    secteur: string;
+    /** Le ou les processus de l'entreprise que l'image évoque. */
+    processus: ProcessusId[];
+    /** L'offre liée à ces processus. */
+    offre: OffreId;
+  };
+}
+
+export interface ContexteFiche {
+  slug: string;
+  module: Module;
+  /** Slug de la ville de l'image, le cas échéant. */
+  villeSlug: string | null;
+}
+
+export interface Manquement {
+  critere: number;
+  champ: string;
+  message: string;
+  extrait?: string;
+}
+
+const CHAMPS_COURTS = [
+  "title",
+  "alt",
+  "caption",
+  "aiSummary",
+  "metaTitle",
+  "metaDescription",
+  "ogTitle",
+  "ogDescription",
+  "embedTitle",
+] as const;
+
+const CHAMPS_TITRE = new Set(["title", "metaTitle", "ogTitle", "embedTitle"]);
+
+/** Les seuls chiffres qu'un texte peut porter : un fait de l'offre et un nom officiel. */
+const CHIFFRES_AUTORISES = /\b2 à 250 salariés\b|\b1[\s-]to[\s-]1\b/gi;
+
+const LIEN_DANS_TEXTE =
+  /https?:\/\/[^\s)»]+|(?<![\p{L}\p{N}])\/(?:fr|en|appel)(?![\p{L}])[^\s),;»]*/gu;
+
+const NOMBRE_EN_LETTRES =
+  "(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|cents|mille)";
+
+/** Motif borné par des non-lettres : `\b` ignore les lettres accentuées. */
+function motif(...sources: string[]): RegExp {
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${sources.join("|")})(?![\\p{L}\\p{N}])`, "iu");
+}
+
+const VERBES_DE_GAIN =
+  "(?:gagner|r[ée]duire|doubler|tripler|augmenter|diviser|multiplier|[ée]conomiser|booster)";
+const ADVERBE = "(?:(?:enfin|vraiment|aussi|ainsi|forc[ée]ment)\\s+)?";
+
+// Critère 3 : « se former à l'IA » ou « un outil comme ChatGPT » restent acceptés ;
+// seul le procédé de l'image est refusé.
+const NOM_IMAGE =
+  "(?:images?|illustrations?|visuels?|banni[èe]res?|sch[ée]mas?|photos?|affiches?|infographies?|dessins?)";
+const FABRIQUE =
+  "(?:générée?|créée?|réalisée?|produite?|dessinée?|conçue?|fabriquée?|imaginée?|composée?|illustrée?)s?";
+const PAR_AVEC = "(?:par|avec|via|grâce\\s+à|à\\s+l'aide\\s+d[e']|au\\s+moyen\\s+d[e'])";
+const OUTIL_IA = "(?:(?:une?\\s+|l'\\s*)?(?:IA|intelligence\\s+artificielle)|ChatGPT|Midjourney)";
+
+// Critère 4 : le mot appliqué à Axion-IA ou à Williams, pas au public visé.
+const NOUS = "(?<!(?:avec|chez|pour|grâce à)\\s)(?:Axion[\\s-]?IA|Williams(?:\\s+Jullin)?)";
+const LIAISON =
+  "(?:\\s*[,:—–(|-]\\s*(?:c'est\\s+)?|\\s+(?:est|reste)\\s+(?:avant\\s+tout\\s+)?|\\s+)";
+const SOLO =
+  "(?:(?:une?|votre)\\s+)?(?:(?:consultante?|formateur|formatrice|experte?|prestataire)\\s+(?:(?:en\\s+)?IA\\s+)?)?(?:free[\\s-]?lance|ind[ée]pendante?)";
+
+interface Regle {
+  critere: number;
+  message: string;
+  regex: RegExp;
+}
+
+const REGLES: ReadonlyArray<Regle> = [
+  {
+    critere: 1,
+    message: "montant 490, interdit sous toutes ses formes",
+    regex: /4\s?9\s?0|quatre[\s-]cent[\s-]quatre[\s-]vingt[\s-]dix/i,
+  },
+  {
+    critere: 2,
+    message: "promesse de résultat",
+    regex: motif(
+      "(?:fai\\p{L}*\\s+exploser|explosez)",
+      `vous\\s+${ADVERBE}(?:gagnerez|r[ée]duirez|doublerez|triplerez|augmenterez|diviserez|multiplierez|[ée]conomiserez|boosterez)`,
+      `vous\\s+allez\\s+${ADVERBE}${VERBES_DE_GAIN}`,
+      "(?:boostez|divisez|doublez|triplez|multipliez)\\s+(?:vos|votre)",
+      "(?:r[ée]sultats?|succ[èe]s|r[ée]ussite|gains?|rentabilit[ée])\\s+(?:(?:est|sont)\\s+)?assur[ée]e?s?",
+    ),
+  },
+  { critere: 1, message: "chiffre, montant ou pourcentage", regex: /\d|[€%$]/ },
+  {
+    critere: 1,
+    message: "montant ou chiffre de résultat écrit en lettres",
+    regex: motif(
+      "euros?",
+      "pour[\\s-]cent",
+      `${NOMBRE_EN_LETTRES}\\s+(?:secondes?|minutes?|heures?|jours?|semaines?|mois|ans|années?|fois)`,
+      "(?:doubler|doublez|doublé|tripler|triplez|triplé|décupl\\p{L}*)",
+      "divis\\p{L}*\\s+par",
+      "la\\s+moitié\\s+(?:du|de|des)",
+      "en\\s+quelques\\s+(?:secondes|minutes)",
+    ),
+  },
+  {
+    critere: 2,
+    message: "garantie ou absence de risque",
+    regex: motif(
+      "garant(?!ies?\\s+(?:d[ée]cennale|biennale))\\p{L}*",
+      "sans\\s+(?:aucun\\s+)?risques?",
+      "z[ée]ro\\s+risque",
+      "rembours(?!ements?\\s+(?:de|des)\\s+(?:notes\\s+de\\s+)?frais)\\p{L}*",
+    ),
+  },
+  {
+    critere: 2,
+    message: "superlatif ou classement",
+    regex: motif(
+      "(?:le|la|les)\\s+meilleure?s?",
+      "(?:le|la|les)\\s+plus\\s+(?:performant|rapide|efficace|fiable|innovant|puissant|complet|avancé|reconnu|populaire|intelligent)\\p{L}*",
+      "num[ée]ro\\s+un",
+      "n\\s*[°º]\\s*(?:1|un)",
+      "leaders?",
+      "incontournables?",
+      "r[ée]volutionnaires?",
+      "imbattables?",
+      "unique\\s+(?:en\\s+france|sur\\s+le\\s+march[ée])",
+    ),
+  },
+  {
+    critere: 2,
+    message: "urgence ou rareté",
+    regex: motif(
+      "derni[èe]res?\\s+places?(?!\\s+de\\s+(?:parking|stationnement))",
+      "places?\\s+limit[ée]e?s?",
+      "(?:offre|durée)\\s+limit[ée]e",
+      "plus\\s+que\\s+quelques",
+      "d[ée]p[êe]chez[\\s-]vous",
+      "n['’]attendez\\s+plus",
+      "ne\\s+manquez\\s+pas",
+      "avant\\s+qu['’]il\\s+ne\\s+soit\\s+trop\\s+tard",
+    ),
+  },
+  {
+    critere: 3,
+    message: "mention du procédé de création de l'image",
+    regex: FORBIDDEN_PRODUCTION_MENTION,
+  },
+  {
+    critere: 3,
+    message: "mention du procédé de création de l'image",
+    regex: motif(
+      `${FABRIQUE}\\s+${PAR_AVEC}\\s*${OUTIL_IA}`,
+      // « fait » est aussi un verbe (« ce que vous faites avec l'IA ») : nom d'image exigé.
+      `${NOM_IMAGE}(?:\\s+(?:a\\s+été|ont\\s+été|est|sont))?\\s+faite?s?\\s+${PAR_AVEC}\\s*${OUTIL_IA}`,
+      `${NOM_IMAGE}\\s+(?:par|à\\s+l'aide\\s+d[e']|au\\s+moyen\\s+d[e'])\\s*${OUTIL_IA}`,
+      "image\\s+de\\s+synth[èe]se",
+      `${NOM_IMAGE}\\s+(?:IA|ChatGPT|Midjourney)`,
+    ),
+  },
+  { critere: 4, message: "mot « cabinet »", regex: motif("cabinets?") },
+  {
+    critere: 4,
+    message: "Axion-IA est une société française",
+    regex: motif("oü", "estoni\\p{L}*"),
+  },
+  {
+    critere: 4,
+    message: "Axion-IA n'est ni un freelance ni un indépendant",
+    regex: motif(`${NOUS}${LIAISON}${SOLO}`),
+  },
+  {
+    critere: 4,
+    message: "nombre de consultants ou d'effectif",
+    regex: motif(`${NOMBRE_EN_LETTRES}\\s+consultante?s?`, `équipe\\s+de\\s+${NOMBRE_EN_LETTRES}`),
+  },
+  {
+    critere: 5,
+    message: "frais de déplacement",
+    regex: motif(
+      "frais\\s+de\\s+d[ée]placements?",
+      "d[ée]placements?\\s+(?:offerts?|gratuits?|inclus)",
+    ),
+  },
+  {
+    critere: 6,
+    message: "témoignage ou preuve sociale",
+    regex: motif(
+      "t[ée]moign\\p{L}*",
+      "(?:nos|notre)\\s+clients?",
+      "(?:nous|ils)\\s+(?:font|fait|ont\\s+fait)\\s+confiance",
+      "(?:font|fait)\\s+confiance\\s+à\\s+Axion[\\s-]?IA",
+      "avis\\s+(?:de\\s+)?clients?",
+    ),
+  },
+  {
+    critere: 32,
+    message: "réservation en ligne",
+    regex: motif(
+      "calendly",
+      "r[ée]servez\\s+(?:un\\s+cr[ée]neau|en\\s+ligne)",
+      "prenez\\s+rendez[\\s-]vous\\s+en\\s+ligne",
+    ),
+  },
+];
+
+/** Tous les textes publiés d'une fiche, avec le nom du champ. */
+export function textesPublies(fiche: FicheReecrite): Array<{ champ: string; texte: string }> {
+  return [
+    ...CHAMPS_COURTS.map((champ) => ({ champ: champ as string, texte: fiche[champ] })),
+    { champ: "description", texte: fiche.description },
+    { champ: "keywordsPrimary", texte: fiche.keywordsPrimary },
+    ...fiche.keywordsSecondary.map((texte) => ({ champ: "keywordsSecondary", texte })),
+    ...fiche.faq.flatMap((q) => [
+      { champ: "faq", texte: q.question },
+      { champ: "faq", texte: q.reponse },
+    ]),
+  ];
+}
+
+/** Texte comparable : accents composés, apostrophes droites, espaces simples. */
+function normaliser(texte: string): string {
+  return texte.normalize("NFC").replace(/’/g, "'").replace(/\s+/g, " ").trim();
+}
+
+export function premierePhrase(texte: string): string {
+  return /^.*?[.?!…](?=\s|$)/.exec(normaliser(texte))?.[0] ?? normaliser(texte);
+}
+
+const compterMots = (texte: string): number => normaliser(texte).split(" ").filter(Boolean).length;
+
+export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): Manquement[] {
+  const manquements: Manquement[] = [];
+  const refuser = (critere: number, champ: string, message: string, extrait?: string): void => {
+    manquements.push({ critere, champ, message, ...(extrait ? { extrait } : {}) });
+  };
+
+  const liensDesTextes: string[] = [];
+  const image = { slug: contexte.slug, ville: contexte.villeSlug };
+
+  for (const { champ, texte: brut } of textesPublies(fiche)) {
+    if (!normaliser(brut)) {
+      refuser(14, champ, "champ vide");
+      continue;
+    }
+    liensDesTextes.push(...(brut.match(LIEN_DANS_TEXTE) ?? []));
+    const texte = normaliser(brut).replace(LIEN_DANS_TEXTE, " ").replace(CHIFFRES_AUTORISES, " ");
+
+    for (const regle of REGLES) {
+      const trouve = regle.regex.exec(texte);
+      if (trouve) refuser(regle.critere, champ, regle.message, trouve[0]);
+    }
+    if (!estFicheGrenoble(image) && /grenobl/i.test(texte)) {
+      refuser(5, champ, "Grenoble hors de sa fiche", "Grenoble");
+    }
+    if (CHAMPS_TITRE.has(champ) && /consultante?\s+(?:en\s+)?(?:IA|intelligence)/i.test(texte)) {
+      refuser(5, champ, "« Consultant IA <ville> » en titre");
+    }
+    const interdit = forbiddenClaimsFor(champ, image).exec(texte);
+    if (interdit) refuser(7, champ, "interdit de la galerie", interdit[0]);
+    if (champ !== "description" && champ !== "faq") {
+      for (const o of trouverJargon(texte)) refuser(28, champ, `jargon : ${o.terme}`, o.extrait);
+    }
+  }
+
+  const textesLongs = [fiche.description, ...fiche.faq.flatMap((q) => [q.question, q.reponse])];
+  for (const o of jargonNonTolere(textesLongs)) {
+    refuser(28, "description/faq", `jargon répété ou non traduit : ${o.terme}`, o.extrait);
+  }
+
+  // Longueurs et formes (critères 9, 11, 12, 13, 22, 24, 30).
+  const title = normaliser(fiche.title);
+  const alt = normaliser(fiche.alt);
+  const meta = normaliser(fiche.metaDescription);
+  if (alt.length < 30 || alt.length > 125) refuser(9, "alt", `${alt.length} caractères (30 à 125)`);
+  if (/^(?:image|photo)\s+(?:de|d')/i.test(alt)) refuser(9, "alt", "commence par « image de »");
+  if (title.length > 60) refuser(11, "title", `${title.length} caractères (60 au plus)`);
+  if (/^axion[\s-]?ia\s*[—–|:-]/i.test(title)) refuser(11, "title", "préfixe de marque");
+  if (/(?:…|\.\.\.|[—–|:,-])$/.test(title)) refuser(11, "title", "titre coupé");
+  if (meta.length < 140 || meta.length > 160) {
+    refuser(12, "metaDescription", `${meta.length} caractères (140 à 160)`);
+  }
+  if (normaliser(fiche.caption).toLowerCase() === alt.toLowerCase()) {
+    refuser(13, "caption", "identique à l'alt");
+  }
+  const phrasesResume = normaliser(fiche.aiSummary)
+    .split(/(?<=[.?!])\s+/)
+    .filter(Boolean);
+  if (phrasesResume.length > 2) refuser(22, "aiSummary", "plus de deux phrases");
+  if (fiche.faq.length < 2 || fiche.faq.length > 4) {
+    refuser(24, "faq", `${fiche.faq.length} question(s) (2 à 4)`);
+  }
+  for (const q of fiche.faq) {
+    if (compterMots(q.reponse) > 50) refuser(24, "faq", "réponse de plus de 50 mots", q.question);
+  }
+  if (!premierePhrase(fiche.description).endsWith("?")) {
+    refuser(30, "description", "ne s'ouvre pas par une question d'identification");
+  }
+  const { situation, secteur, processus, offre } = fiche.angle;
+  if (!situation.trim()) refuser(34, "angle.situation", "angle incomplet");
+  if (!secteur.trim()) refuser(34, "angle.secteur", "angle incomplet");
+  if (processus.length === 0 || !processus.every((p) => PROCESSUS_IDS.has(p))) {
+    refuser(34, "angle.processus", "processus absent ou inconnu");
+  }
+  const offreChoisie = Object.hasOwn(OFFRES, offre) ? OFFRES[offre] : null;
+  if (!offreChoisie) refuser(34, "angle.offre", "offre absente ou inconnue");
+
+  // Maillage et prochaine étape (critères 32 et 35).
+  const liens = [
+    ...fiche.liens,
+    ...liensDesTextes.map((l) =>
+      l.replace(/^https?:\/\/(?:www\.)?axion-ia\.com/, "").replace(/\.$/, ""),
+    ),
+  ];
+  for (const lien of liens) {
+    if (!estLienAutorise(lien)) refuser(35, "liens", "lien hors liste blanche", lien);
+  }
+  const service = LIENS_SERVICE_PAR_MODULE[contexte.module];
+  if (service && !service.some((l) => fiche.liens.includes(l))) {
+    refuser(35, "liens", `page service du module absente (${service.join(" ou ")})`);
+  }
+  if (offreChoisie && !fiche.liens.includes(offreChoisie.lien)) {
+    refuser(35, "liens", "lien de l'offre choisie absent", offreChoisie.lien);
+  }
+  const ville = contexte.villeSlug ? lienVille(contexte.villeSlug) : null;
+  if (ville && !fiche.liens.includes(ville)) refuser(35, "liens", "lien de la ville absent", ville);
+  if (![LIENS.contact, LIENS.journeeIa].some((l) => fiche.liens.includes(l))) {
+    refuser(32, "liens", "aucune prochaine étape (contact ou Journée IA)");
+  }
+  if (
+    fiche.angle.profil === "ETI" &&
+    (offre === "journeeIa" ||
+      liens.includes(LIENS.journeeIa) ||
+      textesPublies(fiche).some((t) => /journ[ée]e\s+IA/i.test(t.texte)))
+  ) {
+    refuser(32, "liens", "Journée IA proposée à une ETI");
+  }
+
+  return manquements.sort((a, b) => a.critere - b.critere);
+}
