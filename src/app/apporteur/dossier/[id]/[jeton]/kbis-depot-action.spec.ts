@@ -47,7 +47,12 @@ function formulaire(type = "immatriculation"): FormData {
   fd.set("id", ID);
   fd.set("jeton", JETON);
   fd.set("type", type);
-  fd.set("fichier", new File(["%PDF-1.4"], "kbis-secret.pdf", { type: "application/pdf" }));
+  const fichier = new File(["%PDF-1.4"], "kbis-secret.pdf", { type: "application/pdf" });
+  // jsdom ne fournit pas `File.arrayBuffer`.
+  Object.defineProperty(fichier, "arrayBuffer", {
+    value: async () => new TextEncoder().encode("%PDF-1.4").buffer,
+  });
+  fd.set("fichier", fichier);
   return fd;
 }
 
