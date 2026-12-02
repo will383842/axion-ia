@@ -45,17 +45,21 @@ jobs:
       - uses: actions/checkout@v6
         with:
           path: outil
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ inputs.avant }}
-          path: avant
-          persist-credentials: false
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ inputs.apres }}
-          path: apres
-          persist-credentials: false
+      - name: Worktrees avant/après (un seul clone complet)
+        env:
+          REF_AVANT: ${{ inputs.avant }}
+          REF_APRES: ${{ inputs.apres }}
+        run: |
+          set -e
+          cd outil
+          for r in "$REF_AVANT" "$REF_APRES"; do
+            git rev-parse --verify --quiet "$r^{commit}" >/dev/null               || git rev-parse --verify --quiet "origin/$r^{commit}" >/dev/null               || { echo "Ref introuvable : $r"; exit 1; }
+          done
+          res() { git rev-parse --verify --quiet "$1^{commit}" || git rev-parse "origin/$1^{commit}"; }
+          git worktree add --detach "$GITHUB_WORKSPACE/avant" "$(res "$REF_AVANT")"
+          git worktree add --detach "$GITHUB_WORKSPACE/apres" "$(res "$REF_APRES")"
       - uses: pnpm/action-setup@v5
         with:
           version: ${{ env.PNPM_VERSION }}
