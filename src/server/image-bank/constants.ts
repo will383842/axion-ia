@@ -208,7 +208,7 @@ export const CLAUDE_MAX_TOKENS_ENRICH = 3000;
 
 // ─── Sources autorisées ──────────────────────────────────────────────────────
 
-export const SOURCE_TYPES = ["local", "upload", "ai_generated"] as const;
+export const SOURCE_TYPES = ["local", "upload", "ai_generated", "epingle"] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
 // ─── Aspect / orientation ────────────────────────────────────────────────────

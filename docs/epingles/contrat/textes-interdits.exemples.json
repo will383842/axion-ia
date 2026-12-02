@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "commentaire": "Exemples partagés (site et Studio) de la liste des textes interdits, plan § 2.7. Aucune donnée réelle. Les deux suites de tests lisent ce fichier à l'identique.",
+  "cheminGrenoble": "/fr/implantations/auvergne-rhone-alpes/grenoble",
+  "cheminOrdinaire": "/fr/secteurs/btp_immobilier",
+  "interdits": [
+    { "texte": "Williams seul face à votre projet", "motif": "williams-seul" },
+    { "texte": "WILLIAMS SEUL", "motif": "williams-seul" },
+    { "texte": "Vous avez son équipe à vos côtés", "motif": "son-equipe" },
+    { "texte": "Il le fait lui-même", "motif": "lui-meme" },
+    { "texte": "Il le fait lui même", "motif": "lui-meme" },
+    { "texte": "Axion IA OÜ", "motif": "ou-estonie" },
+    { "texte": "société OÜ immatriculée", "motif": "ou-estonie" },
+    { "texte": "Une société basée en Estonie", "motif": "ou-estonie" },
+    { "texte": "Un dirigeant estonien", "motif": "ou-estonie" },
+    { "texte": "Image générée par IA", "motif": "generee-par-ia" },
+    { "texte": "Visuel généré par l'IA", "motif": "generee-par-ia" },
+    { "texte": "Infographie créée avec une intelligence artificielle", "motif": "generee-par-ia" },
+    { "texte": "AI-generated illustration", "motif": "generee-par-ia" },
+    { "texte": "Aucun gain garanti", "motif": "gain-garanti" },
+    { "texte": "Sans frais de déplacement", "motif": "frais-de-deplacement" },
+    { "texte": "Une équipe à Grenoble pour vous", "motif": "grenoble-hors-sa-page" },
+    { "texte": "Un audit à 1 200 € HT", "motif": "prix" },
+    { "texte": "Dès 490 euros par mois", "motif": "prix" },
+    { "texte": "Notre tarif de départ", "motif": "prix" }
+  ],
+  "autorises": [
+    { "texte": "Cinq étapes pour automatiser le chiffrage d'un chantier" },
+    { "texte": "Vous ou votre équipe, nous formons les deux" },
+    { "texte": "Où commencer ? Par un audit d'une journée" },
+    { "texte": "Le procédé est décrit pas à pas, sans mention d'outil" },
+    { "texte": "Williams Jullin, fondateur d'Axion IA" }
+  ],
+  "autorisesSurPageGrenoble": [{ "texte": "Une équipe à Grenoble pour vous" }]
+}

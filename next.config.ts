@@ -4,6 +4,7 @@ import withBundleAnalyzer from "@next/bundle-analyzer";
 import createNextIntlPlugin from "next-intl/plugin";
 import { readdirSync } from "node:fs";
 import { etendreRedirections } from "./src/lib/redirections/etendre";
+import { REDIRECTION_SECTEURS_PRESTATIONS_VIDES } from "./src/lib/redirections/secteurs-prestations-vides";
 import { CAS_CONCRETS_AFFICHES } from "./src/content/preuves-sociales";
 
 // next-intl plugin wires `src/i18n/request.ts` so Server Components can
@@ -647,12 +648,7 @@ const nextConfig: NextConfig = {
         // public : 301 vers le pilier /secteurs/<secteur> (complet). Les croisées sont aussi
         // retirées du sitemap et des liens internes. Retour : cf. PR « seo/secteurs-prestations-vides ».
         // `etendreRedirections` génère les formes /fr, /en et sans langue en un seul saut.
-        {
-          source:
-            "/:locale(fr|en)/secteurs/:secteur(comptabilite_finance|btp_immobilier|restauration_hotellerie|sante_medecine|juridique|commerce_retail|industrie_logistique|artisanat_services|rh_recrutement|collectivites_public)/:prestation(audit|implementation|un-a-un|sites-web-augmentes|interventions-formations)",
-          destination: "/:locale/secteurs/:secteur",
-          statusCode: 301,
-        },
+        REDIRECTION_SECTEURS_PRESTATIONS_VIDES,
         {
           source: "/:locale(fr|en)/faq/secteurs",
           destination: "/:locale/faq/secteurs-ia",
