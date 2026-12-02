@@ -1,11 +1,11 @@
-// Fiche locale Marseille : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18.
+// Fiche locale Marseille : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18 ; institutions et textes revus le 2026-12-02.
 // Aucun chiffre sans source (voir les champs url*) ; la prose ne reprend que ces champs.
 import type { FicheLocale } from "./types";
 
 export const FICHE_MARSEILLE: FicheLocale = {
   slug: "marseille",
   nomVille: "Marseille",
-  dateFiche: "2026-11-18",
+  dateFiche: "2026-12-02",
   population: {
     valeur: 886040,
     source: "INSEE, population municipale, via geo.api.gouv.fr",
@@ -175,49 +175,49 @@ export const FICHE_MARSEILLE: FicheLocale = {
       categorie: "universite",
       url: "https://www.univ-amu.fr/",
       role: "université pluridisciplinaire présente sur plusieurs campus",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Pôle Mer Méditerranée",
       categorie: "pole",
       url: "https://polemermediterranee.com/",
       role: "pôle qui accompagne les acteurs du maritime dans leurs projets innovants",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aktantis (ex-pôle SCS)",
       categorie: "pole",
       url: "https://www.aktantis.com/",
       role: "réseau deeptech : micro-électronique, cybersécurité, objets connectés, IA, photonique",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aéroport Marseille Provence",
       categorie: "aeroport",
       url: "https://www.marseille.aeroport.fr/",
       role: "aéroport de la métropole",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
   ],
   prose: {
     tissu:
-      "Marseille compte 26 897 établissements employeurs du secteur privé, pour 269 307 salariés (Urssaf, 31 décembre 2025). Le commerce arrive en tête avec 5 463 établissements, devant les activités scientifiques, techniques et services administratifs (5 063). L’enseignement, la santé et l’action sociale, dans leur part privée, en réunissent 3 100, et l’hébergement-restauration 2 969. L’information et la communication comptent 886 établissements et 9 094 salariés.",
+      "Au 31 décembre 2025, l’Urssaf recense sur les seize arrondissements de Marseille 26 897 établissements employeurs privés et 269 307 salariés. Le commerce est le plus nombreux (5 463 établissements) mais pas le plus gros employeur : la part privée de l’administration, de l’enseignement, de la santé et de l’action sociale emploie 58 543 personnes dans 3 100 établissements, les activités scientifiques et techniques 49 599, le commerce 36 399. L’hébergement-restauration compte 2 969 établissements et 20 878 salariés. S’y ajoutent 517 établissements agroalimentaires (4 591 salariés) et 886 d’information et de communication.",
     ecosysteme:
-      "Trois repères institutionnels structurent l’innovation marseillaise. Aix-Marseille Université, qui se présente comme une université pluridisciplinaire répartie sur plusieurs campus. Le Pôle Mer Méditerranée, qui accompagne les acteurs du maritime dans des projets d’économie bleue. Aktantis, ex-pôle SCS, qui fédère micro-électronique, cybersécurité, objets connectés, IA et photonique. Nous ne citons aucune entreprise privée : ces institutions servent seulement à situer le territoire où une journée d’audit et de formation à l’IA peut s’organiser.",
-    zone: "La ville appartient à la Métropole d’Aix-Marseille-Provence (92 communes, 1 922 626 habitants). Nous intervenons dans vos locaux, dans la ville ou dans l’une de ces communes, sans bureau à proximité. Parmi les communes de l’intercommunalité : Aix-en-Provence, Allauch, Alleins, Aubagne, Auriol. Le matin : audit (2 à 4 h selon l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes.",
+      "Quatre institutions publiques situent Marseille. Aix-Marseille Université, répartie sur plusieurs campus. Le Pôle Mer Méditerranée, tourné vers les projets innovants du maritime et de l’économie bleue. Aktantis, ex-pôle SCS, réseau deeptech qui réunit micro-électronique, cybersécurité, objets connectés, IA et photonique. L’aéroport Marseille Provence, celui de la métropole. Aucune de ces structures n’est notre partenaire et aucune entreprise privée n’est citée : seuls comptent leurs sites officiels, relus avant publication, dont les adresses sont réunies en bas de page. Leur point commun avec la Journée IA se limite à la géographie : ce sont des repères de territoire, et c’est vous, avec vos propres dossiers, qui faites le contenu de la journée.",
+    zone: "La Métropole d’Aix-Marseille-Provence est vaste : 92 communes et 1 922 626 habitants, d’Aubagne à Salon-de-Provence, de La Ciotat à Vitrolles, de Martigues à Istres, de Cassis à Gardanne. Aucun bureau marseillais n’existe : la journée a lieu dans vos locaux, à l’adresse arrêtée lors d’un premier échange gratuit de 45 minutes. L’audit occupe le matin (2 à 4 h), la formation l’après-midi (4 h, 15 personnes au plus).",
   },
   faqLocale: [
     {
-      q: "Quels types d’entreprises trouve-t-on à Marseille ?",
-      a: "Selon l’Urssaf (31 décembre 2025), Marseille compte 26 897 établissements employeurs privés. Le commerce en réunit 5 463, les activités scientifiques, techniques et administratives 5 063, l’enseignement, la santé et l’action sociale 3 100, l’hébergement-restauration 2 969. Une TPE ou une PME y trouve donc des voisins de tous métiers, pas un seul secteur dominant. Les chiffres viennent du jeu de données Urssaf par commune et APE, consultable en ligne par le lien de la fiche.",
+      q: "Le commerce est-il le premier employeur marseillais ?",
+      a: "Il est le premier par le nombre d’établissements (5 463), pas par les salariés : le bloc privé de l’administration, de l’enseignement, de la santé et de l’action sociale emploie 58 543 personnes dans 3 100 établissements, et les activités scientifiques, techniques et administratives 49 599. L’hébergement-restauration compte 2 969 établissements. Ces secteurs brassent des dossiers, des plannings, des courriers et des réponses aux clients.",
     },
     {
-      q: "La Journée IA couvre-t-elle toute la Métropole d’Aix-Marseille-Provence ?",
-      a: "Oui, la journée se déroule chez vous, dans n’importe laquelle des 92 communes de la métropole. Nous n’avons pas de bureau sur place : vous nous indiquez votre adresse et nous organisons la date pendant le Diagnostic IA gratuit de 45 minutes. Le déroulé est identique partout : audit le matin, formation de 4 h l’après-midi. Exemples de communes concernées : Venelles, Ventabren, Vernègues, Vitrolles.",
+      q: "Faut-il se trouver à Marseille même pour organiser la journée ?",
+      a: "Non : la métropole compte 92 communes, d’Aubagne à Martigues, d’Istres à Cassis, de Vitrolles à La Ciotat. Aucun bureau à Marseille ne vous attend ; la journée se tient dans vos locaux, à l’adresse que vous indiquez. Au préalable, un échange gratuit de 45 minutes arrête la date et le nombre de participants. La formation de l’après-midi accueille jusqu’à 15 personnes.",
     },
     {
-      q: "Quels acteurs institutionnels de l’innovation existent autour de Marseille ?",
-      a: "On peut citer Aix-Marseille Université, le Pôle Mer Méditerranée pour le maritime et Aktantis pour le numérique deeptech. Ils ne sont pas nos partenaires : ce sont des repères institutionnels pour situer le territoire. Les liens vers chaque site officiel figurent en bas de page, avec la date de consultation.",
+      q: "Les institutions marseillaises citées sont-elles vos partenaires ?",
+      a: "Non. Aix-Marseille Université, le Pôle Mer Méditerranée, Aktantis et l’aéroport Marseille Provence sont des repères publics, relus sur leurs sites officiels avant publication. Aucun accord ne nous lie à eux et nous ne citons aucune entreprise privée, pour qu’aucun nom ne passe pour une référence client. Les adresses web et les dates de consultation sont rassemblées en bas de page.",
     },
   ],
 };
