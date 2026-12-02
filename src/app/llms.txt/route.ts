@@ -132,7 +132,7 @@ ${sectionVideos}
 - [Version complète](${SITE_URL}/llms-full.txt): réponses développées, glossaire, FAQ.
 - [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA face aux autres options.
 ${ligneObservatoireLlms(SITE_URL)}
-${sectionTour}- [Banque d’images](${SITE_URL}/fr/galerie): visuels sous licence CC BY 4.0, créés par Williams Jullin (Axion IA SAS). Attribution : « Williams Jullin / Axion IA SAS, CC BY 4.0 ».
+${sectionTour}- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0. Attribution : « Axion IA SAS, CC BY 4.0 ».
 - [Plan du site](${SITE_URL}/sitemap-index.xml): tous les plans du site.
 - [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): fiches publiées, datées.
 - [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): images du site, version française.

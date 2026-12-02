@@ -53,12 +53,12 @@ describe("images-fr.xml : image:loc seul", () => {
 });
 
 describe("llms.txt : banque d'images", () => {
-  it("cite la licence et le créateur, sans mention de production", async () => {
+  it("cite la licence et la société, sans mention de production", async () => {
     vi.resetModules();
     const { GET } = await import("@/app/llms.txt/route");
     const txt = await (await GET()).text();
     expect(txt).toContain("CC BY 4.0");
-    expect(txt).toContain("Williams Jullin");
+    expect(txt).toContain("Axion IA SAS");
     expect(txt).toContain("/sitemaps/images-fr.xml");
     expect(txt).not.toMatch(/générée? par (l'|l’)?IA|digitalSourceType/i);
   });
