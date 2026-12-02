@@ -33,6 +33,7 @@ describe("migration apporteurs_annexes_versionnees", () => {
         !d.endsWith("_porte_qualite_content_intentions") &&
         !d.endsWith("_pilotage_seo_geo_panel") &&
         !d.endsWith("_apporteurs_avenants") &&
+        !d.endsWith("_apporteurs_prise_en_charge_societe") &&
         !d.endsWith("_pilotage_seo_journal") &&
         !d.endsWith("_contenu_rendez_vous_origines") &&
         !d.endsWith("_refus_reecriture") &&

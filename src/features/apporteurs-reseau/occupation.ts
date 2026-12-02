@@ -17,8 +17,12 @@ import {
   memePerimetre,
   type Etablissement,
 } from "./etablissement-presentation";
-import { presentationOccupe, versReservationProvisoire } from "./regle-attribution";
-import { lireReservations, type Reservation } from "./reservation-presentation";
+import {
+  presentationOccupe,
+  reservationOccupe,
+  versReservationProvisoire,
+} from "./regle-attribution";
+import { lireReservations, tableAbsente, type Reservation } from "./reservation-presentation";
 
 type Db = Pick<typeof prisma, "presentationEntreprise">;
 
@@ -105,6 +109,20 @@ export async function perimetreOccupe(
   maintenant: Date,
   opts: { saufApporteurId?: string } = {},
 ): Promise<boolean> {
+  if (await perimetreOccupeParPresentation(db, perimetre, maintenant, opts)) return true;
+  // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe aussi le périmètre, dans les
+  // mêmes bornes qu'un apporteur (60 jours, rendez-vous pris ou tenu → 6 mois, 30 jours de repos).
+  // Lue par le MÊME client que le reste (dans une transaction : `tx`, pas une seconde connexion).
+  return priseEnChargeSocieteOccupe(perimetre, maintenant, db as unknown as DbSociete);
+}
+
+/** Le périmètre est-il retenu par une présentation d'un apporteur (sans la Société) ? */
+export async function perimetreOccupeParPresentation(
+  db: Db,
+  perimetre: { siren: string; siret: string | null; entreprise: boolean },
+  maintenant: Date,
+  opts: { saufApporteurId?: string } = {},
+): Promise<boolean> {
   const etab: Etablissement = {
     siret: perimetre.entreprise ? null : perimetre.siret,
     entreprise: perimetre.entreprise,
@@ -127,4 +145,103 @@ export async function perimetreOccupe(
       versReservationProvisoire(a.recueAt, reservations.get(a.id)),
     ),
   );
+}
+
+/** Un client (global ou transaction) qui peut porter la table des prises en charge Société. */
+export type DbSociete = {
+  priseEnChargeSociete?: {
+    findMany: (a: {
+      where: { siren: string };
+      select: Record<string, unknown>;
+      take?: number;
+    }) => Promise<PriseEnChargeVue[]>;
+  };
+};
+
+/** Une prise en charge Société, telle que la lira `perimetreOccupe`. */
+interface PriseEnChargeVue {
+  siret: string | null;
+  enregistreeAt: Date;
+  reserveeJusquAt: Date;
+  protegeeJusquAt: Date | null;
+  echueAt: Date | null;
+  /** Rendez-vous PRIS pendant la réservation, pas encore validé : il garde le droit vivant (art. 3.5). */
+  rendezVousPrisAt: Date | null;
+}
+
+/**
+ * Les prises en charge du SIREN. Table absente (P2021) ou délégué absent de la copie : aucune.
+ * Toute autre erreur remonte.
+ */
+async function lirePrisesEnChargeVivantes(
+  siren: string,
+  db?: DbSociete,
+): Promise<PriseEnChargeVue[]> {
+  // Le client de l'appelant (transaction) s'il porte la table, sinon le client global.
+  const delegate =
+    db?.priseEnChargeSociete ?? (prisma as unknown as DbSociete).priseEnChargeSociete;
+  if (!delegate) return [];
+  try {
+    return await delegate.findMany({
+      where: { siren },
+      select: {
+        siret: true,
+        enregistreeAt: true,
+        reserveeJusquAt: true,
+        protegeeJusquAt: true,
+        echueAt: true,
+        rendezVousPrisAt: true,
+      },
+      take: 100,
+    });
+  } catch (err) {
+    if (tableAbsente(err)) return [];
+    throw err;
+  }
+}
+
+/**
+ * La prise en charge retient-elle le périmètre à cette date ? Même périmètre que `memePerimetre`
+ * (toute l'entreprise, ou le même SIRET). Protégée : jusqu'à `protegeeJusquAt`. Sinon : la règle
+ * `reservationOccupe` (60 jours, puis 30 jours de repos à compter de `echueAt`).
+ */
+function priseEnChargeOccupe(
+  perimetre: { siren: string; siret: string | null; entreprise: boolean },
+  l: PriseEnChargeVue,
+  maintenant: Date,
+): boolean {
+  const meme =
+    perimetre.entreprise ||
+    perimetre.siret === null ||
+    l.siret === null ||
+    l.siret === perimetre.siret;
+  if (!meme) return false;
+  if (l.protegeeJusquAt) return l.protegeeJusquAt.getTime() >= maintenant.getTime();
+  return reservationOccupe(
+    {
+      recueAt: l.enregistreeAt,
+      reserveeJusquAt: l.reserveeJusquAt,
+      // Un rendez-vous PRIS pendant les 60 jours mais tenu après compte : il peut encore valider
+      // la prise en charge, donc un apporteur ne doit pas pouvoir saisir l'entreprise entre-temps.
+      rendezVousEnAttentePrisAt: l.rendezVousPrisAt,
+      echueAt: l.echueAt,
+    },
+    maintenant,
+  );
+}
+
+/**
+ * Le périmètre est-il occupé par une PRISE EN CHARGE VIVANTE de la Société ? Même lecture que la
+ * fin de `perimetreOccupe`, SANS les présentations d'apporteurs : la saisie d'un apporteur et la
+ * réponse « Bien reçu » s'en servent pour ne jamais laisser la Société et un apporteur occuper le
+ * même périmètre en même temps.
+ */
+export async function priseEnChargeSocieteOccupe(
+  perimetre: { siren: string; siret: string | null; entreprise: boolean },
+  maintenant: Date,
+  db?: DbSociete,
+): Promise<boolean> {
+  for (const l of await lirePrisesEnChargeVivantes(perimetre.siren, db))
+    if (priseEnChargeOccupe(perimetre, l, maintenant)) return true;
+  return false;
 }
