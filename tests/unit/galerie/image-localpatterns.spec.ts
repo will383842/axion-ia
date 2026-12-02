@@ -8,7 +8,7 @@ function lirePatterns(): Array<{ pathname?: string; search?: string }> {
   const src = readFileSync(resolve(process.cwd(), "next.config.ts"), "utf8");
   const m = /localPatterns:\s*(\[[\s\S]*?\n\s{4}\]),/.exec(src);
   if (!m) return [{ pathname: "**", search: "" }]; // défaut de Next sans correctif
-  const sansCommentaires = m[1].replace(/\/\/[^\n]*/g, "");
+  const sansCommentaires = (m[1] ?? "").replace(/\/\/[^\n]*/g, "");
   return new Function(`return ${sansCommentaires}`)();
 }
 
