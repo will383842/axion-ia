@@ -19,6 +19,7 @@ const { bd, tx } = vi.hoisted(() => {
     annonces: [] as string[],
     ecartements: [] as Ligne[],
     alertes: [] as Ligne[],
+    prises: [] as Ligne[],
     avenants: [] as Ligne[],
     conflit: false,
     /** Appelée au début de la première écriture conditionnelle : simule une écriture concurrente. */
@@ -76,6 +77,7 @@ const { bd, tx } = vi.hoisted(() => {
       findMany: async ({ where }: any) => bd.avenants.filter((a) => correspond(a, where)),
     },
     presentationEtablissement: { findMany: async () => bd.etablissements },
+    priseEnChargeSociete: { findMany: async () => bd.prises },
     activityLog: {
       // Comme Postgres : `admin_user_id` est un UUID, une autre chaîne est refusée.
       create: async ({ data }: any) => {
@@ -263,6 +265,7 @@ beforeEach(() => {
     "ecartements",
     "alertes",
     "avenants",
+    "prises",
   ] as const)
     bd[k].length = 0;
   bd.conflit = false;
@@ -319,6 +322,25 @@ describe("validerParRendezVous", () => {
       protegeeJusquAt: new Date("2027-03-01T00:00:00Z"),
     });
     const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(r.ok).toBe(false);
+    expect(bd.presentations[0]!["statut"]).toBe("reservee");
+    expect(bd.annonces).toHaveLength(0);
+  });
+
+  it("art. 3.5 : une déclaration reçue pendant une prise en charge de la Société n'est jamais validée", async () => {
+    entreprise("p1", A1, { recueAt: new Date("2026-11-15T10:00:00Z") });
+    bd.prises.push({
+      siret: null,
+      enregistreeAt: new Date("2026-11-01T10:00:00Z"),
+      reserveeJusquAt: new Date("2026-12-31T10:00:00Z"),
+      protegeeJusquAt: null,
+      echueAt: null,
+      rendezVousPrisAt: null,
+    });
+    const r = await validerParRendezVous(
+      saisie("p1", { prisAt: new Date("2026-11-16T10:00:00Z") }),
+      MAINTENANT,
+    );
     expect(r.ok).toBe(false);
     expect(bd.presentations[0]!["statut"]).toBe("reservee");
     expect(bd.annonces).toHaveLength(0);

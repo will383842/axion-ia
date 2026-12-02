@@ -111,3 +111,26 @@ describe("prise en charge terminée → ouverture du premier rang", () => {
     expect(m.envoyes).toHaveLength(0);
   });
 });
+
+describe("prise en charge terminée → le rang SUIVANT est prévenu (art. 3.5, l. 214)", () => {
+  it("rang 1 écarté, puis prise en charge née APRÈS l'écartement, puis échue et repos fini : le rang 2 est informé", async () => {
+    const echueAt = D("2026-12-31T10:00:00Z");
+    const finRepos = finDuNiemeJourParis(echueAt, 30);
+    m.prises = [prise({ enregistreeAt: D("2026-11-13T10:00:00Z"), echueAt })];
+    const { etat, db } = creerFaux({
+      file: [
+        ligne({
+          id: "a",
+          statut: "effacee",
+          recueAt: D("2026-11-01T10:00:00Z"),
+          clotureeAt: D("2026-11-10T10:00:00Z"),
+        }),
+        ligne({ id: "b", recueAt: D("2026-11-02T10:00:00Z") }),
+      ],
+      presentations: [presentation("P-a"), presentation("P-b")],
+    });
+    await passerFileAttente(new Date(finRepos.getTime() + HEURE), bilan(), db);
+    expect(m.envoyes).toHaveLength(1);
+    expect(etat.file.find((l) => l.id === "b")!.statut).toBe("informee");
+  });
+});

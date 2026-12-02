@@ -143,37 +143,29 @@ describe("saisie console — doublon (même contrôle que le formulaire)", () =>
     expect(h.create).toHaveBeenCalledOnce();
   });
 
-  it("une entreprise prise en charge par la Société : refusée, rien créé", async () => {
+  it("art. 3.5 : une entreprise prise en charge par la Société : la saisie est enregistrée (file d'attente)", async () => {
     h.priseEnChargeSocieteOccupe.mockResolvedValue(true);
     const r = await creerPresentation({ ...SAISIE } as never, MAINTENANT);
-    expect(r.ok).toBe(false);
-    expect(h.create).not.toHaveBeenCalled();
+    expect(r.ok).toBe(true);
+    expect(h.create).toHaveBeenCalledOnce();
   });
 });
 
 describe("saisie console — verrou par SIREN (même verrou que la prise en charge Société)", () => {
   it("🔴 la création prend pg_advisory_xact_lock(hashtext('apporteurs-siren:' || siren)) AVANT toute lecture sous verrou et AVANT d'écrire", async () => {
     await creerPresentation({ ...SAISIE } as never, MAINTENANT);
-    // Premier contrôle (hors verrou), puis verrou, puis contrôle refait SOUS verrou, puis écriture.
-    expect(h.ordre).toHaveLength(4);
-    expect(h.ordre[0]).toBe("lecture-societe");
-    expect(h.ordre[1]).toMatch(
+    // Le verrou reste (prendreEnCharge relit l'occupation sous le même) ; aucune lecture Société.
+    expect(h.ordre).toHaveLength(2);
+    expect(h.ordre[0]).toMatch(
       /pg_advisory_xact_lock\(hashtext\(\?\)\):apporteurs-siren:732829320$/,
     );
-    expect(h.ordre[2]).toBe("lecture-societe");
-    expect(h.ordre[3]).toBe("create");
+    expect(h.ordre[1]).toBe("create");
   });
 
-  it("🔴 la lecture sous verrou passe par le client de la transaction (pas une 2e connexion)", async () => {
-    await creerPresentation({ ...SAISIE } as never, MAINTENANT);
-    expect(h.clients[0]).toBeUndefined();
-    expect(h.clients[1]).toHaveProperty("$executeRaw");
-  });
-
-  it("🔴 prise en charge Société enregistrée entre le contrôle et le verrou : refusée, rien créé", async () => {
+  it("🔴 prise en charge enregistrée entre-temps : la saisie passe quand même (la file la prendra)", async () => {
     h.priseEnChargeSocieteOccupe.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     const r = await creerPresentation({ ...SAISIE } as never, MAINTENANT);
-    expect(r.ok).toBe(false);
-    expect(h.create).not.toHaveBeenCalled();
+    expect(r.ok).toBe(true);
+    expect(h.create).toHaveBeenCalledOnce();
   });
 });
