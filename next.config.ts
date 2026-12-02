@@ -629,6 +629,17 @@ const nextConfig: NextConfig = {
           destination: "/:locale/faq/facturation",
           permanent: true,
         },
+        // 2026-12-02 (SEO) — pages croisées /secteurs/<secteur>/<prestation> (50 URLs) quasi
+        // vides en production (~1 400 caractères) alors que des épingles Pinterest y envoient du
+        // public : 301 vers le pilier /secteurs/<secteur> (complet). Les croisées sont aussi
+        // retirées du sitemap et des liens internes. Retour : cf. PR « seo/secteurs-prestations-vides ».
+        // `etendreRedirections` génère les formes /fr, /en et sans langue en un seul saut.
+        {
+          source:
+            "/:locale(fr|en)/secteurs/:secteur(comptabilite_finance|btp_immobilier|restauration_hotellerie|sante_medecine|juridique|commerce_retail|industrie_logistique|artisanat_services|rh_recrutement|collectivites_public)/:prestation(audit|implementation|un-a-un|sites-web-augmentes|interventions-formations)",
+          destination: "/:locale/secteurs/:secteur",
+          permanent: true,
+        },
         {
           source: "/:locale(fr|en)/faq/secteurs",
           destination: "/:locale/faq/secteurs-ia",
