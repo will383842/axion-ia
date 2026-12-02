@@ -143,9 +143,12 @@ describe("regroupement « Bien choisir une formation IA »", () => {
     expect(SQL).toContain('CREATE TABLE IF NOT EXISTS "regroupement_formation_ia_sauvegarde"');
     expect(SQL).toContain("ON CONFLICT (source, ligne_id) DO NOTHING");
     const rollback = readFileSync(
-      new URL(
-        "../../../prisma/migrations/20261202100000_regroupement_articles_choisir_formation_ia/rollback.sql",
-        import.meta.url,
+      join(
+        process.cwd(),
+        "prisma",
+        "migrations",
+        "20261202100000_regroupement_articles_choisir_formation_ia",
+        "rollback.sql",
       ),
       "utf8",
     );
