@@ -15,10 +15,11 @@ mapfile -t PAIRES < <(awk '/REDIRECTIONS_DOUBLONS/ {on=1} /RENOMMAGES_SLUG/ {on=
     if (src=="") src=v; else { print src " " v; src="" } } }' "$FICHIER")
 
 echo "Paires lues : ${#PAIRES[@]} (attendu : 53)"
+if [ "${#PAIRES[@]}" -ne 53 ]; then echo "ERREUR : nombre de paires inattendu, vérification interrompue" >&2; exit 1; fi
 
 verifier_redirection() { # url attendu
   local out code loc
-  out=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$1")
+  out=$(curl -m 15 -s -o /dev/null -w '%{http_code} %{redirect_url}' "$1")
   code=${out%% *}; loc=${out#* }
   if [ "$code" = "301" ] && [ "$loc" = "$BASE$2" ]; then ok=$((ok+1)); else ko=$((ko+1)); echo "KO $1 -> $code $loc (attendu 301 $BASE$2)"; fi
 }
@@ -32,7 +33,7 @@ for p in "${PAIRES[@]}"; do
 done
 
 for c in $(printf '%s\n' "${PAIRES[@]}" | awk '{print $2}' | sort -u); do
-  code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/fr/galerie/$c")
+  code=$(curl -m 15 -s -o /dev/null -w '%{http_code}' "$BASE/fr/galerie/$c")
   if [ "$code" = "200" ]; then ok=$((ok+1)); else ko=$((ko+1)); echo "KO cible $c -> $code (attendu 200)"; fi
 done
 

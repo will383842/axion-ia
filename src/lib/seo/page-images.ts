@@ -27,8 +27,14 @@
 // (aucune régression a11y/SEO). En cas de doute, la page est la référence.
 
 import { CLIENT_SECTORS } from "@/content/sectors";
+import {
+  altIllustrationSecteur,
+  ILLUSTRATIONS_JOURNEE_IA,
+} from "@/content/journee-ia-illustrations";
 import { FAQ_IMAGES } from "@/content/faq/faq-images";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
+import { getFormationsV2ByCategorie } from "@/content/formations/catalog-v2";
+import { getFormationImage, getFormationImageCredit } from "@/content/formations/catalog-v2-facts";
 
 /** Emplacement de rendu de l'image sur la page (pour que la page filtre son manifeste). */
 import { HOME_IMAGES } from "@/content/home/home-images";
@@ -115,8 +121,8 @@ const SECTOR_PAGE_IMAGES: readonly PageImagesManifest[] = CLIENT_SECTORS.map((s)
       src: "/illustrations/home-founder-william.avif",
       nameFr: `Williams — Fondateur Axion-IA, référent IA pour ${s.labelFr}`,
       nameEn: `Williams — Axion-IA founder, AI lead for ${s.labelFr}`,
-      altFr: `Portrait de Williams, fondateur d'Axion-IA. Avec son équipe, il accompagne ${s.fullFr} sur l'IA — audit, formation, implémentation, 1-to-1 et sites web augmentés, avec des cas d'usage métier chiffrés.`,
-      altEn: `Portrait of Williams, Axion-IA founder. With his team, he supports ${s.fullFr} on AI — audit, training, implementation, 1-to-1 and AI-augmented websites, with quantified business use cases.`,
+      altFr: `Portrait de Williams, fondateur d'Axion-IA, qui accompagne avec les collaborateurs d'Axion-IA ${s.fullFr} sur l'IA — audit, formation, implémentation, 1-to-1 et sites web augmentés, avec des cas d'usage métier chiffrés.`,
+      altEn: `Portrait of Williams, Axion-IA founder, who supports ${s.fullFr} on AI together with Axion-IA's collaborators — audit, training, implementation, 1-to-1 and AI-augmented websites, with quantified business use cases.`,
       width: 800,
       height: 1000,
       slot: "portrait",
@@ -186,7 +192,94 @@ const SECTEURS_ACCUEIL: ReadonlyArray<readonly [string, string]> = [
   ["restauration_hotellerie", "Hôtellerie et restauration"],
 ];
 
+// ===== Audit 2026-12 — pages cibles absentes du sitemap images =====
+// Fichiers locaux déjà rendus par les pages (a-propos, journée IA) ou déjà servis
+// sur le site (portrait fondateur, bandeau équipe, photos sectorielles).
+const PORTRAIT_FONDATEUR_2026_12: PageImage = {
+  src: "/illustrations/home-founder-william.avif",
+  nameFr: "Williams Jullin — fondateur d'Axion-IA",
+  nameEn: "Williams Jullin — Axion-IA founder",
+  altFr: "Portrait de Williams Jullin, fondateur d'Axion-IA, spécialiste de l'IA pour les PME.",
+  altEn: "Portrait of Williams Jullin, founder of Axion-IA, AI specialist for SMEs.",
+  width: 2048,
+  height: 2048,
+  slot: "portrait",
+};
+const AUDIT_2026_12_PAGES: readonly PageImagesManifest[] = [
+  {
+    path: "/a-propos",
+    images: [
+      {
+        src: "/illustrations/a-propos/valeurs.avif",
+        // Photo Unsplash (cf. `about-photos.ts`) : droits au photographe → pas de CC BY.
+        origin: "unsplash" as const,
+        nameFr: "La précision opérationnelle d'Axion-IA",
+        nameEn: "Axion-IA's operational precision",
+        altFr:
+          "Concepteur au travail, casque sur les oreilles, esquissant un schéma — la précision opérationnelle d'Axion-IA.",
+        altEn:
+          "A maker at work, headphones on, sketching a diagram — Axion-IA's operational precision.",
+        width: 1200,
+        height: 1200,
+        slot: "inline",
+      },
+      {
+        src: "/illustrations/a-propos/closing.avif",
+        origin: "unsplash" as const,
+        nameFr: "Un cabinet IA opérationnel en activité",
+        nameEn: "An operational AI consultancy at work",
+        altFr:
+          "Une équipe réunie autour d'ordinateurs portables dans un bureau lumineux — un cabinet IA opérationnel en activité.",
+        altEn:
+          "A team gathered around laptops in a bright office — an operational AI consultancy at work.",
+        width: 1600,
+        height: 900,
+        slot: "banner",
+      },
+    ],
+  },
+  {
+    path: "/equipe/williams",
+    images: [{ ...PORTRAIT_FONDATEUR_2026_12, representativeOfPage: true }],
+  },
+  {
+    path: "/journee-ia",
+    images: ILLUSTRATIONS_JOURNEE_IA.map((e) => ({
+      src: `/illustrations/secteurs/${e.image}.avif`,
+      origin: "unsplash" as const,
+      nameFr: `Journée IA — ${e.secteur}`,
+      nameEn: `AI Day — ${e.secteur}`,
+      altFr: altIllustrationSecteur(e.secteur),
+      altEn: altIllustrationSecteur(e.secteur),
+      width: 1600,
+      height: 1000,
+      slot: "grid" as const,
+    })),
+  },
+  {
+    path: "/formations/secteurs",
+    // Cartes réellement rendues (FormationCategorieListing > FormationFormatCard) :
+    // même source que le rendu (getFormationImage / getFormationImageCredit).
+    images: getFormationsV2ByCategorie("secteur").map((f, i) => {
+      const img = getFormationImage(f);
+      return {
+        src: img.src,
+        ...(getFormationImageCredit(f) ? { origin: "unsplash" as const } : {}),
+        nameFr: f.titreFr,
+        nameEn: f.titreFr,
+        altFr: img.altFr,
+        altEn: img.altFr,
+        width: 1280,
+        height: 800,
+        slot: "grid" as const,
+        ...(i === 0 ? { representativeOfPage: true } : {}),
+      };
+    }),
+  },
+];
+
 export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
+  ...AUDIT_2026_12_PAGES,
   // ===== Cas concrets (index / listing) =====
   // Images SEO-only (pas rendues en <Image> sur la page : le héro affiche des
   // mini-cards CaseStudiesHeroSchema). Ce sont les photos « proof social » —

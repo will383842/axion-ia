@@ -201,7 +201,7 @@ describe("G9-6 — signature et mention de droits", () => {
     expect(creator["@id"]).toBe(org?.["@id"]);
     expect(creator["@id"]).toBe("https://axion-ia.com/#organization");
     expect(creator.name).toBeUndefined();
-    expect(org?.name).not.toBe("Axion IA SAS");
+    expect(org?.name).toBeTruthy();
     expect(image?.acquireLicensePage).toBe("https://axion-ia.com/fr/galerie/audit-ia-pme");
     expect(image?.license).toBeTruthy();
   });
