@@ -719,15 +719,8 @@ async function refusBienRecu(
   // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe le périmètre ; « Bien reçu »
   // laisserait l'apporteur et la Société sur la même entreprise.
   const perimetre = (await lireEtablissements([presentationId])).get(presentationId)!;
-  // Même verrou advisory par SIREN que `prendreEnCharge` et la saisie, puis lecture par le client
-  // de la transaction : sans cela, une prise en charge commitée entre-temps échappe au contrôle.
-  // Hors transaction (`prisma` global), le verrou de session serait relâché aussitôt : on le saute.
-  const dbTx = db as unknown as {
-    $executeRaw?: (s: TemplateStringsArray, ...v: unknown[]) => Promise<unknown>;
-    $transaction?: unknown;
-  };
-  if (typeof dbTx.$executeRaw === "function" && typeof dbTx.$transaction !== "function")
-    await dbTx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${p.siren}`}))`;
+  // Le verrou advisory par SIREN est pris par l'appelant, en toute première requête de la
+  // transaction (`appliquerReponse`) : pris ici, après une lecture, il serait posé sur un snapshot figé.
   if (
     await priseEnChargeSocieteOccupe(
       { siren: p.siren, siret: perimetre.siret, entreprise: perimetre.entreprise },
@@ -894,9 +887,14 @@ export function construireEnvoisReponse(
   ];
 }
 
-async function chargerDonneesEnvoi(
-  id: string,
-): Promise<(DonneesEnvoi & { statut: StatutPresentation; contactEnvoyeAt: Date | null }) | null> {
+async function chargerDonneesEnvoi(id: string): Promise<
+  | (DonneesEnvoi & {
+      statut: StatutPresentation;
+      contactEnvoyeAt: Date | null;
+      siren: string;
+    })
+  | null
+> {
   const p = await prisma.presentationEntreprise.findUnique({
     where: { id },
     include: {
@@ -916,6 +914,7 @@ async function chargerDonneesEnvoi(
   return {
     statut: p.statut,
     contactEnvoyeAt: p.contactEnvoyeAt,
+    siren: p.siren,
     presentation: {
       id: p.id,
       denomination: p.denomination,
@@ -995,6 +994,10 @@ export async function appliquerReponse(
             if (p.count === 1) attente = await mettreEnAttente(tx, id, maintenant);
             return { prise: p } as const;
           }
+          // Même verrou advisory par SIREN que `prendreEnCharge` et la saisie : TOUTE PREMIÈRE
+          // requête de la transaction (SIREN déjà chargé hors transaction), avant refusBienRecu
+          // et toute lecture : en Serializable, le snapshot se fige à la première lecture.
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${d.siren}`}))`;
           const refus = await refusBienRecu(tx, id, maintenant);
           if (refus) return { refus } as const;
           return { prise: await prendre(tx) } as const;

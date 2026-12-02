@@ -238,9 +238,12 @@ export async function noterRendezVousPrisPriseEnCharge(
     return { ok: false, motif: "pris_avant_saisie" };
   if (!(prisAt.getTime() <= l.reserveeJusquAt.getTime()))
     return { ok: false, motif: "pris_apres_reservation" };
+  // Pris dans la minute de saisie mais avant la seconde exacte : on stocke la saisie, jamais avant
+  // elle, sinon `rendezVousRecevable` refuserait ensuite « pris_avant_saisie » à chaque tenue.
+  const priseRetenue = new Date(Math.max(prisAt.getTime(), l.enregistreeAt.getTime()));
   const r = await db.priseEnChargeSociete.updateMany({
     where: { id, protegeeJusquAt: null, echueAt: null, rendezVousAt: null },
-    data: { rendezVousPrisAt: prisAt },
+    data: { rendezVousPrisAt: priseRetenue },
   });
   if (r.count !== 1) return { ok: false, motif: "modifiee_entre_temps" };
   return { ok: true };

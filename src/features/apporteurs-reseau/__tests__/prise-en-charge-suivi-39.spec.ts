@@ -44,18 +44,21 @@ vi.mock("@/lib/prisma", () => {
     presentationReservation: { findMany: vi.fn(async () => []) },
     declarationEnAttente: { findMany: vi.fn(async () => []) },
     presentationEntreprise: {
-      findUnique: vi.fn(async () => ({
-        id: "P2",
-        siren: "123456782",
-        apporteurId: "APP2",
-        statut: "reservee",
-        contactEnvoyeAt: null,
-        denomination: "Acme",
-        recueAt: new Date("2026-10-01T00:00:00Z"),
-        personneNom: "Durand",
-        personneEmail: "d@acme.fr",
-        apporteur: { id: "APP2", prenom: "A", nom: "B", email: "a@x.fr" },
-      })),
+      findUnique: vi.fn(async () => {
+        h.ordre.push("lecture-presentation");
+        return {
+          id: "P2",
+          siren: "123456782",
+          apporteurId: "APP2",
+          statut: "reservee",
+          contactEnvoyeAt: null,
+          denomination: "Acme",
+          recueAt: new Date("2026-10-01T00:00:00Z"),
+          personneNom: "Durand",
+          personneEmail: "d@acme.fr",
+          apporteur: { id: "APP2", prenom: "A", nom: "B", email: "a@x.fr" },
+        };
+      }),
       findMany: vi.fn(async () => []),
       updateMany: vi.fn(async () => ({ count: 1 })),
       update: vi.fn(async () => ({})),
@@ -77,14 +80,20 @@ vi.mock("@/lib/prisma", () => {
         return [];
       }),
     },
-    $transaction: async (f: (t: unknown) => unknown) => f(tx),
+    $transaction: async (f: (t: unknown) => unknown) => {
+      h.ordre.push("tx-debut");
+      return f(tx);
+    },
   };
   return { prisma };
 });
 
 import { appliquerReponse, MESSAGE_PRISE_EN_CHARGE_SOCIETE } from "../presentations";
-import { lirePrisesEnChargeVivantes } from "../occupation";
-import { noterRendezVousPrisPriseEnCharge } from "../prise-en-charge-societe";
+import { lirePrisesEnChargeVivantes, priseEnChargeSocieteOccupe } from "../occupation";
+import {
+  noterRendezVousPrisPriseEnCharge,
+  noterRendezVousTenuPriseEnCharge,
+} from "../prise-en-charge-societe";
 import { creerFauxPrisesEnCharge, D, prise } from "./prise-en-charge-faux";
 
 beforeEach(() => {
@@ -96,24 +105,28 @@ beforeEach(() => {
 describe("« Bien reçu » : verrou par SIREN et client de transaction", () => {
   it("la lecture des prises en charge se fait sous le verrou, dans la transaction", async () => {
     vi.useFakeTimers({ now: new Date("2026-11-20T10:00:00Z"), toFake: ["Date"] });
-    h.prises = [
-      {
-        siret: null,
-        enregistreeAt: new Date("2026-11-10T10:00:00Z"),
-        reserveeJusquAt: new Date("2027-01-09T22:59:59Z"),
-        protegeeJusquAt: null,
-        echueAt: null,
-        rendezVousPrisAt: null,
-      },
-    ];
-    const r = await appliquerReponse("P2", "bien_recu", { civilite: "", nomFamille: "" });
-    vi.useRealTimers();
-    expect(r).toEqual({ ok: false, message: MESSAGE_PRISE_EN_CHARGE_SOCIETE });
+    try {
+      h.prises = [
+        {
+          siret: null,
+          enregistreeAt: new Date("2026-11-10T10:00:00Z"),
+          reserveeJusquAt: new Date("2027-01-09T22:59:59Z"),
+          protegeeJusquAt: null,
+          echueAt: null,
+          rendezVousPrisAt: null,
+        },
+      ];
+      const r = await appliquerReponse("P2", "bien_recu", { civilite: "", nomFamille: "" });
+      expect(r).toEqual({ ok: false, message: MESSAGE_PRISE_EN_CHARGE_SOCIETE });
+    } finally {
+      vi.useRealTimers();
+    }
     expect(h.ordre).not.toContain("lecture-prises-global");
-    const iv = h.ordre.findIndex((x) => x.startsWith("verrou:"));
-    const il = h.ordre.indexOf("lecture-prises-tx");
-    expect(iv).toBeGreaterThanOrEqual(0);
-    expect(il).toBeGreaterThan(iv);
+    // Le verrou est le PREMIER geste sur le client de la transaction : avant toute lecture.
+    const idebut = h.ordre.indexOf("tx-debut");
+    expect(idebut).toBeGreaterThanOrEqual(0);
+    expect(h.ordre[idebut + 1]).toMatch(/^verrou:/);
+    expect(h.ordre.indexOf("lecture-prises-tx")).toBeGreaterThan(idebut + 1);
   });
 });
 
@@ -130,7 +143,52 @@ describe("pris_avant_saisie : comparé à la minute de saisie", () => {
       db as never,
     );
     expect(r).toEqual({ ok: true });
-    expect(etat.prises[0]!.rendezVousPrisAt).toEqual(D("2026-11-20T10:00:00Z"));
+    // Stocké à la saisie (jamais avant elle) : `rendezVousRecevable` ne le refusera pas ensuite.
+    expect(etat.prises[0]!.rendezVousPrisAt).toEqual(enregistreeAt);
+  });
+
+  it("pris dans la minute de saisie puis tenu : la prise en charge est protégée", async () => {
+    const enregistreeAt = D("2026-11-20T10:00:40Z");
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [prise({ id: "A", enregistreeAt, reserveeJusquAt: D("2027-01-19T22:59:59Z") })],
+    });
+    const pris = await noterRendezVousPrisPriseEnCharge(
+      "A",
+      D("2026-11-20T10:00:00Z"),
+      D("2026-11-20T10:05:00Z"),
+      db as never,
+    );
+    expect(pris).toEqual({ ok: true });
+    const tenu = await noterRendezVousTenuPriseEnCharge(
+      "A",
+      D("2026-11-25T10:00:00Z"),
+      D("2026-11-26T10:00:00Z"),
+      db as never,
+    );
+    expect(tenu).toEqual({ ok: true });
+    expect(etat.prises[0]!.protegeeJusquAt).toBeInstanceOf(Date);
+  });
+
+  it("le rendez-vous pris dans la minute garde l'entreprise occupée après la réservation", async () => {
+    const enregistreeAt = D("2026-11-20T10:00:40Z");
+    const reserveeJusquAt = D("2027-01-19T22:59:59Z");
+    const { db } = creerFauxPrisesEnCharge({
+      prises: [prise({ id: "A", siren: "123456782", enregistreeAt, reserveeJusquAt })],
+    });
+    await noterRendezVousPrisPriseEnCharge(
+      "A",
+      D("2026-11-20T10:00:00Z"),
+      D("2026-11-20T10:05:00Z"),
+      db as never,
+    );
+    const apres = D("2027-02-15T10:00:00Z");
+    expect(
+      await priseEnChargeSocieteOccupe(
+        { siren: "123456782", siret: null, entreprise: true },
+        apres,
+        db as never,
+      ),
+    ).toBe(true);
   });
 
   it("une minute avant la saisie : toujours refusé", async () => {
@@ -165,7 +223,7 @@ describe("lirePrisesEnChargeVivantes : filtre en base", () => {
         },
       },
     };
-    await lirePrisesEnChargeVivantes("123456782", maintenance(maintenant), db);
+    await lirePrisesEnChargeVivantes("123456782", maintenant, db);
     const a = vu[0]!;
     const w = a.where as Record<string, unknown>;
     expect(w.siren).toBe("123456782");
@@ -177,7 +235,3 @@ describe("lirePrisesEnChargeVivantes : filtre en base", () => {
     expect(a.orderBy).toEqual([{ enregistreeAt: "asc" }, { id: "asc" }]);
   });
 });
-
-function maintenance(d: Date): Date {
-  return d;
-}

@@ -10,6 +10,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "../../../prisma/generated/client";
 import type { StatutPresentation } from "../../../prisma/generated/client";
 
 import {
@@ -151,8 +152,8 @@ export async function perimetreOccupeParPresentation(
 export type DbSociete = {
   priseEnChargeSociete?: {
     findMany: (a: {
-      where: Record<string, unknown>;
-      orderBy?: Array<Record<string, "asc" | "desc">>;
+      where: Prisma.PriseEnChargeSocieteWhereInput;
+      orderBy?: Prisma.PriseEnChargeSocieteOrderByWithRelationInput[];
       select: Record<string, unknown>;
       take?: number;
     }) => Promise<PriseEnChargeVue[]>;
