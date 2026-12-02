@@ -166,6 +166,26 @@ describe("executerFileReecritureCas", () => {
     expect(d.reecrire).toHaveBeenCalledTimes(3);
   });
 
+  it("le coût n'est compté qu'une fois : `noter` alimente le compteur lu par le plafond (20 × 3 $ sous 60 $)", async () => {
+    let n = 0;
+    let compteur = 0; // comme Redis : `noter` y écrit, `coutAujourdhuiUsd` le relit
+    const ids = Array.from({ length: 20 }, (_, i) => `a${i}`);
+    const l = listeVivante(ids);
+    const d = deps({
+      ...l,
+      env: { ...ENV20, CAS_REECRITURE_PLAFOND_USD: "60" },
+      reserverQuota: async () => ++n,
+      coutAujourdhuiUsd: async () => compteur,
+      reecrire: vi.fn(async () => ({ html: BON, coutUsd: 3 })),
+      noter: vi.fn(async ({ coutUsd }: { articleId: string; coutUsd: number }) => {
+        compteur += coutUsd;
+      }),
+    });
+    const r = await executerFileReecritureCas(d);
+    expect(r.resultats).toHaveLength(20);
+    expect(d.reecrire).toHaveBeenCalledTimes(20);
+  });
+
   it("rien à réécrire si tous les cas passent", async () => {
     const d = deps({ candidats: async () => [cas("b", BON)] });
     expect((await executerFileReecritureCas(d)).statut).toBe("rien-a-faire");

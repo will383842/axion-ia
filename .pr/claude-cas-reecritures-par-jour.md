@@ -18,7 +18,7 @@ Pas de page de comptage. Aucune migration Prisma. Aucune mention de certificatio
 ## À faire par un humain (non fait ici)
 
 - `.github/workflows/coolify-drapeau.yml` est en lecture seule dans l'environnement de cette session : je n'ai **pas** ajouté `CAS_REECRITURES_PAR_JOUR` à la liste fermée des drapeaux. Pour l'ajouter comme l'a fait #2662 pour `MAJ_ARTICLES_PAR_JOUR` : une entrée dans les options et `|| [ "$CLE" = "CAS_REECRITURES_PAR_JOUR" ]` dans la validation `^([1-9][0-9]?|100)$`.
-- Rien ne tourne tant que `CAS_REECRITURE_ACTIVE` n'est pas allumé. Pour 20 par jour : `CAS_REECRITURES_PAR_JOUR=20` sur le worker, puis allumer. Le coût attendu reste sous le plafond de 60 $ (3 $ de porteur par article, 20 articles).
+- Rien ne tourne tant que `CAS_REECRITURE_ACTIVE` n'est pas allumé. Pour 20 par jour : `CAS_REECRITURES_PAR_JOUR=20` sur le worker, puis allumer. Le coût attendu (20 × 3 $ = 60 $ au plus) tient sous le plafond de 60 $ : le coût du jour n'est lu qu'une fois avant la boucle, puis on y ajoute le total du passage (`noter` écrit déjà chaque coût dans Redis ; relire le compteur à chaque tour comptait le coût deux fois et divisait le plafond par deux). Même correction dans `file-maj-articles.ts`.
 
 ## Contrat app/worker
 
@@ -26,7 +26,7 @@ Aucune forme de tâche partagée (charge `{ tick }` seulement), aucune énuméra
 
 ## Tests
 
-- `file-reecriture-cas.spec.ts` (réécrit, 20 tests) : bornes de `CAS_REECRITURES_PAR_JOUR`, défaut 1 = un seul article par passage, 20 par jour avec 25 articles (le 21e reste), arrêt tout seul sur liste vide, quota consommé, plafond d'emblée et en cours de passage, refus du contrôle, refus doctrine, refus d'écriture, erreur Claude sans interrompre le passage, 3 essais puis sortie de la file, deux lancements simultanés.
+- `file-reecriture-cas.spec.ts` (réécrit, 21 tests) : bornes de `CAS_REECRITURES_PAR_JOUR`, défaut 1 = un seul article par passage, 20 par jour avec 25 articles (le 21e reste), arrêt tout seul sur liste vide, quota consommé, plafond d'emblée et en cours de passage, coût compté une seule fois quand `noter` alimente le compteur lu par `coutAujourdhuiUsd` (20 articles à 3 $ sous 60 $ ; même test dans `file-maj-articles.spec.ts`), refus du contrôle, refus doctrine, refus d'écriture, erreur Claude sans interrompre le passage, 3 essais puis sortie de la file, deux lancements simultanés.
 - `file-reecriture-cas-io.spec.ts` : un porteur distinct par article, réutilisé pour le même article.
 - `file-reecriture-cas-worker.spec.ts` : adapté à la nouvelle forme du résultat.
 - `pnpm vitest run` sur ces fichiers + `file-maj-articles.spec.ts` : verts ; `pnpm typecheck` (avec `NODE_OPTIONS=--max-old-space-size=8192`, sinon OOM local) et Prettier verts ; ESLint : 0 erreur.
