@@ -10,13 +10,17 @@ import Link from "next/link";
 import ReactDOM from "react-dom";
 
 import { prisma } from "@/lib/prisma";
+import { FOUNDER } from "@/lib/brand";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import {
   buildImageFaqItems,
   buildImageFaqJsonLd,
 } from "@/server/image-bank/services/image-faq.service";
-import { resolveCopyrightHolder } from "@/server/image-bank/constants";
+import {
+  imageShowsFounder,
+  resolveCreditHolder,
+} from "@/server/image-bank/services/image-seo.service";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
@@ -165,6 +169,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const pageUrl = `${siteUrl}/${locale}/${segment}/${tr.slug}`;
   const downloadSegment = locale === "fr" ? "telecharger" : "download";
 
+  // G9-6 — fil JSON-LD = fil visible (même module, mêmes libellés).
+  const imageModuleCtx = getModuleContext(image.module, locale);
+  const moduleUrl = moduleRubriqueUrl(siteUrl, locale, segment, image.module);
   const graph = buildImageDetailGraph({
     image,
     translation: tr,
@@ -177,7 +184,15 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         name: locale === "fr" ? "Banque d'images" : "Image bank",
         url: `${siteUrl}/${locale}/${segment}`,
       },
-      { name: tr.title, url: pageUrl },
+      ...(imageModuleCtx
+        ? [
+            {
+              name: imageModuleCtx.label,
+              url: moduleUrl,
+            },
+          ]
+        : []),
+      { name: cleanImageTitle(tr.title), url: pageUrl },
     ],
   });
 
@@ -283,11 +298,13 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     limit: 10,
   });
 
-  const moduleCtx = getModuleContext(image.module, locale);
+  const moduleCtx = imageModuleCtx;
   const secondaryKeywords = Array.isArray(image.keywordsSecondary)
     ? (image.keywordsSecondary.filter((k) => typeof k === "string" && k.length > 0) as string[])
     : [];
-  const attribution = `© ${resolveCopyrightHolder(image.copyrightHolder)} — « ${tr.title} ». Licence CC BY 4.0. Source : ${pageUrl}`;
+  const creditHolder = resolveCreditHolder(image.copyrightHolder);
+  const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
+  const attribution = `© ${copyrightYear} ${creditHolder} — « ${pageTitle} ». Licence CC BY 4.0. Source : ${pageUrl}`;
 
   // G2 (D1) — FAQ courte (licence, citation). La liste est
   // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
@@ -332,7 +349,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               <li aria-hidden="true">/</li>
               <li>
                 <Link
-                  href={`/${locale}/${segment}?module=${image.module}`}
+                  href={moduleUrl.slice(siteUrl.length)}
                   className="hover:text-terracotta transition-colors"
                 >
                   {moduleCtx.label}
@@ -342,7 +359,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
           )}
           <li aria-hidden="true">/</li>
           <li className="text-gray-700" aria-current="page">
-            {tr.title}
+            {pageTitle}
           </li>
         </ol>
       </nav>
@@ -370,11 +387,11 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 CC BY 4.0
               </span>
             </div>
-            {/* Auteur identifiable : Williams Jullin (aucune mention du procédé). */}
+            {/* Crédit : même valeur que le JSON-LD (copyrightHolder / creditText). */}
             <p className="mt-3 text-sm text-gray-600">
               {isFr
-                ? "Créée par Williams Jullin · Licence CC BY 4.0"
-                : "Created by Williams Jullin · CC BY 4.0 license"}
+                ? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
+                : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`}
             </p>
             {tr.caption && (
               <figcaption className="mt-3 text-sm text-gray-500 italic">{tr.caption}</figcaption>
@@ -398,12 +415,18 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             </h1>
             {/* Byline E-E-A-T : autorité (qui ?) + fraîcheur (quand ?) visibles. */}
             <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
-              <Link
-                href={`/${locale}/a-propos`}
-                className="hover:text-terracotta font-medium text-gray-600"
-              >
-                {isFr ? "Par Axion-IA" : "By Axion-IA"}
-              </Link>
+              {imageShowsFounder(image) ? (
+                <Link
+                  href={`/${FOUNDER.pageLocale}${FOUNDER.pagePath}`}
+                  className="hover:text-terracotta font-medium text-gray-600"
+                >
+                  {isFr ? "Par Williams Jullin" : "By Williams Jullin"}
+                </Link>
+              ) : (
+                <span className="font-medium text-gray-600">
+                  {isFr ? "Par Axion IA SAS" : "By Axion IA SAS"}
+                </span>
+              )}
               {publishedLabel && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -560,12 +583,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                   </a>
                 }
               />
-              {image.copyrightHolder && (
-                <DetailRow
-                  label="© Copyright"
-                  value={resolveCopyrightHolder(image.copyrightHolder)}
-                />
-              )}
+              {image.copyrightHolder && <DetailRow label="© Copyright" value={creditHolder} />}
               {image.photographerName && (
                 <DetailRow
                   label={isFr ? "Photographe" : "Photographer"}
@@ -669,6 +687,21 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
       )}
     </div>
   );
+}
+
+/**
+ * URL « rubrique » du fil d'Ariane : la galerie filtrée `?module=` (réponse 200).
+ * Les anciennes pages /audits, /implementations, /interventions-formations sont
+ * des redirections 308 : on pointe directement vers l'URL finale. Fil JSON-LD et
+ * fil visible utilisent ce même helper.
+ */
+function moduleRubriqueUrl(
+  siteUrl: string,
+  locale: "fr" | "en",
+  segment: string,
+  module: string | null,
+): string {
+  return `${siteUrl}/${locale}/${segment}?module=${module}`;
 }
 
 /**
