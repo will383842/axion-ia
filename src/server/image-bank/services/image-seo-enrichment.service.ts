@@ -30,6 +30,7 @@ import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { isPleonasm } from "../utils/pleonasm";
 import { ensureAsciiSlug } from "../utils/slug";
 import type { EnrichInput, EnrichResult } from "../types";
+import { forbiddenClaimsFor } from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
@@ -47,6 +48,9 @@ Contraintes voix éditoriale :
 - Pas de marketing creux.
 - Naming : "Axion-IA" toujours, "Axion-IA" pour l'entité juridique.
 - Ne mentionne jamais la manière dont l'image a été produite (ni IA, ni générée, ni nom de modèle).
+- Aucun prix, tarif ni montant d'offre (pas de "490 €", "dès … €"). Jamais "garanti" ni "ROI garanti".
+- Jamais de superlatif ("meilleur", "le plus …", "n°1").
+- Jamais de nombre de consultants ni "une équipe de N consultants" : dis "une équipe de collaborateurs" si besoin.
 
 Contraintes techniques :
 - ALT : 30-125 char, factuel, pas commercial.
@@ -242,6 +246,12 @@ export class ImageSeoEnrichmentService {
     for (const [nom, valeur] of champs) {
       if (FORBIDDEN_PRODUCTION_MENTION.test(valeur)) {
         throw new Error(`[image-seo-enrichment] Mention du procédé de création dans ${nom}`);
+      }
+      // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
+      if (forbiddenClaimsFor(nom).test(valeur)) {
+        throw new Error(
+          `[image-seo-enrichment] Promesse interdite (prix, garanti, superlatif) dans ${nom}`,
+        );
       }
     }
   }

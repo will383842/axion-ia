@@ -23,6 +23,7 @@ import {
 import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { ensureAsciiSlug, isAsciiSlug } from "../utils/slug";
 import type { TranslateInput, TranslateResult } from "../types";
+import { forbiddenClaimsFor } from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
@@ -31,7 +32,7 @@ const SYSTEM_PROMPT = `Tu es un traducteur expert SEO/AEO pour la banque d'image
 
 Contraintes :
 1. Traduis FR ↔ EN.
-2. Garde la voix éditoriale Axion-IA : sobre, premium, opérationnel. Pas de superlatifs ("incredible", "amazing"). Pas de marketing creux.
+2. Garde la voix éditoriale Axion-IA : sobre, premium, opérationnel. Pas de superlatifs ("incredible", "amazing", "best"). Pas de marketing creux. Aucun prix ni montant d'offre, jamais "garanti"/"guaranteed", jamais de nombre de consultants (dis "une équipe de collaborateurs").
 3. ALT TEXT (30-125 caractères) décrit factuellement ce qui est SUR l'image (humains, objets, lieu) — pas une opinion ni un message commercial.
 4. SLUGS ASCII romanisé, minuscules, tirets (pas d'underscores). Pas d'apostrophes ni d'accents.
 5. META TITLE ≤ 60 char, META DESCRIPTION 140-160 char.
@@ -207,6 +208,12 @@ function normalizeAndValidate(
   for (const [nom, valeur] of Object.entries(result)) {
     if (nom !== "slug" && typeof valeur === "string" && FORBIDDEN_PRODUCTION_MENTION.test(valeur)) {
       throw new Error(`[image-translation] Mention du procédé de création dans ${nom}`);
+    }
+    // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
+    if (nom !== "slug" && typeof valeur === "string" && forbiddenClaimsFor(nom).test(valeur)) {
+      throw new Error(
+        `[image-translation] Promesse interdite (prix, garanti, superlatif) dans ${nom}`,
+      );
     }
   }
   return result;
