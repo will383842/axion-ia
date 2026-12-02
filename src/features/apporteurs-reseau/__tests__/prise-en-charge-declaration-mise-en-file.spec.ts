@@ -88,6 +88,7 @@ vi.mock("@/lib/prisma", async () => {
 });
 
 import { appliquerReponse, MESSAGE_PRISE_EN_CHARGE_SOCIETE } from "../presentations";
+import { MESSAGE_SOCIETE_PREMIERE } from "../validation-rendez-vous";
 
 const opts = { civilite: "" as const, nomFamille: "" };
 const MAINT = D("2026-11-20T10:00:00Z");
@@ -130,5 +131,23 @@ describe("déclaration saisie pendant une prise en charge de la Société", () =
     expect(m.envoyes.at(-1)!.payload).toMatchObject({ attente: "file_complete" });
     // Rien ne dit à l'entreprise qu'on vérifie l'apporteur : aucun envoi vers l'entreprise.
     expect(m.envoyes.map((e) => e.gabarit)).not.toContain("entreprise-prise-de-contact-apporteur");
+  });
+
+  it("🔴 (d) prise en charge tenue à la RÉCEPTION mais plus vivante aujourd'hui : « Bien reçu » refusé (Société première)", async () => {
+    // Échue le 16/11, repos de 30 jours fini le 16/12 : à MAINT (20/12) elle n'occupe plus rien,
+    // mais elle occupait l'entreprise quand P1 (reçue le 11/11) est arrivée.
+    m.prises = [
+      {
+        siret: "12345678200017",
+        enregistreeAt: D("2026-11-01T10:00:00Z"),
+        reserveeJusquAt: D("2026-12-30T22:59:59.999Z"),
+        protegeeJusquAt: null,
+        echueAt: D("2026-11-16T10:00:00Z"),
+        rendezVousPrisAt: null,
+      },
+    ];
+    const refus = await appliquerReponse("P1", "bien_recu", opts, D("2026-12-20T10:00:00Z"));
+    expect(refus).toEqual({ ok: false, message: MESSAGE_SOCIETE_PREMIERE });
+    expect(m.envoyes).toEqual([]);
   });
 });

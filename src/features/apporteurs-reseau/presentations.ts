@@ -66,7 +66,8 @@ import { annoncerAttribution } from "./attribution-annonce";
 import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
 import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-suivant";
 import { ordreDeFile } from "./file-attente-regles";
-import { lireAutresOccupants, priseEnChargeSocieteOccupe } from "./occupation";
+import { MESSAGE_SOCIETE_PREMIERE } from "./validation-rendez-vous";
+import { lireAutresOccupants, priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 
 // ── Signalements avant de répondre ───────────────────────────────────────
 
@@ -400,13 +401,23 @@ export async function creerPresentation(
       // Même verrou advisory par SIREN que `prendreEnCharge` : il sérialise les écrivains (une prise en
       // charge de la Société et une saisie d'apporteur sur le même SIREN passent l'une après l'autre).
       // La détection du conflit lecture/écriture vient de Serializable des deux côtés (l'instantané est
-      // pris à la première requête, avant l'attente du verrou) ; P2034 est rejoué. Art. 3.5 : une prise en charge
-      // de la Société ne refuse plus la saisie, la file d'attente la prend.
+      // pris à la première requête, avant l'attente du verrou) ; P2034 est rejoué. Art. 3.5 : une prise
+      // en charge de la Société ne refuse plus la saisie, la file d'attente la prend.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+      // Art. 3.5 : une entreprise prise en charge par la Société, À LA DATE DE RÉCEPTION, met
+      // l'apporteur en file d'attente. La déclaration naît écartée (`deja_connue`) et en file : elle
+      // ne réserve rien, ne peut être payée par aucun chemin (commissions, confirmation tacite,
+      // « Bien reçu »), et aucun e-mail ne révèle l'occupant. Contrôle refait APRÈS le verrou.
+      const priseEnCharge = await priseEnChargeSocieteOccupe(
+        { siren, siret, entreprise: entiere },
+        recueAt,
+        tx as unknown as DbSociete,
+      );
       const c = await tx.presentationEntreprise.create({
         data: {
           apporteurId: s.apporteurId,
           siren,
+          ...(priseEnCharge ? { statut: "deja_connue" as const } : {}),
           denomination: denomination.slice(0, 250),
           personneNom: encryptPii(s.personneNom.trim()),
           personneFonction: s.personneFonction?.trim().slice(0, 150) || null,
@@ -423,6 +434,10 @@ export async function creerPresentation(
         select: { id: true },
       });
       await enregistrerEtablissement(c.id, siret, entiere, tx);
+      if (priseEnCharge) {
+        await mettreEnAttente(tx, c.id, recueAt);
+        return c;
+      }
       // Réservation de 60 jours à compter de la saisie. L'écriture ne rattrape RIEN (pas même la
       // table absente) : la transaction s'annule et la création échoue, jamais de repli silencieux
       // vers l'ancienne règle.
@@ -719,6 +734,16 @@ async function refusBienRecu(
     )
   )
     return MESSAGE_PRISE_EN_CHARGE_SOCIETE;
+  // Défense en profondeur : la Société tenait-elle l'entreprise À LA RÉCEPTION de la déclaration ?
+  // (créée avant ce correctif, ou par un chemin qui ne passe pas par `creerPresentation`).
+  if (
+    await priseEnChargeSocieteOccupe(
+      { siren: p.siren, siret: perimetre.siret, entreprise: perimetre.entreprise },
+      p.recueAt,
+      db as unknown as DbSociete,
+    )
+  )
+    return MESSAGE_SOCIETE_PREMIERE;
   // Contrat 2.8 (art. 3.2 / 3.5) : une présentation `terminee` encore dans ses 30 jours de repos
   // occupe toujours l'entreprise (même garde que la saisie : `presentationOccupe`).
   const terminees = autres.filter((a) => a.statut === "terminee");
