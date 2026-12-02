@@ -1,15 +1,10 @@
 // PR P : tout HMAC calculé directement sur PII_ENCRYPTION_KEY casse à la rotation (le trousseau ne couvre que le chiffrement).
-// Cette liste est la DETTE connue (runbook R30, phase B interdite tant qu'elle n'est pas vide). Un nouveau fichier la fait échouer.
+// La liste de dette est VIDE depuis PR-1 (secret PII_EMPREINTE_SECRET). Un nouveau fichier la fait échouer.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const CONNUS = [
-  "features/tour-de-france/chiffrement.ts",
-  "lib/security/email-hash.ts",
-  "server/audit-terrain/reception.ts",
-  "server/guides-reseau/origines.ts",
-];
+const CONNUS: string[] = [];
 const SRC = join(process.cwd(), "src");
 
 function fichiers(dir: string): string[] {
@@ -22,7 +17,7 @@ function fichiers(dir: string): string[] {
 }
 
 describe("HMAC sur PII_ENCRYPTION_KEY", () => {
-  it("seuls les quatre fichiers connus (dette du runbook R30) le font", () => {
+  it("plus aucun fichier ne le fait (dette du runbook R30 soldée)", () => {
     const trouves = fichiers(SRC)
       .filter((f) => {
         const s = readFileSync(f, "utf8");

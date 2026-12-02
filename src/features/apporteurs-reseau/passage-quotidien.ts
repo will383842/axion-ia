@@ -98,6 +98,7 @@ import { reprendreApresAvoirsClients } from "./avoir-client";
 import { regenererAvoirsSansPiece } from "./manquement";
 import { alerterHorsGrille } from "./hors-grille";
 import { controlerRegistreApporteurs } from "./controle-registre";
+import { completerRegistresManquants } from "./registre-presentation";
 import { commissionJourneeIaSelonGrille } from "./journee-ia-grille";
 import { chiffrerPiecesEnClair } from "./pieces-chiffrement";
 import {
@@ -366,6 +367,7 @@ type NomEtape =
   | "resiliations-echues"
   | "integrite-contrats"
   | "controle-registre"
+  | "registre-presentations"
   | "emails-effet-resiliation"
   | "a-verifier-en-retard";
 
@@ -485,6 +487,8 @@ async function passer(
     ["purge-rgpd", async () => void (await etapePurgeRgpd(maintenant))],
     // Point 20 : relecture du registre public pour les apporteurs sous contrat (alerte interne seule).
     ["controle-registre", async () => void (await controlerRegistreApporteurs(maintenant))],
+    // Plan T2 PR3 : complète le registre des présentations anciennes (30 au plus par passage).
+    ["registre-presentations", async () => void (await completerRegistresManquants(maintenant))],
   ];
   for (const [nom, etape] of etapes) {
     if (seulement && !seulement.includes(nom)) continue;
