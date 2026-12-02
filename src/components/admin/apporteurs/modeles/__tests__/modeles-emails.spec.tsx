@@ -18,7 +18,7 @@ const M: ModeleAffiche = {
   texteDefaut: "Merci !\n\n{lien}",
   objet: null,
   texte: null,
-  accepteLeBouton: true,
+  variables: ["{prenom}", "{lien}"],
 };
 
 beforeEach(() => {

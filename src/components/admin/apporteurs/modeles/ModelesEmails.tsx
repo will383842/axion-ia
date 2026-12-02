@@ -24,7 +24,8 @@ export interface ModeleAffiche {
   /** Modèle enregistré (null = défaut du code). */
   objet: string | null;
   texte: string | null;
-  accepteLeBouton: boolean;
+  /** Variables admises pour cet e-mail, écrites `{nom}`. */
+  variables: string[];
 }
 
 function Modele({ m }: { m: ModeleAffiche }) {
@@ -84,8 +85,8 @@ function Modele({ m }: { m: ModeleAffiche }) {
         </label>
         <label className="flex flex-col gap-[var(--space-admin-1)]">
           <span className="text-[length:var(--text-admin-sm)]">
-            Texte (une ligne vide sépare deux paragraphes ; variables {"{prenom}"}
-            {m.accepteLeBouton ? " et {lien} (le bouton, seul sur sa ligne)" : ""})
+            Texte (une ligne vide sépare deux paragraphes ; variables : {m.variables.join(", ")}
+            {m.variables.includes("{lien}") ? " — {lien} = le bouton, seul sur sa ligne" : ""})
           </span>
           <textarea
             className="admin-textarea min-h-[200px]"

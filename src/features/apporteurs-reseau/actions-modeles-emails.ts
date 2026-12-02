@@ -10,12 +10,17 @@ import * as Sentry from "@sentry/nextjs";
 
 import { auth } from "@/auth";
 import type { ApercuLecteur } from "@/lib/email/apercu-lecteur";
-import { remplirModele } from "@/lib/email/templates/objet-libre-reseau";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { apercuMasque } from "./apercu-masque";
-import { enregistrerModele, reinitialiserModele, validerModele } from "./modeles-emails";
+import {
+  enregistrerModele,
+  objetDuModele,
+  reinitialiserModele,
+  texteDuModele,
+  validerModele,
+} from "./modeles-emails";
 
 export type RetourModele = { ok: true; message: string } | { ok: false; message: string };
 export type RetourApercuModele =
@@ -44,14 +49,14 @@ export async function apercuModeleAction(input: {
   const v = validerModele(input.gabarit, input);
   if (!v.ok || !v.modele) return { ok: false, message: v.ok ? "Modèle invalide." : v.message };
   try {
-    const prenom = String(PAYLOAD_EXEMPLE.contactName ?? "");
+    // L'aperçu remplit les variables avec la charge d'exemple : ces valeurs ne sont jamais enregistrées.
     const rendu = await apercuMasque(
       input.gabarit as Parameters<typeof apercuMasque>[0],
       "fr",
       {
         ...PAYLOAD_EXEMPLE,
-        objetLibre: remplirModele(v.modele.objet, { prenom }),
-        texteLibre: remplirModele(v.modele.texte, { prenom }),
+        objetLibre: objetDuModele(v.modele, PAYLOAD_EXEMPLE),
+        texteLibre: texteDuModele(v.modele, PAYLOAD_EXEMPLE),
       },
       "camille@exemple.invalid",
     );
@@ -73,7 +78,10 @@ export async function enregistrerModeleAction(input: {
     const r = await enregistrerModele(input.gabarit, input, qui.id);
     if (!r.ok) return r;
     rafraichir();
-    return { ok: true, message: "Modèle enregistré : les prochains e-mails l'utiliseront." };
+    return {
+      ok: true,
+      message: `Modèle enregistré : les prochains e-mails l'utiliseront.${r.avertissement ? ` Attention : ${r.avertissement}` : ""}`,
+    };
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "modeles-emails", step: "enregistrer" } });
     return { ok: false, message: "Le modèle n'a pas pu être enregistré. Réessayez." };

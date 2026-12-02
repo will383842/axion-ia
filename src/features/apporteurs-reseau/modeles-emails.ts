@@ -8,7 +8,9 @@
  *
  * 🔒 Module « worker-safe » (chargé par `envois.ts`, donc par le worker tsx) : ni `server-only`,
  * ni Next. Garanties tenues ICI et testées :
- *   · variables admises `{prenom}` et `{lien}`, rien d'autre ;
+ *   · variables admises (selon le gabarit) : `{prenom}`, `{entreprise}`, `{date}`, `{motif}`,
+ *     `{personne}`, `{apporteur}`, et `{lien}` (Kbis) ; rien d'autre. Remplies en UNE passe, valeurs
+ *     assainies (aucune accolade) ; un modèle ne contient JAMAIS une valeur de `PAYLOAD_EXEMPLE` ;
  *   · `{lien}` = le BOUTON (modèle Kbis seulement, jamais dans l'objet) ; aucune URL, aucun
  *     jeton ne peut entrer dans un modèle, donc ni dans `Setting` ni dans un journal ;
  *   · périmètre fermé : les 7 gabarits déjà modifiables + le Kbis ; JAMAIS les e-mails du compte
@@ -19,7 +21,9 @@
 
 import {
   GABARITS_TEXTE_MODIFIABLE,
+  VARIABLES_DU_GABARIT,
   estTexteModifiable,
+  valeursModele,
   type GabaritTexteModifiable,
 } from "@/lib/email/templates/apporteur-demarrage";
 import {
@@ -30,6 +34,7 @@ import {
 } from "@/lib/email/templates/objet-libre-reseau";
 import { validerTexteLibre } from "@/lib/email/templates/texte-libre-reseau";
 import { prisma } from "@/lib/prisma";
+import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 
 export { OBJET_LIBRE_MAX };
 
@@ -55,7 +60,7 @@ export interface ModeleEmail {
   majAt?: string;
 }
 
-export type IssueModele = { ok: true } | { ok: false; message: string };
+export type IssueModele = { ok: true; avertissement?: string } | { ok: false; message: string };
 
 function estStub(): boolean {
   return process.env["DATABASE_URL"]?.includes("stub.invalid") === true;
@@ -74,14 +79,40 @@ const INTERDITS: ReadonlyArray<[RegExp, string]> = [
   ],
 ];
 
+// Les valeurs de la charge d'EXEMPLE qui prendraient la place d'une vraie valeur si elles étaient
+// écrites en dur dans un modèle (« Société Exemple », « Motif d'exemple… »).
+const CLES_EXEMPLE = [
+  "entreprise",
+  "contactName",
+  "motif",
+  "motPersonnel",
+  "datePresentation",
+  "personnePresentee",
+  "nomApporteur",
+] as const;
+
+function valeurExempleDans(texte: string): string | null {
+  const bas = texte.toLowerCase();
+  for (const k of CLES_EXEMPLE) {
+    const v = PAYLOAD_EXEMPLE[k];
+    if (typeof v === "string" && v.length >= 4 && bas.includes(v.toLowerCase())) return v;
+  }
+  return null;
+}
+
 function controlerChamp(
   nom: "objet" | "texte",
   valeur: string,
   gabarit: GabaritTexteModifiable,
 ): string | null {
-  const inconnues = variablesInconnues(valeur);
+  const admises = VARIABLES_DU_GABARIT[gabarit].filter((v) => v !== "{lien}");
+  const inconnues = variablesInconnues(valeur, [...admises, "{lien}"]);
   if (inconnues.length > 0) {
-    return `Variable inconnue dans ${nom === "objet" ? "l'objet" : "le texte"} : ${inconnues.join(", ")}. Seules {prenom} et {lien} existent.`;
+    return `Variable inconnue dans ${nom === "objet" ? "l'objet" : "le texte"} : ${inconnues.join(", ")}. Pour cet e-mail : ${admises.join(", ")}.`;
+  }
+  const exemple = valeurExempleDans(valeur);
+  if (exemple) {
+    return `« ${exemple} » est une valeur d'exemple : elle partirait dans les vrais e-mails. Écrivez la variable à la place (${admises.join(", ")}).`;
   }
   if (valeur.includes("{lien}")) {
     if (nom === "objet") return "{lien} (le bouton) ne peut pas figurer dans l'objet.";
@@ -117,7 +148,16 @@ export function validerModele(
   const erreur =
     controlerChamp("objet", o.objet, gabarit) ?? controlerChamp("texte", t.texte, gabarit);
   if (erreur) return { ok: false, message: erreur };
-  return { ok: true, modele: { objet: o.objet, texte: t.texte } };
+  // Sans {lien}, le bouton part sous le texte : permis, mais l'enregistrement le dit.
+  const avertissement =
+    gabarit === GABARIT_AVEC_BOUTON_DANS_LE_TEXTE && !t.texte.includes("{lien}")
+      ? "Le texte ne contient pas {lien} : le bouton sera placé sous le texte, pas à l'endroit voulu."
+      : undefined;
+  return {
+    ok: true,
+    modele: { objet: o.objet, texte: t.texte },
+    ...(avertissement ? { avertissement } : {}),
+  };
 }
 
 /** Le modèle enregistré, ou `null` (= défaut du code). Ne lève jamais : sans base, l'e-mail part par défaut. */
@@ -182,7 +222,7 @@ export async function enregistrerModele(
     update: { value, updatedBy: adminId },
   });
   await tracer("modele_email_modifie", gabarit, adminId);
-  return { ok: true };
+  return { ok: true, ...(r.avertissement ? { avertissement: r.avertissement } : {}) };
 }
 
 /** « Revenir au modèle d'origine » : supprime la ligne, le défaut du code s'applique de nouveau. */
@@ -195,29 +235,53 @@ export async function reinitialiserModele(gabarit: string, adminId: string): Pro
   return { ok: true };
 }
 
-const prenomDe = (payload: Record<string, unknown>): string =>
-  typeof payload.contactName === "string" ? payload.contactName : "";
+/**
+ * Le modèle ne s'applique PAS aux variantes de relance : les rappels 1 et 2 du lien du dossier et
+ * la relance du Kbis gardent leur objet et leur texte par défaut.
+ */
+export function modeleApplicable(gabarit: string, payload: Record<string, unknown>): boolean {
+  if (!estGabaritDeModele(gabarit)) return false;
+  if (gabarit === "apporteur-dossier-lien" && (payload.rappel === 1 || payload.rappel === 2)) {
+    return false;
+  }
+  if (gabarit === GABARIT_AVEC_BOUTON_DANS_LE_TEXTE && payload.relance === 1) return false;
+  return true;
+}
+
+/** L'objet du modèle, variables remplies avec les valeurs de la charge. */
+export function objetDuModele(modele: ModeleEmail, payload: Record<string, unknown>): string {
+  return remplirModele(modele.objet, valeursModele(payload));
+}
+
+/**
+ * Le texte du modèle, variables remplies ; le mot personnel saisi à l'envoi vient TOUJOURS après
+ * le texte du modèle (jamais perdu, jamais devant).
+ */
+export function texteDuModele(modele: ModeleEmail, payload: Record<string, unknown>): string {
+  const texte = remplirModele(modele.texte, valeursModele(payload));
+  const mot = typeof payload.motPersonnel === "string" ? payload.motPersonnel.trim() : "";
+  return mot === "" ? texte : `${texte}\n\n${mot}`;
+}
 
 /**
  * Applique le modèle enregistré à la charge d'un envoi, CHAMP PAR CHAMP : un `texteLibre` ou un
- * `objetLibre` posé à la main l'emporte, l'autre champ vient du modèle. `{prenom}` est rempli ici ;
- * `{lien}` reste tel quel (le gabarit place le bouton : aucune URL n'entre dans le texte).
- * Sans modèle, hors périmètre, ou en cas d'erreur de lecture : la charge est rendue inchangée.
+ * `objetLibre` posé à la main l'emporte, l'autre champ vient du modèle. Les variables sont remplies
+ * ici ; `{lien}` reste tel quel (le gabarit place le bouton : aucune URL n'entre dans le texte).
+ * Sans modèle, hors périmètre, variante de relance, ou erreur de lecture : charge inchangée.
  */
 export async function appliquerModele(e: {
   gabarit: string;
   payload: Record<string, unknown>;
 }): Promise<Record<string, unknown>> {
-  if (!estGabaritDeModele(e.gabarit)) return e.payload;
+  if (!modeleApplicable(e.gabarit, e.payload)) return e.payload;
   const aTexte = typeof e.payload.texteLibre === "string" && e.payload.texteLibre !== "";
   const aObjet = typeof e.payload.objetLibre === "string" && e.payload.objetLibre !== "";
   if (aTexte && aObjet) return e.payload;
   const modele = await lireModele(e.gabarit);
   if (!modele) return e.payload;
-  const prenom = prenomDe(e.payload);
   return {
     ...e.payload,
-    ...(aObjet ? {} : { objetLibre: remplirModele(modele.objet, { prenom }) }),
-    ...(aTexte ? {} : { texteLibre: remplirModele(modele.texte, { prenom }) }),
+    ...(aObjet ? {} : { objetLibre: objetDuModele(modele, e.payload) }),
+    ...(aTexte ? {} : { texteLibre: texteDuModele(modele, e.payload) }),
   };
 }

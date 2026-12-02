@@ -21,6 +21,7 @@ describe("modèle Kbis rendu avec {lien}", () => {
     });
     expect(r.subject).toBe("Claire, un petit Kbis ?");
     expect(r.html.split("jeton-secret-xyz").length - 1).toBe(1);
+    expect(r.html).toMatch(/href="[^"]*jeton-secret-xyz[^"]*"/);
     expect(r.html).not.toContain("{lien}");
     expect(r.html).toContain("À très vite.");
   });
@@ -31,6 +32,9 @@ describe("modèle Kbis rendu avec {lien}", () => {
       texteLibre: "Cliquez sur {lien} pour déposer.",
     });
     expect(r.html).not.toContain("{lien}");
+    // Exactement UNE occurrence dans le HTML, et c'est le href du bouton.
+    expect(r.html.split("jeton-secret-xyz").length - 1).toBe(1);
+    expect(r.html).toMatch(/href="[^"]*jeton-secret-xyz[^"]*"/);
     expect(r.text.split("jeton-secret-xyz").length - 1).toBeLessThanOrEqual(1);
   });
 });
