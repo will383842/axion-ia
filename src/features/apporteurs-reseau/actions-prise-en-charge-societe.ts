@@ -193,7 +193,10 @@ export async function rendezVousAnnulePriseEnChargeAction(
       },
     });
     revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
-    return { etat: "ok", message: "Rendez-vous annulé : la prise en charge suit son cours normal." };
+    return {
+      etat: "ok",
+      message: "Rendez-vous annulé : la prise en charge suit son cours normal.",
+    };
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "prise-en-charge-rdv-annule" } });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };

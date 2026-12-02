@@ -43,7 +43,10 @@ export function RendezVousPriseEnCharge({
     <span className="inline-flex flex-wrap items-end gap-[var(--space-admin-2)]">
       {pris ? (
         <>
-          <form action={tenir} className="inline-flex flex-wrap items-end gap-[var(--space-admin-2)]">
+          <form
+            action={tenir}
+            className="inline-flex flex-wrap items-end gap-[var(--space-admin-2)]"
+          >
             <input type="hidden" name="id" value={id} />
             <label className="flex flex-col gap-1">
               Il a eu lieu le
@@ -68,7 +71,10 @@ export function RendezVousPriseEnCharge({
           </form>
         </>
       ) : (
-        <form action={prendre} className="inline-flex flex-wrap items-end gap-[var(--space-admin-2)]">
+        <form
+          action={prendre}
+          className="inline-flex flex-wrap items-end gap-[var(--space-admin-2)]"
+        >
           <input type="hidden" name="id" value={id} />
           <label className="flex flex-col gap-1">
             Pris le

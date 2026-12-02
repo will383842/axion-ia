@@ -26,12 +26,7 @@ import {
   rendezVousRecevable,
   type MotifRendezVousRefuse,
 } from "./regle-attribution";
-import {
-  ajouterMois,
-  finDuNiemeJourParis,
-  motifDeProlongation,
-  PROLONGATION_MOIS,
-} from "./regles";
+import { ajouterMois, finDuNiemeJourParis, motifDeProlongation, PROLONGATION_MOIS } from "./regles";
 import { tableAbsente } from "./reservation-presentation";
 import { signalerErreurReseau } from "./signaler";
 
@@ -97,7 +92,8 @@ type DbComplet = {
 export type MotifPriseEnChargeRefusee = "occupee" | "fenetre_premier_rang";
 
 export type ResultatPriseEnCharge =
-  { ok: true; id: string } | { ok: false; motif: MotifPriseEnChargeRefusee };
+  | { ok: true; id: string }
+  | { ok: false; motif: MotifPriseEnChargeRefusee };
 
 /**
  * La Société prend en charge une entreprise (art. 3.5) : 60 jours à compter de `maintenant`
@@ -161,7 +157,11 @@ async function premierRangInformeSurLePerimetre(
 }
 
 export type MotifRendezVousPriseEnChargeRefuse =
-  "introuvable" | "deja_protegee" | "echue" | "modifiee_entre_temps" | MotifRendezVousRefuse;
+  | "introuvable"
+  | "deja_protegee"
+  | "echue"
+  | "modifiee_entre_temps"
+  | MotifRendezVousRefuse;
 
 /**
  * Note qu'un rendez-vous a EU LIEU (`tenuAt`) après avoir été PRIS le `prisAt`. Il valide la prise
@@ -236,7 +236,8 @@ export async function noterRendezVousPrisPriseEnCharge(
   // Hors des 60 jours : plus de relance (annulation puis nouvelle prise) pour garder l'entreprise.
   if (l.reserveeJusquAt.getTime() < maintenant.getTime())
     return { ok: false, motif: "reservation_terminee" };
-  if (!(prisAt.getTime() <= maintenant.getTime())) return { ok: false, motif: "pris_dans_le_futur" };
+  if (!(prisAt.getTime() <= maintenant.getTime()))
+    return { ok: false, motif: "pris_dans_le_futur" };
   if (!(prisAt.getTime() >= l.enregistreeAt.getTime()))
     return { ok: false, motif: "pris_avant_saisie" };
   if (!(prisAt.getTime() <= l.reserveeJusquAt.getTime()))
