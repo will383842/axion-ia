@@ -46,6 +46,7 @@ import {
 import {
   etatDeLaPage,
   nomAjoutable,
+  piecesDemandees,
   piecesDeposables,
   signerContrat,
 } from "@/features/apporteurs-reseau/signature";
@@ -271,9 +272,11 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
   const type = champ(fd, "type", 30) as TypePiece;
   // Mode restreint (retiré du réseau ou contrat résilié, argent en jeu) : SEULES les
   // attestations de vigilance.
+  // À l'état « à vérifier », seules les pièces DEMANDÉES par la console se redéposent : la liste
+  // est recalculée ICI, côté serveur, jamais lue dans le formulaire.
   const deposables = dossier.restreint
     ? PIECES_VIGILANCE
-    : piecesDeposables(etatDeLaPage(dossier.statut));
+    : piecesDeposables(etatDeLaPage(dossier.statut), piecesDemandees(dossier));
   if (!(deposables as readonly string[]).includes(type)) return NEUTRE;
 
   const fichier = fd.get("fichier");

@@ -16,6 +16,10 @@ vi.mock("@/lib/pii-crypto", () => ({
   chiffrerOctetsPii: (b: Buffer) => Buffer.concat([Buffer.from("AXB1"), b]),
   dechiffrerOctetsPii: (b: Buffer) => b.subarray(4),
 }));
+const { alerteInterne } = vi.hoisted(() => ({ alerteInterne: vi.fn(async () => true) }));
+vi.mock("../alerte-interne", () => ({
+  alerteInterne: (...a: unknown[]) => (alerteInterne as (...x: unknown[]) => unknown)(...a),
+}));
 const { signaler } = vi.hoisted(() => ({ signaler: vi.fn() }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: (...a: unknown[]) => signaler(...a) }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
@@ -376,5 +380,36 @@ describe("D17 : dossier refusé puis « Retenu » plus tard", () => {
     });
     expect(await ouvrirDossierDepuisCandidature("s1")).toMatchObject({ versionLien: 1 });
     expect(p.apporteurUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("redépôt à l'état « à vérifier » : Williams est prévenu", () => {
+  it.each(["identite", "rib", "rc_pro"] as const)(
+    "%s : une alerte interne par pièce",
+    async (type) => {
+      p.apporteurFindUnique.mockResolvedValue({
+        statut: "a_verifier",
+        prenom: "enc:Claire",
+        nom: "enc:Martin",
+      });
+      expect(await deposerPiece(ID, type, "p.pdf", PDF)).toEqual({ ok: true });
+      expect(alerteInterne).toHaveBeenCalledTimes(1);
+      const a = (alerteInterne.mock.calls[0] as unknown as [Record<string, unknown>])[0];
+      expect(a.jobId).toBe("apporteur-piece-redeposee-piece-neuve");
+      expect(a.cibleId).toBe(ID);
+      expect(JSON.stringify(a)).not.toMatch(/jeton|AbCdEf/);
+    },
+  );
+
+  it("dossier en cours : aucune alerte", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ statut: "dossier_en_cours", prenom: "x", nom: "y" });
+    await deposerPiece(ID, "rib", "p.pdf", PDF);
+    expect(alerteInterne).not.toHaveBeenCalled();
+  });
+
+  it("une alerte qui lève ne fait pas échouer le dépôt", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ statut: "a_verifier", prenom: "x", nom: "y" });
+    alerteInterne.mockRejectedValueOnce(new Error("file"));
+    expect(await deposerPiece(ID, "rib", "p.pdf", PDF)).toEqual({ ok: true });
   });
 });

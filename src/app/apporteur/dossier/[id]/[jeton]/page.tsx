@@ -34,6 +34,8 @@ import {
   etatDeLaPage,
   libelleMotif,
   manquesDuDossier,
+  piecesDemandees,
+  piecesDeposables,
   valeursDuContrat,
 } from "@/features/apporteurs-reseau/signature";
 import {
@@ -188,6 +190,8 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const titre = TEXTES.bonjour(dossier.prenom);
 
   if (etat === "a_verifier") {
+    // Pièces demandées par la console (même calcul serveur que le dépôt) : un dépôt par type.
+    const demandees = piecesDeposables("a_verifier", piecesDemandees(dossier));
     return (
       <Coquille titre={titre}>
         <EcranEtat
@@ -195,6 +199,28 @@ export default async function DossierApporteurPage({ params }: PageProps) {
           titre={TEXTES.recuTitre}
           ligne={TEXTES.recuLigne}
         />
+        {demandees.length > 0 ? (
+          <section aria-label={TEXTES.piecesDemandeesTitre}>
+            <h2>{TEXTES.piecesDemandeesTitre}</h2>
+            <p>{TEXTES.piecesDemandeesLigne}</p>
+            {demandees.map((t) => {
+              const p = dossier.pieces.find((x) => x.type === t) ?? null;
+              return (
+                <DepotPiece
+                  key={t}
+                  id={dossier.id}
+                  jeton={jeton}
+                  type={t}
+                  libelle={LIBELLE_PIECE[t]}
+                  aide={AIDE_PIECE[t]}
+                  piece={p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null}
+                  motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
+                  avecDate={false}
+                />
+              );
+            })}
+          </section>
+        ) : null}
       </Coquille>
     );
   }
