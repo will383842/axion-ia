@@ -49,11 +49,13 @@ export function BoutonOuvrirDossierContrat({
   const [apercu, setApercu] = useState<ApercuContratApporteur | null>(null);
   const [retour, setRetour] = useState<EtatIssueApporteur | null>(null);
   const [ficheCreee, setFicheCreee] = useState(false);
+  const [envoye, setEnvoye] = useState(false);
   const [action, setAction] = useState<"apercu" | "envoi">("apercu");
   const [enCours, lancer] = useTransition();
   const sectionRef = useRef<HTMLElement | null>(null);
   const boutonRef = useRef<HTMLButtonElement | null>(null);
   const focusAuBouton = useRef(false);
+  const retourRef = useRef<HTMLParagraphElement | null>(null);
 
   // Clavier : l'aperçu reçoit le focus quand il s'ouvre ; « Annuler » le rend au bouton.
   useEffect(() => {
@@ -63,6 +65,11 @@ export function BoutonOuvrirDossierContrat({
       boutonRef.current?.focus();
     }
   }, [apercu]);
+
+  // Après l'envoi, le bouton disparaît : le focus passe au message de retour.
+  useEffect(() => {
+    if (retour && retour.etat !== "initial") retourRef.current?.focus();
+  }, [retour]);
 
   function voir(): void {
     setRetour(null);
@@ -85,8 +92,10 @@ export function BoutonOuvrirDossierContrat({
     setAction("envoi");
     lancer(async () => {
       const r = await ouvrirDossierEtEnvoyerLienAction({ calendlyEventId });
+      focusAuBouton.current = true;
       setApercu(null);
       if (r.etat === "ok") {
+        setEnvoye(true);
         setRetour(r);
         router.refresh();
       } else if (r.etat === "erreur" && ficheCreee) {
@@ -136,7 +145,7 @@ export function BoutonOuvrirDossierContrat({
             </button>
           </div>
         </section>
-      ) : (
+      ) : envoye ? null : (
         <div>
           <button
             type="button"
@@ -160,6 +169,8 @@ export function BoutonOuvrirDossierContrat({
       ) : null}
       {retour && retour.etat !== "initial" ? (
         <p
+          ref={retourRef}
+          tabIndex={-1}
           role={retour.etat === "ok" ? "status" : "alert"}
           className={
             retour.etat === "ok"
