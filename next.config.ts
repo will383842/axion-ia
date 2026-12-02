@@ -638,7 +638,7 @@ const nextConfig: NextConfig = {
           source:
             "/:locale(fr|en)/secteurs/:secteur(comptabilite_finance|btp_immobilier|restauration_hotellerie|sante_medecine|juridique|commerce_retail|industrie_logistique|artisanat_services|rh_recrutement|collectivites_public)/:prestation(audit|implementation|un-a-un|sites-web-augmentes|interventions-formations)",
           destination: "/:locale/secteurs/:secteur",
-          permanent: true,
+          statusCode: 301,
         },
         {
           source: "/:locale(fr|en)/faq/secteurs",

@@ -4,16 +4,17 @@ import { describe, expect, it } from "vitest";
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 import nextConfig from "../../../next.config";
 import sitemap from "../../../src/app/sitemap";
+import { SERVICE_DEFS } from "../../../src/content/knowledge/services";
 import { CLIENT_SECTORS } from "../../../src/content/sectors";
 
-type Regle = { source: string; destination: string; permanent?: boolean; has?: unknown[] };
-const PRESTATIONS = [
-  "audit",
-  "implementation",
-  "un-a-un",
-  "sites-web-augmentes",
-  "interventions-formations",
-];
+type Regle = {
+  source: string;
+  destination: string;
+  permanent?: boolean;
+  statusCode?: number;
+  has?: unknown[];
+};
+const PRESTATIONS = SERVICE_DEFS.map((s) => s.slug);
 const SECTEURS_TESTES = ["sante_medecine", "industrie_logistique"];
 
 const gagnante = async (chemin: string) => {
@@ -36,7 +37,8 @@ describe("croisées secteur × prestation → 301 vers le pilier", () => {
     for (const prestation of PRESTATIONS) {
       it(`/fr/secteurs/${secteur}/${prestation} → 301 /fr/secteurs/${secteur}`, async () => {
         const g = await gagnante(`/fr/secteurs/${secteur}/${prestation}`);
-        expect(g?.permanent).toBe(true);
+        expect(g?.statusCode).toBe(301);
+        expect(g?.permanent).toBeUndefined();
         expect(g?.destination).toBe(`/fr/secteurs/${secteur}`);
       });
     }
@@ -60,6 +62,8 @@ describe("croisées secteur × prestation → 301 vers le pilier", () => {
   it("le pilier, l'index et les autres pages ne sont pas redirigés", async () => {
     expect(await gagnante("/fr/secteurs")).toBeUndefined();
     expect(await gagnante("/fr/secteurs/sante_medecine")).toBeUndefined();
+    expect(await gagnante("/fr/secteurs/inconnu/audit")).toBeUndefined();
+    expect(await gagnante("/fr/secteurs/sante_medecine/xyz")).toBeUndefined();
     expect(await gagnante("/fr/implementation/par-fonction/ressources-humaines")).toBeUndefined();
   });
 });
