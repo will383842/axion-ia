@@ -52,7 +52,9 @@ export function BoutonOuvrirDossierContrat({
     setRetour(null);
     lancer(async () => {
       if (creerAvant && !ficheCreee) {
-        const r: CreerFicheEtPreparerContrat = await creerFicheEtPreparerContratAction({ calendlyEventId });
+        const r: CreerFicheEtPreparerContrat = await creerFicheEtPreparerContratAction({
+          calendlyEventId,
+        });
         setFicheCreee(r.ficheCreee);
         setApercu(r);
         return;

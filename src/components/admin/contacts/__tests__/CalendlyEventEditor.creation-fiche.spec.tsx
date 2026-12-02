@@ -35,7 +35,9 @@ describe("CalendlyEventEditor : création de la fiche", () => {
     render(
       <CalendlyEventEditor id="e1" initial={initial} creationFiche={creationFiche} peutEnvoyer />,
     );
-    expect(screen.getByRole("button", { name: "Créer la fiche et préparer le contrat" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Créer la fiche et préparer le contrat" }),
+    ).toBeTruthy();
     expect(screen.getByRole("button", { name: /Créer seulement, aucun e-mail/ })).toBeTruthy();
   });
 
