@@ -4,9 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
-vi.mock("../occupation", () => ({ perimetreOccupe: vi.fn(async () => false) }));
+vi.mock("../occupation", () => ({
+  perimetreOccupe: vi.fn(async () => false),
+  perimetreOccupeParPresentation: vi.fn(async () => false),
+}));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 
+import { perimetreOccupeParPresentation } from "../occupation";
 import { finDeProtectionRendezVous, finReservation } from "../regle-attribution";
 import {
   lirePrisesEnChargeEnCours,
@@ -156,6 +160,26 @@ describe("prise-en-charge-societe — prolongation unique", () => {
     expect(lireFaits).toHaveBeenCalledTimes(1);
   });
 
+  it("🔴 pas de prolongation si un apporteur retient désormais le périmètre : la protection se termine", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [
+        prise({ id: "a", protegeeJusquAt: D("2026-12-30T22:59:59.999Z"), prolongeeAt: null }),
+      ],
+    });
+    vi.mocked(perimetreOccupeParPresentation).mockResolvedValueOnce(true);
+    const b = bilan();
+    const lireFaits = vi.fn(async () => ({
+      devisEnCours: true,
+      dernierEchangeAt: null,
+      financementEnCours: false,
+    }));
+    await passerPrisesEnCharge(D("2026-12-31T10:00:00Z"), b, db, lireFaits);
+    expect(b.prisesEnChargeProlongees ?? 0).toBe(0);
+    expect(b.prisesEnChargeTerminees).toBe(1);
+    expect(etat.prises[0]!.prolongeeAt).toBeNull();
+    expect(etat.prises[0]!.termineeAt).toEqual(D("2026-12-31T10:00:00Z"));
+  });
+
   it("une protection non prolongée est marquée terminée, jamais réévaluée", async () => {
     const { etat, db } = creerFauxPrisesEnCharge({
       prises: [
@@ -263,7 +287,9 @@ describe("prise-en-charge-societe — verrou par SIREN", () => {
     const { etat, db } = creerFauxPrisesEnCharge();
     await prendreEnCharge("123456782", null, "ADMIN", null, MAINT, db);
     expect(etat.ordre[0]).toBe("transaction");
-    expect(etat.ordre[1]).toMatch(/pg_advisory_xact_lock\(hashtext\(\?\)\):123456782$/);
+    expect(etat.ordre[1]).toMatch(
+      /pg_advisory_xact_lock\(hashtext\(\?\)\):apporteurs-siren:123456782$/,
+    );
     expect(etat.ordre[2]).toBe("create");
   });
 });

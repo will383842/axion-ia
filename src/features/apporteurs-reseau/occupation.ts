@@ -109,6 +109,20 @@ export async function perimetreOccupe(
   maintenant: Date,
   opts: { saufApporteurId?: string } = {},
 ): Promise<boolean> {
+  if (await perimetreOccupeParPresentation(db, perimetre, maintenant, opts)) return true;
+  // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe aussi le périmètre, dans les
+  // mêmes bornes qu'un apporteur (60 jours, rendez-vous pris ou tenu → 6 mois, 30 jours de repos).
+  // Lue par le MÊME client que le reste (dans une transaction : `tx`, pas une seconde connexion).
+  return priseEnChargeSocieteOccupe(perimetre, maintenant, db as unknown as DbSociete);
+}
+
+/** Le périmètre est-il retenu par une présentation d'un apporteur (sans la Société) ? */
+export async function perimetreOccupeParPresentation(
+  db: Db,
+  perimetre: { siren: string; siret: string | null; entreprise: boolean },
+  maintenant: Date,
+  opts: { saufApporteurId?: string } = {},
+): Promise<boolean> {
   const etab: Etablissement = {
     siret: perimetre.entreprise ? null : perimetre.siret,
     entreprise: perimetre.entreprise,
@@ -124,18 +138,25 @@ export async function perimetreOccupe(
     for (const [k, v] of await lireReservations(manquantes.map((a) => a.id)))
       reservations.set(k, v);
   }
-  const occupeParPresentation = autres.some((a) =>
+  return autres.some((a) =>
     presentationOccupe(
       { statut: a.statut, protegeeJusquAt: a.protegeeJusquAt },
       maintenant,
       versReservationProvisoire(a.recueAt, reservations.get(a.id)),
     ),
   );
-  if (occupeParPresentation) return true;
-  // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe aussi le périmètre, dans les
-  // mêmes bornes qu'un apporteur (60 jours, rendez-vous pris ou tenu → 6 mois, 30 jours de repos).
-  return priseEnChargeSocieteOccupe(perimetre, maintenant);
 }
+
+/** Un client (global ou transaction) qui peut porter la table des prises en charge Société. */
+export type DbSociete = {
+  priseEnChargeSociete?: {
+    findMany: (a: {
+      where: { siren: string };
+      select: Record<string, unknown>;
+      take?: number;
+    }) => Promise<PriseEnChargeVue[]>;
+  };
+};
 
 /** Une prise en charge Société, telle que la lira `perimetreOccupe`. */
 interface PriseEnChargeVue {
@@ -152,18 +173,13 @@ interface PriseEnChargeVue {
  * Les prises en charge du SIREN. Table absente (P2021) ou délégué absent de la copie : aucune.
  * Toute autre erreur remonte.
  */
-async function lirePrisesEnChargeVivantes(siren: string): Promise<PriseEnChargeVue[]> {
-  const delegate = (
-    prisma as unknown as {
-      priseEnChargeSociete?: {
-        findMany: (a: {
-          where: { siren: string };
-          select: Record<string, unknown>;
-          take?: number;
-        }) => Promise<PriseEnChargeVue[]>;
-      };
-    }
-  ).priseEnChargeSociete;
+async function lirePrisesEnChargeVivantes(
+  siren: string,
+  db?: DbSociete,
+): Promise<PriseEnChargeVue[]> {
+  // Le client de l'appelant (transaction) s'il porte la table, sinon le client global.
+  const delegate =
+    db?.priseEnChargeSociete ?? (prisma as unknown as DbSociete).priseEnChargeSociete;
   if (!delegate) return [];
   try {
     return await delegate.findMany({
@@ -223,8 +239,9 @@ function priseEnChargeOccupe(
 export async function priseEnChargeSocieteOccupe(
   perimetre: { siren: string; siret: string | null; entreprise: boolean },
   maintenant: Date,
+  db?: DbSociete,
 ): Promise<boolean> {
-  for (const l of await lirePrisesEnChargeVivantes(perimetre.siren))
+  for (const l of await lirePrisesEnChargeVivantes(perimetre.siren, db))
     if (priseEnChargeOccupe(perimetre, l, maintenant)) return true;
   return false;
 }

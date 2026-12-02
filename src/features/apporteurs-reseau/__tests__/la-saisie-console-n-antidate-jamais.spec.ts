@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   siennes: vi.fn(),
   priseEnChargeSocieteOccupe: vi.fn(),
   ordre: [] as string[],
+  /** 3e argument (client) reçu par chaque lecture de la prise en charge Société. */
+  clients: [] as unknown[],
 }));
 // Contrat 2.6 : présentations existantes d'avant la 2.6 (toute l'entreprise) ; écriture du SIRET simulée.
 vi.mock("../etablissement-presentation", async (orig) => {
@@ -34,7 +36,11 @@ vi.mock("../annuaire", () => ({
 }));
 vi.mock("../rebonds", () => ({ idsPriseDeContactRebondie: vi.fn(async () => new Set()) }));
 vi.mock("../occupation", () => ({
-  priseEnChargeSocieteOccupe: (...a: unknown[]) => h.priseEnChargeSocieteOccupe(...a),
+  priseEnChargeSocieteOccupe: (...a: unknown[]) => {
+    h.ordre.push("lecture-societe");
+    h.clients.push(a[2]);
+    return h.priseEnChargeSocieteOccupe(...a);
+  },
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -79,6 +85,7 @@ const SAISIE = {
 beforeEach(() => {
   vi.clearAllMocks();
   h.ordre.length = 0;
+  h.clients.length = 0;
   h.apporteur.mockResolvedValue({ statut: "signe" });
   h.create.mockResolvedValue({ id: "p1" });
   h.siennes.mockResolvedValue([]);
@@ -145,10 +152,22 @@ describe("saisie console — doublon (même contrôle que le formulaire)", () =>
 });
 
 describe("saisie console — verrou par SIREN (même verrou que la prise en charge Société)", () => {
-  it("🔴 la création prend pg_advisory_xact_lock(hashtext(siren)) AVANT d'écrire", async () => {
+  it("🔴 la création prend pg_advisory_xact_lock(hashtext('apporteurs-siren:' || siren)) AVANT toute lecture sous verrou et AVANT d'écrire", async () => {
     await creerPresentation({ ...SAISIE } as never, MAINTENANT);
-    expect(h.ordre[0]).toMatch(/pg_advisory_xact_lock\(hashtext\(\?\)\):732829320$/);
-    expect(h.ordre[1]).toBe("create");
+    // Premier contrôle (hors verrou), puis verrou, puis contrôle refait SOUS verrou, puis écriture.
+    expect(h.ordre).toHaveLength(4);
+    expect(h.ordre[0]).toBe("lecture-societe");
+    expect(h.ordre[1]).toMatch(
+      /pg_advisory_xact_lock\(hashtext\(\?\)\):apporteurs-siren:732829320$/,
+    );
+    expect(h.ordre[2]).toBe("lecture-societe");
+    expect(h.ordre[3]).toBe("create");
+  });
+
+  it("🔴 la lecture sous verrou passe par le client de la transaction (pas une 2e connexion)", async () => {
+    await creerPresentation({ ...SAISIE } as never, MAINTENANT);
+    expect(h.clients[0]).toBeUndefined();
+    expect(h.clients[1]).toHaveProperty("$executeRaw");
   });
 
   it("🔴 prise en charge Société enregistrée entre le contrôle et le verrou : refusée, rien créé", async () => {

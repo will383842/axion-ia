@@ -52,7 +52,15 @@ export function PriseEnChargeSociete() {
           </div>
           <label className="flex flex-col gap-1">
             Motif (facultatif)
-            <input name="motif" autoComplete="off" className="admin-input" />
+            <input
+              name="motif"
+              autoComplete="off"
+              aria-describedby="motif-aide"
+              className="admin-input"
+            />
+            <span id="motif-aide" className="text-xs">
+              Pas de nom de personne.
+            </span>
           </label>
           <div className="flex flex-wrap gap-[var(--space-admin-2)]">
             <button type="submit" className="admin-button" disabled={enCours}>

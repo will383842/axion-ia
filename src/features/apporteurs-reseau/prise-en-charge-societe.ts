@@ -18,7 +18,7 @@
 
 import { prisma } from "@/lib/prisma";
 
-import { perimetreOccupe } from "./occupation";
+import { perimetreOccupe, perimetreOccupeParPresentation } from "./occupation";
 import {
   finDeProtectionRendezVous,
   JOURS_SANS_DECLARATION_APRES_FIN,
@@ -113,7 +113,7 @@ export async function prendreEnCharge(
   // simultanées du même SIREN ne passent plus toutes deux le contrôle d'occupation (course
   // lecture-puis-écriture). Le second attend le premier, puis voit sa ligne.
   return db.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${siren}))`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
     if (await perimetreOccupe(tx, perimetre, maintenant)) return { ok: false, motif: "occupee" };
     if (await premierRangInformeSurLePerimetre(tx, siren, siret, maintenant))
       return { ok: false, motif: "fenetre_premier_rang" };
@@ -368,7 +368,7 @@ export async function passerPrisesEnCharge(
   try {
     aTerme = await delegate.findMany({
       where: { protegeeJusquAt: { lt: maintenant }, termineeAt: null },
-      select: { id: true, siren: true, protegeeJusquAt: true, prolongeeAt: true },
+      select: { id: true, siren: true, siret: true, protegeeJusquAt: true, prolongeeAt: true },
       take: 2000,
     });
   } catch (err) {
@@ -382,7 +382,15 @@ export async function passerPrisesEnCharge(
       const faits = deja
         ? { devisEnCours: false, dernierEchangeAt: null, financementEnCours: false }
         : await lireFaits(l.siren as string, terme);
-      const motif = motifDeProlongation({ deja, ...faits, terme });
+      // Jamais de double occupation : si un apporteur retient désormais le périmètre, la
+      // protection de la Société n'est pas prolongée (elle se termine).
+      const siret = (l.siret as string | null | undefined) ?? null;
+      const prise = await perimetreOccupeParPresentation(
+        db as unknown as Parameters<typeof perimetreOccupeParPresentation>[0],
+        { siren: l.siren as string, siret, entreprise: siret === null },
+        maintenant,
+      );
+      const motif = prise ? null : motifDeProlongation({ deja, ...faits, terme });
       if (motif) {
         const r = await delegate.updateMany({
           where: { id: l.id as string, protegeeJusquAt: terme, prolongeeAt: null },

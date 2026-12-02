@@ -54,15 +54,21 @@ export async function prendreEnChargeAction(_prev: EtatAction, fd: FormData): Pr
       };
     }
     revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: session.user.id,
-        action: "prise_en_charge_societe",
-        targetType: "prise_en_charge_societe",
-        targetId: r.id,
-        changes: { siren, siret, motif } as object,
-      },
-    });
+    // La prise en charge est écrite : un échec du journal ne la transforme jamais en « a échoué ».
+    // Le motif libre n'est pas copié en clair dans le journal (identifiant et longueur seulement).
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: session.user.id,
+          action: "prise_en_charge_societe",
+          targetType: "prise_en_charge_societe",
+          targetId: r.id,
+          changes: { siren, siret, motifLongueur: motif?.length ?? 0 } as object,
+        },
+      });
+    } catch (errJournal) {
+      Sentry.captureException(errJournal, { tags: { action: "prise-en-charge-societe-journal" } });
+    }
     return { etat: "ok", message: "Entreprise prise en charge par Axion IA pour 60 jours." };
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "prise-en-charge-societe" } });
@@ -70,7 +76,7 @@ export async function prendreEnChargeAction(_prev: EtatAction, fd: FormData): Pr
   }
 }
 
-const IDENTIFIANT = /^[\w-]{1,64}$/;
+const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const MESSAGES_REFUS: Record<string, string> = {
   introuvable: "Prise en charge introuvable.",

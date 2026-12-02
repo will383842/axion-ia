@@ -60,7 +60,7 @@ import { annoncerAttribution } from "./attribution-annonce";
 import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
 import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-suivant";
 import { ordreDeFile } from "./file-attente-regles";
-import { lireAutresOccupants, priseEnChargeSocieteOccupe } from "./occupation";
+import { lireAutresOccupants, priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 
 // ── Signalements avant de répondre ───────────────────────────────────────
 
@@ -403,8 +403,14 @@ export async function creerPresentation(
     // Même verrou advisory par SIREN que `prendreEnCharge` : une prise en charge de la Société et
     // une saisie d'apporteur sur le même SIREN passent l'une après l'autre, jamais ensemble. Le
     // contrôle d'occupation est refait APRÈS le verrou (celui d'au-dessus a pu être dépassé).
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${siren}))`;
-    if (await priseEnChargeSocieteOccupe({ siren, siret, entreprise: entiere }, maintenant))
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+    if (
+      await priseEnChargeSocieteOccupe(
+        { siren, siret, entreprise: entiere },
+        maintenant,
+        tx as unknown as DbSociete,
+      )
+    )
       return null;
     const c = await tx.presentationEntreprise.create({
       data: {
