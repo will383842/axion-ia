@@ -29,8 +29,6 @@ import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien, bilanDesPieces, piecesDuContratSigne } from "./documents-joints";
 import { lireChallengeDuMois } from "./challenge-donnees";
 import { lireDossier, purgerContenuPieces } from "./donnees";
-import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { inviterCollaborateur } from "@/server/equipe/questionnaire/inviter";
 import { alerterContresignature } from "./alerte-telegram";
 import { apercu } from "./apercu-envoi";
 import { alerterContratAltere, empreinteConforme } from "./integrite-contrat";
@@ -41,6 +39,7 @@ import { lireEntrepriseParSiren, lireRegistre, type ResultatRegistre } from "./a
 import { verdictNomRegistre } from "./nom-registre";
 import { LIBELLE_PIECE, MOTIFS_A_RETRANSMETTRE, sirenValide, type TypePiece } from "./regles";
 import { retraitDe } from "./retrait";
+import { CLAUSE_PAGE_EQUIPE_EN_VIGUEUR } from "./page-equipe-regles";
 
 const dossierUrlSi = (url: string | null): { dossierUrl?: string } =>
   url ? { dossierUrl: url } : {};
@@ -267,6 +266,8 @@ export async function preparerDecision(
             contactName: d.prenom,
             ...dossierUrlSi(urlDossier(d.id, d.versionLien)),
             ...regleRendezVousSi(d.regleAttribution),
+            // Un seul chemin : plus d'invitation au questionnaire, une phrase vers l'espace (drapeau allumé seulement).
+            ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR ? { pageEquipeProposee: true } : {}),
           },
           texte,
         ),
@@ -522,41 +523,6 @@ export async function appliquerDecision(
     } catch (err) {
       signalerErreurReseau("contresignature : alerte Telegram", err);
     }
-    // Invitation au questionnaire « page équipe » : bloc SÉPARÉ, jamais bloquant (la contresignature
-    // est actée). Pas de seconde invitation si une est déjà active pour cette adresse.
-    try {
-      const qui = await lireDossier(apporteurId);
-      const email = qui?.email?.trim().toLowerCase() ?? "";
-      const empreinteMail = email ? hashEmailForLookup(email) : null;
-      if (empreinteMail) {
-        const active = await prisma.teamQuestionnaireInvite.findFirst({
-          where: {
-            emailHash: empreinteMail,
-            category: "apporteur",
-            usedAt: null,
-            revokedAt: null,
-            expiresAt: { gt: new Date() },
-          },
-          select: { id: true },
-        });
-        if (!active) {
-          const inv = await inviterCollaborateur({
-            categorie: "apporteur",
-            email: qui!.email,
-            prenom: qui!.prenom,
-            source: "contrat_apporteur",
-          });
-          if (!inv.ok) {
-            signalerErreurReseau(
-              `contresignature : invitation questionnaire équipe (${inv.raison})`,
-              new Error(inv.raison),
-            );
-          }
-        }
-      }
-    } catch (err) {
-      signalerErreurReseau("contresignature : invitation questionnaire équipe", err);
-    }
     return {
       ok: true,
       message:
@@ -638,6 +604,7 @@ export async function renvoyerContratSigne(
       contactName: d.prenom,
       ...dossierUrlSi(urlDossier(d.id, d.versionLien)),
       ...regleRendezVousSi(d.regleAttribution),
+      ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR ? { pageEquipeProposee: true } : {}),
     },
     jobId: jobIdRenvoi,
     attachments: pieces,

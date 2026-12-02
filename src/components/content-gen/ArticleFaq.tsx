@@ -3,6 +3,7 @@ import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildFaqJsonLd } from "@/lib/seo";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { sanitizeFaqAnswer } from "@/server/content-gen/shared/faq-sanitizer";
 import type { Locale } from "@/i18n/routing";
 
@@ -97,6 +98,7 @@ export function ArticleFaq({
   const faqJsonLd = buildFaqJsonLd({
     items: prepared.map((p) => ({ question: p.question, answer: p.answerText })),
     ...(dateModified ? { dateModified } : {}),
+    authorId: FOUNDER_PERSON_ID,
   });
 
   if (variante === "v2") {
