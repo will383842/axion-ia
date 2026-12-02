@@ -3,12 +3,16 @@
  * Décisions de Will (2026-12-02) : case d'accord OBLIGATOIRE, page = clause du contrat, prénom seul,
  * photo demandée avec les pièces, pas de LinkedIn, département par défaut, photo effacée à la fin.
  */
+import { createHash } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
 import { texteConsentementParVersion } from "@/lib/equipe/donnees";
 
 import {
   CLAUSE_PAGE_EQUIPE,
+  CLAUSE_PAGE_EQUIPE_EN_VIGUEUR,
+  clauseEnVigueurPourContrat,
   CONSENTEMENT_PAGE_EQUIPE,
   CRITERES_PHOTO,
   DELAI_EFFACEMENT_FICHE_JOURS,
@@ -21,6 +25,9 @@ import {
   peutDemanderSaPage,
   prenomPourLaPage,
 } from "../page-equipe-regles";
+
+const VOCABULAIRE_INTERDIT =
+  /OÜ|estoni|grenoble|aucun gain garanti|\d\s?€|\beuros?\b|tarif|linkedin/iu;
 
 const tous = [
   CONSENTEMENT_PAGE_EQUIPE.texte,
@@ -53,8 +60,31 @@ describe("textes", () => {
     expect(tous).not.toMatch(/facultatif/i);
     expect(CONSENTEMENT_PAGE_EQUIPE.texte).toMatch(/clause/i);
   });
-  it("vocabulaire interdit : ni OU/Estonie, ni prix, ni LinkedIn", () => {
-    expect(tous).not.toMatch(/\bOÜ\b|estoni|\d\s?€|\beuros?\b|tarif|linkedin/i);
+  it("vocabulaire interdit : ni OÜ/Estonie/Vienne, ni prix, ni LinkedIn", () => {
+    expect(tous).not.toMatch(VOCABULAIRE_INTERDIT);
+  });
+  it("le motif rougit bien sur « Axion IA OÜ » (drapeau u) et sur les autres mots", () => {
+    expect("Axion IA OÜ").toMatch(VOCABULAIRE_INTERDIT);
+    for (const t of [
+      "Estonie",
+      "à Grenoble",
+      "aucun gain garanti",
+      "10 €",
+      "5 euros",
+      "tarif",
+      "LinkedIn",
+    ]) {
+      expect(t).toMatch(VOCABULAIRE_INTERDIT);
+    }
+  });
+  it("textes figés : un texte d'accord est une preuve qui ne change jamais (empreinte sha256)", () => {
+    const sha = (t: string) => createHash("sha256").update(t, "utf8").digest("hex");
+    expect(sha(CONSENTEMENT_PAGE_EQUIPE.texte)).toBe(
+      "7786ac61dceaf625bb9eab18f980b1457423a18e3b8264db97fa125d32bd16e8",
+    );
+    expect(sha(CLAUSE_PAGE_EQUIPE.texte)).toBe(
+      "d8527a3b9e927b693872ba1c16523aec0937e28c8389d1b6c69664062d7dcf45",
+    );
   });
   it("critères « présente bien » : liste fermée, identifiants uniques", () => {
     const ids = CRITERES_PHOTO.map((c) => c.id);
@@ -83,15 +113,44 @@ describe("accordPageEquipeRecevable — case obligatoire", () => {
 });
 
 describe("peutDemanderSaPage", () => {
-  const base = { statut: "signe", restreint: false, retireDuReseau: false } as const;
-  it("oui : signé, pas restreint, pas retiré", () => {
-    expect(peutDemanderSaPage(base)).toBe(true);
+  const base = {
+    statut: "signe",
+    versionContrat: "2.9",
+    restreint: false,
+    retireDuReseau: false,
+  } as const;
+  it("la clause n'est dans aucun contrat signé : le drapeau est baissé", () => {
+    expect(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR).toBe(false);
+    expect(peutDemanderSaPage(base)).toBe(false);
+  });
+  it("clause en vigueur : seulement pour un contrat 2.9 ou plus récent", () => {
+    expect(clauseEnVigueurPourContrat("2.8", true)).toBe(false);
+    expect(clauseEnVigueurPourContrat("2.9", true)).toBe(true);
+    expect(clauseEnVigueurPourContrat("2.10", true)).toBe(true);
+    expect(clauseEnVigueurPourContrat("3.0", true)).toBe(true);
+    expect(clauseEnVigueurPourContrat("n'importe quoi", true)).toBe(false);
+    expect(clauseEnVigueurPourContrat("2.9", false)).toBe(false);
+    expect(peutDemanderSaPage({ ...base, versionContrat: "2.8" }, true)).toBe(false);
+  });
+  it("oui : signé 2.9, pas restreint, pas retiré (clause en vigueur)", () => {
+    expect(peutDemanderSaPage(base, true)).toBe(true);
   });
   it("non : dossier non signé, résilié, restreint ou retiré du réseau", () => {
-    expect(peutDemanderSaPage({ ...base, statut: "dossier_en_cours" })).toBe(false);
-    expect(peutDemanderSaPage({ ...base, statut: "resilie" })).toBe(false);
-    expect(peutDemanderSaPage({ ...base, restreint: true })).toBe(false);
-    expect(peutDemanderSaPage({ ...base, retireDuReseau: true })).toBe(false);
+    expect(peutDemanderSaPage({ ...base, statut: "dossier_en_cours" }, true)).toBe(false);
+    expect(peutDemanderSaPage({ ...base, statut: "resilie" }, true)).toBe(false);
+    expect(peutDemanderSaPage({ ...base, restreint: true }, true)).toBe(false);
+    expect(peutDemanderSaPage({ ...base, retireDuReseau: true }, true)).toBe(false);
+  });
+  it("apporteur en préavis (statut encore signé) : peut demander sa page, retirée à la prise d'effet seulement", () => {
+    const effet = new Date("2026-12-10T00:00:00Z");
+    expect(peutDemanderSaPage({ ...base, statut: "signe" }, true)).toBe(true);
+    const veille = new Date("2026-12-09T12:00:00Z");
+    expect(
+      momentRetraitPage({ cause: "resiliation", dateEffet: effet, maintenant: veille }).retirer,
+    ).toBe(false);
+    expect(
+      momentRetraitPage({ cause: "resiliation", dateEffet: effet, maintenant: effet }).retirer,
+    ).toBe(true);
   });
 });
 
@@ -114,7 +173,7 @@ describe("prenomPourLaPage — prénom seul", () => {
 describe("localisationAffichee — département par défaut", () => {
   it("département seul tant que l'apporteur n'a pas choisi la ville", () => {
     expect(
-      localisationAffichee({ departement: "Isère", ville: "Grenoble", choisitLaVille: false }),
+      localisationAffichee({ departement: "Isère", ville: "Vienne", choisitLaVille: false }),
     ).toBe("Isère");
   });
   it("la ville seulement si choisie", () => {
@@ -148,6 +207,12 @@ describe("momentRetraitPage", () => {
   it("retrait du réseau par l'administrateur : tout de suite", () => {
     const now = new Date("2026-12-02T10:00:00Z");
     const m = momentRetraitPage({ cause: "retrait_reseau", maintenant: now });
+    expect(m).toMatchObject({ retirer: true, effacerPhoto: true });
+    expect(m.effacerFicheApres?.toISOString()).toBe("2027-01-01T10:00:00.000Z");
+  });
+  it("à la demande de la personne : retrait immédiat, photo effacée tout de suite", () => {
+    const now = new Date("2026-12-02T10:00:00Z");
+    const m = momentRetraitPage({ cause: "personne", maintenant: now });
     expect(m).toMatchObject({ retirer: true, effacerPhoto: true });
     expect(m.effacerFicheApres?.toISOString()).toBe("2027-01-01T10:00:00.000Z");
   });

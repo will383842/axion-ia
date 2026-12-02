@@ -81,16 +81,59 @@ export function accordPageEquipeRecevable(valeur: unknown): boolean {
   return valeur === true;
 }
 
+/**
+ * La clause « Ma page dans l'équipe » n'existe dans AUCUN contrat signé (version 2.8). Elle passera à `true`
+ * seulement avec l'avenant 2.9 signé ; d'ici là, personne ne peut demander sa page.
+ */
+export const CLAUSE_PAGE_EQUIPE_EN_VIGUEUR = false;
+
+/** Première version du contrat qui porte la clause (l'avenant). */
+export const VERSION_CONTRAT_AVEC_CLAUSE = "2.9";
+
+const versionNumerique = (v: string): [number, number] | null => {
+  const m = /^(\d+)\.(\d+)/.exec(v.trim());
+  return m ? [Number(m[1]), Number(m[2])] : null;
+};
+
+/** La clause est en vigueur pour ce contrat : drapeau levé ET contrat de version 2.9 ou plus récente. */
+export function clauseEnVigueurPourContrat(
+  versionContrat: string,
+  enVigueur: boolean = CLAUSE_PAGE_EQUIPE_EN_VIGUEUR,
+): boolean {
+  if (!enVigueur) return false;
+  const v = versionNumerique(versionContrat);
+  const mini = versionNumerique(VERSION_CONTRAT_AVEC_CLAUSE);
+  if (!v || !mini) return false;
+  return v[0] > mini[0] || (v[0] === mini[0] && v[1] >= mini[1]);
+}
+
 export interface DossierPourPage {
   readonly statut: string;
-  /** Mode restreint de l'espace (retiré du réseau ou résilié). */
+  /** Version du contrat signé par l'apporteur (ex. « 2.8 »). */
+  readonly versionContrat: string;
+  /**
+   * Mode restreint de l'espace : l'accès est réduit (à ne pas confondre avec `retireDuReseau`, qui dit que
+   * l'administrateur a retiré la personne du réseau).
+   */
   readonly restreint: boolean;
   readonly retireDuReseau: boolean;
 }
 
-/** Une page se demande depuis un dossier signé, hors mode restreint, non retiré du réseau. */
-export function peutDemanderSaPage(d: DossierPourPage): boolean {
-  return d.statut === "signe" && !d.restreint && !d.retireDuReseau;
+/**
+ * Une page se demande depuis un dossier signé (un apporteur en préavis reste « signé » : il peut demander sa
+ * page, qui sera retirée à la prise d'effet), hors mode restreint, non retiré du réseau, ET seulement si la
+ * clause est en vigueur pour la version de son contrat.
+ */
+export function peutDemanderSaPage(
+  d: DossierPourPage,
+  clauseEnVigueur: boolean = CLAUSE_PAGE_EQUIPE_EN_VIGUEUR,
+): boolean {
+  return (
+    clauseEnVigueurPourContrat(d.versionContrat, clauseEnVigueur) &&
+    d.statut === "signe" &&
+    !d.restreint &&
+    !d.retireDuReseau
+  );
 }
 
 export type ResultatPrenom =
@@ -117,7 +160,9 @@ export function localisationAffichee(l: LocalisationEntree): string {
 
 export type EntreeRetrait =
   | { readonly cause: "resiliation"; readonly dateEffet?: Date | null; readonly maintenant: Date }
-  | { readonly cause: "retrait_reseau"; readonly maintenant: Date };
+  | { readonly cause: "retrait_reseau"; readonly maintenant: Date }
+  /** La personne demande elle-même le retrait : immédiat, photo effacée tout de suite. */
+  | { readonly cause: "personne"; readonly maintenant: Date };
 
 export interface DecisionRetrait {
   readonly retirer: boolean;
@@ -128,15 +173,17 @@ export interface DecisionRetrait {
 
 const NON: DecisionRetrait = { retirer: false, effacerPhoto: false, effacerFicheApres: null };
 
+// À revoir au branchement de la PR 5 : 30 × 24 h UTC, pas 30 jours calendaires à l'heure de Paris (changement
+// d'heure : décalage possible d'une heure).
 const plusJours = (d: Date, n: number): Date => new Date(d.getTime() + n * 86_400_000);
 
 /**
  * Quand retirer la page : le jour de la PRISE D'EFFET d'une résiliation (pas pendant le préavis : l'apporteur
- * travaille encore), TOUT DE SUITE pour un retrait du réseau. Dans les deux cas, la photo est effacée aussitôt et
+ * travaille encore), TOUT DE SUITE pour un retrait du réseau ou à la demande de la personne. Dans les deux cas, la photo est effacée aussitôt et
  * la fiche cachée au bout de 30 jours.
  */
 export function momentRetraitPage(e: EntreeRetrait): DecisionRetrait {
-  const base = e.cause === "retrait_reseau" ? e.maintenant : (e.dateEffet ?? null);
+  const base = e.cause === "resiliation" ? (e.dateEffet ?? null) : e.maintenant;
   if (!base || e.maintenant.getTime() < base.getTime()) return NON;
   return {
     retirer: true,
