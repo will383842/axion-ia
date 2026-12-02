@@ -55,6 +55,8 @@ vi.mock("../apercu-contrat-apporteur", () => ({
   apercuContratApporteurAction: (...a: unknown[]) => apercu(...a),
 }));
 
+import { revalidatePath, updateTag } from "next/cache";
+
 import { creerFicheEtPreparerContratAction } from "../issue-apporteur-actions";
 
 const APERCU = { etat: "apercu", sujet: "S", destinataire: "l***@x.fr", apercu: {} };
@@ -220,6 +222,30 @@ describe("creerFicheEtPreparerContratAction", () => {
     const r = await creerFicheEtPreparerContratAction({ calendlyEventId: "evt_1" });
     expect(r).toMatchObject({ etat: "erreur", ficheCreee: true });
     expect((r as { message: string }).message).toContain("Fiche créée");
+    expect(apercu).not.toHaveBeenCalled();
+  });
+
+  it("🔴 rattaché entre-temps après création : la page et le compteur sont rafraîchis", async () => {
+    creer.mockResolvedValue({ cree: false, motif: "rattache_entre_temps", submissionId: "sub_n" });
+    await creerFicheEtPreparerContratAction({ calendlyEventId: "evt_1" });
+    expect(revalidatePath).toHaveBeenCalledTimes(3);
+    expect(updateTag).toHaveBeenCalledTimes(1);
+  });
+
+  it("🔴 annulé chez Calendly (réponse fraîche) alors que la base le croit actif : refus, aucune fiche", async () => {
+    invite.mockResolvedValue({
+      ok: true,
+      data: {
+        inviteeEmail: "Lea@x.fr",
+        inviteeName: "Léa",
+        inviteePhone: null,
+        calendlyStatus: "canceled",
+      },
+    });
+    const r = await creerFicheEtPreparerContratAction({ calendlyEventId: "evt_1" });
+    expect(r).toMatchObject({ etat: "erreur", ficheCreee: false });
+    expect((r as { message: string }).message).toContain("annulé");
+    expect(creer).not.toHaveBeenCalled();
     expect(apercu).not.toHaveBeenCalled();
   });
 });

@@ -519,6 +519,14 @@ export async function creerFicheEtPreparerContratAction(input: {
   if (typeof qui === "string") return refus(qui);
   if (!peutRetenirUnApporteur(qui.role)) return refus(REFUS_RETENIR);
   let ficheCreee = false;
+  // Une fiche vient d'être créée ou reliée : l'écran, le compteur et la liste doivent le savoir,
+  // y compris quand on sort en refus juste après.
+  const rafraichir = (rdvId: string): void => {
+    revalidatePath(adminPath("fr", "rendez-vous"));
+    revalidatePath(adminPath("fr", `contacts/appels/${rdvId}`));
+    revalidatePath(adminPath("fr", "contacts/commercial"));
+    updateTag(INBOX_COUNTS_TAG);
+  };
   try {
     const rdv = await prisma.calendlyEvent.findUnique({
       where: { id: input.calendlyEventId },
@@ -559,6 +567,8 @@ export async function creerFicheEtPreparerContratAction(input: {
           "Adresse non confirmée par Calendly : cliquez « Enrichir depuis Calendly », puis réessayez.",
         );
       }
+      // L'annulation est aussi lue dans la réponse fraîche de Calendly, pas seulement en base.
+      if (invite.data.calendlyStatus === "canceled") return refus("Ce rendez-vous est annulé.");
       const issue = await creerFicheDepuisRendezVous({
         eventId: rdv.id,
         email: confirmee,
@@ -580,6 +590,7 @@ export async function creerFicheEtPreparerContratAction(input: {
       } else if (issue.motif === "rattache_entre_temps") {
         // La fiche vient d'être créée (ou reliée) par un autre geste : rien à créer ici.
         if (issue.submissionId) {
+          rafraichir(rdv.id);
           return refus(
             "Fiche créée, mais le rendez-vous est déjà rattaché ailleurs : rechargez la page.",
             true,
@@ -591,10 +602,7 @@ export async function creerFicheEtPreparerContratAction(input: {
       } else {
         return refus("Aucune fiche créée : adresse inutilisable.");
       }
-      revalidatePath(adminPath("fr", "rendez-vous"));
-      revalidatePath(adminPath("fr", `contacts/appels/${rdv.id}`));
-      revalidatePath(adminPath("fr", "contacts/commercial"));
-      updateTag(INBOX_COUNTS_TAG);
+      rafraichir(rdv.id);
     }
     const apercu = await apercuContratApporteurAction({ calendlyEventId: rdv.id });
     return { ...apercu, ficheCreee };
