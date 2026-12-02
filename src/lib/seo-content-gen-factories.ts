@@ -107,6 +107,10 @@ export interface ArticleJsonLdInput {
   /** Dimensions réelles de la photo, quand elles sont connues (sinon non émises). */
   readonly imageWidth?: number;
   readonly imageHeight?: number;
+  /** Crédit photo (ex. « Photo : Jane Doe / Unsplash ») → `ImageObject.creditText`. */
+  readonly imageCreditText?: string;
+  /** Page de licence de la photo (ex. https://unsplash.com/license) → `ImageObject.license`. */
+  readonly imageLicenseUrl?: string;
   readonly authorIdRef?: string;
   readonly section?: string;
   readonly tags?: ReadonlyArray<string>;
@@ -221,12 +225,16 @@ function buildArticleBase(
           image: {
             "@type": "ImageObject",
             url: input.imageUrl,
+            // Audit 2026-12 — `contentUrl` = le fichier lui-même (Google Images, GEO).
+            contentUrl: input.imageUrl,
             // Audit B (2026-11-26) — vraies dimensions seulement : 1200×630 inventés
             // sur une photo d'un autre format étaient faux. Inconnues → omises.
             ...(input.imageWidth && input.imageHeight
               ? { width: input.imageWidth, height: input.imageHeight }
               : {}),
             ...(input.imageAlt ? { caption: input.imageAlt } : {}),
+            ...(input.imageCreditText ? { creditText: input.imageCreditText } : {}),
+            ...(input.imageLicenseUrl ? { license: input.imageLicenseUrl } : {}),
           },
         }
       : {}),

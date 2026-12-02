@@ -27,6 +27,10 @@
 // (aucune régression a11y/SEO). En cas de doute, la page est la référence.
 
 import { CLIENT_SECTORS } from "@/content/sectors";
+import {
+  altIllustrationSecteur,
+  ILLUSTRATIONS_JOURNEE_IA,
+} from "@/content/journee-ia-illustrations";
 import { FAQ_IMAGES } from "@/content/faq/faq-images";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
 
@@ -186,7 +190,101 @@ const SECTEURS_ACCUEIL: ReadonlyArray<readonly [string, string]> = [
   ["restauration_hotellerie", "Hôtellerie et restauration"],
 ];
 
+// ===== Audit 2026-12 — pages cibles absentes du sitemap images =====
+// Fichiers locaux déjà rendus par les pages (a-propos, journée IA) ou déjà servis
+// sur le site (portrait fondateur, bandeau équipe, photos sectorielles).
+const PORTRAIT_FONDATEUR_2026_12: PageImage = {
+  src: "/illustrations/home-founder-william.avif",
+  nameFr: "Williams Jullin — fondateur d'Axion-IA",
+  nameEn: "Williams Jullin — Axion-IA founder",
+  altFr: "Portrait de Williams Jullin, fondateur d'Axion-IA, spécialiste de l'IA pour les PME.",
+  altEn: "Portrait of Williams Jullin, founder of Axion-IA, AI specialist for SMEs.",
+  width: 2048,
+  height: 2048,
+  slot: "portrait",
+};
+const AUDIT_2026_12_PAGES: readonly PageImagesManifest[] = [
+  {
+    path: "/a-propos",
+    images: [
+      {
+        src: "/illustrations/a-propos/valeurs.avif",
+        nameFr: "Les valeurs d'Axion-IA",
+        nameEn: "Axion-IA values",
+        altFr:
+          "Illustration des valeurs d'Axion-IA : clarté, preuve, indépendance et résultats mesurables.",
+        altEn:
+          "Illustration of Axion-IA values: clarity, proof, independence and measurable results.",
+        width: 1200,
+        height: 1200,
+        slot: "inline",
+      },
+      {
+        src: "/illustrations/a-propos/closing.avif",
+        nameFr: "Axion-IA — accompagner les PME vers l'IA",
+        nameEn: "Axion-IA — guiding SMEs towards AI",
+        altFr:
+          "Illustration de clôture de la page À propos d'Axion-IA : accompagnement des PME vers l'IA.",
+        altEn: "Closing illustration of the Axion-IA About page: guiding SMEs towards AI.",
+        width: 1600,
+        height: 900,
+        slot: "banner",
+      },
+    ],
+  },
+  {
+    path: "/equipe/williams",
+    images: [{ ...PORTRAIT_FONDATEUR_2026_12, representativeOfPage: true }],
+  },
+  {
+    path: "/journee-ia",
+    images: ILLUSTRATIONS_JOURNEE_IA.map((e) => ({
+      src: `/illustrations/secteurs/${e.image}.avif`,
+      origin: "unsplash" as const,
+      nameFr: `Journée IA — ${e.secteur}`,
+      nameEn: `AI Day — ${e.secteur}`,
+      altFr: altIllustrationSecteur(e.secteur),
+      altEn: altIllustrationSecteur(e.secteur),
+      width: 1600,
+      height: 1000,
+      slot: "grid" as const,
+    })),
+  },
+  {
+    path: "/implementation/par-fonction",
+    images: [
+      {
+        src: "/illustrations/home-bandeau-team.avif",
+        nameFr: "Équipe Axion-IA — implémentation IA par fonction",
+        nameEn: "Axion-IA team — AI implementation by business function",
+        altFr:
+          "Équipe Axion-IA au travail sur l'implémentation d'agents et d'automatisations IA par fonction de l'entreprise.",
+        altEn:
+          "Axion-IA team working on AI agent and automation implementation by business function.",
+        width: 1961,
+        height: 802,
+        representativeOfPage: true,
+      },
+    ],
+  },
+  {
+    path: "/formations/secteurs",
+    images: CLIENT_SECTORS.map((s, i) => ({
+      src: `/illustrations/secteurs/${s.slug}.avif`,
+      origin: "unsplash" as const,
+      nameFr: `Formation IA — ${s.labelFr}`,
+      nameEn: `AI training — ${s.labelFr}`,
+      altFr: `Formation IA pour ${s.fullFr} — Axion-IA.`,
+      altEn: `AI training for ${s.fullFr} — Axion-IA.`,
+      width: 1600,
+      height: 1000,
+      ...(i === 0 ? { representativeOfPage: true } : {}),
+    })),
+  },
+];
+
 export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
+  ...AUDIT_2026_12_PAGES,
   // ===== Cas concrets (index / listing) =====
   // Images SEO-only (pas rendues en <Image> sur la page : le héro affiche des
   // mini-cards CaseStudiesHeroSchema). Ce sont les photos « proof social » —

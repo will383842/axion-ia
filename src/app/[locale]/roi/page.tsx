@@ -42,6 +42,7 @@
 // hypothèses réutilise `FaqAccordion`, qui est en `<details>/<summary>` pur :
 // zéro octet ajouté au First Load JS.
 
+import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
@@ -417,8 +418,9 @@ export default async function RoiPage({ params, searchParams }: Props) {
       <JsonLd data={buildFaqSpeakableJsonLd({ items: faqItems, dateModified: MODEL_REVISED_AT })} />
 
       <div className="bg-halo-warm">
-        <Container className="pt-6">
+        <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 pt-6">
           <Breadcrumbs items={breadcrumbItems} />
+          <DateMiseAJour iso={MODEL_REVISED_AT} locale={locale} />
         </Container>
       </div>
 

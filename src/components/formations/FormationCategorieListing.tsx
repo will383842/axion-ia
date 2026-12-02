@@ -168,6 +168,7 @@ export function FormationCategorieListing({ categorie, locale }: Props): ReactNo
 
       {/* HERO compact — le hub porte le gros hero ; ici, droit au catalogue. */}
       <Section
+        titleAs="h1"
         eyebrow={isFr ? "Catalogue formations" : "Training catalogue"}
         title={
           categorie === "metier"

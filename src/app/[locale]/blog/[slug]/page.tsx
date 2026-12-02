@@ -7,6 +7,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
+import { altImagePourLocale } from "@/lib/image-alt-fr";
+import { extraireFaqDuCorps } from "@/server/content-gen/shared/faq-from-body";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
@@ -26,6 +28,7 @@ import { getAllBlogSlugs } from "@/content/transversal";
 import {
   buildProductMetadata,
   buildArticleJsonLd,
+  buildFaqJsonLd,
   ensureArticleMetaDescription,
   SITE_URL,
 } from "@/lib/seo";
@@ -213,7 +216,7 @@ function deriveTldr(excerpt: string | null | undefined, body: string): string | 
 function splitTitleEm(title: string): { lead: string; em: string } {
   const colonFr = title.indexOf(" : ");
   if (colonFr > 0) {
-    return { lead: title.slice(0, colonFr + 1), em: title.slice(colonFr + 3) };
+    return { lead: `${title.slice(0, colonFr)} :`, em: title.slice(colonFr + 3) };
   }
   const colonEn = title.indexOf(": ");
   if (colonEn > 0) {
@@ -466,7 +469,14 @@ export default async function BlogArticle({ params }: Props) {
         ...(heroImageAbs
           ? {
               imageUrl: heroImageAbs,
-              imageAlt: view.featuredImageAlt ?? view.title,
+              imageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
+              // Audit 2026-12 — crédit + licence Unsplash (CGU §6) quand la photo en vient.
+              ...(view.photographerName
+                ? {
+                    imageCreditText: `Photo : ${view.photographerName} / Unsplash`,
+                    imageLicenseUrl: "https://unsplash.com/license",
+                  }
+                : {}),
               ...(view.featuredImageWidth && view.featuredImageHeight
                 ? { imageWidth: view.featuredImageWidth, imageHeight: view.featuredImageHeight }
                 : {}),
@@ -568,6 +578,20 @@ export default async function BlogArticle({ params }: Props) {
       ? `/implantations/${anchorVille.region}/${anchorVille.slug}`
       : null;
 
+  // Audit 2026-12 — FAQ affichée dans le corps mais absente de `faqJson` (angers,
+  // houilles-pme, 3-quick-wins) : on émet le FAQPage de ce que la page montre déjà.
+  // Aucune question inventée ; rien n'est émis si `faqJson` fournit déjà la FAQ
+  // (ArticleFaq émet alors le sien : pas de doublon).
+  const faqCorpsJsonLd =
+    view.faqItems.length === 0 && dbBodyHtml
+      ? (() => {
+          const items = extraireFaqDuCorps(dbBodyHtml);
+          return items.length > 0
+            ? buildFaqJsonLd({ items, dateModified: view.updatedAt ?? view.publishedAt })
+            : null;
+        })()
+      : null;
+
   // Gabarits d'articles (PR S1) — interrupteur BLOG_GABARITS_V2 : éteint, ce bloc
   // n'est jamais exécuté (aucune requête ; les modules V2, sans effet de bord, restent importés) et le JSX
   // ci-dessous reste celui d'avant, à l'octet près.
@@ -604,7 +628,11 @@ export default async function BlogArticle({ params }: Props) {
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
         }))}
         themeEncart={themeEncart}
-        jsonLd={personJsonLd ? [articleJsonLd, personJsonLd] : [articleJsonLd]}
+        jsonLd={[
+          articleJsonLd,
+          ...(personJsonLd ? [personJsonLd] : []),
+          ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : []),
+        ]}
       />
     );
   }
@@ -641,7 +669,7 @@ export default async function BlogArticle({ params }: Props) {
               <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
                 <Image
                   src={view.featuredImage}
-                  alt={view.featuredImageAlt ?? view.title}
+                  alt={altImagePourLocale(view.featuredImageAlt, view.title, loc)}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 45vw"
@@ -911,6 +939,7 @@ export default async function BlogArticle({ params }: Props) {
           catégorie). Ne PAS le ré-émettre ici — deux BreadcrumbList au même @id =
           schéma ambigu (audit E2E 2026-06-24). */}
       {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
+      {faqCorpsJsonLd ? <JsonLd data={faqCorpsJsonLd} /> : null}
     </>
   );
 }
