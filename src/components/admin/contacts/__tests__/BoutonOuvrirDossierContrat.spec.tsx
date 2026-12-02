@@ -129,7 +129,58 @@ describe("BoutonOuvrirDossierContrat", () => {
       await confirmer();
       await screen.findByText(/Fiche créée, lien non parti/);
       expect(envoyer).toHaveBeenCalledTimes(1);
-      expect(screen.getByRole("button", { name: /Renvoyer le lien/ })).toBeTruthy();
+      expect(await screen.findByRole("button", { name: /Réessayer l'envoi du lien/ })).toBeTruthy();
+    });
+
+    it("« Annuler » en mode creerAvant : ni envoi ni nouvelle création, le bouton revient", async () => {
+      rendre();
+      fireEvent.click(screen.getByRole("button", { name: LIBELLE }));
+      fireEvent.click(await screen.findByRole("button", { name: "Annuler" }));
+      expect(envoyer).not.toHaveBeenCalled();
+      expect(creer).toHaveBeenCalledTimes(1);
+      const b = await screen.findByRole("button", { name: /Réessayer l'envoi du lien/ });
+      await waitFor(() => expect(document.activeElement).toBe(b));
+    });
+
+    it("refus de la création sans fiche : message tel quel, pas de « Fiche créée »", async () => {
+      creer.mockResolvedValue({
+        etat: "erreur",
+        message: "Rendez-vous annulé.",
+        ficheCreee: false,
+      });
+      rendre();
+      fireEvent.click(screen.getByRole("button", { name: LIBELLE }));
+      await screen.findByText("Rendez-vous annulé.");
+      expect(screen.queryByRole("button", { name: /Confirmer/ })).toBeNull();
+      expect(screen.getByRole("button", { name: LIBELLE })).toBeTruthy();
+      expect(envoyer).not.toHaveBeenCalled();
+    });
+
+    it("refus avec fiche créée : préfixe unique, sans doublon", async () => {
+      creer.mockResolvedValue({
+        etat: "erreur",
+        message: "Fiche créée, mais le rendez-vous est déjà rattaché ailleurs.",
+        ficheCreee: true,
+      });
+      rendre();
+      fireEvent.click(screen.getByRole("button", { name: LIBELLE }));
+      const m = await screen.findByText(/Fiche créée, mais le rendez-vous/);
+      expect(m.textContent).not.toContain("lien non parti");
+      expect(envoyer).not.toHaveBeenCalled();
+    });
+
+    it("le réessai passe par l'aperçu : ni création ni envoi", async () => {
+      envoyer.mockResolvedValue({ etat: "erreur", message: "Envoi impossible." });
+      rendre();
+      fireEvent.click(screen.getByRole("button", { name: LIBELLE }));
+      await confirmer();
+      const b = await screen.findByRole("button", { name: /Réessayer l'envoi du lien/ });
+      await waitFor(() => expect((b as HTMLButtonElement).disabled).toBe(false));
+      fireEvent.click(b);
+      await screen.findByText(/Aperçu : Votre dossier/);
+      expect(apercu).toHaveBeenCalledTimes(1);
+      expect(creer).toHaveBeenCalledTimes(1);
+      expect(envoyer).toHaveBeenCalledTimes(1);
     });
   });
 });

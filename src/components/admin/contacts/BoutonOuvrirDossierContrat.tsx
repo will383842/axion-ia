@@ -17,7 +17,7 @@
 // (« Fiche créée, lien non parti ») et « Renvoyer le lien » rouvre l'aperçu.
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
 import {
@@ -36,22 +36,40 @@ export function BoutonOuvrirDossierContrat({
   libelle = "Ouvrir le dossier et envoyer le contrat",
   secondaire = false,
   creerAvant = false,
+  onDemarre,
 }: {
   readonly calendlyEventId: string;
   readonly libelle?: string;
   readonly secondaire?: boolean;
   readonly creerAvant?: boolean;
+  /** Appelé au lancement de la création : le parent garde alors le parcours monté. */
+  readonly onDemarre?: () => void;
 }): React.ReactElement {
   const router = useRouter();
   const [apercu, setApercu] = useState<ApercuContratApporteur | null>(null);
   const [retour, setRetour] = useState<EtatIssueApporteur | null>(null);
   const [ficheCreee, setFicheCreee] = useState(false);
+  const [action, setAction] = useState<"apercu" | "envoi">("apercu");
   const [enCours, lancer] = useTransition();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const boutonRef = useRef<HTMLButtonElement | null>(null);
+  const focusAuBouton = useRef(false);
+
+  // Clavier : l'aperçu reçoit le focus quand il s'ouvre ; « Annuler » le rend au bouton.
+  useEffect(() => {
+    if (apercu?.etat === "apercu") sectionRef.current?.focus();
+    else if (focusAuBouton.current) {
+      focusAuBouton.current = false;
+      boutonRef.current?.focus();
+    }
+  }, [apercu]);
 
   function voir(): void {
     setRetour(null);
+    setAction("apercu");
     lancer(async () => {
       if (creerAvant && !ficheCreee) {
+        onDemarre?.();
         const r: CreerFicheEtPreparerContrat = await creerFicheEtPreparerContratAction({
           calendlyEventId,
         });
@@ -64,6 +82,7 @@ export function BoutonOuvrirDossierContrat({
   }
 
   function confirmer(): void {
+    setAction("envoi");
     lancer(async () => {
       const r = await ouvrirDossierEtEnvoyerLienAction({ calendlyEventId });
       setApercu(null);
@@ -71,7 +90,7 @@ export function BoutonOuvrirDossierContrat({
         setRetour(r);
         router.refresh();
       } else if (r.etat === "erreur" && ficheCreee) {
-        setRetour({ etat: "erreur", message: `Fiche créée, lien non parti. ${r.message}` });
+        setRetour({ etat: "erreur", message: avecFicheCreee(r.message) });
       } else {
         setRetour(r);
       }
@@ -79,17 +98,23 @@ export function BoutonOuvrirDossierContrat({
   }
 
   function annuler(): void {
+    focusAuBouton.current = true;
     setApercu(null);
     // La fiche existe déjà : on rafraîchit pour que l'écran la montre.
     if (ficheCreee) router.refresh();
   }
 
-  const libelleBouton = ficheCreee ? "Renvoyer le lien" : libelle;
+  // Rien n'est parti avant « Confirmer » : le réessai n'est pas un « renvoi ».
+  const libelleBouton = ficheCreee ? "Réessayer l'envoi du lien" : libelle;
+  const avecFicheCreee = (message: string): string =>
+    message.startsWith("Fiche créée") ? message : `Fiche créée, lien non parti. ${message}`;
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
       {apercu?.etat === "apercu" ? (
         <section
+          ref={sectionRef}
+          tabIndex={-1}
           aria-label="Aperçu de l'e-mail"
           className="flex flex-col gap-[var(--space-admin-3)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
         >
@@ -118,14 +143,19 @@ export function BoutonOuvrirDossierContrat({
             className={secondaire ? "admin-button-secondary" : "admin-button"}
             onClick={voir}
             disabled={enCours}
+            ref={boutonRef}
           >
-            {enCours ? "Préparation de l'aperçu…" : libelleBouton}
+            {enCours
+              ? action === "envoi"
+                ? "Envoi du lien…"
+                : "Préparation de l'aperçu…"
+              : libelleBouton}
           </button>
         </div>
       )}
       {apercu?.etat === "erreur" ? (
         <p role="alert" className="text-[color:var(--color-admin-danger)]">
-          {ficheCreee ? `Fiche créée, lien non parti. ${apercu.message}` : apercu.message}
+          {ficheCreee ? avecFicheCreee(apercu.message) : apercu.message}
         </p>
       ) : null}
       {retour && retour.etat !== "initial" ? (

@@ -1,6 +1,5 @@
-// Fiche d'un appel apporteur non rattaché : le bouton « Créer la fiche et préparer
-// le contrat » n'existe que si la fiche est proposée ET si la personne a le droit
-// d'envoyer. Sans ce droit, seul « Créer seulement, aucun e-mail » reste.
+// Fiche d'un appel apporteur non rattaché : « Créer seulement, aucun e-mail » n'est
+// proposé que si la fiche l'est ; le bouton principal est dans `CreerFicheEtContrat`.
 
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -11,10 +10,6 @@ vi.mock("@/features/admin-calendly/actions", () => ({
   rechercherFichesRattachablesAction: vi.fn(),
   updateCalendlyEventAction: vi.fn(),
 }));
-vi.mock("@/components/admin/contacts/BoutonOuvrirDossierContrat", () => ({
-  BoutonOuvrirDossierContrat: ({ libelle }: { libelle?: string }) => <button>{libelle}</button>,
-}));
-
 import { CalendlyEventEditor } from "../CalendlyEventEditor";
 
 const initial = {
@@ -31,25 +26,21 @@ const initial = {
 const creationFiche = { nom: "Alice", email: "a@x.fr", telephone: null };
 
 describe("CalendlyEventEditor : création de la fiche", () => {
-  it("🔴 avec fiche proposée ET droit d'envoyer : bouton unique + « Créer seulement »", () => {
+  it("fiche proposée : « Créer seulement » est là, sans bouton de contrat", () => {
     render(
       <CalendlyEventEditor id="e1" initial={initial} creationFiche={creationFiche} peutEnvoyer />,
     );
-    expect(
-      screen.getByRole("button", { name: "Créer la fiche et préparer le contrat" }),
-    ).toBeTruthy();
     expect(screen.getByRole("button", { name: /Créer seulement, aucun e-mail/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /préparer le contrat/ })).toBeNull();
   });
 
-  it("sans droit d'envoyer : seul « Créer seulement »", () => {
+  it("sans droit d'envoyer : « Créer seulement » reste", () => {
     render(<CalendlyEventEditor id="e1" initial={initial} creationFiche={creationFiche} />);
-    expect(screen.queryByRole("button", { name: /préparer le contrat/ })).toBeNull();
     expect(screen.getByRole("button", { name: /Créer seulement, aucun e-mail/ })).toBeTruthy();
   });
 
-  it("sans fiche proposée : aucun des deux", () => {
+  it("sans fiche proposée : rien", () => {
     render(<CalendlyEventEditor id="e1" initial={initial} peutEnvoyer />);
-    expect(screen.queryByRole("button", { name: /préparer le contrat/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Créer seulement/ })).toBeNull();
   });
 });

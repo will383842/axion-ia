@@ -10,7 +10,6 @@ import {
   rechercherFichesRattachablesAction,
   updateCalendlyEventAction,
 } from "@/features/admin-calendly/actions";
-import { BoutonOuvrirDossierContrat } from "@/components/admin/contacts/BoutonOuvrirDossierContrat";
 import { toParisLocalInput, fromParisLocalInput } from "@/lib/calendar-grid";
 
 /**
@@ -53,8 +52,8 @@ interface Props {
     readonly telephone: string | null;
   } | null;
   /**
-   * La personne connectée a le droit d'envoyer le contrat (« contresigner ») :
-   * seul cas où « Créer la fiche et préparer le contrat » est proposé.
+   * La personne connectée a le droit d'envoyer le contrat : « Créer seulement »
+   * devient alors un lien secondaire (le bouton principal est `CreerFicheEtContrat`).
    */
   readonly peutEnvoyer?: boolean;
 }
@@ -347,13 +346,6 @@ export function CalendlyEventEditor({
                 </div>
               ) : (
                 <div className="flex flex-col items-start gap-2">
-                  {peutEnvoyer ? (
-                    <BoutonOuvrirDossierContrat
-                      calendlyEventId={id}
-                      creerAvant
-                      libelle="Créer la fiche et préparer le contrat"
-                    />
-                  ) : null}
                   <button
                     type="button"
                     className={peutEnvoyer ? "admin-link" : "admin-button admin-button-secondary"}
