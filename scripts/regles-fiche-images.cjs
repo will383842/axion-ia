@@ -269,7 +269,7 @@ const CHAMPS_CONTROLES = [
 
 /**
  * Contrôle une fiche avant écriture. Rend le motif du refus, ou `null` si elle est acceptée.
- * `contexte` : { slug, ville } (le lieu enregistré, à défaut celui déduit).
+ * `contexte` : { slug, ville } (ville = le lieu enregistré, jamais celui déduit par le modèle).
  */
 function controlerFiche(fiche, contexte) {
   for (const nom of CHAMPS_OBLIGATOIRES) {

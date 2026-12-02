@@ -24,11 +24,27 @@ const LIMIT = (() => {
   return i >= 0 ? parseInt(process.argv[i + 1], 10) : 999;
 })();
 
-// Fiches refusées lors des lots précédents : elles restent en tête de liste, on les saute.
-const SKIP = (() => {
-  const i = process.argv.indexOf("--skip");
-  return i >= 0 ? parseInt(process.argv[i + 1], 10) || 0 : 0;
-})();
+// Fiches refusées : mémorisées d'une exécution à l'autre (table Setting) et non renvoyées à
+// Claude pendant 30 jours, pour ne pas repayer le même refus.
+const CLE_REFUSEES = "image-bank.enrich.refusees";
+const DELAI_REFUS_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** Refus encore valables : { id de l'image: date ISO du refus }. */
+async function lireRefusees() {
+  const reglage = await prisma.setting.findUnique({ where: { key: CLE_REFUSEES } });
+  const limite = Date.now() - DELAI_REFUS_MS;
+  return Object.fromEntries(
+    Object.entries(reglage?.value ?? {}).filter(([, date]) => Date.parse(date) > limite),
+  );
+}
+
+async function ecrireRefusees(value) {
+  await prisma.setting.upsert({
+    where: { key: CLE_REFUSEES },
+    update: { value },
+    create: { key: CLE_REFUSEES, value },
+  });
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -190,9 +206,13 @@ async function main() {
     NOT: { translations: { some: { languageCode: "fr", metaTitle: { not: null } } } },
   };
 
+  const refuseesConnues = await lireRefusees();
+
+  // Pas de décalage : une fiche traitée sort d'elle-même de la liste (enrichie ou refusée).
   const images = await prisma.imageAsset.findMany({
     where: {
       isActive: true,
+      id: { notIn: Object.keys(refuseesConnues) },
       ...(SLUG_FILTER ? { slug: SLUG_FILTER } : {}),
       ...whereClause,
     },
@@ -206,13 +226,14 @@ async function main() {
       geoPlacename: true,
     },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    skip: SKIP,
     take: LIMIT,
   });
 
   const total = images.length;
   if (total === 0) {
-    console.log("✅  Toutes les images sont déjà enrichies.\n");
+    console.log(
+      "✅  Toutes les images sont déjà enrichies ou refusées depuis moins de 30 jours.\n",
+    );
     return;
   }
 
@@ -243,11 +264,13 @@ async function main() {
       );
       const refus = controlerFiche(enriched, {
         slug: img.slug,
-        ville: img.geoPlacename ?? enriched.geoPlacename,
+        ville: img.geoPlacename,
       });
       if (refus) {
         console.log(`⊘  refusée, non écrite (${refus})`);
         refusees++;
+        refuseesConnues[img.id] = new Date().toISOString();
+        await ecrireRefusees(refuseesConnues);
       } else {
         await saveEnriched(img.id, img.slug, enriched);
         console.log("✓");
