@@ -7,6 +7,7 @@ import {
   articlesAMettreAJour,
   executerFileMajArticles,
   intentionDe,
+  nomErreur,
   majArticlesActive,
   majArticlesParJour,
   plafondMajUsd,
@@ -19,6 +20,8 @@ import {
   RAISON_NON_ENREGISTRE,
 } from "../file-maj-articles";
 import { dependancesFileMaj } from "../file-maj-articles-io";
+import { slugsForcesDe } from "../file-maj-articles-worker";
+import { redis } from "@/lib/redis";
 
 // ── Amorçage de la file (voir le bloc `describe` en fin de fichier) ──────────
 // `bootRepeatableJobs` vit dans `src/server/queue/queues.ts`, qui instancie les files
@@ -77,6 +80,7 @@ const sim = vi.hoisted(() => {
 
 vi.mock("../../providers/blog-claude", () => ({ genererTexteBlogClaude: sim.claude }));
 vi.mock("../../providers/job-porteur", () => ({ creerJobPorteur: sim.porteur }));
+vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
 vi.mock("../doctrine-check", () => ({
   checkDoctrine: vi.fn(async () => ({ blockingViolations: [] })),
 }));
@@ -408,6 +412,7 @@ describe("un porteur de coût par article", () => {
       coutAujourdhuiUsd: async () => 0,
       reserverQuota: async () => 1,
       noter: async () => {},
+      tracer: async () => {},
       enregistrer: async () => true,
       marquerFait: async () => {},
     };
@@ -431,9 +436,24 @@ describe("amorçage : un premier passage dès la mise en ligne", () => {
   const amorcages = () =>
     h.ajouts.filter((a) => a.file === "maj-articles" && a.nom === "maj-articles-amorcage");
 
+  beforeEach(() => {
+    vi.stubEnv("MAJ_ARTICLES_ACTIVE", "true");
+  });
+
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllEnvs();
     h.ajouts.length = 0;
+  });
+
+  it("interrupteur éteint : aucun amorçage (le jobId du jour ne doit pas être consommé)", async () => {
+    vi.stubEnv("MAJ_ARTICLES_ACTIVE", "false");
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-03-04T06:05:00.000Z"));
+    await bootRepeatableJobs();
+    expect(amorcages()).toHaveLength(0);
+    // Le cron, lui, reste posé : il sort tout seul quand la file est éteinte.
+    expect(h.ajouts.filter((x) => x.nom === "maj-articles-quotidienne")).toHaveLength(1);
   });
 
   it("ajoute le passage du jour sous un jobId daté, sans toucher au cron", async () => {
@@ -564,5 +584,177 @@ describe("refus consignés pour la liste « Refusés à valider »", () => {
       }),
     );
     expect(r.resultats[0]?.statut).toBe("refuse-par-doctrine");
+  });
+});
+
+describe("trace par article (M7-10)", () => {
+  it("erreur de la porte ou du fournisseur : nom ET code, jamais le message", async () => {
+    class BlogClaudeRefusError extends Error {
+      override name = "BlogClaudeRefusError";
+      constructor(
+        m: string,
+        readonly code: string,
+      ) {
+        super(m);
+      }
+    }
+    const r = await executerFileMajArticles(
+      deps({
+        reecrire: async () => {
+          throw new BlogClaudeRefusError("clé sk-ant-SECRET refusée", "eteint");
+        },
+      }),
+    );
+    expect(r.resultats[0]?.erreur).toBe("BlogClaudeRefusError:eteint");
+    expect(JSON.stringify(r)).not.toContain("SECRET");
+    expect(nomErreur(Object.assign(new Error("x"), { code: "a b; SECRET" }))).toBe("Error");
+  });
+
+  it("réécriture en erreur : étape « redaction » et NOM de l'erreur, jamais le message", async () => {
+    const tracer = vi.fn(async () => {});
+    class ErreurApiTest extends Error {
+      override name = "ErreurApiTest";
+    }
+    const r = await executerFileMajArticles(
+      deps({
+        tracer,
+        reecrire: async () => {
+          throw new ErreurApiTest("sk-ant-SECRET message brut");
+        },
+      }),
+    );
+    expect(r.resultats[0]).toMatchObject({
+      statut: "erreur-reecriture",
+      etape: "redaction",
+      erreur: "ErreurApiTest",
+    });
+    expect(JSON.stringify(r)).not.toContain("SECRET");
+    expect(tracer).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: "ai-act-impact-eti-france-2026", etape: "redaction" }),
+    );
+    expect(JSON.stringify(tracer.mock.calls)).not.toContain("SECRET");
+  });
+
+  it("une erreur sans nom exploitable donne un nom neutre", async () => {
+    const r = await executerFileMajArticles(
+      deps({
+        reecrire: async () => {
+          throw "chaîne brute sk-ant-SECRET";
+        },
+      }),
+    );
+    expect(r.resultats[0]?.erreur).toBe("ErreurInconnue");
+  });
+
+  it("étape atteinte selon l'issue : vérification, porte qualité, écriture", async () => {
+    const t = async (over: Partial<DependancesFileMaj>) =>
+      (await executerFileMajArticles(deps(over))).resultats[0]?.etape;
+    expect(await t({ reecrire: async () => ({ html: "<p>court</p>", coutUsd: 0 }) })).toBe(
+      "verification",
+    );
+    expect(await t({ controlerDoctrine: async () => ["x : y"] })).toBe("verification");
+    expect(await t({ enregistrer: async () => false })).toBe("porte-qualite");
+    expect(await t({})).toBe("ecriture");
+  });
+
+  it("une panne de la trace ne change pas le résultat", async () => {
+    const r = await executerFileMajArticles(
+      deps({
+        tracer: async () => {
+          throw new Error("redis down");
+        },
+      }),
+    );
+    expect(r.resultats[0]?.statut).toBe("mis-a-jour");
+  });
+});
+
+describe("passage ciblé forcé (M7-10)", () => {
+  it("traite les slugs forcés (même hors liste fermée), sans doublon, borné par MAJ_ARTICLES_PAR_JOUR", async () => {
+    const candidats = vi.fn(async (slugs?: ReadonlyArray<string>) =>
+      (slugs ?? []).map((s) => art(s)),
+    );
+    let n = 0;
+    const r = await executerFileMajArticles(
+      deps({
+        slugsForces: ["hors-liste-a", "hors-liste-b", "hors-liste-a"],
+        candidats,
+        reserverQuota: async () => ++n,
+      }),
+    );
+    expect(candidats).toHaveBeenCalledWith(["hors-liste-a", "hors-liste-b"]);
+    // MAJ_ARTICLES_PAR_JOUR vaut 1 par défaut : un seul article malgré deux slugs forcés.
+    expect(r.resultats.map((x) => x.slug)).toEqual(["hors-liste-a"]);
+  });
+
+  it("idempotent : un slug déjà fait n'est pas retraité ; plafond respecté", async () => {
+    const d = deps({
+      slugsForces: ["hors-liste-a"],
+      candidats: async () => [art("hors-liste-a", { fait: true })],
+    });
+    expect((await executerFileMajArticles(d)).statut).toBe("rien-a-faire");
+    expect(d.reecrire).not.toHaveBeenCalled();
+    const p = deps({ slugsForces: ["hors-liste-a"], coutAujourdhuiUsd: async () => 60 });
+    expect((await executerFileMajArticles(p)).statut).toBe("plafond");
+    expect(p.reecrire).not.toHaveBeenCalled();
+  });
+
+  it("éteinte : le forçage n'allume rien", async () => {
+    const d = deps({ env: {}, slugsForces: ["hors-liste-a"] });
+    expect((await executerFileMajArticles(d)).statut).toBe("desactive");
+    expect(d.reecrire).not.toHaveBeenCalled();
+  });
+});
+
+describe("slugsForcesDe (charge du worker)", () => {
+  it("charge absente ou mal formée : liste vide", () => {
+    expect(slugsForcesDe(undefined)).toEqual([]);
+    expect(slugsForcesDe({})).toEqual([]);
+    expect(slugsForcesDe({ slugs: "x" } as unknown as { slugs: string[] })).toEqual([]);
+  });
+
+  it("garde les slugs valides, sans doublon ; écarte types, majuscules et chemins", () => {
+    const brut = [1, "A", "../x", "ok", "ok"] as unknown as string[];
+    expect(slugsForcesDe({ slugs: brut })).toEqual(["ok"]);
+  });
+
+  it("borne à 100 slugs", () => {
+    const slugs = Array.from({ length: 150 }, (_, i) => `slug-${i}`);
+    const r = slugsForcesDe({ slugs });
+    expect(r).toHaveLength(100);
+    expect(r[99]).toBe("slug-99");
+  });
+});
+
+describe("traceur Redis par article", () => {
+  it("écrit maj-articles:trace:<slug> pour 30 jours, sans message d'erreur", async () => {
+    const set = vi.spyOn(redis, "set").mockResolvedValue("OK");
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const io = dependancesFileMaj(new Date("2027-03-04T10:07:00.000Z"));
+      await io.tracer?.({
+        slug: "formation-ia-angers",
+        statut: "erreur-reecriture",
+        etape: "verification",
+        erreur: "BlogClaudeRefusError:eteint",
+      });
+      expect(set).toHaveBeenCalledTimes(1);
+      const [cle, valeur, mode, duree] = set.mock.calls[0] as unknown as [
+        string,
+        string,
+        string,
+        number,
+      ];
+      expect(cle).toBe("maj-articles:trace:formation-ia-angers");
+      expect(mode).toBe("EX");
+      expect(duree).toBe(2592000);
+      const v = JSON.parse(valeur) as Record<string, unknown>;
+      expect(v.slug).toBe("formation-ia-angers");
+      expect(v.erreur).toBe("BlogClaudeRefusError:eteint");
+      expect(valeur).not.toMatch(/message/i);
+    } finally {
+      set.mockRestore();
+      log.mockRestore();
+    }
   });
 });

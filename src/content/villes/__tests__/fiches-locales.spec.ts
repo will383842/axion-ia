@@ -98,6 +98,10 @@ const HOTES_AUTORISES = new Set([
   "www.univ-lorraine.fr",
   "www.enim.univ-lorraine.fr",
   "www.centralesupelec.fr",
+  "www.cote-azur.cci.fr",
+  "www.institut-agro-montpellier.fr",
+  "www.insa-strasbourg.fr",
+  "www.insa-rennes.fr",
 ]);
 
 const CATEGORIES = new Set([
@@ -125,6 +129,7 @@ const MOTS_INTERDITS: ReadonlyArray<RegExp> = [
   /nous avons accompagn/i,
   /nous sommes pr[ée]sents/i,
   /willi/i,
+  /politique[s-]+de[s-]+d[ée]placement/i,
 ];
 
 /** Jetons communs permis dans la prose sans figurer dans un champ chiffré. */
