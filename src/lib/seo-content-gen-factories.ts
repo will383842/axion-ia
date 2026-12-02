@@ -151,9 +151,9 @@ export interface ArticleJsonLdInput {
  * confidentialité section IA générative pour traçabilité réglementaire.
  */
 const AI_DISCLAIMER_FR =
-  "Contenu éditorial rédigé avec assistance d'IA générative (OpenAI / Anthropic / Perplexity) et supervisé par l'équipe Axion-IA avant publication. Voir /equipe/manon pour la transparence IA complète (AI Act EU art. 50).";
+  "Contenu éditorial rédigé avec assistance d'IA générative (OpenAI / Anthropic / Perplexity) puis contrôlé automatiquement avant publication. Voir /equipe/manon pour la transparence IA complète (AI Act EU art. 50).";
 const AI_DISCLAIMER_EN =
-  "Editorial content drafted with generative AI assistance (OpenAI / Anthropic / Perplexity) and supervised by the Axion-IA team prior to publication. See /equipe/manon for full AI transparency (EU AI Act art. 50).";
+  "Editorial content drafted with generative AI assistance (OpenAI / Anthropic / Perplexity) then automatically checked before publication. See /equipe/manon for full AI transparency (EU AI Act art. 50).";
 
 /**
  * VIS-13 — Borne un `headline` à 110 caractères (recommandation Google Rich

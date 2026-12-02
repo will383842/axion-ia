@@ -77,6 +77,8 @@ import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pric
 // VIS-09 — articles DB (content-gen, auteur Manon) émis via la factory
 // BlogPosting (type correct + author @id résolu + AI Act + image hero).
 import { buildBlogPostingEquipeJsonLd } from "@/lib/seo-content-gen-factories";
+import { FOUNDER } from "@/lib/brand";
+import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 
@@ -785,6 +787,13 @@ export default async function BlogArticle({ params }: Props) {
               <AuthorByline
                 authorName={view.author}
                 authorSlug={authorSlug}
+                {...(isDbHtml
+                  ? {
+                      authorLinkedinUrl: FOUNDER.linkedin,
+                      authorAvatarUrl: WILLIAMS_PHOTO,
+                      authorBio: loc === "fr" ? FOUNDER.jobTitleFr : FOUNDER.jobTitleEn,
+                    }
+                  : {})}
                 publishedAt={view.publishedAt ? new Date(view.publishedAt) : null}
                 emitJsonLd={!isDbHtml}
                 locale={loc}

@@ -11,6 +11,7 @@
 // en ISR (revalidate), le stub n'est donc jamais figé. Jamais d'exception : une base muette
 // donne une section absente, pas un `llms.txt` en erreur.
 
+import { propreLlms, auFormatNorme } from "@/app/_llms/faits-communs";
 import sitemap from "@/app/sitemap";
 import { prisma } from "@/lib/prisma";
 
@@ -23,6 +24,10 @@ export interface ArticleBlogLlms {
 /** Nombre maximal d'articles listés (le sitemap en admet 45 000 ; un fichier de texte non). */
 export const BLOG_LLMS_MAX = 500;
 const RESUME_MAX = 180;
+
+/** `llms.txt` (un index) : au plus 12 articles récents, résumé de 80 caractères ; la liste longue va dans `llms-full.txt`. */
+export const BLOG_LLMS_COURT_MAX = 12;
+export const BLOG_LLMS_COURT_RESUME = 80;
 
 /** Un article du blog = `/fr/blog/<slug>` (un seul segment après `blog` ; les taxonomies en ont deux). */
 const MOTIF_ARTICLE = /\/fr\/blog\/([^/?#]+)$/;
@@ -57,11 +62,16 @@ export async function articlesBlogPourLlms(): Promise<ReadonlyArray<ArticleBlogL
     }
     if (parSlug.size === 0) return [];
     const lignes = await prisma.articleTranslation.findMany({
-      where: { locale: "fr", slug: { in: [...parSlug.keys()] } },
+      where: {
+        locale: "fr",
+        slug: { in: [...parSlug.keys()] },
+        article: { status: "published" },
+      },
       select: { slug: true, title: true, excerpt: true, metaDescription: true },
     });
+    const vus = new Set<string>();
     return lignes
-      .filter((l) => parSlug.has(l.slug))
+      .filter((l) => parSlug.has(l.slug) && !vus.has(l.slug) && !!vus.add(l.slug))
       .sort((a, b) => (parSlug.get(b.slug)?.date ?? 0) - (parSlug.get(a.slug)?.date ?? 0))
       .slice(0, BLOG_LLMS_MAX)
       .map((l) => ({
@@ -75,10 +85,34 @@ export async function articlesBlogPourLlms(): Promise<ReadonlyArray<ArticleBlogL
   }
 }
 
-/** Section « ## Blog » ; chaîne vide quand aucun article n'est publié (aucune mention du blog). */
-export function sectionBlogLlms(articles: ReadonlyArray<ArticleBlogLlms>, siteUrl: string): string {
-  if (articles.length === 0) return "";
+/**
+ * Section « ## Blog » ; chaîne vide quand aucun article n'est publié (aucune mention du blog).
+ * `court` (llms.txt) : 12 articles, résumés de 80 caractères. Titre et résumé passent par
+ * `propreLlms` : un article dont le texte porte un mot ou un sujet hors canal est écarté.
+ */
+export function sectionBlogLlms(
+  articles: ReadonlyArray<ArticleBlogLlms>,
+  siteUrl: string,
+  court = false,
+): string {
   const site = siteUrl.replace(/\/+$/, "");
-  const lignes = articles.map((a) => `- [${a.titre}](${a.url})${a.resume ? `: ${a.resume}` : ""}`);
-  return `## Blog\n\nLes articles publiés du blog, du plus récent au plus ancien. Tous les articles : ${site}/fr/blog. Flux RSS : ${site}/fr/blog/feed.xml\n\n${lignes.join("\n")}\n\n`;
+  const propres = articles
+    .map((a) => ({
+      ...a,
+      resume: court ? resumeCourt(a.resume, BLOG_LLMS_COURT_RESUME) : a.resume,
+    }))
+    .filter((a) => propreLlms(`${a.titre} ${a.resume}`))
+    .slice(0, court ? BLOG_LLMS_COURT_MAX : BLOG_LLMS_MAX);
+  if (propres.length === 0) return "";
+  const lignes = propres.map((a) => `- [${a.titre}](${a.url})${a.resume ? `: ${a.resume}` : ""}`);
+  const entete = [
+    `- [Tous les articles](${site}/fr/blog): le blog d’Axion-IA, du plus récent au plus ancien.`,
+    `- [Flux RSS](${site}/fr/blog/feed.xml): les derniers articles du blog.`,
+    ...(court
+      ? [
+          `- [Plan du site des articles](${site}/sitemap-blog.xml): la liste complète des articles publiés.`,
+        ]
+      : []),
+  ];
+  return auFormatNorme(`## Blog\n\n${[...entete, ...lignes].join("\n")}\n\n`);
 }

@@ -60,7 +60,7 @@ export async function GET() {
     avisPublies(),
     articlesBlogPourLlms(),
   ]);
-  const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL);
+  const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
 
   // La Journée IA : sa description (nœud Service), puis la garantie et la déduction, mot pour mot.
   const [journee, ...autourDeLaJournee] = offresLlms(SITE_URL, "journee");
@@ -119,7 +119,7 @@ ${ligneGlossaireLlms(SITE_URL)}
 - [Guide IA entreprise 2026](${SITE_URL}/fr/guide-ia): guide PDF gratuit de ${GUIDE_IA_PAGES} pages : usages, coûts, données, AI Act, retour sur investissement.
 - [Actualités IA](${SITE_URL}/fr/actualites): veille pour dirigeants de PME, chaque article daté. Version texte : ${SITE_URL}/api/markdown/actualites/{slug}.
 ${ligneCasConcrets}${ligneAvis}
-${sectionBlog}## Qui sommes-nous, contact
+## Qui sommes-nous, contact
 
 - [À propos](${SITE_URL}/fr/a-propos): Axion-IA, sa fondation et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
@@ -132,7 +132,7 @@ ${sectionBlog}## Qui sommes-nous, contact
 - [Devenir apporteur d’affaires indépendant](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
 - [Dossier en 3 minutes](${SITE_URL}/fr/devenir-commercial-ia/candidature): une question par écran, sans CV.
 
-${sectionVideos}
+${sectionBlog}${sectionVideos}
 ## Optional
 
 - [Version complète](${SITE_URL}/llms-full.txt): les réponses développées, le glossaire complet et la FAQ.

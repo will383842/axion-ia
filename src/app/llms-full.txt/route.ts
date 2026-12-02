@@ -146,7 +146,7 @@ Les questions fréquentes des dirigeants de PME, chacune sur sa page. Toutes les
 
 ${faqBlock}
 
-${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}${sectionBlog}## Qui sommes-nous, contact
+${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}## Qui sommes-nous, contact
 
 ${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.
 
@@ -171,7 +171,7 @@ ${EN_BREF_APPORTEURS}
 ${APPORTEURS_QUESTIONS_LLMS.map((q) => `**${q.question}** ${q.reponse}`).join("\n\n")}
 
 Pages : ${SITE_URL}/fr/devenir-commercial-ia · dossier de 3 minutes : ${SITE_URL}/fr/devenir-commercial-ia/candidature
-${sectionVideos}
+${sectionBlog}${sectionVideos}
 ## Observatoire
 
 ${ligneObservatoireLlms(SITE_URL)}
