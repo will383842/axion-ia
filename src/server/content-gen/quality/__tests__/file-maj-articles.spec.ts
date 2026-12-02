@@ -16,6 +16,7 @@ import {
   SLUGS_MAJ_ARTICLES,
   type ArticleAMettreAJour,
   type DependancesFileMaj,
+  RAISON_NON_ENREGISTRE,
 } from "../file-maj-articles";
 import { dependancesFileMaj } from "../file-maj-articles-io";
 
@@ -277,6 +278,36 @@ describe("executerFileMajArticles", () => {
     expect(d.reecrire).not.toHaveBeenCalled();
   });
 
+  it("le coût n'est compté qu'une fois : `noter` alimente le compteur lu par le plafond (20 × 3 $ sous 60 $)", async () => {
+    let compteur = 0; // comme Redis : `noter` y écrit, `coutAujourdhuiUsd` le relit
+    let n = 0;
+    const slugs = [...SLUGS_MAJ_ARTICLES];
+    const arts = Array.from({ length: 20 }, (_, i) =>
+      art(slugs[i % slugs.length]!, { id: `id${i}` }),
+    );
+    const faits = new Set<string>();
+    const d = deps({
+      env: {
+        MAJ_ARTICLES_ACTIVE: "true",
+        MAJ_ARTICLES_PAR_JOUR: "20",
+        MAJ_ARTICLES_PLAFOND_USD: "60",
+      },
+      candidats: async () => arts.map((a) => ({ ...a, fait: faits.has(a.id) })),
+      reserverQuota: vi.fn(async () => ++n),
+      coutAujourdhuiUsd: vi.fn(async () => compteur),
+      reecrire: vi.fn(async () => ({ html: BON, coutUsd: 3 })),
+      noter: vi.fn(async ({ coutUsd }: { articleId: string; coutUsd: number }) => {
+        compteur += coutUsd;
+      }),
+      marquerFait: vi.fn(async (id: string) => {
+        faits.add(id);
+      }),
+    });
+    const r = await executerFileMajArticles(d);
+    expect(d.reecrire).toHaveBeenCalledTimes(20);
+    expect(r.resultats).toHaveLength(20);
+  });
+
   it("quota atteint : aucun appel", async () => {
     const d = deps({ reserverQuota: async () => 2 });
     expect((await executerFileMajArticles(d)).statut).toBe("quota");
@@ -472,5 +503,66 @@ describe("amorçage : un premier passage dès la mise en ligne", () => {
       "maj-articles-amorcage-2027-03-04",
       "maj-articles-amorcage-2027-03-05",
     ]);
+  });
+});
+
+describe("refus consignés pour la liste « Refusés à valider »", () => {
+  const sujet = () => art("ai-act-impact-eti-france-2026");
+
+  it("contrôle de contenu : consigne avant, après et raison", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    const r = await executerFileMajArticles(
+      deps({ consignerRefus, reecrire: async () => ({ html: "<p>court</p>", coutUsd: 0.1 }) }),
+    );
+    expect(r.resultats[0]?.statut).toBe("refuse-par-controle");
+    expect(consignerRefus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        article: sujet(),
+        html: "<p>court</p>",
+        raison: expect.stringContaining("Contrôle de contenu"),
+      }),
+    );
+  });
+
+  it("doctrine : consigne le texte et les violations", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    const r = await executerFileMajArticles(
+      deps({ consignerRefus, controlerDoctrine: async () => ["promesse : garantie"] }),
+    );
+    expect(r.resultats[0]?.statut).toBe("refuse-par-doctrine");
+    expect(consignerRefus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        html: BON,
+        raison: "Contrôle doctrine : promesse : garantie",
+      }),
+    );
+  });
+
+  it("porte qualité (écriture refusée) : consigne, sans marquer fait", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    const marquerFait = vi.fn(async () => {});
+    const r = await executerFileMajArticles(
+      deps({ consignerRefus, marquerFait, enregistrer: async () => false }),
+    );
+    expect(r.resultats[0]?.statut).toBe("non-enregistre");
+    expect(consignerRefus).toHaveBeenCalledWith(
+      expect.objectContaining({ html: BON, raison: RAISON_NON_ENREGISTRE }),
+    );
+    expect(marquerFait).not.toHaveBeenCalled();
+  });
+
+  it("succès : rien n'est consigné ; une panne de la liste ne change pas le résultat", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    await executerFileMajArticles(deps({ consignerRefus }));
+    expect(consignerRefus).not.toHaveBeenCalled();
+    const r = await executerFileMajArticles(
+      deps({
+        controlerDoctrine: async () => ["x"],
+        consignerRefus: async () => {
+          throw new Error("table absente");
+        },
+      }),
+    );
+    expect(r.resultats[0]?.statut).toBe("refuse-par-doctrine");
   });
 });

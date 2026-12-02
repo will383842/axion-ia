@@ -24,7 +24,7 @@ export interface FileReecritureCasJobData {
 export async function runReecritureCasJob(
   _job: Pick<Job<FileReecritureCasJobData>, "data">,
 ): Promise<ResultatFileCas> {
-  if (!reecritureCasActive(process.env)) return { statut: "desactive", coutUsd: 0 };
+  if (!reecritureCasActive(process.env)) return { statut: "desactive", resultats: [], coutUsd: 0 };
   // Chargé UNIQUEMENT quand la file est allumée : éteinte, le passage ne touche ni Prisma ni Redis.
   const { lancerFileReecritureCas } = await import("./file-reecriture-cas-io");
   const resultat = await lancerFileReecritureCas();

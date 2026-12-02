@@ -46,6 +46,12 @@ import {
 
 export type ResultatDeclaration = { ok: true } | { ok: false; message: string };
 
+/**
+ * Un établissement fermé au registre : false = accepter et signaler dans l'alerte ; true = refuser.
+ * La saisie console (`creerPresentationAction`) ne passe jamais cette option : jamais bloquée.
+ */
+export const REFUSER_SI_FERME = false;
+
 export const MESSAGE_NEUTRE = "Cette déclaration n'a pas pu être enregistrée.";
 export const MESSAGE_DEJA = "Vous avez déjà déclaré cet établissement.";
 
@@ -161,8 +167,13 @@ export async function declarerEntreprise(
       recueAt: maintenant,
     },
     maintenant,
+    { refuserSiFerme: REFUSER_SI_FERME },
   );
-  if (!r.ok) return { ok: false, message: MESSAGE_NEUTRE };
+  if (!r.ok)
+    return {
+      ok: false,
+      message: r.etatRegistre === "fermee" ? r.message : MESSAGE_NEUTRE,
+    };
 
   // Art. 3.5 : si le déclarant était informé au premier rang, sa nouvelle déclaration consomme son délai.
   await consommerSiRedeclaration({
@@ -177,7 +188,7 @@ export async function declarerEntreprise(
     await alerterEntreprisePresentee({
       presentationId: r.id,
       denomination: d.denomination,
-      ville: null,
+      ville: villeAlerte(r.ville, r.etatRegistre),
       recueAt: maintenant,
       prenom: apporteur.prenom,
       nom: apporteur.nom,
@@ -188,6 +199,13 @@ export async function declarerEntreprise(
     // une panne inattendue : une déclaration déjà écrite ne doit pas échouer pour Telegram.
   }
   return { ok: true };
+}
+
+/** Ville pour l'alerte : null (« ville inconnue ») si le registre n'en donne pas ; signale un établissement fermé. */
+function villeAlerte(ville: string | null, etat: string): string | null {
+  const v = ville && ville.trim() ? ville.trim() : null;
+  if (etat !== "fermee") return v;
+  return `${v ?? "ville inconnue"} (établissement fermé au registre)`;
 }
 
 /** La console des entreprises présentées — même lien que l'e-mail interne. */
