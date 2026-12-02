@@ -27,6 +27,7 @@ const db = vi.hoisted(() => ({
   }>,
   jobIds: new Set<string>(),
   retraits: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
+  prises: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
   /** Appelé juste APRÈS une lecture des présentations : simule un autre processus qui écrit entre lecture et écriture. */
   apresLecture: null as null | ((where: Record<string, unknown>) => void),
   apresLectureRes: null as null | ((where: Record<string, unknown>) => void),
@@ -235,6 +236,11 @@ vi.mock("@/lib/prisma", () => {
       ),
     },
     client: { findMany: vi.fn(async () => []) },
+    priseEnChargeSociete: {
+      findMany: vi.fn(async (a: { where: { siren: string } }) =>
+        db.prises.filter((x) => x.siren === a.where.siren).map((x) => ({ ...x })),
+      ),
+    },
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => {
       const avant = {
         pres: db.pres.map((x) => ({ ...x })),
@@ -333,6 +339,7 @@ beforeEach(() => {
     "avenants",
     "alertes",
     "retraits",
+    "prises",
   ] as const)
     db[k].length = 0;
   db.jobIds.clear();
@@ -850,6 +857,79 @@ describe("commande signée pendant la réservation, sans rendez-vous", () => {
     );
     expect(m).not.toMatch(/sans nouvelle protection/);
     expect(m).toMatch(/n'a pas pu être enregistrée/);
+  });
+});
+
+describe("B1 · une déclaration reçue PENDANT une prise en charge Société n'est jamais validée par un devis", () => {
+  it("prise en charge 01/11, déclaration reçue 15/11, devis accepté 20/11 : aucune validation, aucune annonce, pas de « commission due »", async () => {
+    const recue = new Date("2026-11-15T09:00:00Z");
+    db.prises.push({
+      siren: "123456782",
+      siret: null,
+      enregistreeAt: new Date("2026-11-01T09:00:00Z"),
+      reserveeJusquAt: new Date("2027-01-01T00:00:00Z"),
+      protegeeJusquAt: null,
+      echueAt: null,
+      rendezVousPrisAt: null,
+    });
+    db.pres.push(pres({ recueAt: recue }));
+    db.res.push(reservation({ reserveeJusquAt: new Date("2027-01-14T00:00:00Z") }));
+    db.devis.push(unDevis({ acceptedAt: new Date("2026-11-20T09:00:00Z") }));
+    await passerReseauApporteurs(new Date("2026-11-22T09:00:00Z"));
+    expect(db.pres[0]).toMatchObject({ statut: "reservee", confirmeeAt: null });
+    expect(db.res[0]!.valideeAt).toBeNull();
+    expect(envoisDe("apporteur-attribution-confirmee")).toHaveLength(0);
+    expect(envoisDe("apporteur-commande-signee")).toHaveLength(0);
+    const alertes = db.alertes.filter((a) => a.jobId === "apporteur-commande-societe-premiere-D1");
+    expect(alertes).toHaveLength(1);
+    expect(db.alertes.some((a) => a.jobId === "apporteur-commande-en-reservation-D1")).toBe(false);
+    expect(alertes.map((a) => JSON.stringify(a.payload)).join("")).not.toMatch(
+      /commission est due/,
+    );
+    expect(alertes.map((a) => JSON.stringify(a.payload)).join("")).toMatch(/Pas disponible/);
+  });
+});
+
+describe("B2 · la déclaration née EN FILE (prise en charge Société à la réception) ne rapporte rien", () => {
+  // `creerPresentation` la crée `deja_connue`, sans ligne de réservation (testé dans
+  // la-saisie-console-n-antidate-jamais.spec.ts) : ces deux tests prouvent que les chemins d'argent
+  // ne la voient pas.
+  const priseEnCharge = () =>
+    db.prises.push({
+      siren: "123456782",
+      siret: null,
+      enregistreeAt: new Date("2026-11-01T09:00:00Z"),
+      reserveeJusquAt: new Date("2027-01-01T00:00:00Z"),
+      protegeeJusquAt: null,
+      echueAt: null,
+      rendezVousPrisAt: null,
+    });
+
+  it("(a) prise en charge 01/11, déclaration 15/11, devis signé 20/11, facture soldée : AUCUNE commission", async () => {
+    priseEnCharge();
+    db.pres.push(pres({ recueAt: new Date("2026-11-15T09:00:00Z"), statut: "deja_connue" }));
+    unPaiement(new Date("2026-11-20T09:00:00Z"));
+    db.devis.push(unDevis({ acceptedAt: new Date("2026-11-20T09:00:00Z") }));
+    const b1 = await passerFacturationApporteurs(new Date("2027-03-01T09:00:00Z"));
+    const b2 = await passerReseauApporteurs(new Date("2027-03-02T09:00:00Z"));
+    expect(b1.commissionsCreees + b2.commissionsCreees).toBe(0);
+    expect(db.commissions).toHaveLength(0);
+    expect(db.pres[0]!.statut).toBe("deja_connue");
+  });
+
+  it("(b) apporteur 2.6 déclarant pendant une prise en charge, sans contact, J+60 : jamais confirmée", async () => {
+    priseEnCharge();
+    db.pres.push(
+      pres({
+        recueAt: new Date("2026-11-15T09:00:00Z"),
+        statut: "deja_connue",
+        contactEnvoyeAt: null,
+        apporteur: apporteur({ signatureApporteur: { version: "2.6" } }),
+      }),
+    );
+    const b = await passerReseauApporteurs(new Date("2027-01-20T09:00:00Z"));
+    expect(b.confirmeesTacites).toBe(0);
+    expect(db.pres[0]).toMatchObject({ statut: "deja_connue", confirmeeAt: null });
   });
 });
 
