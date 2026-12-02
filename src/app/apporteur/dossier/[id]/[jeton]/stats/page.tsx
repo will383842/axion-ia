@@ -2,7 +2,7 @@
 //
 // `/apporteur/dossier/<id>/<jeton>/stats` : même lien personnel que l'espace. La page ne calcule
 // rien elle-même : `lireStatsEspace` assemble des chiffres DÉJÀ cloisonnés (aucun prix client,
-// aucune donnée d'un autre apporteur). Aucune mise en regard entre apporteurs, aucun objectif.
+// aucune donnée d'un autre apporteur). Aucune mise en regard entre apporteurs, aucune cible chiffrée.
 // Composant SERVEUR (aucun JavaScript envoyé au navigateur).
 //
 //   · interrupteur éteint, lien faux ou révoqué, dossier non signé, mode restreint → 404 neutre ;
@@ -19,7 +19,6 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
 import { periodeDepuis } from "@/features/apporteurs-reseau/stats-espace";
 
-import { BarresMois } from "../BarresMois";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
@@ -83,12 +82,81 @@ function Vignette({ libelle, valeur, fond }: { libelle: string; valeur: string; 
   );
 }
 
+function Graphique({
+  id,
+  titre,
+  mois,
+}: {
+  id: string;
+  titre: string;
+  mois: ReadonlyArray<{ cle: string; libelle: string; verseCents: number; declarees: number }>;
+}) {
+  const versements = id === "verse";
+  const max = versements
+    ? Math.max(0, ...mois.map((m) => m.verseCents))
+    : Math.max(0, ...mois.map((m) => m.declarees));
+  const valeur = (m: (typeof mois)[number]) => (versements ? m.verseCents : m.declarees);
+  const texte = (m: (typeof mois)[number]) =>
+    versements ? montant(m.verseCents) : `${m.declarees} déclarée${m.declarees > 1 ? "s" : ""}`;
+  const couleur = versements ? "bg-terracotta" : "bg-sage";
+
+  return (
+    <section className="mt-6" aria-labelledby={`graphique-${id}`}>
+      <h2 id={`graphique-${id}`} className="font-serif text-[22px] font-medium">
+        {titre}
+      </h2>
+      <ol className="grid h-48 auto-cols-fr grid-flow-col items-end gap-2">
+        {mois.map((m) => {
+          const n = valeur(m);
+          const hauteur = max ? Math.round((n / max) * 100) : 0;
+          return (
+            <li
+              key={m.cle}
+              className="flex h-full flex-col items-center justify-end"
+              title={`${m.libelle} : ${texte(m)}`}
+            >
+              {n === 0 ? (
+                <div className="bg-border h-1 w-full rounded-t-lg" aria-hidden="true" />
+              ) : (
+                <div
+                  className={`w-full rounded-t-lg ${couleur}`}
+                  style={{ height: `${hauteur}%` }}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="text-[12px]">{m.libelle}</span>
+              <span className="sr-only">{`${m.libelle} : ${texte(m)}`}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <table className="sr-only">
+        <caption>{titre}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Mois</th>
+            <th scope="col">{versements ? "Montant versé" : "Entreprises déclarées"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {mois.map((m) => (
+            <tr key={m.cle}>
+              <th scope="row">{m.libelle}</th>
+              <td>{texte(m)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 export default async function StatsPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<{ [cle: string]: string | string[] | undefined }>;
 }) {
   const { id, jeton } = await params;
   if (!mesCommissionsActive()) notFound();
@@ -172,29 +240,9 @@ export default async function StatsPage({
             />
           </section>
 
-          <section className="mt-6" aria-labelledby="graphique-verse">
-            <h2 id="graphique-verse" className="font-serif text-[22px] font-medium">
-              Commissions versées par mois
-            </h2>
-            <BarresMois
-              mois={vue.mois}
-              valeur="verseCents"
-              max={vue.maxVerseCents}
-              couleur="bg-terracotta"
-            />
-          </section>
+          <Graphique id="verse" titre="Commissions versées par mois" mois={vue.mois} />
 
-          <section className="mt-6" aria-labelledby="graphique-declarees">
-            <h2 id="graphique-declarees" className="font-serif text-[22px] font-medium">
-              Entreprises déclarées par mois
-            </h2>
-            <BarresMois
-              mois={vue.mois}
-              valeur="declarees"
-              max={vue.maxDeclarees}
-              couleur="bg-sage"
-            />
-          </section>
+          <Graphique id="declarees" titre="Entreprises déclarées par mois" mois={vue.mois} />
 
           <section className="mt-6" aria-labelledby="entonnoir">
             <h2 id="entonnoir" className="font-serif text-[22px] font-medium">
