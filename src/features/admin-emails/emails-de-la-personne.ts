@@ -49,6 +49,8 @@ export interface EmailDeLaFiche {
   /** Entité visée à l'envoi : ce à quoi la ligne est rattachée dans la console. */
   entityType?: string | null;
   entityId?: string | null;
+  /** jobId d'idempotence de l'envoi : le préfixe dit si l'e-mail est parti tout seul. */
+  jobId?: string | null;
 }
 
 /**
@@ -135,6 +137,7 @@ export async function lireEmailsAdressesA(
       error: true,
       entityType: true,
       entityId: true,
+      jobId: true,
       contenu: { select: { subject: true, attachmentNames: true } },
     },
   });
@@ -153,6 +156,7 @@ export async function lireEmailsAdressesA(
       error: l.error,
       entityType: l.entityType,
       entityId: l.entityId,
+      jobId: l.jobId,
     })),
     tronque,
   };

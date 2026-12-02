@@ -248,10 +248,12 @@ describe("lirePrisesEnChargeVivantes : filtre en base", () => {
     const a = vu[0]!;
     const w = a.where as Record<string, unknown>;
     expect(w.siren).toBe("123456782");
-    expect(w.termineeAt).toBeNull();
-    expect(w.OR).toEqual([
-      { echueAt: null },
-      { echueAt: { gt: new Date("2026-10-31T10:00:00Z") } },
+    // « À la date » : une ligne terminée APRÈS `maintenant` était vivante à cette date.
+    expect(w.AND).toEqual([
+      { OR: [{ termineeAt: null }, { termineeAt: { gt: maintenant } }] },
+      {
+        OR: [{ echueAt: null }, { echueAt: { gt: new Date("2026-10-31T10:00:00Z") } }],
+      },
     ]);
     expect(a.orderBy).toEqual([{ enregistreeAt: "asc" }, { id: "asc" }]);
   });

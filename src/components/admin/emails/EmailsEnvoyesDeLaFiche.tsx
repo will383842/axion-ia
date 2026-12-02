@@ -34,6 +34,7 @@ export function EmailsEnvoyesDeLaFiche({
   tronque = false,
   adresses,
   libelleGabarit,
+  estAutomatique,
   panne = false,
 }: {
   /** Titre du bloc, sans le compteur : « Historique des e-mails ». */
@@ -47,6 +48,8 @@ export function EmailsEnvoyesDeLaFiche({
   adresses?: readonly string[];
   /** Repli lisible quand la copie du journal manque (ex. « Lien espace »). */
   libelleGabarit?: (template: string) => string;
+  /** Dit si la ligne est partie toute seule (badge « automatique »). */
+  estAutomatique?: (jobId: string | null | undefined) => boolean;
   /** La lecture a échoué : on le dit, on ne fait pas croire à une boîte vide. */
   panne?: boolean;
 }): React.ReactElement {
@@ -114,6 +117,11 @@ export function EmailsEnvoyesDeLaFiche({
                     </td>
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
                       {e.objet ?? libelleGabarit?.(e.template) ?? e.template}
+                      {estAutomatique?.(e.jobId) ? (
+                        <span className="ml-[var(--space-admin-2)] rounded border border-[color:var(--color-admin-border)] px-1 text-[color:var(--color-admin-fg-muted)]">
+                          automatique
+                        </span>
+                      ) : null}
                       {e.objet ? (
                         <div className="text-[color:var(--color-admin-fg-muted)]">{e.template}</div>
                       ) : null}

@@ -28,6 +28,7 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
     const tardives = [
       "_regroupement_articles_choisir_formation_ia",
       "_team_members_page_apporteur",
+      "_g9_3_galerie_doublons_renommages",
     ];
     expect(
       dossiers.slice(dossiers.indexOf(NOM) + 1).filter((d) => !tardives.some((s) => d.endsWith(s))),

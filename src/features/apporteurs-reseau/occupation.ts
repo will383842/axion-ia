@@ -173,6 +173,8 @@ interface PriseEnChargeVue {
   echueAt: Date | null;
   /** Rendez-vous PRIS pendant la réservation, pas encore validé : il garde le droit vivant (art. 3.5). */
   rendezVousPrisAt: Date | null;
+  /** Fin de la protection sans prolongation (art. 3.4) : la ligne n'occupe plus RIEN à partir de là. */
+  termineeAt?: Date | null;
 }
 
 /**
@@ -192,12 +194,19 @@ export async function lirePrisesEnChargeVivantes(
     return await delegate.findMany({
       // Filtre en base : une ligne terminée, ou échue depuis plus de 32 jours (30 jours de repos
       // + marge), n'occupe plus rien ; sans ce filtre, `take` pouvait écarter une ligne vivante.
+      // « À la date » : la ligne terminée APRÈS `maintenant` était vivante à cette date (une déclaration
+      // reçue pendant la prise en charge reste postérieure à elle, même si le passage du soir l'a
+      // terminée depuis). `priseEnChargeOccupe` écarte celles terminées à `maintenant` ou avant.
       where: {
         siren,
-        termineeAt: null,
-        OR: [
-          { echueAt: null },
-          { echueAt: { gt: new Date(maintenant.getTime() - 32 * 86_400_000) } },
+        AND: [
+          { OR: [{ termineeAt: null }, { termineeAt: { gt: maintenant } }] },
+          {
+            OR: [
+              { echueAt: null },
+              { echueAt: { gt: new Date(maintenant.getTime() - 32 * 86_400_000) } },
+            ],
+          },
         ],
       },
       orderBy: [{ enregistreeAt: "asc" }, { id: "asc" }],
@@ -208,6 +217,7 @@ export async function lirePrisesEnChargeVivantes(
         protegeeJusquAt: true,
         echueAt: true,
         rendezVousPrisAt: true,
+        termineeAt: true,
       },
       take: 100,
     });
@@ -230,6 +240,9 @@ function priseEnChargeOccupe(
   // Une prise en charge enregistrée APRÈS la date évaluée n'existait pas : elle ne retient rien
   // (la déclaration reçue avant elle est antérieure, art. 3.5).
   if (l.enregistreeAt.getTime() > maintenant.getTime()) return false;
+  // Terminée à la date évaluée ou avant : elle ne retient plus rien (même borne que `enregistreeAt`,
+  // lue à la même date — un seul état « à la date », jamais l'état du jour).
+  if (l.termineeAt && l.termineeAt.getTime() <= maintenant.getTime()) return false;
   const meme =
     perimetre.entreprise ||
     perimetre.siret === null ||
