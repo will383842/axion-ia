@@ -33,6 +33,8 @@ import {
 } from "@/content/journee-ia-illustrations";
 import { FAQ_IMAGES } from "@/content/faq/faq-images";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
+import { getFormationsV2ByCategorie } from "@/content/formations/catalog-v2";
+import { getFormationImage, getFormationImageCredit } from "@/content/formations/catalog-v2-facts";
 
 /** Emplacement de rendu de l'image sur la page (pour que la page filtre son manifeste). */
 import { HOME_IMAGES } from "@/content/home/home-images";
@@ -119,8 +121,8 @@ const SECTOR_PAGE_IMAGES: readonly PageImagesManifest[] = CLIENT_SECTORS.map((s)
       src: "/illustrations/home-founder-william.avif",
       nameFr: `Williams — Fondateur Axion-IA, référent IA pour ${s.labelFr}`,
       nameEn: `Williams — Axion-IA founder, AI lead for ${s.labelFr}`,
-      altFr: `Portrait de Williams, fondateur d'Axion-IA. Avec son équipe, il accompagne ${s.fullFr} sur l'IA — audit, formation, implémentation, 1-to-1 et sites web augmentés, avec des cas d'usage métier chiffrés.`,
-      altEn: `Portrait of Williams, Axion-IA founder. With his team, he supports ${s.fullFr} on AI — audit, training, implementation, 1-to-1 and AI-augmented websites, with quantified business use cases.`,
+      altFr: `Portrait de Williams, fondateur d'Axion-IA. Il accompagne ${s.fullFr} sur l'IA — audit, formation, implémentation, 1-to-1 et sites web augmentés, avec des cas d'usage métier chiffrés.`,
+      altEn: `Portrait of Williams, Axion-IA founder. He supports ${s.fullFr} on AI — audit, training, implementation, 1-to-1 and AI-augmented websites, with quantified business use cases.`,
       width: 800,
       height: 1000,
       slot: "portrait",
@@ -209,23 +211,27 @@ const AUDIT_2026_12_PAGES: readonly PageImagesManifest[] = [
     images: [
       {
         src: "/illustrations/a-propos/valeurs.avif",
-        nameFr: "Les valeurs d'Axion-IA",
-        nameEn: "Axion-IA values",
+        // Photo Unsplash (cf. `about-photos.ts`) : droits au photographe → pas de CC BY.
+        origin: "unsplash" as const,
+        nameFr: "La précision opérationnelle d'Axion-IA",
+        nameEn: "Axion-IA's operational precision",
         altFr:
-          "Illustration des valeurs d'Axion-IA : clarté, preuve, indépendance et résultats mesurables.",
+          "Concepteur au travail, casque sur les oreilles, esquissant un schéma — la précision opérationnelle d'Axion-IA.",
         altEn:
-          "Illustration of Axion-IA values: clarity, proof, independence and measurable results.",
+          "A maker at work, headphones on, sketching a diagram — Axion-IA's operational precision.",
         width: 1200,
         height: 1200,
         slot: "inline",
       },
       {
         src: "/illustrations/a-propos/closing.avif",
-        nameFr: "Axion-IA — accompagner les PME vers l'IA",
-        nameEn: "Axion-IA — guiding SMEs towards AI",
+        origin: "unsplash" as const,
+        nameFr: "Un cabinet IA opérationnel en activité",
+        nameEn: "An operational AI consultancy at work",
         altFr:
-          "Illustration de clôture de la page À propos d'Axion-IA : accompagnement des PME vers l'IA.",
-        altEn: "Closing illustration of the Axion-IA About page: guiding SMEs towards AI.",
+          "Une équipe réunie autour d'ordinateurs portables dans un bureau lumineux — un cabinet IA opérationnel en activité.",
+        altEn:
+          "A team gathered around laptops in a bright office — an operational AI consultancy at work.",
         width: 1600,
         height: 900,
         slot: "banner",
@@ -251,35 +257,24 @@ const AUDIT_2026_12_PAGES: readonly PageImagesManifest[] = [
     })),
   },
   {
-    path: "/implementation/par-fonction",
-    images: [
-      {
-        src: "/illustrations/home-bandeau-team.avif",
-        nameFr: "Équipe Axion-IA — implémentation IA par fonction",
-        nameEn: "Axion-IA team — AI implementation by business function",
-        altFr:
-          "Équipe Axion-IA au travail sur l'implémentation d'agents et d'automatisations IA par fonction de l'entreprise.",
-        altEn:
-          "Axion-IA team working on AI agent and automation implementation by business function.",
-        width: 1961,
-        height: 802,
-        representativeOfPage: true,
-      },
-    ],
-  },
-  {
     path: "/formations/secteurs",
-    images: CLIENT_SECTORS.map((s, i) => ({
-      src: `/illustrations/secteurs/${s.slug}.avif`,
-      origin: "unsplash" as const,
-      nameFr: `Formation IA — ${s.labelFr}`,
-      nameEn: `AI training — ${s.labelFr}`,
-      altFr: `Formation IA pour ${s.fullFr} — Axion-IA.`,
-      altEn: `AI training for ${s.fullFr} — Axion-IA.`,
-      width: 1600,
-      height: 1000,
-      ...(i === 0 ? { representativeOfPage: true } : {}),
-    })),
+    // Cartes réellement rendues (FormationCategorieListing > FormationFormatCard) :
+    // même source que le rendu (getFormationImage / getFormationImageCredit).
+    images: getFormationsV2ByCategorie("secteur").map((f, i) => {
+      const img = getFormationImage(f);
+      return {
+        src: img.src,
+        ...(getFormationImageCredit(f) ? { origin: "unsplash" as const } : {}),
+        nameFr: f.titreFr,
+        nameEn: f.titreFr,
+        altFr: img.altFr,
+        altEn: img.altFr,
+        width: 1280,
+        height: 800,
+        slot: "grid" as const,
+        ...(i === 0 ? { representativeOfPage: true } : {}),
+      };
+    }),
   },
 ];
 

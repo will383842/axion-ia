@@ -1286,7 +1286,7 @@ function buildComparaisonsSitemap(now: Date): MetadataRoute.Sitemap {
 // Anti-doorway HCU : chaque page porte du contenu pain-matrix UNIQUE par combo
 // (hand-authored 50/50), pas un gabarit ville-swap. `lastModified = BUILD/EDITORIAL`
 // (contenu éditorial stable). Priorité hub 0.8 > pilier 0.7 > croisée 0.6.
-function buildSecteursSitemap(now: Date): MetadataRoute.Sitemap {
+function buildSecteursSitemap(_now: Date): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
   const push = (path: string, priority: number) => {
     for (const locale of effectiveLocales) {
@@ -1294,7 +1294,8 @@ function buildSecteursSitemap(now: Date): MetadataRoute.Sitemap {
       const url = `${SITE_URL}/${locale}${path}`;
       entries.push({
         url,
-        lastModified: now,
+        // Même clé que la date affichée par la page : `dateRoute(path)`.
+        lastModified: new Date(dateRoute(path)),
         changeFrequency: "monthly",
         priority,
         alternates: { languages: { fr: frUrl, "x-default": frUrl } },

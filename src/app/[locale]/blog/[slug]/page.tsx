@@ -5,10 +5,11 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { altImagePourLocale } from "@/lib/image-alt-fr";
-import { extraireFaqDuCorps } from "@/server/content-gen/shared/faq-from-body";
+import { extraireFaqDuCorps, faqDejaDansLeCorps } from "@/server/content-gen/shared/faq-from-body";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
@@ -582,12 +583,23 @@ export default async function BlogArticle({ params }: Props) {
   // houilles-pme, 3-quick-wins) : on émet le FAQPage de ce que la page montre déjà.
   // Aucune question inventée ; rien n'est émis si `faqJson` fournit déjà la FAQ
   // (ArticleFaq émet alors le sien : pas de doublon).
+  // `faqJson` qui répète la FAQ du corps : on ne l'affiche pas une seconde fois
+  // (ArticleFaq) ; le FAQPage est alors émis depuis le corps, une seule fois.
+  const faqDoublonDuCorps = faqDejaDansLeCorps(view.faqItems, dbBodyHtml);
+  const faqItemsAffiches = faqDoublonDuCorps ? [] : view.faqItems;
   const faqCorpsJsonLd =
-    view.faqItems.length === 0 && dbBodyHtml
+    (view.faqItems.length === 0 || faqDoublonDuCorps) && dbBodyHtml
       ? (() => {
           const items = extraireFaqDuCorps(dbBodyHtml);
           return items.length > 0
-            ? buildFaqJsonLd({ items, dateModified: view.updatedAt ?? view.publishedAt })
+            ? buildFaqJsonLd({
+                items,
+                dateModified: view.updatedAt ?? view.publishedAt,
+                // Auteur = fondateur (E-E-A-T), jamais la persona éditoriale par défaut.
+                authorId: FOUNDER_PERSON_ID,
+                // Le corps n'a pas les attributs data-faq-q / data-faq-a.
+                speakable: false,
+              })
             : null;
         })()
       : null;
@@ -600,7 +612,11 @@ export default async function BlogArticle({ params }: Props) {
     return (
       <ArticleGabarit
         gabarit={gabaritPourType(type, dbBodyHtml ?? view.body)}
-        view={view}
+        view={{
+          ...view,
+          featuredImageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
+          faqItems: faqItemsAffiches,
+        }}
         locale={loc}
         html={dbBodyHtml}
         blocs={blocks}
@@ -628,7 +644,11 @@ export default async function BlogArticle({ params }: Props) {
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
         }))}
         themeEncart={themeEncart}
-        jsonLd={personJsonLd ? [articleJsonLd, personJsonLd] : [articleJsonLd]}
+        jsonLd={[
+          articleJsonLd,
+          ...(personJsonLd ? [personJsonLd] : []),
+          ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : []),
+        ]}
       />
     );
   }
@@ -833,7 +853,7 @@ export default async function BlogArticle({ params }: Props) {
           (Article.faqJson) était déjà écrite par les generators mais jamais
           rendue. Accordéon natif (0 JS), Speakable via data-faq-q/data-faq-a. */}
           <ArticleFaq
-            items={view.faqItems}
+            items={faqItemsAffiches}
             locale={loc}
             dateModified={view.updatedAt ?? view.publishedAt}
           />

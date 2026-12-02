@@ -31,10 +31,10 @@ export function extraireFaqDuCorps(html: string | null | undefined): ReadonlyArr
   if (!html) return [];
   const m = TITRE_FAQ_RE.exec(html);
   if (!m) return [];
-  const niveau = m[1];
   let reste = html.slice(m.index + m[0].length);
-  // Fin de section : prochain titre de niveau ≤ celui du titre FAQ.
-  const fin = new RegExp(`<h[2-${niveau}]\\b`, "i").exec(reste);
+  // Fin de section : prochain <h2>. Pour une FAQ en h3, les questions sont elles-mêmes
+  // des h3 : borner sur `<h[2-3]` coupait la section à la première question.
+  const fin = /<h2\b/i.exec(reste);
   if (fin) reste = reste.slice(0, fin.index);
 
   // Découpe sur les titres de question (h3/h4) ou un <p><strong>Question ?</strong></p>.
@@ -55,4 +55,27 @@ export function extraireFaqDuCorps(html: string | null | undefined): ReadonlyArr
     if (question.endsWith("?") && answer.length >= 20) out.push({ question, answer });
   });
   return out;
+}
+
+const norm = (q: string): string =>
+  q
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+/**
+ * Vrai si la FAQ de `faqJson` est déjà visible dans le corps (mêmes questions) :
+ * la rendre aussi via `ArticleFaq` l'afficherait deux fois à l'écran.
+ */
+export function faqDejaDansLeCorps(
+  items: ReadonlyArray<FaqItem>,
+  html: string | null | undefined,
+): boolean {
+  if (items.length === 0) return false;
+  const corps = new Set(extraireFaqDuCorps(html).map((i) => norm(i.question)));
+  if (corps.size === 0) return false;
+  const communes = items.filter((i) => corps.has(norm(i.question))).length;
+  return communes * 2 >= items.length;
 }

@@ -217,7 +217,7 @@ export default async function SecteurPilier({ params }: Props) {
     <>
       <Container className="border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
-        <DateMiseAJour iso={dateRoute("/secteurs")} locale={locale} />
+        <DateMiseAJour iso={dateRoute(`/secteurs/${sector.slug}`)} locale={locale} />
       </Container>
 
       {/* HÉRO illustré — emblème sectoriel à droite du h1 */}

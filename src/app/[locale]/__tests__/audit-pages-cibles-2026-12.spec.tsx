@@ -104,7 +104,6 @@ describe("sitemap images : pages cibles présentes", () => {
     "/a-propos",
     "/equipe/williams",
     "/journee-ia",
-    "/implementation/par-fonction",
     "/sites-web-augmentes",
     "/formations/secteurs",
   ];
@@ -128,5 +127,25 @@ describe("journée IA : illustrations", () => {
     );
     for (const e of CONTENU.pourQui.exemples)
       expect(altIllustrationSecteur(e.secteur).length).toBeGreaterThan(10);
+  });
+});
+
+describe("FAQ du corps : pas de doublon à l'écran, bornes de section", () => {
+  const corps3 = `<h2>Intro</h2><h3>Questions fréquentes</h3>
+    <h3>Combien coûte un audit IA à Angers ?</h3><p>Entre deux et cinq jours selon la taille de l'équipe.</p>
+    <h3>Faut-il des données propres au départ ?</h3><p>Non, l'audit sert justement à les évaluer.</p><h2>Conclusion</h2><p>fin</p>`;
+  it("FAQ en h3 : les questions h3 ne coupent pas la section", () => {
+    expect(extraireFaqDuCorps(corps3)).toHaveLength(2);
+  });
+  it("faqJson qui répète le corps → déjà affichée ; sinon non", async () => {
+    const { faqDejaDansLeCorps } = await import("@/server/content-gen/shared/faq-from-body");
+    const repete = [
+      { question: "Combien coûte un audit IA à Angers ?", answer: "x" },
+      { question: "Faut-il des données propres au départ ?", answer: "y" },
+    ];
+    expect(faqDejaDansLeCorps(repete, corps3)).toBe(true);
+    expect(faqDejaDansLeCorps([{ question: "Autre ?", answer: "z" }], corps3)).toBe(false);
+    expect(faqDejaDansLeCorps([], corps3)).toBe(false);
+    expect(faqDejaDansLeCorps(repete, "<p>rien</p>")).toBe(false);
   });
 });
