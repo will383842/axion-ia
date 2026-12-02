@@ -78,6 +78,8 @@ describe("chiffrement : empreintes de comptage (HMAC)", () => {
   it("LÈVE en production sans clé (jamais une empreinte avec la clé de développement)", () => {
     vi.stubEnv("PII_ENCRYPTION_KEY", "");
     vi.stubEnv("NODE_ENV", "production");
-    expect(() => empreinteTour(LIBELLE_CLE_PERSONNE, "x")).toThrow("PII_ENCRYPTION_KEY");
+    expect(() => empreinteTour(LIBELLE_CLE_PERSONNE, "x")).toThrow(
+      /Clé de chiffrement PII manquante/,
+    );
   });
 });
