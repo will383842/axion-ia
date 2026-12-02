@@ -206,9 +206,9 @@ describe("porte de qualité · villes indexées et cliquet", () => {
     }
   });
 
-  it("cliquet par nombre : jamais plus de 29 sans fiche, plus la seule ville du siège", () => {
+  it("cliquet par nombre : jamais plus de 12 sans fiche, plus la seule ville du siège", () => {
     expect(VILLES_HORS_MAILLAGE.size).toBe(1);
-    expect(VILLES_INDEXEES_SANS_FICHE.length).toBeLessThanOrEqual(29);
+    expect(VILLES_INDEXEES_SANS_FICHE.length).toBeLessThanOrEqual(12);
     const sansFiche = VILLES_INDEXEES_SLUGS.filter((s) => !FICHES_LOCALES[s]);
     expect(sansFiche.sort()).toEqual(
       [...VILLES_INDEXEES_SANS_FICHE, ...VILLES_HORS_MAILLAGE].sort(),
