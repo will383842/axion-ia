@@ -175,29 +175,42 @@ function DemandePieces({
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();
   const [dejaLe, setDejaLe] = useState<string | null>(null);
-  // Texte principal réécrit (null = texte d'origine) ; appliqué à l'aperçu ET à l'envoi.
+  // Mot personnel et texte réécrit (null = texte d'origine) : appliqués à l'aperçu ET à l'envoi.
+  const [mot, setMot] = useState("");
   const [texte, setTexte] = useState<string | null>(null);
-  const actualiser = (t: string | null) =>
+  const fermer = () => {
+    setEmail(null);
+    setTexte(null);
+  };
+  const preparer = () =>
     demarrer(async () => {
       setRetour(null);
-      const r = await apercuDemandePiecesAction({ apporteurId, texte: t });
+      const r = await apercuDemandePiecesAction({ apporteurId, note: mot });
       if (r.ok) {
-        setTexte(t);
+        setTexte(null);
         setEmail(r.email);
         setDejaLe(r.dejaEnvoyeLe ?? null);
       } else setRetour(r);
     });
-  const preparer = () => actualiser(null);
+  const actualiser = (t: string | null) =>
+    demarrer(async () => {
+      setRetour(null);
+      const r = await apercuDemandePiecesAction({ apporteurId, note: mot, texte: t });
+      if (r.ok) {
+        setTexte(t);
+        setEmail(r.email);
+      } else setRetour(r);
+    });
   const envoyer = () =>
     demarrer(async () => {
       const r = await envoyerDemandePiecesAction({
         apporteurId,
         confirmerRenvoi: dejaLe !== null,
+        note: mot,
         texte,
       });
       if (r.ok) {
-        setEmail(null);
-        setTexte(null);
+        fermer();
         onReussite(r.message);
       } else setRetour(r);
     });
@@ -232,10 +245,29 @@ function DemandePieces({
             </p>
           ) : null}
           {!email ? (
-            <div>
-              <button type="button" className="admin-button" disabled={enCours} onClick={preparer}>
-                Demander les pièces
-              </button>
+            <div className="flex flex-col gap-[var(--space-admin-2)]">
+              <label className="flex flex-col gap-[var(--space-admin-1)]">
+                <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                  Mot personnel (facultatif ; ajouté dans l&apos;e-mail)
+                </span>
+                <textarea
+                  className="admin-textarea min-h-[70px]"
+                  value={mot}
+                  maxLength={1000}
+                  onChange={(e) => setMot(e.target.value)}
+                  disabled={enCours}
+                />
+              </label>
+              <div>
+                <button
+                  type="button"
+                  className="admin-button"
+                  disabled={enCours}
+                  onClick={preparer}
+                >
+                  {demande.dejaEnvoyee ? "Renvoyer la demande" : "Demander les pièces"}
+                </button>
+              </div>
             </div>
           ) : (
             <ApercuEmail
@@ -245,10 +277,7 @@ function DemandePieces({
               onEnvoyer={envoyer}
               texte={texte}
               onActualiserTexte={actualiser}
-              onAnnuler={() => {
-                setEmail(null);
-                setTexte(null);
-              }}
+              onAnnuler={fermer}
             />
           )}
         </>

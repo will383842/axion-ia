@@ -60,7 +60,7 @@ describe("DecisionDossier : registre indisponible", () => {
     expect(envoyer).toBeDisabled();
     await u.click(
       screen.getByRole("checkbox", {
-        name: "J'ai vérifié sur le Kbis : SIREN, activité, code NAF",
+        name: "J'ai vérifié sur le Kbis : SIREN identique au contrat, entreprise en activité (non radiée), Kbis de moins de 3 mois, code NAF",
       }),
     );
     expect(envoyer).toBeEnabled();

@@ -27,7 +27,7 @@ const CAS: Array<[string, Record<string, unknown>]> = [
       dossierUrl: URL_DOSSIER,
       piecesARenvoyer: [
         "Pièce d'identité : illisible",
-        "Extrait d'immatriculation (Kbis ou extrait RNE) de moins de 3 mois : votre entreprise n'apparaît pas encore dans le registre public.",
+        "Extrait d'immatriculation (Kbis ou extrait RNE) de moins de 3 mois : le registre public n'a pas pu confirmer votre entreprise.",
       ],
     },
   ],

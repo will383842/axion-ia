@@ -123,7 +123,11 @@ describe("07/10 (ordre de Will) : aucune contresignature sans SIREN valide et AC
     h.lireDossier.mockResolvedValue(dossier({ siren }));
     const r = await preparerDecision(ID, "contresigner", null);
     expect(r).toMatchObject({ ok: false });
-    expect((r as { message: string }).message).toContain(`SIREN à vérifier : ${motif}`);
+    expect((r as { message: string }).message).toContain(
+      motif === "absent ou invalide"
+        ? "SIRET invalide : à compléter"
+        : `SIREN à vérifier : ${motif}`,
+    );
     expect(h.registre).not.toHaveBeenCalled();
   });
 

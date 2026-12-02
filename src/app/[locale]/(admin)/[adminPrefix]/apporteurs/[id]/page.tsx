@@ -39,7 +39,10 @@ import {
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { lireSoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
-import { preparerDemandePieces } from "@/features/apporteurs-reseau/verification";
+import {
+  preparerDemandePieces,
+  registreToujoursMuet,
+} from "@/features/apporteurs-reseau/verification";
 import {
   lireSuiviDemandePieces,
   lireSuiviEnvoiContrat,
@@ -199,7 +202,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const suivi = await lireSuiviEnvoiContrat(d.id);
   // « Demander les pièces » : dossier signé à vérifier seulement (liste lue côté serveur).
   const demandePieces: DemandePiecesAffichee | undefined =
-    aVerifier && peutOuvrirDossierApporteur(acces.role)
+    aVerifier && peutEngager(acces.role, "contresigner")
       ? await (async () => {
           const prep = await preparerDemandePieces(d.id).catch(() => null);
           const dernier = await lireSuiviDemandePieces(d.id).catch(() => null);
@@ -259,7 +262,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               apporteurId={d.id}
               blocageContresignature={blocageKbis({
                 pieces: d.pieces,
-                registreIndisponible: CLE_REGISTRE_INDISPONIBLE in d.declarations,
+                // Marqueur posé ET registre toujours muet : sinon le serveur tranche.
+                registreIndisponible:
+                  CLE_REGISTRE_INDISPONIBLE in d.declarations &&
+                  (await registreToujoursMuet(d.siren, siret)),
               })}
             />
           </AdminCard>
