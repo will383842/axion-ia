@@ -29,6 +29,7 @@
 import { createHash, createHmac } from "node:crypto";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
+import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
 import { ipVisiteurOuNull } from "@/lib/client-ip-core";
@@ -60,9 +61,9 @@ const non422 = () => json({ erreur: "schema" }, 422);
 
 const sha256 = (t: string) => createHash("sha256").update(t, "utf8").digest("hex");
 
-/** HMAC du SHA-256 du contenu, clé dérivée de PII_ENCRYPTION_KEY (déjà exigée pour chiffrer). */
+/** HMAC du SHA-256 du contenu, clé dérivée de PII_EMPREINTE_SECRET (repli : PII_ENCRYPTION_KEY). */
 export function empreinteServeur(shaHex: string): string {
-  const hex = process.env["PII_ENCRYPTION_KEY"];
+  const hex = secretEmpreinte();
   if (!hex || !/^[0-9a-fA-F]{64}$/.test(hex)) throw new Error("cle_absente");
   const sousCle = createHmac("sha256", Buffer.from(hex, "hex"))
     .update("audit-terrain/empreinte/v1")

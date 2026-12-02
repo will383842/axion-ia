@@ -17,6 +17,7 @@
 import { createHmac } from "node:crypto";
 
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
+import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 
 export type ChampChiffre = "nom" | "email" | "telephone";
 
@@ -59,8 +60,7 @@ const CLE_DE_DEVELOPPEMENT = "axion-ia-dev-only-do-not-use-in-prod";
  * développement serait incompatible avec toutes les lignes existantes).
  */
 export function empreinteTour(libelle: string, valeur: string): string {
-  const configuree = process.env["PII_ENCRYPTION_KEY"]?.trim();
-  const cle = configuree && configuree.length > 0 ? configuree : CLE_DE_DEVELOPPEMENT;
+  const cle = secretEmpreinte() ?? CLE_DE_DEVELOPPEMENT;
   if (cle === CLE_DE_DEVELOPPEMENT && process.env["NODE_ENV"] === "production") {
     throw new Error("PII_ENCRYPTION_KEY manquant en production (clés de comptage du Tour).");
   }

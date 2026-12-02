@@ -14,6 +14,7 @@ import { createHash, createHmac } from "node:crypto";
 import * as Sentry from "@sentry/nextjs";
 import type { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
+import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 import type { DemandeGuideReseau } from "./contrat";
 
 export const PLAFOND_ORIGINES = 50;
@@ -34,7 +35,7 @@ export class CleHmacManquanteError extends Error {
 }
 
 /**
- * HMAC du jeton de commentaire. La clé est `PII_ENCRYPTION_KEY` TELLE QUELLE (aucune dérivation) ;
+ * HMAC du jeton de commentaire. La clé est le secret d'empreinte (`PII_EMPREINTE_SECRET`, repli `PII_ENCRYPTION_KEY`) TEL QUEL (aucune dérivation) ;
  * la séparation de domaine est portée par le MESSAGE signé (préfixe `DOMAINE_COMMENTAIRE`).
  */
 export function hmacCommentaireRef(ref: string): string {
@@ -47,8 +48,7 @@ export function hmacConversationRef(ref: string): string {
 }
 
 function hmacAvecDomaine(domaine: string, ref: string): string {
-  const configuree = process.env.PII_ENCRYPTION_KEY?.trim();
-  const cle = configuree && configuree.length > 0 ? configuree : CLE_DEV;
+  const cle = secretEmpreinte() ?? CLE_DEV;
   if (cle === CLE_DEV && process.env.NODE_ENV === "production") {
     throw new CleHmacManquanteError();
   }

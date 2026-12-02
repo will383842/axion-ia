@@ -37,6 +37,8 @@
 
 import { createHmac } from "node:crypto";
 
+import { secretEmpreinte } from "./empreinte-secret";
+
 /** Sépare l'usage « index e-mail » de tout autre usage de la clé racine. */
 const DOMAIN = "submission-email-index-v1";
 
@@ -70,12 +72,12 @@ export function hashEmailForLookup(email: string | null | undefined): string | n
   // n'est pas nullish. Avec `??`, elle aurait servi de clé HMAC telle quelle,
   // produisant des empreintes incompatibles avec toutes les lignes existantes,
   // et le garde-fou de production ci-dessous ne se serait jamais déclenché.
-  const configuree = process.env.PII_ENCRYPTION_KEY?.trim();
-  const key = configuree && configuree.length > 0 ? configuree : DEFAULT_DEV_KEY;
+  const configuree = secretEmpreinte();
+  const key = configuree ?? DEFAULT_DEV_KEY;
   if (key === DEFAULT_DEV_KEY && process.env.NODE_ENV === "production") {
     // Fail-loud : un index calculé avec la clé de développement serait
     // silencieusement incompatible avec les lignes existantes.
-    throw new Error("PII_ENCRYPTION_KEY manquant en production (index e-mail RGPD).");
+    throw new Error("PII_EMPREINTE_SECRET / PII_ENCRYPTION_KEY manquant en production (index e-mail RGPD).");
   }
 
   return createHmac("sha256", key).update(`${DOMAIN}:${normalized}`).digest("hex");
