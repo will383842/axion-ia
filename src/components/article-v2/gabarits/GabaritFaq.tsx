@@ -11,6 +11,7 @@
  * Sans question : mise en page Analyse. Aucun thème : le générateur n'en fournit pas, donc une
  * seule liste. Aucun prix. Composant serveur, zéro JavaScript.
  */
+import { slugAuteurArticle } from "@/lib/blog/auteur-article";
 import "@/styles/article-v2/faq.css";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -204,7 +205,7 @@ export function GabaritFaq(p: ArticleGabaritProps) {
           />
           <AuthorByline
             authorName={view.author}
-            authorSlug={view.author.toLowerCase()}
+            authorSlug={slugAuteurArticle(view.author)}
             {...(p.bylineManon
               ? { authorAvatarUrl: p.bylineManon.avatarUrl, authorBio: p.bylineManon.bio }
               : {})}

@@ -7,6 +7,12 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
+import { altImagePourLocale } from "@/lib/image-alt-fr";
+import {
+  extraireFaqDuCorps,
+  faqDejaDansLeCorps,
+  questionsAbsentesDuCorps,
+} from "@/server/content-gen/shared/faq-from-body";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
@@ -26,6 +32,7 @@ import { getAllBlogSlugs } from "@/content/transversal";
 import {
   buildProductMetadata,
   buildArticleJsonLd,
+  buildFaqJsonLd,
   ensureArticleMetaDescription,
   SITE_URL,
 } from "@/lib/seo";
@@ -77,7 +84,9 @@ import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pric
 // VIS-09 — articles DB (content-gen, auteur Manon) émis via la factory
 // BlogPosting (type correct + author @id résolu + AI Act + image hero).
 import { buildBlogPostingEquipeJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd, getManonByline } from "@/lib/seo/manon-person";
+import { FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
+import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
+import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 
 // Sprint 8 V2 : ISR Next 16 — la route est pré-rendue au build pour les slugs
@@ -213,7 +222,7 @@ function deriveTldr(excerpt: string | null | undefined, body: string): string | 
 function splitTitleEm(title: string): { lead: string; em: string } {
   const colonFr = title.indexOf(" : ");
   if (colonFr > 0) {
-    return { lead: title.slice(0, colonFr + 1), em: title.slice(colonFr + 3) };
+    return { lead: `${title.slice(0, colonFr)} :`, em: title.slice(colonFr + 3) };
   }
   const colonEn = title.indexOf(": ");
   if (colonEn > 0) {
@@ -385,8 +394,10 @@ export default async function BlogArticle({ params }: Props) {
   // sur ~tous les articles générés. La vraie page persona vit sous /equipe/<slug>
   // (DB-driven, buildPersonManonJsonLd), cohérent avec AuthorByline JSON-LD.
   // Les articles FS legacy (auteurs humains, ex. "will") gardent /blog/auteur/<slug>.
-  const authorSlug = view.author.toLowerCase();
-  const authorHref = isDbHtml ? `/equipe/${authorSlug}` : `/blog/auteur/${authorSlug}`;
+  // 02/12/2026 — décision de Williams : les articles générés sont signés par lui (plus par
+  // la persona). La signature renvoie à sa fiche `/equipe/williams`.
+  const authorSlug = slugAuteurArticle(view.author);
+  const authorHref = isDbHtml ? AUTEUR_ARTICLE.chemin : `/blog/auteur/${authorSlug}`;
   // Audit B (2026-11-26) — un seul bloc « Sources » : la section du corps tombe quand
   // les citations en base alimentent « Sources & méthodologie ». Avant `buildToc`,
   // pour que le H2 parasite quitte aussi le sommaire.
@@ -463,10 +474,19 @@ export default async function BlogArticle({ params }: Props) {
         updatedAt: view.updatedAt ?? view.publishedAt,
         urlSegment: "blog",
         wordCount,
+        // Auteur : Williams Jullin (Person, URL de sa fiche, sameAs LinkedIn), plus la persona.
+        auteur: auteurArticleJsonLd(),
         ...(heroImageAbs
           ? {
               imageUrl: heroImageAbs,
-              imageAlt: view.featuredImageAlt ?? view.title,
+              imageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
+              // Audit 2026-12 — crédit + licence Unsplash (CGU §6) quand la photo en vient.
+              ...(view.photographerName
+                ? {
+                    imageCreditText: `Photo : ${view.photographerName} / Unsplash`,
+                    imageLicenseUrl: "https://unsplash.com/license",
+                  }
+                : {}),
               ...(view.featuredImageWidth && view.featuredImageHeight
                 ? { imageWidth: view.featuredImageWidth, imageHeight: view.featuredImageHeight }
                 : {}),
@@ -504,13 +524,8 @@ export default async function BlogArticle({ params }: Props) {
         }),
       };
 
-  // VIS-05/09 — Person Manon co-émis pour les articles DB (résout l'author @id
-  // de la factory). FS legacy = auteur humain → pas de nœud Manon.
-  const personJsonLd = isDbHtml ? await getManonPersonJsonLd() : null;
-  // Chantier templates 2026-06-21 — byline enrichie pour Manon (articles DB) :
-  // photo + rôle + LinkedIn lus depuis AuthorProfile. emitJsonLd={false} côté
-  // byline pour ne pas dupliquer le Person riche (personJsonLd ci-dessus).
-  const manonByline = isDbHtml ? await getManonByline() : null;
+  // 02/12/2026 — plus de nœud Person de la persona ni de byline persona : l'auteur est émis en
+  // ligne dans le BlogPosting (`auteur`) et la signature visible est celle de Williams Jullin.
 
   // Breadcrumb : inclut le niveau catégorie quand il est connu (maillage
   // article → hub catégorie, hiérarchie alignée — audit nav 2026-06-24).
@@ -568,6 +583,36 @@ export default async function BlogArticle({ params }: Props) {
       ? `/implantations/${anchorVille.region}/${anchorVille.slug}`
       : null;
 
+  // Audit 2026-12 — FAQ affichée dans le corps mais absente de `faqJson` (angers,
+  // houilles-pme, 3-quick-wins) : on émet le FAQPage de ce que la page montre déjà.
+  // Aucune question inventée ; rien n'est émis si `faqJson` fournit déjà la FAQ
+  // (ArticleFaq émet alors le sien : pas de doublon).
+  // `faqJson` qui répète la FAQ du corps : on ne l'affiche pas une seconde fois
+  // (ArticleFaq) ; le FAQPage est alors émis depuis le corps, une seule fois.
+  const faqDoublonDuCorps = faqDejaDansLeCorps(view.faqItems, dbBodyHtml);
+  // Seules les questions absentes du corps restent affichées ; si toutes y sont, rien.
+  const faqItemsAffiches = faqDoublonDuCorps
+    ? questionsAbsentesDuCorps(view.faqItems, dbBodyHtml)
+    : view.faqItems;
+  const faqCorpsJsonLd =
+    // Une seule FAQPage : celle d'ArticleFaq dès qu'il affiche des questions.
+    (view.faqItems.length === 0 || (faqDoublonDuCorps && faqItemsAffiches.length === 0)) &&
+    dbBodyHtml
+      ? (() => {
+          const items = extraireFaqDuCorps(dbBodyHtml);
+          return items.length > 0
+            ? buildFaqJsonLd({
+                items,
+                dateModified: view.updatedAt ?? view.publishedAt,
+                // Auteur = fondateur (E-E-A-T), jamais la persona éditoriale par défaut.
+                authorId: FOUNDER_PERSON_ID,
+                // Le corps n'a pas les attributs data-faq-q / data-faq-a.
+                speakable: false,
+              })
+            : null;
+        })()
+      : null;
+
   // Gabarits d'articles (PR S1) — interrupteur BLOG_GABARITS_V2 : éteint, ce bloc
   // n'est jamais exécuté (aucune requête ; les modules V2, sans effet de bord, restent importés) et le JSX
   // ci-dessous reste celui d'avant, à l'octet près.
@@ -576,7 +621,11 @@ export default async function BlogArticle({ params }: Props) {
     return (
       <ArticleGabarit
         gabarit={gabaritPourType(type, dbBodyHtml ?? view.body)}
-        view={view}
+        view={{
+          ...view,
+          faqItems: faqItemsAffiches,
+          featuredImageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
+        }}
         locale={loc}
         html={dbBodyHtml}
         blocs={blocks}
@@ -587,7 +636,7 @@ export default async function BlogArticle({ params }: Props) {
         tldr={tldrText}
         filAriane={breadcrumbItems}
         auteurHref={authorHref}
-        bylineManon={manonByline}
+        bylineManon={null}
         emettreJsonLdAuteur={!isDbHtml}
         sourcesVerifiees={sourcesVerifiees}
         villeAncree={
@@ -604,7 +653,7 @@ export default async function BlogArticle({ params }: Props) {
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
         }))}
         themeEncart={themeEncart}
-        jsonLd={personJsonLd ? [articleJsonLd, personJsonLd] : [articleJsonLd]}
+        jsonLd={[articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])]}
       />
     );
   }
@@ -641,7 +690,7 @@ export default async function BlogArticle({ params }: Props) {
               <div className="border-border/60 shadow-card relative aspect-[16/10] w-full overflow-hidden rounded-2xl border">
                 <Image
                   src={view.featuredImage}
-                  alt={view.featuredImageAlt ?? view.title}
+                  alt={altImagePourLocale(view.featuredImageAlt, view.title, loc)}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 45vw"
@@ -785,9 +834,13 @@ export default async function BlogArticle({ params }: Props) {
             <Container className="max-w-[52rem]">
               <AuthorByline
                 authorName={view.author}
-                authorSlug={view.author.toLowerCase()}
-                {...(manonByline
-                  ? { authorAvatarUrl: manonByline.avatarUrl, authorBio: manonByline.bio }
+                authorSlug={authorSlug}
+                {...(isDbHtml
+                  ? {
+                      authorLinkedinUrl: FOUNDER.linkedin,
+                      authorAvatarUrl: WILLIAMS_PHOTO,
+                      authorBio: loc === "fr" ? FOUNDER.jobTitleFr : FOUNDER.jobTitleEn,
+                    }
                   : {})}
                 publishedAt={view.publishedAt ? new Date(view.publishedAt) : null}
                 emitJsonLd={!isDbHtml}
@@ -809,7 +862,7 @@ export default async function BlogArticle({ params }: Props) {
           (Article.faqJson) était déjà écrite par les generators mais jamais
           rendue. Accordéon natif (0 JS), Speakable via data-faq-q/data-faq-a. */}
           <ArticleFaq
-            items={view.faqItems}
+            items={faqItemsAffiches}
             locale={loc}
             dateModified={view.updatedAt ?? view.publishedAt}
           />
@@ -910,7 +963,7 @@ export default async function BlogArticle({ params }: Props) {
           est émis par <Breadcrumbs> (source unique, avec « Accueil » + niveau
           catégorie). Ne PAS le ré-émettre ici — deux BreadcrumbList au même @id =
           schéma ambigu (audit E2E 2026-06-24). */}
-      {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
+      {faqCorpsJsonLd ? <JsonLd data={faqCorpsJsonLd} /> : null}
     </>
   );
 }

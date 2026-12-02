@@ -154,8 +154,11 @@ export async function declarerEntreprise(
     return { ok: false, message: MESSAGE_DEJA };
   }
 
-  // Art. 3.5 : l'effet est le même quel que soit l'occupant. La déclaration est enregistrée ; la
-  // console répond « Pas disponible » et la met en file (`refusBienRecu`). Aucun indice sur l'occupant.
+  // Art. 3.5 : la déclaration est toujours enregistrée, aucun indice sur l'occupant. Si la Société a déjà
+  // pris l'entreprise en charge à la date de réception, `creerPresentation` l'écarte (`deja_connue`) et
+  // la met en file d'attente d'emblée (2 au plus ; au-delà elle n'est pas conservée) ; si c'est un
+  // autre apporteur qui la retient, elle reste « réservée » et la console répond « Pas disponible »
+  // (`refusBienRecu`), ce qui la met en file.
   const r = await creerPresentation(
     {
       apporteurId,

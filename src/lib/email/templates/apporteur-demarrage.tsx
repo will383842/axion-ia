@@ -59,6 +59,8 @@ export type MotifRefus = "deja-connue" | "pas-disponible" | "hors-champ";
 interface Payload {
   /** « Contrat signé » : `true` seulement si la règle par rendez-vous s'applique (`regleDe`). Absent : ancien texte. */
   regleRendezVous?: boolean;
+  /** « Contrat signé » : `true` seulement si la fonction « page équipe » est allumée (phrase vers l'espace). */
+  pageEquipeProposee?: boolean;
   /** Manquement (art. 4.5 bis) : les faits, tels que saisis dans la console. */
   faits?: string;
   /** Manquement : avis au PARRAIN dont la part est retirée (sans les faits). */
@@ -214,6 +216,8 @@ export const COPY_DEMARRAGE = {
     fiche:
       "Votre contrat signé des deux parties est en pièce jointe. Vos documents à jour (fiche des commissions, livret d'accueil, guide de démarrage) sont dans votre espace : ",
     ficheLien: "Mes documents",
+    pageEquipe:
+      "Vous pouvez demander votre page sur le site depuis votre espace, rubrique Ma page sur le site.",
   },
   presentationRecue: {
     subject: (e: string) =>
@@ -663,6 +667,9 @@ export function ApporteurContratSigneEmail({ locale, payload }: Props) {
         )}
         .
       </Text>
+      {p.pageEquipeProposee === true ? (
+        <Text style={emailStyles.paragraphStyle}>{t.pageEquipe}</Text>
+      ) : null}
     </EmailLayout>
   );
 }
