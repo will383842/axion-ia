@@ -143,6 +143,26 @@ describe("ImageSeoEnrichmentService : promesses interdites", () => {
     expect(mocks.transaction).not.toHaveBeenCalled();
   });
 
+  it("accepte la première génération d'une photo de Grenoble, aucun lieu encore enregistré", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => [] }));
+    mocks.create.mockResolvedValue(
+      reponse({
+        alt: "Dirigeant de TPE devant un tableau de bord à Grenoble",
+        geo_placename: "Grenoble",
+      }),
+    );
+    await new ImageSeoEnrichmentService().enrichAndSave(input);
+    expect(mocks.transaction).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
+  it("cite le texte refusé et le champ dans l'erreur", async () => {
+    mocks.create.mockResolvedValue(reponse({ keywords_primary: "audit ia à 490 €" }));
+    await expect(new ImageSeoEnrichmentService().enrich(input)).rejects.toThrow(
+      /keywordsPrimary : « audit ia à 490 € »/,
+    );
+  });
+
   it("refuse Grenoble hors fiche Grenoble, l'accepte sur la fiche Grenoble", async () => {
     mocks.create.mockResolvedValue(
       reponse({ alt: "Dirigeant de TPE devant un tableau de bord à Grenoble" }),

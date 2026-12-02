@@ -20,7 +20,31 @@ const NOMBRES_EN_LETTRES = String.raw`(?:deux|trois|quatre|cinq|six|sept|huit|ne
 
 const NB = String.raw`(?:\d+|${NOMBRES_EN_LETTRES})`;
 const COLLAB = String.raw`collaborat(?:eur|rice|or)s?`;
-const UNITES_TEMPS = String.raw`(?:h|heures?|jours?|ans?|mois|semaines?|minutes?|min)`;
+
+/** « leader » n'est refusé que comme auto-qualification (pas « leader de son équipe »). */
+const LEADER = [
+  String.raw`\b(?:le|la|les|the)\s+leaders?\b(?!\s+(?:d['’]\s*[ée]quipe|de\s+(?:son|sa|ses|leur|leurs|cette|l['’]\s*[ée]quipe)\b))`,
+  String.raw`\bleaders?\s+(?:(?:du|des|de\s+la|de\s+l['’]|de|en|in|of\s+the|of)\s*)?(?:march[ée]|market|secteur|domaine|IA\b|AI\b|intelligence\s+artificielle|formation|fran[çc]ais|europ[ée]en|mondial)`,
+  String.raw`\b(?:market|AI|industry|world)\s+leaders?\b`,
+].join("|");
+
+/**
+ * Multiplicateur « x10 » / « 10x ». Les dimensions (« 3 x 4 ») et « x86 » / « x64 » sont exclues.
+ * Il n'est refusé que s'il porte sur un résultat, ou s'il termine un segment de phrase.
+ */
+const FOIS = String.raw`(?:(?<![\w])(?<!\d\s)[x×]\s?(?!(?:86|64)(?!\d))\d+(?!\w)|(?<![\w])\d+\s?x(?!\w)(?!\s?\d))`;
+const RESULTAT = String.raw`(?<![a-zà-ÿ])(?:productivit|CA\b|chiffre|r[ée]sultat|ventes|marge|croissance|plus\s+vite|plus\s+rapide|revenue|results?\b|sales\b|faster)`;
+const MULTIPLICATEUR = [
+  `${FOIS}(?=[^.!?;|]{0,30}?${RESULTAT})`,
+  `${RESULTAT}[^.!?;|]{0,30}?${FOIS}`,
+  `${FOIS}${String.raw`(?=\s*(?:$|[.,;:!?)\]|»"…]|[-–—]\s))`}`,
+].join("|");
+
+/**
+ * « dès 490 » : refusé seulement quand le nombre est une somme (devise, HT/TTC, fin de segment ou
+ * ponctuation). « dès 8h30 », « dès 10 salariés » ou « dès 1er janvier » restent acceptés.
+ */
+const DES_SOMME = String.raw`\bd[è]s\s+(?!(?:19|20)\d\d\b)\d+(?:[\s.,]\d{3})*(?:[.,]\d{1,2})?(?=\s*(?:€|(?:euros?|EUR|HT|TTC)\b|$|[.,;:!?)\]|»"…/\-–—](?!\d)))`;
 
 /**
  * Promesses interdites, quel que soit le champ. Chaque motif vise la promesse, pas le mot nu
@@ -45,7 +69,7 @@ const AUTRES_PROMESSES = [
   String.raw`\bn\s*[°º]\s*1\b`,
   String.raw`\bnumber\s+(?:one|1)\b`,
   String.raw`\bno\.\s*1\b`,
-  String.raw`\bleaders?\b`,
+  LEADER,
   // Nombre de consultants (jamais), ou d'effectif présenté comme une force de frappe.
   String.raw`\b${NB}\s+consultant(?:e)?s?\b`,
   String.raw`(?<![a-z])(?:[ée]quipe|team)\s+(?:de|of)\s+${NB}\s+(?:\w+\s+)?${COLLAB}\b`,
@@ -60,9 +84,8 @@ const AUTRES_PROMESSES = [
   // Chiffres promis : « +30 % de CA », « -40 % de charges », « x10 », « dès 490 ».
   String.raw`(?<![\w])[+\-−–]\s*\d+(?:[.,]\d+)?\s*%`,
   String.raw`\b\d+(?:[.,]\d+)?\s*%\s+(?:de|d')\s*(?:CA\b|chiffre|charges|marge|croissance|productivit|co[uû]ts?\b|ventes)`,
-  String.raw`(?<![\w])[x×]\s?\d+(?!\w)`,
-  String.raw`(?<![\w])\d+\s?x(?!\w)`,
-  String.raw`\bd[è]s\s+(?!(?:19|20)\d\d\b)\d{1,}(?!\d)(?!\s*${UNITES_TEMPS}\b)`,
+  MULTIPLICATEUR,
+  DES_SOMME,
 ].join("|");
 
 const GRENOBLE = String.raw`\bgrenoble\b`;
@@ -86,10 +109,13 @@ export interface ForbiddenClaimsContext {
   ville?: string | null;
 }
 
+/** Segment « grenoble » du slug, hors « près de » / « autour de » (fiche d'une autre ville). */
+const SLUG_GRENOBLE = /(?<!pres-de|autour-de|near|around)(?:^|-)grenoble(?![a-z])/i;
+
 /** Vrai si le contexte est la fiche Grenoble (slug ou ville). */
 export function estFicheGrenoble(contexte?: ForbiddenClaimsContext): boolean {
   if (!contexte) return false;
-  return /grenoble/i.test(contexte.slug ?? "") || /^\s*grenoble\b/i.test(contexte.ville ?? "");
+  return SLUG_GRENOBLE.test(contexte.slug ?? "") || /^\s*grenoble\b/i.test(contexte.ville ?? "");
 }
 
 /**
@@ -98,4 +124,11 @@ export function estFicheGrenoble(contexte?: ForbiddenClaimsContext): boolean {
  */
 export function forbiddenClaimsFor(_champ: string, contexte?: ForbiddenClaimsContext): RegExp {
   return estFicheGrenoble(contexte) ? FORBIDDEN_CLAIMS : FORBIDDEN_CLAIMS_HORS_GRENOBLE;
+}
+
+/** Texte refusé avec un peu de contexte, pour le message d'erreur ou le journal ; sinon `null`. */
+export function extraitRefuse(regex: RegExp, texte: string): string | null {
+  const trouve = regex.exec(texte);
+  if (!trouve) return null;
+  return texte.slice(Math.max(0, trouve.index - 20), trouve.index + trouve[0].length + 20).trim();
 }

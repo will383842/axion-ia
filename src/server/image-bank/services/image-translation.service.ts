@@ -23,7 +23,11 @@ import {
 import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { ensureAsciiSlug, isAsciiSlug } from "../utils/slug";
 import type { TranslateInput, TranslateResult } from "../types";
-import { forbiddenClaimsFor, type ForbiddenClaimsContext } from "../utils/forbidden-claims";
+import {
+  extraitRefuse,
+  forbiddenClaimsFor,
+  type ForbiddenClaimsContext,
+} from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
@@ -214,13 +218,13 @@ function normalizeAndValidate(
       throw new Error(`[image-translation] Mention du procédé de création dans ${nom}`);
     }
     // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
-    if (
-      nom !== "slug" &&
-      typeof valeur === "string" &&
-      forbiddenClaimsFor(nom, contexte).test(valeur)
-    ) {
+    const extrait =
+      nom !== "slug" && typeof valeur === "string"
+        ? extraitRefuse(forbiddenClaimsFor(nom, contexte), valeur)
+        : null;
+    if (extrait !== null) {
       throw new Error(
-        `[image-translation] Promesse interdite (prix, garanti, superlatif) dans ${nom}`,
+        `[image-translation] Promesse interdite (prix, garanti, superlatif) dans ${nom} : « ${extrait} »`,
       );
     }
   }

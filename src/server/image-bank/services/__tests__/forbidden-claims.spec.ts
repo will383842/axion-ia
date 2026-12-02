@@ -57,6 +57,16 @@ describe("FORBIDDEN_CLAIMS (contrôle strict)", () => {
     "Résultats en x10",
     "Gagnez 10x",
     "Audit dès 490",
+    "Audit dès 490.",
+    "Offre dès 490 HT",
+    "Leader de la formation",
+    "Un leader du secteur",
+    "x10",
+    "x10 sur votre productivité",
+    "Productivité x3 pour la PME",
+    "10x plus vite",
+    "-5 %",
+    "- 15 % des PME",
   ])("refuse « %s »", (texte) => {
     expect(FORBIDDEN_CLAIMS.test(texte)).toBe(true);
   });
@@ -84,6 +94,15 @@ describe("FORBIDDEN_CLAIMS (contrôle strict)", () => {
     "Best practices",
     "Le plus souvent, un tableau de bord",
     "Réunion dès 9 h",
+    "Ouvert dès 8h30",
+    "Accessible dès 10 salariés",
+    "Utile dès 50 employés",
+    "Disponible dès 1er janvier",
+    "Le leader de son équipe",
+    "Un manager, leader de son équipe",
+    "Une grille 3 x 4",
+    "Panneau 3x4",
+    "Serveur x86",
     "Ouvert dès 2026",
     "Le chef d'équipe présente le plan",
     "Des collaborateurs expliquent le tableau de bord",
@@ -133,6 +152,14 @@ describe("Grenoble : seulement sur sa propre fiche", () => {
     expect(forbiddenClaimsFor("alt", { slug: "bureau-grenoble" }).test("Vue de Grenoble")).toBe(
       false,
     );
+  });
+
+  it.each([
+    "bureau-pres-de-grenoble-voiron",
+    "bureau-pres-de-grenoble",
+    "atelier-autour-de-grenoble",
+  ])("refuse Grenoble sur la fiche « %s »", (slug) => {
+    expect(forbiddenClaimsFor("alt", { slug }).test("Vue de Grenoble")).toBe(true);
   });
 
   it("garde les autres interdits sur la fiche Grenoble", () => {

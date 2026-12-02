@@ -30,7 +30,11 @@ import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { isPleonasm } from "../utils/pleonasm";
 import { ensureAsciiSlug } from "../utils/slug";
 import type { EnrichInput, EnrichResult } from "../types";
-import { forbiddenClaimsFor, type ForbiddenClaimsContext } from "../utils/forbidden-claims";
+import {
+  extraitRefuse,
+  forbiddenClaimsFor,
+  type ForbiddenClaimsContext,
+} from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
@@ -139,7 +143,8 @@ export class ImageSeoEnrichmentService {
 
     this.validate(result, {
       slug: existing?.slug ?? null,
-      ville: image.geoPlacename ?? null,
+      // Lieu déduit à cette génération d'abord (aucun lieu enregistré la première fois).
+      ville: result.geoPlacename ?? image.geoPlacename ?? null,
     });
 
     if (result.geoPlacename && !image.geoPosition) {
@@ -243,12 +248,12 @@ export class ImageSeoEnrichmentService {
     // une promesse interdite ou une mention de production, on la vide (le reste continue).
     if (r.embeddedTextCaption) {
       const t = r.embeddedTextCaption;
-      if (
-        FORBIDDEN_PRODUCTION_MENTION.test(t) ||
-        forbiddenClaimsFor("embeddedTextCaption", contexte).test(t)
-      ) {
+      const extrait =
+        extraitRefuse(FORBIDDEN_PRODUCTION_MENTION, t) ??
+        extraitRefuse(forbiddenClaimsFor("embeddedTextCaption", contexte), t);
+      if (extrait !== null) {
         console.warn(
-          "[image-seo-enrichment] embeddedTextCaption écarté : promesse interdite ou mention de production dans le texte visible",
+          `[image-seo-enrichment] embeddedTextCaption écarté : promesse interdite ou mention de production dans le texte visible : « ${extrait} »`,
         );
         delete r.embeddedTextCaption;
         r.embeddedTextRejetee = true;
@@ -271,9 +276,10 @@ export class ImageSeoEnrichmentService {
         throw new Error(`[image-seo-enrichment] Mention du procédé de création dans ${nom}`);
       }
       // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
-      if (forbiddenClaimsFor(nom, contexte).test(valeur)) {
+      const extrait = extraitRefuse(forbiddenClaimsFor(nom, contexte), valeur);
+      if (extrait !== null) {
         throw new Error(
-          `[image-seo-enrichment] Promesse interdite (prix, garanti, superlatif) dans ${nom}`,
+          `[image-seo-enrichment] Promesse interdite (prix, garanti, superlatif) dans ${nom} : « ${extrait} »`,
         );
       }
     }
