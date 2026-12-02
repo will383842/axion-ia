@@ -36,7 +36,7 @@ import { kbisAutoActif } from "./interrupteur-kbis-auto";
 import { retraitDe } from "./retrait";
 import { siretDe } from "./siret-apporteur";
 import { signalerErreurReseau } from "./signaler";
-import { CLE_REGISTRE_INDISPONIBLE, CLE_REGISTRE_RAISON, kbisExige } from "./signature-regles";
+import { CLE_REGISTRE_INDISPONIBLE, CLE_REGISTRE_RAISON, kbisExige } from "./marqueur-registre";
 
 export const PLAFOND_KBIS_AUTO = 50;
 /** Une seule relance, sept jours après la demande. */
