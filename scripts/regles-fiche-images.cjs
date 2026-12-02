@@ -5,7 +5,7 @@
  *
  * La partie « COPIE » reproduit `src/server/image-bank/utils/forbidden-claims.ts` et
  * `production-mention.ts`. Toute modification se fait des deux côtés :
- * `tests/unit/galerie/regles-cjs-synchro.spec.ts` échoue sinon.
+ * `src/server/image-bank/services/__tests__/regles-cjs-synchro.spec.ts` échoue sinon.
  */
 "use strict";
 
