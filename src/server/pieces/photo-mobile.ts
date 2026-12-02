@@ -169,11 +169,13 @@ export async function normaliserPiece(
       const dim = dimensionsHeic(octets);
       if (!dim) return { ok: false, motif: "illisible" };
       if (dim.largeur * dim.hauteur > PIXELS_MAX_HEIC) return { ok: false, motif: "trop-grande" };
-      const { default: heicConvert } = await import("heic-convert");
+      // Le chargement du module est DANS la file : deux premiers imports dynamiques concurrents
+      // peuvent ne pas se résoudre vers le même module (vu en test : le 2e contournait le mock).
       source = new Uint8Array(
-        await enFileHeic(() =>
-          heicConvert({ buffer: Buffer.from(octets), format: "JPEG", quality: 0.92 }),
-        ),
+        await enFileHeic(async () => {
+          const { default: heicConvert } = await import("heic-convert");
+          return heicConvert({ buffer: Buffer.from(octets), format: "JPEG", quality: 0.92 });
+        }),
       );
     }
     const image = sharp(source, { limitInputPixels: PIXELS_MAX_PHOTO, failOn: "error" })

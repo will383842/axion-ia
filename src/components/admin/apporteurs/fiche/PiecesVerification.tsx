@@ -3,6 +3,7 @@
 
 // Les pièces d'un apporteur : ouvrir, puis « conforme » ou « à retransmettre » avec un motif.
 
+import dynamic from "next/dynamic";
 import { useState, useTransition } from "react";
 
 import { jugerPieceAction } from "@/features/apporteurs-reseau/actions-apporteurs";
@@ -13,7 +14,11 @@ import {
 } from "@/features/apporteurs-reseau/regles-dossier";
 
 import { MessageRetour } from "./ApercuEmail";
-import { VisionneusePiece } from "./VisionneusePiece";
+// Chargée à la demande : la visionneuse n'est utile qu'au clic sur « Ouvrir » (budget console).
+const VisionneusePiece = dynamic(
+  () => import("./VisionneusePiece").then((m) => ({ default: m.VisionneusePiece })),
+  { ssr: false },
+);
 
 export interface PieceAffichee {
   id: string;
