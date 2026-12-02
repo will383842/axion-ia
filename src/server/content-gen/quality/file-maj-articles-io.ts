@@ -71,7 +71,13 @@ const cleJour = (suffixe: string, maintenant: Date) =>
 const cleEssais = (id: string) => `${PREFIXE}:essais:${id}`;
 const cleFait = (id: string) => `${PREFIXE}:fait:${id}`;
 
-export function dependancesFileMaj(maintenant: Date): DependancesFileMaj {
+const cleTrace = (id: string) => `${PREFIXE}:trace:${id}`;
+const SECONDES_30_JOURS = 2_592_000;
+
+export function dependancesFileMaj(
+  maintenant: Date,
+  slugsForces?: ReadonlyArray<string>,
+): DependancesFileMaj {
   // Un porteur DISTINCT par article : le plafond de 3 $ est cumulé par `jobId`, donc un porteur
   // partagé entre les articles d'un même passage ferait refuser les suivants (« plafond_job »).
   const porteurs = new Map<string, Promise<JobPorteur>>();
@@ -88,17 +94,36 @@ export function dependancesFileMaj(maintenant: Date): DependancesFileMaj {
   };
 
   return {
+    ...(slugsForces && slugsForces.length > 0 ? { slugsForces } : {}),
+    tracer: async (t) => {
+      // Journal structuré : slug, statut, étape, NOM d'erreur ; jamais de message d'API ni de texte.
+      // eslint-disable-next-line no-console
+      console.log(
+        JSON.stringify({
+          evt: "maj-articles.article",
+          ...t,
+          jour: maintenant.toISOString().slice(0, 10),
+        }),
+      );
+      // Dernier état par article, lisible dans Redis, sans table ni migration (30 jours).
+      await redis.set(
+        cleTrace(t.slug),
+        JSON.stringify({ ...t, at: maintenant.toISOString() }),
+        "EX",
+        SECONDES_30_JOURS,
+      );
+    },
     reserverQuota: async () => {
       const n = await redis.incr(cleJour("nb", maintenant));
       await redis.expire(cleJour("nb", maintenant), SECONDES_2_JOURS_FILE);
       return Number(n);
     },
     coutAujourdhuiUsd: async () => Number(await redis.get(cleJour("cout", maintenant))) || 0,
-    candidats: async () => {
+    candidats: async (slugs = slugsMajArticles()) => {
       const articles = await prisma.article.findMany({
         where: {
           status: "published",
-          translations: { some: { locale: "fr", slug: { in: slugsMajArticles() } } },
+          translations: { some: { locale: "fr", slug: { in: [...slugs] } } },
         },
         select: {
           id: true,
@@ -182,7 +207,10 @@ export function dependancesFileMaj(maintenant: Date): DependancesFileMaj {
 }
 
 /** Point d'entrée de la file. Éteinte : sort sans rien toucher. */
-export async function lancerFileMajArticles(maintenant = new Date()): Promise<ResultatFileMaj> {
+export async function lancerFileMajArticles(
+  maintenant = new Date(),
+  slugsForces?: ReadonlyArray<string>,
+): Promise<ResultatFileMaj> {
   if (!majArticlesActive()) return { statut: "desactive", resultats: [], coutUsd: 0 };
-  return executerFileMajArticles(dependancesFileMaj(maintenant));
+  return executerFileMajArticles(dependancesFileMaj(maintenant, slugsForces));
 }
