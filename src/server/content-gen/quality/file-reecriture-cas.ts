@@ -66,7 +66,20 @@ export interface DependancesFileCas {
   }) => Promise<{ readonly html: string; readonly coutUsd: number }>;
   /** Écrit le texte validé. Peut refuser (porte qualité, verrou) en rendant `false`. */
   readonly enregistrer: (a: { readonly cas: CasPublie; readonly html: string }) => Promise<boolean>;
+  /**
+   * Garde le texte refusé (avant, après, raison) pour la liste « Refusés à valider ». Facultative ;
+   * un échec ici ne change jamais le résultat de la file.
+   */
+  readonly consignerRefus?: (a: {
+    readonly cas: CasPublie;
+    readonly html: string;
+    readonly raison: string;
+  }) => Promise<void>;
 }
+
+/** `enregistrer` ne dit pas pourquoi : porte qualité, conformité, faits ou verrou. */
+export const RAISON_CAS_NON_ENREGISTRE =
+  "Refusé à l'écriture : porte qualité, conformité, vérification des faits ou verrou";
 
 export type StatutFileCas =
   | "desactive"
@@ -83,6 +96,19 @@ export interface ResultatFileCas {
   readonly slug?: string;
   readonly problemes?: ReadonlyArray<string>;
   readonly coutUsd: number;
+}
+
+async function consigner(
+  d: DependancesFileCas,
+  cas: CasPublie,
+  html: string,
+  raison: string,
+): Promise<void> {
+  try {
+    await d.consignerRefus?.({ cas, html, raison });
+  } catch {
+    // La liste est une aide à la relecture : sa panne ne doit pas faire échouer la file.
+  }
 }
 
 export async function executerFileReecritureCas(d: DependancesFileCas): Promise<ResultatFileCas> {
@@ -114,8 +140,10 @@ export async function executerFileReecritureCas(d: DependancesFileCas): Promise<
 
   const apres = analyserArticleCas(r.html, TYPE_CAS).problemes;
   if (apres.length > 0) {
+    await consigner(d, cas, r.html, `Contrôle des démarches concrètes : ${apres.join(" ; ")}`);
     return { statut: "refuse-par-controle", slug: cas.slug, problemes: apres, coutUsd: r.coutUsd };
   }
   const ecrit = await d.enregistrer({ cas, html: r.html });
+  if (!ecrit) await consigner(d, cas, r.html, RAISON_CAS_NON_ENREGISTRE);
   return { statut: ecrit ? "reecrit" : "non-enregistre", slug: cas.slug, coutUsd: r.coutUsd };
 }

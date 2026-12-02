@@ -20042,3 +20042,28 @@ model DeclarationEnAttente {
   @@index([statut, fenetreFinAt])
   @@map("declarations_en_attente")
 }
+
+/// rgpd: technique — texte d'article de blog public et décision d'un administrateur (identifiant seul) ; aucune donnée sur une personne cliente
+/// Réécriture d'article refusée par un contrôle (contenu, doctrine, porte qualité) : texte avant,
+/// texte après, raison. Un humain valide (publie le nouveau texte) ou rejette (garde l'ancien,
+/// la file ne retente plus). Pas de clé étrangère : la table survit à l'article.
+model RefusReecriture {
+  id         String    @id @default(uuid()) @db.Uuid
+  /// maj_articles | cas
+  source     String    @db.VarChar(20)
+  articleId  String    @map("article_id") @db.Uuid
+  slug       String    @db.VarChar(255)
+  titre      String    @db.VarChar(255)
+  texteAvant String    @map("texte_avant")
+  texteApres String    @map("texte_apres")
+  raison     String
+  /// a_valider | valide | rejete
+  statut     String    @default("a_valider") @db.VarChar(16)
+  decidePar  String?   @map("decide_par") @db.VarChar(64)
+  decideAt   DateTime? @map("decide_at") @db.Timestamptz(3)
+  creeAt     DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@index([statut, creeAt])
+  @@index([source, articleId])
+  @@map("refus_reecriture")
+}
