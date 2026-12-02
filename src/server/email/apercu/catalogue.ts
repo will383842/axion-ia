@@ -623,6 +623,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont le régime de TVA change",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-kbis-a-deposer": {
+    categorie: "recrutement",
+    quand:
+      "Registre public muet sur le SIREN d'un dossier signé : demande d'un extrait Kbis (envoi automatique, une fois, relance à 7 jours — pas encore branché)",
+    destinataire: "l'apporteur dont le registre ne confirme pas l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-dossier-recu": {
     categorie: "recrutement",
     quand: "Dès qu'un apporteur signe son contrat en ligne (une fois par signature)",
