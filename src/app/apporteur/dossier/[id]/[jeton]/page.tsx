@@ -32,6 +32,7 @@ import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import {
   etatDeLaPage,
+  kbisExige,
   libelleMotif,
   manquesDuDossier,
   piecesDemandees,
@@ -190,8 +191,13 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const titre = TEXTES.bonjour(dossier.prenom);
 
   if (etat === "a_verifier") {
-    // Pièces demandées par la console (même calcul serveur que le dépôt) : un dépôt par type.
-    const demandees = piecesDeposables("a_verifier", piecesDemandees(dossier));
+    // Pièces à déposer : celles demandées par la console ET, registre muet, le Kbis (même calcul
+    // serveur que le dépôt) : un dépôt par type.
+    const demandees = piecesDeposables("a_verifier", {
+      kbisExige: kbisExige(dossier.declarations),
+      demandees: piecesDemandees(dossier),
+    });
+    const seulKbis = demandees.length === 1 && demandees[0] === "immatriculation";
     return (
       <Coquille titre={titre}>
         <EcranEtat
@@ -200,25 +206,36 @@ export default async function DossierApporteurPage({ params }: PageProps) {
           ligne={TEXTES.recuLigne}
         />
         {demandees.length > 0 ? (
-          <section aria-label={TEXTES.piecesDemandeesTitre}>
-            <h2>{TEXTES.piecesDemandeesTitre}</h2>
-            <p>{TEXTES.piecesDemandeesLigne}</p>
-            {demandees.map((t) => {
-              const p = dossier.pieces.find((x) => x.type === t) ?? null;
-              return (
-                <DepotPiece
-                  key={t}
-                  id={dossier.id}
-                  jeton={jeton}
-                  type={t}
-                  libelle={LIBELLE_PIECE[t]}
-                  aide={AIDE_PIECE[t]}
-                  piece={p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null}
-                  motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
-                  avecDate={false}
-                />
-              );
-            })}
+          <section
+            aria-label={seulKbis ? TEXTES.kbisTitre : TEXTES.piecesDemandeesTitre}
+            className="mt-5"
+          >
+            <h2 className="font-serif text-[22px] font-medium">
+              {seulKbis ? TEXTES.kbisTitre : TEXTES.piecesDemandeesTitre}
+            </h2>
+            <p className="text-fg-soft mt-1 mb-3 text-[16px]">
+              {seulKbis ? TEXTES.kbisLigne : TEXTES.piecesDemandeesLigne}
+            </p>
+            <ul className="grid gap-3">
+              {demandees.map((t) => {
+                const p = dossier.pieces.find((x) => x.type === t) ?? null;
+                return (
+                  <DepotPiece
+                    key={t}
+                    id={dossier.id}
+                    jeton={jeton}
+                    type={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    aide={t === "immatriculation" ? TEXTES.kbisAide : AIDE_PIECE[t]}
+                    piece={
+                      p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null
+                    }
+                    motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
+                    avecDate={false}
+                  />
+                );
+              })}
+            </ul>
           </section>
         ) : null}
       </Coquille>
@@ -449,6 +466,7 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const publicDossier: DossierPublic = {
     id: dossier.id,
     jeton,
+    kbisExige: kbisExige(dossier.declarations),
     statut: dossier.statut === "a_completer" ? "a_completer" : "dossier_en_cours",
     prenom: dossier.prenom,
     nom: dossier.nom,

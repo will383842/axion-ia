@@ -47,6 +47,7 @@ import {
   etatDeLaPage,
   nomAjoutable,
   piecesDemandees,
+  kbisExige,
   piecesDeposables,
   signerContrat,
 } from "@/features/apporteurs-reseau/signature";
@@ -205,6 +206,7 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
   // Registre muet (panne, 429 persistant, entreprise introuvable) : on garde la saisie
   // manuelle, mais le dossier est MARQUÉ « à contrôler » dans la console (jamais en silence).
   let registreIndisponible = false;
+  let registreRaison: "indisponible" | "introuvable" = "indisponible";
   // Avec un SIRET : l'ÉTABLISSEMENT doit être actif, et son adresse et son NAF sont retenus.
   const registre = await lireRegistre(siret ?? siren);
   if (registre.ok) {
@@ -217,6 +219,7 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
     return { ok: false, message: TEXTES.sirenInvalide };
   } else {
     registreIndisponible = true;
+    registreRaison = registre.raison === "introuvable" ? "introuvable" : "indisponible";
   }
   if (!denomination || !adresse)
     return { ok: false, message: "Indiquez le nom et l'adresse de votre entreprise." };
@@ -244,6 +247,7 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
     telephone: telephone || null,
     ...(nom ? { nom } : {}),
     registreIndisponible,
+    registreRaison,
     siren,
     siret,
     denomination,
@@ -276,7 +280,10 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
   // est recalculée ICI, côté serveur, jamais lue dans le formulaire.
   const deposables = dossier.restreint
     ? PIECES_VIGILANCE
-    : piecesDeposables(etatDeLaPage(dossier.statut), piecesDemandees(dossier));
+    : piecesDeposables(etatDeLaPage(dossier.statut), {
+        kbisExige: kbisExige(dossier.declarations),
+        demandees: piecesDemandees(dossier),
+      });
   if (!(deposables as readonly string[]).includes(type)) return NEUTRE;
 
   const fichier = fd.get("fichier");

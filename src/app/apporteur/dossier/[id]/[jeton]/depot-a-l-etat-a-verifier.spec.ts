@@ -77,15 +77,15 @@ describe("dépôt à l'état « à vérifier »", () => {
     expect(h.deposerPiece).toHaveBeenCalledTimes(1);
   });
 
-  it("registre muet mais Kbis déjà déposé : refusé (non demandé)", async () => {
+  it("registre muet et Kbis déjà déposé : le Kbis reste redéposable (règle de main)", async () => {
     h.lireDossierParLien.mockResolvedValue(
       verifier({
         declarations: MARQUEUR,
         pieces: [{ type: "immatriculation", statut: "deposee" }],
       }),
     );
-    expect((await deposerPieceAction(depot("immatriculation"))).ok).toBe(false);
-    expect(h.deposerPiece).not.toHaveBeenCalled();
+    expect((await deposerPieceAction(depot("immatriculation"))).ok).toBe(true);
+    expect(h.deposerPiece).toHaveBeenCalledTimes(1);
   });
 
   it("le drapeau registreIndisponible de la lecture suffit", async () => {

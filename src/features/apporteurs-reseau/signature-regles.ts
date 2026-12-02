@@ -63,17 +63,36 @@ export function vigilanceDemandee(e: {
 const TYPES_A_RENVOYER: readonly TypePiece[] = ["identite", "rib", "rc_pro", "immatriculation"];
 
 /**
- * Types de pièces que l'apporteur peut déposer, selon l'état de son dossier. À l'état
- * « à vérifier » (rien ne se modifie), seules les pièces DEMANDÉES par la console (calculées
- * côté serveur par `piecesARenvoyer`) sont déposables.
+ * Types de pièces que l'apporteur peut déposer, selon l'état de son dossier.
+ *
+ * - Le Kbis (`immatriculation`) s'ouvre AUSSI avant la signature, et pendant l'attente de
+ *   contresignature, quand le registre public est resté muet (`kbisExige`).
+ * - À l'état « à vérifier » (rien ne se modifie), sont déposables les pièces DEMANDÉES par la
+ *   console (calculées côté serveur par `piecesDemandees`) et, si le registre est resté muet, le
+ *   Kbis.
+ *
+ * Le second argument est soit la liste des pièces demandées, soit des options
+ * `{ kbisExige, demandees }`.
  */
 export function piecesDeposables(
   etat: EtatPage,
-  demandees: readonly TypePiece[] = [],
+  options: readonly TypePiece[] | { kbisExige?: boolean; demandees?: readonly TypePiece[] } = {},
 ): readonly TypePiece[] {
-  if (etat === "modifiable") return ["identite", "rib", "rc_pro"];
+  const opt = Array.isArray(options)
+    ? { kbisExige: false, demandees: options as readonly TypePiece[] }
+    : {
+        kbisExige: (options as { kbisExige?: boolean }).kbisExige === true,
+        demandees: (options as { demandees?: readonly TypePiece[] }).demandees ?? [],
+      };
+  if (etat === "modifiable")
+    return opt.kbisExige
+      ? ["identite", "rib", "rc_pro", "immatriculation"]
+      : ["identite", "rib", "rc_pro"];
   if (etat === "signe") return ["vigilance", "immatriculation"];
-  if (etat === "a_verifier") return TYPES_A_RENVOYER.filter((t) => demandees.includes(t));
+  if (etat === "a_verifier")
+    return TYPES_A_RENVOYER.filter(
+      (t) => opt.demandees.includes(t) || (opt.kbisExige && t === "immatriculation"),
+    );
   return [];
 }
 
@@ -199,6 +218,26 @@ export function nomAjoutable(
 
 /** Marqueur, dans le JSON `declarations`, d'une admission non jugée (registre muet). */
 export const CLE_REGISTRE_INDISPONIBLE = "_registre_indisponible";
+
+/**
+ * Raison du registre muet, posée à côté du marqueur : « indisponible » (panne, 429) ou
+ * « introuvable » (le registre répond mais ne connaît pas ce numéro). Ne sert qu'au libellé.
+ */
+export const CLE_REGISTRE_RAISON = "_registre_raison";
+
+export type RaisonRegistre = "indisponible" | "introuvable";
+
+/** Le Kbis est-il exigé ? Oui tant que le marqueur « registre muet » est posé. */
+export function kbisExige(declarations: Readonly<Record<string, unknown>> | null | undefined) {
+  return Boolean(declarations?.[CLE_REGISTRE_INDISPONIBLE]);
+}
+
+/** Libellé de la raison du registre muet ; absente ou inconnue : le cas général. */
+export function libelleRaisonRegistre(raison: string | null | undefined): string {
+  if (raison === "introuvable") return "Registre : numéro introuvable";
+  if (raison === "indisponible") return "Registre : indisponible, ne répond pas";
+  return "Registre indisponible ou introuvable";
+}
 
 // ── Cases ────────────────────────────────────────────────────────────────
 

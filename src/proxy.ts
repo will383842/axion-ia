@@ -28,6 +28,7 @@ import {
 } from "./lib/csp";
 import { isEnLocaleDisabled, mapEnToFr } from "./lib/i18n/en-to-fr-redirect";
 import { resolveLegacyRedirect } from "./lib/legacy-redirects";
+import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
 import { reponseGoneSiRetiree } from "./lib/videos/retirees-edge";
 import { isNoindexStubRoute } from "./lib/seo-noindex-routes";
 import { verifyFormateurSession } from "./lib/formateur-session";
@@ -174,9 +175,21 @@ const authPipeline = auth(async (req) => {
   if (isEnLocaleDisabled()) {
     const path = req.nextUrl.pathname;
     if (path === "/en" || path.startsWith("/en/")) {
-      const frPath = mapEnToFr(path);
+      const frPathBrut = mapEnToFr(path);
+      // G9-3 : un doublon de galerie part directement vers sa fiche juste (un seul saut).
+      const frPath = cheminRedirectionGalerie(frPathBrut) ?? frPathBrut;
       const dest = new URL(frPath + req.nextUrl.search, req.url);
       return NextResponse.redirect(dest, 301);
+    }
+  }
+
+  // 0-galerie (G9-3). Images de la galerie en double : 301 vers la fiche juste,
+  //   jamais de 404. Placé après la règle 0 (EN → FR, qui traite déjà /en/*) et
+  //   avant 0a-bis / 0bis pour garantir un seul saut.
+  {
+    const destGalerie = cheminRedirectionGalerie(req.nextUrl.pathname);
+    if (destGalerie) {
+      return NextResponse.redirect(new URL(destGalerie + req.nextUrl.search, req.url), 301);
     }
   }
 

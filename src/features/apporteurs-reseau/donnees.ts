@@ -39,7 +39,13 @@ import {
 import { numeroTvaValide } from "./regles-dossier";
 import { signalerErreurReseau } from "./signaler";
 import { enregistrerSiret, siretDe } from "./siret-apporteur";
-import { CLE_REGISTRE_INDISPONIBLE, etatDeLaPage, vigilanceDemandee } from "./signature-regles";
+import {
+  CLE_REGISTRE_INDISPONIBLE,
+  CLE_REGISTRE_RAISON,
+  etatDeLaPage,
+  vigilanceDemandee,
+  type RaisonRegistre,
+} from "./signature-regles";
 import { argentEnJeu, retraitDe } from "./retrait";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { regleDe, versionAuMoins, type RegleAttribution } from "./regle-attribution";
@@ -372,6 +378,8 @@ export interface SaisieActivite {
   nom?: string | null;
   /** Le registre n'a pas répondu : l'admission n'a pas été jugée (à contrôler en console). */
   registreIndisponible?: boolean;
+  /** Pourquoi le registre est muet (écrit à côté du marqueur ; défaut « indisponible »). */
+  registreRaison?: RaisonRegistre;
   siren: string;
   /** SIRET de l'établissement (plusieurs activités), ou `null` : seul le SIREN est connu. */
   siret?: string | null;
@@ -422,8 +430,13 @@ export async function enregistrerActivite(
       select: { declarations: true },
     });
     declarations = { ...((lu?.declarations as Record<string, string> | null) ?? {}) };
-    if (s.registreIndisponible) declarations[CLE_REGISTRE_INDISPONIBLE] = new Date().toISOString();
-    else delete declarations[CLE_REGISTRE_INDISPONIBLE];
+    if (s.registreIndisponible) {
+      declarations[CLE_REGISTRE_INDISPONIBLE] = new Date().toISOString();
+      declarations[CLE_REGISTRE_RAISON] = s.registreRaison ?? "indisponible";
+    } else {
+      delete declarations[CLE_REGISTRE_INDISPONIBLE];
+      delete declarations[CLE_REGISTRE_RAISON];
+    }
   }
   // SIREN et SIRET dans UNE transaction : un nouveau SIREN ne reste jamais à côté d'un ancien
   // SIRET (2026-10-08).
@@ -576,20 +589,30 @@ export async function purgerContenuPieces(
 export async function enregistrerDeclarations(
   apporteurId: string,
   cles: readonly string[],
+  options: { registreConfirme?: boolean } = {},
 ): Promise<void> {
   const maintenant = new Date().toISOString();
-  // Le marqueur « registre indisponible » (D10) survit à la signature.
+  // Les clés techniques `_…` (marqueur « registre indisponible » D10, sa raison) survivent à la
+  // signature — sauf si le registre vient de répondre : il n'y a plus rien à contrôler à la main.
   const lu = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
     select: { declarations: true },
   });
-  const marqueur = (lu?.declarations as Record<string, string> | null)?.[CLE_REGISTRE_INDISPONIBLE];
+  const techniques = Object.fromEntries(
+    Object.entries((lu?.declarations as Record<string, string> | null) ?? {}).filter(([k]) =>
+      k.startsWith("_"),
+    ),
+  );
+  if (options.registreConfirme) {
+    delete techniques[CLE_REGISTRE_INDISPONIBLE];
+    delete techniques[CLE_REGISTRE_RAISON];
+  }
   await prisma.apporteurReseau.update({
     where: { id: apporteurId },
     data: {
       declarations: {
         ...Object.fromEntries(cles.map((c) => [c, maintenant])),
-        ...(marqueur ? { [CLE_REGISTRE_INDISPONIBLE]: marqueur } : {}),
+        ...techniques,
       },
     },
   });
