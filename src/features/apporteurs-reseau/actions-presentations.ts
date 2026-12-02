@@ -22,6 +22,7 @@ import { prisma } from "@/lib/prisma";
 
 import { lireEtablissementParSiret } from "./annuaire";
 import { siretValide } from "./etablissement-presentation";
+import { ATTENTE_MAX_PAR_ENTREPRISE } from "./file-attente-regles";
 import { constaterManquement } from "./manquement";
 import type { ApercuRendu } from "./apercu-envoi";
 import type { GabaritApporteur } from "./envois";
@@ -122,8 +123,13 @@ export async function creerPresentationAction(
     if (r.attente === "file_complete")
       return {
         etat: "ok",
+        message: `Enregistrée, mais l'entreprise est déjà prise en charge et sa file d'attente est complète (${ATTENTE_MAX_PAR_ENTREPRISE} déclarations) : celle-ci n'est pas mise en file et ne sera pas conservée.`,
+      };
+    if (r.attente === "en_attente")
+      return {
+        etat: "ok",
         message:
-          "Enregistrée, mais l'entreprise est déjà prise en charge et sa file d'attente est complète (2 déclarations) : celle-ci n'est pas mise en file et ne sera pas conservée.",
+          "Enregistrée : l'entreprise est déjà prise en charge, la déclaration est en file d'attente.",
       };
     return { etat: "ok", message: "Enregistrée : elle est dans « À traiter »." };
   } catch (err) {
