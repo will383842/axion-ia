@@ -49,6 +49,28 @@ const HOTES_AUTORISES = new Set([
   "www.lille.aeroport.fr",
   "www.pole-valorial.fr",
   "www.rennes.aeroport.fr",
+  "www.sorbonne-universite.fr",
+  "u-paris.fr",
+  "www.capdigital.com",
+  "www.cci-paris-idf.fr",
+  "www.univ-st-etienne.fr",
+  "www.citedudesign.com",
+  "www.mines-stetienne.fr",
+  "www.cimes-hub.com",
+  "www.insa-lyon.fr",
+  "www.cpe.fr",
+  "www.ube.fr",
+  "www.vitagora.com",
+  "institut-agro-dijon.fr",
+  "www.bsb-education.com",
+  "www.univ-tln.fr",
+  "isen-mediterranee.fr",
+  "www.univ-reims.fr",
+  "neoma-bs.fr",
+  "esad-reims.fr",
+  "www.univ-angers.fr",
+  "www.vegepolys-valley.eu",
+  "www.groupe-esa.com",
 ]);
 
 const CATEGORIES = new Set([
@@ -110,8 +132,8 @@ function textesEcrits(f: FicheLocale): string[] {
 }
 
 describe("fiches locales : sources et dates", () => {
-  it("couvre dix villes qui existent dans le catalogue", () => {
-    expect(FICHES).toHaveLength(10);
+  it("couvre dix-sept villes qui existent dans le catalogue", () => {
+    expect(FICHES).toHaveLength(17);
     const slugs = new Set(VILLES_CORE.map((v) => v.slug));
     for (const f of FICHES) expect(slugs.has(f.slug), f.slug).toBe(true);
   });
