@@ -64,6 +64,7 @@ import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
 import { passerFileAttente } from "./file-attente";
+import { passerPrisesEnCharge } from "./prise-en-charge-societe";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
 import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
@@ -227,6 +228,10 @@ export interface BilanPassageReseau {
   fileAttenteInformes?: number;
   fileAttenteEffacees?: number;
   fileAttenteEteintes?: number;
+  /** Prise en charge Société (art. 3.5) : échues (60 jours sans rendez-vous), prolongées (une fois) et terminées (protection non prolongée). */
+  prisesEnChargeEchues?: number;
+  prisesEnChargeProlongees?: number;
+  prisesEnChargeTerminees?: number;
   /** Alertes internes « réservation sans rendez-vous, terme proche » parties à ce passage. */
   reservationsBientotEchues: number;
   /** E5 : alertes internes « proposition en attente depuis plus de 5 jours ouvrés » parties. */
@@ -348,6 +353,7 @@ type NomEtape =
   | "annulations-rendez-vous"
   | "reservations-sans-rendez-vous"
   | "reservations-echues"
+  | "prises-en-charge"
   | "file-attente"
   | "rappels-dossier"
   | "chiffrement-pieces"
@@ -390,6 +396,9 @@ function bilanVide(): BilanPassageReseau {
     fileAttenteInformes: 0,
     fileAttenteEffacees: 0,
     fileAttenteEteintes: 0,
+    prisesEnChargeEchues: 0,
+    prisesEnChargeProlongees: 0,
+    prisesEnChargeTerminees: 0,
     reservationsBientotEchues: 0,
     propositionsEnAttente: 0,
     echeancesSuspendues: 0,
@@ -440,6 +449,15 @@ async function passer(
     ["annulations-rendez-vous", () => etapeAnnulationsRendezVous(maintenant)],
     ["reservations-sans-rendez-vous", () => etapeReservationsSansRendezVous(maintenant, bilan)],
     ["reservations-echues", () => etapeReservationsEchues(maintenant, bilan)],
+    // Art. 3.5 : la prise en charge Société (PR G), AVANT la file d'attente : une prise en charge
+    // échue ce matin ouvre ses 30 jours de repos, et une protection terminée libère l'entreprise.
+    [
+      "prises-en-charge",
+      () =>
+        passerPrisesEnCharge(maintenant, bilan, prisma as never, (siren, terme) =>
+          faitsDeLaSociete(siren, terme, null),
+        ),
+    ],
     // Art. 3.5 : la file d'attente (PR F), APRÈS les échéances : une réservation échue ce matin ouvre ses 30 jours de repos.
     ["file-attente", () => passerFileAttente(maintenant, bilan)],
     ["rappels-dossier", () => etapeRappelsDossier(maintenant, bilan)],

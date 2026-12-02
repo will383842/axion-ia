@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const etat = vi.hoisted(() => ({
   autres: [] as Array<Record<string, unknown>>,
   reservations: [] as Array<Record<string, unknown>>,
+  prises: [] as Array<Record<string, unknown>>,
   maj: [] as Array<Record<string, unknown>>,
   envoyes: [] as Array<Record<string, unknown>>,
 }));
@@ -49,6 +50,7 @@ vi.mock("@/lib/prisma", () => {
   const prisma = {
     $transaction: async (f: (t: unknown) => unknown) => f(prisma),
     presentationReservation: { findMany: vi.fn(async () => etat.reservations) },
+    priseEnChargeSociete: { findMany: vi.fn(async () => etat.prises) },
     presentationEntreprise: {
       findUnique: vi.fn(async (a: { include?: unknown }) => {
         const base = {
@@ -88,6 +90,7 @@ import {
   MESSAGE_DECLARATION_PLUS_ANCIENNE,
   MESSAGE_DEJA_ATTRIBUEE,
   MESSAGE_EN_REPOS,
+  MESSAGE_PRISE_EN_CHARGE_SOCIETE,
 } from "../presentations";
 
 const dejaBienRecue = {
@@ -100,6 +103,7 @@ const opts = { civilite: "" as const, nomFamille: "" };
 beforeEach(() => {
   etat.autres = [];
   etat.reservations = [];
+  etat.prises = [];
   etat.maj = [];
   etat.envoyes = [];
 });
@@ -163,6 +167,22 @@ describe("doublon « Bien reçu » : une entreprise déjà attribuée ne reçoit
     const r = await appliquerReponse("P2", "bien_recu", opts);
     expect(r).toEqual({ ok: false, message: MESSAGE_DEJA_ATTRIBUEE });
     expect(MESSAGE_DEJA_ATTRIBUEE).toContain("déjà attribuée");
+    expect(etat.maj).toEqual([]);
+    expect(etat.envoyes).toEqual([]);
+  });
+  it("« Bien reçu » refusé si la Société a l'entreprise en charge, sans rien écrire ni envoyer", async () => {
+    etat.prises = [
+      {
+        siret: "12345678200017",
+        enregistreeAt: new Date("2026-11-01T10:00:00Z"),
+        reserveeJusquAt: new Date("2026-12-30T22:59:59.999Z"),
+        protegeeJusquAt: null,
+        echueAt: null,
+        rendezVousPrisAt: null,
+      },
+    ];
+    const r = await appliquerReponse("P2", "bien_recu", opts, new Date("2026-11-20T10:00:00Z"));
+    expect(r).toEqual({ ok: false, message: MESSAGE_PRISE_EN_CHARGE_SOCIETE });
     expect(etat.maj).toEqual([]);
     expect(etat.envoyes).toEqual([]);
   });
