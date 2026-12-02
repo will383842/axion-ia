@@ -11,6 +11,7 @@
  * peut indexer un article en DB qui était en FS, sans casser le routing.
  */
 
+import { AUTEUR_ARTICLE } from "@/lib/blog/auteur-article";
 import type { ContentType } from "../../../../prisma/generated/client";
 import type { Locale } from "@/i18n/routing";
 import { BLOG_POSTS, getBlogPost } from "@/content/transversal";
@@ -259,7 +260,7 @@ export async function loadBlogArticleForView(
       publishedAt: isoDate(dbArticle.publishedAt),
       updatedAt: dbArticle.updatedAt ? isoDate(dbArticle.updatedAt) : null,
       readingTime: estimateReadingTimeFromBody(dbArticle.body ?? dbArticle.bodyText ?? ""),
-      author: "Manon",
+      author: AUTEUR_ARTICLE.nom,
       // Catégorisation 2026-06-16 — catégorie réelle (dérivée du serviceSector) + tags persistés.
       category: catTags?.category?.nameFr ?? "Cas d'usage",
       categorySlug: catTags?.category?.slug ?? null,
@@ -372,7 +373,7 @@ export async function loadBlogIndexForView(
     // hub et le `CollectionPage` n'ont pas à afficher une autre fraîcheur.
     updatedAt: a.updatedAt ? isoDate(a.updatedAt) : null,
     readingTime: a.readingTime ? `${a.readingTime} min` : "5 min",
-    author: a.author?.name ?? "Manon",
+    author: AUTEUR_ARTICLE.nom,
     category: a.category?.name ?? "Cas d'usage",
     categorySlug: a.category?.slug ?? null,
     villeSlug: null,

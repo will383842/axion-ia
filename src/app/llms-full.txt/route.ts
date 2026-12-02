@@ -45,6 +45,7 @@ import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { SITE_URL } from "@/lib/seo";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
+import { articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -67,6 +68,7 @@ const cleQuestion = (q: string) =>
   q.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
 
 export async function GET() {
+  const sectionBlog = sectionBlogLlms(await articlesBlogPourLlms(), SITE_URL);
   const sectionVideos = auFormatNorme(sectionVideosLlms(await videosPubliees(), SITE_URL, true));
 
   // `FAQ_GLOBAL` et `CASE_STUDIES` sont de la PROSE STOCKÉE : leurs montants sont écrits en
@@ -169,7 +171,7 @@ ${EN_BREF_APPORTEURS}
 ${APPORTEURS_QUESTIONS_LLMS.map((q) => `**${q.question}** ${q.reponse}`).join("\n\n")}
 
 Pages : ${SITE_URL}/fr/devenir-commercial-ia · dossier de 3 minutes : ${SITE_URL}/fr/devenir-commercial-ia/candidature
-${sectionVideos}
+${sectionBlog}${sectionVideos}
 ## Observatoire
 
 ${ligneObservatoireLlms(SITE_URL)}

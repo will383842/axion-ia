@@ -316,6 +316,21 @@ const nextConfig: NextConfig = {
           destination: "/fr/diagnostic#observatoire",
           statusCode: 301,
         },
+        // Auteur des articles (décision de Williams, 02/12/2026) : l'ancienne URL d'auteur du
+        // personnage « Manon » (404 jusqu'ici) renvoie en 301 vers la fiche de Williams Jullin.
+        // Aucune page n'est supprimée (`/fr/equipe/manon` reste servie). L'EN (désactivé)
+        // atterrit sur la cible FR, comme le fait le proxy pour tout /en/*.
+        // Garde : tests/unit/seo/auteur-articles-williams.spec.ts.
+        {
+          source: "/:locale(fr|en)/blog/auteur/manon",
+          destination: "/fr/equipe/williams",
+          statusCode: 301,
+        },
+        {
+          source: "/:locale(fr|en)/blog/author/manon",
+          destination: "/fr/equipe/williams",
+          statusCode: 301,
+        },
         // Cas concrets éteints (2026-11-08, retrait juridique) : URLs déjà indexées → 301 vers la
         // page la plus proche (/fr/methodologie), plutôt qu'un 404 sec. Les notFound() des pages
         // restent en filet. Les redirections ne sont posées que tant que l'interrupteur

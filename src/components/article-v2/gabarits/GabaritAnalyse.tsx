@@ -9,6 +9,7 @@
  * méthode, carte auteur, badge Qualiopi, mention IA, partage, questions
  * associées, articles liés, précédent/suivant, vidéo, newsletter, CTA.
  */
+import { slugAuteurArticle } from "@/lib/blog/auteur-article";
 import "@/styles/article-v2/analyse.css";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -193,7 +194,7 @@ export function MiseEnPageAnalyse({
           />
           <AuthorByline
             authorName={view.author}
-            authorSlug={view.author.toLowerCase()}
+            authorSlug={slugAuteurArticle(view.author)}
             {...(p.bylineManon
               ? { authorAvatarUrl: p.bylineManon.avatarUrl, authorBio: p.bylineManon.bio }
               : {})}
