@@ -519,6 +519,8 @@ export async function creerFicheEtPreparerContratAction(input: {
   if (typeof qui === "string") return refus(qui);
   if (!peutRetenirUnApporteur(qui.role)) return refus(REFUS_RETENIR);
   let ficheCreee = false;
+  // Fiche existante reprise : le rendez-vous est rattaché sans que cet appel ait créé de fiche.
+  let rattacheExistante = false;
   // Une fiche vient d'être créée ou reliée : l'écran, le compteur et la liste doivent le savoir,
   // y compris quand on sort en refus juste après.
   const rafraichir = (rdvId: string): void => {
@@ -587,6 +589,7 @@ export async function creerFicheEtPreparerContratAction(input: {
             "Une fiche apporteur existe déjà à cette adresse : rattachement impossible (Calendly injoignable ou fiche à vérifier). S'il y a plusieurs fiches, choisissez la bonne dans la liste (groupe « Même adresse e-mail »).",
           );
         }
+        rattacheExistante = true;
       } else if (issue.motif === "rattache_entre_temps") {
         // La fiche vient d'être créée (ou reliée) par un autre geste : rien à créer ici.
         if (issue.submissionId) {
@@ -605,6 +608,13 @@ export async function creerFicheEtPreparerContratAction(input: {
       rafraichir(rdv.id);
     }
     const apercu = await apercuContratApporteurAction({ calendlyEventId: rdv.id });
+    if (rattacheExistante && apercu.etat === "erreur") {
+      return {
+        ...apercu,
+        message: `Rendez-vous rattaché à la fiche existante. ${apercu.message}`,
+        ficheCreee,
+      };
+    }
     return { ...apercu, ficheCreee };
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "fiche-et-contrat" } });
