@@ -615,7 +615,6 @@ export default async function BlogArticle({ params }: Props) {
         view={{
           ...view,
           featuredImageAlt: altImagePourLocale(view.featuredImageAlt, view.title, loc),
-          faqItems: faqItemsAffiches,
         }}
         locale={loc}
         html={dbBodyHtml}
@@ -644,11 +643,7 @@ export default async function BlogArticle({ params }: Props) {
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
         }))}
         themeEncart={themeEncart}
-        jsonLd={[
-          articleJsonLd,
-          ...(personJsonLd ? [personJsonLd] : []),
-          ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : []),
-        ]}
+        jsonLd={personJsonLd ? [articleJsonLd, personJsonLd] : [articleJsonLd]}
       />
     );
   }
