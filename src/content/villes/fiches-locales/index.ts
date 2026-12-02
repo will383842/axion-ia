@@ -27,6 +27,13 @@ import { FICHE_LIMOGES } from "./limoges";
 import { FICHE_ROUEN } from "./rouen";
 import { FICHE_CAEN } from "./caen";
 import { FICHE_METZ } from "./metz";
+import { FICHE_PERPIGNAN } from "./perpignan";
+import { FICHE_MULHOUSE } from "./mulhouse";
+import { FICHE_BESANCON } from "./besancon";
+import { FICHE_NANCY } from "./nancy";
+import { FICHE_BOULOGNE_BILLANCOURT } from "./boulogne-billancourt";
+import { FICHE_MONTREUIL } from "./montreuil";
+import { FICHE_ARGENTEUIL } from "./argenteuil";
 
 export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   marseille: FICHE_MARSEILLE,
@@ -55,6 +62,13 @@ export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   rouen: FICHE_ROUEN,
   caen: FICHE_CAEN,
   metz: FICHE_METZ,
+  perpignan: FICHE_PERPIGNAN,
+  mulhouse: FICHE_MULHOUSE,
+  besancon: FICHE_BESANCON,
+  nancy: FICHE_NANCY,
+  "boulogne-billancourt": FICHE_BOULOGNE_BILLANCOURT,
+  montreuil: FICHE_MONTREUIL,
+  argenteuil: FICHE_ARGENTEUIL,
 };
 
 export function ficheLocale(slug: string): FicheLocale | undefined {

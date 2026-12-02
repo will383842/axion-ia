@@ -1,0 +1,175 @@
+// @vitest-environment node
+
+/**
+ * Décision de Williams (02/12/2026) : les articles du blog ne sont plus signés par la
+ * persona « Manon » ; l'auteur est Williams Jullin, dans le JSON-LD ET dans la signature
+ * visible. Et les articles du blog figurent dans /llms.txt et /llms-full.txt, générés depuis
+ * la même source que le sitemap des articles.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  sitemap: vi.fn(),
+  findMany: vi.fn(),
+}));
+
+vi.mock("@/app/sitemap", () => ({ default: mocks.sitemap }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { articleTranslation: { findMany: mocks.findMany } },
+}));
+vi.mock("@/lib/seo", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  SITE_URL: "https://axion-ia.com",
+}));
+
+import { buildBlogPostingEquipeJsonLd } from "@/lib/seo-content-gen-factories";
+import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
+import { BRAND, FOUNDER } from "@/lib/brand";
+import { articlesBlogPourLlms, resumeCourt, sectionBlogLlms } from "../../../src/app/_llms/blog";
+
+const RACINE = path.resolve(__dirname, "../../..");
+const lire = (p: string) => readFileSync(path.join(RACINE, p), "utf8");
+
+describe("JSON-LD du BlogPosting : l'auteur est Williams Jullin", () => {
+  const ld = buildBlogPostingEquipeJsonLd({
+    title: "Un article",
+    description: "Un résumé",
+    slug: "un-article",
+    locale: "fr",
+    publishedAt: "2026-11-01",
+    updatedAt: "2026-11-02",
+    urlSegment: "blog",
+    auteur: auteurArticleJsonLd(),
+  });
+
+  it("author est un Person nommé, avec l'URL de sa fiche et son sameAs LinkedIn", () => {
+    expect(ld["@type"]).toBe("BlogPosting");
+    expect(ld["author"]).toMatchObject({
+      "@type": "Person",
+      name: "Williams Jullin",
+      url: `${BRAND.url}/fr/equipe/williams`,
+      sameAs: [FOUNDER.linkedin],
+    });
+  });
+
+  it("aucune trace de la persona dans le JSON-LD de l'article", () => {
+    expect(JSON.stringify(ld).toLowerCase()).not.toContain("manon");
+    expect(ld["creator"]).toBeUndefined();
+  });
+
+  it("le drapeau AI Act art. 50 reste émis", () => {
+    expect(ld["aiGenerated"]).toBe(true);
+  });
+});
+
+describe("signature visible", () => {
+  it("le slug d'auteur de Williams est celui de sa fiche, les autres signatures sont inchangées", () => {
+    expect(AUTEUR_ARTICLE.nom).toBe("Williams Jullin");
+    expect(slugAuteurArticle("Williams Jullin")).toBe("williams");
+    expect(slugAuteurArticle("Will")).toBe("will");
+  });
+
+  it("la page article, les gabarits et la carte catégorie ne signent plus « Manon »", () => {
+    const fichiers = [
+      "src/app/[locale]/blog/[slug]/page.tsx",
+      "src/app/[locale]/blog/categorie/[slug]/page.tsx",
+      "src/app/[locale]/blog/feed.xml/route.ts",
+      "src/components/article-v2/gabarits/GabaritChiffres.tsx",
+      "src/components/article-v2/gabarits/GabaritFaq.tsx",
+      "src/components/article-v2/gabarits/GabaritAnalyse.tsx",
+    ];
+    for (const f of fichiers) {
+      const src = lire(f);
+      expect(src, f).not.toMatch(/author:\s*"Manon"|authorName="Manon"|getManon/);
+    }
+    const loader = lire("src/server/content-gen/blog/loader.ts");
+    expect(loader).not.toMatch(/author:\s*(?:a\.author\?\.name \?\? )?"Manon"/);
+  });
+});
+
+describe("301 de l'ancienne URL d'auteur du personnage", () => {
+  const config = lire("next.config.ts");
+  it.each(["/:locale(fr|en)/blog/auteur/manon", "/:locale(fr|en)/blog/author/manon"])(
+    "%s → fiche de Williams Jullin",
+    (source) => {
+      const i = config.indexOf(`source: "${source}"`);
+      expect(i, source).toBeGreaterThan(-1);
+      const bloc = config.slice(i, i + 160);
+      expect(bloc).toContain('destination: "/fr/equipe/williams"');
+      expect(bloc).toContain("statusCode: 301");
+    },
+  );
+
+  it("la fiche de la persona n'est pas supprimée", () => {
+    expect(() => lire("src/app/[locale]/equipe/[slug]/page.tsx")).not.toThrow();
+  });
+});
+
+describe("llms.txt et llms-full.txt : section Blog", () => {
+  beforeEach(() => {
+    delete process.env["DATABASE_URL"];
+    mocks.sitemap.mockResolvedValue([
+      { url: "https://axion-ia.com/fr/blog/ancien", lastModified: "2026-10-01" },
+      { url: "https://axion-ia.com/fr/blog/recent", lastModified: "2026-11-20" },
+      { url: "https://axion-ia.com/fr/blog/categorie/ia", lastModified: "2026-11-25" },
+      { url: "https://axion-ia.com/fr/guides/guide-x", lastModified: "2026-11-25" },
+    ]);
+    mocks.findMany.mockResolvedValue([
+      {
+        slug: "ancien",
+        title: "Article [ancien]",
+        excerpt: "Résumé ancien.",
+        metaDescription: null,
+      },
+      { slug: "recent", title: "Article récent", excerpt: null, metaDescription: "Méta récente." },
+    ]);
+  });
+
+  it("liste les articles du sitemap blog (pas les taxonomies), du plus récent au plus ancien", async () => {
+    const a = await articlesBlogPourLlms();
+    expect(a.map((x) => x.url)).toEqual([
+      "https://axion-ia.com/fr/blog/recent",
+      "https://axion-ia.com/fr/blog/ancien",
+    ]);
+    const section = sectionBlogLlms(a, "https://axion-ia.com");
+    expect(section).toContain("## Blog");
+    expect(section).toContain(
+      "- [Article récent](https://axion-ia.com/fr/blog/recent): Méta récente.",
+    );
+    expect(section).toContain(
+      "- [Article ancien](https://axion-ia.com/fr/blog/ancien): Résumé ancien.",
+    );
+  });
+
+  it("section vide sans article, et au build stub", async () => {
+    expect(sectionBlogLlms([], "https://axion-ia.com")).toBe("");
+    process.env["DATABASE_URL"] = "postgresql://stub:stub@stub.invalid:5432/stub";
+    expect(await articlesBlogPourLlms()).toEqual([]);
+  });
+
+  it("une base muette ne fait jamais échouer le fichier", async () => {
+    mocks.sitemap.mockRejectedValue(new Error("db down"));
+    expect(await articlesBlogPourLlms()).toEqual([]);
+  });
+
+  it("le résumé est court et sur une ligne", () => {
+    const r = resumeCourt(`ligne un\n\nligne deux ${"mot ".repeat(100)}`);
+    expect(r.length).toBeLessThanOrEqual(180);
+    expect(r).not.toContain("\n");
+  });
+
+  it("les deux routes branchent la section Blog", () => {
+    for (const f of ["src/app/llms.txt/route.ts", "src/app/llms-full.txt/route.ts"]) {
+      const src = lire(f);
+      expect(src, f).toContain("articlesBlogPourLlms");
+      expect(src, f).toContain("${sectionBlog}");
+    }
+  });
+
+  it("la source est le builder du sitemap des articles, sans liste en dur", () => {
+    const src = lire("src/app/_llms/blog.ts");
+    expect(src).toContain('sitemap({ id: Promise.resolve("blog") })');
+  });
+});
