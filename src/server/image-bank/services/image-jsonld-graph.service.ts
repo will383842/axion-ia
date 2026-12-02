@@ -183,74 +183,27 @@ function buildBreadcrumb(args: {
   };
 }
 
+/**
+ * G9-6 — Nœud « sujet » : simple RÉFÉRENCE vers l'entité décrite sur sa propre
+ * page (offre, article). On n'y met ni nom, ni description, ni prix : un même
+ * `@id` ne doit jamais porter deux noms différents d'une page à l'autre, et un
+ * `Course` sans offre ou un `Event` sans date seraient invalides. Les types
+ * `Course` et `Event` sont donc ramenés à `Service`.
+ */
 function buildSubjectEntity(args: {
   image: ImageAsset;
   translation: ImageAssetTranslation;
   pageUrl: string;
   inLanguage: string;
 }): SchemaOrgNode | null {
-  const subjectType = args.image.subjectOfType ?? "Service";
   const subjectUrl = args.image.subjectOfUrl;
   if (!subjectUrl) return null;
-
-  const baseEntity = {
-    "@id": `${subjectUrl}#${subjectType.toLowerCase()}`,
-    name: args.translation.title ?? "",
-    description: args.translation.aiSummary ?? args.translation.caption ?? "",
+  const type = args.image.subjectOfType === "Article" ? "Article" : "Service";
+  return {
+    "@id": `${subjectUrl}#${type.toLowerCase()}`,
+    "@type": type,
     url: subjectUrl,
-    inLanguage: args.inLanguage,
-    image: { "@id": `${args.pageUrl}#image` },
   };
-
-  switch (subjectType) {
-    case "Service":
-      return {
-        "@type": "Service",
-        ...baseEntity,
-        serviceType:
-          args.image.module === "audits"
-            ? "AI audit"
-            : args.image.module === "implementations"
-              ? "AI implementation"
-              : "AI intervention",
-        provider: { "@id": ORG_ID },
-        areaServed: args.image.targetCity
-          ? { "@type": "City", name: args.image.targetCity }
-          : { "@type": "Country", name: "France" },
-      };
-
-    case "Course":
-      return {
-        "@type": "Course",
-        ...baseEntity,
-        provider: { "@id": ORG_ID },
-        offers: {
-          "@type": "Offer",
-          priceCurrency: "EUR",
-          availability: "https://schema.org/InStock",
-        },
-      };
-
-    case "Event":
-      return {
-        "@type": "Event",
-        ...baseEntity,
-        organizer: { "@id": ORG_ID },
-        location: args.image.targetCity
-          ? { "@type": "Place", name: args.image.targetCity }
-          : { "@type": "VirtualLocation", name: "Online" },
-        eventAttendanceMode: "https://schema.org/MixedEventAttendanceMode",
-      };
-
-    case "Article":
-    default:
-      return {
-        "@type": "Article",
-        ...baseEntity,
-        author: { "@id": ORG_ID },
-        publisher: { "@id": ORG_ID },
-      };
-  }
 }
 
 // ──────────────────────────────────────────────────────────

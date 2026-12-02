@@ -10,6 +10,7 @@ import Link from "next/link";
 import ReactDOM from "react-dom";
 
 import { prisma } from "@/lib/prisma";
+import { FOUNDER } from "@/lib/brand";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import {
@@ -165,6 +166,8 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const pageUrl = `${siteUrl}/${locale}/${segment}/${tr.slug}`;
   const downloadSegment = locale === "fr" ? "telecharger" : "download";
 
+  // G9-6 — fil JSON-LD = fil visible (même module, mêmes libellés).
+  const imageModuleCtx = getModuleContext(image.module, locale);
   const graph = buildImageDetailGraph({
     image,
     translation: tr,
@@ -177,7 +180,15 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         name: locale === "fr" ? "Banque d'images" : "Image bank",
         url: `${siteUrl}/${locale}/${segment}`,
       },
-      { name: tr.title, url: pageUrl },
+      ...(imageModuleCtx
+        ? [
+            {
+              name: imageModuleCtx.label,
+              url: `${siteUrl}/${locale}/${segment}?module=${image.module}`,
+            },
+          ]
+        : []),
+      { name: cleanImageTitle(tr.title), url: pageUrl },
     ],
   });
 
@@ -283,7 +294,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     limit: 10,
   });
 
-  const moduleCtx = getModuleContext(image.module, locale);
+  const moduleCtx = imageModuleCtx;
   const secondaryKeywords = Array.isArray(image.keywordsSecondary)
     ? (image.keywordsSecondary.filter((k) => typeof k === "string" && k.length > 0) as string[])
     : [];
@@ -342,7 +353,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
           )}
           <li aria-hidden="true">/</li>
           <li className="text-gray-700" aria-current="page">
-            {tr.title}
+            {pageTitle}
           </li>
         </ol>
       </nav>
@@ -399,10 +410,10 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             {/* Byline E-E-A-T : autorité (qui ?) + fraîcheur (quand ?) visibles. */}
             <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
               <Link
-                href={`/${locale}/a-propos`}
+                href={`/${FOUNDER.pageLocale}${FOUNDER.pagePath}`}
                 className="hover:text-terracotta font-medium text-gray-600"
               >
-                {isFr ? "Par Axion-IA" : "By Axion-IA"}
+                {isFr ? "Par Williams Jullin" : "By Williams Jullin"}
               </Link>
               {publishedLabel && (
                 <>

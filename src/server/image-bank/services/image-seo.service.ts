@@ -99,7 +99,7 @@ export class ImageSeoService {
         name: resolveCopyrightHolder(image.copyrightHolder),
       },
       copyrightYear: referenceDate.getFullYear(),
-      copyrightNotice: this.buildCopyrightNotice(image, referenceDate),
+      copyrightNotice: this.buildCopyrightNotice(image, referenceDate, lang),
       license: image.licenseUrl || DEFAULT_LICENSE_URL,
       acquireLicensePage: pageUrl,
       creditText: resolveCopyrightHolder(image.copyrightHolder),
@@ -329,12 +329,14 @@ export class ImageSeoService {
   /** Cache tag pour invalidation manuelle. */
   static readonly CACHE_TAGS = CACHE_TAGS;
 
-  private buildCopyrightNotice(image: ImageAsset, date: Date): string {
+  private buildCopyrightNotice(image: ImageAsset, date: Date, lang: ImageBankLocale): string {
     const year = date.getFullYear();
     const holder = resolveCopyrightHolder(image.copyrightHolder);
     const licenseType =
       (image.licenseType ?? DEFAULT_LICENSE_TYPE).toUpperCase().replace("CC-BY-4.0", "CC BY 4.0") ||
       "CC BY 4.0";
+    // G9-6 — pages FR : mention en français, société légale « Axion IA SAS ».
+    if (lang === "fr") return `© Axion IA SAS — Licence ${licenseType}`;
     return `© ${year} ${holder}. Licensed under ${licenseType} — axion-ia.com`;
   }
 }
