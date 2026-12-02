@@ -7,6 +7,7 @@ import {
   articlesAMettreAJour,
   executerFileMajArticles,
   intentionDe,
+  nomErreur,
   majArticlesActive,
   majArticlesParJour,
   plafondMajUsd,
@@ -408,6 +409,7 @@ describe("un porteur de coût par article", () => {
       coutAujourdhuiUsd: async () => 0,
       reserverQuota: async () => 1,
       noter: async () => {},
+      tracer: async () => {},
       enregistrer: async () => true,
       marquerFait: async () => {},
     };
@@ -431,9 +433,24 @@ describe("amorçage : un premier passage dès la mise en ligne", () => {
   const amorcages = () =>
     h.ajouts.filter((a) => a.file === "maj-articles" && a.nom === "maj-articles-amorcage");
 
+  beforeEach(() => {
+    vi.stubEnv("MAJ_ARTICLES_ACTIVE", "true");
+  });
+
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllEnvs();
     h.ajouts.length = 0;
+  });
+
+  it("interrupteur éteint : aucun amorçage (le jobId du jour ne doit pas être consommé)", async () => {
+    vi.stubEnv("MAJ_ARTICLES_ACTIVE", "false");
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-03-04T06:05:00.000Z"));
+    await bootRepeatableJobs();
+    expect(amorcages()).toHaveLength(0);
+    // Le cron, lui, reste posé : il sort tout seul quand la file est éteinte.
+    expect(h.ajouts.filter((x) => x.nom === "maj-articles-quotidienne")).toHaveLength(1);
   });
 
   it("ajoute le passage du jour sous un jobId daté, sans toucher au cron", async () => {
@@ -564,5 +581,124 @@ describe("refus consignés pour la liste « Refusés à valider »", () => {
       }),
     );
     expect(r.resultats[0]?.statut).toBe("refuse-par-doctrine");
+  });
+});
+
+describe("trace par article (M7-10)", () => {
+  it("erreur de la porte ou du fournisseur : nom ET code, jamais le message", async () => {
+    class BlogClaudeRefusError extends Error {
+      override name = "BlogClaudeRefusError";
+      constructor(
+        m: string,
+        readonly code: string,
+      ) {
+        super(m);
+      }
+    }
+    const r = await executerFileMajArticles(
+      deps({
+        reecrire: async () => {
+          throw new BlogClaudeRefusError("clé sk-ant-SECRET refusée", "eteint");
+        },
+      }),
+    );
+    expect(r.resultats[0]?.erreur).toBe("BlogClaudeRefusError:eteint");
+    expect(JSON.stringify(r)).not.toContain("SECRET");
+    expect(nomErreur(Object.assign(new Error("x"), { code: "a b; SECRET" }))).toBe("Error");
+  });
+
+  it("réécriture en erreur : étape « redaction » et NOM de l'erreur, jamais le message", async () => {
+    const tracer = vi.fn(async () => {});
+    class ErreurApiTest extends Error {
+      override name = "ErreurApiTest";
+    }
+    const r = await executerFileMajArticles(
+      deps({
+        tracer,
+        reecrire: async () => {
+          throw new ErreurApiTest("sk-ant-SECRET message brut");
+        },
+      }),
+    );
+    expect(r.resultats[0]).toMatchObject({
+      statut: "erreur-reecriture",
+      etape: "redaction",
+      erreur: "ErreurApiTest",
+    });
+    expect(JSON.stringify(r)).not.toContain("SECRET");
+    expect(tracer).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: "ai-act-impact-eti-france-2026", etape: "redaction" }),
+    );
+    expect(JSON.stringify(tracer.mock.calls)).not.toContain("SECRET");
+  });
+
+  it("une erreur sans nom exploitable donne un nom neutre", async () => {
+    const r = await executerFileMajArticles(
+      deps({
+        reecrire: async () => {
+          throw "chaîne brute sk-ant-SECRET";
+        },
+      }),
+    );
+    expect(r.resultats[0]?.erreur).toBe("ErreurInconnue");
+  });
+
+  it("étape atteinte selon l'issue : vérification, porte qualité, écriture", async () => {
+    const t = async (over: Partial<DependancesFileMaj>) =>
+      (await executerFileMajArticles(deps(over))).resultats[0]?.etape;
+    expect(await t({ reecrire: async () => ({ html: "<p>court</p>", coutUsd: 0 }) })).toBe(
+      "verification",
+    );
+    expect(await t({ controlerDoctrine: async () => ["x : y"] })).toBe("verification");
+    expect(await t({ enregistrer: async () => false })).toBe("porte-qualite");
+    expect(await t({})).toBe("ecriture");
+  });
+
+  it("une panne de la trace ne change pas le résultat", async () => {
+    const r = await executerFileMajArticles(
+      deps({
+        tracer: async () => {
+          throw new Error("redis down");
+        },
+      }),
+    );
+    expect(r.resultats[0]?.statut).toBe("mis-a-jour");
+  });
+});
+
+describe("passage ciblé forcé (M7-10)", () => {
+  it("traite les slugs forcés (même hors liste fermée), sans doublon, borné par MAJ_ARTICLES_PAR_JOUR", async () => {
+    const candidats = vi.fn(async (slugs?: ReadonlyArray<string>) =>
+      (slugs ?? []).map((s) => art(s)),
+    );
+    let n = 0;
+    const r = await executerFileMajArticles(
+      deps({
+        slugsForces: ["hors-liste-a", "hors-liste-b", "hors-liste-a"],
+        candidats,
+        reserverQuota: async () => ++n,
+      }),
+    );
+    expect(candidats).toHaveBeenCalledWith(["hors-liste-a", "hors-liste-b"]);
+    // MAJ_ARTICLES_PAR_JOUR vaut 1 par défaut : un seul article malgré deux slugs forcés.
+    expect(r.resultats.map((x) => x.slug)).toEqual(["hors-liste-a"]);
+  });
+
+  it("idempotent : un slug déjà fait n'est pas retraité ; plafond respecté", async () => {
+    const d = deps({
+      slugsForces: ["hors-liste-a"],
+      candidats: async () => [art("hors-liste-a", { fait: true })],
+    });
+    expect((await executerFileMajArticles(d)).statut).toBe("rien-a-faire");
+    expect(d.reecrire).not.toHaveBeenCalled();
+    const p = deps({ slugsForces: ["hors-liste-a"], coutAujourdhuiUsd: async () => 60 });
+    expect((await executerFileMajArticles(p)).statut).toBe("plafond");
+    expect(p.reecrire).not.toHaveBeenCalled();
+  });
+
+  it("éteinte : le forçage n'allume rien", async () => {
+    const d = deps({ env: {}, slugsForces: ["hors-liste-a"] });
+    expect((await executerFileMajArticles(d)).statut).toBe("desactive");
+    expect(d.reecrire).not.toHaveBeenCalled();
   });
 });
