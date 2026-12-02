@@ -194,10 +194,6 @@ export interface DependancesFileMaj {
   /** Pose le marqueur « mis à jour » : l'article ne revient plus dans la file. */
   readonly marquerFait: (articleId: string) => Promise<void>;
   /**
-   * Garde le texte refusé (avant, après, raison) pour la liste « Refusés à valider ». Facultative ;
-   * un échec ici ne change jamais le résultat de la file.
-   */
-  /**
    * Passage ciblé forcé : liste de slugs qui remplace la liste fermée pour CE passage. N'allume rien
    * (la file doit être active) et ne contourne ni le quota du jour, ni le plafond de coût, ni
    * « fait », ni la limite d'essais, ni les refus consignés : un slug déjà fait n'est pas retraité.
@@ -205,6 +201,10 @@ export interface DependancesFileMaj {
   readonly slugsForces?: ReadonlyArray<string>;
   /** Trace de fin de traitement d'un article (journal, suivi). Facultative ; sa panne est sans effet. */
   readonly tracer?: (t: TraceMajArticle) => Promise<void>;
+  /**
+   * Garde le texte refusé (avant, après, raison) pour la liste « Refusés à valider ». Facultative ;
+   * un échec ici ne change jamais le résultat de la file.
+   */
   readonly consignerRefus?: (a: {
     readonly article: ArticleAMettreAJour;
     readonly html: string;

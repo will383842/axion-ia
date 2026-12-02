@@ -15,7 +15,7 @@ import { majArticlesActive, type ResultatFileMaj } from "./file-maj-articles";
 
 export const MAJ_ARTICLES_QUEUE_NAME = "maj-articles";
 
-/** La charge ne porte qu'un horodatage : aucune donnée d'article dans la file. */
+/** La charge porte un horodatage et, pour un passage forcé, des slugs : aucune donnée d'article. */
 export interface FileMajArticlesJobData {
   readonly tick?: string;
   /** Passage ciblé forcé : slugs (liste remplaçant la liste fermée pour ce passage). */

@@ -20,6 +20,8 @@ import {
   RAISON_NON_ENREGISTRE,
 } from "../file-maj-articles";
 import { dependancesFileMaj } from "../file-maj-articles-io";
+import { slugsForcesDe } from "../file-maj-articles-worker";
+import { redis } from "@/lib/redis";
 
 // ── Amorçage de la file (voir le bloc `describe` en fin de fichier) ──────────
 // `bootRepeatableJobs` vit dans `src/server/queue/queues.ts`, qui instancie les files
@@ -78,6 +80,7 @@ const sim = vi.hoisted(() => {
 
 vi.mock("../../providers/blog-claude", () => ({ genererTexteBlogClaude: sim.claude }));
 vi.mock("../../providers/job-porteur", () => ({ creerJobPorteur: sim.porteur }));
+vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
 vi.mock("../doctrine-check", () => ({
   checkDoctrine: vi.fn(async () => ({ blockingViolations: [] })),
 }));
@@ -700,5 +703,58 @@ describe("passage ciblé forcé (M7-10)", () => {
     const d = deps({ env: {}, slugsForces: ["hors-liste-a"] });
     expect((await executerFileMajArticles(d)).statut).toBe("desactive");
     expect(d.reecrire).not.toHaveBeenCalled();
+  });
+});
+
+describe("slugsForcesDe (charge du worker)", () => {
+  it("charge absente ou mal formée : liste vide", () => {
+    expect(slugsForcesDe(undefined)).toEqual([]);
+    expect(slugsForcesDe({})).toEqual([]);
+    expect(slugsForcesDe({ slugs: "x" } as unknown as { slugs: string[] })).toEqual([]);
+  });
+
+  it("garde les slugs valides, sans doublon ; écarte types, majuscules et chemins", () => {
+    const brut = [1, "A", "../x", "ok", "ok"] as unknown as string[];
+    expect(slugsForcesDe({ slugs: brut })).toEqual(["ok"]);
+  });
+
+  it("borne à 100 slugs", () => {
+    const slugs = Array.from({ length: 150 }, (_, i) => `slug-${i}`);
+    const r = slugsForcesDe({ slugs });
+    expect(r).toHaveLength(100);
+    expect(r[99]).toBe("slug-99");
+  });
+});
+
+describe("traceur Redis par article", () => {
+  it("écrit maj-articles:trace:<slug> pour 30 jours, sans message d'erreur", async () => {
+    const set = vi.spyOn(redis, "set").mockResolvedValue("OK");
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const io = dependancesFileMaj(new Date("2027-03-04T10:07:00.000Z"));
+      await io.tracer?.({
+        slug: "formation-ia-angers",
+        statut: "erreur-reecriture",
+        etape: "verification",
+        erreur: "BlogClaudeRefusError:eteint",
+      });
+      expect(set).toHaveBeenCalledTimes(1);
+      const [cle, valeur, mode, duree] = set.mock.calls[0] as unknown as [
+        string,
+        string,
+        string,
+        number,
+      ];
+      expect(cle).toBe("maj-articles:trace:formation-ia-angers");
+      expect(mode).toBe("EX");
+      expect(duree).toBe(2592000);
+      const v = JSON.parse(valeur) as Record<string, unknown>;
+      expect(v.slug).toBe("formation-ia-angers");
+      expect(v.erreur).toBe("BlogClaudeRefusError:eteint");
+      expect(valeur).not.toMatch(/message/i);
+    } finally {
+      set.mockRestore();
+      log.mockRestore();
+    }
   });
 });
