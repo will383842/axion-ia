@@ -181,6 +181,15 @@ describe("porte de qualité · villes indexées et cliquet", () => {
     expect(new Set(VILLES_INDEXEES_SANS_FICHE).size).toBe(VILLES_INDEXEES_SANS_FICHE.length);
   });
 
+  it("cliquet à zéro : aucune fiche sous le seuil, chacune dépasse 250 mots propres", () => {
+    expect(Object.keys(FICHES_SOUS_LE_SEUIL)).toEqual([]);
+    for (const f of FICHES) {
+      expect(echecs(f.slug, FICHES_LOCALES), f.slug).toEqual([]);
+      const autres = FICHES.filter((g) => g.slug !== f.slug);
+      expect(motsPropres(f, autres), f.slug).toBeGreaterThanOrEqual(SEUILS_QUALITE.motsPropresMin);
+    }
+  });
+
   it("cliquet par contenu : fiches sous le seuil = sous-ensemble de la liste initiale (slugs et critères)", () => {
     const INITIALE: Record<string, string[]> = {
       marseille: ["M"],
