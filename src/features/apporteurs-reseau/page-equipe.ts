@@ -101,12 +101,17 @@ const SELECTION_EXISTANT = {
   photoEtat: true,
   photoKind: true,
   photoStoragePath: true,
+  // Pour revenir en arrière si le dépôt de la photo échoue.
+  photoValideeAt: true,
+  photoValideeParAdminId: true,
+  photoRefusMotif: true,
+  photoConsentVersion: true,
   contactEmailHash: true,
   apporteurReseauId: true,
 } as const;
 
 /** Les versions du contrat lues en base : signature (`version`) et avenant ENREGISTRÉ (`versionCible`). */
-async function versionDuContrat(apporteurId: string): Promise<string> {
+export async function versionDuContrat(apporteurId: string): Promise<string> {
   const [a, avenant] = await Promise.all([
     prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
@@ -160,12 +165,16 @@ export async function demanderMaPage(
 
   // 2. Limite par IP d'abord (empreinte, jamais l'adresse en clair). Les limites par apporteur et anti double clic
   // viennent APRÈS la validation : une demande invalide (case oubliée…) ne doit pas consommer le créneau.
-  const empreinteIp = hashIp(entree.ip) ?? "inconnue";
-  const parIp = await checkRateLimit(`apporteur-page-equipe:ip:${empreinteIp}`, {
-    limit: IP_PAR_HEURE,
-    windowSec: HEURE,
-  });
-  if (!parIp.allowed) return refus("limite", "Trop de tentatives. Réessayez dans une heure.");
+  // Sans empreinte (adresse absente ou illisible), on n'invente pas une clé commune « inconnue » : elle ferait
+  // partager une même limite à tous les inconnus. Seule la limite par apporteur s'applique alors.
+  const empreinteIp = hashIp(entree.ip);
+  if (empreinteIp) {
+    const parIp = await checkRateLimit(`apporteur-page-equipe:ip:${empreinteIp}`, {
+      limit: IP_PAR_HEURE,
+      windowSec: HEURE,
+    });
+    if (!parIp.allowed) return refus("limite", "Trop de tentatives. Réessayez dans une heure.");
+  }
 
   // 3. Validation stricte, avant tout effet.
   if (!accordPageEquipeRecevable(entree.accord)) {
@@ -245,15 +254,19 @@ export async function demanderMaPage(
         throw new Abandon("indisponible");
       }
 
+      // La photo est OBLIGATOIRE : sans photo envoyée, il faut que la fiche en ait déjà une.
+      if (!avecPhoto && !existant?.photoStoragePath) throw new Abandon("photo");
+
       const publiee = existant?.status === "publie";
       let memberId = existant?.id ?? "";
       // Fiche déjà publiée retrouvée par l'empreinte de l'adresse, pas encore reliée : on la relie, sans toucher
       // au contenu (le `where` garde la jointure atomique : un lien posé entre-temps n'est jamais écrasé).
       if (existant && publiee && existant.apporteurReseauId === null) {
-        await t.teamMember.updateMany({
+        const lien = await t.teamMember.updateMany({
           where: { id: existant.id, apporteurReseauId: null },
           data: { apporteurReseauId: dossier.id },
         });
+        if (lien.count !== 1) throw new Abandon("indisponible");
       }
       if (!existant || !publiee) {
         const lieu = await resoudreLieu(t, v.commun.lieu);
@@ -296,7 +309,13 @@ export async function demanderMaPage(
         };
         if (existant) {
           const r = await t.teamMember.updateMany({
-            where: { id: existant.id, erasureRequestedAt: null, status: { not: "publie" } },
+            where: {
+              id: existant.id,
+              erasureRequestedAt: null,
+              status: { not: "publie" },
+              // Une fiche retrouvée par l'empreinte ne doit pas être prise à un autre dossier entre-temps.
+              OR: [{ apporteurReseauId: null }, { apporteurReseauId: dossier.id }],
+            },
             data: donnees,
           });
           if (r.count !== 1) throw new Abandon("indisponible");
@@ -392,6 +411,13 @@ export async function demanderMaPage(
         appliquee: !publiee,
         photoEtatAvant: existant?.photoEtat ?? "aucune",
         photoConsentAvant: existant?.photoConsentAt ?? null,
+        photoAvant: {
+          photoValideeAt: existant?.photoValideeAt ?? null,
+          photoValideeParAdminId: existant?.photoValideeParAdminId ?? null,
+          photoRefusMotif: existant?.photoRefusMotif ?? null,
+          photoConsentVersion: existant?.photoConsentVersion ?? null,
+        },
+        personKey,
       };
     });
 
@@ -400,6 +426,13 @@ export async function demanderMaPage(
     appliquee: boolean;
     photoEtatAvant: string;
     photoConsentAvant: Date | null;
+    photoAvant: {
+      photoValideeAt: Date | null;
+      photoValideeParAdminId: string | null;
+      photoRefusMotif: string | null;
+      photoConsentVersion: string | null;
+    };
+    personKey: string;
   };
   try {
     try {
@@ -410,7 +443,11 @@ export async function demanderMaPage(
       effet = await transaction();
     }
   } catch (e) {
-    if (e instanceof Abandon) return refus("indisponible", MESSAGE_PAGE_INDISPONIBLE);
+    if (e instanceof Abandon) {
+      return e.message === "photo"
+        ? refus("photo", "Ajoutez votre photo : elle est nécessaire pour votre page.")
+        : refus("indisponible", MESSAGE_PAGE_INDISPONIBLE);
+    }
     if ((e as { code?: string } | null)?.code === "P2002") {
       return refus("erreur", "Un problème est survenu. Réessayez dans quelques minutes.");
     }
@@ -434,7 +471,25 @@ export async function demanderMaPage(
         await prisma.teamMember
           .updateMany({
             where: { id: effet.memberId, status: { not: "publie" } },
-            data: { photoEtat: effet.photoEtatAvant, photoConsentAt: effet.photoConsentAvant },
+            data: {
+              photoEtat: effet.photoEtatAvant,
+              photoConsentAt: effet.photoConsentAvant,
+              ...effet.photoAvant,
+            },
+          })
+          .catch(() => undefined);
+        // L'accord photo tracé dans la transaction n'a plus d'objet : on le note comme retiré.
+        await prisma.consentEvent
+          .create({
+            data: {
+              personKey: effet.personKey,
+              formRef: versionPhoto.formRef,
+              consentVersion: versionPhoto.version,
+              action: "optout",
+              occurredAt: new Date(),
+              ipHash: hashIp(entree.ip),
+              userAgent: null,
+            },
           })
           .catch(() => undefined);
         await prisma.teamMemberEvent
@@ -447,11 +502,14 @@ export async function demanderMaPage(
   }
 
   // 6. Alerte « Apporteurs » : prénom + initiale seulement ; fail-soft, jamais bloquante.
-  await alerterPageEquipeAttendRelecture({
-    memberId: effet.memberId,
-    prenom: dossier.prenom,
-    nom: dossier.nom,
-  }).catch(() => undefined);
+  // Seulement si la demande a été appliquée : une fiche déjà publiée n'attend aucune relecture.
+  if (effet.appliquee) {
+    await alerterPageEquipeAttendRelecture({
+      memberId: effet.memberId,
+      prenom: dossier.prenom,
+      nom: dossier.nom,
+    }).catch(() => undefined);
+  }
 
   return { ok: true, photo };
 }

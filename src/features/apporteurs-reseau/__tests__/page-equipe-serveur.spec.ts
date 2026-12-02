@@ -12,7 +12,7 @@ const m = vi.hoisted(() => ({
   inv: { updateMany: vi.fn(), create: vi.fn() },
   sub: { create: vi.fn() },
   ev: { create: vi.fn() },
-  ce: { createMany: vi.fn() },
+  ce: { createMany: vi.fn(), create: vi.fn() },
   city: { findMany: vi.fn() },
   ap: { findUnique: vi.fn() },
   app: { findUnique: vi.fn() },
@@ -103,7 +103,7 @@ const demande = (over: Record<string, unknown> = {}) => ({
   jeton: JETON,
   reponse: reponse(),
   accord: true,
-  photo: null,
+  photo: PHOTO,
   ip: "203.0.113.9",
   userAgent: "Mozilla/5.0",
   ...over,
@@ -119,6 +119,8 @@ beforeEach(() => {
   m.tm.findUnique.mockResolvedValue(null);
   m.tm.findFirst.mockResolvedValue(null);
   m.tm.create.mockResolvedValue({ id: "fiche-1" });
+  m.ce.create.mockResolvedValue({});
+  m.ev.create.mockResolvedValue({});
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.inv.create.mockResolvedValue({ id: "trace-1" });
   m.inv.updateMany.mockResolvedValue({ count: 0 });
@@ -243,7 +245,7 @@ describe("accord et photo", () => {
     expect(r.ok).toBe(true);
     const cree = m.tm.create.mock.calls[0]![0].data;
     expect(cree.linkedinConsentAt).toBeNull();
-    expect(cree.photoConsentAt).toBeUndefined();
+    expect(cree.photoConsentAt).toBeInstanceOf(Date);
   });
 });
 
@@ -288,8 +290,23 @@ describe("création de la fiche", () => {
       expect.objectContaining({ memberId: "fiche-1", acteur: "espace_apporteur" }),
     );
   });
-  it("sans photo : un seul accord tracé, pas de dépôt", async () => {
-    await demanderMaPage(demande() as never, ALLUME);
+  it("photo OBLIGATOIRE : sans photo et sans photo déjà enregistrée, rien n'est écrit", async () => {
+    const r = await demanderMaPage(demande({ photo: null }) as never, ALLUME);
+    expect(r).toMatchObject({ ok: false, motif: "photo" });
+    expect(m.tm.create).not.toHaveBeenCalled();
+    expect(m.sub.create).not.toHaveBeenCalled();
+  });
+  it("photo OBLIGATOIRE : sans nouvelle photo mais fiche qui en a déjà une, la demande passe, un seul accord tracé", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: "fiche-1",
+      slug: "julie",
+      status: "a_valider",
+      category: "apporteur",
+      erasureRequestedAt: null,
+      photoStoragePath: "originaux/x",
+    });
+    const r = await demanderMaPage(demande({ photo: null }) as never, ALLUME);
+    expect(r).toEqual({ ok: true, photo: "aucune" });
     expect(m.ce.createMany.mock.calls[0]![0].data).toHaveLength(1);
     expect(m.depot).not.toHaveBeenCalled();
   });
@@ -377,6 +394,28 @@ describe("création de la fiche", () => {
       data: { apporteurReseauId: ID },
     });
   });
+  it("fiche publiée : si le rattachement ne touche aucune ligne, la demande est refusée (lien pris entre-temps)", async () => {
+    m.tm.findFirst.mockResolvedValueOnce(publiee({ apporteurReseauId: null }));
+    m.tm.updateMany.mockResolvedValue({ count: 0 });
+    const r = await demanderMaPage(demande() as never, ALLUME);
+    expect(r).toEqual({ ok: false, motif: "indisponible", message: MESSAGE_PAGE_INDISPONIBLE });
+    expect(m.sub.create).not.toHaveBeenCalled();
+  });
+  it("fiche non publiée retrouvée par l'empreinte : la mise à jour ne prend jamais le lien d'un autre dossier", async () => {
+    m.tm.findFirst.mockResolvedValueOnce({
+      id: "ancienne",
+      slug: "julie",
+      status: "a_valider",
+      category: "apporteur",
+      erasureRequestedAt: null,
+      apporteurReseauId: null,
+    });
+    await demanderMaPage(demande() as never, ALLUME);
+    expect(m.tm.updateMany.mock.calls[0]![0].where).toMatchObject({
+      id: "ancienne",
+      OR: [{ apporteurReseauId: null }, { apporteurReseauId: ID }],
+    });
+  });
   it("photo : si le dépôt échoue, l'état et la date d'accord photo reviennent à l'état d'avant", async () => {
     m.depot.mockResolvedValue({ ok: false, erreur: "x" });
     m.ev.create.mockResolvedValue({});
@@ -384,7 +423,41 @@ describe("création de la fiche", () => {
     expect(r).toEqual({ ok: true, photo: "echec" });
     expect(m.tm.updateMany).toHaveBeenLastCalledWith({
       where: { id: "fiche-1", status: { not: "publie" } },
-      data: { photoEtat: "aucune", photoConsentAt: null },
+      data: {
+        photoEtat: "aucune",
+        photoConsentAt: null,
+        photoValideeAt: null,
+        photoValideeParAdminId: null,
+        photoRefusMotif: null,
+        photoConsentVersion: null,
+      },
+    });
+    // L'accord photo devenu sans objet est tracé comme retiré.
+    expect(m.ce.create.mock.calls[0]![0].data).toMatchObject({ action: "optout" });
+  });
+  it("photo : le retour arrière rend aussi la validation et le motif d'avant", async () => {
+    const validee = new Date("2026-11-01T10:00:00Z");
+    m.tm.findUnique.mockResolvedValue({
+      id: "fiche-1",
+      slug: "julie",
+      status: "a_valider",
+      category: "apporteur",
+      erasureRequestedAt: null,
+      photoEtat: "validee",
+      photoValideeAt: validee,
+      photoValideeParAdminId: "admin-1",
+      photoRefusMotif: "floue",
+      photoConsentVersion: "team-photo-v1",
+      photoStoragePath: "originaux/x",
+    });
+    m.depot.mockResolvedValue({ ok: false, erreur: "x" });
+    await demanderMaPage(demande() as never, ALLUME);
+    expect(m.tm.updateMany.mock.calls.at(-1)![0].data).toMatchObject({
+      photoEtat: "validee",
+      photoValideeAt: validee,
+      photoValideeParAdminId: "admin-1",
+      photoRefusMotif: "floue",
+      photoConsentVersion: "team-photo-v1",
     });
   });
   it("fiche en cours d'effacement : refus neutre", async () => {
@@ -417,6 +490,32 @@ describe("création de la fiche", () => {
   it("la ville n'est affichée que si l'apporteur le choisit", async () => {
     await demanderMaPage(demande({ afficherVille: true }) as never, ALLUME);
     expect(m.tm.create.mock.calls[0]![0].data.afficherVille).toBe(true);
+  });
+});
+
+describe("limites et alerte", () => {
+  it("adresse illisible : pas de clé IP commune « inconnue », seule la limite par apporteur s'applique", async () => {
+    await demanderMaPage(demande({ ip: "" }) as never, ALLUME);
+    const cles = m.rate.mock.calls.map((c) => c[0] as string);
+    expect(cles.some((k) => k.includes(":ip:"))).toBe(false);
+    expect(cles.some((k) => k.includes("inconnue"))).toBe(false);
+    expect(cles.some((k) => k.includes(`:id:${ID}`))).toBe(true);
+  });
+  it("alerte envoyée quand la demande est appliquée", async () => {
+    await demanderMaPage(demande() as never, ALLUME);
+    expect(m.telegram).toHaveBeenCalledTimes(1);
+  });
+  it("pas d'alerte « relecture » quand la fiche est déjà publiée (rien n'est appliqué)", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: "fiche-1",
+      slug: "julie",
+      status: "publie",
+      category: "apporteur",
+      erasureRequestedAt: null,
+      apporteurReseauId: ID,
+    });
+    await demanderMaPage(demande() as never, ALLUME);
+    expect(m.telegram).not.toHaveBeenCalled();
   });
 });
 
