@@ -26,7 +26,12 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 import type { StatutPresentation } from "../../../prisma/generated/client";
 
 import { lireEtablissementParSiret } from "./annuaire";
-import { constaterRegistre, enregistrerConstat, type EtatRegistre } from "./registre-presentation";
+import {
+  constaterRegistre,
+  enregistrerConstat,
+  type ConstatRegistre,
+  type EtatRegistre,
+} from "./registre-presentation";
 import {
   enregistrerEtablissement,
   lireEtablissements,
@@ -61,6 +66,9 @@ import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
 import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-suivant";
 import { ordreDeFile } from "./file-attente-regles";
 import { lireAutresOccupants } from "./occupation";
+
+/** Plafond de la lecture du registre à la création (en plus du délai de 4 s de l'annuaire par appel). */
+const PLAFOND_REGISTRE_MS = 5_000;
 
 // ── Signalements avant de répondre ───────────────────────────────────────
 
@@ -362,18 +370,28 @@ export async function creerPresentation(
     };
   }
   // Une seule lecture du registre public par création (plan T2) : nom si champ vide, ville, état.
+  // Plafond de temps : au-delà, le constat est « indisponible » et la création n'est jamais bloquée.
   let nomRegistre = "";
-  const constat = await constaterRegistre(siret, async (x) => {
-    const r = await lireEtablissementParSiret(x);
-    if (r.ok) nomRegistre = r.entreprise.denomination ?? "";
-    return r;
-  });
+  let minuteur: ReturnType<typeof setTimeout> | undefined;
+  const constat = await Promise.race([
+    constaterRegistre(siret, async (x) => {
+      const r = await lireEtablissementParSiret(x);
+      if (r.ok) nomRegistre = r.entreprise.denomination ?? "";
+      return r;
+    }),
+    new Promise<ConstatRegistre>((resolve) => {
+      minuteur = setTimeout(
+        () => resolve({ etat: "indisponible", ville: null, codePostal: null, siret: null }),
+        PLAFOND_REGISTRE_MS,
+      );
+    }),
+  ]).finally(() => clearTimeout(minuteur));
   if (options.refuserSiFerme && constat.etat === "fermee")
     return {
       ok: false,
       etatRegistre: "fermee",
       message:
-        "Cet établissement est fermé au registre public : vérifiez le SIRET de l'établissement actuel",
+        "Cet établissement est fermé au registre public : vérifiez le SIRET de l'établissement actuel.",
     };
   let denomination = s.denomination.trim();
   if (!denomination) denomination = nomRegistre;

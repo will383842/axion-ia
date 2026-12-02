@@ -148,6 +148,33 @@ describe("declarerEntreprise", () => {
     expect(creerPresentation.mock.calls[0]![2]).toEqual({ refuserSiFerme: false });
   });
 
+  it.each(["", "  "])(
+    "T2 : ville vide (%j) = ville inconnue (null) dans l'alerte",
+    async (ville) => {
+      creerPresentation.mockResolvedValue({
+        ok: true,
+        id: "p1",
+        ville,
+        etatRegistre: "active",
+      });
+      expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
+      expect(alerterEntreprisePresentee.mock.calls[0]![0].ville).toBeNull();
+    },
+  );
+
+  it("T2 : fermée + ville nulle = « ville inconnue » signalée fermée", async () => {
+    creerPresentation.mockResolvedValue({
+      ok: true,
+      id: "p1",
+      ville: null,
+      etatRegistre: "fermee",
+    });
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
+    expect(alerterEntreprisePresentee.mock.calls[0]![0].ville).toBe(
+      "ville inconnue (établissement fermé au registre)",
+    );
+  });
+
   it("une panne de l'alerte Telegram n'annule pas la déclaration", async () => {
     alerterEntreprisePresentee.mockRejectedValue(new Error("telegram"));
     expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
