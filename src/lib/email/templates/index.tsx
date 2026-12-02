@@ -175,10 +175,12 @@ import {
   apporteurDossierLienSubject,
   ApporteurDossierLienEmail,
   apporteurDossierACompleterSubject,
+  apporteurPiecesARenvoyerSubject,
   ApporteurDossierACompleterEmail,
   apporteurKbisADeposerSubject,
   ApporteurKbisADeposerEmail,
   objetLibrePourGabarit,
+  ApporteurPiecesARenvoyerEmail,
   apporteurDossierRefuseSubject,
   ApporteurDossierRefuseEmail,
   apporteurDossierAVerifierSubject,
@@ -669,6 +671,10 @@ const TEMPLATES: TemplateMap = {
   "apporteur-dossier-a-completer": {
     subject: apporteurDossierACompleterSubject,
     component: ApporteurDossierACompleterEmail,
+  },
+  "apporteur-pieces-a-renvoyer": {
+    subject: apporteurPiecesARenvoyerSubject,
+    component: ApporteurPiecesARenvoyerEmail,
   },
   "apporteur-dossier-refuse": {
     subject: apporteurDossierRefuseSubject,

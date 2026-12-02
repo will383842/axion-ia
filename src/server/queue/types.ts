@@ -179,6 +179,7 @@ export type EmailJobName =
   // Réseau d'apporteurs, démarrage manuel (2026-10-05).
   | "apporteur-dossier-lien"
   | "apporteur-dossier-a-completer"
+  | "apporteur-pieces-a-renvoyer"
   | "apporteur-dossier-refuse"
   | "apporteur-dossier-a-verifier"
   | "apporteur-dossier-recu"

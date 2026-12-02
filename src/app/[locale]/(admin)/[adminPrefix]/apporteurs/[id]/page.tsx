@@ -39,10 +39,15 @@ import {
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { lireSoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
-import { lireSuiviEnvoiContrat } from "@/features/apporteurs-reseau/suivi-envoi-contrat";
+import { preparerDemandePieces } from "@/features/apporteurs-reseau/verification";
+import {
+  lireSuiviDemandePieces,
+  lireSuiviEnvoiContrat,
+} from "@/features/apporteurs-reseau/suivi-envoi-contrat";
 import { siretDe } from "@/features/apporteurs-reseau/siret-apporteur";
 import {
   PiecesVerification,
+  type DemandePiecesAffichee,
   type PieceAffichee,
 } from "@/components/admin/apporteurs/fiche/PiecesVerification";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
@@ -192,6 +197,19 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         ? "Contrat terminé : plus rien ne peut être envoyé depuis cette fiche."
         : null;
   const suivi = await lireSuiviEnvoiContrat(d.id);
+  // « Demander les pièces » : dossier signé à vérifier seulement (liste lue côté serveur).
+  const demandePieces: DemandePiecesAffichee | undefined =
+    aVerifier && peutOuvrirDossierApporteur(acces.role)
+      ? await (async () => {
+          const prep = await preparerDemandePieces(d.id).catch(() => null);
+          const dernier = await lireSuiviDemandePieces(d.id).catch(() => null);
+          return {
+            lignes: prep?.ok ? ((prep.envoi.payload.piecesARenvoyer as string[]) ?? []) : [],
+            suivi: dernier ? { etat: dernier.etat, le: jour(dernier.le) } : null,
+            dejaEnvoyee: prep?.ok ? prep.dejaEnvoyeLe !== null : false,
+          };
+        })()
+      : undefined;
   // Relevés mensuels (lot 4b', lecture seule) : mêmes rôles que le dossier (montants par apporteur).
   const releves = voitPii ? await lireRelevesDeLApporteur(d.id) : [];
   const MASQUE = "Réservé aux rôles autorisés";
@@ -342,6 +360,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               apporteurId={d.id}
               pieces={pieces}
               modifiable={aVerifier || d.statut === "signe"}
+              demande={demandePieces}
             />
           ) : (
             <p className="text-[color:var(--color-admin-fg-muted)]">
