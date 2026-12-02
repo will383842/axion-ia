@@ -149,7 +149,7 @@ export const FICHE_BORDEAUX: FicheLocale = {
     },
     {
       q: "La journée a-t-elle lieu à Mérignac, Pessac ou Talence ?",
-      a: "Oui. Les 28 communes de la métropole sont concernées, de Mérignac à Villenave-d'Ornon, en passant par Gradignan, Eysines, Le Bouscat ou Bruges. L’audit du matin et l’atelier de l’après-midi, limité à 15 personnes, se déroulent chez vous. Pour fixer le jour, l’adresse et les participants, réservez le premier échange gratuit de 45 minutes ; rien n’est engagé avant.",
+      a: "Oui. Les 28 communes de la métropole sont concernées, de Mérignac à Villenave-d'Ornon, en passant par Gradignan, Eysines, Le Bouscat ou Bruges. L’audit du matin et la formation de l’après-midi, limitée à 15 personnes, se déroulent chez vous. Pour fixer le jour, l’adresse et les participants, réservez le premier échange gratuit de 45 minutes ; rien n’est engagé avant.",
     },
     {
       q: "Alpha-RLH et Aerospace Valley travaillent-ils avec vous ?",
