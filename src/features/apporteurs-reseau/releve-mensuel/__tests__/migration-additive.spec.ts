@@ -86,6 +86,8 @@ describe("la migration du relevé mensuel est additive", () => {
             "_apporteurs_prise_en_charge_societe",
             "_pilotage_seo_journal",
             "_bing_pages_semaine",
+            "_refus_reecriture",
+            "_regroupement_articles_choisir_formation_ia",
           ].some((s) => d.endsWith(s)),
         ),
     );

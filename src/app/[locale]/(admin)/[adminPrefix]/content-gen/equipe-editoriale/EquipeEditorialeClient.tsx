@@ -10,6 +10,13 @@ import {
   type ArticleARelire,
 } from "@/server/actions/content-gen/equipe-editoriale";
 
+import {
+  rejeterRefusReecriture,
+  validerRefusReecriture,
+} from "@/server/actions/content-gen/refus-reecriture";
+import type { RefusALister } from "@/server/content-gen/quality/refus-reecriture-io";
+
+type RefusSerialise = Omit<RefusALister, "creeAt"> & { creeAt: string };
 type ArticleSerialise = Omit<ArticleARelire, "creeLe"> & { creeLe: string };
 
 interface Props {
@@ -17,6 +24,7 @@ interface Props {
   etat: { active: boolean; variable: boolean; console: boolean; raison?: string };
   quotas: { articlesMaxJour: number; majMaxJour: number };
   aRelire: ReadonlyArray<ArticleSerialise>;
+  refus: ReadonlyArray<RefusSerialise>;
   delais?: {
     medianeHeures30j: number | null;
     articles: ReadonlyArray<{
@@ -33,11 +41,20 @@ function libelleDelai(h: number | null): string {
   return h < 48 ? `${h} h` : `${Math.round(h / 24)} j`;
 }
 
-export function EquipeEditorialeClient({ adminPrefix, etat, quotas, aRelire, delais }: Props) {
+export function EquipeEditorialeClient({
+  adminPrefix,
+  etat,
+  quotas,
+  aRelire,
+  refus,
+  delais,
+}: Props) {
   const [enCours, demarrer] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [articles, setArticles] = useState(String(quotas.articlesMaxJour));
   const [maj, setMaj] = useState(String(quotas.majMaxJour));
+  const [refusTranches, setRefusTranches] = useState<string[]>([]);
+  const refusVisibles = refus.filter((r) => !refusTranches.includes(r.id));
 
   const agir = (fn: () => Promise<unknown>, ok: string) =>
     demarrer(async () => {
@@ -221,6 +238,64 @@ export function EquipeEditorialeClient({ adminPrefix, etat, quotas, aRelire, del
                 }
               >
                 Renvoyer en correction
+              </button>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section aria-labelledby="refus" className="space-y-3">
+        <h2 id="refus" className="text-lg font-medium">
+          Refusés à valider ({refusVisibles.length})
+        </h2>
+        {refusVisibles.length === 0 && (
+          <p className="text-sm">Aucune réécriture refusée en attente.</p>
+        )}
+        {refusVisibles.map((r) => (
+          <article key={r.id} className="space-y-2 rounded border p-4">
+            <h3 className="font-medium">{r.titre}</h3>
+            <p className="text-sm">
+              {r.source === "cas" ? "Démarche concrète" : "Mise à jour ciblée"} · /{r.slug}
+            </p>
+            <p className="text-sm">Raison : {r.raison}</p>
+            <details>
+              <summary className="cursor-pointer text-sm">Texte avant (publié)</summary>
+              <pre className="mt-1 max-h-80 overflow-auto text-xs whitespace-pre-wrap">
+                {r.texteAvant}
+              </pre>
+            </details>
+            <details>
+              <summary className="cursor-pointer text-sm">Texte après (refusé)</summary>
+              <pre className="mt-1 max-h-80 overflow-auto text-xs whitespace-pre-wrap">
+                {r.texteApres}
+              </pre>
+            </details>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={enCours}
+                className="rounded border px-3 py-1"
+                onClick={() =>
+                  agir(async () => {
+                    await validerRefusReecriture(r.id);
+                    setRefusTranches((t) => [...t, r.id]);
+                  }, "Nouveau texte publié.")
+                }
+              >
+                Valider
+              </button>
+              <button
+                type="button"
+                disabled={enCours}
+                className="rounded border px-3 py-1"
+                onClick={() =>
+                  agir(async () => {
+                    await rejeterRefusReecriture(r.id);
+                    setRefusTranches((t) => [...t, r.id]);
+                  }, "Refus rejeté : l'ancien texte est gardé.")
+                }
+              >
+                Rejeter
               </button>
             </div>
           </article>

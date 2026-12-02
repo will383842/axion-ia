@@ -22,6 +22,8 @@ describe("migration de la table des primes de challenge", () => {
         d !== NOM &&
         !d.endsWith("_apporteurs_file_attente") &&
         !d.endsWith("_apporteurs_presentation_registre") &&
+        !d.endsWith("_refus_reecriture") &&
+        !d.endsWith("_regroupement_articles_choisir_formation_ia") &&
         !d.endsWith("_apporteurs_prise_en_charge_societe"),
     );
     expect((NOM ?? "").slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);

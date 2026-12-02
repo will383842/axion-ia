@@ -77,7 +77,20 @@ export interface DependancesFileCas {
   readonly controlerDoctrine: (html: string) => Promise<ReadonlyArray<string>>;
   /** Écrit le texte validé. Peut refuser (porte qualité, verrou) en rendant `false`. */
   readonly enregistrer: (a: { readonly cas: CasPublie; readonly html: string }) => Promise<boolean>;
+  /**
+   * Garde le texte refusé (avant, après, raison) pour la liste « Refusés à valider ». Facultative ;
+   * un échec ici ne change jamais le résultat de la file.
+   */
+  readonly consignerRefus?: (a: {
+    readonly cas: CasPublie;
+    readonly html: string;
+    readonly raison: string;
+  }) => Promise<void>;
 }
+
+/** `enregistrer` ne dit pas pourquoi : porte qualité, conformité, faits ou verrou. */
+export const RAISON_CAS_NON_ENREGISTRE =
+  "Refusé à l'écriture : porte qualité, conformité, vérification des faits ou verrou";
 
 export type StatutCasReecrit =
   | "reecrit"
@@ -101,6 +114,19 @@ export interface ResultatFileCas {
   readonly coutUsd: number;
 }
 
+async function consigner(
+  d: DependancesFileCas,
+  cas: CasPublie,
+  html: string,
+  raison: string,
+): Promise<void> {
+  try {
+    await d.consignerRefus?.({ cas, html, raison });
+  } catch {
+    // La liste est une aide à la relecture : sa panne ne doit pas faire échouer la file.
+  }
+}
+
 async function traiter(d: DependancesFileCas, cas: CasPublie): Promise<ResultatCasReecrit> {
   const problemes = analyserArticleCas(cas.html, TYPE_CAS).problemes;
   let r: { readonly html: string; readonly coutUsd: number };
@@ -116,10 +142,12 @@ async function traiter(d: DependancesFileCas, cas: CasPublie): Promise<ResultatC
   }
   const apres = analyserArticleCas(r.html, TYPE_CAS).problemes;
   if (apres.length > 0) {
+    await consigner(d, cas, r.html, `Contrôle des démarches concrètes : ${apres.join(" ; ")}`);
     return { statut: "refuse-par-controle", slug: cas.slug, problemes: apres, coutUsd: r.coutUsd };
   }
   const doctrine = await d.controlerDoctrine(r.html);
   if (doctrine.length > 0) {
+    await consigner(d, cas, r.html, `Contrôle doctrine : ${doctrine.join(" ; ")}`);
     return {
       statut: "refuse-par-doctrine",
       slug: cas.slug,
@@ -128,6 +156,7 @@ async function traiter(d: DependancesFileCas, cas: CasPublie): Promise<ResultatC
     };
   }
   const ecrit = await d.enregistrer({ cas, html: r.html });
+  if (!ecrit) await consigner(d, cas, r.html, RAISON_CAS_NON_ENREGISTRE);
   return { statut: ecrit ? "reecrit" : "non-enregistre", slug: cas.slug, coutUsd: r.coutUsd };
 }
 
