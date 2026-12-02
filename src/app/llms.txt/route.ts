@@ -108,17 +108,17 @@ ${sectionQuestionsCourtesLlms(SITE_URL)}
 
 ${ligneGlossaireLlms(SITE_URL)}
 - [${AI_ACT_NAV.labelFr}](${SITE_URL}/fr${AI_ACT_NAV.href}): ${AI_ACT_NAV.descriptionFr}
-- [FAQ](${SITE_URL}/fr/faq): les questions fréquentes des dirigeants de PME, classées par thème.
-- [Base de connaissances](${SITE_URL}/fr/connaissances): fiches sourcées (méthodes, comparatifs, cas d’usage par secteur, définitions).
+- [FAQ](${SITE_URL}/fr/faq): questions fréquentes des dirigeants de PME.
+- [Base de connaissances](${SITE_URL}/fr/connaissances): fiches sourcées.
 - [Guide IA entreprise 2026](${SITE_URL}/fr/guide-ia): guide PDF gratuit de ${GUIDE_IA_PAGES} pages : usages, coûts, données, AI Act, retour sur investissement.
-- [Actualités IA](${SITE_URL}/fr/actualites): veille pour dirigeants de PME, chaque article daté. Version texte : ${SITE_URL}/api/markdown/actualites/{slug}.
+- [Actualités IA](${SITE_URL}/fr/actualites): veille pour dirigeants de PME. Version texte : ${SITE_URL}/api/markdown/actualites/{slug}.
 ${ligneCasConcrets}${ligneAvis}
 ## Qui sommes-nous, contact
 
-- [À propos](${SITE_URL}/fr/a-propos): Axion-IA, sa fondation et sa façon de travailler.
+- [À propos](${SITE_URL}/fr/a-propos): Axion-IA et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
 - [Contact](${SITE_URL}/fr/contact): ${COORDONNEES_PUBLIQUES.contactEmail}.
-- [Presse](${SITE_URL}/fr/presse): dossier de presse et contact dédié.
+- [Presse](${SITE_URL}/fr/presse): dossier de presse.
 - [Accessibilité](${SITE_URL}/fr/accessibilite): ${ACCESSIBILITE_LLMS}
 
 ## Réseau d'apporteurs d'affaires indépendants
@@ -129,13 +129,13 @@ ${ligneCasConcrets}${ligneAvis}
 ${sectionVideos}
 ## Optional
 
-- [Version complète](${SITE_URL}/llms-full.txt): les réponses développées, le glossaire complet et la FAQ.
-- [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA face aux autres options (consultants, agences, logiciels prêts à l’emploi).
+- [Version complète](${SITE_URL}/llms-full.txt): réponses développées, glossaire, FAQ.
+- [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA face aux autres options.
 ${ligneObservatoireLlms(SITE_URL)}
-${sectionTour}- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion-IA sous licence CC BY 4.0. Créateur : Williams Jullin, pour Axion IA SAS. Attribution à indiquer : « Williams Jullin / Axion IA SAS, CC BY 4.0 » avec un lien vers la page de l’image.
-- [Plan du site](${SITE_URL}/sitemap-index.xml): la liste de tous les plans du site.
-- [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): les fiches publiées, avec leur date de dernière révision.
-- [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): les images du site, version française.
+${sectionTour}- [Banque d’images](${SITE_URL}/fr/galerie): visuels sous licence CC BY 4.0, créés par Williams Jullin (Axion IA SAS). Attribution : « Williams Jullin / Axion IA SAS, CC BY 4.0 ».
+- [Plan du site](${SITE_URL}/sitemap-index.xml): tous les plans du site.
+- [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): fiches publiées, datées.
+- [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): images du site, version française.
 ${anglaisServi() ? `- [Plan des images, version anglaise](${SITE_URL}/sitemaps/images-en.xml): les images du site, version anglaise.\n` : ""}`;
 
   return new Response(recollerMontantsMasques(body), {
