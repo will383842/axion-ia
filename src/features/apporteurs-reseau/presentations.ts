@@ -719,10 +719,20 @@ async function refusBienRecu(
   // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe le périmètre ; « Bien reçu »
   // laisserait l'apporteur et la Société sur la même entreprise.
   const perimetre = (await lireEtablissements([presentationId])).get(presentationId)!;
+  // Même verrou advisory par SIREN que `prendreEnCharge` et la saisie, puis lecture par le client
+  // de la transaction : sans cela, une prise en charge commitée entre-temps échappe au contrôle.
+  // Hors transaction (`prisma` global), le verrou de session serait relâché aussitôt : on le saute.
+  const dbTx = db as unknown as {
+    $executeRaw?: (s: TemplateStringsArray, ...v: unknown[]) => Promise<unknown>;
+    $transaction?: unknown;
+  };
+  if (typeof dbTx.$executeRaw === "function" && typeof dbTx.$transaction !== "function")
+    await dbTx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${p.siren}`}))`;
   if (
     await priseEnChargeSocieteOccupe(
       { siren: p.siren, siret: perimetre.siret, entreprise: perimetre.entreprise },
       maintenant,
+      db as unknown as DbSociete,
     )
   )
     return MESSAGE_PRISE_EN_CHARGE_SOCIETE;

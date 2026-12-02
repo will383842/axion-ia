@@ -151,7 +151,8 @@ export async function perimetreOccupeParPresentation(
 export type DbSociete = {
   priseEnChargeSociete?: {
     findMany: (a: {
-      where: { siren: string };
+      where: Record<string, unknown>;
+      orderBy?: Array<Record<string, "asc" | "desc">>;
       select: Record<string, unknown>;
       take?: number;
     }) => Promise<PriseEnChargeVue[]>;
@@ -173,8 +174,9 @@ interface PriseEnChargeVue {
  * Les prises en charge du SIREN. Table absente (P2021) ou délégué absent de la copie : aucune.
  * Toute autre erreur remonte.
  */
-async function lirePrisesEnChargeVivantes(
+export async function lirePrisesEnChargeVivantes(
   siren: string,
+  maintenant: Date,
   db?: DbSociete,
 ): Promise<PriseEnChargeVue[]> {
   // Le client de l'appelant (transaction) s'il porte la table, sinon le client global.
@@ -183,7 +185,17 @@ async function lirePrisesEnChargeVivantes(
   if (!delegate) return [];
   try {
     return await delegate.findMany({
-      where: { siren },
+      // Filtre en base : une ligne terminée, ou échue depuis plus de 32 jours (30 jours de repos
+      // + marge), n'occupe plus rien ; sans ce filtre, `take` pouvait écarter une ligne vivante.
+      where: {
+        siren,
+        termineeAt: null,
+        OR: [
+          { echueAt: null },
+          { echueAt: { gt: new Date(maintenant.getTime() - 32 * 86_400_000) } },
+        ],
+      },
+      orderBy: [{ enregistreeAt: "asc" }, { id: "asc" }],
       select: {
         siret: true,
         enregistreeAt: true,
@@ -241,7 +253,7 @@ export async function priseEnChargeSocieteOccupe(
   maintenant: Date,
   db?: DbSociete,
 ): Promise<boolean> {
-  for (const l of await lirePrisesEnChargeVivantes(perimetre.siren, db))
+  for (const l of await lirePrisesEnChargeVivantes(perimetre.siren, maintenant, db))
     if (priseEnChargeOccupe(perimetre, l, maintenant)) return true;
   return false;
 }

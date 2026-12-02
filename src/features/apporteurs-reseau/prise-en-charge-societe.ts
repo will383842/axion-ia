@@ -233,7 +233,8 @@ export async function noterRendezVousPrisPriseEnCharge(
     return { ok: false, motif: "reservation_terminee" };
   if (!(prisAt.getTime() <= maintenant.getTime()))
     return { ok: false, motif: "pris_dans_le_futur" };
-  if (!(prisAt.getTime() >= l.enregistreeAt.getTime()))
+  // La saisie se compare à la MINUTE : le champ de la console n'a pas de secondes.
+  if (!(prisAt.getTime() >= Math.floor(l.enregistreeAt.getTime() / 60_000) * 60_000))
     return { ok: false, motif: "pris_avant_saisie" };
   if (!(prisAt.getTime() <= l.reserveeJusquAt.getTime()))
     return { ok: false, motif: "pris_apres_reservation" };

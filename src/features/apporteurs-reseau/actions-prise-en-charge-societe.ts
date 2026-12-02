@@ -122,14 +122,19 @@ export async function rendezVousPrisPriseEnChargeAction(
     if (!prisAt) return { etat: "erreur", message: "Date de prise du rendez-vous illisible." };
     const r = await noterRendezVousPrisPriseEnCharge(g.id, prisAt, maintenant);
     if (!r.ok) return { etat: "erreur", message: MESSAGES_REFUS[r.motif] ?? "Refusé." };
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: g.adminId,
-        action: "prise_en_charge_rendez_vous_pris",
-        targetType: "prise_en_charge_societe",
-        targetId: g.id,
-      },
-    });
+    // L'écriture est faite : un échec du journal ne la transforme jamais en « a échoué ».
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: g.adminId,
+          action: "prise_en_charge_rendez_vous_pris",
+          targetType: "prise_en_charge_societe",
+          targetId: g.id,
+        },
+      });
+    } catch (errJournal) {
+      Sentry.captureException(errJournal, { tags: { action: "prise-en-charge-rdv-pris-journal" } });
+    }
     revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
     return { etat: "ok", message: "Rendez-vous noté comme pris." };
   } catch (err) {
@@ -151,14 +156,19 @@ export async function rendezVousTenuPriseEnChargeAction(
     if (!tenuAt) return { etat: "erreur", message: "Date de tenue du rendez-vous illisible." };
     const r = await noterRendezVousTenuPriseEnCharge(g.id, tenuAt, maintenant);
     if (!r.ok) return { etat: "erreur", message: MESSAGES_REFUS[r.motif] ?? "Refusé." };
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: g.adminId,
-        action: "prise_en_charge_rendez_vous_tenu",
-        targetType: "prise_en_charge_societe",
-        targetId: g.id,
-      },
-    });
+    // L'écriture est faite : un échec du journal ne la transforme jamais en « a échoué ».
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: g.adminId,
+          action: "prise_en_charge_rendez_vous_tenu",
+          targetType: "prise_en_charge_societe",
+          targetId: g.id,
+        },
+      });
+    } catch (errJournal) {
+      Sentry.captureException(errJournal, { tags: { action: "prise-en-charge-rdv-tenu-journal" } });
+    }
     revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
     return { etat: "ok", message: "Rendez-vous tenu : prise en charge protégée six mois." };
   } catch (err) {
@@ -190,14 +200,21 @@ export async function rendezVousAnnulePriseEnChargeAction(
   try {
     const r = await noterRendezVousAnnulePriseEnCharge(g.id);
     if (!r.ok) return { etat: "erreur", message: MESSAGES_REFUS[r.motif] ?? "Refusé." };
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: g.adminId,
-        action: "prise_en_charge_rendez_vous_annule",
-        targetType: "prise_en_charge_societe",
-        targetId: g.id,
-      },
-    });
+    // L'écriture est faite : un échec du journal ne la transforme jamais en « a échoué ».
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: g.adminId,
+          action: "prise_en_charge_rendez_vous_annule",
+          targetType: "prise_en_charge_societe",
+          targetId: g.id,
+        },
+      });
+    } catch (errJournal) {
+      Sentry.captureException(errJournal, {
+        tags: { action: "prise-en-charge-rdv-annule-journal" },
+      });
+    }
     revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
     return {
       etat: "ok",
