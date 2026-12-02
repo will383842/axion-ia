@@ -32,6 +32,7 @@ import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import {
   etatDeLaPage,
+  kbisExige,
   libelleMotif,
   manquesDuDossier,
   valeursDuContrat,
@@ -188,6 +189,9 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const titre = TEXTES.bonjour(dossier.prenom);
 
   if (etat === "a_verifier") {
+    const kbis = kbisExige(dossier.declarations)
+      ? (dossier.pieces.find((x) => x.type === "immatriculation") ?? null)
+      : null;
     return (
       <Coquille titre={titre}>
         <EcranEtat
@@ -195,6 +199,29 @@ export default async function DossierApporteurPage({ params }: PageProps) {
           titre={TEXTES.recuTitre}
           ligne={TEXTES.recuLigne}
         />
+        {kbisExige(dossier.declarations) ? (
+          <section aria-labelledby="kbis-titre" className="mt-5">
+            <h2 id="kbis-titre" className="font-serif text-[22px] font-medium">
+              {TEXTES.kbisTitre}
+            </h2>
+            <p className="text-fg-soft mt-1 mb-3 text-[16px]">{TEXTES.kbisLigne}</p>
+            <ul className="grid gap-3">
+              <DepotPiece
+                id={dossier.id}
+                jeton={jeton}
+                type="immatriculation"
+                libelle={LIBELLE_PIECE.immatriculation}
+                aide={TEXTES.kbisAide}
+                piece={
+                  kbis
+                    ? { statut: kbis.statut, motif: kbis.motif, nomFichier: kbis.nomFichier }
+                    : null
+                }
+                motifLibelle={kbis?.statut === "a_retransmettre" ? libelleMotif(kbis.motif) : null}
+              />
+            </ul>
+          </section>
+        ) : null}
       </Coquille>
     );
   }
@@ -423,6 +450,7 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const publicDossier: DossierPublic = {
     id: dossier.id,
     jeton,
+    kbisExige: kbisExige(dossier.declarations),
     statut: dossier.statut === "a_completer" ? "a_completer" : "dossier_en_cours",
     prenom: dossier.prenom,
     nom: dossier.nom,
