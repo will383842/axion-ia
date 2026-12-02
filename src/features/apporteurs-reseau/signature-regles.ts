@@ -8,6 +8,7 @@
 
 // Import de TYPE seul : effacé à la compilation, il n'embarque pas le module serveur.
 import type { ValeursContrat } from "./contrat-pdf";
+import { CLE_REGISTRE_INDISPONIBLE } from "./marqueur-registre";
 import {
   ACCEPTATIONS,
   APPROCHE_VIGILANCE_CENTS,
