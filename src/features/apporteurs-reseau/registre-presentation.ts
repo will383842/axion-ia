@@ -107,9 +107,7 @@ export async function enregistrerConstat(
 }
 
 /** Constats connus pour ces présentations, par identifiant. Table absente ou base en panne : Map vide. */
-export async function lireRegistres(
-  ids: readonly string[],
-): Promise<Map<string, ConstatRegistre>> {
+export async function lireRegistres(ids: readonly string[]): Promise<Map<string, ConstatRegistre>> {
   const out = new Map<string, ConstatRegistre>();
   if (ids.length === 0) return out;
   try {

@@ -9,7 +9,9 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { presentationRegistre: { upsert: h.upsert, findUnique: h.findUnique, findMany: h.findMany } },
+  prisma: {
+    presentationRegistre: { upsert: h.upsert, findUnique: h.findUnique, findMany: h.findMany },
+  },
 }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: (...a: unknown[]) => h.signaler(...a) }));
 
