@@ -114,7 +114,7 @@ const refus = (
   message: string,
 ): ResultatSoumission => ({ ok: false, motif, message });
 
-type Tx = Pick<
+export type Tx = Pick<
   typeof prisma,
   | "teamMember"
   | "teamMemberEvent"
@@ -125,11 +125,11 @@ type Tx = Pick<
   | "authorProfile"
 >;
 
-class Abandon extends Error {}
+export class Abandon extends Error {}
 
 const arrondi2 = (n: number) => Math.round(n * 100) / 100;
 
-interface Lieu {
+export interface Lieu {
   citySlug: string | null;
   departmentCode: string | null;
   locationLabel: string;
@@ -138,7 +138,7 @@ interface Lieu {
 }
 
 /** Ville ou département reconnus par leur nom ; sinon libellé seul, sans coordonnées (jamais d'adresse). */
-async function resoudreLieu(tx: Tx, saisie: string): Promise<Lieu> {
+export async function resoudreLieu(tx: Tx, saisie: string): Promise<Lieu> {
   const libre: Lieu = {
     citySlug: null,
     departmentCode: null,
@@ -188,7 +188,7 @@ async function slugLibre(tx: Tx, slug: string): Promise<boolean> {
   return (await tx.authorProfile.findUnique({ where: { slug }, select: { id: true } })) === null;
 }
 
-async function premierSlugLibre(tx: Tx, base: string, categorie: string): Promise<string> {
+export async function premierSlugLibre(tx: Tx, base: string, categorie: string): Promise<string> {
   for (const c of candidatsSlug(base, categorie)) {
     if (!slugSchema.safeParse(c).success) continue;
     if (await slugLibre(tx, c)) return c;
