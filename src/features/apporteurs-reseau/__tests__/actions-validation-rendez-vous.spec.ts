@@ -210,6 +210,21 @@ describe("validation par rendez-vous : actions réservées aux administrateurs",
     expect(e["motif"]).toBe("Appel noté au carnet");
   });
 
+  it("écarter sans motif : refus, aucun appel au métier", async () => {
+    const r = await ecarterPropositionAction(INITIAL, form({ id: ID, confirmer: "oui" }));
+    expect(r.etat).toBe("erreur");
+    expect(h.ecarter).not.toHaveBeenCalled();
+  });
+
+  it("écarter avec motif : transmis au métier", async () => {
+    const r = await ecarterPropositionAction(
+      INITIAL,
+      form({ id: ID, confirmer: "oui", motif: "Ce n'est pas lui" }),
+    );
+    expect(r.etat).toBe("ok");
+    expect(h.ecarter).toHaveBeenCalledWith(ID, "u1", "Ce n'est pas lui");
+  });
+
   describe("proposition « rencontre: » : « Pris (convenu) le » (L9)", () => {
     beforeEach(() => {
       h.proposition = {

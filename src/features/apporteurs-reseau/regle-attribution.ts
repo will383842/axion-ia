@@ -15,6 +15,7 @@
  */
 
 import { EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE } from "./avenant/console-texte";
+import { CONTRAT_VERSION } from "./contrat-v2";
 import { PROTECTION_MOIS, ajouterMois, finDuNiemeJourParis } from "./regles";
 
 /** Durée de la réservation provisoire, à compter de la saisie (`recueAt`). */
@@ -151,6 +152,10 @@ export function regleDe(
   recueAt?: Date,
 ): RegleAttribution {
   if (actif !== true) return null;
+  // Verrou : la règle ne s'applique jamais à un contrat qui ne la contient pas. Si le contrat en
+  // service (`CONTRAT_VERSION`) est antérieur à la première version qui porte la règle, on revient
+  // à la confirmation par le silence plutôt que d'appliquer une règle sans base contractuelle.
+  if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RENDEZ_VOUS)) return null;
   if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) return "rendez_vous";
   const effet = dateEffetAvenant(avenant);
   if (effet === null) return null;

@@ -37,7 +37,8 @@ describe("migration du contrôle du registre", () => {
         !d.endsWith("_refus_reecriture") &&
         !d.endsWith("_regroupement_articles_choisir_formation_ia") &&
         !d.endsWith("_apporteurs_challenges_primes") &&
-        !d.endsWith("_bing_pages_semaine"),
+        !d.endsWith("_bing_pages_semaine") &&
+        !d.endsWith("_apporteurs_presentation_registre"),
     );
     expect((NOM ?? "").slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });

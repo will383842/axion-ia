@@ -290,9 +290,12 @@ export async function executerFileMajArticles(d: DependancesFileMaj): Promise<Re
   let total = 0;
   let statut: StatutFileMaj = "rien-a-faire";
   const vus = new Set<string>();
+  // Lu UNE fois : `noter` écrit déjà le coût de chaque article dans le compteur du jour,
+  // donc relire ce compteur à chaque tour et y ajouter `total` compterait le coût deux fois.
+  const coutAvantPassage = await d.coutAujourdhuiUsd();
 
   for (let i = 0; i < parJour; i++) {
-    if ((await d.coutAujourdhuiUsd()) + total >= plafond) {
+    if (coutAvantPassage + total >= plafond) {
       statut = resultats.length > 0 ? "termine" : "plafond";
       break;
     }

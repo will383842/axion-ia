@@ -12,17 +12,20 @@ import {
   RESERVATION_RENDEZ_VOUS_JOURS,
 } from "../apporteur-presentation-recue-rendez-vous";
 import { EntrepriseInformationCoordonneesEmail } from "../entreprise-information-coordonnees";
+import { ApporteurPropositionEcarteEmail } from "../apporteur-proposition-ecartee";
 
 const EXEMPLE = {
   contactName: "Camille Martin",
   entreprise: "Atelier Dumont",
   dateFinReservation: "24 janvier 2027",
   nomApporteur: "Alex Durand",
+  motif: "Ce n'est pas lui",
 };
 
 const GABARITS_DU_CHANTIER = {
   "apporteur-presentation-recue-rendez-vous": ApporteurPresentationRecueRendezVousEmail,
   "entreprise-information-coordonnees": EntrepriseInformationCoordonneesEmail,
+  "apporteur-proposition-ecartee": ApporteurPropositionEcarteEmail,
 } as const;
 
 const TOURNURES_INTERDITES = [

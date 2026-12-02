@@ -27,7 +27,7 @@ import {
   TEXTE_AVENANT_2_8,
   TEXTE_CONTRAT_SHA256,
 } from "../avenant/console-texte";
-import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
+import { CONTRAT_V2_MARKDOWN, CONTRAT_VERSION } from "../contrat-v2";
 import { etatPourApporteur } from "../declaration-regles";
 import { validationParRendezVousActive } from "../interrupteur-rendez-vous";
 import { presentationOccupe } from "../presentations";
@@ -64,6 +64,12 @@ describe("constantes et dates de la règle par rendez-vous", () => {
   it("réserve 60 jours et vise le contrat 2.8", () => {
     expect(RESERVATION_PROVISOIRE_JOURS).toBe(60);
     expect(VERSION_REGLE_RENDEZ_VOUS).toBe("2.8");
+  });
+
+  it("verrou : le contrat en service porte la règle (jamais un seuil au-delà du contrat)", () => {
+    // Si VERSION_REGLE_RENDEZ_VOUS dépasse CONTRAT_VERSION, `regleDe` rend null partout
+    // (voir regle-de-contrat.spec.ts) : la règle n'a plus de base contractuelle.
+    expect(versionAuMoins({ version: CONTRAT_VERSION }, VERSION_REGLE_RENDEZ_VOUS)).toBe(true);
   });
 
   it("finReservation : fin du 60e jour calendaire à Paris (N1)", () => {
@@ -700,13 +706,14 @@ describe("durcissements mineurs (relecture du 25/11)", () => {
 describe("verrous du lot 2 : module pur, aucun branchement", () => {
   const DOSSIER = join(process.cwd(), "src/features/apporteurs-reseau");
 
-  it("regle-attribution.ts n'importe que l'empreinte du contrat 2.8 et ./regles", () => {
+  it("regle-attribution.ts n'importe que le contrat 2.8 (empreinte et version) et ./regles", () => {
     const source = readFileSync(join(DOSSIER, "regle-attribution.ts"), "utf8");
     const imports = [...source.matchAll(/\bfrom\s+"([^"]+)"|\bimport\s+"([^"]+)"|import\(/g)].map(
       (m) => m[1] ?? m[2] ?? "import()",
     );
     // L'empreinte du contrat joint (art. 13.5) vient de `console-texte.ts` : la liste est figée là-bas.
-    expect(imports).toEqual(["./avenant/console-texte", "./regles"]);
+    // `CONTRAT_VERSION` sert au verrou « la règle ne s'applique jamais à un contrat qui ne la contient pas ».
+    expect(imports).toEqual(["./avenant/console-texte", "./contrat-v2", "./regles"]);
     expect(source).not.toMatch(/process\.env|require\(/);
   });
 });

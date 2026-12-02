@@ -1,0 +1,159 @@
+name: Dépôt d'une pièce jointe apporteurs (R2 + registre)
+
+# Dépose une pièce jointe des contrats apporteurs (fiche Loi IA, fiche des commissions, livret)
+# dans R2 et dans le registre `documents_annexes_versions`, en exécutant
+# `scripts/apporteurs/deposer-document-joint.ts` dans le conteneur WORKER (qui porte la base de
+# production et les variables R2). Le PDF vient du dépôt PRIVÉ axion-plans-prive
+# (`apporteurs/pieces/<document>.pdf`) : le dépôt de code est public et ces PDF n'y sont jamais.
+#
+# 🔴 DÉCLENCHEMENT MANUEL SEULEMENT. Ordre d'emploi : `etat` (lecture) → `essai` (rien n'est écrit)
+# → `appliquer` (écrit en production ; refuse si le PDF a changé depuis l'essai).
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "etat (liste, lecture) | essai (à blanc) | appliquer (écrit en production)"
+        required: true
+        default: "etat"
+        type: choice
+        options: ["etat", "essai", "appliquer"]
+      document:
+        description: "Identifiant du document (inutile pour etat)"
+        required: false
+        default: "fiche-loi-ia"
+        type: choice
+        options: ["fiche-loi-ia", "fiche-commissions", "livret"]
+      sha256:
+        description: "appliquer seulement : 16 premiers caractères du sha256 lus à l'essai"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: depot-annexe-apporteurs
+  cancel-in-progress: false
+
+jobs:
+  depot:
+    name: Dépôt (${{ inputs.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      # Les entrées d'un workflow_dispatch sont du texte : passées par `env`, jamais interpolées
+      # dans un script shell, et validées avant usage.
+      - name: Valider les entrées
+        env:
+          MODE: ${{ inputs.mode }}
+          DOC: ${{ inputs.document }}
+          EMPREINTE: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$DOC" | grep -Eq '^(fiche-loi-ia|fiche-commissions|livret)$' || { echo "::error::document inconnu"; exit 1; }
+          if [ "$MODE" = "appliquer" ] && ! printf '%s' "$EMPREINTE" | grep -Eq '^[0-9a-f]{16}$'; then
+            echo "::error::appliquer exige sha256 (16 caractères hexadécimaux), lu dans la sortie de l'essai."
+            exit 1
+          fi
+
+      - name: Récupérer le PDF (dépôt privé)
+        if: ${{ inputs.mode != 'etat' }}
+        env:
+          GH_TOKEN: ${{ secrets.GH_READ_TOKEN }}
+          DOC: ${{ inputs.document }}
+        run: |
+          set -euo pipefail
+          mkdir -p pieces
+          gh api -H "Accept: application/vnd.github.raw" "repos/will383842/axion-plans-prive/contents/apporteurs/pieces/${DOC}.pdf" > "pieces/${DOC}.pdf"
+          [ -s "pieces/${DOC}.pdf" ] || { echo "::error::PDF vide ou absent"; exit 1; }
+          head -c 5 "pieces/${DOC}.pdf" | grep -q '^%PDF-' || { echo "::error::ce n'est pas un PDF"; exit 1; }
+          echo "Taille : $(wc -c < "pieces/${DOC}.pdf") octets"
+          echo "SHA256_16=$(sha256sum "pieces/${DOC}.pdf" | cut -c1-16)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Vérifier l'empreinte lue à l'essai
+        if: ${{ inputs.mode == 'appliquer' }}
+        env:
+          DOC: ${{ inputs.document }}
+          EMPREINTE: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          VU=$(sha256sum "pieces/${DOC}.pdf" | cut -c1-16)
+          [ "$VU" = "$EMPREINTE" ] || { echo "::error::le PDF a changé depuis l'essai ($VU ≠ $EMPREINTE)"; exit 1; }
+
+      - name: Setup SSH
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+        run: |
+          if [ -z "${HETZNER_SSH_KEY:-}" ]; then
+            echo "::error::Secret HETZNER_SSH_KEY manquant."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null || true
+          ssh -o BatchMode=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
+
+      - name: Trouver le conteneur WORKER
+        id: worker
+        env:
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+        run: |
+          set -euo pipefail
+          [ -n "${COOLIFY_WORKER_APP_UUID:-}" ] || { echo "::error::Secret COOLIFY_WORKER_APP_UUID manquant."; exit 1; }
+          ROWS=$(ssh -o BatchMode=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Status}}"' 2>&1)
+          NAME=$(echo "$ROWS" | awk -F'|' -v uuid="$COOLIFY_WORKER_APP_UUID" '$1 ~ "^"uuid {print $1; exit}')
+          [ -n "$NAME" ] || { echo "::error::Conteneur worker introuvable."; exit 1; }
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      # L'image du worker doit déjà porter le registre des annexes ET le document demandé :
+      # sinon la mise en ligne de la version qui les contient n'est pas faite.
+      - name: Vérifier que l'image connaît le document
+        if: ${{ inputs.mode != 'etat' }}
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+          DOC: ${{ inputs.document }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$WORKER' sh -c 'test -f /app/src/features/apporteurs-reseau/annexes-versions.ts && grep -q \"$DOC\" /app/src/features/apporteurs-reseau/documents-joints.ts'" \
+            || { echo "::error::l'image du worker ne connaît pas « $DOC » : attendre la mise en ligne."; exit 1; }
+
+      - name: Copier le script (et le PDF) dans le conteneur
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+          DOC: ${{ inputs.document }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          D=/tmp/depot-annexe
+          ssh -o BatchMode=yes root@178.105.55.15 "rm -rf $D && mkdir -p $D"
+          scp -o BatchMode=yes scripts/apporteurs/deposer-document-joint.ts root@178.105.55.15:$D/
+          if [ "$MODE" != "etat" ]; then scp -o BatchMode=yes "pieces/${DOC}.pdf" root@178.105.55.15:$D/piece.pdf; fi
+          ssh -o BatchMode=yes root@178.105.55.15 "
+            set -e
+            docker exec -u 0 '$WORKER' mkdir -p /app/scripts/apporteurs
+            docker cp $D/deposer-document-joint.ts '$WORKER':/app/scripts/apporteurs/deposer-document-joint.ts
+            if [ -f $D/piece.pdf ]; then docker cp $D/piece.pdf '$WORKER':/tmp/piece-annexe.pdf; fi
+            rm -rf $D
+          "
+
+      - name: Exécuter (${{ inputs.mode }})
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+          MODE: ${{ inputs.mode }}
+          DOC: ${{ inputs.document }}
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            etat) ARGS="" ;;
+            essai) ARGS="$DOC /tmp/piece-annexe.pdf" ;;
+            appliquer) ARGS="$DOC /tmp/piece-annexe.pdf --appliquer" ;;
+          esac
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$WORKER' sh -c 'cd /app && node_modules/.bin/tsx scripts/apporteurs/deposer-document-joint.ts $ARGS; rc=\$?; rm -f /tmp/piece-annexe.pdf; exit \$rc'" 2>&1 | tee run.log

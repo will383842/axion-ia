@@ -75,6 +75,7 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "20261128201000_apporteurs_rotation_rib",
       "20261128202000_apporteurs_challenges_primes",
       "20261128213000_apporteurs_file_attente",
+      "20261202090000_apporteurs_presentation_registre",
       "20261202090000_refus_reecriture",
     ]);
     expect(dossiers.indexOf(NOM)).toBeGreaterThan(

@@ -93,6 +93,8 @@ describe("L1 — non-régression apporteurs de `annuaire.ts`", () => {
           "siren",
           "denomination",
           "adresse",
+          "ville",
+          "codePostal",
           "naf",
           "active",
           "francaise",

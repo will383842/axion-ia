@@ -3,9 +3,10 @@
  * le contrôle `analyserArticleCas`. ÉTEINTE PAR DÉFAUT : seule la valeur exacte « true » de
  * `CAS_REECRITURE_ACTIVE` l'allume (Will l'allumera plus tard).
  *
- * Règles : UNE réécriture par jour, plafond de coût journalier réglable
- * (`CAS_REECRITURE_PLAFOND_USD`, 3 $ par défaut), au plus 3 essais par article. Le texte réécrit
- * n'est écrit que s'il passe le contrôle ; sinon l'article reste tel quel (noindex, relecture
+ * Règles : `CAS_REECRITURES_PAR_JOUR` réécritures par jour (1 à 100, défaut 1), plafond de coût
+ * journalier réglable (`CAS_REECRITURE_PLAFOND_USD`, 60 $ par défaut), au plus 3 essais par article.
+ * La file s'arrête toute seule quand plus aucun article n'est à réécrire. Le texte réécrit
+ * n'est écrit que s'il passe le contrôle ET le contrôle doctrine ; sinon l'article reste tel quel (noindex, relecture
  * humaine) et rien n'est écrasé. Dès qu'un texte réécrit passe le contrôle, l'article redevient
  * indexable tout seul : le noindex est un calcul au rendu, pas une donnée.
  *
@@ -17,8 +18,9 @@ import { analyserArticleCas, TYPE_CAS } from "./controle-cas";
 export type EnvFileCas = Readonly<Record<string, string | undefined>>;
 
 export const MAX_ESSAIS_PAR_CAS = 3;
-export const PLAFOND_JOUR_DEFAUT_USD = 3;
-export const REECRITURES_MAX_PAR_JOUR = 1;
+export const PLAFOND_JOUR_DEFAUT_USD = 60;
+export const REECRITURES_PAR_JOUR_DEFAUT = 1;
+export const REECRITURES_PAR_JOUR_MAX = 100;
 
 export function reecritureCasActive(env: EnvFileCas = process.env): boolean {
   return env["CAS_REECRITURE_ACTIVE"] === "true";
@@ -27,6 +29,13 @@ export function reecritureCasActive(env: EnvFileCas = process.env): boolean {
 export function plafondJourUsd(env: EnvFileCas = process.env): number {
   const v = Number(env["CAS_REECRITURE_PLAFOND_USD"]);
   return Number.isFinite(v) && v > 0 ? v : PLAFOND_JOUR_DEFAUT_USD;
+}
+
+/** Nombre de réécritures par jour : entier de 1 à 100, défaut 1 si absent ou invalide. */
+export function reecrituresParJour(env: EnvFileCas = process.env): number {
+  const v = Math.floor(Number(env["CAS_REECRITURES_PAR_JOUR"]));
+  if (!Number.isFinite(v) || v < 1) return REECRITURES_PAR_JOUR_DEFAUT;
+  return Math.min(v, REECRITURES_PAR_JOUR_MAX);
 }
 
 export interface CasPublie {
@@ -50,7 +59,7 @@ export interface DependancesFileCas {
   readonly env?: EnvFileCas;
   /**
    * Réserve ATOMIQUEMENT une réécriture du jour (INCR) et rend le compteur après réservation.
-   * Deux lancements simultanés reçoivent deux valeurs différentes : seul le premier (1) passe.
+   * Deux lancements simultanés reçoivent deux valeurs différentes : au-delà du nombre par jour, refus.
    */
   readonly reserverQuota: () => Promise<number>;
   /** Coût déjà dépensé aujourd'hui par cette file, en dollars. */
@@ -64,6 +73,8 @@ export interface DependancesFileCas {
     readonly cas: CasPublie;
     readonly problemes: ReadonlyArray<string>;
   }) => Promise<{ readonly html: string; readonly coutUsd: number }>;
+  /** Contrôle doctrine (`checkDoctrine`) : violations bloquantes, vide si conforme. */
+  readonly controlerDoctrine: (html: string) => Promise<ReadonlyArray<string>>;
   /** Écrit le texte validé. Peut refuser (porte qualité, verrou) en rendant `false`. */
   readonly enregistrer: (a: { readonly cas: CasPublie; readonly html: string }) => Promise<boolean>;
   /**
@@ -81,20 +92,25 @@ export interface DependancesFileCas {
 export const RAISON_CAS_NON_ENREGISTRE =
   "Refusé à l'écriture : porte qualité, conformité, vérification des faits ou verrou";
 
-export type StatutFileCas =
-  | "desactive"
-  | "quota"
-  | "plafond"
-  | "erreur-reecriture"
-  | "rien-a-faire"
+export type StatutCasReecrit =
   | "reecrit"
+  | "erreur-reecriture"
   | "refuse-par-controle"
+  | "refuse-par-doctrine"
   | "non-enregistre";
+
+export interface ResultatCasReecrit {
+  readonly statut: StatutCasReecrit;
+  readonly slug: string;
+  readonly problemes?: ReadonlyArray<string>;
+  readonly coutUsd: number;
+}
+
+export type StatutFileCas = "desactive" | "quota" | "plafond" | "rien-a-faire" | "termine";
 
 export interface ResultatFileCas {
   readonly statut: StatutFileCas;
-  readonly slug?: string;
-  readonly problemes?: ReadonlyArray<string>;
+  readonly resultats: ReadonlyArray<ResultatCasReecrit>;
   readonly coutUsd: number;
 }
 
@@ -111,20 +127,7 @@ async function consigner(
   }
 }
 
-export async function executerFileReecritureCas(d: DependancesFileCas): Promise<ResultatFileCas> {
-  const env = d.env ?? process.env;
-  if (!reecritureCasActive(env)) return { statut: "desactive", coutUsd: 0 };
-  if ((await d.coutAujourdhuiUsd()) >= plafondJourUsd(env)) {
-    return { statut: "plafond", coutUsd: 0 };
-  }
-  const cas = casARecrire(await d.candidats())[0];
-  if (!cas) return { statut: "rien-a-faire", coutUsd: 0 };
-
-  // Quota réservé AVANT l'appel payant : deux lancements en même temps ne paient pas deux fois.
-  if ((await d.reserverQuota()) > REECRITURES_MAX_PAR_JOUR) {
-    return { statut: "quota", coutUsd: 0 };
-  }
-
+async function traiter(d: DependancesFileCas, cas: CasPublie): Promise<ResultatCasReecrit> {
   const problemes = analyserArticleCas(cas.html, TYPE_CAS).problemes;
   let r: { readonly html: string; readonly coutUsd: number };
   let cout = 0;
@@ -137,13 +140,61 @@ export async function executerFileReecritureCas(d: DependancesFileCas): Promise<
   } finally {
     await d.noter({ articleId: cas.id, coutUsd: cout });
   }
-
   const apres = analyserArticleCas(r.html, TYPE_CAS).problemes;
   if (apres.length > 0) {
     await consigner(d, cas, r.html, `Contrôle des démarches concrètes : ${apres.join(" ; ")}`);
     return { statut: "refuse-par-controle", slug: cas.slug, problemes: apres, coutUsd: r.coutUsd };
   }
+  const doctrine = await d.controlerDoctrine(r.html);
+  if (doctrine.length > 0) {
+    await consigner(d, cas, r.html, `Contrôle doctrine : ${doctrine.join(" ; ")}`);
+    return {
+      statut: "refuse-par-doctrine",
+      slug: cas.slug,
+      problemes: doctrine,
+      coutUsd: r.coutUsd,
+    };
+  }
   const ecrit = await d.enregistrer({ cas, html: r.html });
   if (!ecrit) await consigner(d, cas, r.html, RAISON_CAS_NON_ENREGISTRE);
   return { statut: ecrit ? "reecrit" : "non-enregistre", slug: cas.slug, coutUsd: r.coutUsd };
+}
+
+export async function executerFileReecritureCas(d: DependancesFileCas): Promise<ResultatFileCas> {
+  const env = d.env ?? process.env;
+  if (!reecritureCasActive(env)) return { statut: "desactive", resultats: [], coutUsd: 0 };
+
+  const parJour = reecrituresParJour(env);
+  const plafond = plafondJourUsd(env);
+  const resultats: ResultatCasReecrit[] = [];
+  let total = 0;
+  let statut: StatutFileCas = "rien-a-faire";
+  const vus = new Set<string>();
+  // Lu UNE fois : `noter` écrit déjà le coût de chaque article dans le compteur du jour,
+  // donc relire ce compteur à chaque tour et y ajouter `total` compterait le coût deux fois.
+  const coutAvantPassage = await d.coutAujourdhuiUsd();
+
+  for (let i = 0; i < parJour; i++) {
+    if (coutAvantPassage + total >= plafond) {
+      statut = resultats.length > 0 ? "termine" : "plafond";
+      break;
+    }
+    // Liste relue à chaque tour ; liste vide = la file s'arrête toute seule, sans appel payant.
+    const cas = casARecrire(await d.candidats()).find((c) => !vus.has(c.id));
+    if (!cas) {
+      statut = resultats.length > 0 ? "termine" : "rien-a-faire";
+      break;
+    }
+    // Quota réservé AVANT l'appel payant : deux lancements en même temps ne paient pas deux fois.
+    if ((await d.reserverQuota()) > parJour) {
+      statut = resultats.length > 0 ? "termine" : "quota";
+      break;
+    }
+    vus.add(cas.id);
+    const res = await traiter(d, cas);
+    resultats.push(res);
+    total += res.coutUsd;
+    statut = "termine";
+  }
+  return { statut, resultats, coutUsd: total };
 }

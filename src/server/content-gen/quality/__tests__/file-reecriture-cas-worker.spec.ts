@@ -158,13 +158,14 @@ afterEach(() => vi.unstubAllEnvs());
 describe("worker quotidien de la file de réécriture des cas", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    m.lancer.mockResolvedValue({ statut: "rien-a-faire", coutUsd: 0 });
+    m.lancer.mockResolvedValue({ statut: "rien-a-faire", resultats: [], coutUsd: 0 });
   });
 
   it("éteint par défaut : sort sans appeler le point d'entrée de la file", async () => {
     vi.stubEnv("CAS_REECRITURE_ACTIVE", "");
     expect(await runReecritureCasJob({ data: {} })).toEqual({
       statut: "desactive",
+      resultats: [],
       coutUsd: 0,
     });
     expect(m.lancer).not.toHaveBeenCalled();
@@ -179,6 +180,7 @@ describe("worker quotidien de la file de réécriture des cas", () => {
 
     expect(await runReecritureCasJob({ data: {} })).toEqual({
       statut: "desactive",
+      resultats: [],
       coutUsd: 0,
     });
     // Aucun accès base, Redis ou Claude : le lanceur n'est même pas appelé.
@@ -190,6 +192,7 @@ describe("worker quotidien de la file de réécriture des cas", () => {
       vi.stubEnv("CAS_REECRITURE_ACTIVE", v);
       expect(await runReecritureCasJob({ data: {} })).toEqual({
         statut: "desactive",
+        resultats: [],
         coutUsd: 0,
       });
     }
@@ -198,11 +201,15 @@ describe("worker quotidien de la file de réécriture des cas", () => {
 
   it("allumé : appelle le point d'entrée UNE fois, sans argument", async () => {
     vi.stubEnv("CAS_REECRITURE_ACTIVE", "true");
-    m.lancer.mockResolvedValue({ statut: "reecrit", slug: "cas-a1", coutUsd: 0.2 });
+    m.lancer.mockResolvedValue({
+      statut: "termine",
+      resultats: [{ statut: "reecrit", slug: "cas-a1", coutUsd: 0.2 }],
+      coutUsd: 0.2,
+    });
 
     expect(await runReecritureCasJob({ data: { tick: "2026-11-29T09:37:00.000Z" } })).toEqual({
-      statut: "reecrit",
-      slug: "cas-a1",
+      statut: "termine",
+      resultats: [{ statut: "reecrit", slug: "cas-a1", coutUsd: 0.2 }],
       coutUsd: 0.2,
     });
     expect(m.lancer).toHaveBeenCalledOnce();
