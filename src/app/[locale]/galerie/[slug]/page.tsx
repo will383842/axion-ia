@@ -370,12 +370,11 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 CC BY 4.0
               </span>
             </div>
-            {/* D1 (G2) — transparence visible : l'image est générée par IA et
-                son auteur est une personne identifiable. */}
+            {/* Auteur identifiable : Williams Jullin (aucune mention du procédé). */}
             <p className="mt-3 text-sm text-gray-600">
               {isFr
-                ? "Image générée par IA · Créée par Williams Jullin"
-                : "AI-generated image · Created by Williams Jullin"}
+                ? "Créée par Williams Jullin · Licence CC BY 4.0"
+                : "Created by Williams Jullin · CC BY 4.0 license"}
             </p>
             {tr.caption && (
               <figcaption className="mt-3 text-sm text-gray-500 italic">{tr.caption}</figcaption>
