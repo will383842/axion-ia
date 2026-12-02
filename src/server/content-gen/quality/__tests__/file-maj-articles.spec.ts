@@ -277,6 +277,36 @@ describe("executerFileMajArticles", () => {
     expect(d.reecrire).not.toHaveBeenCalled();
   });
 
+  it("le coût n'est compté qu'une fois : `noter` alimente le compteur lu par le plafond (20 × 3 $ sous 60 $)", async () => {
+    let compteur = 0; // comme Redis : `noter` y écrit, `coutAujourdhuiUsd` le relit
+    let n = 0;
+    const slugs = [...SLUGS_MAJ_ARTICLES];
+    const arts = Array.from({ length: 20 }, (_, i) =>
+      art(slugs[i % slugs.length]!, { id: `id${i}` }),
+    );
+    const faits = new Set<string>();
+    const d = deps({
+      env: {
+        MAJ_ARTICLES_ACTIVE: "true",
+        MAJ_ARTICLES_PAR_JOUR: "20",
+        MAJ_ARTICLES_PLAFOND_USD: "60",
+      },
+      candidats: async () => arts.map((a) => ({ ...a, fait: faits.has(a.id) })),
+      reserverQuota: vi.fn(async () => ++n),
+      coutAujourdhuiUsd: vi.fn(async () => compteur),
+      reecrire: vi.fn(async () => ({ html: BON, coutUsd: 3 })),
+      noter: vi.fn(async ({ coutUsd }: { articleId: string; coutUsd: number }) => {
+        compteur += coutUsd;
+      }),
+      marquerFait: vi.fn(async (id: string) => {
+        faits.add(id);
+      }),
+    });
+    const r = await executerFileMajArticles(d);
+    expect(d.reecrire).toHaveBeenCalledTimes(20);
+    expect(r.resultats).toHaveLength(20);
+  });
+
   it("quota atteint : aucun appel", async () => {
     const d = deps({ reserverQuota: async () => 2 });
     expect((await executerFileMajArticles(d)).statut).toBe("quota");

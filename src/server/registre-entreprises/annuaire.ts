@@ -34,6 +34,9 @@ export interface EntrepriseRegistre {
   siren: string;
   denomination: string | null;
   adresse: string | null;
+  /** Commune (libellé) de l'établissement ou du siège ; `null` si le registre ne la donne pas. */
+  ville?: string | null;
+  codePostal?: string | null;
   naf: string | null;
   active: boolean;
   francaise: boolean;
@@ -251,6 +254,8 @@ export async function lireEntrepriseParSiren(
         siren,
         denomination,
         adresse,
+        ville: texte(siege.libelle_commune),
+        codePostal: texte(siege.code_postal),
         naf: texte(siege.activite_principale) ?? texte(res.activite_principale),
         active: res.etat_administratif === "A",
         francaise: !texte(siege.code_pays_etranger),
@@ -328,6 +333,8 @@ export async function lireEtablissementParSiret(
         siret,
         denomination,
         adresse,
+        ville: texte(etab.libelle_commune),
+        codePostal: texte(etab.code_postal),
         naf: texte(etab.activite_principale) ?? texte(res.activite_principale),
         active: res.etat_administratif === "A" && etab.etat_administratif === "A",
         francaise: !texte(etab.code_pays_etranger) && !texte(siege.code_pays_etranger),

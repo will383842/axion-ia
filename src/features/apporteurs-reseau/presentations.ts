@@ -26,6 +26,7 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 import type { StatutPresentation } from "../../../prisma/generated/client";
 
 import { lireEtablissementParSiret } from "./annuaire";
+import { constaterRegistre, enregistrerConstat, type EtatRegistre } from "./registre-presentation";
 import {
   enregistrerEtablissement,
   lireEtablissements,
@@ -295,7 +296,11 @@ async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
 export async function creerPresentation(
   s: SaisiePresentation,
   maintenant: Date = new Date(),
-): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+  options: { refuserSiFerme?: boolean } = {},
+): Promise<
+  | { ok: true; id: string; ville: string | null; etatRegistre: EtatRegistre }
+  | { ok: false; message: string; etatRegistre?: EtatRegistre }
+> {
   const siret = s.siret.replace(/\s+/g, "");
   if (!siretValide(siret))
     return { ok: false, message: "Numéro SIRET invalide : vérifiez les 14 chiffres." };
@@ -356,11 +361,22 @@ export async function creerPresentation(
       message: "Cet apporteur a déjà présenté cette entreprise : elle est encore en cours.",
     };
   }
+  // Une seule lecture du registre public par création (plan T2) : nom si champ vide, ville, état.
+  let nomRegistre = "";
+  const constat = await constaterRegistre(siret, async (x) => {
+    const r = await lireEtablissementParSiret(x);
+    if (r.ok) nomRegistre = r.entreprise.denomination ?? "";
+    return r;
+  });
+  if (options.refuserSiFerme && constat.etat === "fermee")
+    return {
+      ok: false,
+      etatRegistre: "fermee",
+      message:
+        "Cet établissement est fermé au registre public : vérifiez le SIRET de l'établissement actuel",
+    };
   let denomination = s.denomination.trim();
-  if (!denomination) {
-    const r = await lireEtablissementParSiret(siret);
-    denomination = r.ok ? (r.entreprise.denomination ?? "") : "";
-  }
+  if (!denomination) denomination = nomRegistre;
   if (!denomination)
     return { ok: false, message: "Indiquez le nom de l'entreprise (registre muet)." };
   const dateEchange =
@@ -400,7 +416,9 @@ export async function creerPresentation(
     if (regle === "rendez_vous") await enregistrerReservation(c.id, finReservation(recueAt), tx);
     return c;
   });
-  return { ok: true, id: cree.id };
+  // Ne lève jamais : la présentation est déjà écrite.
+  await enregistrerConstat(cree.id, constat, maintenant);
+  return { ok: true, id: cree.id, ville: constat.ville, etatRegistre: constat.etat };
 }
 
 // ── Lecture pour la console ──────────────────────────────────────────────
