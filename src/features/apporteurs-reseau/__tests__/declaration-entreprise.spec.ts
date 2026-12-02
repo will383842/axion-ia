@@ -112,19 +112,34 @@ describe("declarerEntreprise", () => {
   });
 
   it("T2 : Telegram reçoit la ville lue au registre", async () => {
-    creerPresentation.mockResolvedValue({ ok: true, id: "p1", ville: "LYON 6EME", etatRegistre: "active" });
+    creerPresentation.mockResolvedValue({
+      ok: true,
+      id: "p1",
+      ville: "LYON 6EME",
+      etatRegistre: "active",
+    });
     expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
     expect(alerterEntreprisePresentee.mock.calls[0]![0].ville).toBe("LYON 6EME");
   });
 
   it("T2 : registre indisponible = déclaration acceptée, ville inconnue", async () => {
-    creerPresentation.mockResolvedValue({ ok: true, id: "p1", ville: null, etatRegistre: "indisponible" });
+    creerPresentation.mockResolvedValue({
+      ok: true,
+      id: "p1",
+      ville: null,
+      etatRegistre: "indisponible",
+    });
     expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
     expect(alerterEntreprisePresentee.mock.calls[0]![0].ville).toBeNull();
   });
 
   it("T2 : établissement fermé = acceptée, signalée dans la ville de l'alerte", async () => {
-    creerPresentation.mockResolvedValue({ ok: true, id: "p1", ville: "LYON 6EME", etatRegistre: "fermee" });
+    creerPresentation.mockResolvedValue({
+      ok: true,
+      id: "p1",
+      ville: "LYON 6EME",
+      etatRegistre: "fermee",
+    });
     expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
     expect(alerterEntreprisePresentee.mock.calls[0]![0].ville).toBe(
       "LYON 6EME (établissement fermé au registre)",
