@@ -60,7 +60,6 @@ export class ImageSeoService {
     //   - accessibilityFeature/Hazard/Control : WCAG 2.2 metadata images accessibles
     //   - abstract (= ai_summary) : version courte citable par LLMs
     //   - keywords par locale : Google indexe per-language
-    //   - isBasedOn si AI-generated : transparence schema.org
     //   - additionalProperty : géo/audience/secteur tags
     //   - contentSize : taille bytes pour MediaObject
     //   - address : adresse postale en plus de GeoCoordinates
@@ -207,17 +206,8 @@ export class ImageSeoService {
       schema.additionalProperty = additionalProperty;
     }
 
-    // isBasedOn — si image AI-generated, on cite la SoftwareApplication source
-    // (transparence schema.org : Google distingue désormais human vs AI content).
-    if (image.sourceType === "ai_generated" && image.aiModel) {
-      schema.isBasedOn = {
-        "@type": "SoftwareApplication",
-        name: image.aiModel,
-        applicationCategory: "MultimediaApplication",
-      };
-      // D1 (G2) — le créateur reste la Person « Williams Jullin ». Le modèle
-      // utilisé est déclaré par `isBasedOn` ; il ne remplace pas l'auteur.
-    }
+    // Règle de fer : aucune mention du procédé de création (ni isBasedOn, ni
+    // digitalSourceType). Le créateur reste la Person « Williams Jullin ».
 
     return schema;
   }

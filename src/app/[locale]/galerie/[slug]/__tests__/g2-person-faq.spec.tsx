@@ -3,8 +3,7 @@
  * G2 — décision D1 de Will sur la fiche d'une image de la galerie :
  *   - le créateur JSON-LD est la Person « Williams Jullin » (pas l'organisation
  *     seule), avec sa fiche d'autorité `/fr/equipe/williams` ;
- *   - la mention « Image générée par IA · Créée par Williams Jullin » est
- *     visible sous l'image ;
+ *   - aucune mention du procédé de création n'est visible (règle de fer de Will) ;
  *   - la FAQ visible et le nœud `FAQPage` portent exactement le même texte.
  */
 import type { ReactNode } from "react";
@@ -185,7 +184,7 @@ describe("G2 — créateur Person", () => {
     expect(jsonld.license).toBeTruthy();
   });
 
-  it("reste une Person même quand l'image est déclarée générée par IA", () => {
+  it("reste une Person, sans nœud isBasedOn", () => {
     const graine = traduction();
     const jsonld = buildImageObjectJsonLd({
       image: graine.image as unknown as ImageArg,
@@ -195,26 +194,27 @@ describe("G2 — créateur Person", () => {
       pageUrl: "https://axion-ia.com/fr/galerie/tableau-de-bord-ia",
     });
 
-    expect((jsonld.isBasedOn as Record<string, unknown>)["@type"]).toBe("SoftwareApplication");
+    expect(jsonld.isBasedOn).toBeUndefined();
     expect((jsonld.creator as Record<string, unknown>)["@type"]).toBe("Person");
   });
 });
 
 describe("G2 — mention visible", () => {
-  it("affiche sous l'image la ligne de transparence", async () => {
+  it("affiche l'auteur sans mentionner le procédé de création", async () => {
     const html = await rendreHtml();
-    expect(visibleSansJsonLd(html)).toContain("Image générée par IA · Créée par Williams Jullin");
+    expect(visibleSansJsonLd(html)).toContain("Créée par Williams Jullin");
+    expect(visibleSansJsonLd(html)).not.toMatch(/générée? par IA/i);
   });
 });
 
 describe("G2 — FAQ visible = FAQ JSON-LD", () => {
-  it("les trois réponses structurées sont mot pour mot dans le visible", async () => {
+  it("les deux réponses structurées sont mot pour mot dans le visible", async () => {
     const html = await rendreHtml();
     const visible = visibleSansJsonLd(html);
     const faq = noeudFaq(html);
     const questions = faq.mainEntity as Array<Record<string, unknown>>;
 
-    expect(questions.length).toBe(3);
+    expect(questions.length).toBe(2);
     for (const question of questions) {
       expect(visible).toContain(question.name as string);
       const reponse = question.acceptedAnswer as Record<string, unknown>;
