@@ -3,7 +3,7 @@
 
 // Lot 39 : la console ouvre la pièce EN GRAND pour la vérifier (pièce d'identité, RIB, Kbis).
 // Image : zoom à la molette, au pincement (deux doigts), aux boutons + / − ; glisser pour se
-// déplacer ; « Ajuster » revient à la vue d'origine. PDF : lecteur du navigateur dans le cadre.
+// déplacer ; « Ajuster » revient à la vue d'origine. PDF : lien « Ouvrir dans un nouvel onglet » (la route des pièces porte X-Frame-Options: DENY, pas d'iframe).
 // Rien ne part ailleurs : l'image vient de la route de la console (administrateurs seulement).
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -146,7 +146,7 @@ export function VisionneusePiece({
                 className="inline-flex min-h-[44px] items-center rounded-lg bg-white/15 px-3 font-semibold"
                 href={lien}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
               >
                 Nouvel onglet
               </a>
@@ -189,11 +189,17 @@ export function VisionneusePiece({
                 />
               </div>
             ) : (
-              <iframe
-                title={`${libelle} : ${nomFichier}`}
-                src={lien}
-                className="min-h-0 flex-1 bg-white"
-              />
+              <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+                <p>Ce document s&apos;ouvre dans le lecteur de votre navigateur.</p>
+                <a
+                  className="inline-flex min-h-[44px] items-center rounded-lg bg-white px-4 font-bold text-black"
+                  href={lien}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Ouvrir dans un nouvel onglet
+                </a>
+              </div>
             )}
           </div>
         ) : null}

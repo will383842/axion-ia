@@ -7,14 +7,23 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { analyserOctets } = vi.hoisted(() => ({ analyserOctets: vi.fn() }));
+// Fixture `photo-iphone-exemple.heic` : image d'exemple HEIC (HEVC) tirée des exemples du dépôt
+// libheif (https://github.com/strukturag/libheif, LGPL-3.0 pour le code ; image d'exemple
+// utilisée uniquement comme jeu d'essai, jamais livrée). Aucune donnée personnelle.
+const { analyserOctets, heicConvert } = vi.hoisted(() => ({
+  analyserOctets: vi.fn(),
+  heicConvert: vi.fn(),
+}));
+const sentry = vi.hoisted(() => ({ captureException: vi.fn() }));
+vi.mock("@sentry/nextjs", () => sentry);
+vi.mock("heic-convert", () => ({ default: (...a: unknown[]) => heicConvert(...a) }));
 vi.mock("@/server/careers/clamav", () => ({
   analyserOctets: (...a: unknown[]) => analyserOctets(...a),
 }));
 vi.mock("@/lib/pii-crypto", () => ({ chiffrerOctetsPii: (b: Buffer) => b }));
 
 import { MESSAGES_DEPOT, TAILLE_MAX_PIECE_MOBILE, controlerPiece } from "../depot-controle";
-import { detecterType, dimensionsHeic } from "../photo-mobile";
+import { detecterType, dimensionsHeic, nomCoherent, normaliserPiece } from "../photo-mobile";
 
 const alerter = vi.fn();
 const mobile = { alerterAntivirusIndisponible: alerter, photosMobile: true } as const;
@@ -44,7 +53,35 @@ async function jpegAvecGps(): Promise<Uint8Array> {
 beforeEach(() => {
   vi.clearAllMocks();
   analyserOctets.mockResolvedValue({ issue: "sain" });
+  // Par défaut, le vrai décodeur ; les tests qui le surveillent le remplacent.
+  heicConvert.mockImplementation(async (...a: unknown[]) => {
+    const vrai = await vi.importActual<{ default: (...x: unknown[]) => Promise<unknown> }>(
+      "heic-convert",
+    );
+    return vrai.default(...a);
+  });
 });
+
+function boite(type: string, ...contenu: Uint8Array[]): Uint8Array {
+  const corps = Buffer.concat(contenu);
+  const e = Buffer.alloc(8);
+  e.writeUInt32BE(8 + corps.length, 0);
+  e.write(type, 4, "ascii");
+  return Buffer.concat([e, corps]);
+}
+function u32(...n: number[]): Uint8Array {
+  const b = Buffer.alloc(4 * n.length);
+  n.forEach((v, i) => b.writeUInt32BE(v, 4 * i));
+  return b;
+}
+/** Un HEIC forgé : seul l'en-tête est réel (ftyp + meta/iprp/ipco/ispe), pas d'image. */
+function heicForge(largeur: number, hauteur: number, dansMdat = false): Uint8Array {
+  const ispe = boite("ispe", u32(0, largeur, hauteur));
+  const ftyp = boite("ftyp", Buffer.from("heic"), u32(0), Buffer.from("mif1"));
+  const meta = boite("meta", u32(0), dansMdat ? boite("iprp") : boite("iprp", boite("ipco", ispe)));
+  const mdat = boite("mdat", dansMdat ? ispe : Buffer.alloc(16));
+  return new Uint8Array(Buffer.concat([ftyp, meta, mdat]));
+}
 
 describe("dépôt mobile — conversions", () => {
   it("HEIC d'iPhone → JPEG lisible, sans métadonnées", async () => {
@@ -171,6 +208,49 @@ describe("dépôt mobile — limites et refus", () => {
       message: MESSAGES_DEPOT.photoTropGrande,
     });
   }, 60_000);
+  it("HEIC forgé annonçant 10 000 × 10 000 : refusé (photoTropGrande) sans appeler heic-convert", async () => {
+    const forge = heicForge(10_000, 10_000);
+    expect(detecterType(forge)).toBe("heic");
+    expect(dimensionsHeic(forge)).toEqual({ largeur: 10_000, hauteur: 10_000 });
+    expect(await controlerPiece("a.heic", forge, mobile)).toEqual({
+      ok: false,
+      message: MESSAGES_DEPOT.photoTropGrande,
+    });
+    expect(heicConvert).not.toHaveBeenCalled();
+  });
+
+  it("un nom « rib » sans extension est accepté pour une photo", () => {
+    expect(nomCoherent("rib", "heic")).toBe(true);
+    expect(nomCoherent("rib", "jpeg")).toBe(true);
+  });
+
+  it("un `ispe` caché dans mdat n'est pas lu", () => {
+    expect(dimensionsHeic(heicForge(10_000, 10_000, true))).toBeNull();
+  });
+
+  it("la conversion HEIC qui échoue : message utilisateur, une seule alerte sans donnée personnelle", async () => {
+    heicConvert.mockRejectedValue(new Error("secret IMG_Dupont.heic"));
+    const r = await normaliserPiece("heic", HEIC);
+    expect(r).toEqual({ ok: false, motif: "illisible" });
+    expect(sentry.captureException).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(sentry.captureException.mock.calls)).not.toContain("Dupont");
+  });
+
+  it("les conversions HEIC passent une à une", async () => {
+    let enCours = 0;
+    let max = 0;
+    heicConvert.mockImplementation(async () => {
+      enCours++;
+      max = Math.max(max, enCours);
+      await new Promise((r) => setTimeout(r, 20));
+      enCours--;
+      return Buffer.from(await jpegAvecGps());
+    });
+    await Promise.all([normaliserPiece("heic", HEIC), normaliserPiece("heic", HEIC)]);
+    expect(heicConvert).toHaveBeenCalledTimes(2);
+    expect(max).toBe(1);
+  }, 60_000);
+
   it("sans l'option, le contrôle historique (10 Mo, PDF/PNG/JPG) est inchangé", async () => {
     const r = await controlerPiece("a.heic", HEIC, { alerterAntivirusIndisponible: alerter });
     expect(r).toEqual({ ok: false, message: MESSAGES_DEPOT.format });

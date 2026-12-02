@@ -1,4 +1,4 @@
-// Lot 39 — la console ouvre la pièce en grand : zoom (boutons, molette), ajuster, PDF en cadre.
+// Lot 39 — la console ouvre la pièce en grand : zoom (boutons, molette), ajuster, PDF en lien (pas d'iframe).
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
@@ -38,10 +38,14 @@ describe("VisionneusePiece", () => {
     expect(screen.getByText("100 %")).toBeTruthy(); // jamais sous 100 %
   });
 
-  it("PDF : lecteur du navigateur dans le cadre, sans boutons de zoom d'image", () => {
+  it("PDF : lien nouvel onglet, aucun iframe, sans boutons de zoom d'image", () => {
     render(<VisionneusePiece lien="/x/pieces/2" nomFichier="kbis.pdf" libelle="Kbis" />);
     fireEvent.click(screen.getByRole("button", { name: "Agrandir" }));
-    expect(screen.getByTitle(/Kbis/).getAttribute("src")).toBe("/x/pieces/2");
+    const lien = screen.getByRole("link", { name: "Ouvrir dans un nouvel onglet" });
+    expect(lien.getAttribute("href")).toBe("/x/pieces/2");
+    expect(lien.getAttribute("target")).toBe("_blank");
+    expect(lien.getAttribute("rel")).toContain("noopener");
+    expect(document.querySelector("iframe")).toBeNull();
     expect(screen.queryByRole("button", { name: "Zoom avant" })).toBeNull();
   });
 });

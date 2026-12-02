@@ -18,6 +18,7 @@
  * Sans `server-only` : sûr pour le worker.
  */
 
+import * as Sentry from "@sentry/nextjs";
 import sharp from "sharp";
 
 export type TypePieceDetecte = "pdf" | "jpeg" | "png" | "webp" | "heic";
@@ -25,7 +26,7 @@ export type TypePieceDetecte = "pdf" | "jpeg" | "png" | "webp" | "heic";
 /** Plafond de pixels d'une photo décodée par sharp (≈ 100 Mpx, comme la banque d'images). */
 export const PIXELS_MAX_PHOTO = 100_000_000;
 /** Plafond d'un HEIC avant décodage : le décodage JS tient l'image en RGBA en mémoire. */
-export const PIXELS_MAX_HEIC = 64_000_000;
+export const PIXELS_MAX_HEIC = 50_000_000;
 /** Plus grand côté conservé : un document y reste parfaitement lisible. */
 export const COTE_MAX_PHOTO = 4096;
 
@@ -82,25 +83,68 @@ export function nomCoherent(nom: string, type: TypePieceDetecte): boolean {
   return famille === (type === "pdf" ? "pdf" : "image");
 }
 
-/** Largeur × hauteur du plus grand `ispe` d'un HEIC, ou `null` si l'en-tête est illisible. */
+/** Les sous-boîtes d'une boîte ISO-BMFF : [type, début du contenu, fin]. */
+function boites(
+  v: DataView,
+  o: Uint8Array,
+  debut: number,
+  fin: number,
+): Array<[string, number, number]> {
+  const rendu: Array<[string, number, number]> = [];
+  let i = debut;
+  while (i + 8 <= fin) {
+    let taille = v.getUint32(i);
+    const type = ascii(o, i + 4, i + 8);
+    let entete = 8;
+    if (taille === 1) {
+      if (i + 16 > fin) break;
+      if (v.getUint32(i + 8) !== 0) break;
+      taille = v.getUint32(i + 12);
+      entete = 16;
+    } else if (taille === 0) taille = fin - i;
+    if (taille < entete || i + taille > fin) break;
+    rendu.push([type, i + entete, i + taille]);
+    i += taille;
+  }
+  return rendu;
+}
+
+/**
+ * Largeur × hauteur du plus grand `ispe` d'un HEIC, ou `null` si l'en-tête est illisible.
+ * Seule la boîte `meta` est parcourue (ftyp / meta / mdat au premier niveau) : un `ispe`
+ * glissé dans `mdat` (les octets de l'image) n'est jamais lu.
+ */
 export function dimensionsHeic(o: Uint8Array): { largeur: number; hauteur: number } | null {
   const v = new DataView(o.buffer, o.byteOffset, o.byteLength);
   let meilleur: { largeur: number; hauteur: number } | null = null;
-  const limite = Math.min(o.length, 4 * 1024 * 1024);
-  for (let i = 4; i + 20 <= limite; i++) {
-    if (o[i] === 0x69 && o[i + 1] === 0x73 && o[i + 2] === 0x70 && o[i + 3] === 0x65) {
-      // « ispe » + version/flags (4) + largeur (4) + hauteur (4)
-      const largeur = v.getUint32(i + 8);
-      const hauteur = v.getUint32(i + 12);
-      if (
-        largeur > 0 &&
-        hauteur > 0 &&
-        (!meilleur || largeur * hauteur > meilleur.largeur * meilleur.hauteur)
-      )
-        meilleur = { largeur, hauteur };
+  const lire = (debut: number, fin: number) => {
+    for (const [type, d, f] of boites(v, o, debut, fin)) {
+      if (type === "ispe" && f - d >= 12) {
+        // version/flags (4) + largeur (4) + hauteur (4)
+        const largeur = v.getUint32(d + 4);
+        const hauteur = v.getUint32(d + 8);
+        if (
+          largeur > 0 &&
+          hauteur > 0 &&
+          (!meilleur || largeur * hauteur > meilleur.largeur * meilleur.hauteur)
+        )
+          meilleur = { largeur, hauteur };
+      } else if (type === "iprp" || type === "ipco") lire(d, f);
     }
+  };
+  for (const [type, d, f] of boites(v, o, 0, o.length)) {
+    // `meta` est une « full box » : 4 octets de version/flags avant les sous-boîtes.
+    if (type === "meta") lire(d + 4, f);
   }
   return meilleur;
+}
+
+/** Une seule conversion HEIC à la fois : le décodage JS tient l'image en RGBA en mémoire. */
+let fileHeic: Promise<unknown> = Promise.resolve();
+function enFileHeic<T>(tache: () => Promise<T>): Promise<T> {
+  const suite = fileHeic.then(tache, tache);
+  fileHeic = suite.catch(() => undefined);
+  return suite;
 }
 
 export type ResultatNormalisation =
@@ -127,7 +171,9 @@ export async function normaliserPiece(
       if (dim.largeur * dim.hauteur > PIXELS_MAX_HEIC) return { ok: false, motif: "trop-grande" };
       const { default: heicConvert } = await import("heic-convert");
       source = new Uint8Array(
-        await heicConvert({ buffer: Buffer.from(octets), format: "JPEG", quality: 0.92 }),
+        await enFileHeic(() =>
+          heicConvert({ buffer: Buffer.from(octets), format: "JPEG", quality: 0.92 }),
+        ),
       );
     }
     const image = sharp(source, { limitInputPixels: PIXELS_MAX_PHOTO, failOn: "error" })
@@ -162,6 +208,13 @@ export async function normaliserPiece(
     if (err instanceof Error && /pixel limit/i.test(err.message)) {
       return { ok: false, motif: "trop-grande" };
     }
+    // Rien de personnel : ni octets, ni nom de fichier, ni message d'erreur (il peut citer des données).
+    // Une erreur neuve : on ne transmet ni l'originale ni sa pile.
+    const nomErreur = err instanceof Error ? err.name : typeof err;
+    Sentry.captureException(new Error(`conversion de photo échouée (${type})`), {
+      tags: { module: "photo-mobile", typePiece: type, nomErreur },
+      extra: { typePiece: type, nomErreur },
+    });
     return { ok: false, motif: "illisible" };
   }
 }

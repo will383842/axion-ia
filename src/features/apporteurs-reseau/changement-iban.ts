@@ -256,7 +256,7 @@ export async function demanderChangementIban(
     return refus("Vous avez déjà fait trois demandes ce mois-ci. Écrivez-nous.");
   }
 
-  const controle = await controlerPiece(`rib.${extension(e.rib.nom)}`, e.rib.octets, {
+  const controle = await controlerPiece(extensionRib(e.rib.nom), e.rib.octets, {
     photosMobile: true,
     alerterAntivirusIndisponible: () =>
       signalerErreurReseau(
@@ -343,9 +343,15 @@ export async function demanderChangementIban(
   return { ok: true, demandeId: id, fin4 };
 }
 
+/** « rib » sans extension si le nom n'en porte pas : le type vient des octets, pas du nom. */
+function extensionRib(nom: string): string {
+  const ext = extension(nom);
+  return ext ? `rib.${ext}` : "rib";
+}
+
 function extension(nom: string): string {
   const m = /\.([A-Za-z0-9]{2,5})$/.exec(nom);
-  return (m?.[1] ?? "pdf").toLowerCase();
+  return (m?.[1] ?? "").toLowerCase();
 }
 
 // ─────────────────────────────────────────────── confirmation

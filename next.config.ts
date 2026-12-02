@@ -141,6 +141,8 @@ const nextConfig: NextConfig = {
     "ioredis",
     "otplib",
     "sharp",
+    "heic-convert",
+    "libheif-js",
     "pino",
     "@react-email/render",
     "nodemailer",
