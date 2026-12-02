@@ -1,4 +1,4 @@
-/** Fiches locales sourcées (lot 1 : dix villes ; lot 2 / S6-4 : sept villes de plus, puis dix autres). Une ville sans fiche garde la page actuelle. */
+/** Fiches locales sourcées (lot 1 : dix villes ; lot 2 / S6-4 : sept villes de plus, puis dix autres ; lot 3 : six de plus). Une ville sans fiche garde la page actuelle. */
 import type { FicheLocale } from "./types";
 import { FICHE_MARSEILLE } from "./marseille";
 import { FICHE_LYON } from "./lyon";
@@ -34,6 +34,12 @@ import { FICHE_NANCY } from "./nancy";
 import { FICHE_BOULOGNE_BILLANCOURT } from "./boulogne-billancourt";
 import { FICHE_MONTREUIL } from "./montreuil";
 import { FICHE_ARGENTEUIL } from "./argenteuil";
+import { FICHE_SAINT_DENIS } from "./saint-denis";
+import { FICHE_ANNECY } from "./annecy";
+import { FICHE_NIMES } from "./nimes";
+import { FICHE_LE_MANS } from "./le-mans";
+import { FICHE_AMIENS } from "./amiens";
+import { FICHE_ORLEANS } from "./orleans";
 
 export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   marseille: FICHE_MARSEILLE,
@@ -69,6 +75,12 @@ export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   "boulogne-billancourt": FICHE_BOULOGNE_BILLANCOURT,
   montreuil: FICHE_MONTREUIL,
   argenteuil: FICHE_ARGENTEUIL,
+  "saint-denis": FICHE_SAINT_DENIS,
+  annecy: FICHE_ANNECY,
+  nimes: FICHE_NIMES,
+  "le-mans": FICHE_LE_MANS,
+  amiens: FICHE_AMIENS,
+  orleans: FICHE_ORLEANS,
 };
 
 export function ficheLocale(slug: string): FicheLocale | undefined {

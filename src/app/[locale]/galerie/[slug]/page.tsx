@@ -10,6 +10,8 @@ import Link from "next/link";
 import ReactDOM from "react-dom";
 
 import { prisma } from "@/lib/prisma";
+import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
+import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { FOUNDER } from "@/lib/brand";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
@@ -35,19 +37,25 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const tr = await prisma.imageAssetTranslation.findFirst({
-    where: { slug, languageCode: locale, isPublished: true },
-    include: {
-      image: {
-        include: {
-          translations: {
-            where: { isPublished: true },
-            select: { languageCode: true, slug: true },
+  const { ligne, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
+    prisma.imageAssetTranslation.findFirst({
+      where: { slug: slugLu, languageCode: locale, isPublished: true },
+      include: {
+        image: {
+          include: {
+            translations: {
+              where: { isPublished: true },
+              select: { languageCode: true, slug: true },
+            },
           },
         },
       },
-    },
-  });
+    }),
+  );
+  // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
+  const lue = filet && ligne ? { ...ligne, slug } : ligne;
+  // Montants retirés à l'affichage (filet de lecture, rien n'est écrit en base).
+  const tr = lue ? ficheSansPrix(lue) : lue;
   if (!tr || !tr.image) return { robots: { index: false } };
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -138,7 +146,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       // RÈGLE STRICTE : seul le FR est indexable. EN est désactivé (301→FR) ; on
       // force `noindex` sur toute locale ≠ fr en filet de sécurité (au cas où un
       // /en/* échapperait au 301 proxy). + garde anti-thin/doorway côté FR.
-      index: isGalleryPageIndexable(locale, tr),
+      // Jugé sur le texte d'origine : même verdict que le plan du site.
+      index: isGalleryPageIndexable(locale, lue ?? tr),
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
@@ -149,17 +158,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ImageDetailPublicPage({ params }: PageProps) {
   const { locale, slug } = await params;
 
-  const tr = await prisma.imageAssetTranslation.findFirst({
-    where: { slug, languageCode: locale, isPublished: true },
-    include: {
-      image: {
-        include: {
-          category: { include: { translations: true } },
-          tags: { include: { tag: { include: { translations: true } } } },
+  const { ligne, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
+    prisma.imageAssetTranslation.findFirst({
+      where: { slug: slugLu, languageCode: locale, isPublished: true },
+      include: {
+        image: {
+          include: {
+            category: { include: { translations: true } },
+            tags: { include: { tag: { include: { translations: true } } } },
+          },
         },
       },
-    },
-  });
+    }),
+  );
+  // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
+  const lue = filet && ligne ? { ...ligne, slug } : ligne;
+  const tr = lue ? ficheSansPrix(lue) : lue;
 
   if (!tr || !tr.image) notFound();
   const image = tr.image;

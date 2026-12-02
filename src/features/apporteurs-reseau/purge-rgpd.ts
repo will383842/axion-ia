@@ -12,6 +12,7 @@
 import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
+import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
 import {
   ajouterMois,
   DUREE_CONTRAT_TERMINE_ANS,
@@ -237,6 +238,8 @@ export async function purgerDonneesApporteurs(
       if (!e || e.echeanceAt > maintenant) continue;
       if (mode === "appliquer") {
         await purgerUnApporteur(c.id, e.regle, e.echeanceAt, maintenant, tablesIban);
+        // Lot 39, PR 5 : filet — aucune fiche « Équipe » ne survit à la purge de son apporteur. Jamais bloquant.
+        await retirerPageEquipeDeLApporteur(c.id, "purge", { maintenant }).catch(() => undefined);
       }
       bilan.parRegle[e.regle] += 1;
       bilan.purgees += 1;

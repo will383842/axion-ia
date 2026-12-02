@@ -5,6 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { creerFaux, D, ligne, presentation } from "./file-attente-faux";
+import { correspond } from "./prise-en-charge-faux";
 
 const m = vi.hoisted(() => ({
   prises: [] as Array<Record<string, unknown>>,
@@ -29,25 +30,15 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     presentationReservation: { findMany: vi.fn(async () => []) },
     presentationEntreprise: { findMany: vi.fn(async () => []) },
-    // Le faux applique le filtre `enregistreeAt: { gte }` : sans lui, une prise en charge née AVANT
-    // l'écartement du rang 1 serait comptée à tort.
+    // Le faux réutilise `correspond` de `prise-en-charge-faux` : il gère `OR` et `AND`, donc le filtre
+    // de rang (`siret` OU `null`, `enregistreeAt`) comme le filtre d'échéance de
+    // `lirePrisesEnChargeVivantes` (#2699, un `AND` de deux `OR`). Les lignes du test n'ont pas de
+    // `siren` : seul ce critère est retiré.
     priseEnChargeSociete: {
-      findMany: vi.fn(
-        async (a?: {
-          where?: { enregistreeAt?: { gte: Date }; OR?: Array<{ siret?: string | null }> };
-        }) =>
-          m.prises.filter(
-            (l) =>
-              (!a?.where?.enregistreeAt ||
-                (l.enregistreeAt as Date).getTime() >= a.where.enregistreeAt.gte.getTime()) &&
-              // Même filtre SIRET que la requête réelle : `siret` du rang OU `null` (tout le SIREN).
-              // Le filtre d'échéance de `lirePrisesEnChargeVivantes` (#2699) est aussi un `OR`, sur
-              // `echueAt` : seul un `OR` portant `siret` est le filtre de rang.
-              (!a?.where?.OR ||
-                !a.where.OR.some((c) => "siret" in c) ||
-                a.where.OR.some((c) => c.siret === l.siret)),
-          ),
-      ),
+      findMany: vi.fn(async (a?: { where?: Record<string, unknown> }) => {
+        const { siren: _siren, ...filtre } = a?.where ?? {};
+        return m.prises.filter((l) => correspond(l, filtre));
+      }),
     },
   },
 }));
@@ -73,6 +64,7 @@ function prise(o: Record<string, unknown>): Record<string, unknown> {
     protegeeJusquAt: null,
     echueAt: null,
     rendezVousPrisAt: null,
+    termineeAt: null,
     ...o,
   };
 }
