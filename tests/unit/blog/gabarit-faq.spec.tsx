@@ -79,6 +79,7 @@ for (const m of [
 }
 
 import type { ArticleGabaritProps } from "@/components/article-v2/types";
+import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
 
 const { ArticleGabarit } = await import("@/components/article-v2/ArticleGabarit");
 
@@ -256,14 +257,81 @@ describe("GabaritFaq", () => {
 });
 
 describe("GabaritFaq — cas limites de relecture", () => {
-  it("qa_derived réel : la section « questions associées » du corps n'est pas rendue une seconde fois", () => {
+  it("qa_derived réel : la page porte le FAQPage du corps, les réponses restent visibles une seule fois", () => {
     const corps =
-      '<p class="tldr-answer">Réponse directe.</p><section class="related-qa" data-aeo="related-faq"><h2>Questions fréquentes associées</h2><div class="faq-item"><h3 class="faq-question">Question numéro 1 ?</h3><div class="faq-answer"><p>Réponse numéro 1.</p></div></div></section><p>Suite</p>';
+      '<p class="tldr-answer">Réponse directe.</p><section class="related-qa" data-aeo="related-faq"><h2>Questions fréquentes associées</h2><div class="faq-item"><h3 class="faq-question">Question numéro 1 ?</h3><div class="faq-answer"><p>Réponse numéro 1 suffisamment longue.</p></div></div></section><p>Suite</p>';
+    const { restantes, jsonLd } = faqPageUnique(QUESTIONS, corps);
+    const h = rendre(
+      props({
+        html: corps,
+        tocItems: [],
+        view: { ...props().view, faqItems: restantes },
+        faqJsonLdParLaPage: jsonLd !== null,
+      }),
+    );
+    expect(jsonLd).not.toBeNull();
+    expect(h).toContain("related-qa");
+    expect(h.match(/Réponse numéro 1 suffisamment longue\./g)).toHaveLength(1);
+    // La question du corps n'est pas répétée dans la grille ni dans les cartes.
+    expect(h.match(/Question numéro 1 \?/g)).toHaveLength(1);
+    expect(h).toContain("<p>Suite</p>");
+  });
+
+  it("sans FAQPage de la page, la section « questions associées » reste retirée (cartes à la place)", () => {
+    const corps =
+      '<section class="related-qa"><h2>Questions fréquentes associées</h2><h3>Question numéro 1 ?</h3><p>Réponse numéro 1 suffisamment longue.</p></section><p>Suite</p>';
     const h = rendre(props({ html: corps, tocItems: [] }));
     expect(h).not.toContain("related-qa");
-    expect(h).not.toContain("faq-question");
     expect(h.match(/data-faq-q="true">Question numéro 1/g)).toHaveLength(1);
-    expect(h).toContain("<p>Suite</p>");
+  });
+
+  describe("qa_derived : chaque question du FAQPage a sa réponse visible exactement une fois", () => {
+    const corpsQa = (n: number) =>
+      '<p>Intro</p><section class="related-qa" data-aeo="related-faq"><h2>Questions fréquentes associées</h2>' +
+      Array.from(
+        { length: n },
+        (_, i) =>
+          `<div class="faq-item"><h3 class="faq-question">Question du corps ${i + 1} ?</h3><div class="faq-answer"><p>Réponse du corps ${i + 1}, détaillée et visible.</p></div></div>`,
+      ).join("") +
+      "</section><h2>Suite</h2>";
+    const extra = [1, 2].map((i) => ({
+      question: `Question restante ${i} ?`,
+      answer: `<p>Réponse restante ${i}, détaillée et visible.</p>`,
+    }));
+    const duCorps = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        question: `Question du corps ${i + 1} ?`,
+        answer: `<p>Réponse du corps ${i + 1}, détaillée et visible.</p>`,
+      }));
+
+    for (const [nom, faqJson] of [
+      ["recouvrement total", duCorps(2)],
+      ["recouvrement partiel", [...duCorps(1), ...extra]],
+    ] as const) {
+      it(nom, () => {
+        const corps = corpsQa(2);
+        const { restantes, jsonLd } = faqPageUnique(faqJson, corps);
+        const faqPage = jsonLd ? JSON.stringify(jsonLd) : "";
+        const h =
+          rendre(
+            props({
+              html: corps,
+              tocItems: [],
+              view: { ...props().view, faqItems: restantes },
+              faqJsonLdParLaPage: jsonLd !== null,
+            }),
+          ) + faqPage;
+        expect(h.match(/"@type":"FAQPage"/g)).toHaveLength(1);
+        const qs = (jsonLd as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] })
+          .mainEntity;
+        expect(qs.length).toBe(2 + restantes.length);
+        const page = h.replace(faqPage, "");
+        for (const q of qs) {
+          const reponse = q.acceptedAnswer.text.replace(/<[^>]+>/g, "").trim();
+          expect(page.split(reponse).length - 1, reponse).toBe(1);
+        }
+      });
+    }
   });
 
   it("6 questions : le sommaire est rendu (contrôle positif)", () => {

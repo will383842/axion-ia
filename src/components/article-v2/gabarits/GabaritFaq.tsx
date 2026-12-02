@@ -81,7 +81,12 @@ export function GabaritFaq(p: ArticleGabaritProps) {
   // Les questions du corps n'ont pas d'ancre `q-N` : grille et sommaire sans lien.
   const avecAncres = questionsAccordeon.length > 0;
 
-  const html = p.html ? abaisserH1(sansQuestionsAssociees(sansJsonLd(p.html))) : null;
+  // Quand la page porte le FAQPage du corps, la section « questions associées » est la SEULE
+  // place où ses réponses sont visibles : la retirer déclarerait des questions sans réponse.
+  const corpsSansLd = p.html ? sansJsonLd(p.html) : null;
+  const html = corpsSansLd
+    ? abaisserH1(p.faqJsonLdParLaPage ? corpsSansLd : sansQuestionsAssociees(corpsSansLd))
+    : null;
 
   const tocQuestions = questions.map((question, i) => ({
     anchor: `q-${i + 1}`,
