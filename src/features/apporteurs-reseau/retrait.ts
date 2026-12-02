@@ -27,6 +27,8 @@
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 
+import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
+
 /** Statuts d'un dossier ENGAGÉ : signé par l'apporteur, ou au-delà. */
 const STATUTS_ENGAGES = new Set(["a_verifier", "signe", "resilie"]);
 
@@ -99,6 +101,16 @@ export async function retirerDuReseau(
   motifBrut?: string,
 ): Promise<Issue> {
   const motif = typeof motifBrut === "string" ? motifBrut.trim() : "";
+  const issue = await classerDossier(apporteurId, adminId, motif);
+  if (issue.ok) {
+    // Lot 39, PR 5 : un apporteur retiré du réseau perd sa page « Équipe » TOUT DE SUITE. Bloc séparé : le
+    // classement est fait ; une erreur ici est reprise par le rattrapage du passage quotidien.
+    await retirerPageEquipeDeLApporteur(apporteurId, "retrait_reseau").catch(() => undefined);
+  }
+  return issue;
+}
+
+async function classerDossier(apporteurId: string, adminId: string, motif: string): Promise<Issue> {
   return prisma.$transaction(async (tx) => {
     const a = await tx.apporteurReseau.findUnique({
       where: { id: apporteurId },
@@ -267,6 +279,20 @@ export async function etatSuppression(apporteurId: string): Promise<EtatSuppress
 class DossierModifie extends Error {}
 
 export async function supprimerDefinitivement(
+  apporteurId: string,
+  adminId: string,
+  nomTape: string,
+): Promise<Issue> {
+  const issue = await supprimerLeDossier(apporteurId, adminId, nomTape);
+  if (issue.ok) {
+    // Lot 39, PR 5 : un dossier supprimé ne laisse aucune fiche « Équipe » liée (improbable : un dossier non
+    // signé n'a pas de page ; le rattrapage du passage quotidien n'a plus d'apporteur à regarder).
+    await retirerPageEquipeDeLApporteur(apporteurId, "retrait_reseau").catch(() => undefined);
+  }
+  return issue;
+}
+
+async function supprimerLeDossier(
   apporteurId: string,
   adminId: string,
   nomTape: string,
