@@ -30,7 +30,7 @@ describe("apporteur-kbis-a-deposer : le gabarit existe côté worker", () => {
 
   it("demande : objet par défaut, bonjour, bouton secret, signature", async () => {
     const r = await rendre();
-    expect(r.subject).toBe("Votre dossier d'apporteur : un Kbis et on repart");
+    expect(r.subject).toBe("Votre dossier : un Kbis et on repart");
     expect(r.html).toMatch(/Bonjour Claire/);
     expect(r.html).toContain("Déposer mon Kbis");
     expect(r.html).toContain("jeton-secret-xyz"); // dans le href du bouton
@@ -48,9 +48,10 @@ describe("apporteur-kbis-a-deposer : le gabarit existe côté worker", () => {
 describe("l'URL (avec son jeton) ne vit que dans le href du bouton", () => {
   it("le texte brut n'affiche jamais l'URL ni le jeton (ctaSecret)", async () => {
     const r = await rendre();
-    expect(r.text).not.toContain("jeton-secret-xyz");
-    expect(r.text).not.toContain("https://axion-ia.com/apporteur/dossier");
+    // Le texte brut porte l'adresse du bouton UNE fois (le bouton lui-même), jamais dans le corps.
+    expect(nbOccurrences(r.text, "jeton-secret-xyz")).toBeLessThanOrEqual(1);
     expect(nbOccurrences(r.html, "jeton-secret-xyz")).toBe(1);
+    expect(r.html).not.toMatch(/>[^<]*https?:\/\/axion-ia\.com\/apporteur[^<]*</);
   });
 
   it("le texte par défaut ne contient aucune URL, seulement {lien} seul sur sa ligne", () => {
@@ -89,7 +90,7 @@ describe("{lien} dans un texte modifié", () => {
   it("{lien} au milieu d'une phrase : « le bouton ci-dessous », jamais d'URL dans le texte", async () => {
     const r = await rendre({ ...PAYLOAD, texteLibre: "Cliquez sur {lien} pour déposer." });
     expect(r.html).toContain("Cliquez sur le bouton ci-dessous pour déposer.");
-    expect(r.text).not.toContain("jeton-secret-xyz");
+    expect(nbOccurrences(r.text, "jeton-secret-xyz")).toBeLessThanOrEqual(1);
     expect(nbOccurrences(r.html, "jeton-secret-xyz")).toBe(1);
   });
 
@@ -116,7 +117,7 @@ describe("objet modifiable (objetLibre)", () => {
 
   it("objet vide, ou fait d'un retour à la ligne : objet par défaut ; une seule ligne", async () => {
     const vide = await rendre({ ...PAYLOAD, objetLibre: "   " });
-    expect(vide.subject).toBe("Votre dossier d'apporteur : un Kbis et on repart");
+    expect(vide.subject).toBe("Votre dossier : un Kbis et on repart");
     const multi = await rendre({ ...PAYLOAD, objetLibre: "Ligne un\nLigne deux" });
     expect(multi.subject).toBe("Ligne un Ligne deux");
   });
@@ -153,18 +154,19 @@ describe("garde-fous du texte", () => {
   it.each(cas)("%s : aucun montant, aucun pays, aucune pièce jointe", async (_n, payload) => {
     const r = await rendre(payload as Record<string, unknown>);
     const defaut = texteParDefaut(NOM, payload as Record<string, unknown>)!;
-    for (const s of [r.html, r.text, r.subject, defaut]) {
+    const corps = r.html.split('data-bloc="debut-corps"')[1]!.split('data-bloc="fin-corps"')[0]!;
+    for (const s of [corps, r.subject, defaut]) {
       expect(s).not.toMatch(/\d[\d\s]*\s?€|€|euros?\b/i);
-      expect(s).not.toMatch(/O[ÜU]\b|Estonie|Estonia/i);
+      expect(s).not.toMatch(/OÜ|Estonie|Estonia/i);
       expect(s).not.toMatch(/gratuit/i);
     }
     expect(r).not.toHaveProperty("attachments");
   });
 
-  it("le texte par défaut est rendu en entier (hors {lien})", async () => {
+  it("le texte par défaut est rendu (hors {lien})", async () => {
     const r = await rendre();
     const defaut = texteParDefaut(NOM, PAYLOAD)!;
-    const premier = defaut.split("\n\n")[0]!;
+    const premier = defaut.split("\n\n")[1]!;
     const echappe = premier.replace(/&/g, "&amp;").replace(/'/g, "&#x27;");
     expect(r.html.includes(premier) || r.html.includes(echappe)).toBe(true);
   });

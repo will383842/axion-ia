@@ -542,7 +542,7 @@ export const COPY_DEMARRAGE = {
   // confirme pas l'entreprise. Ton courtois et chaleureux, vouvoiement. ⛔ Aucun montant, aucune
   // mention de pays ; `{lien}` = le bouton (jamais une URL dans le texte, l'adresse porte un jeton).
   kbisADeposer: {
-    subject: "Votre dossier d'apporteur : un Kbis et on repart",
+    subject: "Votre dossier : un Kbis et on repart",
     subjectRelance: "Petit rappel : votre Kbis",
     title: "Un Kbis et on repart",
     titleRelance: "Petit rappel : votre Kbis",
@@ -1446,6 +1446,10 @@ function decouperAutourDuBouton(
   return { avant: net(paragraphes.slice(0, pos)), apres: net(paragraphes.slice(pos + 1)) };
 }
 
+/** La salutation rejoint le premier paragraphe (ou reste seule s'il n'y a rien avant le bouton). */
+const avecSalutation = (salut: string, paragraphes: string[]): string[] =>
+  paragraphes.length > 0 ? [`${salut} ${paragraphes[0]}`, ...paragraphes.slice(1)] : [salut];
+
 export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const t = COPY_DEMARRAGE.kbisADeposer;
@@ -1468,8 +1472,8 @@ export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
       {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
       {...(apres.length > 0 ? { apresCta: <TexteLibre paragraphes={apres} /> } : {})}
     >
-      <Text style={emailStyles.paragraphStyle}>{bonjour(prenom)}</Text>
-      <TexteLibre paragraphes={avant} />
+      {/* Salutation et première phrase sur la MÊME ligne (résumés de boîte de réception). */}
+      <TexteLibre paragraphes={avecSalutation(bonjour(prenom), avant)} />
     </EmailLayout>
   );
 }

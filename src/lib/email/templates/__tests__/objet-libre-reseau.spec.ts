@@ -53,7 +53,7 @@ describe("remplirModele", () => {
 
   it("le prénom n'est jamais réinterprété (pas de variable cachée dedans)", () => {
     expect(remplirModele("Salut {prenom}", { prenom: "{lien}" })).toBe("Salut {lien}");
-    expect(variablesInconnues(remplirModele("Salut {prenom}", { prenom: "{nom}" }))).toEqual([]);
+    expect(remplirModele("Salut {prenom}", { prenom: "{nom}" })).toBe("Salut {nom}");
   });
 });
 
