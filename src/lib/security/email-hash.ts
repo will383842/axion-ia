@@ -23,7 +23,7 @@
  * un index qui la trahit.
  *
  * ── Pourquoi PAS de nouveau secret ────────────────────────────────────────
- * Le secret est DÉRIVÉ de `PII_ENCRYPTION_KEY`, déjà obligatoire en
+ * Le secret est DÉRIVÉ de la clé de chiffrement PII, déjà obligatoire en
  * production, par séparation de domaine (préfixe fixe dans le message). Un
  * secret supplémentaire aurait dû être posé à la main en production : oublié,
  * il aurait re-cassé la recherche EN SILENCE, exactement le défaut qu'on
@@ -78,7 +78,7 @@ export function hashEmailForLookup(email: string | null | undefined): string | n
     // Fail-loud : un index calculé avec la clé de développement serait
     // silencieusement incompatible avec les lignes existantes.
     throw new Error(
-      "PII_EMPREINTE_SECRET / PII_ENCRYPTION_KEY manquant en production (index e-mail RGPD).",
+      "PII_EMPREINTE_SECRET / clé de chiffrement PII manquant en production (index e-mail RGPD).",
     );
   }
 

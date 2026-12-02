@@ -29,13 +29,13 @@ const CLE_DEV = "axion-ia-dev-only-do-not-use-in-prod";
 /** Clé HMAC absente en production : erreur typée, que l'appelant doit signaler (jamais avalée). */
 export class CleHmacManquanteError extends Error {
   constructor() {
-    super("PII_ENCRYPTION_KEY manquant en production (origine des guides réseau).");
+    super("Clé de chiffrement PII manquante en production (origine des guides réseau).");
     this.name = "CleHmacManquanteError";
   }
 }
 
 /**
- * HMAC du jeton de commentaire. La clé est le secret d'empreinte (`PII_EMPREINTE_SECRET`, repli `PII_ENCRYPTION_KEY`) TEL QUEL (aucune dérivation) ;
+ * HMAC du jeton de commentaire. La clé est le secret d'empreinte (`PII_EMPREINTE_SECRET`, repli : la clé de chiffrement PII) TEL QUEL (aucune dérivation) ;
  * la séparation de domaine est portée par le MESSAGE signé (préfixe `DOMAINE_COMMENTAIRE`).
  */
 export function hmacCommentaireRef(ref: string): string {

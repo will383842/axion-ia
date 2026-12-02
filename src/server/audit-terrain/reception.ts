@@ -24,7 +24,7 @@
  *
  * `audit_terrain_rapports.event_id` est unique pour TOUTE la table (pas par session) : le même eventId de
  * rapport rejoué dans une autre session finit en `conflits` (aucune ligne écrite).
- * Conservation, clé PII_ENCRYPTION_KEY, conflits : voir `docs/audit-terrain-reception.md`.
+ * Conservation, clé de chiffrement PII, conflits : voir `docs/audit-terrain-reception.md`.
  */
 import { createHash, createHmac } from "node:crypto";
 import * as Sentry from "@sentry/nextjs";
@@ -61,7 +61,7 @@ const non422 = () => json({ erreur: "schema" }, 422);
 
 const sha256 = (t: string) => createHash("sha256").update(t, "utf8").digest("hex");
 
-/** HMAC du SHA-256 du contenu, clé dérivée de PII_EMPREINTE_SECRET (repli : PII_ENCRYPTION_KEY). */
+/** HMAC du SHA-256 du contenu, clé dérivée de PII_EMPREINTE_SECRET (repli : la clé de chiffrement PII). */
 export function empreinteServeur(shaHex: string): string {
   const hex = secretEmpreinte();
   if (!hex || !/^[0-9a-fA-F]{64}$/.test(hex)) throw new Error("cle_absente");
