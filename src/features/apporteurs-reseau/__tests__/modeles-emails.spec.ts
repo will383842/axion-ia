@@ -1,6 +1,8 @@
 // Modèles d'e-mails modifiables dans la console (chantier Kbis, PR 5).
 // Stockage : table `Setting`, clé `apporteurs.modele-email.<gabarit>`. Absent = défaut du code.
 
+import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
+import { texteParDefautEnVariables } from "@/lib/email/templates/apporteur-demarrage";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { store, setting, activityLog } = vi.hoisted(() => {
@@ -37,6 +39,7 @@ import {
   appliquerModele,
   enregistrerModele,
   lireModele,
+  modeleApplicable,
   reinitialiserModele,
   validerModele,
 } from "../modeles-emails";
@@ -194,5 +197,154 @@ describe("appliquerModele (envois automatiques)", () => {
     });
     expect(String(p.texteLibre)).toContain("{lien}");
     expect(String(p.texteLibre)).not.toContain("SECRET");
+  });
+});
+
+describe("variables : entreprise, date, motif, personne, apporteur", () => {
+  const refusee = (payload: Record<string, unknown>) => ({
+    gabarit: "apporteur-presentation-refusee" as const,
+    destinataire: "a@b.fr",
+    payload,
+    entityType: "ApporteurReseau" as const,
+    entityId: "x",
+  });
+
+  it("le texte par défaut proposé à l'éditeur est écrit en variables, jamais en valeurs d'exemple", () => {
+    for (const g of GABARITS_MODELES) {
+      const t = texteParDefautEnVariables(g) ?? "";
+      for (const k of ["entreprise", "contactName", "motif"]) {
+        expect(t, g).not.toContain(String(PAYLOAD_EXEMPLE[k]));
+      }
+      // Et ce défaut est lui-même un modèle valide.
+      expect(validerModele(g, { objet: "Objet", texte: t }).ok, g).toBe(true);
+    }
+    expect(texteParDefautEnVariables("apporteur-presentation-refusee")).toContain("{motif}");
+    expect(texteParDefautEnVariables("apporteur-presentation-refusee")).toContain("{entreprise}");
+  });
+
+  it("refuse l'enregistrement d'un modèle qui contient une valeur de PAYLOAD_EXEMPLE", async () => {
+    for (const texte of [
+      "Merci pour Société Exemple.",
+      "Motif d'exemple, saisi par l'administrateur.",
+    ]) {
+      const r = await enregistrerModele(
+        "apporteur-presentation-refusee",
+        { objet: "Objet", texte },
+        ADMIN,
+      );
+      expect(r.ok, texte).toBe(false);
+    }
+    const o = await enregistrerModele(
+      "apporteur-presentation-refusee",
+      { objet: "Sur Société Exemple", texte: "Merci." },
+      ADMIN,
+    );
+    expect(o.ok).toBe(false);
+    expect(store.size).toBe(0);
+  });
+
+  it("refuse une variable que le gabarit ne sait pas remplir", () => {
+    expect(
+      validerModele("apporteur-dossier-lien", { objet: "Salut", texte: "Pour {entreprise}" }).ok,
+    ).toBe(false);
+    expect(
+      validerModele("apporteur-presentation-recue", { objet: "Salut", texte: "{motif}" }).ok,
+    ).toBe(false);
+  });
+
+  it("presentation-refusee : le motif RÉEL est envoyé, aucune valeur d'exemple", async () => {
+    const defaut = texteParDefautEnVariables("apporteur-presentation-refusee") ?? "";
+    await enregistrerModele(
+      "apporteur-presentation-refusee",
+      { objet: "À propos de {entreprise}", texte: defaut },
+      ADMIN,
+    );
+    const p = await appliquerModele(
+      refusee({
+        contactName: "Léa Martin",
+        entreprise: "Boulangerie Dubois",
+        datePresentation: "lundi 5 octobre",
+        motif: "hors-champ",
+      }),
+    );
+    const texte = String(p.texteLibre);
+    expect(p.objetLibre).toBe("À propos de Boulangerie Dubois");
+    expect(texte).toContain("Boulangerie Dubois");
+    expect(texte).toContain("lundi 5 octobre");
+    expect(texte).toContain("un organisme avec lequel Axion-IA travaille déjà directement");
+    expect(texte).not.toContain("Société Exemple");
+    expect(texte).not.toContain("Motif d'exemple");
+    expect(texte).not.toContain("déjà cliente d'Axion-IA");
+    expect(texte).not.toMatch(/\{(entreprise|date|motif|prenom)\}/);
+  });
+
+  it("le mot personnel saisi à l'envoi est ajouté APRÈS le texte du modèle", async () => {
+    await enregistrerModele(
+      "apporteur-presentation-refusee",
+      { objet: "Objet", texte: "Merci pour {entreprise}." },
+      ADMIN,
+    );
+    const p = await appliquerModele(
+      refusee({ entreprise: "ACME", motPersonnel: "Je vous appelle demain.", motif: "hors-champ" }),
+    );
+    expect(p.texteLibre).toBe("Merci pour ACME.\n\nJe vous appelle demain.");
+  });
+
+  it("les valeurs sont insérées en une passe, accolades retirées", async () => {
+    await enregistrerModele(
+      "apporteur-presentation-refusee",
+      { objet: "Objet", texte: "Pour {entreprise}, {date}." },
+      ADMIN,
+    );
+    const p = await appliquerModele(
+      refusee({ entreprise: "{prenom}{lien}", datePresentation: "lundi", contactName: "Léa" }),
+    );
+    expect(p.texteLibre).toBe("Pour prenomlien, lundi.");
+  });
+
+  it("les variantes de relance gardent leur texte par défaut (le modèle ne s'applique pas)", async () => {
+    await enregistrerModele("apporteur-dossier-lien", { objet: "Modèle", texte: "Modèle." }, ADMIN);
+    await enregistrerModele(
+      "apporteur-kbis-a-deposer",
+      { objet: "Modèle", texte: "Modèle." },
+      ADMIN,
+    );
+    const rappel = { contactName: "Léa", rappel: 1 };
+    const relance = { contactName: "Léa", relance: 1 };
+    expect(modeleApplicable("apporteur-dossier-lien", rappel)).toBe(false);
+    expect(modeleApplicable("apporteur-dossier-lien", { rappel: 2 })).toBe(false);
+    expect(modeleApplicable("apporteur-kbis-a-deposer", relance)).toBe(false);
+    const e = (
+      gabarit: "apporteur-dossier-lien" | "apporteur-kbis-a-deposer",
+      payload: object,
+    ) => ({
+      gabarit,
+      destinataire: "a@b.fr",
+      payload: payload as Record<string, unknown>,
+      entityType: "ApporteurReseau" as const,
+      entityId: "x",
+    });
+    const k = await appliquerModele(e("apporteur-kbis-a-deposer", relance));
+    expect(k.objetLibre).toBeUndefined();
+    expect(k.texteLibre).toBeUndefined();
+    const l = await appliquerModele(e("apporteur-dossier-lien", rappel));
+    expect(l.objetLibre).toBeUndefined();
+    expect(l.texteLibre).toBeUndefined();
+  });
+
+  it("Kbis sans {lien} : enregistré, avec un avertissement", async () => {
+    const r = await enregistrerModele(
+      "apporteur-kbis-a-deposer",
+      { objet: "Kbis", texte: "Merci." },
+      ADMIN,
+    );
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.avertissement).toContain("{lien}");
+    const avec = await enregistrerModele(
+      "apporteur-kbis-a-deposer",
+      { objet: "Kbis", texte: "Merci.\n\n{lien}" },
+      ADMIN,
+    );
+    expect(avec.ok && avec.avertissement).toBeUndefined();
   });
 });

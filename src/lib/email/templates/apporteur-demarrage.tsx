@@ -32,7 +32,7 @@ import type { ReactElement } from "react";
 import { EmailLayout, emailStyles } from "./_layout";
 import { assemblerParagraphes, listeTexte } from "../texte-par-defaut";
 import { paragraphesLibres } from "./texte-libre-reseau";
-import { objetLibreOuNull, remplirModele } from "./objet-libre-reseau";
+import { objetLibreOuNull, remplirModele, type ValeursModele } from "./objet-libre-reseau";
 import { ligneAPreparer } from "./_bareme-apporteur";
 import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/regles";
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
@@ -1479,17 +1479,38 @@ export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
 }
 
 /**
- * L'objet réécrit d'un gabarit apporteur MODIFIABLE (`objetLibre`), `{prenom}` rempli ; `null`
- * pour tout autre gabarit ou un objet vide (l'objet par défaut s'applique). Pur.
+ * Les valeurs des variables d'un modèle, lues dans la charge d'un envoi : `{prenom}` (premier mot),
+ * `{entreprise}`, `{date}`, `{motif}` (la phrase du motif de refus, avec l'attente s'il y en a une),
+ * `{personne}`, `{apporteur}`. Une valeur absente est une chaîne vide (le repli du texte par défaut
+ * s'applique). Pur.
+ */
+export function valeursModele(payload: Record<string, unknown>): ValeursModele {
+  const p = payload as Payload;
+  const t = COPY_DEMARRAGE.presentationRefusee;
+  const m = lireMotif(p.motif);
+  const attente = m === "pas-disponible" && p.attente ? t.attente[p.attente] : undefined;
+  return {
+    prenom: prenomDe(p),
+    entreprise: texteOuNull(p.entreprise) ?? "",
+    date: texteOuNull(p.datePresentation) ?? "",
+    motif: [t.motif[m], attente].filter(Boolean).join(" "),
+    personne: texteOuNull(p.personnePresentee) ?? "",
+    apporteur: texteOuNull(p.nomApporteur) ?? "",
+  };
+}
+
+/**
+ * L'objet réécrit d'un gabarit MODIFIABLE (`objetLibre`), variables remplies ; `null` pour tout
+ * autre gabarit ou un objet vide (l'objet par défaut s'applique). Pur.
  */
 export function objetLibrePourGabarit(
   gabarit: string,
   payload: Record<string, unknown>,
 ): string | null {
-  if (!gabarit.startsWith("apporteur-") || !estTexteModifiable(gabarit)) return null;
+  if (!estTexteModifiable(gabarit)) return null;
   const objet = objetLibreOuNull(payload.objetLibre);
   if (objet === null) return null;
-  return objetLibreOuNull(remplirModele(objet, { prenom: prenomDe(payload as Payload) }));
+  return objetLibreOuNull(remplirModele(objet, valeursModele(payload)));
 }
 
 // ── Texte par défaut (pré-remplit la zone « Modifier le texte » de la console) ──
@@ -1591,3 +1612,40 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
       return textePrincipalKbis(p);
   }
 }
+
+/**
+ * Le texte par défaut ÉCRIT EN VARIABLES (`{entreprise}`, `{date}`, `{motif}`, `{personne}`,
+ * `{apporteur}`) : ce que la console propose à l'édition d'un modèle. Aucune valeur d'exemple n'y
+ * entre jamais. Pur. `null` pour un gabarit dont le texte n'est pas modifiable.
+ */
+export function texteParDefautEnVariables(gabarit: string): string | null {
+  if (!estTexteModifiable(gabarit)) return null;
+  if (gabarit === "apporteur-presentation-refusee") {
+    const t = COPY_DEMARRAGE.presentationRefusee;
+    return assemblerParagraphes([
+      t.merci("{entreprise}", "{date}"),
+      "{motif}",
+      t.contester(REPONSE_CONTESTATION_JOURS),
+      t.sansConsequence,
+    ]);
+  }
+  return texteParDefaut(gabarit, {
+    entreprise: "{entreprise}",
+    datePresentation: "{date}",
+    personnePresentee: "{personne}",
+    nomApporteur: "{apporteur}",
+    regleRendezVous: true,
+  });
+}
+
+/** Les variables que chaque gabarit sait remplir (en plus de `{prenom}`, et de `{lien}` pour le Kbis). */
+export const VARIABLES_DU_GABARIT: Record<GabaritTexteModifiable, readonly string[]> = {
+  "apporteur-dossier-lien": ["{prenom}"],
+  "apporteur-dossier-a-completer": ["{prenom}"],
+  "apporteur-dossier-refuse": ["{prenom}"],
+  "apporteur-contrat-signe": ["{prenom}"],
+  "apporteur-presentation-recue": ["{prenom}", "{entreprise}", "{date}", "{personne}"],
+  "apporteur-presentation-refusee": ["{prenom}", "{entreprise}", "{date}", "{motif}"],
+  "entreprise-prise-de-contact-apporteur": ["{prenom}", "{entreprise}", "{apporteur}"],
+  "apporteur-kbis-a-deposer": ["{prenom}", "{lien}"],
+};
