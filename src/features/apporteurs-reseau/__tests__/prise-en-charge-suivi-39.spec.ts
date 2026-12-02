@@ -169,6 +169,27 @@ describe("pris_avant_saisie : comparé à la minute de saisie", () => {
     expect(etat.prises[0]!.protegeeJusquAt).toBeInstanceOf(Date);
   });
 
+  it("tenu dans la minute de la saisie, avant le prisAt stocké : tenuAt est ramené au prisAt", async () => {
+    const enregistreeAt = D("2026-11-20T10:00:40Z");
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [prise({ id: "A", enregistreeAt, reserveeJusquAt: D("2027-01-19T22:59:59Z") })],
+    });
+    await noterRendezVousPrisPriseEnCharge(
+      "A",
+      D("2026-11-20T10:00:00Z"),
+      D("2026-11-20T10:05:00Z"),
+      db as never,
+    );
+    const tenu = await noterRendezVousTenuPriseEnCharge(
+      "A",
+      D("2026-11-20T10:00:10Z"),
+      D("2026-11-20T10:05:00Z"),
+      db as never,
+    );
+    expect(tenu).toEqual({ ok: true });
+    expect(etat.prises[0]!.rendezVousAt).toEqual(enregistreeAt);
+  });
+
   it("le rendez-vous pris dans la minute garde l'entreprise occupée après la réservation", async () => {
     const enregistreeAt = D("2026-11-20T10:00:40Z");
     const reserveeJusquAt = D("2027-01-19T22:59:59Z");

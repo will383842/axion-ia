@@ -18,6 +18,7 @@
 
 import { prisma } from "@/lib/prisma";
 
+import { avecRelanceSerialisation, OPTIONS_SERIALIZABLE } from "./serialisation";
 import { perimetreOccupe, perimetreOccupeParPresentation } from "./occupation";
 import {
   finDeProtectionRendezVous,
@@ -86,7 +87,10 @@ type TxPriseEnCharge = Pick<typeof prisma, "presentationEntreprise" | "declarati
 
 /** Le `db` de `prendreEnCharge` : une base qui ouvre des transactions interactives. */
 type DbComplet = {
-  $transaction: <T>(fn: (tx: TxPriseEnCharge) => Promise<T>) => Promise<T>;
+  $transaction: <T>(
+    fn: (tx: TxPriseEnCharge) => Promise<T>,
+    options?: { isolationLevel?: "Serializable" },
+  ) => Promise<T>;
 };
 
 export type MotifPriseEnChargeRefusee = "occupee" | "fenetre_premier_rang";
@@ -109,26 +113,30 @@ export async function prendreEnCharge(
   db: DbComplet = prisma as unknown as DbComplet,
 ): Promise<ResultatPriseEnCharge> {
   const perimetre = { siren, siret, entreprise: siret === null };
-  // Verrou advisory par SIREN, tenu jusqu'à la fin de la transaction : deux prises en charge
-  // simultanées du même SIREN ne passent plus toutes deux le contrôle d'occupation (course
-  // lecture-puis-écriture). Le second attend le premier, puis voit sa ligne.
-  return db.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
-    if (await perimetreOccupe(tx, perimetre, maintenant)) return { ok: false, motif: "occupee" };
-    if (await premierRangInformeSurLePerimetre(tx, siren, siret, maintenant))
-      return { ok: false, motif: "fenetre_premier_rang" };
-    const l = await tx.priseEnChargeSociete.create({
-      data: {
-        siren,
-        siret,
-        enregistreeAt: maintenant,
-        reserveeJusquAt: finReservation(maintenant),
-        parId,
-        motif,
-      },
-    });
-    return { ok: true, id: l.id };
-  });
+  // Verrou advisory par SIREN : il SÉRIALISE les écrivains (deux prises en charge du même SIREN, ou une
+  // prise en charge et une saisie d'apporteur, passent l'une après l'autre). Il ne suffit pas : une
+  // transaction Serializable fige son instantané à sa première requête, donc avant l'attente du
+  // verrou. La détection du conflit lecture/écriture vient de Serializable, des DEUX côtés (ici et
+  // à la saisie) ; le perdant reçoit P2034 et est rejoué (relance bornée).
+  return avecRelanceSerialisation(() =>
+    db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+      if (await perimetreOccupe(tx, perimetre, maintenant)) return { ok: false, motif: "occupee" };
+      if (await premierRangInformeSurLePerimetre(tx, siren, siret, maintenant))
+        return { ok: false, motif: "fenetre_premier_rang" };
+      const l = await tx.priseEnChargeSociete.create({
+        data: {
+          siren,
+          siret,
+          enregistreeAt: maintenant,
+          reserveeJusquAt: finReservation(maintenant),
+          parId,
+          motif,
+        },
+      });
+      return { ok: true, id: l.id };
+    }, OPTIONS_SERIALIZABLE),
+  );
 }
 
 /**
@@ -289,7 +297,15 @@ export async function noterRendezVousTenuPriseEnCharge(
   const l = await db.priseEnChargeSociete.findUnique({ where: { id } });
   if (!l) return { ok: false, motif: "introuvable" };
   if (!l.rendezVousPrisAt) return { ok: false, motif: "pas_de_rendez_vous_pris" };
-  return noterRendezVousPriseEnCharge(id, tenuAt, l.rendezVousPrisAt, maintenant, db, true);
+  // « Même minute que la saisie » : le champ de la console n'a pas de secondes, donc un tenu saisi
+  // dans la minute du rendez-vous pris peut tomber quelques secondes AVANT le `prisAt` stocké. On le
+  // ramène alors au plus tard de (tenuAt, prisAt stocké). Une date d'une minute antérieure reste refusée.
+  const minute = (d: Date) => Math.floor(d.getTime() / 60_000);
+  const tenuRetenu =
+    tenuAt.getTime() < l.rendezVousPrisAt.getTime() && minute(tenuAt) === minute(l.rendezVousPrisAt)
+      ? l.rendezVousPrisAt
+      : tenuAt;
+  return noterRendezVousPriseEnCharge(id, tenuRetenu, l.rendezVousPrisAt, maintenant, db, true);
 }
 
 /** Les faits de la Société qui justifient une prolongation (art. 3.4), injectés par l'appelant. */
