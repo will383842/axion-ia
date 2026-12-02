@@ -211,6 +211,17 @@ describe("GabaritFaq", () => {
     expect(h).toContain("<p>Corps</p>");
   });
 
+  it("toutes les questions déjà dans le corps : la grille reste, alimentée par le corps", () => {
+    const html =
+      "<h2>Questions fréquentes</h2><h3>Première question ?</h3><p>Réponse suffisamment longue ici.</p>" +
+      "<h3>Seconde question ?</h3><p>Autre réponse suffisamment longue ici.</p>";
+    const h = rendre(props({ view: { ...props().view, faqItems: [] }, html }));
+    expect(h).toContain("grille-q");
+    expect(h).toContain("Les 2 questions,");
+    expect(h).toContain("Première question ?");
+    expect(h).toContain("faq-encart-titre");
+  });
+
   it("qa_derived : H1 du corps abaissé en h2, aucun JSON-LD dans le corps, une seule FAQPage", () => {
     const corps =
       '<h1>Titre du corps</h1><p>Texte</p><script type="application/ld+json">{"@type":"FAQPage","mainEntity":[]}</script>';

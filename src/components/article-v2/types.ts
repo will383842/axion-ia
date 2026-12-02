@@ -55,6 +55,8 @@ export interface ArticleGabaritProps {
   readonly themeEncart: ProprietesCommunes<typeof EncartEnVideo>["theme"] | null;
   /** Nœuds JSON-LD déjà calculés par la page (identiques à ceux de la V1). */
   readonly jsonLd: ReadonlyArray<object>;
+  /** Vrai : la page émet UN SEUL `FAQPage` (corps + questions restantes) ; `ArticleFaq` n'émet pas le sien. */
+  readonly faqJsonLdParLaPage?: boolean;
 }
 
 /** Date d'actualité : ISO pour `<time datetime>`, texte lisible déjà formaté (fr-FR, UTC). */

@@ -8,6 +8,8 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -31,6 +33,7 @@ import {
 } from "@/lib/seo-content-gen-factories";
 import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
 import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
+import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
 import { BRAND, FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
 import { articlesBlogPourLlms, resumeCourt, sectionBlogLlms } from "../../../src/app/_llms/blog";
 
@@ -241,5 +244,30 @@ describe("guides et actualités : signés Williams Jullin", () => {
     ]) {
       expect(lire(f), f).not.toMatch(/Manon|manon/);
     }
+  });
+});
+
+describe("FAQPage : l'auteur est le fondateur, jamais la persona", () => {
+  it("<ArticleFaq> rendu : le JSON-LD ne contient pas « manon » et renvoie au fondateur", () => {
+    const html = renderToStaticMarkup(
+      createElement(ArticleFaq, {
+        items: [{ question: "Combien ça coûte ?", answer: "<p>Entre deux et cinq jours.</p>" }],
+        locale: "fr",
+        variante: "v2",
+      }),
+    );
+    const ld = html.match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? "";
+    expect(ld).toContain("FAQPage");
+    expect(ld.toLowerCase()).not.toContain("manon");
+    expect(ld).toContain(FOUNDER_PERSON_ID);
+  });
+
+  it("actualités : metadata et flux RSS signent le fondateur", () => {
+    expect(lire("src/app/[locale]/actualites/[slug]/page.tsx")).toContain(
+      "authors: [FOUNDER.fullName]",
+    );
+    const feed = lire("src/app/[locale]/actualites/feed.xml/route.ts");
+    expect(feed).toContain("const creator = FOUNDER.fullName;");
+    expect(feed).not.toContain("row.author?.name");
   });
 });
