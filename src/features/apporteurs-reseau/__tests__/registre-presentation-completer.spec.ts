@@ -35,14 +35,20 @@ const ok = (active: boolean) => ({
   entreprise: { siret: SIRET, ville: "LYON", codePostal: "69006", active },
 });
 const sans = (n: number) =>
-  Array.from({ length: n }, (_, i) => ({ id: `id-${i}`, siren: "732829320", cree_at: new Date(2026, 0, 1 + i) }));
+  Array.from({ length: n }, (_, i) => ({
+    id: `id-${i}`,
+    siren: "732829320",
+    cree_at: new Date(2026, 0, 1 + i),
+  }));
 
 beforeEach(() => {
   vi.resetAllMocks();
   h.queryRaw.mockResolvedValue([]);
   h.regFindMany.mockResolvedValue([]);
   h.presFindMany.mockResolvedValue([]);
-  h.etabs.mockImplementation(async (ids: string[]) => new Map(ids.map((i) => [i, { siret: SIRET }])));
+  h.etabs.mockImplementation(
+    async (ids: string[]) => new Map(ids.map((i) => [i, { siret: SIRET }])),
+  );
   h.parSiret.mockResolvedValue(ok(true));
   h.parSiren.mockResolvedValue(ok(true));
 });

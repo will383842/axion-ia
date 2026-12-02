@@ -194,7 +194,10 @@ export async function completerRegistresManquants(maintenant: Date): Promise<num
     lignes = lignes.slice(0, LIMITE_COMPLETION);
   } catch (err) {
     if (tableAbsenteBrut(err)) return 0;
-    signalerErreurReseau("registre-presentation:completion-lecture", new Error(`échec de lecture${codeDe(err)}`));
+    signalerErreurReseau(
+      "registre-presentation:completion-lecture",
+      new Error(`échec de lecture${codeDe(err)}`),
+    );
     return 0;
   }
   if (lignes.length === 0) return 0;
@@ -203,7 +206,10 @@ export async function completerRegistresManquants(maintenant: Date): Promise<num
   try {
     etablissements = await lireEtablissements(lignes.map((l) => l.id));
   } catch (err) {
-    signalerErreurReseau("registre-presentation:completion-siret", new Error(`échec de lecture${codeDe(err)}`));
+    signalerErreurReseau(
+      "registre-presentation:completion-siret",
+      new Error(`échec de lecture${codeDe(err)}`),
+    );
     return 0;
   }
 
