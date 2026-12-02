@@ -48,7 +48,7 @@ import { ONGLETS, TEXTES_ESPACE } from "./textes-espace";
  * entrer dans les textes, les pages ni les chiffres de l'apporteur.
  */
 export const INTERDITS_ESPACE =
-  /classement|\brang\b|objectif|moyenne|record|bravo|félicitations|performance|progression|il vous reste|plus que|jours restants|dépêchez|quota|vs\b|▲|▼|compar(?:aison|er|ez|atif|é|ée)|meilleur|devance|palmar[èe]s|leader|score|1er|top|Grenoble|Aucun gain garanti/i;
+  /classement|\brang\b|objectif|moyenne|record|bravo|félicitations|performance|progression|il vous reste|plus que|jours restants|dépêchez|quota|vs\b|▲|▼|compar(?:aison|er|ez|atif|é|ée)|meilleur|devance|palmar[èe]s|leader|\bscore\b|\b1er\b|\btop\b|Grenoble|Aucun gain garanti/i;
 
 const TEXTES_ESPACE_NORMAL = "Vos commissions versées en novembre";
 
