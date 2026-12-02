@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -28,7 +28,16 @@ describe("migration de données dette_null_8_articles_2027", () => {
   });
 
   it("est postérieure à la migration #2680", () => {
-    expect(path.basename(DOSSIER) > "20261202130000_maj_8_articles_2027").toBe(true);
+    const toutes = readdirSync(path.join(RACINE, "prisma/migrations")).filter((d) =>
+      /^\d{14}_/.test(d),
+    );
+    expect(toutes).toContain(path.basename(DOSSIER));
+    expect(path.basename(DOSSIER).slice(0, 14)).toBe(
+      toutes
+        .map((d) => d.slice(0, 14))
+        .sort()
+        .at(-1),
+    );
   });
 
   it("sauvegarde avant l'UPDATE, idempotente, sans DROP ni DELETE", () => {

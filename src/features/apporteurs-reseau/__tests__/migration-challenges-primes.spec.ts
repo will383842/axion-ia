@@ -24,6 +24,7 @@ describe("migration de la table des primes de challenge", () => {
         !d.endsWith("_apporteurs_presentation_registre") &&
         !d.endsWith("_refus_reecriture") &&
         !d.endsWith("_regroupement_articles_choisir_formation_ia") &&
+        !d.endsWith("_apporteurs_prise_en_charge_societe") &&
         !d.endsWith("_maj_8_articles_2027") &&
         !d.endsWith("_dette_null_8_articles_2027"),
     );

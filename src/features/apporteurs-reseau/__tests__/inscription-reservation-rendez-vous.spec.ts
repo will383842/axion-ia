@@ -112,6 +112,7 @@ vi.mock("@/lib/prisma", () => ({
       const etabsAvant = new Map(db.etabs);
       try {
         return await f({
+          $executeRaw: async () => 0,
           presentationEntreprise: presentationApi,
           presentationReservation: reservationApi,
         });

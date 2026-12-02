@@ -22,7 +22,11 @@ const creerPresentation = vi.fn();
 const enqueueEmail = vi.fn();
 const envoyer = vi.fn();
 const alerterEntreprisePresentee = vi.fn();
+const priseEnChargeSocieteOccupe = vi.fn();
 
+vi.mock("../occupation", () => ({
+  priseEnChargeSocieteOccupe: (...a: unknown[]) => priseEnChargeSocieteOccupe(...a),
+}));
 vi.mock("../file-attente", () => ({
   consommerSiRedeclaration: vi.fn(async () => false),
   lireIdsEnAttente: vi.fn(async () => new Set()),
@@ -77,6 +81,7 @@ beforeEach(() => {
   creerPresentation.mockResolvedValue({ ok: true, id: "p1" });
   enqueueEmail.mockResolvedValue({ garePourValidation: false });
   alerterEntreprisePresentee.mockResolvedValue("envoye");
+  priseEnChargeSocieteOccupe.mockResolvedValue(false);
 });
 
 describe("declarerEntreprise", () => {
@@ -186,6 +191,15 @@ describe("declarerEntreprise", () => {
     expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({
       ok: false,
       message: MESSAGE_DEJA,
+    });
+    expect(creerPresentation).not.toHaveBeenCalled();
+  });
+
+  it("une entreprise prise en charge par la Société n'est pas déclarée (message neutre)", async () => {
+    priseEnChargeSocieteOccupe.mockResolvedValue(true);
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({
+      ok: false,
+      message: MESSAGE_NEUTRE,
     });
     expect(creerPresentation).not.toHaveBeenCalled();
   });

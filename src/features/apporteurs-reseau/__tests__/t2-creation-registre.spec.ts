@@ -32,6 +32,8 @@ vi.mock("@/server/registre-entreprises/annuaire", () => ({
   lireEtablissementParSiret: (...a: unknown[]) => h.lireSiret(...a),
 }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: (...a: unknown[]) => h.signaler(...a) }));
+// Ce spec teste le registre, pas la prise en charge Société : jamais occupée ici.
+vi.mock("../occupation", () => ({ priseEnChargeSocieteOccupe: vi.fn(async () => false) }));
 vi.mock("../rebonds", () => ({ idsPriseDeContactRebondie: vi.fn(async () => new Set()) }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -44,7 +46,10 @@ vi.mock("@/lib/prisma", () => ({
     presentationRegistre: { upsert: (...a: unknown[]) => h.upsert(...a) },
     apporteurAvenant: { findFirst: async () => null },
     $transaction: async (f: (t: unknown) => unknown) =>
-      f({ presentationEntreprise: { create: (...a: unknown[]) => h.create(...a) } }),
+      f({
+        presentationEntreprise: { create: (...a: unknown[]) => h.create(...a) },
+        $executeRaw: async () => 0,
+      }),
   },
 }));
 
