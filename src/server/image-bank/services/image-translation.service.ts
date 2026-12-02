@@ -23,7 +23,7 @@ import {
 import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { ensureAsciiSlug, isAsciiSlug } from "../utils/slug";
 import type { TranslateInput, TranslateResult } from "../types";
-import { forbiddenClaimsFor } from "../utils/forbidden-claims";
+import { forbiddenClaimsFor, type ForbiddenClaimsContext } from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
@@ -91,7 +91,10 @@ export class ImageTranslationService {
     if (!jsonMatch) throw new Error("[image-translation] Claude returned non-JSON");
 
     const raw = JSON.parse(jsonMatch[0]) as Record<string, unknown>;
-    return normalizeAndValidate(raw, input.targetLang);
+    return normalizeAndValidate(raw, input.targetLang, {
+      slug: source.slug,
+      ville: image.geoPlacename,
+    });
   }
 
   async translateAndSave(input: TranslateInput): Promise<void> {
@@ -171,6 +174,7 @@ function buildUserPrompt(
 function normalizeAndValidate(
   raw: Record<string, unknown>,
   lang: ImageBankLocale,
+  contexte: ForbiddenClaimsContext,
 ): TranslateResult {
   const title = String(raw.title ?? "");
   if (title.length < 10 || title.length > 100) {
@@ -210,7 +214,11 @@ function normalizeAndValidate(
       throw new Error(`[image-translation] Mention du procédé de création dans ${nom}`);
     }
     // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
-    if (nom !== "slug" && typeof valeur === "string" && forbiddenClaimsFor(nom).test(valeur)) {
+    if (
+      nom !== "slug" &&
+      typeof valeur === "string" &&
+      forbiddenClaimsFor(nom, contexte).test(valeur)
+    ) {
       throw new Error(
         `[image-translation] Promesse interdite (prix, garanti, superlatif) dans ${nom}`,
       );

@@ -104,4 +104,60 @@ describe("ImageSeoEnrichmentService : promesses interdites", () => {
     const args = mocks.upsert.mock.calls[0]?.[0] as { update: Record<string, unknown> };
     expect(args.update.embeddedText).toBe("Tableau de bord ventes");
   });
+
+  it("écrit embeddedText: null quand la transcription interdite est vidée (update seulement)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    mocks.create.mockResolvedValue(reponse({ embedded_text_caption: "Audit dès 490 €" }));
+    await new ImageSeoEnrichmentService().enrichAndSave(input);
+    const args = mocks.upsert.mock.calls[0]?.[0] as {
+      update: Record<string, unknown>;
+      create: Record<string, unknown>;
+    };
+    expect(args.update).toHaveProperty("embeddedText", null);
+    expect(args.create).not.toHaveProperty("embeddedText");
+    warn.mockRestore();
+  });
+
+  it("ne touche pas embeddedText quand le modèle ne renvoie aucun texte", async () => {
+    mocks.create.mockResolvedValue(reponse({ embedded_text_caption: "" }));
+    await new ImageSeoEnrichmentService().enrichAndSave(input);
+    const args = mocks.upsert.mock.calls[0]?.[0] as { update: Record<string, unknown> };
+    expect(args.update).not.toHaveProperty("embeddedText");
+  });
+
+  it("rejette un mot-clé principal contenant un prix et n'écrit rien", async () => {
+    mocks.create.mockResolvedValue(reponse({ keywords_primary: "audit ia à 490 €" }));
+    await expect(new ImageSeoEnrichmentService().enrichAndSave(input)).rejects.toThrow(
+      /Promesse interdite.*keywordsPrimary/,
+    );
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("rejette un mot-clé secondaire promettant un résultat et n'écrit rien", async () => {
+    mocks.create.mockResolvedValue(
+      reponse({ keywords_secondary: ["pilotage", "ventes", "ROI garanti", "tpe", "dirigeant"] }),
+    );
+    await expect(new ImageSeoEnrichmentService().enrichAndSave(input)).rejects.toThrow(
+      /Promesse interdite.*keywordsSecondary/,
+    );
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("refuse Grenoble hors fiche Grenoble, l'accepte sur la fiche Grenoble", async () => {
+    mocks.create.mockResolvedValue(
+      reponse({ alt: "Dirigeant de TPE devant un tableau de bord à Grenoble" }),
+    );
+    await expect(new ImageSeoEnrichmentService().enrichAndSave(input)).rejects.toThrow(
+      /Promesse interdite.*alt/,
+    );
+    mocks.findUnique.mockResolvedValue({
+      id: "img1",
+      filePath: "gallery/a.avif",
+      translations: [],
+      geoPosition: null,
+      geoPlacename: "Grenoble",
+    });
+    await new ImageSeoEnrichmentService().enrichAndSave(input);
+    expect(mocks.transaction).toHaveBeenCalledTimes(1);
+  });
 });

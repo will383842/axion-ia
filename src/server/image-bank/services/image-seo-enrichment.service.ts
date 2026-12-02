@@ -30,7 +30,7 @@ import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { isPleonasm } from "../utils/pleonasm";
 import { ensureAsciiSlug } from "../utils/slug";
 import type { EnrichInput, EnrichResult } from "../types";
-import { forbiddenClaimsFor } from "../utils/forbidden-claims";
+import { forbiddenClaimsFor, type ForbiddenClaimsContext } from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
@@ -137,7 +137,10 @@ export class ImageSeoEnrichmentService {
         : {}),
     };
 
-    this.validate(result);
+    this.validate(result, {
+      slug: existing?.slug ?? null,
+      ville: image.geoPlacename ?? null,
+    });
 
     if (result.geoPlacename && !image.geoPosition) {
       const geoPosition = await this.geocode(result.geoPlacename);
@@ -163,7 +166,11 @@ export class ImageSeoEnrichmentService {
           embedTitle: enriched.embedTitle,
           metaTitle: enriched.metaTitle,
           metaDescription: enriched.metaDescription,
-          ...(enriched.embeddedTextCaption ? { embeddedText: enriched.embeddedTextCaption } : {}),
+          ...(enriched.embeddedTextCaption
+            ? { embeddedText: enriched.embeddedTextCaption }
+            : enriched.embeddedTextRejetee
+              ? { embeddedText: null }
+              : {}),
         },
         create: {
           imageId: input.imageId,
@@ -199,7 +206,7 @@ export class ImageSeoEnrichmentService {
     revalidateTag(CACHE_TAGS.enrich(input.imageId), "default");
   }
 
-  private validate(r: EnrichResult): void {
+  private validate(r: EnrichResult, contexte: ForbiddenClaimsContext): void {
     if (r.alt.length < ALT_LENGTH_MIN || r.alt.length > ALT_LENGTH_MAX) {
       throw new Error(`[image-seo-enrichment] alt length: ${r.alt.length}`);
     }
@@ -238,12 +245,13 @@ export class ImageSeoEnrichmentService {
       const t = r.embeddedTextCaption;
       if (
         FORBIDDEN_PRODUCTION_MENTION.test(t) ||
-        forbiddenClaimsFor("embeddedTextCaption").test(t)
+        forbiddenClaimsFor("embeddedTextCaption", contexte).test(t)
       ) {
         console.warn(
           "[image-seo-enrichment] embeddedTextCaption écarté : promesse interdite ou mention de production dans le texte visible",
         );
         delete r.embeddedTextCaption;
+        r.embeddedTextRejetee = true;
       }
     }
     // Règle de fer : aucune mention du procédé de création dans les textes publics.
@@ -255,13 +263,15 @@ export class ImageSeoEnrichmentService {
       ["metaTitle", r.metaTitle],
       ["metaDescription", r.metaDescription],
       ["embedTitle", r.embedTitle],
+      ["keywordsPrimary", r.keywordsPrimary],
+      ["keywordsSecondary", r.keywordsSecondary.join(" | ")],
     ];
     for (const [nom, valeur] of champs) {
       if (FORBIDDEN_PRODUCTION_MENTION.test(valeur)) {
         throw new Error(`[image-seo-enrichment] Mention du procédé de création dans ${nom}`);
       }
       // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
-      if (forbiddenClaimsFor(nom).test(valeur)) {
+      if (forbiddenClaimsFor(nom, contexte).test(valeur)) {
         throw new Error(
           `[image-seo-enrichment] Promesse interdite (prix, garanti, superlatif) dans ${nom}`,
         );
