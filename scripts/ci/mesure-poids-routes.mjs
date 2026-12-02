@@ -30,9 +30,9 @@ try {
 }
 
 const walk = (d) =>
-  fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)],
-  );
+  fs
+    .readdirSync(d, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 
 const routes = {};
 const base = path.join(next, "server", "app");
@@ -49,9 +49,9 @@ for (const f of walk(base).filter((p) => p.endsWith("page_client-reference-manif
     routes[route] = { ko: +(total / 1024).toFixed(1), chunks: fichiers.size };
   }
 }
-const garde = Object.fromEntries(
-  Object.entries(routes).filter(([r]) => r.startsWith(prefix)),
+const garde = Object.fromEntries(Object.entries(routes).filter(([r]) => r.startsWith(prefix)));
+console.log(
+  `${Object.keys(routes).length} routes lues, ${Object.keys(garde).length} sous ${prefix}`,
 );
-console.log(`${Object.keys(routes).length} routes lues, ${Object.keys(garde).length} sous ${prefix}`);
 if (!Object.keys(garde).length) console.log("Exemples :", Object.keys(routes).slice(0, 10));
 fs.writeFileSync(out, JSON.stringify(garde, null, 1));
