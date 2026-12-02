@@ -1,10 +1,15 @@
 # Plan : les images d'épingle sur les pages du site
 
-> Plan d'exécution, 02/12/2026. Document seul : aucune ligne de code n'est modifiée par cette PR.
+> Plan d'exécution, 02/12/2026, **révisé le 02/12/2026** après une relecture de complétude
+> (26 manques, tous intégrés : voir la § 11 « Manques intégrés »). Document seul : aucune ligne
+> de code n'est modifiée par cette PR.
 > Décision de Will du 02/12/2026 : chaque image d'épingle Pinterest (les 38 existantes et toutes
 > les suivantes) apparaît **automatiquement, sans saisie à la main**, sur la page du site que
 > l'épingle vise.
 > Code lu : `main` du site au commit `c91caec1`, `master` du Studio au commit `7a49c99`.
+> Non lu : l'audit `AUDIT-SEO-GEO-EPINGLES-2026-12-02.md` (dossier `_PINTEREST-2026-11-26` du
+> poste de Will, hors dépôt). Les chiffres qui en viennent (60 épingles photo `vis_ep`, 98 images,
+> 55 pages, 15 épingles hors sujet) sont repris tels quels et marqués « audit ».
 
 ## 0. En bref
 
@@ -12,20 +17,43 @@
    vidéos (ADR Studio 0016). Le Studio envoie un `POST` signé (HMAC v1, le même contrat que
    `/api/interne/videos`) à une nouvelle route du site, `/api/interne/epingles`. Il y a aussi un
    `DELETE` pour retirer une image.
-2. **L'image est hébergée sur axion-ia.com.** Le site télécharge l'image une seule fois par le
-   relais signé du Studio, vérifie son empreinte, puis la range dans la **banque d'images**
-   (`ImageAsset`, chaîne Sharp, volume `/var/data/image-bank`). Elle est ensuite servie par
-   `https://axion-ia.com/image-bank/<uuid>/image-lg.webp?v=<empreinte>`. Pas de nouveau bucket,
-   pas de CDN du Studio.
-3. **Un seul composant serveur, `InfographiesDeLaPage`, sans JavaScript client.** Il est placé
-   en bas des pages visées (secteurs, blog, implémentation) et rend `<figure><img loading="lazy"
-width height>` avec une légende et un JSON-LD `ImageObject` complet.
-4. **Le sitemap `sitemaps/images-fr.xml` gagne une branche « épingles ».** Elle rend
-   `<loc>` = la page visée et `<image:loc>` = l'image sur axion-ia.com.
-5. **Le contrôle avant départ (PR Studio #2025) vérifie la présence de CETTE image sur la page**
-   grâce à un marqueur stable, `data-epingle="<clé>"`.
-6. **Découpage : 4 PR site et 4 PR Studio**, toutes courtes, chacune derrière un interrupteur
-   éteint par défaut.
+2. **La clé du site est l'id du visuel du Studio** (`vis_…`, stable), et non plus la clé
+   `ep2-…`, qui est un hachage du lien : avec elle, corriger un lien aurait créé une deuxième
+   image sur le site (§ 2.2).
+3. **L'image est hébergée sur axion-ia.com.** Le site télécharge l'image une seule fois par le
+   relais signé du Studio (jeton de 15 min), vérifie son empreinte, la range dans la **banque
+   d'images** (`ImageAsset`, chaîne Sharp, volume `/var/data/image-bank`) et y **réécrit le
+   crédit en XMP** (Sharp retire tout). Elle est servie par
+   `https://axion-ia.com/image-bank/<uuid>/<nom-parlant>-lg.webp?v=<empreinte>`.
+4. **La licence suit la source de l'image.** Une infographie 100 % maison est sous CC BY 4.0,
+   détenteur AXION IA SAS. Une épingle dont le fond est une photo **Unsplash** (au moins une
+   partie des 60 épingles photo `vis_ep`, audit) n'est **jamais** déclarée CC BY 4.0 ni
+   « Axion-IA détenteur » : le photographe est crédité, et la licence déclarée est celle
+   d'Unsplash. Sans source connue, l'image ne part pas sur le site (§ 2.3).
+5. **La photo de Will est autorisée sur le site** (elle y est déjà : `a-propos`,
+   `equipe/williams`), avec alt, `ImageObject` et XMP, toujours par le relais, **jamais dans le
+   dépôt public du Studio**. Les photos d'autres personnes (clients, stagiaires) restent exclues
+   (§ 2.4, décision D3).
+6. **Sort des épingles déjà faites** : les 38 épingles du Studio passent par le rattrapage en
+   mode essai (St-4). Les 60 épingles photo `vis_ep` et les 98 images / 55 pages de l'audit sont
+   triées en trois listes : « partent telles quelles », « partent après crédit du
+   photographe », « restent sur Pinterest seulement ». Les **15 épingles hors sujet** voient
+   d'abord leur lien corrigé, puis seulement ensuite leur image installée (§ 8, décisions D10 et
+   D11).
+7. **Un seul composant serveur, `InfographiesDeLaPage`, sans JavaScript client.** Il est placé
+   en bas des pages visées et rend `<figure><img loading="lazy" width height>`, une légende, le
+   texte de l'infographie en HTML et un JSON-LD `ImageObject` complet. Les pages sont en **ISR**
+   (`revalidate`) avec `unstable_cache`, et un **préchauffage** après chaque mise en ligne évite
+   le trou d'une heure (§ 2.5).
+8. **Le sitemap `sitemaps/images-fr.xml` gagne une branche « épingles ».** `images-en.xml` ne
+   bouge pas tant que `EN_LOCALE_ENABLED` est éteint.
+9. **Le contrôle avant départ (PR Studio #2025) vérifie la présence de CETTE image sur la page**
+   grâce au marqueur stable `data-epingle="<id du visuel>"`.
+10. **Le contrat a un champ `type`** (`epingle` seulement en V1 ; `story`, `carrousel`,
+    `video` prévus en V4), pour que les Stories 9:16, les carrousels et les vidéos s'ajoutent
+    sans nouvelle route (§ 2.8).
+11. **Découpage : 5 PR site et 4 PR Studio**, toutes courtes, chacune derrière un interrupteur
+    éteint par défaut.
 
 ---
 
@@ -33,30 +61,41 @@ width height>` avec une légende et un JSON-LD `ImageObject` complet.
 
 ### Côté site (`will383842/axion-ia`)
 
-| Sujet                                    | Constat                                                                                                                                                                                                                                                                                                             | Où                                                                                                                                       |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Banque d'images                          | Modèle `ImageAsset` avec ses traductions (`alt` 255 car., `caption` 500 car.). Licence CC BY 4.0 par défaut, chaîne Sharp (variantes WebP/AVIF, EXIF retiré). Le champ `subjectOfUrl` existe mais ne pointe que vers `/fr/implementations/...` (au pluriel, donc faux) et aucune page ne s'en sert.                 | `prisma/schema.prisma` ~l. 3702-3853, `src/server/image-bank/services/image-import.service.ts`, `image-taxonomy-detector.service.ts:360` |
-| Fichiers                                 | Volume `/var/data/image-bank`, servi par la route `src/app/image-bank/[id]/[file]/route.ts` (variantes autorisées seulement, cache immuable si `?v=`). Le volume est déclaré dans Coolify, pas dans le dépôt (ADR 0042).                                                                                            | `src/server/image-bank/utils/paths.ts`                                                                                                   |
-| Import                                   | Seulement par session admin (`/api/image-bank/import`, puis une tâche BullMQ du worker). **Aucune entrée de machine à machine.**                                                                                                                                                                                    | `src/app/api/image-bank/import/route.ts`                                                                                                 |
-| Contrat signé déjà en place              | HMAC v1 : `v1\n<ts>\n<nonce>\n<MÉTHODE>\n<chemin>\n<sha256(corps)>`, fenêtre de 300 s, journal des nonces, secret courant + secret précédent, porte commune `controlerEntree`. Suites dans `after()` : `revalidatePath`, purge Cloudflare, IndexNow.                                                                | `src/server/videos/signature.ts`, `entree.ts`, `reception.ts`, `apres-publication.ts`                                                    |
-| Sitemap images FR                        | `<loc>` = la page de galerie `/fr/galerie/<slug>`, filtrée par `isGalleryPageIndexable`. `force-dynamic`, revalidation toutes les 3600 s, XML vide pendant le build.                                                                                                                                                | `src/app/sitemaps/images-fr.xml/route.ts`                                                                                                |
-| Modèle « image listée sur sa page hôte » | `sitemap-images-services.xml` lit le manifeste statique `PAGE_IMAGES_MANIFEST`. Ce manifeste est du code statique, donc il ne convient pas à des épingles qui arrivent au fil de l'eau.                                                                                                                             | `src/lib/seo/page-images.ts`                                                                                                             |
-| JSON-LD image                            | `buildImageObjectJsonLd` (`src/lib/seo.ts` ~l. 2382) et `buildImageGraphJsonLd` (~l. 2455). La personne `FOUNDER_PERSON_ID` est déjà déclarée.                                                                                                                                                                      | `src/lib/seo.ts`, `src/lib/brand.ts`                                                                                                     |
-| Pages visées                             | `/fr/secteurs/[secteur]` : ISR 3600. `/fr/blog/[slug]` : ISR 3600, **deux rendus** (gabarits V2 et ancien rendu). `/fr/implementation/<8 sous-pages>` : pied commun `ImplementationSubPageExtras`, mais **aucun `revalidate`**, donc ces pages sont statiques au build, quand la base est un bouchon qui rend `[]`. | voir § 3                                                                                                                                 |
-| CSP                                      | `img-src 'self' data: blob: https:` : une image servie par axion-ia.com passe partout.                                                                                                                                                                                                                              | `src/lib/csp.ts:275`                                                                                                                     |
+| Sujet                                    | Constat                                                                                                                                                                                                                                                                                                                                                         | Où                                                                                                                                       |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Banque d'images                          | Modèle `ImageAsset` avec ses traductions (`alt` 255 car., `caption` 500 car.). Licence CC BY 4.0 **par défaut** (`licenseType`, `licenseUrl`), `copyrightHolder` « Axion-IA » par défaut, mais aussi `photographerName`, `photographerUrl` et `sourceUrl` : les champs pour créditer un tiers **existent déjà**. Le champ `subjectOfUrl` ne pointe que vers `/fr/implementations/...` (faux) et aucune page ne s'en sert. | `prisma/schema.prisma` (modèle `ImageAsset`, champs l. 41-50 du modèle), `image-taxonomy-detector.service.ts:360`                        |
+| `sourceType`                             | **Pas une énumération Prisma** : `String @db.VarChar(20)`, défaut `"photo"`. Le code TypeScript, lui, borne les valeurs : `SOURCE_TYPES = ["local", "upload", "ai_generated"]`. `"epingle"` (7 car.) tient dans la colonne, mais il faut l'ajouter à `SOURCE_TYPES`. La valeur `ai_generated` affiche « Générée par IA » (`taxonomy.ts:271`) : à ne jamais utiliser ici.            | `src/server/image-bank/constants.ts:211`, `src/server/image-bank/taxonomy.ts:271`                                                        |
+| Fichiers                                 | Volume `/var/data/image-bank`, servi par `src/app/image-bank/[id]/[file]/route.ts` (variantes autorisées seulement, cache immuable si `?v=`). Le volume est déclaré dans Coolify, pas dans le dépôt (ADR 0042). C'est le **seul exemplaire** des fichiers.                                                                                                       | `src/server/image-bank/utils/paths.ts`                                                                                                   |
+| Import                                   | Par session admin seulement (`/api/image-bank/import`, puis tâche BullMQ `image-bank-import` du worker). `importImage()` lui-même est **synchrone** et ne met rien en file. Mais le worker d'import, puis `upload.action.ts`, mettent en file **`image-bank-enrich`**, qui **régénère l'alt et la légende** par IA (`enrichAndSave`, mode `regenerate`). | `src/server/image-bank/services/image-import.service.ts:47`, `src/server/queue/workers/image-bank-import-worker.ts:70`, `upload.action.ts:162` |
+| Métadonnées                              | Sharp, sans `.withMetadata()`, **retire tout** (EXIF, XMP, IPTC) : c'est voulu pour le GPS. Aucun crédit n'est donc écrit dans le fichier servi. Précédent d'écriture ciblée : `withExif()` dans le worker de conversion. Sharp est en `^0.35` (`withXmp()` disponible).                                                                                     | `image-import.service.ts:9` et `:76-84`, `image-bank-auto-convert-worker.ts:154`, `package.json:190`                                     |
+| Mention IA                               | Règle déjà écrite : aucune mention du procédé de création (ni `isBasedOn`, ni `digitalSourceType`) dans le JSON-LD de la banque.                                                                                                                                                                                                                                  | `src/server/image-bank/services/image-seo.service.ts:210`                                                                                |
+| Contrat signé déjà en place              | HMAC v1 : `v1\n<ts>\n<nonce>\n<MÉTHODE>\n<chemin>\n<sha256(corps)>`, fenêtre de 300 s, journal des nonces, secret courant + précédent, porte commune `controlerEntree`. Suites dans `after()`. **Le journal des nonces `SiteVideoReception` n'est jamais purgé.**                                                                                             | `src/server/videos/signature.ts`, `entree.ts`, `reception.ts:60-82`, `apres-publication.ts`                                              |
+| Sitemap images FR                        | `<loc>` = `/fr/galerie/<slug>`, filtré par `isGalleryPageIndexable`. `force-dynamic`, revalidation 3600 s, XML vide pendant le build. `images-en.xml` répond vide et n'est pas listé tant que `EN_LOCALE_ENABLED` n'est pas `"true"`.                                                                                                                          | `src/app/sitemaps/images-fr.xml/route.ts`, `images-en.xml/route.ts:32,110`, `sitemap-index.xml/route.ts:329`                             |
+| Modèle « image listée sur sa page hôte » | `sitemap-images-services.xml` lit le manifeste statique `PAGE_IMAGES_MANIFEST`. Du code statique : ne convient pas à des épingles qui arrivent au fil de l'eau.                                                                                                                                                                                                 | `src/lib/seo/page-images.ts`                                                                                                             |
+| JSON-LD image                            | `buildImageObjectJsonLd` (`src/lib/seo.ts` ~l. 2382) : `acquireLicensePage` = **les CGV** (l. 2481), qui ne disent **rien** de la licence des images, et `copyrightNotice` porte l'année **en dur** (« © … 2026 — CC BY 4.0 », l. 2498). La raison sociale « AXION IA SAS » est dans `IDENTITE_LEGALE.legalName`.                                              | `src/lib/seo.ts`, `src/lib/identite-legale-ssot.ts:51`, `src/lib/brand.ts:32`                                                            |
+| Photo de Will                            | **Déjà publiée sur le site** : `/illustrations/home-founder-william.avif` (2048×2048), avec un `ImageObject` `#portrait` relié à la `Person`. Montrée sur `a-propos`, `equipe/williams`, `presse` et l'accueil.                                                                                                                                                 | `src/lib/seo/williams-person.ts:45-83`, `src/app/[locale]/a-propos/page.tsx:553`                                                         |
+| Robots                                   | Aucun robot d'IA n'est bloqué (décision du 09/11/2026), seuls trois aspirateurs le sont. `/image-bank/` n'est pas dans `COMMON_DISALLOW`. Les règles Cloudflare (pare-feu, défi) ne sont pas dans le dépôt.                                                                                                                                                       | `src/app/robots.ts:5-30`                                                                                                                 |
+| llms.txt                                 | Cite la galerie et `sitemaps/images-fr.xml`, pas les images d'épingle.                                                                                                                                                                                                                                                                                            | `src/app/llms.txt/route.ts:135-139`                                                                                                      |
+| Préchauffage après mise en ligne         | Le job `warm` revalide une **liste fixe** de 24 chemins (`PATHS`), qui doit rester identique à la liste de purge (verrou `tests/unit/ci/deploy-warm-listes.spec.ts`).                                                                                                                                                                                            | `.github/workflows/deploy-coolify.yml` ~l. 1334-1400                                                                                     |
+| Pages visées                             | Voir le tableau complet § 3.2. Les 9 sous-pages `implementation/<x>` et les 13 pages `implementation/par-fonction/[slug]` (`dynamicParams = false`) n'ont **aucun `revalidate`** : elles sont figées au build, quand la base est un bouchon.                                                                                                                    | § 3.2                                                                                                                                    |
+| CSP                                      | `img-src 'self' data: blob: https:` : une image servie par axion-ia.com passe partout.                                                                                                                                                                                                                                                                            | `src/lib/csp.ts:275`                                                                                                                     |
 
 ### Côté Studio (`will383842/studio-axion-ia-public`, dépôt **public**)
 
-| Sujet                 | Constat                                                                                                                                                                                                                                                                                              | Où                                                                           |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Données               | Pas de Prisma : une seule table `documents(collection, id, data jsonb)`. Les collections qui nous concernent sont `visuels`, `publications`, `creneauxEditoriaux`, `fichiers` et `parametres`.                                                                                                       | `src/donnees/postgres/index.ts`                                              |
-| Épingle               | Un `Visuel` de `famille: "epingle"` porte `epingle { titre, lien, texteAlternatif, image { cle, largeur, hauteur, mime, sha256, taille } }`. La clé stable vient de `cleEpingle` : `ep2-<sha(lien normalisé \| sha image)>`.                                                                         | `src/domaine/visuels/visuel.ts:23`, `src/domaine/epingles/cle-epingle.ts:31` |
-| Origines des épingles | (a) import d'un lot JSON (`importer-epingles`, `import-lot.ts`) ; (b) épingles d'articles automatiques (`epingles-articles-auto.ts`, image 1000×1500 rendue par `TableauEpingleArticle`) ; (c) épingles tirées d'une vidéo ; (d) publications **rapatriées de Zernio**, qui n'ont ni visuel ni lien. | `src/services/epingles/*`, `src/domaine/rapatriement-zernio.ts`              |
-| Stockage              | R2 **privé**, lu par URL signée. Un relais public à jeton existe : `/api/medias-publics/<jeton>/image.png\|image.jpg`, sans WebP. Le bucket public `axion-ia.com/medias/*` prévu pour les vidéos **n'est pas encore branché** (`stockagePublicFacticeCourant`).                                      | `src/fournisseurs/r2/stockage.ts`, `src/services/relais-medias.ts`           |
-| Client du site        | Signature, transport (délai de 10 s, `redirect: "error"`) et lecture des erreurs 401/409/410/422/503 sont déjà écrits, ainsi qu'un site simulé pour les tests.                                                                                                                                       | `src/fournisseurs/site/{signature,http,fournisseur,simulation}.ts`           |
-| Garde-fous de contenu | `contientPrix` et les mots interdits. `MOTIF_PHOTO_FONDATEUR` repère les épingles « photo du fondateur », mais ne sert aujourd'hui qu'à varier les épingles d'un jour à l'autre, **pas à bloquer**. Il n'existe aucune détection de visage ou de client sur les images.                              | `src/domaine/epingles/prix.ts`, `genre-epingle.ts`                           |
-| Statuts               | Le passage à `publiee` se fait par le suivi Zernio (`synchroniserEtatsZernio`, `suivrePublicationConfirmee`). **Aucun crochet n'existe vers le site.**                                                                                                                                               | `src/services/zernio.ts:575`, `:280`                                         |
-| Tâches de fond        | Une boucle de 5 s sous verrou Postgres (`boucle.ts`, `lancerAnnexe`) et une tâche quotidienne (`veille.ts`). Pas de BullMQ.                                                                                                                                                                          | `src/services/boucle.ts`                                                     |
+| Sujet                    | Constat                                                                                                                                                                                                                                                                         | Où                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Données                  | Pas de Prisma : une table `documents(collection, id, data jsonb)`. Collections utiles : `visuels`, `publications`, `creneauxEditoriaux`, `fichiers`, `parametres`.                                                                                                              | `src/donnees/postgres/index.ts`                                                       |
+| Visuel                   | `id` = `"vis_" + randomUUID()`, **stable**. `famille` : `carrousel`, `carrousel-continu`, `infographie` ou `epingle`. Une épingle porte `epingle { titre, lien, texteAlternatif, contenuIA, image {…}, video?, cle }`. Aucun champ de **source** ni de **crédit** de l'image. | `src/domaine/visuels/visuel.ts:22-40`                                                 |
+| Clé d'épingle            | `cleEpingle` = `ep2-` + sha256(lien normalisé \| sha de l'image). **Elle change quand le lien change.** Elle sert à l'anti-doublon de l'import, pas à identifier durablement l'épingle.                                                                                       | `src/services/epingles/cle-epingle.ts:31` (et non `src/domaine/…`, faute de la v1 du plan) |
+| Origines des épingles    | (a) import d'un lot JSON ; (b) épingles d'articles automatiques (image 1000×1500, `TableauEpingleArticle`, dont une sur quatre vers `/fr/journee-ia`) ; (c) épingles tirées d'une vidéo ; (d) publications **rapatriées de Zernio**, sans visuel ni lien.                       | `src/services/epingles/*`, `epingles-articles-auto.ts:38`, `src/domaine/rapatriement-zernio.ts` |
+| Fond Unsplash            | Le Studio ne note nulle part qu'un fond vient d'Unsplash. Côté site, le choix d'images de héros prend « Unsplash d'abord », avec le nom du photographe.                                                                                                                      | `src/server/content-gen/images/select-hero-image.ts` (site), cité par `src/formats/cas-concret/catalogue/articles-blog.ts:39` (Studio) |
+| Stockage, relais         | R2 **privé**. Relais public à jeton `/api/medias-publics/<jeton>/<nom>`. Le jeton vit **30 jours** (`DUREE_JETON_MEDIA_BUFFER_SEC`), durée pensée pour Buffer. Le bucket public `axion-ia.com/medias/*` n'est pas branché.                                                  | `src/lib/jeton-media-buffer.ts:13`, `src/services/relais-medias.ts`                   |
+| Client du site           | Signature, transport (10 s, `redirect: "error"`), lecture des erreurs 401/409/410/422/503 et site simulé déjà écrits. Les vidéos sont identifiées par **l'id du Studio** (`studioVideoId`), pas par un hachage : c'est le modèle à suivre.                                     | `src/fournisseurs/site/{signature,http,fournisseur,simulation,types}.ts`              |
+| Mots interdits           | Liste partagée : famille « certifié », Qualiopi ; en plus pour Zernio : « Grenoble », « Aucun gain garanti ». **Manquent** : « Williams seul », « son équipe », « lui-même », « OÜ », « générée par IA », frais de déplacement.                                              | `src/domaine/mots-interdits-envoi.ts`                                                 |
+| Prix, photos             | `contientPrix`. `MOTIF_PHOTO_FONDATEUR` ne sert qu'à varier les épingles. Aucune détection de visage.                                                                                                                                                                          | `src/domaine/epingles/prix.ts:35`, `genre-epingle.ts`                                 |
+| Zernio                   | Le client connaît `PUT /v1/posts/{id}` (utilisé pour les médias d'un post) et `DELETE /v1/posts/{id}` (« retirer-post »). Rien ne dit si un `PUT` change le **lien** d'une épingle **déjà publiée** sur Pinterest.                                                          | `src/fournisseurs/publication/zernio-client.ts:357-359`, `:1057`                      |
+| Statuts, tâches de fond  | Passage à `publiee` par le suivi Zernio (`zernio.ts:575`, `:280`). Boucle de 5 s sous verrou Postgres (`lancerAnnexe`), tâche quotidienne (`veille.ts`). Pas de BullMQ.                                                                                                     | `src/services/zernio.ts`, `src/services/boucle.ts`                                    |
+| Fichiers réels hors dépôt | Le README dit que médias et données de référence sont retirés de la version publique. La garde qui compare les fichiers réels du serveur au dépôt n'est **pas visible** dans le dépôt public.                                                                                 | `README.md:3`                                                                         |
 
 ---
 
@@ -64,163 +103,305 @@ width height>` avec une légende et un JSON-LD `ImageObject` complet.
 
 ### 2.1 Trois options pesées
 
-| Option                                                                                                                                           | Sécurité                                                                                                                                                                                                                 | Vie privée                                                                     | Idempotence                                                 | Panne d'un côté                                                                     | Verdict                                                                                                                                                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A. Flux JSON public publié par le Studio, lu par le site**                                                                                     | Il faut ouvrir une route publique sur le Studio, alors que tout y est derrière une session. Le site devient client du Studio, ce qui va contre l'ADR 0016.                                                               | Tout ce qui est dans le flux est lisible par n'importe qui.                    | Facile, par la clé.                                         | Studio en panne : le site garde son dernier état. Site en panne : rien n'est perdu. | ❌ Écarté : il expose et il inverse le sens établi.                                                                                                                                                                     |
-| **B. Dépôt de fichiers sur un bucket public `axion-ia.com/medias/epingles/`, puis POST des métadonnées** (le schéma des vidéos)                  | Bon.                                                                                                                                                                                                                     | Bon.                                                                           | Bon, avec des clés versionnées par contenu.                 | Bon.                                                                                | ⏸ Repoussé : il **dépend d'un bucket public qui n'existe pas encore** (action du fondateur, toujours en attente pour les vidéos). Les images ne profiteraient pas non plus de la chaîne Sharp (AVIF/WebP, EXIF retiré). |
-| **C. POST signé des métadonnées et d'une URL de relais à usage court ; le site télécharge l'image une fois et la range dans sa banque d'images** | Bon : HMAC v1 déjà éprouvé. Le site ne télécharge que depuis un hôte **figé** (`studio.axion-ia.com`, chemin `/api/medias-publics/`), sans redirection, avec un plafond de taille et une vérification du sha256 annoncé. | Bon : les EXIF sont retirés par Sharp, plus les gardes des deux côtés (§ 2.4). | Clé `cle` + `sha256` : un même envoi rejoué ne change rien. | Voir § 2.5.                                                                         | ✅ **Recommandé.** Rien de nouveau à installer, et l'image est sur axion-ia.com.                                                                                                                                        |
+| Option                                                                                                  | Sécurité                                                                                                                                     | Vie privée                                       | Panne d'un côté | Verdict                                                                                               |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------- |
+| **A. Flux JSON public publié par le Studio, lu par le site**                                            | Route publique à ouvrir sur le Studio ; le site devient client du Studio, contre l'ADR 0016.                                                 | Tout le flux est lisible par n'importe qui.      | Bonne.          | ❌ Écarté.                                                                                            |
+| **B. Fichiers sur un bucket public `axion-ia.com/medias/epingles/`, puis POST des métadonnées**         | Bonne.                                                                                                                                       | Bonne.                                           | Bonne.          | ⏸ Repoussé : le bucket public n'existe pas encore, et on perdrait la chaîne Sharp.                   |
+| **C. POST signé des métadonnées et d'une URL de relais à jeton court ; le site télécharge une fois** | HMAC v1 éprouvé. Téléchargement depuis un hôte **figé** (`studio.axion-ia.com`, chemin `/api/medias-publics/`), sans redirection, plafond de taille, sha256 vérifié, jeton de 15 min. | EXIF retirés par Sharp, gardes des deux côtés. | § 2.5.          | ✅ **Recommandé.**                                                                                    |
 
 ### 2.2 Le contrat (option C)
 
 `POST https://axion-ia.com/api/interne/epingles`, en-têtes HMAC v1. Secret propre :
-`EPINGLES_STUDIO_HMAC_SECRET` (+ `_PRECEDENT`) côté site et `SITE_EPINGLES_SECRET` côté Studio.
-**On ne réutilise pas** le secret des vidéos ni celui des guides : un secret par usage, pour
-pouvoir en révoquer un seul.
+`EPINGLES_STUDIO_HMAC_SECRET` (+ `_PRECEDENT`) côté site, `SITE_EPINGLES_SECRET` côté Studio.
+Un secret par usage, pour pouvoir en révoquer un seul. `SITE_EPINGLES_SECRET` est posé **hors
+dépôt** (variables du serveur du Studio) ; seule une ligne vide est ajoutée à
+`deploiement/env.exemple`, comme `SITE_VIDEOS_SECRET` (l. 232).
 
 ```json
 {
   "version": 1,
-  "cle": "ep2-3f9a…",
+  "type": "epingle",
+  "visuelId": "vis_0b8e…",
+  "index": 0,
   "chemin": "/fr/secteurs/btp",
+  "lienZernio": "https://axion-ia.com/fr/secteurs/btp?utm_source=pinterest",
   "image": {
-    "url": "https://studio.axion-ia.com/api/medias-publics/<jeton>/image.png",
+    "url": "https://studio.axion-ia.com/api/medias-publics/<jeton 15 min>/image.png",
     "sha256": "…64 hex…",
     "largeur": 1000,
     "hauteur": 1500,
     "mime": "image/png",
     "taille": 412345
   },
-  "texteAlternatif": "Infographie verticale … (80 à 500 caractères, en français, décrit le visuel)",
+  "source": {
+    "genre": "maison",
+    "photographe": null,
+    "urlPhoto": null,
+    "licence": null
+  },
+  "personne": "aucune",
+  "texteAlternatif": "Infographie verticale … (80 à 500 caractères, en français)",
   "legende": "Titre de l'épingle (10 à 160 caractères)",
+  "texteInfographie": "Le texte lisible dans l'image, en clair (0 à 2 000 caractères)",
   "titre": "Titre de l'épingle",
+  "nomFichier": "ia-btp-chiffrage-chantier",
   "creeLe": "2026-12-02T10:00:00Z"
 }
 ```
 
-`DELETE https://axion-ia.com/api/interne/epingles` avec le corps `{ "version": 1, "cle": "ep2-…" }`.
+- **Clé du site = `visuelId` + `index`** (index 0 pour une épingle, 0 à n-1 pour un
+  carrousel). Elle ne change jamais, même quand le lien ou l'image changent. Le marqueur de page
+  est `data-epingle="vis_0b8e…"` (`…#2` pour la 3ᵉ image d'un carrousel).
+- **L'ancienne clé `ep2-…` est retirée du contrat du site.** Elle reste dans le Studio pour
+  l'anti-doublon de l'import, où elle a son vrai rôle. Le site ne la stocke pas.
+- `source.genre` : `"maison"` (rendue par le Studio, aucune photo de tiers) ou `"tiers"`. Pour
+  `"tiers"`, `photographe`, `urlPhoto` et `licence` (`"unsplash"` seulement en V1) sont
+  **obligatoires**, sinon 422.
+- `personne` : `"aucune"` ou `"williams"`. Toute autre valeur est refusée (§ 2.4).
+- `lienZernio` : le lien **tel qu'il est réellement chez Zernio** pour cette épingle (voir § 2.6,
+  point « lien »). `chemin` est le chemin où l'image est affichée, calculé par le Studio : le
+  chemin de `lienZernio`, ou la **cible de la 301** si ce chemin est redirigé (#2694, pilier du
+  secteur). Le site refait le même calcul avec la même table et refuse en 422 si les deux
+  diffèrent.
+- `nomFichier` : 3 à 80 caractères `[a-z0-9-]`, en français, sans « axion » ni date ; sert au
+  nom de fichier parlant (§ 4.6).
+- `texteInfographie` : facultatif ; pour une épingle d'article, c'est le texte que
+  `TableauEpingleArticle` dessine.
+
+`DELETE https://axion-ia.com/api/interne/epingles`, corps `{ "version": 1, "visuelId": "vis_…" }`
+(toutes les images du visuel) ou avec `"index"`.
 
 **Règles du site** (réponses lues par `src/fournisseurs/site/fournisseur.ts`, déjà écrit) :
 
-| Cas                                                                                                                                                                                                                            | Réponse                                                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| Interrupteur `EPINGLES_SUR_PAGES_ENABLED` différent de `"true"`, secret absent, ou base bouchon `stub.invalid`                                                                                                                 | 503                                                                                                              |
-| Signature fausse, hors fenêtre ou nonce déjà vu                                                                                                                                                                                | 401                                                                                                              |
-| `chemin` hors des pages qui portent l'emplacement (liste `ROUTES_AVEC_INFOGRAPHIES`, § 3.2), page inconnue, `chemin` hors `/fr/`, ou paramètres dans le chemin                                                                 | 422 « page sans emplacement »                                                                                    |
-| Texte alternatif hors 80 à 500 caractères, texte anglais (`altEstAnglais`, apporté par la PR #2698), prix (même motif que `contientPrix`), mot interdit, ou image hors bornes (2:3 ±1 %, largeur ≥ 1000, ≤ 20 Mo, PNG ou JPEG) | 422 avec le motif en français                                                                                    |
-| Même `cle` et même `sha256` déjà reçus                                                                                                                                                                                         | 200 `{ "etat": "deja-recu" }`, sans téléchargement ni écriture                                                   |
-| Même `cle` avec un nouveau `sha256` (image refaite)                                                                                                                                                                            | nouvelle version : nouvel `ImageAsset`, l'ancien est retiré **après** que le nouveau est rangé                   |
-| Même `cle` avec un autre `chemin` (lien corrigé)                                                                                                                                                                               | l'image change de page, et les deux pages sont revalidées                                                        |
-| Téléchargement du relais en échec (délai de 10 s, 4xx/5xx, sha différent)                                                                                                                                                      | 502 « image non récupérée » ; le Studio réessaie                                                                 |
-| Succès                                                                                                                                                                                                                         | 201 `{ "etat": "publie", "url": "https://axion-ia.com/image-bank/<uuid>/image-lg.webp?v=…", "chemin": "/fr/…" }` |
+| Cas                                                                                                                                         | Réponse                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `EPINGLES_SUR_PAGES_ENABLED` différent de `"true"`, secret absent, ou base bouchon `stub.invalid`                                           | 503                                                                                                           |
+| Signature fausse, hors fenêtre ou nonce déjà vu                                                                                             | 401                                                                                                           |
+| `type` différent de `"epingle"` (V1)                                                                                                        | 422 « type pas encore reçu »                                                                                  |
+| `chemin` hors `ROUTES_AVEC_INFOGRAPHIES` (§ 3.2), hors `/fr/`, avec paramètres, ou différent de la cible calculée depuis `lienZernio`       | 422 « page sans emplacement » ou « chemin incohérent »                                                        |
+| `personne: "williams"` sur une page hors de la liste autorisée par D3                                                                       | 422 « photo de Will : page non autorisée »                                                                    |
+| `source.genre: "tiers"` sans photographe, sans URL ou licence inconnue                                                                      | 422 « source de l'image incomplète »                                                                          |
+| Texte (alt, légende, titre, texte de l'infographie) hors bornes, anglais (`altEstAnglais`, #2698), prix, mot de la **liste partagée** § 2.7 | 422 avec le motif en français                                                                                 |
+| Image hors bornes du `type` (§ 2.8 : épingle 2:3 ±1 %, largeur ≥ 1000, ≤ 20 Mo, PNG ou JPEG)                                                | 422                                                                                                           |
+| Même `visuelId`/`index` et même `sha256`, même `chemin`, mêmes textes                                                                       | 200 `{ "etat": "deja-recu" }`, sans téléchargement ni écriture                                                |
+| Même clé, même `sha256`, textes ou `chemin` différents                                                                                      | mise à jour **sans** retélécharger : textes changés, ou image déplacée de page (les deux pages revalidées)   |
+| Même clé, nouveau `sha256`                                                                                                                  | nouvel `ImageAsset` ; l'ancien est désactivé **après** que le nouveau est rangé                               |
+| Téléchargement du relais en échec (10 s, 4xx/5xx, sha différent, jeton expiré)                                                              | 502 « image non récupérée » ; le Studio réessaie avec un **nouveau** jeton                                    |
+| Succès                                                                                                                                      | 201 `{ "etat": "publie", "url": "…/image-bank/<uuid>/<nom>-lg.webp?v=…", "chemin": "/fr/…" }`                 |
 
-Le téléchargement et Sharp tournent **dans la route, en synchrone**, comme pour les vidéos.
-Une image de 1000×1500 se traite en 1 à 2 s. On **ne crée pas** de tâche BullMQ : une nouvelle
-forme de tâche ouvrirait le risque de décalage entre l'app et le worker décrit dans
-`AGENTS.md` (§ « DEUX conteneurs »), et on n'en a pas besoin.
+Le téléchargement, Sharp et l'écriture XMP tournent **dans la route, en synchrone** (1 à 2 s
+pour 1000×1500). On appelle `ImageImportService.importImage()` **directement**, jamais la route
+`/api/image-bank/import` ni `upload.action.ts` : **aucune tâche BullMQ n'est mise en file**, ni
+`image-bank-import` ni surtout `image-bank-enrich`, qui réécrirait l'alt du Studio par une
+génération IA. Pas de nouvelle forme de tâche, donc pas de décalage app↔worker (`AGENTS.md`,
+« DEUX conteneurs ») : le worker ne lit ni n'écrit rien de ce chantier.
 
 ### 2.3 Les données côté site (migration additive)
 
-Une nouvelle table `EpingleSurPage`, plutôt que de détourner `subjectOfUrl` : ce champ a déjà
-un autre sens, et la galerie s'en sert pour son JSON-LD.
+Une nouvelle table `EpingleSurPage`, plutôt que de détourner `subjectOfUrl`.
 
 ```
 model EpingleSurPage {
-  id            String    @id @default(cuid())
-  cle           String    @unique           // ep2-…, clé du Studio
-  chemin        String    @db.VarChar(300)  // /fr/secteurs/btp
-  imageAssetId  String                       // FK ImageAsset (fichiers, largeur, hauteur, licence)
-  sha256        String    @db.Char(64)
-  texteAlt      String    @db.VarChar(500)
-  legende       String    @db.VarChar(160)
-  ordre         Int       @default(0)
-  recueLe       DateTime  @default(now())
-  retireeLe     DateTime?
+  id               String    @id @default(cuid())
+  visuelId         String    @db.VarChar(64)   // vis_…, id stable du Studio
+  index            Int       @default(0)       // rang dans un carrousel
+  type             String    @default("epingle") @db.VarChar(20) // epingle | story | carrousel | video (V4)
+  chemin           String    @db.VarChar(300)  // /fr/secteurs/btp
+  lienZernio       String?   @db.VarChar(1000)
+  imageAssetId     String                       // FK ImageAsset
+  sha256           String    @db.Char(64)
+  texteAlt         String    @db.VarChar(500)
+  legende          String    @db.VarChar(160)
+  texteInfographie String?   @db.Text
+  personne         String    @default("aucune") @db.VarChar(20)
+  ordre            Int       @default(0)
+  recueLe          DateTime  @default(now())
+  majLe            DateTime  @updatedAt
+  retireeLe        DateTime?
+  @@unique([visuelId, index])
   @@index([chemin, retireeLe])
 }
-model EpingleReception { nonce String @id; recueLe DateTime @default(now()) } // journal des nonces, comme SiteVideoReception
+model EpingleReception { nonce String @id; recueLe DateTime @default(now()) @@index([recueLe]) }
 ```
 
-Toutes les colonnes nouvelles sont nullables ou ont une valeur par défaut : c'est la règle
-symétrique app↔worker. Le worker ne lit pas cette table.
+Toutes les colonnes nouvelles sont nullables ou ont une valeur par défaut (règle symétrique
+app↔worker). `type` est une chaîne, **pas une énumération Prisma** : ajouter `story` en V4 ne
+demandera pas de migration (même choix que `ImageAsset.sourceType`).
 
-`ImageAsset` est créé avec `sourceType = "epingle"`, `licenseType = "cc-by-4.0"`,
-`copyrightHolder = "Axion-IA"`, `isActive = true`, une traduction FR (`alt`, `caption`), et
-**sans publication dans la galerie** : `publishedAt` reste `null`, sauf décision contraire de
-Will (§ 6). La galerie et le sitemap de la galerie, filtrés sur `publishedAt`, ne changent donc pas.
+**`ImageAsset` créé à la réception** : `sourceType = "epingle"` (ajouté à `SOURCE_TYPES`,
+`constants.ts:211` ; **jamais** `"ai_generated"`, qui afficherait « Générée par IA »),
+`isAiGenerated = false`, `isActive = true`, une traduction FR (`alt`, `caption`) copiée du
+Studio, `publishedAt = null` (hors galerie, D4). Licence **selon la source** :
 
-**Prérequis à vérifier en production avant la PR S-2** (impossible depuis la CI) :
-`curl -sI https://axion-ia.com/image-bank/<uuid>/image-lg.webp` doit répondre 200
-`image/webp` (ADR 0042), et le conteneur **app** doit monter `/var/data/image-bank` en
-écriture. Si ce n'est pas le cas, il faut d'abord l'action Coolify.
+| `source.genre`                 | `licenseType` | `licenseUrl`                                  | `copyrightHolder`      | `photographerName` / `photographerUrl` | `sourceUrl`              |
+| ------------------------------ | ------------- | --------------------------------------------- | ---------------------- | -------------------------------------- | ------------------------ |
+| `maison`                       | `cc-by-4.0`   | `https://creativecommons.org/licenses/by/4.0/` | `AXION IA SAS` (SSOT)  | vides                                  | vide                     |
+| `tiers`, `licence: "unsplash"` | `unsplash`    | `https://unsplash.com/license`                | le photographe         | nom et page du photographe             | URL de la photo Unsplash |
 
-### 2.4 Vie privée : jamais de visage ni de voix de Will, de client ou de prix
+Une image de tiers n'est **jamais** déclarée CC BY 4.0 ni « Axion-IA détenteur », ni dans la
+base, ni dans le JSON-LD (§ 4.1), ni dans le sitemap (§ 4.2), ni dans le XMP (§ 4.7). La mise en
+page reste d'Axion-IA, mais l'image entière n'est pas sous licence libre. Les valeurs par défaut
+de `ImageAsset` (CC BY 4.0, « Axion-IA ») ne doivent **jamais** s'appliquer par oubli : la
+réception écrit les cinq champs à chaque fois, et un test le vérifie pour les deux genres.
 
-Il y a deux barrières, l'une dans le Studio, l'autre dans le site. Aucune ne demande de saisie
-image par image.
+**Prérequis à vérifier en production avant S-2** : `curl -sI
+https://axion-ia.com/image-bank/<uuid>/image-lg.webp` répond 200 `image/webp` (ADR 0042), et le
+conteneur **app** monte `/var/data/image-bank` en écriture. Ce volume est le **seul
+exemplaire** des fichiers : vérifier qu'il est dans la sauvegarde du VPS ; sinon, le Studio
+garde l'original dans R2 et l'action « tout renvoyer » (§ 2.5) reconstruit tout.
+
+**Purge** (dans S-2, tâche quotidienne existante côté app ou au fil des réceptions) : les nonces
+`EpingleReception` de plus de 7 jours sont supprimés (la fenêtre est de 300 s ; on garde de la
+marge). Les `ImageAsset` `sourceType = "epingle"` désactivés depuis plus de 30 jours, et les
+dossiers du volume sans ligne en base, sont listés puis retirés par une action admin avec un mode
+essai, **jamais** par une purge automatique (règle disque du VPS). Même chose pour
+`SiteVideoReception`, qui n'est pas purgé aujourd'hui : signalé, traité dans une PR à part.
+
+### 2.4 Vie privée : ce qui part et ce qui ne part jamais
+
+**Correction de la v1 du plan.** La règle « jamais le visage de Will » vaut pour le **dépôt
+public du Studio**, pas pour le site. Will veut sa photo visible dans Google Images et dans les
+réponses des IA. Le site la publie déjà (`williams-person.ts:45`, `a-propos/page.tsx:553`).
+
+| Contenu                               | Site                                                                                                                                 | Dépôt public du Studio                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Photo de Will                         | **Autorisée**, avec alt, `ImageObject` (sujet : la `Person` Williams Jullin), XMP. Pages : selon D3 (recommandé : `a-propos`, `equipe/williams` et la page visée par l'épingle). Toujours par le relais. | **Jamais** : ni image, ni clé R2, ni URL dans le code, les tests ou la documentation. |
+| Photo d'un client, stagiaire, tiers   | **Jamais**.                                                                                                                          | Jamais.                                                        |
+| Voix (vidéo)                          | Pas en V1 (§ 2.8).                                                                                                                   | Jamais.                                                        |
+| Prix, mots interdits                  | Refusés des deux côtés (§ 2.7).                                                                                                      | —                                                              |
 
 **Studio, avant tout envoi** (module pur `src/domaine/epingles/eligible-site.ts`) :
 
-- **Seules les images partent.** Jamais de vidéo, donc jamais de voix. Les épingles tirées
-  d'une vidéo (`epingle.video` présent) sont exclues.
-- **Exclusion automatique des photos de personnes.** Le genre `photo-fondateur`
-  (`MOTIF_PHOTO_FONDATEUR`, `genre-epingle.ts`) devient une **exclusion**. Un lot importé doit
-  porter, **une fois par lot** et non une fois par image, le champ facultatif
-  `"surSite": "infographie-sans-personne"` dans le format JSON v1 (`format-lot.ts`, champ
-  ajouté de façon rétrocompatible). Sans ce champ, l'épingle reste sur Pinterest et ne va pas
-  sur le site. Les épingles d'articles automatiques (`TableauEpingleArticle` : texte seul,
-  aucune photo) sont éligibles d'office.
-- `contientPrix` et les mots interdits sont repassés sur le texte alternatif, la légende et le
-  titre.
-- Statut du visuel `valide`, `programme` ou `publie`, et jamais en corbeille.
-- Lien qui passe `lienDuSite` et `lienPageVide`, réduit à son chemin (les `utm_*` sont retirés
-  par `normaliserLienEpingle`).
+- Seules les images partent en V1. Les épingles tirées d'une vidéo sont exclues.
+- `personne` est **déclaré**, jamais deviné : `"williams"` pour le genre `photo-fondateur`
+  (`MOTIF_PHOTO_FONDATEUR`) ou un lot qui le déclare ; `"aucune"` pour les épingles d'articles
+  (texte seul) et pour un lot déclaré `"surSite": "infographie-sans-personne"` (une fois par
+  lot, champ rétrocompatible dans `format-lot.ts`). Sans déclaration : l'épingle reste sur
+  Pinterest.
+- La **source** est déclarée de la même façon, une fois par lot : `"sourceImage": "maison"` ou
+  `{ "genre": "tiers", "photographe": …, "urlPhoto": …, "licence": "unsplash" }` par image.
+  Sans source : pas d'envoi, motif « source de l'image inconnue » dans la fiche.
+- Liste partagée § 2.7 sur l'alt, la légende, le titre et le texte de l'infographie.
+- Statut `valide`, `programme` ou `publie`, jamais en corbeille ; lien qui passe `lienDuSite`.
 
-**Site, à la réception** : les mêmes motifs de prix et de mots interdits (copie locale, testée
-sur les mêmes exemples), le contrôle d'anglais, le retrait des EXIF (les coordonnées GPS
-disparaissent avec Sharp) et les bornes de l'image.
+**Site, à la réception** : la même liste (copie locale testée sur les mêmes exemples), le
+contrôle d'anglais, le retrait des EXIF (GPS compris) par Sharp, les bornes de l'image, la règle
+« photo de Will seulement sur les pages autorisées ».
 
-⚠️ **Limite assumée** : aucun des deux côtés ne sait « voir » un visage dans une image. La
-garantie repose sur l'origine de l'image (une infographie rendue par le Studio, ou un lot
-déclaré sans personne). Ce point est une décision de Will (§ 6, D3).
+⚠️ **Limite assumée** : aucun des deux côtés ne sait « voir » un visage. La garantie repose sur
+la déclaration (par lot ou par genre). Décision de Will D3.
 
-Le dépôt Studio étant public, **aucune donnée réelle** (clé, URL d'épingle, nom de client)
-n'entre dans le code, les tests ou la documentation : les tests utilisent des épingles
-fictives.
+### 2.5 Panne, idempotence, écart entre les deux côtés
 
-### 2.5 Panne d'un des deux côtés, idempotence
-
-- **Une file d'envoi côté Studio**, collection `envoisEpinglesSite` :
-  `{ cle, action: "publier" | "retirer", sha256, chemin, etat: a_envoyer | envoye | refuse | echec, essais, prochainEssai, dernierMotif }`.
-  Un tour `tourEpinglesSite` passe par `lancerAnnexe` (toutes les 5 min, au plus 10 envois par
-  tour). Les nouveaux essais s'espacent : 1 min, 5 min, 30 min, 2 h, puis 6 h, jusqu'à 20 essais.
-  - Un 401, 409 ou 422 donne `refuse`, sans nouvel essai, et le motif s'affiche dans la fiche
-    de l'épingle.
-  - Un 503, 502, 5xx ou un délai dépassé donne un nouvel essai.
-- **Site en panne ou en déploiement** : les envois attendent dans la file et rien n'est perdu.
-  Les épingles partent quand même sur Pinterest ; seul le contrôle avant départ avertit (§ 4.5).
-- **Studio en panne** : le site garde ce qu'il a, en base et sur le volume. Les pages
-  continuent d'afficher les images.
-- **Rejeu** : la même `cle` avec le même `sha256` répond 200 `deja-recu`. Le nonce empêche le
-  rejeu d'une même requête, et la clé empêche le doublon d'une même image.
-- **Retour en arrière du site** : la table est additive, donc l'ancien code l'ignore et les
-  images ne s'affichent plus, sans erreur. Si l'on éteint `EPINGLES_SUR_PAGES_ENABLED`, le
-  composant ne rend rien et la route répond 503.
-- **Après chaque mise en ligne du site** : les pages ISR sont rendues au build avec la base
-  bouchon, donc **sans image**, puis se remplissent à la revalidation suivante (≤ 1 h). Pour ne
-  pas perdre les images une heure à chaque créneau, le job `warm` du workflow de déploiement
-  appelle déjà les pages. Il suffit d'y ajouter les chemins portés par `EpingleSurPage`, ou que
-  le composant lise la base à la requête (§ 3.1, choix retenu).
+- **File d'envoi côté Studio**, collection `envoisEpinglesSite`, clé `visuelId:index` :
+  `{ visuelId, index, action: "publier" | "retirer", sha256, chemin, etat: a_envoyer | envoye | refuse | echec, essais, prochainEssai, dernierMotif }`.
+  Tour `tourEpinglesSite` dans `lancerAnnexe` (toutes les 5 min, 10 envois au plus). Essais
+  espacés : 1 min, 5 min, 30 min, 2 h, puis 6 h, jusqu'à 20. 401/409/422 → `refuse` sans nouvel
+  essai, motif dans la fiche. 502/503/5xx/délai → nouvel essai, avec un **nouveau jeton** de
+  relais à chaque essai.
+- **Site en panne** : les envois attendent. **Studio en panne** : le site garde tout.
+- **Rejeu** : même clé, même `sha256` → 200 `deja-recu`. Le nonce bloque le rejeu d'une requête.
+- **Écart entre les deux côtés** (une ligne perdue, un volume restauré, un envoi refusé puis
+  corrigé à la main) :
+  - côté site, `GET /api/interne/epingles/etat` (signé) rend la liste `visuelId, index,
+    sha256, chemin` des images actives ;
+  - côté Studio, la tâche quotidienne (`veille.ts`) compare cette liste à ses épingles
+    éligibles ; tout écart remet un `publier` ou un `retirer` en file et **alerte** (notification
+    du Studio, et canal Telegram « 🔧 Technique » si plus de 5 écarts) ;
+  - une action « **Tout renvoyer** » dans le Studio remet en file toutes les épingles
+    éligibles ; grâce à `deja-recu`, elle ne coûte presque rien. C'est aussi le moyen de
+    reconstruire le volume `/var/data/image-bank`, seul exemplaire côté site, depuis R2.
+- **Retour en arrière du site** : table additive, l'ancien code l'ignore. Interrupteur éteint →
+  composant vide, route 503.
+- **Rendu : ISR, choix tranché** (la v1 hésitait entre « lecture à la requête » et ISR). Les
+  pages restent en ISR (`revalidate`), le composant lit la base par `unstable_cache` (étiquette
+  `epingles-page:<chemin>`), et la réception appelle `revalidateTag` + `revalidatePath`. On ne
+  passe **aucune** page en dynamique.
+- **Préchauffage après chaque mise en ligne** : les pages sont construites avec la base bouchon,
+  donc sans image. Pour éviter le trou d'une heure :
+  - S-5 ajoute au site `POST /api/internal/revalidate/epingles` (même secret
+    `REVALIDATE_SECRET` que l'appel existant), qui lit les `chemin` distincts de
+    `EpingleSurPage`, les revalide, et les purge chez Cloudflare **par paquets de 30 URL**
+    (plafond de l'offre gratuite) ;
+  - le job `warm` de `deploy-coolify.yml` l'appelle juste après l'appel existant. La liste fixe
+    `PATHS` et la liste de purge **ne changent pas**, donc le verrou
+    `tests/unit/ci/deploy-warm-listes.spec.ts` reste vert ; un nouveau test vérifie l'appel.
 
 ### 2.6 Quand le Studio envoie-t-il ?
 
-**À la validation de l'épingle**, et non à sa publication sur Pinterest : il faut que l'image
-soit sur la page **avant** que l'épingle parte, pour que le contrôle avant départ puisse la
-voir. Les points d'appel sont :
+**À la validation de l'épingle**, avant la publication sur Pinterest, pour que le contrôle avant
+départ voie l'image. Points d'appel : `validerLot` (`import-lot.ts`, après `programmerVisuel`),
+la validation au calendrier (`valider-entree.ts`), la corbeille ou l'`echec_envoi` définitif
+(`retirer`), une modification du lien ou de l'image (`publier`).
 
-- `validerLot` (`import-lot.ts`), juste après `programmerVisuel` ;
-- la validation au calendrier (`valider-entree.ts`) ;
-- le passage d'un visuel en corbeille, ou en `echec_envoi` définitif, met en file un `retirer` ;
-- une modification du lien ou de l'image d'un visuel déjà envoyé remet un `publier` en file.
+**Lien : l'image va là où l'épingle mène vraiment.** Une épingle déjà programmée ou publiée chez
+Zernio garde **l'ancien lien** même si le Studio le corrige ensuite. L'image doit donc être sur
+la page où l'internaute arrive :
+
+1. `lienZernio` = le lien envoyé à Zernio (lu dans la publication du Studio ; s'il n'y est pas,
+   lu chez Zernio par `GET /v1/posts/{id}`) ; à défaut (pas encore envoyée), `epingle.lien` ;
+2. `chemin` = son chemin, ou la cible de la 301 si la page est redirigée (#2694 : pilier du
+   secteur) ;
+3. si le lien est corrigé dans le Studio alors que l'épingle est déjà chez Zernio :
+   - **pas encore publiée** : supprimer le post chez Zernio (`DELETE /v1/posts/{id}`, déjà dans
+     le client) puis le recréer avec le bon lien ; l'image suit au nouvel envoi ;
+   - **déjà publiée** : selon la réponse à la vérification du § 8 (« Pinterest et Zernio
+     permettent-ils de changer le lien d'une épingle publiée ? »). Si oui, changer le lien puis
+     renvoyer ; si non, l'image **reste** sur la page de l'ancien lien (ou de sa cible 301), et
+     Will décide s'il recrée l'épingle (D11).
+
+---
+
+### 2.7 Liste partagée des textes interdits (testée des deux côtés)
+
+Une seule liste, écrite en clair, copiée **à l'identique** dans le Studio
+(`src/domaine/mots-interdits-envoi.ts`, étendu) et dans le site
+(`src/server/epingles/textes-interdits.ts`), avec un même fichier d'exemples JSON
+(`docs/epingles/contrat/textes-interdits.exemples.json`, sans donnée réelle) que les deux suites
+de tests lisent. Elle s'applique à l'alt, à la légende, au titre et au texte de l'infographie.
+
+| Interdit                                 | Pourquoi / exception                                      |
+| ---------------------------------------- | --------------------------------------------------------- |
+| « Williams seul »                        | positionnement                                            |
+| « son équipe »                           | positionnement                                            |
+| « lui-même »                             | positionnement                                            |
+| « OÜ » (société estonienne)              | identité légale                                           |
+| « générée par IA » (et variantes)        | aucune mention du procédé sur le site                     |
+| « Aucun gain garanti »                   | promesse de gain (déjà dans la liste Zernio)              |
+| frais de déplacement (toute mention)     | tarifs                                                    |
+| « Grenoble »                             | sauf si `chemin` est la page Grenoble des implantations   |
+| famille « certifié », « Qualiopi »       | déjà dans la liste partagée du Studio                     |
+| tout prix (`contientPrix`)               | aucun prix dans le Studio                                 |
+
+**Mentions IA côté site** : l'import ne doit en ajouter **aucune**. Vérifié dans le code : pas de
+`digitalSourceType` ni d'`isBasedOn` (`image-seo.service.ts:210`) ; il reste à garantir, par
+test, que `sourceType` n'est jamais `ai_generated`, que `isAiGenerated` est faux, et que **ni
+l'enrichissement IA ni une légende de type « Manon » (persona éditoriale générée par IA,
+`a-propos/page.tsx:548`) ne sont appliqués** (pas de file `image-bank-enrich`, § 2.2).
+Le `contenuIA` du Studio reste une donnée Pinterest ; il n'est pas transmis au site.
+
+**JSON-LD** : « AXION IA SAS » vient de `IDENTITE_LEGALE.legalName`, **sans année en dur**
+(l'actuel `seo.ts:2498` en a une ; on ne le copie pas).
+
+### 2.8 Autres formats : Stories, carrousels, vidéos (V4)
+
+La V1 ne reçoit que `type: "epingle"`. Le contrat est prêt pour la suite sans nouvelle route :
+
+| `type`      | Réseaux                    | Images            | Ratio (bornes)                         | Largeur min. | V        |
+| ----------- | -------------------------- | ----------------- | -------------------------------------- | ------------ | -------- |
+| `epingle`   | Pinterest                  | 1                 | 2:3 ±1 %                               | 1000         | V1       |
+| `story`     | Instagram, Facebook        | 1                 | 9:16 ±1 %                              | 1080         | V4       |
+| `carrousel` | Instagram, Facebook, LinkedIn | 2 à 10 (`index`) | 1:1 ±1 % ou 4:5 ±1 %, même ratio pour toutes | 1080   | V4       |
+| `video`     | tous                       | —                 | —                                      | —            | V4, à part |
+
+- Les bornes vivent dans une table `BORNES_PAR_TYPE` du contrat pur (S-1), testée par type.
+- Un carrousel = un `visuelId`, plusieurs lignes `index`. Le composant les montre dans l'ordre.
+- **Vidéos** : elles ont déjà leur route `/api/interne/videos` (modèle `SiteVideo`, clé
+  `studioVideoId`). En V4, une `story` ou un `carrousel` qui accompagne une vidéo porte
+  `videoStudioId` pour que la page relie les deux ; la vidéo **n'emprunte pas** la route des
+  épingles. Choix : **extension** de la table `EpingleSurPage` (champ `type`) plutôt qu'une table
+  générique `VisuelSurPage` ; un renommage éventuel se fera en V4 si la table sert à plus de
+  trois types.
 
 ---
 
@@ -232,80 +413,104 @@ Fichier : `src/components/epingles/InfographiesDeLaPage.tsx`, **sans `"use clien
 
 ```tsx
 // Lecture : prisma.epingleSurPage.findMany({ where: { chemin, retireeLe: null }, include: { imageAsset } })
-// mise en cache par unstable_cache, étiquette `epingles-page:${chemin}` (revalidateTag à la réception).
-<section aria-labelledby="infographies-titre" className="…">
+// par unstable_cache, étiquette `epingles-page:${chemin}` ; la page reste en ISR (§ 2.5).
+<section aria-labelledby="infographies-titre">
   <h2 id="infographies-titre">Infographies</h2>
-  <figure data-epingle={cle}>
+  <figure data-epingle={visuelId /* + "#index" pour un carrousel */}>
     <img
-      src="https://axion-ia.com/image-bank/<uuid>/image-lg.webp?v=<sha12>"
-      srcSet="…image-md.webp 768w, …image-lg.webp 1200w"
+      src="https://axion-ia.com/image-bank/<uuid>/<nom>-lg.webp?v=<sha12>"
+      srcSet="…<nom>-sm.webp 640w, …<nom>-md.webp 960w, …<nom>-lg.webp 1000w"
       sizes="(max-width: 768px) 100vw, 480px"
       width={1000}
       height={1500}
+      style={{ height: "auto" }}
       loading="lazy"
       decoding="async"
       alt={texteAlt}
     />
-    <figcaption>{legende} · Infographie Axion-IA, Williams Jullin, licence CC BY 4.0</figcaption>
+    <figcaption>{legende} · {credit}</figcaption>
   </figure>
+  {texteInfographie && <div className="texte-infographie">{texteInfographie}</div>}
   <JsonLd data={imageObject} />
 </section>
 ```
 
-- `<img>` natif, sans `next/image` : aucun chargeur client, et des attributs exactement
-  connus (ce qu'exige le contrôle). Les dimensions `width` et `height` sont celles de
-  l'`ImageAsset`, donc le ratio est réservé et le **CLS vaut 0**.
-- Jamais de `priority`, jamais de `fetchPriority="high"`, jamais de préchargement.
-- Rien n'est rendu (pas même le `<h2>`) s'il n'y a aucune image, si l'interrupteur est éteint,
-  si la base est le bouchon, ou en cas d'erreur de lecture (attrapée, journalisée, jamais
-  propagée à la page).
-- Au plus **4 images par page**, les plus récentes. Au-delà, elles restent dans le sitemap
-  images mais ne sont pas affichées (décision de Will, § 6, D5).
-- Le bloc est placé **en bas de page, avant le dernier appel à l'action**, toujours sous la
-  ligne de flottaison.
+- `srcSet` : la largeur annoncée est **la largeur réelle** de la variante. Les variantes WebP
+  visent 640, 960, 1200 et 1920 px (`constants.ts:83-86`), mais l'import redimensionne avec
+  `withoutEnlargement` et `Math.min(v.width, largeur)` (`image-import.service.ts:115`) : pour une
+  source de 1000 px, `lg` et `xl` font **1000 px**. Écrire `1200w` ferait mentir le navigateur ;
+  on écrit `1000w` et on ne liste pas `xl` (même fichier). Le composant calcule ces largeurs
+  depuis la largeur de l'`ImageAsset`.
+- `width`/`height` de l'`ImageAsset` **et** `height: auto` en CSS : le ratio est réservé (CLS 0)
+  sans que l'image se déforme quand la largeur est contrainte.
+- `credit` : « Infographie Axion-IA, Williams Jullin, licence CC BY 4.0 » pour une image
+  maison ; « Photo : <photographe> / Unsplash · mise en page Axion-IA » pour une image de tiers.
+- Le texte de l'infographie est rendu **en HTML** sous la figure (§ 4.6).
+- `<img>` natif, sans `next/image`. Jamais de `priority`, `fetchPriority="high"` ni
+  préchargement.
+- Rien n'est rendu (même pas le `<h2>`) s'il n'y a aucune image, si l'interrupteur est éteint,
+  si la base est le bouchon, ou en cas d'erreur de lecture (attrapée, journalisée).
+- Au plus **4 images par page**, les plus récentes (D5). Placé **en bas de page, avant le
+  dernier appel à l'action**, sous la ligne de flottaison.
+- **Page mince** : sur une page courte comme le hub `/fr/secteurs` (220 lignes, peu de blocs), le
+  bloc ne doit pas devenir le contenu principal. Test : sur ce hub, le bloc est après le dernier
+  bloc éditorial, et une page de rendu de test vérifie qu'il n'est pas dans la première hauteur
+  d'écran (768 px).
 
 ### 3.2 Pages concernées et emplacement
 
-| Route                                                                                                          | Emplacement                                                                                                                                           | Rendu                     | Ce qu'il faut ajouter                                                                                                         |
-| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `/fr/secteurs/[secteur]`                                                                                       | avant la FAQ (vers l. 455, après « Qui vous accompagne »)                                                                                             | ISR 3600                  | rien de plus                                                                                                                  |
-| `/fr/blog/[slug]`                                                                                              | ancien rendu : après `ArticleSources`, avant `SuggestedContent` ; gabarits V2 : prop `infographies` passée à `ArticleGabarit`, rendue au même endroit | ISR 3600, `dynamicParams` | **les deux rendus**, et un test pour chacun                                                                                   |
-| `/fr/implementation/{agents,chatbot,crm-erp,documents,ia-custom,integrations,no-code,processus,structuration}` | dans `ImplementationSubPageExtras` (pied commun déjà documenté)                                                                                       | **statique au build**     | `export const revalidate = 3600` sur les 9 pages (ne change pas le JS), sinon le bloc reste vide jusqu'au déploiement suivant |
-| `/fr/journee-ia` (une épingle sur quatre y renvoie, `epingles-articles-auto.ts`)                               | avant le CTA final                                                                                                                                    | à vérifier dans la PR     | idem si la page est statique                                                                                                  |
-| Autres chemins visés par les 38 épingles existantes                                                            | à lister par la PR St-4 en mode essai (§ 4)                                                                                                           | —                         | une ligne par route dans `ROUTES_AVEC_INFOGRAPHIES` et le composant posé                                                      |
+La liste couvre les pages de l'audit (55 pages, audit) que le code permet d'identifier. Toute
+page de l'audit absente ci-dessous sera ajoutée par la PR qui la découvre (mode essai St-4).
 
-`src/server/epingles/routes-avec-infographies.ts` déclare la liste des motifs de routes. Un
-test lit chaque `page.tsx` correspondant et **échoue si le composant n'y est pas importé**.
-Un `chemin` reçu hors de cette liste répond 422 : ainsi une page sans emplacement est connue
-du Studio, au lieu d'une image envoyée qui n'apparaîtrait jamais.
+| Route                                                                                                          | Rendu actuel                          | Emplacement                                         | Ce qu'il faut ajouter                                                                 |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `/fr/secteurs` (hub)                                                                                           | ISR 3600                              | après le dernier bloc éditorial (page mince)        | test page mince (§ 3.1)                                                               |
+| `/fr/secteurs/[secteur]`                                                                                       | ISR 3600                              | avant la FAQ, après « Qui vous accompagne »         | —                                                                                     |
+| `/fr/formations/secteurs`                                                                                      | ISR 3600                              | avant le CTA final                                  | —                                                                                     |
+| `/fr/blog/[slug]`                                                                                              | ISR 3600, `dynamicParams`, deux rendus | ancien rendu : après `ArticleSources` ; V2 : prop `infographies` passée au gabarit | les deux rendus, un test chacun                                                       |
+| `/fr/implementation` (hub)                                                                                     | ISR 3600                              | avant le CTA final                                  | —                                                                                     |
+| `/fr/implementation/{agents,chatbot,crm-erp,documents,ia-custom,integrations,no-code,processus,structuration}` | **statique au build**                 | `ImplementationSubPageExtras` (pied commun)         | `export const revalidate = 3600` sur les 9 pages (D7)                                 |
+| `/fr/implementation/par-fonction` (hub)                                                                        | ISR 3600                              | avant le CTA final                                  | —                                                                                     |
+| `/fr/implementation/par-fonction/[slug]` (13 pages, `AUTOMATISATIONS`)                                         | **statique au build**, `dynamicParams = false` | avant le CTA final                         | `export const revalidate = 3600` (D7) ; `dynamicParams` reste `false`                |
+| `/fr/sites-web-augmentes/chatbot-rag`                                                                          | ISR 3600                              | avant le CTA final                                  | —                                                                                     |
+| `/fr/sites-web-augmentes/recherche-semantique`                                                                 | ISR 3600                              | avant le CTA final                                  | —                                                                                     |
+| `/fr/roi`                                                                                                      | ISR 3600 (ne lit pas la base)         | avant le CTA final                                  | —                                                                                     |
+| `/fr/a-propos`                                                                                                 | ISR **86400**                         | après la carte de Will                              | `unstable_cache` + `revalidatePath` suffisent ; pas de changement de `revalidate`     |
+| `/fr/equipe/williams` (branche `slug === "williams"` de `equipe/[slug]`)                                       | ISR **86400**, `dynamicParams = true` | après la bio                                        | idem ; le composant n'est rendu que dans la branche `williams`, jamais sur une persona |
+| `/fr/journee-ia` (une épingle d'article sur quatre)                                                            | ISR 3600                              | avant le CTA final                                  | —                                                                                     |
+
+Fichiers : `src/app/[locale]/<route>/page.tsx`. `src/server/epingles/routes-avec-infographies.ts`
+déclare les motifs ; un test lit chaque `page.tsx` et **échoue si le composant n'y est pas
+importé**. Un `chemin` hors liste répond 422.
 
 ### 3.3 Impact Web Vitals (mesurable)
 
-| Seuil                              | Effet attendu                                                                               | Comment on le mesure                                                                                                                                                                                                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First Load JS ≤ 75 KB gz par route | **+0 octet** : composant serveur, aucun import client                                       | `pnpm bundle:check` (bloquant) : public 265 KB inchangé. Plus un test `infographies-sans-js-client.spec.ts` qui refuse `"use client"`, `next/image` et tout `useEffect` dans `src/components/epingles/**`.                                                             |
-| LCP ≤ 1 800 ms                     | inchangé : l'image est sous la ligne de flottaison, en `lazy`, sans préchargement           | un test refuse `priority`, `fetchPriority` et `preload`. Le `lhci` post-déploiement mesure 5 URL : y ajouter **une page secteur qui porte une épingle**, lue en médiane sur 3 passages (règle d'`AGENTS.md` : le temps se lit en médiane, jamais sur une seule passe). |
-| CLS = 0                            | inchangé : `width` et `height` sont toujours présents, et rien n'est injecté après le rendu | un test refuse un `<img>` sans `width` ou `height` dans le composant, et le `lhci` post-déploiement contrôle le CLS.                                                                                                                                                   |
-| INP ≤ 100 ms                       | inchangé (aucun gestionnaire d'événement)                                                   | —                                                                                                                                                                                                                                                                      |
-| Poids HTML                         | environ +1,5 Ko par image (balise et JSON-LD), au plus 4 images                             | lecture d'une page avant et après en préproduction                                                                                                                                                                                                                     |
+| Seuil                              | Effet attendu                                       | Comment on le mesure                                                                                                                                                                                                                                                                       |
+| ---------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First Load JS ≤ 75 KB gz par route | **+0 octet** attendu : composant serveur            | `pnpm bundle:check` ne mesure **que des sommes** (cliquet public 265 KB), pas le poids par route. Donc **mesure à la main**, avant et après S-3 : `next build --experimental-build-mode compile`, puis lecture de `.next/static/chunks/app/` pour chaque route du § 3.2, **en priorité les 9 + 13 pages d'implémentation qui passent en ISR**. Une passe suffit (les octets sont déterministes). Tableau avant/après dans la description de S-3. Test `infographies-sans-js-client.spec.ts` : ni `"use client"`, ni `next/image`, ni `useEffect` dans `src/components/epingles/**`. |
+| LCP ≤ 1 800 ms                     | inchangé : image en `lazy`, sous la ligne de flottaison | test qui refuse `priority`, `fetchPriority`, `preload`. `lhci` post-déploiement : une page secteur qui porte une épingle, lue en médiane sur 3 passages (D9).                                                                                                                              |
+| CLS = 0                            | inchangé : `width`, `height`, `height: auto`        | test qui refuse un `<img>` sans `width` ou `height` ; `lhci` post-déploiement.                                                                                                                                                                                                             |
+| INP ≤ 100 ms                       | inchangé (aucun gestionnaire)                       | —                                                                                                                                                                                                                                                                                          |
+| Poids HTML                         | ~+1,5 Ko par image (+ texte de l'infographie), 4 images au plus | lecture d'une page avant et après en préproduction                                                                                                                                                                                                                       |
 
 ---
 
-## 4. Sitemap images et JSON-LD
+## 4. Sitemap images, JSON-LD, visibilité
 
 ### 4.1 JSON-LD `ImageObject` (un par image affichée)
 
 Nouveau constructeur `buildEpingleImageObject` dans `src/lib/seo/epingle-image.ts`. Il réutilise
-les constantes de `src/lib/seo.ts` et **ne modifie pas** `buildImageObjectJsonLd`, que la PR
-#2698 touche.
+les constantes de `src/lib/seo.ts` et **ne modifie pas** `buildImageObjectJsonLd` (#2698).
+
+Image **maison** :
 
 ```json
 {
   "@context": "https://schema.org",
   "@type": "ImageObject",
-  "@id": "https://axion-ia.com/fr/secteurs/btp#infographie-ep2-3f9a",
-  "contentUrl": "https://axion-ia.com/image-bank/<uuid>/image-lg.webp?v=<sha12>",
-  "url": "https://axion-ia.com/image-bank/<uuid>/image-lg.webp?v=<sha12>",
+  "@id": "https://axion-ia.com/fr/secteurs/btp#infographie-vis_0b8e…",
+  "contentUrl": "https://axion-ia.com/image-bank/<uuid>/<nom>-lg.webp?v=<sha12>",
+  "url": "https://axion-ia.com/image-bank/<uuid>/<nom>-lg.webp?v=<sha12>",
   "width": 1000,
   "height": 1500,
   "encodingFormat": "image/webp",
@@ -313,163 +518,276 @@ les constantes de `src/lib/seo.ts` et **ne modifie pas** `buildImageObjectJsonLd
   "description": "<texte alternatif>",
   "inLanguage": "fr",
   "license": "https://creativecommons.org/licenses/by/4.0/",
-  "acquireLicensePage": "https://axion-ia.com/fr/conditions-generales",
+  "acquireLicensePage": "https://axion-ia.com/fr/licence-des-images",
   "creditText": "Axion-IA — Williams Jullin",
-  "copyrightNotice": "© 2026 Axion-IA",
-  "author": { "@type": "Person", "@id": "<FOUNDER_PERSON_ID>", "name": "Williams Jullin" },
-  "creator": { "@type": "Person", "@id": "<FOUNDER_PERSON_ID>", "name": "Williams Jullin" },
+  "copyrightNotice": "© AXION IA SAS — CC BY 4.0",
+  "author": { "@type": "Person", "@id": "<FOUNDER_PERSON_ID>", "name": "Williams Jullin", "url": "https://axion-ia.com/fr/equipe/williams" },
+  "creator": { "@id": "<FOUNDER_PERSON_ID>" },
   "copyrightHolder": { "@id": "https://axion-ia.com/#organization" },
   "uploadDate": "<recueLe ISO>",
   "isPartOf": { "@id": "https://axion-ia.com/fr/secteurs/btp" }
 }
 ```
 
-Chaque bloc doit être **lisible seul** : c'est la règle 5 du contrôle #2025, d'où un `@context`
-dans chaque bloc. On garde les `width` et `height` en nombres, ce que lit le contrôle #2025
-(`o[k] !== undefined`). Le `name` et l'`@id` de la personne viennent de `FOUNDER` et
-`FOUNDER_PERSON_ID` (`src/lib/brand.ts`), jamais écrits en dur.
+Image **de tiers** (fond Unsplash) : `license` = `https://unsplash.com/license`,
+`acquireLicensePage` = la page Unsplash de la photo (`sourceUrl`), `creditText` =
+« Photo : <photographe> / Unsplash », `copyrightHolder` et `creator` = `{ "@type": "Person",
+"name": "<photographe>", "url": "<page du photographe>" }`, `copyrightNotice` = « © <photographe> »,
+et `contributor` = la `Person` Williams Jullin (mise en page). **Jamais** CC BY 4.0.
+
+Photo de Will (`personne: "williams"`) : en plus, `about` = `{ "@id": "<FOUNDER_PERSON_ID>" }`.
+
+- **`acquireLicensePage`** : la valeur actuelle (CGV, `seo.ts:2481`) mène à une page qui ne dit
+  rien de la licence des images : Google peut l'ignorer. On crée une courte section « Licence des
+  images » (CC BY 4.0 pour les images maison, crédit demandé, contact pour les autres usages)
+  sur une page existante, à décider par Will (D2) ; par défaut, une ancre
+  `/fr/mentions-legales#licence-des-images` plutôt qu'une page nouvelle. L'exemple ci-dessus
+  montre l'emplacement, pas l'URL définitive.
+- **`author` relié à `/fr/equipe/williams`** : `url` explicite, et l'`@id` est celui de
+  `FOUNDER_PERSON_ID`, déjà déclaré sur la page `equipe/williams` (`williams-person.ts`) : les
+  deux se rejoignent.
+- `name`, `@id`, raison sociale : depuis `FOUNDER`, `FOUNDER_PERSON_ID` (`brand.ts`) et
+  `IDENTITE_LEGALE.legalName`, jamais en dur ; **pas d'année** dans `copyrightNotice`.
+- Chaque bloc a son `@context` (règle 5 du contrôle #2025) ; `width`/`height` en nombres.
 
 ### 4.2 `sitemaps/images-fr.xml`
 
-Dans `src/app/sitemaps/images-fr.xml/route.ts`, on ajoute une **deuxième source** après les
-pages de galerie (fonction pure `entreesEpinglesSitemap(lignes)` dans
-`src/server/epingles/sitemap.ts`) :
+Fichier exact : `src/app/sitemaps/images-fr.xml/route.ts`, plus une fonction pure
+`entreesEpinglesSitemap(lignes)` dans `src/server/epingles/sitemap.ts`. **Ni**
+`src/lib/seo/page-images.ts` (#2698, qui alimente `sitemap-images-services.xml`), **ni**
+`src/app/sitemap.ts` (#2694).
 
 ```xml
 <url>
   <loc>https://axion-ia.com/fr/secteurs/btp</loc>
   <image:image>
-    <image:loc>https://axion-ia.com/image-bank/<uuid>/image-lg.webp?v=<sha12></image:loc>
+    <image:loc>https://axion-ia.com/image-bank/<uuid>/<nom>-lg.webp?v=<sha12></image:loc>
     <image:title><![CDATA[<légende>]]></image:title>
     <image:caption><![CDATA[<texte alternatif>]]></image:caption>
     <image:license>https://creativecommons.org/licenses/by/4.0/</image:license>
   </image:image>
-  <!-- jusqu'à 1000 images par <url> ; on reste sous 4 -->
 </url>
 ```
 
-- On regroupe par `chemin`, avec **un seul `<url>` par page** dans ce fichier.
-- On ne liste que les pages indexables : `chemin` dans `ROUTES_AVEC_INFOGRAPHIES`, sans
-  noindex connu, et hors des pages secteur × prestation vides que la PR #2694 redirige en 301
-  (même liste `lienPageVide`).
-- On garde le même comportement au build : XML sans la branche si la base est `stub.invalid`,
-  repli vide sur erreur.
-- Revalidation : la réception appelle `revalidatePath("/sitemaps/images-fr.xml")`, en plus des
-  3600 s actuelles.
-- `sitemap-index.xml` est inchangé, car `images-fr` y est déjà toujours listé.
-- Les tests `sitemap-hygiene.spec.ts` (prédicat `isGalleryPageIndexable` partagé) restent verts :
-  la branche épingles a son propre prédicat, documenté dans le test.
+- `image:license` suit la source : `https://unsplash.com/license` pour une image de tiers.
+- Un seul `<url>` par page ; pages indexables seulement (`ROUTES_AVEC_INFOGRAPHIES`, pas de
+  noindex, hors pages 301 de #2694).
+- Au build (`stub.invalid`) : pas de branche ; repli vide sur erreur.
+- La réception appelle `revalidatePath("/sitemaps/images-fr.xml")`.
+- `sitemap-index.xml` inchangé ; `sitemap-hygiene.spec.ts` reste vert (prédicat propre).
+- **Doublon possible avec `sitemap-images-services.xml`** : si #2698 ajoute une page de service
+  au manifeste statique, la même page aura deux `<url>` dans deux fichiers, mais avec des images
+  différentes : c'est permis. Un test vérifie qu'une même `image:loc` n'apparaît pas dans les
+  deux fichiers.
+- **Anglais** : `images-en.xml` **ne change pas**. Il reste vide et hors index tant que
+  `EN_LOCALE_ENABLED` n'est pas `"true"` (`images-en.xml/route.ts:110`). Les épingles sont en
+  français ; à la réactivation de l'anglais, rien n'est à faire pour elles.
 
-### 4.3 Suites après réception (dans `after()`, comme les vidéos)
+### 4.3 Suites après réception (dans `after()`)
 
-On appelle `revalidateTag("epingles-page:<chemin>")`, `revalidatePath(<chemin>)` et
-`revalidatePath("/sitemaps/images-fr.xml")`, puis la purge Cloudflare de ces trois URL
-(`revalidateAndPurge`) et IndexNow pour la page. En cas d'échec, on journalise sans annuler la
-réception : l'ISR rattrape en au plus 1 h.
+`revalidateTag("epingles-page:<chemin>")`, `revalidatePath(<chemin>)`,
+`revalidatePath("/sitemaps/images-fr.xml")`, purge Cloudflare de ces URL (`revalidateAndPurge`),
+IndexNow pour la page. Échec journalisé sans annuler la réception.
 
 ### 4.4 Ce que la page doit montrer pour être « conforme »
 
-Il faut un `<figure data-epingle="<clé>">` contenant un `<img>` dont le `src` contient
-`/image-bank/`, avec `width`, `height`, `loading="lazy"` et un `alt` de 80 à 500 caractères, plus un
-`<figcaption>`. Le JSON-LD doit avoir un `ImageObject` dont l'`@id` finit par
-`#infographie-<clé>`.
+Un `<figure data-epingle="<visuelId>">` contenant un `<img>` dont le `src` contient
+`/image-bank/`, avec `width`, `height`, `loading="lazy"`, un `alt` de 80 à 500 caractères et un
+`<figcaption>`. Un `ImageObject` dont l'`@id` finit par `#infographie-<visuelId>`.
 
 ### 4.5 Branchement sur le contrôle avant départ (PR Studio #2025)
 
-La règle 12 de #2025 cherche aujourd'hui « une image avec un alt français » et « un
-ImageObject complet » **quelconques** sur la page. Il faut ajouter la règle **12 bis :
-l'image de CETTE épingle est sur la page** :
+Règle **12 bis : l'image de CETTE épingle est sur la page** : `data-epingle="<visuelId>"` avec
+un `<img>` conforme au § 4.4, un `ImageObject` `#infographie-<visuelId>` portant `contentUrl`,
+`width`, `height`, `caption`, `license`, `creditText` et `author` ; en option, l'`<image:loc>`
+dans `images-fr.xml`. Avertissement d'abord, puis bloquant derrière
+`publication.controle_epingle_image_sur_page_bloquant` (D6). Doute réseau = avertissement.
 
-- trouver dans le `<main>` un élément `data-epingle="<cle>"` contenant un `<img>` aux attributs
-  du § 4.4 ;
-- trouver un `ImageObject` dont l'`@id` finit par `#infographie-<cle>` et qui porte
-  `contentUrl`, `width`, `height`, `caption`, `license`, `creditText` et `author` ;
-- en option, si les sitemaps ont été lus, trouver dans `images-fr.xml` le `<loc>` de la page
-  avec l'`<image:loc>` de l'épingle.
+### 4.6 Visibilité dans Google Images et dans les IA
 
-Gravité : **avertissement** au départ, puis **bloquant** derrière un interrupteur
-`publication.controle_epingle_image_sur_page_bloquant`, éteint par défaut et allumé par Will
-quand le rattrapage des 38 est fait (§ 6, D6). En cas de doute réseau (règle commune de
-#2025), on n'émet qu'un avertissement, jamais un blocage.
+- **Texte de l'infographie en HTML**, sous la figure (`texteInfographie`) : Google et les IA
+  lisent du texte, pas les pixels. C'est aussi ce qui rend l'image citable.
+- **Nom de fichier parlant** : `<nom>-lg.webp` plutôt que `image-lg.webp` (ex.
+  `ia-btp-chiffrage-chantier-lg.webp`). La route `src/app/image-bank/[id]/[file]/route.ts`
+  n'accepte aujourd'hui que des noms de variantes fixes : S-2 ajoute une forme
+  `<nom>-<variante>.<ext>` qui sert **le même fichier** (le nom est vérifié contre la base),
+  sans nouveau fichier sur le disque.
+- **llms.txt et llms-full.txt** : une ligne « Infographies » qui renvoie aux pages qui en portent
+  et à `sitemaps/images-fr.xml`. À brancher **après #2709** (qui ajoute la section Blog dans
+  `src/app/llms.txt/route.ts` et `llms-full.txt/route.ts`) pour éviter un conflit ; les tests
+  `llms-sans-grenoble.spec.ts` et `textes-publics-positionnement.spec.ts` doivent rester verts.
+- **robots.txt** : `/image-bank/` n'est pas bloqué et aucun robot d'IA n'est bloqué (constat
+  § 1). S-2 ajoute un test dans `src/app/robots.spec.ts` : `/image-bank/` reste permis pour
+  `*`, et donc pour Googlebot-Image, GPTBot, ClaudeBot, PerplexityBot.
+- **Cloudflare** : les règles de pare-feu ne sont pas dans le dépôt. Vérification à faire en
+  production (§ 8) : `curl -A "Googlebot-Image/1.0"` et `-A "GPTBot"` sur une URL
+  `/image-bank/…` répondent 200 sans défi.
+
+### 4.7 Crédit écrit dans le fichier (XMP / IPTC)
+
+Sharp retire toutes les métadonnées (voulu pour le GPS). Le crédit doit donc être **réécrit**
+après le retrait, sur chaque variante servie (WebP, AVIF), avec `withXmp()` (Sharp 0.35) :
+
+| Champ IPTC (en XMP)        | Image maison                     | Image de tiers (Unsplash)                         |
+| -------------------------- | -------------------------------- | ------------------------------------------------- |
+| Creator (`dc:creator`)     | Williams Jullin                  | <photographe> ; Williams Jullin (mise en page)    |
+| Credit Line (`photoshop:Credit`) | Axion-IA                   | Photo : <photographe> / Unsplash                  |
+| Copyright Notice (`dc:rights`) | AXION IA SAS — CC BY 4.0     | © <photographe> — licence Unsplash                |
+| Web Statement (`xmpRights:WebStatement`) | page de licence (§ 4.1) | `https://unsplash.com/license`               |
+| Licensor URL (`plus:Licensor`) | page de licence             | page de la photo                                  |
+
+- Aucune autre donnée : ni GPS, ni appareil, ni `DigitalSourceType`.
+- « AXION IA SAS » vient de `IDENTITE_LEGALE.legalName`, sans année.
+- Test : on relit le fichier produit (`sharp().metadata().xmp`) et on vérifie les cinq champs, et
+  l'absence du tag GPS (même photo de test que `image-import.service.ts:74`).
+- Fonction pure `xmpCredit(source)` dans `src/server/epingles/xmp.ts` ; l'appel se fait dans la
+  route de réception, **après** `importImage()`, sans toucher au pipeline commun de la banque.
 
 ---
 
 ## 5. Découpage en PR courtes
 
-Ordre : **S = site** (`axion-ia`, branche depuis `main`), **St = Studio** (branche depuis
-`master`). Chaque PR est ouverte en brouillon pendant le travail, puis passée en « prête » une
-seule fois (règle CI-LOT1). Elle commence par un test rouge, nomme ce test dans sa
-description, et ne fusionne pas sans relecture.
+**S = site** (`axion-ia`, depuis `main`), **St = Studio** (depuis `master`). Chaque PR est
+ouverte en brouillon, passée en « prête » une seule fois (CI-LOT1), commence par un test rouge
+nommé dans sa description, et ne fusionne pas sans relecture.
 
-| #        | Dépôt  | Contenu                                                                                                                                                                                                                                                                                                                                                  | Tests qui rougissent d'abord                                                                                                                                                                                                                                                                                                                                                     | Relecteur                                                                                               | Retour arrière                                                                              |
-| -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **S-1**  | site   | Migration additive `EpingleSurPage` et `EpingleReception`. Contrat pur `src/server/epingles/contrat.ts` (schéma Zod du corps, bornes, motifs de prix et d'anglais, `ROUTES_AVEC_INFOGRAPHIES`). Copie JSON du contrat dans `docs/epingles/contrat/` (exemples valides et invalides, sans donnée réelle).                                                 | `tests/unit/epingles/contrat.spec.ts` (bornes du texte alternatif, chemin hors liste, prix, anglais, ratio) ; `routes-avec-infographies.spec.ts` (rouge tant que le composant n'est pas posé, donc marqué `todo` jusqu'à S-3)                                                                                                                                                    | **Opus** (données, migration)                                                                           | migration additive : on laisse la table vide, on ne revient jamais en arrière par un `DROP` |
-| **S-2**  | site   | Route `POST/DELETE /api/interne/epingles`, réutilisant `controlerEntree` (HMAC v1). Téléchargement borné depuis l'hôte figé du relais (sans redirection, ≤ 20 Mo, sha256 vérifié), import par `ImageImportService` en synchrone, idempotence, suites `after()`. Interrupteur `EPINGLES_SUR_PAGES_ENABLED` éteint.                                        | `tests/unit/epingles/reception.spec.ts` : 401 signature fausse, 401 nonce rejoué, 503 interrupteur éteint, 503 bouchon, 422 hôte de relais autre que celui attendu (SSRF), 502 sha différent, 200 `deja-recu`, changement de page qui revalide les deux chemins, `DELETE` qui pose `retireeLe`                                                                                   | **Opus** (sécurité : SSRF, signature, écriture disque)                                                  | variable d'environnement éteinte : 503                                                      |
-| **S-3**  | site   | Composant `InfographiesDeLaPage`, constructeur `buildEpingleImageObject`, pose sur `secteurs/[secteur]`, sur les **deux** rendus de `blog/[slug]` et dans `ImplementationSubPageExtras`, plus `revalidate = 3600` sur les 9 sous-pages d'implémentation.                                                                                                 | `infographies-sans-js-client.spec.ts` (pas de `use client`, de `next/image`, de `priority` ni de `fetchPriority`) ; `infographies-rendu.spec.tsx` (img `lazy` avec width/height, figcaption, `data-epingle`, JSON-LD complet avec `author` Williams Jullin, rien rendu si vide ou interrupteur éteint) ; `routes-avec-infographies.spec.ts` (passe à vert) ; `pnpm bundle:check` | Sonnet (front), plus **Opus** pour le JSON-LD                                                           | retrait de l'import, ou interrupteur éteint : le composant ne rend rien                     |
-| **S-4**  | site   | Branche épingles du sitemap `images-fr.xml` ; une page secteur qui porte une épingle ajoutée au `lhci` post-déploiement.                                                                                                                                                                                                                                 | `tests/unit/epingles/sitemap.spec.ts` (regroupement par page, `<loc>` = page visée, `image:loc` sur axion-ia.com, pages 301 exclues, XML inchangé au build) ; `sitemap-hygiene.spec.ts` toujours vert                                                                                                                                                                            | Sonnet                                                                                                  | on retire la branche, et le sitemap redevient celui de la galerie                           |
-| **St-1** | Studio | Module pur `src/domaine/epingles/eligible-site.ts` (§ 2.4), champ facultatif `surSite` dans `format-lot.ts` (rétrocompatible), `MOTIF_PHOTO_FONDATEUR` qui exclut, et alt des épingles d'articles allongé à 80 caractères au moins (`texte-epingle-article.ts:104`, qui produit aujourd'hui une phrase trop courte).                                     | `tests/epingles/eligible-site.test.ts` : photo du fondateur exclue, vidéo exclue, lot sans `surSite` exclu, prix exclu, corbeille exclue, épingle d'article éligible ; `tests/pinterest/pr6-import-lot` toujours vert                                                                                                                                                            | **Opus** (vie privée)                                                                                   | module pur, sans effet tant que St-2 n'est pas branché                                      |
-| **St-2** | Studio | Client `src/fournisseurs/site/epingles.ts` (réutilise signature et transport, plus le site simulé), collection `envoisEpinglesSite`, tour `tourEpinglesSite` dans `lancerAnnexe`, et paramètre `epingles.surSite` (éteint par défaut, sens direct, n'est allumé que par `true`).                                                                         | `tests/site-epingles/client.test.ts` (corps signé, jeton de relais, lecture 401/409/422/503) ; `file.test.ts` (essais espacés, `refuse` sans nouvel essai, idempotence du rejeu) ; `reseau-interdit` toujours actif                                                                                                                                                              | **Opus** (envoi, secret, interrupteur)                                                                  | `epingles.surSite` éteint : la file se remplit mais n'envoie rien                           |
-| **St-3** | Studio | Branchements : mise en file à `validerLot`, à la validation au calendrier, à la corbeille et au changement de lien ou d'image. État visible dans la fiche de l'épingle (« sur le site », « en attente », « refusé : motif »).                                                                                                                            | `tests/site-epingles/branchements.test.ts` : chaque point met en file exactement un envoi, et rien n'est mis en file pour une épingle non éligible                                                                                                                                                                                                                               | Sonnet ; **Opus** si `zernio.ts` est touché (zone interdite : **ne pas le toucher**, brancher en amont) | interrupteur éteint                                                                         |
-| **St-4** | Studio | Rattrapage des épingles existantes : action `rattraperEpinglesSurSite` avec un **mode essai** (liste des éligibles et des exclus avec leur motif, chemins sans emplacement), puis mise en file réelle sur action de Will. Règle **12 bis** dans le contrôle avant départ (après fusion de #2025), en avertissement, avec l'interrupteur bloquant éteint. | `tests/site-epingles/rattrapage.test.ts` (un essai n'écrit rien, une publication rapatriée de Zernio sans visuel est comptée « exclue : pas d'image ») ; `tests/controle-epingle-avant-depart.test.ts` (12 bis : absente = avertissement, présente = rien, bloquant si l'interrupteur est allumé)                                                                                | **Opus**                                                                                                | interrupteur éteint ; `DELETE` en masse possible par clé                                    |
+| #        | Dépôt  | Contenu                                                                                                                                                                                                                                                                                       | Tests qui rougissent d'abord                                                                                                                                                                                                                                                                                                       | Relecture                                                     | Retour arrière                                    |
+| -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------- |
+| **S-1**  | site   | Migration additive `EpingleSurPage` (clé `visuelId`+`index`, `type`) et `EpingleReception`. Contrat pur `src/server/epingles/contrat.ts` (Zod, `BORNES_PAR_TYPE`, source, personne, `ROUTES_AVEC_INFOGRAPHIES`, calcul du chemin depuis `lienZernio` avec la table des 301 de #2694). `textes-interdits.ts` (§ 2.7). `"epingle"` ajouté à `SOURCE_TYPES`. Exemples JSON dans `docs/epingles/contrat/`. | `contrat.spec.ts` (bornes par type, `type` autre qu'épingle refusé, source tiers incomplète, personne), `textes-interdits.spec.ts` (fichier d'exemples partagé), `routes-avec-infographies.spec.ts` (`todo` jusqu'à S-3)                                                                                                           | **Concepteur Opus + auditeur Opus** (données, migration)      | table laissée vide ; jamais de `DROP`             |
+| **S-2**  | site   | Route `POST/DELETE /api/interne/epingles` et `GET …/etat`, via `controlerEntree`. Téléchargement borné depuis l'hôte figé (sans redirection, ≤ 20 Mo, sha256). `importImage()` en direct, **sans file BullMQ**. Licence selon la source. XMP (§ 4.7). Nom de fichier parlant dans la route `image-bank`. Purge des nonces > 7 j. Test robots. Interrupteur éteint. | `reception.spec.ts` : 401 signature/nonce, 503 interrupteur/bouchon, 422 hôte autre (SSRF), 502 sha, 200 `deja-recu`, changement de chemin, `DELETE` ; `licence-source.spec.ts` (tiers ≠ CC BY, jamais « Axion-IA » détenteur) ; `aucune-mention-ia.spec.ts` (pas d'`ai_generated`, pas de file `image-bank-enrich`) ; `xmp.spec.ts` ; `robots.spec.ts` | **Concepteur Opus + auditeur Opus** (sécurité : SSRF, signature, écriture disque) | interrupteur éteint : 503                         |
+| **S-3**  | site   | Composant, `buildEpingleImageObject`, pose sur toutes les routes du § 3.2, `revalidate = 3600` sur les 9 + 13 pages d'implémentation, section « Licence des images » (D2). Tableau avant/après du poids JS par route (§ 3.3).                                                                | `infographies-sans-js-client.spec.ts`, `infographies-rendu.spec.tsx` (lazy, width/height, `height:auto`, srcSet aux vraies largeurs, crédit selon la source, texte HTML, rien si vide), `page-mince-secteurs.spec.tsx`, `routes-avec-infographies.spec.ts` (vert), `pnpm bundle:check`                                           | Sonnet (front) + **Opus** pour le JSON-LD                     | interrupteur éteint : rien n'est rendu            |
+| **S-4**  | site   | Branche épingles de `images-fr.xml` ; une page secteur avec épingle dans le `lhci` post-déploiement ; ligne « Infographies » dans llms.txt / llms-full.txt (après #2709).                                                                                                                       | `sitemap.spec.ts` (regroupement, licence selon la source, pas de doublon avec `sitemap-images-services.xml`, 301 exclues, rien au build) ; `sitemap-hygiene.spec.ts` vert ; tests llms existants verts                                                                                                                             | Sonnet                                                        | on retire la branche                              |
+| **S-5**  | site   | Préchauffage : `POST /api/internal/revalidate/epingles` et son appel dans le job `warm` de `deploy-coolify.yml` (§ 2.5).                                                                                                                                                                       | `revalidate-epingles.spec.ts` (paquets de 30, secret), `deploy-warm-listes.spec.ts` vert, nouveau test qui exige l'appel dans `warm`                                                                                                                                                                                              | Sonnet                                                        | on retire l'appel ; l'ISR rattrape en 1 h         |
+| **St-1** | Studio | `eligible-site.ts` (§ 2.4), champs facultatifs `surSite`, `sourceImage` et `personne` dans `format-lot.ts`, liste partagée § 2.7 dans `mots-interdits-envoi.ts` (+ même fichier d'exemples), alt des épingles d'articles ≥ 80 caractères (`texte-epingle-article.ts:104`).                       | `eligible-site.test.ts` (photo de Will acceptée et marquée, tiers sans source exclu, vidéo exclue, prix exclu, corbeille exclue, article éligible) ; `textes-interdits.test.ts` ; `pr6-import-lot` vert                                                                                                                            | **Opus**                                                      | module pur, sans effet                            |
+| **St-2** | Studio | Client `src/fournisseurs/site/epingles.ts`, file `envoisEpinglesSite` (clé `visuelId:index`), tour `tourEpinglesSite`, paramètre `epingles.surSite` (éteint). Jeton de relais **de 15 min** pour ce seul usage (paramètre de durée ajouté à `creerJetonMediaBuffer`, défaut inchangé à 30 jours). | `client.test.ts`, `file.test.ts` (essais espacés, nouveau jeton à chaque essai, `refuse`), `jeton-court.test.ts` (expiré après 15 min, Buffer inchangé), `reseau-interdit` actif                                                                                                                                                   | **Opus**                                                      | `epingles.surSite` éteint                         |
+| **St-3** | Studio | Branchements (validation, corbeille, changement de lien ou d'image), calcul de `lienZernio`, état dans la fiche, comparaison quotidienne et action « Tout renvoyer » (§ 2.5).                                                                                                                  | `branchements.test.ts`, `lien-zernio.test.ts` (lien chez Zernio prioritaire, cible 301), `ecart.test.ts` (écart → file + alerte)                                                                                                                                                                                                 | Sonnet ; **Opus** si `zernio.ts` est touché (à éviter)        | interrupteur éteint                               |
+| **St-4** | Studio | Rattrapage `rattraperEpinglesSurSite` en **mode essai** (listes du § 8 : éligibles, photo de Will, tiers sans crédit, hors sujet à corriger, sans emplacement), puis réel sur action de Will. Règle 12 bis (après #2025).                                                                       | `rattrapage.test.ts` (essai sans écriture, rapatriée sans visuel « exclue : pas d'image », hors sujet « lien à corriger d'abord ») ; `controle-epingle-avant-depart.test.ts` (12 bis)                                                                                                                                              | **Opus**                                                      | interrupteur éteint ; `DELETE` par `visuelId`     |
 
-**Ordre de fusion** : S-1 → S-2 → St-1 → St-2 → S-3 → S-4 → St-3 → St-4. Chaque côté est
-inerte tant que l'autre n'est pas prêt, grâce aux interrupteurs. On n'allume rien avant que
-les quatre PR site soient **en ligne** : un créneau de mise en ligne suit la fusion
-(12 h, 17 h, 22 h…), donc une fusion seule ne suffit pas, il faut vérifier l'en-tête
-`x-axion-build-sha`.
+**Ordre de fusion** : S-1 → S-2 → St-1 → St-2 → S-3 → S-4 → S-5 → St-3 → St-4.
+
+**Mise en ligne** : depuis le 25/11/2026, le site est mis en ligne **dès que possible** après
+la fusion (plus de créneaux à 12 h / 17 h / 22 h ; `AGENTS.md` décrit encore les créneaux : à
+rafraîchir à part). Le site est mis en ligne par **la session `ec` seule**, le Studio par
+**la session `0a`**. Aucune autre session ne lance de déploiement. On n'allume rien avant que S-1
+à S-5 soient **en ligne** : vérifier l'en-tête `x-axion-build-sha`, pas la fusion.
+
+**Fichiers réels du Studio gardés hors dépôt** : si une PR Studio touche un fichier dont le
+serveur garde une version réelle hors dépôt (configuration, `deploiement/env.exemple`, listes de
+référence), **prévenir le déployeur (`f4` / `0a`) avant la fusion**, sinon la garde de dérive
+du déploiement bloque la mise en ligne. `SITE_EPINGLES_SECRET` est posé **hors dépôt** par le
+déployeur, jamais écrit dans une PR.
 
 **Mise en route (actions de Will, dans cet ordre)** :
 
-1. Vérifier le prérequis du volume (§ 2.3).
-2. Poser les secrets des deux côtés.
-3. Allumer `EPINGLES_SUR_PAGES_ENABLED=true` sur l'app seulement (le worker n'en a pas besoin).
-4. Allumer `epingles.surSite`.
-5. Lancer le rattrapage en mode essai, lire la liste, puis le lancer en réel.
-6. Après 7 jours sans refus inattendu, allumer la règle 12 bis en bloquant.
+1. Vérifier le volume (§ 2.3) et sa sauvegarde.
+2. Vérifier Cloudflare pour Googlebot-Image et les robots d'IA (§ 4.6).
+3. Poser les secrets des deux côtés (hors dépôt).
+4. Allumer `EPINGLES_SUR_PAGES_ENABLED=true` sur l'app seulement.
+5. Corriger le lien des **15 épingles hors sujet** (audit) dans le Studio, en suivant § 2.6.
+6. Allumer `epingles.surSite`.
+7. Lancer le rattrapage en mode essai, lire les listes, trancher D10, puis lancer en réel.
+8. Après 7 jours sans refus inattendu, allumer la règle 12 bis en bloquant.
 
-**Retour arrière global** : éteindre `epingles.surSite` (plus rien ne part) puis
-`EPINGLES_SUR_PAGES_ENABLED` (plus rien ne s'affiche, la route répond 503). Les images
-restent sur le volume, inertes. Rien n'est à défaire en base.
+**Retour arrière global** : éteindre `epingles.surSite`, puis `EPINGLES_SUR_PAGES_ENABLED`. Les
+images restent sur le volume, inertes.
 
 ---
 
 ## 6. Risques de conflit avec les PR ouvertes
 
-| PR                                                                                     | Ce qu'elle touche                                                                                                                                                                         | Risque                                                                                                                           | Conduite                                                                                                                                                                                   |
-| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **site #2694** (301 des pages secteur × prestation vides)                              | `secteurs/[secteur]/page.tsx`, `secteurs/[secteur]/[activite]/page.tsx`, `sitemap.ts`, `next.config.ts`                                                                                   | **Moyen** sur `secteurs/[secteur]/page.tsx` (S-3). Sur le fond, une épingle qui vise une page 301 doit être refusée (422).       | Fusionner #2694 **avant** S-3. S-1 réutilise la même définition de « page vide » ; on n'en fait pas une copie qui divergerait.                                                             |
-| **site #2698** (qualité des pages cibles : H1, JSON-LD image, FAQPage, sitemap images) | `blog/[slug]/page.tsx`, `secteurs/[secteur]/page.tsx` (ajoute `DateMiseAJour`), `src/lib/seo/page-images.ts`, **crée** `src/lib/image-alt-fr.ts` (`altEstAnglais`), `ImageObject` du blog | **Élevé** : même fichier blog, même fichier secteur, et même sujet (JSON-LD image). S-1 et S-2 **dépendent** de `altEstAnglais`. | Fusionner #2698 **avant** S-1. Ne pas modifier `buildImageObjectJsonLd` ni `page-images.ts` : on crée un constructeur à part. Rebaser S-3 sur `main` après #2698.                          |
-| **site #2709** (articles signés Williams Jullin, llms.txt)                             | `blog/[slug]/page.tsx`, gabarits `GabaritAnalyse`, `GabaritChiffres` et `GabaritFaq`, `auteur-article.ts`, `seo-content-gen-factories.ts`                                                 | **Moyen** : même page blog, et S-3 doit passer une prop aux gabarits V2.                                                         | Fusionner #2709 avant S-3. Réutiliser **son** auteur (`auteur-article.ts`) pour `author`, si c'est la source de vérité qu'elle installe.                                                   |
-| **Studio #2025** (contrôle avant départ, 14 règles)                                    | `controle-avant-depart.ts`, `lecture-page-cible.ts`, `valider-entree.ts`, `zernio.ts`, `inscription.ts`, `registre.ts` (interrupteurs)                                                    | **Élevé** pour St-3 (`valider-entree.ts`) et St-4 (12 bis dans le même module, nouvel interrupteur dans le même registre).       | St-3 et St-4 partent de `master` **après** la fusion de #2025. St-1 et St-2 ne touchent aucun de ses fichiers et peuvent avancer en parallèle. Aucune PR de ce plan ne touche `zernio.ts`. |
-
-À noter : la règle 12 de #2025 ne demande pas `creditText` ni `author`. Le JSON-LD de S-3 les
-porte quand même (exigence de Will), et la règle 12 bis de St-4 les vérifie.
+| PR                                                         | Ce qu'elle touche                                                                                                                                       | Risque                                                                                                           | Conduite                                                                                                                                                       |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **site #2694** (301 secteur × prestation vides, ouverte)   | `next.config.ts`, `secteurs/[secteur]/page.tsx`, `secteurs/[secteur]/[activite]/page.tsx`, `src/app/sitemap.ts`, test `secteurs-prestations-vides.spec.ts` | **Moyen** sur `secteurs/[secteur]/page.tsx` (S-3). S-1 a besoin de **sa table de 301** pour calculer le chemin. | Fusionner #2694 **avant** S-1. Si la table n'existe que dans `next.config.ts`, S-1 l'extrait dans un module partagé, importé par `next.config.ts`, sans copie. |
+| **site #2698** (qualité des pages cibles, ouverte)         | `blog/[slug]/page.tsx`, `secteurs/[secteur]/page.tsx`, **`src/lib/seo/page-images.ts`** (manifeste de `sitemap-images-services.xml`), **crée** `src/lib/image-alt-fr.ts` | **Élevé** : mêmes pages, `altEstAnglais`. **Sitemap** : #2698 touche `page-images.ts`, ce plan touche `src/app/sitemaps/images-fr.xml/route.ts` : **pas le même fichier** ; seul risque, une même image dans deux sitemaps (test § 4.2). | Fusionner #2698 **avant** S-1. Ne toucher ni `buildImageObjectJsonLd` ni `page-images.ts`. Rebaser S-3 après #2698.                                       |
+| **site #2709** (articles signés, llms.txt, ouverte)        | `blog/[slug]/page.tsx`, gabarits V2, `auteur-article.ts`, `src/app/llms.txt/route.ts`, `llms-full.txt/route.ts`, `src/app/_llms/blog.ts`              | **Moyen** : page blog, gabarits, et llms.txt (S-4).                                                              | Fusionner #2709 avant S-3 et S-4. Réutiliser son auteur pour `author`.                                                                                        |
+| **Studio #2025** (contrôle avant départ)                   | `controle-avant-depart.ts`, `lecture-page-cible.ts`, `valider-entree.ts`, `zernio.ts`, `inscription.ts`, `registre.ts`                                   | **Élevé** pour St-3 et St-4.                                                                                     | St-3 et St-4 après la fusion de #2025. St-1 et St-2 en parallèle. Aucune PR de ce plan ne touche `zernio.ts`.                                                  |
 
 ---
 
 ## 7. Ce qui est décision de Will
 
-| #      | Décision                                                                                                                                                                                        | Recommandation                                                                                      |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| **D1** | Option de transfert : C (relais et banque d'images du site), ou B (bucket public `/medias/epingles/`, à créer)                                                                                  | **C** : rien à installer, et l'image est sur axion-ia.com dès S-2.                                  |
-| **D2** | Licence des infographies : CC BY 4.0 (défaut de la banque d'images) ou « tous droits réservés »                                                                                                 | CC BY 4.0, cohérent avec la galerie ; le crédit « Axion-IA — Williams Jullin » est exigé.           |
-| **D3** | Garantie « aucune personne » : origine de l'image (infographie rendue par le Studio, ou lot déclaré `surSite` une fois par lot) plutôt qu'une détection automatique de visage, qui n'existe pas | Accepter l'origine comme garantie ; **photos du fondateur toujours exclues**.                       |
-| **D4** | Les épingles apparaissent-elles **aussi** dans la galerie `/fr/galerie` ?                                                                                                                       | Non au départ (`publishedAt` nul) : on évite deux pages pour une même image. À revoir après 1 mois. |
-| **D5** | Nombre maximal d'infographies affichées par page, et titre du bloc (« Infographies » ?)                                                                                                         | 4 au maximum ; titre « Infographies ».                                                              |
-| **D6** | Règle 12 bis : avertissement ou bloquante, et à partir de quand                                                                                                                                 | Avertissement, puis bloquante 7 jours après le rattrapage.                                          |
-| **D7** | Ajouter `revalidate = 3600` aux 9 sous-pages d'implémentation (sinon pas d'image avant le déploiement suivant)                                                                                  | Oui : sans effet sur le JS, et cela rend ces pages fraîches.                                        |
-| **D8** | Secrets, variables Coolify, montage du volume en écriture sur l'app, allumage des interrupteurs, lancement du rattrapage réel                                                                   | Actions du fondateur, dans l'ordre du § 5.                                                          |
-| **D9** | Ajout d'une page secteur portant une épingle aux 5 URL du `lhci` post-déploiement (≈ +5 min sur un job qui suit l'atterrissage)                                                                 | Oui.                                                                                                |
+| #       | Décision                                                                                                                                                                       | Recommandation                                                                                                                                                       |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **D1**  | Option de transfert : C (relais et banque d'images du site) ou B (bucket public, à créer)                                                                                     | **C**.                                                                                                                                                               |
+| **D2**  | Licence : CC BY 4.0 **pour les seules images maison** ; licence d'Unsplash et crédit du photographe pour les images de tiers ; où publier la section « Licence des images » (`acquireLicensePage`) | CC BY 4.0 pour le maison ; jamais pour un tiers ; section dans `mentions-legales` (ancre), pas les CGV.                                                              |
+| **D3**  | Photo de Will sur le site : sur quelles pages (a) `a-propos` et `equipe/williams` seulement, (b) aussi la page visée par l'épingle ; et garantie « aucune autre personne » par déclaration (lot, genre) | **(b)**, avec `about` = Williams Jullin ; jamais dans le dépôt public ; photos de clients et de tiers toujours exclues ; déclaration acceptée comme garantie.          |
+| **D4**  | Les épingles apparaissent-elles aussi dans la galerie `/fr/galerie` ?                                                                                                          | Non au départ.                                                                                                                                                       |
+| **D5**  | Nombre maximal par page, titre du bloc                                                                                                                                         | 4, « Infographies ».                                                                                                                                                 |
+| **D6**  | Règle 12 bis : avertissement puis bloquante, quand                                                                                                                             | Bloquante 7 jours après le rattrapage.                                                                                                                               |
+| **D7**  | `revalidate = 3600` sur les 9 sous-pages `implementation/<x>` **et** les 13 pages `implementation/par-fonction/[slug]`                                                         | Oui, après mesure du poids JS avant/après (§ 3.3).                                                                                                                   |
+| **D8**  | Secrets hors dépôt, variables Coolify, volume en écriture et sauvegardé, Cloudflare, allumage, rattrapage réel                                                                 | Dans l'ordre du § 5.                                                                                                                                                 |
+| **D9**  | Une page secteur avec épingle dans les URL du `lhci` post-déploiement                                                                                                         | Oui.                                                                                                                                                                 |
+| **D10** | Sort des **60 épingles photo `vis_ep`** et des **98 images / 55 pages** de l'audit : lesquelles vont sur le site                                                               | Après le mode essai : maison → oui ; fond Unsplash → oui **seulement** avec photographe et URL retrouvés ; sans source retrouvée → Pinterest seulement.               |
+| **D11** | Épingles déjà chez Zernio avec un ancien lien ou hors sujet (15, audit) : corriger le lien d'abord ; si l'épingle est publiée et que le lien ne peut pas changer, la recréer ?  | Non publiée : supprimer puis recréer. Publiée : changer le lien si possible (§ 8) ; sinon garder, image sur la page de l'ancien lien (ou sa cible 301).              |
+| **D12** | Autres formats (Stories 9:16, carrousels 1:1 / 4:5, vidéos) : calendrier de la V4                                                                                              | Après 1 mois de V1 stable ; même table avec `type`.                                                                                                                  |
+| **D13** | Liste partagée des textes interdits (§ 2.7) : la valider telle qu'écrite, et la page « Grenoble » exacte qui fait exception                                                    | Valider ; exception limitée à la page Grenoble des implantations.                                                                                                    |
 
-## 8. Ce que ce plan n'a pas pu vérifier
+## 8. Ce que ce plan n'a pas pu vérifier, et comment le trancher
 
-- **Le nombre exact et l'origine des 38 épingles** : il faut lire la base du Studio, auquel ce
-  plan n'avait pas accès. Le mode essai de St-4 répond à la question. Une épingle **rapatriée
-  de Zernio** n'a ni image ni lien stockés dans le Studio : elle sera listée « exclue, pas
-  d'image » et ne pourra apparaître sur le site qu'en la réimportant par un lot JSON.
-- **Le service de `/image-bank/*` en production** (ADR 0042) : la production n'était pas
-  joignable depuis cette session. C'est le prérequis de S-2.
-- **La liste complète des chemins visés** au-delà des secteurs, du blog, de l'implémentation et
-  de `/fr/journee-ia` : elle sera produite par le mode essai de St-4. Toute route manquante
-  devient une ligne de `ROUTES_AVEC_INFOGRAPHIES` et la pose du composant, dans une petite PR
-  site.
+- **L'audit** `AUDIT-SEO-GEO-EPINGLES-2026-12-02.md` est sur le poste de Will, hors dépôt. Le
+  sort de ses chiffres :
+  - **38 épingles du Studio** : mode essai de St-4. Une épingle **rapatriée de Zernio** n'a ni
+    image ni lien dans le Studio : « exclue, pas d'image » ; réimport par lot JSON si Will le veut.
+  - **60 épingles photo `vis_ep`** (audit) : le mode essai les classe en « photo de Will »,
+    « fond de tiers avec crédit », « fond de tiers sans source » et « autre personne ». **Aucune
+    ne part avant D10.** Pour celles à fond Unsplash, retrouver la photo (URL, photographe) : sans
+    elle, pas de site.
+  - **98 images / 55 pages** (audit) : les pages sont reportées au § 3.2 ; celles que le code n'a
+    pas permis d'identifier seront ajoutées par la PR qui les découvre. Les images : même tri que
+    ci-dessus.
+  - **15 épingles hors sujet** (audit) : lien corrigé **avant** toute installation d'image,
+    sinon l'image irait sur une page qui ne lui correspond pas. Conduite du § 2.6.
+- **Pinterest et Zernio permettent-ils de changer le lien d'une épingle publiée ?** Le client
+  Zernio du Studio connaît `PUT /v1/posts/{id}` et `DELETE /v1/posts/{id}`
+  (`zernio-client.ts:357-359`), mais rien ne dit si un `PUT` sur un post **publié** change le
+  lien chez Pinterest. À vérifier sur **une** épingle de test avant St-3 (documentation Zernio,
+  puis essai réel décidé par Will). Conduite : non publiée → supprimer puis recréer ; publiée et
+  lien modifiable → modifier ; publiée et non modifiable → garder, et D11.
+- **Le service de `/image-bank/*` en production**, le **montage en écriture** et la
+  **sauvegarde** du volume : prérequis de S-2.
+- **Cloudflare** : Googlebot-Image et robots d'IA sur `/image-bank/` (§ 4.6).
+- **La garde de dérive des fichiers réels du Studio** n'est pas visible dans le dépôt public :
+  à confirmer auprès de `f4` / `0a` avant la première PR Studio.
+
+## 9. Fiche d'avancement et REPRENDRE
+
+- **Fiche d'avancement** : `docs/plans/avancement-infographies-sur-pages.md`, créée par S-1 et
+  tenue à jour par chaque PR (site et Studio) : une ligne par PR (numéro, état, en ligne oui/non,
+  `x-axion-build-sha`), une ligne par décision D1-D13 (tranchée ou non), une ligne par action
+  de mise en route du § 5.
+- **REPRENDRE** : en tête de cette fiche, un bloc « REPRENDRE ICI » de cinq lignes au plus : la
+  dernière PR fusionnée, la suivante à ouvrir, ce qui bloque, la prochaine action de Will. Toute
+  session qui reprend le chantier lit ce bloc d'abord, et le met à jour en partant.
+
+---
+
+## 10. Manques intégrés (relecture de complétude du 02/12/2026)
+
+| #   | Manque                                                                                     | Où c'est traité                                  |
+| --- | ------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| 1   | Photo de Will autorisée sur le site, jamais dans le dépôt public                           | § 0 (5), § 1 (photo de Will), § 2.4, § 4.1, D3   |
+| 2   | Fonds Unsplash : source, crédit, licence adaptée, jamais CC BY ni Axion-IA détenteur       | § 0 (4), § 2.2, § 2.3, § 4.1, § 4.2, § 4.7, D2   |
+| 3   | Sort des 60 épingles photo `vis_ep` et des 98 images / 55 pages de l'audit                  | § 0 (6), § 8, D10                                |
+| 4   | Stories, carrousels, vidéos (V4) : `type`, bornes par type, table, lien avec les vidéos     | § 0 (10), § 2.2, § 2.3, § 2.8, D12               |
+| 5   | Clé = id du visuel, ancienne clé `ep2-` retirée du site                                    | § 0 (2), § 1 (clé d'épingle), § 2.2, § 2.3, § 4.4 |
+| 6   | Épingles déjà chez Zernio avec l'ancien lien ; lien modifiable ?                           | § 2.2 (`lienZernio`), § 2.6, § 8, D11            |
+| 7   | Tableau des pages complété (hubs, formations/secteurs, par-fonction, sites-web-augmentes, roi, a-propos, equipe/williams) | § 3.2                    |
+| 8   | Lien des 15 épingles hors sujet corrigé avant l'image                                      | § 0 (6), § 5 (mise en route, étape 5), § 8, D11  |
+| 9   | Visibilité Google Images / IA                                                              | § 4.6                                            |
+| 10  | Champs IPTC/XMP réécrits après Sharp                                                       | § 1 (métadonnées), § 4.7                         |
+| 11  | ISR tranché + préchauffage dans le job `warm`                                              | § 2.5, S-5                                       |
+| 12  | Poids JS par route mesuré à la main                                                        | § 3.3, S-3, D7                                   |
+| 13  | Mise en ligne dès que possible ; site par `ec`, Studio par `0a`                            | § 5                                              |
+| 14  | Fichiers réels du Studio hors dépôt ; secret posé hors dépôt                               | § 2.2, § 5, § 8                                  |
+| 15  | Liste partagée des textes interdits ; aucune mention IA ; « AXION IA SAS » sans année      | § 2.7, § 4.1, § 4.7, D13                         |
+| 16  | `sourceType` (chaîne, pas une énumération) ; import sans tâche BullMQ                      | § 1 (`sourceType`, import), § 2.2, § 2.3         |
+| 17  | Rattrapage d'écart, « Tout renvoyer », alerte ; volume seul exemplaire                     | § 2.3, § 2.5, St-3                               |
+| 18  | Relecture concepteur + auditeur Opus pour S-1 et S-2                                       | § 5                                              |
+| 19  | Conflit #2698 sur le sitemap images : fichiers exacts                                      | § 4.2, § 6                                       |
+| 20  | `images-en.xml` inchangé tant que l'anglais est éteint                                     | § 0 (8), § 4.2                                   |
+| 21  | `srcSet` aux vraies largeurs, `height: auto`                                               | § 3.1                                            |
+| 22  | Test du bloc sur une page mince (`/fr/secteurs`)                                           | § 3.1, § 3.2, S-3                                |
+| 23  | `acquireLicensePage` (les CGV ne parlent pas des images) ; `author` relié à `equipe/williams` | § 1 (JSON-LD), § 4.1, D2                      |
+| 24  | Purge des nonces et des fichiers orphelins                                                 | § 2.3, S-2                                       |
+| 25  | Durée de vie du jeton du relais (30 jours → 15 min pour ce flux)                           | § 1 (stockage), § 2.1, § 2.5, St-2               |
+| 26  | Fiche d'avancement et REPRENDRE                                                            | § 9                                              |
