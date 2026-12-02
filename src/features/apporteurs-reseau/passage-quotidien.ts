@@ -113,6 +113,7 @@ import { PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { idsPriseDeContactRebondie } from "./rebonds";
 import { verifierIntegriteContrats } from "./passage-integrite-contrats";
 import { urlDossier } from "./jeton";
+import { rattraperPagesEquipeApporteurs } from "./page-equipe-retrait";
 import { executerResiliationsEchues, renvoyerEmailsEffetManques } from "./resiliation";
 import { alerteSurveillance } from "./surveillance-passages";
 import { signalerErreurReseau } from "./signaler";
@@ -370,6 +371,7 @@ type NomEtape =
   | "controle-registre"
   | "registre-presentations"
   | "emails-effet-resiliation"
+  | "pages-equipe-fin-contrat"
   | "a-verifier-en-retard";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
@@ -422,6 +424,12 @@ async function passer(
     ["resiliations-echues", async () => void (await executerResiliationsEchues(maintenant))],
     // pt 9 : l'e-mail de prise d'effet qui n'est pas parti est renvoyé (idempotent, clé de journal).
     ["emails-effet-resiliation", async () => void (await renvoyerEmailsEffetManques(maintenant))],
+    // Lot 39, PR 5 : rattrapage idempotent des pages « Équipe » (apporteur résilié ou retiré du réseau, laissée par un
+    // ancien worker) + alerte à Will (rien n'est supprimé) quand l'échéance de 30 jours est passée.
+    [
+      "pages-equipe-fin-contrat",
+      async () => void (await rattraperPagesEquipeApporteurs(maintenant)),
+    ],
     // pt 10 : contrat signé par l'apporteur, pas contresigné depuis plus de 2 jours ouvrés.
     ["a-verifier-en-retard", async () => void (await alerterAVerifierEnRetard(maintenant))],
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas
