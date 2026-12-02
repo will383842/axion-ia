@@ -191,6 +191,15 @@ export interface DependancesFileMaj {
   }) => Promise<boolean>;
   /** Pose le marqueur « mis à jour » : l'article ne revient plus dans la file. */
   readonly marquerFait: (articleId: string) => Promise<void>;
+  /**
+   * Garde le texte refusé (avant, après, raison) pour la liste « Refusés à valider ». Facultative ;
+   * un échec ici ne change jamais le résultat de la file.
+   */
+  readonly consignerRefus?: (a: {
+    readonly article: ArticleAMettreAJour;
+    readonly html: string;
+    readonly raison: string;
+  }) => Promise<void>;
 }
 
 export type StatutMajArticle =
@@ -215,6 +224,23 @@ export interface ResultatFileMaj {
   readonly coutUsd: number;
 }
 
+/** `enregistrer` ne dit pas pourquoi : porte qualité, conformité, faits ou verrou. */
+export const RAISON_NON_ENREGISTRE =
+  "Refusé à l'écriture : porte qualité, conformité, vérification des faits ou verrou";
+
+async function consigner(
+  d: DependancesFileMaj,
+  article: ArticleAMettreAJour,
+  html: string,
+  raison: string,
+): Promise<void> {
+  try {
+    await d.consignerRefus?.({ article, html, raison });
+  } catch {
+    // La liste est une aide à la relecture : sa panne ne doit pas faire échouer la file.
+  }
+}
+
 async function traiter(
   d: DependancesFileMaj,
   article: ArticleAMettreAJour,
@@ -233,10 +259,12 @@ async function traiter(
   }
   const problemes = problemesDeContenu(r.html, intention);
   if (problemes.length > 0) {
+    await consigner(d, article, r.html, `Contrôle de contenu : ${problemes.join(" ; ")}`);
     return { statut: "refuse-par-controle", slug: article.slug, problemes, coutUsd: r.coutUsd };
   }
   const doctrine = await d.controlerDoctrine(r.html);
   if (doctrine.length > 0) {
+    await consigner(d, article, r.html, `Contrôle doctrine : ${doctrine.join(" ; ")}`);
     return {
       statut: "refuse-par-doctrine",
       slug: article.slug,
@@ -245,6 +273,7 @@ async function traiter(
     };
   }
   if (!(await d.enregistrer({ article, html: r.html }))) {
+    await consigner(d, article, r.html, RAISON_NON_ENREGISTRE);
     return { statut: "non-enregistre", slug: article.slug, coutUsd: r.coutUsd };
   }
   await d.marquerFait(article.id);
