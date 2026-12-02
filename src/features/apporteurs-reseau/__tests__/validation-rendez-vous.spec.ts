@@ -17,6 +17,7 @@ const { bd, tx } = vi.hoisted(() => {
     rencontres: [] as Ligne[],
     journal: [] as Ligne[],
     annonces: [] as string[],
+    ecartements: [] as Ligne[],
     alertes: [] as Ligne[],
     avenants: [] as Ligne[],
     conflit: false,
@@ -115,6 +116,13 @@ vi.mock("../attribution-annonce", () => ({
   annoncerAttribution: async (id: string) => {
     if (bd.annonces.includes(id)) return false; // « une fois par jobId »
     bd.annonces.push(id);
+    return true;
+  },
+}));
+
+vi.mock("../ecart-annonce", () => ({
+  annoncerPropositionEcarte: async (presentationId: string, motif: string) => {
+    bd.ecartements.push({ presentationId, motif });
     return true;
   },
 }));
@@ -252,6 +260,7 @@ beforeEach(() => {
     "rencontres",
     "journal",
     "annonces",
+    "ecartements",
     "alertes",
     "avenants",
   ] as const)
@@ -435,6 +444,7 @@ describe("validerParRendezVous", () => {
         rendezVousCle: null,
         source: "saisie",
         canal: "annule_par_axion",
+        motif: "Annulé par Axion IA",
         prisAt: PRIS,
         tenuAt: new Date("2026-12-01T10:00:00Z"),
       }),
@@ -456,7 +466,12 @@ describe("validerParRendezVous", () => {
   it("saisie manuelle (téléphone ou sur place) : sans clé de rendez-vous, source « saisie »", async () => {
     entreprise("p1", A1);
     const r = await validerParRendezVous(
-      saisie("p1", { rendezVousCle: null, source: "saisie", prisAt: TENU }),
+      saisie("p1", {
+        rendezVousCle: null,
+        source: "saisie",
+        motif: "Appel saisi à la main",
+        prisAt: TENU,
+      }),
       MAINTENANT,
     );
     expect(r.ok).toBe(true);
@@ -576,6 +591,21 @@ describe("validerParRendezVous", () => {
     );
   });
 
+  it("saisie manuelle sans motif : refus, rien d'écrit", async () => {
+    entreprise("p1", A1);
+    const r = await validerParRendezVous(
+      saisie("p1", { rendezVousCle: null, source: "saisie", canal: "telephone", prisAt: TENU }),
+      MAINTENANT,
+    );
+    expect(r).toEqual({
+      ok: false,
+      message: "Indiquez le motif de cette saisie (en quelques mots).",
+    });
+    expect(bd.presentations.find((p) => p["id"] === "p1")!["statut"]).toBe("reservee");
+    expect(bd.journal).toHaveLength(0);
+    expect(bd.annonces).toHaveLength(0);
+  });
+
   it("interrupteur éteint : rien n'est écrit", async () => {
     vi.stubEnv("APPORTEURS_VALIDATION_RDV", "TRUE");
     entreprise("p1", A1);
@@ -678,7 +708,7 @@ describe("écarter et valider en même temps (retenueAt dans la transaction)", (
     const s = saisie("p1");
     const [v, e] = await Promise.all([
       validerParRendezVous(s, MAINTENANT),
-      ecarterProposition("pr-p1", "admin-1", MAINTENANT),
+      ecarterProposition("pr-p1", "admin-1", "Ce n'est pas lui", MAINTENANT),
     ]);
     expect([v.ok, e.ok].filter(Boolean)).toHaveLength(1);
     const pr = bd.propositions.find((p) => p["id"] === "pr-p1")!;
@@ -688,7 +718,7 @@ describe("écarter et valider en même temps (retenueAt dans la transaction)", (
   it("l'isolation Serializable est demandée (validation et écartement)", async () => {
     entreprise("p1", A1);
     await validerParRendezVous(saisie("p1"), MAINTENANT);
-    await ecarterProposition("pr-p1", "admin-1", MAINTENANT);
+    await ecarterProposition("pr-p1", "admin-1", "Ce n'est pas lui", MAINTENANT);
     expect(bd.optionsTx).toHaveLength(2);
     for (const o of bd.optionsTx) expect(o).toMatchObject({ isolationLevel: "Serializable" });
   });
@@ -770,7 +800,13 @@ describe("premier rendez-vous tenu", () => {
     evenement("ev0", { startTime: new Date("2026-11-08T10:00:00Z") });
     bd.propositions.push({ presentationId: "p1", rendezVousCle: "calendly:ev0", ecarteeAt: null });
     const r = await validerParRendezVous(
-      saisie("p1", { rendezVousCle: null, source: "saisie", canal: "telephone", prisAt: TENU }),
+      saisie("p1", {
+        rendezVousCle: null,
+        source: "saisie",
+        canal: "telephone",
+        motif: "Appel saisi à la main",
+        prisAt: TENU,
+      }),
       MAINTENANT,
     );
     expect(r.ok).toBe(false);
@@ -798,6 +834,7 @@ describe("canal de la saisie manuelle", () => {
         rendezVousCle: null,
         source: "saisie",
         canal: "sur_place",
+        motif: "Rendez-vous sur place",
         prisAt: TENU,
       }),
       MAINTENANT,
@@ -815,6 +852,7 @@ describe("acteur système : le journal n'a que des UUID d'administrateurs", () =
         rendezVousCle: null,
         source: "saisie",
         canal: "annule_par_axion",
+        motif: "Annulé par Axion IA",
         acteurId: "systeme:annulation-axion",
         prisAt: TENU,
       }),
@@ -842,16 +880,49 @@ describe("acteur système : le journal n'a que des UUID d'administrateurs", () =
 describe("ecarterProposition", () => {
   it("écarte sans jamais supprimer, une seule fois", async () => {
     bd.propositions.push({ id: "x", ecarteeAt: null, retenueAt: null });
-    expect((await ecarterProposition("x", "admin-1", MAINTENANT)).ok).toBe(true);
-    expect((await ecarterProposition("x", "admin-1", MAINTENANT)).ok).toBe(false);
+    expect((await ecarterProposition("x", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      true,
+    );
+    expect((await ecarterProposition("x", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      false,
+    );
     expect(bd.propositions).toHaveLength(1);
     expect(bd.propositions[0]).toMatchObject({ ecarteeAt: MAINTENANT, ecarteeParId: "admin-1" });
   });
 
   it("une proposition retenue ne peut plus être écartée", async () => {
     bd.propositions.push({ id: "y", ecarteeAt: null, retenueAt: MAINTENANT });
-    expect((await ecarterProposition("y", "admin-1", MAINTENANT)).ok).toBe(false);
+    expect((await ecarterProposition("y", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      false,
+    );
     expect(bd.propositions[0]!["ecarteeAt"] ?? null).toBeNull();
+  });
+
+  it("refuse un écartement sans motif (rien d'écrit)", async () => {
+    bd.propositions.push({ id: "z", presentationId: "p1", ecarteeAt: null, retenueAt: null });
+    const r = await ecarterProposition("z", "admin-1", "   ");
+    expect(r).toEqual({
+      ok: false,
+      message: "Indiquez le motif de l'écartement (en quelques mots).",
+    });
+    expect(bd.propositions[0]!["ecarteeAt"] ?? null).toBeNull();
+    expect(bd.journal).toHaveLength(0);
+    expect(bd.ecartements).toHaveLength(0);
+  });
+
+  it("avec motif : motif écrit, journal, e-mail enfilé, notification horodatée", async () => {
+    bd.propositions.push({ id: "w", presentationId: "p1", ecarteeAt: null, retenueAt: null });
+    const r = await ecarterProposition("w", "admin-1", "Ce n'est pas lui", MAINTENANT);
+    expect(r).toEqual({ ok: true });
+    expect(bd.propositions[0]).toMatchObject({
+      ecarteeAt: MAINTENANT,
+      ecarteeParId: "admin-1",
+      ecarteeMotif: "Ce n'est pas lui",
+      ecarteeNotifieeAt: MAINTENANT,
+    });
+    expect(bd.journal).toHaveLength(1);
+    expect(bd.journal[0]!["changes"]).toMatchObject({ motif: "Ce n'est pas lui" });
+    expect(bd.ecartements).toEqual([{ presentationId: "p1", motif: "Ce n'est pas lui" }]);
   });
 });
 
@@ -1014,7 +1085,12 @@ describe("revue de sécurité du lot 6", () => {
   it("« Annulé par Axion IA » : réputé tenu, le canal est inscrit au journal", async () => {
     entreprise("p1", A1);
     const r = await validerParRendezVous(
-      saisie("p1", { rendezVousCle: null, source: "saisie", canal: "annule_par_axion" }),
+      saisie("p1", {
+        rendezVousCle: null,
+        source: "saisie",
+        canal: "annule_par_axion",
+        motif: "Annulé par Axion IA",
+      }),
       MAINTENANT,
     );
     expect(r.ok).toBe(true);
@@ -1130,7 +1206,9 @@ describe("journal et messages (tour d'audit)", () => {
 
   it("« Ce n'est pas lui » est inscrit au journal (identifiants seuls)", async () => {
     bd.propositions.push({ id: "pr9", presentationId: "p1", ecarteeAt: null, retenueAt: null });
-    expect((await ecarterProposition("pr9", "admin-1", MAINTENANT)).ok).toBe(true);
+    expect((await ecarterProposition("pr9", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      true,
+    );
     expect(bd.journal).toHaveLength(1);
     expect(bd.journal[0]).toMatchObject({
       adminUserId: "admin-1",

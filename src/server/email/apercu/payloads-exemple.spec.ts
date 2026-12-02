@@ -193,7 +193,9 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // champs sont déclarés dans `payloads-exemple.ts`.
     // RELEVÉ À 97 : `apporteur-avenant` (lot S4 #2512, un fichier, trois gabarits, sans émetteur
     // avant le lot S3). Champs déclarés dans `payloads-exemple.ts`.
-    expect(tous.length).toBe(97);
+    // RELEVÉ À 98 : `apporteur-proposition-ecartee` (apporteurs, lot L4a) : un rendez-vous proposé
+    // a été écarté, le motif est transmis à l'apporteur. Champs tous facultatifs.
+    expect(tous.length).toBe(98);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

@@ -385,6 +385,7 @@ const GABARITS_APRES_SIGNATURE: readonly string[] = [
   "apporteur-file-attente.tsx",
   // Lot S4 #2512 : avenant 2.8 — apporteur SIGNÉ (version 2.6) ; aucun barème ni montant.
   "apporteur-avenant.tsx",
+  "apporteur-proposition-ecartee.tsx", // proposition écartée avec motif : apporteur déjà signé
 ];
 const CITE_UN_MONTANT =
   /commission\s*\(|€|\d\s?%|\}\s?%|COMMISSION_FORMATION|getCommissionById|COMMERCIAL_COMMISSIONS/;
