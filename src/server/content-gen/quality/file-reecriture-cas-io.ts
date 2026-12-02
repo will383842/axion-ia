@@ -27,6 +27,7 @@ import { creerJobPorteur, type JobPorteur } from "../providers/job-porteur";
 import { ecrireCorpsJournalise, type TxJournal } from "../../seo-pilotage/actions/journal";
 import { checkDoctrine } from "./doctrine-check";
 import { TYPE_CAS } from "./controle-cas";
+import { articlesAvecRefus, consignerRefusReecriture } from "./refus-reecriture-io";
 import {
   executerFileReecritureCas,
   reecritureCasActive,
@@ -125,10 +126,12 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
           },
         },
       });
+      // Un refus déjà consigné (à valider, validé, rejeté) : on ne retente plus cet article.
+      const refuses = await articlesAvecRefus("cas");
       const lignes: CasPublie[] = [];
       for (const a of articles) {
         const t = a.translations[0];
-        if (!t) continue;
+        if (!t || refuses.has(a.id)) continue;
         const essais = Number(await redis.get(cleEssais(a.id))) || 0;
         lignes.push({ id: a.id, slug: t.slug, titre: t.title, html: t.body, essais });
       }
@@ -171,6 +174,16 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
         maintenant,
         obtenirPorteur: () => obtenirPorteur(cas.id),
         prefixeCle: "cas-reecriture",
+      }),
+    consignerRefus: async ({ cas, html, raison }) =>
+      consignerRefusReecriture({
+        source: "cas",
+        articleId: cas.id,
+        slug: cas.slug,
+        titre: cas.titre,
+        texteAvant: cas.html,
+        texteApres: html,
+        raison,
       }),
   };
 }
