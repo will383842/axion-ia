@@ -23,15 +23,13 @@ import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
 import {
   creerFicheEtPreparerContratAction,
   ouvrirDossierEtEnvoyerLienAction,
+  type CreerFicheEtPreparerContrat,
   type EtatIssueApporteur,
 } from "@/features/admin-rendezvous/issue-apporteur-actions";
 import {
   apercuContratApporteurAction,
   type ApercuContratApporteur,
 } from "@/features/admin-rendezvous/apercu-contrat-apporteur";
-
-/** Retour de la création de fiche : celui de l'aperçu, plus l'état de la fiche. */
-type RetourCreation = ApercuContratApporteur & { readonly ficheCreee: boolean };
 
 export function BoutonOuvrirDossierContrat({
   calendlyEventId,
@@ -54,7 +52,7 @@ export function BoutonOuvrirDossierContrat({
     setRetour(null);
     lancer(async () => {
       if (creerAvant && !ficheCreee) {
-        const r: RetourCreation = await creerFicheEtPreparerContratAction({ calendlyEventId });
+        const r: CreerFicheEtPreparerContrat = await creerFicheEtPreparerContratAction({ calendlyEventId });
         setFicheCreee(r.ficheCreee);
         setApercu(r);
         return;
