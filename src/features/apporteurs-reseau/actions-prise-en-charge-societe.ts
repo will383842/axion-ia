@@ -10,11 +10,13 @@ import * as Sentry from "@sentry/nextjs";
 import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
+import { fromParisLocalInput } from "@/lib/calendar-grid";
 import { sirenValide } from "@/lib/siret";
 
 import type { EtatAction } from "./actions-presentations";
 import { siretNet } from "./etablissement-presentation";
 import {
+  noterRendezVousAnnulePriseEnCharge,
   noterRendezVousPrisPriseEnCharge,
   noterRendezVousTenuPriseEnCharge,
   prendreEnCharge,
@@ -76,6 +78,8 @@ const MESSAGES_REFUS: Record<string, string> = {
   echue: "Cette prise en charge est échue.",
   deja_tenu: "Le rendez-vous a déjà eu lieu.",
   pris_avant_saisie: "Ce rendez-vous a été pris avant l'enregistrement.",
+  pris_dans_le_futur: "Un rendez-vous pris ne peut pas l'être dans le futur.",
+  modifiee_entre_temps: "La prise en charge a changé entre-temps : rechargez la page.",
   pris_apres_reservation: "Les 60 jours sont passés : le rendez-vous ne peut plus être pris.",
   pas_de_rendez_vous_pris: "Aucun rendez-vous n'a été noté comme pris.",
   pas_encore_tenu: "Le rendez-vous n'a pas encore eu lieu.",
@@ -106,7 +110,10 @@ export async function rendezVousPrisPriseEnChargeAction(
   const g = await gardeRendezVous(fd);
   if ("erreur" in g) return g.erreur;
   try {
-    const r = await noterRendezVousPrisPriseEnCharge(g.id, new Date());
+    const maintenant = new Date();
+    const prisAt = dateSaisie(fd, "prisLe", maintenant);
+    if (!prisAt) return { etat: "erreur", message: "Date de prise du rendez-vous illisible." };
+    const r = await noterRendezVousPrisPriseEnCharge(g.id, prisAt, maintenant);
     if (!r.ok) return { etat: "erreur", message: MESSAGES_REFUS[r.motif] ?? "Refusé." };
     await prisma.activityLog.create({
       data: {
@@ -133,7 +140,9 @@ export async function rendezVousTenuPriseEnChargeAction(
   if ("erreur" in g) return g.erreur;
   try {
     const maintenant = new Date();
-    const r = await noterRendezVousTenuPriseEnCharge(g.id, maintenant, maintenant);
+    const tenuAt = dateSaisie(fd, "tenuLe", maintenant);
+    if (!tenuAt) return { etat: "erreur", message: "Date de tenue du rendez-vous illisible." };
+    const r = await noterRendezVousTenuPriseEnCharge(g.id, tenuAt, maintenant);
     if (!r.ok) return { etat: "erreur", message: MESSAGES_REFUS[r.motif] ?? "Refusé." };
     await prisma.activityLog.create({
       data: {
@@ -147,6 +156,45 @@ export async function rendezVousTenuPriseEnChargeAction(
     return { etat: "ok", message: "Rendez-vous tenu : prise en charge protégée six mois." };
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "prise-en-charge-rdv-tenu" } });
+    return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
+  }
+}
+
+/**
+ * « 2026-11-24T14:30 » (heure de Paris) → instant. Champ vide : `maintenant`. Illisible : `null`.
+ * Les bornes (pas dans le futur, pas avant l'enregistrement, pas après les 60 jours) sont
+ * contrôlées par le module.
+ */
+function dateSaisie(fd: FormData, cle: string, maintenant: Date): Date | null {
+  const brut = texte(fd, cle);
+  if (!brut) return maintenant;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(brut)) return null;
+  const d = fromParisLocalInput(brut);
+  return Number.isFinite(d.getTime()) ? d : null;
+}
+
+/** Le rendez-vous pris a été annulé ou n'a pas eu lieu : la prise en charge redevient ordinaire. */
+export async function rendezVousAnnulePriseEnChargeAction(
+  _prev: EtatAction,
+  fd: FormData,
+): Promise<EtatAction> {
+  const g = await gardeRendezVous(fd);
+  if ("erreur" in g) return g.erreur;
+  try {
+    const r = await noterRendezVousAnnulePriseEnCharge(g.id);
+    if (!r.ok) return { etat: "erreur", message: MESSAGES_REFUS[r.motif] ?? "Refusé." };
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: g.adminId,
+        action: "prise_en_charge_rendez_vous_annule",
+        targetType: "prise_en_charge_societe",
+        targetId: g.id,
+      },
+    });
+    revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
+    return { etat: "ok", message: "Rendez-vous annulé : la prise en charge suit son cours normal." };
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "prise-en-charge-rdv-annule" } });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }

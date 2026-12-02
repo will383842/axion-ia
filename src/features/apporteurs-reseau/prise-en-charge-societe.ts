@@ -161,7 +161,7 @@ async function premierRangInformeSurLePerimetre(
 }
 
 export type MotifRendezVousPriseEnChargeRefuse =
-  "introuvable" | "deja_protegee" | "echue" | MotifRendezVousRefuse;
+  "introuvable" | "deja_protegee" | "echue" | "modifiee_entre_temps" | MotifRendezVousRefuse;
 
 /**
  * Note qu'un rendez-vous a EU LIEU (`tenuAt`) après avoir été PRIS le `prisAt`. Il valide la prise
@@ -190,15 +190,24 @@ export async function noterRendezVousPriseEnCharge(
     maintenant,
   });
   if (!recevable.ok) return recevable;
-  await db.priseEnChargeSociete.updateMany({
+  const r = await db.priseEnChargeSociete.updateMany({
     where: { id, protegeeJusquAt: null, echueAt: null },
     data: { rendezVousAt: tenuAt, protegeeJusquAt: finDeProtectionRendezVous(tenuAt) },
   });
+  // Ligne modifiée entre la lecture et l'écriture (protégée ou échue ailleurs) : rien n'a été écrit.
+  if (r.count !== 1) return { ok: false, motif: "modifiee_entre_temps" };
   return { ok: true };
 }
 
 export type MotifRendezVousPrisRefuse =
-  "introuvable" | "deja_protegee" | "echue" | "deja_tenu" | MotifRendezVousRefuse;
+  | "introuvable"
+  | "deja_protegee"
+  | "echue"
+  | "deja_tenu"
+  | "pris_dans_le_futur"
+  | "modifiee_entre_temps"
+  | "pas_de_rendez_vous_pris"
+  | MotifRendezVousRefuse;
 
 /**
  * Note qu'un rendez-vous vient d'être PRIS (`prisAt`) : il doit l'être pendant les 60 jours
@@ -208,6 +217,7 @@ export type MotifRendezVousPrisRefuse =
 export async function noterRendezVousPrisPriseEnCharge(
   id: string,
   prisAt: Date,
+  maintenant: Date,
   db: DbPriseEnCharge = prisma as unknown as DbPriseEnCharge,
 ): Promise<{ ok: true } | { ok: false; motif: MotifRendezVousPrisRefuse }> {
   const l = await db.priseEnChargeSociete.findUnique({ where: { id } });
@@ -215,14 +225,40 @@ export async function noterRendezVousPrisPriseEnCharge(
   if (l.protegeeJusquAt) return { ok: false, motif: "deja_protegee" };
   if (l.echueAt) return { ok: false, motif: "echue" };
   if (l.rendezVousAt) return { ok: false, motif: "deja_tenu" };
+  if (!(prisAt.getTime() <= maintenant.getTime())) return { ok: false, motif: "pris_dans_le_futur" };
   if (!(prisAt.getTime() >= l.enregistreeAt.getTime()))
     return { ok: false, motif: "pris_avant_saisie" };
   if (!(prisAt.getTime() <= l.reserveeJusquAt.getTime()))
     return { ok: false, motif: "pris_apres_reservation" };
-  await db.priseEnChargeSociete.updateMany({
+  const r = await db.priseEnChargeSociete.updateMany({
     where: { id, protegeeJusquAt: null, echueAt: null, rendezVousAt: null },
     data: { rendezVousPrisAt: prisAt },
   });
+  if (r.count !== 1) return { ok: false, motif: "modifiee_entre_temps" };
+  return { ok: true };
+}
+
+/**
+ * Le rendez-vous pris a été ANNULÉ ou n'a pas eu lieu : la ligne redevient une réservation ordinaire
+ * (`rendezVousPrisAt` remis à null). Sans cela, un rendez-vous pris puis annulé par l'entreprise
+ * garderait la Société sur le SIREN sans fin. Au passage quotidien suivant, la ligne dont les
+ * 60 jours sont écoulés devient échue (30 jours de repos). Refus : ligne absente, déjà protégée,
+ * échue, ou sans rendez-vous pris.
+ */
+export async function noterRendezVousAnnulePriseEnCharge(
+  id: string,
+  db: DbPriseEnCharge = prisma as unknown as DbPriseEnCharge,
+): Promise<{ ok: true } | { ok: false; motif: MotifRendezVousPrisRefuse }> {
+  const l = await db.priseEnChargeSociete.findUnique({ where: { id } });
+  if (!l) return { ok: false, motif: "introuvable" };
+  if (l.protegeeJusquAt) return { ok: false, motif: "deja_protegee" };
+  if (l.echueAt) return { ok: false, motif: "echue" };
+  if (!l.rendezVousPrisAt) return { ok: false, motif: "pas_de_rendez_vous_pris" };
+  const r = await db.priseEnChargeSociete.updateMany({
+    where: { id, protegeeJusquAt: null, echueAt: null, rendezVousPrisAt: { not: null } },
+    data: { rendezVousPrisAt: null },
+  });
+  if (r.count !== 1) return { ok: false, motif: "modifiee_entre_temps" };
   return { ok: true };
 }
 

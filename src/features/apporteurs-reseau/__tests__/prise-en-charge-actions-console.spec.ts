@@ -33,9 +33,11 @@ vi.mock("@/lib/prisma", () => ({
 
 import {
   prendreEnChargeAction,
+  rendezVousAnnulePriseEnChargeAction,
   rendezVousPrisPriseEnChargeAction,
   rendezVousTenuPriseEnChargeAction,
 } from "../actions-prise-en-charge-societe";
+import { passerPrisesEnCharge } from "../prise-en-charge-societe";
 import { finReservation } from "../regle-attribution";
 
 const ADMIN = { user: { id: "ADMIN", role: "admin" } };
@@ -137,5 +139,124 @@ describe("SIRET et SIREN", () => {
     );
     expect(r.etat).toBe("ok");
     expect(etat.prises).toHaveLength(1);
+  });
+});
+
+describe("rendez-vous annulé ou non tenu", () => {
+  const enregistreeAt = D("2026-11-01T10:00:00Z");
+  const ligne = (o: Record<string, unknown> = {}) =>
+    prise({ id: "a", enregistreeAt, reserveeJusquAt: finReservation(enregistreeAt), ...o });
+
+  it("pris, annulé, puis échue au passage quotidien : la Société ne garde pas l'entreprise sans fin", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({ prises: [ligne()] });
+    h.faux = db;
+    vi.setSystemTime(D("2026-11-20T10:00:00Z"));
+    await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: "a" }));
+    // Pris : à l'échéance la ligne n'est PAS échue.
+    const b1 = { erreurs: 0 } as { erreurs: number } & Record<string, number>;
+    await passerPrisesEnCharge(D("2027-01-05T10:00:00Z"), b1, db);
+    expect(etat.prises[0]!.echueAt).toBeNull();
+
+    // L'entreprise annule : un admin remet la ligne à zéro (avant la fin des 60 jours).
+    vi.setSystemTime(D("2026-12-10T10:00:00Z"));
+    const r = await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "a" }));
+    expect(r.etat).toBe("ok");
+    expect(etat.prises[0]!.rendezVousPrisAt).toBeNull();
+    expect(h.journaux.map((j) => j.action)).toContain("prise_en_charge_rendez_vous_annule");
+
+    const b2 = { erreurs: 0 } as { erreurs: number } & Record<string, number>;
+    await passerPrisesEnCharge(D("2027-01-05T10:00:00Z"), b2, db);
+    expect(b2.prisesEnChargeEchues).toBe(1);
+    expect(etat.prises[0]!.echueAt).not.toBeNull();
+  });
+
+  it("annulé après les 60 jours (ligne pas encore passée en échue) : accepté aussi", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [ligne({ rendezVousPrisAt: D("2026-12-20T10:00:00Z") })],
+    });
+    h.faux = db;
+    vi.setSystemTime(D("2027-01-05T10:00:00Z"));
+    expect((await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "a" }))).etat).toBe("ok");
+    expect(etat.prises[0]!.rendezVousPrisAt).toBeNull();
+  });
+
+  it("réservé aux admins ; refusé sans rendez-vous pris, ou si la prise en charge est déjà validée", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [
+        ligne({ rendezVousPrisAt: D("2026-11-20T10:00:00Z") }),
+        ligne({ id: "sans" }),
+        ligne({ id: "validee", protegeeJusquAt: D("2027-06-01T10:00:00Z") }),
+      ],
+    });
+    h.faux = db;
+    vi.setSystemTime(D("2026-12-10T10:00:00Z"));
+    h.session = { user: { id: "u", role: "editor" } };
+    expect((await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "a" }))).etat).toBe("erreur");
+    expect(etat.prises[0]!.rendezVousPrisAt).not.toBeNull();
+    h.session = ADMIN;
+    expect((await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "sans" }))).etat).toBe("erreur");
+    expect((await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "validee" }))).etat).toBe(
+      "erreur",
+    );
+    expect(h.journaux).toHaveLength(0);
+  });
+});
+
+describe("dates saisies et lignes modifiées", () => {
+  const enregistreeAt = D("2026-11-01T10:00:00Z");
+  const ligne = (o: Record<string, unknown> = {}) =>
+    prise({ id: "a", enregistreeAt, reserveeJusquAt: finReservation(enregistreeAt), ...o });
+
+  it("« pris » : la date saisie (heure de Paris) est écrite ; avant l'enregistrement, dans le futur ou après les 60 jours : refus", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({ prises: [ligne()] });
+    h.faux = db;
+    vi.setSystemTime(D("2027-01-05T10:00:00Z"));
+    for (const prisLe of ["2026-10-31T09:00", "2027-01-06T09:00", "2026-12-31T09:00"])
+      expect((await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: "a", prisLe }))).etat).toBe(
+        "erreur",
+      );
+    expect(etat.prises[0]!.rendezVousPrisAt).toBeNull();
+    expect(
+      (await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: "a", prisLe: "2026-11-20T14:30" })))
+        .etat,
+    ).toBe("ok");
+    expect(etat.prises[0]!.rendezVousPrisAt).toEqual(D("2026-11-20T13:30:00Z"));
+    expect(
+      (await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: "a", prisLe: "pas une date" }))).etat,
+    ).toBe("erreur");
+  });
+
+  it("« tenu » : une date dans le futur ou avant la prise est refusée ; sinon elle est écrite", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [ligne({ rendezVousPrisAt: D("2026-11-20T10:00:00Z") })],
+    });
+    h.faux = db;
+    vi.setSystemTime(D("2026-12-15T10:00:00Z"));
+    for (const tenuLe of ["2026-12-16T09:00", "2026-11-19T09:00"])
+      expect((await rendezVousTenuPriseEnChargeAction(INIT, fd({ id: "a", tenuLe }))).etat).toBe(
+        "erreur",
+      );
+    expect(etat.prises[0]!.protegeeJusquAt).toBeNull();
+    expect(
+      (await rendezVousTenuPriseEnChargeAction(INIT, fd({ id: "a", tenuLe: "2026-12-10T10:00" })))
+        .etat,
+    ).toBe("ok");
+    expect(etat.prises[0]!.rendezVousAt).toEqual(D("2026-12-10T09:00:00Z"));
+  });
+
+  it("une écriture qui ne touche aucune ligne (modifiée entre-temps) est refusée, sans trace", async () => {
+    const { db } = creerFauxPrisesEnCharge({
+      prises: [ligne({ rendezVousPrisAt: D("2026-11-20T10:00:00Z") })],
+    });
+    const base = db as unknown as { priseEnChargeSociete: Record<string, unknown> };
+    h.faux = {
+      ...base,
+      priseEnChargeSociete: { ...base.priseEnChargeSociete, updateMany: async () => ({ count: 0 }) },
+    };
+    vi.setSystemTime(D("2026-12-15T10:00:00Z"));
+    expect((await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: "a" }))).etat).toBe("erreur");
+    expect((await rendezVousTenuPriseEnChargeAction(INIT, fd({ id: "a" }))).etat).toBe("erreur");
+    expect((await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "a" }))).etat).toBe("erreur");
+    expect(h.journaux).toHaveLength(0);
   });
 });

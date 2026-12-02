@@ -8,6 +8,7 @@ import { RendezVousPriseEnCharge } from "@/components/admin/apporteurs/entrepris
 import { lireFilesAttente } from "@/features/apporteurs-reseau/file-attente-console";
 import { lirePrisesEnChargeEnCours } from "@/features/apporteurs-reseau/prise-en-charge-societe";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
+import { toParisLocalInput } from "@/lib/calendar-grid";
 import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,8 @@ export default async function FileAttentePage({ params }: PageProps) {
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const maintenant = new Date();
+  // Comme la garde serveur des actions de prise en charge : administrateurs seulement.
+  const estAdmin = acces.role === "admin" || acces.role === "super_admin";
   const [files, prises] = await Promise.all([
     lireFilesAttente(),
     lirePrisesEnChargeEnCours(maintenant),
@@ -31,7 +34,7 @@ export default async function FileAttentePage({ params }: PageProps) {
         title="File d'attente (article 3.5)"
         description="Les déclarations conservées en attente, deux au plus par entreprise. Seul le premier rang reçoit un e-mail, puis dispose de quinze jours."
       />
-      {acces.peutEcrire ? (
+      {estAdmin ? (
         <AdminCard as="section">
           <PriseEnChargeSociete />
         </AdminCard>
@@ -56,10 +59,14 @@ export default async function FileAttentePage({ params }: PageProps) {
                         p.rendezVousPrisAt ? " (rendez-vous pris, à tenir)" : ""
                       }`}
                 {p.motif ? ` — ${p.motif}` : ""}
-                {acces.peutEcrire && !p.reposJusquAt && !p.protegeeJusquAt ? (
+                {estAdmin && !p.reposJusquAt && !p.protegeeJusquAt ? (
                   <>
                     {" "}
-                    <RendezVousPriseEnCharge id={p.id} pris={p.rendezVousPrisAt !== null} />
+                    <RendezVousPriseEnCharge
+                      id={p.id}
+                      pris={p.rendezVousPrisAt !== null}
+                      aujourdhuiLocal={toParisLocalInput(maintenant)}
+                    />
                   </>
                 ) : null}
               </li>
