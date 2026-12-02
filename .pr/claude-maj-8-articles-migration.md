@@ -22,8 +22,9 @@ Les textes actuels ont été lus sur le site en ligne le 2026-12-02 (les 8 pages
 2. Met à jour `article_translations` pour chaque slug en locale fr : `title`, `excerpt`, `meta_title`, `meta_description`, `body`, `body_json = NULL`, `updated_at`.
 3. Recalcule `body_text` depuis le nouveau corps.
 4. Met à jour `articles.updated_at` des 8 articles.
+5. Remet à NULL `articles.faq_json` et `articles.direct_answer` (anciens, obsolètes), recalcule `articles.reading_time`, et détache les `content_citations` des 8 articles (`"articleId" = NULL`, lignes conservées ; leurs identifiants sont sauvegardés).
 
-Rejouable sans effet de bord. Aucune suppression. La locale en et `content_citations` ne sont pas touchées. `rollback.sql` restaure depuis la sauvegarde (la table est conservée).
+Rejouable sans effet de bord. Aucune suppression. La locale en n'est pas touchée. `rollback.sql` restaure textes, FAQ, « En bref », durée de lecture et rattache les citations depuis la sauvegarde (la table est conservée) ; à lancer avec psql ou `prisma db execute` (opérateur `?`).
 
 ## Contrat app/worker
 
