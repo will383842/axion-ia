@@ -273,9 +273,9 @@ export async function preparerDecision(
     const lues = d.pieces.map((p) => ({ type: p.type, statut: p.statut }));
     let alerteKbis: string | undefined;
     if (blocage) {
-      // Seuls « introuvable » et « indisponible » se lèvent, par un Kbis conforme ET la case.
-      // Cessée, SIREN invalide ou celui d'Axion restent refusés quoi qu'il arrive.
-      if (!raison) return { ok: false, message: blocage };
+      // Seul « indisponible » (registre muet) se lève, par un Kbis conforme ET la case.
+      // Introuvable, cessée, SIREN invalide ou celui d'Axion restent refusés : aucun contrat sans SIREN actif.
+      if (raison !== "indisponible") return { ok: false, message: blocage };
       const kbis = blocageKbis({ pieces: lues, registreIndisponible: true });
       if (marqueur && kbis) return { ok: false, message: kbis };
       if (kbis) return { ok: false, message: blocage };

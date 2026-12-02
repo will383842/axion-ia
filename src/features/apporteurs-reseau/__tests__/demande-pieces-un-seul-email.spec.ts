@@ -18,7 +18,8 @@ vi.mock("../apercu-envoi", () => ({
 }));
 vi.mock("../envois", () => ({
   envoyer: (...a: unknown[]) => h.envoyer(...a),
-  avecTexteLibre: (payload: Record<string, unknown>) => payload,
+  avecTexteLibre: (payload: Record<string, unknown>, texte?: string) =>
+    texte === undefined ? payload : { ...payload, texteLibre: texte },
 }));
 vi.mock("../retrait", () => ({ retraitDe: (...a: unknown[]) => h.retrait(...a) }));
 vi.mock("../donnees", () => ({
@@ -138,6 +139,18 @@ describe("une seule demande", () => {
   it("mot personnel transmis", async () => {
     await envoyerDemandePieces(ID, false, "Merci !");
     expect(h.envoyer.mock.calls[0]![0].payload.motPersonnel).toBe("Merci !");
+  });
+});
+
+describe("texte modifiable depuis la fiche", () => {
+  it("le texte réécrit dans l'aperçu est celui qui part", async () => {
+    const texte = "Bonjour Claire, merci de renvoyer une pièce lisible.";
+    const { apercuDemandePieces } = await import("../verification");
+    const ap = await apercuDemandePieces(ID, null, texte);
+    expect(ap.ok).toBe(true);
+    expect(h.envoyer).not.toHaveBeenCalled();
+    await envoyerDemandePieces(ID, false, null, texte);
+    expect(h.envoyer.mock.calls[0]![0].payload.texteLibre).toBe(texte);
   });
 });
 

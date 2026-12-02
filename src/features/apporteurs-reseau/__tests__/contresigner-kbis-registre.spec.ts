@@ -101,25 +101,23 @@ beforeEach(() => {
 });
 
 describe("registre indisponible, aucun Kbis conforme", () => {
-  it.each([["indisponible"], ["introuvable"]])(
-    "%s : contresignature impossible",
-    async (raison) => {
-      h.lireDossier.mockResolvedValue(dossier());
-      h.registre.mockResolvedValue({ ok: false, raison });
-      expect(await apercuDecision(ID, "contresigner", null)).toEqual({
-        ok: false,
-        message: BLOCAGE_KBIS,
-      });
-      expect(
-        await appliquerDecision(ID, "contresigner", null, undefined, { kbisVerifie: true }),
-      ).toEqual({
-        ok: false,
-        message: BLOCAGE_KBIS,
-      });
-      expect(h.appUpdateMany).not.toHaveBeenCalled();
-      expect(h.envoyer).not.toHaveBeenCalled();
-    },
-  );
+  it.each([
+    ["indisponible", BLOCAGE_KBIS],
+    ["introuvable", "introuvable au registre public"],
+  ])("%s : contresignature impossible", async (raison, attendu) => {
+    h.lireDossier.mockResolvedValue(dossier());
+    h.registre.mockResolvedValue({ ok: false, raison });
+    const apercu = await apercuDecision(ID, "contresigner", null);
+    const applique = await appliquerDecision(ID, "contresigner", null, undefined, {
+      kbisVerifie: true,
+    });
+    for (const r of [apercu, applique]) {
+      expect(r).toMatchObject({ ok: false });
+      expect((r as { message: string }).message).toContain(attendu);
+    }
+    expect(h.appUpdateMany).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
 
   it("un Kbis seulement déposé (non jugé) ne suffit pas", async () => {
     h.lireDossier.mockResolvedValue(
@@ -168,10 +166,13 @@ describe("Kbis conforme, registre toujours muet", () => {
     });
   });
 
-  it("registre introuvable : levé de la même façon", async () => {
+  it("introuvable, Kbis conforme et case cochée : refuse", async () => {
     h.registre.mockResolvedValue({ ok: false, raison: "introuvable" });
     const r = await appliquerDecision(ID, "contresigner", null, undefined, { kbisVerifie: true });
-    expect(r).toMatchObject({ ok: true });
+    expect(r).toMatchObject({ ok: false });
+    expect((r as { message: string }).message).toContain("introuvable au registre public");
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(h.appUpdateMany).not.toHaveBeenCalled();
   });
 });
 

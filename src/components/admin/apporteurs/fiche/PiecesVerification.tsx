@@ -175,23 +175,29 @@ function DemandePieces({
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();
   const [dejaLe, setDejaLe] = useState<string | null>(null);
-  const preparer = () =>
+  // Texte principal réécrit (null = texte d'origine) ; appliqué à l'aperçu ET à l'envoi.
+  const [texte, setTexte] = useState<string | null>(null);
+  const actualiser = (t: string | null) =>
     demarrer(async () => {
       setRetour(null);
-      const r = await apercuDemandePiecesAction({ apporteurId });
+      const r = await apercuDemandePiecesAction({ apporteurId, texte: t });
       if (r.ok) {
+        setTexte(t);
         setEmail(r.email);
         setDejaLe(r.dejaEnvoyeLe ?? null);
       } else setRetour(r);
     });
+  const preparer = () => actualiser(null);
   const envoyer = () =>
     demarrer(async () => {
       const r = await envoyerDemandePiecesAction({
         apporteurId,
         confirmerRenvoi: dejaLe !== null,
+        texte,
       });
       if (r.ok) {
         setEmail(null);
+        setTexte(null);
         onReussite(r.message);
       } else setRetour(r);
     });
@@ -237,7 +243,12 @@ function DemandePieces({
               libelleEnvoyer={dejaLe ? `Renvoyer (déjà envoyé le ${dejaLe})` : "Envoyer"}
               occupe={enCours}
               onEnvoyer={envoyer}
-              onAnnuler={() => setEmail(null)}
+              texte={texte}
+              onActualiserTexte={actualiser}
+              onAnnuler={() => {
+                setEmail(null);
+                setTexte(null);
+              }}
             />
           )}
         </>

@@ -108,12 +108,16 @@ export async function jugerPieceAction(input: {
 /** Aperçu de l'e-mail UNIQUE « pièces à renvoyer » (pièces à retransmettre + Kbis éventuel). */
 export async function apercuDemandePiecesAction(input: {
   apporteurId: string;
+  /** Texte principal réécrit (facultatif). Jamais journalisé. */
+  texte?: string | null;
 }): Promise<RetourApercu> {
   const refus = await exigerAdmin();
   if (refus) return { ok: false, message: refus };
   if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  const texte = validerTexteLibre(input.texte);
+  if (!texte.ok) return texte;
   try {
-    return await apercuDemandePieces(input.apporteurId);
+    return await apercuDemandePieces(input.apporteurId, null, texte.texte);
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "apporteurs-pieces", step: "apercu" } });
     return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
@@ -124,12 +128,21 @@ export async function apercuDemandePiecesAction(input: {
 export async function envoyerDemandePiecesAction(input: {
   apporteurId: string;
   confirmerRenvoi?: boolean;
+  /** Texte principal réécrit (facultatif). Jamais journalisé. */
+  texte?: string | null;
 }): Promise<Retour> {
   const refus = await exigerAdmin();
   if (refus) return { ok: false, message: refus };
   if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  const texte = validerTexteLibre(input.texte);
+  if (!texte.ok) return texte;
   try {
-    const r = await envoyerDemandePieces(input.apporteurId, input.confirmerRenvoi === true);
+    const r = await envoyerDemandePieces(
+      input.apporteurId,
+      input.confirmerRenvoi === true,
+      null,
+      texte.texte,
+    );
     rafraichir(input.apporteurId);
     return r;
   } catch (err) {
