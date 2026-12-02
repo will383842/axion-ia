@@ -6,6 +6,8 @@
 // et donne une porte d'entrée « par fonction d'entreprise » complémentaire de
 // l'entrée « par brique techno ».
 
+import { dateRoute } from "@/lib/seo/fraicheur";
+import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -85,8 +87,9 @@ export default async function ImplementationByFunctionPage({ params }: Props) {
     <>
       <JsonLd data={itemListJsonLd} />
 
-      <Container className="border-border border-b py-3">
+      <Container className="border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
+        <DateMiseAJour iso={dateRoute("/implementation/par-fonction")} locale={locale} />
       </Container>
 
       <Section
