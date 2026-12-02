@@ -1,4 +1,4 @@
--- Rollback de 20261202140000_team_members_page_apporteur.
+-- Rollback de 20261202170000_team_members_page_apporteur.
 -- Seulement sur décision du fondateur : ces colonnes portent la preuve de l'accord (date, version) et
 -- l'état de validation des photos. Sauvegarder d'abord (COPY ... TO). Rien n'est supprimé : on met de côté.
 BEGIN;
