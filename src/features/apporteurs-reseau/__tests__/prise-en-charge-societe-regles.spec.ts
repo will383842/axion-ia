@@ -9,10 +9,12 @@ vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 
 import { finDeProtectionRendezVous, finReservation } from "../regle-attribution";
 import {
+  lirePrisesEnChargeEnCours,
   noterRendezVousPriseEnCharge,
   passerPrisesEnCharge,
   prendreEnCharge,
 } from "../prise-en-charge-societe";
+import { finDuNiemeJourParis } from "../regles";
 import { creerFauxPrisesEnCharge, D, prise } from "./prise-en-charge-faux";
 
 const MAINT = D("2026-11-01T10:00:00Z");
@@ -253,5 +255,34 @@ describe("prise-en-charge-societe — rendez-vous pris, pas encore tenu", () => 
     expect(etat.prises.find((l) => l.id === "attend")!.echueAt).toBeNull();
     expect(etat.prises.find((l) => l.id === "sans")!.echueAt).not.toBeNull();
     expect(etat.prises.find((l) => l.id === "pris-hors-fenetre")!.echueAt).not.toBeNull();
+  });
+});
+
+describe("prise-en-charge-societe — verrou par SIREN", () => {
+  it("prendreEnCharge s'exécute dans une transaction qui prend le verrou advisory du SIREN AVANT d'écrire", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge();
+    await prendreEnCharge("123456782", null, "ADMIN", null, MAINT, db);
+    expect(etat.ordre[0]).toBe("transaction");
+    expect(etat.ordre[1]).toMatch(/pg_advisory_xact_lock\(hashtext\(\?\)\):123456782$/);
+    expect(etat.ordre[2]).toBe("create");
+  });
+});
+
+describe("prise-en-charge-societe — lecture console", () => {
+  it("les prises en charge échues encore dans leurs 30 jours de repos restent listées, avec la fin du repos", async () => {
+    const { db } = creerFauxPrisesEnCharge({
+      prises: [
+        prise({ id: "vivante" }),
+        prise({ id: "repos", echueAt: D("2026-12-31T10:00:00Z") }),
+        prise({ id: "repos-fini", echueAt: D("2026-10-01T10:00:00Z") }),
+      ],
+    });
+    const ls = await lirePrisesEnChargeEnCours(D("2027-01-10T10:00:00Z"), db);
+    expect(ls.map((l) => l.id).sort()).toEqual(["repos", "vivante"]);
+    const repos = ls.find((l) => l.id === "repos")!;
+    expect(repos.reposJusquAt?.toISOString()).toBe(
+      finDuNiemeJourParis(D("2026-12-31T10:00:00Z"), 30).toISOString(),
+    );
+    expect(ls.find((l) => l.id === "vivante")!.reposJusquAt).toBeNull();
   });
 });

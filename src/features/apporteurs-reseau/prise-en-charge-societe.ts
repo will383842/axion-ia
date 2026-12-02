@@ -2,9 +2,10 @@
  * Prise en charge d'une entreprise par la Société ou ses préposés (contrat 2.8, art. 3.5).
  *
  * Mêmes bornes qu'un apporteur : 60 jours à compter de l'enregistrement (`finReservation`), puis
- * 6 mois si un rendez-vous PRIS pendant ces 60 jours a EU LIEU (à compter de ce rendez-vous), ou si
- * une commande a été signée pendant ces 60 jours. La prolongation de l'art. 3.4 ne s'applique qu'une
- * fois, dans les mêmes conditions ; aucune reconduction. La Société et l'ensemble de ses préposés
+ * 6 mois si un rendez-vous PRIS pendant ces 60 jours a EU LIEU (à compter de ce rendez-vous).
+ * La validation par une COMMANDE signée pendant les 60 jours n'est PAS encore codée (la colonne
+ * `commandeAt` n'est écrite par rien) : à trancher avec Will avant de l'ajouter. La prolongation
+ * de l'art. 3.4 ne s'applique qu'une fois, dans les mêmes conditions ; aucune reconduction. La Société et l'ensemble de ses préposés
  * comptent pour un seul occupant. La Société ne prend pas en charge une entreprise pendant le délai
  * de quinze jours ouvert à l'apporteur en attente au premier rang.
  *
@@ -20,11 +21,17 @@ import { prisma } from "@/lib/prisma";
 import { perimetreOccupe } from "./occupation";
 import {
   finDeProtectionRendezVous,
+  JOURS_SANS_DECLARATION_APRES_FIN,
   finReservation,
   rendezVousRecevable,
   type MotifRendezVousRefuse,
 } from "./regle-attribution";
-import { ajouterMois, motifDeProlongation, PROLONGATION_MOIS } from "./regles";
+import {
+  ajouterMois,
+  finDuNiemeJourParis,
+  motifDeProlongation,
+  PROLONGATION_MOIS,
+} from "./regles";
 import { tableAbsente } from "./reservation-presentation";
 import { signalerErreurReseau } from "./signaler";
 
@@ -76,9 +83,16 @@ type DbPriseEnCharge = {
   };
 };
 
-/** Le `db` de `prendreEnCharge` : les délégués existants, plus `priseEnChargeSociete`. */
-type DbComplet = Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente"> &
-  DbPriseEnCharge;
+/** Le client d'une transaction : les délégués utiles, et `$executeRaw` pour le verrou. */
+type TxPriseEnCharge = Pick<typeof prisma, "presentationEntreprise" | "declarationEnAttente"> &
+  DbPriseEnCharge & {
+    $executeRaw: (chaines: TemplateStringsArray, ...valeurs: unknown[]) => Promise<number>;
+  };
+
+/** Le `db` de `prendreEnCharge` : une base qui ouvre des transactions interactives. */
+type DbComplet = {
+  $transaction: <T>(fn: (tx: TxPriseEnCharge) => Promise<T>) => Promise<T>;
+};
 
 export type MotifPriseEnChargeRefusee = "occupee" | "fenetre_premier_rang";
 
@@ -100,20 +114,26 @@ export async function prendreEnCharge(
   db: DbComplet = prisma as unknown as DbComplet,
 ): Promise<ResultatPriseEnCharge> {
   const perimetre = { siren, siret, entreprise: siret === null };
-  if (await perimetreOccupe(db, perimetre, maintenant)) return { ok: false, motif: "occupee" };
-  if (await premierRangInformeSurLePerimetre(db, siren, siret, maintenant))
-    return { ok: false, motif: "fenetre_premier_rang" };
-  const l = await db.priseEnChargeSociete.create({
-    data: {
-      siren,
-      siret,
-      enregistreeAt: maintenant,
-      reserveeJusquAt: finReservation(maintenant),
-      parId,
-      motif,
-    },
+  // Verrou advisory par SIREN, tenu jusqu'à la fin de la transaction : deux prises en charge
+  // simultanées du même SIREN ne passent plus toutes deux le contrôle d'occupation (course
+  // lecture-puis-écriture). Le second attend le premier, puis voit sa ligne.
+  return db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${siren}))`;
+    if (await perimetreOccupe(tx, perimetre, maintenant)) return { ok: false, motif: "occupee" };
+    if (await premierRangInformeSurLePerimetre(tx, siren, siret, maintenant))
+      return { ok: false, motif: "fenetre_premier_rang" };
+    const l = await tx.priseEnChargeSociete.create({
+      data: {
+        siren,
+        siret,
+        enregistreeAt: maintenant,
+        reserveeJusquAt: finReservation(maintenant),
+        parId,
+        motif,
+      },
+    });
+    return { ok: true, id: l.id };
   });
-  return { ok: true, id: l.id };
 }
 
 /**
@@ -175,6 +195,54 @@ export async function noterRendezVousPriseEnCharge(
     data: { rendezVousAt: tenuAt, protegeeJusquAt: finDeProtectionRendezVous(tenuAt) },
   });
   return { ok: true };
+}
+
+export type MotifRendezVousPrisRefuse =
+  "introuvable" | "deja_protegee" | "echue" | "deja_tenu" | MotifRendezVousRefuse;
+
+/**
+ * Note qu'un rendez-vous vient d'être PRIS (`prisAt`) : il doit l'être pendant les 60 jours
+ * (bornes incluses). Il suspend l'échéance de la ligne jusqu'à sa tenue (`rendezVousPrisAt`).
+ * Refus : ligne absente, déjà protégée, déjà échue, rendez-vous déjà tenu, ou pris hors des 60 jours.
+ */
+export async function noterRendezVousPrisPriseEnCharge(
+  id: string,
+  prisAt: Date,
+  db: DbPriseEnCharge = prisma as unknown as DbPriseEnCharge,
+): Promise<{ ok: true } | { ok: false; motif: MotifRendezVousPrisRefuse }> {
+  const l = await db.priseEnChargeSociete.findUnique({ where: { id } });
+  if (!l) return { ok: false, motif: "introuvable" };
+  if (l.protegeeJusquAt) return { ok: false, motif: "deja_protegee" };
+  if (l.echueAt) return { ok: false, motif: "echue" };
+  if (l.rendezVousAt) return { ok: false, motif: "deja_tenu" };
+  if (!(prisAt.getTime() >= l.enregistreeAt.getTime()))
+    return { ok: false, motif: "pris_avant_saisie" };
+  if (!(prisAt.getTime() <= l.reserveeJusquAt.getTime()))
+    return { ok: false, motif: "pris_apres_reservation" };
+  await db.priseEnChargeSociete.updateMany({
+    where: { id, protegeeJusquAt: null, echueAt: null, rendezVousAt: null },
+    data: { rendezVousPrisAt: prisAt },
+  });
+  return { ok: true };
+}
+
+/**
+ * Note qu'un rendez-vous PRIS plus tôt (`rendezVousPrisAt`) a EU LIEU (`tenuAt`) : valide la prise
+ * en charge via `noterRendezVousPriseEnCharge`. Sans rendez-vous pris : refus `pas_de_rendez_vous_pris`.
+ */
+export async function noterRendezVousTenuPriseEnCharge(
+  id: string,
+  tenuAt: Date,
+  maintenant: Date,
+  db: DbPriseEnCharge = prisma as unknown as DbPriseEnCharge,
+): Promise<
+  | { ok: true }
+  | { ok: false; motif: MotifRendezVousPriseEnChargeRefuse | "pas_de_rendez_vous_pris" }
+> {
+  const l = await db.priseEnChargeSociete.findUnique({ where: { id } });
+  if (!l) return { ok: false, motif: "introuvable" };
+  if (!l.rendezVousPrisAt) return { ok: false, motif: "pas_de_rendez_vous_pris" };
+  return noterRendezVousPriseEnCharge(id, tenuAt, l.rendezVousPrisAt, maintenant, db);
 }
 
 /** Les faits de la Société qui justifient une prolongation (art. 3.4), injectés par l'appelant. */
@@ -299,23 +367,47 @@ export async function passerPrisesEnCharge(
   }
 }
 
-/** Les prises en charge EN COURS, pour la console : ni échues, ni protection passée. */
+/** Une prise en charge listée en console ; `reposJusquAt` : fin du repos si elle est échue. */
+export type LignePriseEnChargeConsole = LignePriseEnCharge & { reposJusquAt: Date | null };
+
+/**
+ * Les prises en charge EN COURS, pour la console : ni échues, ni protection passée ; plus les
+ * échues encore dans leurs 30 jours de repos (`reposJusquAt`), qui occupent encore l'entreprise.
+ */
 export async function lirePrisesEnChargeEnCours(
   maintenant: Date,
   db: DbPriseEnCharge = prisma as unknown as DbPriseEnCharge,
-): Promise<LignePriseEnCharge[]> {
+): Promise<LignePriseEnChargeConsole[]> {
   const delegate = (db as { priseEnChargeSociete?: DbPriseEnCharge["priseEnChargeSociete"] })
     .priseEnChargeSociete;
   if (!delegate) return [];
+  // Une échue de plus de 32 jours est hors repos quelle que soit la saison : on ne la lit pas.
+  const plancherEchue = new Date(
+    maintenant.getTime() - (JOURS_SANS_DECLARATION_APRES_FIN + 2) * 86_400_000,
+  );
   try {
-    const ls = await delegate.findMany({
+    const ls = (await delegate.findMany({
       where: {
-        echueAt: null,
-        OR: [{ protegeeJusquAt: null }, { protegeeJusquAt: { gte: maintenant } }],
+        OR: [
+          {
+            echueAt: null,
+            OR: [{ protegeeJusquAt: null }, { protegeeJusquAt: { gte: maintenant } }],
+          },
+          { echueAt: { gte: plancherEchue } },
+        ],
       },
       take: 500,
-    });
-    return ls as unknown as LignePriseEnCharge[];
+    })) as unknown as LignePriseEnCharge[];
+    const rendu: LignePriseEnChargeConsole[] = [];
+    for (const l of ls) {
+      if (!l.echueAt) {
+        rendu.push({ ...l, reposJusquAt: null });
+        continue;
+      }
+      const fin = finDuNiemeJourParis(l.echueAt, JOURS_SANS_DECLARATION_APRES_FIN);
+      if (fin.getTime() > maintenant.getTime()) rendu.push({ ...l, reposJusquAt: fin });
+    }
+    return rendu;
   } catch (err) {
     if (tableAbsente(err)) return [];
     throw err;

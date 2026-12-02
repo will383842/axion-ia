@@ -4,6 +4,7 @@
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { PriseEnChargeSociete } from "@/components/admin/apporteurs/entreprises/PriseEnChargeSociete";
+import { RendezVousPriseEnCharge } from "@/components/admin/apporteurs/entreprises/RendezVousPriseEnCharge";
 import { lireFilesAttente } from "@/features/apporteurs-reseau/file-attente-console";
 import { lirePrisesEnChargeEnCours } from "@/features/apporteurs-reseau/prise-en-charge-societe";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
@@ -45,12 +46,22 @@ export default async function FileAttentePage({ params }: PageProps) {
               <li key={p.id}>
                 {p.siret ?? "Toute l'entreprise"} ({p.siren}) — prise en charge le{" "}
                 {heureConsole(p.enregistreeAt)}
-                {p.protegeeJusquAt
-                  ? `, protégée jusqu'au ${heureConsole(p.protegeeJusquAt)}${
-                      p.prolongeeAt ? " (prolongée)" : ""
-                    }`
-                  : `, réservée jusqu'au ${heureConsole(p.reserveeJusquAt)}`}
+                {p.reposJusquAt
+                  ? `, échue : repos jusqu'au ${heureConsole(p.reposJusquAt)}`
+                  : p.protegeeJusquAt
+                    ? `, protégée jusqu'au ${heureConsole(p.protegeeJusquAt)}${
+                        p.prolongeeAt ? " (prolongée)" : ""
+                      }`
+                    : `, réservée jusqu'au ${heureConsole(p.reserveeJusquAt)}${
+                        p.rendezVousPrisAt ? " (rendez-vous pris, à tenir)" : ""
+                      }`}
                 {p.motif ? ` — ${p.motif}` : ""}
+                {acces.peutEcrire && !p.reposJusquAt && !p.protegeeJusquAt ? (
+                  <>
+                    {" "}
+                    <RendezVousPriseEnCharge id={p.id} pris={p.rendezVousPrisAt !== null} />
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>

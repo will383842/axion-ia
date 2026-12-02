@@ -14,7 +14,11 @@ import { sirenValide } from "@/lib/siret";
 
 import type { EtatAction } from "./actions-presentations";
 import { siretNet } from "./etablissement-presentation";
-import { prendreEnCharge } from "./prise-en-charge-societe";
+import {
+  noterRendezVousPrisPriseEnCharge,
+  noterRendezVousTenuPriseEnCharge,
+  prendreEnCharge,
+} from "./prise-en-charge-societe";
 
 const ROLES = new Set(["super_admin", "admin"]);
 
@@ -33,6 +37,8 @@ export async function prendreEnChargeAction(_prev: EtatAction, fd: FormData): Pr
   const siretBrut = texte(fd, "siret");
   const siret = siretNet(siretBrut || null);
   if (siretBrut && !siret) return { etat: "erreur", message: "SIRET invalide (14 chiffres)." };
+  if (siret && siret.slice(0, 9) !== siren)
+    return { etat: "erreur", message: "Le SIRET n'appartient pas à ce SIREN." };
   const motif = texte(fd, "motif").slice(0, 1000) || null;
   try {
     const r = await prendreEnCharge(siren, siret, session.user.id, motif, new Date());
@@ -59,5 +65,88 @@ export async function prendreEnChargeAction(_prev: EtatAction, fd: FormData): Pr
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "prise-en-charge-societe" } });
     return { etat: "erreur", message: "La prise en charge a échoué. Réessayez dans un instant." };
+  }
+}
+
+const IDENTIFIANT = /^[\w-]{1,64}$/;
+
+const MESSAGES_REFUS: Record<string, string> = {
+  introuvable: "Prise en charge introuvable.",
+  deja_protegee: "Cette prise en charge est déjà validée.",
+  echue: "Cette prise en charge est échue.",
+  deja_tenu: "Le rendez-vous a déjà eu lieu.",
+  pris_avant_saisie: "Ce rendez-vous a été pris avant l'enregistrement.",
+  pris_apres_reservation: "Les 60 jours sont passés : le rendez-vous ne peut plus être pris.",
+  pas_de_rendez_vous_pris: "Aucun rendez-vous n'a été noté comme pris.",
+  pas_encore_tenu: "Le rendez-vous n'a pas encore eu lieu.",
+  tenu_avant_prise: "Le rendez-vous est antérieur à sa prise.",
+};
+
+/** Garde commune : session admin et identifiant de prise en charge. */
+async function gardeRendezVous(
+  fd: FormData,
+): Promise<{ erreur: EtatAction } | { adminId: string; id: string }> {
+  const session = await auth();
+  if (!session?.user?.id)
+    return { erreur: { etat: "erreur", message: "Session expirée : reconnectez-vous." } };
+  const role = (session.user as { role?: string }).role ?? "";
+  if (!ROLES.has(role))
+    return { erreur: { etat: "erreur", message: "Réservé aux administrateurs." } };
+  const id = texte(fd, "id");
+  if (!IDENTIFIANT.test(id))
+    return { erreur: { etat: "erreur", message: "Prise en charge invalide." } };
+  return { adminId: session.user.id, id };
+}
+
+/** Le rendez-vous vient d'être PRIS (écrit `rendezVousPrisAt` si on est dans les 60 jours). */
+export async function rendezVousPrisPriseEnChargeAction(
+  _prev: EtatAction,
+  fd: FormData,
+): Promise<EtatAction> {
+  const g = await gardeRendezVous(fd);
+  if ("erreur" in g) return g.erreur;
+  try {
+    const r = await noterRendezVousPrisPriseEnCharge(g.id, new Date());
+    if (!r.ok) return { etat: "erreur", message: MESSAGES_REFUS[r.motif] ?? "Refusé." };
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: g.adminId,
+        action: "prise_en_charge_rendez_vous_pris",
+        targetType: "prise_en_charge_societe",
+        targetId: g.id,
+      },
+    });
+    revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
+    return { etat: "ok", message: "Rendez-vous noté comme pris." };
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "prise-en-charge-rdv-pris" } });
+    return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
+  }
+}
+
+/** Le rendez-vous a EU LIEU : valide la prise en charge (six mois à compter de la tenue). */
+export async function rendezVousTenuPriseEnChargeAction(
+  _prev: EtatAction,
+  fd: FormData,
+): Promise<EtatAction> {
+  const g = await gardeRendezVous(fd);
+  if ("erreur" in g) return g.erreur;
+  try {
+    const maintenant = new Date();
+    const r = await noterRendezVousTenuPriseEnCharge(g.id, maintenant, maintenant);
+    if (!r.ok) return { etat: "erreur", message: MESSAGES_REFUS[r.motif] ?? "Refusé." };
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: g.adminId,
+        action: "prise_en_charge_rendez_vous_tenu",
+        targetType: "prise_en_charge_societe",
+        targetId: g.id,
+      },
+    });
+    revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
+    return { etat: "ok", message: "Rendez-vous tenu : prise en charge protégée six mois." };
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "prise-en-charge-rdv-tenu" } });
+    return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }

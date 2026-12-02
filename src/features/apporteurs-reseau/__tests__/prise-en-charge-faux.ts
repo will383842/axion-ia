@@ -22,7 +22,11 @@ function valeurOk(v: unknown, f: unknown): boolean {
 }
 
 function correspond(l: Ligne, where: Record<string, unknown> = {}): boolean {
-  return Object.entries(where).every(([k, f]) => valeurOk(l[k], f));
+  return Object.entries(where).every(([k, f]) =>
+    k === "OR"
+      ? (f as Array<Record<string, unknown>>).some((w) => correspond(l, w))
+      : valeurOk(l[k], f),
+  );
 }
 
 export function creerFauxPrisesEnCharge(init: { prises?: Ligne[]; file?: Ligne[] } = {}) {
@@ -30,9 +34,12 @@ export function creerFauxPrisesEnCharge(init: { prises?: Ligne[]; file?: Ligne[]
     prises: (init.prises ?? []).map((l) => ({ ...l })),
     file: (init.file ?? []).map((l) => ({ ...l })),
     seq: 0,
+    /** Ordre des gestes : « transaction », « verrou:<siren> », « create ». */
+    ordre: [] as string[],
   };
   const priseEnChargeSociete = {
     create: async (a: { data: Ligne }) => {
+      etat.ordre.push("create");
       const l = {
         id: `PEC${++etat.seq}`,
         creeAt: D("2026-11-01T10:00:00Z"),
@@ -62,10 +69,19 @@ export function creerFauxPrisesEnCharge(init: { prises?: Ligne[]; file?: Ligne[]
     findMany: async (a: { where?: Ligne; select?: Ligne; take?: number }) =>
       etat.file.filter((l) => correspond(l, a.where)),
   };
-  const db = {
+  const db: Record<string, unknown> = {
     priseEnChargeSociete,
     declarationEnAttente,
     presentationEntreprise: { findMany: async () => [] },
+  };
+  // Transaction interactive : le client de la transaction est la même base en mémoire.
+  db.$transaction = async (fn: (tx: unknown) => Promise<unknown>) => {
+    etat.ordre.push("transaction");
+    return fn(db);
+  };
+  db.$executeRaw = async (chaines: TemplateStringsArray, ...valeurs: unknown[]) => {
+    etat.ordre.push(`verrou:${chaines.join("?")}:${valeurs.join(",")}`);
+    return 0;
   };
   return { etat, db: db as never };
 }
