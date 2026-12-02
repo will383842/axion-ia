@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   queryRaw: vi.fn(),
   regFindMany: vi.fn(),
+  regFindUnique: vi.fn(),
   presFindMany: vi.fn(),
   upsert: vi.fn(),
   signaler: vi.fn(),
@@ -15,7 +16,11 @@ const h = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     $queryRaw: h.queryRaw,
-    presentationRegistre: { findMany: h.regFindMany, upsert: h.upsert },
+    presentationRegistre: {
+      findMany: h.regFindMany,
+      findUnique: h.regFindUnique,
+      upsert: h.upsert,
+    },
     presentationEntreprise: { findMany: h.presFindMany },
   },
 }));
@@ -45,6 +50,8 @@ beforeEach(() => {
   vi.resetAllMocks();
   h.queryRaw.mockResolvedValue([]);
   h.regFindMany.mockResolvedValue([]);
+  // Un constat « indisponible » relit la ligne existante avant d'écrire (enregistrerConstat).
+  h.regFindUnique.mockResolvedValue(null);
   h.presFindMany.mockResolvedValue([]);
   h.etabs.mockImplementation(
     async (ids: string[]) => new Map(ids.map((i) => [i, { siret: SIRET }])),
