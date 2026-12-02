@@ -178,6 +178,12 @@ describe("rendez-vous annulé ou non tenu", () => {
     vi.setSystemTime(D("2027-01-05T10:00:00Z"));
     expect((await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "a" }))).etat).toBe("ok");
     expect(etat.prises[0]!.rendezVousPrisAt).toBeNull();
+    // Hors des 60 jours : plus de relance par annulation puis nouvelle prise, même avec une date dans la fenêtre.
+    for (const o of [{}, { prisLe: "2026-12-20T10:00" }])
+      expect((await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: "a", ...o }))).etat).toBe(
+        "erreur",
+      );
+    expect(etat.prises[0]!.rendezVousPrisAt).toBeNull();
   });
 
   it("réservé aux admins ; refusé sans rendez-vous pris, ou si la prise en charge est déjà validée", async () => {
@@ -210,8 +216,8 @@ describe("dates saisies et lignes modifiées", () => {
   it("« pris » : la date saisie (heure de Paris) est écrite ; avant l'enregistrement, dans le futur ou après les 60 jours : refus", async () => {
     const { etat, db } = creerFauxPrisesEnCharge({ prises: [ligne()] });
     h.faux = db;
-    vi.setSystemTime(D("2027-01-05T10:00:00Z"));
-    for (const prisLe of ["2026-10-31T09:00", "2027-01-06T09:00", "2026-12-31T09:00"])
+    vi.setSystemTime(D("2026-12-20T10:00:00Z"));
+    for (const prisLe of ["2026-10-31T09:00", "2026-12-21T09:00", "2026-12-31T09:00"])
       expect((await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: "a", prisLe }))).etat).toBe(
         "erreur",
       );
@@ -257,6 +263,49 @@ describe("dates saisies et lignes modifiées", () => {
     expect((await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: "a" }))).etat).toBe("erreur");
     expect((await rendezVousTenuPriseEnChargeAction(INIT, fd({ id: "a" }))).etat).toBe("erreur");
     expect((await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "a" }))).etat).toBe("erreur");
+    expect(h.journaux).toHaveLength(0);
+  });
+});
+
+describe("dateSaisie et course tenu / annulé", () => {
+  const enregistreeAt = D("2026-11-01T10:00:00Z");
+  const ligne = (o: Record<string, unknown> = {}) =>
+    prise({ id: "a", enregistreeAt, reserveeJusquAt: finReservation(enregistreeAt), ...o });
+
+  it("une date impossible (« 2026-13-45T10:00 ») est refusée comme illisible, rien n'est écrit", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [ligne({ rendezVousPrisAt: D("2026-11-20T10:00:00Z") }), ligne({ id: "b" })],
+    });
+    h.faux = db;
+    vi.setSystemTime(D("2026-12-15T10:00:00Z"));
+    const r1 = await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: "b", prisLe: "2026-13-45T10:00" }));
+    expect(r1).toEqual({ etat: "erreur", message: "Date de prise du rendez-vous illisible." });
+    const r2 = await rendezVousTenuPriseEnChargeAction(INIT, fd({ id: "a", tenuLe: "2026-13-45T10:00" }));
+    expect(r2).toEqual({ etat: "erreur", message: "Date de tenue du rendez-vous illisible." });
+    expect(etat.prises.find((l) => l.id === "b")!.rendezVousPrisAt).toBeNull();
+    expect(etat.prises.find((l) => l.id === "a")!.protegeeJusquAt).toBeNull();
+  });
+
+  it("« tenu » ne valide pas une ligne dont le rendez-vous pris a été annulé entre la lecture et l'écriture", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [ligne({ rendezVousPrisAt: D("2026-11-20T10:00:00Z") })],
+    });
+    const base = db as unknown as { priseEnChargeSociete: Record<string, any> };
+    // L'annulation survient juste après la lecture de « tenu » : la ligne est relue avec son rendez-vous pris.
+    h.faux = {
+      ...base,
+      priseEnChargeSociete: {
+        ...base.priseEnChargeSociete,
+        updateMany: async (a: unknown) => {
+          etat.prises[0]!.rendezVousPrisAt = null;
+          return base.priseEnChargeSociete.updateMany(a);
+        },
+      },
+    };
+    vi.setSystemTime(D("2026-12-15T10:00:00Z"));
+    const r = await rendezVousTenuPriseEnChargeAction(INIT, fd({ id: "a", tenuLe: "2026-12-10T10:00" }));
+    expect(r.etat).toBe("erreur");
+    expect(etat.prises[0]!.protegeeJusquAt).toBeNull();
     expect(h.journaux).toHaveLength(0);
   });
 });

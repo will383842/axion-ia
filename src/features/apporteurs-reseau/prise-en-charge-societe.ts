@@ -177,6 +177,8 @@ export async function noterRendezVousPriseEnCharge(
   prisAt: Date,
   maintenant: Date,
   db: DbPriseEnCharge = prisma as unknown as DbPriseEnCharge,
+  /** Écriture conditionnée au rendez-vous pris lu (course tenu / annulé). */
+  verrouPrisAt = false,
 ): Promise<{ ok: true } | { ok: false; motif: MotifRendezVousPriseEnChargeRefuse }> {
   const l = await db.priseEnChargeSociete.findUnique({ where: { id } });
   if (!l) return { ok: false, motif: "introuvable" };
@@ -191,7 +193,12 @@ export async function noterRendezVousPriseEnCharge(
   });
   if (!recevable.ok) return recevable;
   const r = await db.priseEnChargeSociete.updateMany({
-    where: { id, protegeeJusquAt: null, echueAt: null },
+    where: {
+      id,
+      protegeeJusquAt: null,
+      echueAt: null,
+      ...(verrouPrisAt ? { rendezVousPrisAt: prisAt } : {}),
+    },
     data: { rendezVousAt: tenuAt, protegeeJusquAt: finDeProtectionRendezVous(tenuAt) },
   });
   // Ligne modifiée entre la lecture et l'écriture (protégée ou échue ailleurs) : rien n'a été écrit.
@@ -205,6 +212,7 @@ export type MotifRendezVousPrisRefuse =
   | "echue"
   | "deja_tenu"
   | "pris_dans_le_futur"
+  | "reservation_terminee"
   | "modifiee_entre_temps"
   | "pas_de_rendez_vous_pris"
   | MotifRendezVousRefuse;
@@ -225,6 +233,9 @@ export async function noterRendezVousPrisPriseEnCharge(
   if (l.protegeeJusquAt) return { ok: false, motif: "deja_protegee" };
   if (l.echueAt) return { ok: false, motif: "echue" };
   if (l.rendezVousAt) return { ok: false, motif: "deja_tenu" };
+  // Hors des 60 jours : plus de relance (annulation puis nouvelle prise) pour garder l'entreprise.
+  if (l.reserveeJusquAt.getTime() < maintenant.getTime())
+    return { ok: false, motif: "reservation_terminee" };
   if (!(prisAt.getTime() <= maintenant.getTime())) return { ok: false, motif: "pris_dans_le_futur" };
   if (!(prisAt.getTime() >= l.enregistreeAt.getTime()))
     return { ok: false, motif: "pris_avant_saisie" };
@@ -278,7 +289,7 @@ export async function noterRendezVousTenuPriseEnCharge(
   const l = await db.priseEnChargeSociete.findUnique({ where: { id } });
   if (!l) return { ok: false, motif: "introuvable" };
   if (!l.rendezVousPrisAt) return { ok: false, motif: "pas_de_rendez_vous_pris" };
-  return noterRendezVousPriseEnCharge(id, tenuAt, l.rendezVousPrisAt, maintenant, db);
+  return noterRendezVousPriseEnCharge(id, tenuAt, l.rendezVousPrisAt, maintenant, db, true);
 }
 
 /** Les faits de la Société qui justifient une prolongation (art. 3.4), injectés par l'appelant. */

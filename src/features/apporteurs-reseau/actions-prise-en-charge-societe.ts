@@ -78,6 +78,7 @@ const MESSAGES_REFUS: Record<string, string> = {
   echue: "Cette prise en charge est échue.",
   deja_tenu: "Le rendez-vous a déjà eu lieu.",
   pris_avant_saisie: "Ce rendez-vous a été pris avant l'enregistrement.",
+  reservation_terminee: "Les 60 jours sont passés : un rendez-vous ne peut plus être pris.",
   pris_dans_le_futur: "Un rendez-vous pris ne peut pas l'être dans le futur.",
   modifiee_entre_temps: "La prise en charge a changé entre-temps : rechargez la page.",
   pris_apres_reservation: "Les 60 jours sont passés : le rendez-vous ne peut plus être pris.",
@@ -170,7 +171,7 @@ function dateSaisie(fd: FormData, cle: string, maintenant: Date): Date | null {
   if (!brut) return maintenant;
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(brut)) return null;
   const d = fromParisLocalInput(brut);
-  return Number.isFinite(d.getTime()) ? d : null;
+  return d && Number.isFinite(d.getTime()) ? d : null;
 }
 
 /** Le rendez-vous pris a été annulé ou n'a pas eu lieu : la prise en charge redevient ordinaire. */
