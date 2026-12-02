@@ -12,10 +12,12 @@
 
 import { prisma } from "@/lib/prisma";
 import {
+  lireEntrepriseParSiren,
   lireEtablissementParSiret,
   type ResultatRegistre,
 } from "@/server/registre-entreprises/annuaire";
 
+import { lireEtablissements } from "./etablissement-presentation";
 import { signalerErreurReseau } from "./signaler";
 
 export type EtatRegistre = "active" | "fermee" | "introuvable" | "indisponible";
@@ -133,4 +135,101 @@ export async function lireRegistres(ids: readonly string[]): Promise<Map<string,
     return new Map();
   }
   return out;
+}
+
+/** Plan T2, PR3 : au plus 30 présentations par passage. */
+export const LIMITE_COMPLETION = 30;
+const DELAI_RETENTE_MS = 24 * 3600 * 1000;
+
+/** Table absente côté SQL brut : Prisma le dit P2010 (code Postgres 42P01) ou P2021. */
+const tableAbsenteBrut = (err: unknown): boolean =>
+  tableAbsente(err) ||
+  ((err as { code?: unknown } | null)?.code === "P2010" &&
+    JSON.stringify((err as { meta?: unknown }).meta ?? "").includes("42P01"));
+
+interface ACompleter {
+  id: string;
+  siren: string;
+  /** Date de référence pour « la plus ancienne d'abord ». */
+  depuis: Date;
+}
+
+/**
+ * Complète les présentations ANCIENNES : sans constat du registre, ou dont le constat est `indisponible` depuis plus
+ * de 24 h. La plus ancienne d'abord, 30 au plus. Une erreur sur une ligne ne coupe pas les suivantes.
+ * Rend le nombre de présentations traitées (table absente : 0).
+ */
+export async function completerRegistresManquants(maintenant: Date): Promise<number> {
+  let lignes: ACompleter[];
+  try {
+    const sans = await prisma.$queryRaw<Array<{ id: string; siren: string; cree_at: Date }>>`
+      SELECT p.id, p.siren, p.cree_at
+      FROM presentations_entreprise p
+      LEFT JOIN presentations_registre r ON r.presentation_id = p.id
+      WHERE r.presentation_id IS NULL
+      ORDER BY p.cree_at ASC
+      LIMIT ${LIMITE_COMPLETION}`;
+    const anciens = await prisma.presentationRegistre.findMany({
+      where: {
+        etat: "indisponible",
+        controleAt: { lt: new Date(maintenant.getTime() - DELAI_RETENTE_MS) },
+      },
+      orderBy: { controleAt: "asc" },
+      take: LIMITE_COMPLETION,
+      select: { presentationId: true, controleAt: true },
+    });
+    const sirens = anciens.length
+      ? await prisma.presentationEntreprise.findMany({
+          where: { id: { in: anciens.map((a) => a.presentationId) } },
+          select: { id: true, siren: true },
+        })
+      : [];
+    const sirenDe = new Map(sirens.map((x) => [x.id, x.siren] as const));
+    lignes = sans.map((l) => ({ id: l.id, siren: l.siren, depuis: new Date(l.cree_at) }));
+    for (const a of anciens) {
+      const siren = sirenDe.get(a.presentationId);
+      if (siren) lignes.push({ id: a.presentationId, siren, depuis: a.controleAt });
+    }
+    lignes.sort((a, b) => a.depuis.getTime() - b.depuis.getTime());
+    lignes = lignes.slice(0, LIMITE_COMPLETION);
+  } catch (err) {
+    if (tableAbsenteBrut(err)) return 0;
+    signalerErreurReseau(
+      "registre-presentation:completion-lecture",
+      new Error(`échec de lecture${codeDe(err)}`),
+    );
+    return 0;
+  }
+  if (lignes.length === 0) return 0;
+
+  let etablissements: Awaited<ReturnType<typeof lireEtablissements>>;
+  try {
+    etablissements = await lireEtablissements(lignes.map((l) => l.id));
+  } catch (err) {
+    signalerErreurReseau(
+      "registre-presentation:completion-siret",
+      new Error(`échec de lecture${codeDe(err)}`),
+    );
+    return 0;
+  }
+
+  let traitees = 0;
+  for (const l of lignes) {
+    try {
+      const siret = etablissements.get(l.id)?.siret ?? null;
+      const constat = siret
+        ? await constaterRegistre(siret)
+        : await constaterRegistre(l.siren, lireEntrepriseParSiren);
+      // Lu par SIREN, un « introuvable » porte le SIREN (9 chiffres) : pas de SIRET à noter.
+      if (constat.siret && constat.siret.length !== 14) constat.siret = null;
+      await enregistrerConstat(l.id, constat, maintenant);
+      traitees += 1;
+    } catch (err) {
+      signalerErreurReseau(
+        `registre-presentation:completion presentation=${l.id}`,
+        new Error(`échec${codeDe(err)}`),
+      );
+    }
+  }
+  return traitees;
 }
