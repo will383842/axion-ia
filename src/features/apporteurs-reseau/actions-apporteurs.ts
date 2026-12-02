@@ -21,6 +21,8 @@ import { prisma } from "@/lib/prisma";
 import {
   apercuDecision,
   appliquerDecision,
+  apercuDemandePieces,
+  envoyerDemandePieces,
   etatDuDossier,
   envoyerLien,
   jugerPiece,
@@ -96,8 +98,44 @@ export async function jugerPieceAction(input: {
   rafraichir(input.apporteurId);
   return {
     ok: true,
-    message: input.verdict === "conforme" ? "Pièce conforme." : "Pièce à retransmettre.",
+    message:
+      input.verdict === "conforme"
+        ? "Pièce conforme."
+        : "Pièce à retransmettre. Rien n'est encore parti : envoyez la demande ci-dessous.",
   };
+}
+
+/** Aperçu de l'e-mail UNIQUE « pièces à renvoyer » (pièces à retransmettre + Kbis éventuel). */
+export async function apercuDemandePiecesAction(input: {
+  apporteurId: string;
+}): Promise<RetourApercu> {
+  const refus = await exigerAdmin();
+  if (refus) return { ok: false, message: refus };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  try {
+    return await apercuDemandePieces(input.apporteurId);
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "apporteurs-pieces", step: "apercu" } });
+    return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
+  }
+}
+
+/** Envoi au clic « Envoyer », après l'aperçu. Jamais d'envoi sans cette action. */
+export async function envoyerDemandePiecesAction(input: {
+  apporteurId: string;
+  confirmerRenvoi?: boolean;
+}): Promise<Retour> {
+  const refus = await exigerAdmin();
+  if (refus) return { ok: false, message: refus };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  try {
+    const r = await envoyerDemandePieces(input.apporteurId, input.confirmerRenvoi === true);
+    rafraichir(input.apporteurId);
+    return r;
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "apporteurs-pieces", step: "envoi" } });
+    return { ok: false, message: "La demande n'a pas pu être envoyée." };
+  }
 }
 
 export async function apercuDecisionAction(input: {

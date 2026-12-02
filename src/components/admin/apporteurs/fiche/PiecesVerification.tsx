@@ -5,14 +5,19 @@
 
 import { useState, useTransition } from "react";
 
-import { jugerPieceAction } from "@/features/apporteurs-reseau/actions-apporteurs";
+import {
+  apercuDemandePiecesAction,
+  envoyerDemandePiecesAction,
+  jugerPieceAction,
+} from "@/features/apporteurs-reseau/actions-apporteurs";
 import {
   LIBELLE_PIECE,
   MOTIFS_A_RETRANSMETTRE,
   type TypePiece,
 } from "@/features/apporteurs-reseau/regles-dossier";
 
-import { MessageRetour } from "./ApercuEmail";
+import { ApercuEmail, MessageRetour, type EmailApercu } from "./ApercuEmail";
+import { useSignalerReussite } from "./BlocDecision";
 
 export interface PieceAffichee {
   id: string;
@@ -126,6 +131,12 @@ function LignePiece({
                 </option>
               ))}
             </select>
+            {piece.type === "rib" && motif === "mauvais_nom" ? (
+              <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                Un RIB au mauvais nom se corrige par « À compléter » : il n&apos;est pas redemandé
+                ici.
+              </span>
+            ) : null}
             <button
               type="button"
               className="admin-button-secondary"
@@ -142,16 +153,113 @@ function LignePiece({
   );
 }
 
+/** Ce que la fiche sait de la demande de pièces : la liste, et ce qui est déjà parti. */
+export interface DemandePiecesAffichee {
+  /** Lignes de l'e-mail unique (pièces à retransmettre + Kbis si le registre est muet). */
+  lignes: string[];
+  /** Dernier envoi lu au journal des e-mails : « Demande envoyée le … » ou « Échec ». */
+  suivi: { etat: "envoyee" | "echec"; le: string } | null;
+  /** La MÊME liste est déjà partie : un nouvel envoi demande confirmation. */
+  dejaEnvoyee: boolean;
+}
+
+function DemandePieces({
+  apporteurId,
+  demande,
+}: {
+  apporteurId: string;
+  demande: DemandePiecesAffichee;
+}) {
+  const onReussite = useSignalerReussite();
+  const [email, setEmail] = useState<EmailApercu | null>(null);
+  const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
+  const [enCours, demarrer] = useTransition();
+  const [dejaLe, setDejaLe] = useState<string | null>(null);
+  const preparer = () =>
+    demarrer(async () => {
+      setRetour(null);
+      const r = await apercuDemandePiecesAction({ apporteurId });
+      if (r.ok) {
+        setEmail(r.email);
+        setDejaLe(r.dejaEnvoyeLe ?? null);
+      } else setRetour(r);
+    });
+  const envoyer = () =>
+    demarrer(async () => {
+      const r = await envoyerDemandePiecesAction({
+        apporteurId,
+        confirmerRenvoi: dejaLe !== null,
+      });
+      if (r.ok) {
+        setEmail(null);
+        onReussite(r.message);
+      } else setRetour(r);
+    });
+  return (
+    <section
+      aria-label="Demander les pièces à l'apporteur"
+      className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
+    >
+      <h3 className="font-semibold">Demander les pièces à l&apos;apporteur</h3>
+      {demande.lignes.length === 0 ? (
+        <p className="text-[color:var(--color-admin-fg-muted)]">
+          Aucune pièce à demander pour l&apos;instant.
+        </p>
+      ) : (
+        <>
+          <ul className="list-disc pl-[var(--space-admin-4)]">
+            {demande.lignes.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+          {demande.suivi ? (
+            <p
+              className={
+                demande.suivi.etat === "echec"
+                  ? "font-semibold text-[color:var(--color-admin-destructive-fg)]"
+                  : "text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]"
+              }
+            >
+              {demande.suivi.etat === "echec"
+                ? "Échec : réessayer."
+                : `Demande envoyée le ${demande.suivi.le}.`}
+            </p>
+          ) : null}
+          {!email ? (
+            <div>
+              <button type="button" className="admin-button" disabled={enCours} onClick={preparer}>
+                Demander les pièces
+              </button>
+            </div>
+          ) : (
+            <ApercuEmail
+              email={email}
+              libelleEnvoyer={dejaLe ? `Renvoyer (déjà envoyé le ${dejaLe})` : "Envoyer"}
+              occupe={enCours}
+              onEnvoyer={envoyer}
+              onAnnuler={() => setEmail(null)}
+            />
+          )}
+        </>
+      )}
+      <MessageRetour retour={retour} />
+    </section>
+  );
+}
+
 export function PiecesVerification({
   apporteurId,
   pieces,
   modifiable,
+  demande,
 }: {
   apporteurId: string;
   pieces: PieceAffichee[];
   modifiable: boolean;
+  /** Dossier « à vérifier » seulement : bloc « Demander les pièces à l'apporteur ». */
+  demande?: DemandePiecesAffichee | undefined;
 }) {
-  if (pieces.length === 0) {
+  if (pieces.length === 0 && !demande) {
     return (
       <p className="text-[color:var(--color-admin-fg-muted)]">
         Aucune pièce déposée pour l&apos;instant.
@@ -159,10 +267,13 @@ export function PiecesVerification({
     );
   }
   return (
-    <ul className="flex flex-col gap-[var(--space-admin-2)]">
-      {pieces.map((p) => (
-        <LignePiece key={p.id} apporteurId={apporteurId} piece={p} modifiable={modifiable} />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-[var(--space-admin-3)]">
+      <ul className="flex flex-col gap-[var(--space-admin-2)]">
+        {pieces.map((p) => (
+          <LignePiece key={p.id} apporteurId={apporteurId} piece={p} modifiable={modifiable} />
+        ))}
+      </ul>
+      {demande ? <DemandePieces apporteurId={apporteurId} demande={demande} /> : null}
+    </div>
   );
 }

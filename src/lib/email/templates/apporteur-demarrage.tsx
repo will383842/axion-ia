@@ -101,6 +101,8 @@ interface Payload {
   dossierUrl?: string;
   /** « À compléter » : les pièces à retransmettre, déjà formulées (« RIB : illisible »). */
   piecesARetransmettre?: string[];
+  /** Lignes de la demande de pièces (gabarit « pièces à renvoyer »). */
+  piecesARenvoyer?: string[];
   /** Vigilance : `premiere` (approche de 5 000 €) ou `renouvellement` (6 mois). */
   variante?: string;
   /**
@@ -317,6 +319,16 @@ export const COPY_DEMARRAGE = {
     suite:
       "Votre lien personnel ouvre de nouveau votre dossier : corrigez ce qui est indiqué, puis signez à nouveau votre contrat.",
     cta: "Reprendre mon dossier",
+  },
+  piecesARenvoyer: {
+    subject: "Votre dossier : des pièces à nous renvoyer",
+    title: "Il nous manque des pièces",
+    preview: "Quelques documents à déposer pour que nous puissions contresigner votre contrat.",
+    intro: "Merci pour votre contrat signé. Avant de le contresigner, il nous manque :",
+    note: "Notre message :",
+    suite:
+      "Votre lien personnel ouvre votre dossier : déposez simplement les documents indiqués, sans rien resigner.",
+    cta: "Déposer mes documents",
   },
   refuse: {
     subject: "Votre dossier d'apporteur d'affaires",
@@ -924,6 +936,62 @@ export function ApporteurDossierACompleterEmail({ locale, payload }: Props) {
   );
 }
 
+// ── Pièces à renvoyer (dossier signé, en attente de vérification) ────────
+
+export const apporteurPiecesARenvoyerSubject = (_locale: Locale): string =>
+  COPY_DEMARRAGE.piecesARenvoyer.subject;
+
+export function ApporteurPiecesARenvoyerEmail({ locale, payload }: Props) {
+  const p = payload as Payload;
+  const t = COPY_DEMARRAGE.piecesARenvoyer;
+  const url = texteOuNull(p.dossierUrl);
+  const pieces = Array.isArray(p.piecesARenvoyer)
+    ? p.piecesARenvoyer.filter((x): x is string => typeof x === "string" && x.trim() !== "")
+    : [];
+  const libres = paragraphesLibres(p.texteLibre);
+  return (
+    <EmailLayout
+      famille="B"
+      preview={t.preview}
+      title={t.title}
+      locale={locale === "fr" ? "fr" : "en"}
+      sansReseauxSociaux
+      signature="fondateur-court"
+      {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
+    >
+      {libres ? (
+        <>
+          <Text style={emailStyles.paragraphStyle}>{bonjour(prenomDe(p))}</Text>
+          <TexteLibre paragraphes={libres} />
+          {/* Les pièces demandées restent listées sous le texte réécrit. */}
+          {pieces.map((x) => (
+            <Text key={x} style={puce}>
+              • {x}
+            </Text>
+          ))}
+        </>
+      ) : (
+        <>
+          {/* Salutation et information sur la MÊME ligne (résumés de la boîte de réception). */}
+          <Text style={emailStyles.paragraphStyle}>{`${bonjour(prenomDe(p))} ${t.intro}`}</Text>
+          {pieces.map((x) => (
+            <Text key={x} style={puce}>
+              • {x}
+            </Text>
+          ))}
+          {texteOuNull(p.motPersonnel) ? (
+            <>
+              <Text style={intertitre}>{t.note}</Text>
+              <MotPersonnel p={p} />
+            </>
+          ) : null}
+          <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
+        </>
+      )}
+    </EmailLayout>
+  );
+}
+
 // ── Refus ────────────────────────────────────────────────────────────────
 
 export const apporteurDossierRefuseSubject = (_locale: Locale): string =>
@@ -1389,6 +1457,7 @@ export function ApporteurDossierAVerifierEmail({ locale, payload }: Props) {
 export const GABARITS_TEXTE_MODIFIABLE = [
   "apporteur-dossier-lien",
   "apporteur-dossier-a-completer",
+  "apporteur-pieces-a-renvoyer",
   "apporteur-dossier-refuse",
   "apporteur-contrat-signe",
   "apporteur-presentation-recue",
@@ -1425,6 +1494,11 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
     case "apporteur-dossier-a-completer": {
       // Les pièces à retransmettre restent listées par le gabarit, sous ce texte.
       const t = COPY_DEMARRAGE.aCompleter;
+      return avecMot([t.intro, mot ? `${t.note} ${mot}` : null, t.suite]);
+    }
+    case "apporteur-pieces-a-renvoyer": {
+      // Les pièces demandées restent listées par le gabarit, sous ce texte.
+      const t = COPY_DEMARRAGE.piecesARenvoyer;
       return avecMot([t.intro, mot ? `${t.note} ${mot}` : null, t.suite]);
     }
     case "apporteur-dossier-refuse": {

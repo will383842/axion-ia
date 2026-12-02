@@ -214,6 +214,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   ),
   "apporteur-dossier-lien": "Apporteur : lien de son dossier en ligne",
   "apporteur-dossier-a-completer": "Apporteur : dossier à compléter",
+  "apporteur-pieces-a-renvoyer": "Apporteur : pièces à renvoyer",
   "apporteur-dossier-refuse": "Apporteur : dossier non retenu",
   "apporteur-dossier-a-verifier": "Alerte interne : dossier apporteur à vérifier",
   "apporteur-dossier-recu": "Apporteur : dossier bien reçu (à sa signature)",

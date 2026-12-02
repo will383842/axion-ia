@@ -531,6 +531,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont le dossier est incomplet",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-pieces-a-renvoyer": {
+    categorie: "recrutement",
+    quand:
+      "Bouton « Envoyer » du bloc « Demander les pièces à l'apporteur » de la fiche, après aperçu : pièces à retransmettre et, si le registre est indisponible, extrait Kbis",
+    destinataire: "l'apporteur dont le dossier signé attend des pièces",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-dossier-refuse": {
     categorie: "recrutement",
     quand: "Bouton « Non, définitif » de la vérification d'un dossier signé",
