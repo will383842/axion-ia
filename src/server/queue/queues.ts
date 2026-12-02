@@ -89,6 +89,7 @@ import type {
   DocumentsAutoJobType,
 } from "./workers/qualiopi-documents-worker";
 import type { FileReecritureCasJobData } from "@/server/content-gen/quality/file-reecriture-cas-worker";
+import type { FileMajArticlesJobData } from "@/server/content-gen/quality/file-maj-articles-worker";
 
 const connection = getBullConnection();
 
@@ -388,6 +389,26 @@ export const casReecritureQueue: Queue<FileReecritureCasJobData> | null = connec
 
 /** 9 h 37 à PARIS : après l'ingestion SEO (06 h 37) et le suivi éditorial (08 h 17). */
 export const PATTERN_REECRITURE_CAS = "37 9 * * *";
+
+/**
+ * Mise à jour ciblée d'articles publiés — file `maj-articles`, une tâche par jour. Cron posé
+ * TOUJOURS ; l'interrupteur `MAJ_ARTICLES_ACTIVE` est lu par le worker (éteint : aucun accès
+ * base, Redis ou Claude). Rythme et quota vivent dans le module pur `file-maj-articles.ts`.
+ */
+export const majArticlesQueue: Queue<FileMajArticlesJobData> | null = connection
+  ? new Queue<FileMajArticlesJobData>("maj-articles", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 50 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/** 10 h 07 à PARIS : après la réécriture des cas (09 h 37), pour ne pas se chevaucher. */
+export const PATTERN_MAJ_ARTICLES = "7 10 * * *";
 
 /**
  * Analyse hebdomadaire de la chaîne éditoriale (C15) — file `chaine-analyse`, une tâche par
@@ -1957,6 +1978,53 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         repeat: { pattern: PATTERN_REECRITURE_CAS, tz: FUSEAU_SEO_PILOTAGE },
         jobId: "cas-reecriture-quotidienne-cron",
+      },
+    );
+  }
+
+  // ── Mise à jour ciblée d'articles publiés — une tâche par jour, 10 h 07 Paris. Drapeau
+  // `MAJ_ARTICLES_ACTIVE` lu par le worker (éteint : rien n'est lu).
+  if (majArticlesQueue) {
+    for (const existing of await majArticlesQueue.getRepeatableJobs()) {
+      await majArticlesQueue.removeRepeatableByKey(existing.key);
+    }
+    // Un seul instant pour les deux ajouts ci-dessous : le tick du cron et la date UTC
+    // qui sert de clé d'idempotence à l'amorçage ne peuvent pas tomber de part et
+    // d'autre de minuit.
+    const maintenant = new Date();
+    const tick = maintenant.toISOString();
+    await majArticlesQueue.add(
+      "maj-articles-quotidienne",
+      { tick },
+      {
+        repeat: { pattern: PATTERN_MAJ_ARTICLES, tz: FUSEAU_SEO_PILOTAGE },
+        jobId: "maj-articles-quotidienne-cron",
+      },
+    );
+
+    // ── Amorçage : un premier passage TOUT DE SUITE après la mise en ligne, sans attendre
+    // le cron de 10 h 07. Sans lui, un déploiement à 11 h laisse la file muette jusqu'au
+    // lendemain matin — une journée entière d'attente pour le correctif qu'on vient de
+    // mettre en ligne.
+    //
+    // Le jobId porte la DATE UTC du jour, et c'est lui seul qui rend l'ajout idempotent :
+    // BullMQ ignore un `add` dont le jobId existe déjà (en attente, actif, ou terminé tant
+    // qu'il n'a pas été purgé — `removeOnComplete.count` le garde). Plusieurs redémarrages
+    // le même jour donnent donc le MÊME identifiant, donc UN seul passage. Le lendemain la
+    // date change : nouvel amorçage, un par jour au plus.
+    //
+    // Ce passage ne coûte rien tant que `MAJ_ARTICLES_ACTIVE` n'est pas exactement "true" :
+    // le worker sort avant toute lecture base, Redis ou Claude (cf. `runMajArticlesJob`).
+    // Le rythme, le quota et le plafond ne bougent pas — c'est le même passage que le cron,
+    // simplement plus tôt.
+    await majArticlesQueue.add(
+      "maj-articles-amorcage",
+      { tick },
+      {
+        jobId: `maj-articles-amorcage-${tick.slice(0, 10)}`,
+        attempts: 1,
+        removeOnComplete: { count: 50 },
+        removeOnFail: { count: 100 },
       },
     );
   }
