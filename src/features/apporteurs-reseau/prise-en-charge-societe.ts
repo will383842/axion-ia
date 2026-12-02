@@ -388,7 +388,14 @@ export async function passerPrisesEnCharge(
   try {
     aTerme = await delegate.findMany({
       where: { protegeeJusquAt: { lt: maintenant }, termineeAt: null },
-      select: { id: true, siren: true, siret: true, protegeeJusquAt: true, prolongeeAt: true },
+      select: {
+        id: true,
+        siren: true,
+        siret: true,
+        enregistreeAt: true,
+        protegeeJusquAt: true,
+        prolongeeAt: true,
+      },
       take: 2000,
     });
   } catch (err) {
@@ -402,35 +409,47 @@ export async function passerPrisesEnCharge(
       const faits = deja
         ? { devisEnCours: false, dernierEchangeAt: null, financementEnCours: false }
         : await lireFaits(l.siren as string, terme);
-      // Jamais de double occupation : si un apporteur retient désormais le périmètre, la
-      // protection de la Société n'est pas prolongée (elle se termine).
       const siret = (l.siret as string | null | undefined) ?? null;
-      const prise = await perimetreOccupeParPresentation(
-        db as unknown as Parameters<typeof perimetreOccupeParPresentation>[0],
-        { siren: l.siren as string, siret, entreprise: siret === null },
-        maintenant,
+      const siren = l.siren as string;
+      // Jamais de double occupation : si un apporteur retient désormais le périmètre, la protection
+      // de la Société n'est pas prolongée (elle se termine). La lecture de l'occupation et l'écriture
+      // se font sous le MÊME verrou advisory par SIREN que `prendreEnCharge` et la saisie, en
+      // Serializable : une saisie concurrente ne peut plus s'intercaler entre les deux.
+      const issue = await avecRelanceSerialisation(() =>
+        (db as unknown as DbComplet).$transaction(async (tx) => {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+          const prise = await perimetreOccupeParPresentation(
+            tx as unknown as Parameters<typeof perimetreOccupeParPresentation>[0],
+            { siren, siret, entreprise: siret === null },
+            maintenant,
+            // Art. 3.5 : une déclaration postérieure à la prise en charge ne peut pas la déloger.
+            { recuesAvant: l.enregistreeAt as Date },
+          );
+          const motif = prise ? null : motifDeProlongation({ deja, ...faits, terme });
+          if (motif) {
+            const r = await tx.priseEnChargeSociete.updateMany({
+              where: { id: l.id as string, protegeeJusquAt: terme, prolongeeAt: null },
+              data: {
+                protegeeJusquAt: ajouterMois(terme, PROLONGATION_MOIS),
+                prolongeeAt: maintenant,
+              },
+            });
+            return r.count === 1 ? ("prolongee" as const) : ("rien" as const);
+          }
+          // Aucune prolongation (fait absent, ou déjà prolongée une fois) : la protection est
+          // terminée. On la marque pour ne JAMAIS la réévaluer — un fait qui survient plus tard ne
+          // doit pas la prolonger en retard (art. 3.4 : la prolongation se décide au terme, une fois).
+          const r = await tx.priseEnChargeSociete.updateMany({
+            where: { id: l.id as string, protegeeJusquAt: terme, termineeAt: null },
+            data: { termineeAt: maintenant },
+          });
+          return r.count === 1 ? ("terminee" as const) : ("rien" as const);
+        }, OPTIONS_SERIALIZABLE),
       );
-      const motif = prise ? null : motifDeProlongation({ deja, ...faits, terme });
-      if (motif) {
-        const r = await delegate.updateMany({
-          where: { id: l.id as string, protegeeJusquAt: terme, prolongeeAt: null },
-          data: {
-            protegeeJusquAt: ajouterMois(terme, PROLONGATION_MOIS),
-            prolongeeAt: maintenant,
-          },
-        });
-        if (r.count === 1)
-          bilan.prisesEnChargeProlongees = (bilan.prisesEnChargeProlongees ?? 0) + 1;
-      } else {
-        // Aucune prolongation (fait absent, ou déjà prolongée une fois) : la protection est
-        // terminée. On la marque pour ne JAMAIS la réévaluer — un fait qui survient plus tard ne
-        // doit pas la prolonger en retard (art. 3.4 : la prolongation se décide au terme, une fois).
-        const r = await delegate.updateMany({
-          where: { id: l.id as string, protegeeJusquAt: terme, termineeAt: null },
-          data: { termineeAt: maintenant },
-        });
-        if (r.count === 1) bilan.prisesEnChargeTerminees = (bilan.prisesEnChargeTerminees ?? 0) + 1;
-      }
+      if (issue === "prolongee")
+        bilan.prisesEnChargeProlongees = (bilan.prisesEnChargeProlongees ?? 0) + 1;
+      else if (issue === "terminee")
+        bilan.prisesEnChargeTerminees = (bilan.prisesEnChargeTerminees ?? 0) + 1;
     } catch (err) {
       bilan.erreurs += 1;
       signalerErreurReseau("prise en charge : prolongation", err);

@@ -15,6 +15,7 @@ import { sirenValide } from "@/lib/siret";
 
 import type { EtatAction } from "./actions-presentations";
 import { siretNet } from "./etablissement-presentation";
+import { ConflitSerialisationError, MESSAGE_CONFLIT_SERIALISATION } from "./serialisation";
 import {
   noterRendezVousAnnulePriseEnCharge,
   noterRendezVousPrisPriseEnCharge,
@@ -71,6 +72,8 @@ export async function prendreEnChargeAction(_prev: EtatAction, fd: FormData): Pr
     }
     return { etat: "ok", message: "Entreprise prise en charge par Axion IA pour 60 jours." };
   } catch (err) {
+    if (err instanceof ConflitSerialisationError)
+      return { etat: "erreur", message: MESSAGE_CONFLIT_SERIALISATION };
     Sentry.captureException(err, { tags: { action: "prise-en-charge-societe" } });
     return { etat: "erreur", message: "La prise en charge a échoué. Réessayez dans un instant." };
   }

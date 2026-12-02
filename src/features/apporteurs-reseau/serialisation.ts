@@ -20,8 +20,13 @@ export class ConflitSerialisationError extends Error {
 }
 
 export function estConflitSerialisation(err: unknown): boolean {
-  return (err as { code?: unknown } | null)?.code === "P2034";
+  const e = err as { code?: unknown; meta?: { code?: unknown } } | null;
+  if (e?.code === "P2034") return true;
+  // Requête brute : Prisma enveloppe l'échec Postgres 40001 (serialization_failure) dans P2010.
+  return e?.code === "P2010" && String(e.meta?.code) === "40001";
 }
+
+const attente = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
  * Exécute `executer` ; sur P2034, la rejoue jusqu'à `essais` fois au total, puis lève
@@ -37,6 +42,8 @@ export async function avecRelanceSerialisation<T>(
     } catch (err) {
       if (!estConflitSerialisation(err)) throw err;
       if (i >= essais) throw new ConflitSerialisationError();
+      // Petite attente aléatoire (20-100 ms) : deux perdants ne se heurtent pas de nouveau en même temps.
+      await attente(20 + Math.floor(Math.random() * 81));
     }
   }
 }
