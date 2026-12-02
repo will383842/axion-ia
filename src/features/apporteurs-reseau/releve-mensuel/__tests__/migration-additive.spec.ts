@@ -82,6 +82,7 @@ describe("la migration du relevé mensuel est additive", () => {
             "_maj_8_articles_2027",
             "_dette_null_8_articles_2027",
             "_team_members_page_apporteur",
+            "_g9_3_galerie_doublons_renommages",
             "_contenu_rendez_vous_origines",
             "_porte_qualite_content_intentions",
             "_pilotage_seo_geo_panel",
