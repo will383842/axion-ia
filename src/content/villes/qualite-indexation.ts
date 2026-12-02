@@ -68,17 +68,10 @@ export const SEUILS_QUALITE = {
  */
 export const VILLES_INDEXEES_SANS_FICHE: ReadonlyArray<string> = [
   "saint-denis",
-  "boulogne-billancourt",
-  "montreuil",
-  "argenteuil",
   "annecy",
   "nimes",
-  "perpignan",
   "le-mans",
-  "mulhouse",
-  "nancy",
   "amiens",
-  "besancon",
   "orleans",
 ];
 
