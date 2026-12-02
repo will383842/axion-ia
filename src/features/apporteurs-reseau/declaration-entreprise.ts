@@ -34,7 +34,6 @@ import { alerterEntreprisePresentee } from "./alerte-telegram";
 import { etatPourApporteur, validerDeclaration, type EtatDeclaration } from "./declaration-regles";
 import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
-import { priseEnChargeSocieteOccupe } from "./occupation";
 import { creerPresentation, nomComplet, presentationOccupe } from "./presentations";
 import { versReservationProvisoire } from "./regle-attribution";
 import { lireReservations } from "./reservation-presentation";
@@ -154,17 +153,8 @@ export async function declarerEntreprise(
     return { ok: false, message: MESSAGE_DEJA };
   }
 
-  // G (art. 3.5) : la Société ne laisse jamais un apporteur déclarer une entreprise qu'elle a
-  // prise en charge (mêmes bornes qu'un apporteur). Message neutre : l'occupant n'est jamais révélé.
-  if (
-    await priseEnChargeSocieteOccupe(
-      { siren: d.siret.slice(0, 9), siret: d.siret, entreprise: false },
-      maintenant,
-    )
-  ) {
-    return { ok: false, message: MESSAGE_NEUTRE };
-  }
-
+  // Art. 3.5 : l'effet est le même quel que soit l'occupant. La déclaration est enregistrée ; la
+  // console répond « Pas disponible » et la met en file (`refusBienRecu`). Aucun indice sur l'occupant.
   const r = await creerPresentation(
     {
       apporteurId,

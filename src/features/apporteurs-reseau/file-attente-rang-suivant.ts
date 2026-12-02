@@ -11,9 +11,22 @@
  * ⚠️ Atteint par le WORKER : aucun `server-only`.
  */
 
+import { prisma as prismaGlobal } from "@/lib/prisma";
 import type { prisma } from "@/lib/prisma";
 
-type Db = Pick<typeof prisma, "declarationEnAttente" | "presentationEntreprise">;
+import { tableAbsente } from "./reservation-presentation";
+
+type Db = Pick<typeof prisma, "declarationEnAttente" | "presentationEntreprise"> & {
+  priseEnChargeSociete?: unknown;
+};
+
+type DelegueSociete = {
+  findMany: (a: {
+    where: Record<string, unknown>;
+    select: Record<string, unknown>;
+    take: number;
+  }) => Promise<unknown[]>;
+};
 
 /**
  * Un rang déjà écarté (`effacee`, `redeclaree`) sur ce périmètre l'a été à une fin d'occupation : le
@@ -48,5 +61,26 @@ export async function avoirEuUneFinDOccupationDepuisLEcartement(
     select: { id: true },
     take: 1,
   });
-  return occupation.length > 0;
+  if (occupation.length > 0) return true;
+  // Art. 3.5, l. 214 : une prise en charge de la Société née depuis l'écartement compte aussi (comme
+  // `perimetreOccupe`). Délégué absent ou table absente : aucune. Même périmètre que la clé de file.
+  const delegue = (db.priseEnChargeSociete ??
+    (prismaGlobal as unknown as Db).priseEnChargeSociete ??
+    null) as DelegueSociete | null;
+  if (!delegue) return false;
+  try {
+    const prises = await delegue.findMany({
+      where: {
+        siren: l.siren,
+        ...(l.siret === null ? {} : { OR: [{ siret: l.siret }, { siret: null }] }),
+        enregistreeAt: { gte: dernier },
+      },
+      select: { id: true },
+      take: 1,
+    });
+    return prises.length > 0;
+  } catch (err) {
+    if (tableAbsente(err)) return false;
+    throw err;
+  }
 }

@@ -60,7 +60,7 @@ import { annoncerAttribution } from "./attribution-annonce";
 import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
 import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-suivant";
 import { ordreDeFile } from "./file-attente-regles";
-import { lireAutresOccupants, priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
+import { lireAutresOccupants, priseEnChargeSocieteOccupe } from "./occupation";
 
 // ── Signalements avant de répondre ───────────────────────────────────────
 
@@ -375,16 +375,6 @@ export async function creerPresentation(
       message:
         "Cet établissement est fermé au registre public : vérifiez le SIRET de l'établissement actuel",
     };
-  // G (art. 3.5) : la Société ne laisse jamais un apporteur saisir une entreprise qu'elle a prise
-  // en charge. Le formulaire de l'apporteur (`declarerEntreprise`) traduit ce refus en message
-  // neutre ; la console, elle, peut nommer l'occupant.
-  if (await priseEnChargeSocieteOccupe({ siren, siret, entreprise: entiere }, maintenant)) {
-    return {
-      ok: false,
-      message:
-        "Cette entreprise est déjà prise en charge par la Société : elle n'est pas disponible.",
-    };
-  }
   let denomination = s.denomination.trim();
   if (!denomination) denomination = nomRegistre;
   if (!denomination)
@@ -401,17 +391,9 @@ export async function creerPresentation(
   );
   const cree = await prisma.$transaction(async (tx) => {
     // Même verrou advisory par SIREN que `prendreEnCharge` : une prise en charge de la Société et
-    // une saisie d'apporteur sur le même SIREN passent l'une après l'autre, jamais ensemble. Le
-    // contrôle d'occupation est refait APRÈS le verrou (celui d'au-dessus a pu être dépassé).
+    // une saisie d'apporteur sur le même SIREN passent l'une après l'autre, jamais ensemble. Art. 3.5 : une prise en charge
+    // de la Société ne refuse plus la saisie, la file d'attente la prend.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
-    if (
-      await priseEnChargeSocieteOccupe(
-        { siren, siret, entreprise: entiere },
-        maintenant,
-        tx as unknown as DbSociete,
-      )
-    )
-      return null;
     const c = await tx.presentationEntreprise.create({
       data: {
         apporteurId: s.apporteurId,
@@ -438,12 +420,6 @@ export async function creerPresentation(
     if (regle === "rendez_vous") await enregistrerReservation(c.id, finReservation(recueAt), tx);
     return c;
   });
-  if (!cree)
-    return {
-      ok: false,
-      message:
-        "Cette entreprise est déjà prise en charge par la Société : elle n'est pas disponible.",
-    };
   // Ne lève jamais : la présentation est déjà écrite.
   await enregistrerConstat(cree.id, constat, maintenant);
   return { ok: true, id: cree.id, ville: constat.ville, etatRegistre: constat.etat };
