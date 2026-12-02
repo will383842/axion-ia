@@ -384,6 +384,12 @@ export async function creerPresentation(
     recueAt,
   );
   const cree = await prisma.$transaction(async (tx) => {
+    // Même verrou advisory par SIREN que `prendreEnCharge` : une prise en charge de la Société et
+    // une saisie d'apporteur sur le même SIREN passent l'une après l'autre, jamais ensemble. Le
+    // contrôle d'occupation est refait APRÈS le verrou (celui d'au-dessus a pu être dépassé).
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${siren}))`;
+    if (await priseEnChargeSocieteOccupe({ siren, siret, entreprise: entiere }, maintenant))
+      return null;
     const c = await tx.presentationEntreprise.create({
       data: {
         apporteurId: s.apporteurId,
@@ -410,6 +416,11 @@ export async function creerPresentation(
     if (regle === "rendez_vous") await enregistrerReservation(c.id, finReservation(recueAt), tx);
     return c;
   });
+  if (!cree)
+    return {
+      ok: false,
+      message: "Cette entreprise est déjà prise en charge par la Société : elle n'est pas disponible.",
+    };
   return { ok: true, id: cree.id };
 }
 

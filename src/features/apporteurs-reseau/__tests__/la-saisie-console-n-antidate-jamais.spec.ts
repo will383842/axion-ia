@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   apporteur: vi.fn(),
   siennes: vi.fn(),
   priseEnChargeSocieteOccupe: vi.fn(),
+  ordre: [] as string[],
 }));
 // Contrat 2.6 : présentations existantes d'avant la 2.6 (toute l'entreprise) ; écriture du SIRET simulée.
 vi.mock("../etablissement-presentation", async (orig) => {
@@ -45,7 +46,18 @@ vi.mock("@/lib/prisma", () => ({
     presentationReservation: { findMany: async () => [], create: vi.fn() },
     apporteurAvenant: { findFirst: async () => null },
     $transaction: async (f: (t: unknown) => unknown) =>
-      f({ presentationEntreprise: { create: (...a: unknown[]) => h.create(...a) } }),
+      f({
+        $executeRaw: async (chaines: TemplateStringsArray, ...valeurs: unknown[]) => {
+          h.ordre.push(`verrou:${chaines.join("?")}:${valeurs.join(",")}`);
+          return 0;
+        },
+        presentationEntreprise: {
+          create: (...a: unknown[]) => {
+            h.ordre.push("create");
+            return h.create(...a);
+          },
+        },
+      }),
   },
 }));
 
@@ -66,6 +78,7 @@ const SAISIE = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.ordre.length = 0;
   h.apporteur.mockResolvedValue({ statut: "signe" });
   h.create.mockResolvedValue({ id: "p1" });
   h.siennes.mockResolvedValue([]);
@@ -125,6 +138,21 @@ describe("saisie console — doublon (même contrôle que le formulaire)", () =>
 
   it("une entreprise prise en charge par la Société : refusée, rien créé", async () => {
     h.priseEnChargeSocieteOccupe.mockResolvedValue(true);
+    const r = await creerPresentation({ ...SAISIE } as never, MAINTENANT);
+    expect(r.ok).toBe(false);
+    expect(h.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("saisie console — verrou par SIREN (même verrou que la prise en charge Société)", () => {
+  it("🔴 la création prend pg_advisory_xact_lock(hashtext(siren)) AVANT d'écrire", async () => {
+    await creerPresentation({ ...SAISIE } as never, MAINTENANT);
+    expect(h.ordre[0]).toMatch(/pg_advisory_xact_lock\(hashtext\(\?\)\):732829320$/);
+    expect(h.ordre[1]).toBe("create");
+  });
+
+  it("🔴 prise en charge Société enregistrée entre le contrôle et le verrou : refusée, rien créé", async () => {
+    h.priseEnChargeSocieteOccupe.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     const r = await creerPresentation({ ...SAISIE } as never, MAINTENANT);
     expect(r.ok).toBe(false);
     expect(h.create).not.toHaveBeenCalled();
