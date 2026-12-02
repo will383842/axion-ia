@@ -18,11 +18,11 @@ describe(NOM, () => {
     expect(r.subject).toBe("Votre page : une autre photo, s'il vous plaît");
     expect(t).toContain("Claire");
     expect(t).not.toContain("Martin");
-    expect(t).toContain("Ce qu'il faut revoir : La photo est nette et bien éclairée.");
+    expect(t).toContain("Ce que la photo doit respecter : La photo est nette et bien éclairée.");
     expect(t).toContain("Votre page est gardée");
   });
   it("sans motif, l'e-mail part quand même (sans phrase de motif)", async () => {
     const r = await renderEmailTemplate(NOM as never, "fr", { prenom: "Claire" });
-    expect(r.text).not.toContain("Ce qu'il faut revoir");
+    expect(r.text).not.toContain("Ce que la photo doit respecter");
   });
 });

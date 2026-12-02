@@ -283,7 +283,9 @@ export async function deposerPhotoCollaborateur(
     await Promise.all(cheminsNeufs.map(supprimerFichier));
     throw e;
   }
-  await purgerFichiers(avant);
+  // Fiche liée à un apporteur : l'original privé est gardé (aucune suppression de données de personnes) ;
+  // seules les variantes publiques de l'ancienne photo sont retirées.
+  await purgerFichiers(avant.apporteurReseauId ? { ...avant, photoStoragePath: null } : avant);
   revalider(avant.slug);
   return { ok: true, slug: avant.slug };
 }

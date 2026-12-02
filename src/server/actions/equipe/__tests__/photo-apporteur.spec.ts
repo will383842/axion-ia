@@ -9,7 +9,6 @@ const m = vi.hoisted(() => ({
   tm: { findUnique: vi.fn(), updateMany: vi.fn() },
   ev: { create: vi.fn() },
   ap: { findUnique: vi.fn() },
-  retirer: vi.fn(),
   envoyer: vi.fn(),
 }));
 
@@ -19,7 +18,7 @@ vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => (typeof v === "string" ? v.replace(/^enc:/, "") : v),
 }));
-vi.mock("@/server/equipe/photo-collaborateur", () => ({ retirerPhotoCollaborateur: m.retirer }));
+vi.mock("@/server/equipe/photo-collaborateur", () => ({ retirerPhotoCollaborateur: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/envois", () => ({ envoyerPhotoARefaire: m.envoyer }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
@@ -55,7 +54,6 @@ beforeEach(() => {
   m.tm.findUnique.mockResolvedValue(fiche());
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.ev.create.mockResolvedValue({});
-  m.retirer.mockResolvedValue({ ok: true, slug: "claire-69" });
   m.ap.findUnique.mockResolvedValue({ email: "enc:claire@exemple.test" });
   m.envoyer.mockResolvedValue("envoye");
 });
@@ -91,7 +89,6 @@ describe("seule une fiche d'apporteur avec une vraie photo passe par ici", () =>
     expect((await validerPhoto(ID)).ok).toBe(false);
     expect((await photoARefaire(ID, "nette")).ok).toBe(false);
     expect(m.tm.updateMany).not.toHaveBeenCalled();
-    expect(m.retirer).not.toHaveBeenCalled();
   });
   it("refuse un identifiant qui n'est pas un UUID, sans lire la base", async () => {
     expect((await validerPhoto("1; DROP")).ok).toBe(false);
@@ -121,20 +118,34 @@ describe("Photo validée", () => {
 });
 
 describe("Photo à refaire", () => {
-  it("refuse un motif hors de la liste fermée, sans rien retirer", async () => {
+  it("refuse un motif hors de la liste fermée, sans rien écrire", async () => {
     for (const motif of ["", "n'importe quoi", undefined, 3]) {
       expect((await photoARefaire(ID, motif)).ok).toBe(false);
     }
-    expect(m.retirer).not.toHaveBeenCalled();
     expect(m.envoyer).not.toHaveBeenCalled();
   });
 
-  it("retire la photo, garde la fiche, journalise le motif et écrit à l'apporteur avec la phrase du motif", async () => {
+  it("garde la fiche et les fichiers, journalise le motif et écrit à l'apporteur avec la phrase du motif", async () => {
     const r = await photoARefaire(ID, "sans_lunettes_de_soleil");
     expect(r).toEqual({ ok: true, courriel: "envoye" });
-    expect(m.retirer).toHaveBeenCalledWith({ memberId: ID, acteur: "admin-1" });
     const data = m.tm.updateMany.mock.calls[0]![0].data;
-    expect(data).toEqual({ photoEtat: "a_refaire", photoRefusMotif: "sans_lunettes_de_soleil" });
+    expect(data).toEqual({
+      photoEtat: "a_refaire",
+      photoRefusMotif: "sans_lunettes_de_soleil",
+      photoValideeAt: null,
+      photoValideeParAdminId: null,
+    });
+    // ni fichiers ni consentement touchés
+    expect(data).not.toHaveProperty("photoConsentAt");
+    expect(data).not.toHaveProperty("photoConsentVersion");
+    expect(data).not.toHaveProperty("photoStoragePath");
+    expect(data).not.toHaveProperty("photoUrl256");
+    expect(m.tm.updateMany.mock.calls[0]![0].where).toEqual({
+      id: ID,
+      photoUrl256: fiche().photoUrl256,
+      erasureRequestedAt: null,
+    });
+    expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
     const ev = m.ev.create.mock.calls[0]![0].data;
     expect(ev.action).toBe("photo_a_refaire");
     expect(ev.details).toEqual({ motif: "sans_lunettes_de_soleil" });
@@ -159,9 +170,18 @@ describe("Photo à refaire", () => {
     expect(await photoARefaire(ID, "nette")).toEqual({ ok: true, courriel: "non-envoye" });
   });
 
-  it("le retrait de la photo échoue : aucun motif posé, aucun e-mail", async () => {
-    m.retirer.mockResolvedValue({ ok: false, erreur: "La fiche a changé" });
+  it("photo remplacée entre-temps : rien n'est écrit, aucun e-mail", async () => {
+    m.tm.updateMany.mockResolvedValue({ count: 0 });
     expect((await photoARefaire(ID, "nette")).ok).toBe(false);
+    expect(m.ev.create).not.toHaveBeenCalled();
+    expect(m.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("fiche publiée : refusée avec un message clair, rien n'est écrit", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ status: "publie" }));
+    const r = await photoARefaire(ID, "nette");
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).toContain("publiée");
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.envoyer).not.toHaveBeenCalled();
   });
