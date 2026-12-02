@@ -33,7 +33,8 @@ describe("migration des annulations de rendez-vous", () => {
         !d.endsWith("_apporteurs_presentation_registre") &&
         !d.endsWith("_maj_8_articles_2027") &&
         !d.endsWith("_dette_null_8_articles_2027") &&
-        !d.endsWith("_team_members_page_apporteur"),
+        !d.endsWith("_team_members_page_apporteur") &&
+        !d.endsWith("_g9_3_galerie_doublons_renommages"),
     );
     // Les migrations d'autres chantiers, posées après, sont admises : liste fermée.
     const fautives = autres.filter(

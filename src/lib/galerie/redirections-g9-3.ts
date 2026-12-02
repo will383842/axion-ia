@@ -110,8 +110,39 @@ export const REDIRECTIONS_DOUBLONS: Readonly<Record<string, string>> = {
     "axion-ia-proposition-showroom-mur-services-formations-audit-photo",
 };
 
-// Renommages de slug (12 lignes) : remplis par PR-2 (données). Vide en PR-1.
-export const RENOMMAGES_SLUG: Readonly<Record<string, string>> = {};
+// Renommages de slug (12 lignes, renommages-g9-3.tsv : ancien slug -> nouveau slug).
+// Appliqués en base par la migration g9_3_galerie_doublons_renommages (PR-2a).
+export const RENOMMAGES_SLUG: Readonly<Record<string, string>> = {
+  "axion-ia-audit-ia-restitution-equipe-plan-transformation-digitale-carre":
+    "axion-ia-formation-ia-1-journee-gains-mesurables-carre",
+  "axion-ia-cas-concret-approvisionnements-fournisseurs-ia-zero-rupture-carre":
+    "axion-ia-cas-concret-chatbot-service-client-24h-carre",
+  "axion-ia-cas-concret-emails-inbox-zero-tri-automatique-priorites-ia-carre":
+    "axion-ia-cas-concret-leads-reponse-4-minutes-conversion-carre",
+  "axion-ia-cas-concret-recrutement-cv-tri-automatique-candidats-ia-carre":
+    "axion-ia-cas-concret-tresorerie-previsionnelle-automatique-carre",
+  "axion-ia-cas-concret-traitement-reclamations-clients-ia-rapid-resolution-carre":
+    "axion-ia-cas-concret-saisie-commandes-unique-zero-erreur-carre",
+  "axion-ia-cas-concret-veille-concurrentielle-ia-signaux-marche-carre":
+    "axion-ia-cas-concret-score-sante-client-alerte-retention-carre",
+  "axion-ia-cas-concret-pipeline-commercial-leads-qualifies-crm-ia-carre":
+    "axion-ia-cas-concret-appel-offres-2h-au-lieu-2-semaines-carre",
+  "axion-ia-cas-concret-facturation-automatique-zero-saisie-manuelle-carre":
+    "axion-ia-cas-concret-emails-80-pourcent-traites-auto-carre",
+  "axion-ia-cas-concret-reporting-performance-hebdomadaire-automatique-carre":
+    "axion-ia-cas-concret-contenu-1-idee-5-posts-carre",
+  "axion-ia-cas-concret-support-client-reponses-automatiques-ia-carre":
+    "axion-ia-cas-concret-80-pourcent-flux-sans-intervention-carre",
+  "axion-ia-cas-concret-onboarding-rh-collaborateur-parcours-automatise-carre":
+    "axion-ia-cas-concret-rapport-hebdomadaire-automatique-carre",
+  "axion-ia-cas-concret-gestion-stocks-prevision-commandes-automatiques-carre":
+    "axion-ia-cas-concret-classement-automatique-documents-carre",
+};
+
+/** Carte inverse (nouveau slug -> ancien slug), construite par code : sert de filet de lecture. */
+export const SLUG_HISTORIQUE: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(RENOMMAGES_SLUG).map(([ancien, nouveau]) => [nouveau, ancien]),
+);
 
 /** Slug cible (fiche juste) si `slug` est un doublon ou un ancien slug, sinon null. */
 export function cibleSlugGalerie(slug: string): string | null {
