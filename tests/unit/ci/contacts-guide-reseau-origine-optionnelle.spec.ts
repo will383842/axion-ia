@@ -72,6 +72,7 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "20261128202000_apporteurs_challenges_primes",
       "20261128213000_apporteurs_file_attente",
       "20261202090000_apporteurs_presentation_registre",
+      "20261202120000_maj_8_articles_2027",
     ]);
     expect(dossiers.indexOf(NOM)).toBeGreaterThan(
       dossiers.indexOf("20261108140000_contacts_guide_reseau"),
