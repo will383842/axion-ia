@@ -1,0 +1,146 @@
+/**
+ * Lot 39, PR 1 — la page de l'apporteur dans l'équipe du site : TEXTES et RÈGLES PURES.
+ *
+ * Aucun écran, aucune base, aucune migration : ce module ne fait que dire, en un seul endroit, ce que les PR
+ * suivantes (serveur, espace, retrait, console) liront. Il n'importe que des modules purs.
+ *
+ * Décisions de Will (2026-12-02), qui remplacent le rapport de conception :
+ *  - la case d'accord est OBLIGATOIRE, et la page dans l'équipe est une CLAUSE DU CONTRAT que la case confirme ;
+ *    la page est retirée à la fin du contrat ;
+ *  - seul le PRÉNOM apparaît sur le site, jamais le nom de famille ;
+ *  - la photo est demandée AVEC les pièces, quand l'apporteur remplit son dossier.
+ * Et, sur les points 2 à 11 du rapport, ses recommandations : pas de LinkedIn, département par défaut,
+ * photo effacée à la fin, retrait à la prise d'effet (pas pendant le préavis), RIB inchangé.
+ *
+ * ⚠️ LA CLAUSE N'EST PAS DANS `contrat-v2.ts`. Ce fichier est le texte SIGNÉ (empreinte, version 2.8) : y ajouter
+ * un article donne une nouvelle version 2.9, donc un avenant à faire accepter. Ce n'est pas fait ici ; la
+ * question est posée dans la description de la PR. Tant que l'avenant n'existe pas, `CLAUSE_PAGE_EQUIPE` n'est
+ * lue par aucun contrat.
+ */
+
+import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees/consentements";
+import { validerPrenom } from "@/lib/equipe/regles";
+
+/* ───────────────────────── Textes ───────────────────────── */
+
+/** Ce que l'on dit à l'apporteur quand on lui demande sa photo, avec ses pièces. */
+export const TEXTE_DEMANDE_PHOTO =
+  "Merci de joindre une belle photo où vous présentez bien : elle servira à votre page d'apporteur d'affaires sur notre site.";
+
+/** Le texte de la case, versionné (jamais modifié une fois proposé : on ajoute une version). */
+export const CONSENTEMENT_PAGE_EQUIPE = TEAM_CONSENT_VERSIONS.publication.apporteurV1;
+
+/**
+ * La clause du contrat que la case confirme. Texte de travail, À VALIDER par Will puis à porter dans un avenant
+ * (voir l'en-tête) ; le numéro d'article reste à fixer.
+ */
+export const CLAUSE_PAGE_EQUIPE = {
+  version: "clause-page-equipe-v1",
+  titre: "Ma page dans l'équipe",
+  texte:
+    "L'Apporteur est présenté dans l'équipe du site de la Société, rubrique « Apporteurs d'affaires », sur une page à son prénom seulement : son nom de famille n'y figure jamais. Cette page comporte la photo que l'Apporteur remet avec les pièces de son dossier et les réponses qu'il a données ; il peut la relire avant sa mise en ligne. Elle est établie pour la durée du contrat : elle est retirée du site et la photo est effacée à la fin du contrat, quelle qu'en soit la cause. L'Apporteur peut en demander le retrait à tout moment, sans délai ; ce retrait n'est pas un manquement et n'a aucun effet sur sa rémunération. Cette page ne crée aucun lien de subordination ni de représentation entre l'Apporteur et la Société. L'Apporteur confirme cette clause en cochant la case prévue à cet effet.",
+} as const;
+
+/* ───────────────────────── Photo : ce qui « présente bien » ───────────────────────── */
+
+export interface CriterePhoto {
+  readonly id: string;
+  readonly texte: string;
+}
+
+/** Liste fermée, affichée à l'apporteur et à l'administrateur : la décision est la même quel que soit l'admin. */
+export const CRITERES_PHOTO: readonly CriterePhoto[] = [
+  { id: "visage_seul", texte: "Vous êtes seul(e) sur la photo, le visage bien visible." },
+  { id: "de_face", texte: "Vous êtes de face, ou presque." },
+  { id: "nette", texte: "La photo est nette et bien éclairée." },
+  { id: "fond_neutre", texte: "Le fond est simple et sans distraction." },
+  { id: "tenue", texte: "Votre tenue est celle que vous porteriez pour rencontrer un client." },
+  {
+    id: "sans_lunettes_de_soleil",
+    texte: "Pas de lunettes de soleil ni de casquette qui cache le regard.",
+  },
+  { id: "sans_logo_ni_texte", texte: "Ni logo ni texte sur la photo." },
+  { id: "recente", texte: "La photo est récente : on doit vous reconnaître." },
+] as const;
+
+/* ───────────────────────── Décisions figées ───────────────────────── */
+
+/** Pas de lien LinkedIn : il montre le nom de famille, ce qui contredit « prénom seul ». */
+export const LINKEDIN_PROPOSE_AUX_APPORTEURS = false;
+
+/** Pas de page « avatar » : sans photo validée, la page n'est pas publiée. */
+export const PHOTO_OBLIGATOIRE_POUR_PUBLIER = true;
+
+/** Après la fin du contrat : la fiche cachée est effacée au bout de ce délai (la photo, tout de suite). */
+export const DELAI_EFFACEMENT_FICHE_JOURS = 30;
+
+/* ───────────────────────── Règles pures ───────────────────────── */
+
+/** La case est obligatoire : seul le booléen `true` vaut accord (jamais « on », « true », 1…). */
+export function accordPageEquipeRecevable(valeur: unknown): boolean {
+  return valeur === true;
+}
+
+export interface DossierPourPage {
+  readonly statut: string;
+  /** Mode restreint de l'espace (retiré du réseau ou résilié). */
+  readonly restreint: boolean;
+  readonly retireDuReseau: boolean;
+}
+
+/** Une page se demande depuis un dossier signé, hors mode restreint, non retiré du réseau. */
+export function peutDemanderSaPage(d: DossierPourPage): boolean {
+  return d.statut === "signe" && !d.restreint && !d.retireDuReseau;
+}
+
+export type ResultatPrenom =
+  | { readonly ok: true; readonly prenom: string }
+  | { readonly ok: false; readonly motif: NonNullable<ReturnType<typeof validerPrenom>> };
+
+/** Le prénom affiché : refusé s'il est vide ou s'il contient le nom de famille connu du dossier. */
+export function prenomPourLaPage(prenom: string, nomComplet: string): ResultatPrenom {
+  const motif = validerPrenom(prenom, nomComplet);
+  return motif ? { ok: false, motif } : { ok: true, prenom: prenom.trim().replace(/\s+/g, " ") };
+}
+
+export interface LocalisationEntree {
+  readonly departement: string;
+  readonly ville?: string | null;
+  readonly choisitLaVille: boolean;
+}
+
+/** Le département par défaut ; la ville seulement si l'apporteur l'a choisie (prénom + petite ville = reconnaissable). */
+export function localisationAffichee(l: LocalisationEntree): string {
+  const ville = (l.ville ?? "").trim();
+  return l.choisitLaVille && ville ? ville : l.departement;
+}
+
+export type EntreeRetrait =
+  | { readonly cause: "resiliation"; readonly dateEffet?: Date | null; readonly maintenant: Date }
+  | { readonly cause: "retrait_reseau"; readonly maintenant: Date };
+
+export interface DecisionRetrait {
+  readonly retirer: boolean;
+  readonly effacerPhoto: boolean;
+  /** Date à partir de laquelle la fiche cachée est effacée. */
+  readonly effacerFicheApres: Date | null;
+}
+
+const NON: DecisionRetrait = { retirer: false, effacerPhoto: false, effacerFicheApres: null };
+
+const plusJours = (d: Date, n: number): Date => new Date(d.getTime() + n * 86_400_000);
+
+/**
+ * Quand retirer la page : le jour de la PRISE D'EFFET d'une résiliation (pas pendant le préavis : l'apporteur
+ * travaille encore), TOUT DE SUITE pour un retrait du réseau. Dans les deux cas, la photo est effacée aussitôt et
+ * la fiche cachée au bout de 30 jours.
+ */
+export function momentRetraitPage(e: EntreeRetrait): DecisionRetrait {
+  const base = e.cause === "retrait_reseau" ? e.maintenant : (e.dateEffet ?? null);
+  if (!base || e.maintenant.getTime() < base.getTime()) return NON;
+  return {
+    retirer: true,
+    effacerPhoto: true,
+    effacerFicheApres: plusJours(base, DELAI_EFFACEMENT_FICHE_JOURS),
+  };
+}
