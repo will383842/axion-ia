@@ -18,6 +18,26 @@ describe("FORBIDDEN_CLAIMS (contrôle strict)", () => {
     "12 consultants à votre service",
     "douze consultants",
     "Économie de 8 400 €/an",
+    "Audit à €490",
+    "Audit à € 490",
+    "Saves €8,400/year",
+    "Économie de 8 k€",
+    "Économie de 8k€",
+    "The best tool",
+    "Best practices",
+    "ROI guaranteed",
+    "We guarantee results",
+    "Money-back guarantees",
+    "Nous garantissons le résultat",
+    "Il garantit un gain",
+    "Pour garantir la qualité",
+    "garantie légale",
+    "twelve consultants",
+    "Two experts on site",
+    "ten collaborateurs",
+    "twenty collaborators",
+    "Frais de déplacement offerts",
+    "No travel fees",
   ])("refuse « %s »", (texte) => {
     expect(FORBIDDEN_CLAIMS.test(texte)).toBe(true);
   });
@@ -29,6 +49,11 @@ describe("FORBIDDEN_CLAIMS (contrôle strict)", () => {
     "Tableau de bord IA pour PME",
     "Dirigeant de TPE devant un ordinateur",
     "Un consultant présente un plan",
+    "Un expert présente un plan",
+    "One expert at a desk",
+    "Tableau en bonne place",
+    "Equipe de collaborateurs",
+    "Déplacement en train",
   ])("accepte « %s »", (texte) => {
     expect(FORBIDDEN_CLAIMS.test(texte)).toBe(false);
   });
@@ -53,5 +78,12 @@ describe("description : chiffres de cas client tolérés", () => {
   it("applique le contrôle strict aux autres champs", () => {
     expect(forbiddenClaimsFor("alt").test("évite 8 400 €/an")).toBe(true);
     expect(forbiddenClaimsFor("metaDescription").test("audit à 490 €")).toBe(true);
+  });
+});
+
+describe("champ embeddedTextCaption", () => {
+  it("reste exporté et applique le contrôle strict (utilisé par un script de transcription)", () => {
+    expect(forbiddenClaimsFor("embeddedTextCaption")).toBe(FORBIDDEN_CLAIMS);
+    expect(forbiddenClaimsFor("embeddedTextCaption").test("8 400 €/an")).toBe(true);
   });
 });
