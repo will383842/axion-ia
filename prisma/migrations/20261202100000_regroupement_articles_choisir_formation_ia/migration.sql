@@ -188,14 +188,14 @@ $corpsen$,
    WHERE id = v_cible_id AND featured_image_alt_en ~* v_mots;
 
   -- Sources rattachées : celles dont le titre, l'adresse, la description ou le contexte portent
-  -- ces mots sont DÉTACHÉES de l'article (article_id = NULL) ; la ligne et la référence restent.
+  -- ces mots sont DÉTACHÉES de l'article ("articleId" = NULL) ; la ligne et la référence restent.
   UPDATE content_citations c
-     SET article_id = NULL
+     SET "articleId" = NULL
     FROM external_references r
-   WHERE r.id = c.external_reference_id
-     AND c.article_id = v_cible_id
+   WHERE r.id = c."externalReferenceId"
+     AND c."articleId" = v_cible_id
      AND (r.title ~* v_mots OR r.url ~* v_mots OR COALESCE(r.description, '') ~* v_mots
-          OR c.anchor_text ~* v_mots OR c.citation_context ~* v_mots);
+          OR c."anchorText" ~* v_mots OR c."citationContext" ~* v_mots);
 
   -- Tags : chaque tag fautif de la cible est repointé vers un tag neutre (le tag d'origine reste
   -- en base, et reste porté par les autres articles).
