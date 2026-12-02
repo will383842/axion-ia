@@ -166,7 +166,7 @@ export const FICHE_PERPIGNAN: FicheLocale = {
   faqLocale: [
     {
       q: "Le commerce est-il le premier employeur privé de Perpignan ?",
-      a: "Pour le nombre d’établissements comme pour les emplois, oui : 1 287 établissements et 11 536 salariés, d’après l’Urssaf au 31 décembre 2025, soit nettement plus que les services scientifiques et administratifs (8 554 salariés). Un tel chiffre décrit la ville, pas votre entreprise. Si vous tenez une boutique ou un négoce, la Journée IA ira chercher vos tâches répétitives : relances, devis, commandes, courriers fournisseurs.",
+      a: "Pour le nombre d’établissements comme pour les emplois, oui : 1 287 établissements et 11 536 salariés, selon l’Urssaf au 31 décembre 2025, soit nettement plus que les services scientifiques et administratifs (8 554 salariés). Un tel chiffre décrit la ville, pas votre entreprise. Si vous tenez une boutique ou un négoce, la Journée IA ira chercher vos tâches répétitives : relances, devis, commandes, courriers fournisseurs.",
     },
     {
       q: "Faut-il être à Perpignan même pour réserver ?",
