@@ -117,4 +117,11 @@ describe("Ma page sur le site", () => {
     expect(html).toContain("floue");
     expect(html).toContain("Envoyer ma page pour relecture");
   });
+  it("photo à refaire sans motif (fiche à valider sans photo) : texte générique et formulaire", async () => {
+    h.vue = vue({ etat: "photo_a_refaire", motifPhoto: null });
+    const html = await rendre();
+    expect(html).toContain("Merci d&#x27;envoyer une autre photo.");
+    expect(html).toContain("Envoyer ma page pour relecture");
+    expect(html).not.toContain("en relecture. Nous");
+  });
 });

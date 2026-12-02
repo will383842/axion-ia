@@ -7,13 +7,14 @@
 
 "use server";
 
-import * as Sentry from "@sentry/nextjs";
+import { captureException } from "@sentry/nextjs";
 
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { demanderMaPage } from "@/features/apporteurs-reseau/page-equipe";
 import { QUESTIONNAIRES } from "@/lib/equipe/donnees/questionnaires";
 
-export type ResultatPageEquipe = { ok: true } | { ok: false; message: string };
+export type ResultatPageEquipe =
+  { ok: true; dejaEnLigne?: boolean } | { ok: false; message: string };
 
 const txt = (fd: FormData, nom: string, max = 900): string => {
   const v = fd.get(nom);
@@ -55,9 +56,21 @@ export async function demanderMaPageAction(fd: FormData): Promise<ResultatPageEq
       ip: await getClientIp(),
       userAgent: await getClientUserAgent(),
     });
-    return r.ok ? { ok: true } : { ok: false, message: r.message };
-  } catch (err) {
-    Sentry.captureException(err, { tags: { service: "apporteur-page-equipe" } });
+    if (!r.ok) return { ok: false, message: r.message };
+    if (r.photo === "echec") {
+      return {
+        ok: false,
+        message: "Votre photo n'a pas pu être enregistrée. Réessayez : vos réponses sont gardées.",
+      };
+    }
+    // Fiche déjà publiée retrouvée par l'empreinte : rien n'a été modifié, on ne promet pas de relecture.
+    if (r.photo === "non-appliquee") return { ok: true, dejaEnLigne: true };
+    return { ok: true };
+  } catch {
+    // Aucune donnée personnelle dans Sentry : ni l'erreur d'origine, ni jeton, ni identifiant.
+    captureException(new Error("apporteur-page-equipe : demande échouée"), {
+      tags: { service: "apporteur-page-equipe" },
+    });
     return {
       ok: false,
       message:

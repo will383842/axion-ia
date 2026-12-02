@@ -70,5 +70,7 @@ export async function lireVuePageEquipe(dossier: DossierVue): Promise<VuePageEqu
   };
   if (f.status === "retire" || f.withdrawnAt) return { ...base, etat: "retiree" };
   if (f.photoRefusMotif) return { ...base, etat: "photo_a_refaire" };
+  // Fiche à valider sans photo ni motif : l'apporteur doit en envoyer une, jamais attendre une relecture.
+  if (f.status !== "publie" && !f.photoStoragePath) return { ...base, etat: "photo_a_refaire" };
   return { ...base, etat: f.status === "publie" ? "en_ligne" : "en_relecture" };
 }

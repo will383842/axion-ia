@@ -31,7 +31,13 @@ async function reduire(f: File): Promise<File | null> {
     const c = document.createElement("canvas");
     c.width = Math.round(img.width * k);
     c.height = Math.round(img.height * k);
-    c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+    const ctx = c.getContext("2d");
+    if (ctx) {
+      // Fond blanc : un PNG transparent deviendrait noir en JPEG.
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+    }
     const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", 0.88));
     if (blob && blob.size > 0) return new File([blob], "photo.jpg", { type: "image/jpeg" });
   } catch {
@@ -74,7 +80,7 @@ export function FormulairePage({
   const [apercu, setApercu] = useState<string | null>(null);
   const [accord, setAccord] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [fait, setFait] = useState(false);
+  const [fait, setFait] = useState<false | "envoye" | "deja">(false);
   const [nbPresentation, setNbPresentation] = useState(0);
   const [prepare, setPrepare] = useState(false);
   useEffect(() => () => (apercu ? URL.revokeObjectURL(apercu) : undefined), [apercu]);
@@ -110,7 +116,7 @@ export function FormulairePage({
       try {
         const r = await demanderMaPageAction(fd);
         if (!r.ok) return setErreur(r.message);
-        setFait(true);
+        setFait(r.dejaEnLigne ? "deja" : "envoye");
         router.refresh();
       } catch {
         setErreur(T.coupure);
@@ -121,7 +127,7 @@ export function FormulairePage({
   if (fait) {
     return (
       <p role="status" className="bg-sage-soft mt-6 rounded-2xl p-5 text-[17px] leading-relaxed">
-        {T.merci}
+        {fait === "deja" ? T.dejaEnLigne : T.merci}
       </p>
     );
   }

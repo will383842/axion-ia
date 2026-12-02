@@ -310,6 +310,28 @@ describe("création de la fiche", () => {
     expect(m.ce.createMany.mock.calls[0]![0].data).toHaveLength(1);
     expect(m.depot).not.toHaveBeenCalled();
   });
+  it.each([
+    ["photo refusée", { photoRefusMotif: "floue" }],
+    ["fiche retirée (date)", { withdrawnAt: new Date("2026-11-01") }],
+    ["fiche retirée (statut)", { status: "retire" }],
+  ])("sans nouvelle photo : refusée si %s, rien n'est écrit", async (_n, over) => {
+    m.tm.findUnique.mockResolvedValue({
+      id: "fiche-1",
+      slug: "julie",
+      status: "a_valider",
+      category: "apporteur",
+      erasureRequestedAt: null,
+      photoStoragePath: "originaux/x",
+      photoRefusMotif: null,
+      withdrawnAt: null,
+      ...over,
+    });
+    const r = await demanderMaPage(demande({ photo: null }) as never, ALLUME);
+    expect(r).toMatchObject({ ok: false, motif: "photo" });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    expect(m.sub.create).not.toHaveBeenCalled();
+    expect(m.depot).not.toHaveBeenCalled();
+  });
   it("double clic (fenêtre anti-doublon) : la seconde demande est refusée, une seule fiche", async () => {
     m.rate
       .mockResolvedValueOnce({ allowed: true })

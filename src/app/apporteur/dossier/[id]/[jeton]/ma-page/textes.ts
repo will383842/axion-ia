@@ -39,6 +39,7 @@ export const TEXTES_PAGE = {
   accordManque: "Cochez la case pour envoyer votre page.",
   envoyer: "Envoyer ma page pour relecture",
   envoi: "Envoi en cours…",
+  dejaEnLigne: "Votre page est déjà en ligne.",
   merci: "Merci, c'est envoyé. Nous relisons votre page avec vous avant de la mettre en ligne.",
   coupure: "La connexion a été coupée. Vérifiez-la et réessayez : vos réponses sont gardées.",
   photoTraitement: "Préparation de la photo…",

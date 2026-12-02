@@ -97,6 +97,7 @@ const SELECTION_EXISTANT = {
   status: true,
   category: true,
   erasureRequestedAt: true,
+  withdrawnAt: true,
   photoConsentAt: true,
   photoEtat: true,
   photoKind: true,
@@ -255,7 +256,16 @@ export async function demanderMaPage(
       }
 
       // La photo est OBLIGATOIRE : sans photo envoyée, il faut que la fiche en ait déjà une.
-      if (!avecPhoto && !existant?.photoStoragePath) throw new Abandon("photo");
+      // Photo refusée ou fiche retirée : une nouvelle photo est exigée, le serveur ne s'en remet pas à l'écran.
+      if (
+        !avecPhoto &&
+        (!existant?.photoStoragePath ||
+          existant.photoRefusMotif ||
+          existant.withdrawnAt ||
+          existant.status === "retire")
+      ) {
+        throw new Abandon("photo");
+      }
 
       const publiee = existant?.status === "publie";
       let memberId = existant?.id ?? "";

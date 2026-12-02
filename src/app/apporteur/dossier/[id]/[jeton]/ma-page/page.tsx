@@ -95,8 +95,10 @@ export default async function MaPageApporteur({ params }: PageProps) {
       {phrase ? (
         <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
           <p className="text-[17px] font-bold">{phrase}</p>
-          {vue.etat === "photo_a_refaire" && vue.motifPhoto ? (
-            <p className="mt-1 text-[16px]">{T.motifs[vue.motifPhoto] ?? T.motifs.autre}</p>
+          {vue.etat === "photo_a_refaire" ? (
+            <p className="mt-1 text-[16px]">
+              {(vue.motifPhoto ? T.motifs[vue.motifPhoto] : null) ?? T.motifs.autre}
+            </p>
           ) : null}
           {vue.etat === "en_ligne" && vue.slug ? (
             <a href={`/fr/equipe/${vue.slug}`} className={`${LIEN} mt-1`}>
