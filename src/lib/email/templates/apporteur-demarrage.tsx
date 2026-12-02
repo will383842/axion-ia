@@ -32,6 +32,7 @@ import type { ReactElement } from "react";
 import { EmailLayout, emailStyles } from "./_layout";
 import { assemblerParagraphes, listeTexte } from "../texte-par-defaut";
 import { paragraphesLibres } from "./texte-libre-reseau";
+import { objetLibreOuNull, remplirModele } from "./objet-libre-reseau";
 import { ligneAPreparer } from "./_bareme-apporteur";
 import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/regles";
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
@@ -141,6 +142,8 @@ interface Payload {
    * signature sont conservés. Rendu comme du texte (échappé), jamais en HTML.
    */
   texteLibre?: string;
+  /** « Kbis à déposer » : 1 = la relance unique (J+7). */
+  relance?: number;
 }
 
 interface Props {
@@ -534,6 +537,32 @@ export const COPY_DEMARRAGE = {
     texte: (n: string) =>
       `${n || "Un apporteur"} a complété son dossier et signé son contrat. Il reste à vérifier ses pièces, puis à contresigner, demander un complément ou refuser.`,
     cta: "Ouvrir sa fiche",
+  },
+  // Chantier Kbis (#39, PR 1) : demande d'un extrait Kbis / RNE quand le registre public ne
+  // confirme pas l'entreprise. Ton courtois et chaleureux, vouvoiement. ⛔ Aucun montant, aucune
+  // mention de pays ; `{lien}` = le bouton (jamais une URL dans le texte, l'adresse porte un jeton).
+  kbisADeposer: {
+    subject: "Votre dossier : un Kbis et on repart",
+    subjectRelance: "Petit rappel : votre Kbis",
+    title: "Un Kbis et on repart",
+    titleRelance: "Petit rappel : votre Kbis",
+    preview:
+      "Le registre public ne nous a pas encore confirmé votre entreprise : un extrait Kbis suffit.",
+    previewRelance: "Votre extrait Kbis est la seule pièce qui nous manque pour avancer.",
+    paragraphes: [
+      "Merci pour votre dossier ! En vérifiant votre entreprise, nous sommes tombés sur un registre public un peu taiseux : il ne nous a pas (encore) confirmé votre numéro SIRET. Rien d'inquiétant : c'est fréquent pour une activité toute neuve, ou quand le registre fait une pause.",
+      "Pour avancer sans attendre, il nous suffit d'un extrait Kbis ou d'un extrait RNE de moins de 3 mois (il se télécharge sur data.inpi.fr), en PDF ou en photo bien lisible.",
+      "{lien}",
+      "Il arrive directement dans votre dossier, et nous reprenons la vérification dès réception. Merci !",
+    ],
+    paragraphesRelance: [
+      "Petit rappel amical : votre dossier d'apporteur attend toujours un extrait Kbis ou RNE de moins de 3 mois. Le registre public ne nous a toujours pas confirmé votre entreprise, et ce document est la seule pièce qui nous manque pour avancer de notre côté.",
+      "{lien}",
+      "Si vous avez une question, répondez simplement à ce message.",
+    ],
+    cta: "Déposer mon Kbis",
+    ceBouton: "le bouton ci-dessous",
+    sansBouton: "votre lien personnel",
   },
 } as const;
 
@@ -1383,6 +1412,86 @@ export function ApporteurDossierAVerifierEmail({ locale, payload }: Props) {
   );
 }
 
+// ── Kbis à déposer (chantier #39, PR 1) ──────────────────────────────────
+
+export const apporteurKbisADeposerSubject = (
+  _locale: Locale,
+  payload?: Record<string, unknown>,
+): string =>
+  (payload as Payload | undefined)?.relance === 1
+    ? COPY_DEMARRAGE.kbisADeposer.subjectRelance
+    : COPY_DEMARRAGE.kbisADeposer.subject;
+
+const textePrincipalKbis = (p: Payload): string =>
+  (p.relance === 1
+    ? COPY_DEMARRAGE.kbisADeposer.paragraphesRelance
+    : COPY_DEMARRAGE.kbisADeposer.paragraphes
+  ).join("\n\n");
+
+/**
+ * Le texte (par défaut ou réécrit) découpé autour du bouton. `{lien}` seul dans un paragraphe
+ * place le bouton À CET ENDROIT (ce qui précède, puis le bouton, puis `apres`) ; `{lien}` au
+ * milieu d'une phrase devient « le bouton ci-dessous ». Aucune URL n'entre jamais dans le texte.
+ */
+function decouperAutourDuBouton(
+  paragraphes: string[],
+  avecBouton: boolean,
+): { avant: string[]; apres: string[] } {
+  const t = COPY_DEMARRAGE.kbisADeposer;
+  const mot = avecBouton ? t.ceBouton : t.sansBouton;
+  const seul = (x: string) => x.trim() === "{lien}";
+  const pos = avecBouton ? paragraphes.findIndex(seul) : -1;
+  const net = (xs: string[]) => xs.filter((x) => !seul(x)).map((x) => x.replace(/\{lien\}/g, mot));
+  if (pos < 0) return { avant: net(paragraphes), apres: [] };
+  return { avant: net(paragraphes.slice(0, pos)), apres: net(paragraphes.slice(pos + 1)) };
+}
+
+/** La salutation rejoint le premier paragraphe (ou reste seule s'il n'y a rien avant le bouton). */
+const avecSalutation = (salut: string, paragraphes: string[]): string[] =>
+  paragraphes.length > 0 ? [`${salut} ${paragraphes[0]}`, ...paragraphes.slice(1)] : [salut];
+
+export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
+  const p = payload as Payload;
+  const t = COPY_DEMARRAGE.kbisADeposer;
+  const relance = p.relance === 1;
+  const url = texteOuNull(p.dossierUrl);
+  const prenom = prenomDe(p);
+  const brut = paragraphesLibres(p.texteLibre) ?? paragraphesLibres(textePrincipalKbis(p)) ?? [];
+  const { avant, apres } = decouperAutourDuBouton(
+    brut.map((x) => remplirModele(x, { prenom })),
+    url !== null,
+  );
+  return (
+    <EmailLayout
+      famille="B"
+      preview={relance ? t.previewRelance : t.preview}
+      title={relance ? t.titleRelance : t.title}
+      locale={locale === "fr" ? "fr" : "en"}
+      sansReseauxSociaux
+      signature="fondateur-court"
+      {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
+      {...(apres.length > 0 ? { apresCta: <TexteLibre paragraphes={apres} /> } : {})}
+    >
+      {/* Salutation et première phrase sur la MÊME ligne (résumés de boîte de réception). */}
+      <TexteLibre paragraphes={avecSalutation(bonjour(prenom), avant)} />
+    </EmailLayout>
+  );
+}
+
+/**
+ * L'objet réécrit d'un gabarit apporteur MODIFIABLE (`objetLibre`), `{prenom}` rempli ; `null`
+ * pour tout autre gabarit ou un objet vide (l'objet par défaut s'applique). Pur.
+ */
+export function objetLibrePourGabarit(
+  gabarit: string,
+  payload: Record<string, unknown>,
+): string | null {
+  if (!gabarit.startsWith("apporteur-") || !estTexteModifiable(gabarit)) return null;
+  const objet = objetLibreOuNull(payload.objetLibre);
+  if (objet === null) return null;
+  return objetLibreOuNull(remplirModele(objet, { prenom: prenomDe(payload as Payload) }));
+}
+
 // ── Texte par défaut (pré-remplit la zone « Modifier le texte » de la console) ──
 
 /** Gabarits dont Will peut réécrire le texte principal avant l'envoi. */
@@ -1394,6 +1503,7 @@ export const GABARITS_TEXTE_MODIFIABLE = [
   "apporteur-presentation-recue",
   "apporteur-presentation-refusee",
   "entreprise-prise-de-contact-apporteur",
+  "apporteur-kbis-a-deposer",
 ] as const;
 
 export type GabaritTexteModifiable = (typeof GABARITS_TEXTE_MODIFIABLE)[number];
@@ -1476,5 +1586,8 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
         t.proposition,
       ]);
     }
+    case "apporteur-kbis-a-deposer":
+      // `{lien}` = le bouton (le gabarit le place) ; jamais d'URL dans le texte.
+      return textePrincipalKbis(p);
   }
 }

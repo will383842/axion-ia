@@ -19611,6 +19611,28 @@ model TeamMember {
   /// Lien facultatif vers ApporteurReseau : simple colonne, SANS relation ni clé étrangère, pour ne pas
   /// toucher ce modèle (coordonnées bancaires). La page publique ne le lit jamais.
   apporteurReseauId  String?   @unique @map("apporteur_reseau_id") @db.Uuid
+
+  // Page « Équipe » d'un apporteur (lot 39, PR 2). Colonnes ADDITIVES : nullables ou avec défaut ; aucune
+  // n'est lue par le worker. La photo n'a pas de LinkedIn : aucune colonne pour cela, volontairement.
+  /// Date d'accord de la clause « ma page dans l'équipe » du contrat (case OBLIGATOIRE à la demande de page).
+  pageClauseAccordAt      DateTime? @map("page_clause_accord_at") @db.Timestamptz(3)
+  /// Version du texte de la clause acceptée.
+  pageClauseAccordVersion String?   @map("page_clause_accord_version") @db.VarChar(64)
+  /// État de la photo : aucune | a_valider | validee | a_refaire (chaîne validée côté TypeScript).
+  photoEtat               String    @default("aucune") @map("photo_etat") @db.VarChar(20)
+  /// Date de validation de la photo ACTUELLE par un admin ; remise à null à chaque nouvelle photo.
+  photoValideeAt          DateTime? @map("photo_validee_at") @db.Timestamptz(3)
+  /// Identifiant de l'admin qui a validé la photo (jamais un nom).
+  photoValideeParAdminId  String?   @map("photo_validee_par_admin_id") @db.VarChar(64)
+  /// Motif fermé d'un refus de photo : floue | cadrage | pas_professionnelle | pas_la_personne | autre.
+  photoRefusMotif         String?   @map("photo_refus_motif") @db.VarChar(40)
+  /// Ville affichée seulement si l'apporteur le choisit ; sinon le département.
+  afficherVille           Boolean   @default(false) @map("afficher_ville")
+  /// Date d'effacement de la photo à la fin du contrat (immédiat).
+  photoEffaceeAt          DateTime? @map("photo_effacee_at") @db.Timestamptz(3)
+  /// Date à laquelle la fiche cachée sera effacée (retrait + 30 jours) ; null = aucune échéance.
+  effacementPrevuAt       DateTime? @map("effacement_prevu_at") @db.Timestamptz(3)
+
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 

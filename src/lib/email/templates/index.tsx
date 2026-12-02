@@ -176,6 +176,9 @@ import {
   ApporteurDossierLienEmail,
   apporteurDossierACompleterSubject,
   ApporteurDossierACompleterEmail,
+  apporteurKbisADeposerSubject,
+  ApporteurKbisADeposerEmail,
+  objetLibrePourGabarit,
   apporteurDossierRefuseSubject,
   ApporteurDossierRefuseEmail,
   apporteurDossierAVerifierSubject,
@@ -659,6 +662,10 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurDossierLienSubject,
     component: ApporteurDossierLienEmail,
   },
+  "apporteur-kbis-a-deposer": {
+    subject: apporteurKbisADeposerSubject,
+    component: ApporteurKbisADeposerEmail,
+  },
   "apporteur-dossier-a-completer": {
     subject: apporteurDossierACompleterSubject,
     component: ApporteurDossierACompleterEmail,
@@ -953,7 +960,8 @@ export async function renderEmailTemplate(
 ): Promise<RenderedEmail> {
   const tpl = TEMPLATES[name];
   const Component = tpl.component;
-  const subject = tpl.subject(locale, payload);
+  // Objet réécrit à la main (gabarits `apporteur-*` modifiables) : il prime sur l'objet par défaut.
+  const subject = objetLibrePourGabarit(name, payload) ?? tpl.subject(locale, payload);
   // Données propres à CE rendu (lien d'opposition du destinataire) : portées par un contexte
   // asynchrone créé ici, jamais par une variable de module — deux rendus s'entrelacent (`await`).
   const donnees = {
