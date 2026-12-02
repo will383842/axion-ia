@@ -14,6 +14,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
+import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { buildGalleryHubGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import {
@@ -132,7 +133,7 @@ export default async function GalleryIndexPage({
 
   const where = buildWhere(filters, locale);
 
-  const [images, total] = await Promise.all([
+  const [imagesLues, total] = await Promise.all([
     prisma.imageAsset.findMany({
       where,
       orderBy: [{ isFeatured: "desc" }, { embedCount: "desc" }, { publishedAt: "desc" }],
@@ -142,6 +143,8 @@ export default async function GalleryIndexPage({
     }),
     prisma.imageAsset.count({ where }),
   ]);
+  // Montants retirés à l'affichage (cartes et alt).
+  const images = visuelsSansPrix(imagesLues);
 
   // G1 — `> dernière page` est un 404, calculé sur le compte réel. Le plancher
   // à 1 garde la page 1 valide quand la banque est vide.

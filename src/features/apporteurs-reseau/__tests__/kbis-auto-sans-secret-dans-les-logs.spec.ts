@@ -17,22 +17,30 @@ vi.mock("../siret-apporteur", () => ({ siretDe: async () => null }));
 vi.mock("../annuaire", () => ({
   lireRegistre: async () => ({ ok: false, raison: "indisponible" }),
 }));
-vi.mock("../envois", () => ({
-  // Une panne dont le message cite l'adresse ET le lien, comme un relais qui refuse.
-  envoyer: async () => {
+vi.mock("@/server/email/envoi-monde", async (importOriginal) => ({
+  ...(await importOriginal<any>()),
+  retirerEnvoiEchoue: async () => {},
+}));
+// Le VRAI envoyer() tourne ; seule la file tombe en panne, avec un message qui cite adresse et lien.
+vi.mock("@/server/queue/queues", () => ({
+  enqueueEmail: async () => {
     throw new Error(
       "refus du relais pour camille@exemple.test via https://secret.test/x?JETON-SECRET",
     );
   },
 }));
 vi.mock("../commissions", () => ({ dejaEnvoye: async () => false }));
-vi.mock("../retrait", () => ({ retraitDe: async () => null }));
+vi.mock("../retrait", async (importOriginal) => ({
+  ...(await importOriginal<any>()),
+  retraitDe: async () => null,
+}));
 vi.mock("@/server/queue/lib/sentry-worker", () => ({
   captureWorkerError: (...args: unknown[]) => h.sentry.push(args),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     pieceApporteur: { count: async () => 0 },
+    emailLog: { findFirst: async () => null, count: async () => 0 },
     apporteurReseau: {
       findMany: async () => [
         {
@@ -78,14 +86,16 @@ describe("kbis-auto : aucun secret dans les journaux", () => {
 
   it("une panne qui cite l'adresse et le lien ne sort ni en console ni vers Sentry", async () => {
     const b = await passerKbisAuto();
-    expect(b.erreurs).toBe(1);
+    // Le vrai envoyer() attrape la panne, la signale, et rend « indisponible » : pas d'envoi.
+    expect(b.demandes).toBe(0);
+    expect(h.sentry.length).toBeGreaterThan(0);
     const tout = JSON.stringify([sorties, h.sentry.map((a) => (a as any[])[3]?.message)]);
     expect(tout).not.toMatch(/https?:\/\//);
     expect(tout).not.toMatch(/@/);
     expect(tout).not.toContain("JETON-SECRET");
     expect(tout).not.toContain("Camille");
-    // L'identifiant du dossier, lui, est bien là.
-    expect(tout).toContain("app-1");
+    // Le contexte (gabarit) et le nom de l'erreur, eux, sont bien là.
+    expect(tout).toContain("envoi apporteur-kbis-a-deposer");
     expect(captureWorkerError).toBeDefined();
   });
 });
