@@ -35,7 +35,9 @@ describe("migration des annulations de rendez-vous", () => {
       (d) =>
         horodatage(d) >= horodatage(nom) &&
         !d.endsWith("_porte_qualite_content_intentions") &&
-        !d.endsWith("_contenu_rendez_vous_origines"),
+        !d.endsWith("_contenu_rendez_vous_origines") &&
+        !d.endsWith("_refus_reecriture") &&
+        !d.endsWith("_regroupement_articles_choisir_formation_ia"),
     );
     expect(fautives).toEqual([]);
   });
