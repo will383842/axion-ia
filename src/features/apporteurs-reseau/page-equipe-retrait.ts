@@ -11,26 +11,29 @@
  *   - quand l'administrateur retire l'apporteur du réseau (`motif = "retrait_reseau"`), tout de suite ;
  *   - par l'étape de rattrapage du passage quotidien, pour la fiche qu'un ancien worker aurait laissée.
  *
- * Effets : fiche `retire` (jamais republiée seule : accords retirés), hors carte, photo effacée TOUT DE SUITE
- * (fichiers puis colonnes), fiche cachée effacée 30 jours plus tard (`effacementPrevuAt`, voir
- * `effacerFichesCacheesEchues`), preuve d'opposition au registre, journal sans donnée personnelle, revalidation
- * de la fiche + du hub + du sitemap (par POST interne : le seul chemin qui marche depuis le worker).
+ * RÈGLE DE FER : on ne supprime JAMAIS de données de personnes ; on met à l'écart et Will décide. Rien n'est
+ * effacé ici hormis les variantes PUBLIQUES de la photo (-256/-1024.webp). L'original privé, les photos proposées
+ * dans les réponses, les réponses, les invitations, le journal et les preuves de consentement restent.
+ *
+ * Effets : fiche `retire` (jamais republiée seule : accords retirés), hors carte, variantes publiques de la photo
+ * supprimées TOUT DE SUITE, échéance de 30 jours (`effacementPrevuAt`) à laquelle une ALERTE interne demande une
+ * décision de Will (rien n'est supprimé), preuve d'opposition au registre, journal sans donnée personnelle,
+ * revalidation de la fiche + du hub + du sitemap (par POST interne : le seul chemin qui marche depuis le worker),
+ * retentée au passage suivant si elle a échoué.
  *
  * Idempotente et JAMAIS bloquante : aucune exception ne sort, l'opération appelante (résiliation, retrait du
  * réseau, purge) ne dépend pas de ce qui se passe ici.
  */
-import { createHash } from "node:crypto";
-import { rmdir, unlink } from "node:fs/promises";
-import { dirname, join, resolve, sep } from "node:path";
+import { unlink } from "node:fs/promises";
+import { join, resolve } from "node:path";
 
 import { prisma } from "@/lib/prisma";
-import { getCvStorageBasePath } from "@/server/careers/cv-storage";
 import { revalidateContent } from "@/server/content-gen/shared/revalidate-content";
 
 import { DELAI_EFFACEMENT_FICHE_JOURS, momentRetraitPage } from "./page-equipe-regles";
 import { signalerErreurReseau } from "./signaler";
 
-export type MotifRetraitPage = "personne" | "fin_contrat" | "retrait_reseau";
+export type MotifRetraitPage = "personne" | "fin_contrat" | "retrait_reseau" | "purge";
 
 export type ResultatRetraitPage =
   /** Aucune fiche liée à cet apporteur. */
@@ -45,7 +48,6 @@ export type ResultatRetraitPage =
 
 const URL_PUBLIQUE = /^\/api\/equipe\/photo\/([a-f0-9]{32})\/(?:256|1024)$/;
 const COTES = [256, 1024] as const;
-const FORM_REF_TEAM = "team-profile-";
 const LOT_RATTRAPAGE = 50;
 
 /** Valeur de `withdrawnBy` (varchar 20). */
@@ -53,19 +55,15 @@ const RETIRE_PAR: Record<MotifRetraitPage, string> = {
   personne: "personne",
   fin_contrat: "fin_contrat",
   retrait_reseau: "retrait_reseau",
+  purge: "purge",
 };
 
 /* ───────────────────── Fichiers de la photo (sans `server-only`) ───────────────────── */
 
 /**
- * Mêmes racines que `racinePrivee` / `racinePublique` de `src/server/equipe/photo-collaborateur.ts`
- * (copiées : ce module est `server-only`). Le dossier des médias d'avis suit `getReviewMediaBasePath`.
+ * Même racine que `racinePublique` de `src/server/equipe/photo-collaborateur.ts` (copiée : ce module est
+ * `server-only`). Le dossier des médias d'avis suit `getReviewMediaBasePath`.
  */
-function racinePrivee(): string {
-  return resolve(
-    process.env["TEAM_PHOTO_PRIVATE_PATH"] ?? join(getCvStorageBasePath(), "equipe-photos"),
-  );
-}
 function racinePublique(): string {
   const avis =
     process.env.NODE_ENV === "production"
@@ -86,14 +84,16 @@ async function supprimerFichier(chemin: string): Promise<boolean> {
   }
 }
 
-interface FichiersPhoto {
-  readonly photoStoragePath: string | null;
+interface VariantesPubliques {
   readonly photoUrl256: string | null;
   readonly photoUrl1024: string | null;
 }
 
-/** Idempotent ; ignore tout chemin hors racine. Rend les chemins qui n'ont PAS pu être supprimés. */
-async function purgerFichiersPhoto(photo: FichiersPhoto): Promise<string[]> {
+/**
+ * Supprime UNIQUEMENT les variantes publiques (-256/-1024.webp). L'original privé n'est jamais touché.
+ * Idempotent ; rend les chemins qui n'ont PAS pu être supprimés.
+ */
+async function purgerVariantesPubliques(photo: VariantesPubliques): Promise<string[]> {
   const restants: string[] = [];
   const pub = racinePublique();
   for (const url of [photo.photoUrl256, photo.photoUrl1024]) {
@@ -104,19 +104,15 @@ async function purgerFichiersPhoto(photo: FichiersPhoto): Promise<string[]> {
       if (!(await supprimerFichier(chemin))) restants.push(chemin);
     }
   }
-  const prive = photo.photoStoragePath;
-  if (prive && resolve(prive).startsWith(racinePrivee() + sep)) {
-    if (!(await supprimerFichier(prive))) restants.push(prive);
-    try {
-      await rmdir(dirname(prive)); // dossier aléatoire de l'original, s'il est vide
-    } catch {
-      // non vide ou absent : sans effet
-    }
-  }
   return restants;
 }
 
 /* ───────────────────── Revalidation ───────────────────── */
+
+const ACTION_REVALIDATION_A_REFAIRE = "revalidation_a_refaire";
+const ACTION_REVALIDATION_FAITE = "revalidation_faite";
+const ACTION_ALERTE_30_JOURS = "page_apporteur_decision_will";
+const MESSAGE_ALERTE_30_JOURS = "Page équipe retirée depuis 30 jours : décision de Will";
 
 async function revalider(slug: string): Promise<boolean> {
   const r = await revalidateContent({
@@ -125,7 +121,20 @@ async function revalider(slug: string): Promise<boolean> {
   return r.ok;
 }
 
+/** Garde une trace (journal, sans donnée personnelle) : le passage suivant retente la revalidation. */
+async function noterRevalidation(memberId: string, action: string): Promise<void> {
+  try {
+    await prisma.teamMemberEvent.create({
+      data: { memberId, action, actor: "systeme", details: {} },
+    });
+  } catch (err) {
+    signalerErreurReseau("page équipe d'un apporteur : trace de revalidation", err);
+  }
+}
+
 /* ───────────────────── Retrait ───────────────────── */
+
+const plusJours = (d: Date, n: number): Date => new Date(d.getTime() + n * 86_400_000);
 
 /**
  * Retire la page de l'apporteur. `dateEffet` : pour `fin_contrat`, la date de prise d'effet (le retrait ne part
@@ -145,24 +154,42 @@ export async function retirerPageEquipeDeLApporteur(
     const decision = momentRetraitPage(
       motif === "fin_contrat"
         ? { cause: "resiliation", dateEffet: options.dateEffet ?? maintenant, maintenant }
-        : { cause: motif, maintenant },
+        : { cause: motif === "purge" ? "retrait_reseau" : motif, maintenant },
     );
     if (!decision.retirer) return { etat: "pas_encore" };
 
-    const aDesFichiers =
-      m.photoStoragePath !== null || m.photoUrl256 !== null || m.photoUrl1024 !== null;
+    // L'échéance de l'alerte part de max(dateEffet, maintenant) : une ancienne résiliation rattrapée tard ne
+    // déclenche pas l'alerte le jour même.
+    const base =
+      motif === "fin_contrat" && options.dateEffet && options.dateEffet > maintenant
+        ? options.dateEffet
+        : maintenant;
+    const echeance = plusJours(base, DELAI_EFFACEMENT_FICHE_JOURS);
+
     const aDesAccords = m.publicationConsentAt !== null || m.photoConsentAt !== null || m.showOnMap;
-    const dejaPropre =
+    const dejaMiseAEcart =
       m.status === "retire" &&
-      !aDesFichiers &&
       !aDesAccords &&
       m.photoKind !== "reelle" &&
       m.effacementPrevuAt !== null;
-    if (dejaPropre) return { etat: "retiree", ecritures: false, revalidee: false };
+    const aDesVariantes = m.photoUrl256 !== null || m.photoUrl1024 !== null;
+    if (dejaMiseAEcart && !aDesVariantes) {
+      return { etat: "retiree", ecritures: false, revalidee: false };
+    }
 
-    const restants = await retirerEtMasquer(m, motif, maintenant, decision.effacerFicheApres);
-    if (restants === null) return { etat: "erreur" };
+    // Mise à l'écart déjà faite, il reste seulement des variantes publiques (unlink en échec la fois d'avant) :
+    // on ne réécrit PAS la transaction ni le journal, on reprend la suppression des fichiers.
+    if (!dejaMiseAEcart) {
+      const ecrit = await mettreALEcart(m, motif, maintenant, echeance);
+      if (!ecrit) return { etat: "erreur" };
+    }
+    const restants = await supprimerVariantesEtColonnes(m);
+    if (restants.length > 0)
+      console.error("[equipe-retrait-apporteur] variantes non supprimées", restants);
+
+    if (dejaMiseAEcart) return { etat: "retiree", ecritures: true, revalidee: false };
     const revalidee = await revalider(m.slug);
+    if (!revalidee) await noterRevalidation(m.id, ACTION_REVALIDATION_A_REFAIRE);
     return { etat: "retiree", ecritures: true, revalidee };
   } catch (err) {
     // Jamais d'exception vers l'appelant. Aucune donnée personnelle dans le signalement.
@@ -173,15 +200,17 @@ export async function retirerPageEquipeDeLApporteur(
 
 type Fiche = NonNullable<Awaited<ReturnType<typeof prisma.teamMember.findUnique>>>;
 
-/** `null` = écriture impossible (fiche modifiée en parallèle) ; sinon le nombre de fichiers non supprimés. */
-async function retirerEtMasquer(
+/**
+ * Cache la fiche (le public ne voit plus rien) en UNE transaction : retrait, journal, preuve d'opposition.
+ * Rien n'est supprimé. `false` = fiche modifiée en parallèle (verrou sur `updatedAt`).
+ */
+async function mettreALEcart(
   m: Fiche,
   motif: MotifRetraitPage,
   maintenant: Date,
-  effacerFicheApres: Date | null,
-): Promise<number | null> {
-  // 1. La fiche est CACHÉE d'abord (le public ne voit plus rien), fichiers ensuite.
-  const ok = await prisma.$transaction(async (tx) => {
+  echeance: Date,
+): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
     const r = await tx.teamMember.updateMany({
       where: { id: m.id, updatedAt: m.updatedAt, erasureRequestedAt: null },
       data: {
@@ -198,15 +227,15 @@ async function retirerEtMasquer(
         photoConsentAt: null,
         photoConsentVersion: null,
         photoKind: "avatar",
-        photoUrl256: null,
-        photoUrl1024: null,
         photoAlt: null,
         photoEtat: "aucune",
         photoValideeAt: null,
         photoValideeParAdminId: null,
         photoRefusMotif: null,
-        effacementPrevuAt: m.effacementPrevuAt ?? effacerFicheApres,
-        // `photoStoragePath` reste tant que le fichier privé n'est pas supprimé (reprise au passage suivant).
+        // Échéance de l'ALERTE (décision de Will), jamais d'une suppression.
+        effacementPrevuAt: m.effacementPrevuAt ?? echeance,
+        // `photoUrl256/1024` restent jusqu'à la suppression des variantes publiques (reprise au passage suivant).
+        // `photoStoragePath` (original privé) reste TOUJOURS.
       },
     });
     if (r.count !== 1) return false;
@@ -215,7 +244,7 @@ async function retirerEtMasquer(
         memberId: m.id,
         action: "page_apporteur_retiree",
         actor: motif === "personne" ? "personne" : "systeme",
-        details: { motif },
+        details: { motif, miseAEcart: true },
       },
     });
     if (m.contactEmailHash) {
@@ -245,100 +274,76 @@ async function retirerEtMasquer(
     }
     return true;
   });
-  if (!ok) return null;
-
-  // 2. Photo effacée TOUT DE SUITE (variantes publiques + original privé, et photo proposée conservée
-  // dans les réponses : sinon elle survivrait jusqu'à l'effacement de la fiche).
-  const soumissions = await prisma.teamQuestionnaireSubmission.findMany({
-    where: { memberId: m.id, photoStoragePath: { not: null } },
-    select: { id: true, photoStoragePath: true },
-  });
-  const restants = await purgerFichiersPhoto(m);
-  const soumisesEffacees: string[] = [];
-  for (const s of soumissions) {
-    const r = await purgerFichiersPhoto({
-      photoStoragePath: s.photoStoragePath,
-      photoUrl256: null,
-      photoUrl1024: null,
-    });
-    if (r.length === 0) soumisesEffacees.push(s.id);
-    else restants.push(...r);
-  }
-  if (soumisesEffacees.length > 0) {
-    await prisma.teamQuestionnaireSubmission.updateMany({
-      where: { id: { in: soumisesEffacees } },
-      data: { photoStoragePath: null },
-    });
-  }
-  if (restants.length === 0 && (m.photoStoragePath !== null || m.photoUrl256 !== null)) {
-    await prisma.teamMember.updateMany({
-      where: { id: m.id },
-      data: { photoStoragePath: null, photoEffaceeAt: maintenant },
-    });
-  } else if (restants.length > 0) {
-    console.error("[equipe-retrait-apporteur] fichiers photo non supprimés", restants);
-  }
-  return restants.length;
 }
 
-/* ───────────────────── Rattrapage et effacement (passage quotidien) ───────────────────── */
+/** Supprime les variantes publiques seulement, puis (si tout est parti) vide les colonnes d'URL publiques. */
+async function supprimerVariantesEtColonnes(m: Fiche): Promise<string[]> {
+  const restants = await purgerVariantesPubliques(m);
+  if (restants.length === 0 && (m.photoUrl256 !== null || m.photoUrl1024 !== null)) {
+    await prisma.teamMember.updateMany({
+      where: { id: m.id },
+      data: { photoUrl256: null, photoUrl1024: null },
+    });
+  }
+  return restants;
+}
+
+/* ───────────────────── Rattrapage et alerte (passage quotidien) ───────────────────── */
 
 export interface BilanPagesEquipe {
   retirees: number;
-  effacees: number;
+  /** Fiches pour lesquelles l'alerte « décision de Will » a été émise (rien n'est supprimé). */
+  alertees: number;
   erreurs: number;
 }
 
+const TAILLE_LOT_IDS = 500;
+
 /**
- * Étape du passage quotidien, idempotente.
- *  1. Rattrapage : toute fiche liée à un apporteur `resilie` (effet passé) ou retiré du réseau, et encore
- *     visible ou portant encore une photo, est retirée (un ancien worker ne connaît pas ce retrait).
- *  2. Effacement : toute fiche cachée dont l'échéance (`effacementPrevuAt`) est passée est effacée pour de bon.
+ * Étape du passage quotidien, idempotente. Ne supprime RIEN.
+ *  1. Rattrapage : on part des apporteurs `resilie` (effet passé) ou retirés du réseau, puis on cherche leurs
+ *     fiches ; toute fiche encore visible ou portant encore des variantes publiques est retirée.
+ *  2. Revalidation retentée pour les fiches dont la précédente a échoué.
+ *  3. Alerte interne, une seule fois par fiche, quand l'échéance de 30 jours est passée.
  */
 export async function rattraperPagesEquipeApporteurs(
   maintenant: Date = new Date(),
 ): Promise<BilanPagesEquipe> {
-  const bilan: BilanPagesEquipe = { retirees: 0, effacees: 0, erreurs: 0 };
+  const bilan: BilanPagesEquipe = { retirees: 0, alertees: 0, erreurs: 0 };
   try {
-    const liees = await prisma.teamMember.findMany({
-      where: {
-        apporteurReseauId: { not: null },
-        erasureRequestedAt: null,
-        OR: [
-          { status: { not: "retire" } },
-          { photoStoragePath: { not: null } },
-          { photoUrl256: { not: null } },
-          { effacementPrevuAt: null },
-        ],
-      },
-      select: { apporteurReseauId: true },
-      orderBy: { updatedAt: "asc" },
-      take: LOT_RATTRAPAGE * 4,
-    });
-    const ids = liees.map((l) => l.apporteurReseauId).filter((v): v is string => v !== null);
-    if (ids.length > 0) {
-      const [resilies, classes] = await Promise.all([
-        prisma.apporteurReseau.findMany({
-          where: { id: { in: ids }, statut: "resilie" },
-          select: { id: true, resilieAt: true },
-        }),
-        prisma.apporteurReseauRetrait.findMany({
-          where: { apporteurId: { in: ids } },
-          select: { apporteurId: true },
-        }),
-      ]);
-      const aTraiter: Array<{ id: string; motif: MotifRetraitPage; dateEffet: Date | null }> = [
-        ...classes.map((c) => ({
-          id: c.apporteurId,
-          motif: "retrait_reseau" as const,
-          dateEffet: null,
-        })),
-        ...resilies
-          .filter((r) => !classes.some((c) => c.apporteurId === r.id))
-          .map((r) => ({ id: r.id, motif: "fin_contrat" as const, dateEffet: r.resilieAt })),
-      ].slice(0, LOT_RATTRAPAGE);
-      for (const a of aTraiter) {
-        const r = await retirerPageEquipeDeLApporteur(a.id, a.motif, {
+    const [resilies, classes] = await Promise.all([
+      prisma.apporteurReseau.findMany({
+        where: { statut: "resilie", resilieAt: { lte: maintenant } },
+        select: { id: true, resilieAt: true },
+      }),
+      prisma.apporteurReseauRetrait.findMany({ select: { apporteurId: true } }),
+    ]);
+    const parId = new Map<string, { motif: MotifRetraitPage; dateEffet: Date | null }>();
+    for (const r of resilies) parId.set(r.id, { motif: "fin_contrat", dateEffet: r.resilieAt });
+    for (const c of classes) parId.set(c.apporteurId, { motif: "retrait_reseau", dateEffet: null });
+    const ids = [...parId.keys()];
+    let traites = 0;
+    for (let i = 0; i < ids.length && traites < LOT_RATTRAPAGE; i += TAILLE_LOT_IDS) {
+      const fiches = await prisma.teamMember.findMany({
+        where: {
+          apporteurReseauId: { in: ids.slice(i, i + TAILLE_LOT_IDS) },
+          erasureRequestedAt: null,
+          OR: [
+            { status: { not: "retire" } },
+            { photoUrl256: { not: null } },
+            { photoUrl1024: { not: null } },
+            { effacementPrevuAt: null },
+          ],
+        },
+        select: { apporteurReseauId: true },
+        orderBy: { updatedAt: "asc" },
+        take: LOT_RATTRAPAGE - traites,
+      });
+      for (const f of fiches) {
+        const a = f.apporteurReseauId ? parId.get(f.apporteurReseauId) : undefined;
+        if (!a || !f.apporteurReseauId) continue;
+        traites += 1;
+        const r = await retirerPageEquipeDeLApporteur(f.apporteurReseauId, a.motif, {
           dateEffet: a.dateEffet,
           maintenant,
         });
@@ -350,6 +355,14 @@ export async function rattraperPagesEquipeApporteurs(
     bilan.erreurs += 1;
     signalerErreurReseau("page équipe d'un apporteur : rattrapage", err);
   }
+
+  try {
+    await retenterRevalidations();
+  } catch (err) {
+    bilan.erreurs += 1;
+    signalerErreurReseau("page équipe d'un apporteur : revalidation", err);
+  }
+
   try {
     const echues = await prisma.teamMember.findMany({
       where: {
@@ -357,6 +370,7 @@ export async function rattraperPagesEquipeApporteurs(
         status: "retire",
         erasureRequestedAt: null,
         effacementPrevuAt: { lte: maintenant },
+        events: { none: { action: ACTION_ALERTE_30_JOURS } },
       },
       select: { id: true },
       orderBy: { effacementPrevuAt: "asc" },
@@ -364,119 +378,57 @@ export async function rattraperPagesEquipeApporteurs(
     });
     for (const f of echues) {
       try {
-        if (await effacerFicheCachee(f.id, maintenant)) bilan.effacees += 1;
+        // Journal d'abord : si l'alerte échoue, elle est reprise ; si le journal échoue, rien n'est signalé.
+        await prisma.teamMemberEvent.create({
+          data: {
+            memberId: f.id,
+            action: ACTION_ALERTE_30_JOURS,
+            actor: "systeme",
+            details: { message: MESSAGE_ALERTE_30_JOURS, traiteLe: maintenant.toISOString() },
+          },
+        });
+        signalerErreurReseau(
+          MESSAGE_ALERTE_30_JOURS,
+          new Error("alerte interne, rien n'est supprimé"),
+        );
+        console.warn(`[equipe-retrait-apporteur] ${MESSAGE_ALERTE_30_JOURS} (fiche ${f.id})`);
+        bilan.alertees += 1;
       } catch (err) {
         bilan.erreurs += 1;
-        signalerErreurReseau("page équipe d'un apporteur : effacement", err);
+        signalerErreurReseau("page équipe d'un apporteur : alerte à 30 jours", err);
       }
     }
   } catch (err) {
     bilan.erreurs += 1;
-    signalerErreurReseau("page équipe d'un apporteur : effacement", err);
+    signalerErreurReseau("page équipe d'un apporteur : alerte à 30 jours", err);
   }
   return bilan;
 }
 
-/** Clé de personne des preuves de consentement d'une invitation (même formule que le retrait de l'app). */
-function clePersonneInvitation(inviteId: string): string {
-  return createHash("sha256").update(`team-invite:${inviteId}`).digest("hex");
-}
-
-/**
- * Effacement réel d'une fiche retirée et liée à un apporteur, dont l'échéance est passée : fichiers d'abord,
- * puis UNE transaction (fiche, réponses, invitations, journal, preuves liées) qui ne laisse qu'une ligne minimale
- * sans prénom, e-mail ni identifiant. Refuse (sans rien effacer) si la fiche n'est plus retirée, si l'échéance n'est
- * pas passée, ou si une autre fiche porte la même empreinte d'e-mail.
- */
-async function effacerFicheCachee(memberId: string, maintenant: Date): Promise<boolean> {
-  const m = await prisma.teamMember.findUnique({ where: { id: memberId } });
-  if (
-    !m ||
-    m.status !== "retire" ||
-    m.apporteurReseauId === null ||
-    m.erasureRequestedAt !== null ||
-    m.effacementPrevuAt === null ||
-    m.effacementPrevuAt.getTime() > maintenant.getTime()
-  ) {
-    return false;
-  }
-  if (m.contactEmailHash) {
-    const autre = await prisma.teamMember.findFirst({
-      where: { contactEmailHash: m.contactEmailHash, id: { not: m.id } },
-      select: { id: true },
-    });
-    if (autre) {
-      signalerErreurReseau(
-        "page équipe d'un apporteur : effacement refusé (autre fiche, même e-mail)",
-        new Error("empreinte partagée"),
-      );
-      return false;
-    }
-  }
-  const [invites, soumissions] = await Promise.all([
-    prisma.teamQuestionnaireInvite.findMany({
-      where: {
-        OR: [
-          { memberId: m.id },
-          ...(m.contactEmailHash ? [{ emailHash: m.contactEmailHash }] : []),
-        ],
-      },
-      select: { id: true, emailHash: true },
-    }),
-    prisma.teamQuestionnaireSubmission.findMany({
-      where: { memberId: m.id },
-      select: { photoStoragePath: true },
-    }),
-  ]);
-
-  const restants = await purgerFichiersPhoto(m);
-  for (const s of soumissions) {
-    restants.push(
-      ...(await purgerFichiersPhoto({
-        photoStoragePath: s.photoStoragePath,
-        photoUrl256: null,
-        photoUrl1024: null,
-      })),
-    );
-  }
-  if (restants.length > 0) {
-    console.error("[equipe-effacement] fichiers photo non supprimés", restants);
-  }
-
-  const cles = new Set<string>();
-  if (m.contactEmailHash) cles.add(m.contactEmailHash);
-  for (const i of invites) {
-    cles.add(clePersonneInvitation(i.id));
-    if (i.emailHash) cles.add(i.emailHash);
-  }
-  await prisma.$transaction(async (tx) => {
-    const verrou = await tx.teamMember.updateMany({
-      where: { id: m.id, updatedAt: m.updatedAt, status: "retire" },
-      data: { erasureRequestedAt: m.effacementPrevuAt },
-    });
-    if (verrou.count !== 1) throw new Error("fiche-modifiee");
-    await tx.consentEvent.deleteMany({
-      where: { personKey: { in: [...cles] }, formRef: { startsWith: FORM_REF_TEAM } },
-    });
-    await tx.teamQuestionnaireSubmission.deleteMany({ where: { memberId: m.id } });
-    await tx.teamQuestionnaireInvite.deleteMany({
-      where: { id: { in: invites.map((i) => i.id) } },
-    });
-    await tx.teamMemberEvent.deleteMany({ where: { memberId: m.id } });
-    await tx.teamMember.delete({ where: { id: m.id } });
-    await tx.teamMemberEvent.create({
-      data: {
-        memberId: null,
-        action: "effacement",
-        actor: "systeme",
-        details: {
-          cause: "fin_contrat_apporteur",
-          delaiJours: DELAI_EFFACEMENT_FICHE_JOURS,
-          traiteLe: maintenant.toISOString(),
-          fichiersRestants: [...restants],
-        },
-      },
-    });
+/** Rejoue les revalidations dont la dernière trace est « à refaire ». */
+async function retenterRevalidations(): Promise<void> {
+  const demandes = await prisma.teamMemberEvent.findMany({
+    where: { action: ACTION_REVALIDATION_A_REFAIRE, memberId: { not: null } },
+    select: { memberId: true },
+    orderBy: { createdAt: "desc" },
+    take: LOT_RATTRAPAGE * 4,
   });
-  return true;
+  const vus = new Set<string>();
+  for (const d of demandes) {
+    const id = d.memberId;
+    if (!id || vus.has(id)) continue;
+    vus.add(id);
+    if (vus.size > LOT_RATTRAPAGE) break;
+    const derniere = await prisma.teamMemberEvent.findFirst({
+      where: {
+        memberId: id,
+        action: { in: [ACTION_REVALIDATION_A_REFAIRE, ACTION_REVALIDATION_FAITE] },
+      },
+      select: { action: true },
+      orderBy: { createdAt: "desc" },
+    });
+    if (derniere?.action !== ACTION_REVALIDATION_A_REFAIRE) continue;
+    const m = await prisma.teamMember.findUnique({ where: { id }, select: { slug: true } });
+    if (m && (await revalider(m.slug))) await noterRevalidation(id, ACTION_REVALIDATION_FAITE);
+  }
 }

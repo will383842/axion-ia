@@ -239,9 +239,7 @@ export async function purgerDonneesApporteurs(
       if (mode === "appliquer") {
         await purgerUnApporteur(c.id, e.regle, e.echeanceAt, maintenant, tablesIban);
         // Lot 39, PR 5 : filet — aucune fiche « Équipe » ne survit à la purge de son apporteur. Jamais bloquant.
-        await retirerPageEquipeDeLApporteur(c.id, "retrait_reseau", { maintenant }).catch(
-          () => undefined,
-        );
+        await retirerPageEquipeDeLApporteur(c.id, "purge", { maintenant }).catch(() => undefined);
       }
       bilan.parRegle[e.regle] += 1;
       bilan.purgees += 1;
