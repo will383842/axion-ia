@@ -239,6 +239,14 @@ export async function deposerPhotoCollaborateur(
       photoUrl1024: `/api/equipe/photo/${jeton}/${COTE_GRANDE}`,
       photoAlt: alt !== "" ? alt : (avant.photoAlt ?? altParDefaut(avant.firstName)),
     };
+    // Lot 39 : toute NOUVELLE photo d'une fiche liée à un apporteur repart « à valider » ; tant qu'un administrateur
+    // ne l'a pas validée, elle ne s'affiche pas (règle d'affichage, `photoAffichable`).
+    if (avant.apporteurReseauId) {
+      donnees["photoEtat"] = "a_valider";
+      donnees["photoValideeAt"] = null;
+      donnees["photoValideeParAdminId"] = null;
+      donnees["photoRefusMotif"] = null;
+    }
     if (!avant.photoConsentAt) {
       donnees["photoConsentAt"] = maintenant;
       donnees["photoConsentVersion"] = TEAM_CONSENT_VERSION_COURANTE.photo.version;
@@ -307,6 +315,10 @@ export async function retirerPhotoCollaborateur(entree: {
         // Retrait de la photo = retrait de l'accord photo : une nouvelle photo exige un nouvel accord.
         photoConsentAt: null,
         photoConsentVersion: null,
+        // Plus de photo, donc plus de photo validée (lot 39) ; le motif d'un refus, lui, est posé par l'appelant.
+        photoValideeAt: null,
+        photoValideeParAdminId: null,
+        ...(avant.apporteurReseauId ? { photoEtat: "aucune" } : {}),
       },
     });
     if (r.count !== 1) return false;

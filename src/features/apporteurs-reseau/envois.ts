@@ -31,6 +31,7 @@ export type GabaritApporteur =
   | "apporteur-dossier-a-verifier"
   | "apporteur-dossier-recu"
   | "apporteur-kbis-a-deposer"
+  | "apporteur-photo-a-refaire"
   | "apporteur-commission-suspension"
   | "apporteur-regime-tva"
   | "apporteur-manquement"
@@ -87,6 +88,7 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   // INTERNE envoyée à Williams, pas un e-mail à l'apporteur — elle ne se coupe jamais.
   "apporteur-dossier-recu",
   "apporteur-kbis-a-deposer",
+  "apporteur-photo-a-refaire",
   "apporteur-commission-suspension",
   "apporteur-regime-tva",
   "apporteur-manquement",
@@ -151,6 +153,7 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   // INTERNE envoyée à Williams, pas un e-mail à l'apporteur — elle ne se coupe jamais.
   "apporteur-dossier-recu",
   "apporteur-kbis-a-deposer",
+  "apporteur-photo-a-refaire",
   "apporteur-commission-suspension",
   "apporteur-regime-tva",
   "apporteur-manquement",
@@ -291,5 +294,27 @@ export async function envoyerConfirmationVirement(e: {
       dateVirement: e.dateVirement,
       ...(e.compteFin ? { compteFin: e.compteFin } : {}),
     },
+  });
+}
+
+/**
+ * « Votre photo est à refaire » (lot 39, PR 6) — envoyé à l'apporteur quand un administrateur refuse la photo
+ * de sa page « Équipe ». Le motif est une phrase de la liste fermée (`CRITERES_PHOTO`), déjà rédigée ; la clé
+ * d'idempotence porte la date du refus, pour qu'un second refus (après une nouvelle photo) reparte.
+ */
+export async function envoyerPhotoARefaire(e: {
+  apporteurId: string;
+  destinataire: string;
+  prenom: string;
+  motif: string;
+  refuseLe: Date;
+}): Promise<ResultatEnvoi> {
+  return envoyer({
+    gabarit: "apporteur-photo-a-refaire",
+    destinataire: e.destinataire,
+    entityType: "ApporteurReseau",
+    entityId: e.apporteurId,
+    jobId: `apporteur-photo-a-refaire-${e.apporteurId}-${e.refuseLe.getTime()}`,
+    payload: { prenom: e.prenom, motif: e.motif },
   });
 }

@@ -9,6 +9,7 @@
 import { prisma } from "@/lib/prisma";
 import { SLUG_DIRIGEANT_PRINCIPAL } from "./regles";
 import type { MembrePublic } from "./depuis-membre";
+import { photoEnAttenteDeValidation } from "./photo-publique";
 
 export type { MembrePublic } from "./depuis-membre";
 
@@ -45,7 +46,33 @@ const SELECT_PUBLIC = {
   linkedinConsentAt: true,
   publishedAt: true,
   updatedAt: true,
+  // Lus pour la règle « photo validée » seulement ; retirés avant de rendre la fiche (`sansChampsDeValidation`).
+  apporteurReseauId: true,
+  photoValideeAt: true,
 } as const;
+
+type LigneBrute = MembrePublic & {
+  apporteurReseauId: string | null;
+  photoValideeAt: Date | null;
+};
+
+/**
+ * Lot 39 : la photo d'une fiche liée à un apporteur ne s'affiche qu'une fois VALIDÉE par un administrateur.
+ * Tant qu'elle ne l'est pas, la fiche se rend avec l'avatar (aucun accord photo, aucune URL) ; le lien vers le
+ * dossier et la date de validation ne sortent jamais d'ici.
+ */
+function sansChampsDeValidation(l: LigneBrute): MembrePublic {
+  const { apporteurReseauId, photoValideeAt, ...membre } = l;
+  if (!photoEnAttenteDeValidation({ apporteurReseauId, photoValideeAt })) return membre;
+  return {
+    ...membre,
+    photoKind: "avatar",
+    photoUrl256: null,
+    photoUrl1024: null,
+    photoAlt: null,
+    photoConsentAt: null,
+  };
+}
 
 const PUBLIE = { status: "publie", erasureRequestedAt: null } as const;
 
@@ -69,7 +96,7 @@ export function getPublishedMember(slug: string): Promise<MembrePublic | null> {
       where: { slug, ...PUBLIE },
       select: SELECT_PUBLIC,
     });
-    return (m as MembrePublic | null) ?? null;
+    return m ? sansChampsDeValidation(m as unknown as LigneBrute) : null;
   });
 }
 
@@ -80,7 +107,7 @@ export function listPublishedMembers(): Promise<MembrePublic[]> {
       select: SELECT_PUBLIC,
       orderBy: [{ sortOrder: "asc" }, { firstName: "asc" }],
     });
-    return l as MembrePublic[];
+    return (l as unknown as LigneBrute[]).map(sansChampsDeValidation);
   });
 }
 

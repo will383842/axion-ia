@@ -244,6 +244,7 @@ import {
   apporteurCompteExpireSubject,
   apporteurCompteRefuseSubject,
 } from "./apporteur-compte";
+import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
 import {
   ApporteurResiliationEffectiveEmail,
   apporteurResiliationEffectiveSubject,
@@ -731,6 +732,10 @@ const TEMPLATES: TemplateMap = {
   "apporteur-compte-expire": {
     subject: apporteurCompteExpireSubject,
     component: ApporteurCompteExpireEmail,
+  },
+  "apporteur-photo-a-refaire": {
+    subject: apporteurPhotoARefaireSubject,
+    component: ApporteurPhotoARefaireEmail,
   },
   "apporteur-contrat-signe": {
     subject: apporteurContratSigneSubject,

@@ -215,3 +215,41 @@ export function momentRetraitPage(e: EntreeRetrait): DecisionRetrait {
     effacerFicheApres: plusJours(base, DELAI_EFFACEMENT_FICHE_JOURS),
   };
 }
+
+/* ───────────────────────── Photo : décision de la console (lot 39, PR 6) ───────────────────────── */
+
+/** Motif « autre » : la photo ne convient pas pour une raison qu'aucun critère ne dit. */
+export const MOTIF_PHOTO_AUTRE = "autre";
+
+/**
+ * Motifs fermés d'un refus de photo : les critères de `CRITERES_PHOTO` (un critère non rempli = un motif), plus
+ * « autre ». Valeur écrite dans `team_members.photo_refus_motif` (40 caractères au plus).
+ */
+export const MOTIFS_REFUS_PHOTO: readonly string[] = [
+  ...CRITERES_PHOTO.map((c) => c.id),
+  MOTIF_PHOTO_AUTRE,
+];
+
+export function estMotifRefusPhoto(valeur: unknown): valeur is string {
+  return typeof valeur === "string" && MOTIFS_REFUS_PHOTO.includes(valeur);
+}
+
+/** Le motif tel que l'apporteur le lit : la phrase du critère, ou un texte générique pour « autre ». */
+export function texteMotifRefusPhoto(motif: string): string {
+  const critere = CRITERES_PHOTO.find((c) => c.id === motif);
+  return critere ? critere.texte : "La photo ne convient pas pour la page.";
+}
+
+export interface FichePourPublication {
+  /** Lien vers le dossier apporteur ; null pour un collaborateur ordinaire. */
+  readonly apporteurReseauId: string | null | undefined;
+  readonly photoValideeAt: Date | null | undefined;
+}
+
+/** Une fiche liée à un apporteur ne se publie qu'avec une photo validée par un administrateur. */
+export function photoBloquePublication(f: FichePourPublication): boolean {
+  return Boolean(f.apporteurReseauId) && !f.photoValideeAt;
+}
+
+export const MESSAGE_PHOTO_A_VALIDER =
+  "Impossible de publier : la photo de cet apporteur n'est pas validée. Validez-la (« Photo validée ») ou demandez-en une autre.";
