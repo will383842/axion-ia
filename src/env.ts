@@ -738,6 +738,27 @@ export const env = createEnv({
       )
       .optional(),
 
+    /// Secret des empreintes HMAC dérivées de données personnelles (e-mail RGPD, Tour de France,
+    /// guides réseau, audit terrain), découplé de PII_ENCRYPTION_KEY pour que la rotation de la clé
+    /// de chiffrement ne change pas les empreintes (runbook R30, PR-1). Optionnel : absent, on
+    /// retombe sur PII_ENCRYPTION_KEY (mêmes empreintes qu'avant). À poser avec la VALEUR ACTUELLE
+    /// de PII_ENCRYPTION_KEY, sur l'app ET le worker, AVANT toute rotation. 64 caractères hexadécimaux.
+    /// OBLIGATOIRE dès que PII_ENCRYPTION_KEYS_LECTURE est remplie (sinon échec au démarrage).
+    PII_EMPREINTE_SECRET: z
+      .string()
+      .regex(/^[0-9a-fA-F]{64}$/, "PII_EMPREINTE_SECRET must be 64 hex chars (32 bytes)")
+      .optional()
+      .superRefine((val, ctx) => {
+        // Garde-fou rotation : clés de lecture posées sans secret d'empreinte = empreintes recalculées en silence.
+        if (!val && process.env.PII_ENCRYPTION_KEYS_LECTURE?.trim()) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message:
+              "PII_EMPREINTE_SECRET is required when PII_ENCRYPTION_KEYS_LECTURE is set (R30)",
+          });
+        }
+      }),
+
     // ─── Banque d'images — GEO-094 (audit GEO/AEO 2026-08-14) ────────────────
     //
     // 🔴 Ces deux variables étaient utilisées dans le code SANS être déclarées
@@ -980,6 +1001,7 @@ export const env = createEnv({
     // PII at-rest (Méta-cert 2026-05-15 AGENT 12 P0)
     PII_ENCRYPTION_KEY: process.env.PII_ENCRYPTION_KEY,
     PII_ENCRYPTION_KEYS_LECTURE: process.env.PII_ENCRYPTION_KEYS_LECTURE,
+    PII_EMPREINTE_SECRET: process.env.PII_EMPREINTE_SECRET,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,
     NEXT_PUBLIC_DEFAULT_LOCALE: process.env.NEXT_PUBLIC_DEFAULT_LOCALE,

@@ -14,19 +14,20 @@ Conséquence : le script peut afficher « 0 à traiter » alors que d'autres tab
 clé. **Retirer l'ancienne clé avant que le registre soit global rend ces données illisibles pour toujours.**
 La phase D est interdite tant que le registre n'est pas déclaré global.
 
-## ⛔ La phase B est elle aussi interdite tant que quatre empreintes HMAC dépendent de `PII_ENCRYPTION_KEY`
+## Blocage 2 LEVÉ (PR-1) : les quatre empreintes HMAC lisent `PII_EMPREINTE_SECRET`
 
-Quatre modules utilisent `PII_ENCRYPTION_KEY` **directement comme clé HMAC**, sans passer par le trousseau, et le script ne
-recalcule aucune empreinte. À la bascule (phase B), toutes leurs empreintes changent, **sans erreur** :
+Les quatre modules qui utilisaient `PII_ENCRYPTION_KEY` comme clé HMAC (`src/lib/security/email-hash.ts`,
+`src/features/tour-de-france/chiffrement.ts`, `src/server/guides-reseau/origines.ts`, `src/server/audit-terrain/reception.ts`)
+passent désormais par `src/lib/security/empreinte-secret.ts` : ils lisent `PII_EMPREINTE_SECRET` et, s'il est absent,
+retombent sur `PII_ENCRYPTION_KEY` (mêmes empreintes qu'avant, aucun changement de comportement).
 
-- `src/lib/security/email-hash.ts` : index e-mail RGPD (export, effacement, consentements) ; il ne retrouve plus rien ;
-- `src/features/tour-de-france/chiffrement.ts` : clés de comptage du Tour (une personne comptée deux fois) ;
-- `src/server/guides-reseau/origines.ts` : jetons de commentaire (tous les jetons déjà émis deviennent invalides) ;
-- `src/server/audit-terrain/reception.ts` : empreintes de réception de l'audit terrain.
+**À faire AVANT la phase B** : poser `PII_EMPREINTE_SECRET` sur l'app ET le worker, avec la **valeur actuelle** de
+`PII_ENCRYPTION_KEY` (64 hexadécimaux), puis ne plus jamais la tourner. Vérifier que les empreintes ne bougent pas, puis seulement
+remplir `PII_ENCRYPTION_KEYS_LECTURE`.
 
-Avant la phase B, donner à chacun un secret propre et stable (modèle : `IBAN_EMPREINTE_SECRET`, valeur = l'ancienne clé,
-posée une fois et jamais tournée), ou les ajouter au registre avec un recalcul. Le test
-`src/lib/__tests__/hmac-sur-cle-pii.spec.ts` échoue dès qu'un autre fichier de `src/` fait un HMAC sur `PII_ENCRYPTION_KEY`.
+Garde-fou : si `PII_ENCRYPTION_KEYS_LECTURE` est remplie et `PII_EMPREINTE_SECRET` absent, le démarrage échoue (`src/env.ts`)
+et chaque calcul d'empreinte lève `EmpreinteSecretManquantError`, au lieu de recalculer en silence. Le test
+`src/lib/__tests__/hmac-sur-cle-pii.spec.ts` (liste de dette vide) échoue dès qu'un fichier de `src/` refait un HMAC sur `PII_ENCRYPTION_KEY`.
 
 ## Ce que le trousseau fait
 
@@ -40,10 +41,10 @@ posée une fois et jamais tournée), ou les ajouter au registre avec un recalcul
 
 1. Sauvegarde de la base, et vérifier qu'elle se restaure (R22).
 2. Générer la nouvelle clé, hors du dépôt : `openssl rand -hex 32`. La mettre au coffre.
-3. Coolify, **app et worker** : `PII_ENCRYPTION_KEYS_LECTURE` = nouvelle clé (on ajoute ; `PII_ENCRYPTION_KEY` ne change pas).
+3. Coolify, **app et worker** : d'abord `PII_EMPREINTE_SECRET` = valeur actuelle de `PII_ENCRYPTION_KEY` (obligatoire, sinon le démarrage échoue), puis `PII_ENCRYPTION_KEYS_LECTURE` = nouvelle clé (on ajoute ; `PII_ENCRYPTION_KEY` ne change pas).
 4. Redémarrer les deux. Chaque conteneur sait maintenant **lire** la nouvelle clé.
 
-## Phase B — Basculer l'écriture, sur les deux à la fois (⛔ seulement après le découplage des quatre HMAC ci-dessus)
+## Phase B — Basculer l'écriture, sur les deux à la fois (les quatre HMAC sont découplés : voir « Blocage 2 LEVÉ »)
 
 1. Coolify, app et worker : `PII_ENCRYPTION_KEY` = **nouvelle** clé ; `PII_ENCRYPTION_KEYS_LECTURE` = **ancienne** clé.
 2. Redémarrer les deux. Pour les chiffrés (AES-GCM), chaque conteneur lit les deux clés : l'ordre de redémarrage n'importe plus. Ce n'est PAS vrai des empreintes HMAC, d'où l'interdit ci-dessus.
