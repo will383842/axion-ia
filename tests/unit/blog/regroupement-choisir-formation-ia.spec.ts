@@ -134,4 +134,31 @@ describe("regroupement « Bien choisir une formation IA »", () => {
     }
     expect("formation IA").not.toMatch(motif);
   });
+
+  it("sauvegarde les lignes touchées avant tout UPDATE et fournit un retour arrière", () => {
+    const iSauv = SQL.indexOf("INSERT INTO regroupement_formation_ia_sauvegarde");
+    const iMaj = SQL.indexOf("UPDATE article_translations");
+    expect(iSauv).toBeGreaterThan(0);
+    expect(iSauv).toBeLessThan(iMaj);
+    expect(SQL).toContain('CREATE TABLE IF NOT EXISTS "regroupement_formation_ia_sauvegarde"');
+    expect(SQL).toContain("ON CONFLICT (source, ligne_id) DO NOTHING");
+    const rollback = readFileSync(
+      new URL(
+        "../../../prisma/migrations/20261202100000_regroupement_articles_choisir_formation_ia/rollback.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    for (const source of [
+      "article_translations",
+      "articles",
+      "content_citations",
+      "article_tags_on_articles",
+      "article_slug_history",
+    ]) {
+      expect(SQL).toContain(`'${source}'`);
+      expect(rollback).toContain(`s.source = '${source}'`);
+    }
+    expect(rollback).not.toMatch(/DELETE|DROP/i);
+  });
 });

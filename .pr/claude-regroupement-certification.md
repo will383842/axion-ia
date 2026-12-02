@@ -32,7 +32,7 @@ cible est publié) et le sitemap ne liste que les articles `published`. Pas de r
   est le « meilleur » (trafic, liens), changer `v_cible_slug` et la liste `v_anciens` avant fusion.
 - Le redirect applicatif est un `permanentRedirect` (**308**, équivalent d'un 301 pour Google), pas un 301 littéral.
 - Pas d'envoi IndexNow (URL_DELETED / URL_UPDATED) depuis la migration : à faire depuis la console si souhaité.
-- Les anciens articles restent en base (archivés) : retour arrière = remettre `status = 'published'` et retirer les lignes d'historique.
+- Les anciens articles restent en base (archivés). Retour arrière : `rollback.sql` relit la table `regroupement_formation_ia_sauvegarde` (une ligne JSONB par ligne touchée : textes, articles, citations, tags, historique de slugs) et remet l'état d'avant ; rien n'est supprimé.
 - Fenêtre app/worker : migration purement données, aucun contrat app↔worker touché.
 - `pnpm-lock.yaml` : non touché.
 

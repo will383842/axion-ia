@@ -7,7 +7,7 @@
 -- slug conservé. Un article archivé sort du sitemap (filtre status = 'published').
 --
 -- Idempotente : rejouable sans effet (UPDATE ciblés par valeur, INSERT ... ON CONFLICT).
--- Aucun DROP, aucun DELETE. Sans l'article cible en base, la migration ne fait rien.
+-- Aucun DROP, aucun DELETE. Retour arrière : rollback.sql (relit regroupement_formation_ia_sauvegarde). Sans l'article cible en base, la migration ne fait rien.
 -- L'article cible est aussi remis en indexable (tier_1_indexable, published_at gardé s'il existe),
 -- ses annexes qui pouvaient encore afficher l'ancien propos (sources, alt de l'image, tags,
 -- catégorie, traduction EN) sont neutralisées SANS suppression (sources détachées de l'article,
@@ -15,6 +15,16 @@
 -- les six archivés sont repointées vers la cible.
 -- Les champs annexes (réponse directe, faq, point clé, citation) de l'article cible sont remplacés ou vidés :
 -- ils portaient le propos de l'ancien article.
+
+-- Sauvegarde AVANT toute modification : une ligne JSONB par ligne touchée (jamais écrasée au rejeu).
+-- rollback.sql la relit. La table reste en place après un retour arrière.
+CREATE TABLE IF NOT EXISTS "regroupement_formation_ia_sauvegarde" (
+  "source" VARCHAR(64) NOT NULL,
+  "ligne_id" VARCHAR(128) NOT NULL,
+  "ligne" JSONB NOT NULL,
+  "sauvegarde_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "regroupement_formation_ia_sauvegarde_pkey" PRIMARY KEY ("source", "ligne_id")
+);
 
 DO $$
 DECLARE
@@ -44,6 +54,29 @@ BEGIN
     RAISE NOTICE 'regroupement formation IA : article cible absent, rien à faire';
     RETURN;
   END IF;
+
+  -- 0. Sauvegarde des lignes qui vont changer (cible, six archivés, citations, tags, historique de slugs).
+  INSERT INTO regroupement_formation_ia_sauvegarde (source, ligne_id, ligne)
+  SELECT 'article_translations', t.id::text, to_jsonb(t) FROM article_translations t WHERE t.article_id = v_cible_id
+  ON CONFLICT (source, ligne_id) DO NOTHING;
+  INSERT INTO regroupement_formation_ia_sauvegarde (source, ligne_id, ligne)
+  SELECT 'articles', a.id::text, to_jsonb(a) FROM articles a
+   WHERE a.id = v_cible_id
+      OR a.id IN (SELECT t.article_id FROM article_translations t WHERE t.locale = 'fr' AND t.slug = ANY (v_anciens))
+  ON CONFLICT (source, ligne_id) DO NOTHING;
+  INSERT INTO regroupement_formation_ia_sauvegarde (source, ligne_id, ligne)
+  SELECT 'content_citations', c.id::text, to_jsonb(c) FROM content_citations c WHERE c."articleId" = v_cible_id
+  ON CONFLICT (source, ligne_id) DO NOTHING;
+  INSERT INTO regroupement_formation_ia_sauvegarde (source, ligne_id, ligne)
+  SELECT 'article_tags_on_articles', j.article_id::text || ':' || j.tag_id::text, to_jsonb(j)
+    FROM article_tags_on_articles j WHERE j.article_id = v_cible_id
+  ON CONFLICT (source, ligne_id) DO NOTHING;
+  INSERT INTO regroupement_formation_ia_sauvegarde (source, ligne_id, ligne)
+  SELECT 'article_slug_history', h.id::text, to_jsonb(h)
+    FROM article_slug_history h
+   WHERE h.article_id = v_cible_id
+      OR h.article_id IN (SELECT t.article_id FROM article_translations t WHERE t.locale = 'fr' AND t.slug = ANY (v_anciens))
+  ON CONFLICT (source, ligne_id) DO NOTHING;
 
   -- 1. Le texte de l'article conservé.
   UPDATE article_translations
