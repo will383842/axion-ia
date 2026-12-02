@@ -77,7 +77,9 @@ export function hashEmailForLookup(email: string | null | undefined): string | n
   if (key === DEFAULT_DEV_KEY && process.env.NODE_ENV === "production") {
     // Fail-loud : un index calculé avec la clé de développement serait
     // silencieusement incompatible avec les lignes existantes.
-    throw new Error("PII_EMPREINTE_SECRET / PII_ENCRYPTION_KEY manquant en production (index e-mail RGPD).");
+    throw new Error(
+      "PII_EMPREINTE_SECRET / PII_ENCRYPTION_KEY manquant en production (index e-mail RGPD).",
+    );
   }
 
   return createHmac("sha256", key).update(`${DOMAIN}:${normalized}`).digest("hex");
