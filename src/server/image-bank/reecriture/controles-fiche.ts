@@ -3,9 +3,10 @@
 // Ils passent avant les agents de contrôle. Chaque manquement porte le numéro du
 // critère de la grille (`grille.ts`) : c'est la liste exacte renvoyée au rédacteur.
 //
-// `FORBIDDEN_CLAIMS` (critère 7, PR #2703) n'est pas recopié ici : il est INJECTÉ
-// par l'appelant. Tant qu'il n'est pas branché, le critère 7 échoue.
+// Critère 7 : les interdits communs de la galerie (`../utils/forbidden-claims`) sont
+// importés tels quels et appliqués à chaque champ ; les règles d'ici les durcissent.
 
+import { estFicheGrenoble, forbiddenClaimsFor } from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 import type { Module } from "../taxonomy";
 
@@ -59,8 +60,6 @@ export interface ContexteFiche {
   module: Module;
   /** Slug de la ville de l'image, le cas échéant. */
   villeSlug: string | null;
-  /** Les interdits de la galerie (`FORBIDDEN_CLAIMS`, #2703) pour un champ ; `null` = non branché. */
-  interditsGalerie: ((champ: string) => RegExp) | null;
 }
 
 export interface Manquement {
@@ -241,10 +240,6 @@ function normaliser(texte: string): string {
   return texte.normalize("NFC").replace(/’/g, "'").replace(/\s+/g, " ").trim();
 }
 
-function estFicheGrenoble(contexte: ContexteFiche): boolean {
-  return contexte.villeSlug === "grenoble" || /grenoble/i.test(contexte.slug);
-}
-
 export function premierePhrase(texte: string): string {
   return /^.*?[.?!…](?=\s|$)/.exec(normaliser(texte))?.[0] ?? normaliser(texte);
 }
@@ -258,10 +253,7 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
   };
 
   const liensDesTextes: string[] = [];
-
-  if (!contexte.interditsGalerie) {
-    refuser(7, "*", "interdits de la galerie (FORBIDDEN_CLAIMS) non branchés");
-  }
+  const image = { slug: contexte.slug, ville: contexte.villeSlug };
 
   for (const { champ, texte: brut } of textesPublies(fiche)) {
     if (!normaliser(brut)) {
@@ -275,18 +267,14 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
       const trouve = regle.regex.exec(texte);
       if (trouve) refuser(regle.critere, champ, regle.message, trouve[0]);
     }
-    if (!estFicheGrenoble(contexte) && /grenobl/i.test(texte)) {
+    if (!estFicheGrenoble(image) && /grenobl/i.test(texte)) {
       refuser(5, champ, "Grenoble hors de sa fiche", "Grenoble");
     }
     if (CHAMPS_TITRE.has(champ) && /consultante?\s+(?:en\s+)?(?:IA|intelligence)/i.test(texte)) {
       refuser(5, champ, "« Consultant IA <ville> » en titre");
     }
-    const interdit = contexte.interditsGalerie?.(champ);
-    if (interdit) {
-      interdit.lastIndex = 0;
-      const trouve = interdit.exec(texte);
-      if (trouve) refuser(7, champ, "interdit de la galerie", trouve[0]);
-    }
+    const interdit = forbiddenClaimsFor(champ, image).exec(texte);
+    if (interdit) refuser(7, champ, "interdit de la galerie", interdit[0]);
     if (champ !== "description" && champ !== "faq") {
       for (const o of trouverJargon(texte)) refuser(28, champ, `jargon : ${o.terme}`, o.extrait);
     }

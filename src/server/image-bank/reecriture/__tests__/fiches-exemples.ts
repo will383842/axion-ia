@@ -80,5 +80,4 @@ export const CONTEXTE_AUDIT: ContexteFiche = {
   slug: "axion-ia-audit-ia-analyse-processus-entreprise-consultant-banniere",
   module: "audits",
   villeSlug: null,
-  interditsGalerie: () => /interdit-factice/i,
 };

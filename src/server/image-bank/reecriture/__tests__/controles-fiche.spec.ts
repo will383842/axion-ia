@@ -53,9 +53,9 @@ describe("contrôles par script d'une fiche", () => {
     );
   });
 
-  it("applique les interdits injectés, et échoue tant qu'ils ne sont pas branchés", () => {
-    expect(criteres({ caption: "Un texte interdit-factice ici." })).toEqual([7]);
-    expect(criteres({}, { interditsGalerie: null })).toEqual([7]);
+  it("applique les interdits communs de la galerie (critère 7)", () => {
+    expect(criteres({ caption: "Une équipe de douze collaborateurs." })).toEqual([4, 7]);
+    expect(criteres({ caption: "Le leader du marché." })).toEqual([2, 7]);
   });
 
   it("refuse le jargon dans les champs courts, le tolère traduit dans la description", () => {
