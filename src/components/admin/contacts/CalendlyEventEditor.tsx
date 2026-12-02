@@ -10,6 +10,7 @@ import {
   rechercherFichesRattachablesAction,
   updateCalendlyEventAction,
 } from "@/features/admin-calendly/actions";
+import { BoutonOuvrirDossierContrat } from "@/components/admin/contacts/BoutonOuvrirDossierContrat";
 import { toParisLocalInput, fromParisLocalInput } from "@/lib/calendar-grid";
 
 /**
@@ -51,6 +52,11 @@ interface Props {
     readonly email: string;
     readonly telephone: string | null;
   } | null;
+  /**
+   * La personne connectée a le droit d'envoyer le contrat (« contresigner ») :
+   * seul cas où « Créer la fiche et préparer le contrat » est proposé.
+   */
+  readonly peutEnvoyer?: boolean;
 }
 
 export function CalendlyEventEditor({
@@ -58,6 +64,7 @@ export function CalendlyEventEditor({
   initial,
   fichesRattachables = [],
   creationFiche = null,
+  peutEnvoyer = false,
 }: Props): React.ReactElement {
   const router = useRouter();
   const [recherche, setRecherche] = useState("");
@@ -339,14 +346,23 @@ export function CalendlyEventEditor({
                   </div>
                 </div>
               ) : (
-                <button
-                  type="button"
-                  className="admin-button admin-button-secondary"
-                  onClick={() => setConfirmerCreation(true)}
-                  disabled={isPending}
-                >
-                  Créer la fiche apporteur depuis ce rendez-vous
-                </button>
+                <div className="flex flex-col items-start gap-2">
+                  {peutEnvoyer ? (
+                    <BoutonOuvrirDossierContrat
+                      calendlyEventId={id}
+                      creerAvant
+                      libelle="Créer la fiche et préparer le contrat"
+                    />
+                  ) : null}
+                  <button
+                    type="button"
+                    className={peutEnvoyer ? "admin-link" : "admin-button admin-button-secondary"}
+                    onClick={() => setConfirmerCreation(true)}
+                    disabled={isPending}
+                  >
+                    Créer seulement, aucun e-mail
+                  </button>
+                </div>
               )}
             </div>
           ) : null}

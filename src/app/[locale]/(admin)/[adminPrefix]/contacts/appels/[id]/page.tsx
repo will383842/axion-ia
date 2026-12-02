@@ -326,6 +326,10 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
             }}
             fichesRattachables={fichesRattachables}
             creationFiche={creationFiche}
+            peutEnvoyer={peutEngager(
+              (session?.user as { role?: string } | undefined)?.role,
+              "contresigner",
+            )}
           />
         </div>
 
