@@ -8,9 +8,28 @@
 > existantes et toutes les suivantes) apparaît **automatiquement, sans saisie à la main**, sur la
 > page du site que l'épingle vise.
 > Code lu : `main` du site au commit `c91caec1`, `master` du Studio au commit `7a49c99`.
-> Non lu : l'audit interne SEO/GEO des épingles du 02/12/2026 (document privé, hors dépôt). Les
+> Non lu : un recensement interne des épingles du 02/12/2026 (hors dépôt). Les
 > chiffres qui en viennent (98 épingles existantes dont 60 `vis_ep` et 38 `vis_ep2`, 55 pages,
 > 15 épingles hors sujet) sont repris tels quels et marqués « audit ».
+
+## Lots et ordre de fusion
+
+| Lot      | Dépôt  | Dépend de          | Relecture                      |
+| -------- | ------ | ------------------ | ------------------------------ |
+| **S-1**  | site   | rien               | Opus (concepteur + auditeur)   |
+| **S-2**  | site   | S-1                | Opus (concepteur + auditeur)   |
+| **St-1** | Studio | S-1                | Opus                           |
+| **St-2** | Studio | St-1, S-2          | Opus                           |
+| **S-3**  | site   | S-2                | Sonnet + Opus (JSON-LD)        |
+| **S-4**  | site   | S-3                | Sonnet                         |
+| **S-5**  | site   | S-2                | Opus (`deploy-coolify.yml`)    |
+| **S-6**  | site   | S-3                | Sonnet                         |
+| **St-3** | Studio | St-2, S-6          | Sonnet (Opus si `zernio.ts`)   |
+| **St-4** | Studio | St-3               | Opus                           |
+| **S-7**  | site   | S-2                | Opus (suppression de fichiers) |
+
+**Ordre de fusion** : S-1 → S-2 → St-1 → St-2 → S-3 → S-4 → S-5 → S-6 → St-3 → St-4 → S-7.
+**Rien ne s'allume avant que S-1 à S-6 soient en ligne** (vérifier `x-axion-build-sha`, pas la fusion).
 
 ## 0. En bref
 
@@ -35,7 +54,7 @@
    « Axion-IA détenteur » : le photographe est crédité, et la licence déclarée est celle
    d'Unsplash. Une image où apparaît une personne est « tous droits réservés » par défaut (D3).
    Sans source connue, l'image ne part pas sur le site (§ 2.3).
-5. **La photo de Will est autorisée sur le site** (elle y est déjà : `a-propos`,
+5. **La photo de Williams est autorisée sur le site** (elle y est déjà : `a-propos`,
    `equipe/williams`), avec alt, `ImageObject` et XMP, toujours par le relais, **jamais dans le
    dépôt public du Studio**. Les photos d'autres personnes (clients, stagiaires) restent exclues
    (§ 2.4, décision D3).
@@ -79,7 +98,7 @@
 | Sitemap images FR                        | `<loc>` = `/fr/galerie/<slug>`, filtré par `isGalleryPageIndexable`. `force-dynamic`, revalidation 3600 s, XML vide pendant le build. `images-en.xml` répond vide et n'est pas listé tant que `EN_LOCALE_ENABLED` n'est pas `"true"`.                                                                                                                                                                                     | `src/app/sitemaps/images-fr.xml/route.ts`, `images-en.xml/route.ts:32,110`, `sitemap-index.xml/route.ts:329`                                   |
 | Modèle « image listée sur sa page hôte » | `sitemap-images-services.xml` lit le manifeste statique `PAGE_IMAGES_MANIFEST`. Du code statique : ne convient pas à des épingles qui arrivent au fil de l'eau.                                                                                                                                                                                                                                                           | `src/lib/seo/page-images.ts`                                                                                                                   |
 | JSON-LD image                            | `buildImageObjectJsonLd` (`src/lib/seo.ts` ~l. 2382) : `acquireLicensePage` = **les CGV** (l. 2481), qui ne disent **rien** de la licence des images, et `copyrightNotice` porte l'année **en dur** (« © … 2026 — CC BY 4.0 », l. 2498). La raison sociale « AXION IA SAS » est dans `IDENTITE_LEGALE.legalName`.                                                                                                         | `src/lib/seo.ts`, `src/lib/identite-legale-ssot.ts:51`, `src/lib/brand.ts:32`                                                                  |
-| Photo de Will                            | **Déjà publiée sur le site** : `/illustrations/home-founder-william.avif` (2048×2048), avec un `ImageObject` `#portrait` relié à la `Person`. Montrée sur `a-propos`, `equipe/williams`, `presse` et l'accueil.                                                                                                                                                                                                           | `src/lib/seo/williams-person.ts:45-83`, `src/app/[locale]/a-propos/page.tsx:553`                                                               |
+| Photo de Williams                            | **Déjà publiée sur le site** : `/illustrations/home-founder-william.avif` (2048×2048), avec un `ImageObject` `#portrait` relié à la `Person`. Montrée sur `a-propos`, `equipe/williams`, `presse` et l'accueil.                                                                                                                                                                                                           | `src/lib/seo/williams-person.ts:45-83`, `src/app/[locale]/a-propos/page.tsx:553`                                                               |
 | Robots                                   | Aucun robot d'IA n'est bloqué (décision du 09/11/2026), seuls trois aspirateurs le sont. `/image-bank/` n'est pas dans `COMMON_DISALLOW`. Les règles Cloudflare (pare-feu, défi) ne sont pas dans le dépôt.                                                                                                                                                                                                               | `src/app/robots.ts:5-30`                                                                                                                       |
 | llms.txt                                 | Cite la galerie et `sitemaps/images-fr.xml`, pas les images d'épingle.                                                                                                                                                                                                                                                                                                                                                    | `src/app/llms.txt/route.ts:135-139`                                                                                                            |
 | Préchauffage après mise en ligne         | Le job `warm` revalide une **liste fixe** de 24 chemins (`PATHS`), qui doit rester identique à la liste de purge (verrou `tests/unit/ci/deploy-warm-listes.spec.ts`).                                                                                                                                                                                                                                                     | `.github/workflows/deploy-coolify.yml` ~l. 1334-1400                                                                                           |
@@ -197,11 +216,11 @@ dépôt** (variables du serveur du Studio) ; seule une ligne vide est ajoutée �
 | Signature fausse, hors fenêtre ou nonce déjà vu                                                                                                       | 401                                                                                                        |
 | `type` différent de `"epingle"` (V1)                                                                                                                  | 422 « type pas encore reçu »                                                                               |
 | `chemin` hors `ROUTES_AVEC_INFOGRAPHIES` (§ 3.2), hors `/fr/`, avec paramètres, ou différent de la cible calculée depuis `lienZernio`                 | 422 « page sans emplacement » ou « chemin incohérent »                                                     |
-| `personne: "williams"` sur une page hors de la liste autorisée par D3                                                                                 | 422 « photo de Will : page non autorisée »                                                                 |
+| `personne: "williams"` sur une page hors de la liste autorisée par D3                                                                                 | 422 « photo de Williams : page non autorisée »                                                                 |
 | `source.genre: "tiers"` sans photographe, sans URL ou licence inconnue                                                                                | 422 « source de l'image incomplète »                                                                       |
 | Texte (alt, légende, titre, texte de l'infographie) hors bornes, anglais (`altEstAnglais`, #2698), prix, mot de la **liste partagée** § 2.7           | 422 avec le motif en français                                                                              |
 | Image hors bornes du `type` (§ 2.8 : épingle 2:3 ±1 %, largeur ≥ 1000, ≤ 20 Mo, PNG ou JPEG) ou **vrai type du fichier** (octets) différent de `mime` | 422                                                                                                        |
-| `chemin` valide mais **pas encore dans la liste fermée** (§ 3.2)                                                                                      | 422 « page sans emplacement » **+ alerte** au Studio : jamais un refus silencieux                          |
+| `chemin` valide mais **pas encore dans la liste fermée** (§ 3.2)                                                                                      | 422 « page sans emplacement » **+ alerte** : notification au Studio **et** à Telegram « 🔧 Technique » (à coder en St-2 ou St-3) ; jamais un refus silencieux                          |
 | Même `visuelId`/`index` et même `sha256`, même `chemin`, mêmes textes                                                                                 | 200 `{ "etat": "deja-recu" }`, sans téléchargement ni écriture                                             |
 | Même clé, même `sha256`, textes ou `chemin` différents                                                                                                | mise à jour **sans** retélécharger : textes changés, ou image déplacée de page (les deux pages revalidées) |
 | Même clé, nouveau `sha256`                                                                                                                            | nouvel `ImageAsset` ; l'ancien est désactivé **après** que le nouveau est rangé                            |
@@ -210,16 +229,16 @@ dépôt** (variables du serveur du Studio) ; seule une ligne vide est ajoutée �
 
 Le téléchargement, Sharp et l'écriture XMP tournent **dans la route, en synchrone** (1 à 2 s
 pour 1000×1500 : **à mesurer**, car l'import fabrique WebP **et** AVIF en 4 tailles, face au
-délai de **10 s** du client du Studio, `src/fournisseurs/site/http.ts`). Si la mesure dépasse
-~6 s au 95ᵉ centile, l'import devient **asynchrone avec un statut** (201 « reçu », puis `GET`
-d'état), dans un chantier qui ne crée pas de nouvelle forme de tâche vue par l'ancien worker.
+délai de **10 s** du client du Studio, `src/fournisseurs/site/http.ts`). **Cette mesure est une porte AVANT S-2** : si elle dépasse
+6 s au 95ᵉ centile, l'import devient **asynchrone avec un statut** (201 « reçu », puis `GET`
+d'état), ou le client du Studio reçoit un **délai propre de 30 s** pour ce seul usage, dans un chantier qui ne crée pas de nouvelle forme de tâche vue par l'ancien worker.
 Garde-fous : Sharp avec `limitInputPixels` (plafond de pixels) et vérification du **vrai type**
 du fichier par ses octets, avant tout traitement.
 
 **Deux envois simultanés de la même clé** : la réception prend un **verrou** (verrou Redis ou
 transaction avec `pg_advisory_xact_lock` sur `visuelId:index`), relit la ligne sous verrou, et
 la contrainte `@@unique([visuelId, index])` fait le reste : jamais deux images en banque pour une
-même clé ; le second envoi reçoit `deja-recu` ou attend. Test : deux `POST` parallèles.
+même clé ; le second envoi reçoit `deja-recu` ou attend. **Le verrou n'est pas gardé pendant le téléchargement** : on télécharge et on vérifie l'empreinte d'abord, puis on prend le verrou pour l'écriture. Test : deux `POST` parallèles.
 
 **Jeton de 15 min et relais** : à vérifier avant S-2 si le relais du Studio
 (`/api/medias-publics/…`) **répond directement** ou **renvoie vers une URL R2 signée**. Dans le
@@ -273,7 +292,7 @@ Studio, `publishedAt = null` (hors galerie, D4). Licence **selon la source** :
 | `maison`, `personne: "williams"`                   | `all-rights-reserved` | page de licence du site                        | `Axion IA SAS` (provisoire : vérifier qui détient les droits de la photo) | vides                                  | vide                     |
 | `tiers`, `licence: "unsplash"` (**pas Unsplash+**) | `unsplash`            | `https://unsplash.com/license`                 | le photographe                                                            | nom et page du photographe             | URL de la photo Unsplash |
 
-Le **crédit visible** de l'image maison est `IDENTITE_LEGALE.legalName` (« Axion IA SAS », décision W1 = A) : légende, JSON-LD, XMP. Williams Jullin peut rester **auteur** (`Person`) dans le JSON-LD, mais n'est pas le crédit affiché. **Une image où apparaît une personne** (photo de Will) n'est **pas** CC BY 4.0 par défaut : `licenseType = "all-rights-reserved"` (D3).
+Le **crédit visible** de l'image maison est `IDENTITE_LEGALE.legalName` (« Axion IA SAS », décision W1 = A) : légende, JSON-LD, XMP. Williams Jullin peut rester **auteur** (`Person`) dans le JSON-LD, mais n'est pas le crédit affiché. **Une image où apparaît une personne** (photo de Williams) n'est **pas** CC BY 4.0 par défaut : `licenseType = "all-rights-reserved"` (D3).
 
 Une image de tiers n'est **jamais** déclarée CC BY 4.0 ni « Axion-IA détenteur », ni dans la
 base, ni dans le JSON-LD (§ 4.1), ni dans le sitemap (§ 4.2), ni dans le XMP (§ 4.7). La mise en
@@ -298,13 +317,13 @@ purgé aujourd'hui : signalé, traité dans une PR à part.
 
 ### 2.4 Vie privée : ce qui part et ce qui ne part jamais
 
-**Correction de la v1 du plan.** La règle « jamais le visage de Will » vaut pour le **dépôt
-public du Studio**, pas pour le site. Will veut sa photo visible dans Google Images et dans les
+**Correction de la v1 du plan.** La règle « jamais le visage de Williams » vaut pour le **dépôt
+public du Studio**, pas pour le site. le propriétaire du projet veut sa photo visible dans Google Images et dans les
 réponses des IA. Le site la publie déjà (`williams-person.ts:45`, `a-propos/page.tsx:553`).
 
 | Contenu                             | Site                                                                                                                                                                                                                                                         | Dépôt public du Studio                                                                |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| Photo de Will                       | **Autorisée**, avec alt, `ImageObject` (sujet : la `Person` Williams Jullin), XMP. Pages : selon D3 (recommandé : `a-propos`, `equipe/williams` et la page visée par l'épingle). Toujours par le relais. Licence : **tous droits réservés** par défaut (D3). | **Jamais** : ni image, ni clé R2, ni URL dans le code, les tests ou la documentation. |
+| Photo de Williams                       | **Autorisée**, avec alt, `ImageObject` (sujet : la `Person` Williams Jullin), XMP. Pages : selon D3 (recommandé : `a-propos`, `equipe/williams` et la page visée par l'épingle). Toujours par le relais. Licence : **tous droits réservés** par défaut (D3). | **Jamais** : ni image, ni clé R2, ni URL dans le code, les tests ou la documentation. |
 | Photo d'un client, stagiaire, tiers | **Jamais**.                                                                                                                                                                                                                                                  | Jamais.                                                                               |
 | Voix (vidéo)                        | Pas en V1 (§ 2.8).                                                                                                                                                                                                                                           | Jamais.                                                                               |
 | Prix, mots interdits                | Refusés des deux côtés (§ 2.7).                                                                                                                                                                                                                              | —                                                                                     |
@@ -325,7 +344,7 @@ réponses des IA. Le site la publie déjà (`williams-person.ts:45`, `a-propos/p
 
 **Site, à la réception** : la même liste (copie locale testée sur les mêmes exemples), le
 contrôle d'anglais, le retrait des EXIF (GPS compris) par Sharp, les bornes de l'image, la règle
-« photo de Will seulement sur les pages autorisées ».
+« photo de Williams seulement sur les pages autorisées ».
 
 ⚠️ **Limite assumée** : aucun des deux côtés ne sait « voir » un visage. La garantie repose sur
 la déclaration (par lot ou par genre). Décision D3.
@@ -405,7 +424,7 @@ de tests lisent. Elle s'applique à l'alt, à la légende, au titre et au texte 
 | « Williams seul »                    | positionnement                                          |
 | « son équipe »                       | positionnement                                          |
 | « lui-même »                         | positionnement                                          |
-| « OÜ », « Estonie »                  | identité légale (société estonienne, jamais citée)      |
+| « OÜ », « Estonie »                  | identité légale : AXION IA SAS, société française ; ces mots ne doivent jamais apparaître |
 | « générée par IA » (et variantes)    | aucune mention du procédé sur le site                   |
 | « Aucun gain garanti »               | promesse de gain (déjà dans la liste Zernio)            |
 | frais de déplacement (toute mention) | tarifs                                                  |
@@ -415,9 +434,8 @@ de tests lisent. Elle s'applique à l'alt, à la légende, au titre et au texte 
 
 **Mentions IA côté site** : l'import ne doit en ajouter **aucune**. Vérifié dans le code : pas de
 `digitalSourceType` ni d'`isBasedOn` (`image-seo.service.ts:210`) ; il reste à garantir, par
-test, que `sourceType` n'est jamais `ai_generated`, que `isAiGenerated` est faux, et que **ni
-l'enrichissement IA ni une légende de type « Manon » (persona éditoriale générée par IA,
-`a-propos/page.tsx:548`) ne sont appliqués** (pas de file `image-bank-enrich`, § 2.2).
+test, que `sourceType` n'est jamais `ai_generated`, que `isAiGenerated` est faux, et que **aucune
+légende d'enrichissement automatique n'est appliquée** (pas de file `image-bank-enrich`, § 2.2).
 Le `contenuIA` du Studio reste une donnée Pinterest ; il n'est pas transmis au site.
 
 **JSON-LD** : « Axion IA SAS » vient de `IDENTITE_LEGALE.legalName`, **sans année en dur**
@@ -527,7 +545,7 @@ site, § 5), pas par la PR qui la « découvre » : une PR du Studio ne peut pas
 | `/fr/sites-web-augmentes/chatbot-rag`                                                                          | ISR 3600                                       | avant le CTA final                                                                 | —                                                                                      |
 | `/fr/sites-web-augmentes/recherche-semantique`                                                                 | ISR 3600                                       | avant le CTA final                                                                 | —                                                                                      |
 | `/fr/roi`                                                                                                      | ISR 3600 (ne lit pas la base)                  | avant le CTA final                                                                 | —                                                                                      |
-| `/fr/a-propos`                                                                                                 | ISR **86400**                                  | après la carte de Will                                                             | `unstable_cache` + `revalidatePath` suffisent ; pas de changement de `revalidate`      |
+| `/fr/a-propos`                                                                                                 | ISR **86400**                                  | après la carte de Williams                                                             | `unstable_cache` + `revalidatePath` suffisent ; pas de changement de `revalidate`      |
 | `/fr/equipe/williams` (branche `slug === "williams"` de `equipe/[slug]`)                                       | ISR **86400**, `dynamicParams = true`          | après la bio                                                                       | idem ; le composant n'est rendu que dans la branche `williams`, jamais sur une persona |
 | `/fr/journee-ia` (une épingle d'article sur quatre)                                                            | ISR 3600                                       | avant le CTA final                                                                 | —                                                                                      |
 
@@ -592,13 +610,13 @@ Image **de tiers** (fond Unsplash) : `license` = `https://unsplash.com/license`,
 "name": "<photographe>", "url": "<page du photographe>" }`, `copyrightNotice` = « © <photographe> »,
 et `contributor` = la `Person` Williams Jullin (mise en page). **Jamais** CC BY 4.0.
 
-Photo de Will (`personne: "williams"`) : en plus, `about` = `{ "@id": "<FOUNDER_PERSON_ID>" }`, et
-`license` omise (tous droits réservés par défaut, D3) au lieu de CC BY 4.0.
+Photo de Williams (`personne: "williams"`) : en plus, `about` = `{ "@id": "<FOUNDER_PERSON_ID>" }`, et
+`license` = **l'URL de la page de licence du site** (« tous droits réservés », D3) au lieu de CC BY 4.0. **Une seule règle**, identique dans l'`ImageObject`, le sitemap (`image:license`) et le XMP (`WebStatement`).
 
 - **`acquireLicensePage`** : la valeur actuelle (CGV, `seo.ts:2481`) mène à une page qui ne dit
   rien de la licence des images : Google peut l'ignorer. On crée une courte section « Licence des
   images » (CC BY 4.0 pour les images maison, crédit demandé, contact pour les autres usages)
-  sur une page existante, à décider par Will (D2) ; par défaut, une ancre
+  sur une page existante, à décider par le propriétaire du projet (D2) ; par défaut, une ancre
   `/fr/mentions-legales#licence-des-images` plutôt qu'une page nouvelle. L'exemple ci-dessus
   montre l'emplacement, pas l'URL définitive.
 - **`author` relié à `/fr/equipe/williams`** : `url` explicite, et l'`@id` est celui de
@@ -631,7 +649,7 @@ Fichier exact : `src/app/sitemaps/images-fr.xml/route.ts`, plus une fonction pur
 </url>
 ```
 
-- `image:license` suit la source : `https://unsplash.com/license` pour une image de tiers.
+- `image:license` suit la source : `https://unsplash.com/license` pour une image de tiers ; **l'URL de la page de licence du site** (« tous droits réservés ») pour la photo de Williams (`personne: "williams"`), comme dans l'`ImageObject` (§ 4.1) et le XMP (§ 4.7).
 - Un seul `<url>` par page, avec **exactement** les images affichées (au plus 8, § 3.1) ; pages indexables seulement (`ROUTES_AVEC_INFOGRAPHIES`, pas de
   noindex, hors pages 301 de #2694).
 - Au build (`stub.invalid`) : pas de branche ; repli vide sur erreur.
@@ -659,7 +677,7 @@ Un `<figure data-epingle="<visuelId>">` contenant un `<img>` dont le `src` conti
 
 ### 4.5 Branchement sur le contrôle avant départ (PR Studio #2025)
 
-Règle **12 bis : l'image de CETTE épingle est sur la page**, **parmi les 8 au plus affichées** (§ 3.1) : une épingle plus ancienne que les 8 plus récentes de sa page n'est pas en faute, la règle la déclare « hors plafond » (avertissement) et non « absente » : `data-epingle="<visuelId>"` avec
+Règle **12 bis : l'image de CETTE épingle est sur la page**, **parmi les 8 au plus affichées** (§ 3.1) : une épingle plus ancienne que les 8 plus récentes de sa page n'est pas en faute, la règle la déclare « hors plafond » (avertissement) et non « absente » : `data-epingle="<visuelId>"` avec La règle 12 bis exige `license` dans l'`ImageObject` et l'accepte pour `personne:williams` (valeur = URL de la page de licence du site, jamais omise).
 un `<img>` conforme au § 4.4, un `ImageObject` `#infographie-<visuelId>` portant `contentUrl`,
 `width`, `height`, `caption`, `license`, `creditText` et `author` ; en option, l'`<image:loc>`
 dans `images-fr.xml`. Avertissement d'abord, puis bloquant derrière
@@ -694,7 +712,7 @@ après le retrait, sur chaque variante servie (WebP, AVIF), avec `withXmp()` (Sh
 | ---------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------- |
 | Creator (`dc:creator`)                   | Axion IA SAS                                                                   | <photographe> ; Axion IA SAS (mise en page) |
 | Credit Line (`photoshop:Credit`)         | Axion IA SAS                                                                   | Photo : <photographe> / Unsplash            |
-| Copyright Notice (`dc:rights`)           | © Axion IA SAS — CC BY 4.0 (« tous droits réservés » si une personne apparaît) | © <photographe> — licence Unsplash          |
+| Copyright Notice (`dc:rights`)           | © Axion IA SAS — CC BY 4.0 (« tous droits réservés » si une personne apparaît ; `license` = page de licence du site) | © <photographe> — licence Unsplash          |
 | Web Statement (`xmpRights:WebStatement`) | page de licence (§ 4.1)                                                        | `https://unsplash.com/license`              |
 | Licensor URL (`plus:Licensor`)           | page de licence                                                                | page de la photo                            |
 
@@ -725,10 +743,10 @@ nommé dans sa description, et ne fusionne pas sans relecture.
 | **S-5**  | site   | Préchauffage : `POST /api/internal/revalidate/epingles` et son appel dans le job `warm` de `deploy-coolify.yml` (§ 2.5).                                                                                                                                                                                                                                                                                                                                                                                                                                     | `revalidate-epingles.spec.ts` (paquets de 30, secret), `deploy-warm-listes.spec.ts` vert, nouveau test qui exige l'appel dans `warm`                                                                                                                                                                                                                                                                             | **Opus obligatoire** (modifie `deploy-coolify.yml`)                               | on retire l'appel ; l'ISR rattrape en 1 h     |
 | **S-6**  | site   | Ajout à la liste fermée (`ROUTES_AVEC_INFOGRAPHIES`) et pose du composant sur les pages manquantes : villes, secteur × activité, guides, mots, page de la ville d'origine, et toute page de l'audit encore absente (§ 3.2).                                                                                                                                                                                                                                                                                                                                  | `routes-avec-infographies.spec.ts` (chaque `page.tsx` listée importe le composant)                                                                                                                                                                                                                                                                                                                               | Sonnet                                                                            | on retire les entrées de la liste             |
 | **S-7**  | site   | Action admin de retrait des orphelins (`ImageAsset` `epingle` désactivés > 30 j, dossiers du volume sans ligne), avec mode essai, jamais automatique (§ 2.3).                                                                                                                                                                                                                                                                                                                                                                                                | `orphelins.spec.ts` (essai sans écriture, jamais un fichier référencé)                                                                                                                                                                                                                                                                                                                                           | **Opus** (suppression de fichiers)                                                | action retirée ; rien n'est supprimé seul     |
-| **St-1** | Studio | `eligible-site.ts` (§ 2.4), champs facultatifs `surSite`, `sourceImage` et `personne` dans `format-lot.ts`, liste partagée § 2.7 dans `mots-interdits-envoi.ts` (+ même fichier d'exemples), alt des épingles d'articles ≥ 80 caractères (`texte-epingle-article.ts:104`).                                                                                                                                                                                                                                                                                   | `eligible-site.test.ts` (photo de Will acceptée et marquée, tiers sans source exclu, vidéo exclue, prix exclu, corbeille exclue, article éligible) ; `textes-interdits.test.ts` ; `pr6-import-lot` vert                                                                                                                                                                                                          | **Opus**                                                                          | module pur, sans effet                        |
+| **St-1** | Studio | `eligible-site.ts` (§ 2.4), champs facultatifs `surSite`, `sourceImage` et `personne` dans `format-lot.ts`, liste partagée § 2.7 dans `mots-interdits-envoi.ts` (+ même fichier d'exemples), alt des épingles d'articles ≥ 80 caractères (`texte-epingle-article.ts:104`).                                                                                                                                                                                                                                                                                   | `eligible-site.test.ts` (photo de Williams acceptée et marquée, tiers sans source exclu, vidéo exclue, prix exclu, corbeille exclue, article éligible) ; `textes-interdits.test.ts` ; `pr6-import-lot` vert                                                                                                                                                                                                          | **Opus**                                                                          | module pur, sans effet                        |
 | **St-2** | Studio | Client `src/fournisseurs/site/epingles.ts`, file `envoisEpinglesSite` (clé `visuelId:index`), tour `tourEpinglesSite`, paramètre `epingles.surSite` (éteint). Jeton de relais **de 15 min** pour ce seul usage (paramètre de durée ajouté à `creerJetonMediaBuffer`, défaut inchangé à 30 jours).                                                                                                                                                                                                                                                            | `client.test.ts`, `file.test.ts` (essais espacés, nouveau jeton à chaque essai, `refuse`), `jeton-court.test.ts` (expiré après 15 min, Buffer inchangé), `reseau-interdit` actif                                                                                                                                                                                                                                 | **Opus**                                                                          | `epingles.surSite` éteint                     |
 | **St-3** | Studio | Branchements (validation, corbeille, changement de lien ou d'image), calcul de `lienZernio`, état dans la fiche, comparaison quotidienne et action « Tout renvoyer » (§ 2.5).                                                                                                                                                                                                                                                                                                                                                                                | `branchements.test.ts`, `lien-zernio.test.ts` (lien chez Zernio prioritaire, cible 301), `ecart.test.ts` (écart → file + alerte)                                                                                                                                                                                                                                                                                 | Sonnet ; **Opus** si `zernio.ts` est touché (à éviter)                            | interrupteur éteint                           |
-| **St-4** | Studio | Rattrapage `rattraperEpinglesSurSite` en **mode essai** (listes du § 8 : éligibles, photo de Will, tiers sans crédit, hors sujet à corriger, sans emplacement), puis réel sur action de Will. Règle 12 bis (après #2025).                                                                                                                                                                                                                                                                                                                                    | `rattrapage.test.ts` (essai sans écriture, rapatriée sans visuel « exclue : pas d'image », hors sujet « lien à corriger d'abord ») ; `controle-epingle-avant-depart.test.ts` (12 bis)                                                                                                                                                                                                                            | **Opus**                                                                          | interrupteur éteint ; `DELETE` par `visuelId` |
+| **St-4** | Studio | Rattrapage `rattraperEpinglesSurSite` en **mode essai** (listes du § 8 : éligibles, photo de Williams, tiers sans crédit, hors sujet à corriger, **sujet faible gardée** (recommandation « Pinterest seulement »), sans emplacement), puis réel sur action du propriétaire du projet. Règle 12 bis (après #2025).                                                                                                                                                                                                                                                                                                                                    | `rattrapage.test.ts` (essai sans écriture, rapatriée sans visuel « exclue : pas d'image », hors sujet « lien à corriger d'abord ») ; `controle-epingle-avant-depart.test.ts` (12 bis)                                                                                                                                                                                                                            | **Opus**                                                                          | interrupteur éteint ; `DELETE` par `visuelId` |
 
 **Ordre de fusion** : S-1 → S-2 → St-1 → St-2 → S-3 → S-4 → S-5 → S-6 → St-3 → St-4 → S-7.
 
@@ -745,10 +763,18 @@ du déploiement bloque la mise en ligne. `SITE_EPINGLES_SECRET` est posé **hors
 déployeur, jamais écrit dans une PR.
 
 **Étape 0, TOUT DE SUITE, avant le chantier** (décision W5 = A) : corriger dans le Studio le lien
-des **15 épingles hors sujet** (audit), **dans la fiche existante** (jamais par réimport, § 2.2),
-en suivant § 2.6 : elles sont programmées, donc supprimer puis recréer chez Zernio. Les 98
-épingles partent ensuite **à leur date** sur Pinterest ; leur image arrive **plus tard** sur la
-page, quand le chantier est en ligne.
+des **15 épingles au sujet faible** (audit), **dans la fiche existante** (jamais par réimport, § 2.2),
+en suivant § 2.6. Les 98 épingles partent ensuite **à leur date** sur Pinterest ; leur image arrive
+**plus tard** sur la page, quand le chantier est en ligne.
+
+- **(a) Les 5 déjà corrigées dans le Studio le 02/12 au soir** (`vis_ep2-0c828456`,
+  `vis_ep2-1989bc38`, `vis_ep2-1c099196`, `vis_ep2-72ac9f1b`, `vis_ep2-82244648`) : l'étape 0
+  **vérifie** que le lien a bien été changé **dans la fiche existante** (même `visuelId`, pas de
+  réimport) et que leur post Zernio, **s'il existe déjà**, est **supprimé puis recréé** avec le
+  nouveau lien ; sinon l'image irait sur l'ancienne page.
+- **(b) Les 10 gardées faute de meilleure page** : le mode essai de St-4 les range dans une liste
+  **« sujet faible, gardée »**, avec la recommandation **« Pinterest seulement »** tant que S-6
+  n'a pas ouvert une page qui leur correspond. Cette recommandation est **écrite dans D11**.
 
 **Mise en route (actions du propriétaire du projet, dans cet ordre)** :
 
@@ -782,7 +808,7 @@ images restent sur le volume, inertes.
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **D1**  | Option de transfert : C (relais et banque d'images du site) ou B (bucket public, à créer)                                                                                                                                                        | **C**.                                                                                                                                                                                                                                                                                     |
 | **D2**  | Licence : CC BY 4.0 **pour les seules images maison** ; licence d'Unsplash et crédit du photographe pour les images de tiers ; où publier la section « Licence des images » (`acquireLicensePage`)                                               | CC BY 4.0 pour le maison ; jamais pour un tiers ; section dans `mentions-legales` (ancre), pas les CGV.                                                                                                                                                                                    |
-| **D3**  | Photo de Will sur le site : sur quelles pages (a) `a-propos` et `equipe/williams` seulement, (b) aussi la page visée par l'épingle ; garantie « aucune autre personne » par déclaration (lot, genre) ; **licence** de toute image où il apparaît | **(b)**, avec `about` = Williams Jullin ; jamais dans le dépôt public ; clients et tiers toujours exclus. **Licence : « tous droits réservés » par défaut ; CC BY seulement pour les infographies sans personne** (provisoire, à confirmer) ; vérifier qui détient les droits de la photo. |
+| **D3**  | Photo de Williams sur le site : sur quelles pages (a) `a-propos` et `equipe/williams` seulement, (b) aussi la page visée par l'épingle ; garantie « aucune autre personne » par déclaration (lot, genre) ; **licence** de toute image où il apparaît | **(b)**, avec `about` = Williams Jullin ; jamais dans le dépôt public ; clients et tiers toujours exclus. **Licence : « tous droits réservés » par défaut ; CC BY seulement pour les infographies sans personne** (provisoire, à confirmer) ; vérifier qui détient les droits de la photo. |
 | **D4**  | Les épingles apparaissent-elles aussi dans la galerie `/fr/galerie` ?                                                                                                                                                                            | Non au départ.                                                                                                                                                                                                                                                                             |
 | **D5**  | Nombre maximal par page, titre du bloc                                                                                                                                                                                                           | **8** (W4 = A : toutes affichées jusqu'à 8, chargées en différé), « Infographies ».                                                                                                                                                                                                        |
 | **D6**  | Règle 12 bis : avertissement puis bloquante, quand                                                                                                                                                                                               | Bloquante 7 jours après le rattrapage.                                                                                                                                                                                                                                                     |
@@ -790,7 +816,7 @@ images restent sur le volume, inertes.
 | **D8**  | Secrets hors dépôt, variables Coolify, volume en écriture et sauvegardé, Cloudflare, allumage, rattrapage réel                                                                                                                                   | Dans l'ordre du § 5.                                                                                                                                                                                                                                                                       |
 | **D9**  | Une page secteur avec épingle dans les URL du `lhci` post-déploiement                                                                                                                                                                            | Oui.                                                                                                                                                                                                                                                                                       |
 | **D10** | Sort des **60 épingles `vis_ep`** (titre inscrit sur l'image) et des **98 images / 55 pages** de l'audit : lesquelles vont sur le site                                                                                                           | Après le mode essai : maison → oui ; fond Unsplash → oui **seulement** avec photographe et URL retrouvés ; sans source retrouvée → Pinterest seulement.                                                                                                                                    |
-| **D11** | Épingles hors sujet (15, audit) : corriger le lien **tout de suite** (étape 0). Les 98 épingles existantes sont toutes programmées, aucune publiée : le cas « déjà publiée » n'en concerne aucune                                                | Supprimer puis recréer chez Zernio, dans la fiche existante. Cas « publiée » : futur seulement, voir § 8.                                                                                                                                                                                  |
+| **D11** | Épingles hors sujet (15, audit) : corriger le lien **tout de suite** (étape 0). Les 98 épingles existantes sont toutes programmées, aucune publiée : le cas « déjà publiée » n'en concerne aucune                                                | Supprimer puis recréer chez Zernio, dans la fiche existante. Cas « publiée » : futur seulement, voir § 8. Les 5 déjà corrigées le 02/12 : vérifier lien et post Zernio ; les 10 gardées faute de meilleure page : **« Pinterest seulement »** tant que S-6 n'a pas ouvert une page qui leur correspond.                                                                                                                                                                                  |
 | **D12** | Autres formats (Stories 9:16, carrousels 1:1 / 4:5, vidéos) : calendrier de la V4                                                                                                                                                                | Après 1 mois de V1 stable ; même table avec `type`.                                                                                                                                                                                                                                        |
 | **D13** | Liste partagée des textes interdits (§ 2.7) : la valider telle qu'écrite, et la page « Grenoble » exacte qui fait exception                                                                                                                      | Valider ; exception limitée à la page Grenoble des implantations.                                                                                                                                                                                                                          |
 
@@ -799,33 +825,32 @@ images restent sur le volume, inertes.
 | #      | Décision                                                 | État                                                                                                  |
 | ------ | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | **W1** | Crédit visible : « Axion IA SAS » seul                   | **A, retenue**                                                                                        |
-| **W2** | Licence de la photo de Will et des images où il apparaît | **Provisoire (B)** : « tous droits réservés » par défaut ; en attente de confirmation du propriétaire |
+| **W2** | Licence de la photo de Williams et des images où il apparaît | **Provisoire (B)** : « tous droits réservés » par défaut ; en attente de confirmation du propriétaire |
 | **W3** | Pages futures : liste fermée mais élargie                | **A, retenue** (lot S-6)                                                                              |
 | **W4** | Plafond d'images par page                                | **A, retenue** : 8, chargées en différé                                                               |
 | **W5** | Calendrier : épingles à leur date, image plus tard       | **A, retenue** ; liens des 15 hors sujet corrigés à l'étape 0                                         |
 
 ## 8. Ce que ce plan n'a pas pu vérifier, et comment le trancher
 
-- **L'audit** interne SEO/GEO des épingles du 02/12/2026 est un document privé, hors dépôt. Le
+- **Le recensement interne** des épingles du 02/12/2026 est hors dépôt. Le
   sort de ses chiffres :
   - **98 épingles existantes** (60 `vis_ep` + 38 `vis_ep2`, toutes programmées, aucune publiée) :
     mode essai de St-4. Une épingle **rapatriée de Zernio** n'a ni image ni lien dans le Studio :
     « exclue, pas d'image » ; réimport par lot JSON si le propriétaire le veut.
   - **60 épingles `vis_ep`** (audit : elles portent le titre inscrit sur l'image ; l'audit ne dit
-    pas que ce sont des photos) : le mode essai les classe en « photo de Will »,
+    pas que ce sont des photos) : le mode essai les classe en « photo de Williams »,
     « fond de tiers avec crédit », « fond de tiers sans source » et « autre personne ». **Aucune
     ne part avant D10.** Pour celles à fond Unsplash, retrouver la photo (URL, photographe) : sans
     elle, pas de site.
   - **98 images / 55 pages** (audit) : les pages sont reportées au § 3.2 ; celles que le code n'a
     pas permis d'identifier seront ajoutées par le lot S-6 (liste fermée, § 3.2). Les images : même tri que
     ci-dessus.
-  - **15 épingles hors sujet** (audit) : lien corrigé dans le Studio **tout de suite** (étape 0 du § 5), dans la fiche existante, donc avant toute installation d'image. Conduite du § 2.6.
-    sinon l'image irait sur une page qui ne lui correspond pas. Conduite du § 2.6.
+  - **15 épingles hors sujet** (audit) : lien corrigé dans le Studio **tout de suite** (étape 0 du § 5), dans la fiche existante, donc avant toute installation d'image, sinon l'image irait sur une page qui ne lui correspond pas. Conduite du § 2.6. Les 10 gardées faute de meilleure page : « Pinterest seulement » jusqu'à S-6 (D11).
 - **Pinterest et Zernio permettent-ils de changer le lien d'une épingle publiée ?** Le client
   Zernio du Studio connaît `PUT /v1/posts/{id}` et `DELETE /v1/posts/{id}`
   (`zernio-client.ts:357-359`), mais rien ne dit si un `PUT` sur un post **publié** change le
   lien chez Pinterest. À vérifier sur **une** épingle de test avant St-3 (documentation Zernio,
-  puis essai réel décidé par Will). Conduite : non publiée → supprimer puis recréer ; publiée et
+  puis essai réel décidé par le propriétaire du projet). Conduite : non publiée → supprimer puis recréer ; publiée et
   lien modifiable → modifier ; publiée et non modifiable → garder, et D11.
 - **Le service de `/image-bank/*` en production**, le **montage en écriture** et la
   **sauvegarde** du volume : prérequis de S-2.
@@ -837,7 +862,7 @@ images restent sur le volume, inertes.
   signée ? (§ 2.2) — à trancher avant S-2.
 - **Durée de l'import synchrone** (WebP + AVIF, 4 tailles) face au délai de 10 s du client du
   Studio (§ 2.2) — à mesurer avant S-2.
-- **Droits de la photo de Will** : qui détient les droits (photographe ?) avant toute licence
+- **Droits de la photo de Williams** : qui détient les droits (photographe ?) avant toute licence
   libre (D3, W2).
 - **La garde de dérive des fichiers réels du Studio** n'est pas visible dans le dépôt public :
   à confirmer auprès de `f4` / `0a` avant la première PR Studio.
@@ -861,14 +886,14 @@ images restent sur le volume, inertes.
 
 | #   | Manque                                                                                                                    | Où c'est traité                                   |
 | --- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| 1   | Photo de Will autorisée sur le site, jamais dans le dépôt public                                                          | § 0 (5), § 1 (photo de Will), § 2.4, § 4.1, D3    |
+| 1   | Photo de Williams autorisée sur le site, jamais dans le dépôt public                                                          | § 0 (5), § 1 (photo de Williams), § 2.4, § 4.1, D3    |
 | 2   | Fonds Unsplash : source, crédit, licence adaptée, jamais CC BY ni Axion-IA détenteur                                      | § 0 (4), § 2.2, § 2.3, § 4.1, § 4.2, § 4.7, D2    |
 | 3   | Sort des 60 épingles photo `vis_ep` et des 98 images / 55 pages de l'audit                                                | § 0 (6), § 8, D10                                 |
 | 4   | Stories, carrousels, vidéos (V4) : `type`, bornes par type, table, lien avec les vidéos                                   | § 0 (10), § 2.2, § 2.3, § 2.8, D12                |
 | 5   | Clé = id du visuel, ancienne clé `ep2-` retirée du site                                                                   | § 0 (2), § 1 (clé d'épingle), § 2.2, § 2.3, § 4.4 |
 | 6   | Épingles déjà chez Zernio avec l'ancien lien ; lien modifiable ?                                                          | § 2.2 (`lienZernio`), § 2.6, § 8, D11             |
 | 7   | Tableau des pages complété (hubs, formations/secteurs, par-fonction, sites-web-augmentes, roi, a-propos, equipe/williams) | § 3.2                                             |
-| 8   | Lien des 15 épingles hors sujet corrigé avant l'image                                                                     | § 0 (6), § 5 (mise en route, étape 5), § 8, D11   |
+| 8   | Lien des 15 épingles hors sujet corrigé avant l'image                                                                     | § 0 (6), § 5 (étape 0), § 8, D11   |
 | 9   | Visibilité Google Images / IA                                                                                             | § 4.6                                             |
 | 10  | Champs IPTC/XMP réécrits après Sharp                                                                                      | § 1 (métadonnées), § 4.7                          |
 | 11  | ISR tranché + préchauffage dans le job `warm`                                                                             | § 2.5, S-5                                        |
@@ -898,7 +923,7 @@ images restent sur le volume, inertes.
 | 30  | Liste fermée élargie ; lot S-6 ; refus avec alerte, jamais silencieux                                                | § 2.2, § 3.2, § 5, W3                 |
 | 31  | Verrou contre deux envois simultanés ; import synchrone à mesurer ; `limitInputPixels` ; vrai type du fichier        | § 2.2, S-2, § 8                       |
 | 32  | Calendrier réel : épingles à leur date ; 15 hors sujet corrigées à l'étape 0                                         | § 0 (6), § 5, § 8, W5                 |
-| 33  | Photo de Will : tous droits réservés par défaut ; Unsplash : liens cliquables, Unsplash+ exclu                       | § 2.3, § 3.1, D3, W2                  |
+| 33  | Photo de Williams : tous droits réservés par défaut ; Unsplash : liens cliquables, Unsplash+ exclu                       | § 2.3, § 3.1, D3, W2                  |
 | 34  | XMP écrit une seule fois ; ancienne image servie 30 jours ; alt ~150 si texte en HTML                                | § 2.2, § 4.4, § 4.7                   |
 | 35  | Purge des nonces au fil des réceptions seulement ; action admin des orphelins = S-7                                  | § 2.3, § 5                            |
 | 36  | Jeton 15 min et relais R2 signé ; `unstable_cache` ; S-5 relue par Opus ; fiche = `fiches.json` + `generer.mjs`      | § 2.2, § 5, § 8, § 9                  |
