@@ -131,15 +131,15 @@ describe("07/10 (ordre de Will) : aucune contresignature sans SIREN valide et AC
   });
 
   it.each([
-    // Lot 39 : registre muet = « Kbis non reçu » (la preuve de remplacement est le Kbis).
-    [{ ok: false, raison: "indisponible" }, "Kbis non reçu"],
-    [{ ok: false, raison: "introuvable" }, "Kbis non reçu"],
+    // Sans marqueur « registre indisponible » : refus simple, aucun Kbis à déposer.
+    [{ ok: false, raison: "indisponible" }, "ne répond pas"],
+    [{ ok: false, raison: "introuvable" }, "introuvable"],
     [{ ok: true, entreprise: { siren: "732829320", active: false } }, "cessée"],
   ])("registre %j : refus avec un message clair, aucun envoi", async (rep, motif) => {
     h.registre.mockResolvedValue(rep);
     const r = await appliquerDecision(ID, "contresigner", null);
     expect(r).toMatchObject({ ok: false });
-    expect((r as { message: string }).message).toMatch(/SIREN à vérifier|Kbis non reçu/);
+    expect((r as { message: string }).message).toContain("SIREN à vérifier");
     expect((r as { message: string }).message).toContain(motif);
     expect(h.envoyer).not.toHaveBeenCalled();
   });

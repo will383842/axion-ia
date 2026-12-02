@@ -66,7 +66,7 @@ const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const ADMIN = "11111111-2222-4333-8444-555566667777";
 const MARQUEUR = {
   _registre_indisponible: "2026-12-01T10:00:00.000Z",
-  _registre_raison: "introuvable",
+  _registre_raison: "indisponible",
 };
 
 const OK = (over: Record<string, unknown> = {}) => ({
@@ -103,7 +103,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("AUTH_SECRET", "secret-de-test");
   h.envoyer.mockResolvedValue("envoye");
-  h.registre.mockResolvedValue({ ok: false, raison: "introuvable" });
+  h.registre.mockResolvedValue({ ok: false, raison: "indisponible" });
   h.lireDossier.mockResolvedValue(dossier("conforme"));
   h.appFindUnique.mockResolvedValue({
     signatureApporteur: {
@@ -168,7 +168,7 @@ describe("registre muet", () => {
         action: "apporteur_reseau.contresignature_sur_kbis",
         targetType: "apporteur_reseau",
         targetId: ID,
-        changes: { registre: "introuvable", kbisVerifie: true },
+        changes: { registre: "indisponible", kbisVerifie: true },
       },
     });
     // Registre toujours muet : le marqueur reste (le Kbis a remplacé le registre, pas effacé le doute).
@@ -222,5 +222,22 @@ describe("registre redevenu OK", () => {
     h.lireDossier.mockResolvedValue(dossier(null, {}));
     await appliquerDecision(ID, "contresigner", null);
     expect(h.appUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("règle de fer : le Kbis ne lève que « indisponible »", () => {
+  it("introuvable, même avec marqueur + Kbis conforme + case cochée : refus", async () => {
+    h.registre.mockResolvedValue({ ok: false, raison: "introuvable" });
+    const r = await appliquerDecision(ID, "contresigner", null, undefined, { kbisVerifie: true });
+    expect(r).toMatchObject({ ok: false });
+    refusSansEcriture();
+  });
+
+  it("registre en panne sans marqueur : refus simple, aucun Kbis demandé", async () => {
+    h.lireDossier.mockResolvedValue(dossier("conforme", {}));
+    const r = await appliquerDecision(ID, "contresigner", null, undefined, { kbisVerifie: true });
+    expect(r).toMatchObject({ ok: false });
+    expect((r as { message: string }).message).toContain("ne répond pas");
+    refusSansEcriture();
   });
 });

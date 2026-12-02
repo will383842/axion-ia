@@ -98,6 +98,8 @@ export function verdictRegistreKbis(e: {
   kbis: EtatPieceKbis;
   kbisVerifie: boolean;
   demandeLe?: Date | null | undefined;
+  /** Le marqueur « registre indisponible » est posé : seul cas où un Kbis peut remplacer le registre. */
+  kbisExige?: boolean;
 }): VerdictKbis {
   const refus = (blocage: string): VerdictKbis => ({ blocage, ...SANS_KBIS });
   if (!e.siren || !sirenValide(e.siren)) return refus(BLOCAGE_SIREN_ABSENT);
@@ -108,6 +110,15 @@ export function verdictRegistreKbis(e: {
   if (!r.ok) {
     // Le registre juge le numéro invalide : un refus, pas un registre muet (aucun Kbis n'y change rien).
     if (r.raison === "siren_invalide") return refus(BLOCAGE_SIREN_ABSENT);
+    // Règle de fer : le Kbis ne lève QUE « indisponible », et seulement s'il est exigé (marqueur).
+    // « Introuvable », ou une panne sans marqueur : refus simple, Kbis ou pas.
+    if (e.kbisExige !== true || r.raison !== "indisponible") {
+      return refus(
+        r.raison === "indisponible"
+          ? "SIREN à vérifier : le registre public ne répond pas pour l'instant. Réessayez dans quelques minutes."
+          : "SIREN à vérifier : introuvable au registre public, le contrat ne peut pas être contresigné. Une micro-entreprise toute neuve peut ne pas encore y être publiée : réessayez dans quelques jours.",
+      );
+    }
     if (e.kbis === "conforme" && e.kbisVerifie) {
       return {
         blocage: null,

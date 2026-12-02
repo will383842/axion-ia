@@ -22,7 +22,7 @@ const entreprise = (over: Record<string, unknown> = {}): ResultatRegistre =>
 const muet = (raison: "introuvable" | "indisponible"): ResultatRegistre => ({ ok: false, raison });
 
 const KBIS: EtatPieceKbis[] = ["aucune", "deposee", "a_retransmettre", "conforme"];
-const base = { siren: SIREN, siret: null, kbisVerifie: false } as const;
+const base = { siren: SIREN, siret: null, kbisVerifie: false, kbisExige: true } as const;
 
 describe("registre OK : le registre juge, le Kbis ne change rien", () => {
   it.each(KBIS)("admis, Kbis %s : autorisé, marqueur retiré, aucun Kbis exigé", (kbis) => {
@@ -74,10 +74,36 @@ describe("registre OK : le registre juge, le Kbis ne change rien", () => {
 });
 
 describe("registre muet : seul un Kbis conforme + case cochée autorise", () => {
-  it.each(["introuvable", "indisponible"] as const)("%s, aucun Kbis : refus", (raison) => {
-    const v = verdictRegistreKbis({ ...base, registre: muet(raison), kbis: "aucune" });
+  it("indisponible, aucun Kbis : refus qui demande le Kbis", () => {
+    const v = verdictRegistreKbis({ ...base, registre: muet("indisponible"), kbis: "aucune" });
     expect(v).toMatchObject({ motifKbis: "non_recu", registreMuet: true, surKbis: false });
     expect(v.blocage).toContain("Kbis non reçu");
+  });
+
+  it("registre muet SANS marqueur + Kbis conforme + case cochée : refus simple", () => {
+    for (const raison of ["indisponible", "introuvable"] as const) {
+      const v = verdictRegistreKbis({
+        ...base,
+        kbisExige: false,
+        registre: muet(raison),
+        kbis: "conforme",
+        kbisVerifie: true,
+      });
+      expect(v).toMatchObject({ registreMuet: false, motifKbis: null, surKbis: false });
+      expect(v.blocage).not.toBeNull();
+      expect(v.blocage).not.toContain("Kbis");
+    }
+  });
+
+  it("introuvable AVEC marqueur + Kbis conforme + case cochée : refus", () => {
+    const v = verdictRegistreKbis({
+      ...base,
+      registre: muet("introuvable"),
+      kbis: "conforme",
+      kbisVerifie: true,
+    });
+    expect(v).toMatchObject({ registreMuet: false, motifKbis: null, surKbis: false });
+    expect(v.blocage).toContain("introuvable au registre public");
   });
 
   it("la demande est partie le … / pas encore partie", () => {
@@ -98,7 +124,7 @@ describe("registre muet : seul un Kbis conforme + case cochée autorise", () => 
   it("Kbis déposé, non jugé : « jugez-le dans Pièces »", () => {
     const v = verdictRegistreKbis({
       ...base,
-      registre: muet("introuvable"),
+      registre: muet("indisponible"),
       kbis: "deposee",
       kbisVerifie: true,
     });
@@ -109,7 +135,7 @@ describe("registre muet : seul un Kbis conforme + case cochée autorise", () => 
   it("Kbis à retransmettre : refus, même case cochée", () => {
     const v = verdictRegistreKbis({
       ...base,
-      registre: muet("introuvable"),
+      registre: muet("indisponible"),
       kbis: "a_retransmettre",
       kbisVerifie: true,
     });
@@ -123,8 +149,8 @@ describe("registre muet : seul un Kbis conforme + case cochée autorise", () => 
     expect(v.blocage).toContain("J'ai vérifié sur le Kbis");
   });
 
-  it.each(["introuvable", "indisponible"] as const)(
-    "Kbis conforme + case cochée (%s) : autorisé sur Kbis",
+  it.each(["indisponible"] as const)(
+    "Kbis conforme + case cochée (%s) avec marqueur : autorisé sur Kbis",
     (raison) => {
       const v = verdictRegistreKbis({
         ...base,

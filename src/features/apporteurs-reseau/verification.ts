@@ -206,7 +206,7 @@ export async function sirenAContresigner(
 async function controleRegistre(
   siren: string | null,
   siret: string | null,
-  kbis: { etat: EtatPieceKbis; verifie: boolean; demandeLe?: Date | null } = {
+  kbis: { etat: EtatPieceKbis; verifie: boolean; demandeLe?: Date | null; exige?: boolean } = {
     etat: "aucune",
     verifie: false,
   },
@@ -222,6 +222,7 @@ async function controleRegistre(
     kbis: kbis.etat,
     kbisVerifie: kbis.verifie,
     demandeLe: kbis.demandeLe,
+    kbisExige: kbis.exige === true,
   };
   // SIREN absent, invalide ou d'Axion : refus sans appel réseau.
   const avant = verdictRegistreKbis({ ...base, registre: null });
@@ -276,6 +277,7 @@ export async function preparerDecision(
       {
         etat: etatPieceKbis(d.pieces),
         verifie: confirmation.kbisVerifie === true,
+        exige: kbisExige(d.declarations),
       },
     );
     // La case seule ne bloque pas l'aperçu : elle se coche dans l'aperçu, puis le serveur revérifie.
