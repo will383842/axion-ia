@@ -68,12 +68,10 @@ export function BoutonOuvrirDossierContrat({
       if (r.etat === "ok") {
         setRetour(r);
         router.refresh();
+      } else if (r.etat === "erreur" && ficheCreee) {
+        setRetour({ etat: "erreur", message: `Fiche créée, lien non parti. ${r.message}` });
       } else {
-        setRetour(
-          ficheCreee
-            ? { etat: "erreur", message: `Fiche créée, lien non parti. ${r.message}` }
-            : r,
-        );
+        setRetour(r);
       }
     });
   }
