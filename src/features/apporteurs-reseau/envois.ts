@@ -19,6 +19,7 @@ import {
 import { enqueueEmail } from "@/server/queue/queues";
 import type { EmailJobName } from "@/server/queue/types";
 
+import { appliquerModele } from "./modeles-emails";
 import { signalerErreurReseau } from "./signaler";
 import { prisma } from "@/lib/prisma";
 import { urlDossier } from "./jeton";
@@ -236,7 +237,9 @@ export async function envoyer(e: EnvoiApporteur): Promise<ResultatEnvoi> {
     }
     const jobId = jobIdSansDeuxPoints(e.jobId);
     if (jobId) await retirerEnvoiEchoue(jobId);
-    const payload = await avecLienEspace(e);
+    // Modèle modifié en console (objet + texte) : s'applique aux envois automatiques comme aux
+    // manuels ; un texte ou un objet posé à la main l'emporte. Sans modèle : charge inchangée.
+    const payload = await avecLienEspace({ ...e, payload: await appliquerModele(e) });
     const r = await enqueueEmail(e.gabarit as EmailJobName, e.destinataire, "fr", payload, {
       entityType: e.entityType,
       entityId: e.entityId,
@@ -245,7 +248,12 @@ export async function envoyer(e: EnvoiApporteur): Promise<ResultatEnvoi> {
     });
     return resultatDeLEnfilage(r);
   } catch (err) {
-    signalerErreurReseau(`envoi ${e.gabarit}`, err);
+    // Nom de l'erreur seulement : le message d'un relais ou d'une file peut citer l'adresse du
+    // destinataire ou le lien personnel du dossier, qui ne doivent jamais partir vers Sentry.
+    signalerErreurReseau(
+      `envoi ${e.gabarit}`,
+      new Error(err instanceof Error ? err.name : "Erreur"),
+    );
     return "indisponible";
   }
 }
