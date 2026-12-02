@@ -3,6 +3,8 @@
  * G9-6 — données structurées exactes : nœud sujet minimal, fil d'Ariane JSON-LD
  * identique au fil visible, signature = créateur, copyrightNotice en français.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -90,7 +92,11 @@ function traduction() {
   };
 }
 
+let surcharge: Record<string, unknown> = {};
+
 async function rendre(): Promise<string> {
+  const base = traduction();
+  bd.findFirst.mockResolvedValue({ ...base, image: { ...base.image, ...surcharge } });
   const page = await ImageDetailPublicPage({ params: PARAMS });
   return renderToStaticMarkup(page as ReactNode);
 }
@@ -102,6 +108,7 @@ function graphe(html: string): Array<Record<string, unknown>> {
 }
 
 beforeEach(() => {
+  surcharge = {};
   bd.findFirst.mockReset().mockResolvedValue(traduction());
   bd.findMany.mockReset().mockResolvedValue([]);
 });
@@ -109,16 +116,27 @@ beforeEach(() => {
 describe("G9-6 — nœud sujet", () => {
   it("ne porte que @id, @type et url (pas de Course/Event inventé)", async () => {
     const sujet = graphe(await rendre()).find(
-      (n) => n["@id"] === "https://axion-ia.com/fr/audit#service",
+      (n) => n["@id"] === "https://axion-ia.com/fr/galerie/audit-ia-pme#subject",
     );
     expect(sujet).toEqual({
-      "@id": "https://axion-ia.com/fr/audit#service",
+      "@id": "https://axion-ia.com/fr/galerie/audit-ia-pme#subject",
       "@type": "Service",
       url: "https://axion-ia.com/fr/audit",
     });
     expect(
       graphe(await rendre()).some((n) => n["@type"] === "Course" || n["@type"] === "Event"),
     ).toBe(false);
+  });
+
+  it("ne référence pas <subjectOfUrl>#service et reste lié à l'image (about)", async () => {
+    const g = graphe(await rendre());
+    expect(g.some((n) => n["@id"] === "https://axion-ia.com/fr/audit#service")).toBe(false);
+    const image = g.find((n) => n["@type"] === "ImageObject");
+    expect(image?.about).toEqual({ "@id": "https://axion-ia.com/fr/galerie/audit-ia-pme#subject" });
+    const page = g.find((n) => n["@type"] === "WebPage");
+    expect(page?.primaryImageOfPage).toEqual({ "@id": image?.["@id"] });
+    expect(page?.name).toBe("Audit IA pour PME");
+    expect(image?.name).toBe("Audit IA pour PME");
   });
 });
 
@@ -132,23 +150,51 @@ describe("G9-6 — fil d'Ariane", () => {
       .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")
       .replace(/&#x27;/g, "'");
     for (const nom of noms) expect(visible).toContain(nom);
+    const items = fil?.itemListElement as Array<{ item: string }>;
+    expect(items[2]?.item).toBe("https://axion-ia.com/fr/galerie/audits");
+    expect(visible).toContain('href="/fr/galerie/audits"');
     expect(visible).not.toContain("Audit IA pour PME | Axion-IA</li>");
   });
 });
 
 describe("G9-6 — signature et mention de droits", () => {
-  it("signe « Par Williams Jullin » avec un lien vers sa page équipe", async () => {
+  it("signe « Par Axion IA SAS » sans lien vers la page fondateur", async () => {
     const html = await rendre();
-    expect(html).toContain('href="/fr/equipe/williams"');
-    expect(html).toContain("Par Williams Jullin");
-    expect(html).not.toContain("Par Axion-IA");
+    expect(html).toContain("Par Axion IA SAS");
+    expect(html).not.toContain("Par Williams Jullin");
+    expect(html).not.toContain('href="/fr/equipe/williams"');
   });
 
-  it("copyrightNotice en français, licence et créateur conservés", async () => {
+  it("copyrightNotice en français avec année, créateur Organization", async () => {
     const image = graphe(await rendre()).find((n) => n["@type"] === "ImageObject");
-    expect(image?.copyrightNotice).toBe("© Axion IA SAS — Licence CC BY 4.0");
-    expect((image?.creator as Record<string, unknown>)["@type"]).toBe("Person");
+    expect(image?.copyrightNotice).toBe("© 2026 Axion IA SAS — Licence CC BY 4.0");
+    expect(image?.creditText).toBe("Axion IA SAS");
+    expect((image?.copyrightHolder as Record<string, unknown>).name).toBe("Axion IA SAS");
+    const creator = image?.creator as Record<string, unknown>;
+    expect(creator["@type"]).toBe("Organization");
+    expect(creator["@id"]).toBe("https://axion-ia.com/#organization");
+    expect(creator.name).toBe("Axion IA SAS");
     expect(image?.acquireLicensePage).toBe("https://axion-ia.com/fr/galerie/audit-ia-pme");
     expect(image?.license).toBeTruthy();
+  });
+
+  it("titulaire tiers : gardé partout, jamais « Axion IA SAS »", async () => {
+    surcharge = { copyrightHolder: "Jeanne Photo" };
+    const html = await rendre();
+    const image = graphe(html).find((n) => n["@type"] === "ImageObject");
+    expect(image?.copyrightNotice).toBe("© 2026 Jeanne Photo — Licence CC BY 4.0");
+    expect(image?.creditText).toBe("Jeanne Photo");
+    expect((image?.copyrightHolder as Record<string, unknown>).name).toBe("Jeanne Photo");
+    expect(html).toContain("© 2026 Jeanne Photo");
+  });
+});
+
+describe("G9-6 — en-tête du service", () => {
+  it("ne mentionne plus Course | Event", () => {
+    const src = readFileSync(
+      join(process.cwd(), "src/server/image-bank/services/image-jsonld-graph.service.ts"),
+      "utf-8",
+    );
+    expect(src.split("*/")[0]).not.toMatch(/Course \| Event/);
   });
 });

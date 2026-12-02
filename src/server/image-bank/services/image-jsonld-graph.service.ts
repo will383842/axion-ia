@@ -7,7 +7,7 @@
  *   - WebPage (mainEntity = image)
  *   - BreadcrumbList
  *   - ImageObject (la pièce maîtresse, §6 prompt v1.1)
- *   - Subject (Service | Course | Event | Article — selon module métier)
+ *   - Subject (Service | Article — simple référence @id/@type/url)
  *
  * Émet UN SEUL <script type="application/ld+json"> avec @graph racine.
  * Pas de scripts JSON-LD isolés multiples.
@@ -18,6 +18,7 @@
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
 import { buildImageObjectJsonLd } from "./image-seo.service";
 import { versionedImageUrl } from "../utils/paths";
+import { cleanImageTitle } from "../utils/title";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { BRAND } from "@/lib/brand";
 import { ORGANIZATION_SAME_AS } from "@/lib/seo";
@@ -190,6 +191,11 @@ function buildBreadcrumb(args: {
  * `Course` sans offre ou un `Event` sans date seraient invalides. Les types
  * `Course` et `Event` sont donc ramenés à `Service`.
  */
+/** @id du nœud sujet : porté par CETTE page (aucune hypothèse sur la page cible). */
+function subjectNodeId(pageUrl: string): string {
+  return `${pageUrl}#subject`;
+}
+
 function buildSubjectEntity(args: {
   image: ImageAsset;
   translation: ImageAssetTranslation;
@@ -200,7 +206,7 @@ function buildSubjectEntity(args: {
   if (!subjectUrl) return null;
   const type = args.image.subjectOfType === "Article" ? "Article" : "Service";
   return {
-    "@id": `${subjectUrl}#${type.toLowerCase()}`,
+    "@id": subjectNodeId(args.pageUrl),
     "@type": type,
     url: subjectUrl,
   };
@@ -235,7 +241,7 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
     buildWebSite({ inLanguage }),
     buildWebPage({
       pageUrl: args.pageUrl,
-      pageName: args.translation.metaTitle ?? args.translation.title ?? "",
+      pageName: cleanImageTitle(args.translation.metaTitle ?? args.translation.title ?? ""),
       pageDescription: args.translation.metaDescription ?? args.translation.caption ?? "",
       inLanguage,
       imageId: `${args.pageUrl}#image`,
@@ -246,6 +252,10 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
     buildBreadcrumb({ pageUrl: args.pageUrl, items: args.breadcrumb }),
     imageObject as unknown as SchemaOrgNode,
   ];
+  // Le nœud sujet est relié à l'image (`about`) : sinon il resterait isolé.
+  if (args.image.subjectOfUrl) {
+    (imageObject as Record<string, unknown>).about = { "@id": subjectNodeId(args.pageUrl) };
+  }
 
   const subject = buildSubjectEntity({
     image: args.image,
