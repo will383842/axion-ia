@@ -91,7 +91,7 @@ describe("ImageSeoEnrichmentService : promesses interdites", () => {
       update: Record<string, unknown>;
       create: Record<string, unknown>;
     };
-    expect(args.update).not.toHaveProperty("embeddedText");
+    expect(args.update.embeddedText).toBeNull();
     expect(args.create).not.toHaveProperty("embeddedText");
     expect(args.create.alt).toContain("tableau de bord");
     expect(warn).toHaveBeenCalled();
