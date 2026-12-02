@@ -64,6 +64,10 @@ export async function avoirEuUneFinDOccupationDepuisLEcartement(
   if (occupation.length > 0) return true;
   // Art. 3.5, l. 214 : une prise en charge de la Société née depuis l'écartement compte aussi (comme
   // `perimetreOccupe`). Délégué absent ou table absente : aucune. Même périmètre que la clé de file.
+  // ⚠️ Le filtre SIRET ci-dessous (`siret` OU `null`) est VOULU : il s'aligne sur `cleFile`, la clé
+  // de file (un rang posé sur un SIRET ne voit que ce SIRET et le SIREN seul). Ne PAS l'harmoniser
+  // avec `memePerimetre` / `priseEnChargeOccupe` (toute l'entreprise) : le rang 2 serait informé ou
+  // retenu à tort pour un autre établissement.
   const delegue = (db.priseEnChargeSociete ??
     (prismaGlobal as unknown as Db).priseEnChargeSociete ??
     null) as DelegueSociete | null;
