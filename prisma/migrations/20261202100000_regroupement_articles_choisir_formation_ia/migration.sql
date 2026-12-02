@@ -76,6 +76,7 @@ BEGIN
     FROM article_slug_history h
    WHERE h.article_id = v_cible_id
       OR h.article_id IN (SELECT t.article_id FROM article_translations t WHERE t.locale = 'fr' AND t.slug = ANY (v_anciens))
+      OR (h.old_locale = 'fr' AND h.old_slug = ANY (v_anciens))
   ON CONFLICT (source, ligne_id) DO NOTHING;
 
   -- 1. Le texte de l'article conservé.
