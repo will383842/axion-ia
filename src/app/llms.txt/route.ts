@@ -43,6 +43,7 @@ import { SITE_URL } from "@/lib/seo";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { avisPublies } from "@/server/reviews/presence";
+import { articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -54,7 +55,12 @@ export const runtime = "nodejs";
 export const revalidate = 3600;
 
 export async function GET() {
-  const [videos, avisEnLigne] = await Promise.all([videosPubliees(), avisPublies()]);
+  const [videos, avisEnLigne, articlesBlog] = await Promise.all([
+    videosPubliees(),
+    avisPublies(),
+    articlesBlogPourLlms(),
+  ]);
+  const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
 
   // La Journée IA : sa description (nœud Service), puis la garantie et la déduction, mot pour mot.
   const [journee, ...autourDeLaJournee] = offresLlms(SITE_URL, "journee");
@@ -126,7 +132,7 @@ ${ligneCasConcrets}${ligneAvis}
 - [Devenir apporteur d’affaires indépendant](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
 - [Dossier en 3 minutes](${SITE_URL}/fr/devenir-commercial-ia/candidature): une question par écran, sans CV.
 
-${sectionVideos}
+${sectionBlog}${sectionVideos}
 ## Optional
 
 - [Version complète](${SITE_URL}/llms-full.txt): réponses développées, glossaire, FAQ.
