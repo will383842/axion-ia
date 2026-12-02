@@ -10,6 +10,8 @@ import {
   DEROULE_JOURNEE_IA,
   DESCRIPTION_ENTITE_FR,
 } from "@/content/journee-ia-commun";
+import { OFFRE_JOURNEE_IA } from "@/content/offre";
+import { SERVICE_BY_ID } from "@/content/services";
 import { getVilleCore } from "@/content/villes/core";
 import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
@@ -20,26 +22,39 @@ export const MARQUE = "Axion-IA";
 export const LICENCE_IMAGES = "CC BY 4.0";
 export const CREDIT_IMAGES = IDENTITE_LEGALE.legalName;
 
-/** Les liens d'offre qu'une fiche peut porter. Aucun agenda en ligne (D7). */
+/**
+ * Les liens qu'une fiche peut porter, lus dans le code du site. Aucun agenda en
+ * ligne (D7). `/fr/interventions` n'y est pas : la page redirige vers les formations.
+ */
 export const LIENS = {
   journeeIa: `/fr${CHEMIN_JOURNEE_IA}`,
-  audit: "/fr/audit",
-  interventions: "/fr/interventions",
-  formations: "/fr/formations",
-  implementation: "/fr/implementation",
-  individuel: "/fr/interventions/individuel",
+  audit: `/fr${SERVICE_BY_ID.audit.href}`,
+  formations: `/fr${SERVICE_BY_ID.formations.href}`,
+  implementation: `/fr${SERVICE_BY_ID.implementation.href}`,
+  coaching: `/fr${SERVICE_BY_ID.unAUn.href}`,
   contact: "/fr/contact",
   implantations: "/fr/implantations",
-} as const;
+};
+
+export type OffreId = "journeeIa" | "formations" | "audit" | "implementation" | "coaching";
+
+/** Les offres vendues, sous leur nom officiel, sans aucun montant. */
+export const OFFRES: Readonly<Record<OffreId, { nom: string; lien: string }>> = {
+  journeeIa: { nom: OFFRE_JOURNEE_IA.nom, lien: LIENS.journeeIa },
+  formations: { nom: SERVICE_BY_ID.formations.officialFr, lien: LIENS.formations },
+  audit: { nom: SERVICE_BY_ID.audit.officialFr, lien: LIENS.audit },
+  implementation: { nom: SERVICE_BY_ID.implementation.officialFr, lien: LIENS.implementation },
+  coaching: { nom: SERVICE_BY_ID.unAUn.officialFr, lien: LIENS.coaching },
+};
 
 export const LIENS_AUTORISES: ReadonlySet<string> = new Set(Object.values(LIENS));
 
 /** La ou les pages service d'un module ; un module absent n'en impose aucune. */
 export const LIENS_SERVICE_PAR_MODULE: Partial<Record<Module, ReadonlyArray<string>>> = {
   audits: [LIENS.audit],
-  interventions: [LIENS.interventions, LIENS.formations],
+  interventions: [LIENS.formations],
   implementations: [LIENS.implementation],
-  "un-a-un": [LIENS.individuel],
+  "un-a-un": [LIENS.coaching],
 };
 
 /** Le lien d'une ville, seulement si sa page est indexée ; `null` sinon. */
@@ -67,7 +82,9 @@ export function construireFaitsAutorises(): string {
     "Le rapport estime ce que chaque piste peut faire gagner à l'entreprise. Ne donnez jamais de chiffre.",
     `Entreprise : marque « ${MARQUE} », société ${IDENTITE_LEGALE.legalName}, start-up française avec des collaborateurs.`,
     `Images : licence ${LICENCE_IMAGES}, crédit « ${CREDIT_IMAGES} ». Aucune image de la galerie ne montre une personne de l'entreprise.`,
-    `Offres, toujours sans prix : audit (${LIENS.audit}) ; formations (${LIENS.interventions}, ${LIENS.formations}) ; mise en place sur mesure (${LIENS.implementation}) ; accompagnement individuel (${LIENS.individuel}).`,
+    "Offres, toujours sans prix. La Journée IA est l'offre phare ; les fiches ne parlent pas que de l'audit :",
+    ...Object.values(OFFRES).map((o) => `- ${o.nom} (${o.lien})`),
+    "Dans vos textes, écrivez « mise en place sur mesure » et « coaching individuel ».",
     `Contact : ${LIENS.contact} (un formulaire, pas un agenda en ligne).`,
     `Villes : lien ${LIENS.implantations}/<région>/<ville> seulement si la page de la ville est indexée ; sinon écrivez « partout en France » avec ${LIENS.implantations}.`,
   ].join("\n");

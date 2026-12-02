@@ -82,6 +82,24 @@ Interdit dans le titre, l'alt, la méta, la légende, le résumé et les mots-cl
 14. « Onboarding client automatisé » devient « Un nouveau client reçoit tout de suite les bons documents, sans que personne ne les cherche. »
 15. « Maturité IA de votre organisation » devient « Où vous en êtes avec l'IA, même si vous n'avez jamais commencé. »
 
+## Processus de l'entreprise
+
+Choisissez le ou les processus que VOTRE image évoque, puis l'offre liée (Journée IA, formations, audit, mise en place sur mesure, coaching individuel). Variez d'une fiche à l'autre.
+
+- Trouver des clients : pour mieux vous faire connaître et mieux vendre
+- Devis et relances : pour gagner du temps sur vos devis et vos relances
+- Suivi commercial : pour mieux suivre chaque demande jusqu'à la réponse
+- Relation et fidélisation client : pour mieux répondre à vos clients et les garder
+- Paperasse et facturation : pour passer moins de soirées dans les papiers
+- Impayés : pour suivre plus facilement les factures en retard
+- Planning : pour organiser les semaines avec moins de pression
+- Recrutement et arrivée des nouveaux : pour recruter et accueillir en y passant moins de temps
+- Achats et stocks : pour mieux suivre ce que vous achetez et ce qu'il vous reste
+- Production et chantier : pour que le travail avance avec moins d'allers-retours
+- Qualité : pour repérer plus tôt les erreurs et les oublis
+- Communication : pour parler de votre travail sans y passer vos soirées
+- Pilotage des chiffres : pour voir plus clair sur ce qui rapporte et ce qui coûte
+
 ## Accroche
 
 - La description s'ouvre par une question où le dirigeant se reconnaît, écrite pour cette fiche et jamais reprise.
@@ -104,6 +122,8 @@ Interdit dans le titre, l'alt, la méta, la légende, le résumé et les mots-cl
 ## Limites
 
 - Aucun chiffre, aucune durée, aucun résultat promis.
+- Écrivez un but recherché (« pour gagner du temps sur vos relances », « pour mieux vendre »), jamais un résultat promis ; jamais « faire exploser ».
+- Le montant 490 est interdit sous toutes ses formes.
 - Pas de « garanti », pas de prix, pas de fausse urgence ni de rareté.
 - Pas de témoignage ni de client nommé, pas de superlatif ni de « numéro un ».
 - Ne reprenez jamais un chiffre ou une promesse lus dans l'image.

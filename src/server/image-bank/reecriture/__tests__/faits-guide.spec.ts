@@ -9,9 +9,16 @@ import {
   CHEMIN_JOURNEE_IA,
 } from "@/content/journee-ia-commun";
 
-import { LIENS, construireFaitsAutorises, estLienAutorise, lienVille } from "../faits-autorises";
+import {
+  LIENS,
+  OFFRES,
+  construireFaitsAutorises,
+  estLienAutorise,
+  lienVille,
+} from "../faits-autorises";
 import { EXEMPLES_AVANT_APRES, construireGuide } from "../guide-langage-dirigeant";
 import { JARGON_TERMES, trouverJargon } from "../jargon";
+import { PROCESSUS } from "../processus";
 
 describe("faits autorisés", () => {
   const faits = construireFaitsAutorises();
@@ -43,6 +50,27 @@ describe("faits autorisés", () => {
     expect(estLienAutorise("/fr/implantations/bretagne/ville-inconnue")).toBe(false);
     expect(estLienAutorise("/fr/contact")).toBe(true);
     expect(estLienAutorise("/appel")).toBe(false);
+    expect(estLienAutorise("/fr/interventions")).toBe(false);
+  });
+
+  it("présente toutes les offres vendues, lues dans le code", () => {
+    expect(Object.values(OFFRES).map((o) => o.lien)).toEqual([
+      "/fr/journee-ia",
+      "/fr/formations",
+      "/fr/audit",
+      "/fr/implementation",
+      "/fr/un-a-un",
+    ]);
+    for (const { nom, lien } of Object.values(OFFRES)) expect(faits).toContain(`${nom} (${lien})`);
+  });
+
+  it("décrit les processus en mots de dirigeant, sans jargon ni chiffre", () => {
+    expect(PROCESSUS).toHaveLength(13);
+    for (const { libelle, objectif } of PROCESSUS) {
+      expect(trouverJargon(`${libelle} ${objectif}`), libelle).toEqual([]);
+      expect(`${libelle} ${objectif}`).not.toMatch(/\d|garant|exploser/i);
+      expect(objectif).toMatch(/^pour /);
+    }
   });
 });
 

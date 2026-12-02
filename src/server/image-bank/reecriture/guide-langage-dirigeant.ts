@@ -2,6 +2,7 @@
 // Copie lisible : docs/image-bank/GUIDE-LANGAGE-DIRIGEANT.md (même contenu, tenu par un test).
 
 import { JARGON_TERMES } from "./jargon";
+import { PROCESSUS } from "./processus";
 
 export const PRINCIPES: ReadonlyArray<string> = [
   "Le bénéfice d'abord, l'IA ensuite.",
@@ -111,6 +112,8 @@ export const STRUCTURE_DESCRIPTION: ReadonlyArray<string> = [
 
 export const LIMITES: ReadonlyArray<string> = [
   "Aucun chiffre, aucune durée, aucun résultat promis.",
+  "Écrivez un but recherché (« pour gagner du temps sur vos relances », « pour mieux vendre »), jamais un résultat promis ; jamais « faire exploser ».",
+  "Le montant 490 est interdit sous toutes ses formes.",
   "Pas de « garanti », pas de prix, pas de fausse urgence ni de rareté.",
   "Pas de témoignage ni de client nommé, pas de superlatif ni de « numéro un ».",
   "Ne reprenez jamais un chiffre ou une promesse lus dans l'image.",
@@ -133,6 +136,9 @@ export function construireGuide(): string {
     EXEMPLES_AVANT_APRES.map((e, i) => `${i + 1}. « ${e.avant} » devient « ${e.apres} »`).join(
       "\n",
     ),
+    "## Processus de l'entreprise",
+    "Choisissez le ou les processus que VOTRE image évoque, puis l'offre liée (Journée IA, formations, audit, mise en place sur mesure, coaching individuel). Variez d'une fiche à l'autre.",
+    puces(PROCESSUS.map((p) => `${p.libelle} : ${p.objectif}`)),
     "## Accroche",
     puces(ACCROCHE),
     "## Structure de la description",

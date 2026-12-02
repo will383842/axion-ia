@@ -31,7 +31,13 @@ export const FICHE_AUDIT: FicheReecrite = {
     },
   ],
   liens: ["/fr/audit", "/fr/journee-ia"],
-  angle: { profil: "PME", situation: "journées prises par les relances", secteur: "BTP" },
+  angle: {
+    profil: "PME",
+    situation: "journées prises par les relances",
+    secteur: "BTP",
+    processus: ["devis-relances"],
+    offre: "audit",
+  },
 };
 
 export const FICHE_DESORDRE: FicheReecrite = {
@@ -61,7 +67,13 @@ export const FICHE_DESORDRE: FicheReecrite = {
     },
   ],
   liens: ["/fr/audit", "/fr/contact"],
-  angle: { profil: "TPE", situation: "paperasse qui déborde", secteur: "artisan" },
+  angle: {
+    profil: "TPE",
+    situation: "paperasse qui déborde",
+    secteur: "artisan",
+    processus: ["paperasse-facturation"],
+    offre: "audit",
+  },
 };
 
 export const CONTEXTE_AUDIT: ContexteFiche = {

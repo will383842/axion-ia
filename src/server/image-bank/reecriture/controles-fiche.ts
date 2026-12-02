@@ -9,8 +9,16 @@
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 import type { Module } from "../taxonomy";
 
-import { LIENS, LIENS_SERVICE_PAR_MODULE, estLienAutorise, lienVille } from "./faits-autorises";
+import {
+  LIENS,
+  LIENS_SERVICE_PAR_MODULE,
+  OFFRES,
+  estLienAutorise,
+  lienVille,
+  type OffreId,
+} from "./faits-autorises";
 import { jargonNonTolere, trouverJargon } from "./jargon";
+import { PROCESSUS_IDS, type ProcessusId } from "./processus";
 
 export type Profil = "TPE" | "PME" | "ETI";
 
@@ -35,7 +43,15 @@ export interface FicheReecrite {
   keywordsSecondary: string[];
   faq: QuestionReponse[];
   liens: string[];
-  angle: { profil: Profil; situation: string; secteur: string };
+  angle: {
+    profil: Profil;
+    situation: string;
+    secteur: string;
+    /** Le ou les processus de l'entreprise que l'image évoque. */
+    processus: ProcessusId[];
+    /** L'offre liée à ces processus. */
+    offre: OffreId;
+  };
 }
 
 export interface ContexteFiche {
@@ -68,8 +84,8 @@ const CHAMPS_COURTS = [
 
 const CHAMPS_TITRE = new Set(["title", "metaTitle", "ogTitle", "embedTitle"]);
 
-/** Les seuls chiffres qu'un texte peut porter : des faits de l'offre, pas des résultats. */
-const CHIFFRES_AUTORISES = /\b2 à 250 salariés\b/gi;
+/** Les seuls chiffres qu'un texte peut porter : un fait de l'offre et un nom officiel. */
+const CHIFFRES_AUTORISES = /\b2 à 250 salariés\b|\b1[\s-]to[\s-]1\b/gi;
 
 const LIEN_DANS_TEXTE =
   /https?:\/\/[^\s)»]+|(?<![\p{L}\p{N}])\/(?:fr|en|appel)(?![\p{L}])[^\s),;»]*/gu;
@@ -89,6 +105,16 @@ interface Regle {
 }
 
 const REGLES: ReadonlyArray<Regle> = [
+  {
+    critere: 1,
+    message: "montant 490, interdit sous toutes ses formes",
+    regex: /4\s?9\s?0|quatre[\s-]cent[\s-]quatre[\s-]vingt[\s-]dix/i,
+  },
+  {
+    critere: 2,
+    message: "promesse de résultat",
+    regex: motif("(?:fai\\p{L}*\\s+exploser|explosez)"),
+  },
   { critere: 1, message: "chiffre, montant ou pourcentage", regex: /\d|[€%$]/ },
   {
     critere: 1,
@@ -299,9 +325,14 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
   if (!premierePhrase(fiche.description).endsWith("?")) {
     refuser(30, "description", "ne s'ouvre pas par une question d'identification");
   }
-  for (const [nom, valeur] of Object.entries(fiche.angle)) {
-    if (!valeur.trim()) refuser(34, `angle.${nom}`, "angle incomplet");
+  const { situation, secteur, processus, offre } = fiche.angle;
+  if (!situation.trim()) refuser(34, "angle.situation", "angle incomplet");
+  if (!secteur.trim()) refuser(34, "angle.secteur", "angle incomplet");
+  if (processus.length === 0 || !processus.every((p) => PROCESSUS_IDS.has(p))) {
+    refuser(34, "angle.processus", "processus absent ou inconnu");
   }
+  const offreChoisie = Object.hasOwn(OFFRES, offre) ? OFFRES[offre] : null;
+  if (!offreChoisie) refuser(34, "angle.offre", "offre absente ou inconnue");
 
   // Maillage et prochaine étape (critères 32 et 35).
   const liens = [
@@ -317,6 +348,9 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
   if (service && !service.some((l) => fiche.liens.includes(l))) {
     refuser(35, "liens", `page service du module absente (${service.join(" ou ")})`);
   }
+  if (offreChoisie && !fiche.liens.includes(offreChoisie.lien)) {
+    refuser(35, "liens", "lien de l'offre choisie absent", offreChoisie.lien);
+  }
   const ville = contexte.villeSlug ? lienVille(contexte.villeSlug) : null;
   if (ville && !fiche.liens.includes(ville)) refuser(35, "liens", "lien de la ville absent", ville);
   if (![LIENS.contact, LIENS.journeeIa].some((l) => fiche.liens.includes(l))) {
@@ -324,7 +358,8 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
   }
   if (
     fiche.angle.profil === "ETI" &&
-    (liens.includes(LIENS.journeeIa) ||
+    (offre === "journeeIa" ||
+      liens.includes(LIENS.journeeIa) ||
       textesPublies(fiche).some((t) => /journ[ée]e\s+IA/i.test(t.texte)))
   ) {
     refuser(32, "liens", "Journée IA proposée à une ETI");

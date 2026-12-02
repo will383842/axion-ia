@@ -71,7 +71,7 @@ describe("contrôles par script d'une fiche", () => {
     expect(criteres({ caption: FICHE_AUDIT.alt })).toContain(13);
     expect(criteres({ faq: [] })).toContain(24);
     expect(criteres({ description: "Voici une bannière." })).toContain(30);
-    expect(criteres({ angle: { profil: "PME", situation: "", secteur: "BTP" } })).toContain(34);
+    expect(criteres({ angle: { ...FICHE_AUDIT.angle, situation: "" } })).toContain(34);
   });
 
   it("contrôle les liens et la prochaine étape", () => {
@@ -81,6 +81,39 @@ describe("contrôles par script d'une fiche", () => {
     expect(
       criteres({ caption: "Voir https://axion-ia.com/fr/page-inconnue pour la suite." }),
     ).toContain(35);
+  });
+
+  it.each(["490", "490 €", "dès 490 par mois", "4 90", "quatre cent quatre-vingt-dix"])(
+    "refuse le montant 490 sous la forme « %s »",
+    (forme) => {
+      for (const champ of ["caption", "description"] as const) {
+        const manquements = controlerFiche(
+          { ...FICHE_AUDIT, [champ]: `Vous hésitez ? Notre offre ${forme}.` },
+          CONTEXTE_AUDIT,
+        );
+        expect(manquements.map((m) => m.message)).toContain(
+          "montant 490, interdit sous toutes ses formes",
+        );
+      }
+    },
+  );
+
+  it("refuse « faire exploser » et accepte un but recherché", () => {
+    expect(criteres({ caption: "De quoi faire exploser vos ventes." })).toEqual([2]);
+    expect(criteres({ caption: "Pour gagner du temps sur vos relances." })).toEqual([]);
+    expect(criteres({ caption: "Le coaching IA 1-to-1, pour mieux vendre." })).toEqual([]);
+  });
+
+  it("exige un processus connu et le lien de l'offre choisie", () => {
+    const angle = FICHE_AUDIT.angle;
+    expect(criteres({ angle: { ...angle, processus: [] } })).toEqual([34]);
+    expect(criteres({ angle: { ...angle, offre: "formations" } })).toEqual([35]);
+    expect(
+      criteres({
+        angle: { ...angle, offre: "formations" },
+        liens: [...FICHE_AUDIT.liens, "/fr/formations"],
+      }),
+    ).toEqual([]);
   });
 
   it("ne propose pas la Journée IA à une ETI", () => {
