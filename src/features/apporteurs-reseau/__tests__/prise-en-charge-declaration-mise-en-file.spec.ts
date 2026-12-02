@@ -68,6 +68,8 @@ vi.mock("@/lib/prisma", async () => {
   const lignes = faux.etat.presentations;
   const prisma = {
     ...base,
+    // Verrou advisory par SIREN (#2699) : sans effet sur le faux.
+    $executeRaw: async () => 0,
     $transaction: async (f: (t: unknown) => unknown) => f(prisma),
     presentationReservation: { findMany: async () => [] },
     priseEnChargeSociete: { findMany: async () => m.prises },
