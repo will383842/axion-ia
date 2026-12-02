@@ -26,7 +26,9 @@ vi.mock("@/features/admin-submissions/transitions", () => ({ appliquerTransition
 vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
   annulerRelancesLeadApporteur: vi.fn(),
 }));
-vi.mock("@/features/apporteurs-reseau/donnees", () => ({ ouvrirDossierDepuisCandidature: vi.fn() }));
+vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  ouvrirDossierDepuisCandidature: vi.fn(),
+}));
 const envoyerLien = vi.fn();
 vi.mock("@/features/apporteurs-reseau/verification", () => ({
   envoyerLien: (...a: unknown[]) => envoyerLien(...a),
