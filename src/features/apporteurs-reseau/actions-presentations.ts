@@ -119,6 +119,12 @@ export async function creerPresentationAction(
     });
     if (!r.ok) return { etat: "erreur", message: r.message };
     rafraichir();
+    if (r.attente === "file_complete")
+      return {
+        etat: "ok",
+        message:
+          "Enregistrée, mais l'entreprise est déjà prise en charge et sa file d'attente est complète (2 déclarations) : celle-ci n'est pas mise en file et ne sera pas conservée.",
+      };
     return { etat: "ok", message: "Enregistrée : elle est dans « À traiter »." };
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "apporteurs-presentation-creer" } });
