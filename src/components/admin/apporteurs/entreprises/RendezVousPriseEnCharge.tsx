@@ -36,7 +36,9 @@ export function RendezVousPriseEnCharge({
     rendezVousAnnulePriseEnChargeAction,
     INITIAL,
   );
-  const messages = [etatPris, etatTenu, etatAnnule].filter((e) => e.etat !== "initial");
+  const messages = [etatPris, etatTenu, etatAnnule].filter(
+    (e): e is Exclude<EtatAction, { etat: "initial" }> => e.etat !== "initial",
+  );
   return (
     <span className="inline-flex flex-wrap items-end gap-[var(--space-admin-2)]">
       {pris ? (
@@ -86,7 +88,7 @@ export function RendezVousPriseEnCharge({
       )}
       {messages.map((m, i) => (
         <span key={i} role={m.etat === "erreur" ? "alert" : "status"}>
-          {m.etat === "initial" ? null : m.message}
+          {m.message}
         </span>
       ))}
     </span>
