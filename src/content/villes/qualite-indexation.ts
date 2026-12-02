@@ -76,37 +76,13 @@ export const VILLES_INDEXEES_SANS_FICHE: ReadonlyArray<string> = [
 ];
 
 /**
- * Villes indexées dont la fiche existe mais ne passe pas tous les critères au 27/11/2026,
- * avec les critères en défaut. CLIQUET PAR CONTENU : le test exige que les critères en défaut
- * soient EXACTEMENT ceux listés (ni un de plus, ni un de moins) et que la liste ne contienne
- * que les villes et critères de la liste initiale figée dans le test. Quand une fiche est
- * complétée, retirer l'entrée. Dispense transitoire ; le seuil de 250 mots propres est à confirmer
- * par Will (mesure littérale : les 10 fiches actuelles sont dessous, de 125 à 237).
+ * Villes indexées dont la fiche existe mais ne passe pas tous les critères, avec les critères en
+ * défaut. CLIQUET PAR CONTENU, tombé à zéro le 02/12/2026 : les dix fiches qui étaient sous le seuil
+ * de 250 mots propres (marseille, lyon, toulouse, nice, nantes, montpellier, strasbourg, bordeaux,
+ * lille, rennes) ont été complétées, et nice, montpellier, strasbourg et rennes ont gagné une
+ * troisième institution. La liste doit rester vide : le test refuse toute entrée.
  */
-export const FICHES_SOUS_LE_SEUIL: Readonly<Record<string, ReadonlyArray<string>>> = {
-  marseille: [`au moins ${SEUILS_QUALITE.motsPropresMin} mots propres à la ville`],
-  lyon: [`au moins ${SEUILS_QUALITE.motsPropresMin} mots propres à la ville`],
-  toulouse: [`au moins ${SEUILS_QUALITE.motsPropresMin} mots propres à la ville`],
-  nice: [
-    `au moins ${SEUILS_QUALITE.institutionsMin} institutions publiques`,
-    `au moins ${SEUILS_QUALITE.motsPropresMin} mots propres à la ville`,
-  ],
-  nantes: [`au moins ${SEUILS_QUALITE.motsPropresMin} mots propres à la ville`],
-  montpellier: [
-    `au moins ${SEUILS_QUALITE.institutionsMin} institutions publiques`,
-    `au moins ${SEUILS_QUALITE.motsPropresMin} mots propres à la ville`,
-  ],
-  strasbourg: [
-    `au moins ${SEUILS_QUALITE.institutionsMin} institutions publiques`,
-    `au moins ${SEUILS_QUALITE.motsPropresMin} mots propres à la ville`,
-  ],
-  bordeaux: [`au moins ${SEUILS_QUALITE.motsPropresMin} mots propres à la ville`],
-  lille: [`au moins ${SEUILS_QUALITE.motsPropresMin} mots propres à la ville`],
-  rennes: [
-    `au moins ${SEUILS_QUALITE.institutionsMin} institutions publiques`,
-    `au moins ${SEUILS_QUALITE.motsPropresMin} mots propres à la ville`,
-  ],
-};
+export const FICHES_SOUS_LE_SEUIL: Readonly<Record<string, ReadonlyArray<string>>> = {};
 
 /** Critères du § 5 vérifiés ailleurs, sur TOUTES les fiches de `FICHES_LOCALES`. */
 export const CRITERES_DELEGUES: Readonly<Record<string, string>> = {

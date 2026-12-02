@@ -18,13 +18,13 @@
  * ne leur passe que ce qu'ils doivent dire.
  */
 
+import "server-only";
 import {
   avecRelanceSerialisation,
   ConflitSerialisationError,
   MESSAGE_CONFLIT_SERIALISATION,
   OPTIONS_SERIALIZABLE,
 } from "./serialisation";
-import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";

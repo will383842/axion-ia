@@ -114,6 +114,10 @@ const HOTES_AUTORISES = new Set([
   "polytech-nancy.univ-lorraine.fr",
   "ensad-nancy.eu",
   "www.systematic-paris-region.org",
+  "www.cote-azur.cci.fr",
+  "www.institut-agro-montpellier.fr",
+  "www.insa-strasbourg.fr",
+  "www.insa-rennes.fr",
 ]);
 
 const CATEGORIES = new Set([
@@ -141,6 +145,7 @@ const MOTS_INTERDITS: ReadonlyArray<RegExp> = [
   /nous avons accompagn/i,
   /nous sommes pr[ée]sents/i,
   /willi/i,
+  /politique[s-]+de[s-]+d[ée]placement/i,
 ];
 
 /** Jetons communs permis dans la prose sans figurer dans un champ chiffré. */
