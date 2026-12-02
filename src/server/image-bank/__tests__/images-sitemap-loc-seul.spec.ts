@@ -48,7 +48,26 @@ describe("images-fr.xml : image:loc seul", () => {
     expect(xml).not.toContain("<image:license>");
     expect(xml.match(/<image:image>/g)).toHaveLength(3);
     expect(xml.match(/<image:loc>/g)).toHaveLength(3);
+    expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+    for (const slug of ["a", "b", "c"]) {
+      expect(xml).toContain(
+        `<image:loc>https://axion-ia.com/img/${slug}.jpg?v=abcdef123456</image:loc>`,
+      );
+    }
     expect(xml).toContain("<lastmod>2026-11-01T00:00:00.000Z</lastmod>");
+  });
+});
+
+describe("images-en.xml : EN désactivé", () => {
+  it("rend un plan vide mais valide, sans lire la base", async () => {
+    vi.resetModules();
+    findMany.mockReset();
+    delete process.env["EN_LOCALE_ENABLED"];
+    const { GET } = await import("@/app/sitemaps/images-en.xml/route");
+    const xml = await (await GET()).text();
+    expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+    expect(xml).not.toContain("<image:loc>");
+    expect(findMany).not.toHaveBeenCalled();
   });
 });
 
@@ -58,7 +77,7 @@ describe("llms.txt : banque d'images", () => {
     const { GET } = await import("@/app/llms.txt/route");
     const txt = await (await GET()).text();
     expect(txt).toContain("CC BY 4.0");
-    expect(txt).toContain("Axion IA SAS");
+    expect(txt).toContain("Attribution : « Axion IA SAS, CC BY 4.0 »");
     expect(txt).toContain("/sitemaps/images-fr.xml");
     expect(txt).not.toMatch(/générée? par (l'|l’)?IA|digitalSourceType/i);
   });
