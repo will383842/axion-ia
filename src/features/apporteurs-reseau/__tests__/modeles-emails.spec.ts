@@ -40,6 +40,7 @@ import {
   enregistrerModele,
   lireModele,
   modeleApplicable,
+  objetParDefaut,
   reinitialiserModele,
   validerModele,
 } from "../modeles-emails";
@@ -346,5 +347,62 @@ describe("variables : entreprise, date, motif, personne, apporteur", () => {
       ADMIN,
     );
     expect(avec.ok && avec.avertissement).toBeUndefined();
+  });
+});
+
+describe("relecture Opus (PR 5)", () => {
+  const e = (payload: Record<string, unknown>) => ({
+    gabarit: "apporteur-contrat-signe" as const,
+    destinataire: "a@b.fr",
+    payload,
+    entityType: "ApporteurReseau" as const,
+    entityId: "x",
+  });
+  it("contrat-signe : un modèle ne part qu'à la règle du rendez-vous", async () => {
+    await enregistrerModele(
+      "apporteur-contrat-signe",
+      { objet: "Modèle", texte: "Modèle." },
+      ADMIN,
+    );
+    const silence = await appliquerModele(e({ contactName: "Léa" }));
+    expect(silence.objetLibre).toBeUndefined();
+    expect(silence.texteLibre).toBeUndefined();
+    const regle = await appliquerModele(e({ contactName: "Léa", regleRendezVous: true }));
+    expect(regle.texteLibre).toBe("Modèle.");
+  });
+  it("refuse un domaine nu", () => {
+    for (const texte of ["Écrivez sur axion-ia.com", "Voir exemple.fr", "mon-site.io"]) {
+      expect(validerModele("apporteur-dossier-lien", { objet: "Salut", texte }).ok, texte).toBe(
+        false,
+      );
+    }
+  });
+  it("refuse un modèle identique au texte par défaut", async () => {
+    const texte = texteParDefautEnVariables("apporteur-dossier-refuse") ?? "";
+    const objet = await objetParDefaut("apporteur-dossier-refuse");
+    const r = await enregistrerModele("apporteur-dossier-refuse", { objet, texte }, ADMIN);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toBe("Rien n'a changé : le texte par défaut reste en place.");
+    expect(store.size).toBe(0);
+  });
+  it("chaque objet par défaut est un objet valide", async () => {
+    for (const g of GABARITS_MODELES) {
+      const objet = await objetParDefaut(g);
+      expect(objet, g).not.toBe("");
+      const texte = texteParDefautEnVariables(g) ?? "";
+      expect(validerModele(g, { objet, texte }).ok, g).toBe(true);
+    }
+  });
+  it("les accolades du mot personnel sont retirées", async () => {
+    await enregistrerModele(
+      "apporteur-presentation-refusee",
+      { objet: "Objet", texte: "Merci." },
+      ADMIN,
+    );
+    const p = await appliquerModele({
+      gabarit: "apporteur-presentation-refusee",
+      payload: { motPersonnel: "Voir {lien} et {prenom}", motif: "hors-champ" },
+    });
+    expect(p.texteLibre).toBe("Merci.\n\nVoir lien et prenom");
   });
 });

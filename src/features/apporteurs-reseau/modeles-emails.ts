@@ -23,6 +23,7 @@ import {
   GABARITS_TEXTE_MODIFIABLE,
   VARIABLES_DU_GABARIT,
   estTexteModifiable,
+  texteParDefautEnVariables,
   valeursModele,
   type GabaritTexteModifiable,
 } from "@/lib/email/templates/apporteur-demarrage";
@@ -67,7 +68,8 @@ function estStub(): boolean {
 }
 
 // Ce qu'un modèle ne doit jamais contenir (décisions de Will) : adresse, montant, mentions interdites.
-const ADRESSE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:fr|com|net|org|io|eu)\/)/i;
+const ADRESSE =
+  /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:fr|com|net|org|io|eu)\/|\b[a-z0-9-]+\.(?:fr|com|net|org|io|eu)\b)/i;
 const MONTANT = /€|\b\d[\d\s.,]*\s?(?:euros?|eur)\b/i;
 const INTERDITS: ReadonlyArray<[RegExp, string]> = [
   [/grenoble/i, "Grenoble"],
@@ -120,7 +122,8 @@ function controlerChamp(
       return "{lien} n'est disponible que dans le modèle « Kbis à déposer » : les autres e-mails portent déjà leur bouton.";
     }
   }
-  if (ADRESSE.test(valeur)) {
+  // « data.inpi.fr » figure dans le texte par défaut du Kbis (registre public, pas un lien personnel).
+  if (ADRESSE.test(valeur.replace(/\bdata\.inpi\.fr\b/gi, ""))) {
     return "Aucune adresse web dans un modèle : le lien personnel se place avec {lien}, il ne s'écrit jamais dans le texte.";
   }
   if (MONTANT.test(valeur)) return "Aucun prix ni montant dans un modèle d'e-mail.";
@@ -203,6 +206,30 @@ async function tracer(
   }
 }
 
+/**
+ * L'objet par défaut ÉCRIT EN VARIABLES : les clés que les objets lisent reçoivent leur variable,
+ * jamais une valeur d'exemple. Vide si le rendu échoue.
+ */
+export async function objetParDefaut(gabarit: string): Promise<string> {
+  try {
+    const { renderEmailTemplate } = await import("@/lib/email/templates");
+    const r = await renderEmailTemplate(gabarit as never, "fr", {
+      ...PAYLOAD_EXEMPLE,
+      contactName: "{prenom}",
+      entreprise: "{entreprise}",
+      datePresentation: "{date}",
+      personnePresentee: "{personne}",
+      nomApporteur: "{apporteur}",
+      motif: undefined,
+      relance: undefined,
+      rappel: undefined,
+    });
+    return r.subject;
+  } catch {
+    return "";
+  }
+}
+
 export async function enregistrerModele(
   gabarit: string,
   saisie: { objet: unknown; texte: unknown },
@@ -210,6 +237,16 @@ export async function enregistrerModele(
 ): Promise<IssueModele> {
   const r = validerModele(gabarit, saisie);
   if (!r.ok || !r.modele) return { ok: false, message: r.ok ? "Modèle invalide." : r.message };
+  const defautObjet = await objetParDefaut(gabarit);
+  const defautTexte = texteParDefautEnVariables(gabarit);
+  if (
+    defautObjet !== "" &&
+    defautTexte !== null &&
+    r.modele.objet === defautObjet &&
+    r.modele.texte === defautTexte
+  ) {
+    return { ok: false, message: "Rien n'a changé : le texte par défaut reste en place." };
+  }
   const value = { objet: r.modele.objet, texte: r.modele.texte, majAt: new Date().toISOString() };
   await prisma.setting.upsert({
     where: { key: cleModele(gabarit) },
@@ -245,6 +282,9 @@ export function modeleApplicable(gabarit: string, payload: Record<string, unknow
     return false;
   }
   if (gabarit === GABARIT_AVEC_BOUTON_DANS_LE_TEXTE && payload.relance === 1) return false;
+  // Le texte par défaut de ce gabarit dépend de la règle du contrat : un modèle écrit pour la règle
+  // du rendez-vous ne doit pas partir aux signataires de la règle du silence.
+  if (gabarit === "apporteur-contrat-signe" && payload.regleRendezVous !== true) return false;
   return true;
 }
 
@@ -259,7 +299,10 @@ export function objetDuModele(modele: ModeleEmail, payload: Record<string, unkno
  */
 export function texteDuModele(modele: ModeleEmail, payload: Record<string, unknown>): string {
   const texte = remplirModele(modele.texte, valeursModele(payload));
-  const mot = typeof payload.motPersonnel === "string" ? payload.motPersonnel.trim() : "";
+  const mot =
+    typeof payload.motPersonnel === "string"
+      ? payload.motPersonnel.replace(/[{}]/g, "").trim()
+      : "";
   return mot === "" ? texte : `${texte}\n\n${mot}`;
 }
 

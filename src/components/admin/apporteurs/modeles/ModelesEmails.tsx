@@ -122,6 +122,11 @@ function Modele({ m }: { m: ModeleAffiche }) {
             Revenir au modèle d&apos;origine
           </button>
         </div>
+        {m.gabarit === "apporteur-contrat-signe" ? (
+          <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+            Ce texte part seulement aux contrats à la règle du rendez-vous.
+          </p>
+        ) : null}
         {retour ? <p role={retour.ok ? "status" : "alert"}>{retour.message}</p> : null}
         {apercu ? (
           <LecteurEmail apercu={apercu.apercu} titre={`Aperçu : ${apercu.sujet}`} liensInertes />

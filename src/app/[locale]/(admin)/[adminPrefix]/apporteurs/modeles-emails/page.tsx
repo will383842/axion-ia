@@ -12,38 +12,16 @@ import {
   VARIABLES_DU_GABARIT,
   texteParDefautEnVariables,
 } from "@/lib/email/templates/apporteur-demarrage";
-import { renderEmailTemplate } from "@/lib/email/templates";
-import { GABARITS_MODELES, lireModele } from "@/features/apporteurs-reseau/modeles-emails";
-import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
+import {
+  GABARITS_MODELES,
+  lireModele,
+  objetParDefaut,
+} from "@/features/apporteurs-reseau/modeles-emails";
 import { libelleTemplateEmail } from "@/server/email/outbox-policy";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
-import type { EmailJobName } from "@/server/queue/types";
 
 export const dynamic = "force-dynamic";
-
-/**
- * L'objet par défaut ÉCRIT EN VARIABLES : les clés que les objets lisent reçoivent leur variable,
- * jamais une valeur d'exemple (« Société Exemple » partirait sinon dans les vrais e-mails).
- */
-async function objetParDefaut(gabarit: string): Promise<string> {
-  try {
-    const r = await renderEmailTemplate(gabarit as EmailJobName, "fr", {
-      ...PAYLOAD_EXEMPLE,
-      contactName: "{prenom}",
-      entreprise: "{entreprise}",
-      datePresentation: "{date}",
-      personnePresentee: "{personne}",
-      nomApporteur: "{apporteur}",
-      motif: undefined,
-      relance: undefined,
-      rappel: undefined,
-    });
-    return r.subject;
-  } catch {
-    return "";
-  }
-}
 
 export default async function ModelesEmailsPage({
   params,
