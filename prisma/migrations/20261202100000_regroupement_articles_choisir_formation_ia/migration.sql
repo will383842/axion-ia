@@ -8,6 +8,11 @@
 --
 -- Idempotente : rejouable sans effet (UPDATE ciblés par valeur, INSERT ... ON CONFLICT).
 -- Aucun DROP, aucun DELETE. Sans l'article cible en base, la migration ne fait rien.
+-- L'article cible est aussi remis en indexable (tier_1_indexable, published_at gardé s'il existe),
+-- ses annexes qui pouvaient encore afficher l'ancien propos (sources, alt de l'image, tags,
+-- catégorie, traduction EN) sont neutralisées SANS suppression (sources détachées de l'article,
+-- tags et catégorie repointés vers des libellés neutres), et les redirections déjà posées par
+-- les six archivés sont repointées vers la cible.
 -- Les champs annexes (réponse directe, faq, point clé, citation) de l'article cible sont remplacés ou vidés :
 -- ils portaient le propos de l'ancien article.
 
@@ -16,6 +21,12 @@ DECLARE
   v_cible_slug CONSTANT text := 'certification-formation-ia-professionnelle-france-2026';
   v_cible_id uuid;
   v_ancien text;
+  v_ligne record;
+  v_neutre uuid;
+  v_cat_neutre uuid;
+  -- Mots qui ne doivent plus s'afficher pour l'article cible (insensible à la casse).
+  v_mots CONSTANT text := 'certif|qualiopi|\mcpf\M|\mopco\M|financ';
+  v_pool_tags CONSTANT text[] := ARRAY['formation-ia','ia-en-entreprise','montee-en-competence','formation-equipe','choisir-une-formation'];
   v_anciens CONSTANT text[] := ARRAY[
     'meilleures-certifications-ia-france-2026-comparatif',
     'comparatif-meilleures-certifications-ia-france-2026',
@@ -79,11 +90,51 @@ BEGIN
 <p>Axion IA est une start-up : ses collaborateurs utilisent l'IA dans leur propre travail, et c'est cette pratique qu'ils transmettent. Chaque formation part de vos cas d'usage, laisse une large place à la pratique et se termine par des consignes et des modèles prêts à réutiliser. Si vous hésitez sur le format ou le public à former, un premier échange permet de cadrer le besoin, sans engagement.</p>
 $corps$,
          body_json = NULL,
-         body_text = NULL,
+         og_image_alt = CASE WHEN og_image_alt ~* v_mots THEN NULL ELSE og_image_alt END,
          updated_at = now()
    WHERE article_id = v_cible_id
      AND locale = 'fr'
      AND title IS DISTINCT FROM 'Bien choisir une formation IA';
+
+  -- Traduction EN de la cible (si elle existe) : même propos neutre. Le slug EN n'est pas touché.
+  UPDATE article_translations
+     SET title = 'Choosing an AI training course',
+         excerpt = 'Five questions to ask before choosing an AI training course for a team: goals, audience, content, practice and follow-up.',
+         meta_title = 'Choosing an AI training course | Axion IA',
+         meta_description = 'How to choose an AI training course for your team: the questions to ask, the quality signals and the pitfalls to avoid.',
+         body = $corpsen$
+<p>Choosing AI training is not just a matter of comparing programmes. What matters is that what your teams learn is useful in their work the very next week. Here are five questions to ask before committing, whichever provider you consider.</p>
+
+<h2>1. What concrete result do you expect?</h2>
+<p>Start by writing one sentence: "By the end, my colleagues will be able to…". Writing meeting notes faster, preparing client replies, analysing documents, automating a repetitive task: the more precise the goal, the easier it is to judge whether a course meets it.</p>
+
+<h2>2. Who is it really for?</h2>
+<p>A manager, a team lead and a frontline colleague do not have the same needs. Check that the course distinguishes these audiences, or offers adapted tracks rather than one content for everyone.</p>
+
+<h2>3. Does the content start from your use cases?</h2>
+<p>A good course relies on your documents, your tools and your working situations. Ask how the content is adapted to your activity, and whether the exercises use examples close to yours.</p>
+
+<h2>4. How much room is there for practice?</h2>
+<p>Nobody learns to use AI by watching someone else do it. Look for a course where each participant uses the tools, writes their own prompts and leaves with templates they can reuse.</p>
+
+<h2>5. What happens after the course?</h2>
+<p>Habits settle in the weeks that follow. Ask about follow-up: questions after the session, resources to reuse, a progress check with the team.</p>
+
+<h2>How Axion IA approaches it</h2>
+<p>Axion IA is a start-up: its collaborators use AI in their own work, and that is the practice they pass on. Each course starts from your use cases, leaves a large place for practice and ends with prompts and templates ready to reuse.</p>
+$corpsen$,
+         body_json = NULL,
+         og_image_alt = CASE WHEN og_image_alt ~* v_mots THEN NULL ELSE og_image_alt END,
+         updated_at = now()
+   WHERE article_id = v_cible_id
+     AND locale = 'en'
+     AND title IS DISTINCT FROM 'Choosing an AI training course';
+
+  -- Texte brut et temps de lecture recalculés depuis le corps (FR et EN), jamais laissés à NULL.
+  UPDATE article_translations
+     SET body_text = btrim(regexp_replace(regexp_replace(body, '<[^>]+>', ' ', 'g'), '\s+', ' ', 'g'))
+   WHERE article_id = v_cible_id
+     AND body_text IS DISTINCT FROM btrim(regexp_replace(regexp_replace(body, '<[^>]+>', ' ', 'g'), '\s+', ' ', 'g'));
 
   UPDATE articles
      SET direct_answer = 'Pour bien choisir une formation IA, partez du résultat attendu, vérifiez le public visé, exigez des cas d''usage proches des vôtres, une large part de pratique et un suivi après la session.',
@@ -97,7 +148,107 @@ $corps$,
    WHERE id = v_cible_id
      AND direct_answer IS DISTINCT FROM 'Pour bien choisir une formation IA, partez du résultat attendu, vérifiez le public visé, exigez des cas d''usage proches des vôtres, une large part de pratique et un suivi après la session.';
 
-  -- 2. Les six anciens : redirection (historique de slug) puis archivage.
+  -- Indexation : la cible doit figurer au sitemap (status published + tier_1_indexable).
+  -- published_at : la valeur existante est gardée, sinon now().
+  UPDATE articles
+     SET indexation_tier = 'tier_1_indexable',
+         published_at = COALESCE(published_at, now()),
+         reading_time = (
+           SELECT GREATEST(1, round(
+                    COALESCE(array_length(regexp_split_to_array(btrim(t.body_text), '\s+'), 1), 0) / 200.0
+                  ))::int
+             FROM article_translations t
+            WHERE t.article_id = v_cible_id AND t.locale = 'fr'
+         )
+   WHERE id = v_cible_id
+     AND (indexation_tier IS DISTINCT FROM 'tier_1_indexable'
+          OR published_at IS NULL
+          OR reading_time IS DISTINCT FROM (
+               SELECT GREATEST(1, round(
+                        COALESCE(array_length(regexp_split_to_array(btrim(t.body_text), '\s+'), 1), 0) / 200.0
+                      ))::int
+                 FROM article_translations t
+                WHERE t.article_id = v_cible_id AND t.locale = 'fr'));
+
+  -- Le sitemap exige aussi quality_score >= 70 (src/app/sitemap.ts) : la migration ne note pas
+  -- un article à la place de la relecture.
+  IF EXISTS (SELECT 1 FROM articles WHERE id = v_cible_id AND COALESCE(quality_score, 0) < 70) THEN
+    RAISE NOTICE 'regroupement formation IA : quality_score < 70, la cible restera hors sitemap tant qu''il n''est pas relevé';
+  END IF;
+
+  -- 1 bis. Annexes qui pouvaient encore afficher l'ancien propos. Rien n'est supprimé.
+  -- Texte alternatif de l'image (FR / EN) : repris au titre neutre.
+  UPDATE articles
+     SET featured_image_alt_fr = 'Bien choisir une formation IA',
+         updated_at = now()
+   WHERE id = v_cible_id AND featured_image_alt_fr ~* v_mots;
+  UPDATE articles
+     SET featured_image_alt_en = 'Choosing an AI training course',
+         updated_at = now()
+   WHERE id = v_cible_id AND featured_image_alt_en ~* v_mots;
+
+  -- Sources rattachées : celles dont le titre, l'adresse, la description ou le contexte portent
+  -- ces mots sont DÉTACHÉES de l'article (article_id = NULL) ; la ligne et la référence restent.
+  UPDATE content_citations c
+     SET article_id = NULL
+    FROM external_references r
+   WHERE r.id = c.external_reference_id
+     AND c.article_id = v_cible_id
+     AND (r.title ~* v_mots OR r.url ~* v_mots OR COALESCE(r.description, '') ~* v_mots
+          OR c.anchor_text ~* v_mots OR c.citation_context ~* v_mots);
+
+  -- Tags : chaque tag fautif de la cible est repointé vers un tag neutre (le tag d'origine reste
+  -- en base, et reste porté par les autres articles).
+  INSERT INTO article_tags (id, slug, name_fr, name_en, created_at) VALUES
+    (gen_random_uuid(), 'formation-ia', 'formation IA', 'AI training', now()),
+    (gen_random_uuid(), 'ia-en-entreprise', 'IA en entreprise', 'AI at work', now()),
+    (gen_random_uuid(), 'montee-en-competence', 'montée en compétence', 'upskilling', now()),
+    (gen_random_uuid(), 'formation-equipe', 'formation d''équipe', 'team training', now()),
+    (gen_random_uuid(), 'choisir-une-formation', 'choisir une formation', 'choosing a course', now())
+  ON CONFLICT (slug) DO NOTHING;
+
+  FOR v_ligne IN
+    SELECT tg.id AS tag_id
+      FROM article_tags_on_articles j
+      JOIN article_tags tg ON tg.id = j.tag_id
+     WHERE j.article_id = v_cible_id
+       AND (tg.name_fr ~* v_mots OR tg.name_en ~* v_mots OR tg.slug ~* v_mots)
+  LOOP
+    SELECT p.id INTO v_neutre
+      FROM article_tags p
+     WHERE p.slug = ANY (v_pool_tags)
+       AND NOT EXISTS (SELECT 1 FROM article_tags_on_articles j2
+                        WHERE j2.article_id = v_cible_id AND j2.tag_id = p.id)
+     ORDER BY array_position(v_pool_tags, p.slug)
+     LIMIT 1;
+    IF v_neutre IS NULL THEN
+      RAISE NOTICE 'regroupement formation IA : plus de tag neutre disponible, un tag fautif reste';
+    ELSE
+      UPDATE article_tags_on_articles
+         SET tag_id = v_neutre
+       WHERE article_id = v_cible_id AND tag_id = v_ligne.tag_id;
+    END IF;
+  END LOOP;
+
+  -- Catégorie : si elle porte ces mots, la cible passe dans une catégorie neutre.
+  IF EXISTS (SELECT 1 FROM articles a JOIN categories c ON c.id = a.category_id
+              WHERE a.id = v_cible_id
+                AND (c.slug ~* v_mots OR c.name_fr ~* v_mots OR c.name_en ~* v_mots)) THEN
+    INSERT INTO categories (id, slug, name_fr, name_en, updated_at)
+    VALUES (gen_random_uuid(), 'formation-ia', 'Formation IA', 'AI training', now())
+    ON CONFLICT (slug) DO NOTHING;
+    SELECT id INTO v_cat_neutre FROM categories WHERE slug = 'formation-ia';
+    UPDATE articles SET category_id = v_cat_neutre, updated_at = now() WHERE id = v_cible_id;
+  END IF;
+
+  -- 2. Les six anciens : redirections déjà posées repointées vers la cible, puis historique de
+  -- slug, puis archivage.
+  UPDATE article_slug_history
+     SET article_id = v_cible_id
+   WHERE article_id <> v_cible_id
+     AND article_id IN (SELECT t.article_id FROM article_translations t
+                         WHERE t.locale = 'fr' AND t.slug = ANY (v_anciens));
+
   FOREACH v_ancien IN ARRAY v_anciens LOOP
     INSERT INTO article_slug_history (id, article_id, old_locale, old_slug, changed_at, reason)
     VALUES (gen_random_uuid(), v_cible_id, 'fr', v_ancien, now(),

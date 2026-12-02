@@ -30,15 +30,23 @@ const ANCIENS = [
 /** Le texte publié : titre, extrait, métas, corps, réponse directe. */
 function texteNouvelArticle(): string {
   const corps = /\$corps\$([\s\S]*?)\$corps\$/.exec(SQL)?.[1] ?? "";
-  const champs = [
-    ...SQL.matchAll(
-      /(?:title|excerpt|meta_title|meta_description|direct_answer) = '((?:[^']|'')*)'/g,
-    ),
+  const corpsEn = /\$corpsen\$([\s\S]*?)\$corpsen\$/.exec(SQL)?.[1] ?? "";
+  // Toute valeur littérale écrite par la migration (colonne = '…'), FR, EN, alt d'image…
+  // hors valeurs techniques (statut, palier d'indexation).
+  const champs = [...SQL.matchAll(/\b(\w+) = '((?:[^']|'')*)'/g)]
+    .filter((m) => !["status", "indexation_tier", "locale", "old_locale", "slug"].includes(m[1]!))
+    .map((m) => m[2])
+    .join("\n");
+  // Tags et catégorie neutres insérés (tuples de VALUES).
+  const neutres = [
+    ...SQL.matchAll(/\(gen_random_uuid\(\), '((?:[^']|'')*)', '((?:[^']|'')*)', '((?:[^']|'')*)'/g),
   ]
-    .map((m) => m[1])
+    .map((m) => `${m[1]} ${m[2]} ${m[3]}`)
     .join("\n");
   expect(corps.length).toBeGreaterThan(500);
-  return `${champs}\n${corps}`;
+  expect(corpsEn.length).toBeGreaterThan(500);
+  expect(neutres.length).toBeGreaterThan(50);
+  return `${champs}\n${neutres}\n${corps}\n${corpsEn}`;
 }
 
 describe("regroupement « Bien choisir une formation IA »", () => {
@@ -88,5 +96,42 @@ describe("regroupement « Bien choisir une formation IA »", () => {
     const t = texteNouvelArticle();
     expect(t).toMatch(/start-up/i);
     expect(t).toMatch(/collaborateurs/i);
+  });
+
+  it("remet la cible dans le sitemap : tier_1_indexable, published_at gardé sinon now()", () => {
+    expect(SQL).toMatch(/indexation_tier = 'tier_1_indexable'/);
+    expect(SQL).toMatch(/published_at = COALESCE\(published_at, now\(\)\)/);
+    expect(SQL).toMatch(/quality_score/);
+  });
+
+  it("repointe les redirections existantes des six archivés vers la cible", () => {
+    expect(SQL).toMatch(
+      /UPDATE article_slug_history\s+SET article_id = v_cible_id[\s\S]*?ANY \(v_anciens\)/,
+    );
+  });
+
+  it("recalcule body_text et reading_time au lieu de les vider", () => {
+    expect(SQL).not.toMatch(/body_text\s*=\s*NULL/i);
+    expect(SQL).toMatch(/body_text = btrim\(regexp_replace/);
+    expect(SQL).toMatch(/reading_time = \(/);
+  });
+
+  it("neutralise sources, alt d'image, tags, catégorie et traduction EN", () => {
+    expect(SQL).toMatch(/UPDATE content_citations/);
+    expect(SQL).toMatch(/featured_image_alt_fr = /);
+    expect(SQL).toMatch(/featured_image_alt_en = /);
+    expect(SQL).toMatch(/UPDATE article_tags_on_articles/);
+    expect(SQL).toMatch(/SET category_id = v_cat_neutre/);
+    expect(SQL).toMatch(/locale = 'en'/);
+  });
+
+  it("les motifs de neutralisation couvrent les mots interdits", () => {
+    const motifSql = /v_mots CONSTANT text := '([^']+)'/.exec(SQL)?.[1] ?? "";
+    // \m / \M (bornes de mot PostgreSQL) -> \b en JavaScript.
+    const motif = new RegExp(motifSql.replace(/\\[mM]/g, "\\b"), "i");
+    for (const mot of ["Certification IA", "qualiopi", "CPF", "OPCO", "financement"]) {
+      expect(mot).toMatch(motif);
+    }
+    expect("formation IA").not.toMatch(motif);
   });
 });
