@@ -226,6 +226,8 @@ describe("loadBlogIndexForView", () => {
     expect(list).toHaveLength(2);
     expect(list[0]?.source).toBe("db");
     expect(list[0]?.slug).toBe("db-only-post");
+    // 02/12/2026 — la ligne en base porte encore la persona, la carte affiche Williams Jullin.
+    expect(list[0]?.author).toBe("Williams Jullin");
     // Miniatures (audit 2026-06-24) — la hero remonte jusqu'à la vue liste.
     expect(list[0]?.featuredImage).toBe("https://images.unsplash.com/photo-db-only");
     expect(list[0]?.featuredImageAlt).toBe("Illustration DB only");
