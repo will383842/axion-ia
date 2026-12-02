@@ -79,6 +79,7 @@ export const VILLES_INDEXEES_SANS_FICHE: ReadonlyArray<string> = [
   "nancy",
   "amiens",
   "besancon",
+  "orleans",
 ];
 
 /**

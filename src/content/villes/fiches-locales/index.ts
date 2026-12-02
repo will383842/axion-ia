@@ -27,7 +27,6 @@ import { FICHE_LIMOGES } from "./limoges";
 import { FICHE_ROUEN } from "./rouen";
 import { FICHE_CAEN } from "./caen";
 import { FICHE_METZ } from "./metz";
-import { FICHE_ORLEANS } from "./orleans";
 
 export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   marseille: FICHE_MARSEILLE,
@@ -56,7 +55,6 @@ export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   rouen: FICHE_ROUEN,
   caen: FICHE_CAEN,
   metz: FICHE_METZ,
-  orleans: FICHE_ORLEANS,
 };
 
 export function ficheLocale(slug: string): FicheLocale | undefined {
