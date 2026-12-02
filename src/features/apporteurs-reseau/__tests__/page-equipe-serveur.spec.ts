@@ -5,7 +5,7 @@
  * Double clic = une fiche ; accords horodatés et versionnés ; photo refusée sans case ; refus si contrat non
  * signé / résilié / retiré ; clause éteinte ; aucun lien d'espace ni jeton dans les journaux.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   tm: { findUnique: vi.fn(), findFirst: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
@@ -129,6 +129,8 @@ beforeEach(() => {
   m.telegram.mockResolvedValue("envoye");
 });
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe("clause éteinte (décision : aucune page demandable en production)", () => {
   it("par défaut, même un contrat 2.9 signé ne peut pas demander sa page", async () => {
     const r = await demanderMaPage(demande() as never);
@@ -175,6 +177,18 @@ describe("éligibilité", () => {
 });
 
 describe("accord et photo", () => {
+  it("case oubliée puis renvoi immédiat : la première erreur ne consomme pas le créneau « déjà en cours »", async () => {
+    const vus: string[] = [];
+    m.rate.mockImplementation(async (cle: string) => {
+      vus.push(cle);
+      return { allowed: !(cle.includes(":clic:") && vus.filter((k) => k === cle).length > 1) };
+    });
+    const premier = await demanderMaPage(demande({ accord: false }) as never, ALLUME);
+    expect(premier).toMatchObject({ ok: false, motif: "accord" });
+    expect(vus.some((k) => k.includes(":clic:") || k.includes(":id:"))).toBe(false);
+    const second = await demanderMaPage(demande() as never, ALLUME);
+    expect(second.ok).toBe(true);
+  });
   it.each([false, undefined, "on", "true", 1, null])(
     "case non cochée (%s) : rien n'est écrit",
     async (accord) => {
@@ -332,18 +346,46 @@ describe("création de la fiche", () => {
     expect(m.tm.create).not.toHaveBeenCalled();
     expect(m.tm.updateMany.mock.calls[0]![0].data.apporteurReseauId).toBe(ID);
   });
-  it("fiche déjà publiée : rien n'est écrasé, la photo n'est pas appliquée", async () => {
-    m.tm.findUnique.mockResolvedValue({
-      id: "fiche-1",
-      slug: "julie",
-      status: "publie",
-      category: "apporteur",
-      erasureRequestedAt: null,
-    });
+  const publiee = (over: Record<string, unknown> = {}) => ({
+    id: "fiche-1",
+    slug: "julie",
+    status: "publie",
+    category: "apporteur",
+    erasureRequestedAt: null,
+    apporteurReseauId: ID,
+    ...over,
+  });
+  it("fiche déjà publiée : rien n'est écrasé, la photo n'est pas appliquée, aucun accord photo tracé", async () => {
+    m.tm.findUnique.mockResolvedValue(publiee());
     const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
     expect(r).toEqual({ ok: true, photo: "non-appliquee" });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.depot).not.toHaveBeenCalled();
+    const accords = m.ce.createMany.mock.calls[0]![0].data as { formRef: string }[];
+    expect(accords).toHaveLength(1);
+    expect(accords[0]!.formRef).toBe(CONSENTEMENT_PAGE_EQUIPE.formRef);
+  });
+  it("fiche publiée retrouvée par empreinte -> reliée, contenu inchangé", async () => {
+    m.tm.findUnique.mockResolvedValue(null);
+    m.tm.findFirst.mockResolvedValueOnce(publiee({ apporteurReseauId: null }));
+    const r = await demanderMaPage(demande() as never, ALLUME);
+    expect(r.ok).toBe(true);
+    expect(m.tm.create).not.toHaveBeenCalled();
+    expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
+    expect(m.tm.updateMany).toHaveBeenCalledWith({
+      where: { id: "fiche-1", apporteurReseauId: null },
+      data: { apporteurReseauId: ID },
+    });
+  });
+  it("photo : si le dépôt échoue, l'état et la date d'accord photo reviennent à l'état d'avant", async () => {
+    m.depot.mockResolvedValue({ ok: false, erreur: "x" });
+    m.ev.create.mockResolvedValue({});
+    const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    expect(r).toEqual({ ok: true, photo: "echec" });
+    expect(m.tm.updateMany).toHaveBeenLastCalledWith({
+      where: { id: "fiche-1", status: { not: "publie" } },
+      data: { photoEtat: "aucune", photoConsentAt: null },
+    });
   });
   it("fiche en cours d'effacement : refus neutre", async () => {
     m.tm.findUnique.mockResolvedValue({

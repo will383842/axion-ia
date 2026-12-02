@@ -299,6 +299,24 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
               effacementPrevuAt: true,
               withdrawnAt: true,
               createdAt: true,
+              // Ce que la fiche dit encore de la personne : lieu, réponses propres à la catégorie, adresse de la page.
+              slug: true,
+              locationLabel: true,
+              citySlug: true,
+              departmentCode: true,
+              categoryAnswers: true,
+              // Les réponses reçues (texte, version, état). Ni l'empreinte d'IP, ni le navigateur, ni le chemin
+              // du fichier photo, ni la note interne de relecture.
+              submissions: {
+                orderBy: { submittedAt: "desc" },
+                select: {
+                  questionnaireVersion: true,
+                  answers: true,
+                  status: true,
+                  submittedAt: true,
+                  reviewedAt: true,
+                },
+              },
             },
           }))(),
       )

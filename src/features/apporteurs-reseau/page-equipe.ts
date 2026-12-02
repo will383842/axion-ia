@@ -12,7 +12,8 @@ import "server-only";
  *
  * ⛔ LA CLAUSE EST ÉTEINTE. `peutDemanderSaPage` lit `CLAUSE_PAGE_EQUIPE_EN_VIGUEUR` (faux) : tant que l'avenant 2.9
  * n'existe pas, AUCUNE page n'est demandable en production. Ce module ne contourne jamais ce drapeau ; seul le
- * second argument de `demanderMaPage`, réservé aux tests, peut le lever.
+ * second argument de `demanderMaPage` peut le lever, et SEULEMENT quand `NODE_ENV === "test"` : hors tests il est
+ * ignoré, donc un appel public ne peut jamais éteindre le verrou.
  *
  * Preuve d'accord : formulaire/version `team-publication-apporteur-v1` (`CONSENTEMENT_PAGE_EQUIPE`), horodatée.
  *
@@ -97,6 +98,7 @@ const SELECTION_EXISTANT = {
   category: true,
   erasureRequestedAt: true,
   photoConsentAt: true,
+  photoEtat: true,
   photoKind: true,
   photoStoragePath: true,
   contactEmailHash: true,
@@ -131,7 +133,11 @@ export async function demanderMaPage(
   entree: DemandePage,
   options: { readonly clauseEnVigueur?: boolean } = {},
 ): Promise<ResultatDemandePage> {
-  const clause = options.clauseEnVigueur ?? CLAUSE_PAGE_EQUIPE_EN_VIGUEUR;
+  // Le verrou ne se lève que sous Vitest ; partout ailleurs l'option est ignorée.
+  const clause =
+    process.env.NODE_ENV === "test"
+      ? (options.clauseEnVigueur ?? CLAUSE_PAGE_EQUIPE_EN_VIGUEUR)
+      : CLAUSE_PAGE_EQUIPE_EN_VIGUEUR;
 
   // 1. Le lien de l'espace, puis l'éligibilité. Un seul message pour tout refus.
   const dossier = await lireDossierParLien(entree.apporteurId, entree.jeton);
@@ -152,28 +158,14 @@ export async function demanderMaPage(
     return refus("indisponible", MESSAGE_PAGE_INDISPONIBLE);
   }
 
-  // 2. Limites de débit, sur des empreintes (jamais l'adresse IP ni le lien en clair).
+  // 2. Limite par IP d'abord (empreinte, jamais l'adresse en clair). Les limites par apporteur et anti double clic
+  // viennent APRÈS la validation : une demande invalide (case oubliée…) ne doit pas consommer le créneau.
   const empreinteIp = hashIp(entree.ip) ?? "inconnue";
   const parIp = await checkRateLimit(`apporteur-page-equipe:ip:${empreinteIp}`, {
     limit: IP_PAR_HEURE,
     windowSec: HEURE,
   });
-  const parApporteur = await checkRateLimit(`apporteur-page-equipe:id:${dossier.id}`, {
-    limit: DEMANDES_PAR_HEURE,
-    windowSec: HEURE,
-    surPanne: "refuser",
-  });
-  if (!parIp.allowed || !parApporteur.allowed) {
-    return refus("limite", "Trop de tentatives. Réessayez dans une heure.");
-  }
-  const simultane = await checkRateLimit(`apporteur-page-equipe:clic:${dossier.id}`, {
-    limit: 1,
-    windowSec: FENETRE_DOUBLE_CLIC_SEC,
-    surPanne: "refuser",
-  });
-  if (!simultane.allowed) {
-    return refus("limite", "Votre demande est déjà en cours d'envoi. Patientez un instant.");
-  }
+  if (!parIp.allowed) return refus("limite", "Trop de tentatives. Réessayez dans une heure.");
 
   // 3. Validation stricte, avant tout effet.
   if (!accordPageEquipeRecevable(entree.accord)) {
@@ -200,6 +192,23 @@ export async function demanderMaPage(
   const prenom = prenomPourLaPage(v.commun.prenom, `${dossier.prenom} ${dossier.nom}`);
   if (!prenom.ok) {
     return refus("prenom", "Indiquez votre prénom seulement, sans votre nom de famille.");
+  }
+  // Limites par apporteur et anti double clic : après la validation, avant tout effet.
+  const parApporteur = await checkRateLimit(`apporteur-page-equipe:id:${dossier.id}`, {
+    limit: DEMANDES_PAR_HEURE,
+    windowSec: HEURE,
+    surPanne: "refuser",
+  });
+  if (!parApporteur.allowed) {
+    return refus("limite", "Trop de tentatives. Réessayez dans une heure.");
+  }
+  const simultane = await checkRateLimit(`apporteur-page-equipe:clic:${dossier.id}`, {
+    limit: 1,
+    windowSec: FENETRE_DOUBLE_CLIC_SEC,
+    surPanne: "refuser",
+  });
+  if (!simultane.allowed) {
+    return refus("limite", "Votre demande est déjà en cours d'envoi. Patientez un instant.");
   }
   if (entree.photo !== null) {
     if (entree.photo.length > PHOTO_QUESTIONNAIRE_MAX_OCTETS) {
@@ -238,6 +247,14 @@ export async function demanderMaPage(
 
       const publiee = existant?.status === "publie";
       let memberId = existant?.id ?? "";
+      // Fiche déjà publiée retrouvée par l'empreinte de l'adresse, pas encore reliée : on la relie, sans toucher
+      // au contenu (le `where` garde la jointure atomique : un lien posé entre-temps n'est jamais écrasé).
+      if (existant && publiee && existant.apporteurReseauId === null) {
+        await t.teamMember.updateMany({
+          where: { id: existant.id, apporteurReseauId: null },
+          data: { apporteurReseauId: dossier.id },
+        });
+      }
       if (!existant || !publiee) {
         const lieu = await resoudreLieu(t, v.commun.lieu);
         const donnees = {
@@ -340,7 +357,8 @@ export async function demanderMaPage(
             ipHash: hashIp(entree.ip),
             userAgent: null,
           },
-          ...(avecPhoto
+          // Fiche déjà publiée : la photo n'est pas appliquée, donc aucun accord photo n'est tracé.
+          ...(avecPhoto && !publiee
             ? [
                 {
                   personKey,
@@ -369,10 +387,20 @@ export async function demanderMaPage(
           },
         },
       });
-      return { memberId, appliquee: !publiee };
+      return {
+        memberId,
+        appliquee: !publiee,
+        photoEtatAvant: existant?.photoEtat ?? "aucune",
+        photoConsentAvant: existant?.photoConsentAt ?? null,
+      };
     });
 
-  let effet: { memberId: string; appliquee: boolean };
+  let effet: {
+    memberId: string;
+    appliquee: boolean;
+    photoEtatAvant: string;
+    photoConsentAvant: Date | null;
+  };
   try {
     try {
       effet = await transaction();
@@ -402,6 +430,13 @@ export async function demanderMaPage(
       }).catch(() => ({ ok: false as const, erreur: "" }));
       photo = r.ok ? "deposee" : "echec";
       if (!r.ok) {
+        // Le dépôt a échoué : la fiche ne doit pas rester « photo à valider » avec un accord photo sans fichier.
+        await prisma.teamMember
+          .updateMany({
+            where: { id: effet.memberId, status: { not: "publie" } },
+            data: { photoEtat: effet.photoEtatAvant, photoConsentAt: effet.photoConsentAvant },
+          })
+          .catch(() => undefined);
         await prisma.teamMemberEvent
           .create({
             data: { memberId: effet.memberId, action: "photo_apporteur_echec", actor: ACTEUR },
