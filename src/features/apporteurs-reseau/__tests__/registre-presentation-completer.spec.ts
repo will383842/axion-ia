@@ -70,7 +70,7 @@ describe("completerRegistresManquants", () => {
     const n = await completerRegistresManquants(MAINT);
     expect(n).toBe(30);
     expect(h.upsert).toHaveBeenCalledTimes(30);
-    expect(h.upsert.mock.calls[0][0].where.presentationId).toBe("vieux");
+    expect(h.upsert.mock.calls[0]![0].where.presentationId).toBe("vieux");
     expect(h.upsert.mock.calls.some((c) => c[0].where.presentationId === "id-29")).toBe(false);
   });
 
@@ -80,10 +80,10 @@ describe("completerRegistresManquants", () => {
     ]);
     h.presFindMany.mockResolvedValue([{ id: "p1", siren: "732829320" }]);
     expect(await completerRegistresManquants(MAINT)).toBe(1);
-    const where = h.regFindMany.mock.calls[0][0].where;
+    const where = h.regFindMany.mock.calls[0]![0].where;
     expect(where.etat).toBe("indisponible");
     expect(where.controleAt.lt).toEqual(new Date("2026-12-01T09:00:00Z"));
-    expect(h.upsert.mock.calls[0][0].where.presentationId).toBe("p1");
+    expect(h.upsert.mock.calls[0]![0].where.presentationId).toBe("p1");
   });
 
   it("sans rien à faire : 0 et aucune écriture", async () => {
@@ -97,7 +97,7 @@ describe("completerRegistresManquants", () => {
     h.parSiren.mockResolvedValue({ ok: false, raison: "introuvable" });
     expect(await completerRegistresManquants(MAINT)).toBe(1);
     expect(h.parSiret).not.toHaveBeenCalled();
-    expect(h.upsert.mock.calls[0][0].create).toMatchObject({ etat: "introuvable", siret: null });
+    expect(h.upsert.mock.calls[0]![0].create).toMatchObject({ etat: "introuvable", siret: null });
   });
 
   it("table absente (P2021) : 0", async () => {
