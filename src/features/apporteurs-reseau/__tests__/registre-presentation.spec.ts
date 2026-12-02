@@ -3,12 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   upsert: vi.fn(),
+  findUnique: vi.fn(),
   findMany: vi.fn(),
   signaler: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { presentationRegistre: { upsert: h.upsert, findMany: h.findMany } },
+  prisma: { presentationRegistre: { upsert: h.upsert, findUnique: h.findUnique, findMany: h.findMany } },
 }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: (...a: unknown[]) => h.signaler(...a) }));
 
@@ -56,12 +57,20 @@ describe("constaterRegistre", () => {
     const c = await constaterRegistre(SIRET, async () => ({ ok: false, raison: "introuvable" }));
     expect(c).toEqual({ etat: "introuvable", ville: null, codePostal: null, siret: SIRET });
   });
-  it("indisponible, et siren_invalide aussi : ville nulle", async () => {
-    for (const raison of ["indisponible", "siren_invalide"] as const) {
-      const c = await constaterRegistre(SIRET, async () => ({ ok: false, raison }));
-      expect(c.etat).toBe("indisponible");
-      expect(c.ville).toBeNull();
-    }
+  it("indisponible : ville nulle", async () => {
+    const c = await constaterRegistre(SIRET, async () => ({ ok: false, raison: "indisponible" }));
+    expect(c.etat).toBe("indisponible");
+    expect(c.ville).toBeNull();
+  });
+  it("siren_invalide : introuvable (définitif)", async () => {
+    const c = await constaterRegistre(SIRET, async () => ({ ok: false, raison: "siren_invalide" }));
+    expect(c).toEqual({ etat: "introuvable", ville: null, codePostal: null, siret: SIRET });
+  });
+  it("lecture qui lève : siret null et indisponible", async () => {
+    const c = await constaterRegistre(SIRET, async () => {
+      throw new Error("réseau");
+    });
+    expect(c).toEqual({ etat: "indisponible", ville: null, codePostal: null, siret: null });
   });
   it("ville absente au registre : null", async () => {
     const c = await constaterRegistre(SIRET, async () => entreprise(true, null));
@@ -78,6 +87,16 @@ describe("enregistrerConstat", () => {
     expect(h.upsert).toHaveBeenCalledTimes(1);
     expect(h.upsert.mock.calls[0]?.[0].where).toEqual({ presentationId: ID });
     expect(h.upsert.mock.calls[0]?.[0].update.controleAt).toBe(MAINTENANT);
+  });
+  it("indisponible n'écrase pas un « fermee » existant : seule la date change", async () => {
+    h.findUnique.mockResolvedValue({ etat: "fermee" });
+    h.upsert.mockResolvedValue({});
+    await enregistrerConstat(
+      ID,
+      { etat: "indisponible", ville: null, codePostal: null, siret: null },
+      MAINTENANT,
+    );
+    expect(h.upsert.mock.calls[0]?.[0].update).toEqual({ controleAt: MAINTENANT });
   });
   it("table absente (P2021) : ne fait rien, ne signale rien, ne lève pas", async () => {
     h.upsert.mockRejectedValue(erreurPrisma("P2021"));
@@ -104,6 +123,12 @@ describe("lireRegistres", () => {
     ]);
     const m = await lireRegistres([ID]);
     expect(m.get(ID)).toEqual({ etat: "fermee", ville: "LYON", codePostal: "69006", siret: SIRET });
+  });
+  it("ignore une ligne à l'état inconnu", async () => {
+    h.findMany.mockResolvedValue([
+      { presentationId: ID, etat: "n_importe_quoi", ville: null, codePostal: null, siret: null },
+    ]);
+    expect((await lireRegistres([ID])).size).toBe(0);
   });
   it("liste vide : Map vide, sans requête", async () => {
     expect((await lireRegistres([])).size).toBe(0);

@@ -57,8 +57,15 @@ export async function constaterRegistre(
   if (r.raison === "introuvable") {
     return { etat: "introuvable", ville: null, codePostal: null, siret };
   }
+  if (r.raison === "siren_invalide") {
+    return { etat: "introuvable", ville: null, codePostal: null, siret };
+  }
   return { etat: "indisponible", ville: null, codePostal: null, siret: null };
 }
+
+const ETATS_VALIDES: readonly EtatRegistre[] = ["active", "fermee", "introuvable", "indisponible"];
+const estEtatRegistre = (v: string): v is EtatRegistre =>
+  (ETATS_VALIDES as readonly string[]).includes(v);
 
 /** Note le constat d'une présentation (remplace le précédent). Ne lève JAMAIS. */
 export async function enregistrerConstat(
@@ -74,10 +81,21 @@ export async function enregistrerConstat(
       etat: constat.etat,
       controleAt: maintenant,
     };
+    let update: Record<string, unknown> = donnees;
+    if (constat.etat === "indisponible") {
+      // Un contrôle raté n'écrase jamais un bon constat (active/fermee) : on ne date que le contrôle.
+      const existante = await prisma.presentationRegistre.findUnique({ where: { presentationId } });
+      if (existante) {
+        update =
+          existante.etat === "active" || existante.etat === "fermee"
+            ? { controleAt: maintenant }
+            : { controleAt: maintenant, etat: constat.etat };
+      }
+    }
     await prisma.presentationRegistre.upsert({
       where: { presentationId },
       create: { presentationId, ...donnees },
-      update: donnees,
+      update,
     });
   } catch (err) {
     if (tableAbsente(err)) return;
@@ -99,8 +117,9 @@ export async function lireRegistres(
       where: { presentationId: { in: [...ids] } },
     });
     for (const l of lignes) {
+      if (!estEtatRegistre(l.etat)) continue;
       out.set(l.presentationId, {
-        etat: l.etat as EtatRegistre,
+        etat: l.etat,
         ville: l.ville,
         codePostal: l.codePostal,
         siret: l.siret,

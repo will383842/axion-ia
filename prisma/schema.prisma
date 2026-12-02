@@ -20045,7 +20045,7 @@ model DeclarationEnAttente {
 
 /// Plan T2 : ce que le registre public disait de l'entreprise PRÉSENTÉE au dernier contrôle (état, ville, code postal).
 /// Une ligne par présentation, sans clé étrangère (fenêtre app/worker) ; table absente tolérée (P2021).
-/// rgpd: technique — copie de données publiques du registre (SIRET, ville, code postal, état) ; aucun nom, e-mail ni téléphone ; la personne présentée est dans `presentations_entreprise`, traitée par l'export et l'effacement
+/// rgpd: technique — copie de données publiques du registre (SIRET, ville, code postal, état) ; pour un entrepreneur individuel, le SIRET et la ville visibles identifient la personne, mais ce sont des données publiques du registre ; aucun nom, e-mail ni téléphone ; la personne présentée est dans `presentations_entreprise`, traitée par l'export et l'effacement
 model PresentationRegistre {
   presentationId String   @id @map("presentation_id") @db.Uuid
   siret          String?  @db.Char(14)
