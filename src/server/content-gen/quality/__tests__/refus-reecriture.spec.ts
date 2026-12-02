@@ -14,6 +14,7 @@ describe("refus consignés : démarches concrètes", () => {
     candidats: async () => [cas],
     noter: async () => {},
     reecrire: async () => ({ html: "<p>encore faible</p>", coutUsd: 0.1 }),
+    controlerDoctrine: async () => [],
     enregistrer: async () => true,
     ...over,
   });
@@ -21,7 +22,7 @@ describe("refus consignés : démarches concrètes", () => {
   it("consigne quand le contrôle refuse le texte réécrit", async () => {
     const consignerRefus = vi.fn(async () => {});
     const r = await executerFileReecritureCas(base({ consignerRefus }));
-    expect(r.statut).toBe("refuse-par-controle");
+    expect(r.resultats[0]?.statut).toBe("refuse-par-controle");
     expect(consignerRefus).toHaveBeenCalledWith(
       expect.objectContaining({ cas, html: "<p>encore faible</p>" }),
     );
@@ -35,7 +36,7 @@ describe("refus consignés : démarches concrètes", () => {
         },
       }),
     );
-    expect(r.statut).toBe("refuse-par-controle");
+    expect(r.resultats[0]?.statut).toBe("refuse-par-controle");
   });
 
   it("éteinte : rien n'est consigné", async () => {
