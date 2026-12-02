@@ -55,6 +55,8 @@ import {
   lireEncartPourEspace,
 } from "./challenge/EncartChallenge";
 import { ContratLisible } from "./ContratLisible";
+import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { TEXTES_PAGE } from "./ma-page/textes";
 import { Coquille, EcranEtat } from "./Coquille";
 import { DepotPiece } from "./DepotPiece";
 import { DossierEnLigne, type DossierPublic } from "./DossierEnLigne";
@@ -258,6 +260,7 @@ export default async function DossierApporteurPage({ params }: PageProps) {
       espaceCommissions,
       stats,
       prochainRdv,
+      pagePossible,
     ] = await Promise.all([
       // Les attestations ne sont « demandées » qu'à l'approche du seuil : avant, pas de dépôt proposé.
       vigilanceDemandeeA(dossier.id),
@@ -273,6 +276,8 @@ export default async function DossierApporteurPage({ params }: PageProps) {
         : Promise.resolve(null),
       commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
       lireProchainRendezVous(dossier.id, maintenant),
+      // « Ma page sur le site » : proposée seulement si la clause est en vigueur pour ce contrat.
+      pageEquipeDemandable(dossier),
     ]);
 
     // Le virement annoncé le plus proche : celui dont l'échéance vient en premier.
@@ -443,6 +448,17 @@ export default async function DossierApporteurPage({ params }: PageProps) {
         {/* 6 bis. L'annonce du mois suivant s'ajoute à l'encart, jamais à sa place. */}
         <AnnonceChallenge vue={annonceChallenge} id={dossier.id} jeton={jeton} />
         <LienReglementsPasses id={dossier.id} jeton={jeton} />
+
+        {/* 6 ter. Ma page sur le site (lot 39) : un seul bloc, vers l'écran dédié. */}
+        {pagePossible ? (
+          <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
+            <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>
+            <p className="text-fg-soft mt-1 text-[16px]">{TEXTES_PAGE.accueilLigne}</p>
+            <a href={`${base}/ma-page`} className={`${LIEN} mt-2`}>
+              {TEXTES_PAGE.accueilBouton}
+            </a>
+          </section>
+        ) : null}
 
         {/* 7. Le compte bancaire, puis le contrat signé. */}
         {sectionCompte ? (

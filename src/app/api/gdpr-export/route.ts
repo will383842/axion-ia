@@ -275,8 +275,24 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     ? await ouAvertir(
         "fichesEquipe",
         (async () =>
+          // Par l'adresse, ET par le dossier apporteur de cette adresse (`apporteurReseauId`) : une fiche reliée
+          // au dossier doit sortir même si son empreinte d'adresse a changé ou manque.
           prisma.teamMember.findMany({
-            where: { contactEmailHash: lookupHash },
+            where: {
+              OR: [
+                { contactEmailHash: lookupHash },
+                {
+                  apporteurReseauId: {
+                    in: (
+                      await prisma.apporteurReseau.findMany({
+                        where: { emailHash: lookupHash },
+                        select: { id: true },
+                      })
+                    ).map((d) => d.id),
+                  },
+                },
+              ],
+            },
             orderBy: { createdAt: "desc" },
             select: {
               category: true,

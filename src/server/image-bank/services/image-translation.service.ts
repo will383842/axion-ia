@@ -23,6 +23,11 @@ import {
 import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { ensureAsciiSlug, isAsciiSlug } from "../utils/slug";
 import type { TranslateInput, TranslateResult } from "../types";
+import {
+  extraitRefuse,
+  forbiddenClaimsFor,
+  type ForbiddenClaimsContext,
+} from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
@@ -31,7 +36,7 @@ const SYSTEM_PROMPT = `Tu es un traducteur expert SEO/AEO pour la banque d'image
 
 Contraintes :
 1. Traduis FR ↔ EN.
-2. Garde la voix éditoriale Axion-IA : sobre, premium, opérationnel. Pas de superlatifs ("incredible", "amazing"). Pas de marketing creux.
+2. Garde la voix éditoriale Axion-IA : sobre, premium, opérationnel. Pas de superlatifs ("incredible", "amazing", "best"). Pas de marketing creux. Aucun prix ni montant d'offre, jamais "garanti"/"guaranteed", jamais de nombre de consultants (dis "une équipe de collaborateurs").
 3. ALT TEXT (30-125 caractères) décrit factuellement ce qui est SUR l'image (humains, objets, lieu) — pas une opinion ni un message commercial.
 4. SLUGS ASCII romanisé, minuscules, tirets (pas d'underscores). Pas d'apostrophes ni d'accents.
 5. META TITLE ≤ 60 char, META DESCRIPTION 140-160 char.
@@ -90,7 +95,10 @@ export class ImageTranslationService {
     if (!jsonMatch) throw new Error("[image-translation] Claude returned non-JSON");
 
     const raw = JSON.parse(jsonMatch[0]) as Record<string, unknown>;
-    return normalizeAndValidate(raw, input.targetLang);
+    return normalizeAndValidate(raw, input.targetLang, {
+      slug: source.slug,
+      ville: image.geoPlacename,
+    });
   }
 
   async translateAndSave(input: TranslateInput): Promise<void> {
@@ -170,6 +178,7 @@ function buildUserPrompt(
 function normalizeAndValidate(
   raw: Record<string, unknown>,
   lang: ImageBankLocale,
+  contexte: ForbiddenClaimsContext,
 ): TranslateResult {
   const title = String(raw.title ?? "");
   if (title.length < 10 || title.length > 100) {
@@ -207,6 +216,16 @@ function normalizeAndValidate(
   for (const [nom, valeur] of Object.entries(result)) {
     if (nom !== "slug" && typeof valeur === "string" && FORBIDDEN_PRODUCTION_MENTION.test(valeur)) {
       throw new Error(`[image-translation] Mention du procédé de création dans ${nom}`);
+    }
+    // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
+    const extrait =
+      nom !== "slug" && typeof valeur === "string"
+        ? extraitRefuse(forbiddenClaimsFor(nom, contexte), valeur)
+        : null;
+    if (extrait !== null) {
+      throw new Error(
+        `[image-translation] Promesse interdite (prix, garanti, superlatif) dans ${nom} : « ${extrait} »`,
+      );
     }
   }
   return result;

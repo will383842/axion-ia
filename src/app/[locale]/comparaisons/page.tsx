@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "AI comparisons · consultancy vs alternatives · Axion-IA",
     description:
       locale === "fr"
-        ? "Comparaisons honnêtes : cabinet IA vs SaaS générique, fine-tuning vs RAG, internalisation vs externalisation."
+        ? "Comparaisons honnêtes pour choisir : cabinet IA vs SaaS générique, fine-tuning vs RAG, internalisation vs externalisation. Critères, coûts et limites."
         : "Honest comparisons: AI consultancy vs generic SaaS, fine-tuning vs RAG, in-house vs outsourcing.",
     alternates: { fr: "/comparaisons", en: "/comparisons" },
   });

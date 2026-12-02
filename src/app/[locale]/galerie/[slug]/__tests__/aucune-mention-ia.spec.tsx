@@ -161,7 +161,8 @@ describe("G9-1 — aucune mention du procédé de création", () => {
     bd.findFirst.mockResolvedValue(graine);
     const html = await rendreHtml();
     expect(visibleSansJsonLd(html)).not.toMatch(INTERDIT);
-    expect(visibleSansJsonLd(html)).toContain("Créée par Williams Jullin");
+    expect(visibleSansJsonLd(html)).toContain("Par Axion IA SAS");
+    expect(visibleSansJsonLd(html)).toContain("Licence CC BY 4.0");
   });
 
   it("le JSON-LD n'en contient aucune", async () => {
@@ -195,7 +196,8 @@ describe("G9-1 — aucune mention du procédé de création", () => {
     const html = await rendreHtml("en");
     const visible = visibleSansJsonLd(html);
     expect(visible).not.toMatch(INTERDIT);
-    expect(visible).toContain("Created by Williams Jullin");
+    expect(visible).toContain("By Axion IA SAS");
+    expect(visible).toContain("CC BY 4.0 license");
     const script = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     const graphe = JSON.parse(script?.[1] ?? "{}") as { "@graph": Array<Record<string, unknown>> };
     const faq = graphe["@graph"].find((n) => n["@type"] === "FAQPage");
