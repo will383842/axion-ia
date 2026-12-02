@@ -127,12 +127,13 @@ on:
           # Pilotage SEO & IA (P4 à P16) : file seo-pilotage, collecte Search Console, robots d'IA, panel GEO.
           # Lu par le worker ET la console du site : cible les-deux. Valeurs : true | false. ÉTEINT par défaut.
           - "CONTENT_PILOTAGE_SEO"
-          # File de réécriture des articles « cas » : 1 par jour, plafond CAS_REECRITURE_PLAFOND_USD. Valeurs : true | false. ÉTEINT par défaut.
+          # File de réécriture des articles « cas » : plafond CAS_REECRITURE_PLAFOND_USD (nombre par jour : CAS_REECRITURES_PAR_JOUR). Valeurs : true | false. ÉTEINT par défaut.
           - "CAS_REECRITURE_ACTIVE"
           # Mise à jour ciblée de 8 articles (file maj-articles, worker). ACTIVE : true | false, ÉTEINT par défaut.
           # PAR_JOUR : entier de 1 à 100 (défaut 1). Cible les-deux.
           - "MAJ_ARTICLES_ACTIVE"
           - "MAJ_ARTICLES_PAR_JOUR"
+          - "CAS_REECRITURES_PAR_JOUR"
           # Porte de qualité des pages de villes (liste générée). Valeurs : true | false. ÉTEINT par défaut.
           - "VILLES_PORTE_QUALITE_ACTIVE"
       valeur:
@@ -275,7 +276,7 @@ jobs:
             if [ -n "$VALEUR" ] && ! [[ "$VALEUR" =~ $motif_essai ]]; then
               echo "::error::Refus : 1 à 5 adresses @axion-ia.com séparées par des virgules (ou vide pour retirer)"; exit 1
             fi
-          elif [ "$CLE" = "MAJ_ARTICLES_PAR_JOUR" ]; then
+          elif [ "$CLE" = "MAJ_ARTICLES_PAR_JOUR" ] || [ "$CLE" = "CAS_REECRITURES_PAR_JOUR" ]; then
             [[ "$VALEUR" =~ ^([1-9][0-9]?|100)$ ]] || { echo "::error::Entier de 1 à 100 attendu"; exit 1; }
           elif [ "$CLE" = "GUIDES_RESEAU_STOCKAGE" ]; then
             [[ "$VALEUR" =~ ^(volume|r2)$ ]] || { echo "::error::volume ou r2"; exit 1; }

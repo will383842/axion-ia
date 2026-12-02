@@ -46,9 +46,11 @@ vi.mock("../../fact-check/verificateur-deux-phases", () => ({
   verifierTexteFinal: m.verifier,
 }));
 vi.mock("../../providers/blog-claude", () => ({ genererTexteBlogClaude: m.claude }));
-vi.mock("../../providers/job-porteur", () => ({
-  creerJobPorteur: vi.fn(async () => ({ jobId: "job-1", contentType: "blog" })),
-}));
+const porteurs = vi.hoisted(() => {
+  let n = 0;
+  return { creer: vi.fn(async () => ({ jobId: `job-${++n}`, contentType: "blog" })) };
+});
+vi.mock("../../providers/job-porteur", () => ({ creerJobPorteur: porteurs.creer }));
 vi.mock("../../../seo-pilotage/actions/journal", () => ({ ecrireCorpsJournalise: m.ecrire }));
 
 import { REGLE_CHIFFRES_SOURCES } from "../../kb/chiffres-verifies";
@@ -126,6 +128,21 @@ describe("dependancesFileCas", () => {
     const r = await dependancesFileCas(MAINTENANT).reecrire({ cas: CAS, problemes: ["x"] });
     expect(r.html).toBe("<p>corps</p>");
     expect(r.coutUsd).toBe(0.2);
+  });
+
+  it("un porteur de coût DISTINCT par article, réutilisé pour le même article", async () => {
+    m.claude.mockResolvedValue({ output: "<p>corps</p>", costUsd: 0.2 });
+    porteurs.creer.mockClear();
+    m.claude.mockClear();
+    const d = dependancesFileCas(MAINTENANT);
+    await d.reecrire({ cas: CAS, problemes: [] });
+    await d.reecrire({ cas: { ...CAS, id: "a2" }, problemes: [] });
+    await d.reecrire({ cas: CAS, problemes: [] });
+    // Un porteur partagé ferait refuser les articles suivants (« plafond_job »).
+    expect(porteurs.creer).toHaveBeenCalledTimes(2);
+    const jobs = m.claude.mock.calls.map((c) => (c[0] as { jobId: string }).jobId);
+    expect(jobs[0]).not.toBe(jobs[1]);
+    expect(jobs[2]).toBe(jobs[0]);
   });
 
   describe("enregistrer", () => {
