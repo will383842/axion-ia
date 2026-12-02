@@ -49,3 +49,11 @@
 5. Vérifier (healthz, backup test, déchiffrement test).
 6. ⚠️ `BACKUP_ENCRYPTION_PASSPHRASE` / clé age : rotation **cassante** pour les archives existantes
    → garder l'ancienne clé jusqu'à expiration de la rétention des backups chiffrés avec.
+
+## Rotation de la passphrase de sauvegarde : lecture avec la précédente (2026-12-02)
+
+- Ajout de `BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE` (secret GitHub + variable du conteneur) et de
+  `scripts/lib-dechiffrer-sauvegarde.sh` : les restaurations essaient la courante puis la précédente.
+- Le chiffrement (`encrypt_aes`, `scripts/backup-lib.sh`) n'est pas modifié : il utilise la courante seule.
+- Empreintes (sha256, 12 hexa) à renseigner ici lors de la rotation réelle : courante `<à compléter>`,
+  précédente `<à compléter>`. Aucune valeur de passphrase dans ce fichier.

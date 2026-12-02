@@ -101,9 +101,9 @@ echo "  Téléchargé : ${SIZE_MB} MB en ${DL_DURATION}s"
 # ─── 3. Decrypt + decompress ─────────────────────────────────────────────────
 
 echo "▶ Decrypt + decompress…"
-openssl enc -d -aes-256-cbc -pbkdf2 -salt \
-  -pass "env:BACKUP_ENCRYPTION_PASSPHRASE" \
-  -in "${WORK_DIR}/backup.enc" -out "${WORK_DIR}/backup.dump.gz"
+# shellcheck source=lib-dechiffrer-sauvegarde.sh
+source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
+dechiffrer_sauvegarde "${WORK_DIR}/backup.enc" "${WORK_DIR}/backup.dump.gz" defaut
 gunzip "${WORK_DIR}/backup.dump.gz"
 DUMP_SIZE_MB=$(( $(stat -c%s "${WORK_DIR}/backup.dump" 2>/dev/null || stat -f%z "${WORK_DIR}/backup.dump") / 1024 / 1024 ))
 echo "  Dump déchiffré : ${DUMP_SIZE_MB} MB"

@@ -109,23 +109,15 @@ echo "▶ Déchiffrement…"
 # On tente donc 100 000 (le cas réel), puis la valeur par défaut en repli, pour
 # rester compatible avec d'éventuelles archives plus anciennes encore sur R2.
 # La sauvegarde n'est déclarée en cause que si LES DEUX échouent.
-decrypt_ok=""
-for iter_args in "-iter 100000" ""; do
-  # shellcheck disable=SC2086
-  if openssl enc -d -aes-256-cbc -pbkdf2 -salt ${iter_args} \
-    -pass "env:BACKUP_ENCRYPTION_PASSPHRASE" \
-    -in "${WORK_DIR}/backup.enc" -out "${WORK_DIR}/backup.tar.gz" 2>"${WORK_DIR}/openssl.err"; then
-    decrypt_ok="${iter_args:-défaut}"
-    break
-  fi
-done
-if [ -z "${decrypt_ok}" ]; then
-  echo "❌ Déchiffrement impossible (ni iter=100000 ni défaut) — passphrase incorrecte ou archive corrompue"
-  head -5 "${WORK_DIR}/openssl.err" || true
+# La passphrase précédente (rotation) est essayée après la courante.
+# shellcheck source=lib-dechiffrer-sauvegarde.sh
+source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
+if ! dechiffrer_sauvegarde "${WORK_DIR}/backup.enc" "${WORK_DIR}/backup.tar.gz"; then
+  echo "❌ Déchiffrement impossible (passphrases courante et précédente, iter=100000 et défaut) — passphrase incorrecte ou archive corrompue"
   notify_telegram "🔴 [DOCUSEAL-DRILL] Déchiffrement IMPOSSIBLE — la sauvegarde est inexploitable"
   exit 1
 fi
-echo "  déchiffré (${decrypt_ok})"
+echo "  déchiffré (passphrase ${DECHIFFREE_AVEC})"
 
 mkdir -p "${WORK_DIR}/payload"
 if ! tar -xzf "${WORK_DIR}/backup.tar.gz" -C "${WORK_DIR}/payload" 2>"${WORK_DIR}/tar.err"; then

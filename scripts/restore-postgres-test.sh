@@ -88,10 +88,12 @@ done
 echo "▶ Déchiffrement + restauration…"
 START_TS=$(date +%s)
 
-openssl enc -aes-256-cbc -d -pbkdf2 -iter 100000 \
-  -in "${TMP_DIR}/backup.sql.gz.enc" \
-  -pass "pass:${BACKUP_ENCRYPTION_PASSPHRASE}" \
-  | gunzip > "${TMP_DIR}/backup.sql"
+# shellcheck source=lib-dechiffrer-sauvegarde.sh
+source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
+export BACKUP_ENCRYPTION_PASSPHRASE
+export BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE="${BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE:-}"
+dechiffrer_sauvegarde "${TMP_DIR}/backup.sql.gz.enc" "${TMP_DIR}/backup.sql.gz"
+gunzip -c "${TMP_DIR}/backup.sql.gz" > "${TMP_DIR}/backup.sql"
 
 PGPASSWORD="${TEST_PG_PASSWORD}" psql \
   -h localhost -p "${TEST_PG_PORT}" \

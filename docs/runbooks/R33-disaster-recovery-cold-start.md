@@ -92,6 +92,12 @@ openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 100000 \
   -pass env:BACKUP_ENCRYPTION_PASSPHRASE -in <archive>.tar.gz.enc | tar -xzf -
 ```
 
+> 🔁 **Après une rotation de `BACKUP_ENCRYPTION_PASSPHRASE`** : si `openssl` répond `bad decrypt`
+> sur une archive ancienne, essayer `BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE` (l'ancienne valeur, gardée
+> au coffre). Les scripts `scripts/restore-*.sh` le font seuls via `scripts/lib-dechiffrer-sauvegarde.sh`
+> (courante puis précédente, `-iter 100000` puis défaut ; succès seulement si la sortie commence par `1f8b`).
+> À la main : `openssl enc -d … -pass env:BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE` (jamais `pass:`).
+
 > ⚠️ **`-iter 100000` n'est pas décoratif.** Ce runbook a documenté jusqu'au 2026-09-03 une
 > commande sans cette option. `openssl -pbkdf2` retombe alors sur 10 000 itérations, dérive
 > une autre clé, et le déchiffrement échoue — avec la bonne passphrase. En pleine reprise,

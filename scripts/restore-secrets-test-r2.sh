@@ -69,7 +69,10 @@ echo "   $(stat -c%s "${WORK}/archive.enc") octets"
 
 echo "── 3/4 · déchiffrement AES + extraction ────────────────────────────────"
 mkdir -p "${WORK}/out"
-if ! decrypt_aes < "${WORK}/archive.enc" | gunzip | tar -C "${WORK}/out" -xf -; then
+# shellcheck source=lib-dechiffrer-sauvegarde.sh
+source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
+if ! dechiffrer_sauvegarde "${WORK}/archive.enc" "${WORK}/archive.tar.gz" ||
+  ! gunzip < "${WORK}/archive.tar.gz" | tar -C "${WORK}/out" -xf -; then
   echo "❌ Déchiffrement ou extraction impossible."
   echo "   Cause la plus probable : BACKUP_ENCRYPTION_PASSPHRASE ne correspond pas"
   echo "   à celle qui a chiffré l'archive. C'est exactement le scénario que ce"

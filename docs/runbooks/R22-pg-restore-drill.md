@@ -178,3 +178,12 @@ Différences :
 - Code : `axionia/scripts/backup-postgres.sh`
 - Mémoire `axionia_session_2026-05-09_stabilisation_complete` — snapshot Hetzner discipline
 - ADR 0009 — hosting + backup strategy
+
+## Passphrase précédente (rotation de `BACKUP_ENCRYPTION_PASSPHRASE`)
+
+Les archives chiffrées avant une rotation restent lisibles avec l'ancienne passphrase. Les scripts de
+restauration (`scripts/restore-*.sh`) passent par `scripts/lib-dechiffrer-sauvegarde.sh` : ils essaient
+la passphrase courante, puis `BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE` si elle est renseignée, avec
+`-iter 100000` puis le défaut. Le journal indique « déchiffrée avec la passphrase courante/précédente »
+sans jamais afficher de valeur. Les workflows de drill reçoivent le secret GitHub
+`BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE` (à poser avant le drill qui suit une rotation).
