@@ -200,7 +200,9 @@ describe("rendez-vous annulé ou non tenu", () => {
     expect((await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "a" }))).etat).toBe("erreur");
     expect(etat.prises[0]!.rendezVousPrisAt).not.toBeNull();
     h.session = ADMIN;
-    expect((await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "sans" }))).etat).toBe("erreur");
+    expect((await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "sans" }))).etat).toBe(
+      "erreur",
+    );
     expect((await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: "validee" }))).etat).toBe(
       "erreur",
     );
@@ -257,7 +259,10 @@ describe("dates saisies et lignes modifiées", () => {
     const base = db as unknown as { priseEnChargeSociete: Record<string, unknown> };
     h.faux = {
       ...base,
-      priseEnChargeSociete: { ...base.priseEnChargeSociete, updateMany: async () => ({ count: 0 }) },
+      priseEnChargeSociete: {
+        ...base.priseEnChargeSociete,
+        updateMany: async () => ({ count: 0 }),
+      },
     };
     vi.setSystemTime(D("2026-12-15T10:00:00Z"));
     expect((await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: "a" }))).etat).toBe("erreur");
@@ -278,9 +283,15 @@ describe("dateSaisie et course tenu / annulé", () => {
     });
     h.faux = db;
     vi.setSystemTime(D("2026-12-15T10:00:00Z"));
-    const r1 = await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: "b", prisLe: "2026-13-45T10:00" }));
+    const r1 = await rendezVousPrisPriseEnChargeAction(
+      INIT,
+      fd({ id: "b", prisLe: "2026-13-45T10:00" }),
+    );
     expect(r1).toEqual({ etat: "erreur", message: "Date de prise du rendez-vous illisible." });
-    const r2 = await rendezVousTenuPriseEnChargeAction(INIT, fd({ id: "a", tenuLe: "2026-13-45T10:00" }));
+    const r2 = await rendezVousTenuPriseEnChargeAction(
+      INIT,
+      fd({ id: "a", tenuLe: "2026-13-45T10:00" }),
+    );
     expect(r2).toEqual({ etat: "erreur", message: "Date de tenue du rendez-vous illisible." });
     expect(etat.prises.find((l) => l.id === "b")!.rendezVousPrisAt).toBeNull();
     expect(etat.prises.find((l) => l.id === "a")!.protegeeJusquAt).toBeNull();
@@ -290,7 +301,9 @@ describe("dateSaisie et course tenu / annulé", () => {
     const { etat, db } = creerFauxPrisesEnCharge({
       prises: [ligne({ rendezVousPrisAt: D("2026-11-20T10:00:00Z") })],
     });
-    const base = db as unknown as { priseEnChargeSociete: Record<string, any> };
+    const base = db as unknown as {
+      priseEnChargeSociete: { updateMany: (a: unknown) => Promise<unknown> };
+    };
     // L'annulation survient juste après la lecture de « tenu » : la ligne est relue avec son rendez-vous pris.
     h.faux = {
       ...base,
@@ -303,7 +316,10 @@ describe("dateSaisie et course tenu / annulé", () => {
       },
     };
     vi.setSystemTime(D("2026-12-15T10:00:00Z"));
-    const r = await rendezVousTenuPriseEnChargeAction(INIT, fd({ id: "a", tenuLe: "2026-12-10T10:00" }));
+    const r = await rendezVousTenuPriseEnChargeAction(
+      INIT,
+      fd({ id: "a", tenuLe: "2026-12-10T10:00" }),
+    );
     expect(r.etat).toBe("erreur");
     expect(etat.prises[0]!.protegeeJusquAt).toBeNull();
     expect(h.journaux).toHaveLength(0);
