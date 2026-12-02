@@ -34,6 +34,8 @@ describe("migration du contrôle du registre", () => {
         !d.endsWith("_apporteurs_avenants") &&
         !d.endsWith("_pilotage_seo_journal") &&
         !d.endsWith("_contenu_rendez_vous_origines") &&
+        !d.endsWith("_refus_reecriture") &&
+        !d.endsWith("_regroupement_articles_choisir_formation_ia") &&
         !d.endsWith("_apporteurs_challenges_primes") &&
         !d.endsWith("_bing_pages_semaine") &&
         !d.endsWith("_apporteurs_presentation_registre") &&

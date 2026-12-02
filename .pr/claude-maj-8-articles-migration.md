@@ -2,7 +2,7 @@
 
 ## Ce que ça fait
 
-Le circuit « maj-articles » (BullMQ) n'a pas écrit ces articles. Cette PR pose directement leurs nouveaux textes en base, dans une seule migration : `20261202120000_maj_8_articles_2027`.
+Le circuit « maj-articles » (BullMQ) n'a pas écrit ces articles. Cette PR pose directement leurs nouveaux textes en base, dans une seule migration : `20261202130000_maj_8_articles_2027`.
 
 Les 8 articles (langue fr seulement, même adresse) : ai-act-impact-eti-france-2026, 3-quick-wins-ia-operationnels-2026, audit-conformite-ai-act-france-2026, formation-ia-tourcoing-top-10, formation-ia-saint-etienne-guide-pratique, formation-ia-houilles-pme, formation-ia-angers, audit-conformite-ia-rgpd-gonesse.
 

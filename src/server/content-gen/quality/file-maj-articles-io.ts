@@ -12,6 +12,7 @@ import { REGLE_CHIFFRES_SOURCES } from "../kb/chiffres-verifies";
 import { genererTexteBlogClaude } from "../providers/blog-claude";
 import { creerJobPorteur, type JobPorteur } from "../providers/job-porteur";
 import { checkDoctrine } from "./doctrine-check";
+import { articlesAvecRefus, consignerRefusReecriture } from "./refus-reecriture-io";
 import {
   ecrireTexteSurPorteSure,
   preparerHtmlReecrit,
@@ -109,10 +110,12 @@ export function dependancesFileMaj(maintenant: Date): DependancesFileMaj {
           },
         },
       });
+      // Un refus déjà consigné (à valider, validé, rejeté) : on ne retente plus cet article.
+      const refuses = await articlesAvecRefus("maj_articles");
       const lignes: ArticleAMettreAJour[] = [];
       for (const a of articles) {
         const t = a.translations[0];
-        if (!t) continue;
+        if (!t || refuses.has(a.id)) continue;
         lignes.push({
           id: a.id,
           slug: t.slug,
@@ -161,6 +164,16 @@ export function dependancesFileMaj(maintenant: Date): DependancesFileMaj {
         maintenant,
         obtenirPorteur: () => obtenirPorteur(article.id),
         prefixeCle: PREFIXE,
+      }),
+    consignerRefus: async ({ article, html, raison }) =>
+      consignerRefusReecriture({
+        source: "maj_articles",
+        articleId: article.id,
+        slug: article.slug,
+        titre: article.titre,
+        texteAvant: article.html,
+        texteApres: html,
+        raison,
       }),
     marquerFait: async (articleId) => {
       await redis.set(cleFait(articleId), maintenant.toISOString());

@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const RACINE = path.resolve(__dirname, "../../..");
-const DOSSIER = "prisma/migrations/20261202120000_maj_8_articles_2027";
+const DOSSIER = "prisma/migrations/20261202130000_maj_8_articles_2027";
 const sql = readFileSync(path.join(RACINE, DOSSIER, "migration.sql"), "utf8");
 const rollback = readFileSync(path.join(RACINE, DOSSIER, "rollback.sql"), "utf8");
 const schema = readFileSync(path.join(RACINE, "prisma/schema.prisma"), "utf8");
@@ -29,7 +29,7 @@ describe("migration de données maj_8_articles_2027", () => {
     }
     expect(corps).toHaveLength(8);
     expect(sql).not.toMatch(/'en'/);
-    expect(sql).not.toMatch(/content_citations/i);
+    for (const b of corps) expect(b).not.toMatch(/<h1/i);
   });
 
   it("n'emploie aucun mot interdit (certification, Qualiopi, CPF, OPCO, Grenoble…)", () => {
@@ -85,6 +85,26 @@ describe("migration de données maj_8_articles_2027", () => {
     expect(sql).toContain('"body_text" = btrim(regexp_replace');
     expect(sql).toContain('UPDATE "articles" a');
     expect(sql).not.toMatch(/\bDROP\b|\bDELETE\b/i);
+  });
+
+  it("remet à NULL faq_json et direct_answer, recalcule reading_time, détache les citations sans les supprimer", () => {
+    expect(sql).toContain('"faq_json" = NULL');
+    expect(sql).toContain('"direct_answer" = NULL');
+    expect(sql).toContain('"reading_time" = (');
+    expect(sql).toContain('UPDATE "content_citations"');
+    expect(sql).toContain('SET "articleId" = NULL');
+    expect(sql).not.toMatch(/DELETE\s+FROM\s+"?content_citations/i);
+    for (const col of [
+      "ancien_body_json",
+      "ancien_body_text",
+      "ancien_faq_json",
+      "ancien_direct_answer",
+      "ancien_reading_time",
+      "citations_detachees",
+    ]) {
+      expect(sql, col).toContain(col);
+      expect(rollback, col).toContain(col);
+    }
   });
 
   it("le rollback restaure depuis la sauvegarde", () => {

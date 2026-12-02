@@ -16,6 +16,7 @@ import {
   SLUGS_MAJ_ARTICLES,
   type ArticleAMettreAJour,
   type DependancesFileMaj,
+  RAISON_NON_ENREGISTRE,
 } from "../file-maj-articles";
 import { dependancesFileMaj } from "../file-maj-articles-io";
 
@@ -502,5 +503,66 @@ describe("amorçage : un premier passage dès la mise en ligne", () => {
       "maj-articles-amorcage-2027-03-04",
       "maj-articles-amorcage-2027-03-05",
     ]);
+  });
+});
+
+describe("refus consignés pour la liste « Refusés à valider »", () => {
+  const sujet = () => art("ai-act-impact-eti-france-2026");
+
+  it("contrôle de contenu : consigne avant, après et raison", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    const r = await executerFileMajArticles(
+      deps({ consignerRefus, reecrire: async () => ({ html: "<p>court</p>", coutUsd: 0.1 }) }),
+    );
+    expect(r.resultats[0]?.statut).toBe("refuse-par-controle");
+    expect(consignerRefus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        article: sujet(),
+        html: "<p>court</p>",
+        raison: expect.stringContaining("Contrôle de contenu"),
+      }),
+    );
+  });
+
+  it("doctrine : consigne le texte et les violations", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    const r = await executerFileMajArticles(
+      deps({ consignerRefus, controlerDoctrine: async () => ["promesse : garantie"] }),
+    );
+    expect(r.resultats[0]?.statut).toBe("refuse-par-doctrine");
+    expect(consignerRefus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        html: BON,
+        raison: "Contrôle doctrine : promesse : garantie",
+      }),
+    );
+  });
+
+  it("porte qualité (écriture refusée) : consigne, sans marquer fait", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    const marquerFait = vi.fn(async () => {});
+    const r = await executerFileMajArticles(
+      deps({ consignerRefus, marquerFait, enregistrer: async () => false }),
+    );
+    expect(r.resultats[0]?.statut).toBe("non-enregistre");
+    expect(consignerRefus).toHaveBeenCalledWith(
+      expect.objectContaining({ html: BON, raison: RAISON_NON_ENREGISTRE }),
+    );
+    expect(marquerFait).not.toHaveBeenCalled();
+  });
+
+  it("succès : rien n'est consigné ; une panne de la liste ne change pas le résultat", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    await executerFileMajArticles(deps({ consignerRefus }));
+    expect(consignerRefus).not.toHaveBeenCalled();
+    const r = await executerFileMajArticles(
+      deps({
+        controlerDoctrine: async () => ["x"],
+        consignerRefus: async () => {
+          throw new Error("table absente");
+        },
+      }),
+    );
+    expect(r.resultats[0]?.statut).toBe("refuse-par-doctrine");
   });
 });

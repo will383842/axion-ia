@@ -2,25 +2,35 @@
 -- Le circuit BullMQ « maj-articles » ne les a pas écrits : les corps sont posés ici, à la main, d'après le texte publié le 2026-12-02.
 -- Règles de rédaction : celles de systemeMajArticle (réponse directe de 40 à 60 mots, intertitres en questions, 3 sources réelles).
 -- IDEMPOTENTE : rejouable sans effet de bord (la sauvegarde ne s'écrit qu'une fois, les UPDATE posent des valeurs fixes).
--- Ne touche ni à la locale en, ni aux slugs, ni aux citations. body_json est remis à NULL : la page lit alors le HTML de body.
+-- Ne touche ni à la locale en, ni aux slugs. body_json, faq_json et direct_answer sont remis à NULL (la page lit le HTML de body ; l'ancienne FAQ et l'ancien « En bref » ne contredisent plus le texte) ; les anciennes citations sont détachées (le bloc Sources de la page n'efface plus la section Sources du nouveau corps).
 -- Retour arrière : rollback.sql (relit maj_8_articles_sauvegarde).
 
 -- 1) Sauvegarde AVANT toute modification (une seule fois : un rejeu ne l'écrase pas).
+-- Elle garde tout ce que la migration change : textes, body_json, body_text, faq_json, direct_answer, reading_time et les ids des citations détachées.
 CREATE TABLE IF NOT EXISTS "maj_8_articles_sauvegarde" (
   "slug" VARCHAR(255) NOT NULL,
   "locale" VARCHAR(8) NOT NULL,
+  "article_id" UUID,
   "ancien_title" VARCHAR(255) NOT NULL,
   "ancien_body" TEXT NOT NULL,
   "ancien_excerpt" TEXT,
   "ancien_meta_title" VARCHAR(70),
   "ancien_meta_description" VARCHAR(160),
+  "ancien_body_json" JSONB,
+  "ancien_body_text" TEXT,
+  "ancien_faq_json" JSONB,
+  "ancien_direct_answer" TEXT,
+  "ancien_reading_time" INTEGER,
+  "citations_detachees" JSONB,
   "sauvegarde_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "maj_8_articles_sauvegarde_pkey" PRIMARY KEY ("slug", "locale")
 );
 
-INSERT INTO "maj_8_articles_sauvegarde" ("slug", "locale", "ancien_title", "ancien_body", "ancien_excerpt", "ancien_meta_title", "ancien_meta_description")
-SELECT t."slug", t."locale"::text, t."title", t."body", t."excerpt", t."meta_title", t."meta_description"
+INSERT INTO "maj_8_articles_sauvegarde" ("slug", "locale", "article_id", "ancien_title", "ancien_body", "ancien_excerpt", "ancien_meta_title", "ancien_meta_description", "ancien_body_json", "ancien_body_text", "ancien_faq_json", "ancien_direct_answer", "ancien_reading_time", "citations_detachees")
+SELECT t."slug", t."locale"::text, t."article_id", t."title", t."body", t."excerpt", t."meta_title", t."meta_description", t."body_json", t."body_text", a."faq_json", a."direct_answer", a."reading_time",
+       (SELECT COALESCE(jsonb_agg(c."id"), '[]'::jsonb) FROM "content_citations" c WHERE c."articleId" = a."id")
 FROM "article_translations" t
+JOIN "articles" a ON a."id" = t."article_id"
 WHERE t."locale" = 'fr'
   AND t."slug" IN (
   'ai-act-impact-eti-france-2026',
@@ -43,8 +53,8 @@ SET "title" = 'AI Act : quel impact pour les ETI françaises en 2027 ?',
     "meta_description" = 'Ce que l''AI Act change pour une ETI en 2027 : inventaire des usages, niveaux de risque, transparence et calendrier à vérifier. Mise à jour décembre 2026.',
     "body" = $axion_corps$<p>Pour une ETI, l'AI Act demande trois choses en 2027. Recensez les systèmes d'IA que vous utilisez. Classez-les par niveau de risque. Informez les personnes concernées. Le règlement est en vigueur depuis août 2024. Certaines échéances pourraient bouger : vérifiez le calendrier officiel avant chaque décision.</p>
 <h2>Que prévoit l'AI Act, et où en est son calendrier ?</h2>
-<p>L'AI Act est le règlement européen 2024/1689 sur l'intelligence artificielle. Il est entré en vigueur en août 2024. Ses règles s'appliquent par étapes. Les pratiques interdites et la maîtrise de l'IA datent de 2025. Les modèles à usage général suivent. La majorité des obligations vise août 2026.</p>
-<p>La Commission européenne a proposé en novembre 2025 de repousser certaines obligations des systèmes à haut risque. Cette proposition suit son parcours législatif. Avant de planifier un chantier, relisez la page officielle de la Commission et le texte sur EUR-Lex.</p>
+<p>L'AI Act est le règlement européen 2024/1689 sur l'intelligence artificielle. Il est entré en vigueur en août 2024. Ses règles s'appliquent par étapes. Les pratiques interdites et la maîtrise de l'IA datent de 2025. Les obligations pour les modèles à usage général ont suivi en août 2025. Août 2026 était la date prévue pour la majorité des autres obligations.</p>
+<p>La Commission européenne a proposé en novembre 2025 de repousser certaines obligations des systèmes à haut risque. Ce report a été discuté au niveau européen après cette date. Les dates applicables à votre cas se vérifient donc dans le texte en vigueur : relisez la page officielle de la Commission et EUR-Lex avant de planifier un chantier.</p>
 <h2>Votre ETI est-elle concernée par l'AI Act ?</h2>
 <p>Oui dès que vous utilisez un système d'IA dans l'Union européenne. Le règlement distingue le fournisseur, qui développe ou commercialise un système, et le déployeur, qui l'utilise dans son activité. Une ETI est le plus souvent déployeur. Elle peut aussi devenir fournisseur si elle développe un outil en interne.</p>
 <p>Ce rôle détermine vos obligations. Un déployeur doit surtout utiliser l'outil selon sa notice, superviser son usage et informer les personnes concernées. Un fournisseur porte une charge de documentation bien plus lourde.</p>
@@ -109,7 +119,7 @@ SET "title" = 'Audit conformité AI Act France 2027 pour PME',
     "meta_description" = 'Comment se déroule un audit de conformité à l''AI Act en 2027 pour une PME : inventaire, classement des risques, documentation, plan d''action.',
     "body" = $axion_corps$<p>Un audit de conformité à l'AI Act vérifie, système par système, ce que votre PME utilise. Il compare cet usage à ce que le règlement demande. Il suit quatre étapes : inventaire, classement des risques, contrôle de la documentation et plan d'action. Il aboutit à un rapport priorisé, pas à un simple constat.</p>
 <h2>Pourquoi une PME doit-elle s'intéresser à l'AI Act en 2027 ?</h2>
-<p>L'AI Act est le règlement européen 2024/1689. Il s'applique aux PME comme aux grands groupes. Les règles arrivent par étapes depuis 2025, et la majorité des obligations sont prévues à partir d'août 2026. La Commission a proposé de décaler certaines échéances pour le haut risque.</p>
+<p>L'AI Act est le règlement européen 2024/1689. Il s'applique aux PME comme aux grands groupes. Les règles arrivent par étapes depuis 2025 ; août 2026 était la date prévue pour la majorité des obligations. La Commission a proposé en novembre 2025 de décaler certaines échéances pour le haut risque : vérifiez le calendrier en vigueur avant de fixer vos priorités.</p>
 <p>Ce calendrier peut évoluer. La bonne attitude consiste à se préparer sans attendre : l'inventaire de vos outils est utile quelle que soit la date retenue au final.</p>
 <h2>Quelles sont les étapes d'un audit de conformité ?</h2>
 <ul><li>Inventaire : tous les systèmes d'IA utilisés, achetés ou développés, avec leur finalité.</li><li>Classement : rattachement de chaque système à un niveau de risque.</li><li>Documentation : notices, consignes de supervision humaine, information des personnes.</li><li>Plan d'action : écarts relevés, priorités et responsables.</li></ul>
@@ -334,3 +344,19 @@ WHERE t."article_id" = a."id"
   'formation-ia-angers',
   'audit-conformite-ia-rgpd-gonesse'
   );
+
+-- 5) Champs de l'article qui décrivaient l'ancien texte : FAQ, réponse directe, temps de lecture ; citations détachées (jamais supprimées).
+UPDATE "articles" a
+SET "faq_json" = NULL,
+    "direct_answer" = NULL,
+    "reading_time" = (
+      SELECT GREATEST(1, round(
+               COALESCE(array_length(regexp_split_to_array(btrim(t."body_text"), '\s+'), 1), 0) / 200.0
+             ))::int
+        FROM "article_translations" t
+       WHERE t."article_id" = a."id" AND t."locale" = 'fr')
+WHERE a."id" IN (SELECT "article_id" FROM "maj_8_articles_sauvegarde" WHERE "locale" = 'fr');
+
+UPDATE "content_citations"
+SET "articleId" = NULL
+WHERE "articleId" IN (SELECT "article_id" FROM "maj_8_articles_sauvegarde" WHERE "locale" = 'fr');
