@@ -690,8 +690,10 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 }
 
 /**
- * URL de la VRAIE page de rubrique d'un module (FR) ; les autres modules gardent
- * le filtre `?module=` de la galerie. Fil JSON-LD et fil visible utilisent la même.
+ * URL « rubrique » du fil d'Ariane : la galerie filtrée `?module=` (réponse 200).
+ * Les anciennes pages /audits, /implementations, /interventions-formations sont
+ * des redirections 308 : on pointe directement vers l'URL finale. Fil JSON-LD et
+ * fil visible utilisent ce même helper.
  */
 function moduleRubriqueUrl(
   siteUrl: string,
@@ -699,13 +701,6 @@ function moduleRubriqueUrl(
   segment: string,
   module: string | null,
 ): string {
-  const rubriques: Record<string, string> = {
-    audits: "audits",
-    implementations: "implementations",
-    interventions: "interventions-formations",
-  };
-  const rubrique = module ? rubriques[module] : undefined;
-  if (locale === "fr" && rubrique) return `${siteUrl}/fr/${segment}/${rubrique}`;
   return `${siteUrl}/${locale}/${segment}?module=${module}`;
 }
 

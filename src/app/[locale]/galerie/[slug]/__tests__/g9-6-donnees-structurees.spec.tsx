@@ -151,8 +151,8 @@ describe("G9-6 — fil d'Ariane", () => {
       .replace(/&#x27;/g, "'");
     for (const nom of noms) expect(visible).toContain(nom);
     const items = fil?.itemListElement as Array<{ item: string }>;
-    expect(items[2]?.item).toBe("https://axion-ia.com/fr/galerie/audits");
-    expect(visible).toContain('href="/fr/galerie/audits"');
+    expect(items[2]?.item).toBe("https://axion-ia.com/fr/galerie?module=audits");
+    expect(visible).toContain('href="/fr/galerie?module=audits"');
     expect(visible).not.toContain("Audit IA pour PME | Axion-IA</li>");
   });
 });
