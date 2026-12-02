@@ -22,7 +22,6 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { hashIp, hashUserAgent } from "@/lib/security/ip-hash";
 import { TEAM_CONSENT_VERSION_COURANTE, schemaReponse } from "@/lib/equipe/donnees";
@@ -34,6 +33,7 @@ import {
   resoudreLieu,
   type Tx,
 } from "@/server/equipe/questionnaire/questionnaire";
+import { chiffrerAdresseContact } from "@/server/equipe/questionnaire/contact-chiffre";
 import { deposerPhotoCollaborateur, traiterPhoto } from "@/server/equipe/photo-collaborateur";
 
 import { lireDossierParLien } from "./donnees";
@@ -251,7 +251,7 @@ export async function demanderMaPage(
           ...lieu,
           afficherVille: entree.afficherVille === true,
           apporteurReseauId: dossier.id,
-          contactEmailEnc: encryptPii(dossier.email),
+          contactEmailEnc: chiffrerAdresseContact(dossier.email),
           contactEmailHash: emailHash,
           publicationConsentAt: maintenant,
           publicationConsentVersion: accord.version,
