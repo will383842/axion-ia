@@ -25,6 +25,7 @@ import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { genererTexteBlogClaude } from "../providers/blog-claude";
 import { creerJobPorteur, type JobPorteur } from "../providers/job-porteur";
 import { ecrireCorpsJournalise, type TxJournal } from "../../seo-pilotage/actions/journal";
+import { checkDoctrine } from "./doctrine-check";
 import { TYPE_CAS } from "./controle-cas";
 import {
   executerFileReecritureCas,
@@ -83,12 +84,20 @@ const texteBrut = (h: string) =>
     .trim();
 
 export function dependancesFileCas(maintenant: Date): DependancesFileCas {
-  let porteur: Promise<JobPorteur> | undefined;
-  const obtenirPorteur = (): Promise<JobPorteur> =>
-    (porteur ??= creerJobPorteur({
-      origine: "equipe_maj",
-      plafondJobUsd: PLAFOND_PORTEUR_CAS_USD,
-    }));
+  // Un porteur DISTINCT par article : le plafond de 3 $ est cumulé par `jobId`, donc un porteur
+  // partagé entre les articles d'un même passage ferait refuser les suivants (« plafond_job »).
+  const porteurs = new Map<string, Promise<JobPorteur>>();
+  const obtenirPorteur = (articleId: string): Promise<JobPorteur> => {
+    let porteur = porteurs.get(articleId);
+    if (!porteur) {
+      porteur = creerJobPorteur({
+        origine: "equipe_maj",
+        plafondJobUsd: PLAFOND_PORTEUR_CAS_USD,
+      });
+      porteurs.set(articleId, porteur);
+    }
+    return porteur;
+  };
 
   return {
     reserverQuota: async () => {
@@ -131,7 +140,7 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
       await redis.incr(cleEssais(articleId));
     },
     reecrire: async ({ cas, problemes }) => {
-      const { jobId, contentType } = await obtenirPorteur();
+      const { jobId, contentType } = await obtenirPorteur(cas.id);
       const rep = await genererTexteBlogClaude(
         {
           jobId,
@@ -150,13 +159,17 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
       // Le texte contrôlé par la file est déjà nettoyé : ce qui est contrôlé = ce qui sera écrit.
       return { html: preparerHtmlReecrit(rep.output), coutUsd: rep.costUsd ?? 0 };
     },
+    controlerDoctrine: async (html) => {
+      const r = await checkDoctrine(html, { financementPublicAutorise: false });
+      return r.blockingViolations.map((v) => `${v.pattern} : ${v.reason}`);
+    },
     enregistrer: async ({ cas, html }) =>
       ecrireTexteSurPorteSure({
         cas,
         html,
         contentType: TYPE_CAS,
         maintenant,
-        obtenirPorteur,
+        obtenirPorteur: () => obtenirPorteur(cas.id),
         prefixeCle: "cas-reecriture",
       }),
   };
@@ -255,8 +268,8 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
   }
 }
 
-/** Point d'entrée de la file (une réécriture par jour). Éteinte : sort sans rien toucher. */
+/** Point d'entrée de la file (`CAS_REECRITURES_PAR_JOUR` par jour). Éteinte : sort sans rien toucher. */
 export async function lancerFileReecritureCas(maintenant = new Date()): Promise<ResultatFileCas> {
-  if (!reecritureCasActive()) return { statut: "desactive", coutUsd: 0 };
+  if (!reecritureCasActive()) return { statut: "desactive", resultats: [], coutUsd: 0 };
   return executerFileReecritureCas(dependancesFileCas(maintenant));
 }
