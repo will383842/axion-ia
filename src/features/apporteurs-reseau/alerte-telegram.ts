@@ -156,3 +156,21 @@ export function alerterContresignature(e: {
     "contresignature",
   );
 }
+
+/**
+ * Une page « équipe » d'apporteur attend la relecture (lot 39, PR 3). Prénom + initiale seulement ; aucun lien
+ * d'espace ni jeton. Une alerte par demande (clé = fiche + minute) : un double clic n'en envoie pas deux.
+ */
+export function alerterPageEquipeAttendRelecture(e: {
+  memberId: string;
+  prenom: string;
+  nom: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const minute = Math.floor(Date.now() / 60_000);
+  return alerter(
+    `page-equipe-${e.memberId}-${minute}`,
+    `🧑‍💼 Une page équipe attend votre relecture : ${qui} (console, Collaborateurs, À valider).`,
+    "page-equipe",
+  );
+}

@@ -90,10 +90,34 @@ export const CLAUSE_PAGE_EQUIPE_EN_VIGUEUR = false;
 /** Première version du contrat qui porte la clause (l'avenant). */
 export const VERSION_CONTRAT_AVEC_CLAUSE = "2.9";
 
-const versionNumerique = (v: string): [number, number] | null => {
-  const m = /^(\d+)\.(\d+)/.exec(v.trim());
-  return m ? [Number(m[1]), Number(m[2])] : null;
-};
+/**
+ * Lit une version de contrat : « 2.8 » (le format RÉELLEMENT écrit en base : `signatureApporteur.version` reçoit
+ * `CONTRAT_VERSION`, `ApporteurAvenant.versionCible` « 2.9 »), mais aussi « v2.8 » / « V2.8 » et « 3 » (= 3.0), par
+ * prudence : un format inattendu ne doit pas fermer la clause en silence pour la mauvaise raison. Refusé : vide,
+ * « 2.x », « 2.8-beta », « 2..8 ».
+ */
+export function versionNumerique(v: string): [number, number] | null {
+  const m = /^[vV]?(\d{1,4})(?:\.(\d{1,4}))?(?:\.\d{1,4})*$/.exec(v.trim());
+  return m ? [Number(m[1]), Number(m[2] ?? 0)] : null;
+}
+
+/**
+ * La version de contrat qui compte pour la clause : la plus récente entre celle de la signature et celle d'un
+ * avenant ENREGISTRÉ (un apporteur signé en 2.8 qui a accepté l'avenant 2.9 est « en 2.9 »). `""` si aucune n'est
+ * lisible (signature d'avant le 07/10 : pas de version, donc pas de clause).
+ */
+export function versionContratEffective(
+  versionSignature: string | null | undefined,
+  versionAvenantEnregistre: string | null | undefined,
+): string {
+  const lues = [versionSignature, versionAvenantEnregistre]
+    .map((v) => (typeof v === "string" ? v.trim() : ""))
+    .map((v) => ({ v, n: versionNumerique(v) }))
+    .filter((x): x is { v: string; n: [number, number] } => x.n !== null);
+  if (lues.length === 0) return "";
+  lues.sort((a, b) => b.n[0] - a.n[0] || b.n[1] - a.n[1]);
+  return lues[0]!.v;
+}
 
 /** La clause est en vigueur pour ce contrat : drapeau levé ET contrat de version 2.9 ou plus récente. */
 export function clauseEnVigueurPourContrat(
