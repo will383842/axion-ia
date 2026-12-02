@@ -46,7 +46,7 @@ import { envoyerDemandePieces, preparerDemandePieces } from "../verification";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const KBIS =
-  "Extrait d'immatriculation (Kbis ou extrait RNE) de moins de 3 mois : votre entreprise n'apparaît pas encore dans le registre public.";
+  "Extrait d'immatriculation (Kbis ou extrait RNE) de moins de 3 mois : le registre public n'a pas pu confirmer votre entreprise.";
 
 const dossier = (over: Record<string, unknown> = {}) => ({
   id: ID,

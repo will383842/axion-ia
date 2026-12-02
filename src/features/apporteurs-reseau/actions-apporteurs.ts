@@ -108,6 +108,8 @@ export async function jugerPieceAction(input: {
 /** Aperçu de l'e-mail UNIQUE « pièces à renvoyer » (pièces à retransmettre + Kbis éventuel). */
 export async function apercuDemandePiecesAction(input: {
   apporteurId: string;
+  /** Mot personnel de la console (facultatif). */
+  note?: string | null;
   /** Texte principal réécrit (facultatif). Jamais journalisé. */
   texte?: string | null;
 }): Promise<RetourApercu> {
@@ -117,7 +119,11 @@ export async function apercuDemandePiecesAction(input: {
   const texte = validerTexteLibre(input.texte);
   if (!texte.ok) return texte;
   try {
-    return await apercuDemandePieces(input.apporteurId, null, texte.texte);
+    return await apercuDemandePieces(
+      input.apporteurId,
+      (input.note ?? "").slice(0, 2000),
+      texte.texte,
+    );
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "apporteurs-pieces", step: "apercu" } });
     return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
@@ -128,7 +134,9 @@ export async function apercuDemandePiecesAction(input: {
 export async function envoyerDemandePiecesAction(input: {
   apporteurId: string;
   confirmerRenvoi?: boolean;
-  /** Texte principal réécrit (facultatif). Jamais journalisé. */
+  /** Mot personnel de la console (facultatif), le même que dans l'aperçu. */
+  note?: string | null;
+  /** Texte principal réécrit : exactement celui de l'aperçu. */
   texte?: string | null;
 }): Promise<Retour> {
   const refus = await exigerAdmin();
@@ -140,7 +148,7 @@ export async function envoyerDemandePiecesAction(input: {
     const r = await envoyerDemandePieces(
       input.apporteurId,
       input.confirmerRenvoi === true,
-      null,
+      (input.note ?? "").slice(0, 2000),
       texte.texte,
     );
     rafraichir(input.apporteurId);
@@ -185,7 +193,7 @@ export async function appliquerDecisionAction(input: {
   texte?: string | null;
   /** Case « J'ai vérifié : cette personne a bien le droit d'engager cette entreprise » (10/10). */
   nomVerifie?: boolean;
-  /** Case « J'ai vérifié sur le Kbis : SIREN, activité, code NAF ». */
+  /** Case « J'ai vérifié sur le Kbis » (SIREN identique, entreprise en activité, Kbis de moins de 3 mois, code NAF). */
   kbisVerifie?: boolean;
 }): Promise<Retour> {
   const refus = await exigerAdmin();
