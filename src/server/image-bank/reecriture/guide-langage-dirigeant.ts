@@ -32,7 +32,7 @@ export const SECTEURS_EXEMPLE: ReadonlyArray<string> = [
 export const EXEMPLES_AVANT_APRES: ReadonlyArray<{ avant: string; apres: string }> = [
   {
     avant: "Automatisation des tâches répétitives",
-    apres: "Votre équipe n'a plus à refaire les mêmes saisies chaque jour.",
+    apres: "Pour éviter à votre équipe de refaire les mêmes saisies chaque jour.",
   },
   {
     avant: "Intégration à votre CRM/ERP",
@@ -40,7 +40,7 @@ export const EXEMPLES_AVANT_APRES: ReadonlyArray<{ avant: string; apres: string 
   },
   {
     avant: "Optimisez vos workflows",
-    apres: "Un dossier passe plus vite d'une personne à l'autre.",
+    apres: "Pour éviter à votre équipe de laisser un dossier traîner d'une personne à l'autre.",
   },
   {
     avant: "Un agent IA traite vos e-mails",
@@ -82,8 +82,7 @@ export const EXEMPLES_AVANT_APRES: ReadonlyArray<{ avant: string; apres: string 
   },
   {
     avant: "Onboarding client automatisé",
-    apres:
-      "Un nouveau client reçoit tout de suite les bons documents, sans que personne ne les cherche.",
+    apres: "Pour éviter à votre équipe de chercher les bons documents à chaque nouveau client.",
   },
   {
     avant: "Maturité IA de votre organisation",

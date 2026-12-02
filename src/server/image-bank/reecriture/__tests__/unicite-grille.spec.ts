@@ -74,6 +74,15 @@ describe("grille", () => {
     ]);
   });
 
+  it.each([2, 3, 4])("fait aussi juger le critère %i par l'agent fidelite", (numero) => {
+    const note = noterFiche({
+      manquements: [],
+      uniciteMesuree: true,
+      avis: { ...avis, fidelite: { ...tousLesAvis, [numero]: false } },
+    });
+    expect(note).toEqual({ validee: false, rates: [numero] });
+  });
+
   it("valide seulement la note maximale", () => {
     expect(noterFiche({ manquements: [], uniciteMesuree: true, avis })).toEqual({
       validee: true,

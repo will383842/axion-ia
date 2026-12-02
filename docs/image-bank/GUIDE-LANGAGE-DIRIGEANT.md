@@ -66,9 +66,9 @@ Interdit dans le titre, l'alt, la méta, la légende, le résumé et les mots-cl
 
 ## Avant / après
 
-1. « Automatisation des tâches répétitives » devient « Votre équipe n'a plus à refaire les mêmes saisies chaque jour. »
+1. « Automatisation des tâches répétitives » devient « Pour éviter à votre équipe de refaire les mêmes saisies chaque jour. »
 2. « Intégration à votre CRM/ERP » devient « L'IA travaille avec les logiciels que vous utilisez déjà. »
-3. « Optimisez vos workflows » devient « Un dossier passe plus vite d'une personne à l'autre. »
+3. « Optimisez vos workflows » devient « Pour éviter à votre équipe de laisser un dossier traîner d'une personne à l'autre. »
 4. « Un agent IA traite vos e-mails » devient « Un assistant prépare les réponses ; votre équipe relit et envoie. »
 5. « Basé sur un LLM » devient « Avec un outil d'IA comme ChatGPT ou Claude, réglé pour votre métier. »
 6. « Estimation du ROI » devient « Ce que ça peut vous rapporter, comparé à ce que ça coûte, calculé sur votre entreprise. »
@@ -79,7 +79,7 @@ Interdit dans le titre, l'alt, la méta, la légende, le résumé et les mots-cl
 11. « Implémentation sur mesure » devient « Mise en place dans votre entreprise, à votre façon de travailler. »
 12. « Exploiter vos données » devient « Tirer parti de vos devis, factures et fichiers clients. »
 13. « Transformation digitale » devient « Changer vos habitudes de travail pas à pas, en douceur. »
-14. « Onboarding client automatisé » devient « Un nouveau client reçoit tout de suite les bons documents, sans que personne ne les cherche. »
+14. « Onboarding client automatisé » devient « Pour éviter à votre équipe de chercher les bons documents à chaque nouveau client. »
 15. « Maturité IA de votre organisation » devient « Où vous en êtes avec l'IA, même si vous n'avez jamais commencé. »
 
 ## Processus de l'entreprise

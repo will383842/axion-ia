@@ -97,6 +97,26 @@ function motif(...sources: string[]): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${sources.join("|")})(?![\\p{L}\\p{N}])`, "iu");
 }
 
+const VERBES_DE_GAIN =
+  "(?:gagner|r[ée]duire|doubler|tripler|augmenter|diviser|multiplier|[ée]conomiser|booster)";
+const ADVERBE = "(?:(?:enfin|vraiment|aussi|ainsi|forc[ée]ment)\\s+)?";
+
+// Critère 3 : « se former à l'IA » ou « un outil comme ChatGPT » restent acceptés ;
+// seul le procédé de l'image est refusé.
+const NOM_IMAGE =
+  "(?:images?|illustrations?|visuels?|banni[èe]res?|sch[ée]mas?|photos?|affiches?|infographies?|dessins?)";
+const FABRIQUE =
+  "(?:générée?|créée?|réalisée?|produite?|dessinée?|conçue?|fabriquée?|imaginée?|composée?|illustrée?)s?";
+const PAR_AVEC = "(?:par|avec|via|grâce\\s+à|à\\s+l'aide\\s+d[e']|au\\s+moyen\\s+d[e'])";
+const OUTIL_IA = "(?:(?:une?\\s+|l'\\s*)?(?:IA|intelligence\\s+artificielle)|ChatGPT|Midjourney)";
+
+// Critère 4 : le mot appliqué à Axion-IA ou à Williams, pas au public visé.
+const NOUS = "(?<!(?:avec|chez|pour|grâce à)\\s)(?:Axion[\\s-]?IA|Williams(?:\\s+Jullin)?)";
+const LIAISON =
+  "(?:\\s*[,:—–(|-]\\s*(?:c'est\\s+)?|\\s+(?:est|reste)\\s+(?:avant\\s+tout\\s+)?|\\s+)";
+const SOLO =
+  "(?:(?:une?|votre)\\s+)?(?:(?:consultante?|formateur|formatrice|experte?|prestataire)\\s+(?:(?:en\\s+)?IA\\s+)?)?(?:free[\\s-]?lance|ind[ée]pendante?)";
+
 interface Regle {
   critere: number;
   message: string;
@@ -112,7 +132,13 @@ const REGLES: ReadonlyArray<Regle> = [
   {
     critere: 2,
     message: "promesse de résultat",
-    regex: motif("(?:fai\\p{L}*\\s+exploser|explosez)"),
+    regex: motif(
+      "(?:fai\\p{L}*\\s+exploser|explosez)",
+      `vous\\s+${ADVERBE}(?:gagnerez|r[ée]duirez|doublerez|triplerez|augmenterez|diviserez|multiplierez|[ée]conomiserez|boosterez)`,
+      `vous\\s+allez\\s+${ADVERBE}${VERBES_DE_GAIN}`,
+      "(?:boostez|divisez|doublez|triplez|multipliez)\\s+(?:vos|votre)",
+      "(?:r[ée]sultats?|succ[èe]s|r[ée]ussite|gains?|rentabilit[ée])\\s+(?:(?:est|sont)\\s+)?assur[ée]e?s?",
+    ),
   },
   { critere: 1, message: "chiffre, montant ou pourcentage", regex: /\d|[€%$]/ },
   {
@@ -132,10 +158,10 @@ const REGLES: ReadonlyArray<Regle> = [
     critere: 2,
     message: "garantie ou absence de risque",
     regex: motif(
-      "garant\\p{L}*",
+      "garant(?!ies?\\s+(?:d[ée]cennale|biennale))\\p{L}*",
       "sans\\s+(?:aucun\\s+)?risques?",
       "z[ée]ro\\s+risque",
-      "rembours\\p{L}*",
+      "rembours(?!ements?\\s+(?:de|des)\\s+(?:notes\\s+de\\s+)?frais)\\p{L}*",
     ),
   },
   {
@@ -145,7 +171,7 @@ const REGLES: ReadonlyArray<Regle> = [
       "(?:le|la|les)\\s+meilleure?s?",
       "(?:le|la|les)\\s+plus\\s+(?:performant|rapide|efficace|fiable|innovant|puissant|complet|avancé|reconnu|populaire|intelligent)\\p{L}*",
       "num[ée]ro\\s+un",
-      "n\\s*[°º]",
+      "n\\s*[°º]\\s*(?:1|un)",
       "leaders?",
       "incontournables?",
       "r[ée]volutionnaires?",
@@ -157,7 +183,7 @@ const REGLES: ReadonlyArray<Regle> = [
     critere: 2,
     message: "urgence ou rareté",
     regex: motif(
-      "derni[èe]res?\\s+places?",
+      "derni[èe]res?\\s+places?(?!\\s+de\\s+(?:parking|stationnement))",
       "places?\\s+limit[ée]e?s?",
       "(?:offre|durée)\\s+limit[ée]e",
       "plus\\s+que\\s+quelques",
@@ -176,9 +202,12 @@ const REGLES: ReadonlyArray<Regle> = [
     critere: 3,
     message: "mention du procédé de création de l'image",
     regex: motif(
-      "(?:générée?|créée?|réalisée?|produite?|dessinée?)s?\\s+(?:par|avec|grâce\\s+à)\\s+(?:une?\\s+|l['’]\\s*)?(?:IA|intelligence\\s+artificielle)",
+      `${FABRIQUE}\\s+${PAR_AVEC}\\s*${OUTIL_IA}`,
+      // « fait » est aussi un verbe (« ce que vous faites avec l'IA ») : nom d'image exigé.
+      `${NOM_IMAGE}(?:\\s+(?:a\\s+été|ont\\s+été|est|sont))?\\s+faite?s?\\s+${PAR_AVEC}\\s*${OUTIL_IA}`,
+      `${NOM_IMAGE}\\s+(?:par|à\\s+l'aide\\s+d[e']|au\\s+moyen\\s+d[e'])\\s*${OUTIL_IA}`,
       "image\\s+de\\s+synth[èe]se",
-      "(?:image|illustration|visuel)\\s+IA",
+      `${NOM_IMAGE}\\s+(?:IA|ChatGPT|Midjourney)`,
     ),
   },
   { critere: 4, message: "mot « cabinet »", regex: motif("cabinets?") },
@@ -186,6 +215,11 @@ const REGLES: ReadonlyArray<Regle> = [
     critere: 4,
     message: "Axion-IA est une société française",
     regex: motif("oü", "estoni\\p{L}*"),
+  },
+  {
+    critere: 4,
+    message: "Axion-IA n'est ni un freelance ni un indépendant",
+    regex: motif(`${NOUS}${LIAISON}${SOLO}`),
   },
   {
     critere: 4,
@@ -206,7 +240,8 @@ const REGLES: ReadonlyArray<Regle> = [
     regex: motif(
       "t[ée]moign\\p{L}*",
       "(?:nos|notre)\\s+clients?",
-      "(?:nous\\s+)?(?:font|fait)\\s+confiance",
+      "(?:nous|ils)\\s+(?:font|fait|ont\\s+fait)\\s+confiance",
+      "(?:font|fait)\\s+confiance\\s+à\\s+Axion[\\s-]?IA",
       "avis\\s+(?:de\\s+)?clients?",
     ),
   },

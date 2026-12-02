@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { controlerFiche, type ContexteFiche, type FicheReecrite } from "../controles-fiche";
+import { EXEMPLES_AVANT_APRES } from "../guide-langage-dirigeant";
 import { CONTEXTE_AUDIT, FICHE_AUDIT, FICHE_DESORDRE } from "./fiches-exemples";
 
 const criteres = (
@@ -102,6 +103,56 @@ describe("contrôles par script d'une fiche", () => {
     expect(criteres({ caption: "De quoi faire exploser vos ventes." })).toEqual([2]);
     expect(criteres({ caption: "Pour gagner du temps sur vos relances." })).toEqual([]);
     expect(criteres({ caption: "Le coaching IA 1-to-1, pour mieux vendre." })).toEqual([]);
+  });
+
+  it.each([
+    [2, "Vous gagnerez du temps."],
+    [2, "Vous allez gagner plus d'argent."],
+    [2, "Boostez vos ventes."],
+    [2, "Divisez vos coûts."],
+    [2, "Un résultat assuré."],
+    [2, "Vous réduirez vos frais."],
+    [2, "Le succès est assuré."],
+    [3, "Image faite par l'IA."],
+    [3, "Un schéma conçu par intelligence artificielle."],
+    [3, "Visuel réalisé à l'aide de l'IA."],
+    [3, "Une image à l’aide de l’IA."],
+    [3, "Image créée avec ChatGPT."],
+    [3, "Un visuel Midjourney."],
+    [4, "Axion-IA est un indépendant."],
+    [4, "Axion-IA, un consultant freelance."],
+    [4, "Williams, un indépendant à vos côtés."],
+    [6, "Ils nous font confiance."],
+    [6, "Témoignage de la boulangerie Martin."],
+    [2, "Un travail garanti."],
+    [2, "Satisfait ou remboursé."],
+    [2, "Les dernières places sont ouvertes."],
+    [2, "Le n°1 de la formation."],
+  ])("critère %i : refuse aussi « %s »", (critere, texte) => {
+    expect(criteres({ caption: texte })).toContain(critere);
+  });
+
+  it.each([
+    "Pour gagner du temps et pour mieux vendre.",
+    "Se former à l'IA avec vos vrais dossiers.",
+    "Un outil d'IA comme ChatGPT, réglé pour votre métier.",
+    "Ce que vous faites avec l'IA au bureau.",
+    "Axion-IA accompagne les travailleurs indépendants.",
+    "Pour les indépendants et les artisans.",
+    "Les clients qui vous font confiance.",
+    "Votre garantie décennale à portée de main.",
+    "Les remboursements de frais en retard.",
+    "Les dernières places de parking.",
+    "Le n° de dossier à retrouver.",
+  ])("accepte « %s »", (texte) => {
+    expect(criteres({ caption: texte })).toEqual([]);
+  });
+
+  it("accepte les versions « après » du guide", () => {
+    for (const { apres } of EXEMPLES_AVANT_APRES) {
+      const manquements = controlerFiche({ ...FICHE_AUDIT, caption: apres }, CONTEXTE_AUDIT);
+      expect(manquements, apres).toEqual([]);
+    }
   });
 
   it("exige un processus connu et le lien de l'offre choisie", () => {
