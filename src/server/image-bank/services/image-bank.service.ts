@@ -26,6 +26,7 @@ import {
   type SourceType,
 } from "../constants";
 import { ensureAsciiSlug } from "../utils/slug";
+import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 
 export interface CreateImageInput {
   /**
@@ -284,7 +285,7 @@ export class ImageBankService {
         })
       : [];
 
-    if (sameModule.length >= limit) return sameModule;
+    if (sameModule.length >= limit) return visuelsSansPrix(sameModule);
 
     const excludeIds = [imageId, ...sameModule.map((i) => i.id)];
     const filler = await prisma.imageAsset.findMany({
@@ -294,7 +295,7 @@ export class ImageBankService {
       take: limit - sameModule.length,
     });
 
-    return [...sameModule, ...filler];
+    return visuelsSansPrix([...sameModule, ...filler]);
   }
 
   async listGallery(opts: {
