@@ -67,6 +67,7 @@ function lire(args: {
 
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    $executeRaw: vi.fn(async () => 0),
     $transaction: async (f: (t: unknown) => unknown) => f(prisma),
     presentationReservation: { findMany: vi.fn(async () => []) },
     presentationEntreprise: {

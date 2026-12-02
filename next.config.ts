@@ -163,6 +163,19 @@ const nextConfig: NextConfig = {
     // doctrine = 1 an immutable (les hashes URL `next/image` garantissent
     // invalidation sur changement de source).
     minimumCacheTTL: 31536000,
+    // Adresses locales versionnées (?v=<empreinte>, withImageVersion, #2639) :
+    // sans localPatterns, Next 16 n'accepte que `search: ""` et répond 400 sur
+    // /_next/image. `search` est omis exprès sur la banque d'images : l'empreinte
+    // varie par image (comparaison exacte côté Next).
+    localPatterns: [
+      { pathname: "**", search: "" }, // défaut conservé : chemins nus
+      { pathname: "/image-bank/**" },
+      { pathname: "/images/**" },
+    ],
+    // ?v= est libre sur la banque d'images : on plafonne le cache disque de
+    // /_next/image (sinon 50 % du disque libre, gardé 1 an) pour qu'on ne puisse
+    // pas le remplir avec des adresses inventées. Recommandation Opus, PR #2684.
+    maximumDiskCacheSize: 2_000_000_000,
   },
   experimental: {
     // Recovery build OOM 2026-06-08 — la compilation webpack (`next build

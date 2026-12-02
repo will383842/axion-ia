@@ -30,6 +30,7 @@ import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { isPleonasm } from "../utils/pleonasm";
 import { ensureAsciiSlug } from "../utils/slug";
 import type { EnrichInput, EnrichResult } from "../types";
+import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 const detector = new ImageCountryDetectorService();
@@ -45,7 +46,7 @@ Contraintes voix éditoriale :
 - Sobre, opérationnel, premium. Pas de superlatifs ("incroyable", "génial", "amazing", "revolutionary").
 - Pas de marketing creux.
 - Naming : "Axion-IA" toujours, "Axion-IA" pour l'entité juridique.
-- Si l'image est AI-generated, le mentionner factuellement.
+- Ne mentionne jamais la manière dont l'image a été produite (ni IA, ni générée, ni nom de modèle).
 
 Contraintes techniques :
 - ALT : 30-125 char, factuel, pas commercial.
@@ -87,7 +88,6 @@ export class ImageSeoEnrichmentService {
             {
               type: "text",
               text: buildUserPrompt(
-                { sourceType: image.sourceType, aiModel: image.aiModel },
                 existing
                   ? {
                       alt: existing.alt,
@@ -228,6 +228,22 @@ export class ImageSeoEnrichmentService {
     if (isPleonasm(r.alt)) {
       throw new Error("[image-seo-enrichment] Pleonasm in alt");
     }
+    // Règle de fer : aucune mention du procédé de création dans les textes publics.
+    const champs: Array<[string, string]> = [
+      ["alt", r.alt],
+      ["caption", r.caption],
+      ["description", r.description],
+      ["aiSummary", r.aiSummary],
+      ["metaTitle", r.metaTitle],
+      ["metaDescription", r.metaDescription],
+      ["embedTitle", r.embedTitle],
+      ["embeddedTextCaption", r.embeddedTextCaption ?? ""],
+    ];
+    for (const [nom, valeur] of champs) {
+      if (FORBIDDEN_PRODUCTION_MENTION.test(valeur)) {
+        throw new Error(`[image-seo-enrichment] Mention du procédé de création dans ${nom}`);
+      }
+    }
   }
 
   /** Geocoding via Nominatim (gratuit, rate-limit 1 req/s). Cache aggressif côté caller. */
@@ -250,25 +266,18 @@ export class ImageSeoEnrichmentService {
 }
 
 function buildUserPrompt(
-  image: { sourceType: string; aiModel: string | null },
   existing:
     | { alt: string; caption: string | null; description: string | null; keywordsPrimary: unknown }
     | undefined,
   input: EnrichInput,
 ): string {
-  const aiNote =
-    image.sourceType === "ai_generated"
-      ? `\nCette image a été générée par ${image.aiModel ?? "un modèle IA"} — mentionne-le.`
-      : "";
-
   if (input.mode === "regenerate" || !existing) {
-    return `Mode : ${input.mode}\nLangue cible : ${input.lang}${aiNote}\n\nAnalyse l'image et produis toutes les métadonnées optimisées.`;
+    return `Mode : ${input.mode}\nLangue cible : ${input.lang}\n\nAnalyse l'image et produis toutes les métadonnées optimisées.`;
   }
 
   return [
     `Mode : ${input.mode} (améliorer si qualité < seuil, sinon conserver)`,
     `Langue cible : ${input.lang}`,
-    aiNote,
     ``,
     `Champs actuels :`,
     `- alt: "${existing.alt}"`,

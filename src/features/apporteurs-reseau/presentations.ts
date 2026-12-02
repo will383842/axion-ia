@@ -18,6 +18,12 @@
  * ne leur passe que ce qu'ils doivent dire.
  */
 
+import {
+  avecRelanceSerialisation,
+  ConflitSerialisationError,
+  MESSAGE_CONFLIT_SERIALISATION,
+  OPTIONS_SERIALIZABLE,
+} from "./serialisation";
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
@@ -399,45 +405,53 @@ export async function creerPresentation(
     avenant,
     recueAt,
   );
-  const cree = await prisma.$transaction(async (tx) => {
-    // Même verrou advisory par SIREN que `prendreEnCharge` : une prise en charge de la Société et
-    // une saisie d'apporteur sur le même SIREN passent l'une après l'autre, jamais ensemble. Le
-    // contrôle d'occupation est refait APRÈS le verrou (celui d'au-dessus a pu être dépassé).
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
-    if (
-      await priseEnChargeSocieteOccupe(
-        { siren, siret, entreprise: entiere },
-        maintenant,
-        tx as unknown as DbSociete,
+  const cree = await avecRelanceSerialisation(() =>
+    prisma.$transaction(async (tx) => {
+      // Même verrou advisory par SIREN que `prendreEnCharge` : il sérialise les écrivains (une prise en
+      // charge de la Société et une saisie d'apporteur sur le même SIREN passent l'une après l'autre).
+      // La détection du conflit lecture/écriture vient de Serializable des deux côtés (l'instantané est
+      // pris à la première requête, avant l'attente du verrou) ; P2034 est rejoué. Le contrôle
+      // d'occupation est refait APRÈS le verrou (celui d'au-dessus a pu être dépassé).
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+      if (
+        await priseEnChargeSocieteOccupe(
+          { siren, siret, entreprise: entiere },
+          maintenant,
+          tx as unknown as DbSociete,
+        )
       )
-    )
-      return null;
-    const c = await tx.presentationEntreprise.create({
-      data: {
-        apporteurId: s.apporteurId,
-        siren,
-        denomination: denomination.slice(0, 250),
-        personneNom: encryptPii(s.personneNom.trim()),
-        personneFonction: s.personneFonction?.trim().slice(0, 150) || null,
-        personneEmail: encryptPii(s.personneEmail.trim()),
-        // Empreinte de recherche : export et effacement RGPD de la personne présentée.
-        personneEmailHash: hashEmailForLookup(s.personneEmail.trim()) || null,
-        personneTelephone: s.personneTelephone?.trim()
-          ? encryptPii(s.personneTelephone.trim())
-          : null,
-        besoin: s.besoin?.trim() || null,
-        dateEchange,
-        recueAt,
-      },
-      select: { id: true },
-    });
-    await enregistrerEtablissement(c.id, siret, entiere, tx);
-    // Réservation de 60 jours à compter de la saisie. L'écriture ne rattrape RIEN (pas même la
-    // table absente) : la transaction s'annule et la création échoue, jamais de repli silencieux
-    // vers l'ancienne règle.
-    if (regle === "rendez_vous") await enregistrerReservation(c.id, finReservation(recueAt), tx);
-    return c;
+        return null;
+      const c = await tx.presentationEntreprise.create({
+        data: {
+          apporteurId: s.apporteurId,
+          siren,
+          denomination: denomination.slice(0, 250),
+          personneNom: encryptPii(s.personneNom.trim()),
+          personneFonction: s.personneFonction?.trim().slice(0, 150) || null,
+          personneEmail: encryptPii(s.personneEmail.trim()),
+          // Empreinte de recherche : export et effacement RGPD de la personne présentée.
+          personneEmailHash: hashEmailForLookup(s.personneEmail.trim()) || null,
+          personneTelephone: s.personneTelephone?.trim()
+            ? encryptPii(s.personneTelephone.trim())
+            : null,
+          besoin: s.besoin?.trim() || null,
+          dateEchange,
+          recueAt,
+        },
+        select: { id: true },
+      });
+      await enregistrerEtablissement(c.id, siret, entiere, tx);
+      // Réservation de 60 jours à compter de la saisie. L'écriture ne rattrape RIEN (pas même la
+      // table absente) : la transaction s'annule et la création échoue, jamais de repli silencieux
+      // vers l'ancienne règle.
+      if (regle === "rendez_vous") await enregistrerReservation(c.id, finReservation(recueAt), tx);
+      return c;
+    }, OPTIONS_SERIALIZABLE),
+  ).catch((e: unknown) => {
+    if (e instanceof ConflitSerialisationError) return "conflit" as const;
+    throw e;
   });
+  if (cree === "conflit") return { ok: false, message: MESSAGE_CONFLIT_SERIALISATION };
   if (!cree)
     return {
       ok: false,
@@ -719,10 +733,13 @@ async function refusBienRecu(
   // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe le périmètre ; « Bien reçu »
   // laisserait l'apporteur et la Société sur la même entreprise.
   const perimetre = (await lireEtablissements([presentationId])).get(presentationId)!;
+  // Le verrou advisory par SIREN est pris par l'appelant, en toute première requête de la
+  // transaction (`appliquerReponse`) : pris ici, après une lecture, il serait posé sur un snapshot figé.
   if (
     await priseEnChargeSocieteOccupe(
       { siren: p.siren, siret: perimetre.siret, entreprise: perimetre.entreprise },
       maintenant,
+      db as unknown as DbSociete,
     )
   )
     return MESSAGE_PRISE_EN_CHARGE_SOCIETE;
@@ -884,9 +901,14 @@ export function construireEnvoisReponse(
   ];
 }
 
-async function chargerDonneesEnvoi(
-  id: string,
-): Promise<(DonneesEnvoi & { statut: StatutPresentation; contactEnvoyeAt: Date | null }) | null> {
+async function chargerDonneesEnvoi(id: string): Promise<
+  | (DonneesEnvoi & {
+      statut: StatutPresentation;
+      contactEnvoyeAt: Date | null;
+      siren: string;
+    })
+  | null
+> {
   const p = await prisma.presentationEntreprise.findUnique({
     where: { id },
     include: {
@@ -906,6 +928,7 @@ async function chargerDonneesEnvoi(
   return {
     statut: p.statut,
     contactEnvoyeAt: p.contactEnvoyeAt,
+    siren: p.siren,
     presentation: {
       id: p.id,
       denomination: p.denomination,
@@ -985,6 +1008,12 @@ export async function appliquerReponse(
             if (p.count === 1) attente = await mettreEnAttente(tx, id, maintenant);
             return { prise: p } as const;
           }
+          // Même verrou advisory par SIREN que `prendreEnCharge` et la saisie : il SÉRIALISE les
+          // écrivains, rien de plus. En Serializable l'instantané est pris à la première requête,
+          // avant l'attente du verrou : la détection du conflit lecture/écriture avec une prise en
+          // charge créée pendant l'attente vient de Serializable des DEUX côtés (`prendreEnCharge`
+          // et la saisie le sont aussi) ; le perdant reçoit P2034 (message de réessai ci-dessous).
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${d.siren}`}))`;
           const refus = await refusBienRecu(tx, id, maintenant);
           if (refus) return { refus } as const;
           return { prise: await prendre(tx) } as const;
