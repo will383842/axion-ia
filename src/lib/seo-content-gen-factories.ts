@@ -151,9 +151,9 @@ export interface ArticleJsonLdInput {
  * confidentialité section IA générative pour traçabilité réglementaire.
  */
 const AI_DISCLAIMER_FR =
-  "Contenu éditorial rédigé avec assistance d'IA générative (OpenAI / Anthropic / Perplexity) puis contrôlé automatiquement avant publication. Voir /equipe/manon pour la transparence IA complète (AI Act EU art. 50).";
+  "Contenu éditorial rédigé avec assistance d'IA générative (OpenAI / Anthropic / Perplexity) puis contrôlé automatiquement avant publication. Voir /transparence pour la transparence IA complète (AI Act EU art. 50).";
 const AI_DISCLAIMER_EN =
-  "Editorial content drafted with generative AI assistance (OpenAI / Anthropic / Perplexity) then automatically checked before publication. See /equipe/manon for full AI transparency (EU AI Act art. 50).";
+  "Editorial content drafted with generative AI assistance (OpenAI / Anthropic / Perplexity) then automatically checked before publication. See /transparence for full AI transparency (EU AI Act art. 50).";
 
 /**
  * VIS-13 — Borne un `headline` à 110 caractères (recommandation Google Rich
@@ -174,9 +174,7 @@ function buildArticleBase(
   const segment = input.urlSegment ?? (type === "NewsArticle" ? "actualites" : "blog");
   const url = `${SITE_URL}/${input.locale}/${segment}/${input.slug}`;
   const aiDisclaimer = input.locale === "fr" ? AI_DISCLAIMER_FR : AI_DISCLAIMER_EN;
-  const transparencyUrl = input.auteur
-    ? `${SITE_URL}/${input.locale}/transparence`
-    : `${SITE_URL}/${input.locale}/equipe/manon`;
+  const transparencyUrl = `${SITE_URL}/${input.locale}/transparence`;
   return {
     "@context": "https://schema.org",
     "@type": type,
@@ -222,9 +220,7 @@ function buildArticleBase(
     // un signal de transparence, pas un signal qualité).
     aiGenerated: true,
     additionalType: "https://schema.org/AIGeneratedContent",
-    disambiguatingDescription: input.auteur
-      ? aiDisclaimer.replace("/equipe/manon", "/transparence")
-      : aiDisclaimer,
+    disambiguatingDescription: aiDisclaimer,
     usageInfo: transparencyUrl,
     publisher: { "@id": `${SITE_URL}/#organization` },
     ...(input.imageUrl
@@ -512,6 +508,8 @@ export interface HowToJsonLdInput {
   readonly tool?: ReadonlyArray<string>;
   readonly supply?: ReadonlyArray<string>;
   readonly steps: ReadonlyArray<HowToStepInput>;
+  /** Auteur humain nommé (Person complet) ; absent = `@id` de la persona (autres pages). */
+  readonly auteur?: Record<string, unknown>;
 }
 
 export function buildHowToJsonLd(input: HowToJsonLdInput): Record<string, unknown> {
@@ -526,7 +524,7 @@ export function buildHowToJsonLd(input: HowToJsonLdInput): Record<string, unknow
     inLanguage: input.locale === "fr" ? "fr-FR" : "en-US",
     datePublished: new Date(input.publishedAt).toISOString(),
     dateModified: new Date(input.updatedAt).toISOString(),
-    author: { "@id": `${SITE_URL}/fr/equipe/manon#person` },
+    author: input.auteur ?? { "@id": `${SITE_URL}/fr/equipe/manon#person` },
     publisher: { "@id": `${SITE_URL}/#organization` },
     ...(input.totalTimeMinutes ? { totalTime: `PT${input.totalTimeMinutes}M` } : {}),
     ...(input.estimatedCostUsd

@@ -133,8 +133,8 @@ export function GabaritGuidePilier(p: ArticleGuidePilierProps) {
         categorie={chapitres ? a("categorie", { nombre: n }) : a("categorieSansChapitres")}
         titre={p.titre}
         chapo={null}
-        auteur="Manon"
-        auteurHref="/equipe/manon"
+        auteur={p.bylineAuteur.nom}
+        auteurHref={p.bylineAuteur.href}
         publieLe={p.publieLe.iso}
         publieLisible={p.publieLe.lisible}
         misAJourLe={p.misAJourLe?.iso ?? null}
@@ -264,11 +264,11 @@ export function GabaritGuidePilier(p: ArticleGuidePilierProps) {
           <ArticleSources items={p.citations} locale={loc} lastVerified={null} />
           <ArticleTransparencyBlock lastVerified={null} updateCycleDays={60} locale={loc} />
           <AuthorByline
-            authorName="Manon"
-            authorSlug="manon"
-            {...(p.bylineManon
-              ? { authorAvatarUrl: p.bylineManon.avatarUrl, authorBio: p.bylineManon.bio }
-              : {})}
+            authorName={p.bylineAuteur.nom}
+            authorSlug={p.bylineAuteur.slug}
+            authorLinkedinUrl={p.bylineAuteur.linkedinUrl}
+            authorAvatarUrl={p.bylineAuteur.avatarUrl}
+            authorBio={p.bylineAuteur.bio}
             publishedAt={new Date(p.publieLe.iso)}
             emitJsonLd={false}
             locale={loc}

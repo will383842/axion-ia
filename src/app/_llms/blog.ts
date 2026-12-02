@@ -28,6 +28,8 @@ const RESUME_MAX = 180;
 /** `llms.txt` (un index) : au plus 12 articles récents, résumé de 80 caractères ; la liste longue va dans `llms-full.txt`. */
 export const BLOG_LLMS_COURT_MAX = 12;
 export const BLOG_LLMS_COURT_RESUME = 80;
+/** Titre en mode court : 12 titres de 110 caractères ne doivent pas faire dépasser 3 200 caractères à la section. */
+export const BLOG_LLMS_COURT_TITRE = 90;
 
 /** Un article du blog = `/fr/blog/<slug>` (un seul segment après `blog` ; les taxonomies en ont deux). */
 const MOTIF_ARTICLE = /\/fr\/blog\/([^/?#]+)$/;
@@ -99,6 +101,7 @@ export function sectionBlogLlms(
   const propres = articles
     .map((a) => ({
       ...a,
+      titre: court ? resumeCourt(a.titre, BLOG_LLMS_COURT_TITRE) : a.titre,
       resume: court ? resumeCourt(a.resume, BLOG_LLMS_COURT_RESUME) : a.resume,
     }))
     .filter((a) => propreLlms(`${a.titre} ${a.resume}`))
