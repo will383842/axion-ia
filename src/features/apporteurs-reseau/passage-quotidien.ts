@@ -1701,8 +1701,8 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
         // La Société était là avant : rien n'est validé, rien n'est annoncé à l'apporteur, et
         // surtout aucune « commission due ». Williams répond « Pas disponible ».
         await alerteInterne({
-          jobId: `apporteur-commande-en-reservation-${d.id}`,
-          code: "apporteur_commande_en_reservation",
+          jobId: `apporteur-commande-societe-premiere-${d.id}`,
+          code: "apporteur_commande_societe_premiere",
           titre: `Société première, répondre « Pas disponible » : ${p.denomination}`,
           message: `${p.denomination} a signé une commande le ${dateEnClair(d.acceptedAt!)}, mais la déclaration de l'apporteur a été reçue pendant une prise en charge de la Société (art. 3.5). Société première : aucune validation n'est enregistrée et l'apporteur n'est pas prévenu. Répondre « Pas disponible » à la déclaration en console.`,
           cibleType: "PresentationEntreprise",
