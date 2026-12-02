@@ -163,6 +163,16 @@ const nextConfig: NextConfig = {
     // doctrine = 1 an immutable (les hashes URL `next/image` garantissent
     // invalidation sur changement de source).
     minimumCacheTTL: 31536000,
+    // G4 (#2639) a ajouté `?v=<empreinte>` aux adresses d'images de la galerie.
+    // Sans `localPatterns`, Next 16 refuse toute image locale portant une chaîne
+    // de requête : `/_next/image` répondait 400 « "url" parameter is not allowed »
+    // et TOUTES les images du hub et des fiches étaient cassées (constaté en
+    // production le 2026-12-02). `localPatterns` sans `search` accepte toute
+    // chaîne de requête ; `/**` garde le comportement antérieur (tout chemin
+    // local optimisable) — ne pas le restreindre sans avoir listé chaque racine
+    // d'image locale, sinon les autres pages cassent à leur tour.
+    // Verrouillé par `tests/unit/ci/images-locales-versionnees.spec.ts`.
+    localPatterns: [{ pathname: "/**" }],
   },
   experimental: {
     // Recovery build OOM 2026-06-08 — la compilation webpack (`next build
