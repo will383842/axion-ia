@@ -880,11 +880,56 @@ describe("B1 · une déclaration reçue PENDANT une prise en charge Société n'
     expect(db.res[0]!.valideeAt).toBeNull();
     expect(envoisDe("apporteur-attribution-confirmee")).toHaveLength(0);
     expect(envoisDe("apporteur-commande-signee")).toHaveLength(0);
-    const alertes = db.alertes.filter((a) => a.jobId === "apporteur-commande-en-reservation-D1");
+    const alertes = db.alertes.filter((a) => a.jobId === "apporteur-commande-societe-premiere-D1");
+    expect(alertes).toHaveLength(1);
+    expect(db.alertes.some((a) => a.jobId === "apporteur-commande-en-reservation-D1")).toBe(false);
     expect(alertes.map((a) => JSON.stringify(a.payload)).join("")).not.toMatch(
       /commission est due/,
     );
     expect(alertes.map((a) => JSON.stringify(a.payload)).join("")).toMatch(/Pas disponible/);
+  });
+});
+
+describe("B2 · la déclaration née EN FILE (prise en charge Société à la réception) ne rapporte rien", () => {
+  // `creerPresentation` la crée `deja_connue`, sans ligne de réservation (testé dans
+  // la-saisie-console-n-antidate-jamais.spec.ts) : ces deux tests prouvent que les chemins d'argent
+  // ne la voient pas.
+  const priseEnCharge = () =>
+    db.prises.push({
+      siren: "123456782",
+      siret: null,
+      enregistreeAt: new Date("2026-11-01T09:00:00Z"),
+      reserveeJusquAt: new Date("2027-01-01T00:00:00Z"),
+      protegeeJusquAt: null,
+      echueAt: null,
+      rendezVousPrisAt: null,
+    });
+
+  it("(a) prise en charge 01/11, déclaration 15/11, devis signé 20/11, facture soldée : AUCUNE commission", async () => {
+    priseEnCharge();
+    db.pres.push(pres({ recueAt: new Date("2026-11-15T09:00:00Z"), statut: "deja_connue" }));
+    unPaiement(new Date("2026-11-20T09:00:00Z"));
+    db.devis.push(unDevis({ acceptedAt: new Date("2026-11-20T09:00:00Z") }));
+    const b1 = await passerFacturationApporteurs(new Date("2027-03-01T09:00:00Z"));
+    const b2 = await passerReseauApporteurs(new Date("2027-03-02T09:00:00Z"));
+    expect(b1.commissionsCreees + b2.commissionsCreees).toBe(0);
+    expect(db.commissions).toHaveLength(0);
+    expect(db.pres[0]!.statut).toBe("deja_connue");
+  });
+
+  it("(b) apporteur 2.6 déclarant pendant une prise en charge, sans contact, J+60 : jamais confirmée", async () => {
+    priseEnCharge();
+    db.pres.push(
+      pres({
+        recueAt: new Date("2026-11-15T09:00:00Z"),
+        statut: "deja_connue",
+        contactEnvoyeAt: null,
+        apporteur: apporteur({ signatureApporteur: { version: "2.6" } }),
+      }),
+    );
+    const b = await passerReseauApporteurs(new Date("2027-01-20T09:00:00Z"));
+    expect(b.confirmeesTacites).toBe(0);
+    expect(db.pres[0]).toMatchObject({ statut: "deja_connue", confirmeeAt: null });
   });
 });
 

@@ -32,12 +32,17 @@ vi.mock("@/lib/prisma", () => ({
     // Le faux applique le filtre `enregistreeAt: { gte }` : sans lui, une prise en charge née AVANT
     // l'écartement du rang 1 serait comptée à tort.
     priseEnChargeSociete: {
-      findMany: vi.fn(async (a?: { where?: { enregistreeAt?: { gte: Date } } }) =>
-        m.prises.filter(
-          (l) =>
-            !a?.where?.enregistreeAt ||
-            (l.enregistreeAt as Date).getTime() >= a.where.enregistreeAt.gte.getTime(),
-        ),
+      findMany: vi.fn(
+        async (a?: {
+          where?: { enregistreeAt?: { gte: Date }; OR?: Array<{ siret: string | null }> };
+        }) =>
+          m.prises.filter(
+            (l) =>
+              (!a?.where?.enregistreeAt ||
+                (l.enregistreeAt as Date).getTime() >= a.where.enregistreeAt.gte.getTime()) &&
+              // Même filtre SIRET que la requête réelle : `siret` du rang OU `null` (tout le SIREN).
+              (!a?.where?.OR || a.where.OR.some((c) => c.siret === l.siret)),
+          ),
       ),
     },
   },
@@ -162,6 +167,30 @@ describe("prise en charge terminée → le rang SUIVANT est prévenu (art. 3.5, 
       presentations: [presentation("P-a"), presentation("P-b")],
     });
     await passerFileAttente(new Date(finRepos.getTime() + HEURE), bilan(), db);
+    expect(m.envoyes).toHaveLength(0);
+    expect(etat.file.find((l) => l.id === "b")!.statut).toBe("en_attente");
+  });
+
+  it("🔑 prise en charge née après l'écartement mais sur un AUTRE SIRET : ignorée, le rang 2 n'est PAS informé", async () => {
+    const echueAt = D("2026-12-31T10:00:00Z");
+    const finRepos = finDuNiemeJourParis(echueAt, 30);
+    m.prises = [
+      prise({ enregistreeAt: D("2026-11-13T10:00:00Z"), echueAt, siret: "12345678200025" }),
+    ];
+    const { etat, db } = creerFaux({
+      file: [
+        ligne({
+          id: "a",
+          statut: "effacee",
+          recueAt: D("2026-11-01T10:00:00Z"),
+          clotureeAt: D("2026-11-10T10:00:00Z"),
+        }),
+        ligne({ id: "b", recueAt: D("2026-11-02T10:00:00Z") }),
+      ],
+      presentations: [presentation("P-a"), presentation("P-b")],
+    });
+    await passerFileAttente(new Date(finRepos.getTime() + HEURE), bilan(), db);
+    // L'autre établissement n'a rien à voir avec ce rang : sa prise en charge n'ouvre rien.
     expect(m.envoyes).toHaveLength(0);
     expect(etat.file.find((l) => l.id === "b")!.statut).toBe("en_attente");
   });
