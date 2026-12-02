@@ -54,6 +54,8 @@ import {
   adresseConfirmee,
   creerFicheDepuisRendezVous,
 } from "@/server/calendly/fiche-rendez-vous-apporteur";
+import { fetchCalendlyInvitee } from "@/server/calendly/api";
+import { INBOX_COUNTS_TAG } from "@/features/admin-inbox/cache-tags";
 import {
   apercuContratApporteurAction,
   type ApercuContratApporteur,
@@ -439,7 +441,21 @@ export async function ouvrirDossierEtEnvoyerLienAction(input: {
         message: `Cette fiche est déjà reliée au dossier de ${nomRelie || "un autre apporteur"} : ouvrez-le depuis Apporteurs.`,
       };
     }
-    const dossier = await ouvrirDossierDepuisCandidature(evt.linkedSubmissionId, { creer: true });
+    let dossier: Awaited<ReturnType<typeof ouvrirDossierDepuisCandidature>>;
+    try {
+      dossier = await ouvrirDossierDepuisCandidature(evt.linkedSubmissionId, { creer: true });
+    } catch (err) {
+      // Deux appels simultanés : la base n'admet qu'un dossier par fiche (`submissionId` unique).
+      // Le second perd la course : « déjà ouvert », et AUCUN e-mail (le premier envoie le sien).
+      if ((err as { code?: unknown } | null)?.code === "P2002") {
+        return {
+          etat: "erreur",
+          message:
+            "Dossier déjà ouvert pour cette personne (un autre clic vient de l'ouvrir) : renvoyez le lien depuis sa fiche apporteur si besoin.",
+        };
+      }
+      throw err;
+    }
     if (!dossier.ok) return { etat: "erreur", message: dossier.message };
     const r = await envoyerLien(
       dossier.apporteurId,
@@ -470,15 +486,6 @@ export async function ouvrirDossierEtEnvoyerLienAction(input: {
       ? { etat: "ok", message: `Dossier ouvert. ${r.message}` }
       : { etat: "erreur", message: `Dossier ouvert, mais le lien n'est pas parti : ${r.message}` };
   } catch (err) {
-    // Deux appels simultanés : la base n'admet qu'un dossier par fiche (`submissionId` unique).
-    // Le second perd la course : « déjà ouvert », et AUCUN e-mail (le premier envoie le sien).
-    if ((err as { code?: unknown } | null)?.code === "P2002") {
-      return {
-        etat: "erreur",
-        message:
-          "Dossier déjà ouvert pour cette personne (un autre clic vient de l'ouvrir) : renvoyez le lien depuis sa fiche apporteur si besoin.",
-      };
-    }
     Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "ouvrir-dossier" } });
     return {
       etat: "erreur",
@@ -517,12 +524,13 @@ export async function creerFicheEtPreparerContratAction(input: {
       where: { id: input.calendlyEventId },
       select: {
         id: true,
+        status: true,
         eventTypeName: true,
         typeRendezVous: true,
         linkedSubmissionId: true,
         linkedJobApplicationId: true,
-        inviteeName: true,
-        inviteePhone: true,
+        inviteeUri: true,
+        eventUri: true,
         rawPayload: true,
       },
     });
@@ -535,44 +543,58 @@ export async function creerFicheEtPreparerContratAction(input: {
     ) {
       return refus("Ce rendez-vous n'est pas un échange apporteur.");
     }
+    if (rdv.status === "canceled") return refus("Ce rendez-vous est annulé.");
     if (rdv.linkedJobApplicationId && !rdv.linkedSubmissionId) {
       return refus("Ce rendez-vous est rattaché à une candidature, pas à une fiche apporteur.");
     }
     if (!rdv.linkedSubmissionId) {
-      // 🔴 Seule l'adresse CONFIRMÉE par l'API Calendly crée une fiche.
-      const email = adresseConfirmee(rdv.rawPayload);
-      if (!email) {
+      // 🔴 La charge brute est écrite sans filtre par la route publique : on RELIT l'invité auprès
+      // de Calendly (adresse, nom, téléphone) et on exige que l'adresse concorde. Ce sont ces
+      // valeurs confirmées, jamais les colonnes, qui créent la fiche.
+      const lue = adresseConfirmee(rdv.rawPayload);
+      const invite = await fetchCalendlyInvitee(rdv.inviteeUri, rdv.eventUri);
+      const confirmee = invite.ok ? invite.data.inviteeEmail?.trim().toLowerCase() : null;
+      if (!lue || !invite.ok || !confirmee || confirmee !== lue.trim().toLowerCase()) {
         return refus(
-          "L'adresse n'est pas encore confirmée par Calendly : cliquez « Enrichir depuis Calendly », puis réessayez.",
+          "Adresse non confirmée par Calendly : cliquez « Enrichir depuis Calendly », puis réessayez.",
         );
       }
       const issue = await creerFicheDepuisRendezVous({
         eventId: rdv.id,
-        email,
-        nom: rdv.inviteeName,
-        telephone: rdv.inviteePhone,
+        email: confirmee,
+        nom: invite.data.inviteeName,
+        telephone: invite.data.inviteePhone,
         reponses: null,
         manuel: { adminId: qui.id },
       });
       if (issue.cree) {
         ficheCreee = true;
-      } else if (issue.motif === "fiche_existante" || issue.motif === "rattache_entre_temps") {
+      } else if (issue.motif === "fiche_existante") {
         // Reprise d'une fiche existante : seulement si l'adresse confirmée la désigne seule.
         const rattache = await rattacherSiOrphelin(rdv.id, qui);
         if (!rattache.ficheId) {
           return refus(
-            issue.motif === "rattache_entre_temps"
-              ? "Le rendez-vous a été rattaché entre-temps : rechargez la page."
-              : "Une fiche apporteur existe déjà à cette adresse, sans correspondance unique : choisissez-la dans la liste (groupe « Même adresse e-mail ») et enregistrez.",
+            "Une fiche apporteur existe déjà à cette adresse : rattachement impossible (Calendly injoignable ou fiche à vérifier). S'il y a plusieurs fiches, choisissez la bonne dans la liste (groupe « Même adresse e-mail »).",
           );
         }
+      } else if (issue.motif === "rattache_entre_temps") {
+        // La fiche vient d'être créée (ou reliée) par un autre geste : rien à créer ici.
+        if (issue.submissionId) {
+          return refus(
+            "Fiche créée, mais le rendez-vous est déjà rattaché ailleurs : rechargez la page.",
+            true,
+          );
+        }
+        return refus("Le rendez-vous a été rattaché entre-temps : rechargez la page.");
       } else if (issue.motif === "annule") {
         return refus("Ce rendez-vous est annulé : aucune fiche créée.");
       } else {
         return refus("Aucune fiche créée : adresse inutilisable.");
       }
+      revalidatePath(adminPath("fr", "rendez-vous"));
       revalidatePath(adminPath("fr", `contacts/appels/${rdv.id}`));
       revalidatePath(adminPath("fr", "contacts/commercial"));
+      updateTag(INBOX_COUNTS_TAG);
     }
     const apercu = await apercuContratApporteurAction({ calendlyEventId: rdv.id });
     return { ...apercu, ficheCreee };
