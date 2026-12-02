@@ -46,7 +46,7 @@ export function buildVilleUrlBlock(v: VilleData, imageSlug: string): string {
   const imgUrl = `${SITE_BASE}/images/${imageSlug}.webp`;
   const title = escapeXml(`Formation IA à ${v.nameFr} — Axion-IA`);
   const caption = escapeXml(
-    `Axion-IA propose des formations IA, audits IA et accompagnement à ${v.nameFr} (${dept}), en ${region}. Cabinet conseil IA B2B spécialisé PME/ETI.`,
+    `Axion-IA propose des formations IA, audits IA et accompagnement à ${v.nameFr} (${dept}), en ${region}. Start-up française avec des collaborateurs, auprès des TPE et PME.`,
   );
   const geo = escapeXml(`${v.nameFr}, ${region}, France`);
 

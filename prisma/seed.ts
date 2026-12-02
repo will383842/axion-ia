@@ -11,7 +11,7 @@
  * - 3 cas concrets + translations FR/EN
  * - 20 FAQ bilingues
  * - 10 articles aide + translations FR/EN
- * - settings clés (pricing, ROI, CTA central, mode maintenance)
+ * - settings clés (ROI, mode maintenance ; les tarifs vivent dans src/content/pricing.ts)
  *
  * Idempotent : utilise `upsert` partout. Run: `pnpm db:seed`.
  */
@@ -54,31 +54,11 @@ async function seedAdmin() {
 }
 
 // ============================================================
-// 2. Settings (pricing, ROI, CTA central, maintenance)
+// 2. Settings (ROI, maintenance)
 // ============================================================
 
 async function seedSettings() {
   const settings = [
-    {
-      key: "pricing.intervention.essentielle",
-      value: { tier1: 49000, tier2: 79000, tier3: 119000 } as object,
-      description: "Tarifs HT en cents pour Essentielle (tier1=1-10p, tier2=11-30p, tier3=31+)",
-    },
-    {
-      key: "pricing.audit.flash",
-      value: { remote: 29000, onsite: 49000 } as object,
-      description: "Audit flash TPE/Artisan en cents HT",
-    },
-    {
-      key: "cta.central",
-      value: {
-        textFr: "Réserver une intervention",
-        textEn: "Book a session",
-        priceCents: 49000,
-        href: "/interventions/essentielle",
-      } as object,
-      description: "CTA central header (sticky toutes pages)",
-    },
     {
       key: "roi.simulator",
       value: { hourlyCost: 35, deploymentWeeks: 6, gainPct: 0.18 } as object,

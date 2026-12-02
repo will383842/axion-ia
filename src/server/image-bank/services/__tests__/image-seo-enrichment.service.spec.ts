@@ -163,6 +163,26 @@ describe("ImageSeoEnrichmentService : promesses interdites", () => {
     );
   });
 
+  it("le lieu enregistré gagne sur le lieu déduit par le modèle", async () => {
+    mocks.findUnique.mockResolvedValue({
+      id: "img1",
+      filePath: "gallery/a.avif",
+      translations: [],
+      geoPosition: "45.7640;4.8357",
+      geoPlacename: "Lyon",
+    });
+    mocks.create.mockResolvedValue(
+      reponse({
+        alt: "Dirigeant de TPE devant un tableau de bord à Grenoble",
+        geo_placename: "Grenoble",
+      }),
+    );
+    await expect(new ImageSeoEnrichmentService().enrichAndSave(input)).rejects.toThrow(
+      /Promesse interdite.*alt/,
+    );
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
   it("refuse Grenoble hors fiche Grenoble, l'accepte sur la fiche Grenoble", async () => {
     mocks.create.mockResolvedValue(
       reponse({ alt: "Dirigeant de TPE devant un tableau de bord à Grenoble" }),

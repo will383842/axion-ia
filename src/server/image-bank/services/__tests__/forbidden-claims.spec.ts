@@ -67,6 +67,14 @@ describe("FORBIDDEN_CLAIMS (contrôle strict)", () => {
     "10x plus vite",
     "-5 %",
     "- 15 % des PME",
+    "Un leader reconnu",
+    "Axion-IA, une leader",
+    "490",
+    "dès 490 par mois",
+    "Audit à 490, sur site",
+    "Offre 490 par personne",
+    "Tarif : 490.",
+    "490 - tout compris",
   ])("refuse « %s »", (texte) => {
     expect(FORBIDDEN_CLAIMS.test(texte)).toBe(true);
   });
@@ -107,6 +115,16 @@ describe("FORBIDDEN_CLAIMS (contrôle strict)", () => {
     "Le chef d'équipe présente le plan",
     "Des collaborateurs expliquent le tableau de bord",
     "Un dirigeant ouvre une boîte de stockage",
+    "Un leader de son équipe",
+    "Un leader d'équipe",
+    "Une salle de 1 490 places",
+    "Référence 1490",
+    "Commune de 490 000 habitants",
+    "Visuel 490 x 300",
+    "Visuel 800x490",
+    "Bannière de 490 px",
+    "Standard 04 76 490 12 34",
+    "Dossier 12490",
   ])("accepte « %s »", (texte) => {
     expect(FORBIDDEN_CLAIMS.test(texte)).toBe(false);
   });
