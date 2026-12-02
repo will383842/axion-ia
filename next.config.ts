@@ -172,6 +172,10 @@ const nextConfig: NextConfig = {
       { pathname: "/image-bank/**" },
       { pathname: "/images/**" },
     ],
+    // ?v= est libre sur la banque d'images : on plafonne le cache disque de
+    // /_next/image (sinon 50 % du disque libre, gardé 1 an) pour qu'on ne puisse
+    // pas le remplir avec des adresses inventées. Recommandation Opus, PR #2684.
+    maximumDiskCacheSize: 2_000_000_000,
   },
   experimental: {
     // Recovery build OOM 2026-06-08 — la compilation webpack (`next build

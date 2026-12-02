@@ -19,6 +19,11 @@ describe("images.localPatterns (adresses versionnées ?v=)", () => {
     "/image-bank/abc/image-md.avif?v=0123456789ab",
     "/images/photo.webp?v=lx3k9",
   ])("autorise %s", (u) => expect(hasLocalMatch(p, u)).toBe(true));
+  it("plafonne le cache disque de l'optimiseur d'images", () => {
+    expect(readFileSync(resolve(process.cwd(), "next.config.ts"), "utf8")).toMatch(
+      /maximumDiskCacheSize:\s*[\d_]+/,
+    );
+  });
   it.each(["/autre/x.webp?v=0123456789ab", "/illustrations/x.webp?v=abc"])("refuse %s", (u) =>
     expect(hasLocalMatch(p, u)).toBe(false),
   );
