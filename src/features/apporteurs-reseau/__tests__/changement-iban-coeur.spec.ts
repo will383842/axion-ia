@@ -136,6 +136,8 @@ beforeEach(() => {
     typeMime: "application/pdf",
     taille: 4,
     sha256: "b".repeat(64),
+    octets: new Uint8Array([37, 80, 68, 70]),
+    nomFichier: "rib.pdf",
   });
   m.retraitDe.mockResolvedValue(null);
   m.envoyer.mockResolvedValue("envoye");

@@ -13,6 +13,7 @@ import {
 } from "@/features/apporteurs-reseau/regles-dossier";
 
 import { MessageRetour } from "./ApercuEmail";
+import { VisionneusePiece } from "./VisionneusePiece";
 
 export interface PieceAffichee {
   id: string;
@@ -90,14 +91,21 @@ function LignePiece({
             Purgée après vérification
           </span>
         ) : piece.lienOuvrir ? (
-          <a
-            className="admin-button-secondary"
-            href={piece.lienOuvrir}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Ouvrir
-          </a>
+          <>
+            <VisionneusePiece
+              lien={piece.lienOuvrir}
+              nomFichier={piece.nomFichier}
+              libelle={LIBELLE_PIECE[piece.type]}
+            />
+            <a
+              className="admin-button-secondary"
+              href={piece.lienOuvrir}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Ouvrir
+            </a>
+          </>
         ) : (
           <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
             Fichier supprimé après vérification
