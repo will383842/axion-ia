@@ -78,6 +78,7 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "20261202090000_apporteurs_presentation_registre",
       "20261202090000_refus_reecriture",
       "20261202130000_maj_8_articles_2027",
+      "20261202150000_dette_null_8_articles_2027",
     ]);
     expect(dossiers.indexOf(NOM)).toBeGreaterThan(
       dossiers.indexOf("20261108140000_contacts_guide_reseau"),

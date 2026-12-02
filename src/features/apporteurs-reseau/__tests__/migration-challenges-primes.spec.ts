@@ -24,7 +24,8 @@ describe("migration de la table des primes de challenge", () => {
         !d.endsWith("_apporteurs_presentation_registre") &&
         !d.endsWith("_refus_reecriture") &&
         !d.endsWith("_regroupement_articles_choisir_formation_ia") &&
-        !d.endsWith("_maj_8_articles_2027"),
+        !d.endsWith("_maj_8_articles_2027") &&
+        !d.endsWith("_dette_null_8_articles_2027"),
     );
     expect((NOM ?? "").slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });
