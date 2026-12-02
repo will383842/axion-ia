@@ -1,0 +1,396 @@
+/**
+ * @vitest-environment node
+ *
+ * Lot 39, PR 3 — « demander ma page » depuis l'espace : le serveur.
+ * Double clic = une fiche ; accords horodatés et versionnés ; photo refusée sans case ; refus si contrat non
+ * signé / résilié / retiré ; clause éteinte ; aucun lien d'espace ni jeton dans les journaux.
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({
+  tm: { findUnique: vi.fn(), findFirst: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
+  inv: { updateMany: vi.fn(), create: vi.fn() },
+  sub: { create: vi.fn() },
+  ev: { create: vi.fn() },
+  ce: { createMany: vi.fn() },
+  city: { findMany: vi.fn() },
+  ap: { findUnique: vi.fn() },
+  app: { findUnique: vi.fn() },
+  avenant: { findFirst: vi.fn() },
+  rate: vi.fn(),
+  dossier: vi.fn(),
+  retrait: vi.fn(),
+  depot: vi.fn(),
+  traiter: vi.fn(),
+  telegram: vi.fn(),
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/prisma", () => {
+  const prisma = {
+    teamMember: m.tm,
+    teamQuestionnaireInvite: m.inv,
+    teamQuestionnaireSubmission: m.sub,
+    teamMemberEvent: m.ev,
+    consentEvent: m.ce,
+    city: m.city,
+    authorProfile: m.ap,
+    apporteurReseau: m.app,
+    apporteurAvenant: m.avenant,
+    $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
+  };
+  return { prisma };
+});
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.rate }));
+vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: vi.fn() }));
+vi.mock("@/lib/pii-crypto", () => ({
+  encryptPii: (x: string) => `enc(${x})`,
+  decryptPii: (x: string) => x,
+}));
+vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: (x: string) => `h(${x})` }));
+vi.mock("@/lib/security/ip-hash", () => ({
+  hashIp: (x: string | null) => (x ? `ip(${x.length})` : null),
+  hashUserAgent: (x: string | null) => (x ? "ua" : null),
+}));
+vi.mock("@/server/equipe/photo-collaborateur", () => ({
+  deposerPhotoCollaborateur: m.depot,
+  retirerPhotoCollaborateur: vi.fn(),
+  traiterPhoto: m.traiter,
+}));
+vi.mock("../donnees", () => ({ lireDossierParLien: m.dossier }));
+vi.mock("../retrait", () => ({ retraitDe: m.retrait }));
+vi.mock("../alerte-telegram", () => ({ alerterPageEquipeAttendRelecture: m.telegram }));
+
+import { demanderMaPage, MESSAGE_PAGE_INDISPONIBLE } from "../page-equipe";
+import { CLAUSE_PAGE_EQUIPE, CONSENTEMENT_PAGE_EQUIPE } from "../page-equipe-regles";
+
+const ID = "11111111-1111-4111-8111-111111111111";
+const JETON = "jeton-secret-de-l-espace";
+const ALLUME = { clauseEnVigueur: true };
+const PHOTO = Buffer.from("octets");
+
+const dossier = (over: Record<string, unknown> = {}) => ({
+  id: ID,
+  statut: "signe",
+  prenom: "Julie",
+  nom: "Martin",
+  email: "julie@example.fr",
+  ...over,
+});
+
+const longue = "a".repeat(320);
+const reponse = (commun: Record<string, unknown> = {}) => ({
+  commun: {
+    prenom: "Julie",
+    lieu: "Annecy",
+    intitule: "Je présente Axion IA aux dirigeants",
+    presentation: longue,
+    apport: "Je mets en relation les dirigeants.",
+    langues: ["français"],
+    ...commun,
+  },
+  categorie: {
+    metier_precedent: "Comptable pendant dix ans",
+    entreprises_connues: "PME du bâtiment",
+    pourquoi_axion: "Parce que c'est utile",
+    premier_echange: "Un café, puis un appel",
+    promesse: "Une mise en relation",
+  },
+});
+
+const demande = (over: Record<string, unknown> = {}) => ({
+  apporteurId: ID,
+  jeton: JETON,
+  reponse: reponse(),
+  accord: true,
+  photo: null,
+  ip: "203.0.113.9",
+  userAgent: "Mozilla/5.0",
+  ...over,
+});
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.dossier.mockResolvedValue(dossier());
+  m.retrait.mockResolvedValue(null);
+  m.app.findUnique.mockResolvedValue({ signatureApporteur: { version: "2.9" } });
+  m.avenant.findFirst.mockResolvedValue(null);
+  m.rate.mockResolvedValue({ allowed: true });
+  m.tm.findUnique.mockResolvedValue(null);
+  m.tm.findFirst.mockResolvedValue(null);
+  m.tm.create.mockResolvedValue({ id: "fiche-1" });
+  m.tm.updateMany.mockResolvedValue({ count: 1 });
+  m.inv.create.mockResolvedValue({ id: "trace-1" });
+  m.inv.updateMany.mockResolvedValue({ count: 0 });
+  m.city.findMany.mockResolvedValue([]);
+  m.ap.findUnique.mockResolvedValue(null);
+  m.traiter.mockResolvedValue({ ok: true });
+  m.depot.mockResolvedValue({ ok: true, slug: "julie" });
+  m.telegram.mockResolvedValue("envoye");
+});
+
+describe("clause éteinte (décision : aucune page demandable en production)", () => {
+  it("par défaut, même un contrat 2.9 signé ne peut pas demander sa page", async () => {
+    const r = await demanderMaPage(demande() as never);
+    expect(r).toEqual({ ok: false, motif: "indisponible", message: MESSAGE_PAGE_INDISPONIBLE });
+    expect(m.tm.create).not.toHaveBeenCalled();
+    expect(m.rate).not.toHaveBeenCalled();
+  });
+});
+
+describe("éligibilité", () => {
+  it.each([
+    ["contrat non signé", { statut: "dossier_en_cours" }],
+    ["contrat en vérification", { statut: "a_verifier" }],
+    ["contrat résilié", { statut: "resilie" }],
+    ["mode restreint", { restreint: true }],
+  ])("refus : %s", async (_n, over) => {
+    m.dossier.mockResolvedValue(dossier(over));
+    const r = await demanderMaPage(demande() as never, ALLUME);
+    expect(r.ok).toBe(false);
+    expect(m.tm.create).not.toHaveBeenCalled();
+  });
+  it("refus : lien faux (dossier introuvable)", async () => {
+    m.dossier.mockResolvedValue(null);
+    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(false);
+  });
+  it("refus : retiré du réseau", async () => {
+    m.retrait.mockResolvedValue(new Date());
+    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(false);
+    expect(m.tm.create).not.toHaveBeenCalled();
+  });
+  it("refus : contrat 2.8 sans avenant", async () => {
+    m.app.findUnique.mockResolvedValue({ signatureApporteur: { version: "2.8" } });
+    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(false);
+  });
+  it("accepté : contrat 2.8 + avenant 2.9 enregistré", async () => {
+    m.app.findUnique.mockResolvedValue({ signatureApporteur: { version: "2.8" } });
+    m.avenant.findFirst.mockResolvedValue({ versionCible: "2.9" });
+    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(true);
+  });
+  it("refus : signature sans version (d'avant le 07/10)", async () => {
+    m.app.findUnique.mockResolvedValue({ signatureApporteur: { nomTape: "x" } });
+    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(false);
+  });
+});
+
+describe("accord et photo", () => {
+  it.each([false, undefined, "on", "true", 1, null])(
+    "case non cochée (%s) : rien n'est écrit",
+    async (accord) => {
+      const r = await demanderMaPage(demande({ accord }) as never, ALLUME);
+      expect(r).toMatchObject({ ok: false, motif: "accord" });
+      expect(m.tm.create).not.toHaveBeenCalled();
+      expect(m.depot).not.toHaveBeenCalled();
+    },
+  );
+  it("photo sans case cochée : refusée, ni fiche ni fichier", async () => {
+    const r = await demanderMaPage(demande({ accord: false, photo: PHOTO }) as never, ALLUME);
+    expect(r).toMatchObject({ ok: false, motif: "accord" });
+    expect(m.traiter).not.toHaveBeenCalled();
+    expect(m.depot).not.toHaveBeenCalled();
+  });
+  it("photo illisible : refusée avant toute écriture", async () => {
+    m.traiter.mockResolvedValue({ ok: false, erreur: "Format non reconnu." });
+    const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    expect(r).toMatchObject({ ok: false, motif: "photo" });
+    expect(m.tm.create).not.toHaveBeenCalled();
+  });
+  it("photo trop lourde", async () => {
+    const r = await demanderMaPage(
+      demande({ photo: Buffer.alloc(5 * 1024 * 1024 + 1) }) as never,
+      ALLUME,
+    );
+    expect(r).toMatchObject({ ok: false, motif: "photo" });
+  });
+  it("le nom de famille ne passe pas comme prénom", async () => {
+    const r = await demanderMaPage(
+      demande({ reponse: reponse({ prenom: "Martin" }) }) as never,
+      ALLUME,
+    );
+    expect(r).toMatchObject({ ok: false, motif: "prenom" });
+    expect(m.tm.create).not.toHaveBeenCalled();
+  });
+  it("LinkedIn n'est jamais accepté", async () => {
+    const r = await demanderMaPage(
+      demande({ reponse: reponse({ linkedin: "https://www.linkedin.com/in/julie" }) }) as never,
+      ALLUME,
+    );
+    expect(r).toMatchObject({ ok: false, motif: "invalide" });
+  });
+  it("un accord LinkedIn glissé dans la réponse est ignoré (jamais cru)", async () => {
+    const base = reponse();
+    const r = await demanderMaPage(
+      demande({
+        reponse: { ...base, consentements: { publication: true, photo: true, linkedin: true } },
+      }) as never,
+      ALLUME,
+    );
+    expect(r.ok).toBe(true);
+    const cree = m.tm.create.mock.calls[0]![0].data;
+    expect(cree.linkedinConsentAt).toBeNull();
+    expect(cree.photoConsentAt).toBeUndefined();
+  });
+});
+
+describe("création de la fiche", () => {
+  it("crée UNE fiche a_valider reliée au dossier, accords horodatés et versionnés", async () => {
+    const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    expect(r).toEqual({ ok: true, photo: "deposee" });
+    expect(m.tm.create).toHaveBeenCalledTimes(1);
+    const d = m.tm.create.mock.calls[0]![0].data;
+    expect(d).toMatchObject({
+      category: "apporteur",
+      status: "a_valider",
+      firstName: "Julie",
+      apporteurReseauId: ID,
+      consentSource: "espace_apporteur",
+      publicationConsentVersion: "team-publication-apporteur-v1",
+      pageClauseAccordVersion: CLAUSE_PAGE_EQUIPE.version,
+      photoEtat: "a_valider",
+      photoValideeAt: null,
+      showOnMap: false,
+      afficherVille: false,
+      linkedinUrl: null,
+      linkedinConsentAt: null,
+      contactEmailHash: "h(julie@example.fr)",
+    });
+    expect(d.publicationConsentAt).toBeInstanceOf(Date);
+    expect(d.pageClauseAccordAt).toBeInstanceOf(Date);
+    expect(d.photoConsentAt).toBeInstanceOf(Date);
+    expect(d.photoConsentVersion).toBeTruthy();
+    expect(d.contactEmailEnc).toBe("enc(julie@example.fr)");
+    // Jamais publiée seule.
+    expect(d.status).not.toBe("publie");
+    const preuves = m.ce.createMany.mock.calls[0]![0].data;
+    expect(preuves).toHaveLength(2);
+    expect(preuves[0]).toMatchObject({
+      formRef: CONSENTEMENT_PAGE_EQUIPE.formRef,
+      consentVersion: "team-publication-apporteur-v1",
+      action: "optin",
+    });
+    expect(preuves.every((p: { formRef: string }) => !/linkedin/i.test(p.formRef))).toBe(true);
+    expect(m.depot).toHaveBeenCalledWith(
+      expect.objectContaining({ memberId: "fiche-1", acteur: "espace_apporteur" }),
+    );
+  });
+  it("sans photo : un seul accord tracé, pas de dépôt", async () => {
+    await demanderMaPage(demande() as never, ALLUME);
+    expect(m.ce.createMany.mock.calls[0]![0].data).toHaveLength(1);
+    expect(m.depot).not.toHaveBeenCalled();
+  });
+  it("double clic (fenêtre anti-doublon) : la seconde demande est refusée, une seule fiche", async () => {
+    m.rate
+      .mockResolvedValueOnce({ allowed: true })
+      .mockResolvedValueOnce({ allowed: true })
+      .mockResolvedValueOnce({ allowed: true })
+      .mockResolvedValue({ allowed: false });
+    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(true);
+    const second = await demanderMaPage(demande() as never, ALLUME);
+    expect(second.ok).toBe(false);
+    expect(m.tm.create).toHaveBeenCalledTimes(1);
+  });
+  it("double envoi simultané : l'unicité du lien est rattrapée, la fiche est mise à jour, jamais dupliquée", async () => {
+    m.tm.create.mockRejectedValueOnce(Object.assign(new Error("dup"), { code: "P2002" }));
+    m.tm.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({
+      id: "fiche-1",
+      slug: "julie",
+      status: "a_valider",
+      category: "apporteur",
+      erasureRequestedAt: null,
+    });
+    const r = await demanderMaPage(demande() as never, ALLUME);
+    expect(r.ok).toBe(true);
+    expect(m.tm.create).toHaveBeenCalledTimes(1);
+    expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
+  });
+  it("redemande : la fiche existante (par lien) est mise à jour, pas recréée", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: "fiche-1",
+      slug: "julie",
+      status: "a_valider",
+      category: "apporteur",
+      erasureRequestedAt: null,
+    });
+    await demanderMaPage(demande() as never, ALLUME);
+    expect(m.tm.create).not.toHaveBeenCalled();
+    expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
+  });
+  it("fiche née de l'ancien lien e-mail : retrouvée par l'empreinte de l'adresse et reliée", async () => {
+    m.tm.findFirst.mockResolvedValueOnce({
+      id: "ancienne",
+      slug: "julie",
+      status: "a_valider",
+      category: "apporteur",
+      erasureRequestedAt: null,
+    });
+    await demanderMaPage(demande() as never, ALLUME);
+    expect(m.tm.findFirst.mock.calls[0]![0].where).toMatchObject({
+      contactEmailHash: "h(julie@example.fr)",
+      apporteurReseauId: null,
+    });
+    expect(m.tm.create).not.toHaveBeenCalled();
+    expect(m.tm.updateMany.mock.calls[0]![0].data.apporteurReseauId).toBe(ID);
+  });
+  it("fiche déjà publiée : rien n'est écrasé, la photo n'est pas appliquée", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: "fiche-1",
+      slug: "julie",
+      status: "publie",
+      category: "apporteur",
+      erasureRequestedAt: null,
+    });
+    const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    expect(r).toEqual({ ok: true, photo: "non-appliquee" });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    expect(m.depot).not.toHaveBeenCalled();
+  });
+  it("fiche en cours d'effacement : refus neutre", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: "f",
+      slug: "julie",
+      status: "retire",
+      category: "apporteur",
+      erasureRequestedAt: new Date(),
+    });
+    const r = await demanderMaPage(demande() as never, ALLUME);
+    expect(r).toEqual({ ok: false, motif: "indisponible", message: MESSAGE_PAGE_INDISPONIBLE });
+  });
+  it("l'invitation e-mail encore active est révoquée ; une trace « utilisée » porte la réponse", async () => {
+    await demanderMaPage(demande() as never, ALLUME);
+    expect(m.inv.updateMany.mock.calls[0]![0]).toMatchObject({
+      where: {
+        emailHash: "h(julie@example.fr)",
+        category: "apporteur",
+        usedAt: null,
+        revokedAt: null,
+      },
+    });
+    expect(m.inv.create.mock.calls[0]![0].data).toMatchObject({
+      source: "espace_apporteur",
+      category: "apporteur",
+    });
+    expect(m.sub.create.mock.calls[0]![0].data.inviteId).toBe("trace-1");
+  });
+  it("la ville n'est affichée que si l'apporteur le choisit", async () => {
+    await demanderMaPage(demande({ afficherVille: true }) as never, ALLUME);
+    expect(m.tm.create.mock.calls[0]![0].data.afficherVille).toBe(true);
+  });
+});
+
+describe("journaux et alertes : aucun lien d'espace, jeton ni e-mail", () => {
+  it("rien de secret dans les journaux ni dans le journal de fiche", async () => {
+    const logs = [vi.spyOn(console, "log"), vi.spyOn(console, "warn"), vi.spyOn(console, "error")];
+    await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    const vu = JSON.stringify([
+      logs.map((l) => l.mock.calls),
+      m.ev.create.mock.calls,
+      m.sub.create.mock.calls.map((c) => ({ ...c[0].data, answers: undefined })),
+    ]);
+    expect(vu).not.toContain(JETON);
+    expect(vu).not.toContain("julie@example.fr");
+    expect(vu).not.toContain("203.0.113.9");
+    expect(vu).not.toContain("Martin");
+    expect(vu).not.toContain(ID);
+  });
+});
