@@ -108,6 +108,13 @@ export interface ArticleJsonLdInput {
   readonly imageWidth?: number;
   readonly imageHeight?: number;
   readonly authorIdRef?: string;
+  /**
+   * Auteur humain nommé (décision de Williams, 02/12/2026 : les articles du blog sont signés
+   * par lui, plus par la persona). Quand il est fourni, `author` est ce nœud Person complet
+   * (nom, URL, sameAs) au lieu d'un `@id` vers la persona, et `creator` n'est pas émis.
+   * Le drapeau machine-readable `aiGenerated` (AI Act art. 50) reste émis.
+   */
+  readonly auteur?: Record<string, unknown>;
   readonly section?: string;
   readonly tags?: ReadonlyArray<string>;
   readonly wordCount?: number;
@@ -167,7 +174,9 @@ function buildArticleBase(
   const segment = input.urlSegment ?? (type === "NewsArticle" ? "actualites" : "blog");
   const url = `${SITE_URL}/${input.locale}/${segment}/${input.slug}`;
   const aiDisclaimer = input.locale === "fr" ? AI_DISCLAIMER_FR : AI_DISCLAIMER_EN;
-  const transparencyUrl = `${SITE_URL}/${input.locale}/equipe/manon`;
+  const transparencyUrl = input.auteur
+    ? `${SITE_URL}/${input.locale}/transparence`
+    : `${SITE_URL}/${input.locale}/equipe/manon`;
   return {
     "@context": "https://schema.org",
     "@type": type,
@@ -199,11 +208,11 @@ function buildArticleBase(
     inLanguage: input.locale === "fr" ? "fr-FR" : "en-US",
     datePublished: new Date(input.publishedAt).toISOString(),
     dateModified: new Date(input.updatedAt).toISOString(),
-    author: {
+    author: input.auteur ?? {
       "@id": input.authorIdRef ?? `${SITE_URL}/fr/equipe/manon#person`,
     },
     // Audit B5 P1-3 — AI Act art. 50 machine-readable disclosure.
-    creator: { "@id": `${SITE_URL}/fr/equipe/manon#person` },
+    ...(input.auteur ? {} : { creator: { "@id": `${SITE_URL}/fr/equipe/manon#person` } }),
     // City Domination 2026-05-18 P0-5 — AI Act art. 50 (applicable 2026-08-02) :
     // ajout du flag machine-readable `aiGenerated: true` + `additionalType`
     // forward-compat Schema.org draft 2026 (AIGeneratedContent), au-delà du
@@ -213,7 +222,9 @@ function buildArticleBase(
     // un signal de transparence, pas un signal qualité).
     aiGenerated: true,
     additionalType: "https://schema.org/AIGeneratedContent",
-    disambiguatingDescription: aiDisclaimer,
+    disambiguatingDescription: input.auteur
+      ? aiDisclaimer.replace("/equipe/manon", "/transparence")
+      : aiDisclaimer,
     usageInfo: transparencyUrl,
     publisher: { "@id": `${SITE_URL}/#organization` },
     ...(input.imageUrl

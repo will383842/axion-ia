@@ -77,7 +77,7 @@ import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pric
 // VIS-09 — articles DB (content-gen, auteur Manon) émis via la factory
 // BlogPosting (type correct + author @id résolu + AI Act + image hero).
 import { buildBlogPostingEquipeJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd, getManonByline } from "@/lib/seo/manon-person";
+import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 
 // Sprint 8 V2 : ISR Next 16 — la route est pré-rendue au build pour les slugs
@@ -385,8 +385,10 @@ export default async function BlogArticle({ params }: Props) {
   // sur ~tous les articles générés. La vraie page persona vit sous /equipe/<slug>
   // (DB-driven, buildPersonManonJsonLd), cohérent avec AuthorByline JSON-LD.
   // Les articles FS legacy (auteurs humains, ex. "will") gardent /blog/auteur/<slug>.
-  const authorSlug = view.author.toLowerCase();
-  const authorHref = isDbHtml ? `/equipe/${authorSlug}` : `/blog/auteur/${authorSlug}`;
+  // 02/12/2026 — décision de Williams : les articles générés sont signés par lui (plus par
+  // la persona). La signature renvoie à sa fiche `/equipe/williams`.
+  const authorSlug = slugAuteurArticle(view.author);
+  const authorHref = isDbHtml ? AUTEUR_ARTICLE.chemin : `/blog/auteur/${authorSlug}`;
   // Audit B (2026-11-26) — un seul bloc « Sources » : la section du corps tombe quand
   // les citations en base alimentent « Sources & méthodologie ». Avant `buildToc`,
   // pour que le H2 parasite quitte aussi le sommaire.
@@ -463,6 +465,8 @@ export default async function BlogArticle({ params }: Props) {
         updatedAt: view.updatedAt ?? view.publishedAt,
         urlSegment: "blog",
         wordCount,
+        // Auteur : Williams Jullin (Person, URL de sa fiche, sameAs LinkedIn), plus la persona.
+        auteur: auteurArticleJsonLd(),
         ...(heroImageAbs
           ? {
               imageUrl: heroImageAbs,
@@ -504,13 +508,8 @@ export default async function BlogArticle({ params }: Props) {
         }),
       };
 
-  // VIS-05/09 — Person Manon co-émis pour les articles DB (résout l'author @id
-  // de la factory). FS legacy = auteur humain → pas de nœud Manon.
-  const personJsonLd = isDbHtml ? await getManonPersonJsonLd() : null;
-  // Chantier templates 2026-06-21 — byline enrichie pour Manon (articles DB) :
-  // photo + rôle + LinkedIn lus depuis AuthorProfile. emitJsonLd={false} côté
-  // byline pour ne pas dupliquer le Person riche (personJsonLd ci-dessus).
-  const manonByline = isDbHtml ? await getManonByline() : null;
+  // 02/12/2026 — plus de nœud Person de la persona ni de byline persona : l'auteur est émis en
+  // ligne dans le BlogPosting (`auteur`) et la signature visible est celle de Williams Jullin.
 
   // Breadcrumb : inclut le niveau catégorie quand il est connu (maillage
   // article → hub catégorie, hiérarchie alignée — audit nav 2026-06-24).
@@ -587,7 +586,7 @@ export default async function BlogArticle({ params }: Props) {
         tldr={tldrText}
         filAriane={breadcrumbItems}
         auteurHref={authorHref}
-        bylineManon={manonByline}
+        bylineManon={null}
         emettreJsonLdAuteur={!isDbHtml}
         sourcesVerifiees={sourcesVerifiees}
         villeAncree={
@@ -604,7 +603,7 @@ export default async function BlogArticle({ params }: Props) {
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
         }))}
         themeEncart={themeEncart}
-        jsonLd={personJsonLd ? [articleJsonLd, personJsonLd] : [articleJsonLd]}
+        jsonLd={[articleJsonLd]}
       />
     );
   }
@@ -785,10 +784,7 @@ export default async function BlogArticle({ params }: Props) {
             <Container className="max-w-[52rem]">
               <AuthorByline
                 authorName={view.author}
-                authorSlug={view.author.toLowerCase()}
-                {...(manonByline
-                  ? { authorAvatarUrl: manonByline.avatarUrl, authorBio: manonByline.bio }
-                  : {})}
+                authorSlug={authorSlug}
                 publishedAt={view.publishedAt ? new Date(view.publishedAt) : null}
                 emitJsonLd={!isDbHtml}
                 locale={loc}
@@ -910,7 +906,6 @@ export default async function BlogArticle({ params }: Props) {
           est émis par <Breadcrumbs> (source unique, avec « Accueil » + niveau
           catégorie). Ne PAS le ré-émettre ici — deux BreadcrumbList au même @id =
           schéma ambigu (audit E2E 2026-06-24). */}
-      {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
     </>
   );
 }

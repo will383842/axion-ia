@@ -9,6 +9,7 @@
  * relevé. Sans relevé : mise en page Analyse, sans bandeau (pas de date). Aucun prix.
  * Composant serveur, zéro JavaScript ; la lecture du relevé est faite côté serveur.
  */
+import { slugAuteurArticle } from "@/lib/blog/auteur-article";
 import "@/styles/article-v2/chiffres.css";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
@@ -224,7 +225,7 @@ export function MiseEnPageChiffres({ p, releve }: MiseEnPageChiffresProps) {
           />
           <AuthorByline
             authorName={view.author}
-            authorSlug={view.author.toLowerCase()}
+            authorSlug={slugAuteurArticle(view.author)}
             {...(p.bylineManon
               ? { authorAvatarUrl: p.bylineManon.avatarUrl, authorBio: p.bylineManon.bio }
               : {})}

@@ -43,6 +43,7 @@ import { SITE_URL } from "@/lib/seo";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { avisPublies } from "@/server/reviews/presence";
+import { articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -54,7 +55,12 @@ export const runtime = "nodejs";
 export const revalidate = 3600;
 
 export async function GET() {
-  const [videos, avisEnLigne] = await Promise.all([videosPubliees(), avisPublies()]);
+  const [videos, avisEnLigne, articlesBlog] = await Promise.all([
+    videosPubliees(),
+    avisPublies(),
+    articlesBlogPourLlms(),
+  ]);
+  const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL);
 
   // La Journée IA : sa description (nœud Service), puis la garantie et la déduction, mot pour mot.
   const [journee, ...autourDeLaJournee] = offresLlms(SITE_URL, "journee");
@@ -113,7 +119,7 @@ ${ligneGlossaireLlms(SITE_URL)}
 - [Guide IA entreprise 2026](${SITE_URL}/fr/guide-ia): guide PDF gratuit de ${GUIDE_IA_PAGES} pages : usages, coûts, données, AI Act, retour sur investissement.
 - [Actualités IA](${SITE_URL}/fr/actualites): veille pour dirigeants de PME, chaque article daté. Version texte : ${SITE_URL}/api/markdown/actualites/{slug}.
 ${ligneCasConcrets}${ligneAvis}
-## Qui sommes-nous, contact
+${sectionBlog}## Qui sommes-nous, contact
 
 - [À propos](${SITE_URL}/fr/a-propos): Axion-IA, sa fondation et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
