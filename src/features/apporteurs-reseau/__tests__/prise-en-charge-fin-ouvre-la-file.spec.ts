@@ -29,7 +29,17 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     presentationReservation: { findMany: vi.fn(async () => []) },
     presentationEntreprise: { findMany: vi.fn(async () => []) },
-    priseEnChargeSociete: { findMany: vi.fn(async () => m.prises) },
+    // Le faux applique le filtre `enregistreeAt: { gte }` : sans lui, une prise en charge née AVANT
+    // l'écartement du rang 1 serait comptée à tort.
+    priseEnChargeSociete: {
+      findMany: vi.fn(async (a?: { where?: { enregistreeAt?: { gte: Date } } }) =>
+        m.prises.filter(
+          (l) =>
+            !a?.where?.enregistreeAt ||
+            (l.enregistreeAt as Date).getTime() >= a.where.enregistreeAt.gte.getTime(),
+        ),
+      ),
+    },
   },
 }));
 vi.mock("../envois", () => ({
@@ -132,5 +142,27 @@ describe("prise en charge terminée → le rang SUIVANT est prévenu (art. 3.5, 
     await passerFileAttente(new Date(finRepos.getTime() + HEURE), bilan(), db);
     expect(m.envoyes).toHaveLength(1);
     expect(etat.file.find((l) => l.id === "b")!.statut).toBe("informee");
+  });
+
+  it("cas négatif : prise en charge née AVANT l'écartement du rang 1 → le rang 2 n'est PAS informé", async () => {
+    const echueAt = D("2026-12-31T10:00:00Z");
+    const finRepos = finDuNiemeJourParis(echueAt, 30);
+    // Prise en charge du 05/11, rang 1 écarté le 10/11 : elle n'est pas « née depuis l'écartement ».
+    m.prises = [prise({ enregistreeAt: D("2026-11-05T10:00:00Z"), echueAt })];
+    const { etat, db } = creerFaux({
+      file: [
+        ligne({
+          id: "a",
+          statut: "effacee",
+          recueAt: D("2026-11-01T10:00:00Z"),
+          clotureeAt: D("2026-11-10T10:00:00Z"),
+        }),
+        ligne({ id: "b", recueAt: D("2026-11-02T10:00:00Z") }),
+      ],
+      presentations: [presentation("P-a"), presentation("P-b")],
+    });
+    await passerFileAttente(new Date(finRepos.getTime() + HEURE), bilan(), db);
+    expect(m.envoyes).toHaveLength(0);
+    expect(etat.file.find((l) => l.id === "b")!.statut).toBe("en_attente");
   });
 });

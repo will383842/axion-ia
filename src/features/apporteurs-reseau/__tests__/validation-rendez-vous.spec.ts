@@ -346,6 +346,21 @@ describe("validerParRendezVous", () => {
     expect(bd.annonces).toHaveLength(0);
   });
 
+  it("art. 3.5 : une prise en charge enregistrée APRÈS la réception de la déclaration ne la bloque pas (la Société n'est pas comptée)", async () => {
+    entreprise("p1", A1); // reçue à SAISIE, avant la prise en charge
+    bd.prises.push({
+      siret: null,
+      enregistreeAt: new Date("2026-11-12T10:00:00Z"),
+      reserveeJusquAt: new Date("2027-01-19T10:00:00Z"),
+      protegeeJusquAt: null,
+      echueAt: null,
+      rendezVousPrisAt: null,
+    });
+    const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(r.ok).toBe(true);
+    expect(bd.presentations[0]!["statut"]).toBe("confirmee");
+  });
+
   it("une déclaration plus ancienne d'un autre apporteur, encore en cours, passe en premier", async () => {
     entreprise("p1", A1, { recueAt: new Date("2026-11-03T10:00:00Z") });
     entreprise("p2", A2); // saisie le 1er : plus ancienne

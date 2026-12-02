@@ -227,6 +227,9 @@ function priseEnChargeOccupe(
   l: PriseEnChargeVue,
   maintenant: Date,
 ): boolean {
+  // Une prise en charge enregistrée APRÈS la date évaluée n'existait pas : elle ne retient rien
+  // (la déclaration reçue avant elle est antérieure, art. 3.5).
+  if (l.enregistreeAt.getTime() > maintenant.getTime()) return false;
   const meme =
     perimetre.entreprise ||
     perimetre.siret === null ||
