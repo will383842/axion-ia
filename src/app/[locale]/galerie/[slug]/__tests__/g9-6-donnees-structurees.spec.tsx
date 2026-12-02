@@ -194,8 +194,10 @@ describe("G9-6 — signature et mention de droits", () => {
     expect(image?.creditText).toBe("Axion IA SAS");
     expect((image?.copyrightHolder as Record<string, unknown>).name).toBe("Axion IA SAS");
     const creator = image?.creator as Record<string, unknown>;
-    expect(creator["@type"]).toBe("Organization");
+    expect(creator).toEqual({ "@id": "https://axion-ia.com/#organization" });
     const org = graphe(await rendre()).find((n) => n["@type"] === "Organization");
+    expect(org).toBeDefined();
+    expect(org?.["@type"]).toBe("Organization");
     expect(creator["@id"]).toBe(org?.["@id"]);
     expect(creator["@id"]).toBe("https://axion-ia.com/#organization");
     expect(creator.name).toBeUndefined();
