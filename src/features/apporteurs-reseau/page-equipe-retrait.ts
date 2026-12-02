@@ -3,7 +3,7 @@
 // `server-only` : ils ne sont PAS importés. Ce qu'ils font pour le retrait (fiche, photo, journal, preuve)
 // est refait ici, volontairement en double, avec les mêmes garanties.
 /**
- * Lot 39, PR 5 — Retrait de la page « Équipe » d'un apporteur, et effacement de la fiche cachée.
+ * Lot 39, PR 5 — Retrait de la page « Équipe » d'un apporteur, mise à l'écart de la fiche, alerte à Will à 30 jours.
  *
  * `retirerPageEquipeDeLApporteur(apporteurId, motif)` est LA fonction unique. Appelée :
  *   - par l'apporteur qui retire son accord (écran de la PR 4, `motif = "personne"`) ;
@@ -30,6 +30,8 @@ import { join, resolve } from "node:path";
 import { prisma } from "@/lib/prisma";
 import { revalidateContent } from "@/server/content-gen/shared/revalidate-content";
 
+import { alerteInterne } from "./alerte-interne";
+import { dejaEnvoye } from "./commissions";
 import { DELAI_EFFACEMENT_FICHE_JOURS, momentRetraitPage } from "./page-equipe-regles";
 import { signalerErreurReseau } from "./signaler";
 
@@ -112,7 +114,9 @@ async function purgerVariantesPubliques(photo: VariantesPubliques): Promise<stri
 const ACTION_REVALIDATION_A_REFAIRE = "revalidation_a_refaire";
 const ACTION_REVALIDATION_FAITE = "revalidation_faite";
 const ACTION_ALERTE_30_JOURS = "page_apporteur_decision_will";
-const MESSAGE_ALERTE_30_JOURS = "Page équipe retirée depuis 30 jours : décision de Will";
+const TITRE_ALERTE_30_JOURS = "Page équipe d'un apporteur : décision à prendre";
+const MESSAGE_ALERTE_30_JOURS =
+  "Page retirée depuis 30 jours. Rien n'a été supprimé : à vous de décider.";
 
 async function revalider(slug: string): Promise<boolean> {
   const r = await revalidateContent({
@@ -378,7 +382,22 @@ export async function rattraperPagesEquipeApporteurs(
     });
     for (const f of echues) {
       try {
-        // Journal d'abord : si l'alerte échoue, elle est reprise ; si le journal échoue, rien n'est signalé.
+        // Alerte d'abord, journal ensuite : si l'alerte n'est pas partie (ni déjà envoyée), aucun évènement
+        // n'est écrit et la fiche est reprise au passage suivant. `jobId` fixe : jamais deux alertes.
+        const jobId = `page-equipe-30j-${f.id}`;
+        const partie = await alerteInterne({
+          jobId,
+          code: "page_equipe_decision_will",
+          titre: TITRE_ALERTE_30_JOURS,
+          message: MESSAGE_ALERTE_30_JOURS,
+          cibleType: "TeamMember",
+          cibleId: f.id,
+          maintenant,
+        });
+        if (!partie && !(await dejaEnvoye(jobId))) {
+          bilan.erreurs += 1;
+          continue;
+        }
         await prisma.teamMemberEvent.create({
           data: {
             memberId: f.id,
@@ -387,10 +406,6 @@ export async function rattraperPagesEquipeApporteurs(
             details: { message: MESSAGE_ALERTE_30_JOURS, traiteLe: maintenant.toISOString() },
           },
         });
-        signalerErreurReseau(
-          MESSAGE_ALERTE_30_JOURS,
-          new Error("alerte interne, rien n'est supprimé"),
-        );
         console.warn(`[equipe-retrait-apporteur] ${MESSAGE_ALERTE_30_JOURS} (fiche ${f.id})`);
         bilan.alertees += 1;
       } catch (err) {

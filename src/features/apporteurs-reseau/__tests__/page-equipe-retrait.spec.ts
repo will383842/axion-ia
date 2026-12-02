@@ -24,8 +24,12 @@ const db = vi.hoisted(() => ({
 }));
 const revalider = vi.hoisted(() => vi.fn(async (_: { paths?: string[] }) => ({ ok: true })));
 const signaler = vi.hoisted(() => vi.fn());
+const alerte = vi.hoisted(() => vi.fn(async (_a: { jobId: string }) => true));
+const dejaEnvoyeMock = vi.hoisted(() => vi.fn(async (_j: string) => false));
 
 vi.mock("@/server/content-gen/shared/revalidate-content", () => ({ revalidateContent: revalider }));
+vi.mock("../alerte-interne", () => ({ alerteInterne: alerte }));
+vi.mock("../commissions", () => ({ dejaEnvoye: dejaEnvoyeMock }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: signaler }));
 vi.mock("@/lib/prisma", () => {
   const sel = (m: Ligne, w: Ligne): boolean =>
@@ -433,15 +437,40 @@ describe("rattraperPagesEquipeApporteurs", () => {
     const apres = new Date(MAINT.getTime() + 2 * JOUR);
     const b = await rattraperPagesEquipeApporteurs(apres);
     expect(b.alertees).toBe(1);
-    expect(signaler).toHaveBeenCalledWith(
-      "Page équipe retirée depuis 30 jours : décision de Will",
-      expect.any(Error),
+    expect(alerte).toHaveBeenCalledTimes(1);
+    expect(alerte).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jobId: `page-equipe-30j-${f.id}`,
+        code: "page_equipe_decision_will",
+      }),
     );
-    signaler.mockClear();
+    alerte.mockClear();
     expect((await rattraperPagesEquipeApporteurs(apres)).alertees).toBe(0);
-    expect(signaler).not.toHaveBeenCalled();
+    expect(alerte).not.toHaveBeenCalled();
     expect(db.membres).toHaveLength(1);
     expect(existsSync(f.photoStoragePath)).toBe(true);
+  });
+
+  it("alerte en échec : AUCUN évènement écrit, reprise au passage suivant", async () => {
+    const f = fiche({
+      status: "retire",
+      photoUrl256: null,
+      photoUrl1024: null,
+      photoKind: "avatar",
+      showOnMap: false,
+      publicationConsentAt: null,
+      photoConsentAt: null,
+      effacementPrevuAt: new Date(MAINT.getTime() - JOUR),
+    });
+    db.membres.push(f);
+    db.apporteurs.push({ id: "APP1", statut: "resilie", resilieAt: MAINT });
+    alerte.mockResolvedValueOnce(false);
+    const b1 = await rattraperPagesEquipeApporteurs(MAINT);
+    expect(b1).toMatchObject({ alertees: 0, erreurs: 1 });
+    expect(db.evenements.some((e) => e["action"] === "page_apporteur_decision_will")).toBe(false);
+    const b2 = await rattraperPagesEquipeApporteurs(MAINT);
+    expect(b2.alertees).toBe(1);
+    expect(alerte).toHaveBeenCalledTimes(2);
   });
 
   it("résiliation de plus de 30 jours rattrapée : retirée, AUCUNE suppression, alerte seulement 30 jours plus tard", async () => {

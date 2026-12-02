@@ -425,7 +425,7 @@ async function passer(
     // pt 9 : l'e-mail de prise d'effet qui n'est pas parti est renvoyé (idempotent, clé de journal).
     ["emails-effet-resiliation", async () => void (await renvoyerEmailsEffetManques(maintenant))],
     // Lot 39, PR 5 : rattrapage idempotent des pages « Équipe » (apporteur résilié ou retiré du réseau, laissée par un
-    // ancien worker) + effacement des fiches cachées dont l'échéance de 30 jours est passée.
+    // ancien worker) + alerte à Will (rien n'est supprimé) quand l'échéance de 30 jours est passée.
     [
       "pages-equipe-fin-contrat",
       async () => void (await rattraperPagesEquipeApporteurs(maintenant)),
