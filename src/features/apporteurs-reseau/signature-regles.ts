@@ -104,6 +104,24 @@ export function piecesARenvoyer(e: {
   return TYPES_A_RENVOYER.filter((t) => demandees.has(t));
 }
 
+/**
+ * Les pièces que la console a demandées à un dossier lu par son lien : vide hors de l'état
+ * « à vérifier ». Calculé côté serveur à chaque affichage et à chaque dépôt.
+ */
+export function piecesDemandees(d: {
+  statut: StatutDossier;
+  pieces: readonly PieceLue[];
+  declarations?: Readonly<Record<string, string>> | undefined;
+  registreIndisponible?: boolean | undefined;
+}): TypePiece[] {
+  if (d.statut !== "a_verifier") return [];
+  return piecesARenvoyer({
+    pieces: d.pieces,
+    registreIndisponible:
+      d.registreIndisponible ?? CLE_REGISTRE_INDISPONIBLE in (d.declarations ?? {}),
+  });
+}
+
 /** Registre indisponible : pas de contresignature sans extrait Kbis reçu et jugé conforme. */
 export function blocageKbis(e: {
   pieces: readonly PieceLue[];
