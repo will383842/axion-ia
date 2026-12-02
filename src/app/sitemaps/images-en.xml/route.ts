@@ -9,13 +9,11 @@ import { SITE_URL } from "@/lib/seo";
 
 import {
   CACHE_TAGS,
-  DEFAULT_LICENSE_URL,
   GALLERY_SEGMENT,
   LOCALE_BCP47,
   SITEMAP_CACHE_HEADER,
   SITEMAP_CHUNK_SIZE,
 } from "@/server/image-bank/constants";
-import { escapeXml } from "@/lib/xml";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
 
@@ -53,8 +51,6 @@ function emptySitemapResponse(): Response {
 interface ImageRow {
   filePath: string;
   fileHash: string | null;
-  geoPlacename: string | null;
-  licenseUrl: string | null;
   updatedAt: Date;
   publishedAt: Date | null;
   createdAt: Date;
@@ -63,7 +59,6 @@ interface ImageRow {
     slug: string;
     title: string;
     alt: string;
-    caption: string | null;
     description: string | null;
     aiSummary: string | null;
   }>;
@@ -92,7 +87,6 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
             slug: true,
             title: true,
             alt: true,
-            caption: true,
             description: true,
             aiSummary: true,
           },
@@ -153,11 +147,6 @@ export async function GET(): Promise<Response> {
       );
     }
 
-    const captionXml = escapeXml(langTr.caption ?? langTr.alt);
-    const geoXml = image.geoPlacename
-      ? `<image:geo_location>${escapeXml(image.geoPlacename)}</image:geo_location>`
-      : "";
-
     urlBlocks.push(
       `  <url>
     <loc>${pageUrl}</loc>
@@ -166,10 +155,6 @@ export async function GET(): Promise<Response> {
     <priority>0.7</priority>
     <image:image>
       <image:loc>${imageUrl}</image:loc>
-      <image:title>${escapeXml(langTr.title)}</image:title>
-      <image:caption>${captionXml}</image:caption>
-      ${geoXml}
-      <image:license>${image.licenseUrl ?? DEFAULT_LICENSE_URL}</image:license>
     </image:image>
     ${hreflang.join("\n    ")}
   </url>`,
