@@ -248,7 +248,12 @@ export async function envoyer(e: EnvoiApporteur): Promise<ResultatEnvoi> {
     });
     return resultatDeLEnfilage(r);
   } catch (err) {
-    signalerErreurReseau(`envoi ${e.gabarit}`, err);
+    // Nom de l'erreur seulement : le message d'un relais ou d'une file peut citer l'adresse du
+    // destinataire ou le lien personnel du dossier, qui ne doivent jamais partir vers Sentry.
+    signalerErreurReseau(
+      `envoi ${e.gabarit}`,
+      new Error(err instanceof Error ? err.name : "Erreur"),
+    );
     return "indisponible";
   }
 }
