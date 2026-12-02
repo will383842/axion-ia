@@ -388,7 +388,14 @@ export async function passerPrisesEnCharge(
   try {
     aTerme = await delegate.findMany({
       where: { protegeeJusquAt: { lt: maintenant }, termineeAt: null },
-      select: { id: true, siren: true, siret: true, protegeeJusquAt: true, prolongeeAt: true },
+      select: {
+        id: true,
+        siren: true,
+        siret: true,
+        enregistreeAt: true,
+        protegeeJusquAt: true,
+        prolongeeAt: true,
+      },
       take: 2000,
     });
   } catch (err) {
@@ -415,6 +422,8 @@ export async function passerPrisesEnCharge(
             tx as unknown as Parameters<typeof perimetreOccupeParPresentation>[0],
             { siren, siret, entreprise: siret === null },
             maintenant,
+            // Art. 3.5 : une déclaration postérieure à la prise en charge ne peut pas la déloger.
+            { recuesAvant: l.enregistreeAt as Date },
           );
           const motif = prise ? null : motifDeProlongation({ deja, ...faits, terme });
           if (motif) {

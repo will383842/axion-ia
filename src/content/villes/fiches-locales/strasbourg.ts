@@ -1,11 +1,11 @@
-// Fiche locale Strasbourg : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18.
+// Fiche locale Strasbourg : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18 ; institutions et textes revus le 2026-12-02.
 // Aucun chiffre sans source (voir les champs url*) ; la prose ne reprend que ces champs.
 import type { FicheLocale } from "./types";
 
 export const FICHE_STRASBOURG: FicheLocale = {
   slug: "strasbourg",
   nomVille: "Strasbourg",
-  dateFiche: "2026-11-18",
+  dateFiche: "2026-12-02",
   population: {
     valeur: 293771,
     source: "INSEE, population municipale, via geo.api.gouv.fr",
@@ -116,35 +116,42 @@ export const FICHE_STRASBOURG: FicheLocale = {
       categorie: "universite",
       url: "https://www.unistra.fr/fr",
       role: "université strasbourgeoise",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aéroport de Strasbourg",
       categorie: "aeroport",
       url: "https://www.strasbourg.aeroport.fr/",
       role: "aéroport de la métropole",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
+    },
+    {
+      nom: "INSA Strasbourg",
+      categorie: "ecole",
+      url: "https://www.insa-strasbourg.fr/fr/",
+      role: "école publique d’ingénieurs et d’architectes",
+      consulteLe: "2026-12-02",
     },
   ],
   prose: {
     tissu:
-      "Strasbourg se distingue par la place de l’enseignement, de la santé et de l’action sociale dans le privé : 1 383 établissements, troisième secteur, devant l’hébergement-restauration (1 299). Les activités scientifiques, techniques et administratives (1 982) et le commerce (1 721) restent devant. Au total, 9 981 établissements employeurs privés et 112 618 salariés (Urssaf, 31 décembre 2025).",
+      "Strasbourg compte 9 981 établissements employeurs privés et 112 618 salariés au 31 décembre 2025 (Urssaf). Le secteur privé de l’administration, de l’enseignement, de la santé et de l’action sociale y est modeste en établissements (1 383) mais emploie 24 105 salariés, plus que les activités scientifiques, techniques et administratives (19 698 salariés dans 1 982 établissements). Le commerce compte 1 721 établissements, l’hébergement-restauration 1 299 pour 11 931 salariés. L’information et la communication en rassemblent 394, pour 5 996 salariés, et l’agroalimentaire 191, pour 2 354 : une présence discrète mais réelle.",
     ecosysteme:
-      "L’Université de Strasbourg est le repère institutionnel de la formation supérieure, avec facultés, écoles et instituts. L’aéroport de Strasbourg dessert l’agglomération. Nous ne retenons ici que des institutions dont le site officiel confirme l’existence : pas de technopôle ni d’entreprise sans source vérifiable. Ces repères ne sont pas des partenaires : ils situent seulement le territoire où nous intervenons.",
-    zone: "L’Eurométropole de Strasbourg regroupe 33 communes et 517 386 habitants. La journée a lieu dans vos locaux, à Strasbourg ou dans une commune voisine de l’Eurométropole, sans bureau sur place. Voir la politique de déplacement pour le cadre. Parmi les communes de l’intercommunalité : Achenheim, Bischheim, Blaesheim, Breuschwickersheim, Eckbolsheim. Le matin : audit (2 à 4 h selon la structuration de l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes.",
+      "Trois organismes publics servent de repères. L’Université de Strasbourg, dont le site la place au cœur de Strasbourg et de l’Alsace, avec ses formations et sa recherche. L’INSA Strasbourg, école publique d’ingénieurs et d’architectes. L’aéroport de Strasbourg, qui complète la liste. Nous n’avons conclu d’accord avec aucun d’eux et ne nommons aucune entreprise ; leurs adresses officielles, relues avant publication, sont reportées en pied de page avec la date de consultation.",
+    zone: "L’Eurométropole de Strasbourg réunit 33 communes et 517 386 habitants, dont Schiltigheim, Illkirch-Graffenstaden, Bischheim, Lingolsheim, Ostwald, Hœnheim, Vendenheim et La Wantzenau. Aucun bureau alsacien : la journée se déroule dans une salle de votre entreprise. Une conversation préalable de 45 minutes, gratuite, tranche le jour, le lieu et le nombre de participants. Ensuite, audit de 2 à 4 h, puis formation de 4 h pour 15 personnes au plus.",
   },
   faqLocale: [
     {
-      q: "Quels métiers dominent à Strasbourg selon l’Urssaf ?",
-      a: "Au 31 décembre 2025 : 1 982 établissements d’activités scientifiques, techniques et administratives, 1 721 de commerce, 1 383 d’enseignement, santé et action sociale (part privée), 1 299 d’hébergement-restauration. Les structures qui soignent, forment ou accompagnent sont donc nombreuses. Les chiffres viennent du jeu de données Urssaf par commune et APE, consultable en ligne par le lien de la fiche.",
+      q: "Que pèsent la santé et l’enseignement privés à Strasbourg ?",
+      a: "Au 31 décembre 2025, l’Urssaf en dénombre 1 383 établissements, qui emploient 24 105 salariés : c’est la plus forte masse salariale des quatre premiers secteurs, devant les activités scientifiques, techniques et administratives (19 698). Ces structures traitent beaucoup de dossiers, de courriers, de plannings et de comptes rendus ; la journée part des vôtres, sans filière imposée ni vocabulaire à apprendre.",
     },
     {
-      q: "Peut-on organiser la journée dans une commune de l’Eurométropole ?",
-      a: "Oui, dans les 33 communes de l’Eurométropole de Strasbourg. Nous n’avons pas de bureau sur place et venons chez vous. Le Diagnostic IA gratuit de 45 minutes sert à choisir la date et l’adresse. Exemples de communes concernées : Schiltigheim, Souffelweyersheim, Vendenheim, Wolfisheim.",
+      q: "Peut-on organiser la journée à Schiltigheim ou à Illkirch-Graffenstaden ?",
+      a: "Oui, partout dans l’Eurométropole : ses 33 communes, de Schiltigheim à Wolfisheim, en passant par Bischheim, Ostwald ou Vendenheim. L’audit puis la formation ont lieu chez vous, faute de bureau strasbourgeois. La conversation préalable, gratuite et de 45 minutes, détermine la date et l’adresse ; la formation de l’après-midi accueille jusqu’à 15 personnes, pas davantage.",
     },
     {
-      q: "Faut-il être dans le numérique pour y trouver sa place ?",
-      a: "Non. À Strasbourg, 394 établissements d’information et de communication existent sur 9 981 établissements employeurs, mais la Journée IA concerne tout service qui traite des dossiers, des courriels ou des devis, quel que soit le secteur. Les liens vers chaque site officiel figurent en bas de page, avec la date de consultation.",
+      q: "Les 394 établissements du numérique sont-ils les seuls concernés ?",
+      a: "Non. L’information et la communication ne représentent que 394 établissements sur 9 981, et 5 996 salariés sur 112 618. Les autres, qu’ils soient dans le commerce, la santé ou l’hébergement-restauration, manipulent aussi des dossiers, des courriels et des devis. La Journée IA se bâtit sur vos documents, pas sur un jargon technique ni sur une pile logicielle imposée.",
     },
   ],
 };

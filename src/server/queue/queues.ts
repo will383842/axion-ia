@@ -2017,16 +2017,22 @@ export async function bootRepeatableJobs(): Promise<void> {
     // le worker sort avant toute lecture base, Redis ou Claude (cf. `runMajArticlesJob`).
     // Le rythme, le quota et le plafond ne bougent pas — c'est le même passage que le cron,
     // simplement plus tôt.
-    await majArticlesQueue.add(
-      "maj-articles-amorcage",
-      { tick },
-      {
-        jobId: `maj-articles-amorcage-${tick.slice(0, 10)}`,
-        attempts: 1,
-        removeOnComplete: { count: 50 },
-        removeOnFail: { count: 100 },
-      },
-    );
+    //
+    // INTERRUPTEUR ÉTEINT : pas d'amorçage. Un passage qui sort en « desactive » consommerait quand
+    // même le jobId du jour (`removeOnComplete`) : allumé plus tard dans la journée, l'amorçage
+    // serait ignoré. Le cron de 10 h 07 reste posé dans tous les cas.
+    if (process.env["MAJ_ARTICLES_ACTIVE"] === "true") {
+      await majArticlesQueue.add(
+        "maj-articles-amorcage",
+        { tick },
+        {
+          jobId: `maj-articles-amorcage-${tick.slice(0, 10)}`,
+          attempts: 1,
+          removeOnComplete: { count: 50 },
+          removeOnFail: { count: 100 },
+        },
+      );
+    }
   }
 
   // ── Chaîne éditoriale C15 — analyse hebdomadaire (lundi 09 h 17 à Paris) ──
