@@ -513,7 +513,7 @@ export async function validerParRendezVous(
             rendezVousPrisAt: prisAt,
             rendezVousAt: tenuAt,
             rendezVousCle: e.rendezVousCle,
-            validationMotif: e.motif?.trim() || null,
+            validationMotif: e.motif?.trim().slice(0, 200) || null,
             validationSource: e.source,
             valideeAt: maintenant,
             valideeParId: e.acteurId,
@@ -597,7 +597,7 @@ export async function ecarterProposition(
   motif: string,
   maintenant: Date = new Date(),
 ): Promise<{ ok: true } | { ok: false; message: string }> {
-  const motifNettoye = motif.trim();
+  const motifNettoye = motif.trim().slice(0, 200);
   if (!motifNettoye)
     return { ok: false, message: "Indiquez le motif de l'écartement (en quelques mots)." };
   let presentationId: string | null = null;

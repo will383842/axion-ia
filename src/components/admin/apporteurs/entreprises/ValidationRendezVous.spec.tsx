@@ -46,6 +46,26 @@ describe("ActionsProposition", () => {
   });
 });
 
+describe("ActionsProposition : « Ce n'est pas lui »", () => {
+  it("demande un motif obligatoire (200 caractères au plus), envoyé avec le formulaire", () => {
+    const { container } = render(
+      <ActionsProposition id="p1" dateTenueConnue aujourdhuiLocal="2026-11-20T10:00" />,
+    );
+    expect(screen.queryByLabelText(/^Motif de l.écartement/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ce n'est pas lui" }));
+    const motif = screen.getByLabelText(/^Motif de l.écartement/) as HTMLTextAreaElement;
+    expect(motif.tagName).toBe("TEXTAREA");
+    expect(motif.name).toBe("motif");
+    expect(motif.required).toBe(true);
+    expect(motif.maxLength).toBe(200);
+    const form = motif.closest("form") as HTMLFormElement;
+    fireEvent.change(motif, { target: { value: "Mauvaise personne" } });
+    expect(new FormData(form).get("motif")).toBe("Mauvaise personne");
+    expect(new FormData(form).get("confirmer")).toBe("oui");
+    expect(container).toBeTruthy();
+  });
+});
+
 describe("SaisirRendezVous", () => {
   const rendre = () =>
     render(
