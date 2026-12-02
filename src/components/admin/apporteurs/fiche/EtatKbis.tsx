@@ -15,6 +15,9 @@ const MOTIF_DE_L_ETAT: Record<EtatPieceKbis, MotifKbis> = {
   conforme: "case_a_cocher",
 };
 
+const MESSAGE_INTROUVABLE =
+  "Introuvable au registre public : un Kbis ne suffit pas, le contrat ne peut pas être contresigné.";
+
 export function EtatKbis({
   raison,
   piece,
@@ -23,6 +26,18 @@ export function EtatKbis({
   raison: string | null | undefined;
   piece: EtatPieceKbis;
 }) {
+  if (raison === "introuvable") {
+    return (
+      <span
+        data-testid="etat-kbis"
+        className="flex flex-col gap-[var(--space-admin-1)] rounded-[var(--radius-admin-md)] bg-[color:var(--color-admin-warning-soft)] px-[var(--space-admin-2)] text-[color:var(--color-admin-warning-fg)]"
+      >
+        <span className="font-semibold">{libelleRaisonRegistre(raison)}</span>
+        <span>{MESSAGE_INTROUVABLE}</span>
+        <span>Vérifier le SIREN, l&apos;activité et le NAF à la main.</span>
+      </span>
+    );
+  }
   const detail =
     piece === "conforme"
       ? "Kbis conforme : cochez la case « vérifié sur le Kbis » au moment de contresigner."

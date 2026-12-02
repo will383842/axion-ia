@@ -177,6 +177,13 @@ describe("passerKbisAuto", () => {
     expect((await passer(T0)).suspendu).toBe(true);
   });
 
+  it("SIREN introuvable au registre → écarté, aucun e-mail (un Kbis ne suffit pas)", async () => {
+    bd.registre = { ok: false, raison: "introuvable" };
+    const b = await passer(T0);
+    expect(b.demandes).toBe(0);
+    expect(bd.logs).toHaveLength(0);
+  });
+
   it("deux passages = UNE seule demande, au bon gabarit, avec repli compatible", async () => {
     const a = await passer(T0);
     const b = await passer(new Date(T0.getTime() + 3_600_000));

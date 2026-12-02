@@ -151,6 +151,8 @@ async function traiterUn(c: Candidat, maintenant: Date): Promise<Issue> {
     return "registre-revenu";
   }
   if (registre.raison === "siren_invalide") return "ecarte";
+  // Un Kbis ne débloque que le registre INDISPONIBLE : pour un SIREN introuvable il ne suffit pas.
+  if (registre.raison !== "indisponible") return "ecarte";
 
   const adresse = decryptPii(c.email);
   if (!adresse) return "ecarte";

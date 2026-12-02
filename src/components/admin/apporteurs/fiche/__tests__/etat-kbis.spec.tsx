@@ -5,7 +5,6 @@ import { EtatKbis } from "../EtatKbis";
 
 describe("EtatKbis : la raison du registre est branchée sur la fiche", () => {
   it.each([
-    ["introuvable", "Registre : numéro introuvable"],
     ["indisponible", "Registre : indisponible, ne répond pas"],
     [undefined, "Registre indisponible ou introuvable"],
   ])("raison %s", (raison, libelle) => {
@@ -14,12 +13,24 @@ describe("EtatKbis : la raison du registre est branchée sur la fiche", () => {
     expect(screen.getByTestId("etat-kbis")).toHaveTextContent("Kbis non reçu");
   });
 
+  it("introuvable : un Kbis ne suffit pas, sans mention de Kbis ni de case", () => {
+    for (const piece of ["aucune", "deposee", "a_retransmettre", "conforme"] as const) {
+      const { unmount } = render(<EtatKbis raison="introuvable" piece={piece} />);
+      const el = screen.getByTestId("etat-kbis");
+      expect(el).toHaveTextContent("Registre : numéro introuvable");
+      expect(el).toHaveTextContent("un Kbis ne suffit pas");
+      expect(el).not.toHaveTextContent("Kbis non reçu");
+      expect(el).not.toHaveTextContent(/case/);
+      unmount();
+    }
+  });
+
   it("l'état de la pièce se lit dans l'encart", () => {
-    const { rerender } = render(<EtatKbis raison="introuvable" piece="deposee" />);
+    const { rerender } = render(<EtatKbis raison="indisponible" piece="deposee" />);
     expect(screen.getByTestId("etat-kbis")).toHaveTextContent("jugez-le");
-    rerender(<EtatKbis raison="introuvable" piece="a_retransmettre" />);
+    rerender(<EtatKbis raison="indisponible" piece="a_retransmettre" />);
     expect(screen.getByTestId("etat-kbis")).toHaveTextContent("à retransmettre");
-    rerender(<EtatKbis raison="introuvable" piece="conforme" />);
+    rerender(<EtatKbis raison="indisponible" piece="conforme" />);
     expect(screen.getByTestId("etat-kbis")).toHaveTextContent("Kbis conforme");
   });
 });
