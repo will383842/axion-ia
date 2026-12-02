@@ -101,20 +101,19 @@ beforeEach(() => {
 });
 
 describe("registre indisponible, aucun Kbis conforme", () => {
-  it.each([
-    ["indisponible", BLOCAGE_KBIS],
-    ["introuvable", "introuvable au registre public"],
-  ])("%s : contresignature impossible", async (raison, attendu) => {
+  it("indisponible : contresignature impossible", async () => {
     h.lireDossier.mockResolvedValue(dossier());
-    h.registre.mockResolvedValue({ ok: false, raison });
-    const apercu = await apercuDecision(ID, "contresigner", null);
-    const applique = await appliquerDecision(ID, "contresigner", null, undefined, {
-      kbisVerifie: true,
+    h.registre.mockResolvedValue({ ok: false, raison: "indisponible" });
+    expect(await apercuDecision(ID, "contresigner", null)).toEqual({
+      ok: false,
+      message: BLOCAGE_KBIS,
     });
-    for (const r of [apercu, applique]) {
-      expect(r).toMatchObject({ ok: false });
-      expect((r as { message: string }).message).toContain(attendu);
-    }
+    expect(
+      await appliquerDecision(ID, "contresigner", null, undefined, { kbisVerifie: true }),
+    ).toEqual({
+      ok: false,
+      message: BLOCAGE_KBIS,
+    });
     expect(h.appUpdateMany).not.toHaveBeenCalled();
     expect(h.envoyer).not.toHaveBeenCalled();
   });
@@ -166,13 +165,38 @@ describe("Kbis conforme, registre toujours muet", () => {
     });
   });
 
-  it("introuvable, Kbis conforme et case cochée : refuse", async () => {
+  it("la trace du Kbis liste les quatre contrôles cochés", async () => {
+    await appliquerDecision(ID, "contresigner", null, undefined, { kbisVerifie: true });
+    const data = h.journal.mock.calls[0]![0].data;
+    expect(data.changes.controles).toEqual([
+      "siren_identique",
+      "en_activite",
+      "kbis_moins_3_mois",
+      "naf",
+    ]);
+  });
+
+  it("registre introuvable + Kbis conforme + case cochée : REFUSÉ (jamais levé par un Kbis)", async () => {
     h.registre.mockResolvedValue({ ok: false, raison: "introuvable" });
+    expect(await apercuDecision(ID, "contresigner", null)).toMatchObject({ ok: false });
     const r = await appliquerDecision(ID, "contresigner", null, undefined, { kbisVerifie: true });
     expect(r).toMatchObject({ ok: false });
-    expect((r as { message: string }).message).toContain("introuvable au registre public");
-    expect(h.envoyer).not.toHaveBeenCalled();
     expect(h.appUpdateMany).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("registre indisponible SANS marqueur + Kbis conforme + case : refusé", async () => {
+    h.lireDossier.mockResolvedValue(dossier({ pieces: [KBIS_CONFORME], declarations: {} }));
+    const r = await appliquerDecision(ID, "contresigner", null, undefined, { kbisVerifie: true });
+    expect(r).toMatchObject({ ok: false });
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("SIREN invalide au contrôle (registre) + Kbis conforme + case : refusé, message propre", async () => {
+    h.registre.mockResolvedValue({ ok: false, raison: "siren_invalide" });
+    const r = await appliquerDecision(ID, "contresigner", null, undefined, { kbisVerifie: true });
+    expect(r).toMatchObject({ ok: false });
+    expect(h.envoyer).not.toHaveBeenCalled();
   });
 });
 
@@ -191,7 +215,10 @@ describe("les refus qui restent, Kbis conforme et case cochée", () => {
   it("SIREN invalide", async () => {
     h.lireDossier.mockResolvedValue(dossier({ pieces: [KBIS_CONFORME], siren: "123456789" }));
     const r = await appliquerDecision(ID, "contresigner", null, undefined, confirme);
-    expect(r.ok).toBe(false);
+    expect(r).toEqual({
+      ok: false,
+      message: expect.stringContaining("SIRET invalide : à compléter"),
+    });
     expect(h.envoyer).not.toHaveBeenCalled();
   });
   it("SIREN d'Axion", async () => {

@@ -101,6 +101,8 @@ export function piecesDeposables(
 interface PieceLue {
   type: TypePiece;
   statut: "deposee" | "conforme" | "a_retransmettre";
+  /** Motif de la demande de retransmission (facultatif : seul « mauvais_nom » est lu ici). */
+  motif?: string | null | undefined;
 }
 
 /**
@@ -134,8 +136,10 @@ export function piecesDemandees(d: {
   registreIndisponible?: boolean | undefined;
 }): TypePiece[] {
   if (d.statut !== "a_verifier") return [];
+  // Comme `preparerDemandePieces` : un RIB « pas au bon nom » ne se redépose pas (le nom du
+  // titulaire se corrige par « À compléter »).
   return piecesARenvoyer({
-    pieces: d.pieces,
+    pieces: d.pieces.filter((p) => !(p.type === "rib" && p.motif === "mauvais_nom")),
     registreIndisponible:
       d.registreIndisponible ?? CLE_REGISTRE_INDISPONIBLE in (d.declarations ?? {}),
   });

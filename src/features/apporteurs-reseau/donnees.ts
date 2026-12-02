@@ -541,11 +541,14 @@ export async function deposerPiece(
         select: { statut: true, prenom: true, nom: true },
       });
       if (a?.statut === "a_verifier") {
-        const nom = [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" ");
+        // Ni nom ni prénom en clair dans le titre de l'alerte : prénom + initiale du nom.
+        const prenom = decryptPii(a.prenom)?.trim() ?? "";
+        const initiale = (decryptPii(a.nom)?.trim() ?? "").charAt(0).toUpperCase();
+        const nom = prenom ? (initiale ? `${prenom} ${initiale}.` : prenom) : "";
         await alerteInterne({
           jobId: `apporteur-piece-redeposee-${pieceId}`,
           code: "apporteur_piece_redeposee",
-          titre: `Pièce redéposée : ${nom || "un apporteur"}`,
+          titre: `Pièce redéposée${nom ? ` : ${nom}` : ""}`,
           message: `${nom || "Un apporteur"} a redéposé : ${LIBELLE_PIECE[type].toLowerCase()}. À juger depuis sa fiche, puis contresigner si le dossier est complet.`,
           cibleType: "ApporteurReseau",
           cibleId: apporteurId,

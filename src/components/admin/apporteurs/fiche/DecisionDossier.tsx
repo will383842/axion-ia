@@ -195,7 +195,10 @@ export function DecisionDossier({
                         onChange={(e) => setKbisVerifie(e.target.checked)}
                         disabled={enCours}
                       />
-                      <span>J&apos;ai vérifié sur le Kbis : SIREN, activité, code NAF</span>
+                      <span>
+                        J&apos;ai vérifié sur le Kbis : SIREN identique au contrat, entreprise en
+                        activité (non radiée), Kbis de moins de 3 mois, code NAF
+                      </span>
                     </label>
                   </div>
                 ) : null}

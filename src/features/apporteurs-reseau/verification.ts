@@ -199,14 +199,20 @@ async function controleRegistre(
 ): Promise<{
   blocage: string | null;
   registre: ResultatRegistre | null;
-  /** Registre muet ou sans la fiche : le seul blocage qu'un Kbis conforme peut lever. */
-  raison?: "indisponible" | "introuvable";
+  /**
+   * Pourquoi le registre bloque. SEUL « indisponible » (registre muet) peut se lever par un Kbis
+   * conforme ; « introuvable » et « siren_invalide » restent bloquants, sans contournement.
+   */
+  raison?: "indisponible" | "introuvable" | "siren_invalide";
 }> {
   const bloque = (blocage: string) => ({ blocage, registre: null });
   if (!siren || !sirenValide(siren))
-    return bloque(
-      "SIREN à vérifier : absent ou invalide. Cliquez d'abord « À compléter » (avec une note qui demande le bon numéro) : l'apporteur le corrige à l'étape 2 de son dossier, puis signe à nouveau.",
-    );
+    return {
+      ...bloque(
+        "SIRET invalide : à compléter. Cliquez d'abord « À compléter » (avec une note qui demande le bon numéro) : l'apporteur le corrige à l'étape 2 de son dossier, puis signe à nouveau.",
+      ),
+      raison: "siren_invalide" as const,
+    };
   if (siren === IDENTITE_LEGALE.siren)
     return bloque(
       "SIREN à vérifier : c'est celui d'Axion-IA. Un contrat d'apporteur ne se contresigne pas avec la Société elle-même : cliquez « À compléter » pour demander le numéro de l'apporteur.",
@@ -220,7 +226,12 @@ async function controleRegistre(
           ? "SIREN à vérifier : le registre public ne répond pas pour l'instant. Réessayez dans quelques minutes."
           : "SIREN à vérifier : introuvable au registre public, le contrat ne peut pas être contresigné. Une micro-entreprise toute neuve peut ne pas encore y être publiée : réessayez dans quelques jours.",
       ),
-      raison: r.raison === "indisponible" ? ("indisponible" as const) : ("introuvable" as const),
+      raison:
+        r.raison === "indisponible"
+          ? ("indisponible" as const)
+          : r.raison === "siren_invalide"
+            ? ("siren_invalide" as const)
+            : ("introuvable" as const),
     };
   }
   if (!r.entreprise.active)
@@ -232,16 +243,32 @@ async function controleRegistre(
   return { blocage: null, registre: r };
 }
 
+/**
+ * Le registre est-il TOUJOURS muet pour ce SIREN ? Seul ce cas fait dépendre la contresignature
+ * d'un Kbis conforme : si le registre répond de nouveau (ou répond « introuvable »), le bouton
+ * reste actif et le serveur tranche. Une panne de lecture compte comme « muet » (on ne lève rien).
+ */
+export async function registreToujoursMuet(
+  siren: string | null,
+  siret: string | null = null,
+): Promise<boolean> {
+  try {
+    return (await controleRegistre(siren, siret)).raison === "indisponible";
+  } catch {
+    return true;
+  }
+}
+
 /** Message de refus quand l'écart de nom n'a pas été confirmé (case non cochée). */
 export const NOM_A_CONFIRMER =
   "Le nom du contrat ne correspond à personne dans le registre : cochez « J'ai vérifié : cette personne a bien le droit d'engager cette entreprise » avant de contresigner.";
 
 /** Message de refus quand le Kbis n'a pas été vérifié à la main (case non cochée). */
 export const KBIS_A_CONFIRMER =
-  "Le registre ne répond pas pour ce SIREN : cochez « J'ai vérifié sur le Kbis : SIREN, activité, code NAF » avant de contresigner.";
+  "Le registre ne répond pas pour ce SIREN : cochez « J'ai vérifié sur le Kbis » (SIREN identique, entreprise en activité, Kbis de moins de 3 mois, code NAF) avant de contresigner.";
 
 const ALERTE_KBIS =
-  "Le registre public ne répond pas pour ce SIREN : l'extrait Kbis reçu fait foi. Vérifiez sur le Kbis le SIREN, l'activité et le code NAF avant de contresigner.";
+  "Le registre public ne répond pas pour ce SIREN : l'extrait Kbis reçu fait foi. Vérifiez sur le Kbis le SIREN, l'activité (non radiée), la date (moins de 3 mois) et le code NAF avant de contresigner.";
 
 /** L'e-mail que la décision fera partir, prêt pour l'aperçu puis l'envoi. */
 export async function preparerDecision(
@@ -273,12 +300,12 @@ export async function preparerDecision(
     const lues = d.pieces.map((p) => ({ type: p.type, statut: p.statut }));
     let alerteKbis: string | undefined;
     if (blocage) {
-      // Seul « indisponible » (registre muet) se lève, par un Kbis conforme ET la case.
-      // Introuvable, cessée, SIREN invalide ou celui d'Axion restent refusés : aucun contrat sans SIREN actif.
-      if (raison !== "indisponible") return { ok: false, message: blocage };
+      // Règle de fer « aucun contrat sans SIREN actif » : SEUL le registre muet (« indisponible »,
+      // avec son marqueur) se lève, par un Kbis conforme ET la case. Introuvable, SIREN invalide,
+      // cessée ou celui d'Axion restent refusés quoi qu'il arrive.
+      if (raison !== "indisponible" || !marqueur) return { ok: false, message: blocage };
       const kbis = blocageKbis({ pieces: lues, registreIndisponible: true });
-      if (marqueur && kbis) return { ok: false, message: kbis };
-      if (kbis) return { ok: false, message: blocage };
+      if (kbis) return { ok: false, message: kbis };
       alerteKbis = ALERTE_KBIS;
     } else if (marqueur && registre?.ok) {
       // Le registre répond enfin : pas de Kbis exigé, mais l'admission non jugée est rejouée.
@@ -554,7 +581,11 @@ export async function appliquerDecision(
             action: "apporteur_reseau.kbis_verifie",
             targetType: "apporteur_reseau",
             targetId: apporteurId,
-            changes: { registre: "muet", controles: ["siren", "activite", "naf"], confirme: true },
+            changes: {
+              registre: "muet",
+              controles: ["siren_identique", "en_activite", "kbis_moins_3_mois", "naf"],
+              confirme: true,
+            },
           },
         });
       } catch (err) {
@@ -718,7 +749,7 @@ const GABARIT_PIECES = "apporteur-pieces-a-renvoyer" as const;
 
 /** Ligne du Kbis demandé quand le registre public n'a pas répondu. */
 export const LIGNE_KBIS_DEMANDE =
-  "Extrait d'immatriculation (Kbis ou extrait RNE) de moins de 3 mois : votre entreprise n'apparaît pas encore dans le registre public.";
+  "Extrait d'immatriculation (Kbis ou extrait RNE) de moins de 3 mois : le registre public n'a pas pu confirmer votre entreprise.";
 
 /**
  * L'e-mail UNIQUE qui redemande ensemble les pièces à retransmettre et, si le registre n'a pas
@@ -744,9 +775,16 @@ export async function preparerDemandePieces(
     };
   // Une pièce déjà redemandée sous un autre motif est lue telle qu'elle est jugée aujourd'hui.
   const utiles = d.pieces.filter((p) => !(p.type === "rib" && p.motif === "mauvais_nom"));
+  // Le marqueur ne suffit plus si le registre répond de nouveau : pas de Kbis à redemander alors.
+  const marqueur = CLE_REGISTRE_INDISPONIBLE in (d.declarations ?? {});
+  const registreOk = marqueur
+    ? await controleRegistre(d.siren, d.siret ?? null)
+        .then((c) => c.registre?.ok === true)
+        .catch(() => false)
+    : false;
   const types = piecesARenvoyer({
     pieces: utiles.map((p) => ({ type: p.type, statut: p.statut })),
-    registreIndisponible: CLE_REGISTRE_INDISPONIBLE in (d.declarations ?? {}),
+    registreIndisponible: marqueur && !registreOk,
   });
   const lignes: string[] = [];
   const cles: string[] = [];
