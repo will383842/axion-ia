@@ -60,12 +60,15 @@ export async function lireAutresOccupants(
     presentationId?: string;
     saufApporteurId?: string;
     perimetre?: Etablissement;
+    /** Seules comptent les déclarations REÇUES strictement avant cette date (art. 3.5, l. 213). */
+    recuesAvant?: Date;
   },
 ): Promise<{ autres: PresentationAutre[]; reservations: Map<string, Reservation> }> {
   const commun = {
     siren: moi.siren,
     ...(moi.presentationId ? { id: { not: moi.presentationId } } : {}),
     ...(moi.saufApporteurId ? { apporteurId: { not: moi.saufApporteurId } } : {}),
+    ...(moi.recuesAvant ? { recueAt: { lt: moi.recuesAvant } } : {}),
   };
   const [actives, terminees20] = await Promise.all([
     db.presentationEntreprise.findMany({
@@ -122,7 +125,7 @@ export async function perimetreOccupeParPresentation(
   db: Db,
   perimetre: { siren: string; siret: string | null; entreprise: boolean },
   maintenant: Date,
-  opts: { saufApporteurId?: string } = {},
+  opts: { saufApporteurId?: string; recuesAvant?: Date } = {},
 ): Promise<boolean> {
   const etab: Etablissement = {
     siret: perimetre.entreprise ? null : perimetre.siret,
@@ -132,6 +135,7 @@ export async function perimetreOccupeParPresentation(
   const { autres, reservations } = await lireAutresOccupants(db, {
     siren: perimetre.siren,
     ...(opts.saufApporteurId ? { saufApporteurId: opts.saufApporteurId } : {}),
+    ...(opts.recuesAvant ? { recuesAvant: opts.recuesAvant } : {}),
     perimetre: etab,
   });
   const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
