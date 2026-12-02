@@ -305,7 +305,14 @@ export async function creerPresentation(
   maintenant: Date = new Date(),
   options: { refuserSiFerme?: boolean } = {},
 ): Promise<
-  | { ok: true; id: string; ville: string | null; etatRegistre: EtatRegistre }
+  | {
+      ok: true;
+      id: string;
+      ville: string | null;
+      etatRegistre: EtatRegistre;
+      /** Entreprise déjà prise en charge par la Société : la déclaration est en file, ou la file est pleine. */
+      attente?: "en_attente" | "file_complete";
+    }
   | { ok: false; message: string; etatRegistre?: EtatRegistre }
 > {
   const siret = s.siret.replace(/\s+/g, "");
@@ -435,8 +442,9 @@ export async function creerPresentation(
       });
       await enregistrerEtablissement(c.id, siret, entiere, tx);
       if (priseEnCharge) {
-        await mettreEnAttente(tx, c.id, recueAt);
-        return c;
+        // « file_complete » (deux déclarations déjà en file) : la déclaration reste écartée, SANS ligne
+        // de file ; l'appelant le sait et ne dit pas « conservée ».
+        return { ...c, attente: await mettreEnAttente(tx, c.id, recueAt) };
       }
       // Réservation de 60 jours à compter de la saisie. L'écriture ne rattrape RIEN (pas même la
       // table absente) : la transaction s'annule et la création échoue, jamais de repli silencieux
@@ -451,7 +459,13 @@ export async function creerPresentation(
   if (cree === "conflit") return { ok: false, message: MESSAGE_CONFLIT_SERIALISATION };
   // Ne lève jamais : la présentation est déjà écrite.
   await enregistrerConstat(cree.id, constat, maintenant);
-  return { ok: true, id: cree.id, ville: constat.ville, etatRegistre: constat.etat };
+  return {
+    ok: true,
+    id: cree.id,
+    ville: constat.ville,
+    etatRegistre: constat.etat,
+    ...("attente" in cree && cree.attente ? { attente: cree.attente } : {}),
+  };
 }
 
 // ── Lecture pour la console ──────────────────────────────────────────────

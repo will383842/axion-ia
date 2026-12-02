@@ -25,7 +25,7 @@ describe("branchement des redirections G9-3 dans src/proxy.ts", () => {
 
   it("un doublon en /en/gallery est redirigé en un seul saut vers la fiche juste", () => {
     const [src, cible] = Object.entries(REDIRECTIONS_DOUBLONS)[0] as [string, string];
-    const frBrut = mapEnToFr(`/en/galerie/${src}`);
+    const frBrut = mapEnToFr(`/en/gallery/${src}`);
     const dest = cheminRedirectionGalerie(frBrut) ?? frBrut;
     expect(dest).toBe(`/fr/galerie/${cible}`);
   });

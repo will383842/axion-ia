@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Chantier « Pages équipe » : à la contresignature, l'apporteur reçoit l'invitation à remplir son
-// questionnaire de collaborateur. Jamais bloquant, jamais en double. Tout le serveur est remplacé.
+// Chantier « Pages équipe », PR 7 : un seul chemin. La contresignature ne crée plus d'invitation au
+// questionnaire ; l'e-mail de contrat signé porte une phrase vers l'espace, drapeau allumé seulement.
 vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => ({
+  drapeau: { v: false },
   envoyer: vi.fn(),
   lireDossier: vi.fn(),
   registre: vi.fn(),
@@ -18,6 +19,11 @@ const h = vi.hoisted(() => ({
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: (...a: unknown[]) => h.registre(...a),
   lireRegistre: (...a: unknown[]) => h.registre(...a),
+}));
+vi.mock("../page-equipe-regles", () => ({
+  get CLAUSE_PAGE_EQUIPE_EN_VIGUEUR() {
+    return h.drapeau.v;
+  },
 }));
 vi.mock("../alerte-telegram", () => ({ alerterContresignature: vi.fn() }));
 vi.mock("../apercu-envoi", () => ({ apercu: vi.fn() }));
@@ -70,6 +76,7 @@ const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.drapeau.v = false;
   vi.stubEnv("AUTH_SECRET", "secret-de-test");
   h.envoyer.mockResolvedValue("envoye");
   h.inviter.mockResolvedValue({ ok: true, inviteId: "i1", remplacees: 0 });
@@ -104,59 +111,26 @@ beforeEach(() => {
   });
 });
 
-describe("contresignature : invitation au questionnaire équipe", () => {
-  it("invite l'apporteur (catégorie apporteur, prénom, e-mail, source contrat_apporteur)", async () => {
-    const r = await appliquerDecision(ID, "contresigner", null);
-    expect(r).toMatchObject({ ok: true });
-    expect(h.inviter).toHaveBeenCalledTimes(1);
-    expect(h.inviter).toHaveBeenCalledWith({
-      categorie: "apporteur",
-      email: "Claire@Exemple.fr",
-      prenom: "Claire",
-      source: "contrat_apporteur",
-    });
-  });
-
-  it("une erreur d'invitation ne casse pas la contresignature", async () => {
-    h.inviter.mockRejectedValue(new Error("boum"));
-    const r = await appliquerDecision(ID, "contresigner", null);
-    expect(r).toMatchObject({ ok: true });
-    expect(h.envoyer).toHaveBeenCalledTimes(1);
-  });
-
-  it("un refus d'envoi (ok: false) ne casse pas non plus la contresignature", async () => {
-    h.inviter.mockResolvedValue({ ok: false, raison: "envoi" });
-    const r = await appliquerDecision(ID, "contresigner", null);
-    expect(r).toMatchObject({ ok: true });
-  });
-
-  it("la vérification des doublons qui échoue ne casse pas la contresignature", async () => {
-    h.inviteFindFirst.mockRejectedValue(new Error("base"));
-    const r = await appliquerDecision(ID, "contresigner", null);
-    expect(r).toMatchObject({ ok: true });
-  });
-
-  it("pas de doublon : une invitation active existe déjà, on n'en envoie pas une seconde", async () => {
-    h.inviteFindFirst.mockResolvedValue({ id: "deja" });
+describe("contresignature : un seul chemin pour la page équipe", () => {
+  it("ne crée aucune invitation au questionnaire pour un apporteur", async () => {
     const r = await appliquerDecision(ID, "contresigner", null);
     expect(r).toMatchObject({ ok: true });
     expect(h.inviter).not.toHaveBeenCalled();
-    expect(h.inviteFindFirst).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          emailHash: "hash:claire@exemple.fr",
-          category: "apporteur",
-          usedAt: null,
-          revokedAt: null,
-        }),
-      }),
-    );
+    expect(h.inviteFindFirst).not.toHaveBeenCalled();
+    expect(h.envoyer).toHaveBeenCalledTimes(1);
   });
 
-  it("aucune invitation quand la contresignature est refusée (SIREN cessé)", async () => {
-    h.registre.mockResolvedValue({ ok: true, entreprise: { siren: "732829320", active: false } });
-    const r = await appliquerDecision(ID, "contresigner", null);
-    expect(r).toMatchObject({ ok: false });
+  it("drapeau éteint : le contenu de l'e-mail reste inchangé (pas de phrase)", async () => {
+    await appliquerDecision(ID, "contresigner", null);
+    const envoi = h.envoyer.mock.calls[0]![0] as { payload: Record<string, unknown> };
+    expect(envoi.payload).not.toHaveProperty("pageEquipeProposee");
+  });
+
+  it("drapeau allumé : la phrase est demandée, toujours sans invitation", async () => {
+    h.drapeau.v = true;
+    await appliquerDecision(ID, "contresigner", null);
+    const envoi = h.envoyer.mock.calls[0]![0] as { payload: Record<string, unknown> };
+    expect(envoi.payload).toMatchObject({ pageEquipeProposee: true });
     expect(h.inviter).not.toHaveBeenCalled();
   });
 });
