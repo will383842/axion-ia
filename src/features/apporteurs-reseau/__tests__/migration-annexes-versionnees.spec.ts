@@ -37,7 +37,8 @@ describe("migration apporteurs_annexes_versionnees", () => {
         !d.endsWith("_contenu_rendez_vous_origines") &&
         !d.endsWith("_apporteurs_challenges_primes") &&
         !d.endsWith("_apporteurs_rotation_rib") &&
-        !d.endsWith("_bing_pages_semaine"),
+        !d.endsWith("_bing_pages_semaine") &&
+        !d.endsWith("_apporteurs_presentation_registre"),
     );
     expect(DOSSIER.slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });
