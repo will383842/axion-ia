@@ -29,11 +29,7 @@ import {
   buildHowToJsonLd,
   buildNewsArticleJsonLd,
 } from "@/lib/seo-content-gen-factories";
-import {
-  AUTEUR_ARTICLE,
-  auteurArticleJsonLd,
-  slugAuteurArticle,
-} from "@/lib/blog/auteur-article";
+import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
 import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 import { BRAND, FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
 import { articlesBlogPourLlms, resumeCourt, sectionBlogLlms } from "../../../src/app/_llms/blog";
