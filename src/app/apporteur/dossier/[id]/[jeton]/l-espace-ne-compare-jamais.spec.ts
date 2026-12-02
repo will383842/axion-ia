@@ -48,7 +48,7 @@ import { ONGLETS, TEXTES_ESPACE } from "./textes-espace";
  * entrer dans les textes, les pages ni les chiffres de l'apporteur.
  */
 export const INTERDITS_ESPACE =
-  /classement|\brang\b|objectif|moyenne|record|bravo|félicitations|performance|progression|il vous reste|plus que|jours restants|dépêchez|quota|vs\b|▲|▼|compar(?:aison|er|ez|atif)|meilleur|devance|Grenoble|Aucun gain garanti/i;
+  /classement|\brang\b|objectif|moyenne|record|bravo|félicitations|performance|progression|il vous reste|plus que|jours restants|dépêchez|quota|vs\b|▲|▼|compar(?:aison|er|ez|atif|é|ée)|meilleur|devance|palmar[èe]s|leader|score|1er|top|Grenoble|Aucun gain garanti/i;
 
 const TEXTES_ESPACE_NORMAL = "Vos commissions versées en novembre";
 
@@ -163,6 +163,9 @@ describe("la garde rougit vraiment", () => {
     "Comparez-vous aux autres",
     "Vous êtes le meilleur",
     "Un classement des apporteurs",
+    "Palmarès des apporteurs",
+    "Vous êtes 1er sur 12",
+    "Vous êtes le leader",
   ])("reconnaît « %s »", (phrase) => {
     expect(phrase).toMatch(INTERDITS_ESPACE);
   });
@@ -176,11 +179,12 @@ describe("la garde rougit vraiment", () => {
       "textes.ts",
       "textes-compte.ts",
       "textes-declaration.ts",
+      "textes-comment.ts",
       "mes-commissions/textes.ts",
     ]) {
       const sansCommentaires = source(chemin).replace(/^\s*\/\/.*$/gm, "");
       expect(sansCommentaires, chemin).not.toMatch(
-        /Grenoble|Aucun gain garanti|compar(?:aison|er|ez|atif)|meilleur|devance|classement/i,
+        /Grenoble|Aucun gain garanti|compar(?:aison|er|ez|atif)|meilleur|devance|classement|palmar[èe]s|leader/i,
       );
     }
   });
@@ -196,5 +200,9 @@ describe("la page de statistiques", () => {
   it("ne rend aucun pourcentage chiffré dans le texte visible", async () => {
     // Les largeurs en `%` vivent dans `style=` : le texte visible, lui, ne porte aucun « N % ».
     expect(texte(await rendre())).not.toMatch(/\d\s?%/);
+  });
+
+  it("ne rend aucun mot interdit dans le texte visible", async () => {
+    expect(texte(await rendre())).not.toMatch(INTERDITS_ESPACE);
   });
 });
