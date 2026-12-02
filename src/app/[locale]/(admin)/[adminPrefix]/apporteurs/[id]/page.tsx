@@ -53,7 +53,10 @@ import {
   lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
-import { CLE_REGISTRE_INDISPONIBLE } from "@/features/apporteurs-reseau/signature-regles";
+import {
+  blocageKbis,
+  CLE_REGISTRE_INDISPONIBLE,
+} from "@/features/apporteurs-reseau/signature-regles";
 import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
 import { VERSION_AVENANT_CIBLE } from "@/features/apporteurs-reseau/avenant/console-texte";
 import { dateEffetAvenant } from "@/features/apporteurs-reseau/regle-attribution";
@@ -234,7 +237,13 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
             <p className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
               Vérifiez chaque pièce, relisez le contrat signé, puis choisissez.
             </p>
-            <DecisionDossier apporteurId={d.id} />
+            <DecisionDossier
+              apporteurId={d.id}
+              blocageContresignature={blocageKbis({
+                pieces: d.pieces,
+                registreIndisponible: CLE_REGISTRE_INDISPONIBLE in d.declarations,
+              })}
+            />
           </AdminCard>
         ) : null}
       </BlocDecision>

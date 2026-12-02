@@ -59,10 +59,21 @@ export function vigilanceDemandee(e: {
   return e.enAttente || e.piecesDeposees > 0 || e.cumulCents >= APPROCHE_VIGILANCE_CENTS;
 }
 
-/** Types de pièces que l'apporteur peut déposer, selon l'état de son dossier. */
-export function piecesDeposables(etat: EtatPage): readonly TypePiece[] {
+/** Pièces qu'une demande de la console peut faire redéposer à l'état « à vérifier ». */
+const TYPES_A_RENVOYER: readonly TypePiece[] = ["identite", "rib", "rc_pro", "immatriculation"];
+
+/**
+ * Types de pièces que l'apporteur peut déposer, selon l'état de son dossier. À l'état
+ * « à vérifier » (rien ne se modifie), seules les pièces DEMANDÉES par la console (calculées
+ * côté serveur par `piecesARenvoyer`) sont déposables.
+ */
+export function piecesDeposables(
+  etat: EtatPage,
+  demandees: readonly TypePiece[] = [],
+): readonly TypePiece[] {
   if (etat === "modifiable") return ["identite", "rib", "rc_pro"];
   if (etat === "signe") return ["vigilance", "immatriculation"];
+  if (etat === "a_verifier") return TYPES_A_RENVOYER.filter((t) => demandees.includes(t));
   return [];
 }
 
@@ -71,6 +82,36 @@ export function piecesDeposables(etat: EtatPage): readonly TypePiece[] {
 interface PieceLue {
   type: TypePiece;
   statut: "deposee" | "conforme" | "a_retransmettre";
+}
+
+/**
+ * Les pièces à redemander à l'apporteur en UN seul e-mail : celles jugées « à retransmettre »
+ * et, si le registre n'a pas répondu à l'admission (marqueur), l'extrait d'immatriculation tant
+ * qu'aucun n'est déposé ou conforme. Ordre stable, sans doublon.
+ */
+export function piecesARenvoyer(e: {
+  pieces: readonly PieceLue[];
+  registreIndisponible: boolean;
+}): TypePiece[] {
+  const demandees = new Set<TypePiece>(
+    e.pieces.filter((p) => p.statut === "a_retransmettre").map((p) => p.type),
+  );
+  if (
+    e.registreIndisponible &&
+    !e.pieces.some((p) => p.type === "immatriculation" && p.statut !== "a_retransmettre")
+  )
+    demandees.add("immatriculation");
+  return TYPES_A_RENVOYER.filter((t) => demandees.has(t));
+}
+
+/** Registre indisponible : pas de contresignature sans extrait Kbis reçu et jugé conforme. */
+export function blocageKbis(e: {
+  pieces: readonly PieceLue[];
+  registreIndisponible: boolean;
+}): string | null {
+  if (!e.registreIndisponible) return null;
+  if (e.pieces.some((p) => p.type === "immatriculation" && p.statut === "conforme")) return null;
+  return "Registre indisponible : contresignature impossible tant que l'extrait Kbis n'est pas reçu et jugé conforme. Cliquez « Demander les pièces ».";
 }
 
 /** Les pièces qui comptent comme déposées : une pièce « à retransmettre » ne compte pas. */
