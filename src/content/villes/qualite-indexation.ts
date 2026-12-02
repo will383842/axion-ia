@@ -66,14 +66,7 @@ export const SEUILS_QUALITE = {
  * automatiquement : c'est une décision humaine, après mesure (S6-10).
  * La ville du siège est suivie à part, via `VILLES_HORS_MAILLAGE` (règle de communication).
  */
-export const VILLES_INDEXEES_SANS_FICHE: ReadonlyArray<string> = [
-  "saint-denis",
-  "annecy",
-  "nimes",
-  "le-mans",
-  "amiens",
-  "orleans",
-];
+export const VILLES_INDEXEES_SANS_FICHE: ReadonlyArray<string> = [];
 
 /**
  * Villes indexées dont la fiche existe mais ne passe pas tous les critères, avec les critères en

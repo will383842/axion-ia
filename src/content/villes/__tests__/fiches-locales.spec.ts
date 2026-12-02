@@ -118,6 +118,19 @@ const HOTES_AUTORISES = new Set([
   "www.institut-agro-montpellier.fr",
   "www.insa-strasbourg.fr",
   "www.insa-rennes.fr",
+  "www.univ-paris8.fr",
+  "iutsd.univ-spn.fr",
+  "www.univ-smb.fr",
+  "www.unimes.fr",
+  "iut-nimes.edu.umontpellier.fr",
+  "esba-nimes.fr",
+  "www.univ-lemans.fr",
+  "ensim.univ-lemans.fr",
+  "esad-talm.fr",
+  "www.u-picardie.fr",
+  "esad-amiens.fr",
+  "hautsdefrance.cci.fr",
+  "www.univ-orleans.fr",
 ]);
 
 const CATEGORIES = new Set([
@@ -180,8 +193,8 @@ function textesEcrits(f: FicheLocale): string[] {
 }
 
 describe("fiches locales : sources et dates", () => {
-  it("couvre trente-trois villes qui existent dans le catalogue", () => {
-    expect(FICHES).toHaveLength(33);
+  it("couvre trente-neuf villes qui existent dans le catalogue", () => {
+    expect(FICHES).toHaveLength(39);
     const slugs = new Set(VILLES_CORE.map((v) => v.slug));
     for (const f of FICHES) expect(slugs.has(f.slug), f.slug).toBe(true);
   });

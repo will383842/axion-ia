@@ -77,6 +77,8 @@ export interface EnrichResult {
   metaDescription: string;
   /** Texte OCR exact visible dans l'image — signal Google Vision 2026. */
   embeddedTextCaption?: string;
+  /** Vrai si la transcription a été vidée car elle contenait une promesse interdite. */
+  embeddedTextRejetee?: boolean;
 }
 
 // ─── Watermark ──────────────────────────────────────────────────────────────

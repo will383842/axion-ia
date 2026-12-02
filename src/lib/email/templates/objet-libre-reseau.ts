@@ -3,8 +3,9 @@
 // Module pur (aucune dépendance React/serveur) : partagé par les gabarits (rendu), les
 // Server Actions (validation) et l'interface. Même esprit que `texte-libre-reseau.ts`.
 //
-// Variables admises : `{prenom}` et `{lien}`, rien d'autre.
-//   · `{prenom}` est remplacé par `remplirModele`.
+// Variables : `{prenom}`, `{entreprise}`, `{date}`, `{motif}`, `{personne}`, `{apporteur}` (selon le
+// gabarit) et `{lien}`, rien d'autre.
+//   · les six premières sont remplacées par `remplirModele`.
 //   · `{lien}` n'est JAMAIS remplacé par une URL ici : l'adresse (avec son jeton) ne vit que
 //     dans le `href` du bouton ; le gabarit place le bouton, ou dit « le bouton ci-dessous ».
 //
@@ -50,24 +51,66 @@ export function objetLibreOuNull(brut: unknown): string | null {
   return objet === "" ? null : objet;
 }
 
+/** Les variables d'un modèle. `{lien}` n'en est pas une : c'est le bouton, jamais une adresse. */
+export const VARIABLES_MODELE = [
+  "prenom",
+  "entreprise",
+  "date",
+  "motif",
+  "personne",
+  "apporteur",
+] as const;
+export type VariableModele = (typeof VARIABLES_MODELE)[number];
+export type ValeursModele = Partial<Record<VariableModele, string>>;
+
+/** Ce que dit l'e-mail quand la valeur manque (les mêmes repli que les textes par défaut). */
+const REPLI: Record<VariableModele, string> = {
+  prenom: "",
+  entreprise: "l'entreprise",
+  date: "",
+  motif: "",
+  personne: "la personne que vous avez rencontrée",
+  apporteur: "Une personne de notre réseau",
+};
+
+const RE_VARIABLE = new RegExp(
+  `([ \\t]+(?:du|chez))?([ \\t]*)\\{(${VARIABLES_MODELE.join("|")})\\}`,
+  "g",
+);
+
 /**
- * Remplace `{prenom}`. Sans prénom, la variable disparaît avec l'espace qui la précède
- * (« Merci {prenom}, » → « Merci, »). Le prénom est inséré tel quel, en UNE passe : une
- * accolade qu'il contiendrait n'est jamais réinterprétée.
+ * Remplace les variables, en UNE seule passe : une valeur n'est jamais réinterprétée (une accolade
+ * qu'elle contiendrait est retirée, donc ni `{prenom}` ni `{lien}` ne peuvent être injectés par une
+ * valeur saisie ailleurs). Une variable dont la valeur n'est pas fournie reste telle quelle.
+ * Valeur vide : le repli du texte par défaut (« l'entreprise »…) ; `{prenom}`, `{date}` et `{motif}`
+ * disparaissent avec l'espace qui les précède (« Merci {prenom}, » → « Merci, »), et « du {date} »
+ * / « chez {entreprise} » disparaissent entiers.
  */
-export function remplirModele(texte: string, { prenom }: { prenom: string }): string {
-  const p = prenom.trim();
-  if (p !== "") return texte.replace(/\{prenom\}/g, () => p);
-  return texte.replace(/[ \t]*\{prenom\}/g, "");
+export function remplirModele(texte: string, valeurs: ValeursModele): string {
+  return texte.replace(RE_VARIABLE, (tout, lien: string | undefined, esp: string, nom: string) => {
+    const brut = valeurs[nom as VariableModele];
+    if (brut === undefined) return tout;
+    const v = brut.replace(/[{}]/g, "").trim();
+    const repli = v === "" ? REPLI[nom as VariableModele] : v;
+    if (v === "" && repli === "") return "";
+    if (v === "" && nom === "entreprise" && lien && lien.trim() === "chez") return "";
+    return `${lien ?? ""}${esp}${repli}`;
+  });
 }
 
-const VARIABLES_ADMISES: ReadonlySet<string> = new Set(["{prenom}", "{lien}"]);
+const VARIABLES_PAR_DEFAUT: readonly string[] = ["{prenom}", "{lien}"];
 
-/** Les accolades non admises (`{prénom}`, `{nom}`…), dans l'ordre, sans doublon. */
-export function variablesInconnues(texte: string): string[] {
+/**
+ * Les accolades non admises (`{prénom}`, `{nom}`…), dans l'ordre, sans doublon. `admises` : les
+ * variables du gabarit (par défaut `{prenom}` et `{lien}`).
+ */
+export function variablesInconnues(
+  texte: string,
+  admises: readonly string[] = VARIABLES_PAR_DEFAUT,
+): string[] {
   const vues: string[] = [];
   for (const m of texte.match(/\{[^{}\n]*\}/g) ?? []) {
-    if (!VARIABLES_ADMISES.has(m) && !vues.includes(m)) vues.push(m);
+    if (!admises.includes(m) && !vues.includes(m)) vues.push(m);
   }
   return vues;
 }
