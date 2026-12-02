@@ -156,4 +156,4 @@ jobs:
             appliquer) ARGS="$DOC /tmp/piece-annexe.pdf --appliquer" ;;
           esac
           ssh -o BatchMode=yes root@178.105.55.15 \
-            "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/apporteurs/deposer-document-joint.ts $ARGS; rm -f /tmp/piece-annexe.pdf'" 2>&1 | tee run.log
+            "docker exec '$WORKER' sh -c 'cd /app && node_modules/.bin/tsx scripts/apporteurs/deposer-document-joint.ts $ARGS; rc=\$?; rm -f /tmp/piece-annexe.pdf; exit \$rc'" 2>&1 | tee run.log
