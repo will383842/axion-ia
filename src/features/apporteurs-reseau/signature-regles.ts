@@ -164,26 +164,6 @@ export function libelleRaisonRegistre(raison: string | null | undefined): string
   return "Registre indisponible ou introuvable";
 }
 
-/**
- * Raison du registre muet, posée à côté du marqueur : « indisponible » (panne, 429) ou
- * « introuvable » (le registre répond mais ne connaît pas ce numéro). Ne sert qu'au libellé.
- */
-export const CLE_REGISTRE_RAISON = "_registre_raison";
-
-export type RaisonRegistre = "indisponible" | "introuvable";
-
-/** Le Kbis est-il exigé ? Oui tant que le marqueur « registre muet » est posé. */
-export function kbisExige(declarations: Readonly<Record<string, unknown>> | null | undefined) {
-  return Boolean(declarations?.[CLE_REGISTRE_INDISPONIBLE]);
-}
-
-/** Libellé de la raison du registre muet ; absente ou inconnue : le cas général. */
-export function libelleRaisonRegistre(raison: string | null | undefined): string {
-  if (raison === "introuvable") return "Registre : numéro introuvable";
-  if (raison === "indisponible") return "Registre : indisponible, ne répond pas";
-  return "Registre indisponible ou introuvable";
-}
-
 // ── Cases ────────────────────────────────────────────────────────────────
 
 export const CLES_DECLARATIONS: readonly string[] = DECLARATIONS.map((d) => d.cle);
