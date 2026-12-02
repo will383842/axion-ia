@@ -140,6 +140,29 @@ describe("G9-6 — nœud sujet", () => {
   });
 });
 
+describe("G9-6 — cas limites", () => {
+  it("subjectOfType Article : nœud sujet de type Article", async () => {
+    surcharge = { subjectOfType: "Article", subjectOfUrl: "https://axion-ia.com/fr/blog/x" };
+    const sujet = graphe(await rendre()).find(
+      (n) => n["@id"] === "https://axion-ia.com/fr/galerie/audit-ia-pme#subject",
+    );
+    expect(sujet).toEqual({
+      "@id": "https://axion-ia.com/fr/galerie/audit-ia-pme#subject",
+      "@type": "Article",
+      url: "https://axion-ia.com/fr/blog/x",
+    });
+  });
+
+  it("module absent : fil d'Ariane à 3 niveaux, jamais ?module=null", async () => {
+    surcharge = { module: null };
+    const html = await rendre();
+    const fil = graphe(html).find((n) => n["@type"] === "BreadcrumbList");
+    const noms = (fil?.itemListElement as Array<{ name: string }>).map((i) => i.name);
+    expect(noms).toEqual(["Accueil", "Banque d'images", "Audit IA pour PME"]);
+    expect(html).not.toContain("module=null");
+  });
+});
+
 describe("G9-6 — fil d'Ariane", () => {
   it("le JSON-LD a 4 niveaux identiques aux libellés visibles, titre nettoyé", async () => {
     const html = await rendre();
@@ -172,8 +195,11 @@ describe("G9-6 — signature et mention de droits", () => {
     expect((image?.copyrightHolder as Record<string, unknown>).name).toBe("Axion IA SAS");
     const creator = image?.creator as Record<string, unknown>;
     expect(creator["@type"]).toBe("Organization");
+    const org = graphe(await rendre()).find((n) => n["@type"] === "Organization");
+    expect(creator["@id"]).toBe(org?.["@id"]);
     expect(creator["@id"]).toBe("https://axion-ia.com/#organization");
-    expect(creator.name).toBe("Axion IA SAS");
+    expect(creator.name).toBeUndefined();
+    expect(org?.name).not.toBe("Axion IA SAS");
     expect(image?.acquireLicensePage).toBe("https://axion-ia.com/fr/galerie/audit-ia-pme");
     expect(image?.license).toBeTruthy();
   });

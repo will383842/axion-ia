@@ -233,6 +233,14 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
     pageUrl: args.pageUrl,
   });
 
+  // Un @id = un seul sens : le nœud Organization du graphe porte le nom ;
+  // le créateur n'en est ici que la référence (pas de `name` concurrent).
+  const creator = (imageObject as Record<string, unknown>).creator as
+    Record<string, unknown> | undefined;
+  if (creator && creator["@id"] === ORG_ID) {
+    (imageObject as Record<string, unknown>).creator = { "@id": ORG_ID };
+  }
+
   const nodes: SchemaOrgNode[] = [
     buildOrganization({
       ...(args.wikidataQid ? { wikidataQid: args.wikidataQid } : {}),

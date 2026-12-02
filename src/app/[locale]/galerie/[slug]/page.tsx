@@ -304,7 +304,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     : [];
   const creditHolder = resolveCreditHolder(image.copyrightHolder);
   const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
-  const attribution = `© ${copyrightYear} ${creditHolder} — « ${tr.title} ». Licence CC BY 4.0. Source : ${pageUrl}`;
+  const attribution = `© ${copyrightYear} ${creditHolder} — « ${pageTitle} ». Licence CC BY 4.0. Source : ${pageUrl}`;
 
   // G2 (D1) — FAQ courte (licence, citation). La liste est
   // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
