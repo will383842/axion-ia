@@ -71,12 +71,20 @@ const cleEssais = (id: string) => `${PREFIXE}:essais:${id}`;
 const cleFait = (id: string) => `${PREFIXE}:fait:${id}`;
 
 export function dependancesFileMaj(maintenant: Date): DependancesFileMaj {
-  let porteur: Promise<JobPorteur> | undefined;
-  const obtenirPorteur = (): Promise<JobPorteur> =>
-    (porteur ??= creerJobPorteur({
-      origine: "equipe_maj",
-      plafondJobUsd: PLAFOND_PORTEUR_MAJ_USD,
-    }));
+  // Un porteur DISTINCT par article : le plafond de 3 $ est cumulé par `jobId`, donc un porteur
+  // partagé entre les articles d'un même passage ferait refuser les suivants (« plafond_job »).
+  const porteurs = new Map<string, Promise<JobPorteur>>();
+  const obtenirPorteur = (articleId: string): Promise<JobPorteur> => {
+    let porteur = porteurs.get(articleId);
+    if (!porteur) {
+      porteur = creerJobPorteur({
+        origine: "equipe_maj",
+        plafondJobUsd: PLAFOND_PORTEUR_MAJ_USD,
+      });
+      porteurs.set(articleId, porteur);
+    }
+    return porteur;
+  };
 
   return {
     reserverQuota: async () => {
@@ -123,7 +131,7 @@ export function dependancesFileMaj(maintenant: Date): DependancesFileMaj {
       await redis.incr(cleEssais(articleId));
     },
     reecrire: async ({ article, intention }) => {
-      const { jobId, contentType } = await obtenirPorteur();
+      const { jobId, contentType } = await obtenirPorteur(article.id);
       const rep = await genererTexteBlogClaude(
         {
           jobId,
@@ -151,7 +159,7 @@ export function dependancesFileMaj(maintenant: Date): DependancesFileMaj {
         html,
         contentType: TYPE_ARTICLE_BLOG,
         maintenant,
-        obtenirPorteur,
+        obtenirPorteur: () => obtenirPorteur(article.id),
         prefixeCle: PREFIXE,
       }),
     marquerFait: async (articleId) => {
