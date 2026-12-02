@@ -34,14 +34,18 @@ vi.mock("@/lib/prisma", () => ({
     priseEnChargeSociete: {
       findMany: vi.fn(
         async (a?: {
-          where?: { enregistreeAt?: { gte: Date }; OR?: Array<{ siret: string | null }> };
+          where?: { enregistreeAt?: { gte: Date }; OR?: Array<{ siret?: string | null }> };
         }) =>
           m.prises.filter(
             (l) =>
               (!a?.where?.enregistreeAt ||
                 (l.enregistreeAt as Date).getTime() >= a.where.enregistreeAt.gte.getTime()) &&
               // Même filtre SIRET que la requête réelle : `siret` du rang OU `null` (tout le SIREN).
-              (!a?.where?.OR || a.where.OR.some((c) => c.siret === l.siret)),
+              // Le filtre d'échéance de `lirePrisesEnChargeVivantes` (#2699) est aussi un `OR`, sur
+              // `echueAt` : seul un `OR` portant `siret` est le filtre de rang.
+              (!a?.where?.OR ||
+                !a.where.OR.some((c) => "siret" in c) ||
+                a.where.OR.some((c) => c.siret === l.siret)),
           ),
       ),
     },
