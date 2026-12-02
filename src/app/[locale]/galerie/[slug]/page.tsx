@@ -289,7 +289,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     : [];
   const attribution = `© ${resolveCopyrightHolder(image.copyrightHolder)} — « ${tr.title} ». Licence CC BY 4.0. Source : ${pageUrl}`;
 
-  // G2 (D1) — FAQ courte (licence, citation, génération IA). La liste est
+  // G2 (D1) — FAQ courte (licence, citation). La liste est
   // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
   // chaînes, mot pour mot.
   const licenseLabel = image.licenseType ?? "CC BY 4.0";
@@ -456,7 +456,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             </section>
           )}
 
-          {/* D1 (G2) — FAQ courte : licence, citation, génération IA. Le texte
+          {/* D1 (G2) — FAQ courte : licence, citation. Le texte
               affiché est la source exacte du nœud `FAQPage` du JSON-LD. */}
           <section>
             <h2 className="mb-2 text-lg font-semibold text-gray-900">

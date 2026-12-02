@@ -28,12 +28,9 @@ import {
 import { ImageCountryDetectorService } from "./image-country-detector.service";
 import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { isPleonasm } from "../utils/pleonasm";
-
-/** Mentions interdites du procédé de création (règle de fer de Will). */
-const FORBIDDEN_PRODUCTION_MENTION =
-  /générée?\s+par\s+(l')?IA|AI[- ]generated|généré par IA|Midjourney|DALL|Stable Diffusion|gpt-image/i;
 import { ensureAsciiSlug } from "../utils/slug";
 import type { EnrichInput, EnrichResult } from "../types";
+import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 const detector = new ImageCountryDetectorService();
@@ -91,7 +88,6 @@ export class ImageSeoEnrichmentService {
             {
               type: "text",
               text: buildUserPrompt(
-                { sourceType: image.sourceType, aiModel: image.aiModel },
                 existing
                   ? {
                       alt: existing.alt,
@@ -241,6 +237,7 @@ export class ImageSeoEnrichmentService {
       ["metaTitle", r.metaTitle],
       ["metaDescription", r.metaDescription],
       ["embedTitle", r.embedTitle],
+      ["embeddedTextCaption", r.embeddedTextCaption ?? ""],
     ];
     for (const [nom, valeur] of champs) {
       if (FORBIDDEN_PRODUCTION_MENTION.test(valeur)) {
@@ -269,22 +266,18 @@ export class ImageSeoEnrichmentService {
 }
 
 function buildUserPrompt(
-  image: { sourceType: string; aiModel: string | null },
   existing:
     | { alt: string; caption: string | null; description: string | null; keywordsPrimary: unknown }
     | undefined,
   input: EnrichInput,
 ): string {
-  const aiNote = "";
-
   if (input.mode === "regenerate" || !existing) {
-    return `Mode : ${input.mode}\nLangue cible : ${input.lang}${aiNote}\n\nAnalyse l'image et produis toutes les métadonnées optimisées.`;
+    return `Mode : ${input.mode}\nLangue cible : ${input.lang}\n\nAnalyse l'image et produis toutes les métadonnées optimisées.`;
   }
 
   return [
     `Mode : ${input.mode} (améliorer si qualité < seuil, sinon conserver)`,
     `Langue cible : ${input.lang}`,
-    aiNote,
     ``,
     `Champs actuels :`,
     `- alt: "${existing.alt}"`,
