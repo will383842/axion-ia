@@ -19,8 +19,7 @@
  * Edge-safe : littéral pur, aucun import.
  */
 
-export type MotifMasquage =
-  "promesse-garantie" | "marque-tiers" | "image-coupee" | "fausse-equipe";
+export type MotifMasquage = "promesse-garantie" | "marque-tiers" | "image-coupee" | "fausse-equipe";
 
 export interface ImageMasquee {
   slug: string;
@@ -96,12 +95,14 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
   {
     slug: `${A}cas-concret-contenu-1-idee-5-posts-carre`,
     motif: "marque-tiers",
-    detail: "Logos LinkedIn, X, Facebook, Instagram, TikTok (marques de tiers) ; « 73 % des décideurs… » sans source",
+    detail:
+      "Logos LinkedIn, X, Facebook, Instagram, TikTok (marques de tiers) ; « 73 % des décideurs… » sans source",
   },
   {
     slug: `${A}cas-concret-reporting-performance-hebdomadaire-automatique-carre`,
     motif: "marque-tiers",
-    detail: "Ancien slug de contenu-1-idee-5-posts (renommage G9-3) — logos de réseaux sociaux (marques de tiers)",
+    detail:
+      "Ancien slug de contenu-1-idee-5-posts (renommage G9-3) — logos de réseaux sociaux (marques de tiers)",
   },
   {
     slug: `${A}cas-concret-chatbot-service-client-24h-carre`,
@@ -111,7 +112,8 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
   {
     slug: `${A}cas-concret-approvisionnements-fournisseurs-ia-zero-rupture-carre`,
     motif: "marque-tiers",
-    detail: "Ancien slug de chatbot-service-client-24h (renommage G9-3) — logo Telegram (marque de tiers)",
+    detail:
+      "Ancien slug de chatbot-service-client-24h (renommage G9-3) — logo Telegram (marque de tiers)",
   },
 
   // — Marque ou couverture d'un tiers —

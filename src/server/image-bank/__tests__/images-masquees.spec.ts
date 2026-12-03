@@ -16,12 +16,7 @@ import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 
 const LONG = "x".repeat(100);
 const HORS_VILLE = { module: null, targetCity: null, geoPlacename: null };
-const MOTIFS = [
-  "promesse-garantie",
-  "marque-tiers",
-  "image-coupee",
-  "fausse-equipe",
-];
+const MOTIFS = ["promesse-garantie", "marque-tiers", "image-coupee", "fausse-equipe"];
 
 describe("liste des images masquées", () => {
   it("chaque entrée porte un motif connu et un détail, sans doublon", () => {
