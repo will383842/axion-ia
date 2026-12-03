@@ -15,17 +15,16 @@
 //   · Le rapport ne contient que des nombres ; rien de personnel n'est journalisé.
 // Idempotent : une ligne rattachée sort de la sélection. Aucune dépendance Next (worker + script).
 
-import type { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
-import { estRendezVousApporteur } from "@/server/calendly/appel-apporteur";
+import { SEULS_APPELS_APPORTEUR, estRendezVousApporteur } from "@/server/calendly/appel-apporteur";
 import {
   rattacherEchange,
   type AdaptateurRattachement,
 } from "@/server/calendly/rattachement-echange";
 import {
   ADAPTATEUR_APPORTEUR,
-  chargerFichesPourNoms,
+  chargerFichesPourNomsAvecPlafond,
   fichesAuNomDans,
   type FichePourNom,
 } from "@/server/calendly/rattachement-apporteur";
@@ -42,14 +41,11 @@ export interface BilanRattrapageRendezVous {
   dejaRattaches: number;
   /** Aucune fiche, ou adresse non confirmée par Calendly. */
   sansFiche: number;
-  /** Plusieurs fiches au même nom, sans adresse commune : laissés à un humain. */
+  /** Plusieurs fiches au même nom, sans adresse commune (ou lecture des fiches plafonnée) : laissés à un humain. */
   ambigus: number;
+  /** Exceptions (clé d'empreinte absente, panne de base) : distinct de « sans fiche ». */
+  erreurs: number;
 }
-
-const FILTRE_TYPE_APPORTEUR: Prisma.CalendlyEventWhereInput[] = [
-  { typeRendezVous: "apporteur" },
-  { eventTypeName: { contains: "pporteur", mode: "insensitive" } },
-];
 
 export async function rattraperRendezVousApporteurs(
   options: { essai?: boolean; lot?: number } = {},
@@ -62,29 +58,58 @@ export async function rattraperRendezVousApporteurs(
     dejaRattaches: 0,
     sansFiche: 0,
     ambigus: 0,
+    erreurs: 0,
   };
 
-  bilan.dejaRattaches += await prisma.calendlyEvent.count({
-    where: {
-      OR: FILTRE_TYPE_APPORTEUR,
-      AND: [
-        { OR: [{ linkedSubmissionId: { not: null } }, { linkedJobApplicationId: { not: null } }] },
-      ],
-    },
-  });
+  // Déjà rattachés en base : même tri en mémoire que les lignes examinées.
+  let curseurLies: string | undefined;
+  for (;;) {
+    const liees = await prisma.calendlyEvent.findMany({
+      where: {
+        ...SEULS_APPELS_APPORTEUR,
+        AND: [
+          {
+            OR: [{ linkedSubmissionId: { not: null } }, { linkedJobApplicationId: { not: null } }],
+          },
+        ],
+        ...(curseurLies ? { id: { gt: curseurLies } } : {}),
+      },
+      orderBy: { id: "asc" },
+      take: lot,
+      select: { id: true, eventTypeName: true, typeRendezVous: true },
+    });
+    if (liees.length === 0) break;
+    curseurLies = liees[liees.length - 1]!.id;
+    bilan.dejaRattaches += liees.filter((l) => estRendezVousApporteur(l)).length;
+    if (liees.length < lot) break;
+  }
 
   let fiches: FichePourNom[] | null = null;
+  let plafondAtteint = false;
+  const chargerFiches = async (): Promise<FichePourNom[]> => {
+    if (!fiches) {
+      const lu = await chargerFichesPourNomsAvecPlafond();
+      fiches = lu.fiches;
+      plafondAtteint = lu.plafondAtteint;
+    }
+    return fiches;
+  };
   const adaptateur: AdaptateurRattachement = {
     ...ADAPTATEUR_APPORTEUR,
-    // Les fiches sont lues UNE fois pour tout le passage (et non à chaque ligne).
-    fichesParNom: async (nom) => fichesAuNomDans((fiches ??= await chargerFichesPourNoms()), nom),
+    // Les fiches sont lues UNE fois pour tout le passage. Liste tronquée (plafond) : le nom
+    // ne peut pas prouver l'unicité, donc aucun rattachement par nom.
+    fichesParNom: async (nom) => {
+      const liste = await chargerFiches();
+      return plafondAtteint ? [] : fichesAuNomDans(liste, nom);
+    },
   };
 
   let curseur: string | undefined;
   for (;;) {
     const lignes = await prisma.calendlyEvent.findMany({
       where: {
-        OR: FILTRE_TYPE_APPORTEUR,
+        ...SEULS_APPELS_APPORTEUR,
+        ...(curseur ? { id: { gt: curseur } } : {}),
         linkedSubmissionId: null,
         linkedJobApplicationId: null,
         inviteeEmail: { not: null },
@@ -92,7 +117,6 @@ export async function rattraperRendezVousApporteurs(
       },
       orderBy: { id: "asc" },
       take: lot,
-      ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
       select: {
         id: true,
         eventTypeName: true,
@@ -130,13 +154,13 @@ export async function rattraperRendezVousApporteurs(
         if (r.rattache) bilan.rattaches += 1;
         else if (r.motif === "rattache_entre_temps") bilan.dejaRattaches += 1;
         else if (r.motif === "aucune_fiche") {
-          const aNom = fichesAuNomDans((fiches ??= await chargerFichesPourNoms()), nom);
-          if (aNom.length > 1) bilan.ambigus += 1;
+          const liste = await chargerFiches();
+          if (plafondAtteint || fichesAuNomDans(liste, nom).length > 1) bilan.ambigus += 1;
           else bilan.sansFiche += 1;
         } else bilan.sansFiche += 1;
       } catch {
         // Une ligne en échec (clé d'empreinte, base) ne bloque pas les autres ; rien de personnel journalisé.
-        bilan.sansFiche += 1;
+        bilan.erreurs += 1;
       }
     }
     if (lignes.length < lot) break;

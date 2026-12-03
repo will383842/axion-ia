@@ -29,7 +29,6 @@ import { enrichCalendlyEvent } from "./enrich";
 import type { OptionsNotifier } from "@/server/notifications/mode-envoi";
 import { rattraperFichesRendezVousApporteur } from "./fiche-rendez-vous-apporteur";
 import { isCalendlyApiConfigured } from "./api";
-import { rattraperRendezVousApporteurs } from "@/features/apporteurs-reseau/rattrapage-rendez-vous";
 
 /**
  * Nombre maximum de réservations revues par passage.
@@ -167,22 +166,6 @@ export async function refreshUpcomingCalendlyEvents(
     // Sans donnée personnelle : seul le message de l'erreur.
     console.error(
       "[calendly-refresh] rattrapage des fiches apporteur en échec :",
-      e instanceof Error ? e.message : String(e),
-    );
-  }
-
-  // Rattrapage des rendez-vous apporteur restés rattachés à rien (décision de Will, 03/12/2026) :
-  // seulement rattacher à une fiche EXISTANTE, jamais d'écrasement, aucun e-mail. Nombres seulement.
-  try {
-    const b = await rattraperRendezVousApporteurs();
-    if (b.rattaches > 0 || b.ambigus > 0) {
-      console.warn(
-        `[calendly-refresh] rattrapage rendez-vous apporteur : ${b.rattaches} rattaché(s), ${b.ambigus} ambigu(s), ${b.sansFiche} sans fiche`,
-      );
-    }
-  } catch (e) {
-    console.error(
-      "[calendly-refresh] rattrapage des rendez-vous apporteur en échec :",
       e instanceof Error ? e.message : String(e),
     );
   }

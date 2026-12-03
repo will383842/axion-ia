@@ -111,6 +111,7 @@ describe("⛔ inventaire des gardes hors clients", () => {
 
   it("SEULS_APPELS_APPORTEUR ne sert qu'aux passages apporteur des rappels", () => {
     expect(porteurs(/\bSEULS_APPELS_APPORTEUR(_PAR_NOM)?\b/)).toEqual([
+      "src/features/apporteurs-reseau/rattrapage-rendez-vous.ts",
       "src/server/calendly/rappels-appel.ts",
     ]);
   });
