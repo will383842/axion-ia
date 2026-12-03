@@ -16,7 +16,13 @@ import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 
 const LONG = "x".repeat(100);
 const HORS_VILLE = { module: null, targetCity: null, geoPlacename: null };
-const MOTIFS = ["promesse-garantie", "chiffres-sans-source", "marque-tiers", "image-coupee"];
+const MOTIFS = [
+  "promesse-garantie",
+  "chiffres-sans-source",
+  "marque-tiers",
+  "image-coupee",
+  "fausse-equipe",
+];
 
 describe("liste des images masquées", () => {
   it("chaque entrée porte un motif connu et un détail, sans doublon", () => {
@@ -100,5 +106,67 @@ describe("images-fr.xml", () => {
     const xml = await (await GET()).text();
     expect(xml).not.toContain(`/galerie/${IMAGES_MASQUEES[0]!.slug}`);
     expect(xml).toContain("/galerie/image-saine");
+  });
+});
+
+describe("G9-11 : 38 images ajoutées (BILAN-235, §4.1)", () => {
+  const AJOUTEES = [
+    "axion-ia-analyse-contrat-clauses-risque-68-pages-2-minutes-ia-banniere",
+    "axion-ia-audit-ia-votre-avance-concurrents-benchmark-carre",
+    "axion-ia-cas-concret-classement-automatique-documents-carre",
+    "axion-ia-cas-concret-veille-concurrentielle-digest-quotidien-alertes-marche-carre",
+    "axion-ia-crm-scoring-contacts-action-automatique-bon-moment-banniere",
+    "axion-ia-dirigeant-1to1-15h-liberees-35-efficacite-25-productivite-infographie",
+    "axion-ia-dispatch-interventions-carte-technicien-bon-endroit-ia-banniere",
+    "axion-ia-equipe-ia-service-humain-12-personnes-photo-groupe",
+    "axion-ia-formation-ia-benefices-premier-jour-formateur-photo-carre",
+    "axion-ia-generation-contenu-6-formats-4-minutes-brief-ia-infographie",
+    "axion-ia-gestion-factures-comptabilite-capture-extraction-validation-ia-banniere",
+    "axion-ia-graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz",
+    "axion-ia-graphique-ia-imperatif-performance-fosse-concurrentiel-dataviz",
+    "axion-ia-hero-ville-lille-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-lyon-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-marseille-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-montpellier-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-nantes-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-nice-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-paris-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-reims-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-rennes-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-romans-sur-isere-consultant-ia-pme",
+    "axion-ia-hero-ville-saint-etienne-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-saint-marcellin-consultant-ia-pme",
+    "axion-ia-hero-ville-strasbourg-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-toulon-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-villeurbanne-consultant-ia-formation-pme",
+    "axion-ia-marches-publics-score-opportunites-dossier-prepare-ia-banniere",
+    "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
+    "axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere",
+    "axion-ia-photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans",
+    "axion-ia-pipeline-lead-ia-zero-intervention-humaine-7-etapes-banniere",
+    "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
+    "axion-ia-tableau-bord-boucherie-zero-invendu-zero-rupture-zero-calcul-carre",
+    "axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere",
+    "axion-ia-veille-concurrentielle-847-sources-12-signaux-ia-banniere",
+    "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere",
+  ];
+  const EXCLUES = [
+    "axion-ia-audit-ia-une-journee-mois-gagnes-switch-on-carre",
+    "axion-ia-cas-concret-tresorerie-previsionnelle-automatique-carre",
+    "axion-ia-dirigeant-1to1-moins-stress-clarte-performance-photo-banniere",
+    "axion-ia-dirigeant-1to1-reprendre-controle-journee-avant-apres-photo-banniere",
+    "axion-ia-flux-facturation-ia-zero-saisie-manuelle-infographie",
+    "axion-ia-relance-clients-zero-manuel-100-pourcent-automatique-carre",
+    // chiffres-sans-source seul : décision laissée au propriétaire
+    "axion-ia-5-heures-saisie-supprimees-gain-temps-entreprise-ia-banniere",
+  ];
+
+  it("38 slugs distincts, tous masqués, aucun motif hors liste", () => {
+    expect(new Set(AJOUTEES).size).toBe(38);
+    for (const s of AJOUTEES) expect(imageEstMasquee(s), s).toBe(true);
+  });
+
+  it("les cas douteux, modérés et « chiffres seuls » ne sont pas masqués", () => {
+    for (const s of EXCLUES) expect(imageEstMasquee(s), s).toBe(false);
   });
 });
