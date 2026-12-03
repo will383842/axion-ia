@@ -36,7 +36,7 @@ import { deposerPiece } from "./donnees";
 import { MESSAGES_DEPOT, TAILLE_MAX_PIECE_MOBILE } from "@/server/pieces/depot-controle";
 import { ajouterMois, VIGILANCE_VALIDITE_MOIS } from "./regles";
 import { apercu, type ApercuRendu } from "./apercu-envoi";
-import { peutEngager } from "@/server/auth/habilitations";
+import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 
 import { refusRattachement, type IdentiteParrainage } from "./parrainage";
 import { chiffresTelephone } from "./telephone";
@@ -73,7 +73,15 @@ function rafraichir(apporteurId?: string): void {
   if (apporteurId) revalidatePath(`/[locale]/[adminPrefix]/apporteurs/${apporteurId}`, "page");
 }
 
-const TYPES_DEPOT_ADMIN = ["identite", "rib", "rc_pro", "vigilance", "immatriculation", "autre"];
+const TYPES_DEPOT_ADMIN = [
+  "identite",
+  "rib",
+  "rc_pro",
+  "vigilance",
+  "immatriculation",
+  "autre",
+  "photo",
+];
 
 function texteChamp(fd: FormData, nom: string, max: number): string {
   const v = fd.get(nom);
@@ -103,6 +111,13 @@ export async function deposerPieceAdminAction(fd: FormData): Promise<Retour> {
   const type = texteChamp(fd, "type", 30);
   if (!UUID.test(apporteurId)) return { ok: false, message: "Dossier inconnu." };
   if (!TYPES_DEPOT_ADMIN.includes(type)) return { ok: false, message: "Type de pièce inconnu." };
+  // La photo suit le droit de VOIR les données personnelles de la fiche (celui de la page), pas
+  // seulement celui d'engager : on ne dépose pas ce qu'on n'a pas le droit de voir.
+  if (
+    type === "photo" &&
+    !peutOuvrirDossierApporteur((session?.user as { role?: string } | undefined)?.role)
+  )
+    return { ok: false, message: "Réservé aux administrateurs." };
   const fiche = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
     select: { id: true },
