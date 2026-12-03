@@ -223,10 +223,10 @@ export const FICHE_COLOMBES: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Au 31 décembre 2025, l’Urssaf dénombrait à Colombes 1 848 établissements employeurs privés, pour 23 094 salariés. Les services scientifiques, techniques et administratifs arrivent premiers par le nombre d’établissements (373), devant le commerce (276) et la construction (210). Le commerce emploie pourtant davantage : 3 677 salariés contre 2 764. Autre contraste : la fabrication de matériels de transport ne compte que 3 établissements, mais 3 243 salariés. L’information et la communication réunit 205 établissements et 2 700 salariés.",
+      "Au 31 décembre 2025, l’Urssaf dénombrait à Colombes 1 848 établissements employeurs privés, pour 23 094 salariés. Les services scientifiques, techniques et administratifs arrivent premiers par le nombre d’établissements (373), devant le commerce (276) et la construction (210). Le commerce emploie pourtant davantage : 3 677 salariés contre 2 764. Autre contraste : la fabrication de matériels de transport ne compte que 3 établissements, mais 3 243 salariés. L’information et la communication réunit 205 établissements et 2 700 salariés. Colombes compte ainsi de nombreux petits établissements de services et quelques sites industriels très employeurs : l’écart entre le nombre d’adresses et le nombre de postes est la marque de la commune.",
     ecosysteme:
-      "Pour l’enseignement supérieur, rien n’est cité : aucun site officiel lu ici ne rattache d’établissement à la commune. Les repères sont franciliens. Cap Digital rassemble des acteurs de la transition numérique et écologique ; Systematic Paris-Region, pôle des Deep Tech, place l’intelligence artificielle parmi ses priorités ; la CCI Paris Île-de-France conseille et forme les entreprises. Ils aident à lire la région autour de Colombes, sans constituer des relais ni des partenaires de notre part.",
-    zone: "Asnières-sur-Seine, Bois-Colombes, La Garenne-Colombes, Gennevilliers et Nanterre sont rattachées avec Colombes à la Métropole du Grand Paris : 130 communes, 7 142 540 habitants. Une société installée dans l’une d’elles reçoit la Journée IA chez elle. Une observation de 2 à 4 heures ouvre la matinée ; quatre heures de formation suivent, pour 15 personnes au plus. Quarante-cinq minutes d’entretien gratuit, le Diagnostic IA, fixent d’abord les sujets.",
+      "Autour de Colombes, trois organismes franciliens structurent l’environnement des entreprises. Cap Digital rassemble des acteurs de la transition numérique et écologique ; Systematic Paris-Region, pôle des Deep Tech, place l’intelligence artificielle parmi ses priorités ; la CCI Paris Île-de-France conseille et forme les entreprises. Ces trois organismes sont régionaux et non communaux : les deux pôles parlent surtout de numérique et de recherche, la chambre consulaire de l’ensemble des entreprises du territoire. Nous n’avons pas de lien avec ces organismes.",
+    zone: "Sur la boucle de Seine, Asnières-sur-Seine, Bois-Colombes, La Garenne-Colombes, Gennevilliers et Nanterre font avec Colombes partie de la Métropole du Grand Paris : 130 communes, 7 142 540 habitants. La Journée IA se tient dans vos locaux. Une observation de 2 à 4 heures ouvre la matinée ; quatre heures de formation suivent, pour 15 personnes au plus. Quarante-cinq minutes d’entretien gratuit, le Diagnostic IA, fixent d’abord les sujets. Pour une entreprise de la commune, le déroulé ne varie pas : même durée, même taille de groupe, mêmes étapes.",
   },
   faqLocale: [
     {
@@ -235,11 +235,11 @@ export const FICHE_COLOMBES: FicheLocale = {
     },
     {
       q: "Comment lire les 3 243 salariés de la fabrication de matériels de transport ?",
-      a: "C’est l’écart le plus marqué du relevé Urssaf au 31 décembre 2025 : trois établissements seulement déclarent 3 243 salariés dans cette fabrication. Quelques grands sites y concentrent donc l’emploi. Le chiffre ne dit rien des besoins d’une entreprise en particulier ; à Colombes comme ailleurs, l’audit du matin part de vos tâches de bureau, des commandes aux échanges techniques.",
+      a: "Il s’agit de 3 établissements de fabrication de matériels de transport, qui comptent 3 243 salariés au 31 décembre 2025 (relevé Urssaf) : quelques grands sites concentrent l’emploi. Ce chiffre ne dit rien de vos besoins : la Journée IA part de vos tâches répétitives, des commandes aux échanges techniques.",
     },
     {
       q: "Une entreprise de Nanterre ou de Gennevilliers peut-elle réserver la même journée ?",
-      a: "Oui : ces deux villes figurent, comme Colombes, parmi les 130 communes de la Métropole du Grand Paris. La journée se déroule chez le client : observation le matin, formation l’après-midi, pour 15 personnes au plus. Lieu et date sont arrêtés lors de l’échange préalable gratuit, avant que vous ne réserviez quoi que ce soit, et sans obligation de donner suite ensuite.",
+      a: "Oui : ces deux villes figurent, comme Colombes, parmi les 130 communes de la Métropole du Grand Paris, et la réservation est la même. Le déroulé ne change pas : observation le matin, formation l’après-midi, pour 15 personnes au plus. La date et l’organisation sont arrêtées lors de l’échange préalable gratuit, avant toute réservation, sans obligation de donner suite.",
     },
   ],
   identite: {
@@ -247,7 +247,7 @@ export const FICHE_COLOMBES: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "À Colombes, le stade Yves-du-Manoir a vu courir deux olympiades. Ouvert le 1er janvier 1924 sur les plans de Louis Faure-Dujarric, principal site des Jeux de Paris, il a été rebaptisé en 1928 en hommage au rugbyman Yves du Manoir, puis a accueilli le hockey sur gazon en 2024.",
+          "À Colombes, le stade Yves-du-Manoir a accueilli les Jeux olympiques de 1924 et de 2024. Ouvert le 1er janvier 1924 sur les plans de Louis Faure-Dujarric, principal site des Jeux de Paris, il a été rebaptisé en 1928 en hommage au rugbyman Yves du Manoir, puis a accueilli le hockey sur gazon en 2024.",
         sources: [
           "https://pop.culture.gouv.fr/notice/merimee/IA00079354",
           "https://www.colombes.fr/actualites-23/colombes-site-officiel-des-jeux-olympiques-de-2024-1045.html",
@@ -256,7 +256,7 @@ export const FICHE_COLOMBES: FicheLocale = {
       },
       {
         texte:
-          "L’histoire de la ville se lit aussi dans ses domaines. Des grands domaines nobiliaires d’Ancien Régime, seul l’hôtel Courtanvaux, rue Saint-Denis, est parvenu jusqu’à nous ; le domaine du Moulin-Joly fit connaître Colombes au XVIIIᵉ siècle, en précurseur du paysage pittoresque. En 2024, le musée d’Art et d’Histoire a consacré l’exposition « Colombes, terre de champions » au stade, à la piscine et à la patinoire de la ville, un rappel de ce que vaut une équipe qui tient ensemble.",
+          "L’histoire de la ville se lit aussi dans ses domaines. Des grands domaines nobiliaires d’Ancien Régime, seul l’hôtel Courtanvaux, rue Saint-Denis, est parvenu jusqu’à nous ; le domaine du Moulin-Joly fit connaître Colombes au XVIIIᵉ siècle, en précurseur du paysage pittoresque. En 2024, le musée d’Art et d’Histoire a consacré l’exposition « Colombes, terre de champions » au stade, à la piscine et à la patinoire de la ville.",
         sources: [
           "https://applis.hauts-de-seine.fr/adOld/archives.hauts-de-seine.fr/archeologie-patrimoines/patrimoine-culturel/le-patrimoine-bati/1-le-patrimoine-residentiel-a-colombes-de-lancien-regime-aux-annees-1850/index.html",
           "https://www.colombes.fr/patrimoine/histoire-1140.html",

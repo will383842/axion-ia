@@ -108,19 +108,19 @@ export const FICHE_AVIGNON: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Avignon compte 4 038 employeurs privés et 38 435 salariés au 31 décembre 2025, d’après l’Urssaf. Le commerce (945 établissements) et les services scientifiques et administratifs (745) ouvrent la liste, mais c’est la part privée de l’administration, de l’enseignement et de la santé qui emploie le plus : 7 645 salariés dans 407 établissements. L’hébergement et la restauration comptent 456 établissements. Les 85 établissements de l’agroalimentaire emploient 1 327 personnes, davantage par établissement que le commerce.",
+      "Avignon compte 4 038 employeurs privés et 38 435 salariés au 31 décembre 2025, d’après l’Urssaf. Le commerce (945 établissements) et les services scientifiques et administratifs (745) ouvrent la liste, mais ce sont l’enseignement, la santé et l’action sociale privés qui emploient le plus : 7 645 salariés dans 407 établissements. L’hébergement et la restauration comptent 456 établissements. Les 85 établissements de l’agroalimentaire emploient 1 327 personnes, en moyenne plus de salariés par établissement que dans le commerce.",
     ecosysteme:
-      "Avignon Université a deux campus : Hannah Arendt, en centre-ville, consacré aux humanités et aux sciences sociales, et Jean-Henri Fabre, à Agroparc, tourné vers les sciences et les technologies. Avignon Technopôle, lancé par le Grand Avignon avec la Région Sud, la Ville et la CCI, rassemble Agroparc, Aéroparc et un campus. La CCI de Vaucluse publie un guide de ses services aux entreprises : création, reprise, numérique, commerce, formation. Nous n’avons aucun accord avec ces structures ; elles servent de repères.",
-    zone: "Avignon est la commune centre du Grand Avignon, 199 932 habitants et 16 communes. L’agglomération enjambe le Rhône : Villeneuve-lès-Avignon et Les Angles sont gardoises, Le Pontet, Vedène et Morières-lès-Avignon vauclusiennes. Nous n’avons aucune adresse avignonnaise et nous nous déplaçons : le matin, l’audit dure de 2 à 4 h ; l’après-midi, la formation occupe 4 h, avec un groupe de 15 personnes au plus. Le Diagnostic IA, gratuit et long de 45 minutes, précise le lieu et prépare la journée.",
+      "Avignon Université a deux campus : Hannah Arendt, en centre-ville, consacré aux humanités et aux sciences sociales, et Jean-Henri Fabre, à Agroparc, tourné vers les sciences et les technologies. Avignon Technopôle, lancé par le Grand Avignon avec la Région Sud, la Ville et la CCI, rassemble Agroparc, Aéroparc et un campus. La CCI de Vaucluse publie un guide de ses services aux entreprises : création, reprise, numérique, commerce, formation. Nous n’avons pas de lien avec ces organismes.",
+    zone: "Avignon est la commune centre du Grand Avignon, 199 932 habitants et 16 communes. L’agglomération enjambe le Rhône : Villeneuve-lès-Avignon et Les Angles sont gardoises, Le Pontet, Vedène et Morières-lès-Avignon vauclusiennes. La Journée IA se tient dans vos locaux : le matin, l’audit dure de 2 à 4 h ; l’après-midi, la formation occupe 4 h, avec un groupe de 15 personnes au plus. Le Diagnostic IA, gratuit et long de 45 minutes, précise le lieu et prépare la journée.",
   },
   faqLocale: [
     {
       q: "L’agroalimentaire compte-t-il à Avignon ?",
-      a: "L’Urssaf recense 85 établissements d’industries agro-alimentaires à Avignon, pour 1 327 salariés (31 décembre 2025), et le campus Jean-Henri Fabre se trouve à Agroparc. Les chiffres montrent des établissements de bonne taille, pas des artisans isolés. Dans une unité de production, la Journée IA vise la partie administrative : commandes, relevés, comptes rendus.",
+      a: "L’Urssaf recense 85 établissements d’industries agro-alimentaires à Avignon, pour 1 327 salariés (31 décembre 2025), et le campus Jean-Henri Fabre se trouve à Agroparc. Les chiffres montrent des établissements de bonne taille. Dans une unité de production, la Journée IA vise la partie administrative : commandes, relevés, comptes rendus.",
     },
     {
       q: "Une entreprise de Villeneuve-lès-Avignon ou du Pontet peut-elle réserver ?",
-      a: "Oui : ces deux communes appartiennent au Grand Avignon, qui rassemble 16 communes de deux départements, le Gard et le Vaucluse. Aucun bureau ne nous attend à Avignon : l’audit comme la formation ont lieu dans votre entreprise, et le groupe formé ne dépasse pas 15 personnes. Le Diagnostic IA offert sert à choisir le lieu et la date.",
+      a: "Oui : ces deux communes appartiennent au Grand Avignon, qui rassemble 16 communes de deux départements, le Gard et le Vaucluse. L’audit comme la formation ont lieu dans votre entreprise, et le groupe formé ne dépasse pas 15 personnes. Le Diagnostic IA offert sert à choisir le lieu et la date.",
     },
     {
       q: "Les secteurs de la santé et de l’enseignement ont-ils leur place dans la Journée IA ?",

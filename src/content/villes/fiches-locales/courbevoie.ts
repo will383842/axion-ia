@@ -226,10 +226,10 @@ export const FICHE_COURBEVOIE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Courbevoie compte, selon l’Urssaf, 3 307 employeurs privés pour 131 010 salariés à fin 2025. Les services scientifiques, techniques et administratifs en rassemblent 47 323, dans 989 établissements, soit plus du tiers de l’emploi privé recensé. L’information et la communication emploie 25 455 salariés dans 410 établissements, les activités financières et d’assurance 13 303 dans 251. L’énergie, l’eau et les industries extractives pèsent 7 891 salariés pour seulement 30 établissements. Le commerce compte 448 établissements et 9 730 salariés.",
+      "Courbevoie compte, selon l’Urssaf, 3 307 employeurs privés pour 131 010 salariés à fin 2025. Les services scientifiques, techniques et administratifs en rassemblent 47 323, dans 989 établissements, soit plus du tiers de l’emploi privé recensé. L’information et la communication emploie 25 455 salariés dans 410 établissements, les activités financières et d’assurance 13 303 dans 251. L’énergie, l’eau et les industries extractives pèsent 7 891 salariés pour seulement 30 établissements. L’emploi privé y est donc très concentré dans quelques grands secteurs de services, loin devant l’industrie. Le commerce compte 448 établissements et 9 730 salariés.",
     ecosysteme:
-      "Les trois repères retenus sont régionaux, aucune page officielle lue pour cette fiche ne les rattachant à la commune. Systematic Paris-Region, pôle de compétitivité des Deep Tech, parle aux équipes qui travaillent sur le numérique et les données ; Cap Digital, pôle de la transition numérique et écologique, s’adresse aux acteurs de l’innovation ; la CCI Paris Île-de-France informe et forme les entreprises. Aucune université ni école n’est citée : un site officiel qui les rattache à la commune manque.",
-    zone: "Courbevoie fait partie des 130 communes de la Métropole du Grand Paris (7 142 540 habitants), avec Puteaux, Levallois-Perret, Neuilly-sur-Seine, Nanterre et La Garenne-Colombes. Dans ces villes, une direction ou une équipe peut programmer la Journée IA sur son lieu de travail, avec une demi-journée d’observation puis une séance de formation. Avant cela, 45 minutes d’échange gratuit permettent de trier les tâches candidates et de repérer celles qu’il vaut mieux laisser de côté.",
+      "Trois organismes régionaux se trouvent autour de Courbevoie. Systematic Paris-Region, pôle de compétitivité des Deep Tech, parle aux équipes qui travaillent sur le numérique et les données ; Cap Digital, pôle de la transition numérique et écologique, s’adresse aux acteurs de l’innovation ; la CCI Paris Île-de-France informe et forme les entreprises. Nous n’avons pas de lien avec ces organismes.",
+    zone: "Au pied de La Défense, Courbevoie fait partie des 130 communes de la Métropole du Grand Paris (7 142 540 habitants), avec Puteaux, Levallois-Perret, Neuilly-sur-Seine, Nanterre et La Garenne-Colombes. La Journée IA se tient dans vos locaux, avec une demi-journée d’observation puis une séance de formation. Avant cela, 45 minutes d’échange gratuit permettent de trier les tâches candidates et de repérer celles qu’il vaut mieux laisser de côté.",
   },
   faqLocale: [
     {
@@ -242,7 +242,7 @@ export const FICHE_COURBEVOIE: FicheLocale = {
     },
     {
       q: "Quelles communes relèvent du même ensemble que Courbevoie ?",
-      a: "Courbevoie appartient à la Métropole du Grand Paris, forte de 130 communes, dont Puteaux, Levallois-Perret, Neuilly-sur-Seine, Nanterre, Asnières-sur-Seine et La Garenne-Colombes. Une entreprise de l’une d’elles peut réserver la même journée, tenue dans ses locaux. L’adresse et la salle se règlent lors de l’échange préalable, bien avant la date retenue.",
+      a: "Courbevoie appartient à la Métropole du Grand Paris, forte de 130 communes, dont Puteaux, Levallois-Perret, Neuilly-sur-Seine, Nanterre, Asnières-sur-Seine et La Garenne-Colombes. Une entreprise de l’une d’elles peut réserver la même journée, avec le même déroulé. La date et l’organisation se règlent lors de l’échange préalable gratuit.",
     },
   ],
   identite: {

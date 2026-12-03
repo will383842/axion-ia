@@ -221,23 +221,23 @@ export const FICHE_TOURCOING: FicheLocale = {
   ],
   prose: {
     tissu:
-      "À Tourcoing, l’Urssaf comptait fin 2025 1 738 employeurs privés et 18 073 salariés. Le commerce passe en premier par les établissements (372), devant les services scientifiques et administratifs (285) ; ces derniers pèsent pourtant davantage en emploi (3 246 salariés contre 3 150). La part privée de l’administration, de l’enseignement et de la santé emploie 4 204 salariés dans 219 établissements. Sur le terrain productif, 65 établissements industriels regroupent 1 490 salariés, et 62 établissements de transport 1 086.",
+      "Fin 2025, l’Urssaf comptait à Tourcoing 1 738 employeurs privés et 18 073 salariés. Le commerce passe en premier par les établissements (372), devant les services scientifiques et administratifs (285) ; ces derniers pèsent pourtant davantage en emploi (3 246 salariés contre 3 150). L’enseignement, la santé et l’action sociale privés emploient 4 204 salariés dans 219 établissements. Sur le terrain productif, 65 établissements industriels regroupent 1 490 salariés, et 62 établissements de transport 1 086. Commerce, services et santé-enseignement occupent ainsi l’essentiel du tissu employeur, l’industrie et les transports venant ensuite.",
     ecosysteme:
-      "Le territoire a été façonné par le textile : selon la Commission européenne, le CETI, centre de recherche appliquée sur les textiles innovants, est installé à Tourcoing, et la Métropole y présente EuraMaterials comme site d’excellence des matériaux et du textile. Les repères ci-dessous sont métropolitains : EuraTechnologies, à Lille, l’Université de Lille et la CCI Hauts-de-France. Nous ne travaillons avec aucun d’entre eux ; ils situent l’environnement économique, sans plus.",
-    zone: "Tourcoing fait partie des 95 communes de la Métropole Européenne de Lille (1 195 234 habitants), avec Mouvaux, Bondues, Halluin, Lannoy et Leers. Faute de local à Tourcoing, tout se passe dans votre entreprise : l’audit prend de 2 à 4 h, puis la formation, qui dure 4 h, réunit 15 personnes au maximum ; un entretien gratuit de 45 minutes la prépare en arrêtant date, adresse et tâches à traiter.",
+      "Le territoire a été façonné par le textile : selon la Commission européenne, le CETI, centre de recherche appliquée sur les textiles innovants, est installé à Tourcoing, et la Métropole y présente EuraMaterials comme site d’excellence des matériaux et du textile. Les repères ci-dessous sont métropolitains : EuraTechnologies, à Lille, l’Université de Lille et la CCI Hauts-de-France. Nous n’avons pas de lien avec ces organismes.",
+    zone: "Tourcoing fait partie des 95 communes de la Métropole Européenne de Lille (1 195 234 habitants), avec Mouvaux, Bondues, Halluin, Lannoy et Leers. La Journée IA se tient dans votre entreprise : l’audit prend de 2 à 4 h, puis la formation, qui dure 4 h, réunit 15 personnes au maximum ; un entretien gratuit de 45 minutes la prépare en arrêtant date, adresse et tâches à traiter. Pour une entreprise tourquennoise ou voisine, le déroulé reste identique d’une commune à l’autre de la métropole.",
   },
   faqLocale: [
     {
       q: "Les services aux entreprises dépassent-ils le commerce à Tourcoing ?",
-      a: "Au regard des salariés, d’un cheveu : 3 246 contre 3 150 pour le commerce, qui garde toutefois l’avantage en adresses (372 contre 285, 31 décembre 2025). Ni l’un ni l’autre ne dicte le contenu de la Journée IA. Que vous teniez un magasin du centre de Tourcoing, un atelier textile ou un service d’études, seules vos tâches répétées servent de matière.",
+      a: "Par le nombre de salariés, les services passent devant, de peu : 3 246 contre 3 150 pour le commerce, qui reste premier par le nombre d’établissements (372 contre 285, au 31 décembre 2025). Ni l’un ni l’autre ne dicte le contenu de la Journée IA. Que vous teniez un magasin du centre de Tourcoing, un atelier textile ou un service d’études, seules vos tâches répétées servent de matière.",
     },
     {
       q: "Une entreprise de Roubaix ou de Mouvaux peut-elle réserver ?",
-      a: "Oui. Roubaix et Mouvaux comptent parmi les 95 communes de la métropole lilloise, et la demande n’est pas confinée à Tourcoing. Nous ne disposons d’aucun bureau dans le Nord ; l’intervention se tient dans vos locaux, pour 15 participants au plus. Le Diagnostic IA gratuit fixe le jour et l’adresse avant la moindre réservation.",
+      a: "Oui. Roubaix et Mouvaux comptent parmi les 95 communes de la métropole lilloise, et la demande n’est pas confinée à Tourcoing. L’intervention se tient dans vos locaux, pour 15 participants au plus. Le Diagnostic IA gratuit fixe le jour et l’adresse avant la moindre réservation.",
     },
     {
       q: "Que disent les chiffres sur l’industrie tourquennoise ?",
-      a: "L’Urssaf compte 65 établissements industriels pour 1 490 salariés, et 36 établissements agroalimentaires pour 430 salariés (31 décembre 2025). Ces totaux laissent vos besoins dans l’ombre. L’audit les met à plat : suivi de commandes, devis, comptes rendus de production. L’après-midi, deux ou trois cas d’usage s’essaient sur vos propres documents.",
+      a: "L’Urssaf compte 65 établissements industriels pour 1 490 salariés, et 36 établissements agroalimentaires pour 430 salariés (31 décembre 2025). Ces totaux laissent vos besoins dans l’ombre. L’audit les met à plat : suivi de commandes, devis, comptes rendus de production. L’après-midi, deux ou trois exemples sont essayés sur vos propres documents.",
     },
   ],
   identite: {
@@ -245,7 +245,7 @@ export const FICHE_TOURCOING: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Le MUba Eugène Leroy occupe un hôtel particulier du XIXᵉ siècle, rue Paul-Doumer, et porte depuis 2009 le nom du peintre Eugène Leroy. Le Fresnoy, Studio national des arts contemporains, a été transformé par Bernard Tschumi à partir d’un ancien lieu de loisirs : à Tourcoing, on sait donner une seconde vie à un bâtiment.",
+          "Le MUba Eugène Leroy occupe un hôtel particulier du XIXᵉ siècle, rue Paul-Doumer, et porte depuis 2009 le nom du peintre Eugène Leroy. Le Fresnoy, Studio national des arts contemporains, a été transformé par Bernard Tschumi à partir d’un ancien lieu de loisirs.",
         sources: [
           "https://www.muba-tourcoing.fr/",
           "https://www.tourcoing-tourisme.com/fic_beauxarts.asp",

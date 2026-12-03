@@ -217,10 +217,10 @@ export const FICHE_AULNAY_SOUS_BOIS: FicheLocale = {
   ],
   prose: {
     tissu:
-      "L’Urssaf recensait au 31 décembre 2025 2 297 établissements employeurs privés à Aulnay-sous-Bois, pour 27 645 salariés. La construction arrive en tête par le nombre d’établissements, 614, devant le commerce (456). Côté emploi, le commerce (4 350 salariés) et les transports (3 966 salariés dans 223 établissements) dépassent la construction (3 428). Les services scientifiques et administratifs ne comptent que 264 établissements mais 7 367 salariés, et les autres produits industriels 2 102 salariés dans 41 établissements. L’agroalimentaire, avec 30 établissements et 271 salariés, reste un volet modeste de cette industrie locale.",
+      "Au 31 décembre 2025, l’Urssaf recensait à Aulnay-sous-Bois 2 297 établissements employeurs privés, pour 27 645 salariés. La construction arrive en tête par le nombre d’établissements, 614, devant le commerce (456). Côté emploi, le commerce (4 350 salariés) et les transports (3 966 salariés dans 223 établissements) dépassent la construction (3 428). Les services scientifiques et administratifs ne comptent que 264 établissements mais 7 367 salariés, et les autres industries 2 102 salariés dans 41 établissements. L’agroalimentaire, avec 30 établissements et 271 salariés, reste un volet modeste de cette industrie locale.",
     ecosysteme:
-      "Paris Terres d’Envol, établissement public territorial de huit communes de Seine-Saint-Denis, a son siège à Aulnay-sous-Bois et exerce la compétence de développement économique. Val Francilia, opération d’aménagement sur l’ancien site PSA confiée à la SPL Séquano Grand Paris, fait l’objet d’études destinées à définir la reconversion des zones d’activités du secteur. La CCI Paris Île-de-France est le troisième repère. Pour l’enseignement supérieur, aucun nom : les sources officielles lues ne rattachent aucun établissement à la commune.",
-    zone: "Sevran, Villepinte, Le Blanc-Mesnil, Tremblay-en-France et Bondy appartiennent au même ensemble qu’Aulnay-sous-Bois : 130 communes, celles de la Métropole du Grand Paris, 7 142 540 habitants. Nous n’ouvrons pas de local ici. L’audit, de 2 à 4 h, occupe la matinée chez vous ; la formation de 4 h suit l’après-midi, pour 15 personnes au plus. Un Diagnostic IA offert de 45 minutes aide d’abord à choisir les tâches de bureau à traiter en priorité.",
+      "Paris Terres d’Envol, établissement public territorial de huit communes de Seine-Saint-Denis, a son siège à Aulnay-sous-Bois et exerce la compétence de développement économique. Val Francilia, opération d’aménagement sur l’ancien site PSA confiée à la SPL Séquano Grand Paris, fait l’objet d’études destinées à définir la reconversion des zones d’activités du secteur. La CCI Paris Île-de-France est le troisième repère. Nous n’avons pas de lien avec ces organismes.",
+    zone: "Sevran, Villepinte, Le Blanc-Mesnil, Tremblay-en-France et Bondy appartiennent au même ensemble qu’Aulnay-sous-Bois : 130 communes, celles de la Métropole du Grand Paris, 7 142 540 habitants. Ancienne cité industrielle de la Seine-Saint-Denis, la ville accueille la Journée IA dans vos locaux. L’audit, de 2 à 4 h, occupe la matinée chez vous ; la formation de 4 h suit l’après-midi, pour 15 personnes au plus. Un Diagnostic IA offert de 45 minutes aide d’abord à choisir les tâches de bureau à traiter en priorité.",
   },
   faqLocale: [
     {
@@ -229,11 +229,11 @@ export const FICHE_AULNAY_SOUS_BOIS: FicheLocale = {
     },
     {
       q: "Val Francilia concerne-t-il les entreprises d’Aulnay-sous-Bois ?",
-      a: "Le secteur Val Francilia englobe l’ancien site PSA et ses zones d’activités ; pour Paris Terres d’Envol, la SPL Séquano Grand Paris y conduit les études de reconversion. Nous ne participons pas à ce projet. Pour une entreprise implantée sur le secteur, la Journée IA reste centrée sur ses propres tâches : commandes, plannings, relances de fournisseurs, suivi de chantier.",
+      a: "Val Francilia est une opération d’aménagement de l’ancien site PSA et de ses zones d’activités, confiée à la SPL Séquano Grand Paris. Elle ne change rien à la Journée IA, qui part de vos propres tâches : commandes, plannings, relances de fournisseurs. Nous n’avons aucun lien avec cette opération.",
     },
     {
       q: "Une entreprise de Sevran ou de Villepinte peut-elle réserver ?",
-      a: "Oui, comme toute structure des 130 communes de la Métropole du Grand Paris. Il n’y a pas de bureau à Aulnay-sous-Bois : audit et formation se déroulent dans vos locaux, la formation étant limitée à 15 personnes. La date et l’adresse sont fixées pendant le Diagnostic IA gratuit, avant la réservation.",
+      a: "Oui, comme toute structure des 130 communes de la Métropole du Grand Paris. Audit et formation se déroulent dans vos locaux, la formation étant limitée à 15 personnes. La date et l’adresse sont fixées pendant le Diagnostic IA gratuit, avant la réservation.",
     },
   ],
   identite: {
@@ -249,7 +249,7 @@ export const FICHE_AULNAY_SOUS_BOIS: FicheLocale = {
       },
       {
         texte:
-          "Le parc Dumont sert de scène aux rendez-vous de la ville : pour les Journées européennes du patrimoine de septembre 2021, il a accueilli le concert lyrique de « Banlieues Lyriques ». Un soir de concert, le quartier s’y retrouve, responsables de petites structures compris.",
+          "Le parc Dumont sert de scène aux rendez-vous de la ville : pour les Journées européennes du patrimoine de septembre 2021, il a accueilli le concert lyrique de « Banlieues Lyriques ».",
         sources: [
           "https://www.aulnay-sous-bois.fr/wp-content/uploads/2021/09/concert_lyrique_samedi_18_septembre_2021.pdf.pdf",
         ],

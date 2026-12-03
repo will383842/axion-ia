@@ -216,10 +216,10 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "D’après l’Urssaf, Asnières-sur-Seine abritait au 31 décembre 2025 2 622 employeurs privés et 20 533 salariés. Les services scientifiques, techniques et administratifs sont loin devant : 698 établissements et 4 822 salariés, soit plus de deux fois le nombre d’établissements de la construction (267). Le commerce emploie 3 799 personnes dans 398 établissements, l’hébergement et la restauration 1 543 dans 231. L’information et la communication (196 établissements) et les transports (105) complètent un paysage où dominent les services aux entreprises.",
+      "Au 31 décembre 2025, l’Urssaf recensait à Asnières-sur-Seine 2 622 employeurs privés et 20 533 salariés. Les services scientifiques, techniques et administratifs sont loin devant : 698 établissements et 4 822 salariés, soit plus de deux fois le nombre d’établissements de la construction (267). Le commerce emploie 3 799 personnes dans 398 établissements, l’hébergement et la restauration 1 543 dans 231. L’information et la communication (196 établissements) et les transports (105) complètent un paysage où dominent les services aux entreprises.",
     ecosysteme:
-      "Trois repères publics situent la commune. Dans sa brochure « Une ville pour entreprendre », la municipalité présente une zone d’activités tertiaires, le Quartier de Seine, et annonce des gares de la ligne 15 Ouest du Grand Paris Express. HAROPA PORT gère le port de Gennevilliers, plateforme multimodale installée sur la commune voisine. La CCI Paris Île-de-France complète la liste. La même brochure dit vouloir accueillir des entreprises de toutes tailles, avec un accompagnement personnalisé, et préserver un tissu artisanal bien établi. Côté enseignement supérieur, aucun nom : une source officielle qui le rattache à la commune nous manque, et aucun de ces organismes n’est un partenaire.",
-    zone: "Voisine de Bois-Colombes, de Colombes, de Gennevilliers, de Clichy et de Levallois-Perret, Asnières-sur-Seine figure parmi les 130 communes de la Métropole du Grand Paris, 7 142 540 habitants. Aucun local ici : nous venons à vous. Le matin, un audit de 2 à 4 h ; l’après-midi, quatre heures de formation pour 15 personnes au plus. Offert et d’une durée de 45 minutes, le Diagnostic IA sert à inventorier vos outils et vos tâches répétitives avant ce jour-là.",
+      "Trois repères publics situent la commune. Dans sa brochure « Une ville pour entreprendre », la municipalité présente une zone d’activités tertiaires, le Quartier de Seine, et annonce des gares de la ligne 15 Ouest du Grand Paris Express. HAROPA PORT gère le port de Gennevilliers, plateforme multimodale installée sur la commune voisine. La CCI Paris Île-de-France complète la liste. La même brochure dit vouloir accueillir des entreprises de toutes tailles, avec un accompagnement personnalisé, et préserver un tissu artisanal bien établi. Nous n’avons pas de lien avec ces organismes.",
+    zone: "Voisine de Bois-Colombes, de Colombes, de Gennevilliers, de Clichy et de Levallois-Perret, Asnières-sur-Seine figure parmi les 130 communes de la Métropole du Grand Paris, 7 142 540 habitants. Le long de la Seine, la Journée IA se tient dans vos locaux. Le matin, un audit de 2 à 4 h ; l’après-midi, quatre heures de formation pour 15 personnes au plus. Offert et d’une durée de 45 minutes, le Diagnostic IA sert à inventorier vos outils et vos tâches répétitives avant ce jour-là. Pour une entreprise asniéroise, le déroulé reste celui des autres villes de la métropole : seules les tâches observées changent.",
   },
   faqLocale: [
     {
@@ -228,7 +228,7 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
     },
     {
       q: "Une entreprise de Colombes ou de Gennevilliers peut-elle réserver ?",
-      a: "Oui, la Métropole du Grand Paris compte 130 communes et vous en faites partie si votre siège s’y trouve. Sans bureau à Asnières-sur-Seine, nous tenons l’audit et la formation chez vous, devant un groupe de 15 personnes au maximum. Lieu et date se calent pendant le Diagnostic IA offert, avant que vous ne décidiez de réserver.",
+      a: "Oui, la Métropole du Grand Paris compte 130 communes et vous en faites partie si votre siège s’y trouve. L’audit et la formation ont lieu chez vous, devant un groupe de 15 personnes au maximum. Lieu et date se calent pendant le Diagnostic IA offert, avant que vous ne décidiez de réserver.",
     },
     {
       q: "Le port de Gennevilliers change-t-il quelque chose pour une entreprise d’Asnières-sur-Seine ?",
@@ -240,7 +240,7 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Asnières garde le goût des lieux singuliers. Le cimetière des Chiens, créé en 1899 par l’écrivain Georges Harmois et la journaliste Marguerite Durand, est inscrit au titre des sites depuis 1987, et la Région Île-de-France l’a labellisé patrimoine d’intérêt régional. Le château rocaille du XVIIIᵉ siècle, racheté par la ville en 1992, se restaure campagne après campagne et ouvre en partie au public depuis septembre 2006 : une patience que connaissent les dirigeants qui modernisent leur outil sans l’arrêter.",
+          "Asnières garde le goût des lieux singuliers. Le cimetière des Chiens, créé en 1899 par l’écrivain Georges Harmois et la journaliste Marguerite Durand, est inscrit au titre des sites depuis 1987, et la Région Île-de-France l’a labellisé patrimoine d’intérêt régional. Le château rocaille du XVIIIᵉ siècle, racheté par la ville en 1992, se restaure campagne après campagne et ouvre en partie au public depuis septembre 2006.",
         sources: [
           "https://pop.culture.gouv.fr/notice/merimee/IA00129694",
           "https://www.iledefrance.fr/toutes-les-actualites/le-cimetiere-des-chiens-asnieres-sur-seine-92-labellise-patrimoine-dinteret-regional",
@@ -250,7 +250,7 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
       },
       {
         texte:
-          "Côté Seine, un parcours impressionniste relie le pont d’Asnières au pont de Clichy : six bornes bilingues y présentent des toiles de peintres comme Paul Signac et Vincent Van Gogh. Le parcours est libre toute l’année, et la marche le long du fleuve laisse le temps de mûrir un dossier avant la semaine qui vient.",
+          "Côté Seine, un parcours impressionniste relie le pont d’Asnières au pont de Clichy : six bornes bilingues y présentent des toiles de peintres comme Paul Signac et Vincent Van Gogh. Le parcours est libre toute l’année.",
         sources: [
           "https://asnieres-sur-seine.fr/sortir-a-asnieres/tourisme-et-patrimoine/patrimoine-litteraire-artistique",
           "https://destination.hauts-de-seine.fr/parcours-pedestre-sur-les-traces-des-impressionnistes-asnieres-92.html",

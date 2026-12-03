@@ -256,7 +256,7 @@ export const FICHE_VITRY_SUR_SEINE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "À Vitry-sur-Seine, l’Urssaf recensait fin 2025 1 666 employeurs privés et 20 208 salariés. Le commerce compte le plus d’établissements (330), devant la construction (277) et les services scientifiques et administratifs (245). Ces derniers dominent pourtant l’emploi avec 5 206 salariés. Les transports totalisent 121 établissements et 2 838 salariés et les autres produits industriels 34 établissements et 1 139 salariés.",
+      "À Vitry-sur-Seine, l’Urssaf recensait fin 2025 1 666 employeurs privés et 20 208 salariés. Le commerce compte le plus d’établissements (330), devant la construction (277) et les services scientifiques et administratifs (245). Ces derniers dominent pourtant l’emploi avec 5 206 salariés. Les transports totalisent 121 établissements et 2 838 salariés et les autres industries 34 établissements et 1 139 salariés.",
     ecosysteme:
       "À Vitry, le projet des Ardoines, porté par l’EPA Orly-Rungis Seine-Amont, prévoit une large part d’activité économique autour de la future ligne 15 Sud du Grand Paris Express, selon la plaquette de Grand-Orly Seine Bièvre. Au-delà de la commune, Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France donnent une lecture francilienne ; aucun partenariat ne nous relie à eux.",
     zone: "Vitry-sur-Seine compte parmi les 130 membres de la Métropole du Grand Paris (7 142 540 habitants), avec Ivry-sur-Seine, Villejuif, Choisy-le-Roi, Thiais et Alfortville. Aucune implantation de notre part : la journée a lieu chez vous, 2 à 4 h d’audit puis 4 h de formation pour 15 personnes au plus, après un échange gratuit de 45 minutes où se fixent le lieu, le jour et vos tâches récurrentes.",

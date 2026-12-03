@@ -144,7 +144,7 @@ export const FICHE_VERSAILLES: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Versailles compte, selon l’Urssaf à fin 2025, 3 139 employeurs privés et 31 949 salariés. Les services scientifiques, techniques et administratifs sont premiers : 949 établissements et 8 054 salariés. Le commerce suit avec 494 établissements, devant les autres services (343) et l’hébergement-restauration (326). Côté emploi, la part privée de l’administration, de l’enseignement et de la santé atteint 9 014 salariés dans 300 établissements, et l’information-communication compte 150 établissements et 1 111 salariés.",
+      "Versailles compte, selon l’Urssaf à fin 2025, 3 139 employeurs privés et 31 949 salariés. Les services scientifiques, techniques et administratifs sont premiers : 949 établissements et 8 054 salariés. Le commerce suit avec 494 établissements, devant les autres services (343) et l’hébergement-restauration (326). Côté emploi, l’enseignement, la santé et l’action sociale privés atteignent 9 014 salariés dans 300 établissements, et l’information-communication compte 150 établissements et 1 111 salariés.",
     ecosysteme:
       "Selon des documents publics de l’agglomération et de la Région, le secteur de Satory Ouest, à Versailles, est concerné par un contrat régional de quartiers innovants et écologiques signé par Versailles Grand Parc et l’EPA Paris-Saclay. Ce repère reste local ; les trois suivants sont régionaux : les pôles de compétitivité Systematic Paris-Region (Deep Tech) et Cap Digital (numérique), ainsi que la CCI Paris Île-de-France. Aucun lien contractuel ne nous unit à ces structures franciliennes, qui ne sont pas des relais locaux : lire leurs sites aide seulement à situer l’écosystème d’innovation autour de Satory.",
     zone: "Versailles est l’une des 18 communes de Versailles Grand Parc (270 584 habitants), avec Le Chesnay-Rocquencourt, Viroflay, Vélizy-Villacoublay, Saint-Cyr-l’École et Buc. Rien n’y est installé de notre côté : la journée se déroule chez vous, 2 à 4 h d’audit puis 4 h de formation pour 15 participants au plus, après un entretien gratuit de 45 minutes qui arrête date et lieu.",
@@ -160,7 +160,7 @@ export const FICHE_VERSAILLES: FicheLocale = {
     },
     {
       q: "Que montrent les chiffres de la santé et de l’enseignement privés ?",
-      a: "Avec 300 établissements et 9 014 salariés (31 décembre 2025), la part privée de l’administration, de l’enseignement et de la santé est première par l’emploi. Reste à savoir ce qui, chez vous, prend du temps : le matin, nous le relevons ; l’après-midi, des usages réalistes se testent sur vos pièces, sans scénario fixé d’avance.",
+      a: "Avec 300 établissements et 9 014 salariés (31 décembre 2025), l’enseignement, la santé et l’action sociale privés arrivent en tête par l’emploi. Reste à savoir ce qui, chez vous, prend du temps : le matin, nous le relevons ; l’après-midi, des usages réalistes se testent sur vos pièces, sans scénario fixé d’avance.",
     },
   ],
   identite: {

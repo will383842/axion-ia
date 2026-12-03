@@ -110,19 +110,19 @@ export const FICHE_DUNKERQUE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Dunkerque réunit, d’après l’Urssaf, 2 298 établissements employeurs privés et 27 526 salariés à fin 2025. Le commerce mène par les établissements (486), suivi des services scientifiques, techniques et administratifs (400) et de l’hébergement-restauration (296). Par l’emploi, la part privée de l’administration, de l’enseignement et de la santé (4 747 salariés) passe devant les services (4 142) et le commerce (3 465). L’industrie compte aussi : 82 établissements d’autres produits industriels emploient 3 300 salariés, et les transports 2 719.",
+      "Dunkerque réunit, d’après l’Urssaf, 2 298 établissements employeurs privés et 27 526 salariés à fin 2025. Le commerce mène par les établissements (486), suivi des services scientifiques, techniques et administratifs (400) et de l’hébergement-restauration (296). Par l’emploi, l’enseignement, la santé et l’action sociale privés (4 747 salariés) passent devant les services (4 142) et le commerce (3 465). L’industrie compte aussi : 82 établissements des autres industries emploient 3 300 salariés, et les transports 2 719.",
     ecosysteme:
-      "Trois institutions publiques ou consulaires servent de repères. Le Grand Port Maritime de Dunkerque, établissement public de l’État, s’étend sur 17 kilomètres de littoral autour de deux sites, le port Est et le port Ouest. L’Université du Littoral Côte d’Opale possède des sites à Dunkerque, dont l’école d’ingénieurs EILCO. La CCI Littoral Hauts-de-France y tient une agence. Aucune entreprise n’est nommée : seules sont citées les institutions décrites par une page officielle.",
-    zone: "Dunkerque est la plus peuplée des 17 communes de la communauté urbaine, qui rassemble 191 478 habitants. Gravelines, Grande-Synthe, Coudekerque-Branche, Loon-Plage et Bourbourg en font partie, ce qui élargit le bassin d’entreprises bien au-delà de la ville. Quelle que soit la commune, c’est chez vous que se tient la Journée IA. Le matin, nous regardons comment le travail circule, puis l’après-midi est une séance de formation pour 15 personnes au plus. En amont, et avant toute réservation, un entretien gratuit de trois quarts d’heure permet de la préparer.",
+      "Trois institutions publiques ou consulaires servent de repères. Le Grand Port Maritime de Dunkerque, établissement public de l’État, s’étend sur 17 kilomètres de littoral autour de deux sites, le port Est et le port Ouest. L’Université du Littoral Côte d’Opale possède des sites à Dunkerque, dont l’école d’ingénieurs EILCO. La CCI Littoral Hauts-de-France y tient une agence. Nous n’avons pas de lien avec ces organismes.",
+    zone: "Dunkerque est la plus peuplée des 17 communes de la communauté urbaine, qui rassemble 191 478 habitants. Gravelines, Grande-Synthe, Coudekerque-Branche, Loon-Plage et Bourbourg en font partie, ce qui élargit le bassin d’entreprises bien au-delà de la ville. Quelle que soit la commune, c’est chez vous que se tient la Journée IA. Le matin, nous regardons comment le travail circule, puis l’après-midi est une séance de formation pour 15 personnes au plus. Un entretien gratuit, avant toute réservation, permet de préparer la journée.",
   },
   faqLocale: [
     {
       q: "Le commerce domine-t-il l’emploi privé à Dunkerque ?",
-      a: "Par le nombre d’établissements, oui : 486 selon l’Urssaf au 31 décembre 2025. Par les salariés, non : 3 465 dans le commerce, contre 4 142 pour les services scientifiques, techniques et administratifs et 4 747 pour la part privée de l’administration, de l’enseignement et de la santé. Le tissu mêle de nombreuses petites structures commerciales et des employeurs plus gros ; l’audit s’adapte à chacun.",
+      a: "Par le nombre d’établissements, oui : 486 selon l’Urssaf au 31 décembre 2025. Par les salariés, non : 3 465 dans le commerce, contre 4 142 pour les services scientifiques, techniques et administratifs et 4 747 pour l’enseignement, la santé et l’action sociale privés. Le tissu mêle de nombreuses petites structures commerciales et des employeurs plus gros ; l’audit s’adapte à chacun.",
     },
     {
       q: "Comment lire les chiffres de l’industrie à Dunkerque ?",
-      a: "Le chiffre communal ne retient que les établissements de la commune : 82 établissements d’autres produits industriels pour 3 300 salariés, et 21 dans l’énergie, l’eau et les industries extractives pour 804 salariés. Il ne remplace pas une lecture du bassin entier. Si votre atelier ou votre bureau d’études travaille pour l’industrie, la Journée IA s’appuie sur vos tâches courantes : devis, fiches de suivi, comptes rendus.",
+      a: "Le chiffre communal ne retient que les établissements de la commune : 82 établissements des autres industries pour 3 300 salariés, et 21 dans l’énergie, l’eau et les industries extractives pour 804 salariés. Il ne remplace pas une lecture du bassin entier. Si votre atelier ou votre bureau d’études travaille pour l’industrie, la Journée IA s’appuie sur vos tâches courantes : devis, fiches de suivi, comptes rendus.",
     },
     {
       q: "Une entreprise de Gravelines ou de Grande-Synthe peut-elle réserver ?",
@@ -134,7 +134,7 @@ export const FICHE_DUNKERQUE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "À Dunkerque, le carnaval s’organise en bandes, avec bals, tambours-majors et déguisements, et la Ville publie le calendrier des bandes et des bals : mieux vaut le consulter avant de fixer un rendez-vous. L’esprit vient de la bande des pêcheurs. Les premières seraient des fêtes d’armateurs avant les campagnes de pêche à la morue en Islande, et la tradition a été relancée en 1872 par Jean-François Marchel, dit Cô-Genièvre.",
+          "À Dunkerque, le carnaval s’organise en bandes, avec bals, tambours-majors et déguisements, et la Ville publie le calendrier des bandes et des bals : mieux vaut le consulter avant de fixer un rendez-vous. L’esprit vient de la bande des pêcheurs. Les premières bandes seraient nées de fêtes d’armateurs avant le départ pour la pêche à la morue en Islande, et la tradition a été relancée en 1872 par Jean-François Marchel, dit Cô-Genièvre.",
         sources: [
           "https://www.ville-dunkerque.fr/decouvrir-sortir-bouger/le-carnaval-de-dunkerque/histoire",
           "https://www.ville-dunkerque.fr/decouvrir-sortir-bouger/le-carnaval-de-dunkerque/calendrier-des-bandes-et-des-bals",

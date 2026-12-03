@@ -218,8 +218,8 @@ export const FICHE_AUBERVILLIERS: FicheLocale = {
     tissu:
       "Aubervilliers totalise 3 250 employeurs privés et 33 137 salariés, selon l’Urssaf au 31 décembre 2025. Le commerce domine par le nombre d’établissements : 1 565, soit près de la moitié du total, pour 7 724 salariés. Les services scientifiques, techniques et administratifs n’en comptent que 286, mais ils emploient 10 349 personnes, plus que tout autre secteur. Viennent ensuite la construction (355 établissements, 2 871 salariés) et les transports (126 établissements, 1 706 salariés). Les industries agro-alimentaires ajoutent 53 établissements et 450 salariés, un volet industriel discret mais bien présent.",
     ecosysteme:
-      "Le Campus Condorcet s’étend entre la porte de la Chapelle, à Paris, et Aubervilliers : c’est le repère d’enseignement supérieur et de recherche de la commune, tourné vers les sciences humaines et sociales. Cap Digital, pôle de la transition numérique et écologique, et la CCI Paris Île-de-France sont deux repères régionaux. Aucun accord ne nous lie à ces organismes, qui ne sont pas des interlocuteurs locaux : ils servent seulement à lire l’environnement francilien.",
-    zone: "Aux portes de Paris, limitrophe de Pantin, de La Courneuve et de Saint-Denis, Aubervilliers est l’une des 130 communes de la Métropole du Grand Paris (7 142 540 habitants). Comme nous n’avons pas de local sur place, la journée se passe dans vos murs : audit de 2 à 4 h le matin, formation de 4 h l’après-midi pour 15 participants maximum. Le Diagnostic IA offert, 45 minutes, fait le tri de vos documents et de vos logiciels en amont.",
+      "Le Campus Condorcet s’étend entre la porte de la Chapelle, à Paris, et Aubervilliers : c’est le repère d’enseignement supérieur et de recherche de la commune, tourné vers les sciences humaines et sociales. Cap Digital, pôle de la transition numérique et écologique, et la CCI Paris Île-de-France sont deux repères régionaux. Nous n’avons pas de lien avec ces organismes.",
+    zone: "Aux portes de Paris, limitrophe de Pantin, de La Courneuve et de Saint-Denis, Aubervilliers est l’une des 130 communes de la Métropole du Grand Paris (7 142 540 habitants). La Journée IA se tient dans vos locaux : audit de 2 à 4 h le matin, formation de 4 h l’après-midi pour 15 participants maximum. Le Diagnostic IA offert, 45 minutes, fait le tri de vos documents et de vos logiciels en amont.",
   },
   faqLocale: [
     {
@@ -228,7 +228,7 @@ export const FICHE_AUBERVILLIERS: FicheLocale = {
     },
     {
       q: "Une entreprise de La Courneuve ou de Pantin peut-elle réserver ?",
-      a: "Oui, toute structure de la Métropole du Grand Paris peut le faire, et la ville de La Courneuve ou celle de Pantin en font partie. Aucun bureau n’est ouvert à Aubervilliers : audit et formation se déroulent chez vous, la formation accueillant 15 personnes au plus. Adresse et date se fixent lors du Diagnostic IA offert, avant toute réservation.",
+      a: "Oui, toute structure de la Métropole du Grand Paris peut le faire, et la ville de La Courneuve ou celle de Pantin en font partie. Audit et formation se déroulent chez vous, la formation accueillant 15 personnes au plus. Adresse et date se fixent lors du Diagnostic IA offert, avant toute réservation.",
     },
     {
       q: "Le Campus Condorcet est-il à Aubervilliers ?",
@@ -248,7 +248,7 @@ export const FICHE_AUBERVILLIERS: FicheLocale = {
       },
       {
         texte:
-          "Le Fort d’Aubervilliers, bâti entre 1843 et 1846 dans les fortifications de Paris, garde quatre de ses cinq bastions d’origine, selon les archives municipales : ici, les vieux murs durent. Le long du canal Saint-Denis, la Street Art Avenue, née en 2016, déroule des œuvres d’art urbain du parc de la Villette jusqu’à Saint-Denis, de quoi changer l’ordinaire d’un trajet vers un rendez-vous ou un entrepôt.",
+          "Le Fort d’Aubervilliers, bâti entre 1843 et 1846 dans les fortifications de Paris, garde quatre de ses cinq bastions d’origine, selon les archives municipales. Le long du canal Saint-Denis, la Street Art Avenue, née en 2016, déroule des œuvres d’art urbain du parc de la Villette jusqu’à Saint-Denis.",
         sources: [
           "https://archives.aubervilliers.fr/Le-Fort-d-Aubervilliers",
           "https://www.aubervilliers.fr/Le-Fort-d-Aubervilliers",
