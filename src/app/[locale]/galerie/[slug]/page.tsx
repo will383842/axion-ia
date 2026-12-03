@@ -16,9 +16,11 @@ import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
+import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
 import {
   buildImageFaqItems,
   buildImageFaqJsonLd,
+  lireFaqFiche,
 } from "@/server/image-bank/services/image-faq.service";
 import {
   imageShowsFounder,
@@ -335,66 +337,129 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
   // chaînes, mot pour mot.
   const licenseLabel = image.licenseType ?? "CC BY 4.0";
-  const faqItems = buildImageFaqItems({ attribution, licenseLabel, locale });
+  const faqItems = buildImageFaqItems({
+    attribution,
+    licenseLabel,
+    locale,
+    faqFiche: lireFaqFiche(tr.faq),
+  });
+  const liensFiche = liensDeFiche(tr.liens, locale);
   const faqJsonLd = buildImageFaqJsonLd({ pageUrl, locale, items: faqItems });
   const pageGraph = {
     ...graph,
     "@graph": [...graph["@graph"], faqJsonLd],
   };
 
+  // Maquette validée (G9, docs/image-bank/maquette-fiche.html) : mobile d'abord,
+  // texte ≥ 16 px, zones tactiles ≥ 44 px (`min-h-11`), aucun défilement
+  // horizontal, blocs contrastés, FAQ en `<details>` natifs, aucun JS client en
+  // plus. Couleurs : variables du thème uniquement. Aucun texte ajouté : chaque
+  // bloc affiche des données de la fiche ou un libellé déjà présent sur le site.
+  const lien =
+    "inline-flex min-h-11 min-w-11 items-center font-semibold underline underline-offset-4";
+  const bouton =
+    "focus-visible:ring-primary inline-flex min-h-11 flex-[1_1_12rem] items-center justify-center gap-2 rounded-full border px-5 py-2 text-center text-base font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
+  const etiquette = "text-fg-soft mb-2 text-base font-semibold tracking-wide uppercase";
+  const intituleBloc = "mb-4 font-serif text-2xl font-medium text-balance text-fg sm:text-3xl";
+
   return (
     // GEO-123 (audit GEO/AEO 2026-08-14) — conteneur de mise en page, pas un
     // `<main>` : le layout `[locale]` en porte deja un, et deux `<main>`
     // imbriques rendent le contenu principal non identifiable.
-    <div className="container mx-auto max-w-6xl px-4 py-10">
+    <div className="bg-bg text-fg text-base leading-relaxed break-words">
       <script
         type="application/ld+json"
         // Un texte de la base contenant `</script>` ne doit pas fermer la balise.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
       />
 
-      {/* Breadcrumb visible — complète le BreadcrumbList JSON-LD + maillage. */}
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-gray-500">
-        <ol className="flex flex-wrap items-center gap-1.5">
-          <li>
-            <Link href={`/${locale}`} className="hover:text-terracotta transition-colors">
-              {isFr ? "Accueil" : "Home"}
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li>
-            <Link
-              href={`/${locale}/${segment}`}
-              className="hover:text-terracotta transition-colors"
-            >
-              {isFr ? "Banque d'images" : "Image bank"}
-            </Link>
-          </li>
-          {moduleCtx && (
-            <>
-              <li aria-hidden="true">/</li>
-              <li>
-                <Link
-                  href={moduleUrl.slice(siteUrl.length)}
-                  className="hover:text-terracotta transition-colors"
-                >
-                  {moduleCtx.label}
-                </Link>
-              </li>
-            </>
-          )}
-          <li aria-hidden="true">/</li>
-          <li className="text-gray-700" aria-current="page">
-            {pageTitle}
-          </li>
-        </ol>
-      </nav>
+      <div className="mx-auto max-w-6xl px-4">
+        {/* Breadcrumb visible — complète le BreadcrumbList JSON-LD + maillage. */}
+        <nav aria-label="Breadcrumb" className="text-fg-soft">
+          <ol className="flex flex-wrap items-center gap-x-2 py-3 text-base">
+            <li className="flex min-h-11 items-center">
+              <Link href={`/${locale}`} className="inline-flex min-h-11 items-center">
+                {isFr ? "Accueil" : "Home"}
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li className="flex min-h-11 items-center">
+              <Link href={`/${locale}/${segment}`} className="inline-flex min-h-11 items-center">
+                {isFr ? "Banque d'images" : "Image bank"}
+              </Link>
+            </li>
+            {moduleCtx && (
+              <>
+                <li aria-hidden="true">/</li>
+                <li className="flex min-h-11 items-center">
+                  <Link
+                    href={moduleUrl.slice(siteUrl.length)}
+                    className="inline-flex min-h-11 items-center"
+                  >
+                    {moduleCtx.label}
+                  </Link>
+                </li>
+              </>
+            )}
+            <li aria-hidden="true">/</li>
+            <li className="text-fg flex min-h-11 items-center" aria-current="page">
+              {pageTitle}
+            </li>
+          </ol>
+        </nav>
 
-      <article className="grid grid-cols-1 gap-10 lg:grid-cols-[2fr_1fr]">
-        {/* Colonne principale — visuel + contenu unique (anti-thin) */}
-        <div className="flex flex-col gap-8">
-          <figure className="relative">
-            <div className="bg-bg relative overflow-hidden rounded-xl border border-gray-100">
+        <header className="max-w-3xl pt-2 pb-6">
+          <h1 className="font-serif text-3xl leading-tight font-medium text-balance sm:text-4xl lg:text-5xl">
+            {pageTitle}
+          </h1>
+          {/* Réponse directe (AEO/GEO) : le résumé, juste sous le titre — bloc
+              « En bref » contrasté de la maquette. Une seule occurrence. */}
+          {tr.aiSummary && (
+            <p className="image-about bg-mocha text-mocha-fg border-terracotta-on-mocha mt-4 rounded-2xl border-l-[6px] p-5 font-serif text-xl leading-snug sm:px-8 sm:py-6 sm:text-2xl">
+              {tr.aiSummary}
+            </p>
+          )}
+          {/* Byline E-E-A-T : autorité (qui ?) + fraîcheur (quand ?) visibles. */}
+          <p className="text-fg-soft mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-base">
+            {imageShowsFounder(image) ? (
+              <Link
+                href={`/${FOUNDER.pageLocale}${FOUNDER.pagePath}`}
+                className="text-fg inline-flex min-h-11 items-center font-semibold"
+              >
+                {isFr ? "Par Williams Jullin" : "By Williams Jullin"}
+              </Link>
+            ) : (
+              <span className="text-fg font-semibold">
+                {isFr ? "Par Axion IA SAS" : "By Axion IA SAS"}
+              </span>
+            )}
+            {publishedLabel && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {isFr ? "Publié le " : "Published "}
+                  <time dateTime={image.publishedAt?.toISOString()}>{publishedLabel}</time>
+                </span>
+              </>
+            )}
+            {updatedLabel && updatedLabel !== publishedLabel && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {isFr ? "Mis à jour le " : "Updated "}
+                  <time dateTime={image.updatedAt?.toISOString()}>{updatedLabel}</time>
+                </span>
+              </>
+            )}
+          </p>
+        </header>
+      </div>
+
+      {/* Scène : le visuel (LCP) sur fond sable, pleine largeur au mobile. */}
+      <div className="bg-sand-deep border-fg-muted border-y pb-4 sm:py-5 lg:py-10">
+        <div className="mx-auto max-w-6xl px-4">
+          <figure className="relative m-0">
+            <div className="bg-paper relative -mx-4 overflow-hidden sm:mx-0 sm:rounded-2xl sm:p-3 sm:shadow-lg">
               <picture>
                 {avifPath && <source type="image/avif" srcSet={heroSrcSet} sizes={heroSrcSizes} />}
                 <img
@@ -405,140 +470,38 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                   width={heroWidth}
                   height={heroHeight}
                   fetchPriority="high"
-                  className="h-auto w-full"
+                  className="h-auto w-full sm:rounded-xl"
                 />
               </picture>
               {/* Badge CC BY 4.0 */}
-              <span className="absolute right-3 bottom-3 rounded bg-black/60 px-2 py-1 text-[11px] font-semibold text-white">
+              <span className="bg-mocha text-mocha-fg absolute right-3 bottom-3 rounded px-2 py-1 text-base font-semibold sm:right-6 sm:bottom-6">
                 CC BY 4.0
               </span>
             </div>
-            {/* Crédit : même valeur que le JSON-LD (copyrightHolder / creditText). */}
-            <p className="mt-3 text-sm text-gray-600">
-              {isFr
-                ? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
-                : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`}
-            </p>
-            {tr.caption && (
-              <figcaption className="mt-3 text-sm text-gray-500 italic">{tr.caption}</figcaption>
-            )}
+            <figcaption className="mt-4 flex flex-wrap justify-between gap-x-6 gap-y-2 text-base">
+              {tr.caption && (
+                <span className="max-w-xl font-serif text-lg italic">{tr.caption}</span>
+              )}
+              {/* Crédit : même valeur que le JSON-LD (copyrightHolder / creditText). */}
+              <span className="text-fg-soft">
+                {isFr
+                  ? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
+                  : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`}
+              </span>
+            </figcaption>
             {/* V2-21 : texte lu DANS l'image (OCR de l'enrichissement), en HTML natif
                 visible — chiffres et listes citables sans lire les pixels. `<details>`
                 natif : aucun JS client. Rien n'est écrit ici si l'OCR n'a rien lu. */}
             {tr.embeddedText?.trim() && (
-              <details className="mt-3 rounded-lg border border-gray-100 p-3 text-sm text-gray-700">
-                <summary className="cursor-pointer font-semibold text-gray-900">
+              <details className="bg-paper border-fg-muted mt-3 rounded-xl border text-base">
+                <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
                   {isFr ? "Texte présent dans l'image" : "Text shown in the image"}
                 </summary>
-                <p className="mt-2 leading-relaxed whitespace-pre-line">{tr.embeddedText}</p>
+                <p className="px-4 pb-4 whitespace-pre-line">{tr.embeddedText}</p>
               </details>
             )}
           </figure>
 
-          <header>
-            <h1 className="text-2xl leading-snug font-bold text-gray-900 lg:text-3xl">
-              {pageTitle}
-            </h1>
-            {/* Réponse directe (AEO/GEO) : le résumé, juste sous le titre. */}
-            {tr.aiSummary && (
-              <p className="image-about mt-3 text-base leading-relaxed text-gray-900">
-                {tr.aiSummary}
-              </p>
-            )}
-            {/* Byline E-E-A-T : autorité (qui ?) + fraîcheur (quand ?) visibles. */}
-            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
-              {imageShowsFounder(image) ? (
-                <Link
-                  href={`/${FOUNDER.pageLocale}${FOUNDER.pagePath}`}
-                  className="hover:text-terracotta font-medium text-gray-600"
-                >
-                  {isFr ? "Par Williams Jullin" : "By Williams Jullin"}
-                </Link>
-              ) : (
-                <span className="font-medium text-gray-600">
-                  {isFr ? "Par Axion IA SAS" : "By Axion IA SAS"}
-                </span>
-              )}
-              {publishedLabel && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {isFr ? "Publié le " : "Published "}
-                    <time dateTime={image.publishedAt?.toISOString()}>{publishedLabel}</time>
-                  </span>
-                </>
-              )}
-              {updatedLabel && updatedLabel !== publishedLabel && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {isFr ? "Mis à jour le " : "Updated "}
-                    <time dateTime={image.updatedAt?.toISOString()}>{updatedLabel}</time>
-                  </span>
-                </>
-              )}
-            </p>
-            {tr.description && (
-              <p className="image-description mt-3 text-base leading-relaxed text-gray-700">
-                {tr.description}
-              </p>
-            )}
-          </header>
-
-          {/* Contexte métier + lien interne vers la page service correspondante. */}
-          {moduleCtx && (
-            <section className="bg-bg rounded-xl border border-gray-100 p-5">
-              <h2 className="mb-2 text-sm font-semibold text-gray-900">
-                {isFr ? "En lien avec ce visuel" : "Related to this visual"}
-              </h2>
-              <p className="text-sm leading-relaxed text-gray-600">{moduleCtx.blurb}</p>
-              <Link
-                href={moduleCtx.href}
-                className="text-terracotta mt-3 inline-flex items-center gap-1 text-sm font-semibold hover:underline"
-              >
-                {moduleCtx.cta} <span aria-hidden="true">→</span>
-              </Link>
-            </section>
-          )}
-
-          {/* D1 (G2) — FAQ courte : licence, citation. Le texte
-              affiché est la source exacte du nœud `FAQPage` du JSON-LD. */}
-          <section>
-            <h2 className="mb-2 text-lg font-semibold text-gray-900">
-              {isFr ? "Questions fréquentes" : "Frequently asked questions"}
-            </h2>
-            <dl className="space-y-4">
-              {faqItems.map((item) => (
-                <div key={item.question}>
-                  <dt className="text-sm font-semibold text-gray-900">{item.question}</dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-gray-600">{item.answer}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          {/* Sujets (keywords secondaires enrichis) — densité sémantique. */}
-          {secondaryKeywords.length > 0 && (
-            <section>
-              <h2 className="mb-2 text-[11px] font-semibold tracking-widest text-gray-400 uppercase">
-                {isFr ? "Sujets" : "Topics"}
-              </h2>
-              <ul className="flex flex-wrap gap-2">
-                {secondaryKeywords.map((k) => (
-                  <li key={k} className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700">
-                    {k}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-
-        {/* Sidebar métadonnées */}
-        <aside
-          className="flex flex-col gap-6"
-          aria-label={isFr ? "Métadonnées de l'image" : "Image metadata"}
-        >
           {/* Boutons téléchargement.
 
               🔴 GEO-035 (audit GEO/AEO 2026-08-14) — `rel="nofollow"` OBLIGATOIRE.
@@ -553,12 +516,12 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               `X-Robots-Tag: noindex, nofollow` de la route ferme le troisième
               chemin. Les trois sont volontaires : un seul suffirait à un robot
               respectueux, les trois couvrent les autres. */}
-          <div className="flex flex-col gap-2.5">
+          <div className="mt-4 flex flex-wrap gap-3">
             <a
               href={dlJpeg}
               download
               rel="nofollow"
-              className="bg-terracotta focus-visible:ring-terracotta flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+              className={`${bouton} bg-mocha text-mocha-fg border-mocha-fg hover:bg-mocha-soft`}
             >
               <DownloadIcon className="h-4 w-4" />
               {isFr ? "Télécharger JPG" : "Download JPG"}
@@ -567,140 +530,235 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               href={dlWebp}
               download
               rel="nofollow"
-              className="hover:border-terracotta hover:text-terracotta focus-visible:ring-terracotta flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+              className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
             >
               <DownloadIcon className="h-4 w-4" />
               {isFr ? "Télécharger WebP" : "Download WebP"}
             </a>
+            <a
+              href="#licence"
+              className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
+            >
+              {isFr ? "Licence et citation" : "License and credit"}
+            </a>
           </div>
+        </div>
+      </div>
 
-          {/* Séparateur */}
-          <hr className="border-gray-100" />
-
-          {/* Détails */}
-          <section>
-            <h2 className="mb-3 text-[11px] font-semibold tracking-widest text-gray-400 uppercase">
-              {isFr ? "Détails" : "Details"}
-            </h2>
-            <dl className="space-y-2">
-              {image.width && image.height && (
-                <DetailRow
-                  label={isFr ? "Dimensions" : "Dimensions"}
-                  value={`${image.width} × ${image.height} px`}
-                />
-              )}
-              <DetailRow label={isFr ? "Orientation" : "Orientation"} value={orientation} />
-              <DetailRow label="Format" value={image.fileFormat?.toUpperCase() ?? "WebP"} />
-              <DetailRow label="Ratio" value={ratioStr} />
-              <DetailRow
-                label={isFr ? "Licence" : "License"}
-                value={
-                  <a
-                    href="https://creativecommons.org/licenses/by/4.0/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-terracotta hover:underline"
-                  >
-                    {image.licenseType ?? "CC BY 4.0"}
-                  </a>
-                }
-              />
-              {image.copyrightHolder && <DetailRow label="© Copyright" value={creditHolder} />}
-              {image.photographerName && (
-                <DetailRow
-                  label={isFr ? "Photographe" : "Photographer"}
-                  value={image.photographerName}
-                />
-              )}
-            </dl>
-          </section>
-
-          {/* Localisation */}
-          {image.geoPlacename && (
-            <section>
-              <h2 className="mb-2 text-[11px] font-semibold tracking-widest text-gray-400 uppercase">
-                {isFr ? "Lieu" : "Location"}
+      <article>
+        {/* Description + contexte métier : une colonne au mobile, deux au bureau. */}
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 lg:grid-cols-[2fr_1fr] lg:gap-14">
+          <div className="min-w-0">
+            {tr.description && (
+              <>
+                <h2 className={intituleBloc}>{isFr ? "Description" : "Description"}</h2>
+                <p className="image-description max-w-prose text-lg leading-relaxed">
+                  {tr.description}
+                </p>
+              </>
+            )}
+          </div>
+          {/* Contexte métier + lien interne vers la page service correspondante. */}
+          {moduleCtx && (
+            <aside
+              aria-labelledby="lien"
+              className="bg-primary-soft border-primary self-start rounded-2xl border p-5"
+            >
+              <h2 id="lien" className="mb-2 font-serif text-xl font-medium">
+                {isFr ? "En lien avec ce visuel" : "Related to this visual"}
               </h2>
-              <p className="flex items-center gap-1.5 text-sm text-gray-700">
-                <PinIcon className="text-terracotta h-4 w-4 flex-shrink-0" />
-                {image.geoPlacename}
-              </p>
-            </section>
+              <p className="mb-3">{moduleCtx.blurb}</p>
+              <Link href={moduleCtx.href} className={`${lien} text-primary`}>
+                {moduleCtx.cta} <span aria-hidden="true">→</span>
+              </Link>
+            </aside>
           )}
+        </div>
 
-          {/* Module / sous-module — wrappé en <section> + h2 pour la cohérence
-              sémantique avec les autres blocs métadonnées (Détails/Lieu/Tags). */}
-          {image.module && (
-            <section>
-              <h2 className="mb-2 text-[11px] font-semibold tracking-widest text-gray-400 uppercase">
-                Module
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                <span className="bg-bg rounded-full border border-gray-200 px-3 py-1 text-[11px] text-gray-600">
-                  {image.module}
-                </span>
-                {image.subModule && (
-                  <span className="bg-bg rounded-full border border-gray-200 px-3 py-1 text-[11px] text-gray-500">
-                    {image.subModule}
+        {/* D1 (G2) — FAQ courte : licence, citation. Le texte affiché est la source
+            exacte du nœud `FAQPage` du JSON-LD (une seule FAQ, `<details>` natifs). */}
+        <section aria-labelledby="faq" className="bg-sand border-sand-deep border-y py-10">
+          <div className="mx-auto max-w-3xl px-4">
+            <h2 id="faq" className={intituleBloc}>
+              {isFr ? "Questions fréquentes" : "Frequently asked questions"}
+            </h2>
+            {faqItems.map((item, i) => (
+              <details
+                key={item.question}
+                open={i === 0}
+                className="bg-paper border-fg-muted mb-3 rounded-xl border shadow-sm"
+              >
+                <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-xl px-5 py-3">
+                  <h3 className="text-base leading-snug font-bold">{item.question}</h3>
+                  <span aria-hidden="true" className="text-terracotta flex-none text-2xl">
+                    +
                   </span>
-                )}
-              </div>
-            </section>
-          )}
+                </summary>
+                <p className="text-fg-soft px-5 pb-5">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
 
-          {/* Tags */}
-          {image.tags.length > 0 && (
-            <section>
-              <h2 className="mb-2 text-[11px] font-semibold tracking-widest text-gray-400 uppercase">
-                Tags
-              </h2>
-              <ul className="flex flex-wrap gap-2">
-                {image.tags.map(({ tag }) => (
-                  <li
-                    key={tag.id}
-                    className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700"
+        {/* Pour aller plus loin : libellés déjà présents sur le site. */}
+        <section aria-labelledby="loin" className="mx-auto max-w-6xl px-4 py-10">
+          <h2 id="loin" className={intituleBloc}>
+            {isFr ? "Pour aller plus loin" : "Go further"}
+          </h2>
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {[
+              ...(moduleCtx ? [{ href: moduleCtx.href, label: moduleCtx.label }] : []),
+              { href: `/${locale}/journee-ia`, label: isFr ? "La Journée IA" : "AI Day" },
+              { href: `/${locale}/contact`, label: isFr ? "Nous contacter" : "Contact us" },
+              ...liensFiche,
+            ]
+              .filter((c, i, tous) => tous.findIndex((d) => d.href === c.href) === i)
+              .map((c) => (
+                <li key={c.href}>
+                  <Link
+                    href={c.href}
+                    className="bg-paper border-sand-deep border-t-mocha hover:border-terracotta flex h-full min-h-11 flex-col rounded-xl border border-t-4 p-5 shadow-sm"
                   >
-                    {tag.translations.find((t) => t.languageCode === locale)?.name ?? tag.slug}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+                    <strong className="font-serif text-xl font-medium">{c.label}</strong>
+                    <span aria-hidden="true" className="text-primary mt-auto pt-4 font-bold">
+                      {isFr ? "Ouvrir" : "Open"} →
+                    </span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </section>
 
-          {/* Attribution CC BY 4.0 — utilité réelle pour la réutilisation. */}
-          <section>
-            <h2 className="mb-2 text-[11px] font-semibold tracking-widest text-gray-400 uppercase">
-              {isFr ? "Attribution (CC BY 4.0)" : "Attribution (CC BY 4.0)"}
+        {/* Bandeau contact : /contact et /journee-ia, jamais /appel dans ce bloc. */}
+        <section aria-labelledby="contact" className="bg-mocha text-mocha-fg py-12">
+          <div className="mx-auto max-w-6xl px-4">
+            <h2 id="contact" className="mb-6 font-serif text-2xl font-medium sm:text-3xl">
+              {isFr ? "Nous contacter" : "Contact us"}
             </h2>
-            <p className="mb-2 text-xs text-gray-500">
-              {isFr
-                ? "Réutilisez cette image librement en créditant :"
-                : "Reuse this image freely with credit:"}
-            </p>
-            <code className="bg-bg block rounded-lg border border-gray-100 p-3 text-[11px] leading-relaxed text-gray-700 select-all">
-              {attribution}
-            </code>
-          </section>
-        </aside>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href={`/${locale}/contact`}
+                className={`${bouton} bg-mocha-fg text-mocha border-mocha-fg sm:flex-[0_1_16rem]`}
+              >
+                {isFr ? "Nous écrire" : "Write to us"}
+              </Link>
+              <Link
+                href={`/${locale}/journee-ia`}
+                className={`${bouton} text-mocha-fg border-mocha-fg sm:flex-[0_1_16rem]`}
+              >
+                {isFr ? "La Journée IA" : "AI Day"}
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Licence, détails, sujets, attribution. */}
+        <section id="licence" aria-labelledby="lic" className="mx-auto max-w-6xl px-4 py-10">
+          <h2 id="lic" className={intituleBloc}>
+            {isFr ? "Licence et téléchargement" : "License and download"}
+          </h2>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr_1fr] lg:gap-14">
+            {/* Attribution CC BY 4.0 — utilité réelle pour la réutilisation. */}
+            <div className="bg-paper border-fg-muted min-w-0 rounded-2xl border p-5">
+              <p className="mb-3">
+                {isFr
+                  ? "Réutilisez cette image librement en créditant :"
+                  : "Reuse this image freely with credit:"}
+              </p>
+              <code className="bg-sand border-fg-muted block rounded-lg border border-dashed p-3 font-mono text-base leading-relaxed [overflow-wrap:anywhere] select-all">
+                {attribution}
+              </code>
+            </div>
+            <div className="min-w-0">
+              <h3 className={etiquette}>{isFr ? "Détails" : "Details"}</h3>
+              <dl>
+                {image.width && image.height && (
+                  <DetailRow label="Dimensions" value={`${image.width} × ${image.height} px`} />
+                )}
+                <DetailRow label="Orientation" value={orientation} />
+                <DetailRow label="Format" value={image.fileFormat?.toUpperCase() ?? "WebP"} />
+                <DetailRow label="Ratio" value={ratioStr} />
+                <DetailRow
+                  label={isFr ? "Licence" : "License"}
+                  value={
+                    <a
+                      href="https://creativecommons.org/licenses/by/4.0/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
+                    >
+                      {image.licenseType ?? "CC BY 4.0"}
+                    </a>
+                  }
+                />
+                {image.copyrightHolder && <DetailRow label="© Copyright" value={creditHolder} />}
+                {image.photographerName && (
+                  <DetailRow
+                    label={isFr ? "Photographe" : "Photographer"}
+                    value={image.photographerName}
+                  />
+                )}
+                {image.geoPlacename && (
+                  <DetailRow label={isFr ? "Lieu" : "Location"} value={image.geoPlacename} />
+                )}
+                {image.module && (
+                  <DetailRow
+                    label="Module"
+                    value={image.subModule ? `${image.module} · ${image.subModule}` : image.module}
+                  />
+                )}
+              </dl>
+
+              {/* Sujets (keywords secondaires enrichis) — densité sémantique. */}
+              {secondaryKeywords.length > 0 && (
+                <>
+                  <h3 className={`${etiquette} mt-6`}>{isFr ? "Sujets" : "Topics"}</h3>
+                  <ul className="flex flex-wrap gap-2">
+                    {secondaryKeywords.map((k) => (
+                      <li
+                        key={k}
+                        className="bg-sand border-sand-deep rounded-full border px-3 py-1 text-base"
+                      >
+                        {k}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {image.tags.length > 0 && (
+                <>
+                  <h3 className={`${etiquette} mt-6`}>Tags</h3>
+                  <ul className="flex flex-wrap gap-2">
+                    {image.tags.map(({ tag }) => (
+                      <li
+                        key={tag.id}
+                        className="bg-sand border-sand-deep rounded-full border px-3 py-1 text-base"
+                      >
+                        {tag.translations.find((t) => t.languageCode === locale)?.name ?? tag.slug}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
       </article>
 
       {/* Images similaires — maillage interne + différenciation anti-duplicate. */}
       {related.length > 0 && (
-        <section className="mt-16">
-          <h2 className="mb-5 text-xl font-bold text-gray-900">
-            {isFr ? "Images similaires" : "Related images"}
-          </h2>
-          <GalleryGrid
-            images={related}
-            locale={locale}
-            cdnUrl={cdnUrl}
-            firstImagePriority={false}
-          />
-          <div className="mt-6">
-            <Link
-              href={`/${locale}/${segment}`}
-              className="text-terracotta inline-flex items-center gap-1 text-sm font-semibold hover:underline"
-            >
+        <section aria-labelledby="sim" className="bg-sand border-sand-deep border-y py-10">
+          <div className="mx-auto max-w-6xl px-4">
+            <h2 id="sim" className={intituleBloc}>
+              {isFr ? "Images similaires" : "Related images"}
+            </h2>
+            <GalleryGrid
+              images={related}
+              locale={locale}
+              cdnUrl={cdnUrl}
+              firstImagePriority={false}
+            />
+            <Link href={`/${locale}/${segment}`} className={`${lien} mt-4`}>
               {isFr ? "Voir toute la banque d'images" : "Browse the full image bank"}{" "}
               <span aria-hidden="true">→</span>
             </Link>
@@ -785,9 +843,9 @@ function calcRatio(w: number, h: number): string {
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex justify-between gap-4 border-b border-gray-100 py-1.5">
-      <dt className="text-xs text-gray-500">{label}</dt>
-      <dd className="text-right text-xs font-medium text-gray-800">{value}</dd>
+    <div className="border-sand-deep flex justify-between gap-4 border-b py-2 text-base">
+      <dt className="text-fg-soft">{label}</dt>
+      <dd className="text-fg text-right font-semibold">{value}</dd>
     </div>
   );
 }
@@ -807,24 +865,6 @@ function DownloadIcon(props: React.SVGProps<SVGSVGElement>) {
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <polyline points="7 10 12 15 17 10" />
       <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-  );
-}
-
-function PinIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" />
-      <circle cx="12" cy="10" r="3" />
     </svg>
   );
 }

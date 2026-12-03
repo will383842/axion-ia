@@ -157,6 +157,7 @@ function deps(over: Partial<DependancesFileMaj> = {}): DependancesFileMaj {
     coutCampagneUsd: vi.fn(async () => 0),
     candidats: async () => [art("ai-act-impact-eti-france-2026")],
     noter: vi.fn(async () => {}),
+    questionsPrises: vi.fn(async () => new Map()),
     reecrire: vi.fn(async () => sortie()),
     controlerDoctrine: vi.fn(async () => []),
     enregistrer: vi.fn(async () => true),
@@ -345,6 +346,35 @@ describe("problemesDeMeta", () => {
     expect(
       problemesDeMeta("Projet d'IA au succès garanti : le cadrer", DESCRIPTION).join(" "),
     ).toMatch(/garanti/);
+  });
+});
+
+describe("questions de FAQ déjà portées ailleurs", () => {
+  const prises = new Map([
+    ["que faut-il prevoir au point 1", { question: "Que faut-il prévoir ?", slug: "autre-slug" }],
+  ]);
+
+  it("refus qui nomme la question et le slug ; rien n'est écrit", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    const d = deps({ consignerRefus, questionsPrises: async () => prises });
+    const r = await executerFileMajArticles(d);
+    expect(r.resultats[0]?.statut).toBe("refuse-par-controle");
+    expect(r.resultats[0]?.problemes?.join(" ")).toContain("Que faut-il prévoir au point 1 ?");
+    expect(r.resultats[0]?.problemes?.join(" ")).toContain("autre-slug");
+    expect(d.enregistrer).not.toHaveBeenCalled();
+    expect(d.reecrire).toHaveBeenCalledWith(expect.objectContaining({ questionsPrises: prises }));
+  });
+
+  it("lecture en panne : aucun appel payant", async () => {
+    const d = deps({
+      questionsPrises: async () => {
+        throw new Error("base");
+      },
+    });
+    const r = await executerFileMajArticles(d);
+    expect(r.resultats[0]?.statut).toBe("erreur-reecriture");
+    expect(d.reecrire).not.toHaveBeenCalled();
+    expect(d.enregistrer).not.toHaveBeenCalled();
   });
 });
 
@@ -580,6 +610,7 @@ describe("un porteur de coût par article", () => {
       coutCampagneUsd: async () => 0,
       reserverQuota: async () => 1,
       noter: async () => {},
+      questionsPrises: async () => new Map(),
       tracer: async () => {},
       enregistrer: async () => true,
       marquerFait: async () => {},

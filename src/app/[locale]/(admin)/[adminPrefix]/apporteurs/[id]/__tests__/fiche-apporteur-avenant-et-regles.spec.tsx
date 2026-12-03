@@ -61,6 +61,9 @@ vi.mock("@/components/admin/apporteurs/fiche/FinDeVieEtVigilance", () => ({
   FinDeVie: () => null,
   SoldeNegatifFiche: () => null,
 }));
+vi.mock("@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche", () => ({
+  lireRendezVousCalendlyDeLaFiche: async () => ({ etat: "sans_dossier" }),
+}));
 vi.mock("@/features/apporteurs-reseau/solde-negatif", () => ({
   lireSoldeNegatif: async () => null,
 }));
@@ -162,6 +165,8 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", async () => {
   return {
     LIBELLE_STATUT_APPORTEUR: { signe: "Signé" },
     lireFicheApporteur: () => Promise.resolve(fiche),
+    lirePiecesHistorique: () => Promise.resolve([]),
+    lirePhotoCourante: () => Promise.resolve(null),
     lireChangementsRegimeTva: async () => [],
     lireHistoriqueEmailsApporteur: async () => [],
     lireHistoriqueEmailsApporteurDetail: async () => ({ emails: [], tronque: false, adresses: [] }),

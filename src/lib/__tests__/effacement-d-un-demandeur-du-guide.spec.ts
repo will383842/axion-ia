@@ -84,6 +84,7 @@ beforeEach(() => {
       { emailLogId: "l1", subject: "Votre guide", html: `<p>${DEMANDEUR}</p>`, text: DEMANDEUR },
       { emailLogId: "l2", subject: "Votre guide", html: `<p>${AUTRE}</p>`, text: AUTRE },
     ]),
+    emailZohoEnvoye: table([]),
     emailOutbox: table([
       { id: "o1", recipient: DEMANDEUR, payload: { email: DEMANDEUR } },
       { id: "o2", recipient: AUTRE, payload: { email: AUTRE } },

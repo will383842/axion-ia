@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
@@ -121,6 +122,9 @@ export default async function ImplementationByFunctionPage({ params }: Props) {
           })}
         </ul>
       </Section>
+
+      {/* Infographies reçues pour cette page — avant le CTA final. */}
+      <InfographiesDeLaPage chemin="/fr/implementation/par-fonction" locale={loc} />
 
       <CtaBlock
         title={isFr ? "Vous ne savez pas par où commencer ?" : "Not sure where to start?"}

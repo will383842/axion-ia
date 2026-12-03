@@ -22,6 +22,11 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import {
+  DUREE_CONTRAT_TERMINE_ANS,
+  DUREE_INACTIF_MOIS,
+  DUREE_REFUSE_MOIS,
+} from "@/features/apporteurs-reseau/purge-rgpd-regles";
 import { LEGAL_PAGES } from "../legal";
 import { FORMULAIRE } from "../recrutement/tunnel-facebook";
 import { VSL_CONSENT_TEXTE } from "@/lib/commercial-application/vsl-apporteur";
@@ -64,6 +69,61 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     expect(EN()).not.toMatch(/automatic deletion/i);
     expect(EN()).not.toMatch(/24 months/);
     expect(EN()).toMatch(/it is not deleted automatically/);
+  });
+
+  it("🔴 les pièces gardées après vérification et leurs trois durées sont dites, couplées aux constantes de la purge", () => {
+    // Décision du 03/12/2026 : identité, Kbis, RIB et autres pièces sont gardées après vérification.
+    expect(DUREE_CONTRAT_TERMINE_ANS).toBe(5);
+    expect(DUREE_REFUSE_MOIS).toBe(6);
+    expect(DUREE_INACTIF_MOIS).toBe(24);
+    expect(FR()).toMatch(/Pièces justificatives/);
+    expect(FR()).toMatch(/conservées chiffrées après leur vérification/);
+    expect(FR()).toMatch(/Kbis/);
+    expect(FR()).toMatch(
+      /effacés au plus tard cinq ans après le plus tardif de la fin du contrat et du dernier virement/,
+    );
+    expect(FR()).toMatch(/six mois après un refus/);
+    expect(FR()).toMatch(
+      /vingt-quatre mois après la dernière activité d'un dossier jamais contresigné par Axion IA/,
+    );
+    expect(EN()).toMatch(/Supporting documents/);
+    expect(EN()).toMatch(/kept encrypted after they have been checked/);
+    expect(EN()).toMatch(
+      /erased at the latest five years after the later of the end of the contract and the last payment/,
+    );
+    expect(EN()).toMatch(/six months after your application is refused/);
+    expect(FR()).toMatch(
+      /un dossier jamais contresigné peut être supprimé plus tôt, à votre demande/,
+    );
+    expect(EN()).toMatch(
+      /a file that was never countersigned may be deleted earlier, at your request/,
+    );
+    expect(EN()).toMatch(
+      /twenty-four months after the last activity on a file that was never countersigned by Axion IA/,
+    );
+    expect(FR()).not.toMatch(/supprimées? dès/i);
+  });
+
+  it("🔴 l'effacement « au plus tard » ne vise que l'identité et le RIB, jamais Kbis, assurance ni vigilance", () => {
+    // La purge (purge-rgpd.ts) n'efface que l'identité et le RIB ; les autres pièces
+    // ne sont jamais effacées par elle. La phrase d'effacement ne doit pas les couvrir.
+    const fr = FR() ?? "";
+    const en = EN() ?? "";
+    const phraseFr = fr.match(/[^.]*effacés au plus tard[^.]*\./)?.[0] ?? "";
+    const phraseEn = en.match(/[^.]*erased at the latest[^.]*\./)?.[0] ?? "";
+    expect(phraseFr, "phrase d'effacement FR absente").not.toBe("");
+    expect(phraseEn, "phrase d'effacement EN absente").not.toBe("");
+    expect(phraseFr).toMatch(/pièce d'identité et votre RIB/);
+    expect(phraseEn).toMatch(/identity document and bank details document/);
+    expect(phraseFr).not.toMatch(/Kbis|immatriculation|assurance|vigilance|autres pièces|Elles/);
+    expect(phraseEn).not.toMatch(/Kbis|registration|insurance|compliance|other documents|They/);
+    // Les autres pièces sont dites conservées, pas effacées.
+    expect(fr).toMatch(
+      /autres pièces \(justificatif d'immatriculation, attestation d'assurance, attestation de vigilance, autres pièces\) sont conservées comme pièces justificatives/,
+    );
+    expect(en).toMatch(
+      /other documents \(company registration extract, insurance certificate, compliance certificate, other documents\) are kept as supporting documents/,
+    );
   });
 
   it("🔴 les cases de consentement ne promettent plus de durée de suppression", () => {
