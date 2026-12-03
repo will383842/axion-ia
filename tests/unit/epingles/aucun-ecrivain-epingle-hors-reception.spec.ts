@@ -8,6 +8,8 @@ import { lire, sourcesExigeesSous } from "../ci/sources-du-circuit-visio";
  * retrait) vivent dans la réception.
  */
 const RECEPTION = "src/server/epingles/reception.ts";
+/** Lot S-7 : seul autre écrivain, et il ne fait que `deleteMany` (lignes retirées avant l'asset). */
+const ORPHELINS = "src/server/epingles/orphelins.ts";
 const DOSSIERS = ["src", "scripts", "prisma"] as const;
 
 const MOTIFS: ReadonlyArray<RegExp> = [
@@ -26,9 +28,14 @@ describe("⛔ aucun écrivain d'EpingleSurPage hors de la réception", () => {
   });
   it("aucun autre fichier n'écrit une épingle", () => {
     expect(
-      ecrivains.filter((f) => f !== RECEPTION),
+      ecrivains.filter((f) => f !== RECEPTION && f !== ORPHELINS),
       "ces fichiers écrivent EpingleSurPage sans passer par src/server/epingles/reception.ts",
     ).toEqual([]);
+  });
+  it("le retrait des orphelins (S-7) ne fait que supprimer des lignes, jamais créer ni modifier", () => {
+    const src = lire(ORPHELINS);
+    expect(src).toMatch(/\.epingleSurPage\.deleteMany\(/);
+    expect(src).not.toMatch(/\.epingleSurPage\.(create|createMany|update|updateMany|upsert)\(/);
   });
   it("le motif détecte bien un écrivain (témoin)", () => {
     expect(ecrit("await tx.epingleSurPage.upsert({ where, create, update })")).toBe(true);

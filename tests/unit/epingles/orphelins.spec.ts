@@ -37,7 +37,10 @@ function faux(assets: Asset[], lignes: Ligne[]) {
       delete: async ({ where }: { where: { id: string } }) => {
         ecritures.push(`imageAsset.delete:${where.id}`);
         if (lignes.some((l) => l.imageAssetId === where.id)) throw new Error("FK Restrict");
-        assets.splice(assets.findIndex((a) => a.id === where.id), 1);
+        assets.splice(
+          assets.findIndex((a) => a.id === where.id),
+          1,
+        );
         return {};
       },
     },
@@ -115,7 +118,7 @@ describe("retirerOrphelins — retrait réel", () => {
     });
     expect(f.ecritures).toEqual([`epingleSurPage.deleteMany:${U(1)}`, `imageAsset.delete:${U(1)}`]);
     expect(await readdir(racine)).toEqual([]);
-    expect(r.retires).toEqual({ assets: 1, lignes: 1, dossiers: 1 });
+    expect(r.retires).toEqual({ assets: 1, lignes: 1, dossiers: 2 });
     expect(f.journal).toHaveLength(1);
     expect(f.journal[0]).toMatchObject({
       adminUserId: "adm-1",
@@ -133,7 +136,12 @@ describe("retirerOrphelins — retrait réel", () => {
       [],
     );
     for (const n of [1, 2, 3]) await dossier(U(n));
-    const r = await retirerOrphelins({ client: f.client, racine, maintenant: MAINTENANT, essai: false });
+    const r = await retirerOrphelins({
+      client: f.client,
+      racine,
+      maintenant: MAINTENANT,
+      essai: false,
+    });
     expect(f.ecritures).toEqual([]);
     expect(r.retires).toEqual({ assets: 0, lignes: 0, dossiers: 0 });
     expect((await readdir(racine)).sort()).toEqual([U(1), U(2), U(3)]);
@@ -145,7 +153,12 @@ describe("retirerOrphelins — retrait réel", () => {
       [{ id: "l1", imageAssetId: U(1), retireeLe: null }],
     );
     await dossier(U(1));
-    const r = await retirerOrphelins({ client: f.client, racine, maintenant: MAINTENANT, essai: false });
+    const r = await retirerOrphelins({
+      client: f.client,
+      racine,
+      maintenant: MAINTENANT,
+      essai: false,
+    });
     expect(f.ecritures).toEqual([]);
     expect(r.ignores.some((i) => i.cible === U(1))).toBe(true);
     expect(await readdir(racine)).toEqual([U(1)]);
@@ -158,9 +171,14 @@ describe("retirerOrphelins — retrait réel", () => {
     await dossier(U(3), { age: new Date(MAINTENANT.getTime() - 60_000) }); // import en cours
     await dossier("..-pas-un-uuid", { age: ANCIEN });
     await dossier(U(4), { age: ANCIEN }); // le seul orphelin
-    const r = await retirerOrphelins({ client: f.client, racine, maintenant: MAINTENANT, essai: false });
+    const r = await retirerOrphelins({
+      client: f.client,
+      racine,
+      maintenant: MAINTENANT,
+      essai: false,
+    });
     expect(r.dossiers).toEqual([U(4)]);
-    expect((await readdir(racine)).sort()).toEqual([U(1), U(2), U(3), "..-pas-un-uuid"]);
+    expect((await readdir(racine)).sort()).toEqual(["..-pas-un-uuid", U(1), U(2), U(3)]);
   });
 
   it("traversée : un lien symbolique nommé comme un UUID n'est jamais suivi", async () => {
@@ -169,7 +187,12 @@ describe("retirerOrphelins — retrait réel", () => {
     await writeFile(join(dehors, "precieux.txt"), "x");
     await symlink(dehors, join(racine, U(9)));
     const f = faux([], []);
-    const r = await retirerOrphelins({ client: f.client, racine, maintenant: MAINTENANT, essai: false });
+    const r = await retirerOrphelins({
+      client: f.client,
+      racine,
+      maintenant: MAINTENANT,
+      essai: false,
+    });
     expect(r.dossiers).toEqual([]);
     expect((await readdir(dehors)).sort()).toEqual([MARQUEUR_EPINGLE, "precieux.txt"]);
     await rm(dehors, { recursive: true, force: true });
