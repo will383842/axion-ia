@@ -117,14 +117,14 @@ export function trouverVille(slug, module, lieu) {
 export function analyserPage(slug, html) {
   const noeud = noeudImage(noeudsJsonLd(html)) ?? {};
   const categorie = meta(html, "category");
-  const module = MODULES.includes(categorie) ? categorie : "graphique";
+  const moduleImage = MODULES.includes(categorie) ? categorie : "graphique";
   const lieu = noeud.contentLocation?.name ?? "";
   const hero = /<picture>[\s\S]*?<img([^>]*)>/.exec(html)?.[1] ?? "";
   const attribut = (nom) => decoder(new RegExp(` ${nom}="([^"]*)"`).exec(hero)?.[1] ?? "");
   return {
     slug,
-    module,
-    villeSlug: trouverVille(slug, module, lieu),
+    module: moduleImage,
+    villeSlug: trouverVille(slug, moduleImage, lieu),
     lieu,
     imageUrl: attribut("src"),
     texteImage: String(noeud.text ?? ""),
