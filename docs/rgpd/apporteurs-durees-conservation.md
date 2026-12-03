@@ -22,6 +22,7 @@ quatre derniers caractères gardés comme preuve du compte payé).
 
 - **Aucune purge** si de l'argent est en jeu (commission ni versée ni annulée), si un litige est ouvert, ou si un changement de compte est en cours.
 - Date absente ou doute : on garde.
+- La purge d'un apporteur retire aussi sa **page Équipe** (fiche publique), juste après la transaction d'effacement ; ce retrait ne bloque jamais la purge.
 - **Éteinte par défaut.** Pour l'ESSAI, poser sur le worker `APPORTEURS_PURGE_RGPD=essai` (rien n'est effacé ; une seule alerte avec des compteurs, aucun nom, e-mail ni chemin). Le vrai effacement exige la valeur explicite `appliquer`. Variable du worker `APPORTEURS_PURGE_RGPD` : absente = rien ne tourne ; `essai` = rien n'est écrit, une alerte
   récapitulative (nombres par règle, aucun nom) ; `appliquer` = efface. Le 1er du mois (jour de Paris), 20 apporteurs au plus par passage.
 - Chaque purge est tracée : table `apporteur_purges_rgpd` (identifiant d'apporteur, éléments effacés, règle, dates ; ajout seul).
