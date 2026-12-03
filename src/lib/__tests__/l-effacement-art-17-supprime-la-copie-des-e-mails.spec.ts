@@ -176,6 +176,7 @@ beforeEach(() => {
       },
     ]),
     emailOutbox: table([]),
+    emailZohoEnvoye: table([]),
     enrollment: table([
       { id: INSCRIPTION_REELLE, sessionId: SESSION_REELLE, estTestInterne: false },
       { id: INSCRIPTION_ESSAI, sessionId: SESSION_ESSAI, estTestInterne: false },

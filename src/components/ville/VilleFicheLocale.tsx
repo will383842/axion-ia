@@ -219,14 +219,6 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
               </summary>
               <p className="text-fg-soft mt-3 leading-relaxed">{fiche.epci.communes.join(", ")}.</p>
             </details>
-            <p className="mt-4 text-base">
-              <Link
-                href={"/politique-deplacement" as never}
-                className="text-terracotta font-semibold underline-offset-4 hover:underline"
-              >
-                Notre politique de déplacement
-              </Link>
-            </p>
           </div>
         </Container>
       </section>

@@ -12,7 +12,10 @@ import { EnvoiLienDossier, ParrainEtNote } from "@/components/admin/apporteurs/f
 import { ChangerRegimeTva } from "@/components/admin/apporteurs/fiche/ChangerRegimeTva";
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import { BlocPageEquipe } from "@/components/admin/apporteurs/fiche/BlocPageEquipe";
+import { PhotoApporteur } from "@/components/admin/apporteurs/fiche/PhotoApporteur";
 import { lirePageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-console";
+import { BlocRendezVousCalendly } from "@/components/admin/apporteurs/fiche/BlocRendezVousCalendly";
+import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche";
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
@@ -23,6 +26,7 @@ import {
   NomEtEntreprise,
   NomEtEntrepriseEnCours,
 } from "@/components/admin/apporteurs/fiche/NomEtEntreprise";
+import { NomRegistre, NomRegistreEnCours } from "@/components/admin/apporteurs/fiche/NomRegistre";
 import { MessagesRecus } from "@/components/admin/apporteurs/fiche/MessagesRecus";
 import { LienArchive } from "@/components/admin/apporteurs/fiche/LienArchive";
 import { BlocAvenant } from "@/components/admin/apporteurs/fiche/BlocAvenant";
@@ -52,11 +56,14 @@ import {
   type DemandePiecesAffichee,
   type PieceAffichee,
 } from "@/components/admin/apporteurs/fiche/PiecesVerification";
+import { HistoriquePieces } from "@/components/admin/apporteurs/fiche/HistoriquePieces";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
   LIBELLE_STATUT_APPORTEUR,
   lireChangementsRegimeTva,
   lireFicheApporteur,
+  lirePiecesHistorique,
+  lirePhotoCourante,
   lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
@@ -178,6 +185,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const voitPii = peutOuvrirDossierApporteur(acces.role);
   // Historique des e-mails : administrateurs seulement (les objets citent des montants, des noms).
   const voitEmails = peutVoirEmailsDesFiches(acces.role);
+  // « Rendez-vous Calendly » : administrateurs seulement ; une panne de lecture est affichée.
+  const rendezVousCalendly = voitEmails
+    ? await lireRendezVousCalendlyDeLaFiche(fiche.submissionId)
+    : null;
   const historiqueVide = { emails: [], tronque: false, adresses: [] as string[] };
   // Une panne de lecture du journal ne doit pas casser la fiche : on l'affiche (« panne »).
   let panneEmails = false;
@@ -220,9 +231,35 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const releves = voitPii ? await lireRelevesDeLApporteur(d.id) : [];
   const MASQUE = "Réservé aux rôles autorisés";
   const purgees = new Set(fiche.piecesPurgeesIds);
+  const historiquePieces = voitPii
+    ? (
+        await lirePiecesHistorique(d.id).catch((err: unknown) => {
+          // Aucune donnée personnelle au journal : le nom de l'erreur seulement.
+          console.error(
+            "[apporteur-fiche] lecture de l'historique des pièces en échec :",
+            err instanceof Error ? err.name : "erreur inconnue",
+          );
+          return [];
+        })
+      ).map((h) => ({
+        id: h.id,
+        type: h.type,
+        libelle: h.libelle,
+        statut: h.statut,
+        nomFichier: h.nomFichier,
+        deposeeLe: jour(h.deposeeAt),
+        remplaceeLe: h.remplaceeAt ? jour(h.remplaceeAt) : null,
+        purgee: h.purgee,
+        deposeePar: h.deposeePar,
+        lienOuvrir: `${base}/${d.id}/pieces/${h.id}`,
+      }))
+    : [];
+  // Photo (console seulement) : lue et affichée pour qui voit les données personnelles, sinon rien.
+  const photo = voitPii ? await lirePhotoCourante(d.id).catch(() => null) : null;
   const pieces: PieceAffichee[] = d.pieces.map((p) => ({
     id: p.id,
     type: p.type,
+    libelle: p.libelle ?? null,
     statut: p.statut,
     motif: p.motif,
     nomFichier: p.nomFichier,
@@ -241,16 +278,28 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
-      <AdminPageHeader
-        title={`${d.prenom} ${d.nom}`.trim() || "Apporteur"}
-        {...(d.denomination ? { description: d.denomination } : {})}
-        meta={<span className="font-semibold">{LIBELLE_STATUT_APPORTEUR[d.statut]}</span>}
-        actions={
-          <Link href={base} className="admin-button-secondary">
-            Tous les apporteurs
-          </Link>
-        }
-      />
+      <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
+        {voitPii ? (
+          <PhotoApporteur
+            apporteurId={d.id}
+            prenom={d.prenom}
+            nom={d.nom}
+            lienPhoto={photo ? `${base}/${d.id}/pieces/${photo.id}` : null}
+          />
+        ) : null}
+        <div className="min-w-0 flex-1">
+          <AdminPageHeader
+            title={`${d.prenom} ${d.nom}`.trim() || "Apporteur"}
+            {...(d.denomination ? { description: d.denomination } : {})}
+            meta={<span className="font-semibold">{LIBELLE_STATUT_APPORTEUR[d.statut]}</span>}
+            actions={
+              <Link href={base} className="admin-button-secondary">
+                Tous les apporteurs
+              </Link>
+            }
+          />
+        </div>
+      </div>
 
       <BlocDecision>
         {aVerifier ? (
@@ -286,7 +335,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           <Ligne libelle="Téléphone" valeur={voitPii ? d.telephone : MASQUE} />
           <Ligne libelle="SIREN" valeur={d.siren} />
           {siret ? <Ligne libelle="SIRET de l'établissement" valeur={siret} /> : null}
-          <Ligne libelle="Entreprise" valeur={d.denomination} />
+          <Ligne libelle="Entreprise" valeur={d.denomination ?? "— (non déclarée)"} />
+          {voitPii && (d.siren || siret) ? (
+            <Suspense fallback={<NomRegistreEnCours />}>
+              <NomRegistre siren={d.siren} siret={siret} />
+            </Suspense>
+          ) : null}
           <Ligne libelle="Adresse" valeur={voitPii ? d.adresse : MASQUE} />
           <Ligne libelle="Statut" valeur={statut} />
           <Ligne libelle="Code NAF" valeur={d.codeNaf} />
@@ -369,6 +423,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               autorisés.
             </p>
           )}
+          {voitPii ? <HistoriquePieces pieces={historiquePieces} /> : null}
         </AdminCard>
 
         <AdminCard as="section">
@@ -485,6 +540,13 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           />
         </AdminCard>
       </div>
+
+      {rendezVousCalendly ? (
+        <BlocRendezVousCalendly
+          lecture={rendezVousCalendly}
+          hrefBase={`/fr/${adminPrefix}/contacts/appels`}
+        />
+      ) : null}
 
       {messagesRecus ? <MessagesRecus messages={messagesRecus} /> : null}
 

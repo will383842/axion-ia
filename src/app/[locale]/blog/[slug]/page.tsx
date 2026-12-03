@@ -4,6 +4,7 @@ import { themeDeCategorieBlog } from "@/server/videos/encarts";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import Image from "next/image";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
@@ -631,6 +632,7 @@ export default async function BlogArticle({ params }: Props) {
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
         }))}
         themeEncart={themeEncart}
+        infographies={<InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />}
         jsonLd={[articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])]}
       />
     );
@@ -892,6 +894,10 @@ export default async function BlogArticle({ params }: Props) {
           <ArticlePeopleAlsoAsk items={peopleAlsoAsk} locale={loc} />
         </div>
       </Container>
+
+      {/* Infographies reçues pour cet article — ancien rendu : sous le corps (sources, FAQ, transparence),
+          hors de la colonne de lecture, avant les articles connexes. */}
+      <InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />
 
       <SuggestedContent
         variant="articles"

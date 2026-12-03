@@ -31,7 +31,9 @@ describe("migration de la table des primes de challenge", () => {
         !d.endsWith("_g9_3_galerie_doublons_renommages") &&
         !d.endsWith("_epingles_sur_page") &&
         !d.endsWith("_image_bank_faq_liens_fiche") &&
-        !d.endsWith("_piece_apporteur_type_autre"),
+        !d.endsWith("_piece_apporteur_type_autre") &&
+        !d.endsWith("_piece_apporteur_type_photo") &&
+        !d.endsWith("_emails_zoho_envoyes"),
     );
     expect((NOM ?? "").slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });

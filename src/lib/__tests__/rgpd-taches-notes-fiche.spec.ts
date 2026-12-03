@@ -122,6 +122,7 @@ vi.mock("@/lib/prisma", () => {
     emailSuivi: modele("emailSuivi"),
     devisAssistantBrouillon: modele("devisAssistantBrouillon"),
     emailManuel: modele("emailManuel"),
+    emailZohoEnvoye: modele("emailZohoEnvoye"),
     emailManuelPieceJointe: modele("emailManuelPieceJointe"),
     clientFusion: modele("clientFusion"),
     projetContact: modele("projetContact"),

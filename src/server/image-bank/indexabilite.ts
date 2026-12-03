@@ -6,6 +6,7 @@
  * l'annoncer (audit S2-1, `docs/pilotage-seo-geo/S2-TRI-INDEXATION.md`).
  */
 
+import { imageEstMasquee } from "@/content/galerie/images-masquees";
 import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 
 /** Champs de l'image qui décident de la règle « ville ». */
@@ -52,12 +53,18 @@ export function hasSubstantiveContent(tr: {
 /**
  * Vrai si la page galerie de cette locale est indexable : seul le FR l'est
  * (l'EN est désactivé, 301 → FR), la traduction doit être substantielle ET, pour
- * une image de ville, la page de cette ville doit être indexée.
+ * une image de ville, la page de cette ville doit être indexée, ET l'image ne doit
+ * pas figurer dans `IMAGES_MASQUEES` (défauts graves, G9-10e).
  */
 export function isGalleryPageIndexable(
   locale: string,
-  tr: { description?: string | null; aiSummary?: string | null },
+  tr: { slug?: string | null; description?: string | null; aiSummary?: string | null },
   image: ImageVille,
 ): boolean {
-  return locale === "fr" && hasSubstantiveContent(tr) && villeImageIndexable(image);
+  return (
+    locale === "fr" &&
+    hasSubstantiveContent(tr) &&
+    villeImageIndexable(image) &&
+    !imageEstMasquee(tr.slug)
+  );
 }

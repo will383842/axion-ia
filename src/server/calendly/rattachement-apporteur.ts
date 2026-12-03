@@ -79,6 +79,14 @@ export interface FichePourNom {
  * passage qui compare plusieurs noms (le rattrapage) ne relit pas la table à chaque ligne.
  */
 export async function chargerFichesPourNoms(): Promise<FichePourNom[]> {
+  return (await chargerFichesPourNomsAvecPlafond()).fiches;
+}
+
+/** Comme `chargerFichesPourNoms`, et dit si la lecture a touché son plafond (liste tronquée). */
+export async function chargerFichesPourNomsAvecPlafond(): Promise<{
+  fiches: FichePourNom[];
+  plafondAtteint: boolean;
+}> {
   const lignes = await prisma.submission.findMany({
     where: { deletedAt: null, ...FILTRE_APPORTEUR_PRISMA },
     orderBy: { submittedAt: "desc" },
@@ -93,9 +101,12 @@ export async function chargerFichesPourNoms(): Promise<FichePourNom[]> {
       return null;
     }
   };
-  return lignes
-    .filter((l) => estApporteur(l.details))
-    .map((l) => ({ id: l.id, nom: clair(l.contactName), email: clair(l.contactEmail) }));
+  return {
+    fiches: lignes
+      .filter((l) => estApporteur(l.details))
+      .map((l) => ({ id: l.id, nom: clair(l.contactName), email: clair(l.contactEmail) })),
+    plafondAtteint: lignes.length >= PLAFOND_LECTURE_NOMS,
+  };
 }
 
 /** Les fiches de `liste` dont le nom correspond (vide si le nom ne suffit pas à chercher). */
