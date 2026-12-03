@@ -137,20 +137,65 @@ describe("scripts visés", () => {
 });
 
 describe("galerie-textes-images : sauvegardes restaurables", () => {
-  it("credit-xmp : archive tar des WebP visés, relue et comptée, avant l'écriture", () => {
+  // L'exécution réelle (BusyBox, écriture XMP, retour) est dans galerie-archive-webp.spec.ts.
+  const bloc = (nom: string) =>
+    ACTIF.slice(ACTIF.indexOf(`name: ${nom}`)).split("\n      - ")[0] ?? "";
+
+  it("credit-xmp : aucune option GNU que le tar BusyBox du conteneur refuse", () => {
+    expect(ACTIF).not.toMatch(/--null|-print0|sort -z|xargs -0/);
+    expect(ACTIF).toContain("archive-webp.sh archiver");
+  });
+
+  it("credit-xmp : la preuve d'archive tourne AUSSI en essai et n'écrit rien", () => {
+    const b = bloc("Liste, espace disque et preuve d'archive (aucune écriture)");
+    expect(b).toContain("if: inputs.script == 'credit-xmp'\n");
+    expect(b).not.toContain("inputs.etape == 'appliquer'");
+    expect(b).toContain("archive-webp.sh archiver '$RACINE_VOLUME' $G-liste.txt | tar -tf -");
+    expect(b).not.toMatch(/mkdir|umask|touch|> '\$DEST/);
+  });
+
+  it("credit-xmp : espace vérifié AVANT de créer la sauvegarde, refus si insuffisant", () => {
+    const b = bloc("Inventaire avant écriture");
+    expect(b.indexOf("df -Pk /root")).toBeGreaterThan(-1);
+    expect(b.indexOf("df -Pk /root")).toBeLessThan(b.indexOf("mkdir '$DEST'"));
+    expect(b).toContain('[ "$LIBRE_KO" -ge $((TAILLE_KO + MARGE_KO)) ] || {');
+    expect(ACTIF).toMatch(/MARGE_KO: "\d{7,}"/);
+  });
+
+  it("credit-xmp : archive relue, comparée à la liste, inventaire refait ; tout écart la SUPPRIME", () => {
     const i = ACTIF.indexOf("name: Archive restaurable des WebP visés");
     expect(i).toBeGreaterThan(-1);
     expect(i).toBeLessThan(ACTIF.indexOf("name: Écrire le crédit XMP"));
-    const bloc = ACTIF.slice(i).split("\n      - ")[0] ?? "";
-    expect(bloc).toContain("/root/sauvegardes/galerie-textes-images/$HORODATAGE");
-    expect(bloc).toContain("tar -tf");
-    expect(bloc).toContain('[ "$TROUVE" = "$ATTENDU" ]');
-    expect(bloc).toContain("inputs.etape == 'appliquer'");
-    expect(WF).toContain("tar -xf - -C"); // commande de retour écrite dans l'en-tête
+    const b = bloc("Archive restaurable des WebP visés");
+    expect(b).toContain("inputs.etape == 'appliquer'");
+    expect(b).toContain("archive-webp.sh verifier '$DEST/webp-avant.tar' '$DEST/liste.txt'");
+    expect(b).toContain("cmp -s - sauvegarde/inventaire-avant.sha256");
+    expect(b).toContain("rm -f '$DEST/webp-avant.tar' '$DEST/ARCHIVE-VERIFIEE'");
+    // Le témoin n'est posé qu'après toutes les vérifications.
+    expect(b.lastIndexOf("touch '$DEST/ARCHIVE-VERIFIEE'")).toBeGreaterThan(
+      b.lastIndexOf("refuser"),
+    );
+    expect(ACTIF).toContain('scripts/image-bank/archive-webp.sh "serveur:/tmp/gti-$HORODATAGE/"');
   });
 
   it("transcriptions : la sauvegarde propre à l'écriture est copiée hors /tmp", () => {
     expect(ACTIF).toContain("$HORODATAGE.avant-ecriture.json");
-    expect(WF).toContain("--retablir <avant.json>");
+  });
+
+  it("transcriptions : la commande de retour documentée écrit vraiment (--appliquer, sans --sauvegarde)", () => {
+    const retour = [...WF.matchAll(/^#\s+serveur\$ (.*--retablir.*)$/gm)].map(
+      (m) => m[1] as string,
+    );
+    expect(retour).toHaveLength(2);
+    expect(retour[0]).not.toContain("--appliquer");
+    expect(retour[1]).toMatch(/--retablir "[^"]+" --appliquer$/);
+    for (const l of retour) expect(l).not.toContain("--sauvegarde");
+    // La disposition lue par le script (__dirname) est recopiée.
+    for (const f of [
+      "scripts/image-bank/transcrire-texte-images.cjs",
+      "scripts/regles-fiche-images.cjs",
+      "docs/image-bank/transcriptions.json",
+    ])
+      expect(WF).toMatch(new RegExp(`poste\\$ scp ${f.replaceAll(".", "\\.")} `));
   });
 });

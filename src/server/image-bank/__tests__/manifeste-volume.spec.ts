@@ -15,3 +15,12 @@ describe("construireManifeste", () => {
     expect(sansFiche).toEqual(["b/image-lg.webp"]);
   });
 });
+
+describe("filtrerNoms : seuls les noms que l'archive sait lister", () => {
+  const { filtrerNoms } = require("../../../../scripts/image-bank/manifeste-volume.cjs");
+  it("garde <nom>.webp sans espace ni saut de ligne, compte les autres WebP, ignore le reste", () => {
+    expect(
+      filtrerNoms("u", ["image-lg.webp", "a b.webp", "x\ny.webp", "image.avif", "Thumb_2.WEBP"]),
+    ).toEqual({ fichiers: ["u/image-lg.webp"], horsFormat: 3 });
+  });
+});

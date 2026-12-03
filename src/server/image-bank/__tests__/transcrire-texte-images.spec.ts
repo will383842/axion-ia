@@ -78,3 +78,140 @@ describe("--retablir", () => {
     expect(() => planRetablissement({}, [])).toThrow();
   });
 });
+
+/**
+ * Exécution réelle de `principal()` (REFUS c341ebe1, défaut n° 2) : la garde « --appliquer exige
+ * --sauvegarde » passait AVANT la branche --retablir, donc `--retablir x --appliquer` s'arrêtait.
+ * Le client Prisma est remplacé par une table en mémoire qui APPLIQUE les clauses `where`
+ * utilisées par le script (id, égalité de embeddedText, OR null/vide) : c'est le verrou qui est
+ * éprouvé, pas une chaîne de caractères.
+ */
+describe("principal() : écrire puis rétablir, de bout en bout", () => {
+  type Ligne = { id: string; slug: string; languageCode: string; embeddedText: string | null };
+  type Where = {
+    id?: string;
+    embeddedText?: string | null;
+    OR?: Array<{ embeddedText: string | null }>;
+    languageCode?: string;
+    slug?: { in: string[] };
+  };
+
+  function faussePrisma(lignes: Ligne[]) {
+    const correspond = (l: Ligne, w: Where) =>
+      (w.id === undefined || l.id === w.id) &&
+      (w.languageCode === undefined || l.languageCode === w.languageCode) &&
+      (w.slug === undefined || w.slug.in.includes(l.slug)) &&
+      (!("embeddedText" in w) || l.embeddedText === w.embeddedText) &&
+      (w.OR === undefined || w.OR.some((o) => l.embeddedText === o.embeddedText));
+    return {
+      deconnecte: false,
+      imageAssetTranslation: {
+        findMany: async ({ where }: { where: Where }) =>
+          lignes
+            .filter((l) => correspond(l, where))
+            .map(({ id, slug, embeddedText }) => ({ id, slug, embeddedText })),
+        updateMany: async ({
+          where,
+          data,
+        }: {
+          where: Where;
+          data: { embeddedText: string | null };
+        }) => {
+          const visees = lignes.filter((l) => correspond(l, where));
+          for (const l of visees) l.embeddedText = data.embeddedText;
+          return { count: visees.length };
+        },
+      },
+      async $disconnect() {
+        this.deconnecte = true;
+      },
+    };
+  }
+
+  async function dossier() {
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const d = mkdtempSync(join(tmpdir(), "transcriptions-"));
+    const fichier = join(d, "transcriptions.json");
+    writeFileSync(
+      fichier,
+      JSON.stringify([
+        { slug: "s-vide", texte: "Texte un." },
+        { slug: "s-chaine-vide", texte: "Texte deux." },
+        { slug: "s-garde", texte: "Texte trois." },
+      ]),
+    );
+    return { d, fichier, join };
+  }
+
+  const etatInitial = (): Ligne[] => [
+    { id: "1", slug: "s-vide", languageCode: "fr", embeddedText: null },
+    { id: "2", slug: "s-chaine-vide", languageCode: "fr", embeddedText: "" },
+    { id: "3", slug: "s-garde", languageCode: "fr", embeddedText: "Déjà là" },
+    { id: "4", slug: "s-vide", languageCode: "en", embeddedText: null },
+  ];
+
+  it("--appliquer écrit les champs vides seulement, puis --retablir --appliquer rend l'état d'avant", async () => {
+    const { principal } = require("../../../../scripts/image-bank/transcrire-texte-images.cjs");
+    const { d, fichier, join } = await dossier();
+    const lignes = etatInitial();
+    const prisma = faussePrisma(lignes);
+    const sauvegarde = join(d, "avant.json");
+
+    await principal(["--appliquer", "--sauvegarde", sauvegarde], { prisma, fichier });
+    expect(lignes.map((l) => l.embeddedText)).toEqual([
+      "Texte un.",
+      "Texte deux.",
+      "Déjà là",
+      null,
+    ]);
+
+    // Sans --appliquer : essai, rien ne bouge.
+    await principal(["--retablir", sauvegarde], { prisma: faussePrisma(lignes), fichier });
+    expect(lignes.map((l) => l.embeddedText)).toEqual([
+      "Texte un.",
+      "Texte deux.",
+      "Déjà là",
+      null,
+    ]);
+
+    // La commande documentée : --retablir <avant.json> --appliquer, SANS --sauvegarde.
+    const p2 = faussePrisma(lignes);
+    await principal(["--retablir", sauvegarde, "--appliquer"], { prisma: p2, fichier });
+    expect(lignes).toEqual(etatInitial());
+    expect(p2.deconnecte).toBe(true);
+  });
+
+  it("--retablir ne touche pas un champ modifié depuis l'écriture (verrou sur le texte écrit)", async () => {
+    const { principal } = require("../../../../scripts/image-bank/transcrire-texte-images.cjs");
+    const { d, fichier, join } = await dossier();
+    const lignes = etatInitial();
+    const sauvegarde = join(d, "avant.json");
+    await principal(["--appliquer", "--sauvegarde", sauvegarde], {
+      prisma: faussePrisma(lignes),
+      fichier,
+    });
+    lignes[0]!.embeddedText = "Corrigé à la main depuis";
+    await principal(["--retablir", sauvegarde, "--appliquer"], {
+      prisma: faussePrisma(lignes),
+      fichier,
+    });
+    expect(lignes.map((l) => l.embeddedText)).toEqual([
+      "Corrigé à la main depuis",
+      "",
+      "Déjà là",
+      null,
+    ]);
+  });
+
+  it("la garde d'écriture tient toujours : --appliquer sans --sauvegarde ni --retablir échoue", async () => {
+    const { principal } = require("../../../../scripts/image-bank/transcrire-texte-images.cjs");
+    const { fichier } = await dossier();
+    const lignes = etatInitial();
+    await expect(
+      principal(["--appliquer"], { prisma: faussePrisma(lignes), fichier }),
+    ).rejects.toThrow(/exige --sauvegarde/);
+    expect(lignes).toEqual(etatInitial());
+  });
+});

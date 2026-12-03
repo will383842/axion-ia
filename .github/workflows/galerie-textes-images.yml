@@ -22,18 +22,42 @@
 #   gh workflow run galerie-textes-images.yml -R will383842/axion-ia --ref main \
 #     -f script=transcriptions -f etape=essai
 #
-# RETOUR ARRIÈRE (sauvegardes sur le serveur, jamais en artefact : le dépôt est public) :
-#   transcriptions : /root/sauvegardes/galerie-textes-images/<HORODATAGE>.avant.json (état avant,
-#     toutes lignes visées) et <HORODATAGE>.avant-ecriture.json (celle de l'écriture exacte).
-#     Rétablir : copier le JSON dans le conteneur puis
-#       node transcrire-texte-images.cjs --retablir <avant.json>
-#     (remet embeddedText à sa valeur d'avant, pour ces ids seulement, et seulement si le champ
-#     porte encore le texte écrit par ce workflow).
-#   credit-xmp : archive des seuls *.webp visés,
-#     /root/sauvegardes/galerie-textes-images/<HORODATAGE>/webp-avant.tar, relue (tar -t, compte
-#     = inventaire) AVANT l'écriture. Rétablir (octets d'origine, rien d'autre n'est touché) :
-#       docker exec -i -u <utilisateur du volume> <conteneur> tar -xf - -C <racine> \
-#         < /root/sauvegardes/galerie-textes-images/<HORODATAGE>/webp-avant.tar
+# RETOUR ARRIÈRE (sauvegardes sur le serveur, jamais en artefact : le dépôt est public).
+# Les lignes « serveur$ » sont exécutées TELLES QUELLES par les tests (H, C, RACINE posés) :
+# tests/unit/ci/galerie-archive-webp.spec.ts (XMP, sous le tar BusyBox de node:22-alpine) et
+# src/server/image-bank/__tests__/transcrire-texte-images.spec.ts (transcriptions).
+# Sur le serveur, en root : H=<HORODATAGE du run> ;
+#   C=$(docker ps --format '{{.Names}}' | grep "^<COOLIFY_APP_UUID>" | head -1)
+#
+#   transcriptions : /root/sauvegardes/galerie-textes-images/<H>.avant-ecriture.json (lignes
+#     de l'écriture exacte ; <H>.avant.json, produit juste avant, porte les mêmes lignes).
+#     Le script lit ../../docs/image-bank/transcriptions.json : recopier la disposition depuis
+#     un checkout de main AU MÊME COMMIT que l'écriture (le verrou compare au texte écrit) :
+#       poste$ ssh root@<hôte> "mkdir -p /tmp/gti-retour-$H/scripts/image-bank /tmp/gti-retour-$H/docs/image-bank"
+#       poste$ scp scripts/image-bank/transcrire-texte-images.cjs root@<hôte>:/tmp/gti-retour-$H/scripts/image-bank/
+#       poste$ scp scripts/regles-fiche-images.cjs root@<hôte>:/tmp/gti-retour-$H/scripts/
+#       poste$ scp docs/image-bank/transcriptions.json root@<hôte>:/tmp/gti-retour-$H/docs/image-bank/
+#     puis :
+#       serveur$ docker cp "/tmp/gti-retour-$H" "$C:/tmp/gti-retour-$H"
+#       serveur$ docker exec -i "$C" sh -c "cat > /tmp/gti-retour-$H-avant.json" < "/root/sauvegardes/galerie-textes-images/$H.avant-ecriture.json"
+#       serveur$ docker exec "$C" node "/tmp/gti-retour-$H/scripts/image-bank/transcrire-texte-images.cjs" --retablir "/tmp/gti-retour-$H-avant.json"
+#       serveur$ docker exec "$C" node "/tmp/gti-retour-$H/scripts/image-bank/transcrire-texte-images.cjs" --retablir "/tmp/gti-retour-$H-avant.json" --appliquer
+#       serveur$ docker exec -u 0 "$C" rm -rf "/tmp/gti-retour-$H" "/tmp/gti-retour-$H-avant.json"
+#     La 1re commande node est l'essai (« rétablirait <slug> »), la 2e écrit (« RÉTABLI <slug> »,
+#     ou « SAUTÉ » si le champ a changé depuis). --retablir n'exige pas --sauvegarde.
+#
+#   credit-xmp : /root/sauvegardes/galerie-textes-images/<H>/ porte webp-avant.tar (les seuls
+#     WebP du manifeste, ceux que l'écriture touche), liste.txt, inventaire-avant.sha256 et,
+#     SEULEMENT si l'archive a été relue et comparée à la liste, le témoin ARCHIVE-VERIFIEE.
+#     Sans ce témoin, l'archive n'est pas restaurable (l'écriture n'a pas eu lieu). Rétablir les
+#     octets d'origine (sous l'utilisateur du conteneur, jamais -u 0 : les fichiers restent à lui),
+#     puis le prouver par l'inventaire :
+#       serveur$ RACINE=$(docker exec "$C" sh -c 'printf %s "${IMAGE_BANK_STORAGE_PATH:-/var/data/image-bank}"')
+#       serveur$ test -e "/root/sauvegardes/galerie-textes-images/$H/ARCHIVE-VERIFIEE"
+#       serveur$ docker exec -i "$C" tar -xf - -C "$RACINE" < "/root/sauvegardes/galerie-textes-images/$H/webp-avant.tar"
+#       serveur$ docker exec -i -w "$RACINE" "$C" sha256sum -c -s - < "/root/sauvegardes/galerie-textes-images/$H/inventaire-avant.sha256"
+#     Le code de sortie 0 de la dernière ligne prouve que chaque fichier a retrouvé ses octets.
+#     Aucune purge automatique : supprimer <H>/ à la main une fois le résultat contrôlé.
 #
 # Secrets : HETZNER_SSH_KEY, HETZNER_HOST et COOLIFY_APP_UUID, les mêmes que
 # galerie-reecriture.yml et image-bank-seed.yml. AUCUN secret nouveau. Dépôt PUBLIC : aucune
@@ -74,6 +98,9 @@ env:
   NODE_VERSION: "24"
   PNPM_VERSION: 10.33.4
   SKIP_ENV_VALIDATION: "true"
+  # credit-xmp : marge exigée sous /root EN PLUS de la taille de l'archive (3 Go). Le VPS
+  # sature par pics (AGENTS.md, « Disque du VPS ») : l'archive ne doit jamais l'y pousser.
+  MARGE_KO: "3145728"
 
 jobs:
   executer:
@@ -228,7 +255,7 @@ jobs:
         run: |
           set -euo pipefail
           ssh serveur "mkdir -p /tmp/gti-$HORODATAGE/docs/image-bank/williams"
-          scp paquet/ecrire-xmp.cjs scripts/image-bank/manifeste-volume.cjs "serveur:/tmp/gti-$HORODATAGE/"
+          scp paquet/ecrire-xmp.cjs scripts/image-bank/manifeste-volume.cjs scripts/image-bank/archive-webp.sh "serveur:/tmp/gti-$HORODATAGE/"
           scp docs/image-bank/williams/fiches.json "serveur:/tmp/gti-$HORODATAGE/docs/image-bank/williams/"
           ssh serveur "docker cp /tmp/gti-$HORODATAGE '$CONTENEUR':/tmp/gti-$HORODATAGE"
 
@@ -246,16 +273,55 @@ jobs:
           ssh serveur "docker exec -w /tmp/gti-$HORODATAGE '$CONTENEUR' node ./ecrire-xmp.cjs --dir='$RACINE_VOLUME' --manifeste=/tmp/gti-$HORODATAGE-manifeste.json" | tee rapport/essai-credit-xmp.log
           cat rapport/essai-credit-xmp.log >> "$GITHUB_STEP_SUMMARY"
 
-      # Inventaire sha256 de tous les WebP AVANT écriture, en artefact (liste de chemins
-      # <uuid>/<fichier> et d'empreintes : rien de sensible, ce sont des images publiques).
+      # Lecture seule, joué AUSSI en essai : la liste des WebP visés (= clés du manifeste), la
+      # taille de l'archive, l'espace libre, et une PREUVE D'ARCHIVE qui n'écrit rien : la
+      # commande d'archive réelle (tar BusyBox du conteneur) part dans un tube vers `tar -t` sur
+      # l'hôte, et ses noms sont comparés à la liste. Un essai vert prouve donc que l'archive
+      # de l'écriture se fera.
+      - name: Liste, espace disque et preuve d'archive (aucune écriture)
+        if: inputs.script == 'credit-xmp'
+        run: |
+          set -euo pipefail
+          G="/tmp/gti-$HORODATAGE"
+          ssh serveur "docker exec '$CONTENEUR' sh -c 'sh $G/archive-webp.sh liste $G-manifeste.json > $G-liste.txt'"
+          ssh serveur "docker exec '$CONTENEUR' cat $G-liste.txt" > rapport/liste.txt
+          NB=$(wc -l < rapport/liste.txt)
+          TAILLE_KO=$(ssh serveur "docker exec '$CONTENEUR' sh $G/archive-webp.sh taille-ko '$RACINE_VOLUME' $G-liste.txt")
+          LIBRE_KO=$(ssh serveur "df -Pk /root | awk 'NR == 2 {print \$4}'")
+          DEJA_KO=$(ssh serveur "du -sk /root/sauvegardes/galerie-textes-images 2>/dev/null | cut -f1" || true)
+          [[ "$TAILLE_KO" =~ ^[0-9]+$ && "$LIBRE_KO" =~ ^[0-9]+$ ]] || { echo "::error::Taille ou espace libre illisible."; exit 1; }
+          ssh serveur "docker exec '$CONTENEUR' sh $G/archive-webp.sh archiver '$RACINE_VOLUME' $G-liste.txt | tar -tf -" | sed 's#^\./##' | sort > rapport/noms-archive.txt
+          if sort rapport/liste.txt | cmp -s - rapport/noms-archive.txt; then PREUVE="identique à la liste"; else PREUVE="DIFFÉRENTE de la liste"; fi
+          {
+            echo "WebP visés : $NB · archive : ${TAILLE_KO} Ko · libre sous /root : ${LIBRE_KO} Ko · marge exigée : ${MARGE_KO} Ko"
+            echo "Sauvegardes déjà présentes (galerie-textes-images) : ${DEJA_KO:-0} Ko (aucune purge automatique)"
+            echo "Preuve d'archive (tar du conteneur → tar -t, rien d'écrit) : $(wc -l < rapport/noms-archive.txt) noms, $PREUVE"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$PREUVE" = "identique à la liste" ] || { echo "::error::L'archive du conteneur ne rend pas les noms de la liste."; exit 1; }
+          if [ "$LIBRE_KO" -lt $((TAILLE_KO + MARGE_KO)) ]; then
+            echo "::warning::Espace insuffisant sous /root pour l'archive + marge : etape=appliquer sera refusée."
+          fi
+          echo "NB_VISES=$NB" >> "$GITHUB_ENV"
+
+      # Inventaire sha256 des WebP visés AVANT écriture : sur le serveur (preuve du retour) et
+      # en artefact (chemins <uuid>/<fichier> et empreintes : des images publiques).
       - name: Inventaire avant écriture
         if: inputs.script == 'credit-xmp' && inputs.etape == 'appliquer'
         run: |
           set -euo pipefail
+          G="/tmp/gti-$HORODATAGE"
+          DEST="/root/sauvegardes/galerie-textes-images/$HORODATAGE"
+          TAILLE_KO=$(ssh serveur "docker exec '$CONTENEUR' sh $G/archive-webp.sh taille-ko '$RACINE_VOLUME' $G-liste.txt")
+          LIBRE_KO=$(ssh serveur "df -Pk /root | awk 'NR == 2 {print \$4}'")
+          [[ "$TAILLE_KO" =~ ^[0-9]+$ && "$LIBRE_KO" =~ ^[0-9]+$ ]] || { echo "::error::Taille ou espace libre illisible."; exit 1; }
+          [ "$LIBRE_KO" -ge $((TAILLE_KO + MARGE_KO)) ] || { echo "::error::Espace insuffisant sous /root : ${LIBRE_KO} Ko libres pour ${TAILLE_KO} Ko d'archive + ${MARGE_KO} Ko de marge. Écriture refusée."; exit 1; }
+          ssh serveur "test ! -e '$DEST'" || { echo "::error::$DEST existe déjà : refus."; exit 1; }
+          ssh serveur "mkdir -p /root/sauvegardes/galerie-textes-images && chmod 700 /root/sauvegardes/galerie-textes-images && umask 077 && mkdir '$DEST'"
+          ssh serveur "umask 077; docker exec '$CONTENEUR' cat $G-liste.txt > '$DEST/liste.txt'"
+          ssh serveur "umask 077; docker exec '$CONTENEUR' sh $G/archive-webp.sh inventaire '$RACINE_VOLUME' $G-liste.txt > '$DEST/inventaire-avant.sha256'"
           mkdir -p sauvegarde
-          ssh serveur "docker exec -w '$RACINE_VOLUME' '$CONTENEUR' sh -c \"find . -type f -name '*.webp' -not -path './.import-tmp/*' -print0 | sort -z | xargs -0 sha256sum\"" > sauvegarde/inventaire-avant.sha256
-          [ -s sauvegarde/inventaire-avant.sha256 ]
-          wc -l < sauvegarde/inventaire-avant.sha256
+          scp "serveur:$DEST/inventaire-avant.sha256" sauvegarde/inventaire-avant.sha256
+          [ "$(wc -l < sauvegarde/inventaire-avant.sha256)" = "$NB_VISES" ] || { echo "::error::Inventaire incomplet."; exit 1; }
 
       - name: Artefact de l'inventaire avant
         if: inputs.script == 'credit-xmp' && inputs.etape == 'appliquer'
@@ -268,19 +334,26 @@ jobs:
 
       # Sauvegarde RESTAURABLE : ajouterXmpWebp réécrit le conteneur RIFF (VP8 → VP8X, XMP
       # remplacé), retirer le XMP ne rendrait pas les octets d'origine. Archive des seuls WebP
-      # visés (les mêmes que l'inventaire), sur le serveur, relue avant toute écriture.
+      # visés (la liste), écrite par le tar BusyBox du conteneur (archive-webp.sh, sans option
+      # GNU), relue par le tar de l'hôte et comparée à la liste ; l'inventaire est refait après
+      # pour prouver que rien n'a bougé entre-temps. Tout écart : archive SUPPRIMÉE, refus.
       - name: Archive restaurable des WebP visés
         if: inputs.script == 'credit-xmp' && inputs.etape == 'appliquer'
         run: |
           set -euo pipefail
+          G="/tmp/gti-$HORODATAGE"
           DEST="/root/sauvegardes/galerie-textes-images/$HORODATAGE"
-          ssh serveur "umask 077; mkdir -p '$DEST'"
-          ssh serveur "umask 077; docker exec -w '$RACINE_VOLUME' '$CONTENEUR' sh -c \"find . -type f -name '*.webp' -not -path './.import-tmp/*' -print0 | sort -z | tar -cf - --null -T -\" > '$DEST/webp-avant.tar'"
-          ATTENDU=$(wc -l < sauvegarde/inventaire-avant.sha256)
-          TROUVE=$(ssh serveur "tar -tf '$DEST/webp-avant.tar' | grep -c '\.webp$'" || true)
-          echo "Archive : $TROUVE fichiers pour $ATTENDU à l'inventaire ($DEST/webp-avant.tar)" | tee -a "$GITHUB_STEP_SUMMARY"
-          [ "$TROUVE" = "$ATTENDU" ] || { echo "::error::Archive incomplète ($TROUVE/$ATTENDU) : écriture refusée."; exit 1; }
-          echo "Retour : docker exec -i -u <utilisateur du volume> $CONTENEUR tar -xf - -C $RACINE_VOLUME < $DEST/webp-avant.tar" >> "$GITHUB_STEP_SUMMARY"
+          refuser() {
+            ssh serveur "rm -f '$DEST/webp-avant.tar' '$DEST/ARCHIVE-VERIFIEE'" || true
+            echo "::error::$1 Archive supprimée, écriture refusée."
+            exit 1
+          }
+          ssh serveur "umask 077; docker exec '$CONTENEUR' sh $G/archive-webp.sh archiver '$RACINE_VOLUME' $G-liste.txt > '$DEST/webp-avant.tar'" || refuser "Archive interrompue."
+          VERIF=$(ssh serveur "sh $G/archive-webp.sh verifier '$DEST/webp-avant.tar' '$DEST/liste.txt'") || refuser "Archive illisible ou noms différents de la liste."
+          ssh serveur "docker exec '$CONTENEUR' sh $G/archive-webp.sh inventaire '$RACINE_VOLUME' $G-liste.txt" | cmp -s - sauvegarde/inventaire-avant.sha256 || refuser "Des fichiers visés ont changé pendant l'archive."
+          ssh serveur "touch '$DEST/ARCHIVE-VERIFIEE'"
+          echo "Archive : $VERIF ($DEST/webp-avant.tar, témoin ARCHIVE-VERIFIEE posé)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Retour : voir l'en-tête du workflow (tar -xf puis sha256sum -c sur inventaire-avant.sha256, H=$HORODATAGE)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Écrire le crédit XMP
         if: inputs.script == 'credit-xmp' && inputs.etape == 'appliquer'

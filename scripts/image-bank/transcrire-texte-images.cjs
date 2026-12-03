@@ -5,9 +5,14 @@
  *   node scripts/image-bank/transcrire-texte-images.cjs --appliquer --sauvegarde /chemin/avant.json
  *   node scripts/image-bank/transcrire-texte-images.cjs --sauvegarder-seulement /chemin/avant.json
  *     # écrit l'état « avant » des lignes visées et s'arrête : AUCUNE écriture en base
- *   node scripts/image-bank/transcrire-texte-images.cjs --retablir /chemin/avant.json [--appliquer]
+ *   node scripts/image-bank/transcrire-texte-images.cjs --retablir /chemin/avant.json            # essai
+ *   node scripts/image-bank/transcrire-texte-images.cjs --retablir /chemin/avant.json --appliquer
  *     # rétablit embeddedText à sa valeur d'avant pour les ids de la sauvegarde, seulement si le
  *     # champ porte encore le texte de transcriptions.json. Essai à blanc sans --appliquer.
+ *     # --retablir n'exige PAS --sauvegarde : la sauvegarde, c'est le fichier qu'il relit.
+ *     # Le script lit ../../docs/image-bank/transcriptions.json : garder la disposition
+ *     # scripts/image-bank/ + scripts/regles-fiche-images.cjs + docs/image-bank/ (cf. l'en-tête
+ *     # de .github/workflows/galerie-textes-images.yml pour la marche complète).
  *
  * Source : `docs/image-bank/transcriptions.json` (versionné) = [{ "slug": "...", "texte": "..." }].
  * - N'écrit QUE `embeddedText`, en français, et seulement s'il est vide : jamais d'écrasement.
@@ -98,9 +103,34 @@ async function retablir(prisma, options, liste) {
   }
 }
 
-async function principal() {
-  const options = lireArguments(process.argv.slice(2));
-  const liste = lireTranscriptions();
+function clientPrisma() {
+  let PrismaClient;
+  try {
+    ({ PrismaClient } = require("@prisma/client"));
+  } catch {
+    ({ PrismaClient } = require("/app/prisma/generated/client"));
+  }
+  return new PrismaClient();
+}
+
+/**
+ * `prisma` et `fichier` sont injectables pour les tests (tests/unit/ci/galerie-textes-images
+ * exécute ce chemin de bout en bout avec un client en mémoire qui applique les clauses where).
+ */
+async function principal(argv = process.argv.slice(2), deps = {}) {
+  const options = lireArguments(argv);
+  const liste = lireTranscriptions(deps.fichier);
+  // Rétablir AVANT la garde de l'écriture : `--retablir x --appliquer` n'a pas de --sauvegarde,
+  // la sauvegarde est le fichier relu. (Défaut du REFUS c341ebe1 : la garde passait avant.)
+  if (options.retablir) {
+    const prisma = deps.prisma ?? clientPrisma();
+    try {
+      await retablir(prisma, options, liste);
+    } finally {
+      await prisma.$disconnect();
+    }
+    return;
+  }
   const acceptees = [];
   for (const e of liste) {
     const motif = motifRefuse(e.slug, e.texte);
@@ -110,18 +140,8 @@ async function principal() {
   if (options.appliquer && !options.sauvegarde)
     throw new Error("--appliquer exige --sauvegarde <fichier.json> (état avant écriture)");
 
-  let PrismaClient;
+  const prisma = deps.prisma ?? clientPrisma();
   try {
-    ({ PrismaClient } = require("@prisma/client"));
-  } catch {
-    ({ PrismaClient } = require("/app/prisma/generated/client"));
-  }
-  const prisma = new PrismaClient();
-  try {
-    if (options.retablir) {
-      await retablir(prisma, options, liste);
-      return;
-    }
     const lignes = await prisma.imageAssetTranslation.findMany({
       where: { languageCode: "fr", slug: { in: acceptees.map((e) => e.slug) } },
       select: { id: true, slug: true, embeddedText: true },
@@ -182,4 +202,10 @@ if (require.main === module) {
   });
 }
 
-module.exports = { motifRefuse, lireTranscriptions, lireArguments, planRetablissement };
+module.exports = {
+  motifRefuse,
+  lireTranscriptions,
+  lireArguments,
+  planRetablissement,
+  principal,
+};
