@@ -16,6 +16,7 @@ import { prisma } from "@/lib/prisma";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
+import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
 import { buildGalleryHubGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { buildImageFaqJsonLd } from "@/server/image-bank/services/image-faq.service";
 import { isValidModule, type Module } from "@/server/image-bank/taxonomy";
@@ -33,6 +34,7 @@ import {
   parsePageNumber,
 } from "./filtres";
 import { type CleOffre, LIEN_VILLES, OFFRES_HUB, TITRES_SECTIONS } from "./hub-contenu";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const PAGE_SIZE = 24;
 
@@ -157,7 +159,7 @@ export default async function GalleryIndexPage({
   if (total === 0) {
     for (const { key, value } of activeFreeFilters(filters)) {
       const existe = await prisma.imageAsset.count({
-        where: { [key]: value } as Prisma.ImageAssetWhereInput,
+        where: { [key]: value, AND: [SANS_IMAGES_RETIREES] } as Prisma.ImageAssetWhereInput,
       });
       if (existe === 0) notFound();
     }
@@ -196,6 +198,12 @@ export default async function GalleryIndexPage({
       // D3 — empreinte de contenu portée par l'URL (`?v=…`), déjà en base.
       fileHash: i.fileHash,
       updatedAt: i.updatedAt,
+      // Crédit et licence répétés à chaque usage de l'image (JSON-LD du hub).
+      copyrightHolder: i.copyrightHolder,
+      licenseType: i.licenseType,
+      licenseUrl: i.licenseUrl,
+      publishedAt: i.publishedAt,
+      createdAt: i.createdAt,
     })),
     breadcrumb: [
       { name: locale === "fr" ? "Accueil" : "Home", url: `${siteUrl}/${locale}` },
@@ -326,6 +334,9 @@ function buildWhere(filters: Filters, locale: "fr" | "en"): Prisma.ImageAssetWhe
     ...(filters.targetSector ? { targetSector: filters.targetSector } : {}),
     ...(filters.targetTechno ? { targetTechno: filters.targetTechno } : {}),
     translations: { some: { languageCode: locale, isPublished: true } },
+    // Un seul `AND` (TS1117 sinon, et le second écraserait le premier) : images
+    // retirées ET Grenoble, jamais l'un sans l'autre.
+    AND: [SANS_IMAGES_RETIREES, ...exclureGrenobleDuHub()],
   };
 }
 

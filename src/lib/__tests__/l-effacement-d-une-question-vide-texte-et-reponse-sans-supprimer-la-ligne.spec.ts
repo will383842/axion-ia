@@ -40,6 +40,9 @@ vi.mock("@/lib/prisma", () => {
     // Lot S2 : la mise à l'écart de `contacts_guide_reseau` précède tout (non enregistrée ici : elle
     // n'est ni une écriture du dossier client ni sous le drapeau d'effacement).
     contactGuideReseau: { updateMany: async () => ({ count: 0 }) },
+    emailZohoEnvoye: { updateMany: async () => ({ count: 0 }) },
+    // `SELECT to_regclass(...)` : la table des envois Zoho existe.
+    $queryRaw: async () => [{ ok: true }],
     clientContactAdresse: modele("clientContactAdresse", [
       { contactId: "contact-alice", emailHash: "h:alice@exemple.fr" },
     ]),

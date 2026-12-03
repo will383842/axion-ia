@@ -32,7 +32,7 @@ import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
 import { ArticleTOC, type TocItem } from "@/components/seo/ArticleTOC";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
-import { buildProductMetadata, SITE_URL } from "@/lib/seo";
+import { buildProductMetadata, SITE_URL, titreGuideAvecLibelle } from "@/lib/seo";
 import { buildArticleJsonLd, buildHowToJsonLd } from "@/lib/seo-content-gen-factories";
 import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
 import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
@@ -75,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: `/guides/${slug}`,
-    title: `${guide.title} · Guide Axion-IA`,
+    title: titreGuideAvecLibelle(guide.title),
     description: guide.excerpt || `Guide pratique : ${guide.title}.`,
     ogType: "article", // VIS-05/SEO-05
   });

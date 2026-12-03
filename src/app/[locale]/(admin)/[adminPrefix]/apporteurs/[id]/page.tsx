@@ -81,7 +81,11 @@ import {
   suitLaRegleRendezVous,
 } from "@/features/apporteurs-reseau/reservation-presentation";
 import { gardePage } from "@/server/auth/garde-page";
-import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
+import {
+  peutEngager,
+  peutOuvrirDossierApporteur,
+  peutVoirPhotoApporteur,
+} from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 
@@ -230,6 +234,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // Relevés mensuels (lot 4b', lecture seule) : mêmes rôles que le dossier (montants par apporteur).
   const releves = voitPii ? await lireRelevesDeLApporteur(d.id) : [];
   const MASQUE = "Réservé aux rôles autorisés";
+  // Photo (console seulement) : lue et affichée pour qui voit les données personnelles, sinon rien.
+  const peutPhoto = peutVoirPhotoApporteur(acces.role);
+  // Règle : une photo que cet écran ne peut pas afficher n'a aucun lien (null), jamais un lien qui
+  // mène à un refus. Les autres pièces gardent leur lien.
+  const lienDe = (type: string, id: string): string | null =>
+    type === "photo" && !peutPhoto ? null : `${base}/${d.id}/pieces/${id}`;
   const purgees = new Set(fiche.piecesPurgeesIds);
   const historiquePieces = voitPii
     ? (
@@ -251,11 +261,9 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         remplaceeLe: h.remplaceeAt ? jour(h.remplaceeAt) : null,
         purgee: h.purgee,
         deposeePar: h.deposeePar,
-        lienOuvrir: `${base}/${d.id}/pieces/${h.id}`,
+        lienOuvrir: lienDe(h.type, h.id),
       }))
     : [];
-  // Photo (console seulement) : lue et affichée pour qui voit les données personnelles, sinon rien.
-  const peutPhoto = voitPii && peutEngager(acces.role, "contresigner");
   const photo = peutPhoto ? await lirePhotoCourante(d.id).catch(() => null) : null;
   const pieces: PieceAffichee[] = d.pieces.map((p) => ({
     id: p.id,
@@ -266,7 +274,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
     nomFichier: p.nomFichier,
     deposeeLe: jour(p.deposeeAt),
     purgee: purgees.has(p.id),
-    lienOuvrir: `${base}/${d.id}/pieces/${p.id}`,
+    lienOuvrir: lienDe(p.type, p.id),
   }));
   const statut =
     STATUTS_JURIDIQUES.find((s) => s.valeur === d.statutJuridique)?.libelle ?? d.statutJuridique;
@@ -353,7 +361,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           ) : null}
           {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
             <Ligne
-              libelle="Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE)"
+              libelle="Justificatif d'immatriculation"
               valeur={
                 <EtatKbis
                   raison={d.declarations[CLE_REGISTRE_RAISON]}

@@ -34,6 +34,7 @@ import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
 import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
+import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 
 export const revalidate = 3600;
 
@@ -45,7 +46,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { locale, slug } = await params;
   const { ligne, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
     prisma.imageAssetTranslation.findFirst({
-      where: { slug: slugLu, languageCode: locale, isPublished: true },
+      where: {
+        slug: slugLu,
+        languageCode: locale,
+        isPublished: true,
+        AND: [TRADUCTION_SANS_RETIREES],
+      },
       include: {
         image: {
           include: {
@@ -167,7 +173,12 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
   const { ligne, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
     prisma.imageAssetTranslation.findFirst({
-      where: { slug: slugLu, languageCode: locale, isPublished: true },
+      where: {
+        slug: slugLu,
+        languageCode: locale,
+        isPublished: true,
+        AND: [TRADUCTION_SANS_RETIREES],
+      },
       include: {
         image: {
           include: {
@@ -464,7 +475,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 carte (ratio connu), donc la place reste réservée : aucun saut. */}
             <div
               className="bg-paper relative -mx-4 overflow-hidden sm:mx-auto sm:rounded-2xl sm:p-3 sm:shadow-lg"
-              style={{ maxWidth: `calc(68svh * ${heroWidth / heroHeight} + 1.5rem)` }}
+              style={{ maxWidth: `calc(78svh * ${heroWidth / heroHeight} + 1.5rem)` }}
             >
               <picture>
                 {avifPath && <source type="image/avif" srcSet={heroSrcSet} sizes={heroSrcSizes} />}
@@ -486,7 +497,20 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             </div>
             <figcaption className="mt-4 flex flex-wrap justify-between gap-x-6 gap-y-2 text-base">
               {tr.caption && (
-                <span className="max-w-xl font-serif text-lg italic">{tr.caption}</span>
+                <span className="max-w-xl font-serif text-lg italic">
+                  {/* « Mise en situation » : mention gardée, en tout petit. Le texte
+                      de la légende reste identique, seul son affichage change. */}
+                  {/^Mise en situation\s*:\s*/.test(tr.caption) ? (
+                    <>
+                      <span className="text-fg-soft font-sans text-xs not-italic">
+                        {tr.caption.match(/^Mise en situation\s*:\s*/)?.[0]}
+                      </span>
+                      {tr.caption.replace(/^Mise en situation\s*:\s*/, "")}
+                    </>
+                  ) : (
+                    tr.caption
+                  )}
+                </span>
               )}
               {/* Crédit : même valeur que le JSON-LD (copyrightHolder / creditText). */}
               <span className="text-fg-soft">
@@ -495,16 +519,15 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                   : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`}
               </span>
             </figcaption>
-            {/* V2-21 : texte lu DANS l'image (OCR de l'enrichissement), en HTML natif
-                visible — chiffres et listes citables sans lire les pixels. `<details>`
-                natif : aucun JS client. Rien n'est écrit ici si l'OCR n'a rien lu. */}
+            {/* Texte lu DANS l'image (OCR), bloc visible rendu serveur : chiffres et
+                listes citables sans JavaScript. Absent si le champ est vide. */}
             {tr.embeddedText?.trim() && (
-              <details className="bg-paper border-fg-muted mt-3 rounded-xl border text-base">
-                <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
-                  {isFr ? "Texte présent dans l'image" : "Text shown in the image"}
-                </summary>
-                <p className="px-4 pb-4 whitespace-pre-line">{tr.embeddedText}</p>
-              </details>
+              <section className="bg-paper border-fg-muted mt-3 rounded-xl border p-4 text-base">
+                <h2 className="text-lg font-semibold">
+                  {isFr ? "Ce que dit l’image" : "What the image says"}
+                </h2>
+                <p className="mt-2 leading-relaxed whitespace-pre-line">{tr.embeddedText}</p>
+              </section>
             )}
           </figure>
 

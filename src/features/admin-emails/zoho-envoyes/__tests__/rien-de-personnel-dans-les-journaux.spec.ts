@@ -41,6 +41,7 @@ describe("🔴 aucune donnée personnelle dans les journaux ni dans Sentry", () 
     await passerEnvoyesZoho({ client: clientDouble([msg]).client });
 
     const prisma = h.prisma as ReturnType<typeof creerPrisma>;
+    etat.lignes.length = 0; // le couple n'est plus en base : le 2e passage doit tenter d'écrire
     prisma.emailZohoEnvoye.createMany.mockRejectedValue(
       new Error(`échec pour ${SECRETS[0]} / ${SECRETS[1]} / ${SECRETS[2]}`),
     );

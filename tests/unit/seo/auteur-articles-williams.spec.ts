@@ -193,7 +193,7 @@ describe("llms.txt et llms-full.txt : section Blog", () => {
 
   it("la source est le builder du sitemap des articles, sans liste en dur", () => {
     const src = lire("src/app/_llms/blog.ts");
-    expect(src).toContain('sitemap({ id: Promise.resolve("blog") })');
+    expect(src).toContain('sitemap({ id: Promise.resolve("blog"), strict })');
   });
 });
 

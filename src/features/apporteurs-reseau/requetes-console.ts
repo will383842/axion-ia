@@ -313,6 +313,7 @@ export async function lireOctetsPiece(apporteurId: string, pieceId: string) {
   const p = await prisma.pieceApporteur.findFirst({
     where: { id: pieceId, apporteurId },
     select: {
+      type: true,
       nomFichier: true,
       typeMime: true,
       purgeeAt: true,
@@ -321,6 +322,7 @@ export async function lireOctetsPiece(apporteurId: string, pieceId: string) {
   });
   if (!p || p.purgeeAt || !p.contenu) return null;
   return {
+    type: p.type,
     nomFichier: p.nomFichier,
     typeMime: p.typeMime,
     // Déchiffrée ici, seul point de lecture (aperçu console et antivirus à l'ouverture).
@@ -605,7 +607,11 @@ export async function lireHistoriqueEmailsApporteurDetail(
   email: string | null,
 ): Promise<{ emails: EmailDeLApporteur[]; tronque: boolean; adresses: string[] }> {
   const adresses = await adressesConnuesDeLApporteur(apporteurId, email);
-  const { emails, tronque } = await lireEmailsAdressesA(adresses, LIMITE_EMAILS_FICHE);
+  // Anti-requalification : les e-mails écrits à la main depuis Zoho n'ont pas leur place sur la
+  // fiche d'un apporteur (docs/partners/ANTI-REQUALIFICATION.md) — on ne les lit même pas.
+  const { emails, tronque } = await lireEmailsAdressesA(adresses, LIMITE_EMAILS_FICHE, {
+    inclureEnvoisZoho: false,
+  });
   return { emails, tronque, adresses };
 }
 
@@ -613,6 +619,8 @@ export async function lireHistoriqueEmailsApporteurDetail(
  * La photo courante de l'apporteur (dernière version non remplacée, fichier non effacé), pour
  * la vignette de la fiche. Usage console seulement : l'appelant a déjà vérifié le droit de voir les
  * données personnelles. Renvoie l'identifiant de la pièce, servie par la route protégée des pièces.
+ * Règle d'affichage : sans ce droit (`peutPhoto` faux), la page ne donne aucun lien vers la photo
+ * (`lienOuvrir` vaut null) : pas de lien qui mène à un refus.
  */
 export async function lirePhotoCourante(apporteurId: string): Promise<{ id: string } | null> {
   return prisma.pieceApporteur.findFirst({
