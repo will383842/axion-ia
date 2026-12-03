@@ -3,7 +3,7 @@
 // page revalidée ne propose plus la création (sinon « Confirmer » disparaît).
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/components/admin/ui/LecteurEmail", () => ({
@@ -51,6 +51,10 @@ describe("CreerFicheEtContrat", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: LIBELLE }));
     await screen.findByText(/Aperçu : Votre dossier/);
+    // L'aperçu s'affiche avant la fin de la transition : « Confirmer » y est encore
+    // « Envoi… » (désactivé). On attend l'état stable avant de faire revalider la page.
+    const confirmer = await screen.findByRole("button", { name: /Confirmer/ });
+    await waitFor(() => expect((confirmer as HTMLButtonElement).disabled).toBe(false));
     // La page revalidée : la fiche est créée, `creationFiche` devient nul.
     rerender(<CreerFicheEtContrat calendlyEventId="e1" creationPossible={false} peutEnvoyer />);
     expect(screen.getByText(/Aperçu : Votre dossier/)).toBeTruthy();
