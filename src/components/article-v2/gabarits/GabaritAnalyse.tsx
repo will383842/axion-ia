@@ -66,6 +66,8 @@ interface MiseEnPageAnalyseProps {
   readonly enveloppeCorps?: (corps: ReactNode) => ReactNode;
   /** Blocs rendus juste après le corps, avant l'encart du milieu. */
   readonly apresCorps?: ReactNode;
+  /** Signe de l'en-tête, tiré du contenu (jamais un chiffre fixe) ; absent : celui par défaut. */
+  readonly signe?: { readonly grand: string; readonly legende: string } | null;
 }
 
 /** Cible des liens « Revenir au sommaire » (pastille vide posée avant le sommaire). */
@@ -78,6 +80,7 @@ export function MiseEnPageAnalyse({
   ouvertureExtra,
   enveloppeCorps,
   apresCorps,
+  signe,
 }: MiseEnPageAnalyseProps) {
   const t = useTranslations("articleV2");
   const c = useTranslations("articleGabarits.commun");
@@ -129,6 +132,7 @@ export function MiseEnPageAnalyse({
         tempsLecture={view.readingTime}
         pageUrl={p.pageUrl}
         titreArticle={view.title}
+        {...(signe !== undefined ? { signe } : {})}
       />
       <div className="article__ouverture">
         <PhotoArticle

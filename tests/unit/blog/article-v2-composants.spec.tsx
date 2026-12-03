@@ -150,7 +150,12 @@ describe("composants communs (S2)", () => {
     expect(html).not.toContain("data-tone");
     expect(html).not.toContain("site-entete");
     expect(html.match(/<li><a href="(https:\/\/|mailto:)/g)).toHaveLength(3);
-    expect(html).toContain('class="heros__signe signe--analyse" aria-hidden="true"');
+    // Analyse : aucun signe par défaut (jamais de chiffre fixe) ; un signe passé est rendu.
+    expect(html).not.toContain("heros__signe");
+    const avecSigne = rendre(
+      <HerosArticle {...baseHeros} misAJourLe="2026-02-03" signe={{ grand: "7", legende: "x" }} />,
+    );
+    expect(avecSigne).toContain('class="heros__signe signe--analyse" aria-hidden="true"');
   });
 
   it("HerosArticle : « mis à jour » seulement si la date diffère, chapô facultatif", () => {
