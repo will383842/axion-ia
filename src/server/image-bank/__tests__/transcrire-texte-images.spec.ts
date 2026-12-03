@@ -64,7 +64,12 @@ describe("--retablir", () => {
   });
   it("le plan remet la valeur d'avant, verrouillée sur le texte écrit", () => {
     const plan = planRetablissement(
-      { avant: [{ id: "a", slug: "s1", embeddedText: null }, { id: "b", slug: "inconnu", embeddedText: "" }] },
+      {
+        avant: [
+          { id: "a", slug: "s1", embeddedText: null },
+          { id: "b", slug: "inconnu", embeddedText: "" },
+        ],
+      },
       [{ slug: "s1", texte: "T1" }],
     );
     expect(plan).toEqual([{ id: "a", slug: "s1", valeurAvant: null, texteEcrit: "T1" }]);
