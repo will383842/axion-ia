@@ -14,7 +14,7 @@ Chaque année, Orléans commémore la libération de la ville le 8 mai 1429, apr
 
 Au Parc floral de la Source, jardin remarquable appartenant à la Ville, l’on découvre au cœur des allées la source du Loiret, résurgence de la Loire.
 
-- Sources : https://orleans-metropole.fr/fileadmin/orleans-metropole/MEDIA/presse/DOVL-Visite_guidee_Martin_Pouret.pdf · https://www.orleans.fr/fileadmin/news/document/environnement/parcs-jardins/Plaquette_parc_floral_saison_2026.pdf · https://www.culture.gouv.fr/regions/drac-centre-val-de-loire/Nos-secteurs-d-activite/Jardins-Paysages/Jardins-remarquables-en-Centre-Val-de-Loire/Loiret (consultées le 2026-12-03).
+- Sources : https://www.orleans.fr/fileadmin/news/document/environnement/parcs-jardins/Plaquette_parc_floral_saison_2026.pdf · https://www.culture.gouv.fr/regions/drac-centre-val-de-loire/Nos-secteurs-d-activite/Jardins-Paysages/Jardins-remarquables-en-Centre-Val-de-Loire/Loiret (consultées le 2026-12-03).
 
 ### Paragraphe 3
 
@@ -24,7 +24,7 @@ Orléans Métropole et la communauté de communes de la Beauce-Loirétaine forme
 
 ## Notes de vérification
 
-- Chaque fait du texte est affiché par les résultats de recherche des sources listées .
+- Chaque fait du texte est affiché par les résultats de recherche des sources listées.
 
 ## Écartés (doute)
 

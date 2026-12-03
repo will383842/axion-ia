@@ -6,7 +6,7 @@ Agglomération : Métropole du Grand Nancy. Consultation des sources : 2026-12-0
 
 ### Paragraphe 1
 
-La place Stanislas, la place de la Carrière et la place d’Alliance forment un seul bien inscrit au patrimoine mondial de l’UNESCO depuis 1983. Dans la même ville, l’Art nouveau porte un nom propre : l’École de Nancy, association créée en 1901 dont Émile Gallé fut le premier président. Le musée qui reprend ce nom a ouvert ses portes au public le 26 juin 1964 .
+La place Stanislas, la place de la Carrière et la place d’Alliance forment un seul bien inscrit au patrimoine mondial de l’UNESCO depuis 1983. Dans la même ville, l’Art nouveau porte un nom propre : l’École de Nancy, association créée en 1901 dont Émile Gallé fut le premier président. Le musée qui reprend ce nom a ouvert ses portes au public le 26 juin 1964.
 
 - Sources : https://whc.unesco.org/ES/list/229 · https://musee-ecole-de-nancy.nancy.fr/en/art-nouveau/the-ecole-de-nancy · https://musee-ecole-de-nancy.nancy.fr/en/the-museum (consultées le 2026-12-03).
 

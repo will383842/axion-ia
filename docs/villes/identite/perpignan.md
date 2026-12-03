@@ -26,7 +26,7 @@ Agglomération : Perpignan Méditerranée Métropole. Consultation des sources :
 
 ### 5. Saint-Charles International
 
-- Plateforme de commercialisation, transport et logistique de fruits et légumes . Chiffres (tonnage, emplois) divergents : non retenus.
+- Plateforme de commercialisation, transport et logistique de fruits et légumes. Chiffres (tonnage, emplois) divergents : non retenus.
 - Sources : https://www-rec.franceagrimer.fr/content/download/34332/312430/file/2014+10+CP+FranceAgriMer-Saint+Charles+International.pdf · https://www.info.gouv.fr/jean-castex-relance-le-train-des-primeurs (consultées le 2026-12-03).
 
 ### 6. Muscat de Rivesaltes (AOP) et Abricots rouges du Roussillon (AOP)

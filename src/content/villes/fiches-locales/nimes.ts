@@ -177,7 +177,7 @@ export const FICHE_NIMES: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "La Maison Carrée a été inscrite au patrimoine mondial de l’UNESCO en 2023, elle est devenue le 51ᵉ bien français ; le comité a retenu en premier lieu l’état de conservation exceptionnel du temple et son décor très raffiné. La zone tampon englobe l’écusson et le quartier des Jardins de la Fontaine, où la Tour Magne, la plus haute tour de l’enceinte romaine, domine un jardin à la française tracé en 1745 et labellisé « jardin remarquable ».",
+          "La Maison Carrée a été inscrite au patrimoine mondial de l’UNESCO en 2023, devenant le 51ᵉ bien français ; le comité a retenu en premier lieu l’état de conservation exceptionnel du temple et son décor très raffiné. La zone tampon englobe l’écusson et le quartier des Jardins de la Fontaine, où la Tour Magne, la plus haute tour de l’enceinte romaine, domine un jardin à la française tracé en 1745 et labellisé « jardin remarquable ».",
         sources: [
           "https://www.culture.gouv.fr/regions/drac-occitanie/Actualites/Actualite-a-la-une/la-maison-carree-de-nimes-inscrite-au-patrimoine-mondial-de-l-unesco",
           "https://www.nimes.fr/fileadmin/mediatheque/maison-carree/presentation-bien/maison-carree-inscrite-unesco.pdf",

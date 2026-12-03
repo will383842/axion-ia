@@ -246,7 +246,7 @@ export const FICHE_MARSEILLE: FicheLocale = {
       },
       {
         texte:
-          "Chaque 2 février, une procession de la Chandeleur part du Vieux-Port vers l’abbaye, où l’archevêque bénit les navettes. Dans la métropole, Aubagne, commune voisine, s’est imposée comme la capitale du santon ; à Marseille, la première foire aux santons s’est tenue en 1803. À Cassis, autre voisine, l’appellation Cassis est reconnue en AOC depuis le 15 mai 1936.",
+          "Chaque 2 février, une procession de la Chandeleur part du Vieux-Port vers l’abbaye Saint-Victor, où l’archevêque bénit les navettes. Dans la métropole, Aubagne, commune voisine, s’est imposée comme la capitale du santon ; à Marseille, la première foire aux santons s’est tenue en 1803. À Cassis, autre voisine, l’appellation Cassis est reconnue en AOC depuis le 15 mai 1936.",
         sources: [
           "https://www.marseille-tourisme.com/offres/le-four-des-navettes-marseille-2eme-fr-3951094/",
           "https://www.marseille-tourisme.com/decouvrez-marseille/traditions/la-chandeleur-a-marseille/",

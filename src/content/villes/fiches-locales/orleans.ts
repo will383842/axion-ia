@@ -170,7 +170,6 @@ export const FICHE_ORLEANS: FicheLocale = {
         texte:
           "Au Parc floral de la Source, jardin remarquable appartenant à la Ville, l’on découvre au cœur des allées la source du Loiret, résurgence de la Loire.",
         sources: [
-          "https://orleans-metropole.fr/fileadmin/orleans-metropole/MEDIA/presse/DOVL-Visite_guidee_Martin_Pouret.pdf",
           "https://www.orleans.fr/fileadmin/news/document/environnement/parcs-jardins/Plaquette_parc_floral_saison_2026.pdf",
           "https://www.culture.gouv.fr/regions/drac-centre-val-de-loire/Nos-secteurs-d-activite/Jardins-Paysages/Jardins-remarquables-en-Centre-Val-de-Loire/Loiret",
         ],
