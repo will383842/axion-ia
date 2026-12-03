@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-cas-concret-veille-concurrentielle-digest-quotidien-alertes-marche-carre",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Veille concurrentielle : trier les nouvelles du marché",
+    "alt": "Synthèse de veille : liste de sources à gauche, alertes rouge, orange, jaune et verte à droite",
+    "caption": "Un exemple de mise en page pour décider quelles nouvelles du marché lire en premier.",
+    "description": "Vous apprenez le changement d'un concurrent après tout le monde, faute de temps pour surveiller ? L'image présente une synthèse sous le logo Axion-IA.com. À gauche, des sources sont listées : presse, LinkedIn, offres d'emploi, prix, produits et réglementation. À droite, des encadrés classent les nouvelles : urgent, important, information et opportunité. Les exemples parlent d'un concurrent qui baisse ses prix ou qui recrute des commerciaux. Prenons l'exemple d'une exploitation agricole qui vend aussi en direct. Entre les semis et les marchés, personne ne suit les annonces des voisins ni les nouvelles règles. Axion-IA peut mettre en place sur mesure une veille préparée par l'IA, avec des sources choisies par vous. Vous vérifiez chaque information avant d'agir. Écrivez-nous pour décrire ce que vous voulez surveiller. La Journée IA offre aussi un bon point de départ.",
+    "aiSummary": "Pour suivre votre marché sans tout lire, l'IA peut rassembler et classer les nouvelles. Axion-IA règle cette veille sur mesure, et vous gardez le jugement.",
+    "metaTitle": "Suivre ses concurrents sans y passer ses soirées",
+    "metaDescription": "Sources à gauche, alertes colorées à droite : à quoi ressemble une veille sur vos concurrents ? L'IA la prépare à partir de vos sources, vous la relisez.",
+    "ogTitle": "Quelle nouvelle de votre marché lire d'abord ?",
+    "ogDescription": "Des alertes classées par couleur : une manière claire de parler de la surveillance de vos concurrents.",
+    "embedTitle": "Une synthèse de veille en couleurs",
+    "keywordsPrimary": "veille concurrentielle IA PME",
+    "keywordsSecondary": [
+      "surveiller ses concurrents",
+      "vente directe agricole",
+      "suivi de la réglementation"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Qui choisit ce que la veille surveille ?",
+        "reponse": "Vous. On liste avec vous les sites, les annonces et les sujets utiles, puis on écarte le bruit."
+      },
+      {
+        "question": "Peut-on se fier à une alerte telle quelle ?",
+        "reponse": "Mieux vaut la vérifier. L'IA peut mal lire une annonce ; ouvrez la source avant de changer un tarif."
+      },
+      {
+        "question": "À quel moment la synthèse arrive-t-elle ?",
+        "reponse": "Le rythme se règle avec vous, selon vos habitudes de travail et la vitesse à laquelle votre marché bouge."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "veille sur les concurrents faite trop tard, entre deux travaux",
+      "secteur": "agriculture",
+      "processus": [
+        "trouver-clients",
+        "pilotage-chiffres"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

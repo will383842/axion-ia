@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-citation-avenir-prepare-aujourd-hui-comprendre-agir-editorial",
+  "lot": "paquet-03",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "L'avenir se prépare : par où commencer avec l'IA ?",
+    "alt": "Citation sur fond crème : « L'avenir ne se prévoit pas, il se prépare aujourd'hui », logo à gauche",
+    "caption": "Une phrase à partager quand la question de l'IA revient sans jamais être tranchée.",
+    "description": "La réflexion sur l'IA attend-elle toujours la fin de la saison ? Cette carte au fond crème place le logo Axion-IA.com à gauche d'un fin trait orange. À droite, on lit : « L'avenir ne se prévoit pas, il se prépare aujourd'hui. » Le dernier mot ressort en orange. Dessous, une ligne ajoute : « Comprendre aujourd'hui, agir demain. » Prenons l'exemple d'un maraîcher aidé de quelques salariés, entre cultures, paniers et papiers. Il entend parler d'outils nouveaux, sans savoir lesquels le concernent. Un audit sert à regarder ses journées telles qu'elles sont. On repère les tâches où l'IA peut aider, et celles où elle n'apporterait rien. Vous décidez ensuite à votre rythme. Parlez-nous de votre exploitation par le formulaire de contact. La Journée IA est aussi possible dans vos locaux.",
+    "aiSummary": "Préparer l'arrivée de l'IA commence par comprendre son propre travail. Un audit Axion-IA aide à choisir quoi essayer et quoi laisser.",
+    "metaTitle": "Préparer son entreprise à l'IA, un pas après l'autre",
+    "metaDescription": "Une citation sur l'avenir, en noir et orange sur fond crème, pour ouvrir la discussion. Un audit de vos journées précède le choix d'un outil d'IA.",
+    "ogTitle": "L'avenir se prépare aujourd'hui",
+    "ogDescription": "Une citation sobre pour les dirigeants qui veulent d'abord comprendre, puis agir sans précipitation.",
+    "embedTitle": "Citation : préparer l'avenir",
+    "keywordsPrimary": "préparer son entreprise à l'IA",
+    "keywordsSecondary": [
+      "citation sur l'avenir",
+      "audit petite exploitation",
+      "premiers pas avec l'IA"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Un audit a-t-il du sens pour une toute petite équipe ?",
+        "reponse": "Oui, s'il reste à votre échelle. On regarde vos tâches réelles et on retient seulement les pistes que vous pourrez tenir."
+      },
+      {
+        "question": "Faut-il déjà connaître ces outils ?",
+        "reponse": "Non. Venez avec vos questions et une journée ordinaire à raconter ; cela suffit pour démarrer."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "choix d'outils repoussés d'une saison à l'autre",
+      "secteur": "agriculture",
+      "processus": [
+        "planning",
+        "pilotage-chiffres"
+      ],
+      "offre": "audit"
+    }
+  }
+}

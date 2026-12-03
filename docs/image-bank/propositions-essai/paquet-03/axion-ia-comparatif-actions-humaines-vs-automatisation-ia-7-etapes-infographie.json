@@ -1,0 +1,63 @@
+{
+  "slug": "axion-ia-comparatif-actions-humaines-vs-automatisation-ia-7-etapes-infographie",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Qui fait quoi entre votre équipe et l'IA ?",
+    "alt": "Infographie à colonnes : actions humaines en noir, actions de l'IA en orange, reliées par des flèches",
+    "caption": "Un support pour décider, ligne par ligne, ce qui reste entre les mains d'une personne.",
+    "description": "Dans votre étude, qui relit ce que l'outil a préparé, et à quel moment ? L'infographie dresse en parallèle une colonne humaine et une colonne confiée à l'IA. La personne fixe l'objectif, fournit les informations, valide les critères, examine, ajuste, partage et décide. En face, l'outil analyse, rassemble, traite, rédige des livrables, apprend des retours, diffuse et propose la suite. Des flèches relient les lignes. Prenons l'exemple d'une étude notariale qui prépare des projets d'actes. Un partage écrit des rôles évite qu'un brouillon parte sans contrôle. Axion-IA peut former vos collaborateurs à vérifier ces réponses, puis installer sur mesure les aides utiles. Pour toute diffusion sensible, la validation humaine reste indispensable. Contactez-nous, ou commencez par la Journée IA.",
+    "aiSummary": "Cette infographie répartit les rôles entre la personne et l'IA. Axion-IA aide votre équipe à fixer qui prépare, qui relit et qui décide.",
+    "metaTitle": "Répartir les rôles entre salariés et IA",
+    "metaDescription": "Des colonnes reliées par des flèches : d'un côté la personne qui valide, de l'autre l'outil qui prépare. À adapter aux dossiers de votre étude.",
+    "ogTitle": "Ce que la personne garde, ce que l'outil prépare",
+    "ogDescription": "Un face-à-face détaillé pour écrire les règles de travail avant de confier une tâche à l'IA.",
+    "embedTitle": "Rôles humains et rôles de l'IA",
+    "keywordsPrimary": "répartition des tâches humain IA",
+    "keywordsSecondary": [
+      "validation humaine",
+      "étude notariale et IA",
+      "relecture des brouillons"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/formations",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il suivre cet ordre à la lettre ?",
+        "reponse": "Non. C'est une trame de discussion. Selon le dossier, certaines étapes se regroupent et d'autres demandent un second contrôle."
+      },
+      {
+        "question": "L'envoi direct par l'outil est-il conseillé ?",
+        "reponse": "Pas pour des pièces sensibles. Faites valider le destinataire et le contenu par une personne habilitée."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "partage des rôles flou entre la personne et l'outil",
+      "secteur": "droit",
+      "processus": [
+        "qualite",
+        "paperasse-facturation"
+      ],
+      "offre": "formations"
+    }
+  }
+}

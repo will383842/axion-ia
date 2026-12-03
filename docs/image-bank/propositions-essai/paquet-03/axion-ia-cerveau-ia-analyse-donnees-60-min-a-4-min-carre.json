@@ -1,0 +1,63 @@
+{
+  "slug": "axion-ia-cerveau-ia-analyse-donnees-60-min-a-4-min-carre",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Lire une montagne de documents avant de conseiller",
+    "alt": "Cerveau couleur terre cuite fendu en deux, d'où s'écoule une cascade de documents à graphiques",
+    "caption": "Une sculpture pour évoquer tout ce qu'il faut lire avant de tirer une conclusion utile.",
+    "description": "Dans vos dossiers, la lecture prend-elle toute la place avant même le conseil ? On voit ici un grand cerveau couleur terre cuite, ouvert par le milieu. De la fente descend un flot de feuillets portant des lignes de texte et des courbes. Ils s'étalent sur un socle clair, éclairé par le haut. Prenons l'exemple d'une agence d'expertise comptable à la clôture des comptes. Relevés, factures et tableaux arrivent en vrac, et les collaborateurs les parcourent avant de pouvoir répondre. Pour alléger cette lecture, nous partons de vos propres pièces. L'IA peut en proposer un résumé et signaler ce qui semble inhabituel. Le comptable contrôle, interprète et signe. Contactez-nous au sujet d'une mise en place sur mesure ou d'un audit. La Journée IA permet aussi de débuter.",
+    "aiSummary": "L'IA peut résumer des pièces volumineuses et pointer ce qui mérite un regard. Axion-IA l'adapte à vos dossiers, et le professionnel vérifie.",
+    "metaTitle": "Analyse de documents : moins de lecture à la chaîne",
+    "metaDescription": "Un cerveau ouvert déverse des feuillets à courbes : de quoi parler des pièces à lire. Votre agence comptable peut alléger ce travail avant de conseiller.",
+    "ogTitle": "Tant de pages avant la première réponse",
+    "ogDescription": "Un cerveau d'argile et un flot de documents : et chez vous, qui lit tout avant de conclure ?",
+    "embedTitle": "Le cerveau qui déborde de documents",
+    "keywordsPrimary": "analyse de documents comptables IA",
+    "keywordsSecondary": [
+      "pièces d'un dossier",
+      "clôture des comptes",
+      "résumé de relevés"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Un résumé fait par l'IA dispense-t-il d'ouvrir la pièce ?",
+        "reponse": "Non. Il aide à s'orienter. Toute information qui compte se vérifie dans le document d'origine."
+      },
+      {
+        "question": "Que deviennent des dossiers confidentiels ?",
+        "reponse": "La question se traite avant tout essai : quels documents sortent, vers quel outil, et avec quelles règles pour votre équipe."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "pièces des dossiers à lire avant de pouvoir les commenter",
+      "secteur": "expertise comptable",
+      "processus": [
+        "pilotage-chiffres",
+        "paperasse-facturation"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

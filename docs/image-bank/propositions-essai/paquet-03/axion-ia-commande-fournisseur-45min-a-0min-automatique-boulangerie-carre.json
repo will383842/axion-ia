@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-commande-fournisseur-45min-a-0min-automatique-boulangerie-carre",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Commandes fournisseurs : la tâche du soir à revoir",
+    "alt": "Grands caractères orange opposant deux durées de commande de farine, sous le logo Axion-IA.com",
+    "caption": "Une affiche toute en lettres pour interroger le temps passé aux achats en fin de journée.",
+    "description": "Savez-vous ce que vos commandes du soir coûtent en attention à votre chef ? L'image ne contient que du texte, en très grand, sur fond clair. Elle oppose la commande de farine faite à la main à une commande partie seule. Le logo Axion-IA.com se trouve en haut. La scène vise une boulangerie, mais la question dépasse le fournil. Prenons l'exemple d'une cuisine de restauration collective. Chaque soir, quelqu'un rapproche les menus, les effectifs et la réserve avant de contacter les fournisseurs. Pour savoir ce qu'il en est chez vous, mesurez d'abord ce temps. Un audit observe les étapes et dit ce qui peut être préparé par l'IA. Une personne garde la validation. Écrivez-nous ; la Journée IA est une autre porte d'entrée.",
+    "aiSummary": "Avant de confier des commandes à un outil, il faut regarder comment elles se font. Axion-IA l'examine lors d'un audit, puis propose des pistes.",
+    "metaTitle": "Commandes du soir en cuisine collective",
+    "metaDescription": "Deux durées en caractères géants opposent saisie manuelle et envoi sans intervention. Une occasion d'examiner les commandes de votre cuisine collective.",
+    "ogTitle": "Et vos commandes du soir, qui les fait ?",
+    "ogDescription": "Une affiche tout en texte qui invite à observer le travail des achats avant de le changer.",
+    "embedTitle": "Affiche sur les commandes du soir",
+    "keywordsPrimary": "commandes fournisseurs cuisine collective",
+    "keywordsSecondary": [
+      "achats de fin de journée",
+      "restauration collective IA",
+      "menus et réserve"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/audit",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Une commande doit-elle partir sans que personne la voie ?",
+        "reponse": "Nous conseillons une relecture. Un menu modifié ou une livraison en retard change les besoins, et quelqu'un doit pouvoir arrêter l'envoi."
+      },
+      {
+        "question": "Comment savoir si le sujet mérite un projet ?",
+        "reponse": "Notez pendant quelque temps ce que la commande demande et ce qui cloche. Ces notes nourrissent l'audit."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "commandes aux fournisseurs refaites chaque soir à la main",
+      "secteur": "restauration collective",
+      "processus": [
+        "achats-stocks",
+        "planning"
+      ],
+      "offre": "audit"
+    }
+  }
+}

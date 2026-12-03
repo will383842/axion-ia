@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-dirigeant-1to1-moins-subir-plus-piloter-impact-durable-photo-banniere",
+  "lot": "paquet-03",
+  "module": "un-a-un",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Passer de l'urgence subie aux décisions choisies",
+    "alt": "Bureau sombre avec portable affichant « Moins subir, plus piloter », tasse, carnet et vue sur la ville",
+    "caption": "Une ambiance de fin de journée pour réfléchir à ce que vous voulez reprendre en main.",
+    "description": "Découvrez-vous les mauvaises nouvelles quand il n'est plus temps d'agir ? Un ordinateur portable, sur un bureau noir, affiche « Moins subir » et « Piloter ». Près de lui se trouvent une tasse au logo, un carnet marqué d'un A et un stylo. Des pictogrammes et du texte occupent la gauche. La fenêtre donne sur des tours. Prenons l'exemple d'un patron de société de transport. Le carburant, les retards et les factures se lisent dans des fichiers séparés. En coaching individuel, on choisit les quelques repères qui comptent pour vous. Puis vous essayez l'IA pour les résumer, en vérifiant les sources. La décision reste entièrement la vôtre. Un message par le formulaire suffit pour ouvrir l'échange. Pour associer vos exploitants, pensez à la Journée IA.",
+    "aiSummary": "Piloter demande de choisir les bons repères et de les lire à temps. Le coaching individuel Axion-IA aide le dirigeant à s'organiser.",
+    "metaTitle": "Piloter son entreprise au lieu de la subir",
+    "metaDescription": "Portable, tasse et carnet sur un bureau sombre face à la ville : une invitation. Quels repères un patron de transport doit-il suivre avec l'IA ?",
+    "ogTitle": "Subir ou choisir ses priorités ?",
+    "ogDescription": "Un bureau sobre et un écran qui parle de pilotage, pour lancer la discussion entre associés.",
+    "embedTitle": "Le bureau du pilotage",
+    "keywordsPrimary": "pilotage d'entreprise de transport",
+    "keywordsSecondary": [
+      "coaching du patron",
+      "repères de gestion",
+      "carburant et retards"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Quels repères suivre quand on débute ?",
+        "reponse": "Peu, et ceux qui déclenchent une action. On les choisit selon votre activité, vos marges de manœuvre et vos fichiers disponibles."
+      },
+      {
+        "question": "L'IA peut-elle se tromper dans un résumé de gestion ?",
+        "reponse": "Oui. Recoupez toute valeur importante avec le document d'origine ou avec votre comptable avant de décider."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "chiffres consultés trop tard pour décider",
+      "secteur": "transport",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

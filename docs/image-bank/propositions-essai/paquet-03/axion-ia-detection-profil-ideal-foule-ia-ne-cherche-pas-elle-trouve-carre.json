@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-detection-profil-ideal-foule-ia-ne-cherche-pas-elle-trouve-carre",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Repérer les entreprises à contacter en premier",
+    "alt": "Rangées de silhouettes grises et, au centre, une silhouette orange éclairée par un faisceau",
+    "caption": "Une image parlante pour définir le client que vous souhaitez vraiment atteindre.",
+    "description": "Parmi toutes les entreprises possibles, lesquelles ont réellement besoin de ce que vous fabriquez ? Des rangées de silhouettes grises identiques remplissent le cadre. Au milieu, une seule, orange, se détache sous un faisceau de lumière. En dessous, une accroche sur l'IA qui trouve précède le logo Axion-IA.com. Prenons l'exemple d'un fabricant de pièces métalliques qui cherche de nouveaux donneurs d'ordres. Ses commerciaux écrivent à des listes très larges et reçoivent peu de retours. Un audit aide d'abord à décrire le bon interlocuteur à partir de vos ventes passées. Ensuite, l'IA peut aider à trier des informations publiques d'entreprises, sous votre contrôle. Aucun tri ne remplace la conversation. Écrivez-nous ; la Journée IA peut ouvrir le sujet.",
+    "aiSummary": "Trouver le bon prospect commence par le décrire précisément. Axion-IA l'étudie lors d'un audit, puis peut adapter une aide au tri.",
+    "metaTitle": "Prospection ciblée : décrire le bon client",
+    "metaDescription": "Une silhouette orange au milieu d'une foule grise : un point de départ. Quelles entreprises vos commerciaux devraient-ils contacter, et pourquoi ?",
+    "ogTitle": "Une silhouette parmi tant d'autres",
+    "ogDescription": "La foule est grise, une personne ressort : comment reconnaissez-vous un bon prospect ?",
+    "embedTitle": "La silhouette orange dans la foule",
+    "keywordsPrimary": "ciblage de prospects industriels",
+    "keywordsSecondary": [
+      "prospection d'entreprises",
+      "donneurs d'ordres",
+      "profil de client recherché"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/audit",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Cette approche convient-elle pour trier des candidats à l'embauche ?",
+        "reponse": "Nous ne la recommandons pas ainsi. Le tri de personnes est très encadré et demande une analyse juridique à part."
+      },
+      {
+        "question": "Faut-il un historique de ventes important ?",
+        "reponse": "Pas nécessairement. Quelques affaires bien documentées et l'avis de vos commerciaux permettent déjà de poser des critères."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "prospection menée au hasard dans des listes trop larges",
+      "secteur": "industrie",
+      "processus": [
+        "trouver-clients"
+      ],
+      "offre": "audit"
+    }
+  }
+}

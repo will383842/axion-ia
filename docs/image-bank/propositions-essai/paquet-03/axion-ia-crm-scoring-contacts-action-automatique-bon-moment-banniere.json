@@ -1,0 +1,63 @@
+{
+  "slug": "axion-ia-crm-scoring-contacts-action-automatique-bon-moment-banniere",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Savoir qui rappeler dans un grand fichier clients",
+    "alt": "Écran de suivi des contacts : cercle de groupes, note d'un contact anonyme et alertes activées",
+    "caption": "Un écran d'exemple pour discuter de l'ordre dans lequel vos vendeurs reprennent contact.",
+    "description": "Votre fichier grossit, mais vos vendeurs savent-ils qui appeler aujourd'hui ? L'écran est partagé en colonnes. Un cercle coloré range les contacts : fidèles, potentiels, nouveaux, à risque ou inactifs. Au milieu, un contact anonyme reçoit une note et des étiquettes comme « Sensible au prix ». À droite, des alertes activées réagissent à une note élevée, à un silence ou à un anniversaire. Prenons l'exemple d'un garage qui vend aussi des véhicules d'occasion. Les fins de contrat et les demandes d'essai se mélangent. Axion-IA peut examiner votre fichier lors d'un audit, puis mettre en place sur mesure un classement compréhensible. Le vendeur voit pourquoi un nom remonte et reste libre de l'ignorer. Contactez-nous pour en parler ; la Journée IA peut servir d'entrée en matière.",
+    "aiSummary": "Un classement des contacts peut aider à choisir qui rappeler, si ses raisons restent lisibles. Axion-IA l'adapte sur mesure à votre fichier.",
+    "metaTitle": "Classer ses contacts pour mieux les rappeler",
+    "metaDescription": "Cercle de groupes, note par contact et alertes : ce tableau trie un fichier. Vos vendeurs voient ainsi par qui commencer leurs appels du jour.",
+    "ogTitle": "Par quel contact commencer la journée ?",
+    "ogDescription": "Des groupes en couleurs et une note par personne : de quoi parler du suivi de vos ventes.",
+    "embedTitle": "Tableau de suivi des contacts",
+    "keywordsPrimary": "classement des contacts commerciaux",
+    "keywordsSecondary": [
+      "suivi des ventes en garage",
+      "qui rappeler en priorité",
+      "véhicules d'occasion"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "D'où vient la note attribuée à un contact ?",
+        "reponse": "Des critères que l'on définit ensemble, comme une demande récente ou un rendez-vous passé. Ils doivent rester explicables à vos vendeurs."
+      },
+      {
+        "question": "Peut-on profiler ses clients librement ?",
+        "reponse": "Non. Le règlement sur les données personnelles impose d'informer les personnes et de limiter ce que vous collectez."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "fichier de contacts trop grand pour savoir qui rappeler",
+      "secteur": "automobile",
+      "processus": [
+        "suivi-commercial",
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

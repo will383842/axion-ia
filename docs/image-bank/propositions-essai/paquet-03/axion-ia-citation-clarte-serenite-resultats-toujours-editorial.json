@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-citation-clarte-serenite-resultats-toujours-editorial",
+  "lot": "paquet-03",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Y voir clair avant de choisir ses chantiers IA",
+    "alt": "Citation sur la clarté et la sérénité, à côté de galets empilés devant des montagnes au soleil levant",
+    "caption": "Un visuel calme pour introduire un point d'étape entre responsables de services.",
+    "description": "Vos agences suivent-elles leurs dossiers chacune à sa façon, sans vue d'ensemble pour la direction ? Le visuel associe le logo Axion-IA.com à une citation sur la clarté et la sérénité. À droite, des galets se tiennent en équilibre sur un rocher. Derrière eux, le soleil se lève sur des montagnes brumeuses. En bas figurent les mots « Comprendre. Former. Transformer. » Prenons l'exemple d'un réseau immobilier à plusieurs agences. Les mandats, les visites et les relances sont notés différemment d'un site à l'autre. Avant d'équiper tout le monde, un audit décrit ce qui existe. Il compare les façons de faire, relève les doublons et propose un ordre des priorités. La direction tranche avec des éléments concrets. Écrivez-nous pour cadrer le périmètre.",
+    "aiSummary": "La clarté vient d'un état des lieux avant tout choix d'outil. Axion-IA propose un audit pour comparer les pratiques et classer les priorités.",
+    "metaTitle": "Audit IA pour un réseau d'agences : voir clair",
+    "metaDescription": "Galets en équilibre, soleil levant et citation sur la clarté : un point de départ. Parlons d'un audit entre les agences d'un même réseau immobilier.",
+    "ogTitle": "La clarté avant les outils",
+    "ogDescription": "Des galets posés avec soin : l'occasion de se demander ce qu'il faut ordonner en premier dans vos agences.",
+    "embedTitle": "Galets en équilibre et citation",
+    "keywordsPrimary": "audit IA réseau immobilier",
+    "keywordsSecondary": [
+      "galets en équilibre",
+      "harmoniser les agences",
+      "priorités de la direction"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Qui faut-il associer à l'état des lieux ?",
+        "reponse": "La direction, mais aussi des personnes d'agence. Elles savent où les dossiers se perdent et quelles consignes sont difficiles à suivre."
+      },
+      {
+        "question": "L'audit oblige-t-il à changer de logiciel métier ?",
+        "reponse": "Non. Il décrit l'existant et ses points de friction. La décision d'ajouter ou de remplacer un outil reste la vôtre."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "agences d'un même réseau qui suivent les dossiers chacune à leur manière",
+      "secteur": "immobilier",
+      "processus": [
+        "pilotage-chiffres",
+        "relation-client"
+      ],
+      "offre": "audit"
+    }
+  }
+}

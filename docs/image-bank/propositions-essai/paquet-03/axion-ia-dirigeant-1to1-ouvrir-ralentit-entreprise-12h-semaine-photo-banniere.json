@@ -1,0 +1,63 @@
+{
+  "slug": "axion-ia-dirigeant-1to1-ouvrir-ralentit-entreprise-12h-semaine-photo-banniere",
+  "lot": "paquet-03",
+  "module": "un-a-un",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Mettre au jour ce qui freine votre entreprise",
+    "alt": "Fermeture éclair séparant un amas de papiers et de câbles d'un écran de suivi clair et ordonné",
+    "caption": "Une fermeture qui s'ouvre, pour regarder en face les irritants du bureau.",
+    "description": "Qu'est-ce qui ralentit votre bureau sans que personne prenne le temps de l'examiner ? Une grande fermeture éclair coupe l'image. D'un côté s'entassent des papiers et des fils, avec des notes sur les relances, les erreurs et les informations éparpillées. De l'autre apparaît un écran ordonné avec des courbes et des barres. Prenons l'exemple d'un gérant en administration de biens. Les demandes des locataires, les quittances et les devis de travaux arrivent par plusieurs canaux. Le coaching individuel vous aide à dresser la liste de ces freins et à choisir lequel traiter. Selon le cas, un audit élargi ou un essai d'outil peut suivre. Aucun chiffre n'est annoncé avant d'avoir vu votre travail. Écrivez-nous ; la Journée IA est une autre manière de démarrer.",
+    "aiSummary": "Repérer les freins avant de s'équiper évite de traiter le mauvais sujet. Axion-IA vous accompagne en coaching individuel pour faire ce tri.",
+    "metaTitle": "Gestion locative : voir ce qui vous ralentit",
+    "metaDescription": "Une fermeture éclair s'ouvre entre un fouillis de papiers et un écran bien rangé. Quels freins aimeriez-vous examiner dans votre gestion de biens ?",
+    "ogTitle": "Qu'y a-t-il derrière vos retards ?",
+    "ogDescription": "Papiers emmêlés d'un côté, écran ordonné de l'autre : une façon de nommer ce qui freine.",
+    "embedTitle": "La fermeture éclair des irritants",
+    "keywordsPrimary": "freins de gestion locative",
+    "keywordsSecondary": [
+      "administration de biens",
+      "demandes des locataires",
+      "papiers éparpillés"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/journee-ia",
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Par quel frein vaut-il mieux commencer ?",
+        "reponse": "Souvent celui qui revient le plus et qui agace plusieurs personnes. On le confirme en suivant un dossier réel de bout en bout."
+      },
+      {
+        "question": "L'écran montré est-il un logiciel que vous vendez ?",
+        "reponse": "Non, c'est une représentation. Nous partons de vos outils actuels avant d'envisager autre chose."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "relances et dossiers éparpillés qui freinent la gestion locative",
+      "secteur": "immobilier",
+      "processus": [
+        "paperasse-facturation",
+        "relation-client"
+      ],
+      "offre": "coaching"
+    }
+  }
+}
