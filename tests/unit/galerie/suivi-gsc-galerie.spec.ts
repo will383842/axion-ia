@@ -19,7 +19,12 @@ describe("suivi GSC galerie (G6)", () => {
   });
 
   it("le résumé ne contient ni URL de page ni requête", () => {
-    const m = { cur: totaux([{ keys: ["https://secret.example/fr/galerie/a"], impressions: 10, clicks: 1, position: 3 }]), prec: totaux([]) };
+    const m = {
+      cur: totaux([
+        { keys: ["https://secret.example/fr/galerie/a"], impressions: 10, clicks: 1, position: 3 },
+      ]),
+      prec: totaux([]),
+    };
     const md = rendreResume(fenetres(new Date("2026-12-07T08:00:00Z")), { web: m, image: m });
     expect(md).not.toContain("secret.example");
     expect(md).toContain("nouveau");

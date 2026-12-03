@@ -139,14 +139,19 @@ async function main() {
     !process.env.GSC_OAUTH_CLIENT_SECRET ||
     !process.env.GSC_OAUTH_REFRESH_TOKEN
   ) {
-    console.log("### Galerie — suivi Search Console (G6)\n\nSecrets `GSC_OAUTH_*` absents : aucune mesure.");
+    console.log(
+      "### Galerie — suivi Search Console (G6)\n\nSecrets `GSC_OAUTH_*` absents : aucune mesure.",
+    );
     return;
   }
   const f = fenetres();
   try {
     const token = await jeton();
     const mesures = {};
-    for (const [cle, type] of [["web", "web"], ["image", "image"]]) {
+    for (const [cle, type] of [
+      ["web", "web"],
+      ["image", "image"],
+    ]) {
       mesures[cle] = {
         cur: await interroger(token, f.courante, type),
         prec: await interroger(token, f.precedente, type),
@@ -158,7 +163,9 @@ async function main() {
     await fs.writeFile(path.join(dir, `galerie-gsc-${f.courante.fin}.md`), md + "\n", "utf8");
     console.log(md);
   } catch (err) {
-    console.log(`### Galerie — suivi Search Console (G6)\n\nMesure impossible cette semaine : ${err?.message ?? "erreur inconnue"}.`);
+    console.log(
+      `### Galerie — suivi Search Console (G6)\n\nMesure impossible cette semaine : ${err?.message ?? "erreur inconnue"}.`,
+    );
   }
 }
 
