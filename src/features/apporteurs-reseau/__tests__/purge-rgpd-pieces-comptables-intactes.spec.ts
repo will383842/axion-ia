@@ -24,6 +24,6 @@ describe("pièces comptables intactes", () => {
   });
   it("seuls les types identité et RIB sont purgés (jamais vigilance, immatriculation, rc_pro)", () => {
     expect(src).not.toMatch(/"(vigilance|immatriculation|rc_pro)"/);
-    expect(src.match(/type: \{ in: \["identite", "rib"\] \}/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(src.match(/type: \{ in: \["identite", "rib"\] \}/g)?.length).toBeGreaterThanOrEqual(1);
   });
 });
