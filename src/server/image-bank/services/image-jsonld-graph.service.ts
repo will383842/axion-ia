@@ -16,7 +16,7 @@
  */
 
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
-import { buildImageObjectJsonLd } from "./image-seo.service";
+import { buildImageObjectJsonLd, proprietesLicence, type SourceLicence } from "./image-seo.service";
 import { versionedImageUrl } from "../utils/paths";
 import { cleanImageTitle } from "../utils/title";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
@@ -33,7 +33,7 @@ const WEBSITE_ID = `${SITE_URL}/#website`;
 // Types
 // ──────────────────────────────────────────────────────────
 
-type SchemaOrgNode = Record<string, unknown> & { "@type": string; "@id"?: string };
+type SchemaOrgNode = Record<string, unknown> & { "@type": string | string[]; "@id"?: string };
 
 export type ImageDetailGraphArgs = {
   image: ImageAsset;
@@ -46,6 +46,12 @@ export type ImageDetailGraphArgs = {
   wikidataQid?: string;
 };
 
+export type HubImage = Pick<ImageAsset, "id" | "slug" | "filePath" | "width" | "height"> &
+  Partial<Omit<SourceLicence, "id">> & {
+    fileHash?: string | null;
+    updatedAt?: Date | null;
+  };
+
 export type GalleryHubGraphArgs = {
   /** Nom et description réellement affichés ; à défaut, libellés génériques. */
   pageName?: string;
@@ -54,12 +60,10 @@ export type GalleryHubGraphArgs = {
   pageUrl: string;
   hubModule?: "interventions" | "audits" | "implementations" | null;
   totalImages: number;
-  images: Array<
-    Pick<ImageAsset, "id" | "slug" | "filePath" | "width" | "height"> & {
-      fileHash?: string | null;
-      updatedAt?: Date | null;
-    }
-  >;
+  /** Images de la vue ; sert de section unique si `sections` est absent. */
+  images: HubImage[];
+  /** Sections affichées : un `ItemList` par section, `url` = page « voir tout ». */
+  sections?: Array<{ name: string; url: string; images: HubImage[] }>;
   breadcrumb: { name: string; url: string }[];
 };
 
@@ -291,27 +295,49 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
 } {
   const inLanguage = args.locale === "fr" ? "fr-FR" : "en-US";
 
-  const itemListElement = args.images.slice(0, 24).map((img, idx) => ({
-    "@type": "ListItem",
-    position: idx + 1,
-    item: {
-      "@type": "ImageObject",
-      "@id": `${SITE_URL}/${args.locale}/galerie/${img.slug}#image`,
-      url: `${SITE_URL}/${args.locale}/galerie/${img.slug}`,
-      // P0 2026-06-14 — Fix : l'ancien `/image-bank/{id}/image-md.webp` renvoyait
-      // 404 (variant non servie) → Google Images recevait des contentUrl mortes.
-      // On aligne sur l'URL publique servie en 200 (idem détail + sitemap-images).
-      //
-      // G0 2026-11-29 — L'URL ne se déduit PLUS du slug de traduction :
-      // `/images/${slug}.webp` était une convention du seed, fausse pour tout
-      // upload admin (`/image-bank/{uuid}/…`). `filePath` est la SEULE source de
-      // vérité du fichier servi — la même que le détail et le sitemap images.
-      // D3 — même verrou de contenu que le détail et le sitemap : `?v=<empreinte>`.
-      contentUrl: versionedImageUrl(SITE_URL, img.filePath, img),
-      width: img.width,
-      height: img.height,
-    },
-  }));
+  const dejaDecrites = new Set<string>();
+  const itemListElementDe = (images: HubImage[]) =>
+    images.slice(0, 24).map((img, idx) => {
+      const url = `${SITE_URL}/${args.locale}/galerie/${img.slug}`;
+      const id = `${url}#image`;
+      // Un @id = un seul nœud complet dans le graphe : une image déjà décrite
+      // dans une section précédente n'y revient que par référence.
+      if (dejaDecrites.has(id)) {
+        return { "@type": "ListItem", position: idx + 1, item: { "@id": id } };
+      }
+      dejaDecrites.add(id);
+      return {
+        "@type": "ListItem",
+        position: idx + 1,
+        item: {
+          "@type": "ImageObject",
+          "@id": id,
+          url,
+          // P0 2026-06-14 — l'ancien `/image-bank/{id}/image-md.webp` renvoyait 404.
+          // G0 2026-11-29 — `filePath` est la SEULE source de vérité du fichier servi
+          // (même URL que le détail et le sitemap). D3 — `?v=<empreinte>` comme eux.
+          contentUrl: versionedImageUrl(SITE_URL, img.filePath, img),
+          width: img.width,
+          height: img.height,
+          // Crédit et licence à chaque usage de l'image, calculés par la MÊME
+          // fonction que la fiche ; `acquireLicensePage` = la fiche, pas le hub.
+          ...proprietesLicence({
+            image: {
+              id: img.id,
+              copyrightHolder: img.copyrightHolder ?? null,
+              licenseType: img.licenseType ?? null,
+              licenseUrl: img.licenseUrl ?? null,
+              publishedAt: img.publishedAt ?? null,
+              updatedAt: img.updatedAt ?? null,
+              createdAt: img.createdAt ?? img.publishedAt ?? img.updatedAt ?? new Date(0),
+            },
+            locale: args.locale,
+            pageUrl: url,
+            organizationId: ORG_ID,
+          }),
+        },
+      };
+    });
 
   const moduleLabel =
     args.hubModule === "audits"
@@ -337,27 +363,38 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
       ? `Banque d'images ${moduleLabel} d'Axion-IA — ${args.totalImages} images sous licence CC BY 4.0.`
       : `${moduleLabel} image bank by Axion-IA — ${args.totalImages} CC BY 4.0 licensed images.`);
 
+  const sections = args.sections ?? [{ name: pageName, url: args.pageUrl, images: args.images }];
+  const listes = sections.map((section, i) => {
+    const itemListElement = itemListElementDe(section.images);
+    return {
+      "@type": "ItemList",
+      "@id": `${args.pageUrl}#itemlist${i === 0 ? "" : `-${i + 1}`}`,
+      name: section.name,
+      url: section.url,
+      numberOfItems: itemListElement.length,
+      itemListElement,
+    };
+  });
+  const premiere = sections.flatMap((section) => section.images)[0];
+  const premiereId = premiere ? `${SITE_URL}/${args.locale}/galerie/${premiere.slug}#image` : null;
+
   return {
     "@context": "https://schema.org",
     "@graph": [
       buildOrganization({ inLanguage }),
       buildWebSite({ inLanguage }),
-      buildWebPage({
-        pageUrl: args.pageUrl,
-        pageName,
-        pageDescription,
-        inLanguage,
-        imageId: `${args.pageUrl}#collection`,
-        breadcrumbId: `${args.pageUrl}#breadcrumb`,
-      }),
       buildBreadcrumb({ pageUrl: args.pageUrl, items: args.breadcrumb }),
+      // Un seul nœud de page : `CollectionPage` est déjà un `WebPage`.
       {
-        "@type": "CollectionPage",
+        "@type": ["CollectionPage", "ImageGallery"],
         "@id": `${args.pageUrl}#collection`,
         url: args.pageUrl,
         name: pageName,
         description: pageDescription,
         inLanguage,
+        isPartOf: { "@id": WEBSITE_ID },
+        breadcrumb: { "@id": `${args.pageUrl}#breadcrumb` },
+        ...(premiereId ? { primaryImageOfPage: { "@id": premiereId } } : {}),
         about: args.hubModule
           ? {
               "@type": "Service",
@@ -366,14 +403,9 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
               provider: { "@id": ORG_ID },
             }
           : { "@id": ORG_ID },
-        mainEntity: { "@id": `${args.pageUrl}#itemlist` },
+        mainEntity: listes.map((l) => ({ "@id": l["@id"] })),
       },
-      {
-        "@type": "ItemList",
-        "@id": `${args.pageUrl}#itemlist`,
-        numberOfItems: args.totalImages,
-        itemListElement,
-      },
+      ...listes,
     ],
   };
 }

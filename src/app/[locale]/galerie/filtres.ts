@@ -11,12 +11,16 @@
 
 import { type Module, getModuleLabel, isValidModule } from "@/server/image-bank/taxonomy";
 
+import { THEMES } from "@/content/galerie/classement";
+import { estRegionConnue } from "@/lib/galerie/villes-par-region";
+
 import {
   type ContenuHub,
   HUB_GENERAL_FR,
   HUB_PAR_MODULE_FR,
   LIBELLES_PUBLICS_FR,
 } from "./hub-contenu";
+import { HUB_PAR_THEME_FR, contenuRegion } from "./hub-contenu-vues";
 
 export type Filters = {
   module?: string;
@@ -27,6 +31,10 @@ export type Filters = {
   targetPersona?: string;
   targetSector?: string;
   targetTechno?: string;
+  /** Tâche de la mise en place sur mesure (liste fermée de `classement.ts`). */
+  theme?: string;
+  /** Région des villes (liste fermée de `villes-par-region.ts`). */
+  region?: string;
   page?: string;
 };
 
@@ -40,6 +48,8 @@ export const FILTER_KEYS = [
   "targetPersona",
   "targetSector",
   "targetTechno",
+  "theme",
+  "region",
 ] as const;
 
 export type FilterKey = (typeof FILTER_KEYS)[number];
@@ -68,7 +78,15 @@ export function parsePageNumber(raw: string | undefined): number | null {
 
 const VALEUR_LIBRE = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
-/** Module inconnu ou valeur de filtre mal formée → la page répond 404. */
+/** Les tâches de la mise en place sur mesure (valeurs de `theme`). */
+export const THEMES_DE_LA_MISE_EN_PLACE: ReadonlyArray<string> = THEMES.flatMap((t) =>
+  t.module === "implementations" && t.theme ? [t.theme] : [],
+);
+
+/**
+ * Module inconnu, valeur mal formée, `theme` ou `region` hors de leur liste fermée (ou posé sur
+ * une rubrique qui n'est pas la leur) → la page répond 404.
+ */
 export function hasUnknownFilter(filters: Filters): boolean {
   if (filters.module !== undefined && !isValidModule(filters.module)) return true;
   for (const key of FILTER_KEYS) {
@@ -76,20 +94,41 @@ export function hasUnknownFilter(filters: Filters): boolean {
     const value = filters[key];
     if (value !== undefined && !VALEUR_LIBRE.test(value)) return true;
   }
+  if (filters.theme !== undefined) {
+    if (filters.module !== "implementations") return true;
+    if (!THEMES_DE_LA_MISE_EN_PLACE.includes(filters.theme)) return true;
+  }
+  if (filters.region !== undefined) {
+    if (filters.module !== "ville") return true;
+    if (!estRegionConnue(filters.region)) return true;
+  }
   return false;
 }
 
 /** Filtres libres (hors module) présents : leur existence se lit en base. */
 export function activeFreeFilters(
   filters: Filters,
-): Array<{ key: Exclude<FilterKey, "module">; value: string }> {
-  const out: Array<{ key: Exclude<FilterKey, "module">; value: string }> = [];
+): Array<{ key: Exclude<FilterKey, "module" | "theme" | "region">; value: string }> {
+  const out: Array<{ key: Exclude<FilterKey, "module" | "theme" | "region">; value: string }> = [];
   for (const key of FILTER_KEYS) {
-    if (key === "module") continue;
+    if (key === "module" || key === "theme" || key === "region") continue;
     const value = filters[key];
     if (value) out.push({ key, value });
   }
   return out;
+}
+
+/**
+ * Vue indexable : le hub nu, `module`, `module+theme` et `module=ville+region`. TOUTES les autres
+ * combinaisons (`targetSize`, `targetPersona`, `targetTechno`, `subModule`, `targetCity` seul…)
+ * restent servies, pour ne casser aucun lien, mais passent en `noindex,follow` : elles n'ont pas
+ * de texte propre.
+ */
+export function vueIndexable(filters: Filters): boolean {
+  const actifs = FILTER_KEYS.filter((k) => Boolean(filters[k]));
+  if (actifs.length === 0) return true;
+  const cles = actifs.join("+");
+  return cles === "module" || cles === "module+theme" || cles === "module+region";
 }
 
 /** Vue de départ : hub nu, première page. */
@@ -120,9 +159,11 @@ function viewLabel(filters: Filters, locale: "fr" | "en"): string | null {
   return label;
 }
 
-/** Vrai dès qu'un filtre autre que la rubrique est actif. */
+/** Vrai dès qu'un filtre autre que la rubrique, le thème ou la région est actif. */
 function aUnFiltreFin(filters: Filters): boolean {
-  return FILTER_KEYS.some((k) => k !== "module" && Boolean(filters[k]));
+  return FILTER_KEYS.some(
+    (k) => k !== "module" && k !== "theme" && k !== "region" && Boolean(filters[k]),
+  );
 }
 
 /**
@@ -131,7 +172,10 @@ function aUnFiltreFin(filters: Filters): boolean {
  */
 function textesDeVue(filters: Filters): ContenuHub | null {
   if (!filters.module || !isValidModule(filters.module)) return HUB_GENERAL_FR;
-  return aUnFiltreFin(filters) ? null : HUB_PAR_MODULE_FR[filters.module as Module];
+  if (aUnFiltreFin(filters)) return null;
+  if (filters.theme) return HUB_PAR_THEME_FR[filters.theme] ?? null;
+  if (filters.region) return contenuRegion(filters.region);
+  return HUB_PAR_MODULE_FR[filters.module as Module];
 }
 
 /**

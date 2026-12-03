@@ -15972,6 +15972,9 @@ enum CibleEffacement {
   documents_projet
   /// Lot I4, F1b — e-mail écrit à la main neutralisé (`emails_manuels.id`, ou `<id>:contenu`).
   emails_manuels
+  /// E-mail envoyé à la main depuis Zoho (`emails_zoho_envoyes.id`) neutralisé. Écrite par
+  /// `rgpd-erase.ts` (effacement art. 17 et retrait) et rejouée après une restauration.
+  emails_zoho_envoyes
 
   @@map("cible_effacement")
 }

@@ -221,6 +221,95 @@ describe("🔴 le dossier « Envoyés » (2026-12) : lecture seule, mêmes port�
     expect(r.messages).toHaveLength(201);
   });
 
+  it("🔴 Envoyés : rendus du plus ancien au plus récent, coupés aux 2 000 plus anciens, `complet: false`", async () => {
+    const total = 2500;
+    const fetchDouble = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders")) return reponse({ data: [{ folderId: "8", folderType: "Sent" }] });
+      const p = new URL(u).searchParams;
+      const debut = Number(p.get("start")) - 1;
+      const n = Math.max(0, Math.min(Number(p.get("limit")), total - debut));
+      // Dossier du plus récent (rang 0) au plus ancien.
+      const lignes = Array.from({ length: n }, (_, i) => {
+        const age = debut + i;
+        return `{"messageId":"m${total - age}","folderId":"8","fromAddress":"x","toAddress":"a@b.fr","subject":"s","summary":"","sentDateInGMT":"${(total - age) * 1000}"}`;
+      });
+      return reponse(`{"data":[${lignes.join(",")}]}`);
+    });
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesEnvoyes(new Date(0));
+    expect(r.complet).toBe(false);
+    expect(r.messages).toHaveLength(2000);
+    expect(r.messages[0]!.messageId).toBe("m1");
+    expect(r.messages[1999]!.messageId).toBe("m2000");
+  });
+
+  it("🔴 Envoyés : plus de 10 000 messages dans la fenêtre — les plus anciens sont rendus, aucun perdu", async () => {
+    const total = 12_000;
+    const fetchDouble = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders")) return reponse({ data: [{ folderId: "8", folderType: "Sent" }] });
+      const p = new URL(u).searchParams;
+      const debut = Number(p.get("start")) - 1;
+      const n = Math.max(0, Math.min(Number(p.get("limit")), total - debut));
+      const lignes = Array.from({ length: n }, (_, i) => {
+        const age = debut + i;
+        return `{"messageId":"m${total - age}","folderId":"8","fromAddress":"x","toAddress":"a@b.fr","subject":"s","summary":"","sentDateInGMT":"${(total - age) * 1000}"}`;
+      });
+      return reponse(`{"data":[${lignes.join(",")}]}`);
+    });
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesEnvoyes(new Date(0));
+    expect(r.complet).toBe(false);
+    expect(r.messages).toHaveLength(2000);
+    // Le plus ancien message de la fenêtre (rang 12 000) est bien rendu en premier.
+    expect(r.messages[0]!.messageId).toBe("m1");
+    expect(r.messages[1999]!.messageId).toBe("m2000");
+    // Pas de 190 (pages de 200 qui se chevauchent de 10) : 63 pages pleines et une page courte qui clôt la lecture.
+    expect(
+      fetchDouble.mock.calls.filter(([u]) => String(u).includes("/messages/view")),
+    ).toHaveLength(64);
+  });
+
+  it("🔴 Envoyés : un message supprimé PENDANT la lecture décale les rangs — aucun message n'est perdu", async () => {
+    const total = 500;
+    let dossier = Array.from({ length: total }, (_, i) => total - i); // du plus récent au plus ancien
+    let appels = 0;
+    const fetchDouble = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders")) return reponse({ data: [{ folderId: "8", folderType: "Sent" }] });
+      const p = new URL(u).searchParams;
+      const debut = Number(p.get("start")) - 1;
+      const page = dossier.slice(debut, debut + Number(p.get("limit")));
+      appels += 1;
+      // Après la 1re page, 5 messages DÉJÀ lus (les plus récents) sont supprimés : tous les rangs reculent.
+      if (appels === 1) dossier = dossier.filter((n) => n < total - 4);
+      const lignes = page.map(
+        (n) =>
+          `{"messageId":"m${n}","folderId":"8","fromAddress":"x","toAddress":"a@b.fr","subject":"s","summary":"","sentDateInGMT":"${n * 1000}"}`,
+      );
+      return reponse(`{"data":[${lignes.join(",")}]}`);
+    });
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesEnvoyes(new Date(0));
+    const ids = r.messages.map((m) => m.messageId);
+    expect(new Set(ids).size).toBe(ids.length); // dédoublonné
+    // Tous les messages encore présents sont rendus (rien de sauté entre deux pages).
+    for (let n = 1; n <= total - 5; n++) expect(ids).toContain(`m${n}`);
+  });
+
   it("`listerMessagesRecus` lit toujours la boîte de réception (non-régression)", async () => {
     const lus: string[] = [];
     const fetchDouble = vi.fn(async (url: string | URL) => {

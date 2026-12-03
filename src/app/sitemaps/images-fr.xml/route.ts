@@ -36,6 +36,8 @@ import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { escapeXml } from "@/lib/xml";
 import { entreesEpinglesSitemap, lireEpinglesPourSitemap } from "@/server/epingles/sitemap";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { cheminsVuesIndexables } from "@/lib/galerie/vues-indexables";
 
 const LANG = "fr" as const;
 const OTHER_LANG = "en" as const;
@@ -93,6 +95,7 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
         deletedAt: null,
         publishedAt: { not: null },
         translations: { some: { languageCode: LANG, isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
       },
       include: {
         translations: {
@@ -178,6 +181,17 @@ export async function GET(): Promise<Response> {
     ${indexAlternates.join("\n    ")}
   </url>`,
   );
+
+  // Vues « voir tout » indexables du hub (rubriques, tâches, régions) : mêmes règles que la page.
+  for (const chemin of cheminsVuesIndexables()) {
+    urlBlocks.push(
+      `  <url>
+    <loc>${indexUrl}${chemin.replace(/&/g, "&amp;")}</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>`,
+    );
+  }
 
   for (const image of rows) {
     const langTr = image.translations.find((t) => t.languageCode === LANG);

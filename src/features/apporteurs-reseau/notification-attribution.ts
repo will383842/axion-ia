@@ -37,8 +37,9 @@ async function envoyerAvecReprise(e: Parameters<typeof envoyer>[0]): Promise<boo
   for (let essai = 0; essai < 2; essai++) {
     try {
       if (PARTI.has(await envoyer(e))) return true;
-    } catch {
-      // nouvel essai
+    } catch (err) {
+      // nouvel essai (signalé, sans donnée personnelle)
+      signalerErreurReseau("notification attribution : envoi échoué", err);
     }
   }
   return false;

@@ -9,11 +9,18 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    imageAsset: { findMany: vi.fn().mockResolvedValue([]), count: vi.fn().mockResolvedValue(0) },
+    imageAsset: {
+      findMany: vi.fn().mockResolvedValue([]),
+      count: vi.fn().mockResolvedValue(0),
+      groupBy: vi.fn().mockResolvedValue([]),
+    },
   },
 }));
 
 vi.mock("next/navigation", () => ({
+  permanentRedirect: () => {
+    throw new Error("NEXT_REDIRECT");
+  },
   notFound: () => {
     throw new Error("NEXT_HTTP_ERROR_FALLBACK;404");
   },
@@ -37,6 +44,10 @@ import { controlerUnicite } from "@/server/image-bank/reecriture/unicite";
 import { MODULE_LABELS_FR, type Module } from "@/server/image-bank/taxonomy";
 
 import GalleryIndexPage from "../page";
+import { HUB_PAR_THEME_FR, contenuRegion } from "../hub-contenu-vues";
+import { INTROS_SECTIONS_FR } from "../hub-contenu";
+import { THEMES } from "@/content/galerie/classement";
+import { REGIONS_AVEC_VILLES } from "@/lib/galerie/villes-par-region";
 import {
   CONTEXTE_MODULE_FR,
   HUB_GENERAL_FR,
@@ -129,6 +140,62 @@ describe("textes du hub — contrôles de la PR-1", () => {
   });
 });
 
+// L6 — textes des vues « voir tout » par thème et par région.
+const VUES_L6: Array<[string, ContenuHub]> = [
+  ...Object.entries(HUB_PAR_THEME_FR).map(([k, v]) => [`theme ${k}`, v] as [string, ContenuHub]),
+  ...REGIONS_AVEC_VILLES.map(
+    (r) => [`région ${r}`, contenuRegion(r) as ContenuHub] as [string, ContenuHub],
+  ),
+];
+
+describe("textes des vues par thème et par région (L6)", () => {
+  it("un texte par tâche de la mise en place, et par région avec des villes", () => {
+    const taches = THEMES.filter((t) => t.module === "implementations").map((t) => t.theme);
+    expect(Object.keys(HUB_PAR_THEME_FR).sort()).toEqual([...(taches as string[])].sort());
+    for (const [, v] of VUES_L6) expect(v).toBeTruthy();
+  });
+
+  it.each(VUES_L6)("%s : aucun manquement aux contrôles de la PR-1", (nom, vue) => {
+    expect(
+      controlerFiche(enFiche(vue), contexte(nom.startsWith("theme") ? "implementations" : "ville")),
+    ).toEqual([]);
+  });
+
+  it.each(VUES_L6)("%s : introduction de 80 à 120 mots, 3 questions", (_nom, vue) => {
+    const mots = vue.intro.split(/\s+/).length;
+    expect(mots).toBeGreaterThanOrEqual(80);
+    expect(mots).toBeLessThanOrEqual(120);
+    expect(vue.faq.length).toBeGreaterThanOrEqual(2);
+    expect(vue.faq.length).toBeLessThanOrEqual(3);
+  });
+
+  it.each(VUES_L6)("%s : ni chiffre, ni Grenoble, ni IA qui « génère »", (_nom, vue) => {
+    const tout = [
+      vue.h1,
+      vue.titre,
+      vue.meta,
+      vue.intro,
+      ...vue.faq.flatMap((q) => [q.question, q.answer]),
+    ].join(" ");
+    expect(tout).not.toMatch(/\d/);
+    expect(tout).not.toMatch(/grenobl/i);
+    expect(tout).not.toMatch(/g[ée]n[èe]re|g[ée]n[ée]r[ée]e? par/i);
+    expect(tout).not.toMatch(/€|euros?|gratuit|garanti/i);
+  });
+
+  it("les textes de thème sont propres à chaque thème (unicité)", () => {
+    const fiches = Object.entries(HUB_PAR_THEME_FR).map(([n, v]) => ({ ...enFiche(v), slug: n }));
+    for (const f of fiches) expect(controlerUnicite(f, fiches)).toEqual([]);
+  });
+
+  it("les phrases d'introduction des sections du hub sont sans chiffre ni Grenoble", () => {
+    for (const phrase of Object.values(INTROS_SECTIONS_FR)) {
+      expect(phrase).not.toMatch(/\d|grenobl/i);
+    }
+    for (const t of THEMES) expect(INTROS_SECTIONS_FR[t.cle], t.cle).toBeTruthy();
+  });
+});
+
 const decoder = (html: string): string => html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
 
 async function rendre(recherche: { module?: string }): Promise<string> {
@@ -154,11 +221,17 @@ describe("page du hub", () => {
       const html = await rendre(rubrique ? { module: rubrique } : {});
       const vue = rubrique ? HUB_PAR_MODULE_FR.audits : HUB_GENERAL_FR;
       const niveaux = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]));
-      expect(niveaux).toEqual([1, 2, 2, 2, 3, 3, 3]);
+      // Le hub nu est un sommaire par thème : sa structure est contrôlée par `hub-sections.spec.tsx`.
+      if (rubrique) expect(niveaux).toEqual([1, 2, 2, 2, 3, 3, 3]);
 
       const noeuds = graphe(html);
-      const types = noeuds.map((n) => n["@type"]);
-      expect(types).toEqual(expect.arrayContaining(["CollectionPage", "ItemList", "FAQPage"]));
+      const types = noeuds.flatMap((n) => [n["@type"]].flat());
+      // Le hub nu n'a d'`ItemList` que pour les sections qui ont des images (base vide ici).
+      expect(types).toEqual(
+        expect.arrayContaining(
+          rubrique ? ["CollectionPage", "ItemList", "FAQPage"] : ["CollectionPage", "FAQPage"],
+        ),
+      );
       const faq = noeuds.find((n) => n["@type"] === "FAQPage")?.["mainEntity"] as Array<{
         name: string;
         acceptedAnswer: { text: string };

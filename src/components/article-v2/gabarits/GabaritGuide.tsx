@@ -23,6 +23,7 @@ import { MiseEnPageAnalyse } from "./GabaritAnalyse";
 
 export function GabaritGuide(p: ArticleGabaritProps) {
   const t = useTranslations("articleGabarits.guide");
+  const c = useTranslations("articleGabarits.commun");
 
   if (!p.html) {
     return <MiseEnPageAnalyse p={p} cta="journee" ctaSecondaire="diagnostic" />;
@@ -63,6 +64,7 @@ export function GabaritGuide(p: ArticleGabaritProps) {
       p={adapte}
       cta="journee"
       ctaSecondaire="diagnostic"
+      signe={{ grand: `1 → ${etapes.total}`, legende: c("signe.guide.legende") }}
       enveloppeCorps={(contenu) => contenu}
       ouvertureExtra={
         temps ? (

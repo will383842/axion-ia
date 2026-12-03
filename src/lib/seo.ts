@@ -310,6 +310,16 @@ export function ensureArticleMetaTitle(
 }
 
 /**
+ * Titre d'un guide : « <titre> · Guide Axion-IA » seulement si le total reste ≤ 60
+ * caractères ; sinon le titre seul (`buildProductMetadata` applique ensuite la règle des
+ * articles : marque ajoutée par le gabarit, ou titre seul si elle ferait déborder).
+ */
+export function titreGuideAvecLibelle(titre: string): string {
+  const avecLibelle = `${titre} · Guide Axion-IA`;
+  return avecLibelle.length <= META_TITLE_MAX ? avecLibelle : titre;
+}
+
+/**
  * Garde-fou metaDescription au rendu (articles). Pur/déterministe.
  * - metaDescription absente ou < 80 car → fallback sur le 1er candidat non vide
  *   ≥ 80 car parmi (excerpt, directAnswer), tronqué proprement par

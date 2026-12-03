@@ -107,15 +107,14 @@ export const TEXTES = {
   recuPastille: "Dossier reçu",
   recuTitre: "Dossier reçu, en cours de vérification",
   recuLigne: "Vous recevrez votre contrat contresigné par e‑mail.",
-  // Pièces demandées par e-mail à un dossier « à vérifier » (pièce à retransmettre, Kbis).
+  // Pièces demandées par e-mail à un dossier « à vérifier » (pièce à retransmettre, justificatif d'immatriculation).
   piecesDemandeesTitre: "Documents que nous vous demandons",
   piecesDemandeesLigne: "Déposez-les ici : vous n'avez rien à signer de nouveau.",
-  // Registre public muet : le Kbis remplace ce que nous n'avons pas pu lire nous-mêmes.
-  kbisTitre: "Ajoutez votre extrait Kbis",
-  kbisLigne:
-    "Le registre public ne nous a pas répondu : avec votre extrait, nous pouvons finir de vérifier votre dossier.",
+  // Registre public muet : le justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) remplace ce que nous n'avons pas pu lire nous-mêmes.
+  kbisTitre: "Ajoutez votre justificatif d'immatriculation",
+  kbisLigne: "Avec ce justificatif, nous pouvons finaliser votre dossier.",
   kbisAide:
-    "Extrait Kbis ou extrait RNE de moins de 3 mois, à télécharger sur data.inpi.fr (PDF, photo ou scan lisible).",
+    "Kbis (greffe) ou extrait RNE (data.inpi.fr) ; avis SIRENE sur annuaire-entreprises.data.gouv.fr. PDF, photo ou scan lisible.",
   signePastille: "Contrat signé",
   signeTitre: "Votre contrat est signé",
   signeLigne: "Vous pouvez nous déclarer une entreprise ci-dessous.",

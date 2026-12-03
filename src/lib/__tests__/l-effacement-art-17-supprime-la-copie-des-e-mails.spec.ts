@@ -30,18 +30,21 @@ import { table, type Table } from "@/server/newsletter/__tests__/base-en-memoire
 
 const base = vi.hoisted(() => ({ tables: {} as Record<string, unknown> }));
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: new Proxy(
+vi.mock("@/lib/prisma", () => {
+  const prisma: unknown = new Proxy(
     {},
     {
       get(_c, modele: string) {
+        // La neutralisation des envois Zoho ouvre sa propre transaction : le double la rejoue.
+        if (modele === "$transaction") return async (f: (t: unknown) => unknown) => f(prisma);
         const t = base.tables[modele];
         if (!t) throw new Error(`table inattendue : ${modele}`);
         return t;
       },
     },
-  ),
-}));
+  );
+  return { prisma };
+});
 
 import {
   ADRESSE_MASQUEE,
@@ -177,6 +180,8 @@ beforeEach(() => {
     ]),
     emailOutbox: table([]),
     emailZohoEnvoye: table([]),
+    // `SELECT to_regclass(...)` : la table des envois Zoho existe.
+    $queryRaw: (async () => [{ ok: true }]) as unknown as Table,
     enrollment: table([
       { id: INSCRIPTION_REELLE, sessionId: SESSION_REELLE, estTestInterne: false },
       { id: INSCRIPTION_ESSAI, sessionId: SESSION_ESSAI, estTestInterne: false },

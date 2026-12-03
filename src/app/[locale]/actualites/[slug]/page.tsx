@@ -193,7 +193,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: `/actualites/${slug}`,
-    title: t.metaTitle ?? `${t.title} · Axion-IA`,
+    title: t.metaTitle ?? t.title,
     description: t.metaDescription ?? t.excerpt ?? t.title,
     ogType: "article", // VIS-05/SEO-05
     // 🔴 Recensement OG 2026-08-17 — les 49 actualités servaient TOUTES la carte

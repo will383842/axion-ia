@@ -99,7 +99,8 @@ export interface ClientZohoMail {
 export interface ClientZohoMailEnvoyes extends ClientZohoMail {
   /**
    * Messages du dossier « Envoyés » partis à partir de `depuis` (2026-12, e-mails écrits à la
-   * main), du plus récent au plus ancien. LECTURE SEULE, mêmes portées OAuth.
+   * main), RENDUS du plus ancien au plus récent, au plus `MESSAGES_MAX_ENVOYES` ; `complet: false` si la fenêtre en
+   * contient davantage (les plus anciens sont rendus, la suite au passage suivant). LECTURE SEULE.
    */
   listerMessagesEnvoyes(depuis: Date): Promise<ResultatListe>;
 }
@@ -118,6 +119,28 @@ type Fetch = typeof fetch;
 
 const TAILLE_PAGE = 200; // maximum accepté par l'API
 const PAGES_MAX = 10;
+/**
+ * Dossier « Envoyés » : la liste (légère : en-têtes de liste seulement) est lue PAGE APRÈS PAGE,
+ * du plus récent au plus ancien, JUSQU'À ÉPUISEMENT de la fenêtre (arrêt à `depuis` ou à la
+ * dernière page). Le résultat est ensuite RANGÉ du plus ancien au plus récent et coupé aux
+ * `MESSAGES_MAX_ENVOYES` plus anciens ; le passage avance alors son curseur jusqu'au plus récent
+ * message rendu, et le passage suivant repart de là. Comme la fenêtre est lue en entier AVANT la
+ * coupe, ce sont bien les plus anciens qui sont rendus, quelle que soit la densité de la fenêtre.
+ *
+ * La pagination se fait par DÉCALAGE (`start`) : un message supprimé pendant la lecture décale les
+ * rangs d'un cran et ferait passer un message entre deux pages. Chaque page chevauche donc la
+ * précédente de `CHEVAUCHEMENT_PAGES` rangs (le pas est `TAILLE_PAGE - CHEVAUCHEMENT_PAGES`) et les
+ * messages sont dédoublonnés par `messageId`. Un message n'est perdu que si plus de
+ * `CHEVAUCHEMENT_PAGES` messages sont supprimés pendant la lecture d'UNE page ; sinon le passage
+ * suivant (recouvrement de 2 h sur la date) le rattrape.
+ *
+ * `PAGES_MAX_ENVOYES` n'est qu'un garde-fou (95 000 messages) : l'atteindre LÈVE une erreur — le
+ * passage échoue, son curseur n'avance pas — au lieu de rendre une fenêtre amputée de ses plus
+ * anciens messages, que le curseur sauterait en silence.
+ */
+const PAGES_MAX_ENVOYES = 500;
+const CHEVAUCHEMENT_PAGES = 10;
+export const MESSAGES_MAX_ENVOYES = 2000;
 const DELAI_MS = 15_000;
 
 /**
@@ -231,10 +254,21 @@ export function creerClientZohoMail(
     const acc = await idCompte();
     const folderId = await idDossier(type);
     const messages: MessageZoho[] = [];
-    for (let page = 0; page < PAGES_MAX; page++) {
+    const vus = new Set<string>();
+    const pas = type === "sent" ? TAILLE_PAGE - CHEVAUCHEMENT_PAGES : TAILLE_PAGE;
+    const pagesMax = type === "sent" ? PAGES_MAX_ENVOYES : PAGES_MAX;
+    const fin = (complet: boolean): ResultatListe => {
+      if (type !== "sent") return { messages, complet };
+      // Du plus ancien au plus récent (tri stable), coupé aux plus anciens.
+      const ranges = [...messages].sort((a, b) => a.receivedAt.getTime() - b.receivedAt.getTime());
+      return ranges.length > MESSAGES_MAX_ENVOYES
+        ? { messages: ranges.slice(0, MESSAGES_MAX_ENVOYES), complet: false }
+        : { messages: ranges, complet };
+    };
+    for (let page = 0; page < pagesMax; page++) {
       const data = await appeler(`/api/accounts/${acc}/messages/view`, {
         folderId,
-        start: String(page * TAILLE_PAGE + 1),
+        start: String(page * pas + 1),
         limit: String(TAILLE_PAGE),
         sortBy: "date",
         sortorder: "false", // du plus récent au plus ancien
@@ -248,9 +282,10 @@ export function creerClientZohoMail(
             : chaine(l["receivedTime"]) || chaine(l["receivedtime"]);
         const recu = Number(brut);
         if (!Number.isFinite(recu) || recu <= 0) continue;
-        if (recu < depuis.getTime()) return { messages, complet: true };
+        if (recu < depuis.getTime()) return fin(true);
         const messageId = chaine(l["messageId"]);
-        if (!messageId) continue;
+        if (!messageId || vus.has(messageId)) continue;
+        vus.add(messageId);
         messages.push({
           messageId,
           folderId: chaine(l["folderId"]) || folderId,
@@ -267,9 +302,15 @@ export function creerClientZohoMail(
             : {}),
         });
       }
-      if (lignes.length < TAILLE_PAGE) return { messages, complet: true };
+      if (lignes.length < TAILLE_PAGE) return fin(true);
     }
-    return { messages, complet: false };
+    if (type === "sent") {
+      throw new ErreurZohoMail(
+        "dossier des envoyés : fenêtre trop dense pour être lue en entier",
+        null,
+      );
+    }
+    return fin(false);
   }
 
   return {

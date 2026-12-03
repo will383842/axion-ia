@@ -3,6 +3,9 @@
 // Helpers de manipulation des chemins/URLs d'image. Centralise les transformations
 // `image-lg.webp` ↔ `image-md.webp` ↔ AVIF répétées dans 3+ services.
 
+import os from "node:os";
+import path from "node:path";
+
 import {
   DOWNLOAD_SEGMENT,
   GALLERY_SEGMENT,
@@ -198,6 +201,37 @@ export function getStorageBasePath(): string {
     return process.env.IMAGE_BANK_STORAGE_PATH?.trim() || "/var/data/image-bank";
   }
   return `public${STORAGE_URL_PREFIX}`;
+}
+
+/**
+ * Dossier technique de l'import en masse, sous la racine de stockage.
+ *
+ * La route d'import (conteneur app) y dépose le fichier reçu ; le worker
+ * (autre conteneur) le lit puis le supprime. Les deux ne partagent pas
+ * `os.tmpdir()` : en production le dossier vit donc sur le volume commun.
+ * Il n'est jamais servi : la route `/image-bank/[id]/[file]` n'accepte qu'un uuid.
+ */
+export const MARQUEUR_IMPORT_TMP = ".import-tmp";
+
+/** Production : `<racine>/.import-tmp` ; sinon `os.tmpdir()/axion-image-bank`. */
+export function getImportTmpDir(): string {
+  if (process.env.NODE_ENV === "production") {
+    return path.posix.join(getStorageBasePath(), MARQUEUR_IMPORT_TMP);
+  }
+  return path.join(os.tmpdir(), "axion-image-bank");
+}
+
+/**
+ * Vrai si `chemin` est un fichier situé directement dans le dossier d'import.
+ * Refuse tout segment `..` (avant normalisation), le dossier lui-même et un
+ * chemin relatif : le worker ne lit ni ne supprime rien d'autre.
+ */
+export function cheminImportTmpAutorise(chemin: string): boolean {
+  if (!chemin || !path.isAbsolute(chemin)) return false;
+  if (chemin.split(/[\\/]/).includes("..")) return false;
+  const dossier = path.resolve(getImportTmpDir());
+  const cible = path.resolve(chemin);
+  return path.dirname(cible) === dossier;
 }
 
 /**

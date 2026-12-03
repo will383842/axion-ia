@@ -32,6 +32,8 @@ type Ligne = Record<string, unknown>;
 
 const etat = vi.hoisted(() => ({
   ecritures: 0,
+  ordre: [] as string[],
+  zohoHashes: [] as string[][],
   tables: {} as Record<string, Array<Record<string, unknown>>>,
 }));
 
@@ -96,9 +98,29 @@ vi.mock("@/lib/prisma", () => {
     // Fiche F1b : la purge du pilote refuse si un e-mail écrit à la main vise une fiche ou un contact.
     "emailManuel",
     "emailManuelPieceJointe",
+    // Envois Zoho écrits à la main : neutralisés par empreintes au rejeu.
+    "emailZohoEnvoye",
   ];
   const tx: Record<string, unknown> = Object.fromEntries(noms.map((n) => [n, modele(n)]));
   tx["$executeRawUnsafe"] = async () => 0;
+  // `SELECT to_regclass(...)` : la table des envois Zoho existe.
+  tx["$queryRaw"] = async () => [{ ok: true }];
+  // Ordre des écritures qui comptent : neutralisation Zoho, puis retrait des adresses.
+  const zoho = tx["emailZohoEnvoye"] as ReturnType<typeof modele>;
+  const zohoUpdate = zoho.findMany;
+  zoho.findMany = async (args) => {
+    etat.ordre.push("zoho");
+    etat.zohoHashes.push(
+      (args?.where as { destinataireHash: { in: string[] } }).destinataireHash.in,
+    );
+    return zohoUpdate(args);
+  };
+  const adresses = tx["clientContactAdresse"] as ReturnType<typeof modele>;
+  const adressesDelete = adresses.deleteMany;
+  adresses.deleteMany = async (args) => {
+    etat.ordre.push("retrait-adresses");
+    return adressesDelete(args);
+  };
   return {
     prisma: {
       ...tx,
@@ -124,6 +146,8 @@ const journal = (tableCible: string, ligneId: string, motif: string): Ligne => (
 /** Base RESTAURÉE depuis un dump antérieur aux effacements journalisés. */
 function restaurer(): void {
   etat.ecritures = 0;
+  etat.ordre = [];
+  etat.zohoHashes = [];
   etat.tables = {
     effacementJournal: [
       journal("comptes_rendus", "cr-version-purgee", "conservation"),
@@ -180,7 +204,10 @@ function restaurer(): void {
       },
       { id: "bob", nom: "Bob", fonction: null, telephone: null },
     ],
-    clientContactAdresse: [{ id: "a1", contactId: "alice", emailHash: "h:alice" }],
+    clientContactAdresse: [
+      { id: "a1", contactId: "alice", emailHash: "h:alice" },
+      { id: "a2", contactId: "alice", emailHash: "h:alice-perso" },
+    ],
     questionnaireCadrage: [
       { id: "q-alice", contactDestinataireId: "alice" },
       { id: "q-bob", contactDestinataireId: "bob" },
@@ -207,6 +234,45 @@ const cr = (id: string) => etat.tables["compteRendu"]?.find((c) => c["id"] === i
 beforeEach(restaurer);
 
 describe("le rejeu des effacements refait l'opération d'origine", () => {
+  it("🔴 `compter` : les envois Zoho à neutraliser sont comptés (pas ceux déjà neutralisés, pas ceux d'un autre)", async () => {
+    const sans = (await rejouerEffacements()).reappliquees;
+    etat.tables["emailZohoEnvoye"] = [
+      { id: "z1", destinataireHash: "h:alice", effaceLe: null },
+      { id: "z2", destinataireHash: "h:alice-perso", effaceLe: null },
+      { id: "z3", destinataireHash: "h:alice", effaceLe: new Date() },
+      { id: "z4", destinataireHash: "h:bob", effaceLe: null },
+    ];
+    const avec = (await rejouerEffacements()).reappliquees;
+    expect(avec - sans).toBe(2);
+    expect(etat.ecritures).toBe(0);
+  });
+
+  it("🔴 contact à deux adresses : la neutralisation Zoho reçoit les DEUX empreintes et passe AVANT le retrait des adresses", async () => {
+    await rejouerEffacements({ appliquer: true });
+    expect(etat.zohoHashes[0]).toEqual(expect.arrayContaining(["h:alice", "h:alice-perso"]));
+    expect(etat.ordre.indexOf("zoho")).toBeGreaterThanOrEqual(0);
+    expect(etat.ordre.indexOf("zoho")).toBeLessThan(etat.ordre.indexOf("retrait-adresses"));
+    // Relancée après le retrait (fenêtre de concurrence), idempotente.
+    expect(etat.ordre.lastIndexOf("zoho")).toBeGreaterThan(etat.ordre.indexOf("retrait-adresses"));
+  });
+
+  it("🔴 une ligne Zoho journalisée à l'origine est rejouée par son identifiant, jamais supprimée", async () => {
+    etat.tables["effacementJournal"] = [
+      ...(etat.tables["effacementJournal"] ?? []),
+      { tableCible: "emails_zoho_envoyes", ligneId: "z9", motif: "art17", le: new Date() },
+    ];
+    etat.tables["emailZohoEnvoye"] = [
+      { id: "z9", destinataireHash: "h:inconnu-du-contact", objet: "x", effaceLe: null },
+      { id: "z8", destinataireHash: "h:inconnu-du-contact", objet: "y", effaceLe: null },
+    ];
+    await rejouerEffacements({ appliquer: true });
+    const lignes = etat.tables["emailZohoEnvoye"]!;
+    expect(lignes).toHaveLength(2);
+    expect(lignes.find((l) => l["id"] === "z9")).toMatchObject({ objet: "" });
+    expect(lignes.find((l) => l["id"] === "z9")!["effaceLe"]).toBeInstanceOf(Date);
+    expect(lignes.find((l) => l["id"] === "z8")).toMatchObject({ objet: "y", effaceLe: null });
+  });
+
   it("🔑 CONTRE-TÉMOIN : à blanc, rien n'est écrit et les cibles revenues sont comptées", async () => {
     const r = await rejouerEffacements();
     expect(etat.ecritures).toBe(0);

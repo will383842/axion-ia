@@ -164,6 +164,20 @@ describe("GabaritSelection", () => {
     expect(h).not.toMatch(/<h2[^>]*par-ou/);
   });
 
+  it("le chiffre du signe = nombre réel d'options (6 options → 6, jamais un chiffre fixe)", () => {
+    const six = dix.split("</p>").slice(0, 6).join("</p>") + "</p>";
+    const h = rendre(props({ html: six }));
+    expect(h).toContain('<span class="signe__grand">6</span>');
+    expect(h).not.toContain('<span class="signe__grand">10</span>');
+    expect(rendre(props())).toContain('<span class="signe__grand">10</span>');
+    expect(h.match(/data-option="auto"/g)).toHaveLength(6);
+  });
+
+  it("sous 2 options : aucun signe", () => {
+    const h = rendre(props({ html: opt("Outil A", "outil-a") }));
+    expect(h).not.toContain("heros__signe");
+  });
+
   it("3 options : marquées, pas de bandeau", () => {
     const h = rendre(props({ html: dix.split("</p>").slice(0, 3).join("</p>") + "</p>" }));
     expect(h.match(/data-option="auto"/g)).toHaveLength(3);

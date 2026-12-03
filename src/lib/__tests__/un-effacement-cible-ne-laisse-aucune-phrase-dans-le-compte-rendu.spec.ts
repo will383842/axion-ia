@@ -87,6 +87,10 @@ vi.mock("@/lib/prisma", () => {
     // Lot S2 : la mise à l'écart de `contacts_guide_reseau` précède tout (non enregistrée ici : elle
     // n'est ni une écriture du dossier client ni sous le drapeau d'effacement).
     contactGuideReseau: { updateMany: async () => ({ count: 0 }) },
+    // Envois Zoho écrits à la main : neutralisés par empreintes (sans effet sur ce scénario).
+    emailZohoEnvoye: modele("emailZohoEnvoye"),
+    // `SELECT to_regclass(...)` : la table des envois Zoho existe.
+    $queryRaw: async () => [{ ok: true }],
     clientContactAdresse: modele("clientContactAdresse"),
     clientContact: modele("clientContact"),
     rencontreParticipant: modele("rencontreParticipant"),
@@ -315,8 +319,10 @@ describe("un effacement ciblé ne laisse aucune phrase dans le compte rendu", ()
   it("le drapeau d'effacement est posé AVANT la première écriture", async () => {
     await effacerCibleParAdresses(["alice@exemple.fr"]);
     const iDrapeau = etat.appels.findIndex((a) => a.op === "executeRawUnsafe");
-    const iEcriture = etat.appels.findIndex((a) =>
-      ["updateMany", "deleteMany", "createMany"].includes(a.op),
+    // (la neutralisation des envois Zoho est une écriture hors dossier, avant la transaction)
+    const iEcriture = etat.appels.findIndex(
+      (a) =>
+        a.table !== "emailZohoEnvoye" && ["updateMany", "deleteMany", "createMany"].includes(a.op),
     );
     expect(iDrapeau).toBeGreaterThanOrEqual(0);
     expect(String(etat.appels[iDrapeau]?.args)).toMatch(/SET LOCAL axion\.effacement_rgpd/);
@@ -327,7 +333,10 @@ describe("un effacement ciblé ne laisse aucune phrase dans le compte rendu", ()
     await effacerCibleParAdresses(["alice@exemple.fr"]);
     expect(etat.tables["clientContact"]?.[0]?.["nom"]).toBe("Personne effacée");
     expect(etat.tables["clientContactAdresse"]).toEqual([]);
-    const derniere = etat.appels.filter((a) => a.op !== "findMany").at(-1);
+    // (la neutralisation des envois Zoho est relancée après le retrait : idempotente)
+    const derniere = etat.appels
+      .filter((a) => a.op !== "findMany" && a.table !== "emailZohoEnvoye")
+      .at(-1);
     expect(derniere?.table).toBe("clientContactAdresse");
   });
 
@@ -354,6 +363,87 @@ describe("un effacement ciblé ne laisse aucune phrase dans le compte rendu", ()
   it("une adresse inconnue n'écrit rien", async () => {
     const r = await effacerCibleParAdresses(["inconnue@exemple.fr"]);
     expect(r.faits).toBe(0);
-    expect(etat.appels.some((a) => a.op !== "findMany")).toBe(false);
+    // Rien dans le dossier ; seule la neutralisation des envois Zoho (par l'empreinte) est tentée.
+    expect(etat.appels.some((a) => a.op !== "findMany" && a.table !== "emailZohoEnvoye")).toBe(
+      false,
+    );
+  });
+});
+
+describe("🔴 les envois Zoho écrits à la main (neutralisation, jamais suppression)", () => {
+  type Appel = { table: string; op: string; args: unknown };
+  const zoho = (): Appel[] =>
+    etat.appels.filter((a) => a.table === "emailZohoEnvoye" && a.op === "findMany");
+  const hashes = (a: Appel): string[] =>
+    (a.args as { where: { destinataireHash: { in: string[] } } }).where.destinataireHash.in;
+
+  it("contact à deux adresses : la neutralisation reçoit les DEUX empreintes et passe AVANT le retrait des adresses", async () => {
+    await effacerCibleParAdresses(["alice@exemple.fr"]);
+    const iRetrait = etat.appels.findIndex(
+      (a) => a.table === "clientContactAdresse" && a.op === "deleteMany",
+    );
+    const complets = etat.appels
+      .map((a, i) => ({ a, i }))
+      .filter(
+        ({ a }) =>
+          a.table === "emailZohoEnvoye" &&
+          a.op === "findMany" &&
+          hashes(a).includes("h:alice@exemple.fr") &&
+          hashes(a).includes("h:alice.perso@exemple.fr"),
+      );
+    expect(complets.length).toBeGreaterThan(0);
+    expect(complets[0]!.i).toBeLessThan(iRetrait);
+    // Jamais de suppression sur cette table (la lecture par empreinte précède l'écriture par identifiant).
+    expect(etat.appels.some((a) => a.table === "emailZohoEnvoye" && a.op === "deleteMany")).toBe(
+      false,
+    );
+  });
+
+  it("neutralisation relancée APRÈS le retrait des adresses (fenêtre de concurrence)", async () => {
+    await effacerCibleParAdresses(["alice@exemple.fr"]);
+    const iRetrait = etat.appels.findIndex(
+      (a) => a.table === "clientContactAdresse" && a.op === "deleteMany",
+    );
+    const apres = etat.appels.findLastIndex(
+      (a) => a.table === "emailZohoEnvoye" && a.op === "findMany",
+    );
+    expect(apres).toBeGreaterThan(iRetrait);
+  });
+
+  it("🔴 un `updateMany` par identifiant SUIT le `findMany` qui a trouvé des lignes ; le journal porte le motif réel", async () => {
+    charger({
+      ...etat.tables,
+      emailZohoEnvoye: [
+        { id: "z1", destinataireHash: "h:alice@exemple.fr", effaceLe: null },
+        { id: "z2", destinataireHash: "h:alice.perso@exemple.fr", effaceLe: null },
+        { id: "z3", destinataireHash: "h:bruno@exemple.fr", effaceLe: null },
+      ],
+    });
+    await effacerCibleParAdresses(["alice@exemple.fr"]);
+    const z = etat.appels.filter((a) => a.table === "emailZohoEnvoye");
+    // Chaque lecture qui trouve des lignes est SUIVIE de l'écriture par identifiant (jamais l'inverse).
+    const maj = z.filter((a) => a.op === "updateMany");
+    expect(maj.length).toBeGreaterThan(0);
+    for (const m of maj) expect(z[z.indexOf(m) - 1]!.op).toBe("findMany");
+    const ids = maj.flatMap((m) => (m.args as { where: { id: { in: string[] } } }).where.id.in);
+    expect(ids.sort()).toEqual(["z1", "z2"]);
+    expect(z.findIndex((a) => a.op === "findMany")).toBeLessThan(z.indexOf(maj[0]!));
+    // Bruno n'est pas touché.
+    expect(etat.tables["emailZohoEnvoye"]!.find((l) => l["id"] === "z3")!["effaceLe"]).toBeNull();
+    const journal = etat.appels.find(
+      (a) =>
+        a.table === "effacementJournal" &&
+        a.op === "createMany" &&
+        JSON.stringify(a.args).includes("emails_zoho_envoyes"),
+    );
+    expect(JSON.stringify(journal!.args)).toContain('"motif":"art17_cible"');
+    expect(JSON.stringify(journal!.args)).not.toContain("alice@");
+  });
+
+  it("adresse inconnue du site (sortie à vide) : neutralisée quand même", async () => {
+    charger({ clientContactAdresse: [], clientContact: [], rencontreParticipant: [] });
+    await effacerCibleParAdresses(["inconnue@exemple.fr"]);
+    expect(zoho().length).toBeGreaterThan(0);
+    expect(hashes(zoho()[0]!)).toEqual(["h:inconnue@exemple.fr"]);
   });
 });

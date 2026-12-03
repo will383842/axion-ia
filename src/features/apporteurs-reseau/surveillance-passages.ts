@@ -93,8 +93,9 @@ async function telegram(cle: string, texte: string): Promise<void> {
       botToken: cible.botToken,
     });
     if (!ok) await libererDedup("apporteurs-surveillance", cle);
-  } catch {
-    // Telegram muet : l'e-mail interne reste.
+  } catch (err) {
+    // Telegram muet : l'e-mail interne reste (signalé, sans donnée personnelle).
+    signalerErreurReseau("surveillance : alerte Telegram", err);
   }
 }
 

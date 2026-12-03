@@ -12,7 +12,9 @@ describe("EtatKbis : la raison du registre est branchée sur la fiche", () => {
   ])("raison %s", (raison, libelle) => {
     render(<EtatKbis raison={raison} piece="aucune" />);
     expect(screen.getByTestId("etat-kbis")).toHaveTextContent(libelle);
-    expect(screen.getByTestId("etat-kbis")).toHaveTextContent("Kbis non reçu");
+    expect(screen.getByTestId("etat-kbis")).toHaveTextContent(
+      "Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) non reçu",
+    );
   });
 
   it("introuvable : un Kbis ne suffit pas, sans mention de Kbis ni de case", () => {
@@ -21,7 +23,9 @@ describe("EtatKbis : la raison du registre est branchée sur la fiche", () => {
       const el = screen.getByTestId("etat-kbis");
       expect(el).toHaveTextContent("Registre : numéro introuvable");
       expect(el).toHaveTextContent("un Kbis ne suffit pas");
-      expect(el).not.toHaveTextContent("Kbis non reçu");
+      expect(el).not.toHaveTextContent(
+        "Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) non reçu",
+      );
       expect(el).not.toHaveTextContent(/case/);
       unmount();
     }

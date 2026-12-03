@@ -13,7 +13,7 @@ export interface PieceHistoriqueAffichee {
   remplaceeLe: string | null;
   purgee: boolean;
   deposeePar: string | null;
-  lienOuvrir: string;
+  lienOuvrir: string | null;
 }
 
 const STATUT = { deposee: "À vérifier", conforme: "Conforme", a_retransmettre: "À retransmettre" };
@@ -42,7 +42,7 @@ export function HistoriquePieces({ pieces }: { pieces: PieceHistoriqueAffichee[]
               </span>
               {p.purgee ? (
                 <span className="text-[color:var(--color-admin-fg-muted)]">Fichier effacé</span>
-              ) : (
+              ) : p.lienOuvrir === null ? null : (
                 <a
                   className="admin-button-secondary"
                   href={p.lienOuvrir}
