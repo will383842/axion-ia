@@ -11,14 +11,17 @@
  * drapeau lu par une route statique serait figé au build (incident P3-01).
  *
  * Secret : `EPINGLES_STUDIO_HMAC_SECRET` (+ `_PRECEDENT`) s'il est valide ; SINON repli sur la
- * paire déjà en production des guides du réseau (`secretsGuidesReseau`, la clé que le Studio
- * utilise déjà pour `/api/content-gen/articles-epingles`) : aucune nouvelle clé à saisir.
- * ⚠️ Compromis : une fuite de cette clé ouvre aussi la route des épingles. Définir la variable
- * propre dès qu'on veut pouvoir révoquer les deux usages séparément.
+ * paire des oppositions du réseau (`secretsOppositionsReseau`, `GUIDES_RESEAU_HMAC_SECRET`, la clé
+ * de `/api/content-gen/articles-epingles`) : aucune nouvelle clé à saisir.
+ * ⛔ JAMAIS de repli sur `VIDEOS_STUDIO_HMAC_SECRET` (`secretsOppositionsReseau` y retombe : interdit
+ * ici) : une fuite de la clé des vidéos ne doit pas ouvrir la route des épingles. Verrouillé par
+ * `tests/unit/epingles/secret-sans-repli-video.spec.ts`.
+ * ⚠️ Compromis : une fuite de la clé du réseau ouvre aussi la route des épingles. Définir la
+ * variable propre dès qu'on veut pouvoir révoquer les deux usages séparément.
  * Le repli ne touche que la clé : le chemin signé, le journal anti-rejeu (`epingleReception`) et
  * le seau de débit (`internal:epingles`) restent propres à cette route.
  */
-import { secretsGuidesReseau } from "@/server/guides-reseau/config";
+import { secretsOppositionsReseau } from "@/server/guides-reseau/config";
 import type { SecretsStudio } from "@/server/videos/config";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -35,9 +38,9 @@ function secretValide(v: string | undefined): string | null {
   return s && s.length >= LONGUEUR_MIN_SECRET_EPINGLES ? s : null;
 }
 
-/** Secret propre valide, sinon paire des guides du réseau ; `null` si aucun n'est utilisable. */
+/** Secret propre valide, sinon paire des oppositions du réseau ; `null` si aucun n'est utilisable. */
 export function secretsEpingles(env: Env = process.env): SecretsStudio | null {
   const courant = secretValide(env.EPINGLES_STUDIO_HMAC_SECRET);
-  if (!courant) return secretsGuidesReseau(env);
+  if (!courant) return secretsOppositionsReseau(env);
   return { courant, precedent: secretValide(env.EPINGLES_STUDIO_HMAC_SECRET_PRECEDENT) };
 }

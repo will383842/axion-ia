@@ -193,7 +193,7 @@ describe("interrupteur, configuration, signature", () => {
     expect((await POST(requete({ nimporte: "quoi" }, { nonce: n }))).status).toBe(422);
     expect(faux.nonces).toHaveLength(1);
   });
-  it("repli : sans secret propre valide, la paire des guides du réseau signe la route", async () => {
+  it("repli : sans secret propre valide, la paire des oppositions du réseau signe la route", async () => {
     delete process.env.EPINGLES_STUDIO_HMAC_SECRET;
     process.env.GUIDES_RESEAU_HMAC_SECRET = "g".repeat(40);
     expect((await POST(requete(corps(), { secret: "g".repeat(40) }))).status).toBe(201);
