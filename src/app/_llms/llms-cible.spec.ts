@@ -26,6 +26,11 @@ vi.mock("@/app/_llms/blog", async (importOriginal) => {
   return { ...actual, articlesBlogPourLlms: async () => h.articles };
 });
 vi.mock("@/server/reviews/presence", () => ({ avisPublies: async () => false }));
+// Images phares : toute la liste servie (cas le plus long), la vraie section reste testée.
+vi.mock("@/app/_llms/images-phares", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/app/_llms/images-phares")>();
+  return { ...actual, imagesPharesPourLlms: async () => actual.IMAGES_PHARES };
+});
 
 import { GET as getLlms } from "../llms.txt/route";
 import { GET as getLlmsFull } from "../llms-full.txt/route";
@@ -119,6 +124,7 @@ const SECTIONS_LLMS = [
   "Ressources de référence",
   "Qui sommes-nous, contact",
   "Réseau d'apporteurs d'affaires indépendants",
+  "Images phares de la galerie",
   "Blog",
   "Optional",
 ] as const;
@@ -149,7 +155,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     );
   });
 
-  it("llms.txt : huit sections, dans cet ordre, « Optional » en dernier", async () => {
+  it("llms.txt : les sections, dans cet ordre, « Optional » en dernier", async () => {
     expect(titresH2(await lireLlms())).toEqual([...SECTIONS_LLMS]);
   });
 
@@ -245,7 +251,10 @@ describe("2. Format de la norme llms.txt", () => {
     // 13 963 caractères (mesuré), donc aucune section Blog, même minimale, ne tenait sous 14 000.
     // La section est bornée (12 articles, résumés de 80 caractères : ~2 700) ; le plafond ne
     // laisse que ~800 caractères de marge, pas de quoi réintroduire une longue liste.
-    expect(corps.length).toBeLessThan(17500);
+    // Relevé à 19 500 (03/12/2026, G9-10c) pour les images phares de la galerie, section bornée
+    // elle aussi (3 fiches au plus par thème).
+    expect(corps.length).toBeLessThan(19500);
+    expect(section(corps, "Images phares de la galerie").length).toBeLessThan(2000);
     expect(section(corps, "Blog").length).toBeLessThan(3200);
   });
 
