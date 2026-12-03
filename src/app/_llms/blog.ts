@@ -7,9 +7,12 @@
 // routables, retrait des études de cas non conformes), mêmes URL canoniques : un article hors
 // sitemap n'entre pas ici, et inversement. Seuls le titre et le résumé sont lus ensuite en base.
 //
-// Stub-aware (ADR 0026) : au build, `DATABASE_URL=stub.invalid` → section vide ; la route est
-// rendue à la demande (`force-dynamic`) : le stub n’est jamais figé au build. Jamais d'exception : une base muette
-// donne une section absente, pas un `llms.txt` en erreur.
+// Stub-aware (ADR 0026) : `DATABASE_URL=stub.invalid` → section vide ; les routes sont rendues à
+// la demande (`force-dynamic`), le stub n’est donc jamais figé au build.
+// Panne de la base : en mode `strict` (utilisé par les routes) la fonction LÈVE
+// `BlogLlmsIndisponibleError` au lieu de rendre une liste vide ; la route répond alors sans
+// section Blog mais en `Cache-Control: no-store`, jamais une liste incomplète mise en cache.
+// Hors mode strict, une base muette donne une section absente (comportement historique).
 
 import { propreLlms, auFormatNorme } from "@/app/_llms/faits-communs";
 import sitemap from "@/app/sitemap";
@@ -50,10 +53,21 @@ function titreSansCrochets(titre: string): string {
   return titre.replace(/[[\]]/g, "").replace(/\s+/g, " ").trim();
 }
 
-export async function articlesBlogPourLlms(): Promise<ReadonlyArray<ArticleBlogLlms>> {
+/** La base n'a pas répondu : la liste des articles ne doit être ni servie vide ni mise en cache. */
+export class BlogLlmsIndisponibleError extends Error {
+  constructor() {
+    super("llms : lecture des articles du blog impossible (base indisponible)");
+    this.name = "BlogLlmsIndisponibleError";
+  }
+}
+
+export async function articlesBlogPourLlms(
+  options: { strict?: boolean } = {},
+): Promise<ReadonlyArray<ArticleBlogLlms>> {
+  const strict = options.strict === true;
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return [];
   try {
-    const entrees = await sitemap({ id: Promise.resolve("blog") });
+    const entrees = await sitemap({ id: Promise.resolve("blog"), strict });
     const parSlug = new Map<string, { url: string; date: number }>();
     for (const e of entrees) {
       const m = MOTIF_ARTICLE.exec(e.url);
@@ -83,6 +97,7 @@ export async function articlesBlogPourLlms(): Promise<ReadonlyArray<ArticleBlogL
       }))
       .filter((a) => a.titre !== "" && a.url !== "");
   } catch {
+    if (strict) throw new BlogLlmsIndisponibleError();
     return [];
   }
 }

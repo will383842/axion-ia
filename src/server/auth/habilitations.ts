@@ -466,6 +466,17 @@ export function peutOuvrirDossierApporteur(
 }
 
 /**
+ * Droit de voir et d'ouvrir la PHOTO d'un apporteur (console seulement).
+ *
+ * Règle unique, partagée par la fiche (`apporteurs/[id]/page.tsx`, qui donne ou non le lien)
+ * et par la route `pieces/[pieceId]` (qui sert ou non le fichier) : qui voit les données
+ * personnelles de la fiche ET peut contresigner.
+ */
+export function peutVoirPhotoApporteur(role: string | null | undefined): boolean {
+  return peutOuvrirDossierApporteur(role) && peutEngager(role, "contresigner");
+}
+
+/**
  * ── Les deux derniers ensembles du périmètre RECRUTEMENT ────────────────────
  *
  * 🔴 POURQUOI ILS MONTENT ICI ALORS QUE PERSONNE NE CHANGE DE DROIT.

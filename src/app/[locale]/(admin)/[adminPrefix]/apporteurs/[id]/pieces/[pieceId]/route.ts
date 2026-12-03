@@ -1,7 +1,8 @@
 /**
  * Ouvrir une pièce d'apporteur depuis la console (réseau d'apporteurs, démarrage manuel).
  *
- * Administrateurs seulement : ce sont des pièces d'identité et des RIB. Hors couple
+ * Administrateurs seulement : ce sont des pièces d'identité et des RIB. La photo demande en plus
+ * le même droit que la fiche (`peutVoirPhotoApporteur`) : sans lui, 403. Hors couple
  * (pièce, apporteur) : 404. Un fichier ne sort qu'avec un verdict antivirus « sain »
  * (409 infecté, 503 antivirus indisponible), comme les documents de projet. Servi
  * en ligne pour être lu dans le navigateur (PDF, JPG, PNG seulement, contrôlés au
@@ -16,6 +17,7 @@ import { entetesPiece } from "@/features/apporteurs-reseau/entetes-piece";
 import { lireOctetsPiece } from "@/features/apporteurs-reseau/requetes-console";
 import { analyserOctets } from "@/server/careers/clamav";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
+import { peutVoirPhotoApporteur } from "@/server/auth/habilitations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -49,6 +51,8 @@ export async function GET(
   if (!UUID.test(id) || !UUID.test(pieceId)) return refus(404, "Pièce introuvable.");
   const p = await lireOctetsPiece(id.toLowerCase(), pieceId.toLowerCase());
   if (!p || !TYPES.has(p.typeMime)) return refus(404, "Pièce introuvable.");
+  if (p.type === "photo" && !peutVoirPhotoApporteur(role))
+    return refus(403, "Réservé aux administrateurs.");
   const verdict = await analyserOctets(p.octets, 30_000);
   if (verdict.issue === "infecte")
     return refus(409, "L'antivirus a trouvé un risque dans ce fichier.");

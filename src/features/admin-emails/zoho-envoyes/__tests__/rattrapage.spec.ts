@@ -62,10 +62,56 @@ describe("rattrapage et curseur", () => {
     void client;
   });
 
-  it("plafond de pages atteint : on enregistre, on avance, on le dit", async () => {
+  it("plafond de pages atteint : on enregistre, on le dit, le curseur RESTE", async () => {
+    const ancien = { depuis: "2026-12-04T08:00:00.000Z" };
+    etat.curseur = ancien;
     const { client } = clientDouble([], {}, { complet: false });
     const r = await passerEnvoyesZoho({ client, maintenant });
     expect(r.tronque).toBe(true);
+    expect(etat.curseur).toEqual(ancien);
+  });
+
+  it("plafond de pages atteint sans curseur : aucun curseur n'est posé", async () => {
+    const { client } = clientDouble([], {}, { complet: false });
+    await passerEnvoyesZoho({ client, maintenant });
+    expect(etat.curseur).toBeNull();
+  });
+
+  it("🔴 fenêtre de 2 500 messages sur 2 passages : aucun perdu, aucun doublon, curseur avancé, alerte neutre", async () => {
+    const { captureWorkerError } = await import("@/server/queue/lib/sentry-worker");
+    vi.mocked(captureWorkerError).mockClear();
+    const { empreinte, message } = await import("./doublures");
+    etat.connus.apporteur.push(empreinte("camille@exemple.fr"));
+    const t0 = new Date("2026-12-01T00:00:00Z").getTime();
+    const tous = Array.from({ length: 2500 }, (_, i) =>
+      message({ messageId: `m${i}`, receivedAt: new Date(t0 + i * 60_000) }),
+    );
+    // Doublure fidèle au client : du plus ancien au plus récent, ≥ depuis, 2 000 au plus.
+    const { client } = clientDouble([]);
+    (client as { listerMessagesEnvoyes: unknown }).listerMessagesEnvoyes = vi.fn(
+      async (depuis: Date) => {
+        const f = tous.filter((m) => m.receivedAt.getTime() >= depuis.getTime());
+        return { messages: f.slice(0, 2000), complet: f.length <= 2000 };
+      },
+    );
+    const maintenant = new Date(t0 + 2500 * 60_000);
+    etat.curseur = { depuis: new Date(t0 + CHEVAUCHEMENT_MS).toISOString() }; // depuis = t0
+    const r1 = await passerEnvoyesZoho({ client, maintenant });
+    expect(r1.tronque).toBe(true);
+    expect(etat.lignes).toHaveLength(2000);
     expect(etat.curseur).not.toBeNull();
+    expect(Date.parse(etat.curseur!.depuis) - CHEVAUCHEMENT_MS).toBeGreaterThanOrEqual(
+      t0 + 1999 * 60_000,
+    );
+    expect(captureWorkerError).toHaveBeenCalled();
+    const r2 = await passerEnvoyesZoho({ client, maintenant });
+    expect(r2.tronque).toBeUndefined();
+    const ids = etat.lignes.map((l) => l["zohoMessageId"] as string);
+    expect(ids).toHaveLength(2500);
+    expect(new Set(ids).size).toBe(2500);
+    // L'alerte ne porte aucune adresse.
+    for (const appel of vi.mocked(captureWorkerError).mock.calls) {
+      expect(JSON.stringify(appel)).not.toContain("camille");
+    }
   });
 });

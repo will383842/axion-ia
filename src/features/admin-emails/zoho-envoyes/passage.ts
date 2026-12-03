@@ -11,7 +11,15 @@
 //   3. pour ces messages seulement, lit les en-têtes (réponse automatique ? `Message-ID` déjà
 //      journalisé par le site ?) ;
 //   4. enregistre dans `emails_zoho_envoyes` (idempotent : clé unique message × destinataire) ;
-//   5. avance le curseur, seulement si tout s'est bien passé.
+//   5. avance le curseur, seulement si tout s'est bien passé ET si la fenêtre a été lue en entier
+//      (liste complète) ; liste tronquée : le curseur va au plus récent message lu (lecture du plus ancien
+//      au plus récent), le passage suivant repart de là.
+//
+// ── Durée de conservation (décision du propriétaire, 03/12/2026) ──────────
+//   · AUCUNE purge : une ligne est gardée tant que la fiche de la personne existe ;
+//   · à l'effacement (art. 17), la ligne est NEUTRALISÉE (objet et extrait vidés), jamais supprimée ;
+//   · seuls les envois vers des personnes DÉJÀ CONNUES au moment du passage sont rattachés : un
+//     e-mail écrit à quelqu'un que le site ne connaît pas encore n'est pas rattrapé plus tard.
 //
 // ── Ce qu'il ne fait JAMAIS (verrouillé par test) ─────────────────────────
 //   · écrire dans `email_logs` ou `emails_manuels` (lecture seule) ;
@@ -111,18 +119,36 @@ async function ecrireCurseur(depuis: Date): Promise<void> {
   });
 }
 
+/** Valeur enregistrée quand l'adresse de l'expéditeur n'est pas lisible. */
+const EXPEDITEUR_ILLISIBLE = "expéditeur-illisible";
+
 /** Un message gardé : ses destinataires connus, avec leur empreinte. */
 interface Garde {
   readonly message: MessageZoho;
   readonly destinataires: ReadonlyArray<{ empreinte: string; champ: "to" | "cc" }>;
 }
 
+/**
+ * Les deux écritures d'un `Message-ID` : avec et sans chevrons. Le journal du site garde la valeur
+ * rendue par le transporteur (souvent `<id@hote>`), l'en-tête lu dans Zoho peut s'écrire de l'une
+ * ou l'autre façon : on compare toujours les DEUX formes, des deux côtés.
+ */
+export function variantesMessageId(brut: string): string[] {
+  const nu = brut.trim().replace(/^<+/, "").replace(/>+$/, "").trim();
+  return nu ? [nu, `<${nu}>`] : [];
+}
+
 /** Le `Message-ID` est-il déjà dans l'historique par le site ? (LECTURE SEULE des deux journaux.) */
-async function dejaJournalise(internetMessageId: string): Promise<boolean> {
+export async function dejaJournalise(internetMessageId: string): Promise<boolean> {
+  const formes = variantesMessageId(internetMessageId);
+  if (formes.length === 0) return false;
   const [manuel, journal] = await Promise.all([
-    prisma.emailManuel.findFirst({ where: { messageId: internetMessageId }, select: { id: true } }),
+    prisma.emailManuel.findFirst({
+      where: { messageId: { in: formes } },
+      select: { id: true },
+    }),
     prisma.emailLog.findFirst({
-      where: { providerMessageId: internetMessageId },
+      where: { providerMessageId: { in: formes } },
       select: { id: true },
     }),
   ]);
@@ -200,7 +226,30 @@ export async function passerEnvoyesZoho(
       }))
       .filter((g) => g.destinataires.length > 0);
 
-    // 2. En-têtes des seuls messages gardés, puis écriture.
+    // 1 bis. Les couples (message × destinataire) DÉJÀ en base sont écartés en UNE requête : sans
+    // cela, chaque passage relirait les en-têtes de tout le recouvrement de 2 h.
+    if (gardes.length > 0) {
+      const deja = await prisma.emailZohoEnvoye.findMany({
+        where: {
+          zohoMessageId: { in: [...new Set(gardes.map((g) => g.message.messageId))] },
+          destinataireHash: {
+            in: [...new Set(gardes.flatMap((g) => g.destinataires.map((d) => d.empreinte)))],
+          },
+        },
+        select: { zohoMessageId: true, destinataireHash: true },
+      });
+      const couples = new Set(deja.map((l) => `${l.zohoMessageId}|${l.destinataireHash}`));
+      gardes = gardes
+        .map((g) => ({
+          message: g.message,
+          destinataires: g.destinataires.filter(
+            (d) => !couples.has(`${g.message.messageId}|${d.empreinte}`),
+          ),
+        }))
+        .filter((g) => g.destinataires.length > 0);
+    }
+
+    // 2. En-têtes des seuls messages restants, puis écriture.
     const lignes: Array<{
       zohoMessageId: string;
       zohoFolderId: string | null;
@@ -233,7 +282,8 @@ export async function passerEnvoyesZoho(
           zohoAccountId: m.accountId ?? null,
           destinataireHash: d.empreinte,
           champ: d.champ,
-          expediteur: (adresseExpediteur(m.fromAddress) ?? m.fromAddress).slice(0, 320),
+          // Expéditeur illisible : `null` → valeur fixe, jamais le texte brut de Zoho.
+          expediteur: (adresseExpediteur(m.fromAddress) ?? EXPEDITEUR_ILLISIBLE).slice(0, 320),
           envoyeLe: m.receivedAt,
           objet,
           extraitChiffre: extrait ? encryptPii(extrait) : null,
@@ -264,17 +314,35 @@ export async function passerEnvoyesZoho(
   }
 
   // Le curseur n'avance que sur un passage SANS erreur.
-  if (erreurs === 0) {
+  //  · liste COMPLÈTE : il avance à `debut` ;
+  //  · liste TRONQUÉE (plus de 2 000 messages dans la fenêtre) : le client rend les messages du plus
+  //    ancien au plus récent ; le curseur avance jusqu'au plus récent message effectivement LU, et le
+  //    passage suivant repart de là. Le curseur est posé à `dernier + CHEVAUCHEMENT_MS` : le
+  //    recouvrement de 2 h retranché au passage suivant donne `depuis = dernier` — sans quoi une
+  //    fenêtre dense relirait toujours les mêmes messages. Les doublons sont absorbés (clé unique).
+  if (!liste.complet) {
+    const dernier = liste.messages.reduce((max, m) => Math.max(max, m.receivedAt.getTime()), 0);
+    // Alerte NEUTRE : aucun nom, aucune adresse, aucun objet.
+    console.warn("[zoho-envoyes] fenêtre tronquée : le passage suivant reprend au dernier lu.");
+    captureWorkerError(
+      "apporteur-crons",
+      "apporteur-crons",
+      undefined,
+      new Error("[zoho-envoyes] fenêtre tronquée"),
+    );
+    if (erreurs === 0 && dernier > 0) {
+      try {
+        await ecrireCurseur(new Date(dernier + CHEVAUCHEMENT_MS));
+      } catch (e) {
+        console.warn(`[zoho-envoyes] curseur non enregistré (${nomErreurNeutre(e)}).`);
+      }
+    }
+  } else if (erreurs === 0) {
     try {
       await ecrireCurseur(debut);
     } catch (e) {
       console.warn(`[zoho-envoyes] curseur non enregistré (${nomErreurNeutre(e)}).`);
     }
-  }
-  if (!liste.complet) {
-    console.warn(
-      "[zoho-envoyes] fenêtre tronquée : les messages les plus anciens n'ont pas été lus.",
-    );
   }
 
   return {

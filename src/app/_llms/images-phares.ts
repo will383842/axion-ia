@@ -9,13 +9,14 @@
 // La base ne décide que d'une chose : la fiche est-elle publiée et indexable (même règle que le
 // plan du site des images). Une fiche retirée ou renommée disparaît de la section.
 //
-// Stub-aware (ADR 0026) : au build, `DATABASE_URL=stub.invalid` → section absente ; la route est
-// en ISR, le stub n'est donc jamais figé. Une base muette ne met jamais `llms.txt` en erreur.
+// Stub-aware (ADR 0026) : au build, `DATABASE_URL=stub.invalid` → section absente ; les routes
+// sont rendues à la demande (`force-dynamic`), le stub n'est donc jamais figé. Une base muette ne met jamais `llms.txt` en erreur.
 
 import { auFormatNorme, propreLlms } from "@/app/_llms/faits-communs";
 import { prisma } from "@/lib/prisma";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { pageUrlFor } from "@/server/image-bank/utils/paths";
+import { SLUGS_IMAGES_RETIREES, estImageRetiree } from "@/lib/galerie/images-retirees";
 
 export interface ImagePhare {
   readonly slug: string;
@@ -69,7 +70,7 @@ export async function imagesPharesPourLlms(): Promise<ReadonlyArray<ImagePhare>>
       where: {
         languageCode: "fr",
         isPublished: true,
-        slug: { in: IMAGES_PHARES.map((i) => i.slug) },
+        slug: { in: IMAGES_PHARES.map((i) => i.slug), notIn: [...SLUGS_IMAGES_RETIREES] },
         image: { isActive: true, deletedAt: null, publishedAt: { not: null } },
       },
       select: {
@@ -82,7 +83,7 @@ export async function imagesPharesPourLlms(): Promise<ReadonlyArray<ImagePhare>>
     const indexables = new Set(
       lignes.filter((l) => isGalleryPageIndexable("fr", l, l.image)).map((l) => l.slug),
     );
-    return IMAGES_PHARES.filter((i) => indexables.has(i.slug));
+    return IMAGES_PHARES.filter((i) => indexables.has(i.slug) && !estImageRetiree(i.slug));
   } catch {
     return [];
   }

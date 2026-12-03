@@ -39,7 +39,7 @@ describe("fichier absent du dossier public", () => {
   it("ne crée rien, compte « en attente », pas d'erreur", async () => {
     const db = fauxClient();
     const bilan = await seed.semerFiches(db, seed.lireFiches(), MUET);
-    expect(bilan).toEqual({ crees: 0, ignores: 0, erreurs: 0, attente: 8 });
+    expect(bilan).toEqual({ crees: 0, ignores: 0, erreurs: 0, attente: 7 });
     expect(db.images).toHaveLength(0);
   });
 
@@ -48,7 +48,7 @@ describe("fichier absent du dossier public", () => {
     writeFileSync(join(publicDir, "images", `${fiches[0]!.slug}.webp`), "x");
     const db = fauxClient();
     const bilan = await seed.semerFiches(db, fiches, MUET);
-    expect(bilan).toEqual({ crees: 1, ignores: 0, erreurs: 0, attente: 7 });
+    expect(bilan).toEqual({ crees: 1, ignores: 0, erreurs: 0, attente: 6 });
     expect(db.images.map((i) => i.slug)).toEqual([fiches[0]!.slug]);
     expect(db.images[0].photographerName).toBeNull();
   });

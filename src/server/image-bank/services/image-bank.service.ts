@@ -27,6 +27,7 @@ import {
 } from "../constants";
 import { ensureAsciiSlug } from "../utils/slug";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 export interface CreateImageInput {
   /**
@@ -269,6 +270,7 @@ export class ImageBankService {
       deletedAt: null,
       publishedAt: { not: null },
       translations: { some: { languageCode: lang, isPublished: true } },
+      AND: [SANS_IMAGES_RETIREES],
     };
     const orderBy: Prisma.ImageAssetOrderByWithRelationInput[] = [
       { isFeatured: "desc" },
@@ -314,6 +316,7 @@ export class ImageBankService {
       deletedAt: null,
       publishedAt: { not: null },
       translations: { some: { languageCode: lang, isPublished: true } },
+      AND: [SANS_IMAGES_RETIREES],
       ...(categorySlug && {
         category: {
           translations: { some: { languageCode: lang, slug: categorySlug } },

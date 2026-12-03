@@ -81,7 +81,11 @@ import {
   suitLaRegleRendezVous,
 } from "@/features/apporteurs-reseau/reservation-presentation";
 import { gardePage } from "@/server/auth/garde-page";
-import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
+import {
+  peutEngager,
+  peutOuvrirDossierApporteur,
+  peutVoirPhotoApporteur,
+} from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 
@@ -231,7 +235,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const releves = voitPii ? await lireRelevesDeLApporteur(d.id) : [];
   const MASQUE = "Réservé aux rôles autorisés";
   // Photo (console seulement) : lue et affichée pour qui voit les données personnelles, sinon rien.
-  const peutPhoto = voitPii && peutEngager(acces.role, "contresigner");
+  const peutPhoto = peutVoirPhotoApporteur(acces.role);
   // Règle : une photo que cet écran ne peut pas afficher n'a aucun lien (null), jamais un lien qui
   // mène à un refus. Les autres pièces gardent leur lien.
   const lienDe = (type: string, id: string): string | null =>

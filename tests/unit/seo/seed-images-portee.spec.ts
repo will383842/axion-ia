@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- faux client Prisma */
 // @vitest-environment node
 //
 // Portée du semis : « nouvelles-seulement » ne touche aucune des 133 anciennes images.

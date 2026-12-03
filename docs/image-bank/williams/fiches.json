@@ -347,52 +347,5 @@
     },
     "width": 1000,
     "height": 1500
-  },
-  {
-    "slug": "axion-ia-williams-jullin-portrait-salle-de-reunion",
-    "lot": "williams-8",
-    "module": "interventions",
-    "villeSlug": null,
-    "texteImage": "texte à l'écran et sur le carnet illisible",
-    "credit": "Williams Jullin / Axion IA SAS",
-    "copyright": "Axion IA SAS",
-    "fiche": {
-      "title": "Williams Jullin, fondateur d'Axion IA",
-      "alt": "Portrait de Williams Jullin en pull marine, à une table de réunion, avec un interlocuteur à lunettes derrière",
-      "caption": "Mise en situation : portrait de Williams Jullin, fondateur d'Axion IA, en salle de réunion.",
-      "description": "Qui se trouve derrière Axion-IA ? Ce portrait en mise en situation présente son fondateur, Williams Jullin, cadré de près en pull marine et col de chemise clair, regard tourné vers l'objectif. Au second plan, un homme à lunettes est installé devant un ordinateur portable. Sur la table en bois : un gobelet, un téléphone et un carnet ouvert avec son stylo. Un écran mural affiche des éléments que l'on ne peut pas lire. Axion-IA s'adresse aux dirigeants de toute la France qui abordent l'intelligence artificielle : audit, formation, mise en place ou Journée IA. Si vous dirigez par exemple un cabinet de conseil et cherchez par où débuter, exposez-nous votre question par la page de contact.",
-      "aiSummary": "Williams Jullin est le fondateur d'Axion-IA, qui accompagne les dirigeants partout en France dans leurs premiers usages de l'intelligence artificielle.",
-      "metaTitle": "Williams Jullin, fondateur d'Axion-IA",
-      "metaDescription": "Portrait en mise en situation de Williams Jullin, fondateur d'Axion-IA, à une table de réunion. Découvrez l'accompagnement proposé aux dirigeants.",
-      "ogTitle": "Le visage derrière Axion-IA",
-      "ogDescription": "Pull marine, carnet ouvert et salle de réunion : un portrait du fondateur d'Axion-IA.",
-      "embedTitle": "Portrait de Williams Jullin",
-      "keywordsPrimary": "Williams Jullin Axion-IA",
-      "keywordsSecondary": [
-        "fondateur d'Axion-IA",
-        "accompagnement des dirigeants",
-        "premiers usages de l'IA"
-      ],
-      "faq": [
-        {
-          "question": "À qui s'adresse Axion-IA ?",
-          "reponse": "Aux dirigeants qui veulent comprendre ce que l'intelligence artificielle peut changer dans leur entreprise, partout en France."
-        },
-        {
-          "question": "Comment entrer en relation avec Axion-IA ?",
-          "reponse": "Par la page de contact du site, en décrivant en quelques mots votre activité et ce qui vous préoccupe."
-        }
-      ],
-      "liens": ["/fr/journee-ia", "/fr/audit", "/fr/contact"],
-      "angle": {
-        "profil": "PME",
-        "situation": "dirigeant qui veut savoir à qui il s'adresse",
-        "secteur": "conseil",
-        "processus": ["communication"],
-        "offre": "journeeIa"
-      }
-    },
-    "width": 1086,
-    "height": 1448
   }
 ]

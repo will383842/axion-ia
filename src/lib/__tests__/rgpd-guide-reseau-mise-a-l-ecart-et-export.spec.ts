@@ -44,6 +44,10 @@ vi.mock("@/lib/prisma", () => ({
         return {};
       },
     },
+    // Envois Zoho écrits à la main : neutralisés par l'empreinte, même sans fiche personne.
+    emailZohoEnvoye: { updateMany: async () => ({ count: 0 }) },
+    // `SELECT to_regclass(...)` : la table des envois Zoho existe.
+    $queryRaw: async () => [{ ok: true }],
     clientContactAdresse: { findMany: async () => [] },
     rencontreParticipant: { findMany: async () => [] },
   },

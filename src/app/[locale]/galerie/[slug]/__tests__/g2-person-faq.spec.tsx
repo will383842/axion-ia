@@ -239,3 +239,19 @@ describe("G2 — titre propre", () => {
     expect(h1).toBe("Tableau de bord IA pour PME");
   });
 });
+
+describe("Texte lu dans l'image", () => {
+  it("rend un h2 visible, sans <details>, quand le champ est rempli", async () => {
+    bd.findFirst.mockResolvedValue({ ...traduction(), embeddedText: "Gain : 42 %" });
+    const html = await rendreHtml();
+    expect(html).toMatch(/<h2[^>]*>Ce que dit l’image<\/h2>/);
+    expect(html).toContain("Gain : 42 %");
+    // Le bloc n'est pas un <details> replié (la FAQ, elle, en utilise).
+    expect(html).not.toMatch(/<details[^>]*>(?:(?!<\/details>)[\s\S])*Gain : 42 %/);
+  });
+
+  it("est absent quand le champ est vide", async () => {
+    const html = await rendreHtml();
+    expect(html).not.toContain("Ce que dit l’image");
+  });
+});
