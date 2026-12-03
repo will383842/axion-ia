@@ -19,7 +19,27 @@
 - ⚠️ **Le nom de l'événement Calendly doit contenir « apporteur »** : c'est ce qui l'exclut des
   e-mails « appel de découverte » et du CRM des ventes (`src/server/calendly/appel-apporteur.ts`).
 
-## 1. La chaîne, telle qu'elle est livrée
+## 0 bis. Formulaire court et page merci retirés (L5, PR 2744 ; suite 2026-12-03)
+
+> **Ce qui précède (§1 et suivants) décrit l'ancienne chaîne.** Depuis L5, les landings apporteur
+> n'ont plus de formulaire court : le bouton « Réserver un rendez-vous en visio » mène à
+> `/fr/appel/apporteur`. `/apporteur-affaires/merci` est supprimée et redirige en 301
+> (`legacy-redirects.ts`) ; `/facebook/merci` mène à `/fr/appel/apporteur` **en un seul saut**
+> (règle dédiée avant `/facebook/:rest*` dans `next.config.ts`).
+>
+> **Conversion Meta** : l'événement `Lead` du pixel ne part plus d'une page merci mais **au clic**
+> sur le bouton de réservation (`LienReservationApporteur`), avec un `eventID` UUID propre à la visite.
+> Ce `Lead` signifie **intention de réserver** (clic, **une seule fois par visite** : clé `sessionStorage`
+> `axion:lead-reservation-apporteur`), **pas une candidature** : ne pas le lire comme un candidat.
+> Il reste soumis au consentement : `MetaPixel` ne charge le pixel que sur les routes de
+> `tunnel-facebook-routes.ts`, après accord ; sans pixel, le clic ne fait rien. Aucune donnée
+> personnelle n'est envoyée. **Pas d'envoi serveur (API Conversions) pour ce `Lead`** : sans
+> formulaire, aucune fiche ne garde la réponse à la bannière, donc rien ne justifie un envoi sans
+> consentement tracé. Le `Schedule` serveur, lui, continue de partir à la confirmation de la
+> réservation quand elle est rattachée à une fiche (`schedule-apporteur.ts`, dédoublonné sur
+> `schedule:<id Calendly>`).
+
+## 1. La chaîne, telle qu'elle est livrée (historique, avant L5)
 
 | #   | Étape              | Où                                                                      | Ce qui se passe                                                                                                                                                                                   |
 | --- | ------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

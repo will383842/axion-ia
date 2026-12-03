@@ -17,6 +17,7 @@ vi.mock("next/image", () => ({
   ),
 }));
 vi.mock("@/lib/tracking", () => ({ trackFunnel: vi.fn() }));
+vi.mock("@/components/analytics/CookieConsent", () => ({ useAnalyticsConsent: () => "unknown" }));
 
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { COMMISSION_FORMATION_PAR_JOURNEE_EUR, JOURNEE_IA_TIER } from "@/content/pricing";
