@@ -160,23 +160,23 @@ export const FICHE_VILLEURBANNE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Selon l’Urssaf, Villeurbanne comptait au 31 décembre 2025 quelque 3 904 établissements employeurs privés, pour 61 728 salariés, dont 14 508 dans les seules activités scientifiques, techniques et de services administratifs (925 établissements). Le commerce en compte 607, l’enseignement, la santé et l’action sociale privés 415, la construction 414. L’information et la communication ne réunit que 242 établissements mais 6 823 salariés : des équipes plus étoffées que la moyenne de la commune. Au centre, le quartier des Gratte-ciel, élevé sous le maire Lazare Goujon dans l’entre-deux-guerres, et l’hôtel de ville, inscrit parmi les monuments historiques, rappellent un passé d’ambition ouvrière et bâtisseuse.",
+      "Villeurbanne totalise 3 904 établissements employeurs privés et 61 728 salariés, dont 14 508 dans les seules activités scientifiques et techniques (Urssaf, 31 décembre 2025). Le commerce arrive à 607 établissements, la part privée du bloc administration-enseignement-santé à 415, la construction à 414. Particularité utile : l’information et la communication n’y comptent que 242 établissements mais 6 823 salariés, signe de structures plus grandes que la moyenne locale.",
     ecosysteme:
-      "La Doua, au nord de la commune, héberge un parc scientifique et technologique où se trouvent une partie de Lyon 1 Université Claude Bernard et plusieurs organismes de recherche ; l’INSA Lyon, école publique d’ingénieurs, et CPE Lyon, école d’ingénieurs en chimie et en numérique, complètent le paysage. L’ancien site industriel ACI, entre La Doua et les Gratte-ciel, devient un quartier de logements avec un parc. Côté culture, le Théâtre national populaire, associé à Roger Planchon et à son Théâtre de la Cité, et l’Institut d’art contemporain, héritier du Nouveau Musée, animent la ville. Aucun lien ne nous unit à ces établissements.",
-    zone: "Dans la Métropole de Lyon, 58 communes et 1 436 354 habitants, Villeurbanne touche Lyon, Bron, Vaulx-en-Velin et Caluire-et-Cuire. Que l’entreprise soit près des Gratte-ciel ou dans une commune voisine, la Journée IA se déroule dans ses murs ; un premier échange gratuit fixe le jour retenu pour l’équipe.",
+      "Ville universitaire et d’ingénieurs, Villeurbanne se lit à travers trois établissements : Lyon 1 Université Claude Bernard, l’INSA Lyon, école publique d’ingénieurs et de recherche, et CPE Lyon, école d’ingénieurs en chimie et en sciences du numérique. Ils sont cités comme repères publics, jamais comme partenaires. Aucune entreprise n’est nommée ici, afin qu’on ne confonde pas l’écosystème local avec une liste de références clients. Ces trois établissements dessinent une commune tournée vers la recherche scientifique, l’ingénierie, la chimie et le numérique ; cela n’oriente pas le contenu d’une journée en entreprise, qui part toujours de vos propres dossiers, de vos propres outils et de la façon dont votre équipe travaille au quotidien.",
+    zone: "La commune fait partie de la Métropole de Lyon, 58 communes pour 1 436 354 habitants. Nous venons à Villeurbanne ou dans une autre commune de la Métropole, comme Bron, Caluire-et-Cuire ou Albigny-sur-Saône, sans bureau permanent dans l’agglomération. Il suffit de réserver un Diagnostic IA gratuit de 45 minutes, qui précise le lieu et le jour retenus pour votre équipe.",
   },
   faqLocale: [
     {
       q: "Le tissu villeurbannais est-il plutôt grand ou petit ?",
-      a: "Les chiffres de l’Urssaf au 31 décembre 2025 donnent 3 904 établissements pour 61 728 salariés. L’écart est net dans l’information et la communication : 242 établissements, 6 823 salariés. Entre grandes structures et petites équipes, la Journée IA part toujours de vos propres processus plutôt que d’un modèle de ville.",
+      a: "Les chiffres Urssaf (31 décembre 2025) donnent 3 904 établissements pour 61 728 salariés. Rapporté à l’établissement, l’écart est net dans l’information et la communication : 242 établissements, 6 823 salariés. Entre grandes structures et petites équipes, la Journée IA part toujours de vos propres processus plutôt que d’un modèle de ville.",
     },
     {
-      q: "La Journée IA est-elle limitée à Villeurbanne ?",
-      a: "Non. Villeurbanne est dans la Métropole de Lyon, qui compte 58 communes, dont Bron, Caluire-et-Cuire et Vaulx-en-Velin, et une entreprise de l’une d’elles peut réserver de la même façon. La date et l’adresse se décident pendant un échange gratuit ; le déroulé ne change pas d’une commune à l’autre.",
+      q: "Intervenez-vous seulement à Villeurbanne ?",
+      a: "Non. La commune est dans la Métropole de Lyon, qui compte 58 communes, dont Bron, Caluire-et-Cuire et Albigny-sur-Saône. Nous venons dans vos locaux, sans bureau sur place, et la date comme l’adresse se décident pendant le Diagnostic IA gratuit de 45 minutes. Le déroulé de la journée ne change pas d’une commune à l’autre.",
     },
     {
       q: "Quels établissements d’enseignement entourent Villeurbanne ?",
-      a: "Lyon 1 Université Claude Bernard, dont une partie se trouve au parc de La Doua, l’INSA Lyon et CPE Lyon : trois écoles et universités scientifiques, d’après leurs sites officiels. Nous n’avons aucun lien contractuel avec elles. Leurs formations et leurs recherches sont décrites sur leurs propres sites.",
+      a: "Lyon 1 Université Claude Bernard, l’INSA Lyon et CPE Lyon sont cités comme repères institutionnels de la métropole. Nous n’avons aucun lien contractuel avec eux. Ils situent le territoire scientifique et d’ingénieurs de Villeurbanne et de ses alentours, sans rapport avec le contenu de nos journées en entreprise.",
     },
   ],
 };

@@ -156,23 +156,23 @@ export const FICHE_CAEN: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Selon l’Urssaf, Caen comptait à la fin de 2025 quelque 3 790 établissements employeurs dans le privé, pour 38 462 salariés. Les activités scientifiques, techniques et de services administratifs arrivent en tête avec 791 établissements ; viennent ensuite le commerce (632), les autres services (561) et l’hébergement-restauration (507). Ce sont pourtant l’enseignement, la santé et l’action sociale privés qui emploient le plus : 11 335 salariés dans 463 établissements, loin devant le commerce (4 312). L’information et la communication regroupe 130 établissements, l’agroalimentaire 83. Sous la ville, d’anciennes carrières ont fourni la pierre claire des abbayes et du château ; on extrait encore de la pierre à Cintheaux, commune voisine, au sud.",
+      "Caen représente 3 790 employeurs du privé et 38 462 salariés, d’après l’Urssaf, à la fin de 2025. Le pôle scientifique, technique et administratif ouvre le classement avec 791 établissements, devant le commerce (632), les autres services (561) et l’hébergement-restauration (507). L’enseignement et la santé au sens large, côté employeurs privés, emploient 11 335 salariés dans 463 établissements, bien plus que le commerce (4 312). L’information et la communication compte 130 établissements ; l’agroalimentaire, 83.",
     ecosysteme:
-      "Le savoir et la recherche pèsent à Caen. L’Université de Caen Normandie réunit unités de formation et de recherche, écoles et instituts ; l’ENSICAEN forme des ingénieurs ; le GANIL exploite des accélérateurs pour la physique nucléaire. Pour un dirigeant de la ville, ces trois adresses sont des voisins de quartier avant d’être des sigles : on y croise des étudiants, des chercheurs et des ingénieurs qui restent, pour beaucoup, dans le bassin caennais.",
-    zone: "Autour de Caen, la communauté urbaine Caen la Mer rassemble 281 165 habitants dans 48 communes, d’Authie à Thaon, de Ouistreham et Lion-sur-Mer, sur la côte, jusqu’à Bourguébus. Parmi elles figurent Hérouville-Saint-Clair, Mondeville, Colombelles, Ifs, Mouen et Giberville, communes limitrophes ou proches de Caen. Qu’on dirige un atelier à Ifs ou un cabinet en centre-ville, la Journée IA se prépare sur les dossiers de l’entreprise, sans déplacer personne : on convient d’abord d’une date lors d’un premier échange gratuit.",
+      "Trois repères publics se détachent à Caen. L’Université de Caen Normandie compte, selon son site, des unités de formation et de recherche, des écoles et des instituts. L’ENSICAEN est l’école nationale supérieure d’ingénieurs de Caen. Le GANIL est une installation de recherche en physique nucléaire dotée d’accélérateurs, dont le site internet cite des conférences à Caen. Aucun accord ne nous lie à eux ; leurs pages officielles, à la date de consultation, servent de seule source. Université, école d’ingénieurs et installation de recherche forment trois profils différents du savoir caennais ; aucun ne préjuge de la manière dont votre équipe travaille au quotidien.",
+    zone: "Caen la Mer rassemble 281 165 habitants dans 48 communes, d’Authie à Thaon, avec Colombelles, Fleury-sur-Orne, Le Castelet, Mouen et Saint-Aubin-d’Arquenay. Nous venons dans les locaux du client, dans Caen intra-muros comme à la périphérie, et ne tenons aucune adresse dans le Calvados. Le contenu ne change pas d’une commune à l’autre : il se règle sur vos propres dossiers pendant la préparation gratuite.",
   },
   faqLocale: [
     {
       q: "Le tissu caennais est-il plutôt tertiaire ?",
-      a: "Les chiffres de l’Urssaf le montrent : 791 établissements d’activités scientifiques, techniques et de services administratifs, 632 de commerce, contre 83 dans l’agroalimentaire. Cette dominante tertiaire ne décide pas du contenu. La journée part de vos tâches répétitives, puis aboutit à une liste de cas d’usage classés par priorité, propre à votre structure.",
+      a: "Les chiffres de l’Urssaf le confirment : 791 établissements d’activités scientifiques, techniques et services administratifs, 632 de commerce, contre 83 dans l’agroalimentaire. Cette dominante tertiaire ne dicte pas le contenu. Nous partons toujours de vos tâches répétitives, puis nous dressons avec vous une liste de cas d’usage classés par priorité.",
     },
     {
       q: "La journée a-t-elle lieu à Colombelles ou à Mouen ?",
-      a: "Oui, ces deux communes font partie des quarante-huit de Caen la Mer, au même titre que Caen ou Ouistreham. Le contenu ne change pas d’une commune à l’autre : il se règle sur vos propres dossiers. Le premier échange, gratuit, sert à choisir la date et le lieu de la journée.",
+      a: "Oui : Caen la Mer compte 48 communes, d’Authie à Thaon, et nous les couvrons toutes. Nous ne possédons aucune adresse normande : l’équipe vient dans vos murs. Un échange gratuit de 45 minutes fixe le lieu et la date, avant toute décision de réserver.",
     },
     {
       q: "Que faut-il savoir des repères publics caennais ?",
-      a: "Ce sont l’Université de Caen Normandie, l’ENSICAEN, école d’ingénieurs, et le GANIL, installation de recherche en physique nucléaire. Leurs sites officiels détaillent formations et travaux ; aucun lien ne nous unit à eux, nous les citons comme repères du territoire.",
+      a: "Il s’agit de l’Université de Caen Normandie, de l’ENSICAEN et du GANIL, installation de recherche en physique nucléaire. Nous les citons sans partenariat ni recommandation : ils situent le pôle universitaire et de recherche caennais, sans rapport avec le contenu de nos journées en entreprise.",
     },
   ],
 };

@@ -37,7 +37,7 @@ describe("getNearbyVilles — option indexeesSeulement", () => {
 });
 
 describe("villesPrincipalesIndexees — pages région", () => {
-  it("Île-de-France : les 12 premières des 14 villes indexées, plus peuplées d'abord", () => {
+  it("Île-de-France : exactement les 10 villes indexées, plus peuplées d'abord", () => {
     const idf = VILLES_CORE.filter((v) => v.region === "ile-de-france");
     const liste = villesPrincipalesIndexees(idf, 12).map((v) => v.slug);
     expect(liste).toEqual([
@@ -46,13 +46,11 @@ describe("villesPrincipalesIndexees — pages région", () => {
       "boulogne-billancourt",
       "montreuil",
       "argenteuil",
-      "nanterre",
-      "vitry-sur-seine",
       "asnieres-sur-seine",
-      "creteil",
       "colombes",
       "aubervilliers",
       "aulnay-sous-bois",
+      "courbevoie",
     ]);
   });
 

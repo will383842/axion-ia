@@ -153,10 +153,10 @@ export const FICHE_NICE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Nice aligne 13 953 établissements employeurs privés et 111 608 salariés au 31 décembre 2025 (Urssaf). Les activités scientifiques, techniques et administratives (2 924 établissements) talonnent le commerce (2 695), mais c’est le commerce qui emploie le plus de salariés des deux : 19 178 contre 18 789. L’hébergement-restauration compte 14 840 salariés dans 1 782 établissements ; la construction, quatrième secteur chiffré, 1 449 établissements et 7 441 salariés. L’information et la communication, 363 établissements ; l’agroalimentaire, 225. En février, le Carnaval pose ses chars fleuris dans le centre.",
+      "Nice aligne 13 953 établissements employeurs privés et 111 608 salariés au 31 décembre 2025 (Urssaf). Les activités scientifiques, techniques et administratives (2 924 établissements) talonnent le commerce (2 695), mais c’est le commerce qui emploie le plus de salariés des deux : 19 178 contre 18 789. L’hébergement-restauration compte 14 840 salariés dans 1 782 établissements ; la construction, quatrième secteur chiffré, 1 449 établissements et 7 441 salariés. L’information et la communication, 363 établissements ; l’agroalimentaire, 225.",
     ecosysteme:
-      "Trois repères publics situent Nice. L’Université Côte d’Azur, qui se présente comme une université intensive en recherche, aux formations d’excellence dans les secteurs innovants, implantée à Nice, Sophia-Antipolis, Cannes, Grasse et Menton. La CCI Nice Côte d’Azur, dont le site annonce conseil, aide à la création d’entreprise, cession et reprise. L’aéroport Nice Côte d’Azur, pour le suivi des vols. La métropole prépare, à Saint-André-de-la-Roche, la reconversion d’une partie d’une carrière en zone d’activités, ses zones existantes pouvant très peu s’étendre ; une étude de la CCI mesure aussi le poids de l’économie bleue. Aucun n’est partenaire, aucune entreprise n’est citée.",
-    zone: "La Métropole Nice Côte d’Azur rassemble 51 communes et 568 596 habitants, de Villefranche-sur-Mer, Cagnes-sur-Mer et Saint-Laurent-du-Var à Saint-Martin-Vésubie, Valdeblore et Saint-Étienne-de-Tinée, en passant par Vence, Èze, Carros et La Trinité. À Carros comme à La Trinité, la journée se déroule chez le client, à l’adresse et à la date que fixe le Diagnostic IA, gratuit. L’audit prend de 2 à 4 h, la formation 4 h, pour 15 personnes au plus.",
+      "Trois repères publics situent Nice. L’Université Côte d’Azur, qui se présente comme une université intensive en recherche, aux formations d’excellence dans les secteurs innovants, implantée à Nice, Sophia-Antipolis, Cannes, Grasse et Menton. La CCI Nice Côte d’Azur, dont le site annonce conseil, aide à la création d’entreprise, cession et reprise. L’aéroport Nice Côte d’Azur, pour le suivi des vols. Aucun n’est partenaire, aucune entreprise n’est citée. Ces trois repères relèvent de domaines distincts : enseignement supérieur et recherche, accompagnement des entreprises, transport aérien. Aucun ne dit quoi que ce soit de votre manière de travailler.",
+    zone: "La Métropole Nice Côte d’Azur rassemble 51 communes et 568 596 habitants, de Villefranche-sur-Mer, Cagnes-sur-Mer et Saint-Laurent-du-Var à Saint-Martin-Vésubie, Valdeblore et Saint-Étienne-de-Tinée, en passant par Vence, Èze, Carros et La Trinité. La journée se tient dans vos locaux, sans bureau niçois ; le Diagnostic IA gratuit de 45 minutes fixe l’adresse et la date. L’audit prend de 2 à 4 h, la formation 4 h, pour 15 personnes au plus.",
   },
   faqLocale: [
     {
@@ -165,11 +165,11 @@ export const FICHE_NICE: FicheLocale = {
     },
     {
       q: "La journée peut-elle se tenir à Cagnes-sur-Mer, à Vence ou dans la vallée de la Vésubie ?",
-      a: "Oui, les 51 communes de la métropole sont concernées, de Cagnes-sur-Mer et Vence à Saint-Martin-Vésubie, Roquebillière ou Utelle. Tout se passe dans vos locaux. Le Diagnostic IA offert arrête la date, l’adresse et le nombre de participants ; la formation de l’après-midi accueille jusqu’à 15 personnes.",
+      a: "Oui, les 51 communes de la métropole sont concernées, de Cagnes-sur-Mer et Vence à Saint-Martin-Vésubie, Roquebillière ou Utelle. Nous n’avons pas de bureau à Nice : tout se passe dans vos locaux. Le Diagnostic IA offert de 45 minutes arrête la date, l’adresse et le nombre de participants ; la formation de l’après-midi accueille jusqu’à 15 personnes.",
     },
     {
       q: "Quelles institutions niçoises citez-vous, et pourquoi ?",
-      a: "L’Université Côte d’Azur, la CCI Nice Côte d’Azur et l’aéroport, rien d’autre. Chacune renvoie à son site officiel, en bas de page. Elles servent à situer le territoire, pas à faire croire à une collaboration : nous n’avons aucun accord avec elles et ne nommons aucune entreprise, même quand une marque est connue de tous.",
+      a: "L’Université Côte d’Azur, la CCI Nice Côte d’Azur et l’aéroport, rien d’autre. Elles servent à situer le territoire, pas à faire croire à une collaboration : nous n’avons aucun accord avec elles et ne nommons aucune entreprise, même quand une marque est connue de tous.",
     },
   ],
 };

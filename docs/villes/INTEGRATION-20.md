@@ -57,30 +57,52 @@ et FAQ de localisation réécrites ; il reste à varier leurs phrases de chiffre
 
 `src/generated/indexable-villes.ts` régénéré (49 villes indexées : 68 pages locales = hub + 18 régions + 49).
 
-## Suite (2026-12-03, `villes/integration-20-suite`)
+## Suite (2026-12-03, `villes/integration-20-suite`), état après la relecture de la PR 2818
 
-Prose et FAQ de 28 fiches enrichies (repères locaux, zones d'activité, projets de l'agglomération, tirés des
-documents `identite`, `enrichissement` et de recherches datées), textes « méta » retirés (relecture 2799) : toutes
-les fiches enregistrées dépassent 270 mots propres. **Neuf villes de plus sont indexées** : Cannes, Créteil,
-Montélimar, Nanterre, Poitiers, Roubaix, Saint-Chamond, Versailles, Vitry-sur-Seine (58 villes, 77 pages locales).
-Leurs fiches galerie portent le lien `/fr/implantations/<région>/<ville>`.
+Règle appliquée : **un fait local n'entre dans une fiche que s'il vient d'un champ chiffré (Urssaf, geo.api.gouv.fr),
+d'une institution avec URL et date, ou d'un repère `identite` (URL et date dans le bloc et dans
+`docs/villes/identite/<slug>.md`)**. Tout le reste a été retiré, sans condition. Aucune source web n'a pu être lue en
+direct pendant cette reprise : rien n'a donc été ajouté.
 
-Restent en attente (`en-attente.ts`), pages en `noindex` :
+- Les quatorze fiches déjà indexées avant la PR qui avaient été réécrites avec des faits nouveaux sans source (Boulogne-Billancourt,
+  Caen, Colombes, Lille, Montreuil, Nice, Paris, Reims, Rennes, Rouen, Strasbourg, Tourcoing, Villeurbanne,
+  Argenteuil) retrouvent le texte de `main` (prose et FAQ), moins le texte « méta » (renvois au « bas de page »,
+  « relu avant publication », « sites officiels lus ») et deux voisines fausses (Villeurbanne, Paris).
+- **Quatre villes de plus sont indexées** : Cannes, Montélimar, Poitiers, Saint-Chamond (53 villes, 72 pages locales =
+  hub + 18 régions + 53). Leur fiche dépasse 250 mots propres avec les seuls champs sourcés.
+- **Restent en attente (`en-attente.ts`), pages en `noindex`** : Créteil, Nanterre, Roubaix, Versailles et
+  Vitry-sur-Seine (sous 250 mots propres une fois les faits sans source retirés : compléter par des faits sourcés,
+  jamais par du remplissage), Saint-Marcellin (aucune institution publique vérifiable) et Rueil-Malmaison (deux
+  institutions sur sources secondaires seulement).
+- Les fiches galerie ne portent le lien `/fr/implantations/<région>/<ville>` que pour les quatre villes indexées.
+- `src/generated/indexable-villes.ts` régénéré.
 
-- **Saint-Marcellin** : aucune institution publique vérifiable sur la liste blanche (3 exigées) ; la gare est la seule
-  candidate nette.
-- **Rueil-Malmaison** : deux institutions (Rueil-sur-Seine, écoquartier de l'Arsenal) ne reposent que sur des sources
-  secondaires (lesepl.fr, construction21.org) ; à remplacer par des pages officielles avant de l'enregistrer.
+### Faits retirés (non sourcés)
 
-## Reprise après le refus de relecture (PR 2818, 2026-12-03)
+Albert-Kahn, Murs à pêches, asperge, Braderie, Hub France IA, Carré de Soie, Thales, Europarc, Groues, Soubeyran,
+Inovel, Poulenc, viaduc, Chaumont, l'Union, Grésillons, Arc Sportif (premier refus) ; hôtel de ville de Tony Garnier,
+musées de Boulogne-Billancourt, Seine Ouest entreprise et emploi, stratégie IA de la Métropole du Grand Paris,
+classement de GPSO par la CCI, Carnaval de Nice, carrière de Saint-André-de-la-Roche, étude de la CCI sur
+l'économie bleue, Champs Libres, marché des Lices, Parlement de Bretagne, Vieille Bourse, EuraCreative/EuraMaterials
+(Lille), ACI, IAC, Gratte-ciel, TNP, cap numérique de Rouen, French Tech Normandie, Armada, gypse d'Orgemont, Insee
+sur Montélimar, campus d'HEC, brochure 2025 sur Bois-d'Arcy, marché Notre-Dame (Versailles), Satory, Ardoines, Fêtes du lilas,
+Stelytec, campus Manufacture, Territoire d'industrie de Saint-Marcellin, zones d'activités de Saint-Marcellin,
+Galicière, DREAL/Levées, CETI et sites Eura (Tourcoing, version PR), Seine-Arche, UPEC, EILCO, Prometée, Est Ensemble,
+« troisième ville de la métropole » (Roubaix), Cintheaux, plasturgie et cuir de Romans.
 
-Aucune source web exploitable n'a pu être lue en direct (sites officiels bloqués ; la recherche ne renvoie que des
-extraits, parfois une simple invitation). Règle appliquée : **doute = fait retiré**. Tous les faits locaux nouveaux
-sans source dans le bloc `identite` ou le document `docs/villes/identite/<slug>.md` ont été retirés des fiches
-(événements datés, zones d'activité, ZAC, quartiers, spécialités, entreprises nommées, nombres en lettres sans
-source). Les fiches ne gardent que : les champs chiffrés sourcés (Urssaf, geo.api.gouv.fr, Insee), les institutions
-et leurs URL, les listes de communes de l'intercommunalité, et les repères déjà présents dans `identite`.
-Corrigés : voisines fausses (Villeurbanne, Saint-Chamond), Sorbonne/Paris Cité présentées comme seules universités
-de Paris, contradiction Roubaix/Tourcoing, phrases de déroulé variées d'une ville à l'autre, texte « méta » retiré,
-fautes de français signalées, commentaires de `villes-indexees.ts` (77 pages) et du test de maillage (14 villes).
-Le rôle de Montélimar Agglomération ne cite plus « 15 zones d'activités ».
+### Tableau fait → source (faits locaux nouveaux conservés)
+
+| Fait                                                                                  | Fiche                                                                                                     | Source                                                             |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Effectifs, établissements, secteurs                                                   | toutes                                                                                                    | Urssaf (URL des champs `url*`), consultée le 2026-12-02            |
+| Population, intercommunalité, liste des communes                                      | toutes                                                                                                    | geo.api.gouv.fr (URL des champs), consultée le 2026-12-02          |
+| Rôle de chaque institution citée                                                      | toutes                                                                                                    | URL et date du champ `institutions`                                |
+| Campus de Bastide Rouge (Université Côte d'Azur)                                      | Cannes                                                                                                    | https://univ-cotedazur.fr/visite-des-campus (champ `institutions`) |
+| Palais des Festivals, Suquet, marché Forville, îles de Lérins                         | Cannes                                                                                                    | bloc `identite` et `docs/villes/identite/cannes.md`                |
+| Parc Aliénor d'Aquitaine ; campus du Futuroscope                                      | Poitiers                                                                                                  | bloc `identite` ; champ `institutions`                             |
+| Nougat de Montélimar (IGP), château des Adhémar ; CCI Drôme, gare                     | Montélimar                                                                                                | bloc `identite` ; champ `institutions`                             |
+| Fabrique Sirvanton, Novaciéries, aqueduc du Gier ; Mines, Jean Monnet, Cité du design | Saint-Chamond                                                                                             | bloc `identite` ; champ `institutions`                             |
+| Repères d'identité des villes qui ont un bloc `identite`                              | Asnières, Aubervilliers, Aulnay, Avignon, Colombes, Courbevoie, Dunkerque, Romans, Rueil, Saint-Marcellin | bloc `identite` (URL et date) et `docs/villes/identite/<slug>.md`  |
+| Communes de la Métropole citées dans les zones                                        | toutes                                                                                                    | liste `epci.communes` (geo.api.gouv.fr)                            |
+
+Les commentaires de `villes-indexees.ts` (72 pages) et du test de maillage (14 villes d'Île-de-France) sont à jour.

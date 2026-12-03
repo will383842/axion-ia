@@ -186,10 +186,10 @@ export const FICHE_ROUEN: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Les relevés de l’Urssaf pour Rouen donnent 4 757 employeurs du privé et 53 105 salariés à la fin de 2025. Le commerce occupe la première place avec 972 établissements, devant le pôle scientifique et technique (902), l’hébergement-restauration (708) et les autres services (592). L’emploi raconte une autre histoire : les structures privées de santé, d’enseignement et d’administration, au nombre de 560 seulement, rassemblent 12 340 salariés, contre 7 070 pour le commerce. L’information et la communication réunit 120 établissements ; l’agroalimentaire, 84. Sur les quais de la Seine, l’Armada rassemble de grands voiliers.",
+      "Les relevés de l’Urssaf pour Rouen donnent 4 757 employeurs du privé et 53 105 salariés à la fin de 2025. Le commerce occupe la première place avec 972 établissements, devant le pôle scientifique et technique (902), l’hébergement-restauration (708) et les autres services (592). L’emploi raconte une autre histoire : les structures privées de santé, d’enseignement et d’administration, au nombre de 560 seulement, rassemblent 12 340 salariés, contre 7 070 pour le commerce. L’information et la communication réunit 120 établissements ; l’agroalimentaire, 84.",
     ecosysteme:
-      "Quatre établissements d’enseignement supérieur servent de repères : l’Université de Rouen Normandie, dont le site institutionnel détaille formation et recherche, l’INSA Rouen Normandie, école publique d’ingénieurs, NEOMA Business School, qui compte Rouen parmi ses sites, et l’ESIGELEC, école d’ingénieurs généralistes installée à Rouen et à Poitiers. Côté économie, la Métropole, Le Havre et Caen portent le label French Tech Normandie, et la Métropole a adopté un cap numérique voulu sobre et inclusif. Aucun partenariat, aucune recommandation : ce sont des repères publics.",
-    zone: "La Métropole Rouen Normandie regroupe 503 000 habitants dans 71 communes, d’Amfreville-la-Mi-Voie à Sotteville-lès-Rouen, avec Boos, Épinay-sur-Duclair, Houppeville, Le Mesnil-Esnard, Montmain, Roncherolles-sur-le-Vivier et Saint-Léger-du-Bourg-Denis. Bois-Guillaume, Oissel-sur-Seine, Mont-Saint-Aignan ou Canteleu sont de la partie. Qu’on soit en cœur de ville ou dans une commune plus rurale, la Journée IA s’organise chez le client ; le programme s’ajuste aux dossiers lors de la préparation.",
+      "Quatre établissements d’enseignement supérieur servent de repères : l’Université de Rouen Normandie, dont le site institutionnel détaille formation et recherche, l’INSA Rouen Normandie, école publique d’ingénieurs, NEOMA Business School, qui compte Rouen parmi ses sites, et l’ESIGELEC, école d’ingénieurs généralistes installée à Rouen et à Poitiers. Nous les lisons sur leurs sites officiels, sans partenariat et sans recommandation.",
+    zone: "La Métropole Rouen Normandie regroupe 503 000 habitants dans 71 communes, d’Amfreville-la-Mi-Voie à Sotteville-lès-Rouen, avec Boos, Épinay-sur-Duclair, Houppeville, Le Mesnil-Esnard, Montmain, Roncherolles-sur-le-Vivier et Saint-Léger-du-Bourg-Denis. L’équipe vient chez vous, sans local normand, en cœur de ville comme dans une commune plus rurale. Le même programme s’applique à toutes, ajusté à vos dossiers lors de la préparation.",
   },
   faqLocale: [
     {
@@ -198,11 +198,11 @@ export const FICHE_ROUEN: FicheLocale = {
     },
     {
       q: "Intervenez-vous à Boos ou à Sotteville-lès-Rouen ?",
-      a: "Oui, chacune des 71 communes de la Métropole Rouen Normandie est couverte, d’Amfreville-la-Mi-Voie à Sotteville-lès-Rouen. La journée se tient chez vous, dans la commune de votre choix parmi les 71 ; un échange gratuit décide de la date et de l’adresse, sans engagement ensuite.",
+      a: "Oui, chacune des 71 communes de la Métropole Rouen Normandie est couverte, d’Amfreville-la-Mi-Voie à Sotteville-lès-Rouen. Nous n’avons aucun local normand : nous nous rendons chez vous. Un échange gratuit de 45 minutes décide de la date et de l’adresse, sans engagement ni réservation obligatoire ensuite.",
     },
     {
       q: "Quelles écoles rouennaises sont citées ?",
-      a: "L’Université de Rouen Normandie, l’INSA Rouen Normandie, NEOMA Business School et l’ESIGELEC. Chaque description reprend leur site officiel, à la date de consultation, et n’implique aucun accord avec nous. Leurs liens se trouvent en bas de page, utiles si vous cherchez une formation diplômante plutôt qu’une journée de travail.",
+      a: "L’Université de Rouen Normandie, l’INSA Rouen Normandie, NEOMA Business School et l’ESIGELEC. Ils sont cités comme repères publics et n’impliquent aucun accord avec nous. Université, école d’ingénieurs publique, école de commerce et école d’ingénieurs généralistes : quatre profils différents, qui relèvent de la formation diplômante et non de nos journées de travail.",
     },
   ],
 };

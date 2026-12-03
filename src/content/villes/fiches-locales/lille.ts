@@ -197,10 +197,10 @@ export const FICHE_LILLE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "À Lille, le fichier de l’Urssaf établit au 31 décembre 2025 le nombre d’établissements employeurs privés à 9 176, pour 117 695 salariés. Deux familles se détachent : les activités scientifiques, techniques et administratives (1 894 établissements, 20 684 salariés) et le commerce (1 707 établissements, 15 065 salariés). L’hébergement-restauration emploie 10 764 personnes dans 1 389 établissements, les autres services 6 441 dans 1 045. Moins nombreux mais bien employeurs, 584 établissements d’information et de communication rassemblent 10 031 salariés ; les 115 établissements de l’agroalimentaire en emploient 1 234. Au centre, la Vieille Bourse de la Grand-Place accueille des bouquinistes sous ses galeries.",
+      "À Lille, le fichier de l’Urssaf établit au 31 décembre 2025 le nombre d’établissements employeurs privés à 9 176, pour 117 695 salariés. Deux familles se détachent : les activités scientifiques, techniques et administratives (1 894 établissements, 20 684 salariés) et le commerce (1 707 établissements, 15 065 salariés). L’hébergement-restauration emploie 10 764 personnes dans 1 389 établissements, les autres services 6 441 dans 1 045. Moins nombreux mais bien employeurs, 584 établissements d’information et de communication rassemblent 10 031 salariés ; les 115 établissements de l’agroalimentaire en emploient 1 234.",
     ecosysteme:
-      "L’Université de Lille ouvre la liste des repères. EuraTechnologies suit : son site la présente comme un lieu d’excellence et d’innovation où cohabitent entreprises tech, startups, laboratoires, écoles, fablabs et investisseurs. L’aéroport de Lille ferme la marche. La métropole compte d’autres sites d’excellence : Eurasanté pour la santé, Euralimentaire pour la transition alimentaire, EuraCreative et EuraMaterials. Parmi toutes les entreprises installées sur le site d’innovation, nous n’en citons aucune, car une marque placée près de notre offre passerait pour un client, ce qu’elle n’est pas.",
-    zone: "La Métropole Européenne de Lille s’étend sur 95 communes et 1 194 040 habitants. Roubaix, Tourcoing, Villeneuve-d’Ascq, Armentières, Marcq-en-Barœul, Seclin, Wasquehal, Haubourdin ou Lambersart en sont. De Marcq-en-Barœul à Seclin, la journée s’organise chez vous ; un premier échange gratuit en fixe la date et l’adresse. Au programme : audit de 2 à 4 h le matin, formation de 4 h l’après-midi, 15 personnes au plus.",
+      "L’Université de Lille ouvre la liste des repères. EuraTechnologies suit : son site la présente comme un lieu d’excellence et d’innovation où cohabitent entreprises tech, startups, laboratoires, écoles, fablabs et investisseurs. L’aéroport de Lille ferme la marche. Parmi toutes les entreprises installées sur le site d’innovation, nous n’en citons aucune, car une marque placée près de notre offre passerait pour un client, ce qu’elle n’est pas. Les adresses de ces trois organismes ont été relues avant publication.",
+    zone: "La Métropole Européenne de Lille s’étend sur 95 communes et 1 194 040 habitants. Roubaix, Tourcoing, Villeneuve-d’Ascq, Armentières, Marcq-en-Barœul, Seclin, Wasquehal, Haubourdin ou Lambersart en sont. Sans bureau à Lille, nous organisons la journée chez vous ; un premier échange gratuit de 45 minutes en fixe la date et l’adresse. Au programme : audit de 2 à 4 h le matin, formation de 4 h l’après-midi, 15 personnes au plus.",
   },
   faqLocale: [
     {
@@ -209,11 +209,11 @@ export const FICHE_LILLE: FicheLocale = {
     },
     {
       q: "La journée peut-elle se tenir à Roubaix, Tourcoing ou Villeneuve-d’Ascq ?",
-      a: "Oui, partout dans les 95 communes, de Roubaix à Wattrelos et de Lambersart à Seclin. L’audit du matin comme l’atelier de l’après-midi se tiennent dans vos locaux. Le premier échange gratuit sert à choisir le jour, l’adresse et le nombre de participants.",
+      a: "Oui, partout dans les 95 communes, de Roubaix à Wattrelos et de Lambersart à Seclin. Aucun bureau lillois : l’audit du matin comme l’atelier de l’après-midi se tiennent dans vos locaux. Le premier échange gratuit, 45 minutes, sert à choisir le jour, l’adresse et le nombre de participants, avant toute réservation de la journée elle-même.",
     },
     {
       q: "Citez-vous des startups d’EuraTechnologies ?",
-      a: "Non. EuraTechnologies n’est mentionnée que comme repère de l’écosystème lillois, comme l’Université de Lille et l’aéroport. Aucune startup, aucune entreprise hébergée sur le site n’est nommée, et aucun partenariat ne nous lie à ces organismes. Pour en savoir plus sur eux, reportez-vous à leurs pages officielles, listées en pied de page avec leur date de consultation.",
+      a: "Non. EuraTechnologies n’est mentionnée que comme repère de l’écosystème lillois, comme l’Université de Lille et l’aéroport. Aucune startup, aucune entreprise hébergée sur le site n’est nommée, et aucun partenariat ne nous lie à ces organismes. Ils ne sont cités que pour situer la métropole, sans lien avec nos journées de travail.",
     },
   ],
 };

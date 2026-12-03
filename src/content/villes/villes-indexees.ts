@@ -1,8 +1,8 @@
 // SOURCE UNIQUE de vérité : villes dont la page /fr/implantations/<région>/<ville>
 // est INDEXÉE par les moteurs (décision de la direction, 18/11/2026).
 //
-// Pages locales indexées au total : 77 = 1 hub France + 18 régions + 58 villes (dix-huit villes ajoutées le
-// 2026-12-03 : leur fiche passe la porte de qualité avec au moins 270 mots propres).
+// Pages locales indexées au total : 72 = 1 hub France + 18 régions + 53 villes (quatre villes ajoutées le
+// 2026-12-03 : leur fiche passe la porte de qualité avec au moins 250 mots propres).
 // Toutes les autres pages ville et toutes les pages service × ville
 // (`*/par-ville/<ville>`) restent EN LIGNE, en `noindex, follow`, hors sitemaps :
 // aucune suppression, aucun changement d'URL.
@@ -36,10 +36,6 @@ export const VILLES_INDEXEES_SLUGS: ReadonlyArray<string> = [
   "aulnay-sous-bois",
   "colombes",
   "courbevoie",
-  "nanterre",
-  "creteil",
-  "versailles",
-  "vitry-sur-seine",
   // Provence-Alpes-Côte d'Azur
   "marseille",
   "nice",
@@ -81,7 +77,6 @@ export const VILLES_INDEXEES_SLUGS: ReadonlyArray<string> = [
   "amiens",
   "dunkerque",
   "tourcoing",
-  "roubaix",
   // Bretagne
   "rennes",
   "brest",

@@ -216,10 +216,10 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Au 31 décembre 2025, l’Urssaf recensait à Asnières-sur-Seine 2 622 employeurs privés et 20 533 salariés. Les services scientifiques, techniques et administratifs sont loin devant : 698 établissements et 4 822 salariés, soit plus de deux fois le nombre d’établissements de la construction (267). Le commerce emploie 3 799 personnes dans 398 établissements, l’hébergement et la restauration 1 543 dans 231. Parmi les activités les plus fréquentes figurent le soutien aux bâtiments et le nettoyage, le conseil pour les affaires, la restauration rapide, le conseil en systèmes informatiques, la coiffure, la peinture et la vitrerie, ainsi que la boulangerie-pâtisserie et l’accueil de jeunes enfants.",
+      "Au 31 décembre 2025, l’Urssaf recensait à Asnières-sur-Seine 2 622 employeurs privés et 20 533 salariés. Les services scientifiques, techniques et administratifs sont loin devant : 698 établissements et 4 822 salariés, soit plus de deux fois le nombre d’établissements de la construction (267). Le commerce emploie 3 799 personnes dans 398 établissements, l’hébergement et la restauration 1 543 dans 231.",
     ecosysteme:
       "Dans sa brochure « Une ville pour entreprendre », la municipalité présente une zone d’activités tertiaires, le Quartier de Seine, et annonce des gares de la ligne 15 Ouest du Grand Paris Express. Sur la commune voisine, HAROPA PORT gère le port de Gennevilliers, plateforme multimodale. La brochure dit vouloir accueillir des entreprises de toutes tailles et préserver un tissu artisanal bien établi ; la CCI Paris Île-de-France accompagne la création et le développement des entreprises.",
-    zone: "Asnières-sur-Seine borde Bois-Colombes, Colombes, Gennevilliers, Clichy et Levallois-Perret, et compte parmi les 130 communes de la Métropole du Grand Paris, 7 142 540 habitants. Ses berges, du pont d’Asnières au pont de Clichy, accueillent un parcours impressionniste de six panneaux ; son château rocaille du XVIIIᵉ siècle se restaure campagne après campagne ; son cimetière des Chiens est inscrit au titre des sites. Audit le matin, quatre heures de formation l’après-midi pour 15 personnes au plus : tout se passe chez vous. Le Diagnostic IA, un échange gratuit, précède la réservation et sert à inventorier vos outils et vos tâches répétitives.",
+    zone: "Asnières-sur-Seine borde Bois-Colombes, Colombes, Gennevilliers, Clichy et Levallois-Perret, et compte parmi les 130 communes de la Métropole du Grand Paris, 7 142 540 habitants. Ses berges, du pont d’Asnières au pont de Clichy, accueillent un parcours impressionniste de six panneaux ; son château rocaille du XVIIIᵉ siècle se restaure campagne après campagne ; son cimetière des Chiens est inscrit au titre des sites. Tout se passe chez vous ; le Diagnostic IA, un échange gratuit, précède la réservation et sert à inventorier vos outils et vos tâches répétitives.",
   },
   faqLocale: [
     {
@@ -232,7 +232,7 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
     },
     {
       q: "Le port de Gennevilliers change-t-il quelque chose pour une entreprise d’Asnières-sur-Seine ?",
-      a: "Le port, géré par HAROPA PORT, est situé à Gennevilliers, et non sur la commune. Côté Asnières-sur-Seine, l’Urssaf compte 105 établissements de transports et 1 108 salariés, avec notamment des taxis et du transport routier de proximité. Que votre activité touche à la logistique ou aux services, nous partons de vos échanges avec clients et fournisseurs : devis, relances, suivi de livraisons.",
+      a: "Le port, géré par HAROPA PORT, est situé à Gennevilliers, et non sur la commune. Côté Asnières-sur-Seine, l’Urssaf compte 105 établissements de transports et 1 108 salariés. Que votre activité touche à la logistique ou aux services, nous partons de vos échanges avec clients et fournisseurs : devis, relances, suivi de livraisons.",
     },
   ],
   identite: {

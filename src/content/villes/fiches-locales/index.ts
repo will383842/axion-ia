@@ -1,4 +1,4 @@
-/** Fiches locales sourcées (lot 1 : dix villes ; lot 2 / S6-4 : sept villes de plus, puis dix autres ; lot 3 : six de plus ; lot 4 : neuf communes de plus ; lot 5 : neuf autres ; Saint-Marcellin et Rueil-Malmaison attendent dans `en-attente.ts`). Une ville sans fiche garde la page actuelle. */
+/** Fiches locales sourcées (lot 1 : dix villes ; lot 2 / S6-4 : sept villes de plus, puis dix autres ; lot 3 : six de plus ; lot 4 : neuf communes de plus ; lot 5 : quatre autres (Cannes, Montélimar, Poitiers, Saint-Chamond) ; sept fiches (Créteil, Nanterre, Roubaix, Rueil-Malmaison, Saint-Marcellin, Versailles, Vitry-sur-Seine) attendent dans `en-attente.ts`). Une ville sans fiche garde la page actuelle. */
 import type { FicheLocale } from "./types";
 import { FICHE_MARSEILLE } from "./marseille";
 import { FICHE_LYON } from "./lyon";
@@ -50,14 +50,9 @@ import { FICHE_DUNKERQUE } from "./dunkerque";
 import { FICHE_ROMANS_SUR_ISERE } from "./romans-sur-isere";
 import { FICHE_TOURCOING } from "./tourcoing";
 import { FICHE_CANNES } from "./cannes";
-import { FICHE_CRETEIL } from "./creteil";
 import { FICHE_MONTELIMAR } from "./montelimar";
-import { FICHE_NANTERRE } from "./nanterre";
 import { FICHE_POITIERS } from "./poitiers";
-import { FICHE_ROUBAIX } from "./roubaix";
 import { FICHE_SAINT_CHAMOND } from "./saint-chamond";
-import { FICHE_VERSAILLES } from "./versailles";
-import { FICHE_VITRY_SUR_SEINE } from "./vitry-sur-seine";
 
 export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   marseille: FICHE_MARSEILLE,
@@ -109,14 +104,9 @@ export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   "romans-sur-isere": FICHE_ROMANS_SUR_ISERE,
   tourcoing: FICHE_TOURCOING,
   cannes: FICHE_CANNES,
-  creteil: FICHE_CRETEIL,
   montelimar: FICHE_MONTELIMAR,
-  nanterre: FICHE_NANTERRE,
   poitiers: FICHE_POITIERS,
-  roubaix: FICHE_ROUBAIX,
   "saint-chamond": FICHE_SAINT_CHAMOND,
-  versailles: FICHE_VERSAILLES,
-  "vitry-sur-seine": FICHE_VITRY_SUR_SEINE,
 };
 
 export function ficheLocale(slug: string): FicheLocale | undefined {
