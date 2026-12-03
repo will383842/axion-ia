@@ -313,6 +313,7 @@ export async function lireOctetsPiece(apporteurId: string, pieceId: string) {
   const p = await prisma.pieceApporteur.findFirst({
     where: { id: pieceId, apporteurId },
     select: {
+      type: true,
       nomFichier: true,
       typeMime: true,
       purgeeAt: true,
@@ -321,6 +322,7 @@ export async function lireOctetsPiece(apporteurId: string, pieceId: string) {
   });
   if (!p || p.purgeeAt || !p.contenu) return null;
   return {
+    type: p.type,
     nomFichier: p.nomFichier,
     typeMime: p.typeMime,
     // Déchiffrée ici, seul point de lecture (aperçu console et antivirus à l'ouverture).
