@@ -16,7 +16,6 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
-import { retirerPhotoCollaborateur } from "@/server/equipe/photo-collaborateur";
 import { envoyerPhotoARefaire } from "@/features/apporteurs-reseau/envois";
 import {
   estMotifRefusPhoto,
@@ -124,7 +123,7 @@ export async function validerPhoto(id: unknown): Promise<ResultatAction> {
 export type IssueEnvoiPhoto = "envoye" | "non-envoye";
 
 /**
- * « Photo à refaire » : motif fermé, photo retirée (la fiche est gardée), e-mail à l'apporteur avec le motif.
+ * « Photo à refaire » : motif fermé, état posé (rien n'est supprimé : fiche, photo et original privé gardés), e-mail à l'apporteur avec le motif.
  * L'e-mail partant par `envois.ts`, il est journalisé (`EmailLog`) et apparaît dans l'historique de la fiche
  * apporteur. Un échec d'envoi ne défait pas la décision : il est rapporté à l'écran.
  */
@@ -138,15 +137,18 @@ export async function photoARefaire(
     return { ok: false, erreur: "Choisissez un motif dans la liste." };
   const apporteurId = p.m.apporteurReseauId as string;
 
-  const retiree = await retirerPhotoCollaborateur({ memberId: p.id, acteur: p.admin.userId });
-  if (!retiree.ok) return { ok: false, erreur: retiree.erreur };
+  if (p.m.status === "publie") {
+    return { ok: false, erreur: "Fiche publiée : dépubliez-la d'abord." };
+  }
 
+  // Aucune suppression : l'original privé et le consentement restent. Seul l'état change.
   const refuseLe = new Date();
-  await prisma.$transaction(async (tx) => {
-    await tx.teamMember.updateMany({
-      where: { id: p.id },
+  const ok = await prisma.$transaction(async (tx) => {
+    const r = await tx.teamMember.updateMany({
+      where: { id: p.id, photoUrl256: p.m.photoUrl256, erasureRequestedAt: null },
       data: { photoEtat: "a_refaire", photoRefusMotif: motif },
     });
+    if (r.count !== 1) return false;
     await tx.teamMemberEvent.create({
       data: {
         memberId: p.id,
@@ -155,7 +157,9 @@ export async function photoARefaire(
         details: { motif },
       },
     });
+    return true;
   });
+  if (!ok) return { ok: false, erreur: "La photo a changé entre-temps, rechargez la page." };
   revalider(p.m.slug);
 
   let courriel: IssueEnvoiPhoto = "non-envoye";

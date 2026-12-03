@@ -25,8 +25,8 @@ export const COPY_PHOTO = {
     preview: "Nous n'avons pas pu mettre cette photo sur votre page.",
     intro:
       "Nous avons relu la photo que vous avez remise pour votre page d'apporteur d'affaires. Nous ne pouvons pas la mettre en ligne telle quelle.",
-    raison: (m: string) => `Ce qu'il faut revoir : ${m}`,
-    gardee: "Votre page est gardée : seule la photo est à refaire. Nous avons supprimé l'ancienne.",
+    raison: (m: string) => `Ce que la photo doit respecter : ${m}`,
+    gardee: "Votre page est gardée : seule la photo est à refaire. L'ancienne n'est pas affichée.",
     refaire:
       "Vous pouvez en remettre une nouvelle depuis votre espace. Nous la relirons avant toute mise en ligne.",
   },

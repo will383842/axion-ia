@@ -160,6 +160,9 @@ export default async function AValiderPage({
 
               <section aria-label="Photo proposée" className="space-y-1">
                 <h3 className="font-semibold">Photo proposée</h3>
+                {m.photoEtat === "a_refaire" && m.photoKind === "reelle" && m.photoUrl256 ? (
+                  <p role="status">Photo refusée : l&apos;apporteur doit en remettre une.</p>
+                ) : null}
                 {m.photoKind === "reelle" && m.photoUrl256 ? (
                   // Aperçu par la route ADMIN (variante 256, jamais mise en cache) : la route publique répond 404
                   // tant que la fiche n'est pas publiée.

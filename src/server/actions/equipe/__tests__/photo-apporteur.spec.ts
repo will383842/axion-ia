@@ -129,12 +129,24 @@ describe("Photo à refaire", () => {
     expect(m.envoyer).not.toHaveBeenCalled();
   });
 
-  it("retire la photo, garde la fiche, journalise le motif et écrit à l'apporteur avec la phrase du motif", async () => {
+  it("ne supprime rien : l'original et l'accord photo sont gardés, une seule transaction pose l'état et l'événement", async () => {
     const r = await photoARefaire(ID, "sans_lunettes_de_soleil");
     expect(r).toEqual({ ok: true, courriel: "envoye" });
-    expect(m.retirer).toHaveBeenCalledWith({ memberId: ID, acteur: "admin-1" });
-    const data = m.tm.updateMany.mock.calls[0]![0].data;
-    expect(data).toEqual({ photoEtat: "a_refaire", photoRefusMotif: "sans_lunettes_de_soleil" });
+    expect(m.retirer).not.toHaveBeenCalled();
+    expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
+    const appel = m.tm.updateMany.mock.calls[0]![0];
+    expect(appel.where).toEqual({
+      id: ID,
+      photoUrl256: fiche().photoUrl256,
+      erasureRequestedAt: null,
+    });
+    expect(appel.data).toEqual({
+      photoEtat: "a_refaire",
+      photoRefusMotif: "sans_lunettes_de_soleil",
+    });
+    expect(appel.data).not.toHaveProperty("photoOriginalPath");
+    expect(appel.data).not.toHaveProperty("photoStoragePath");
+    expect(appel.data).not.toHaveProperty("photoConsentAt");
     const ev = m.ev.create.mock.calls[0]![0].data;
     expect(ev.action).toBe("photo_a_refaire");
     expect(ev.details).toEqual({ motif: "sans_lunettes_de_soleil" });
@@ -143,8 +155,24 @@ describe("Photo à refaire", () => {
     expect(envoi.destinataire).toBe("claire@exemple.test");
     expect(envoi.prenom).toBe("Claire");
     expect(envoi.motif).toContain("lunettes de soleil");
-    // aucune donnée personnelle dans le journal de la fiche
     expect(JSON.stringify(ev)).not.toContain("exemple.test");
+  });
+
+  it("refuse une fiche publiée : « Fiche publiée : dépubliez-la d'abord. »", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ status: "publie" }));
+    expect(await photoARefaire(ID, "nette")).toEqual({
+      ok: false,
+      erreur: "Fiche publiée : dépubliez-la d'abord.",
+    });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    expect(m.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("la photo a changé entre-temps : rien n'est posé, aucun événement, aucun e-mail", async () => {
+    m.tm.updateMany.mockResolvedValue({ count: 0 });
+    expect((await photoARefaire(ID, "nette")).ok).toBe(false);
+    expect(m.ev.create).not.toHaveBeenCalled();
+    expect(m.envoyer).not.toHaveBeenCalled();
   });
 
   it("le motif « autre » donne une phrase générique", async () => {
@@ -152,17 +180,10 @@ describe("Photo à refaire", () => {
     expect(m.envoyer.mock.calls[0]![0].motif).toBe("La photo ne convient pas pour la page.");
   });
 
-  it("e-mail non parti : la photo reste retirée et l'écran le dit", async () => {
+  it("e-mail non parti : l'état « à refaire » reste posé et l'écran le dit", async () => {
     m.envoyer.mockResolvedValue("indisponible");
     expect(await photoARefaire(ID, "de_face")).toEqual({ ok: true, courriel: "non-envoye" });
     m.envoyer.mockRejectedValue(new Error("file coupée"));
     expect(await photoARefaire(ID, "nette")).toEqual({ ok: true, courriel: "non-envoye" });
-  });
-
-  it("le retrait de la photo échoue : aucun motif posé, aucun e-mail", async () => {
-    m.retirer.mockResolvedValue({ ok: false, erreur: "La fiche a changé" });
-    expect((await photoARefaire(ID, "nette")).ok).toBe(false);
-    expect(m.tm.updateMany).not.toHaveBeenCalled();
-    expect(m.envoyer).not.toHaveBeenCalled();
   });
 });
