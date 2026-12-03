@@ -20,12 +20,19 @@ const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}
 type Asset = { id: string; sourceType: string; isActive: boolean; updatedAt: Date };
 type Ligne = { id: string; imageAssetId: string; retireeLe: Date | null };
 
+type RequeteAssets = {
+  id?: { in: string[] };
+  sourceType: string;
+  isActive: boolean;
+  updatedAt: { lt: Date };
+};
+
 function faux(assets: Asset[], lignes: Ligne[]) {
   const ecritures: string[] = [];
   const journal: Array<Record<string, unknown>> = [];
   const client = {
     imageAsset: {
-      findMany: async ({ where }: { where: Record<string, any> }) =>
+      findMany: async ({ where }: { where: RequeteAssets }) =>
         assets.filter((a) => {
           if (where.id?.in) return where.id.in.includes(a.id);
           return (
