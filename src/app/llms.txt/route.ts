@@ -52,7 +52,10 @@ import { sectionVideosLlms } from "@/server/videos/llms";
 // `force-static` : le build stub y figerait « aucune vidéo ». ISR 1 h, et la publication /
 // le retrait revalident la route (cf. `server/videos/apres-publication.ts`).
 export const runtime = "nodejs";
-export const revalidate = 3600;
+// 🔑 Rendu À LA DEMANDE (02/12/2026 : même défaut que `sitemap-blog.xml`). En ISR, la route est
+// prérendue au build avec `DATABASE_URL=stub.invalid` : la section Blog y est vide et le fichier
+// part dans l'image sans articles. Le cache est porté par `Cache-Control` (CDN), pas par Next.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const [videos, avisEnLigne, articlesBlog] = await Promise.all([
