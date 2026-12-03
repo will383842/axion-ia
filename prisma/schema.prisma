@@ -3798,6 +3798,7 @@ model ImageAsset {
   tags         ImageAssetTag[]
   usageLogs    ImageUsageLog[]
   downloadLogs ImageDownloadLog[]
+  epinglesSurPage EpingleSurPage[]
 
   @@index([isActive, categoryId, sortOrder])
   @@index([isActive, publishedAt])
@@ -20133,4 +20134,44 @@ model PriseEnChargeSociete {
   @@index([siren])
   @@index([reserveeJusquAt])
   @@map("prises_en_charge_societe")
+}
+
+// ─── Images d'épingle affichées sur les pages du site (plan-infographies-sur-pages, S-1) ───
+// Table ADDITIVE : aucune colonne existante modifiée ; l'ancien code (worker compris) l'ignore.
+// `type` est une chaîne, PAS une énumération : ajouter `story` (V4) ne demandera pas de migration.
+/// rgpd: technique — image d'infographie publiée sur une page du site ; la seule personne représentée est le fondateur (décision D3), jamais un client ni un tiers
+model EpingleSurPage {
+  id               String    @id @default(cuid())
+  visuelId         String    @map("visuel_id") @db.VarChar(64) // vis_…, id stable du Studio
+  index            Int       @default(0) // rang dans un carrousel
+  type             String    @default("epingle") @db.VarChar(20) // epingle | story | carrousel | video
+  chemin           String    @db.VarChar(300) // /fr/secteurs/btp
+  lienZernio       String?   @map("lien_zernio") @db.VarChar(1000)
+  imageAssetId     String    @map("image_asset_id") @db.Uuid
+  sha256           String    @db.Char(64)
+  texteAlt         String    @map("texte_alt") @db.VarChar(500)
+  legende          String    @db.VarChar(160)
+  texteInfographie String?   @map("texte_infographie") @db.Text
+  personne         String    @default("aucune") @db.VarChar(20)
+  ordre            Int       @default(0)
+  recueLe          DateTime  @default(now()) @map("recue_le") @db.Timestamptz(3)
+  majLe            DateTime  @updatedAt @map("maj_le") @db.Timestamptz(3)
+  retireeLe        DateTime? @map("retiree_le") @db.Timestamptz(3)
+
+  imageAsset ImageAsset @relation(fields: [imageAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([visuelId, index])
+  @@index([chemin, retireeLe])
+  @@index([imageAssetId])
+  @@map("epingles_sur_page")
+}
+
+// Nonces des envois signés du Studio (anti-rejeu). Purge au fil des réceptions (S-2), jamais par une tâche du worker.
+/// rgpd: technique — nonce anti-rejeu d'un envoi signé du Studio ; aucune donnée sur une personne
+model EpingleReception {
+  nonce   String   @id @db.VarChar(128)
+  recueLe DateTime @default(now()) @map("recue_le") @db.Timestamptz(3)
+
+  @@index([recueLe])
+  @@map("epingle_receptions")
 }
