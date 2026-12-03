@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
 import { SitesWebLandingPage } from "@/components/services/sites-web/SitesWebLandingPage";
 import { getSitesWeb } from "@/content/sites-web";
@@ -40,6 +41,8 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <SitesWebLandingPage slug={SLUG} locale={locale as Locale} />
+      {/* Infographies reçues pour cette page — sous la page, avant le glossaire lié. */}
+      <InfographiesDeLaPage chemin="/fr/sites-web-augmentes/chatbot-rag" locale={locale} />
       <TermesGlossaireLies locale={locale} termes={termesPourOffre("sites-web", SLUG)} />
     </>
   );
