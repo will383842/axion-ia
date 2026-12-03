@@ -53,6 +53,7 @@ function monde() {
     ogDescription: null,
     embedTitle: null,
     faq: null,
+    liens: null,
     updatedAt: AVANT,
   };
   const image = { id: "i1", keywordsPrimary: "ancien", keywordsSecondary: null, updatedAt: AVANT };
@@ -117,6 +118,7 @@ describe("appliquer", () => {
       throw new Error("Unknown field `faq`");
     };
     await expect(appliquer(m)).rejects.toThrow(/faq/);
+    expect(FICHE_AUDIT.liens.length).toBeGreaterThan(0);
   });
 
   it("rétablit les anciennes valeurs", async () => {
@@ -128,6 +130,7 @@ describe("appliquer", () => {
     expect(m.prisma.imageAssetTranslation.lignes[0]).toMatchObject({
       title: "Ancien titre",
       faq: null,
+      liens: null,
     });
     expect(m.prisma.imageAsset.lignes[0]!.keywordsPrimary).toBe("ancien");
   });
@@ -203,6 +206,79 @@ describe("données et refus", () => {
   });
 });
 
+describe("source « depot »", () => {
+  it("les 235 fiches versionnées passent les contrôles, faq et liens écrits", async () => {
+    const { preparer } = await charger("controler.mjs");
+    const fiches = JSON.parse(
+      readFileSync(
+        path.resolve(process.cwd(), "docs/image-bank/propositions-essai/fiches-validees.json"),
+        "utf8",
+      ),
+    );
+    const avertissements: string[] = [];
+    const retenues = preparer(fiches, [], (m: string) => avertissements.push(m));
+    expect(avertissements).toEqual([]);
+    expect(retenues).toHaveLength(235);
+  });
+
+  it("une fiche qui rate les contrôles est écartée, jamais corrigée", async () => {
+    const { preparer } = await charger("controler.mjs");
+    const bonne = {
+      slug: "a",
+      module: "audits",
+      villeSlug: null,
+      texteImage: "",
+      fiche: FICHE_AUDIT,
+    };
+    const fautive = { ...bonne, slug: "b", fiche: { ...FICHE_AUDIT, caption: "x </script>" } };
+    const avertissements: string[] = [];
+    const retenues = preparer([bonne, fautive], [], (m: string) => avertissements.push(m));
+    expect(retenues.map((r: { slug: string }) => r.slug)).toEqual(["a"]);
+    expect(avertissements.join("\n")).toMatch(/b : .*< ou >/);
+  });
+
+  it.each([
+    ["/fr/appel", "liens"],
+    ["/fr/appel/30-min", "liens"],
+    ["https://exemple.com/fr/contact", "liens"],
+    ["/en/contact", "liens"],
+    ["/fr/contact?x=1", "liens"],
+  ])("le conteneur refuse le lien %s avant toute écriture", async (lien, champ) => {
+    const { ecrire } = chargerCjs("appliquer.cjs");
+    const m = monde();
+    const fiches = [
+      { slug: "fiche", fiche: { ...FICHE_AUDIT, liens: [...FICHE_AUDIT.liens, lien] } },
+    ];
+    await expect(ecrire({ ...m, fiches, journal: () => {} })).rejects.toThrow(
+      new RegExp(`forme invalide : ${champ}`),
+    );
+    expect(m.prisma.imageAssetTranslation.lignes[0]!.title).toBe("Ancien titre");
+  });
+
+  it("le conteneur refuse une faq mal formée avant toute écriture", async () => {
+    const { ecrire } = chargerCjs("appliquer.cjs");
+    const m = monde();
+    const faq = [{ question: "Q ?", reponse: "R.", script: "x" }];
+    const fiches = [{ slug: "fiche", fiche: { ...FICHE_AUDIT, faq } }];
+    await expect(ecrire({ ...m, fiches, journal: () => {} })).rejects.toThrow(
+      /forme invalide : faq/,
+    );
+    expect(m.prisma.imageAssetTranslation.lignes[0]!.faq).toBeNull();
+  });
+
+  it("écrit faq et liens, et le retour arrière les remet", async () => {
+    const m = monde();
+    const { journal } = await appliquer(m);
+    const ligne = m.prisma.imageAssetTranslation.lignes[0]!;
+    expect(ligne.faq).toEqual(FICHE_AUDIT.faq);
+    expect(ligne.liens).toEqual(FICHE_AUDIT.liens);
+    const { retablir } = chargerCjs("retablir.cjs");
+    await retablir({ ...m, journal, jsonNul: null, noter: () => {} });
+    expect(ligne.faq).toBeNull();
+    expect(ligne.liens).toBeNull();
+  });
+});
+
 describe("verrous", () => {
   const lire = (chemin: string) => readFileSync(chemin, "utf8");
   const workflow = lire(path.resolve(process.cwd(), ".github/workflows/galerie-reecriture.yml"));
@@ -227,6 +303,22 @@ describe("verrous", () => {
       .map((f) => lire(path.join(DOSSIER_CHAINE, f)))
       .join("\n");
     expect(code).not.toMatch(/PrismaClient|prisma\./);
+  });
+
+  it("la source « depot » lit un chemin fixe du dépôt, jamais une saisie libre", () => {
+    const etape = sansCommentaires.slice(
+      sansCommentaires.indexOf("Fiches validées du dépôt, recontrôlées"),
+      sansCommentaires.indexOf("Accès au serveur et conteneur"),
+    );
+    expect(etape).toContain("if: inputs.source == 'depot'");
+    expect(etape).toContain("FICHIER=docs/image-bank/propositions-essai/fiches-validees.json");
+    expect(etape).toContain("controler.mjs");
+    // Seule la liste de slugs est saisie ; jamais de chemin ni de téléchargement.
+    expect(etape.replace("inputs.source == 'depot'", "")).not.toMatch(/inputs\.(?!slugs)/);
+    expect(etape).not.toMatch(/gh run download/);
+    // La confirmation exacte et la sauvegarde relue valent pour les deux sources.
+    expect(sansCommentaires).toContain('"APPLIQUER LES FICHES VALIDEES"');
+    expect(sansCommentaires).toContain("Sauvegarde complète sur le serveur, relue AVANT");
   });
 
   it("aucune suppression dans les scripts d'écriture", () => {

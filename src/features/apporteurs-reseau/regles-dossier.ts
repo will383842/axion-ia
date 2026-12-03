@@ -75,7 +75,8 @@ export function texteAcceptation(cle: string, version: string): string | undefin
 export const PIECES_POUR_SIGNER = ["identite", "rib"] as const;
 export const PIECES_FACULTATIVES = ["rc_pro"] as const;
 export const PIECES_VIGILANCE = ["vigilance", "immatriculation"] as const;
-export type TypePiece = "identite" | "rib" | "rc_pro" | "vigilance" | "immatriculation" | "autre";
+export type TypePiece =
+  "identite" | "rib" | "rc_pro" | "vigilance" | "immatriculation" | "autre" | "photo";
 
 export const LIBELLE_PIECE: Readonly<Record<TypePiece, string>> = {
   identite: "Pièce d'identité",
@@ -84,6 +85,7 @@ export const LIBELLE_PIECE: Readonly<Record<TypePiece, string>> = {
   vigilance: "Attestation URSSAF de vigilance",
   immatriculation: "Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE)",
   autre: "Autre pièce",
+  photo: "Photo",
 };
 
 export const AIDE_PIECE: Readonly<Record<TypePiece, string>> = {
@@ -94,6 +96,8 @@ export const AIDE_PIECE: Readonly<Record<TypePiece, string>> = {
   immatriculation:
     "Extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle (micro-entreprise).",
   autre: "Déposée par l'équipe, jamais demandée à l'apporteur.",
+  photo:
+    "Photo de la personne, pour la console seulement : jamais demandée ni montrée à l'apporteur.",
 };
 
 export const MOTIFS_A_RETRANSMETTRE = [

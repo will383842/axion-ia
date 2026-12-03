@@ -662,6 +662,41 @@ enum SubmissionReplyStatus {
   @@map("submission_reply_status")
 }
 
+/// E-mail écrit À LA MAIN dans la boîte Zoho Mail (dossier « Envoyés ») à une personne connue du
+/// site (2026-12). Une ligne par (message Zoho, destinataire connu). Relevé par le worker
+/// (`features/admin-emails/zoho-envoyes/passage.ts`), lu par l'historique des fiches.
+/// N'est JAMAIS lu par les plafonds, relances, statistiques ni la santé d'envoi : c'est la
+/// raison d'être de cette table à part (ne pas fusionner dans `EmailLog`).
+/// rgpd: dossier-client
+model EmailZohoEnvoye {
+  id                String    @id @default(uuid()) @db.Uuid
+  /// Identifiant du message DANS Zoho — clé d'idempotence, avec `destinataireHash`.
+  zohoMessageId     String    @map("zoho_message_id") @db.VarChar(64)
+  zohoFolderId      String?   @map("zoho_folder_id") @db.VarChar(64)
+  zohoAccountId     String?   @map("zoho_account_id") @db.VarChar(64)
+  /// `hashEmailForLookup` du destinataire. Jamais l'adresse en clair.
+  destinataireHash  String    @map("destinataire_hash") @db.VarChar(64)
+  /// `to` ou `cc` (la liste Zoho ne donne pas les copies cachées).
+  champ             String    @default("to") @db.VarChar(4)
+  /// Adresse d'Axion qui a envoyé (contact@ ou un alias) — boîte de l'entreprise.
+  expediteur        String    @db.VarChar(320)
+  /// Heure d'envoi donnée par Zoho.
+  envoyeLe          DateTime  @map("envoye_le") @db.Timestamptz(3)
+  /// Objet, ≤ 500 caractères (`objetEnregistre`).
+  objet             String    @db.VarChar(500)
+  /// Extrait du résumé Zoho (≤ 300 caractères, `extraitCourt`), chiffré par `encryptPii`.
+  extraitChiffre    String?   @map("extrait_chiffre") @db.Text
+  /// En-tête `Message-ID`, s'il a été lu.
+  internetMessageId String?   @map("internet_message_id") @db.VarChar(500)
+  /// Effacement RGPD : la ligne est NEUTRALISÉE (objet et extrait vidés), jamais supprimée.
+  effaceLe          DateTime? @map("efface_le") @db.Timestamptz(3)
+  creeLe            DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([zohoMessageId, destinataireHash], map: "emails_zoho_envoyes_message_destinataire_key")
+  @@index([destinataireHash, envoyeLe(sort: Desc)], map: "emails_zoho_envoyes_destinataire_idx")
+  @@map("emails_zoho_envoyes")
+}
+
 // ============================================================
 // 1c. submission_inbound_replies (2026-09-27, décision Will)
 // ============================================================
@@ -16952,6 +16987,8 @@ enum TypePieceApporteur {
   immatriculation
   /// Pièce libre déposée par l'admin depuis la console (libellé obligatoire, jamais visible de l'apporteur).
   autre
+  /// Photo de l'apporteur (usage interne console, jamais publique) : n'est PAS une pièce du dossier.
+  photo
 
   @@map("type_piece_apporteur")
 }

@@ -608,3 +608,16 @@ export async function lireHistoriqueEmailsApporteurDetail(
   const { emails, tronque } = await lireEmailsAdressesA(adresses, LIMITE_EMAILS_FICHE);
   return { emails, tronque, adresses };
 }
+
+/**
+ * La photo courante de l'apporteur (dernière version non remplacée, fichier non effacé), pour
+ * la vignette de la fiche. Usage console seulement : l'appelant a déjà vérifié le droit de voir les
+ * données personnelles. Renvoie l'identifiant de la pièce, servie par la route protégée des pièces.
+ */
+export async function lirePhotoCourante(apporteurId: string): Promise<{ id: string } | null> {
+  return prisma.pieceApporteur.findFirst({
+    where: { apporteurId, type: "photo", remplaceeAt: null, purgeeAt: null },
+    orderBy: { deposeeAt: "desc" },
+    select: { id: true },
+  });
+}
