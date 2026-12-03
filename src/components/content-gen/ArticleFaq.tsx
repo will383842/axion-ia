@@ -27,6 +27,8 @@ interface ArticleFaqProps {
   readonly titre?: string;
   /** V2 : pose `id="q-N"` sur chaque question (N = rang parmi les questions rendues). */
   readonly ancres?: boolean;
+  /** La page émet déjà UN SEUL `FAQPage` (corps + questions restantes) : pas de second ici. */
+  readonly sansJsonLd?: boolean;
   /** V2 : insère un encart après la question de rang `apres` (1 = après la première). */
   readonly inserer?: { readonly apres: number; readonly contenu: ReactNode };
 }
@@ -60,6 +62,13 @@ export function questionsRendues(
   return preparer(items).map((p) => p.question);
 }
 
+/** Questions rendues, avec réponse en texte brut : la matière d'un `FAQPage` émis par la page. */
+export function itemsPourJsonLd(
+  items: ReadonlyArray<ArticleFaqItem> | null | undefined,
+): ArticleFaqItem[] {
+  return preparer(items).map((p) => ({ question: p.question, answer: p.answerText }));
+}
+
 /**
  * Brique partagée — FAQ d'article (Étape 1/3 chantier templates 2026-06-21).
  *
@@ -84,6 +93,7 @@ export function ArticleFaq({
   titre,
   ancres = false,
   inserer,
+  sansJsonLd = false,
 }: ArticleFaqProps) {
   if (!items || items.length === 0) return null;
   const isFr = locale === "fr";
@@ -123,7 +133,7 @@ export function ArticleFaq({
             {inserer && inserer.apres === i + 1 ? inserer.contenu : null}
           </Fragment>
         ))}
-        <JsonLd data={faqJsonLd} />
+        {sansJsonLd ? null : <JsonLd data={faqJsonLd} />}
       </section>
     );
   }
@@ -168,7 +178,7 @@ export function ArticleFaq({
           ))}
         </div>
       </Container>
-      <JsonLd data={faqJsonLd} />
+      {sansJsonLd ? null : <JsonLd data={faqJsonLd} />}
     </Section>
   );
 }
