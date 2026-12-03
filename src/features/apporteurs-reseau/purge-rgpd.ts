@@ -131,7 +131,9 @@ async function purgerUnApporteur(
     const elements: string[] = [];
 
     const pieces = await tx.pieceApporteur.findMany({
-      where: { apporteurId, type: { in: ["identite", "rib"] } },
+      // Toutes les pièces du dossier (identité, RIB, Kbis, RC pro, vigilance, et « autre » à venir) :
+      // les trois durées validées s'appliquent à l'ensemble des pièces gardées après vérification.
+      where: { apporteurId },
       select: { id: true, type: true },
     });
     if (pieces.length) {
@@ -148,6 +150,13 @@ async function purgerUnApporteur(
       if (octets.count > 0) {
         if (pieces.some((p) => p.type === "identite")) elements.push("pieces_identite");
         if (pieces.some((p) => p.type === "rib")) elements.push("rib");
+        if (pieces.some((p) => p.type === "immatriculation")) elements.push("pieces_kbis");
+        if (
+          pieces.some(
+            (p) => p.type !== "identite" && p.type !== "rib" && p.type !== "immatriculation",
+          )
+        )
+          elements.push("pieces_autres");
       }
     }
 

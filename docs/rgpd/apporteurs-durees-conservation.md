@@ -5,8 +5,8 @@
 
 ## Ce qui est purgé, et ce qui ne l'est jamais
 
-On ne purge **jamais une personne** : la fiche, les présentations, les commissions restent. On efface seulement les octets des
-pièces d'identité et des RIB, et les IBAN chiffrés (fiche → vide ; historique et demandes → marqueur « purge », avec l'empreinte et les
+On ne purge **jamais une personne** : la fiche, les présentations, les commissions restent. On efface seulement les octets de toutes
+les pièces du dossier (identité, RIB, Kbis, autres : la purge à durée est le seul effacement, éteinte par défaut), et les IBAN chiffrés (fiche → vide ; historique et demandes → marqueur « purge », avec l'empreinte et les
 quatre derniers caractères gardés comme preuve du compte payé).
 
 | Donnée                                                                                                                                             | Durée                                                                                                                                                                                                                      | Constante                   | Fondement proposé                              |

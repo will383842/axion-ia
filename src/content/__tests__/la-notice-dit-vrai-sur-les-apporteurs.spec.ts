@@ -22,6 +22,11 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import {
+  DUREE_CONTRAT_TERMINE_ANS,
+  DUREE_INACTIF_MOIS,
+  DUREE_REFUSE_MOIS,
+} from "@/features/apporteurs-reseau/purge-rgpd-regles";
 import { LEGAL_PAGES } from "../legal";
 import { FORMULAIRE } from "../recrutement/tunnel-facebook";
 import { VSL_CONSENT_TEXTE } from "@/lib/commercial-application/vsl-apporteur";
@@ -64,6 +69,25 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     expect(EN()).not.toMatch(/automatic deletion/i);
     expect(EN()).not.toMatch(/24 months/);
     expect(EN()).toMatch(/it is not deleted automatically/);
+  });
+
+  it("🔴 les pièces gardées après vérification et leurs trois durées sont dites, couplées aux constantes de la purge", () => {
+    // Décision du 03/12/2026 : identité, Kbis, RIB et autres pièces sont gardées après vérification.
+    expect(DUREE_CONTRAT_TERMINE_ANS).toBe(5);
+    expect(DUREE_REFUSE_MOIS).toBe(6);
+    expect(DUREE_INACTIF_MOIS).toBe(24);
+    expect(FR()).toMatch(/Pièces justificatives/);
+    expect(FR()).toMatch(/conservées chiffrées après leur vérification/);
+    expect(FR()).toMatch(/Kbis/);
+    expect(FR()).toMatch(/cinq ans après la fin du contrat ou le dernier virement/);
+    expect(FR()).toMatch(/six mois après un refus/);
+    expect(FR()).toMatch(/vingt-quatre mois après la dernière activité d'un dossier jamais signé/);
+    expect(EN()).toMatch(/Supporting documents/);
+    expect(EN()).toMatch(/kept encrypted after they have been checked/);
+    expect(EN()).toMatch(/five years after the contract ends or the last payment/);
+    expect(EN()).toMatch(/six months after your application is refused/);
+    expect(EN()).toMatch(/twenty-four months after the last activity/);
+    expect(FR()).not.toMatch(/supprimées? dès/i);
   });
 
   it("🔴 les cases de consentement ne promettent plus de durée de suppression", () => {
