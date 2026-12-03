@@ -8,6 +8,7 @@
 import { useState } from "react";
 
 import { DeposerPieceAdmin } from "./DeposerPieceAdmin";
+import { PhotoAgrandissable } from "./PhotoAgrandissable";
 
 const TAILLE = 96;
 
@@ -34,15 +35,11 @@ export function PhotoApporteur({
   return (
     <div className="flex flex-col items-start gap-[var(--space-admin-2)]">
       {lienPhoto ? (
-        // eslint-disable-next-line @next/next/no-img-element -- pièce protégée, no-store : pas d'optimiseur d'images
-        <img
+        <PhotoAgrandissable
           src={lienPhoto}
+          prenom={prenom}
           alt={`Photo de ${prenom} ${nom}`.trim()}
-          width={TAILLE}
-          height={TAILLE}
-          decoding="async"
-          className="rounded-full border border-[color:var(--color-admin-border)] object-cover"
-          style={{ width: TAILLE, height: TAILLE }}
+          taille={TAILLE}
         />
       ) : (
         <div
