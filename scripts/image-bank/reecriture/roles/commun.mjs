@@ -18,7 +18,11 @@ export const systemeCommun = () =>
 
 /** Ce qui est annoncé comme exemple ne décrit pas l'image. */
 export const EXEMPLE_ANNONCE =
-  "Un exemple annoncé comme tel (« Prenons l'exemple d'un… ») et le secteur d'exemple fixé par le pilote ne décrivent pas l'image : ne les jugez pas comme des affirmations sur ce qu'elle montre. Ils restent soumis à tous les interdits. Tout ce qui est dit montré par l'image se juge sévèrement. Signaler qu'un texte figure sur l'image, sans le citer, est fidèle.";
+  "Un exemple annoncé comme tel (« Prenons l'exemple d'un… ») et le secteur d'exemple fixé par le pilote ne décrivent pas l'image : ne les jugez pas comme des affirmations sur ce qu'elle montre. Ils restent soumis à tous les interdits. Tout ce qui est dit montré par l'image se juge sévèrement. Signaler qu'un texte figure sur l'image, sans le citer, est fidèle. Le citer est fidèle aussi s'il ne contient ni chiffre ni promesse.";
+
+/** Ce qui est voulu dans une fiche sans venir de l'image : pas un fait inventé. */
+export const HORS_IMAGE =
+  "Les faits autorisés de l'offre et un lien de ville fourni ne décrivent pas l'image : ne les jugez pas au critère 8. Au critère 14, la question d'ouverture, l'exemple annoncé et l'offre sont voulus : seule la partie qui décrit l'image se juge. Une affirmation qui n'est ni visible dans l'image ni dans les faits autorisés reste fautive.";
 
 export const NOTE_MARQUE = [
   "Image de MARQUE (logo ou icône) : angle « marque ». La fiche présente la marque et ce que montre le signe.",

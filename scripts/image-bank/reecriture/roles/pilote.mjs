@@ -104,6 +104,7 @@ export function validerRelecture(brut) {
   return {
     validee: brut.validee,
     raisons: Array.isArray(brut.raisons) ? brut.raisons.map(String) : [],
+    champs: Array.isArray(brut.champs) ? brut.champs.map(String) : [],
   };
 }
 
@@ -114,7 +115,7 @@ export function relire({ appel, fiche, page, image, compter }) {
     ...notesFiche(page),
     `Fiche proposée : ${donnees(fiche)}`,
     `Texte lu dans l'image : ${donnees(texteImageDe(page))}`,
-    'Format : {"validee":true,"raisons":[]}',
+    'Format : {"validee":true,"raisons":[],"champs":[]} (en cas de refus, "champs" nomme les champs fautifs).',
   ].join("\n\n");
   return appelerJson(
     appel,
