@@ -33,6 +33,9 @@ import {
 } from "@/server/image-bank/constants";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
+import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { escapeXml } from "@/lib/xml";
+import { entreesEpinglesSitemap, lireEpinglesPourSitemap } from "@/server/epingles/sitemap";
 
 const LANG = "fr" as const;
 const OTHER_LANG = "en" as const;
@@ -113,6 +116,40 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
   }
 }
 
+/** `image:loc` déjà portées par `sitemap-images-services.xml` (manifeste statique, `/illustrations/…`). */
+function imagesDuPlanDesServices(): Set<string> {
+  const loc = new Set<string>();
+  for (const page of PAGE_IMAGES_MANIFEST)
+    for (const i of page.images) loc.add(`${SITE_URL}${i.src}`);
+  return loc;
+}
+
+/**
+ * Lot S-4 — images d'épingle posées sur des pages (plan § 4.2). Un `<url>` par page, avec
+ * exactement les images qu'elle affiche. Vide tant que l'interrupteur est éteint.
+ */
+async function blocsEpingles(): Promise<string[]> {
+  const lignes = await lireEpinglesPourSitemap();
+  if (lignes.length === 0) return [];
+  const entrees = entreesEpinglesSitemap(lignes, { dejaDeclarees: imagesDuPlanDesServices() });
+  return entrees.map(
+    (e) => `  <url>
+    <loc>${escapeXml(`${SITE_URL}${e.chemin}`)}</loc>
+    <lastmod>${e.lastmod}</lastmod>
+${e.images
+  .map(
+    (i) => `    <image:image>
+      <image:loc>${escapeXml(i.loc)}</image:loc>
+      <image:title>${escapeXml(i.title)}</image:title>
+      <image:caption>${escapeXml(i.caption)}</image:caption>
+      <image:license>${escapeXml(i.license)}</image:license>
+    </image:image>`,
+  )
+  .join("\n")}
+  </url>`,
+  );
+}
+
 export async function GET(): Promise<Response> {
   const rows = await fetchPublishedImages();
 
@@ -183,6 +220,8 @@ export async function GET(): Promise<Response> {
   </url>`,
     );
   }
+
+  urlBlocks.push(...(await blocsEpingles()));
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset
