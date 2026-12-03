@@ -2,8 +2,8 @@
 //
 // `controles` dit QUI juge chaque critère : « script » (controles-fiche.ts,
 // unicite.ts), un agent, la page en ligne (après application), ou personne
-// (information). Une fiche n'est « validée » que si TOUS ses critères passent ;
-// un avis manquant compte comme un échec.
+// (information). `noterFiche` donne la note maximale ; la chaîne (chaine.mjs) valide
+// une fiche sans reproche BLOQUANT. Un avis manquant compte comme un échec bloquant.
 
 import type { Manquement } from "./controles-fiche";
 

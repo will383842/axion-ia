@@ -94,6 +94,8 @@ const contexte = (nom: string) => ({
   slug: `hub-${nom}`,
   module: (nom === "general" ? "graphique" : nom) as Module,
   villeSlug: null,
+  // Le hub n'est pas une fiche : la limite de 20 mots par phrase ne le vise pas.
+  phrasesLibres: true,
 });
 
 describe("textes du hub — contrôles de la PR-1", () => {

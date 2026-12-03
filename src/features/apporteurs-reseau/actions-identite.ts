@@ -13,6 +13,7 @@ import { auth } from "@/auth";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { corrigerNomApporteur } from "./correction-nom";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -40,7 +41,9 @@ export async function corrigerNomAction(input: {
     }
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-corriger-nom" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-corriger-nom" },
+    });
     return { ok: false, message: "La correction n'a pas pu être enregistrée. Réessayez." };
   }
 }

@@ -18,6 +18,7 @@ import { Link } from "@/i18n/navigation";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { ancrageFaq, relierGraphe } from "@/lib/seo/gabarits-articles-jsonld";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ArticleTOC } from "@/components/seo/ArticleTOC";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
@@ -174,6 +175,7 @@ export function MiseEnPageAnalyse({
         {corps?.apres ? <CorpsArticle html={corps.apres} blocs={null} /> : null}
         <ArticleExpertQuote quote={view.expertQuote} locale={loc} />
         <ArticleFaq
+          ancrage={ancrageFaq(p.jsonLd, p.pageUrl)}
           items={view.faqItems}
           sansJsonLd={p.faqJsonLdParLaPage === true}
           locale={loc}
@@ -227,6 +229,7 @@ export function MiseEnPageAnalyse({
           title={t("relatedTitle")}
           tone="sand"
           emitJsonLd
+          jsonLdId={`${p.pageUrl}#a-lire-aussi`}
         />
         <ArticlePrevNext
           prev={p.precedentSuivant.prev}
@@ -237,7 +240,13 @@ export function MiseEnPageAnalyse({
         <CtaFin gabarit={p.gabarit} />
       </div>
 
-      {p.jsonLd.map((noeud, i) => (
+      {relierGraphe(p.jsonLd, {
+        pageUrl: p.pageUrl,
+        locale: loc,
+        nom: view.title,
+        filAriane: p.filAriane,
+        photoAffichee: view.featuredImage,
+      }).map((noeud, i) => (
         <JsonLd key={i} data={noeud as never} />
       ))}
     </div>

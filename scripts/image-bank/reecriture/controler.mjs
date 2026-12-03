@@ -1,9 +1,12 @@
 // G9-11 : dernier contrôle, sur le runner, du fichier à appliquer (0 $, sans base).
-// Les règles et l'unicité sont rejouées ; un seul manquement arrête tout.
+// Les règles et l'unicité sont rejouées ; une fiche fautive est écartée, seule.
 //   tsx scripts/image-bank/reecriture/controler.mjs --fiches f.json --sortie a-appliquer.json
 //     [--slugs a,b,c]
 
-import { controlerFiche } from "../../../src/server/image-bank/reecriture/controles-fiche.ts";
+import {
+  controlerFiche,
+  estBloquant,
+} from "../../../src/server/image-bank/reecriture/controles-fiche.ts";
 import { controlerUnicite } from "../../../src/server/image-bank/reecriture/unicite.ts";
 
 import { ecrireJson, estLance, lireArguments, lireJson, liste } from "./commun.mjs";
@@ -14,32 +17,50 @@ export const chevrons = (fiche) =>
     .filter(([, valeur]) => /[<>]/.test(JSON.stringify(valeur)))
     .map(([champ]) => ({ critere: 14, champ, message: "caractère < ou > interdit" }));
 
-export function preparer(validees, slugs = []) {
+/**
+ * Les seules fiches publiables. Une fiche écartée (défaut bloquant) n'en retient
+ * aucune autre : elle est annoncée, les suivantes sont publiées sans elle.
+ */
+export function preparer(validees, slugs = [], avertir = console.warn) {
   if (!Array.isArray(validees) || validees.length === 0) {
     throw new Error("Aucune fiche validée à appliquer");
   }
-  const toutes = validees.map((v) => ({ ...v.fiche, slug: v.slug }));
   if (new Set(validees.map((v) => v.slug)).size !== validees.length) {
     throw new Error("Slug présent deux fois dans le fichier");
   }
+  const retenues = [];
   const refus = [];
-  validees.forEach((v, i) => {
+  for (const v of validees) {
     const manquements = [
       ...chevrons(v.fiche),
-      ...controlerFiche(v.fiche, { slug: v.slug, module: v.module, villeSlug: v.villeSlug }),
-      // Même ordre que la chaîne : chaque fiche contre celles qui la précèdent.
-      ...controlerUnicite(toutes[i], toutes.slice(0, i)),
+      ...controlerFiche(v.fiche, {
+        slug: v.slug,
+        module: v.module,
+        villeSlug: v.villeSlug,
+        texteImage: v.texteImage,
+      }).filter(estBloquant),
+      // Même ordre que la chaîne : chaque fiche contre les fiches RETENUES avant elle.
+      ...controlerUnicite(
+        { ...v.fiche, slug: v.slug },
+        retenues.map((r) => ({ ...r.fiche, slug: r.slug })),
+      ),
     ];
     if (manquements.length) {
       refus.push(`${v.slug} : ${manquements.map((m) => `${m.champ} ${m.message}`).join(" ; ")}`);
-    }
-  });
-  if (refus.length) throw new Error(`Fiches refusées par le contrôle :\n${refus.join("\n")}`);
+    } else retenues.push(v);
+  }
 
-  const inconnus = slugs.filter((s) => !validees.some((v) => v.slug === s));
-  if (inconnus.length)
-    throw new Error(`Slugs absents des fiches validées : ${inconnus.join(", ")}`);
-  return validees.filter((v) => slugs.length === 0 || slugs.includes(v.slug));
+  const choisies = retenues.filter((v) => slugs.length === 0 || slugs.includes(v.slug));
+  const absents = slugs.filter((s) => !retenues.some((v) => v.slug === s));
+  const annonces = [
+    ...refus.map((r) => `Fiche refusée par le contrôle, écartée : ${r}`),
+    ...(absents.length ? [`Slugs absents des fiches publiables : ${absents.join(", ")}`] : []),
+  ];
+  if (choisies.length === 0) {
+    throw new Error(`Aucune fiche à appliquer :\n${annonces.join("\n")}`);
+  }
+  for (const annonce of annonces) avertir(`::warning::${annonce}`);
+  return choisies;
 }
 
 if (estLance(import.meta.url)) {

@@ -436,7 +436,7 @@ export async function executerResiliationsEchues(maintenant: Date): Promise<void
         });
         signalerErreurReseau(
           "résiliation échue non exécutée",
-          new Error(`${r.apporteurId} : ${res.message}`),
+          new Error("résiliation échue non exécutée"),
         );
       }
     } catch (err) {

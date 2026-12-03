@@ -66,7 +66,6 @@ import { CLAUSE_PAGE_EQUIPE, CONSENTEMENT_PAGE_EQUIPE } from "../page-equipe-reg
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const JETON = "jeton-secret-de-l-espace";
-const ALLUME = { clauseEnVigueur: true };
 const PHOTO = Buffer.from("octets");
 
 const dossier = (over: Record<string, unknown> = {}) => ({
@@ -113,7 +112,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   m.dossier.mockResolvedValue(dossier());
   m.retrait.mockResolvedValue(null);
-  m.app.findUnique.mockResolvedValue({ signatureApporteur: { version: "2.9" } });
+  m.app.findUnique.mockResolvedValue({ signatureApporteur: { version: "2.8" } });
   m.avenant.findFirst.mockResolvedValue(null);
   m.rate.mockResolvedValue({ allowed: true });
   m.tm.findUnique.mockResolvedValue(null);
@@ -133,12 +132,33 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllEnvs());
 
-describe("clause éteinte (décision : aucune page demandable en production)", () => {
-  it("par défaut, même un contrat 2.9 signé ne peut pas demander sa page", async () => {
+describe("contrat signé 2.8 : la case de « Ma page » suffit (aucun avenant)", () => {
+  beforeEach(() => {
+    m.app.findUnique.mockResolvedValue({ signatureApporteur: { version: "2.8" } });
+  });
+  it("case cochée : la demande est acceptée sans option, accord daté et versionné, fiche à valider", async () => {
+    const r = await demanderMaPage(demande() as never);
+    expect(r.ok).toBe(true);
+    const data = m.tm.create.mock.calls[0]![0].data;
+    expect(data).toMatchObject({
+      status: "a_valider",
+      pageClauseAccordVersion: CLAUSE_PAGE_EQUIPE.version,
+      photoEtat: "a_valider",
+      photoValideeAt: null,
+    });
+    expect(data.pageClauseAccordAt).toBeInstanceOf(Date);
+  });
+  it("sans case cochée : refus, rien n'est écrit", async () => {
+    const r = await demanderMaPage(demande({ accord: false }) as never);
+    expect(r).toMatchObject({ ok: false, motif: "accord" });
+    expect(m.tm.create).not.toHaveBeenCalled();
+    expect(m.depot).not.toHaveBeenCalled();
+  });
+  it("dossier non contresigné : refus, rien n'est écrit", async () => {
+    m.dossier.mockResolvedValue(dossier({ statut: "a_verifier" }));
     const r = await demanderMaPage(demande() as never);
     expect(r).toEqual({ ok: false, motif: "indisponible", message: MESSAGE_PAGE_INDISPONIBLE });
     expect(m.tm.create).not.toHaveBeenCalled();
-    expect(m.rate).not.toHaveBeenCalled();
   });
 });
 
@@ -150,31 +170,18 @@ describe("éligibilité", () => {
     ["mode restreint", { restreint: true }],
   ])("refus : %s", async (_n, over) => {
     m.dossier.mockResolvedValue(dossier(over));
-    const r = await demanderMaPage(demande() as never, ALLUME);
+    const r = await demanderMaPage(demande() as never);
     expect(r.ok).toBe(false);
     expect(m.tm.create).not.toHaveBeenCalled();
   });
   it("refus : lien faux (dossier introuvable)", async () => {
     m.dossier.mockResolvedValue(null);
-    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(false);
+    expect((await demanderMaPage(demande() as never)).ok).toBe(false);
   });
   it("refus : retiré du réseau", async () => {
     m.retrait.mockResolvedValue(new Date());
-    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(false);
+    expect((await demanderMaPage(demande() as never)).ok).toBe(false);
     expect(m.tm.create).not.toHaveBeenCalled();
-  });
-  it("refus : contrat 2.8 sans avenant", async () => {
-    m.app.findUnique.mockResolvedValue({ signatureApporteur: { version: "2.8" } });
-    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(false);
-  });
-  it("accepté : contrat 2.8 + avenant 2.9 enregistré", async () => {
-    m.app.findUnique.mockResolvedValue({ signatureApporteur: { version: "2.8" } });
-    m.avenant.findFirst.mockResolvedValue({ versionCible: "2.9" });
-    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(true);
-  });
-  it("refus : signature sans version (d'avant le 07/10)", async () => {
-    m.app.findUnique.mockResolvedValue({ signatureApporteur: { nomTape: "x" } });
-    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(false);
   });
 });
 
@@ -185,52 +192,45 @@ describe("accord et photo", () => {
       vus.push(cle);
       return { allowed: !(cle.includes(":clic:") && vus.filter((k) => k === cle).length > 1) };
     });
-    const premier = await demanderMaPage(demande({ accord: false }) as never, ALLUME);
+    const premier = await demanderMaPage(demande({ accord: false }) as never);
     expect(premier).toMatchObject({ ok: false, motif: "accord" });
     expect(vus.some((k) => k.includes(":clic:") || k.includes(":id:"))).toBe(false);
-    const second = await demanderMaPage(demande() as never, ALLUME);
+    const second = await demanderMaPage(demande() as never);
     expect(second.ok).toBe(true);
   });
   it.each([false, undefined, "on", "true", 1, null])(
     "case non cochée (%s) : rien n'est écrit",
     async (accord) => {
-      const r = await demanderMaPage(demande({ accord }) as never, ALLUME);
+      const r = await demanderMaPage(demande({ accord }) as never);
       expect(r).toMatchObject({ ok: false, motif: "accord" });
       expect(m.tm.create).not.toHaveBeenCalled();
       expect(m.depot).not.toHaveBeenCalled();
     },
   );
   it("photo sans case cochée : refusée, ni fiche ni fichier", async () => {
-    const r = await demanderMaPage(demande({ accord: false, photo: PHOTO }) as never, ALLUME);
+    const r = await demanderMaPage(demande({ accord: false, photo: PHOTO }) as never);
     expect(r).toMatchObject({ ok: false, motif: "accord" });
     expect(m.traiter).not.toHaveBeenCalled();
     expect(m.depot).not.toHaveBeenCalled();
   });
   it("photo illisible : refusée avant toute écriture", async () => {
     m.traiter.mockResolvedValue({ ok: false, erreur: "Format non reconnu." });
-    const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    const r = await demanderMaPage(demande({ photo: PHOTO }) as never);
     expect(r).toMatchObject({ ok: false, motif: "photo" });
     expect(m.tm.create).not.toHaveBeenCalled();
   });
   it("photo trop lourde", async () => {
-    const r = await demanderMaPage(
-      demande({ photo: Buffer.alloc(5 * 1024 * 1024 + 1) }) as never,
-      ALLUME,
-    );
+    const r = await demanderMaPage(demande({ photo: Buffer.alloc(5 * 1024 * 1024 + 1) }) as never);
     expect(r).toMatchObject({ ok: false, motif: "photo" });
   });
   it("le nom de famille ne passe pas comme prénom", async () => {
-    const r = await demanderMaPage(
-      demande({ reponse: reponse({ prenom: "Martin" }) }) as never,
-      ALLUME,
-    );
+    const r = await demanderMaPage(demande({ reponse: reponse({ prenom: "Martin" }) }) as never);
     expect(r).toMatchObject({ ok: false, motif: "prenom" });
     expect(m.tm.create).not.toHaveBeenCalled();
   });
   it("LinkedIn n'est jamais accepté", async () => {
     const r = await demanderMaPage(
       demande({ reponse: reponse({ linkedin: "https://www.linkedin.com/in/julie" }) }) as never,
-      ALLUME,
     );
     expect(r).toMatchObject({ ok: false, motif: "invalide" });
   });
@@ -240,7 +240,6 @@ describe("accord et photo", () => {
       demande({
         reponse: { ...base, consentements: { publication: true, photo: true, linkedin: true } },
       }) as never,
-      ALLUME,
     );
     expect(r.ok).toBe(true);
     const cree = m.tm.create.mock.calls[0]![0].data;
@@ -251,7 +250,7 @@ describe("accord et photo", () => {
 
 describe("création de la fiche", () => {
   it("crée UNE fiche a_valider reliée au dossier, accords horodatés et versionnés", async () => {
-    const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    const r = await demanderMaPage(demande({ photo: PHOTO }) as never);
     expect(r).toEqual({ ok: true, photo: "deposee", appliquee: true });
     expect(m.tm.create).toHaveBeenCalledTimes(1);
     const d = m.tm.create.mock.calls[0]![0].data;
@@ -291,7 +290,7 @@ describe("création de la fiche", () => {
     );
   });
   it("photo OBLIGATOIRE : sans photo et sans photo déjà enregistrée, rien n'est écrit", async () => {
-    const r = await demanderMaPage(demande({ photo: null }) as never, ALLUME);
+    const r = await demanderMaPage(demande({ photo: null }) as never);
     expect(r).toMatchObject({ ok: false, motif: "photo" });
     expect(m.tm.create).not.toHaveBeenCalled();
     expect(m.sub.create).not.toHaveBeenCalled();
@@ -305,7 +304,7 @@ describe("création de la fiche", () => {
       erasureRequestedAt: null,
       photoStoragePath: "originaux/x",
     });
-    const r = await demanderMaPage(demande({ photo: null }) as never, ALLUME);
+    const r = await demanderMaPage(demande({ photo: null }) as never);
     expect(r).toEqual({ ok: true, photo: "aucune", appliquee: true });
     expect(m.ce.createMany.mock.calls[0]![0].data).toHaveLength(1);
     expect(m.depot).not.toHaveBeenCalled();
@@ -326,7 +325,7 @@ describe("création de la fiche", () => {
       withdrawnAt: null,
       ...over,
     });
-    const r = await demanderMaPage(demande({ photo: null }) as never, ALLUME);
+    const r = await demanderMaPage(demande({ photo: null }) as never);
     expect(r).toMatchObject({ ok: false, motif: "photo" });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.sub.create).not.toHaveBeenCalled();
@@ -338,8 +337,8 @@ describe("création de la fiche", () => {
       .mockResolvedValueOnce({ allowed: true })
       .mockResolvedValueOnce({ allowed: true })
       .mockResolvedValue({ allowed: false });
-    expect((await demanderMaPage(demande() as never, ALLUME)).ok).toBe(true);
-    const second = await demanderMaPage(demande() as never, ALLUME);
+    expect((await demanderMaPage(demande() as never)).ok).toBe(true);
+    const second = await demanderMaPage(demande() as never);
     expect(second.ok).toBe(false);
     expect(m.tm.create).toHaveBeenCalledTimes(1);
   });
@@ -352,7 +351,7 @@ describe("création de la fiche", () => {
       category: "apporteur",
       erasureRequestedAt: null,
     });
-    const r = await demanderMaPage(demande() as never, ALLUME);
+    const r = await demanderMaPage(demande() as never);
     expect(r.ok).toBe(true);
     expect(m.tm.create).toHaveBeenCalledTimes(1);
     expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
@@ -365,7 +364,7 @@ describe("création de la fiche", () => {
       category: "apporteur",
       erasureRequestedAt: null,
     });
-    await demanderMaPage(demande() as never, ALLUME);
+    await demanderMaPage(demande() as never);
     expect(m.tm.create).not.toHaveBeenCalled();
     expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
   });
@@ -377,7 +376,7 @@ describe("création de la fiche", () => {
       category: "apporteur",
       erasureRequestedAt: null,
     });
-    await demanderMaPage(demande() as never, ALLUME);
+    await demanderMaPage(demande() as never);
     expect(m.tm.findFirst.mock.calls[0]![0].where).toMatchObject({
       contactEmailHash: "h(julie@example.fr)",
       apporteurReseauId: null,
@@ -396,7 +395,7 @@ describe("création de la fiche", () => {
   });
   it("fiche déjà publiée : rien n'est écrasé, la photo n'est pas appliquée, aucun accord photo tracé", async () => {
     m.tm.findUnique.mockResolvedValue(publiee());
-    const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    const r = await demanderMaPage(demande({ photo: PHOTO }) as never);
     expect(r).toEqual({ ok: true, photo: "non-appliquee", appliquee: false });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.depot).not.toHaveBeenCalled();
@@ -407,7 +406,7 @@ describe("création de la fiche", () => {
   it("fiche publiée retrouvée par empreinte -> reliée, contenu inchangé", async () => {
     m.tm.findUnique.mockResolvedValue(null);
     m.tm.findFirst.mockResolvedValueOnce(publiee({ apporteurReseauId: null }));
-    const r = await demanderMaPage(demande() as never, ALLUME);
+    const r = await demanderMaPage(demande() as never);
     expect(r.ok).toBe(true);
     expect(m.tm.create).not.toHaveBeenCalled();
     expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
@@ -419,7 +418,7 @@ describe("création de la fiche", () => {
   it("fiche publiée : si le rattachement ne touche aucune ligne, la demande est refusée (lien pris entre-temps)", async () => {
     m.tm.findFirst.mockResolvedValueOnce(publiee({ apporteurReseauId: null }));
     m.tm.updateMany.mockResolvedValue({ count: 0 });
-    const r = await demanderMaPage(demande() as never, ALLUME);
+    const r = await demanderMaPage(demande() as never);
     expect(r).toEqual({ ok: false, motif: "indisponible", message: MESSAGE_PAGE_INDISPONIBLE });
     expect(m.sub.create).not.toHaveBeenCalled();
   });
@@ -432,7 +431,7 @@ describe("création de la fiche", () => {
       erasureRequestedAt: null,
       apporteurReseauId: null,
     });
-    await demanderMaPage(demande() as never, ALLUME);
+    await demanderMaPage(demande() as never);
     expect(m.tm.updateMany.mock.calls[0]![0].where).toMatchObject({
       id: "ancienne",
       OR: [{ apporteurReseauId: null }, { apporteurReseauId: ID }],
@@ -441,7 +440,7 @@ describe("création de la fiche", () => {
   it("photo : si le dépôt échoue, l'état et la date d'accord photo reviennent à l'état d'avant", async () => {
     m.depot.mockResolvedValue({ ok: false, erreur: "x" });
     m.ev.create.mockResolvedValue({});
-    const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    const r = await demanderMaPage(demande({ photo: PHOTO }) as never);
     expect(r).toEqual({ ok: true, photo: "echec", appliquee: true });
     expect(m.tm.updateMany).toHaveBeenLastCalledWith({
       where: { id: "fiche-1", status: { not: "publie" } },
@@ -473,7 +472,7 @@ describe("création de la fiche", () => {
       photoStoragePath: "originaux/x",
     });
     m.depot.mockResolvedValue({ ok: false, erreur: "x" });
-    await demanderMaPage(demande() as never, ALLUME);
+    await demanderMaPage(demande() as never);
     expect(m.tm.updateMany.mock.calls.at(-1)![0].data).toMatchObject({
       photoEtat: "validee",
       photoValideeAt: validee,
@@ -490,11 +489,11 @@ describe("création de la fiche", () => {
       category: "apporteur",
       erasureRequestedAt: new Date(),
     });
-    const r = await demanderMaPage(demande() as never, ALLUME);
+    const r = await demanderMaPage(demande() as never);
     expect(r).toEqual({ ok: false, motif: "indisponible", message: MESSAGE_PAGE_INDISPONIBLE });
   });
   it("l'invitation e-mail encore active est révoquée ; une trace « utilisée » porte la réponse", async () => {
-    await demanderMaPage(demande() as never, ALLUME);
+    await demanderMaPage(demande() as never);
     expect(m.inv.updateMany.mock.calls[0]![0]).toMatchObject({
       where: {
         emailHash: "h(julie@example.fr)",
@@ -510,27 +509,27 @@ describe("création de la fiche", () => {
     expect(m.sub.create.mock.calls[0]![0].data.inviteId).toBe("trace-1");
   });
   it("la ville n'est affichée que si l'apporteur le choisit", async () => {
-    await demanderMaPage(demande({ afficherVille: true }) as never, ALLUME);
+    await demanderMaPage(demande({ afficherVille: true }) as never);
     expect(m.tm.create.mock.calls[0]![0].data.afficherVille).toBe(true);
   });
 });
 
 describe("limites et alerte", () => {
   it("adresse illisible : pas de clé IP commune « inconnue », seule la limite par apporteur s'applique", async () => {
-    await demanderMaPage(demande({ ip: "" }) as never, ALLUME);
+    await demanderMaPage(demande({ ip: "" }) as never);
     const cles = m.rate.mock.calls.map((c) => c[0] as string);
     expect(cles.some((k) => k.includes(":ip:"))).toBe(false);
     expect(cles.some((k) => k.includes("inconnue"))).toBe(false);
     expect(cles.some((k) => k.includes(`:id:${ID}`))).toBe(true);
   });
   it("alerte envoyée quand la demande est appliquée", async () => {
-    await demanderMaPage(demande() as never, ALLUME);
+    await demanderMaPage(demande() as never);
     expect(m.telegram).toHaveBeenCalledTimes(1);
   });
   it("pas d'alerte « relecture » quand le dépôt de la photo échoue", async () => {
     m.depot.mockResolvedValue({ ok: false, erreur: "x" });
     m.ev.create.mockResolvedValue({});
-    const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    const r = await demanderMaPage(demande({ photo: PHOTO }) as never);
     expect(r).toMatchObject({ ok: true, photo: "echec" });
     expect(m.telegram).not.toHaveBeenCalled();
   });
@@ -543,7 +542,7 @@ describe("limites et alerte", () => {
       erasureRequestedAt: null,
       apporteurReseauId: ID,
     });
-    await demanderMaPage(demande() as never, ALLUME);
+    await demanderMaPage(demande() as never);
     expect(m.telegram).not.toHaveBeenCalled();
   });
 });
@@ -551,7 +550,7 @@ describe("limites et alerte", () => {
 describe("journaux et alertes : aucun lien d'espace, jeton ni e-mail", () => {
   it("rien de secret dans les journaux ni dans le journal de fiche", async () => {
     const logs = [vi.spyOn(console, "log"), vi.spyOn(console, "warn"), vi.spyOn(console, "error")];
-    await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    await demanderMaPage(demande({ photo: PHOTO }) as never);
     const vu = JSON.stringify([
       logs.map((l) => l.mock.calls),
       m.ev.create.mock.calls,

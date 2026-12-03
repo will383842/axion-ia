@@ -18,9 +18,7 @@ import {
   ajouterMois,
   DUREE_CONTRAT_TERMINE_ANS,
   DUREE_INACTIF_MOIS,
-  DUREE_PIECE_RETRANSMISE_MOIS,
   DUREE_REFUSE_MOIS,
-  echeancePiece,
   echeancePurge,
   type ReglePurge,
 } from "./purge-rgpd-regles";
@@ -250,92 +248,8 @@ export async function purgerDonneesApporteurs(
     }
   }
 
-  await purgerPiecesRetransmises(maintenant, mode, bilan);
   await rendreCompte(maintenant, bilan);
   return bilan;
-}
-
-/** Pièces d'identité ou de RIB à retransmettre (jamais remplacées : l'ancien RIB reste la preuve du compte payé), 6 mois après le dépôt : octets seulement. */
-async function purgerPiecesRetransmises(
-  maintenant: Date,
-  mode: ModePurge,
-  bilan: BilanPurgeRgpd,
-): Promise<void> {
-  const candidates = await prisma.pieceApporteur.findMany({
-    where: {
-      type: { in: ["identite", "rib"] },
-      purgeeAt: null,
-      contenu: { isNot: null },
-      deposeeAt: { lte: ajouterMois(maintenant, -DUREE_PIECE_RETRANSMISE_MOIS) },
-      statut: "a_retransmettre",
-      remplaceeAt: null,
-    },
-    select: {
-      id: true,
-      apporteurId: true,
-      type: true,
-      statut: true,
-      remplaceeAt: true,
-      deposeeAt: true,
-    },
-    orderBy: { deposeeAt: "asc" },
-    take: CANDIDATS_MAX,
-  });
-  const parApporteur = new Map<string, typeof candidates>();
-  for (const p of candidates)
-    parApporteur.set(p.apporteurId, [...(parApporteur.get(p.apporteurId) ?? []), p]);
-
-  let n = 0;
-  for (const [apporteurId, pieces] of parApporteur) {
-    if (n >= PURGE_MAX_PAR_PASSAGE) break;
-    try {
-      const aPurger: typeof candidates = [];
-      let echeance: Date | null = null;
-      for (const p of pieces) {
-        const e = echeancePiece(p);
-        if (!e || e.echeanceAt > maintenant) continue;
-        // La dernière pièce déposée de son type est celle qui sert : on n'y touche pas.
-        const derniere = await prisma.pieceApporteur.findFirst({
-          where: { apporteurId, type: p.type },
-          orderBy: { deposeeAt: "desc" },
-          select: { id: true },
-        });
-        if (derniere?.id === p.id) continue;
-        aPurger.push(p);
-        if (!echeance || e.echeanceAt > echeance) echeance = e.echeanceAt;
-      }
-      if (!aPurger.length || !echeance) continue;
-      if (mode === "appliquer") {
-        const ids = aPurger.map((p) => p.id);
-        const elements = [
-          ...new Set(aPurger.map((p) => (p.type === "identite" ? "pieces_identite" : "rib"))),
-        ];
-        const ech = echeance;
-        await prisma.$transaction(async (tx) => {
-          await tx.pieceApporteurContenu.deleteMany({ where: { pieceId: { in: ids } } });
-          await tx.pieceApporteur.updateMany({
-            where: { id: { in: ids } },
-            data: { nomFichier: "piece-purgee", purgeeAt: maintenant },
-          });
-          await tx.apporteurPurgeRgpd.create({
-            data: {
-              apporteurId,
-              regle: "piece_6mois",
-              elements,
-              echeanceAt: ech,
-              purgeeAt: maintenant,
-            },
-          });
-        });
-      }
-      bilan.parRegle.piece_6mois += 1;
-      n += 1;
-    } catch (err) {
-      if (tableAbsente(err)) return;
-      bilan.erreurs += 1;
-      signalerErreurReseau("purge RGPD : pièces retransmises", err);
-    }
-  }
 }
 
 /** Mode essai : UNE alerte interne récapitulative (nombres par règle, aucun nom, aucun identifiant). */
@@ -347,7 +261,7 @@ async function rendreCompte(maintenant: Date, bilan: BilanPurgeRgpd): Promise<vo
     jobId: `purge-rgpd-essai-${mois}`,
     code: "apporteur_purge_rgpd_essai",
     titre: "Purge RGPD des apporteurs : essai à blanc",
-    message: `Essai à blanc, rien n'a été effacé. À purger : contrat terminé (5 ans) ${t.contrat_termine_5ans} ; dossier refusé (6 mois) ${t.refuse_6mois} ; dossier inactif (24 mois) ${t.inactif_24mois} ; pièces à retransmettre, jamais remplacées (6 mois) ${t.piece_6mois}.`,
+    message: `Essai à blanc, rien n'a été effacé. À purger : contrat terminé (5 ans) ${t.contrat_termine_5ans} ; dossier refusé (6 mois) ${t.refuse_6mois} ; dossier inactif (24 mois) ${t.inactif_24mois}.`,
     cibleType: "ApporteurPurgeRgpd",
     cibleId: mois,
     maintenant,

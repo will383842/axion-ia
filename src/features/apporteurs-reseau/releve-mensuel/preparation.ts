@@ -155,7 +155,7 @@ export async function preparerTranche(
       signalerErreurReseau("relevé mensuel : préparation", err);
       r.echecs.push({
         apporteurId: c.apporteurId,
-        message: err instanceof Error ? err.message.slice(0, 200) : "préparation impossible",
+        message: "Préparation impossible. Réessayez.",
       });
     }
   }

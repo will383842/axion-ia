@@ -21,7 +21,10 @@ import sharp from "sharp";
 import {
   ACCEPTED_INPUT_FORMATS,
   AVIF_EFFORT,
+  AVIF_EFFORT_EPINGLE,
   AVIF_QUALITY,
+  DELAI_SHARP_EPINGLE_S,
+  PIXELS_MAX_EPINGLE,
   AVIF_VARIANTS,
   LQIP_BLUR,
   LQIP_JPEG_QUALITY,
@@ -46,8 +49,16 @@ export class ImageImportService {
    * Synchrone si image < 5 MB, sinon caller doit l'enqueue dans BullMQ.
    */
   async importImage(input: ImportInput): Promise<ImportResult> {
+    // Profil « épingle » (facultatif) : pixels plafonnés, délai par traitement, AVIF effort 2, pas
+    // d'og. Sans profil : `limites` = SHARP_LIMITS, `delai` = identité, rien ne change.
+    const epingle = input.profil === "epingle";
+    const limites = epingle ? { limitInputPixels: PIXELS_MAX_EPINGLE } : SHARP_LIMITS;
+    const delai = (pipeline: ReturnType<typeof sharp>): ReturnType<typeof sharp> =>
+      epingle ? pipeline.timeout({ seconds: DELAI_SHARP_EPINGLE_S }) : pipeline;
+    const sharpDe = (): ReturnType<typeof sharp> => delai(sharp(input.buffer, limites));
+
     // 1) Magic bytes via Sharp metadata (refuse les non-images même si mimetype lie).
-    const meta = await sharp(input.buffer, SHARP_LIMITS).metadata();
+    const meta = await sharpDe().metadata();
     if (!meta.width || !meta.height) {
       throw new Error("[image-import] Image sans dimensions exploitables");
     }
@@ -104,17 +115,24 @@ export class ImageImportService {
     const orientation = computeOrientation(largeur, hauteur);
     const aspectRatio = computeAspectRatio(largeur, hauteur);
 
+    // XMP facultatif (crédit des épingles) : réécrit sur chaque variante servie. Sans `input.xmp`,
+    // le pipeline est inchangé (aucune métadonnée).
+    const xmp = input.xmp;
+    const avecXmp = (pipeline: ReturnType<typeof sharp>): ReturnType<typeof sharp> =>
+      xmp ? pipeline.withXmp(xmp) : pipeline;
+
     // 4) Variants WebP — boucle sm/md/lg/xl (skip si > source width)
     const srcsetParts: string[] = [];
     let mainPath = "";
     for (const v of WEBP_VARIANTS) {
       if (largeur < v.width && v.name !== "sm") continue;
       const out = join(dir, `image-${v.name}.webp`);
-      await sharp(input.buffer, SHARP_LIMITS)
-        .autoOrient()
-        .resize({ width: Math.min(v.width, largeur), withoutEnlargement: true })
-        .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT })
-        .toFile(out);
+      await avecXmp(
+        sharpDe()
+          .autoOrient()
+          .resize({ width: Math.min(v.width, largeur), withoutEnlargement: true })
+          .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT }),
+      ).toFile(out);
       srcsetParts.push(`${publicUrlFromLocalPath(out)} ${v.width}w`);
       if (v.name === "lg") mainPath = publicUrlFromLocalPath(out);
     }
@@ -125,22 +143,24 @@ export class ImageImportService {
 
     // 5) Thumbnail (300w default)
     const thumbOut = join(dir, "thumb.webp");
-    await sharp(input.buffer, SHARP_LIMITS)
-      .autoOrient()
-      .resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true })
-      .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT })
-      .toFile(thumbOut);
+    await avecXmp(
+      sharpDe()
+        .autoOrient()
+        .resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true })
+        .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT }),
+    ).toFile(thumbOut);
 
     // 6) AVIF — md/lg (qualité 55 = visuellement équivalent à WebP 80, mais plus léger)
     let avifPath: string | null = null;
     for (const v of AVIF_VARIANTS) {
       if (largeur < v.width && v.name !== "md") continue;
       const out = join(dir, `image-${v.name}.avif`);
-      await sharp(input.buffer, SHARP_LIMITS)
-        .autoOrient()
-        .resize({ width: Math.min(v.width, largeur), withoutEnlargement: true })
-        .avif({ quality: AVIF_QUALITY, effort: AVIF_EFFORT })
-        .toFile(out);
+      await avecXmp(
+        sharpDe()
+          .autoOrient()
+          .resize({ width: Math.min(v.width, largeur), withoutEnlargement: true })
+          .avif({ quality: AVIF_QUALITY, effort: epingle ? AVIF_EFFORT_EPINGLE : AVIF_EFFORT }),
+      ).toFile(out);
       if (v.name === "lg" || (v.name === "md" && !avifPath)) {
         avifPath = publicUrlFromLocalPath(out);
       }
@@ -150,19 +170,22 @@ export class ImageImportService {
     // Sans ce variant, Twitter crop centré et perd du contenu. Stocké comme
     // `og.webp` à côté des autres variants pour servir `og:image` direct.
     const ogOut = join(dir, "og.webp");
-    await sharp(input.buffer, SHARP_LIMITS)
-      .autoOrient()
-      .resize({
-        width: OG_VARIANT.width,
-        height: OG_VARIANT.height,
-        fit: "cover",
-        position: "attention", // smart crop Sharp (centre sur zone d'intérêt)
-      })
-      .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT })
-      .toFile(ogOut);
+    if (!epingle) {
+      await avecXmp(
+        sharpDe()
+          .autoOrient()
+          .resize({
+            width: OG_VARIANT.width,
+            height: OG_VARIANT.height,
+            fit: "cover",
+            position: "attention", // smart crop Sharp (centre sur zone d'intérêt)
+          })
+          .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT }),
+      ).toFile(ogOut);
+    }
 
     // 7) LQIP : 20w blur jpeg base64 (≤ 1 KB inline)
-    const lqipBuffer = await sharp(input.buffer, SHARP_LIMITS)
+    const lqipBuffer = await sharpDe()
       .autoOrient() // sinon l'aperçu flou sort dans l'autre sens que l'image finale
       .resize({ width: LQIP_WIDTH, withoutEnlargement: true })
       .blur(LQIP_BLUR)
@@ -193,7 +216,7 @@ export class ImageImportService {
       filePath: mainPath,
       thumbnailPath: publicUrlFromLocalPath(thumbOut),
       avifPath,
-      ogPath: publicUrlFromLocalPath(ogOut),
+      ogPath: epingle ? null : publicUrlFromLocalPath(ogOut),
       lqipDataUri,
       fileFormat: "webp",
       fileSize,
