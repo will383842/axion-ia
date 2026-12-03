@@ -21,6 +21,7 @@ import {
   texteDuModele,
   validerModele,
 } from "./modeles-emails";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 export type RetourModele = { ok: true; message: string } | { ok: false; message: string };
 export type RetourApercuModele =
@@ -62,7 +63,9 @@ export async function apercuModeleAction(input: {
     );
     return { ok: true, sujet: rendu.sujet, apercu: rendu.apercu };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "modeles-emails", step: "apercu" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "modeles-emails", step: "apercu" },
+    });
     return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
   }
 }
@@ -83,7 +86,9 @@ export async function enregistrerModeleAction(input: {
       message: `Modèle enregistré : les prochains e-mails l'utiliseront.${r.avertissement ? ` Attention : ${r.avertissement}` : ""}`,
     };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "modeles-emails", step: "enregistrer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "modeles-emails", step: "enregistrer" },
+    });
     return { ok: false, message: "Le modèle n'a pas pu être enregistré. Réessayez." };
   }
 }
@@ -97,7 +102,9 @@ export async function reinitialiserModeleAction(input: { gabarit: string }): Pro
     rafraichir();
     return { ok: true, message: "Modèle d'origine rétabli." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "modeles-emails", step: "reinitialiser" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "modeles-emails", step: "reinitialiser" },
+    });
     return { ok: false, message: "Le modèle d'origine n'a pas pu être rétabli. Réessayez." };
   }
 }

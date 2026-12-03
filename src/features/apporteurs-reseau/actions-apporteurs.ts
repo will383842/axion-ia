@@ -37,6 +37,7 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import { refusRattachement, type IdentiteParrainage } from "./parrainage";
 import { chiffresTelephone } from "./telephone";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 export type Retour = { ok: true; message: string } | { ok: false; message: string };
 export type RetourApercu =
@@ -92,7 +93,9 @@ export async function jugerPieceAction(input: {
     try {
       await libererSiPiecesValides(input.apporteurId);
     } catch (err) {
-      Sentry.captureException(err, { tags: { action: "apporteurs-piece", step: "liberation" } });
+      Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+        tags: { action: "apporteurs-piece", step: "liberation" },
+      });
     }
   }
   rafraichir(input.apporteurId);
@@ -186,7 +189,9 @@ export async function apercuDecisionAction(input: {
       texte.texte,
     );
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-decision", step: "apercu" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-decision", step: "apercu" },
+    });
     return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
   }
 }
@@ -224,7 +229,9 @@ export async function appliquerDecisionAction(input: {
     rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-decision", step: "appliquer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-decision", step: "appliquer" },
+    });
     return { ok: false, message: "La décision n'a pas pu être enregistrée." };
   }
 }
@@ -277,7 +284,7 @@ export async function renvoyerContratSigneAction(input: { apporteurId: string })
     rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-decision", step: "renvoi-contrat" },
     });
     return { ok: false, message: "Le renvoi n'a pas pu être préparé." };
@@ -312,7 +319,9 @@ export async function lienArchiveAction(input: { apporteurId: string }): Promise
     if (!url) return { ok: false, message: "Impossible de fabriquer le lien (secret absent)." };
     return { ok: true, message: url };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-decision", step: "lien-archive" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-decision", step: "lien-archive" },
+    });
     return { ok: false, message: "Le lien n'a pas pu être préparé." };
   }
 }
@@ -330,7 +339,7 @@ export async function revoquerEtRenvoyerLienAction(input: {
     rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-decision", step: "revoquer-lien" },
     });
     return { ok: false, message: "Le lien n'a pas pu être révoqué." };

@@ -16963,8 +16963,9 @@ enum StatutPieceApporteur {
 }
 
 /// Une pièce déposée par l'apporteur. Les octets vivent à part (`PieceApporteurContenu`) ;
-/// ceux de la pièce d'identité sont SUPPRIMÉS dès qu'elle est jugée conforme
-/// (seule la date de vérification reste).
+/// toutes les pièces sont GARDÉES après vérification, remplacement ou refus (décision du
+/// 03/12/2026) : seule la purge RGPD (5 ans après la fin du contrat ou le dernier virement,
+/// 6 mois après un refus, 24 mois pour un dossier jamais signé) ou le droit à l'effacement les efface.
 /// rgpd: dossier-client
 model PieceApporteur {
   id          String               @id @default(uuid()) @db.Uuid

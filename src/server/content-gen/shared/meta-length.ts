@@ -21,8 +21,8 @@
 
 /** Seuils canoniques (caractères pour les titres/descriptions, mots pour les réponses). */
 export const META_LENGTH = {
-  /** metaTitle / title H1 : fourchette SERP Google (pixels ≈ 50-60 car). */
-  metaTitle: { min: 50, max: 60 },
+  /** metaTitle, sans la marque (la page l'ajoute : 60 car. au total en SERP). */
+  metaTitle: { min: 40, max: 49 },
   /** metaDescription : fourchette anti-troncature SERP. */
   metaDescription: { min: 140, max: 160 },
   /** directAnswer (réponse directe AEO citable) : en MOTS. */
@@ -31,10 +31,10 @@ export const META_LENGTH = {
 
 /**
  * Bloc de directive metaTitle prêt à interpoler dans un prompt generator.
- * Insiste sur le PLANCHER (50 car) autant que sur le plafond (60 car) — c'est le
- * plancher qui manquait et produisait des titres à 33-45 car.
+ * Insiste sur le PLANCHER (40 car) autant que sur le plafond (49 car) — c'est le
+ * plancher qui manquait et produisait des titres trop courts.
  */
-export const META_TITLE_RULE = `"metaTitle" : OBLIGATOIREMENT entre ${META_LENGTH.metaTitle.min} et ${META_LENGTH.metaTitle.max} caractères (compte les espaces). NE JAMAIS descendre sous ${META_LENGTH.metaTitle.min} caractères : si trop court, ajoute une précision utile (bénéfice, secteur, « pour TPE/PME »…), JAMAIS de remplissage creux. Mot-clé principal au tout début. NE PAS dépasser ${META_LENGTH.metaTitle.max} caractères.`;
+export const META_TITLE_RULE = `"metaTitle" : OBLIGATOIREMENT entre ${META_LENGTH.metaTitle.min} et ${META_LENGTH.metaTitle.max} caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute). NE JAMAIS descendre sous ${META_LENGTH.metaTitle.min} caractères : si trop court, ajoute une précision utile (bénéfice, secteur, « pour TPE/PME »…), JAMAIS de remplissage creux. Mot-clé principal au tout début. NE PAS dépasser ${META_LENGTH.metaTitle.max} caractères.`;
 
 /**
  * Bloc de directive metaDescription prêt à interpoler. Plancher 140 car explicite.

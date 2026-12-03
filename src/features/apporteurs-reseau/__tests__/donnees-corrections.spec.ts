@@ -177,39 +177,27 @@ describe("antivirus : le verdict « sain » est obligatoire", () => {
   });
 });
 
-describe("RGPD : pièce d'identité remplacée", () => {
-  it("le contenu de l'ancienne pièce d'identité est purgé au remplacement", async () => {
-    p.pieceFindMany.mockResolvedValue([{ id: "ancienne" }]);
+describe("pièce remplacée : l'ancienne version est gardée", () => {
+  it("une identité remplacée : ancienne marquée remplacée, contenu non effacé", async () => {
     expect(await deposerPiece(ID, "identite", "cni.pdf", PDF)).toEqual({ ok: true });
-    expect(p.contenuDeleteMany).toHaveBeenCalledWith({ where: { pieceId: { in: ["ancienne"] } } });
+    expect(p.contenuDeleteMany).not.toHaveBeenCalled();
     expect(p.pieceUpdateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: { in: ["ancienne"] }, purgeeAt: null },
-        data: { purgeeAt: expect.any(Date) },
+        where: { apporteurId: ID, type: "identite", remplaceeAt: null },
+        data: { remplaceeAt: expect.any(Date) },
       }),
     );
-    // Le filtre ne vise que l'identité courante de CET apporteur.
-    expect(p.pieceFindMany.mock.calls[0]![0].where).toMatchObject({
-      apporteurId: ID,
-      type: { in: ["identite"] },
-      remplaceeAt: null,
-    });
+    expect(p.pieceUpdateMany).not.toHaveBeenCalledWith(
+      expect.objectContaining({ data: { purgeeAt: expect.any(Date) } }),
+    );
   });
 
-  it("un RIB remplacé : le contenu de l'ancien RIB est purgé, celui de l'identité n'est pas visé", async () => {
-    p.pieceFindMany.mockResolvedValue([{ id: "ancien-rib" }]);
+  it("un RIB remplacé : même règle", async () => {
     expect(await deposerPiece(ID, "rib", "rib.pdf", PDF)).toEqual({ ok: true });
-    expect(p.contenuDeleteMany).toHaveBeenCalledWith({
-      where: { pieceId: { in: ["ancien-rib"] } },
-    });
-    expect(p.pieceFindMany.mock.calls[0]![0].where).toMatchObject({
-      apporteurId: ID,
-      type: { in: ["rib"] },
-      remplaceeAt: null,
-    });
+    expect(p.contenuDeleteMany).not.toHaveBeenCalled();
   });
 
-  it("une attestation de vigilance remplacée n'est pas purgée par ce chemin", async () => {
+  it("une attestation de vigilance remplacée n'est pas purgée non plus", async () => {
     await deposerPiece(ID, "vigilance", "attestation.pdf", PDF);
     expect(p.contenuDeleteMany).not.toHaveBeenCalled();
   });
@@ -241,6 +229,34 @@ describe("D10 : registre muet, le dossier est marqué « à contrôler »", () =
     });
     await enregistrerActivite(ID, { ...saisie, registreIndisponible: false });
     expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).toEqual({ dec_1: "x" });
+  });
+
+  const ancienne = { dec_1: "x", _kbis_demande_at: "2026-09-01T00:00:00.000Z" };
+
+  it("lever le marqueur efface l'ancienne date de demande Kbis", async () => {
+    p.apporteurFindUnique.mockResolvedValue({
+      declarations: { ...ancienne, [CLE_REGISTRE_INDISPONIBLE]: "2026-10-05" },
+    });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: false });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).toEqual({ dec_1: "x" });
+  });
+
+  it("poser un marqueur absent efface l'ancienne date de demande Kbis", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ declarations: { ...ancienne } });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: true });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).not.toHaveProperty(
+      "_kbis_demande_at",
+    );
+  });
+
+  it("reposer un marqueur déjà présent CONSERVE la date de demande Kbis", async () => {
+    p.apporteurFindUnique.mockResolvedValue({
+      declarations: { ...ancienne, [CLE_REGISTRE_INDISPONIBLE]: "2026-10-05" },
+    });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: true });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations._kbis_demande_at).toBe(
+      "2026-09-01T00:00:00.000Z",
+    );
   });
 
   it("pose la raison (introuvable / indisponible) à côté du marqueur", async () => {

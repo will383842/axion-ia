@@ -37,7 +37,7 @@ describe("F1 : signalerErreurReseau", () => {
     signalerErreurReseau("passage quotidien : x", new Error("boum"));
     const [worker, file, job, err] = capture.mock.calls[0]!;
     expect([worker, file, job]).toEqual(["apporteur-crons", "apporteur-crons", undefined]);
-    expect((err as Error).message).toBe("[passage quotidien : x] boum");
+    expect((err as Error).message).toBe("[passage quotidien : x] Error");
   });
   it("ne lève jamais, même si la capture lève ou si l'erreur n'est pas une Error", () => {
     capture.mockImplementation(() => {

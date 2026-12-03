@@ -210,6 +210,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/lib/galerie/sans-grenoble.ts",
   "src/app/_llms/images-phares.ts",
   "src/app/_llms/images-phares.spec.ts",
+  // 2026-12-03 (G5) : retire la carte de la ville réservée des « images liées »
+  // des autres fiches ; reprend la fonction de détection du module. Lecture seule.
+  "src/lib/galerie/sans-grenoble.ts",
   // 2026-11-29 (G0, URL unique des images) : ces deux tests de garde SEO
   // vérifient que la galerie et le sitemap ne donnent qu'UNE URL par image ;
   // ils lisent donc volontairement le module image-bank pour le contrôler.

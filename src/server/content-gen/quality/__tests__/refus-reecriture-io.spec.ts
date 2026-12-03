@@ -70,6 +70,21 @@ describe("refus-reecriture-io", () => {
     expect((await articlesAvecRefus("cas")).has("a1")).toBe(true);
   });
 
+  it("articlesAvecRefus : `depuis` filtre sur la date de création, absent = aucun filtre", async () => {
+    h.refus.findMany.mockResolvedValue([]);
+    await articlesAvecRefus("maj_articles");
+    expect(h.refus.findMany).toHaveBeenLastCalledWith({
+      where: { source: "maj_articles" },
+      select: { articleId: true },
+    });
+    const depuis = new Date("2026-12-03T00:00:00Z");
+    await articlesAvecRefus("maj_articles", depuis);
+    expect(h.refus.findMany).toHaveBeenLastCalledWith({
+      where: { source: "maj_articles", creeAt: { gte: depuis } },
+      select: { articleId: true },
+    });
+  });
+
   it("valider : publie le texte après, journalisé, au nom de l'administrateur", async () => {
     h.refus.findFirst.mockResolvedValue(ligne);
     h.refus.updateMany.mockResolvedValue({ count: 1 });

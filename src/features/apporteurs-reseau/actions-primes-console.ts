@@ -33,6 +33,7 @@ import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
 import { ACTIVITE_PRIME_CHALLENGE, PREFIXE_PALIER_CHALLENGE } from "./prime-challenge";
 import { versionContratSignee } from "./regles";
 import { siretDe } from "./siret-apporteur";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MESSAGE_DEJA_DECIDEE = "prime déjà décidée (double clic)";
@@ -138,7 +139,9 @@ async function tracer(
     });
   } catch (err) {
     // La trace ne doit jamais faire échouer le geste, mais son échec doit être visible.
-    Sentry.captureException(err, { tags: { action: "apporteurs-prime-audit" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-prime-audit" },
+    });
   }
 }
 
@@ -271,13 +274,17 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
       try {
         await demanderVigilance(prime.apporteurId, "premiere");
       } catch (err) {
-        Sentry.captureException(err, { tags: { action: "apporteurs-prime-vigilance" } });
+        Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+          tags: { action: "apporteurs-prime-vigilance" },
+        });
       }
     }
     return { ok: true };
   } catch (err) {
     if (estDejaDecidee(err)) return refus("deja_decidee");
-    Sentry.captureException(err, { tags: { action: "apporteurs-prime-valider" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-prime-valider" },
+    });
     return refus("technique");
   }
 }
@@ -298,7 +305,9 @@ export async function refuserPrime(id: string, motif: string): Promise<ResultatP
     await tracer("challenge_prime.refusee", id, s.adminId, { statut: "refusee", motif: m });
     return { ok: true };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-prime-refuser" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-prime-refuser" },
+    });
     return refus("technique");
   }
 }
