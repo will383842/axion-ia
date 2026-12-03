@@ -9,6 +9,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { ecrireCorpsJournalise, type TxJournal } from "../../seo-pilotage/actions/journal";
+import { CAMPAGNE_MAJ } from "./file-maj-articles";
 
 export type SourceRefus = "maj_articles" | "cas";
 export const STATUT_A_VALIDER = "a_valider";
@@ -56,15 +57,15 @@ export async function consignerRefusReecriture(r: RefusAConsigner): Promise<void
 
 /**
  * Articles à ne plus retenter : toute ligne, quel que soit son statut.
- * `depuis` : seules les lignes créées à partir de cette date comptent.
+ * `campagne` : seules les lignes dont la raison porte ce préfixe `[campagne]` comptent.
  */
 export async function articlesAvecRefus(
   source: SourceRefus,
-  depuis?: Date,
+  campagne?: string,
 ): Promise<ReadonlySet<string>> {
   try {
     const lignes = await prisma.refusReecriture.findMany({
-      where: { source, ...(depuis ? { creeAt: { gte: depuis } } : {}) },
+      where: { source, ...(campagne ? { raison: { startsWith: `[${campagne}]` } } : {}) },
       select: { articleId: true },
     });
     return new Set(lignes.map((l) => l.articleId));
@@ -118,6 +119,10 @@ export async function validerRefus(id: string, decidePar: string, maintenant = n
   await prisma.$transaction(async (tx) => {
     const ligne = await tx.refusReecriture.findFirst({ where: { id, statut: STATUT_A_VALIDER } });
     if (!ligne) throw new RefusIntrouvableError();
+    // Un texte d'avant la campagne écraserait la nouvelle version : il ne se valide plus.
+    if (ligne.source === "maj_articles" && !ligne.raison.startsWith(`[${CAMPAGNE_MAJ}]`)) {
+      throw new Error("Refus antérieur à la campagne de mise à jour en cours : rejetez ce refus.");
+    }
     // Réserve la décision d'abord : deux clics simultanés n'écrivent qu'une fois.
     const pris = await tx.refusReecriture.updateMany({
       where: { id, statut: STATUT_A_VALIDER },
