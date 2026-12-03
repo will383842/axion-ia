@@ -21,9 +21,9 @@ const NOMBRES_EN_LETTRES = String.raw`(?:deux|trois|quatre|cinq|six|sept|huit|ne
 const NB = String.raw`(?:\d+|${NOMBRES_EN_LETTRES})`;
 const COLLAB = String.raw`collaborat(?:eur|rice|or)s?`;
 
-/** « leader » n'est refusé que comme auto-qualification (pas « leader de son équipe »). */
+/** « leader » n'est refusé que comme qualification (pas « leader de son équipe »). */
 const LEADER = [
-  String.raw`\b(?:le|la|les|the)\s+leaders?\b(?!\s+(?:d['’]\s*[ée]quipe|de\s+(?:son|sa|ses|leur|leurs|cette|l['’]\s*[ée]quipe)\b))`,
+  String.raw`\b(?:le|la|les|the|un|une)\s+leaders?\b(?!\s+(?:d['’]\s*[ée]quipe|de\s+(?:son|sa|ses|leur|leurs|cette|l['’]\s*[ée]quipe)\b))`,
   String.raw`\bleaders?\s+(?:(?:du|des|de\s+la|de\s+l['’]|de|en|in|of\s+the|of)\s*)?(?:march[ée]|market|secteur|domaine|IA\b|AI\b|intelligence\s+artificielle|formation|fran[çc]ais|europ[ée]en|mondial)`,
   String.raw`\b(?:market|AI|industry|world)\s+leaders?\b`,
 ].join("|");
@@ -45,6 +45,12 @@ const MULTIPLICATEUR = [
  * ponctuation). « dès 8h30 », « dès 10 salariés » ou « dès 1er janvier » restent acceptés.
  */
 const DES_SOMME = String.raw`\bd[è]s\s+(?!(?:19|20)\d\d\b)\d+(?:[\s.,]\d{3})*(?:[.,]\d{1,2})?(?=\s*(?:€|(?:euros?|EUR|HT|TTC)\b|$|[.,;:!?)\]|»"…/\-–—](?!\d)))`;
+
+/**
+ * « 490 » seul (tarif disparu), avec ou sans devise : « dès 490 par mois ». Restent acceptés les
+ * nombres qui le contiennent (« 1 490 », « 1490 », « 490 000 »), les numéros et les dimensions.
+ */
+const TARIF_DISPARU = String.raw`(?<![\w.,])(?<!\d[\s-])(?<![x×*]\s?)490(?:[.,]\d{1,2})?(?!\w|[.,]\d|[\s-]\d\d|\s*[x×*]\s*\d|\s*(?:px|pixels?|mm|cm|dpi|ko|kb|mo|km|kg)(?![a-z]))`;
 
 /**
  * Promesses interdites, quel que soit le champ. Chaque motif vise la promesse, pas le mot nu
@@ -86,6 +92,7 @@ const AUTRES_PROMESSES = [
   String.raw`\b\d+(?:[.,]\d+)?\s*%\s+(?:de|d')\s*(?:CA\b|chiffre|charges|marge|croissance|productivit|co[uû]ts?\b|ventes)`,
   MULTIPLICATEUR,
   DES_SOMME,
+  TARIF_DISPARU,
 ].join("|");
 
 const GRENOBLE = String.raw`\bgrenoble\b`;

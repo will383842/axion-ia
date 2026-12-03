@@ -46,8 +46,8 @@ export type RetourApercu =
       dejaEnvoyeLe?: string | null;
       /** Contresignature : le nom ne correspond pas au registre, case à cocher exigée (10/10). */
       alerteNom?: string;
-      /** Contresignature : registre muet, Kbis conforme reçu, case « vérifié sur le Kbis » exigée. */
-      alerteKbis?: string;
+      /** Contresignature : registre muet et Kbis conforme, case « vérifié sur le Kbis » exigée. */
+      kbisACocher?: string;
     }
   | { ok: false; message: string };
 
@@ -193,7 +193,7 @@ export async function appliquerDecisionAction(input: {
   texte?: string | null;
   /** Case « J'ai vérifié : cette personne a bien le droit d'engager cette entreprise » (10/10). */
   nomVerifie?: boolean;
-  /** Case « J'ai vérifié sur le Kbis » (SIREN identique, entreprise en activité, Kbis de moins de 3 mois, code NAF). */
+  /** Case « J'ai vérifié sur le Kbis… » (registre muet) ; revérifiée côté serveur (lot 39). */
   kbisVerifie?: boolean;
 }): Promise<Retour> {
   const refus = await exigerAdmin();

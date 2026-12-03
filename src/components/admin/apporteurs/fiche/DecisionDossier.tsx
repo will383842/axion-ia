@@ -23,11 +23,9 @@ const LIBELLE: Record<Decision, { bouton: string; envoyer: string }> = {
 
 export function DecisionDossier({
   apporteurId,
-  blocageContresignature = null,
 }: {
   apporteurId: string;
   /** Registre indisponible sans Kbis conforme : contresigner est impossible (le serveur refuse aussi). */
-  blocageContresignature?: string | null;
 }) {
   const onReussite = useSignalerReussite();
   const [note, setNote] = useState("");
@@ -39,8 +37,8 @@ export function DecisionDossier({
   // Contresignature (10/10) : nom absent du registre → alerte + case à cocher, jamais un blocage.
   const [alerteNom, setAlerteNom] = useState<string | null>(null);
   const [nomVerifie, setNomVerifie] = useState(false);
-  // Registre muet mais Kbis conforme reçu : case « vérifié sur le Kbis » exigée.
-  const [alerteKbis, setAlerteKbis] = useState<string | null>(null);
+  // Registre muet et Kbis conforme (lot 39) : case « vérifié sur le Kbis », jamais cochée d'avance.
+  const [kbisACocher, setKbisACocher] = useState<string | null>(null);
   const [kbisVerifie, setKbisVerifie] = useState(false);
   const [enCours, demarrer] = useTransition();
   const fermer = () => {
@@ -49,7 +47,7 @@ export function DecisionDossier({
     setTexte(null);
     setAlerteNom(null);
     setNomVerifie(false);
-    setAlerteKbis(null);
+    setKbisACocher(null);
     setKbisVerifie(false);
   };
 
@@ -63,7 +61,7 @@ export function DecisionDossier({
         setEmail(r.email);
         setAlerteNom(r.alerteNom ?? null);
         setNomVerifie(false);
-        setAlerteKbis(r.alerteKbis ?? null);
+        setKbisACocher(r.kbisACocher ?? null);
         setKbisVerifie(false);
       } else {
         setRetour(r);
@@ -78,7 +76,7 @@ export function DecisionDossier({
         setTexte(t);
         setEmail(r.email);
         setAlerteNom(r.alerteNom ?? null);
-        setAlerteKbis(r.alerteKbis ?? null);
+        setKbisACocher(r.kbisACocher ?? null);
       } else {
         setRetour(r);
       }
@@ -119,7 +117,7 @@ export function DecisionDossier({
           <button
             type="button"
             className="admin-button"
-            disabled={enCours || blocageContresignature !== null}
+            disabled={enCours}
             onClick={() => preparer("contresigner")}
           >
             {LIBELLE.contresigner.bouton}
@@ -140,11 +138,6 @@ export function DecisionDossier({
           >
             {LIBELLE.refuser.bouton}
           </button>
-          {blocageContresignature ? (
-            <p className="basis-full text-[length:var(--text-admin-sm)] font-semibold text-[color:var(--color-admin-warning-fg)]">
-              {blocageContresignature}
-            </p>
-          ) : null}
         </div>
       ) : (
         <ApercuEmail
@@ -157,16 +150,16 @@ export function DecisionDossier({
           onAnnuler={fermer}
           envoiBloque={
             choix === "contresigner" &&
-            ((alerteNom !== null && !nomVerifie) || (alerteKbis !== null && !kbisVerifie))
+            ((alerteNom !== null && !nomVerifie) || (kbisACocher !== null && !kbisVerifie))
           }
           avantEnvoi={
-            choix === "contresigner" && (alerteNom || alerteKbis) ? (
-              <>
+            choix === "contresigner" && (alerteNom || kbisACocher) ? (
+              <div
+                role="alert"
+                className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
+              >
                 {alerteNom ? (
-                  <div
-                    role="alert"
-                    className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
-                  >
+                  <>
                     <p className="font-semibold">⚠️ {alerteNom}</p>
                     <label className="flex items-start gap-[var(--space-admin-2)]">
                       <input
@@ -180,14 +173,14 @@ export function DecisionDossier({
                         entreprise
                       </span>
                     </label>
-                  </div>
+                  </>
                 ) : null}
-                {alerteKbis ? (
-                  <div
-                    role="alert"
-                    className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
-                  >
-                    <p className="font-semibold">⚠️ {alerteKbis}</p>
+                {kbisACocher ? (
+                  <>
+                    <p className="font-semibold">
+                      ⚠️ Le registre public ne confirme pas ce SIREN : seul le Kbis déposé, jugé
+                      conforme, permet de contresigner.
+                    </p>
                     <label className="flex items-start gap-[var(--space-admin-2)]">
                       <input
                         type="checkbox"
@@ -195,14 +188,11 @@ export function DecisionDossier({
                         onChange={(e) => setKbisVerifie(e.target.checked)}
                         disabled={enCours}
                       />
-                      <span>
-                        J&apos;ai vérifié sur le Kbis : SIREN identique au contrat, entreprise en
-                        activité (non radiée), Kbis de moins de 3 mois, code NAF
-                      </span>
+                      <span>{kbisACocher}</span>
                     </label>
-                  </div>
+                  </>
                 ) : null}
-              </>
+              </div>
             ) : null
           }
         />

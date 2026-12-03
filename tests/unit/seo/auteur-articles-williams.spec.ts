@@ -8,6 +8,8 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -24,9 +26,15 @@ vi.mock("@/lib/seo", async (importOriginal) => ({
   SITE_URL: "https://axion-ia.com",
 }));
 
-import { buildBlogPostingEquipeJsonLd } from "@/lib/seo-content-gen-factories";
+import {
+  buildBlogPostingEquipeJsonLd,
+  buildHowToJsonLd,
+  buildNewsArticleJsonLd,
+} from "@/lib/seo-content-gen-factories";
 import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
-import { BRAND, FOUNDER } from "@/lib/brand";
+import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
+import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
+import { BRAND, FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
 import { articlesBlogPourLlms, resumeCourt, sectionBlogLlms } from "../../../src/app/_llms/blog";
 
 const RACINE = path.resolve(__dirname, "../../..");
@@ -143,6 +151,21 @@ describe("llms.txt et llms-full.txt : section Blog", () => {
     );
   });
 
+  it("mode court : 12 titres de 110 caractères restent sous 3 200 caractères", () => {
+    const titre = `${"Intelligence artificielle en entreprise ".repeat(4)}`.slice(0, 110).trim();
+    const douze = Array.from({ length: 14 }, (_, i) => ({
+      titre: `${titre} ${i}`,
+      url: `https://axion-ia.com/fr/blog/article-${i}`,
+      resume: "Un résumé assez long pour être coupé en mode court, sur plusieurs mots utiles.",
+    }));
+    const section = sectionBlogLlms(douze, "https://axion-ia.com", true);
+    expect(section.length).toBeLessThan(3200);
+    expect(
+      (section.match(/^- \[[^\]]+\]\(https:\/\/axion-ia\.com\/fr\/blog\/article-/gm) ?? []).length,
+    ).toBe(12);
+    expect(section).toContain("…");
+  });
+
   it("section vide sans article, et au build stub", async () => {
     expect(sectionBlogLlms([], "https://axion-ia.com")).toBe("");
     process.env["DATABASE_URL"] = "postgresql://stub:stub@stub.invalid:5432/stub";
@@ -171,5 +194,80 @@ describe("llms.txt et llms-full.txt : section Blog", () => {
   it("la source est le builder du sitemap des articles, sans liste en dur", () => {
     const src = lire("src/app/_llms/blog.ts");
     expect(src).toContain('sitemap({ id: Promise.resolve("blog") })');
+  });
+});
+
+describe("guides et actualités : signés Williams Jullin", () => {
+  const base = {
+    title: "T",
+    description: "D",
+    slug: "s",
+    locale: "fr" as const,
+    publishedAt: "2026-01-01",
+    updatedAt: "2026-01-02",
+  };
+
+  it("NewsArticle : Person complet, plus de creator ni de renvoi à la fiche de la persona", () => {
+    const ld = buildNewsArticleJsonLd({ ...base, auteur: auteurArticleJsonLd() });
+    expect(ld["author"]).toMatchObject({ "@id": FOUNDER_PERSON_ID, sameAs: [FOUNDER.linkedin] });
+    expect(ld["creator"]).toBeUndefined();
+    const txt = JSON.stringify(ld);
+    expect(txt.toLowerCase()).not.toContain("manon");
+    expect(ld["usageInfo"]).toContain("/transparence");
+  });
+
+  it("HowTo : même auteur", () => {
+    const ld = buildHowToJsonLd({ ...base, name: "N", steps: [], auteur: auteurArticleJsonLd() });
+    expect(ld["author"]).toMatchObject({ "@type": "Person", name: FOUNDER.fullName });
+    expect(JSON.stringify(ld).toLowerCase()).not.toContain("manon");
+  });
+
+  it("l'avis d'IA renvoie à /transparence, jamais à la fiche de la persona", () => {
+    const ld = buildNewsArticleJsonLd({ ...base, auteur: auteurArticleJsonLd() });
+    expect(ld["disambiguatingDescription"]).toContain("/transparence");
+    expect(ld["disambiguatingDescription"]).not.toContain("equipe/manon");
+  });
+
+  it("la signature visible est celle du fondateur", () => {
+    expect(bylineAuteurArticle("fr")).toMatchObject({
+      nom: "Williams Jullin",
+      href: "/equipe/williams",
+    });
+  });
+
+  it("les pages guides et actualités et leurs gabarits ne lisent plus la persona", () => {
+    for (const f of [
+      "src/app/[locale]/guides/[slug]/page.tsx",
+      "src/app/[locale]/actualites/[slug]/page.tsx",
+      "src/components/article-v2/gabarits/GabaritGuidePilier.tsx",
+      "src/components/article-v2/gabarits/GabaritActualite.tsx",
+    ]) {
+      expect(lire(f), f).not.toMatch(/Manon|manon/);
+    }
+  });
+});
+
+describe("FAQPage : l'auteur est le fondateur, jamais la persona", () => {
+  it("<ArticleFaq> rendu : le JSON-LD ne contient pas « manon » et renvoie au fondateur", () => {
+    const html = renderToStaticMarkup(
+      createElement(ArticleFaq, {
+        items: [{ question: "Combien ça coûte ?", answer: "<p>Entre deux et cinq jours.</p>" }],
+        locale: "fr",
+        variante: "v2",
+      }),
+    );
+    const ld = html.match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? "";
+    expect(ld).toContain("FAQPage");
+    expect(ld.toLowerCase()).not.toContain("manon");
+    expect(ld).toContain(FOUNDER_PERSON_ID);
+  });
+
+  it("actualités : metadata et flux RSS signent le fondateur", () => {
+    expect(lire("src/app/[locale]/actualites/[slug]/page.tsx")).toContain(
+      "authors: [FOUNDER.fullName]",
+    );
+    const feed = lire("src/app/[locale]/actualites/feed.xml/route.ts");
+    expect(feed).toContain("const creator = FOUNDER.fullName;");
+    expect(feed).not.toContain("row.author?.name");
   });
 });

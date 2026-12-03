@@ -15,6 +15,12 @@
 import { useEffect, useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+/** Dépôt « téléphone » (lot 39) : 25 Mo, photo prise sur le moment OU fichier, HEIC compris. */
+const TAILLE_MAX_MOBILE = 25 * 1024 * 1024;
+const ACCEPT_MOBILE = "application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif";
+const TEXTE_TROP_LOURD =
+  "Ce fichier est trop lourd (25 Mo au maximum). Reprenez la photo ou envoyez un PDF plus léger.";
+
 /** Les textes du dépôt, donnés par chaque monde (FAC-10). */
 export interface TextesDepotPiece {
   readonly connexionPerdue: string;
@@ -77,6 +83,7 @@ export function DepotPiece({
   motifLibelle,
   avecDate = false,
   moisAnnee,
+  photosMobile = false,
 }: {
   action: ActionDepotPiece;
   textes: TextesDepotPiece;
@@ -91,6 +98,12 @@ export function DepotPiece({
   avecDate?: boolean;
   /** Mois et année demandés avant l'envoi (libellé, nom du champ envoyé « AAAA-MM »). */
   moisAnnee?: { readonly libelle: string; readonly champ: string };
+  /**
+   * Un seul gros bouton « photo ou fichier » (appareil photo ET fichiers, sans forcer
+   * `capture`), HEIC/WebP acceptés, 25 Mo. À n'activer que si l'action serveur appelle le
+   * contrôle en mode `photosMobile`.
+   */
+  photosMobile?: boolean;
 }) {
   const router = useRouter();
   const uid = useId();
@@ -100,6 +113,7 @@ export function DepotPiece({
   const [mois, setMois] = useState("");
   const [annee, setAnnee] = useState("");
   const [apercu, setApercu] = useState<{ url: string; image: boolean } | null>(null);
+  const [apercuIllisible, setApercuIllisible] = useState(false);
   // L'adresse locale de l'aperçu est libérée quand on la remplace ou qu'on quitte l'étape.
   useEffect(() => () => (apercu ? URL.revokeObjectURL(apercu.url) : undefined), [apercu]);
   const aujourdhui = new Date().toISOString().slice(0, 10);
@@ -113,6 +127,8 @@ export function DepotPiece({
     e.target.value = "";
     if (!fichier) return;
     setErreur(null);
+    setApercuIllisible(false);
+    if (photosMobile && fichier.size > TAILLE_MAX_MOBILE) return setErreur(TEXTE_TROP_LOURD);
     const fd = new FormData();
     fd.set("id", id);
     fd.set("jeton", jeton);
@@ -124,7 +140,10 @@ export function DepotPiece({
       try {
         const r = await action(fd);
         if (!r.ok) return setErreur(r.message);
-        setApercu({ url: URL.createObjectURL(fichier), image: fichier.type.startsWith("image/") });
+        setApercu({
+          url: URL.createObjectURL(fichier),
+          image: fichier.type.startsWith("image/") || /\.(heic|heif|webp)$/i.test(fichier.name),
+        });
         router.refresh();
       } catch {
         // Coupure réseau : le message reste sur l'écran, le choix de la date aussi.
@@ -163,10 +182,14 @@ export function DepotPiece({
         <p className="text-fg-soft mt-1 truncate text-[14px]">{piece.nomFichier}</p>
       ) : null}
       {presente && apercu ? (
-        apercu.image ? (
+        apercu.image && apercuIllisible ? (
+          // Certains navigateurs ne savent pas afficher un HEIC : la pièce est bien envoyée.
+          <p className="text-fg-soft mt-2 text-[15px]">Photo bien reçue (aperçu indisponible).</p>
+        ) : apercu.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:), pas d'optimisation possible
           <img
             src={apercu.url}
+            onError={() => setApercuIllisible(true)}
             alt={TEXTES.apercuDe(libelle)}
             className="border-border mt-2 max-h-48 w-auto rounded-xl border object-contain"
           />
@@ -236,33 +259,61 @@ export function DepotPiece({
         </fieldset>
       ) : null}
 
-      <div
-        className={`mt-3 grid grid-cols-2 gap-2 ${bloque ? "pointer-events-none opacity-60" : ""}`}
-      >
-        <label className={bouton}>
-          <input
-            type="file"
-            accept=".jpg,.jpeg,.png"
-            capture="environment"
-            className="sr-only"
-            disabled={bloque}
-            onChange={envoyer}
-            aria-label={`${libelle} : prendre une photo`}
-          />
-          {enCours ? TEXTES.envoi : "Photo"}
-        </label>
-        <label className={bouton}>
-          <input
-            type="file"
-            accept=".pdf,.jpg,.jpeg,.png"
-            className="sr-only"
-            disabled={bloque}
-            onChange={envoyer}
-            aria-label={`${libelle} : choisir un fichier`}
-          />
-          {enCours ? TEXTES.envoi : presente || aRenvoyer ? TEXTES.remplacer : "Fichier"}
-        </label>
-      </div>
+      {photosMobile ? (
+        <div className={`mt-3 ${bloque ? "pointer-events-none opacity-60" : ""}`}>
+          <label className={`${bouton} min-h-[56px] w-full text-[17px]`}>
+            <input
+              type="file"
+              accept={ACCEPT_MOBILE}
+              className="sr-only"
+              disabled={bloque}
+              onChange={envoyer}
+              aria-label={`${libelle} : prendre une photo ou choisir un fichier`}
+            />
+            {enCours
+              ? TEXTES.envoi
+              : presente || aRenvoyer
+                ? TEXTES.remplacer
+                : "Prendre une photo ou choisir un fichier"}
+          </label>
+          <p className="text-fg-soft mt-1 text-[14px]">
+            Photo, PDF ou fichier de votre téléphone, 25 Mo au maximum.
+          </p>
+          {enCours ? (
+            <p role="status" className="text-terracotta-deep mt-2 text-[15px] font-semibold">
+              {TEXTES.envoi} Ne quittez pas la page.
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <div
+          className={`mt-3 grid grid-cols-2 gap-2 ${bloque ? "pointer-events-none opacity-60" : ""}`}
+        >
+          <label className={bouton}>
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png"
+              capture="environment"
+              className="sr-only"
+              disabled={bloque}
+              onChange={envoyer}
+              aria-label={`${libelle} : prendre une photo`}
+            />
+            {enCours ? TEXTES.envoi : "Photo"}
+          </label>
+          <label className={bouton}>
+            <input
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png"
+              className="sr-only"
+              disabled={bloque}
+              onChange={envoyer}
+              aria-label={`${libelle} : choisir un fichier`}
+            />
+            {enCours ? TEXTES.envoi : presente || aRenvoyer ? TEXTES.remplacer : "Fichier"}
+          </label>
+        </div>
+      )}
       {erreur ? (
         <p role="alert" className="text-error mt-2 text-[15px] font-semibold">
           {erreur}

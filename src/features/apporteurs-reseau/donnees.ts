@@ -470,8 +470,8 @@ export async function enregistrerActivite(
 }
 
 /**
- * Dépose une pièce. Contrôles : format (PDF, PNG, JPG) par l'extension ET les premiers
- * octets, taille, antivirus (le verdict « sain » est OBLIGATOIRE : un fichier infecté est
+ * Dépose une pièce. Contrôles : format (PDF, JPG, PNG, WebP, HEIC iPhone ; photos converties en JPEG,
+ * EXIF/GPS retirés) par les premiers octets, taille (25 Mo), antivirus (le verdict « sain » est OBLIGATOIRE : un fichier infecté est
  * refusé, et si l'antivirus ne répond pas la pièce est refusée aussi — jamais de pièce
  * gardée sans verdict). Un nouveau dépôt remplace la pièce courante du même type ; une
  * pièce d'identité remplacée voit son contenu purgé.
@@ -485,7 +485,10 @@ export async function deposerPiece(
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   // Format, taille, antivirus, empreinte : le dépôt contrôlé commun (FAC-6). Le chiffrement
   // au repos reste ici, dans la transaction.
-  const controle = await controlerPiece(nomFichier, octets, { alerterAntivirusIndisponible });
+  const controle = await controlerPiece(nomFichier, octets, {
+    alerterAntivirusIndisponible,
+    photosMobile: true,
+  });
   if (!controle.ok) return controle;
   const maintenant = new Date();
   let pieceId = "";
@@ -507,7 +510,7 @@ export async function deposerPiece(
         data: {
           apporteurId,
           type,
-          nomFichier: nomFichier.slice(0, 200),
+          nomFichier: controle.nomFichier.slice(0, 200),
           typeMime: controle.typeMime,
           taille: controle.taille,
           sha256: controle.sha256,
@@ -518,7 +521,7 @@ export async function deposerPiece(
       pieceId = p.id;
       await tx.pieceApporteurContenu.create({
         // Chiffrées au repos (07/10), comme l'IBAN : l'empreinte `sha256` reste celle du clair.
-        data: { pieceId: p.id, octets: chiffrerContenuPiece(octets) },
+        data: { pieceId: p.id, octets: chiffrerContenuPiece(controle.octets) },
       });
     },
     { timeout: 15_000 },
