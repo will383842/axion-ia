@@ -18,7 +18,6 @@ vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => (typeof v === "string" ? v.replace(/^enc:/, "") : v),
 }));
-vi.mock("@/server/equipe/photo-collaborateur", () => ({ retirerPhotoCollaborateur: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/envois", () => ({ envoyerPhotoARefaire: m.envoyer }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
@@ -163,7 +162,7 @@ describe("Photo à refaire", () => {
     expect(m.envoyer.mock.calls[0]![0].motif).toBe("La photo ne convient pas pour la page.");
   });
 
-  it("e-mail non parti : la photo reste retirée et l'écran le dit", async () => {
+  it("e-mail non parti : la photo reste refusée et l'écran le dit", async () => {
     m.envoyer.mockResolvedValue("indisponible");
     expect(await photoARefaire(ID, "de_face")).toEqual({ ok: true, courriel: "non-envoye" });
     m.envoyer.mockRejectedValue(new Error("file coupée"));
