@@ -83,6 +83,7 @@ import { FOUNDER } from "@/lib/brand";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
+import { dateLisible } from "@/lib/date-lisible";
 
 // Sprint 8 V2 : ISR Next 16 — la route est pré-rendue au build pour les slugs
 // FS connus (generateStaticParams) puis re-validée toutes les heures. Les
@@ -692,7 +693,7 @@ export default async function BlogArticle({ params }: Props) {
           </Link>
           <span aria-hidden="true">·</span>
           <time dateTime={view.publishedAt} className="tabular-nums">
-            {isFr ? "Publié le" : "Published"} {view.publishedAt}
+            {isFr ? "Publié le" : "Published"} {dateLisible(view.publishedAt, loc)}
           </time>
           <span aria-hidden="true">·</span>
           <span>{view.readingTime}</span>
@@ -719,7 +720,7 @@ export default async function BlogArticle({ params }: Props) {
             <span>
               {isFr ? "Mis à jour le " : "Updated "}
               <time dateTime={view.updatedAt ?? view.publishedAt} className="tabular-nums">
-                {view.updatedAt ?? view.publishedAt}
+                {dateLisible(view.updatedAt ?? view.publishedAt, loc)}
               </time>
             </span>
           </div>
