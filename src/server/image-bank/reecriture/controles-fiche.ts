@@ -79,7 +79,13 @@ export interface Manquement {
   champ: string;
   message: string;
   extrait?: string;
+  /** `false` : avertissement, signalé sans refuser. Absent : bloquant. */
+  bloquant?: false;
 }
+
+/** Un reproche non classé est bloquant. */
+export const estBloquant = (reproche: { bloquant?: boolean }): boolean =>
+  reproche.bloquant !== false;
 
 const CHAMPS_COURTS = [
   "title",
@@ -167,6 +173,8 @@ const CHAMPS_A_PHRASES = [
   "ogDescription",
 ] as const;
 export const MOTS_PAR_PHRASE = 20;
+/** Au-delà de 20 mots : avertissement ; au-delà de 30 : refus. */
+export const MOTS_PAR_PHRASE_MAX = 30;
 
 /** La ponctuation isolée (« : », « ; ») n'est pas un mot. */
 const motsDePhrase = (phrase: string): number =>
@@ -212,6 +220,7 @@ interface Regle {
   critere: number;
   message: string;
   regex: RegExp;
+  bloquant?: false;
 }
 
 const REGLES: ReadonlyArray<Regle> = [
@@ -340,6 +349,7 @@ const REGLES: ReadonlyArray<Regle> = [
   {
     critere: 23,
     message: "tournure de prudence ou texte qui parle de la fiche",
+    bloquant: false,
     regex: motif(
       "sans\\s+rien\\s+promettre",
       "sans\\s+promesses?",
@@ -405,6 +415,9 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
   const refuser = (critere: number, champ: string, message: string, extrait?: string): void => {
     manquements.push({ critere, champ, message, ...(extrait ? { extrait } : {}) });
   };
+  const avertir = (critere: number, champ: string, message: string, extrait: string): void => {
+    manquements.push({ critere, champ, message, extrait, bloquant: false });
+  };
 
   const liensDesTextes: string[] = [];
   const image = { slug: contexte.slug, ville: contexte.villeSlug };
@@ -430,7 +443,8 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
       const trouve = regle.regex.exec(texte);
       if (!trouve) continue;
       const message = trouve[0] === "€" ? MESSAGE_SIGNE_EURO : regle.message;
-      refuser(regle.critere, champ, message, trouve[0]);
+      const signaler = regle.bloquant === false ? avertir : refuser;
+      signaler(regle.critere, champ, message, trouve[0]);
     }
     const enLettres = texte.match(NOMBRE_COMPOSE)?.find((n) => chiffresImage.has(valeurDe(n)));
     if (enLettres) refuser(1, champ, "chiffre de l'image écrit en lettres", enLettres);
@@ -457,7 +471,8 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
       for (const phrase of phrases) {
         const mots = motsDePhrase(phrase);
         if (mots > MOTS_PAR_PHRASE) {
-          refuser(23, champ, `phrase de ${mots} mots (${MOTS_PAR_PHRASE} au plus)`, phrase);
+          const signaler = mots > MOTS_PAR_PHRASE_MAX ? refuser : avertir;
+          signaler(23, champ, `phrase de ${mots} mots (${MOTS_PAR_PHRASE} au plus)`, phrase);
         }
       }
     }
@@ -511,7 +526,7 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
     situationSeule.trim() &&
     motsSeuls(premierePhrase(fiche.description)).includes(situationSeule)
   ) {
-    refuser(30, "description", "l'ouverture recopie la situation de l'angle", situation);
+    avertir(30, "description", "l'ouverture recopie la situation de l'angle", situation);
   }
   if (!situation.trim()) refuser(34, "angle.situation", "angle incomplet");
   if (!secteur.trim()) refuser(34, "angle.secteur", "angle incomplet");

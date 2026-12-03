@@ -6,7 +6,9 @@ import { MODELE_SONNET } from "../client-api.mjs";
 import { texteImageDe } from "../commun.mjs";
 
 import {
+  CRITERES_TOUJOURS_BLOQUANTS,
   EXEMPLE_ANNONCE,
+  NIVEAUX,
   HORS_IMAGE,
   appelerJson,
   donnees,
@@ -73,6 +75,8 @@ export function validerAvis(agent, brut, fiche, numeros = null) {
       champ,
       extrait,
       raison: correction ? `${constat} Correction : ${correction}` : constat,
+      // Non classé = bloquant.
+      bloquant: CRITERES_TOUJOURS_BLOQUANTS.includes(numero) || jugement?.bloquant !== false,
       ...(prouve ? {} : { non_prouve: true }),
     });
   }
@@ -97,8 +101,9 @@ export async function controler({ appel, agent, fiche, page, image, compter }) {
         .map((c) => `${c.numero}. ${c.libelle}`)
         .join(" ; ")}`,
       PREUVE,
+      NIVEAUX,
       ...rappel,
-      'Format : {"avis":{"<numéro>":{"constat":"","champ":"","extrait":"","correction":"","ok":true}},"reformulation":""}.',
+      'Format : {"avis":{"<numéro>":{"constat":"","champ":"","extrait":"","correction":"","ok":true,"bloquant":true}},"reformulation":""}.',
     ].join("\n\n");
     return appelerJson(
       appel,
@@ -123,8 +128,10 @@ export async function controler({ appel, agent, fiche, page, image, compter }) {
   // Seul un échec du second appel remplace le premier retour ; les avis restent ceux du premier.
   return {
     ...premier,
-    retours: premier.retours.map(
-      (r) => (r.non_prouve && second.retours.find((s) => s.critere === r.critere)) || r,
-    ),
+    retours: premier.retours.map((r) => {
+      const repris = r.non_prouve && second.retours.find((s) => s.critere === r.critere);
+      // La redemande cherche une preuve : elle ne déclasse jamais un reproche bloquant.
+      return repris ? { ...repris, bloquant: r.bloquant || repris.bloquant } : r;
+    }),
   };
 }

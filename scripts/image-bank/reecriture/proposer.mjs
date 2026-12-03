@@ -46,6 +46,7 @@ export function retrograder(etats) {
       continue;
     }
     etat.statut = etat.arbitre ? "refusee" : "en_correction";
+    delete etat.avertissements;
     etat.rates = [...new Set(ratees.map((m) => m.critere))];
     etat.retours = ratees.map((m) => ({
       critere: m.critere,

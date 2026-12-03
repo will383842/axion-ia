@@ -35,7 +35,11 @@ const rejouer = (slug: string, module: Module, contexte: Partial<ContexteFiche> 
 describe("fiches finales du rejeu L0d", () => {
   it("refuse la phrase de 28 mots du résumé, avec la phrase en extrait", () => {
     const rate = rejouer(CINQ_HEURES, "implementations").find((m) => m.champ === "aiSummary");
-    expect(rate).toMatchObject({ critere: 23, message: "phrase de 28 mots (20 au plus)" });
+    expect(rate).toMatchObject({
+      critere: 23,
+      message: "phrase de 28 mots (20 au plus)",
+      bloquant: false,
+    });
     expect(rate?.extrait).toMatch(/^Axion-IA aide les PME .+ façon de travailler\.$/);
   });
 
@@ -61,8 +65,12 @@ describe("fiches finales du rejeu L0d", () => {
     const rates = rejouer(CHOIX, "audits");
     expect(rates).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ critere: 23, extrait: "nous ne reprenons pas" }),
-        expect.objectContaining({ critere: 30, champ: "description" }),
+        expect.objectContaining({
+          critere: 23,
+          extrait: "nous ne reprenons pas",
+          bloquant: false,
+        }),
+        expect.objectContaining({ critere: 30, champ: "description", bloquant: false }),
       ]),
     );
   });
@@ -80,10 +88,20 @@ describe("nombres composés et phrases", () => {
     expect(manquements(caption, texteImage).map((m) => m.critere)).toEqual([1]);
   });
 
-  it("accepte vingt mots et refuse le vingt et unième", () => {
-    const vingt = Array.from({ length: 20 }, () => "mot").join(" ");
-    expect(manquements(`${vingt} : .`)).toEqual([]);
-    expect(manquements(`${vingt} encore.`).map((m) => m.critere)).toEqual([23]);
+  const phrase = (mots: number) => `${Array.from({ length: mots }, () => "mot").join(" ")} : .`;
+
+  it("accepte vingt mots", () => {
+    expect(manquements(phrase(20))).toEqual([]);
+  });
+
+  it.each([21, 30])("avertit sans refuser à %i mots", (mots) => {
+    expect(manquements(phrase(mots))).toMatchObject([{ critere: 23, bloquant: false }]);
+  });
+
+  it("refuse au-delà de trente mots", () => {
+    const rates = manquements(phrase(31));
+    expect(rates.map((m) => m.critere)).toEqual([23]);
+    expect(rates[0]).not.toHaveProperty("bloquant");
   });
 });
 

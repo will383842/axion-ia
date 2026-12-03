@@ -16,6 +16,12 @@ export const SOCLE = [
 export const systemeCommun = () =>
   [SOCLE, construireFaitsAutorises(), construireGuide()].join("\n\n");
 
+/** Critères jamais déclassés, quel que soit l'avis du modèle (prix, promesse, interdits). */
+export const CRITERES_TOUJOURS_BLOQUANTS = [1, 2, 3, 4, 5, 6, 7, 10];
+
+export const NIVEAUX =
+  'Classez chaque reproche. "bloquant":true : prix ou promesse de résultat, information inventée, texte infidèle à l\'image, terme interdit (Grenoble hors de sa fiche, mention d\'une image générée par IA, faux collaborateurs…), texte copié d\'une autre fiche. "bloquant":false : mot approximatif pour un élément visible, tournure, répétition légère, style, ouverture proche de la formule du pilote, désaccord de style. Dans le doute : true.';
+
 /** Ce qui est annoncé comme exemple ne décrit pas l'image. */
 export const EXEMPLE_ANNONCE =
   "Un exemple annoncé comme tel (« Prenons l'exemple d'un… ») et le secteur d'exemple fixé par le pilote ne décrivent pas l'image : ne les jugez pas comme des affirmations sur ce qu'elle montre. Ils restent soumis à tous les interdits. Tout ce qui est dit montré par l'image se juge sévèrement. Signaler qu'un texte figure sur l'image, sans le citer, est fidèle. Le citer est fidèle aussi s'il ne contient ni chiffre ni promesse.";

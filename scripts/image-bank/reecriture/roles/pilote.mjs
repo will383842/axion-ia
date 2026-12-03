@@ -7,7 +7,14 @@ import { GRILLE } from "../../../../src/server/image-bank/reecriture/grille.ts";
 import { MODELE_OPUS } from "../client-api.mjs";
 import { TEXTE_IMAGE_NON_TRANSCRIT, texteImageDe } from "../commun.mjs";
 
-import { EXEMPLE_ANNONCE, appelerJson, donnees, notesFiche, systemeCommun } from "./commun.mjs";
+import {
+  EXEMPLE_ANNONCE,
+  NIVEAUX,
+  appelerJson,
+  donnees,
+  notesFiche,
+  systemeCommun,
+} from "./commun.mjs";
 
 export const LOTS_RELUS_EN_ENTIER = ["L0", "L5", "LP"];
 const PART_RELUE_AILLEURS = 4;
@@ -109,6 +116,8 @@ export function validerRelecture(brut) {
     criteres: Array.isArray(brut.criteres)
       ? brut.criteres.map(Number).filter((n) => GRILLE.some((c) => c.numero === n))
       : [],
+    // Non classé = bloquant.
+    bloquant: brut.bloquant !== false,
   };
 }
 
@@ -118,6 +127,7 @@ export function relire({ appel, fiche, page, image, compter }) {
     "Rôle : pilote, dernière relecture avant publication. Refusez au moindre fait inventé, promesse, jargon ou tournure qui sent le gabarit.",
     "Longueurs et chiffres vérifiés par script, ne les rejugez pas.",
     EXEMPLE_ANNONCE,
+    NIVEAUX,
     ...notesFiche(page),
     `Lien de ville autorisé (page indexée) : ${ville ?? "aucun"}`,
     `Fiche proposée : ${donnees(fiche)}`,
@@ -127,7 +137,7 @@ export function relire({ appel, fiche, page, image, compter }) {
     )
       .map((c) => `${c.numero}. ${c.libelle}`)
       .join(" ; ")}`,
-    'Format : {"validee":true,"raisons":[],"champs":[],"criteres":[n]} (en cas de refus, "champs" nomme les champs fautifs et "criteres" le numéro du critère raté).',
+    'Format : {"validee":true,"raisons":[],"champs":[],"criteres":[n],"bloquant":true} (en cas de refus, "champs" nomme les champs fautifs, "criteres" le numéro du critère raté, et "bloquant" vaut true si un seul reproche est bloquant).',
   ].join("\n\n");
   return appelerJson(
     appel,
