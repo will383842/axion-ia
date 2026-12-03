@@ -51,7 +51,7 @@ beforeEach(() => {
 describe("deposerPiece par un administrateur", () => {
   it("remplace sans effacer : l'ancienne est marquée remplacée, rien n'est supprimé", async () => {
     const r = await deposerPiece("app", "identite", "carte.jpg", ok.octets, null, admin);
-    expect(r).toEqual({ ok: true, pieceId: "nouvelle" });
+    expect(r).toEqual({ ok: true, pieceId: "nouvelle", remplacees: 1 });
     expect(m.tx.pieceApporteur.updateMany.mock.calls[0]![0].data).toHaveProperty("remplaceeAt");
     expect(m.tx.pieceApporteur.deleteMany).not.toHaveBeenCalled();
     expect(m.tx.pieceApporteurContenu.deleteMany).not.toHaveBeenCalled();
@@ -93,5 +93,28 @@ describe("deposerPiece par un administrateur", () => {
     await deposerPiece("app", "identite", "c.jpg", ok.octets, null, admin);
     expect(m.alerteVigilance).not.toHaveBeenCalled();
     expect(m.alerteInterne).not.toHaveBeenCalled();
+  });
+
+  it("premier dépôt : aucune pièce remplacée (remplacees = 0)", async () => {
+    m.tx.pieceApporteur.updateMany.mockResolvedValueOnce({ count: 0 });
+    const r = await deposerPiece("app", "identite", "carte.jpg", ok.octets, null, admin);
+    expect(r).toEqual({ ok: true, pieceId: "nouvelle", remplacees: 0 });
+    m.tx.pieceApporteur.create.mockClear();
+    const r2 = await deposerPiece("app", "autre", "p.pdf", ok.octets, null, {
+      ...admin,
+      libelle: "Procuration",
+    });
+    expect(r2).toMatchObject({ ok: true, remplacees: 0 });
+  });
+
+  it("pièce « autre » à remplacer introuvable : réponse propre, rien n'est créé, pas d'exception", async () => {
+    m.tx.pieceApporteur.updateMany.mockResolvedValueOnce({ count: 0 });
+    const r = await deposerPiece("app", "autre", "p.pdf", ok.octets, null, {
+      ...admin,
+      libelle: "Procuration",
+      remplaceId: "22222222-2222-4222-8222-222222222222",
+    });
+    expect(r).toEqual({ ok: false, message: "Pièce à remplacer introuvable." });
+    expect(m.tx.pieceApporteur.create).not.toHaveBeenCalled();
   });
 });

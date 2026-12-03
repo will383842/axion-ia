@@ -171,19 +171,26 @@ export async function deposerPieceAdminAction(fd: FormData): Promise<Retour> {
       { adminId, libelle: libelle || null, remplaceId: remplaceId || null },
     );
     if (!r.ok) return r;
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: adminId,
-        action: "apporteur_reseau.piece_deposee_admin",
-        targetType: "apporteur_reseau",
-        targetId: apporteurId,
-        changes: {
-          type,
-          pieceId: r.pieceId ?? null,
-          remplace: remplaceId !== "" || type !== "autre",
+    // Le dépôt est déjà enregistré : une panne du journal ne doit pas l'annoncer en échec.
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: adminId,
+          action: "apporteur_reseau.piece_deposee_admin",
+          targetType: "apporteur_reseau",
+          targetId: apporteurId,
+          changes: {
+            type,
+            pieceId: r.pieceId ?? null,
+            remplace: (r.remplacees ?? 0) > 0,
+          },
         },
-      },
-    });
+      });
+    } catch (err) {
+      Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+        tags: { action: "apporteurs-piece-admin", step: "journal" },
+      });
+    }
     rafraichir(apporteurId);
     return { ok: true, message: "Pièce enregistrée : à vérifier." };
   } catch (err) {

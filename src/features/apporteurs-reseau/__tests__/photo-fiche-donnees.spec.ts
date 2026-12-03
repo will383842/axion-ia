@@ -73,7 +73,7 @@ describe("dépôt de la photo", () => {
     ["WebP", WEBP],
   ])("%s accepté : pièce de type photo, à vérifier, sans alerte", async (_n, octets) => {
     const r = await deposerPiece("app", "photo", "photo.jpg", octets, null, admin);
-    expect(r).toEqual({ ok: true, pieceId: "nouvelle" });
+    expect(r).toEqual({ ok: true, pieceId: "nouvelle", remplacees: 1 });
     const data = m.tx.pieceApporteur.create.mock.calls[0]![0].data;
     expect(data).toMatchObject({ type: "photo", deposeeParAdminId: admin.adminId, libelle: null });
     expect(m.alerteVigilance).not.toHaveBeenCalled();

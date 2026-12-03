@@ -14,6 +14,8 @@ import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-pe
 import { BlocPageEquipe } from "@/components/admin/apporteurs/fiche/BlocPageEquipe";
 import { PhotoApporteur } from "@/components/admin/apporteurs/fiche/PhotoApporteur";
 import { lirePageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-console";
+import { BlocRendezVousCalendly } from "@/components/admin/apporteurs/fiche/BlocRendezVousCalendly";
+import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche";
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
@@ -183,6 +185,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const voitPii = peutOuvrirDossierApporteur(acces.role);
   // Historique des e-mails : administrateurs seulement (les objets citent des montants, des noms).
   const voitEmails = peutVoirEmailsDesFiches(acces.role);
+  // « Rendez-vous Calendly » : administrateurs seulement ; une panne de lecture est affichée.
+  const rendezVousCalendly = voitEmails
+    ? await lireRendezVousCalendlyDeLaFiche(fiche.submissionId)
+    : null;
   const historiqueVide = { emails: [], tronque: false, adresses: [] as string[] };
   // Une panne de lecture du journal ne doit pas casser la fiche : on l'affiche (« panne »).
   let panneEmails = false;
@@ -534,6 +540,13 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           />
         </AdminCard>
       </div>
+
+      {rendezVousCalendly ? (
+        <BlocRendezVousCalendly
+          lecture={rendezVousCalendly}
+          hrefBase={`/fr/${adminPrefix}/contacts/appels`}
+        />
+      ) : null}
 
       {messagesRecus ? <MessagesRecus messages={messagesRecus} /> : null}
 
