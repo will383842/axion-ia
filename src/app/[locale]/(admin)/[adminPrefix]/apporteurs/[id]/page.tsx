@@ -12,6 +12,7 @@ import { EnvoiLienDossier, ParrainEtNote } from "@/components/admin/apporteurs/f
 import { ChangerRegimeTva } from "@/components/admin/apporteurs/fiche/ChangerRegimeTva";
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import { BlocPageEquipe } from "@/components/admin/apporteurs/fiche/BlocPageEquipe";
+import { PhotoApporteur } from "@/components/admin/apporteurs/fiche/PhotoApporteur";
 import { lirePageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-console";
 import { BlocRendezVousCalendly } from "@/components/admin/apporteurs/fiche/BlocRendezVousCalendly";
 import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche";
@@ -62,6 +63,7 @@ import {
   lireChangementsRegimeTva,
   lireFicheApporteur,
   lirePiecesHistorique,
+  lirePhotoCourante,
   lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
@@ -252,6 +254,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         lienOuvrir: `${base}/${d.id}/pieces/${h.id}`,
       }))
     : [];
+  // Photo (console seulement) : lue et affichée pour qui voit les données personnelles, sinon rien.
+  const photo = voitPii ? await lirePhotoCourante(d.id).catch(() => null) : null;
   const pieces: PieceAffichee[] = d.pieces.map((p) => ({
     id: p.id,
     type: p.type,
@@ -274,16 +278,28 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
-      <AdminPageHeader
-        title={`${d.prenom} ${d.nom}`.trim() || "Apporteur"}
-        {...(d.denomination ? { description: d.denomination } : {})}
-        meta={<span className="font-semibold">{LIBELLE_STATUT_APPORTEUR[d.statut]}</span>}
-        actions={
-          <Link href={base} className="admin-button-secondary">
-            Tous les apporteurs
-          </Link>
-        }
-      />
+      <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
+        {voitPii ? (
+          <PhotoApporteur
+            apporteurId={d.id}
+            prenom={d.prenom}
+            nom={d.nom}
+            lienPhoto={photo ? `${base}/${d.id}/pieces/${photo.id}` : null}
+          />
+        ) : null}
+        <div className="min-w-0 flex-1">
+          <AdminPageHeader
+            title={`${d.prenom} ${d.nom}`.trim() || "Apporteur"}
+            {...(d.denomination ? { description: d.denomination } : {})}
+            meta={<span className="font-semibold">{LIBELLE_STATUT_APPORTEUR[d.statut]}</span>}
+            actions={
+              <Link href={base} className="admin-button-secondary">
+                Tous les apporteurs
+              </Link>
+            }
+          />
+        </div>
+      </div>
 
       <BlocDecision>
         {aVerifier ? (

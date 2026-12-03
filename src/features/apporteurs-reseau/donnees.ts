@@ -18,6 +18,7 @@ import {
   alerteAntivirusLimitee,
   controlerPiece,
 } from "@/server/pieces/depot-controle";
+import { detecterType } from "@/server/pieces/photo-mobile";
 import type {
   ApporteurReseauStatut,
   RegimeTvaApporteur,
@@ -265,7 +266,9 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     where: { id: apporteurId },
     include: {
       pieces: {
-        where: { remplaceeAt: null },
+        // La photo n'est pas une pièce du dossier : elle n'entre dans aucune règle (complétude,
+        // décision, relances, e-mails). Elle se lit à part (`lirePhotoCourante`).
+        where: { remplaceeAt: null, type: { not: "photo" } },
         orderBy: { deposeeAt: "asc" },
         select: {
           id: true,
@@ -492,6 +495,11 @@ export async function enregistrerActivite(
  * est gardée, et aucune alerte n'est envoyée (l'admin s'alerterait lui-même).
  * `remplaceId` : pour une pièce « autre » (plusieurs coexistent), la pièce précise remplacée.
  */
+export const MESSAGES_PHOTO = {
+  format: "La photo doit être au format JPEG, PNG ou WebP.",
+  taille: "La photo doit faire moins de 10 Mo.",
+} as const;
+
 export interface OrigineDepotAdmin {
   adminId: string;
   libelle?: string | null;
@@ -513,6 +521,14 @@ export async function deposerPiece(
   expireAt: Date | null = null,
   origine?: OrigineDepotAdmin,
 ): Promise<{ ok: true; pieceId?: string; remplacees?: number } | { ok: false; message: string }> {
+  // Photo (console seulement) : JPEG, PNG ou WebP reconnus par les octets, 10 Mo au plus. Ni PDF
+  // ni HEIC ; un faux .jpg (octets d'un autre type) est refusé ici, avant tout traitement.
+  if (type === "photo") {
+    const reel = detecterType(octets);
+    if (reel !== "jpeg" && reel !== "png" && reel !== "webp")
+      return { ok: false, message: MESSAGES_PHOTO.format };
+    if (octets.length > TAILLE_MAX_PIECE) return { ok: false, message: MESSAGES_PHOTO.taille };
+  }
   // Format, taille, antivirus, empreinte : le dépôt contrôlé commun (FAC-6). Le chiffrement
   // au repos reste ici, dans la transaction.
   const controle = await controlerPiece(nomFichier, octets, {

@@ -36,6 +36,7 @@ describe("migration de données dette_null_8_articles_2027", () => {
         !d.endsWith("_epingles_sur_page") &&
         !d.endsWith("_image_bank_faq_liens_fiche") &&
         !d.endsWith("_piece_apporteur_type_autre") &&
+        !d.endsWith("_piece_apporteur_type_photo") &&
         !d.endsWith("_emails_zoho_envoyes"),
     );
     expect(toutes).toContain(path.basename(DOSSIER));
