@@ -179,10 +179,10 @@ export const FICHE_SAINT_CHAMOND: FicheLocale = {
   ],
   prose: {
     tissu:
-      "L’Urssaf compte à Saint-Chamond, à fin 2025, 865 employeurs privés et 7 130 salariés. Le commerce domine par le nombre d’établissements (183), devant les services scientifiques et administratifs (146) et la construction (115). L’emploi dessine une autre carte : 52 établissements classés dans les autres produits industriels rassemblent 1 391 salariés, davantage que les 183 commerces et leurs 1 254 salariés. Les transports pèsent 241 salariés pour 32 établissements, l’agroalimentaire 126 pour 21.",
+      "L’Urssaf compte à Saint-Chamond, à fin 2025, 865 employeurs privés et 7 130 salariés. Par le nombre d’établissements, le commerce arrive premier (183), devant les services scientifiques et administratifs (146) et la construction (115). L’emploi dessine une autre carte : 52 établissements classés dans les autres produits industriels rassemblent 1 391 salariés, davantage que les 183 commerces et leurs 1 254 salariés. Les transports pèsent 241 salariés pour 32 établissements, l’agroalimentaire 126 pour 21.",
     ecosysteme:
-      "Saint-Chamond ne figure pas parmi les communes où nous avons pu confirmer un établissement d’enseignement supérieur par un site officiel ; nous n’en citons donc aucun. Les repères voisins, tous situés à Saint-Étienne, sont l’Université Jean Monnet, Mines Saint-Étienne, école d’ingénieurs tournée vers l’industrie et la santé, et la Cité du design, que Saint-Étienne Métropole pilote comme projet de quartier créatif. Nous n’avons conclu aucun partenariat avec ces institutions : elles servent de points de repère pour lire le bassin stéphanois.",
-    zone: "Selon Saint-Étienne Métropole, la zone Stelytec, à Saint-Chamond, est réservée à l’industrie : mécanique, métallurgie, transformation des matériaux. Saint-Chamond est l’une des 53 communes de cette intercommunalité (408 391 habitants), avec Firminy, Rive-de-Gier, L’Horme, La Grand-Croix et Le Chambon-Feugerolles pour voisines. Nous venons chez vous : 2 à 4 h d’audit, puis 4 h de formation pour 15 personnes au plus ; le lieu se choisit pendant un Diagnostic IA gratuit de 45 minutes.",
+      "Saint-Chamond ne figure pas parmi les communes où nous avons pu confirmer un établissement d’enseignement supérieur par un site officiel ; nous n’en citons donc aucun. Les repères voisins se trouvent tous à Saint-Étienne : l’Université Jean Monnet, l’école d’ingénieurs Mines Saint-Étienne, dont l’industrie et la santé du futur sont les deux piliers, et la Cité du design, au cœur du quartier créatif dont Saint-Étienne Métropole porte le renouvellement. Ces trois établissements, sans lien contractuel avec nous, ne sont cités que pour situer Saint-Chamond dans le bassin stéphanois.",
+    zone: "Selon Saint-Étienne Métropole, la zone Stelytec, à Saint-Chamond, est dédiée aux activités industrielles, dont la mécanique, la métallurgie et la transformation des matériaux. Saint-Chamond est l’une des 53 communes de cette intercommunalité (408 391 habitants), avec Firminy, Rive-de-Gier, L’Horme, La Grand-Croix et Le Chambon-Feugerolles pour voisines. Nous venons chez vous : 2 à 4 h d’audit, puis 4 h de formation pour 15 personnes au plus ; le lieu se choisit pendant un Diagnostic IA gratuit de 45 minutes.",
   },
   faqLocale: [
     {
@@ -203,18 +203,19 @@ export const FICHE_SAINT_CHAMOND: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Le ruban a fait la réputation de Saint-Chamond : Jean-Baptiste Dugas en a introduit la fabrication après l’avoir étudiée à Zurich, et l’hôtel Sirvanton, rue de la République, en reste la vitrine. À Izieux, la teinturerie Gillet, installée en 1861 et inscrite aux Monuments historiques depuis 1995, rappelle le travail de teinture lié à cette industrie.",
+          "Le ruban a fait la réputation de Saint-Chamond : vers 1767, Jean-Baptiste Dugas y introduit le métier dit « de Zurich », et la fabrique Sirvanton, bâtie en 1848 rue de la République pour l’atelier de cette famille de rubaniers, en reste la vitrine. À Izieux, l’ancienne usine Gillet, fondée en 1861, dont façades et toitures sont inscrites aux monuments historiques depuis 1995, rappelle le travail de teinture lié à cette industrie.",
         sources: [
           "https://saint-chamond.fr/decouvrir-saint-chamond/patrimoine-et-tourisme/la-fabrique-sirvanton/",
+          "https://saint-chamond.fr/decouvrir-saint-chamond/patrimoine-et-tourisme/lhotel-dugas-de-chassagny/",
           "https://saint-chamond.fr/decouvrir-saint-chamond/patrimoine-et-tourisme/la-teinturerie-gillet/",
         ],
       },
       {
         texte:
-          "Les Forges et Aciéries de la Marine ont livré le char Saint-Chamond en 1917 ; fermées en 2004, elles laissent une friche de 45 hectares au cœur de la ville, que le projet de ZAC des Aciéries doit réaménager en conservant le viaduc. Plus ancien, l’aqueduc romain du Gier, long de 86 km, franchit la vallée du Janon sur un pont d’une trentaine d’arches : on sait ici ce qu’est un chantier de longue haleine.",
+          "Les Forges et Aciéries de la Marine ont fabriqué le char Saint-Chamond, dont les premiers exemplaires sortent en avril 1917 ; au début des années 2000, la fermeture de GIAT a laissé une friche industrielle au cœur de la ville, aujourd’hui reconvertie sous le nom de Novaciéries. Bien plus ancien, l’aqueduc romain du Gier captait l’eau au pied du Pilat, à Saint-Chamond, pour la conduire à Lyon après 86 km de parcours : on sait ici ce qu’est un chantier de longue haleine.",
         sources: [
           "https://saint-chamond.fr/decouvrir-saint-chamond/histoire-de-la-ville/",
-          "https://saint-chamond.fr/wp-content/uploads/2022/11/ZAC20190207_partie2.pdf",
+          "https://saint-chamond.fr/decouvrir-saint-chamond/patrimoine-et-tourisme/novacieries/",
           "https://saint-chamond.fr/decouvrir-saint-chamond/patrimoine-et-tourisme/laqueduc-romain-du-gier/",
         ],
       },
