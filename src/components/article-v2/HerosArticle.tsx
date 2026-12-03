@@ -19,8 +19,10 @@ interface HerosArticleProps {
   /** Texte de la pastille « type » (défaut : celui du gabarit, dans `commun`). */
   readonly surtitreType?: string;
   /**
-   * Signe du gabarit (décor `aria-hidden`). Absent : celui de `commun` pour les huit gabarits
-   * du blog, aucun pour l'actualité. `null` : aucun signe.
+   * Signe du gabarit (décor `aria-hidden`). Absent : celui de `commun` pour les gabarits à
+   * signe fixe (sans chiffre), aucun pour l'actualité ni pour les gabarits dont le chiffre
+   * se lit dans le contenu (analyse, guide, sélection : le gabarit le passe, ou `null`).
+   * `null` : aucun signe.
    */
   readonly signe?: { readonly grand: string; readonly legende: string } | null;
   /** Date du jour en évidence (actualités) : remplace « Publié le » de la méta. */
@@ -39,6 +41,14 @@ interface HerosArticleProps {
  * `Header`) : ni `<main>` ni `header[data-tone]` ici. Composant serveur, zéro JS.
  * Pied : partage en liens natifs à gauche, signe du gabarit (décor `aria-hidden`) à droite.
  */
+/** Gabarits dont le signe porte un chiffre : jamais écrit en dur, toujours tiré du contenu. */
+const SIGNE_SANS_DEFAUT: ReadonlyArray<GabaritPage> = [
+  "actualite",
+  "analyse",
+  "guide",
+  "selection",
+];
+
 export function HerosArticle({
   gabarit,
   categorie,
@@ -63,7 +73,7 @@ export function HerosArticle({
   const signeAffiche =
     signe !== undefined
       ? signe
-      : gabarit === "actualite"
+      : SIGNE_SANS_DEFAUT.includes(gabarit)
         ? null
         : { grand: c(`signe.${gabarit}.grand`), legende: c(`signe.${gabarit}.legende`) };
   // Pas de prop `locale` ici : la langue de la page se lit dans son URL.

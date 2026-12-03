@@ -1,0 +1,265 @@
+// @vitest-environment node
+/**
+ * Lots L4 + L5 — le hub nu `/fr/galerie` est un sommaire par thème : un H1, des H2 par thème dans
+ * l'ordre de `THEMES`, des H3 par tâche et par région, un lien « voir tout » par section,
+ * jamais de lien vers `/appel`, jamais Grenoble, aucun composant client.
+ */
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const bd = vi.hoisted(() => ({ findMany: vi.fn(), count: vi.fn(), groupBy: vi.fn() }));
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: { imageAsset: { findMany: bd.findMany, count: bd.count, groupBy: bd.groupBy } },
+}));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("NEXT_HTTP_ERROR_FALLBACK;404");
+  },
+  permanentRedirect: (url: string) => {
+    throw new Error(`NEXT_REDIRECT;301;${url}`);
+  },
+}));
+vi.mock("next/link", () => ({
+  default: ({ href, children }: { href: string; children?: ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
+vi.mock("next/image", () => ({
+  default: ({ alt, src, priority }: { alt: string; src: string; priority?: boolean }) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img alt={alt} src={src} {...(priority ? { "data-priority": "high" } : {})} />
+  ),
+}));
+
+import { THEMES, VITRINES } from "@/content/galerie/classement";
+import { IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
+import GalleryIndexPage from "../page";
+import { buildQueryString } from "../filtres";
+import { HUB_GENERAL_FR, TITRES_SECTIONS } from "../hub-contenu";
+
+const decoder = (html: string): string =>
+  html
+    .replace(/&#x27;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"');
+
+function image(slug: string, extra: Record<string, unknown> = {}) {
+  return {
+    id: `id-${slug}`,
+    filePath: `images/${slug}.webp`,
+    width: 1024,
+    height: 1024,
+    fileHash: "h",
+    module: "implementations",
+    targetCity: null,
+    geoPlacename: null,
+    lqipDataUri: null,
+    copyrightHolder: null,
+    licenseType: null,
+    licenseUrl: null,
+    publishedAt: new Date("2026-01-01"),
+    createdAt: new Date("2026-01-01"),
+    updatedAt: new Date("2026-01-01"),
+    translations: [{ slug, title: `Titre ${slug}`, alt: `Alt ${slug}`, description: null }],
+    ...extra,
+  };
+}
+
+const VILLES = [
+  image("axion-ia-ville-lyon", {
+    module: "ville",
+    targetCity: "Lyon",
+    geoPlacename: "Lyon, France",
+  }),
+  image("axion-ia-ville-paris-1", {
+    module: "ville",
+    targetCity: "Paris",
+    geoPlacename: "Paris, France",
+  }),
+  image("axion-ia-ville-paris-2", {
+    module: "ville",
+    targetCity: "Paris",
+    geoPlacename: "Paris, France",
+  }),
+  image("axion-ia-ville-grenoble", {
+    module: "ville",
+    targetCity: "Grenoble",
+    geoPlacename: "Grenoble, France",
+  }),
+];
+
+async function rendre(): Promise<string> {
+  return decoder(
+    renderToStaticMarkup(
+      (await GalleryIndexPage({
+        params: Promise.resolve({ locale: "fr" as const }),
+        searchParams: Promise.resolve({}),
+      })) as ReactNode,
+    ),
+  );
+}
+
+function charger(vitrines: unknown[] = [], villes: unknown[] = VILLES) {
+  bd.findMany.mockImplementation(async (arg: { where?: { module?: string }; select?: unknown }) => {
+    if (arg.where?.module === "ville") return villes;
+    if (arg.where?.module === "implementations") return [];
+    return vitrines;
+  });
+  bd.groupBy.mockResolvedValue([
+    { module: "interventions", _count: { _all: 23 } },
+    { module: "audits", _count: { _all: 19 } },
+    { module: "un-a-un", _count: { _all: 10 } },
+    { module: "implementations", _count: { _all: 80 } },
+    { module: "ville", _count: { _all: 3 } },
+    { module: "graphique", _count: { _all: 5 } },
+    { module: "proposition", _count: { _all: 7 } },
+    { module: "logo", _count: { _all: 9 } },
+  ]);
+}
+
+beforeEach(() => {
+  bd.findMany.mockReset();
+  bd.count.mockReset().mockResolvedValue(0);
+  bd.groupBy.mockReset();
+  charger();
+});
+
+describe("hub nu en sections", () => {
+  it("un seul H1, aucun saut de niveau, aucune H4", async () => {
+    const html = await rendre();
+    const niveaux = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]));
+    expect(niveaux.filter((n) => n === 1)).toHaveLength(1);
+    expect(niveaux).not.toContain(4);
+    expect(niveaux[0]).toBe(1);
+    niveaux.forEach((n, i) => {
+      if (i > 0) expect(n - (niveaux[i - 1] as number)).toBeLessThanOrEqual(1);
+    });
+  });
+
+  it("une H2 par rubrique, dans l'ordre de THEMES, et une H3 par tâche", async () => {
+    const html = await rendre();
+    const h2 = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((m) => m[1]);
+    const attenduH2 = [
+      ...THEMES.filter((t) => ["interventions", "audits", "un-a-un"].includes(t.module)).map(
+        (t) => t.titre,
+      ),
+      TITRES_SECTIONS.miseEnPlace,
+      ...THEMES.filter((t) => ["graphique", "proposition", "logo"].includes(t.module)).map(
+        (t) => t.titre,
+      ),
+      TITRES_SECTIONS.villes,
+      TITRES_SECTIONS.offres,
+      TITRES_SECTIONS.faq,
+    ];
+    expect(h2).toEqual(attenduH2);
+    const h3 = [...html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((m) => m[1]);
+    for (const t of THEMES.filter((x) => x.module === "implementations")) {
+      expect(h3).toContain(t.titre);
+    }
+    // L'ordre des tâches suit celui de THEMES.
+    const ordre = THEMES.filter((x) => x.module === "implementations").map((t) =>
+      h3.indexOf(t.titre),
+    );
+    expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
+  });
+
+  it("chaque section a un lien « voir tout » vers une URL valide de buildQueryString", async () => {
+    const html = await rendre();
+    const liens = new Set([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]));
+    for (const t of THEMES.filter((x) => x.module !== "ville")) {
+      const voirTout = `/fr/galerie${buildQueryString({ module: t.module, ...(t.theme ? { theme: t.theme } : {}) })}`;
+      if (t.module === "implementations") {
+        // Aucune image classée dans cette base de test : le lien de la tâche n'est posé que si N > 0.
+        continue;
+      }
+      expect(liens, voirTout).toContain(voirTout);
+    }
+    expect(liens).toContain("/fr/galerie?module=implementations");
+  });
+
+  it("le sommaire « Parcourir par thème » renvoie à des ancres qui existent", async () => {
+    const html = await rendre();
+    expect(html).toContain('aria-label="Parcourir par thème"');
+    const nav = /<nav aria-label="Parcourir par thème".*?<\/nav>/s.exec(html)?.[0] ?? "";
+    const ancres = [...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    expect(ancres.length).toBeGreaterThanOrEqual(8);
+    for (const a of ancres) expect(html).toContain(`id="${a}"`);
+  });
+
+  it("aucun lien vers /appel ; le contact passe par /fr/contact et /fr/journee-ia", async () => {
+    const html = await rendre();
+    expect(html).not.toMatch(/href="[^"]*\/appel/);
+    expect(html).toContain('href="/fr/contact"');
+    expect(html).toContain('href="/fr/journee-ia"');
+  });
+
+  it("aucun « Grenoble » dans le HTML, même quand la base en renvoie une image", async () => {
+    const html = await rendre();
+    expect(html).not.toMatch(/grenobl/i);
+  });
+
+  it("aucun « généré par IA »", async () => {
+    expect((await rendre()).toLowerCase()).not.toMatch(/g[ée]n[ée]r[ée]e? par (l')?ia/);
+  });
+
+  it("le H1 et l'introduction sont ceux du texte existant", async () => {
+    const html = await rendre();
+    expect(html).toContain(`>${HUB_GENERAL_FR.h1}</h1>`);
+    expect(html).toContain(HUB_GENERAL_FR.intro);
+  });
+
+  it("aucune requête de page : le hub nu n'est plus paginé", async () => {
+    const html = await rendre();
+    expect(html).not.toContain('aria-label="Pagination"');
+    for (const [arg] of bd.findMany.mock.calls) expect(arg.skip).toBeUndefined();
+  });
+
+  it("sans base (stub de build) : titres et textes rendus, sections vides, aucune erreur", async () => {
+    bd.findMany.mockReset().mockResolvedValue([]);
+    bd.groupBy.mockReset().mockResolvedValue([]);
+    const html = await rendre();
+    expect(html).toContain(HUB_GENERAL_FR.h1);
+    expect(html).toContain(TITRES_SECTIONS.villes);
+    expect(html).toContain(">0 image libres de droits");
+  });
+
+  it("une seule image prioritaire : la première vitrine", async () => {
+    const premiere = (VITRINES["formations-ateliers"] as string[])[0] as string;
+    const seconde = (VITRINES["formations-ateliers"] as string[])[1] as string;
+    charger([
+      image(premiere, { module: "interventions" }),
+      image(seconde, { module: "interventions" }),
+    ]);
+    const html = await rendre();
+    expect(html.match(/data-priority="high"/g) ?? []).toHaveLength(1);
+  });
+});
+
+describe("images masquées (noindex) : retirées du hub", () => {
+  it("toutes les requêtes du hub écartent les images masquées par leur slug", async () => {
+    await rendre();
+    const requetes = [...bd.findMany.mock.calls, ...bd.groupBy.mock.calls];
+    expect(requetes.length).toBeGreaterThanOrEqual(4);
+    const masques = IMAGES_MASQUEES.map((i) => i.slug);
+    for (const [arg] of requetes) {
+      const json = JSON.stringify(arg.where.AND);
+      expect(json).toContain(masques[0] as string);
+      expect(json).toContain(masques[masques.length - 1] as string);
+    }
+  });
+});
+
+describe("villes rangées par région (L5)", () => {
+  it("une H3 par région avec des villes, ordre du site, « Paris (2 images) » sans doublon", async () => {
+    const html = await rendre();
+    const h3 = [...html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((m) => m[1]);
+    expect(h3.indexOf("Île-de-France")).toBeGreaterThan(-1);
+    expect(h3.indexOf("Île-de-France")).toBeLessThan(h3.indexOf("Auvergne-Rhône-Alpes"));
+    expect(html).toContain(">Paris (2 images)</a>");
+    expect(html.match(/>Paris/g)).toHaveLength(1);
+    expect(html).toContain(">Lyon</a>");
+    expect(html).toContain('href="/fr/galerie?module=ville&region=ile-de-france"');
+  });
+});

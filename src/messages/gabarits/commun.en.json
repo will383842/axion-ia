@@ -28,12 +28,7 @@
   "misAJourLe": "Updated on",
   "par": "By",
   "signe": {
-    "analyse": {
-      "grand": "4 wks",
-      "legende": "trial, then a decision"
-    },
     "guide": {
-      "grand": "1 → 6",
       "legende": "steps, one at a time"
     },
     "comparatif": {
@@ -41,7 +36,6 @@
       "legende": "depending on your case"
     },
     "selection": {
-      "grand": "10",
       "legende": "options reviewed"
     },
     "cas": {

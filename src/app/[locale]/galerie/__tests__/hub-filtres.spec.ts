@@ -104,3 +104,85 @@ describe("G9-11 — vues qui portent introduction et FAQ", () => {
     expect(isBareHub({ module: "audits" }, 1)).toBe(false);
   });
 });
+
+// ── L6 — `theme`, `region`, indexation ───────────────────────────────────
+import { THEMES } from "@/content/galerie/classement";
+import { vueIndexable } from "../filtres";
+
+describe("L6 — theme et region : listes fermées", () => {
+  const taches = THEMES.filter((t) => t.module === "implementations").map((t) => t.theme as string);
+
+  it("une tâche réelle de la mise en place est acceptée, une inconnue est un 404", () => {
+    expect(taches).toHaveLength(8);
+    for (const theme of taches) {
+      expect(hasUnknownFilter({ module: "implementations", theme })).toBe(false);
+    }
+    expect(hasUnknownFilter({ module: "implementations", theme: "inconnu" })).toBe(true);
+  });
+
+  it("`theme` n'a de sens que dans la mise en place", () => {
+    expect(hasUnknownFilter({ module: "audits", theme: taches[0] as string })).toBe(true);
+    expect(hasUnknownFilter({ theme: taches[0] as string })).toBe(true);
+  });
+
+  it("une région avec des villes est acceptée, une autre est un 404 ; Grenoble n'est pas une région", () => {
+    expect(hasUnknownFilter({ module: "ville", region: "ile-de-france" })).toBe(false);
+    expect(hasUnknownFilter({ module: "ville", region: "corse" })).toBe(true);
+    expect(hasUnknownFilter({ module: "ville", region: "grenoble" })).toBe(true);
+    expect(hasUnknownFilter({ module: "audits", region: "ile-de-france" })).toBe(true);
+  });
+
+  it("ordre fixe des paramètres : theme et region en fin, avant page", () => {
+    expect(buildQueryString({ theme: "emails-courrier", module: "implementations" }, 2)).toBe(
+      "?module=implementations&theme=emails-courrier&page=2",
+    );
+    expect(buildQueryString({ region: "bretagne", module: "ville", targetCity: "rennes" })).toBe(
+      "?module=ville&targetCity=rennes&region=bretagne",
+    );
+  });
+
+  it("theme et region ne sont jamais lus comme des colonnes de la base", () => {
+    expect(
+      activeFreeFilters({ module: "ville", region: "bretagne", targetCity: "rennes" }),
+    ).toEqual([{ key: "targetCity", value: "rennes" }]);
+  });
+
+  it("textes propres à la vue par thème et par région, avec FAQ", () => {
+    const theme = contenuEditorial(
+      { module: "implementations", theme: "emails-courrier" },
+      1,
+      "fr",
+    );
+    expect(theme?.h1).toMatch(/E-mails et courrier/);
+    expect(theme?.faq.length).toBeGreaterThanOrEqual(2);
+    const region = contenuEditorial({ module: "ville", region: "bretagne" }, 1, "fr");
+    expect(region?.h1).toMatch(/Bretagne/);
+    expect(contenuEditorial({ module: "ville", region: "bretagne" }, 2, "fr")).toBeNull();
+  });
+});
+
+describe("L6 — vueIndexable", () => {
+  it("vrai pour le hub nu, module, module+theme et module=ville+region", () => {
+    expect(vueIndexable({})).toBe(true);
+    expect(vueIndexable({ module: "audits" })).toBe(true);
+    expect(vueIndexable({ module: "implementations", theme: "emails-courrier" })).toBe(true);
+    expect(vueIndexable({ module: "ville", region: "bretagne" })).toBe(true);
+    expect(vueIndexable({ module: "audits", page: "2" })).toBe(true);
+  });
+
+  it("faux pour toutes les autres combinaisons", () => {
+    const autres = [
+      { module: "audits", targetSize: "tpe" },
+      { module: "audits", targetPersona: "dirigeant" },
+      { module: "audits", targetTechno: "x" },
+      { module: "audits", subModule: "x" },
+      { module: "ville", targetCity: "lyon" },
+      { targetCity: "lyon" },
+      { module: "ville", targetCity: "lyon", region: "auvergne-rhone-alpes" },
+      { module: "implementations", theme: "emails-courrier", targetSize: "tpe" },
+      { targetSector: "btp" },
+      { targetRegion: "x" },
+    ];
+    for (const f of autres) expect(vueIndexable(f), JSON.stringify(f)).toBe(false);
+  });
+});
