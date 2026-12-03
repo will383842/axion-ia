@@ -1,0 +1,916 @@
+{
+ "consulteLe": "2026-12-03",
+ "villes": {
+  "Grenoble": {
+   "commune": {
+    "url": "https://geo.api.gouv.fr/communes/38185?fields=nom,population,epci",
+    "donnees": {
+     "nom": "Grenoble",
+     "population": 156140,
+     "code": "38185",
+     "epci": {
+      "code": "200040715",
+      "nom": "Grenoble-Alpes-Métropole"
+     }
+    }
+   },
+   "epci": {
+    "url": "https://geo.api.gouv.fr/epcis/200040715?fields=nom,population",
+    "donnees": {
+     "nom": "Grenoble-Alpes-Métropole",
+     "population": 450608,
+     "code": "200040715"
+    }
+   },
+   "membres": {
+    "url": "https://geo.api.gouv.fr/epcis/200040715/communes?fields=nom,code,population",
+    "donnees": [
+     {
+      "nom": "Bresson",
+      "code": "38057",
+      "population": 663
+     },
+     {
+      "nom": "Brié-et-Angonnes",
+      "code": "38059",
+      "population": 2497
+     },
+     {
+      "nom": "Champagnier",
+      "code": "38068",
+      "population": 1557
+     },
+     {
+      "nom": "Champ-sur-Drac",
+      "code": "38071",
+      "population": 3335
+     },
+     {
+      "nom": "Claix",
+      "code": "38111",
+      "population": 7836
+     },
+     {
+      "nom": "Corenc",
+      "code": "38126",
+      "population": 4215
+     },
+     {
+      "nom": "Domène",
+      "code": "38150",
+      "population": 6835
+     },
+     {
+      "nom": "Échirolles",
+      "code": "38151",
+      "population": 37491
+     },
+     {
+      "nom": "Eybens",
+      "code": "38158",
+      "population": 10493
+     },
+     {
+      "nom": "Fontaine",
+      "code": "38169",
+      "population": 22020
+     },
+     {
+      "nom": "Fontanil-Cornillon",
+      "code": "38170",
+      "population": 3404
+     },
+     {
+      "nom": "Gières",
+      "code": "38179",
+      "population": 7376
+     },
+     {
+      "nom": "Grenoble",
+      "code": "38185",
+      "population": 156140
+     },
+     {
+      "nom": "Le Gua",
+      "code": "38187",
+      "population": 1928
+     },
+     {
+      "nom": "Herbeys",
+      "code": "38188",
+      "population": 1424
+     },
+     {
+      "nom": "Jarrie",
+      "code": "38200",
+      "population": 3952
+     },
+     {
+      "nom": "Meylan",
+      "code": "38229",
+      "population": 18770
+     },
+     {
+      "nom": "Miribel-Lanchâtre",
+      "code": "38235",
+      "population": 445
+     },
+     {
+      "nom": "Montchaboud",
+      "code": "38252",
+      "population": 352
+     },
+     {
+      "nom": "Mont-Saint-Martin",
+      "code": "38258",
+      "population": 93
+     },
+     {
+      "nom": "Murianette",
+      "code": "38271",
+      "population": 910
+     },
+     {
+      "nom": "Notre-Dame-de-Commiers",
+      "code": "38277",
+      "population": 519
+     },
+     {
+      "nom": "Notre-Dame-de-Mésage",
+      "code": "38279",
+      "population": 1129
+     },
+     {
+      "nom": "Noyarey",
+      "code": "38281",
+      "population": 2365
+     },
+     {
+      "nom": "Poisat",
+      "code": "38309",
+      "population": 2173
+     },
+     {
+      "nom": "Le Pont-de-Claix",
+      "code": "38317",
+      "population": 10956
+     },
+     {
+      "nom": "Proveysieux",
+      "code": "38325",
+      "population": 522
+     },
+     {
+      "nom": "Quaix-en-Chartreuse",
+      "code": "38328",
+      "population": 943
+     },
+     {
+      "nom": "Saint-Barthélemy-de-Séchilienne",
+      "code": "38364",
+      "population": 423
+     },
+     {
+      "nom": "Saint-Égrève",
+      "code": "38382",
+      "population": 17986
+     },
+     {
+      "nom": "Saint-Georges-de-Commiers",
+      "code": "38388",
+      "population": 2699
+     },
+     {
+      "nom": "Saint-Martin-d'Hères",
+      "code": "38421",
+      "population": 37695
+     },
+     {
+      "nom": "Saint-Martin-le-Vinoux",
+      "code": "38423",
+      "population": 6078
+     },
+     {
+      "nom": "Saint-Paul-de-Varces",
+      "code": "38436",
+      "population": 2218
+     },
+     {
+      "nom": "Saint-Pierre-de-Mésage",
+      "code": "38445",
+      "population": 784
+     },
+     {
+      "nom": "Le Sappey-en-Chartreuse",
+      "code": "38471",
+      "population": 1191
+     },
+     {
+      "nom": "Sarcenas",
+      "code": "38472",
+      "population": 261
+     },
+     {
+      "nom": "Sassenage",
+      "code": "38474",
+      "population": 11646
+     },
+     {
+      "nom": "Séchilienne",
+      "code": "38478",
+      "population": 993
+     },
+     {
+      "nom": "Seyssinet-Pariset",
+      "code": "38485",
+      "population": 11739
+     },
+     {
+      "nom": "Seyssins",
+      "code": "38486",
+      "population": 8092
+     },
+     {
+      "nom": "La Tronche",
+      "code": "38516",
+      "population": 6424
+     },
+     {
+      "nom": "Varces-Allières-et-Risset",
+      "code": "38524",
+      "population": 8542
+     },
+     {
+      "nom": "Vaulnaveys-le-Bas",
+      "code": "38528",
+      "population": 1398
+     },
+     {
+      "nom": "Vaulnaveys-le-Haut",
+      "code": "38529",
+      "population": 4006
+     },
+     {
+      "nom": "Venon",
+      "code": "38533",
+      "population": 841
+     },
+     {
+      "nom": "Veurey-Voroize",
+      "code": "38540",
+      "population": 1427
+     },
+     {
+      "nom": "Vif",
+      "code": "38545",
+      "population": 8530
+     },
+     {
+      "nom": "Vizille",
+      "code": "38562",
+      "population": 7292
+     }
+    ]
+   },
+   "urssaf_total": {
+    "url": "https://open.urssaf.fr/api/explore/v2.1/catalog/datasets/etablissements-et-effectifs-salaries-au-niveau-commune-x-ape-last/records?select=sum(nombre_d_etablissements_2025)%20as%20e%2C%20sum(effectifs_salaries_2025)%20as%20s&where=code_commune%20in%20%28%2238185%22%29",
+    "donnees": {
+     "total_count": 455,
+     "results": [
+      {
+       "e": 5397,
+       "s": 65458
+      },
+      {
+       "e": 5397,
+       "s": 65458
+      },
+      {
+       "e": 5397,
+       "s": 65458
+      },
+      {
+       "e": 5397,
+       "s": 65458
+      },
+      {
+       "e": 5397,
+       "s": 65458
+      },
+      {
+       "e": 5397,
+       "s": 65458
+      },
+      {
+       "e": 5397,
+       "s": 65458
+      },
+      {
+       "e": 5397,
+       "s": 65458
+      },
+      {
+       "e": 5397,
+       "s": 65458
+      },
+      {
+       "e": 5397,
+       "s": 65458
+      }
+     ]
+    }
+   },
+   "urssaf_secteurs": {
+    "url": "https://open.urssaf.fr/api/explore/v2.1/catalog/datasets/etablissements-et-effectifs-salaries-au-niveau-commune-x-ape-last/records?select=secteur_na17%2C%20sum(nombre_d_etablissements_2025)%20as%20e%2C%20sum(effectifs_salaries_2025)%20as%20s&group_by=secteur_na17&order_by=e%20desc&where=code_commune%20in%20%28%2238185%22%29&limit=20",
+    "donnees": {
+     "total_count": 15,
+     "results": [
+      {
+       "secteur_na17": "MN Activités scientifiques et techniques ; soutien et services administratifs",
+       "e": 1130,
+       "s": 19844
+      },
+      {
+       "secteur_na17": "GZ Commerce",
+       "e": 952,
+       "s": 6863
+      },
+      {
+       "secteur_na17": "IZ Hébergement et restauration",
+       "e": 745,
+       "s": 4148
+      },
+      {
+       "secteur_na17": "RU autres activités de services",
+       "e": 717,
+       "s": 3141
+      },
+      {
+       "secteur_na17": "OQ Administrations publiques, défense, enseignement, santé humaine et action sociale",
+       "e": 551,
+       "s": 11100
+      },
+      {
+       "secteur_na17": "FZ Construction",
+       "e": 312,
+       "s": 1767
+      },
+      {
+       "secteur_na17": "KZ Activités financières et d'assurance",
+       "e": 276,
+       "s": 2277
+      },
+      {
+       "secteur_na17": "JZ Information et communication",
+       "e": 268,
+       "s": 4349
+      },
+      {
+       "secteur_na17": "LZ Activités immobilières",
+       "e": 152,
+       "s": 1464
+      },
+      {
+       "secteur_na17": "C1 Industries agro-alimentaires",
+       "e": 107,
+       "s": 665
+      },
+      {
+       "secteur_na17": "HZ Transports",
+       "e": 71,
+       "s": 1633
+      },
+      {
+       "secteur_na17": "C5 autres produits industriels",
+       "e": 58,
+       "s": 1351
+      },
+      {
+       "secteur_na17": "C3 Equipements électriques, électroniques, informatiques",
+       "e": 36,
+       "s": 5388
+      },
+      {
+       "secteur_na17": "DE Industries extractives, énergie, eau",
+       "e": 19,
+       "s": 1057
+      },
+      {
+       "secteur_na17": "C4 Fabrication de matériels de transport",
+       "e": 3,
+       "s": 411
+      }
+     ]
+    }
+   },
+   "urssaf_ape": {
+    "url": "https://open.urssaf.fr/api/explore/v2.1/catalog/datasets/etablissements-et-effectifs-salaries-au-niveau-commune-x-ape-last/records?select=code_ape%2C%20sum(nombre_d_etablissements_2025)%20as%20e%2C%20sum(effectifs_salaries_2025)%20as%20s&group_by=code_ape&order_by=e%20desc&where=code_commune%20in%20%28%2238185%22%29&limit=100",
+    "donnees": {
+     "total_count": 100,
+     "results": [
+      {
+       "code_ape": "5610A",
+       "e": 298,
+       "s": 1513
+      },
+      {
+       "code_ape": "5610C",
+       "e": 267,
+       "s": 1403
+      },
+      {
+       "code_ape": "9499Z",
+       "e": 178,
+       "s": 1070
+      },
+      {
+       "code_ape": "6910Z",
+       "e": 171,
+       "s": 747
+      },
+      {
+       "code_ape": "9001Z",
+       "e": 159,
+       "s": 259
+      },
+      {
+       "code_ape": "4771Z",
+       "e": 130,
+       "s": 568
+      },
+      {
+       "code_ape": "7112B",
+       "e": 124,
+       "s": 1552
+      },
+      {
+       "code_ape": "9602A",
+       "e": 122,
+       "s": 313
+      },
+      {
+       "code_ape": "7820Z",
+       "e": 117,
+       "s": 1865
+      },
+      {
+       "code_ape": "7022Z",
+       "e": 113,
+       "s": 1089
+      },
+      {
+       "code_ape": "5630Z",
+       "e": 104,
+       "s": 401
+      },
+      {
+       "code_ape": "6202A",
+       "e": 91,
+       "s": 2389
+      },
+      {
+       "code_ape": "8110Z",
+       "e": 89,
+       "s": 106
+      },
+      {
+       "code_ape": "8623Z",
+       "e": 87,
+       "s": 318
+      },
+      {
+       "code_ape": "8899B",
+       "e": 77,
+       "s": 968
+      },
+      {
+       "code_ape": "6831Z",
+       "e": 75,
+       "s": 247
+      },
+      {
+       "code_ape": "6201Z",
+       "e": 69,
+       "s": 573
+      },
+      {
+       "code_ape": "1071C",
+       "e": 64,
+       "s": 461
+      },
+      {
+       "code_ape": "7111Z",
+       "e": 62,
+       "s": 444
+      },
+      {
+       "code_ape": "4711B",
+       "e": 57,
+       "s": 196
+      },
+      {
+       "code_ape": "6622Z",
+       "e": 57,
+       "s": 241
+      },
+      {
+       "code_ape": "8121Z",
+       "e": 55,
+       "s": 900
+      },
+      {
+       "code_ape": "4773Z",
+       "e": 53,
+       "s": 317
+      },
+      {
+       "code_ape": "6419Z",
+       "e": 53,
+       "s": 972
+      },
+      {
+       "code_ape": "4399C",
+       "e": 52,
+       "s": 259
+      },
+      {
+       "code_ape": "7010Z",
+       "e": 51,
+       "s": 355
+      },
+      {
+       "code_ape": "9312Z",
+       "e": 48,
+       "s": 276
+      },
+      {
+       "code_ape": "6920Z",
+       "e": 47,
+       "s": 301
+      },
+      {
+       "code_ape": "6619A",
+       "e": 45,
+       "s": 90
+      },
+      {
+       "code_ape": "4778A",
+       "e": 43,
+       "s": 169
+      },
+      {
+       "code_ape": "4778C",
+       "e": 43,
+       "s": 147
+      },
+      {
+       "code_ape": "4321A",
+       "e": 41,
+       "s": 342
+      },
+      {
+       "code_ape": "4334Z",
+       "e": 41,
+       "s": 176
+      },
+      {
+       "code_ape": "8891A",
+       "e": 40,
+       "s": 592
+      },
+      {
+       "code_ape": "6832A",
+       "e": 39,
+       "s": 538
+      },
+      {
+       "code_ape": "8559A",
+       "e": 39,
+       "s": 183
+      },
+      {
+       "code_ape": "6420Z",
+       "e": 38,
+       "s": 136
+      },
+      {
+       "code_ape": "9602B",
+       "e": 37,
+       "s": 92
+      },
+      {
+       "code_ape": "4520A",
+       "e": 36,
+       "s": 231
+      },
+      {
+       "code_ape": "8299Z",
+       "e": 36,
+       "s": 911
+      },
+      {
+       "code_ape": "8621Z",
+       "e": 34,
+       "s": 325
+      },
+      {
+       "code_ape": "8622C",
+       "e": 33,
+       "s": 149
+      },
+      {
+       "code_ape": "6512Z",
+       "e": 30,
+       "s": 521
+      },
+      {
+       "code_ape": "4722Z",
+       "e": 29,
+       "s": 96
+      },
+      {
+       "code_ape": "5510Z",
+       "e": 29,
+       "s": 395
+      },
+      {
+       "code_ape": "8810A",
+       "e": 29,
+       "s": 1313
+      },
+      {
+       "code_ape": "5829C",
+       "e": 28,
+       "s": 397
+      },
+      {
+       "code_ape": "4729Z",
+       "e": 26,
+       "s": 165
+      },
+      {
+       "code_ape": "4711C",
+       "e": 25,
+       "s": 151
+      },
+      {
+       "code_ape": "4711D",
+       "e": 25,
+       "s": 488
+      },
+      {
+       "code_ape": "7490B",
+       "e": 25,
+       "s": 484
+      },
+      {
+       "code_ape": "4333Z",
+       "e": 23,
+       "s": 96
+      },
+      {
+       "code_ape": "4777Z",
+       "e": 23,
+       "s": 90
+      },
+      {
+       "code_ape": "9329Z",
+       "e": 23,
+       "s": 173
+      },
+      {
+       "code_ape": "4772A",
+       "e": 22,
+       "s": 91
+      },
+      {
+       "code_ape": "4775Z",
+       "e": 22,
+       "s": 172
+      },
+      {
+       "code_ape": "7219Z",
+       "e": 22,
+       "s": 8940
+      },
+      {
+       "code_ape": "8553Z",
+       "e": 22,
+       "s": 92
+      },
+      {
+       "code_ape": "4110A",
+       "e": 21,
+       "s": 106
+      },
+      {
+       "code_ape": "4322A",
+       "e": 21,
+       "s": 145
+      },
+      {
+       "code_ape": "4764Z",
+       "e": 21,
+       "s": 240
+      },
+      {
+       "code_ape": "8559B",
+       "e": 21,
+       "s": 126
+      },
+      {
+       "code_ape": "6820B",
+       "e": 20,
+       "s": 57
+      },
+      {
+       "code_ape": "7911Z",
+       "e": 20,
+       "s": 58
+      },
+      {
+       "code_ape": "8010Z",
+       "e": 20,
+       "s": 221
+      },
+      {
+       "code_ape": "9420Z",
+       "e": 20,
+       "s": 48
+      },
+      {
+       "code_ape": "4726Z",
+       "e": 19,
+       "s": 43
+      },
+      {
+       "code_ape": "8219Z",
+       "e": 19,
+       "s": 78
+      },
+      {
+       "code_ape": "4322B",
+       "e": 18,
+       "s": 117
+      },
+      {
+       "code_ape": "4761Z",
+       "e": 18,
+       "s": 118
+      },
+      {
+       "code_ape": "4762Z",
+       "e": 17,
+       "s": 51
+      },
+      {
+       "code_ape": "1071D",
+       "e": 16,
+       "s": 80
+      },
+      {
+       "code_ape": "4759B",
+       "e": 16,
+       "s": 50
+      },
+      {
+       "code_ape": "4774Z",
+       "e": 16,
+       "s": 42
+      },
+      {
+       "code_ape": "5629B",
+       "e": 16,
+       "s": 149
+      },
+      {
+       "code_ape": "8622B",
+       "e": 16,
+       "s": 27
+      },
+      {
+       "code_ape": "9609Z",
+       "e": 16,
+       "s": 102
+      },
+      {
+       "code_ape": "4511Z",
+       "e": 15,
+       "s": 120
+      },
+      {
+       "code_ape": "7021Z",
+       "e": 15,
+       "s": 48
+      },
+      {
+       "code_ape": "4719B",
+       "e": 14,
+       "s": 290
+      },
+      {
+       "code_ape": "4742Z",
+       "e": 14,
+       "s": 62
+      },
+      {
+       "code_ape": "4776Z",
+       "e": 14,
+       "s": 44
+      },
+      {
+       "code_ape": "4781Z",
+       "e": 14,
+       "s": 26
+      },
+      {
+       "code_ape": "6619B",
+       "e": 14,
+       "s": 41
+      },
+      {
+       "code_ape": "6630Z",
+       "e": 14,
+       "s": 37
+      },
+      {
+       "code_ape": "7311Z",
+       "e": 14,
+       "s": 77
+      },
+      {
+       "code_ape": "4120B",
+       "e": 13,
+       "s": 233
+      },
+      {
+       "code_ape": "4331Z",
+       "e": 13,
+       "s": 23
+      },
+      {
+       "code_ape": "5221Z",
+       "e": 13,
+       "s": 184
+      },
+      {
+       "code_ape": "6820A",
+       "e": 13,
+       "s": 617
+      },
+      {
+       "code_ape": "4724Z",
+       "e": 12,
+       "s": 50
+      },
+      {
+       "code_ape": "4725Z",
+       "e": 12,
+       "s": 23
+      },
+      {
+       "code_ape": "4941A",
+       "e": 12,
+       "s": 40
+      },
+      {
+       "code_ape": "4941B",
+       "e": 12,
+       "s": 52
+      },
+      {
+       "code_ape": "7830Z",
+       "e": 12,
+       "s": 162
+      },
+      {
+       "code_ape": "8551Z",
+       "e": 12,
+       "s": 44
+      },
+      {
+       "code_ape": "8690E",
+       "e": 12,
+       "s": 13
+      },
+      {
+       "code_ape": "9313Z",
+       "e": 12,
+       "s": 54
+      },
+      {
+       "code_ape": "3250A",
+       "e": 11,
+       "s": 53
+      },
+      {
+       "code_ape": "4332A",
+       "e": 11,
+       "s": 17
+      }
+     ]
+    }
+   }
+  }
+ }
+}
