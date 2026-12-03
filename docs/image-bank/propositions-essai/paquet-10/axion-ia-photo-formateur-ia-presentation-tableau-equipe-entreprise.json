@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-photo-formateur-ia-presentation-tableau-equipe-entreprise",
+  "lot": "paquet-10",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Les demandes par e-mail : le travail avant et après",
+    "alt": "Homme debout désignant un écran qui compare le traitement des demandes par e-mail, équipe attablée avec ordinateurs",
+    "caption": "Un exemple de séance : l'intervenant détaille une tâche de secrétariat et l'équipe compare l'avant et l'après.",
+    "description": "Chaque demande reçue par e-mail vous oblige-t-elle à chercher des pièces, rédiger un document puis le renvoyer ? Dans une salle aux briques apparentes, un homme debout désigne un grand écran. Il met face à face le traitement fait à la main et le traitement préparé par un outil. Autour d'une longue table en bois, plusieurs personnes écoutent, ordinateurs ouverts. Prenons l'exemple d'une agence immobilière. Les demandes de documents arrivent par courriel, et l'assistante refait chaque fois les mêmes gestes. En formation, l'équipe s'exerce sur ses propres échanges. Elle garde la validation de chaque envoi. Racontez-nous vos échanges du quotidien. Vous pouvez aussi débuter par la Journée IA, chez vous.",
+    "aiSummary": "Axion-IA forme les équipes à préparer les réponses aux demandes reçues par e-mail. Chaque envoi reste validé par une personne.",
+    "metaTitle": "Former son équipe aux demandes par e-mail",
+    "metaDescription": "Un intervenant montre à une équipe attablée comment traiter une demande reçue par e-mail, avant puis après. Une formation pour alléger le secrétariat.",
+    "ogTitle": "Demandes par e-mail : avant, après, et vous ?",
+    "ogDescription": "Une séance autour d'une grande table pour parler du temps passé sur les mêmes courriels.",
+    "embedTitle": "Séance de formation autour d'une grande table",
+    "keywordsPrimary": "former l'équipe aux e-mails",
+    "keywordsSecondary": [
+      "secrétariat d'agence",
+      "demandes de documents",
+      "courriels répétitifs"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Qui peut suivre une telle séance ?",
+        "reponse": "Les personnes qui reçoivent des demandes chaque jour : assistante, gestionnaire, chargé de dossier. Aucun niveau technique n'est demandé."
+      },
+      {
+        "question": "L'équipe travaille-t-elle sur ses propres courriels ?",
+        "reponse": "Oui, avec vos modèles de réponses et vos habitudes. Les exemples viennent de votre métier, pas d'un catalogue."
+      },
+      {
+        "question": "Qui valide ce qui part chez le client ?",
+        "reponse": "Toujours une personne de l'équipe. L'outil prépare, elle relit puis envoie."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "demandes par e-mail qui obligent à chercher des pièces",
+      "secteur": "immobilier",
+      "processus": [
+        "suivi-commercial"
+      ],
+      "offre": "formations"
+    }
+  }
+}

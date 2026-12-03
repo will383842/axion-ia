@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-prevision-tresorerie-90-jours-zero-saisie-zero-surprise-banniere",
+  "lot": "paquet-10",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Voir venir la trésorerie des prochains mois",
+    "alt": "Tableau de bord de trésorerie : courbe passée puis scénarios prévus, sources de données à gauche, alertes à droite",
+    "caption": "Un tableau de bord de trésorerie pour imaginer à quoi ressemblerait votre propre suivi, mois après mois.",
+    "description": "Votre restaurant ou votre hôtel connaît-il sa trésorerie de la basse saison avant d'y arriver ? Sur cet écran, une courbe noire retrace le passé. Des courbes orange partent vers l'avenir : l'une optimiste, l'autre réaliste, la dernière pessimiste. À gauche, une colonne liste les informations utilisées : factures en attente, charges fixes, saisons des années passées, contrats. À droite, deux alertes signalent un risque et une bonne nouvelle. Pour un établissement saisonnier, c'est utile avant de commander ou de recruter. Dans un audit, nous regardons où se trouvent vos chiffres et ce qu'ils permettent d'anticiper. La décision reste la vôtre. Parlons de votre saison : écrivez-nous. La Journée IA reste une bonne façon de débuter.",
+    "aiSummary": "L'audit d'Axion-IA repère les informations de vos factures et de vos charges qui permettent d'anticiper votre trésorerie. Vous gardez la décision.",
+    "metaTitle": "Anticiper sa trésorerie avec l'aide de l'IA",
+    "metaDescription": "Un tableau de bord montre une courbe passée et plusieurs scénarios pour les mois à venir, avec des alertes. L'audit aide à voir où sont vos chiffres.",
+    "ogTitle": "Et si vous voyiez venir la basse saison ?",
+    "ogDescription": "Un tableau de bord de trésorerie pour préparer les mois creux sans mauvaise surprise.",
+    "embedTitle": "Tableau de bord de trésorerie avec scénarios",
+    "keywordsPrimary": "prévoir sa trésorerie",
+    "keywordsSecondary": [
+      "restaurant saisonnier",
+      "factures en attente",
+      "suivi des charges fixes"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il des chiffres très précis pour commencer ?",
+        "reponse": "Non. Un audit part de ce que vous avez : factures, relevés, historique. On regarde ensuite ce qui peut être suivi plus simplement."
+      },
+      {
+        "question": "L'outil prévoit-il l'avenir à ma place ?",
+        "reponse": "Il aide à comparer des scénarios. Vous connaissez votre activité, vous choisissez ce qui vous paraît réaliste."
+      },
+      {
+        "question": "Mes données bancaires sont-elles concernées ?",
+        "reponse": "Seulement si vous le décidez. L'audit commence par une discussion sur ce qui est utile et ce qui reste chez vous."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "basse saison à anticiper",
+      "secteur": "hôtellerie-restauration",
+      "processus": [
+        "pilotage-chiffres",
+        "impayes"
+      ],
+      "offre": "audit"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-planning-chantier-gantt-ia-conflits-detectes-temps-reel-banniere",
+  "lot": "paquet-10",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Un planning de chantier qui prévient des chevauchements",
+    "alt": "Planning de chantier en barres de couleur sur plusieurs semaines, avec alertes sur un conflit d'électricien et la météo",
+    "caption": "Un planning de chantier tâche par tâche, avec ses alertes, à comparer à la façon dont vous organisez vos équipes.",
+    "description": "Votre électricien est-il attendu sur deux chantiers à la fois, sans que personne ne l'ait vu venir ? Sur l'image, une longue liste de tâches va des fondations à la réception. Des barres de couleur occupent des semaines, certaines en orange, d'autres en noir. Deux triangles d'alerte signalent qu'un artisan est demandé à deux endroits. À droite, des encadrés évoquent la pluie et la livraison des matériaux. Prenons l'exemple d'une petite entreprise de maçonnerie. Elle jongle entre ses chantiers, ses sous-traitants et la météo. Avec une mise en place sur mesure, l'IA aide à repérer les chevauchements. Vous restez celui qui décide. Écrivez-nous pour parler de vos chantiers. La Journée IA est un premier pas possible, chez vous.",
+    "aiSummary": "Pour vos chantiers, Axion-IA installe sur mesure un planning qui signale les chevauchements d'équipes. La décision finale reste la vôtre.",
+    "metaTitle": "Planning de chantier : repérer les chevauchements",
+    "metaDescription": "Un planning en barres sur plusieurs semaines, avec des alertes sur un électricien et la météo. Une mise en place sur mesure pour organiser vos chantiers.",
+    "ogTitle": "Deux chantiers, un seul électricien",
+    "ogDescription": "Un planning de chantier avec ses alertes, pour imaginer vos semaines avec moins d'imprévus.",
+    "embedTitle": "Planning de chantier avec alertes",
+    "keywordsPrimary": "planning de chantier",
+    "keywordsSecondary": [
+      "entreprise de maçonnerie",
+      "chevauchement d'équipes",
+      "météo et chantier"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il refaire tous mes plannings ?",
+        "reponse": "Non. On part de ceux que vous utilisez déjà, puis on ajoute les alertes utiles à votre façon de travailler."
+      },
+      {
+        "question": "Qui décide en cas de conflit entre deux chantiers ?",
+        "reponse": "Vous, ou la personne qui connaît les équipes. L'outil signale le problème et propose une piste."
+      },
+      {
+        "question": "Un planning peut-il tenir compte de la météo ?",
+        "reponse": "Il peut afficher une alerte quand le temps gêne un travail. Décaler la tâche reste votre choix."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "artisan attendu sur deux chantiers à la fois",
+      "secteur": "BTP",
+      "processus": [
+        "planning",
+        "production-chantier"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

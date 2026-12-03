@@ -1,0 +1,67 @@
+{
+  "slug": "axion-ia-proposition-globe-4-services-formations-audit-implementations-carre",
+  "lot": "paquet-10",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Formation, audit, mise en place : par où commencer ?",
+    "alt": "Deux mains tenant un globe, entouré d'un ordinateur, d'un carnet « Audit IA », de cubes Formations et de pièces",
+    "caption": "Quatre repères posés autour d'un globe, pour choisir son premier pas avec l'IA sans se tromper de porte.",
+    "description": "Vous hésitez entre former votre équipe, faire un audit ou installer un outil ? Deux mains tiennent un globe brillant, entouré d'objets posés sur une table crème. On reconnaît un ordinateur avec un graphique, un carnet intitulé audit, un cube de formations et une tablette. En bas, quatre pictogrammes nomment les services. Prenons l'exemple d'un centre de santé. Les comptes rendus et les rendez-vous prennent du temps aux soignants. Notre conseil est de commencer par la Journée IA, qui se déroule dans vos locaux. Elle montre sur vos vrais dossiers ce que l'IA peut faire pour vous. Parlons-en : écrivez-nous.",
+    "aiSummary": "Pour commencer avec l'IA, la Journée IA d'Axion-IA permet de voir sur vos dossiers ce qui peut vous aider. Formation, audit et mise en place peuvent suivre.",
+    "metaTitle": "Par où commencer avec l'IA dans son entreprise ?",
+    "metaDescription": "Un globe tenu entre deux mains, entouré de carnet, ordinateur et tablette. Un point de départ simple pour choisir entre formation, audit et mise en place.",
+    "ogTitle": "Formation, audit ou mise en place ?",
+    "ogDescription": "Un globe entre deux mains pour poser la question du premier pas avec l'IA.",
+    "embedTitle": "Globe tenu entre deux mains avec les quatre services",
+    "keywordsPrimary": "par où commencer avec l'IA",
+    "keywordsSecondary": [
+      "centre de santé",
+      "comptes rendus",
+      "choisir sa première étape"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/formations",
+      "/fr/audit",
+      "/fr/implementation"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il choisir entre formation, audit et mise en place ?",
+        "reponse": "Pas au départ. La Journée IA aide à voir ce qui convient à votre entreprise, puis on décide ensemble de la suite."
+      },
+      {
+        "question": "La Journée IA convient-elle à une petite structure ?",
+        "reponse": "Oui. Elle est pensée pour les entreprises de 2 à 250 salariés et se déroule dans vos locaux."
+      },
+      {
+        "question": "Que faut-il préparer avant de nous écrire ?",
+        "reponse": "Rien de technique. Quelques mots sur votre activité et ce qui prend du temps à vos équipes suffisent."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "choisir entre formation, audit et mise en place",
+      "secteur": "santé",
+      "processus": [
+        "paperasse-facturation"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

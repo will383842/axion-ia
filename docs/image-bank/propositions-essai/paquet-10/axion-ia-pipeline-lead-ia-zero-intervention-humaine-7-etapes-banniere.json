@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-pipeline-lead-ia-zero-intervention-humaine-7-etapes-banniere",
+  "lot": "paquet-10",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Chaque demande d'un devis reçoit un suivi clair",
+    "alt": "Étapes en cartes orange, du formulaire à l'alerte pour le commercial, sous le logo Axion-IA.com, fond crème",
+    "caption": "Un parcours en cartes pour discuter de ce qui arrive après une demande envoyée depuis votre site.",
+    "description": "Les demandes de devis arrivées par votre site attendent-elles parfois trop longtemps avant une réponse ? Sous le logo, des cartes orange se suivent de gauche à droite. On y voit un formulaire rempli, une note sur une jauge et la fiche d'une entreprise. Viennent ensuite des mots qui trahissent l'envie d'acheter, puis un camembert de demandes chaudes, tièdes et froides. Les dernières cartes envoient chaque demande à un commercial, avec une alerte. Prenons l'exemple d'un artisan menuisier. Il n'a pas le temps de lire chaque demande, et une commande importante peut attendre. Avec une mise en place sur mesure, l'IA prépare un classement. Vous le relisez et vous décidez de qui rappeler. Décrivez-nous vos demandes de devis par écrit. On peut débuter par la Journée IA, dans vos locaux.",
+    "aiSummary": "Les demandes reçues par votre site sont classées grâce à une mise en place sur mesure d'Axion-IA. L'IA prépare, et vous décidez de qui rappeler en premier.",
+    "metaTitle": "Classer les demandes de devis reçues sur votre site",
+    "metaDescription": "Des cartes orange suivent une demande, du formulaire à l'alerte envoyée au commercial. Découvrez une mise en place sur mesure pour mieux suivre vos devis.",
+    "ogTitle": "Qui rappeler en premier ce matin ?",
+    "ogDescription": "Un parcours pas à pas pour suivre chaque demande de devis jusqu'à la réponse.",
+    "embedTitle": "Parcours d'une demande, du formulaire à l'alerte",
+    "keywordsPrimary": "suivi des demandes de devis",
+    "keywordsSecondary": [
+      "demandes reçues sur le site",
+      "artisan menuisier",
+      "qui rappeler en premier"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il un site avec formulaire ?",
+        "reponse": "Un formulaire de contact suffit pour commencer. On part de ce que vous recevez déjà, sans refaire votre site."
+      },
+      {
+        "question": "L'IA répond-elle seule aux demandes ?",
+        "reponse": "Non. Elle trie et prépare une fiche. Une personne de votre équipe décide de la suite et prend contact."
+      },
+      {
+        "question": "Mes logiciels actuels peuvent-ils servir ?",
+        "reponse": "Souvent oui. La mise en place sur mesure s'appuie sur les outils que vous utilisez déjà."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "demandes de devis qui attendent une réponse",
+      "secteur": "artisan",
+      "processus": [
+        "suivi-commercial",
+        "devis-relances"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

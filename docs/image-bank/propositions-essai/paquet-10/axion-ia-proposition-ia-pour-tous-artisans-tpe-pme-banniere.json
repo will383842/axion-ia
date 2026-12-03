@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-proposition-ia-pour-tous-artisans-tpe-pme-banniere",
+  "lot": "paquet-10",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "L'IA n'est pas que pour les grandes entreprises",
+    "alt": "Bannière « Audit IA » : à droite, cartes Artisans, Commerçants, TPE, PME et ETI avec leurs pictogrammes orange",
+    "caption": "Une bannière pour répondre à une idée reçue : on peut commencer avec l'IA quelle que soit la taille de l'entreprise.",
+    "description": "Vous croyez que l'IA est réservée aux grands groupes, pas à une exploitation comme la vôtre ? Sur la bannière, une étiquette « Audit IA » ouvre un titre qui dit le contraire. À droite, des cartes alignées montrent chacune un pictogramme : un marteau, une boutique, un groupe de personnes, puis des immeubles. Elles désignent artisans, commerçants, TPE, PME et ETI. Prenons l'exemple d'un maraîcher qui vend en direct. Il prépare ses paniers, ses factures et ses messages le soir, après les récoltes. Un audit regarde avec lui comment il travaille, tâche par tâche. Il en sort des pistes simples, à son échelle. Parlez-nous de votre exploitation : écrivez-nous. Pour débuter, la Journée IA se tient dans vos locaux.",
+    "aiSummary": "Un audit Axion-IA s'adapte à toutes les tailles d'entreprise, de l'artisan à l'ETI. Il part de votre façon de travailler et propose des pistes à votre échelle.",
+    "metaTitle": "IA et petites entreprises : l'audit est fait pour vous",
+    "metaDescription": "Sous le titre « Audit IA », des cartes pour artisans, commerçants, TPE, PME et ETI. Un audit à votre échelle, même sans avoir utilisé ces outils.",
+    "ogTitle": "L'IA, ce n'est pas que pour les grands",
+    "ogDescription": "Du marteau de l'artisan à l'immeuble de l'ETI : un audit qui s'adapte à la taille de votre entreprise.",
+    "embedTitle": "Bannière audit pour artisans, TPE, PME et ETI",
+    "keywordsPrimary": "audit IA pour petites entreprises",
+    "keywordsSecondary": [
+      "maraîcher en vente directe",
+      "IA pour artisans",
+      "audit à son échelle"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Un audit est-il utile pour une toute petite entreprise ?",
+        "reponse": "Oui. Il part de votre quotidien, même si vous êtes seul. Les pistes tiennent dans votre emploi du temps."
+      },
+      {
+        "question": "Faut-il connaître l'IA avant de faire un audit ?",
+        "reponse": "Non. On explique en mots simples, et vous n'avez rien de technique à préparer."
+      },
+      {
+        "question": "Qu'est-ce que je reçois à la fin de l'audit ?",
+        "reponse": "Un rapport avec des pistes classées selon leur intérêt pour vous. Vous choisissez celles que vous voulez suivre."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "exploitant qui prépare ses paniers et ses factures le soir",
+      "secteur": "agriculture",
+      "processus": [
+        "trouver-clients",
+        "paperasse-facturation"
+      ],
+      "offre": "audit"
+    }
+  }
+}

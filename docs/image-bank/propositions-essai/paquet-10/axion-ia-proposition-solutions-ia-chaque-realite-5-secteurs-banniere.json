@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-proposition-solutions-ia-chaque-realite-5-secteurs-banniere",
+  "lot": "paquet-10",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Des équipes de métiers différents formées ensemble",
+    "alt": "Bannière à photos : établi d'artisan, devanture de boutique, ordinateur sur un bureau, open space, immeubles de bureaux",
+    "caption": "Une bannière qui rappelle qu'une même formation s'adapte au métier de chacun, de l'atelier au siège.",
+    "description": "Dans votre entreprise, chaque service travaille-t-il à sa manière, au point de refaire les mêmes erreurs d'un site à l'autre ? La bannière aligne des cartes illustrées de photos. On y voit un établi avec un marteau et des copeaux, puis une devanture de boutique éclairée. Suivent un ordinateur sur un bureau, un open space et des immeubles. Le titre annonce des solutions adaptées à chaque réalité d'entreprise. Prenons l'exemple d'un industriel qui compte plusieurs sites. Chaque atelier note ses contrôles à sa façon. En formation, des équipes de plusieurs services apprennent à s'en servir sur leurs vrais dossiers. Chacun repart avec une méthode que ses collègues comprennent. Parlons-en : écrivez-nous.",
+    "aiSummary": "Les formations d'Axion-IA réunissent des équipes de métiers différents autour de leurs vrais dossiers. Les méthodes apprises restent compréhensibles par tous.",
+    "metaTitle": "Formation IA pour les entreprises de taille intermédiaire",
+    "metaDescription": "Des cartes à photos montrent un établi, une boutique, un bureau, un open space et des immeubles. Une formation qui s'adapte au métier de chaque service.",
+    "ogTitle": "Un même sujet, des métiers différents",
+    "ogDescription": "De l'atelier au siège, une formation qui parle à chaque équipe avec ses propres exemples.",
+    "embedTitle": "Bannière des cartes artisans à grandes entreprises",
+    "keywordsPrimary": "formation IA entreprise de taille intermédiaire",
+    "keywordsSecondary": [
+      "plusieurs sites industriels",
+      "contrôles en atelier",
+      "équipes de métiers différents"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on former plusieurs services en même temps ?",
+        "reponse": "Oui. Nous préparons des exemples pour chaque métier, puis nous les rassemblons autour de règles communes."
+      },
+      {
+        "question": "Comment éviter des pratiques différentes d'un site à l'autre ?",
+        "reponse": "En construisant ensemble des consignes simples, partagées par tous. Chaque site garde sa marge d'adaptation."
+      },
+      {
+        "question": "Qui décide de ce que l'outil peut faire ?",
+        "reponse": "Vos responsables, avec nous. L'outil prépare ou vérifie, et les personnes valident ce qui compte."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "services qui notent leurs contrôles chacun à sa façon",
+      "secteur": "industrie",
+      "processus": [
+        "qualite"
+      ],
+      "offre": "formations"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-rapport-performance-hebdomadaire-automatique-lundi-matin-banniere",
+  "lot": "paquet-10",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Lire ses chiffres de la semaine en début de journée",
+    "alt": "Homme en chemise, veste à la main, face à un grand écran de rapport hebdomadaire, bureau lumineux avec vue sur la ville",
+    "caption": "Un bureau de dirigeant au petit matin : un seul écran résume la semaine, avant même de s'asseoir.",
+    "description": "Le lundi matin, savez-vous d'un coup d'œil où en sont vos boutiques et votre équipe ? Dans un bureau baigné de lumière dorée, un homme tient sa veste. Il se penche vers un grand écran posé sur le bureau, sa veste à la main. L'écran affiche un rapport de la semaine : revenus, indicateurs, résultats de l'équipe, courbes de tendance et un petit commentaire. Sur la table, une tasse, un carnet orange et un porte-stylos. Prenons l'exemple d'un réseau de boutiques. Ventes, nouveaux clients et panier moyen se retrouvent dans un seul rapport. Avec une mise en place sur mesure, ce rapport est préparé à partir de vos propres chiffres. Vous le lisez avec votre café, puis vous décidez. Écrivez-nous pour décrire votre lundi type. On peut aussi débuter par la Journée IA, dans vos locaux.",
+    "aiSummary": "Axion-IA met en place sur mesure un rapport hebdomadaire qui rassemble vos chiffres de la semaine. Vous le lisez, vous le discutez, puis vous décidez.",
+    "metaTitle": "Un rapport de la semaine prêt le lundi matin",
+    "metaDescription": "Un dirigeant tient sa veste devant un écran qui résume la semaine : ventes, équipe, tendances. Une mise en place sur mesure pour y voir plus clair le lundi.",
+    "ogTitle": "Votre lundi commence-t-il par un tableau clair ?",
+    "ogDescription": "Un bureau lumineux et un écran qui résume la semaine pour piloter avec moins de recherches.",
+    "embedTitle": "Dirigeant devant son rapport hebdomadaire",
+    "keywordsPrimary": "rapport hebdomadaire de pilotage",
+    "keywordsSecondary": [
+      "réseau de boutiques",
+      "chiffres de la semaine",
+      "tableau de bord du dirigeant"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "D'où viennent les chiffres du rapport ?",
+        "reponse": "De vos outils actuels : caisse, facturation, tableaux. On les rassemble avec vous, sans repartir de zéro."
+      },
+      {
+        "question": "Le rapport remplace-t-il mon regard de dirigeant ?",
+        "reponse": "Non. Il rassemble les chiffres et en met quelques-uns en avant. Vous interprétez et vous prenez les décisions."
+      },
+      {
+        "question": "Peut-on choisir ce que le rapport affiche ?",
+        "reponse": "Oui. Vous retenez les quelques chiffres qui vous disent si tout va bien, et on ajuste au fil des semaines."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "lundi matin sans vue d'ensemble de la semaine",
+      "secteur": "commerce",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

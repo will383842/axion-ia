@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-proposition-outdoor-formations-audit-implementations-affiche",
+  "lot": "paquet-10",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Une boutique, des stocks : par quoi commencer ?",
+    "alt": "Grand mur-affiche au bord d'une route : logo Axion-IA.com, quatre pictogrammes, carte du monde et un couple pensif",
+    "caption": "Une affiche de rue pour se poser la bonne question : quelle étape vous aiderait en premier ?",
+    "description": "Vous tenez une boutique et vous vous demandez par quoi commencer avec l'IA ? Sur un long mur au bord d'une route, une affiche crème porte le logo. Quatre pictogrammes annoncent formations, audit, mise en place et résultats. À droite, une carte du monde faite de points orange sert de fond à un homme et une femme. Ils se tiennent le menton et regardent au loin, l'air songeur. Prenons l'exemple d'un commerce de proximité. Les commandes, les stocks et les factures se mélangent, et les soirées y passent. Une mise en place sur mesure peut suivre ce qui arrive et ce qu'il reste en rayon. Vous gardez la main. Écrivez-nous pour décrire votre boutique. La Journée IA reste un bon moyen de débuter, chez vous.",
+    "aiSummary": "Pour un commerce de proximité, Axion-IA propose une mise en place sur mesure afin de mieux suivre commandes et stocks. Le commerçant garde la main.",
+    "metaTitle": "Commerce de proximité : mieux suivre ses stocks",
+    "metaDescription": "Un grand mur-affiche au bord d'une route, une carte du monde orange et un couple songeur. Une mise en place sur mesure pour mieux suivre vos stocks.",
+    "ogTitle": "Par quoi commencer quand tout se mélange ?",
+    "ogDescription": "Une affiche de rue et deux personnes songeuses pour parler de commandes, de stocks et d'organisation.",
+    "embedTitle": "Mur-affiche au bord d'une route avec un couple songeur",
+    "keywordsPrimary": "suivi des stocks de boutique",
+    "keywordsSecondary": [
+      "commerce de proximité",
+      "commandes et factures",
+      "suivre ce qu'il reste en rayon"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Mon commerce est trop petit pour une mise en place sur mesure ?",
+        "reponse": "Non. On l'adapte à votre taille, à vos outils actuels et à votre façon de gérer le rayon."
+      },
+      {
+        "question": "Faut-il racheter un logiciel de caisse ?",
+        "reponse": "Pas forcément. On regarde d'abord ce que vous utilisez déjà, avant de proposer le moindre changement."
+      },
+      {
+        "question": "Qui prépare les commandes proposées ?",
+        "reponse": "L'outil suggère une liste à partir de vos ventes. Vous la corrigez, vous passez la commande."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "commandes, stocks et factures mélangés",
+      "secteur": "commerce",
+      "processus": [
+        "achats-stocks"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

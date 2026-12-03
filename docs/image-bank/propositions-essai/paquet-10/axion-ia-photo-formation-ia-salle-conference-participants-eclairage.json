@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-photo-formation-ia-salle-conference-participants-eclairage",
+  "lot": "paquet-10",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Organiser les plannings en équipe, autour d'une table",
+    "alt": "Collègues autour d'une table avec ordinateurs portables regardant un écran mural, tableau à feuilles à droite",
+    "caption": "Une réunion comme les petites équipes en tiennent : un écran, un tableau, et chacun autour de la table.",
+    "description": "Vos plannings de la semaine se règlent-ils à la dernière minute, au gré des appels et des absences ? Dans une salle de réunion, des collègues sont assis autour d'une table. Elles regardent un écran fixé au mur qui affiche une page web. À droite, un tableau à feuilles porte un schéma dessiné à la main. Sur la table, on voit des ordinateurs portables, des tasses et des gourdes. Prenons l'exemple d'un service d'aide à domicile. Il faut remplacer une intervenante absente et prévenir les familles. En formation, l'équipe apprend à préparer ces changements avec l'IA, puis garde la décision finale. Dites-nous comment vous établissez vos plannings. Pour un premier pas, pensez à la Journée IA.",
+    "aiSummary": "Axion-IA forme les petites équipes à organiser leurs plannings avec l'IA. Les remplacements sont proposés, puis décidés par une personne.",
+    "metaTitle": "Plannings d'équipe : se former à l'IA",
+    "metaDescription": "Des collègues devant un écran mural, un tableau à feuilles et des ordinateurs sur la table. Une formation pour organiser les plannings avec moins de stress.",
+    "ogTitle": "Un planning moins stressant, ça se prépare à plusieurs",
+    "ogDescription": "Une équipe réunie autour d'une table pour regarder un écran et chercher une meilleure organisation.",
+    "embedTitle": "Réunion d'équipe autour d'un écran mural",
+    "keywordsPrimary": "planning d'équipe et IA",
+    "keywordsSecondary": [
+      "remplacer une personne absente",
+      "aide à domicile",
+      "réunion d'équipe"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Cette formation s'adresse-t-elle aux responsables seulement ?",
+        "reponse": "Non. Responsables comme équipes de terrain peuvent venir. On choisit avec vous les personnes qui préparent les plannings."
+      },
+      {
+        "question": "Peut-on travailler sur nos vrais plannings ?",
+        "reponse": "Oui, avec vos contraintes et vos habitudes. Les exemples viennent de votre activité, pas d'un cas inventé."
+      },
+      {
+        "question": "L'outil décide-t-il des remplacements ?",
+        "reponse": "Non. Il propose des pistes. La personne qui connaît l'équipe et les familles tranche."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "plannings réglés à la dernière minute",
+      "secteur": "services à la personne",
+      "processus": [
+        "planning"
+      ],
+      "offre": "formations"
+    }
+  }
+}

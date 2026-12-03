@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-proposition-booster-productivite-equipes-automatiser-affiche",
+  "lot": "paquet-10",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Une affiche de métro pour parler de l'audit",
+    "alt": "Affiche de métro : quatre collègues enthousiastes autour d'un ordinateur, fusée orange au-dessus, logo Axion-IA.com",
+    "caption": "L'affiche d'une idée simple : regarder ce que fait votre équipe pour voir où elle perd du temps.",
+    "description": "Vos équipes de livraison perdent-elles leurs matinées à rappeler, noter et recopier les mêmes informations ? Sur une grande affiche de couloir de métro, quatre collègues lèvent le poing devant un ordinateur portable. Une fusée orange s'élève derrière eux, au-dessus d'un graphique en flèche. Autour, de petites étiquettes évoquent le temps, les coûts et les équipes. En bas, quatre pictogrammes citent l'audit, le repérage des pistes, les recommandations et les résultats. Prenons l'exemple d'une entreprise de transport. L'audit regarde d'abord, tâche par tâche, comment le bureau et les chauffeurs travaillent. Vous voyez ensuite ce qui peut être allégé. Faites-nous part de vos journées types. La Journée IA peut servir de premier rendez-vous, dans vos locaux.",
+    "aiSummary": "L'audit d'Axion-IA regarde comment travaille votre équipe, tâche par tâche. Il repère ce qui peut être allégé et vous laisse décider.",
+    "metaTitle": "Audit IA : où votre équipe perd-elle du temps ?",
+    "metaDescription": "Sur une affiche de métro, quatre collègues enthousiastes autour d'un ordinateur et une fusée orange. Un audit pour repérer ce qui prend du temps à vos équipes.",
+    "ogTitle": "Votre équipe est-elle freinée par les mêmes tâches ?",
+    "ogDescription": "Une affiche joyeuse pour parler de ce qui alourdit les journées de vos équipes.",
+    "embedTitle": "Affiche de métro avec une fusée orange",
+    "keywordsPrimary": "audit IA pour équipes",
+    "keywordsSecondary": [
+      "entreprise de transport",
+      "tâches répétitives",
+      "repérer ce qui prend du temps"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "En quoi consiste concrètement un audit ?",
+        "reponse": "On observe avec vous comment l'équipe travaille, tâche par tâche. Puis on vous remet un rapport avec des pistes classées."
+      },
+      {
+        "question": "L'audit impose-t-il de changer d'outils ?",
+        "reponse": "Non. Il dit ce qui peut changer et ce qui peut rester, à votre rythme."
+      },
+      {
+        "question": "À qui s'adresse l'audit dans l'entreprise ?",
+        "reponse": "Au dirigeant d'abord, avec les personnes qui connaissent le travail de terrain. Elles sont écoutées et consultées."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "équipes qui recopient les mêmes informations",
+      "secteur": "transport",
+      "processus": [
+        "qualite"
+      ],
+      "offre": "audit"
+    }
+  }
+}

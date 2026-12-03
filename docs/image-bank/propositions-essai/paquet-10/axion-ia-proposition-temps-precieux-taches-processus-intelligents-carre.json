@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-proposition-temps-precieux-taches-processus-intelligents-carre",
+  "lot": "paquet-10",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Votre temps de praticien libéral mérite mieux",
+    "alt": "Quatre affichettes d'accroche avec horloge, engrenage, graphique et tirelire, et en bas le logo Axion-IA.com",
+    "caption": "Quatre accroches pour penser, en une minute, à ce qui vous prend du temps dans la semaine.",
+    "description": "Passez-vous des soirées à déplacer des rendez-vous et à envoyer des rappels ? Ce carré réunit des affichettes à fond clair. Chacune porte un titre en capitales, un encadré à bord orange et une bulle de texte. Les dessins sont une horloge, un engrenage coché, un graphique en hausse et une tirelire. En bas, le logo et des pictogrammes résument la démarche. Prenons l'exemple d'un kinésithérapeute libéral. Les rendez-vous se décalent, les rappels se multiplient, et les soins en pâtissent. Nous commençons par une journée dans vos locaux : la Journée IA. Rien de technique à préparer. Nous regardons vos habitudes et vous montrons ce que l'IA peut préparer pour votre planning. Écrivez-nous pour en parler.",
+    "aiSummary": "La Journée IA d'Axion-IA se déroule dans vos locaux, sans rien de technique à préparer. Elle montre comment alléger plannings et rappels de rendez-vous.",
+    "metaTitle": "Plannings et rappels : une journée pour y voir clair",
+    "metaDescription": "Quatre affichettes avec horloge, engrenage, graphique et tirelire. Une journée dans vos locaux pour voir comment alléger vos plannings de rendez-vous.",
+    "ogTitle": "Où part votre temps dans la semaine ?",
+    "ogDescription": "Des affichettes pleines de couleurs pour parler du temps que prennent plannings et rappels.",
+    "embedTitle": "Quatre affichettes sur le temps et les tâches",
+    "keywordsPrimary": "alléger le planning de rendez-vous",
+    "keywordsSecondary": [
+      "kinésithérapeute libéral",
+      "rappels de rendez-vous",
+      "journée dans vos locaux"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Où se déroule la Journée IA ?",
+        "reponse": "Dans vos locaux. Votre équipe reste sur place, avec ses dossiers habituels et ses outils de tous les jours."
+      },
+      {
+        "question": "Dois-je préparer quelque chose avant ?",
+        "reponse": "Non, rien de technique. Quelques mots sur votre activité et sur ce qui vous prend du temps suffisent."
+      },
+      {
+        "question": "Les patients sont-ils concernés par l'outil ?",
+        "reponse": "Pas directement. L'outil prépare des rappels ou des propositions de planning. C'est vous qui validez avant l'envoi."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "rendez-vous déplacés et rappels à envoyer",
+      "secteur": "santé",
+      "processus": [
+        "planning"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}
