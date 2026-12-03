@@ -252,8 +252,8 @@ export const FICHE_NANTERRE: FicheLocale = {
     tissu:
       "Selon l’Urssaf, Nanterre abrite, fin 2025, 2 730 établissements employeurs privés et 86 191 salariés. Les services scientifiques, techniques et administratifs pèsent à eux seuls 30 057 salariés dans 595 établissements, plus du tiers de l’emploi privé de la ville. La finance et l’assurance sont peu nombreuses (117 établissements) mais emploient 12 378 personnes. La construction rassemble 9 183 salariés, le commerce 8 612 dans 452 établissements, et l’information-communication 6 359 dans 262. Les transports, avec 134 établissements, en emploient 4 252. À l’inverse, l’hébergement-restauration aligne 274 établissements pour seulement 2 623 salariés : beaucoup de petites structures, peu d’effectifs par adresse.",
     ecosysteme:
-      "L’Université Paris Nanterre, avenue de la République, se présente comme un établissement de formation et de recherche de premier plan en Île-de-France. Autour d’elle, deux repères régionaux : Systematic Paris-Region, pôle de compétitivité consacré aux Deep Tech, et la CCI Paris Île-de-France, chambre qui accompagne les entreprises. Aucun accord ne nous lie à eux : ils situent le territoire, sans suggérer une proximité qui n’existe pas. Pour une équipe nanterrienne, ce sont trois portes d’entrée publiques : se former, rejoindre un réseau d’innovation, ou se faire conseiller sur la création ou le développement de son activité.",
-    zone: "Dans la Métropole du Grand Paris, 130 communes et 7 142 540 habitants, Nanterre a pour voisines Rueil-Malmaison, Puteaux, Courbevoie et Colombes, ce qui élargit le bassin d’emploi bien au-delà des limites communales. Aucun local sur place : l’audit du matin et la formation de l’après-midi, limitée à 15 personnes, se déroulent chez vous, précédés d’un entretien gratuit de 45 minutes.",
+      "L’Université Paris Nanterre, avenue de la République, se présente comme un établissement de formation et de recherche de premier plan en Île-de-France. Deux repères régionaux la complètent : Systematic Paris-Region, réseau d’innovation dont les Deep Tech sont le cœur, puis la chambre de commerce francilienne (CCI Paris Île-de-France), qui épaule créateurs et dirigeants. Aucun accord ne nous lie à eux : ils situent le territoire, sans suggérer une proximité qui n’existe pas. Pour une équipe nanterrienne, ce sont trois portes d’entrée publiques : se former, rejoindre un réseau d’innovation, ou se faire conseiller sur la création ou le développement de son activité.",
+    zone: "Dans la Métropole du Grand Paris, 130 communes et 7 142 540 habitants, Nanterre a pour voisines Rueil-Malmaison, Puteaux, Courbevoie et Colombes, ce qui élargit le bassin d’emploi bien au-delà des limites communales. Aucun local sur place : tout se passe dans votre entreprise, l’audit le matin puis, l’après-midi, une formation qui réunit 15 personnes au plus ; un entretien gratuit de 45 minutes ouvre la démarche.",
   },
   faqLocale: [
     {
@@ -262,7 +262,7 @@ export const FICHE_NANTERRE: FicheLocale = {
     },
     {
       q: "Une société de Rueil-Malmaison ou de Courbevoie peut-elle réserver une Journée IA ?",
-      a: "Oui. Rueil-Malmaison et Courbevoie appartiennent, comme Nanterre, à la Métropole du Grand Paris ; nous venons dans vos locaux, sans bureau sur place, avec 15 personnes au maximum en formation. Date et lieu se fixent pendant l’entretien gratuit de 45 minutes qui précède toute réservation.",
+      a: "Oui. Rueil-Malmaison et Courbevoie appartiennent, comme Nanterre, à la Métropole du Grand Paris ; l’intervention a lieu chez vous (nous n’avons pas de bureau dans les Hauts-de-Seine), avec 15 personnes au maximum en formation. Date et lieu se fixent pendant l’entretien gratuit de 45 minutes qui précède toute réservation.",
     },
     {
       q: "L’université de Nanterre intervient-elle dans vos formations ?",
@@ -274,18 +274,20 @@ export const FICHE_NANTERRE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Nanterre est le village natal de sainte Geneviève, fêtée le 3 janvier, et l’ancienne église du village est devenue cathédrale en 1966. Autre fête ancienne, la rosière : le couronnement d’une jeune fille méritante, devenu cérémonie civile depuis 1881, dont une photographie de 1920 des collections Albert-Kahn montre l’édition dans l’actuel parc de l’ancienne mairie.",
+          "Nanterre est le village natal de sainte Geneviève, fêtée le 3 janvier, et l’église qui porte son nom est devenue cathédrale en 1966, à la création du diocèse de Nanterre. Autre fête ancienne, la rosière : le couronnement d’une jeune fille méritante, dont les archives Albert-Kahn conservent un court film tourné en 1920.",
         sources: [
           "https://m.nanterre.fr/1374-la-cathedrale-sainte-genevieve.htm",
           "https://collections.albert-kahn.hauts-de-seine.fr/document/couronnement-de-la-rosiere/617aa7e0cf8b8968b338b949",
+          "https://histoire-nanterre.org/bulletin-n8/",
         ],
       },
       {
         texte:
-          "Le soir, la Maison de la musique, inaugurée en 1994, réunit une salle de spectacle et un conservatoire à rayonnement départemental ; elle est scène conventionnée pour la musique depuis 1998. La ville présente aussi Nanterre-Amandiers, centre dramatique à rayonnement national, comme une grande scène nationale et européenne, en réhabilitation en 2023-2024 : de quoi sortir du bureau un jeudi soir sans quitter la commune.",
+          "Le soir, la Maison de la musique, inaugurée en 1994, réunit une salle de spectacle et un conservatoire à rayonnement départemental ; elle est scène conventionnée d’intérêt national pour la musique. Le théâtre Nanterre-Amandiers, centre dramatique national, a rouvert ses portes après la réhabilitation de son bâtiment : de quoi sortir du bureau un jeudi soir sans quitter la commune.",
         sources: [
           "https://www.nanterre.fr/fileadmin/mediatheque/Actualites-agendas/kiosque/Magazine/2026/NANTERRE521-2026-0160-WEB.pdf",
           "https://www.nanterre.fr/vie-citoyenne/presentation-de-la-ville/nanterre-aujourdhui",
+          "https://www.batiweb.com/actualites/architecture/a-nanterre-le-theatre-des-amandiers-inaugure-et-reinvente-48045",
         ],
       },
     ],
