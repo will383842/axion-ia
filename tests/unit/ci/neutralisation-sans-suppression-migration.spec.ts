@@ -34,7 +34,8 @@ function fautesColonnes(sql: string): string[] {
   const fautes: string[] = [];
   const liste = instructions(sql);
   if (liste.length !== 5) fautes.push("5 instructions attendues");
-  if (!liste.every((i) => AJOUT_COLONNE.test(i))) fautes.push("instruction hors ADD COLUMN IF NOT EXISTS nullable");
+  if (!liste.every((i) => AJOUT_COLONNE.test(i)))
+    fautes.push("instruction hors ADD COLUMN IF NOT EXISTS nullable");
   if (MOTS_INTERDITS.test(sansCommentaires(sql))) fautes.push("mot interdit");
   return fautes;
 }
@@ -72,7 +73,12 @@ describe("migration neutralisation_sans_suppression (colonnes)", () => {
 
   it("schema.prisma ne déclare pas encore ces colonnes (retourné par 39-2/39-3/39-4)", () => {
     const schema = readFileSync(join(process.cwd(), "prisma", "schema.prisma"), "utf8");
-    for (const nom of ["EmailOutbox", "ClientContactAdresse", "ApporteurReseau", "ApporteurReseauRetrait"]) {
+    for (const nom of [
+      "EmailOutbox",
+      "ClientContactAdresse",
+      "ApporteurReseau",
+      "ApporteurReseauRetrait",
+    ]) {
       const bloc = schema.match(new RegExp(`model ${nom} \\{[\\s\\S]*?\\n\\}`))?.[0] ?? "";
       expect(bloc, nom).not.toMatch(/"efface_le"|"remis_le"|"remis_par"/);
     }
@@ -81,9 +87,18 @@ describe("migration neutralisation_sans_suppression (colonnes)", () => {
   describe("contre-témoins : la garde rougit", () => {
     it.each([
       ["DROP COLUMN", `ALTER TABLE "email_outbox" DROP COLUMN "efface_le";`],
-      ["NOT NULL", `ALTER TABLE "email_outbox" ADD COLUMN IF NOT EXISTS "efface_le" TIMESTAMPTZ(3) NOT NULL;`],
-      ["DEFAULT", `ALTER TABLE "email_outbox" ADD COLUMN IF NOT EXISTS "efface_le" TIMESTAMPTZ(3) DEFAULT now();`],
-      ["DELETE", `${sansCommentaires(lire(COLONNES, "migration.sql"))}\nDELETE FROM "email_outbox";`],
+      [
+        "NOT NULL",
+        `ALTER TABLE "email_outbox" ADD COLUMN IF NOT EXISTS "efface_le" TIMESTAMPTZ(3) NOT NULL;`,
+      ],
+      [
+        "DEFAULT",
+        `ALTER TABLE "email_outbox" ADD COLUMN IF NOT EXISTS "efface_le" TIMESTAMPTZ(3) DEFAULT now();`,
+      ],
+      [
+        "DELETE",
+        `${sansCommentaires(lire(COLONNES, "migration.sql"))}\nDELETE FROM "email_outbox";`,
+      ],
     ])("%s", (_nom, sql) => {
       expect(fautesColonnes(sql).length).toBeGreaterThan(0);
     });
@@ -117,7 +132,9 @@ describe("ordre des dossiers", () => {
       .filter((d) => /^\d{14}_/.test(d))
       .sort();
     const iColonnes = dossiers.indexOf(COLONNES);
-    expect(iColonnes).toBeGreaterThan(dossiers.indexOf("20261204100000_cible_effacement_zoho_envoyes"));
+    expect(iColonnes).toBeGreaterThan(
+      dossiers.indexOf("20261204100000_cible_effacement_zoho_envoyes"),
+    );
     expect(dossiers.indexOf(VALEUR)).toBe(iColonnes + 1);
   });
 });
