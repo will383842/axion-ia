@@ -177,6 +177,28 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
                 </li>
               ))}
             </ul>
+            {fiche.identite ? (
+              <div className="mt-8">
+                <h3 className="text-fg text-lg font-semibold">{`Les repères de ${v}`}</h3>
+                {fiche.identite.paragraphes.map((p, n) => (
+                  <div key={n} className="mt-4">
+                    <p className="text-fg-soft text-base leading-relaxed">{p.texte}</p>
+                    <p className="text-fg-muted mt-1 text-sm break-words">
+                      {"Sources : "}
+                      {p.sources.map((u, i) => (
+                        <span key={u}>
+                          {i > 0 ? " · " : null}
+                          <LienExterne href={u}>
+                            {new URL(u).hostname.replace(/^www\./, "")}
+                          </LienExterne>
+                        </span>
+                      ))}
+                      {` (consultées le ${dateEnFrancais(fiche.identite!.consulteLe)}).`}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </div>
         </Container>
       </section>

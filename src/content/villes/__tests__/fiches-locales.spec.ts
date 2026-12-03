@@ -131,6 +131,18 @@ const HOTES_AUTORISES = new Set([
   "esad-amiens.fr",
   "hautsdefrance.cci.fr",
   "www.univ-orleans.fr",
+  "asnieres-sur-seine.fr",
+  "univ-avignon.fr",
+  "www.banquedesterritoires.fr",
+  "www.campus-condorcet.fr",
+  "www.dunkerque-port.fr",
+  "www.grandavignon.fr",
+  "www.paristerresdenvol.fr",
+  "www.sequano.fr",
+  "www.ter.sncf.com",
+  "www.univ-littoral.fr",
+  "www.valence-romans-tourisme.com",
+  "www.vaucluse.cci.fr",
 ]);
 
 const CATEGORIES = new Set([
@@ -193,8 +205,8 @@ function textesEcrits(f: FicheLocale): string[] {
 }
 
 describe("fiches locales : sources et dates", () => {
-  it("couvre trente-neuf villes qui existent dans le catalogue", () => {
-    expect(FICHES).toHaveLength(39);
+  it("couvre quarante-huit villes qui existent dans le catalogue", () => {
+    expect(FICHES).toHaveLength(48);
     const slugs = new Set(VILLES_CORE.map((v) => v.slug));
     for (const f of FICHES) expect(slugs.has(f.slug), f.slug).toBe(true);
   });
