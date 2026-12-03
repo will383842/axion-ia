@@ -102,4 +102,26 @@ describe("dépôt du Kbis", () => {
     expect(vu).not.toContain(JETON);
     expect(vu).not.toContain("kbis-secret");
   });
+
+  it("une erreur qui CITE le jeton et le nom du fichier n'atteint ni Sentry ni les journaux", async () => {
+    h.lireDossierParLien.mockResolvedValue(dossier("a_verifier", MARQUEUR));
+    const err = new Error(`upload kbis-secret.pdf échoué pour /apporteur/dossier/${ID}/${JETON}`);
+    err.stack = `Error: kbis-secret.pdf ${JETON}\n    at x`;
+    h.deposerPiece.mockRejectedValue(err);
+    const journaux = ["log", "error", "warn", "info"].map((m) =>
+      vi.spyOn(console, m as "log").mockImplementation(() => undefined),
+    );
+    const r = await deposerPieceAction(formulaire());
+    expect(r.ok).toBe(false);
+    expect(h.capture).toHaveBeenCalledTimes(1);
+    const vu =
+      JSON.stringify(h.capture.mock.calls) + JSON.stringify(journaux.map((j) => j.mock.calls));
+    expect(vu).not.toContain("kbis-secret");
+    expect(vu).not.toContain(JETON);
+    expect(vu).not.toContain(ID);
+    // Message neutre rendu à l'apporteur : ni clé ni jeton non plus.
+    expect(JSON.stringify(r)).not.toContain("kbis-secret");
+    expect(JSON.stringify(r)).not.toContain(JETON);
+    journaux.forEach((j) => j.mockRestore());
+  });
 });

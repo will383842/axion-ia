@@ -27,6 +27,8 @@ import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
+import { CONTEXTE_MODULE_FR } from "../hub-contenu";
+import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 
 export const revalidate = 3600;
@@ -730,61 +732,39 @@ function getModuleContext(
   locale: "fr" | "en",
 ): { label: string; blurb: string; href: string; cta: string } | null {
   if (!module) return null;
-  const isFr = locale === "fr";
-  const map: Record<
-    string,
-    {
-      href: string;
-      label: { fr: string; en: string };
-      blurb: { fr: string; en: string };
-      cta: { fr: string; en: string };
-    }
-  > = {
+  // FR : textes en mots de dirigeant, contrôlés avec ceux du hub (`../hub-contenu`).
+  if (locale === "fr") return CONTEXTE_MODULE_FR[module as Module] ?? null;
+  const map: Record<string, { href: string; label: string; blurb: string; cta: string }> = {
     audits: {
       href: `/${locale}/audit`,
-      label: { fr: "Audits IA", en: "AI Audits" },
-      blurb: {
-        fr: "Ce visuel illustre la démarche d'audit IA d'Axion-IA : cartographier vos processus, repérer les tâches automatisables et chiffrer le ROI avant tout déploiement.",
-        en: "This visual illustrates Axion-IA's AI audit approach: mapping your processes, spotting automatable tasks and quantifying ROI before any deployment.",
-      },
-      cta: { fr: "Découvrir l'audit IA", en: "Explore AI audit" },
+      label: "AI Audits",
+      blurb:
+        "This visual illustrates Axion-IA's AI audit approach: mapping your processes, spotting automatable tasks and quantifying ROI before any deployment.",
+      cta: "Explore AI audit",
     },
     implementations: {
       href: `/${locale}/implementation`,
-      label: { fr: "Implémentations IA", en: "AI Implementations" },
-      blurb: {
-        fr: "Ce visuel illustre une implémentation IA opérationnelle : des automatisations concrètes greffées sur vos outils, mesurées en heures et en euros gagnés.",
-        en: "This visual illustrates an operational AI implementation: concrete automations grafted onto your tools, measured in hours and euros saved.",
-      },
-      cta: { fr: "Voir les implémentations", en: "See implementations" },
+      label: "AI Implementations",
+      blurb:
+        "This visual illustrates an operational AI implementation: concrete automations grafted onto your tools, measured in hours and euros saved.",
+      cta: "See implementations",
     },
     interventions: {
       href: `/${locale}/interventions`,
-      label: { fr: "Interventions & formations", en: "Interventions & training" },
-      blurb: {
-        fr: "Ce visuel illustre les interventions et formations IA d'Axion-IA : monter vos équipes en compétence sur Claude et l'IA opérationnelle, en présentiel ou à distance.",
-        en: "This visual illustrates Axion-IA's AI interventions and training: upskilling your teams on Claude and operational AI, on-site or remote.",
-      },
-      cta: { fr: "Voir les interventions", en: "See interventions" },
+      label: "Interventions & training",
+      blurb:
+        "This visual illustrates Axion-IA's AI interventions and training: upskilling your teams on Claude and operational AI, on-site or remote.",
+      cta: "See interventions",
     },
     "un-a-un": {
       href: `/${locale}/interventions/individuel`,
-      label: { fr: "Accompagnement un-à-un", en: "One-to-one coaching" },
-      blurb: {
-        fr: "Ce visuel illustre l'accompagnement individuel : un expert Axion-IA à vos côtés pour intégrer l'IA dans votre métier, à votre rythme.",
-        en: "This visual illustrates one-to-one coaching: an Axion-IA expert by your side to embed AI into your work, at your pace.",
-      },
-      cta: { fr: "Accompagnement individuel", en: "One-to-one coaching" },
+      label: "One-to-one coaching",
+      blurb:
+        "This visual illustrates one-to-one coaching: an Axion-IA expert by your side to embed AI into your work, at your pace.",
+      cta: "One-to-one coaching",
     },
   };
-  const entry = map[module];
-  if (!entry) return null;
-  return {
-    label: isFr ? entry.label.fr : entry.label.en,
-    blurb: isFr ? entry.blurb.fr : entry.blurb.en,
-    href: entry.href,
-    cta: isFr ? entry.cta.fr : entry.cta.en,
-  };
+  return map[module] ?? null;
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────────

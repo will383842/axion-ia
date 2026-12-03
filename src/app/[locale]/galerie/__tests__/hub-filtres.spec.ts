@@ -1,16 +1,16 @@
 // @vitest-environment node
 /**
  * G9-4 — logique pure du hub `/galerie` : query string propre, filtres
- * inconnus, titres sans marque en double, introduction.
+ * inconnus, titres sans marque en double, vues éditoriales.
  */
 import { describe, expect, it } from "vitest";
 import {
-  HUB_INTRO_FR,
   activeFreeFilters,
   buildHubDescription,
   buildHubH1,
   buildHubTitle,
   buildQueryString,
+  contenuEditorial,
   hasUnknownFilter,
   isBareHub,
 } from "../filtres";
@@ -88,18 +88,17 @@ describe("G9-4 — titres, descriptions, H1", () => {
   });
 });
 
-describe("G9-4 — introduction", () => {
-  it("80 à 120 mots, sans prix, sans Grenoble, sans mention IA générée", () => {
-    const mots = HUB_INTRO_FR.split(/\s+/).length;
-    expect(mots).toBeGreaterThanOrEqual(80);
-    expect(mots).toBeLessThanOrEqual(120);
-    expect(HUB_INTRO_FR).toContain("Williams Jullin");
-    expect(HUB_INTRO_FR).toContain("Axion IA SAS");
-    expect(HUB_INTRO_FR).toContain("CC BY 4.0");
-    expect(HUB_INTRO_FR).not.toMatch(/Grenoble|€|générée?/i);
+describe("G9-11 — vues qui portent introduction et FAQ", () => {
+  it("page 1 du hub et des rubriques seulement, en français", () => {
+    expect(contenuEditorial({}, 1, "fr")).not.toBeNull();
+    expect(contenuEditorial({ module: "audits" }, 1, "fr")).not.toBeNull();
+    expect(contenuEditorial({}, 2, "fr")).toBeNull();
+    expect(contenuEditorial({ module: "audits", targetCity: "lyon" }, 1, "fr")).toBeNull();
+    expect(contenuEditorial({ targetCity: "lyon" }, 1, "fr")).toBeNull();
+    expect(contenuEditorial({}, 1, "en")).toBeNull();
   });
 
-  it("affichée seulement sur la page 1 sans filtre", () => {
+  it("isBareHub inchangé", () => {
     expect(isBareHub({}, 1)).toBe(true);
     expect(isBareHub({}, 2)).toBe(false);
     expect(isBareHub({ module: "audits" }, 1)).toBe(false);

@@ -168,7 +168,7 @@ describe("G9-6 — fil d'Ariane", () => {
     const html = await rendre();
     const fil = graphe(html).find((n) => n["@type"] === "BreadcrumbList");
     const noms = (fil?.itemListElement as Array<{ name: string }>).map((i) => i.name);
-    expect(noms).toEqual(["Accueil", "Banque d'images", "Audits IA", "Audit IA pour PME"]);
+    expect(noms).toEqual(["Accueil", "Banque d'images", "Audit IA", "Audit IA pour PME"]);
     const visible = html
       .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")
       .replace(/&#x27;/g, "'");
@@ -235,7 +235,7 @@ describe("JSON-LD : pas de sortie de balise", () => {
 
   it("le hub échappe aussi son JSON-LD", () => {
     const src = readFileSync(join(process.cwd(), "src/app/[locale]/galerie/page.tsx"), "utf-8");
-    expect(src).toContain('JSON.stringify(graph).replace(/</g, "\\\\u003c")');
+    expect(src).toContain('JSON.stringify(pageGraph).replace(/</g, "\\\\u003c")');
   });
 });
 
