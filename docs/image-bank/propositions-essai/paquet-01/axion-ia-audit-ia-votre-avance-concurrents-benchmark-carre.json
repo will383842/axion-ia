@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-audit-ia-votre-avance-concurrents-benchmark-carre",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Panneaux solaires : répondre sans laisser filer",
+    "alt": "Affiche « Audit IA » sur fond bleu nuit, texte blanc et orange sur les concurrents, avec des pictogrammes",
+    "caption": "Une affiche sombre pour lancer un point d'équipe sur le délai entre une demande et votre offre.",
+    "description": "Un particulier demande une étude à plusieurs installateurs : votre réponse arrive-t-elle quand il l'attend encore ? Sur un bleu très foncé, l'affiche écrit « Audit IA » puis un titre évoquant votre avance sur les concurrents. Des dessins orange suivent : horloge, barres qui montent, cible et sac au signe euro. Un encadré avec bouclier et le logo Axion-IA terminent la page. Prenons l'exemple d'un installateur de panneaux solaires. Les visites remplissent les journées et les propositions se rédigent après, parfois avec des pièces manquantes. L'audit regarde chaque passage, de l'appel à la relance. Il repère ce qui peut être préparé plus tôt, sans présumer de la décision du client. Écrivez-nous. Pour commencer en équipe, il y a la Journée IA.",
+    "aiSummary": "Pour un installateur, l'enjeu abordé ici est le suivi d'une demande jusqu'à la relance. L'audit d'Axion-IA aide à y voir clair.",
+    "metaTitle": "Installateur solaire : suivre chaque demande",
+    "metaDescription": "Fond bleu nuit, pictogrammes orange et bouclier. Une affiche pour examiner le suivi des demandes d'étude chez un installateur de panneaux solaires.",
+    "ogTitle": "Votre proposition arrive-t-elle à temps ?",
+    "ogDescription": "Un visuel sombre qui met la concurrence sur la table, et le suivi des demandes avec elle.",
+    "embedTitle": "L'affiche bleu nuit sur les concurrents",
+    "keywordsPrimary": "relance des devis solaires",
+    "keywordsSecondary": [
+      "demandes d'étude photovoltaïque",
+      "installateur de panneaux",
+      "délai de réponse"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on connaître les offres des autres installateurs ?",
+        "reponse": "Ce n'est pas l'objet. L'audit porte sur votre propre façon de recevoir, chiffrer et relancer."
+      },
+      {
+        "question": "Les relances risquent-elles de paraître insistantes ?",
+        "reponse": "Vous fixez le rythme et le ton. Un outil peut rappeler une échéance, une personne décide d'envoyer."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "propositions rédigées tard après les visites",
+      "secteur": "photovoltaïque",
+      "processus": [
+        "devis-relances",
+        "suivi-commercial"
+      ],
+      "offre": "audit"
+    }
+  }
+}

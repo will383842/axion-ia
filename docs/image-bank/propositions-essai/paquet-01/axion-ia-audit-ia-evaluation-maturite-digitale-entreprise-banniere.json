@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-audit-ia-evaluation-maturite-digitale-entreprise-banniere",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Fleuriste : l'IA à la taille de votre boutique",
+    "alt": "Cartes illustrées Artisans, Commerçants, TPE, PME et ETI, avec des photos d'atelier, de boutique et de bureaux",
+    "caption": "La carte « Commerçants » rappelle qu'une boutique tenue à quelques personnes a aussi ses questions.",
+    "description": "Vous composez des bouquets toute la journée et n'avez pas une minute pour écrire à vos habitués ? Cette bannière titrée « Des solutions IA adaptées à votre réalité » aligne des cartes avec photo. Un artisan travaille à l'établi, une commerçante sourit avec une tablette, des collègues se penchent sur un bureau. Un immeuble vitré représente les entreprises les plus grandes. Le bord de l'image coupe une partie du texte. Prenons l'exemple d'un fleuriste de quartier. Fêtes, mariages et commandes régulières demandent de penser à chacun au bon moment. Un audit regarde comment vous gardez ces dates et préparez vos messages. Il aide à voir si un outil a sa place. Écrivez-nous quelques lignes sur votre boutique, ou découvrez la Journée IA.",
+    "aiSummary": "Même une petite boutique peut faire examiner sa façon de suivre ses habitués. L'audit d'Axion-IA aide à juger si l'IA y est utile.",
+    "metaTitle": "Fleuriste : suivre ses habitués avec méthode",
+    "metaDescription": "Des cartes avec artisan, commerçante et bureaux. Fleuriste, pensez à vos habitués et à leurs dates de fête sans devoir tout garder dans votre tête.",
+    "ogTitle": "Une commerçante parmi les profils",
+    "ogDescription": "Des photos d'atelier et de boutique pour dire que chaque métier a sa propre réalité.",
+    "embedTitle": "Les cartes par type d'entreprise",
+    "keywordsPrimary": "audit IA pour fleuriste",
+    "keywordsSecondary": [
+      "fidéliser les habitués",
+      "commandes de fêtes",
+      "boutique de quartier"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Un commerce sans site de vente a-t-il intérêt à un audit ?",
+        "reponse": "La vente en ligne n'est pas nécessaire. Les dates à retenir et les messages aux habitués suffisent à ouvrir l'échange."
+      },
+      {
+        "question": "Faut-il déjà tenir un fichier de clients ?",
+        "reponse": "Non. Un carnet ou d'anciens messages suffisent pour commencer. L'échange montre ce qu'il serait utile de noter."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "habitués et dates de fêtes suivis de mémoire",
+      "secteur": "fleuriste",
+      "processus": [
+        "relation-client",
+        "communication"
+      ],
+      "offre": "audit"
+    }
+  }
+}

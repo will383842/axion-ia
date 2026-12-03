@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-audit-ia-vous-gagnez-temps-argent-zero-perte-100-gain-carre",
+  "lot": "LP",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Auto-école : suivre les leçons à régler",
+    "alt": "Affiche « Audit IA » claire avec logo à gauche, horloge, signes euro, barres, cible et sac orange",
+    "caption": "Un rappel visuel des sujets à aborder avec le secrétariat : le temps passé et les sommes en attente.",
+    "description": "Des élèves prennent des leçons, et vous découvrez tard que certaines ne sont pas réglées ? L'affiche, claire et orange, place le logo Axion-IA à gauche d'un trait vertical. Sous la mention « Audit IA » figurent une horloge, des signes euro, des barres montantes, une cible et un sac d'argent. Des slogans commerciaux entourent ces dessins. Prenons l'exemple d'une auto-école. Les réservations, les forfaits et les paiements sont suivis dans des endroits séparés. Un audit rapproche ces informations et regarde qui doit relancer, à quel moment et avec quels mots. Il aide à choisir une amélioration à votre portée. Posez-nous vos questions par message. La Journée IA reste possible pour une petite équipe.",
+    "aiSummary": "Une auto-école peut faire examiner le suivi de ses leçons et paiements. Axion-IA l'aide à choisir une amélioration à sa portée.",
+    "metaTitle": "Auto-école : repérer les paiements en attente",
+    "metaDescription": "Logo, horloge, signes euro et cible sur une affiche claire. Pour une auto-école qui veut mieux suivre ses leçons, ses forfaits et ses règlements.",
+    "ogTitle": "Leçons données, paiements oubliés ?",
+    "ogDescription": "Une affiche orange pour mettre sur la table le suivi des règlements des élèves.",
+    "embedTitle": "L'affiche à l'horloge et au sac",
+    "keywordsPrimary": "impayés en auto-école",
+    "keywordsSecondary": [
+      "suivi des forfaits",
+      "relance des élèves",
+      "paiement des leçons"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "L'audit récupère-t-il les sommes dues à ma place ?",
+        "reponse": "Non. Il examine votre suivi et propose des pistes. Les démarches de recouvrement restent les vôtres."
+      },
+      {
+        "question": "Comment relancer sans froisser un élève ?",
+        "reponse": "En préparant des messages courtois et clairs, que le secrétariat adapte à la situation avant l'envoi."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "leçons suivies sans vue sur les règlements",
+      "secteur": "auto-école",
+      "processus": [
+        "impayes",
+        "paperasse-facturation"
+      ],
+      "offre": "audit"
+    }
+  }
+}

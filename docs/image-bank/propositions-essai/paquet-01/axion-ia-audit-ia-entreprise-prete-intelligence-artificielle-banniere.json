@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-audit-ia-entreprise-prete-intelligence-artificielle-banniere",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Centre dentaire : êtes-vous prêt pour l'IA ?",
+    "alt": "Bannière « Audit IA » : la question « Votre entreprise est-elle prête pour l'IA ? » et des points à droite",
+    "caption": "La grande question peut ouvrir une réunion avec le secrétariat et les praticiens.",
+    "description": "Au centre dentaire, le secrétariat répète-t-il les mêmes réponses au téléphone pendant que des patients attendent ? La bannière claire porte l'étiquette « Audit IA » et demande si votre entreprise est prête. Sous la question, il est question d'un diagnostic, puis de votre décision. Une colonne voisine évoque votre manière de travailler, les usages envisageables, un parcours sur mesure et une estimation chiffrée. Prenons l'exemple d'un centre dentaire à plusieurs praticiens. Reports de soins, questions d'horaires et documents à transmettre s'enchaînent toute la journée. L'audit observe ces demandes et distingue ce qui peut être préparé de ce qui exige une personne. Les informations de santé demandent une prudence particulière. Écrivez-nous pour en discuter. La Journée IA peut aussi ouvrir la démarche.",
+    "aiSummary": "Être prêt pour l'IA commence par savoir ce qui occupe votre accueil. L'audit d'Axion-IA aide à trier ces demandes avant tout choix d'outil.",
+    "metaTitle": "Centre dentaire : prêt pour l'IA ? Faire le point",
+    "metaDescription": "La question « prête pour l'IA ? » sur une bannière claire. De quoi examiner les appels, reports et documents qui occupent l'accueil d'un centre dentaire.",
+    "ogTitle": "Votre accueil est-il prêt ?",
+    "ogDescription": "Une question directe, à poser avec les personnes qui répondent aux patients.",
+    "embedTitle": "La question posée avant de s'équiper",
+    "keywordsPrimary": "IA au secrétariat dentaire",
+    "keywordsSecondary": [
+      "appels des patients",
+      "reports de soins",
+      "accueil en santé"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Les dossiers des patients seront-ils transmis à un outil ?",
+        "reponse": "Pas sans examen préalable. La confidentialité fait partie des points à vérifier avant tout essai en santé."
+      },
+      {
+        "question": "Faut-il déjà utiliser l'IA pour demander un audit ?",
+        "reponse": "Non. L'état des lieux part de vos habitudes actuelles, même si personne n'a encore essayé d'outil."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "secrétariat débordé d'appels répétitifs",
+      "secteur": "santé",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "audit"
+    }
+  }
+}

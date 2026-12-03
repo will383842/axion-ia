@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-audit-ia-transformer-defis-opportunites-leviers-valeur-banniere",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Meubles : d'un défaut qui revient à une piste",
+    "alt": "Cadre ivoire avec l'étiquette « Audit IA », un titre sur les défis et une liste séparée par des filets",
+    "caption": "Prenez le défi le plus tenace de l'atelier et suivez la liste pour l'examiner à plusieurs.",
+    "description": "Le même défaut de montage revient chez vos clients et chaque retour repart de zéro ? Le visuel tient dans un cadre pâle. Son titre, en brun et orange, affirme que l'IA peut changer les défis en occasions. Une ligne verticale le sépare d'une liste : usages à évaluer, sources de valeur, priorités et effets à estimer. Prenons l'exemple d'un fabricant de meubles. Les réclamations arrivent par le revendeur, les photos par message, et l'atelier ne voit pas toujours la série concernée. Un audit reconstitue ce parcours avec le service après-vente et la production. Il indique les informations à relier avant de songer à un outil. Contactez-nous pour exposer le cas. La Journée IA offre un autre point de départ.",
+    "aiSummary": "Un défaut récurrent peut devenir le sujet de départ d'un audit. Axion-IA suit le trajet des réclamations jusqu'à l'atelier.",
+    "metaTitle": "Fabricant de meubles : tirer parti des retours",
+    "metaDescription": "Cadre ivoire, titre brun et orange sur les défis. Un support pour examiner comment les réclamations de vos meubles remontent jusqu'à l'atelier.",
+    "ogTitle": "Ce défaut, d'où vient-il ?",
+    "ogDescription": "Une liste en regard d'un titre, pour traiter un problème d'atelier étape après étape.",
+    "embedTitle": "Le cadre des défis et priorités",
+    "keywordsPrimary": "suivi qualité fabrication de meubles",
+    "keywordsSecondary": [
+      "réclamations des revendeurs",
+      "service après-vente",
+      "défauts de série"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Des photos de défauts peuvent-elles servir à l'étude ?",
+        "reponse": "Oui, elles aident à comprendre les cas. L'audit regarde aussi comment elles sont classées et reliées aux commandes."
+      },
+      {
+        "question": "Faut-il associer l'atelier à la démarche ?",
+        "reponse": "Les personnes qui montent et contrôlent les meubles voient des détails que les fichiers ne disent pas."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "réclamations qui ne remontent pas à la production",
+      "secteur": "fabrication de meubles",
+      "processus": [
+        "qualite",
+        "production-chantier"
+      ],
+      "offre": "audit"
+    }
+  }
+}

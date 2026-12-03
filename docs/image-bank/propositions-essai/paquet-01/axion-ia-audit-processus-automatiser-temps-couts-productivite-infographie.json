@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-audit-processus-automatiser-temps-couts-productivite-infographie",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Imprimerie : moins d'attente entre les validations",
+    "alt": "Infographie « Audit en entreprise » : loupe tenue en main, schéma à flèches, ordinateur, horloge et pièces",
+    "caption": "Le schéma à flèches invite à dessiner le parcours d'une commande, de la demande à l'accord du client.",
+    "description": "Une commande urgente attend le bon à tirer, et personne ne sait qui doit relancer le client ? Cette infographie réunit le titre « Audit en entreprise », une grande loupe et des cases à cocher. Plus bas, un schéma relie documents, personne et robot dessiné. Un écran mentionne des gains repérés, tandis qu'une pendule, une pile de pièces et des barres occupent le premier plan. Prenons l'exemple d'une imprimerie. Fichiers corrigés, devis acceptés et accords de dernière minute circulent par plusieurs messageries. L'audit retrace une commande réelle et note chaque attente. Il distingue les simples réglages d'organisation de ce qui appellerait un outil. Parlons-en : écrivez-nous, ou commencez avec la Journée IA.",
+    "aiSummary": "Dans une imprimerie, l'audit peut suivre une commande jusqu'à l'accord du client. Axion-IA y repère les attentes à traiter.",
+    "metaTitle": "Bon à tirer qui traîne : examiner le parcours",
+    "metaDescription": "Loupe, cases à cocher et schéma à flèches. Une infographie pour qu'une imprimerie suive ses commandes, ses corrections et les accords des clients.",
+    "ogTitle": "Où dort la commande ?",
+    "ogDescription": "Des documents reliés par des flèches, pour retrouver le moment où un travail s'arrête.",
+    "embedTitle": "Le schéma des documents et validations",
+    "keywordsPrimary": "suivi de commande en imprimerie",
+    "keywordsSecondary": [
+      "bon à tirer",
+      "corrections de fichiers",
+      "accord du client"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il décrire toutes nos commandes ?",
+        "reponse": "Quelques cas typiques, dont un qui s'est mal passé, donnent déjà une bonne matière pour commencer."
+      },
+      {
+        "question": "Les clients devront-ils changer leurs habitudes ?",
+        "reponse": "Pas nécessairement. L'état des lieux tient compte de la manière dont ils vous envoient fichiers et accords."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "bon à tirer en attente sans relance claire",
+      "secteur": "imprimerie",
+      "processus": [
+        "production-chantier",
+        "relation-client"
+      ],
+      "offre": "audit"
+    }
+  }
+}

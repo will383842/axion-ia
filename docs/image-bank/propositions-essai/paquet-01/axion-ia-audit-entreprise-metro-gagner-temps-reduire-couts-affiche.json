@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-audit-entreprise-metro-gagner-temps-reduire-couts-affiche",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Audit au garage : regarder pièce par pièce",
+    "alt": "Affiche « Audit en entreprise » sur un mur carrelé, avec une loupe posée sur un puzzle à pièce orange",
+    "caption": "Pour illustrer l'idée qu'on examine votre activité morceau par morceau avant de changer quoi que ce soit.",
+    "description": "Entre les voitures sur le pont et le téléphone, quand regardez-vous ce qui ralentit votre garage ? Ici, une grande affiche « Audit en entreprise » est accrochée sur un mur de carreaux blancs, façon couloir de métro. Une loupe grossit un puzzle : horloge, signe dollar, barres, personnages et, au centre, une pièce orange à engrenage. Des mots manuscrits et des flèches entourent le tout. Prenons l'exemple d'un atelier de mécanique avec quelques compagnons. Les accords de réparation se demandent par téléphone, les commandes de pièces se notent sur un coin de bureau. L'audit suit ces allées et venues, puis classe les points à traiter selon ce qui vous gêne le plus. Écrivez-nous pour raconter une semaine à l'atelier, ou commencez par la Journée IA.",
+    "aiSummary": "L'audit d'Axion-IA aide un garage à voir où le temps se disperse. Les pistes sont ensuite classées d'après votre atelier.",
+    "metaTitle": "Garagiste : qu'est-ce qui ralentit votre atelier ?",
+    "metaDescription": "Une affiche avec loupe et puzzle sur un mur carrelé. Imaginez l'examen de votre propre garage, entre accords de réparation et commandes de pièces.",
+    "ogTitle": "La pièce qui bloque tout l'atelier",
+    "ogDescription": "Une loupe sur un puzzle, pour chercher le morceau de votre organisation qui coince.",
+    "embedTitle": "La loupe sur le puzzle orange",
+    "keywordsPrimary": "audit pour garage automobile",
+    "keywordsSecondary": [
+      "accord de réparation",
+      "commande de pièces",
+      "atelier de mécanique"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "L'audit immobilise-t-il les mécaniciens ?",
+        "reponse": "Il suppose surtout des échanges avec les personnes concernées. Convenez ensemble du moment qui gêne le moins le travail."
+      },
+      {
+        "question": "Mon logiciel de garage suffit peut-être déjà ?",
+        "reponse": "C'est une question que l'état des lieux examine. Parfois, mieux utiliser l'existant est la première piste."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "réparations en attente d'accord et pièces mal notées",
+      "secteur": "garage automobile",
+      "processus": [
+        "planning",
+        "achats-stocks"
+      ],
+      "offre": "audit"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-audit-ia-avantage-competitif-decisions-resultats-banniere",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Audit IA : trois façons de poser la question",
+    "alt": "Panneaux ivoire, terracotta et brun marqués « Audit IA », chacun avec un titre et une liste de points",
+    "caption": "Choisissez le panneau qui ressemble à votre question du moment pour lancer la réunion de direction.",
+    "description": "Dans votre négoce, les commerciaux veulent essayer l'IA, mais sur quoi miser en premier ? La bannière empile des panneaux ivoire, terracotta et brun, tous marqués « Audit IA ». Le premier demande par où commencer. Le deuxième s'interroge sur un avantage face aux concurrents. Le dernier parle de décisions éclairées. À droite de chacun, une liste nomme l'étude du travail, le choix des priorités et une estimation. Prenons l'exemple d'un négoce de matériaux. Des demandes de prix arrivent au comptoir, par message et par téléphone, et certaines restent sans réponse. L'audit regarde le chemin d'une demande, de son arrivée à la commande. Il vous aide à décider quel passage mérite un essai. Parlons-en : écrivez-nous, ou démarrez avec la Journée IA.",
+    "aiSummary": "Ces panneaux présentent des angles différents d'un état des lieux sur l'IA. Axion-IA aide la direction à choisir sa première priorité.",
+    "metaTitle": "Négoce de matériaux : sur quoi miser avec l'IA ?",
+    "metaDescription": "Des panneaux ivoire, terracotta et brun sur l'audit IA. Pour aider un négoce à choisir sa priorité, du comptoir aux demandes de prix sans réponse.",
+    "ogTitle": "Votre question est sur quel panneau ?",
+    "ogDescription": "Par où commencer, comment se distinguer, comment décider : trois entrées vers le même état des lieux.",
+    "embedTitle": "Les panneaux de questions sur l'audit",
+    "keywordsPrimary": "audit IA négoce de matériaux",
+    "keywordsSecondary": [
+      "demandes de prix au comptoir",
+      "réponses aux clients",
+      "priorités commerciales"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Qui doit participer côté commercial ?",
+        "reponse": "Les personnes qui reçoivent les demandes et celles qui les chiffrent. Elles voient où une réponse se perd."
+      },
+      {
+        "question": "L'audit compare-t-il notre négoce à d'autres ?",
+        "reponse": "Il part de votre propre fonctionnement et de vos objectifs. La décision sur les priorités vous appartient."
+      },
+      {
+        "question": "Que reçoit-on à la fin ?",
+        "reponse": "Un rapport qui présente les pistes et estime ce qu'elles peuvent apporter à votre entreprise. Cela reste une estimation."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "demandes de prix restées sans réponse",
+      "secteur": "négoce de matériaux",
+      "processus": [
+        "suivi-commercial"
+      ],
+      "offre": "audit"
+    }
+  }
+}

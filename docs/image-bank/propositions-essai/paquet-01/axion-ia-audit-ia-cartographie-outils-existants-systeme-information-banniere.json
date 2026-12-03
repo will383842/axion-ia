@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-audit-ia-cartographie-outils-existants-systeme-information-banniere",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Exploitation agricole : un défi, puis une piste",
+    "alt": "Bannière ivoire « Audit IA » : à gauche un titre sur les défis et opportunités, à droite une liste de points",
+    "caption": "Sa liste donne un ordre de discussion : les idées, leur intérêt, puis les priorités.",
+    "description": "Entre les cultures, les saisonniers et les commandes, votre bureau du soir déborde-t-il en pleine récolte ? Sur fond ivoire, la mention « Audit IA » précède un titre qui parle de changer les défis en occasions. À gauche, on lit aussi « Nous analysons. Vous décidez. » À droite, une liste annonce l'évaluation des usages possibles et le repérage de ce qui compte. Viennent ensuite un plan par priorités et une estimation des effets. Prenons l'exemple d'un maraîcher qui vend en direct et à des magasins. Les horaires de cueillette changent avec la météo, et chaque changement se répète par message. L'audit part de cette réalité, sans exiger de connaissances techniques. Il aide à choisir ce qui peut être allégé. Envoyez-nous un mot sur votre saison, ou regardez la Journée IA.",
+    "aiSummary": "Un état des lieux aide une exploitation à repérer ce qui complique la saison. Axion-IA propose des pistes, et vous décidez.",
+    "metaTitle": "Maraîcher : alléger l'organisation de la récolte",
+    "metaDescription": "Bannière ivoire avec un titre sur les défis et une liste de repères. Pour un maraîcher qui jongle entre cueillette, météo et commandes de magasins.",
+    "ogTitle": "Quel défi de saison traiter d'abord ?",
+    "ogDescription": "Une liste sobre pour passer d'un souci d'organisation à une priorité choisie.",
+    "embedTitle": "La bannière des défis à examiner",
+    "keywordsPrimary": "organisation d'une exploitation maraîchère",
+    "keywordsSecondary": [
+      "planning des saisonniers",
+      "vente aux magasins",
+      "météo et cueillette"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Une ferme est-elle concernée par un audit IA ?",
+        "reponse": "Oui si une partie du travail passe par des messages, des tableaux ou des commandes. L'étude reste centrée sur vos tâches."
+      },
+      {
+        "question": "À quelle période prévoir l'échange ?",
+        "reponse": "Choisissez un moment calme de l'année, tout en gardant en tête les difficultés vécues pendant la récolte."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "horaires de cueillette bousculés par la météo",
+      "secteur": "agriculture",
+      "processus": [
+        "planning"
+      ],
+      "offre": "audit"
+    }
+  }
+}

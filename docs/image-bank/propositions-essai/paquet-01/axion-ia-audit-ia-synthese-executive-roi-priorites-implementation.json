@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-audit-ia-synthese-executive-roi-priorites-implementation",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Comité de direction : décider quoi lancer",
+    "alt": "Schéma de méthode d'audit : étapes numérotées avec loupe, cible, carte et barres, et bénéfices à droite",
+    "caption": "Un document de travail pour que les directions concernées partagent le même vocabulaire avant d'arbitrer.",
+    "description": "Chaque direction de votre enseigne défend son projet d'IA, et le comité ne sait comment arbitrer ? On voit ici un titre sur la méthode d'audit, sous le logo Axion-IA. Une rangée d'étapes numérotées mène de la compréhension de l'activité au plan de recommandations. Un panneau latéral cite le temps, les coûts, la croissance et l'avance sur les concurrents. Prenons l'exemple d'une enseigne de distribution spécialisée. Le commerce, la logistique et le service après-vente demandent chacun des moyens, avec des arguments difficiles à comparer. L'audit rassemble ces demandes sur une même base. Il expose les pistes, leurs conditions et une estimation, puis la direction tranche. Écrivez-nous pour présenter votre organisation.",
+    "aiSummary": "Pour arbitrer entre plusieurs demandes, une direction a besoin d'une base commune. L'audit d'Axion-IA compare les pistes avant sa décision.",
+    "metaTitle": "Arbitrer les projets d'IA en comité de direction",
+    "metaDescription": "Étapes numérotées et panneau de bénéfices. Une image pour aider un comité de direction à comparer les demandes d'IA de ses différents services.",
+    "ogTitle": "Plusieurs projets, quel ordre ?",
+    "ogDescription": "Un schéma de démarche pour ordonner les demandes avant que la direction ne choisisse.",
+    "embedTitle": "La démarche vue par la direction",
+    "keywordsPrimary": "priorités IA en comité de direction",
+    "keywordsSecondary": [
+      "distribution spécialisée",
+      "arbitrage entre services",
+      "synthèse pour dirigeants"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Que peut apporter l'audit à un arbitrage ?",
+        "reponse": "Les demandes sont décrites de la même façon, ce qui facilite leur comparaison. Le choix final reste à la direction."
+      },
+      {
+        "question": "Les chiffres du rapport sont-ils des engagements ?",
+        "reponse": "Non, ce sont des estimations fondées sur les informations fournies. Elles servent à discuter, pas à promettre."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "projets concurrents difficiles à départager",
+      "secteur": "distribution spécialisée",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "audit"
+    }
+  }
+}
