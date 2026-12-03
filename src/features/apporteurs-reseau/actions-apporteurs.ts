@@ -192,7 +192,10 @@ export async function deposerPieceAdminAction(fd: FormData): Promise<Retour> {
       });
     }
     rafraichir(apporteurId);
-    return { ok: true, message: "Pièce enregistrée : à vérifier." };
+    return {
+      ok: true,
+      message: type === "photo" ? "Photo enregistrée." : "Pièce enregistrée : à vérifier.",
+    };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-piece-admin", step: "depot" },
@@ -213,9 +216,11 @@ export async function jugerPieceAction(input: {
     return { ok: false, message: "Pièce inconnue." };
   const piece = await prisma.pieceApporteur.findFirst({
     where: { id: input.pieceId, apporteurId: input.apporteurId },
-    select: { id: true },
+    select: { id: true, type: true },
   });
   if (!piece) return { ok: false, message: "Pièce inconnue." };
+  // La photo ne se juge jamais et ne se redemande jamais à l'apporteur.
+  if (piece.type === "photo") return { ok: false, message: "Une photo ne se vérifie pas." };
   const r = await jugerPiece(input.pieceId, input.verdict, input.motif);
   if (!r.ok) return r;
   // Pièces de vigilance conformes : les commissions en attente sont libérées TOUT DE SUITE,

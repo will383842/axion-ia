@@ -36,7 +36,8 @@ export function HistoriquePieces({ pieces }: { pieces: PieceHistoriqueAffichee[]
             >
               <span>
                 <strong>{nom}</strong> — déposée le {p.deposeeLe}{" "}
-                {p.deposeePar ? `par ${p.deposeePar}` : "par l'apporteur"} — {STATUT[p.statut]}
+                {p.deposeePar ? `par ${p.deposeePar}` : "par l'apporteur"}{" "}
+                {p.type === "photo" ? "" : ` — ${STATUT[p.statut]}`}
                 {p.remplaceeLe ? ` — remplacée le ${p.remplaceeLe}` : " — version courante"}
               </span>
               {p.purgee ? (
