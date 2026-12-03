@@ -52,11 +52,13 @@ import {
   type DemandePiecesAffichee,
   type PieceAffichee,
 } from "@/components/admin/apporteurs/fiche/PiecesVerification";
+import { HistoriquePieces } from "@/components/admin/apporteurs/fiche/HistoriquePieces";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
   LIBELLE_STATUT_APPORTEUR,
   lireChangementsRegimeTva,
   lireFicheApporteur,
+  lirePiecesHistorique,
   lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
@@ -220,6 +222,29 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const releves = voitPii ? await lireRelevesDeLApporteur(d.id) : [];
   const MASQUE = "Réservé aux rôles autorisés";
   const purgees = new Set(fiche.piecesPurgeesIds);
+  const historiquePieces = voitPii
+    ? (
+        await lirePiecesHistorique(d.id).catch((err: unknown) => {
+          // Aucune donnée personnelle au journal : le nom de l'erreur seulement.
+          console.error(
+            "[apporteur-fiche] lecture de l'historique des pièces en échec :",
+            err instanceof Error ? err.name : "erreur inconnue",
+          );
+          return [];
+        })
+      ).map((h) => ({
+        id: h.id,
+        type: h.type,
+        libelle: h.libelle,
+        statut: h.statut,
+        nomFichier: h.nomFichier,
+        deposeeLe: jour(h.deposeeAt),
+        remplaceeLe: h.remplaceeAt ? jour(h.remplaceeAt) : null,
+        purgee: h.purgee,
+        deposeePar: h.deposeePar,
+        lienOuvrir: `${base}/${d.id}/pieces/${h.id}`,
+      }))
+    : [];
   const pieces: PieceAffichee[] = d.pieces.map((p) => ({
     id: p.id,
     type: p.type,
@@ -369,6 +394,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               autorisés.
             </p>
           )}
+          {voitPii ? <HistoriquePieces pieces={historiquePieces} /> : null}
         </AdminCard>
 
         <AdminCard as="section">
