@@ -16,7 +16,7 @@ import { licenceDe, type Personne } from "./licence";
 const INTERDITS_XML =
   /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 
-const echapper = (s: string): string =>
+export const echapper = (s: string): string =>
   s
     .replace(INTERDITS_XML, "")
     .replace(/&/g, "&amp;")
@@ -25,7 +25,7 @@ const echapper = (s: string): string =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
 
-const alt = (balise: string, valeur: string): string =>
+export const alt = (balise: string, valeur: string): string =>
   `<${balise}><rdf:Alt><rdf:li xml:lang="x-default">${echapper(valeur)}</rdf:li></rdf:Alt></${balise}>`;
 
 export function xmpCredit(source: Source, personne: Personne): string {

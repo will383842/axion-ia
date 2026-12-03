@@ -53,6 +53,69 @@ export function imageShowsFounder(_image: Pick<ImageAsset, "id">): boolean {
   return false;
 }
 
+/** Champs d'`ImageAsset` dont dépendent le crédit et la licence. */
+export type SourceLicence = {
+  id: string;
+  copyrightHolder: string | null;
+  licenseType: string | null;
+  licenseUrl: string | null;
+  publishedAt: Date | null;
+  updatedAt: Date | null;
+  createdAt: Date;
+};
+
+function buildCopyrightNotice(image: SourceLicence, date: Date, lang: ImageBankLocale): string {
+  const year = date.getFullYear();
+  const holder = resolveCreditHolder(image.copyrightHolder);
+  const licenseType =
+    (image.licenseType ?? DEFAULT_LICENSE_TYPE).toUpperCase().replace("CC-BY-4.0", "CC BY 4.0") ||
+    "CC BY 4.0";
+  // G9-6 — pages FR : mention en français, avec l'année et le même titulaire.
+  if (lang === "fr") return `© ${year} ${holder} — Licence ${licenseType}`;
+  return `© ${year} ${holder}. Licensed under ${licenseType} — axion-ia.com`;
+}
+
+/**
+ * Crédit et licence d'une image : UNE seule fonction, pour la fiche et pour le hub
+ * (Google demande ces données à chaque endroit où l'image paraît). `pageUrl` est
+ * l'adresse de la FICHE de l'image : c'est elle que porte `acquireLicensePage`.
+ */
+export function proprietesLicence(args: {
+  image: SourceLicence;
+  locale: ImageBankLocale;
+  pageUrl: string;
+  organizationId: string;
+}): Record<string, unknown> {
+  const { image } = args;
+  const creditHolder = resolveCreditHolder(image.copyrightHolder);
+  const referenceDate = image.publishedAt ?? image.updatedAt ?? image.createdAt;
+  return {
+    // Créateur : la Person « Williams Jullin » seulement si l'image porte son
+    // portrait ; sinon l'Organization (même @id que le graphe).
+    creator: imageShowsFounder(image)
+      ? {
+          "@type": "Person",
+          "@id": FOUNDER_PERSON_ID,
+          name: FOUNDER.fullName,
+          url: founderUrl(),
+        }
+      : {
+          "@type": "Organization",
+          "@id": args.organizationId,
+          name: CREDIT_ORGANISATION,
+        },
+    copyrightHolder: {
+      "@type": "Organization",
+      name: creditHolder,
+    },
+    copyrightYear: referenceDate.getFullYear(),
+    copyrightNotice: buildCopyrightNotice(image, referenceDate, args.locale),
+    license: image.licenseUrl || DEFAULT_LICENSE_URL,
+    acquireLicensePage: args.pageUrl,
+    creditText: creditHolder,
+  };
+}
+
 interface SiteConfig {
   siteUrl: string;
   siteName: string;
@@ -76,8 +139,6 @@ export class ImageSeoService {
     // comme le `<img>` de la page détail et le sitemap images : une seule URL.
     const contentUrl = versionedImageUrl(this.config.siteUrl, image.filePath, image);
 
-    const creditHolder = resolveCreditHolder(image.copyrightHolder);
-    const referenceDate = image.publishedAt ?? image.updatedAt ?? image.createdAt;
     const modifiedAt = image.updatedAt ?? image.publishedAt ?? image.createdAt;
 
     // Enrichissement JSON-LD 2026 — perfection extrême SEO/AEO/GEO :
@@ -113,27 +174,12 @@ export class ImageSeoService {
       accessibilityControl: [...DEFAULT_ACCESSIBILITY_CONTROL],
       // Créateur : la Person « Williams Jullin » seulement si l'image porte son
       // portrait ; sinon l'Organization (même @id que le graphe).
-      creator: imageShowsFounder(image)
-        ? {
-            "@type": "Person",
-            "@id": FOUNDER_PERSON_ID,
-            name: FOUNDER.fullName,
-            url: founderUrl(),
-          }
-        : {
-            "@type": "Organization",
-            "@id": this.config.organizationId,
-            name: CREDIT_ORGANISATION,
-          },
-      copyrightHolder: {
-        "@type": "Organization",
-        name: creditHolder,
-      },
-      copyrightYear: referenceDate.getFullYear(),
-      copyrightNotice: this.buildCopyrightNotice(image, referenceDate, lang),
-      license: image.licenseUrl || DEFAULT_LICENSE_URL,
-      acquireLicensePage: pageUrl,
-      creditText: creditHolder,
+      ...proprietesLicence({
+        image,
+        locale: lang,
+        pageUrl,
+        organizationId: this.config.organizationId,
+      }),
       // Selectors alignés sur le DOM réel de `/galerie/[slug]/page.tsx` :
       // h1 (titre) + figcaption (légende) + .image-description (paragraphe
       // principal) + .image-about (résumé IA). Doivent matcher des éléments
@@ -359,17 +405,6 @@ export class ImageSeoService {
 
   /** Cache tag pour invalidation manuelle. */
   static readonly CACHE_TAGS = CACHE_TAGS;
-
-  private buildCopyrightNotice(image: ImageAsset, date: Date, lang: ImageBankLocale): string {
-    const year = date.getFullYear();
-    const holder = resolveCreditHolder(image.copyrightHolder);
-    const licenseType =
-      (image.licenseType ?? DEFAULT_LICENSE_TYPE).toUpperCase().replace("CC-BY-4.0", "CC BY 4.0") ||
-      "CC BY 4.0";
-    // G9-6 — pages FR : mention en français, avec l'année et le même titulaire.
-    if (lang === "fr") return `© ${year} ${holder} — Licence ${licenseType}`;
-    return `© ${year} ${holder}. Licensed under ${licenseType} — axion-ia.com`;
-  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
