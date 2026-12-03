@@ -78,7 +78,8 @@ function enFiche(vue: ContenuHub): FicheReecrite {
     keywordsPrimary: vue.h1,
     keywordsSecondary: TEXTES_COMMUNS,
     faq: vue.faq.map((q) => ({ question: q.question, reponse: q.answer })),
-    liens: OFFRES_HUB.map((o) => o.href),
+    // « partout en France » exige le lien des implantations dans une fiche.
+    liens: [...OFFRES_HUB.map((o) => o.href), LIEN_VILLES.href],
     angle: {
       profil: "TPE",
       situation: "dirigeant qui découvre l'IA",
