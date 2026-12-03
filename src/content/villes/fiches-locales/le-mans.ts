@@ -153,4 +153,27 @@ export const FICHE_LE_MANS: FicheLocale = {
       a: "Il en produit souvent plus qu’on ne croit : consignes de poste, comptes rendus de réunion, réponses aux clients, fiches de maintenance. Une petite unité de fabrication a d’autres besoins qu’un grand site. L’audit tranche : si aucun usage sérieux n’apparaît, nous vous le dirons franchement.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Les 24 Heures du Mans, organisées par l’Automobile Club de l’Ouest au circuit de la Sarthe, tiendront leur 95ᵉ édition du 9 au 13 juin 2027, la course elle-même se courant les 12 et 13. Qui doit livrer, réunir une équipe ou recevoir un client cette semaine-là a intérêt à le prévoir tôt.",
+        sources: [
+          "https://www.24h-lemans.com/en/news/95th-24-hours-of-le-mans-see-you-on-9-13-june-2027-60819",
+          "https://www.24h-lemans.com/en/info/the-race",
+        ],
+      },
+      {
+        texte:
+          "À table, les Rillettes du Mans sont une IGP dont l’aire couvre toutes les communes de la Sarthe ; le département compte aussi, à Loué, une filière de volailles fermières sous Label Rouge, portée par le syndicat SYVOL, installé à Coulans-sur-Gée. Dans la Cité Plantagenêt, le vieux Mans, les maisons à pans de bois et l’enceinte gallo-romaine servent de décor à la Nuit des Chimères, un parcours lumineux gratuit à la tombée de la nuit.",
+        sources: [
+          "https://www.inao.gouv.fr/fichier/PNOCDCIGPRillettesduMans.pdf",
+          "https://www.inao.gouv.fr/node/30991/printable/pdf",
+          "https://www.banquedesterritoires.fr/la-nuit-des-chimeres-au-mans-une-scenographie-lumiere-levier-de-developpement-touristique",
+          "https://www.lemans-tourisme.com/media/ged/fichiers/cp-nuit-des-chimeres-web.pdf",
+        ],
+      },
+    ],
+  },
 };
