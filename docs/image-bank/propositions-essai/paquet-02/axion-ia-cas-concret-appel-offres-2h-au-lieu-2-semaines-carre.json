@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-cas-concret-appel-offres-2h-au-lieu-2-semaines-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Couvreurs : préparer une réponse à un appel d'offres",
+    "alt": "Liste d'étapes cochées, de la lecture du cahier des charges à la validation par le dirigeant",
+    "caption": "Un déroulé pour répartir, entre le bureau et le dirigeant, les étapes d'un dossier de marché public.",
+    "description": "Vous laissez passer des marchés faute de soirées pour monter le dossier ? L'infographie déroule une colonne d'étapes sous le logo Axion-IA. On y suit la lecture du cahier des charges, les critères, les références proches, le mémoire technique et le chiffrage. La dernière case revient au dirigeant, pour valider. En bas, une comparaison oppose le travail avec et sans IA. Pour un couvreur, la difficulté est de retrouver les bons chantiers passés et les attestations à jour. Une mise en place sur mesure peut préparer un premier brouillon à partir de vos anciens mémoires. Vous corrigez, chiffrez et décidez de répondre ou non. Parlez-nous de votre dernier dossier de marché.",
+    "aiSummary": "L'IA peut préparer un brouillon de mémoire technique à partir de vos anciens dossiers. Le dirigeant corrige, chiffre et décide.",
+    "metaTitle": "Appels d'offres en toiture : préparer le dossier",
+    "metaDescription": "Du cahier des charges à la signature du dirigeant, des étapes cochées en colonne. Un repère pour les couvreurs qui répondent aux marchés publics.",
+    "ogTitle": "Le dossier de marché, étape par étape",
+    "ogDescription": "Lire, chercher ses références, rédiger, chiffrer, puis valider : où votre entreprise bloque-t-elle ?",
+    "embedTitle": "Les étapes d'une réponse à un marché",
+    "keywordsPrimary": "appel d'offres couverture",
+    "keywordsSecondary": [
+      "mémoire technique toiture",
+      "marchés publics BTP",
+      "références de chantiers"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on envoyer le mémoire sans le relire ?",
+        "reponse": "Non. Un brouillon peut contenir des erreurs ou une référence périmée. La relecture et la signature restent de votre responsabilité."
+      },
+      {
+        "question": "L'outil fixe-t-il les prix du chantier ?",
+        "reponse": "Le chiffrage reste le vôtre. Une aide peut rassembler vos postes habituels, que vous ajustez après visite et métré."
+      },
+      {
+        "question": "Que faut-il pour démarrer ?",
+        "reponse": "Quelques réponses déjà envoyées, vos attestations et une liste de chantiers dont vous êtes autorisé à parler."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "marchés abandonnés faute de temps pour le dossier",
+      "secteur": "bâtiment couverture",
+      "processus": [
+        "trouver-clients",
+        "devis-relances"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

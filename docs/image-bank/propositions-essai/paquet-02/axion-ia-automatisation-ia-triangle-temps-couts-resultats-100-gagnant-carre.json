@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-automatisation-ia-triangle-temps-couts-resultats-100-gagnant-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Garage : temps, dépenses ou priorités, par où débuter ?",
+    "alt": "Grand triangle en trois blocs avec horloge, barres et pièce, cible, autour du logo Axion-IA",
+    "caption": "Un schéma pour aider le patron et son chef d'atelier à désigner ce qui les freine le plus.",
+    "description": "Au garage, le téléphone coupe sans cesse le travail et les devis se font après la fermeture ? Le visuel dessine un grand triangle fait de trois blocs, autour du logo Axion-IA. En haut, une horloge évoque le temps. À gauche, des barres et une pièce au signe euro évoquent les dépenses. À droite, une cible plantée d'une flèche accompagne des cases cochées. Sous l'ensemble, une petite carte porte une courte accroche et trois flèches. Chaque bloc peut devenir une question : où partent vos heures, vos frais, vos objectifs ? La Journée IA se déroule sur place, avec vos demandes de rendez-vous, vos devis et votre carnet d'atelier. Vous choisissez ensuite ce qui mérite d'aller plus loin. Un mot de votre part suffit pour lancer l'échange.",
+    "aiSummary": "Un garagiste peut utiliser ce triangle pour classer ses difficultés. La Journée IA d'Axion-IA les examine à partir de ses documents.",
+    "metaTitle": "Garage auto : repérer ce qui prend vos heures",
+    "metaDescription": "Horloge, barres avec pièce et cible forment un triangle. Servez-vous-en pour nommer ce qui freine votre garage, puis découvrez la Journée IA sur place.",
+    "ogTitle": "Un triangle pour trier les soucis du garage",
+    "ogDescription": "Le temps, les dépenses, les objectifs : lequel des trois vous préoccupe en premier à l'atelier ?",
+    "embedTitle": "Le triangle temps, dépenses, objectifs",
+    "keywordsPrimary": "IA pour un garage auto",
+    "keywordsSecondary": [
+      "devis de réparation",
+      "prise de rendez-vous atelier",
+      "patron débordé"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Je n'ai qu'un ordinateur à l'accueil, est-ce suffisant pour essayer ?",
+        "reponse": "Parlez-nous de votre matériel avant la journée. L'objectif est de travailler avec ce que vous avez, sans préparation technique."
+      },
+      {
+        "question": "Faut-il fermer l'atelier pendant la Journée IA ?",
+        "reponse": "On convient ensemble de l'organisation. Prévoyez surtout la présence du dirigeant et des personnes qui connaissent les devis et les rendez-vous."
+      },
+      {
+        "question": "Quels papiers du garage sortir pour la journée ?",
+        "reponse": "Un ordre de réparation, un devis courant et quelques demandes de rendez-vous suffisent à démarrer. Masquez les informations personnelles si besoin."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "appels qui coupent l'atelier et devis remis au soir",
+      "secteur": "réparation automobile",
+      "processus": [
+        "devis-relances",
+        "planning"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

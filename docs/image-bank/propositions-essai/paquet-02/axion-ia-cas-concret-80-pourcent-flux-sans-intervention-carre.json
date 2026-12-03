@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-cas-concret-80-pourcent-flux-sans-intervention-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Plasturgie : quand chaque accord attend le dirigeant",
+    "alt": "Schéma Axion-IA : demandes venant vers « Tout passe par vous », puis une voie humaine et une automatique",
+    "caption": "Un schéma à annoter avec vos chefs de service pour décider ce qui doit encore remonter jusqu'à vous.",
+    "description": "Un congé, une commande de matière, un devis courant : tout attend votre signature ? En haut du schéma, des demandes de clients, de collègues, de fournisseurs et d'outils convergent. Elles rejoignent un rond noir marqué d'un sablier et des mots « Tout passe par vous ». Puis le chemin se sépare. Une voie garde les décisions lourdes, les cas sans règle claire et les exceptions sensibles. L'autre montre des demandes courantes validées d'office. Dans une usine de plasturgie, le dirigeant retenu à un salon peut bloquer un lancement de série. Une mise en place sur mesure commence par écrire vos règles : qui valide quoi, et jusqu'où. L'outil applique ces règles, et le reste vous revient. Voulez-vous passer vos validations en revue avec nous ? Contactez-nous.",
+    "aiSummary": "Décrire qui valide quoi est le premier travail pour désengorger un dirigeant. Axion-IA met ensuite ces règles en place sur mesure.",
+    "metaTitle": "Validations en usine : tout passe-t-il par vous ?",
+    "metaDescription": "Un schéma où les demandes convergent vers un sablier, puis bifurquent. Pour revoir, sur mesure, les validations internes d'une usine de plasturgie.",
+    "ogTitle": "Et si tout ne remontait pas jusqu'à vous ?",
+    "ogDescription": "Un sablier au centre, des chemins en dessous : de quoi trier ce qui mérite vraiment votre décision.",
+    "embedTitle": "Les voies de validation en schéma",
+    "keywordsPrimary": "validations internes en usine",
+    "keywordsSecondary": [
+      "dirigeant goulot d'étranglement",
+      "règles de décision",
+      "plasturgie PME"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Qui fixe les seuils au-delà desquels la demande vous revient ?",
+        "reponse": "Vous. L'outil n'invente aucune règle : il suit celles que vous avez écrites, et vous pouvez les modifier."
+      },
+      {
+        "question": "Que devient une demande qui ne rentre dans aucune case ?",
+        "reponse": "Elle doit remonter à une personne. C'est un point à prévoir dès la conception, avec le nom de celui qui reprend."
+      },
+      {
+        "question": "Comment garder un œil sur ce qui a été validé sans moi ?",
+        "reponse": "Prévoyez un journal consultable : demande, règle appliquée, date et auteur. Vous pouvez ainsi contrôler et resserrer une règle."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "production suspendue à la signature du patron",
+      "secteur": "industrie plasturgie",
+      "processus": [
+        "production-chantier",
+        "achats-stocks"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

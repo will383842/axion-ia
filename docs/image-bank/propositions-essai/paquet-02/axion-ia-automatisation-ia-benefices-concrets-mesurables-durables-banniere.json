@@ -1,0 +1,67 @@
+{
+  "slug": "axion-ia-automatisation-ia-benefices-concrets-mesurables-durables-banniere",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Maison de santé : par quel sujet commencer avec l'IA ?",
+    "alt": "Logo Axion-IA et titre sur des bénéfices concrets, avec quatre rubriques à pictogrammes sur fond crème",
+    "caption": "Une page à glisser dans l'ordre du jour des associés, quand chacun voit une priorité différente.",
+    "description": "Entre associés d'une maison de santé, chacun voit une priorité différente pour l'IA ? Cette bannière crème place le logo Axion-IA à gauche, séparé par un trait fin. À droite, un grand titre parle de bénéfices concrets, mesurables et durables. Quatre rubriques suivent, chacune avec son pictogramme : le temps, la décision, les idées nouvelles et la performance. En bas se lisent les mots « Comprendre. Former. Transformer. » Chez vous, il peut s'agir du standard, des courriers aux confrères ou des comptes rendus de réunion. Un audit aide à regarder ces tâches avec l'équipe, puis à choisir. Les mises en place sur mesure viennent seulement si elles ont un sens. Racontez-nous comment s'organise votre maison de santé.",
+    "aiSummary": "Cette bannière peut servir à choisir une priorité entre associés. Un audit examine les tâches de la maison de santé avant tout projet.",
+    "metaTitle": "Maison de santé et IA : choisir la première priorité",
+    "metaDescription": "Temps, décisions, idées, performance : quatre rubriques à côté du logo. Un point de départ pour que les associés d'une maison de santé choisissent.",
+    "ogTitle": "Quatre sujets, une seule priorité à choisir",
+    "ogDescription": "Une bannière sobre pour ouvrir le débat entre praticiens sur ce qui pèse vraiment dans leurs journées.",
+    "embedTitle": "Les quatre rubriques de la bannière",
+    "keywordsPrimary": "IA en maison de santé",
+    "keywordsSecondary": [
+      "associés praticiens",
+      "priorités à choisir",
+      "secrétariat médical"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Un audit touche-t-il aux dossiers des patients ?",
+        "reponse": "Le périmètre se décide avec vous. On peut observer l'organisation et les tâches administratives sans consulter le contenu des dossiers médicaux."
+      },
+      {
+        "question": "Tous les praticiens doivent-ils participer ?",
+        "reponse": "Pas forcément. Quelques personnes qui connaissent le standard, les courriers et les réunions suffisent souvent pour décrire les difficultés."
+      },
+      {
+        "question": "Comment départager des priorités entre associés ?",
+        "reponse": "Listez les tâches qui reviennent chaque semaine et qui pèse sur qui. Comparez ensuite leur gêne réelle avant de parler d'outils."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "associés en désaccord sur la première priorité",
+      "secteur": "santé libérale (maison de santé)",
+      "processus": [
+        "planning",
+        "communication"
+      ],
+      "offre": "audit"
+    }
+  }
+}

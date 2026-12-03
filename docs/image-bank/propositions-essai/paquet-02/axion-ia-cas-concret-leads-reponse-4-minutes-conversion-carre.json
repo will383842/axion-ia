@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-cas-concret-leads-reponse-4-minutes-conversion-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Vérandas : répondre vite à une demande de devis",
+    "alt": "Deux colonnes comparées après un premier contact : attente à gauche, réponse et rendez-vous à droite",
+    "caption": "Un comparatif pour regarder avec vos commerciaux le chemin réel d'une demande, du premier appel au rendez-vous.",
+    "description": "Une famille demande une véranda et vous ne rappelez qu'après la tournée des poses ? L'image oppose deux colonnes, séparées par un chronomètre. À gauche, « Sans IA », le contact attend puis signe ailleurs. À droite, « Avec Axion-IA », il reçoit une réponse, est qualifié et se voit proposer un rendez-vous. Deux thermomètres passent du froid au chaud. Des taux comparés ferment le tableau. Chez un fabricant et poseur de vérandas, la demande tombe souvent quand tout le monde est dehors. Une mise en place sur mesure peut accuser réception, poser les premières questions et préparer le rappel. La visite et le devis restent humains. Retracez-nous le trajet d'une demande chez vous.",
+    "aiSummary": "Chez un poseur de vérandas, l'IA peut accueillir une demande et préparer le rappel. La visite et le devis restent faits par l'équipe.",
+    "metaTitle": "Vérandas : ne pas laisser refroidir un contact",
+    "metaDescription": "Des colonnes face à face : le contact qui attend et celui à qui l'on répond. Pour parler du suivi des demandes reçues chez un poseur de vérandas.",
+    "ogTitle": "Que devient la demande pendant la pose ?",
+    "ogDescription": "Un chronomètre au milieu, un thermomètre de chaque côté : le visuel interroge votre délai de rappel.",
+    "embedTitle": "Comparatif du premier contact",
+    "keywordsPrimary": "suivi des demandes de véranda",
+    "keywordsSecondary": [
+      "rappel des prospects",
+      "menuiserie extérieure",
+      "rendez-vous de métré"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Répondre plus tôt suffit-il à signer ?",
+        "reponse": "Non. La qualité de la visite, du devis et de l'écoute compte autant. Une réponse rapide évite surtout de laisser la personne sans nouvelles."
+      },
+      {
+        "question": "Que demander dès le premier échange ?",
+        "reponse": "La commune, le type de projet, des photos si possible et les moments où la famille peut être jointe. Restez bref."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "rappels retardés par les poses en cours",
+      "secteur": "bâtiment menuiserie et vérandas",
+      "processus": [
+        "suivi-commercial",
+        "trouver-clients"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

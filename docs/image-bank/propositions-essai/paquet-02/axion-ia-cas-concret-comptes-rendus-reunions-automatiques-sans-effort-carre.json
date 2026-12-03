@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-cas-concret-comptes-rendus-reunions-automatiques-sans-effort-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Réunion de chantier : un compte rendu à relire",
+    "alt": "Micro de réunion, flèche d'analyse par l'IA puis résumé, décisions, actions et prochaine date",
+    "caption": "Un modèle de trame pour que chaque corps de métier reparte avec ses tâches écrites noir sur blanc.",
+    "description": "Le compte rendu de chantier attend encore que quelqu'un relise ses notes sur un coin de table ? En haut du visuel, un micro représente une réunion. Une large flèche indique que l'IA analyse les échanges. Des cases en sortent : résumé, décisions prises, actions avec qui, quoi, quand, et prochaine réunion. Deux bandeaux évoquent ensuite l'envoi aux participants et un délai. Chez un maître d'œuvre, un oubli sur la réservation d'une trémie peut retarder plusieurs corps de métier. Une mise en place sur mesure peut préparer la trame à partir de l'enregistrement, avec l'accord des présents. Le conducteur de travaux relit, corrige, puis diffuse. Dites-nous comment se passent vos réunions du vendredi.",
+    "aiSummary": "L'IA peut préparer la trame d'un compte rendu de chantier à partir d'un enregistrement consenti. Le conducteur de travaux valide.",
+    "metaTitle": "Chantier : préparer le compte rendu de réunion",
+    "metaDescription": "Un micro, une flèche d'analyse et des cases : résumé, décisions, actions, prochaine date. Une trame utile pour vos réunions de chantier du bâtiment.",
+    "ogTitle": "Qui fait quoi après la réunion de chantier ?",
+    "ogDescription": "Le schéma transforme une discussion en rubriques claires. Reste à les faire relire avant de les envoyer.",
+    "embedTitle": "La trame du compte rendu",
+    "keywordsPrimary": "compte rendu de chantier",
+    "keywordsSecondary": [
+      "maîtrise d'œuvre",
+      "conducteur de travaux",
+      "actions par corps de métier"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "A-t-on le droit d'enregistrer les entreprises présentes ?",
+        "reponse": "Prévenez les participants et obtenez leur accord. Précisez aussi où l'enregistrement est conservé et quand il est supprimé."
+      },
+      {
+        "question": "Le bruit du chantier gêne-t-il la prise de son ?",
+        "reponse": "Il peut la dégrader fortement. Un essai en conditions réelles dit si une salle calme ou un autre micro est nécessaire."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "notes de chantier jamais mises au propre à temps",
+      "secteur": "bâtiment maîtrise d'œuvre",
+      "processus": [
+        "production-chantier"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

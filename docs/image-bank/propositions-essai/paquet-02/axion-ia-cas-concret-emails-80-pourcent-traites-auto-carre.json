@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-cas-concret-emails-80-pourcent-traites-auto-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Kinés : trier les e-mails qui reviennent souvent",
+    "alt": "Rangées d'enveloppes passant dans un entonnoir IA, réparties entre réponses traitées et messages à lire",
+    "caption": "Un tri en images pour distinguer, au secrétariat, les questions banales des messages à lire soi-même.",
+    "description": "Horaires, ordonnance à apporter, séance à déplacer : vos soirées de kiné partent à répondre ? Le visuel aligne des enveloppes en haut, sous la mention de questions récurrentes. Elles passent par un entonnoir où l'IA classe et répond. D'un côté, des enveloppes cochées en vert sont traitées. De l'autre, quelques messages restent « pour vous », ceux qui comptent. Dans un lieu de soins, un mot anodin peut cacher une douleur inquiétante. Une mise en place sur mesure doit donc fixer ce que l'outil peut dire, et ce qu'il transmet aussitôt. Les réponses pratiques peuvent être préparées, puis relues au début. Aucune consigne de soin ne part sans vous. Contactez-nous pour en parler au calme.",
+    "aiSummary": "Les questions pratiques des patients peuvent être préparées par l'IA. Tout ce qui touche aux soins revient au kinésithérapeute.",
+    "metaTitle": "Kinésithérapie : trier les messages des patients",
+    "metaDescription": "Des enveloppes traversent un entonnoir, puis se répartissent entre l'outil et vous. Pour réfléchir au tri des e-mails de patients chez un kinésithérapeute.",
+    "ogTitle": "Quels messages devez-vous vraiment lire ?",
+    "ogDescription": "Un entonnoir sépare les questions qui reviennent des messages à garder pour soi. À adapter avec prudence aux soins.",
+    "embedTitle": "L'entonnoir à e-mails",
+    "keywordsPrimary": "e-mails de patients kiné",
+    "keywordsSecondary": [
+      "tri du secrétariat",
+      "déplacer une séance",
+      "réponses pratiques"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Comment sont protégées les informations de santé reçues par e-mail ?",
+        "reponse": "Ce sont des données sensibles. Avant tout essai, on vérifie où elles transitent, qui y accède et si l'outil envisagé convient."
+      },
+      {
+        "question": "Un patient qui signale une douleur reçoit-il une réponse de l'outil ?",
+        "reponse": "Ce cas doit être renvoyé vers vous sans réponse de fond. La règle se définit et se teste avant la mise en service."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "questions pratiques des patients traitées le soir",
+      "secteur": "santé libérale (kinésithérapie)",
+      "processus": [
+        "relation-client",
+        "paperasse-facturation"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

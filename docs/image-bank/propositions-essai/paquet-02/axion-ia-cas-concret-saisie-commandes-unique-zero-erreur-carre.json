@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-cas-concret-saisie-commandes-unique-zero-erreur-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Emballage carton : saisir la commande une seule fois",
+    "alt": "Avant et après : une commande recopiée dans plusieurs logiciels, puis saisie une fois et répartie",
+    "caption": "Un schéma à poser devant l'administration des ventes pour compter les recopies d'une même commande.",
+    "description": "La même commande de caisses est tapée par le commercial, le comptable puis le magasinier ? À gauche, « Avant », une commande se divise en saisies séparées pour la vente, la comptabilité et le stock. Un avertissement signale le risque d'erreur. À droite, « Après », elle est saisie une fois, puis un robot la répartit vers les mêmes trois destinations. Chez un fabricant d'emballages en carton, une cote mal recopiée peut lancer une mauvaise découpe. Une mise en place sur mesure relie vos logiciels, quand ils le permettent. L'IA lit le bon reçu, et une personne confirme les dimensions avant fabrication. Envoyez-nous un bon de commande type, anonymisé.",
+    "aiSummary": "Relier les logiciels d'un cartonnier peut limiter les recopies de commandes. Une personne confirme les cotes avant la découpe.",
+    "metaTitle": "Commandes en cartonnerie : éviter les recopies",
+    "metaDescription": "Une commande retapée par service d'un côté, saisie à un seul endroit de l'autre. Un support pour revoir la prise de commande chez un fabricant d'emballages.",
+    "ogTitle": "Combien de fois tapez-vous la même commande ?",
+    "ogDescription": "Le schéma compare des saisies séparées et une saisie répartie vers la vente, les comptes et le stock.",
+    "embedTitle": "Saisie répétée ou saisie unique",
+    "keywordsPrimary": "saisie unique des commandes",
+    "keywordsSecondary": [
+      "fabricant d'emballages",
+      "administration des ventes",
+      "cotes de découpe"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Nos logiciels sont anciens, peut-on les relier ?",
+        "reponse": "Cela dépend de ce qu'ils savent importer ou exporter. On le vérifie avant de proposer quoi que ce soit."
+      },
+      {
+        "question": "Les erreurs disparaissent-elles avec une saisie unique ?",
+        "reponse": "Non. Une donnée mal lue serait alors reproduite partout. D'où l'intérêt d'une confirmation humaine sur les champs qui comptent."
+      },
+      {
+        "question": "Les commandes par téléphone entrent-elles dans ce circuit ?",
+        "reponse": "Oui si quelqu'un les note dans le point d'entrée choisi. Leur place se décide en observant votre façon de travailler."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "même commande retapée par trois services",
+      "secteur": "industrie de l'emballage carton",
+      "processus": [
+        "production-chantier",
+        "paperasse-facturation"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

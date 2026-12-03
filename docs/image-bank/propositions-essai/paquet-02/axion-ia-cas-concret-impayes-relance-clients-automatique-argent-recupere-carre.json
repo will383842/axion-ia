@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-cas-concret-impayes-relance-clients-automatique-argent-recupere-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Grossistes : relancer les factures restées impayées",
+    "alt": "Facture marquée « Impayée » et suite de relances datées jusqu'au paiement reçu, avant et après",
+    "caption": "Un calendrier de relances à discuter avec la personne qui suit les comptes, avant de toucher aux courriers.",
+    "description": "Vous repoussez toujours l'appel à ce bon acheteur qui n'a pas réglé ? En tête du visuel, une facture porte un tampon « Impayée » et un signe euro. Dessous s'enchaînent un rappel aimable, une relance ferme, une mise en demeure, puis le paiement reçu. À droite, un sablier et un graphique opposent l'avant et l'après. Chez un grossiste en quincaillerie, les petites échéances oubliées finissent par peser sur la trésorerie. Une mise en place sur mesure peut repérer les retards et préparer les messages selon vos règles. Vous gardez la main sur le ton, les exceptions et l'envoi de tout courrier engageant. Envie de revoir votre circuit de relance ? Écrivez-nous.",
+    "aiSummary": "Un grossiste peut faire préparer ses relances par l'IA selon ses propres règles. Les courriers engageants restent validés par lui.",
+    "metaTitle": "Factures impayées : organiser vos relances",
+    "metaDescription": "Une facture tamponnée, puis des relances en cascade jusqu'au règlement. Un support pour organiser le suivi des retards chez un grossiste, avec tact.",
+    "ogTitle": "Relancer sans gêne ni oubli",
+    "ogDescription": "Du rappel aimable au courrier ferme, le schéma pose les étapes. À chacun d'en choisir le ton.",
+    "embedTitle": "Le calendrier des relances",
+    "keywordsPrimary": "relance de factures impayées",
+    "keywordsSecondary": [
+      "grossiste en quincaillerie",
+      "retards de règlement",
+      "suivi des échéances"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Une mise en demeure peut-elle partir toute seule ?",
+        "reponse": "Nous le déconseillons. Ce courrier a des conséquences juridiques et commerciales ; une personne doit vérifier le dossier et décider de l'envoi."
+      },
+      {
+        "question": "Comment ménager un acheteur fidèle ?",
+        "reponse": "Prévoyez des exceptions : litige en cours, accord de report, compte particulier. L'outil les signale au lieu de relancer."
+      },
+      {
+        "question": "Comment savoir si le règlement est déjà arrivé avant de relancer ?",
+        "reponse": "Les encaissements doivent être rapprochés des factures avant tout envoi. Sans cette vérification, vous risquez de réclamer une somme déjà payée."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "appels de relance sans cesse reportés",
+      "secteur": "commerce de gros en quincaillerie",
+      "processus": [
+        "impayes"
+      ],
+      "offre": "implementation"
+    }
+  }
+}
