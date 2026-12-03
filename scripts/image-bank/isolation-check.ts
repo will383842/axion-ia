@@ -200,6 +200,12 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // partagé qui les relie, pas une dépendance de module.
   "src/components/sections/PressImageCarousel.tsx",
   "src/server/press/queries.ts",
+  // 2026-12-03 (G9-10c, images phares dans llms.txt) : la section lit les fiches
+  // publiées et reprend la règle d'indexabilité et l'URL des pages de la galerie,
+  // pour ne lister que ce que le plan du site des images sert. Lecture seule. Son
+  // test relit les gardes du module (promesses interdites, mention de production).
+  "src/app/_llms/images-phares.ts",
+  "src/app/_llms/images-phares.spec.ts",
   // 2026-11-29 (G0, URL unique des images) : ces deux tests de garde SEO
   // vérifient que la galerie et le sitemap ne donnent qu'UNE URL par image ;
   // ils lisent donc volontairement le module image-bank pour le contrôler.
