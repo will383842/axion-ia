@@ -39,7 +39,11 @@ vi.mock("../file-reecriture-cas-io", () => ({
 }));
 
 import { CAMPAGNE_MAJ, executerFileMajArticles } from "../file-maj-articles";
-import { dependancesFileMaj, systemeMajArticle } from "../file-maj-articles-io";
+import {
+  dependancesFileMaj,
+  FAQ_ARTICLES_PAR_PAGE,
+  systemeMajArticle,
+} from "../file-maj-articles-io";
 
 const MAINTENANT = new Date("2026-12-03T10:00:00Z");
 const ARTICLE = {
@@ -107,6 +111,68 @@ describe("candidats", () => {
     } finally {
       log.mockRestore();
     }
+  });
+});
+
+describe("questionsPrises", () => {
+  it("lit les autres articles publiés, par pages, et la consigne les liste", async () => {
+    const autre = {
+      faqJson: [{ question: "Quelle formation IA à Angers ?", answer: "Réponse." }],
+      translations: [{ slug: "autre-slug", body: "<p>x</p>" }],
+    };
+    m.prisma.article.findMany
+      .mockResolvedValueOnce(Array.from({ length: FAQ_ARTICLES_PAR_PAGE }, () => autre))
+      .mockResolvedValueOnce([]);
+    const d = dependancesFileMaj(MAINTENANT);
+    const prises = await d.questionsPrises(ARTICLE);
+    expect([...prises.values()]).toEqual([
+      { question: "Quelle formation IA à Angers ?", slug: "autre-slug" },
+    ]);
+    expect(m.prisma.article.findMany).toHaveBeenCalledTimes(2);
+    expect(m.prisma.article.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: { status: "published", id: { not: "a1" } },
+        skip: FAQ_ARTICLES_PAR_PAGE,
+        take: FAQ_ARTICLES_PAR_PAGE,
+      }),
+    );
+    m.claude.mockResolvedValue({
+      output: "TITRE_SEO: T\nDESCRIPTION_SEO: D\n---HTML---\n<p>c</p>",
+      costUsd: 0.2,
+    });
+    await d.reecrire({ article: ARTICLE, intention: "local", questionsPrises: prises });
+    const requete = m.claude.mock.calls[0]![0] as { systemPrompt: string };
+    expect(requete.systemPrompt).toContain("déjà prises");
+    expect(requete.systemPrompt).toContain("Quelle formation IA à Angers");
+  });
+});
+
+describe("questions de l'ancienne FAQ", () => {
+  const prises = new Map([
+    ["quel budget prevoir", { question: "Quel budget prévoir ?", slug: "paie" }],
+    ["qui contacter", { question: "Qui contacter ?", slug: "paie-2" }],
+    ["quelle formation a angers", { question: "Quelle formation à Angers ?", slug: "autre" }],
+    ["quel logiciel choisir", { question: "Quel logiciel choisir ?", slug: "paie-3" }],
+  ]);
+  const html =
+    "<h2>Questions fréquentes</h2><h3>1. Quel budget prévoir ?</h3><p>Réponse assez longue ici.</p>" +
+    "<p><strong>Qui contacter ?</strong></p><p>Réponse assez longue ici.</p>";
+
+  it("prises par un article hors thème : présentes en tête dans la consigne système", async () => {
+    m.claude.mockResolvedValue({
+      output: "TITRE_SEO: T\nDESCRIPTION_SEO: D\n---HTML---\n<p>c</p>",
+      costUsd: 0.2,
+    });
+    await dependancesFileMaj(MAINTENANT).reecrire({
+      article: { ...ARTICLE, html },
+      intention: "local",
+      questionsPrises: prises,
+    });
+    const { systemPrompt } = m.claude.mock.calls[0]![0] as { systemPrompt: string };
+    expect(systemPrompt).toContain(
+      "- Quel budget prévoir ?\n- Qui contacter ?\n- Quelle formation à Angers ?\n",
+    );
+    expect(systemPrompt).not.toContain("Quel logiciel choisir");
   });
 });
 

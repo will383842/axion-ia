@@ -15,6 +15,12 @@
 
 import { detecterInterdits, normaliserPourControle } from "@/lib/contenu/interdits-publication";
 import type { DossierPreuves } from "../fact-check/verificateur-deux-phases";
+import {
+  doublonsDeFaq,
+  questionsDeSectionFaq,
+  TITRE_FAQ,
+  type QuestionsPrises,
+} from "./faq-doublons";
 import { pointFinalActif } from "../porte-qualite/point-final";
 import { validateIntentAlignment } from "./search-intent-validator";
 import {
@@ -135,7 +141,6 @@ const HORS_CORPS = /JSON-LD|geo\.region/i;
 // Appliqué au texte normalisé (sans balises ni accents).
 const MENTION_IA =
   /(?<![a-z])(?:genere|redige)e?s? (?:par|avec) (?:une |l')?(?:ia|intelligence artificielle)(?![a-z])/;
-const TITRE_FAQ = /<h2[^>]*>\s*(?:FAQ|Questions fréquentes|Foire aux questions)/i;
 const MARQUE = /axion[\s-]?ia/i;
 const GARANTI = /(?<![a-z])garantie?s?(?![a-z])/;
 
@@ -308,10 +313,13 @@ export interface DependancesFileMaj {
   ) => Promise<ReadonlyArray<ArticleAMettreAJour>>;
   /** Compte l'essai et le coût (toujours appelée après la tentative : `finally`). */
   readonly noter: (a: { readonly articleId: string; readonly coutUsd: number }) => Promise<void>;
+  /** Questions de FAQ déjà portées par les AUTRES articles publiés (lecture seule, bornée). */
+  readonly questionsPrises: (article: ArticleAMettreAJour) => Promise<QuestionsPrises>;
   /** Réécrit l'article pour 2027. L'intention est déjà déterminée. */
   readonly reecrire: (a: {
     readonly article: ArticleAMettreAJour;
     readonly intention: IntentionRecherche;
+    readonly questionsPrises?: QuestionsPrises;
   }) => Promise<TexteReecrit>;
   /** Contrôle doctrine (`checkDoctrine`) : liste des violations bloquantes, vide si conforme. */
   readonly controlerDoctrine: (html: string) => Promise<ReadonlyArray<string>>;
@@ -434,9 +442,12 @@ async function traiterSansTrace(
   // Intention déterminée AVANT l'écriture, puis imposée à la réécriture et au contrôle.
   const intention = intentionDe(article);
   let r: TexteReecrit;
+  let questionsPrises: QuestionsPrises;
   let cout = 0;
   try {
-    r = await d.reecrire({ article, intention });
+    // Lues AVANT l'appel payant : le modèle les évite, et une base en panne ne coûte rien.
+    questionsPrises = await d.questionsPrises(article);
+    r = await d.reecrire({ article, intention, questionsPrises });
     cout = r.coutUsd;
   } catch (e) {
     cout = coutDeLErreur(e);
@@ -453,6 +464,7 @@ async function traiterSansTrace(
   const problemes = [
     ...problemesDeContenu(r.html, intention),
     ...problemesDeMeta(r.metaTitre, r.metaDescription),
+    ...doublonsDeFaq(questionsDeSectionFaq(r.html), questionsPrises),
   ];
   if (problemes.length > 0) {
     await consigner(d, article, r.html, `Contrôle de contenu : ${problemes.join(" ; ")}`);
