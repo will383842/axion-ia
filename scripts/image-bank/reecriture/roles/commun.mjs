@@ -55,36 +55,31 @@ function finObjet(texte, debut) {
 }
 
 /**
- * Les objets JSON équilibrés de premier niveau. Une réponse coupée (objet jamais
- * fermé) arrête la lecture : on ne va pas chercher un morceau à l'intérieur.
+ * Le dernier objet JSON complet de premier niveau. Un objet jamais fermé (réponse
+ * coupée) est une erreur : ni morceau intérieur, ni objet précédent.
  */
-function objetsJson(texte) {
-  const objets = [];
+function dernierObjetJson(texte) {
+  let dernier = null;
   let debut = texte.indexOf("{");
   while (debut >= 0) {
     const fin = finObjet(texte, debut);
-    if (fin < 0) break;
+    if (fin < 0) throw new Error("Aucun objet JSON complet : réponse coupée");
+    const bloc = texte.slice(debut, fin + 1);
     try {
-      objets.push(JSON.parse(texte.slice(debut, fin + 1)));
+      dernier = JSON.parse(bloc);
     } catch {
-      // Des accolades dans la prose : pas un objet JSON.
+      // « {ceci} » dans la prose est ignoré ; un objet mal formé annule le précédent.
+      if (/^\{\s*"/.test(bloc)) dernier = null;
     }
     debut = texte.indexOf("{", fin + 1);
   }
-  return objets;
+  if (dernier === null) throw new Error("Aucun objet JSON dans la réponse");
+  return dernier;
 }
 
-/** Le DERNIER objet de la réponse qui passe la validation. */
+/** Seul le DERNIER objet de la réponse est validé, sans repli. */
 export function extraireJson(texte, valider = (objet) => objet) {
-  let refus = new Error("Aucun objet JSON dans la réponse");
-  for (const objet of objetsJson(texte).reverse()) {
-    try {
-      return valider(objet);
-    } catch (erreur) {
-      refus = erreur;
-    }
-  }
-  throw refus;
+  return valider(dernierObjetJson(texte));
 }
 
 /**

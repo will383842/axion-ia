@@ -44,6 +44,10 @@ describe("tournures refusées", () => {
   ])("refuse au critère 23 « %s »", (caption) => {
     expect(criteres({ caption })).toContain(23);
   });
+
+  it("accepte « la fiche client n'est pas à jour »", () => {
+    expect(criteres({ caption: "La fiche client n'est pas à jour." })).not.toContain(23);
+  });
 });
 
 describe("partout en France", () => {
@@ -61,9 +65,20 @@ describe("FAQ de licence", () => {
     "Puis-je réutiliser ce visuel ?",
     "Sous quelle licence est cette image ?",
     "L'image est-elle libre de droits ?",
+    "Puis-je réutiliser ce logo ?",
+    "Peut-on réutiliser sous CC BY ?",
   ])("refuse au critère 33 « %s »", (question) => {
     const faq = [FICHE_AUDIT.faq[0]!, { question, reponse: "Oui, avec le crédit." }];
     expect(criteres({ faq })).toEqual([33]);
+  });
+
+  it.each([
+    "Faut-il acheter des licences ChatGPT ?",
+    "Peut-on réutiliser nos modèles de devis ?",
+    "Les textes faits par l'IA relèvent-ils du droit d'auteur ?",
+  ])("accepte « %s »", (question) => {
+    const faq = [FICHE_AUDIT.faq[0]!, { question, reponse: "Cela dépend du contrat." }];
+    expect(criteres({ faq })).not.toContain(33);
   });
 });
 
@@ -85,14 +100,16 @@ describe("fiche « chaos-ordre » du rejeu L0c", () => {
 });
 
 describe("lecture de la réponse", () => {
-  it("garde le dernier objet qui passe la validation", async () => {
+  it("ne valide que le dernier objet complet, sans repli", async () => {
     const { extraireJson } = await charger("roles/commun.mjs");
     expect(extraireJson('{"a":1}\n{"b":2}')).toEqual({ b: 2 });
     const exigeA = (o: { a?: number }) => {
       if (o.a === undefined) throw new Error("a absent");
       return o;
     };
-    expect(extraireJson('{"a":1}\n{"b":2}', exigeA)).toEqual({ a: 1 });
+    expect(() => extraireJson('{"a":1}\n{"b":2}', exigeA)).toThrow(/a absent/);
+    expect(() => extraireJson('{"a":1}\n{"b":2')).toThrow(/Aucun objet JSON/);
+    expect(() => extraireJson('{"a":1}\n{"b":2,}')).toThrow(/Aucun objet JSON/);
     expect(extraireJson('Voici {ceci} : {"a":"} \\" {"}')).toEqual({ a: '} " {' });
     expect(() => extraireJson('{"a":{"b":1}')).toThrow(/Aucun objet JSON/);
   });

@@ -131,6 +131,9 @@ const LIAISON =
 const SOLO =
   "(?:(?:une?|votre)\\s+)?(?:(?:consultante?|formateur|formatrice|experte?|prestataire)\\s+(?:(?:en\\s+)?IA\\s+)?)?(?:free[\\s-]?lance|ind[ée]pendante?)";
 
+/** « ne », « ne le », « ne l' » ou « n'en » devant le verbe. */
+const NE_PRONOM = "(?:ne\\s+(?:(?:le|la|les)\\s+|l')?|n'en\\s+)";
+
 interface Regle {
   critere: number;
   message: string;
@@ -267,7 +270,9 @@ const REGLES: ReadonlyArray<Regle> = [
       "sans\\s+rien\\s+promettre",
       "sans\\s+promesses?",
       "nous\\s+ne\\s+le\\s+reprenons\\s+pas",
-      "(?:la|cette)\\s+fiche\\s+(?:ne(?![\\p{L}\\p{N}])|n')[^.?!]*",
+      // La fiche elle-même, pas « la fiche client n'est pas à jour ».
+      `cette\\s+fiche\\s+${NE_PRONOM}(?:cite|reprend|mentionne|contient)(?![\\p{L}\\p{N}])[^.?!]*`,
+      `la\\s+fiche\\s+${NE_PRONOM}(?:cite|reprend|mentionne)(?![\\p{L}\\p{N}])[^.?!]*`,
     ),
   },
   {
@@ -287,6 +292,13 @@ const QUESTION_DE_LICENCE = motif(
   "r[ée]utilis\\p{L}*",
   "libres?\\s+(?:de\\s+droits?|d['’]\\s*(?:utilisation|usage))",
   "droits?\\s+d['’]\\s*(?:utilisation|usage|auteur)",
+);
+/** Le vocabulaire ci-dessus ne compte que si la question vise l'image ou sa licence. */
+const VISE_LIMAGE = motif(
+  NOM_IMAGE,
+  "(?:ce|cet|cette)\\s+(?:logo|ic[ôo]ne|pictogramme)",
+  "CC[\\s-]BY",
+  "creative\\s+commons",
 );
 
 /** Tous les textes publiés d'une fiche, avec le nom du champ. */
@@ -394,8 +406,10 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
     refuser(30, "description", "ne s'ouvre pas par une question d'identification");
   }
   for (const q of fiche.faq) {
-    const licence = QUESTION_DE_LICENCE.exec(normaliser(q.question));
-    if (licence) refuser(33, "faq", "question de licence, la page l'affiche déjà", licence[0]);
+    const question = normaliser(q.question);
+    const licence = QUESTION_DE_LICENCE.exec(question);
+    if (licence && VISE_LIMAGE.test(question))
+      refuser(33, "faq", "question de licence, la page l'affiche déjà", licence[0]);
   }
   const { situation, secteur, processus, offre } = fiche.angle;
   if (!situation.trim()) refuser(34, "angle.situation", "angle incomplet");

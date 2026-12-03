@@ -121,7 +121,9 @@ export function demandeRedaction({
     "Décrivez seulement ce qui est visible. Ne reprenez jamais un chiffre ni une promesse lus dans l'image.",
     "Ni adresse ni lien dans les textes : ils vont dans « liens ». L'attestation est liée à l'après-midi de la Journée IA seulement.",
     `Module : ${page.module}. Page service à mettre dans "liens" : ${service.join(" ou ") || "aucune imposée"}.`,
-    ville ? `Lien de la ville à mettre dans "liens" : ${ville}.` : "Aucun lien de ville.",
+    ville
+      ? `Lien de la ville à mettre dans "liens" : ${ville}.`
+      : "Aucun lien de ville ; si vous écrivez « partout en France », mettez /fr/implantations dans « liens ».",
     `Prochaine étape obligatoire dans "liens" : ${LIENS.contact} ou ${LIENS.journeeIa} ; le lien de l'offre choisie y figure aussi.`,
     consignePilote ? `Angle fixé par le pilote : ${donnees(consignePilote)}` : "",
     `Textes actuels (à NE PAS recopier, ils sont faux par endroits) et texte lu dans l'image : ${donnees(
