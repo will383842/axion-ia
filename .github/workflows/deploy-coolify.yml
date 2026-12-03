@@ -1061,6 +1061,10 @@ jobs:
           # poser en ERROR ouvrirait un rouge permanent sur tous les
           # déploiements — exactement ce qu'AGENTS.md interdit (« seuil aligné
           # d'abord, blocage ensuite »). On MESURE d'abord, on serre ensuite.
+          # 2026-12-03 (lot S-4 des infographies, plan § 3.3 et D9) — `/fr/secteurs/btp_immobilier`
+          # AJOUTÉE : une page secteur qui peut porter une épingle (image `lazy`, sous la ligne de
+          # flottaison). Mesurée sur 3 passes en médiane côté mobile ; entrée desktop en WARN
+          # (cf. lighthouserc.postdeploy.json) tant qu'aucune ligne de base n'est lue.
           URLS=(
             --url=https://axion-ia.com/fr
             --url=https://axion-ia.com/fr/formations
@@ -1068,6 +1072,7 @@ jobs:
             --url=https://axion-ia.com/fr/contact
             --url=https://axion-ia.com/fr/implantations/ile-de-france/paris
             --url=https://axion-ia.com/fr/appel
+            --url=https://axion-ia.com/fr/secteurs/btp_immobilier
           )
           LH_SETTINGS=(--settings.preset=desktop --settings.throttlingMethod=devtools)
 
