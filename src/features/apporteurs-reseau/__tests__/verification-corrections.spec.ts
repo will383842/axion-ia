@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Vérification d'un dossier signé : refus définitif (pièces purgées), renvoi du contrat
+// Vérification d'un dossier signé : refus définitif (pièces gardées), renvoi du contrat
 // signé, lien du dossier dans l'e-mail de contresignature. Tout le serveur est remplacé.
 vi.mock("server-only", () => ({}));
 
@@ -151,21 +151,14 @@ describe("07/10 (ordre de Will) : aucune contresignature sans SIREN valide et AC
   });
 });
 
-describe("refus définitif : identité, RIB ET Kbis purgés", () => {
-  it("purge les deux types dans la même transaction que le changement de statut", async () => {
+describe("refus définitif : les pièces et l'IBAN sont gardés", () => {
+  it("ne change que le statut : aucune pièce effacée, IBAN non touché", async () => {
     const r = await appliquerDecision(ID, "refuser", "Hors périmètre");
     expect(r).toMatchObject({ ok: true });
     const maj = h.appUpdate.mock.calls[0]![0];
     expect(maj.data).toMatchObject({ statut: "refuse", versionLien: { increment: 1 } });
-    // L'IBAN (chiffré) est vidé avec les pièces.
-    expect(maj.data.iban).toBeNull();
-    expect(h.purgerContenuPieces).toHaveBeenCalledTimes(1);
-    const [, filtre] = h.purgerContenuPieces.mock.calls[0]!;
-    expect(filtre).toEqual({ apporteurId: ID, types: ["identite", "rib", "immatriculation"] });
-    // L'ordre : d'abord le statut, puis la purge (même transaction).
-    expect(h.appUpdate.mock.invocationCallOrder[0]).toBeLessThan(
-      h.purgerContenuPieces.mock.invocationCallOrder[0]!,
-    );
+    expect(maj.data).not.toHaveProperty("iban");
+    expect(h.purgerContenuPieces).not.toHaveBeenCalled();
   });
 
   it("ne purge rien quand on demande seulement un complément", async () => {
