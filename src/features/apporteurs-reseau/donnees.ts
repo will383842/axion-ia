@@ -312,6 +312,12 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
   };
 }
 
+/** Le dossier tel que l'apporteur le voit : les pièces « autre » (déposées par l'admin, D5) en sont exclues. */
+async function lireDossierPourApporteur(id: string): Promise<DossierVue | null> {
+  const vue = await lireDossier(id);
+  return vue ? { ...vue, pieces: vue.pieces.filter((p) => p.type !== "autre") } : null;
+}
+
 /** Le dossier, si le lien est valide. `null` pour tout lien faux, révoqué ou inconnu. */
 export async function lireDossierParLien(
   apporteurId: string,
@@ -335,7 +341,7 @@ export async function lireDossierParLien(
   const retire = await retraitDe(id);
   if (retire) {
     if (!(await argentEnJeu(id))) return null;
-    const vue = await lireDossier(id);
+    const vue = await lireDossierPourApporteur(id);
     return vue ? { ...vue, restreint: true } : null;
   }
   // Résilié (lot L1b, B1 bis) : toujours restreint (aucune écriture). Le lien de l'espace est
@@ -344,10 +350,10 @@ export async function lireDossierParLien(
   // effacé : tout reste en base, lisible en console.
   if (a.statut === "resilie") {
     if (!(await argentEnJeu(id))) return null;
-    const vue = await lireDossier(id);
+    const vue = await lireDossierPourApporteur(id);
     return vue ? { ...vue, restreint: true } : null;
   }
-  return lireDossier(id);
+  return lireDossierPourApporteur(id);
 }
 
 /** Faut-il demander les pièces de vigilance à cet apporteur (page « signé ») ? */

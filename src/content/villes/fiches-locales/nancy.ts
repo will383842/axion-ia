@@ -156,7 +156,7 @@ export const FICHE_NANCY: FicheLocale = {
       a: "Oui, comme dans chacune des 20 communes de la métropole. Il n’existe pas de bureau Axion-IA à Nancy : audit et formation ont lieu dans vos locaux, avec 15 personnes au maximum pour la formation. Adresse et date sont décidées pendant le Diagnostic IA gratuit, avant toute réservation de la journée.",
     },
     {
-      q: "Quels établissements publics repérer autour de Nancy ?",
+      q: "Quels repères universitaires et artistiques publics existent autour de Nancy ?",
       a: "L’Université de Lorraine, Mines Nancy, Polytech Nancy et l’ENSAD, école d’art et de design. Ce sont des repères institutionnels, pas des partenaires : aucune adhésion, aucune entreprise privée citée. Les liens vers les sites officiels figurent en bas de page, chacun daté du jour où nous l’avons consulté. Aucune statistique de cette page n’est tirée d’une autre source que l’Urssaf et geo.api.gouv.fr.",
     },
   ],
