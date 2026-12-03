@@ -161,14 +161,14 @@ export const FICHE_CLERMONT_FERRAND: FicheLocale = {
       },
       {
         texte:
-          "Michelin a fait de Clermont-Ferrand sa ville d’attache à partir de 1889, et son siège s’y trouve toujours ; L’Aventure Michelin, ouverte le 23 janvier 2009 sur le site de Cataroux, raconte cette histoire industrielle que presque chaque famille du coin a croisée.",
+          "Michelin a fait de Clermont-Ferrand sa ville d’attache à partir de 1889, et son siège s’y trouve toujours ; L’Aventure Michelin, ouverte le 23 janvier 2009 sur le site de Cataroux, raconte cette histoire industrielle.",
         sources: [
           "https://laventure.michelin.com/wp-content/uploads/2026/02/Dossier-de-Presse-LAventure-Michelin-2025.pdf",
         ],
       },
       {
         texte:
-          "Chaque hiver, le Festival international du court métrage anime la ville ; sa 49ᵉ édition est annoncée du 29 janvier au 6 février 2027, un moment où les hôtels et les salles se remplissent et où mieux vaut caler ses échéances avant.",
+          "Chaque hiver, le Festival international du court métrage anime la ville ; sa 49ᵉ édition est annoncée du 29 janvier au 6 février 2027.",
         sources: [
           "https://www.lecourt-clermont.org/wp-content/uploads/2026/04/FR-Reglement-international-2027.pdf",
           "https://www.lecourt-clermont.org/en/pros/press/",

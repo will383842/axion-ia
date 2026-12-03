@@ -14,15 +14,15 @@ Agglomération : Angers Loire Métropole. Consultation des sources : 2026-12-03 
 ### 2. Cointreau à Saint-Barthélemy-d'Anjou (commune voisine)
 
 - Type : savoir-faire et marque historique.
-- Fait : Maison née à Angers en 1849 ; distillerie de Saint-Barthélemy-d'Anjou, seul lieu de production, inaugurée en 1972 selon la marque. Dates divergentes (arrivée d'Édouard-Jean 1856, recette 1875) : non citées. Aucun lien commercial.
-- Sources : https://www.destination-angers.com/en/tourism/insider-tips/wine-food-breaks-angers/cointreau-in-angers-visit-an-iconic-distillery-part-of-angers-heritage/ · https://www.cointreau.com/us/en/la-maison/history (consultées le 2026-12-03).
+- Fait : Maison née à Angers en 1849 ; distillerie de Saint-Barthélemy-d'Anjou, seul lieu de production. Date d'inauguration (1972 selon la marque) : non citée. Dates divergentes (arrivée d'Édouard-Jean 1856, recette 1875) : non citées. Aucun lien commercial.
+- Sources : https://www.destination-angers.com/en/tourism/insider-tips/wine-food-breaks-angers/cointreau-in-angers-visit-an-iconic-distillery-part-of-angers-heritage/ (consultées le 2026-12-03).
 - Proposition de phrase : « Une marque bâtie sur la durée, à côté de chez soi. »
 
 ### 3. L'ardoise de Trélazé (commune voisine)
 
 - Type : savoir-faire historique.
-- Fait : Dernier site d'extraction (les Fresnaies) fermé en 2014 ; Parc des Ardoisières aménagé par Angers Loire Métropole. Effectif de 3 000 ouvriers et date de la commission de 1826 : source non identifiée, non citées.
-- Sources : https://www.lejournaldesentreprises.com/article/le-dernier-site-ardoisier-de-trelaze-va-devenir-une-zone-dactivites-271254 · https://presse.angers.fr/private/uploads/piecesjointes/2011-05-05-dp-parc-des-ardoisieres.pdf (consultées le 2026-12-03).
+- Fait : l'ardoise a fait travailler l'agglomération à Trélazé. Fermeture du dernier site (2014) et Parc des Ardoisières : sources de presse ou de 2011, non citées. Effectif de 3 000 ouvriers et date de la commission de 1826 : source non identifiée, non citées.
+- Sources : (consultées le 2026-12-03).
 - Proposition de phrase : « Un métier d'agglomération reconverti en parc. »
 
 ### 4. Végépolys Valley, pôle du végétal

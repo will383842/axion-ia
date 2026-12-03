@@ -21,9 +21,8 @@ Agglomération : Grand Annecy. Consultation des sources : 2026-12-03 (recherches
 ### 3. Le marché de la vieille ville
 
 - Type : marché.
-- Fait : Mardi, vendredi et dimanche, angle rues Sainte-Claire / de la République (site de la Ville). Horaires divergents entre sources : non cités.
+- Fait : marché de la vieille ville. Jours, horaires et lieu précis divergents entre sources : non cités.
 - Sources : https://www.annecy-ville.fr/ville-annecy/les-marches-dannecy/ (consultées le 2026-12-03).
-- Proposition de phrase : « Rendez-vous des commerçants et des habitués. »
 
 ### 4. Le Festival du film d'animation et le Mifa
 

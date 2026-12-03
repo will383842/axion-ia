@@ -20,7 +20,6 @@ const FICHES = Object.values(FICHES_LOCALES);
 
 /** Domaines autorisés (sources officielles : Urssaf, geo.api.gouv.fr, institutions publiques). */
 const HOTES_AUTORISES = new Set([
-  "docomomo.fr",
   "en.destinationdijon.com",
   "en.lac-annecy.com",
   "festival-aix.com",
@@ -35,9 +34,7 @@ const HOTES_AUTORISES = new Set([
   "www.annecy-ville.fr",
   "www.annecyfestival.com",
   "www.auvergne-rhone-alpes.developpement-durable.gouv.fr",
-  "www.bordeaux-tourism.co.uk",
   "www.bourgogne-franche-comte.developpement-durable.gouv.fr",
-  "www.cointreau.com",
   "www.destination-angers.com",
   "www.france.fr",
   "www.lehavre-etretat-tourisme.com",

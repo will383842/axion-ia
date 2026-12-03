@@ -164,7 +164,7 @@ export const FICHE_DIJON: FicheLocale = {
       },
       {
         texte:
-          "La Cité internationale de la gastronomie et du vin a ouvert le 6 mai 2022 et installe dans l’ancien hôpital général, avec la Chapelle des Climats, une vitrine de la table et du vignoble. Les Climats du vignoble de Bourgogne, inscrits à l’UNESCO en 2015, commencent aux portes de la ville : le site classé s’étire de Chenôve à Premeaux-Prissey, au sud de Dijon. Côté fabrication, Mulot & Petitjean, maison de pain d’épices fondée en 1796 et labellisée Entreprise du Patrimoine Vivant en 2012, reste un repère dijonnais.",
+          "La Cité internationale de la gastronomie et du vin a ouvert le 6 mai 2022 dans l’ancien hôpital général, avec la Chapelle des Climats, une vitrine de la table et du vignoble. Les Climats du vignoble de Bourgogne, inscrits à l’UNESCO en 2015, commencent aux portes de la ville : le site classé s’étire de Chenôve à Premeaux-Prissey, au sud de Dijon. Côté fabrication, Mulot & Petitjean, maison de pain d’épices fondée en 1796 et labellisée Entreprise du Patrimoine Vivant en 2012, reste un repère dijonnais.",
         sources: [
           "https://www.banquedesterritoires.fr/la-cite-internationale-de-la-gastronomie-et-du-vin-de-dijon-ouvre-le-6-mai-2022",
           "https://whc.unesco.org/fr/list/1425/",

@@ -11,8 +11,8 @@ Agglomération : Bordeaux Métropole. Consultation des sources : 2026-12-03. Les
 
 ### 2. Place de la Bourse (XVIIIe) et Miroir d'eau (2006).
 
-- Texte proposé : « Face à la place de la Bourse, du XVIIIᵉ siècle, le Miroir d’eau, achevé en 2006 sur les quais, sert de point de rendez-vous : on y fixe volontiers une rencontre quand on vient du bureau ou d’un chantier. »
-- Sources : https://www.bordeaux-tourisme.com/sites/bordeaux_tourisme/files/parcours/pdf/2022-03/W_BDX_PLAN2022_NET%20%28003%29.pdf · https://www.bordeaux-tourism.co.uk/sites-monuments/water-mirror (consultées le 2026-12-03).
+- Texte proposé : « Face à la place de la Bourse, du XVIIIᵉ siècle, le Miroir d’eau, achevé en 2006 sur les quais. »
+- Sources : https://www.bordeaux-tourisme.com/sites/bordeaux_tourisme/files/parcours/pdf/2022-03/W_BDX_PLAN2022_NET%20%28003%29.pdf (consultées le 2026-12-03).
 
 ### 3. Cité du Vin (inaugurée le 31 mai 2016).
 

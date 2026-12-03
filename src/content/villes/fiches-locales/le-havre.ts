@@ -192,11 +192,10 @@ export const FICHE_LE_HAVRE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Le centre du Havre, reconstruit à partir de 1945 sous la direction d’Auguste Perret, est inscrit au patrimoine mondial de l’UNESCO depuis le 15 juillet 2005 et reste le cœur administratif, commercial et culturel de la ville. L’église Saint-Joseph, bâtie de 1951 à 1956, a été conçue en mémoire des civils morts dans les bombardements de 1944 : sa tour-lanterne est le premier édifice que l’on aperçoit depuis la mer.",
+          "Le centre du Havre, reconstruit à partir de 1945 sous la direction d’Auguste Perret, est inscrit au patrimoine mondial de l’UNESCO depuis le 15 juillet 2005.",
         sources: [
           "https://whc.unesco.org/es/list/1181",
           "https://lehavre.fr/sites/default/files/fichier/dossier_candidature_havre_patrimoine_mondial.pdf",
-          "https://docomomo.fr/sites/default/files/fiches-batiments/fiche%20Saint-Joseph%202021%20vf.pdf",
         ],
       },
       {
@@ -209,7 +208,7 @@ export const FICHE_LE_HAVRE: FicheLocale = {
       },
       {
         texte:
-          "Le Havre est aussi une ville de café, ancien grand port d’arrivée du grain : la Brûlerie du Havre de Grâce, sous la marque Cafés Charles Danican, y torréfie encore et propose des visites de sa brûlerie familiale.",
+          "Le Havre est aussi une ville de café, ancien grand port du café : la Brûlerie du Havre de Grâce, sous la marque Cafés Charles Danican, y torréfie encore et propose des visites de sa brûlerie.",
         sources: [
           "https://www.lehavre-etretat-tourisme.com/en/fiche/le-havre/brulerie-du-havre-de-grace-cafes-charles-danican_TFON0012NOR076V51ETF7/",
           "https://www.seine-maritime-tourisme.com/en/i-visit/10-key-places/le-havre/what-to-eat-in-le-havre.php",

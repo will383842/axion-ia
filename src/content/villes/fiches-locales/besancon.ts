@@ -226,7 +226,7 @@ export const FICHE_BESANCON: FicheLocale = {
       },
       {
         texte:
-          "Selon l’Insee, le Grand Besançon rassemble 40 % de l’emploi horloger de Bourgogne-Franche-Comté, sans que l’horlogerie dépasse 1,6 % de son emploi total ; le pôle de compétitivité des microtechniques y est installé, et Francéclat a annoncé en mars 2026 un futur pôle technique au parc Témis. C’est un tissu d’ateliers de précision où l’on se connaît d’un sous-traitant à l’autre.",
+          "Selon l’Insee, le Grand Besançon rassemble 40 % de l’emploi horloger de Bourgogne-Franche-Comté, sans que l’horlogerie dépasse 1,6 % de son emploi total ; le pôle de compétitivité des microtechniques y est installé. C’est un tissu d’ateliers de précision où l’on se connaît d’un sous-traitant à l’autre.",
         sources: [
           "https://www.insee.fr/fr/statistiques/5433838",
           "https://www.insee.fr/fr/statistiques/fichier/version-html/5433838/bf_ina_88.pdf",
@@ -235,10 +235,7 @@ export const FICHE_BESANCON: FicheLocale = {
       {
         texte:
           "Le dimanche matin, de 7 h à 13 h, le marché de Battant anime le quartier du même nom, au bord du Doubs : pour qui a une entreprise en ville, c’est le moment de croiser clients et fournisseurs en dehors des agendas.",
-        sources: [
-          "https://besancon-tourisme.com/en/fiche-sit/F312012842_bezac-kdo-besancon-en",
-          "https://besancon-tourisme.com/en/good-food/open-air-markets",
-        ],
+        sources: ["https://besancon-tourisme.com/en/good-food/open-air-markets"],
       },
     ],
   },

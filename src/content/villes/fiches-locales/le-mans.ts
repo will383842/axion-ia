@@ -158,7 +158,7 @@ export const FICHE_LE_MANS: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Les 24 Heures du Mans, organisées par l’Automobile Club de l’Ouest au circuit de la Sarthe, tiendront leur 95ᵉ édition du 9 au 13 juin 2027, la course elle-même se courant les 12 et 13. Qui doit livrer, réunir une équipe ou recevoir un client cette semaine-là a intérêt à le prévoir tôt.",
+          "Les 24 Heures du Mans, organisées par l’Automobile Club de l’Ouest au circuit de la Sarthe, tiendront leur 95ᵉ édition du 9 au 13 juin 2027, la course ayant lieu les 12 et 13. Qui doit livrer, réunir une équipe ou recevoir un client cette semaine-là a intérêt à le prévoir tôt.",
         sources: [
           "https://www.24h-lemans.com/en/news/95th-24-hours-of-le-mans-see-you-on-9-13-june-2027-60819",
           "https://www.24h-lemans.com/en/info/the-race",

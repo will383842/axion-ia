@@ -12,9 +12,8 @@ Agglomération : Limoges Métropole. Consultation des sources : 2026-12-03 (via 
 
 ### 2. Quartier de la Boucherie et Frairie des Petits Ventres
 
-- Rue bâtie pour la boucherie (caves dans le tuf, galeries de séchage des peaux), MH 1993 ; frairie créée en 1973, troisième vendredi d'octobre.
-- Sources : https://pop.culture.gouv.fr/notice/merimee/PA00125513 · https://www.destination-limoges.com/en/agenda/frairie-des-petits-ventres/ (2026-12-03). Fréquentation (40 000) et date de la corporation : non reprises.
-- Phrase : « Un métier transmis de génération en génération parle à qui prépare une succession. »
+- Rue bâtie pour la boucherie (caves dans le tuf, galeries de séchage des peaux), MH 1993 ; frairie : date et déroulé non repris.
+- Sources : https://pop.culture.gouv.fr/notice/merimee/PA00125513 (2026-12-03). Fréquentation (40 000) et date de la corporation : non reprises.
 
 ### 3. Halles centrales
 

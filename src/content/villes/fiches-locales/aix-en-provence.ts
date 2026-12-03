@@ -224,7 +224,7 @@ export const FICHE_AIX_EN_PROVENCE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Le cours Mirabeau aligne ses fontaines, dont la Moussue, la fontaine d’Eau chaude, alimentée en eau thermale à 18 °C ; c’est l’allée où l’on se donne rendez-vous, et un café entre deux dossiers y vaut souvent une réunion. Cézanne a de son côté travaillé de 1902 à sa mort, en 1906, dans son atelier des Lauves, labellisé Maison des Illustres : l’exigence de l’ouvrage repris jusqu’à ce qu’il tienne est une affaire que bien des dirigeants du pays d’Aix reconnaissent.",
+          "Le cours Mirabeau aligne ses fontaines, dont la Moussue, la fontaine d’Eau chaude, alimentée en eau thermale à 18 °C ; c’est l’allée où l’on se donne rendez-vous, et un café entre deux dossiers y vaut souvent une réunion. Cézanne a de son côté travaillé de 1902 à sa mort, en 1906, dans son atelier des Lauves, labellisé Maison des Illustres : l’exigence de l’ouvrage repris jusqu’à ce qu’il tienne est une affaire que bien des dirigeants du pays d’Aix reconnaissent.",
         sources: [
           "https://provence-alpes-cotedazur.com/que-faire/culture-et-patrimoine/lieux/le-cours-mirabeau-aix-en-provence-fr-2863232/",
           "https://provence-alpes-cotedazur.com/que-faire/culture-et-patrimoine/lieux/fontaine-moussue-aix-en-provence-fr-2872329/",
@@ -233,7 +233,7 @@ export const FICHE_AIX_EN_PROVENCE: FicheLocale = {
       },
       {
         texte:
-          "Chaque juillet, le Festival d’Aix-en-Provence investit le théâtre de l’Archevêché, où il se joue depuis 1948 : mieux vaut caler ses échéances avant que les soirées lyriques ne remplissent les agendas. Plus tôt dans la journée, le marché de la place Richelme, ouvert tous les jours le matin, reste le lieu où l’on croise fournisseurs et restaurateurs.",
+          "Chaque juillet, le Festival d’Aix-en-Provence investit le théâtre de l’Archevêché, où il se joue depuis 1948. Plus tôt dans la journée, le marché de la place Richelme, ouvert tous les jours le matin, reste le lieu où l’on croise fournisseurs et restaurateurs.",
         sources: [
           "https://festival-aix.com/en/homepage-festival",
           "https://provence-alpes-cotedazur.com/que-faire/sortir/toutes-les-sorties/festival-daix-en-provence-aix-en-provence-fr-2891672/",
@@ -243,10 +243,7 @@ export const FICHE_AIX_EN_PROVENCE: FicheLocale = {
       {
         texte:
           "L’appellation d’origine protégée « Huile d’olive d’Aix-en-Provence », dont le cahier des charges a été homologué par le décret du 7 octobre 2014, couvre 70 communes des Bouches-du-Rhône et 3 du Var : un terroir plus large que la ville, que les oléiculteurs et les restaurateurs du pays d’Aix connaissent d’abord par sa récolte.",
-        sources: [
-          "https://extranet.inao.gouv.fr/fichier/PNOCDCHuileDOliveDAixEnProvence2013.pdf",
-          "https://extranet.inao.gouv.fr/fichier/PNOCDCHuileDOliveDAixEnProvence.pdf",
-        ],
+        sources: ["https://extranet.inao.gouv.fr/fichier/PNOCDCHuileDOliveDAixEnProvence2013.pdf"],
       },
     ],
   },

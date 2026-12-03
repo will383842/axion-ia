@@ -7,7 +7,7 @@ Agglomération : Pays d’Aix (CA du Pays d’Aix). Consultation des sources : 2
 ### 1. Le cours Mirabeau et la fontaine Moussue
 
 - Type : lieu emblématique.
-- Fait : Quatre fontaines sur le cours ; la Moussue (fontaine d'Eau chaude) est alimentée par une eau thermale à 18 °C, non potable. Date de construction divergente (1667, 1734) : non retenue.
+- Fait : Quatre fontaines sur le cours ; la Moussue (fontaine d'Eau chaude) est alimentée par une eau thermale à 18 °C, non potable. Date de construction divergente (1667, 1734) : non retenue.
 - Sources : https://provence-alpes-cotedazur.com/que-faire/culture-et-patrimoine/lieux/le-cours-mirabeau-aix-en-provence-fr-2863232/ · https://provence-alpes-cotedazur.com/que-faire/culture-et-patrimoine/lieux/fontaine-moussue-aix-en-provence-fr-2872329/ (consultées le 2026-12-03).
 - Proposition de phrase : « Un café sur le cours entre deux clients : à Aix, bien des affaires commencent sur cette allée. »
 
@@ -23,7 +23,6 @@ Agglomération : Pays d’Aix (CA du Pays d’Aix). Consultation des sources : 2
 - Type : événement.
 - Fait : Au théâtre de l'Archevêché, cour décrite par le festival comme son lieu depuis 1948. Dates 2026 divergentes (2-21 juillet ou 1er-20 juillet) : non citées ; on écrit « chaque juillet ».
 - Sources : https://festival-aix.com/en/homepage-festival · https://provence-alpes-cotedazur.com/que-faire/sortir/toutes-les-sorties/festival-daix-en-provence-aix-en-provence-fr-2891672/ (consultées le 2026-12-03).
-- Proposition de phrase : « Mieux vaut caler ses échéances avant les soirées lyriques de juillet. »
 
 ### 4. Le marché de la place Richelme
 

@@ -11,8 +11,7 @@ Agglomération : Le Havre Seine Métropole (Seine-Maritime). Consultation : 2026
 
 ### 2. Église Saint-Joseph
 
-- Construite de 1951 à 1956, mémorial des civils morts en 1944 ; hauteur et nombre de pièces de verre non retenus (valeurs divergentes).
-- Source : https://docomomo.fr/sites/default/files/fiches-batiments/fiche%20Saint-Joseph%202021%20vf.pdf
+- Retirée de la fiche : seule source, une association (docomomo), non admise.
 
 ### 3. Le port, HAROPA PORT
 

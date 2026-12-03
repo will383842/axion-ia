@@ -169,10 +169,9 @@ export const FICHE_BORDEAUX: FicheLocale = {
       },
       {
         texte:
-          "Face à la place de la Bourse, du XVIIIᵉ siècle, le Miroir d’eau, achevé en 2006 sur les quais, sert de point de rendez-vous : on y fixe volontiers une rencontre quand on vient du bureau ou d’un chantier.",
+          "Face à la place de la Bourse, du XVIIIᵉ siècle, le Miroir d’eau, achevé en 2006 sur les quais.",
         sources: [
           "https://www.bordeaux-tourisme.com/sites/bordeaux_tourisme/files/parcours/pdf/2022-03/W_BDX_PLAN2022_NET%20%28003%29.pdf",
-          "https://www.bordeaux-tourism.co.uk/sites-monuments/water-mirror",
         ],
       },
       {
