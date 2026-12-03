@@ -30,6 +30,11 @@ vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash" }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
+import {
+  piecesDemandees,
+  piecesDeposables,
+  registreIndisponibleMarque,
+} from "@/features/apporteurs-reseau/signature-regles";
 import { deposerPieceAction } from "./actions";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -86,6 +91,37 @@ describe("dépôt à l'état « à vérifier »", () => {
     );
     expect((await deposerPieceAction(depot("immatriculation"))).ok).toBe(true);
     expect(h.deposerPiece).toHaveBeenCalledTimes(1);
+  });
+
+  it("marqueur + raison « introuvable » : dépôt du Kbis refusé, section « Ajoutez votre extrait Kbis » absente", async () => {
+    const declarations = { ...MARQUEUR, _registre_raison: "introuvable" };
+    h.lireDossierParLien.mockResolvedValue(verifier({ declarations }));
+    expect((await deposerPieceAction(depot("immatriculation"))).ok).toBe(false);
+    expect(h.deposerPiece).not.toHaveBeenCalled();
+    // Même calcul que la page : rien à déposer, donc aucune section.
+    const dossier = verifier({ declarations }) as unknown as Parameters<typeof piecesDemandees>[0];
+    const demandees = piecesDeposables("a_verifier", {
+      kbisExige: registreIndisponibleMarque(declarations),
+      demandees: piecesDemandees(dossier),
+    });
+    expect(demandees).toEqual([]);
+  });
+
+  it("marqueur sans raison (ancien marqueur) : le Kbis est demandé", async () => {
+    h.lireDossierParLien.mockResolvedValue(verifier({ declarations: MARQUEUR }));
+    expect((await deposerPieceAction(depot("immatriculation"))).ok).toBe(true);
+  });
+
+  it("registreIndisponibleMarque : absent, sans raison, indisponible, introuvable", () => {
+    expect(registreIndisponibleMarque(null)).toBe(false);
+    expect(registreIndisponibleMarque({})).toBe(false);
+    expect(registreIndisponibleMarque(MARQUEUR)).toBe(true);
+    expect(registreIndisponibleMarque({ ...MARQUEUR, _registre_raison: "indisponible" })).toBe(
+      true,
+    );
+    expect(registreIndisponibleMarque({ ...MARQUEUR, _registre_raison: "introuvable" })).toBe(
+      false,
+    );
   });
 
   it("le drapeau registreIndisponible de la lecture suffit", async () => {

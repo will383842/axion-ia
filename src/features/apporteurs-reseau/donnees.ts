@@ -43,6 +43,7 @@ import {
   CLE_REGISTRE_INDISPONIBLE,
   CLE_REGISTRE_RAISON,
   etatDeLaPage,
+  registreIndisponibleMarque,
   vigilanceDemandee,
   type RaisonRegistre,
 } from "./signature-regles";
@@ -296,7 +297,9 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     ibanMasque: masquerIban(iban),
     ibanSaisi: !!iban,
     declarations: (a.declarations as Record<string, string> | null) ?? {},
-    registreIndisponible: CLE_REGISTRE_INDISPONIBLE in ((a.declarations as object | null) ?? {}),
+    registreIndisponible: registreIndisponibleMarque(
+      a.declarations as Record<string, unknown> | null,
+    ),
     dernierMessage: a.dernierMessage,
     signeParApporteurAt: a.signeParApporteurAt,
     signeParSocieteAt: a.signeParSocieteAt,

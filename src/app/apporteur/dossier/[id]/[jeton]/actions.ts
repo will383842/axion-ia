@@ -47,7 +47,7 @@ import {
   etatDeLaPage,
   nomAjoutable,
   piecesDemandees,
-  kbisExige,
+  registreIndisponibleMarque,
   piecesDeposables,
   signerContrat,
 } from "@/features/apporteurs-reseau/signature";
@@ -281,7 +281,7 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
   const deposables = dossier.restreint
     ? PIECES_VIGILANCE
     : piecesDeposables(etatDeLaPage(dossier.statut), {
-        kbisExige: kbisExige(dossier.declarations),
+        kbisExige: registreIndisponibleMarque(dossier.declarations),
         demandees: piecesDemandees(dossier),
       });
   if (!(deposables as readonly string[]).includes(type)) return NEUTRE;

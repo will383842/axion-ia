@@ -32,7 +32,7 @@ import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import {
   etatDeLaPage,
-  kbisExige,
+  registreIndisponibleMarque,
   libelleMotif,
   manquesDuDossier,
   piecesDemandees,
@@ -196,7 +196,7 @@ export default async function DossierApporteurPage({ params }: PageProps) {
     // Pièces à déposer : celles demandées par la console ET, registre muet, le Kbis (même calcul
     // serveur que le dépôt) : un dépôt par type.
     const demandees = piecesDeposables("a_verifier", {
-      kbisExige: kbisExige(dossier.declarations),
+      kbisExige: registreIndisponibleMarque(dossier.declarations),
       demandees: piecesDemandees(dossier),
     });
     const seulKbis = demandees.length === 1 && demandees[0] === "immatriculation";
@@ -482,7 +482,7 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const publicDossier: DossierPublic = {
     id: dossier.id,
     jeton,
-    kbisExige: kbisExige(dossier.declarations),
+    kbisExige: registreIndisponibleMarque(dossier.declarations),
     statut: dossier.statut === "a_completer" ? "a_completer" : "dossier_en_cours",
     prenom: dossier.prenom,
     nom: dossier.nom,

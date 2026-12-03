@@ -51,6 +51,7 @@ import {
   CLE_REGISTRE_RAISON,
   kbisExige,
   piecesARenvoyer,
+  sansRibMauvaisNom,
   type RaisonRegistre,
 } from "./signature-regles";
 import { LIBELLE_PIECE, MOTIFS_A_RETRANSMETTRE, sirenValide, type TypePiece } from "./regles";
@@ -237,22 +238,6 @@ async function controleRegistre(
   const raison: RaisonRegistre | null =
     !r.ok && (r.raison === "introuvable" || r.raison === "indisponible") ? r.raison : null;
   return { blocage: verdict.blocage, registre: r.ok ? r : null, verdict, raison };
-}
-
-/**
- * Le registre est-il TOUJOURS muet pour ce SIREN ? Seul ce cas fait dépendre la contresignature
- * d'un Kbis conforme : si le registre répond de nouveau (ou répond « introuvable »), le bouton
- * reste actif et le serveur tranche. Une panne de lecture compte comme « muet » (on ne lève rien).
- */
-export async function registreToujoursMuet(
-  siren: string | null,
-  siret: string | null = null,
-): Promise<boolean> {
-  try {
-    return (await controleRegistre(siren, siret)).raison === "indisponible";
-  } catch {
-    return true;
-  }
 }
 
 /** Message de refus quand l'écart de nom n'a pas été confirmé (case non cochée). */
@@ -752,7 +737,7 @@ export async function preparerDemandePieces(
       message: "Cette fiche est retirée du réseau : remettez-la dans le réseau d'abord.",
     };
   // Une pièce déjà redemandée sous un autre motif est lue telle qu'elle est jugée aujourd'hui.
-  const utiles = d.pieces.filter((p) => !(p.type === "rib" && p.motif === "mauvais_nom"));
+  const utiles = sansRibMauvaisNom(d.pieces);
   // Le Kbis n'est redemandé QUE si le marqueur est posé ET que le registre est TOUJOURS muet
   // (« indisponible »). Introuvable, SIREN invalide, cessée, SIREN d'Axion, panne de lecture :
   // jamais de ligne Kbis (règle de fer de `regles-kbis.ts`).
@@ -770,6 +755,8 @@ export async function preparerDemandePieces(
   const cles: string[] = [];
   let kbisAjoute = false;
   for (const type of types) {
+    // Registre redevenu lisible (ou introuvable) : aucune ligne Kbis, même « à retransmettre ».
+    if (type === "immatriculation" && !registreMuet) continue;
     const piece = utiles.find((p) => p.type === type && p.statut === "a_retransmettre");
     if (!piece) {
       kbisAjoute = true;

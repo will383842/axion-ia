@@ -39,7 +39,7 @@ import { kbisAutoActif } from "./interrupteur-kbis-auto";
 import { retraitDe } from "./retrait";
 import { siretDe } from "./siret-apporteur";
 import { signalerErreurReseau } from "./signaler";
-import { CLE_REGISTRE_INDISPONIBLE, CLE_REGISTRE_RAISON, kbisExige } from "./marqueur-registre";
+import { CLE_REGISTRE_INDISPONIBLE, CLE_REGISTRE_RAISON } from "./marqueur-registre";
 
 export const PLAFOND_KBIS_AUTO = 50;
 /** Plafond des LECTURES du registre par passage (un dossier écarté ou revenu en coûte une aussi). */
@@ -218,7 +218,9 @@ export async function passerKbisAuto(maintenant: Date = new Date()): Promise<Bil
     },
   });
   const candidats = (lignes as Candidat[]).filter(
-    (c) => kbisExige(declarationsDe(c.declarations)) && marqueurRattrapable(c, maintenant),
+    (c) =>
+      CLE_REGISTRE_INDISPONIBLE in declarationsDe(c.declarations) &&
+      marqueurRattrapable(c, maintenant),
   );
   // Le plafond compte les ACTIONS (envois, marqueurs retirés), pas les dossiers examinés : les
   // premiers dossiers déjà servis ne doivent pas affamer les suivants.

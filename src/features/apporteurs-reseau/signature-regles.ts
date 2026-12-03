@@ -8,7 +8,7 @@
 
 // Import de TYPE seul : effacé à la compilation, il n'embarque pas le module serveur.
 import type { ValeursContrat } from "./contrat-pdf";
-import { CLE_REGISTRE_INDISPONIBLE } from "./marqueur-registre";
+import { registreIndisponibleMarque } from "./marqueur-registre";
 import {
   ACCEPTATIONS,
   APPROCHE_VIGILANCE_CENTS,
@@ -126,6 +126,13 @@ export function piecesARenvoyer(e: {
   return TYPES_A_RENVOYER.filter((t) => demandees.has(t));
 }
 
+/** Un RIB « pas au bon nom » ne se redépose pas : le nom se corrige par « À compléter ». */
+export function sansRibMauvaisNom<T extends { type: string; motif?: string | null | undefined }>(
+  pieces: readonly T[],
+): T[] {
+  return pieces.filter((p) => !(p.type === "rib" && p.motif === "mauvais_nom"));
+}
+
 /**
  * Les pièces que la console a demandées à un dossier lu par son lien : vide hors de l'état
  * « à vérifier ». Calculé côté serveur à chaque affichage et à chaque dépôt.
@@ -140,9 +147,8 @@ export function piecesDemandees(d: {
   // Comme `preparerDemandePieces` : un RIB « pas au bon nom » ne se redépose pas (le nom du
   // titulaire se corrige par « À compléter »).
   return piecesARenvoyer({
-    pieces: d.pieces.filter((p) => !(p.type === "rib" && p.motif === "mauvais_nom")),
-    registreIndisponible:
-      d.registreIndisponible ?? CLE_REGISTRE_INDISPONIBLE in (d.declarations ?? {}),
+    pieces: sansRibMauvaisNom(d.pieces),
+    registreIndisponible: d.registreIndisponible ?? registreIndisponibleMarque(d.declarations),
   });
 }
 
@@ -215,6 +221,7 @@ export {
   CLE_REGISTRE_INDISPONIBLE,
   CLE_REGISTRE_RAISON,
   kbisExige,
+  registreIndisponibleMarque,
   type RaisonRegistre,
 } from "./marqueur-registre";
 
