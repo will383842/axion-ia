@@ -26,6 +26,7 @@ import {
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
 import type { Module } from "@/server/image-bank/taxonomy";
@@ -57,7 +58,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
   // Montants retirés à l'affichage (filet de lecture, rien n'est écrit en base).
-  const tr = lue ? ficheSansPrix(lue) : lue;
+  // G9-9 : textes coupés en base, finis à l'affichage (après le retrait des prix).
+  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
   if (!tr || !tr.image) return { robots: { index: false } };
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -175,7 +177,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   );
   // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
-  const tr = lue ? ficheSansPrix(lue) : lue;
+  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
 
   if (!tr || !tr.image) notFound();
   const image = tr.image;

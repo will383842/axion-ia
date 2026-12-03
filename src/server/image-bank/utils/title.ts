@@ -15,6 +15,23 @@ export const IMAGE_TITLE_MAX_LENGTH = 60;
  */
 const BRAND_SUFFIX = /\s*(?:\||—|–|-|·)\s*Axion-IA\s*$/i;
 
+/**
+ * G9-9 — même suffixe, mais tronqué en base à 60 signes : « … | Axio »,
+ * « … | Axion-I », ou un séparateur « | » resté seul.
+ */
+const BRAND_SUFFIX_TRONQUE = /\s*(?:(?:\||—|–|-|·)\s*Axi(?:o(?:n(?:-I?)?)?)?|\|\s*(?:Ax?)?)\s*$/i;
+
+/** Mot de liaison ou signe qui ne peut pas terminer un titre coupé. */
+const FIN_ORPHELINE =
+  /(?:\s+(?:de|des|du|et|ou|à|au|aux|la|le|les|un|une|en|pour|avec|sur|par|sans|[dl]['’]|[&+|/·—–-])|\s*[,;:])\s*$/i;
+
+/** Retire les mots de liaison et signes restés en fin de texte après une coupe. */
+export function retirerFinOrpheline(texte: string): string {
+  let resultat = texte.trim();
+  while (FIN_ORPHELINE.test(resultat)) resultat = resultat.replace(FIN_ORPHELINE, "").trim();
+  return resultat;
+}
+
 /** Espaces multiples, insécables et sauts de ligne → une seule espace. */
 function normaliser(texte: string): string {
   return texte.replace(/\s+/g, " ").trim();
@@ -53,23 +70,26 @@ function retirerDoublons(mots: string[]): string[] {
 /**
  * Titre propre pour `<title>` et `<h1>` :
  *   - espaces normalisés ;
- *   - suffixe « | Axion-IA » retiré ;
+ *   - suffixe « | Axion-IA » retiré, même tronqué (« | Axio ») ;
  *   - doublons de mots/expressions adjacents supprimés ;
- *   - coupé à ~60 signes sur une frontière de mot.
+ *   - coupé à ~60 signes sur une frontière de mot, sans mot de liaison final.
  */
 export function cleanImageTitle(titre: string): string {
-  const sansSuffixe = normaliser(titre).replace(BRAND_SUFFIX, "").trim();
+  const sansSuffixe = normaliser(titre)
+    .replace(BRAND_SUFFIX, "")
+    .replace(BRAND_SUFFIX_TRONQUE, "")
+    .trim();
   const mots = retirerDoublons(sansSuffixe.split(" ").filter(Boolean));
   let resultat = mots.join(" ");
 
   if (resultat.length > IMAGE_TITLE_MAX_LENGTH) {
     const tranche = resultat.slice(0, IMAGE_TITLE_MAX_LENGTH + 1);
     const derniereEspace = tranche.lastIndexOf(" ");
-    resultat = (
+    resultat = retirerFinOrpheline(
       derniereEspace > 0
         ? tranche.slice(0, derniereEspace)
-        : resultat.slice(0, IMAGE_TITLE_MAX_LENGTH)
-    ).trim();
+        : resultat.slice(0, IMAGE_TITLE_MAX_LENGTH),
+    );
   }
 
   return resultat;
