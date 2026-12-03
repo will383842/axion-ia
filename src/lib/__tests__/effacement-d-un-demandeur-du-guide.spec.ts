@@ -87,7 +87,7 @@ beforeEach(() => {
     ]),
     emailZohoEnvoye: table([]),
     // `SELECT to_regclass(...)` : la table des envois Zoho existe.
-    $queryRaw: async () => [{ ok: true }],
+    $queryRaw: (async () => [{ ok: true }]) as unknown as Table,
     emailOutbox: table([
       { id: "o1", recipient: DEMANDEUR, payload: { email: DEMANDEUR } },
       { id: "o2", recipient: AUTRE, payload: { email: AUTRE } },
