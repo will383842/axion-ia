@@ -154,7 +154,7 @@ export const FICHE_ROMANS_SUR_ISERE: FicheLocale = {
       nom: "Valence Romans Agglo : développement économique et zones d’activités",
       categorie: "zone",
       url: "https://www.banquedesterritoires.fr/valence-romans-agglo-une-fab-territory-pour-le-developpement-de-leconomie-26",
-      role: "agglomération qui gère des zones d’activités et cite le cuir, la chaussure, l’agroalimentaire et la plasturgie parmi ses savoir-faire",
+      role: "agglomération qui gère des zones d’activités ; selon la Banque des Territoires, son économie s’est diversifiée après les délocalisations d’une partie de la production de chaussures dans les années 1980",
       consulteLe: "2026-12-03",
     },
     {
@@ -174,10 +174,10 @@ export const FICHE_ROMANS_SUR_ISERE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "L’Urssaf compte 1 058 établissements employeurs privés à Romans-sur-Isère fin 2025, pour 11 035 salariés. Le commerce domine par le nombre d’établissements (307) comme par l’emploi (1 807). Mais les autres produits industriels renversent la lecture : 48 établissements seulement, et pourtant 2 418 salariés, soit le premier effectif de la commune. L’agroalimentaire ajoute 1 040 salariés dans 28 établissements. Les services scientifiques et administratifs (139 établissements) et la construction (107) viennent ensuite : la ville garde un socle industriel que son nombre d’établissements ne laisse pas deviner.",
+      "L’Urssaf compte 1 058 établissements employeurs privés à Romans-sur-Isère fin 2025, pour 11 035 salariés. Le commerce l’emporte par le nombre d’établissements (307) comme par l’emploi (1 807). Mais les autres produits industriels renversent la lecture : 48 établissements seulement, et pourtant 2 418 salariés, soit le premier effectif de la commune. L’agroalimentaire ajoute 1 040 salariés dans 28 établissements. Les services scientifiques et administratifs (139 établissements) et la construction (107) viennent ensuite : la ville garde un socle industriel que son nombre d’établissements ne laisse pas deviner.",
     ecosysteme:
-      "Valence Romans Agglo cite le cuir et la chaussure parmi les savoir-faire reconnus de son territoire, aux côtés de l’agroalimentaire et de la plasturgie, après la reconversion qui a suivi les délocalisations de l’industrie de la chaussure dans les années quatre-vingt. L’agglomération gère ses zones d’activités. Côté transports, la gare de Romans-Bourg-de-Péage se trouve place Carnot, et la gare TGV est à Alixan, dans la zone Rovaltain. Ces repères sont publics ; nous n’avons aucun lien avec ces organismes.",
-    zone: "Romans-sur-Isère est l’une des 54 communes de Valence Romans Agglo (226 240 habitants), aux côtés de Bourg-de-Péage, Alixan, Chatuzange-le-Goubet, Génissieux, Peyrins et Valence. Sans local dans la Drôme, nous venons chez vous : un audit de 2 à 4 h, puis une formation de 4 h pour 15 participants au maximum, préparés par un entretien gratuit de 45 minutes qui liste vos documents et vos habitudes de travail.",
+      "Selon la Banque des Territoires, l’économie de Valence Romans Agglo s’est diversifiée après les délocalisations d’une partie de la production de chaussures dans les années quatre-vingt ; l’agglomération présente encore le cuir comme une filière emblématique, et la Ville range la plasturgie parmi ses activités. L’agglomération gère ses zones d’activités. Côté transports, la gare de Romans-Bourg-de-Péage se trouve place Carnot, et la gare TGV est à Alixan, dans la zone Rovaltain. Ces repères sont publics ; nous n’avons aucun lien avec ces organismes.",
+    zone: "Romans-sur-Isère est l’une des 54 communes de Valence Romans Agglo (226 240 habitants), aux côtés de Bourg-de-Péage, Alixan, Chatuzange-le-Goubet, Génissieux, Peyrins et Valence. Sans local dans la Drôme, nous venons chez vous : l’audit occupe de 2 à 4 h, la formation qui suit dure 4 h et réunit 15 participants au maximum ; le tout est préparé par un échange gratuit d’une durée de 45 minutes qui recense vos documents et vos habitudes de travail.",
   },
   faqLocale: [
     {
@@ -186,7 +186,7 @@ export const FICHE_ROMANS_SUR_ISERE: FicheLocale = {
     },
     {
       q: "Une entreprise de Bourg-de-Péage ou de Valence peut-elle réserver ?",
-      a: "Oui : Bourg-de-Péage et Valence sont dans la même agglomération de 54 communes. Aucun bureau à Romans-sur-Isère ; nous intervenons dans vos locaux, avec 15 personnes au plus en formation. On convient du lieu et de la date pendant un Diagnostic IA gratuit de 45 minutes, avant la réservation.",
+      a: "Oui : Bourg-de-Péage et Valence sont dans la même agglomération de 54 communes. Nous n’avons pas de bureau à Romans-sur-Isère : l’intervention a lieu sur votre site, et la formation accueille 15 personnes au plus. Date et adresse sont arrêtées pendant le Diagnostic IA, gratuit et long de 45 minutes, qui précède la réservation.",
     },
     {
       q: "Intervenez-vous dans la filière cuir et chaussure ?",
@@ -198,17 +198,20 @@ export const FICHE_ROMANS_SUR_ISERE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Romans a fait de la chaussure un métier qui s’expose. Le musée international de la Chaussure, installé dans l’ancien couvent de la Visitation, présente par roulement 16 500 pièces de l’Antiquité à nos jours et la plus grande collection André Perugia au monde. Onze chaussures géantes d’environ 2 m, inspirées de modèles du musée, jalonnent un parcours en ville : une manière de passer devant les commerces du centre.",
+          "Romans a fait de la chaussure un métier qui s’expose. Le musée international de la Chaussure, installé depuis 1971 dans l’ancien couvent de la Visitation, conserve 16 500 pièces de l’Antiquité à nos jours et la plus grande collection André Perugia au monde. Des chaussures géantes d’environ 2 m, inspirées de modèles du musée, jalonnent un parcours commercial en ville.",
         sources: [
           "https://www.ladrometourisme.com/en/cards/the-shoe-museum/",
           "https://www.ladrometourisme.com/en/fiches/circuit-balade-autour-de-11-chaussures-geantes-en-ville/",
+          "https://www.culture.gouv.fr/thematiques/musees/Les-musees-en-France/les-collections-des-musees-de-france/decouvrir-les-collections/collection-victor-guillen",
+          "https://batashoemuseum.ca/exhibitions/perugia/",
         ],
       },
       {
         texte:
-          "Valence Romans Agglo cite la collégiale Saint-Barnard et le musée de la Chaussure comme les deux monuments incontournables de la commune, et rappelle son savoir-faire ancestral du cuir et de la chaussure. Ici, on tient ses traditions sans les mettre sous cloche.",
+          "L’autre repère est plus ancien : la collégiale Saint-Barnard. D’après la base Mérimée du ministère de la Culture, un monastère est fondé à cet endroit en 838 par l’archevêque de Vienne, et l’église figure sur la liste des monuments historiques de 1840.",
         sources: [
-          "https://www.valenceromansagglo.fr/fr/l-agglo/nos-54-communes/romans-sur-isere.html",
+          "https://pop.culture.gouv.fr/notice/merimee/PA00117029",
+          "https://www.valence-romans-tourisme.com/en/catalog/detail/la-collegiale-saint-barnard-118090/",
         ],
       },
     ],
