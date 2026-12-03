@@ -253,6 +253,21 @@ describe("GabaritGuide", () => {
     expect(h).toContain("À savoir");
   });
 
+  it("le chiffre du signe = nombre réel d'étapes (jamais « 1 → 6 » en dur)", () => {
+    const etapes = (n: number) =>
+      Array.from(
+        { length: n },
+        (_, i) => `<h2 id="etape-${i + 1}-x">Étape ${i + 1} : X${i}</h2><p>Texte ${i}</p>`,
+      ).join("");
+    expect(rendre(props({ html: etapes(2) }))).toContain('<span class="signe__grand">1 → 2</span>');
+    expect(rendre(props({ html: etapes(4) }))).toContain('<span class="signe__grand">1 → 4</span>');
+    expect(rendre(props({ html: etapes(4) }))).not.toContain("1 → 6");
+    // Sous 2 étapes : mise en page Analyse, aucun signe.
+    expect(rendre(props({ html: '<h2 id="un">Un</h2><p>Corps</p>' }))).not.toContain(
+      "heros__signe",
+    );
+  });
+
   it("affiche le temps estimé seulement s'il est annoncé dans le contenu", () => {
     const h = rendre(props());
     expect(h).toContain('class="guide-temps"');

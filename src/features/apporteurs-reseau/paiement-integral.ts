@@ -11,6 +11,8 @@
 
 import { prisma } from "@/lib/prisma";
 
+import { signalerErreurReseau } from "./signaler";
+
 /**
  * Le paiement intégral de CHAQUE facture demandée : par facture, le paiement le plus tardif de sa
  * commande (un devis ; sinon la facture seule). Sert à dater la prestation sur l'autofacture
@@ -22,7 +24,9 @@ export async function paiementsIntegrauxParFacture(
 ): Promise<Map<string, Date | null>> {
   try {
     return await lirePaiementsIntegrauxParFacture(factureIds);
-  } catch {
+  } catch (err) {
+    // Comportement inchangé (carte vide) ; on signale seulement.
+    signalerErreurReseau("paiement intégral : lecture échouée", err);
     return new Map();
   }
 }

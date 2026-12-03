@@ -2,12 +2,16 @@
 /** Le hub ne montre Grenoble nulle part : le `where` l'exclut avant même la grille. */
 import { describe, expect, it, vi } from "vitest";
 
-const { findMany, count } = vi.hoisted(() => ({
+const { findMany, count, groupBy } = vi.hoisted(() => ({
   findMany: vi.fn().mockResolvedValue([]),
   count: vi.fn().mockResolvedValue(0),
+  groupBy: vi.fn().mockResolvedValue([]),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: { imageAsset: { findMany, count } } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { imageAsset: { findMany, count, groupBy } } }));
 vi.mock("next/navigation", () => ({
+  permanentRedirect: () => {
+    throw new Error("NEXT_REDIRECT");
+  },
   notFound: () => {
     throw new Error("NEXT_HTTP_ERROR_FALLBACK;404");
   },
@@ -20,19 +24,33 @@ vi.mock("next/link", () => ({
 vi.mock("@/components/galerie/GalleryGrid", () => ({ GalleryGrid: () => null }));
 
 import GalleryIndexPage from "../page";
-import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 describe("hub : Grenoble exclu", () => {
   it("la requête de la liste et du total porte l'exclusion", async () => {
+    findMany.mockClear();
+    count.mockClear();
+    await GalleryIndexPage({
+      params: Promise.resolve({ locale: "fr" }),
+      searchParams: Promise.resolve({ module: "audits" }),
+    });
+    const attendu = [SANS_IMAGES_RETIREES, ...exclureGrenobleDuHub()];
+    expect(findMany.mock.calls[0]![0].where.AND).toEqual(expect.arrayContaining(attendu));
+    expect(count.mock.calls[0]![0].where.AND).toEqual(expect.arrayContaining(attendu));
+  });
+
+  it("les requêtes du hub en sections portent aussi l'exclusion, villes comprises", async () => {
+    findMany.mockClear();
+    groupBy.mockClear();
     await GalleryIndexPage({
       params: Promise.resolve({ locale: "fr" }),
       searchParams: Promise.resolve({}),
     });
-    // Un seul AND : images retirées ET Grenoble.
     const attendu = [SANS_IMAGES_RETIREES, ...exclureGrenobleDuHub()];
-    expect(findMany.mock.calls[0]![0].where.AND).toEqual(attendu);
-    expect(count.mock.calls[0]![0].where.AND).toEqual(attendu);
+    const requetes = [...findMany.mock.calls, ...groupBy.mock.calls];
+    expect(requetes.length).toBeGreaterThanOrEqual(4);
+    for (const [arg] of requetes) expect(arg.where.AND).toEqual(expect.arrayContaining(attendu));
   });
 
   it("l'exclusion couvre ville, lieu, slug et titre FR, sans exclure les champs nuls", () => {

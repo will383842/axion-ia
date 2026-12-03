@@ -49,6 +49,13 @@ export function GabaritSelection(p: ArticleGabaritProps) {
   // présente Axion-IA comme une option de la liste (le prompt d'origine le permet).
   const parleDAxion = /axion[-\s\u00a0]?ia/i.test(p.html ?? "");
 
+  const c = useTranslations("articleGabarits.commun");
+  // Même source que le compteur « n sur N » et la liste du JSON-LD : sous 2 options, aucun signe.
+  const signe =
+    options.total >= 2
+      ? { grand: String(options.total), legende: c("signe.selection.legende") }
+      : null;
+
   const style = { "--total-options": options.total } as CSSProperties;
   const apresCorps = (
     <>
@@ -73,6 +80,7 @@ export function GabaritSelection(p: ArticleGabaritProps) {
     <MiseEnPageAnalyse
       p={adapte}
       cta="journee"
+      signe={signe}
       ouvertureExtra={
         parleDAxion ? null : (
           <p className="neutralite" data-aeo="neutrality">
