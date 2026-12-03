@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-dirigeant-1to1-temps-plus-grand-atout-liberer-sablier-photo-banniere",
+  "lot": "paquet-04",
+  "module": "un-a-un",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Image : « une journée ensemble pour le libérer » est une promesse implicite : non reprise."
+  ],
+  "fiche": {
+    "title": "Votre temps de patron mérite qu'on le regarde de près",
+    "alt": "Grand sablier au triangle orange dans le sable, carnet, stylo et tasse sur une table claire",
+    "caption": "Un sablier posé sur la table, pour ouvrir la discussion sur les heures que l'atelier vous prend hors du métier.",
+    "description": "Souffleur de verre le matin, secrétaire de votre propre atelier le soir ? La bannière annonce que le temps du dirigeant compte parmi ses atouts. Elle montre un grand sablier au sable beige, avec un triangle orange posé dans le bas. Un carnet fermé, un stylo noir, une tasse et une plante complètent la table, dans une lumière douce. Dans les métiers d'art, la main fait la valeur. Pourtant, les commandes à confirmer, les emballages à prévoir et les courriels grignotent les moments au four. Le coaching individuel part de votre propre semaine. Nous repérons ce que vous seul pouvez faire et ce qu'un outil d'IA peut préparer. Vous gardez le dernier mot sur chaque message. Envoyez-nous un mot par le formulaire de contact.",
+    "aiSummary": "Pour un artisan d'art, Axion-IA propose un coaching individuel autour de son emploi du temps. L'IA peut préparer des écrits que la personne relit.",
+    "metaTitle": "Temps du dirigeant d'un atelier d'art",
+    "metaDescription": "Sablier, carnet et tasse invitent à regarder où part votre temps d'artisan. Un coaching individuel aide à apprivoiser l'IA dans votre quotidien.",
+    "ogTitle": "Où file le temps de l'atelier ?",
+    "ogDescription": "Le sable coule pendant que les courriels attendent : un point de départ pour en parler.",
+    "embedTitle": "Le sablier du dirigeant",
+    "keywordsPrimary": "emploi du temps artisan d'art",
+    "keywordsSecondary": [
+      "atelier de verrier",
+      "coaching individuel IA",
+      "courriels de commandes"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il quitter l'atelier longtemps pour être accompagné ?",
+        "reponse": "Le rythme se discute avec vous, selon vos cuissons et vos livraisons. Le premier échange sert justement à voir ce qui est réaliste."
+      },
+      {
+        "question": "Que puis-je confier à un outil quand mon métier est manuel ?",
+        "reponse": "Souvent les écrits autour du métier : réponses courantes, descriptions de pièces, rappels. Le geste et le choix artistique restent les vôtres."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "écrits de l'atelier repoussés après les heures au four",
+      "secteur": "métiers d'art",
+      "processus": [
+        "planning",
+        "communication"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

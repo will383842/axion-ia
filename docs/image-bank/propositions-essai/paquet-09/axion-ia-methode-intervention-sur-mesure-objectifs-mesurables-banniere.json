@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
+  "lot": "paquet-09",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Une approche adaptée à la taille de votre entreprise",
+    "alt": "Cinq colonnes Artisans, Commerçants, TPE, PME, ETI avec photos d'atelier, boutique, bureau, open space et immeubles de verre",
+    "caption": "Pour montrer qu'un artisan et une PME n'ont pas besoin du même accompagnement.",
+    "description": "Artisan, commerçant ou dirigeant de PME, vous demandez-vous par où commencer avec l'IA ? Cette bannière large aligne cinq colonnes : artisans, commerçants, TPE, PME et ETI. Chacune porte une icône, une photo et une courte phrase. Les photos montrent un établi, une devanture, un portable sur un bureau, un open space, des immeubles de verre. Une ligne de confiance court en bas. Un artisan n'a pas les besoins d'une PME. La Journée IA, dans vos locaux, s'adapte à votre taille. Parlons-en : écrivez-nous.",
+    "aiSummary": "Axion-IA adapte son accompagnement à la taille de l'entreprise, de l'artisan à la PME. La Journée IA se déroule dans vos locaux.",
+    "metaTitle": "Journée IA adaptée aux artisans, commerçants et PME",
+    "metaDescription": "Cinq colonnes, de l'atelier de l'artisan aux immeubles de verre. Une image pour montrer qu'Axion-IA adapte la Journée IA à la taille de votre entreprise.",
+    "ogTitle": "De l'artisan à la PME : une approche adaptée",
+    "ogDescription": "Un établi, une boutique, un bureau, un open space : l'accompagnement change avec votre taille.",
+    "embedTitle": "Cinq tailles d'entreprise en colonnes",
+    "keywordsPrimary": "IA pour artisans et commerçants",
+    "keywordsSecondary": [
+      "accompagnement selon la taille",
+      "Journée IA",
+      "TPE et PME"
+    ],
+    "faq": [
+      {
+        "question": "Un artisan seul peut-il se faire accompagner ?",
+        "reponse": "Oui. L'accompagnement se règle sur la taille de l'entreprise, de l'artisan à la PME."
+      },
+      {
+        "question": "En quoi l'accompagnement diffère-t-il d'une PME à une TPE ?",
+        "reponse": "Les exemples et le nombre de participants changent. La méthode reste la même : on part de vos vrais dossiers."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "dirigeant qui ne sait pas par où commencer",
+      "secteur": "artisan",
+      "processus": [
+        "communication",
+        "trouver-clients"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

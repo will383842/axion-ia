@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-formation-ia-avant-apres-une-journee-resultats-photo-carre",
+  "lot": "paquet-04",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Image : « Des résultats concrets » et compteur de courriels : non repris."
+  ],
+  "fiche": {
+    "title": "Avant et après la formation, vu depuis l'atelier",
+    "alt": "Avant : homme accablé sous des fils emmêlés ; après : formation en petit groupe et homme souriant",
+    "caption": "Le contraste est volontairement marqué ; dans un garage, le changement se construit geste après geste.",
+    "description": "Au garage, qui trouve le temps d'écrire aux clients entre deux véhicules sur le pont ? L'image est coupée en deux. À gauche, en gris, un homme se tient la tête devant des classeurs, sous des fils et des icônes. À droite, un formateur parle près d'un tableau à trois personnes, et un homme sourit à son ordinateur. Un rond orange annonce un jour de formation. Un garagiste reconnaîtra les devis à expliquer, les rappels d'entretien et les avis en ligne. Une formation apprend à demander à l'IA un premier brouillon, en mots clairs. Chacun s'entraîne ensuite à vérifier les prix, les pièces et le ton. L'atelier garde ses habitudes et en ajoute une à la fois. Contactez-nous avec vos exemples de messages.",
+    "aiSummary": "Une formation Axion-IA apprend à une équipe de garage à préparer ses messages avec l'IA. Elle apprend aussi à vérifier avant l'envoi.",
+    "metaTitle": "Formation IA pour garage auto",
+    "metaDescription": "Une image avant et après autour d'une journée en petit groupe. Dans un garage, la formation IA porte sur les devis expliqués et les rappels envoyés.",
+    "ogTitle": "Du bureau encombré au brouillon relu",
+    "ogDescription": "Deux scènes face à face pour parler des écrits qui attendent à l'accueil du garage.",
+    "embedTitle": "La scène avant et après",
+    "keywordsPrimary": "formation IA atelier avant après",
+    "keywordsSecondary": [
+      "réparation automobile",
+      "rappels d'entretien",
+      "devis à expliquer"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Le mécanicien doit-il savoir taper vite ?",
+        "reponse": "Non. On avance au rythme de chacun, avec des phrases courtes. La dictée sur téléphone peut aussi être essayée."
+      },
+      {
+        "question": "Le dessin « après » est-il ce que je dois attendre ?",
+        "reponse": "C'est une représentation. Ce que vous retirez de la formation dépend de vos tâches et de la pratique qui suit."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "messages à écrire entre deux véhicules sur le pont",
+      "secteur": "automobile",
+      "processus": [
+        "devis-relances",
+        "relation-client"
+      ],
+      "offre": "formations"
+    }
+  }
+}

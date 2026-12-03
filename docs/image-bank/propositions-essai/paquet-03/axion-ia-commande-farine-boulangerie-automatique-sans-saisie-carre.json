@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-commande-farine-boulangerie-automatique-sans-saisie-carre",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Préparer la commande de farine sans tout recopier",
+    "alt": "Baguette souriante au chapeau de diplômé près d'une tablette « Commande meunier » et de sacs de farine",
+    "caption": "Un dessin joyeux pour parler de la liste à envoyer au meunier sans rien oublier.",
+    "description": "Après avoir baissé le rideau, vous reste-t-il encore la liste du meunier à écrire ? Le dessin montre une baguette au visage rieur, coiffée d'un chapeau de diplômé. À côté, une tablette affiche des farines cochées et un petit camion. Une horloge, des sacs étiquetés, une pâte et un coupe-pâte complètent le fournil. Dans une boulangerie de quartier, compter les sacs puis recopier les références revient sans cesse. Un oubli se découvre au moment de pétrir. Axion-IA peut étudier votre façon de commander et mettre en place sur mesure une liste tirée de vos stocks. Vous la relisez, ajustez les quantités et décidez de l'envoi. Racontez-nous votre fournil. La Journée IA convient aussi pour un premier regard.",
+    "aiSummary": "La liste au meunier peut être préparée à partir de vos stocks, puis relue par vous. Axion-IA adapte cette aide à votre boulangerie.",
+    "metaTitle": "Commande de farine en boulangerie : moins recopier",
+    "metaDescription": "Une baguette souriante, une tablette de commande et des sacs de farine : et une liste au meunier préparée avec l'IA ? Vous la validez vous-même.",
+    "ogTitle": "La liste du meunier, une corvée du soir ?",
+    "ogDescription": "Un fournil dessiné avec humour pour parler des stocks de farine et des oublis.",
+    "embedTitle": "La baguette et la tablette",
+    "keywordsPrimary": "commande farine boulangerie IA",
+    "keywordsSecondary": [
+      "stocks du fournil",
+      "commande au meunier",
+      "artisan boulanger"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Comment l'outil sait-il ce qui reste en réserve ?",
+        "reponse": "Il lui faut une information fiable : vos ventes, un inventaire rapide, parfois les uns et l'autre. On choisit ce que vous pouvez tenir au quotidien."
+      },
+      {
+        "question": "Puis-je corriger avant un jour de fête ?",
+        "reponse": "Oui. Vous connaissez vos jours chargés ; la liste proposée se modifie librement avant de partir."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "liste au meunier recopiée après la fermeture",
+      "secteur": "boulangerie",
+      "processus": [
+        "achats-stocks"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

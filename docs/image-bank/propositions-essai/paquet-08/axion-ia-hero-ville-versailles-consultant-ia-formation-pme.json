@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-hero-ville-versailles-consultant-ia-formation-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "versailles",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Versailles : accueillir vos saisonniers, moins de papiers",
+    "alt": "Château de Versailles, grille dorée et parc aux bassins au couchant, couronne, cercle bleu marine avec logo, six volets",
+    "caption": "Un visuel doré pour parler, côté direction d'hôtel, de l'arrivée des équipes d'été.",
+    "description": "Dans votre hôtel à Versailles, chaque saisonnier qui arrive suppose une pile de papiers et d'explications ? Cette image carrée associe or et bleu marine. À gauche, une façade de château et une grille dorée ; à droite, un parc, des bassins et une statue dorée. Une couronne fleurdelisée surmonte un grand cercle de six volets. Au centre, sur fond bleu marine, un croquis doré de château sous le logo Axion-IA. L'accueil d'un nouveau, c'est un contrat, un planning, des consignes d'hygiène. Une formation pratique apprend à votre équipe à préparer ces documents types. Chacun est relu par vous. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Versailles, les formations d'Axion-IA aident un hôtel à accueillir ses saisonniers avec moins de papiers. L'équipe prépare, le directeur relit.",
+    "metaTitle": "Formation IA à Versailles pour hôtels",
+    "metaDescription": "Un château, une grille dorée et un parc à bassins autour d'une couronne. Une image de Versailles pour parler de l'arrivée de vos saisonniers à l'hôtel.",
+    "ogTitle": "Versailles : l'accueil des saisonniers",
+    "ogDescription": "Or, bleu marine et parc à bassins pour ouvrir la discussion avec la direction d'un hôtel.",
+    "embedTitle": "Versailles, couronne et six volets",
+    "keywordsPrimary": "formation IA hôtel Versailles",
+    "keywordsSecondary": [
+      "accueil des saisonniers",
+      "documents types",
+      "direction d'hôtel"
+    ],
+    "faq": [
+      {
+        "question": "Quels documents d'accueil peut-on préparer ?",
+        "reponse": "Les consignes, les plannings types et les courriers de bienvenue. Vous gardez la main sur chaque version."
+      },
+      {
+        "question": "Les responsables d'étage sont-ils concernés ?",
+        "reponse": "Vous choisissez les participants. Commencez par ceux qui accueillent et forment les nouveaux."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "pile de documents à chaque arrivée de saisonnier",
+      "secteur": "hôtellerie-restauration",
+      "processus": [
+        "recrutement"
+      ],
+      "offre": "formations"
+    }
+  }
+}

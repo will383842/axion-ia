@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-audit-ia-methode-5-etapes-analyse-roi-recommandations-infographie",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Méthode d'audit IA : les étapes, une à une",
+    "alt": "Infographie « Notre méthode d'audit IA » : cartes numérotées reliées par des flèches et colonne de bénéfices",
+    "caption": "Une feuille de route visuelle pour expliquer à vos chargés d'affaires comment se déroule la démarche.",
+    "description": "Votre bureau d'études empile les comptes rendus et vous ignorez comment aborder l'IA sans désorganiser les dossiers ? L'infographie aligne des étapes numérotées : analyse, repérage, feuille de route, estimation, puis recommandations. Chaque carte a son dessin, de la loupe à la liste cochée. Des pointillés les relient à un accompagnement personnalisé, et une colonne à droite énumère les bénéfices visés. Prenons l'exemple d'un bureau d'études techniques. Les mêmes informations de projet sont reprises dans les offres, les notes et les rapports. L'audit suit ces reprises avec ceux qui rédigent, puis ordonne les pistes. Les ingénieurs gardent la responsabilité de leurs conclusions. Écrivez-nous pour savoir comment préparer l'échange, ou envisagez la Journée IA.",
+    "aiSummary": "L'image détaille les étapes d'une démarche d'audit, de l'observation aux conseils. Un bureau d'études peut s'en servir pour préparer ses questions.",
+    "metaTitle": "Comment se déroule un audit IA, étape par étape",
+    "metaDescription": "Cartes numérotées, flèches et colonne de bénéfices. Comprenez le déroulé d'un audit IA si votre bureau d'études réécrit souvent les mêmes notes.",
+    "ogTitle": "De la loupe à la liste cochée",
+    "ogDescription": "Le parcours d'un état des lieux, présenté en cartes qui se suivent.",
+    "embedTitle": "Les étapes de la méthode d'audit",
+    "keywordsPrimary": "étapes d'un audit IA",
+    "keywordsSecondary": [
+      "bureau d'études techniques",
+      "comptes rendus de projet",
+      "feuille de route"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Dans quel ordre avance la démarche montrée ?",
+        "reponse": "On observe d'abord le travail, on repère les usages possibles, on les classe, on estime, puis on recommande."
+      },
+      {
+        "question": "Les ingénieurs doivent-ils préparer des documents ?",
+        "reponse": "Quelques exemples d'offres ou de rapports courants aident, en retirant ce qui ne doit pas sortir de l'entreprise."
+      },
+      {
+        "question": "Les recommandations obligent-elles à tout mettre en place ?",
+        "reponse": "Non. Vous lisez les propositions, puis vous retenez celles qui comptent pour votre bureau."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "mêmes informations recopiées d'un document à l'autre",
+      "secteur": "bureau d'études",
+      "processus": [
+        "production-chantier",
+        "qualite"
+      ],
+      "offre": "audit"
+    }
+  }
+}

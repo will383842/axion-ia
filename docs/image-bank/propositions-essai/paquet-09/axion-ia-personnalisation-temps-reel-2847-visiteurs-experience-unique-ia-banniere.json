@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere",
+  "lot": "paquet-09",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Site marchand : montrer à chaque visiteur ce qui l'intéresse",
+    "alt": "Écran de pilotage d'un site marchand : règles actives, visiteurs convergeant vers un cerveau central, courbes d'évolution",
+    "caption": "Un support pour expliquer à votre équipe comment un site adapte ses pages à ses visiteurs.",
+    "description": "Votre boutique en ligne montre-t-elle la même page à tous vos visiteurs ? Cette bannière reproduit un écran de pilotage. À gauche, quatre règles actives, comme une offre pour un panier abandonné. Au centre, des visiteurs anonymes convergent vers un cerveau stylisé, puis repartent vers cinq types d'affichage. À droite, trois courbes d'évolution. Une rangée de chiffres orange ferme le bas. Prenons l'exemple d'un petit site de vente de fournitures. Chaque visiteur cherche autre chose. Une mise en place sur mesure vous aide à choisir quelques messages simples selon la visite. Vous gardez la main sur les règles. Parlons-en : écrivez-nous.",
+    "aiSummary": "Pour un site marchand, la mise en place sur mesure d'Axion-IA aide à adapter quelques messages aux visiteurs. Vous gardez la main sur les règles.",
+    "metaTitle": "Site marchand : adapter vos pages à chaque visiteur",
+    "metaDescription": "Un écran de pilotage où des visiteurs convergent vers un cerveau stylisé, puis vers des affichages adaptés. De quoi parler de vos pages de boutique en ligne.",
+    "ogTitle": "Une page différente selon le visiteur",
+    "ogDescription": "Règles actives, visiteurs anonymes, affichages adaptés : l'écran de pilotage d'un site marchand.",
+    "embedTitle": "Écran de pilotage d'un site marchand",
+    "keywordsPrimary": "adapter son site marchand aux visiteurs",
+    "keywordsSecondary": [
+      "boutique en ligne",
+      "panier abandonné",
+      "règles d'affichage"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il refaire mon site pour afficher des messages adaptés ?",
+        "reponse": "Pas forcément. On part du site que vous avez et on ajoute quelques messages simples."
+      },
+      {
+        "question": "Qui décide des règles appliquées aux visiteurs ?",
+        "reponse": "Vous. L'outil propose des idées ; vous gardez ou retirez chaque règle."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "même page affichée à tous les visiteurs du site",
+      "secteur": "commerce",
+      "processus": [
+        "trouver-clients",
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

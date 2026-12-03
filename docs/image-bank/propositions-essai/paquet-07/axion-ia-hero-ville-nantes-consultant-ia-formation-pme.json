@@ -1,0 +1,69 @@
+{
+  "slug": "axion-ia-hero-ville-nantes-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "nantes",
+  "texteImage": "Gagnez du temps ; Réduisez vos coûts ; Maximisez vos résultats ; Axion-IA.com ; NANTES ; 100% GAGNANT — Moins de complexité, plus de performance.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « 100% GAGNANT », « Réduisez vos coûts », « Maximisez vos résultats » et une pièce au signe euro : chiffre et promesses de résultat non repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "Nantes : parler de votre boutique sans y passer le soir",
+    "alt": "Éléphant mécanique géant et quais de Loire au couchant, triangle crème à trois pavés avec le mot NANTES et le logo Axion-IA",
+    "caption": "Un visuel nantais pour inviter un commerçant à choisir une première tâche de communication à alléger.",
+    "description": "À Nantes, vous tenez seul votre boutique et vos publications attendent la fermeture ? Sur l'image, un éléphant mécanique géant, mêlé de bois et de métal, avance sur un quai, près d'un dôme. Des immeubles de pierre bordent le fleuve, sous un ciel doré. Un triangle crème porte horloge, courbe avec pièce et cible. Un croquis et le mot NANTES entourent le logo Axion-IA. Prenons l'exemple d'un fleuriste. Photos, textes et réponses aux messages prennent ses soirées. L'IA prépare des brouillons, qu'il relit. Parlons-en : écrivez-nous. Pour commencer : la Journée IA, qui se tient dans vos locaux et part de vos vraies publications.",
+    "aiSummary": "À Nantes, la Journée IA d'Axion-IA aide un petit commerçant à préparer ses publications. Il les relit avant de les mettre en ligne.",
+    "metaTitle": "Journée IA à Nantes pour la communication d'une boutique",
+    "metaDescription": "Un éléphant mécanique sur les quais et un triangle crème au logo Axion-IA. Un commerçant nantais y prépare ses publications sans y passer ses soirées.",
+    "ogTitle": "Nantes : vos publications attendent la fermeture ?",
+    "ogDescription": "Éléphant mécanique, quais et ciel doré : l'invitation d'un commerçant à choisir une tâche à alléger.",
+    "embedTitle": "Nantes, l'éléphant et le triangle crème",
+    "keywordsPrimary": "Journée IA Nantes commerçant",
+    "keywordsSecondary": [
+      "fleuriste",
+      "publications de boutique",
+      "communication d'un petit commerce"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/pays-de-la-loire/nantes"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il déjà être présent sur les réseaux sociaux ?",
+        "reponse": "Non. On part de ce que vous faites déjà, même si c'est peu, et on avance pas à pas."
+      },
+      {
+        "question": "Qui reçoit une attestation à la fin ?",
+        "reponse": "Chaque participant, pour l'après-midi de formation."
+      },
+      {
+        "question": "Faut-il apporter quelque chose pour cette journée ?",
+        "reponse": "Rien de technique. Quelques photos de vos produits et vos derniers messages suffisent."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "publications du magasin repoussées faute de temps",
+      "secteur": "commerce",
+      "processus": [
+        "trouver-clients",
+        "communication"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

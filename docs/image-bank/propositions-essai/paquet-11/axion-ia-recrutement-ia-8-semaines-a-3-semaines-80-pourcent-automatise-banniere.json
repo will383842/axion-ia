@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
+  "lot": "paquet-11",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Recruter sans perdre le fil de chaque candidat",
+    "alt": "Schéma à trois couloirs, Système, RH et Candidat, avec les étapes d'un recrutement reliées par des flèches",
+    "caption": "Un schéma qui montre qui fait quoi dans un recrutement : l'outil prépare, l'équipe décide, le candidat est tenu au courant.",
+    "description": "Dans votre maison de santé, chaque recrutement ouvre-t-il une pile de messages à suivre un par un ? Le schéma se lit en trois bandes de couleur. En haut, le couloir « Système » aligne l'annonce, la collecte des CV et le classement. Suivent la fiche du candidat, la convocation, le compte rendu et le contrat. Au milieu, les personnes des ressources humaines valident, mènent l'entretien, décident et signent. En bas, le candidat postule, puis reçoit des messages à chaque étape. Dans un audit, nous regardons votre recrutement tâche par tâche. Nous repérons ce qui peut être préparé pour vous et ce qui doit rester humain. Écrivez-nous pour en parler.",
+    "aiSummary": "L'audit d'Axion-IA examine chaque étape de votre recrutement. Il repère ce que l'IA peut préparer, tandis que la décision et l'entretien restent humains.",
+    "metaTitle": "Recrutement : un audit pour y voir clair",
+    "metaDescription": "Un schéma en trois couloirs suit un recrutement, de l'annonce à la signature, avec le rôle de l'équipe. Un audit pour repérer vos étapes lourdes.",
+    "ogTitle": "Qui fait quoi dans votre recrutement ?",
+    "ogDescription": "Un schéma à trois couloirs pour voir où l'outil prépare et où l'équipe décide.",
+    "embedTitle": "Schéma d'un recrutement en trois couloirs",
+    "keywordsPrimary": "audit du recrutement",
+    "keywordsSecondary": [
+      "maison de santé",
+      "suivi des candidats",
+      "convocation et réponse aux candidats"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "L'IA choisit-elle le candidat à ma place ?",
+        "reponse": "Non. Elle peut préparer des fiches et des messages. Vous lisez les profils, vous menez l'entretien, vous décidez."
+      },
+      {
+        "question": "Les candidats reçoivent-ils des réponses personnalisées ?",
+        "reponse": "Le but est qu'aucun ne reste sans nouvelle. Chaque message est relu par l'équipe avant son envoi."
+      },
+      {
+        "question": "Qu'apporte l'audit par rapport à un simple outil ?",
+        "reponse": "Il regarde d'abord comment vous recrutez aujourd'hui. Vous voyez ensuite quelles étapes méritent d'être allégées."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "recrutements qui ouvrent une pile de messages",
+      "secteur": "santé",
+      "processus": [
+        "recrutement"
+      ],
+      "offre": "audit"
+    }
+  }
+}

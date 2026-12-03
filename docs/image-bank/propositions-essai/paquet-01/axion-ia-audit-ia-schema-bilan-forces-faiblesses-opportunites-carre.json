@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-audit-ia-schema-bilan-forces-faiblesses-opportunites-carre",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Étude notariale : la liste des tâches à revoir",
+    "alt": "Main tenant une loupe sur une liste de tâches, près d'un ordinateur portable et d'un carnet Axion-IA",
+    "caption": "Cochez avec vos collaborateurs les saisies et validations qui méritent d'être examinées en premier.",
+    "description": "Dans votre étude, un même nom de client est-il retapé sur l'acte, le courrier puis le suivi ? Sur un bureau en bois, une main tient une loupe au-dessus d'une liste à cocher. La liste va de la saisie manuelle aux validations et aux communications, en passant par les données. Autour, un ordinateur, des feuilles reliées par des flèches, un petit robot dessiné, un carnet, une horloge et des pièces. Prenons l'exemple d'une étude notariale. Les pièces d'un dossier arrivent au fil de l'eau et la personne chargée du suivi vérifie tout à la main. L'audit parcourt ce cheminement et tient compte du secret professionnel. Il propose un ordre de priorité, que vous validez. Parlons-en : écrivez-nous. La Journée IA peut servir de première marche.",
+    "aiSummary": "La loupe vise les tâches de bureau répétées, de la saisie aux validations. L'audit d'Axion-IA aide une étude à les hiérarchiser avec prudence.",
+    "metaTitle": "Notaires : quelles saisies examiner d'abord ?",
+    "metaDescription": "Une main, une loupe et une liste à cocher sur un bureau. Le point de départ pour examiner les saisies et validations dans une étude notariale.",
+    "ogTitle": "Combien de fois retapez-vous un nom ?",
+    "ogDescription": "Une liste de tâches sous la loupe, pour une étude qui veut vérifier avant de changer.",
+    "embedTitle": "La loupe et la liste à cocher",
+    "keywordsPrimary": "audit étude notariale",
+    "keywordsSecondary": [
+      "ressaisie dans les actes",
+      "pièces de dossier",
+      "secret professionnel"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Que devient le secret professionnel pendant l'audit ?",
+        "reponse": "C'est un point à poser dès le départ. Il oriente le choix des documents examinés et des outils envisageables."
+      },
+      {
+        "question": "La liste montrée sur l'image convient-elle à chaque étude ?",
+        "reponse": "Elle donne des repères généraux. L'audit établit la vôtre à partir du travail de vos collaborateurs."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "identités retapées sur plusieurs documents",
+      "secteur": "droit",
+      "processus": [
+        "paperasse-facturation",
+        "qualite"
+      ],
+      "offre": "audit"
+    }
+  }
+}

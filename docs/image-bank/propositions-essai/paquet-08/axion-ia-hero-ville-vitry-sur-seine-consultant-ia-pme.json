@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-vitry-sur-seine-consultant-ia-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "vitry-sur-seine",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Vitry-sur-Seine : un planning de pose plus simple à tenir",
+    "alt": "Seine, cheminée de brique et immeubles de Vitry-sur-Seine, croquis de pont dans un cercle avec logo Axion-IA, cinq volets",
+    "caption": "Une image pour réunir le chef d'équipe et l'assistante autour du planning des poses.",
+    "description": "Électricien à Vitry-sur-Seine, votre planning de poses change-t-il dès qu'un chantier prend du retard ? Sur cette image, la Seine s'étire entre des immeubles clairs et une haute cheminée de brique. Une ligne de toits orange est tracée en haut. Au centre, le logo Axion-IA surmonte un croquis de pont et de tours d'habitation. Cinq volets et un bandeau d'icônes complètent la composition. Une entreprise d'électricité déplace ses équipes d'un chantier à l'autre. Chaque changement oblige à rappeler les clients. Une mise en place sur mesure aide à préparer un planning et les messages qui vont avec. Vous validez chaque envoi.",
+    "aiSummary": "À Vitry-sur-Seine, la mise en place sur mesure d'Axion-IA aide un électricien à organiser ses semaines. Il valide les messages aux clients.",
+    "metaTitle": "IA à Vitry-sur-Seine pour électriciens",
+    "metaDescription": "La Seine, une cheminée de brique et cinq volets autour du logo. Une image de Vitry-sur-Seine pour parler du planning de vos équipes de pose.",
+    "ogTitle": "Vitry-sur-Seine : le planning des poses",
+    "ogDescription": "Un fleuve, une cheminée et cinq volets pour parler d'organisation de chantier.",
+    "embedTitle": "Vitry-sur-Seine, la Seine et cinq volets",
+    "keywordsPrimary": "IA électricien Vitry-sur-Seine",
+    "keywordsSecondary": [
+      "planning de pose",
+      "équipes de chantier",
+      "prévenir les clients"
+    ],
+    "faq": [
+      {
+        "question": "Mon planning change tout le temps : l'outil suit-il ?",
+        "reponse": "L'outil propose un nouveau planning et les messages aux clients. Vous ajustez avant de valider."
+      },
+      {
+        "question": "Qui doit être présent pour la mise en place ?",
+        "reponse": "Vous et la personne qui tient le planning. On travaille sur vos vrais chantiers en cours."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "planning de poses bouleversé par un chantier en retard",
+      "secteur": "artisan",
+      "processus": [
+        "planning",
+        "production-chantier"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

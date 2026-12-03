@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-saint-denis-consultant-ia-formation-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "saint-denis",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Saint-Denis : des devis de transport moins longs à relancer",
+    "alt": "Basilique gothique et place de Saint-Denis, immeubles et bâtiment rond, logo Axion-IA et cinq volets en heptagone",
+    "caption": "Un visuel pour parler, avec votre bureau d'exploitation, des demandes de prix qui traînent.",
+    "description": "Dans votre entreprise de transport à Saint-Denis, des demandes de prix attendent-elles une réponse depuis trop longtemps ? L'image en heptagone s'ouvre sur une grande place. À droite, une basilique gothique et sa flèche ; à gauche, des immeubles et un bâtiment rond. Au centre, le logo Axion-IA et un croquis de la basilique. Cinq volets et un bandeau d'icônes l'entourent. Prenons l'exemple d'un transporteur. Chaque demande de tarif arrive par un canal différent, et les relances se font de mémoire. Une mise en place sur mesure part de vos habitudes de bureau. Elle vous aide à suivre chaque demande jusqu'à sa réponse. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Saint-Denis, Axion-IA propose une mise en place sur mesure. Un transporteur suit chaque demande de prix jusqu'à sa réponse.",
+    "metaTitle": "IA à Saint-Denis pour entreprises de transport",
+    "metaDescription": "Une basilique, une grande place et cinq volets autour du logo. Une image de Saint-Denis pour parler du suivi de toutes vos demandes de prix.",
+    "ogTitle": "Saint-Denis : suivre chaque demande de prix",
+    "ogDescription": "Basilique, place et cinq volets pour ouvrir la discussion avec votre bureau d'exploitation.",
+    "embedTitle": "Saint-Denis, la basilique et cinq volets",
+    "keywordsPrimary": "IA transport Saint-Denis",
+    "keywordsSecondary": [
+      "demandes de prix",
+      "relances de devis",
+      "entreprise de transport"
+    ],
+    "faq": [
+      {
+        "question": "Mon bureau utilise déjà un logiciel : faut-il le changer ?",
+        "reponse": "Pas forcément. On part des outils que vous employez déjà et de vos échanges réels avec les clients."
+      },
+      {
+        "question": "Qui relance les clients qui n'ont pas répondu ?",
+        "reponse": "Votre équipe. L'outil prépare le rappel et signale les demandes en attente ; une personne l'envoie."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/implantations/ile-de-france/saint-denis"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "demandes de prix sans réponse suivie",
+      "secteur": "transport",
+      "processus": [
+        "suivi-commercial",
+        "devis-relances"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

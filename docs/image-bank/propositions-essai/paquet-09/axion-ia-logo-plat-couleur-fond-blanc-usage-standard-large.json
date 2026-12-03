@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-logo-plat-couleur-fond-blanc-usage-standard-large",
+  "lot": "paquet-09",
+  "module": "logo",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Logo Axion-IA plat, en couleurs sur fond blanc",
+    "alt": "Nom Axion-IA en noir et orange rouille dans une pilule à bordure fine, version plate sur fond blanc très large",
+    "caption": "Pour un usage courant sur fond blanc : site, diaporama, courrier.",
+    "description": "Voici le logo plat d'Axion-IA, sans effet ni ombre. Une pilule à fine bordure orange rouille encadre le nom. « Axion » est en noir, « IA » en orange penché. La mention « .com » est absente. Le fond blanc s'étend largement autour de la pilule. Axion-IA est une start-up française avec des collaborateurs. Sa ligne de conduite : l'IA prépare, c'est vous qui décidez. Pour chaque dossier, une personne de votre équipe relit avant d'envoyer. Cela vaut pour toutes ses offres. Une question ? Écrivez-nous.",
+    "aiSummary": "Ce logo plat est celui d'Axion-IA, start-up française. Sa ligne de conduite : l'IA prépare, c'est vous qui décidez.",
+    "metaTitle": "Logo plat d'Axion-IA en couleurs",
+    "metaDescription": "Un logo plat : Axion-IA en noir et orange rouille dans une pilule fine, sans effet. La marque d'une start-up où l'IA prépare et où vous décidez.",
+    "ogTitle": "Axion-IA : le logo plat",
+    "ogDescription": "Un nom noir et orange rouille dans une pilule fine, sans ombre, sur grand fond blanc.",
+    "embedTitle": "Logo plat en couleurs Axion-IA",
+    "keywordsPrimary": "logo plat Axion-IA",
+    "keywordsSecondary": [
+      "logo sans effet",
+      "usage standard",
+      "l'IA prépare, vous décidez"
+    ],
+    "faq": [
+      {
+        "question": "Que signifie « l'IA prépare, vous décidez » ?",
+        "reponse": "L'outil propose un brouillon ou un tri. Une personne de votre équipe relit et choisit."
+      },
+      {
+        "question": "Quand préférer ce logo plat ?",
+        "reponse": "Pour un usage courant sur fond blanc, quand aucun effet visuel n'est souhaité."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "marque à poser sans effet sur fond blanc",
+      "secteur": "aucun",
+      "processus": [
+        "communication"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-formation-ia-1-journee-gains-mesurables-carre",
+  "lot": "paquet-04",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "IMAGE DEFECTUEUSE : « 1 journée, des mois gagnés », « résultats visibles dès le premier jour », « impact immédiat » (promesses).",
+    "La page sert un fichier nommé « audit-ia-restitution-equipe-… » : image et slug à vérifier (aucun fichier public à ce slug)."
+  ],
+  "fiche": {
+    "title": "Tâches qui s'emmêlent : par quoi commencer au champ ?",
+    "alt": "Interrupteur marqué IA entre un enchevêtrement de fils avec des notes et quatre cartes orange à droite",
+    "caption": "L'interrupteur donne une image simple, mais au maraîchage rien ne change sans regarder d'abord le travail réel.",
+    "description": "Le soir, après la cueillette, restent les commandes des paniers et les registres de culture ? L'infographie place au centre un interrupteur marqué « IA », en position « on ». À gauche, des fils emmêlés portent des notes comme « tâches répétitives » ou « données éparses », avec des horloges. À droite, des cartes évoquent le temps, les priorités, les coûts et les résultats recherchés. Un maraîcher n'a pourtant pas d'interrupteur magique. Les listes de clients, les notes de parcelles et les factures de semences vivent souvent à des endroits différents. L'audit commence par les suivre une à une. Il dit ce qui peut être simplifié, avec ou sans IA. Écrivez-nous pour décrire votre soirée de bureau, ou découvrez la Journée IA.",
+    "aiSummary": "Un audit Axion-IA suit les papiers et listes d'une ferme maraîchère avant de proposer quoi que ce soit. L'IA n'est retenue que là où elle aide.",
+    "metaTitle": "Audit IA pour maraîcher débordé",
+    "metaDescription": "Un interrupteur IA entre des fils emmêlés et des cartes orange. Au maraîchage, un audit regarde d'abord où se perdent notes, commandes et factures.",
+    "ogTitle": "Pas de bouton magique à la ferme",
+    "ogDescription": "Des fils d'un côté, des objectifs de l'autre : avant d'allumer quoi que ce soit, regardons.",
+    "embedTitle": "L'interrupteur entre deux mondes",
+    "keywordsPrimary": "audit IA maraîchage",
+    "keywordsSecondary": [
+      "ferme maraîchère",
+      "commandes de paniers",
+      "registres de culture"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Une petite exploitation a-t-elle intérêt à faire un point ?",
+        "reponse": "Cela dépend du temps pris par vos papiers. Un premier échange permet de juger si la démarche mérite d'être engagée."
+      },
+      {
+        "question": "Faut-il numériser tous mes carnets avant ?",
+        "reponse": "Non. Montrez-les tels qu'ils sont. C'est souvent en les feuilletant qu'on voit où une information est recopiée."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "paperasse du soir après la cueillette",
+      "secteur": "agriculture",
+      "processus": [
+        "paperasse-facturation",
+        "achats-stocks"
+      ],
+      "offre": "audit"
+    }
+  }
+}

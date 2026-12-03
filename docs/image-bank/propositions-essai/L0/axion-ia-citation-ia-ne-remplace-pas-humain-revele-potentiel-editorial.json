@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-citation-ia-ne-remplace-pas-humain-revele-potentiel-editorial",
+  "lot": "L0",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "L'IA et vos salariés : une phrase pour ouvrir l'échange",
+    "alt": "Citation « L'IA ne remplace pas l'humain. Elle révèle son potentiel. » à côté du logo Axion-IA, fond crème",
+    "caption": "Une phrase à afficher en salle de pause pour inviter chacun à poser ses questions.",
+    "description": "Votre réception ou votre cuisine s'inquiète dès que vous prononcez le mot « IA » ? Sur ce fond crème, le logo Axion-IA fait face à une citation. Elle dit : « L'IA ne remplace pas l'humain. Elle révèle son potentiel. » En dessous, on lit « Comprendre. Former. Transformer. Pour construire l'avenir. » Prenons l'exemple d'un hôtel avec restaurant. L'équipe craint pour sa place, alors que l'accueil et le service reposent sur elle. La formation permet d'essayer ensemble, sur des messages de réservation ou des menus à traduire. Chacun voit ce que l'outil sait faire, ses limites, et ce qui reste du ressort des personnes. Dites-nous ce qui préoccupe vos salariés. Une petite ou moyenne structure peut aussi regarder du côté de la Journée IA.",
+    "aiSummary": "Les formations d'Axion-IA aident vos salariés à comprendre l'IA en la pratiquant. Les craintes peuvent alors se dire et se discuter.",
+    "metaTitle": "Rassurer son équipe sur l'IA par la formation",
+    "metaDescription": "Une citation sur l'IA et l'humain, près du logo. De quoi lancer la discussion avec votre équipe d'accueil et de cuisine avant de la former à ces outils.",
+    "ogTitle": "Parler d'IA sans inquiéter son équipe",
+    "ogDescription": "Une citation sur fond crème pour dire que les personnes gardent toute leur place dans la réflexion.",
+    "embedTitle": "La citation sur l'IA et l'humain",
+    "keywordsPrimary": "former une équipe à l'IA",
+    "keywordsSecondary": [
+      "craintes des salariés",
+      "hôtel et restaurant",
+      "accueil des voyageurs"
+    ],
+    "faq": [
+      {
+        "question": "Comment aborder la peur d'être remplacé ?",
+        "reponse": "Dites clairement ce que vous voulez changer et ce qui ne bouge pas. Puis laissez chacun essayer l'outil sur un cas concret."
+      },
+      {
+        "question": "Faut-il être à l'aise avec l'ordinateur pour suivre la formation ?",
+        "reponse": "Non. Elle s'adapte à l'entreprise et à son métier, avec des exemples tirés du travail de chaque jour."
+      },
+      {
+        "question": "Le personnel de salle ou d'étage est-il concerné ?",
+        "reponse": "À vous de choisir les participants. Commencez par les personnes dont les tâches écrites prennent sur le temps passé avec les voyageurs."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "salariés inquiets dès qu'on parle d'IA",
+      "secteur": "hôtellerie-restauration",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "formations"
+    }
+  }
+}

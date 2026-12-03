@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-meilleur-candidat-etoile-or-parmi-200-cv-3-min-banniere",
+  "lot": "paquet-09",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Trier une pile de CV sans passer à côté d'un profil",
+    "alt": "Étoile cuivrée debout au milieu de feuilles pliées marquées CV, sur un fond crème flou, avec une phrase en bas",
+    "caption": "Une image pour parler, entre dirigeants, de la lecture des candidatures quand elles s'accumulent.",
+    "description": "Une pile de candidatures s'accumule-t-elle sur votre bureau pendant que le planning vous presse ? Au centre de cette bannière, une étoile cuivrée se tient debout, bien nette. Autour d'elle, des feuilles pliées en pointe portent la mention « CV ». Le fond crème est flou. Une phrase en grandes lettres occupe le bas. Prenons l'exemple d'une société de transport qui recrute des conducteurs. Chaque candidature doit être lue, classée, rappelée. Le coaching individuel travaille sur vos propres offres d'emploi. Il vous apprend à faire préparer un tri par l'IA. Vous choisissez toujours le candidat. Dites-nous votre besoin.",
+    "aiSummary": "Pour un dirigeant submergé de candidatures, le coaching individuel d'Axion-IA apprend à faire préparer un tri par l'IA. Il choisit toujours le candidat.",
+    "metaTitle": "Coaching IA pour trier vos candidatures",
+    "metaDescription": "Une étoile cuivrée au milieu de feuilles marquées CV : l'image d'un recrutement où l'on cherche le bon profil. Découvrez notre coaching individuel.",
+    "ogTitle": "Recruter : repérer le bon profil",
+    "ogDescription": "Une étoile cuivrée posée au milieu d'une pile de CV, sur fond crème flou.",
+    "embedTitle": "Étoile cuivrée au milieu des CV",
+    "keywordsPrimary": "trier des CV avec l'IA",
+    "keywordsSecondary": [
+      "recrutement de conducteurs",
+      "pile de candidatures",
+      "coaching du dirigeant"
+    ],
+    "faq": [
+      {
+        "question": "Qui retient le candidat final ?",
+        "reponse": "Non. Elle propose un tri et des points à vérifier. Vous lisez, vous rencontrez, vous décidez."
+      },
+      {
+        "question": "Que travaille-t-on pendant le coaching ?",
+        "reponse": "Vos vraies offres d'emploi et quelques candidatures d'exemple, pour voir ensemble comment préparer le tri."
+      }
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "candidatures qui s'empilent pendant le planning",
+      "secteur": "transport",
+      "processus": [
+        "recrutement"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-audit-ia-chaos-ordre-performance-gain-temps-couts-carre",
+  "lot": "L0",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Démêler les demandes et les plannings qui s'emmêlent",
+    "alt": "Pelote de fils et points d'interrogation, loupe sur une puce marquée IA, flèches orange vers des pictogrammes",
+    "caption": "Pour mettre des mots sur le fouillis du quotidien avant de choisir par quel fil tirer.",
+    "description": "Messages, horaires et changements de dernière minute : votre journée ressemble à une pelote emmêlée ? Le schéma montre, à gauche, des fils noués avec des points d'interrogation, une enveloppe et des horloges. Au centre, une loupe grossit une puce orange marquée « IA ». À droite, des flèches mènent à des barres qui montent, une horloge, une pièce au signe euro et une cible. Prenons l'exemple d'une société de services à domicile. Un client déplace son créneau, une intervenante est absente, et tout le planning se recompose au téléphone. Un audit aide à démêler ces nœuds un par un. On regarde qui reçoit quoi, où l'information se perd et quel point traiter d'abord. L'IA vient ensuite, là où elle est utile. Décrivez-nous une journée type par le formulaire, ou découvrez la Journée IA.",
+    "aiSummary": "Un audit Axion-IA aide à comprendre où les demandes s'emmêlent dans votre journée. Vous voyez ensuite quel sujet traiter en premier.",
+    "metaTitle": "Démêler son quotidien avec un audit IA",
+    "metaDescription": "Fils emmêlés, loupe et flèches orange. Un schéma pour comprendre comment un audit aide une petite entreprise de services à remettre de l'ordre.",
+    "ogTitle": "Par quel fil commencer à démêler ?",
+    "ogDescription": "Un nœud de questions d'un côté, des chemins séparés de l'autre : le point de départ d'un état des lieux.",
+    "embedTitle": "La loupe entre les fils et les flèches",
+    "keywordsPrimary": "organisation services à domicile",
+    "keywordsSecondary": [
+      "planning des intervenants",
+      "demandes qui se perdent",
+      "mettre de l'ordre en TPE"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il mettre de l'ordre avant de faire venir quelqu'un ?",
+        "reponse": "Non, inutile de ranger. Le désordre tel qu'il est montre justement où les informations se croisent ou disparaissent."
+      },
+      {
+        "question": "L'audit parle-t-il seulement d'IA ?",
+        "reponse": "Il part de votre organisation. Certaines difficultés se règlent par une habitude plus claire, d'autres avec un outil."
+      },
+      {
+        "question": "Un planning qui change sans cesse peut-il être étudié ?",
+        "reponse": "Oui, c'est un bon point de départ : on suit un changement réel, depuis l'appel du client jusqu'à l'intervenant prévenu."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "planning recomposé au téléphone",
+      "secteur": "services à la personne",
+      "processus": [
+        "planning"
+      ],
+      "offre": "audit"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-reduction-dechets-viande-300-a-47-euros-reassort-ia-carre",
+  "lot": "paquet-11",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Commander la bonne quantité de viande, jour après jour",
+    "alt": "Visuel crème : logo Axion-IA.com, deux grands chiffres orange suivis d'un signe euro, séparés par un trait fin",
+    "caption": "Un visuel tout en chiffres pour parler d'un sujet de cuisine : ce qu'on commande, ce qu'on sert, ce qu'on jette.",
+    "description": "Vous jetez des restes de viande en fin de semaine parce que la commande était trop forte ? Le visuel est sobre. Sur un fond crème, le logo domine deux très grands chiffres orange, chacun suivi d'un signe euro. Un trait fin les sépare, et une courte phrase en gras accompagne chacun d'eux. En bas, une ligne évoque le calcul des commandes. Prenons l'exemple d'une brasserie. Le chef estime à l'œil ses besoins du lendemain. Avec une mise en place sur mesure, l'IA prépare une proposition de commande à partir de vos ventes. Vous la corrigez, puis vous passez commande. Dites-nous comment vous commandez aujourd'hui. Pour débuter, pensez à la Journée IA, dans vos locaux.",
+    "aiSummary": "Pour une brasserie, Axion-IA prépare sur mesure une proposition de commande de viande selon vos ventes. Le chef corrige et valide chaque commande.",
+    "metaTitle": "Viande : mieux estimer sa commande du lendemain",
+    "metaDescription": "Un visuel crème, un logo et deux grands chiffres suivis d'un signe euro. Une mise en place sur mesure pour estimer vos commandes de viande selon vos ventes.",
+    "ogTitle": "Quelle quantité commander demain ?",
+    "ogDescription": "Deux grands chiffres sur fond crème pour réfléchir aux commandes de viande de votre cuisine.",
+    "embedTitle": "Deux grands chiffres orange, côté viande",
+    "keywordsPrimary": "estimer ses commandes de viande",
+    "keywordsSecondary": [
+      "restaurant et brasserie",
+      "pertes en cuisine",
+      "commande du lendemain"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il un logiciel de caisse récent ?",
+        "reponse": "Pas forcément. On part des ventes que vous notez déjà, même sur un tableau simple."
+      },
+      {
+        "question": "Qui passe la commande auprès du fournisseur ?",
+        "reponse": "Vous. L'outil propose une quantité, le chef la corrige et valide avant tout envoi."
+      },
+      {
+        "question": "Le résultat dépend-il de la saison ?",
+        "reponse": "Oui, c'est pourquoi on tient compte de vos habitudes : jours de forte affluence, événements, météo."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "commande de viande estimée à l'œil",
+      "secteur": "hôtellerie-restauration",
+      "processus": [
+        "achats-stocks"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

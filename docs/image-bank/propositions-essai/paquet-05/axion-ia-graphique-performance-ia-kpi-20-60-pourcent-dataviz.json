@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-graphique-performance-ia-kpi-20-60-pourcent-dataviz",
+  "lot": "paquet-05",
+  "module": "graphique",
+  "villeSlug": null,
+  "texteImage": "Axion-IA .com. L'IA au service de la performance de votre entreprise. +20% +25% +30% +40% +50% +60%. Gain de temps. Réduction des coûts. Productivité accrue. Meilleure prise de décision. Satisfaction client. Innovation renforcée. Résultats mesurables et durables.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Barres de pourcentages de gain sans aucune source : promesse chiffrée, image à retirer."
+  ],
+  "fiche": {
+    "title": "Opticien : quels progrès voulez-vous observer ?",
+    "alt": "Histogramme orange de six barres croissantes avec icônes, du gain de temps à l'innovation, et flèche bleue",
+    "caption": "Les intitulés sous les barres font une liste d'objectifs à classer avec votre équipe.",
+    "description": "Au magasin d'optique, qu'aimeriez-vous voir aller mieux en premier ? L'histogramme aligne des barres orange de hauteur croissante, surmontées d'une flèche bleue. Chaque barre porte une icône et un thème : temps, coûts, productivité, décisions, satisfaction et innovation. Les valeurs affichées n'ont pas de source indiquée ; ne les prenez pas pour des attentes. Un opticien jongle avec les dossiers de mutuelle, les commandes de verres et les rappels de visite. Un audit aide à choisir un seul but, puis à noter votre point de départ. Vous pourrez ensuite comparer par vous-même, sur vos propres relevés. Contactez-nous pour en parler. La Journée IA peut précéder ce travail, au magasin.",
+    "aiSummary": "L'audit d'Axion-IA aide un opticien à choisir un objectif et à noter son point de départ. La comparaison se fait sur ses propres relevés.",
+    "metaTitle": "Opticien : choisir un objectif avant d'agir",
+    "metaDescription": "Un histogramme à icônes passe en revue temps, coûts et satisfaction. Pour un opticien, la question est de choisir quoi suivre d'abord. Écrivez-nous.",
+    "ogTitle": "Un seul objectif d'abord : lequel ?",
+    "ogDescription": "Temps, coûts, accueil, décisions : le graphique met les thèmes côte à côte, à vous de trancher.",
+    "embedTitle": "L'histogramme des thèmes à suivre",
+    "keywordsPrimary": "audit IA magasin d'optique",
+    "keywordsSecondary": [
+      "dossiers de mutuelle",
+      "commandes de verres",
+      "choisir ses objectifs"
+    ],
+    "faq": [
+      {
+        "question": "Les hauteurs des barres valent-elles pour mon magasin ?",
+        "reponse": "Non. Aucune source n'est indiquée : seuls vos relevés diront ce qui change chez vous."
+      },
+      {
+        "question": "Comment noter un point de départ sans outil spécial ?",
+        "reponse": "Une feuille suffit : comptez pendant une période habituelle les dossiers en attente ou les relances à faire."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "dossiers de mutuelle et commandes de verres mêlés",
+      "secteur": "santé",
+      "processus": [
+        "pilotage-chiffres",
+        "paperasse-facturation"
+      ],
+      "offre": "audit"
+    }
+  }
+}

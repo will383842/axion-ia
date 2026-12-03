@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-graphique-ia-maintenant-attendre-explorer-integrer-dominer-infographie",
+  "lot": "paquet-05",
+  "module": "graphique",
+  "villeSlug": null,
+  "texteImage": "Axion-IA .com. L'IA n'est pas le futur. C'est maintenant. Attendre. Explorer. Intégrer. Dominer. L'écart entre ceux qui adoptent l'IA et les autres ne fait que se creuser. À vous de choisir votre trajectoire.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "L'image affirme un avantage durable et pousse à « dominer » avec une urgence implicite : non repris."
+  ],
+  "fiche": {
+    "title": "Attendre ou essayer : situer son entreprise",
+    "alt": "Quatre marches orange de plus en plus hautes, dont Attendre, Explorer et Dominer, sous une flèche montante",
+    "caption": "Quatre marches pour que chacun dise, sans jugement, où il pense que la société se trouve.",
+    "description": "Votre entreprise de déménagement observe l'IA de loin sans oser s'y mettre ? Le graphique dessine un escalier orange. La première marche, « Attendre », porte un sablier ; la suivante, « Explorer », un petit graphique. Viennent une fusée pour la troisième et une coupe pour « Dominer ». Une flèche courbe monte au-dessus. Chez un déménageur, les visites d'estimation, les inventaires et les plannings de camions occupent toute la tête. Il n'y a pas à viser le sommet. Une première marche suffit : choisir un document que vous réécrivez souvent et apprendre à le préparer autrement. La Journée IA sert à cela, dans vos locaux. Parlons-en par message.",
+    "aiSummary": "Un escalier aide à situer son entreprise face à l'IA. Avec la Journée IA, un déménageur commence par un document qu'il réécrit souvent.",
+    "metaTitle": "Déménageurs : où en êtes-vous avec l'IA ?",
+    "metaDescription": "Un escalier orange, un sablier, une fusée et une coupe. Situez votre société de déménagement, puis choisissez une première marche. Écrivez-nous.",
+    "ogTitle": "Sur quelle marche vous voyez-vous ?",
+    "ogDescription": "Pas besoin de viser le haut de l'escalier : un premier essai concret vaut mieux qu'un grand discours.",
+    "embedTitle": "L'escalier des attitudes face à l'IA",
+    "keywordsPrimary": "débuter l'IA entreprise de déménagement",
+    "keywordsSecondary": [
+      "visites d'estimation",
+      "inventaire de mobilier",
+      "premiers pas avec l'IA"
+    ],
+    "faq": [
+      {
+        "question": "Est-on en retard si l'on n'a jamais rien essayé ?",
+        "reponse": "Il n'y a pas de calendrier imposé. Commencez quand un besoin concret le justifie."
+      },
+      {
+        "question": "Qu'est-ce qu'un bon premier essai pour un déménageur ?",
+        "reponse": "Un courrier de confirmation ou un inventaire : des textes fréquents, faciles à comparer avec votre version habituelle."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "dirigeant qui regarde l'IA sans se lancer",
+      "secteur": "transport",
+      "processus": [
+        "devis-relances",
+        "planning"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

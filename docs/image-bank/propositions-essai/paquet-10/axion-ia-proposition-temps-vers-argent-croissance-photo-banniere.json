@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-proposition-temps-vers-argent-croissance-photo-banniere",
+  "lot": "paquet-10",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Préparer ses devis sans y passer toute la soirée",
+    "alt": "Sablier en pierre clair, pelote de fils et pictogrammes à gauche, flèche vers des piles de pièces et colonnes qui montent",
+    "caption": "Un sablier, des fils emmêlés, puis des piles de pièces : de quoi regarder ensemble où passe la soirée d'un dirigeant.",
+    "description": "Faites-vous vos devis le soir, après le dernier chantier, quand la fatigue se fait sentir ? Au centre, un sablier de pierre laisse couler son sable. À sa gauche, une pelote de fils gris emmêle de petites icônes de liste et de graphiques. À sa droite, une flèche orange mène à des colonnes beiges de plus en plus hautes. Elles reposent sur des piles de pièces, avec un signe euro. Prenons l'exemple d'un électricien qui travaille seul. Entre deux chantiers, ses devis attendent et ses clients patientent. Pendant un coaching individuel, nous regardons votre semaine type. L'IA vous aide à préparer des devis, que vous relisez. Écrivez-nous pour décrire votre semaine.",
+    "aiSummary": "Avec le coaching individuel d'Axion-IA, un artisan prépare ses devis plus sereinement. L'IA rédige un brouillon, que l'artisan relit et corrige.",
+    "metaTitle": "Coaching : préparer ses devis sans y passer le soir",
+    "metaDescription": "Un sablier, une pelote de fils et des piles de pièces avec une flèche orange. Le coaching individuel aide à préparer vos devis en y passant moins de soirées.",
+    "ogTitle": "Vos devis attendent-ils le soir ?",
+    "ogDescription": "Un sablier entre un fouillis de fils et des colonnes de pièces pour parler du temps du dirigeant.",
+    "embedTitle": "Sablier entre fils emmêlés et piles de pièces",
+    "keywordsPrimary": "coaching IA pour artisan",
+    "keywordsSecondary": [
+      "devis le soir",
+      "électricien indépendant",
+      "semaine type du dirigeant"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Le coaching convient-il à un artisan seul ?",
+        "reponse": "Oui, c'est fait pour cela. On travaille sur votre semaine réelle, vos devis et vos habitudes, à votre rythme."
+      },
+      {
+        "question": "Dois-je apporter mes anciens devis ?",
+        "reponse": "Si possible, quelques exemples. Ils servent à préparer des modèles de brouillon à votre manière d'écrire."
+      },
+      {
+        "question": "L'IA envoie-t-elle les devis à ma place ?",
+        "reponse": "Non. Elle prépare un brouillon. Vous le relisez, vous le corrigez et vous choisissez de l'envoyer."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "devis faits le soir après les chantiers",
+      "secteur": "artisan",
+      "processus": [
+        "devis-relances"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-caen-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "caen",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Boulangerie à Caen : commander la farine juste",
+    "alt": "Vue de Caen avec clochers, château à tours rondes et drapeau, au-dessus de panneaux bleu nuit et clairs",
+    "caption": "À glisser près du fournil pour reparler des quantités commandées et des invendus du soir.",
+    "description": "Il reste des viennoiseries à la fermeture, mais le seigle manquait dès l'ouverture ? En haut, les flèches d'une église dominent des façades claires, un escalier, l'eau et les remparts d'un château pavoisé. En dessous, un presse-papiers et un écran schématique accompagnent les panneaux de services. Prenons l'exemple d'une boulangerie avec deux boutiques. Les commandes de matières premières se décident de mémoire, souvent après le service. La Journée IA, chez vous, aide à mettre à plat vos habitudes. Vos vendeurs et fourniers essaient ensuite l'IA sur vos propres relevés de vente. Une question ? Laissez-nous un message.",
+    "aiSummary": "Une boulangerie peut profiter de la Journée IA pour mieux suivre achats et invendus. L'équipe travaille à partir de ses relevés de vente.",
+    "metaTitle": "Achats d'une boulangerie à Caen",
+    "metaDescription": "Clochers élancés et château à tours rondes. À Caen, un boulanger peut y revoir ses commandes de farine et ce qui reste en vitrine à la fermeture.",
+    "ogTitle": "Trop de croissants, pas assez de seigle",
+    "ogDescription": "Remparts et flèches caennaises pour un sujet qui commence au pétrin.",
+    "embedTitle": "Clochers et château de Caen",
+    "keywordsPrimary": "boulangerie Caen achats et stocks",
+    "keywordsSecondary": [
+      "invendus en vitrine",
+      "commandes de farine",
+      "IA au fournil"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/normandie/caen"
+    ],
+    "faq": [
+      {
+        "question": "À quel moment placer la journée dans une boulangerie ?",
+        "reponse": "On choisit avec vous un moment compatible avec la vente et le fournil, par exemple un jour de fermeture."
+      },
+      {
+        "question": "Mes ventes sont notées sur un cahier, cela suffit-il ?",
+        "reponse": "Oui pour commencer. Quelques semaines de notes aident déjà à voir les habitudes d'achat."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "quantités de matières premières décidées de mémoire",
+      "secteur": "boulangerie",
+      "processus": [
+        "achats-stocks"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

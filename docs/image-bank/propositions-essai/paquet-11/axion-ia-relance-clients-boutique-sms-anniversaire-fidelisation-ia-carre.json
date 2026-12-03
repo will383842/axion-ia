@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-relance-clients-boutique-sms-anniversaire-fidelisation-ia-carre",
+  "lot": "paquet-11",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Un petit mot à vos clientes fidèles, au bon moment",
+    "alt": "Illustration d'une robe orange souriante près d'un téléphone, d'un calendrier d'anniversaire avec gâteau et d'un cadeau",
+    "caption": "Une illustration pleine de bonne humeur pour penser aux petits messages qui font revenir vos clientes en boutique.",
+    "description": "Votre boutique de vêtements oublie-t-elle parfois de donner des nouvelles à ses clientes fidèles ? Sur l'illustration, une robe orange à pois salue de la main, avec une bulle « On pense à elle ! ». Un téléphone affiche un message de la boutique indiquant qu'une cliente n'est pas venue depuis longtemps. À côté, un calendrier d'anniversaire montre un gâteau, et un cadeau est posé devant. Dans les petites boutiques, ces attentions se perdent entre deux clientes. Avec une mise en place sur mesure, l'IA prépare le texto ou le mot d'anniversaire. Vous le relisez, puis vous l'envoyez. Parlons-en : écrivez-nous.",
+    "aiSummary": "Axion-IA prépare sur mesure des messages d'anniversaire et de retour pour vos clientes. La boutique relit chaque texte avant son envoi.",
+    "metaTitle": "Fidéliser ses clientes avec de petits messages",
+    "metaDescription": "Une robe orange souriante, un téléphone, un calendrier d'anniversaire et un cadeau. Une mise en place sur mesure pour penser aux clientes que vous aimez revoir.",
+    "ogTitle": "Et si vous pensiez à elles à votre place ?",
+    "ogDescription": "Une illustration joyeuse pour parler des messages d'anniversaire et de retour en boutique.",
+    "embedTitle": "Illustration de la robe, du téléphone et du cadeau",
+    "keywordsPrimary": "fidéliser ses clientes en boutique",
+    "keywordsSecondary": [
+      "message d'anniversaire",
+      "boutique de vêtements",
+      "clientes qui ne reviennent plus"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Les messages partent-ils sans que je les voie ?",
+        "reponse": "Non. L'outil propose le texte et la liste des destinataires. Vous relisez et vous décidez de l'envoi."
+      },
+      {
+        "question": "Faut-il un fichier clientes très complet ?",
+        "reponse": "Non. Un simple tableau avec nom, téléphone et date d'achat suffit pour commencer, selon vos habitudes."
+      },
+      {
+        "question": "Mes clientes peuvent-elles refuser ces messages ?",
+        "reponse": "Oui, et c'est prévu dès le départ. On respecte leurs choix et les règles de protection des données."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "clientes fidèles qu'on oublie de relancer",
+      "secteur": "commerce",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

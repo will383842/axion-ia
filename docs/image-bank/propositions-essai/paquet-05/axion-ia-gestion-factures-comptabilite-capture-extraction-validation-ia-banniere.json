@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-gestion-factures-comptabilite-capture-extraction-validation-ia-banniere",
+  "lot": "paquet-05",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": ".com. INVOICE PDF. Invoice # INV-2024-1048. CAPTURE. EXTRACT. VALIDATE. POST. Dashboard. Accounting Overview. Total Invoices 1,250. Total Amount $2,45M. Posted 1,200. Pending 50.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Logo Axion-IA coupé en haut (seuls un trait et « .com » visibles) : image à refaire.",
+    "Image entièrement en anglais, avec montants en dollars et noms d'entreprises fictives : à remplacer par une version française."
+  ],
+  "fiche": {
+    "title": "Hôtel-restaurant : suivre les factures reçues",
+    "alt": "Pile de factures en anglais reliée par une flèche orange à étapes jusqu'à une tablette de comptabilité",
+    "caption": "Le trajet dessiné d'une facture, à comparer avec celui qu'elle suit vraiment chez vous.",
+    "description": "Les factures du boulanger, du blanchisseur et du caviste finissent-elles dans un même tiroir ? À gauche, des factures papier en anglais s'entassent. Une flèche orange traverse l'image, jalonnée de mots anglais. Ils désignent la saisie, la lecture, la vérification et l'enregistrement. Elle pointe vers une tablette affichant une liste de factures, des cases cochées et des graphiques. Dans un hôtel-restaurant, la direction court entre la salle et la réception. Les papiers attendent le creux de l'après-midi, qui vient rarement. Une mise en place sur mesure peut préparer la lecture de chaque pièce et la ranger. Une personne contrôle avant l'envoi à la comptabilité. Écrivez-nous en décrivant ce parcours. Pour un premier regard d'ensemble, pensez à la Journée IA.",
+    "aiSummary": "Pour un hôtel-restaurant, Axion-IA peut préparer la lecture et le rangement des factures reçues. Un contrôle humain précède la comptabilité.",
+    "metaTitle": "Factures fournisseurs en hôtellerie : mieux suivre",
+    "metaDescription": "Un tas de factures, une flèche orange et une tablette : de quoi réfléchir au parcours des pièces fournisseurs d'un hôtel-restaurant. Contactez-nous.",
+    "ogTitle": "Où vos factures restent-elles bloquées ?",
+    "ogDescription": "Du tas de papiers à l'écran, chaque étape dessinée est une question à vous poser.",
+    "embedTitle": "La flèche des factures vers l'écran",
+    "keywordsPrimary": "factures fournisseurs hôtel-restaurant",
+    "keywordsSecondary": [
+      "saisie comptable",
+      "pièces à vérifier",
+      "classement des achats"
+    ],
+    "faq": [
+      {
+        "question": "Les factures photographiées au téléphone conviennent-elles ?",
+        "reponse": "Cela se teste avec vos propres pièces, car la lisibilité varie beaucoup d'un fournisseur à l'autre."
+      },
+      {
+        "question": "Notre comptable doit-il changer sa méthode ?",
+        "reponse": "Pas forcément. On part de ce qu'il attend et du format qu'il reçoit aujourd'hui."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "pièces fournisseurs entassées entre salle et réception",
+      "secteur": "hôtellerie-restauration",
+      "processus": [
+        "paperasse-facturation"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

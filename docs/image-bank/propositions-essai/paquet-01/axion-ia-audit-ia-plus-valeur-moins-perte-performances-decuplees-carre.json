@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-audit-ia-plus-valeur-moins-perte-performances-decuplees-carre",
+  "lot": "LP",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Traiteur : voir où part la marchandise",
+    "alt": "Affiche « Audit IA » ivoire et orange : horloge, barres montantes, cible et sac marqué du signe euro",
+    "caption": "Les pictogrammes aident à passer en revue le temps, les choix et l'argent avec votre chef de cuisine.",
+    "description": "Après chaque réception, des plats préparés finissent à la poubelle sans que personne sache pourquoi ? L'affiche carrée porte la mention « Audit IA » sur fond clair, avec un grand titre sur la valeur et les pertes. En dessous, une horloge, des barres qui montent, une cible et un sac d'argent. Un bandeau et le logo Axion-IA ferment la composition. Prenons l'exemple d'un traiteur. Les quantités se calculent sur des devis anciens, des confirmations tardives et l'habitude. L'audit compare ce qui a été prévu, commandé puis servi. Il cherche où l'information manque, avant de dire si l'IA peut aider. Moins de gâchis est un but, pas une certitude. Écrivez-nous au sujet de vos réceptions, ou commencez par la Journée IA.",
+    "aiSummary": "Pour comprendre le gâchis après les réceptions, un audit compare prévisions et commandes. Axion-IA dit ensuite si l'IA a un rôle à jouer.",
+    "metaTitle": "Traiteur : comprendre le gâchis après réception",
+    "metaDescription": "Horloge, cible et sac au signe euro sur une affiche claire. Une occasion pour un traiteur de regarder ses quantités, ses commandes et ses restes.",
+    "ogTitle": "Combien préparer pour la prochaine réception ?",
+    "ogDescription": "Des pictogrammes orange pour parler temps, décisions et argent en cuisine.",
+    "embedTitle": "L'affiche sur la valeur et les pertes",
+    "keywordsPrimary": "réduire le gaspillage traiteur",
+    "keywordsSecondary": [
+      "quantités à préparer",
+      "réceptions et mariages",
+      "commandes en cuisine"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Quelles informations aident à étudier les pertes ?",
+        "reponse": "Des devis passés, les quantités commandées et ce qui est revenu en cuisine, même notés simplement."
+      },
+      {
+        "question": "L'audit peut-il promettre moins de restes ?",
+        "reponse": "Non. Il aide à comprendre d'où ils viennent et à choisir une action à essayer. L'effet se constate chez vous."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "quantités surévaluées pour les réceptions",
+      "secteur": "traiteur",
+      "processus": [
+        "achats-stocks",
+        "qualite"
+      ],
+      "offre": "audit"
+    }
+  }
+}

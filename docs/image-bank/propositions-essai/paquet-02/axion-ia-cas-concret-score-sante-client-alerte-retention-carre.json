@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-cas-concret-score-sante-client-alerte-retention-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Matériel dentaire : repérer un acheteur qui s'éloigne",
+    "alt": "Six fiches clients avec un score de santé, l'une en alerte, puis deux issues avec et sans appel",
+    "caption": "Un exemple de signal à discuter avec vos commerciaux avant de décider qui rappeler en premier.",
+    "description": "Un praticien commande moins depuis quelque temps, et personne ne l'a remarqué ? Le visuel aligne six fiches, chacune avec une note de santé et un repère de couleur. L'une, en rouge, détaille des commandes en recul, un long silence et un appel conseillé. Dessous, deux chemins opposent la perte du compte et une intervention. Chez un distributeur de matériel dentaire, les achats de consommables se dispersent entre le site, le téléphone et les visites. Une mise en place sur mesure peut rapprocher ces traces et signaler les baisses à examiner. Le commercial connaît le contexte : congés, travaux, départ d'un associé. C'est lui qui appelle, ou non. Parlez-nous de votre suivi actuel.",
+    "aiSummary": "Un distributeur peut faire signaler par l'IA les comptes dont les achats reculent. Le commercial interprète et décide de l'appel.",
+    "metaTitle": "Matériel dentaire : veiller sur vos comptes",
+    "metaDescription": "Six fiches notées, dont une en rouge avec un appel conseillé. De quoi penser le suivi des praticiens qui commandent chez un distributeur dentaire.",
+    "ogTitle": "Quel compte mérite un appel cette semaine ?",
+    "ogDescription": "Une fiche vire au rouge parmi d'autres. Reste au commercial à comprendre pourquoi avant d'agir.",
+    "embedTitle": "Les fiches et leur note de santé",
+    "keywordsPrimary": "fidéliser les acheteurs professionnels",
+    "keywordsSecondary": [
+      "distributeur dentaire",
+      "baisse de commandes",
+      "alerte pour le commercial"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "D'où vient la note d'une fiche ?",
+        "reponse": "De critères que vous choisissez, comme le rythme d'achat ou le temps sans échange. Elle doit rester compréhensible pour le commercial."
+      },
+      {
+        "question": "Un appel suffit-il à retenir un acheteur ?",
+        "reponse": "Pas toujours. Il permet d'écouter et de comprendre. La suite dépend du produit, du service et de la relation."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "recul des commandes passé inaperçu",
+      "secteur": "distribution de matériel dentaire",
+      "processus": [
+        "relation-client",
+        "suivi-commercial"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-garantie-resultats-satisfaction-accompagnement-ia-carre",
+  "lot": "paquet-05",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "Axion-IA .com. Moins de tâches. Plus de valeur. Nous identifions ce que vous pouvez automatiser pour vous concentrer sur l'essentiel.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le slug parle de garantie de résultats et de satisfaction : l'image n'en dit rien. Slug à renommer (promesse interdite)."
+  ],
+  "fiche": {
+    "title": "Clinique vétérinaire : se recentrer sur les soins",
+    "alt": "Carré orange avec le logo, la phrase « Moins de tâches. Plus de valeur. » et une cible blanche fléchée",
+    "caption": "Une phrase courte à afficher en salle de pause pour recueillir les corvées de chacun.",
+    "description": "À la clinique vétérinaire, le téléphone coupe-t-il sans arrêt les consultations ? Sur fond orange, le visuel affiche en grand « Moins de tâches. Plus de valeur. » Une cible blanche accompagne quelques lignes : repérer ce qui peut être allégé pour se concentrer sur l'essentiel. Ici, l'essentiel, ce sont les animaux et leurs maîtres. Pourtant l'accueil répète les mêmes réponses, confirme les rendez-vous et classe les ordonnances. Un audit passe ces gestes en revue, un par un. On distingue ceux qui méritent une aide, avec ou sans IA, et ceux qui doivent rester humains. Décrivez-nous une matinée à l'accueil, par message. La Journée IA reste une porte d'entrée pour toute la clinique.",
+    "aiSummary": "Dans une clinique vétérinaire, l'audit d'Axion-IA passe en revue les gestes répétés. Il distingue ce qui peut être aidé de ce qui reste humain.",
+    "metaTitle": "Vétérinaires : repérer les tâches qui débordent",
+    "metaDescription": "Une cible blanche sur fond orange et une idée simple : alléger l'accueil d'une clinique vétérinaire pour se consacrer aux animaux. Écrivez-nous.",
+    "ogTitle": "Qu'est-ce qui vous éloigne des animaux ?",
+    "ogDescription": "Faites la liste des gestes répétés à l'accueil avant de décider lesquels alléger.",
+    "embedTitle": "La cible blanche sur fond orange",
+    "keywordsPrimary": "audit IA clinique vétérinaire",
+    "keywordsSecondary": [
+      "accueil téléphonique",
+      "rappels de rendez-vous",
+      "tâches répétées"
+    ],
+    "faq": [
+      {
+        "question": "L'audit propose-t-il de supprimer des postes à l'accueil ?",
+        "reponse": "Ce n'est pas son objet. Il cherche ce qui surcharge l'équipe et ce qui gagnerait à être simplifié."
+      },
+      {
+        "question": "Le secret des dossiers médicaux des animaux est-il abordé ?",
+        "reponse": "Oui, on regarde quelles informations circulent et lesquelles ne doivent pas sortir de vos outils."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "accueil vétérinaire interrompu en permanence",
+      "secteur": "santé",
+      "processus": [
+        "relation-client",
+        "planning"
+      ],
+      "offre": "audit"
+    }
+  }
+}

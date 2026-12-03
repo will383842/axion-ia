@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-commande-fournisseur-5-etapes-ventes-stock-boulangerie-carre",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Des ventes au stock : suivre le chemin d'une commande",
+    "alt": "Schéma d'étapes en boulangerie : ventes, calcul, commande, envoi au meunier et stock mis à jour",
+    "caption": "Un parcours à suivre du doigt pour repérer l'étape qui coince dans votre commerce.",
+    "description": "Trop de pain certains jours, des rayons vides d'autres : décidez-vous encore de mémoire ? Le schéma enchaîne des cases reliées par des flèches. La caisse enregistre les ventes, puis l'IA relève les manques et les cuissons en trop. Une liste pour le fournisseur est préparée, envoyée au meunier, et le stock actualisé. Un comparatif et une grande phrase figurent en bas. Pour une boulangerie tenue en famille, l'intérêt est de relier la caisse, les invendus et les achats. Avant de choisir un outil, il faut savoir ce que vous notez déjà. La Journée IA permet de regarder ces habitudes sur place et de trier les pistes. Une mise en place sur mesure peut suivre. Vous gardez la main sur chaque quantité. Écrivez-nous.",
+    "aiSummary": "Relier les ventes, les invendus et la commande aide à décider des quantités. Axion-IA l'étudie avec vous lors de la Journée IA.",
+    "metaTitle": "Boulangerie : relier ventes, invendus et achats",
+    "metaDescription": "Caisse, calcul, bon de commande, camion et réserve : ce schéma suit une commande. Où les informations de votre boulangerie se perdent-elles ?",
+    "ogTitle": "De la caisse au meunier, où ça coince ?",
+    "ogDescription": "Un schéma simple pour parler des invendus, des manques et de la commande du lendemain.",
+    "embedTitle": "Les étapes d'une commande en boulangerie",
+    "keywordsPrimary": "invendus et stock en boulangerie",
+    "keywordsSecondary": [
+      "ventes du jour",
+      "commande au fournisseur",
+      "quantités à produire"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Ma caisse doit-elle être récente ?",
+        "reponse": "Cela dépend de ce qu'elle permet d'exporter. On le vérifie avant d'imaginer le moindre raccordement."
+      },
+      {
+        "question": "L'IA décide-t-elle des fournées à ma place ?",
+        "reponse": "Non. Elle peut proposer des quantités d'après vos relevés. La météo, une fête de quartier ou votre flair gardent leur mot à dire."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "fournées ajustées de mémoire, entre invendus et ruptures",
+      "secteur": "boulangerie",
+      "processus": [
+        "achats-stocks",
+        "production-chantier"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

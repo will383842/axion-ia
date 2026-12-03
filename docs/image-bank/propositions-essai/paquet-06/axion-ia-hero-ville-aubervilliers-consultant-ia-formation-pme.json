@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-aubervilliers-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "aubervilliers",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Grossistes d'Aubervilliers : y voir clair en rayon",
+    "alt": "Roue de services sur fond de place mouillée à Aubervilliers, façade avec fresque colorée et bureaux éclairés",
+    "caption": "Utile pour ouvrir avec les acheteurs un échange sur les références qui dorment ou qui manquent.",
+    "description": "Une référence manque en rayon alors que sa voisine encombre la réserve depuis des saisons ? Au centre, une grande roue claire se détache sur une place mouillée à la tombée du jour. On aperçoit le nom d'Aubervilliers, une fresque de personnages colorés et des fenêtres allumées. Une horloge, une loupe, un engrenage et un bras articulé entourent la silhouette d'une ville. Prenons l'exemple d'un grossiste en textile. Recouper les commandes, les arrivages et les invendus mange des soirées entières. Un audit commence par regarder ces tâches une à une. Axion-IA indique ensuite où l'IA peut aider à préparer les réassorts. Racontez-nous comment vous commandez aujourd'hui. Un négoce de petite taille peut aussi démarrer par la Journée IA.",
+    "aiSummary": "Chez un grossiste, l'audit d'Axion-IA examine commandes et invendus avant de proposer une aide de l'IA. Les choix d'achat restent à vous.",
+    "metaTitle": "Stocks d'un grossiste à Aubervilliers",
+    "metaDescription": "Fresque colorée, pavés mouillés et roue d'icônes. Un visuel d'Aubervilliers pour questionner vos réassorts avec un audit mené à partir de vos tâches.",
+    "ogTitle": "Que commander, que laisser en réserve ?",
+    "ogDescription": "Une roue illuminée au milieu d'une place, pour parler achats entre négociants.",
+    "embedTitle": "La roue lumineuse d'Aubervilliers",
+    "keywordsPrimary": "audit IA grossiste Aubervilliers",
+    "keywordsSecondary": [
+      "réassort textile",
+      "gestion des invendus",
+      "commerce de gros"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Que regarde l'audit dans un commerce de gros ?",
+        "reponse": "Le chemin d'une commande et le suivi des quantités. S'y ajoutent les moments où quelqu'un recopie ou vérifie à la main."
+      },
+      {
+        "question": "Faut-il des fichiers de stock parfaitement tenus ?",
+        "reponse": "Non. Des tableaux incomplets sont fréquents. Ils font justement partie de ce que nous examinons avec vous."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "références en rupture et réserve encombrée",
+      "secteur": "commerce de gros textile",
+      "processus": [
+        "achats-stocks"
+      ],
+      "offre": "audit"
+    }
+  }
+}

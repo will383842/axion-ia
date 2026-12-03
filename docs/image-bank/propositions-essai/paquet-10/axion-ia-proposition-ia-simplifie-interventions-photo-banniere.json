@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-proposition-ia-simplifie-interventions-photo-banniere",
+  "lot": "paquet-10",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Alléger les messages d'une agence de voyages",
+    "alt": "Jeune femme souriante au casque orange, téléphone en main, à côté du logo Axion-IA.com, valise et globe en icônes",
+    "caption": "Une image joyeuse pour parler de ces moments où l'on voudrait que les messages du jour s'écrivent plus facilement.",
+    "description": "Votre agence de voyages passe-t-elle ses soirées à écrire les mêmes messages avant chaque départ ? Sur fond orange et crème, une jeune femme sourit, les yeux fermés, un casque orange sur les oreilles. Elle tient un téléphone dans une main. À gauche, le logo est suivi de la phrase « L'IA qui simplifie vos interventions ». Dans les coins, de petites icônes montrent un globe, une valise, un appareil photo, un passeport et une pomme. Prenons l'exemple d'une agence de quelques personnes. En formation, l'équipe apprend à préparer ses messages avec l'IA. Elle les relit ensuite avec sa touche personnelle. Écrivez-nous pour en parler. Vous pouvez aussi commencer par la Journée IA, dans vos locaux.",
+    "aiSummary": "Les formations Axion-IA apprennent à une petite équipe à préparer ses messages avec l'IA. Elle relit chaque texte avant de l'envoyer au voyageur.",
+    "metaTitle": "Messages de départ : se former à l'IA en agence",
+    "metaDescription": "Une jeune femme sourit sous un casque orange, un téléphone à la main, près du logo et d'icônes de voyage. Une formation pour mieux préparer vos messages.",
+    "ogTitle": "Des messages de départ plus simples à écrire",
+    "ogDescription": "Une image de bonne humeur pour parler des petits textes que votre équipe écrit chaque jour.",
+    "embedTitle": "Jeune femme au casque près du logo Axion-IA",
+    "keywordsPrimary": "formation IA agence de voyages",
+    "keywordsSecondary": [
+      "messages aux voyageurs",
+      "petite agence",
+      "préparer un départ"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il déjà utiliser l'IA pour participer ?",
+        "reponse": "Non. La formation commence par les bases, avec des exemples tirés de votre métier et de vos échanges avec les voyageurs."
+      },
+      {
+        "question": "Les messages gardent-ils notre ton ?",
+        "reponse": "Oui, c'est le but. Votre équipe relit, corrige et adapte chaque texte avant de l'envoyer."
+      },
+      {
+        "question": "Peut-on former seulement une partie de l'équipe ?",
+        "reponse": "Bien sûr. Vous choisissez les personnes qui écrivent le plus aux clients, et on adapte la séance à leur travail."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "messages de départ écrits le soir",
+      "secteur": "agence de voyages",
+      "processus": [
+        "communication"
+      ],
+      "offre": "formations"
+    }
+  }
+}

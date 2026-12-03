@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-cannes-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "cannes",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Traiteur à Cannes : des propositions plus vite",
+    "alt": "Cercle en quatre parties devant la plage de Cannes, grand hôtel à coupole, palmiers et horloge orange",
+    "caption": "Une bonne entrée en matière pour parler des demandes de réception qui arrivent en rafale.",
+    "description": "Une réception se confirme au dernier moment et le menu chiffré n'est pas encore parti ? La baie, la jetée et les collines bordent un grand hôtel à coupole entouré de palmiers. Le cercle central associe horloge, cible, cases cochées et graphique au signe euro. Prenons l'exemple d'un traiteur événementiel. Chaque demande mêle nombre d'invités, allergies, matériel et horaires, à reprendre dans la proposition. En coaching individuel, le gérant apprend à bâtir ses brouillons avec l'IA, à partir de ses anciennes propositions. Il vérifie tout avant envoi. Présentez-nous votre activité en quelques lignes par le contact. Si vous avez une brigade permanente, la Journée IA peut ouvrir la démarche.",
+    "aiSummary": "Un traiteur cannois peut apprendre, en coaching individuel, à préparer des brouillons de propositions avec l'IA. Il contrôle chacun d'eux.",
+    "metaTitle": "Devis de traiteur à Cannes",
+    "metaDescription": "Plage, palmiers et grand hôtel à coupole. Un décor cannois pour aider un traiteur à préparer ses propositions de réception sans y laisser ses nuits.",
+    "ogTitle": "La fête approche, le menu attend",
+    "ogDescription": "Palmiers et bord de mer encadrent une interrogation de traiteur sur ses chiffrages.",
+    "embedTitle": "Cercle face à la baie de Cannes",
+    "keywordsPrimary": "devis traiteur événementiel Cannes",
+    "keywordsSecondary": [
+      "menus à chiffrer",
+      "réceptions et allergies",
+      "coaching du gérant"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "L'IA peut-elle gérer seule les allergies signalées par un hôte ?",
+        "reponse": "Non. Ce point se vérifie toujours par une personne, à partir de la demande d'origine et de vos fiches de recettes."
+      },
+      {
+        "question": "Combien de personnes suivent le coaching individuel ?",
+        "reponse": "Une seule, comme son nom l'indique. Pour toute une brigade, la formation en groupe convient davantage."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "menus chiffrés qui partent en retard",
+      "secteur": "traiteur événementiel",
+      "processus": [
+        "devis-relances"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

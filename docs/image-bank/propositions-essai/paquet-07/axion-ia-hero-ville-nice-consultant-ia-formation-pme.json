@@ -1,0 +1,68 @@
+{
+  "slug": "axion-ia-hero-ville-nice-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "nice",
+  "texteImage": "Gagnez du temps ; Réduisez vos coûts ; Maximisez vos résultats ; Axion-IA.com ; NICE ; #NICE ; 100% GAGNANT — Moins de complexité, plus de performance.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « 100% GAGNANT », « Réduisez vos coûts », « Maximisez vos résultats » et une pièce au signe euro : chiffre et promesses de résultat non repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "À Nice, des demandes de location mieux suivies",
+    "alt": "Baie et promenade aux palmiers devant un palace à dôme rose, lettres NICE et triangle crème avec le logo Axion-IA",
+    "caption": "Un visuel niçois à montrer à votre agence pour décider ensemble d'un premier suivi à mieux organiser.",
+    "description": "À Nice, les demandes de location se perdent-elles entre plusieurs boîtes mail ? Sur l'image, une baie turquoise longe une promenade bordée de palmiers. Un palace à dôme rose et une façade orange se tiennent à droite. De grandes lettres bleues, blanches et rouges forment le mot NICE. Un triangle crème porte horloge, courbe avec pièce et cible. Prenons l'exemple d'une agence immobilière. Chaque demande arrive par un canal différent, et l'on ne sait plus qui a répondu. L'IA aide à classer et à préparer les réponses ; votre équipe suit chaque dossier jusqu'au bout. Parlons-en : écrivez-nous. Pour commencer : la Journée IA, dans vos locaux.",
+    "aiSummary": "À Nice, la Journée IA d'Axion-IA aide une agence immobilière à suivre chaque demande de location. L'équipe se forme sur ses propres messages.",
+    "metaTitle": "Journée IA à Nice pour une agence immobilière",
+    "metaDescription": "Une baie, des palmiers, un palace rose et un triangle crème au logo Axion-IA. Une agence immobilière niçoise y trouve comment mieux suivre ses demandes.",
+    "ogTitle": "Nice : qui a répondu à cette demande ?",
+    "ogDescription": "Baie, palmiers et palace rose : l'invitation d'une agence à remettre de l'ordre dans ses demandes.",
+    "embedTitle": "Nice, la baie et le triangle crème",
+    "keywordsPrimary": "Journée IA Nice immobilier",
+    "keywordsSecondary": [
+      "agence de location",
+      "demandes par mail",
+      "suivi de dossiers"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/provence-alpes-cote-d-azur/nice"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il changer de logiciel d'agence ?",
+        "reponse": "Pas forcément. On part des outils que vous utilisez déjà et de vos messages du moment."
+      },
+      {
+        "question": "Qui se forme au sein de l'agence ?",
+        "reponse": "Les personnes qui répondent aux demandes de location. Chacune s'exerce sur ses propres dossiers."
+      },
+      {
+        "question": "La journée se passe-t-elle chez nous ?",
+        "reponse": "Oui, dans vos locaux : l'audit le matin, puis la formation l'après-midi."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "demandes de location éparpillées dans plusieurs boîtes mail",
+      "secteur": "immobilier",
+      "processus": [
+        "suivi-commercial"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

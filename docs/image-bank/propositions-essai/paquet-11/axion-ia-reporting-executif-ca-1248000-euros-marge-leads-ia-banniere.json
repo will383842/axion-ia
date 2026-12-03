@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-reporting-executif-ca-1248000-euros-marge-leads-ia-banniere",
+  "lot": "paquet-11",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Un même tableau de bord du lundi pour toutes vos équipes",
+    "alt": "Tableau de bord de reporting : tuiles de chiffres en haut, courbe, entonnoir, grille colorée par équipe et deux alertes",
+    "caption": "Un tableau de bord complet, pour imaginer ce qu'un directeur pourrait lire en une minute le lundi matin.",
+    "description": "Vos directeurs régionaux attendent-ils chaque lundi un tableau que quelqu'un a monté à la main ? Sur l'image, un écran réunit une colonne de menus à gauche et plusieurs blocs. En haut, des tuiles résument les ventes, la marge, les demandes reçues et la satisfaction des clients. Dessous, on voit une courbe sur plusieurs semaines et un entonnoir par étape de vente. Une grille colorée du vert au rouge détaille chaque équipe. Deux encadrés commentent une baisse de marge et une piste intéressante. Avec une mise en place sur mesure, ce tableau se prépare à partir des chiffres que vous possédez déjà. Vos directeurs l'analysent et décident. Parlons-en : écrivez-nous.",
+    "aiSummary": "Pour une entreprise de taille intermédiaire, ce tableau rassemble les chiffres de chaque équipe dans une seule vue. Vos directeurs l'analysent, puis ils décident.",
+    "metaTitle": "Un tableau de bord unique pour piloter vos équipes",
+    "metaDescription": "Un écran de reporting avec tuiles, courbe, entonnoir de ventes et grille par équipe. Une mise en place sur mesure pour piloter plusieurs régions d'un regard.",
+    "ogTitle": "Le lundi, tout le monde lit les mêmes chiffres",
+    "ogDescription": "Un tableau de bord complet pour voir où va l'entreprise sans attendre un montage à la main.",
+    "embedTitle": "Tableau de bord de reporting hebdomadaire",
+    "keywordsPrimary": "tableau de bord de pilotage",
+    "keywordsSecondary": [
+      "entreprise multi-sites",
+      "chiffres par équipe",
+      "reporting du lundi"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "D'où viennent les chiffres du tableau ?",
+        "reponse": "De vos outils actuels : facturation, ventes, relation client. On les rassemble avec vous, sans repartir de zéro."
+      },
+      {
+        "question": "Peut-on choisir ce que chaque directeur voit ?",
+        "reponse": "Oui. Chaque personne retient les quelques chiffres utiles à son poste, et la vue évolue avec ses retours."
+      },
+      {
+        "question": "Qui garde la main sur l'interprétation des chiffres ?",
+        "reponse": "Vos équipes. L'outil signale une baisse ou une piste, mais ce sont elles qui l'expliquent et qui décident."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "directeurs régionaux qui attendent un tableau monté à la main",
+      "secteur": "industrie",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

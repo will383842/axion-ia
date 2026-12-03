@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-photo-formation-ia-equipe-mixte-exercices-pratiques-resultat",
+  "lot": "paquet-10",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Trier la boîte mail ensemble, en salle de réunion",
+    "alt": "Femme pointant un schéma sur grand écran mural en salle de réunion lumineuse, collègues assis avec ordinateurs",
+    "caption": "Un schéma qui suit un message de son arrivée à son classement : de quoi discuter de votre propre boîte mail.",
+    "description": "Votre boîte mail déborde-t-elle de pièces jointes que personne n'a le temps de classer ? Dans une salle claire à grande fenêtre, une femme montre un schéma sur un écran fixé au mur. Il suit un message pas à pas : réception, lecture, actions, rangement. Plusieurs personnes écoutent, ordinateurs ouverts. Sur un tableau blanc, on devine une liste de prochaines étapes à valider avec l'équipe. Prenons l'exemple d'une petite entreprise comptable. Les factures et les relevés arrivent par e-mail, et chacun les trie à sa manière. En formation, l'équipe choisit des règles de rangement simples, puis les essaie sur de vrais messages. Écrivez-nous pour en discuter. Une petite structure peut aussi commencer par la Journée IA.",
+    "aiSummary": "Une formation Axion-IA aide votre équipe à classer ses e-mails et ses pièces jointes. Les règles sont choisies ensemble et vérifiées sur de vrais messages.",
+    "metaTitle": "Classer ses e-mails avec l'aide de l'IA",
+    "metaDescription": "Un schéma sur écran mural suit un e-mail de son arrivée à son rangement, devant une équipe attentive. Une formation pour mieux classer vos messages.",
+    "ogTitle": "Et si votre boîte mail se rangeait presque seule ?",
+    "ogDescription": "Une salle de réunion, un schéma sur écran et une équipe qui cherche sa propre méthode de tri.",
+    "embedTitle": "Schéma de tri des e-mails en salle de réunion",
+    "keywordsPrimary": "trier ses e-mails avec l'IA",
+    "keywordsSecondary": [
+      "pièces jointes à classer",
+      "entreprise comptable",
+      "rangement des factures"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il être à l'aise avec l'informatique ?",
+        "reponse": "Non. Les exercices partent de vos messages du quotidien et avancent pas à pas, avec des explications en mots simples."
+      },
+      {
+        "question": "Les messages sensibles sont-ils lus par l'outil ?",
+        "reponse": "Cela se décide avec vous. On choisit ensemble ce qui peut être trié par l'outil et ce qui reste traité par une personne."
+      },
+      {
+        "question": "Combien de personnes peuvent participer ?",
+        "reponse": "Cela dépend de votre équipe. Nous adaptons le groupe et les exemples à votre façon de travailler."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "boîte mail pleine de pièces jointes non classées",
+      "secteur": "comptabilité",
+      "processus": [
+        "paperasse-facturation"
+      ],
+      "offre": "formations"
+    }
+  }
+}

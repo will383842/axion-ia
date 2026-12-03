@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-audit-ia-analyse-processus-entreprise-consultant-banniere",
+  "lot": "L0",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Votre entreprise est-elle prête pour l'IA ? L'audit",
+    "alt": "Bannière « Audit IA » : une grande question à gauche et des points listés à droite sur fond ivoire",
+    "caption": "La liste à droite aide un comité de direction à savoir ce qu'il peut attendre d'un état des lieux.",
+    "description": "Vos ateliers, vos achats et vos bureaux avancent chacun de leur côté face à l'IA ? Cette bannière sur fond ivoire pose la question : « Votre entreprise est-elle prête pour l'IA ? » À droite, une liste annonce l'étude de votre façon de travailler et le repérage des usages possibles. Elle annonce aussi un plan par étapes et une estimation chiffrée de ce que cela peut rapporter. Prenons l'exemple d'un industriel. Chaque site teste un outil dans son coin, et la direction manque d'une vue d'ensemble. L'audit rassemble les besoins, compare les pistes et propose un ordre de travail. Vous gardez la main sur les choix. Racontez-nous votre organisation par le formulaire de contact.",
+    "aiSummary": "L'audit d'Axion-IA aide une direction à voir où l'IA peut servir dans ses équipes. Il débouche sur des priorités que vous choisissez.",
+    "metaTitle": "Audit IA : donner un cap commun à vos équipes",
+    "metaDescription": "Une question et une liste sur fond ivoire. Voyez ce que couvre un audit IA, pour que la direction décide par quoi commencer dans les équipes.",
+    "ogTitle": "Où en sont vos équipes face à l'IA ?",
+    "ogDescription": "La liste de cette bannière résume ce qu'un état des lieux peut remettre à une direction.",
+    "embedTitle": "Ce que liste la bannière « Audit IA »",
+    "keywordsPrimary": "audit IA ETI",
+    "keywordsSecondary": [
+      "état des lieux avant l'IA",
+      "priorités de direction",
+      "plan par étapes en industrie"
+    ],
+    "faq": [
+      {
+        "question": "Qui associer à l'audit dans une entreprise à plusieurs services ?",
+        "reponse": "La direction et les responsables qui connaissent le travail quotidien. Chaque service apporte ses irritants et ses attentes."
+      },
+      {
+        "question": "L'audit oblige-t-il à lancer un projet ensuite ?",
+        "reponse": "Non. Chaque prestation peut être prise seule. Vous lisez les pistes proposées, puis vous décidez de la suite."
+      },
+      {
+        "question": "Nos équipes n'utilisent encore aucun outil d'IA : est-ce trop tôt ?",
+        "reponse": "Non. L'état des lieux part de vos pratiques actuelles, même sans aucune expérience, et aide à choisir un premier sujet."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "sites qui testent des outils chacun de leur côté",
+      "secteur": "industrie",
+      "processus": [
+        "pilotage-chiffres",
+        "production-chantier"
+      ],
+      "offre": "audit"
+    }
+  }
+}

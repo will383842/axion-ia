@@ -1,0 +1,69 @@
+{
+  "slug": "axion-ia-hero-ville-marseille-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "marseille",
+  "texteImage": "Gagnez du temps ; Réduisez vos coûts ; Maximisez vos résultats ; Axion-IA.com ; MARSEILLE ; 100% GAGNANT — Moins de complexité, plus de performance.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « 100% GAGNANT », « Réduisez vos coûts », « Maximisez vos résultats » et une pièce au signe euro : chiffre et promesses de résultat non repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "À Marseille, un planning de tournées moins pesant",
+    "alt": "Vieux port aux voiliers sous une basilique dorée, lettres MARSEILLE bleues et triangle crème avec le logo Axion-IA",
+    "caption": "Un visuel marseillais pour parler, avec vos chefs d'équipe, de la façon dont les tournées s'organisent.",
+    "description": "À Marseille, vos plannings de tournées se refont-ils chaque matin à la main ? L'image montre un port plein de voiliers, une colline couronnée d'une basilique dorée et la mer. Des lettres bleues forment le mot MARSEILLE. Un triangle crème porte trois pavés : horloge, courbe montante avec pièce, cible. Prenons l'exemple d'un transporteur. Un chauffeur absent, un retard : tout le tableau se redessine. La mise en place sur mesure part de vos vraies feuilles de route. L'IA propose un planning, et le responsable ajuste. Parlons-en : écrivez-nous. Pour commencer, la Journée IA permet de voir où l'organisation pèse le plus.",
+    "aiSummary": "À Marseille, la mise en place sur mesure d'Axion-IA aide un transporteur à préparer ses plannings. Le responsable garde la décision finale.",
+    "metaTitle": "IA à Marseille : des plannings de tournées plus légers",
+    "metaDescription": "Un port plein de voiliers, une basilique dorée sur sa colline et un triangle crème. De quoi parler des plannings de tournées qui se refont chaque matin.",
+    "ogTitle": "Marseille : qui refait le planning ce matin ?",
+    "ogDescription": "Voiliers, colline dorée et lettres bleues : une invitation à regarder comment vos tournées s'organisent.",
+    "embedTitle": "Marseille, port et triangle crème",
+    "keywordsPrimary": "planning de tournées Marseille",
+    "keywordsSecondary": [
+      "transporteur marseillais",
+      "feuilles de route",
+      "chauffeur absent"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia",
+      "/fr/implantations/provence-alpes-cote-d-azur/marseille"
+    ],
+    "faq": [
+      {
+        "question": "L'IA remplace-t-elle le responsable d'exploitation ?",
+        "reponse": "Non. Elle propose un planning ; la personne qui connaît vos chauffeurs et vos clients tranche."
+      },
+      {
+        "question": "Faut-il changer d'outil de suivi des tournées ?",
+        "reponse": "Pas forcément. La mise en place part des outils que vous utilisez déjà."
+      },
+      {
+        "question": "Par où commencer pour un transporteur ?",
+        "reponse": "Par une seule tâche, celle qui revient chaque matin. On l'essaie sur vos vraies tournées, puis on décide de la suite."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "plannings de tournées refaits chaque matin",
+      "secteur": "transport",
+      "processus": [
+        "planning"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-devis-automatise-30-secondes-envoi-gain-temps-banniere",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Devis en attente : raccourcir le chemin jusqu'à l'envoi",
+    "alt": "Une horloge aux aiguilles floues, une horloge orange, un signe égal et des pièces au signe euro",
+    "caption": "Deux cadrans face à face pour parler du délai entre une visite et l'envoi du chiffrage.",
+    "description": "Vos devis attendent-ils le samedi matin, quand le client a déjà demandé ailleurs ? Cette bannière oppose deux cadrans. À gauche, les aiguilles tournent dans un flou éclaboussé d'encre. À droite, un cadran orange porte une seule aiguille, bien nette. Entre eux, un signe égal surmonte des piles de pièces et un signe euro. Un message annonce un devis parti. Prenons l'exemple d'un peintre en bâtiment. De retour du rendez-vous, il doit retrouver ses métrés, ses fournitures et ses formules habituelles. Une mise en place sur mesure peut préparer un brouillon à partir de vos modèles. Vous vérifiez les surfaces et les tarifs, puis vous envoyez. Écrivez-nous au sujet de vos devis, ou commencez par la Journée IA.",
+    "aiSummary": "Un brouillon de devis peut être préparé par l'IA à partir de vos modèles. Axion-IA le met en place sur mesure, et vous validez les montants.",
+    "metaTitle": "Préparer ses devis plus sereinement avec l'IA",
+    "metaDescription": "Cadran flou, cadran orange et piles de pièces : l'artisan peut préparer ses chiffrages avec ses propres modèles. Il les vérifie ensuite, avant l'envoi.",
+    "ogTitle": "Le chiffrage attend encore le week-end ?",
+    "ogDescription": "Deux horloges et une pile de pièces pour parler des devis qui partent trop tard.",
+    "embedTitle": "Les deux horloges du devis",
+    "keywordsPrimary": "devis artisan peintre IA",
+    "keywordsSecondary": [
+      "envoi de chiffrage",
+      "modèles de devis",
+      "retour de visite"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Les tarifs peuvent-ils être inventés par l'outil ?",
+        "reponse": "Il faut l'en empêcher : les prix viennent de votre bibliothèque. Toute ligne sans référence reste à compléter par vous."
+      },
+      {
+        "question": "Puis-je dicter mes mesures depuis le chantier ?",
+        "reponse": "C'est une piste à tester sur vos visites réelles, avec relecture des chiffres avant qu'ils entrent dans le devis."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "chiffrages de peinture en attente jusqu'au week-end",
+      "secteur": "artisan",
+      "processus": [
+        "devis-relances"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

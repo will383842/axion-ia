@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-tableau-bord-boucherie-zero-invendu-zero-rupture-zero-calcul-carre",
+  "lot": "paquet-11",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Boucherie : préparer demain à l'heure de fermer",
+    "alt": "Tablette sur un comptoir de boucherie en inox, entre plateau de viande, balance et couperet, tableau de bord à l'écran",
+    "caption": "Une tablette posée au bout du comptoir, pour regarder d'un coup d'œil ce qu'il reste en fin de journée.",
+    "description": "À l'heure de fermer la boucherie, savez-vous déjà ce qu'il faudra commander pour l'étal de demain ? Sur un comptoir en inox, une tablette affiche un tableau de bord de fin de journée. Des lignes concernent l'entrecôte et la bavette, avec une quantité en moins ou en plus par rapport à la veille. À droite de chaque ligne, une pastille propose une action : une commande préparée ou une promotion pour le lendemain matin. Autour, on voit un plateau de viande, une balance et un couperet. Avec une mise en place sur mesure, l'IA prépare ces propositions à partir de vos ventes. Vous validez ou vous modifiez. Parlons-en : écrivez-nous.",
+    "aiSummary": "Un tableau de bord de fin de journée propose à votre boucherie une commande ou une promotion pour le lendemain. Le boucher valide ou corrige chaque proposition.",
+    "metaTitle": "Boucherie : commandes et promotions du lendemain",
+    "metaDescription": "Une tablette sur un comptoir de boucherie propose une commande ou une promotion pour le lendemain. Une mise en place sur mesure pour mieux suivre votre étal.",
+    "ogTitle": "Et si la commande de demain se préparait ce soir ?",
+    "ogDescription": "Une tablette sur le comptoir pour suivre ce qu'il reste en fin de journée.",
+    "embedTitle": "Tablette de suivi sur un comptoir de boucherie",
+    "keywordsPrimary": "suivi des stocks de boucherie",
+    "keywordsSecondary": [
+      "commande de viande",
+      "promotion du lendemain",
+      "fin de journée en boucherie"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il peser ou saisir beaucoup de choses en plus ?",
+        "reponse": "Non. On part de vos ventes et de ce que vous notez déjà. L'outil s'appuie sur vos habitudes."
+      },
+      {
+        "question": "La commande part-elle sans mon accord ?",
+        "reponse": "Non. L'outil prépare une proposition. Vous la corrigez, puis vous décidez de passer commande."
+      },
+      {
+        "question": "Une promotion est-elle imposée ?",
+        "reponse": "Jamais. L'outil suggère une idée selon les restes. C'est vous qui choisissez si elle vous convient."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "commande du lendemain décidée à l'heure de fermer",
+      "secteur": "artisan",
+      "processus": [
+        "achats-stocks"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

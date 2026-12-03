@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-logo-horizontal-fond-blanc-500px",
+  "lot": "paquet-09",
+  "module": "logo",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Logo Axion-IA horizontal, petit format",
+    "alt": "Petit logo Axion-IA.com dans une pilule à bordure orange, lettres noires et orange, sur fond clair légèrement quadrillé",
+    "caption": "Pour une signature d'e-mail ou une vignette d'annuaire, là où la place est comptée.",
+    "description": "Voici le logo horizontal d'Axion-IA en petit format. La pilule à bordure orange tient dans un rectangle plus large que haut. « Axion » y est en noir, « IA » en orange penché. Sous le nom, « .com » se place entre deux filets. Le fond clair montre un léger quadrillage. Le dessin reste net malgré sa taille réduite. Axion-IA est une start-up française. Elle propose aussi un coaching individuel. Un dirigeant y travaille un à un, sur ses propres dossiers, à son rythme. Écrivez-nous si cela vous parle.",
+    "aiSummary": "Ce petit logo est celui d'Axion-IA, start-up française. Elle propose un coaching individuel pour les dirigeants.",
+    "metaTitle": "Petit logo horizontal d'Axion-IA",
+    "metaDescription": "Un petit logo Axion-IA.com, en noir et orange, dans une pilule à bordure orange. La marque d'une start-up qui accompagne les dirigeants un à un.",
+    "ogTitle": "Axion-IA : le logo en petit format",
+    "ogDescription": "Une petite pilule orange et blanche, lisible en signature d'e-mail.",
+    "embedTitle": "Petit logo horizontal Axion-IA",
+    "keywordsPrimary": "petit logo Axion-IA",
+    "keywordsSecondary": [
+      "signature d'e-mail",
+      "coaching individuel",
+      "vignette d'annuaire"
+    ],
+    "faq": [
+      {
+        "question": "Où placer ce petit logo ?",
+        "reponse": "Dans une signature d'e-mail, un annuaire ou une liste de partenaires, là où la place est limitée."
+      },
+      {
+        "question": "À qui s'adresse le coaching individuel ?",
+        "reponse": "Aux dirigeants qui préfèrent avancer seuls avec nous, sur leurs propres dossiers, à leur rythme."
+      }
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "marque à glisser dans une signature d'e-mail",
+      "secteur": "aucun",
+      "processus": [
+        "communication"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

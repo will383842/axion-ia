@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-cas-concret-chatbot-service-client-24h-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Vente de vélos : répondre aux messages du soir",
+    "alt": "Schéma d'un message client tardif : réponse directe d'un côté, transmission à l'équipe de l'autre",
+    "caption": "De quoi décider ensemble quelles questions un assistant peut traiter et lesquelles attendent un vendeur.",
+    "description": "Un cycliste écrit tard le soir pour savoir si une roue convient à son cadre ? Le schéma part d'un message entrant, analysé par un assistant. La branche orange répond quand la réponse est connue, puis clôt la demande. La branche noire passe la main : un e-mail résume le cas, l'équipe est alertée et le client prévenu. Un bandeau récapitulatif ferme le schéma. Dans un commerce de vélos en ligne, les questions de taille, de compatibilité et de livraison reviennent souvent. Une mise en place sur mesure s'appuie sur vos fiches produits et vos règles de retour. Tout doute doit partir vers une personne. Envoyez-nous quelques questions types reçues par votre boutique.",
+    "aiSummary": "Un assistant peut répondre aux questions courantes d'un marchand de vélos à partir de ses fiches. Les cas incertains vont à un vendeur.",
+    "metaTitle": "Boutique de vélos : un assistant pour les messages",
+    "metaDescription": "Un message tardif suit sa branche : réponse directe ou relais vers l'équipe. Utile pour penser le service d'un vendeur de vélos et ses limites.",
+    "ogTitle": "Qui répond quand la boutique est fermée ?",
+    "ogDescription": "Des branches sur un même schéma : ce qu'un assistant peut dire, et ce qu'il doit confier à un vendeur.",
+    "embedTitle": "Le parcours d'un message tardif",
+    "keywordsPrimary": "assistant de réponse boutique vélo",
+    "keywordsSecondary": [
+      "questions de compatibilité",
+      "commerce en ligne cycles",
+      "relais vers un vendeur"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Le visiteur doit-il savoir qu'il parle à un assistant ?",
+        "reponse": "Oui, dites-le clairement dès le début de la conversation, et proposez une façon simple de joindre une personne."
+      },
+      {
+        "question": "Comment éviter une mauvaise réponse sur une pièce ?",
+        "reponse": "Limitez l'outil à vos fiches vérifiées, testez-le sur de vraies questions et relisez régulièrement les échanges. Aucun réglage n'est infaillible."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "questions de compatibilité reçues après la fermeture",
+      "secteur": "commerce en ligne de cycles",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

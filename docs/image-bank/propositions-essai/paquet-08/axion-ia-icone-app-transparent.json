@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-icone-app-transparent",
+  "lot": "paquet-08",
+  "module": "logo",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Icône Axion-IA détourée, cadre orange arrondi",
+    "alt": "Carré orange aux coins arrondis sur fond blanc, nom Axion-IA et .com dans la moitié haute, grand espace vide dessous",
+    "caption": "Un repère de marque à poser sur un fond neutre, dans une présentation ou un document.",
+    "description": "Cette autre version de l'icône d'Axion-IA est dessinée sur fond blanc. Un fin cadre orange, carré aux coins très arrondis, occupe presque toute l'image. Le nom de la marque se tient dans sa moitié haute : « Axion » en noir, « IA » en orange penché. En dessous, « .com » est encadré de deux traits orange. Toute la moitié basse du cadre reste vide. Axion-IA est une start-up française dont les collaborateurs forment les équipes à l'IA. Les formations se font sur vos propres dossiers, pour apprendre à vous en servir seuls. Écrivez-nous pour en discuter.",
+    "aiSummary": "Cette icône est celle d'Axion-IA, start-up française dont les collaborateurs forment les équipes à l'IA. Les formations utilisent vos propres dossiers.",
+    "metaTitle": "Icône Axion-IA détourée sur fond blanc",
+    "metaDescription": "Un cadre orange aux coins arrondis et le nom Axion-IA dans sa moitié haute. Un repère de marque pour une start-up qui forme les équipes à l'IA.",
+    "ogTitle": "Axion-IA : l'icône sur fond blanc",
+    "ogDescription": "Cadre orange arrondi, nom noir et orange, et un grand espace vide dans la partie basse.",
+    "embedTitle": "Icône Axion-IA sur fond blanc",
+    "keywordsPrimary": "icône Axion-IA fond blanc",
+    "keywordsSecondary": [
+      "logo détouré",
+      "cadre orange arrondi",
+      "formation des équipes"
+    ],
+    "faq": [
+      {
+        "question": "Que signifie le « .com » sous le nom ?",
+        "reponse": "C'est l'extension de l'adresse du site de la marque, écrite sous son nom entre deux filets."
+      },
+      {
+        "question": "Que fait Axion-IA pour les équipes ?",
+        "reponse": "Elle les forme à l'IA sur leurs propres dossiers. Chaque participant reçoit une attestation à la fin de la formation."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "marque posée sur fond blanc",
+      "secteur": "aucun",
+      "processus": [
+        "communication"
+      ],
+      "offre": "formations"
+    }
+  }
+}

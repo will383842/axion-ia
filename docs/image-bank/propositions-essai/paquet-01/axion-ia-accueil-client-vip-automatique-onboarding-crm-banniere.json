@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-accueil-client-vip-automatique-onboarding-crm-banniere",
+  "lot": "L3",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Nouveaux clients : soigner l'accueil sans rien oublier",
+    "alt": "Tapis rouge dans un hall de marbre, menant à un coffret ouvert marqué « VIP », à côté du logo Axion-IA",
+    "caption": "Un point de départ pour dresser avec votre équipe la liste de ce qu'un nouveau venu doit recevoir.",
+    "description": "Un nouvel adhérent s'inscrit à votre salle de sport, puis personne ne pense à lui envoyer le planning ? La bannière montre un tapis rouge qui se déroule dans un long hall de marbre. Au bout, un coffret ouvert contient des cartes, dont une marquée « VIP », devant un halo orangé. Une lampe cuivrée le surplombe, et un texte à gauche évoque l'accueil de chaque client. Imaginons un club de sport indépendant. Le bulletin, le règlement et le premier rendez-vous avec un coach passent de main en main. La mise en place sur mesure part de ce parcours réel. L'outil prépare les messages et rappelle les pièces attendues, votre équipe relit et garde le sourire pour l'essentiel. Parlons-en : écrivez-nous. La Journée IA permet aussi de repérer par où débuter.",
+    "aiSummary": "Pour mieux accueillir chaque nouveau client, Axion-IA propose une mise en place sur mesure. Messages et rappels sont préparés, votre équipe les contrôle.",
+    "metaTitle": "Accueillir un nouveau client sans oublier une pièce",
+    "metaDescription": "Tapis rouge et coffret au bout d'un hall. Une image pour repenser l'arrivée d'un nouvel adhérent dans votre club, des papiers au premier rendez-vous.",
+    "ogTitle": "Le tapis rouge, côté coulisses",
+    "ogDescription": "Derrière un bel accueil, il y a des messages envoyés à temps et des documents réunis.",
+    "embedTitle": "Le coffret au bout du tapis rouge",
+    "keywordsPrimary": "accueil des nouveaux clients",
+    "keywordsSecondary": [
+      "salle de sport indépendante",
+      "bienvenue aux adhérents",
+      "documents à l'inscription"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Les messages de bienvenue seront-ils impersonnels ?",
+        "reponse": "Vous en choisissez le ton et le contenu. Votre équipe peut ajouter un mot personnel avant chaque envoi."
+      },
+      {
+        "question": "Par quoi commence une mise en place pour l'accueil ?",
+        "reponse": "On suit l'arrivée d'un client réel, de la signature à la première visite. On voit ce qui manque."
+      },
+      {
+        "question": "Faut-il abandonner notre logiciel d'adhésions ?",
+        "reponse": "Pas forcément. L'étude part des outils que vous utilisez déjà et vérifie ce qu'ils permettent."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "nouvel adhérent oublié après sa signature",
+      "secteur": "salle de sport",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

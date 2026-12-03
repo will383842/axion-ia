@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-paris-ia-reussite-entreprise-sacre-coeur-banniere",
+  "lot": "paquet-09",
+  "module": "ville",
+  "villeSlug": "paris",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Paris : prendre le temps de lister ce qui vous pèse",
+    "alt": "Deux personnes sourient devant un ordinateur portable dans un café-loft, le Sacré-Cœur dans la baie, logo Axion-IA à gauche",
+    "caption": "Une image pour imaginer un échange d'équipe, autour d'une table, sur ce qui prend trop de temps.",
+    "description": "Dans votre atelier de production, parlez-vous des pertes de temps sans jamais prendre une heure pour les noter ? Sur cette bannière, deux personnes sourient devant un ordinateur portable, à une grande table en bois. Derrière, une baie ouvre sur le Sacré-Cœur et des toits parisiens. Une ardoise porte trois mots, un mug le mot Paris. À gauche, le logo Axion-IA, des icônes et de courtes lignes de texte. Un encadré bleu marine, en bas à droite, aligne quatre thèmes. Prenons l'exemple d'une PME industrielle francilienne. La Journée IA, dans vos locaux, commence par ce temps d'échange. On liste ensemble les tâches qui pèsent. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Paris, la Journée IA d'Axion-IA commence par un temps d'échange. On liste ensemble les tâches qui pèsent sur l'équipe.",
+    "metaTitle": "Journée IA à Paris pour PME industrielles",
+    "metaDescription": "Une table en bois, deux personnes devant un ordinateur et le Sacré-Cœur dans la baie. Une image de Paris pour parler des tâches qui pèsent dans votre atelier.",
+    "ogTitle": "Paris : lister ce qui prend du temps",
+    "ogDescription": "Un café-loft, le Sacré-Cœur dans la baie et une table de travail pour parler de votre atelier.",
+    "embedTitle": "Café-loft parisien et Sacré-Cœur",
+    "keywordsPrimary": "Journée IA Paris industrie",
+    "keywordsSecondary": [
+      "PME industrielle francilienne",
+      "tâches qui pèsent",
+      "temps d'échange"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il réunir toute l'équipe pour commencer ?",
+        "reponse": "Non. Quelques personnes qui connaissent bien l'atelier suffisent pour lister les tâches qui pèsent."
+      },
+      {
+        "question": "La Journée IA se déroule-t-elle à Paris même ?",
+        "reponse": "Oui, dans vos locaux. Vous n'avez rien de technique à préparer."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/ile-de-france/paris"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "pertes de temps jamais notées dans l'atelier",
+      "secteur": "industrie",
+      "processus": [
+        "qualite",
+        "production-chantier"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

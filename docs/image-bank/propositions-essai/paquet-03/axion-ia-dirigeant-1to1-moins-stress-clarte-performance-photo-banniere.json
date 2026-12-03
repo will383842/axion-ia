@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-dirigeant-1to1-moins-stress-clarte-performance-photo-banniere",
+  "lot": "paquet-03",
+  "module": "un-a-un",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Dirigeant sous pression : trier ce qui pèse vraiment",
+    "alt": "Galets empilés marqués stress, tâches inutiles, décisions et urgences, carnet de plan d'action et stylo",
+    "caption": "Une pile de pierres pour nommer, un par un, les poids qui s'accumulent sur vous.",
+    "description": "Tout semble urgent, et vous portez seul chaque arbitrage ? À droite, des galets empilés portent les mots « Stress », « Tâches inutiles », « Décisions constantes » et « Urgent partout ». Devant eux reposent un carnet intitulé « Plan d'action » et un stylo. Un grand A orange et un feuillage complètent la scène. Prenons l'exemple d'un responsable de société de restauration collective. Absences, changements d'effectifs et appels des sites tombent avant même le premier café. Avec le coaching individuel, vous posez ces sujets à plat et distinguez ceux qu'il faut garder. On regarde aussi où l'IA peut préparer un message ou un récapitulatif. Écrivez-nous pour en discuter. La Journée IA concerne plutôt le travail de toute l'entreprise.",
+    "aiSummary": "Nommer ce qui pèse permet de choisir quoi traiter d'abord. Le coaching individuel d'Axion-IA accompagne ce tri, avec l'IA quand elle est utile.",
+    "metaTitle": "Charge mentale du dirigeant : remettre de l'ordre",
+    "metaDescription": "Des galets nommés stress, urgences et décisions, près d'un carnet : un support visuel. Parlons de ce qui encombre la tête d'un responsable débordé.",
+    "ogTitle": "Quel galet retirer en premier ?",
+    "ogDescription": "Une pile de pierres étiquetées et un carnet : parlons de la pression qui repose sur vous.",
+    "embedTitle": "La pile de galets du stress",
+    "keywordsPrimary": "charge mentale du dirigeant",
+    "keywordsSecondary": [
+      "trier les urgences",
+      "restauration collective",
+      "plan d'action personnel"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Un coaching sur l'IA peut-il traiter le stress ?",
+        "reponse": "Il porte sur l'organisation du travail, pas sur la santé. En cas de mal-être, adressez-vous à un professionnel de santé."
+      },
+      {
+        "question": "Faut-il avoir déjà un plan écrit ?",
+        "reponse": "Non. Venez avec le récit d'une semaine chargée ; on en tirera ensemble la matière à ordonner."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "imprévus et arbitrages qui s'empilent sur les épaules du responsable",
+      "secteur": "restauration collective",
+      "processus": [
+        "planning"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

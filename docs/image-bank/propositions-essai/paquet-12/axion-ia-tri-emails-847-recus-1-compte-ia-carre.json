@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-tri-emails-847-recus-1-compte-ia-carre",
+  "lot": "paquet-12",
+  "module": "un-a-un",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Retrouver la demande qui compte dans une boîte mail pleine",
+    "alt": "Bras sortant d'une mer d'enveloppes blanches et brandissant une enveloppe orange, texte en bas à droite",
+    "caption": "Une image forte pour parler d'une boîte mail où tout arrive en même temps et où l'important se noie.",
+    "description": "Dans votre entreprise du bâtiment, un devis à renvoyer se perd-il parmi les messages du jour ? L'image est une mer d'enveloppes blanches, serrées jusqu'aux bords du cadre. Du milieu sort un bras en manche de veste, dont la main brandit une seule enveloppe orange. En bas à droite, deux lignes de texte avec des chiffres évoquent le nombre de messages. Prenons l'exemple d'un artisan qui reçoit au même endroit demandes de devis, factures de fournisseurs et messages de chantier. Pendant un coaching individuel, nous regardons votre boîte mail ensemble. L'IA vous aide à repérer ce qui attend une réponse et prépare un brouillon, que vous relisez. Écrivez-nous.",
+    "aiSummary": "Un artisan retrouve les messages qui comptent grâce au coaching individuel d'Axion-IA. L'IA repère ce qui attend une réponse, puis prépare un brouillon à relire.",
+    "metaTitle": "Coaching : une boîte mail plus facile à trier",
+    "metaDescription": "Un bras jaillit d'une mer d'enveloppes et brandit une enveloppe orange. Un coaching individuel pour repérer, dans votre boîte mail, ce qui attend une réponse.",
+    "ogTitle": "Où est le message important du jour ?",
+    "ogDescription": "Une mer d'enveloppes et une seule enveloppe orange pour parler d'une boîte mail qui déborde.",
+    "embedTitle": "Une enveloppe orange dans une mer d'enveloppes",
+    "keywordsPrimary": "coaching IA boîte mail",
+    "keywordsSecondary": [
+      "artisan du bâtiment",
+      "demandes de devis",
+      "messages de chantier"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Le coaching convient-il si j'ai très peu de temps ?",
+        "reponse": "Oui. On travaille sur votre vraie boîte mail, par petites séances adaptées à votre agenda de chantier."
+      },
+      {
+        "question": "L'IA lit-elle tous mes messages ?",
+        "reponse": "Seulement ceux que vous décidez de lui montrer. Nous fixons ensemble ce qui reste hors de l'outil."
+      },
+      {
+        "question": "Qui répond aux clients ?",
+        "reponse": "Vous. L'outil prépare un brouillon pour les messages qui attendent une réponse, et vous le corrigez avant l'envoi."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "devis à renvoyer perdu parmi les messages du jour",
+      "secteur": "BTP",
+      "processus": [
+        "suivi-commercial"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

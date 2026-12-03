@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-formation-ia-vous-gagnez-concretement-5-benefices-banniere",
+  "lot": "paquet-05",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "VOUS GAGNEZ. CONCRÈTEMENT. Gagnez du temps. Prenez de meilleures décisions. Dépassez vos concurrents. Développez vos compétences. Boostez votre performance. Comprendre. Former. Transformer.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "L'image promet gains, avance sur les concurrents et résultats durables : non repris.",
+    "Coquille visible dans la colonne centrale (« gardez » suivi d'un caractère parasite) : image à corriger."
+  ],
+  "fiche": {
+    "title": "Chez le paysagiste : quelles compétences développer ?",
+    "alt": "Bannière crème avec cinq colonnes : horloge, cible, barres montantes, personne étoilée et signe euro",
+    "caption": "Chaque pictogramme peut devenir une question à poser à vos chefs d'équipe.",
+    "description": "Après les chantiers de jardin, vous restez au bureau pour chiffrer le suivant ? La bannière aligne le logo, un grand titre noir et orange et des colonnes. On y voit une horloge, une cible, un graphique montant, un personnage avec une étoile et un signe euro. Les intitulés parlent de temps, de décisions, de concurrence, de compétences et de performance. Pour un paysagiste, le temps se joue entre les visites, les métrés et les propositions à rédiger. La formation aide à écrire un devis détaillé à partir de vos notes de visite. Vous gardez la main sur les prix et les choix de plantes. Envoyez-nous un mot sur votre façon de chiffrer. Notre Journée IA est une autre façon de démarrer.",
+    "aiSummary": "Axion-IA forme les paysagistes à préparer leurs propositions à partir des notes de visite. Le dirigeant garde la main sur ses choix.",
+    "metaTitle": "Paysagiste : se former à l'IA pour ses propositions",
+    "metaDescription": "Horloge, cible, barres et signe euro sur fond crème. Une bannière pour réfléchir aux compétences utiles à une entreprise de paysage. Écrivez-nous.",
+    "ogTitle": "Du carnet de visite au devis du jardin",
+    "ogDescription": "Des pictogrammes sobres pour passer en revue ce que votre équipe aimerait apprendre.",
+    "embedTitle": "Les colonnes à pictogrammes orange",
+    "keywordsPrimary": "formation IA paysagiste",
+    "keywordsSecondary": [
+      "devis d'aménagement de jardin",
+      "notes de visite",
+      "entreprise de paysage"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on dicter ses notes depuis le jardin ?",
+        "reponse": "C'est une piste à tester en formation, avec les appareils que vous avez déjà."
+      },
+      {
+        "question": "La formation fixe-t-elle nos tarifs ?",
+        "reponse": "Non. Vos prix restent les vôtres ; on travaille la présentation et la clarté des propositions."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "chiffrage fait le soir après le jardin",
+      "secteur": "agriculture",
+      "processus": [
+        "devis-relances"
+      ],
+      "offre": "formations"
+    }
+  }
+}

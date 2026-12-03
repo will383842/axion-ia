@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-hero-ville-amiens-consultant-ia-formation-pme",
+  "lot": "paquet-05",
+  "module": "ville",
+  "villeSlug": "amiens",
+  "texteImage": "AMIENS. Gagnez du temps, automatisez votre entreprise. Gagnez du temps. Automatisez votre entreprise. Réduisez vos coûts. Augmentez vos résultats. Une entreprise plus performante. Moins de tâches répétitives. Plus de productivité. Plus de croissance. TPE PME ETI. Concentrez-vous sur l'essentiel, on s'occupe du reste.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "L'image promet gain de temps, baisse des coûts et hausse des résultats, et dit « on s'occupe du reste » : non repris.",
+    "Petit édifice au-dessus du nom : identité du monument non vérifiable ; le contour découpé ne correspond pas à une frontière contrôlée."
+  ],
+  "fiche": {
+    "title": "Couvreurs à Amiens : les devis après le toit",
+    "alt": "Infographie « Amiens » avec cathédrale, canal au soleil couchant, logo Axion-IA et quatre pictogrammes orange",
+    "caption": "Un visuel amiénois à envoyer à votre associé pour fixer un moment de réflexion.",
+    "description": "Couvreur à Amiens, rédigez-vous vos devis une fois l'échelle rangée ? L'image réunit une grande cathédrale, des maisons de brique, un pont et un canal au couchant. Le nom de la ville domine. Au centre, un dessin des quais entoure le logo et les lettres « TPE, PME, ETI ». Autour : une horloge, un robot près d'un engrenage, des barres avec un signe euro et une cible. Dans le bâtiment, les photos de toiture, les mesures et les relances restent souvent sur le téléphone. La Journée IA a lieu dans vos locaux : état des lieux, puis exercices sur vos propres dossiers. Écrivez-nous pour la préparer.",
+    "aiSummary": "À Amiens, la Journée IA d'Axion-IA permet à une entreprise de couverture d'examiner ses devis et relances. L'équipe s'exerce sur ses dossiers.",
+    "metaTitle": "IA à Amiens pour les artisans couvreurs",
+    "metaDescription": "Cathédrale, canal et pictogrammes orange. Une image d'Amiens pour les artisans du toit qui veulent traiter autrement devis et relances. Écrivez-nous.",
+    "ogTitle": "Amiens : et vos devis de toiture ?",
+    "ogDescription": "Quais au couchant et cathédrale encadrent une question de bureau bien terre à terre.",
+    "embedTitle": "Amiens, sa cathédrale et le canal",
+    "keywordsPrimary": "Journée IA Amiens",
+    "keywordsSecondary": [
+      "couvreur à Amiens",
+      "devis de toiture",
+      "artisans du bâtiment"
+    ],
+    "faq": [
+      {
+        "question": "Pouvez-vous intervenir dans notre dépôt près d'Amiens ?",
+        "reponse": "La Journée IA se tient dans vos locaux. Indiquez-nous l'adresse et le nombre de personnes concernées."
+      },
+      {
+        "question": "Les photos de chantier peuvent-elles servir d'exemple ?",
+        "reponse": "Oui, avec des vues sans personne reconnaissable ni adresse visible."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/hauts-de-france/amiens"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "devis de toiture écrits en fin de journée",
+      "secteur": "BTP",
+      "processus": [
+        "devis-relances"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

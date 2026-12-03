@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-optimisation-vente-viande-boucherie-flux-ia-carre",
+  "lot": "paquet-09",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Boucherie : ajuster la commande à ce qui se vend",
+    "alt": "Schéma vertical en cinq étapes, de la vente en caisse à la commande au fournisseur, puis deux encadrés avant et après",
+    "caption": "Un schéma à montrer à votre équipe pour parler de commandes de viande plus proches des ventes.",
+    "description": "Votre vitrine est-elle pleine le soir et vide le samedi matin ? Ce schéma descend en cinq étapes. On part des ventes de viande scannées en caisse, coupe par coupe. Une analyse repère un surplus ou un manque. Une alerte propose une promotion, puis une commande à l'abattoir est préparée et un SMS du fournisseur confirme. Deux encadrés comparent l'avant et l'après. Prenons l'exemple d'une boucherie. Commander à l'œil fait perdre de la marchandise ou des clients. La Journée IA, dans vos locaux, regarde vos ventes réelles. L'IA propose, vous décidez de ce que vous commandez. Parlons-en : écrivez-nous.",
+    "aiSummary": "Pour une boucherie, la Journée IA d'Axion-IA regarde les ventes réelles. L'IA propose les commandes, le boucher décide.",
+    "metaTitle": "Journée IA pour boucheries et commerces de bouche",
+    "metaDescription": "De la caisse au fournisseur, cinq étapes. Un schéma de boucherie pour parler de commandes de viande mieux calées sur vos ventes de la semaine.",
+    "ogTitle": "Boucherie : commander au plus juste",
+    "ogDescription": "Cinq étapes, de la caisse au fournisseur, pour parler de vitrine pleine et de stock sous contrôle.",
+    "embedTitle": "Schéma de commande d'une boucherie",
+    "keywordsPrimary": "IA boucherie commandes",
+    "keywordsSecondary": [
+      "commerce de bouche",
+      "ventes en caisse",
+      "commande à l'abattoir"
+    ],
+    "faq": [
+      {
+        "question": "Une petite boucherie a-t-elle assez de ventes pour cela ?",
+        "reponse": "Oui. Vos tickets de caisse de quelques semaines suffisent pour voir ce qui part vite ou reste en vitrine."
+      },
+      {
+        "question": "Qui passe la commande à l'abattoir ?",
+        "reponse": "Vous. L'outil prépare une proposition ; le boucher la corrige puis la valide."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "vitrine pleine le soir, vide le samedi matin",
+      "secteur": "commerce",
+      "processus": [
+        "achats-stocks"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

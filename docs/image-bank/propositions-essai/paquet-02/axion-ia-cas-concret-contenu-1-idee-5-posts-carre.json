@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-cas-concret-contenu-1-idee-5-posts-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Ostéopathe : une idée dictée, plusieurs publications",
+    "alt": "Micro et ondes sonores, flèche de rédaction par l'IA, puis cinq cartes aux logos de réseaux sociaux",
+    "caption": "Pour comparer des tons d'écriture et choisir celui qui vous ressemble avant de publier quoi que ce soit.",
+    "description": "Vous voudriez parler de votre métier en ligne, mais la page blanche gagne entre les consultations ? Le visuel part d'une idée dictée au micro. Une flèche indique que l'IA rédige. Elle débouche sur des cartes aux logos de réseaux sociaux, chacune avec un ton : récit, chiffres, question, conseil, formule courte. Un bandeau invite à choisir, copier puis publier. Un ostéopathe peut dicter un conseil de posture qu'il répète souvent en consultation. La formation apprend à obtenir un brouillon, à vérifier chaque affirmation et à respecter les règles de sa profession. Intéressé ? Laissez-nous un message avec vos questions.",
+    "aiSummary": "La formation montre comment passer d'une idée dictée à des brouillons de publication. Le praticien vérifie les faits avant diffusion.",
+    "metaTitle": "Praticiens : écrire pour les réseaux en dictant",
+    "metaDescription": "Un micro, une flèche et cinq cartes de réseaux sociaux aux tons différents. Une façon d'aborder la communication d'un ostéopathe avec prudence.",
+    "ogTitle": "Dicter un conseil, puis choisir son ton",
+    "ogDescription": "Récit, question, formule courte : le schéma montre plusieurs manières de dire la même idée.",
+    "embedTitle": "De la voix aux publications",
+    "keywordsPrimary": "communication d'un ostéopathe",
+    "keywordsSecondary": [
+      "publications santé",
+      "dicter ses idées",
+      "formation à la rédaction"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Un professionnel de santé peut-il publier librement ?",
+        "reponse": "Non, des règles encadrent l'information et la publicité. Vérifiez celles qui s'appliquent à vous avant de mettre un texte en ligne."
+      },
+      {
+        "question": "Les textes proposés sonneront-ils comme moi ?",
+        "reponse": "Pas du premier coup. On apprend à donner des exemples, à retirer les tournures étrangères et à réécrire ce qui sonne faux."
+      },
+      {
+        "question": "Faut-il être présent sur tous les réseaux du visuel ?",
+        "reponse": "Non. Mieux vaut choisir celui où vos patients vous cherchent et que vous pouvez tenir sans pression."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "page blanche entre deux consultations",
+      "secteur": "santé libérale (ostéopathie)",
+      "processus": [
+        "communication"
+      ],
+      "offre": "formations"
+    }
+  }
+}

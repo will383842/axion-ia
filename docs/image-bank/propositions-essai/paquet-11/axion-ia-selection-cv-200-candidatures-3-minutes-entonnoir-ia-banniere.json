@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-selection-cv-200-candidatures-3-minutes-entonnoir-ia-banniere",
+  "lot": "paquet-11",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Lire des candidatures sans y passer vos soirées",
+    "alt": "Pile de CV à gauche, grand entonnoir orange au centre, cartes de profils étoilées à droite, sous le logo",
+    "caption": "Une pile de CV, un entonnoir et des profils étoilés : de quoi réfléchir à votre façon de lire les candidatures.",
+    "description": "Votre service d'aide à domicile reçoit-il plus de candidatures que vous n'avez le temps d'en lire ? Le visuel montre un énorme tas de CV, avec leurs photos et leurs lignes de texte. Au centre, un grand entonnoir orange, orné d'un petit emblème, semble les aspirer. À droite, des cartes de profils portent chacune une photo ronde et une étoile dorée. Une flèche orange et une horloge soulignent le passage du temps. En formation, votre équipe apprend à demander à l'IA un résumé des CV selon vos critères. Elle vérifie chaque proposition, lit les dossiers écartés et décide seule. Écrivez-nous pour en discuter. Une petite structure peut aussi débuter par la Journée IA.",
+    "aiSummary": "Vos équipes apprennent en formation à se faire aider par l'IA pour lire des candidatures. Elles gardent la décision et revoient les dossiers écartés.",
+    "metaTitle": "Candidatures : se former à les lire avec l'IA",
+    "metaDescription": "Un tas de CV, un entonnoir orange et des cartes de profils étoilées. Une formation pour lire vos candidatures avec l'IA, sans lui confier la décision.",
+    "ogTitle": "Trop de CV pour trop peu de temps ?",
+    "ogDescription": "Un entonnoir géant face à une montagne de candidatures pour réfléchir à votre façon de recruter.",
+    "embedTitle": "Pile de CV et entonnoir orange",
+    "keywordsPrimary": "lire des CV avec l'IA",
+    "keywordsSecondary": [
+      "aide à domicile",
+      "tri des candidatures",
+      "recrutement en petite équipe"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "L'IA décide-t-elle qui je convoque ?",
+        "reponse": "Non. Elle résume des CV selon vos critères. Vous lisez les dossiers et vous choisissez les personnes à rencontrer."
+      },
+      {
+        "question": "Comment éviter d'écarter un bon candidat ?",
+        "reponse": "On apprend à choisir des critères clairs et justes, et à relire un échantillon des dossiers mis de côté."
+      },
+      {
+        "question": "Peut-on travailler sur nos vraies candidatures ?",
+        "reponse": "Oui, avec leur anonymat protégé. La formation respecte les règles de protection des données des candidats."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "candidatures plus nombreuses que le temps pour les lire",
+      "secteur": "services à la personne",
+      "processus": [
+        "recrutement"
+      ],
+      "offre": "formations"
+    }
+  }
+}

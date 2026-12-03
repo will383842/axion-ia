@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-formation-acculturation-ia-tpe-pme-eti-2026-photo-banniere",
+  "lot": "paquet-04",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Image : « Réservez votre diagnostic », « résultats concrets et mesurables », année affichée : non repris.",
+    "Écran : « Déployer » (jargon) ; ne pas lire l'animatrice comme collaboratrice."
+  ],
+  "fiche": {
+    "title": "Acculturation à l'IA : par où commencer à plusieurs ?",
+    "alt": "Femme présentant cinq étapes sur un écran à quatre collègues autour d'une table de réunion",
+    "caption": "Une réunion d'équipe devant un écran d'étapes, à rapprocher de vos agences qui avancent en ordre dispersé.",
+    "description": "Chaque agence essaie ses propres outils, et le siège ne sait plus qui fait quoi ? Sur la photo, une femme debout montre un grand écran à quatre personnes assises. On y lit des étapes : comprendre, identifier, former, mettre en place, puis mesurer. La bannière demande par où commencer dans une TPE, une PME ou une ETI. Prenons un distributeur de matériaux de taille intermédiaire. Les vendeurs, les magasiniers et les services du siège n'ont ni le même niveau ni les mêmes craintes. Des formations par métier donnent un langage commun et des règles de prudence partagées. On peut commencer par un groupe, recueillir ses remarques, puis élargir. Écrivez-nous pour décrire vos agences et les essais déjà menés.",
+    "aiSummary": "Les formations Axion-IA aident les équipes d'une entreprise multisite à partager les mêmes repères sur l'IA. On commence par un groupe, puis on élargit.",
+    "metaTitle": "Acculturation IA multi-agences",
+    "metaDescription": "Une animatrice présente des étapes à une table de collègues. Pour une ETI de distribution, des formations donnent à chaque agence les mêmes repères.",
+    "ogTitle": "Même langage dans toutes les agences",
+    "ogDescription": "Des étapes à l'écran et une équipe attentive : un support pour lancer le sujet chez vous.",
+    "embedTitle": "La réunion devant l'écran",
+    "keywordsPrimary": "acculturation IA ETI",
+    "keywordsSecondary": [
+      "distribution de matériaux",
+      "formation par métier",
+      "règles communes"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il former tout le monde en même temps ?",
+        "reponse": "Pas nécessairement. Un premier groupe volontaire permet d'ajuster le contenu avant de l'ouvrir aux autres services."
+      },
+      {
+        "question": "La personne qui présente est-elle une formatrice d'Axion-IA ?",
+        "reponse": "Non, aucune personne de l'entreprise n'y figure. La scène représente simplement un temps d'échange autour d'un écran."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "agences équipées chacune à leur façon",
+      "secteur": "distribution de matériaux",
+      "processus": [
+        "qualite",
+        "pilotage-chiffres"
+      ],
+      "offre": "formations"
+    }
+  }
+}

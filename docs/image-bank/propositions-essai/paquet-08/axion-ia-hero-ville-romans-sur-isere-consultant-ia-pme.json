@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-hero-ville-romans-sur-isere-consultant-ia-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "romans-sur-isere",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "À Romans-sur-Isère, des devis moins lourds le soir",
+    "alt": "Place pavée de Romans-sur-Isère au soleil couchant, clocher, grand cercle avec logo Axion-IA et pastilles",
+    "caption": "Un visuel à partager avec un artisan romanais pour parler de ses devis du soir.",
+    "description": "Artisan à Romans-sur-Isère, vos devis attendent-ils la fermeture de l'atelier ? Cette image carrée montre une place pavée au soleil couchant, avec un clocher de pierre et des façades claires. Au centre d'un grand cercle, le logo Axion-IA surmonte un croquis de pont et de bord d'eau. Autour, des pastilles : une horloge, une courbe montante près d'une pièce, une cible cochée, et un encart en bas. Prenons l'exemple d'un artisan seul. Il rédige devis et relances en fin de journée, déjà fatigué. Pour y passer moins de soirées, on part de vos vrais devis. L'IA prépare un brouillon ; vous relisez et vous envoyez. Parlons-en : écrivez-nous. Pour commencer, la Journée IA se déroule dans vos locaux.",
+    "aiSummary": "À Romans-sur-Isère, la Journée IA d'Axion-IA aide un artisan à passer moins de soirées sur ses devis. L'IA propose un brouillon, vous relisez.",
+    "metaTitle": "Journée IA à Romans-sur-Isère pour artisans",
+    "metaDescription": "Une place pavée, un clocher, un cercle orné du logo. Le décor de Romans-sur-Isère pour parler de devis plus légers grâce à la Journée IA, chez vous.",
+    "ogTitle": "Artisans romanais, vos devis du soir",
+    "ogDescription": "Clocher, place au soleil couchant et pastilles pour ouvrir la discussion sur vos devis.",
+    "embedTitle": "Romans-sur-Isère et pastilles",
+    "keywordsPrimary": "Journée IA Romans-sur-Isère",
+    "keywordsSecondary": [
+      "artisan à Romans-sur-Isère",
+      "devis et relances",
+      "petite entreprise"
+    ],
+    "faq": [
+      {
+        "question": "Un artisan seul peut-il suivre cette journée ?",
+        "reponse": "Oui. Elle se tient chez vous, sur vos vrais devis. Rien de technique à préparer avant."
+      },
+      {
+        "question": "Qui envoie le devis une fois préparé ?",
+        "reponse": "Vous. L'outil propose un brouillon à partir de vos anciens devis. Vous relisez, corrigez, puis vous envoyez."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "devis rédigés tard, après la journée d'atelier",
+      "secteur": "artisan",
+      "processus": [
+        "devis-relances"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

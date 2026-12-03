@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-architecture-groupe-international-consolidation-financiere-rh-banniere",
+  "lot": "L3",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Filiales à l'étranger : relier finances et personnel",
+    "alt": "Schéma dense avec un hexagone « Cerveau IA groupe » relié par des flèches à des blocs finances, stocks et personnel",
+    "caption": "Une trame de discussion pour une direction qui veut voir quelles informations circulent entre ses entités.",
+    "description": "Vos filiales vous envoient leurs fichiers chacune à sa façon, et la vue d'ensemble se fait attendre ? Ce schéma place au centre un hexagone titré « Cerveau IA groupe ». Autour, des blocs traitent de la consolidation financière, de l'approvisionnement, des règles à respecter et des ressources humaines. Des encadrés par pays, dont Singapour et le Brésil, et une légende des flèches complètent l'ensemble. Prenons l'exemple d'un groupe agroalimentaire implanté dans plusieurs pays. La paie, les stocks et la comptabilité suivent des calendriers différents selon les sites. Une mise en place sur mesure commence par dessiner ces trajets, avec les personnes qui les connaissent. On choisit ensuite un premier flux à fiabiliser, sous le contrôle des équipes concernées. Parlons-en : écrivez-nous.",
+    "aiSummary": "Le schéma relie les filiales d'un groupe autour d'un centre commun. Axion-IA peut étudier sur mesure un premier échange d'informations entre vos entités.",
+    "metaTitle": "Groupe à plusieurs pays : une vue d'ensemble",
+    "metaDescription": "Hexagone central, flèches et encadrés par pays. Un schéma pour réfléchir aux informations que vos filiales échangent entre finances et personnel.",
+    "ogTitle": "Qui envoie quoi, de quel pays ?",
+    "ogDescription": "Un plan chargé de flèches pour mettre à plat les échanges entre le siège et ses entités.",
+    "embedTitle": "Le schéma du centre commun d'un groupe",
+    "keywordsPrimary": "consolidation entre filiales",
+    "keywordsSecondary": [
+      "groupe agroalimentaire",
+      "paie multi-pays",
+      "vue d'ensemble pour la direction"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Ce schéma décrit-il un système prêt à l'emploi ?",
+        "reponse": "Non. Lisez-le comme une illustration d'idées. Le contenu d'une mise en place dépend de vos entités et de vos outils."
+      },
+      {
+        "question": "Les obligations de chaque pays sont-elles prises en charge ?",
+        "reponse": "Elles restent suivies par vos spécialistes. Un outil peut aider à rassembler des informations, il ne remplace pas leur avis."
+      },
+      {
+        "question": "Peut-on commencer par une seule filiale ?",
+        "reponse": "Oui, un périmètre réduit permet d'essayer avec une équipe précise avant de décider d'élargir."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "fichiers de filiales difficiles à réunir au siège",
+      "secteur": "agroalimentaire",
+      "processus": [
+        "pilotage-chiffres",
+        "paperasse-facturation"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

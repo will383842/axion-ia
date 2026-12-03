@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-devis-envoye-28-secondes-avant-raccrochage-client-affiche",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Après l'appel, un devis qui ne s'oublie pas",
+    "alt": "Mains d'un homme en veste sur un clavier ; en dessous, un écran indique que le devis est envoyé",
+    "caption": "Une affiche verticale pour réfléchir à ce qui se passe quand le téléphone se tait.",
+    "description": "Le client raccroche, un autre appelle : la première demande est-elle déjà noyée ? En haut de l'affiche, un homme en veste sombre tape sur un ordinateur, une montre au poignet. En bas, un autre écran confirme l'envoi d'un devis, sur un paysage au soleil couchant. Une phrase évoque un envoi avant la fin de l'appel. Prenons l'exemple d'un paysagiste joint entre deux jardins. Il retient la haie à tailler, puis perd l'adresse ou la date souhaitée. La Journée IA permet de regarder comment ces appels sont notés aujourd'hui. Une aide sur mesure pourrait ensuite transformer vos notes en brouillon. Vous relisez avant tout envoi, sans vous presser au bout du fil. Contactez-nous.",
+    "aiSummary": "Noter la demande dès l'appel évite de la perdre. Axion-IA regarde vos habitudes pendant la Journée IA, puis peut adapter une aide au devis.",
+    "metaTitle": "Du coup de fil au devis, sans perdre la demande",
+    "metaDescription": "Des mains sur un clavier et un écran annonçant l'envoi d'un devis. Parlons des demandes prises au téléphone par un paysagiste très sollicité.",
+    "ogTitle": "Que reste-t-il de l'appel une heure après ?",
+    "ogDescription": "Clavier, montre et écran de confirmation : une affiche pour parler des devis demandés par téléphone.",
+    "embedTitle": "Le devis après le coup de fil",
+    "keywordsPrimary": "demande de devis par téléphone",
+    "keywordsSecondary": [
+      "paysagiste et devis",
+      "notes d'appel",
+      "brouillon à relire"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il envoyer le chiffrage pendant la conversation ?",
+        "reponse": "Ce n'est pas un but en soi. Mieux vaut confirmer les points flous, puis expédier un document relu."
+      },
+      {
+        "question": "Mes notes sont gribouillées, est-ce exploitable ?",
+        "reponse": "On peut essayer avec quelques exemples réels. Une courte note dictée après l'appel donne souvent une base plus nette."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "demande reçue au téléphone puis oubliée avant d'être écrite",
+      "secteur": "paysage",
+      "processus": [
+        "devis-relances",
+        "relation-client"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-cas-concret-soirees-admin-devis-factures-automatiques-pme-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Peintres en bâtiment : finir la paperasse plus tôt",
+    "alt": "Deux agendas du matin au soir : tâches qui débordent à gauche, trois tâches cochées à droite",
+    "caption": "Un avant et après pour parler, en famille ou avec un associé, des papiers qui mordent sur la soirée.",
+    "description": "Après les chantiers, vous vous remettez aux devis à la table de la cuisine ? Deux frises horaires se font face. Dans « Avant », les devis, les factures, les e-mails et l'administratif s'empilent jusque tard. Dans « Après », trois étiquettes cochées laissent la fin de journée libre, marquée d'une horloge. Pour un peintre à son compte, les métrés notés sur un carnet attendent souvent d'être mis au propre. La Journée IA part de vos modèles de devis, dans vos locaux. Vous essayez de dicter un descriptif, de préparer un courriel et de ranger vos pièces. Rien de technique à préparer. Écrivez-nous pour poser vos questions.",
+    "aiSummary": "La Journée IA fait essayer à un peintre la dictée de devis et le rangement des pièces. Le but : alléger ses soirées.",
+    "metaTitle": "Artisan peintre : alléger les soirées de bureau",
+    "metaDescription": "Deux frises horaires : l'une chargée jusqu'au soir, l'autre plus dégagée. Pour un peintre en bâtiment qui veut revoir ses devis et ses factures.",
+    "ogTitle": "À quelle heure posez-vous vraiment le crayon ?",
+    "ogDescription": "Un agenda plein face à un agenda aéré. De quoi réfléchir à la place des devis dans vos journées.",
+    "embedTitle": "Deux journées côte à côte",
+    "keywordsPrimary": "paperasse du peintre en bâtiment",
+    "keywordsSecondary": [
+      "devis le soir",
+      "métrés sur carnet",
+      "artisan à son compte"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "L'IA peut-elle chiffrer mes surfaces à ma place ?",
+        "reponse": "Elle peut vous aider à mettre vos notes en forme. Vérifiez toujours les métrés, les quantités et vos tarifs avant d'envoyer un devis."
+      },
+      {
+        "question": "Je fais tout depuis mon téléphone : la journée a-t-elle un intérêt ?",
+        "reponse": "Montrez-nous votre façon de faire. La journée permet de voir ce qui est praticable sur votre appareil."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "devis refaits le soir après les chantiers",
+      "secteur": "bâtiment peinture",
+      "processus": [
+        "paperasse-facturation",
+        "devis-relances"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "slug": "axion-ia-formation-ia-intelligence-collective-equipe-innovation-carre",
+  "lot": "paquet-05",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "FORMATION AXION-IA. Des bénéfices concrets, dès le premier jour. Ce que vous gagnez dès aujourd'hui. Gain de temps immédiat. Plus de clarté. Meilleure productivité. Réduction des coûts. Résultats concrets. L'IA au service dè vos résultats. Objectifs, Actions IA, Résultats. Formez-vous aujourd'hui, transformez vos résultats dès demain.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "L'image promet gain de temps immédiat, plusieurs heures, baisse des coûts et effet dès le premier jour : non repris, image à retirer ou refaire.",
+    "Faute sur le tableau de l'image (« dè » au lieu de « de »).",
+    "Personnes montrées en formation : ne pas les présenter comme l'équipe d'Axion-IA ni comme des clients."
+  ],
+  "fiche": {
+    "title": "Réunion de travail : apprendre l'IA à plusieurs",
+    "alt": "Un homme présente un tableau à trois personnes assises ; à droite, une liste de rubriques avec icônes orange",
+    "caption": "À montrer à vos associés avant de réfléchir à une séance de travail commune sur l'IA.",
+    "description": "Dans votre agence d'architecture, les comptes rendus de chantier mangent-ils les fins de journée ? On voit un homme debout, feutre en main, devant un tableau sur pied. Le tableau relie des objectifs, des actions avec l'IA et des résultats. Des personnes assises l'écoutent, avec carnets, ordinateur et tasse. La colonne de droite énumère des thèmes : temps, clarté, productivité, coûts. Chez des architectes, chacun rédige à sa manière les notices, les courriers et les suivis. Apprendre ensemble aide à se mettre d'accord sur ce qu'on confie à l'outil et ce qu'on relit. Une formation Axion-IA part de vos dossiers. Prenons contact pour préparer le contenu avec vous. La Journée IA convient aussi pour un premier tour d'horizon.",
+    "aiSummary": "Les formations d'Axion-IA font travailler une équipe d'architectes sur ses propres dossiers. Chacun apprend aussi ce qu'il faut relire.",
+    "metaTitle": "Agence d'architecture : se former ensemble à l'IA",
+    "metaDescription": "Tableau sur pied, carnets et rubriques à droite. Une scène pour aider une agence d'architecture à préparer une formation commune. Contactez-nous.",
+    "ogTitle": "Et si toute l'agence apprenait en même temps ?",
+    "ogDescription": "Autour d'un tableau, on décide ensemble de ce que l'outil prépare et de ce qui reste à la main.",
+    "embedTitle": "La séance autour du tableau sur pied",
+    "keywordsPrimary": "formation IA agence d'architecture",
+    "keywordsSecondary": [
+      "comptes rendus de chantier",
+      "apprentissage en équipe",
+      "notices et courriers"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il réunir tous les collaborateurs le même jour ?",
+        "reponse": "Pas obligatoirement. On adapte les groupes à vos échéances de permis et de chantiers."
+      },
+      {
+        "question": "La formation sert-elle aussi aux personnes de l'administratif ?",
+        "reponse": "Oui. Les courriers, les relances et le classement offrent de bons exercices pour elles."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "comptes rendus écrits chacun à sa façon",
+      "secteur": "BTP",
+      "processus": [
+        "production-chantier",
+        "qualite"
+      ],
+      "offre": "formations"
+    }
+  }
+}

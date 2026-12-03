@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-citation-investir-connaissance-liberte-demain-editorial",
+  "lot": "paquet-03",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Apprendre à plusieurs pour ne plus dépendre d'un seul",
+    "alt": "Citation en capitales sur la connaissance et la liberté, avec le logo Axion-IA.com à gauche",
+    "caption": "De quoi illustrer une annonce interne sur le temps réservé à l'apprentissage.",
+    "description": "Quand votre responsable de bureau s'absente, tout se bloque-t-il ? Sur un fond crème, de grandes capitales commencent par « Investir en connaissance aujourd'hui ». La suite, en orange, associe cette démarche à la liberté de demain. Le logo Axion-IA.com occupe la gauche, avec les mots « Comprendre. Former. Transformer. » Prenons l'exemple d'une société d'aide à domicile. Une seule personne sait refaire les tournées et répondre aux familles. Former plusieurs collègues permet de partager ces gestes. Pendant la formation, ils s'exercent à préparer un message ou une consigne avec l'IA. Ils apprennent surtout à contrôler le résultat et à protéger les informations sur les bénéficiaires. Dites-nous qui vous voulez former, par le formulaire de contact. Une première approche existe avec la Journée IA.",
+    "aiSummary": "Partager les connaissances évite qu'une absence bloque le bureau. Axion-IA forme vos salariés à l'IA sur des exemples de leur quotidien.",
+    "metaTitle": "Former ses salariés à l'IA dans l'aide à domicile",
+    "metaDescription": "En grandes capitales noires et orange, une phrase sur la connaissance. Elle accompagne bien un projet de formation pour votre bureau d'aide à domicile.",
+    "ogTitle": "Qui sait faire quand la référente est absente ?",
+    "ogDescription": "Une citation sur la connaissance, pour parler de transmission et de formation dans votre structure.",
+    "embedTitle": "Citation sur la connaissance",
+    "keywordsPrimary": "formation IA aide à domicile",
+    "keywordsSecondary": [
+      "transmettre le savoir-faire",
+      "remplacement au bureau",
+      "messages aux familles"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il envoyer toute l'équipe en même temps ?",
+        "reponse": "Non. On peut former par petits groupes pour que le téléphone et les urgences restent assurés."
+      },
+      {
+        "question": "Peut-on saisir le nom d'une personne aidée dans un assistant ?",
+        "reponse": "Évitez-le tant que les règles ne sont pas posées. La formation apprend à retirer les détails sensibles avant d'écrire."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "savoir-faire du bureau détenu par une seule personne",
+      "secteur": "services à la personne",
+      "processus": [
+        "recrutement",
+        "planning"
+      ],
+      "offre": "formations"
+    }
+  }
+}

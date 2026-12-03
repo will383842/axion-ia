@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-reunion-1-heure-compte-rendu-4-minutes-ia-sablier-banniere",
+  "lot": "paquet-11",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Des comptes rendus de réunion prêts à relire",
+    "alt": "Sablier de cuivre entre un bureau croulant sous les notes à gauche et un coin clair avec plante et carnet à droite",
+    "caption": "Un sablier entre deux ambiances : le bureau couvert de notes, puis le coin de table dégagé.",
+    "description": "Après chaque assemblée de copropriétaires, le compte rendu attend-il trop longtemps sur un coin de bureau ? Au centre, un grand sablier laisse couler du sable orange. En haut, de petits documents flottent encore dans le verre. À gauche, dans la pénombre, un bureau disparaît sous des cahiers, des feuilles froissées et des notes autocollantes. Un classeur porte le mot « Réunions ». À droite, une table claire porte une plante, un carnet et un stylo. Avec une mise en place sur mesure, l'IA prépare un brouillon à partir de l'enregistrement, avec l'accord des participants. Vous le relisez et vous le corrigez avant de l'envoyer. Écrivez-nous pour en parler.",
+    "aiSummary": "Un brouillon de compte rendu préparé à partir de l'enregistrement d'une réunion : voilà ce que met en place Axion-IA. Vous le relisez avant de l'envoyer.",
+    "metaTitle": "Compte rendu de réunion : un brouillon prêt à relire",
+    "metaDescription": "Un sablier entre un bureau couvert de notes et une table dégagée. Une mise en place sur mesure pour obtenir un brouillon de compte rendu à relire.",
+    "ogTitle": "Le compte rendu attend-il sur un coin de bureau ?",
+    "ogDescription": "Un sablier entre un bureau encombré de notes et une table claire pour parler des réunions.",
+    "embedTitle": "Sablier entre bureau encombré et table claire",
+    "keywordsPrimary": "compte rendu de réunion avec l'IA",
+    "keywordsSecondary": [
+      "assemblée de copropriétaires",
+      "enregistrement de réunion",
+      "brouillon à relire"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il l'accord des participants pour enregistrer ?",
+        "reponse": "Oui. On l'explique au début de la réunion, et on respecte les règles de protection des données."
+      },
+      {
+        "question": "Le compte rendu est-il envoyé automatiquement ?",
+        "reponse": "Non. L'IA prépare un brouillon. Vous le relisez, vous le corrigez, puis vous décidez de l'envoyer."
+      },
+      {
+        "question": "Peut-on garder notre propre modèle de compte rendu ?",
+        "reponse": "Oui. On reprend votre présentation habituelle, afin que le brouillon ressemble à vos documents actuels."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "compte rendu d'assemblée qui attend sur un coin de bureau",
+      "secteur": "immobilier",
+      "processus": [
+        "qualite"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

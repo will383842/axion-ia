@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-saint-etienne-consultant-ia-formation-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "saint-etienne",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Saint-Étienne : des commandes d'industrie mieux suivies",
+    "alt": "Chevalement de mine, bâtiments de brique et collines de Saint-Étienne au soleil couchant, triangle de pastilles",
+    "caption": "Un visuel à partager avec votre atelier pour parler des commandes de pièces et des délais.",
+    "description": "Dans votre atelier près de Saint-Étienne, une commande de pièces se perd-elle entre le bureau et la production ? Cette image carrée montre un chevalement de mine et des bâtiments de brique, sous un ciel orangé. Plus loin, des collines couvertes de maisons. À droite, de grandes lettres vertes forment le nom de la ville. Un triangle de pastilles occupe le centre : horloge, courbe montante, cible, et un encart en bas. Le logo Axion-IA y surmonte un croquis du chevalement. Prenons l'exemple d'un atelier d'usinage. Les ordres passent de main en main et chacun recopie. La Journée IA, chez vous, commence par regarder ce trajet ensemble.",
+    "aiSummary": "Près de Saint-Étienne, la Journée IA d'Axion-IA aide un atelier à mieux suivre ses commandes. On commence par regarder le trajet d'un ordre, du bureau à la production.",
+    "metaTitle": "Journée IA près de Saint-Étienne pour ateliers",
+    "metaDescription": "Chevalement, brique et collines au soleil couchant, un triangle de pastilles au centre. Une image de Saint-Étienne pour parler de vos commandes d'atelier.",
+    "ogTitle": "Saint-Étienne : le trajet d'une commande",
+    "ogDescription": "Un chevalement, des collines et des pastilles pour parler de la vie d'un atelier.",
+    "embedTitle": "Saint-Étienne, chevalement et pastilles",
+    "keywordsPrimary": "Journée IA Saint-Étienne",
+    "keywordsSecondary": [
+      "atelier d'usinage",
+      "commandes de pièces",
+      "bureau et production"
+    ],
+    "faq": [
+      {
+        "question": "La Journée IA convient-elle à un atelier ?",
+        "reponse": "Oui. Le matin, on regarde comment circulent vos ordres. L'après-midi, on forme vos équipes sur ces cas."
+      },
+      {
+        "question": "Faut-il arrêter la production ce jour-là ?",
+        "reponse": "Non. Seules les personnes concernées par les commandes se libèrent, dans vos locaux."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/auvergne-rhone-alpes/saint-etienne"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "ordres qui passent de main en main sans suivi clair",
+      "secteur": "industrie",
+      "processus": [
+        "production-chantier",
+        "achats-stocks"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

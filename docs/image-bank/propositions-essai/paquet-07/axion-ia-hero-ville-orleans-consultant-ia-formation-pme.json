@@ -1,0 +1,68 @@
+{
+  "slug": "axion-ia-hero-ville-orleans-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "orleans",
+  "texteImage": "ORLÉANS — Implémentez l'IA dans votre entreprise ; Formation ; 1 TO 1 ; Audit entreprise ; Implémentation ; Automatisation & SaaS web augmenté à l'IA ; Gain de productivité ; Meilleure prise de décision ; Sécurité & conformité ; Innovation durable ; L'IA au service de votre performance ; TPE · PME · ETI ; Axion-IA.com.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « Gain de productivité », « Sécurité & conformité » et du jargon (SaaS, roadmap, implémentation) : rien n'est repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "Orléans : repérer plus tôt les erreurs de saisie en atelier",
+    "alt": "Grand panneau sombre en relief, rivière et cathédrale au soleil couchant, tramway ; pavés à icônes et logo Axion-IA",
+    "caption": "Un visuel orléanais à partager entre responsables de production pour parler de qualité et d'oublis.",
+    "description": "À Orléans, une erreur de saisie découverte après le départ d'une commande vous coûte-t-elle encore du temps ? L'image est un panneau sombre et luisant, posé devant une rivière au coucher du soleil. À droite se dressent une grande cathédrale et un tramway orange. Au centre, un dessin d'un pont et d'églises entoure le logo Axion-IA. Cinq pavés crème l'entourent, plus un bandeau sombre en bas. Prenons l'exemple d'un atelier de pièces industrielles. Une référence mal recopiée se voit à la livraison. L'audit regarde le travail tâche par tâche et repère où ces oublis surviennent. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Orléans, l'audit d'Axion-IA repère où les erreurs de saisie apparaissent dans un atelier. Il oriente les équipes vers les premières vérifications utiles.",
+    "metaTitle": "Audit IA à Orléans pour repérer les erreurs d'atelier",
+    "metaDescription": "Un panneau sombre devant une rivière, une cathédrale et un tramway orange. Un atelier d'Orléans peut y repérer plus tôt les erreurs de saisie.",
+    "ogTitle": "Orléans : l'erreur se voit-elle trop tard ?",
+    "ogDescription": "Rivière, cathédrale et tramway orange : l'invitation d'un atelier à repérer ses oublis plus tôt.",
+    "embedTitle": "Orléans, le panneau sombre au bord de l'eau",
+    "keywordsPrimary": "audit IA atelier Orléans",
+    "keywordsSecondary": [
+      "erreurs de saisie",
+      "atelier de pièces",
+      "contrôle qualité"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/implantations/centre-val-de-loire/orleans"
+    ],
+    "faq": [
+      {
+        "question": "L'audit remet-il en cause notre façon de produire ?",
+        "reponse": "Non. Il observe d'abord comment vos équipes travaillent, sans rien changer sans votre accord."
+      },
+      {
+        "question": "Qui, dans l'atelier, parle à l'auditeur ?",
+        "reponse": "Les personnes que vous désignez : un chef d'équipe, un opérateur et une personne de la saisie."
+      },
+      {
+        "question": "Le rapport dit-il quoi faire en premier ?",
+        "reponse": "Oui. Il liste des pistes et estime ce que chacune peut apporter, pour choisir un premier pas."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "erreurs de saisie découvertes après le départ d'une commande",
+      "secteur": "industrie",
+      "processus": [
+        "qualite"
+      ],
+      "offre": "audit"
+    }
+  }
+}

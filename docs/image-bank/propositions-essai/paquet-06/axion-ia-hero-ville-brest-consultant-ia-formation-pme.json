@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-brest-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "brest",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Réparation navale à Brest : moins d'allers-retours",
+    "alt": "Découpe en forme de carte « Brest » avec navire, pont, tour de pierre, phare rouge et blanc et icônes",
+    "caption": "Un support pour échanger entre quai et bureau sur les informations qui circulent mal.",
+    "description": "Le chef d'équipe redescend du bord parce que le bon plan n'était pas dans le classeur ? La découpe montre un navire gris, un pont à pylônes et un château à tour ronde. Un phare veille sur les rochers. Des pictogrammes y ajoutent un petit robot, une horloge, une cible et des barres. Prenons l'exemple d'un atelier de réparation navale. Entre le bureau et le bord, les consignes changent et les comptes rendus tardent. Un audit suit ce parcours avec vos équipes. Il montre où l'IA peut aider à retrouver ou résumer l'information. Contactez-nous pour fixer le périmètre. Pour une équipe restreinte, la Journée IA offre une entrée plus légère.",
+    "aiSummary": "Pour un atelier naval brestois, Axion-IA audite la circulation des consignes entre bord et bureau. L'IA n'est proposée qu'où elle sert.",
+    "metaTitle": "Chantiers navals à Brest : l'information",
+    "metaDescription": "Phare sur les rochers, navire et tour ronde composent une carte de Brest. De quoi revoir comment les consignes passent du bureau jusqu'au bord.",
+    "ogTitle": "Le bon plan est resté à terre",
+    "ogDescription": "Mer, phare et navire pour une question très concrète d'atelier maritime.",
+    "embedTitle": "La carte découpée de Brest",
+    "keywordsPrimary": "audit IA réparation navale Brest",
+    "keywordsSecondary": [
+      "consignes de bord",
+      "comptes rendus d'intervention",
+      "industrie maritime"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/bretagne/brest"
+    ],
+    "faq": [
+      {
+        "question": "L'audit interrompt-il le travail à bord ?",
+        "reponse": "Les échanges se calent sur vos disponibilités. Quelques personnes décrivent leurs tâches ; le chantier continue."
+      },
+      {
+        "question": "Qu'obtient-on au terme de l'examen ?",
+        "reponse": "Une vue claire des points qui bloquent et des pistes classées, que vous restez libre de suivre."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "plans et consignes introuvables au moment voulu",
+      "secteur": "réparation navale",
+      "processus": [
+        "production-chantier"
+      ],
+      "offre": "audit"
+    }
+  }
+}

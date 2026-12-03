@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-generation-contenu-6-formats-4-minutes-brief-ia-infographie",
+  "lot": "paquet-05",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "Axion-IA .com. INPUT Brief 5 lignes ou note vocale 30 sec. IA Traitement intelligent du brief. 1 Article blog 800 mots. 2 5 variantes post LinkedIn. 3 Thread Twitter/X 8 tweets. 4 Newsletter 400 mots. 5 Script vidéo 60 sec. 6 3 visuels 1080x1080. 45 50 40 45 55 57 sec. Temps total 4 min 12 sec. Un brief. Six formats. Quatre minutes.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "L'image promet des durées de production précises : non reprises, image à retirer ou refaire.",
+    "Logos de tiers (WordPress, LinkedIn, X, YouTube, Canva) et termes anglais : droit d'usage à vérifier."
+  ],
+  "fiche": {
+    "title": "Fleuriste : une idée, plusieurs textes à relire",
+    "alt": "Schéma vertical : une courte note, un rond « IA », puis des colonnes pour article, publications, lettre et visuels",
+    "caption": "Pour montrer qu'une même idée de vitrine peut nourrir plusieurs messages, tous à relire.",
+    "description": "La fête des mères approche et personne n'a le temps d'écrire pour la boutique ? L'infographie descend d'une courte note vers un rond orange marqué « IA ». Des branches mènent à plusieurs colonnes. On y lit un article, des publications, un fil de messages, une lettre. Viennent aussi un texte de vidéo et des visuels. Les logos de plusieurs services en ligne figurent dans les colonnes. Un fleuriste connaît ses bouquets, mais la page blanche l'arrête après la fermeture. Avec une mise en place sur mesure, vous pouvez partir de quelques lignes dictées. L'outil propose des brouillons à votre ton ; vous corrigez et choisissez ce qui paraît. Dites-nous comment vous parlez à vos habitués. Envie de découvrir l'IA d'abord ? La Journée IA est là pour cela.",
+    "aiSummary": "À partir de quelques lignes, une mise en place Axion-IA peut proposer des brouillons à un fleuriste. Rien ne paraît sans sa relecture.",
+    "metaTitle": "Fleuriste : préparer ses messages à partir d'une note",
+    "metaDescription": "Une note, un rond orange et des branches vers plusieurs supports. Un schéma pour les fleuristes qui peinent à écrire après la fermeture. Parlons-en.",
+    "ogTitle": "Une note de vitrine, et après ?",
+    "ogDescription": "Article, lettre, publications : le schéma montre les chemins possibles d'une même idée, à valider par vous.",
+    "embedTitle": "De la note aux différents supports",
+    "keywordsPrimary": "communication fleuriste IA",
+    "keywordsSecondary": [
+      "publications de boutique",
+      "lettre aux habitués",
+      "brouillons à relire"
+    ],
+    "faq": [
+      {
+        "question": "Les textes proposés ressembleront-ils à ma boutique ?",
+        "reponse": "On les règle avec vos propres formulations. Une relecture reste nécessaire avant toute publication."
+      },
+      {
+        "question": "Dois-je être présent sur tous ces réseaux ?",
+        "reponse": "Non. Gardez ceux où vos acheteurs vous suivent déjà ; le reste peut attendre."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "boutique de fleurs sans temps pour écrire",
+      "secteur": "commerce",
+      "processus": [
+        "communication",
+        "trouver-clients"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

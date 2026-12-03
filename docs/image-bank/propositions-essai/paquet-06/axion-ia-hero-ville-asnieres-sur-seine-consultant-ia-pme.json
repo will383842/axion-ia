@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-asnieres-sur-seine-consultant-ia-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "asnieres-sur-seine",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Courtage d'assurance à Asnières : mieux suivre",
+    "alt": "Panneaux « Asnières-sur-Seine » autour d'un pont sur la Seine, d'immeubles blancs et d'un dessin de la ville",
+    "caption": "Un point d'appui pour passer en revue avec vos conseillers les demandes d'assurés restées ouvertes.",
+    "description": "Un assuré vous relance sur son sinistre et personne ne sait qui devait répondre ? La composition réunit une photo de pont sur la Seine et des immeubles aux façades claires. Les panneaux évoquent la formation, l'audit, l'accompagnement individuel et la mise en place d'outils. Prenons l'exemple d'une agence de courtage en assurance. Les courriels, les pièces et les échéances arrivent par plusieurs chemins. Pour mieux suivre chaque dossier jusqu'au bout, Axion-IA propose une mise en place sur mesure. Elle s'appuie sur vos logiciels actuels, avec l'IA pour préparer des résumés que vous vérifiez. Décrivez-nous le trajet d'une demande dans votre agence. Autre porte d'entrée : la Journée IA, avec toute l'agence.",
+    "aiSummary": "Un courtier d'assurance peut confier à l'IA la préparation de résumés de dossiers. La mise en place sur mesure d'Axion-IA part de ses logiciels.",
+    "metaTitle": "Dossiers d'assurés à Asnières-sur-Seine",
+    "metaDescription": "Pont sur la Seine et immeubles clairs illustrent Asnières. Courtiers, voyez comment une aide sur mesure peut ordonner le suivi des demandes d'assurés.",
+    "ogTitle": "Sinistre en cours : qui doit rappeler ?",
+    "ogDescription": "Des panneaux clairs autour de la Seine, pour réfléchir au suivi dans un courtage.",
+    "embedTitle": "Les panneaux d'Asnières",
+    "keywordsPrimary": "suivi dossiers courtage assurance",
+    "keywordsSecondary": [
+      "courtier à Asnières-sur-Seine",
+      "sinistres à relancer",
+      "mise en place IA sur mesure"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "L'outil répond-il seul à un assuré mécontent ?",
+        "reponse": "Non. Il peut préparer un brouillon et rassembler l'historique. Un conseiller relit, ajuste le ton et envoie."
+      },
+      {
+        "question": "Notre logiciel de courtage doit-il être remplacé ?",
+        "reponse": "Pas forcément. La mise en place sur mesure commence par regarder ce que vous utilisez et ce qui manque."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "demandes d'assurés sans responsable identifié",
+      "secteur": "assurance de courtage",
+      "processus": [
+        "suivi-commercial",
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-audit-ia-levier-croissance-mesurable-cartographie-roi-banniere",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Caviste : suivre les stocks avant d'investir",
+    "alt": "Encadré clair « Audit IA » aux coins arrondis, avec titre sur la croissance, liste et pictogramme de courbe bleu",
+    "caption": "Une manière sobre de dire qu'on choisit des repères à suivre avant de s'équiper.",
+    "description": "Une cuvée manque la veille des fêtes pendant que d'autres dorment en réserve : cela vous arrive ? Dans un cadre aux angles doux, un grand titre associe l'IA à une croissance mesurable. On y parle aussi d'un audit sur mesure et de risques à réduire. La colonne voisine passe des activités à observer jusqu'aux gains potentiels à estimer. Un pictogramme bleu montre une courbe fléchée. Prenons l'exemple d'un caviste. Les commandes aux domaines se décident avec la mémoire des ventes et quelques notes. L'audit examine les informations dont vous disposez et ce qu'elles permettent vraiment de suivre. Il peut aussi conclure qu'un tableau mieux tenu suffit pour débuter. Racontez-nous vos achats par message. La Journée IA convient également aux petites équipes.",
+    "aiSummary": "Un caviste peut faire examiner ses achats avant d'acheter un outil. L'audit d'Axion-IA regarde les informations déjà disponibles en cave.",
+    "metaTitle": "Cave à vins : mieux préparer ses commandes",
+    "metaDescription": "Cadre arrondi, titre sur la croissance et courbe bleue. Une image pour qu'un caviste regarde ses achats, sa réserve et ses ventes des fêtes.",
+    "ogTitle": "La réserve est-elle bien garnie ?",
+    "ogDescription": "Avant de parler croissance, un coup d'œil sur ce qui entre et sort de votre cave.",
+    "embedTitle": "L'encadré à la courbe fléchée",
+    "keywordsPrimary": "gestion des stocks caviste",
+    "keywordsSecondary": [
+      "commandes aux domaines",
+      "ventes de fin d'année",
+      "réserve de bouteilles"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Mes ventes sont notées à la main, est-ce utilisable ?",
+        "reponse": "L'état des lieux le vérifiera. Il indique ce qui peut être suivi tel quel et ce qu'il faudrait mieux noter."
+      },
+      {
+        "question": "Un outil peut-il prévoir ce que mes clients achèteront ?",
+        "reponse": "Aucun ne le sait avec certitude. Il peut aider à relire vos ventes passées, la commande reste votre choix."
+      },
+      {
+        "question": "L'audit vaut-il pour une seule boutique ?",
+        "reponse": "Oui, il s'ajuste à la taille de l'activité et aux questions que vous vous posez."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "cuvées en rupture ou immobilisées en réserve",
+      "secteur": "caviste",
+      "processus": [
+        "achats-stocks"
+      ],
+      "offre": "audit"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-selection-meilleur-candidat-pyramide-cv-ia-affiche",
+  "lot": "paquet-11",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Une pile de candidatures pour un seul poste",
+    "alt": "Sculpture en terre cuite faite de CV empilés, surmontée d'une figurine dorée, avec une inscription gravée au centre",
+    "caption": "Une pyramide de candidatures, à peine éclairée, pour mesurer le travail d'un recrutement quand on est seul.",
+    "description": "Vous cherchez un boulanger, et les candidatures s'empilent sans que vous sachiez par où commencer ? L'image montre une haute pyramide couleur terre cuite, faite de feuilles empilées. Plusieurs portent le mot « CV » avec des noms et des lignes de texte. Tout en haut, une petite silhouette dorée en costume se tient debout. Au centre, quelques mots sont gravés dans la masse. Prenons l'exemple d'un artisan qui recrute seul. Il lit les candidatures le soir, après la fermeture. On commence par une journée, dans vos locaux : la Journée IA. Rien de technique à préparer. Nous regardons ensemble comment présenter vos critères et lire des profils plus sereinement. Écrivez-nous.",
+    "aiSummary": "Un artisan lit ses candidatures plus sereinement grâce à la Journée IA d'Axion-IA. Elle se déroule dans ses locaux, sans rien de technique à préparer.",
+    "metaTitle": "Recruter seul : une journée pour lire vos candidatures",
+    "metaDescription": "Une pyramide de CV en terre cuite, surmontée d'une figurine dorée. Une journée dans vos locaux pour lire vos candidatures et recruter avec plus de sérénité.",
+    "ogTitle": "Une pile de CV, un seul poste à pourvoir",
+    "ogDescription": "Une pyramide de CV au sommet doré pour parler du recrutement quand on est seul à décider.",
+    "embedTitle": "Pyramide de CV en terre cuite",
+    "keywordsPrimary": "recruter en petite entreprise",
+    "keywordsSecondary": [
+      "boulangerie qui recrute",
+      "pile de candidatures",
+      "lire des CV le soir"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Où se passe la Journée IA ?",
+        "reponse": "Dans vos locaux, avec vos habitudes et vos documents. Votre activité reste en place le reste du temps."
+      },
+      {
+        "question": "Dois-je préparer quelque chose ?",
+        "reponse": "Non, rien de technique. Quelques annonces passées et vos critères habituels suffisent pour commencer."
+      },
+      {
+        "question": "Faut-il plusieurs recrutements en cours pour s'y inscrire ?",
+        "reponse": "Pas du tout. La journée convient aussi quand on recrute rarement : elle sert à poser une méthode simple."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "candidatures qui s'empilent et qu'on lit le soir",
+      "secteur": "artisan",
+      "processus": [
+        "recrutement"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

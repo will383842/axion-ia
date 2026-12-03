@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-relance-clients-nuit-virement-3200-euros-ia-carre",
+  "lot": "paquet-11",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Les factures en retard n'ont pas à gâcher vos nuits",
+    "alt": "Homme endormi, joue sur l'oreiller, et au premier plan un téléphone posé sur la couette affichant une notification de banque",
+    "caption": "Une scène de nuit pour parler d'une inquiétude très courante : les paiements qui tardent à arriver.",
+    "description": "Des factures de transport impayées vous trottent-elles dans la tête au moment de dormir ? Sur la photo, tout est sombre et chaud. Un homme dort, le visage tourné vers nous, la joue sur l'oreiller. Au premier plan, un téléphone posé sur la couette affiche une notification de banque annonçant un virement reçu. Une phrase en blanc et en orange, à gauche, joue sur le sommeil. Prenons l'exemple d'un transporteur. Il facture chaque semaine et relance quand il peut. Avec une mise en place sur mesure, l'IA prépare les relances à envoyer. Vous les validez le matin, avant leur départ. Écrivez-nous pour en parler.",
+    "aiSummary": "Des relances de factures préparées par l'IA, installées sur mesure par Axion-IA. Vous les relisez et vous les validez avant leur envoi.",
+    "metaTitle": "Factures en retard : des relances plus simples",
+    "metaDescription": "Un homme dort près d'un téléphone qui affiche une notification de banque. Une mise en place sur mesure pour suivre plus facilement vos factures en retard.",
+    "ogTitle": "Les paiements en retard vous empêchent-ils de dormir ?",
+    "ogDescription": "Une scène de nuit pour parler des factures à relancer sans y passer vos soirées.",
+    "embedTitle": "Homme endormi près de son téléphone",
+    "keywordsPrimary": "relance des factures impayées",
+    "keywordsSecondary": [
+      "transporteur",
+      "paiements en retard",
+      "suivi des règlements"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Qui décide d'envoyer une relance ?",
+        "reponse": "Vous. L'outil prépare un message adapté à chaque client, et vous le validez avant son envoi."
+      },
+      {
+        "question": "Peut-on adapter le ton selon le client ?",
+        "reponse": "Oui. Vous choisissez un ton plus souple pour un partenaire de longue date, plus ferme dans les autres cas."
+      },
+      {
+        "question": "Mes outils de facturation actuels peuvent-ils servir ?",
+        "reponse": "Souvent oui. On regarde d'abord comment vous facturez, puis on s'appuie sur vos fichiers et logiciels."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "factures impayées qui trottent dans la tête",
+      "secteur": "transport",
+      "processus": [
+        "impayes"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

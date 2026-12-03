@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-formation-equipe-ia-40-pourcent-productivite-100-mesure-carre",
+  "lot": "paquet-04",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "IMAGE DEFECTUEUSE : « +40 % productivité », « 2 j délai moyen », « 100 % sur mesure » sans source ; à retirer."
+  ],
+  "fiche": {
+    "title": "Former votre équipe avant la haute saison",
+    "alt": "Affiche crème au grand titre rouge Formez votre équipe à l'IA, avec trois repères chiffrés en bas",
+    "caption": "Une affiche au ton direct, pour choisir tranquillement un moment où former vos saisonniers et vos permanents.",
+    "description": "Comment préparer l'accueil du camping quand chacun bricole seul avec les outils d'IA ? L'affiche crème porte un grand titre qui invite à former son équipe à l'IA dès maintenant. Elle annonce des programmes sur mesure, de la prise en main aux usages avancés. Des repères chiffrés complètent le bas de l'affiche. Pour un camping, les messages de réservation arrivent en plusieurs langues, surtout quand l'été approche. Une formation permet d'apprendre à préparer une réponse, à la relire et à repérer une erreur. On choisit des exemples de votre accueil et un moment hors des pics. Écrivez-nous avec le nombre de métiers concernés et vos périodes calmes.",
+    "aiSummary": "Axion-IA forme les équipes d'accueil à préparer des réponses avec l'IA et à les vérifier. Le moment se choisit hors des périodes chargées.",
+    "metaTitle": "Former l'accueil d'un camping à l'IA",
+    "metaDescription": "Grand titre rouge sur fond crème : formez l'équipe. Pour un camping, une formation IA se prépare hors saison, avec vos propres messages d'accueil.",
+    "ogTitle": "Avant que l'été arrive",
+    "ogDescription": "Une affiche franche pour parler de formation, à votre rythme et sur vos exemples.",
+    "embedTitle": "L'affiche Formez votre équipe",
+    "keywordsPrimary": "formation IA camping",
+    "keywordsSecondary": [
+      "hôtellerie de plein air",
+      "réponses multilingues",
+      "saisonniers à l'accueil"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il attendre la fin de saison ?",
+        "reponse": "Choisissez la période où l'équipe est disponible et attentive. Beaucoup d'établissements préfèrent un temps calme, mais c'est à vous de juger."
+      },
+      {
+        "question": "Une réponse traduite par l'IA peut-elle être envoyée telle quelle ?",
+        "reponse": "Mieux vaut la relire, surtout pour les tarifs, les horaires et les conditions. Une traduction peut changer le sens d'une phrase."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "accueil à préparer avant l'afflux estival",
+      "secteur": "hôtellerie de plein air",
+      "processus": [
+        "relation-client",
+        "communication"
+      ],
+      "offre": "formations"
+    }
+  }
+}

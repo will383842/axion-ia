@@ -1,0 +1,69 @@
+{
+  "slug": "axion-ia-hero-ville-mulhouse-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "mulhouse",
+  "texteImage": "MULHOUSE — Implémentez l'IA dans votre entreprise ; Formation ; 1 TO 1 ; Audit entreprise ; Implémentation ; Automatisation & SaaS web augmenté à l'IA ; Gain de productivité ; Meilleure prise de décision ; Sécurité & conformité ; Innovation durable ; L'IA au service de votre performance ; TPE · PME · ETI ; Axion-IA.com.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « Gain de productivité », « Meilleure prise de décision », « Sécurité & conformité » et du jargon (SaaS, roadmap) : rien n'est repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "À Mulhouse, un standard d'étude juridique moins sollicité",
+    "alt": "Panneau en relief aux pavés crème, tramway orange et tour de grès au soir, logo Axion-IA dans un cercle lumineux",
+    "caption": "Un visuel mulhousien à montrer à une étude juridique qui veut comprendre où partent ses journées.",
+    "description": "À Mulhouse, le standard de votre étude reçoit-il les mêmes questions toute la journée ? L'image est un panneau en relief, planté devant un tramway orange et une haute tour de grès rose. Dans un cercle lumineux, un dessin de tours et d'une statue entoure le logo Axion-IA. Des pavés l'entourent, avec une toque de diplômé, une loupe, un engrenage et une silhouette. Prenons l'exemple d'un avocat et de son équipe. Statut d'un dossier, pièces manquantes, horaires : les réponses se répètent. L'audit regarde ce travail tâche par tâche. Il propose où l'IA prépare une réponse, que votre équipe relit. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Mulhouse, l'audit d'Axion-IA regarde les questions qui reviennent au standard d'une étude juridique. Il montre où l'IA prépare des réponses à relire.",
+    "metaTitle": "Audit IA à Mulhouse pour une étude d'avocats",
+    "metaDescription": "Un tramway orange, une tour de grès et un panneau en relief autour du logo Axion-IA. Une étude mulhousienne y regarde ses journées de plus près.",
+    "ogTitle": "Mulhouse : les mêmes questions, chaque jour ?",
+    "ogDescription": "Tram orange, tour de grès et pavés en relief : l'invitation d'une étude à regarder ses journées de près.",
+    "embedTitle": "Mulhouse, le panneau et le tram",
+    "keywordsPrimary": "audit IA étude juridique Mulhouse",
+    "keywordsSecondary": [
+      "standard d'une étude",
+      "avocat",
+      "questions répétées"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia",
+      "/fr/implantations/grand-est/mulhouse"
+    ],
+    "faq": [
+      {
+        "question": "L'audit touche-t-il au secret professionnel ?",
+        "reponse": "On choisit ensemble des exemples qui ne le mettent pas en cause, et vous décidez de ce qui est montré."
+      },
+      {
+        "question": "Combien de temps demande-t-il à l'équipe ?",
+        "reponse": "Quelques échanges pour décrire sa journée de travail, à des moments que vous choisissez."
+      },
+      {
+        "question": "L'IA répond-elle seule aux appelants ?",
+        "reponse": "Non. Elle prépare une réponse, qu'une personne de l'étude relit avant tout envoi."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "mêmes questions posées chaque jour au standard",
+      "secteur": "droit",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "audit"
+    }
+  }
+}

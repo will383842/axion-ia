@@ -1,0 +1,69 @@
+{
+  "slug": "axion-ia-hero-ville-montreuil-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "montreuil",
+  "texteImage": "MONTREUIL — Implémentez l'IA dans votre entreprise ; Formation ; 1 TO 1 ; Audit entreprise ; Implémentation ; Automatisation & SaaS web augmenté à l'IA ; L'IA au service de votre performance ; Transformez vos idées en résultats concrets ; Axion-IA.com.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « Transformez vos idées en résultats concrets », « roadmap IA » et du jargon (SaaS, implémentation) : rien n'est repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "Montreuil : des comptes rendus de chantier allégés",
+    "alt": "Forme arrondie sur un quartier d'immeubles et de parc au couchant, cinq pavés à icônes et logo Axion-IA au centre",
+    "caption": "Un visuel à montrer à vos chefs de chantier pour choisir un premier compte rendu à simplifier.",
+    "description": "À Montreuil, vos chefs de chantier remplissent-ils leurs comptes rendus à la nuit tombée ? L'image est un grand ovale qui s'ouvre sur des immeubles clairs, des arbres et une allée de parc. Le logo Axion-IA et un dessin d'immeubles occupent un médaillon rond. Autour, cinq pavés montrent une toque de diplômé, une loupe, un engrenage, un nuage et une silhouette. Prenons l'exemple d'une entreprise de rénovation. Photos, quantités et remarques se recopient du téléphone vers le dossier. La mise en place sur mesure prépare ces comptes rendus à partir de vos notes. Le chef de chantier relit. Parlons-en : écrivez-nous. Pour commencer, la Journée IA convient à une PME.",
+    "aiSummary": "À Montreuil, la mise en place sur mesure d'Axion-IA prépare les comptes rendus de chantier d'une entreprise de rénovation. Le chef de chantier relit chacun.",
+    "metaTitle": "IA à Montreuil : des comptes rendus de chantier plus simples",
+    "metaDescription": "Un ovale ouvert sur des immeubles et un parc, avec le logo Axion-IA au centre. Une entreprise de Montreuil peut y simplifier ses comptes rendus de chantier.",
+    "ogTitle": "Montreuil : qui rédige les comptes rendus le soir ?",
+    "ogDescription": "Immeubles, parc et cinq pavés : une invitation à regarder comment l'information remonte du chantier.",
+    "embedTitle": "Montreuil, l'ovale et ses cinq pavés",
+    "keywordsPrimary": "IA chantier Montreuil",
+    "keywordsSecondary": [
+      "entreprise de rénovation",
+      "compte rendu de chantier",
+      "chef de chantier"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia",
+      "/fr/implantations/ile-de-france/montreuil"
+    ],
+    "faq": [
+      {
+        "question": "Le chef de chantier doit-il apprendre un nouvel outil compliqué ?",
+        "reponse": "Non. On part de ses notes et de ses photos, avec les outils déjà en place."
+      },
+      {
+        "question": "Que devient le compte rendu avant son envoi ?",
+        "reponse": "Il est préparé, puis relu et corrigé par le chef de chantier avant d'être partagé."
+      },
+      {
+        "question": "Peut-on commencer par un seul chantier ?",
+        "reponse": "Oui. Un seul chantier suffit pour voir ce qui aide vraiment avant d'aller plus loin."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "comptes rendus de chantier remplis en fin de journée",
+      "secteur": "BTP",
+      "processus": [
+        "production-chantier"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

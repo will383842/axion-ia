@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-cas-concret-onboarding-client-automatique-post-signature-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Logisticien : accueillir un nouveau donneur d'ordre",
+    "alt": "Contrat signé puis actions d'accueil : courriel, accès, kit, rendez-vous, responsable et fiche",
+    "caption": "Une liste d'actions à comparer avec ce qui se passe vraiment chez vous après une signature.",
+    "description": "Le contrat est signé, et le nouvel expéditeur ne sait toujours pas à qui s'adresser ? Le visuel part d'une signature repérée, puis ouvre des colonnes. On y voit un courriel de bienvenue, des accès et un kit de démarrage. Suivent un rendez-vous, un responsable prévenu et une fiche. En bas, une comparaison oppose l'attente à un accueil immédiat. Un logisticien doit aussi transmettre les consignes de quai, les formats de commande et les contacts d'astreinte. Une mise en place sur mesure peut enchaîner ces envois d'après votre propre liste. Une personne vérifie les accès sensibles. Montrez-nous votre liste d'accueil, même griffonnée.",
+    "aiSummary": "Après une signature, les envois d'accueil d'un logisticien peuvent s'enchaîner selon sa liste. Les accès sensibles sont contrôlés.",
+    "metaTitle": "Nouveau contrat logistique : soigner l'accueil",
+    "metaDescription": "Une signature, puis des colonnes d'accueil cochées. Un repère pour qu'un logisticien n'oublie ni les accès, ni le premier rendez-vous d'un expéditeur.",
+    "ogTitle": "Après la signature, qui s'occupe de quoi ?",
+    "ogDescription": "Courriel, accès, rendez-vous : des gestes alignés pour ne pas laisser un nouveau partenaire dans le flou.",
+    "embedTitle": "Les gestes après la signature",
+    "keywordsPrimary": "accueil d'un nouvel expéditeur",
+    "keywordsSecondary": [
+      "logistique d'entrepôt",
+      "consignes de quai",
+      "liste de démarrage"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on créer des accès sans contrôle ?",
+        "reponse": "Mieux vaut qu'une personne confirme les droits ouverts. Une erreur pourrait exposer les stocks ou les commandes d'un autre donneur d'ordre."
+      },
+      {
+        "question": "Que se passe-t-il si un envoi échoue ?",
+        "reponse": "La solution doit prévenir un responsable et indiquer l'étape restée en suspens. Ce point se prévoit à la conception."
+      },
+      {
+        "question": "Chaque expéditeur reçoit-il le même parcours ?",
+        "reponse": "Pas obligatoirement. Vous pouvez prévoir des variantes selon le type de marchandise, les consignes ou le volume attendu."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "nouvel expéditeur sans interlocuteur après signature",
+      "secteur": "logistique d'entreposage",
+      "processus": [
+        "relation-client",
+        "suivi-commercial"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

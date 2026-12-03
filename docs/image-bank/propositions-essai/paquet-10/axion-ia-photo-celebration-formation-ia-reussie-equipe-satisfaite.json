@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-photo-celebration-formation-ia-reussie-equipe-satisfaite",
+  "lot": "paquet-10",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Un service client moins répétitif : en parler en équipe",
+    "alt": "Intervenante devant une diapositive projetée sur le service client, public assis sur canapés et chaises dans un loft",
+    "caption": "Une scène pour montrer à quoi ressemble une formation : un écran, un échange, et chacun qui pose ses questions.",
+    "description": "Votre service client répond-il chaque jour aux mêmes questions de livraison et de retour ? Dans un loft aux murs de briques, une intervenante pointe une grande diapositive projetée sur le mur. Un public installé sur des canapés et des chaises l'écoute. Le titre annonce un service client plus riche, avec moins de répétitions. Prenons l'exemple d'un commerce en ligne. Les mêmes messages arrivent par e-mail ou par chat, et les vendeurs y passent leurs matinées. En formation, vos salariés essaient l'outil sur leurs vrais messages. Ils voient ce qu'il prépare bien et ce que seul un humain doit décider. Parlons-en : écrivez-nous. Pour commencer, la Journée IA se déroule dans vos locaux.",
+    "aiSummary": "Les formations d'Axion-IA aident vos équipes à préparer les réponses aux demandes qui reviennent sans cesse. Chacun garde la main sur ce qui part au client.",
+    "metaTitle": "Former l'équipe du service client à l'IA",
+    "metaDescription": "Une intervenante présente une diapositive sur le service client dans un loft. Voyez comment une formation aide votre équipe face aux messages répétés.",
+    "ogTitle": "Moins de messages répétitifs au service client",
+    "ogDescription": "Une présentation dans un loft pour parler des questions qui reviennent chaque jour chez vos clients.",
+    "embedTitle": "Présentation sur le service client dans un loft",
+    "keywordsPrimary": "formation IA service client",
+    "keywordsSecondary": [
+      "questions clients répétitives",
+      "commerce en ligne",
+      "équipe de vente"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Mon équipe doit-elle connaître l'informatique pour suivre ?",
+        "reponse": "Non. On part de vos messages et de vos habitudes, avec des mots simples et des exercices sur vos vrais cas."
+      },
+      {
+        "question": "Les réponses partent-elles sans relecture ?",
+        "reponse": "Non. L'outil propose un brouillon, une personne de votre équipe le relit et décide de l'envoyer."
+      },
+      {
+        "question": "Faut-il racheter un outil pour démarrer ?",
+        "reponse": "Pas forcément. On regarde d'abord comment votre équipe répond aujourd'hui, puis on s'adapte à votre façon de travailler."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "service client qui répond aux mêmes questions",
+      "secteur": "commerce",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "formations"
+    }
+  }
+}

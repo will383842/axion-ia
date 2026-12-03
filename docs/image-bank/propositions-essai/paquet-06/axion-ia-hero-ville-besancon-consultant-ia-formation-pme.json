@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-besancon-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "besancon",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Laboratoire à Besançon : traquer les oublis",
+    "alt": "Méandre de rivière au couchant à Besançon, citadelle sur la falaise et quatre pétales avec pictogrammes",
+    "caption": "Pour amorcer avec vos techniciens un point sur les contrôles refaits ou oubliés.",
+    "description": "Un échantillon attend son résultat parce qu'une case du bordereau est restée vide ? La scène embrasse une rivière en courbe, des maisons à toits sombres et une citadelle perchée sur la roche. Le médaillon dessine un pont devant des sommets, entouré d'une horloge, d'une puce électronique et d'une cible. Prenons l'exemple d'un laboratoire d'analyses des eaux. La vérification des fiches de prélèvement repose souvent sur l'attention d'une seule personne. La mise en place sur mesure peut ajouter une première lecture par l'IA, qui signale les manques. Le technicien tranche. Envoyez-nous un exemple de bordereau, sans donnée sensible, via le contact. Vous hésitez encore ? La Journée IA permet de choisir par où débuter.",
+    "aiSummary": "Dans un laboratoire, l'IA peut signaler une case oubliée sur un bordereau. Axion-IA la met en place sur mesure, et le technicien décide.",
+    "metaTitle": "Bordereaux de laboratoire à Besançon",
+    "metaDescription": "Citadelle sur la falaise et rivière en boucle. Un regard sur Besançon pour aider un laboratoire à repérer plus tôt les cases oubliées des bordereaux.",
+    "ogTitle": "Une case vide bloque tout le résultat",
+    "ogDescription": "La citadelle bisontine veille ici sur une question de rigueur au laboratoire.",
+    "embedTitle": "Citadelle et rivière de Besançon",
+    "keywordsPrimary": "IA laboratoire analyses Besançon",
+    "keywordsSecondary": [
+      "contrôle des bordereaux",
+      "qualité en laboratoire",
+      "prélèvements d'eau"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/bourgogne-franche-comte/besancon"
+    ],
+    "faq": [
+      {
+        "question": "L'IA valide-t-elle un résultat d'analyse ?",
+        "reponse": "Non. Elle peut attirer l'attention sur une information absente ou incohérente. La validation reste faite par une personne compétente."
+      },
+      {
+        "question": "Où vont nos informations de laboratoire ?",
+        "reponse": "La question se règle avant toute mise en place. Nous regardons avec vous quelles données l'outil peut voir ou non."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "bordereaux incomplets qui retardent un rendu",
+      "secteur": "laboratoire d'analyses",
+      "processus": [
+        "qualite"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

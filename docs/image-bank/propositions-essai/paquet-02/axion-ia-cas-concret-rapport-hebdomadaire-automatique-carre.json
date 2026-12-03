@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-cas-concret-rapport-hebdomadaire-automatique-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Jardineries : un point hebdomadaire entre magasins",
+    "alt": "Des sources reliées à un traitement, puis rapport de semaine avec ventes, marge et alerte",
+    "caption": "Une maquette de rapport à soumettre aux directeurs de magasin pour s'accorder sur les chiffres suivis.",
+    "description": "Dans vos jardineries, chaque directeur envoie son bilan à sa façon, et le siège recompile tout ? Le visuel relie plusieurs sources, du fichier commercial à la caisse et aux stocks. Un bloc orange rassemble, calcule, met en forme et envoie. Dessous, un rapport de semaine présente le chiffre d'affaires, la marge, les nouveaux acheteurs et le service après-vente. Un encart signale un point d'attention. Avec les saisons, une marge qui glisse dans un magasin peut passer inaperçue. Un audit permet de vérifier d'où viennent les chiffres et s'ils se comparent. Une mise en place sur mesure peut ensuite préparer le rapport. Présentez-nous vos sources actuelles.",
+    "aiSummary": "Un réseau de jardineries gagne à définir ses chiffres communs avant tout rapport préparé par l'IA. Un audit sert à cela.",
+    "metaTitle": "Réseau de jardineries : suivre la semaine",
+    "metaDescription": "Des sources alimentent un rapport avec ventes, marge et point d'attention. Une maquette pour comparer les magasins d'un réseau de jardineries.",
+    "ogTitle": "Lundi, les magasins parlent-ils la même langue ?",
+    "ogDescription": "Des sources réunies dans un seul rapport : une idée à confronter à la réalité de votre réseau.",
+    "embedTitle": "Maquette d'un rapport de semaine",
+    "keywordsPrimary": "rapport hebdomadaire multi-magasins",
+    "keywordsSecondary": [
+      "réseau de jardineries",
+      "marge par magasin",
+      "chiffres comparables"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Nos magasins n'ont pas la même caisse : est-ce bloquant ?",
+        "reponse": "C'est un point à examiner pendant l'audit. Il faut savoir quelles informations chaque système permet d'extraire et sous quelle forme."
+      },
+      {
+        "question": "Qui explique une alerte sur la marge ?",
+        "reponse": "Le rapport désigne un écart à regarder. Le directeur du magasin en cherche la cause : promotion, casse, saisie ou saison."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "bilans de magasins impossibles à comparer",
+      "secteur": "commerce de jardineries en réseau",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "audit"
+    }
+  }
+}

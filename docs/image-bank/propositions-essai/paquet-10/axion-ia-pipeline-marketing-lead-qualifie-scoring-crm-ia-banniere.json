@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-pipeline-marketing-lead-qualifie-scoring-crm-ia-banniere",
+  "lot": "paquet-10",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Des visiteurs du site aux contacts à rappeler",
+    "alt": "Frise de cartes orange : formulaire web, note sur jauge, fiche entreprise, camembert chaud tiède froid, alerte commercial",
+    "caption": "Une frise qui suit un visiteur du site jusqu'au commercial, utile pour réfléchir à vos propres contacts.",
+    "description": "Votre site attire des visiteurs, mais savez-vous lesquels méritent un appel dès aujourd'hui ? La frise commence par un formulaire web et se termine par une fiche prospect, avec une alerte pour le commercial. Entre ces cartes, une jauge note la demande, et une fiche présente l'entreprise. Des mots-clés d'achat apparaissent, puis un camembert classe les contacts en chauds, tièdes ou froids. Prenons l'exemple d'un fabricant de pièces mécaniques. Les demandes arrivent en vrac, et les commerciaux ne savent pas par laquelle commencer. Avec une mise en place sur mesure, l'IA prépare un classement à partir de vos propres demandes. Votre équipe garde le dernier mot. Parlons-en : écrivez-nous. La Journée IA, dans vos locaux, permet de partir de vos vrais contacts.",
+    "aiSummary": "Un tri sur mesure des contacts de votre site, installé par Axion-IA, aide votre équipe commerciale à choisir qui rappeler. Elle garde la décision.",
+    "metaTitle": "Trier les contacts de votre site pour mieux vendre",
+    "metaDescription": "Une frise de cartes orange mène du formulaire d'un site à l'alerte du commercial. Découvrez une mise en place sur mesure pour mieux repérer vos contacts.",
+    "ogTitle": "Quels contacts rappeler en premier ?",
+    "ogDescription": "Du formulaire du site à la fiche prospect : une frise pour réfléchir à la suite donnée à vos visiteurs.",
+    "embedTitle": "Frise du visiteur du site au contact à rappeler",
+    "keywordsPrimary": "trier les contacts du site web",
+    "keywordsSecondary": [
+      "fabricant de pièces",
+      "contacts chauds et froids",
+      "fiche prospect"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "À quoi sert la note donnée à un contact ?",
+        "reponse": "À aider votre équipe à choisir l'ordre des rappels. Elle ne remplace pas son avis sur chaque demande."
+      },
+      {
+        "question": "Que faut-il fournir pour commencer ?",
+        "reponse": "Un échantillon de vos demandes passées, quelques exemples de bons et de mauvais contacts, et vos habitudes de rappel."
+      },
+      {
+        "question": "Mon équipe commerciale peut-elle corriger le tri ?",
+        "reponse": "Oui. Elle ajuste les critères avec nous, et ils évoluent selon ce qu'elle constate sur le terrain."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "contacts du site reçus en vrac",
+      "secteur": "industrie",
+      "processus": [
+        "trouver-clients"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

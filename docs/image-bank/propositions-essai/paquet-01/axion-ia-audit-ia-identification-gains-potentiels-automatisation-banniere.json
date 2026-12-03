@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-audit-ia-identification-gains-potentiels-automatisation-banniere",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Agence de voyages : par où chercher la croissance ?",
+    "alt": "Bannière « Audit IA » : titre sur un levier de croissance, liste à droite et encadré bleu avec une courbe",
+    "caption": "Utile pour demander à votre équipe quelle partie de la vente d'un séjour prend le plus d'allers-retours.",
+    "description": "Vos conseillers passent-ils plus de temps à chercher des offres qu'à écouter les voyageurs ? L'image, sur fond clair, présente l'IA comme un levier de croissance qui se mesure. La liste de droite cite une carte des activités principales et des idées d'usage. Suivent un plan et une estimation. En bas, un encadré bleu avec une petite courbe parle de décisions éclairées. Prenons l'exemple d'une agence de voyages indépendante. Un devis de séjour demande de comparer des vols, des hôtels et des conditions, puis de relancer le client. L'audit retrace ces étapes et repère celles qui pourraient être préparées à l'avance. Vous choisissez ensuite. Parlons-en : écrivez-nous. La Journée IA est une autre entrée possible.",
+    "aiSummary": "Chercher la croissance commence ici par le trajet d'un devis de séjour. Axion-IA étudie ce trajet et propose des pistes à votre agence.",
+    "metaTitle": "Devis de voyage : repérer les temps perdus",
+    "metaDescription": "Liste de repères et encadré bleu avec courbe. Une bannière pour examiner comment une agence de voyages prépare ses devis et relance ses clients.",
+    "ogTitle": "Un séjour à chiffrer, des heures à chercher ?",
+    "ogDescription": "Une courbe discrète et une liste pour regarder le chemin d'une demande de voyage.",
+    "embedTitle": "La bannière au levier de croissance",
+    "keywordsPrimary": "devis en agence de voyages",
+    "keywordsSecondary": [
+      "relance des voyageurs",
+      "préparation de séjours",
+      "conseiller en voyages"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "L'IA choisira-t-elle les séjours à la place des conseillers ?",
+        "reponse": "Non. Le conseil reste humain. Un outil peut aider à préparer des éléments que le conseiller vérifie."
+      },
+      {
+        "question": "Comment un audit estime-t-il l'intérêt d'une piste de vente ?",
+        "reponse": "Il part de votre volume de demandes et de votre façon de répondre. Le résultat est une estimation, à discuter avec vous."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "conseillers absorbés par la recherche d'offres",
+      "secteur": "agence de voyages",
+      "processus": [
+        "devis-relances",
+        "trouver-clients"
+      ],
+      "offre": "audit"
+    }
+  }
+}

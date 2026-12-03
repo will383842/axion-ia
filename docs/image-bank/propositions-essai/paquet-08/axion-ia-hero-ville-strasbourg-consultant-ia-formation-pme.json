@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-strasbourg-consultant-ia-formation-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "strasbourg",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Strasbourg : faire connaître votre commerce autrement",
+    "alt": "Cathédrale de Strasbourg, canal et colombages au crépuscule, lettres blanches du nom de la ville, triangle de pastilles",
+    "caption": "Une image à partager avec l'équipe de votre boutique pour réfléchir à la façon de vous faire connaître.",
+    "description": "Vous tenez un commerce à Strasbourg et trop peu de gens savent ce que vous proposez ? Cette image carrée montre la cathédrale à flèche, un canal et des maisons à colombages sous un ciel orange. À droite, de grandes lettres blanches forment le nom de la ville. Des pastilles dessinent un triangle : une horloge, une courbe, une cible, avec un encart en bas. Au centre, le logo Axion-IA surmonte un croquis de la cathédrale. Prenons l'exemple d'une boutique de quartier. Ses publications sur les réseaux se font quand il reste un moment. Un audit regarde ce que vous faites déjà pour attirer du monde, puis propose des pistes simples.",
+    "aiSummary": "À Strasbourg, l'audit d'Axion-IA aide un commerce à mieux se faire connaître. On part de ce que la boutique fait déjà.",
+    "metaTitle": "Audit IA à Strasbourg pour commerces de proximité",
+    "metaDescription": "La cathédrale, un canal et des maisons à colombages autour d'un triangle de pastilles. Une image de Strasbourg pour parler de la visibilité de votre boutique.",
+    "ogTitle": "Strasbourg : mieux faire connaître votre boutique",
+    "ogDescription": "Cathédrale, canal et colombages pour inviter les commerçants à parler de visibilité.",
+    "embedTitle": "Strasbourg, la cathédrale et pastilles",
+    "keywordsPrimary": "audit IA Strasbourg commerce",
+    "keywordsSecondary": [
+      "boutique de quartier",
+      "se faire connaître",
+      "publications sur les réseaux"
+    ],
+    "faq": [
+      {
+        "question": "Que regarde-t-on dans l'audit d'un commerce ?",
+        "reponse": "Vos vitrines, vos publications, vos fichiers de clients. Puis on retient quelques pistes faciles à essayer."
+      },
+      {
+        "question": "Combien de temps dois-je y consacrer ?",
+        "reponse": "Quelques échanges avec vous et avec la personne qui s'occupe de la communication, au rythme de la boutique."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/implantations/grand-est/strasbourg"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "boutique peu connue au-delà de son quartier",
+      "secteur": "commerce",
+      "processus": [
+        "trouver-clients",
+        "communication"
+      ],
+      "offre": "audit"
+    }
+  }
+}

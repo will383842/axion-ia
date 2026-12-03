@@ -1,0 +1,68 @@
+{
+  "slug": "axion-ia-hero-ville-lyon-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "lyon",
+  "texteImage": "Gagnez du temps ; Réduisez vos coûts ; Maximisez vos résultats ; Axion-IA.com ; LYON ; 100% GAGNANT — Moins de complexité, plus de performance.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « 100% GAGNANT », « Réduisez vos coûts », « Maximisez vos résultats » et une pièce au signe euro : chiffre et promesses de résultat non repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "Lyon : repérer où vos dossiers d'usine s'arrêtent",
+    "alt": "Quais de Saône au couchant, colline à basilique, lettres LYON et triangle crème à trois pavés avec le logo Axion-IA",
+    "caption": "Un visuel lyonnais pour lancer, entre responsables de services, la discussion sur un regard extérieur.",
+    "description": "À Lyon, vos services avancent-ils chacun à leur rythme, avec des dossiers qui attendent entre deux équipes ? Sur l'image, un fleuve, un clocher gothique et une basilique sur sa colline baignent dans une lumière rose. De grandes lettres LYON se dressent sur le quai. Un triangle crème porte une horloge, une courbe avec pièce et une cible. Prenons l'exemple d'une usine. Les fiches de contrôle changent de format d'un atelier à l'autre et se ressaisissent. L'audit regarde comment vos équipes travaillent, tâche par tâche. Il montre où l'IA peut aider, et ce qu'il vaut mieux laisser en l'état. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Lyon, l'audit d'Axion-IA regarde comment une usine travaille, tâche par tâche. Il désigne les endroits où l'IA peut aider les équipes.",
+    "metaTitle": "Audit IA à Lyon pour une entreprise de taille intermédiaire",
+    "metaDescription": "Un quai lyonnais, une basilique sur sa colline et un triangle crème au logo Axion-IA. Un audit pour voir où les dossiers de votre usine s'arrêtent.",
+    "ogTitle": "Lyon : où vos dossiers attendent-ils ?",
+    "ogDescription": "Fleuve, clocher et basilique en lumière rose : un regard extérieur pour voir comment vos services se passent les dossiers.",
+    "embedTitle": "Lyon, le triangle crème sur la Saône",
+    "keywordsPrimary": "audit IA Lyon",
+    "keywordsSecondary": [
+      "usine lyonnaise",
+      "fiches de contrôle",
+      "dossiers entre services"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/implantations/auvergne-rhone-alpes/lyon"
+    ],
+    "faq": [
+      {
+        "question": "Que regarde l'audit dans une usine ?",
+        "reponse": "Il regarde comment les équipes travaillent, tâche par tâche : documents, saisies, passages d'un service à l'autre."
+      },
+      {
+        "question": "Faut-il arrêter la production pendant l'audit ?",
+        "reponse": "Non. On observe le travail tel qu'il se fait, avec les personnes que vous désignez."
+      },
+      {
+        "question": "Que contient le rapport à la fin ?",
+        "reponse": "Une liste de pistes, avec une estimation de ce que chacune peut apporter à l'entreprise, sans chiffre promis."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "fiches de contrôle ressaisies d'un atelier à l'autre",
+      "secteur": "industrie",
+      "processus": [
+        "qualite"
+      ],
+      "offre": "audit"
+    }
+  }
+}

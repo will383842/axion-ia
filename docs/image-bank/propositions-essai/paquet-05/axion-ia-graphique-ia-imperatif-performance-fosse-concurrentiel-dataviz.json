@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-graphique-ia-imperatif-performance-fosse-concurrentiel-dataviz",
+  "lot": "paquet-05",
+  "module": "graphique",
+  "villeSlug": null,
+  "texteImage": "Axion-IA .com. L'IA n'est plus une option. C'est un impératif de performance. Adoption de l'IA par les entreprises 47% 58% 50% 56% 50% 55% 72% 2018 2019 2020 2021 2022 2023 2024. Source McKinsey. +20% à +40%. -10% à -30%. +35%. 1 à 2 ans. Le fossé se creuse. Passer à l'action dès aujourd'hui. 1 363 répondants 18 pays 21 secteurs.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Chiffres et sources de cabinets tiers non vérifiés, courbe mal placée par rapport à son axe (le dernier point dépasse sa valeur affichée) : image à vérifier ou retirer.",
+    "Promesses de gains, urgence et mot « leaders » dans l'image : non repris."
+  ],
+  "fiche": {
+    "title": "Adoption de l'IA : que regarder avant de décider",
+    "alt": "Graphique d'adoption de l'IA par année, encadré « Pourquoi agir maintenant ? » et falaise coupée par un vide",
+    "caption": "Un graphique à discuter en comité de direction, en vérifiant ses sources avant de le citer.",
+    "description": "Vos directions débattent-elles de l'IA sans partir des mêmes faits ? Ce visuel dense présente une courbe de l'adoption de l'IA par les entreprises, année après année. Un panneau demande « Pourquoi agir maintenant ? » avec des pictogrammes. En bas, un dessin de falaise illustre un fossé qui se creuse. Prenons un groupe agroalimentaire à plusieurs sites. La direction financière attend des preuves, la production craint un projet de plus. Une courbe générale ne dit rien de vos lignes ni de vos dossiers. L'audit part de votre terrain, site par site, et classe les sujets à étudier. La décision se prend ensuite en connaissance de cause. Écrivez-nous.",
+    "aiSummary": "Un graphique général ne remplace pas l'examen de votre entreprise. L'audit d'Axion-IA part de vos sites pour classer les sujets à étudier.",
+    "metaTitle": "Groupe multisite : décider sur l'IA à partir du terrain",
+    "metaDescription": "Courbe d'adoption, encadré d'arguments et falaise. Un support de débat pour une direction qui veut confronter ces repères à ses sites. Écrivez-nous.",
+    "ogTitle": "Une courbe générale, et vos sites alors ?",
+    "ogDescription": "Avant de suivre la tendance dessinée, regardez ce qui se passe dans vos ateliers et vos bureaux.",
+    "embedTitle": "La courbe d'adoption et la falaise",
+    "keywordsPrimary": "audit IA entreprise multisite",
+    "keywordsSecondary": [
+      "industrie agroalimentaire",
+      "comité de direction",
+      "adoption de l'IA"
+    ],
+    "faq": [
+      {
+        "question": "Pouvons-nous reprendre les chiffres du graphique dans un dossier ?",
+        "reponse": "Vérifiez d'abord chaque source dans sa publication d'origine. Pour votre décision, partez plutôt de vos propres relevés."
+      },
+      {
+        "question": "Faut-il auditer tous les sites en même temps ?",
+        "reponse": "Non. On peut commencer par un site représentatif, puis élargir si cela se justifie."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "direction partagée faute de constats communs",
+      "secteur": "industrie",
+      "processus": [
+        "pilotage-chiffres",
+        "production-chantier"
+      ],
+      "offre": "audit"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-reunion-compte-rendu-ia-vue-aerienne-table-carre",
+  "lot": "paquet-11",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Qui note ce qui se décide en réunion de production ?",
+    "alt": "Vue du dessus d'une table de réunion entourée de fauteuils en cuir orange, sphère lumineuse « IA » et feuille de résumé",
+    "caption": "Une table vide, vue d'en haut : l'occasion de se demander qui garde la trace de vos décisions.",
+    "description": "Dans votre atelier, qui note ce qui a été décidé à la réunion de production du matin ? Vue du dessus, une longue table de réunion est entourée de fauteuils en cuir orange. Personne n'est assis. Au centre brille une sphère marquée « IA ». Dessous, une feuille porte trois parties : un résumé, des points clés et des actions à mener. Une phrase termine l'image. Prenons l'exemple d'un atelier de mécanique. Les décisions se perdent entre deux ordres de fabrication. Dans un audit, nous regardons comment vos réunions sont suivies. Nous voyons avec vous ce que l'IA peut préparer, et ce qui reste à votre équipe. Décrivez-nous vos réunions : écrivez-nous. On peut aussi partir de la Journée IA, dans votre atelier.",
+    "aiSummary": "L'audit d'Axion-IA regarde comment vos réunions de production sont suivies. Il montre ce que l'IA peut préparer, le reste revenant à votre équipe.",
+    "metaTitle": "Réunions de production : un audit pour suivre les décisions",
+    "metaDescription": "Une table de réunion vue du dessus, des fauteuils en cuir orange et une feuille de résumé. Un audit pour suivre ce qui se décide dans vos réunions d'atelier.",
+    "ogTitle": "Vos décisions de réunion se perdent-elles ?",
+    "ogDescription": "Une table vide vue d'en haut pour s'interroger sur la trace de ce qui a été décidé.",
+    "embedTitle": "Table de réunion vue du dessus",
+    "keywordsPrimary": "audit des réunions de production",
+    "keywordsSecondary": [
+      "atelier de mécanique",
+      "décisions de réunion",
+      "suivi des actions"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Un audit concerne-t-il toutes nos réunions ?",
+        "reponse": "Non. On choisit avec vous les quelques réunions qui comptent le plus, puis on regarde comment elles sont suivies."
+      },
+      {
+        "question": "Qui rédige le compte rendu après l'audit ?",
+        "reponse": "Vous décidez. L'IA peut préparer un brouillon, mais la personne qui animait la réunion le relit et le valide."
+      },
+      {
+        "question": "Faut-il équiper la salle de réunion ?",
+        "reponse": "Pas forcément. On commence par ce qui existe : notes, téléphone ou enregistrement, selon votre accord."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "décisions de réunion de production qui se perdent",
+      "secteur": "industrie",
+      "processus": [
+        "qualite"
+      ],
+      "offre": "audit"
+    }
+  }
+}

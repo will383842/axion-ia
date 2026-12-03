@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-equipe-ia-service-humain-12-personnes-photo-groupe",
+  "lot": "paquet-04",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "IMAGE DEFECTUEUSE : treize personnes (le slug dit douze) en faux collaborateurs d'Axion-IA en uniforme ; à retirer ou remplacer."
+  ],
+  "fiche": {
+    "title": "L'IA au service de l'humain, dit le mur",
+    "alt": "Groupe souriant en pulls couleur brique, serré autour d'une table basse, devant le logo Axion-IA.com",
+    "caption": "Une scène d'ambiance chaleureuse, pour parler de la place des personnes quand un outil arrive dans l'équipe.",
+    "description": "Vos soignants craignent-ils qu'un écran prenne le temps qu'ils donnaient aux patients ? La photo réunit un groupe souriant, tous en pulls couleur brique, devant un mur clair. On y lit le logo Axion-IA.com et la phrase « L'intelligence artificielle au service de l'humain ». Plantes, tableau de petites notes, tasse et carnets composent le décor. Cette scène illustre une idée ; elle ne présente pas les collaborateurs d'Axion-IA. Dans une maison de santé, l'inquiétude est légitime. Les appels, les comptes rendus et les dossiers à compléter pèsent déjà sur chacun. La Journée IA permet d'en parler dans vos locaux, à partir de vos tâches. On regarde ce qui pourrait soulager, et ce qui doit rester entre humains. Écrivez-nous pour raconter les craintes entendues.",
+    "aiSummary": "La Journée IA d'Axion-IA ouvre la discussion avec une équipe inquiète. Elle part des tâches réelles et laisse aux personnes ce qui relève du lien humain.",
+    "metaTitle": "Équipe soignante et IA : en parler",
+    "metaDescription": "Un groupe souriant sous une phrase sur l'humain. Une image pour parler de l'IA en maison de santé, sans oublier la relation avec le patient.",
+    "ogTitle": "Et l'humain, dans tout ça ?",
+    "ogDescription": "Des sourires, un mur qui parle d'humain : de quoi lancer la discussion avec vos équipes.",
+    "embedTitle": "Le groupe devant le logo",
+    "keywordsPrimary": "IA et équipe de santé",
+    "keywordsSecondary": [
+      "maison de santé",
+      "inquiétude du personnel",
+      "tâches administratives"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Les personnes sur la photo travaillent-elles chez Axion-IA ?",
+        "reponse": "Non. La photo illustre l'idée écrite au mur ; elle ne montre pas les collaborateurs d'Axion-IA."
+      },
+      {
+        "question": "Que deviennent les données des patients pendant les échanges ?",
+        "reponse": "Elles demandent une grande prudence. Pendant les échanges, on travaille sans les exposer et on pose les règles avec vous."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "personnel inquiet pour le temps passé auprès des patients",
+      "secteur": "santé",
+      "processus": [
+        "relation-client",
+        "paperasse-facturation"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

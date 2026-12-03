@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-bordeaux-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "bordeaux",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Négoce de vin à Bordeaux : suivre les demandes",
+    "alt": "Triangle orange et crème devant la place de la Bourse à Bordeaux, reflétée sur le miroir d'eau",
+    "caption": "Un repère visuel pour revoir en équipe commerciale les offres parties sans retour.",
+    "description": "Un caviste étranger a demandé vos tarifs, puis le courriel a disparu sous les autres ? La place de la Bourse se reflète dans le miroir d'eau, avec sa fontaine et quelques passants. Devant elle, un triangle rassemble une horloge, des barres avec un signe euro, une cible et la façade dessinée. Prenons l'exemple d'une maison de négoce en vins. Échantillons envoyés, questions sur les millésimes, délais d'expédition : le fil se perd vite. Pendant la Journée IA, vos commerciaux passent en revue leurs vraies demandes puis s'entraînent à préparer les rappels. Envie d'en discuter ? Le formulaire de contact est ouvert.",
+    "aiSummary": "La Journée IA permet à une maison de négoce de travailler le suivi de ses demandes. Les commerciaux s'exercent sur leurs propres échanges.",
+    "metaTitle": "Suivi des acheteurs de vin à Bordeaux",
+    "metaDescription": "Miroir d'eau, façades de pierre et triangle orange. Une vue bordelaise pour parler des acheteurs de vin dont la demande attend toujours une réponse.",
+    "ogTitle": "Tarifs envoyés, et après ?",
+    "ogDescription": "La place de la Bourse et son reflet accompagnent une réflexion sur les rappels commerciaux.",
+    "embedTitle": "Triangle devant le miroir d'eau",
+    "keywordsPrimary": "suivi commercial négoce de vin",
+    "keywordsSecondary": [
+      "acheteurs de vin à Bordeaux",
+      "rappels clients",
+      "Journée IA commerciaux"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/nouvelle-aquitaine/bordeaux"
+    ],
+    "faq": [
+      {
+        "question": "Nos commerciaux voyagent beaucoup : à qui s'adresse la journée ?",
+        "reponse": "À ceux qui suivent les demandes, présents dans vos locaux ce jour-là : vente, assistance commerciale et direction."
+      },
+      {
+        "question": "Remet-on un document après l'état des lieux du matin ?",
+        "reponse": "Un rapport présente les pistes repérées et ce qu'elles pourraient apporter. Vous choisissez ensuite lesquelles essayer."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "courriels d'acheteurs noyés dans la boîte",
+      "secteur": "négoce de vins",
+      "processus": [
+        "suivi-commercial",
+        "devis-relances"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

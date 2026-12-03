@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-equipe-1to1-tous-profils-manager-rh-marketing-ops-photo-banniere",
+  "lot": "paquet-04",
+  "module": "un-a-un",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Image : « des heures gagnées chaque semaine », « impact immédiat », « résultats durables » : non repris.",
+    "Les personnes montrées ne doivent pas être lues comme des collaborateurs ou des clients."
+  ],
+  "fiche": {
+    "title": "Coaching 1 to 1 : chaque poste a ses propres soucis",
+    "alt": "Six personnes à leur bureau, de la secrétaire au responsable des opérations, sous le titre 1 to 1",
+    "caption": "Six métiers présentés côte à côte, utiles pour choisir qui dans l'entrepôt serait accompagné en premier.",
+    "description": "Chez vous, le chef de quai et l'assistante butent-ils sur des problèmes qui n'ont rien à voir ? La bannière aligne six personnes au travail, chacune avec son intitulé. On lit secrétaire, manager, responsable RH, directeur, responsable marketing et responsable ops, c'est-à-dire des opérations. Sous chaque portrait, une courte phrase décrit une attente propre au poste. Une société de logistique le vit chaque semaine. L'une trie les demandes de congés, un autre prépare les quais, un troisième répond aux transporteurs. Une formation commune ne répond pas toujours à ces écarts. Le coaching individuel travaille avec une seule personne, sur ses tâches réelles. Elle essaie l'IA là où cela l'aide, puis juge par elle-même. Dites-nous quel poste vous souhaitez accompagner.",
+    "aiSummary": "Le coaching individuel Axion-IA part du poste de la personne accompagnée. Il convient quand les métiers d'une même entreprise ont des besoins différents.",
+    "metaTitle": "Coaching IA adapté à chaque poste",
+    "metaDescription": "Secrétaire, manager, ressources humaines, direction : des besoins différents. Découvrez un coaching individuel sur l'IA, bâti autour d'un seul poste.",
+    "ogTitle": "Un poste, des besoins bien à lui",
+    "ogDescription": "Six portraits au travail pour rappeler que l'aide utile n'est pas la même partout.",
+    "embedTitle": "Six métiers, six attentes",
+    "keywordsPrimary": "coaching individuel IA par métier",
+    "keywordsSecondary": [
+      "responsable d'exploitation logistique",
+      "assistante de direction",
+      "accompagnement d'un salarié"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on accompagner une personne qui n'est pas dirigeante ?",
+        "reponse": "Oui. Le travail porte sur les tâches de la personne choisie, qu'elle dirige une équipe ou qu'elle tienne le secrétariat."
+      },
+      {
+        "question": "Comment choisir le premier salarié concerné ?",
+        "reponse": "Souvent celui qui a une tâche précise à alléger et l'envie d'essayer. Nous pouvons en parler avant de décider."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "métiers de l'entrepôt aux attentes opposées",
+      "secteur": "logistique",
+      "processus": [
+        "planning",
+        "recrutement"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

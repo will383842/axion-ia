@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-crm-boutique-12-clients-absents-34-pourcent-retour-relance-carre",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Reprendre contact avec les habitués de la boutique",
+    "alt": "Tablette posée dans une boutique de vêtements, affichant clients absents, anniversaires et retours",
+    "caption": "Une vue de comptoir pour penser aux clientes et clients qu'on ne voit plus.",
+    "description": "Une habituée ne pousse plus la porte, et vous ne l'avez remarqué que trop tard ? La photo place une tablette sur un support en bois, au milieu d'une boutique de vêtements. L'écran liste des clients absents, des anniversaires proches et une part de personnes revenues. Autour, on voit des étoffes pliées, une étiquette « Nouvelle Collection » et des portants. Quand vous êtes peu nombreux en magasin, relancer chaque personne à la main devient vite impossible. Pour garder le lien, nous pouvons mettre en place sur mesure des rappels et des brouillons de messages. L'IA propose, vous choisissez à qui écrire et sur quel ton. Seuls les clients ayant accepté vos messages sont concernés. Parlons de votre magasin : écrivez-nous, ou découvrez la Journée IA.",
+    "aiSummary": "L'IA peut repérer les habitués devenus discrets et préparer un message. Axion-IA règle cela sur mesure, avec l'accord des clients et votre validation.",
+    "metaTitle": "Fidéliser en boutique sans y passer ses soirées",
+    "metaDescription": "Une tablette parmi les étoffes signale des habitués absents et des anniversaires. Voyez comment préparer vos messages de boutique avec leur accord.",
+    "ogTitle": "Qui n'avez-vous pas revu depuis un moment ?",
+    "ogDescription": "Une tablette au comptoir d'un magasin de mode, pour parler du lien avec vos habitués.",
+    "embedTitle": "Le suivi des clients au comptoir",
+    "keywordsPrimary": "fidélisation clients boutique IA",
+    "keywordsSecondary": [
+      "magasin de vêtements",
+      "relance des habitués",
+      "message d'anniversaire"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Ai-je le droit d'envoyer un SMS à tous mes acheteurs ?",
+        "reponse": "Pas à n'importe qui. Il faut respecter les règles sur la prospection et offrir un moyen simple de se désinscrire."
+      },
+      {
+        "question": "Mes fiches sont incomplètes, est-ce bloquant ?",
+        "reponse": "Non, mais on commence par les nettoyer. Mieux vaut peu d'informations justes qu'un fichier rempli de doublons."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "habitués qu'on ne voit plus et que personne n'a le temps de rappeler",
+      "secteur": "commerce",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

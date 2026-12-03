@@ -1,0 +1,67 @@
+{
+  "slug": "axion-ia-hero-ville-nanterre-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "nanterre",
+  "texteImage": "NANTERRE — Implémentez l'IA dans votre entreprise ; Formation ; 1 TO 1 ; Audit entreprise ; Implémentation ; Automatisation & SaaS web augmenté à l'IA ; Gain de productivité ; Meilleure prise de décision ; Sécurité & conformité ; Innovation durable ; L'IA au service de votre performance ; TPE · PME · ETI ; Axion-IA.com.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « Gain de productivité », « Sécurité & conformité » et du jargon (SaaS, implémentation) : rien n'est repris. Image à revoir (lot des images à promesse). Page de la ville non indexée : aucun lien de ville."
+  ],
+  "fiche": {
+    "title": "Nanterre : des chiffres de fin de mois plus faciles à réunir",
+    "alt": "Quartier d'affaires aux tours de verre et à la grande arche, rivière et pont ; pavés à icônes autour du logo Axion-IA",
+    "caption": "Un visuel nanterrien à partager avec une direction financière pour parler du suivi des chiffres.",
+    "description": "À Nanterre, chaque service vous envoie-t-il ses chiffres sous une forme différente en fin de mois ? Sur l'image, une grande arche claire et des tours de verre dominent une rivière enjambée par un pont. Un cadre aux angles coupés réunit cinq pavés : formation, accompagnement, audit, mise en place et tâches répétitives. Au centre, un croquis d'immeubles entoure le logo Axion-IA. Prenons l'exemple d'un service comptable. Les tableaux arrivent par plusieurs voies et se ressaisissent avant toute lecture. La mise en place sur mesure rassemble ces chiffres à votre façon de travailler. Votre équipe vérifie. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Nanterre, la mise en place sur mesure d'Axion-IA rassemble les chiffres de plusieurs services pour un service comptable. L'équipe vérifie avant diffusion.",
+    "metaTitle": "IA à Nanterre : réunir les chiffres de plusieurs services",
+    "metaDescription": "Une grande arche, des tours de verre et un croquis autour du logo Axion-IA. Un service comptable de Nanterre peut y réunir ses chiffres plus simplement.",
+    "ogTitle": "Nanterre : tous vos chiffres, sous une même forme ?",
+    "ogDescription": "Arche claire, tours de verre et rivière : l'invitation d'une direction financière à simplifier son suivi.",
+    "embedTitle": "Nanterre, l'arche et les tours de verre",
+    "keywordsPrimary": "IA service comptable Nanterre",
+    "keywordsSecondary": [
+      "suivi des chiffres",
+      "direction financière",
+      "tableaux de fin de mois"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il changer d'outil comptable ?",
+        "reponse": "Non. L'IA travaille avec les logiciels que vous utilisez déjà."
+      },
+      {
+        "question": "Qui vérifie les chiffres rassemblés par l'outil ?",
+        "reponse": "Une personne de votre service. Elle compare avec les sources et valide avant tout envoi."
+      },
+      {
+        "question": "Par quel service commencer dans une grande structure ?",
+        "reponse": "Par un seul, le plus volontaire. On essaie sur ses vrais tableaux avant d'élargir."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "tableaux de suivi envoyés sous des formes différentes",
+      "secteur": "comptabilité",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

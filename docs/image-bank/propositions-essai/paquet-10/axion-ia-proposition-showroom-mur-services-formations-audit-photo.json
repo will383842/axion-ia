@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-proposition-showroom-mur-services-formations-audit-photo",
+  "lot": "paquet-10",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Accueillir les visiteurs avec des réponses claires",
+    "alt": "Salon clair : grand mur crème avec logo, pictogrammes et carte du monde, fauteuil rond et olivier au premier plan",
+    "caption": "Un espace d'accueil calme, où l'on imagine un échange sans se presser avec ses visiteurs.",
+    "description": "Les visiteurs de votre agence repartent-ils avec une réponse claire à chacune de leurs questions ? Dans un salon baigné de lumière, un grand mur crème porte le logo et quatre pictogrammes en rang. À droite, une carte du monde en petits points, et de larges bandes orange en diagonale. Devant, un fauteuil rond, une table basse avec une tasse et des livres, et un olivier en pot. Prenons l'exemple d'une agence immobilière. Les visiteurs demandent les mêmes informations sur les biens et les démarches. En formation, l'équipe apprend à préparer ses réponses avec l'IA, puis les adapte à chaque personne reçue. Dites-nous comment vous recevez vos visiteurs. Pour commencer, pensez à la Journée IA, dans vos locaux.",
+    "aiSummary": "Les formations Axion-IA aident une équipe d'accueil à préparer des réponses claires avec l'IA. Elle les adapte ensuite à chaque visiteur.",
+    "metaTitle": "Équipe d'accueil : préparer ses réponses avec l'IA",
+    "metaDescription": "Un salon lumineux, un mur crème avec logo, carte orange et bandes diagonales, un fauteuil et un olivier. Une formation pour mieux répondre à vos visiteurs.",
+    "ogTitle": "Un accueil qui prend le temps de répondre",
+    "ogDescription": "Un salon calme pour parler des questions que vos visiteurs posent toujours.",
+    "embedTitle": "Salon d'accueil avec mur au logo Axion-IA",
+    "keywordsPrimary": "formation IA équipe d'accueil",
+    "keywordsSecondary": [
+      "agence immobilière",
+      "questions des visiteurs",
+      "réponses claires"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Cette formation concerne-t-elle l'accueil physique ?",
+        "reponse": "Oui, comme les messages écrits. On travaille sur les questions que vos visiteurs posent le plus souvent."
+      },
+      {
+        "question": "Mon équipe doit-elle apprendre un nouveau logiciel ?",
+        "reponse": "Pas forcément. On utilise des outils simples, en commençant par ce que votre équipe connaît déjà."
+      },
+      {
+        "question": "Les réponses restent-elles personnalisées ?",
+        "reponse": "Oui. L'outil prépare une base, et chaque personne l'adapte à son interlocuteur avant de répondre."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "visiteurs qui posent les mêmes questions",
+      "secteur": "immobilier",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "formations"
+    }
+  }
+}

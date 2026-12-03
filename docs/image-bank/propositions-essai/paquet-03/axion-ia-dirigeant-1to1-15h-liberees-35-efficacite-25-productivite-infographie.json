@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-dirigeant-1to1-15h-liberees-35-efficacite-25-productivite-infographie",
+  "lot": "paquet-03",
+  "module": "un-a-un",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Coaching individuel : faire le point sur vos priorités",
+    "alt": "Infographie : un dirigeant pensif à son bureau, une femme qui prend des notes et des pictogrammes",
+    "caption": "Un visuel pour poser la question de vos priorités avant d'ouvrir un nouvel outil.",
+    "description": "Vous dirigez, mais vos journées partent-elles surtout à traiter l'urgence ? L'infographie montre un homme en costume, la main au menton, devant son ordinateur. Plus bas, une femme souriante écrit dans un carnet. Autour, des pictogrammes évoquent le calendrier, la cible, l'horloge et la progression. Le titre annonce un travail en 1 to 1. Prenons l'exemple d'un associé dans l'expertise comptable. Entre les bilans et les questions de l'équipe, ses propres décisions attendent. Le coaching individuel donne un temps pour clarifier vos sujets et essayer l'IA sur vos documents. Vous repartez avec les points que vous aurez choisi de travailler, sans résultat annoncé d'avance. Pour vérifier si ce format vous convient, écrivez-nous. La Journée IA, elle, réunit votre équipe sur place.",
+    "aiSummary": "Le coaching individuel aide un dirigeant à clarifier ses priorités et à tester l'IA sur ses sujets. Axion-IA l'adapte à votre situation.",
+    "metaTitle": "Dirigeant : un coaching individuel sur l'IA",
+    "metaDescription": "Un homme réfléchit à son bureau, une femme prend des notes : cette infographie ouvre un sujet. Parlons d'un accompagnement individuel du dirigeant.",
+    "ogTitle": "Et vos priorités à vous, quand passent-elles ?",
+    "ogDescription": "Un face-à-face au calme pour parler du temps que le dirigeant se réserve.",
+    "embedTitle": "Dirigeant et notes en tête à tête",
+    "keywordsPrimary": "coaching individuel dirigeant IA",
+    "keywordsSecondary": [
+      "priorités du dirigeant",
+      "associé expert-comptable",
+      "accompagnement en tête à tête"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Que préparer pour une séance en tête à tête ?",
+        "reponse": "Une liste courte de vos sujets qui coincent et un ou deux documents sans informations sensibles."
+      },
+      {
+        "question": "Ce format remplace-t-il la formation des collaborateurs ?",
+        "reponse": "Non. Il s'adresse à vous. Si l'équipe doit apprendre à son tour, une formation distincte se construit ensuite."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "dirigeant absorbé par la production, sans temps pour ses propres choix",
+      "secteur": "expertise comptable",
+      "processus": [
+        "planning",
+        "pilotage-chiffres"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

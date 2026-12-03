@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-logo-horizontal-fond-blanc-bordure-orange",
+  "lot": "paquet-09",
+  "module": "logo",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Logo Axion-IA seul, sans .com, dans une pilule orange",
+    "alt": "Nom Axion-IA en noir et orange rouille dans une pilule horizontale à fine bordure orange, sur fond blanc très aéré",
+    "caption": "Pour un document sobre où la mention .com paraîtrait en trop.",
+    "description": "Ici, le logo d'Axion-IA se dépouille au maximum. La pilule a une fine bordure d'un orange rouille. Dedans, « Axion » se lit en noir, puis un trait d'union et « IA » en orange penché. Il n'y a pas de « .com » ici. De larges marges blanches entourent la pilule. Axion-IA est une start-up française. Une Journée IA se déroule en deux temps, dans vos locaux. Le matin, un audit ; l'après-midi, la formation de vos équipes. Chaque participant reçoit une attestation pour l'après-midi. Écrivez-nous pour en parler.",
+    "aiSummary": "Ce logo épuré est celui d'Axion-IA, start-up française. Sa Journée IA mêle audit le matin et formation l'après-midi.",
+    "metaTitle": "Logo épuré d'Axion-IA, sans .com",
+    "metaDescription": "Le nom Axion-IA seul, en noir et orange rouille, dans une pilule à fine bordure. La marque d'une start-up dont la Journée IA a lieu dans vos locaux.",
+    "ogTitle": "Axion-IA : le logo dépouillé",
+    "ogDescription": "Un nom noir et orange rouille dans une pilule fine, sans .com, avec de larges marges.",
+    "embedTitle": "Logo épuré Axion-IA sans .com",
+    "keywordsPrimary": "logo Axion-IA épuré",
+    "keywordsSecondary": [
+      "logo sans .com",
+      "orange rouille",
+      "Journée IA"
+    ],
+    "faq": [
+      {
+        "question": "Pourquoi cette version n'affiche-t-elle pas « .com » ?",
+        "reponse": "C'est la version la plus sobre de la marque. Elle sert quand l'adresse du site est déjà écrite à côté."
+      },
+      {
+        "question": "Que contient une Journée IA ?",
+        "reponse": "Un audit le matin, la formation de vos équipes l'après-midi. Rien de technique à préparer."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "marque sobre pour un document officiel",
+      "secteur": "aucun",
+      "processus": [
+        "communication"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "slug": "axion-ia-hero-ville-reims-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "reims",
+  "texteImage": "REIMS — Gagnez du temps, développez votre entreprise ; Réduisez vos coûts ; Maximisez vos résultats ; Axion-IA.com ; TPE · PME · ETI ; 100% GAGNANT — Moins de complexité, plus de performance.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « 100% GAGNANT », « Réduisez vos coûts », « Maximisez vos résultats » et une pièce au signe euro : chiffre et promesses de résultat non repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "Reims : accueillir mieux les visiteurs de votre domaine",
+    "alt": "Cathédrale gothique et place pavée au soleil couchant derrière un disque crème à pavés, avec le logo Axion-IA au centre",
+    "caption": "Un visuel rémois à partager avec un domaine viticole pour parler des demandes de visite et de commande.",
+    "description": "À Reims, votre domaine traite-t-il chaque demande de visite ou de commande à la main ? Sur l'image, une cathédrale gothique à deux tours domine une place pavée au soleil couchant. Un café et une façade de pierre se devinent à droite. Un grand disque crème rassemble une horloge, une courbe avec pièce, une cible et un bandeau. Au centre, un dessin de la cathédrale entoure le logo Axion-IA. Prenons l'exemple d'un vigneron. Les messages arrivent par mail, par téléphone et au caveau. L'IA prépare les réponses ; il relit. Parlons-en : écrivez-nous. Pour commencer : la Journée IA, dans vos locaux, sans rien de technique à préparer.",
+    "aiSummary": "À Reims, la Journée IA d'Axion-IA aide un domaine viticole à répondre plus vite aux demandes de visite. Le vigneron relit chaque réponse.",
+    "metaTitle": "Journée IA à Reims pour un domaine viticole",
+    "metaDescription": "Une cathédrale à deux tours, une place pavée et un disque crème au logo Axion-IA. Un domaine rémois peut y mieux répondre à ses visiteurs et à ses commandes.",
+    "ogTitle": "Reims : vos demandes de visite attendent-elles ?",
+    "ogDescription": "Cathédrale gothique et place pavée au couchant : l'invitation d'un domaine à répondre plus vite.",
+    "embedTitle": "Reims, la cathédrale et le disque crème",
+    "keywordsPrimary": "Journée IA Reims domaine viticole",
+    "keywordsSecondary": [
+      "vigneron",
+      "demandes de visite",
+      "commandes au caveau"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/grand-est/reims"
+    ],
+    "faq": [
+      {
+        "question": "Un domaine de petite taille peut-il en profiter ?",
+        "reponse": "Oui. La journée part de vos vrais messages et se tient dans vos locaux."
+      },
+      {
+        "question": "Mes saisonniers peuvent-ils y participer ?",
+        "reponse": "À vous de choisir les participants. Chacun reçoit une attestation pour l'après-midi de formation."
+      },
+      {
+        "question": "Quels mails de visiteurs faut-il rassembler ?",
+        "reponse": "Quelques messages récents de demandes de visite et de commande suffisent."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "demandes de visite et de commande traitées à la main",
+      "secteur": "agriculture",
+      "processus": [
+        "trouver-clients"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-analyse-contrat-clauses-risque-68-pages-2-minutes-ia-banniere",
+  "lot": "L0",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Relire un contrat épais sans passer à côté d'une clause",
+    "alt": "Pile de pages titrée « Contrat », faisceau orange et passages surlignés en rouge avec des triangles d'alerte",
+    "caption": "Un support pour expliquer à votre équipe quels passages méritent un second regard avant de signer.",
+    "description": "Un marché est à signer et personne n'a eu le temps de tout lire ? La bannière montre une épaisse pile de pages, avec le mot « Contrat » en tête. Un appareil noir projette un trait de lumière orange sur le texte. Des encadrés rouges signalent une « clause de responsabilité illimitée », une « résiliation sans indemnité » et une « juridiction exclusive ». Prenons l'exemple d'une entreprise du bâtiment qui reçoit un marché de sous-traitance au retour d'une visite de chantier. Le risque est de signer un engagement lourd, repéré trop tard. Pour mieux préparer la relecture, Axion-IA peut mettre en place sur mesure une aide par l'IA. Elle pointe les passages à examiner. La décision reste la vôtre, avec votre conseil juridique pour les points sensibles. Envoyez-nous un message au sujet de vos contrats. Les petites et moyennes entreprises peuvent aussi débuter par la Journée IA.",
+    "aiSummary": "L'IA peut signaler les passages d'un contrat qui demandent de l'attention. Axion-IA peut installer cette aide sur mesure, et un humain garde la décision.",
+    "metaTitle": "Contrat à relire : repérer les passages sensibles",
+    "metaDescription": "Une pile de pages et des alertes rouges. Voyez comment préparer la relecture d'un contrat avec l'IA, sans lui confier la décision. Écrivez-nous.",
+    "ogTitle": "Avant de signer, où regarder en priorité ?",
+    "ogDescription": "Des passages surlignés sur une pile de pages : un point de départ pour parler de vos relectures de contrats.",
+    "embedTitle": "Les passages surlignés d'un contrat",
+    "keywordsPrimary": "relecture de contrat IA",
+    "keywordsSecondary": [
+      "clauses à surveiller",
+      "marché de sous-traitance",
+      "contrat dans le bâtiment"
+    ],
+    "faq": [
+      {
+        "question": "L'IA remplace-t-elle l'avis d'un juriste ?",
+        "reponse": "Non. Elle aide à retrouver des passages à examiner. Pour interpréter une clause ou négocier, adressez-vous à un professionnel du droit."
+      },
+      {
+        "question": "Peut-on lui indiquer nos propres points de vigilance ?",
+        "reponse": "C'est le principe d'une mise en place sur mesure. On part des clauses que vous surveillez déjà et de vos modèles."
+      },
+      {
+        "question": "Que se passe-t-il si un passage important n'est pas signalé ?",
+        "reponse": "Aucun outil n'est infaillible. Gardez une relecture humaine, surtout pour les engagements qui pèsent lourd sur votre entreprise."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "marché de sous-traitance à signer sans temps de lecture",
+      "secteur": "BTP",
+      "processus": [
+        "qualite"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

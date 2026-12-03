@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-audit-ia-une-journee-mois-gagnes-switch-on-carre",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Une journée pour s'y mettre, à l'atelier agricole",
+    "alt": "Interrupteur « IA » allumé entre un nœud de fils à étiquettes et des cartes orange surmontées de barres",
+    "caption": "Les étiquettes de gauche servent à nommer ce qui pèse avant de préparer une journée avec l'équipe.",
+    "description": "En pleine saison, les tracteurs en panne s'accumulent et le planning des mécaniciens change sans arrêt ? Au centre de l'image, un interrupteur porte un bouton orange « IA » en position allumée. À gauche, des notes parlent de tâches répétitives, de données éparses, de décisions lentes et de temps perdu. À droite, des cartes et un graphique illustrent les buts recherchés. Prenons l'exemple d'une concession de matériel agricole. La Journée IA se déroule dans vos locaux. Le matin, un audit regarde le travail ; l'après-midi, les équipes se forment sur leurs propres dossiers. Rien de technique à préparer, pensez aux demandes de dépannage qui reviennent. Écrivez-nous pour choisir les participants.",
+    "aiSummary": "La Journée IA d'Axion-IA réunit un audit le matin et une formation des équipes l'après-midi. Elle se tient dans vos locaux.",
+    "metaTitle": "Journée IA en concession de matériel agricole",
+    "metaDescription": "Un interrupteur orange entre fils emmêlés et cartes. Découvrez la Journée IA, avec audit le matin et formation de votre équipe agricole ensuite.",
+    "ogTitle": "Passer à l'essai, sur vos propres dossiers",
+    "ogDescription": "Un bouton allumé pour figurer le premier pas, fait ensemble dans vos locaux.",
+    "embedTitle": "L'interrupteur allumé et ses notes",
+    "keywordsPrimary": "Journée IA matériel agricole",
+    "keywordsSecondary": [
+      "dépannage en saison",
+      "planning des mécaniciens",
+      "formation dans vos locaux"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Une seule journée suffit-elle à tout changer ?",
+        "reponse": "Non. Elle sert à faire un état des lieux et à former l'équipe. La suite dépend de vos choix et de votre pratique."
+      },
+      {
+        "question": "Les participants reçoivent-ils une attestation ?",
+        "reponse": "Oui, une par participant pour la formation de l'après-midi."
+      },
+      {
+        "question": "Quels dossiers apporter à la formation ?",
+        "reponse": "Ceux du quotidien, comme des demandes d'intervention ou des comptes rendus, en écartant ce qui doit rester confidentiel."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "dépannages empilés pendant la saison",
+      "secteur": "matériel agricole",
+      "processus": [
+        "planning"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

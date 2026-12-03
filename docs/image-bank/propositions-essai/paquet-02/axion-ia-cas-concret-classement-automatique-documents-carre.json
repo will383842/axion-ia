@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-cas-concret-classement-automatique-documents-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Service juridique : retrouver un contrat sans fouiller",
+    "alt": "Avant et après : documents en vrac venus de plusieurs sources, puis dossiers rangés et recherche",
+    "caption": "Un avant et après à partager entre juristes, achats et comptabilité pour parler d'un classement commun.",
+    "description": "Vos juristes cherchent la dernière version signée entre les messageries, les clés et les dossiers partagés ? La partie « Avant » montre des documents en vrac. Ils viennent du courriel, du numériseur, d'une messagerie ou d'une clé. Au centre, un rond orange annonce classer, renommer, archiver et indexer. La partie « Après » présente des dossiers Clients, Fournisseurs, Contrats et Factures, puis une barre de recherche. Dans une entreprise de taille intermédiaire, chaque service nomme ses fichiers à sa façon. Une mise en place sur mesure commence par fixer des règles communes de nom et de droits d'accès. L'IA peut ensuite proposer un classement, qu'une personne confirme sur les pièces sensibles. Décrivez-nous vos sources de documents : nous en discuterons.",
+    "aiSummary": "Des règles communes de classement précèdent tout outil dans un service juridique. L'IA peut ensuite proposer un rangement à confirmer.",
+    "metaTitle": "Service juridique : classer et retrouver les actes",
+    "metaDescription": "Des fichiers éparpillés à gauche, quatre dossiers et une recherche à droite. Une base de réflexion pour le classement des contrats d'un service juridique.",
+    "ogTitle": "Où se trouve la version signée ?",
+    "ogDescription": "Courriel, clé, espace partagé : les pièces arrivent de partout. Le schéma montre un rangement par grandes familles.",
+    "embedTitle": "Documents avant et après classement",
+    "keywordsPrimary": "classement des contrats d'entreprise",
+    "keywordsSecondary": [
+      "direction juridique",
+      "recherche de documents",
+      "droits d'accès aux dossiers"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/audit"
+    ],
+    "faq": [
+      {
+        "question": "Les droits d'accès sont-ils conservés après le classement ?",
+        "reponse": "C'est une exigence à poser dès le départ. Un document confidentiel ne doit pas devenir visible parce qu'il a changé de dossier."
+      },
+      {
+        "question": "Faut-il abandonner notre espace de stockage actuel ?",
+        "reponse": "Pas nécessairement. La solution se dessine à partir de vos outils, après avoir vérifié ce qu'ils permettent."
+      },
+      {
+        "question": "Par quel type de document commencer ?",
+        "reponse": "Choisissez une famille bien délimitée et souvent recherchée, comme les contrats fournisseurs. Les règles s'éprouvent là avant d'être étendues."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "versions signées introuvables entre services",
+      "secteur": "juridique (direction juridique interne)",
+      "processus": [
+        "paperasse-facturation",
+        "qualite"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

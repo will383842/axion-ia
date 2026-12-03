@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-hero-ville-courbevoie-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "courbevoie",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Ingénierie à Courbevoie : des chiffres lisibles",
+    "alt": "Cercle de services devant les tours vitrées et la rivière de Courbevoie, photo des gratte-ciel au centre",
+    "caption": "Pour ouvrir en comité de direction la question des marges par projet.",
+    "description": "Chaque direction apporte son tableau et le comité passe la réunion à les réconcilier ? De hautes tours de verre se dressent le long de l'eau, sous un ciel doré. Le cercle présente plusieurs domaines, de la formation aux sites web, autour d'une photo du même horizon et d'un pont. Prenons l'exemple d'un groupe d'ingénierie. Heures passées, achats et factures vivent dans des outils séparés, et la rentabilité d'une mission apparaît tard. L'audit d'Axion-IA examine comment ces informations circulent entre services. Il indique où l'IA pourrait aider à les rapprocher. Contactez-nous pour cadrer le périmètre.",
+    "aiSummary": "Un groupe d'ingénierie peut faire auditer le parcours de ses chiffres avant d'y ajouter l'IA. Axion-IA mène cet examen.",
+    "metaTitle": "Pilotage des missions à Courbevoie",
+    "metaDescription": "Tours de verre le long de l'eau et cercle d'icônes. Courbevoie illustre un audit destiné à rapprocher les chiffres dispersés entre vos directions.",
+    "ogTitle": "Un comité, plusieurs versions des chiffres",
+    "ogDescription": "L'horizon vertical de Courbevoie, pour interroger la lecture des marges.",
+    "embedTitle": "Les tours de Courbevoie",
+    "keywordsPrimary": "audit IA pilotage ingénierie",
+    "keywordsSecondary": [
+      "rentabilité par mission",
+      "ETI à Courbevoie",
+      "chiffres entre services"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Plusieurs filiales peuvent-elles entrer dans le même audit ?",
+        "reponse": "Cela se décide au cadrage. On peut commencer par une entité, puis élargir si la méthode vous convient."
+      },
+      {
+        "question": "Qui doit participer côté direction ?",
+        "reponse": "La finance, un responsable de projets et la personne qui gère vos logiciels offrent déjà un bon point de départ."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "tableaux contradictoires en comité de direction",
+      "secteur": "ingénierie",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "audit"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-le-havre-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "le-havre",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Transitaire au Havre : chaque demande suivie",
+    "alt": "Arche de conteneurs colorés et haute tour au Havre, quai mouillé et rubriques avec cible et horloge",
+    "caption": "Pour discuter avec le service d'exploitation des demandes de cotation encore sans réponse.",
+    "description": "Un importateur demande une cotation et la réponse attend le tarif d'une compagnie maritime ? D'un côté du bassin s'élève une arche de conteneurs multicolores ; de l'autre, une tour claire domine les façades. Devant, une horloge, une cible, des cases cochées et des barres au signe euro. Prenons l'exemple d'un commissionnaire de transport maritime. Chaque cotation réclame plusieurs échanges, et un rappel oublié laisse partir une affaire. Axion-IA forme vos équipes à résumer les fils de courriels et à préparer les réponses avec l'IA. La validation reste dans vos mains. Contactez-nous pour choisir un format. La Journée IA figure parmi les manières de commencer.",
+    "aiSummary": "Les équipes d'un transitaire peuvent se former à résumer leurs échanges et préparer leurs cotations. Chaque envoi reste validé par elles.",
+    "metaTitle": "Cotations de fret au Havre",
+    "metaDescription": "Arche de conteneurs et grande tour au bord du bassin. Une vue du Havre pour les transitaires qui veulent suivre chaque demande de cotation reçue.",
+    "ogTitle": "Cotation demandée, rappel oublié",
+    "ogDescription": "Conteneurs colorés et quai havrais, pour songer aux demandes qui patientent.",
+    "embedTitle": "L'arche de conteneurs du Havre",
+    "keywordsPrimary": "formation IA transitaire Le Havre",
+    "keywordsSecondary": [
+      "cotations maritimes",
+      "suivi des courriels",
+      "commissionnaire de transport"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/normandie/le-havre"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on se former sur des courriels rédigés en anglais ?",
+        "reponse": "Oui, les exercices reprennent vos échanges habituels, quelle que soit la langue, après retrait des informations sensibles."
+      },
+      {
+        "question": "L'IA connaît-elle les tarifs des compagnies ?",
+        "reponse": "Ne comptez pas là-dessus. Les montants viennent de vos sources ; l'outil aide à rédiger autour."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "cotations laissées sans rappel",
+      "secteur": "commission de transport maritime",
+      "processus": [
+        "suivi-commercial"
+      ],
+      "offre": "formations"
+    }
+  }
+}

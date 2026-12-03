@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-colombes-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "colombes",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Nettoyage à Colombes : accueillir les nouveaux",
+    "alt": "Roue de pictogrammes orange pour Colombes, avec berge de rivière, immeubles et pancarte au nom de la ville",
+    "caption": "Un prétexte pour réfléchir avec vos chefs d'équipe au premier jour d'une recrue.",
+    "description": "Chaque nouvelle recrue repose les mêmes questions à un chef d'équipe déjà parti sur un autre site ? Une grande roue crème présente une toque de diplômé, un robot, un engrenage, une loupe et deux silhouettes. Elle se tient près d'une berge au soleil bas, avec des immeubles et un panneau « Colombes ». Prenons l'exemple d'une entreprise de propreté. Consignes de produits, codes d'accès et ordre des passages changent d'un local à l'autre. Une formation Axion-IA apprend aux encadrants à rédiger avec l'IA des fiches de poste claires. Ils les relisent sur le terrain. Envoyez-nous un message pour en discuter. Les responsables peuvent également débuter ensemble par la Journée IA.",
+    "aiSummary": "Des encadrants d'une entreprise de propreté peuvent apprendre à rédiger des fiches d'accueil avec l'IA. Axion-IA assure cette formation.",
+    "metaTitle": "Accueil des recrues à Colombes",
+    "metaDescription": "Roue d'icônes orange au bord de l'eau, panneau Colombes. Une image pour penser l'arrivée des nouveaux agents dans une entreprise de propreté locale.",
+    "ogTitle": "Premier jour, et personne pour expliquer",
+    "ogDescription": "Silhouettes, robot et engrenage dessinés pour parler transmission des consignes.",
+    "embedTitle": "La roue de Colombes",
+    "keywordsPrimary": "accueil nouveaux agents propreté",
+    "keywordsSecondary": [
+      "fiches de consignes",
+      "recrutement à Colombes",
+      "formation des encadrants"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Les fiches peuvent-elles exister en plusieurs langues pour les agents ?",
+        "reponse": "L'IA peut préparer des versions traduites. Faites-les vérifier par quelqu'un qui parle la langue, surtout pour les produits."
+      },
+      {
+        "question": "Les codes d'accès des sites doivent-ils être saisis dans l'outil ?",
+        "reponse": "Mieux vaut les laisser à part. La formation montre quelles informations ne pas confier à l'IA."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "consignes répétées oralement à chaque embauche",
+      "secteur": "propreté et nettoyage",
+      "processus": [
+        "recrutement"
+      ],
+      "offre": "formations"
+    }
+  }
+}

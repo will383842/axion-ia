@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-intervention-ia-rapide-resultats-concrets-entreprise-carre",
+  "lot": "paquet-08",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Se former entre deux ouvertures de boutique",
+    "alt": "Visuel carré crème : logo Axion-IA dans un cadre orange arrondi, grande phrase noire et orange, chronomètre et vague orange",
+    "caption": "Un support à partager avec un commerçant pour parler du temps qu'il peut libérer pour se former.",
+    "description": "Commerçant, trouvez-vous le temps de vous former entre l'ouverture de la boutique et la fermeture ? Le visuel est carré, sur fond crème. En haut, le logo Axion-IA est entouré d'un cadre orange aux coins arrondis. Au milieu, une grande phrase en noir et orange occupe trois lignes. Dessous, un chronomètre orange, des traits de vitesse et une courte phrase. Une vague orange ferme le bas. Prenons l'exemple d'une boutique de vêtements. Entre les clients et les livraisons, le patron remet la formation à plus tard. La Journée IA se déroule dans vos locaux, sur votre fonctionnement. Parlons-en : écrivez-nous.",
+    "aiSummary": "Pour un commerçant qui manque de temps, Axion-IA propose la Journée IA, dans ses locaux. On commence par une journée, sans rien de technique à préparer.",
+    "metaTitle": "Journée IA pour commerçants pressés par le temps",
+    "metaDescription": "Un logo dans un cadre orange, une phrase en grandes lettres et un chronomètre. Une image pour parler de formation à l'IA quand le temps manque en boutique.",
+    "ogTitle": "Commerçants : une journée pour s'y mettre",
+    "ogDescription": "Un visuel crème, un chronomètre orange et une vague pour parler du temps en boutique.",
+    "embedTitle": "Visuel crème avec chronomètre orange",
+    "keywordsPrimary": "Journée IA commerçants",
+    "keywordsSecondary": [
+      "boutique de vêtements",
+      "manque de temps",
+      "formation du patron"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il fermer la boutique le jour de la formation ?",
+        "reponse": "On choisit ensemble un jour calme. La journée se tient dans vos locaux, avec les personnes qui comptent."
+      },
+      {
+        "question": "Dois-je savoir me servir d'un ordinateur avancé ?",
+        "reponse": "Non. On part de vos usages de tous les jours, sans rien de technique à préparer."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "patron qui repousse sa formation faute de temps",
+      "secteur": "commerce",
+      "processus": [
+        "trouver-clients",
+        "relation-client"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

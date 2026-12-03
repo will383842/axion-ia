@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-onboarding-rh-j-5-j90-90-pourcent-automatise-collaborateur-banniere",
+  "lot": "paquet-09",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Accueillir un nouveau salarié sans courir après les papiers",
+    "alt": "Frise d'accueil d'un salarié en quatre temps, du contrat signé au bilan, cases orange et sombres reliées par des flèches",
+    "caption": "Un schéma pour discuter, avec votre responsable du personnel, de ce qui se prépare avant l'arrivée.",
+    "description": "Quand un nouveau arrive, votre équipe court-elle après les accès, le badge et le planning ? Ce schéma suit un salarié en quatre temps, du contrat signé jusqu'au bilan de la période d'essai. Chaque temps aligne des cases reliées par des flèches : accès, courrier de bienvenue, badge, parcours de formation, questionnaire, bilan. Une légende distingue les cases orange des cases sombres, réservées aux actions humaines. Prenons l'exemple d'une PME industrielle qui recrute des opérateurs. Pour passer moins de temps à chercher les bons documents, une mise en place sur mesure prépare ces pièces. Vous gardez les étapes humaines. Écrivez-nous.",
+    "aiSummary": "Pour l'arrivée d'un salarié, la mise en place sur mesure d'Axion-IA prépare les pièces. Les étapes humaines restent à l'équipe.",
+    "metaTitle": "Arrivée d'un salarié : moins de papiers à courir",
+    "metaDescription": "Un schéma en quatre temps, du contrat signé au bilan, avec des cases orange et sombres. De quoi parler de l'accueil d'un nouveau dans votre PME industrielle.",
+    "ogTitle": "Accueillir un nouveau, étape par étape",
+    "ogDescription": "Quatre temps, des cases reliées par des flèches, et des étapes humaines que l'on garde.",
+    "embedTitle": "Frise d'accueil d'un salarié",
+    "keywordsPrimary": "accueil d'un nouveau salarié",
+    "keywordsSecondary": [
+      "PME industrielle",
+      "recrutement d'opérateurs",
+      "documents d'arrivée"
+    ],
+    "faq": [
+      {
+        "question": "Quelles étapes de l'arrivée peut-on préparer à l'avance ?",
+        "reponse": "Les documents, le courrier de bienvenue, le planning du premier jour. L'accueil en personne reste à vos équipes."
+      },
+      {
+        "question": "Mon logiciel de paie ou de planning peut-il rester en place ?",
+        "reponse": "Oui. On part de vos outils actuels et de vos habitudes de service du personnel."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "papiers et accès à régler à chaque arrivée",
+      "secteur": "industrie",
+      "processus": [
+        "recrutement"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

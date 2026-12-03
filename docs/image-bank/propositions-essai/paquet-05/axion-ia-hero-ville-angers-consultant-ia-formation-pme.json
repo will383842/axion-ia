@@ -1,0 +1,67 @@
+{
+  "slug": "axion-ia-hero-ville-angers-consultant-ia-formation-pme",
+  "lot": "paquet-05",
+  "module": "ville",
+  "villeSlug": "angers",
+  "texteImage": "ANGERS. Gagnez du temps, automatisez votre entreprise. Gagnez du temps. Augmentez vos résultats. Automatisez votre entreprise. Moins de tâches répétitives, plus de performance. TPE PME ETI.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le bloc au graphique avec signe euro est légendé « Gagnez du temps » alors que l'horloge est à part : libellé incohérent, image à corriger.",
+    "L'image promet temps gagné et résultats augmentés : non repris."
+  ],
+  "fiche": {
+    "title": "Pépinières d'Angers : organiser les saisons",
+    "alt": "Panneaux blancs « Angers » avec horloge, cible et robot, sur une rivière, un château à tours et des flèches d'église",
+    "caption": "Aux pépiniéristes angevins : de quoi ouvrir la discussion avant la prochaine pointe de saison.",
+    "description": "Quand les commandes de plants arrivent toutes ensemble, votre bureau suit-il le rythme ? Le visuel assemble des panneaux blancs bordés d'orange sur un décor d'Angers au crépuscule. On distingue la rivière, un pont, des flèches d'église et une grosse tour rayée du château. Une horloge, une cible, des barres et un petit robot illustrent les panneaux. Une pépinière reçoit des demandes de jardineries et de collectivités, avec des variétés et des dates différentes. La paperasse déborde quand la terre appelle dehors. Nos formations apprennent à vos salariés à préparer des confirmations claires et à les relire. Parlez-nous de vos semaines de pointe. La Journée IA permet aussi de commencer avec toute l'équipe.",
+    "aiSummary": "Pour les pépinières d'Angers, Axion-IA forme les salariés à préparer des confirmations de commande claires. Ils les relisent avant envoi.",
+    "metaTitle": "Formation IA à Angers pour les pépinières",
+    "metaDescription": "Château, rivière et panneaux orange au crépuscule. Un visuel d'Angers pour les pépiniéristes dont le bureau déborde en pleine saison. Écrivez-nous.",
+    "ogTitle": "Angers : votre bureau tient-il la saison ?",
+    "ogDescription": "Les tours du château veillent sur une question d'horticulteur : qui répond aux commandes quand tout pousse ?",
+    "embedTitle": "Angers, château et rivière au soir",
+    "keywordsPrimary": "formation IA Angers",
+    "keywordsSecondary": [
+      "pépinière angevine",
+      "commandes de végétaux",
+      "pointe saisonnière"
+    ],
+    "faq": [
+      {
+        "question": "Quelle période choisir pour former l'équipe d'une pépinière ?",
+        "reponse": "Plutôt un moment calme, avant les livraisons de saison, pour que chacun ait la tête libre."
+      },
+      {
+        "question": "Les noms latins des plantes posent-ils problème ?",
+        "reponse": "Il faut les relire. La formation montre comment fournir votre propre liste et contrôler le résultat."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/implantations/pays-de-la-loire/angers",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "commandes de plants qui tombent en même temps",
+      "secteur": "agriculture",
+      "processus": [
+        "suivi-commercial",
+        "planning"
+      ],
+      "offre": "formations"
+    }
+  }
+}

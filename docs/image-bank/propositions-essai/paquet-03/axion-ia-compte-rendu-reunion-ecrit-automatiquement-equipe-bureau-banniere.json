@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-compte-rendu-reunion-ecrit-automatiquement-equipe-bureau-banniere",
+  "lot": "paquet-03",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Compte rendu de réunion : ne plus le laisser traîner",
+    "alt": "Des personnes rassemblent leurs affaires autour d'une table où un portable affiche un résumé de réunion",
+    "caption": "Une scène de fin de réunion pour parler de ce qui doit être noté avant de se séparer.",
+    "description": "Chacun repart, et qui écrira ce qui vient d'être décidé ? La photo montre des hommes et des femmes debout autour d'une longue table, manteaux ou sac à la main. Au centre, un ordinateur portable affiche un résumé avec des actions, des décisions et des participants. L'un d'eux désigne l'écran en souriant. Prenons l'exemple d'une maison de santé après une réunion de coordination. Sans trace claire, une tâche convenue entre soignants et secrétariat peut être oubliée. Axion-IA peut mettre en place sur mesure une aide qui prépare un brouillon à partir de vos notes. Un participant le corrige avant diffusion. L'accord des personnes et la protection des données de santé se règlent d'abord. Écrivez-nous, ou démarrez par la Journée IA.",
+    "aiSummary": "L'IA peut préparer le brouillon d'un compte rendu, que quelqu'un relit avant envoi. Axion-IA l'installe sur mesure, avec des règles de confidentialité.",
+    "metaTitle": "Compte rendu préparé par l'IA, relu par l'équipe",
+    "metaDescription": "Autour d'une table, on enfile les manteaux tandis qu'un portable affiche décisions et actions. De quoi parler de vos comptes rendus qui tardent.",
+    "ogTitle": "La réunion finit, la rédaction commence",
+    "ogDescription": "Un écran de résumé au milieu de la table : qui chez vous garde la trace des décisions ?",
+    "embedTitle": "Résumé à l'écran en fin de réunion",
+    "keywordsPrimary": "compte rendu de réunion IA",
+    "keywordsSecondary": [
+      "suivi des décisions",
+      "réunion de coordination",
+      "maison de santé"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on enregistrer une réunion sans prévenir ?",
+        "reponse": "Non. Prévenez les participants, recueillez leur accord quand il est requis et évitez d'y mêler des informations sur des patients."
+      },
+      {
+        "question": "Le brouillon est-il fiable pour les prénoms et les dates ?",
+        "reponse": "Pas toujours. Une voix mal captée ou un sigle trompent l'outil ; une relecture rapide s'impose avant tout envoi."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "compte rendu que personne ne veut rédiger après la réunion",
+      "secteur": "santé",
+      "processus": [
+        "paperasse-facturation",
+        "qualite"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

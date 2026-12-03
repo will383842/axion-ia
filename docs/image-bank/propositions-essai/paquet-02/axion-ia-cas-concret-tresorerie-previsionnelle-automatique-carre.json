@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-cas-concret-tresorerie-previsionnelle-automatique-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Autocaristes : anticiper les creux de trésorerie",
+    "alt": "Courbe de trésorerie passée et prévue, liste des sources et deux alertes, risque et opportunité",
+    "caption": "Un exemple de prévision à examiner avec votre comptable avant la basse saison.",
+    "description": "Entre le gazole, les salaires et les règlements des écoles, vous découvrez les creux trop tard ? Le tableau montre une courbe noire pour le passé et des pointillés orange pour la suite. Une zone claire entoure la prévision. En dessous, des sources sont cochées : factures, charges, affaires en cours et fiscalité. Deux alertes évoquent un risque et une rentrée possible. Chez un autocariste, les sorties scolaires et la saison des groupes rythment les encaissements. Une mise en place sur mesure peut rassembler les échéances et préparer une prévision. Votre comptable garde son rôle. Discutons de vos échéances : écrivez-nous.",
+    "aiSummary": "Une prévision de trésorerie préparée à partir de vos échéances aide un autocariste à anticiper. Elle reste une estimation à vérifier.",
+    "metaTitle": "Transport de voyageurs : prévoir la trésorerie",
+    "metaDescription": "Une courbe pleine puis pointillée, des sources cochées et deux alertes. Un exemple pour suivre la trésorerie d'une entreprise d'autocars au fil des saisons.",
+    "ogTitle": "Voir venir le creux avant qu'il arrive",
+    "ogDescription": "Le passé en trait noir, la suite en pointillés : une prévision à lire avec prudence et à confronter au réel.",
+    "embedTitle": "La courbe de trésorerie prévue",
+    "keywordsPrimary": "trésorerie d'un autocariste",
+    "keywordsSecondary": [
+      "prévision d'encaissements",
+      "transport scolaire",
+      "échéances à suivre"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on se fier à la prévision pour investir dans un car ?",
+        "reponse": "Pas à elle seule. Elle repose sur des hypothèses qui peuvent changer. Une décision lourde se prend avec votre comptable et votre banque."
+      },
+      {
+        "question": "Que faut-il pour construire un premier suivi ?",
+        "reponse": "Vos factures émises, vos charges régulières, les échéances fiscales et les contrats connus. La qualité de ces éléments compte beaucoup."
+      },
+      {
+        "question": "À quel rythme les chiffres sont-ils actualisés ?",
+        "reponse": "Cela se choisit à la conception, selon la façon dont vos relevés et vos factures peuvent être récupérés."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "creux d'encaissement découverts trop tard",
+      "secteur": "transport de voyageurs en autocar",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

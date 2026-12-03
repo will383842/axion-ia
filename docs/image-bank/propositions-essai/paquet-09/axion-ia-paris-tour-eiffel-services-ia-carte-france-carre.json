@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-paris-tour-eiffel-services-ia-carte-france-carre",
+  "lot": "paquet-09",
+  "module": "ville",
+  "villeSlug": "paris",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Paris : consulter vos chiffres sans attendre le bilan",
+    "alt": "Tour Eiffel au-dessus d'immeubles parisiens, carte de France en points avec épingle, logo Axion-IA et icônes à gauche",
+    "caption": "Un visuel posé, pour réunir l'équipe qui suit les chiffres de l'entreprise.",
+    "description": "Dirigeant à Paris, ouvrez-vous vos tableaux de chiffres seulement quand le bilan arrive ? Cette image carrée associe deux univers. À gauche, le logo Axion-IA, le mot Paris et quatre icônes : cible, éclair, bouclier, barres. À droite, la tour Eiffel domine des immeubles clairs. Sur un mur, une carte de France en points porte une épingle. Au premier plan, un socle blanc, un disque orange et une arche bleu marine. Prenons l'exemple d'une agence de services à la personne. Un coaching individuel travaille avec vous, un à un, sur vos propres chiffres. Vous apprenez à les consulter quand vous en avez besoin. Écrivez-nous.",
+    "aiSummary": "À Paris, un dirigeant consulte ses chiffres sans attendre le bilan, grâce au coaching individuel d'Axion-IA. On travaille sur ses propres données.",
+    "metaTitle": "Coaching IA à Paris pour suivre vos chiffres",
+    "metaDescription": "La tour Eiffel, une carte de France en points et quatre icônes à côté du logo. Une image de Paris pour parler d'un coaching sur vos chiffres de tous les jours.",
+    "ogTitle": "Paris : vos chiffres, au bon moment",
+    "ogDescription": "Tour Eiffel, carte de France et formes colorées pour ouvrir la discussion sur le pilotage.",
+    "embedTitle": "Paris, tour Eiffel et carte de France",
+    "keywordsPrimary": "coaching IA Paris dirigeant",
+    "keywordsSecondary": [
+      "suivi des chiffres",
+      "services à la personne",
+      "accompagnement individuel"
+    ],
+    "faq": [
+      {
+        "question": "Quels chiffres regarde-t-on pendant le coaching ?",
+        "reponse": "Ceux de votre entreprise : factures, plannings, ventes. Vous choisissez ce qui vous intéresse le plus."
+      },
+      {
+        "question": "Combien de séances faut-il prévoir ?",
+        "reponse": "Le rythme se fixe avec vous, selon vos disponibilités et vos besoins du moment."
+      }
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact",
+      "/fr/implantations/ile-de-france/paris"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "chiffres consultés seulement au moment du bilan",
+      "secteur": "services à la personne",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

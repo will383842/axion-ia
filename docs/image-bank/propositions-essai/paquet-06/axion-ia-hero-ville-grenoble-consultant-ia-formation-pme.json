@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-grenoble-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "grenoble",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Électronique à Grenoble : trouver des clients",
+    "alt": "Triangle devant les Alpes enneigées, les bulles du téléphérique, l'Isère et les lettres « Grenoble »",
+    "caption": "Pour inviter bureau d'études et commerciaux à préciser ensemble à qui vous voulez parler.",
+    "description": "Vos ingénieurs savent tout expliquer, sauf pourquoi un industriel devrait vous appeler ? Les sommets blancs dominent Grenoble, ses quais, un pont sur la rivière et les bulles du téléphérique. Les grandes lettres de la ville répondent au triangle central, où montagnes dessinées et liseré tricolore se rejoignent. Prenons l'exemple d'un bureau d'études en électronique. Savoir-faire pointu, plaquette ancienne, prises de contact remises à plus tard : le carnet dépend du bouche-à-oreille. La Journée IA, menée chez vous, sert à clarifier vos cibles puis à entraîner l'équipe sur vos vraies présentations. Parlons de vos marchés : un formulaire vous attend.",
+    "aiSummary": "À Grenoble, la Journée IA peut aider un bureau d'études à présenter son savoir-faire à de nouveaux industriels. L'équipe s'exerce sur ses supports.",
+    "metaTitle": "Prospects d'un bureau d'études à Grenoble",
+    "metaDescription": "Alpes enneigées, bulles du téléphérique et lettres Grenoble. Une image pour les bureaux d'études grenoblois qui cherchent de nouveaux donneurs d'ordre.",
+    "ogTitle": "Grenoble : un savoir-faire à faire voir",
+    "ogDescription": "Montagnes, quais de l'Isère et téléphérique encadrent la recherche de nouveaux marchés.",
+    "embedTitle": "Les bulles de Grenoble",
+    "keywordsPrimary": "trouver des clients à Grenoble",
+    "keywordsSecondary": [
+      "bureau d'études électronique",
+      "Journée IA Grenoble",
+      "industriels de l'Isère"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/auvergne-rhone-alpes/grenoble"
+    ],
+    "faq": [
+      {
+        "question": "La journée à Grenoble convient-elle à une équipe d'ingénieurs déjà à l'aise ?",
+        "reponse": "Oui. L'après-midi part de leur niveau et se concentre sur les usages commerciaux, souvent moins familiers aux techniciens."
+      },
+      {
+        "question": "Faut-il préparer une nouvelle plaquette avant votre venue ?",
+        "reponse": "Non. Apportez l'existante, même datée. Elle fournit une matière concrète pour travailler."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "prospection toujours remise par les ingénieurs",
+      "secteur": "bureau d'études électronique",
+      "processus": [
+        "trouver-clients"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-audit-ia-tableau-bord-kpi-avant-apres-transformation-carre",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Clinique vétérinaire : remettre les rappels au clair",
+    "alt": "Fils gris noués à gauche, loupe sur une puce « IA » au centre, fils orange menant à des objets à droite",
+    "caption": "Montrez le côté gauche à votre équipe soignante et demandez ce qui, chez vous, reste noué.",
+    "description": "Rappels de vaccins, résultats à annoncer, rendez-vous déplacés : qui garde le fil à la clinique ? La composition carrée oppose deux côtés. À gauche, des fiches à point d'interrogation, des réveils et une enveloppe sont pris dans des câbles clairs. Au milieu, un verre grossissant isole un composant orange. À droite, des socles portent des barres, un cadran, une pièce au signe euro et une cible. Prenons l'exemple d'une clinique vétérinaire. L'accueil jongle entre le comptoir et le téléphone, et certains suivis reposent sur des papiers volants. L'audit liste ces suivis, regarde qui les prend en charge et propose par quoi commencer. Les soins restent l'affaire des vétérinaires. Écrivez-nous, ou découvrez la Journée IA.",
+    "aiSummary": "Les suivis éparpillés d'une clinique peuvent être listés puis classés. Axion-IA propose cet état des lieux avant tout choix d'outil.",
+    "metaTitle": "Vétérinaires : ne plus perdre un suivi d'animal",
+    "metaDescription": "Câbles noués, verre grossissant et socles orange. Une scène pour parler des rappels de vaccins et des suivis qui s'égarent à l'accueil vétérinaire.",
+    "ogTitle": "Qui rappelle le maître de l'animal ?",
+    "ogDescription": "Un côté embrouillé, un côté rangé : l'occasion de recenser les suivis de la clinique.",
+    "embedTitle": "Des câbles noués aux socles orange",
+    "keywordsPrimary": "suivi des patients en clinique vétérinaire",
+    "keywordsSecondary": [
+      "rappels de vaccins",
+      "accueil vétérinaire",
+      "appels aux propriétaires"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Notre logiciel vétérinaire sera-t-il étudié ?",
+        "reponse": "Oui, avec la façon dont l'équipe l'emploie. On voit ce qu'il couvre déjà et ce qui se note ailleurs."
+      },
+      {
+        "question": "Les rappels pourraient-ils partir sans relecture ?",
+        "reponse": "C'est à vous d'en décider. Pour les messages sensibles, une relecture par une personne reste préférable."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "suivis d'animaux notés sur des papiers volants",
+      "secteur": "clinique vétérinaire",
+      "processus": [
+        "relation-client",
+        "planning"
+      ],
+      "offre": "audit"
+    }
+  }
+}

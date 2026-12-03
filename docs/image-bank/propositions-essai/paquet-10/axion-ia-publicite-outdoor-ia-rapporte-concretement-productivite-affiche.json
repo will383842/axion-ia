@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-publicite-outdoor-ia-rapporte-concretement-productivite-affiche",
+  "lot": "paquet-10",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Une société comptable face à ses clôtures",
+    "alt": "Long mur-affiche au bord d'une route : slogan à gauche, quatre pictogrammes, logo Axion-IA.com encadré à droite",
+    "caption": "Un grand mur de rue pour s'arrêter sur la question suivante : où passe le temps de votre équipe comptable ?",
+    "description": "Dans votre société d'expertise comptable, les clôtures laissent-elles peu de place au conseil ? Sur un long mur beige, bordé d'une route, un grand slogan occupe la partie gauche. En dessous, quatre pictogrammes : un graphique, un signe euro, une personne avec une flèche et une cible. À droite, le logo est entouré d'un cadre orange, au-dessus de trois mots qui nomment les services. Par endroits, le mur laisse voir des briques. Un audit regarde, tâche par tâche, ce qui prend du temps dans vos clôtures : saisies, relances de pièces, contrôles. Le rapport estime ce que chaque piste peut faire gagner à l'entreprise. Parlons de vos clôtures : écrivez-nous. La Journée IA peut aussi lancer la réflexion, chez vous.",
+    "aiSummary": "Pour une société comptable, l'audit d'Axion-IA passe en revue les tâches, des saisies aux relances de pièces. Le rapport classe les pistes selon leur intérêt.",
+    "metaTitle": "Audit IA pour une société d'expertise comptable",
+    "metaDescription": "Sur un mur de rue : un slogan, quatre pictogrammes et un logo encadré. Un audit pour voir ce qui pèse dans les clôtures de votre société comptable.",
+    "ogTitle": "Et si vos clôtures laissaient plus de place au conseil ?",
+    "ogDescription": "Un grand mur de rue pour poser la question du temps que prennent vos tâches comptables.",
+    "embedTitle": "Mur-affiche au bord d'une route avec logo",
+    "keywordsPrimary": "audit IA expert-comptable",
+    "keywordsSecondary": [
+      "clôtures comptables",
+      "relance de pièces",
+      "société d'expertise comptable"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Que regarde l'audit dans une société comptable ?",
+        "reponse": "Les gestes répétés : saisies, relances, contrôles, classement. On repère ce qui peut être préparé et ce qui exige votre expertise."
+      },
+      {
+        "question": "Mes données clients sont-elles exposées ?",
+        "reponse": "Seulement ce que vous choisissez de montrer. On peut travailler sur des exemples anonymisés ou des modèles."
+      },
+      {
+        "question": "Le rapport donne-t-il un chiffre de gain ?",
+        "reponse": "Il estime ce que chaque piste peut faire gagner à votre entreprise, calculé sur votre situation."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "clôtures qui laissent peu de place au conseil",
+      "secteur": "comptabilité",
+      "processus": [
+        "pilotage-chiffres",
+        "paperasse-facturation"
+      ],
+      "offre": "audit"
+    }
+  }
+}

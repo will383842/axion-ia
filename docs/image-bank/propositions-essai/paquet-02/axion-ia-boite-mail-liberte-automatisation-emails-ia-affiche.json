@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-boite-mail-liberte-automatisation-emails-ia-affiche",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Notaires : la boîte mail qui occupe toute la tête",
+    "alt": "Silhouette de profil, crâne mêlant enveloppes orange et coches, près d'un titre sur la boîte mail",
+    "caption": "Une affiche pour mettre des mots, sans reproche, sur la charge que représentent les messages à traiter.",
+    "description": "À l'étude, les messages des acquéreurs et des héritiers vous suivent jusque dans la soirée ? L'affiche montre une tête noire de profil. Une moitié du crâne déborde d'enveloppes orange, dont certaines s'envolent. L'autre moitié, claire, porte des coches. À gauche, on lit : « Votre boîte mail ne devrait pas vous définir. » Le notaire qui répond à tout, tout le temps, garde peu de place pour les dossiers délicats. Le coaching individuel permet de travailler sur vos propres habitudes de réponse, à votre rythme. Vous apprenez à préparer un brouillon avec l'IA, puis à le relire avant envoi. Le secret professionnel guide ce que l'on confie à un outil. Écrivez-nous quelques lignes sur votre situation.",
+    "aiSummary": "Le coaching individuel aide un notaire à revoir sa façon de traiter les messages. Chaque brouillon préparé par l'IA reste relu.",
+    "metaTitle": "Étude notariale : reprendre la main sur les e-mails",
+    "metaDescription": "Une tête remplie d'enveloppes d'un côté, de coches de l'autre. L'affiche invite à parler de la charge des e-mails en étude, avec un coaching individuel.",
+    "ogTitle": "Votre messagerie vous suit-elle partout ?",
+    "ogDescription": "Une silhouette partagée entre enveloppes et coches : une image forte pour parler des soirées passées à répondre.",
+    "embedTitle": "La silhouette aux enveloppes",
+    "keywordsPrimary": "e-mails en étude notariale",
+    "keywordsSecondary": [
+      "charge de messagerie",
+      "notaire débordé",
+      "brouillons à relire"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/un-a-un",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on confier des actes ou des noms à un outil d'IA ?",
+        "reponse": "La prudence s'impose. Les règles de votre profession et la protection des données passent d'abord ; on les examine avant tout essai."
+      },
+      {
+        "question": "En quoi le coaching diffère-t-il d'une formation en groupe ?",
+        "reponse": "Il se déroule en tête à tête et suit vos propres messages, vos hésitations et votre manière d'écrire."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "messages des familles et acquéreurs jusque tard",
+      "secteur": "juridique (étude notariale)",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

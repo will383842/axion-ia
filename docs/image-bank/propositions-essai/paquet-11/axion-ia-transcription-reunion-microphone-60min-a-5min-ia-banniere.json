@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-transcription-reunion-microphone-60min-a-5min-ia-banniere",
+  "lot": "paquet-11",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Des notes de rendez-vous qui deviennent une liste claire",
+    "alt": "Tas de feuilles et de notes autocollantes, micro noir au centre, puis feuilles de cases cochées, avec une horloge dorée",
+    "caption": "Un micro entre le désordre des notes et une liste à cocher : de quoi penser à vos propres rendez-vous.",
+    "description": "Après un rendez-vous avec un client, retrouvez-vous vos notes sur plusieurs carnets et sur des papiers volants ? À gauche, un tas de cahiers, de feuilles et de notes jaunes, roses et vertes est couvert d'écriture. Au centre, un micro noir de bureau émet des ondes sonores. À droite, des feuilles plus nettes portent des cases cochées en colonne. Une flèche orange et une petite horloge dorée relient les deux mondes. Prenons l'exemple d'un avocat qui enchaîne les rendez-vous. Dans un audit, nous regardons comment il note et classe ses entretiens. Nous voyons si un enregistrement, accepté par le client, l'aiderait. Dites-nous comment vous prenez vos notes : écrivez-nous. La Journée IA, sur place, peut lancer la réflexion.",
+    "aiSummary": "Un audit Axion-IA examine comment un avocat note et classe ses entretiens. Il voit où un enregistrement, accepté par le client, peut l'aider.",
+    "metaTitle": "Notes de rendez-vous : un audit pour les classer",
+    "metaDescription": "Un tas de notes, un micro de bureau puis des listes à cocher, avec une horloge dorée. Un audit pour voir comment mieux classer vos notes de rendez-vous.",
+    "ogTitle": "Où sont vos notes du dernier rendez-vous ?",
+    "ogDescription": "Un micro entre un tas de papiers et une liste claire pour penser à vos entretiens.",
+    "embedTitle": "Micro entre notes en désordre et liste cochée",
+    "keywordsPrimary": "notes de rendez-vous clients",
+    "keywordsSecondary": [
+      "avocat",
+      "enregistrement d'un entretien",
+      "liste de points à relire"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il enregistrer tous les rendez-vous ?",
+        "reponse": "Non, et jamais sans l'accord du client. L'audit regarde d'abord si cela vous aide, et dans quels cas."
+      },
+      {
+        "question": "Les informations des clients restent-elles confidentielles ?",
+        "reponse": "C'est un point central. On définit avec vous ce qui peut passer par un outil et ce qui reste en dehors."
+      },
+      {
+        "question": "Que contient la liste obtenue à la fin ?",
+        "reponse": "Des points à relire : sujets abordés, décisions, suites à donner. Vous corrigez avant de classer."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "notes de rendez-vous sur plusieurs carnets et papiers volants",
+      "secteur": "droit",
+      "processus": [
+        "qualite"
+      ],
+      "offre": "audit"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "slug": "axion-ia-hero-ville-rennes-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "rennes",
+  "texteImage": "RENNES — Gagnez du temps, développez votre entreprise ; Gagnez du temps ; Réduisez vos coûts ; Maximisez vos résultats ; Axion-IA.com ; TPE · PME · ETI ; 100% GAGNANT — Moins de complexité, plus de performance.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « 100% GAGNANT », « Réduisez vos coûts », « Maximisez vos résultats » et une pièce au signe euro : chiffre et promesses de résultat non repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "À Rennes, des factures en retard suivies plus facilement",
+    "alt": "Place rennaise aux maisons à colombages et hôtel de ville à horloge, triangle crème à trois pavés avec le logo Axion-IA",
+    "caption": "Un visuel rennais à poser sur le bureau d'un artisan pour parler des factures qui traînent.",
+    "description": "À Rennes, qui relance les factures en retard quand le bureau est débordé ? Sur l'image, des maisons à colombages bordent une place pavée, face à un grand hôtel de ville à horloge. Des terrasses et des passants animent le soir. Un triangle crème réunit horloge, courbe avec pièce et cible, autour du logo Axion-IA et d'un dessin de la place. Prenons l'exemple d'un plombier-chauffagiste avec son équipe. Les relances partent quand quelqu'un trouve un moment. Une formation apprend à vos salariés à préparer ces rappels avec l'IA, sur de vraies factures. Parlons-en : écrivez-nous. Pour commencer, la Journée IA convient aussi aux PME.",
+    "aiSummary": "À Rennes, les formations d'Axion-IA apprennent à une équipe d'artisans à suivre plus facilement ses factures en retard. Elle relit chaque rappel.",
+    "metaTitle": "Formation IA à Rennes pour suivre les factures en retard",
+    "metaDescription": "Des maisons à colombages, un hôtel de ville à horloge et un triangle crème au logo Axion-IA. Un artisan rennais y suit plus facilement ses factures en retard.",
+    "ogTitle": "Rennes : les relances partent-elles à temps ?",
+    "ogDescription": "Colombages, hôtel de ville et terrasses : l'invitation d'un artisan à former son bureau au suivi des factures.",
+    "embedTitle": "Rennes, la place aux colombages",
+    "keywordsPrimary": "formation IA artisan Rennes",
+    "keywordsSecondary": [
+      "plombier-chauffagiste",
+      "relance de factures",
+      "suivi des impayés"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia",
+      "/fr/implantations/bretagne/rennes"
+    ],
+    "faq": [
+      {
+        "question": "L'IA écrit-elle des rappels trop fermes ?",
+        "reponse": "Non, vous réglez le ton. Chaque rappel est relu par une personne du bureau avant l'envoi."
+      },
+      {
+        "question": "Qui, dans l'entreprise, se forme sur les relances ?",
+        "reponse": "La personne qui tient le bureau, et celles qui l'aident le soir. À vous de choisir."
+      },
+      {
+        "question": "La formation utilise-t-elle nos vraies factures ?",
+        "reponse": "Oui, avec les précautions que vous souhaitez, et sur des exemples que vous nous confiez."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "factures en retard relancées quand le bureau le peut",
+      "secteur": "artisan",
+      "processus": [
+        "impayes"
+      ],
+      "offre": "formations"
+    }
+  }
+}

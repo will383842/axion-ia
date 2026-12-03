@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-proposition-moins-taches-plus-valeur-carre",
+  "lot": "paquet-10",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Moins de tâches de saisie dans une étude notariale",
+    "alt": "Fond orange uni, logo Axion-IA.com encadré en blanc, deux lignes de slogan et une cible avec une flèche",
+    "caption": "Un visuel très simple, pour s'arrêter une minute sur ce qui occupe vraiment vos journées d'équipe.",
+    "description": "Dans votre étude de notaire, combien de temps part en pièces à réclamer, à vérifier et à classer ? Ce visuel carré est volontairement dépouillé. Sur un fond orange uni, le logo est entouré d'un trait blanc. Deux lignes de texte occupent le centre : l'une en noir, l'autre en blanc. En bas, une cible traversée d'une flèche précède une phrase qui parle d'identifier ce qui peut être allégé. Prenons l'exemple d'un clerc qui prépare un dossier d'achat immobilier. Il attend des documents, relance, compare, puis range. Dans un audit, nous regardons ces gestes tâche par tâche avec lui. Parlons-en : écrivez-nous. La Journée IA, chez vous, peut servir de premier rendez-vous.",
+    "aiSummary": "L'audit d'Axion-IA identifie, tâche par tâche, ce qui occupe votre équipe sans nécessiter son expertise. Vous choisissez ce qui mérite d'être allégé.",
+    "metaTitle": "Audit IA : alléger les tâches de dossier",
+    "metaDescription": "Un visuel orange épuré, un logo encadré et une cible à flèche pour dire l'essentiel. Un audit pour repérer ce qui prend du temps à votre étude.",
+    "ogTitle": "Et si l'essentiel reprenait de la place ?",
+    "ogDescription": "Un fond orange, deux lignes de texte et une cible pour parler du temps de votre équipe.",
+    "embedTitle": "Visuel orange avec logo et cible",
+    "keywordsPrimary": "alléger les tâches administratives",
+    "keywordsSecondary": [
+      "étude notariale",
+      "pièces à réclamer",
+      "dossier d'achat"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "L'audit concerne-t-il les dossiers de mes clients ?",
+        "reponse": "Seulement ce que vous décidez de montrer. On peut travailler sur des exemples anonymisés ou sur vos propres modèles."
+      },
+      {
+        "question": "Les professionnels du droit peuvent-ils s'en servir ?",
+        "reponse": "Oui. L'outil prépare et classe. Les actes, les avis et les décisions restent entre les mains de l'équipe."
+      },
+      {
+        "question": "Combien de personnes doivent être présentes ?",
+        "reponse": "Les personnes qui connaissent les dossiers suffisent. L'organisation se fait à votre rythme, sans bloquer l'étude."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "pièces à réclamer, vérifier et classer",
+      "secteur": "droit",
+      "processus": [
+        "paperasse-facturation"
+      ],
+      "offre": "audit"
+    }
+  }
+}

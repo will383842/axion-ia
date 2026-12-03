@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-automatisation-ia-performance-86-pourcent-gain-temps-couts-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Messagerie : démêler les alertes et les demandes",
+    "alt": "Pelote de câbles entourée d'icônes, flèche orange vers des listes cochées, une horloge et des pièces",
+    "caption": "À montrer à l'exploitation quand les appels, les e-mails et les tableurs racontent chacun leur version.",
+    "description": "Un client demande où est son colis et personne ne sait quel fichier consulter ? Ici, une grosse pelote de câbles clairs est entourée d'icônes : cloche, enveloppe, document, tableur. Une flèche orange la relie à une fenêtre ordonnée, avec des cases cochées, un anneau et des barres. À côté, on voit une cible, une horloge, des piles de pièces et une plante. Imaginez une société de messagerie. Les demandes arrivent de partout, et l'exploitant passe de l'une à l'autre. La Journée IA permet de partir de ces demandes réelles, dans vos locaux. On repère ce que l'IA peut aider à trier ou à préparer, et ce qui doit rester humain. Décrivez-nous une journée type à votre quai.",
+    "aiSummary": "Pour une messagerie noyée sous les demandes, la Journée IA part des cas réels. Elle aide à repérer ce que l'IA peut préparer.",
+    "metaTitle": "Société de messagerie : démêler les demandes",
+    "metaDescription": "Une pelote de câbles et ses icônes face à des listes cochées. Pensez aux demandes qui s'entrecroisent à l'exploitation et à la Journée IA pour y voir clair.",
+    "ogTitle": "Où est passée la demande du client ?",
+    "ogDescription": "Cloche, enveloppe, tableur : tout se noue dans une pelote. Une flèche montre un écran mieux rangé.",
+    "embedTitle": "La pelote et les listes cochées",
+    "keywordsPrimary": "demandes clients en messagerie",
+    "keywordsSecondary": [
+      "exploitation transport",
+      "suivi des colis",
+      "alertes et tableurs"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "La Journée IA suppose-t-elle de changer notre logiciel de tournées ?",
+        "reponse": "Non. La journée part de vos outils actuels. Si une piste demandait autre chose, vous en discuteriez avant toute décision."
+      },
+      {
+        "question": "Les exploitants doivent-ils connaître l'informatique ?",
+        "reponse": "Rien de technique à préparer. Ils apportent des demandes courantes et expliquent comment ils y répondent aujourd'hui."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "demandes de colis dispersées entre plusieurs fichiers",
+      "secteur": "transport de messagerie",
+      "processus": [
+        "suivi-commercial",
+        "relation-client"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "slug": "axion-ia-formation-ia-entreprises-vue-isometrique-participants-carre",
+  "lot": "paquet-05",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "FORMATION. Formation 1 jour. Une montée en compétence rapide, sur mesure ou générique. 1 jour intensif. Équipe opérationnelle. Résultats concrets. Sur mesure. Générique. Réservez votre session. axion-ia.com",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le slug annonce une vue isométrique de participants : l'image est une affiche de texte et d'icônes, sans personne. Slug ou image à corriger.",
+    "L'image affiche une durée, « résultats concrets » et « Réservez votre session » (aucune réservation en ligne) : non repris, image à revoir."
+  ],
+  "fiche": {
+    "title": "Formation à l'IA : sur mesure ou programme commun ?",
+    "alt": "Affiche orange « Formation » avec deux encadrés « Sur mesure » et « Générique », icônes et calendrier coché",
+    "caption": "De quoi lancer la discussion à l'officine : faut-il partir de vos habitudes ou d'un tronc commun ?",
+    "description": "Au comptoir de la pharmacie, chacun essaie l'IA à sa façon, sans savoir quoi en attendre ? Cette affiche à fond orange porte le mot « Formation » en grand. Deux encadrés s'opposent : « Sur mesure », coché en bleu, et « Générique ». Des icônes montrent une cible, des petits carrés, une horloge, des personnes et une flèche montante. Dans une officine, les commandes, les rappels aux patients et les affichettes reviennent sans cesse. L'équipe a peu de temps pour apprendre un outil de plus. Une formation peut partir de ces tâches réelles, ou suivre un programme commun si les besoins sont proches. Nous en parlons avec vous avant de choisir. Écrivez-nous en décrivant votre équipe. La Journée IA, dans votre officine, peut aussi servir de premier pas.",
+    "aiSummary": "Axion-IA propose des formations à l'IA, adaptées à votre métier ou communes à tous. Le choix se fait après un échange sur le travail de l'équipe.",
+    "metaTitle": "Formation IA en pharmacie : quel format choisir",
+    "metaDescription": "Une affiche oppose formation sur mesure et formation générique. Voyez comment choisir pour une officine où l'équipe manque de temps. Écrivez-nous.",
+    "ogTitle": "Programme taillé pour vous, ou commun à tous ?",
+    "ogDescription": "Deux encadrés, une case cochée : l'occasion de réfléchir à ce dont votre comptoir a besoin.",
+    "embedTitle": "Les deux formats de formation en vis-à-vis",
+    "keywordsPrimary": "formation IA pharmacie",
+    "keywordsSecondary": [
+      "équipe officinale",
+      "formation sur mesure",
+      "apprendre l'IA au comptoir"
+    ],
+    "faq": [
+      {
+        "question": "Comment savoir si notre officine a besoin d'un programme à part ?",
+        "reponse": "Regardez les tâches qui vous freinent. Si elles tiennent à vos logiciels ou à vos habitudes, une version adaptée a du sens."
+      },
+      {
+        "question": "Faut-il déjà utiliser un outil d'IA pour participer ?",
+        "reponse": "Non. On peut démarrer de zéro, avec des exemples tirés du quotidien d'une pharmacie."
+      },
+      {
+        "question": "Les données des patients sont-elles utilisées pendant les exercices ?",
+        "reponse": "Parlons-en avant la séance. Les exercices peuvent porter sur des documents sans nom ni information de santé."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "équipe d'officine qui tâtonne seule",
+      "secteur": "santé",
+      "processus": [
+        "achats-stocks",
+        "communication"
+      ],
+      "offre": "formations"
+    }
+  }
+}

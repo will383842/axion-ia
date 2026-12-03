@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-audit-ia-solutions-artisans-commercants-tpe-pme-eti-banniere",
+  "lot": "L1",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Propreté : une réponse à la taille de vos équipes",
+    "alt": "Bannière « Des solutions IA adaptées à votre réalité » avec cartes illustrées, des artisans aux ETI",
+    "caption": "De l'atelier à l'immeuble de bureaux, situez votre société avant de décrire ce qui vous freine.",
+    "description": "Quand un agent est absent à l'aube, vous rappelez un par un ses collègues pour couvrir les sites ? La bannière complète présente des profils côte à côte : artisans, commerçants, TPE, PME et ETI. Chaque carte réunit un pictogramme, une photo et quelques mots. Sur la gauche, un titre annonce des solutions adaptées à la réalité de chacun. Imaginons une société de propreté de taille moyenne. Les remplacements, les consignes des sites et l'arrivée des nouveaux agents reposent souvent sur une seule personne. L'audit examine comment circule chaque consigne et où elle se bloque. Il tient compte de ceux qui n'ont pas d'ordinateur sur place. Écrivez-nous pour décrire vos tournées. La Journée IA permet aussi de faire un premier tri.",
+    "aiSummary": "Les cartes rappellent que les besoins varient avec la taille et le métier. Dans la propreté, l'audit d'Axion-IA peut partir des remplacements.",
+    "metaTitle": "Société de propreté : organiser les remplacements",
+    "metaDescription": "Cartes illustrées par profil, de l'artisan à la grande structure. Un support pour examiner remplacements et consignes dans une société de propreté.",
+    "ogTitle": "Un absent, et le planning à refaire",
+    "ogDescription": "Des profils variés sur une même bannière, et vos équipes de terrain à situer parmi eux.",
+    "embedTitle": "Les profils d'entreprises en cartes",
+    "keywordsPrimary": "remplacements en entreprise de propreté",
+    "keywordsSecondary": [
+      "consignes de site",
+      "arrivée des nouveaux agents",
+      "planning d'agents d'entretien"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Les agents sans poste informatique sont-ils pris en compte ?",
+        "reponse": "Oui, c'est essentiel. Une piste doit rester utilisable avec les moyens dont ils disposent sur les sites."
+      },
+      {
+        "question": "Quel profil choisir si nous hésitons entre les cartes ?",
+        "reponse": "Peu importe l'étiquette. Décrivez votre effectif, vos sites et ce qui vous prend le plus d'énergie."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "absences à couvrir au pied levé sur les sites",
+      "secteur": "entreprise de propreté",
+      "processus": [
+        "planning",
+        "recrutement"
+      ],
+      "offre": "audit"
+    }
+  }
+}

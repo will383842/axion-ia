@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-rouen-consultant-ia-formation-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "rouen",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "L'IA à Rouen : former l'équipe de votre étude",
+    "alt": "Maisons à colombages et cathédrale de Rouen au bord de la Seine, logo Axion-IA au centre, volets bleu marine et gris",
+    "caption": "Une image pour lancer, dans une étude rouennaise, la discussion sur la formation de l'équipe.",
+    "description": "À Rouen, les mêmes questions de clients reviennent-elles chaque semaine dans votre étude ? L'image s'ouvre sur la Seine, ses quais et des maisons à colombages. À droite, la cathédrale dresse ses flèches de pierre. Au centre, le logo Axion-IA est posé sur un croquis de pont et de façades. Cinq volets bleu marine et gris l'entourent. Un bandeau d'icônes ferme le bas. Prenons l'exemple d'une étude d'avocats. Les clients posent souvent les mêmes questions sur l'avancée de leur dossier. Une formation pratique apprend à votre équipe à préparer des réponses types, qu'elle relit toujours. Écrivez-nous pour en parler.",
+    "aiSummary": "À Rouen, les formations d'Axion-IA apprennent à une équipe à préparer des réponses types sur ses vrais dossiers. Chaque réponse est relue par une personne.",
+    "metaTitle": "Formation IA à Rouen pour études et PME",
+    "metaDescription": "La Seine, les colombages et la cathédrale de Rouen autour du logo. De quoi parler de formation avec l'équipe de votre étude ou de votre PME.",
+    "ogTitle": "Rouen : former l'équipe de l'étude",
+    "ogDescription": "Quais de Seine, colombages et cathédrale pour inviter à parler de formation à l'IA.",
+    "embedTitle": "Rouen, la Seine et cinq volets",
+    "keywordsPrimary": "formation IA Rouen",
+    "keywordsSecondary": [
+      "étude d'avocats",
+      "questions de clients",
+      "réponses types"
+    ],
+    "faq": [
+      {
+        "question": "Mon équipe doit-elle connaître l'IA avant de venir ?",
+        "reponse": "Non. La formation part de zéro et reste sur des exemples tirés de votre travail."
+      },
+      {
+        "question": "Qui garde la main sur les réponses envoyées aux clients ?",
+        "reponse": "Vos collaborateurs. L'outil propose, la personne relit, corrige et décide d'envoyer."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/implantations/normandie/rouen"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "mêmes questions de clients chaque semaine",
+      "secteur": "droit",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "formations"
+    }
+  }
+}

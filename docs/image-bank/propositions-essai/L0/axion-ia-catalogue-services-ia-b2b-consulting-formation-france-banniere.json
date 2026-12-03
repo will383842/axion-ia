@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-catalogue-services-ia-b2b-consulting-formation-france-banniere",
+  "lot": "L0",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "L'IA aussi pour l'artisan, pas seulement les grands",
+    "alt": "Cartes Artisans, Commerçants, TPE, PME et ETI avec icônes, près d'un titre « Audit IA »",
+    "caption": "Repérez la carte qui vous ressemble, puis notez la tâche de bureau qui vous pèse le plus.",
+    "description": "Vous êtes plombier, chauffagiste ou menuisier, et vous pensez que l'IA concerne surtout les grands groupes ? La bannière dit le contraire : « L'IA n'est pas réservée aux grandes entreprises. » À côté, des cartes nomment les artisans, les commerçants, les TPE, les PME et les ETI. Chacune a son dessin : un marteau, une devanture, un petit groupe, puis des immeubles. Prenons l'exemple d'un artisan du chauffage. Le soir, il reste les demandes à rappeler et les devis à rédiger. Une formation ou un état des lieux ne demande pas d'être informaticien. L'audit part de ces moments précis pour choisir quoi essayer en premier. Écrivez-nous quelques lignes sur vos soirées de bureau. Pour les petites structures, la Journée IA ouvre aussi le chemin.",
+    "aiSummary": "Axion-IA s'adresse aux artisans comme aux entreprises plus grandes. Son audit part de vos tâches réelles pour choisir un premier essai.",
+    "metaTitle": "L'IA pour les artisans : par où commencer ?",
+    "metaDescription": "Des cartes pour artisans, commerçants et entreprises. Voyez que l'IA ne se limite pas aux grands groupes, et partez de vos devis qui attendent le soir.",
+    "ogTitle": "Artisan, l'IA vous concerne-t-elle ?",
+    "ogDescription": "La bannière place les artisans au même rang que les autres tailles d'entreprise.",
+    "embedTitle": "Des profils d'entreprises, un même sujet",
+    "keywordsPrimary": "IA pour artisan",
+    "keywordsSecondary": [
+      "devis du soir plombier",
+      "demandes à rappeler",
+      "petite entreprise et IA"
+    ],
+    "faq": [
+      {
+        "question": "Je n'ai pas de service informatique : est-ce un frein ?",
+        "reponse": "Non. L'échange se fait avec vos mots. Il part de ce que vous faites déjà au téléphone, sur chantier et au bureau."
+      },
+      {
+        "question": "La formation peut-elle suivre mon métier ?",
+        "reponse": "Oui, Axion-IA forme selon l'entreprise et son secteur. Les exercices peuvent partir de vos devis ou de vos messages."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "artisan qui croit l'IA réservée aux grands groupes",
+      "secteur": "artisan",
+      "processus": [
+        "devis-relances"
+      ],
+      "offre": "audit"
+    }
+  }
+}

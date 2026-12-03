@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-logo-officiel-optimise-web-500kb-usage-general",
+  "lot": "paquet-09",
+  "module": "logo",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Logo officiel d'Axion-IA, version ronde allégée",
+    "alt": "Logo rond Axion-IA.com, anneau orange, nom noir et orange au-dessus du centre, large espace blanc dessous",
+    "caption": "Une version légère du logo, pratique pour une page web ou un document partagé.",
+    "description": "Cette version ronde du logo d'Axion-IA est pensée pour le web. Un anneau orange vif entoure le nom, en noir pour « Axion » et en orange penché pour « IA ». Sous le nom, « .com » est encadré de deux filets. Le texte monte un peu au-dessus du centre ; en dessous, le cercle est vide. Axion-IA est une start-up française dont les services s'adressent surtout aux entreprises de 2 à 250 salariés. Pour elles, la Journée IA se tient dans leurs locaux. On commence par une journée. Écrivez-nous.",
+    "aiSummary": "Ce logo rond et léger est celui d'Axion-IA, start-up française. Ses services visent surtout les entreprises de 2 à 250 salariés.",
+    "metaTitle": "Logo officiel rond d'Axion-IA, version légère",
+    "metaDescription": "Un anneau orange vif autour du nom Axion-IA.com, en noir et orange. Le logo web d'une start-up dont les services visent les petites et moyennes entreprises.",
+    "ogTitle": "Axion-IA : le logo rond pour le web",
+    "ogDescription": "Un anneau orange, un nom noir et orange et un large espace blanc dans le bas du cercle.",
+    "embedTitle": "Logo rond allégé Axion-IA",
+    "keywordsPrimary": "logo officiel Axion-IA",
+    "keywordsSecondary": [
+      "version web",
+      "anneau orange",
+      "Journée IA"
+    ],
+    "faq": [
+      {
+        "question": "À quelles entreprises s'adresse Axion-IA ?",
+        "reponse": "Surtout aux petites et moyennes entreprises, de 2 à 250 salariés."
+      },
+      {
+        "question": "Que se passe-t-il le jour de la Journée IA ?",
+        "reponse": "On vient dans vos locaux. L'audit occupe le matin, la formation l'après-midi."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "marque à afficher sur une page web",
+      "secteur": "aucun",
+      "processus": [
+        "communication"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

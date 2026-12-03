@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-hero-ville-saint-chamond-consultant-ia-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "saint-chamond",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Saint-Chamond : un planning moins lourd à refaire",
+    "alt": "Viaduc et collines boisées de Saint-Chamond, village à clocher, logo Axion-IA au centre de cinq volets en heptagone",
+    "caption": "Une image à poser sur la table pour parler des plannings qui se rebâtissent chaque semaine.",
+    "description": "À Saint-Chamond, vous gérez des interventions à domicile et votre planning se refait chaque lundi ? Sur cette image en heptagone, la photo du haut montre un bâtiment moderne vitré aux panneaux orange. Plus loin, un viaduc enjambe la rivière, devant des collines boisées. À droite, un village aux toits de tuiles et son clocher. Au centre, le logo Axion-IA et un croquis d'immeubles et de pont. Cinq volets et un bandeau d'icônes complètent le tout. Une aide à domicile jongle entre arrêts, absences et demandes de dernière minute. La Journée IA, dans vos locaux, cherche avec vous comment alléger ce casse-tête.",
+    "aiSummary": "À Saint-Chamond, la Journée IA d'Axion-IA s'adresse aux petites entreprises de services à domicile. Le but : organiser les semaines avec moins de pression.",
+    "metaTitle": "Journée IA à Saint-Chamond pour les services à domicile",
+    "metaDescription": "Viaduc, collines et village à clocher autour du logo. L'image de Saint-Chamond pour parler d'un planning d'interventions moins lourd à bâtir.",
+    "ogTitle": "Saint-Chamond : le planning du lundi",
+    "ogDescription": "Un viaduc, des collines et cinq volets pour parler d'organisation des semaines.",
+    "embedTitle": "Saint-Chamond, viaduc et cinq volets",
+    "keywordsPrimary": "Journée IA Saint-Chamond",
+    "keywordsSecondary": [
+      "services à la personne",
+      "planning d'interventions",
+      "aide à domicile"
+    ],
+    "faq": [
+      {
+        "question": "Mon équipe est petite : la Journée IA est-elle adaptée ?",
+        "reponse": "Oui, elle s'adresse aux petites et moyennes structures. Elle commence par l'audit le matin, puis la formation l'après-midi."
+      },
+      {
+        "question": "Les salariés reçoivent-ils un justificatif de formation ?",
+        "reponse": "Oui, une attestation par participant, liée à la formation de l'après-midi."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "planning d'interventions refait chaque lundi",
+      "secteur": "services à la personne",
+      "processus": [
+        "planning"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

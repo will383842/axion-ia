@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-validation-document-tampon-comptabilite-controle-ia-carre",
+  "lot": "paquet-12",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Pointer ses lignes de facture avec un second regard",
+    "alt": "Gros plan : tampon en bois à coche verte posé sur une feuille de chiffres, grande coche verte déjà imprimée en cercle",
+    "caption": "Une coche verte, un tampon, une feuille de chiffres : le geste de pointage que l'on voudrait moins pénible.",
+    "description": "Combien de lignes de facture pointez-vous à la main avant de clore le mois ? L'image est un gros plan sur une feuille de chiffres, un peu floue sur les bords. Plusieurs lignes portent déjà une petite coche verte. Au premier plan, une grande coche verte dans un cercle vient d'être imprimée. À droite, un tampon en bois et métal repose sur le papier, sa base marquée de la même coche. En formation, une équipe comptable apprend à demander à l'IA un premier pointage. Elle contrôle ce qui est signalé et valide elle-même chaque ligne. Écrivez-nous pour échanger sur votre clôture. La Journée IA peut aussi être un premier pas, chez vous.",
+    "aiSummary": "Une équipe comptable apprend en formation à demander un premier pointage à l'IA. Elle contrôle les lignes signalées et valide elle-même chacune.",
+    "metaTitle": "Pointage comptable : se former à l'IA",
+    "metaDescription": "Une feuille de chiffres, des coches vertes et un tampon à coche verte. Une formation pour que votre équipe comptable apprenne à pointer avec l'IA.",
+    "ogTitle": "Le pointage du mois vous pèse-t-il ?",
+    "ogDescription": "Un tampon à coche verte sur une feuille de chiffres pour parler du pointage des factures.",
+    "embedTitle": "Tampon à coche verte sur une feuille de chiffres",
+    "keywordsPrimary": "formation comptable IA",
+    "keywordsSecondary": [
+      "pointage de factures",
+      "clôture mensuelle",
+      "contrôle des lignes"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "L'IA remplace-t-elle le contrôle d'un comptable ?",
+        "reponse": "Non. Elle propose un premier pointage. Une personne vérifie les lignes signalées et valide, car la responsabilité lui revient."
+      },
+      {
+        "question": "Peut-on s'entraîner avec des données réelles ?",
+        "reponse": "On utilise des exemples anonymisés ou des modèles. Rien de confidentiel n'est exposé sans votre accord."
+      },
+      {
+        "question": "Qui peut suivre cette formation ?",
+        "reponse": "Les personnes qui pointent et contrôlent les pièces, du collaborateur débutant au responsable de dossier."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "pointage manuel des lignes de facture avant la clôture",
+      "secteur": "comptabilité",
+      "processus": [
+        "paperasse-facturation",
+        "qualite"
+      ],
+      "offre": "formations"
+    }
+  }
+}

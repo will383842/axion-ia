@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-aulnay-sous-bois-consultant-ia-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "aulnay-sous-bois",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Carrosserie à Aulnay : un planning qui respire",
+    "alt": "Cercle de rubriques à Aulnay-sous-Bois, château d'eau dessiné au centre et bâtiments éclairés au crépuscule",
+    "caption": "À garder sous les yeux quand le chef d'atelier réorganise les véhicules de la semaine.",
+    "description": "Trois voitures arrivent le même matin et le pont élévateur est déjà pris ? Le visuel dispose en cercle plusieurs rubriques, de la formation aux sites web. Le médaillon central dessine un château d'eau, des immeubles, des arbres et un pont suspendu. Derrière, la façade porte le nom de la commune sous un ciel du soir. Prenons l'exemple d'une carrosserie. Un expert en retard ou une pièce absente bouscule tout l'ordre prévu. En coaching individuel, le responsable travaille sur son propre planning. Il apprend à utiliser l'IA pour imaginer des réorganisations, puis choisit lui-même. Expliquez-nous votre atelier par le formulaire de contact. Si toute l'équipe doit s'y mettre, pensez d'abord à la Journée IA.",
+    "aiSummary": "Le coaching individuel aide un responsable de carrosserie à revoir son planning avec l'IA. Il garde la main sur l'ordre des véhicules.",
+    "metaTitle": "Planning de carrosserie à Aulnay-sous-Bois",
+    "metaDescription": "Château d'eau dessiné, façade au nom d'Aulnay et cercle de rubriques. Un visuel pour repenser avec un coach le planning chargé d'une carrosserie.",
+    "ogTitle": "Pièce en retard, atelier à réorganiser",
+    "ogDescription": "Un cercle de pictogrammes devant la façade d'Aulnay pour causer organisation d'atelier.",
+    "embedTitle": "Aulnay au crépuscule",
+    "keywordsPrimary": "coaching IA carrosserie Aulnay",
+    "keywordsSecondary": [
+      "planning d'atelier auto",
+      "véhicules à répartir",
+      "coaching individuel dirigeant"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Le coaching individuel s'adresse-t-il au chef d'atelier ou au patron ?",
+        "reponse": "À la personne qui décide du planning au quotidien. Elle travaille sur ses situations réelles, à son niveau."
+      },
+      {
+        "question": "Peut-on apprendre quand on se méfie des écrans ?",
+        "reponse": "Oui. Les séances partent de vos habitudes, même sur papier, et avancent à votre rythme."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "véhicules qui se télescopent sur le même poste",
+      "secteur": "carrosserie automobile",
+      "processus": [
+        "planning"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

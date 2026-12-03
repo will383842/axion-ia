@@ -1,0 +1,68 @@
+{
+  "slug": "axion-ia-hero-ville-montelimar-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "montelimar",
+  "texteImage": "MONTÉLIMAR — Développez vos compétences, transformez votre entreprise ; Formations sur-mesure ; Audits en entreprises ; Implémentations ; 1 TO 1 ; Automatisations ; Sites web & SaaS augmentés à l'IA ; Résultats mesurables ; Résultats concrets rapidement ; Compétences accrues ; Performance optimisée ; Innovation durable ; Conformité & sécurité ; Accompagnement humain ; Axion-IA.com ; TPE · PME · ETI.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « Résultats mesurables », « Résultats concrets rapidement », « Gain de temps & réduction des coûts » et du jargon (SaaS, workflows, chatbots, no-code) : rien n'est repris. Image à revoir (lot des images à promesse). Page de la ville non indexée : aucun lien de ville."
+  ],
+  "fiche": {
+    "title": "Montélimar : recruter sans y passer vos soirées",
+    "alt": "Disque à six pavés sur une place pavée au couchant : tour d'horloge, façades claires, logo Axion-IA, pont de pierre",
+    "caption": "Un visuel pour une petite structure d'aide à domicile qui hésite par où commencer : formation, audit ou coaching.",
+    "description": "À Montélimar, vous recrutez et accueillez vos intervenants à domicile en y laissant vos soirées ? Sur l'image, un grand disque crème est posé sur une place pavée, entre une tour d'horloge et des façades claires. Six pavés s'y partagent : formation, audit, mise en place, coaching individuel, tâches répétitives et sites web. Au centre, un dessin d'un pont de pierre entoure le logo Axion-IA. Un bandeau sombre, en bas, aligne cinq petites icônes. Prenons l'exemple d'une petite structure d'aide à domicile. Sa direction trie les candidatures et prépare chaque arrivée à la main. Une formation montre comment l'IA prépare ces messages et ces listes. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Montélimar, les formations d'Axion-IA aident une petite structure d'aide à domicile à préparer ses recrutements avec l'IA. La direction relit tout.",
+    "metaTitle": "Formation IA à Montélimar pour recruter plus sereinement",
+    "metaDescription": "Un disque à pavés posé sur une place, autour du logo Axion-IA et d'un pont dessiné. Une petite structure de Montélimar peut y choisir sa première formation.",
+    "ogTitle": "Montélimar : et si les recrutements prenaient moins de soirées ?",
+    "ogDescription": "Place pavée, tour d'horloge et six pavés autour d'un logo : une invitation à choisir une première formation.",
+    "embedTitle": "Montélimar, le disque à six pavés",
+    "keywordsPrimary": "formation IA Montélimar",
+    "keywordsSecondary": [
+      "aide à domicile",
+      "recrutement d'intervenants",
+      "accueil d'un nouveau salarié"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Ma structure est petite : la formation est-elle pour moi ?",
+        "reponse": "Oui, elle s'adapte à votre taille. On travaille sur vos vrais dossiers de recrutement."
+      },
+      {
+        "question": "L'IA choisit-elle les candidats à ma place ?",
+        "reponse": "Non. Elle prépare des messages et des listes ; la décision et l'entretien restent les vôtres."
+      },
+      {
+        "question": "Combien de salariés peuvent suivre la formation ?",
+        "reponse": "À vous d'inviter les personnes concernées. Commencez par celles qui aident à l'accueil des nouveaux."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "recrutements menés le soir par la direction",
+      "secteur": "services à la personne",
+      "processus": [
+        "recrutement"
+      ],
+      "offre": "formations"
+    }
+  }
+}

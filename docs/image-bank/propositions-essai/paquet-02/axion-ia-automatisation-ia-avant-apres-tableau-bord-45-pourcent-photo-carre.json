@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-automatisation-ia-avant-apres-tableau-bord-45-pourcent-photo-carre",
+  "lot": "paquet-02",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Atelier : des piles de papiers à une vue d'ensemble",
+    "alt": "Papiers, classeurs et câbles emmêlés, une flèche orange vers un écran affichant courbes et cadrans",
+    "caption": "Pour lancer la discussion, avec vos chefs d'atelier, sur les chiffres que personne n'a le temps de rassembler.",
+    "description": "Dans votre atelier, les chiffres de la semaine dorment encore dans des classeurs et des fiches volantes ? À gauche, des papiers s'empilent près de classeurs, de câbles emmêlés et de pièces de puzzle. Des points d'interrogation et des enveloppes dessinés flottent au-dessus. Une flèche orange mène à un écran garni de courbes, de cadrans et de barres. Devant lui, une plaque et des pastilles parlent de temps, de coûts et de valeur. Prenons un atelier de mécanique. Les bons de fabrication, les relevés de machines et les achats ne se rejoignent qu'en fin de mois. Une mise en place sur mesure part de ces documents. L'IA aide à les réunir dans une vue claire, que votre responsable relit. Envie d'en parler ? Envoyez-nous un message, ou commencez par la Journée IA.",
+    "aiSummary": "Axion-IA peut aider un atelier à réunir ses documents épars dans une vue lisible. La mise en place se fait sur mesure.",
+    "metaTitle": "Atelier : voir clair dans les papiers et les chiffres",
+    "metaDescription": "Des classeurs emmêlés d'un côté, un écran de courbes de l'autre : de quoi repenser votre suivi. Pour un atelier mécanique, avec une aide sur mesure.",
+    "ogTitle": "Du tas de papiers à l'écran lisible",
+    "ogDescription": "Une flèche orange relie le désordre à un tableau ordonné. Où en est le suivi de votre atelier ?",
+    "embedTitle": "Papiers emmêlés et écran de suivi",
+    "keywordsPrimary": "suivi d'atelier mécanique",
+    "keywordsSecondary": [
+      "bons de fabrication",
+      "chiffres de la semaine",
+      "classeurs à regrouper"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il ressaisir tous les anciens classeurs pour commencer ?",
+        "reponse": "Non. On choisit d'abord les documents qui servent vraiment aux décisions de l'atelier. Le reste peut attendre ou rester tel quel."
+      },
+      {
+        "question": "Que faire si deux relevés de machine se contredisent ?",
+        "reponse": "L'écart doit apparaître au lieu d'être gommé. Quelqu'un de l'atelier vérifie la source et corrige avant d'en tirer une conclusion."
+      },
+      {
+        "question": "Qui lit le tableau une fois en place ?",
+        "reponse": "La personne que vous désignez, souvent le responsable d'atelier. Elle vérifie les informations et décide de la suite."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "chiffres d'atelier éparpillés entre classeurs et fiches",
+      "secteur": "industrie mécanique",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "implementation"
+    }
+  }
+}
