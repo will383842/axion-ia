@@ -10,10 +10,8 @@ import "server-only";
  *    et jamais LinkedIn (aucun accord LinkedIn n'est proposé aux apporteurs) ;
  *  - la fiche est reliée au dossier (`apporteurReseauId`).
  *
- * ⛔ LA CLAUSE EST ÉTEINTE. `peutDemanderSaPage` lit `CLAUSE_PAGE_EQUIPE_EN_VIGUEUR` (faux) : tant que l'avenant 2.9
- * n'existe pas, AUCUNE page n'est demandable en production. Ce module ne contourne jamais ce drapeau ; seul le
- * second argument de `demanderMaPage` peut le lever, et SEULEMENT quand `NODE_ENV === "test"` : hors tests il est
- * ignoré, donc un appel public ne peut jamais éteindre le verrou.
+ * Pas d'avenant : l'accord à la clause est la case OBLIGATOIRE de la demande, quelle que soit la version du contrat
+ * signé (2.8 compris). Le dossier doit être signé (contresigné), non restreint, non retiré du réseau.
  *
  * Preuve d'accord : formulaire/version `team-publication-apporteur-v1` (`CONSENTEMENT_PAGE_EQUIPE`), horodatée.
  *
@@ -41,12 +39,10 @@ import { lireDossierParLien } from "./donnees";
 import { alerterPageEquipeAttendRelecture } from "./alerte-telegram";
 import {
   CLAUSE_PAGE_EQUIPE,
-  CLAUSE_PAGE_EQUIPE_EN_VIGUEUR,
   CONSENTEMENT_PAGE_EQUIPE,
   accordPageEquipeRecevable,
   peutDemanderSaPage,
   prenomPourLaPage,
-  versionContratEffective,
 } from "./page-equipe-regles";
 import { retraitDe } from "./retrait";
 
@@ -116,55 +112,17 @@ const SELECTION_EXISTANT = {
   apporteurReseauId: true,
 } as const;
 
-/** Les versions du contrat lues en base : signature (`version`) et avenant ENREGISTRÉ (`versionCible`). */
-export async function versionDuContrat(apporteurId: string): Promise<string> {
-  const [a, avenant] = await Promise.all([
-    prisma.apporteurReseau.findUnique({
-      where: { id: apporteurId },
-      select: { signatureApporteur: true },
-    }),
-    prisma.apporteurAvenant.findFirst({
-      where: { apporteurId, statut: "enregistre" },
-      orderBy: { enregistreAt: "desc" },
-      select: { versionCible: true },
-    }),
-  ]);
-  const sig = a?.signatureApporteur;
-  const versionSignature =
-    sig && typeof sig === "object" && !Array.isArray(sig) && Object.hasOwn(sig, "version")
-      ? (sig as { version?: unknown }).version
-      : undefined;
-  return versionContratEffective(
-    typeof versionSignature === "string" ? versionSignature : null,
-    avenant?.versionCible ?? null,
-  );
-}
-
-export async function demanderMaPage(
-  entree: DemandePage,
-  options: { readonly clauseEnVigueur?: boolean } = {},
-): Promise<ResultatDemandePage> {
-  // Le verrou ne se lève que sous Vitest ; partout ailleurs l'option est ignorée.
-  const clause =
-    process.env.NODE_ENV === "test"
-      ? (options.clauseEnVigueur ?? CLAUSE_PAGE_EQUIPE_EN_VIGUEUR)
-      : CLAUSE_PAGE_EQUIPE_EN_VIGUEUR;
-
+export async function demanderMaPage(entree: DemandePage): Promise<ResultatDemandePage> {
   // 1. Le lien de l'espace, puis l'éligibilité. Un seul message pour tout refus.
   const dossier = await lireDossierParLien(entree.apporteurId, entree.jeton);
   if (!dossier) return refus("indisponible", MESSAGE_PAGE_INDISPONIBLE);
   const retire = (await retraitDe(dossier.id)) !== null;
-  const versionContrat = await versionDuContrat(dossier.id);
   if (
-    !peutDemanderSaPage(
-      {
-        statut: dossier.statut,
-        versionContrat,
-        restreint: dossier.restreint === true,
-        retireDuReseau: retire,
-      },
-      clause,
-    )
+    !peutDemanderSaPage({
+      statut: dossier.statut,
+      restreint: dossier.restreint === true,
+      retireDuReseau: retire,
+    })
   ) {
     return refus("indisponible", MESSAGE_PAGE_INDISPONIBLE);
   }

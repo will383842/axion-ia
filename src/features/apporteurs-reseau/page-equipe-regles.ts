@@ -82,59 +82,16 @@ export function accordPageEquipeRecevable(valeur: unknown): boolean {
 }
 
 /**
- * La clause « Ma page dans l'équipe » n'existe dans AUCUN contrat signé (version 2.8). Elle passera à `true`
- * seulement avec l'avenant 2.9 signé ; d'ici là, personne ne peut demander sa page.
+ * La clause « Ma page dans l'équipe » n'est pas dans le texte du contrat signé (2.8). Ce drapeau ne sert QU'À
+ * l'inclure dans le contrat (`verification.ts`, `pageEquipeProposee`) : il reste baissé tant que le texte signé n'a
+ * pas la clause. Il NE conditionne PAS la demande de page : l'accord à la clause se donne par la case obligatoire de
+ * l'écran « Ma page » (preuve serveur `pageClauseAccordAt` + `pageClauseAccordVersion`), consentement distinct du
+ * contrat, quelle que soit la version de contrat signée (format réel en base : « 2.8 », sans « v »).
  */
 export const CLAUSE_PAGE_EQUIPE_EN_VIGUEUR = false;
 
-/** Première version du contrat qui porte la clause (l'avenant). */
-export const VERSION_CONTRAT_AVEC_CLAUSE = "2.9";
-
-/**
- * Lit une version de contrat : « 2.8 » (le format RÉELLEMENT écrit en base : `signatureApporteur.version` reçoit
- * `CONTRAT_VERSION`, `ApporteurAvenant.versionCible` « 2.9 »), mais aussi « v2.8 » / « V2.8 » et « 3 » (= 3.0), par
- * prudence : un format inattendu ne doit pas fermer la clause en silence pour la mauvaise raison. Refusé : vide,
- * « 2.x », « 2.8-beta », « 2..8 ».
- */
-export function versionNumerique(v: string): [number, number] | null {
-  const m = /^[vV]?(\d{1,4})(?:\.(\d{1,4}))?(?:\.\d{1,4})*$/.exec(v.trim());
-  return m ? [Number(m[1]), Number(m[2] ?? 0)] : null;
-}
-
-/**
- * La version de contrat qui compte pour la clause : la plus récente entre celle de la signature et celle d'un
- * avenant ENREGISTRÉ (un apporteur signé en 2.8 qui a accepté l'avenant 2.9 est « en 2.9 »). `""` si aucune n'est
- * lisible (signature d'avant le 07/10 : pas de version, donc pas de clause).
- */
-export function versionContratEffective(
-  versionSignature: string | null | undefined,
-  versionAvenantEnregistre: string | null | undefined,
-): string {
-  const lues = [versionSignature, versionAvenantEnregistre]
-    .map((v) => (typeof v === "string" ? v.trim() : ""))
-    .map((v) => ({ v, n: versionNumerique(v) }))
-    .filter((x): x is { v: string; n: [number, number] } => x.n !== null);
-  if (lues.length === 0) return "";
-  lues.sort((a, b) => b.n[0] - a.n[0] || b.n[1] - a.n[1]);
-  return lues[0]!.v;
-}
-
-/** La clause est en vigueur pour ce contrat : drapeau levé ET contrat de version 2.9 ou plus récente. */
-export function clauseEnVigueurPourContrat(
-  versionContrat: string,
-  enVigueur: boolean = CLAUSE_PAGE_EQUIPE_EN_VIGUEUR,
-): boolean {
-  if (!enVigueur) return false;
-  const v = versionNumerique(versionContrat);
-  const mini = versionNumerique(VERSION_CONTRAT_AVEC_CLAUSE);
-  if (!v || !mini) return false;
-  return v[0] > mini[0] || (v[0] === mini[0] && v[1] >= mini[1]);
-}
-
 export interface DossierPourPage {
   readonly statut: string;
-  /** Version du contrat signé par l'apporteur (ex. « 2.8 »). */
-  readonly versionContrat: string;
   /**
    * Mode restreint de l'espace : l'accès est réduit (à ne pas confondre avec `retireDuReseau`, qui dit que
    * l'administrateur a retiré la personne du réseau).
@@ -145,19 +102,11 @@ export interface DossierPourPage {
 
 /**
  * Une page se demande depuis un dossier signé (un apporteur en préavis reste « signé » : il peut demander sa
- * page, qui sera retirée à la prise d'effet), hors mode restreint, non retiré du réseau, ET seulement si la
- * clause est en vigueur pour la version de son contrat.
+ * page, qui sera retirée à la prise d'effet), hors mode restreint, non retiré du réseau, quelle que
+ * soit la version du contrat signé : l'accord à la clause est la case obligatoire de la demande.
  */
-export function peutDemanderSaPage(
-  d: DossierPourPage,
-  clauseEnVigueur: boolean = CLAUSE_PAGE_EQUIPE_EN_VIGUEUR,
-): boolean {
-  return (
-    clauseEnVigueurPourContrat(d.versionContrat, clauseEnVigueur) &&
-    d.statut === "signe" &&
-    !d.restreint &&
-    !d.retireDuReseau
-  );
+export function peutDemanderSaPage(d: DossierPourPage): boolean {
+  return d.statut === "signe" && !d.restreint && !d.retireDuReseau;
 }
 
 export type ResultatPrenom =
