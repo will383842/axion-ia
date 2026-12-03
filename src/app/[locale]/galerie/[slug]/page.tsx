@@ -614,18 +614,18 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             ]
               .filter((c, i, tous) => tous.findIndex((d) => d.href === c.href) === i)
               .map((c) => (
-              <li key={c.href}>
-                <Link
-                  href={c.href}
-                  className="bg-paper border-sand-deep border-t-mocha hover:border-terracotta flex h-full min-h-11 flex-col rounded-xl border border-t-4 p-5 shadow-sm"
-                >
-                  <strong className="font-serif text-xl font-medium">{c.label}</strong>
-                  <span aria-hidden="true" className="text-primary mt-auto pt-4 font-bold">
-                    {isFr ? "Ouvrir" : "Open"} →
-                  </span>
-                </Link>
-              </li>
-            ))}
+                <li key={c.href}>
+                  <Link
+                    href={c.href}
+                    className="bg-paper border-sand-deep border-t-mocha hover:border-terracotta flex h-full min-h-11 flex-col rounded-xl border border-t-4 p-5 shadow-sm"
+                  >
+                    <strong className="font-serif text-xl font-medium">{c.label}</strong>
+                    <span aria-hidden="true" className="text-primary mt-auto pt-4 font-bold">
+                      {isFr ? "Ouvrir" : "Open"} →
+                    </span>
+                  </Link>
+                </li>
+              ))}
           </ul>
         </section>
 
