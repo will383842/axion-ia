@@ -75,7 +75,7 @@ export function texteAcceptation(cle: string, version: string): string | undefin
 export const PIECES_POUR_SIGNER = ["identite", "rib"] as const;
 export const PIECES_FACULTATIVES = ["rc_pro"] as const;
 export const PIECES_VIGILANCE = ["vigilance", "immatriculation"] as const;
-export type TypePiece = "identite" | "rib" | "rc_pro" | "vigilance" | "immatriculation";
+export type TypePiece = "identite" | "rib" | "rc_pro" | "vigilance" | "immatriculation" | "autre";
 
 export const LIBELLE_PIECE: Readonly<Record<TypePiece, string>> = {
   identite: "Pièce d'identité",
@@ -83,6 +83,7 @@ export const LIBELLE_PIECE: Readonly<Record<TypePiece, string>> = {
   rc_pro: "Attestation d'assurance RC pro",
   vigilance: "Attestation URSSAF de vigilance",
   immatriculation: "Extrait d'immatriculation (Kbis ou extrait RNE)",
+  autre: "Autre pièce",
 };
 
 export const AIDE_PIECE: Readonly<Record<TypePiece, string>> = {
@@ -91,6 +92,7 @@ export const AIDE_PIECE: Readonly<Record<TypePiece, string>> = {
   rc_pro: "Facultatif : seulement si vous en avez une.",
   vigilance: "Gratuite, à télécharger dans votre espace URSSAF. Moins de 6 mois.",
   immatriculation: "Gratuit sur data.inpi.fr.",
+  autre: "Déposée par l'équipe, jamais demandée à l'apporteur.",
 };
 
 export const MOTIFS_A_RETRANSMETTRE = [
