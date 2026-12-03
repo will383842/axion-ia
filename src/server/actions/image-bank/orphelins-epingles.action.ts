@@ -46,6 +46,10 @@ export async function orphelinsEpinglesAction(
     return { ok: true, rapport };
   } catch (err) {
     console.error("[orphelinsEpinglesAction]", err);
-    return { ok: false, error: "Le retrait a échoué ; rien n'est supprimé seul." };
+    return {
+      ok: false,
+      error:
+        "Le retrait a échoué en cours de route : une partie a pu être supprimée. Consultez le journal d'activité (image_bank.epingles.orphelins_retires) puis relancez un essai.",
+    };
   }
 }

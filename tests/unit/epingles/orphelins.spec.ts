@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readdir, rm, symlink, utimes, writeFile } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { retirerOrphelins, type ClientOrphelins } from "@/server/epingles/orphelins";
 import { MARQUEUR_EPINGLE } from "@/server/image-bank/utils/paths";
@@ -276,7 +276,7 @@ describe("retirerOrphelins — course avec la réception et pannes partielles", 
     const assets: Asset[] = [
       { id: U(1), sourceType: "epingle", isActive: false, updatedAt: ANCIEN },
     ];
-    const lignes: Ligne[] = [];
+    const lignes: Ligne[] = [{ id: "l1", imageAssetId: U(1), retireeLe: ANCIEN }];
     // Image réactivée sans ligne active : deleteMany d'image doit compter 0 → rien n'est retiré.
     const f = faux(assets, lignes, async () => {
       assets[0]!.isActive = true;
@@ -298,20 +298,17 @@ describe("retirerOrphelins — course avec la réception et pannes partielles", 
     const f = faux([], []);
     await dossier(U(2), { age: ANCIEN });
     await dossier(U(3), { age: ANCIEN });
-    // Un fichier verrouillé en lecture seule ne suffit pas en root : on simule par un dossier
-    // remplacé par un lien après la découverte (estDossierReel le refuse) puis par rm qui échoue.
-    const fs = await import("node:fs/promises");
-    const espion = vi.spyOn(fs, "rm");
-    espion.mockImplementationOnce(async () => {
-      throw new Error("EBUSY");
-    });
+    let appels = 0;
     const r = await retirerOrphelins({
+      supprimerDossier: async (p) => {
+        if (appels++ === 0) throw new Error("EBUSY");
+        await rm(p, { recursive: true, force: false });
+      },
       client: f.client,
       racine,
       maintenant: MAINTENANT,
       essai: false,
     });
-    espion.mockRestore();
     expect(r.retires.dossiers).toBe(1);
     expect(r.ignores).toHaveLength(1);
     expect(r.ignores[0]!.motif).toMatch(/EBUSY|échec/);

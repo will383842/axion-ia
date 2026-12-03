@@ -61,6 +61,8 @@ export interface OptionsOrphelins {
   racine?: string;
   maintenant?: Date;
   adminUserId?: string | null;
+  /** Retrait d'un dossier (défaut : `rm` récursif) ; injectable pour simuler une panne disque. */
+  supprimerDossier?: (chemin: string) => Promise<void>;
 }
 
 /** Chemin du dossier d'un UUID, ou `null` s'il sortirait de la racine. */
@@ -163,65 +165,103 @@ export async function retirerOrphelins(options: OptionsOrphelins = {}): Promise<
   if (essai) return rapport;
 
   // 3. Retrait réel : base d'abord (lignes d'épingle, puis asset), fichiers après le commit.
+  //    Chaque asset (transaction) et chaque `rm` est isolé : un échec est noté dans `ignores` et le
+  //    reste continue. Le journal est écrit dans un `finally` : il dit ce qui a VRAIMENT été retiré,
+  //    même si une étape lève.
+  const supprimer =
+    options.supprimerDossier ?? ((p: string) => rm(p, { recursive: true, force: false }));
   const dossiersARetirer = new Set<string>(rapport.dossiers);
-  for (const id of aRetirer) {
-    const ok = await client.$transaction(async (tx) => {
-      // Même verrou que la réception (`verrouiller(visuelId, index)`, reception.ts) : une réactivation
-      // concurrente attend la fin de ce retrait, ou est vue ici par la relecture ci-dessous.
-      const lignes = await tx.epingleSurPage.findMany({
-        where: { imageAssetId: id },
-        select: { visuelId: true, index: true },
-      });
-      const cles = lignes.map((l) => `epingle:${l.visuelId}:${l.index}`).sort();
-      for (const cle of cles) {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${cle}))`;
+  const dossiersRetires: string[] = [];
+  const assetsRetires: string[] = [];
+  try {
+    for (const id of aRetirer) {
+      try {
+        const ok = await client.$transaction(async (tx) => {
+          // Même verrou que la réception (`verrouiller(visuelId, index)`, reception.ts).
+          const lignes = await tx.epingleSurPage.findMany({
+            where: { imageAssetId: id },
+            select: { visuelId: true, index: true },
+          });
+          const cles = lignes.map((l) => `epingle:${l.visuelId}:${l.index}`).sort();
+          for (const cle of cles) {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${cle}))`;
+          }
+          // Relecture SOUS verrou : une épingle réactivée entre-temps bloque le retrait.
+          const actives = await tx.epingleSurPage.count({
+            where: { imageAssetId: id, retireeLe: null },
+          });
+          if (actives > 0) return null;
+          // Seulement les lignes retirées ; l'image seulement si elle est toujours désactivée.
+          const { count } = await tx.epingleSurPage.deleteMany({
+            where: { imageAssetId: id, retireeLe: { not: null } },
+          });
+          const image = await tx.imageAsset.deleteMany({ where: { id, isActive: false } });
+          if (image.count !== 1) throw new ErreurRetraitAnnule(id);
+          // Journal DANS la transaction : écrit si et seulement si la suppression est validée.
+          await tx.activityLog.create({
+            data: {
+              adminUserId: options.adminUserId ?? null,
+              action: ACTION_JOURNAL_ORPHELINS,
+              targetType: "image_bank",
+              targetId: id,
+              changes: { asset: id, lignes: count },
+            },
+          });
+          return count;
+        });
+        if (ok === null) {
+          rapport.ignores.push({ cible: id, motif: "référencé par une épingle active" });
+          continue;
+        }
+        rapport.retires.assets += 1;
+        rapport.retires.lignes += ok;
+        assetsRetires.push(id);
+        dossiersARetirer.add(id);
+      } catch (err) {
+        rapport.ignores.push({
+          cible: id,
+          motif: `échec du retrait en base : ${messageErreur(err)}`,
+        });
       }
-      // Relecture SOUS verrou : une épingle réactivée entre-temps bloque le retrait.
-      const actives = await tx.epingleSurPage.count({
-        where: { imageAssetId: id, retireeLe: null },
-      });
-      if (actives > 0) return null;
-      // Seulement les lignes retirées ; l'image seulement si elle est toujours désactivée.
-      const { count } = await tx.epingleSurPage.deleteMany({
-        where: { imageAssetId: id, retireeLe: { not: null } },
-      });
-      const image = await tx.imageAsset.deleteMany({ where: { id, isActive: false } });
-      if (image.count !== 1) throw new ErreurRetraitAnnule(id);
-      return count;
-    });
-    if (ok === null) {
-      rapport.ignores.push({ cible: id, motif: "référencé par une épingle active" });
-      continue;
     }
-    rapport.retires.assets += 1;
-    rapport.retires.lignes += ok;
-    dossiersARetirer.add(id);
-  }
 
-  for (const id of dossiersARetirer) {
-    const p = cheminSur(racine, id);
-    if (p === null || !(await estDossierReel(p))) continue;
-    await rm(p, { recursive: true, force: false });
-    rapport.retires.dossiers += 1;
-  }
-
-  if (
-    rapport.retires.assets + rapport.retires.dossiers + rapport.retires.lignes > 0 ||
-    rapport.ignores.length > 0
-  ) {
-    await client.activityLog.create({
-      data: {
-        adminUserId: options.adminUserId ?? null,
-        action: ACTION_JOURNAL_ORPHELINS,
-        targetType: "image_bank",
-        changes: {
-          assets: rapport.assets.map((a) => a.id),
-          dossiers: rapport.dossiers,
-          ignores: rapport.ignores,
-          retires: rapport.retires,
+    for (const id of dossiersARetirer) {
+      const p = cheminSur(racine, id);
+      if (p === null || !(await estDossierReel(p))) continue;
+      try {
+        await supprimer(p);
+        rapport.retires.dossiers += 1;
+        dossiersRetires.push(id);
+      } catch (err) {
+        rapport.ignores.push({
+          cible: id,
+          motif: `échec du retrait du dossier : ${messageErreur(err)}`,
+        });
+      }
+    }
+  } finally {
+    if (
+      rapport.retires.assets + rapport.retires.dossiers + rapport.retires.lignes > 0 ||
+      rapport.ignores.length > 0
+    ) {
+      await client.activityLog.create({
+        data: {
+          adminUserId: options.adminUserId ?? null,
+          action: ACTION_JOURNAL_ORPHELINS,
+          targetType: "image_bank",
+          changes: {
+            assets: assetsRetires,
+            dossiers: dossiersRetires,
+            ignores: rapport.ignores,
+            retires: rapport.retires,
+          },
         },
-      },
-    });
+      });
+    }
   }
   return rapport;
+}
+
+function messageErreur(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
 }
