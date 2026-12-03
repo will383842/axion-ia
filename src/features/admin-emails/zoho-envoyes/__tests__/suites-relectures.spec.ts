@@ -37,7 +37,7 @@ describe("expéditeur illisible", () => {
     ]);
     await passerEnvoyesZoho({ client });
     expect(etat.lignes).toHaveLength(1);
-    expect(JSON.stringify(etat.lignes[0]!["expediteur"])).not.toContain("brut");
+    expect(etat.lignes[0]!["expediteur"]).toBe("expéditeur-illisible");
   });
 });
 

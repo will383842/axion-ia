@@ -12,7 +12,8 @@
 //      journalisé par le site ?) ;
 //   4. enregistre dans `emails_zoho_envoyes` (idempotent : clé unique message × destinataire) ;
 //   5. avance le curseur, seulement si tout s'est bien passé ET si la fenêtre a été lue en entier
-//      (liste complète) : sinon le curseur reste, le passage suivant relit la même fenêtre.
+//      (liste complète) ; liste tronquée : le curseur va au plus récent message lu (lecture du plus ancien
+//      au plus récent), le passage suivant repart de là.
 //
 // ── Durée de conservation (décision du propriétaire, 03/12/2026) ──────────
 //   · AUCUNE purge : une ligne est gardée tant que la fiche de la personne existe ;
@@ -312,12 +313,30 @@ export async function passerEnvoyesZoho(
     );
   }
 
-  // Le curseur n'avance que sur un passage SANS erreur ET dont la liste est COMPLÈTE : une fenêtre
-  // tronquée (plafond de pages) laisse des messages non lus, qu'un curseur avancé ferait perdre.
+  // Le curseur n'avance que sur un passage SANS erreur.
+  //  · liste COMPLÈTE : il avance à `debut` ;
+  //  · liste TRONQUÉE (plus de 2 000 messages dans la fenêtre) : le client rend les messages du plus
+  //    ancien au plus récent ; le curseur avance jusqu'au plus récent message effectivement LU, et le
+  //    passage suivant repart de là. Le curseur est posé à `dernier + CHEVAUCHEMENT_MS` : le
+  //    recouvrement de 2 h retranché au passage suivant donne `depuis = dernier` — sans quoi une
+  //    fenêtre dense relirait toujours les mêmes messages. Les doublons sont absorbés (clé unique).
   if (!liste.complet) {
-    console.warn(
-      "[zoho-envoyes] fenêtre tronquée : curseur conservé, les messages les plus anciens n'ont pas été lus.",
+    const dernier = liste.messages.reduce((max, m) => Math.max(max, m.receivedAt.getTime()), 0);
+    // Alerte NEUTRE : aucun nom, aucune adresse, aucun objet.
+    console.warn("[zoho-envoyes] fenêtre tronquée : le passage suivant reprend au dernier lu.");
+    captureWorkerError(
+      "apporteur-crons",
+      "apporteur-crons",
+      undefined,
+      new Error("[zoho-envoyes] fenêtre tronquée"),
     );
+    if (erreurs === 0 && dernier > 0) {
+      try {
+        await ecrireCurseur(new Date(dernier + CHEVAUCHEMENT_MS));
+      } catch (e) {
+        console.warn(`[zoho-envoyes] curseur non enregistré (${nomErreurNeutre(e)}).`);
+      }
+    }
   } else if (erreurs === 0) {
     try {
       await ecrireCurseur(debut);

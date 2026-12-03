@@ -363,6 +363,25 @@ async function copiesDeFormationAGarder(envois: readonly EnvoiARattacher[]): Pro
  * ⚠️ `bounceReason` est vidé au passage : c'est du texte libre renvoyé par le
  * transporteur, qui contient l'adresse et parfois davantage.
  */
+const DONNEES_ZOHO_NEUTRALISEES = {
+  objet: "",
+  extraitChiffre: null,
+  internetMessageId: null,
+} as const;
+
+/**
+ * La table des envois Zoho existe-t-elle ? Vérifié AVANT toute écriture : dans une transaction, un
+ * P2021 levé par l'`updateMany` fait passer la transaction en 25P02 (« transaction avortée ») et
+ * bloque tout ce qui suit — il ne peut pas être rattrapé après coup. `to_regclass` ne lève jamais.
+ */
+async function tableEnvoisZohoPresente(
+  db: Pick<Prisma.TransactionClient, "$queryRaw">,
+): Promise<boolean> {
+  const r = await db.$queryRaw<Array<{ ok: boolean | null }>>`
+    SELECT to_regclass('public.emails_zoho_envoyes') IS NOT NULL AS ok`;
+  return r[0]?.ok === true;
+}
+
 /**
  * E-mails écrits à la main dans Zoho (`emails_zoho_envoyes`, 2026-12) : NEUTRALISÉS, jamais
  * supprimés (règle S8). Par l'empreinte du destinataire : l'objet et l'extrait sont vidés, le
@@ -375,39 +394,48 @@ export async function neutraliserEnvoisZohoPour(
 ): Promise<{ readonly neutralises: number }> {
   const destinataireHash = hashEmailForLookup(email);
   if (!destinataireHash) return { neutralises: 0 };
-  try {
-    const r = await prisma.emailZohoEnvoye.updateMany({
-      where: { destinataireHash },
-      data: { objet: "", extraitChiffre: null, internetMessageId: null, effaceLe: new Date() },
-    });
-    return { neutralises: r.count };
-  } catch (e) {
-    if ((e as { code?: unknown } | null)?.code === "P2021") return { neutralises: 0 };
-    throw e;
-  }
+  return neutraliserEnvoisZohoParEmpreintes([destinataireHash]);
 }
 
 /**
  * Même neutralisation que `neutraliserEnvoisZohoPour`, par EMPREINTES (toutes les adresses d'une
  * personne : une adresse pro, une perso…). Jamais de `delete` : rien n'est supprimé. `db` permet de
- * la jouer dans la transaction de l'effacement ou du rejeu.
+ * la jouer dans la transaction de l'effacement ou du rejeu : l'existence de la table est donc
+ * vérifiée par `to_regclass` AVANT l'écriture (un P2021 dans une transaction ne se rattrape pas).
+ * `effaceLe: null` : la date du PREMIER effacement est gardée (idempotent, rien n'est réécrit).
  */
 export async function neutraliserEnvoisZohoParEmpreintes(
   empreintes: readonly string[],
-  db: Pick<Prisma.TransactionClient, "emailZohoEnvoye"> = prisma,
+  db: Pick<Prisma.TransactionClient, "emailZohoEnvoye" | "$queryRaw"> = prisma,
 ): Promise<{ readonly neutralises: number }> {
   const liste = [...new Set(empreintes.filter((h) => h !== ""))];
   if (liste.length === 0) return { neutralises: 0 };
-  try {
-    const r = await db.emailZohoEnvoye.updateMany({
-      where: { destinataireHash: { in: liste } },
-      data: { objet: "", extraitChiffre: null, internetMessageId: null, effaceLe: new Date() },
-    });
-    return { neutralises: r.count };
-  } catch (e) {
-    if ((e as { code?: unknown } | null)?.code === "P2021") return { neutralises: 0 };
-    throw e;
-  }
+  if (!(await tableEnvoisZohoPresente(db))) return { neutralises: 0 };
+  const r = await db.emailZohoEnvoye.updateMany({
+    where: { destinataireHash: { in: liste }, effaceLe: null },
+    data: { ...DONNEES_ZOHO_NEUTRALISEES, effaceLe: new Date() },
+  });
+  return { neutralises: r.count };
+}
+
+/**
+ * Rejeu : lignes `emails_zoho_envoyes` encore à neutraliser pour les personnes effacées (adresses
+ * lues avant leur retrait ; une fois retirées, plus rien à compter — idempotent).
+ */
+async function compterEnvoisZohoANeutraliser(
+  db: Pick<Prisma.TransactionClient, "clientContactAdresse" | "emailZohoEnvoye" | "$queryRaw">,
+  contactsEffaces: readonly string[],
+): Promise<number> {
+  if (contactsEffaces.length === 0) return 0;
+  const adresses = await db.clientContactAdresse.findMany({
+    where: { contactId: { in: [...contactsEffaces] } },
+    select: { emailHash: true },
+  });
+  const empreintes = [...new Set(adresses.map((a) => a.emailHash).filter((h) => h !== ""))];
+  if (empreintes.length === 0 || !(await tableEnvoisZohoPresente(db))) return 0;
+  return db.emailZohoEnvoye.count({
+    where: { destinataireHash: { in: empreintes }, effaceLe: null },
+  });
 }
 
 export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmailTracesResult> {
@@ -1783,6 +1811,9 @@ export async function effacerCibleParAdresses(
   // Page « Recevoir le guide » (lot S2) : MISE À L'ÉCART, avant toute sortie à vide (cette table se
   // retrouve par l'empreinte d'adresse, sans fiche personne).
   await mettreAEcartContactsGuideReseau(empreintes);
+  // Envois Zoho écrits à la main : neutralisés (jamais supprimés) AUSSI quand l'adresse n'a ni fiche
+  // ni participation (sortie à vide plus bas) — ils se retrouvent par l'empreinte seule.
+  await neutraliserEnvoisZohoParEmpreintes(empreintes);
 
   // La personne, puis TOUTES ses adresses (une adresse pro, une perso…).
   const trouvees = await prisma.clientContactAdresse.findMany({
@@ -1929,6 +1960,9 @@ export async function effacerCibleParAdresses(
   // supprimés), avant que ses adresses ne soient retirées.
   await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes);
   await prisma.clientContactAdresse.deleteMany({ where: { contactId: { in: contactIds } } });
+  // Relancée APRÈS le retrait : un passage Zoho concurrent a pu enregistrer une ligne entre les deux
+  // (adresse encore connue). Idempotent : les lignes déjà neutralisées ne sont pas touchées.
+  await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes);
 
   return resultat;
 }
@@ -2897,6 +2931,9 @@ export async function rejouerEffacements(
     | "enregistrementConsentement"
     | "emailManuel"
     | "emailManuelPieceJointe"
+    | "clientContactAdresse"
+    | "emailZohoEnvoye"
+    | "$queryRaw"
   >;
 
   /** Lignes d'e-mails écrits à la main du journal, encore à neutraliser (même prédicat que l'écriture). */
@@ -2982,6 +3019,7 @@ export async function rejouerEffacements(
         select: { id: true },
       })
     ).map((q) => q.id);
+    const envoisZoho = await compterEnvoisZohoANeutraliser(db, contactsEffaces);
     const nombres = await Promise.all([
       db.fait.count({ where: { id: { in: faits }, statut: { not: "efface" } } }),
       db.fait.count({
@@ -3036,7 +3074,12 @@ export async function rejouerEffacements(
       }),
       db.rencontre.count({ where: { id: { in: rencontresEchues } } }),
     ]);
-    return nombres.reduce((a, b) => a + b, 0) + emails.destinataire.length + emails.contenu.length;
+    return (
+      nombres.reduce((a, b) => a + b, 0) +
+      emails.destinataire.length +
+      emails.contenu.length +
+      envoisZoho
+    );
   };
 
   if (!options.appliquer) {
@@ -3092,6 +3135,11 @@ export async function rejouerEffacements(
       tx,
     );
     await tx.clientContactAdresse.deleteMany({ where: { contactId: { in: contactsEffaces } } });
+    // Relancée après le retrait (même raison que dans `effacerCibleParAdresses`) ; idempotente.
+    await neutraliserEnvoisZohoParEmpreintes(
+      adressesEffacees.map((a) => a.emailHash),
+      tx,
+    );
     // E-mails écrits à la main (fiche F1b) : adresse reprise par déchiffrement ; illisible = intacte.
     const emails = await emailsManuelsANeutraliser(tx);
     const resultatDestinataire = await neutraliserLignesEmailsManuels(

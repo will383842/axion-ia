@@ -37,6 +37,10 @@ const h = (a: string): string => hashEmailForLookup(a) as string;
 const CLIENT = "00000000-0000-4000-8000-0000000000c1";
 const CONTACT = "00000000-0000-4000-8000-0000000000a1";
 
+/** `SELECT to_regclass(...)` : la table existe. */
+const TABLE_PRESENTE = { $queryRaw: async () => [{ ok: true }] };
+const TABLE_ABSENTE = { $queryRaw: async () => [{ ok: false }] };
+
 function ligne(p: Record<string, unknown>): Record<string, unknown> {
   return {
     id: `id-${String(p["zohoMessageId"])}`,
@@ -129,10 +133,13 @@ describe("export art. 15", () => {
 describe("effacement art. 17", () => {
   it("NEUTRALISE par l'empreinte (update, jamais delete), une autre personne n'est pas touchée", async () => {
     const updateMany = vi.fn(
-      async (a: { where: { destinataireHash: string }; data: Record<string, unknown> }) => {
+      async (a: {
+        where: { destinataireHash: { in: string[] } };
+        data: Record<string, unknown>;
+      }) => {
         let count = 0;
         for (const l of d.lignes) {
-          if (l["destinataireHash"] === a.where.destinataireHash) {
+          if (a.where.destinataireHash.in.includes(l["destinataireHash"] as string)) {
             Object.assign(l, a.data);
             count += 1;
           }
@@ -143,7 +150,10 @@ describe("effacement art. 17", () => {
     const deleteMany = vi.fn(() => {
       throw new Error("INTERDIT : on ne supprime jamais (règle S8)");
     });
-    d.client = { emailZohoEnvoye: { updateMany, deleteMany, delete: deleteMany } };
+    d.client = {
+      ...TABLE_PRESENTE,
+      emailZohoEnvoye: { updateMany, deleteMany, delete: deleteMany },
+    };
 
     expect(await neutraliserEnvoisZohoPour(ALICE.toUpperCase())).toEqual({ neutralises: 1 });
     expect(deleteMany).not.toHaveBeenCalled();
@@ -158,14 +168,10 @@ describe("effacement art. 17", () => {
   });
 
   it("table absente (P2021) : rien à faire, sans lever", async () => {
-    d.client = {
-      emailZohoEnvoye: {
-        updateMany: async () => {
-          throw Object.assign(new Error("absente"), { code: "P2021" });
-        },
-      },
-    };
+    const updateMany = vi.fn();
+    d.client = { ...TABLE_ABSENTE, emailZohoEnvoye: { updateMany } };
     expect(await neutraliserEnvoisZohoPour(ALICE)).toEqual({ neutralises: 0 });
+    expect(updateMany).not.toHaveBeenCalled();
   });
 
   it("adresse vide : aucune requête", async () => {
@@ -198,7 +204,10 @@ describe("effacement par empreintes (toutes les adresses d'une personne)", () =>
     const deleteMany = vi.fn(() => {
       throw new Error("INTERDIT : on ne supprime jamais (règle S8)");
     });
-    d.client = { emailZohoEnvoye: { updateMany, deleteMany, delete: deleteMany } };
+    d.client = {
+      ...TABLE_PRESENTE,
+      emailZohoEnvoye: { updateMany, deleteMany, delete: deleteMany },
+    };
 
     expect(await neutraliserEnvoisZohoParEmpreintes([h(ALICE), h(ALICE_PERSO)])).toEqual({
       neutralises: 2,
@@ -219,13 +228,24 @@ describe("effacement par empreintes (toutes les adresses d'une personne)", () =>
   it("liste vide : aucune requête ; table absente : sans lever", async () => {
     d.client = {};
     expect(await neutraliserEnvoisZohoParEmpreintes([])).toEqual({ neutralises: 0 });
-    d.client = {
-      emailZohoEnvoye: {
-        updateMany: async () => {
-          throw Object.assign(new Error("absente"), { code: "P2021" });
-        },
-      },
-    };
+    const updateMany = vi.fn();
+    // 🔴 La table est vérifiée AVANT (`to_regclass`) : un P2021 levé dans une transaction la ferait
+    // passer en 25P02 et bloquerait la suite — il ne peut pas être rattrapé après coup.
+    d.client = { ...TABLE_ABSENTE, emailZohoEnvoye: { updateMany } };
     expect(await neutraliserEnvoisZohoParEmpreintes([h(ALICE)])).toEqual({ neutralises: 0 });
+    expect(updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("🔴 la date du premier effacement est gardée", () => {
+  it("les deux neutralisations ne touchent que les lignes `effaceLe: null`", async () => {
+    const updateMany = vi.fn(async () => ({ count: 0 }));
+    d.client = { ...TABLE_PRESENTE, emailZohoEnvoye: { updateMany } };
+    await neutraliserEnvoisZohoPour(ALICE);
+    await neutraliserEnvoisZohoParEmpreintes([h(ALICE)]);
+    expect(updateMany).toHaveBeenCalledTimes(2);
+    for (const appel of updateMany.mock.calls as unknown as Array<[{ where: object }]>) {
+      expect(appel[0].where).toMatchObject({ effaceLe: null });
+    }
   });
 });

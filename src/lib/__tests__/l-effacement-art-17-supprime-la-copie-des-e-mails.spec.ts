@@ -177,6 +177,8 @@ beforeEach(() => {
     ]),
     emailOutbox: table([]),
     emailZohoEnvoye: table([]),
+    // `SELECT to_regclass(...)` : la table des envois Zoho existe.
+    $queryRaw: async () => [{ ok: true }],
     enrollment: table([
       { id: INSCRIPTION_REELLE, sessionId: SESSION_REELLE, estTestInterne: false },
       { id: INSCRIPTION_ESSAI, sessionId: SESSION_ESSAI, estTestInterne: false },
