@@ -125,7 +125,10 @@ export async function apercuDemandePiecesAction(input: {
       texte.texte,
     );
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-pieces", step: "apercu" } });
+    // Ni message ni pile : une erreur de lecture peut citer une personne ou un jeton.
+    Sentry.captureMessage("apporteurs-pieces: " + (err instanceof Error ? err.name : "Error"), {
+      tags: { action: "apporteurs-pieces", step: "apercu" },
+    });
     return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
   }
 }
@@ -154,7 +157,10 @@ export async function envoyerDemandePiecesAction(input: {
     rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-pieces", step: "envoi" } });
+    // Ni message ni pile : une erreur de lecture peut citer une personne ou un jeton.
+    Sentry.captureMessage("apporteurs-pieces: " + (err instanceof Error ? err.name : "Error"), {
+      tags: { action: "apporteurs-pieces", step: "envoi" },
+    });
     return { ok: false, message: "La demande n'a pas pu être envoyée." };
   }
 }

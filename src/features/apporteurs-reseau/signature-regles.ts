@@ -146,16 +146,6 @@ export function piecesDemandees(d: {
   });
 }
 
-/** Registre indisponible : pas de contresignature sans extrait Kbis reçu et jugé conforme. */
-export function blocageKbis(e: {
-  pieces: readonly PieceLue[];
-  registreIndisponible: boolean;
-}): string | null {
-  if (!e.registreIndisponible) return null;
-  if (e.pieces.some((p) => p.type === "immatriculation" && p.statut === "conforme")) return null;
-  return "Registre indisponible : contresignature impossible tant que l'extrait Kbis n'est pas reçu et jugé conforme. Cliquez « Demander les pièces ».";
-}
-
 /** Les pièces qui comptent comme déposées : une pièce « à retransmettre » ne compte pas. */
 export function typesDeposes(pieces: readonly PieceLue[]): TypePiece[] {
   return pieces.filter((p) => p.statut !== "a_retransmettre").map((p) => p.type);

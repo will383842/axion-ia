@@ -21,12 +21,7 @@ const LIBELLE: Record<Decision, { bouton: string; envoyer: string }> = {
   refuser: { bouton: "Non, définitif", envoyer: "Envoyer le refus" },
 };
 
-export function DecisionDossier({
-  apporteurId,
-}: {
-  apporteurId: string;
-  /** Registre indisponible sans Kbis conforme : contresigner est impossible (le serveur refuse aussi). */
-}) {
+export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
   const onReussite = useSignalerReussite();
   const [note, setNote] = useState("");
   const [choix, setChoix] = useState<Decision | null>(null);
@@ -113,7 +108,7 @@ export function DecisionDossier({
         />
       </label>
       {!email ? (
-        <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+        <div className="flex flex-wrap gap-[var(--space-admin-2)]">
           <button
             type="button"
             className="admin-button"

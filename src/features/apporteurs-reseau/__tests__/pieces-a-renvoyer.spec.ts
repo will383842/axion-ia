@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { blocageKbis, piecesARenvoyer, piecesDeposables } from "../signature-regles";
+import { piecesARenvoyer, piecesDeposables } from "../signature-regles";
 
 const p = (type: string, statut: string) => ({ type, statut }) as never;
 
@@ -44,22 +44,6 @@ describe("piecesARenvoyer", () => {
     expect(
       piecesARenvoyer({ pieces: [p("rib", "conforme")], registreIndisponible: false }),
     ).toEqual([]);
-  });
-});
-
-describe("blocageKbis", () => {
-  const MSG =
-    "Registre indisponible : contresignature impossible tant que l'extrait Kbis n'est pas reçu et jugé conforme. Cliquez « Demander les pièces ».";
-  it("marqueur sans Kbis conforme : message", () => {
-    expect(
-      blocageKbis({ pieces: [p("immatriculation", "deposee")], registreIndisponible: true }),
-    ).toBe(MSG);
-  });
-  it("Kbis conforme ou pas de marqueur : null", () => {
-    expect(
-      blocageKbis({ pieces: [p("immatriculation", "conforme")], registreIndisponible: true }),
-    ).toBeNull();
-    expect(blocageKbis({ pieces: [], registreIndisponible: false })).toBeNull();
   });
 });
 

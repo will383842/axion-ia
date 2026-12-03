@@ -35,7 +35,8 @@ import { alerterContratAltere, empreinteConforme } from "./integrite-contrat";
 import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } from "./envois";
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
-import { lireEntrepriseParSiren, lireRegistre, type ResultatRegistre } from "./annuaire";
+import { type ResultatRegistre } from "./annuaire";
+import { lireRegistreUneFois } from "./registre-une-fois";
 import { verdictNomRegistre } from "./nom-registre";
 import {
   etatPieceKbis,
@@ -229,13 +230,29 @@ async function controleRegistre(
   if (!siren || !sirenValide(siren) || siren === IDENTITE_LEGALE.siren)
     return { blocage: avant.blocage, registre: null, verdict: avant, raison: null };
   // Avec un SIRET (plusieurs activités) : c'est l'ÉTABLISSEMENT qui doit être actif.
-  const r = siret ? await lireRegistre(siret) : await lireEntrepriseParSiren(siren);
+  const r = await lireRegistreUneFois(siren, siret);
   const verdict = verdictRegistreKbis({ ...base, registre: r });
   // Refus « registre muet » historiques (aucun Kbis exigé jusqu'ici) : message d'origine si le
   // dossier n'a aucun Kbis en jeu ; sinon le motif Kbis.
   const raison: RaisonRegistre | null =
     !r.ok && (r.raison === "introuvable" || r.raison === "indisponible") ? r.raison : null;
   return { blocage: verdict.blocage, registre: r.ok ? r : null, verdict, raison };
+}
+
+/**
+ * Le registre est-il TOUJOURS muet pour ce SIREN ? Seul ce cas fait dépendre la contresignature
+ * d'un Kbis conforme : si le registre répond de nouveau (ou répond « introuvable »), le bouton
+ * reste actif et le serveur tranche. Une panne de lecture compte comme « muet » (on ne lève rien).
+ */
+export async function registreToujoursMuet(
+  siren: string | null,
+  siret: string | null = null,
+): Promise<boolean> {
+  try {
+    return (await controleRegistre(siren, siret)).raison === "indisponible";
+  } catch {
+    return true;
+  }
 }
 
 /** Message de refus quand l'écart de nom n'a pas été confirmé (case non cochée). */
@@ -705,6 +722,8 @@ export async function renvoyerContratSigne(
 // ── Demande de pièces (dossier signé, à vérifier) ────────────────────────
 
 const GABARIT_PIECES = "apporteur-pieces-a-renvoyer" as const;
+/** Gabarit ancien et sûr (déjà en ligne sur tous les workers) rendu si le worker ne connaît pas le nouveau. */
+export const GABARIT_REPLI_PIECES = "apporteur-dossier-a-completer" as const;
 
 /** Ligne du Kbis demandé quand le registre public n'a pas répondu. */
 export const LIGNE_KBIS_DEMANDE =
@@ -734,16 +753,18 @@ export async function preparerDemandePieces(
     };
   // Une pièce déjà redemandée sous un autre motif est lue telle qu'elle est jugée aujourd'hui.
   const utiles = d.pieces.filter((p) => !(p.type === "rib" && p.motif === "mauvais_nom"));
-  // Le marqueur ne suffit plus si le registre répond de nouveau : pas de Kbis à redemander alors.
-  const marqueur = CLE_REGISTRE_INDISPONIBLE in (d.declarations ?? {});
-  const registreOk = marqueur
+  // Le Kbis n'est redemandé QUE si le marqueur est posé ET que le registre est TOUJOURS muet
+  // (« indisponible »). Introuvable, SIREN invalide, cessée, SIREN d'Axion, panne de lecture :
+  // jamais de ligne Kbis (règle de fer de `regles-kbis.ts`).
+  const marqueur = kbisExige(d.declarations);
+  const registreMuet = marqueur
     ? await controleRegistre(d.siren, d.siret ?? null)
-        .then((c) => c.registre?.ok === true)
+        .then((c) => c.raison === "indisponible")
         .catch(() => false)
     : false;
   const types = piecesARenvoyer({
     pieces: utiles.map((p) => ({ type: p.type, statut: p.statut })),
-    registreIndisponible: marqueur && !registreOk,
+    registreIndisponible: registreMuet,
   });
   const lignes: string[] = [];
   const cles: string[] = [];
@@ -791,6 +812,11 @@ export async function preparerDemandePieces(
         {
           contactName: d.prenom,
           piecesARenvoyer: lignes,
+          // Un worker encore ancien (mise en ligne en deux temps) ne connaît pas ce gabarit : il
+          // rend alors « dossier à compléter », qui liste les mêmes lignes. Ces lignes ne portent
+          // que des libellés de pièces et de motifs : aucune donnée personnelle hors le prénom.
+          piecesARetransmettre: lignes,
+          gabaritRepli: GABARIT_REPLI_PIECES,
           // Jamais le lien dans les journaux : il ne vit que dans la charge de l'e-mail.
           dossierUrl: url ?? "",
           ...(mot?.trim() ? { motPersonnel: mot.trim() } : {}),
