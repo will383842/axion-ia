@@ -128,4 +128,29 @@ describe("scripts visés", () => {
     expect(XMP).toContain('args.get("appliquer") === "true"');
     expect(XMP).toContain("renameSync(tmp, chemin)");
   });
+
+  it("ecrire-xmp conserve le mode du fichier remplacé et fsync avant le renommage", () => {
+    expect(XMP).toContain("chmodSync(tmp, modeOrigine)");
+    expect(XMP.indexOf("fsyncSync(fd)")).toBeGreaterThan(-1);
+    expect(XMP.indexOf("fsyncSync(fd)")).toBeLessThan(XMP.indexOf("renameSync(tmp, chemin)"));
+  });
+});
+
+describe("galerie-textes-images : sauvegardes restaurables", () => {
+  it("credit-xmp : archive tar des WebP visés, relue et comptée, avant l'écriture", () => {
+    const i = ACTIF.indexOf("name: Archive restaurable des WebP visés");
+    expect(i).toBeGreaterThan(-1);
+    expect(i).toBeLessThan(ACTIF.indexOf("name: Écrire le crédit XMP"));
+    const bloc = ACTIF.slice(i).split("\n      - ")[0] ?? "";
+    expect(bloc).toContain("/root/sauvegardes/galerie-textes-images/$HORODATAGE");
+    expect(bloc).toContain("tar -tf");
+    expect(bloc).toContain('[ "$TROUVE" = "$ATTENDU" ]');
+    expect(bloc).toContain("inputs.etape == 'appliquer'");
+    expect(WF).toContain("tar -xf - -C"); // commande de retour écrite dans l'en-tête
+  });
+
+  it("transcriptions : la sauvegarde propre à l'écriture est copiée hors /tmp", () => {
+    expect(ACTIF).toContain("$HORODATAGE.avant-ecriture.json");
+    expect(WF).toContain("--retablir <avant.json>");
+  });
 });

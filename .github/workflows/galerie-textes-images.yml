@@ -22,6 +22,19 @@
 #   gh workflow run galerie-textes-images.yml -R will383842/axion-ia --ref main \
 #     -f script=transcriptions -f etape=essai
 #
+# RETOUR ARRIÈRE (sauvegardes sur le serveur, jamais en artefact : le dépôt est public) :
+#   transcriptions : /root/sauvegardes/galerie-textes-images/<HORODATAGE>.avant.json (état avant,
+#     toutes lignes visées) et <HORODATAGE>.avant-ecriture.json (celle de l'écriture exacte).
+#     Rétablir : copier le JSON dans le conteneur puis
+#       node transcrire-texte-images.cjs --retablir <avant.json>
+#     (remet embeddedText à sa valeur d'avant, pour ces ids seulement, et seulement si le champ
+#     porte encore le texte écrit par ce workflow).
+#   credit-xmp : archive des seuls *.webp visés,
+#     /root/sauvegardes/galerie-textes-images/<HORODATAGE>/webp-avant.tar, relue (tar -t, compte
+#     = inventaire) AVANT l'écriture. Rétablir (octets d'origine, rien d'autre n'est touché) :
+#       docker exec -i -u <utilisateur du volume> <conteneur> tar -xf - -C <racine> \
+#         < /root/sauvegardes/galerie-textes-images/<HORODATAGE>/webp-avant.tar
+#
 # Secrets : HETZNER_SSH_KEY, HETZNER_HOST et COOLIFY_APP_UUID, les mêmes que
 # galerie-reecriture.yml et image-bank-seed.yml. AUCUN secret nouveau. Dépôt PUBLIC : aucune
 # valeur n'est écrite ici, aucune saisie libre n'est recopiée dans un script (tout passe par
@@ -187,6 +200,8 @@ jobs:
           # La phrase a été comparée mot pour mot à la première étape.
           ssh serveur "docker exec '$CONTENEUR' node /tmp/gti-$HORODATAGE/scripts/image-bank/transcrire-texte-images.cjs --appliquer --sauvegarde /tmp/avant-ecriture-$HORODATAGE.json" | tee rapport/application-transcriptions.log
           cat rapport/application-transcriptions.log >> "$GITHUB_STEP_SUMMARY"
+          # La sauvegarde propre à l'écriture survit au nettoyage : copie sur le serveur (jamais en artefact).
+          ssh serveur "umask 077; docker exec '$CONTENEUR' cat /tmp/avant-ecriture-$HORODATAGE.json > /root/sauvegardes/galerie-textes-images/$HORODATAGE.avant-ecriture.json"
 
       # ───────────────────────── credit-xmp ─────────────────────────
 
@@ -250,6 +265,22 @@ jobs:
           path: sauvegarde/inventaire-avant.sha256
           if-no-files-found: error
           retention-days: 90
+
+      # Sauvegarde RESTAURABLE : ajouterXmpWebp réécrit le conteneur RIFF (VP8 → VP8X, XMP
+      # remplacé), retirer le XMP ne rendrait pas les octets d'origine. Archive des seuls WebP
+      # visés (les mêmes que l'inventaire), sur le serveur, relue avant toute écriture.
+      - name: Archive restaurable des WebP visés
+        if: inputs.script == 'credit-xmp' && inputs.etape == 'appliquer'
+        run: |
+          set -euo pipefail
+          DEST="/root/sauvegardes/galerie-textes-images/$HORODATAGE"
+          ssh serveur "umask 077; mkdir -p '$DEST'"
+          ssh serveur "umask 077; docker exec -w '$RACINE_VOLUME' '$CONTENEUR' sh -c \"find . -type f -name '*.webp' -not -path './.import-tmp/*' -print0 | sort -z | tar -cf - --null -T -\" > '$DEST/webp-avant.tar'"
+          ATTENDU=$(wc -l < sauvegarde/inventaire-avant.sha256)
+          TROUVE=$(ssh serveur "tar -tf '$DEST/webp-avant.tar' | grep -c '\.webp$'" || true)
+          echo "Archive : $TROUVE fichiers pour $ATTENDU à l'inventaire ($DEST/webp-avant.tar)" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$TROUVE" = "$ATTENDU" ] || { echo "::error::Archive incomplète ($TROUVE/$ATTENDU) : écriture refusée."; exit 1; }
+          echo "Retour : docker exec -i -u <utilisateur du volume> $CONTENEUR tar -xf - -C $RACINE_VOLUME < $DEST/webp-avant.tar" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Écrire le crédit XMP
         if: inputs.script == 'credit-xmp' && inputs.etape == 'appliquer'

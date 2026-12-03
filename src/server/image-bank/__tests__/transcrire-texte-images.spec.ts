@@ -7,6 +7,8 @@ const require = createRequire(import.meta.url);
 const {
   motifRefuse,
   lireTranscriptions,
+  lireArguments,
+  planRetablissement,
 } = require("../../../../scripts/image-bank/transcrire-texte-images.cjs");
 
 describe("transcriptions.json", () => {
@@ -50,6 +52,24 @@ describe("lireArguments : sauvegarde seule", () => {
       appliquer: false,
       sauvegarde: null,
       sauvegardeSeule: null,
+      retablir: null,
     });
+  });
+});
+
+describe("--retablir", () => {
+  it("lireArguments reconnaît --retablir", () => {
+    expect(lireArguments(["--retablir", "/x/avant.json"]).retablir).toBe("/x/avant.json");
+    expect(lireArguments([]).retablir).toBeNull();
+  });
+  it("le plan remet la valeur d'avant, verrouillée sur le texte écrit", () => {
+    const plan = planRetablissement(
+      { avant: [{ id: "a", slug: "s1", embeddedText: null }, { id: "b", slug: "inconnu", embeddedText: "" }] },
+      [{ slug: "s1", texte: "T1" }],
+    );
+    expect(plan).toEqual([{ id: "a", slug: "s1", valeurAvant: null, texteEcrit: "T1" }]);
+  });
+  it("refuse une sauvegarde invalide", () => {
+    expect(() => planRetablissement({}, [])).toThrow();
   });
 });

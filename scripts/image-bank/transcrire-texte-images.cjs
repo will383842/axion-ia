@@ -5,6 +5,9 @@
  *   node scripts/image-bank/transcrire-texte-images.cjs --appliquer --sauvegarde /chemin/avant.json
  *   node scripts/image-bank/transcrire-texte-images.cjs --sauvegarder-seulement /chemin/avant.json
  *     # écrit l'état « avant » des lignes visées et s'arrête : AUCUNE écriture en base
+ *   node scripts/image-bank/transcrire-texte-images.cjs --retablir /chemin/avant.json [--appliquer]
+ *     # rétablit embeddedText à sa valeur d'avant pour les ids de la sauvegarde, seulement si le
+ *     # champ porte encore le texte de transcriptions.json. Essai à blanc sans --appliquer.
  *
  * Source : `docs/image-bank/transcriptions.json` (versionné) = [{ "slug": "...", "texte": "..." }].
  * - N'écrit QUE `embeddedText`, en français, et seulement s'il est vide : jamais d'écrasement.
@@ -45,13 +48,54 @@ function lireTranscriptions(fichier = FICHIER) {
 }
 
 function lireArguments(argv) {
-  const o = { appliquer: false, sauvegarde: null, sauvegardeSeule: null };
+  const o = { appliquer: false, sauvegarde: null, sauvegardeSeule: null, retablir: null };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--appliquer") o.appliquer = true;
     else if (argv[i] === "--sauvegarde") o.sauvegarde = argv[++i];
     else if (argv[i] === "--sauvegarder-seulement") o.sauvegardeSeule = argv[++i];
+    else if (argv[i] === "--retablir") o.retablir = argv[++i];
   }
   return o;
+}
+
+/**
+ * Plan de rétablissement : pour chaque ligne de la sauvegarde « avant », l'id, la valeur
+ * d'avant et le texte attendu (celui de transcriptions.json) qui doit encore s'y trouver.
+ * Pure : testable sans base.
+ */
+function planRetablissement(sauvegarde, liste) {
+  if (!sauvegarde || !Array.isArray(sauvegarde.avant))
+    throw new Error("sauvegarde invalide : { avant: [...] } attendu");
+  const texteDe = new Map(liste.map((e) => [e.slug, e.texte]));
+  return sauvegarde.avant
+    .filter((l) => l && l.id != null)
+    .map((l) => ({
+      id: l.id,
+      slug: l.slug,
+      valeurAvant: l.embeddedText ?? null,
+      texteEcrit: texteDe.get(l.slug) ?? null,
+    }))
+    .filter((p) => p.texteEcrit !== null);
+}
+
+async function retablir(prisma, options, liste) {
+  const sauvegarde = JSON.parse(fs.readFileSync(options.retablir, "utf8"));
+  const plan = planRetablissement(sauvegarde, liste);
+  console.log(
+    `${options.appliquer ? "RÉTABLIR" : "ESSAI À BLANC (rétablir)"} : ${plan.length} lignes`,
+  );
+  for (const p of plan) {
+    if (!options.appliquer) {
+      console.log(`  rétablirait ${p.slug}`);
+      continue;
+    }
+    // Verrou : seulement si le champ porte encore le texte écrit par ce script.
+    const r = await prisma.imageAssetTranslation.updateMany({
+      where: { id: p.id, embeddedText: p.texteEcrit },
+      data: { embeddedText: p.valeurAvant },
+    });
+    console.log(`${r.count === 1 ? "RÉTABLI" : "SAUTÉ  "} ${p.slug}`);
+  }
 }
 
 async function principal() {
@@ -74,6 +118,10 @@ async function principal() {
   }
   const prisma = new PrismaClient();
   try {
+    if (options.retablir) {
+      await retablir(prisma, options, liste);
+      return;
+    }
     const lignes = await prisma.imageAssetTranslation.findMany({
       where: { languageCode: "fr", slug: { in: acceptees.map((e) => e.slug) } },
       select: { id: true, slug: true, embeddedText: true },
@@ -134,4 +182,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { motifRefuse, lireTranscriptions, lireArguments };
+module.exports = { motifRefuse, lireTranscriptions, lireArguments, planRetablissement };

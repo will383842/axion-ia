@@ -21,7 +21,17 @@
  * URLs. Ce script ne touche pas la base : le recalcul des empreintes est une étape à part, à faire
  * UNE SEULE FOIS, en un seul lot, avec l'accord de Will.
  */
-import { readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  closeSync,
+  fsyncSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join, relative } from "node:path";
 import { cibleSlugGalerie } from "../../src/lib/galerie/redirections-g9-3";
 import { copyrightNoticeBanque, xmpBanque } from "../../src/server/image-bank/xmp-banque";
@@ -103,7 +113,15 @@ for (const chemin of parcourir(dir)) {
   try {
     const sortie = ajouterXmpWebp(readFileSync(chemin), xmp);
     const tmp = `${chemin}.xmp-tmp`;
+    const modeOrigine = statSync(chemin).mode & 0o7777;
     writeFileSync(tmp, sortie);
+    chmodSync(tmp, modeOrigine); // droits du fichier remplacé conservés explicitement
+    const fd = openSync(tmp, "r+");
+    try {
+      fsyncSync(fd); // contenu sur disque avant que le renommage ne remplace l'original
+    } finally {
+      closeSync(fd);
+    }
     renameSync(tmp, chemin);
     bilan.ecrits++;
   } catch (e) {
