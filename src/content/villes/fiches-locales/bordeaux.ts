@@ -156,4 +156,32 @@ export const FICHE_BORDEAUX: FicheLocale = {
       a: "Non : nous n’en sommes ni membre ni partenaire. Alpha-RLH, pôle deeptech de Nouvelle-Aquitaine, et Aerospace Valley, pôle de l’aéronautique et de l’espace, figurent ici comme repères publics, au côté de l’Université de Bordeaux et de l’aéroport de Mérignac. Aucune entreprise privée n’est citée. Les adresses officielles, relues avant publication, sont en pied de page : consultez-les directement pour juger de leurs activités.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Le centre de Bordeaux, « Port de la Lune », est inscrit au patrimoine mondial de l’UNESCO depuis le 28 juin 2007, au titre des critères (ii) et (iv) ; la courbe de la Garonne qui lui donne son nom reste le fil des déambulations en ville.",
+        sources: [
+          "https://www.bordeaux.fr/bordeaux-port-de-la-lune-patrimoine-mondial-de-lunesco",
+          "https://www.culture.gouv.fr/regions/drac-nouvelle-aquitaine/patrimoines-et-architecture-a-la-drac-nouvelle-aquitaine/bordeaux-port-de-la-lune-deux-mille-ans-d-histoire-inscrits-dans-la-ville",
+        ],
+      },
+      {
+        texte:
+          "Face à la place de la Bourse, du XVIIIᵉ siècle, le Miroir d’eau, achevé en 2006 sur les quais, sert de point de rendez-vous : on y fixe volontiers une rencontre quand on vient du bureau ou d’un chantier.",
+        sources: [
+          "https://www.bordeaux-tourisme.com/sites/bordeaux_tourisme/files/parcours/pdf/2022-03/W_BDX_PLAN2022_NET%20%28003%29.pdf",
+          "https://www.bordeaux-tourism.co.uk/sites-monuments/water-mirror",
+        ],
+      },
+      {
+        texte:
+          "La Cité du Vin, quai de Bacalan, a été inaugurée le 31 mai 2016 et ouverte au public le 1ᵉʳ juin ; ce vaisseau d’architecture a donné à l’ancien quartier portuaire de Bacalan une nouvelle adresse pour recevoir ses invités.",
+        sources: [
+          "https://www.france.fr/en/article/visit-cite-vin-bordeaux/",
+        ],
+      },
+    ],
+  },
 };
