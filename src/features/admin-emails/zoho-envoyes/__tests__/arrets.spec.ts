@@ -93,5 +93,10 @@ describe("arrêts sans lever", () => {
     const r = await passerEnvoyesZoho({ client });
     expect(r).toMatchObject({ suspendu: "zoho-injoignable", erreurs: 1 });
     expect(etat.curseur).toBeNull();
+    // Alerte Sentry : le nom neutre de l'erreur, jamais son message (il cite une adresse).
+    const { captureWorkerError } = await import("@/server/queue/lib/sentry-worker");
+    const envoyes = vi.mocked(captureWorkerError).mock.calls.map((c) => String(c[3]));
+    expect(envoyes.some((m) => m.includes("dossier Envoyés illisible"))).toBe(true);
+    expect(envoyes.join(" ")).not.toContain("camille@");
   });
 });

@@ -406,16 +406,75 @@ export async function neutraliserEnvoisZohoPour(
  */
 export async function neutraliserEnvoisZohoParEmpreintes(
   empreintes: readonly string[],
-  db: Pick<Prisma.TransactionClient, "emailZohoEnvoye" | "$queryRaw"> = prisma,
+  db: Pick<
+    Prisma.TransactionClient,
+    "emailZohoEnvoye" | "effacementJournal" | "$queryRaw"
+  > = prisma,
+  options: {
+    readonly journaliser?: boolean;
+    /** Motif inscrit au journal d'effacement (défaut `art17`). */
+    readonly motif?: MotifEffacement;
+    /**
+     * `true` : l'appelant est DÉJÀ dans une transaction (`db` en est le client) ; rien n'est ouvert
+     * ici. Sinon (défaut) : une transaction est ouverte, journal et neutralisation passent ensemble.
+     */
+    readonly dansTransaction?: boolean;
+    /**
+     * Rejeu : inscrit au journal (identifiants seulement) les lignes de ces empreintes qui n'y ont
+     * PAS d'entrée, neutralisées avant ou maintenant ; celles déjà au journal ne sont pas réinscrites.
+     */
+    readonly rattraperJournal?: boolean;
+  } = {},
 ): Promise<{ readonly neutralises: number }> {
   const liste = [...new Set(empreintes.filter((h) => h !== ""))];
   if (liste.length === 0) return { neutralises: 0 };
   if (!(await tableEnvoisZohoPresente(db))) return { neutralises: 0 };
-  const r = await db.emailZohoEnvoye.updateMany({
-    where: { destinataireHash: { in: liste }, effaceLe: null },
-    data: { ...DONNEES_ZOHO_NEUTRALISEES, effaceLe: new Date() },
-  });
-  return { neutralises: r.count };
+  const journaliser = options.journaliser !== false;
+  const motif = options.motif ?? "art17";
+  const rattraper = options.rattraperJournal === true;
+  const neutraliser = async (
+    tx: Pick<Prisma.TransactionClient, "emailZohoEnvoye" | "effacementJournal">,
+  ): Promise<{ readonly neutralises: number }> => {
+    // Les lignes sont lues AVANT l'écriture : leur identifiant va au journal d'effacement (le rejeu
+    // d'une restauration les retrouve par là, sans adresse). Jamais de `delete`.
+    const lues = await tx.emailZohoEnvoye.findMany({
+      where: rattraper
+        ? { destinataireHash: { in: liste } }
+        : { destinataireHash: { in: liste }, effaceLe: null },
+      select: { id: true, effaceLe: true },
+    });
+    const ids = lues.filter((l) => l.effaceLe === null).map((l) => l.id);
+    if (rattraper) {
+      const tous = lues.map((l) => l.id);
+      if (tous.length > 0) {
+        const deja = new Set(
+          (
+            await tx.effacementJournal.findMany({
+              where: { tableCible: "emails_zoho_envoyes", ligneId: { in: tous } },
+              select: { ligneId: true },
+            })
+          ).map((j) => j.ligneId),
+        );
+        await journaliserEffacements(
+          tx,
+          "emails_zoho_envoyes",
+          tous.filter((i) => !deja.has(i)),
+          motif,
+        );
+      }
+    } else if (journaliser) {
+      await journaliserEffacements(tx, "emails_zoho_envoyes", ids, motif);
+    }
+    if (ids.length === 0) return { neutralises: 0 };
+    const r = await tx.emailZohoEnvoye.updateMany({
+      where: { id: { in: ids }, effaceLe: null },
+      data: { ...DONNEES_ZOHO_NEUTRALISEES, effaceLe: new Date() },
+    });
+    return { neutralises: r.count };
+  };
+  // Hors transaction de l'appelant : journal et neutralisation passent ENSEMBLE ou pas du tout.
+  if (options.dansTransaction === true) return neutraliser(db);
+  return prisma.$transaction((tx) => neutraliser(tx));
 }
 
 /**
@@ -425,16 +484,27 @@ export async function neutraliserEnvoisZohoParEmpreintes(
 async function compterEnvoisZohoANeutraliser(
   db: Pick<Prisma.TransactionClient, "clientContactAdresse" | "emailZohoEnvoye" | "$queryRaw">,
   contactsEffaces: readonly string[],
+  idsJournalises: readonly string[],
 ): Promise<number> {
-  if (contactsEffaces.length === 0) return 0;
-  const adresses = await db.clientContactAdresse.findMany({
-    where: { contactId: { in: [...contactsEffaces] } },
-    select: { emailHash: true },
-  });
+  const adresses =
+    contactsEffaces.length === 0
+      ? []
+      : await db.clientContactAdresse.findMany({
+          where: { contactId: { in: [...contactsEffaces] } },
+          select: { emailHash: true },
+        });
   const empreintes = [...new Set(adresses.map((a) => a.emailHash).filter((h) => h !== ""))];
-  if (empreintes.length === 0 || !(await tableEnvoisZohoPresente(db))) return 0;
+  if (
+    (empreintes.length === 0 && idsJournalises.length === 0) ||
+    !(await tableEnvoisZohoPresente(db))
+  ) {
+    return 0;
+  }
   return db.emailZohoEnvoye.count({
-    where: { destinataireHash: { in: empreintes }, effaceLe: null },
+    where: {
+      effaceLe: null,
+      OR: [{ destinataireHash: { in: empreintes } }, { id: { in: [...idsJournalises] } }],
+    },
   });
 }
 
@@ -1614,7 +1684,7 @@ async function supprimerDonneesPilote(
 }
 
 async function journaliserEffacements(
-  tx: Prisma.TransactionClient,
+  tx: Pick<Prisma.TransactionClient, "effacementJournal">,
   tableCible: CibleEffacement,
   ids: readonly string[],
   motif: MotifEffacement,
@@ -1813,7 +1883,7 @@ export async function effacerCibleParAdresses(
   await mettreAEcartContactsGuideReseau(empreintes);
   // Envois Zoho écrits à la main : neutralisés (jamais supprimés) AUSSI quand l'adresse n'a ni fiche
   // ni participation (sortie à vide plus bas) — ils se retrouvent par l'empreinte seule.
-  await neutraliserEnvoisZohoParEmpreintes(empreintes);
+  await neutraliserEnvoisZohoParEmpreintes(empreintes, prisma, { motif });
 
   // La personne, puis TOUTES ses adresses (une adresse pro, une perso…).
   const trouvees = await prisma.clientContactAdresse.findMany({
@@ -1958,11 +2028,11 @@ export async function effacerCibleParAdresses(
   //    nouvelle demande la retrouverait encore par elles.
   // E-mails écrits à la main dans Zoho : TOUTES les adresses de la personne (neutralisés, jamais
   // supprimés), avant que ses adresses ne soient retirées.
-  await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes);
+  await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
   await prisma.clientContactAdresse.deleteMany({ where: { contactId: { in: contactIds } } });
   // Relancée APRÈS le retrait : un passage Zoho concurrent a pu enregistrer une ligne entre les deux
   // (adresse encore connue). Idempotent : les lignes déjà neutralisées ne sont pas touchées.
-  await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes);
+  await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
 
   return resultat;
 }
@@ -2909,8 +2979,8 @@ export async function rejouerEffacements(
   const emailsManuelsContenu = emailsManuelsJournalises
     .filter((i) => i.endsWith(":contenu"))
     .map((i) => i.slice(0, -":contenu".length));
-  // Cible `emails_zoho_envoyes` : rien ne l'écrit encore, rien à rejouer — rejoué par #2815.
-  void ids("emails_zoho_envoyes");
+  // Envois Zoho écrits à la main : lignes neutralisées, retrouvées par leur identifiant au journal.
+  const envoisZohoJournalises = ids("emails_zoho_envoyes");
   const unePurgePiloteAEuLieu =
     rencontresPilote.length + projetsPilote.length + contactsPilote.length > 0;
 
@@ -2935,6 +3005,7 @@ export async function rejouerEffacements(
     | "emailManuelPieceJointe"
     | "clientContactAdresse"
     | "emailZohoEnvoye"
+    | "effacementJournal"
     | "$queryRaw"
   >;
 
@@ -3021,7 +3092,11 @@ export async function rejouerEffacements(
         select: { id: true },
       })
     ).map((q) => q.id);
-    const envoisZoho = await compterEnvoisZohoANeutraliser(db, contactsEffaces);
+    const envoisZoho = await compterEnvoisZohoANeutraliser(
+      db,
+      contactsEffaces,
+      envoisZohoJournalises,
+    );
     const nombres = await Promise.all([
       db.fait.count({ where: { id: { in: faits }, statut: { not: "efface" } } }),
       db.fait.count({
@@ -3135,12 +3210,23 @@ export async function rejouerEffacements(
     await neutraliserEnvoisZohoParEmpreintes(
       adressesEffacees.map((a) => a.emailHash),
       tx,
+      // Rejeu : dans la transaction du rejeu ; les lignes absentes du journal y sont inscrites.
+      { journaliser: false, rattraperJournal: true, dansTransaction: true },
     );
+    // Lignes journalisées à l'origine (retrouvées par leur identifiant, adresse ou non) : rejouées.
+    if (envoisZohoJournalises.length > 0 && (await tableEnvoisZohoPresente(tx))) {
+      await tx.emailZohoEnvoye.updateMany({
+        where: { id: { in: envoisZohoJournalises }, effaceLe: null },
+        data: { ...DONNEES_ZOHO_NEUTRALISEES, effaceLe: new Date() },
+      });
+    }
     await tx.clientContactAdresse.deleteMany({ where: { contactId: { in: contactsEffaces } } });
     // Relancée après le retrait (même raison que dans `effacerCibleParAdresses`) ; idempotente.
     await neutraliserEnvoisZohoParEmpreintes(
       adressesEffacees.map((a) => a.emailHash),
       tx,
+      // Rejeu : dans la transaction du rejeu ; les lignes absentes du journal y sont inscrites.
+      { journaliser: false, rattraperJournal: true, dansTransaction: true },
     );
     // E-mails écrits à la main (fiche F1b) : adresse reprise par déchiffrement ; illisible = intacte.
     const emails = await emailsManuelsANeutraliser(tx);
