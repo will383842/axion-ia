@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-veille-concurrentielle-847-sources-12-signaux-ia-banniere",
+  "lot": "paquet-12",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Suivre ce que font vos concurrents sans y passer vos soirées",
+    "alt": "Tableau de veille coupé : sources à gauche, liste de faits classés par importance au centre, courbes par entreprise à droite",
+    "caption": "Un tableau qui range les nouvelles du marché par source et par importance, pour garder un œil sur la concurrence.",
+    "description": "Savez-vous ce que vos concurrents viennent d'annoncer, sans passer vos soirées à lire la presse ? L'image montre un tableau de veille, coupé en haut et en bas. À gauche, une colonne compte les nouvelles par source : presse, réseau professionnel, offres d'emploi, brevets, appels d'offres, pages de tarifs. Au centre, une liste classe les faits par importance, avec une étiquette et une note. À droite, des courbes suivent chaque entreprise surveillée. Prenons l'exemple d'un transporteur régional. Un concurrent annonce un nouveau service, et personne ne le voit. Dans un audit, nous regardons ce que vous suivez déjà. Dites-nous qui vous surveillez : écrivez-nous. La Journée IA peut lancer la réflexion, dans vos locaux.",
+    "aiSummary": "Comment un transporteur suit-il ses concurrents ? L'audit d'Axion-IA le regarde, puis propose de ranger les nouvelles du marché par importance.",
+    "metaTitle": "Veille sur vos concurrents : un audit pour s'organiser",
+    "metaDescription": "Un tableau de veille range les nouvelles du marché par source et par importance. Un audit pour suivre vos concurrents sans y laisser vos soirées.",
+    "ogTitle": "Votre concurrent a-t-il annoncé quelque chose ?",
+    "ogDescription": "Un tableau de veille pour trier les nouvelles du marché sans y passer vos soirées.",
+    "embedTitle": "Tableau de veille sur les concurrents",
+    "keywordsPrimary": "veille sur ses concurrents",
+    "keywordsSecondary": [
+      "transporteur régional",
+      "nouvelles du marché",
+      "suivi des concurrents"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il surveiller toutes les sources ?",
+        "reponse": "Non. L'audit retient avec vous les quelques sources qui comptent dans votre métier."
+      },
+      {
+        "question": "L'IA décide-t-elle de ce qui est important ?",
+        "reponse": "Elle propose un classement. Vous gardez la décision, car vous connaissez votre marché."
+      },
+      {
+        "question": "À qui s'adresse ce tableau ?",
+        "reponse": "Au dirigeant et aux personnes qui vendent. Chacun en retient ce qui lui sert dans son travail."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "annonces de concurrents que personne n'a vues",
+      "secteur": "transport",
+      "processus": [
+        "trouver-clients"
+      ],
+      "offre": "audit"
+    }
+  }
+}

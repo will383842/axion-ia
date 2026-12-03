@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-tri-emails-inbox-3h-a-20min-entonnoir-ia-banniere",
+  "lot": "paquet-12",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Une boîte mail d'hôtel rangée par sujet",
+    "alt": "Bac « INBOX » débordant de messages à gauche, entonnoir orange lumineux, puis enveloppes ornées de pictogrammes à droite",
+    "caption": "Un entonnoir qui range les messages dans des enveloppes par sujet : client, étiquette, paiement, document, agenda.",
+    "description": "Dans votre hôtel, la boîte de réception mélange-t-elle réservations, factures et demandes de clients ? À gauche, un bac nommé « INBOX » déborde d'enveloppes rouges et blanches portant un arobase. Certaines s'envolent avec un point d'exclamation. Au centre, un entonnoir orange lumineux les reçoit. À droite, cinq enveloppes alignées portent chacune un pictogramme. On reconnaît une personne, une étiquette, un signe euro, un document et un calendrier. Avec une mise en place sur mesure, l'IA propose un rangement par sujet. Votre équipe vérifie ce qui lui semble urgent et répond. Écrivez-nous pour en parler. Pour un premier pas, la Journée IA reste possible dans une petite structure.",
+    "aiSummary": "Pour un hôtel, un rangement sur mesure des messages par sujet : client, paiement, document, agenda. L'équipe contrôle l'urgent et répond elle-même.",
+    "metaTitle": "Boîte mail d'hôtel : un rangement par sujet",
+    "metaDescription": "Un bac de messages déborde, un entonnoir orange les trie, des enveloppes à pictogrammes les reçoivent. Une mise en place sur mesure pour une boîte mail d'hôtel.",
+    "ogTitle": "Réservation, facture ou réclamation ?",
+    "ogDescription": "Un entonnoir qui range les messages par sujet pour une boîte de réception d'hôtel plus claire.",
+    "embedTitle": "Entonnoir qui range une boîte de réception",
+    "keywordsPrimary": "ranger la boîte mail d'un hôtel",
+    "keywordsSecondary": [
+      "réservations par e-mail",
+      "messages par sujet",
+      "hôtel et restaurant"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Comment l'outil connaît-il les sujets ?",
+        "reponse": "On les définit avec vous, d'après vos vrais messages : réservation, facture, réclamation, demande particulière."
+      },
+      {
+        "question": "Un message urgent peut-il être oublié ?",
+        "reponse": "L'outil le signale, mais une personne de l'équipe vérifie les urgences. Aucun message n'est supprimé ni répondu seul."
+      },
+      {
+        "question": "Faut-il changer de messagerie ?",
+        "reponse": "Pas forcément. On s'appuie sur celle que votre hôtel utilise déjà, si elle le permet."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "boîte mail qui mélange réservations, factures et demandes",
+      "secteur": "hôtellerie-restauration",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere",
+  "lot": "paquet-12",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Repérer les appels d'offres publics qui vous concernent",
+    "alt": "Tableau de veille des marchés publics : filtres en haut, opportunités classées au centre, dossier en préparation à droite",
+    "caption": "Un tableau qui range les appels d'offres selon votre profil et montre l'avancement d'un dossier de réponse.",
+    "description": "Les appels d'offres publics passent-ils à côté de vous parce que personne n'a le temps de les chercher ? L'écran s'ouvre sur le logo et un titre de veille. En haut, des filtres sont réglés d'après le profil de l'entreprise. Au centre, trois opportunités sont classées, chacune avec une note, une échéance et une source. À droite, un dossier en préparation montre une barre d'avancement et des étapes cochées. Une étape attend la validation du dirigeant. Prenons l'exemple d'un fabricant de mobilier. Avec une mise en place sur mesure, l'IA repère les appels d'offres proches de votre activité. Vous choisissez ceux auxquels répondre. Décrivez-nous vos marchés habituels : écrivez-nous. La Journée IA peut servir de premier rendez-vous, chez vous.",
+    "aiSummary": "Axion-IA installe sur mesure un tableau de veille des appels d'offres publics adapté à votre profil. Vous choisissez ceux auxquels vous répondez.",
+    "metaTitle": "Marchés publics : repérer les appels d'offres utiles",
+    "metaDescription": "Un tableau de veille avec filtres, opportunités classées et dossier en préparation. Une mise en place sur mesure pour repérer les appels d'offres utiles.",
+    "ogTitle": "Un appel d'offres public vous attend peut-être",
+    "ogDescription": "Un tableau de veille qui classe les marchés selon votre profil et suit l'avancement du dossier.",
+    "embedTitle": "Tableau de veille des marchés publics",
+    "keywordsPrimary": "veille des marchés publics",
+    "keywordsSecondary": [
+      "appels d'offres publics",
+      "fabricant de mobilier",
+      "dossier de réponse"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Qui décide de répondre à un appel d'offres ?",
+        "reponse": "Vous. L'outil repère et classe. Votre équipe lit le cahier des charges et choisit les marchés à viser."
+      },
+      {
+        "question": "Le dossier est-il rédigé sans nous ?",
+        "reponse": "Non. L'outil prépare des parties de dossier à partir de vos références. Votre équipe relit, corrige et valide."
+      },
+      {
+        "question": "Faut-il avoir déjà répondu à des marchés publics ?",
+        "reponse": "Non. On part de votre activité et de vos références, même si vous débutez dans ce domaine."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "appels d'offres publics qui passent à côté faute de temps",
+      "secteur": "industrie",
+      "processus": [
+        "trouver-clients",
+        "suivi-commercial"
+      ],
+      "offre": "implementation"
+    }
+  }
+}
