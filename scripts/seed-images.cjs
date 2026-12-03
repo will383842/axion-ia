@@ -972,6 +972,8 @@ async function semerFiches(db, fiches, journal = console) {
         ogTitle: f.ogTitle,
         ogDescription: f.ogDescription,
         embedTitle: f.embedTitle,
+        faq: f.faq ?? null, // colonnes déclarées (G9-14b) : posées à la création seulement
+        liens: f.liens ?? null,
         isPublished: true,
         publishedAt: new Date(),
       };

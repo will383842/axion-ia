@@ -11,6 +11,9 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { lireFaqFiche } from "@/server/image-bank/services/image-faq.service";
+import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
+
 const require_ = createRequire(import.meta.url);
 const RACINE = process.cwd();
 const seed = require_(join(RACINE, "scripts", "seed-images.cjs")) as {
@@ -155,10 +158,23 @@ describe("(1) textes de la fiche posés à la création, lus depuis fiches.json"
     for (const f of FICHES) expect(SOURCE).not.toContain(f.fiche.metaTitle);
   });
 
-  it("le semeur ne pose rien dans les colonnes faq/liens (absentes de schema.prisma)", () => {
+  it("faq et liens sont posés à la création, et les lecteurs de la page les acceptent", async () => {
     const schema = readFileSync(join(RACINE, "prisma", "schema.prisma"), "utf8");
     const bloc = /model ImageAssetTranslation \{[\s\S]*?\n\}/.exec(schema)![0];
-    expect(/\bfaq\b|\bliens\b/.test(bloc)).toBe(false);
+    expect(bloc).toMatch(/\bfaq\s+Json\?/);
+    expect(bloc).toMatch(/\bliens\s+Json\?/);
+    const db = fauxClient();
+    await seed.semerFiches(db, FICHES, MUET);
+    for (const f of FICHES) {
+      const img = db.images.find((i) => i.slug === f.slug)!;
+      const tr = db.traductions.find((x) => x.imageId === img.id)!;
+      expect(tr.faq).toEqual(f.fiche.faq);
+      expect(tr.liens).toEqual(f.fiche.liens);
+      expect(lireFaqFiche(tr.faq), `${f.slug} : faq refusée par lireFaqFiche`).not.toBeNull();
+      expect(liensDeFiche(tr.liens, "fr").length, `${f.slug} : liens`).toBe(
+        (f.fiche.liens as string[]).length,
+      );
+    }
   });
 });
 
