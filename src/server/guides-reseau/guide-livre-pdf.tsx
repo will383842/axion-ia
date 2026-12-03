@@ -900,7 +900,11 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
                   <T style={s.palierSeuil}>
                     {p.seuil === 0 && tous[1]
                       ? `Moins de ${tous[1].seuil} « oui »`
-                      : `${p.seuil} « oui » ou plus`}
+                      : tous[i + 1]
+                        ? tous[i + 1].seuil - 1 > p.seuil
+                          ? `${p.seuil} à ${tous[i + 1].seuil - 1} « oui »`
+                          : `${p.seuil} « oui »`
+                        : `${p.seuil} « oui » ou plus`}
                   </T>
                   <T style={s.palierTexte}>{txt(p.texte)}</T>
                 </View>
