@@ -148,4 +148,32 @@ export const FICHE_CLERMONT_FERRAND: FicheLocale = {
       a: "L’Université Clermont Auvergne, Clermont Auvergne INP, qui fédère trois grandes écoles d’ingénieurs, et l’aéroport de Clermont-Ferrand, décrit par VINCI Airports. Chaque description vient de leur site officiel et n’engage que lui. Nous ne recevons rien de ces acteurs ; leurs liens, en bas de page, vous laissent explorer leur offre.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "À l’ouest de la ville, la chaîne des Puys et la faille de Limagne, avec leurs 80 volcans, sont inscrites au patrimoine mondial de l’UNESCO depuis le 2 juillet 2018 : un paysage que l’on voit de la ville et qui fait partie du cadre quotidien des dirigeants du territoire.",
+        sources: [
+          "https://www.culture.gouv.fr/actualites/Patrimoine-mondial-de-l-Unesco-une-victoire-volcanique",
+          "https://puy-de-dome.fr/fileadmin/user_upload/Depliant_programme_grand_public_-_50_ans_Patrimoine_Mondial.pdf",
+        ],
+      },
+      {
+        texte:
+          "Michelin a fait de Clermont-Ferrand sa ville d’attache à partir de 1889, et son siège s’y trouve toujours ; L’Aventure Michelin, ouverte le 23 janvier 2009 sur le site de Cataroux, raconte cette histoire industrielle que presque chaque famille du coin a croisée.",
+        sources: [
+          "https://laventure.michelin.com/wp-content/uploads/2026/02/Dossier-de-Presse-LAventure-Michelin-2025.pdf",
+        ],
+      },
+      {
+        texte:
+          "Chaque hiver, le Festival international du court métrage anime la ville ; sa 49ᵉ édition est annoncée du 29 janvier au 6 février 2027, un moment où les hôtels et les salles se remplissent et où mieux vaut caler ses échéances avant.",
+        sources: [
+          "https://www.lecourt-clermont.org/wp-content/uploads/2026/04/FR-Reglement-international-2027.pdf",
+          "https://www.lecourt-clermont.org/en/pros/press/",
+        ],
+      },
+    ],
+  },
 };
