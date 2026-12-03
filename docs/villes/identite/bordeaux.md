@@ -20,7 +20,7 @@ Consultation des sources : 2026-12-03. Statut : 5 repères retenus. Les sources 
 ## 4. Vignoble bordelais (savoir-faire, alentours)
 - Rattachement : alentours (Gironde) : Médoc, Pessac-Léognan, Saint-Émilion, Pomerol sont des appellations citées comme les plus connues. Saint-Émilion est le site UNESCO du vignoble, commune voisine, pas Bordeaux. L'interprofession est le CIVB.
 - Sources : https://www.france.fr/fr/article/le-vignoble-de-bordeaux/ (2026-12-03) ; https://www.lonelyplanet.fr/article/vins-et-vignobles-bordeaux (2026-12-03, pour les noms d'appellations seulement).
-- Phrase proposée : « Beaucoup de dirigeants girondins ont un cousin, un client ou un ami dans les vignes : un vendange, une mise en bouteille, un millésime, cela rythme l'année bien au-delà des châteaux. »
+- Phrase proposée : « En Gironde, vendanges, mise en bouteille et millésime rythment l'année bien au-delà des châteaux, jusque dans les agendas des entreprises voisines. »
 
 ## 5. Canelé de Bordeaux (spécialité, ville)
 - Rattachement : spécialité de Bordeaux. La Confrérie du Canelé de Bordeaux a été fondée en 1985 par des pâtissiers pour la défendre. L'origine historique est discutée : ne pas l'affirmer.
