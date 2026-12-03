@@ -8,6 +8,7 @@ import {
   PRESS_MEDIA_COVERAGE,
   PRESS_SPOKESPERSONS,
   PRESS_FAQ,
+  PRESS_KIT_MEDIA,
   getPressRelease,
   getAllPressReleaseSlugs,
 } from "./press";
@@ -137,5 +138,32 @@ describe("press · FAQ", () => {
   it("uses unique ids", () => {
     const ids = PRESS_FAQ.map((f) => f.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("press · kit média (G9-10d)", () => {
+  const textes = JSON.stringify([
+    PRESS_KIT_MEDIA,
+    PRESS_PITCH.fr,
+    PRESS_FACTS.map((f) => f.fr),
+    PRESS_SPOKESPERSONS.map((p) => p.fr),
+    PRESS_RELEASES.map((r) => r.fr),
+  ]);
+
+  it("porte le nom complet, les trois titres validés et le parcours", () => {
+    expect(PRESS_SPOKESPERSONS[0]!.fr.name).toBe("Williams Jullin");
+    expect(PRESS_KIT_MEDIA.titres).toEqual([
+      "Expert IA",
+      "Architecte IA",
+      "Spécialiste de l'IA appliquée à l'entreprise",
+    ]);
+    expect(textes).toContain("plus de trente ans de direction");
+  });
+
+  it("ne contient aucune mention interdite", () => {
+    expect(textes).not.toMatch(
+      /cabinet|grenoble|dix ans|transformation digitale|num[ée]ro (un|1)|générée? par (une )?IA|estonie|garanti|certifi|qualiopi/i,
+    );
+    expect(textes).not.toMatch(/OÜ|\bROI\b|€|%/);
   });
 });
