@@ -79,9 +79,13 @@ describe("villes rangées par région", () => {
         expect(r.villes.find((v) => v.ficheSlug === vignette)?.indexable).toBe(true);
       }
     }
-    const nord = sortie.find((r) => r.region === "hauts-de-france");
-    const roubaix = nord?.villes.find((v) => v.slugVille === "roubaix");
-    expect(roubaix?.indexable).toBe(false);
+    // Toutes les villes de la graine sont désormais indexées (Roubaix, Rueil-Malmaison, Saint-Marcellin
+    // comprises) : le cas « noindex » se vérifie sur une ville hors liste (Ajaccio, la page Corse suffit).
+    for (const r of sortie) for (const v of r.villes) expect(v.indexable, v.slugVille).toBe(true);
+    const ajaccio = villesParRegion([
+      { slug: "x-ajaccio", module: "ville", targetCity: "Ajaccio", geoPlacename: null },
+    ]).flatMap((r) => r.villes);
+    expect(ajaccio.find((v) => v.slugVille === "ajaccio")?.indexable).toBe(false);
   });
 
   it("ignore les images qui ne sont pas des villes", () => {
