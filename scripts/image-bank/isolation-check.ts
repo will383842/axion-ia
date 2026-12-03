@@ -209,6 +209,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // 2026-12-03 (G5) : retire la carte de la ville réservée des « images liées »
   // des autres fiches ; reprend la fonction de détection du module. Lecture seule.
   "src/lib/galerie/sans-grenoble.ts",
+  // 2026-12-03 (L5, hub en sections) : range les images de villes par région ; reprend la
+  // règle de slug de ville de `indexabilite.ts` (la même que l'indexation des fiches).
+  // Lecture seule ; son test relit la graine du module pour contrôler chaque ville.
+  "src/lib/galerie/villes-par-region.ts",
+  "src/lib/galerie/__tests__/villes-par-region.spec.ts",
   // 2026-11-29 (G0, URL unique des images) : ces deux tests de garde SEO
   // vérifient que la galerie et le sitemap ne donnent qu'UNE URL par image ;
   // ils lisent donc volontairement le module image-bank pour le contrôler.

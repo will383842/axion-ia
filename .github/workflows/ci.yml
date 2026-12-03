@@ -1067,6 +1067,10 @@ jobs:
           # Vide sur tous les runs normaux ⇒ `a11y-admin-mesure` se `skip`.
           # Renseigné par `workflow_dispatch` ⇒ la mesure tourne ici.
           A11Y_ROUTES: ${{ github.event.inputs.a11y_routes || '' }}
+          # Espace apporteur : ouvre « Mes commissions » (+ stats, factures) et les challenges pour que
+          # `apporteurs-ui/11-espace-toutes-les-pages.spec.ts` visite tout le menu. Éteints = absents du menu.
+          APPORTEUR_MES_COMMISSIONS_ENABLED: "true"
+          APPORTEUR_CHALLENGES_ESPACE_ENABLED: "true"
           # 🔴 2026-08-22 — SANS CE DRAPEAU, QUATRE ÉCRANS N'ÉTAIENT PAS COUVERTS.
           #
           # `admin-nav-clic` rendait « 4 entrée(s) de navigation en panne »,

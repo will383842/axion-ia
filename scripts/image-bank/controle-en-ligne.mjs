@@ -104,10 +104,14 @@ function estEnNoindex(html, robotsEnTete) {
 }
 
 function aUneFaqVisible(html) {
-  const liste = html
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .match(/<h2\b[^>]*>\s*Questions fréquentes\s*<\/h2>\s*<dl\b[^>]*>([\s\S]*?)<\/dl>/i);
-  return liste !== null && /<dt\b/i.test(liste[1]);
+  const propre = html.replace(/<!--[\s\S]*?-->/g, "");
+  const titre = /<h2\b[^>]*>\s*Questions fréquentes\s*<\/h2>/i.exec(propre);
+  if (titre === null) return false;
+  const suite = propre.slice(titre.index + titre[0].length);
+  const liste = /^\s*<dl\b[^>]*>([\s\S]*?)<\/dl>/i.exec(suite);
+  if (liste !== null) return /<dt\b/i.test(liste[1]);
+  // Maquette en ligne : une suite de <details><summary>question</summary>…
+  return /^\s*(?:<div\b[^>]*>\s*)?<details\b[^>]*>\s*<summary\b/i.test(suite);
 }
 
 /** Analyse pure d'une réponse. Rend la liste des problèmes (vide = fiche saine). */
