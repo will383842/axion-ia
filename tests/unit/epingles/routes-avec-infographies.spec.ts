@@ -38,35 +38,6 @@ function importeLeComposant(fichier: string): boolean {
   return false;
 }
 
-const COMPOSANT =
-  /import\s*\{[^}]*\bInfographiesDeLaPage\b[^}]*\}\s*from\s*["']@\/components\/epingles\/InfographiesDeLaPage["']/;
-
-function lire(chemin: string): string | null {
-  const p = join(process.cwd(), chemin);
-  return existsSync(p) ? readFileSync(p, "utf8") : null;
-}
-
-function resoudre(spec: string): string | null {
-  if (!spec.startsWith("@/")) return null;
-  const base = `src/${spec.slice(2)}`;
-  for (const c of [`${base}.tsx`, `${base}.ts`, `${base}/index.tsx`])
-    if (existsSync(join(process.cwd(), c))) return c;
-  return null;
-}
-
-/** Vrai si la page importe le composant, ou importe un fichier `@/…` qui l'importe. */
-function importeLeComposant(fichier: string): boolean {
-  const code = lire(fichier);
-  if (!code) return false;
-  if (COMPOSANT.test(code)) return true;
-  for (const m of code.matchAll(/from\s*["'](@\/[^"']+)["']/g)) {
-    const cible = resoudre(m[1]!);
-    const sous = cible ? lire(cible) : null;
-    if (sous && COMPOSANT.test(sous)) return true;
-  }
-  return false;
-}
-
 describe("ROUTES_AVEC_INFOGRAPHIES (liste fermée de départ)", () => {
   it("chaque entrée désigne une page qui existe", () => {
     for (const r of ROUTES_AVEC_INFOGRAPHIES)

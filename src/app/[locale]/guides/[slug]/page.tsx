@@ -471,7 +471,7 @@ export default async function GuidePiliersPage({ params }: Props) {
       {/* Refonte 2026-06-22 — newsletter (parité /blog). */}
       <ArticleNewsletterInline locale="fr" source="guides-fin-article" />
 
-      <InfographiesDeLaPage chemin={`/fr/guides/${slug}`} locale="fr" />
+      <InfographiesDeLaPage chemin={`/fr/guides/${slug}`} locale={locale} />
 
       <CtaBlock
         title="Besoin d'un accompagnement opérationnel ?"

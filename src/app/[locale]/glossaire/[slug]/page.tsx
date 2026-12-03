@@ -276,7 +276,7 @@ export default async function GlossaryTermPage({ params }: Props) {
         </Container>
       </Section>
 
-      <InfographiesDeLaPage chemin={`/fr/glossaire/${slug}`} locale="fr" />
+      <InfographiesDeLaPage chemin={`/fr/glossaire/${slug}`} locale={locale} />
 
       <JsonLd data={definedTermJsonLd} />
     </>
