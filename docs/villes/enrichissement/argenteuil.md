@@ -8,7 +8,7 @@ Consultation des sources : 2026-12-03. Aucun de ces faits n'est dans la fiche lo
    - Consulté le : 2026-12-03
 
 2. En décembre 2024, le conseil communautaire de Val Parisis a approuvé l'inventaire des zones d'activités économiques (ZAE) de l'agglomération, à transmettre aux autorités chargées du SCOT et des PLU.
-   - Source : https://valparisis.fr/sites/valparisis/files/document/D_2024 143.pdf
+   - Source : https://valparisis.fr/sites/valparisis/files/document/D_2024%20143.pdf
    - Date de la source : décembre 2024 (délibération 2024-143)
    - Consulté le : 2026-12-03
 
@@ -22,19 +22,9 @@ Consultation des sources : 2026-12-03. Aucun de ces faits n'est dans la fiche lo
    - Date de la source : juillet 2025 pour l'étape citée
    - Consulté le : 2026-12-03
 
-5. Le CEEVO (agence de développement du Val-d'Oise) décrit le pôle industriel Argenteuil-Bezons comme réunissant un centre universitaire, l'aéronautique, la mécanique, des entreprises de haute technologie, la chimie fine et la transformation des plastiques ; les parcs de Val Parisis, proches de l'A15, de l'A115 et du RER C, y sont présentés comme accueillant de nombreuses PME.
-   - Source : https://www.ceevo95.fr/en/economic-promotion/47-s-implanter-et-reussir/les-poles-economiques
-   - Date de la source : non affichée (probablement ancienne : à relire avant tout usage)
-   - Consulté le : 2026-12-03
-
 6. Un Campus des métiers et des qualifications « Sciences de la sécurité » est basé à Argenteuil ; il associe recherche et pratique et propose notamment une année d'apprentissage en vidéosurveillance et contrôle d'accès.
    - Source : https://www.iledefrance.fr/tous-les-services/ma-region-pres-de-chez-moi/emploi-et-formation/formation-professionnelle/114080-campus-des-metiers-et-qualifications-sciences-de-la-securite
    - Date de la source : non affichée dans le résultat de recherche
-   - Consulté le : 2026-12-03
-
-7. Le parc d'activités économiques des Berges de Seine fait partie d'un périmètre de renouvellement urbain ; une friche y a été proposée à l'appel à projets « Inventons la Métropole du Grand Paris ».
-   - Source : https://www.inventonslametropoledugrandparis.fr/en/sites/argenteuil-parc-activites-economiques-des-berges-de-seine/
-   - Date de la source : 2018 (d'après le chemin du fichier associé) ; fait ancien, à confirmer
    - Consulté le : 2026-12-03
 
 8. La Métropole du Grand Paris, dont Argenteuil est membre, a adopté à l'unanimité sa première stratégie sur l'intelligence artificielle le 7 avril 2025.
