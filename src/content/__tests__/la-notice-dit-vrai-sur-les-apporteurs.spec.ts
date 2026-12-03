@@ -113,9 +113,7 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     const i = env.indexOf("APPORTEURS_PURGE_RGPD: z");
     expect(i).toBeGreaterThan(0);
     const voisinage = env.slice(Math.max(0, i - 600), i);
-    expect(voisinage).toContain(
-      'ne jamais poser APPORTEURS_PURGE_RGPD, ni "essai" ni "appliquer"',
-    );
+    expect(voisinage).toContain('ne jamais poser APPORTEURS_PURGE_RGPD, ni "essai" ni "appliquer"');
   });
 
   it("annonce les relances automatiques à J+2 et J+7, et le kit à 30 minutes", () => {
