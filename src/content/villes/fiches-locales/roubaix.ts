@@ -247,10 +247,10 @@ export const FICHE_ROUBAIX: FicheLocale = {
       },
       {
         texte:
-          "La Manufacture, installée dans l’ancien tissage Craye, fait fonctionner ses métiers à tisser lors des visites. La Condition publique, conçue en 1902 pour le conditionnement de la laine et protégée au titre des monuments historiques, est aujourd’hui un lieu de création et de diffusion artistique. Partout le même geste : réemployer les lieux sans renier ce qu’ils ont été.",
+          "La Manufacture, installée dans un ancien tissage, fait fonctionner ses métiers à tisser lors des visites. La Condition publique, conçue en 1902 pour le conditionnement de la laine et protégée au titre des monuments historiques, est aujourd’hui un lieu de création et de diffusion artistique. Partout le même geste : réemployer les lieux sans renier ce qu’ils ont été.",
         sources: [
           "https://en.lilletourism.com/lille-a-metropolis-with-multiple-facets/the-makers-side/what-to-do-in-roubaix/",
-          "https://www.roubaixtourisme.com/en/avoir/la-manufacture/",
+          "https://en.lilletourism.com/explore/hello-culture/museums-and-cultural-venues/all-cultural-sites/la-manufacture-musee-de-de-la-memoire-et-de-la-creation-textile-roubaix-en-4432226/",
           "https://pop.culture.gouv.fr/notice/merimee/IA59001624",
         ],
       },

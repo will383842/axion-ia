@@ -118,7 +118,7 @@ export const FICHE_CANNES: FicheLocale = {
           "Depuis le Vieux-Port, une courte traversée mène aux îles de Lérins : Sainte-Marguerite, sous les pins, ancienne prison du Masque de fer, et Saint-Honorat, où les moines cisterciens cultivent 8 hectares de vignes. Soigner un travail dans la durée, la vigne des moines en dit long.",
         sources: [
           "https://en.cannes-france.com/discover-visit/must-see-places/",
-          "https://www.cannes-ilesdelerins.com/en/saint-honorat/decouverte-de-nos-vins/",
+          "https://en.cannes-france.com/discover-visit/lerins-islands/saint-honorat-island/",
         ],
       },
       {
@@ -127,7 +127,7 @@ export const FICHE_CANNES: FicheLocale = {
         sources: [
           "https://en.cannes-france.com/must-see/le-suquet-cannes",
           "https://en.cannes-france.com/what-to-do/markets-of-cannes/forville-market/",
-          "https://www.cannes.com/en/city-hall/directory/marche-provencal-forville.html",
+          "https://en.cannes-france.com/what-to-do/tour-des-marches-2/",
           "https://en.cannes-france.com/discover-visit/must-see-places/",
         ],
       },

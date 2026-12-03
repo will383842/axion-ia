@@ -136,16 +136,15 @@ export const FICHE_AVIGNON: FicheLocale = {
         sources: [
           "https://festival-avignon.com/fr/lieux/palais-des-papes-343345",
           "https://www.avignon.fr/fileadmin/Documents/images/Externe/jep17.pdf",
-          "https://whc.unesco.org/fr/list/228",
+          "https://www.avignon.fr/fileadmin/Documents/arch_documents/Documents/Documents/1-2-19Documents/Externe/unes2.pdf",
         ],
       },
       {
         texte:
-          "En juillet, le Festival d’Avignon, né en 1947 dans la Cour d’honneur, change le rythme de la ville : sa 80ᵉ édition, du 4 au 25 juillet 2026, a occupé plus de 30 lieux de la ville et de ses environs ; les rendez-vous d’affaires se prévoient plutôt hors de ces trois semaines. À Villeneuve-lès-Avignon, commune voisine, Villeneuve en Scène se tenait du 8 au 21 juillet 2026. Le reste de l’année, la ville se parcourt aussi par la rue des Teinturiers, protégée depuis 1932 au titre des sites, et par les Halles, le marché couvert de la place Pie.",
+          "En juillet, le Festival d’Avignon, né en 1947 dans la Cour d’honneur, change le rythme de la ville : sa 80ᵉ édition, du 4 au 25 juillet 2026, a occupé plus de 30 lieux de la ville et de ses environs ; les rendez-vous d’affaires se prévoient plutôt hors de ces trois semaines. À Villeneuve-lès-Avignon, commune voisine, Villeneuve en Scène se tenait du 8 au 21 juillet 2026. Le reste de l’année, la ville se parcourt aussi par les Halles, le marché couvert de la place Pie.",
         sources: [
           "https://festival-avignon.com/fr/lieux/cour-d-honneur-du-palais-des-papes-1167/evenements",
           "https://avignon-tourisme.com/en/offres/80th-festival-davignon-avignon-en-4143469/",
-          "https://www.provenceguide.com/patrimoines-culturels/avignon/roues-a-aube-des-teinturiers/provence-4763362-1.html",
           "https://avignon-tourisme.com/en/offres/les-halles-the-indoor-market-in-avignon-avignon-en-4194968",
           "https://www.avignon.fr/fileadmin/kiosque/avignons_28/avignon28.pdf",
           "https://avignon-tourisme.com/en/offres/festival-villeneuve-en-scene-villeneuve-les-avignon-en-4209413/",

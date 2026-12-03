@@ -274,20 +274,15 @@ export const FICHE_NANTERRE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Nanterre est le village natal de sainte Geneviève, fêtée le 3 janvier, et l’église qui porte son nom est devenue cathédrale en 1966, à la création du diocèse de Nanterre. Autre fête ancienne, la rosière : le couronnement d’une jeune fille méritante, dont les archives Albert-Kahn conservent un court film tourné en 1920.",
-        sources: [
-          "https://m.nanterre.fr/1374-la-cathedrale-sainte-genevieve.htm",
-          "https://collections.albert-kahn.hauts-de-seine.fr/document/couronnement-de-la-rosiere/617aa7e0cf8b8968b338b949",
-          "https://histoire-nanterre.org/bulletin-n8/",
-        ],
+          "Nanterre est le village natal de sainte Geneviève, fêtée le 3 janvier, et l’église qui porte son nom est devenue cathédrale en 1966, à la création du diocèse de Nanterre.",
+        sources: ["https://m.nanterre.fr/1374-la-cathedrale-sainte-genevieve.htm"],
       },
       {
         texte:
-          "Le soir, la Maison de la musique, inaugurée en 1994, réunit une salle de spectacle et un conservatoire à rayonnement départemental ; elle est scène conventionnée d’intérêt national pour la musique. Le théâtre Nanterre-Amandiers, centre dramatique national, a rouvert ses portes après la réhabilitation de son bâtiment : de quoi sortir du bureau un jeudi soir sans quitter la commune.",
+          "Le soir, la Maison de la musique, inaugurée en 1994, réunit une salle de spectacle et un conservatoire à rayonnement départemental ; elle est scène conventionnée d’intérêt national pour la musique. Le théâtre Nanterre-Amandiers, centre dramatique national, se trouve aussi sur la commune : de quoi sortir du bureau un jeudi soir sans quitter la commune.",
         sources: [
           "https://www.nanterre.fr/fileadmin/mediatheque/Actualites-agendas/kiosque/Magazine/2026/NANTERRE521-2026-0160-WEB.pdf",
           "https://www.nanterre.fr/vie-citoyenne/presentation-de-la-ville/nanterre-aujourdhui",
-          "https://www.batiweb.com/actualites/architecture/a-nanterre-le-theatre-des-amandiers-inaugure-et-reinvente-48045",
         ],
       },
     ],

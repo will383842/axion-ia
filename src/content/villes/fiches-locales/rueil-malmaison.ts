@@ -292,7 +292,8 @@ export const FICHE_RUEIL_MALMAISON: FicheLocale = {
           "Dans le centre, l’église Saint-Pierre-Saint-Paul, classée monument historique, abrite les tombeaux de Joséphine et de sa fille, la reine Hortense : la ville a vu passer de l’histoire, et laisse encore, entre deux rendez-vous, de quoi respirer.",
         sources: [
           "https://destination.hauts-de-seine.fr/chateau-petite-malmaison-rueil-malmaison.html",
-          "https://www.napoleon.org/magazine/lieux/eglise-saint-pierre-saint-paul-rueil-malmaison",
+          "https://pop.culture.gouv.fr/notice/palissy/PM92000104",
+          "https://pop.culture.gouv.fr/notice/palissy/PM92000105",
         ],
       },
     ],

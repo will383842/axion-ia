@@ -250,18 +250,18 @@ export const FICHE_COURBEVOIE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "À Courbevoie, la Seine se franchissait par un pont de bois, reconstruit en pierre sous le nom de pont de Neuilly. Le quartier d’affaires de La Défense est partagé entre Courbevoie, Puteaux et Nanterre. Le CNIT y ouvre la voie en 1958 ; la Grande Arche de Johan Otto von Spreckelsen, élevée côté Puteaux et retenue en 1983 parmi 424 projets, est inaugurée en 1989.",
+          "À Courbevoie, la Seine se franchissait par un pont de bois, reconstruit en pierre sous le nom de pont de Neuilly. Le quartier d’affaires de La Défense est partagé entre Courbevoie, Puteaux et Nanterre. La Grande Arche de Johan Otto von Spreckelsen, élevée côté Puteaux, y est inaugurée en 1989.",
         sources: [
           "https://www.ville-courbevoie.fr/2851/culture-loisirs/histoire-et-patrimoine.htm",
-          "https://www.parisladefense.com/en/district/towers-buildings/grande-arche",
+          "https://pop.culture.gouv.fr/notice/merimee/ACR0000683",
         ],
       },
       {
         texte:
-          "Le quartier doit son nom au monument de la Défense de Paris (1870-1871), œuvre de Louis-Ernest Barrias inaugurée en 1883 sur le rond-point de Courbevoie. Déplacée à plusieurs reprises pendant les travaux de La Défense, la statue a été réinstallée sur la dalle en 2017 : même elle a dû patienter pendant le chantier.",
+          "Le quartier doit son nom au monument de la Défense de Paris (1870-1871), œuvre de Louis-Ernest Barrias inaugurée en 1883 sur le rond-point de Courbevoie. Déposée et restaurée pendant les travaux de La Défense, la statue a retrouvé le cœur du quartier.",
         sources: [
           "https://www.ville-courbevoie.fr/2851/culture-loisirs/histoire-et-patrimoine.htm",
-          "https://parisladefense.com/en/discover/artwork/la-defense-de-paris",
+          "https://pop.culture.gouv.fr/notice/palissy/IM92000594",
         ],
       },
     ],

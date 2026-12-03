@@ -198,12 +198,10 @@ export const FICHE_ROMANS_SUR_ISERE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Romans a fait de la chaussure un métier qui s’expose. Le musée international de la Chaussure, installé depuis 1971 dans l’ancien couvent de la Visitation, conserve 16 500 pièces de l’Antiquité à nos jours et la plus grande collection André Perugia au monde. Des chaussures géantes d’environ 2 m, inspirées de modèles du musée, jalonnent un parcours commercial en ville.",
+          "Romans a fait de la chaussure un métier qui s’expose. Le musée international de la Chaussure, installé dans l’ancien couvent de la Visitation, conserve 16 500 pièces de l’Antiquité à nos jours. Des chaussures géantes d’environ 2 m, inspirées de modèles du musée, jalonnent un parcours commercial en ville.",
         sources: [
           "https://www.ladrometourisme.com/en/cards/the-shoe-museum/",
           "https://www.ladrometourisme.com/en/fiches/circuit-balade-autour-de-11-chaussures-geantes-en-ville/",
-          "https://www.culture.gouv.fr/thematiques/musees/Les-musees-en-France/les-collections-des-musees-de-france/decouvrir-les-collections/collection-victor-guillen",
-          "https://batashoemuseum.ca/exhibitions/perugia/",
         ],
       },
       {

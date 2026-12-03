@@ -250,10 +250,10 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
       },
       {
         texte:
-          "Côté Seine, un parcours impressionniste relie le pont d’Asnières au pont de Clichy : six bornes bilingues, en français et en anglais, y expliquent les paysages qui ont inspiré Seurat, Paul Signac et Vincent Van Gogh. Le parcours est libre toute l’année, et la marche le long du fleuve laisse le temps de mûrir un dossier avant la semaine qui vient.",
+          "Côté Seine, un parcours impressionniste relie le pont d’Asnières au pont de Clichy : six bornes bilingues y présentent des toiles de peintres comme Paul Signac et Vincent Van Gogh. Le parcours est libre toute l’année, et la marche le long du fleuve laisse le temps de mûrir un dossier avant la semaine qui vient.",
         sources: [
           "https://asnieres-sur-seine.fr/sortir-a-asnieres/tourisme-et-patrimoine/patrimoine-litteraire-artistique",
-          "https://www.visitparisregion.com/fr/parcours-impressionniste-a-asnieres-sur-seine",
+          "https://destination.hauts-de-seine.fr/parcours-pedestre-sur-les-traces-des-impressionnistes-asnieres-92.html",
         ],
       },
     ],

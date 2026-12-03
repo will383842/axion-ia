@@ -241,10 +241,9 @@ export const FICHE_AULNAY_SOUS_BOIS: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Autour de l’église Saint-Sulpice, bâtie au XIIᵉ siècle sur un plan en croix latine puis largement reprise au XVIᵉ, le Vieux-Pays garde le rythme d’un village. Rue Jacques-Duclos, la Ferme du Vieux-Pays, l’une des dernières fermes de la ville, est devenue un lieu culturel que la Région aide à réhabiliter, avec une médiathèque en projet.",
+          "Autour de l’église Saint-Sulpice, dont la partie médiévale, des XIIᵉ et XIIIᵉ siècles, suit un plan en croix latine prolongé par une nef du XVIᵉ, le Vieux-Pays garde le rythme d’un village. Rue Jacques-Duclos, la Ferme du Vieux-Pays, l’une des dernières fermes de la ville, est devenue un lieu culturel que la Région aide à réhabiliter, avec une médiathèque en projet.",
         sources: [
           "https://www.aulnay-sous-bois.fr/mes-loisirs/histoire-et-patrimoine/patrimoine/",
-          "https://uk.tourisme93.com/saint-sulpice-aulnay.html",
           "https://www.iledefrance.fr/tous-les-services/ma-region-pres-de-chez-moi/territoire/amenagement-du-territoire/182924-rehabilitation-de-la-ferme-du-vieux-pays",
         ],
       },
