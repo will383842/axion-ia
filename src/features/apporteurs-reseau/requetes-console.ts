@@ -267,10 +267,14 @@ export interface PieceHistorique {
  * Toutes les versions des pièces (courantes et remplacées), pour l'historique de la fiche.
  * Lecture seule : rien n'est effacé, une version remplacée reste ouvrable.
  */
+/** Plafond de lignes lues pour l'historique d'une fiche (lecture bornée). */
+export const LIMITE_PIECES_HISTORIQUE = 200;
+
 export async function lirePiecesHistorique(apporteurId: string): Promise<PieceHistorique[]> {
   const lignes = await prisma.pieceApporteur.findMany({
     where: { apporteurId },
     orderBy: [{ type: "asc" }, { deposeeAt: "desc" }],
+    take: LIMITE_PIECES_HISTORIQUE,
     select: {
       id: true,
       type: true,
