@@ -162,6 +162,7 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", async () => {
   return {
     LIBELLE_STATUT_APPORTEUR: { signe: "Signé" },
     lireFicheApporteur: () => Promise.resolve(fiche),
+    lirePiecesHistorique: () => Promise.resolve([]),
     lireChangementsRegimeTva: async () => [],
     lireHistoriqueEmailsApporteur: async () => [],
     lireHistoriqueEmailsApporteurDetail: async () => ({ emails: [], tronque: false, adresses: [] }),
