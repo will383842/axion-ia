@@ -1,0 +1,70 @@
+{
+  "slug": "axion-ia-gestion-stocks-prevision-j45-commandes-automatiques-ia-infographie",
+  "lot": "paquet-05",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "Axion-IA .com. Gestion stocks, Prévision J+45, Mise à jour automatique. Valeur totale stock 2,48 M€. Références 1 248. Ruptures prévues 7. Commandes auto 3. Rupture prévue, Stock bas, Stock optimal. Confiance de la prévision 87%. 18 450 €.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Écran rempli de montants, de taux de confiance et de commandes déclenchées seules, données et fournisseurs fictifs : non repris ; image à signaler comme exemple ou à refaire.",
+    "Caractères très petits, peu lisibles sur mobile."
+  ],
+  "fiche": {
+    "title": "Pièces d'atelier : voir venir les manques",
+    "alt": "Tableau de stocks de pièces avec alertes orange et rouges, et courbe de demande prévue en pointillés",
+    "caption": "Une maquette d'écran pour demander à votre magasinier quelles alertes lui seraient utiles.",
+    "description": "Une machine à l'arrêt parce qu'un joint manque en rayon : cela vous est-il déjà arrivé ? L'infographie reproduit un écran de stocks. Des lignes citent un filtre hydraulique, des roulements, des vis, une courroie et d'autres pièces. Certaines sont surlignées en rouge ou en orange. À droite, une courbe en pointillés dessine la demande à venir. En bas, des commandes aux fournisseurs sont listées. Dans l'industrie, le magasinier jongle entre tableur, bons papier et appels de l'atelier. Une mise en place sur mesure peut signaler les références à surveiller à partir de votre historique. La commande reste validée par une personne. Contactez-nous pour examiner votre magasin. Un démarrage plus large est possible avec la Journée IA.",
+    "aiSummary": "Dans un magasin industriel, Axion-IA peut mettre en place sur mesure un signalement des pièces à surveiller. Une personne valide chaque commande.",
+    "metaTitle": "Magasin industriel : anticiper les pièces manquantes",
+    "metaDescription": "Un écran de références, des alertes colorées et une courbe. Un support pour parler des pièces qui manquent au mauvais moment à l'atelier. Parlons-en.",
+    "ogTitle": "La pièce qui manque, vous la voyez venir ?",
+    "ogDescription": "Lignes rouges, lignes orange : un exemple d'écran pour imaginer vos propres alertes de magasin.",
+    "embedTitle": "L'écran des références à surveiller",
+    "keywordsPrimary": "prévision des stocks industrie",
+    "keywordsSecondary": [
+      "pièces de rechange",
+      "alertes de magasin",
+      "commandes fournisseurs"
+    ],
+    "faq": [
+      {
+        "question": "L'écran présenté est-il celui d'un logiciel vendu tel quel ?",
+        "reponse": "Non. C'est une illustration. Chaque mise en place part de vos références et de vos outils."
+      },
+      {
+        "question": "Les commandes partent-elles seules ?",
+        "reponse": "Vous fixez la règle. Nous conseillons qu'un responsable valide avant tout envoi au fournisseur."
+      },
+      {
+        "question": "Notre historique est incomplet, que faire ?",
+        "reponse": "On commence sur les références les mieux suivies, puis on complète au fil de l'usage."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "atelier arrêté faute d'une petite pièce",
+      "secteur": "industrie",
+      "processus": [
+        "achats-stocks",
+        "production-chantier"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

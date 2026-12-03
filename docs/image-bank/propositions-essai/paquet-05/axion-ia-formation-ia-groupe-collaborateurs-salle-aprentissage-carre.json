@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-formation-ia-groupe-collaborateurs-salle-aprentissage-carre",
+  "lot": "paquet-05",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "Axion-IA .com. Interventions rapides, résultats concrets pour votre entreprise. L'IA au service de vos résultats.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le slug annonce un groupe de collaborateurs en salle : l'image n'est qu'un texte avec un chronomètre. Slug ou image à corriger ; « aprentissage » mal orthographié dans le slug.",
+    "L'image promet des interventions rapides et des résultats : non repris."
+  ],
+  "fiche": {
+    "title": "Intervention IA : partir d'un souci précis d'atelier",
+    "alt": "Carré clair avec le logo Axion-IA, une grande phrase noire et orange et un chronomètre dessiné",
+    "caption": "Une affiche à glisser dans un message à votre chef d'atelier pour ouvrir le sujet.",
+    "description": "Votre garage tourne, mais les ordres de réparation s'empilent près de la caisse ? Le visuel est simple : le logo, une phrase en gros caractères et un chronomètre orange en mouvement. La phrase parle d'interventions et d'effets concrets pour l'entreprise. À côté, une ligne dit que l'IA doit servir vos buts. Dans un atelier, le chef passe du pont élévateur au téléphone. Le devis attend, le client rappelle, la pièce n'est pas encore commandée. Une formation courte à organiser avec nous part d'un de ces blocages. Vos salariés s'entraînent sur un vrai devis ou un message à un conducteur. Contactez-nous avec le souci qui vous occupe en ce moment. Autre entrée possible : la Journée IA, dans vos locaux.",
+    "aiSummary": "Pour un garage débordé, Axion-IA forme l'équipe à partir d'un blocage bien réel. Devis et messages servent d'exercices.",
+    "metaTitle": "Garage : former l'équipe à l'IA sur un vrai blocage",
+    "metaDescription": "Chronomètre orange et message en grand : un point de départ pour les garages où devis, pièces et appels se bousculent. Parlez-nous de votre atelier.",
+    "ogTitle": "Quel blocage d'atelier traiter en premier ?",
+    "ogDescription": "Un chronomètre, une phrase, et votre propre exemple à apporter autour de la table.",
+    "embedTitle": "Le chronomètre et son message",
+    "keywordsPrimary": "formation IA garage automobile",
+    "keywordsSecondary": [
+      "devis de réparation",
+      "messages aux conducteurs",
+      "atelier mécanique"
+    ],
+    "faq": [
+      {
+        "question": "Un mécanicien peu à l'aise avec l'ordinateur peut-il suivre ?",
+        "reponse": "Oui. On avance au rythme de chacun, avec des gestes simples sur des cas qu'il connaît déjà."
+      },
+      {
+        "question": "Pouvons-nous travailler sur nos propres devis ?",
+        "reponse": "Oui, c'est conseillé. Apportez des exemples courants, en retirant les noms si vous préférez."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "devis et appels qui se bousculent à l'atelier",
+      "secteur": "artisan",
+      "processus": [
+        "devis-relances",
+        "relation-client"
+      ],
+      "offre": "formations"
+    }
+  }
+}

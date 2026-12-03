@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-hero-ville-annecy-consultant-ia-formation-pme",
+  "lot": "paquet-05",
+  "module": "ville",
+  "villeSlug": "annecy",
+  "texteImage": "ANNECY. Gagnez du temps, automatisez votre entreprise. Gagnez du temps. Réduisez vos coûts. Automatisez votre entreprise. Augmentez vos résultats. Une entreprise plus performante. Moins de tâches répétitives. Plus de productivité. Plus de croissance. TPE PME ETI. Concentrez-vous sur l'essentiel, on s'occupe du reste.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "L'image promet temps, coûts et résultats, et dit « on s'occupe du reste » : non repris."
+  ],
+  "fiche": {
+    "title": "Dirigeant à Annecy : apprendre l'IA en tête-à-tête",
+    "alt": "Infographie « Annecy » avec canal, pont, bâtisse à tourelles et montagnes, logo Axion-IA et pictogrammes orange",
+    "caption": "Pour un responsable annécien qui préfère essayer seul à seul avant d'en parler à ses salariés.",
+    "description": "Vous gérez des locations saisonnières à Annecy et les messages tombent même le soir ? La découpe montre l'eau turquoise d'un canal, un pont de pierre, une bâtisse à tourelles et les montagnes. Un médaillon dessiné reprend le château, le pont et un voilier autour du logo. Des pictogrammes l'entourent : horloge, barres, cible et robot. En conciergerie, il faut répondre aux voyageurs, caler les ménages et rassurer les propriétaires. Avec le coaching individuel, vous travaillez sur vos propres messages, à votre rythme, avec un interlocuteur. Vous décidez ensuite ce que vous transmettez à l'équipe. Écrivez-nous en indiquant ce qui vous retient le soir. Si vos salariés doivent suivre, la Journée IA peut venir ensuite.",
+    "aiSummary": "Le coaching individuel d'Axion-IA permet à un responsable de conciergerie à Annecy de s'exercer sur ses messages. Il avance à son rythme.",
+    "metaTitle": "Coaching IA à Annecy pour une conciergerie",
+    "metaDescription": "Canal turquoise, pont, tourelles et sommets. Une image d'Annecy pour le gérant de locations saisonnières qui veut apprivoiser l'IA. Parlez-nous-en.",
+    "ogTitle": "Annecy : et si vous essayiez d'abord seul ?",
+    "ogDescription": "Entre le canal et les sommets, une invitation à reprendre la main sur les messages de vos voyageurs.",
+    "embedTitle": "Annecy entre canal et montagnes",
+    "keywordsPrimary": "coaching IA Annecy",
+    "keywordsSecondary": [
+      "conciergerie de locations saisonnières",
+      "messages aux voyageurs",
+      "gérant annécien"
+    ],
+    "faq": [
+      {
+        "question": "Le coaching convient-il à un gérant qui débute totalement ?",
+        "reponse": "Oui. On part de ce que vous faites déjà, un message d'arrivée par exemple, sans prérequis."
+      },
+      {
+        "question": "Peut-on travailler les réponses en plusieurs langues ?",
+        "reponse": "C'est un bon sujet d'exercice. Faites relire par une personne qui parle la langue pour les cas délicats."
+      }
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact",
+      "/fr/implantations/auvergne-rhone-alpes/annecy",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "messages de voyageurs qui tombent tard",
+      "secteur": "immobilier",
+      "processus": [
+        "relation-client",
+        "planning"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

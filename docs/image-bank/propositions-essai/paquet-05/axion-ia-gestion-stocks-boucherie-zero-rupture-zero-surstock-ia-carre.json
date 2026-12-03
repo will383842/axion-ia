@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-gestion-stocks-boucherie-zero-rupture-zero-surstock-ia-carre",
+  "lot": "paquet-05",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "Axion-IA .com. Le bon stock. Le bon jour. Automatiquement. PROMO placée automatiquement sur la bonne pièce. Stock par produit : bifteck, côte, rôti, haché, saucisse, optimal. SAMEDI jour le plus chargé, aucune rupture. Tous les stocks sont équilibrés. Ni rupture. Ni surstock. Viande fraîche qualité garantie. Demande prévue élevée, stocks prêts.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "L'image promet aucune rupture, aucun surstock, promotions automatiques et « qualité garantie » : non repris, image à refaire."
+  ],
+  "fiche": {
+    "title": "Boucherie : préparer les commandes du samedi",
+    "alt": "Dessin d'une vache souriante près d'une tablette listant les pièces de viande, un calendrier du samedi et des rôtis",
+    "caption": "Un dessin bon enfant pour reparler en boutique de ce qu'on commande, et quand.",
+    "description": "Le vendredi soir, hésitez-vous encore sur la quantité de viande à commander ? Une vache rieuse présente une tablette qui liste bifteck, côte, rôti, haché et saucisse. Autour : une étiquette de promotion sur une pièce de bœuf, un calendrier marqué « samedi » et des rôtis ficelés. En boucherie, trop commander mène à la perte, trop peu déçoit au comptoir. La mémoire du patron fait souvent office de registre. Nous pouvons étudier avec vous une aide sur mesure, nourrie de vos ventes passées et du calendrier des fêtes. Elle propose, vous ajustez et vous passez commande. Racontez-nous votre semaine type. La Journée IA, derrière votre comptoir, est une autre manière de commencer.",
+    "aiSummary": "Axion-IA peut étudier une aide sur mesure aux commandes d'une boucherie, à partir de ses ventes passées. Le boucher ajuste et décide.",
+    "metaTitle": "Commandes en boucherie : s'appuyer sur ses ventes",
+    "metaDescription": "Une vache dessinée, une tablette et un calendrier. De quoi parler, entre bouchers, des quantités à commander avant la grosse journée de la semaine.",
+    "ogTitle": "Combien commander avant le week-end ?",
+    "ogDescription": "La vache du dessin a son avis. Le vôtre, appuyé sur vos ventes, reste celui qui compte.",
+    "embedTitle": "La vache et la tablette des pièces",
+    "keywordsPrimary": "gestion des stocks boucherie",
+    "keywordsSecondary": [
+      "commande de viande",
+      "pertes en rayon frais",
+      "ventes du samedi"
+    ],
+    "faq": [
+      {
+        "question": "Une aide par l'IA évite-t-elle toute rupture ?",
+        "reponse": "Non, personne ne peut l'assurer. Elle donne un repère, que vous corrigez selon la météo, les fêtes ou votre flair."
+      },
+      {
+        "question": "Faut-il une caisse récente pour commencer ?",
+        "reponse": "On regarde d'abord ce que votre caisse ou vos cahiers permettent déjà de retrouver."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "quantités de viande décidées de mémoire",
+      "secteur": "commerce",
+      "processus": [
+        "achats-stocks"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

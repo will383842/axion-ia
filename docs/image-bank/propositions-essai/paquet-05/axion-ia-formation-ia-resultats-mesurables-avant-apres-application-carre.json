@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-formation-ia-resultats-mesurables-avant-apres-application-carre",
+  "lot": "paquet-05",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "AVANT. APRÈS. 1 JOUR DE FORMATION. 23. UNE JOURNÉE. DES RÉSULTATS CONCRETS.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "L'image présente un avant/après et promet des résultats après une journée : non repris, image à revoir (comparaison présentée comme acquise).",
+    "Le slug annonce des résultats mesurables : aucune mesure n'est montrée."
+  ],
+  "fiche": {
+    "title": "Bureau d'imprimerie encombré : par où commencer",
+    "alt": "Collage avant et après : homme soucieux sous des fils emmêlés, séance au tableau, puis homme souriant à l'ordinateur",
+    "caption": "Un contraste dessiné pour demander à votre fabrication ce qui s'emmêle le plus.",
+    "description": "Entre les fichiers à corriger et les bons à tirer en attente, perdez-vous le fil ? À gauche, en gris, un homme se tient la tête au milieu de dossiers. Au-dessus de lui flottent des fils noués, une enveloppe, une horloge et un point d'interrogation. Au centre, un formateur s'adresse à un petit groupe. À droite, un homme sourit devant son ordinateur, entouré d'icônes orange. Une imprimerie reçoit des demandes par courriel, par téléphone et au comptoir. Une précision oubliée peut obliger à refaire un tirage. En formation, vos salariés apprennent à préparer une fiche de commande claire et à la vérifier. Racontez-nous comment arrive une commande chez vous. Vous hésitez sur le point de départ ? Regardez la Journée IA.",
+    "aiSummary": "Dans une imprimerie, les formations d'Axion-IA aident à mettre au clair les demandes reçues. Les salariés préparent puis vérifient leurs fiches.",
+    "metaTitle": "Imprimerie : former l'équipe à clarifier les commandes",
+    "metaDescription": "Fils noués d'un côté, bureau apaisé de l'autre. Un collage pour parler des commandes d'impression qui arrivent de partout. Racontez-nous les vôtres.",
+    "ogTitle": "Commandes éparpillées, par quel bout les prendre ?",
+    "ogDescription": "Le dessin oppose deux ambiances de travail. Laquelle ressemble à votre atelier cette semaine ?",
+    "embedTitle": "Deux ambiances de bureau face à face",
+    "keywordsPrimary": "formation IA imprimerie",
+    "keywordsSecondary": [
+      "bon à tirer",
+      "fiches de commande",
+      "demandes dispersées"
+    ],
+    "faq": [
+      {
+        "question": "L'outil peut-il valider un bon à tirer à notre place ?",
+        "reponse": "Non. La validation reste à votre client et à votre équipe. L'IA aide à préparer et à relire."
+      },
+      {
+        "question": "Quels documents apporter à la formation ?",
+        "reponse": "Quelques demandes reçues telles quelles, avec leurs oublis : elles font les exercices les plus utiles."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "précisions de tirage dispersées entre plusieurs canaux",
+      "secteur": "industrie",
+      "processus": [
+        "suivi-commercial",
+        "qualite"
+      ],
+      "offre": "formations"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-graphique-processus-5-etapes-timeline-infographie",
+  "lot": "paquet-05",
+  "module": "graphique",
+  "villeSlug": null,
+  "texteImage": "Axion-IA .com. 1 2 3 4 5 (frise de pictogrammes sans texte).",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Frise sans aucune légende : le sens des étapes n'est pas écrit.",
+    "Visuel identique à celui du slug « graphique-roi-implementation-ia-pme-courbe-croissance » : doublon à traiter."
+  ],
+  "fiche": {
+    "title": "Traiteur : dérouler une commande étape par étape",
+    "alt": "Frise numérotée : loupe, viseur, carte avec repère, courbe montante, liste cochée puis barres bleues",
+    "caption": "Une frise muette, à remplir avec les étapes de vos réceptions.",
+    "description": "Entre l'appel pour un repas de noces et la livraison du buffet, qui sait où en est le dossier ? La frise ne contient aucun mot, seulement des numéros et des dessins. On voit une loupe, un viseur sur des carrés et une carte avec un repère. Suivent une courbe qui grimpe et une liste cochée. Un graphique bleu ferme la ligne. En dessous figurent une horloge, un signe euro, des personnes et un bouclier. Un traiteur peut y poser ses propres étapes : appel, menu, devis, courses, préparation. C'est là qu'on repère les oublis. Un audit suit ce chemin avec vous et note où l'information se perd. Envoyez-nous le récit d'une commande récente. Pour débuter autrement, la Journée IA se tient chez vous.",
+    "aiSummary": "La frise sans texte sert de trame pour retracer une commande. L'audit d'Axion-IA suit ce chemin et repère où l'information se perd.",
+    "metaTitle": "Traiteur : retracer le parcours d'une commande",
+    "metaDescription": "Loupe, viseur, carte, courbe et liste cochée sur une même ligne. Une trame pour examiner, avec un traiteur, le chemin d'une commande de réception.",
+    "ogTitle": "Votre commande passe par quelles étapes ?",
+    "ogDescription": "Une ligne de pictogrammes sans un seul mot : à vous d'y écrire votre propre parcours.",
+    "embedTitle": "La frise numérotée sans légende",
+    "keywordsPrimary": "organisation commandes traiteur",
+    "keywordsSecondary": [
+      "devis de réception",
+      "préparation de buffet",
+      "étapes d'un dossier"
+    ],
+    "faq": [
+      {
+        "question": "Que signifient les dessins de la frise ?",
+        "reponse": "L'image ne le précise pas. Servez-vous-en comme d'une trame et nommez chaque étape avec vos mots."
+      },
+      {
+        "question": "Une activité très saisonnière peut-elle être étudiée ?",
+        "reponse": "Oui. On peut partir d'une période chargée passée, avec ses bons de commande et ses messages."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "réceptions suivies de mémoire jusqu'à la livraison",
+      "secteur": "hôtellerie-restauration",
+      "processus": [
+        "production-chantier",
+        "devis-relances"
+      ],
+      "offre": "audit"
+    }
+  }
+}

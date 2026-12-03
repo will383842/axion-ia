@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-formation-ia-moins-stress-clarte-une-journee-photo-banniere",
+  "lot": "paquet-05",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "MOINS DE STRESS. PLUS DE CLARTÉ. 1 journée pour changer votre quotidien. Axion-IA. TEMPS. CHARGE MENTALE. TÂCHES INUTILES. IMPRÉVUS. STRESS.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "L'image promet moins de stress et un quotidien changé en une journée : non repris, accroche à revoir."
+  ],
+  "fiche": {
+    "title": "Imprévus et paperasse : retrouver de la clarté",
+    "alt": "Pile de galets marqués temps, charge mentale, tâches inutiles, imprévus et stress, près d'un grand A orange",
+    "caption": "Une image calme pour nommer ce qui pèse sur le planning de votre société de propreté.",
+    "description": "Un agent absent à l'aube, et tout votre planning de nettoyage vacille ? Sur la bannière, des galets sont posés les uns sur les autres. Chacun porte un mot, depuis « stress » à la base jusqu'à « temps » au sommet. La pile repose sur un plateau de sable ratissé, devant un grand A orange. Dans une entreprise de propreté, le dirigeant reçoit les messages des sites, refait les tournées et répond aux gestionnaires. La charge mentale s'accumule comme ces pierres. La Journée IA se déroule dans vos locaux. On regarde votre organisation, puis vos équipes s'exercent sur leurs vrais documents. Rien de technique à préparer. Écrivez-nous pour en discuter.",
+    "aiSummary": "La Journée IA aide une entreprise de propreté à regarder ce qui encombre son organisation. Les équipes s'exercent ensuite sur leurs documents.",
+    "metaTitle": "Entreprise de propreté : alléger la charge mentale",
+    "metaDescription": "Des galets empilés disent le poids des imprévus. Découvrez comment la Journée IA aide un dirigeant du nettoyage à clarifier son organisation.",
+    "ogTitle": "Quel galet pèse le plus chez vous ?",
+    "ogDescription": "Imprévus, tâches en trop, tête pleine : commencez par nommer ce qui encombre.",
+    "embedTitle": "Les galets qui portent les soucis",
+    "keywordsPrimary": "organisation entreprise de nettoyage",
+    "keywordsSecondary": [
+      "planning des agents",
+      "charge mentale du dirigeant",
+      "Journée IA propreté"
+    ],
+    "faq": [
+      {
+        "question": "Les agents de terrain doivent-ils être présents ?",
+        "reponse": "Pas tous. Venez avec les personnes qui font les plannings, les devis et le suivi des sites."
+      },
+      {
+        "question": "Un remplacement de dernière minute peut-il être pris comme exemple ?",
+        "reponse": "Oui. On reprend le trajet réel de l'information, depuis l'appel jusqu'à l'agent prévenu."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "tournées de propreté refaites au pied levé",
+      "secteur": "services à la personne",
+      "processus": [
+        "planning"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

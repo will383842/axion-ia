@@ -1,0 +1,69 @@
+{
+  "slug": "axion-ia-gain-productivite-45-pourcent-bureau-implementation-ia-banniere",
+  "lot": "paquet-05",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "Axion-IA .com. GAIN DE PRODUCTIVITÉ +45%. Implémentations IA. Audit IA. Résultats concrets. Stratégie & performance. L'IA au service de vos résultats.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "L'écran affiche un pourcentage de gain sans source : promesse chiffrée, image à retirer ou refaire."
+  ],
+  "fiche": {
+    "title": "Négoce de matériaux : suivre l'activité du comptoir",
+    "alt": "Ordinateur portable avec graphique de productivité sur un bureau clair, livres, lampe dorée, plante et tasse orange",
+    "caption": "Un décor de bureau qui invite à choisir les quelques chiffres à regarder chaque semaine.",
+    "description": "Savez-vous, un soir ordinaire, quelles commandes de votre dépôt traînent encore ? La photo montre un bureau lumineux. Un ordinateur portable affiche des barres, une courbe et un anneau sous le titre « Gain de productivité ». Autour de lui : un rameau d'olivier, des stylos, une lampe dorée, une tasse orange et des livres sur l'IA. Dans un négoce de matériaux, les chiffres existent, mais ils sont dispersés entre le comptoir, les livraisons et la comptabilité. Les rassembler prend du temps. Avec une mise en place sur mesure, un point régulier peut être préparé à partir de vos fichiers. Vous le lisez, puis vous décidez. Parlez-nous des chiffres qui vous manquent. La Journée IA aide aussi à choisir par où commencer.",
+    "aiSummary": "Vos fichiers peuvent nourrir un point régulier, mis en place sur mesure par Axion-IA. Le responsable du négoce le lit et décide.",
+    "metaTitle": "Négoce : rassembler les chiffres épars du dépôt",
+    "metaDescription": "Un portable, un graphique et un bureau soigné. L'occasion de se demander quels chiffres un négociant en matériaux voudrait voir réunis. Parlons-en.",
+    "ogTitle": "Quels chiffres voulez-vous sous les yeux ?",
+    "ogDescription": "Un écran, des barres et une courbe sur un bureau calme : à partir de quoi piloter votre dépôt ?",
+    "embedTitle": "Le portable au graphique, bureau clair",
+    "keywordsPrimary": "suivi d'activité négoce de matériaux",
+    "keywordsSecondary": [
+      "livraisons en attente",
+      "tableau pour dirigeant",
+      "mise en place sur mesure"
+    ],
+    "faq": [
+      {
+        "question": "Nos chiffres sont dans des tableurs différents, est-ce gênant ?",
+        "reponse": "C'est fréquent. On commence par regarder où ils se trouvent et lesquels sont fiables."
+      },
+      {
+        "question": "Que montre l'écran sur cette photo ?",
+        "reponse": "Des barres, une courbe et un anneau. Ils illustrent le sujet ; ils ne décrivent aucune entreprise réelle."
+      },
+      {
+        "question": "Qui choisit les indicateurs à suivre ?",
+        "reponse": "Vous. Nous aidons à en retenir peu, ceux qui déclenchent vraiment une décision."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "commandes de dépôt qui traînent sans qu'on le voie",
+      "secteur": "commerce",
+      "processus": [
+        "pilotage-chiffres",
+        "suivi-commercial"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

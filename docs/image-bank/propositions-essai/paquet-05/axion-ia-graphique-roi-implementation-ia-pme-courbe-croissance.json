@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-graphique-roi-implementation-ia-pme-courbe-croissance",
+  "lot": "paquet-05",
+  "module": "graphique",
+  "villeSlug": null,
+  "texteImage": "Axion-IA .com. 1 2 3 4 5 (frise de pictogrammes sans texte).",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le slug annonce une courbe de retour sur investissement : l'image est la même frise de pictogrammes que « graphique-processus-5-etapes-timeline-infographie ». Doublon et slug faux : à remplacer."
+  ],
+  "fiche": {
+    "title": "Étude notariale : jalonner un projet avec l'IA",
+    "alt": "Suite de pastilles numérotées reliées par des flèches, d'une loupe à un graphique bleu entouré d'étoiles",
+    "caption": "De la première observation au bilan : un chemin illustré à commenter avec vos collaborateurs.",
+    "description": "Les actes à préparer s'accumulent pendant que les clercs répondent aux appels ? Des pastilles rondes se suivent de gauche à droite, numérotées et reliées par des flèches orange. La loupe vient d'abord, puis la cible, l'itinéraire sur carte, la progression et la liste de contrôle. Au bout, des barres bleues scintillent sur une ligne du temps. Dans une étude notariale, un nouvel outil inquiète s'il arrive d'un coup. Une mise en place sur mesure avance par jalons : observer, choisir un sujet, essayer, vérifier. Les pièces sensibles et la relecture restent entre les mains de l'étude. Écrivez-nous au sujet d'un dossier type. Les collaborateurs peuvent d'abord découvrir l'IA lors de la Journée IA.",
+    "aiSummary": "Axion-IA peut mener une mise en place sur mesure par jalons dans une étude notariale. La relecture reste entre les mains de l'étude.",
+    "metaTitle": "Étude notariale : avancer par jalons avec l'IA",
+    "metaDescription": "Des pastilles numérotées mènent à des barres bleues. Un fil conducteur pour introduire l'IA dans une étude notariale sans brusquer personne.",
+    "ogTitle": "Pas à pas plutôt que tout d'un coup",
+    "ogDescription": "La frise suggère un ordre : regarder, viser, tracer, essayer, contrôler.",
+    "embedTitle": "Les jalons jusqu'aux barres bleues",
+    "keywordsPrimary": "IA étude notariale",
+    "keywordsSecondary": [
+      "préparation des actes",
+      "projet par étapes",
+      "relecture des pièces"
+    ],
+    "faq": [
+      {
+        "question": "Le secret professionnel est-il pris en compte ?",
+        "reponse": "Il se traite dès le départ : on décide quelles pièces peuvent servir et dans quels outils."
+      },
+      {
+        "question": "Peut-on s'arrêter après un premier essai ?",
+        "reponse": "Oui. Chaque jalon sert à décider si la suite a du sens pour l'étude."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "actes en attente derrière les appels",
+      "secteur": "droit",
+      "processus": [
+        "paperasse-facturation",
+        "qualite"
+      ],
+      "offre": "implementation"
+    }
+  }
+}
