@@ -219,7 +219,7 @@ export const FICHE_AULNAY_SOUS_BOIS: FicheLocale = {
     tissu:
       "L’Urssaf recensait au 31 décembre 2025 2 297 établissements employeurs privés à Aulnay-sous-Bois, pour 27 645 salariés. La construction arrive en tête par le nombre d’établissements, 614, devant le commerce (456). Côté emploi, le commerce (4 350 salariés) et les transports (3 966 salariés dans 223 établissements) dépassent la construction (3 428). Les services scientifiques et administratifs ne comptent que 264 établissements mais 7 367 salariés, et les autres produits industriels 2 102 salariés dans 41 établissements. L’agroalimentaire, avec 30 établissements et 271 salariés, reste un volet modeste de cette industrie locale.",
     ecosysteme:
-      "Paris Terres d’Envol, établissement public territorial de huit communes de Seine-Saint-Denis, a son siège à Aulnay-sous-Bois et exerce la compétence de développement économique. Val Francilia, opération d’aménagement sur l’ancien site PSA confiée à la SPL Séquano, vise à conforter l’activité locale et à faire évoluer les zones d’activités du secteur. La CCI Paris Île-de-France est le troisième repère. Pour l’enseignement supérieur, aucun nom : les sources officielles lues ne rattachent aucun établissement à la commune.",
+      "Paris Terres d’Envol, établissement public territorial de huit communes de Seine-Saint-Denis, a son siège à Aulnay-sous-Bois et exerce la compétence de développement économique. Val Francilia, opération d’aménagement sur l’ancien site PSA confiée à la SPL Séquano Grand Paris, fait l’objet d’études destinées à définir la reconversion des zones d’activités du secteur. La CCI Paris Île-de-France est le troisième repère. Pour l’enseignement supérieur, aucun nom : les sources officielles lues ne rattachent aucun établissement à la commune.",
     zone: "Sevran, Villepinte, Le Blanc-Mesnil, Tremblay-en-France et Bondy appartiennent au même ensemble qu’Aulnay-sous-Bois : 130 communes, celles de la Métropole du Grand Paris, 7 142 540 habitants. Nous n’ouvrons pas de local ici. L’audit, de 2 à 4 h, occupe la matinée chez vous ; la formation de 4 h suit l’après-midi, pour 15 personnes au plus. Un Diagnostic IA offert de 45 minutes aide d’abord à choisir les tâches de bureau à traiter en priorité.",
   },
   faqLocale: [
@@ -229,7 +229,7 @@ export const FICHE_AULNAY_SOUS_BOIS: FicheLocale = {
     },
     {
       q: "Val Francilia concerne-t-il les entreprises d’Aulnay-sous-Bois ?",
-      a: "Oui, une entreprise de Sevran ou de Villepinte relève elle aussi de la Métropole du Grand Paris, qui regroupe 130 communes. Nous n’avons aucun bureau à Aulnay-sous-Bois : l’audit et la formation ont lieu dans vos locaux, avec 15 personnes au plus pour la formation. Vous arrêtez la date et l’adresse au Diagnostic IA offert, avant de réserver.",
+      a: "Le secteur Val Francilia englobe l’ancien site PSA et ses zones d’activités ; pour Paris Terres d’Envol, la SPL Séquano Grand Paris y conduit les études de reconversion. Nous ne participons pas à ce projet. Pour une entreprise implantée sur le secteur, la Journée IA reste centrée sur ses propres tâches : commandes, plannings, relances de fournisseurs, suivi de chantier.",
     },
     {
       q: "Une entreprise de Sevran ou de Villepinte peut-elle réserver ?",
@@ -241,14 +241,18 @@ export const FICHE_AULNAY_SOUS_BOIS: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Autour de l’église Saint-Sulpice, ensemble médiéval en croix latine des XIIᵉ et XIIIᵉ siècles dont la nef date du XVIᵉ, le Vieux-Pays garde le rythme d’un village. La Ferme du Vieux-Pays, ancienne ferme Frotié de la rue Jacques-Duclos, a été exploitée jusqu’en 1984 ; sa grange à charpente se date du XVIIIᵉ siècle. On y mesure qu’Aulnay a produit avant de livrer ailleurs.",
-        sources: ["https://www.aulnay-sous-bois.fr/mes-loisirs/histoire-et-patrimoine/patrimoine/"],
+          "Autour de l’église Saint-Sulpice, bâtie au XIIᵉ siècle sur un plan en croix latine puis largement reprise au XVIᵉ, le Vieux-Pays garde le rythme d’un village. Rue Jacques-Duclos, la Ferme du Vieux-Pays, l’une des dernières fermes de la ville, est devenue un lieu culturel que la Région aide à réhabiliter, avec une médiathèque en projet.",
+        sources: [
+          "https://www.aulnay-sous-bois.fr/mes-loisirs/histoire-et-patrimoine/patrimoine/",
+          "https://uk.tourisme93.com/saint-sulpice-aulnay.html",
+          "https://www.iledefrance.fr/tous-les-services/ma-region-pres-de-chez-moi/territoire/amenagement-du-territoire/182924-rehabilitation-de-la-ferme-du-vieux-pays",
+        ],
       },
       {
         texte:
-          "Le parc Dumont ouvre ses pelouses aux concerts et aux séances de cinéma en plein air des événements municipaux, notamment des Journées européennes du patrimoine. Un soir de projection, le quartier s’y retrouve, responsables de petites structures compris.",
+          "Le parc Dumont sert de scène aux rendez-vous de la ville : pour les Journées européennes du patrimoine de septembre 2021, il a accueilli le concert lyrique de « Banlieues Lyriques ». Un soir de concert, le quartier s’y retrouve, responsables de petites structures compris.",
         sources: [
-          "https://www.aulnay-sous-bois.fr/actualites/journees-europeennes-du-patrimoine_2026",
+          "https://www.aulnay-sous-bois.fr/wp-content/uploads/2021/09/concert_lyrique_samedi_18_septembre_2021.pdf.pdf",
         ],
       },
     ],
