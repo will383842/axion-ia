@@ -54,13 +54,19 @@ describe("historique des pièces", () => {
     expect(r[1]).toMatchObject({ deposeePar: null, purgee: true });
   });
 
-  it("borne la lecture avec take et garde l'ordre type puis dépôt décroissant", async () => {
+  it("borne la lecture avec take et garde l'ordre type, dépôt décroissant puis id (départage stable)", async () => {
     m.pieces.mockResolvedValue([]);
     await lirePiecesHistorique("app");
     const arg = m.pieces.mock.calls[0]![0];
     expect(LIMITE_PIECES_HISTORIQUE).toBe(200);
     expect(arg.take).toBe(LIMITE_PIECES_HISTORIQUE);
-    expect(arg.orderBy).toEqual([{ type: "asc" }, { deposeeAt: "desc" }]);
+    expect(arg.orderBy).toEqual([{ type: "asc" }, { deposeeAt: "desc" }, { id: "asc" }]);
+  });
+
+  it("chemin d'échec : une lecture qui échoue remonte l'erreur, sans lire les admins", async () => {
+    m.pieces.mockRejectedValue(new Error("base indisponible"));
+    await expect(lirePiecesHistorique("app")).rejects.toThrow("base indisponible");
+    expect(m.admins).not.toHaveBeenCalled();
   });
 
   it("la lecture d'octets sert une pièce remplacée (non purgée)", async () => {

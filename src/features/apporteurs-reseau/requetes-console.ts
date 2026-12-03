@@ -273,7 +273,7 @@ export const LIMITE_PIECES_HISTORIQUE = 200;
 export async function lirePiecesHistorique(apporteurId: string): Promise<PieceHistorique[]> {
   const lignes = await prisma.pieceApporteur.findMany({
     where: { apporteurId },
-    orderBy: [{ type: "asc" }, { deposeeAt: "desc" }],
+    orderBy: [{ type: "asc" }, { deposeeAt: "desc" }, { id: "asc" }],
     take: LIMITE_PIECES_HISTORIQUE,
     select: {
       id: true,

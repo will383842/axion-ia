@@ -163,6 +163,8 @@ describe("interrupteur, configuration, signature", () => {
     expect(faux.nonces).toHaveLength(0);
   });
   it("503 quand le secret est trop court ou absent", async () => {
+    delete process.env.GUIDES_RESEAU_HMAC_SECRET;
+    delete process.env.VIDEOS_STUDIO_HMAC_SECRET;
     process.env.EPINGLES_STUDIO_HMAC_SECRET = "court";
     expect((await POST(requete(corps()))).status).toBe(503);
     delete process.env.EPINGLES_STUDIO_HMAC_SECRET;
@@ -190,6 +192,21 @@ describe("interrupteur, configuration, signature", () => {
     const n = nonceNeuf();
     expect((await POST(requete({ nimporte: "quoi" }, { nonce: n }))).status).toBe(422);
     expect(faux.nonces).toHaveLength(1);
+  });
+  it("repli : sans secret propre valide, la paire des oppositions du réseau signe la route", async () => {
+    delete process.env.EPINGLES_STUDIO_HMAC_SECRET;
+    process.env.GUIDES_RESEAU_HMAC_SECRET = "g".repeat(40);
+    expect((await POST(requete(corps(), { secret: "g".repeat(40) }))).status).toBe(201);
+    process.env.EPINGLES_STUDIO_HMAC_SECRET = "court";
+    // Même corps : la route le reconnaît (200 « déjà reçu »), preuve que la signature passe.
+    expect((await POST(requete(corps(), { secret: "g".repeat(40) }))).status).toBe(200);
+    delete process.env.GUIDES_RESEAU_HMAC_SECRET;
+  });
+  it("le secret propre l'emporte sur le repli", async () => {
+    process.env.GUIDES_RESEAU_HMAC_SECRET = "g".repeat(40);
+    expect((await POST(requete(corps(), { secret: "g".repeat(40) }))).status).toBe(401);
+    expect((await POST(requete(corps()))).status).toBe(201);
+    delete process.env.GUIDES_RESEAU_HMAC_SECRET;
   });
   it("accepte le secret précédent pendant une rotation", async () => {
     process.env.EPINGLES_STUDIO_HMAC_SECRET = "n".repeat(40);

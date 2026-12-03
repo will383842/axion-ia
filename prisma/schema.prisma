@@ -3840,6 +3840,12 @@ model ImageAssetTranslation {
   // l'ImageObject (citabilité IA / Google Vision — AEO).
   embeddedText String? @map("embedded_text") @db.Text
 
+  // G9-14b — questions/réponses et liens de la fiche réécrite. Colonnes posées par
+  // la migration 20261203120000 (G9-14a) ; la lecture est validée par
+  // `lireFaqFiche` et `liensDeFiche`, jamais prise telle quelle.
+  faq   Json?
+  liens Json?
+
   isPublished Boolean   @default(false) @map("is_published")
   publishedAt DateTime? @map("published_at")
   createdAt   DateTime  @default(now()) @map("created_at")
