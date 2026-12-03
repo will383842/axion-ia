@@ -13,10 +13,14 @@
  * applique la règle, et c'est la même quel que soit le variant demandé.
  */
 
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 
-import { getStorageBasePath, imageCacheControl } from "@/server/image-bank/utils/paths";
+import {
+  getStorageBasePath,
+  imageCacheControl,
+  MARQUEUR_EPINGLE,
+} from "@/server/image-bank/utils/paths";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,8 +36,18 @@ const CONTENT_TYPES: Record<string, string> = {
 /** Variants produits par le pipeline d'import (jamais l'original). */
 const NOM_VARIANT = /^(?:image-(?:sm|md|lg|xl)|thumb|og|square)\.(?:webp|avif|jpg|jpeg|png)$/i;
 
-/** Un identifiant de dossier est un uuid — on refuse tout séparateur. */
-const ID_DOSSIER = /^[A-Za-z0-9_-]+$/;
+/**
+ * Nom parlant des images d'ÉPINGLE : `<nom>-(sm|md|lg|xl|thumb|og).(webp|avif)`. Accepté
+ * seulement si l'asset est de `sourceType = 'epingle'` ET que son slug vaut `<nom>-<id[0..8]>`
+ * (le nom ne se devine donc pas) ; le fichier servi est le variant du pipeline.
+ */
+const NOM_PARLANT = /^([a-z0-9-]{3,80})-(sm|md|lg|xl|thumb|og)\.(webp|avif)$/;
+
+/** Un identifiant de dossier est un uuid : testé AVANT toute requête (base ou disque). */
+const ID_DOSSIER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Cache d'une image d'épingle : un jour, jamais `immutable` (elle peut être retirée ou remplacée). */
+const CACHE_EPINGLE = "public, max-age=86400";
 
 function introuvable(): Response {
   return new Response("Not found", {
@@ -49,24 +63,68 @@ async function servir(
   const { id, file } = await params;
   const nom = basename(file);
 
-  if (!ID_DOSSIER.test(id) || nom !== file || !NOM_VARIANT.test(nom)) {
-    return introuvable();
+  if (!ID_DOSSIER.test(id) || nom !== file) return introuvable();
+
+  const dossier = join(getStorageBasePath(), id);
+  let nomDisque = nom;
+  let epingle = false;
+  const parlant = NOM_VARIANT.test(nom) ? null : NOM_PARLANT.exec(nom);
+  if (!NOM_VARIANT.test(nom) && !parlant) return introuvable();
+
+  // Une image d'épingle retirée (`isActive = false`) ne se sert plus, quelle que soit la forme du
+  // nom. Les autres images ne coûtent qu'un `stat` du marqueur : aucune requête ajoutée.
+  const marquee = parlant
+    ? true
+    : await stat(join(dossier, MARQUEUR_EPINGLE)).then(
+        () => true,
+        () => false,
+      );
+  if (marquee) {
+    try {
+      const { prisma } = await import("@/lib/prisma");
+      const asset = await prisma.imageAsset.findUnique({
+        where: { id },
+        select: { slug: true, sourceType: true, isActive: true },
+      });
+      if (parlant) {
+        const [, base] = parlant as unknown as [string, string];
+        if (
+          !asset ||
+          asset.sourceType !== "epingle" ||
+          asset.slug !== `${base}-${id.slice(0, 8)}`
+        ) {
+          return introuvable();
+        }
+      }
+      if (asset?.sourceType === "epingle") {
+        if (!asset.isActive) return introuvable();
+        epingle = true;
+      }
+    } catch {
+      // Base injoignable : jamais une 500 ici.
+      return introuvable();
+    }
+  }
+  if (parlant) {
+    const [, , variante, ext] = parlant as unknown as [string, string, string, string];
+    nomDisque =
+      variante === "thumb" || variante === "og" ? `${variante}.${ext}` : `image-${variante}.${ext}`;
   }
 
   let octets: Buffer;
   try {
-    octets = await readFile(join(getStorageBasePath(), id, nom));
+    octets = await readFile(join(dossier, nomDisque));
   } catch {
     return introuvable();
   }
 
-  const ext = nom.slice(nom.lastIndexOf(".") + 1).toLowerCase();
+  const ext = nomDisque.slice(nomDisque.lastIndexOf(".") + 1).toLowerCase();
   return new Response(new Uint8Array(octets), {
     status: 200,
     headers: {
       "Content-Type": CONTENT_TYPES[ext] ?? "application/octet-stream",
       "Content-Length": String(octets.length),
-      "Cache-Control": imageCacheControl(request.url),
+      "Cache-Control": epingle ? CACHE_EPINGLE : imageCacheControl(request.url),
       "X-Content-Type-Options": "nosniff",
     },
   });

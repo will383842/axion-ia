@@ -10,14 +10,14 @@ import {
 
 describe("META_LENGTH (seuils canoniques)", () => {
   it("expose les fourchettes attendues par l'audit", () => {
-    expect(META_LENGTH.metaTitle).toEqual({ min: 50, max: 60 });
+    expect(META_LENGTH.metaTitle).toEqual({ min: 40, max: 49 });
     expect(META_LENGTH.metaDescription).toEqual({ min: 140, max: 160 });
     expect(META_LENGTH.directAnswerWords).toEqual({ min: 40, max: 80 });
   });
 
   it("interpole les seuils dans les blocs de directive (plancher + plafond)", () => {
-    expect(META_TITLE_RULE).toContain("50");
-    expect(META_TITLE_RULE).toContain("60");
+    expect(META_TITLE_RULE).toContain("40");
+    expect(META_TITLE_RULE).toContain("49");
     expect(META_DESCRIPTION_RULE).toContain("140");
     expect(META_DESCRIPTION_RULE).toContain("160");
     expect(DIRECT_ANSWER_RULE).toContain("40");

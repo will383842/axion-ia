@@ -12,6 +12,7 @@ import { FORBIDDEN_PRODUCTION_MENTION } from "@/server/image-bank/utils/producti
 const SITE = "https://axion-ia.com";
 const LONG = "x".repeat(120);
 const URL_INITIALE = process.env.DATABASE_URL;
+const image = { module: null, targetCity: null, geoPlacename: null };
 
 afterEach(() => {
   h.findMany.mockReset();
@@ -46,8 +47,8 @@ describe("fiches publiées et indexables seulement", () => {
     process.env.DATABASE_URL = "postgresql://u:p@localhost:5432/x";
     const [a, b] = IMAGES_PHARES;
     h.findMany.mockResolvedValue([
-      { slug: a?.slug, description: LONG, aiSummary: null },
-      { slug: b?.slug, description: "trop court", aiSummary: null },
+      { slug: a?.slug, description: LONG, aiSummary: null, image },
+      { slug: b?.slug, description: "trop court", aiSummary: null, image },
     ]);
     expect((await imagesPharesPourLlms()).map((i) => i.slug)).toEqual([a?.slug]);
     expect(h.findMany.mock.calls[0]?.[0]?.where).toMatchObject({

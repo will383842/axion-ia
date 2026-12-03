@@ -1,6 +1,6 @@
 /**
  * Garde de la liste unique des villes indexées (`villes-indexees.ts`, 18/11/2026).
- * 59 pages locales indexées = 1 hub + 18 régions + 40 villes (≥ 100 000 habitants).
+ * 59 pages locales indexées = 1 hub + 18 régions + 40 villes (fiche qui passe la porte, ou ≥ 100 000 habitants).
  */
 import { describe, it, expect } from "vitest";
 
@@ -11,6 +11,7 @@ import {
 } from "../villes-indexees";
 import { VILLES_CORE, isVilleIndexable, getIndexableVillesCore } from "../core";
 import { getIndexableRegions } from "@/content/regions";
+import { villePasseLaPorte } from "../qualite-indexation";
 
 const ATTENDUES = [
   "paris",
@@ -67,11 +68,11 @@ describe("villes-indexees · la liste contient exactement les pages prévues", (
     expect(1 + getIndexableRegions().length + VILLES_INDEXEES_SLUGS.length).toBe(59);
   });
 
-  it("chaque ville existe, a 100 000 habitants ou plus", () => {
+  it("chaque ville existe, a 100 000 habitants ou plus ou une fiche qui passe la porte", () => {
     for (const slug of VILLES_INDEXEES_SLUGS) {
       const v = VILLES_CORE.find((x) => x.slug === slug);
       expect(v, `ville inconnue : ${slug}`).toBeDefined();
-      expect(v!.population, slug).toBeGreaterThanOrEqual(100_000);
+      expect(v!.population >= 100_000 || villePasseLaPorte(slug), slug).toBe(true);
     }
   });
 
