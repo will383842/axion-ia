@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-tourcoing-consultant-ia-formation-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "tourcoing",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Tourcoing : former l'équipe d'un syndic aux réponses types",
+    "alt": "Canal, cheminée de brique et beffroi de Tourcoing, logo Axion-IA dans un hexagone, cinq volets et bandeau d'icônes",
+    "caption": "Un support pour réunir l'équipe d'un syndic autour des courriers que l'on réécrit sans cesse.",
+    "description": "Dans votre syndic à Tourcoing, réécrivez-vous chaque semaine le même courrier à des copropriétaires ? L'image est un heptagone. Sa photo montre un canal bordé de bâtiments de brique, une haute cheminée et un beffroi à horloge. Au centre, un hexagone porte le logo Axion-IA et un croquis de ces bâtiments. Cinq volets et un bandeau d'icônes l'entourent. Un gestionnaire de copropriétés répond aux mêmes questions sur les charges, les travaux et les incidents. Une formation pratique l'aide à préparer des courriers types sur ses vrais dossiers. Il relit toujours avant d'envoyer. Écrivez-nous pour échanger sur votre équipe.",
+    "aiSummary": "À Tourcoing, les formations d'Axion-IA aident une équipe de syndic à préparer des courriers types. Elle relit toujours avant d'envoyer.",
+    "metaTitle": "Formation IA à Tourcoing pour syndics",
+    "metaDescription": "Canal, brique et beffroi autour d'un hexagone orné du logo. Une image de Tourcoing pour parler des courriers de copropriété que l'on réécrit sans cesse.",
+    "ogTitle": "Tourcoing : les courriers de copropriété",
+    "ogDescription": "Un canal de brique, un beffroi et cinq volets pour parler du courrier du syndic.",
+    "embedTitle": "Tourcoing, beffroi et hexagone central",
+    "keywordsPrimary": "formation IA syndic Tourcoing",
+    "keywordsSecondary": [
+      "gestionnaire de copropriétés",
+      "courriers types",
+      "questions des copropriétaires"
+    ],
+    "faq": [
+      {
+        "question": "Quels courriers peut-on préparer avec l'IA ?",
+        "reponse": "Ceux qui se ressemblent : réponses sur les charges, annonces de travaux, suites d'incidents. Vous relisez et signez."
+      },
+      {
+        "question": "La formation se fait-elle sur des dossiers réels ?",
+        "reponse": "Oui, en retirant les noms. Les exercices viennent du travail quotidien de votre équipe."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "courriers aux copropriétaires réécrits chaque semaine",
+      "secteur": "immobilier",
+      "processus": [
+        "relation-client",
+        "communication"
+      ],
+      "offre": "formations"
+    }
+  }
+}

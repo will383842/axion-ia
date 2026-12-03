@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-villeurbanne-consultant-ia-formation-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "villeurbanne",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Villeurbanne : relancer vos factures sans y penser le soir",
+    "alt": "Tram, tours de bureaux et enseigne Gratte-Ciel à Villeurbanne au couchant, cercle avec logo Axion-IA, pastilles",
+    "caption": "Un visuel à glisser dans un point d'équipe sur les factures qui tardent à être payées.",
+    "description": "Dans votre société comptable à Villeurbanne, des factures de clients dorment-elles sans relance ? L'image montre un tram sur la gauche, des tours de bureaux et une enseigne rouge sur l'un d'eux. Le sol est dallé, sous un ciel de couchant. Au centre d'un grand cercle, le logo Axion-IA surmonte un croquis d'immeubles et d'un bâtiment à arche. Des pastilles l'entourent : horloge, courbe, cible, puis un encart clair en bas. Prenons l'exemple d'un expert-comptable. Il suit les règlements de nombreux clients dans plusieurs tableaux. Un audit repère où les relances se perdent. Il propose ensuite des pistes que votre équipe peut tester.",
+    "aiSummary": "À Villeurbanne, l'audit d'Axion-IA aide un comptable à suivre plus facilement les factures en retard. On repère où les relances se perdent.",
+    "metaTitle": "Audit IA à Villeurbanne pour experts-comptables",
+    "metaDescription": "Un tram, des tours de bureaux et une enseigne rouge autour du logo. Une image de Villeurbanne pour parler du suivi de vos factures en retard.",
+    "ogTitle": "Villeurbanne : les factures en retard",
+    "ogDescription": "Tram, tours de bureaux et couchant pour inviter à parler des relances de règlements.",
+    "embedTitle": "Villeurbanne, tram et pastilles",
+    "keywordsPrimary": "audit IA Villeurbanne comptable",
+    "keywordsSecondary": [
+      "factures en retard",
+      "relances de règlements",
+      "expert-comptable"
+    ],
+    "faq": [
+      {
+        "question": "Que couvre l'audit pour des factures impayées ?",
+        "reponse": "On suit le chemin d'une facture, de l'envoi au règlement. On note où les relances se perdent."
+      },
+      {
+        "question": "Dois-je changer d'outil de facturation ?",
+        "reponse": "Pas d'office. On part de ce que vous utilisez et on cherche d'abord les gestes simples."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/implantations/auvergne-rhone-alpes/villeurbanne"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "factures de clients sans relance suivie",
+      "secteur": "comptabilité",
+      "processus": [
+        "impayes"
+      ],
+      "offre": "audit"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-tours-consultant-ia-formation-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "tours",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Tours : vendre en direct sans y passer vos soirées",
+    "alt": "Cathédrale à deux tours, pont de pierre et Loire à Tours au crépuscule, forme découpée, logo Axion-IA et pastilles",
+    "caption": "Une image pour réfléchir, entre producteurs, à la gestion des commandes des particuliers.",
+    "description": "Vous vendez en direct au domaine, près de Tours, et les commandes de particuliers vous prennent vos soirées ? L'image épouse une forme découpée. On y voit une cathédrale à deux tours, un pont de pierre et la Loire au crépuscule. Une fleur de lys se tient en haut. Au centre, le logo Axion-IA surmonte un croquis de la ville. Autour, quatre pastilles : horloge, rouage avec petit robot, courbe et pièce, cible. Un encart bleu marine, tout en bas, porte une phrase manuscrite. Prenons l'exemple d'un domaine viticole. Chaque envoi suppose un mail, un bon de commande, une facture. La Journée IA cherche avec vous quoi alléger.",
+    "aiSummary": "Près de Tours, la Journée IA d'Axion-IA aide un domaine qui vend en direct à alléger commandes et factures. On part de ce que vous faites déjà.",
+    "metaTitle": "Journée IA près de Tours pour domaines viticoles",
+    "metaDescription": "Une cathédrale à deux tours, la Loire et un pont de pierre autour du logo. Une image de Tours pour parler des commandes de vos clients particuliers.",
+    "ogTitle": "Tours : les commandes d'un domaine",
+    "ogDescription": "Cathédrale, Loire et fleur de lys pour ouvrir la discussion sur la vente en direct.",
+    "embedTitle": "Tours, la Loire et pastilles",
+    "keywordsPrimary": "Journée IA Tours domaine viticole",
+    "keywordsSecondary": [
+      "vente en direct",
+      "commandes de particuliers",
+      "factures du domaine"
+    ],
+    "faq": [
+      {
+        "question": "Un domaine de petite taille peut-il participer ?",
+        "reponse": "Oui. La journée se tient chez vous et s'adresse aussi aux toutes petites entreprises."
+      },
+      {
+        "question": "Que faut-il préparer avant la journée ?",
+        "reponse": "Rien de technique. Gardez sous la main quelques commandes récentes et leurs factures."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/centre-val-de-loire/tours"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "commandes de particuliers traitées le soir",
+      "secteur": "agriculture",
+      "processus": [
+        "devis-relances",
+        "paperasse-facturation"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

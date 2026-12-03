@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-hero-ville-saint-marcellin-consultant-ia-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "saint-marcellin",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Saint-Marcellin : la paperasse du café, moins le soir",
+    "alt": "Place pavée de Saint-Marcellin au couchant, clocher à horloge, façade de café, cercle avec logo Axion-IA",
+    "caption": "Un visuel pour en parler, au comptoir ou en salle, avec votre associé ou votre conjoint.",
+    "description": "Vous tenez un café à Saint-Marcellin et la comptabilité attend le lendemain de la fermeture ? L'image a la forme d'un grand cercle aux bords lumineux. Derrière, une place pavée sous un ciel doré, un clocher à horloge et la terrasse d'un café. Au centre, le logo Axion-IA surmonte un croquis de pont et de maisons en bord d'eau. Des pastilles l'entourent : une horloge, une courbe, une cible, et un encart en bas. Une cuisine ou un comptoir produit chaque jour des tickets, des bons de livraison et des notes. Pour passer moins de soirées dans ces papiers, nous partons de vos pièces réelles. Écrivez-nous pour en parler.",
+    "aiSummary": "À Saint-Marcellin, Axion-IA aide un café ou un restaurant à passer moins de soirées dans ses papiers. L'IA prépare, le patron vérifie.",
+    "metaTitle": "IA à Saint-Marcellin pour cafés et restaurants",
+    "metaDescription": "Une place pavée, un clocher et une terrasse de café autour du logo. Une image de Saint-Marcellin pour parler des papiers de fin de service du café.",
+    "ogTitle": "Saint-Marcellin : les papiers du café",
+    "ogDescription": "Place au couchant, clocher à horloge et terrasse pour ouvrir la discussion sur la paperasse.",
+    "embedTitle": "Saint-Marcellin, place et café",
+    "keywordsPrimary": "IA café restaurant Saint-Marcellin",
+    "keywordsSecondary": [
+      "paperasse de fin de service",
+      "bons de livraison",
+      "comptabilité du patron"
+    ],
+    "faq": [
+      {
+        "question": "Quels papiers de mon café peuvent être préparés ?",
+        "reponse": "Les bons de livraison, les notes de fournisseurs, les tickets. On choisit ensemble ceux qui vous pèsent le plus."
+      },
+      {
+        "question": "Dois-je tout faire vérifier par mon comptable ?",
+        "reponse": "Vous gardez le dernier regard. Votre comptable continue de recevoir des pièces que vous avez relues."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "comptabilité du café repoussée au lendemain",
+      "secteur": "hôtellerie-restauration",
+      "processus": [
+        "paperasse-facturation"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

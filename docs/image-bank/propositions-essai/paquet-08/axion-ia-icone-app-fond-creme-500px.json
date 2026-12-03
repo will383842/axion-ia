@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-icone-app-fond-creme-500px",
+  "lot": "paquet-08",
+  "module": "logo",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Icône Axion-IA carrée à cadre orange, version compacte",
+    "alt": "Icône carrée aux coins arrondis, bordure orange, nom Axion-IA en noir et orange, .com entre deux filets, fond clair",
+    "caption": "Pour reconnaître la marque dans un onglet ou une liste d'applications.",
+    "description": "Voici l'icône d'Axion-IA en version compacte. Un cadre carré aux angles arrondis, bordé d'orange, enferme le nom de la marque. « Axion » est en noir, « IA » en orange penché. Dessous, « .com » s'intercale entre deux filets orange. Le fond est clair et uni, sans décor. Axion-IA est une start-up française, avec des collaborateurs. Elle aide les dirigeants de petites entreprises à voir où l'IA peut les soulager. Elle propose des formations et des mises en place sur mesure. Une question ? Écrivez-nous. La Journée IA est l'offre phare.",
+    "aiSummary": "Cette icône carrée est celle d'Axion-IA, une start-up française. Elle aide les dirigeants à voir où l'IA peut les soulager.",
+    "metaTitle": "Icône carrée d'Axion-IA, version compacte",
+    "metaDescription": "Le nom Axion-IA en noir et orange dans un carré aux angles arrondis, bordé d'orange. La marque d'une start-up française qui accompagne les dirigeants.",
+    "ogTitle": "L'icône carrée d'Axion-IA",
+    "ogDescription": "Un cadre orange aux coins doux autour du nom de la marque, en lettres noires et orange.",
+    "embedTitle": "Icône carrée compacte Axion-IA",
+    "keywordsPrimary": "icône Axion-IA carrée",
+    "keywordsSecondary": [
+      "marque Axion-IA",
+      "cadre orange arrondi",
+      "version compacte"
+    ],
+    "faq": [
+      {
+        "question": "À quoi sert cette icône carrée ?",
+        "reponse": "À reconnaître la marque quand la place manque : onglet de navigateur, vignette, liste d'applications."
+      },
+      {
+        "question": "Qui est derrière Axion-IA ?",
+        "reponse": "La société AXION IA SAS, une start-up française. Elle accompagne les dirigeants sur l'IA : état des lieux, formations, mise en place."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "marque à reconnaître en petit format",
+      "secteur": "aucun",
+      "processus": [
+        "communication"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

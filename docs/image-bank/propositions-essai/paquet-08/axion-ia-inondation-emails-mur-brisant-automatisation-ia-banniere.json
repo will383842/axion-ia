@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-inondation-emails-mur-brisant-automatisation-ia-banniere",
+  "lot": "paquet-08",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Messagerie qui déborde : alléger le courrier d'une boutique",
+    "alt": "Mur de brique orange fissuré qui cède sous une avalanche d'enveloppes beiges, trois enveloppes seules sur un sol clair",
+    "caption": "Une image pour parler, en équipe, du courrier qui s'accumule dans la boîte de la boutique.",
+    "description": "Votre boîte de réception se remplit-elle plus vite que vous ne la videz ? Sur cette bannière, un grand mur de brique orange se fissure. Une avalanche d'enveloppes beiges, venue de la gauche, le pousse. Des éclats de brique se détachent. À droite, sur un sol clair éclairé par un faisceau, il ne reste que trois petites enveloppes. Prenons l'exemple d'une boutique en ligne. Les questions de clients sur les livraisons ou les retours arrivent par dizaines, et les réponses se ressemblent. Une mise en place sur mesure prépare des réponses à partir de vos messages réels. Votre équipe relit et envoie. Parlons-en : écrivez-nous.",
+    "aiSummary": "Pour une boutique en ligne dont la messagerie déborde, Axion-IA propose une mise en place sur mesure. L'IA prépare les réponses, l'équipe les relit.",
+    "metaTitle": "Moins de courrier à traiter pour votre boutique",
+    "metaDescription": "Un mur de brique qui cède sous une avalanche d'enveloppes : l'image d'une messagerie saturée. Voyez comment préparer des réponses plus vite, à relire.",
+    "ogTitle": "Quand les e-mails submergent la boutique",
+    "ogDescription": "Un mur fissuré, des enveloppes à perte de vue, et trois enveloppes seules sur un sol clair.",
+    "embedTitle": "Mur de brique et avalanche d'enveloppes",
+    "keywordsPrimary": "répondre aux e-mails de clients",
+    "keywordsSecondary": [
+      "boutique en ligne",
+      "questions de livraison",
+      "messagerie saturée"
+    ],
+    "faq": [
+      {
+        "question": "Quels messages de clients peut-on préparer à l'avance ?",
+        "reponse": "Ceux qui se répètent : suivi de livraison, retours, horaires. L'outil propose, votre équipe relit et envoie."
+      },
+      {
+        "question": "Les clients voient-ils que la réponse est préparée par l'IA ?",
+        "reponse": "Le ton se règle avec vous. Chaque réponse part sous la responsabilité d'une personne de votre équipe."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "messagerie client saturée de questions semblables",
+      "secteur": "commerce",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

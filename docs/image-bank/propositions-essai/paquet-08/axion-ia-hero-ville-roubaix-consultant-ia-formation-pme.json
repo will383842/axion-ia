@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-roubaix-consultant-ia-formation-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "roubaix",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "À Roubaix, moins de doubles saisies sur vos chantiers",
+    "alt": "Image en heptagone : cheminée de brique et édifices de Roubaix, logo Axion-IA au centre, cinq volets et un bandeau d'icônes",
+    "caption": "Un support pour parler, avec vos conducteurs de travaux, des informations que l'on recopie.",
+    "description": "Dans votre entreprise de bâtiment à Roubaix, une même information est-elle recopiée à chaque étape ? L'image prend la forme d'un heptagone. En haut, la ville en photo : cheminée de brique, hall à verrière et grand édifice de brique. Au centre, le logo Axion-IA et un croquis de bâtiment. Autour, cinq volets : formation, accompagnement individuel, audit, mise en place et une tâche répétitive. Un bandeau d'icônes court en bas. Prenons l'exemple d'un chantier. Le devis, la commande de matériaux et le suivi se retapent d'une étape à l'autre. Pour l'éviter, on regarde d'abord comment votre équipe travaille, tâche par tâche. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Roubaix, Axion-IA propose un audit pour repérer où votre équipe recopie les mêmes informations. On regarde le travail réel avant de proposer quoi que ce soit.",
+    "metaTitle": "Audit IA à Roubaix pour entreprises du bâtiment",
+    "metaDescription": "Cheminée de brique, hall à verrière et cinq volets autour du logo. Une image de Roubaix pour parler des saisies en double sur vos chantiers.",
+    "ogTitle": "Roubaix : les saisies en double du chantier",
+    "ogDescription": "Une ville de brique, cinq volets et une question simple : qui recopie quoi dans votre équipe ?",
+    "embedTitle": "Roubaix en heptagone, cinq volets",
+    "keywordsPrimary": "audit IA Roubaix",
+    "keywordsSecondary": [
+      "entreprise du bâtiment",
+      "doubles saisies",
+      "suivi de chantier"
+    ],
+    "faq": [
+      {
+        "question": "Que regarde-t-on pendant l'audit d'un chantier ?",
+        "reponse": "Le trajet d'une information, du devis à la facture. On note où elle est retapée et où elle se perd."
+      },
+      {
+        "question": "Faut-il arrêter les chantiers pour l'audit ?",
+        "reponse": "Non. On s'appuie sur vos documents du moment et sur quelques échanges avec ceux qui les remplissent."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "informations de chantier retapées à chaque étape",
+      "secteur": "BTP",
+      "processus": [
+        "production-chantier",
+        "paperasse-facturation"
+      ],
+      "offre": "audit"
+    }
+  }
+}

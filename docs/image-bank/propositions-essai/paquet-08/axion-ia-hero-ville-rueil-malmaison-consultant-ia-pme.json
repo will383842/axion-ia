@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-hero-ville-rueil-malmaison-consultant-ia-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "rueil-malmaison",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Rueil-Malmaison : voir vos chiffres avant la fin du mois",
+    "alt": "Berges de la Seine au coucher du soleil, tours de verre, cercle avec logo Axion-IA et six volets orange et crème",
+    "caption": "Un visuel pour parler, avec votre expert-comptable, de chiffres suivis plus souvent.",
+    "description": "Dirigeant à Rueil-Malmaison, attendez-vous la fin du mois pour voir ce que rapporte votre activité ? Cette image carrée donne sur la Seine au coucher du soleil. À gauche, un immeuble ancien ; à droite, des tours de verre. Au centre d'un grand cercle, le logo Axion-IA surmonte une silhouette de tours et de pont. Six volets orange et crème l'entourent, autour d'une horloge. Prenons l'exemple d'un expert-comptable avec des clients. Chacun lui envoie ses chiffres à un autre rythme. Le coaching individuel permet de travailler, un à un, sur vos propres tableaux. Dites-nous ce que vous voulez mieux suivre.",
+    "aiSummary": "À Rueil-Malmaison, le coaching individuel d'Axion-IA aide un dirigeant à mieux suivre ce qui rapporte et ce qui coûte. On travaille sur ses propres chiffres.",
+    "metaTitle": "Coaching IA individuel à Rueil-Malmaison",
+    "metaDescription": "La Seine au couchant, des tours de verre et six volets autour du logo. Une image de Rueil-Malmaison pour évoquer un coaching sur vos chiffres.",
+    "ogTitle": "Rueil-Malmaison : suivre vos chiffres",
+    "ogDescription": "Berges de Seine, tours de verre et horloge pour parler de pilotage au quotidien.",
+    "embedTitle": "Rueil-Malmaison et ses six volets",
+    "keywordsPrimary": "coaching IA Rueil-Malmaison",
+    "keywordsSecondary": [
+      "suivi des chiffres",
+      "expert-comptable",
+      "accompagnement individuel"
+    ],
+    "faq": [
+      {
+        "question": "Que fait-on pendant un coaching individuel ?",
+        "reponse": "On travaille un à un, sur vos propres dossiers. Vous repartez en sachant vous servir de l'outil seul."
+      },
+      {
+        "question": "Faut-il apporter ses fichiers de gestion ?",
+        "reponse": "C'est utile : quelques tableaux ou exports courants suffisent. Rien d'autre à préparer."
+      }
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "chiffres consultés seulement en fin de mois",
+      "secteur": "comptabilité",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

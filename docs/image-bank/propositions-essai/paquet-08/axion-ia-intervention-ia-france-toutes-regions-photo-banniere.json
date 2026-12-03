@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-intervention-ia-france-toutes-regions-photo-banniere",
+  "lot": "paquet-08",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Une formation près de chez vous, où que vous soyez en France",
+    "alt": "Carte de France orange à épingles, trois personnes debout dont deux sourient, tablette et valises, logo Axion-IA",
+    "caption": "Un visuel pour les entreprises à plusieurs sites qui veulent former leurs équipes sans les réunir.",
+    "description": "Vos équipes travaillent sur plusieurs sites, loin les unes des autres, et les former toutes semble hors de portée ? Sur cette bannière, une grande carte de France orange porte quatre épingles blanches. Devant elle, trois personnes se tiennent debout. Un homme en veste marine et un autre au sac à dos sourient autour d'une tablette. Une femme, de dos, porte un sac en cuir. Deux valises attendent à leurs pieds. Le logo Axion-IA occupe le haut à gauche. Prenons l'exemple d'une entreprise du bâtiment avec plusieurs agences. Axion-IA intervient partout en France, au plus près de chaque équipe. Écrivez-nous pour organiser vos formations.",
+    "aiSummary": "Axion-IA intervient partout en France pour former les équipes d'une entreprise à plusieurs sites. Les formations se font au plus près de chaque équipe.",
+    "metaTitle": "Former vos équipes partout en France",
+    "metaDescription": "Une carte de France orange, des épingles et des voyageurs avec leurs valises. Une image pour parler de formations à l'IA près de chaque site de l'entreprise.",
+    "ogTitle": "Des formations à l'IA partout en France",
+    "ogDescription": "Une carte orange, quatre épingles et des valises : l'image des équipes réparties sur plusieurs sites.",
+    "embedTitle": "Carte de France et voyageurs",
+    "keywordsPrimary": "formation IA partout en France",
+    "keywordsSecondary": [
+      "entreprise à plusieurs agences",
+      "former des équipes éloignées",
+      "interventions en région"
+    ],
+    "faq": [
+      {
+        "question": "Intervenez-vous dans ma région ?",
+        "reponse": "Oui, partout en France. Les dates se fixent avec vous, site par site."
+      },
+      {
+        "question": "Peut-on former des équipes sur plusieurs agences ?",
+        "reponse": "Oui. On prévoit une session par site, avec des exemples tirés du travail de chaque agence."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/implantations"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "équipes réparties sur plusieurs agences",
+      "secteur": "BTP",
+      "processus": [
+        "recrutement",
+        "communication"
+      ],
+      "offre": "formations"
+    }
+  }
+}

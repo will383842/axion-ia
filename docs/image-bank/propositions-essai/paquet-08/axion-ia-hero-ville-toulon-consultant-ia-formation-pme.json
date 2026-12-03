@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-toulon-consultant-ia-formation-pme",
+  "lot": "paquet-08",
+  "module": "ville",
+  "villeSlug": "toulon",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Toulon : un agenda moins chargé pour un praticien libéral",
+    "alt": "Port de Toulon avec voiliers et façades, palmier, monument à statues, cercle avec logo Axion-IA et pastilles",
+    "caption": "Un visuel à poser sur le bureau d'un praticien pour parler de ses rendez-vous.",
+    "description": "Praticien libéral à Toulon, passez-vous vos pauses à rappeler des patients pour déplacer des rendez-vous ? Sur cette image, un palmier se dresse devant un port où dorment des voiliers. À droite, un monument de pierre et des statues de bronze se détachent sur des façades claires. Au centre d'un grand cercle, le logo Axion-IA surmonte un croquis du port et des collines. Des pastilles complètent le décor : horloge, courbe, cible et un encart en bas. Un kinésithérapeute seul répond au téléphone entre deux séances. Un coaching individuel travaille sur votre propre agenda, un à un. Écrivez-nous pour en parler.",
+    "aiSummary": "À Toulon, le coaching individuel d'Axion-IA aide un praticien libéral. Le but : alléger la gestion de ses rendez-vous, sur son propre agenda.",
+    "metaTitle": "Coaching IA à Toulon pour praticiens libéraux",
+    "metaDescription": "Un palmier, un port et un monument autour du logo. Une image de Toulon pour parler de rendez-vous déplacés et d'un agenda plus léger à tenir.",
+    "ogTitle": "Toulon : l'agenda d'un praticien",
+    "ogDescription": "Port, palmier et statues pour ouvrir la discussion sur les rendez-vous à reprogrammer.",
+    "embedTitle": "Toulon, le port et pastilles",
+    "keywordsPrimary": "coaching IA Toulon praticien",
+    "keywordsSecondary": [
+      "rendez-vous des patients",
+      "agenda d'un kinésithérapeute",
+      "accompagnement individuel"
+    ],
+    "faq": [
+      {
+        "question": "Un praticien seul peut-il se faire accompagner ?",
+        "reponse": "Oui, c'est fait pour cela. Le coaching se déroule un à un, sur vos propres pratiques."
+      },
+      {
+        "question": "Peut-on s'exercer sans utiliser de données de patients ?",
+        "reponse": "Oui. On s'exerce sur des exemples sans nom ni coordonnée de patient, que vous choisissez avec nous."
+      }
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact",
+      "/fr/implantations/provence-alpes-cote-d-azur/toulon"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "pauses passées à déplacer des rendez-vous",
+      "secteur": "santé",
+      "processus": [
+        "planning",
+        "relation-client"
+      ],
+      "offre": "coaching"
+    }
+  }
+}
