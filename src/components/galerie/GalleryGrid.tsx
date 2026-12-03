@@ -34,8 +34,9 @@ type Props = {
    * `compact` = teaser dense (vignettes plus petites, jusqu'à 6 col) — utilisé
    * dans l'espace presse où la galerie n'est qu'un aperçu. `sizes` réduit en
    * conséquence (perf : on ne sert pas une image surdimensionnée).
+   * `section` = vignettes d'une section du hub (2 colonnes au mobile, 6 au plus large).
    */
-  variant?: "default" | "compact";
+  variant?: "default" | "compact" | "section";
 };
 
 /** Résout l'URL d'affichage en fonction du type de stockage.
@@ -72,13 +73,16 @@ export function GalleryGrid({
   const baseUrl = cdnUrl ?? process.env.IMAGE_BANK_CDN_URL ?? "";
   const segment = locale === "fr" ? "galerie" : "gallery";
   const isCompact = variant === "compact";
+  const isSection = variant === "section";
   const gridClassName = isCompact
     ? "grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-    : "grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
+    : isSection
+      ? "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+      : "grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
   // `sizes` aligné sur la largeur réelle d'une colonne pour ne pas servir une
   // image trop lourde (budget Web Vitals). Compact = colonnes plus étroites.
-  const imgSizes = isCompact
-    ? "(min-width: 1280px) 16vw, (min-width: 1024px) 20vw, (min-width: 640px) 25vw, 33vw"
+  const imgSizes = isSection
+    ? "(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw"
     : "(min-width: 1280px) 16vw, (min-width: 1024px) 20vw, (min-width: 640px) 25vw, 33vw";
 
   if (images.length === 0) {
@@ -127,19 +131,26 @@ export function GalleryGrid({
                     {...(idx === 0 && firstImagePriority ? { fetchPriority: "high" as const } : {})}
                     className="object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                   />
-                  {/* Badge CC BY 4.0 */}
-                  <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                    CC BY 4.0
-                  </span>
+                  {/* Badge CC BY 4.0 : teaser presse seulement. Le hub dit la licence en
+                      tête de page ; un badge de moins de 16 px n'y est pas toléré. */}
+                  {isCompact && (
+                    <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      CC BY 4.0
+                    </span>
+                  )}
                 </figure>
 
                 {/* Texte */}
                 <div className="p-2.5">
-                  <p className="text-fg line-clamp-2 text-xs leading-snug font-semibold">
+                  <p
+                    className={`text-fg line-clamp-2 leading-snug font-semibold ${isCompact ? "text-xs" : "text-base"}`}
+                  >
                     {cleanImageTitle(t.title)}
                   </p>
-                  {img.module && badgeModule(img.module, locale) && (
-                    <span className="bg-bg border-sand-deep text-fg-soft mt-1 inline-block rounded-full border px-2 py-0.5 text-[10px]">
+                  {!isSection && img.module && badgeModule(img.module, locale) && (
+                    <span
+                      className={`bg-bg border-sand-deep text-fg-soft mt-1 inline-block rounded-full border px-2 py-0.5 ${isCompact ? "text-[10px]" : "text-base"}`}
+                    >
                       {badgeModule(img.module, locale)}
                     </span>
                   )}

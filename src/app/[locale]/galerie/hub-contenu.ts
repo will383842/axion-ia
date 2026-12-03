@@ -38,9 +38,37 @@ export const LIBELLES_PUBLICS_FR: Readonly<Record<Module, string>> = {
 
 export const TITRES_SECTIONS = {
   images: "Les images",
+  parcourir: "Parcourir par thème",
+  miseEnPlace: "Mise en place sur mesure : exemples par tâche",
+  villes: "Nos villes, région par région",
   offres: "Pour aller plus loin",
   faq: "Questions fréquentes",
 } as const;
+
+/**
+ * Une phrase d'introduction par section du hub (lot L4), indexée par clé de thème de
+ * `@/content/galerie/classement`. Sans chiffre ni résultat promis (contrôlé par `hub-textes.spec.tsx`).
+ */
+export const INTROS_SECTIONS_FR: Readonly<Record<string, string>> = {
+  "formations-ateliers": "Des visuels pour annoncer et expliquer les formations en entreprise.",
+  "audit-ia":
+    "Des visuels pour comprendre comment un audit repère les tâches à alléger en premier.",
+  "coaching-individuel": "Des visuels sur l'accompagnement en tête à tête, à votre rythme.",
+  "emails-courrier": "Trier la boîte mail, préparer des réponses, classer le courrier.",
+  "devis-factures-relances": "Préparer un devis, remplir une facture, relancer un paiement.",
+  "stocks-commandes": "Suivre les stocks et préparer les commandes fournisseurs.",
+  "recrutement-arrivee-salarie":
+    "Classer des candidatures et préparer l'accueil d'un nouveau salarié.",
+  "reunions-comptes-rendus": "Transcrire une réunion et préparer son compte rendu.",
+  "veille-marches-publics": "Repérer les appels d'offres et suivre son secteur.",
+  "clients-ventes-service-client":
+    "Accueillir un client, suivre une demande, ne perdre aucun contact.",
+  "tableaux-de-bord-suivi": "Réunir les données et préparer un rapport chaque semaine.",
+  infographies: "Des schémas clairs pour expliquer l'IA en réunion.",
+  propositions: "Ce que propose Axion-IA aux dirigeants, présenté en images.",
+  "logo-identite": "Le logo et l'identité d'Axion-IA, à télécharger avec leur crédit.",
+  villes: "Les images liées à une ville, rangées par région. Nous intervenons partout en France.",
+};
 
 export type CleOffre =
   "journeeIa" | "audit" | "formations" | "implementation" | "coaching" | "contact";
