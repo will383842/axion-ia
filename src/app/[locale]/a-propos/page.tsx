@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { ArrowRight, ShieldCheck, Building2, Calendar, Globe2, Check, X } from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
@@ -567,6 +568,9 @@ export default async function About({ params }: Props) {
           }))}
         />
       </Section>
+
+      {/* Infographies reçues pour cette page — après la carte de Williams (section « Équipe »). */}
+      <InfographiesDeLaPage chemin="/fr/a-propos" locale={loc} />
 
       <Section eyebrow={isFr ? "Valeurs" : "Values"}>
         <Container className="max-w-5xl">

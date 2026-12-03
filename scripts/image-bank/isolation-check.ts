@@ -220,6 +220,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
+  // 2026-12-03 (contrôle central des doublons) : la source « FAQ galerie » lit le gabarit
+  // de questions de `image-faq.service.ts` en lecture seule, pour vérifier qu'aucune autre
+  // famille de pages ne reprend ses questions. Copier le texte le ferait diverger.
+  "src/server/content-gen/dedup/sources-blocs-statiques.ts",
   // 2026-12-03 (S-2, réception des images d'épingle) : la réception appelle
   // `imageImportService.importImage` DIRECTEMENT (jamais `imageBankService.create`, qui met en
   // file l'enrichissement IA et réécrirait l'alt du Studio) et lit le dossier de stockage. Son

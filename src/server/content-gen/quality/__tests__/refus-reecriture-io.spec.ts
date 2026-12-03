@@ -70,19 +70,31 @@ describe("refus-reecriture-io", () => {
     expect((await articlesAvecRefus("cas")).has("a1")).toBe(true);
   });
 
-  it("articlesAvecRefus : `depuis` filtre sur la date de création, absent = aucun filtre", async () => {
+  it("articlesAvecRefus : la campagne filtre sur le préfixe de la raison, absente = tout", async () => {
     h.refus.findMany.mockResolvedValue([]);
     await articlesAvecRefus("maj_articles");
     expect(h.refus.findMany).toHaveBeenLastCalledWith({
       where: { source: "maj_articles" },
       select: { articleId: true },
     });
-    const depuis = new Date("2026-12-03T00:00:00Z");
-    await articlesAvecRefus("maj_articles", depuis);
+    await articlesAvecRefus("maj_articles", "2026-12-faq6");
     expect(h.refus.findMany).toHaveBeenLastCalledWith({
-      where: { source: "maj_articles", creeAt: { gte: depuis } },
+      where: { source: "maj_articles", raison: { startsWith: "[2026-12-faq6]" } },
       select: { articleId: true },
     });
+  });
+
+  it("valider : un refus maj_articles hors campagne est refusé, préfixé il passe", async () => {
+    const maj = { ...ligne, source: "maj_articles" };
+    h.refus.updateMany.mockResolvedValue({ count: 1 });
+    h.tx.articleTranslation.findFirst.mockResolvedValue({ body: "<p>avant</p>" });
+    h.refus.findFirst.mockResolvedValue(maj);
+    await expect(validerRefus("r1", "u1")).rejects.toThrow(/antérieur/);
+    expect(h.refus.updateMany).not.toHaveBeenCalled();
+    expect(h.ecrire).not.toHaveBeenCalled();
+    h.refus.findFirst.mockResolvedValue({ ...maj, raison: "[2026-12-faq6] doctrine" });
+    await validerRefus("r1", "u1");
+    expect(h.ecrire).toHaveBeenCalledTimes(1);
   });
 
   it("valider : publie le texte après, journalisé, au nom de l'administrateur", async () => {

@@ -28,6 +28,10 @@ interface Props {
 
 const SLUG = "ia-custom" as const;
 
+// ISR (plan infographies S-3, D7) : sans `revalidate`, la page était figée au build, quand la base est un
+// bouchon : une infographie reçue ensuite n'y apparaîtrait qu'au déploiement suivant.
+export const revalidate = 3600;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};

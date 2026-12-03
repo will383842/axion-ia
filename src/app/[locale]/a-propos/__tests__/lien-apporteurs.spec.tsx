@@ -21,6 +21,9 @@ vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
 }));
 vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
+// Composant serveur ASYNCHRONE (lit la base) : `renderToStaticMarkup` ne sait pas le suspendre, et il est
+// hors sujet ici (couvert par tests/unit/epingles/infographies-rendu.spec.tsx).
+vi.mock("@/components/epingles/InfographiesDeLaPage", () => ({ InfographiesDeLaPage: () => null }));
 
 import Page from "../page";
 

@@ -1,0 +1,271 @@
+/**
+ * Tests : branchement réel de la mise à jour ciblée (base, Redis et Claude simulés).
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({
+  prisma: {
+    article: { findMany: vi.fn() },
+    seoModification: { findFirst: vi.fn() },
+  },
+  redis: { get: vi.fn(), set: vi.fn(), incr: vi.fn(), expire: vi.fn(), incrbyfloat: vi.fn() },
+  claude: vi.fn(),
+  dossier: vi.fn(),
+  refus: vi.fn(),
+  ecrire: vi.fn(),
+  consigner: vi.fn(),
+}));
+
+vi.mock("@/lib/prisma", () => ({ prisma: m.prisma }));
+vi.mock("@/lib/redis", () => ({ redis: m.redis }));
+vi.mock("../../providers/blog-claude", () => ({ genererTexteBlogClaude: m.claude }));
+vi.mock("../../providers/job-porteur", () => ({
+  creerJobPorteur: vi.fn(async () => ({ jobId: "j1", contentType: "blog" })),
+}));
+vi.mock("../../fact-check/verificateur-deux-phases", () => ({
+  constituerDossierPreuves: m.dossier,
+  verifierTexteFinal: vi.fn(),
+}));
+vi.mock("../doctrine-check", () => ({ checkDoctrine: vi.fn() }));
+vi.mock("../refus-reecriture-io", () => ({
+  articlesAvecRefus: m.refus,
+  consignerRefusReecriture: m.consigner,
+}));
+vi.mock("../file-reecriture-cas-io", () => ({
+  ecrireTexteSurPorteSure: m.ecrire,
+  preparerHtmlReecrit: (html: string) => html,
+  SECONDES_2_JOURS_FILE: 172_800,
+}));
+
+import { CAMPAGNE_MAJ, executerFileMajArticles } from "../file-maj-articles";
+import {
+  dependancesFileMaj,
+  FAQ_ARTICLES_PAR_PAGE,
+  systemeMajArticle,
+} from "../file-maj-articles-io";
+
+const MAINTENANT = new Date("2026-12-03T10:00:00Z");
+const ARTICLE = {
+  id: "a1",
+  slug: "formation-ia-angers",
+  titre: "Formation IA à Angers",
+  html: "<p>ancien</p>",
+  intention: null,
+  essais: 0,
+  fait: false,
+};
+const DOSSIER = {
+  preuves: [
+    {
+      affirmation: "Une preuve datée",
+      chiffre: null,
+      url: "https://www.insee.fr/a",
+      titreSource: "INSEE",
+      extrait: "x",
+      consulteLe: "2026-12-03",
+      expireLe: "2027-12-03",
+    },
+  ],
+  refusees: 0,
+  recherches: 1,
+  coutUsd: 0.02,
+  sources: [],
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.refus.mockResolvedValue(new Set());
+  m.redis.get.mockResolvedValue(null);
+  m.dossier.mockResolvedValue(DOSSIER);
+  m.prisma.seoModification.findFirst.mockResolvedValue(null);
+  m.prisma.article.findMany.mockResolvedValue([
+    {
+      id: ARTICLE.id,
+      searchIntent: null,
+      translations: [{ slug: ARTICLE.slug, title: ARTICLE.titre, body: ARTICLE.html }],
+    },
+  ]);
+});
+
+describe("candidats", () => {
+  it("seuls les refus de la campagne comptent", async () => {
+    const l = await dependancesFileMaj(MAINTENANT).candidats([ARTICLE.slug]);
+    expect(m.refus).toHaveBeenCalledWith("maj_articles", CAMPAGNE_MAJ);
+    expect(l.map((a) => a.id)).toEqual(["a1"]);
+  });
+
+  it("article verrouillé : écarté, journalisé, aucun coût", async () => {
+    m.prisma.seoModification.findFirst.mockResolvedValue({ etat: "proposee", appliqueeLe: null });
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const r = await executerFileMajArticles({
+        ...dependancesFileMaj(MAINTENANT),
+        env: { MAJ_ARTICLES_ACTIVE: "true", CONTENT_PORTE_QUALITE: "true" },
+      });
+      expect(r.statut).toBe("rien-a-faire");
+      expect(log.mock.calls.join(" ")).toContain("maj-articles.verrouille");
+      expect(m.dossier).not.toHaveBeenCalled();
+      expect(m.claude).not.toHaveBeenCalled();
+      expect(m.redis.incrbyfloat).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
+  });
+});
+
+describe("questionsPrises", () => {
+  it("lit les autres articles publiés, par pages, et la consigne les liste", async () => {
+    const autre = {
+      faqJson: [{ question: "Quelle formation IA à Angers ?", answer: "Réponse." }],
+      translations: [{ slug: "autre-slug", body: "<p>x</p>" }],
+    };
+    m.prisma.article.findMany
+      .mockResolvedValueOnce(Array.from({ length: FAQ_ARTICLES_PAR_PAGE }, () => autre))
+      .mockResolvedValueOnce([]);
+    const d = dependancesFileMaj(MAINTENANT);
+    const prises = await d.questionsPrises(ARTICLE);
+    expect([...prises.values()]).toEqual([
+      { question: "Quelle formation IA à Angers ?", slug: "autre-slug" },
+    ]);
+    expect(m.prisma.article.findMany).toHaveBeenCalledTimes(2);
+    expect(m.prisma.article.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: { status: "published", id: { not: "a1" } },
+        skip: FAQ_ARTICLES_PAR_PAGE,
+        take: FAQ_ARTICLES_PAR_PAGE,
+      }),
+    );
+    m.claude.mockResolvedValue({
+      output: "TITRE_SEO: T\nDESCRIPTION_SEO: D\n---HTML---\n<p>c</p>",
+      costUsd: 0.2,
+    });
+    await d.reecrire({ article: ARTICLE, intention: "local", questionsPrises: prises });
+    const requete = m.claude.mock.calls[0]![0] as { systemPrompt: string };
+    expect(requete.systemPrompt).toContain("déjà prises");
+    expect(requete.systemPrompt).toContain("Quelle formation IA à Angers");
+  });
+});
+
+describe("questions de l'ancienne FAQ", () => {
+  const prises = new Map([
+    ["quel budget prevoir", { question: "Quel budget prévoir ?", slug: "paie" }],
+    ["qui contacter", { question: "Qui contacter ?", slug: "paie-2" }],
+    ["quelle formation a angers", { question: "Quelle formation à Angers ?", slug: "autre" }],
+    ["quel logiciel choisir", { question: "Quel logiciel choisir ?", slug: "paie-3" }],
+  ]);
+  const html =
+    "<h2>Questions fréquentes</h2><h3>1. Quel budget prévoir ?</h3><p>Réponse assez longue ici.</p>" +
+    "<p><strong>Qui contacter ?</strong></p><p>Réponse assez longue ici.</p>";
+
+  it("prises par un article hors thème : présentes en tête dans la consigne système", async () => {
+    m.claude.mockResolvedValue({
+      output: "TITRE_SEO: T\nDESCRIPTION_SEO: D\n---HTML---\n<p>c</p>",
+      costUsd: 0.2,
+    });
+    await dependancesFileMaj(MAINTENANT).reecrire({
+      article: { ...ARTICLE, html },
+      intention: "local",
+      questionsPrises: prises,
+    });
+    const { systemPrompt } = m.claude.mock.calls[0]![0] as { systemPrompt: string };
+    expect(systemPrompt).toContain(
+      "- Quel budget prévoir ?\n- Qui contacter ?\n- Quelle formation à Angers ?\n",
+    );
+    expect(systemPrompt).not.toContain("Quel logiciel choisir");
+  });
+});
+
+describe("clés par campagne", () => {
+  it("noter et marquerFait écrivent sous la campagne, le coût sans expiration", async () => {
+    const d = dependancesFileMaj(MAINTENANT);
+    await d.noter({ articleId: "a1", coutUsd: 0.4 });
+    await d.marquerFait("a1");
+    const cle = `maj-articles:${CAMPAGNE_MAJ}`;
+    expect(m.redis.incrbyfloat).toHaveBeenCalledWith(`${cle}:cout`, 0.4);
+    expect(m.redis.incrbyfloat).toHaveBeenCalledWith("maj-articles:cout:2026-12-03", 0.4);
+    expect(m.redis.incr).toHaveBeenCalledWith(`${cle}:essais:a1`);
+    expect(m.redis.set).toHaveBeenCalledWith(`${cle}:fait:a1`, MAINTENANT.toISOString());
+    expect(m.redis.expire).not.toHaveBeenCalledWith(`${cle}:cout`, expect.anything());
+    await d.coutCampagneUsd();
+    expect(m.redis.get).toHaveBeenCalledWith(`${cle}:cout`);
+  });
+});
+
+describe("reecrire", () => {
+  const appeler = () =>
+    dependancesFileMaj(MAINTENANT).reecrire({ article: ARTICLE, intention: "local" });
+
+  it("dossier d'abord, preuves dans la consigne, coûts additionnés, méta découpées", async () => {
+    m.claude.mockResolvedValue({
+      output: "TITRE_SEO: Titre\nDESCRIPTION_SEO: Description\n---HTML---\n<p>corps</p>",
+      costUsd: 0.2,
+    });
+    const r = await appeler();
+    expect(r).toMatchObject({
+      html: "<p>corps</p>",
+      metaTitre: "Titre",
+      metaDescription: "Description",
+      dossier: DOSSIER,
+    });
+    expect(r.coutUsd).toBeCloseTo(0.22, 5);
+    const requete = m.claude.mock.calls[0]![0] as { systemPrompt: string; maxTokens: number };
+    expect(requete.maxTokens).toBe(12000);
+    expect(requete.systemPrompt).toContain("Une preuve datée");
+  });
+
+  it("sortie illisible : erreur nommée qui porte le coût déjà payé", async () => {
+    m.claude.mockResolvedValue({ output: "<p>sans en-tête</p>", costUsd: 0.2 });
+    await expect(appeler()).rejects.toMatchObject({
+      name: "SortieMajIllisible",
+      coutUsd: expect.closeTo(0.22, 5),
+    });
+  });
+
+  it("dossier en échec : l'erreur porte un coût nul, aucune rédaction", async () => {
+    m.dossier.mockRejectedValueOnce(new Error("recherche indisponible"));
+    await expect(appeler()).rejects.toMatchObject({ coutUsd: 0 });
+    expect(m.claude).not.toHaveBeenCalled();
+  });
+
+  it("un refus consigné porte le préfixe de la campagne", async () => {
+    await dependancesFileMaj(MAINTENANT).consignerRefus?.({
+      article: ARTICLE,
+      html: "<p>n</p>",
+      raison: "doctrine",
+    });
+    expect(m.consigner).toHaveBeenCalledWith(
+      expect.objectContaining({ raison: `[${CAMPAGNE_MAJ}] doctrine` }),
+    );
+  });
+
+  it("la consigne système annonce le rédacteur, la FAQ, le tableau et le format", () => {
+    const s = systemeMajArticle("informational");
+    expect(s).toContain("Tu es rédacteur pour Axion-IA");
+    expect(s).not.toContain("Manon");
+    expect(s).toMatch(/FAQ OBLIGATOIRE/);
+    expect(s).toMatch(/<thead>/);
+    expect(s).toContain("---HTML---");
+  });
+});
+
+describe("enregistrer", () => {
+  it("transmet le dossier et les méta au chemin d'écriture sûr", async () => {
+    m.ecrire.mockResolvedValue(true);
+    await dependancesFileMaj(MAINTENANT).enregistrer({
+      article: ARTICLE,
+      html: "<p>n</p>",
+      metaTitre: "Titre",
+      metaDescription: "Description",
+      dossier: DOSSIER,
+    });
+    expect(m.ecrire).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dossier: DOSSIER,
+        metaTitre: "Titre",
+        metaDescription: "Description",
+        clesCoutEnPlus: [`maj-articles:${CAMPAGNE_MAJ}:cout`],
+      }),
+    );
+  });
+});

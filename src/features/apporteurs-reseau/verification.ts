@@ -411,7 +411,7 @@ export async function appliquerDecision(
       };
     // Texte archivé à la signature (empreinte revérifiée) ; sinon, ancien dossier : on
     // reconstruit depuis le contrat courant et on compare.
-    const texte = sig.texte ?? texteDuContrat(sig.valeurs);
+    const texte = sig.texte ?? texteDuContrat(sig.valeurs, sig.version);
     if (empreinte(texte) !== sig.texteSha256) {
       return {
         ok: false,

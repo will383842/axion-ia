@@ -197,6 +197,8 @@ export interface EntreeEcritureSure {
   readonly obtenirPorteur: () => Promise<JobPorteur>;
   /** Préfixe des clés Redis du coût du jour (une file = un compteur). */
   readonly prefixeCle: string;
+  /** Autres compteurs de coût à incrémenter, SANS expiration (ex. coût d'une campagne). */
+  readonly clesCoutEnPlus?: readonly string[];
   /**
    * Dossier de preuves déjà constitué (et déjà payé) : il n'est alors pas refait.
    * Il doit avoir été constitué pour CE même article : le texte est vérifié contre lui.
@@ -266,6 +268,7 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
     if (coutVerif > 0) {
       await redis.incrbyfloat(cleCout, coutVerif);
       await redis.expire(cleCout, SECONDES_2_JOURS);
+      for (const cle of e.clesCoutEnPlus ?? []) await redis.incrbyfloat(cle, coutVerif);
     }
   }
   try {
