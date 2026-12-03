@@ -1,5 +1,18 @@
 # Plan 39 : neutraliser au lieu de supprimer (RGPD)
 
+## Décisions du 03/12/2026
+
+Réponses du propriétaire aux questions du §8, « selon les recommandations » :
+
+1. **Pilote (§4.3)** : on applique la règle. Les 9 suppressions de `supprimerDonneesPilote` deviennent
+   aussi des neutralisations (dans le doute, on ne supprime jamais). Aucune exception nommée dans le
+   cliquet 39-5.
+2. **Journal des effacements** : oui, ajouter la valeur `email_outbox` par `ALTER TYPE … ADD VALUE`,
+   dans 39-1, en migration à part.
+3. **Objets R2 des personnes effacées** : CONSERVÉS, aucune suppression.
+4. **Libellé du bouton apporteur** : « Effacer le dossier » accepté.
+
+
 > **Statut** : plan, aucun code produit modifié. Rédigé le 2026-12-03 sur `main` @ `9d7d7aff`.
 > **Règle du propriétaire (fait foi)** : on ne SUPPRIME jamais de données de personnes (pas de
 > `delete`, `deleteMany`, `DROP`, `TRUNCATE`) ; on NEUTRALISE : vider les champs personnels, dater la
