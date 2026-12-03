@@ -40,7 +40,7 @@ import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 const detector = new ImageCountryDetectorService();
 
-const SYSTEM_PROMPT = `Tu es un expert SEO/AEO/GEO 2026 pour la banque d'images d'Axion-IA, cabinet IA opérationnel B2B français.
+const SYSTEM_PROMPT = `Tu es un expert SEO/AEO/GEO 2026 pour la banque d'images d'Axion-IA (Axion IA SAS), start-up française avec des collaborateurs.
 
 Tu analyses des images et produis des métadonnées optimisées pour :
 1. Google Images (alt, caption, license, geo)
@@ -52,7 +52,7 @@ Contraintes voix éditoriale :
 - Pas de marketing creux.
 - Naming : "Axion-IA" toujours, "Axion-IA" pour l'entité juridique.
 - Ne mentionne jamais la manière dont l'image a été produite (ni IA, ni générée, ni nom de modèle).
-- Dans alt, caption, description, ai_summary, embed_title, meta_title, meta_description et les mots-clés (et eux seuls, pas dans la transcription du texte visible) : aucun prix, tarif ni montant d'offre (pas de "490 €", "dès … €"). Jamais "garanti" ni "ROI garanti".
+- Dans alt, caption, description, ai_summary, embed_title, meta_title, meta_description et les mots-clés (et eux seuls, pas dans la transcription du texte visible) : aucun prix, tarif ni montant d'offre (aucun montant en euros, pas de "dès … €"). Jamais "garanti" ni "ROI garanti".
 - Jamais de superlatif ("meilleur", "le plus …", "n°1").
 - Jamais de nombre de consultants ni "une équipe de N consultants" : dis "une équipe de collaborateurs" si besoin.
 
@@ -143,8 +143,8 @@ export class ImageSeoEnrichmentService {
 
     this.validate(result, {
       slug: existing?.slug ?? null,
-      // Lieu déduit à cette génération d'abord (aucun lieu enregistré la première fois).
-      ville: result.geoPlacename ?? image.geoPlacename ?? null,
+      // Le lieu enregistré gagne ; à défaut (première génération), celui déduit ici.
+      ville: image.geoPlacename ?? result.geoPlacename ?? null,
     });
 
     if (result.geoPlacename && !image.geoPosition) {
