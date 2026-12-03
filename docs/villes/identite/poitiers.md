@@ -12,8 +12,7 @@ Agglomération : CU du Grand Poitiers. Consultation des sources : 2026-12-03.
 ### 2. Notre-Dame-la-Grande
 - Église romane connue pour sa façade sculptée (monument cité par la ville comme « exceptionnel »).
 - Source : https://www.poitiers.fr/des-monuments-exceptionnels (consultée le 2026-12-03).
-- Proposition de phrase : « La façade de Notre-Dame-la-Grande s'illumine à la tombée de la nuit : une raison de plus de finir la journée en centre-ville. »
-  (Éclairage non vérifié : à retirer si aucune source ne le confirme.)
+- Proposition de phrase : « Les sculptures de la façade de Notre-Dame-la-Grande valent un détour avant un rendez-vous en centre-ville. »
 
 ## Écartés
 - Futuroscope : non confirmé dans cette passe.
