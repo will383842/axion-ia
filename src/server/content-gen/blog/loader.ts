@@ -21,6 +21,7 @@ import { findArticleBySlug, listPublishedArticles } from "@/lib/knowledge/reader
 import { prisma } from "@/lib/prisma";
 import { EDITORIAL_BASELINE_ISO } from "@/lib/seo/fraicheur";
 import { slugify } from "@/lib/slug";
+import { choisirQuestionsLiees } from "@/server/content-gen/blog/questions-liees";
 import { isRoutableArticleSlug } from "@/server/content-gen/blog/resolve-article-route";
 import { parseFaqItems } from "@/server/content-gen/shared/faq-items";
 
@@ -513,14 +514,21 @@ export async function loadAdjacentArticlesByType(
  * Refonte templates 2026-06-22 — « People Also Ask » (`<ArticlePeopleAlsoAsk>`).
  * Distinct de la FAQ inline ET des « articles connexes » : ce sont de VRAIES
  * questions issues des FAQ d'AUTRES articles publiés (indexables), chaque
- * question pointant vers la page où elle est répondue. Renforce le maillage
- * interne thématique. Vide si aucune FAQ exploitable (composant non rendu).
+ * question pointant vers la page où elle est répondue. Limitées au même thème
+ * que l'article courant (`choisirQuestionsLiees`). Vide sinon (composant non rendu).
  */
 export async function loadPeopleAlsoAsk(
   currentSlug: string,
   locale: Locale,
   limit = 5,
 ): Promise<ReadonlyArray<{ question: string; href: string }>> {
+  const courant = await prisma.articleTranslation
+    .findFirst({
+      where: { slug: currentSlug, locale },
+      select: { title: true, article: { select: { categoryId: true } } },
+    })
+    .catch(() => null);
+  if (!courant) return [];
   const rows = await prisma.articleTranslation
     .findMany({
       where: {
@@ -531,24 +539,45 @@ export async function loadPeopleAlsoAsk(
       // Refonte 2026-06-22 — sélectionne le discriminant de type pour router le
       // href vers le bon segment (le href était hardcodé /blog/<slug> → 404 pour
       // les items actualites/guides). News = isNews ; guide = slug `guide-*`.
-      select: { slug: true, article: { select: { faqJson: true, isNews: true } } },
+      select: {
+        slug: true,
+        title: true,
+        article: {
+          select: {
+            faqJson: true,
+            isNews: true,
+            categoryId: true,
+            publishedAt: true,
+          },
+        },
+      },
       orderBy: { article: { publishedAt: "desc" } },
-      take: 24,
+      take: 200,
     })
     .catch(() => []);
-  const out: Array<{ question: string; href: string }> = [];
-  const seen = new Set<string>();
-  for (const r of rows) {
-    const faq = parseFaqItems(r.article?.faqJson);
-    const first = faq[0];
-    if (!first) continue;
-    const key = first.question.trim().toLowerCase();
-    if (key.length === 0 || seen.has(key)) continue;
-    seen.add(key);
-    out.push({ question: first.question.trim(), href: hrefForArticle(r.slug, r.article?.isNews) });
-    if (out.length >= limit) break;
-  }
-  return out;
+  const candidats = rows.flatMap((r) => {
+    const question = parseFaqItems(r.article?.faqJson)[0]?.question.trim();
+    if (!question) return [];
+    return [
+      {
+        slug: r.slug,
+        titre: r.title,
+        categorieId: r.article.categoryId,
+        isNews: r.article.isNews,
+        question,
+        publieLe: r.article.publishedAt,
+      },
+    ];
+  });
+  return choisirQuestionsLiees(
+    {
+      slug: currentSlug,
+      titre: courant.title,
+      categorieId: courant.article.categoryId,
+    },
+    candidats,
+    { limite: limit },
+  ).map((c) => ({ question: c.question, href: hrefForArticle(c.slug, c.isNews) }));
 }
 
 /**

@@ -444,9 +444,14 @@ export async function buildProductMetadata({
   // suffixe «  · Axion-IA » sans dépasser 60 car. Déterministe, ne touche que les
   // titres courts ; les pages services (ogType="website") restent inchangées.
   const effectiveTitle = ogType === "article" ? ensureArticleMetaTitle(title, title) : title;
-  const resolvedTitle: NonNullable<Metadata["title"]> = effectiveTitle.includes(BRAND)
-    ? { absolute: effectiveTitle }
-    : effectiveTitle;
+  // Titre affiché des ARTICLES : si le suffixe du gabarit le ferait dépasser
+  // 60 caractères, on rend le titre seul (sans la marque).
+  const suffixeDeborde =
+    ogType === "article" && effectiveTitle.length + TITLE_BRAND_SUFFIX.length > META_TITLE_MAX;
+  const resolvedTitle: NonNullable<Metadata["title"]> =
+    effectiveTitle.includes(BRAND) || suffixeDeborde
+      ? { absolute: effectiveTitle }
+      : effectiveTitle;
   // Sprint Web Vitals fix 2026-05-17 — normalize canonical (strip trailing
   // slash sauf root pour éviter Lighthouse `canonical` audit fail).
   // Next.js 16 defaults trailingSlash=false : `/fr/` doit pointer canonical

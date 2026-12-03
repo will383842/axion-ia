@@ -21,6 +21,7 @@ import {
   type Entetes,
 } from "@/lib/commercial-application/reponse-entrante";
 import type { ClientZohoMail, MessageZoho } from "@/server/zoho-mail/client";
+import { nomErreurNeutre } from "./nom-erreur-neutre";
 
 export const SOURCE_EMAIL = "email";
 export const SOURCE_DEMANDE_AIDE = "demande_aide";
@@ -111,10 +112,7 @@ export async function enregistrerMessagesApporteurs(
         }
         if (estTableAbsente(e)) throw e;
         compte.erreurs += 1;
-        console.error(
-          `[messages-apporteurs] message ${m.messageId} non enregistré :`,
-          e instanceof Error ? e.message : String(e),
-        );
+        console.error("[messages-apporteurs] message non enregistré :", nomErreurNeutre(e));
       }
     }
   } catch (e) {
@@ -125,10 +123,7 @@ export async function enregistrerMessagesApporteurs(
       return { ...compte, tableAbsente: true };
     }
     compte.erreurs += 1;
-    console.error(
-      "[messages-apporteurs] relevé impossible :",
-      e instanceof Error ? e.message : String(e),
-    );
+    console.error("[messages-apporteurs] relevé impossible :", nomErreurNeutre(e));
   }
   return compte;
 }
