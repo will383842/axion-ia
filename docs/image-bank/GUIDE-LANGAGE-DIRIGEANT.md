@@ -117,7 +117,7 @@ Choisissez le ou les processus que VOTRE image évoque, puis l'offre liée (Jour
 2. Ce que montre l'image, fidèlement.
 3. Le problème avec les mots du dirigeant.
 4. La réponse simple, l'IA après le bénéfice.
-5. La prochaine étape humaine : « Parlons-en : écrivez-nous » (/fr/contact) et, pour les TPE et PME seulement, « Pour commencer : la Journée IA » (/fr/journee-ia). Jamais de réservation en ligne.
+5. La prochaine étape humaine : « Parlons-en : écrivez-nous » et, pour les TPE et PME seulement, « Pour commencer : la Journée IA ». Aucune adresse dans le texte : /fr/contact et /fr/journee-ia vont dans « liens ». Jamais de réservation en ligne.
 
 ## Limites
 

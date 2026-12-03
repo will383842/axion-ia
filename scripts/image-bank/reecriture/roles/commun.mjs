@@ -38,11 +38,53 @@ export const notesFiche = (page) => (estImageDeMarque(page) ? [NOTE_MARQUE] : []
 export const donnees = (valeur) =>
   `<donnees>\n${JSON.stringify(valeur, null, 1).replace(/</g, "\\u003c")}\n</donnees>`;
 
-export function extraireJson(texte) {
-  const debut = texte.indexOf("{");
-  const fin = texte.lastIndexOf("}");
-  if (debut < 0 || fin <= debut) throw new Error("Aucun objet JSON dans la réponse");
-  return JSON.parse(texte.slice(debut, fin + 1));
+/** Position de l'accolade qui ferme celle de `debut` (chaînes ignorées), sinon -1. */
+function finObjet(texte, debut) {
+  let profondeur = 0;
+  let dansChaine = false;
+  for (let i = debut; i < texte.length; i++) {
+    const c = texte[i];
+    if (dansChaine) {
+      if (c === "\\") i++;
+      else if (c === '"') dansChaine = false;
+    } else if (c === '"') dansChaine = true;
+    else if (c === "{") profondeur++;
+    else if (c === "}" && --profondeur === 0) return i;
+  }
+  return -1;
+}
+
+/**
+ * Les objets JSON équilibrés de premier niveau. Une réponse coupée (objet jamais
+ * fermé) arrête la lecture : on ne va pas chercher un morceau à l'intérieur.
+ */
+function objetsJson(texte) {
+  const objets = [];
+  let debut = texte.indexOf("{");
+  while (debut >= 0) {
+    const fin = finObjet(texte, debut);
+    if (fin < 0) break;
+    try {
+      objets.push(JSON.parse(texte.slice(debut, fin + 1)));
+    } catch {
+      // Des accolades dans la prose : pas un objet JSON.
+    }
+    debut = texte.indexOf("{", fin + 1);
+  }
+  return objets;
+}
+
+/** Le DERNIER objet de la réponse qui passe la validation. */
+export function extraireJson(texte, valider = (objet) => objet) {
+  let refus = new Error("Aucun objet JSON dans la réponse");
+  for (const objet of objetsJson(texte).reverse()) {
+    try {
+      return valider(objet);
+    } catch (erreur) {
+      refus = erreur;
+    }
+  }
+  throw refus;
 }
 
 /**
@@ -51,14 +93,18 @@ export function extraireJson(texte) {
  */
 export async function appelerJson(appel, requete, valider, compter = () => {}) {
   let derniere = null;
+  let brute = "";
   for (let essai = 0; essai < 2; essai++) {
     const { texte, coutUsd } = await appel(requete);
     compter(coutUsd);
     try {
-      return valider(extraireJson(texte));
+      return extraireJson(texte, valider);
     } catch (erreur) {
       derniere = erreur;
+      brute = String(texte);
     }
   }
-  throw new Error(`Réponse mal formée : ${derniere.message}`);
+  throw new Error(
+    `Réponse mal formée : ${derniere.message}\nRéponse brute : ${brute.slice(0, 2000)}`,
+  );
 }

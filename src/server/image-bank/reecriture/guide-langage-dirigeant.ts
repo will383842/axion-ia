@@ -106,7 +106,7 @@ export const STRUCTURE_DESCRIPTION: ReadonlyArray<string> = [
   "Ce que montre l'image, fidèlement.",
   "Le problème avec les mots du dirigeant.",
   "La réponse simple, l'IA après le bénéfice.",
-  "La prochaine étape humaine : « Parlons-en : écrivez-nous » (/fr/contact) et, pour les TPE et PME seulement, « Pour commencer : la Journée IA » (/fr/journee-ia). Jamais de réservation en ligne.",
+  "La prochaine étape humaine : « Parlons-en : écrivez-nous » et, pour les TPE et PME seulement, « Pour commencer : la Journée IA ». Aucune adresse dans le texte : /fr/contact et /fr/journee-ia vont dans « liens ». Jamais de réservation en ligne.",
 ];
 
 export const LIMITES: ReadonlyArray<string> = [

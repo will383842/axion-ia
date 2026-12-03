@@ -34,6 +34,7 @@ const REGLES_DE_FORME = [
   "Si un texte figure sur l'image, vous pouvez le citer s'il ne contient ni chiffre ni promesse ; sinon signalez-le sans le citer. Ne commentez pas ses slogans.",
   "Un symbole monétaire visible s'écrit « signe euro », jamais « € ».",
   "La licence des images, si vous la citez, s'écrit telle quelle : « CC BY 4.0 ».",
+  "Dans la FAQ, pas de question de licence, la page l'affiche.",
   "Un exemple de secteur s'annonce comme tel (« Prenons l'exemple d'un… ») : ne le présentez jamais comme montré par l'image. Secteur « aucun » : aucun exemple de secteur, angle.secteur vaut « aucun ».",
   `angle.processus parmi : ${[...PROCESSUS_IDS].join(", ")}.`,
   `angle.offre parmi : ${Object.keys(OFFRES).join(", ")}.`,
@@ -118,6 +119,7 @@ export function demandeRedaction({
       ? "Vous êtes l'arbitre : réécrivez vous-même les seuls champs fautifs. Le résultat repassera TOUS les contrôles."
       : "",
     "Décrivez seulement ce qui est visible. Ne reprenez jamais un chiffre ni une promesse lus dans l'image.",
+    "Ni adresse ni lien dans les textes : ils vont dans « liens ». L'attestation est liée à l'après-midi de la Journée IA seulement.",
     `Module : ${page.module}. Page service à mettre dans "liens" : ${service.join(" ou ") || "aucune imposée"}.`,
     ville ? `Lien de la ville à mettre dans "liens" : ${ville}.` : "Aucun lien de ville.",
     `Prochaine étape obligatoire dans "liens" : ${LIENS.contact} ou ${LIENS.journeeIa} ; le lien de l'offre choisie y figure aussi.`,
