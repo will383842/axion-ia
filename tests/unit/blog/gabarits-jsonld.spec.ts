@@ -22,6 +22,7 @@ const ctx = {
   locale: "fr",
   nom: "Titre",
   filAriane: [{ href: "/blog" }, { href: "/blog/a" }],
+  photoAffichee: "/p.jpg",
 };
 const article = {
   "@type": "BlogPosting",
@@ -54,6 +55,14 @@ describe("relierGraphe", () => {
       { "@type": "FAQPage", "@id": `${pageUrl}#faq`, about: { "@id": `${pageUrl}#article` } },
     ]);
     expect(parType(graphe, "BreadcrumbList")).toHaveLength(0);
+  });
+
+  it("ogImage différente de la photo affichée (ou photo de repli) : pas de primaryImageOfPage", () => {
+    const og = { ...article, image: { "@type": "ImageObject", url: "https://x.test/og.jpg" } };
+    for (const photoAffichee of ["/p.jpg", null]) {
+      const g = relierGraphe([og], { ...ctx, photoAffichee });
+      expect(parType(g, "WebPage")[0]).not.toHaveProperty("primaryImageOfPage");
+    }
   });
 
   it("article sans @id (fichier) : en reçoit un ; image texte : pas de photo principale", () => {

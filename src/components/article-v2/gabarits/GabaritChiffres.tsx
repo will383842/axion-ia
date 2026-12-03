@@ -276,6 +276,7 @@ export function MiseEnPageChiffres({ p, releve }: MiseEnPageChiffresProps) {
         locale: loc,
         nom: view.title,
         filAriane: p.filAriane,
+        photoAffichee: view.featuredImage,
       }).map((noeud, i) => (
         <JsonLd key={i} data={noeud as never} />
       ))}

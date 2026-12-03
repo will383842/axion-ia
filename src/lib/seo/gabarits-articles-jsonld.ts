@@ -19,9 +19,17 @@ export interface ContexteGraphe {
   readonly nom: string;
   /** Fil d'Ariane passé à `<Breadcrumbs>` : sa dernière entrée porte le `@id`. */
   readonly filAriane: ReadonlyArray<{ readonly href: string }>;
+  /** Photo de l'article réellement affichée (chemin ou URL) ; absente avec la photo de repli. */
+  readonly photoAffichee: string | null | undefined;
 }
 
 const origine = (url: string): string => /^https?:\/\/[^/]+/.exec(url)?.[0] ?? "";
+
+/** Même fichier, une fois les deux adresses rendues absolues sur l'origine de la page. */
+function memeImage(a: string, b: string, base: string): boolean {
+  const absolue = (u: string) => (u.startsWith("/") && !u.startsWith("//") ? `${base}${u}` : u);
+  return absolue(a) === absolue(b);
+}
 
 const type = (n: object): string => String((n as Noeud)["@type"] ?? "");
 
@@ -89,7 +97,8 @@ export function relierGraphe(
     return sortie;
   });
   const feuille = ctx.filAriane[ctx.filAriane.length - 1];
-  // Seule la photo de l'article (objet `ImageObject`) est visible : jamais la carte de partage.
+  // `primaryImageOfPage` seulement si l'image du nœud article est la photo affichée : sur une
+  // actualité elle peut être l'image de partage (`ogImage`), que la page ne montre pas.
   const image = (n["image"] as { url?: unknown } | undefined)?.url;
   const page: Noeud = {
     "@context": "https://schema.org",
@@ -106,7 +115,9 @@ export function relierGraphe(
           },
         }
       : {}),
-    ...(typeof image === "string"
+    ...(typeof image === "string" &&
+    ctx.photoAffichee &&
+    memeImage(image, ctx.photoAffichee, origine(ctx.pageUrl))
       ? { primaryImageOfPage: { "@type": "ImageObject", url: image } }
       : {}),
   };

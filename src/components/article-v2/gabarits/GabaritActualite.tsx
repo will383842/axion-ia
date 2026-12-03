@@ -230,6 +230,7 @@ export function GabaritActualite(p: ArticleActualiteProps) {
         locale: p.locale,
         nom: p.titreComplet,
         filAriane: p.filAriane,
+        photoAffichee: p.photo.src,
       }).map((noeud, i) => (
         <JsonLd key={i} data={noeud as never} />
       ))}
