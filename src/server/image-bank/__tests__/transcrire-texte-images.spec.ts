@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const {
   motifRefuse,
   lireTranscriptions,
-} = require("../../../scripts/image-bank/transcrire-texte-images.cjs");
+} = require("../../../../scripts/image-bank/transcrire-texte-images.cjs");
 
 describe("transcriptions.json", () => {
   const liste: Array<{ slug: string; texte: string }> = lireTranscriptions();
