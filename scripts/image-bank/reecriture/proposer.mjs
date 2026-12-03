@@ -52,6 +52,10 @@ export function retrograder(etats) {
       champ: m.champ,
       raison: `${m.message} : ${m.proche}`,
     }));
+    etat.historique = [
+      ...(etat.historique ?? []),
+      { tour: "ensemble", retours: [...etat.retours] },
+    ];
     retrogradees.push(etat);
   }
   return retrogradees;

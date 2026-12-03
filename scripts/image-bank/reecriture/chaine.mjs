@@ -1,4 +1,5 @@
-// G9-11, plan §4 : la chaîne d'UNE fiche. Au plus 3 tours de rédaction, puis
+// G9-11, plan §4 : la chaîne d'UNE fiche. Au plus 3 tours de rédaction (à partir du
+// 2e, seuls les champs cités sont réécrits), puis
 // l'arbitre Opus une seule fois ; encore un échec = fiche refusée (textes actuels
 // gardés). L'état est écrit après chaque tour : une reprise ne repaie rien.
 
@@ -10,6 +11,7 @@ import { MODELE_OPUS, MODELE_SONNET } from "./client-api.mjs";
 import { chevrons } from "./controler.mjs";
 import { controler } from "./roles/controleurs.mjs";
 import { aRelire, relire } from "./roles/pilote.mjs";
+import { CHAMPS_FICHE, extraitPresent, racineChamp } from "./roles/preuve.mjs";
 import { rediger } from "./roles/redacteur.mjs";
 
 export const TOURS_MAX = 3;
@@ -29,6 +31,7 @@ export const etatNeuf = (page) => ({
   cout_usd: 0,
   rates: [],
   retours: [],
+  historique: [],
   fiche: null,
 });
 
@@ -50,12 +53,42 @@ export function controlesGratuits(fiche, page, acceptees) {
 const retourScript = (m) => ({
   critere: m.critere,
   champ: m.champ,
+  ...(m.extrait ? { extrait: m.extrait } : {}),
   raison: m.proche
     ? `${m.message} : trop proche de ${m.proche} (score ${m.score.toFixed(2)}) ; changez d'angle, de situation et de secteur d'exemple`
     : `${m.message}${m.extrait ? ` : « ${m.extrait} »` : ""}`,
 });
 
 const numeros = (retours) => [...new Set(retours.map((r) => r.critere))].sort((a, b) => a - b);
+
+/**
+ * Les champs à rouvrir. `null` : la fiche entière (un retour prouvé ne désigne pas de
+ * champ). Un retour sans preuve est écarté, sauf pour l'arbitre qui peut toucher au
+ * champ nommé.
+ */
+export function champsFautifs(retours, fiche, arbitre = false) {
+  const champs = new Set();
+  for (const r of retours) {
+    if (r.non_prouve) {
+      if (arbitre && racineChamp(r.champ)) champs.add(racineChamp(r.champ));
+      continue;
+    }
+    // La Journée IA proposée à une ETI se corrige dans l'angle, les liens et les textes.
+    if (/à une ETI/.test(r.raison)) return null;
+    const cites = r.champs ?? String(r.champ ?? "").split("/");
+    const racines = cites.map(racineChamp);
+    if (racines.length === 0 || racines.includes(null)) return null;
+    for (const champ of racines) champs.add(champ);
+    // Un lien refusé peut être écrit dans un texte ; une offre changée change les liens.
+    if (racines.includes("liens") && r.extrait) {
+      for (const champ of CHAMPS_FICHE) {
+        if (extraitPresent(fiche, champ, r.extrait)) champs.add(champ);
+      }
+    }
+    if (racines.includes("angle")) champs.add("liens");
+  }
+  return [...champs];
+}
 
 /** Scripts, puis les trois agents, puis le pilote. Renvoie la liste des ratés. */
 async function evaluer({ appel, fiche, page, image, acceptees, compter }) {
@@ -72,7 +105,13 @@ async function evaluer({ appel, fiche, page, image, acceptees, compter }) {
   if (aRelire(page, fiche)) {
     const relecture = await relire({ appel, fiche, page, image, compter });
     if (!relecture.validee) {
-      return [{ critere: 23, raison: `pilote : ${relecture.raisons.join(" ; ") || "refus"}` }];
+      return [
+        {
+          critere: 23,
+          ...(relecture.champs.length ? { champs: relecture.champs } : {}),
+          raison: `pilote : ${relecture.raisons.join(" ; ") || "refus"}`,
+        },
+      ];
     }
   }
   return [];
@@ -95,8 +134,9 @@ export async function traiterFiche({
   const compter = (cout) => {
     etat.cout_usd += cout;
   };
-  while (etat.tours < TOURS_MAX || !etat.arbitre) {
-    const arbitrage = etat.tours >= TOURS_MAX;
+  etat.historique ??= [];
+  while (!etat.arbitre) {
+    const arbitrage = Boolean(etat.vers_arbitre) || etat.tours >= TOURS_MAX;
     // Une rédaction déjà payée mais pas encore contrôlée est reprise telle quelle.
     let fiche = etat.a_evaluer ? etat.fiche : null;
     if (!fiche) {
@@ -110,6 +150,12 @@ export async function traiterFiche({
         anglesPris,
         retours: etat.retours,
         precedente: etat.fiche,
+        champs:
+          etat.fiche && etat.retours.length
+            ? champsFautifs(etat.retours, etat.fiche, arbitrage)
+            : null,
+        historique: etat.historique.slice(0, -1),
+        arbitre: arbitrage,
       });
       etat.fiche = fiche;
       etat.a_evaluer = true;
@@ -124,6 +170,9 @@ export async function traiterFiche({
     if (arbitrage) etat.arbitre = true;
     else etat.tours++;
     delete etat.a_evaluer;
+    etat.historique.push({ tour: arbitrage ? "arbitre" : etat.tours, retours: [...retours] });
+    // Un avis resté sans preuve : ni « ok », ni correction à l'aveugle, l'arbitre tranche.
+    if (retours.some((r) => r.non_prouve)) etat.vers_arbitre = true;
     etat.retours = retours;
     etat.rates = numeros(retours);
     if (retours.length === 0) {

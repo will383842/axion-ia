@@ -94,6 +94,12 @@ const CHAMPS_TITRE = new Set(["title", "metaTitle", "ogTitle", "embedTitle"]);
 /** Les seuls chiffres qu'un texte peut porter : un fait de l'offre et un nom officiel. */
 const CHIFFRES_AUTORISES = /\b2 à 250 salariés\b|\b1[\s-]to[\s-]1\b/gi;
 
+/** La licence des images, et seulement cette chaîne exacte (casse et version comprises). */
+const LICENCE_EXACTE = /(?<![\p{L}\p{N}])CC BY 4\.0(?![\p{L}\p{N}]|[.,]\p{N})/gu;
+
+const MESSAGE_SIGNE_EURO =
+  "symbole « € » interdit : pour un signe visible dans l'image, écrivez « signe euro »";
+
 const LIEN_DANS_TEXTE =
   /https?:\/\/[^\s)»]+|(?<![\p{L}\p{N}])\/(?:fr|en|appel)(?![\p{L}])[^\s),;»]*/gu;
 
@@ -305,11 +311,16 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
       continue;
     }
     liensDesTextes.push(...(brut.match(LIEN_DANS_TEXTE) ?? []));
-    const texte = normaliser(brut).replace(LIEN_DANS_TEXTE, " ").replace(CHIFFRES_AUTORISES, " ");
+    const texte = normaliser(brut)
+      .replace(LIEN_DANS_TEXTE, " ")
+      .replace(CHIFFRES_AUTORISES, " ")
+      .replace(LICENCE_EXACTE, " ");
 
     for (const regle of REGLES) {
       const trouve = regle.regex.exec(texte);
-      if (trouve) refuser(regle.critere, champ, regle.message, trouve[0]);
+      if (!trouve) continue;
+      const message = trouve[0] === "€" ? MESSAGE_SIGNE_EURO : regle.message;
+      refuser(regle.critere, champ, message, trouve[0]);
     }
     if (!estFicheGrenoble(image) && /grenobl/i.test(texte)) {
       refuser(5, champ, "Grenoble hors de sa fiche", "Grenoble");
