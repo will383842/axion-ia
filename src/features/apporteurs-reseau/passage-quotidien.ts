@@ -64,6 +64,7 @@ import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
 import { passerFileAttente } from "./file-attente";
+import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { passerPrisesEnCharge } from "./prise-en-charge-societe";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
@@ -112,6 +113,7 @@ import { PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { idsPriseDeContactRebondie } from "./rebonds";
 import { verifierIntegriteContrats } from "./passage-integrite-contrats";
 import { urlDossier } from "./jeton";
+import { rattraperPagesEquipeApporteurs } from "./page-equipe-retrait";
 import { executerResiliationsEchues, renvoyerEmailsEffetManques } from "./resiliation";
 import { alerteSurveillance } from "./surveillance-passages";
 import { signalerErreurReseau } from "./signaler";
@@ -143,6 +145,7 @@ import {
   PROLONGATION_MOIS,
   type ActiviteCommission,
 } from "./regles";
+import { nomErreurNeutre } from "./nom-erreur-neutre";
 
 /** Renouvellement de l'attestation de vigilance : tant de jours avant son échéance. */
 export const RENOUVELLEMENT_VIGILANCE_JOURS = 15;
@@ -369,6 +372,7 @@ type NomEtape =
   | "controle-registre"
   | "registre-presentations"
   | "emails-effet-resiliation"
+  | "pages-equipe-fin-contrat"
   | "a-verifier-en-retard";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
@@ -421,6 +425,12 @@ async function passer(
     ["resiliations-echues", async () => void (await executerResiliationsEchues(maintenant))],
     // pt 9 : l'e-mail de prise d'effet qui n'est pas parti est renvoyé (idempotent, clé de journal).
     ["emails-effet-resiliation", async () => void (await renvoyerEmailsEffetManques(maintenant))],
+    // Lot 39, PR 5 : rattrapage idempotent des pages « Équipe » (apporteur résilié ou retiré du réseau, laissée par un
+    // ancien worker) + alerte à Will (rien n'est supprimé) quand l'échéance de 30 jours est passée.
+    [
+      "pages-equipe-fin-contrat",
+      async () => void (await rattraperPagesEquipeApporteurs(maintenant)),
+    ],
     // pt 10 : contrat signé par l'apporteur, pas contresigné depuis plus de 2 jours ouvrés.
     ["a-verifier-en-retard", async () => void (await alerterAVerifierEnRetard(maintenant))],
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas
@@ -496,7 +506,7 @@ async function passer(
       await etape();
     } catch (err) {
       bilan.erreurs += 1;
-      console.error(`[reseau-apporteurs] étape « ${nom} » en échec :`, err);
+      console.error(`[reseau-apporteurs] étape « ${nom} » en échec :`, nomErreurNeutre(err));
       signalerErreurReseau(`passage quotidien : ${nom}`, err);
       // pt 5 : le job finit « vert » quoi qu'il arrive ; l'étape en erreur prévient donc
       // Williams, une fois par jour et par étape (jamais l'apporteur). Fail-soft.
@@ -1691,10 +1701,25 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
       // entre la saisie et le terme (la couverture de `presentationPourEtablissement` l'a déjà vérifié).
       const rattrapable =
         p.statut === "terminee" && p.confirmeeAt === null && !!p.reservation?.echueAt;
+      const issue = { societePremiere: false };
       const validee =
         dejaValidee ||
         ((p.statut === "reservee" || rattrapable) &&
-          (await validerParCommande(p.id, d.acceptedAt!, maintenant)));
+          (await validerParCommande(p.id, d.acceptedAt!, maintenant, issue)));
+      if (issue.societePremiere) {
+        // La Société était là avant : rien n'est validé, rien n'est annoncé à l'apporteur, et
+        // surtout aucune « commission due ». Williams répond « Pas disponible ».
+        await alerteInterne({
+          jobId: `apporteur-commande-societe-premiere-${d.id}`,
+          code: "apporteur_commande_societe_premiere",
+          titre: `Société première, répondre « Pas disponible » : ${p.denomination}`,
+          message: `${p.denomination} a signé une commande le ${dateEnClair(d.acceptedAt!)}, mais la déclaration de l'apporteur a été reçue pendant une prise en charge de la Société (art. 3.5). Société première : aucune validation n'est enregistrée et l'apporteur n'est pas prévenu. Répondre « Pas disponible » à la déclaration en console.`,
+          cibleType: "PresentationEntreprise",
+          cibleId: p.id,
+          maintenant,
+        });
+        continue;
+      }
       if (validee && !dejaValidee) {
         bilan.validationsParCommande += 1;
         p.statut = "confirmee";
@@ -1765,6 +1790,7 @@ async function validerParCommande(
   presentationId: string,
   signeeAt: Date,
   maintenant: Date,
+  issue: { societePremiere: boolean } = { societePremiere: false },
 ): Promise<boolean> {
   let conflit = false;
   try {
@@ -1778,9 +1804,30 @@ async function validerParCommande(
       if (ligne.echueAt && !(signeeAt.getTime() <= ligne.reserveeJusquAt.getTime())) return false;
       const p = await tx.presentationEntreprise.findUnique({
         where: { id: presentationId },
-        select: { id: true, siren: true, apporteurId: true, statut: true, confirmeeAt: true },
+        select: {
+          id: true,
+          siren: true,
+          apporteurId: true,
+          statut: true,
+          confirmeeAt: true,
+          recueAt: true,
+        },
       });
       if (!p || p.confirmeeAt) return false;
+      // Art. 3.5 : même contrôle que `validation-rendez-vous.ts`. Une déclaration reçue pendant une
+      // prise en charge de la Société est postérieure : elle ne se valide jamais contre elle, pas
+      // non plus par un devis signé. Évalué à la date de réception, avant toute écriture.
+      const perim = (await lireEtablissements([p.id], tx)).get(p.id)!;
+      if (
+        await priseEnChargeSocieteOccupe(
+          { siren: p.siren, siret: perim.siret, entreprise: perim.entreprise },
+          p.recueAt,
+          tx as unknown as DbSociete,
+        )
+      ) {
+        issue.societePremiere = true;
+        return false;
+      }
       const rattrapage = p.statut === "terminee";
       if (rattrapage && !ligne.echueAt) return false; // terminée par résiliation : rien à rattraper
       if (p.statut !== "reservee" && !rattrapage) return false;

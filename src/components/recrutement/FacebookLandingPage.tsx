@@ -6,6 +6,10 @@
 // décidé : le formulaire court est dans le héros (quatre champs), le dossier complet vient après,
 // par l'e-mail. L'échange de 15 minutes part sur invitation (décision Will 2026-09-19).
 //
+// Fiche L5 (décision de Will du 29/11) : le formulaire court est SUPPRIMÉ. Le parcours est :
+// cette page → bouton « Réserver un rendez-vous en visio » (`/appel/apporteur`) → Will décide
+// seul après la visio → contrat. Les anciennes candidatures restent en base.
+//
 // 🔴 `noindex` : page de réception d'une campagne. L'indexer cannibaliserait la page principale.
 //
 // 🔴 GATE QUALIOPI — cette page n'affirme AUCUNE certification (décision du 09/11). Le drapeau est
@@ -25,15 +29,14 @@ import { routing, type Locale } from "@/i18n/routing";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { LandingViewTracker } from "@/components/lp/LandingViewTracker";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
-import { HERO, TUNNEL_FACEBOOK_META } from "@/content/recrutement/tunnel-facebook";
-import { TUNNEL_FACEBOOK_PATH } from "@/lib/commercial-application/lead-apporteur";
+import { TUNNEL_FACEBOOK_META } from "@/content/recrutement/tunnel-facebook";
 import { TunnelFacebookShell } from "./TunnelFacebookShell";
-import { LeadApporteurForm } from "./LeadApporteurForm";
 import { ShellLanding } from "./landings/ShellLanding";
 import { SectionsPub } from "./landings/SectionsPub";
 import { chiffresApporteurs } from "./landings/chiffres";
 
-const ANCRE_FORMULAIRE = `${TUNNEL_FACEBOOK_PATH}#contact`;
+/** Réservation de l'échange en visio (la même page que `/devenir-commercial-ia`). */
+const RESERVATION = "/appel/apporteur?depuis=landing-mobile";
 
 /**
  * Identifiant de cette page dans la mesure du tunnel (`landing`). Cette page est le TÉMOIN du test
@@ -65,12 +68,12 @@ export async function FacebookLandingPage({ params }: Props) {
   return (
     <TunnelFacebookShell sousTitre="Apporteurs d'affaires">
       <ShellLanding landing={LANDING_MESURE} variante="pub">
-        <SectionsPub p={chiffresApporteurs()} formulaire={<LeadApporteurForm />} />
+        <SectionsPub p={chiffresApporteurs()} />
       </ShellLanding>
 
       <StickyMobileCta
-        href={ANCRE_FORMULAIRE}
-        label={`${HERO.cta} →`}
+        href={RESERVATION}
+        label="Réserver un rendez-vous en visio"
         track="facebook-sticky-cta"
         suivi={{ landing: LANDING_MESURE }}
         couleur="terracotta"

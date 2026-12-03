@@ -15,6 +15,7 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import { envoyerLot, type ModeLot } from "./envoi";
 import { periodeValide } from "./periode";
+import { erreurNeutre } from "../nom-erreur-neutre";
 
 export type EtatActionEnvoi =
   { etat: "initial" } | { etat: "ok"; message: string } | { etat: "erreur"; message: string };
@@ -50,13 +51,12 @@ async function agir(fd: FormData, mode: ModeLot): Promise<EtatActionEnvoi> {
       ? { etat: r.nbEchecs + r.nbBloques > 0 ? "erreur" : "ok", message: r.message }
       : { etat: "erreur", message: r.message };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: `apporteurs-releve-envoi-${mode}` } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: `apporteurs-releve-envoi-${mode}` },
+    });
     return {
       etat: "erreur",
-      message:
-        err instanceof Error && /période/i.test(err.message)
-          ? err.message
-          : "Envoi impossible. Réessayez.",
+      message: "Envoi impossible. Réessayez.",
     };
   }
 }

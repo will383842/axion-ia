@@ -139,7 +139,7 @@ export const FICHE_DIJON: FicheLocale = {
   },
   faqLocale: [
     {
-      q: "L’agroalimentaire pèse-t-il à Dijon ?",
+      q: "Quelle place tient l’agroalimentaire dans l’économie dijonnaise ?",
       a: "Les chiffres de l’Urssaf montrent 96 établissements agroalimentaires pour 825 salariés, sur un total de 4 949 établissements. C’est une présence nette sans être majoritaire : les services scientifiques et techniques restent devant. Vitagora, cluster de la filière, sert de repère local. Pour une conserverie comme pour un cabinet d’avocats, la journée s’appuie sur vos propres documents.",
     },
     {

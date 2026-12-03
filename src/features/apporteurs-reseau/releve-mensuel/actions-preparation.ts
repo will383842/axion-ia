@@ -15,6 +15,7 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import { periodeValide } from "./periode";
 import { ecarterReleve, preparerTranche, recalculerReleve, retablirReleve } from "./preparation";
+import { erreurNeutre } from "../nom-erreur-neutre";
 
 export type EtatActionReleve =
   { etat: "initial" } | { etat: "ok"; message: string } | { etat: "erreur"; message: string };
@@ -65,13 +66,12 @@ export async function preparerRelevesAction(
           : `${r.crees} relevé(s) préparé(s). Tous les apporteurs attendus ont un relevé.`,
     };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-releve-preparer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-releve-preparer" },
+    });
     return {
       etat: "erreur",
-      message:
-        err instanceof Error && /période/i.test(err.message)
-          ? err.message
-          : "Préparation impossible. Réessayez.",
+      message: "Préparation impossible. Réessayez.",
     };
   }
 }
@@ -96,7 +96,9 @@ export async function recalculerReleveAction(
       message: r === "introuvable" ? "Relevé inconnu." : "Ce relevé n'est plus modifiable.",
     };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-releve-recalculer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-releve-recalculer" },
+    });
     return { etat: "erreur", message: "Recalcul impossible. Réessayez." };
   }
 }
@@ -121,7 +123,9 @@ export async function ecarterReleveAction(
         r === "motif_requis" ? "Le motif est obligatoire." : "Ce relevé ne peut plus être écarté.",
     };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-releve-ecarter" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-releve-ecarter" },
+    });
     return { etat: "erreur", message: "Écart impossible. Réessayez." };
   }
 }
@@ -143,7 +147,9 @@ export async function retablirReleveAction(
       ? { etat: "ok", message: "Rétabli." }
       : { etat: "erreur", message: "Ce relevé n'est pas écarté." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-releve-retablir" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-releve-retablir" },
+    });
     return { etat: "erreur", message: "Rétablissement impossible. Réessayez." };
   }
 }

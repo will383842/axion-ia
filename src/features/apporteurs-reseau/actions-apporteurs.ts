@@ -21,6 +21,8 @@ import { prisma } from "@/lib/prisma";
 import {
   apercuDecision,
   appliquerDecision,
+  apercuDemandePieces,
+  envoyerDemandePieces,
   etatDuDossier,
   envoyerLien,
   jugerPiece,
@@ -30,11 +32,15 @@ import {
   type Decision,
 } from "./verification";
 import { libererSiPiecesValides } from "./commissions";
+import { deposerPiece } from "./donnees";
+import { MESSAGES_DEPOT, TAILLE_MAX_PIECE_MOBILE } from "@/server/pieces/depot-controle";
+import { ajouterMois, VIGILANCE_VALIDITE_MOIS } from "./regles";
 import { apercu, type ApercuRendu } from "./apercu-envoi";
-import { peutEngager } from "@/server/auth/habilitations";
+import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 
 import { refusRattachement, type IdentiteParrainage } from "./parrainage";
 import { chiffresTelephone } from "./telephone";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 export type Retour = { ok: true; message: string } | { ok: false; message: string };
 export type RetourApercu =
@@ -44,6 +50,8 @@ export type RetourApercu =
       dejaEnvoyeLe?: string | null;
       /** Contresignature : le nom ne correspond pas au registre, case à cocher exigée (10/10). */
       alerteNom?: string;
+      /** Contresignature : registre muet et Kbis conforme, case « vérifié sur le Kbis » exigée. */
+      kbisACocher?: string;
     }
   | { ok: false; message: string };
 
@@ -65,6 +73,137 @@ function rafraichir(apporteurId?: string): void {
   if (apporteurId) revalidatePath(`/[locale]/[adminPrefix]/apporteurs/${apporteurId}`, "page");
 }
 
+const TYPES_DEPOT_ADMIN = [
+  "identite",
+  "rib",
+  "rc_pro",
+  "vigilance",
+  "immatriculation",
+  "autre",
+  "photo",
+];
+
+function texteChamp(fd: FormData, nom: string, max: number): string {
+  const v = fd.get(nom);
+  return typeof v === "string"
+    ? v
+        .replace(/[\u0000-\u001f\u007f]/g, " ")
+        .trim()
+        .slice(0, max)
+    : "";
+}
+
+/**
+ * Dépôt ou remplacement d'une pièce par un administrateur (chantier 39, B3). Droits vérifiés ICI,
+ * côté serveur, avant toute lecture ; la fiche est relue par son identifiant ; la pièce remplacée
+ * (« autre ») doit appartenir à CETTE fiche (pas d'accès direct à l'objet d'un autre dossier).
+ * Le RIB déposé est une pièce seule : l'IBAN de paiement ne change que par le circuit « changement
+ * de compte ». Journal : type, identifiant de pièce, remplacement — jamais le nom du fichier, le
+ * libellé ni le contenu ; vers Sentry, le seul nom de l'erreur.
+ */
+export async function deposerPieceAdminAction(fd: FormData): Promise<Retour> {
+  const refus = await exigerAdmin();
+  if (refus) return { ok: false, message: refus };
+  const session = await auth();
+  const adminId = session?.user?.id ?? "";
+  if (!UUID.test(adminId)) return { ok: false, message: "Session expirée : reconnectez-vous." };
+  const apporteurId = String(fd.get("id") ?? "").toLowerCase();
+  const type = texteChamp(fd, "type", 30);
+  if (!UUID.test(apporteurId)) return { ok: false, message: "Dossier inconnu." };
+  if (!TYPES_DEPOT_ADMIN.includes(type)) return { ok: false, message: "Type de pièce inconnu." };
+  // La photo suit le droit de VOIR les données personnelles de la fiche (celui de la page), pas
+  // seulement celui d'engager : on ne dépose pas ce qu'on n'a pas le droit de voir.
+  if (
+    type === "photo" &&
+    !peutOuvrirDossierApporteur((session?.user as { role?: string } | undefined)?.role)
+  )
+    return { ok: false, message: "Réservé aux administrateurs." };
+  const fiche = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { id: true },
+  });
+  if (!fiche) return { ok: false, message: "Dossier inconnu." };
+
+  const libelle = type === "autre" ? texteChamp(fd, "libelle", 120) : "";
+  if (type === "autre" && libelle.length < 2)
+    return { ok: false, message: "Indiquez ce que contient cette pièce (2 à 120 caractères)." };
+  const remplaceId = texteChamp(fd, "remplaceId", 36).toLowerCase();
+  if (remplaceId && (type !== "autre" || !UUID.test(remplaceId)))
+    return { ok: false, message: "Pièce à remplacer inconnue." };
+
+  if (type === "rib") {
+    const enCours = await prisma.apporteurChangementIban.count({
+      where: { apporteurId, statut: { in: ["a_confirmer", "confirmee"] } },
+    });
+    if (enCours > 0)
+      return {
+        ok: false,
+        message:
+          "Un changement de compte est en cours : terminez-le avant de déposer un nouveau RIB.",
+      };
+  }
+
+  let expireAt: Date | null = null;
+  if (type === "vigilance") {
+    const v = texteChamp(fd, "dateDelivrance", 10);
+    const delivree = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T00:00:00.000Z`) : null;
+    if (!delivree || Number.isNaN(delivree.getTime()) || delivree.getTime() > Date.now())
+      return { ok: false, message: "Indiquez la date de délivrance de l'attestation." };
+    expireAt = ajouterMois(delivree, VIGILANCE_VALIDITE_MOIS);
+    if (expireAt.getTime() <= Date.now())
+      return { ok: false, message: "Cette attestation a plus de 6 mois." };
+  }
+
+  const fichier = fd.get("fichier");
+  if (!(fichier instanceof File) || fichier.size === 0)
+    return { ok: false, message: "Choisissez un fichier." };
+  if (fichier.size > TAILLE_MAX_PIECE_MOBILE)
+    return { ok: false, message: MESSAGES_DEPOT.tailleMobile };
+
+  try {
+    const octets = new Uint8Array(await fichier.arrayBuffer());
+    const r = await deposerPiece(
+      apporteurId,
+      type as Parameters<typeof deposerPiece>[1],
+      fichier.name || "piece",
+      octets,
+      expireAt,
+      { adminId, libelle: libelle || null, remplaceId: remplaceId || null },
+    );
+    if (!r.ok) return r;
+    // Le dépôt est déjà enregistré : une panne du journal ne doit pas l'annoncer en échec.
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: adminId,
+          action: "apporteur_reseau.piece_deposee_admin",
+          targetType: "apporteur_reseau",
+          targetId: apporteurId,
+          changes: {
+            type,
+            pieceId: r.pieceId ?? null,
+            remplace: (r.remplacees ?? 0) > 0,
+          },
+        },
+      });
+    } catch (err) {
+      Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+        tags: { action: "apporteurs-piece-admin", step: "journal" },
+      });
+    }
+    rafraichir(apporteurId);
+    return {
+      ok: true,
+      message: type === "photo" ? "Photo enregistrée." : "Pièce enregistrée : à vérifier.",
+    };
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-piece-admin", step: "depot" },
+    });
+    return { ok: false, message: "La pièce n'a pas pu être enregistrée. Réessayez." };
+  }
+}
+
 export async function jugerPieceAction(input: {
   apporteurId: string;
   pieceId: string;
@@ -77,9 +216,11 @@ export async function jugerPieceAction(input: {
     return { ok: false, message: "Pièce inconnue." };
   const piece = await prisma.pieceApporteur.findFirst({
     where: { id: input.pieceId, apporteurId: input.apporteurId },
-    select: { id: true },
+    select: { id: true, type: true },
   });
   if (!piece) return { ok: false, message: "Pièce inconnue." };
+  // La photo ne se juge jamais et ne se redemande jamais à l'apporteur.
+  if (piece.type === "photo") return { ok: false, message: "Une photo ne se vérifie pas." };
   const r = await jugerPiece(input.pieceId, input.verdict, input.motif);
   if (!r.ok) return r;
   // Pièces de vigilance conformes : les commissions en attente sont libérées TOUT DE SUITE,
@@ -88,14 +229,79 @@ export async function jugerPieceAction(input: {
     try {
       await libererSiPiecesValides(input.apporteurId);
     } catch (err) {
-      Sentry.captureException(err, { tags: { action: "apporteurs-piece", step: "liberation" } });
+      Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+        tags: { action: "apporteurs-piece", step: "liberation" },
+      });
     }
   }
   rafraichir(input.apporteurId);
   return {
     ok: true,
-    message: input.verdict === "conforme" ? "Pièce conforme." : "Pièce à retransmettre.",
+    message:
+      input.verdict === "conforme"
+        ? "Pièce conforme."
+        : "Pièce à retransmettre. Rien n'est encore parti : envoyez la demande ci-dessous.",
   };
+}
+
+/** Aperçu de l'e-mail UNIQUE « pièces à renvoyer » (pièces à retransmettre + Kbis éventuel). */
+export async function apercuDemandePiecesAction(input: {
+  apporteurId: string;
+  /** Mot personnel de la console (facultatif). */
+  note?: string | null;
+  /** Texte principal réécrit (facultatif). Jamais journalisé. */
+  texte?: string | null;
+}): Promise<RetourApercu> {
+  const refus = await exigerAdmin();
+  if (refus) return { ok: false, message: refus };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  const texte = validerTexteLibre(input.texte);
+  if (!texte.ok) return texte;
+  try {
+    return await apercuDemandePieces(
+      input.apporteurId,
+      (input.note ?? "").slice(0, 2000),
+      texte.texte,
+    );
+  } catch (err) {
+    // Ni message ni pile : une erreur de lecture peut citer une personne ou un jeton.
+    Sentry.captureMessage("apporteurs-pieces: " + (err instanceof Error ? err.name : "Error"), {
+      tags: { action: "apporteurs-pieces", step: "apercu" },
+    });
+    return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
+  }
+}
+
+/** Envoi au clic « Envoyer », après l'aperçu. Jamais d'envoi sans cette action. */
+export async function envoyerDemandePiecesAction(input: {
+  apporteurId: string;
+  confirmerRenvoi?: boolean;
+  /** Mot personnel de la console (facultatif), le même que dans l'aperçu. */
+  note?: string | null;
+  /** Texte principal réécrit : exactement celui de l'aperçu. */
+  texte?: string | null;
+}): Promise<Retour> {
+  const refus = await exigerAdmin();
+  if (refus) return { ok: false, message: refus };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  const texte = validerTexteLibre(input.texte);
+  if (!texte.ok) return texte;
+  try {
+    const r = await envoyerDemandePieces(
+      input.apporteurId,
+      input.confirmerRenvoi === true,
+      (input.note ?? "").slice(0, 2000),
+      texte.texte,
+    );
+    rafraichir(input.apporteurId);
+    return r;
+  } catch (err) {
+    // Ni message ni pile : une erreur de lecture peut citer une personne ou un jeton.
+    Sentry.captureMessage("apporteurs-pieces: " + (err instanceof Error ? err.name : "Error"), {
+      tags: { action: "apporteurs-pieces", step: "envoi" },
+    });
+    return { ok: false, message: "La demande n'a pas pu être envoyée." };
+  }
 }
 
 export async function apercuDecisionAction(input: {
@@ -119,7 +325,9 @@ export async function apercuDecisionAction(input: {
       texte.texte,
     );
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-decision", step: "apercu" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-decision", step: "apercu" },
+    });
     return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
   }
 }
@@ -132,6 +340,8 @@ export async function appliquerDecisionAction(input: {
   texte?: string | null;
   /** Case « J'ai vérifié : cette personne a bien le droit d'engager cette entreprise » (10/10). */
   nomVerifie?: boolean;
+  /** Case « J'ai vérifié sur le Kbis… » (registre muet) ; revérifiée côté serveur (lot 39). */
+  kbisVerifie?: boolean;
 }): Promise<Retour> {
   const refus = await exigerAdmin();
   if (refus) return { ok: false, message: refus };
@@ -146,12 +356,18 @@ export async function appliquerDecisionAction(input: {
       input.decision,
       (input.note ?? "").slice(0, 2000),
       texte.texte,
-      { nomVerifie: input.nomVerifie === true, acteurId: session?.user?.id ?? null },
+      {
+        nomVerifie: input.nomVerifie === true,
+        kbisVerifie: input.kbisVerifie === true,
+        acteurId: session?.user?.id ?? null,
+      },
     );
     rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-decision", step: "appliquer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-decision", step: "appliquer" },
+    });
     return { ok: false, message: "La décision n'a pas pu être enregistrée." };
   }
 }
@@ -204,7 +420,7 @@ export async function renvoyerContratSigneAction(input: { apporteurId: string })
     rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-decision", step: "renvoi-contrat" },
     });
     return { ok: false, message: "Le renvoi n'a pas pu être préparé." };
@@ -239,7 +455,9 @@ export async function lienArchiveAction(input: { apporteurId: string }): Promise
     if (!url) return { ok: false, message: "Impossible de fabriquer le lien (secret absent)." };
     return { ok: true, message: url };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-decision", step: "lien-archive" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-decision", step: "lien-archive" },
+    });
     return { ok: false, message: "Le lien n'a pas pu être préparé." };
   }
 }
@@ -257,7 +475,7 @@ export async function revoquerEtRenvoyerLienAction(input: {
     rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-decision", step: "revoquer-lien" },
     });
     return { ok: false, message: "Le lien n'a pas pu être révoqué." };

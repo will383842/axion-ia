@@ -24,6 +24,8 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { estTableAbsente, lienZoho } from "@/lib/commercial-application/reponse-entrante";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { GABARITS_INTERNES } from "@/features/dossier-client/gabarits-internes";
 import type { EmailLogStatus } from "../../../prisma/generated/client";
 
@@ -49,6 +51,12 @@ export interface EmailDeLaFiche {
   /** Entité visée à l'envoi : ce à quoi la ligne est rattachée dans la console. */
   entityType?: string | null;
   entityId?: string | null;
+  /** jobId d'idempotence de l'envoi : le préfixe dit si l'e-mail est parti tout seul. */
+  jobId?: string | null;
+  /** `site` (journal EmailLog, défaut) ou `zoho-manuel` (écrit à la main dans Zoho). */
+  origine?: "site" | "zoho-manuel";
+  /** Lien « Ouvrir dans Zoho » (lignes `zoho-manuel` seulement). */
+  lienZoho?: string | null;
 }
 
 /**
@@ -104,11 +112,86 @@ export function peutVoirEmailsDesFiches(role: string | null | undefined): boolea
 export async function lireEmailsAdressesA(
   adresses: readonly string[],
   limite: number = LIMITE_EMAILS_FICHE,
-  options: { inclureCandidatures?: boolean } = {},
+  options: { inclureCandidatures?: boolean; inclureEnvoisZoho?: boolean } = {},
 ): Promise<{ emails: EmailDeLaFiche[]; tronque: boolean }> {
   const liste = normaliserAdresses(adresses);
   if (liste.length === 0) return { emails: [], tronque: false };
-  const inclureCandidatures = options.inclureCandidatures === true;
+  // 2026-12 : les e-mails écrits à la main dans Zoho s'ajoutent au journal (défaut : oui). Chaque
+  // appelant est derrière `peutVoirEmailsDesFiches`.
+  const [journal, zoho] = await Promise.all([
+    lireJournal(liste, limite, options.inclureCandidatures === true),
+    options.inclureEnvoisZoho === false
+      ? Promise.resolve({ emails: [] as EmailDeLaFiche[], tronque: false })
+      : lireEnvoisZohoAdressesA(liste, limite).catch((e: unknown) => {
+          // Source ADDITIVE : sa panne ne doit pas cacher les lignes du journal. Nom d'erreur
+          // seulement (le message d'une erreur de base peut citer une valeur).
+          console.warn(
+            `[emails-de-la-personne] envois Zoho illisibles (${e instanceof Error ? e.name : "Error"}).`,
+          );
+          return { emails: [] as EmailDeLaFiche[], tronque: false };
+        }),
+  ]);
+  if (zoho.emails.length === 0 && !zoho.tronque) return journal;
+  const fusion = [...journal.emails, ...zoho.emails].sort(
+    (a, b) => b.date.getTime() - a.date.getTime(),
+  );
+  return {
+    emails: fusion.slice(0, limite),
+    tronque: journal.tronque || zoho.tronque || fusion.length > limite,
+  };
+}
+
+/**
+ * Les e-mails écrits À LA MAIN dans Zoho (table `emails_zoho_envoyes`) à ces adresses. Rattachés
+ * par EMPREINTE : la table ne garde jamais l'adresse. Table absente (fenêtre app/worker) : liste
+ * vide, jamais d'erreur à l'écran.
+ */
+export async function lireEnvoisZohoAdressesA(
+  adresses: readonly string[],
+  limite: number = LIMITE_EMAILS_FICHE,
+): Promise<{ emails: EmailDeLaFiche[]; tronque: boolean }> {
+  const parEmpreinte = new Map<string, string>();
+  for (const a of normaliserAdresses(adresses)) {
+    const h = hashEmailForLookup(a);
+    if (h && !parEmpreinte.has(h)) parEmpreinte.set(h, a);
+  }
+  if (parEmpreinte.size === 0) return { emails: [], tronque: false };
+  try {
+    const lignes = await prisma.emailZohoEnvoye.findMany({
+      where: { destinataireHash: { in: [...parEmpreinte.keys()] } },
+      orderBy: [{ envoyeLe: "desc" }, { id: "desc" }],
+      take: limite + 1,
+    });
+    const dc = process.env["ZOHO_MAIL_DC"]?.trim().toLowerCase() || "eu";
+    return {
+      emails: lignes.slice(0, limite).map((l) => ({
+        id: `zoho:${l.id}`,
+        template: "zoho-manuel",
+        objet: l.effaceLe ? null : l.objet,
+        destinataire: parEmpreinte.get(l.destinataireHash) ?? "",
+        piecesJointes: [],
+        status: "sent" as const,
+        date: l.envoyeLe,
+        error: null,
+        jobId: null,
+        entityType: null,
+        entityId: null,
+        origine: "zoho-manuel" as const,
+        lienZoho: lienZoho(dc, l.zohoMessageId, "sent"),
+      })),
+      tronque: lignes.length > limite,
+    };
+  } catch (e) {
+    if (estTableAbsente(e)) return { emails: [], tronque: false };
+    throw e;
+  }
+}
+
+async function lireJournal(
+  liste: string[],
+  limite: number,
+  inclureCandidatures: boolean,
+): Promise<{ emails: EmailDeLaFiche[]; tronque: boolean }> {
   const lignes = await prisma.emailLog.findMany({
     where: {
       recipient: { in: liste },
@@ -135,6 +218,7 @@ export async function lireEmailsAdressesA(
       error: true,
       entityType: true,
       entityId: true,
+      jobId: true,
       contenu: { select: { subject: true, attachmentNames: true } },
     },
   });
@@ -153,6 +237,8 @@ export async function lireEmailsAdressesA(
       error: l.error,
       entityType: l.entityType,
       entityId: l.entityId,
+      jobId: l.jobId,
+      origine: "site" as const,
     })),
     tronque,
   };

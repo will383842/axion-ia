@@ -208,6 +208,14 @@ export function marquerRecap(
   return html.slice(0, h.debut) + nouveau + html.slice(fin);
 }
 
+/** HTML de chaque étape (après son `<h2>`, jusqu'au `<h2>` suivant), dans l'ordre. */
+export function sectionsDesEtapes(html: string): string[] {
+  const h2s = listerH2(html);
+  return h2s.flatMap((h, i) =>
+    estEtape(h) ? [html.slice(h.fin, h2s[i + 1]?.debut ?? html.length)] : [],
+  );
+}
+
 export interface EtapeGuide {
   /** Ancre du `<h2>` (celle de `buildToc`, jamais modifiée). */
   readonly anchor: string;

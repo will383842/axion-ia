@@ -168,8 +168,8 @@ export const env = createEnv({
     // restent lus par `process.env`, absents = éteints, seule « true » allume. Texte libre.
     // APPORTEURS_EMAIL_REFUS : site (à allumer APRÈS le worker, cf. `refus-annonce.ts`).
     APPORTEURS_EMAIL_REFUS: z.string().optional(),
-    // APPORTEURS_PURGE_RGPD : worker (`apporteurs-reseau/purge-rgpd.ts`). ABSENT = rien ne tourne ; « essai » = à blanc
-    // (une alerte récapitulative) ; « appliquer » = efface. Le 1er du mois, jour de Paris.
+    // APPORTEURS_PURGE_RGPD : worker (`apporteurs-reseau/purge-rgpd.ts`).
+    // décision de Will du 03/12/2026 : ne jamais poser APPORTEURS_PURGE_RGPD, ni "essai" ni "appliquer" (aucun effacement automatique des pièces ; une demande d'effacement alerte Will, qui décide).
     APPORTEURS_PURGE_RGPD: z.string().optional(),
     // APPORTEUR_CHANGEMENT_IBAN_ENABLED : site (cf. `interrupteur-changement-iban.ts`).
     APPORTEUR_CHANGEMENT_IBAN_ENABLED: z.string().optional(),
@@ -349,6 +349,10 @@ export const env = createEnv({
     ZOHO_MAIL_ACCOUNT_ID: z.string().optional(),
     // Centre de données : `eu` (défaut) → accounts.zoho.eu / mail.zoho.eu.
     ZOHO_MAIL_DC: z.string().optional(),
+    // 2026-12 — relevé du dossier « Envoyés » de Zoho Mail : les e-mails écrits à la main
+    // à une personne connue apparaissent dans l'historique de sa fiche. Lue par `process.env`
+    // dans le WORKER seulement. Éteinte par défaut : « true » pour allumer.
+    ZOHO_ENVOYES_SYNC: z.enum(["true", "false"]).optional(),
 
     // ── Tunnel Facebook — API Conversions Meta (2026-09-03) ────────────────
     // Jeton « système » généré dans le Gestionnaire d'événements Meta (Pixel →
@@ -925,6 +929,7 @@ export const env = createEnv({
     ZOHO_MAIL_REFRESH_TOKEN: process.env.ZOHO_MAIL_REFRESH_TOKEN,
     ZOHO_MAIL_ACCOUNT_ID: process.env.ZOHO_MAIL_ACCOUNT_ID,
     ZOHO_MAIL_DC: process.env.ZOHO_MAIL_DC,
+    ZOHO_ENVOYES_SYNC: process.env.ZOHO_ENVOYES_SYNC,
     META_CAPI_ACCESS_TOKEN: process.env.META_CAPI_ACCESS_TOKEN,
     META_CAPI_TEST_EVENT_CODE: process.env.META_CAPI_TEST_EVENT_CODE,
     GOOGLE_CALENDAR_CLIENT_EMAIL: process.env.GOOGLE_CALENDAR_CLIENT_EMAIL,

@@ -15,12 +15,14 @@ import { sirenValide } from "@/lib/siret";
 
 import type { EtatAction } from "./actions-presentations";
 import { siretNet } from "./etablissement-presentation";
+import { ConflitSerialisationError, MESSAGE_CONFLIT_SERIALISATION } from "./serialisation";
 import {
   noterRendezVousAnnulePriseEnCharge,
   noterRendezVousPrisPriseEnCharge,
   noterRendezVousTenuPriseEnCharge,
   prendreEnCharge,
 } from "./prise-en-charge-societe";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 const ROLES = new Set(["super_admin", "admin"]);
 
@@ -67,11 +69,17 @@ export async function prendreEnChargeAction(_prev: EtatAction, fd: FormData): Pr
         },
       });
     } catch (errJournal) {
-      Sentry.captureException(errJournal, { tags: { action: "prise-en-charge-societe-journal" } });
+      Sentry.captureException(erreurNeutre(errJournal, "apporteurs"), {
+        tags: { action: "prise-en-charge-societe-journal" },
+      });
     }
     return { etat: "ok", message: "Entreprise prise en charge par Axion IA pour 60 jours." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "prise-en-charge-societe" } });
+    if (err instanceof ConflitSerialisationError)
+      return { etat: "erreur", message: MESSAGE_CONFLIT_SERIALISATION };
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "prise-en-charge-societe" },
+    });
     return { etat: "erreur", message: "La prise en charge a échoué. Réessayez dans un instant." };
   }
 }
@@ -122,18 +130,27 @@ export async function rendezVousPrisPriseEnChargeAction(
     if (!prisAt) return { etat: "erreur", message: "Date de prise du rendez-vous illisible." };
     const r = await noterRendezVousPrisPriseEnCharge(g.id, prisAt, maintenant);
     if (!r.ok) return { etat: "erreur", message: MESSAGES_REFUS[r.motif] ?? "Refusé." };
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: g.adminId,
-        action: "prise_en_charge_rendez_vous_pris",
-        targetType: "prise_en_charge_societe",
-        targetId: g.id,
-      },
-    });
+    // L'écriture est faite : un échec du journal ne la transforme jamais en « a échoué ».
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: g.adminId,
+          action: "prise_en_charge_rendez_vous_pris",
+          targetType: "prise_en_charge_societe",
+          targetId: g.id,
+        },
+      });
+    } catch (errJournal) {
+      Sentry.captureException(erreurNeutre(errJournal, "apporteurs"), {
+        tags: { action: "prise-en-charge-rdv-pris-journal" },
+      });
+    }
     revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
     return { etat: "ok", message: "Rendez-vous noté comme pris." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "prise-en-charge-rdv-pris" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "prise-en-charge-rdv-pris" },
+    });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }
@@ -151,18 +168,27 @@ export async function rendezVousTenuPriseEnChargeAction(
     if (!tenuAt) return { etat: "erreur", message: "Date de tenue du rendez-vous illisible." };
     const r = await noterRendezVousTenuPriseEnCharge(g.id, tenuAt, maintenant);
     if (!r.ok) return { etat: "erreur", message: MESSAGES_REFUS[r.motif] ?? "Refusé." };
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: g.adminId,
-        action: "prise_en_charge_rendez_vous_tenu",
-        targetType: "prise_en_charge_societe",
-        targetId: g.id,
-      },
-    });
+    // L'écriture est faite : un échec du journal ne la transforme jamais en « a échoué ».
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: g.adminId,
+          action: "prise_en_charge_rendez_vous_tenu",
+          targetType: "prise_en_charge_societe",
+          targetId: g.id,
+        },
+      });
+    } catch (errJournal) {
+      Sentry.captureException(erreurNeutre(errJournal, "apporteurs"), {
+        tags: { action: "prise-en-charge-rdv-tenu-journal" },
+      });
+    }
     revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
     return { etat: "ok", message: "Rendez-vous tenu : prise en charge protégée six mois." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "prise-en-charge-rdv-tenu" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "prise-en-charge-rdv-tenu" },
+    });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }
@@ -190,21 +216,30 @@ export async function rendezVousAnnulePriseEnChargeAction(
   try {
     const r = await noterRendezVousAnnulePriseEnCharge(g.id);
     if (!r.ok) return { etat: "erreur", message: MESSAGES_REFUS[r.motif] ?? "Refusé." };
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: g.adminId,
-        action: "prise_en_charge_rendez_vous_annule",
-        targetType: "prise_en_charge_societe",
-        targetId: g.id,
-      },
-    });
+    // L'écriture est faite : un échec du journal ne la transforme jamais en « a échoué ».
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: g.adminId,
+          action: "prise_en_charge_rendez_vous_annule",
+          targetType: "prise_en_charge_societe",
+          targetId: g.id,
+        },
+      });
+    } catch (errJournal) {
+      Sentry.captureException(erreurNeutre(errJournal, "apporteurs"), {
+        tags: { action: "prise-en-charge-rdv-annule-journal" },
+      });
+    }
     revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
     return {
       etat: "ok",
       message: "Rendez-vous annulé : la prise en charge suit son cours normal.",
     };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "prise-en-charge-rdv-annule" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "prise-en-charge-rdv-annule" },
+    });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }

@@ -13,6 +13,7 @@ import {
   cibleVerrouillee,
   hashTexte,
   JOURS_VERROU,
+  LONGUEUR_MAX_META,
   MS_JOUR,
   TYPE_CIBLE_ARTICLE,
   type LecteurVerrou,
@@ -25,10 +26,7 @@ export const JOURS_EXPIRATION = 14;
 /** Liste blanche des champs écrits après validation (méta des articles, colonnes bornées). */
 export const CHAMPS_PROPOSABLES = ["metaTitle", "metaDescription"] as const;
 export type ChampProposable = (typeof CHAMPS_PROPOSABLES)[number];
-export const LONGUEUR_MAX: Readonly<Record<ChampProposable, number>> = {
-  metaTitle: 70,
-  metaDescription: 160,
-};
+export const LONGUEUR_MAX: Readonly<Record<ChampProposable, number>> = LONGUEUR_MAX_META;
 
 export type Traitement = "proposition" | "recommandation" | "interdit";
 

@@ -195,13 +195,13 @@ describe("declarerEntreprise", () => {
     expect(creerPresentation).not.toHaveBeenCalled();
   });
 
-  it("une entreprise prise en charge par la Société n'est pas déclarée (message neutre)", async () => {
+  it("art. 3.5 : une entreprise prise en charge par la Société est REÇUE comme derrière un apporteur", async () => {
     priseEnChargeSocieteOccupe.mockResolvedValue(true);
-    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({
-      ok: false,
-      message: MESSAGE_NEUTRE,
-    });
-    expect(creerPresentation).not.toHaveBeenCalled();
+    expect((await declarerEntreprise(ID, BONNE, MAINTENANT)).ok).toBe(true);
+    expect(creerPresentation).toHaveBeenCalledTimes(1);
+    // La règle vit DANS `creerPresentation`, sous le verrou par SIREN : le formulaire lui délègue
+    // tout (ici simulé) et n'ajoute aucun refus ni aucun message propre à la Société.
+    expect(creerPresentation.mock.calls[0]![0]).toMatchObject({ siret: BONNE.siret });
   });
 
   it("🔑 point 1 : la fenêtre de 30 jours d'une réservation échue ne bloque pas l'apporteur lui-même (art. 3.2, 3.4 bis)", async () => {

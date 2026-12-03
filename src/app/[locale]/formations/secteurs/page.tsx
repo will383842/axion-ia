@@ -10,6 +10,7 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 
@@ -59,5 +60,11 @@ export default async function FormationsSecteursPage({ params }: { params: Promi
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  return <FormationCategorieListing categorie="secteur" locale={locale as Locale} />;
+  return (
+    <>
+      <FormationCategorieListing categorie="secteur" locale={locale as Locale} />
+      {/* Infographies reçues pour cette page — sous le listing (son CTA est dans le gabarit partagé). */}
+      <InfographiesDeLaPage chemin="/fr/formations/secteurs" locale={locale} />
+    </>
+  );
 }

@@ -79,8 +79,8 @@ export async function ouvrirDemandeConsoleAction(fd: FormData): Promise<Resultat
   const apporteurId = texte(fd, "apporteurId", 40);
   if (!UUID.test(apporteurId)) return { ok: false, message: "Apporteur introuvable." };
   const rib = fd.get("rib");
-  if (!(rib instanceof File) || rib.size === 0 || rib.size > 10 * 1024 * 1024) {
-    return { ok: false, message: "Ajoutez le RIB du nouveau compte (10 Mo au plus)." };
+  if (!(rib instanceof File) || rib.size === 0 || rib.size > 25 * 1024 * 1024) {
+    return { ok: false, message: "Ajoutez le RIB du nouveau compte (25 Mo au plus)." };
   }
   let ip: string | null = null;
   let userAgent: string | null = null;

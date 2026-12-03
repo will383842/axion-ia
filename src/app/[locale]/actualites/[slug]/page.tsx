@@ -33,10 +33,12 @@ import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer"
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
+import { FOUNDER } from "@/lib/brand";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { resoudreImagePartageArticle } from "@/lib/seo/og-image-article";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd, getManonByline } from "@/lib/seo/manon-person";
+import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
+import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 import { SuggestedContent } from "@/components/suggested/SuggestedContent";
 import {
   findRelatedArticles,
@@ -213,7 +215,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     article: {
       ...(t.article.publishedAt ? { publishedTime: t.article.publishedAt.toISOString() } : {}),
       ...(t.article.updatedAt ? { modifiedTime: t.article.updatedAt.toISOString() } : {}),
-      ...(t.article.author?.name ? { authors: [t.article.author.name] } : {}),
+      authors: [FOUNDER.fullName],
       ...(t.article.newsCategory ? { section: t.article.newsCategory } : {}),
     },
   });
@@ -276,9 +278,6 @@ export default async function NewsArticlePage({ params }: Props) {
   // NewsArticle JSON-LD ne s'émet que si la source RSS est tracée (compliance
   // § 28.3 — citation source obligatoire).
   const imageUrl = t.ogImage ?? article.featuredImage ?? undefined;
-  const authorIdRef = article.author?.slug
-    ? `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com"}/fr/equipe/${article.author.slug}#person`
-    : undefined;
   const section = article.newsCategory ?? article.category?.id ?? undefined;
 
   // P1-18 — Article.citation[] array depuis les ContentCitation persistées.
@@ -318,16 +317,15 @@ export default async function NewsArticlePage({ params }: Props) {
     ...(sourceUrl ? { sourceUrl } : {}),
     ...(sourceName ? { sourceName } : {}),
     ...(imageUrl ? { imageUrl } : {}),
-    ...(authorIdRef ? { authorIdRef } : {}),
+    auteur: auteurArticleJsonLd(),
     ...(section ? { section } : {}),
     ...(article.publishedAtDateline ? { dateline: article.publishedAtDateline } : {}),
     ...(citations.length > 0 ? { citations } : {}),
   });
 
-  // VIS-05 — co-émet le nœud Person Manon pour résoudre l'author @id du
-  // NewsArticle (sinon @id orphelin → warning Rich Results + perte E-E-A-T).
-  const personJsonLd = await getManonPersonJsonLd();
-  const manonByline = await getManonByline();
+  // 02/12/2026 — décision de Williams : les actualités sont signées par lui (Person complet
+  // dans le NewsArticle ; la byline visible n'émet pas de second Person).
+  const byline = bylineAuteurArticle("fr");
 
   // VIS-10 — articles connexes (anti dead-end de maillage : la page news n'en
   // avait aucun). Tier-1 only (anti-doorway).
@@ -423,15 +421,6 @@ export default async function NewsArticlePage({ params }: Props) {
         titreComplet={t.title}
         chapo={t.excerpt ?? null}
         categorie={article.newsCategory ?? "Actualité IA"}
-        auteur={
-          article.author
-            ? {
-                nom: article.author.name,
-                slug: article.author.slug,
-                href: `/equipe/${article.author.slug}`,
-              }
-            : null
-        }
         publieLe={
           article.publishedAt
             ? {
@@ -478,7 +467,7 @@ export default async function NewsArticlePage({ params }: Props) {
         citations={citations.map((c) => ({ name: c.title, url: c.url }))}
         expertQuote={expertQuote}
         dateMiseAJourIso={updatedIso}
-        bylineManon={manonByline}
+        bylineAuteur={byline}
         questionsAssociees={peopleAlsoAsk}
         suggestions={related.map((r) => ({
           href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
@@ -489,7 +478,7 @@ export default async function NewsArticlePage({ params }: Props) {
           ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
         }))}
         precedentSuivant={{ prev: adjacentNews.prev, next: adjacentNews.next }}
-        jsonLd={[...(newsJsonLd ? [newsJsonLd] : []), ...(personJsonLd ? [personJsonLd] : [])]}
+        jsonLd={newsJsonLd ? [newsJsonLd] : []}
       />
     );
   }
@@ -543,14 +532,12 @@ export default async function NewsArticlePage({ params }: Props) {
       >
         <Container className="text-fg-muted mt-8 flex flex-wrap items-center gap-3 text-sm">
           <Badge variant="neutral">{tierBadge}</Badge>
-          {article.author ? (
-            <Link
-              href={`/equipe/${article.author.slug}` as never}
-              className="hover:text-terracotta-deep focus-visible:ring-terracotta rounded-sm font-medium transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-            >
-              Par {article.author.name}
-            </Link>
-          ) : null}
+          <Link
+            href={byline.href as never}
+            className="hover:text-terracotta-deep focus-visible:ring-terracotta rounded-sm font-medium transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            Par {byline.nom}
+          </Link>
           {article.publishedAt ? (
             <>
               <span aria-hidden="true">·</span>
@@ -642,11 +629,11 @@ export default async function NewsArticlePage({ params }: Props) {
           <Section spacing="compact">
             <Container className="max-w-[52rem]">
               <AuthorByline
-                authorName={article.author?.name ?? "Manon"}
-                authorSlug={article.author?.slug ?? "manon"}
-                {...(manonByline
-                  ? { authorAvatarUrl: manonByline.avatarUrl, authorBio: manonByline.bio }
-                  : {})}
+                authorName={byline.nom}
+                authorSlug={byline.slug}
+                authorLinkedinUrl={byline.linkedinUrl}
+                authorAvatarUrl={byline.avatarUrl}
+                authorBio={byline.bio}
                 publishedAt={article.publishedAt ?? null}
                 emitJsonLd={false}
                 locale="fr"
@@ -742,7 +729,6 @@ export default async function NewsArticlePage({ params }: Props) {
       {/* AEO/GEO 2026 — BreadcrumbList émis par le composant <Breadcrumbs> ci-dessus
           (chaîne complète avec Accueil, standard site). L'ancien script explicite
           dupliquait le nœud (et omettait l'Accueil) → retiré 2026-07-03. */}
-      {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
     </>
   );
 }

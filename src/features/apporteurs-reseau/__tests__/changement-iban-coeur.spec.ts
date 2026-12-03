@@ -136,6 +136,8 @@ beforeEach(() => {
     typeMime: "application/pdf",
     taille: 4,
     sha256: "b".repeat(64),
+    octets: new Uint8Array([37, 80, 68, 70]),
+    nomFichier: "rib.pdf",
   });
   m.retraitDe.mockResolvedValue(null);
   m.envoyer.mockResolvedValue("envoye");
@@ -214,6 +216,13 @@ describe("demande", () => {
     const apres = JSON.stringify([m.signaler.mock.calls, m.journaliser.mock.calls]);
     expect(apres).not.toContain(IBAN_NEUF);
     expect(apres).not.toContain(RIB.nom);
+  });
+
+  it("photo de RIB sans extension : le nom transmis au contrôle est « rib » (pas de .pdf inventé)", async () => {
+    await demander({ rib: { ...RIB, nom: "photo-du-rib" } });
+    expect(m.controlerPiece.mock.calls[0]![0]).toBe("rib");
+    await demander({ rib: { ...RIB, nom: "scan.HEIC" } });
+    expect(m.controlerPiece.mock.calls[1]![0]).toBe("rib.heic");
   });
 
   it("le RIB est rangé sous un nom neutre (le nom d'origine peut contenir l'IBAN)", async () => {

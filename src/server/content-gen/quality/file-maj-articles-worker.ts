@@ -15,19 +15,38 @@ import { majArticlesActive, type ResultatFileMaj } from "./file-maj-articles";
 
 export const MAJ_ARTICLES_QUEUE_NAME = "maj-articles";
 
-/** La charge ne porte qu'un horodatage : aucune donnée d'article dans la file. */
+/** La charge porte un horodatage et, pour un passage forcé, des slugs : aucune donnée d'article. */
 export interface FileMajArticlesJobData {
   readonly tick?: string;
+  /** Passage ciblé forcé : slugs (liste remplaçant la liste fermée pour ce passage). */
+  readonly slugs?: ReadonlyArray<string>;
+}
+
+const SLUG_VALIDE = /^[a-z0-9][a-z0-9-]{0,199}$/;
+
+/** Slugs forcés propres : chaînes valides seulement, sans doublon, 100 au plus. */
+export function slugsForcesDe(data: FileMajArticlesJobData | undefined): string[] {
+  const brut = Array.isArray(data?.slugs) ? data.slugs : [];
+  return [
+    ...new Set(brut.filter((s): s is string => typeof s === "string" && SLUG_VALIDE.test(s))),
+  ].slice(0, 100);
 }
 
 export async function runMajArticlesJob(
-  _job: Pick<Job<FileMajArticlesJobData>, "data">,
+  job: Pick<Job<FileMajArticlesJobData>, "data">,
 ): Promise<ResultatFileMaj> {
   if (!majArticlesActive(process.env)) return { statut: "desactive", resultats: [], coutUsd: 0 };
   // Chargé UNIQUEMENT quand la file est allumée : éteinte, le passage ne touche ni Prisma ni Redis.
   const { lancerFileMajArticles } = await import("./file-maj-articles-io");
-  const resultat = await lancerFileMajArticles();
-  // Des nombres et des statuts seulement dans le journal.
+  const resultat = await lancerFileMajArticles(new Date(), slugsForcesDe(job.data));
+  // Une ligne par article : slug, statut, NOM d'erreur, nombre de problèmes, coût. Ni texte
+  // d'article, ni message d'erreur, ni clé.
+  for (const a of resultat.resultats) {
+    // eslint-disable-next-line no-console
+    console.log(
+      `[file-maj-articles-worker] slug=${a.slug} statut=${a.statut} etape=${a.etape} erreur=${a.erreur ?? "-"} problemes=${a.problemes?.length ?? 0} cout=${a.coutUsd.toFixed(4)}`,
+    );
+  }
   // eslint-disable-next-line no-console
   console.log(
     `[file-maj-articles-worker] statut=${resultat.statut} cout=${resultat.coutUsd.toFixed(4)} USD`,

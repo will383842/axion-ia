@@ -54,6 +54,12 @@ export function absoluteUrl(siteUrl: string, path: string): string {
 // pour tout upload admin) ou, à défaut, `updatedAt` (images seedées). Les deux
 // changent avec le contenu ; `fileHash` est simplement plus précis.
 
+/**
+ * Marqueur posé par la réception dans le dossier d'une image d'ÉPINGLE. Il évite une requête en
+ * base pour toutes les autres images : sans marqueur, la route `/image-bank` reste sur disque.
+ */
+export const MARQUEUR_EPINGLE = ".epingle";
+
 /** Cache long : UNIQUEMENT pour une URL qui porte une empreinte de contenu. */
 export const IMAGE_CACHE_IMMUTABLE = "public, max-age=31536000, immutable";
 

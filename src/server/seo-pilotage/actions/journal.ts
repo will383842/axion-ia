@@ -71,6 +71,9 @@ export interface AvantCorps {
   readonly bodyJson: unknown;
   /** `Article.updatedAt` d'origine. */
   readonly articleUpdatedAt: string | null;
+  /** Anciennes méta : présentes seulement si la modification les a remplacées. */
+  readonly metaTitle?: string | null;
+  readonly metaDescription?: string | null;
 }
 
 /** Sous-ensemble du client transactionnel utilisé (permet un faux léger en test). */
@@ -80,6 +83,8 @@ export interface TxJournal {
       body: string;
       bodyText: string | null;
       bodyJson: unknown;
+      metaTitle?: string | null;
+      metaDescription?: string | null;
       updatedAt: Date;
     } | null>;
     updateMany(a: unknown): Promise<{ count: number }>;
@@ -99,6 +104,9 @@ export interface EntreeCorps {
   readonly articleId: string;
   readonly html: string;
   readonly texteBrut: string;
+  /** Méta FR à remplacer avec le corps. Absentes : elles ne sont pas touchées. */
+  readonly metaTitle?: string;
+  readonly metaDescription?: string;
   /** Date réellement publiée après écriture. */
   readonly dateModifiee: Date;
   readonly origine: string;
@@ -106,6 +114,25 @@ export interface EntreeCorps {
   readonly url?: string;
   readonly coutUsd?: number;
   readonly decidePar?: string;
+}
+
+/** Longueurs des colonnes méta : même borne pour les propositions (P14) et l'écriture du corps. */
+export const LONGUEUR_MAX_META: Readonly<Record<"metaTitle" | "metaDescription", number>> = {
+  metaTitle: 70,
+  metaDescription: 160,
+};
+
+export class MetaInvalideError extends Error {
+  constructor(readonly champ: "metaTitle" | "metaDescription") {
+    super(`Méta ${champ} vide ou de plus de ${LONGUEUR_MAX_META[champ]} caractères`);
+    this.name = "MetaInvalideError";
+  }
+}
+
+function metaValidee(champ: "metaTitle" | "metaDescription", valeur: string): string {
+  const t = valeur.trim();
+  if (t.length === 0 || t.length > LONGUEUR_MAX_META[champ]) throw new MetaInvalideError(champ);
+  return t;
 }
 
 /**
@@ -116,9 +143,23 @@ export async function ecrireCorpsJournalise(
   tx: TxJournal,
   e: EntreeCorps,
 ): Promise<{ id: string }> {
+  // Validées avant toute lecture ou écriture.
+  const meta = {
+    ...(e.metaTitle !== undefined ? { metaTitle: metaValidee("metaTitle", e.metaTitle) } : {}),
+    ...(e.metaDescription !== undefined
+      ? { metaDescription: metaValidee("metaDescription", e.metaDescription) }
+      : {}),
+  };
   const traduction = await tx.articleTranslation.findFirst({
     where: { articleId: e.articleId, locale: "fr" },
-    select: { body: true, bodyText: true, bodyJson: true, updatedAt: true },
+    select: {
+      body: true,
+      bodyText: true,
+      bodyJson: true,
+      metaTitle: true,
+      metaDescription: true,
+      updatedAt: true,
+    },
   });
   if (!traduction) throw new Error(`Traduction FR introuvable pour ${e.articleId}`);
   const article = await tx.article.findUnique({
@@ -146,6 +187,10 @@ export async function ecrireCorpsJournalise(
   }
 
   const avant: AvantCorps = {
+    ...(e.metaTitle !== undefined ? { metaTitle: traduction.metaTitle ?? null } : {}),
+    ...(e.metaDescription !== undefined
+      ? { metaDescription: traduction.metaDescription ?? null }
+      : {}),
     body: traduction.body,
     bodyText: traduction.bodyText,
     bodyJson: traduction.bodyJson ?? null,
@@ -159,6 +204,7 @@ export async function ecrireCorpsJournalise(
       bodyText: e.texteBrut,
       bodyJson: Prisma.DbNull,
       updatedAt: e.dateModifiee,
+      ...meta,
     },
   });
   if (ecrit.count !== 1) throw new ConflitEcritureError(e.articleId);
@@ -170,7 +216,7 @@ export async function ecrireCorpsJournalise(
       url: e.url ?? null,
       champ: CHAMP_CORPS,
       avant: avant as unknown as Prisma.InputJsonValue,
-      apres: { body: e.html } as Prisma.InputJsonValue,
+      apres: { body: e.html, ...meta } as Prisma.InputJsonValue,
       hashAvant: hashTexte(traduction.body),
       hashApres: hashTexte(e.html),
       etat: "appliquee",

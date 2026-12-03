@@ -73,6 +73,61 @@ describe("journal des modifications (P13)", () => {
     expect(maj.data.updatedAt).toEqual(T0);
   });
 
+  it("sans méta : le data écrit et le journal sont ceux d'avant", async () => {
+    const { tx, creations, brut } = fauxTx();
+    await ecrireCorpsJournalise(tx, {
+      articleId: "a1",
+      html: "<p>nouveau</p>",
+      texteBrut: "nouveau",
+      dateModifiee: T0,
+      origine: "equipe_maj",
+    });
+    const maj = brut.articleTranslation.updateMany.mock.calls[0]![0] as {
+      data: Record<string, unknown>;
+    };
+    expect(Object.keys(maj.data).sort()).toEqual(["body", "bodyJson", "bodyText", "updatedAt"]);
+    expect(creations[0]!.data["apres"]).toEqual({ body: "<p>nouveau</p>" });
+    expect(creations[0]!.data["avant"]).not.toHaveProperty("metaTitle");
+    expect(creations[0]!.data["avant"]).not.toHaveProperty("metaDescription");
+  });
+
+  it("avec méta : écrites avec le corps, les anciennes gardées au journal", async () => {
+    const { tx, creations, brut } = fauxTx();
+    brut.articleTranslation.findFirst.mockResolvedValueOnce({
+      body: "<p>ancien</p>",
+      bodyText: "ancien",
+      bodyJson: { a: 1 },
+      updatedAt: ORIG,
+      metaTitle: "Ancien titre",
+      metaDescription: "Ancienne description",
+    } as never);
+    await ecrireCorpsJournalise(tx, {
+      articleId: "a1",
+      html: "<p>nouveau</p>",
+      texteBrut: "nouveau",
+      metaTitle: "Nouveau titre",
+      metaDescription: "Nouvelle description",
+      dateModifiee: T0,
+      origine: "equipe_maj",
+    });
+    const maj = brut.articleTranslation.updateMany.mock.calls[0]![0] as {
+      data: Record<string, unknown>;
+    };
+    expect(maj.data).toMatchObject({
+      metaTitle: "Nouveau titre",
+      metaDescription: "Nouvelle description",
+    });
+    expect(creations[0]!.data["avant"]).toMatchObject({
+      metaTitle: "Ancien titre",
+      metaDescription: "Ancienne description",
+    });
+    expect(creations[0]!.data["apres"]).toEqual({
+      body: "<p>nouveau</p>",
+      metaTitle: "Nouveau titre",
+      metaDescription: "Nouvelle description",
+    });
+  });
+
   it("verrou des 28 jours", () => {
     const j = (n: number) => new Date(T0.getTime() - n * 24 * 3600 * 1000);
     expect(JOURS_VERROU).toBe(28);
@@ -114,6 +169,7 @@ function fauxAnnulation(corpsActuel: string, etat = "appliquee", concurrent = fa
           bodyJson: null,
           articleUpdatedAt: ORIG.toISOString(),
         },
+        apres: { body: "<p>nouveau</p>" },
         hashApres: hashTexte("<p>nouveau</p>"),
         dateAvant: ORIG,
       }),
@@ -160,6 +216,124 @@ describe("annulation (P13)", () => {
     const { tx, maj } = fauxAnnulation("<p>nouveau</p>", "annulee");
     expect(await annulerModification(tx, "m1", "a")).toEqual({ ok: false, motif: "deja_traitee" });
     expect(maj).toHaveLength(0);
+  });
+});
+
+describe("annulation d'un corps écrit avec ses méta", () => {
+  /** Écrit corps et méta, puis rend une transaction d'annulation sur la ligne réellement créée. */
+  async function ecrirePuisPreparer(anciennes: {
+    metaTitle: string | null;
+    metaDescription: string | null;
+  }) {
+    const { tx, creations, brut } = fauxTx();
+    brut.articleTranslation.findFirst.mockResolvedValueOnce({
+      body: "<p>ancien</p>",
+      bodyText: "ancien",
+      bodyJson: null,
+      updatedAt: ORIG,
+      ...anciennes,
+    } as never);
+    await ecrireCorpsJournalise(tx, {
+      articleId: "a1",
+      html: "<p>nouveau</p>",
+      texteBrut: "nouveau",
+      metaTitle: "Nouveau titre",
+      metaDescription: "Nouvelle description",
+      dateModifiee: T0,
+      origine: "equipe_maj",
+    });
+    const ligne = {
+      ...(creations[0]!.data as {
+        cibleType: string;
+        cibleId: string;
+        champ: string;
+        etat: string;
+        avant: unknown;
+        apres: unknown;
+        hashApres: string;
+        dateAvant: Date;
+      }),
+      id: "m1",
+    };
+    const courant = {
+      body: "<p>nouveau</p>",
+      metaTitle: "Nouveau titre" as string | null,
+      metaDescription: "Nouvelle description" as string | null,
+    };
+    const ecritures: Array<{ where: Record<string, unknown>; data: Record<string, unknown> }> = [];
+    const prises: unknown[] = [];
+    const annulation: TxAnnulation = {
+      seoModification: {
+        findUnique: async () => ligne,
+        updateMany: async (a: unknown) => {
+          prises.push(a);
+          return { count: 1 };
+        },
+      },
+      articleTranslation: {
+        findFirst: async () => courant,
+        updateMany: async (a: unknown) => {
+          ecritures.push(a as (typeof ecritures)[number]);
+          return { count: 1 };
+        },
+      },
+      article: { update: async () => {} },
+    };
+    return { annulation, courant, ecritures, prises };
+  }
+
+  it.each([
+    { metaTitle: "Ancien titre", metaDescription: "Ancienne description" },
+    { metaTitle: null, metaDescription: null },
+  ])("restaure les anciennes méta : %j", async (anciennes) => {
+    const { annulation, ecritures } = await ecrirePuisPreparer(anciennes);
+    expect(await annulerModification(annulation, "m1", "a")).toEqual({ ok: true });
+    expect(ecritures[0]!.data).toMatchObject({ body: "<p>ancien</p>", ...anciennes });
+    expect(ecritures[0]!.where).toMatchObject({
+      metaTitle: "Nouveau titre",
+      metaDescription: "Nouvelle description",
+    });
+  });
+
+  it("méta retouchée entre-temps : conflit, rien n'est écrit", async () => {
+    const { annulation, courant, ecritures, prises } = await ecrirePuisPreparer({
+      metaTitle: "Ancien titre",
+      metaDescription: null,
+    });
+    courant.metaDescription = "Retouchée à la main";
+    expect(await annulerModification(annulation, "m1", "a")).toEqual({
+      ok: false,
+      motif: "conflit",
+    });
+    expect(ecritures).toHaveLength(0);
+    expect(prises).toHaveLength(0);
+  });
+
+  it("ancienne ligne sans méta : les méta ne sont ni filtrées ni écrites", async () => {
+    const { tx, maj } = fauxAnnulation("<p>nouveau</p>");
+    expect(await annulerModification(tx, "m1", "a")).toEqual({ ok: true });
+    expect(maj[0]!.data).not.toHaveProperty("metaTitle");
+    expect(maj[0]!.data).not.toHaveProperty("metaDescription");
+  });
+
+  it.each([
+    { metaTitle: "   " },
+    { metaDescription: "" },
+    { metaTitle: "a".repeat(71) },
+    { metaDescription: "a".repeat(161) },
+  ])("refuse une méta vide ou trop longue, sans rien écrire : %j", async (meta) => {
+    const { tx, appels } = fauxTx();
+    await expect(
+      ecrireCorpsJournalise(tx, {
+        articleId: "a1",
+        html: "x",
+        texteBrut: "x",
+        dateModifiee: T0,
+        origine: "equipe_maj",
+        ...meta,
+      }),
+    ).rejects.toThrow(/Méta/);
+    expect(appels).toEqual([]);
   });
 });
 

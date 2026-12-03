@@ -37,7 +37,9 @@ const STATIC_LEGACY_REDIRECTS: ReadonlyMap<string, string> = new Map([
   // (`axion-ia.com/facebook`). Sans cette entrée, elle ferait 2 sauts
   // (`/facebook` → `/fr/facebook` → `/fr/apporteur-affaires`).
   ["/facebook", "/apporteur-affaires"],
-  ["/facebook/merci", "/apporteur-affaires/merci"],
+  ["/facebook/merci", "/appel/apporteur"],
+  // 2026-12-03 (fiche L5) : page merci du formulaire court retirée → réservation en visio.
+  ["/apporteur-affaires/merci", "/appel/apporteur"],
   // Fusion codage-developpement → sites-web-augmentes.
   ["/codage-developpement/web-digital", "/sites-web-augmentes"],
   ["/codage-developpement", "/sites-web-augmentes"],

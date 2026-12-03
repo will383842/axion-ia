@@ -76,7 +76,6 @@ import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
 // Phase 3 SEO secteurs (2026-06-21) — hub /secteurs + 10 piliers + 50 croisées.
 // Contenu unique par combo (pain-matrix 50/50) → indexable, anti-doorway.
 import { CLIENT_SECTORS } from "@/content/sectors";
-import { SERVICE_DEFS } from "@/content/knowledge/services";
 import { barometreEstPublic } from "@/content/barometre-2027/donnees";
 import { communiqueIndexable } from "@/server/press/indexabilite";
 import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
@@ -1281,12 +1280,12 @@ function buildComparaisonsSitemap(now: Date): MetadataRoute.Sitemap {
  * TODO Vague 2 : passer à `max(publishedAt)` DB des guides (signal de fraîcheur
  * réel quand un nouveau guide est publié) — nécessite de rendre ce builder async.
  */
-// Sub-sitemap `secteurs` — Phase 3 SEO (2026-06-21). 61 URLs : hub /secteurs +
-// 10 piliers /secteurs/[secteur] + 50 croisées /secteurs/[secteur]/[activite].
+// Sub-sitemap `secteurs` — Phase 3 SEO (2026-06-21). 11 URLs : hub /secteurs +
+// 10 piliers /secteurs/[secteur] (les 50 croisées sont retirées : 301 vers le pilier).
 // Anti-doorway HCU : chaque page porte du contenu pain-matrix UNIQUE par combo
 // (hand-authored 50/50), pas un gabarit ville-swap. `lastModified = BUILD/EDITORIAL`
 // (contenu éditorial stable). Priorité hub 0.8 > pilier 0.7 > croisée 0.6.
-function buildSecteursSitemap(now: Date): MetadataRoute.Sitemap {
+function buildSecteursSitemap(_now: Date): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
   const push = (path: string, priority: number) => {
     for (const locale of effectiveLocales) {
@@ -1294,7 +1293,8 @@ function buildSecteursSitemap(now: Date): MetadataRoute.Sitemap {
       const url = `${SITE_URL}/${locale}${path}`;
       entries.push({
         url,
-        lastModified: now,
+        // Même clé que la date affichée par la page : `dateRoute(path)`.
+        lastModified: new Date(dateRoute(path)),
         changeFrequency: "monthly",
         priority,
         alternates: { languages: { fr: frUrl, "x-default": frUrl } },
@@ -1306,9 +1306,8 @@ function buildSecteursSitemap(now: Date): MetadataRoute.Sitemap {
   // 10 piliers + 50 croisées
   for (const sector of CLIENT_SECTORS) {
     push(`/secteurs/${sector.slug}`, 0.7);
-    for (const svc of SERVICE_DEFS) {
-      push(`/secteurs/${sector.slug}/${svc.slug}`, 0.6);
-    }
+    // 2026-12-02 : les 50 croisées /secteurs/<secteur>/<prestation> sont retirées (301 vers le
+    // pilier, cf. next.config.ts) : une URL qui redirige n'a rien à faire dans un sitemap.
   }
   return entries;
 }

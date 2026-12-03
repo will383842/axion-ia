@@ -12,6 +12,7 @@
 // alors être suspendue). Aucun `server-only`.
 
 import { estPrimeChallenge } from "./prime-challenge";
+import { signalerErreurReseau } from "./signaler";
 import { prisma } from "@/lib/prisma";
 
 /** La colonne est-elle en base ? Relu au plus toutes les dix minutes. */
@@ -67,7 +68,8 @@ async function prevenir(
       entityId: apporteurId,
       jobId: `apporteur-commission-suspension-${commissionId}-${etat}-${Date.now()}`,
     });
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("litige : alerte de suspension non envoyée", err);
     // Prévenir ne doit jamais faire échouer le geste.
   }
 }
@@ -92,7 +94,8 @@ async function tracer(
         changes: changes as object,
       },
     });
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("litige : trace non écrite", err);
     // La trace ne doit jamais faire échouer le geste.
   }
 }

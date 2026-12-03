@@ -256,7 +256,8 @@ export async function demanderChangementIban(
     return refus("Vous avez déjà fait trois demandes ce mois-ci. Écrivez-nous.");
   }
 
-  const controle = await controlerPiece(`rib.${extension(e.rib.nom)}`, e.rib.octets, {
+  const controle = await controlerPiece(extensionRib(e.rib.nom), e.rib.octets, {
+    photosMobile: true,
     alerterAntivirusIndisponible: () =>
       signalerErreurReseau(
         "antivirus muet (RIB d'un changement de compte)",
@@ -303,12 +304,12 @@ export async function demanderChangementIban(
       await tx.apporteurChangementIbanRib.create({
         data: {
           demandeId: id,
-          octets: chiffrerContenuPiece(e.rib.octets),
+          octets: chiffrerContenuPiece(controle.octets),
           sha256: controle.sha256,
           typeMime: controle.typeMime,
           taille: controle.taille,
           // Nom NEUTRE : celui d'origine peut contenir l'IBAN.
-          nomFichier: `rib.${extension(e.rib.nom)}`,
+          nomFichier: `rib.${controle.typeMime === "application/pdf" ? "pdf" : controle.typeMime === "image/png" ? "png" : "jpg"}`,
         },
       });
     });
@@ -342,9 +343,15 @@ export async function demanderChangementIban(
   return { ok: true, demandeId: id, fin4 };
 }
 
+/** « rib » sans extension si le nom n'en porte pas : le type vient des octets, pas du nom. */
+function extensionRib(nom: string): string {
+  const ext = extension(nom);
+  return ext ? `rib.${ext}` : "rib";
+}
+
 function extension(nom: string): string {
   const m = /\.([A-Za-z0-9]{2,5})$/.exec(nom);
-  return (m?.[1] ?? "pdf").toLowerCase();
+  return (m?.[1] ?? "").toLowerCase();
 }
 
 // ─────────────────────────────────────────────── confirmation

@@ -6,7 +6,7 @@
  *   templateVariant matchant guide OU slug commençant par `guide-`).
  * - JSON-LD HowTo si steps structurées extraites du body (Batch 3.C livrera
  *   le pipeline 2-step qui produira des steps fiables) ; sinon fallback
- *   Article JSON-LD pour rester indexable + author Manon canonical.
+ *   Article JSON-LD pour rester indexable + auteur Williams Jullin.
  * - Anti-doorway HCU : meta robots dérivé de `Article.indexationTier`.
  * - ISR Next 16 : revalidate=3600 + dynamicParams=true (nouveaux guides
  *   rendus on-demand au premier hit puis cachés 1h).
@@ -23,6 +23,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { CtaBlock } from "@/components/sections/CtaBlock";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
@@ -33,7 +34,8 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { buildArticleJsonLd, buildHowToJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd, getManonByline } from "@/lib/seo/manon-person";
+import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
+import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 import { loadGuideForView } from "@/server/content-gen/guides/loader";
 import { loadPeopleAlsoAsk, loadAdjacentArticlesByType } from "@/server/content-gen/blog/loader";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
@@ -114,7 +116,7 @@ export default async function GuidePiliersPage({ params }: Props) {
 
   // JSON-LD : HowTo si steps fiables (≥ 2 extraites), sinon Article fallback.
   // Méta-cert 2026-05-15 AGENT 20 P0 — le fallback Article passe désormais par
-  // `buildArticleJsonLd` factory pour injecter creator + disambiguatingDescription
+  // `buildArticleJsonLd` factory pour injecter auteur + disambiguatingDescription
   // + usageInfo + speakable (AI Act EU art. 50 machine-readable).
   const jsonLd = guide.hasStructuredSteps
     ? buildHowToJsonLd({
@@ -126,6 +128,7 @@ export default async function GuidePiliersPage({ params }: Props) {
         updatedAt: guide.updatedAt,
         totalTimeMinutes: guide.readingTimeMinutes,
         steps: guide.steps.map((s) => ({ name: s.name, text: s.text })),
+        auteur: auteurArticleJsonLd(),
       })
     : buildArticleJsonLd({
         title: guide.title,
@@ -135,13 +138,12 @@ export default async function GuidePiliersPage({ params }: Props) {
         publishedAt: guide.publishedAt,
         updatedAt: guide.updatedAt,
         urlSegment: "guides",
+        auteur: auteurArticleJsonLd(),
       });
 
-  // VIS-05 — co-émet le nœud Person Manon (résout l'author @id du HowTo/Article).
-  const personJsonLd = await getManonPersonJsonLd();
-  // Chantier templates 2026-06-21 — byline enrichie (photo/rôle/LinkedIn depuis
-  // AuthorProfile). emitJsonLd={false} : le Person riche est personJsonLd ci-dessus.
-  const manonByline = await getManonByline();
+  // 02/12/2026 — décision de Williams : les guides sont signés par lui. Le JSON-LD porte le
+  // Person complet (`auteur`) ; la byline visible n'émet pas de second Person (emitJsonLd={false}).
+  const byline = bylineAuteurArticle("fr");
   // Refonte 2026-06-22 — People Also Ask aussi sur /guides (parité maillage avec
   // /blog) : vraies questions issues des FAQ d'autres articles publiés.
   const peopleAlsoAsk = await loadPeopleAlsoAsk(slug, locale as Locale);
@@ -250,7 +252,7 @@ export default async function GuidePiliersPage({ params }: Props) {
         citations={guide.citations}
         pageUrl={pageUrl}
         filAriane={breadcrumbItems}
-        bylineManon={manonByline}
+        bylineAuteur={byline}
         questionsAssociees={peopleAlsoAsk}
         suggestions={liees.map((r) => ({
           href: `/blog/${r.slug}`,
@@ -262,7 +264,7 @@ export default async function GuidePiliersPage({ params }: Props) {
         }))}
         precedentSuivant={{ prev: adjacent.prev, next: adjacent.next }}
         termesLies={termesPourTexte(`${guide.title}\n${guide.body}`)}
-        jsonLd={personJsonLd ? [jsonLd, personJsonLd] : [jsonLd]}
+        jsonLd={[jsonLd]}
       />
     );
   }
@@ -282,7 +284,6 @@ export default async function GuidePiliersPage({ params }: Props) {
 
       <JsonLd data={jsonLd} />
       {/* BreadcrumbList : émis une seule fois, par <Breadcrumbs> ci-dessous (avec « Accueil »). */}
-      {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
       <Container className="border-border border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
       </Container>
@@ -378,11 +379,11 @@ export default async function GuidePiliersPage({ params }: Props) {
 
               {/* AuthorByline déplacée EN BAS (parité /blog). */}
               <AuthorByline
-                authorName="Manon"
-                authorSlug="manon"
-                {...(manonByline
-                  ? { authorAvatarUrl: manonByline.avatarUrl, authorBio: manonByline.bio }
-                  : {})}
+                authorName={byline.nom}
+                authorSlug={byline.slug}
+                authorLinkedinUrl={byline.linkedinUrl}
+                authorAvatarUrl={byline.avatarUrl}
+                authorBio={byline.bio}
                 publishedAt={guide.publishedAt ? new Date(guide.publishedAt) : null}
                 lastReviewedAt={guide.updatedAt ? new Date(guide.updatedAt) : null}
                 emitJsonLd={false}
@@ -469,6 +470,8 @@ export default async function GuidePiliersPage({ params }: Props) {
 
       {/* Refonte 2026-06-22 — newsletter (parité /blog). */}
       <ArticleNewsletterInline locale="fr" source="guides-fin-article" />
+
+      <InfographiesDeLaPage chemin={`/fr/guides/${slug}`} locale={locale} />
 
       <CtaBlock
         title="Besoin d'un accompagnement opérationnel ?"

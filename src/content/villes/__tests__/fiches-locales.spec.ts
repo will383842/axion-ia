@@ -12,6 +12,7 @@
 import { describe, expect, it } from "vitest";
 
 import { FICHES_LOCALES } from "@/content/villes/fiches-locales";
+import { FICHES_EN_ATTENTE } from "@/content/villes/fiches-locales/en-attente";
 import type { FicheLocale } from "@/content/villes/fiches-locales/types";
 import { VILLES_CORE } from "@/content/villes/core";
 
@@ -71,6 +72,130 @@ const HOTES_AUTORISES = new Set([
   "www.univ-angers.fr",
   "www.vegepolys-valley.eu",
   "www.groupe-esa.com",
+  "www.univ-lehavre.fr",
+  "www.haropaport.com",
+  "www.supmaritime.fr",
+  "www.sciencespo-aix.fr",
+  "artsetmetiers.fr",
+  "www.uca.fr",
+  "www.clermont-auvergne-inp.fr",
+  "www.clermont-aeroport.com",
+  "www.univ-brest.fr",
+  "www.imt-atlantique.fr",
+  "www.ensta.fr",
+  "www.pole-mer-bretagne-atlantique.com",
+  "www.univ-tours.fr",
+  "polytech.univ-tours.fr",
+  "cesr.univ-tours.fr",
+  "www.unilim.fr",
+  "www.ensil-ensci.unilim.fr",
+  "www.ester-technopole.org",
+  "www.univ-rouen.fr",
+  "www.insa-rouen.fr",
+  "www.esigelec.fr",
+  "www.unicaen.fr",
+  "www.ensicaen.fr",
+  "www.ganil-spiral2.eu",
+  "www.univ-lorraine.fr",
+  "www.enim.univ-lorraine.fr",
+  "www.centralesupelec.fr",
+  "www.univ-perp.fr",
+  "iut.univ-perp.fr",
+  "www.aeroport-perpignan.com",
+  "frenchtech-perpignan.fr",
+  "www.uha.fr",
+  "www.ensisa.uha.fr",
+  "www.euroairport.com",
+  "www.vehiculedufutur.com",
+  "www.umlp.fr",
+  "www.supmicrotech.fr",
+  "isifc.univ-fcomte.fr",
+  "www.isba-besancon.fr",
+  "mines-nancy.univ-lorraine.fr",
+  "polytech-nancy.univ-lorraine.fr",
+  "ensad-nancy.eu",
+  "www.systematic-paris-region.org",
+  "www.cote-azur.cci.fr",
+  "www.institut-agro-montpellier.fr",
+  "www.insa-strasbourg.fr",
+  "www.insa-rennes.fr",
+  "www.univ-paris8.fr",
+  "iutsd.univ-spn.fr",
+  "www.univ-smb.fr",
+  "www.unimes.fr",
+  "iut-nimes.edu.umontpellier.fr",
+  "esba-nimes.fr",
+  "www.univ-lemans.fr",
+  "ensim.univ-lemans.fr",
+  "esad-talm.fr",
+  "www.u-picardie.fr",
+  "esad-amiens.fr",
+  "hautsdefrance.cci.fr",
+  "www.univ-orleans.fr",
+  "asnieres-sur-seine.fr",
+  "univ-avignon.fr",
+  "www.banquedesterritoires.fr",
+  "www.campus-condorcet.fr",
+  "www.dunkerque-port.fr",
+  "www.grandavignon.fr",
+  "www.paristerresdenvol.fr",
+  "www.sequano.fr",
+  "www.ter.sncf.com",
+  "www.univ-littoral.fr",
+  "www.valence-romans-tourisme.com",
+  "www.vaucluse.cci.fr",
+  // Sources du champ `identite` (repères d'identité locale), toutes institutionnelles :
+  // communes et intercommunalités
+  "archives.aubervilliers.fr",
+  "projetsurbains.aubervilliers.fr",
+  "www.aubervilliers.fr",
+  "www.aulnay-sous-bois.fr",
+  "www.avignon.fr",
+  "www.colombes.fr",
+  "m.nanterre.fr",
+  "www.nanterre.fr",
+  "www.montelimar.fr",
+  "www.montelimar-agglo.fr",
+  "www.grandpoitiers.fr",
+  "www.poitiers.fr",
+  "saint-chamond.fr",
+  "www.saint-marcellin.fr",
+  "www.valenceromansagglo.fr",
+  "www.versailles.fr",
+  "www.versaillesgrandparc.fr",
+  "www.ville-courbevoie.fr",
+  "www.ville-creteil.fr",
+  "www.ville-dunkerque.fr",
+  "www.ville-roubaix.fr",
+  "www.vitry94.fr",
+  "www.paris.fr",
+  // départements et région
+  "applis.hauts-de-seine.fr",
+  "collections.albert-kahn.hauts-de-seine.fr",
+  "www.valdemarne.fr",
+  "www.iledefrance.fr",
+  // offices et comités de tourisme officiels
+  "avignon-tourisme.com",
+  "destination.hauts-de-seine.fr",
+  "en.cannes-france.com",
+  "en.lilletourism.com",
+  "www.lilletourism.com",
+  "www.dunkerque-tourisme.fr",
+  "www.ladrometourisme.com",
+  "www.montelimar-tourisme.com",
+  "www.tourcoing-tourisme.com",
+  "tourisme.saintmarcellin-vercors-isere.fr",
+  "www.tourisme-valdemarne.com",
+  // État, patrimoine, musées et sites officiels des lieux
+  "pop.culture.gouv.fr",
+  "extranet.inao.gouv.fr",
+  "www.inao.gouv.fr",
+  "www.olympics.com",
+  "bienvenue.chateauversailles.fr",
+  "festival-avignon.com",
+  "www.lepalais.poitiers.fr",
+  "www.macval.fr",
+  "www.muba-tourcoing.fr",
 ]);
 
 const CATEGORIES = new Set([
@@ -98,6 +223,7 @@ const MOTS_INTERDITS: ReadonlyArray<RegExp> = [
   /nous avons accompagn/i,
   /nous sommes pr[ée]sents/i,
   /willi/i,
+  /politique[s-]+de[s-]+d[ée]placement/i,
 ];
 
 /** Jetons communs permis dans la prose sans figurer dans un champ chiffré. */
@@ -132,8 +258,8 @@ function textesEcrits(f: FicheLocale): string[] {
 }
 
 describe("fiches locales : sources et dates", () => {
-  it("couvre dix-sept villes qui existent dans le catalogue", () => {
-    expect(FICHES).toHaveLength(17);
+  it("couvre quarante-huit villes qui existent dans le catalogue", () => {
+    expect(FICHES).toHaveLength(48);
     const slugs = new Set(VILLES_CORE.map((v) => v.slug));
     for (const f of FICHES) expect(slugs.has(f.slug), f.slug).toBe(true);
   });
@@ -151,6 +277,16 @@ describe("fiches locales : sources et dates", () => {
       for (const u of urls) {
         expect(HOTES_AUTORISES.has(new URL(u).hostname), `${f.slug} : ${u}`).toBe(true);
       }
+    }
+  });
+
+  it("chaque source d'identité locale (fiches enregistrées et en attente) est sur la liste blanche", () => {
+    const urls = Object.values({ ...FICHES_LOCALES, ...FICHES_EN_ATTENTE }).flatMap((f) =>
+      (f.identite?.paragraphes ?? []).flatMap((p) => p.sources.map((u) => ({ slug: f.slug, u }))),
+    );
+    expect(urls.length).toBeGreaterThan(0);
+    for (const { slug, u } of urls) {
+      expect(HOTES_AUTORISES.has(new URL(u).hostname), `${slug} : ${u}`).toBe(true);
     }
   });
 

@@ -70,6 +70,7 @@ import {
   PALIER_CONFERENCE,
   PARRAINAGE_BPS,
 } from "./regles";
+import { nomErreurNeutre } from "./nom-erreur-neutre";
 
 type RegimeApporteur = ApporteurPourAutofacture["regimeTva"];
 
@@ -1078,7 +1079,10 @@ export async function genererPdfAutofacture(e: {
       totalTvaCents: totaux.totalTtcCents - totaux.totalHtCents,
     };
   } catch (err) {
-    console.error(`[reseau-apporteurs] autofacture ${e.numero} : PDF non généré :`, err);
+    console.error(
+      `[reseau-apporteurs] autofacture ${e.numero} : PDF non généré :`,
+      nomErreurNeutre(err),
+    );
     signalerErreurReseau("autofacture pdf", err);
     return null;
   }
@@ -1118,9 +1122,7 @@ export async function publierPdfApresCommit(
       cles.set(x.cleDefinitive, x.r2Key);
       signalerErreurReseau(
         "autofacture : PDF non publié après commit",
-        new Error(
-          `autofacture ${numero} émise, PDF resté sous ${x.r2Key}, à republier sous ${x.cleDefinitive}`,
-        ),
+        new Error(`autofacture ${numero} émise, PDF à republier`),
       );
     }
   }

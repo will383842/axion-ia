@@ -200,6 +200,15 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // partagé qui les relie, pas une dépendance de module.
   "src/components/sections/PressImageCarousel.tsx",
   "src/server/press/queries.ts",
+  // 2026-12-03 (G9-10c, images phares dans llms.txt) : la section lit les fiches
+  // publiées et reprend la règle d'indexabilité et l'URL des pages de la galerie,
+  // pour ne lister que ce que le plan du site des images sert. Lecture seule. Son
+  // test relit les gardes du module (promesses interdites, mention de production).
+  "src/app/_llms/images-phares.ts",
+  "src/app/_llms/images-phares.spec.ts",
+  // 2026-12-03 (G5) : retire la carte de la ville réservée des « images liées »
+  // des autres fiches ; reprend la fonction de détection du module. Lecture seule.
+  "src/lib/galerie/sans-grenoble.ts",
   // 2026-11-29 (G0, URL unique des images) : ces deux tests de garde SEO
   // vérifient que la galerie et le sitemap ne donnent qu'UNE URL par image ;
   // ils lisent donc volontairement le module image-bank pour le contrôler.
@@ -211,6 +220,36 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
+  // 2026-12-03 (contrôle central des doublons) : la source « FAQ galerie » lit le gabarit
+  // de questions de `image-faq.service.ts` en lecture seule, pour vérifier qu'aucune autre
+  // famille de pages ne reprend ses questions. Copier le texte le ferait diverger.
+  "src/server/content-gen/dedup/sources-blocs-statiques.ts",
+  // 2026-12-03 (S-2, réception des images d'épingle) : la réception appelle
+  // `imageImportService.importImage` DIRECTEMENT (jamais `imageBankService.create`, qui met en
+  // file l'enrichissement IA et réécrirait l'alt du Studio) et lit le dossier de stockage. Son
+  // script de mesure et ses tests (stockage, nom parlant, XMP relu dans le fichier produit,
+  // absence de mention IA) lisent le même module pour le contrôler. Un seul fichier de production.
+  "src/server/epingles/reception.ts",
+  "scripts/epingles/mesurer-import.mts",
+  "tests/unit/epingles/aucune-mention-ia.spec.ts",
+  "tests/unit/epingles/image-bank-nom-parlant.spec.ts",
+  // Profil d'import des épingles : le test lit le pipeline d'import pour contrôler les variantes
+  // réellement fabriquées.
+  "tests/unit/epingles/import-profil-epingle.spec.ts",
+  "tests/unit/epingles/reception.spec.ts",
+  "tests/unit/epingles/xmp.spec.ts",
+  // 2026-12-03 (S-2, lot de correctifs) : le profil « épingle » de l'import (plafond de pixels,
+  // délai, AVIF effort 2) vit dans `image-bank/constants` : la vérification de l'image lit le même
+  // plafond que l'import, et l'après-réception lit `imageVersionFor` pour purger les URL `?v=` des
+  // anciennes images.
+  "src/server/epingles/apres-reception.ts",
+  "src/server/epingles/verifier-image.ts",
+  // 2026-12-03 (S-7, retrait des orphelins) : le test lit `MARQUEUR_EPINGLE` pour poser le même
+  // marqueur que la réception dans ses dossiers de volume factices.
+  "tests/unit/epingles/orphelins.spec.ts",
+  // Le retrait lit `getStorageBasePath` et `MARQUEUR_EPINGLE` : mêmes racine et marqueur que la
+  // réception, pour ne jamais toucher un dossier d'une autre source.
+  "src/server/epingles/orphelins.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {

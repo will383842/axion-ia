@@ -21,7 +21,7 @@ import { TEXTES_COMPTE as T } from "./textes-compte";
 
 export type ResultatCompte = { ok: true } | { ok: false; message: string };
 
-const MAX_RIB = 10 * 1024 * 1024;
+const MAX_RIB = 25 * 1024 * 1024;
 const lien = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.slice(0, 100) : "");
 
 async function dossierSigne(id: string, jeton: string) {

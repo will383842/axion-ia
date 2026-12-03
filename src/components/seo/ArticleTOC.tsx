@@ -118,6 +118,8 @@ export function ArticleTOC({
   };
 
   if (variante === "v2") {
+    // `@id` réservé aux gabarits v2 : le JSON-LD de la V1 ne change pas.
+    const listeIdentifiee = { ...itemListJsonLd, "@id": `${pageUrl}#toc` };
     // Numérotation des seuls H2 ; un H3 s'imbrique sous le H2 qui le précède.
     const groupes: Array<{ item: TocItem; enfants: TocItem[] }> = [];
     for (const item of items) {
@@ -158,7 +160,7 @@ export function ArticleTOC({
     );
     return (
       <>
-        <JsonLd data={itemListJsonLd} />
+        <JsonLd data={listeIdentifiee} />
         <nav aria-label={label} className="sommaire not-prose" {...(id ? { id } : {})}>
           <details>
             <summary>

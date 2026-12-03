@@ -12,6 +12,7 @@ name: Image Bank · Seed + Enrich (SEO/AEO/GEO)
 #   - Manuel : GitHub Actions → Run workflow
 #
 # Idempotent : seed upsert par slug, enrich skip images avec metaTitle existant.
+# Aucune option ne permet de réécrire en masse les fiches déjà enrichies.
 
 on:
   workflow_dispatch:
@@ -28,12 +29,12 @@ on:
         default: "false"
         type: choice
         options: ["false", "true"]
-      force_enrich:
-        description: "Force re-enrichissement de toutes les images"
+      portee:
+        description: "Portée : toutes (133 + lot) | nouvelles-seulement (les 8 nouvelles, création seule, sans enrichissement ni nettoyage disque)"
         required: false
-        default: "false"
+        default: "toutes"
         type: choice
-        options: ["false", "true"]
+        options: ["toutes", "nouvelles-seulement"]
 
   workflow_run:
     workflows: ["Build & Deploy · GHCR + Coolify (axion-ia.com)"]
@@ -146,6 +147,7 @@ jobs:
       # ── Disk cleanup ─────────────────────────────────────────────────────────
 
       - name: Libérer espace disque Hetzner
+        if: inputs.portee != 'nouvelles-seulement'
         run: |
           ssh -o BatchMode=yes root@178.105.55.15 bash <<'ENDSSH'
             echo "=== Disk avant ===" && df -h / | tail -1
@@ -242,18 +244,26 @@ jobs:
             root@178.105.55.15:/tmp/seed-images.cjs
           ssh -o BatchMode=yes root@178.105.55.15 \
             "docker cp /tmp/seed-images.cjs '$CONTAINER':/tmp/seed-images.cjs"
-          echo "✓ seed-images.cjs copié"
+          # Lot « Mise en situation » : `docs/` n'est pas dans l'image Docker, la
+          # fiche est donc copiée À CÔTÉ du script (lu par __dirname).
+          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+            docs/image-bank/williams/fiches.json \
+            root@178.105.55.15:/tmp/fiches-williams-8.json
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker cp /tmp/fiches-williams-8.json '$CONTAINER':/tmp/fiches-williams-8.json"
+          echo "✓ seed-images.cjs + fiches-williams-8.json copiés"
 
-      - name: Exécuter seed (133 ImageAssets)
+      - name: Exécuter seed (133 ImageAssets, ou les 8 nouvelles seules)
         if: inputs.dry_run != 'true'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
+          PORTEE: ${{ inputs.portee || 'toutes' }}
         run: |
           set -euo pipefail
           echo "── Seed 133 ImageAssets (upsert idempotent, node pur) ──"
           ssh -o BatchMode=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' sh -c \
-            'node /tmp/seed-images.cjs 2>&1'" 2>&1
+            'node /tmp/seed-images.cjs --portee=$PORTEE 2>&1'" 2>&1
           echo "── Seed terminé ──"
 
       # ── Step 2 : Enrich (node CJS pur — pas de tsx) ───────────────────────────
@@ -263,7 +273,7 @@ jobs:
       # Zéro npm install → disque pas touché → fiable à chaque run.
 
       - name: Copier enrich-images.cjs → container
-        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true'
+        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -273,14 +283,18 @@ jobs:
             root@178.105.55.15:/tmp/enrich-images.cjs
           ssh -o BatchMode=yes root@178.105.55.15 \
             "docker cp /tmp/enrich-images.cjs '$CONTAINER':/tmp/enrich-images.cjs"
-          echo "✓ enrich-images.cjs copié dans /tmp du container"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+            scripts/regles-fiche-images.cjs \
+            root@178.105.55.15:/tmp/regles-fiche-images.cjs
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker cp /tmp/regles-fiche-images.cjs '$CONTAINER':/tmp/regles-fiche-images.cjs"
+          echo "✓ enrich-images.cjs et ses règles copiés dans /tmp du container"
 
       - name: Enrichissement SEO/AEO/GEO via Claude Vision (FR)
-        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true'
+        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement'
         timeout-minutes: 45
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
-          FORCE_FLAG: ${{ inputs.force_enrich == 'true' && '--force' || '' }}
         run: |
           set -euo pipefail
           echo "── Enrichissement Claude Vision (micro-batches de 10 images) ──"
@@ -288,22 +302,34 @@ jobs:
           # Le script est idempotent : skip les images déjà enrichies.
           # --max-old-space-size=96 → GC agressif, compatible avec container slim.
           BATCH=0
+          REFUS=0 # cumul des fiches refusées : chaque refus est un appel payé pour rien
           while true; do
             BATCH=$((BATCH+1))
             echo "  [Batch $BATCH] Enrichissement..."
             OUTPUT=$(ssh -o BatchMode=yes root@178.105.55.15 \
               "docker exec -e ENRICH_DELAY_MS=1200 '$CONTAINER' sh -c \
               'cd /app && node --max-old-space-size=96 /tmp/enrich-images.cjs \
-               $FORCE_FLAG --limit 10 2>&1'" 2>&1)
+               --limit 10 2>&1'" 2>&1)
             echo "$OUTPUT"
+            REFUSEES=$(echo "$OUTPUT" | sed -n 's/^REFUSEES=//p' | tail -1)
+            REFUS=$((REFUS + ${REFUSEES:-0}))
             # Si script indique plus rien à enrichir → terminé
             # Note: "déjà enrichies" = 0 restantes, "📸  0 " = 0 images (avec espace)
             if echo "$OUTPUT" | grep -q "déjà enrichies"; then
-              echo "✅ Toutes les images enrichies."
+              echo "✅ Plus de fiche à traiter."
               break
             fi
             if echo "$OUTPUT" | grep -qF "📸  0 image"; then
               echo "✅ Plus d'images à enrichir."
+              break
+            fi
+            # Plafonds de coût : au-delà, on s'arrête et un humain regarde.
+            if [ "$REFUS" -ge 20 ]; then
+              echo "::warning::Arrêt : $REFUS fiches refusées (plafond 20). Voir les motifs ci-dessus."
+              break
+            fi
+            if [ "$BATCH" -ge 15 ]; then
+              echo "::warning::Arrêt : $BATCH lots traités (plafond 15). Le reste attendra la prochaine exécution."
               break
             fi
             # Pause entre batches (laisse le container GC)

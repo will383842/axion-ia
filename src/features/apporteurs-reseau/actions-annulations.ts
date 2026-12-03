@@ -13,6 +13,7 @@ import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { annulationRetientEncore, reportDansLesDelais } from "./annulation-rendez-vous-regles";
 import type { EtatAction } from "./actions-presentations";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 const ROLES = new Set(["super_admin", "admin"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -81,7 +82,9 @@ export async function qualifierAnnulationAction(
     revalidatePath(PAGE());
     return { etat: "ok", message: "Annulation qualifiée." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "qualifier-annulation-rdv" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "qualifier-annulation-rdv" },
+    });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }
@@ -163,7 +166,9 @@ export async function lierReportAction(_prev: EtatAction, fd: FormData): Promise
     revalidatePath(PAGE());
     return { etat: "ok", message: "Report lié." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "lier-report-rdv" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "lier-report-rdv" },
+    });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }

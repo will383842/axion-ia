@@ -38,6 +38,7 @@ import { annoncerPropositionEcarte } from "./ecart-annonce";
 import { lireAvenantEnregistre } from "./avenant/depot";
 import { finDuNiemeJourParis } from "./regles";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
+import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { versReservationProvisoire } from "./regle-attribution";
 import {
@@ -106,6 +107,10 @@ const MESSAGES_MOTIF: Readonly<Record<MotifRendezVousRefuse, string>> = {
 export function messageMotifRefuse(motif: MotifRendezVousRefuse): string {
   return MESSAGES_MOTIF[motif];
 }
+
+/** Réservé à la console : le nom de la Société y est permis (jamais côté apporteur). */
+export const MESSAGE_SOCIETE_PREMIERE =
+  "La Société avait pris cette entreprise en charge avant cette déclaration : répondez « Pas disponible » à cet apporteur.";
 
 export const MESSAGE_AUTRE_APPORTEUR =
   "Une autre déclaration, d'un autre apporteur, occupe encore cette entreprise (plus ancienne ou déjà validée) : une entreprise n'a jamais deux apporteurs. Rien n'est validé.";
@@ -367,6 +372,19 @@ export async function validerParRendezVous(
         // Sinon on ne tranche pas ici : Williams est alerté (hors transaction, ci-dessous).
         if (rattrapage && (await rattrapageEnConflit(tx, p, maintenant)))
           throw new Refus(MESSAGE_CONFLIT_RATTRAPAGE, true);
+
+        // Art. 3.5 : une déclaration reçue pendant une prise en charge de la Société est postérieure ;
+        // elle ne peut être que conservée en attente, jamais validée contre la Société. Évalué à la
+        // date de réception : c'est l'antériorité qui compte, pas l'état du jour.
+        const perim = (await lireEtablissements([p.id], tx)).get(p.id)!;
+        if (
+          await priseEnChargeSocieteOccupe(
+            { siren: p.siren, siret: perim.siret, entreprise: perim.entreprise },
+            p.recueAt,
+            tx as unknown as DbSociete,
+          )
+        )
+          throw new Refus(MESSAGE_SOCIETE_PREMIERE);
 
         // Jamais deux apporteurs : aucune autre déclaration du même périmètre ne doit occuper
         // l'entreprise (une plus ancienne qui court encore, ou une déjà validée).

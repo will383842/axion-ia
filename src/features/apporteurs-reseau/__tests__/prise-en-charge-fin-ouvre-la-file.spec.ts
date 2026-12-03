@@ -5,6 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { creerFaux, D, ligne, presentation } from "./file-attente-faux";
+import { correspond } from "./prise-en-charge-faux";
 
 const m = vi.hoisted(() => ({
   prises: [] as Array<Record<string, unknown>>,
@@ -29,7 +30,15 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     presentationReservation: { findMany: vi.fn(async () => []) },
     presentationEntreprise: { findMany: vi.fn(async () => []) },
-    priseEnChargeSociete: { findMany: vi.fn(async () => m.prises) },
+    // Le faux réutilise `correspond` de `prise-en-charge-faux` : il gère `OR` et `AND`, donc le filtre
+    // de rang (`siret` OU `null`, `enregistreeAt`) comme le filtre d'échéance de
+    // `lirePrisesEnChargeVivantes` (#2699, un `AND` de deux `OR`). Les lignes du test portent un
+    // `siren` : le filtre est appliqué en entier, rien n'est retiré.
+    priseEnChargeSociete: {
+      findMany: vi.fn(async (a?: { where?: Record<string, unknown> }) => {
+        return m.prises.filter((l) => correspond(l, a?.where ?? {}));
+      }),
+    },
   },
 }));
 vi.mock("../envois", () => ({
@@ -48,12 +57,14 @@ const HEURE = 3_600_000;
 
 function prise(o: Record<string, unknown>): Record<string, unknown> {
   return {
+    siren: "123456782",
     siret: "12345678200017",
     enregistreeAt: D("2026-11-01T10:00:00Z"),
     reserveeJusquAt: D("2026-12-30T22:59:59.999Z"),
     protegeeJusquAt: null,
     echueAt: null,
     rendezVousPrisAt: null,
+    termineeAt: null,
     ...o,
   };
 }
@@ -109,5 +120,74 @@ describe("prise en charge terminée → ouverture du premier rang", () => {
     });
     await passerFileAttente(D("2026-12-01T09:00:00Z"), bilan(), db);
     expect(m.envoyes).toHaveLength(0);
+  });
+});
+
+describe("prise en charge terminée → le rang SUIVANT est prévenu (art. 3.5, l. 214)", () => {
+  it("rang 1 écarté, puis prise en charge née APRÈS l'écartement, puis échue et repos fini : le rang 2 est informé", async () => {
+    const echueAt = D("2026-12-31T10:00:00Z");
+    const finRepos = finDuNiemeJourParis(echueAt, 30);
+    m.prises = [prise({ enregistreeAt: D("2026-11-13T10:00:00Z"), echueAt })];
+    const { etat, db } = creerFaux({
+      file: [
+        ligne({
+          id: "a",
+          statut: "effacee",
+          recueAt: D("2026-11-01T10:00:00Z"),
+          clotureeAt: D("2026-11-10T10:00:00Z"),
+        }),
+        ligne({ id: "b", recueAt: D("2026-11-02T10:00:00Z") }),
+      ],
+      presentations: [presentation("P-a"), presentation("P-b")],
+    });
+    await passerFileAttente(new Date(finRepos.getTime() + HEURE), bilan(), db);
+    expect(m.envoyes).toHaveLength(1);
+    expect(etat.file.find((l) => l.id === "b")!.statut).toBe("informee");
+  });
+
+  it("cas négatif : prise en charge née AVANT l'écartement du rang 1 → le rang 2 n'est PAS informé", async () => {
+    const echueAt = D("2026-12-31T10:00:00Z");
+    const finRepos = finDuNiemeJourParis(echueAt, 30);
+    // Prise en charge du 05/11, rang 1 écarté le 10/11 : elle n'est pas « née depuis l'écartement ».
+    m.prises = [prise({ enregistreeAt: D("2026-11-05T10:00:00Z"), echueAt })];
+    const { etat, db } = creerFaux({
+      file: [
+        ligne({
+          id: "a",
+          statut: "effacee",
+          recueAt: D("2026-11-01T10:00:00Z"),
+          clotureeAt: D("2026-11-10T10:00:00Z"),
+        }),
+        ligne({ id: "b", recueAt: D("2026-11-02T10:00:00Z") }),
+      ],
+      presentations: [presentation("P-a"), presentation("P-b")],
+    });
+    await passerFileAttente(new Date(finRepos.getTime() + HEURE), bilan(), db);
+    expect(m.envoyes).toHaveLength(0);
+    expect(etat.file.find((l) => l.id === "b")!.statut).toBe("en_attente");
+  });
+
+  it("🔑 prise en charge née après l'écartement mais sur un AUTRE SIRET : ignorée, le rang 2 n'est PAS informé", async () => {
+    const echueAt = D("2026-12-31T10:00:00Z");
+    const finRepos = finDuNiemeJourParis(echueAt, 30);
+    m.prises = [
+      prise({ enregistreeAt: D("2026-11-13T10:00:00Z"), echueAt, siret: "12345678200025" }),
+    ];
+    const { etat, db } = creerFaux({
+      file: [
+        ligne({
+          id: "a",
+          statut: "effacee",
+          recueAt: D("2026-11-01T10:00:00Z"),
+          clotureeAt: D("2026-11-10T10:00:00Z"),
+        }),
+        ligne({ id: "b", recueAt: D("2026-11-02T10:00:00Z") }),
+      ],
+      presentations: [presentation("P-a"), presentation("P-b")],
+    });
+    await passerFileAttente(new Date(finRepos.getTime() + HEURE), bilan(), db);
+    // L'autre établissement n'a rien à voir avec ce rang : sa prise en charge n'ouvre rien.
+    expect(m.envoyes).toHaveLength(0);
+    expect(etat.file.find((l) => l.id === "b")!.statut).toBe("en_attente");
   });
 });

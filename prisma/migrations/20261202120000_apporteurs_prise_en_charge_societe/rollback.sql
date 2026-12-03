@@ -3,4 +3,4 @@
 -- Sauvegarder d'abord (COPY ... TO) ; ne rien supprimer sans sauvegarde.
 --   COPY "prises_en_charge_societe" TO '/root/travaux-claude/prises_en_charge_societe.csv' WITH CSV HEADER;
 -- Pour mettre de côté plutôt que supprimer :
---   ALTER TABLE "prises_en_charge_societe" RENAME TO "prises_en_charge_societe_retire_20261129";
+--   ALTER TABLE "prises_en_charge_societe" RENAME TO "prises_en_charge_societe_retire_20261202";

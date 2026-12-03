@@ -266,6 +266,13 @@ export const PATTERN_RELANCES_INVITATION = "0 8 * * *";
 export const PATTERN_REPONSES_ENTRANTES = "*/15 * * * *";
 
 /**
+ * Relevé du dossier « Envoyés » de Zoho (2026-12) : toutes les 15 minutes, décalé de :00 (relevé
+ * des apporteurs) et de :07 (relevé des candidats) — jamais deux lectures de la même boîte à la
+ * même minute.
+ */
+export const PATTERN_EMAILS_ZOHO_ENVOYES = "4,19,34,49 * * * *";
+
+/**
  * Cadence de l'invitation automatique (2026-09-28) : toutes les 5 minutes. Une
  * candidature est invitée 15 minutes après sa réception, donc entre 15 et
  * 20 minutes (`features/commercial-application/invitation-auto.ts`).
@@ -1848,6 +1855,13 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_REPONSES_ENTRANTES,
         jobId: "apporteur-reponses-entrantes-cron",
       },
+      // 2026-12 : posée MÊME interrupteur éteint — le passage se tait alors sans appel réseau.
+      // La charge reste `{ type, tick }` : aucune donnée d'un e-mail dans Redis.
+      {
+        type: "emails-zoho-envoyes" as const,
+        pattern: PATTERN_EMAILS_ZOHO_ENVOYES,
+        jobId: "apporteur-emails-zoho-envoyes-cron",
+      },
       {
         type: "invitation-auto" as const,
         pattern: PATTERN_INVITATION_AUTO,
@@ -2017,16 +2031,22 @@ export async function bootRepeatableJobs(): Promise<void> {
     // le worker sort avant toute lecture base, Redis ou Claude (cf. `runMajArticlesJob`).
     // Le rythme, le quota et le plafond ne bougent pas — c'est le même passage que le cron,
     // simplement plus tôt.
-    await majArticlesQueue.add(
-      "maj-articles-amorcage",
-      { tick },
-      {
-        jobId: `maj-articles-amorcage-${tick.slice(0, 10)}`,
-        attempts: 1,
-        removeOnComplete: { count: 50 },
-        removeOnFail: { count: 100 },
-      },
-    );
+    //
+    // INTERRUPTEUR ÉTEINT : pas d'amorçage. Un passage qui sort en « desactive » consommerait quand
+    // même le jobId du jour (`removeOnComplete`) : allumé plus tard dans la journée, l'amorçage
+    // serait ignoré. Le cron de 10 h 07 reste posé dans tous les cas.
+    if (process.env["MAJ_ARTICLES_ACTIVE"] === "true") {
+      await majArticlesQueue.add(
+        "maj-articles-amorcage",
+        { tick },
+        {
+          jobId: `maj-articles-amorcage-${tick.slice(0, 10)}`,
+          attempts: 1,
+          removeOnComplete: { count: 50 },
+          removeOnFail: { count: 100 },
+        },
+      );
+    }
   }
 
   // ── Chaîne éditoriale C15 — analyse hebdomadaire (lundi 09 h 17 à Paris) ──

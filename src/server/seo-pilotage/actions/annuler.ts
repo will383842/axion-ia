@@ -23,6 +23,7 @@ export interface TxAnnulation {
       champ: string;
       etat: string;
       avant: unknown;
+      apres: unknown;
       hashApres: string | null;
       dateAvant: Date | null;
     } | null>;
@@ -62,13 +63,25 @@ export async function annulerModification(
 
   const actuel = await tx.articleTranslation.findFirst({
     where: { articleId: m.cibleId, locale: "fr" },
-    select: { body: true },
+    select: { body: true, metaTitle: true, metaDescription: true },
   });
   if (!actuel || !m.hashApres || hashTexte(actuel.body) !== m.hashApres) {
     return { ok: false, motif: "conflit" };
   }
 
   const avant = m.avant;
+  // Méta : restaurées seulement si la modification les avait remplacées (`avant` les porte), et
+  // seulement si elles valent encore ce qu'elle avait écrit.
+  const apres = (m.apres ?? {}) as { metaTitle?: string; metaDescription?: string };
+  const metaEcrites: { metaTitle?: string | null; metaDescription?: string | null } = {};
+  const metaRendues: { metaTitle?: string | null; metaDescription?: string | null } = {};
+  for (const champ of ["metaTitle", "metaDescription"] as const) {
+    if (!Object.prototype.hasOwnProperty.call(avant, champ)) continue;
+    const ecrite = apres[champ] ?? null;
+    if ((actuel[champ] ?? null) !== ecrite) return { ok: false, motif: "conflit" };
+    metaEcrites[champ] = ecrite;
+    metaRendues[champ] = avant[champ] ?? null;
+  }
   // 1. Prise de l'annulation, conditionnelle à l'état : deux clics ne passent pas ensemble.
   const prise = await tx.seoModification.updateMany({
     where: { id: m.id, etat: { in: ["appliquee", "mesuree"] } },
@@ -78,8 +91,9 @@ export async function annulerModification(
   // 2. Restauration CONDITIONNELLE au corps dont le hachage vient d'être vérifié : une écriture
   //    arrivée entre-temps n'est jamais écrasée (la transaction est alors annulée).
   const rendu = await tx.articleTranslation.updateMany({
-    where: { articleId: m.cibleId, locale: "fr", body: actuel.body },
+    where: { articleId: m.cibleId, locale: "fr", body: actuel.body, ...metaEcrites },
     data: {
+      ...metaRendues,
       body: avant.body,
       bodyText: avant.bodyText,
       bodyJson:

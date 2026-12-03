@@ -31,7 +31,14 @@ describe("migration des annulations de rendez-vous", () => {
         !d.endsWith("_apporteurs_rotation_rib") &&
         !d.endsWith("_bing_pages_semaine") &&
         !d.endsWith("_apporteurs_presentation_registre") &&
-        !d.endsWith("_maj_8_articles_2027"),
+        !d.endsWith("_maj_8_articles_2027") &&
+        !d.endsWith("_dette_null_8_articles_2027") &&
+        !d.endsWith("_team_members_page_apporteur") &&
+        !d.endsWith("_g9_3_galerie_doublons_renommages") &&
+        !d.endsWith("_epingles_sur_page") &&
+        !d.endsWith("_image_bank_faq_liens_fiche") &&
+        !d.endsWith("_piece_apporteur_type_autre") &&
+        !d.endsWith("_piece_apporteur_type_photo"),
     );
     // Les migrations d'autres chantiers, posées après, sont admises : liste fermée.
     const fautives = autres.filter(
@@ -40,7 +47,9 @@ describe("migration des annulations de rendez-vous", () => {
         !d.endsWith("_porte_qualite_content_intentions") &&
         !d.endsWith("_contenu_rendez_vous_origines") &&
         !d.endsWith("_refus_reecriture") &&
-        !d.endsWith("_regroupement_articles_choisir_formation_ia"),
+        !d.endsWith("_regroupement_articles_choisir_formation_ia") &&
+        !d.endsWith("_emails_zoho_envoyes") &&
+        !d.endsWith("_cible_effacement_zoho_envoyes"),
     );
     expect(fautives).toEqual([]);
   });

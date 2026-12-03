@@ -36,6 +36,7 @@ const SEUIL = formatAmount(seuilGarantieEur(), "fr");
 export { GARANTIE, JETON_PRIX };
 
 /** Le seul libellé de bouton de la page (haut, déroulé, prix, appel final, barre mobile). */
+export { altIllustrationSecteur } from "@/content/journee-ia-illustrations";
 export const LIBELLE_CTA = "Réserver un appel";
 
 /** Titre de la page (56 caractères) : il porte la marque, donc il est rendu tel quel. */

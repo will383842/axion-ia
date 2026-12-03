@@ -11,14 +11,33 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const findMany = vi.fn();
 vi.mock("@/lib/prisma", () => ({ prisma: { imageAsset: { findMany } } }));
 
-import { hasSubstantiveContent, isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
+import {
+  hasSubstantiveContent,
+  isGalleryPageIndexable,
+  slugVilleImage,
+  villeImageIndexable,
+} from "@/server/image-bank/indexabilite";
 
 const LONG = "x".repeat(100);
+const HORS_VILLE = { module: null, targetCity: null, geoPlacename: null };
+const deVille = (targetCity: string | null, geoPlacename: string | null = null) => ({
+  module: "ville",
+  targetCity,
+  geoPlacename,
+});
 
-function image(slug: string, extra: { description?: string | null; aiSummary?: string | null }) {
+function image(
+  slug: string,
+  extra: { description?: string | null; aiSummary?: string | null },
+  ville: { module: string | null; targetCity: string | null; geoPlacename: string | null } = {
+    module: null,
+    targetCity: null,
+    geoPlacename: null,
+  },
+) {
   return {
     filePath: `/img/${slug}.jpg`,
-    geoPlacename: null,
+    ...ville,
     licenseUrl: null,
     updatedAt: new Date("2026-11-01"),
     publishedAt: new Date("2026-11-01"),
@@ -45,8 +64,38 @@ describe("prédicat partagé", () => {
     expect(hasSubstantiveContent({ description: `  ${"x".repeat(98)}  ` })).toBe(false);
   });
   it("seul le FR est indexable", () => {
-    expect(isGalleryPageIndexable("fr", { description: LONG })).toBe(true);
-    expect(isGalleryPageIndexable("en", { description: LONG })).toBe(false);
+    expect(isGalleryPageIndexable("fr", { description: LONG }, HORS_VILLE)).toBe(true);
+    expect(isGalleryPageIndexable("en", { description: LONG }, HORS_VILLE)).toBe(false);
+  });
+});
+
+describe("images de ville : indexées seulement si la page de la ville l'est", () => {
+  const indexable = (img: Parameters<typeof villeImageIndexable>[0]) =>
+    isGalleryPageIndexable("fr", { description: LONG }, img);
+
+  it("slug de ville : virgule, accents, espaces ; null si vide", () => {
+    expect(slugVilleImage(deVille(null, "Lyon, France"))).toBe("lyon");
+    expect(slugVilleImage(deVille("Saint-Étienne", "Paris"))).toBe("saint-etienne");
+    expect(slugVilleImage(deVille(" Le Havre "))).toBe("le-havre");
+    expect(slugVilleImage(deVille(null))).toBeNull();
+    expect(slugVilleImage(deVille(" , France"))).toBeNull();
+  });
+
+  it("ville hors liste : non indexable", () => {
+    expect(indexable(deVille("Cannes"))).toBe(false);
+    expect(indexable(deVille(null))).toBe(false);
+  });
+
+  it("ville de la liste : indexable", () => {
+    expect(indexable(deVille(null, "Lyon, France"))).toBe(true);
+    for (const ville of ["Saint-Étienne", "Nîmes", "Le Havre", "Grenoble"]) {
+      expect(indexable(deVille(ville)), ville).toBe(true);
+    }
+  });
+
+  it("un autre module n'est pas concerné ; l'anglais reste exclu", () => {
+    expect(indexable({ module: "audits", targetCity: "Cannes", geoPlacename: null })).toBe(true);
+    expect(isGalleryPageIndexable("en", { description: LONG }, deVille("Lyon"))).toBe(false);
   });
 });
 
@@ -68,6 +117,17 @@ describe("images-fr.xml", () => {
     expect(xml).not.toContain("/galerie/image-vide");
     expect(xml).toContain("/galerie/image-enrichie");
     expect(xml).toContain("/galerie/image-resume-ia");
+  });
+
+  it("image de ville : seule celle d'une ville indexée est annoncée", async () => {
+    findMany.mockResolvedValue([
+      image("image-cannes", { description: LONG }, deVille("Cannes")),
+      image("image-lyon", { description: LONG }, deVille("Lyon")),
+    ]);
+    const { GET } = await import("@/app/sitemaps/images-fr.xml/route");
+    const xml = await (await GET()).text();
+    expect(xml).not.toContain("/galerie/image-cannes");
+    expect(xml).toContain("/galerie/image-lyon");
   });
 
   it("la requête sélectionne description et aiSummary", async () => {

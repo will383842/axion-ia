@@ -19,6 +19,7 @@ import {
 import { enqueueEmail } from "@/server/queue/queues";
 import type { EmailJobName } from "@/server/queue/types";
 
+import { appliquerModele } from "./modeles-emails";
 import { signalerErreurReseau } from "./signaler";
 import { prisma } from "@/lib/prisma";
 import { urlDossier } from "./jeton";
@@ -27,9 +28,12 @@ import { GABARITS_ARGENT, argentEnJeu, retraitDe } from "./retrait";
 export type GabaritApporteur =
   | "apporteur-dossier-lien"
   | "apporteur-dossier-a-completer"
+  | "apporteur-pieces-a-renvoyer"
   | "apporteur-dossier-refuse"
   | "apporteur-dossier-a-verifier"
   | "apporteur-dossier-recu"
+  | "apporteur-kbis-a-deposer"
+  | "apporteur-photo-a-refaire"
   | "apporteur-commission-suspension"
   | "apporteur-regime-tva"
   | "apporteur-manquement"
@@ -81,10 +85,13 @@ const GABARITS_SANS_LIEN_ESPACE: ReadonlySet<string> = new Set(GABARITS_COMPTE_B
 export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-dossier-lien",
   "apporteur-dossier-a-completer",
+  "apporteur-pieces-a-renvoyer",
   "apporteur-dossier-refuse",
   // « apporteur-dossier-a-verifier » n'y est PAS (relecture de a1, 08/10) : c'est l'alerte
   // INTERNE envoyée à Williams, pas un e-mail à l'apporteur — elle ne se coupe jamais.
   "apporteur-dossier-recu",
+  "apporteur-kbis-a-deposer",
+  "apporteur-photo-a-refaire",
   "apporteur-commission-suspension",
   "apporteur-regime-tva",
   "apporteur-manquement",
@@ -144,10 +151,13 @@ export type { ResultatEnvoi };
 const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-dossier-lien",
   "apporteur-dossier-a-completer",
+  "apporteur-pieces-a-renvoyer",
   "apporteur-dossier-refuse",
   // « apporteur-dossier-a-verifier » n'y est PAS (relecture de a1, 08/10) : c'est l'alerte
   // INTERNE envoyée à Williams, pas un e-mail à l'apporteur — elle ne se coupe jamais.
   "apporteur-dossier-recu",
+  "apporteur-kbis-a-deposer",
+  "apporteur-photo-a-refaire",
   "apporteur-commission-suspension",
   "apporteur-regime-tva",
   "apporteur-manquement",
@@ -233,7 +243,9 @@ export async function envoyer(e: EnvoiApporteur): Promise<ResultatEnvoi> {
     }
     const jobId = jobIdSansDeuxPoints(e.jobId);
     if (jobId) await retirerEnvoiEchoue(jobId);
-    const payload = await avecLienEspace(e);
+    // Modèle modifié en console (objet + texte) : s'applique aux envois automatiques comme aux
+    // manuels ; un texte ou un objet posé à la main l'emporte. Sans modèle : charge inchangée.
+    const payload = await avecLienEspace({ ...e, payload: await appliquerModele(e) });
     const r = await enqueueEmail(e.gabarit as EmailJobName, e.destinataire, "fr", payload, {
       entityType: e.entityType,
       entityId: e.entityId,
@@ -242,7 +254,12 @@ export async function envoyer(e: EnvoiApporteur): Promise<ResultatEnvoi> {
     });
     return resultatDeLEnfilage(r);
   } catch (err) {
-    signalerErreurReseau(`envoi ${e.gabarit}`, err);
+    // Nom de l'erreur seulement : le message d'un relais ou d'une file peut citer l'adresse du
+    // destinataire ou le lien personnel du dossier, qui ne doivent jamais partir vers Sentry.
+    signalerErreurReseau(
+      `envoi ${e.gabarit}`,
+      new Error(err instanceof Error ? err.name : "Erreur"),
+    );
     return "indisponible";
   }
 }
@@ -288,5 +305,27 @@ export async function envoyerConfirmationVirement(e: {
       dateVirement: e.dateVirement,
       ...(e.compteFin ? { compteFin: e.compteFin } : {}),
     },
+  });
+}
+
+/**
+ * « Votre photo est à refaire » (lot 39, PR 6) — envoyé à l'apporteur quand un administrateur refuse la photo
+ * de sa page « Équipe ». Le motif est une phrase de la liste fermée (`CRITERES_PHOTO`), déjà rédigée ; la clé
+ * d'idempotence porte la date du refus, pour qu'un second refus (après une nouvelle photo) reparte.
+ */
+export async function envoyerPhotoARefaire(e: {
+  apporteurId: string;
+  destinataire: string;
+  prenom: string;
+  motif: string;
+  refuseLe: Date;
+}): Promise<ResultatEnvoi> {
+  return envoyer({
+    gabarit: "apporteur-photo-a-refaire",
+    destinataire: e.destinataire,
+    entityType: "ApporteurReseau",
+    entityId: e.apporteurId,
+    jobId: `apporteur-photo-a-refaire-${e.apporteurId}-${e.refuseLe.getTime()}`,
+    payload: { prenom: e.prenom, motif: e.motif },
   });
 }

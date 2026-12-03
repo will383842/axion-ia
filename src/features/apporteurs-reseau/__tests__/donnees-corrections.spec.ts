@@ -16,6 +16,10 @@ vi.mock("@/lib/pii-crypto", () => ({
   chiffrerOctetsPii: (b: Buffer) => Buffer.concat([Buffer.from("AXB1"), b]),
   dechiffrerOctetsPii: (b: Buffer) => b.subarray(4),
 }));
+const { alerteInterne } = vi.hoisted(() => ({ alerteInterne: vi.fn(async () => true) }));
+vi.mock("../alerte-interne", () => ({
+  alerteInterne: (...a: unknown[]) => (alerteInterne as (...x: unknown[]) => unknown)(...a),
+}));
 const { signaler } = vi.hoisted(() => ({ signaler: vi.fn() }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: (...a: unknown[]) => signaler(...a) }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
@@ -88,7 +92,7 @@ import {
   lienDossierBienForme,
   urlDossierExemple,
 } from "../jeton";
-import { CLE_REGISTRE_INDISPONIBLE } from "../signature-regles";
+import { CLE_REGISTRE_INDISPONIBLE, CLE_REGISTRE_RAISON } from "../signature-regles";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const JETON = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCdE"; // 43 caractères
@@ -96,6 +100,7 @@ const PDF = new TextEncoder().encode("%PDF-1.4\n...");
 
 beforeEach(() => {
   vi.clearAllMocks();
+  p.pieceUpdateMany.mockResolvedValue({ count: 0 });
   p.pieceFindMany.mockResolvedValue([]);
   p.pieceCreate.mockResolvedValue({ id: "piece-neuve" });
   analyserOctets.mockResolvedValue({ issue: "sain" });
@@ -173,39 +178,27 @@ describe("antivirus : le verdict « sain » est obligatoire", () => {
   });
 });
 
-describe("RGPD : pièce d'identité remplacée", () => {
-  it("le contenu de l'ancienne pièce d'identité est purgé au remplacement", async () => {
-    p.pieceFindMany.mockResolvedValue([{ id: "ancienne" }]);
+describe("pièce remplacée : l'ancienne version est gardée", () => {
+  it("une identité remplacée : ancienne marquée remplacée, contenu non effacé", async () => {
     expect(await deposerPiece(ID, "identite", "cni.pdf", PDF)).toEqual({ ok: true });
-    expect(p.contenuDeleteMany).toHaveBeenCalledWith({ where: { pieceId: { in: ["ancienne"] } } });
+    expect(p.contenuDeleteMany).not.toHaveBeenCalled();
     expect(p.pieceUpdateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: { in: ["ancienne"] }, purgeeAt: null },
-        data: { purgeeAt: expect.any(Date) },
+        where: { apporteurId: ID, type: "identite", remplaceeAt: null },
+        data: { remplaceeAt: expect.any(Date) },
       }),
     );
-    // Le filtre ne vise que l'identité courante de CET apporteur.
-    expect(p.pieceFindMany.mock.calls[0]![0].where).toMatchObject({
-      apporteurId: ID,
-      type: { in: ["identite"] },
-      remplaceeAt: null,
-    });
+    expect(p.pieceUpdateMany).not.toHaveBeenCalledWith(
+      expect.objectContaining({ data: { purgeeAt: expect.any(Date) } }),
+    );
   });
 
-  it("un RIB remplacé : le contenu de l'ancien RIB est purgé, celui de l'identité n'est pas visé", async () => {
-    p.pieceFindMany.mockResolvedValue([{ id: "ancien-rib" }]);
+  it("un RIB remplacé : même règle", async () => {
     expect(await deposerPiece(ID, "rib", "rib.pdf", PDF)).toEqual({ ok: true });
-    expect(p.contenuDeleteMany).toHaveBeenCalledWith({
-      where: { pieceId: { in: ["ancien-rib"] } },
-    });
-    expect(p.pieceFindMany.mock.calls[0]![0].where).toMatchObject({
-      apporteurId: ID,
-      type: { in: ["rib"] },
-      remplaceeAt: null,
-    });
+    expect(p.contenuDeleteMany).not.toHaveBeenCalled();
   });
 
-  it("une attestation de vigilance remplacée n'est pas purgée par ce chemin", async () => {
+  it("une attestation de vigilance remplacée n'est pas purgée non plus", async () => {
     await deposerPiece(ID, "vigilance", "attestation.pdf", PDF);
     expect(p.contenuDeleteMany).not.toHaveBeenCalled();
   });
@@ -234,6 +227,66 @@ describe("D10 : registre muet, le dossier est marqué « à contrôler »", () =
   it("retire le marqueur quand le registre répond ensuite", async () => {
     p.apporteurFindUnique.mockResolvedValue({
       declarations: { dec_1: "x", [CLE_REGISTRE_INDISPONIBLE]: "2026-10-05" },
+    });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: false });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).toEqual({ dec_1: "x" });
+  });
+
+  const ancienne = { dec_1: "x", _kbis_demande_at: "2026-09-01T00:00:00.000Z" };
+
+  it("lever le marqueur efface l'ancienne date de demande Kbis", async () => {
+    p.apporteurFindUnique.mockResolvedValue({
+      declarations: { ...ancienne, [CLE_REGISTRE_INDISPONIBLE]: "2026-10-05" },
+    });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: false });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).toEqual({ dec_1: "x" });
+  });
+
+  it("poser un marqueur absent efface l'ancienne date de demande Kbis", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ declarations: { ...ancienne } });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: true });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).not.toHaveProperty(
+      "_kbis_demande_at",
+    );
+  });
+
+  it("reposer un marqueur déjà présent CONSERVE la date de demande Kbis", async () => {
+    p.apporteurFindUnique.mockResolvedValue({
+      declarations: { ...ancienne, [CLE_REGISTRE_INDISPONIBLE]: "2026-10-05" },
+    });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: true });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations._kbis_demande_at).toBe(
+      "2026-09-01T00:00:00.000Z",
+    );
+  });
+
+  it("pose la raison (introuvable / indisponible) à côté du marqueur", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ declarations: {} });
+    await enregistrerActivite(ID, {
+      ...saisie,
+      registreIndisponible: true,
+      registreRaison: "introuvable",
+    });
+    const d = p.apporteurUpdate.mock.calls[0]![0].data.declarations;
+    expect(d[CLE_REGISTRE_RAISON]).toBe("introuvable");
+    expect(typeof d[CLE_REGISTRE_INDISPONIBLE]).toBe("string");
+  });
+
+  it("raison absente : « indisponible » par défaut", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ declarations: {} });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: true });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations[CLE_REGISTRE_RAISON]).toBe(
+      "indisponible",
+    );
+  });
+
+  it("retire la raison avec le marqueur quand le registre répond", async () => {
+    p.apporteurFindUnique.mockResolvedValue({
+      declarations: {
+        dec_1: "x",
+        [CLE_REGISTRE_INDISPONIBLE]: "2026-10-05",
+        [CLE_REGISTRE_RAISON]: "introuvable",
+      },
     });
     await enregistrerActivite(ID, { ...saisie, registreIndisponible: false });
     expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).toEqual({ dec_1: "x" });
@@ -376,5 +429,36 @@ describe("D17 : dossier refusé puis « Retenu » plus tard", () => {
     });
     expect(await ouvrirDossierDepuisCandidature("s1")).toMatchObject({ versionLien: 1 });
     expect(p.apporteurUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("redépôt à l'état « à vérifier » : Williams est prévenu", () => {
+  it.each(["identite", "rib", "rc_pro"] as const)(
+    "%s : une alerte interne par pièce",
+    async (type) => {
+      p.apporteurFindUnique.mockResolvedValue({
+        statut: "a_verifier",
+        prenom: "enc:Claire",
+        nom: "enc:Martin",
+      });
+      expect(await deposerPiece(ID, type, "p.pdf", PDF)).toEqual({ ok: true });
+      expect(alerteInterne).toHaveBeenCalledTimes(1);
+      const a = (alerteInterne.mock.calls[0] as unknown as [Record<string, unknown>])[0];
+      expect(a.jobId).toBe("apporteur-piece-redeposee-piece-neuve");
+      expect(a.cibleId).toBe(ID);
+      expect(JSON.stringify(a)).not.toMatch(/jeton|AbCdEf/);
+    },
+  );
+
+  it("dossier en cours : aucune alerte", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ statut: "dossier_en_cours", prenom: "x", nom: "y" });
+    await deposerPiece(ID, "rib", "p.pdf", PDF);
+    expect(alerteInterne).not.toHaveBeenCalled();
+  });
+
+  it("une alerte qui lève ne fait pas échouer le dépôt", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ statut: "a_verifier", prenom: "x", nom: "y" });
+    alerteInterne.mockRejectedValueOnce(new Error("file"));
+    expect(await deposerPiece(ID, "rib", "p.pdf", PDF)).toEqual({ ok: true });
   });
 });

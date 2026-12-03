@@ -20,10 +20,8 @@
 //     Aucune donnée personnelle ne transite dans une URL.
 //  2. envoie l'événement Plausible « Lead Apporteur Submitted » (sans cookie,
 //     sans consentement), `landing` = le canal réel (`facebook`, `linkedin`…) ;
-//  3. navigue vers `/apporteur-affaires/merci?c=<id>` — la page qui tire l'événement
-//     `Lead` du pixel Meta avec cet identifiant, dédoublonné avec l'envoi
-//     serveur fait par l'action. Sans `?c=` quand le contact ne vient pas de
-//     Facebook (29/09) : aucun `Lead` Meta pour un contact LinkedIn.
+//  3. navigue vers `/appel/apporteur` (la page merci est supprimée, L5) — le `Lead` Meta part au clic de réservation
+//     (`LienReservationApporteur`), plus d'identifiant dans l'URL.
 //
 // ── Contexte d'attribution posté avec le formulaire ─────────────────────────
 // `location.search` (utm_* et fbclid), le cookie `_fbp` s'il existe (donc

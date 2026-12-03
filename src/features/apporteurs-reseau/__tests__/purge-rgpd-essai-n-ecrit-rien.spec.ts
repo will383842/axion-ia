@@ -58,7 +58,7 @@ describe("mode essai", () => {
     const p = etat.prisma as ReturnType<typeof fauxPrisma>;
     expect(ecritures(p.appels)).toEqual([]);
     expect(b.parRegle.refuse_6mois).toBe(1);
-    expect(b.parRegle.piece_6mois).toBe(1);
+    expect(b.parRegle.piece_6mois).toBe(0);
     expect(etat.alertes).toHaveLength(1);
     const texte = JSON.stringify(etat.alertes[0]);
     expect(texte).not.toMatch(/a1|a2|p9/);

@@ -15,6 +15,8 @@ const d = vi.hoisted(() => ({
 
 const fiches = vi.hoisted(() => ({
   lireFicheApporteur: vi.fn(),
+  lirePiecesHistorique: () => Promise.resolve([]),
+  lirePhotoCourante: () => Promise.resolve(null),
 }));
 
 vi.mock("@/auth", () => ({ auth: () => Promise.resolve({ user: { id: "u1", role: "admin" } }) }));
@@ -75,6 +77,9 @@ vi.mock("@/components/admin/apporteurs/fiche/MessagesRecus", () => ({
   MessagesRecus: () => null,
 }));
 vi.mock("@/components/admin/apporteurs/fiche/LienArchive", () => ({ LienArchive: () => null }));
+vi.mock("@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche", () => ({
+  lireRendezVousCalendlyDeLaFiche: async () => ({ etat: "sans_dossier" }),
+}));
 vi.mock("@/features/apporteurs-reseau/solde-negatif", () => ({
   lireSoldeNegatif: async () => null,
 }));
@@ -102,11 +107,14 @@ vi.mock("@/features/apporteurs-reseau/retrait", () => ({
   argentEnJeu: async () => false,
 }));
 vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
+  lireSuiviDemandePieces: async () => null,
   lireSuiviEnvoiContrat: async () => d.suivi,
 }));
 vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
   LIBELLE_STATUT_APPORTEUR: { dossier_en_cours: "Dossier en cours" },
   lireFicheApporteur: () => fiches.lireFicheApporteur(),
+  lirePiecesHistorique: () => Promise.resolve([]),
+  lirePhotoCourante: () => Promise.resolve(null),
   lireChangementsRegimeTva: async () => [],
   lireHistoriqueEmailsApporteur: async () => [],
   lireHistoriqueEmailsApporteurDetail: async () => ({ emails: [], tronque: false, adresses: [] }),

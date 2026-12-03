@@ -42,7 +42,7 @@ export const WILLIAMS_LINKEDIN = FOUNDER.linkedin;
  * qui en invente. Même fichier que la home et que `Organization.founder` :
  * une entité, une photo, un `contentUrl`.
  */
-const WILLIAMS_PHOTO = "/illustrations/home-founder-william.avif";
+export const WILLIAMS_PHOTO = "/illustrations/home-founder-william.avif";
 const WILLIAMS_PHOTO_LARGEUR = 2048;
 const WILLIAMS_PHOTO_HAUTEUR = 2048;
 

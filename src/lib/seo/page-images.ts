@@ -27,8 +27,14 @@
 // (aucune régression a11y/SEO). En cas de doute, la page est la référence.
 
 import { CLIENT_SECTORS } from "@/content/sectors";
+import {
+  altIllustrationSecteur,
+  ILLUSTRATIONS_JOURNEE_IA,
+} from "@/content/journee-ia-illustrations";
 import { FAQ_IMAGES } from "@/content/faq/faq-images";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
+import { getFormationsV2ByCategorie } from "@/content/formations/catalog-v2";
+import { getFormationImage, getFormationImageCredit } from "@/content/formations/catalog-v2-facts";
 
 /** Emplacement de rendu de l'image sur la page (pour que la page filtre son manifeste). */
 import { HOME_IMAGES } from "@/content/home/home-images";
@@ -115,8 +121,8 @@ const SECTOR_PAGE_IMAGES: readonly PageImagesManifest[] = CLIENT_SECTORS.map((s)
       src: "/illustrations/home-founder-william.avif",
       nameFr: `Williams — Fondateur Axion-IA, référent IA pour ${s.labelFr}`,
       nameEn: `Williams — Axion-IA founder, AI lead for ${s.labelFr}`,
-      altFr: `Portrait de Williams, fondateur d'Axion-IA. Avec son équipe, il accompagne ${s.fullFr} sur l'IA — audit, formation, implémentation, 1-to-1 et sites web augmentés, avec des cas d'usage métier chiffrés.`,
-      altEn: `Portrait of Williams, Axion-IA founder. With his team, he supports ${s.fullFr} on AI — audit, training, implementation, 1-to-1 and AI-augmented websites, with quantified business use cases.`,
+      altFr: `Portrait de Williams, fondateur d'Axion-IA, qui accompagne avec les collaborateurs d'Axion-IA ${s.fullFr} sur l'IA — audit, formation, implémentation, 1-to-1 et sites web augmentés, avec des cas d'usage métier chiffrés.`,
+      altEn: `Portrait of Williams, Axion-IA founder, who supports ${s.fullFr} on AI together with Axion-IA's collaborators — audit, training, implementation, 1-to-1 and AI-augmented websites, with quantified business use cases.`,
       width: 800,
       height: 1000,
       slot: "portrait",
@@ -186,7 +192,94 @@ const SECTEURS_ACCUEIL: ReadonlyArray<readonly [string, string]> = [
   ["restauration_hotellerie", "Hôtellerie et restauration"],
 ];
 
+// ===== Audit 2026-12 — pages cibles absentes du sitemap images =====
+// Fichiers locaux déjà rendus par les pages (a-propos, journée IA) ou déjà servis
+// sur le site (portrait fondateur, bandeau équipe, photos sectorielles).
+const PORTRAIT_FONDATEUR_2026_12: PageImage = {
+  src: "/illustrations/home-founder-william.avif",
+  nameFr: "Williams Jullin — fondateur d'Axion-IA",
+  nameEn: "Williams Jullin — Axion-IA founder",
+  altFr: "Portrait de Williams Jullin, fondateur d'Axion-IA, spécialiste de l'IA pour les PME.",
+  altEn: "Portrait of Williams Jullin, founder of Axion-IA, AI specialist for SMEs.",
+  width: 2048,
+  height: 2048,
+  slot: "portrait",
+};
+const AUDIT_2026_12_PAGES: readonly PageImagesManifest[] = [
+  {
+    path: "/a-propos",
+    images: [
+      {
+        src: "/illustrations/a-propos/valeurs.avif",
+        // Photo Unsplash (cf. `about-photos.ts`) : droits au photographe → pas de CC BY.
+        origin: "unsplash" as const,
+        nameFr: "La précision opérationnelle d'Axion-IA",
+        nameEn: "Axion-IA's operational precision",
+        altFr:
+          "Concepteur au travail, casque sur les oreilles, esquissant un schéma — la précision opérationnelle d'Axion-IA.",
+        altEn:
+          "A maker at work, headphones on, sketching a diagram — Axion-IA's operational precision.",
+        width: 1200,
+        height: 1200,
+        slot: "inline",
+      },
+      {
+        src: "/illustrations/a-propos/closing.avif",
+        origin: "unsplash" as const,
+        nameFr: "Un cabinet IA opérationnel en activité",
+        nameEn: "An operational AI consultancy at work",
+        altFr:
+          "Une équipe réunie autour d'ordinateurs portables dans un bureau lumineux — un cabinet IA opérationnel en activité.",
+        altEn:
+          "A team gathered around laptops in a bright office — an operational AI consultancy at work.",
+        width: 1600,
+        height: 900,
+        slot: "banner",
+      },
+    ],
+  },
+  {
+    path: "/equipe/williams",
+    images: [{ ...PORTRAIT_FONDATEUR_2026_12, representativeOfPage: true }],
+  },
+  {
+    path: "/journee-ia",
+    images: ILLUSTRATIONS_JOURNEE_IA.map((e) => ({
+      src: `/illustrations/secteurs/${e.image}.avif`,
+      origin: "unsplash" as const,
+      nameFr: `Journée IA — ${e.secteur}`,
+      nameEn: `AI Day — ${e.secteur}`,
+      altFr: altIllustrationSecteur(e.secteur),
+      altEn: altIllustrationSecteur(e.secteur),
+      width: 1600,
+      height: 1000,
+      slot: "grid" as const,
+    })),
+  },
+  {
+    path: "/formations/secteurs",
+    // Cartes réellement rendues (FormationCategorieListing > FormationFormatCard) :
+    // même source que le rendu (getFormationImage / getFormationImageCredit).
+    images: getFormationsV2ByCategorie("secteur").map((f, i) => {
+      const img = getFormationImage(f);
+      return {
+        src: img.src,
+        ...(getFormationImageCredit(f) ? { origin: "unsplash" as const } : {}),
+        nameFr: f.titreFr,
+        nameEn: f.titreFr,
+        altFr: img.altFr,
+        altEn: img.altFr,
+        width: 1280,
+        height: 800,
+        slot: "grid" as const,
+        ...(i === 0 ? { representativeOfPage: true } : {}),
+      };
+    }),
+  },
+];
+
 export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
+  ...AUDIT_2026_12_PAGES,
   // ===== Cas concrets (index / listing) =====
   // Images SEO-only (pas rendues en <Image> sur la page : le héro affiche des
   // mini-cards CaseStudiesHeroSchema). Ce sont les photos « proof social » —
@@ -226,7 +319,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Williams — Fondateur Axion-IA et garant des cas clients",
         nameEn: "Williams — Axion-IA founder, guarantor of client case studies",
         altFr:
-          "Portrait de Williams, fondateur d'Axion-IA. Pilote personnellement les missions cas clients IA et garantit l'authenticité des résultats chiffrés présentés sur Axion-IA.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page des cas concrets.",
         altEn:
           "Portrait of Williams, Axion-IA founder. Personally drives client AI missions and guarantees the authenticity of quantified results presented on Axion-IA.",
         width: 800,
@@ -661,7 +754,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Williams — Fondateur Axion-IA, expert agents IA agentiques",
         nameEn: "Williams — Axion-IA founder, agentic AI expert",
         altFr:
-          "Portrait de Williams, fondateur d'Axion-IA. Pilote personnellement les projets d'agents IA agentiques pour dirigeants TPE et PME — choix framework, orchestration, garde-fous, production sécurisée.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur les agents IA.",
         altEn:
           "Portrait of Williams, Axion-IA founder. Personally drives agentic AI projects for small business and SME executives — framework choice, orchestration, guardrails, secure production deployment.",
         width: 800,
@@ -719,7 +812,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Williams — Fondateur Axion-IA, expert IA sur-mesure",
         nameEn: "Williams — Axion-IA founder, custom AI expert",
         altFr:
-          "Portrait de Williams, fondateur d'Axion-IA. Pilote personnellement les projets d'IA sur-mesure pour dirigeants TPE et PME — cadrage métier, choix d'architecture, mise en production sécurisée.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur l'IA sur mesure.",
         altEn:
           "Portrait of Williams, Axion-IA founder. Personally drives custom AI projects for small business and SME executives — business scoping, architecture choice, secure production deployment.",
         width: 800,
@@ -748,7 +841,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Williams — Fondateur Axion-IA, expert automatisation processus IA",
         nameEn: "Williams — Axion-IA founder, AI process automation expert",
         altFr:
-          "Portrait de Williams, fondateur d'Axion-IA. Pilote personnellement les projets d'automatisation de processus IA pour dirigeants TPE et PME — cartographie des flux, ROI par étape, conduite du changement.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur l'automatisation des processus.",
         altEn:
           "Portrait of Williams, Axion-IA founder. Personally drives AI process automation projects for small business and SME executives — flow mapping, step-by-step ROI, change management.",
         width: 800,
@@ -777,7 +870,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Williams — Fondateur Axion-IA, expert structuration données IA",
         nameEn: "Williams — Axion-IA founder, AI data structuring expert",
         altFr:
-          "Portrait de Williams, fondateur d'Axion-IA. Pilote personnellement les projets de structuration de données IA pour dirigeants TPE et PME — audit data, modélisation, gouvernance, mise en qualité progressive.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur la structuration des données.",
         altEn:
           "Portrait of Williams, Axion-IA founder. Personally drives AI data structuring projects for small business and SME executives — data audit, modeling, governance, progressive quality improvement.",
         width: 800,
@@ -853,7 +946,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Williams — Fondateur Axion-IA, expert intégrations API IA",
         nameEn: "Williams — Axion-IA founder, API AI integrations expert",
         altFr:
-          "Portrait de Williams, fondateur d'Axion-IA. Pilote personnellement les projets d'intégration API IA pour dirigeants TPE et PME — architecture, sécurité, monitoring coûts LLM, fallbacks et garde-fous.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur les intégrations par API.",
         altEn:
           "Portrait of Williams, Axion-IA founder. Personally drives API AI integration projects for small business and SME executives — architecture, security, LLM cost monitoring, fallbacks and guardrails.",
         width: 800,
@@ -882,7 +975,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Williams — Fondateur Axion-IA, expert traitement documents IA",
         nameEn: "Williams — Axion-IA founder, AI document processing expert",
         altFr:
-          "Portrait de Williams, fondateur d'Axion-IA. Pilote personnellement les projets de traitement documentaire IA pour dirigeants TPE et PME — architecture, choix LLM multimodal, qualité d'extraction, supervision humaine.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur le traitement de documents.",
         altEn:
           "Portrait of Williams, Axion-IA founder. Personally drives AI document processing projects for small business and SME executives — architecture, multimodal LLM selection, extraction quality, human oversight.",
         width: 800,
@@ -911,7 +1004,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Williams — Fondateur Axion-IA, expert intégration IA CRM/ERP",
         nameEn: "Williams — Axion-IA founder, CRM/ERP AI integration expert",
         altFr:
-          "Portrait de Williams, fondateur d'Axion-IA. Pilote personnellement les projets d'intégration IA CRM et ERP pour dirigeants TPE et PME — connecteurs, mapping de données, supervision qualité, ROI commercial.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur l'intégration CRM et ERP.",
         altEn:
           "Portrait of Williams, Axion-IA founder. Personally drives CRM and ERP AI integration projects for small business and SME executives — connectors, data mapping, quality oversight, commercial ROI.",
         width: 800,
@@ -940,7 +1033,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Williams — Fondateur Axion-IA, expert chatbots IA",
         nameEn: "Williams — Axion-IA founder, AI chatbots expert",
         altFr:
-          "Portrait de Williams, fondateur d'Axion-IA. Pilote personnellement les projets de chatbots IA conversationnels pour dirigeants TPE et PME — choix LLM, base de connaissances, garde-fous, mise en production.",
+          "Portrait de Williams Jullin, fondateur d'Axion-IA. Illustration de la page sur les chatbots.",
         altEn:
           "Portrait of Williams, Axion-IA founder. Personally drives conversational AI chatbot projects for small business and SME executives — LLM selection, knowledge base, guardrails, production deployment.",
         width: 800,

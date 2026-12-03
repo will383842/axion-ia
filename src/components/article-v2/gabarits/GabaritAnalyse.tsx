@@ -9,6 +9,7 @@
  * méthode, carte auteur, badge Qualiopi, mention IA, partage, questions
  * associées, articles liés, précédent/suivant, vidéo, newsletter, CTA.
  */
+import { slugAuteurArticle } from "@/lib/blog/auteur-article";
 import "@/styles/article-v2/analyse.css";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -17,6 +18,7 @@ import { Link } from "@/i18n/navigation";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { ancrageFaq, relierGraphe } from "@/lib/seo/gabarits-articles-jsonld";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ArticleTOC } from "@/components/seo/ArticleTOC";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
@@ -173,7 +175,9 @@ export function MiseEnPageAnalyse({
         {corps?.apres ? <CorpsArticle html={corps.apres} blocs={null} /> : null}
         <ArticleExpertQuote quote={view.expertQuote} locale={loc} />
         <ArticleFaq
+          ancrage={ancrageFaq(p.jsonLd, p.pageUrl)}
           items={view.faqItems}
+          sansJsonLd={p.faqJsonLdParLaPage === true}
           locale={loc}
           dateModified={view.updatedAt ?? view.publishedAt}
           variante="v2"
@@ -193,7 +197,7 @@ export function MiseEnPageAnalyse({
           />
           <AuthorByline
             authorName={view.author}
-            authorSlug={view.author.toLowerCase()}
+            authorSlug={slugAuteurArticle(view.author)}
             {...(p.bylineManon
               ? { authorAvatarUrl: p.bylineManon.avatarUrl, authorBio: p.bylineManon.bio }
               : {})}
@@ -225,6 +229,7 @@ export function MiseEnPageAnalyse({
           title={t("relatedTitle")}
           tone="sand"
           emitJsonLd
+          jsonLdId={`${p.pageUrl}#a-lire-aussi`}
         />
         <ArticlePrevNext
           prev={p.precedentSuivant.prev}
@@ -235,7 +240,13 @@ export function MiseEnPageAnalyse({
         <CtaFin gabarit={p.gabarit} />
       </div>
 
-      {p.jsonLd.map((noeud, i) => (
+      {relierGraphe(p.jsonLd, {
+        pageUrl: p.pageUrl,
+        locale: loc,
+        nom: view.title,
+        filAriane: p.filAriane,
+        photoAffichee: view.featuredImage,
+      }).map((noeud, i) => (
         <JsonLd key={i} data={noeud as never} />
       ))}
     </div>

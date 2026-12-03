@@ -133,7 +133,14 @@ const base: ArticleGuidePilierProps = {
     { href: "/guides", label: "Guides" },
     { href: "/guides/mettre-en-place-ia-pme", label: "Mettre en place l’IA" },
   ],
-  bylineManon: null,
+  bylineAuteur: {
+    nom: "Williams Jullin",
+    slug: "williams",
+    href: "/equipe/williams",
+    avatarUrl: "/williams.png",
+    linkedinUrl: "https://www.linkedin.com/in/williams-jullin/",
+    bio: "Fondateur",
+  },
   questionsAssociees: [],
   suggestions: [],
   precedentSuivant: { prev: null, next: null },
@@ -154,8 +161,8 @@ describe("GabaritGuidePilier : structure", () => {
 
   it("auteur et dates visibles dans le héros (écart E-E-A-T corrigé)", () => {
     const heros = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
-    expect(heros).toContain("Manon");
-    expect(heros).toContain('href="/equipe/manon"');
+    expect(heros).toContain("Williams Jullin");
+    expect(heros).toContain('href="/equipe/williams"');
     expect(heros).toContain("8 octobre 2026");
     expect(heros).toContain("26 novembre 2026");
     expect(heros).toContain('data-aeo="freshness"');
@@ -413,7 +420,6 @@ describe("page /guides/[slug] : une seule insertion derrière l'interrupteur", (
   it("le JSON-LD passé au gabarit est celui de la V1, sans nouveau nœud", () => {
     const bloc = src.slice(garde, retourV1);
     expect(bloc).toContain("jsonLd");
-    expect(bloc).toContain("personJsonLd");
     expect(bloc).not.toMatch(/build\w*JsonLd\(/);
   });
 

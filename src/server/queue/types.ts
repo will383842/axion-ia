@@ -179,9 +179,12 @@ export type EmailJobName =
   // Réseau d'apporteurs, démarrage manuel (2026-10-05).
   | "apporteur-dossier-lien"
   | "apporteur-dossier-a-completer"
+  | "apporteur-pieces-a-renvoyer"
   | "apporteur-dossier-refuse"
   | "apporteur-dossier-a-verifier"
   | "apporteur-dossier-recu"
+  // Chantier Kbis (#39, PR 1) : livré au worker AVANT son émetteur (PR 4).
+  | "apporteur-kbis-a-deposer"
   | "apporteur-commission-suspension"
   | "apporteur-regime-tva"
   | "apporteur-manquement"
@@ -192,6 +195,8 @@ export type EmailJobName =
   | "apporteur-compte-change"
   | "apporteur-compte-refuse"
   | "apporteur-compte-expire"
+  // Lot 39, PR 6 : la photo de la page « Équipe » est à refaire (refus d'un administrateur).
+  | "apporteur-photo-a-refaire"
   | "apporteur-commission-avoir-client"
   | "apporteur-non-commissionne"
   | "apporteur-contrat-signe"
@@ -319,7 +324,10 @@ export type ApporteurCronJobType =
   // 2026-10-06 — facturation des commissions dès qu'elles sont dues : toutes les heures.
   | "reseau-facturation"
   // 2026-11-27 — relevé mensuel des apporteurs : le passage PRÉPARE et alerte, il n'envoie JAMAIS.
-  | "releve-mensuel";
+  | "releve-mensuel"
+  // 2026-12 — relevé du dossier « Envoyés » de Zoho : e-mails écrits à la main → historique des
+  // fiches. Planifié ET consommé par le worker ; éteint par `ZOHO_ENVOYES_SYNC`.
+  | "emails-zoho-envoyes";
 
 export interface ApporteurCronJobData {
   readonly type?: ApporteurCronJobType;

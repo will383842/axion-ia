@@ -18,6 +18,7 @@ import {
   alerteAntivirusLimitee,
   controlerPiece,
 } from "@/server/pieces/depot-controle";
+import { detecterType } from "@/server/pieces/photo-mobile";
 import type {
   ApporteurReseauStatut,
   RegimeTvaApporteur,
@@ -25,14 +26,29 @@ import type {
   TypePieceApporteur,
 } from "../../../prisma/generated/client";
 
+import { alerteInterne } from "./alerte-interne";
 import { alerterPieceVigilance } from "./alerte-vigilance";
 import { chiffrerContenuPiece } from "./pieces-chiffrement";
 import { jetonDossierValide, lienDossierBienForme } from "./jeton";
-import { estStatutJuridique, ibanValide, PIECES_VIGILANCE, type TypePiece } from "./regles";
+import {
+  estStatutJuridique,
+  ibanValide,
+  LIBELLE_PIECE,
+  PIECES_VIGILANCE,
+  type TypePiece,
+} from "./regles";
+import { CLE_KBIS_DEMANDE_AT } from "./marqueur-registre";
 import { numeroTvaValide } from "./regles-dossier";
 import { signalerErreurReseau } from "./signaler";
 import { enregistrerSiret, siretDe } from "./siret-apporteur";
-import { CLE_REGISTRE_INDISPONIBLE, etatDeLaPage, vigilanceDemandee } from "./signature-regles";
+import {
+  CLE_REGISTRE_INDISPONIBLE,
+  CLE_REGISTRE_RAISON,
+  etatDeLaPage,
+  registreIndisponibleMarque,
+  vigilanceDemandee,
+  type RaisonRegistre,
+} from "./signature-regles";
 import { argentEnJeu, retraitDe } from "./retrait";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { regleDe, versionAuMoins, type RegleAttribution } from "./regle-attribution";
@@ -190,6 +206,7 @@ export async function ouvrirDossierDepuisCandidature(
 export interface PieceVue {
   id: string;
   type: TypePiece;
+  libelle?: string | null;
   statut: StatutPieceApporteur;
   motif: string | null;
   nomFichier: string;
@@ -222,6 +239,8 @@ export interface DossierVue {
   ibanMasque: string | null;
   ibanSaisi: boolean;
   declarations: Record<string, string>;
+  /** Le registre public n'a pas répondu à l'admission (marqueur) : un Kbis peut être demandé. */
+  registreIndisponible?: boolean;
   dernierMessage: string | null;
   signeParApporteurAt: Date | null;
   signeParSocieteAt: Date | null;
@@ -247,11 +266,15 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     where: { id: apporteurId },
     include: {
       pieces: {
+        // La photo n'est pas une pièce du dossier : elle n'entre dans aucune règle (complétude,
+        // décision, relances, e-mails). Elle se lit à part (`lirePhotoCourante`) et se retire APRÈS
+        // la requête : la valeur « photo » n'est jamais envoyée à Postgres (base pas encore migrée).
         where: { remplaceeAt: null },
         orderBy: { deposeeAt: "asc" },
         select: {
           id: true,
           type: true,
+          libelle: true,
           statut: true,
           motif: true,
           nomFichier: true,
@@ -281,6 +304,9 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     ibanMasque: masquerIban(iban),
     ibanSaisi: !!iban,
     declarations: (a.declarations as Record<string, string> | null) ?? {},
+    registreIndisponible: registreIndisponibleMarque(
+      a.declarations as Record<string, unknown> | null,
+    ),
     dernierMessage: a.dernierMessage,
     signeParApporteurAt: a.signeParApporteurAt,
     signeParSocieteAt: a.signeParSocieteAt,
@@ -288,8 +314,16 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     aContratSigne: !!a.contratSigneCle,
     regleAttribution: regleDe(a.signatureApporteur, validationParRendezVousActive()),
     contratDepuis2_8: versionAuMoins(a.signatureApporteur, "2.8"),
-    pieces: a.pieces.map((p) => ({ ...p, type: p.type as TypePiece })),
+    pieces: a.pieces
+      .filter((p) => p.type !== "photo")
+      .map((p) => ({ ...p, type: p.type as TypePiece })),
   };
+}
+
+/** Le dossier tel que l'apporteur le voit : les pièces « autre » (déposées par l'admin, D5) en sont exclues. */
+async function lireDossierPourApporteur(id: string): Promise<DossierVue | null> {
+  const vue = await lireDossier(id);
+  return vue ? { ...vue, pieces: vue.pieces.filter((p) => p.type !== "autre") } : null;
 }
 
 /** Le dossier, si le lien est valide. `null` pour tout lien faux, révoqué ou inconnu. */
@@ -315,7 +349,7 @@ export async function lireDossierParLien(
   const retire = await retraitDe(id);
   if (retire) {
     if (!(await argentEnJeu(id))) return null;
-    const vue = await lireDossier(id);
+    const vue = await lireDossierPourApporteur(id);
     return vue ? { ...vue, restreint: true } : null;
   }
   // Résilié (lot L1b, B1 bis) : toujours restreint (aucune écriture). Le lien de l'espace est
@@ -324,10 +358,10 @@ export async function lireDossierParLien(
   // effacé : tout reste en base, lisible en console.
   if (a.statut === "resilie") {
     if (!(await argentEnJeu(id))) return null;
-    const vue = await lireDossier(id);
+    const vue = await lireDossierPourApporteur(id);
     return vue ? { ...vue, restreint: true } : null;
   }
-  return lireDossier(id);
+  return lireDossierPourApporteur(id);
 }
 
 /** Faut-il demander les pièces de vigilance à cet apporteur (page « signé ») ? */
@@ -362,6 +396,8 @@ export interface SaisieActivite {
   nom?: string | null;
   /** Le registre n'a pas répondu : l'admission n'a pas été jugée (à contrôler en console). */
   registreIndisponible?: boolean;
+  /** Pourquoi le registre est muet (écrit à côté du marqueur ; défaut « indisponible »). */
+  registreRaison?: RaisonRegistre;
   siren: string;
   /** SIRET de l'établissement (plusieurs activités), ou `null` : seul le SIREN est connu. */
   siret?: string | null;
@@ -412,8 +448,18 @@ export async function enregistrerActivite(
       select: { declarations: true },
     });
     declarations = { ...((lu?.declarations as Record<string, string> | null) ?? {}) };
-    if (s.registreIndisponible) declarations[CLE_REGISTRE_INDISPONIBLE] = new Date().toISOString();
-    else delete declarations[CLE_REGISTRE_INDISPONIBLE];
+    // Une ancienne date de demande Kbis ne doit pas bloquer une nouvelle demande, mais elle
+    // survit quand le registre reste muet (marqueur déjà présent et reposé).
+    if (!s.registreIndisponible || !(CLE_REGISTRE_INDISPONIBLE in declarations)) {
+      delete declarations[CLE_KBIS_DEMANDE_AT];
+    }
+    if (s.registreIndisponible) {
+      declarations[CLE_REGISTRE_INDISPONIBLE] = new Date().toISOString();
+      declarations[CLE_REGISTRE_RAISON] = s.registreRaison ?? "indisponible";
+    } else {
+      delete declarations[CLE_REGISTRE_INDISPONIBLE];
+      delete declarations[CLE_REGISTRE_RAISON];
+    }
   }
   // SIREN et SIRET dans UNE transaction : un nouveau SIREN ne reste jamais à côté d'un ancien
   // SIRET (2026-10-08).
@@ -446,12 +492,29 @@ export async function enregistrerActivite(
   return { ok: true };
 }
 
+export const MESSAGES_PHOTO = {
+  format: "La photo doit être au format JPEG, PNG ou WebP.",
+  taille: "La photo doit faire moins de 10 Mo.",
+} as const;
+
 /**
- * Dépose une pièce. Contrôles : format (PDF, PNG, JPG) par l'extension ET les premiers
- * octets, taille, antivirus (le verdict « sain » est OBLIGATOIRE : un fichier infecté est
+ * Dépôt fait par un administrateur depuis la console (chantier 39, B3). Même pipeline que le dépôt de
+ * l'apporteur (contrôle, antivirus, chiffrement) ; la pièce reste « à vérifier », l'ancienne version
+ * est gardée, et aucune alerte n'est envoyée (l'admin s'alerterait lui-même).
+ * `remplaceId` : pour une pièce « autre » (plusieurs coexistent), la pièce précise remplacée.
+ */
+export interface OrigineDepotAdmin {
+  adminId: string;
+  libelle?: string | null;
+  remplaceId?: string | null;
+}
+
+/**
+ * Dépose une pièce. Contrôles : format (PDF, JPG, PNG, WebP, HEIC iPhone ; photos converties en JPEG,
+ * EXIF/GPS retirés) par les premiers octets, taille (25 Mo), antivirus (le verdict « sain » est OBLIGATOIRE : un fichier infecté est
  * refusé, et si l'antivirus ne répond pas la pièce est refusée aussi — jamais de pièce
  * gardée sans verdict). Un nouveau dépôt remplace la pièce courante du même type ; une
- * pièce d'identité remplacée voit son contenu purgé.
+ * ancienne version est gardée (marquée remplacée).
  */
 export async function deposerPiece(
   apporteurId: string,
@@ -459,32 +522,61 @@ export async function deposerPiece(
   nomFichier: string,
   octets: Uint8Array,
   expireAt: Date | null = null,
-): Promise<{ ok: true } | { ok: false; message: string }> {
+  origine?: OrigineDepotAdmin,
+): Promise<{ ok: true; pieceId?: string; remplacees?: number } | { ok: false; message: string }> {
+  // Photo (console seulement) : JPEG, PNG ou WebP reconnus par les octets, 10 Mo au plus. Ni PDF
+  // ni HEIC ; un faux .jpg (octets d'un autre type) est refusé ici, avant tout traitement.
+  if (type === "photo") {
+    const reel = detecterType(octets);
+    if (reel !== "jpeg" && reel !== "png" && reel !== "webp")
+      return { ok: false, message: MESSAGES_PHOTO.format };
+    if (octets.length > TAILLE_MAX_PIECE) return { ok: false, message: MESSAGES_PHOTO.taille };
+  }
   // Format, taille, antivirus, empreinte : le dépôt contrôlé commun (FAC-6). Le chiffrement
   // au repos reste ici, dans la transaction.
-  const controle = await controlerPiece(nomFichier, octets, { alerterAntivirusIndisponible });
+  const controle = await controlerPiece(nomFichier, octets, {
+    alerterAntivirusIndisponible,
+    photosMobile: true,
+  });
   if (!controle.ok) return controle;
   const maintenant = new Date();
   let pieceId = "";
+  let remplacees = 0;
+  let introuvable = false;
   await prisma.$transaction(
     async (tx) => {
-      // La pièce d'identité ou le RIB remplacés n'ont plus de raison d'être gardés : contenu purgé.
-      if (type === "identite" || type === "rib") {
-        await purgerContenuPieces(tx, {
-          apporteurId,
-          types: [type],
-          courantesSeulement: true,
+      if (type === "autre") {
+        // Plusieurs pièces « autre » coexistent : seule la pièce visée est remplacée.
+        if (origine?.remplaceId) {
+          const r = await tx.pieceApporteur.updateMany({
+            where: { id: origine.remplaceId, apporteurId, type: "autre", remplaceeAt: null },
+            data: { remplaceeAt: maintenant },
+          });
+          if (r.count === 0) {
+            // Rien n'a été écrit : on sort sans rien créer, la réponse propre est rendue plus bas.
+            introuvable = true;
+            return;
+          }
+          remplacees = r.count;
+        }
+      } else {
+        const r = await tx.pieceApporteur.updateMany({
+          where: { apporteurId, type, remplaceeAt: null },
+          data: { remplaceeAt: maintenant },
         });
+        remplacees = r.count;
       }
-      await tx.pieceApporteur.updateMany({
-        where: { apporteurId, type, remplaceeAt: null },
-        data: { remplaceeAt: maintenant },
-      });
       const p = await tx.pieceApporteur.create({
         data: {
           apporteurId,
           type,
-          nomFichier: nomFichier.slice(0, 200),
+          ...(origine
+            ? {
+                deposeeParAdminId: origine.adminId,
+                libelle: type === "autre" ? (origine.libelle ?? null) : null,
+              }
+            : {}),
+          nomFichier: controle.nomFichier.slice(0, 200),
           typeMime: controle.typeMime,
           taille: controle.taille,
           sha256: controle.sha256,
@@ -495,13 +587,15 @@ export async function deposerPiece(
       pieceId = p.id;
       await tx.pieceApporteurContenu.create({
         // Chiffrées au repos (07/10), comme l'IBAN : l'empreinte `sha256` reste celle du clair.
-        data: { pieceId: p.id, octets: chiffrerContenuPiece(octets) },
+        data: { pieceId: p.id, octets: chiffrerContenuPiece(controle.octets) },
       });
     },
     { timeout: 15_000 },
   );
+  if (introuvable) return { ok: false, message: "Pièce à remplacer introuvable." };
   // Attestation URSSAF ou immatriculation : Williams est alerté tout de suite (une seule fois par
   // pièce). Une panne d'envoi ne doit jamais faire échouer le dépôt de l'apporteur.
+  if (origine) return { ok: true, pieceId, remplacees };
   if (pieceId && (PIECES_VIGILANCE as readonly string[]).includes(type)) {
     try {
       await alerterPieceVigilance(pieceId);
@@ -509,52 +603,65 @@ export async function deposerPiece(
       // le passage quotidien rattrape l'alerte
     }
   }
+  // Redépôt à l'état « à vérifier » (pièce demandée par la console) : Williams est prévenu, une
+  // fois par pièce. Le Kbis passe déjà par `alerterPieceVigilance`. Jamais bloquant.
+  if (pieceId && (type === "identite" || type === "rib" || type === "rc_pro")) {
+    try {
+      const a = await prisma.apporteurReseau.findUnique({
+        where: { id: apporteurId },
+        select: { statut: true, prenom: true, nom: true },
+      });
+      if (a?.statut === "a_verifier") {
+        // Ni nom ni prénom en clair dans le titre de l'alerte : prénom + initiale du nom.
+        const prenom = decryptPii(a.prenom)?.trim() ?? "";
+        const initiale = (decryptPii(a.nom)?.trim() ?? "").charAt(0).toUpperCase();
+        const nom = prenom ? (initiale ? `${prenom} ${initiale}.` : prenom) : "";
+        await alerteInterne({
+          jobId: `apporteur-piece-redeposee-${pieceId}`,
+          code: "apporteur_piece_redeposee",
+          titre: `Pièce redéposée${nom ? ` : ${nom}` : ""}`,
+          message: `${nom || "Un apporteur"} a redéposé : ${LIBELLE_PIECE[type].toLowerCase()}. À juger depuis sa fiche, puis contresigner si le dossier est complet.`,
+          cibleType: "ApporteurReseau",
+          cibleId: apporteurId,
+          chemin: `apporteurs/${apporteurId}`,
+          maintenant,
+        });
+      }
+    } catch {
+      // le dépôt est acquis : l'alerte n'est jamais bloquante
+    }
+  }
   return { ok: true };
-}
-
-/**
- * Supprime les OCTETS des pièces (la ligne reste, marquée `purgeeAt`) : pièce d'identité
- * jugée conforme, remplacée, ou dossier refusé. Ne touche jamais aux autres types.
- */
-export async function purgerContenuPieces(
-  tx: Pick<typeof prisma, "pieceApporteur" | "pieceApporteurContenu">,
-  f: { apporteurId: string; types: readonly TypePieceApporteur[]; courantesSeulement?: boolean },
-): Promise<number> {
-  const pieces = await tx.pieceApporteur.findMany({
-    where: {
-      apporteurId: f.apporteurId,
-      type: { in: [...f.types] },
-      ...(f.courantesSeulement ? { remplaceeAt: null } : {}),
-    },
-    select: { id: true },
-  });
-  if (pieces.length === 0) return 0;
-  const ids = pieces.map((p) => p.id);
-  await tx.pieceApporteurContenu.deleteMany({ where: { pieceId: { in: ids } } });
-  await tx.pieceApporteur.updateMany({
-    where: { id: { in: ids }, purgeeAt: null },
-    data: { purgeeAt: new Date() },
-  });
-  return ids.length;
 }
 
 export async function enregistrerDeclarations(
   apporteurId: string,
   cles: readonly string[],
+  options: { registreConfirme?: boolean } = {},
 ): Promise<void> {
   const maintenant = new Date().toISOString();
-  // Le marqueur « registre indisponible » (D10) survit à la signature.
+  // Les clés techniques `_…` (marqueur « registre indisponible » D10, sa raison) survivent à la
+  // signature — sauf si le registre vient de répondre : il n'y a plus rien à contrôler à la main.
   const lu = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
     select: { declarations: true },
   });
-  const marqueur = (lu?.declarations as Record<string, string> | null)?.[CLE_REGISTRE_INDISPONIBLE];
+  const techniques = Object.fromEntries(
+    Object.entries((lu?.declarations as Record<string, string> | null) ?? {}).filter(([k]) =>
+      k.startsWith("_"),
+    ),
+  );
+  if (options.registreConfirme) {
+    delete techniques[CLE_KBIS_DEMANDE_AT];
+    delete techniques[CLE_REGISTRE_INDISPONIBLE];
+    delete techniques[CLE_REGISTRE_RAISON];
+  }
   await prisma.apporteurReseau.update({
     where: { id: apporteurId },
     data: {
       declarations: {
         ...Object.fromEntries(cles.map((c) => [c, maintenant])),
-        ...(marqueur ? { [CLE_REGISTRE_INDISPONIBLE]: marqueur } : {}),
+        ...techniques,
       },
     },
   });

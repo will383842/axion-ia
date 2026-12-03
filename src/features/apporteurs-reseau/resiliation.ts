@@ -30,6 +30,7 @@ import { prisma } from "@/lib/prisma";
 import { jourParis } from "./autofacture-donnees";
 import { envoyer } from "./envois";
 import { euros, ajouterMois } from "./regles";
+import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
 import { lireReservations, tableAbsente } from "./reservation-presentation";
 import { argentEnJeu } from "./retrait";
 import { signalerErreurReseau } from "./signaler";
@@ -303,6 +304,14 @@ export async function executerResiliation(
   );
   if (termine === null) return { ok: false, message: "Ce contrat vient déjà d'être résilié." };
 
+  // Lot 39, PR 5 : la page « Équipe » de l'apporteur est retirée À LA PRISE D'EFFET (jamais pendant le préavis :
+  // il travaille encore). Bloc séparé : aucune erreur ici ne défait la résiliation, et l'étape de rattrapage du
+  // passage quotidien reprend ce qui aurait échoué.
+  await retirerPageEquipeDeLApporteur(apporteurId, "fin_contrat", {
+    dateEffet: effetLe,
+    maintenant,
+  }).catch(() => undefined);
+
   // E-mail de prise d'effet : après la transaction, jamais bloquant pour elle.
   await envoyerEmailPriseEffet(apporteurId, effetLe, maintenant);
   return {
@@ -427,7 +436,7 @@ export async function executerResiliationsEchues(maintenant: Date): Promise<void
         });
         signalerErreurReseau(
           "résiliation échue non exécutée",
-          new Error(`${r.apporteurId} : ${res.message}`),
+          new Error("résiliation échue non exécutée"),
         );
       }
     } catch (err) {

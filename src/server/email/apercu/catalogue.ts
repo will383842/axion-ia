@@ -531,6 +531,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont le dossier est incomplet",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-pieces-a-renvoyer": {
+    categorie: "recrutement",
+    quand:
+      "Bouton « Envoyer » du bloc « Demander les pièces à l'apporteur » de la fiche, après aperçu : pièces à retransmettre et, si le registre est indisponible, justificatif d'immatriculation",
+    destinataire: "l'apporteur dont le dossier signé attend des pièces",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-dossier-refuse": {
     categorie: "recrutement",
     quand: "Bouton « Non, définitif » de la vérification d'un dossier signé",
@@ -602,6 +609,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a demandé le changement",
     source: "features/apporteurs-reseau/changement-iban.ts",
   },
+  "apporteur-photo-a-refaire": {
+    categorie: "recrutement",
+    quand:
+      "Console, écran « À valider » : « Photo à refaire » sur la photo d'une page Équipe d'apporteur",
+    destinataire: "l'apporteur dont la photo est refusée",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-non-commissionne": {
     categorie: "recrutement",
     quand:
@@ -621,6 +635,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Console, fiche apporteur : « Changer le régime de TVA » enregistré (ou annulé avant sa date d'effet)",
     destinataire: "l'apporteur dont le régime de TVA change",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-kbis-a-deposer": {
+    categorie: "recrutement",
+    quand:
+      "Registre public muet sur le SIREN d'un dossier signé : demande d'un justificatif d'immatriculation (envoi automatique, une fois, relance à 7 jours — pas encore branché)",
+    destinataire: "l'apporteur dont le registre ne confirme pas l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-dossier-recu": {

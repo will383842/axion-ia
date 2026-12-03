@@ -464,7 +464,7 @@ export async function facturerApporteur(
   if (aVirer < 0) {
     signalerErreurReseau(
       "autofacture : net négatif après arrondi",
-      new Error(`apporteur ${apporteurId} : ${aVirer} centimes`),
+      new Error("net négatif après arrondi"),
     );
     return {
       ok: false,
@@ -483,7 +483,7 @@ export async function facturerApporteur(
   if (!(await piecesFigeesDisponible())) {
     signalerErreurReseau(
       "autofacture : table des pièces figées illisible, émission refusée",
-      new Error(`apporteur ${apporteurId}, autofacture ${numero}`),
+      new Error(`autofacture ${numero}`),
     );
     await nettoyerTentatives();
     return {
@@ -1112,7 +1112,7 @@ export async function marquerVerse(
     if ((suspendues.get(k) ?? []).length === 0 && attendu !== null && attendu !== p.totalCents) {
       signalerErreurReseau(
         "virement : le montant recalculé ne correspond pas au PDF",
-        new Error(`autofacture ${k} : ${p.totalCents} centimes recalculés, ${attendu} sur le PDF`),
+        new Error(`autofacture ${k} : montant recalculé différent du PDF`),
       );
       return {
         ok: false,

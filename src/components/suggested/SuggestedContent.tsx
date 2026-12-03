@@ -46,6 +46,8 @@ export interface SuggestedContentProps {
   readonly tone?: SectionTone;
   /** Émet JSON-LD ItemList AEO (V-14 gap audit 2026-05-22). */
   readonly emitJsonLd?: boolean;
+  /** `@id` de l'`ItemList` (gabarits v2) ; absent : nœud inchangé. */
+  readonly jsonLdId?: string;
   /** Tracking analytics data-cta-tracking. */
   readonly tracking?: string;
   /** dataset-* additionnels pour analytics tracking. */
@@ -79,6 +81,7 @@ export function SuggestedContent({
   description,
   tone = "sand",
   emitJsonLd = false,
+  jsonLdId,
   tracking,
   trackingData,
 }: SuggestedContentProps) {
@@ -93,7 +96,14 @@ export function SuggestedContent({
 
   return (
     <>
-      {emitJsonLd ? <JsonLd data={buildItemListJsonLd(items, title)} /> : null}
+      {emitJsonLd ? (
+        <JsonLd
+          data={{
+            ...buildItemListJsonLd(items, title),
+            ...(jsonLdId ? { "@id": jsonLdId } : {}),
+          }}
+        />
+      ) : null}
       <Section
         // 2026-09-02 — bloc de fin d'article (les 4 pages qui l'utilisent sont
         // des articles) : rythme compact, pas celui d'une section de page.

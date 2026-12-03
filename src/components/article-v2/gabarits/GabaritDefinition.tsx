@@ -13,6 +13,7 @@ import { Link } from "@/i18n/navigation";
 import { getGlossaryTermBySlug } from "@/content/glossary-extension";
 import { slugify } from "@/lib/slug";
 import { ROUTES } from "@/lib/routes";
+import { completerPrincipal, termesDefinis } from "@/lib/seo/gabarits-articles-jsonld";
 import type { ArticleGabaritProps } from "../types";
 import { MiseEnPageAnalyse } from "./GabaritAnalyse";
 
@@ -30,7 +31,18 @@ export function GabaritDefinition(p: ArticleGabaritProps) {
   });
   const lies = termes.slice(0, TERMES_MAX);
 
-  const adapte: ArticleGabaritProps = p.tocItems.length < SOMMAIRE_MIN ? { ...p, tocItems: [] } : p;
+  const adapte: ArticleGabaritProps = {
+    ...p,
+    ...(p.tocItems.length < SOMMAIRE_MIN ? { tocItems: [] } : {}),
+    // `about` : les seuls termes du glossaire affichés en pastilles.
+    ...(lies.length > 0
+      ? {
+          jsonLd: completerPrincipal(p.jsonLd, {
+            about: termesDefinis(p.pageUrl, p.locale, lies),
+          }),
+        }
+      : {}),
+  };
 
   const extra =
     lies.length > 0 ? (

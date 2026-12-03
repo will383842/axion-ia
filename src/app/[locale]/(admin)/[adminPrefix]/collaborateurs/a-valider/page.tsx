@@ -10,6 +10,8 @@ import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { PhotoApporteurDecision } from "@/components/admin/collaborateurs/PhotoApporteurDecision";
+import { CRITERES_PHOTO } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
@@ -158,17 +160,48 @@ export default async function AValiderPage({
 
               <section aria-label="Photo proposée" className="space-y-1">
                 <h3 className="font-semibold">Photo proposée</h3>
+                {m.photoEtat === "a_refaire" ? (
+                  <p>Photo refusée : l&apos;apporteur doit en remettre une.</p>
+                ) : null}
                 {m.photoKind === "reelle" && m.photoUrl256 ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- aperçu admin d'une image servie par la route photo de l'application
+                  // Aperçu par la route ADMIN (variante 256, jamais mise en cache) : la route publique répond 404
+                  // tant que la fiche n'est pas publiée.
+                  // eslint-disable-next-line @next/next/no-img-element -- aperçu admin, hors optimiseur d'images
                   <img
-                    src={m.photoUrl256}
+                    src={`/api/admin/equipe/photo/${m.id}`}
                     alt={m.photoAlt ?? `Photo de ${m.firstName}`}
                     width={128}
                     height={128}
                   />
                 ) : (
-                  <p>Aucune photo : l&apos;avatar à initiales sera affiché.</p>
+                  <p>
+                    {m.photoEtat === "a_refaire"
+                      ? null
+                      : "Aucune photo : l'avatar à initiales sera affiché."}
+                  </p>
                 )}
+                {m.apporteurReseauId ? (
+                  <>
+                    <p>
+                      Photo :{" "}
+                      {m.photoValideeAt
+                        ? `validée le ${JOUR(m.photoValideeAt)}`
+                        : "pas encore validée : la fiche ne peut pas être publiée."}
+                    </p>
+                    <ul className="list-disc pl-5">
+                      {CRITERES_PHOTO.map((c) => (
+                        <li key={c.id}>{c.texte}</li>
+                      ))}
+                    </ul>
+                    {m.photoKind === "reelle" && m.photoUrl256 ? (
+                      <PhotoApporteurDecision
+                        id={m.id}
+                        motifs={CRITERES_PHOTO}
+                        validee={m.photoValideeAt !== null}
+                      />
+                    ) : null}
+                  </>
+                ) : null}
                 {m.photoKind === "reelle" && !m.photoConsentAt ? (
                   <p role="alert">Photo sans accord photo : à retirer avant de publier.</p>
                 ) : null}

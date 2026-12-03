@@ -1,0 +1,178 @@
+// Fiche locale Caen : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-12-02.
+// Aucun chiffre sans source (voir les champs url*) ; la prose ne reprend que ces champs.
+import type { FicheLocale } from "./types";
+
+export const FICHE_CAEN: FicheLocale = {
+  slug: "caen",
+  nomVille: "Caen",
+  dateFiche: "2026-12-02",
+  population: {
+    valeur: 109400,
+    source: "INSEE, population municipale, via geo.api.gouv.fr",
+    url: "https://geo.api.gouv.fr/communes/14118?fields=nom,population,epci",
+    consulteLe: "2026-12-02",
+  },
+  epci: {
+    nom: "CU Caen la Mer",
+    code: "200065597",
+    population: 281165,
+    nombreCommunes: 48,
+    source: "geo.api.gouv.fr (intercommunalités)",
+    url: "https://geo.api.gouv.fr/epcis/200065597/communes?fields=nom,code,population",
+    urlPopulation: "https://geo.api.gouv.fr/epcis/200065597?fields=nom,population",
+    communes: [
+      "Authie",
+      "Bénouville",
+      "Biéville-Beuville",
+      "Blainville-sur-Orne",
+      "Bourguébus",
+      "Bretteville-sur-Odon",
+      "Caen",
+      "Cairon",
+      "Cambes-en-Plaine",
+      "Carpiquet",
+      "Castine-en-Plaine",
+      "Colleville-Montgomery",
+      "Colombelles",
+      "Cormelles-le-Royal",
+      "Cuverville",
+      "Démouville",
+      "Épron",
+      "Éterville",
+      "Fleury-sur-Orne",
+      "Giberville",
+      "Grentheville",
+      "Hermanville-sur-Mer",
+      "Hérouville-Saint-Clair",
+      "Ifs",
+      "Le Castelet",
+      "Le Fresne-Camilly",
+      "Lion-sur-Mer",
+      "Louvigny",
+      "Mathieu",
+      "Mondeville",
+      "Mouen",
+      "Ouistreham",
+      "Périers-sur-le-Dan",
+      "Rosel",
+      "Rots",
+      "Saint-André-sur-Orne",
+      "Saint-Aubin-d'Arquenay",
+      "Saint-Contest",
+      "Saint-Germain-la-Blanche-Herbe",
+      "Saint-Manvieu-Norrey",
+      "Sannerville",
+      "Soliers",
+      "Thaon",
+      "Thue et Mue",
+      "Tourville-sur-Odon",
+      "Troarn",
+      "Verson",
+      "Villons-les-Buissons",
+    ],
+    consulteLe: "2026-12-02",
+  },
+  entreprises: {
+    millesime: 2025,
+    perimetre: "commune",
+    etablissements: 3790,
+    salaries: 38462,
+    urlTotal:
+      "https://open.urssaf.fr/api/explore/v2.1/catalog/datasets/etablissements-et-effectifs-salaries-au-niveau-commune-x-ape-last/records?select=sum(nombre_d_etablissements_2025)%20as%20e%2C%20sum(effectifs_salaries_2025)%20as%20s&where=code_commune%20in%20(%2214118%22)",
+    urlSecteurs:
+      "https://open.urssaf.fr/api/explore/v2.1/catalog/datasets/etablissements-et-effectifs-salaries-au-niveau-commune-x-ape-last/records?select=secteur_na17%2C%20sum(nombre_d_etablissements_2025)%20as%20e%2C%20sum(effectifs_salaries_2025)%20as%20s&group_by=secteur_na17&order_by=e%20desc&where=code_commune%20in%20(%2214118%22)&limit=20",
+    source:
+      "Urssaf, établissements employeurs et effectifs salariés du secteur privé, par commune et APE (au 31/12/2025)",
+    consulteLe: "2026-12-02",
+    secteurs: [
+      {
+        code: "MN",
+        libelle: "Activités scientifiques, techniques et services administratifs",
+        etablissements: 791,
+        salaries: 7456,
+      },
+      {
+        code: "GZ",
+        libelle: "Commerce",
+        etablissements: 632,
+        salaries: 4312,
+      },
+      {
+        code: "RU",
+        libelle: "Autres activités de services",
+        etablissements: 561,
+        salaries: 2851,
+      },
+      {
+        code: "IZ",
+        libelle: "Hébergement et restauration",
+        etablissements: 507,
+        salaries: 3345,
+      },
+      {
+        code: "OQ",
+        libelle: "Administration, enseignement, santé et action sociale (part privée)",
+        etablissements: 463,
+        salaries: 11335,
+      },
+    ],
+    infoCom: {
+      etablissements: 130,
+      salaries: 1337,
+    },
+    extras: {
+      transports: {
+        etablissements: 3,
+        salaries: 13,
+      },
+      agroalimentaire: {
+        etablissements: 83,
+        salaries: 628,
+      },
+    },
+  },
+  institutions: [
+    {
+      nom: "Université de Caen Normandie",
+      categorie: "universite",
+      url: "https://www.unicaen.fr/",
+      role: "université caennaise dotée d’unités de formation et de recherche, d’écoles et d’instituts",
+      consulteLe: "2026-12-02",
+    },
+    {
+      nom: "ENSICAEN",
+      categorie: "ecole",
+      url: "https://www.ensicaen.fr/",
+      role: "école nationale supérieure d’ingénieurs de Caen",
+      consulteLe: "2026-12-02",
+    },
+    {
+      nom: "GANIL",
+      categorie: "pole",
+      url: "https://www.ganil-spiral2.eu/",
+      role: "installation de recherche en physique nucléaire dotée d’accélérateurs, dont le site de Caen accueille des événements",
+      consulteLe: "2026-12-02",
+    },
+  ],
+  prose: {
+    tissu:
+      "Caen représente 3 790 employeurs du privé et 38 462 salariés, d’après l’Urssaf, à la fin de 2025. Le pôle scientifique, technique et administratif ouvre le classement avec 791 établissements, devant le commerce (632), les autres services (561) et l’hébergement-restauration (507). L’enseignement et la santé au sens large, côté employeurs privés, emploient 11 335 salariés dans 463 établissements, bien plus que le commerce (4 312). L’information et la communication compte 130 établissements ; l’agroalimentaire, 83.",
+    ecosysteme:
+      "Trois repères publics se détachent à Caen. L’Université de Caen Normandie compte, selon son site, des unités de formation et de recherche, des écoles et des instituts. L’ENSICAEN est l’école nationale supérieure d’ingénieurs de Caen. Le GANIL est une installation de recherche en physique nucléaire dotée d’accélérateurs, dont le site internet cite des conférences à Caen. Aucun accord ne nous lie à eux ; leurs pages officielles, à la date de consultation, servent de seule source.",
+    zone: "Caen la Mer rassemble 281 165 habitants dans 48 communes, d’Authie à Thaon, avec Colombelles, Fleury-sur-Orne, Le Castelet, Mouen et Saint-Aubin-d’Arquenay. Nous venons dans les locaux du client, dans Caen intra-muros comme à la périphérie, et ne tenons aucune adresse dans le Calvados. Le contenu ne change pas d’une commune à l’autre : il se règle sur vos propres dossiers pendant la préparation gratuite.",
+  },
+  faqLocale: [
+    {
+      q: "Le tissu caennais est-il plutôt tertiaire ?",
+      a: "Les chiffres de l’Urssaf le confirment : 791 établissements d’activités scientifiques, techniques et services administratifs, 632 de commerce, contre 83 dans l’agroalimentaire. Cette dominante tertiaire ne dicte pas le contenu. Nous partons toujours de vos tâches répétitives, puis nous dressons avec vous une liste de cas d’usage classés par priorité.",
+    },
+    {
+      q: "La journée a-t-elle lieu à Colombelles ou à Mouen ?",
+      a: "Oui : Caen la Mer compte 48 communes, d’Authie à Thaon, et nous les couvrons toutes. Nous ne possédons aucune adresse normande : l’équipe vient dans vos murs. Un échange gratuit de 45 minutes fixe le lieu et la date, avant toute décision de réserver.",
+    },
+    {
+      q: "Que faut-il savoir des repères publics caennais ?",
+      a: "Il s’agit de l’Université de Caen Normandie, de l’ENSICAEN et du GANIL, installation de recherche en physique nucléaire. Nous reproduisons ce que disent leurs sites officiels, sans partenariat ni recommandation. Leurs liens figurent en bas de page si vous souhaitez connaître leurs formations ou leurs travaux.",
+    },
+  ],
+};

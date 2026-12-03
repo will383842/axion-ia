@@ -21,7 +21,7 @@ import { z } from "zod";
 import { controlerEntree, type ResultatEntree } from "@/server/videos/entree";
 import { refus, reponseJson } from "@/server/videos/reponse";
 import { RE_CODE_GUIDE_CATALOGUE } from "./format-code-guide";
-import { cleObjet, fabriqueActive, secretsFabrique } from "./fabrique-config";
+import { cleObjet, fabriqueActive, formatLivreActif, secretsFabrique } from "./fabrique-config";
 import { motInterditDans } from "./mots-interdits-guide";
 import { ouvrirStockage, type StockageGuides } from "./stockage-guides";
 
@@ -29,7 +29,11 @@ export const CHEMIN_CONTENU = "/api/interne/guides-reseau/contenu";
 export const CHEMIN_VERSIONS = "/api/interne/guides-reseau/versions";
 export const PREFIXE_DEBIT_FABRIQUE = "internal:guides-reseau-contenu";
 export const CORPS_MAX_FABRIQUE = 64 * 1024;
+/** Plafond du corps quand le format « livre » (v2) est allumé. */
+export const CORPS_MAX_FABRIQUE_LIVRE = 160 * 1024;
 export const TOTAL_CARACTERES_MAX = 40_000;
+/** Total des textes d'un guide « livre » (v2) : au-delà, 400. */
+export const TOTAL_CARACTERES_LIVRE_MAX = 60_000;
 export const PAGES_MAX = 30;
 export const PDF_OCTETS_MAX = 5 * 1024 * 1024;
 export const DELAI_EN_COURS_MS = 5 * 60 * 1000;
@@ -117,7 +121,11 @@ export type Verdict =
   | { ok: true; contenu: ContenuGuide; sha256Texte: string }
   | { ok: false; statut: number; erreur: string; plus?: Record<string, unknown> };
 
-const non = (statut: number, erreur: string, plus?: Record<string, unknown>): Verdict => ({
+const non = (
+  statut: number,
+  erreur: string,
+  plus?: Record<string, unknown>,
+): { ok: false; statut: number; erreur: string; plus?: Record<string, unknown> } => ({
   ok: false,
   statut,
   erreur,
@@ -146,6 +154,73 @@ export function validerContenu(json: unknown): Verdict {
   const regle = motInterditDans(textes);
   if (regle !== null) return non(422, "texte_refuse", { regle });
   return { ok: true, contenu, sha256Texte: lu.data.sha256Texte };
+}
+
+export type VerdictLivre =
+  | {
+      ok: true;
+      livre: import("./contenu-livre").ContenuLivre;
+      code: string;
+      version: number;
+      sha256Texte: string;
+    }
+  | { ok: false; statut: number; erreur: string; plus?: Record<string, unknown> };
+
+const EnveloppeLivre = z
+  .object({
+    schema: z.literal(2),
+    code: z.string(),
+    version: z.number().int().min(1).max(1000),
+    sha256Texte: z.string().regex(/^[0-9a-f]{64}$/),
+    contenu: z.unknown(),
+  })
+  .strict();
+
+/** Un corps est « v2 » si et seulement si sa clé `schema` vaut 2 ; tout le reste suit le chemin v1, inchangé. */
+export function estCorpsLivre(json: unknown): boolean {
+  return (
+    typeof json === "object" &&
+    json !== null &&
+    !Array.isArray(json) &&
+    (json as { schema?: unknown }).schema === 2
+  );
+}
+
+/**
+ * Valide un corps v2 : `{ schema: 2, code, version, sha256Texte, contenu }`. Pur. Ordre : interrupteur
+ * (éteint = 422 `format_livre_desactive`), enveloppe, forme du livre, total ≤ 60 000 (400), minimum, empreinte,
+ * mots interdits sur TOUS les textes sauf `chiffres[].valeur` (qui porte des « % »).
+ */
+export async function validerLivreCorps(json: unknown): Promise<VerdictLivre> {
+  if (!formatLivreActif()) return non(422, "format_livre_desactive");
+  const code = (json as { code?: unknown } | null)?.code;
+  if (typeof code === "string" && !RE_CODE_GUIDE_CATALOGUE.test(code))
+    return non(422, "code_invalide");
+  const env = EnveloppeLivre.safeParse(json);
+  if (!env.success) return non(422, "corps_invalide");
+  const { LivreSchema, lireLivre, totalCaracteresLivre, textesLivre, empreinteLivre } =
+    await import("./contenu-livre");
+  const forme = LivreSchema.safeParse(env.data.contenu);
+  if (!forme.success) return non(422, "livre_invalide");
+  const livre = forme.data;
+  if (totalCaracteresLivre(livre) > TOTAL_CARACTERES_LIVRE_MAX) return non(400, "total_trop_long");
+  const lu = lireLivre(livre);
+  if (!lu.ok) return non(422, lu.erreur);
+  if (empreinteLivre(livre) !== env.data.sha256Texte) return non(422, "empreinte_differente");
+  const textes = [
+    ...textesLivre({ ...livre, chiffres: [] }),
+    livre.edition,
+    ...livre.chiffres.flatMap((c) => [c.ref, c.libelle, c.source, c.url, c.datePublication]),
+  ];
+  const regle = motInterditDans(textes);
+  if (regle !== null) return non(422, "texte_refuse", { regle });
+  return {
+    ok: true,
+    livre,
+    code: env.data.code,
+    version: env.data.version,
+    sha256Texte: env.data.sha256Texte,
+  };
 }
 
 /** Nombre de pages d'un PDF (objets `/Type /Page`, hors `/Pages`). */
@@ -221,6 +296,11 @@ function estP2002(e: unknown): boolean {
 export interface DepsFabrique {
   stockage?: StockageGuides | null;
   rendre?: (c: ContenuGuide) => Promise<{ pdf: Buffer; pages?: number }>;
+  /** Rendu d'un guide « livre » (v2) ; défaut : `guide-livre-pdf`. */
+  rendreLivre?: (
+    l: import("./contenu-livre").ContenuLivre,
+    code: string,
+  ) => Promise<{ pdf: Buffer; pages?: number }>;
   maintenant?: () => Date;
   /** Délai maximum du rendu (défaut `DELAI_RENDU_MS`). */
   delaiRenduMs?: number;
@@ -229,6 +309,14 @@ export interface DepsFabrique {
 async function rendreParDefaut(c: ContenuGuide): Promise<{ pdf: Buffer; pages?: number }> {
   const { rendreGuidePdf } = await import("./guide-pdf");
   return { pdf: await rendreGuidePdf(c) };
+}
+
+async function rendreLivreParDefaut(
+  l: import("./contenu-livre").ContenuLivre,
+  code: string,
+): Promise<{ pdf: Buffer; pages?: number }> {
+  const { rendreLivrePdf } = await import("./guide-livre-pdf");
+  return { pdf: await rendreLivrePdf(l, code) };
 }
 
 export async function deposerContenu(req: NextRequest, deps: DepsFabrique = {}): Promise<Response> {
@@ -240,7 +328,12 @@ export async function deposerContenu(req: NextRequest, deps: DepsFabrique = {}):
 }
 
 async function deposerContenuInterne(req: NextRequest, deps: DepsFabrique): Promise<Response> {
-  const entree = await entreeSignee(req, "POST", CHEMIN_CONTENU, CORPS_MAX_FABRIQUE);
+  const entree = await entreeSignee(
+    req,
+    "POST",
+    CHEMIN_CONTENU,
+    formatLivreActif() ? CORPS_MAX_FABRIQUE_LIVRE : CORPS_MAX_FABRIQUE,
+  );
   if (!entree.ok) return entree.reponse;
   let json: unknown;
   try {
@@ -248,10 +341,26 @@ async function deposerContenuInterne(req: NextRequest, deps: DepsFabrique): Prom
   } catch {
     return refus(400, "corps_illisible");
   }
-  const verdict = validerContenu(json);
-  if (!verdict.ok) return refus(verdict.statut, verdict.erreur, verdict.plus);
-  const { contenu, sha256Texte } = verdict;
-  const { code, version, titre } = contenu;
+  let code: string;
+  let version: number;
+  let titre: string;
+  let sha256Texte: string;
+  let fabriquer: () => Promise<{ pdf: Buffer; pages?: number }>;
+  if (estCorpsLivre(json)) {
+    const verdict = await validerLivreCorps(json);
+    if (!verdict.ok) return refus(verdict.statut, verdict.erreur, verdict.plus);
+    const { livre } = verdict;
+    ({ code, version, sha256Texte } = verdict);
+    titre = livre.titre;
+    fabriquer = () => (deps.rendreLivre ?? rendreLivreParDefaut)(livre, code);
+  } else {
+    const verdict = validerContenu(json);
+    if (!verdict.ok) return refus(verdict.statut, verdict.erreur, verdict.plus);
+    const { contenu } = verdict;
+    ({ code, version, titre } = contenu);
+    sha256Texte = verdict.sha256Texte;
+    fabriquer = () => (deps.rendre ?? rendreParDefaut)(contenu);
+  }
 
   const stockage = deps.stockage !== undefined ? deps.stockage : ouvrirStockage();
   if (stockage === null) return refus(503, "stockage_indisponible");
@@ -334,7 +443,7 @@ async function deposerContenuInterne(req: NextRequest, deps: DepsFabrique): Prom
   };
 
   const fait = await seulRendu(async (abandonne) => {
-    const { pdf, pages: pagesDonnees } = await (deps.rendre ?? rendreParDefaut)(contenu);
+    const { pdf, pages: pagesDonnees } = await fabriquer();
     if (abandonne()) return { refus: refus(503, "echec") };
     const pages = pagesDonnees ?? pagesDuPdf(pdf);
     if (pages > PAGES_MAX || pdf.length > PDF_OCTETS_MAX)
@@ -346,7 +455,7 @@ async function deposerContenuInterne(req: NextRequest, deps: DepsFabrique): Prom
       return { refus: refus(503, "stockage_echec") };
     }
     return { pdf, pages };
-  }, deps.delaiRenduMs ?? DELAI_RENDU_MS).catch(() => ({ refus: refus(503, "stockage_echec") }));
+  }, deps.delaiRenduMs ?? DELAI_RENDU_MS).catch(() => ({ refus: refus(503, "rendu_echec") }));
 
   if (fait === null) {
     await echec();

@@ -113,7 +113,7 @@ export async function retenir(
   if (!(await piecesFigeesDisponible())) {
     signalerErreurReseau(
       "manquement : table des pièces figées illisible, avoir refusé",
-      new Error(`commission ${l.id}`),
+      new Error("table des pièces figées illisible"),
     );
     return {
       ok: false,

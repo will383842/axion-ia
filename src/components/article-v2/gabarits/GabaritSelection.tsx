@@ -12,6 +12,7 @@ import "@/styles/article-v2/selection.css";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { ancreLibre, echapper, extrairePremierTableau, marquerOptions } from "@/lib/blog/selection";
+import { ajouterNoeud, listeVisible, optionsAffichees } from "@/lib/seo/gabarits-articles-jsonld";
 import type { ArticleGabaritProps } from "../types";
 import { MiseEnPageAnalyse } from "./GabaritAnalyse";
 
@@ -25,8 +26,16 @@ export function GabaritSelection(p: ArticleGabaritProps) {
   const synthese = options.html ? extrairePremierTableau(options.html) : null;
   const ancre = ancreLibre("tableau-de-synthese", p.html, p.tocItems);
 
+  const classement = listeVisible({
+    pageUrl: p.pageUrl,
+    ancre: "classement",
+    nom: p.view.title,
+    elements: optionsAffichees(options.html ?? ""),
+  });
+
   const adapte: ArticleGabaritProps = {
     ...p,
+    jsonLd: ajouterNoeud(p.jsonLd, classement),
     html: synthese ? synthese.reste : options.html,
     tocItems: synthese
       ? [

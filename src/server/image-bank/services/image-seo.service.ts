@@ -15,12 +15,10 @@ import {
   DEFAULT_ACCESSIBILITY_CONTROL,
   DEFAULT_ACCESSIBILITY_FEATURES,
   DEFAULT_ACCESSIBILITY_HAZARD,
+  DEFAULT_COPYRIGHT_HOLDER,
   DEFAULT_LICENSE_TYPE,
   DEFAULT_LICENSE_URL,
   resolveCopyrightHolder,
-  resolveImageCredit,
-  imageMontrePortraitFondateur,
-  CREDIT_IMAGE_GENERIQUE,
   GALLERY_LABEL,
   GALLERY_SEGMENT,
   HOME_LABEL,
@@ -31,7 +29,29 @@ import {
 import { pageUrlFor, versionedImageUrl } from "../utils/paths";
 import type { SeoScoreBreakdown } from "../types";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
-import { FOUNDER, founderUrl } from "@/lib/brand";
+import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
+import { cleanImageTitle } from "../utils/title";
+
+/**
+ * Titulaire des droits tel qu'affiché PARTOUT (JSON-LD, mention FR, ligne
+ * d'attribution visible). Titulaire par défaut → société légale « Axion IA SAS » ;
+ * titulaire réel (photographe, tiers) → conservé tel quel.
+ */
+/** Crédit des images génériques (décision de Will, 02/12/2026). */
+export const CREDIT_ORGANISATION = "Axion IA SAS";
+
+export function resolveCreditHolder(raw?: string | null): string {
+  const holder = resolveCopyrightHolder(raw);
+  return holder === DEFAULT_COPYRIGHT_HOLDER ? CREDIT_ORGANISATION : holder;
+}
+
+/**
+ * Vrai seulement si l'image porte le portrait de Williams. Aucune collection
+ * « Fondateur » n'existe aujourd'hui : toujours faux (décision de Will, 02/12).
+ */
+export function imageShowsFounder(_image: Pick<ImageAsset, "id">): boolean {
+  return false;
+}
 
 interface SiteConfig {
   siteUrl: string;
@@ -56,6 +76,7 @@ export class ImageSeoService {
     // comme le `<img>` de la page détail et le sitemap images : une seule URL.
     const contentUrl = versionedImageUrl(this.config.siteUrl, image.filePath, image);
 
+    const creditHolder = resolveCreditHolder(image.copyrightHolder);
     const referenceDate = image.publishedAt ?? image.updatedAt ?? image.createdAt;
     const modifiedAt = image.updatedAt ?? image.publishedAt ?? image.createdAt;
 
@@ -63,7 +84,6 @@ export class ImageSeoService {
     //   - accessibilityFeature/Hazard/Control : WCAG 2.2 metadata images accessibles
     //   - abstract (= ai_summary) : version courte citable par LLMs
     //   - keywords par locale : Google indexe per-language
-    //   - isBasedOn si AI-generated : transparence schema.org
     //   - additionalProperty : géo/audience/secteur tags
     //   - contentSize : taille bytes pour MediaObject
     //   - address : adresse postale en plus de GeoCoordinates
@@ -75,7 +95,7 @@ export class ImageSeoService {
       "@id": `${pageUrl}#image`,
       contentUrl,
       url: pageUrl,
-      name: translation.title,
+      name: cleanImageTitle(translation.title),
       alternateName: translation.alt,
       caption: translation.caption ?? translation.title,
       description: translation.description ?? translation.caption ?? translation.title,
@@ -91,21 +111,29 @@ export class ImageSeoService {
       accessibilityFeature: [...DEFAULT_ACCESSIBILITY_FEATURES],
       accessibilityHazard: DEFAULT_ACCESSIBILITY_HAZARD,
       accessibilityControl: [...DEFAULT_ACCESSIBILITY_CONTROL],
-      // Crédit : Organisation « Axion IA SAS » par défaut ; Person « Williams
-      // Jullin » seulement si l'image montre son portrait ; photographe (Unsplash)
-      // via `author` plus bas.
-      creator: imageMontrePortraitFondateur(image)
-        ? { "@type": "Person", name: FOUNDER.fullName, url: founderUrl() }
-        : { "@type": "Organization", name: CREDIT_IMAGE_GENERIQUE },
+      // Créateur : la Person « Williams Jullin » seulement si l'image porte son
+      // portrait ; sinon l'Organization (même @id que le graphe).
+      creator: imageShowsFounder(image)
+        ? {
+            "@type": "Person",
+            "@id": FOUNDER_PERSON_ID,
+            name: FOUNDER.fullName,
+            url: founderUrl(),
+          }
+        : {
+            "@type": "Organization",
+            "@id": this.config.organizationId,
+            name: CREDIT_ORGANISATION,
+          },
       copyrightHolder: {
         "@type": "Organization",
-        name: resolveCopyrightHolder(image.copyrightHolder),
+        name: creditHolder,
       },
       copyrightYear: referenceDate.getFullYear(),
-      copyrightNotice: this.buildCopyrightNotice(image, referenceDate),
+      copyrightNotice: this.buildCopyrightNotice(image, referenceDate, lang),
       license: image.licenseUrl || DEFAULT_LICENSE_URL,
       acquireLicensePage: pageUrl,
-      creditText: resolveImageCredit(image),
+      creditText: creditHolder,
       // Selectors alignés sur le DOM réel de `/galerie/[slug]/page.tsx` :
       // h1 (titre) + figcaption (légende) + .image-description (paragraphe
       // principal) + .image-about (résumé IA). Doivent matcher des éléments
@@ -145,9 +173,6 @@ export class ImageSeoService {
       };
       if (image.photographerUrl) photographer.url = image.photographerUrl;
       schema.author = [photographer];
-      schema.creator = photographer;
-    } else {
-      schema.author = [schema.creator];
     }
 
     if (image.geoPlacename) {
@@ -212,15 +237,8 @@ export class ImageSeoService {
       schema.additionalProperty = additionalProperty;
     }
 
-    // isBasedOn — si image AI-generated, on cite la SoftwareApplication source
-    // (transparence schema.org : Google distingue désormais human vs AI content).
-    if (image.sourceType === "ai_generated" && image.aiModel) {
-      schema.isBasedOn = {
-        "@type": "SoftwareApplication",
-        name: image.aiModel,
-        applicationCategory: "MultimediaApplication",
-      };
-    }
+    // Règle de fer : aucune mention du procédé de création (ni isBasedOn, ni
+    // digitalSourceType). Le créateur est l'Organization, sauf portrait du fondateur.
 
     return schema;
   }
@@ -342,12 +360,14 @@ export class ImageSeoService {
   /** Cache tag pour invalidation manuelle. */
   static readonly CACHE_TAGS = CACHE_TAGS;
 
-  private buildCopyrightNotice(image: ImageAsset, date: Date): string {
+  private buildCopyrightNotice(image: ImageAsset, date: Date, lang: ImageBankLocale): string {
     const year = date.getFullYear();
-    const holder = resolveCopyrightHolder(image.copyrightHolder);
+    const holder = resolveCreditHolder(image.copyrightHolder);
     const licenseType =
       (image.licenseType ?? DEFAULT_LICENSE_TYPE).toUpperCase().replace("CC-BY-4.0", "CC BY 4.0") ||
       "CC BY 4.0";
+    // G9-6 — pages FR : mention en français, avec l'année et le même titulaire.
+    if (lang === "fr") return `© ${year} ${holder} — Licence ${licenseType}`;
     return `© ${year} ${holder}. Licensed under ${licenseType} — axion-ia.com`;
   }
 }

@@ -206,6 +206,33 @@ describe("deposerPhotoCollaborateur", () => {
     expect(existsSync(second.photoStoragePath)).toBe(true);
   });
 
+  it("remplace sur une fiche d'apporteur : variantes publiques purgées, original privé gardé", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      membre({ apporteurReseauId: "22222222-2222-4222-8222-222222222222" }),
+    );
+    await deposerPhotoCollaborateur({ memberId: ID, octets: await image(800, 800), acteur: "a" });
+    const premier = m.tm.updateMany.mock.calls[0]![0].data;
+    m.tm.findUnique.mockResolvedValue(
+      membre({
+        apporteurReseauId: "22222222-2222-4222-8222-222222222222",
+        photoKind: "reelle",
+        photoStoragePath: premier.photoStoragePath,
+        photoUrl256: premier.photoUrl256,
+        photoUrl1024: premier.photoUrl1024,
+      }),
+    );
+    const r = await deposerPhotoCollaborateur({
+      memberId: ID,
+      octets: await image(700, 900, "png"),
+      acteur: "a",
+    });
+    expect(r.ok).toBe(true);
+    const ancien = /photo\/([a-f0-9]{32})\//.exec(premier.photoUrl256)![1]!;
+    expect(existsSync(join(racine, "public", `${ancien}-256.webp`))).toBe(false);
+    expect(existsSync(join(racine, "public", `${ancien}-1024.webp`))).toBe(false);
+    expect(existsSync(premier.photoStoragePath)).toBe(true);
+  });
+
   it("si la base refuse l'écriture, les fichiers neufs sont retirés", async () => {
     m.tm.findUnique.mockResolvedValue(membre());
     m.tm.updateMany.mockResolvedValue({ count: 0 });

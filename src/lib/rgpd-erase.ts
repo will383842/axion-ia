@@ -363,6 +363,30 @@ async function copiesDeFormationAGarder(envois: readonly EnvoiARattacher[]): Pro
  * ⚠️ `bounceReason` est vidé au passage : c'est du texte libre renvoyé par le
  * transporteur, qui contient l'adresse et parfois davantage.
  */
+/**
+ * E-mails écrits à la main dans Zoho (`emails_zoho_envoyes`, 2026-12) : NEUTRALISÉS, jamais
+ * supprimés (règle S8). Par l'empreinte du destinataire : l'objet et l'extrait sont vidés, le
+ * `Message-ID` aussi, la ligne est datée. La clé unique (message × destinataire) reste en place :
+ * le passage suivant (`skipDuplicates`) ne recrée donc rien. Table absente (fenêtre où l'app n'a pas
+ * encore migré) : rien à faire.
+ */
+export async function neutraliserEnvoisZohoPour(
+  email: string,
+): Promise<{ readonly neutralises: number }> {
+  const destinataireHash = hashEmailForLookup(email);
+  if (!destinataireHash) return { neutralises: 0 };
+  try {
+    const r = await prisma.emailZohoEnvoye.updateMany({
+      where: { destinataireHash },
+      data: { objet: "", extraitChiffre: null, internetMessageId: null, effaceLe: new Date() },
+    });
+    return { neutralises: r.count };
+  } catch (e) {
+    if ((e as { code?: unknown } | null)?.code === "P2021") return { neutralises: 0 };
+    throw e;
+  }
+}
+
 export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmailTracesResult> {
   // Même forme que `eraseSubmissionsForEmail` : `erased:<empreinte>@erased.local`.
   // Une SEULE écriture de ce format dans le module — un format recopié diverge.
@@ -427,6 +451,8 @@ export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmai
       data: { recipient: pseudonyme, bounceReason: null },
     }),
     prisma.emailOutbox.deleteMany({ where: { recipient: email } }),
+    // 2026-12 : les e-mails écrits à la main dans Zoho (neutralisés, jamais supprimés).
+    neutraliserEnvoisZohoPour(email),
   ]);
 
   return {
@@ -2180,7 +2206,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "TeamMember",
     motif:
-      "fiche collaborateur publiée sur le site. Effacement RÉEL sur demande, à la console (src/server/equipe/retrait/retrait.ts, effacerDefinitivement) : suppression de la fiche, de ses réponses, de ses invitations (y compris celles sans fiche, retrouvées par l'empreinte d'e-mail), de son journal et des preuves ConsentEvent « team-profile-* » liées, en une transaction ; les fichiers photo (original privé et variantes publiques) sont supprimés AVANT la transaction, et un fichier qui résiste ne bloque pas l'effacement : il est journalisé et consigné dans la trace (chemins aléatoires, sans donnée personnelle), à supprimer à la main. Seule reste une ligne d'effacement sans donnée personnelle (dates de demande et de traitement, et chemins des fichiers photo non supprimés s'il y en a). Exception décidée par le propriétaire à la règle de non-suppression ; aucun effacement automatique.",
+      "fiche collaborateur publiée sur le site (y compris, pour un apporteur, les colonnes de la page demandée depuis l'espace : accord de clause, état et motif de refus de la photo, choix d'afficher la ville, dates d'effacement). Effacement RÉEL sur demande, à la console (src/server/equipe/retrait/retrait.ts, effacerDefinitivement) : suppression de la fiche, de ses réponses, de ses invitations (y compris celles sans fiche, retrouvées par l'empreinte d'e-mail), de son journal et des preuves ConsentEvent « team-profile-* » liées, en une transaction ; les fichiers photo (original privé et variantes publiques) sont supprimés AVANT la transaction, et un fichier qui résiste ne bloque pas l'effacement : il est journalisé et consigné dans la trace (chemins aléatoires, sans donnée personnelle), à supprimer à la main. Seule reste une ligne d'effacement sans donnée personnelle (dates de demande et de traitement, et chemins des fichiers photo non supprimés s'il y en a). Exception décidée par le propriétaire à la règle de non-suppression ; aucun effacement automatique.",
   },
   {
     modele: "TeamQuestionnaireInvite",
@@ -2823,6 +2849,8 @@ export async function rejouerEffacements(
   const emailsManuelsContenu = emailsManuelsJournalises
     .filter((i) => i.endsWith(":contenu"))
     .map((i) => i.slice(0, -":contenu".length));
+  // Cible `emails_zoho_envoyes` : rien ne l'écrit encore, rien à rejouer — rejoué par #2815.
+  void ids("emails_zoho_envoyes");
   const unePurgePiloteAEuLieu =
     rencontresPilote.length + projetsPilote.length + contactsPilote.length > 0;
 

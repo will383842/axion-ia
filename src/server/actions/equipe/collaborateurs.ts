@@ -22,6 +22,10 @@ import {
   idSchema,
   slugSchema,
 } from "@/lib/equipe/console/schemas";
+import {
+  MESSAGE_PHOTO_A_VALIDER,
+  photoBloquePublication,
+} from "@/features/apporteurs-reseau/page-equipe-regles";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import {
   effacerDefinitivement,
@@ -551,6 +555,10 @@ export async function publierCollaborateur(
     }
     if (m.consentSource === "console" && (m.consentNote ?? "").trim().length < NOTE_PREUVE_MIN) {
       return { ok: false as const, erreur: "La note de preuve de l'accord est manquante." };
+    }
+    // Lot 39 : une fiche liée à un apporteur ne se publie qu'avec une photo validée par un administrateur.
+    if (photoBloquePublication(m)) {
+      return { ok: false as const, erreur: MESSAGE_PHOTO_A_VALIDER };
     }
     const r = await tx.teamMember.updateMany({
       where: {

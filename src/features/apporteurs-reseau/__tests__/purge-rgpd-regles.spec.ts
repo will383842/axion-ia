@@ -2,11 +2,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  DUREE_COMPTABLE_ANS,
   DUREE_CONTRAT_TERMINE_ANS,
   DUREE_INACTIF_MOIS,
-  DUREE_PIECE_RETRANSMISE_MOIS,
   DUREE_REFUSE_MOIS,
-  echeancePiece,
   echeancePurge,
   type DossierPurge,
 } from "../purge-rgpd-regles";
@@ -24,12 +23,12 @@ const base: DossierPurge = {
   changementCompteEnCours: false,
 };
 
-describe("durées retenues (à confirmer par Will)", () => {
+describe("durées validées le 29/11/2026", () => {
   it("reprend les durées du plan", () => {
+    expect(DUREE_COMPTABLE_ANS).toBe(10);
     expect(DUREE_CONTRAT_TERMINE_ANS).toBe(5);
     expect(DUREE_REFUSE_MOIS).toBe(6);
     expect(DUREE_INACTIF_MOIS).toBe(24);
-    expect(DUREE_PIECE_RETRANSMISE_MOIS).toBe(6);
   });
 });
 
@@ -103,55 +102,5 @@ describe("dossier jamais signé et inactif : 24 mois après majAt", () => {
 describe("apporteur signé (actif) : jamais", () => {
   it("statut signe → null", () => {
     expect(echeancePurge({ ...base, statut: "signe" })).toBeNull();
-  });
-});
-
-describe("pièce à retransmettre (jamais remplacée) : 6 mois après le dépôt", () => {
-  const dep = new Date("2026-01-10T00:00:00Z");
-  it("à retransmettre", () => {
-    const r = echeancePiece({
-      type: "rib",
-      statut: "a_retransmettre",
-      remplaceeAt: null,
-      deposeeAt: dep,
-    });
-    expect(r?.regle).toBe("piece_6mois");
-    expect(r?.echeanceAt.toISOString()).toBe("2026-07-10T00:00:00.000Z");
-  });
-  it("remplacée : jamais (l'ancien RIB est la preuve du compte payé)", () => {
-    expect(
-      echeancePiece({
-        type: "identite",
-        statut: "deposee",
-        remplaceeAt: new Date(),
-        deposeeAt: dep,
-      }),
-    ).toBeNull();
-    expect(
-      echeancePiece({
-        type: "rib",
-        statut: "a_retransmettre",
-        remplaceeAt: new Date(),
-        deposeeAt: dep,
-      }),
-    ).toBeNull();
-  });
-  it("pièce courante : jamais", () => {
-    expect(
-      echeancePiece({ type: "rib", statut: "deposee", remplaceeAt: null, deposeeAt: dep }),
-    ).toBeNull();
-    expect(
-      echeancePiece({ type: "rib", statut: "conforme", remplaceeAt: null, deposeeAt: dep }),
-    ).toBeNull();
-  });
-  it("seulement identité et RIB (les pièces de vigilance ne sont pas concernées)", () => {
-    expect(
-      echeancePiece({
-        type: "vigilance",
-        statut: "a_retransmettre",
-        remplaceeAt: null,
-        deposeeAt: dep,
-      }),
-    ).toBeNull();
   });
 });
