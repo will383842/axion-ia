@@ -17,7 +17,7 @@ Agglomération : Métropole du Grand Paris. Consultation des sources : 2026-12-0
 ### 3. Le jardin Michel-Germa
 - Parc départemental de plus de 10 000 m² à côté du musée.
 - Source : https://www.macval.fr/Informations-pratiques (consultée le 2026-12-03).
-- Proposition de phrase : « Entre deux rendez-vous, le jardin voisin du musée a la réputation de remettre les idées d'aplomb. »
+- Proposition de phrase : « Le jardin Michel-Germa borde le musée : une pause verte sur le chemin d'un rendez-vous. »
 
 ## Écartés
 - Street art, quartier des Lilas : aucune source trouvée.

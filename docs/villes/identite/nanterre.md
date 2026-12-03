@@ -7,7 +7,7 @@ Agglomération : Métropole du Grand Paris. Consultation des sources : 2026-12-0
 ### 1. Sainte-Geneviève et la cathédrale
 - Nanterre est le village natal de sainte Geneviève (fête le 3 janvier) ; l'ancienne église du village est devenue cathédrale en 1966.
 - Source : https://m.nanterre.fr/1374-la-cathedrale-sainte-genevieve.htm (consultée le 2026-12-03).
-- Proposition de phrase : « Ici, on naît à la même ville que la patronne de Paris : un fait que les habitants aiment rappeler. »
+- Proposition de phrase : « Sainte Geneviève est née dans le village de Nanterre, dont l'église est devenue cathédrale en 1966 : une fierté que la ville cultive. »
 
 ### 2. La rosière de Nanterre
 - Tradition de couronnement d'une jeune fille méritante, devenue cérémonie civile depuis 1881 ; une photographie de 1920 des collections Albert-Kahn en montre le couronnement dans l'actuel parc de l'ancienne mairie ; célébrée à la Pentecôte en 1965.

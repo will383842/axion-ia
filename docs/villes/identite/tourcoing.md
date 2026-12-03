@@ -12,9 +12,9 @@ Agglomération : Métropole Européenne de Lille. Consultation des sources : 202
 ### 2. Le Fresnoy, Studio national des arts contemporains
 - Bâtiment transformé par Bernard Tschumi à partir d'un ancien lieu de loisirs.
 - Source : https://www.lilletourism.com/app/uploads/lille-tourisme/2026/05/Plan-de-Tourcoing-2026.pdf · https://www.tourcoing-tourisme.com/brochure/plan%20tourcoing%202024%20web.pdf (consultées le 2026-12-03).
-- Proposition de phrase : « Au Fresnoy, de jeunes artistes viennent du monde entier se former dans un ancien lieu de loisirs : un lieu qui aime l'expérimentation. »
+- Proposition de phrase : « Un ancien lieu de loisirs devenu studio d'arts contemporains : à Tourcoing, on sait donner une seconde vie à un bâtiment. »
 
 ### 3. Le jardin botanique
 - Décrit dans la brochure municipale comme une « île de nature » au cœur de la ville, avec jardin à la française, serres pédagogiques et bourloire.
 - Source : https://www.tourcoing-tourisme.com/brochure/plan%20tourcoing%202024%20web.pdf (consultée le 2026-12-03).
-- Proposition de phrase : « Une partie de boules à la bourloire du jardin botanique, c'est un classique du dimanche. »
+- Proposition de phrase : « Une île de nature en plein centre-ville, avec sa bourloire : de quoi s'aérer l'esprit à deux pas du bureau. »
