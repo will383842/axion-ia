@@ -269,7 +269,7 @@ async function reprendre(l: LigneAffaire, motif: string, maintenant: Date): Prom
   return r.ok;
 }
 
-async function prevenir(
+export async function prevenir(
   apporteurId: string,
   presentationId: string,
   payload: Record<string, unknown>,
@@ -300,8 +300,9 @@ async function prevenir(
           }
         : {}),
     });
-  } catch {
-    // Prévenir ne doit jamais faire échouer le geste.
+  } catch (err) {
+    // Prévenir ne doit jamais faire échouer le geste : on signale, sans donnée personnelle.
+    signalerErreurReseau("manquement : e-mail non envoyé", err);
   }
 }
 

@@ -15,13 +15,15 @@ describe("buildWhere du hub /galerie", () => {
   });
 
   it("exige À LA FOIS les images retirées et l'exclusion de Grenoble", () => {
-    expect(buildWhere).toMatch(
-      /AND:\s*\[\s*SANS_IMAGES_RETIREES,\s*\.\.\.exclureGrenobleDuHub\(\)\s*\]/,
-    );
+    // Le même AND porte aussi les images masquées et les filtres thème / région.
+    const and = buildWhere.slice(buildWhere.search(/^\s*AND\s*:/m));
+    expect(and).toContain("SANS_IMAGES_RETIREES");
+    expect(and).toContain("...exclureGrenobleDuHub()");
   });
 
   it("liste, total (count) et métadonnées passent par ce même where", () => {
-    expect(page.match(/buildWhere\(filters, locale\)/g)?.length).toBeGreaterThanOrEqual(2);
+    // Les vues (thème, région comprises) passent par `whereDeVue`, qui appelle `buildWhere`.
+    expect(page.match(/buildWhere\(filters, locale(, ids)?\)/g)?.length).toBeGreaterThanOrEqual(2);
     expect(page).toContain("prisma.imageAsset.count({ where })");
     expect(page).toMatch(/findMany\(\{\s*where,/);
   });
