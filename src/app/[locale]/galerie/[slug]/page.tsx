@@ -460,7 +460,13 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
       <div className="bg-sand-deep border-fg-muted border-y pb-4 sm:py-5 lg:py-10">
         <div className="mx-auto max-w-6xl px-4">
           <figure className="relative m-0">
-            <div className="bg-paper relative -mx-4 overflow-hidden sm:mx-0 sm:rounded-2xl sm:p-3 sm:shadow-lg">
+            {/* Hauteur bornée à l'écran : sans elle, un visuel carré ou en hauteur
+                s'étalait sur plusieurs écrans. La borne porte sur la largeur de la
+                carte (ratio connu), donc la place reste réservée : aucun saut. */}
+            <div
+              className="bg-paper relative -mx-4 overflow-hidden sm:mx-auto sm:rounded-2xl sm:p-3 sm:shadow-lg"
+              style={{ maxWidth: `calc(68svh * ${heroWidth / heroHeight} + 1.5rem)` }}
+            >
               <picture>
                 {avifPath && <source type="image/avif" srcSet={heroSrcSet} sizes={heroSrcSizes} />}
                 <img
