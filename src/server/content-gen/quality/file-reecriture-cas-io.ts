@@ -197,7 +197,10 @@ export interface EntreeEcritureSure {
   readonly obtenirPorteur: () => Promise<JobPorteur>;
   /** Préfixe des clés Redis du coût du jour (une file = un compteur). */
   readonly prefixeCle: string;
-  /** Dossier de preuves déjà constitué (et déjà payé) : il n'est alors pas refait. */
+  /**
+   * Dossier de preuves déjà constitué (et déjà payé) : il n'est alors pas refait.
+   * Il doit avoir été constitué pour CE même article : le texte est vérifié contre lui.
+   */
   readonly dossier?: DossierPreuves;
   /** Méta à écrire avec le corps. Absentes : elles ne sont pas touchées. */
   readonly metaTitre?: string;

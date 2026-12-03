@@ -116,6 +116,25 @@ export interface EntreeCorps {
   readonly decidePar?: string;
 }
 
+/** Longueurs des colonnes méta : même borne pour les propositions (P14) et l'écriture du corps. */
+export const LONGUEUR_MAX_META: Readonly<Record<"metaTitle" | "metaDescription", number>> = {
+  metaTitle: 70,
+  metaDescription: 160,
+};
+
+export class MetaInvalideError extends Error {
+  constructor(readonly champ: "metaTitle" | "metaDescription") {
+    super(`Méta ${champ} vide ou de plus de ${LONGUEUR_MAX_META[champ]} caractères`);
+    this.name = "MetaInvalideError";
+  }
+}
+
+function metaValidee(champ: "metaTitle" | "metaDescription", valeur: string): string {
+  const t = valeur.trim();
+  if (t.length === 0 || t.length > LONGUEUR_MAX_META[champ]) throw new MetaInvalideError(champ);
+  return t;
+}
+
 /**
  * Écrit le corps FR d'un article et son journal, dans la transaction `tx` de l'appelant.
  * Pose la date sur `ArticleTranslation.updatedAt` (celle que le blog lit) ET sur `Article.updatedAt`.
@@ -124,6 +143,13 @@ export async function ecrireCorpsJournalise(
   tx: TxJournal,
   e: EntreeCorps,
 ): Promise<{ id: string }> {
+  // Validées avant toute lecture ou écriture.
+  const meta = {
+    ...(e.metaTitle !== undefined ? { metaTitle: metaValidee("metaTitle", e.metaTitle) } : {}),
+    ...(e.metaDescription !== undefined
+      ? { metaDescription: metaValidee("metaDescription", e.metaDescription) }
+      : {}),
+  };
   const traduction = await tx.articleTranslation.findFirst({
     where: { articleId: e.articleId, locale: "fr" },
     select: {
@@ -160,10 +186,6 @@ export async function ecrireCorpsJournalise(
     throw new VerrouModificationError(e.articleId);
   }
 
-  const meta = {
-    ...(e.metaTitle !== undefined ? { metaTitle: e.metaTitle } : {}),
-    ...(e.metaDescription !== undefined ? { metaDescription: e.metaDescription } : {}),
-  };
   const avant: AvantCorps = {
     ...(e.metaTitle !== undefined ? { metaTitle: traduction.metaTitle ?? null } : {}),
     ...(e.metaDescription !== undefined
