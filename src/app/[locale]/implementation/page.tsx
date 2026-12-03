@@ -17,6 +17,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
 import { Container } from "@/components/layout/Container";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
@@ -278,6 +279,9 @@ export default async function ImplementationListing({ params }: Props) {
           faire « deux FAQ » à la suite ; la couverture locale reste portée par
           LocalCoverageSection + les pages ville /implantations. */}
       <ImplementationFaq isFr={isFr} />
+
+      {/* Infographies reçues pour cette page — avant le bandeau contact final. */}
+      <InfographiesDeLaPage chemin="/fr/implementation" locale={loc} />
 
       {/* CONNAISSANCES LIÉES — KB V4.1 Service Binding (masqué si vide) */}
       <RelatedKnowledge service="implementation" />

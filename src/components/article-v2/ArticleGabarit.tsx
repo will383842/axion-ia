@@ -39,5 +39,12 @@ const GABARITS: Record<GabaritArticle, ComponentType<ArticleGabaritProps>> = {
 
 export function ArticleGabarit(p: ArticleGabaritProps) {
   const Gabarit = GABARITS[p.gabarit] ?? GabaritAnalyse;
-  return <Gabarit {...p} />;
+  // Sans `infographies`, le rendu reste exactement `<Gabarit />` (aucun fragment ajouté).
+  if (p.infographies === undefined) return <Gabarit {...p} />;
+  return (
+    <>
+      <Gabarit {...p} />
+      {p.infographies}
+    </>
+  );
 }

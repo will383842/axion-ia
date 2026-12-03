@@ -1403,6 +1403,29 @@ jobs:
             echo "::warning::Revalidation index DB non confirmée (HTTP ${code}) — non bloquant. Vérifie que REVALIDATE_SECRET côté GitHub == côté Coolify (RUN)."
           fi
 
+      # ── Préchauffage des épingles sur pages (lot S-5, plan infographies § 2.5) ──
+      # Les pages sont construites sous la base bouchon : sans image épinglée. La route
+      # revalide (étiquette puis chemin) chaque page qui en porte une et purge l'edge par
+      # paquets de 30 URL. ⛔ NE PEUT PAS FAIRE ÉCHOUER LA MISE EN LIGNE : `continue-on-error`,
+      # aucun `exit` non nul, tout code autre que 200 n'est qu'un avertissement. Sans l'appel,
+      # l'ISR rattrape en 1 h. Les listes `PATHS` et `FILES` ci-dessus ne changent pas.
+      - name: Préchauffer les épingles sur pages
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          if [ -z "${REVALIDATE_SECRET:-}" ]; then
+            echo "::warning::REVALIDATE_SECRET absent — préchauffage des épingles SKIP (l'ISR rattrape sous 1h)."
+            exit 0
+          fi
+          code=$(curl -sS -o /tmp/reval-epingles.json -w "%{http_code}" -m 120 -X POST \
+            -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+            "${SITE}/api/internal/revalidate/epingles" || echo "000")
+          echo "  HTTP ${code} — $(head -c 300 /tmp/reval-epingles.json 2>/dev/null || echo '(no body)')"
+          if [ "${code}" != "200" ]; then
+            echo "::warning::Préchauffage des épingles non confirmé (HTTP ${code}) — non bloquant."
+          fi
+          exit 0
+
       # ── Purge CF ciblée des pages tout juste revalidées ──────────────────
       # La purge globale du job `deploy` arrive AVANT la revalidation ci-dessus :
       # tout visiteur (ou le LHCI) qui passe dans l'intervalle refige la version

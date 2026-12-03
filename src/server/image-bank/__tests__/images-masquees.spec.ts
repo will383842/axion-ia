@@ -16,13 +16,7 @@ import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 
 const LONG = "x".repeat(100);
 const HORS_VILLE = { module: null, targetCity: null, geoPlacename: null };
-const MOTIFS = [
-  "promesse-garantie",
-  "chiffres-sans-source",
-  "marque-tiers",
-  "image-coupee",
-  "fausse-equipe",
-];
+const MOTIFS = ["promesse-garantie", "marque-tiers", "image-coupee", "fausse-equipe"];
 
 describe("liste des images masquées", () => {
   it("chaque entrée porte un motif connu et un détail, sans doublon", () => {
@@ -56,6 +50,27 @@ describe("liste des images masquées", () => {
     ).toBe(false);
     expect(imageEstMasquee(null)).toBe(false);
     expect(imageEstMasquee(undefined)).toBe(false);
+  });
+});
+
+describe("images chiffrées (décision du propriétaire)", () => {
+  it("aucune entrée ne porte le motif retiré chiffres-sans-source", () => {
+    for (const i of IMAGES_MASQUEES) expect(i.motif as string).not.toBe("chiffres-sans-source");
+  });
+  it("une image qui n'a que des chiffres reste indexable", () => {
+    for (const s of [
+      "axion-ia-automatisation-ia-performance-86-pourcent-gain-temps-couts-carre",
+      "axion-ia-cas-concret-emails-80-pourcent-traites-auto-carre",
+      "axion-ia-cas-concret-appel-offres-2h-au-lieu-2-semaines-carre",
+    ])
+      expect(imageEstMasquee(s), s).toBe(false);
+  });
+  it("chiffres + logos de tiers : reste masquée (marque-tiers)", () => {
+    for (const s of [
+      "axion-ia-cas-concret-contenu-1-idee-5-posts-carre",
+      "axion-ia-cas-concret-chatbot-service-client-24h-carre",
+    ])
+      expect(imageEstMasquee(s), s).toBe(true);
   });
 });
 

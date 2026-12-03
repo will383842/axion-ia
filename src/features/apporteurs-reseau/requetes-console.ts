@@ -250,6 +250,64 @@ export async function lireFicheApporteur(id: string) {
 
 export type FicheApporteur = NonNullable<Awaited<ReturnType<typeof lireFicheApporteur>>>;
 
+export interface PieceHistorique {
+  id: string;
+  type: string;
+  libelle: string | null;
+  nomFichier: string;
+  statut: "deposee" | "conforme" | "a_retransmettre";
+  deposeeAt: Date;
+  remplaceeAt: Date | null;
+  purgee: boolean;
+  /** Nom de l'admin déposant ; `null` = déposée par l'apporteur. */
+  deposeePar: string | null;
+}
+
+/**
+ * Toutes les versions des pièces (courantes et remplacées), pour l'historique de la fiche.
+ * Lecture seule : rien n'est effacé, une version remplacée reste ouvrable.
+ */
+/** Plafond de lignes lues pour l'historique d'une fiche (lecture bornée). */
+export const LIMITE_PIECES_HISTORIQUE = 200;
+
+export async function lirePiecesHistorique(apporteurId: string): Promise<PieceHistorique[]> {
+  const lignes = await prisma.pieceApporteur.findMany({
+    where: { apporteurId },
+    orderBy: [{ type: "asc" }, { deposeeAt: "desc" }],
+    take: LIMITE_PIECES_HISTORIQUE,
+    select: {
+      id: true,
+      type: true,
+      libelle: true,
+      nomFichier: true,
+      statut: true,
+      deposeeAt: true,
+      remplaceeAt: true,
+      purgeeAt: true,
+      deposeeParAdminId: true,
+    },
+  });
+  const ids = [...new Set(lignes.map((l) => l.deposeeParAdminId).filter((x): x is string => !!x))];
+  const admins = ids.length
+    ? await prisma.adminUser.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, name: true },
+      })
+    : [];
+  const noms = new Map(admins.map((a) => [a.id, a.name]));
+  return lignes.map((l) => ({
+    id: l.id,
+    type: l.type,
+    libelle: l.libelle,
+    nomFichier: l.nomFichier,
+    statut: l.statut,
+    deposeeAt: l.deposeeAt,
+    remplaceeAt: l.remplaceeAt,
+    purgee: l.purgeeAt !== null,
+    deposeePar: l.deposeeParAdminId ? (noms.get(l.deposeeParAdminId) ?? "un administrateur") : null,
+  }));
+}
+
 /** Les octets d'une pièce, pour la route de téléchargement de la console. */
 export async function lireOctetsPiece(apporteurId: string, pieceId: string) {
   const p = await prisma.pieceApporteur.findFirst({
