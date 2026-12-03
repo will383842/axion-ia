@@ -84,7 +84,7 @@ const SYSTEM_PROMPT_PLAN = injectBrandVoice(
 - Angle opérationnel : ce que ces chiffres impliquent concrètement pour un dirigeant d'une petite ou moyenne entreprise française.
 - 0 délai chiffré, 0 prix en dur, 0 numéro de téléphone (contact@axion-ia.com uniquement).
 - "title" (le H1 affiché) : **50 à 60 caractères**, mot-clé/angle au tout début, cliquable. NE JAMAIS dépasser 60 caractères.
-- "metaTitle" : OBLIGATOIREMENT 50 à 60 caractères (compte les espaces), mot-clé au tout début. NE JAMAIS descendre sous 50 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 60.
+- "metaTitle" : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), mot-clé au tout début. NE JAMAIS descendre sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 49.
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + mot-clé naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
 - "directAnswer" : OBLIGATOIREMENT **40 à 80 mots** (ni moins, ni plus), réponse autonome et complète à l'angle, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
 - "faq" : 8 questions People-Also-Ask réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.

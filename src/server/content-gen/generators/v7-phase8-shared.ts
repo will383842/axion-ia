@@ -230,7 +230,7 @@ ${config.userPromptFocusSection}
 - ≥ 4 liens externes <a> vers sources d'autorité (INSEE, DARES, BPI, EU AI Act…)
 - ≥ 3 liens internes vers /audit, /formations, /implementation, /un-a-un
 - Le primary keyword DOIT apparaître textuellement dans le <h1> ET début du metaTitle.
-- metaTitle : OBLIGATOIREMENT 50 à 60 caractères (compte les espaces). NE JAMAIS descendre sous 50 : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 60.
+- metaTitle : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute). NE JAMAIS descendre sous 40 : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49.
 - metaDescription : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète. NE JAMAIS descendre sous 140 : développe jusqu'à la fourchette. NE PAS dépasser 160.
 - INTERDIT (marketing-hype, doctrine §21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Écris factuel et sobre.
 - FINANCEMENT : ne mentionne AUCUN financement ni aide publique (ni CPF, Mon Compte Formation, RNCP, OPCO, France Travail, ni financement « à 100 % », « intégral » ou « gratuit »). Axion-IA n'a pas cette habilitation : mention illégale.
@@ -312,7 +312,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
       // couvrir le mot-clé (snippet SERP/AEO). Matching par tokens.
       const mt = (parsed.metaTitle ?? "").trim();
       if (mt.length < 15 || !keywordPresentInText(input.primaryKeyword, mt)) {
-        prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (50-60 caractères, mot-clé au début).`;
+        prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (40-49 caractères, sans « Axion-IA », mot-clé au début).`;
         if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
         continue;
       }
