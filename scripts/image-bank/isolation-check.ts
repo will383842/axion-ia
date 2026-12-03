@@ -220,6 +220,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "scripts/epingles/mesurer-import.mts",
   "tests/unit/epingles/aucune-mention-ia.spec.ts",
   "tests/unit/epingles/image-bank-nom-parlant.spec.ts",
+  // Profil d'import des épingles : le test lit le pipeline d'import pour contrôler les variantes
+  // réellement fabriquées.
+  "tests/unit/epingles/import-profil-epingle.spec.ts",
   "tests/unit/epingles/reception.spec.ts",
   "tests/unit/epingles/xmp.spec.ts",
   // 2026-12-03 (S-2, lot de correctifs) : le profil « épingle » de l'import (plafond de pixels,
