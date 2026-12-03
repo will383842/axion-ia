@@ -17,7 +17,21 @@ export const CLE_REGISTRE_RAISON = "_registre_raison";
 
 export type RaisonRegistre = "indisponible" | "introuvable";
 
-/** Le Kbis est-il exigé ? Oui tant que le marqueur « registre muet » est posé. */
+/**
+ * Le registre est-il INDISPONIBLE (panne, 429) pour ce dossier ? Marqueur posé ET raison différente
+ * de « introuvable ». Un ancien marqueur sans raison compte comme indisponible. Source unique de la
+ * règle de fer : le Kbis n'est demandé que registre indisponible, jamais entreprise introuvable.
+ */
+export function registreIndisponibleMarque(
+  declarations: Readonly<Record<string, unknown>> | null | undefined,
+): boolean {
+  return (
+    Boolean(declarations?.[CLE_REGISTRE_INDISPONIBLE]) &&
+    declarations?.[CLE_REGISTRE_RAISON] !== "introuvable"
+  );
+}
+
+/** Le Kbis est-il exigé ? Oui quand le registre est marqué indisponible (jamais « introuvable »). */
 export function kbisExige(declarations: Readonly<Record<string, unknown>> | null | undefined) {
-  return Boolean(declarations?.[CLE_REGISTRE_INDISPONIBLE]);
+  return registreIndisponibleMarque(declarations);
 }

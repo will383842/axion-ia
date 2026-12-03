@@ -32,9 +32,11 @@ import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import {
   etatDeLaPage,
-  kbisExige,
+  registreIndisponibleMarque,
   libelleMotif,
   manquesDuDossier,
+  piecesDemandees,
+  piecesDeposables,
   valeursDuContrat,
 } from "@/features/apporteurs-reseau/signature";
 import {
@@ -191,9 +193,13 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const titre = TEXTES.bonjour(dossier.prenom);
 
   if (etat === "a_verifier") {
-    const kbis = kbisExige(dossier.declarations)
-      ? (dossier.pieces.find((x) => x.type === "immatriculation") ?? null)
-      : null;
+    // Pièces à déposer : celles demandées par la console ET, registre muet, le Kbis (même calcul
+    // serveur que le dépôt) : un dépôt par type.
+    const demandees = piecesDeposables("a_verifier", {
+      kbisExige: registreIndisponibleMarque(dossier.declarations),
+      demandees: piecesDemandees(dossier),
+    });
+    const seulKbis = demandees.length === 1 && demandees[0] === "immatriculation";
     return (
       <Coquille titre={titre}>
         <EcranEtat
@@ -201,26 +207,36 @@ export default async function DossierApporteurPage({ params }: PageProps) {
           titre={TEXTES.recuTitre}
           ligne={TEXTES.recuLigne}
         />
-        {kbisExige(dossier.declarations) ? (
-          <section aria-labelledby="kbis-titre" className="mt-5">
-            <h2 id="kbis-titre" className="font-serif text-[22px] font-medium">
-              {TEXTES.kbisTitre}
+        {demandees.length > 0 ? (
+          <section
+            aria-label={seulKbis ? TEXTES.kbisTitre : TEXTES.piecesDemandeesTitre}
+            className="mt-5"
+          >
+            <h2 className="font-serif text-[22px] font-medium">
+              {seulKbis ? TEXTES.kbisTitre : TEXTES.piecesDemandeesTitre}
             </h2>
-            <p className="text-fg-soft mt-1 mb-3 text-[16px]">{TEXTES.kbisLigne}</p>
+            <p className="text-fg-soft mt-1 mb-3 text-[16px]">
+              {seulKbis ? TEXTES.kbisLigne : TEXTES.piecesDemandeesLigne}
+            </p>
             <ul className="grid gap-3">
-              <DepotPiece
-                id={dossier.id}
-                jeton={jeton}
-                type="immatriculation"
-                libelle={LIBELLE_PIECE.immatriculation}
-                aide={TEXTES.kbisAide}
-                piece={
-                  kbis
-                    ? { statut: kbis.statut, motif: kbis.motif, nomFichier: kbis.nomFichier }
-                    : null
-                }
-                motifLibelle={kbis?.statut === "a_retransmettre" ? libelleMotif(kbis.motif) : null}
-              />
+              {demandees.map((t) => {
+                const p = dossier.pieces.find((x) => x.type === t) ?? null;
+                return (
+                  <DepotPiece
+                    key={t}
+                    id={dossier.id}
+                    jeton={jeton}
+                    type={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    aide={t === "immatriculation" ? TEXTES.kbisAide : AIDE_PIECE[t]}
+                    piece={
+                      p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null
+                    }
+                    motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
+                    avecDate={false}
+                  />
+                );
+              })}
             </ul>
           </section>
         ) : null}
@@ -466,7 +482,7 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const publicDossier: DossierPublic = {
     id: dossier.id,
     jeton,
-    kbisExige: kbisExige(dossier.declarations),
+    kbisExige: registreIndisponibleMarque(dossier.declarations),
     statut: dossier.statut === "a_completer" ? "a_completer" : "dossier_en_cours",
     prenom: dossier.prenom,
     nom: dossier.nom,

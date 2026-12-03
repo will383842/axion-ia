@@ -35,7 +35,8 @@ import { alerterContratAltere, empreinteConforme } from "./integrite-contrat";
 import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } from "./envois";
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
-import { lireEntrepriseParSiren, lireRegistre, type ResultatRegistre } from "./annuaire";
+import { type ResultatRegistre } from "./annuaire";
+import { lireRegistreUneFois } from "./registre-une-fois";
 import { verdictNomRegistre } from "./nom-registre";
 import {
   etatPieceKbis,
@@ -49,6 +50,8 @@ import {
   CLE_REGISTRE_INDISPONIBLE,
   CLE_REGISTRE_RAISON,
   kbisExige,
+  piecesARenvoyer,
+  sansRibMauvaisNom,
   type RaisonRegistre,
 } from "./signature-regles";
 import { LIBELLE_PIECE, MOTIFS_A_RETRANSMETTRE, sirenValide, type TypePiece } from "./regles";
@@ -228,7 +231,7 @@ async function controleRegistre(
   if (!siren || !sirenValide(siren) || siren === IDENTITE_LEGALE.siren)
     return { blocage: avant.blocage, registre: null, verdict: avant, raison: null };
   // Avec un SIRET (plusieurs activités) : c'est l'ÉTABLISSEMENT qui doit être actif.
-  const r = siret ? await lireRegistre(siret) : await lireEntrepriseParSiren(siren);
+  const r = await lireRegistreUneFois(siren, siret);
   const verdict = verdictRegistreKbis({ ...base, registre: r });
   // Refus « registre muet » historiques (aucun Kbis exigé jusqu'ici) : message d'origine si le
   // dossier n'a aucun Kbis en jeu ; sinon le motif Kbis.
@@ -698,6 +701,161 @@ export async function renvoyerContratSigne(
       r === "envoye"
         ? `Contrat signé renvoyé. ${bilanDesPieces(pieces)}`
         : `Renvoi préparé (e-mail : ${r}).`,
+  };
+}
+
+// ── Demande de pièces (dossier signé, à vérifier) ────────────────────────
+
+const GABARIT_PIECES = "apporteur-pieces-a-renvoyer" as const;
+/** Gabarit ancien et sûr (déjà en ligne sur tous les workers) rendu si le worker ne connaît pas le nouveau. */
+export const GABARIT_REPLI_PIECES = "apporteur-dossier-a-completer" as const;
+
+/** Ligne du Kbis demandé quand le registre public n'a pas répondu. */
+export const LIGNE_KBIS_DEMANDE =
+  "Extrait d'immatriculation (Kbis ou extrait RNE) de moins de 3 mois : le registre public n'a pas pu confirmer votre entreprise.";
+
+/**
+ * L'e-mail UNIQUE qui redemande ensemble les pièces à retransmettre et, si le registre n'a pas
+ * répondu, le Kbis. Un RIB « pas au bon nom » n'est pas redemandé ici : le nom du titulaire se
+ * corrige par « À compléter » (IBAN, SIREN et nom ne se redéposent pas). Rien n'est écrit.
+ */
+export async function preparerDemandePieces(
+  apporteurId: string,
+  mot?: string | null,
+  texte?: string,
+): Promise<
+  | { ok: true; envoi: EnvoiApporteur; jobIdBase: string; dejaEnvoyeLe: string | null }
+  | { ok: false; message: string }
+> {
+  const d = await lireDossier(apporteurId);
+  if (!d) return { ok: false, message: "Apporteur introuvable." };
+  if (d.statut !== "a_verifier")
+    return { ok: false, message: "Ce dossier n'attend pas de vérification." };
+  if (await retraitDe(d.id))
+    return {
+      ok: false,
+      message: "Cette fiche est retirée du réseau : remettez-la dans le réseau d'abord.",
+    };
+  // Une pièce déjà redemandée sous un autre motif est lue telle qu'elle est jugée aujourd'hui.
+  const utiles = sansRibMauvaisNom(d.pieces);
+  // Le Kbis n'est redemandé QUE si le marqueur est posé ET que le registre est TOUJOURS muet
+  // (« indisponible »). Introuvable, SIREN invalide, cessée, SIREN d'Axion, panne de lecture :
+  // jamais de ligne Kbis (règle de fer de `regles-kbis.ts`).
+  const marqueur = kbisExige(d.declarations);
+  const registreMuet = marqueur
+    ? await controleRegistre(d.siren, d.siret ?? null)
+        .then((c) => c.raison === "indisponible")
+        .catch(() => false)
+    : false;
+  const types = piecesARenvoyer({
+    pieces: utiles.map((p) => ({ type: p.type, statut: p.statut })),
+    registreIndisponible: registreMuet,
+  });
+  const lignes: string[] = [];
+  const cles: string[] = [];
+  let kbisAjoute = false;
+  for (const type of types) {
+    // Registre redevenu lisible (ou introuvable) : aucune ligne Kbis, même « à retransmettre ».
+    if (type === "immatriculation" && !registreMuet) continue;
+    const piece = utiles.find((p) => p.type === type && p.statut === "a_retransmettre");
+    if (!piece) {
+      kbisAjoute = true;
+      lignes.push(LIGNE_KBIS_DEMANDE);
+      continue;
+    }
+    const motif =
+      MOTIFS_A_RETRANSMETTRE.find((m) => m.valeur === piece.motif)?.libelle ?? "à remplacer";
+    lignes.push(`${LIBELLE_PIECE[type]} : ${motif}`);
+    cles.push(`${piece.id}:${piece.motif ?? ""}`);
+  }
+  if (lignes.length === 0)
+    return { ok: false, message: "Aucune pièce à demander : jugez d'abord une pièce." };
+  cles.sort();
+  if (kbisAjoute) cles.push("kbis");
+  const empreinteListe = createHash("sha256").update(cles.join("|")).digest("hex").slice(0, 16);
+  const jobIdBase = `${GABARIT_PIECES}-${d.id}-${empreinteListe}`;
+  const url = urlDossier(d.id, d.versionLien);
+  const dejaEnvoye = await prisma.emailLog.findFirst({
+    where: {
+      template: GABARIT_PIECES,
+      entityType: "ApporteurReseau",
+      entityId: d.id,
+      jobId: jobIdBase,
+      status: { in: ["pending", "sent"] },
+    },
+    select: { createdAt: true },
+    orderBy: { createdAt: "desc" },
+  });
+  return {
+    ok: true,
+    jobIdBase,
+    dejaEnvoyeLe: dejaEnvoye ? dateHeureParis(dejaEnvoye.createdAt) : null,
+    envoi: {
+      destinataire: d.email,
+      entityType: "ApporteurReseau",
+      entityId: d.id,
+      gabarit: GABARIT_PIECES,
+      payload: avecTexteLibre(
+        {
+          contactName: d.prenom,
+          piecesARenvoyer: lignes,
+          // Un worker encore ancien (mise en ligne en deux temps) ne connaît pas ce gabarit : il
+          // rend alors « dossier à compléter », qui liste les mêmes lignes. Ces lignes ne portent
+          // que des libellés de pièces et de motifs : aucune donnée personnelle hors le prénom.
+          piecesARetransmettre: lignes,
+          gabaritRepli: GABARIT_REPLI_PIECES,
+          // Jamais le lien dans les journaux : il ne vit que dans la charge de l'e-mail.
+          dossierUrl: url ?? "",
+          ...(mot?.trim() ? { motPersonnel: mot.trim() } : {}),
+        },
+        texte,
+      ),
+    },
+  };
+}
+
+export async function apercuDemandePieces(
+  apporteurId: string,
+  mot?: string | null,
+  texte?: string,
+) {
+  const prep = await preparerDemandePieces(apporteurId, mot, texte);
+  if (!prep.ok) return prep;
+  return {
+    ok: true as const,
+    email: await apercu(prep.envoi),
+    dejaEnvoyeLe: prep.dejaEnvoyeLe,
+    pieces: (prep.envoi.payload.piecesARenvoyer as string[]) ?? [],
+  };
+}
+
+/**
+ * Envoie la demande, après aperçu. Même liste déjà partie : « Déjà envoyé le … », rien ne
+ * repart sauf renvoi confirmé (clé suffixée). Un envoi en échec n'est pas « parti » : la même
+ * clé peut repartir.
+ */
+export async function envoyerDemandePieces(
+  apporteurId: string,
+  confirmerRenvoi: boolean,
+  mot?: string | null,
+  texte?: string,
+): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+  const prep = await preparerDemandePieces(apporteurId, mot, texte);
+  if (!prep.ok) return prep;
+  if (prep.dejaEnvoyeLe && !confirmerRenvoi) {
+    return {
+      ok: false,
+      message: `Déjà envoyé le ${prep.dejaEnvoyeLe} : ouvrez l'aperçu et confirmez pour le renvoyer.`,
+    };
+  }
+  const jobId = prep.dejaEnvoyeLe ? `${prep.jobIdBase}-renvoi-${Date.now()}` : prep.jobIdBase;
+  const r = await envoyer({ ...prep.envoi, jobId });
+  if (r === "envoye") return { ok: true, message: "Demande de pièces envoyée." };
+  if (r === "en-validation" || r === "retenu")
+    return { ok: true, message: `Demande préparée (e-mail : ${r}).` };
+  return {
+    ok: false,
+    message: "L'e-mail n'a pas pu être mis en file : rien n'est parti, réessayez.",
   };
 }
 
