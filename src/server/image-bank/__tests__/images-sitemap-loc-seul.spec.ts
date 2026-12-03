@@ -80,5 +80,7 @@ describe("llms.txt : banque d'images", () => {
     expect(txt).toContain("Attribution : « Axion IA SAS, CC BY 4.0 »");
     expect(txt).toContain("/sitemaps/images-fr.xml");
     expect(txt).not.toMatch(/générée? par (l'|l’)?IA|digitalSourceType/i);
-  });
+    // Délai explicite : la route est chargée à froid (~20 s dans un bac à sable),
+    // au-delà des 5 s par défaut de vitest. L'assertion reste inchangée.
+  }, 60_000);
 });

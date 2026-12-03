@@ -206,6 +206,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // test relit les gardes du module (promesses interdites, mention de production).
   "src/app/_llms/images-phares.ts",
   "src/app/_llms/images-phares.spec.ts",
+  // 2026-12-03 (G5) : retire la carte de la ville réservée des « images liées »
+  // des autres fiches ; reprend la fonction de détection du module. Lecture seule.
+  "src/lib/galerie/sans-grenoble.ts",
   // 2026-11-29 (G0, URL unique des images) : ces deux tests de garde SEO
   // vérifient que la galerie et le sitemap ne donnent qu'UNE URL par image ;
   // ils lisent donc volontairement le module image-bank pour le contrôler.
@@ -217,6 +220,26 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
+  // 2026-12-03 (S-2, réception des images d'épingle) : la réception appelle
+  // `imageImportService.importImage` DIRECTEMENT (jamais `imageBankService.create`, qui met en
+  // file l'enrichissement IA et réécrirait l'alt du Studio) et lit le dossier de stockage. Son
+  // script de mesure et ses tests (stockage, nom parlant, XMP relu dans le fichier produit,
+  // absence de mention IA) lisent le même module pour le contrôler. Un seul fichier de production.
+  "src/server/epingles/reception.ts",
+  "scripts/epingles/mesurer-import.mts",
+  "tests/unit/epingles/aucune-mention-ia.spec.ts",
+  "tests/unit/epingles/image-bank-nom-parlant.spec.ts",
+  // Profil d'import des épingles : le test lit le pipeline d'import pour contrôler les variantes
+  // réellement fabriquées.
+  "tests/unit/epingles/import-profil-epingle.spec.ts",
+  "tests/unit/epingles/reception.spec.ts",
+  "tests/unit/epingles/xmp.spec.ts",
+  // 2026-12-03 (S-2, lot de correctifs) : le profil « épingle » de l'import (plafond de pixels,
+  // délai, AVIF effort 2) vit dans `image-bank/constants` : la vérification de l'image lit le même
+  // plafond que l'import, et l'après-réception lit `imageVersionFor` pour purger les URL `?v=` des
+  // anciennes images.
+  "src/server/epingles/apres-reception.ts",
+  "src/server/epingles/verifier-image.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {
