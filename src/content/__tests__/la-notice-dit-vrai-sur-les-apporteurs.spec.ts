@@ -79,16 +79,28 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     expect(FR()).toMatch(/Pièces justificatives/);
     expect(FR()).toMatch(/conservées chiffrées après leur vérification/);
     expect(FR()).toMatch(/Kbis/);
-    expect(FR()).toMatch(/effacées au plus tard cinq ans après le plus tardif de la fin du contrat et du dernier virement/);
+    expect(FR()).toMatch(
+      /effacées au plus tard cinq ans après le plus tardif de la fin du contrat et du dernier virement/,
+    );
     expect(FR()).toMatch(/six mois après un refus/);
-    expect(FR()).toMatch(/vingt-quatre mois après la dernière activité d'un dossier jamais contresigné par Axion IA/);
+    expect(FR()).toMatch(
+      /vingt-quatre mois après la dernière activité d'un dossier jamais contresigné par Axion IA/,
+    );
     expect(EN()).toMatch(/Supporting documents/);
     expect(EN()).toMatch(/kept encrypted after they have been checked/);
-    expect(EN()).toMatch(/erased at the latest five years after the later of the end of the contract and the last payment/);
+    expect(EN()).toMatch(
+      /erased at the latest five years after the later of the end of the contract and the last payment/,
+    );
     expect(EN()).toMatch(/six months after your application is refused/);
-    expect(FR()).toMatch(/un dossier jamais contresigné peut être supprimé plus tôt, à votre demande/);
-    expect(EN()).toMatch(/a file that was never countersigned may be deleted earlier, at your request/);
-    expect(EN()).toMatch(/twenty-four months after the last activity on a file that was never countersigned by Axion IA/);
+    expect(FR()).toMatch(
+      /un dossier jamais contresigné peut être supprimé plus tôt, à votre demande/,
+    );
+    expect(EN()).toMatch(
+      /a file that was never countersigned may be deleted earlier, at your request/,
+    );
+    expect(EN()).toMatch(
+      /twenty-four months after the last activity on a file that was never countersigned by Axion IA/,
+    );
     expect(FR()).not.toMatch(/supprimées? dès/i);
   });
 
