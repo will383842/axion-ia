@@ -18,7 +18,7 @@
   ],
   "fiche": {
     "title": "Saint-Chamond : un planning moins lourd à refaire",
-    "alt": "Viaduc et collines boisées de Saint-Chamond, village à clocher, logo Axion-IA au centre de cinq volets en heptagone",
+    "alt": "Viaduc et collines boisées de Saint-Chamond, village à clocher, logo Axion-IA au centre de cinq volets de services",
     "caption": "Une image à poser sur la table pour parler des plannings qui se rebâtissent chaque semaine.",
     "description": "À Saint-Chamond, vous gérez des interventions à domicile et votre planning se refait chaque lundi ? Sur cette image en heptagone, la photo du haut montre un bâtiment moderne vitré aux panneaux orange. Plus loin, un viaduc enjambe la rivière, devant des collines boisées. À droite, un village aux toits de tuiles et son clocher. Au centre, le logo Axion-IA et un croquis d'immeubles et de pont. Cinq volets et un bandeau d'icônes complètent le tout. Une aide à domicile jongle entre arrêts, absences et demandes de dernière minute. La Journée IA, dans vos locaux, cherche avec vous comment alléger ce casse-tête.",
     "aiSummary": "À Saint-Chamond, la Journée IA d'Axion-IA s'adresse aux petites entreprises de services à domicile. Le but : organiser les semaines avec moins de pression.",
@@ -40,7 +40,7 @@
       },
       {
         "question": "Les salariés reçoivent-ils un justificatif de formation ?",
-        "reponse": "Oui, une attestation par participant, liée à la formation de l'après-midi."
+        "reponse": "Les modalités de justificatif de formation sont précisées avec vous avant la journée."
       }
     ],
     "liens": [

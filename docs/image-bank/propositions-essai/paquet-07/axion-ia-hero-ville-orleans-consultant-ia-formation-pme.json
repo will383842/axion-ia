@@ -48,11 +48,11 @@
       },
       {
         "question": "Qui, dans l'atelier, parle à l'auditeur ?",
-        "reponse": "Les personnes que vous désignez : un chef d'équipe, un opérateur et une personne de la saisie."
+        "reponse": "Les personnes que vous désignez, par exemple un chef d'équipe et une personne chargée de la saisie."
       },
       {
         "question": "Le rapport dit-il quoi faire en premier ?",
-        "reponse": "Oui. Il liste des pistes et estime ce que chacune peut apporter, pour choisir un premier pas."
+        "reponse": "Oui. Il propose des pistes classées par intérêt, pour vous aider à choisir un premier pas."
       }
     ],
     "angle": {

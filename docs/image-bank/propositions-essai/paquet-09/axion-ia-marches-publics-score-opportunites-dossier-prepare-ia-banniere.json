@@ -23,7 +23,7 @@
     "description": "Répondre à des appels d'offres vous prend-il des soirées entières de recherche et de préparation ? Cette bannière reproduit un écran de suivi. À gauche, une liste d'offres classées, avec une note, une date limite et un bouton d'état. À droite, un panneau suit la préparation d'un dossier : étapes cochées, relecture du dirigeant en attente, barre d'avancement. Plus bas, une rangée de filtres. Un bandeau sombre ferme l'image. Prenons l'exemple d'une PME du bâtiment qui répond aux marchés publics. Une mise en place sur mesure peut préparer une veille et des pièces types. Le dirigeant relit et décide. Parlons-en : écrivez-nous.",
     "aiSummary": "Pour une PME qui répond aux appels d'offres, Axion-IA propose une mise en place sur mesure. Le dirigeant relit et décide.",
     "metaTitle": "Veille d'appels d'offres préparée pour votre PME",
-    "metaDescription": "Un écran qui classe les appels d'offres, suit la préparation d'un dossier et attend la relecture du dirigeant. Voyez comment alléger vos réponses aux marchés.",
+    "metaDescription": "Une maquette d'écran qui classe des appels d'offres, suit la préparation d'un dossier et attend la relecture du dirigeant avant tout envoi, rien de plus.",
     "ogTitle": "Appels d'offres : un dossier prêt à relire",
     "ogDescription": "Offres classées, étapes cochées, relecture du dirigeant : la veille d'appels d'offres sur un seul écran.",
     "embedTitle": "Écran de veille d'appels d'offres",
