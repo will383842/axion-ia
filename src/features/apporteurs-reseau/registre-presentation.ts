@@ -69,12 +69,12 @@ const ETATS_VALIDES: readonly EtatRegistre[] = ["active", "fermee", "introuvable
 const estEtatRegistre = (v: string): v is EtatRegistre =>
   (ETATS_VALIDES as readonly string[]).includes(v);
 
-/** Note le constat d'une présentation (remplace le précédent). Ne lève JAMAIS. */
+/** Note le constat d'une présentation (remplace le précédent). Ne lève JAMAIS ; rend true si écrit. */
 export async function enregistrerConstat(
   presentationId: string,
   constat: ConstatRegistre,
   maintenant: Date,
-): Promise<void> {
+): Promise<boolean> {
   try {
     const donnees = {
       siret: constat.siret,
@@ -99,12 +99,14 @@ export async function enregistrerConstat(
       create: { presentationId, ...donnees },
       update,
     });
+    return true;
   } catch (err) {
-    if (tableAbsente(err)) return;
+    if (tableAbsente(err)) return false;
     signalerErreurReseau(
       `registre-presentation:ecriture presentation=${presentationId}`,
       new Error(`échec d'écriture${codeDe(err)}`),
     );
+    return false;
   }
 }
 
@@ -213,23 +215,17 @@ export async function completerRegistresManquants(maintenant: Date): Promise<num
     return 0;
   }
 
+  // Ni `constaterRegistre` ni `enregistrerConstat` ne lèvent : un échec de lecture du registre (SIRET ou SIREN)
+  // devient un constat « indisponible » daté de `maintenant`, qui sort la ligne de la tête de file pour 24 h.
   let traitees = 0;
   for (const l of lignes) {
-    try {
-      const siret = etablissements.get(l.id)?.siret ?? null;
-      const constat = siret
-        ? await constaterRegistre(siret)
-        : await constaterRegistre(l.siren, lireEntrepriseParSiren);
-      // Lu par SIREN, un « introuvable » porte le SIREN (9 chiffres) : pas de SIRET à noter.
-      if (constat.siret && constat.siret.length !== 14) constat.siret = null;
-      await enregistrerConstat(l.id, constat, maintenant);
-      traitees += 1;
-    } catch (err) {
-      signalerErreurReseau(
-        `registre-presentation:completion presentation=${l.id}`,
-        new Error(`échec${codeDe(err)}`),
-      );
-    }
+    const siret = etablissements.get(l.id)?.siret ?? null;
+    const constat = siret
+      ? await constaterRegistre(siret)
+      : await constaterRegistre(l.siren, lireEntrepriseParSiren);
+    // Lu par SIREN, un « introuvable » porte le SIREN (9 chiffres) : pas de SIRET à noter.
+    if (constat.siret && constat.siret.length !== 14) constat.siret = null;
+    if (await enregistrerConstat(l.id, constat, maintenant)) traitees += 1;
   }
   return traitees;
 }

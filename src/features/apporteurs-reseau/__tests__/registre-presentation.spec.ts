@@ -85,7 +85,7 @@ describe("enregistrerConstat", () => {
 
   it("fait un upsert par présentation", async () => {
     h.upsert.mockResolvedValue({});
-    await enregistrerConstat(ID, constat, MAINTENANT);
+    expect(await enregistrerConstat(ID, constat, MAINTENANT)).toBe(true);
     expect(h.upsert).toHaveBeenCalledTimes(1);
     expect(h.upsert.mock.calls[0]?.[0].where).toEqual({ presentationId: ID });
     expect(h.upsert.mock.calls[0]?.[0].update.controleAt).toBe(MAINTENANT);
@@ -102,12 +102,12 @@ describe("enregistrerConstat", () => {
   });
   it("table absente (P2021) : ne fait rien, ne signale rien, ne lève pas", async () => {
     h.upsert.mockRejectedValue(erreurPrisma("P2021"));
-    await expect(enregistrerConstat(ID, constat, MAINTENANT)).resolves.toBeUndefined();
+    await expect(enregistrerConstat(ID, constat, MAINTENANT)).resolves.toBe(false);
     expect(h.signaler).not.toHaveBeenCalled();
   });
   it("autre erreur : signalée avec l'identifiant seulement, ne lève pas", async () => {
     h.upsert.mockRejectedValue(erreurPrisma("P1001"));
-    await expect(enregistrerConstat(ID, constat, MAINTENANT)).resolves.toBeUndefined();
+    await expect(enregistrerConstat(ID, constat, MAINTENANT)).resolves.toBe(false);
     expect(h.signaler).toHaveBeenCalledTimes(1);
     const texte = JSON.stringify(
       h.signaler.mock.calls[0]?.map((a: unknown) => (a instanceof Error ? a.message : a)),

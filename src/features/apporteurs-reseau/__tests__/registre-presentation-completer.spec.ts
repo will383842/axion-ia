@@ -106,20 +106,52 @@ describe("completerRegistresManquants", () => {
     expect(h.signaler).not.toHaveBeenCalled();
   });
 
-  it("une erreur sur une ligne n'arrête pas les suivantes, et ne cite que l'identifiant", async () => {
+  it("une erreur sur une ligne n'arrête pas les suivantes, ne cite que l'identifiant et n'est pas comptée", async () => {
     h.queryRaw.mockResolvedValue(sans(3));
-    h.parSiret
-      .mockResolvedValueOnce(ok(true))
-      .mockRejectedValueOnce(new Error("ville=LYON siret=73282932000074"))
-      .mockResolvedValueOnce(ok(true));
-    // constaterRegistre ne lève pas : l'erreur d'écriture est celle qui compte ici.
     h.upsert
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(Object.assign(new Error("ville=LYON"), { code: "P2002" }))
       .mockResolvedValueOnce(undefined);
-    await completerRegistresManquants(MAINT);
+    expect(await completerRegistresManquants(MAINT)).toBe(2);
     expect(h.upsert).toHaveBeenCalledTimes(3);
+    expect(h.signaler).toHaveBeenCalledWith(
+      expect.stringContaining("presentation=id-1"),
+      expect.anything(),
+    );
     const msgs = JSON.stringify(h.signaler.mock.calls.map((c) => [c[0], String(c[1])]));
     expect(msgs).not.toMatch(/LYON|73282932000074/);
+  });
+
+  it("échec de lecture du registre : constat « indisponible » daté, la tête de file n'est pas bloquée", async () => {
+    h.queryRaw.mockResolvedValue(sans(1));
+    h.etabs.mockResolvedValue(new Map([["id-0", { siret: null }]]));
+    h.parSiren.mockRejectedValue(new Error("réseau"));
+    expect(await completerRegistresManquants(MAINT)).toBe(1);
+    expect(h.upsert.mock.calls[0]![0].create).toMatchObject({
+      presentationId: "id-0",
+      etat: "indisponible",
+      controleAt: MAINT,
+    });
+  });
+
+  it("idempotence : une présentation déjà active n'est pas relue (aucune lecture ni écriture)", async () => {
+    // La requête ne rend ni ligne sans constat ni « indisponible » ancien : rien à relire.
+    expect(await completerRegistresManquants(MAINT)).toBe(0);
+    expect(await completerRegistresManquants(MAINT)).toBe(0);
+    expect(h.etabs).not.toHaveBeenCalled();
+    expect(h.parSiret).not.toHaveBeenCalled();
+    expect(h.upsert).not.toHaveBeenCalled();
+    expect(h.regFindMany.mock.calls[0]![0].where.etat).toBe("indisponible");
+  });
+
+  it("échec de lireEtablissements : 0 et alerte completion-siret", async () => {
+    h.queryRaw.mockResolvedValue(sans(2));
+    h.etabs.mockRejectedValue(Object.assign(new Error("base"), { code: "P1001" }));
+    expect(await completerRegistresManquants(MAINT)).toBe(0);
+    expect(h.signaler).toHaveBeenCalledWith(
+      "registre-presentation:completion-siret",
+      expect.anything(),
+    );
+    expect(h.upsert).not.toHaveBeenCalled();
   });
 });
