@@ -188,4 +188,9 @@ describe("L2 — corps v2 derrière GUIDES_FORMAT_LIVRE_ENABLED", () => {
     vi.stubEnv("GUIDES_FORMAT_LIVRE_ENABLED", "true");
     expect((await envoyer(null, "a".repeat(160 * 1024 + 1))).status).toBe(413);
   });
+
+  it("64 Ko + 1, interrupteur allumé : pas 413", async () => {
+    vi.stubEnv("GUIDES_FORMAT_LIVRE_ENABLED", "true");
+    expect((await envoyer(null, "a".repeat(64 * 1024 + 1))).status).not.toBe(413);
+  });
 });

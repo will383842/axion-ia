@@ -28,7 +28,9 @@ import { ouvrirStockage, type StockageGuides } from "./stockage-guides";
 export const CHEMIN_CONTENU = "/api/interne/guides-reseau/contenu";
 export const CHEMIN_VERSIONS = "/api/interne/guides-reseau/versions";
 export const PREFIXE_DEBIT_FABRIQUE = "internal:guides-reseau-contenu";
-export const CORPS_MAX_FABRIQUE = 160 * 1024;
+export const CORPS_MAX_FABRIQUE = 64 * 1024;
+/** Plafond du corps quand le format « livre » (v2) est allumé. */
+export const CORPS_MAX_FABRIQUE_LIVRE = 160 * 1024;
 export const TOTAL_CARACTERES_MAX = 40_000;
 /** Total des textes d'un guide « livre » (v2) : au-delà, 400. */
 export const TOTAL_CARACTERES_LIVRE_MAX = 60_000;
@@ -326,7 +328,12 @@ export async function deposerContenu(req: NextRequest, deps: DepsFabrique = {}):
 }
 
 async function deposerContenuInterne(req: NextRequest, deps: DepsFabrique): Promise<Response> {
-  const entree = await entreeSignee(req, "POST", CHEMIN_CONTENU, CORPS_MAX_FABRIQUE);
+  const entree = await entreeSignee(
+    req,
+    "POST",
+    CHEMIN_CONTENU,
+    formatLivreActif() ? CORPS_MAX_FABRIQUE_LIVRE : CORPS_MAX_FABRIQUE,
+  );
   if (!entree.ok) return entree.reponse;
   let json: unknown;
   try {
@@ -448,7 +455,7 @@ async function deposerContenuInterne(req: NextRequest, deps: DepsFabrique): Prom
       return { refus: refus(503, "stockage_echec") };
     }
     return { pdf, pages };
-  }, deps.delaiRenduMs ?? DELAI_RENDU_MS).catch(() => ({ refus: refus(503, "stockage_echec") }));
+  }, deps.delaiRenduMs ?? DELAI_RENDU_MS).catch(() => ({ refus: refus(503, "rendu_echec") }));
 
   if (fait === null) {
     await echec();
