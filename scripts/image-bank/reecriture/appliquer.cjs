@@ -115,12 +115,45 @@ function extraire(sauvegarde, fiches) {
   };
 }
 
+/** Lien interne du site, en français ; jamais l'agenda en ligne (`/fr/appel`). */
+const LIEN_INTERNE = /^\/fr(?:\/[a-z0-9-]+)+$/;
+const estTexte = (v) => typeof v === "string" && v.trim() !== "";
+
+/**
+ * Dernier filet, dans le conteneur : la forme de chaque champ. La liste blanche
+ * exacte des liens est contrôlée sur le runner (`controler.mjs`) ; ici, tout lien
+ * qui n'est pas une adresse interne `/fr/…`, ou qui vise `/fr/appel`, arrête tout.
+ */
+function verifierForme(champ, valeur) {
+  const bonne =
+    champ === "liens"
+      ? Array.isArray(valeur) &&
+        valeur.every(
+          (l) => typeof l === "string" && LIEN_INTERNE.test(l) && !/^\/fr\/appel(?:\/|$)/.test(l),
+        )
+      : champ === "faq"
+        ? Array.isArray(valeur) &&
+          valeur.every(
+            (q) =>
+              q !== null &&
+              typeof q === "object" &&
+              Object.keys(q).sort().join(",") === "question,reponse" &&
+              estTexte(q.question) &&
+              estTexte(q.reponse),
+          )
+        : champ === "keywordsSecondary"
+          ? Array.isArray(valeur) && valeur.every(estTexte)
+          : typeof valeur === "string";
+  if (!bonne) throw new Error(`forme invalide : ${champ}`);
+}
+
 function valeursDe(fiche, champs) {
   const valeurs = {};
   for (const [champ, longueur] of Object.entries(champs)) {
     const valeur = fiche[champ];
     const vide = Array.isArray(valeur) ? valeur.length === 0 : !String(valeur ?? "").trim();
     if (vide) throw new Error(`champ vide : ${champ}`);
+    verifierForme(champ, valeur);
     if (longueur && [...valeur].length > longueur) throw new Error(`champ trop long : ${champ}`);
     if (/[<>]/.test(JSON.stringify(valeur))) throw new Error(`caractère < ou > : ${champ}`);
     valeurs[champ] = valeur;

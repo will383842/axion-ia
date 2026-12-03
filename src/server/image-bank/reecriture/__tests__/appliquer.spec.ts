@@ -237,6 +237,35 @@ describe("source « depot »", () => {
     expect(avertissements.join("\n")).toMatch(/b : .*< ou >/);
   });
 
+  it.each([
+    ["/fr/appel", "liens"],
+    ["/fr/appel/30-min", "liens"],
+    ["https://exemple.com/fr/contact", "liens"],
+    ["/en/contact", "liens"],
+    ["/fr/contact?x=1", "liens"],
+  ])("le conteneur refuse le lien %s avant toute écriture", async (lien, champ) => {
+    const { ecrire } = chargerCjs("appliquer.cjs");
+    const m = monde();
+    const fiches = [
+      { slug: "fiche", fiche: { ...FICHE_AUDIT, liens: [...FICHE_AUDIT.liens, lien] } },
+    ];
+    await expect(ecrire({ ...m, fiches, journal: () => {} })).rejects.toThrow(
+      new RegExp(`forme invalide : ${champ}`),
+    );
+    expect(m.prisma.imageAssetTranslation.lignes[0]!.title).toBe("Ancien titre");
+  });
+
+  it("le conteneur refuse une faq mal formée avant toute écriture", async () => {
+    const { ecrire } = chargerCjs("appliquer.cjs");
+    const m = monde();
+    const faq = [{ question: "Q ?", reponse: "R.", script: "x" }];
+    const fiches = [{ slug: "fiche", fiche: { ...FICHE_AUDIT, faq } }];
+    await expect(ecrire({ ...m, fiches, journal: () => {} })).rejects.toThrow(
+      /forme invalide : faq/,
+    );
+    expect(m.prisma.imageAssetTranslation.lignes[0]!.faq).toBeNull();
+  });
+
   it("écrit faq et liens, et le retour arrière les remet", async () => {
     const m = monde();
     const { journal } = await appliquer(m);
