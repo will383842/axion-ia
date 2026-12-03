@@ -215,7 +215,7 @@ export const FICHE_ROUBAIX: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Fin 2025, l’Urssaf comptait à Roubaix 2 124 établissements employeurs privés ; ils salariaient 22 804 personnes. Le commerce est premier par les établissements (483) et par les salariés dans le secteur marchand (4 118), mais la part privée de l’administration, de l’enseignement, de la santé et de l’action sociale emploie davantage encore : 5 095 personnes. Les services scientifiques et administratifs suivent (318 établissements, 3 503 salariés). La finance et l’assurance, avec 111 établissements, emploient 2 468 personnes, et l’information-communication 1 021 dans 99 établissements.",
+      "Fin 2025, l’Urssaf comptait à Roubaix 2 124 établissements employeurs privés ; ils salariaient 22 804 personnes. Le commerce vient en tête par les établissements (483) et par les salariés dans le secteur marchand (4 118), mais la part privée de l’administration, de l’enseignement, de la santé et de l’action sociale emploie davantage encore : 5 095 personnes. Les services scientifiques et administratifs suivent (318 établissements, 3 503 salariés). La finance et l’assurance, avec 111 établissements, emploient 2 468 personnes, et l’information-communication 1 021 dans 99 établissements.",
     ecosysteme:
       "La Plaine Images, sur une ancienne friche industrielle de Tourcoing, s’inscrit dans un écoquartier qui s’étend entre Tourcoing et Roubaix ; elle se présente comme un pôle européen des industries créatives. EuraCreative, organisme des industries culturelles et créatives, y a été établi en juillet 2025. L’Université de Lille compte aussi un campus à Roubaix. Ces trois repères sont publics et décrits par leurs propres sites ; nous ne sommes liés à aucun d’eux et ne prétendons pas l’être.",
     zone: "Roubaix est la troisième ville de la Métropole européenne de Lille (95 communes, 1 195 234 habitants), voisine de Tourcoing, Wattrelos, Croix et Hem : le bassin d’emploi déborde largement la commune. Aucun local dans le Nord. L’audit se tient chez vous le matin, puis la formation l’après-midi, pour 15 personnes au plus, précédés d’un Diagnostic IA gratuit de 45 minutes.",
@@ -227,7 +227,7 @@ export const FICHE_ROUBAIX: FicheLocale = {
     },
     {
       q: "Une entreprise de Tourcoing ou de Wattrelos peut-elle réserver une journée ?",
-      a: "Oui : ces communes appartiennent, comme Roubaix, à la Métropole européenne de Lille, 95 communes. Ni bureau ni équipe sur place : audit et formation se déroulent chez vous, 15 participants au maximum. Lieu et date se fixent pendant le Diagnostic IA gratuit de 45 minutes.",
+      a: "Oui : ces communes appartiennent, comme Roubaix, à la Métropole européenne de Lille, 95 communes. Nous n’avons ni bureau ni équipe dans la métropole : l’audit puis la formation se tiennent dans vos murs, avec 15 participants au maximum. Le Diagnostic IA, gratuit, dure 45 minutes : c’est là que nous choisissons ensemble l’endroit et le jour.",
     },
     {
       q: "Êtes-vous liés à la Plaine Images ou à EuraCreative ?",
@@ -247,9 +247,11 @@ export const FICHE_ROUBAIX: FicheLocale = {
       },
       {
         texte:
-          "La Manufacture, issue de la manufacture des Flandres de la maison Craye et renommée en 2015 après rénovation, fait refonctionner ses machines historiques lors de démonstrations. La Condition publique, ancien conditionnement de laine construit en 1902 et classé monument historique, est aujourd’hui un lieu culturel pluridisciplinaire. Partout le même geste : réemployer les lieux sans renier ce qu’ils ont été.",
+          "La Manufacture, installée dans l’ancien tissage Craye, fait fonctionner ses métiers à tisser lors des visites. La Condition publique, conçue en 1902 pour le conditionnement de la laine et protégée au titre des monuments historiques, est aujourd’hui un lieu de création et de diffusion artistique. Partout le même geste : réemployer les lieux sans renier ce qu’ils ont été.",
         sources: [
           "https://en.lilletourism.com/lille-a-metropolis-with-multiple-facets/the-makers-side/what-to-do-in-roubaix/",
+          "https://www.roubaixtourisme.com/en/avoir/la-manufacture/",
+          "https://pop.culture.gouv.fr/notice/merimee/IA59001624",
         ],
       },
     ],
