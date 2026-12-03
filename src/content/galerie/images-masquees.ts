@@ -7,20 +7,19 @@
  * Seuls les défauts GRAVES entrent ici, chacun relevé en OUVRANT l'image :
  *  - `promesse-garantie` : retour/gain « garanti », « assuré », « 100 % gagnant »,
  *    « zéro risque », « zéro erreur » gravés dans l'image ;
- *  - `chiffres-sans-source` : pourcentage ou résultat chiffré présenté comme réel,
- *    sans source ;
  *  - `marque-tiers` : marque ou couverture d'un tiers ;
  *  - `image-coupee` : image recadrée, texte tronqué ;
  *  - `fausse-equipe` : équipe, photo ou clients inventés présentés comme réels.
- * Un slogan général (« Gagnez du temps ») ne suffit PAS.
+ * Un slogan général (« Gagnez du temps ») ne suffit PAS. Un chiffre seul (« +45 % »,
+ * « 80 % traités auto ») ne suffit PAS non plus : décision du propriétaire, les images
+ * chiffrées restent indexées ; l'ancien motif `chiffres-sans-source` est retiré.
  *
  * Retour arrière : retirer la ligne (la page redevient indexable si elle l'est
  * par ailleurs). Aucune donnée en base n'est touchée.
  * Edge-safe : littéral pur, aucun import.
  */
 
-export type MotifMasquage =
-  "promesse-garantie" | "chiffres-sans-source" | "marque-tiers" | "image-coupee" | "fausse-equipe";
+export type MotifMasquage = "promesse-garantie" | "marque-tiers" | "image-coupee" | "fausse-equipe";
 
 export interface ImageMasquee {
   slug: string;
@@ -93,92 +92,28 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     detail: "Ancien slug de saisie-commandes-unique-zero-erreur (renommage G9-3)",
   },
 
-  // — Pourcentages / résultats chiffrés présentés comme réels, sans source —
-  {
-    slug: `${A}automatisation-ia-performance-86-pourcent-gain-temps-couts-carre`,
-    motif: "chiffres-sans-source",
-    detail: "« Performance +86 % »",
-  },
-  {
-    slug: `${A}automatisation-ia-avant-apres-tableau-bord-45-pourcent-photo-carre`,
-    motif: "chiffres-sans-source",
-    detail: "« +45 % », « +32 % », « 98 % » sur l'écran",
-  },
-  {
-    slug: `${A}gain-productivite-45-pourcent-bureau-implementation-ia-banniere`,
-    motif: "chiffres-sans-source",
-    detail: "« Gain de productivité +45 % »",
-  },
-  {
-    slug: `${A}graphique-performance-ia-kpi-20-60-pourcent-dataviz`,
-    motif: "chiffres-sans-source",
-    detail: "Barres « +20 % à +60 % » sans aucune source",
-  },
-  {
-    slug: `${A}formation-equipe-ia-40-pourcent-productivite-100-mesure-carre`,
-    motif: "chiffres-sans-source",
-    detail: "« +40 % productivité », « 2 j délai moyen »",
-  },
-  {
-    slug: `${A}equipe-experts-ia-accompagnement-360-transformation-digitale-carre`,
-    motif: "chiffres-sans-source",
-    detail: "« +45 % » de gain de productivité, « plus de profits »",
-  },
-  {
-    slug: `${A}crm-boutique-12-clients-absents-34-pourcent-retour-relance-carre`,
-    motif: "chiffres-sans-source",
-    detail: "« 34 % des clients relancés sont revenus »",
-  },
-  {
-    slug: `${A}cas-concret-leads-reponse-4-minutes-conversion-carre`,
-    motif: "chiffres-sans-source",
-    detail:
-      "Conversion « 12 % vs 34 % » attribuée à Axion-IA (ancien slug : emails-inbox-zero-tri-automatique-priorites-ia)",
-  },
-  {
-    slug: `${A}cas-concret-emails-inbox-zero-tri-automatique-priorites-ia-carre`,
-    motif: "chiffres-sans-source",
-    detail: "Ancien slug de leads-reponse-4-minutes-conversion (renommage G9-3)",
-  },
-  {
-    slug: `${A}cas-concret-appel-offres-2h-au-lieu-2-semaines-carre`,
-    motif: "chiffres-sans-source",
-    detail: "Chiffres inventés (47 000 sources, score 91, budget 85 000 €), « Vous gagnez »",
-  },
-  {
-    slug: `${A}cas-concret-pipeline-commercial-leads-qualifies-crm-ia-carre`,
-    motif: "chiffres-sans-source",
-    detail: "Ancien slug de appel-offres-2h-au-lieu-2-semaines (renommage G9-3)",
-  },
   {
     slug: `${A}cas-concret-contenu-1-idee-5-posts-carre`,
-    motif: "chiffres-sans-source",
-    detail: "« 73 % des décideurs préfèrent… » sans source",
+    motif: "marque-tiers",
+    detail:
+      "Logos LinkedIn, X, Facebook, Instagram, TikTok (marques de tiers) ; « 73 % des décideurs… » sans source",
   },
   {
     slug: `${A}cas-concret-reporting-performance-hebdomadaire-automatique-carre`,
-    motif: "chiffres-sans-source",
-    detail: "Ancien slug de contenu-1-idee-5-posts (renommage G9-3)",
-  },
-  {
-    slug: `${A}cas-concret-emails-80-pourcent-traites-auto-carre`,
-    motif: "chiffres-sans-source",
-    detail: "« 80 % traités auto », « 2 h récupérées/jour », « 0 question sans réponse »",
-  },
-  {
-    slug: `${A}cas-concret-facturation-automatique-zero-saisie-manuelle-carre`,
-    motif: "chiffres-sans-source",
-    detail: "Ancien slug de emails-80-pourcent-traites-auto (renommage G9-3)",
+    motif: "marque-tiers",
+    detail:
+      "Ancien slug de contenu-1-idee-5-posts (renommage G9-3) — logos de réseaux sociaux (marques de tiers)",
   },
   {
     slug: `${A}cas-concret-chatbot-service-client-24h-carre`,
-    motif: "chiffres-sans-source",
-    detail: "« 80 % résolus », « 0 demande perdue »",
+    motif: "marque-tiers",
+    detail: "Logo Telegram (marque de tiers) sur l'alerte « Intervention requise »",
   },
   {
     slug: `${A}cas-concret-approvisionnements-fournisseurs-ia-zero-rupture-carre`,
-    motif: "chiffres-sans-source",
-    detail: "Ancien slug de chatbot-service-client-24h (renommage G9-3)",
+    motif: "marque-tiers",
+    detail:
+      "Ancien slug de chatbot-service-client-24h (renommage G9-3) — logo Telegram (marque de tiers)",
   },
 
   // — Marque ou couverture d'un tiers —

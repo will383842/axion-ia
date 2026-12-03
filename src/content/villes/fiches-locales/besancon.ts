@@ -209,7 +209,7 @@ export const FICHE_BESANCON: FicheLocale = {
       a: "Oui, les 67 communes de Grand Besançon Métropole, de Saint-Vit à Thise. Faute de bureau à Besançon, tout se déroule chez vous : une demi-journée d’audit, puis une formation de 4 h pour 15 personnes au plus. L’adresse et la date se fixent pendant le Diagnostic IA gratuit, avant toute réservation de la journée.",
     },
     {
-      q: "Quels établissements publics repérer autour de Besançon ?",
+      q: "Quelles écoles et institutions publiques connaître à Besançon ?",
       a: "L’Université Marie & Louis Pasteur, SUPMICROTECH pour les microtechniques, l’ISIFC pour le dispositif médical et l’institut supérieur des beaux-arts pour l’enseignement artistique. Aucun n’est membre ou partenaire d’Axion-IA, et nous ne citons aucune entreprise privée. Chaque lien officiel figure en bas de page, accompagné de sa date de consultation. Ce sont des repères pour comprendre le territoire, jamais des références commerciales.",
     },
   ],

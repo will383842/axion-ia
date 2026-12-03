@@ -53,7 +53,6 @@ function monde() {
     ogDescription: null,
     embedTitle: null,
     faq: null,
-    liens: null,
     updatedAt: AVANT,
   };
   const image = { id: "i1", keywordsPrimary: "ancien", keywordsSecondary: null, updatedAt: AVANT };
@@ -118,32 +117,6 @@ describe("appliquer", () => {
       throw new Error("Unknown field `faq`");
     };
     await expect(appliquer(m)).rejects.toThrow(/faq/);
-  });
-
-  it("refuse d'écrire tant que la colonne « liens » n'est pas en ligne", async () => {
-    const m = monde();
-    m.prisma.imageAssetTranslation.findMany = async () => {
-      throw new Error("Unknown field `liens`");
-    };
-    await expect(appliquer(m)).rejects.toThrow(/liens/);
-  });
-
-  it.each(["https://exemple.fr", "/appel", "/fr/Audit", "//x"])(
-    "refuse le lien %s avant toute écriture",
-    async (lien) => {
-      const m = monde();
-      const fiches = [{ slug: "fiche", fiche: { ...FICHE_AUDIT, liens: [lien] } }];
-      const { ecrire } = chargerCjs("appliquer.cjs");
-      await expect(ecrire({ ...m, fiches, journal: () => {} })).rejects.toThrow(/liens/);
-      expect(m.prisma.imageAssetTranslation.lignes[0]!.title).toBe("Ancien titre");
-    },
-  );
-
-  it("liens figure dans les champs écrits et rétablis", () => {
-    const a = chargerCjs("appliquer.cjs");
-    const r = chargerCjs("retablir.cjs");
-    expect(Object.keys(a.CHAMPS_TRADUCTION)).toContain("liens");
-    expect(r.CHAMPS_PERMIS.traduction).toContain("liens");
   });
 
   it("rétablit les anciennes valeurs", async () => {

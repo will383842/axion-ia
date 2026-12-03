@@ -16,12 +16,12 @@ import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
+import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
 import {
   buildImageFaqItems,
   buildImageFaqJsonLd,
   lireFaqFiche,
 } from "@/server/image-bank/services/image-faq.service";
-import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
 import {
   imageShowsFounder,
   resolveCreditHolder,
@@ -614,18 +614,18 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             ]
               .filter((c, i, tous) => tous.findIndex((d) => d.href === c.href) === i)
               .map((c) => (
-                <li key={c.href}>
-                  <Link
-                    href={c.href}
-                    className="bg-paper border-sand-deep border-t-mocha hover:border-terracotta flex h-full min-h-11 flex-col rounded-xl border border-t-4 p-5 shadow-sm"
-                  >
-                    <strong className="font-serif text-xl font-medium">{c.label}</strong>
-                    <span aria-hidden="true" className="text-primary mt-auto pt-4 font-bold">
-                      {isFr ? "Ouvrir" : "Open"} →
-                    </span>
-                  </Link>
-                </li>
-              ))}
+              <li key={c.href}>
+                <Link
+                  href={c.href}
+                  className="bg-paper border-sand-deep border-t-mocha hover:border-terracotta flex h-full min-h-11 flex-col rounded-xl border border-t-4 p-5 shadow-sm"
+                >
+                  <strong className="font-serif text-xl font-medium">{c.label}</strong>
+                  <span aria-hidden="true" className="text-primary mt-auto pt-4 font-bold">
+                    {isFr ? "Ouvrir" : "Open"} →
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
 

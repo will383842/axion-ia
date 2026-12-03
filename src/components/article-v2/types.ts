@@ -3,6 +3,7 @@
  * pour que les huit fichiers de gabarit et l'aiguillage ne s'importent pas en
  * cercle. `ArticleGabarit.tsx` les ré-exporte (compatibilité avec S1).
  */
+import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/routing";
 import type { TocItem } from "@/components/seo/ArticleTOC";
 import type { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
@@ -55,6 +56,11 @@ export interface ArticleGabaritProps {
   readonly themeEncart: ProprietesCommunes<typeof EncartEnVideo>["theme"] | null;
   /** Nœuds JSON-LD déjà calculés par la page (identiques à ceux de la V1). */
   readonly jsonLd: ReadonlyArray<object>;
+  /**
+   * Bloc « Infographies » de la page (lot S-3 du plan des images d'épingle) : un nœud déjà construit par
+   * la page, rendu par l'aiguillage après le gabarit. Absent (ou nœud vide) = rien ne change.
+   */
+  readonly infographies?: ReactNode;
   /** Vrai : la page émet UN SEUL `FAQPage` (corps + questions restantes) ; `ArticleFaq` n'émet pas le sien. */
   readonly faqJsonLdParLaPage?: boolean;
 }

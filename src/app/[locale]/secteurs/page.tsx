@@ -4,6 +4,7 @@ import Link from "next/link";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 
 import { routing, type Locale } from "@/i18n/routing";
 import { Container } from "@/components/layout/Container";
@@ -210,6 +211,9 @@ export default async function SecteursHub({ params }: Props) {
         track="secteurs-hub-sticky-call"
         threshold={500}
       />
+
+      {/* Bloc « Infographies » : dernier bloc éditorial (page mince), sous la ligne de flottaison. */}
+      <InfographiesDeLaPage chemin="/fr/secteurs" locale={loc} />
 
       <JsonLd data={collectionPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
