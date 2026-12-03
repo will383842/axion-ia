@@ -138,7 +138,15 @@
 
 `POST https://axion-ia.com/api/interne/epingles`, en-têtes HMAC v1. Secret propre :
 `EPINGLES_STUDIO_HMAC_SECRET` (+ `_PRECEDENT`) côté site, `SITE_EPINGLES_SECRET` côté Studio.
-Un secret par usage, pour pouvoir en révoquer un seul. `SITE_EPINGLES_SECRET` est posé **hors
+**Décision (2026-12-03) : aucune nouvelle clé à saisir.** Si `EPINGLES_STUDIO_HMAC_SECRET`
+est absent ou < 32 caractères, la route retombe sur la paire des oppositions du réseau
+(`secretsOppositionsReseau`, `GUIDES_RESEAU_HMAC_SECRET`, la clé que le Studio utilise déjà pour
+`/api/content-gen/articles-epingles`), **jamais** sur `VIDEOS_STUDIO_HMAC_SECRET` (testé).
+**Compromis : une fuite de la clé du réseau ouvre aussi la route
+épingles** (on ne peut plus révoquer un usage seul) ; définir la variable propre pour retrouver
+« un secret par usage ». La signature couvre le chemin ; le journal anti-rejeu et le débit
+(`internal:epingles`) restent propres à la route ; `EPINGLES_SUR_PAGES_ENABLED` reste éteint par
+défaut. `SITE_EPINGLES_SECRET` est posé **hors
 dépôt** (variables du serveur du Studio) ; seule une ligne vide est ajoutée à
 `deploiement/env.exemple`, comme `SITE_VIDEOS_SECRET` (l. 232).
 

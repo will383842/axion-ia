@@ -100,6 +100,7 @@ const PDF = new TextEncoder().encode("%PDF-1.4\n...");
 
 beforeEach(() => {
   vi.clearAllMocks();
+  p.pieceUpdateMany.mockResolvedValue({ count: 0 });
   p.pieceFindMany.mockResolvedValue([]);
   p.pieceCreate.mockResolvedValue({ id: "piece-neuve" });
   analyserOctets.mockResolvedValue({ issue: "sain" });

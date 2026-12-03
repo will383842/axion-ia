@@ -43,7 +43,7 @@ beforeEach(() => {
   m.auth.mockResolvedValue({ user: { id: ADMIN, role: "admin" } });
   m.fiche.mockResolvedValue({ id: APP });
   m.changements.mockResolvedValue(0);
-  m.deposer.mockResolvedValue({ ok: true, pieceId: "p1" });
+  m.deposer.mockResolvedValue({ ok: true, pieceId: "p1", remplacees: 0 });
 });
 
 describe("deposerPieceAdminAction", () => {
@@ -122,5 +122,40 @@ describe("deposerPieceAdminAction", () => {
     expect(envoye).not.toContain(NOM);
     expect(envoye).toContain("PrismaClientKnownRequestError");
     spy.mockRestore();
+  });
+
+  it("journal : remplace vaut faux au premier dépôt, vrai si une pièce a été remplacée", async () => {
+    await deposerPieceAdminAction(form());
+    expect(m.log.mock.calls[0]![0].data.changes.remplace).toBe(false);
+    m.deposer.mockResolvedValue({ ok: true, pieceId: "p2", remplacees: 1 });
+    await deposerPieceAdminAction(form());
+    expect(m.log.mock.calls[1]![0].data.changes.remplace).toBe(true);
+  });
+
+  it("le journal en échec n'annonce pas le dépôt en échec ; seul le nom de l'erreur part à Sentry", async () => {
+    const e = new Error(`journal ${NOM}`);
+    e.name = "PrismaClientKnownRequestError";
+    m.log.mockRejectedValue(e);
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const r = await deposerPieceAdminAction(form());
+    expect(r).toMatchObject({ ok: true });
+    expect(m.sentry).toHaveBeenCalledTimes(1);
+    const envoye = JSON.stringify([
+      (m.sentry.mock.calls[0]![0] as Error).message,
+      (m.sentry.mock.calls[0]![0] as Error).stack,
+      m.sentry.mock.calls[0]![1],
+      spy.mock.calls,
+    ]);
+    expect(envoye).not.toContain(NOM);
+    expect(envoye).toContain("PrismaClientKnownRequestError");
+    spy.mockRestore();
+  });
+
+  it("pièce à remplacer introuvable : le message propre remonte, sans Sentry ni journal", async () => {
+    m.deposer.mockResolvedValue({ ok: false, message: "Pièce à remplacer introuvable." });
+    const r = await deposerPieceAdminAction(form());
+    expect(r).toEqual({ ok: false, message: "Pièce à remplacer introuvable." });
+    expect(m.sentry).not.toHaveBeenCalled();
+    expect(m.log).not.toHaveBeenCalled();
   });
 });
