@@ -1,0 +1,10 @@
+# Nancy : faits locaux vérifiés (hors fiche)
+
+Consultation : 2026-12-03. Faits retenus : 6. Plusieurs sources n'affichent pas leur date dans l'extrait : c'est signalé.
+
+- Le Technopôle Henri-Poincaré passe d'une centaine d'hectares à près de 560 ha, en englobant le parc d'activités de Brabois et le CHRU jusqu'au campus Artem. Source : Journal des Entreprises (date non affichée dans l'extrait). https://www.lejournaldesentreprises.com/breve/le-technopole-de-la-metropole-change-de-dimension-124605
+- La SEM Henri-Poincaré, chargée de coordonner l'écosystème d'innovation métropolitain, a été installée le 19 juin 2018 à l'École des Mines (campus Artem), avec vingt actionnaires et un capital de 550 000 €. Source : Métropole du Grand Nancy, communiqué du 19/06/2018. https://www.grandnancy.eu/fileadmin/fichiers/_PRESSE/COMMUNIQUES/2018_06_19_CP_SEM.pdf
+- La Métropole du Grand Nancy détient 85 % de la société Grand Nancy Thermal Développement (date de l'article non affichée). https://www.lejournaldesentreprises.com/breve/la-metropole-du-grand-nancy-devient-majoritaire-85-de-la-societe-grand-nancy-thermal-developpement-2051383
+- L'association Racyn, lancée en décembre 2023, regroupe une vingtaine de membres de la cybersécurité nancéienne (article sur le lieu « Cyberian », date non affichée). https://www.lejournaldesentreprises.com/article/les-acteurs-nanceiens-de-la-cybersecurite-montent-bord-du-cyberian-2092166
+- Le diagnostic FORE-CY (Maison de l'Emploi du Grand Nancy, Numeum, Nancy Numérique, CESI) conclut à la nécessité d'adapter l'offre de formation aux besoins des entreprises en cybersécurité. Rapport de synthèse du 31 mai 2023. https://arche.univ-lorraine.fr/pluginfile.php/4080427/mod_resource/content/1/2023-05-31%20FORE-CY_Rapport%20Synth%C3%A8se%20VF.pdf
+- La CCI Grand Nancy Métropole Meurthe-et-Moselle organise la Nuit du Numérique en juin 2026, consacrée aux opportunités du numérique et de l'IA pour les acteurs économiques du territoire. https://www.lagazettefrance.fr/article/la-cci-de-nancy-demystifie-l-ia-a-l-occasion-de-la-nuit-du-numerique
