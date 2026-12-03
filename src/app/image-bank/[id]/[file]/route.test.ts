@@ -83,3 +83,19 @@ describe("servir /image-bank/[id]/[file]", () => {
     );
   });
 });
+
+describe("dossier technique de l'import", () => {
+  it("🔴 /image-bank/.import-tmp/<fichier> répond 404, jamais le contenu", async () => {
+    // Le dossier vit sous la racine servie : seul un identifiant uuid est servable.
+    mkdirSync(join(racine, ".import-tmp"), { recursive: true });
+    writeFileSync(join(racine, ".import-tmp", "image-lg.webp"), Buffer.from("brouillon"));
+    const r = await GET(new Request(`${SITE}/image-bank/.import-tmp/image-lg.webp`), {
+      params: Promise.resolve({ id: ".import-tmp", file: "image-lg.webp" }),
+    });
+    expect(r.status).toBe(404);
+    const r2 = await GET(new Request(`${SITE}/image-bank/${ID}/..%2F.import-tmp%2Fx.webp`), {
+      params: Promise.resolve({ id: ID, file: "../.import-tmp/image-lg.webp" }),
+    });
+    expect(r2.status).toBe(404);
+  });
+});
