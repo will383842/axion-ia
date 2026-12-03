@@ -11,6 +11,13 @@
 
 import { type Module, getModuleLabel, isValidModule } from "@/server/image-bank/taxonomy";
 
+import {
+  type ContenuHub,
+  HUB_GENERAL_FR,
+  HUB_PAR_MODULE_FR,
+  LIBELLES_PUBLICS_FR,
+} from "./hub-contenu";
+
 export type Filters = {
   module?: string;
   subModule?: string;
@@ -97,9 +104,14 @@ export function capitalizeCity(slug: string): string {
     .join(" ");
 }
 
+/** Libellé affiché au public : mots de dirigeant en français. */
+export function libellePublic(module: Module, locale: "fr" | "en"): string {
+  return locale === "fr" ? LIBELLES_PUBLICS_FR[module] : getModuleLabel(module, locale);
+}
+
 function viewLabel(filters: Filters, locale: "fr" | "en"): string | null {
   if (!filters.module || !isValidModule(filters.module)) return null;
-  const label = getModuleLabel(filters.module as Module, locale);
+  const label = libellePublic(filters.module as Module, locale);
   if (filters.targetCity) {
     return locale === "fr"
       ? `${label} à ${capitalizeCity(filters.targetCity)}`
@@ -108,22 +120,47 @@ function viewLabel(filters: Filters, locale: "fr" | "en"): string | null {
   return label;
 }
 
-function pageSuffix(pageNum: number, locale: "fr" | "en"): string {
-  if (pageNum <= 1) return "";
-  return locale === "fr" ? ` — page ${pageNum}` : ` — page ${pageNum}`;
+/** Vrai dès qu'un filtre autre que la rubrique est actif. */
+function aUnFiltreFin(filters: Filters): boolean {
+  return FILTER_KEYS.some((k) => k !== "module" && Boolean(filters[k]));
+}
+
+/**
+ * Textes d'une vue FR : hub général ou rubrique. `null` pour un module croisé
+ * avec un filtre fin (ville, région…), qui garde un titre construit.
+ */
+function textesDeVue(filters: Filters): ContenuHub | null {
+  if (!filters.module || !isValidModule(filters.module)) return HUB_GENERAL_FR;
+  return aUnFiltreFin(filters) ? null : HUB_PAR_MODULE_FR[filters.module as Module];
+}
+
+/**
+ * Introduction, offres et FAQ : page 1 FR du hub nu ou d'une rubrique, jamais
+ * sur une page suivante ni une vue filtrée (pas de texte répété d'URL en URL).
+ */
+export function contenuEditorial(
+  filters: Filters,
+  pageNum: number,
+  locale: "fr" | "en",
+): ContenuHub | null {
+  if (locale !== "fr" || pageNum !== 1 || aUnFiltreFin(filters)) return null;
+  return textesDeVue(filters);
+}
+
+function pageSuffix(pageNum: number): string {
+  return pageNum <= 1 ? "" : ` — page ${pageNum}`;
 }
 
 /** Titre complet (à passer en `title: { absolute }`) : UNE seule « Axion-IA ». */
 export function buildHubTitle(filters: Filters, pageNum: number, locale: "fr" | "en"): string {
   const label = viewLabel(filters, locale);
-  const suffix = pageSuffix(pageNum, locale);
-  if (label) {
-    return locale === "fr"
-      ? `${label} : banque d'images libres CC BY${suffix} · Axion-IA`
-      : `${label}: free CC BY image bank${suffix} · Axion-IA`;
+  const suffix = pageSuffix(pageNum);
+  if (locale === "fr") {
+    const titre = textesDeVue(filters)?.titre ?? `${label} : images libres CC BY`;
+    return `${titre}${suffix} · Axion-IA`;
   }
-  return locale === "fr"
-    ? `Banque d'images libres CC BY : IA en entreprise${suffix} · Axion-IA`
+  return label
+    ? `${label}: free CC BY image bank${suffix} · Axion-IA`
     : `Free CC BY image bank: AI in business${suffix} · Axion-IA`;
 }
 
@@ -133,28 +170,22 @@ export function buildHubDescription(
   locale: "fr" | "en",
 ): string {
   const label = viewLabel(filters, locale);
-  const suffix = pageSuffix(pageNum, locale);
-  if (label) {
-    return locale === "fr"
-      ? `Visuels « ${label} » de la banque d'images Axion-IA${suffix}. Libres de droits sous licence CC BY 4.0, à créditer lors de la réutilisation.`
-      : `"${label}" visuals from the Axion-IA image bank${suffix}. Free under the CC BY 4.0 license, credit required when reused.`;
+  const suffix = pageSuffix(pageNum);
+  if (locale === "fr") {
+    const textes = textesDeVue(filters);
+    if (textes) return `${textes.meta}${suffix}`;
+    return `Visuels « ${label} » de la banque d'images Axion-IA${suffix}. Libres de droits sous licence CC BY 4.0, à créditer lors de la réutilisation.`;
   }
-  return locale === "fr"
-    ? `Banque d'images Axion-IA sur l'IA en entreprise : audits, implémentations, interventions et formations${suffix}. Toutes sous licence CC BY 4.0.`
+  return label
+    ? `"${label}" visuals from the Axion-IA image bank${suffix}. Free under the CC BY 4.0 license, credit required when reused.`
     : `Axion-IA image bank on AI in business: audits, implementations, interventions and training${suffix}. All under the CC BY 4.0 license.`;
 }
 
 export function buildHubH1(filters: Filters, pageNum: number, locale: "fr" | "en"): string {
   const label = viewLabel(filters, locale);
-  const suffix = pageSuffix(pageNum, locale);
-  if (label) {
-    return locale === "fr"
-      ? `${label} : banque d'images Axion-IA${suffix}`
-      : `${label}: Axion-IA image bank${suffix}`;
+  const suffix = pageSuffix(pageNum);
+  if (locale === "fr") {
+    return `${textesDeVue(filters)?.h1 ?? `${label} : banque d'images Axion-IA`}${suffix}`;
   }
-  return locale === "fr" ? `Banque d'images Axion-IA${suffix}` : `Axion-IA Image Bank${suffix}`;
+  return label ? `${label}: Axion-IA image bank${suffix}` : `Axion-IA Image Bank${suffix}`;
 }
-
-/** Introduction (80 à 120 mots), affichée sur la page 1 sans filtre seulement. */
-export const HUB_INTRO_FR =
-  "Cette banque réunit les visuels créés par Williams Jullin, fondateur d'Axion IA SAS, start-up française qui accompagne avec ses collaborateurs les TPE et PME qui découvrent l'IA. Chaque image est diffusée sous licence CC BY 4.0 : vous pouvez la télécharger, la partager, l'adapter et la réutiliser, y compris dans un cadre professionnel, à condition de créditer l'auteur. Pour créditer, indiquez « Williams Jullin, Axion IA SAS, CC BY 4.0 » et ajoutez un lien vers axion-ia.com. Parcourez les catégories ci-dessous pour trouver le visuel adapté à votre présentation, votre article ou votre site.";
