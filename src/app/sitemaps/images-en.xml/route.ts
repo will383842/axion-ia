@@ -16,6 +16,7 @@ import {
 } from "@/server/image-bank/constants";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const LANG = "en" as const;
 const OTHER_LANG = "fr" as const;
@@ -81,6 +82,7 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
         deletedAt: null,
         publishedAt: { not: null },
         translations: { some: { languageCode: LANG, isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
       },
       include: {
         translations: {

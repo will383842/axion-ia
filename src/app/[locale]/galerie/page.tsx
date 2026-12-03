@@ -33,6 +33,7 @@ import {
   parsePageNumber,
 } from "./filtres";
 import { type CleOffre, LIEN_VILLES, OFFRES_HUB, TITRES_SECTIONS } from "./hub-contenu";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const PAGE_SIZE = 24;
 
@@ -157,7 +158,7 @@ export default async function GalleryIndexPage({
   if (total === 0) {
     for (const { key, value } of activeFreeFilters(filters)) {
       const existe = await prisma.imageAsset.count({
-        where: { [key]: value } as Prisma.ImageAssetWhereInput,
+        where: { [key]: value, AND: [SANS_IMAGES_RETIREES] } as Prisma.ImageAssetWhereInput,
       });
       if (existe === 0) notFound();
     }
@@ -317,6 +318,7 @@ function buildWhere(filters: Filters, locale: "fr" | "en"): Prisma.ImageAssetWhe
     deletedAt: null,
     isActive: true,
     publishedAt: { not: null },
+    AND: [SANS_IMAGES_RETIREES],
     ...(filters.module ? { module: filters.module } : {}),
     ...(filters.subModule ? { subModule: filters.subModule } : {}),
     ...(filters.targetCity ? { targetCity: filters.targetCity } : {}),

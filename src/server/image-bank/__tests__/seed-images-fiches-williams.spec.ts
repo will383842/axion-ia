@@ -85,9 +85,9 @@ function seraitEnrichie(db: ReturnType<typeof fauxClient>, imageId: string): boo
 }
 
 describe("lot Mise en situation — données", () => {
-  it("lit bien les 8 fiches", () => {
-    expect(FICHES).toHaveLength(8);
-    expect(new Set(FICHES.map((f) => f.slug)).size).toBe(8);
+  it("lit bien les 7 fiches", () => {
+    expect(FICHES).toHaveLength(7);
+    expect(new Set(FICHES.map((f) => f.slug)).size).toBe(7);
   });
 
   it("chaque légende commence par « Mise en situation » et tient dans la colonne", () => {
@@ -108,7 +108,7 @@ describe("(2) enrich-images.cjs n'enrichit jamais ces 8 images", () => {
   it("après semis, aucune des 8 n'est sélectionnable par l'enrichissement", async () => {
     const db = fauxClient();
     const bilan = await seed.semerFiches(db, FICHES, MUET);
-    expect(bilan).toEqual({ crees: 8, ignores: 0, erreurs: 0, attente: 0 });
+    expect(bilan).toEqual({ crees: 7, ignores: 0, erreurs: 0, attente: 0 });
     for (const img of db.images) {
       expect(seraitEnrichie(db, img.id), img.slug).toBe(false);
     }
@@ -250,7 +250,7 @@ describe("(6) un slug déjà en base n'est jamais republié", () => {
     tr.title = "Titre retouché à la main";
     const avant = JSON.stringify([db.images, db.traductions]);
     const bilan = await seed.semerFiches(db, FICHES, MUET);
-    expect(bilan).toEqual({ crees: 0, ignores: 8, erreurs: 0, attente: 0 });
+    expect(bilan).toEqual({ crees: 0, ignores: 7, erreurs: 0, attente: 0 });
     expect(JSON.stringify([db.images, db.traductions])).toBe(avant);
     expect(cible.isActive).toBe(false);
     expect(tr.isPublished).toBe(false);

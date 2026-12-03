@@ -3,6 +3,8 @@
 // Module PUR, sans import : compatible runtime edge (src/proxy.ts).
 // Données générées depuis mapping-g9-3.tsv (53 lignes : source -> cible).
 
+import { DESTINATION_IMAGE_RETIREE, estImageRetiree } from "./images-retirees";
+
 export const REDIRECTIONS_DOUBLONS: Readonly<Record<string, string>> = {
   "axion-ia-accompagnement-personnalise-dirigeant-decisions-ia":
     "axion-ia-dirigeant-1to1-temps-plus-grand-atout-liberer-sablier-photo-banniere",
@@ -153,11 +155,22 @@ export function cibleSlugGalerie(slug: string): string | null {
 
 const RE_GALERIE = /^\/(?:fr\/)?galerie\/([^/]+)(\/telecharger)?\/?$/;
 
+const RE_GALERIE_RETIREE = /^\/(?:fr\/galerie|en\/gallery|galerie)\/([^/]+)(?:\/telecharger)?\/?$/;
+
 /**
  * Chemin de destination (`/fr/galerie/<cible>[/telecharger]`) si `pathname` vise un
  * doublon, sinon null. Un seul saut garanti.
  */
 export function cheminRedirectionGalerie(pathname: string): string | null {
+  // Image retirée (fr, en, téléchargement) : 301 vers le hub, avant toute autre règle.
+  const r = RE_GALERIE_RETIREE.exec(pathname);
+  if (r) {
+    try {
+      if (estImageRetiree(decodeURIComponent(r[1] ?? ""))) return DESTINATION_IMAGE_RETIREE;
+    } catch {
+      /* adresse mal encodée : pas une image retirée */
+    }
+  }
   const m = RE_GALERIE.exec(pathname);
   if (!m) return null;
   let slug: string;

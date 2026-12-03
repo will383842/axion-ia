@@ -38,12 +38,19 @@
           "reponse": "Ce n'est pas un obstacle. Savoir écrire un message et ouvrir un fichier suffit pour démarrer, le reste s'apprend en pratiquant."
         }
       ],
-      "liens": ["/fr/un-a-un", "/fr/formations", "/fr/contact"],
+      "liens": [
+        "/fr/un-a-un",
+        "/fr/formations",
+        "/fr/contact"
+      ],
       "angle": {
         "profil": "TPE",
         "situation": "commandes et devis traités après la journée d'atelier",
         "secteur": "artisanat d'art",
-        "processus": ["devis-relances", "relation-client"],
+        "processus": [
+          "devis-relances",
+          "relation-client"
+        ],
         "offre": "coaching"
       }
     },
@@ -89,12 +96,19 @@
           "reponse": "L'audit le dit franchement. Un affichage clair ou une règle simple règle parfois mieux la difficulté."
         }
       ],
-      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "liens": [
+        "/fr/audit",
+        "/fr/implementation",
+        "/fr/contact"
+      ],
       "angle": {
         "profil": "PME",
         "situation": "informations perdues entre deux équipes de production",
         "secteur": "mécanique industrielle",
-        "processus": ["production-chantier", "communication"],
+        "processus": [
+          "production-chantier",
+          "communication"
+        ],
         "offre": "audit"
       }
     },
@@ -136,12 +150,19 @@
           "reponse": "Dès qu'ils rédigent, cherchent une information ou préparent un compte rendu, les exemples peuvent coller à leur poste."
         }
       ],
-      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/formations",
+        "/fr/journee-ia",
+        "/fr/contact"
+      ],
       "angle": {
         "profil": "PME",
         "situation": "salariés qui essaient l'IA sans règle commune",
         "secteur": "agencement sur mesure",
-        "processus": ["communication", "qualite"],
+        "processus": [
+          "communication",
+          "qualite"
+        ],
         "offre": "formations"
       }
     },
@@ -187,12 +208,19 @@
           "reponse": "Ce n'est pas souhaitable au départ. Elle signale, puis une personne habilitée examine la pièce et tranche."
         }
       ],
-      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "liens": [
+        "/fr/implementation",
+        "/fr/audit",
+        "/fr/contact"
+      ],
       "angle": {
         "profil": "PME",
         "situation": "défaut découvert tard et relevés longs à remonter",
         "secteur": "plasturgie",
-        "processus": ["qualite", "production-chantier"],
+        "processus": [
+          "qualite",
+          "production-chantier"
+        ],
         "offre": "implementation"
       }
     },
@@ -234,12 +262,19 @@
           "reponse": "On convient avant de commencer de ce qui peut être montré, et les exercices peuvent porter sur des données fictives."
         }
       ],
-      "liens": ["/fr/un-a-un", "/fr/audit", "/fr/contact"],
+      "liens": [
+        "/fr/un-a-un",
+        "/fr/audit",
+        "/fr/contact"
+      ],
       "angle": {
         "profil": "PME",
         "situation": "dirigeant qui hésite entre plusieurs chantiers d'IA",
         "secteur": "négoce de matériaux",
-        "processus": ["pilotage-chiffres", "achats-stocks"],
+        "processus": [
+          "pilotage-chiffres",
+          "achats-stocks"
+        ],
         "offre": "coaching"
       }
     },
@@ -285,12 +320,19 @@
           "reponse": "Pas au départ. L'examen porte d'abord sur la façon dont les informations circulent, même sur papier."
         }
       ],
-      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "liens": [
+        "/fr/audit",
+        "/fr/implementation",
+        "/fr/contact"
+      ],
       "angle": {
         "profil": "TPE",
         "situation": "cotes recopiées entre plan, débit et devis",
         "secteur": "menuiserie",
-        "processus": ["devis-relances", "production-chantier"],
+        "processus": [
+          "devis-relances",
+          "production-chantier"
+        ],
         "offre": "audit"
       }
     },
@@ -336,63 +378,23 @@
           "reponse": "Non. Les sujets évoqués ici concernent l'organisation et les écrits ; le soin reste l'affaire des professionnels."
         }
       ],
-      "liens": ["/fr/journee-ia", "/fr/formations", "/fr/contact"],
+      "liens": [
+        "/fr/journee-ia",
+        "/fr/formations",
+        "/fr/contact"
+      ],
       "angle": {
         "profil": "PME",
         "situation": "secrétariat débordé par les documents à classer",
         "secteur": "santé",
-        "processus": ["planning", "paperasse-facturation"],
+        "processus": [
+          "planning",
+          "paperasse-facturation"
+        ],
         "offre": "journeeIa"
       }
     },
     "width": 1000,
     "height": 1500
-  },
-  {
-    "slug": "axion-ia-williams-jullin-portrait-salle-de-reunion",
-    "lot": "williams-8",
-    "module": "interventions",
-    "villeSlug": null,
-    "texteImage": "texte à l'écran et sur le carnet illisible",
-    "credit": "Williams Jullin / Axion IA SAS",
-    "copyright": "Axion IA SAS",
-    "fiche": {
-      "title": "Williams Jullin, fondateur d'Axion IA",
-      "alt": "Portrait de Williams Jullin en pull marine, à une table de réunion, avec un interlocuteur à lunettes derrière",
-      "caption": "Mise en situation : portrait de Williams Jullin, fondateur d'Axion IA, en salle de réunion.",
-      "description": "Qui se trouve derrière Axion-IA ? Ce portrait en mise en situation présente son fondateur, Williams Jullin, cadré de près en pull marine et col de chemise clair, regard tourné vers l'objectif. Au second plan, un homme à lunettes est installé devant un ordinateur portable. Sur la table en bois : un gobelet, un téléphone et un carnet ouvert avec son stylo. Un écran mural affiche des éléments que l'on ne peut pas lire. Axion-IA s'adresse aux dirigeants de toute la France qui abordent l'intelligence artificielle : audit, formation, mise en place ou Journée IA. Si vous dirigez par exemple un cabinet de conseil et cherchez par où débuter, exposez-nous votre question par la page de contact.",
-      "aiSummary": "Williams Jullin est le fondateur d'Axion-IA, qui accompagne les dirigeants partout en France dans leurs premiers usages de l'intelligence artificielle.",
-      "metaTitle": "Williams Jullin, fondateur d'Axion-IA",
-      "metaDescription": "Portrait en mise en situation de Williams Jullin, fondateur d'Axion-IA, à une table de réunion. Découvrez l'accompagnement proposé aux dirigeants.",
-      "ogTitle": "Le visage derrière Axion-IA",
-      "ogDescription": "Pull marine, carnet ouvert et salle de réunion : un portrait du fondateur d'Axion-IA.",
-      "embedTitle": "Portrait de Williams Jullin",
-      "keywordsPrimary": "Williams Jullin Axion-IA",
-      "keywordsSecondary": [
-        "fondateur d'Axion-IA",
-        "accompagnement des dirigeants",
-        "premiers usages de l'IA"
-      ],
-      "faq": [
-        {
-          "question": "À qui s'adresse Axion-IA ?",
-          "reponse": "Aux dirigeants qui veulent comprendre ce que l'intelligence artificielle peut changer dans leur entreprise, partout en France."
-        },
-        {
-          "question": "Comment entrer en relation avec Axion-IA ?",
-          "reponse": "Par la page de contact du site, en décrivant en quelques mots votre activité et ce qui vous préoccupe."
-        }
-      ],
-      "liens": ["/fr/journee-ia", "/fr/audit", "/fr/contact"],
-      "angle": {
-        "profil": "PME",
-        "situation": "dirigeant qui veut savoir à qui il s'adresse",
-        "secteur": "conseil",
-        "processus": ["communication"],
-        "offre": "journeeIa"
-      }
-    },
-    "width": 1086,
-    "height": 1448
   }
 ]
