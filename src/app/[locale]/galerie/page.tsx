@@ -325,7 +325,6 @@ function buildWhere(filters: Filters, locale: "fr" | "en"): Prisma.ImageAssetWhe
     deletedAt: null,
     isActive: true,
     publishedAt: { not: null },
-    AND: [SANS_IMAGES_RETIREES],
     ...(filters.module ? { module: filters.module } : {}),
     ...(filters.subModule ? { subModule: filters.subModule } : {}),
     ...(filters.targetCity ? { targetCity: filters.targetCity } : {}),
@@ -335,8 +334,9 @@ function buildWhere(filters: Filters, locale: "fr" | "en"): Prisma.ImageAssetWhe
     ...(filters.targetSector ? { targetSector: filters.targetSector } : {}),
     ...(filters.targetTechno ? { targetTechno: filters.targetTechno } : {}),
     translations: { some: { languageCode: locale, isPublished: true } },
-    // Grenoble n'apparaît nulle part hors de sa propre fiche.
-    AND: exclureGrenobleDuHub(),
+    // Un seul `AND` (TS1117 sinon, et le second écraserait le premier) : images
+    // retirées ET Grenoble, jamais l'un sans l'autre.
+    AND: [SANS_IMAGES_RETIREES, ...exclureGrenobleDuHub()],
   };
 }
 
