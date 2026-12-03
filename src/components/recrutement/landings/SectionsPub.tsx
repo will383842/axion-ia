@@ -1,5 +1,5 @@
-// Généré par code/generer.mjs à partir de la maquette validée « pub-facebook / annonce » (09/11/2026).
-// Ne pas éditer à la main : modifier la maquette, puis régénérer.
+// Issu de la maquette validée « pub-facebook / annonce » (09/11/2026), d'abord généré par
+// code/generer.mjs (générateur absent du dépôt). Ce fichier est désormais ÉDITÉ À LA MAIN (depuis L5, 03/12/2026).
 import Image from "next/image";
 import Link from "next/link";
 import { LienReservationApporteur } from "./LienReservationApporteur";

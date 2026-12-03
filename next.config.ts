@@ -575,7 +575,7 @@ const nextConfig: NextConfig = {
         // en UN saut, donc AVANT la règle générique `:rest*`.
         {
           source: "/:locale(fr|en)/facebook/merci",
-          destination: "/fr/appel/apporteur",
+          destination: "/fr/appel/apporteur?depuis=ancien-merci",
           permanent: true,
         },
         {

@@ -15,7 +15,7 @@
 //
 // ── GATES, DANS L'ORDRE ───────────────────────────────────────────────────
 //  1. Pas de `NEXT_PUBLIC_META_PIXEL_ID` → null. Zéro requête, zéro cookie.
-//  2. Hors du tunnel Facebook (`/apporteur-affaires`, `/apporteur-affaires/merci`) → null. Le
+//  2. Hors du tunnel Facebook (`/apporteur-affaires`, `/apporteur-affaires/video`…) → null. Le
 //     consentement recueilli porte sur la mesure d'une campagne, pas sur le
 //     reste du site (cf. `lib/analytics/tunnel-facebook-routes.ts`).
 //  3. Consentement != "accepted" → null. Le pixel dépose `_fbp` (90 jours) et

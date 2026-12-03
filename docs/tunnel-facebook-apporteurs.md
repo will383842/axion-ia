@@ -28,7 +28,9 @@
 > (règle dédiée avant `/facebook/:rest*` dans `next.config.ts`).
 >
 > **Conversion Meta** : l'événement `Lead` du pixel ne part plus d'une page merci mais **au clic**
-> sur le bouton de réservation (`LienReservationApporteur`), avec un `eventID` UUID propre au clic.
+> sur le bouton de réservation (`LienReservationApporteur`), avec un `eventID` UUID propre à la visite.
+> Ce `Lead` signifie **intention de réserver** (clic, **une seule fois par visite** : clé `sessionStorage`
+> `axion:lead-reservation-apporteur`), **pas une candidature** : ne pas le lire comme un candidat.
 > Il reste soumis au consentement : `MetaPixel` ne charge le pixel que sur les routes de
 > `tunnel-facebook-routes.ts`, après accord ; sans pixel, le clic ne fait rien. Aucune donnée
 > personnelle n'est envoyée. **Pas d'envoi serveur (API Conversions) pour ce `Lead`** : sans

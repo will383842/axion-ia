@@ -13,7 +13,7 @@ const conf = readFileSync(join(__dirname, "..", "..", "..", "next.config.ts"), "
 describe("/facebook/merci", () => {
   it("redirige en permanent vers /fr/appel/apporteur", () => {
     expect(conf).toMatch(
-      /source: "\/:locale\(fr\|en\)\/facebook\/merci",\s*destination: "\/fr\/appel\/apporteur",\s*permanent: true/,
+      /source: "\/:locale\(fr\|en\)\/facebook\/merci",\s*destination: "\/fr\/appel\/apporteur\?depuis=ancien-merci",\s*permanent: true/,
     );
   });
 
