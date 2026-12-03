@@ -21,11 +21,13 @@ function valeurOk(v: unknown, f: unknown): boolean {
   return egal(v, f);
 }
 
-function correspond(l: Ligne, where: Record<string, unknown> = {}): boolean {
+export function correspond(l: Ligne, where: Record<string, unknown> = {}): boolean {
   return Object.entries(where).every(([k, f]) =>
     k === "OR"
       ? (f as Array<Record<string, unknown>>).some((w) => correspond(l, w))
-      : valeurOk(l[k], f),
+      : k === "AND"
+        ? (f as Array<Record<string, unknown>>).every((w) => correspond(l, w))
+        : valeurOk(l[k], f),
   );
 }
 

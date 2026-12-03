@@ -10,17 +10,27 @@ import Link from "next/link";
 import ReactDOM from "react-dom";
 
 import { prisma } from "@/lib/prisma";
+import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
+import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
+import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
+import { FOUNDER } from "@/lib/brand";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import {
   buildImageFaqItems,
   buildImageFaqJsonLd,
 } from "@/server/image-bank/services/image-faq.service";
-import { resolveCopyrightHolder } from "@/server/image-bank/constants";
+import {
+  imageShowsFounder,
+  resolveCreditHolder,
+} from "@/server/image-bank/services/image-seo.service";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
+import { CONTEXTE_MODULE_FR } from "../hub-contenu";
+import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 
 export const revalidate = 3600;
@@ -31,19 +41,26 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const tr = await prisma.imageAssetTranslation.findFirst({
-    where: { slug, languageCode: locale, isPublished: true },
-    include: {
-      image: {
-        include: {
-          translations: {
-            where: { isPublished: true },
-            select: { languageCode: true, slug: true },
+  const { ligne, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
+    prisma.imageAssetTranslation.findFirst({
+      where: { slug: slugLu, languageCode: locale, isPublished: true },
+      include: {
+        image: {
+          include: {
+            translations: {
+              where: { isPublished: true },
+              select: { languageCode: true, slug: true },
+            },
           },
         },
       },
-    },
-  });
+    }),
+  );
+  // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
+  const lue = filet && ligne ? { ...ligne, slug } : ligne;
+  // Montants retirés à l'affichage (filet de lecture, rien n'est écrit en base).
+  // G9-9 : textes coupés en base, finis à l'affichage (après le retrait des prix).
+  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
   if (!tr || !tr.image) return { robots: { index: false } };
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -134,7 +151,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       // RÈGLE STRICTE : seul le FR est indexable. EN est désactivé (301→FR) ; on
       // force `noindex` sur toute locale ≠ fr en filet de sécurité (au cas où un
       // /en/* échapperait au 301 proxy). + garde anti-thin/doorway côté FR.
-      index: isGalleryPageIndexable(locale, tr),
+      // Jugé sur le texte d'origine : même verdict que le plan du site.
+      index: isGalleryPageIndexable(locale, lue ?? tr, tr.image),
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
@@ -145,17 +163,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ImageDetailPublicPage({ params }: PageProps) {
   const { locale, slug } = await params;
 
-  const tr = await prisma.imageAssetTranslation.findFirst({
-    where: { slug, languageCode: locale, isPublished: true },
-    include: {
-      image: {
-        include: {
-          category: { include: { translations: true } },
-          tags: { include: { tag: { include: { translations: true } } } },
+  const { ligne, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
+    prisma.imageAssetTranslation.findFirst({
+      where: { slug: slugLu, languageCode: locale, isPublished: true },
+      include: {
+        image: {
+          include: {
+            category: { include: { translations: true } },
+            tags: { include: { tag: { include: { translations: true } } } },
+          },
         },
       },
-    },
-  });
+    }),
+  );
+  // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
+  const lue = filet && ligne ? { ...ligne, slug } : ligne;
+  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
 
   if (!tr || !tr.image) notFound();
   const image = tr.image;
@@ -165,6 +188,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const pageUrl = `${siteUrl}/${locale}/${segment}/${tr.slug}`;
   const downloadSegment = locale === "fr" ? "telecharger" : "download";
 
+  // G9-6 — fil JSON-LD = fil visible (même module, mêmes libellés).
+  const imageModuleCtx = getModuleContext(image.module, locale);
+  const moduleUrl = moduleRubriqueUrl(siteUrl, locale, segment, image.module);
   const graph = buildImageDetailGraph({
     image,
     translation: tr,
@@ -177,7 +203,15 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         name: locale === "fr" ? "Banque d'images" : "Image bank",
         url: `${siteUrl}/${locale}/${segment}`,
       },
-      { name: tr.title, url: pageUrl },
+      ...(imageModuleCtx
+        ? [
+            {
+              name: imageModuleCtx.label,
+              url: moduleUrl,
+            },
+          ]
+        : []),
+      { name: cleanImageTitle(tr.title), url: pageUrl },
     ],
   });
 
@@ -276,20 +310,28 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
   // Images liées (même module en priorité) — maillage interne + différenciation
   // anti-duplicate. Lecture best-effort : au build stub.invalid → [] (ISR runtime).
-  const related = await imageBankService.findRelatedImages({
+  const relatedBrutes = await imageBankService.findRelatedImages({
     imageId: image.id,
     lang: locale,
     module: image.module,
     limit: 10,
   });
+  // Grenoble n'est jamais montrée sur la fiche d'une autre ville.
+  const related = sansGrenobleHorsSaFiche(relatedBrutes, {
+    slug: tr.slug,
+    targetCity: image.targetCity,
+    geoPlacename: image.geoPlacename,
+  });
 
-  const moduleCtx = getModuleContext(image.module, locale);
+  const moduleCtx = imageModuleCtx;
   const secondaryKeywords = Array.isArray(image.keywordsSecondary)
     ? (image.keywordsSecondary.filter((k) => typeof k === "string" && k.length > 0) as string[])
     : [];
-  const attribution = `© ${resolveCopyrightHolder(image.copyrightHolder)} — « ${tr.title} ». Licence CC BY 4.0. Source : ${pageUrl}`;
+  const creditHolder = resolveCreditHolder(image.copyrightHolder);
+  const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
+  const attribution = `© ${copyrightYear} ${creditHolder} — « ${pageTitle} ». Licence CC BY 4.0. Source : ${pageUrl}`;
 
-  // G2 (D1) — FAQ courte (licence, citation, génération IA). La liste est
+  // G2 (D1) — FAQ courte (licence, citation). La liste est
   // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
   // chaînes, mot pour mot.
   const licenseLabel = image.licenseType ?? "CC BY 4.0";
@@ -307,7 +349,8 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     <div className="container mx-auto max-w-6xl px-4 py-10">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph) }}
+        // Un texte de la base contenant `</script>` ne doit pas fermer la balise.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
       />
 
       {/* Breadcrumb visible — complète le BreadcrumbList JSON-LD + maillage. */}
@@ -332,7 +375,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               <li aria-hidden="true">/</li>
               <li>
                 <Link
-                  href={`/${locale}/${segment}?module=${image.module}`}
+                  href={moduleUrl.slice(siteUrl.length)}
                   className="hover:text-terracotta transition-colors"
                 >
                   {moduleCtx.label}
@@ -342,7 +385,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
           )}
           <li aria-hidden="true">/</li>
           <li className="text-gray-700" aria-current="page">
-            {tr.title}
+            {pageTitle}
           </li>
         </ol>
       </nav>
@@ -370,12 +413,11 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 CC BY 4.0
               </span>
             </div>
-            {/* D1 (G2) — transparence visible : l'image est générée par IA et
-                son auteur est une personne identifiable. */}
+            {/* Crédit : même valeur que le JSON-LD (copyrightHolder / creditText). */}
             <p className="mt-3 text-sm text-gray-600">
               {isFr
-                ? "Image générée par IA · Créée par Williams Jullin"
-                : "AI-generated image · Created by Williams Jullin"}
+                ? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
+                : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`}
             </p>
             {tr.caption && (
               <figcaption className="mt-3 text-sm text-gray-500 italic">{tr.caption}</figcaption>
@@ -397,14 +439,26 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             <h1 className="text-2xl leading-snug font-bold text-gray-900 lg:text-3xl">
               {pageTitle}
             </h1>
+            {/* Réponse directe (AEO/GEO) : le résumé, juste sous le titre. */}
+            {tr.aiSummary && (
+              <p className="image-about mt-3 text-base leading-relaxed text-gray-900">
+                {tr.aiSummary}
+              </p>
+            )}
             {/* Byline E-E-A-T : autorité (qui ?) + fraîcheur (quand ?) visibles. */}
             <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
-              <Link
-                href={`/${locale}/a-propos`}
-                className="hover:text-terracotta font-medium text-gray-600"
-              >
-                {isFr ? "Par Axion-IA" : "By Axion-IA"}
-              </Link>
+              {imageShowsFounder(image) ? (
+                <Link
+                  href={`/${FOUNDER.pageLocale}${FOUNDER.pagePath}`}
+                  className="hover:text-terracotta font-medium text-gray-600"
+                >
+                  {isFr ? "Par Williams Jullin" : "By Williams Jullin"}
+                </Link>
+              ) : (
+                <span className="font-medium text-gray-600">
+                  {isFr ? "Par Axion IA SAS" : "By Axion IA SAS"}
+                </span>
+              )}
               {publishedLabel && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -431,16 +485,6 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             )}
           </header>
 
-          {/* Résumé IA — promu en section à part entière (citabilité AEO/GEO). */}
-          {tr.aiSummary && (
-            <section>
-              <h2 className="mb-2 text-lg font-semibold text-gray-900">
-                {isFr ? "À propos de cette image" : "About this image"}
-              </h2>
-              <p className="image-about text-sm leading-relaxed text-gray-600">{tr.aiSummary}</p>
-            </section>
-          )}
-
           {/* Contexte métier + lien interne vers la page service correspondante. */}
           {moduleCtx && (
             <section className="bg-bg rounded-xl border border-gray-100 p-5">
@@ -457,7 +501,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             </section>
           )}
 
-          {/* D1 (G2) — FAQ courte : licence, citation, génération IA. Le texte
+          {/* D1 (G2) — FAQ courte : licence, citation. Le texte
               affiché est la source exacte du nœud `FAQPage` du JSON-LD. */}
           <section>
             <h2 className="mb-2 text-lg font-semibold text-gray-900">
@@ -561,12 +605,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                   </a>
                 }
               />
-              {image.copyrightHolder && (
-                <DetailRow
-                  label="© Copyright"
-                  value={resolveCopyrightHolder(image.copyrightHolder)}
-                />
-              )}
+              {image.copyrightHolder && <DetailRow label="© Copyright" value={creditHolder} />}
               {image.photographerName && (
                 <DetailRow
                   label={isFr ? "Photographe" : "Photographer"}
@@ -673,6 +712,21 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 }
 
 /**
+ * URL « rubrique » du fil d'Ariane : la galerie filtrée `?module=` (réponse 200).
+ * Les anciennes pages /audits, /implementations, /interventions-formations sont
+ * des redirections 308 : on pointe directement vers l'URL finale. Fil JSON-LD et
+ * fil visible utilisent ce même helper.
+ */
+function moduleRubriqueUrl(
+  siteUrl: string,
+  locale: "fr" | "en",
+  segment: string,
+  module: string | null,
+): string {
+  return `${siteUrl}/${locale}/${segment}?module=${module}`;
+}
+
+/**
  * Contexte métier d'une image selon son `module` → bloc informatif + lien interne
  * vers la page service correspondante. Renvoie `null` pour les modules sans page
  * service dédiée (logo, graphique, proposition…) afin d'éviter tout bloc générique
@@ -683,61 +737,39 @@ function getModuleContext(
   locale: "fr" | "en",
 ): { label: string; blurb: string; href: string; cta: string } | null {
   if (!module) return null;
-  const isFr = locale === "fr";
-  const map: Record<
-    string,
-    {
-      href: string;
-      label: { fr: string; en: string };
-      blurb: { fr: string; en: string };
-      cta: { fr: string; en: string };
-    }
-  > = {
+  // FR : textes en mots de dirigeant, contrôlés avec ceux du hub (`../hub-contenu`).
+  if (locale === "fr") return CONTEXTE_MODULE_FR[module as Module] ?? null;
+  const map: Record<string, { href: string; label: string; blurb: string; cta: string }> = {
     audits: {
       href: `/${locale}/audit`,
-      label: { fr: "Audits IA", en: "AI Audits" },
-      blurb: {
-        fr: "Ce visuel illustre la démarche d'audit IA d'Axion-IA : cartographier vos processus, repérer les tâches automatisables et chiffrer le ROI avant tout déploiement.",
-        en: "This visual illustrates Axion-IA's AI audit approach: mapping your processes, spotting automatable tasks and quantifying ROI before any deployment.",
-      },
-      cta: { fr: "Découvrir l'audit IA", en: "Explore AI audit" },
+      label: "AI Audits",
+      blurb:
+        "This visual illustrates Axion-IA's AI audit approach: mapping your processes, spotting automatable tasks and quantifying ROI before any deployment.",
+      cta: "Explore AI audit",
     },
     implementations: {
       href: `/${locale}/implementation`,
-      label: { fr: "Implémentations IA", en: "AI Implementations" },
-      blurb: {
-        fr: "Ce visuel illustre une implémentation IA opérationnelle : des automatisations concrètes greffées sur vos outils, mesurées en heures et en euros gagnés.",
-        en: "This visual illustrates an operational AI implementation: concrete automations grafted onto your tools, measured in hours and euros saved.",
-      },
-      cta: { fr: "Voir les implémentations", en: "See implementations" },
+      label: "AI Implementations",
+      blurb:
+        "This visual illustrates an operational AI implementation: concrete automations grafted onto your tools, measured in hours and euros saved.",
+      cta: "See implementations",
     },
     interventions: {
       href: `/${locale}/interventions`,
-      label: { fr: "Interventions & formations", en: "Interventions & training" },
-      blurb: {
-        fr: "Ce visuel illustre les interventions et formations IA d'Axion-IA : monter vos équipes en compétence sur Claude et l'IA opérationnelle, en présentiel ou à distance.",
-        en: "This visual illustrates Axion-IA's AI interventions and training: upskilling your teams on Claude and operational AI, on-site or remote.",
-      },
-      cta: { fr: "Voir les interventions", en: "See interventions" },
+      label: "Interventions & training",
+      blurb:
+        "This visual illustrates Axion-IA's AI interventions and training: upskilling your teams on Claude and operational AI, on-site or remote.",
+      cta: "See interventions",
     },
     "un-a-un": {
       href: `/${locale}/interventions/individuel`,
-      label: { fr: "Accompagnement un-à-un", en: "One-to-one coaching" },
-      blurb: {
-        fr: "Ce visuel illustre l'accompagnement individuel : un expert Axion-IA à vos côtés pour intégrer l'IA dans votre métier, à votre rythme.",
-        en: "This visual illustrates one-to-one coaching: an Axion-IA expert by your side to embed AI into your work, at your pace.",
-      },
-      cta: { fr: "Accompagnement individuel", en: "One-to-one coaching" },
+      label: "One-to-one coaching",
+      blurb:
+        "This visual illustrates one-to-one coaching: an Axion-IA expert by your side to embed AI into your work, at your pace.",
+      cta: "One-to-one coaching",
     },
   };
-  const entry = map[module];
-  if (!entry) return null;
-  return {
-    label: isFr ? entry.label.fr : entry.label.en,
-    blurb: isFr ? entry.blurb.fr : entry.blurb.en,
-    href: entry.href,
-    cta: isFr ? entry.cta.fr : entry.cta.en,
-  };
+  return map[module] ?? null;
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────────

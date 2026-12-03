@@ -15,7 +15,9 @@ import {
   marquerEncadres,
   marquerEtapes,
   marquerRecap,
+  sectionsDesEtapes,
 } from "@/lib/blog/guide";
+import { ajouterNoeud, howToDesEtapes } from "@/lib/seo/gabarits-articles-jsonld";
 import type { ArticleGabaritProps } from "../types";
 import { MiseEnPageAnalyse } from "./GabaritAnalyse";
 
@@ -42,9 +44,17 @@ export function GabaritGuide(p: ArticleGabaritProps) {
   }
 
   const temps = extraireTempsEstime(p.html);
+  const howTo = howToDesEtapes({
+    pageUrl: p.pageUrl,
+    locale: p.locale,
+    nom: p.view.title,
+    etapes: etapes.etapes.map((e) => ({ ancre: e.anchor, titre: e.titre })),
+    sections: sectionsDesEtapes(p.html),
+  });
   const adapte: ArticleGabaritProps = {
     ...p,
     html,
+    jsonLd: ajouterNoeud(p.jsonLd, howTo),
     tocItems: etapes.etapes.map((e) => ({ anchor: e.anchor, title: e.titre, level: 2 as const })),
   };
 

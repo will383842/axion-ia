@@ -23,6 +23,8 @@
  *     vigilance, « commande signée » (`features/apporteurs-reseau/passage-quotidien.ts`).
  *   · `reseau-facturation` (toutes les heures, minute 10 UTC, 2026-10-06) — seulement
  *     « commissions » et « autofacturation » : l'apporteur est facturé dès que sa commission est due.
+ *     Même passage horaire (#39, PR 4) : demande de Kbis automatique + relance J+7, interrupteur
+ *     `APPORTEURS_KBIS_AUTO` éteint par défaut (`features/apporteurs-reseau/kbis-auto.ts`).
  *
  * Doctrine de log : on ne journalise que ce qui s'est passé. Un passage qui ne
  * trouve rien à faire se tait ; un passage suspendu (lien de réservation absent)
@@ -31,6 +33,7 @@
 
 import { Worker, type Job } from "bullmq";
 
+import { erreurNeutre, nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import type { ApporteurCronJobData, ApporteurCronJobType } from "@/server/queue/types";
 
@@ -149,8 +152,13 @@ async function passerArchivage(job: Job<ApporteurCronJobData>): Promise<void> {
       );
     }
   } catch (err) {
-    console.error("[apporteur-crons] archivage automatique en échec :", err);
-    captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, err);
+    console.error("[apporteur-crons] archivage automatique en échec :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
   }
 }
 
@@ -160,7 +168,7 @@ async function noterReussite(nom: "reseau-quotidien" | "reseau-facturation"): Pr
       await import("@/features/apporteurs-reseau/surveillance-passages");
     await noterPassageReussi(nom);
   } catch (err) {
-    console.error("[apporteur-crons] horodatage du passage en échec :", err);
+    console.error("[apporteur-crons] horodatage du passage en échec :", nomErreurNeutre(err));
   }
 }
 
@@ -177,8 +185,13 @@ async function passerSurveillance(job: Job<ApporteurCronJobData>): Promise<void>
       console.warn(`[apporteur-crons] passage(s) en retard signalé(s) : ${signales.join(", ")}`);
     }
   } catch (err) {
-    console.error("[apporteur-crons] surveillance des passages en échec :", err);
-    captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, err);
+    console.error("[apporteur-crons] surveillance des passages en échec :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
   }
 }
 
@@ -201,6 +214,35 @@ async function passerFacturation(): Promise<void> {
   if (erreurs === 0) await noterReussite("reseau-facturation");
   if (Object.values(faits).some((n) => n > 0) || erreurs > 0) {
     console.warn(`[apporteur-crons] réseau facturation : ${JSON.stringify(r)}`);
+  }
+  await passerKbisAutomatique();
+}
+
+/**
+ * Demande de Kbis automatique et relance J+7 (#39, PR 4), au rythme horaire. Isolée : une panne ici
+ * ne fait jamais échouer la facturation, et la charge d'erreur ne porte ni adresse ni lien.
+ * Interrupteur `APPORTEURS_KBIS_AUTO` (éteint par défaut) lu par le passage lui-même.
+ */
+async function passerKbisAutomatique(): Promise<void> {
+  try {
+    const { passerKbisAuto } = await import("@/features/apporteurs-reseau/kbis-auto");
+    const r = await passerKbisAuto();
+    if (r.suspendu) return;
+    if (r.demandes + r.relances + r.registreRevenu + r.erreurs > 0) {
+      console.warn(`[apporteur-crons] kbis automatique : ${JSON.stringify(r)}`);
+    }
+  } catch (err) {
+    console.error(
+      "[apporteur-crons] kbis automatique en échec :",
+      (err as Error)?.name ?? "Erreur",
+    );
+    // Nom de l'erreur seulement : son message peut citer une adresse ou un lien.
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      undefined,
+      erreurNeutre(err, "kbis-auto"),
+    );
   }
 }
 
@@ -253,8 +295,13 @@ export function startApporteurCronsWorker(): Worker<ApporteurCronJobData> {
   });
 
   workerInstance.on("failed", (job, err) => {
-    console.error(`[apporteur-crons-worker] job ${job?.id} failed:`, err);
-    captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, err);
+    console.error(`[apporteur-crons-worker] job ${job?.id} failed:`, nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
   });
 
   return workerInstance;

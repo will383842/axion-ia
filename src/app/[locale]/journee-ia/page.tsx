@@ -52,6 +52,7 @@ import { buildProductMetadata } from "@/lib/seo";
 
 import { CarteDesGains } from "./_composants/CarteDesGains";
 import {
+  altIllustrationSecteur,
   CONTENU,
   DEBUT_PROMESSE,
   DESCRIPTION_META,
@@ -514,7 +515,7 @@ export default async function JourneeIaPage({ params }: Props) {
                 >
                   <Image
                     src={`/illustrations/secteurs/${e.image}.avif`}
-                    alt=""
+                    alt={altIllustrationSecteur(e.secteur)}
                     width={1600}
                     height={1000}
                     loading="lazy"

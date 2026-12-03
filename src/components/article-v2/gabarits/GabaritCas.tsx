@@ -11,6 +11,7 @@
 import "@/styles/article-v2/cas.css";
 import { useTranslations } from "next-intl";
 import { analyserArticleCas, TYPE_CAS } from "@/server/content-gen/quality/controle-cas";
+import { completerPrincipal } from "@/lib/seo/gabarits-articles-jsonld";
 import type { ArticleGabaritProps } from "../types";
 import { FicheContexte } from "../FicheContexte";
 import { MiseEnPageAnalyse } from "./GabaritAnalyse";
@@ -37,5 +38,14 @@ export function GabaritCas(p: ArticleGabaritProps) {
       {noteCasAffichable(p.html) ? <p className="cas-fiche__note">{t("note")}</p> : null}
     </div>
   );
-  return <MiseEnPageAnalyse p={p} cta="journee" ouvertureExtra={extra} />;
+  // Lieu : la ville affichée dans la fiche « Contexte », sinon rien.
+  const adapte: ArticleGabaritProps = p.villeAncree
+    ? {
+        ...p,
+        jsonLd: completerPrincipal(p.jsonLd, {
+          contentLocation: { "@type": "Place", name: p.villeAncree.nom },
+        }),
+      }
+    : p;
+  return <MiseEnPageAnalyse p={adapte} cta="journee" ouvertureExtra={extra} />;
 }

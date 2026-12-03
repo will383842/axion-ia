@@ -22,6 +22,7 @@ import {
   retirerPropositionAvenant,
   type RetourAvenant,
 } from "./console";
+import { erreurNeutre } from "../nom-erreur-neutre";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -49,7 +50,9 @@ export async function proposerAvenantAction(input: {
     if (r.ok) rafraichir(input.apporteurId.toLowerCase());
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-avenant-proposer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-proposer" },
+    });
     return { ok: false, message: "La proposition n'a pas pu être enregistrée." };
   }
 }
@@ -63,7 +66,9 @@ export async function apercuTousEligiblesAction(): Promise<
   try {
     return { ok: true, eligibles: await lireEligiblesAvenant() };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-avenant-apercu" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-apercu" },
+    });
     return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
   }
 }
@@ -78,7 +83,9 @@ export async function proposerAvenantATousAction(): Promise<
     if (r.ok) rafraichir();
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-avenant-proposer-tous" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-proposer-tous" },
+    });
     return { ok: false, message: "La proposition n'a pas pu être enregistrée." };
   }
 }
@@ -94,7 +101,9 @@ export async function relancerAvenantAction(input: {
     if (r.ok) rafraichir(input.apporteurId.toLowerCase());
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-avenant-relancer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-relancer" },
+    });
     return { ok: false, message: "La relance n'a pas pu être enregistrée." };
   }
 }
@@ -110,7 +119,9 @@ export async function retirerPropositionAvenantAction(input: {
     if (r.ok) rafraichir(input.apporteurId.toLowerCase());
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-avenant-retirer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-retirer" },
+    });
     return { ok: false, message: "La proposition n'a pas pu être retirée." };
   }
 }
@@ -126,7 +137,9 @@ export async function enregistrerAcceptationAvenantAction(input: {
     if (r.ok) rafraichir(input.apporteurId.toLowerCase());
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-avenant-enregistrer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-enregistrer" },
+    });
     return { ok: false, message: "L'acceptation n'a pas pu être enregistrée." };
   }
 }

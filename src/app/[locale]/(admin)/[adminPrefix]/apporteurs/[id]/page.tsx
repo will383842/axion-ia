@@ -11,6 +11,8 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { EnvoiLienDossier, ParrainEtNote } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ChangerRegimeTva } from "@/components/admin/apporteurs/fiche/ChangerRegimeTva";
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
+import { BlocPageEquipe } from "@/components/admin/apporteurs/fiche/BlocPageEquipe";
+import { lirePageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-console";
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
@@ -39,10 +41,15 @@ import {
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { lireSoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
-import { lireSuiviEnvoiContrat } from "@/features/apporteurs-reseau/suivi-envoi-contrat";
+import { preparerDemandePieces } from "@/features/apporteurs-reseau/verification";
+import {
+  lireSuiviDemandePieces,
+  lireSuiviEnvoiContrat,
+} from "@/features/apporteurs-reseau/suivi-envoi-contrat";
 import { siretDe } from "@/features/apporteurs-reseau/siret-apporteur";
 import {
   PiecesVerification,
+  type DemandePiecesAffichee,
   type PieceAffichee,
 } from "@/components/admin/apporteurs/fiche/PiecesVerification";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
@@ -53,7 +60,12 @@ import {
   lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
-import { CLE_REGISTRE_INDISPONIBLE } from "@/features/apporteurs-reseau/signature-regles";
+import {
+  CLE_REGISTRE_INDISPONIBLE,
+  CLE_REGISTRE_RAISON,
+} from "@/features/apporteurs-reseau/signature-regles";
+import { etatPieceKbis } from "@/features/apporteurs-reseau/regles-kbis";
+import { EtatKbis } from "@/components/admin/apporteurs/fiche/EtatKbis";
 import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
 import { VERSION_AVENANT_CIBLE } from "@/features/apporteurs-reseau/avenant/console-texte";
 import { dateEffetAvenant } from "@/features/apporteurs-reseau/regle-attribution";
@@ -189,6 +201,21 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         ? "Contrat terminé : plus rien ne peut être envoyé depuis cette fiche."
         : null;
   const suivi = await lireSuiviEnvoiContrat(d.id);
+  // « Demander les pièces » : dossier signé à vérifier seulement (liste lue côté serveur).
+  const demandePieces: DemandePiecesAffichee | undefined =
+    aVerifier && peutEngager(acces.role, "contresigner")
+      ? await (async () => {
+          const prep = await preparerDemandePieces(d.id).catch(() => null);
+          const dernier = await lireSuiviDemandePieces(d.id).catch(() => null);
+          return {
+            lignes: prep?.ok ? ((prep.envoi.payload.piecesARenvoyer as string[]) ?? []) : [],
+            suivi: dernier ? { etat: dernier.etat, le: jour(dernier.le) } : null,
+            dejaEnvoyee: prep?.ok ? prep.dejaEnvoyeLe !== null : false,
+          };
+        })()
+      : undefined;
+  // Page « Équipe » (lot 39) : une panne de lecture ne casse pas la fiche (le bloc dit « aucune page »).
+  const pageEquipe = await lirePageEquipeDeLApporteur(d.id).catch(() => null);
   // Relevés mensuels (lot 4b', lecture seule) : mêmes rôles que le dossier (montants par apporteur).
   const releves = voitPii ? await lireRelevesDeLApporteur(d.id) : [];
   const MASQUE = "Réservé aux rôles autorisés";
@@ -270,11 +297,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           ) : null}
           {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
             <Ligne
-              libelle="À contrôler"
+              libelle="Kbis"
               valeur={
-                <span className="rounded-[var(--radius-admin-md)] bg-[color:var(--color-admin-warning-soft)] px-[var(--space-admin-2)] font-semibold text-[color:var(--color-admin-warning-fg)]">
-                  Registre indisponible : vérifier le SIREN, l&apos;activité et le NAF à la main
-                </span>
+                <EtatKbis
+                  raison={d.declarations[CLE_REGISTRE_RAISON]}
+                  piece={etatPieceKbis(d.pieces)}
+                />
               }
             />
           ) : null}
@@ -333,6 +361,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               apporteurId={d.id}
               pieces={pieces}
               modifiable={aVerifier || d.statut === "signe"}
+              demande={demandePieces}
             />
           ) : (
             <p className="text-[color:var(--color-admin-fg-muted)]">
@@ -523,6 +552,9 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           peutVoirPdf={peutEngager(acces.role, "facturer")}
           peutRectifier={peutEngager(acces.role, "facturer")}
         />
+      ) : null}
+      {pageEquipe ? (
+        <BlocPageEquipe page={pageEquipe} base={`/fr/${adminPrefix}`} peutOuvrir={voitEmails} />
       ) : null}
       {voitEmails ? (
         <HistoriqueEmails

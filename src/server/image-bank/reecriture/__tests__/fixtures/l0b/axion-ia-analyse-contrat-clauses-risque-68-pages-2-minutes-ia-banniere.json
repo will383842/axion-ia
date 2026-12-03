@@ -1,0 +1,42 @@
+{
+  "title": "Contrats longs : relire avant de signer, plus sereinement",
+  "alt": "Pile de pages d'un contrat, ligne rouge lumineuse vers des encadrés d'alerte, texte écrit à gauche",
+  "caption": "Une image pour parler d'une relecture de contrats plus sereine, où votre équipe garde toujours la décision finale.",
+  "description": "Votre équipe doit relire de longs contrats avant chaque signature, et les dossiers s'empilent ? Sur l'image, une épaisse pile de pages porte le titre « Contrat ». Une fine ligne rouge lumineuse descend vers des extraits du texte. Ces extraits ressortent dans des encadrés rouges, chacun marqué d'un symbole d'alerte. Un bout d'objet noir apparaît en haut à droite. Du texte est aussi écrit sur la gauche de l'image. Prenons l'exemple d'une étude de droit. Tout relire ligne à ligne pèse sur l'équipe et retarde les signatures. Ce que vous cherchez : relire plus sereinement et garder du temps pour ce qui compte. Pour cela, un outil d'IA comme ChatGPT ou Claude peut être réglé pour vos modèles de contrats. Il prépare un premier repérage ; votre équipe relit, décide et garde la main. C'est notre mise en place sur mesure, faite à votre façon de travailler. Parlons-en : écrivez-nous (/fr/contact). Pour commencer : la Journée IA (/fr/journee-ia), dans vos locaux, à partir de vos vrais dossiers. Rien de technique à préparer.",
+  "aiSummary": "Pour relire vos contrats avec moins de pression, un outil d'IA peut préparer un premier repérage que votre équipe vérifie. Axion-IA le met en place chez vous, à votre façon de travailler.",
+  "metaTitle": "Relire vos contrats avant signature, avec moins de pression",
+  "metaDescription": "Une pile de pages de contrat et des encadrés rouges marqués d'une alerte : préparez vos relectures avant signature avec moins de pression pour l'équipe.",
+  "ogTitle": "Contrats longs : une relecture plus sereine",
+  "ogDescription": "Un outil d'IA prépare un premier repérage, votre équipe relit et décide. Une mise en place sur mesure, à votre façon de travailler.",
+  "embedTitle": "Pile de pages de contrat, encadrés rouges marqués d'une alerte",
+  "keywordsPrimary": "relecture de contrat avec IA",
+  "keywordsSecondary": [
+    "relire un contrat avant signature",
+    "mise en place sur mesure",
+    "IA pour étude de droit",
+    "PME et contrats",
+    "relecture de contrats plus sereine"
+  ],
+  "liens": ["/fr/implementation", "/fr/journee-ia", "/fr/contact"],
+  "faq": [
+    {
+      "question": "L'IA remplace-t-elle la relecture par votre équipe ?",
+      "reponse": "Non. L'outil prépare un premier repérage dans le contrat. Votre équipe relit, décide et signe. Le but est de gagner du temps et de la sérénité, jamais de décider à votre place."
+    },
+    {
+      "question": "Comment l'outil s'adapte-t-il à vos contrats ?",
+      "reponse": "On part de vos modèles et de vos habitudes de relecture. L'outil d'IA est réglé pour votre métier et travaille avec les logiciels que vous utilisez déjà. Votre équipe garde la main à chaque étape."
+    },
+    {
+      "question": "Par où commencer ?",
+      "reponse": "Par la Journée IA, dans vos locaux : on part de vos vrais dossiers et on repère vos priorités avec vous. Vos équipes sont formées, avec une attestation par participant. Vous pouvez aussi nous écrire via le formulaire de contact."
+    }
+  ],
+  "angle": {
+    "profil": "PME",
+    "situation": "de longs contrats à relire avant chaque signature",
+    "secteur": "droit",
+    "processus": ["qualite"],
+    "offre": "implementation"
+  }
+}

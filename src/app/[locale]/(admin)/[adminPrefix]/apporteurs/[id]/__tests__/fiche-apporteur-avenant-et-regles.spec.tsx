@@ -170,6 +170,7 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", async () => {
 
 // Suivi d'envoi du bloc « Contrat et documents » : lu au journal des e-mails, hors du sujet.
 vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
+  lireSuiviDemandePieces: async () => null,
   lireSuiviEnvoiContrat: async () => ({ envoiDossier: null, envoiEspace: null, relances: [] }),
 }));
 

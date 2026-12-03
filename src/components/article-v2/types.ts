@@ -12,6 +12,7 @@ import type { SuggestedContent } from "@/components/suggested/SuggestedContent";
 import type { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
 import type { GabaritArticle } from "@/server/content-gen/blog/gabarits";
 import type { BlogArticleView } from "@/server/content-gen/blog/loader";
+import type { BylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 import type { getManonByline } from "@/lib/seo/manon-person";
 
 /** Liste des codes de gabarit : le contrôle « téléphone » (tests/e2e) boucle dessus. */
@@ -54,6 +55,8 @@ export interface ArticleGabaritProps {
   readonly themeEncart: ProprietesCommunes<typeof EncartEnVideo>["theme"] | null;
   /** Nœuds JSON-LD déjà calculés par la page (identiques à ceux de la V1). */
   readonly jsonLd: ReadonlyArray<object>;
+  /** Vrai : la page émet UN SEUL `FAQPage` (corps + questions restantes) ; `ArticleFaq` n'émet pas le sien. */
+  readonly faqJsonLdParLaPage?: boolean;
 }
 
 /** Date d'actualité : ISO pour `<time datetime>`, texte lisible déjà formaté (fr-FR, UTC). */
@@ -73,7 +76,6 @@ export interface ArticleActualiteProps {
   readonly titreComplet: string;
   readonly chapo: string | null;
   readonly categorie: string;
-  readonly auteur: { readonly nom: string; readonly slug: string; readonly href: string } | null;
   readonly publieLe: (DateActualite & { readonly jour: string }) | null;
   readonly misAJourLe: DateActualite | null;
   /** Minutes de lecture estimées sur le corps ; absent si le corps est vide. */
@@ -99,7 +101,7 @@ export interface ArticleActualiteProps {
   readonly citations: ReadonlyArray<{ readonly name: string; readonly url: string }>;
   readonly expertQuote: { name: string; title: string | null; text: string } | null;
   readonly dateMiseAJourIso: string | null;
-  readonly bylineManon: Awaited<ReturnType<typeof getManonByline>>;
+  readonly bylineAuteur: BylineAuteurArticle;
   readonly questionsAssociees: ProprietesCommunes<typeof ArticlePeopleAlsoAsk>["items"];
   readonly suggestions: ProprietesCommunes<typeof SuggestedContent> extends { items: infer I }
     ? I
@@ -151,7 +153,7 @@ export interface ArticleGuidePilierProps {
   readonly citations: ReadonlyArray<{ readonly name: string; readonly url: string }>;
   readonly pageUrl: string;
   readonly filAriane: ReadonlyArray<{ readonly href: string; readonly label: string }>;
-  readonly bylineManon: Awaited<ReturnType<typeof getManonByline>>;
+  readonly bylineAuteur: BylineAuteurArticle;
   readonly questionsAssociees: ProprietesCommunes<typeof ArticlePeopleAlsoAsk>["items"];
   readonly suggestions: ProprietesCommunes<typeof SuggestedContent> extends { items: infer I }
     ? I

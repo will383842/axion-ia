@@ -23,6 +23,26 @@ const GABARIT_LIEN_ESPACE = "apporteur-lien-espace";
 /** L'e-mail « Retenu » porte lui-même le lien du dossier : c'est le chemin principal du réseau. */
 const GABARIT_RETENU = "apporteur-issue-retenu";
 
+/**
+ * Dernière « demande de pièces » (gabarit `apporteur-pieces-a-renvoyer`), lue au journal des
+ * e-mails comme le reste du suivi : partie (en file ou envoyée), ou en échec (on peut réessayer).
+ */
+export async function lireSuiviDemandePieces(
+  apporteurId: string,
+): Promise<{ etat: "envoyee" | "echec"; le: Date } | null> {
+  const l = await prisma.emailLog.findFirst({
+    where: {
+      template: "apporteur-pieces-a-renvoyer",
+      entityType: "ApporteurReseau",
+      entityId: apporteurId,
+    },
+    orderBy: { createdAt: "desc" },
+    select: { status: true, createdAt: true },
+  });
+  if (!l) return null;
+  return { etat: l.status === "failed" ? "echec" : "envoyee", le: l.createdAt };
+}
+
 /** Un envoi retrouvé au journal, tel que la fiche l'affiche. */
 export interface EnvoiTrace {
   /** Date de la ligne du journal. */

@@ -112,6 +112,18 @@ export const WEBP_EFFORT = 4;
 export const AVIF_QUALITY = 55;
 export const AVIF_EFFORT = 6;
 
+/**
+ * Profil « épingle » de l'import (réception des infographies du Studio). Le reste de la banque ne
+ * passe jamais par ici : sans `ImportInput.profil`, rien de ceci ne s'applique.
+ * Un aplat ou du bruit à AVIF effort 6 coûtait des dizaines de secondes ; l'effort 2 suffit pour
+ * une infographie servie en WebP d'abord.
+ */
+export const AVIF_EFFORT_EPINGLE = 2;
+/** Pixels d'entrée maximum d'une épingle : 3000 × 4500. */
+export const PIXELS_MAX_EPINGLE = 3000 * 4500;
+/** Délai de CHAQUE traitement Sharp du chemin épingle (secondes). */
+export const DELAI_SHARP_EPINGLE_S = 60;
+
 /** File size budget LCP (lg WebP). */
 export const LCP_IMAGE_BYTES_MAX = 200_000;
 export const UPLOAD_BYTES_MAX = 50 * 1024 * 1024;
@@ -208,7 +220,7 @@ export const CLAUDE_MAX_TOKENS_ENRICH = 3000;
 
 // ─── Sources autorisées ──────────────────────────────────────────────────────
 
-export const SOURCE_TYPES = ["local", "upload", "ai_generated"] as const;
+export const SOURCE_TYPES = ["local", "upload", "ai_generated", "epingle"] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
 // ─── Aspect / orientation ────────────────────────────────────────────────────

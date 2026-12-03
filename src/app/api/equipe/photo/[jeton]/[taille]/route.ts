@@ -32,6 +32,8 @@ export async function GET(
       erasureRequestedAt: true,
       photoUrl256: true,
       photoUrl1024: true,
+      apporteurReseauId: true,
+      photoValideeAt: true,
     },
   });
   if (!m || !photoAffichable(m)) return NON_TROUVE();

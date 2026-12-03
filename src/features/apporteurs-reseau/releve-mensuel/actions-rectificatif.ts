@@ -11,6 +11,7 @@ import { adminPath } from "@/lib/admin-path";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { etablirRectificatif } from "./rectificatif";
+import { erreurNeutre } from "../nom-erreur-neutre";
 
 export type EtatActionRectificatif =
   { etat: "initial" } | { etat: "ok"; message: string } | { etat: "erreur"; message: string };
@@ -38,7 +39,9 @@ export async function etablirRectificatifAction(
       message: `Rectificatif ${r.numero} préparé. Il n'est pas envoyé : vérifiez son PDF.`,
     };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-releve-rectificatif" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-releve-rectificatif" },
+    });
     return { etat: "erreur", message: "Rectificatif impossible. Réessayez." };
   }
 }

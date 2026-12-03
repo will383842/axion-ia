@@ -18,6 +18,7 @@
 
 import { prisma } from "@/lib/prisma";
 
+import { avecRelanceSerialisation, OPTIONS_SERIALIZABLE } from "./serialisation";
 import { perimetreOccupe, perimetreOccupeParPresentation } from "./occupation";
 import {
   finDeProtectionRendezVous,
@@ -86,7 +87,10 @@ type TxPriseEnCharge = Pick<typeof prisma, "presentationEntreprise" | "declarati
 
 /** Le `db` de `prendreEnCharge` : une base qui ouvre des transactions interactives. */
 type DbComplet = {
-  $transaction: <T>(fn: (tx: TxPriseEnCharge) => Promise<T>) => Promise<T>;
+  $transaction: <T>(
+    fn: (tx: TxPriseEnCharge) => Promise<T>,
+    options?: { isolationLevel?: "Serializable" },
+  ) => Promise<T>;
 };
 
 export type MotifPriseEnChargeRefusee = "occupee" | "fenetre_premier_rang";
@@ -109,26 +113,30 @@ export async function prendreEnCharge(
   db: DbComplet = prisma as unknown as DbComplet,
 ): Promise<ResultatPriseEnCharge> {
   const perimetre = { siren, siret, entreprise: siret === null };
-  // Verrou advisory par SIREN, tenu jusqu'à la fin de la transaction : deux prises en charge
-  // simultanées du même SIREN ne passent plus toutes deux le contrôle d'occupation (course
-  // lecture-puis-écriture). Le second attend le premier, puis voit sa ligne.
-  return db.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
-    if (await perimetreOccupe(tx, perimetre, maintenant)) return { ok: false, motif: "occupee" };
-    if (await premierRangInformeSurLePerimetre(tx, siren, siret, maintenant))
-      return { ok: false, motif: "fenetre_premier_rang" };
-    const l = await tx.priseEnChargeSociete.create({
-      data: {
-        siren,
-        siret,
-        enregistreeAt: maintenant,
-        reserveeJusquAt: finReservation(maintenant),
-        parId,
-        motif,
-      },
-    });
-    return { ok: true, id: l.id };
-  });
+  // Verrou advisory par SIREN : il SÉRIALISE les écrivains (deux prises en charge du même SIREN, ou une
+  // prise en charge et une saisie d'apporteur, passent l'une après l'autre). Il ne suffit pas : une
+  // transaction Serializable fige son instantané à sa première requête, donc avant l'attente du
+  // verrou. La détection du conflit lecture/écriture vient de Serializable, des DEUX côtés (ici et
+  // à la saisie) ; le perdant reçoit P2034 et est rejoué (relance bornée).
+  return avecRelanceSerialisation(() =>
+    db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+      if (await perimetreOccupe(tx, perimetre, maintenant)) return { ok: false, motif: "occupee" };
+      if (await premierRangInformeSurLePerimetre(tx, siren, siret, maintenant))
+        return { ok: false, motif: "fenetre_premier_rang" };
+      const l = await tx.priseEnChargeSociete.create({
+        data: {
+          siren,
+          siret,
+          enregistreeAt: maintenant,
+          reserveeJusquAt: finReservation(maintenant),
+          parId,
+          motif,
+        },
+      });
+      return { ok: true, id: l.id };
+    }, OPTIONS_SERIALIZABLE),
+  );
 }
 
 /**
@@ -233,13 +241,17 @@ export async function noterRendezVousPrisPriseEnCharge(
     return { ok: false, motif: "reservation_terminee" };
   if (!(prisAt.getTime() <= maintenant.getTime()))
     return { ok: false, motif: "pris_dans_le_futur" };
-  if (!(prisAt.getTime() >= l.enregistreeAt.getTime()))
+  // La saisie se compare à la MINUTE : le champ de la console n'a pas de secondes.
+  if (!(prisAt.getTime() >= Math.floor(l.enregistreeAt.getTime() / 60_000) * 60_000))
     return { ok: false, motif: "pris_avant_saisie" };
   if (!(prisAt.getTime() <= l.reserveeJusquAt.getTime()))
     return { ok: false, motif: "pris_apres_reservation" };
+  // Pris dans la minute de saisie mais avant la seconde exacte : on stocke la saisie, jamais avant
+  // elle, sinon `rendezVousRecevable` refuserait ensuite « pris_avant_saisie » à chaque tenue.
+  const priseRetenue = new Date(Math.max(prisAt.getTime(), l.enregistreeAt.getTime()));
   const r = await db.priseEnChargeSociete.updateMany({
     where: { id, protegeeJusquAt: null, echueAt: null, rendezVousAt: null },
-    data: { rendezVousPrisAt: prisAt },
+    data: { rendezVousPrisAt: priseRetenue },
   });
   if (r.count !== 1) return { ok: false, motif: "modifiee_entre_temps" };
   return { ok: true };
@@ -285,7 +297,15 @@ export async function noterRendezVousTenuPriseEnCharge(
   const l = await db.priseEnChargeSociete.findUnique({ where: { id } });
   if (!l) return { ok: false, motif: "introuvable" };
   if (!l.rendezVousPrisAt) return { ok: false, motif: "pas_de_rendez_vous_pris" };
-  return noterRendezVousPriseEnCharge(id, tenuAt, l.rendezVousPrisAt, maintenant, db, true);
+  // « Même minute que la saisie » : le champ de la console n'a pas de secondes, donc un tenu saisi
+  // dans la minute du rendez-vous pris peut tomber quelques secondes AVANT le `prisAt` stocké. On le
+  // ramène alors au plus tard de (tenuAt, prisAt stocké). Une date d'une minute antérieure reste refusée.
+  const minute = (d: Date) => Math.floor(d.getTime() / 60_000);
+  const tenuRetenu =
+    tenuAt.getTime() < l.rendezVousPrisAt.getTime() && minute(tenuAt) === minute(l.rendezVousPrisAt)
+      ? l.rendezVousPrisAt
+      : tenuAt;
+  return noterRendezVousPriseEnCharge(id, tenuRetenu, l.rendezVousPrisAt, maintenant, db, true);
 }
 
 /** Les faits de la Société qui justifient une prolongation (art. 3.4), injectés par l'appelant. */
@@ -368,7 +388,14 @@ export async function passerPrisesEnCharge(
   try {
     aTerme = await delegate.findMany({
       where: { protegeeJusquAt: { lt: maintenant }, termineeAt: null },
-      select: { id: true, siren: true, siret: true, protegeeJusquAt: true, prolongeeAt: true },
+      select: {
+        id: true,
+        siren: true,
+        siret: true,
+        enregistreeAt: true,
+        protegeeJusquAt: true,
+        prolongeeAt: true,
+      },
       take: 2000,
     });
   } catch (err) {
@@ -382,35 +409,47 @@ export async function passerPrisesEnCharge(
       const faits = deja
         ? { devisEnCours: false, dernierEchangeAt: null, financementEnCours: false }
         : await lireFaits(l.siren as string, terme);
-      // Jamais de double occupation : si un apporteur retient désormais le périmètre, la
-      // protection de la Société n'est pas prolongée (elle se termine).
       const siret = (l.siret as string | null | undefined) ?? null;
-      const prise = await perimetreOccupeParPresentation(
-        db as unknown as Parameters<typeof perimetreOccupeParPresentation>[0],
-        { siren: l.siren as string, siret, entreprise: siret === null },
-        maintenant,
+      const siren = l.siren as string;
+      // Jamais de double occupation : si un apporteur retient désormais le périmètre, la protection
+      // de la Société n'est pas prolongée (elle se termine). La lecture de l'occupation et l'écriture
+      // se font sous le MÊME verrou advisory par SIREN que `prendreEnCharge` et la saisie, en
+      // Serializable : une saisie concurrente ne peut plus s'intercaler entre les deux.
+      const issue = await avecRelanceSerialisation(() =>
+        (db as unknown as DbComplet).$transaction(async (tx) => {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+          const prise = await perimetreOccupeParPresentation(
+            tx as unknown as Parameters<typeof perimetreOccupeParPresentation>[0],
+            { siren, siret, entreprise: siret === null },
+            maintenant,
+            // Art. 3.5 : une déclaration postérieure à la prise en charge ne peut pas la déloger.
+            { recuesAvant: l.enregistreeAt as Date },
+          );
+          const motif = prise ? null : motifDeProlongation({ deja, ...faits, terme });
+          if (motif) {
+            const r = await tx.priseEnChargeSociete.updateMany({
+              where: { id: l.id as string, protegeeJusquAt: terme, prolongeeAt: null },
+              data: {
+                protegeeJusquAt: ajouterMois(terme, PROLONGATION_MOIS),
+                prolongeeAt: maintenant,
+              },
+            });
+            return r.count === 1 ? ("prolongee" as const) : ("rien" as const);
+          }
+          // Aucune prolongation (fait absent, ou déjà prolongée une fois) : la protection est
+          // terminée. On la marque pour ne JAMAIS la réévaluer — un fait qui survient plus tard ne
+          // doit pas la prolonger en retard (art. 3.4 : la prolongation se décide au terme, une fois).
+          const r = await tx.priseEnChargeSociete.updateMany({
+            where: { id: l.id as string, protegeeJusquAt: terme, termineeAt: null },
+            data: { termineeAt: maintenant },
+          });
+          return r.count === 1 ? ("terminee" as const) : ("rien" as const);
+        }, OPTIONS_SERIALIZABLE),
       );
-      const motif = prise ? null : motifDeProlongation({ deja, ...faits, terme });
-      if (motif) {
-        const r = await delegate.updateMany({
-          where: { id: l.id as string, protegeeJusquAt: terme, prolongeeAt: null },
-          data: {
-            protegeeJusquAt: ajouterMois(terme, PROLONGATION_MOIS),
-            prolongeeAt: maintenant,
-          },
-        });
-        if (r.count === 1)
-          bilan.prisesEnChargeProlongees = (bilan.prisesEnChargeProlongees ?? 0) + 1;
-      } else {
-        // Aucune prolongation (fait absent, ou déjà prolongée une fois) : la protection est
-        // terminée. On la marque pour ne JAMAIS la réévaluer — un fait qui survient plus tard ne
-        // doit pas la prolonger en retard (art. 3.4 : la prolongation se décide au terme, une fois).
-        const r = await delegate.updateMany({
-          where: { id: l.id as string, protegeeJusquAt: terme, termineeAt: null },
-          data: { termineeAt: maintenant },
-        });
-        if (r.count === 1) bilan.prisesEnChargeTerminees = (bilan.prisesEnChargeTerminees ?? 0) + 1;
-      }
+      if (issue === "prolongee")
+        bilan.prisesEnChargeProlongees = (bilan.prisesEnChargeProlongees ?? 0) + 1;
+      else if (issue === "terminee")
+        bilan.prisesEnChargeTerminees = (bilan.prisesEnChargeTerminees ?? 0) + 1;
     } catch (err) {
       bilan.erreurs += 1;
       signalerErreurReseau("prise en charge : prolongation", err);

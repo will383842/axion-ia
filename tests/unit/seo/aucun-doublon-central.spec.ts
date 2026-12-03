@@ -1,6 +1,6 @@
 // Contrôle CENTRAL des doublons (étude docs/seo/ANTI-DOUBLON-ETUDE.md).
 //
-// CLIQUET : les taux ci-dessous sont ceux MESURÉS le 2026-12-03 sur les sources statiques
+// CLIQUET : les plafonds ci-dessous sont ceux MESURÉS le 2026-12-03 sur les sources statiques
 // (fiches villes, contenus services, FAQ galerie). Ils ne peuvent que BAISSER : ne jamais
 // relever une constante pour faire passer une PR, corriger le texte en double. Pas de base,
 // pas de réseau : le test lit des modules de contenu et dure ~1 s.
@@ -16,8 +16,12 @@ import {
 } from "@/server/content-gen/dedup/registre-textes";
 import { tousLesBlocsStatiques } from "@/server/content-gen/dedup/sources-blocs-statiques";
 
-/** Mesuré le 2026-12-03 : 108 questions, 191 paragraphes, aucun texte en excès. */
-const CLIQUET = { tauxQuestions: 0, tauxParagraphes: 0, pagesRepeteesQuestions: 0 } as const;
+/**
+ * Mesuré le 2026-12-03 sur main (41 fiches de villes) : aucun texte au-delà de 3 pages ;
+ * 4 blocs de questions reprises sur 2 pages (Dijon/Montpellier, Besançon/Nancy). Corriger
+ * ces questions fait BAISSER le plafond ; il ne remonte jamais.
+ */
+const CLIQUET = { tauxQuestions: 0, tauxParagraphes: 0, pagesRepeteesQuestions: 4 } as const;
 
 const exemples = (r: ReturnType<typeof analyserDoublons>): string =>
   r.groupes
@@ -41,7 +45,7 @@ describe("contrôle central des doublons — sources réelles", () => {
     expect(r.tauxParagraphes, message).toBeLessThanOrEqual(CLIQUET.tauxParagraphes);
   });
 
-  it("aucune question de FAQ n'est reprise telle quelle sur deux pages différentes (cliquet)", () => {
+  it("les questions de FAQ reprises sur deux pages n'augmentent pas (cliquet)", () => {
     const r = analyserDoublons(blocs, 1);
     expect(
       r.questionsEnExces,

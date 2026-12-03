@@ -21,6 +21,8 @@ import { prisma } from "@/lib/prisma";
 import {
   apercuDecision,
   appliquerDecision,
+  apercuDemandePieces,
+  envoyerDemandePieces,
   etatDuDossier,
   envoyerLien,
   jugerPiece,
@@ -35,6 +37,7 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import { refusRattachement, type IdentiteParrainage } from "./parrainage";
 import { chiffresTelephone } from "./telephone";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 export type Retour = { ok: true; message: string } | { ok: false; message: string };
 export type RetourApercu =
@@ -44,6 +47,8 @@ export type RetourApercu =
       dejaEnvoyeLe?: string | null;
       /** Contresignature : le nom ne correspond pas au registre, case à cocher exigée (10/10). */
       alerteNom?: string;
+      /** Contresignature : registre muet et Kbis conforme, case « vérifié sur le Kbis » exigée. */
+      kbisACocher?: string;
     }
   | { ok: false; message: string };
 
@@ -88,14 +93,79 @@ export async function jugerPieceAction(input: {
     try {
       await libererSiPiecesValides(input.apporteurId);
     } catch (err) {
-      Sentry.captureException(err, { tags: { action: "apporteurs-piece", step: "liberation" } });
+      Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+        tags: { action: "apporteurs-piece", step: "liberation" },
+      });
     }
   }
   rafraichir(input.apporteurId);
   return {
     ok: true,
-    message: input.verdict === "conforme" ? "Pièce conforme." : "Pièce à retransmettre.",
+    message:
+      input.verdict === "conforme"
+        ? "Pièce conforme."
+        : "Pièce à retransmettre. Rien n'est encore parti : envoyez la demande ci-dessous.",
   };
+}
+
+/** Aperçu de l'e-mail UNIQUE « pièces à renvoyer » (pièces à retransmettre + Kbis éventuel). */
+export async function apercuDemandePiecesAction(input: {
+  apporteurId: string;
+  /** Mot personnel de la console (facultatif). */
+  note?: string | null;
+  /** Texte principal réécrit (facultatif). Jamais journalisé. */
+  texte?: string | null;
+}): Promise<RetourApercu> {
+  const refus = await exigerAdmin();
+  if (refus) return { ok: false, message: refus };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  const texte = validerTexteLibre(input.texte);
+  if (!texte.ok) return texte;
+  try {
+    return await apercuDemandePieces(
+      input.apporteurId,
+      (input.note ?? "").slice(0, 2000),
+      texte.texte,
+    );
+  } catch (err) {
+    // Ni message ni pile : une erreur de lecture peut citer une personne ou un jeton.
+    Sentry.captureMessage("apporteurs-pieces: " + (err instanceof Error ? err.name : "Error"), {
+      tags: { action: "apporteurs-pieces", step: "apercu" },
+    });
+    return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
+  }
+}
+
+/** Envoi au clic « Envoyer », après l'aperçu. Jamais d'envoi sans cette action. */
+export async function envoyerDemandePiecesAction(input: {
+  apporteurId: string;
+  confirmerRenvoi?: boolean;
+  /** Mot personnel de la console (facultatif), le même que dans l'aperçu. */
+  note?: string | null;
+  /** Texte principal réécrit : exactement celui de l'aperçu. */
+  texte?: string | null;
+}): Promise<Retour> {
+  const refus = await exigerAdmin();
+  if (refus) return { ok: false, message: refus };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  const texte = validerTexteLibre(input.texte);
+  if (!texte.ok) return texte;
+  try {
+    const r = await envoyerDemandePieces(
+      input.apporteurId,
+      input.confirmerRenvoi === true,
+      (input.note ?? "").slice(0, 2000),
+      texte.texte,
+    );
+    rafraichir(input.apporteurId);
+    return r;
+  } catch (err) {
+    // Ni message ni pile : une erreur de lecture peut citer une personne ou un jeton.
+    Sentry.captureMessage("apporteurs-pieces: " + (err instanceof Error ? err.name : "Error"), {
+      tags: { action: "apporteurs-pieces", step: "envoi" },
+    });
+    return { ok: false, message: "La demande n'a pas pu être envoyée." };
+  }
 }
 
 export async function apercuDecisionAction(input: {
@@ -119,7 +189,9 @@ export async function apercuDecisionAction(input: {
       texte.texte,
     );
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-decision", step: "apercu" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-decision", step: "apercu" },
+    });
     return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
   }
 }
@@ -132,6 +204,8 @@ export async function appliquerDecisionAction(input: {
   texte?: string | null;
   /** Case « J'ai vérifié : cette personne a bien le droit d'engager cette entreprise » (10/10). */
   nomVerifie?: boolean;
+  /** Case « J'ai vérifié sur le Kbis… » (registre muet) ; revérifiée côté serveur (lot 39). */
+  kbisVerifie?: boolean;
 }): Promise<Retour> {
   const refus = await exigerAdmin();
   if (refus) return { ok: false, message: refus };
@@ -146,12 +220,18 @@ export async function appliquerDecisionAction(input: {
       input.decision,
       (input.note ?? "").slice(0, 2000),
       texte.texte,
-      { nomVerifie: input.nomVerifie === true, acteurId: session?.user?.id ?? null },
+      {
+        nomVerifie: input.nomVerifie === true,
+        kbisVerifie: input.kbisVerifie === true,
+        acteurId: session?.user?.id ?? null,
+      },
     );
     rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-decision", step: "appliquer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-decision", step: "appliquer" },
+    });
     return { ok: false, message: "La décision n'a pas pu être enregistrée." };
   }
 }
@@ -204,7 +284,7 @@ export async function renvoyerContratSigneAction(input: { apporteurId: string })
     rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-decision", step: "renvoi-contrat" },
     });
     return { ok: false, message: "Le renvoi n'a pas pu être préparé." };
@@ -239,7 +319,9 @@ export async function lienArchiveAction(input: { apporteurId: string }): Promise
     if (!url) return { ok: false, message: "Impossible de fabriquer le lien (secret absent)." };
     return { ok: true, message: url };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-decision", step: "lien-archive" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-decision", step: "lien-archive" },
+    });
     return { ok: false, message: "Le lien n'a pas pu être préparé." };
   }
 }
@@ -257,7 +339,7 @@ export async function revoquerEtRenvoyerLienAction(input: {
     rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-decision", step: "revoquer-lien" },
     });
     return { ok: false, message: "Le lien n'a pas pu être révoqué." };

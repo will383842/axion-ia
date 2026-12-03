@@ -9,6 +9,7 @@
  * relevé. Sans relevé : mise en page Analyse, sans bandeau (pas de date). Aucun prix.
  * Composant serveur, zéro JavaScript ; la lecture du relevé est faite côté serveur.
  */
+import { slugAuteurArticle } from "@/lib/blog/auteur-article";
 import "@/styles/article-v2/chiffres.css";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
@@ -18,6 +19,7 @@ import { chargerReleve, type Releve } from "@/server/content-gen/blog/charger-re
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { ancrageFaq, relierGraphe, baserSurObservatoire } from "@/lib/seo/gabarits-articles-jsonld";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ArticleTOC } from "@/components/seo/ArticleTOC";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
@@ -204,7 +206,9 @@ export function MiseEnPageChiffres({ p, releve }: MiseEnPageChiffresProps) {
         <CtaMilieu gabarit={p.gabarit} principal="journee" />
         <ArticleExpertQuote quote={view.expertQuote} locale={loc} />
         <ArticleFaq
+          ancrage={ancrageFaq(p.jsonLd, p.pageUrl)}
           items={view.faqItems}
+          sansJsonLd={p.faqJsonLdParLaPage === true}
           locale={loc}
           dateModified={view.updatedAt ?? view.publishedAt}
           variante="v2"
@@ -224,7 +228,7 @@ export function MiseEnPageChiffres({ p, releve }: MiseEnPageChiffresProps) {
           />
           <AuthorByline
             authorName={view.author}
-            authorSlug={view.author.toLowerCase()}
+            authorSlug={slugAuteurArticle(view.author)}
             {...(p.bylineManon
               ? { authorAvatarUrl: p.bylineManon.avatarUrl, authorBio: p.bylineManon.bio }
               : {})}
@@ -256,6 +260,7 @@ export function MiseEnPageChiffres({ p, releve }: MiseEnPageChiffresProps) {
           title={tv2("relatedTitle")}
           tone="sand"
           emitJsonLd
+          jsonLdId={`${p.pageUrl}#a-lire-aussi`}
         />
         <ArticlePrevNext
           prev={p.precedentSuivant.prev}
@@ -266,7 +271,13 @@ export function MiseEnPageChiffres({ p, releve }: MiseEnPageChiffresProps) {
         <CtaFin gabarit={p.gabarit} />
       </div>
 
-      {p.jsonLd.map((noeud, i) => (
+      {relierGraphe(baserSurObservatoire(p.jsonLd, p.pageUrl, loc), {
+        pageUrl: p.pageUrl,
+        locale: loc,
+        nom: view.title,
+        filAriane: p.filAriane,
+        photoAffichee: view.featuredImage,
+      }).map((noeud, i) => (
         <JsonLd key={i} data={noeud as never} />
       ))}
     </div>

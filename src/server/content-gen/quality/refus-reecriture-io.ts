@@ -54,11 +54,17 @@ export async function consignerRefusReecriture(r: RefusAConsigner): Promise<void
   });
 }
 
-/** Articles à ne plus retenter : toute ligne, quel que soit son statut. */
-export async function articlesAvecRefus(source: SourceRefus): Promise<ReadonlySet<string>> {
+/**
+ * Articles à ne plus retenter : toute ligne, quel que soit son statut.
+ * `depuis` : seules les lignes créées à partir de cette date comptent.
+ */
+export async function articlesAvecRefus(
+  source: SourceRefus,
+  depuis?: Date,
+): Promise<ReadonlySet<string>> {
   try {
     const lignes = await prisma.refusReecriture.findMany({
-      where: { source },
+      where: { source, ...(depuis ? { creeAt: { gte: depuis } } : {}) },
       select: { articleId: true },
     });
     return new Set(lignes.map((l) => l.articleId));

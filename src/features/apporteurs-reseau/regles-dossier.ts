@@ -86,7 +86,7 @@ export const LIBELLE_PIECE: Readonly<Record<TypePiece, string>> = {
 };
 
 export const AIDE_PIECE: Readonly<Record<TypePiece, string>> = {
-  identite: "Carte d'identité ou passeport. Supprimée dès qu'elle est vérifiée.",
+  identite: "Carte d'identité ou passeport. Gardée pendant la durée du contrat, puis 5 ans.",
   rib: "À votre nom ou à celui de votre société.",
   rc_pro: "Facultatif : seulement si vous en avez une.",
   vigilance: "Gratuite, à télécharger dans votre espace URSSAF. Moins de 6 mois.",

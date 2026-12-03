@@ -180,6 +180,29 @@ describe("prise-en-charge-societe — prolongation unique", () => {
     expect(etat.prises[0]!.termineeAt).toEqual(D("2026-12-31T10:00:00Z"));
   });
 
+  it("art. 3.5 : seules les déclarations REÇUES AVANT la prise en charge peuvent empêcher sa prolongation", async () => {
+    const enregistreeAt = D("2026-11-01T10:00:00Z");
+    const { db } = creerFauxPrisesEnCharge({
+      prises: [
+        prise({
+          id: "a",
+          enregistreeAt,
+          protegeeJusquAt: D("2026-12-30T22:59:59.999Z"),
+          prolongeeAt: null,
+        }),
+      ],
+    });
+    vi.mocked(perimetreOccupeParPresentation).mockClear();
+    await passerPrisesEnCharge(D("2026-12-31T10:00:00Z"), bilan(), db, async () => ({
+      devisEnCours: true,
+      dernierEchangeAt: null,
+      financementEnCours: false,
+    }));
+    expect(vi.mocked(perimetreOccupeParPresentation).mock.calls[0]![3]).toEqual({
+      recuesAvant: enregistreeAt,
+    });
+  });
+
   it("une protection non prolongée est marquée terminée, jamais réévaluée", async () => {
     const { etat, db } = creerFauxPrisesEnCharge({
       prises: [

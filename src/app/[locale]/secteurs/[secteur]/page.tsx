@@ -1,3 +1,5 @@
+import { dateRoute } from "@/lib/seo/fraicheur";
+import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -169,7 +171,9 @@ export default async function SecteurPilier({ params }: Props) {
     items: activities.map((a, idx) => ({
       position: idx + 1,
       name: `${a.svc.labelFr} · ${sector.labelFr}`,
-      url: `${SITE_URL}/${loc}/secteurs/${sector.slug}/${a.svc.slug}`,
+      // Les croisées /secteurs/<secteur>/<prestation> sont en 301 vers ce pilier (2026-12-02) :
+      // l'ItemList pointe la page de la prestation.
+      url: `${SITE_URL}/${loc}${a.svc.pageHref}`,
       description: a.pain!.benefitMeasured,
     })),
   });
@@ -213,8 +217,9 @@ export default async function SecteurPilier({ params }: Props) {
 
   return (
     <>
-      <Container className="border-border border-b py-3">
+      <Container className="border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
+        <DateMiseAJour iso={dateRoute(`/secteurs/${sector.slug}`)} locale={locale} />
       </Container>
 
       {/* HÉRO illustré — emblème sectoriel à droite du h1 */}
@@ -325,15 +330,6 @@ export default async function SecteurPilier({ params }: Props) {
                   <p className="text-fg text-sm font-medium">{pain!.benefitMeasured}</p>
                 </div>
                 <div className="flex flex-wrap gap-3 pt-1">
-                  <Link
-                    href={`/${loc}/secteurs/${sector.slug}/${svc.slug}`}
-                    className={cn(
-                      "text-sm font-semibold underline-offset-4 hover:underline",
-                      a.text,
-                    )}
-                  >
-                    {isFr ? "Voir le cas d'usage →" : "See the use case →"}
-                  </Link>
                   <Link
                     href={`/${loc}${svc.pageHref}`}
                     className="text-fg-soft text-sm underline-offset-4 hover:underline"

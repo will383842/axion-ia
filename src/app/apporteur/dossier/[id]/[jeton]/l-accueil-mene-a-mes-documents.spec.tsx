@@ -19,6 +19,9 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
+  pageEquipeDemandable: async () => false,
+}));
 vi.mock("@/features/apporteurs-reseau/resiliation", () => ({
   lireResiliationEnCours: async () => null,
 }));

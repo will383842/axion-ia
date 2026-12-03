@@ -19,6 +19,12 @@
  */
 
 import "server-only";
+import {
+  avecRelanceSerialisation,
+  ConflitSerialisationError,
+  MESSAGE_CONFLIT_SERIALISATION,
+  OPTIONS_SERIALIZABLE,
+} from "./serialisation";
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
@@ -60,6 +66,7 @@ import { annoncerAttribution } from "./attribution-annonce";
 import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
 import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-suivant";
 import { ordreDeFile } from "./file-attente-regles";
+import { MESSAGE_SOCIETE_PREMIERE } from "./validation-rendez-vous";
 import { lireAutresOccupants, priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 
 // ── Signalements avant de répondre ───────────────────────────────────────
@@ -298,7 +305,14 @@ export async function creerPresentation(
   maintenant: Date = new Date(),
   options: { refuserSiFerme?: boolean } = {},
 ): Promise<
-  | { ok: true; id: string; ville: string | null; etatRegistre: EtatRegistre }
+  | {
+      ok: true;
+      id: string;
+      ville: string | null;
+      etatRegistre: EtatRegistre;
+      /** Entreprise déjà prise en charge par la Société : la déclaration est en file, ou la file est pleine. */
+      attente?: "en_attente" | "file_complete";
+    }
   | { ok: false; message: string; etatRegistre?: EtatRegistre }
 > {
   const siret = s.siret.replace(/\s+/g, "");
@@ -375,16 +389,6 @@ export async function creerPresentation(
       message:
         "Cet établissement est fermé au registre public : vérifiez le SIRET de l'établissement actuel",
     };
-  // G (art. 3.5) : la Société ne laisse jamais un apporteur saisir une entreprise qu'elle a prise
-  // en charge. Le formulaire de l'apporteur (`declarerEntreprise`) traduit ce refus en message
-  // neutre ; la console, elle, peut nommer l'occupant.
-  if (await priseEnChargeSocieteOccupe({ siren, siret, entreprise: entiere }, maintenant)) {
-    return {
-      ok: false,
-      message:
-        "Cette entreprise est déjà prise en charge par la Société : elle n'est pas disponible.",
-    };
-  }
   let denomination = s.denomination.trim();
   if (!denomination) denomination = nomRegistre;
   if (!denomination)
@@ -399,54 +403,69 @@ export async function creerPresentation(
     avenant,
     recueAt,
   );
-  const cree = await prisma.$transaction(async (tx) => {
-    // Même verrou advisory par SIREN que `prendreEnCharge` : une prise en charge de la Société et
-    // une saisie d'apporteur sur le même SIREN passent l'une après l'autre, jamais ensemble. Le
-    // contrôle d'occupation est refait APRÈS le verrou (celui d'au-dessus a pu être dépassé).
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
-    if (
-      await priseEnChargeSocieteOccupe(
+  const cree = await avecRelanceSerialisation(() =>
+    prisma.$transaction(async (tx) => {
+      // Même verrou advisory par SIREN que `prendreEnCharge` : il sérialise les écrivains (une prise en
+      // charge de la Société et une saisie d'apporteur sur le même SIREN passent l'une après l'autre).
+      // La détection du conflit lecture/écriture vient de Serializable des deux côtés (l'instantané est
+      // pris à la première requête, avant l'attente du verrou) ; P2034 est rejoué. Art. 3.5 : une prise
+      // en charge de la Société ne refuse plus la saisie, la file d'attente la prend.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+      // Art. 3.5 : une entreprise prise en charge par la Société, À LA DATE DE RÉCEPTION, met
+      // l'apporteur en file d'attente. La déclaration naît écartée (`deja_connue`) et en file : elle
+      // ne réserve rien, ne peut être payée par aucun chemin (commissions, confirmation tacite,
+      // « Bien reçu »), et aucun e-mail ne révèle l'occupant. Contrôle refait APRÈS le verrou.
+      const priseEnCharge = await priseEnChargeSocieteOccupe(
         { siren, siret, entreprise: entiere },
-        maintenant,
-        tx as unknown as DbSociete,
-      )
-    )
-      return null;
-    const c = await tx.presentationEntreprise.create({
-      data: {
-        apporteurId: s.apporteurId,
-        siren,
-        denomination: denomination.slice(0, 250),
-        personneNom: encryptPii(s.personneNom.trim()),
-        personneFonction: s.personneFonction?.trim().slice(0, 150) || null,
-        personneEmail: encryptPii(s.personneEmail.trim()),
-        // Empreinte de recherche : export et effacement RGPD de la personne présentée.
-        personneEmailHash: hashEmailForLookup(s.personneEmail.trim()) || null,
-        personneTelephone: s.personneTelephone?.trim()
-          ? encryptPii(s.personneTelephone.trim())
-          : null,
-        besoin: s.besoin?.trim() || null,
-        dateEchange,
         recueAt,
-      },
-      select: { id: true },
-    });
-    await enregistrerEtablissement(c.id, siret, entiere, tx);
-    // Réservation de 60 jours à compter de la saisie. L'écriture ne rattrape RIEN (pas même la
-    // table absente) : la transaction s'annule et la création échoue, jamais de repli silencieux
-    // vers l'ancienne règle.
-    if (regle === "rendez_vous") await enregistrerReservation(c.id, finReservation(recueAt), tx);
-    return c;
+        tx as unknown as DbSociete,
+      );
+      const c = await tx.presentationEntreprise.create({
+        data: {
+          apporteurId: s.apporteurId,
+          siren,
+          ...(priseEnCharge ? { statut: "deja_connue" as const } : {}),
+          denomination: denomination.slice(0, 250),
+          personneNom: encryptPii(s.personneNom.trim()),
+          personneFonction: s.personneFonction?.trim().slice(0, 150) || null,
+          personneEmail: encryptPii(s.personneEmail.trim()),
+          // Empreinte de recherche : export et effacement RGPD de la personne présentée.
+          personneEmailHash: hashEmailForLookup(s.personneEmail.trim()) || null,
+          personneTelephone: s.personneTelephone?.trim()
+            ? encryptPii(s.personneTelephone.trim())
+            : null,
+          besoin: s.besoin?.trim() || null,
+          dateEchange,
+          recueAt,
+        },
+        select: { id: true },
+      });
+      await enregistrerEtablissement(c.id, siret, entiere, tx);
+      if (priseEnCharge) {
+        // « file_complete » (deux déclarations déjà en file) : la déclaration reste écartée, SANS ligne
+        // de file ; l'appelant le sait et ne dit pas « conservée ».
+        return { ...c, attente: await mettreEnAttente(tx, c.id, recueAt) };
+      }
+      // Réservation de 60 jours à compter de la saisie. L'écriture ne rattrape RIEN (pas même la
+      // table absente) : la transaction s'annule et la création échoue, jamais de repli silencieux
+      // vers l'ancienne règle.
+      if (regle === "rendez_vous") await enregistrerReservation(c.id, finReservation(recueAt), tx);
+      return c;
+    }, OPTIONS_SERIALIZABLE),
+  ).catch((e: unknown) => {
+    if (e instanceof ConflitSerialisationError) return "conflit" as const;
+    throw e;
   });
-  if (!cree)
-    return {
-      ok: false,
-      message:
-        "Cette entreprise est déjà prise en charge par la Société : elle n'est pas disponible.",
-    };
+  if (cree === "conflit") return { ok: false, message: MESSAGE_CONFLIT_SERIALISATION };
   // Ne lève jamais : la présentation est déjà écrite.
   await enregistrerConstat(cree.id, constat, maintenant);
-  return { ok: true, id: cree.id, ville: constat.ville, etatRegistre: constat.etat };
+  return {
+    ok: true,
+    id: cree.id,
+    ville: constat.ville,
+    etatRegistre: constat.etat,
+    ...("attente" in cree && cree.attente ? { attente: cree.attente } : {}),
+  };
 }
 
 // ── Lecture pour la console ──────────────────────────────────────────────
@@ -719,13 +738,26 @@ async function refusBienRecu(
   // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe le périmètre ; « Bien reçu »
   // laisserait l'apporteur et la Société sur la même entreprise.
   const perimetre = (await lireEtablissements([presentationId])).get(presentationId)!;
+  // Le verrou advisory par SIREN est pris par l'appelant, en toute première requête de la
+  // transaction (`appliquerReponse`) : pris ici, après une lecture, il serait posé sur un snapshot figé.
   if (
     await priseEnChargeSocieteOccupe(
       { siren: p.siren, siret: perimetre.siret, entreprise: perimetre.entreprise },
       maintenant,
+      db as unknown as DbSociete,
     )
   )
     return MESSAGE_PRISE_EN_CHARGE_SOCIETE;
+  // Défense en profondeur : la Société tenait-elle l'entreprise À LA RÉCEPTION de la déclaration ?
+  // (créée avant ce correctif, ou par un chemin qui ne passe pas par `creerPresentation`).
+  if (
+    await priseEnChargeSocieteOccupe(
+      { siren: p.siren, siret: perimetre.siret, entreprise: perimetre.entreprise },
+      p.recueAt,
+      db as unknown as DbSociete,
+    )
+  )
+    return MESSAGE_SOCIETE_PREMIERE;
   // Contrat 2.8 (art. 3.2 / 3.5) : une présentation `terminee` encore dans ses 30 jours de repos
   // occupe toujours l'entreprise (même garde que la saisie : `presentationOccupe`).
   const terminees = autres.filter((a) => a.statut === "terminee");
@@ -884,9 +916,14 @@ export function construireEnvoisReponse(
   ];
 }
 
-async function chargerDonneesEnvoi(
-  id: string,
-): Promise<(DonneesEnvoi & { statut: StatutPresentation; contactEnvoyeAt: Date | null }) | null> {
+async function chargerDonneesEnvoi(id: string): Promise<
+  | (DonneesEnvoi & {
+      statut: StatutPresentation;
+      contactEnvoyeAt: Date | null;
+      siren: string;
+    })
+  | null
+> {
   const p = await prisma.presentationEntreprise.findUnique({
     where: { id },
     include: {
@@ -906,6 +943,7 @@ async function chargerDonneesEnvoi(
   return {
     statut: p.statut,
     contactEnvoyeAt: p.contactEnvoyeAt,
+    siren: p.siren,
     presentation: {
       id: p.id,
       denomination: p.denomination,
@@ -985,6 +1023,12 @@ export async function appliquerReponse(
             if (p.count === 1) attente = await mettreEnAttente(tx, id, maintenant);
             return { prise: p } as const;
           }
+          // Même verrou advisory par SIREN que `prendreEnCharge` et la saisie : il SÉRIALISE les
+          // écrivains, rien de plus. En Serializable l'instantané est pris à la première requête,
+          // avant l'attente du verrou : la détection du conflit lecture/écriture avec une prise en
+          // charge créée pendant l'attente vient de Serializable des DEUX côtés (`prendreEnCharge`
+          // et la saisie le sont aussi) ; le perdant reçoit P2034 (message de réessai ci-dessous).
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${d.siren}`}))`;
           const refus = await refusBienRecu(tx, id, maintenant);
           if (refus) return { refus } as const;
           return { prise: await prendre(tx) } as const;

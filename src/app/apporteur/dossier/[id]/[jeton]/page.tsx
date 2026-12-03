@@ -32,8 +32,11 @@ import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import {
   etatDeLaPage,
+  registreIndisponibleMarque,
   libelleMotif,
   manquesDuDossier,
+  piecesDemandees,
+  piecesDeposables,
   valeursDuContrat,
 } from "@/features/apporteurs-reseau/signature";
 import {
@@ -52,6 +55,8 @@ import {
   lireEncartPourEspace,
 } from "./challenge/EncartChallenge";
 import { ContratLisible } from "./ContratLisible";
+import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { TEXTES_PAGE } from "./ma-page/textes";
 import { Coquille, EcranEtat } from "./Coquille";
 import { DepotPiece } from "./DepotPiece";
 import { DossierEnLigne, type DossierPublic } from "./DossierEnLigne";
@@ -188,6 +193,13 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const titre = TEXTES.bonjour(dossier.prenom);
 
   if (etat === "a_verifier") {
+    // Pièces à déposer : celles demandées par la console ET, registre muet, le Kbis (même calcul
+    // serveur que le dépôt) : un dépôt par type.
+    const demandees = piecesDeposables("a_verifier", {
+      kbisExige: registreIndisponibleMarque(dossier.declarations),
+      demandees: piecesDemandees(dossier),
+    });
+    const seulKbis = demandees.length === 1 && demandees[0] === "immatriculation";
     return (
       <Coquille titre={titre}>
         <EcranEtat
@@ -195,6 +207,39 @@ export default async function DossierApporteurPage({ params }: PageProps) {
           titre={TEXTES.recuTitre}
           ligne={TEXTES.recuLigne}
         />
+        {demandees.length > 0 ? (
+          <section
+            aria-label={seulKbis ? TEXTES.kbisTitre : TEXTES.piecesDemandeesTitre}
+            className="mt-5"
+          >
+            <h2 className="font-serif text-[22px] font-medium">
+              {seulKbis ? TEXTES.kbisTitre : TEXTES.piecesDemandeesTitre}
+            </h2>
+            <p className="text-fg-soft mt-1 mb-3 text-[16px]">
+              {seulKbis ? TEXTES.kbisLigne : TEXTES.piecesDemandeesLigne}
+            </p>
+            <ul className="grid gap-3">
+              {demandees.map((t) => {
+                const p = dossier.pieces.find((x) => x.type === t) ?? null;
+                return (
+                  <DepotPiece
+                    key={t}
+                    id={dossier.id}
+                    jeton={jeton}
+                    type={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    aide={t === "immatriculation" ? TEXTES.kbisAide : AIDE_PIECE[t]}
+                    piece={
+                      p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null
+                    }
+                    motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
+                    avecDate={false}
+                  />
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
       </Coquille>
     );
   }
@@ -215,6 +260,7 @@ export default async function DossierApporteurPage({ params }: PageProps) {
       espaceCommissions,
       stats,
       prochainRdv,
+      pagePossible,
     ] = await Promise.all([
       // Les attestations ne sont « demandées » qu'à l'approche du seuil : avant, pas de dépôt proposé.
       vigilanceDemandeeA(dossier.id),
@@ -230,6 +276,8 @@ export default async function DossierApporteurPage({ params }: PageProps) {
         : Promise.resolve(null),
       commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
       lireProchainRendezVous(dossier.id, maintenant),
+      // « Ma page sur le site » : proposée seulement si la clause est en vigueur pour ce contrat.
+      pageEquipeDemandable(dossier),
     ]);
 
     // Le virement annoncé le plus proche : celui dont l'échéance vient en premier.
@@ -401,6 +449,17 @@ export default async function DossierApporteurPage({ params }: PageProps) {
         <AnnonceChallenge vue={annonceChallenge} id={dossier.id} jeton={jeton} />
         <LienReglementsPasses id={dossier.id} jeton={jeton} />
 
+        {/* 6 ter. Ma page sur le site (lot 39) : un seul bloc, vers l'écran dédié. */}
+        {pagePossible ? (
+          <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
+            <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>
+            <p className="text-fg-soft mt-1 text-[16px]">{TEXTES_PAGE.accueilLigne}</p>
+            <a href={`${base}/ma-page`} className={`${LIEN} mt-2`}>
+              {TEXTES_PAGE.accueilBouton}
+            </a>
+          </section>
+        ) : null}
+
         {/* 7. Le compte bancaire, puis le contrat signé. */}
         {sectionCompte ? (
           <MonCompteBancaire id={dossier.id} jeton={jeton} vue={sectionCompte} />
@@ -423,6 +482,7 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const publicDossier: DossierPublic = {
     id: dossier.id,
     jeton,
+    kbisExige: registreIndisponibleMarque(dossier.declarations),
     statut: dossier.statut === "a_completer" ? "a_completer" : "dossier_en_cours",
     prenom: dossier.prenom,
     nom: dossier.nom,
