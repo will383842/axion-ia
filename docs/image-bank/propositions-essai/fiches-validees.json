@@ -4710,7 +4710,12 @@
         "sinistres à relancer",
         "mise en place IA sur mesure"
       ],
-      "liens": ["/fr/implementation", "/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/implementation",
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/ile-de-france/asnieres-sur-seine"
+      ],
       "faq": [
         {
           "question": "L'outil répond-il seul à un assuré mécontent ?",
@@ -4749,7 +4754,12 @@
       "embedTitle": "La roue lumineuse d'Aubervilliers",
       "keywordsPrimary": "audit IA grossiste Aubervilliers",
       "keywordsSecondary": ["réassort textile", "gestion des invendus", "commerce de gros"],
-      "liens": ["/fr/audit", "/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/audit",
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/ile-de-france/aubervilliers"
+      ],
       "faq": [
         {
           "question": "Que regarde l'audit dans un commerce de gros ?",
@@ -4792,7 +4802,12 @@
         "véhicules à répartir",
         "coaching individuel dirigeant"
       ],
-      "liens": ["/fr/un-a-un", "/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/un-a-un",
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/ile-de-france/aulnay-sous-bois"
+      ],
       "faq": [
         {
           "question": "Le coaching individuel s'adresse-t-il au chef d'atelier ou au patron ?",
@@ -4835,7 +4850,12 @@
         "agence de visites guidées",
         "accueil en saison"
       ],
-      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/formations",
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/provence-alpes-cote-d-azur/avignon"
+      ],
       "faq": [
         {
           "question": "La formation convient-elle à des guides qui sont rarement au bureau ?",
@@ -5186,7 +5206,12 @@
         "recrutement à Colombes",
         "formation des encadrants"
       ],
-      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/formations",
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/ile-de-france/colombes"
+      ],
       "faq": [
         {
           "question": "Les fiches peuvent-elles exister en plusieurs langues pour les agents ?",
@@ -5229,7 +5254,7 @@
         "ETI à Courbevoie",
         "chiffres entre services"
       ],
-      "liens": ["/fr/audit", "/fr/contact"],
+      "liens": ["/fr/audit", "/fr/contact", "/fr/implantations/ile-de-france/courbevoie"],
       "faq": [
         {
           "question": "Plusieurs filiales peuvent-elles entrer dans le même audit ?",
@@ -5359,7 +5384,12 @@
         "comptabilité transport",
         "échéances dépassées"
       ],
-      "liens": ["/fr/implementation", "/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/implementation",
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/hauts-de-france/dunkerque"
+      ],
       "faq": [
         {
           "question": "Les relances partent-elles automatiquement chez le débiteur ?",
@@ -6480,7 +6510,11 @@
           "reponse": "Vous. L'outil propose un brouillon à partir de vos anciens devis. Vous relisez, corrigez, puis vous envoyez."
         }
       ],
-      "liens": ["/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/auvergne-rhone-alpes/romans-sur-isere"
+      ],
       "angle": {
         "profil": "TPE",
         "situation": "devis rédigés tard, après la journée d'atelier",
@@ -6898,7 +6932,7 @@
           "reponse": "Oui, en retirant les noms. Les exercices viennent du travail quotidien de votre équipe."
         }
       ],
-      "liens": ["/fr/formations", "/fr/contact"],
+      "liens": ["/fr/formations", "/fr/contact", "/fr/implantations/hauts-de-france/tourcoing"],
       "angle": {
         "profil": "PME",
         "situation": "courriers aux copropriétaires réécrits chaque semaine",
