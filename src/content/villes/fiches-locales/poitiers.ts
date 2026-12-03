@@ -97,7 +97,7 @@ export const FICHE_POITIERS: FicheLocale = {
       },
       {
         code: "OQ",
-        libelle: "Administration, enseignement, santé et action sociale (part privée)",
+        libelle: "l’administration, l’enseignement, la santé et l’action sociale (secteur privé)",
         etablissements: 291,
         salaries: 6052,
       },
@@ -168,7 +168,7 @@ export const FICHE_POITIERS: FicheLocale = {
   faqLocale: [
     {
       q: "Le commerce est-il le premier employeur à Poitiers ?",
-      a: "Il est premier par le nombre d’établissements privés (617), mais pas par l’emploi. Au 31 décembre 2025, l’Urssaf recense 6 052 salariés dans l’administration, l’enseignement, la santé et l’action sociale (part privée), contre 5 876 dans le commerce. Pour une boutique comme pour un établissement de santé, la Journée IA commence par vos tâches répétitives, non par un modèle de secteur.",
+      a: "Il est premier par le nombre d’établissements privés (617), mais pas par l’emploi. Au 31 décembre 2025, l’Urssaf recense 6 052 salariés dans l’administration, l’enseignement, la santé et l’action sociale (secteur privé), contre 5 876 dans le commerce. Pour une boutique comme pour un établissement de santé, la Journée IA commence par vos tâches répétitives, non par un modèle de secteur.",
     },
     {
       q: "Une entreprise de Buxerolles ou de Chasseneuil-du-Poitou peut-elle réserver ?",

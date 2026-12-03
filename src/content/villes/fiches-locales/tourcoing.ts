@@ -146,7 +146,7 @@ export const FICHE_TOURCOING: FicheLocale = {
       },
       {
         code: "OQ",
-        libelle: "Administration, enseignement, santé et action sociale (part privée)",
+        libelle: "l’administration, l’enseignement, la santé et l’action sociale (secteur privé)",
         etablissements: 219,
         salaries: 4204,
       },
@@ -221,7 +221,7 @@ export const FICHE_TOURCOING: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Fin 2025, l’Urssaf comptait à Tourcoing 1 738 employeurs privés et 18 073 salariés. Le commerce passe en premier par les établissements (372), devant les services scientifiques et administratifs (285) ; ces derniers pèsent pourtant davantage en emploi (3 246 salariés contre 3 150). L’enseignement, la santé et l’action sociale privés emploient 4 204 salariés dans 219 établissements. Sur le terrain productif, 65 établissements industriels regroupent 1 490 salariés, et 62 établissements de transport 1 086. Commerce, services et santé-enseignement occupent ainsi l’essentiel du tissu employeur, l’industrie et les transports venant ensuite.",
+      "Fin 2025, l’Urssaf comptait à Tourcoing 1 738 employeurs privés et 18 073 salariés. Le commerce passe en premier par les établissements (372), devant les services scientifiques et administratifs (285) ; ces derniers pèsent pourtant davantage en emploi (3 246 salariés contre 3 150). L’enseignement, la santé et l’action sociale privés emploient 4 204 salariés dans 219 établissements. Sur le terrain productif, 65 établissements industriels regroupent 1 490 salariés, et 62 établissements de transport 1 086.",
     ecosysteme:
       "Le territoire a été façonné par le textile : selon la Commission européenne, le CETI, centre de recherche appliquée sur les textiles innovants, est installé à Tourcoing, et la Métropole y présente EuraMaterials comme site d’excellence des matériaux et du textile. Les repères ci-dessous sont métropolitains : EuraTechnologies, à Lille, l’Université de Lille et la CCI Hauts-de-France. Nous n’avons pas de lien avec ces organismes.",
     zone: "Tourcoing fait partie des 95 communes de la Métropole Européenne de Lille (1 195 234 habitants), avec Mouvaux, Bondues, Halluin, Lannoy et Leers. La Journée IA se tient dans votre entreprise : l’audit prend de 2 à 4 h, puis la formation, qui dure 4 h, réunit 15 personnes au maximum ; un entretien gratuit de 45 minutes la prépare en arrêtant date, adresse et tâches à traiter. Pour une entreprise tourquennoise ou voisine, le déroulé reste identique d’une commune à l’autre de la métropole.",
