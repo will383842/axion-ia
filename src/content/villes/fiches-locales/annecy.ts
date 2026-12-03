@@ -167,4 +167,25 @@ export const FICHE_ANNECY: FicheLocale = {
       a: "La catégorie baptisée « scientifique, technique et administrative », qui les inclut avec d’autres métiers, compte 1 098 établissements, pour un effectif de 9 177 salariés selon le relevé Urssaf de fin 2025. Le détail par profession n’est pas dans ce relevé et nous ne le devinons pas. Pour un cabinet, les pistes à examiner sont souvent la recherche dans les dossiers, les comptes rendus et les premiers jets de propositions.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Le vieil Annecy se parcourt le long du Thiou et du canal du Vassé, le Thiou étant l’une des plus courtes rivières de France ; sur son îlot, le Palais de l’Isle, du XIIᵉ siècle, a été tour à tour résidence seigneuriale, tribunal, atelier monétaire et prison. On y règle un rendez-vous à pied, au bord de l’eau, plutôt qu’en voiture.",
+        sources: [
+          "https://www.auvergne-rhone-alpes.developpement-durable.gouv.fr/IMG/pdf/canaux_du_thiou_et_du_vasse-_plaquette_de_presentation.pdf",
+          "https://en.lac-annecy.com/must-sees/the-old-town-of-annecy/",
+        ],
+      },
+      {
+        texte:
+          "Le marché de la vieille ville se tient les mardis, vendredis et dimanches matin à l’angle des rues Sainte-Claire et de la République, rendez-vous des commerçants et des habitués. En juin, le Festival international du film d’animation d’Annecy remplit la ville ; l’édition 2026 s’est tenue du 21 au 27 juin, avec le marché Mifa du 23 au 26 juin.",
+        sources: [
+          "https://www.annecy-ville.fr/ville-annecy/les-marches-dannecy/",
+          "https://www.annecyfestival.com/en/news/date-change-2026",
+        ],
+      },
+    ],
+  },
 };
