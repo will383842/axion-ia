@@ -226,7 +226,11 @@ describe("(5) la légende s'affiche toujours sous l'image", () => {
 
   it("rendue dès que `caption` existe, sans condition de locale ni de seuil", () => {
     expect(figcaption).toMatch(/\{tr\.caption && \(/);
-    expect(figcaption).toMatch(/\{tr\.caption\}/);
+    // La légende reste entière : sans mention elle est rendue telle quelle, avec
+    // « Mise en situation » la mention est rendue puis le reste du texte.
+    expect(figcaption).toMatch(/\) : \(\s*tr\.caption\s*\)/);
+    expect(figcaption).toMatch(/tr\.caption\.match\(\/\^Mise en situation/);
+    expect(figcaption).toMatch(/tr\.caption\.replace\(\/\^Mise en situation/);
   });
 
   it("jamais masquée (hidden, sr-only, opacity-0, display:none)", () => {
@@ -234,7 +238,7 @@ describe("(5) la légende s'affiche toujours sous l'image", () => {
   });
 
   it("couleur de texte par défaut (contraste AA du thème), pas de gris clair", () => {
-    const ligne = /<span className="[^"]*italic[^"]*">\{tr\.caption\}/.exec(figcaption)![0];
+    const ligne = /<span className="[^"]*italic[^"]*">/.exec(figcaption)![0];
     expect(ligne).not.toMatch(/text-(fg-muted|gray|slate|zinc|neutral)|opacity-/);
   });
 });

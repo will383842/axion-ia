@@ -464,7 +464,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 carte (ratio connu), donc la place reste réservée : aucun saut. */}
             <div
               className="bg-paper relative -mx-4 overflow-hidden sm:mx-auto sm:rounded-2xl sm:p-3 sm:shadow-lg"
-              style={{ maxWidth: `calc(68svh * ${heroWidth / heroHeight} + 1.5rem)` }}
+              style={{ maxWidth: `calc(78svh * ${heroWidth / heroHeight} + 1.5rem)` }}
             >
               <picture>
                 {avifPath && <source type="image/avif" srcSet={heroSrcSet} sizes={heroSrcSizes} />}
@@ -486,7 +486,20 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             </div>
             <figcaption className="mt-4 flex flex-wrap justify-between gap-x-6 gap-y-2 text-base">
               {tr.caption && (
-                <span className="max-w-xl font-serif text-lg italic">{tr.caption}</span>
+                <span className="max-w-xl font-serif text-lg italic">
+                  {/* « Mise en situation » : mention gardée, en tout petit. Le texte
+                      de la légende reste identique, seul son affichage change. */}
+                  {/^Mise en situation\s*:\s*/.test(tr.caption) ? (
+                    <>
+                      <span className="text-fg-soft font-sans text-xs not-italic">
+                        {tr.caption.match(/^Mise en situation\s*:\s*/)?.[0]}
+                      </span>
+                      {tr.caption.replace(/^Mise en situation\s*:\s*/, "")}
+                    </>
+                  ) : (
+                    tr.caption
+                  )}
+                </span>
               )}
               {/* Crédit : même valeur que le JSON-LD (copyrightHolder / creditText). */}
               <span className="text-fg-soft">
