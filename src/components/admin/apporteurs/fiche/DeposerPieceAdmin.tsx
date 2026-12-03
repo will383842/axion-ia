@@ -102,8 +102,8 @@ export function DeposerPieceAdmin({
             : "Déposer ou remplacer une pièce"}
       </h3>
       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-        L&apos;ancienne version est gardée dans l&apos;historique. La pièce déposée reste « à
-        vérifier ».
+        L&apos;ancienne version est gardée dans l&apos;historique.
+        {type === "photo" ? "" : " La pièce déposée reste « à vérifier »."}
       </p>
       {typeFige ? null : (
         <label className="flex flex-col gap-1">

@@ -17,16 +17,11 @@
  * de forme, pas de rédaction.
  */
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  DUREE_CONTRAT_TERMINE_ANS,
-  DUREE_INACTIF_MOIS,
-  DUREE_REFUSE_MOIS,
-} from "@/features/apporteurs-reseau/purge-rgpd-regles";
 import { LEGAL_PAGES } from "../legal";
 import { FORMULAIRE } from "../recrutement/tunnel-facebook";
 import { VSL_CONSENT_TEXTE } from "@/lib/commercial-application/vsl-apporteur";
@@ -71,59 +66,37 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     expect(EN()).toMatch(/it is not deleted automatically/);
   });
 
-  it("🔴 les pièces gardées après vérification et leurs trois durées sont dites, couplées aux constantes de la purge", () => {
-    // Décision du 03/12/2026 : identité, Kbis, RIB et autres pièces sont gardées après vérification.
-    expect(DUREE_CONTRAT_TERMINE_ANS).toBe(5);
-    expect(DUREE_REFUSE_MOIS).toBe(6);
-    expect(DUREE_INACTIF_MOIS).toBe(24);
-    expect(FR()).toMatch(/Pièces justificatives/);
-    expect(FR()).toMatch(/conservées chiffrées après leur vérification/);
-    expect(FR()).toMatch(/Kbis/);
-    expect(FR()).toMatch(
-      /effacés au plus tard cinq ans après le plus tardif de la fin du contrat et du dernier virement/,
-    );
-    expect(FR()).toMatch(/six mois après un refus/);
-    expect(FR()).toMatch(
-      /vingt-quatre mois après la dernière activité d'un dossier jamais contresigné par Axion IA/,
-    );
-    expect(EN()).toMatch(/Supporting documents/);
-    expect(EN()).toMatch(/kept encrypted after they have been checked/);
-    expect(EN()).toMatch(
-      /erased at the latest five years after the later of the end of the contract and the last payment/,
-    );
-    expect(EN()).toMatch(/six months after your application is refused/);
-    expect(FR()).toMatch(
-      /un dossier jamais contresigné peut être supprimé plus tôt, à votre demande/,
-    );
-    expect(EN()).toMatch(
-      /a file that was never countersigned may be deleted earlier, at your request/,
-    );
-    expect(EN()).toMatch(
-      /twenty-four months after the last activity on a file that was never countersigned by Axion IA/,
-    );
-    expect(FR()).not.toMatch(/supprimées? dès/i);
-  });
-
-  it("🔴 l'effacement « au plus tard » ne vise que l'identité et le RIB, jamais Kbis, assurance ni vigilance", () => {
-    // La purge (purge-rgpd.ts) n'efface que l'identité et le RIB ; les autres pièces
-    // ne sont jamais effacées par elle. La phrase d'effacement ne doit pas les couvrir.
+  it("🔴 la notice ne promet plus d'effacement automatique à date des pièces, et dit l'effacement sur demande", () => {
+    // Décision de Will du 03/12/2026 : aucune purge automatique des pièces ; la notice
+    // s'aligne sur la réalité (effacement sur demande, délai légal d'un mois).
     const fr = FR() ?? "";
     const en = EN() ?? "";
-    const phraseFr = fr.match(/[^.]*effacés au plus tard[^.]*\./)?.[0] ?? "";
-    const phraseEn = en.match(/[^.]*erased at the latest[^.]*\./)?.[0] ?? "";
-    expect(phraseFr, "phrase d'effacement FR absente").not.toBe("");
-    expect(phraseEn, "phrase d'effacement EN absente").not.toBe("");
-    expect(phraseFr).toMatch(/pièce d'identité et votre RIB/);
-    expect(phraseEn).toMatch(/identity document and bank details document/);
-    expect(phraseFr).not.toMatch(/Kbis|immatriculation|assurance|vigilance|autres pièces|Elles/);
-    expect(phraseEn).not.toMatch(/Kbis|registration|insurance|compliance|other documents|They/);
-    // Les autres pièces sont dites conservées, pas effacées.
+    expect(fr).toMatch(/Pièces justificatives/);
+    expect(fr).toMatch(/sont conservées de façon sécurisée, chiffrées, après leur vérification/);
     expect(fr).toMatch(
-      /autres pièces \(justificatif d'immatriculation, attestation d'assurance, attestation de vigilance, autres pièces\) sont conservées comme pièces justificatives/,
+      /identité, RIB, justificatif d'immatriculation, assurance, vigilance, autres/,
     );
+    expect(fr).toMatch(/Vous pouvez demander à tout moment l'effacement de vos pièces/);
+    expect(fr).toMatch(
+      /délai légal d'un mois, prolongeable de deux mois si la demande est complexe \(vous en êtes alors informé\)/,
+    );
+    expect(fr).toMatch(/dans les limites de nos obligations légales de conservation/);
+    expect(fr).not.toMatch(/effacés? au plus tard/);
+    expect(fr).not.toMatch(/six mois après un refus/);
+    expect(fr).not.toMatch(/vingt-quatre mois après la dernière activité/);
+    expect(fr).not.toMatch(/cinq ans après le plus tardif/);
+    expect(fr).not.toMatch(/supprimées? dès/i);
+    expect(en).toMatch(/Supporting documents/);
+    expect(en).toMatch(/are kept securely, encrypted, after they have been checked/);
+    expect(en).toMatch(/ask at any time for your documents to be erased/);
     expect(en).toMatch(
-      /other documents \(company registration extract, insurance certificate, compliance certificate, other documents\) are kept as supporting documents/,
+      /legal period of one month, which may be extended by two months if the request is complex/,
     );
+    expect(en).toMatch(/within the limits of our legal retention obligations/);
+    expect(en).not.toMatch(/erased at the latest/);
+    expect(en).not.toMatch(/six months after your application/);
+    expect(en).not.toMatch(/twenty-four months after the last activity/);
+    expect(en).not.toMatch(/five years after the later/);
   });
 
   it("🔴 les cases de consentement ne promettent plus de durée de suppression", () => {
@@ -133,6 +106,14 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
       expect(texte).not.toMatch(/\d+\s*mois/);
       expect(texte).toMatch(/conservées pour garder la trace de nos échanges/);
     }
+  });
+
+  it("🔴 env.ts garde, à côté de APPORTEURS_PURGE_RGPD, la décision de ne jamais l'allumer", () => {
+    const env = readFileSync(join(process.cwd(), "src/env.ts"), "utf8");
+    const i = env.indexOf("APPORTEURS_PURGE_RGPD: z");
+    expect(i).toBeGreaterThan(0);
+    const voisinage = env.slice(Math.max(0, i - 600), i);
+    expect(voisinage).toContain('ne jamais poser APPORTEURS_PURGE_RGPD, ni "essai" ni "appliquer"');
   });
 
   it("annonce les relances automatiques à J+2 et J+7, et le kit à 30 minutes", () => {
@@ -175,5 +156,25 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
   it("vouvoie : aucun tutoiement dans une page légale", () => {
     const texte = ` ${FR() ?? ""} `;
     expect(texte).not.toMatch(/[\s(«'’](tu|ta|ton|tes|te|toi)[\s,.;:)»]/i);
+  });
+
+  it("🔴 APPORTEURS_PURGE_RGPD n'est posée ni au déploiement, ni dans les Dockerfile, ni avec une valeur dans .env.example", () => {
+    const lire = (f: string): string => {
+      try {
+        return readFileSync(join(process.cwd(), f), "utf8");
+      } catch {
+        return "";
+      }
+    };
+    const racine = readdirSync(process.cwd()).filter((f) => f.startsWith("Dockerfile"));
+    for (const f of [".github/workflows/deploy-coolify.yml", ...racine]) {
+      expect(lire(f), f).not.toContain("APPORTEURS_PURGE_RGPD");
+    }
+    const lignes = lire(".env.example")
+      .split("\n")
+      .filter((l) => l.includes("APPORTEURS_PURGE_RGPD") && !l.trim().startsWith("#"));
+    for (const l of lignes) {
+      expect(l, ".env.example").toMatch(/APPORTEURS_PURGE_RGPD\s*=\s*(#.*)?$/);
+    }
   });
 });

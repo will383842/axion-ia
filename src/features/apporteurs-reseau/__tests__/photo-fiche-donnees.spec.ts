@@ -30,6 +30,7 @@ vi.mock("@/server/pieces/depot-controle", async (orig) => ({
   controlerPiece: m.controle,
 }));
 vi.mock("../alerte-vigilance", () => ({ alerterPieceVigilance: m.alerteVigilance }));
+vi.mock("../siret-apporteur", () => ({ siretDe: vi.fn().mockResolvedValue(null) }));
 vi.mock("../alerte-interne", () => ({ alerteInterne: m.alerteInterne }));
 vi.mock("../pieces-chiffrement", () => ({
   chiffrerContenuPiece: (b: Uint8Array) => b,
@@ -115,10 +116,26 @@ describe("dépôt de la photo", () => {
 
 describe("la photo n'est pas une pièce du dossier", () => {
   it("lireDossier ne la lit pas (complétude, décision, relances, e-mails ne la voient jamais)", async () => {
-    m.prisma.apporteurReseau.findUnique.mockResolvedValue(null);
-    await lireDossier("app");
+    const ligne = (id: string, type: string) => ({
+      id,
+      type,
+      libelle: null,
+      statut: "deposee",
+      motif: null,
+      nomFichier: "f.pdf",
+      deposeeAt: new Date(),
+    });
+    m.prisma.apporteurReseau.findUnique.mockResolvedValue({
+      id: "app",
+      iban: null,
+      pieces: [ligne("p1", "rib"), ligne("p2", "photo")],
+    });
+    const vue = await lireDossier("app");
     const sel = m.prisma.apporteurReseau.findUnique.mock.calls[0]![0].include.pieces;
-    expect(sel.where).toMatchObject({ remplaceeAt: null, type: { not: "photo" } });
+    // Jamais la valeur « photo » envoyée à Postgres (base pas encore migrée) : filtre après lecture.
+    expect(JSON.stringify(sel.where)).not.toContain("photo");
+    expect(sel.where).toMatchObject({ remplaceeAt: null });
+    expect(vue?.pieces.map((p) => p.id)).toEqual(["p1"]);
   });
 
   it("aucune liste de pièces exigées, facultatives ou de vigilance ne la contient", () => {
