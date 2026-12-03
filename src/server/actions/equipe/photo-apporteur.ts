@@ -123,7 +123,7 @@ export async function validerPhoto(id: unknown): Promise<ResultatAction> {
 export type IssueEnvoiPhoto = "envoye" | "non-envoye";
 
 /**
- * « Photo à refaire » : motif fermé, état posé (rien n'est supprimé : fiche, photo et original privé gardés), e-mail à l'apporteur avec le motif.
+ * « Photo à refaire » : motif fermé, photo gardée en privé (fichiers et consentement intacts, la fiche est gardée), e-mail à l'apporteur avec le motif.
  * L'e-mail partant par `envois.ts`, il est journalisé (`EmailLog`) et apparaît dans l'historique de la fiche
  * apporteur. Un échec d'envoi ne défait pas la décision : il est rapporté à l'écran.
  */
@@ -141,12 +141,17 @@ export async function photoARefaire(
     return { ok: false, erreur: "Fiche publiée : dépubliez-la d'abord." };
   }
 
-  // Aucune suppression : l'original privé et le consentement restent. Seul l'état change.
+  // Une seule transaction, ni fichier ni consentement touchés : l'original privé et `photoConsentAt` restent.
   const refuseLe = new Date();
   const ok = await prisma.$transaction(async (tx) => {
     const r = await tx.teamMember.updateMany({
       where: { id: p.id, photoUrl256: p.m.photoUrl256, erasureRequestedAt: null },
-      data: { photoEtat: "a_refaire", photoRefusMotif: motif },
+      data: {
+        photoEtat: "a_refaire",
+        photoRefusMotif: motif,
+        photoValideeAt: null,
+        photoValideeParAdminId: null,
+      },
     });
     if (r.count !== 1) return false;
     await tx.teamMemberEvent.create({

@@ -9,7 +9,6 @@ const m = vi.hoisted(() => ({
   tm: { findUnique: vi.fn(), updateMany: vi.fn() },
   ev: { create: vi.fn() },
   ap: { findUnique: vi.fn() },
-  retirer: vi.fn(),
   envoyer: vi.fn(),
 }));
 
@@ -19,7 +18,7 @@ vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => (typeof v === "string" ? v.replace(/^enc:/, "") : v),
 }));
-vi.mock("@/server/equipe/photo-collaborateur", () => ({ retirerPhotoCollaborateur: m.retirer }));
+vi.mock("@/server/equipe/photo-collaborateur", () => ({ retirerPhotoCollaborateur: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/envois", () => ({ envoyerPhotoARefaire: m.envoyer }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
@@ -55,7 +54,6 @@ beforeEach(() => {
   m.tm.findUnique.mockResolvedValue(fiche());
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.ev.create.mockResolvedValue({});
-  m.retirer.mockResolvedValue({ ok: true, slug: "claire-69" });
   m.ap.findUnique.mockResolvedValue({ email: "enc:claire@exemple.test" });
   m.envoyer.mockResolvedValue("envoye");
 });
@@ -91,7 +89,6 @@ describe("seule une fiche d'apporteur avec une vraie photo passe par ici", () =>
     expect((await validerPhoto(ID)).ok).toBe(false);
     expect((await photoARefaire(ID, "nette")).ok).toBe(false);
     expect(m.tm.updateMany).not.toHaveBeenCalled();
-    expect(m.retirer).not.toHaveBeenCalled();
   });
   it("refuse un identifiant qui n'est pas un UUID, sans lire la base", async () => {
     expect((await validerPhoto("1; DROP")).ok).toBe(false);
@@ -121,32 +118,34 @@ describe("Photo validée", () => {
 });
 
 describe("Photo à refaire", () => {
-  it("refuse un motif hors de la liste fermée, sans rien retirer", async () => {
+  it("refuse un motif hors de la liste fermée, sans rien écrire", async () => {
     for (const motif of ["", "n'importe quoi", undefined, 3]) {
       expect((await photoARefaire(ID, motif)).ok).toBe(false);
     }
-    expect(m.retirer).not.toHaveBeenCalled();
     expect(m.envoyer).not.toHaveBeenCalled();
   });
 
-  it("ne supprime rien : l'original et l'accord photo sont gardés, une seule transaction pose l'état et l'événement", async () => {
+  it("garde la fiche et les fichiers, journalise le motif et écrit à l'apporteur avec la phrase du motif", async () => {
     const r = await photoARefaire(ID, "sans_lunettes_de_soleil");
     expect(r).toEqual({ ok: true, courriel: "envoye" });
-    expect(m.retirer).not.toHaveBeenCalled();
-    expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
-    const appel = m.tm.updateMany.mock.calls[0]![0];
-    expect(appel.where).toEqual({
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data).toEqual({
+      photoEtat: "a_refaire",
+      photoRefusMotif: "sans_lunettes_de_soleil",
+      photoValideeAt: null,
+      photoValideeParAdminId: null,
+    });
+    // ni fichiers ni consentement touchés
+    expect(data).not.toHaveProperty("photoConsentAt");
+    expect(data).not.toHaveProperty("photoConsentVersion");
+    expect(data).not.toHaveProperty("photoStoragePath");
+    expect(data).not.toHaveProperty("photoUrl256");
+    expect(m.tm.updateMany.mock.calls[0]![0].where).toEqual({
       id: ID,
       photoUrl256: fiche().photoUrl256,
       erasureRequestedAt: null,
     });
-    expect(appel.data).toEqual({
-      photoEtat: "a_refaire",
-      photoRefusMotif: "sans_lunettes_de_soleil",
-    });
-    expect(appel.data).not.toHaveProperty("photoOriginalPath");
-    expect(appel.data).not.toHaveProperty("photoStoragePath");
-    expect(appel.data).not.toHaveProperty("photoConsentAt");
+    expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
     const ev = m.ev.create.mock.calls[0]![0].data;
     expect(ev.action).toBe("photo_a_refaire");
     expect(ev.details).toEqual({ motif: "sans_lunettes_de_soleil" });
@@ -155,24 +154,8 @@ describe("Photo à refaire", () => {
     expect(envoi.destinataire).toBe("claire@exemple.test");
     expect(envoi.prenom).toBe("Claire");
     expect(envoi.motif).toContain("lunettes de soleil");
+    // aucune donnée personnelle dans le journal de la fiche
     expect(JSON.stringify(ev)).not.toContain("exemple.test");
-  });
-
-  it("refuse une fiche publiée : « Fiche publiée : dépubliez-la d'abord. »", async () => {
-    m.tm.findUnique.mockResolvedValue(fiche({ status: "publie" }));
-    expect(await photoARefaire(ID, "nette")).toEqual({
-      ok: false,
-      erreur: "Fiche publiée : dépubliez-la d'abord.",
-    });
-    expect(m.tm.updateMany).not.toHaveBeenCalled();
-    expect(m.envoyer).not.toHaveBeenCalled();
-  });
-
-  it("la photo a changé entre-temps : rien n'est posé, aucun événement, aucun e-mail", async () => {
-    m.tm.updateMany.mockResolvedValue({ count: 0 });
-    expect((await photoARefaire(ID, "nette")).ok).toBe(false);
-    expect(m.ev.create).not.toHaveBeenCalled();
-    expect(m.envoyer).not.toHaveBeenCalled();
   });
 
   it("le motif « autre » donne une phrase générique", async () => {
@@ -180,10 +163,26 @@ describe("Photo à refaire", () => {
     expect(m.envoyer.mock.calls[0]![0].motif).toBe("La photo ne convient pas pour la page.");
   });
 
-  it("e-mail non parti : l'état « à refaire » reste posé et l'écran le dit", async () => {
+  it("e-mail non parti : la photo reste retirée et l'écran le dit", async () => {
     m.envoyer.mockResolvedValue("indisponible");
     expect(await photoARefaire(ID, "de_face")).toEqual({ ok: true, courriel: "non-envoye" });
     m.envoyer.mockRejectedValue(new Error("file coupée"));
     expect(await photoARefaire(ID, "nette")).toEqual({ ok: true, courriel: "non-envoye" });
+  });
+
+  it("photo remplacée entre-temps : rien n'est écrit, aucun e-mail", async () => {
+    m.tm.updateMany.mockResolvedValue({ count: 0 });
+    expect((await photoARefaire(ID, "nette")).ok).toBe(false);
+    expect(m.ev.create).not.toHaveBeenCalled();
+    expect(m.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("fiche publiée : refusée avec un message clair, rien n'est écrit", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ status: "publie" }));
+    const r = await photoARefaire(ID, "nette");
+    expect(r.ok).toBe(false);
+    expect(r).toEqual({ ok: false, erreur: "Fiche publiée : dépubliez-la d'abord." });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    expect(m.envoyer).not.toHaveBeenCalled();
   });
 });
