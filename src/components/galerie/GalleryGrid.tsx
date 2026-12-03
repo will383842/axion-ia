@@ -8,6 +8,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { cleanImageTitle } from "@/server/image-bank/utils/title";
 import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import type { ImageAsset, ImageAssetTranslation } from "../../../prisma/generated/client";
 
@@ -127,7 +128,7 @@ export function GalleryGrid({
                 {/* Texte */}
                 <div className="p-2.5">
                   <p className="line-clamp-2 text-xs leading-snug font-semibold text-gray-900">
-                    {t.title}
+                    {cleanImageTitle(t.title)}
                   </p>
                   {img.module && (
                     <span className="bg-bg mt-1 inline-block rounded-full border border-gray-100 px-2 py-0.5 text-[10px] text-gray-500">
