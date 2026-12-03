@@ -9,12 +9,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   tm: { findUnique: vi.fn() },
   retrait: vi.fn(),
-  version: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({ prisma: { teamMember: m.tm } }));
 vi.mock("../retrait", () => ({ retraitDe: m.retrait }));
-vi.mock("../page-equipe", () => ({ versionDuContrat: m.version }));
 vi.mock("../page-equipe-regles", async (orig) => ({
   ...(await orig<typeof import("../page-equipe-regles")>()),
   peutDemanderSaPage: () => true,
@@ -35,7 +33,6 @@ const fiche = (over: Record<string, unknown> = {}) => ({
 beforeEach(() => {
   vi.resetAllMocks();
   m.retrait.mockResolvedValue(null);
-  m.version.mockResolvedValue("2.9");
 });
 
 describe("état de la page de l'apporteur", () => {
