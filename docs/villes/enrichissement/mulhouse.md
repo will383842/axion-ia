@@ -1,0 +1,9 @@
+# Mulhouse : faits locaux vérifiés (hors fiche)
+
+Consultation : 2026-12-03. Faits retenus : 5 (moins de 6). Les chiffres sur KMØ (plus de 70 start-up accompagnées) et sur les délibérations m2A 2025 n'ont pas pu être rattachés à une page précise datée : écartés.
+
+- Le Village industriel Fonderie s'ouvre sur le quartier Fonderie (abattement du mur d'enceinte), présenté par la Ville comme illustration du renouveau industriel mêlant innovation numérique et transition énergétique. Source : communiqué de la Ville de Mulhouse, août 2025. https://www.mulhouse.fr/wp-content/uploads/2025/08/Ville-de-Mulhouse-CP-Le-Village-industriel-souvre-sur-le-quartier-Fonderie.pdf
+- La Ville poursuit la reconversion de ses friches industrielles (communiqué de septembre 2025). https://www.mulhouse.fr/wp-content/uploads/2025/09/Ville-de-Mulhouse-CP-La-Ville-poursuit-la-reconversion-de-ses-friches-industrielles.pdf
+- Stellantis prévoit plus d'un milliard d'euros d'investissement à Mulhouse pour préparer la production de véhicules électriques ; le site emploie environ 4 000 salariés ; trois nouveaux modèles Peugeot hybrides et électriques sont annoncés à partir de 2029. Sources : https://www.lejournaldesentreprises.com/article/stellantis-confirme-la-perennisation-de-son-site-mulhousien-et-un-investissement-dun-milliard-deuros-2143921 et https://www.clubic.com/actualite-614443-stellantis-investit-plus-d-un-milliard-d-euros-pour-ancrer-mulhouse-dans-l-electrique.html (2026).
+- Le Pôle Véhicule du Futur a organisé le 16 septembre 2025 à Sausheim, au siège de m2A, une « Rencontre de la Filière Auto » avec une intervention du site Stellantis de Mulhouse. https://www.vehiculedufutur.com/uploads/presse/2025_DDP_Rencontre_filiere_auto_16sept.pdf
+- Le Pôle Véhicule du Futur rassemble environ 500 membres en Bourgogne-Franche-Comté et Grand Est. https://www.entreprises.gouv.fr/fr/innovation/poles-de-competitivite/pole-vehicule-du-futur
