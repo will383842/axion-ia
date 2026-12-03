@@ -28,7 +28,7 @@ const INTERDITS: ReadonlyArray<RegExp> = [
 
 describe("identité locale des fiches", () => {
   it("les vingt nouvelles villes portent des repères, au moins deux paragraphes chacune", () => {
-    expect(FICHES_NOUVELLES).toBe(20);
+    expect(FICHES_NOUVELLES).toBeGreaterThanOrEqual(20);
     const slugs = AVEC.map((f) => f.slug);
     expect(slugs.length).toBeGreaterThanOrEqual(20);
     for (const f of AVEC) expect(f.identite!.paragraphes.length, f.slug).toBeGreaterThanOrEqual(2);

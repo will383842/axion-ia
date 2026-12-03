@@ -94,6 +94,7 @@ describe("porte de qualité · critères", () => {
       nomVille: nom,
       prose: { tissu: prose, ecosysteme: "", zone: "" },
       faqLocale: [],
+      identite: undefined,
     });
     const A = synth("ville-a", "Villea", texte(0, N));
     // B reprend les m premiers mots de A, puis du texte inédit : part ≈ (m − 5) / (N − 5).
