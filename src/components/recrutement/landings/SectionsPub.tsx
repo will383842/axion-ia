@@ -2,20 +2,22 @@
 // Ne pas éditer à la main : modifier la maquette, puis régénérer.
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import type { Chiffres } from "./chiffres";
+
+/** Page de réservation de l'échange apporteur (la même que `/devenir-commercial-ia`). */
+const RESERVATION_HAUT = "/fr/appel/apporteur?depuis=landing-haut";
+const RESERVATION_MILIEU = "/fr/appel/apporteur?depuis=landing-milieu";
+const RESERVATION_BAS = "/fr/appel/apporteur?depuis=landing-bas";
 
 export function SectionsPub({
   p,
   annonce,
   canal,
-  formulaire,
 }: {
   p: Chiffres;
   annonce?: boolean;
   canal?: string;
-  formulaire?: ReactNode;
 }) {
   return (
     <>
@@ -109,14 +111,20 @@ export function SectionsPub({
             {!annonce && (
               <div className="form-carte v-pub" id="contact" aria-labelledby="f-titre">
                 <span className="canal">
-                  <span className="pt" aria-hidden="true"></span>Réponse par e-mail, à tous
+                  <span className="pt" aria-hidden="true"></span>15 minutes en visio, sans
+                  engagement
                 </span>
-                <h2 id="f-titre">Recevez la Journée IA en une page</h2>
+                <h2 id="f-titre">Réservez votre échange en visio</h2>
                 <p className="sous">
-                  La fiche à transmettre et la phrase à dire. Puis, si vous le souhaitez, votre
-                  dossier de 3 minutes.
+                  Un échange avec Williams pour comprendre la Journée IA et votre rôle d’apporteur.
+                  À l’issue de la visio, nous décidons ensemble de la suite, puis le contrat.
                 </p>
-                {formulaire}
+                <Link className="btn btn-p" href={RESERVATION_HAUT}>
+                  <svg className="ico" aria-hidden="true" focusable="false">
+                    <use href="#i-main" />
+                  </svg>
+                  Réserver un rendez-vous en visio
+                </Link>
                 <p className="micro">
                   Indépendant (micro-entreprise ou société). Sans SIREN&nbsp;? Nous expliquons
                   comment en créer un.
@@ -435,12 +443,12 @@ export function SectionsPub({
           </div>
           <div className="com-cta prix-cta">
             {!annonce && (
-              <a className="btn btn-o v-pub" href="#contact">
+              <Link className="btn btn-o v-pub" href={RESERVATION_MILIEU}>
                 <svg className="ico" aria-hidden="true" focusable="false">
                   <use href="#i-main" />
                 </svg>
-                Devenir apporteur
-              </a>
+                Réserver un rendez-vous en visio
+              </Link>
             )}
             {annonce && (
               <Link
@@ -465,34 +473,40 @@ export function SectionsPub({
             </span>
             Prochaine étape
           </p>
-          <h2 id="h-final">Trois minutes, sans CV</h2>
+          <h2 id="h-final">{annonce ? "Trois minutes, sans CV" : "Une visio, puis le contrat"}</h2>
           <ol className="etapes-v2">
             <li>
               <span className="n" aria-hidden="true">
                 1
               </span>
-              Vos coordonnées, la fiche arrive par e-mail
+              {annonce
+                ? "Vos coordonnées, la fiche arrive par e-mail"
+                : "Vous réservez un échange en visio"}
             </li>
             <li>
               <span className="n" aria-hidden="true">
                 2
               </span>
-              Un dossier de 3 minutes, une question par écran
+              {annonce
+                ? "Un dossier de 3 minutes, une question par écran"
+                : "Williams vous présente la Journée IA et répond à vos questions"}
             </li>
             <li>
               <span className="n" aria-hidden="true">
                 3
               </span>
-              Votre lien personnel pour présenter vos premières entreprises
+              {annonce
+                ? "Votre lien personnel pour présenter vos premières entreprises"
+                : "Après la visio, nous décidons ensemble de la suite, puis le contrat"}
             </li>
           </ol>
           {!annonce && (
-            <a className="btn btn-blanc v-pub" href="#contact">
+            <Link className="btn btn-blanc v-pub" href={RESERVATION_BAS}>
               <svg className="ico" aria-hidden="true" focusable="false">
                 <use href="#i-main" />
               </svg>
-              Recevoir la fiche et devenir apporteur
-            </a>
+              Réserver un rendez-vous en visio
+            </Link>
           )}
           {annonce && (
             <Link
