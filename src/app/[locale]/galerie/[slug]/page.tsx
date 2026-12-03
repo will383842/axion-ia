@@ -46,7 +46,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { locale, slug } = await params;
   const { ligne, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
     prisma.imageAssetTranslation.findFirst({
-      where: { slug: slugLu, languageCode: locale, isPublished: true, AND: [TRADUCTION_SANS_RETIREES] },
+      where: {
+        slug: slugLu,
+        languageCode: locale,
+        isPublished: true,
+        AND: [TRADUCTION_SANS_RETIREES],
+      },
       include: {
         image: {
           include: {
@@ -168,7 +173,12 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
   const { ligne, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
     prisma.imageAssetTranslation.findFirst({
-      where: { slug: slugLu, languageCode: locale, isPublished: true, AND: [TRADUCTION_SANS_RETIREES] },
+      where: {
+        slug: slugLu,
+        languageCode: locale,
+        isPublished: true,
+        AND: [TRADUCTION_SANS_RETIREES],
+      },
       include: {
         image: {
           include: {

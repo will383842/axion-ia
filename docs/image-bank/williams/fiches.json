@@ -38,19 +38,12 @@
           "reponse": "Ce n'est pas un obstacle. Savoir écrire un message et ouvrir un fichier suffit pour démarrer, le reste s'apprend en pratiquant."
         }
       ],
-      "liens": [
-        "/fr/un-a-un",
-        "/fr/formations",
-        "/fr/contact"
-      ],
+      "liens": ["/fr/un-a-un", "/fr/formations", "/fr/contact"],
       "angle": {
         "profil": "TPE",
         "situation": "commandes et devis traités après la journée d'atelier",
         "secteur": "artisanat d'art",
-        "processus": [
-          "devis-relances",
-          "relation-client"
-        ],
+        "processus": ["devis-relances", "relation-client"],
         "offre": "coaching"
       }
     },
@@ -96,19 +89,12 @@
           "reponse": "L'audit le dit franchement. Un affichage clair ou une règle simple règle parfois mieux la difficulté."
         }
       ],
-      "liens": [
-        "/fr/audit",
-        "/fr/implementation",
-        "/fr/contact"
-      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
       "angle": {
         "profil": "PME",
         "situation": "informations perdues entre deux équipes de production",
         "secteur": "mécanique industrielle",
-        "processus": [
-          "production-chantier",
-          "communication"
-        ],
+        "processus": ["production-chantier", "communication"],
         "offre": "audit"
       }
     },
@@ -150,19 +136,12 @@
           "reponse": "Dès qu'ils rédigent, cherchent une information ou préparent un compte rendu, les exemples peuvent coller à leur poste."
         }
       ],
-      "liens": [
-        "/fr/formations",
-        "/fr/journee-ia",
-        "/fr/contact"
-      ],
+      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
       "angle": {
         "profil": "PME",
         "situation": "salariés qui essaient l'IA sans règle commune",
         "secteur": "agencement sur mesure",
-        "processus": [
-          "communication",
-          "qualite"
-        ],
+        "processus": ["communication", "qualite"],
         "offre": "formations"
       }
     },
@@ -208,19 +187,12 @@
           "reponse": "Ce n'est pas souhaitable au départ. Elle signale, puis une personne habilitée examine la pièce et tranche."
         }
       ],
-      "liens": [
-        "/fr/implementation",
-        "/fr/audit",
-        "/fr/contact"
-      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
       "angle": {
         "profil": "PME",
         "situation": "défaut découvert tard et relevés longs à remonter",
         "secteur": "plasturgie",
-        "processus": [
-          "qualite",
-          "production-chantier"
-        ],
+        "processus": ["qualite", "production-chantier"],
         "offre": "implementation"
       }
     },
@@ -262,19 +234,12 @@
           "reponse": "On convient avant de commencer de ce qui peut être montré, et les exercices peuvent porter sur des données fictives."
         }
       ],
-      "liens": [
-        "/fr/un-a-un",
-        "/fr/audit",
-        "/fr/contact"
-      ],
+      "liens": ["/fr/un-a-un", "/fr/audit", "/fr/contact"],
       "angle": {
         "profil": "PME",
         "situation": "dirigeant qui hésite entre plusieurs chantiers d'IA",
         "secteur": "négoce de matériaux",
-        "processus": [
-          "pilotage-chiffres",
-          "achats-stocks"
-        ],
+        "processus": ["pilotage-chiffres", "achats-stocks"],
         "offre": "coaching"
       }
     },
@@ -320,19 +285,12 @@
           "reponse": "Pas au départ. L'examen porte d'abord sur la façon dont les informations circulent, même sur papier."
         }
       ],
-      "liens": [
-        "/fr/audit",
-        "/fr/implementation",
-        "/fr/contact"
-      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
       "angle": {
         "profil": "TPE",
         "situation": "cotes recopiées entre plan, débit et devis",
         "secteur": "menuiserie",
-        "processus": [
-          "devis-relances",
-          "production-chantier"
-        ],
+        "processus": ["devis-relances", "production-chantier"],
         "offre": "audit"
       }
     },
@@ -378,19 +336,12 @@
           "reponse": "Non. Les sujets évoqués ici concernent l'organisation et les écrits ; le soin reste l'affaire des professionnels."
         }
       ],
-      "liens": [
-        "/fr/journee-ia",
-        "/fr/formations",
-        "/fr/contact"
-      ],
+      "liens": ["/fr/journee-ia", "/fr/formations", "/fr/contact"],
       "angle": {
         "profil": "PME",
         "situation": "secrétariat débordé par les documents à classer",
         "secteur": "santé",
-        "processus": [
-          "planning",
-          "paperasse-facturation"
-        ],
+        "processus": ["planning", "paperasse-facturation"],
         "offre": "journeeIa"
       }
     },
