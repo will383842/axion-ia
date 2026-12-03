@@ -16,6 +16,7 @@ import { prisma } from "@/lib/prisma";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
+import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
 import { buildGalleryHubGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { buildImageFaqJsonLd } from "@/server/image-bank/services/image-faq.service";
 import { isValidModule, type Module } from "@/server/image-bank/taxonomy";
@@ -328,6 +329,8 @@ function buildWhere(filters: Filters, locale: "fr" | "en"): Prisma.ImageAssetWhe
     ...(filters.targetSector ? { targetSector: filters.targetSector } : {}),
     ...(filters.targetTechno ? { targetTechno: filters.targetTechno } : {}),
     translations: { some: { languageCode: locale, isPublished: true } },
+    // Grenoble n'apparaît nulle part hors de sa propre fiche.
+    AND: exclureGrenobleDuHub(),
   };
 }
 
