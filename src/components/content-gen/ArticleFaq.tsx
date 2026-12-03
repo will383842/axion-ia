@@ -29,6 +29,9 @@ interface ArticleFaqProps {
   readonly ancres?: boolean;
   /** La page émet déjà UN SEUL `FAQPage` (corps + questions restantes) : pas de second ici. */
   readonly sansJsonLd?: boolean;
+  /** Gabarits v2 : `@id` et `about` de la `FAQPage` (absent : nœud inchangé). */
+  readonly ancrage?:
+    { readonly "@id": string; readonly about: { readonly "@id": string } } | undefined;
   /** V2 : insère un encart après la question de rang `apres` (1 = après la première). */
   readonly inserer?: { readonly apres: number; readonly contenu: ReactNode };
 }
@@ -94,6 +97,7 @@ export function ArticleFaq({
   ancres = false,
   inserer,
   sansJsonLd = false,
+  ancrage,
 }: ArticleFaqProps) {
   if (!items || items.length === 0) return null;
   const isFr = locale === "fr";
@@ -105,11 +109,14 @@ export function ArticleFaq({
 
   if (prepared.length === 0) return null;
 
-  const faqJsonLd = buildFaqJsonLd({
-    items: prepared.map((p) => ({ question: p.question, answer: p.answerText })),
-    ...(dateModified ? { dateModified } : {}),
-    authorId: FOUNDER_PERSON_ID,
-  });
+  const faqJsonLd = {
+    ...buildFaqJsonLd({
+      items: prepared.map((p) => ({ question: p.question, answer: p.answerText })),
+      ...(dateModified ? { dateModified } : {}),
+      authorId: FOUNDER_PERSON_ID,
+    }),
+    ...ancrage,
+  };
 
   if (variante === "v2") {
     // Gabarits d'articles : un seul niveau de conteneur, `<details>` natifs,
