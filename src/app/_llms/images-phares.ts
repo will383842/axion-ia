@@ -77,10 +77,15 @@ export async function imagesPharesPourLlms(): Promise<ReadonlyArray<ImagePhare>>
         slug: { in: IMAGES_PHARES.map((i) => i.slug) },
         image: { isActive: true, deletedAt: null, publishedAt: { not: null } },
       },
-      select: { slug: true, description: true, aiSummary: true },
+      select: {
+        slug: true,
+        description: true,
+        aiSummary: true,
+        image: { select: { module: true, targetCity: true, geoPlacename: true } },
+      },
     });
     const indexables = new Set(
-      lignes.filter((l) => isGalleryPageIndexable("fr", l)).map((l) => l.slug),
+      lignes.filter((l) => isGalleryPageIndexable("fr", l, l.image)).map((l) => l.slug),
     );
     return IMAGES_PHARES.filter((i) => indexables.has(i.slug));
   } catch {
