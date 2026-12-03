@@ -211,6 +211,17 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
+  // 2026-12-03 (S-2, réception des images d'épingle) : la réception appelle
+  // `imageImportService.importImage` DIRECTEMENT (jamais `imageBankService.create`, qui met en
+  // file l'enrichissement IA et réécrirait l'alt du Studio) et lit le dossier de stockage. Son
+  // script de mesure et ses tests (stockage, nom parlant, XMP relu dans le fichier produit,
+  // absence de mention IA) lisent le même module pour le contrôler. Un seul fichier de production.
+  "src/server/epingles/reception.ts",
+  "scripts/epingles/mesurer-import.mts",
+  "tests/unit/epingles/aucune-mention-ia.spec.ts",
+  "tests/unit/epingles/image-bank-nom-parlant.spec.ts",
+  "tests/unit/epingles/reception.spec.ts",
+  "tests/unit/epingles/xmp.spec.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {
