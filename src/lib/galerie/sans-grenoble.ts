@@ -31,3 +31,21 @@ export function sansGrenobleHorsSaFiche<T extends ImageLiee>(
       ),
   );
 }
+
+/**
+ * Hub `/galerie` : Grenoble n'apparaît que sur sa propre fiche. Fragment `AND`
+ * de `buildWhere` : ni la ville, ni le lieu, ni un slug ou titre FR ne contiennent
+ * « grenobl ». Les champs nuls passent (une absence de ville n'est pas Grenoble).
+ */
+export function exclureGrenobleDuHub() {
+  const contient = { contains: "grenobl", mode: "insensitive" as const };
+  return [
+    { OR: [{ targetCity: null }, { NOT: { targetCity: contient } }] },
+    { OR: [{ geoPlacename: null }, { NOT: { geoPlacename: contient } }] },
+    {
+      translations: {
+        none: { OR: [{ slug: contient }, { languageCode: "fr", title: contient }] },
+      },
+    },
+  ];
+}

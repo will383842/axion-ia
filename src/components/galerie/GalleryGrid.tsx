@@ -8,6 +8,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { libellePublic } from "@/app/[locale]/galerie/filtres";
+import { isValidModule } from "@/server/image-bank/taxonomy";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
 import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import type { ImageAsset, ImageAssetTranslation } from "../../../prisma/generated/client";
@@ -55,6 +57,11 @@ function resolveImgSrc(img: ImageWithTranslation, baseUrl: string): string {
   return withImageVersion(`${baseUrl}${img.filePath}`, version);
 }
 
+/** Badge public : libellé de dirigeant, jamais le nom technique du module. */
+function badgeModule(module: string, locale: "fr" | "en"): string | null {
+  return isValidModule(module) ? libellePublic(module, locale) : null;
+}
+
 export function GalleryGrid({
   images,
   locale,
@@ -76,7 +83,7 @@ export function GalleryGrid({
 
   if (images.length === 0) {
     return (
-      <p className="py-12 text-center text-gray-500">
+      <p className="text-fg-soft py-12 text-center">
         {locale === "fr"
           ? "Aucune image pour les filtres sélectionnés."
           : "No images for the selected filters."}
@@ -104,7 +111,7 @@ export function GalleryGrid({
               className="group focus-visible:ring-terracotta block rounded focus:outline-none focus-visible:ring-2"
               aria-label={t.alt ?? t.title ?? "Image"}
             >
-              <article className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-md">
+              <article className="border-sand-deep overflow-hidden rounded-xl border bg-white shadow-sm transition-shadow hover:shadow-md">
                 {/* Image + badge CC BY — cadre carré fixe ; le visuel s'y loge ENTIER
                     (object-contain) : aucune tête ni aucun titre coupé. */}
                 <figure className="bg-sand-deep relative aspect-square overflow-hidden">
@@ -128,12 +135,12 @@ export function GalleryGrid({
 
                 {/* Texte */}
                 <div className="p-2.5">
-                  <p className="line-clamp-2 text-xs leading-snug font-semibold text-gray-900">
+                  <p className="text-fg line-clamp-2 text-xs leading-snug font-semibold">
                     {cleanImageTitle(t.title)}
                   </p>
-                  {img.module && (
-                    <span className="bg-bg mt-1 inline-block rounded-full border border-gray-100 px-2 py-0.5 text-[10px] text-gray-500">
-                      {img.module}
+                  {img.module && badgeModule(img.module, locale) && (
+                    <span className="bg-bg border-sand-deep text-fg-soft mt-1 inline-block rounded-full border px-2 py-0.5 text-[10px]">
+                      {badgeModule(img.module, locale)}
                     </span>
                   )}
                 </div>
