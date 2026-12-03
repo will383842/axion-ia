@@ -18,6 +18,9 @@
  *     (`features/commercial-application/archivage-auto-apporteurs.ts`) ; les
  *     fiches plus anciennes relèvent du rattrapage manuel
  *     (`pnpm rattrapage:archivage-apporteurs`).
+ *   · `emails-zoho-envoyes` (toutes les 15 minutes, décalé, 2026-12) — relève le dossier « Envoyés »
+ *     de Zoho : un e-mail écrit à la main à une personne connue apparaît dans l'historique de sa
+ *     fiche (`features/admin-emails/zoho-envoyes/passage.ts`). ÉTEINT par défaut (`ZOHO_ENVOYES_SYNC`).
  *   · `reseau-quotidien` (07:00 UTC, 2026-10-05) — démarrage manuel du réseau :
  *     confirmations réputées acquises, fins de protection, commissions,
  *     vigilance, « commande signée » (`features/apporteurs-reseau/passage-quotidien.ts`).
@@ -50,6 +53,7 @@ const NOMS_PAR_TYPE: Record<ApporteurCronJobType, true> = {
   "reseau-quotidien": true,
   "reseau-facturation": true,
   "releve-mensuel": true,
+  "emails-zoho-envoyes": true,
 };
 export const NOMS_CONNUS = Object.keys(NOMS_PAR_TYPE) as readonly ApporteurCronJobType[];
 
@@ -63,6 +67,12 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
   // d'un nom qu'il ne connaît pas).
   if (!NOMS_CONNUS.some(est)) {
     console.warn(`[apporteur-crons] job au nom inconnu ignoré : « ${String(job.name)} »`);
+    return;
+  }
+  // 🔑 AVANT le calcul de `type` : sinon un nom connu mais non traité retombe sur
+  // `relance-invitation` (repli du ternaire ci-dessous).
+  if (est("emails-zoho-envoyes")) {
+    await passerEnvoyes();
     return;
   }
   const type = est("invitation-auto")
@@ -253,6 +263,23 @@ async function passerReleves(): Promise<void> {
   const r = await passerReleveMensuel();
   if (r.statut === "ok" && (r.crees > 0 || r.echecs > 0 || r.alerte)) {
     console.warn(`[apporteur-crons] relevé mensuel : ${JSON.stringify(r)}`);
+  }
+}
+
+/**
+ * E-mails écrits à la main dans Zoho (2026-12) : relevé du dossier « Envoyés », rangé dans
+ * l'historique des fiches. Éteint par `ZOHO_ENVOYES_SYNC` (le passage se tait alors, sans appel
+ * réseau). Le compte rendu ne porte ni adresse, ni objet, ni extrait.
+ */
+async function passerEnvoyes(): Promise<void> {
+  const { passerEnvoyesZoho } = await import("@/features/admin-emails/zoho-envoyes/passage");
+  const r = await passerEnvoyesZoho();
+  if (r.suspendu) return; // déjà dit par le passage lui-même
+  if (r.enregistres > 0 || r.erreurs > 0) {
+    console.warn(
+      `[zoho-envoyes] ${r.enregistres} e-mail(s) manuel(s) rattaché(s) sur ${r.lus} lu(s)` +
+        (r.erreurs > 0 ? ` — ${r.erreurs} erreur(s), reprises au passage suivant` : ""),
+    );
   }
 }
 
