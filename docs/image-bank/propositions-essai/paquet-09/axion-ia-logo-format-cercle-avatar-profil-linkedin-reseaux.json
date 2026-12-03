@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-logo-format-cercle-avatar-profil-linkedin-reseaux",
+  "lot": "paquet-09",
+  "module": "logo",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Logo Axion-IA en cercle pour profils et avatars",
+    "alt": "Logo Axion-IA.com dans un cercle à bordure orange sur fond blanc, nom au-dessus du centre, bas du cercle vide",
+    "caption": "Pour une photo de profil de page d'entreprise sur un réseau social.",
+    "description": "Cette version du logo d'Axion-IA est un cercle. Un anneau orange entoure le nom : « Axion » en noir, « IA » en orange penché. En dessous, « .com » se loge entre deux filets orange. Le texte se tient un peu au-dessus du centre et le bas du cercle reste vide. Le fond est blanc. On l'emploie comme vignette ronde, par exemple pour la page d'une entreprise sur un réseau professionnel. Axion-IA est une start-up française. Ses collaborateurs forment les équipes sur leurs propres dossiers, pour qu'elles apprennent à s'en servir seules. Écrivez-nous pour une formation.",
+    "aiSummary": "Ce cercle est le logo de profil d'Axion-IA, start-up française. Elle forme les équipes à l'IA sur leurs propres dossiers.",
+    "metaTitle": "Logo rond d'Axion-IA pour avatars et profils",
+    "metaDescription": "Un anneau orange autour du nom Axion-IA.com, en noir et orange. Le logo rond d'une start-up française qui forme les équipes à l'IA sur leurs dossiers.",
+    "ogTitle": "Axion-IA : le logo en cercle",
+    "ogDescription": "Un anneau orange, un nom en noir et orange, et .com entre deux filets, sur fond blanc.",
+    "embedTitle": "Logo rond Axion-IA",
+    "keywordsPrimary": "logo Axion-IA rond",
+    "keywordsSecondary": [
+      "avatar de profil",
+      "anneau orange",
+      "formation des équipes"
+    ],
+    "faq": [
+      {
+        "question": "Quand choisir la version ronde du logo ?",
+        "reponse": "Quand un réseau social ou un annuaire découpe l'image en cercle : photo de profil, vignette d'entreprise."
+      },
+      {
+        "question": "Comment se déroule une formation d'équipe ?",
+        "reponse": "Elle s'appuie sur vos propres dossiers. Chaque participant s'exerce, puis repart avec une attestation."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "marque à afficher en vignette ronde",
+      "secteur": "aucun",
+      "processus": [
+        "communication"
+      ],
+      "offre": "formations"
+    }
+  }
+}

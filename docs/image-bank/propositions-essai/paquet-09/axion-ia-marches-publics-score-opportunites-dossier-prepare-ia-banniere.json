@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-marches-publics-score-opportunites-dossier-prepare-ia-banniere",
+  "lot": "paquet-09",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Appels d'offres : préparer vos dossiers plus sereinement",
+    "alt": "Écran de veille d'appels d'offres : liste d'offres notées, étapes de préparation cochées, filtres et bandeau sombre",
+    "caption": "Un support pour expliquer à une équipe ce que peut être une veille d'appels d'offres préparée à l'avance.",
+    "description": "Répondre à des appels d'offres vous prend-il des soirées entières de recherche et de préparation ? Cette bannière reproduit un écran de suivi. À gauche, une liste d'offres classées, avec une note, une date limite et un bouton d'état. À droite, un panneau suit la préparation d'un dossier : étapes cochées, relecture du dirigeant en attente, barre d'avancement. Plus bas, une rangée de filtres. Un bandeau sombre ferme l'image. Prenons l'exemple d'une PME du bâtiment qui répond aux marchés publics. Une mise en place sur mesure peut préparer une veille et des pièces types. Le dirigeant relit et décide. Parlons-en : écrivez-nous.",
+    "aiSummary": "Pour une PME qui répond aux appels d'offres, Axion-IA propose une mise en place sur mesure. Le dirigeant relit et décide.",
+    "metaTitle": "Veille d'appels d'offres préparée pour votre PME",
+    "metaDescription": "Un écran qui classe les appels d'offres, suit la préparation d'un dossier et attend la relecture du dirigeant. Voyez comment alléger vos réponses aux marchés.",
+    "ogTitle": "Appels d'offres : un dossier prêt à relire",
+    "ogDescription": "Offres classées, étapes cochées, relecture du dirigeant : la veille d'appels d'offres sur un seul écran.",
+    "embedTitle": "Écran de veille d'appels d'offres",
+    "keywordsPrimary": "veille appels d'offres PME",
+    "keywordsSecondary": [
+      "marchés publics du bâtiment",
+      "dossier de réponse",
+      "pièces types"
+    ],
+    "faq": [
+      {
+        "question": "Qui décide de répondre à un appel d'offres ?",
+        "reponse": "Vous. L'outil classe les offres et prépare des pièces ; le dirigeant relit et tranche."
+      },
+      {
+        "question": "Faut-il des dossiers déjà rédigés pour commencer ?",
+        "reponse": "C'est utile. Vos anciennes réponses servent de base à des pièces types, adaptées à chaque appel."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "soirées passées à chercher et préparer des appels d'offres",
+      "secteur": "BTP",
+      "processus": [
+        "trouver-clients",
+        "suivi-commercial"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

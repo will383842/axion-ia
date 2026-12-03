@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-logo-blanc-fond-transparent-haute-resolution-site-web",
+  "lot": "paquet-09",
+  "module": "logo",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Logo Axion-IA en pilule horizontale, version large",
+    "alt": "Logo Axion-IA.com dans une pilule horizontale à bordure orange, lettres noires et orange, sur un fond à damier clair",
+    "caption": "Pour signer un document ou une page de présentation sans perdre la lisibilité du nom.",
+    "description": "Voici le logo d'Axion-IA en grand format horizontal. Une pilule blanche, cerclée d'orange, occupe presque toute la largeur. Au centre, « Axion » est en noir, puis « IA » en orange penché, avec un trait d'union. Dessous, « .com » est encadré de deux filets orange. Autour, on distingue un fin damier gris. Axion-IA est une start-up française avec des collaborateurs. Son point de départ : un état des lieux. On regarde comment vous travaillez avant toute proposition. Parlons-en : écrivez-nous. Pour une petite ou moyenne entreprise, la Journée IA est une première étape.",
+    "aiSummary": "Ce logo large est celui d'Axion-IA, start-up française. Elle commence par un état des lieux de votre façon de travailler.",
+    "metaTitle": "Logo horizontal d'Axion-IA, version large",
+    "metaDescription": "Une pilule à bordure orange, le nom Axion-IA.com en noir et orange. La signature d'une start-up française qui part d'un état des lieux chez vous.",
+    "ogTitle": "Axion-IA : le logo en pilule large",
+    "ogDescription": "Une pilule orange et blanche, un nom en noir et orange, et .com entre deux filets.",
+    "embedTitle": "Logo en pilule, version large",
+    "keywordsPrimary": "logo Axion-IA horizontal",
+    "keywordsSecondary": [
+      "pilule à bordure orange",
+      "signature de la marque",
+      "état des lieux"
+    ],
+    "faq": [
+      {
+        "question": "Où utiliser cette version large du logo ?",
+        "reponse": "Sur un document, une page de présentation ou un en-tête, là où la largeur ne manque pas."
+      },
+      {
+        "question": "Par quoi commence Axion-IA avec une entreprise ?",
+        "reponse": "Par un état des lieux : on regarde votre façon de travailler avant toute proposition."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "marque à signer sur un document large",
+      "secteur": "aucun",
+      "processus": [
+        "communication"
+      ],
+      "offre": "audit"
+    }
+  }
+}

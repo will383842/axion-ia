@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-paris-consultante-tour-eiffel-performance-28-pourcent-banniere",
+  "lot": "paquet-09",
+  "module": "ville",
+  "villeSlug": "paris",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Paris : mieux suivre vos devis en cours",
+    "alt": "Femme à un ordinateur portable, table de café sur les quais de Seine, tour Eiffel au fond, encarts d'indicateurs à gauche",
+    "caption": "Un visuel pour parler, avec votre responsable commercial, du suivi des devis en attente.",
+    "description": "À Paris, vos devis en cours attendent-ils une relance que personne n'a le temps d'envoyer ? Sur cette bannière, une femme en blazer marine tape sur un ordinateur portable. Elle est assise à une table de café, sur un quai de Seine. Derrière elle, un pont de pierre, des immeubles haussmanniens et la tour Eiffel. À gauche, le logo Axion-IA, le mot Paris et des encarts d'indicateurs. Une rangée d'icônes court en bas. Prenons l'exemple d'une entreprise du bâtiment parisienne. Les devis partent, puis plus rien. Un audit regarde comment votre équipe suit ses demandes. Il propose des gestes simples. Écrivez-nous.",
+    "aiSummary": "À Paris, l'audit d'Axion-IA regarde comment une entreprise suit ses devis. Il propose ensuite des gestes simples à essayer.",
+    "metaTitle": "Audit IA à Paris pour le suivi de vos devis",
+    "metaDescription": "Une table de café sur les quais de Seine, la tour Eiffel au fond et des encarts à gauche. Une image de Paris pour parler du suivi de vos devis en cours.",
+    "ogTitle": "Paris : que deviennent vos devis ?",
+    "ogDescription": "Un ordinateur sur une table de café, la tour Eiffel au fond : parlons des devis qui attendent.",
+    "embedTitle": "Paris, table de café et tour Eiffel",
+    "keywordsPrimary": "audit IA Paris devis",
+    "keywordsSecondary": [
+      "suivi des devis",
+      "entreprise du bâtiment parisienne",
+      "relances commerciales"
+    ],
+    "faq": [
+      {
+        "question": "Que regarde l'audit dans le suivi des devis ?",
+        "reponse": "Le trajet d'un devis, de l'envoi à la réponse. On note où il attend et qui le relance."
+      },
+      {
+        "question": "Mon équipe commerciale doit-elle changer d'outil ?",
+        "reponse": "Pas d'office. On part de vos outils et de vos habitudes avant de proposer quoi que ce soit."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/implantations/ile-de-france/paris"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "devis envoyés puis jamais relancés",
+      "secteur": "BTP",
+      "processus": [
+        "devis-relances",
+        "suivi-commercial"
+      ],
+      "offre": "audit"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-paris-formation-ia-haussmann-se-former-comprendre-agir-banniere",
+  "lot": "paquet-09",
+  "module": "interventions",
+  "villeSlug": "paris",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Paris : former l'équipe de votre étude à l'IA",
+    "alt": "Toits de Paris et tour Eiffel au-dessus de feuillages, à droite d'un texte et du logo Axion-IA, sur fond crème",
+    "caption": "Une image à partager avec les collaborateurs de votre étude avant de les former.",
+    "description": "Dans votre étude parisienne, chacun utilise-t-il l'IA un peu à sa façon, sans méthode commune ? À gauche, le logo Axion-IA, un slogan sur la formation et la mention Paris. À droite, une vue de Paris : toits en zinc, immeubles clairs, tour Eiffel, et des fleurs floues au premier plan. Prenons l'exemple d'une étude d'avocats. Chaque avocat rédige ses courriers et ses notes comme il peut. Une formation pratique donne à toute l'équipe les mêmes bases, sur ses propres dossiers. Elle aide aussi à décider ce que l'on ne confie pas à l'outil. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Paris, les formations d'Axion-IA donnent aux équipes d'une étude les mêmes bases sur l'IA. Elles s'appuient sur leurs propres dossiers.",
+    "metaTitle": "Formation IA à Paris pour études d'avocats",
+    "metaDescription": "Des toits parisiens, la tour Eiffel et un slogan à côté du logo. Une image pour parler d'une formation commune à l'IA pour toute l'équipe de votre étude.",
+    "ogTitle": "Paris : les mêmes bases pour toute l'étude",
+    "ogDescription": "Toits de zinc, tour Eiffel et slogan de formation pour ouvrir la discussion avec l'équipe.",
+    "embedTitle": "Paris, toits et slogan de formation",
+    "keywordsPrimary": "formation IA Paris avocats",
+    "keywordsSecondary": [
+      "étude d'avocats",
+      "bases communes",
+      "courriers et notes"
+    ],
+    "faq": [
+      {
+        "question": "Toute l'étude doit-elle suivre la formation ?",
+        "reponse": "Non. Vous choisissez les participants. Le mieux est de commencer par ceux qui rédigent le plus."
+      },
+      {
+        "question": "Que ne confie-t-on pas à l'outil dans une étude ?",
+        "reponse": "Les points sensibles : secrets de dossier, conseils juridiques. On fixe ces limites ensemble pendant la formation."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/implantations/ile-de-france/paris"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "pratiques d'IA différentes d'un avocat à l'autre",
+      "secteur": "droit",
+      "processus": [
+        "communication",
+        "qualite"
+      ],
+      "offre": "formations"
+    }
+  }
+}

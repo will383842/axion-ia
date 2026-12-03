@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-lyon-formation-ia-presquile-fourviere-se-former-banniere",
+  "lot": "paquet-09",
+  "module": "interventions",
+  "villeSlug": "lyon",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Lyon : former l'équipe de votre brasserie à l'IA",
+    "alt": "Panorama de Lyon avec Fourvière, un clocher et un pont sur la rivière, à droite d'un texte et du logo Axion-IA",
+    "caption": "Une image à partager avec l'équipe de salle et de cuisine pour lancer la discussion sur la formation.",
+    "description": "Dans votre brasserie lyonnaise, les plannings et les commandes de la semaine se règlent-ils toujours au dernier moment ? À gauche, sous le logo Axion-IA, un message en trois temps invite à se former, comprendre et agir avec l'IA. Une mention précise : formations et interventions à Lyon. À droite, un panorama de la ville. On y voit Fourvière et sa tour métallique, un clocher gothique, des façades ocre et un pont. Le patron prépare le planning du personnel et les bons de commande tard le soir. Une formation pratique apprend à votre équipe à s'aider de l'IA sur ces tâches. Vous gardez la décision. Écrivez-nous pour en parler.",
+    "aiSummary": "À Lyon, les formations d'Axion-IA apprennent à l'équipe d'une brasserie à s'aider de l'IA pour ses plannings et ses commandes. Le patron garde la décision.",
+    "metaTitle": "Formation IA à Lyon pour brasseries et restaurants",
+    "metaDescription": "La colline de Fourvière, un clocher et un pont sur la rivière, à côté du logo. Une image de Lyon pour parler de formation avec l'équipe de votre brasserie.",
+    "ogTitle": "Lyon : la brasserie se forme à l'IA",
+    "ogDescription": "Fourvière, façades colorées et pont sur la rivière pour ouvrir la discussion sur la formation.",
+    "embedTitle": "Lyon, Fourvière et message de formation",
+    "keywordsPrimary": "formation IA Lyon brasserie",
+    "keywordsSecondary": [
+      "restaurant lyonnais",
+      "planning du personnel",
+      "commandes de la semaine"
+    ],
+    "faq": [
+      {
+        "question": "Mon équipe de salle peut-elle suivre cette formation ?",
+        "reponse": "Oui. Les exemples viennent du service et de la cuisine, avec des mots simples."
+      },
+      {
+        "question": "La formation se fait-elle à Lyon même ?",
+        "reponse": "Oui, à Lyon. Le lieu et la date se fixent avec vous."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/implantations/auvergne-rhone-alpes/lyon"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "plannings et commandes réglés au dernier moment",
+      "secteur": "hôtellerie-restauration",
+      "processus": [
+        "planning",
+        "achats-stocks"
+      ],
+      "offre": "formations"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans",
+  "lot": "paquet-09",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Former une équipe entière dans une même salle",
+    "alt": "Salle claire au plafond industriel, public assis vu de dos, intervenant devant un grand écran présentant un assistant d'IA",
+    "caption": "Un exemple de séance collective : une présentation sur écran, chacun avec ses questions.",
+    "description": "Former tous vos salariés d'un coup vous semble-t-il compliqué à organiser ? Sur cette photo, une salle claire au plafond industriel accueille un public assis, vu de dos. Quelques personnes ont un ordinateur portable ouvert. Au fond, un homme en chemise blanche parle devant un grand écran. L'écran présente un assistant d'IA et quelques lignes de texte. Des plantes vertes et de grandes fenêtres éclairent la pièce. Prenons l'exemple d'une coopérative agricole aux équipes réparties sur plusieurs sites. Une formation collective réunit chacun autour de cas tirés de son quotidien. Parlons-en : écrivez-nous.",
+    "aiSummary": "Axion-IA organise des formations collectives pour réunir une équipe autour de cas tirés de son quotidien. Chacun repart avec ses réponses.",
+    "metaTitle": "Formation IA collective pour équipes d'une coopérative",
+    "metaDescription": "Une salle pleine, un intervenant et un écran présentant un assistant d'IA. Une photo pour parler d'une formation réunissant toute une équipe sur ses cas réels.",
+    "ogTitle": "Une même salle pour toute l'équipe",
+    "ogDescription": "Un public assis, un intervenant, un écran : à quoi ressemble une formation collective à l'IA.",
+    "embedTitle": "Séance de formation collective",
+    "keywordsPrimary": "formation IA collective",
+    "keywordsSecondary": [
+      "coopérative agricole",
+      "équipes sur plusieurs sites",
+      "séance en salle"
+    ],
+    "faq": [
+      {
+        "question": "Combien de personnes peut-on former dans une même séance ?",
+        "reponse": "Cela se règle selon votre entreprise : une équipe, un service ou plusieurs sites réunis dans une salle."
+      },
+      {
+        "question": "Chacun peut-il poser ses propres questions ?",
+        "reponse": "Oui. La séance part de cas tirés du quotidien, et chaque participant peut interroger l'intervenant."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "équipes nombreuses à former sans les disperser",
+      "secteur": "agriculture",
+      "processus": [
+        "communication",
+        "qualite"
+      ],
+      "offre": "formations"
+    }
+  }
+}

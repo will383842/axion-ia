@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-logo-horizontal-fond-blanc",
+  "lot": "paquet-09",
+  "module": "logo",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Logo Axion-IA horizontal sur fond blanc",
+    "alt": "Logo Axion-IA.com dans une pilule à bordure orange, lettres noires et orange épaisses, fond blanc à damier pâle",
+    "caption": "Pour un en-tête de courrier ou de devis où le nom de la marque doit se lire d'un coup d'œil.",
+    "description": "Ce logo d'Axion-IA est une longue pilule blanche à bordure orange. Les lettres sont épaisses : « Axion » en noir, « IA » en orange penché. Le point du « i » est bien rond. Sous le nom, « .com » se glisse entre deux filets orange. Un damier très pâle se devine derrière. Axion-IA est une start-up française avec des collaborateurs. Quand une mise en place sur mesure est décidée, elle part de vos outils et de vos façons de faire. L'équipe l'adapte à votre métier. Une question sur la manière de procéder ? Écrivez-nous.",
+    "aiSummary": "Ce logo horizontal est celui d'Axion-IA, start-up française. Sa mise en place sur mesure part de vos outils et de vos habitudes.",
+    "metaTitle": "Logo horizontal d'Axion-IA sur fond blanc",
+    "metaDescription": "Une pilule à bordure orange, des lettres noires et orange bien épaisses et .com entre deux filets. La marque d'une start-up qui s'adapte à votre métier.",
+    "ogTitle": "Axion-IA : le logo horizontal",
+    "ogDescription": "De grosses lettres noires et orange dans une pilule à bordure orange, sur fond blanc.",
+    "embedTitle": "Logo horizontal sur fond blanc",
+    "keywordsPrimary": "logo Axion-IA fond blanc",
+    "keywordsSecondary": [
+      "en-tête de devis",
+      "lettres noires et orange",
+      "mise en place sur mesure"
+    ],
+    "faq": [
+      {
+        "question": "Pour quels documents ce logo convient-il ?",
+        "reponse": "Pour un en-tête de courrier, un devis ou une page de garde, sur fond clair."
+      },
+      {
+        "question": "Que veut dire « mise en place sur mesure » ?",
+        "reponse": "On installe l'IA à votre façon de travailler, avec les logiciels que vous employez déjà."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "marque à poser en en-tête de documents",
+      "secteur": "aucun",
+      "processus": [
+        "communication"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

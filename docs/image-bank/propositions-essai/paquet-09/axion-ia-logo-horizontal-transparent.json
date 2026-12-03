@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-logo-horizontal-transparent",
+  "lot": "paquet-09",
+  "module": "logo",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Logo Axion-IA en pilule, posé au centre d'un carré blanc",
+    "alt": "Logo Axion-IA.com dans une pilule à bordure orange vif, placée au centre d'un grand carré blanc, noir et orange",
+    "caption": "Pour caler le logo au centre d'un visuel carré, sur un support de présentation.",
+    "description": "Ici, le logo d'Axion-IA flotte au milieu d'un grand carré blanc. La pilule à bordure orange vif est centrée, avec de larges espaces au-dessus et en dessous. « Axion » est en noir, « IA » en orange penché et « .com » en orange entre deux filets. Axion-IA est une start-up française. Elle intervient partout en France, auprès des équipes de petites et moyennes entreprises. Les dates se fixent avec vous. Pour organiser une formation près de chez vous, écrivez-nous.",
+    "aiSummary": "Ce logo centré est celui d'Axion-IA, start-up française. Elle intervient partout en France, auprès des équipes de petites et moyennes entreprises.",
+    "metaTitle": "Logo d'Axion-IA centré sur fond blanc",
+    "metaDescription": "Le logo Axion-IA.com, dans une pilule orange vif, centré dans un grand carré blanc. La marque d'une start-up qui intervient partout en France.",
+    "ogTitle": "Axion-IA : le logo centré",
+    "ogDescription": "Une pilule orange vif au milieu d'un carré blanc, avec le nom en noir et orange.",
+    "embedTitle": "Logo centré dans un carré blanc",
+    "keywordsPrimary": "logo Axion-IA centré",
+    "keywordsSecondary": [
+      "carré blanc",
+      "interventions partout en France",
+      "formation près de chez vous"
+    ],
+    "faq": [
+      {
+        "question": "Où utiliser ce logo entouré de blanc ?",
+        "reponse": "Sur un visuel carré : diapositive, vignette de réseau social, couverture de document."
+      },
+      {
+        "question": "Dans quelles régions Axion-IA intervient-elle ?",
+        "reponse": "Partout en France. Les dates et les lieux se fixent avec vous."
+      }
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/implantations"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "marque centrée sur un visuel carré",
+      "secteur": "aucun",
+      "processus": [
+        "communication"
+      ],
+      "offre": "formations"
+    }
+  }
+}
