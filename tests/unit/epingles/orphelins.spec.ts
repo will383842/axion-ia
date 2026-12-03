@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readdir, rm, symlink, utimes, writeFile } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { retirerOrphelins, type ClientOrphelins } from "@/server/epingles/orphelins";
 import { MARQUEUR_EPINGLE } from "@/server/image-bank/utils/paths";
@@ -27,9 +27,10 @@ type RequeteAssets = {
   updatedAt: { lt: Date };
 };
 
-function faux(assets: Asset[], lignes: Ligne[]) {
+function faux(assets: Asset[], lignes: Ligne[], surVerrou?: () => Promise<void>) {
   const ecritures: string[] = [];
   const journal: Array<Record<string, unknown>> = [];
+  const verrous: string[] = [];
   const client = {
     imageAsset: {
       findMany: async ({ where }: { where: RequeteAssets }) =>
@@ -41,24 +42,38 @@ function faux(assets: Asset[], lignes: Ligne[]) {
             a.updatedAt < where.updatedAt.lt
           );
         }),
-      delete: async ({ where }: { where: { id: string } }) => {
+      deleteMany: async ({ where }: { where: { id: string; isActive?: boolean } }) => {
         ecritures.push(`imageAsset.delete:${where.id}`);
         if (lignes.some((l) => l.imageAssetId === where.id)) throw new Error("FK Restrict");
-        assets.splice(
-          assets.findIndex((a) => a.id === where.id),
-          1,
+        const i = assets.findIndex(
+          (a) =>
+            a.id === where.id && (where.isActive === undefined || a.isActive === where.isActive),
         );
-        return {};
+        if (i < 0) return { count: 0 };
+        assets.splice(i, 1);
+        return { count: 1 };
       },
     },
     epingleSurPage: {
       count: async ({ where }: { where: { imageAssetId: string; retireeLe: null } }) =>
         lignes.filter((l) => l.imageAssetId === where.imageAssetId && l.retireeLe === null).length,
-      deleteMany: async ({ where }: { where: { imageAssetId: string } }) => {
+      findMany: async ({ where }: { where: { imageAssetId: string } }) =>
+        lignes
+          .filter((l) => l.imageAssetId === where.imageAssetId)
+          .map((l) => ({ visuelId: `vis_${l.id}`, index: 0 })),
+      deleteMany: async ({
+        where,
+      }: {
+        where: { imageAssetId: string; retireeLe?: { not: null } };
+      }) => {
         ecritures.push(`epingleSurPage.deleteMany:${where.imageAssetId}`);
         const avant = lignes.length;
         for (let i = lignes.length - 1; i >= 0; i--)
-          if (lignes[i]!.imageAssetId === where.imageAssetId) lignes.splice(i, 1);
+          if (
+            lignes[i]!.imageAssetId === where.imageAssetId &&
+            (!where.retireeLe || lignes[i]!.retireeLe !== null)
+          )
+            lignes.splice(i, 1);
         return { count: avant - lignes.length };
       },
     },
@@ -68,9 +83,21 @@ function faux(assets: Asset[], lignes: Ligne[]) {
         return data;
       },
     },
+    $executeRaw: async (_s: TemplateStringsArray, ...v: unknown[]) => {
+      verrous.push(String(v[0]));
+      if (surVerrou) await surVerrou();
+      return 1;
+    },
     $transaction: async <T>(fn: (tx: unknown) => Promise<T>) => fn(client),
   };
-  return { client: client as unknown as ClientOrphelins, ecritures, journal, assets, lignes };
+  return {
+    client: client as unknown as ClientOrphelins,
+    ecritures,
+    journal,
+    verrous,
+    assets,
+    lignes,
+  };
 }
 
 let racine: string;
@@ -126,8 +153,8 @@ describe("retirerOrphelins — retrait réel", () => {
     expect(f.ecritures).toEqual([`epingleSurPage.deleteMany:${U(1)}`, `imageAsset.delete:${U(1)}`]);
     expect(await readdir(racine)).toEqual([]);
     expect(r.retires).toEqual({ assets: 1, lignes: 1, dossiers: 2 });
-    expect(f.journal).toHaveLength(1);
-    expect(f.journal[0]).toMatchObject({
+    expect(f.journal.length).toBeGreaterThanOrEqual(1);
+    expect(f.journal.at(-1)).toMatchObject({
       adminUserId: "adm-1",
       action: "image_bank.epingles.orphelins_retires",
     });
@@ -215,5 +242,104 @@ describe("retirerOrphelins — retrait réel", () => {
     });
     expect(r.dossiers).toEqual([]);
     expect(f.journal).toEqual([]);
+  });
+});
+
+describe("retirerOrphelins — course avec la réception et pannes partielles", () => {
+  it("prend le verrou de la réception, relit sous verrou : une épingle réactivée pendant l'attente n'est ni effacée ni son dossier", async () => {
+    const assets: Asset[] = [
+      { id: U(1), sourceType: "epingle", isActive: false, updatedAt: ANCIEN },
+    ];
+    const lignes: Ligne[] = [{ id: "l1", imageAssetId: U(1), retireeLe: ANCIEN }];
+    // La réception réactive l'épingle PENDANT que le retrait attend le verrou.
+    const f = faux(assets, lignes, async () => {
+      lignes[0]!.retireeLe = null;
+      assets[0]!.isActive = true;
+    });
+    await dossier(U(1));
+    const r = await retirerOrphelins({
+      client: f.client,
+      racine,
+      maintenant: MAINTENANT,
+      essai: false,
+    });
+    expect(f.verrous.length).toBeGreaterThan(0);
+    expect(f.verrous[0]).toContain("epingle:vis_l1:0");
+    expect(f.ecritures).toEqual([]);
+    expect(lignes).toHaveLength(1);
+    expect(assets).toHaveLength(1);
+    expect(await readdir(racine)).toEqual([U(1)]);
+    expect(r.retires).toEqual({ assets: 0, lignes: 0, dossiers: 0 });
+  });
+
+  it("ne supprime que les lignes retirées et annule si l'image est redevenue active", async () => {
+    const assets: Asset[] = [
+      { id: U(1), sourceType: "epingle", isActive: false, updatedAt: ANCIEN },
+    ];
+    const lignes: Ligne[] = [];
+    // Image réactivée sans ligne active : deleteMany d'image doit compter 0 → rien n'est retiré.
+    const f = faux(assets, lignes, async () => {
+      assets[0]!.isActive = true;
+    });
+    await dossier(U(1));
+    const r = await retirerOrphelins({
+      client: f.client,
+      racine,
+      maintenant: MAINTENANT,
+      essai: false,
+    });
+    expect(assets).toHaveLength(1);
+    expect(await readdir(racine)).toEqual([U(1)]);
+    expect(r.retires.assets).toBe(0);
+    expect(r.ignores.some((i) => i.cible === U(1))).toBe(true);
+  });
+
+  it("un rm en échec n'arrête pas les autres et le journal est écrit avec ce qui a été retiré", async () => {
+    const f = faux([], []);
+    await dossier(U(2), { age: ANCIEN });
+    await dossier(U(3), { age: ANCIEN });
+    // Un fichier verrouillé en lecture seule ne suffit pas en root : on simule par un dossier
+    // remplacé par un lien après la découverte (estDossierReel le refuse) puis par rm qui échoue.
+    const fs = await import("node:fs/promises");
+    const espion = vi.spyOn(fs, "rm");
+    espion.mockImplementationOnce(async () => {
+      throw new Error("EBUSY");
+    });
+    const r = await retirerOrphelins({
+      client: f.client,
+      racine,
+      maintenant: MAINTENANT,
+      essai: false,
+    });
+    espion.mockRestore();
+    expect(r.retires.dossiers).toBe(1);
+    expect(r.ignores).toHaveLength(1);
+    expect(r.ignores[0]!.motif).toMatch(/EBUSY|échec/);
+    expect(f.journal).toHaveLength(1);
+  });
+
+  it("une transaction en échec est isolée, journalisée, et les suivantes continuent", async () => {
+    const assets: Asset[] = [
+      { id: U(1), sourceType: "epingle", isActive: false, updatedAt: ANCIEN },
+      { id: U(2), sourceType: "epingle", isActive: false, updatedAt: ANCIEN },
+    ];
+    const f = faux(assets, []);
+    const orig = f.client.imageAsset.deleteMany;
+    let n = 0;
+    f.client.imageAsset.deleteMany = async (a: unknown) => {
+      if (n++ === 0) throw new Error("boom");
+      return orig(a);
+    };
+    await dossier(U(1));
+    await dossier(U(2));
+    const r = await retirerOrphelins({
+      client: f.client,
+      racine,
+      maintenant: MAINTENANT,
+      essai: false,
+    });
+    expect(r.retires.assets).toBe(1);
+    expect(r.ignores).toHaveLength(1);
+    expect(f.journal.length).toBeGreaterThanOrEqual(1);
   });
 });

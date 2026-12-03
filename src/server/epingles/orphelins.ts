@@ -34,13 +34,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export interface ClientOrphelins {
   imageAsset: {
     findMany(a: unknown): Promise<Array<{ id: string }>>;
-    delete(a: unknown): Promise<unknown>;
+    deleteMany(a: unknown): Promise<{ count: number }>;
   };
   epingleSurPage: {
     count(a: unknown): Promise<number>;
+    findMany(a: unknown): Promise<Array<{ visuelId: string; index: number }>>;
     deleteMany(a: unknown): Promise<{ count: number }>;
   };
   activityLog: { create(a: unknown): Promise<unknown> };
+  $executeRaw(strings: TemplateStringsArray, ...valeurs: unknown[]): Promise<number>;
   $transaction<T>(fn: (tx: ClientOrphelins) => Promise<T>): Promise<T>;
 }
 
@@ -83,6 +85,12 @@ async function aLeMarqueur(dossier: string): Promise<boolean> {
     return (await lstat(join(dossier, MARQUEUR_EPINGLE))).isFile();
   } catch {
     return false;
+  }
+}
+
+class ErreurRetraitAnnule extends Error {
+  constructor(id: string) {
+    super(`image ${id} réactivée ou absente : retrait annulé`);
   }
 }
 
@@ -158,13 +166,27 @@ export async function retirerOrphelins(options: OptionsOrphelins = {}): Promise<
   const dossiersARetirer = new Set<string>(rapport.dossiers);
   for (const id of aRetirer) {
     const ok = await client.$transaction(async (tx) => {
-      // Relecture sous transaction : une épingle réactivée entre-temps bloque le retrait.
+      // Même verrou que la réception (`verrouiller(visuelId, index)`, reception.ts) : une réactivation
+      // concurrente attend la fin de ce retrait, ou est vue ici par la relecture ci-dessous.
+      const lignes = await tx.epingleSurPage.findMany({
+        where: { imageAssetId: id },
+        select: { visuelId: true, index: true },
+      });
+      const cles = lignes.map((l) => `epingle:${l.visuelId}:${l.index}`).sort();
+      for (const cle of cles) {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${cle}))`;
+      }
+      // Relecture SOUS verrou : une épingle réactivée entre-temps bloque le retrait.
       const actives = await tx.epingleSurPage.count({
         where: { imageAssetId: id, retireeLe: null },
       });
       if (actives > 0) return null;
-      const { count } = await tx.epingleSurPage.deleteMany({ where: { imageAssetId: id } });
-      await tx.imageAsset.delete({ where: { id } });
+      // Seulement les lignes retirées ; l'image seulement si elle est toujours désactivée.
+      const { count } = await tx.epingleSurPage.deleteMany({
+        where: { imageAssetId: id, retireeLe: { not: null } },
+      });
+      const image = await tx.imageAsset.deleteMany({ where: { id, isActive: false } });
+      if (image.count !== 1) throw new ErreurRetraitAnnule(id);
       return count;
     });
     if (ok === null) {
