@@ -267,6 +267,51 @@ describe("passerKbisAuto", () => {
     },
   );
 
+  it("marqueur « introuvable » + registre en panne à ce passage → aucun e-mail", async () => {
+    bd.apporteurs = [
+      dossier("app-1", {
+        declarations: {
+          _registre_indisponible: "2026-12-02T09:00:00.000Z",
+          _registre_raison: "introuvable",
+        },
+      }),
+    ];
+    bd.registre = { ok: false, raison: "indisponible" };
+    const b = await passer(T0);
+    expect(b.demandes).toBe(0);
+    expect(b.ecartes).toBe(1);
+    expect(bd.logs).toHaveLength(0);
+  });
+
+  it("marqueur « indisponible » + registre indisponible → un e-mail", async () => {
+    const b = await passer(T0);
+    expect(b.demandes).toBe(1);
+    expect(bd.logs).toHaveLength(1);
+  });
+
+  it("ancien marqueur sans raison → traité comme indisponible", async () => {
+    bd.apporteurs = [
+      dossier("app-1", { declarations: { _registre_indisponible: "2026-12-02T09:00:00.000Z" } }),
+    ];
+    const b = await passer(T0);
+    expect(b.demandes).toBe(1);
+  });
+
+  it("ordre : les « introuvable » passent en dernier sous le plafond", async () => {
+    const introuvable = {
+      _registre_indisponible: "2026-12-02T09:00:00.000Z",
+      _registre_raison: "introuvable",
+    };
+    bd.apporteurs = [
+      ...Array.from({ length: 5 }, (_, i) => dossier(`intro-${i}`, { declarations: introuvable })),
+      ...Array.from({ length: PLAFOND_KBIS_AUTO }, (_, i) => dossier(`vrai-${i}`)),
+    ];
+    const b = await passer(T0);
+    expect(b.demandes).toBe(PLAFOND_KBIS_AUTO);
+    expect(bd.logs.every((l) => String(l.entityId).startsWith("vrai-"))).toBe(true);
+    expect(bd.registreAppels).toBe(PLAFOND_KBIS_AUTO);
+  });
+
   it("pas de relance à J+7 si la demande a rebondi", async () => {
     await passer(T0);
     bd.logs[0]!.bounceType = "hard";
