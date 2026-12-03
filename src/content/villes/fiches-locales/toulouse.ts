@@ -158,4 +158,38 @@ export const FICHE_TOULOUSE: FicheLocale = {
       a: "Les activités scientifiques, techniques et administratives rassemblent 3 913 établissements et 57 104 salariés, plus que toute autre branche chiffrée, devant le commerce (3 011 établissements, 24 385 salariés). Les autres services comptent 1 918 établissements, l’hébergement-restauration 1 851. Ce sont des métiers de dossiers, de courriels et de devis, où un assistant IA a une prise concrète : rédiger, résumer, trier, comparer.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Le Capitole, bâtiment du XVIIIᵉ siècle, abrite l’hôtel de ville et le Théâtre du Capitole. La basilique Saint-Sernin, bâtie pour l’essentiel entre 1080 et 1120, est inscrite à l’UNESCO au titre des chemins de Compostelle. Le canal du Midi, classé lui aussi, relie Toulouse à la Méditerranée : un décor que les dirigeants de la ville longent chaque jour pour rejoindre un rendez-vous ou un atelier.",
+        sources: [
+          "https://www.toulouse-tourisme.com/en/unmissables/",
+          "https://www.toulouse-tourisme.com/?p=5907",
+          "https://us.france.fr/en/occitanie-south-of-france/article/visit-toulouse-0",
+        ],
+      },
+      {
+        texte:
+          "Le marché couvert Victor Hugo, que l’office de tourisme présente comme le plus grand de la ville, réserve les produits du terroir au rez-de-chaussée et des restaurants à l’étage. Côté table, le cassoulet tient son nom de la cassole en terre cuite, et la saucisse de Toulouse en est la vedette. En février, la Fête de la violette occupe la place du Capitole, avec rempotage, expositions et marché de producteurs et d’artisans, entrée libre.",
+        sources: [
+          "https://www.toulouse-tourisme.com/commerce/marche-couvert-victor-hugo/",
+          "https://metropole.toulouse.fr/annuaire/marche-couvert-victor-hugo",
+          "https://www.toulouse-tourisme.com/manger-boire-un-verre/les-specialites-culinaires-de-toulouse/",
+          "https://www.toulouse-tourisme.com/en/agenda/fete-de-la-violette",
+        ],
+      },
+      {
+        texte:
+          "L’aéronautique et l’espace ont leur pôle : Aerospace Valley, créé en 2005, couvre l’Occitanie et la Nouvelle-Aquitaine. Le site Airbus Jean-Luc Lagardère, contigu à l’aéroport de Toulouse-Blagnac et ouvert en 2004 pour l’A380, a vu inaugurer le 15 juin 2026 une seconde ligne d’assemblage final A320, après la première de juillet 2023. À Blagnac, commune voisine, le musée Aeroscopia conserve le premier prototype d’A320 et l’A380 MSN002.",
+        sources: [
+          "https://www.entreprises.gouv.fr/fr/innovation/poles-de-competitivite/aerospace-valley",
+          "https://www.airbus.com/en/newsroom/press-releases/2004-05-airbus-a380-assembly-site-is-opened-by-french-prime-minister",
+          "https://www.airbus.com/fr/newsroom/press-releases/2026-06-airbus-inaugure-une-deuxieme-ligne-dassemblage-final-de-la-famille-a320-a-toulouse",
+          "https://www.aeroscopia.fr/en/infospratiques",
+        ],
+      },
+    ],
+  },
 };
