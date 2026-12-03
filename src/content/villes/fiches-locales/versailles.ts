@@ -131,7 +131,7 @@ export const FICHE_VERSAILLES: FicheLocale = {
       nom: "Cap Digital",
       categorie: "pole",
       url: "https://www.capdigital.com/",
-      role: "pôle européen de la transition numérique et écologique",
+      role: "pôle de compétitivité du numérique et de la transition écologique",
       consulteLe: "2026-12-03",
     },
     {
@@ -146,7 +146,7 @@ export const FICHE_VERSAILLES: FicheLocale = {
     tissu:
       "Versailles compte, selon l’Urssaf à fin 2025, 3 139 employeurs privés et 31 949 salariés. Les services scientifiques, techniques et administratifs sont premiers : 949 établissements et 8 054 salariés. Le commerce suit avec 494 établissements, devant les autres services (343) et l’hébergement-restauration (326). Côté emploi, la part privée de l’administration, de l’enseignement et de la santé atteint 9 014 salariés dans 300 établissements, et l’information-communication compte 150 établissements et 1 111 salariés.",
     ecosysteme:
-      "Selon des documents publics de l’agglomération et de la Région, le quartier de Satory, à Versailles, est concerné par un contrat régional de quartiers innovants et écologiques signé par Versailles Grand Parc et l’EPA Paris-Saclay. Ce repère reste local ; les trois suivants sont régionaux : Systematic Paris-Region, pôle des Deep Tech, Cap Digital, pour la transition numérique et écologique, et la CCI Paris Île-de-France. Aucun lien contractuel ne nous unit à ces structures franciliennes, qui ne sont pas des relais locaux : lire leurs sites aide seulement à situer l’écosystème d’innovation autour de Satory.",
+      "Selon des documents publics de l’agglomération et de la Région, le secteur de Satory Ouest, à Versailles, est concerné par un contrat régional de quartiers innovants et écologiques signé par Versailles Grand Parc et l’EPA Paris-Saclay. Ce repère reste local ; les trois suivants sont régionaux : les pôles de compétitivité Systematic Paris-Region (Deep Tech) et Cap Digital (numérique), ainsi que la CCI Paris Île-de-France. Aucun lien contractuel ne nous unit à ces structures franciliennes, qui ne sont pas des relais locaux : lire leurs sites aide seulement à situer l’écosystème d’innovation autour de Satory.",
     zone: "Versailles est l’une des 18 communes de Versailles Grand Parc (270 584 habitants), avec Le Chesnay-Rocquencourt, Viroflay, Vélizy-Villacoublay, Saint-Cyr-l’École et Buc. Rien n’y est installé de notre côté : la journée se déroule chez vous, 2 à 4 h d’audit puis 4 h de formation pour 15 participants au plus, après un entretien gratuit de 45 minutes qui arrête date et lieu.",
   },
   faqLocale: [
@@ -168,7 +168,7 @@ export const FICHE_VERSAILLES: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Le Potager du Roi, créé à la fin des années 1670 (de 1678 à 1682 selon la ville), cultive toujours des légumes, des aromatiques et près de 4 000 arbres fruitiers, et abrite l’École nationale supérieure de paysage. Le bon geste, répété, y produit ses effets.",
+          "Le Potager du Roi, aménagé entre 1678 et 1683 par Jean-Baptiste de La Quintinie pour Louis XIV, cultive toujours des légumes et plusieurs milliers d’arbres fruitiers, et abrite l’École nationale supérieure de paysage. Le bon geste, répété, y produit ses effets.",
         sources: [
           "https://www.versailles.fr/220/decouvrir-versailles/histoire-de-versailles/curiosites-botaniques.htm",
           "https://www.versaillesgrandparc.fr/1236-5603/au-quotidien/la-culture-pour-tous/catalogue-des-visites-scolaires/ficheAnnu/potager-du-roi.htm",
@@ -176,7 +176,7 @@ export const FICHE_VERSAILLES: FicheLocale = {
       },
       {
         texte:
-          "Le parc du château vit au rythme des Grandes Eaux Musicales, chaque week-end du 1ᵉʳ avril au 30 octobre pour la saison 2026. Ces jours-là, la ville se peuple de promeneurs : mieux vaut caler ses rendez-vous en conséquence.",
+          "Le parc du château vit au rythme des Grandes Eaux Musicales, chaque samedi et dimanche, d’avril au 1ᵉʳ novembre pour la saison 2026. Ces jours-là, la ville se peuple de promeneurs : mieux vaut caler ses rendez-vous en conséquence.",
         sources: ["https://bienvenue.chateauversailles.fr/fr/parc/bienvenue"],
       },
     ],
