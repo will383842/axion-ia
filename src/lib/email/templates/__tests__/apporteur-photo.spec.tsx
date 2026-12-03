@@ -20,6 +20,7 @@ describe(NOM, () => {
     expect(t).not.toContain("Martin");
     expect(t).toContain("Ce que la photo doit respecter : La photo est nette et bien éclairée.");
     expect(t).toContain("Votre page est gardée");
+    expect(t).toContain("L'ancienne n'est pas affichée.");
   });
   it("sans motif, l'e-mail part quand même (sans phrase de motif)", async () => {
     const r = await renderEmailTemplate(NOM as never, "fr", { prenom: "Claire" });

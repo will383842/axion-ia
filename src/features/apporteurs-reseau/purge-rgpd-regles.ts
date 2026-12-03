@@ -1,8 +1,7 @@
 // Réseau d'apporteurs — PR N (#2464, point 6) : QUAND les données d'identité et de paiement d'un
 // apporteur sont effacées. Module PUR (aucune base, aucun `server-only`).
 //
-// ⚠️ À CONFIRMER PAR WILL : les cinq durées ci-dessous sont celles que le plan recommande ; Will ne
-// les a pas encore validées. Source : docs/rgpd/apporteurs-durees-conservation.md.
+// Durées validées le 29/11/2026 par Williams Jullin (« OK durées »). Source : docs/rgpd/apporteurs-durees-conservation.md.
 //
 // On n'efface JAMAIS une personne : fiche, présentations, commissions, autofactures, avoirs,
 // relevés, contrat signé restent. On efface les octets des pièces d'identité et des RIB, et les IBAN
@@ -10,15 +9,15 @@
 // l'échéance est `null` : on garde.
 
 /** Autofactures, avoirs, relevés, contrat signé : 10 ans après la clôture (C. com. L.123-22). JAMAIS purgés ici. */
-export const DUREE_COMPTABLE_ANS = 10; // À CONFIRMER PAR WILL
+export const DUREE_COMPTABLE_ANS = 10;
 /** Contrat signé puis terminé : 5 ans après T0 (C. com. L.110-4, C. civ. 2224). */
-export const DUREE_CONTRAT_TERMINE_ANS = 5; // À CONFIRMER PAR WILL
+export const DUREE_CONTRAT_TERMINE_ANS = 5;
 /** Dossier refusé : 6 mois après `refuseAt` (délai raisonnable de contestation). */
-export const DUREE_REFUSE_MOIS = 6; // À CONFIRMER PAR WILL
+export const DUREE_REFUSE_MOIS = 6;
 /** Dossier jamais signé et inactif : 24 mois sans activité (`majAt`). */
-export const DUREE_INACTIF_MOIS = 24; // À CONFIRMER PAR WILL
+export const DUREE_INACTIF_MOIS = 24;
 /** Pièce à retransmettre (jamais remplacée) : 6 mois après le dépôt (minimisation). */
-export const DUREE_PIECE_RETRANSMISE_MOIS = 6; // À CONFIRMER PAR WILL
+export const DUREE_PIECE_RETRANSMISE_MOIS = 6;
 
 export type ReglePurge = "contrat_termine_5ans" | "refuse_6mois" | "inactif_24mois" | "piece_6mois";
 

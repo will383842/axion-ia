@@ -1,7 +1,7 @@
 # Apporteurs — durées de conservation et purge RGPD (PR N, #2464 point 6)
 
-> ⚠️ **Toutes les durées ci-dessous sont celles que le plan recommande. Will ne les a pas encore validées : « À CONFIRMER PAR WILL ».**
-> Elles sont écrites en constantes nommées dans `src/features/apporteurs-reseau/purge-rgpd-regles.ts`.
+> ✅ **Durées validées le 29/11/2026 par Williams Jullin (« OK durées »)** : 5 ans après la fin du contrat ou le dernier virement ; 6 mois après un dossier refusé ; 24 mois pour un dossier jamais signé et inactif ; factures 10 ans.
+> La durée de 6 mois des pièces à retransmettre (minimisation) reste celle du plan. Elles sont écrites en constantes nommées dans `src/features/apporteurs-reseau/purge-rgpd-regles.ts`.
 
 ## Ce qui est purgé, et ce qui ne l'est jamais
 
@@ -22,7 +22,7 @@ quatre derniers caractères gardés comme preuve du compte payé).
 
 - **Aucune purge** si de l'argent est en jeu (commission ni versée ni annulée), si un litige est ouvert, ou si un changement de compte est en cours.
 - Date absente ou doute : on garde.
-- **Éteinte par défaut.** Variable du worker `APPORTEURS_PURGE_RGPD` : absente = rien ne tourne ; `essai` = rien n'est écrit, une alerte
+- **Éteinte par défaut.** Pour l'ESSAI, poser sur le worker `APPORTEURS_PURGE_RGPD=essai` (rien n'est effacé ; une seule alerte avec des compteurs, aucun nom, e-mail ni chemin). Le vrai effacement exige la valeur explicite `appliquer`. Variable du worker `APPORTEURS_PURGE_RGPD` : absente = rien ne tourne ; `essai` = rien n'est écrit, une alerte
   récapitulative (nombres par règle, aucun nom) ; `appliquer` = efface. Le 1er du mois (jour de Paris), 20 apporteurs au plus par passage.
 - Chaque purge est tracée : table `apporteur_purges_rgpd` (identifiant d'apporteur, éléments effacés, règle, dates ; ajout seul).
 - La réécriture de l'IBAN n'est permise par la base que dans la transaction de purge (`SET LOCAL axion.reecriture_pii = 'purge'`).
