@@ -157,7 +157,7 @@ describe("page du hub", () => {
       expect(niveaux).toEqual([1, 2, 2, 2, 3, 3, 3]);
 
       const noeuds = graphe(html);
-      const types = noeuds.map((n) => n["@type"]);
+      const types = noeuds.flatMap((n) => [n["@type"]].flat());
       expect(types).toEqual(expect.arrayContaining(["CollectionPage", "ItemList", "FAQPage"]));
       const faq = noeuds.find((n) => n["@type"] === "FAQPage")?.["mainEntity"] as Array<{
         name: string;

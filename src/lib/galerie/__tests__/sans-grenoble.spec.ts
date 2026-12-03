@@ -42,3 +42,13 @@ describe("sansGrenobleHorsSaFiche", () => {
     expect(page).toContain("sansGrenobleHorsSaFiche(relatedBrutes,");
   });
 });
+
+describe("exclureGrenobleDuHub", () => {
+  it("le hub applique la même règle que la fiche (une seule source)", () => {
+    const page = readFileSync(
+      path.join(process.cwd(), "src/app/[locale]/galerie/page.tsx"),
+      "utf8",
+    );
+    expect(page).toContain("exclureGrenobleDuHub()");
+  });
+});
