@@ -19,11 +19,20 @@ import { submitToIndexNow } from "@/lib/indexnow";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 
+/** Asset dont les images ne sont plus servies (retiré ou remplacé) : ses URL sont purgées au bord. */
+export interface ImageARetirer {
+  readonly id: string;
+  readonly slug: string;
+  readonly fileHash: string | null;
+}
+
 export interface EffetEpingle {
   readonly type: "publication" | "mise-a-jour" | "retrait";
   readonly visuelId: string;
   /** Chemins FR touchés (ancien et nouveau en cas de déplacement), sans doublon. */
   readonly chemins: ReadonlyArray<string>;
+  /** Anciens assets (retrait, remplacement) dont les URL d'image sont purgées au bord. */
+  readonly imagesARetirer?: ReadonlyArray<ImageARetirer>;
 }
 
 export const SITEMAP_IMAGES_FR = "/sitemaps/images-fr.xml";

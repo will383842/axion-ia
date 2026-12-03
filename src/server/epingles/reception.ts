@@ -21,7 +21,7 @@ import { imageImportService } from "@/server/image-bank/services/image-import.se
 import { getStorageBasePath, versionedImageUrl } from "@/server/image-bank/utils/paths";
 import { refus, reponseJson } from "@/server/videos/reponse";
 import type { EntreeSignee } from "@/server/videos/entree";
-import type { EffetEpingle } from "./apres-reception";
+import type { EffetEpingle, ImageARetirer } from "./apres-reception";
 import { CorpsEpingleSchema, CorpsRetraitSchema, type CorpsEpingle } from "./contrat";
 import { licenceDe } from "./licence";
 import { descriptionSure, telechargerImage } from "./telechargement";
@@ -81,6 +81,16 @@ export function couperAlt(texte: string, max = 255): string {
   return (dernier > 0 ? tranche.slice(0, dernier) : tranche).replace(/[\s,;:.\-–—]+$/, "");
 }
 
+const versImageARetirer = (a: {
+  id: string;
+  slug: string;
+  fileHash: string | null;
+}): ImageARetirer => ({
+  id: a.id,
+  slug: a.slug,
+  fileHash: a.fileHash,
+});
+
 const nomVariante = (filePath: string): string => filePath.split("/").pop() ?? "";
 
 async function fichierPresent(id: string, filePath: string): Promise<boolean> {
@@ -92,14 +102,20 @@ async function fichierPresent(id: string, filePath: string): Promise<boolean> {
   }
 }
 
-function urlPubliqueDe(
-  c: { nomFichier: string },
-  asset: { id: string; filePath: string; fileHash: string | null },
-): string {
+/** Nom parlant STOCKÉ : le slug de l'asset sans son suffixe `-<8 premiers caractères de l'id>`. */
+export const nomParlantDe = (slug: string): string => slug.replace(/-[0-9a-f]{8}$/, "");
+
+/** URL rendue : toujours bâtie sur le slug STOCKÉ, jamais sur le `nomFichier` du dernier envoi. */
+function urlPubliqueDe(asset: {
+  id: string;
+  slug: string;
+  filePath: string;
+  fileHash: string | null;
+}): string {
   const variante = /image-(sm|md|lg|xl)\.webp$/.exec(asset.filePath)?.[1] ?? "md";
   return versionedImageUrl(
     SITE_URL.replace(/\/+$/, ""),
-    `/image-bank/${asset.id}/${c.nomFichier}-${variante}.webp`,
+    `/image-bank/${asset.id}/${nomParlantDe(asset.slug)}-${variante}.webp`,
     { fileHash: asset.fileHash },
   );
 }
@@ -133,6 +149,8 @@ function champsDesErreurs(issues: ReadonlyArray<{ path: PropertyKey[]; message: 
 // ─── Ligne existante ──────────────────────────────────────────────────────────────────────────
 interface AssetLu {
   id: string;
+  slug: string;
+  translations?: ReadonlyArray<{ title: string }>;
   filePath: string;
   fileHash: string | null;
   isActive: boolean;
@@ -170,6 +188,8 @@ function memeSource(a: AssetLu, c: CorpsEpingle): boolean {
 function memeContenu(l: LigneLue, c: CorpsEpingle): boolean {
   return (
     l.chemin === c.chemin &&
+    // Le titre vit dans la traduction fr de l'asset : sans lui, un titre changé resterait ignoré.
+    (l.imageAsset?.translations?.[0]?.title ?? null) === c.titre &&
     l.lienZernio === c.lienZernio &&
     l.texteAlt === c.texteAlternatif &&
     l.legende === c.legende &&
@@ -246,6 +266,8 @@ export async function recevoirEpingle(
       imageAsset: {
         select: {
           id: true,
+          slug: true,
+          translations: { where: { languageCode: "fr" }, select: { title: true }, take: 1 },
           filePath: true,
           fileHash: true,
           isActive: true,
@@ -272,12 +294,14 @@ export async function recevoirEpingle(
         reponseJson(200, {
           ok: true,
           etat: "deja-recu",
-          url: urlPubliqueDe(c, existante.imageAsset),
+          url: urlPubliqueDe(existante.imageAsset),
           chemin: existante.chemin,
         }),
       );
     }
-    return miseAJour(c, existante);
+    const maj = await miseAJour(c, existante, t0);
+    if (maj) return maj;
+    // Une autre image a pris la clé entre notre lecture et le verrou : chemin normal.
   }
 
   // (7) un import à la fois.
@@ -346,8 +370,17 @@ export async function recevoirEpingle(
         await verrouiller(tx, c.visuelId, c.index);
         const courante = (await tx.epingleSurPage.findUnique({
           where: { visuelId_index: { visuelId: c.visuelId, index: c.index } },
-          include: { imageAsset: { select: { id: true, filePath: true, fileHash: true } } },
+          include: {
+            imageAsset: { select: { id: true, slug: true, filePath: true, fileHash: true } },
+          },
         })) as LigneLue | null;
+
+        // Retrait survenu PENDANT la réception : on ne ressuscite pas la ligne. Notre dossier est
+        // orphelin (S-7 le listera, jamais de suppression ici).
+        if (courante?.retireeLe && courante.retireeLe.getTime() > t0) {
+          journal({ event: "epingle_orphelin_retiree", visuelId: c.visuelId, dossier: id });
+          return { etat: "retiree" as const };
+        }
 
         // Concurrent = une AUTRE image (même empreinte) est apparue depuis notre lecture (6).
         // Un réimport voulu (fichier manquant, source changée) garde le même asset : on continue.
@@ -416,12 +449,18 @@ export async function recevoirEpingle(
         });
         // L'ancien asset n'est désactivé qu'APRÈS l'écriture du nouveau. Aucun fichier supprimé.
         const ancienId = courante?.imageAssetId;
+        const remplacees: ImageARetirer[] = [];
         if (ancienId && ancienId !== id) {
-          await tx.imageAsset.update({ where: { id: ancienId }, data: { isActive: false } });
+          const ancien = await tx.imageAsset.update({
+            where: { id: ancienId },
+            data: { isActive: false },
+          });
+          remplacees.push(versImageARetirer(ancien));
         }
         return {
           etat: "publie" as const,
           ligne,
+          remplacees,
           chemins: [
             c.chemin,
             ...(courante && courante.chemin !== c.chemin ? [courante.chemin] : []),
@@ -430,6 +469,9 @@ export async function recevoirEpingle(
       },
       { timeout: 20_000 },
     );
+    if (resultat.etat === "retiree") {
+      return sansEffet(refus(409, "retiree_pendant_import"));
+    }
     const ecritureMs = Date.now() - tEcriture;
     journal({
       event: "epingle_reception",
@@ -447,7 +489,7 @@ export async function recevoirEpingle(
         reponseJson(200, {
           ok: true,
           etat: "deja-recu",
-          url: a ? urlPubliqueDe(c, { ...a, fileHash: a.fileHash }) : null,
+          url: a ? urlPubliqueDe(a) : null,
           chemin: resultat.chemins[0],
         }),
       );
@@ -456,47 +498,85 @@ export async function recevoirEpingle(
       reponse: reponseJson(201, {
         ok: true,
         etat: "publie",
-        url: urlPubliqueDe(c, { id, filePath: import_.filePath, fileHash: import_.fileHash }),
+        url: urlPubliqueDe({
+          id,
+          slug: `${c.nomFichier}-${id.slice(0, 8)}`,
+          filePath: import_.filePath,
+          fileHash: import_.fileHash,
+        }),
         chemin: c.chemin,
       }),
-      effet: { type: "publication", visuelId: c.visuelId, chemins: resultat.chemins },
+      effet: {
+        type: "publication",
+        visuelId: c.visuelId,
+        chemins: resultat.chemins,
+        imagesARetirer: resultat.remplacees,
+      },
     };
   } finally {
     semaphoreImport.relacher();
   }
 }
 
-/** Mêmes octets (sha, source, personne, fichier présent) : textes, chemin ou retour, sans télécharger. */
-async function miseAJour(c: CorpsEpingle, existante: LigneLue): Promise<Reception> {
-  const asset = existante.imageAsset as AssetLu;
-  const ancienChemin = existante.chemin;
-  await prisma.$transaction(
+/**
+ * Mêmes octets (sha, source, personne, fichier présent) : textes, chemin ou retour, sans télécharger.
+ * Relit la ligne SOUS verrou : si l'image ou le sha ont changé, rend `null` et l'appelant retombe sur
+ * le chemin normal ; si la ligne a été retirée depuis le début de la réception, 409.
+ */
+async function miseAJour(
+  c: CorpsEpingle,
+  existante: LigneLue,
+  debut: number,
+): Promise<Reception | null> {
+  const resultat = await prisma.$transaction(
     async (tx) => {
       await verrouiller(tx, c.visuelId, c.index);
+      const courante = (await tx.epingleSurPage.findUnique({
+        where: { visuelId_index: { visuelId: c.visuelId, index: c.index } },
+        include: {
+          imageAsset: { select: { id: true, slug: true, filePath: true, fileHash: true } },
+        },
+      })) as LigneLue | null;
+      if (
+        !courante?.imageAsset ||
+        courante.sha256 !== existante.sha256 ||
+        courante.imageAssetId !== existante.imageAssetId
+      ) {
+        return { etat: "change" as const };
+      }
+      if (courante.retireeLe && courante.retireeLe.getTime() > debut) {
+        return { etat: "retiree" as const };
+      }
       await tx.epingleSurPage.update({
         where: { visuelId_index: { visuelId: c.visuelId, index: c.index } },
         data: { ...donneesLigne(c), retireeLe: null },
       });
-      await tx.imageAsset.update({ where: { id: asset.id }, data: { isActive: true } });
+      await tx.imageAsset.update({
+        where: { id: courante.imageAsset.id },
+        data: { isActive: true },
+      });
       await tx.imageAssetTranslation.updateMany({
-        where: { imageId: asset.id, languageCode: "fr" },
+        where: { imageId: courante.imageAsset.id, languageCode: "fr" },
         data: { title: c.titre, alt: couperAlt(c.texteAlternatif), caption: c.legende },
       });
+      return { etat: "ok" as const, asset: courante.imageAsset, ancienChemin: courante.chemin };
     },
     { timeout: 20_000 },
   );
+  if (resultat.etat === "change") return null;
+  if (resultat.etat === "retiree") return sansEffet(refus(409, "retiree_pendant_import"));
   journal({ event: "epingle_reception", visuelId: c.visuelId, etat: "mis-a-jour" });
   return {
     reponse: reponseJson(200, {
       ok: true,
       etat: "mis-a-jour",
-      url: urlPubliqueDe(c, asset),
+      url: urlPubliqueDe(resultat.asset),
       chemin: c.chemin,
     }),
     effet: {
       type: "mise-a-jour",
       visuelId: c.visuelId,
-      chemins: [...new Set([c.chemin, ancienChemin])],
+      chemins: [...new Set([c.chemin, resultat.ancienChemin])],
     },
   };
 }
@@ -512,24 +592,36 @@ export async function retirerEpingle(e: EntreeSignee): Promise<Reception> {
     );
   }
   const { visuelId, index } = parse.data;
-  const lignes = (await prisma.epingleSurPage.findMany({
+  // Première lecture : seulement pour connaître les index. Tout le reste est relu sous verrou.
+  const lues = (await prisma.epingleSurPage.findMany({
     where: { visuelId, ...(index === undefined ? {} : { index }) },
-  })) as unknown as Array<LigneLue & { index: number }>;
-  if (lignes.length === 0) {
+  })) as unknown as Array<{ index: number }>;
+  if (lues.length === 0) {
     return sansEffet(reponseJson(200, { ok: true, etat: "absente" }));
   }
+  // Verrous par index CROISSANT : deux retraits concurrents ne peuvent pas s'interbloquer.
+  const indices = [...new Set(lues.map((l) => l.index))].sort((a, b) => a - b);
   const chemins = new Set<string>();
+  const imagesARetirer: ImageARetirer[] = [];
   await prisma.$transaction(
     async (tx) => {
-      for (const l of lignes) {
-        await verrouiller(tx, visuelId, l.index);
-        if (l.retireeLe !== null) continue;
+      for (const i of indices) {
+        await verrouiller(tx, visuelId, i);
+        // `imageAssetId` relu APRÈS le verrou : un remplacement a pu passer entre-temps.
+        const l = (await tx.epingleSurPage.findUnique({
+          where: { visuelId_index: { visuelId, index: i } },
+        })) as LigneLue | null;
+        if (!l || l.retireeLe !== null) continue;
         await tx.epingleSurPage.update({
-          where: { visuelId_index: { visuelId, index: l.index } },
+          where: { visuelId_index: { visuelId, index: i } },
           data: { retireeLe: new Date() },
         });
-        await tx.imageAsset.update({ where: { id: l.imageAssetId }, data: { isActive: false } });
+        const desactive = await tx.imageAsset.update({
+          where: { id: l.imageAssetId },
+          data: { isActive: false },
+        });
         chemins.add(l.chemin);
+        imagesARetirer.push(versImageARetirer(desactive));
       }
     },
     { timeout: 20_000 },
@@ -537,7 +629,15 @@ export async function retirerEpingle(e: EntreeSignee): Promise<Reception> {
   const reponse = reponseJson(200, { ok: true, etat: "retiree" });
   return chemins.size === 0
     ? sansEffet(reponse)
-    : { reponse, effet: { type: "retrait", visuelId, chemins: [...chemins] } };
+    : {
+        reponse,
+        effet: {
+          type: "retrait",
+          visuelId,
+          chemins: [...chemins],
+          imagesARetirer,
+        },
+      };
 }
 
 // ─── GET état ─────────────────────────────────────────────────────────────────────────────────

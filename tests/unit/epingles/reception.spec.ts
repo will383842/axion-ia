@@ -560,6 +560,141 @@ describe("concurrence", () => {
   });
 });
 
+describe("B1 : titre et URL tirée du slug stocké", () => {
+  it("un titre changé est une mise à jour (traduction fr réécrite), sans téléchargement", async () => {
+    await POST(requete(corps()));
+    fetchMock.mockClear();
+    const r = await POST(requete(corps({ titre: "Un autre titre de visuel" })));
+    expect(r.status).toBe(200);
+    expect((await json(r)).etat).toBe("mis-a-jour");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(faux.traductions[0]!.title).toBe("Un autre titre de visuel");
+  });
+  it("deja-recu et mis-a-jour : l'URL vient du slug stocké, jamais du nomFichier reçu", async () => {
+    await POST(requete(corps()));
+    const stocke = /ia-btp-chiffrage-chantier-md\.webp\?v=/;
+    const dejaRecu = await json(await POST(requete(corps({ nomFichier: "un-autre-nom-recu" }))));
+    expect(dejaRecu.etat).toBe("deja-recu");
+    expect(String(dejaRecu.url)).toMatch(stocke);
+    const maj = await json(
+      await POST(requete(corps({ nomFichier: "un-autre-nom-recu", legende: "Légende modifiée" }))),
+    );
+    expect(maj.etat).toBe("mis-a-jour");
+    expect(String(maj.url)).toMatch(stocke);
+    expect(String(maj.url)).not.toContain("un-autre-nom-recu");
+    expect(String(maj.url)).not.toMatch(/-[0-9a-f]{8}-md/);
+  });
+  it("branche concurrente : les deux URL rendues sont celles du slug stocké, quel que soit le gagnant", async () => {
+    const original = semaphoreImport.tenter;
+    semaphoreImport.tenter = () => true;
+    try {
+      const [a, b] = await Promise.all([
+        POST(requete(corps({ nomFichier: "nom-envoi-un" }))),
+        POST(requete(corps({ nomFichier: "nom-envoi-deux" }))),
+      ]);
+      expect([a.status, b.status].sort()).toEqual([200, 201]);
+      const nomStocke = String(faux.assets.find((x) => x.isActive)!.slug).replace(
+        /-[0-9a-f]{8}$/,
+        "",
+      );
+      for (const r of [a, b]) {
+        expect(String((await json(r)).url)).toContain(`/${nomStocke}-md.webp?v=`);
+      }
+    } finally {
+      semaphoreImport.tenter = original;
+    }
+  });
+});
+
+describe("B2 : relecture sous verrou", () => {
+  it("POST : retrait survenu pendant l'import → 409, pas de résurrection, orphelin journalisé", async () => {
+    await POST(requete(corps()));
+    await DELETE(requete({ version: 1, visuelId: "vis_0b8e1234" }, { methode: "DELETE" }));
+    const retireAvant = faux.epingles[0]!.retireeLe;
+    const ancien = faux.assets[0]!;
+    rmSync(join(base, String(ancien.id)), { recursive: true, force: true });
+    const normal = importImage.getMockImplementation()!;
+    importImage.mockImplementationOnce(async (input: { buffer: Buffer }) => {
+      // un DELETE arrive pendant l'import
+      faux.epingles[0]!.retireeLe = new Date(Date.now() + 5000);
+      return normal(input);
+    });
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const r = await POST(requete(corps()));
+    expect(r.status).toBe(409);
+    expect((await json(r)).erreur).toBe("retiree_pendant_import");
+    expect(faux.epingles[0]!.retireeLe).not.toBeNull();
+    expect(retireAvant).not.toBeNull();
+    expect(faux.assets.filter((a) => a.isActive)).toHaveLength(0);
+    expect(faux.assets).toHaveLength(1);
+    expect(info.mock.calls.some((c) => String(c[0]).includes("epingle_orphelin_retiree"))).toBe(
+      true,
+    );
+    info.mockRestore();
+    expect(semaphoreImport.occupe).toBe(false);
+  });
+  it("DELETE : relit imageAssetId APRÈS le verrou (l'asset remplacé entre-temps est celui désactivé)", async () => {
+    await POST(requete(corps()));
+    const ancien = faux.assets[0]!;
+    const neuf = { ...ancien, id: "neuf-asset", slug: "neuf-asset-12345678", isActive: true };
+    vi.spyOn(faux.client, "$executeRaw").mockImplementationOnce(async () => {
+      faux.assets.push(neuf);
+      ancien.isActive = false;
+      faux.epingles[0]!.imageAssetId = "neuf-asset";
+      return 0;
+    });
+    const r = await DELETE(
+      requete({ version: 1, visuelId: "vis_0b8e1234" }, { methode: "DELETE" }),
+    );
+    expect((await json(r)).etat).toBe("retiree");
+    expect(neuf.isActive).toBe(false);
+    expect(faux.assets.filter((a) => a.isActive)).toHaveLength(0);
+  });
+  it("DELETE : verrous pris par index croissant", async () => {
+    await POST(requete(corps()));
+    // Le type « épingle » n'admet qu'une image : on sème deux autres index à la main, en désordre.
+    faux.epingles.push({ ...faux.epingles[0]!, id: "ep-x2", index: 2 });
+    faux.epingles.push({ ...faux.epingles[0]!, id: "ep-x1", index: 1 });
+    const ordre: string[] = [];
+    vi.spyOn(faux.client, "$executeRaw").mockImplementation((async (...a: unknown[]) => {
+      ordre.push(JSON.stringify(a));
+      return 0;
+    }) as never);
+    await DELETE(requete({ version: 1, visuelId: "vis_0b8e1234" }, { methode: "DELETE" }));
+    const index = ordre.map((l) => Number(/:(\d)"/.exec(l)?.[1]));
+    expect(index).toEqual([0, 1, 2]);
+    vi.restoreAllMocks();
+  });
+  it("mise à jour : si le sha ou l'asset ont changé après le verrou, retombe sur le chemin normal", async () => {
+    await POST(requete(corps()));
+    importImage.mockClear();
+    const ancien = faux.assets[0]!;
+    vi.spyOn(faux.client, "$executeRaw").mockImplementationOnce(async () => {
+      // un envoi concurrent a posé une autre image sur la même clé
+      faux.assets.push({ ...ancien, id: "autre-asset", slug: "autre-12345678", isActive: true });
+      faux.epingles[0]!.sha256 = "f".repeat(64);
+      faux.epingles[0]!.imageAssetId = "autre-asset";
+      return 0;
+    });
+    const r = await POST(requete(corps({ legende: "Légende modifiée" })));
+    expect(r.status).toBe(201);
+    expect(importImage).toHaveBeenCalledTimes(1);
+    expect(faux.epingles[0]!.sha256).toBe(sha(png));
+    expect(faux.assets.filter((a) => a.isActive && a.id !== ancien.id)).toHaveLength(1);
+  });
+  it("mise à jour : retrait survenu après la lecture → 409, pas de résurrection", async () => {
+    await POST(requete(corps()));
+    vi.spyOn(faux.client, "$executeRaw").mockImplementationOnce(async () => {
+      faux.epingles[0]!.retireeLe = new Date(Date.now() + 5000);
+      return 0;
+    });
+    const r = await POST(requete(corps({ legende: "Légende modifiée" })));
+    expect(r.status).toBe(409);
+    expect(faux.epingles[0]!.retireeLe).not.toBeNull();
+    expect(faux.assets[0]!.isActive).toBe(true);
+  });
+});
+
 describe("DELETE", () => {
   const retrait = (o: Record<string, unknown> = {}) => ({
     version: 1,

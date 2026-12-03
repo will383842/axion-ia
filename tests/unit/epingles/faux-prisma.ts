@@ -23,10 +23,18 @@ export function creerFauxPrisma() {
       }
       return l[k] === v;
     });
-  const avecAsset = (e: Ligne) => ({
-    ...e,
-    imageAsset: assets.find((a) => a.id === e.imageAssetId),
-  });
+  const avecAsset = (e: Ligne) => {
+    const a = assets.find((x) => x.id === e.imageAssetId);
+    return {
+      ...e,
+      imageAsset: a
+        ? {
+            ...a,
+            translations: traductions.filter((t) => t.imageId === a.id && t.languageCode === "fr"),
+          }
+        : a,
+    };
+  };
 
   const client = {
     epingleReception: {
