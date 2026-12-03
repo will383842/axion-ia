@@ -20,7 +20,7 @@ Consultation des sources : 2026-12-03. Statut : 4 repères retenus. Aucun résul
 ## 4. Océanopolis (parc de découverte des océans, ville)
 - Rattachement : ville, port de plaisance du Moulin Blanc. Trois pavillons : Bretagne, tropical, polaire.
 - Source : https://www.tourismebretagne.com/app/uploads/crt-bretagne/2022/01/2022-mon-memo-voyage-percez-les-secrets-de-la-rade-de-brest.pdf (2026-12-03) ; guide https://www.thecrazytourist.com/?p=21979 pour la description.
-- Phrase proposée : « Beaucoup de chefs d'entreprise brestois y ont emmené leurs enfants avant d'y inviter un partenaire de passage : c'est le lieu qu'on montre quand on veut parler de la mer sans cliché. »
+- Phrase proposée : « Aux abords du port du Moulin Blanc, Océanopolis fait entrer les océans du monde dans une sortie en famille ou une visite de fin de journée. »
 
 ## Écartés
 - Arsenal et Penfeld comme repères économiques : aucun résultat exploitable : écartés.
