@@ -194,6 +194,8 @@ export type EmailJobName =
   | "apporteur-compte-change"
   | "apporteur-compte-refuse"
   | "apporteur-compte-expire"
+  // Lot 39, PR 6 : la photo de la page « Équipe » est à refaire (refus d'un administrateur).
+  | "apporteur-photo-a-refaire"
   | "apporteur-commission-avoir-client"
   | "apporteur-non-commissionne"
   | "apporteur-contrat-signe"
