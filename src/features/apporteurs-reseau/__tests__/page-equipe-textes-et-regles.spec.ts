@@ -117,8 +117,8 @@ describe("peutDemanderSaPage", () => {
     restreint: false,
     retireDuReseau: false,
   } as const;
-  it("le drapeau d'inclusion au contrat reste baissé, mais ne bloque pas la demande (la case suffit)", () => {
-    expect(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR).toBe(false);
+  it("le drapeau d'inclusion au contrat est allumé (contrat 2.9), et ne bloque pas la demande (la case suffit)", () => {
+    expect(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR).toBe(true);
     expect(peutDemanderSaPage(base)).toBe(true);
   });
   it("non : dossier non signé, résilié, restreint ou retiré du réseau", () => {

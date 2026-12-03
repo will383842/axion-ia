@@ -84,7 +84,7 @@ const ATTENDU = {
 };
 
 describe("L1 — non-régression apporteurs de `annuaire.ts`", () => {
-  it("par SIREN, sans option : aucun champ nouveau", async () => {
+  it("par SIREN, sans option : aucun champ nouveau hors enregistrement", async () => {
     const r = await lireEntrepriseParSiren(SIREN, { fetch: registre() });
     expect(r.ok).toBe(true);
     if (r.ok) {
@@ -102,6 +102,10 @@ describe("L1 — non-régression apporteurs de `annuaire.ts`", () => {
           "diffusionPartielle",
           "personnes",
           "dirigeantsSocietes",
+          // Fiche admin : nom d'enregistrement, création, cessation (même réponse, rien de plus).
+          "nomRegistre",
+          "dateCreationRegistre",
+          "dateCessationRegistre",
         ].sort(),
       );
     }

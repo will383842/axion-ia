@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
@@ -22,6 +23,8 @@ interface Props {
 // params correspondant au slug DE LA LOCALE, pas le slug FR canonique.
 // Audit indexation 2026-05-18 P0-7 — anti-soft 404 (slugs FS-only).
 export const dynamicParams = false;
+// ISR (plan infographies S-3, D7) : les 13 pages étaient figées au build ; `dynamicParams` reste `false`.
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return AUTOMATISATIONS.flatMap((cat) =>
@@ -220,6 +223,9 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
       >
         <FaqAccordion items={faqs} className="mx-auto max-w-3xl" emitJsonLd={false} />
       </Section>
+
+      {/* Infographies reçues pour cette page — avant le CTA final. */}
+      <InfographiesDeLaPage chemin={`/fr/implementation/par-fonction/${slug}`} locale={loc} />
 
       <JsonLd data={faqJsonLd} scriptId={`jsonld-par-fonction-${slug}-faq`} />
 
