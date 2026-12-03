@@ -83,6 +83,7 @@ const SELECTION_APPORTEUR_PAR_NOM = [
 const SELECTION_APPORTEUR = [
   "src/features/admin-calendly/actions.ts",
   "src/features/admin-rendezvous/issue-apporteur-actions.ts",
+  "src/features/apporteurs-reseau/rattrapage-rendez-vous.ts",
   "src/server/calendly/enrich.ts",
   "src/server/calendly/fiche-rendez-vous-apporteur.ts",
   "src/server/calendly/rattachement-apporteur.ts",
