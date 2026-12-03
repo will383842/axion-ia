@@ -269,8 +269,8 @@ export async function eraseSignatureTokensForEmail(
 export interface EraseEmailTracesResult {
   /** Lignes de `email_logs` dont l'adresse a été pseudonymisée. */
   readonly logsPseudonymises: number;
-  /** Lignes de `email_outbox` supprimées (messages non envoyés). */
-  readonly outboxSupprimes: number;
+  /** Lignes de `email_outbox` neutralisées (plan 39-3 : vidées et datées, jamais supprimées). */
+  readonly outboxNeutralises: number;
   /** Copies d'e-mails envoyés (`email_log_contents`) supprimées. */
   readonly copiesSupprimees: number;
   /**
@@ -508,6 +508,45 @@ async function compterEnvoisZohoANeutraliser(
   });
 }
 
+/**
+ * Plan 39-3 — `email_outbox` : NEUTRALISATION par l'adresse. Adresse, objet, charge, message libre
+ * et pièces jointes sont vidés, la ligne est datée (`effaceLe`) et inscrite au journal des
+ * effacements (cible `email_outbox`) dans la même transaction. `jobId` est gardé : la clé
+ * d'idempotence des campagnes voit toujours l'envoi comme déjà garé. Ce qui n'était pas parti
+ * (`a_valider`, `approuve`) passe `refuse` et ne partira jamais. Les clés R2 des pièces jointes ne
+ * sont PAS supprimées (décision du 03/12). `effaceLe: null` : second passage sans effet.
+ */
+async function neutraliserCorbeilleEnvoi(email: string, pseudonyme: string): Promise<number> {
+  return prisma.$transaction(async (tx) => {
+    const lues = await tx.emailOutbox.findMany({
+      where: { recipient: email, effaceLe: null },
+      select: { id: true },
+    });
+    const ids = lues.map((l) => l.id);
+    if (ids.length === 0) return 0;
+    await journaliserEffacements(tx, "email_outbox", ids, "art17");
+    const maintenant = new Date();
+    const r = await tx.emailOutbox.updateMany({
+      where: { id: { in: ids }, effaceLe: null },
+      data: {
+        recipient: pseudonyme,
+        sujet: "[effacé]",
+        payload: {},
+        messagePersonnalise: null,
+        attachments: PrismaRuntime.DbNull,
+        refuseMotif: "Effacement RGPD (art. 17)",
+        effaceLe: maintenant,
+      },
+    });
+    // Ce qui n'est pas parti ne partira jamais.
+    await tx.emailOutbox.updateMany({
+      where: { id: { in: ids }, statut: { in: ["a_valider", "approuve"] } },
+      data: { statut: "refuse", refuseAt: maintenant },
+    });
+    return r.count;
+  });
+}
+
 export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmailTracesResult> {
   // Même forme que `eraseSubmissionsForEmail` : `erased:<empreinte>@erased.local`.
   // Une SEULE écriture de ce format dans le module — un format recopié diverge.
@@ -566,19 +605,20 @@ export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmai
     }
   }
 
-  const [logs, outbox] = await Promise.all([
+  // Plan 39-3 — la corbeille d'envoi est NEUTRALISÉE (jamais supprimée), AVANT le `Promise.all`.
+  const outbox = await neutraliserCorbeilleEnvoi(email, pseudonyme);
+  const [logs] = await Promise.all([
     prisma.emailLog.updateMany({
       where: { recipient: email },
       data: { recipient: pseudonyme, bounceReason: null },
     }),
-    prisma.emailOutbox.deleteMany({ where: { recipient: email } }),
     // 2026-12 : les e-mails écrits à la main dans Zoho (neutralisés, jamais supprimés).
     neutraliserEnvoisZohoPour(email),
   ]);
 
   return {
     logsPseudonymises: logs.count,
-    outboxSupprimes: outbox.count,
+    outboxNeutralises: outbox,
     copiesSupprimees: copies.count,
     copiesConserveesFormation,
   };
