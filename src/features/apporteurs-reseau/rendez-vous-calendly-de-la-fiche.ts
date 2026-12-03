@@ -4,7 +4,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { SEULS_APPELS_APPORTEUR } from "@/server/calendly/appel-apporteur";
+import { MOT_CLE_TYPE_APPEL_APPORTEUR } from "@/server/calendly/appel-apporteur";
 
 export const PLAFOND_RENDEZ_VOUS_FICHE = 10;
 /** Combien de rendez-vous apporteur non rattachés on relit pour comparer les empreintes. */
@@ -78,7 +78,11 @@ export async function lireRendezVousCalendlyDeLaFiche(
         linkedSubmissionId: null,
         linkedJobApplicationId: null,
         inviteeEmail: { not: null },
-        ...SEULS_APPELS_APPORTEUR,
+        // Même double verrou que le rattachement : type classé « apporteur » OU nom du type.
+        OR: [
+          { typeRendezVous: "apporteur" },
+          { eventTypeName: { contains: MOT_CLE_TYPE_APPEL_APPORTEUR, mode: "insensitive" } },
+        ],
       },
       orderBy: { startTime: { sort: "desc", nulls: "last" } },
       take: PLAFOND_NON_RATTACHES_LUS,
