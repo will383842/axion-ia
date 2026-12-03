@@ -28,9 +28,9 @@
 // pixel SANS JavaScript, donc sans passer par la porte du consentement. Il est
 // omis, comme pour LinkedIn : il rendrait le gate décoratif.
 //
-// L'événement `Lead` n'est PAS tiré ici : il l'est sur `/apporteur-affaires/merci` par
-// `MerciLeadMeta`, avec l'identifiant de la Submission en `eventID`, pour être
-// dédoublonné avec l'envoi serveur (`server/meta/conversions-api.ts`).
+// L'événement `Lead` n'est PAS tiré ici : il l'est au clic de réservation par
+// `LienReservationApporteur` (la page merci est supprimée, L5), avec un UUID propre au clic en `eventID`.
+// Pas d'envoi serveur pour ce `Lead` : aucune fiche ne garde le consentement (sans formulaire).
 //
 // Sous-traitant déclaré dans `src/content/subprocessors.ts` (Meta Platforms
 // Ireland) ; origines `connect.facebook.net` (script-src) et `www.facebook.com`

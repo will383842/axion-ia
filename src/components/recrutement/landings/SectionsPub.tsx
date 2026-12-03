@@ -2,6 +2,7 @@
 // Ne pas éditer à la main : modifier la maquette, puis régénérer.
 import Image from "next/image";
 import Link from "next/link";
+import { LienReservationApporteur } from "./LienReservationApporteur";
 import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import type { Chiffres } from "./chiffres";
 
@@ -117,14 +118,15 @@ export function SectionsPub({
                 <h2 id="f-titre">Réservez votre échange en visio</h2>
                 <p className="sous">
                   Un échange avec Williams pour comprendre la Journée IA et votre rôle d’apporteur.
-                  À l’issue de la visio, nous décidons ensemble de la suite, puis le contrat.
+                  À l’issue de la visio, Williams vous dit si l’on continue ensemble, puis le
+                  contrat.
                 </p>
-                <Link className="btn btn-p" href={RESERVATION_HAUT}>
+                <LienReservationApporteur className="btn btn-p" href={RESERVATION_HAUT}>
                   <svg className="ico" aria-hidden="true" focusable="false">
                     <use href="#i-main" />
                   </svg>
                   Réserver un rendez-vous en visio
-                </Link>
+                </LienReservationApporteur>
                 <p className="micro">
                   Indépendant (micro-entreprise ou société). Sans SIREN&nbsp;? Nous expliquons
                   comment en créer un.
@@ -443,12 +445,12 @@ export function SectionsPub({
           </div>
           <div className="com-cta prix-cta">
             {!annonce && (
-              <Link className="btn btn-o v-pub" href={RESERVATION_MILIEU}>
+              <LienReservationApporteur className="btn btn-o v-pub" href={RESERVATION_MILIEU}>
                 <svg className="ico" aria-hidden="true" focusable="false">
                   <use href="#i-main" />
                 </svg>
                 Réserver un rendez-vous en visio
-              </Link>
+              </LienReservationApporteur>
             )}
             {annonce && (
               <Link
@@ -497,16 +499,16 @@ export function SectionsPub({
               </span>
               {annonce
                 ? "Votre lien personnel pour présenter vos premières entreprises"
-                : "Après la visio, nous décidons ensemble de la suite, puis le contrat"}
+                : "Après la visio, Williams vous dit si l’on continue ensemble, puis le contrat"}
             </li>
           </ol>
           {!annonce && (
-            <Link className="btn btn-blanc v-pub" href={RESERVATION_BAS}>
+            <LienReservationApporteur className="btn btn-blanc v-pub" href={RESERVATION_BAS}>
               <svg className="ico" aria-hidden="true" focusable="false">
                 <use href="#i-main" />
               </svg>
               Réserver un rendez-vous en visio
-            </Link>
+            </LienReservationApporteur>
           )}
           {annonce && (
             <Link
