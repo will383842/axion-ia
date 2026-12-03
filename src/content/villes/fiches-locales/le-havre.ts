@@ -187,4 +187,34 @@ export const FICHE_LE_HAVRE: FicheLocale = {
       a: "L’Université Le Havre Normandie, HAROPA PORT et l’École nationale supérieure maritime, dont l’un des sites se trouve au Havre. Chaque mention provient de leur site officiel et n’engage ni accord ni recommandation de notre part. Les liens datés sont en bas de page : ouvrez-les pour vérifier ce que chacun propose réellement.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Le centre du Havre, reconstruit à partir de 1945 sous la direction d’Auguste Perret, est inscrit au patrimoine mondial de l’UNESCO depuis le 15 juillet 2005 et reste le cœur administratif, commercial et culturel de la ville. L’église Saint-Joseph, bâtie de 1951 à 1956, a été conçue en mémoire des civils morts dans les bombardements de 1944 : sa tour-lanterne est le premier édifice que l’on aperçoit depuis la mer.",
+        sources: [
+          "https://whc.unesco.org/es/list/1181",
+          "https://lehavre.fr/sites/default/files/fichier/dossier_candidature_havre_patrimoine_mondial.pdf",
+          "https://docomomo.fr/sites/default/files/fiches-batiments/fiche%20Saint-Joseph%202021%20vf.pdf",
+        ],
+      },
+      {
+        texte:
+          "Le port rythme les journées de bien des entreprises : HAROPA PORT, né de la réunion des ports du Havre, de Rouen et de Paris, se présente comme le premier port à conteneurs de France.",
+        sources: [
+          "https://www.haropaport.com/en/containers",
+          "https://www.haropaport.com/en/our-identity",
+        ],
+      },
+      {
+        texte:
+          "Le Havre est aussi une ville de café, ancien grand port d’arrivée du grain : la Brûlerie du Havre de Grâce, sous la marque Cafés Charles Danican, y torréfie encore et propose des visites de sa brûlerie familiale.",
+        sources: [
+          "https://www.lehavre-etretat-tourisme.com/en/fiche/le-havre/brulerie-du-havre-de-grace-cafes-charles-danican_TFON0012NOR076V51ETF7/",
+          "https://www.seine-maritime-tourisme.com/en/i-visit/10-key-places/le-havre/what-to-eat-in-le-havre.php",
+        ],
+      },
+    ],
+  },
 };
