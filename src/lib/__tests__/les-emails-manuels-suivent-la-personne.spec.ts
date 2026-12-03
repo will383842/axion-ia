@@ -149,6 +149,7 @@ beforeEach(() => {
       { contactId: CONTACT_BRUNO, email: BRUNO, nature: "pro", emailHash: h(BRUNO) },
     ],
     emailManuel: Object.values(courriels),
+    emailZohoEnvoye: [],
     emailManuelPieceJointe: [
       piece(courriels.alice1["id"], "r2/pj/1"),
       piece(courriels.alice2["id"], "r2/pj/2", "photo-alice.png"),
