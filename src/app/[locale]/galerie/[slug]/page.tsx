@@ -34,6 +34,7 @@ import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
 import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
+import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 
 export const revalidate = 3600;
 
@@ -45,7 +46,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { locale, slug } = await params;
   const { ligne, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
     prisma.imageAssetTranslation.findFirst({
-      where: { slug: slugLu, languageCode: locale, isPublished: true },
+      where: {
+        slug: slugLu,
+        languageCode: locale,
+        isPublished: true,
+        AND: [TRADUCTION_SANS_RETIREES],
+      },
       include: {
         image: {
           include: {
@@ -167,7 +173,12 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
   const { ligne, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
     prisma.imageAssetTranslation.findFirst({
-      where: { slug: slugLu, languageCode: locale, isPublished: true },
+      where: {
+        slug: slugLu,
+        languageCode: locale,
+        isPublished: true,
+        AND: [TRADUCTION_SANS_RETIREES],
+      },
       include: {
         image: {
           include: {

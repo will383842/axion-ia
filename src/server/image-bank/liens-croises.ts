@@ -8,6 +8,7 @@
  */
 import { prisma } from "@/lib/prisma";
 import { isGalleryPageIndexable, slugVilleImage } from "./indexabilite";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 interface CandidateTr {
   languageCode: string;
@@ -47,6 +48,7 @@ export async function ficheGalerieDeVille(
         isActive: true,
         deletedAt: null,
         publishedAt: { not: null },
+        AND: [SANS_IMAGES_RETIREES],
         OR: [
           { targetCity: { startsWith: villeNom, mode: "insensitive" } },
           { geoPlacename: { startsWith: villeNom, mode: "insensitive" } },

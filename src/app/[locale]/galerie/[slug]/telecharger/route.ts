@@ -26,6 +26,7 @@ import { imageWatermarkService } from "@/server/image-bank/services/image-waterm
 import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_SEC = 60;
@@ -80,6 +81,7 @@ export async function GET(
         deletedAt: null,
         publishedAt: { not: null },
         isActive: true,
+        AND: [SANS_IMAGES_RETIREES],
       },
       include: { translations: { where: { languageCode: locale }, take: 1 } },
     }),

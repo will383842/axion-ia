@@ -19,6 +19,7 @@ import type {
   PressReleaseAudience,
   Prisma,
 } from "../../../prisma/generated/client";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 // ─────────────────────────────────────────────────────────────────
 // Shapes publiques (consommées par les composants UI).
@@ -311,6 +312,7 @@ export async function getPressGalleryImages(
         isActive: true,
         publishedAt: { not: null },
         translations: { some: { languageCode: locale, isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
       },
       orderBy: [{ isFeatured: "desc" }, { embedCount: "desc" }, { publishedAt: "desc" }],
       take: limit,
