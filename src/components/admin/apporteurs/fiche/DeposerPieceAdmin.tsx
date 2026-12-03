@@ -31,8 +31,7 @@ export interface CibleDepot {
   libelle?: string;
 }
 
-const champ =
-  "admin-input min-h-[44px] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] px-3";
+const champ = "admin-input";
 
 export function DeposerPieceAdmin({
   apporteurId,
