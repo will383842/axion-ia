@@ -114,10 +114,15 @@ for (const f of FORMATS) {
         await expect(titre).toBeVisible();
         expect((await titre.innerText()).trim().length).toBeGreaterThan(0);
         if (p.chemin !== "") {
-          await expect(
-            await lienDuMenu(page, p, f.nom === "mobile"),
-            "l'entrée du menu est marquée comme page courante",
-          ).toHaveAttribute("aria-current", "page");
+          const courant = await lienDuMenu(page, p, f.nom === "mobile");
+          // Les icônes de l'en-tête (téléphone) n'ont pas d'état « page courante » : l'adresse fait foi.
+          if (f.nom === "mobile" && p.entete)
+            await expect(page).toHaveURL(new RegExp(`${p.chemin}$`));
+          else
+            await expect(courant, "entrée du menu = page courante").toHaveAttribute(
+              "aria-current",
+              "page",
+            );
         }
         await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
         const corps = await page.locator("body").innerText();
@@ -153,7 +158,7 @@ test.describe("@apporteur parcours 11 — déconnexion", () => {
       await expect(
         page.getByRole("heading", { name: /Retrouver mon espace|Recevoir mon lien/ }),
       ).toBeVisible();
-      await expect(page.locator("body")).toContainText(/Retrouver mon espace/);
+      await expect(page).toHaveTitle(/Retrouver mon espace/);
       await page.screenshot({
         path: `${DOSSIER_CAPTURES}/espace-deconnexion-${f.nom}.png`,
         fullPage: true,
