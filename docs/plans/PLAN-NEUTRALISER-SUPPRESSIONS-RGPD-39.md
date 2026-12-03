@@ -12,7 +12,6 @@ Réponses du propriétaire aux questions du §8, « selon les recommandations »
 3. **Objets R2 des personnes effacées** : CONSERVÉS, aucune suppression.
 4. **Libellé du bouton apporteur** : « Effacer le dossier » accepté.
 
-
 > **Statut** : plan, aucun code produit modifié. Rédigé le 2026-12-03 sur `main` @ `9d7d7aff`.
 > **Règle du propriétaire (fait foi)** : on ne SUPPRIME jamais de données de personnes (pas de
 > `delete`, `deleteMany`, `DROP`, `TRUNCATE`) ; on NEUTRALISE : vider les champs personnels, dater la
