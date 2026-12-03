@@ -25,6 +25,7 @@ vi.mock("@/components/galerie/GalleryGrid", () => ({ GalleryGrid: () => null }))
 
 import GalleryIndexPage from "../page";
 import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 describe("hub : Grenoble exclu", () => {
   it("la requête de la liste et du total porte l'exclusion", async () => {
@@ -34,7 +35,7 @@ describe("hub : Grenoble exclu", () => {
       params: Promise.resolve({ locale: "fr" }),
       searchParams: Promise.resolve({ module: "audits" }),
     });
-    const attendu = exclureGrenobleDuHub();
+    const attendu = [SANS_IMAGES_RETIREES, ...exclureGrenobleDuHub()];
     expect(findMany.mock.calls[0]![0].where.AND).toEqual(expect.arrayContaining(attendu));
     expect(count.mock.calls[0]![0].where.AND).toEqual(expect.arrayContaining(attendu));
   });
@@ -46,7 +47,7 @@ describe("hub : Grenoble exclu", () => {
       params: Promise.resolve({ locale: "fr" }),
       searchParams: Promise.resolve({}),
     });
-    const attendu = exclureGrenobleDuHub();
+    const attendu = [SANS_IMAGES_RETIREES, ...exclureGrenobleDuHub()];
     const requetes = [...findMany.mock.calls, ...groupBy.mock.calls];
     expect(requetes.length).toBeGreaterThanOrEqual(4);
     for (const [arg] of requetes) expect(arg.where.AND).toEqual(expect.arrayContaining(attendu));
