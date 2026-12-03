@@ -25,7 +25,7 @@ Consultation des sources : 2026-12-03. Statut : 5 repères retenus. Aucun prix, 
 ## 5. Saucisse de Morteau IGP (spécialité, VOISINE : Haut-Doubs)
 - Rattachement : produit du Haut-Doubs, dit voisin. Ne pas attribuer à Besançon. L'IGP couvre une aire qui inclut le Doubs, le Jura, la Haute-Saône et le Territoire de Belfort ; la saucisse est fumée lentement à la sciure au tuyé.
 - Sources : fiche INAO https://www.inao.gouv.fr/en/product-search?page=518 (IG/11/00, consulté le 2026-12-03) ; patrimoine immatériel : https://www.culture.gouv.fr/Media/Thematiques/Patrimoine-culturel-immateriel/Files/Fiches-inventaire-du-PCI/Les-salaisons-fumees-au-tuye-du-Haut-Doubs (2026-12-03).
-- Phrase proposée : « Quand un client vient du Haut-Doubs, la saucisse de Morteau IGP finit souvent par arriver sur la table du déjeuner d'affaires, avant même qu'on ait sorti le dossier. » (À neutraliser si on veut éviter toute fiction de scène.)
+- Phrase proposée : « Du côté du Haut-Doubs, la saucisse de Morteau IGP fumée au tuyé est une fierté de terroir, et elle s'invite volontiers au menu d'un déjeuner d'affaires. »
 
 ## Écartés / à recouper
 - Micronora (salon, bassin Besançon/Haut-Doubs) : source unique trouvée (bulletin SSC), pas de source collectivité/CCI : écarté.
