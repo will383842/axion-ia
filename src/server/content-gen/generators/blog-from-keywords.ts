@@ -28,6 +28,7 @@ import {
   articlePageSeoDefaults,
   qualityFromScores,
   appendSourcesSection,
+  clampTitle,
 } from "../quality/article-quality";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
@@ -221,7 +222,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
           userPrompt:
             planAttempt === 0
               ? planUserPrompt
-              : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safePrimaryKeyword}" (≤ 60 caractères ; « IA » accepté pour « intelligence artificielle »).`,
+              : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safePrimaryKeyword}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
           maxTokens: 2600,
           temperature: 0.6,
         });
@@ -273,6 +274,8 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
       }
       throw new Error("blog-from-keywords: plan invalide après 2 tentatives");
     }
+    // Consigne ignorée au 2e essai : on borne quand même le méta-titre.
+    if (plan.metaTitle) plan.metaTitle = clampTitle(plan.metaTitle, 49);
     await logStep(
       input.jobId,
       "plan_generated",

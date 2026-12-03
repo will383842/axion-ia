@@ -34,6 +34,7 @@ import {
   articlePageSeoDefaults,
   qualityFromScores,
   appendSourcesSection,
+  clampTitle,
 } from "../quality/article-quality";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
@@ -233,7 +234,7 @@ ${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : 
           userPrompt:
             planAttempt === 0
               ? planUserPrompt
-              : `${planUserPrompt}\n\n## Correction\nLe "metaTitle" DOIT couvrir le mot-clé du titre "${safeTitle}" (≤ 60 caractères ; « IA » accepté pour « intelligence artificielle »).`,
+              : `${planUserPrompt}\n\n## Correction\nLe "metaTitle" DOIT couvrir le mot-clé du titre "${safeTitle}" (40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
           maxTokens: interrupteurBlogClaude() ? MAX_TOKENS_PLAN_CLAUDE : 2600,
           temperature: 0.6,
         });
@@ -280,6 +281,8 @@ ${sectionChiffresVerifies()}${equipeEditorialeActive() ? CONSIGNE_PLAN_EQUIPE : 
       }
       throw new Error("blog-from-title: plan invalide après 2 tentatives");
     }
+    // Consigne ignorée au 2e essai : on borne quand même le méta-titre.
+    if (plan.metaTitle) plan.metaTitle = clampTitle(plan.metaTitle, 49);
     await logStep(
       input.jobId,
       "plan_generated",

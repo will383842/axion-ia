@@ -247,7 +247,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
           userPrompt:
             planAttempt === 0
               ? planUserPrompt
-              : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le sujet "${safeTopic}" (≤ 60 caractères ; « IA » accepté pour « intelligence artificielle »).`,
+              : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le sujet "${safeTopic}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
           maxTokens: 2600,
           temperature: 0.6,
         });
