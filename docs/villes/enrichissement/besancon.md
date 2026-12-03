@@ -7,11 +7,6 @@ Consultation des sources : 2026-12-03. Aucun de ces faits n'est dans la fiche lo
    - Date de la source : 2025 (dossier téléversé en octobre 2025)
    - Consulté le : 2026-12-03
 
-2. La première pierre du bâtiment « Nano » de la technopole TEMIS Microtechniques a été posée le 3 juillet 2025, dans une démarche de développement du site dédié aux microtechniques (source : presse locale, à recouper avec temis.org).
-   - Source : https://www.macommune.info/pose-de-la-premiere-pierre-du-batiment-nano-a-besancon-un-nouvel-elan-pour-les-microtechniques/
-   - Date de la source : juillet 2025 pour l'événement
-   - Consulté le : 2026-12-03
-
 3. Le Pôle des microtechniques (pôle de compétitivité, siège à la Maison des microtechniques de Besançon) compte 270 adhérents, dont 65 % d'industriels, 21 % de services à valeur ajoutée et 14 % de recherche et d'institutionnels ; 90 % des industriels et services sont en Bourgogne-Franche-Comté, dont 13 % de start-up, pour 8 600 emplois cumulés.
    - Source : https://www.entreprises.gouv.fr/fr/innovation/poles-de-competitivite/pmt-pole-des-microtechniques
    - Date de la source : non affichée dans le résultat de recherche
