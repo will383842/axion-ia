@@ -10,6 +10,12 @@ export interface ImportInput {
   buffer: Buffer;
   mimetype: string;
   originalFilename: string;
+  /**
+   * FACULTATIF. Paquet XMP (crédit / licence) réécrit sur chaque variante servie, une seule fois,
+   * à l'import : Sharp retire toutes les métadonnées, donc sans cela aucun crédit ne reste dans le
+   * fichier. Absent = comportement strictement identique à avant (aucune métadonnée).
+   */
+  xmp?: string;
 }
 
 export interface ImportResult {

@@ -32,6 +32,13 @@ const CONTENT_TYPES: Record<string, string> = {
 /** Variants produits par le pipeline d'import (jamais l'original). */
 const NOM_VARIANT = /^(?:image-(?:sm|md|lg|xl)|thumb|og|square)\.(?:webp|avif|jpg|jpeg|png)$/i;
 
+/**
+ * Nom parlant des images d'ÉPINGLE : `<nom>-(sm|md|lg|xl|thumb|og).(webp|avif)`. Accepté
+ * seulement si l'asset est de `sourceType = 'epingle'` ET que son slug vaut `<nom>-<id[0..8]>`
+ * (le nom ne se devine donc pas) ; le fichier servi est le variant du pipeline.
+ */
+const NOM_PARLANT = /^([a-z0-9-]{3,80})-(sm|md|lg|xl|thumb|og)\.(webp|avif)$/;
+
 /** Un identifiant de dossier est un uuid — on refuse tout séparateur. */
 const ID_DOSSIER = /^[A-Za-z0-9_-]+$/;
 
@@ -49,18 +56,38 @@ async function servir(
   const { id, file } = await params;
   const nom = basename(file);
 
-  if (!ID_DOSSIER.test(id) || nom !== file || !NOM_VARIANT.test(nom)) {
-    return introuvable();
+  if (!ID_DOSSIER.test(id) || nom !== file) return introuvable();
+
+  let nomDisque = nom;
+  if (!NOM_VARIANT.test(nom)) {
+    const parlant = NOM_PARLANT.exec(nom);
+    if (!parlant) return introuvable();
+    const [, base, variante, ext] = parlant as unknown as [string, string, string, string];
+    try {
+      const { prisma } = await import("@/lib/prisma");
+      const asset = await prisma.imageAsset.findUnique({
+        where: { id },
+        select: { slug: true, sourceType: true },
+      });
+      if (!asset || asset.sourceType !== "epingle" || asset.slug !== `${base}-${id.slice(0, 8)}`) {
+        return introuvable();
+      }
+    } catch {
+      // Base injoignable, identifiant qui n'est pas un uuid… : jamais une 500 ici.
+      return introuvable();
+    }
+    nomDisque =
+      variante === "thumb" || variante === "og" ? `${variante}.${ext}` : `image-${variante}.${ext}`;
   }
 
   let octets: Buffer;
   try {
-    octets = await readFile(join(getStorageBasePath(), id, nom));
+    octets = await readFile(join(getStorageBasePath(), id, nomDisque));
   } catch {
     return introuvable();
   }
 
-  const ext = nom.slice(nom.lastIndexOf(".") + 1).toLowerCase();
+  const ext = nomDisque.slice(nomDisque.lastIndexOf(".") + 1).toLowerCase();
   return new Response(new Uint8Array(octets), {
     status: 200,
     headers: {

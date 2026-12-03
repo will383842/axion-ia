@@ -104,17 +104,24 @@ export class ImageImportService {
     const orientation = computeOrientation(largeur, hauteur);
     const aspectRatio = computeAspectRatio(largeur, hauteur);
 
+    // XMP facultatif (crédit des épingles) : réécrit sur chaque variante servie. Sans `input.xmp`,
+    // le pipeline est inchangé (aucune métadonnée).
+    const xmp = input.xmp;
+    const avecXmp = (pipeline: ReturnType<typeof sharp>): ReturnType<typeof sharp> =>
+      xmp ? pipeline.withXmp(xmp) : pipeline;
+
     // 4) Variants WebP — boucle sm/md/lg/xl (skip si > source width)
     const srcsetParts: string[] = [];
     let mainPath = "";
     for (const v of WEBP_VARIANTS) {
       if (largeur < v.width && v.name !== "sm") continue;
       const out = join(dir, `image-${v.name}.webp`);
-      await sharp(input.buffer, SHARP_LIMITS)
-        .autoOrient()
-        .resize({ width: Math.min(v.width, largeur), withoutEnlargement: true })
-        .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT })
-        .toFile(out);
+      await avecXmp(
+        sharp(input.buffer, SHARP_LIMITS)
+          .autoOrient()
+          .resize({ width: Math.min(v.width, largeur), withoutEnlargement: true })
+          .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT }),
+      ).toFile(out);
       srcsetParts.push(`${publicUrlFromLocalPath(out)} ${v.width}w`);
       if (v.name === "lg") mainPath = publicUrlFromLocalPath(out);
     }
@@ -125,22 +132,24 @@ export class ImageImportService {
 
     // 5) Thumbnail (300w default)
     const thumbOut = join(dir, "thumb.webp");
-    await sharp(input.buffer, SHARP_LIMITS)
-      .autoOrient()
-      .resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true })
-      .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT })
-      .toFile(thumbOut);
+    await avecXmp(
+      sharp(input.buffer, SHARP_LIMITS)
+        .autoOrient()
+        .resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true })
+        .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT }),
+    ).toFile(thumbOut);
 
     // 6) AVIF — md/lg (qualité 55 = visuellement équivalent à WebP 80, mais plus léger)
     let avifPath: string | null = null;
     for (const v of AVIF_VARIANTS) {
       if (largeur < v.width && v.name !== "md") continue;
       const out = join(dir, `image-${v.name}.avif`);
-      await sharp(input.buffer, SHARP_LIMITS)
-        .autoOrient()
-        .resize({ width: Math.min(v.width, largeur), withoutEnlargement: true })
-        .avif({ quality: AVIF_QUALITY, effort: AVIF_EFFORT })
-        .toFile(out);
+      await avecXmp(
+        sharp(input.buffer, SHARP_LIMITS)
+          .autoOrient()
+          .resize({ width: Math.min(v.width, largeur), withoutEnlargement: true })
+          .avif({ quality: AVIF_QUALITY, effort: AVIF_EFFORT }),
+      ).toFile(out);
       if (v.name === "lg" || (v.name === "md" && !avifPath)) {
         avifPath = publicUrlFromLocalPath(out);
       }
@@ -150,16 +159,17 @@ export class ImageImportService {
     // Sans ce variant, Twitter crop centré et perd du contenu. Stocké comme
     // `og.webp` à côté des autres variants pour servir `og:image` direct.
     const ogOut = join(dir, "og.webp");
-    await sharp(input.buffer, SHARP_LIMITS)
-      .autoOrient()
-      .resize({
-        width: OG_VARIANT.width,
-        height: OG_VARIANT.height,
-        fit: "cover",
-        position: "attention", // smart crop Sharp (centre sur zone d'intérêt)
-      })
-      .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT })
-      .toFile(ogOut);
+    await avecXmp(
+      sharp(input.buffer, SHARP_LIMITS)
+        .autoOrient()
+        .resize({
+          width: OG_VARIANT.width,
+          height: OG_VARIANT.height,
+          fit: "cover",
+          position: "attention", // smart crop Sharp (centre sur zone d'intérêt)
+        })
+        .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT }),
+    ).toFile(ogOut);
 
     // 7) LQIP : 20w blur jpeg base64 (≤ 1 KB inline)
     const lqipBuffer = await sharp(input.buffer, SHARP_LIMITS)
