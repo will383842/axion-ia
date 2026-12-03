@@ -240,4 +240,17 @@ describe("libellés : justificatif d'immatriculation, mêmes exigences", () => {
     expect(LIBELLE_CASE_KBIS).toMatch(/moins de 3 mois/);
     expect(LIBELLE_CASE_KBIS).toMatch(/SIREN/);
   });
+
+  it("la case dit que, pour une société, seuls Kbis ou RNE listent les dirigeants", async () => {
+    const { LIBELLE_CASE_KBIS } = await import("../regles-kbis");
+    expect(LIBELLE_CASE_KBIS).toMatch(/pour une société : Kbis ou extrait RNE/);
+    expect(LIBELLE_CASE_KBIS).toMatch(/dirigeants/);
+  });
+
+  it("l'aide de la pièce et le texte de l'apporteur donnent la même précision", async () => {
+    const { AIDE_PIECE } = await import("../regles-dossier");
+    expect(AIDE_PIECE.immatriculation).toMatch(/société/);
+    expect(AIDE_PIECE.immatriculation).toMatch(/dirigeants/);
+    expect(AIDE_PIECE.immatriculation).toMatch(/entreprise individuelle/);
+  });
 });

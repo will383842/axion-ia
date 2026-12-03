@@ -335,7 +335,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           ) : null}
           {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
             <Ligne
-              libelle="Justificatif d'immatriculation (Kbis / RNE / avis SIRENE)"
+              libelle="Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE)"
               valeur={
                 <EtatKbis
                   raison={d.declarations[CLE_REGISTRE_RAISON]}

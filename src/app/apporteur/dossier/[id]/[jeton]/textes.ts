@@ -110,11 +110,11 @@ export const TEXTES = {
   // Pièces demandées par e-mail à un dossier « à vérifier » (pièce à retransmettre, justificatif d'immatriculation).
   piecesDemandeesTitre: "Documents que nous vous demandons",
   piecesDemandeesLigne: "Déposez-les ici : vous n'avez rien à signer de nouveau.",
-  // Registre public muet : le Kbis remplace ce que nous n'avons pas pu lire nous-mêmes.
+  // Registre public muet : le justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) remplace ce que nous n'avons pas pu lire nous-mêmes.
   kbisTitre: "Ajoutez votre justificatif d'immatriculation",
   kbisLigne: "Avec ce justificatif, nous pouvons finaliser votre dossier.",
   kbisAide:
-    "Justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes. PDF, photo ou scan lisible.",
+    "Justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle (micro-entreprise). PDF, photo ou scan lisible.",
   signePastille: "Contrat signé",
   signeTitre: "Votre contrat est signé",
   signeLigne: "Vous pouvez nous déclarer une entreprise ci-dessous.",

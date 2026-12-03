@@ -22,7 +22,7 @@ export type MotifKbis = "non_recu" | "a_juger" | "a_retransmettre" | "case_a_coc
 
 /** Libellé de la case, tel qu'affiché : la trace reprend exactement ce que Williams a coché. */
 export const LIBELLE_CASE_KBIS =
-  "J'ai vérifié sur le justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) : même SIREN que le dossier, dénomination, entreprise en activité, document de moins de 3 mois, et la personne qui signe y figure";
+  "J'ai vérifié sur le justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) : même SIREN que le dossier, dénomination, entreprise en activité, document de moins de 3 mois, et la personne qui signe y figure (pour une société : Kbis ou extrait RNE, qui listent les dirigeants)";
 
 export const BLOCAGE_SIREN_ABSENT =
   "SIREN à vérifier : absent ou invalide. Cliquez d'abord « À compléter » (avec une note qui demande le bon numéro) : l'apporteur le corrige à l'étape 2 de son dossier, puis signe à nouveau.";

@@ -356,7 +356,7 @@ export const COPY_DEMARRAGE = {
       "Votre attestation URSSAF de vigilance arrive à échéance : elle se renouvelle tous les six mois. Merci de nous transmettre la nouvelle :",
     documents: [
       "votre attestation URSSAF de vigilance, de moins de 6 mois (gratuite, dans votre espace URSSAF) ;",
-      "un justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes.",
+      "un justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle (micro-entreprise).",
     ],
     documentsRenouvellement: [
       "votre attestation URSSAF de vigilance, de moins de 6 mois (gratuite, dans votre espace URSSAF).",
@@ -567,7 +567,7 @@ export const COPY_DEMARRAGE = {
       "Votre justificatif d'immatriculation est la seule pièce qui nous manque pour avancer.",
     paragraphes: [
       "Merci pour votre dossier ! Pour le finaliser, il nous manque simplement un justificatif d'immatriculation de moins de 3 mois. Rien d'inquiétant : c'est une simple formalité.",
-      "Vous pouvez nous envoyer un extrait Kbis, un extrait du Registre national des entreprises (RNE) ou un avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Un PDF ou une photo bien lisible convient.",
+      "Vous pouvez nous envoyer un extrait Kbis, un extrait du Registre national des entreprises (RNE) ou un avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle (micro-entreprise). Un PDF ou une photo bien lisible convient.",
       "{lien}",
       "Il arrive directement dans votre dossier, et nous reprenons dès réception. Merci !",
     ],
