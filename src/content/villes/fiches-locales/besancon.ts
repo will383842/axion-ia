@@ -213,4 +213,33 @@ export const FICHE_BESANCON: FicheLocale = {
       a: "L’Université Marie & Louis Pasteur, SUPMICROTECH pour les microtechniques, l’ISIFC pour le dispositif médical et l’institut supérieur des beaux-arts pour l’enseignement artistique. Aucun n’est membre ou partenaire d’Axion-IA, et nous ne citons aucune entreprise privée. Chaque lien officiel figure en bas de page, accompagné de sa date de consultation. Ce sont des repères pour comprendre le territoire, jamais des références commerciales.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "La citadelle de Vauban, qui domine la boucle du Doubs, fait partie des fortifications de Vauban inscrites au patrimoine mondial de l’UNESCO le 7 juillet 2008, avec le fort Griffon ; le palais Granvelle, au centre-ville, abrite le Musée du Temps, consacré à la tradition horlogère de la ville.",
+        sources: [
+          "https://www.besancon-tourisme.com/wp-content/uploads/2023/03/DOSSIER_PRESSE_FR.pdf",
+          "https://www.culture.gouv.fr/es/mc/content/download/301028/pdf_file/VAUBAN-PG19-24-BESANCON_V5_compressed.pdf?version=2",
+        ],
+      },
+      {
+        texte:
+          "Selon l’Insee, le Grand Besançon rassemble 40 % de l’emploi horloger de Bourgogne-Franche-Comté, sans que l’horlogerie dépasse 1,6 % de son emploi total ; le pôle de compétitivité des microtechniques y est installé, et Francéclat a annoncé en mars 2026 un futur pôle technique au parc Témis. C’est un tissu d’ateliers de précision où l’on se connaît d’un sous-traitant à l’autre.",
+        sources: [
+          "https://www.insee.fr/fr/statistiques/5433838",
+          "https://www.insee.fr/fr/statistiques/fichier/version-html/5433838/bf_ina_88.pdf",
+        ],
+      },
+      {
+        texte:
+          "Le dimanche matin, de 7 h à 13 h, le marché de Battant anime le quartier du même nom, au bord du Doubs : pour qui a une entreprise en ville, c’est le moment de croiser clients et fournisseurs en dehors des agendas.",
+        sources: [
+          "https://besancon-tourisme.com/en/fiche-sit/F312012842_bezac-kdo-besancon-en",
+          "https://besancon-tourisme.com/en/good-food/open-air-markets",
+        ],
+      },
+    ],
+  },
 };
