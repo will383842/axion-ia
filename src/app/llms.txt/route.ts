@@ -45,6 +45,7 @@ import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { avisPublies } from "@/server/reviews/presence";
 import { articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
 import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
+import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -59,11 +60,12 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const [videos, avisEnLigne, articlesBlog, imagesPhares] = await Promise.all([
+  const [videos, avisEnLigne, articlesBlog, imagesPhares, pagesInfographies] = await Promise.all([
     videosPubliees(),
     avisPublies(),
     articlesBlogPourLlms(),
     imagesPharesPourLlms(),
+    pagesAvecInfographiesPourLlms(),
   ]);
   const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
 
@@ -147,7 +149,7 @@ ${sectionTour}- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SA
 - [Plan du site](${SITE_URL}/sitemap-index.xml): tous les plans du site.
 - [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): fiches publiées, datées.
 - [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): images du site, version française.
-${anglaisServi() ? `- [Plan des images, version anglaise](${SITE_URL}/sitemaps/images-en.xml): les images du site, version anglaise.\n` : ""}`;
+${ligneInfographiesLlms(pagesInfographies, SITE_URL)}${anglaisServi() ? `- [Plan des images, version anglaise](${SITE_URL}/sitemaps/images-en.xml): les images du site, version anglaise.\n` : ""}`;
 
   return new Response(recollerMontantsMasques(body), {
     status: 200,

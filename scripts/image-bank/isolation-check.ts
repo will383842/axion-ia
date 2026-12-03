@@ -244,6 +244,12 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // anciennes images.
   "src/server/epingles/apres-reception.ts",
   "src/server/epingles/verifier-image.ts",
+  // 2026-12-03 (S-7, retrait des orphelins) : le test lit `MARQUEUR_EPINGLE` pour poser le même
+  // marqueur que la réception dans ses dossiers de volume factices.
+  "tests/unit/epingles/orphelins.spec.ts",
+  // Le retrait lit `getStorageBasePath` et `MARQUEUR_EPINGLE` : mêmes racine et marqueur que la
+  // réception, pour ne jamais toucher un dossier d'une autre source.
+  "src/server/epingles/orphelins.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {

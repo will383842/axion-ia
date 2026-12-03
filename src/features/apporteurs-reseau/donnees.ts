@@ -205,6 +205,7 @@ export async function ouvrirDossierDepuisCandidature(
 export interface PieceVue {
   id: string;
   type: TypePiece;
+  libelle?: string | null;
   statut: StatutPieceApporteur;
   motif: string | null;
   nomFichier: string;
@@ -269,6 +270,7 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
         select: {
           id: true,
           type: true,
+          libelle: true,
           statut: true,
           motif: true,
           nomFichier: true,
@@ -485,6 +487,18 @@ export async function enregistrerActivite(
 }
 
 /**
+ * Dépôt fait par un administrateur depuis la console (chantier 39, B3). Même pipeline que le dépôt de
+ * l'apporteur (contrôle, antivirus, chiffrement) ; la pièce reste « à vérifier », l'ancienne version
+ * est gardée, et aucune alerte n'est envoyée (l'admin s'alerterait lui-même).
+ * `remplaceId` : pour une pièce « autre » (plusieurs coexistent), la pièce précise remplacée.
+ */
+export interface OrigineDepotAdmin {
+  adminId: string;
+  libelle?: string | null;
+  remplaceId?: string | null;
+}
+
+/**
  * Dépose une pièce. Contrôles : format (PDF, JPG, PNG, WebP, HEIC iPhone ; photos converties en JPEG,
  * EXIF/GPS retirés) par les premiers octets, taille (25 Mo), antivirus (le verdict « sain » est OBLIGATOIRE : un fichier infecté est
  * refusé, et si l'antivirus ne répond pas la pièce est refusée aussi — jamais de pièce
@@ -497,7 +511,8 @@ export async function deposerPiece(
   nomFichier: string,
   octets: Uint8Array,
   expireAt: Date | null = null,
-): Promise<{ ok: true } | { ok: false; message: string }> {
+  origine?: OrigineDepotAdmin,
+): Promise<{ ok: true; pieceId?: string; remplacees?: number } | { ok: false; message: string }> {
   // Format, taille, antivirus, empreinte : le dépôt contrôlé commun (FAC-6). Le chiffrement
   // au repos reste ici, dans la transaction.
   const controle = await controlerPiece(nomFichier, octets, {
@@ -507,16 +522,41 @@ export async function deposerPiece(
   if (!controle.ok) return controle;
   const maintenant = new Date();
   let pieceId = "";
+  let remplacees = 0;
+  let introuvable = false;
   await prisma.$transaction(
     async (tx) => {
-      await tx.pieceApporteur.updateMany({
-        where: { apporteurId, type, remplaceeAt: null },
-        data: { remplaceeAt: maintenant },
-      });
+      if (type === "autre") {
+        // Plusieurs pièces « autre » coexistent : seule la pièce visée est remplacée.
+        if (origine?.remplaceId) {
+          const r = await tx.pieceApporteur.updateMany({
+            where: { id: origine.remplaceId, apporteurId, type: "autre", remplaceeAt: null },
+            data: { remplaceeAt: maintenant },
+          });
+          if (r.count === 0) {
+            // Rien n'a été écrit : on sort sans rien créer, la réponse propre est rendue plus bas.
+            introuvable = true;
+            return;
+          }
+          remplacees = r.count;
+        }
+      } else {
+        const r = await tx.pieceApporteur.updateMany({
+          where: { apporteurId, type, remplaceeAt: null },
+          data: { remplaceeAt: maintenant },
+        });
+        remplacees = r.count;
+      }
       const p = await tx.pieceApporteur.create({
         data: {
           apporteurId,
           type,
+          ...(origine
+            ? {
+                deposeeParAdminId: origine.adminId,
+                libelle: type === "autre" ? (origine.libelle ?? null) : null,
+              }
+            : {}),
           nomFichier: controle.nomFichier.slice(0, 200),
           typeMime: controle.typeMime,
           taille: controle.taille,
@@ -533,8 +573,10 @@ export async function deposerPiece(
     },
     { timeout: 15_000 },
   );
+  if (introuvable) return { ok: false, message: "Pièce à remplacer introuvable." };
   // Attestation URSSAF ou immatriculation : Williams est alerté tout de suite (une seule fois par
   // pièce). Une panne d'envoi ne doit jamais faire échouer le dépôt de l'apporteur.
+  if (origine) return { ok: true, pieceId, remplacees };
   if (pieceId && (PIECES_VIGILANCE as readonly string[]).includes(type)) {
     try {
       await alerterPieceVigilance(pieceId);
