@@ -249,6 +249,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const pieces: PieceAffichee[] = d.pieces.map((p) => ({
     id: p.id,
     type: p.type,
+    libelle: p.libelle ?? null,
     statut: p.statut,
     motif: p.motif,
     nomFichier: p.nomFichier,
