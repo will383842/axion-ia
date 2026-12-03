@@ -613,6 +613,8 @@ export async function lireHistoriqueEmailsApporteurDetail(
  * La photo courante de l'apporteur (dernière version non remplacée, fichier non effacé), pour
  * la vignette de la fiche. Usage console seulement : l'appelant a déjà vérifié le droit de voir les
  * données personnelles. Renvoie l'identifiant de la pièce, servie par la route protégée des pièces.
+ * Règle d'affichage : sans ce droit (`peutPhoto` faux), la page ne donne aucun lien vers la photo
+ * (`lienOuvrir` vaut null) : pas de lien qui mène à un refus.
  */
 export async function lirePhotoCourante(apporteurId: string): Promise<{ id: string } | null> {
   return prisma.pieceApporteur.findFirst({

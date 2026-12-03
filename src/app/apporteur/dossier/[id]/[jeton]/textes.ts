@@ -114,7 +114,7 @@ export const TEXTES = {
   kbisTitre: "Ajoutez votre justificatif d'immatriculation",
   kbisLigne: "Avec ce justificatif, nous pouvons finaliser votre dossier.",
   kbisAide:
-    "Justificatif d'immatriculation de moins de 3 mois, à télécharger en quelques minutes sur annuaire-entreprises.data.gouv.fr. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle. PDF, photo ou scan lisible.",
+    "Kbis (greffe) ou extrait RNE (data.inpi.fr) ; avis SIRENE sur annuaire-entreprises.data.gouv.fr. PDF, photo ou scan lisible.",
   signePastille: "Contrat signé",
   signeTitre: "Votre contrat est signé",
   signeLigne: "Vous pouvez nous déclarer une entreprise ci-dessous.",
