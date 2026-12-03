@@ -1,0 +1,58 @@
+# Intégration des 20 nouvelles villes (2026-12-03)
+
+Sources reprises : fiches `villes/fiches-lot-A` à `D`, repères `villes/identite-20`
+(`docs/villes/identite/<slug>.md`, `CONSIGNES.md`, `IDENTITE.md`). Le fichier de chiffres brut
+`donnees-20-villes.json` (21 000 lignes) n'est pas repris : tous ses chiffres figurent déjà, avec leur URL,
+dans les fiches.
+
+## Champ optionnel `identite` (fiche locale)
+
+`FicheLocale.identite?: { paragraphes: { texte, sources[] }[], consulteLe }`. Les blocs `prose.*` sont
+plafonnés à 140 mots et comptent dans la porte de qualité : les repères locaux (spécialités, monuments, fêtes,
+savoir-faire) y auraient rompu la longueur et les seuils. Le champ est rendu côté serveur par
+`VilleFicheLocale`, sous la liste des institutions (titre « Les repères de <ville> », paragraphes, sources en
+lien) : aucun `use client`, aucun JS ajouté. Il ne compte pas dans `textesEcrits` (porte de qualité,
+doublons) : la mesure reste celle de la prose et de la FAQ.
+
+**Pour une seconde PR (fiches existantes)** : ajouter `identite: { consulteLe, paragraphes: [...] }` à la fin
+de la fiche, d'après `docs/villes/identite/<slug>.md` ; chaque paragraphe tisse 2 à 4 repères, avec les URL de
+leurs sources ; aucune tournure reprise d'une ville à l'autre ; nombres de plus de trois chiffres avec espace
+insécable. `identite-locale.spec.ts` contrôle sources, mots interdits et doublons de paragraphes.
+
+## Décision d'indexation (porte de qualité : ≥ 250 mots propres, < 30 % de suites communes)
+
+Mesure faite avec la fonction `villePasseLaPorte`, en ajoutant les fiches une à une (ordre alphabétique) et en
+refusant toute fiche qui fait passer une autre fiche (Paris à 250, Caen, Villeurbanne, Reims, Montreuil…) ou
+elle-même sous 250. Résultat : neuf fiches enregistrées et indexées ; onze écrites mais **en attente**
+(`fiches-locales/en-attente.ts`, non importées par le site, pages ville toujours en `noindex`).
+
+| Ville              | Statut      | Motif                                                            |
+| ------------------ | ----------- | ---------------------------------------------------------------- |
+| Asnières-sur-Seine | indexée     | passe la porte (288 mots propres)                                |
+| Aubervilliers      | indexée     | passe la porte (283)                                             |
+| Aulnay-sous-Bois   | indexée     | passe la porte (250, marge nulle)                                |
+| Avignon            | indexée     | passe la porte (279)                                             |
+| Colombes           | indexée     | passe la porte (252)                                             |
+| Courbevoie         | indexée     | passe la porte                                                   |
+| Dunkerque          | indexée     | passe la porte                                                   |
+| Romans-sur-Isère   | indexée     | passe la porte                                                   |
+| Tourcoing          | indexée     | passe la porte                                                   |
+| Cannes             | non indexée | l'ajouter fait passer Montreuil sous 250                         |
+| Créteil            | non indexée | tombe elle-même sous 250 et entraîne Montreuil, Aulnay, Colombes |
+| Montélimar         | non indexée | l'ajouter fait passer Colombes sous 250                          |
+| Nanterre           | non indexée | l'ajouter fait passer Colombes sous 250                          |
+| Poitiers           | non indexée | l'ajouter fait passer Caen et Montreuil sous 250                 |
+| Roubaix            | non indexée | l'ajouter fait passer Paris sous 250                             |
+| Rueil-Malmaison    | non indexée | l'ajouter fait passer Colombes sous 250                          |
+| Saint-Chamond      | non indexée | l'ajouter fait passer Montreuil sous 250                         |
+| Saint-Marcellin    | non indexée | l'ajouter fait passer Colombes sous 250                          |
+| Versailles         | non indexée | tombe elle-même sous 250 et entraîne Colombes                    |
+| Vitry-sur-Seine    | non indexée | l'ajouter fait passer Aulnay sous 250                            |
+
+Cause commune : les phrases d'ouverture sur les chiffres Urssaf (suites de 6 mots masquées
+« n établissements et n n salariés »), la formule de l'encart « zone desservie » et la mention des repères
+régionaux se retrouvent d'une fiche à l'autre. Les onze fiches en attente ont déjà vu leurs ouvertures, zones
+et FAQ de localisation réécrites ; il reste à varier leurs phrases de chiffres. Les repères locaux (champ
+`identite`) sont déjà rédigés pour les vingt villes, dont les onze en attente.
+
+`src/generated/indexable-villes.ts` régénéré (49 villes indexées : 68 pages locales = hub + 18 régions + 49).

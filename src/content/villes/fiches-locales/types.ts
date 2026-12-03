@@ -33,6 +33,25 @@ export interface SecteurChiffre {
   readonly salaries: number;
 }
 
+/**
+ * Repères d'identité locale (spécialités, monuments, fêtes, savoir-faire) : paragraphes rédigés,
+ * chacun rattaché aux sources publiques qui l'appuient (collectivité, Etat, office de tourisme,
+ * INAO). CHAMP OPTIONNEL, rendu côté serveur par `VilleFicheLocale` sous l'écosystème, sans JS.
+ *
+ * Règles (docs/villes/IDENTITE.md) : un repère n'est écrit que s'il a une source ; une spécialité
+ * voisine est dite voisine ; aucun produit présenté comme client ou partenaire ; pas de phrase
+ * gabarit d'une ville à l'autre. Ne compte pas dans la porte de qualité (`textesEcrits`).
+ */
+export interface IdentiteLocale {
+  readonly paragraphes: ReadonlyArray<{
+    readonly texte: string;
+    /** URL publiques (au moins une) sur lesquelles le paragraphe s'appuie. */
+    readonly sources: ReadonlyArray<string>;
+  }>;
+  /** AAAA-MM-JJ. */
+  readonly consulteLe: string;
+}
+
 export interface FicheLocale {
   readonly slug: string;
   readonly nomVille: string;
@@ -80,4 +99,6 @@ export interface FicheLocale {
   };
   /** 3 questions locales, réponses de 40 à 80 mots, identiques au texte visible. */
   readonly faqLocale: ReadonlyArray<{ readonly q: string; readonly a: string }>;
+  /** Repères d'identité locale, optionnel (voir `IdentiteLocale`). */
+  readonly identite?: IdentiteLocale;
 }

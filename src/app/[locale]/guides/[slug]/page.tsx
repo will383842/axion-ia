@@ -23,6 +23,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { CtaBlock } from "@/components/sections/CtaBlock";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
@@ -469,6 +470,8 @@ export default async function GuidePiliersPage({ params }: Props) {
 
       {/* Refonte 2026-06-22 — newsletter (parité /blog). */}
       <ArticleNewsletterInline locale="fr" source="guides-fin-article" />
+
+      <InfographiesDeLaPage chemin={`/fr/guides/${slug}`} locale={locale} />
 
       <CtaBlock
         title="Besoin d'un accompagnement opérationnel ?"

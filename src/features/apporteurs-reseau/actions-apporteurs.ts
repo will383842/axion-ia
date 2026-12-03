@@ -36,7 +36,7 @@ import { deposerPiece } from "./donnees";
 import { MESSAGES_DEPOT, TAILLE_MAX_PIECE_MOBILE } from "@/server/pieces/depot-controle";
 import { ajouterMois, VIGILANCE_VALIDITE_MOIS } from "./regles";
 import { apercu, type ApercuRendu } from "./apercu-envoi";
-import { peutEngager } from "@/server/auth/habilitations";
+import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 
 import { refusRattachement, type IdentiteParrainage } from "./parrainage";
 import { chiffresTelephone } from "./telephone";
@@ -73,7 +73,15 @@ function rafraichir(apporteurId?: string): void {
   if (apporteurId) revalidatePath(`/[locale]/[adminPrefix]/apporteurs/${apporteurId}`, "page");
 }
 
-const TYPES_DEPOT_ADMIN = ["identite", "rib", "rc_pro", "vigilance", "immatriculation", "autre"];
+const TYPES_DEPOT_ADMIN = [
+  "identite",
+  "rib",
+  "rc_pro",
+  "vigilance",
+  "immatriculation",
+  "autre",
+  "photo",
+];
 
 function texteChamp(fd: FormData, nom: string, max: number): string {
   const v = fd.get(nom);
@@ -103,6 +111,13 @@ export async function deposerPieceAdminAction(fd: FormData): Promise<Retour> {
   const type = texteChamp(fd, "type", 30);
   if (!UUID.test(apporteurId)) return { ok: false, message: "Dossier inconnu." };
   if (!TYPES_DEPOT_ADMIN.includes(type)) return { ok: false, message: "Type de pièce inconnu." };
+  // La photo suit le droit de VOIR les données personnelles de la fiche (celui de la page), pas
+  // seulement celui d'engager : on ne dépose pas ce qu'on n'a pas le droit de voir.
+  if (
+    type === "photo" &&
+    !peutOuvrirDossierApporteur((session?.user as { role?: string } | undefined)?.role)
+  )
+    return { ok: false, message: "Réservé aux administrateurs." };
   const fiche = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
     select: { id: true },
@@ -177,7 +192,10 @@ export async function deposerPieceAdminAction(fd: FormData): Promise<Retour> {
       });
     }
     rafraichir(apporteurId);
-    return { ok: true, message: "Pièce enregistrée : à vérifier." };
+    return {
+      ok: true,
+      message: type === "photo" ? "Photo enregistrée." : "Pièce enregistrée : à vérifier.",
+    };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-piece-admin", step: "depot" },
@@ -198,9 +216,11 @@ export async function jugerPieceAction(input: {
     return { ok: false, message: "Pièce inconnue." };
   const piece = await prisma.pieceApporteur.findFirst({
     where: { id: input.pieceId, apporteurId: input.apporteurId },
-    select: { id: true },
+    select: { id: true, type: true },
   });
   if (!piece) return { ok: false, message: "Pièce inconnue." };
+  // La photo ne se juge jamais et ne se redemande jamais à l'apporteur.
+  if (piece.type === "photo") return { ok: false, message: "Une photo ne se vérifie pas." };
   const r = await jugerPiece(input.pieceId, input.verdict, input.motif);
   if (!r.ok) return r;
   // Pièces de vigilance conformes : les commissions en attente sont libérées TOUT DE SUITE,

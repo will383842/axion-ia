@@ -82,7 +82,7 @@ describe("images de ville : indexées seulement si la page de la ville l'est", (
   });
 
   it("ville hors liste : non indexable", () => {
-    expect(indexable(deVille("Avignon"))).toBe(false);
+    expect(indexable(deVille("Cannes"))).toBe(false);
     expect(indexable(deVille(null))).toBe(false);
   });
 
@@ -94,7 +94,7 @@ describe("images de ville : indexées seulement si la page de la ville l'est", (
   });
 
   it("un autre module n'est pas concerné ; l'anglais reste exclu", () => {
-    expect(indexable({ module: "audits", targetCity: "Avignon", geoPlacename: null })).toBe(true);
+    expect(indexable({ module: "audits", targetCity: "Cannes", geoPlacename: null })).toBe(true);
     expect(isGalleryPageIndexable("en", { description: LONG }, deVille("Lyon"))).toBe(false);
   });
 });
@@ -121,12 +121,12 @@ describe("images-fr.xml", () => {
 
   it("image de ville : seule celle d'une ville indexée est annoncée", async () => {
     findMany.mockResolvedValue([
-      image("image-avignon", { description: LONG }, deVille("Avignon")),
+      image("image-cannes", { description: LONG }, deVille("Cannes")),
       image("image-lyon", { description: LONG }, deVille("Lyon")),
     ]);
     const { GET } = await import("@/app/sitemaps/images-fr.xml/route");
     const xml = await (await GET()).text();
-    expect(xml).not.toContain("/galerie/image-avignon");
+    expect(xml).not.toContain("/galerie/image-cannes");
     expect(xml).toContain("/galerie/image-lyon");
   });
 

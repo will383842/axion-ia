@@ -16987,6 +16987,8 @@ enum TypePieceApporteur {
   immatriculation
   /// Pièce libre déposée par l'admin depuis la console (libellé obligatoire, jamais visible de l'apporteur).
   autre
+  /// Photo de l'apporteur (usage interne console, jamais publique) : n'est PAS une pièce du dossier.
+  photo
 
   @@map("type_piece_apporteur")
 }

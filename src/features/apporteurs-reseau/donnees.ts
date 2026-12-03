@@ -18,6 +18,7 @@ import {
   alerteAntivirusLimitee,
   controlerPiece,
 } from "@/server/pieces/depot-controle";
+import { detecterType } from "@/server/pieces/photo-mobile";
 import type {
   ApporteurReseauStatut,
   RegimeTvaApporteur,
@@ -265,6 +266,9 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     where: { id: apporteurId },
     include: {
       pieces: {
+        // La photo n'est pas une pièce du dossier : elle n'entre dans aucune règle (complétude,
+        // décision, relances, e-mails). Elle se lit à part (`lirePhotoCourante`) et se retire APRÈS
+        // la requête : la valeur « photo » n'est jamais envoyée à Postgres (base pas encore migrée).
         where: { remplaceeAt: null },
         orderBy: { deposeeAt: "asc" },
         select: {
@@ -310,7 +314,9 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     aContratSigne: !!a.contratSigneCle,
     regleAttribution: regleDe(a.signatureApporteur, validationParRendezVousActive()),
     contratDepuis2_8: versionAuMoins(a.signatureApporteur, "2.8"),
-    pieces: a.pieces.map((p) => ({ ...p, type: p.type as TypePiece })),
+    pieces: a.pieces
+      .filter((p) => p.type !== "photo")
+      .map((p) => ({ ...p, type: p.type as TypePiece })),
   };
 }
 
@@ -486,6 +492,11 @@ export async function enregistrerActivite(
   return { ok: true };
 }
 
+export const MESSAGES_PHOTO = {
+  format: "La photo doit être au format JPEG, PNG ou WebP.",
+  taille: "La photo doit faire moins de 10 Mo.",
+} as const;
+
 /**
  * Dépôt fait par un administrateur depuis la console (chantier 39, B3). Même pipeline que le dépôt de
  * l'apporteur (contrôle, antivirus, chiffrement) ; la pièce reste « à vérifier », l'ancienne version
@@ -513,6 +524,14 @@ export async function deposerPiece(
   expireAt: Date | null = null,
   origine?: OrigineDepotAdmin,
 ): Promise<{ ok: true; pieceId?: string; remplacees?: number } | { ok: false; message: string }> {
+  // Photo (console seulement) : JPEG, PNG ou WebP reconnus par les octets, 10 Mo au plus. Ni PDF
+  // ni HEIC ; un faux .jpg (octets d'un autre type) est refusé ici, avant tout traitement.
+  if (type === "photo") {
+    const reel = detecterType(octets);
+    if (reel !== "jpeg" && reel !== "png" && reel !== "webp")
+      return { ok: false, message: MESSAGES_PHOTO.format };
+    if (octets.length > TAILLE_MAX_PIECE) return { ok: false, message: MESSAGES_PHOTO.taille };
+  }
   // Format, taille, antivirus, empreinte : le dépôt contrôlé commun (FAC-6). Le chiffrement
   // au repos reste ici, dans la transaction.
   const controle = await controlerPiece(nomFichier, octets, {

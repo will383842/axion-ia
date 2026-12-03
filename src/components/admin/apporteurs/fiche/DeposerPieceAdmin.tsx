@@ -14,6 +14,8 @@ import { LIBELLE_PIECE, type TypePiece } from "@/features/apporteurs-reseau/regl
 import { MessageRetour } from "./ApercuEmail";
 
 const TAILLE_MAX = 25 * 1024 * 1024;
+const TAILLE_MAX_PHOTO = 10 * 1024 * 1024;
+const ACCEPT_PHOTO = "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";
 const ACCEPT = "application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif";
 const TYPES: readonly TypePiece[] = [
   "identite",
@@ -36,12 +38,15 @@ const champ = "admin-input";
 export function DeposerPieceAdmin({
   apporteurId,
   cible,
+  typeFige,
 }: {
   apporteurId: string;
   cible: CibleDepot | null;
+  /** Type imposé (ex. « photo ») : pas de choix de type, formats et taille propres au type. */
+  typeFige?: TypePiece;
 }) {
   const router = useRouter();
-  const [type, setType] = useState<TypePiece>(cible?.type ?? "identite");
+  const [type, setType] = useState<TypePiece>(typeFige ?? cible?.type ?? "identite");
   const [libelle, setLibelle] = useState(cible?.libelle ?? "");
   const [date, setDate] = useState("");
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
@@ -55,8 +60,14 @@ export function DeposerPieceAdmin({
     const fichier = e.target.files?.[0];
     e.target.value = "";
     if (!fichier) return;
-    if (fichier.size > TAILLE_MAX)
-      return setRetour({ ok: false, message: "Ce fichier est trop lourd (25 Mo au maximum)." });
+    const photo = type === "photo";
+    if (fichier.size > (photo ? TAILLE_MAX_PHOTO : TAILLE_MAX))
+      return setRetour({
+        ok: false,
+        message: photo
+          ? "Cette photo est trop lourde (10 Mo au maximum)."
+          : "Ce fichier est trop lourd (25 Mo au maximum).",
+      });
     const fd = new FormData();
     fd.set("id", apporteurId);
     fd.set("type", type);
@@ -84,27 +95,33 @@ export function DeposerPieceAdmin({
       className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
     >
       <h3 className="font-semibold">
-        {remplaceId ? "Remplacer une pièce" : "Déposer ou remplacer une pièce"}
+        {type === "photo"
+          ? "Photo de l'apporteur"
+          : remplaceId
+            ? "Remplacer une pièce"
+            : "Déposer ou remplacer une pièce"}
       </h3>
       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-        L&apos;ancienne version est gardée dans l&apos;historique. La pièce déposée reste « à
-        vérifier ».
+        L&apos;ancienne version est gardée dans l&apos;historique.
+        {type === "photo" ? "" : " La pièce déposée reste « à vérifier »."}
       </p>
-      <label className="flex flex-col gap-1">
-        <span className="text-[length:var(--text-admin-sm)]">Type de pièce</span>
-        <select
-          className={champ}
-          value={type}
-          onChange={(e) => setType(e.target.value as TypePiece)}
-          disabled={enCours}
-        >
-          {TYPES.map((t) => (
-            <option key={t} value={t}>
-              {LIBELLE_PIECE[t]}
-            </option>
-          ))}
-        </select>
-      </label>
+      {typeFige ? null : (
+        <label className="flex flex-col gap-1">
+          <span className="text-[length:var(--text-admin-sm)]">Type de pièce</span>
+          <select
+            className={champ}
+            value={type}
+            onChange={(e) => setType(e.target.value as TypePiece)}
+            disabled={enCours}
+          >
+            {TYPES.map((t) => (
+              <option key={t} value={t}>
+                {LIBELLE_PIECE[t]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {type === "autre" ? (
         <label className="flex flex-col gap-1">
           <span className="text-[length:var(--text-admin-sm)]">Ce que contient la pièce</span>
@@ -146,7 +163,7 @@ export function DeposerPieceAdmin({
           Choisir un fichier
           <input
             type="file"
-            accept={ACCEPT}
+            accept={type === "photo" ? ACCEPT_PHOTO : ACCEPT}
             className="sr-only"
             disabled={bloque}
             onChange={envoyer}

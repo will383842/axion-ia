@@ -3,7 +3,13 @@
 #
 #   proposer : lit les pages PUBLIQUES, appelle l'API Claude, produit des
 #              artefacts. Aucun accès base, aucun accès serveur.
-#   appliquer : sauvegarde JSON complète (FR + EN) gardée sur le SERVEUR, relue,
+#   appliquer : source « proposer » (fiches d'un run proposer) ou « depot » (le
+#              fichier docs/image-bank/propositions-essai/fiches-validees.json,
+#              versionné sur main, rédigé hors API payante ; aucun chemin saisi).
+#              Mêmes garde-fous : sauvegarde complète sur le serveur relue avant
+#              écriture, liste blanche de champs (faq et liens compris), lignes FR
+#              publiées seulement, contrôles automatiques rejoués, journal AVANT.
+#              Sauvegarde complète JSON (FR + EN) gardée sur le SERVEUR, relue,
 #              PUIS écriture ligne par ligne. En artefact : seulement les valeurs
 #              AVANT des lignes FR publiées visées.
 #   retablir : remet les anciennes valeurs à partir d'une sauvegarde.
@@ -45,8 +51,13 @@ on:
       refaire:
         description: "proposer : slugs à recalculer, séparés par des virgules"
         default: ""
+      source:
+        description: "appliquer : proposer (fiches du run source_run_id) ou depot (fichier versionné sur main)"
+        type: choice
+        options: [proposer, depot]
+        default: proposer
       source_run_id:
-        description: "appliquer : run « proposer » ; retablir : run « appliquer »"
+        description: "appliquer (source proposer) : run « proposer » ; retablir : run « appliquer »"
         default: ""
       slugs:
         description: "appliquer : limiter à ces slugs (commencer par 3 fiches)"
@@ -171,10 +182,15 @@ jobs:
         env:
           CONFIRMATION: ${{ inputs.confirmation }}
           RUN: ${{ inputs.source_run_id }}
+          SOURCE: ${{ inputs.source }}
         run: |
           set -euo pipefail
           [ "$CONFIRMATION" = "APPLIQUER LES FICHES VALIDEES" ] || { echo "::error::Phrase de confirmation absente ou inexacte."; exit 1; }
-          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::source_run_id doit être un nombre."; exit 1; }
+          case "$SOURCE" in
+            proposer) [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::source_run_id doit être un nombre."; exit 1; } ;;
+            depot) [ -z "$RUN" ] || { echo "::error::source depot : laissez source_run_id vide."; exit 1; } ;;
+            *) echo "::error::source inconnue."; exit 1 ;;
+          esac
 
       - uses: actions/checkout@v6
         with:
@@ -189,6 +205,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Fiches validées du run « proposer », recontrôlées
+        if: inputs.source == 'proposer'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.source_run_id }}
@@ -198,6 +215,19 @@ jobs:
           node "$CHAINE/origine.mjs" --run "$RUN"
           gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n galerie-g9-11-propositions -D source
           pnpm exec tsx "$CHAINE/controler.mjs" --fiches source/fiches-validees.json --sortie a-appliquer.json --slugs "$SLUGS"
+
+      # Source « depot » : le fichier du dépôt, tel que le checkout de main le porte.
+      # Chemin fixe dans le script, aucune saisie libre. Mêmes contrôles que ci-dessus :
+      # une fiche qui les rate est écartée et listée, jamais corrigée.
+      - name: Fiches validées du dépôt, recontrôlées
+        if: inputs.source == 'depot'
+        env:
+          SLUGS: ${{ inputs.slugs }}
+        run: |
+          set -euo pipefail
+          FICHIER=docs/image-bank/propositions-essai/fiches-validees.json
+          sha256sum "$FICHIER" | tee -a "$GITHUB_STEP_SUMMARY"
+          pnpm exec tsx "$CHAINE/controler.mjs" --fiches "$FICHIER" --sortie a-appliquer.json --slugs "$SLUGS"
 
       - name: Accès au serveur et conteneur
         env:

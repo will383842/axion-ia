@@ -5,8 +5,8 @@ import { urlsVillesIndexNow } from "../urls-villes-indexnow";
 describe("urlsVillesIndexNow", () => {
   const urls = urlsVillesIndexNow("https://x.test", ["fr"]);
 
-  it("contient les 40 villes de la liste, Grenoble comprise", () => {
-    expect(urls).toHaveLength(40);
+  it("contient les 49 villes de la liste, Grenoble comprise", () => {
+    expect(urls).toHaveLength(49);
     expect(urls).toContain("https://x.test/fr/implantations/auvergne-rhone-alpes/grenoble");
     expect(urls).toContain("https://x.test/fr/implantations/ile-de-france/paris");
   });
