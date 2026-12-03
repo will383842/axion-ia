@@ -1,34 +1,34 @@
-# Specialites et savoir-faire : Cannes
-Agglomeration : Alpes-Maritimes (Cote d'Azur). Consultation : 2026-12-03.
+# Spécialités et savoir-faire : Cannes
+Agglomération : Alpes-Maritimes (Côte d’Azur). Consultation : 2026-12-03.
 
-## Reperes retenus
-### 1. Marche Forville (type : savoir-faire / marche)
-- Rattachement : ville de Cannes ; marche provencal couvert dans un batiment des annees 1930, qui accueille maraichers, producteurs et pecheurs locaux.
-- Fait source : ouvert du mardi au dimanche (7 h a 13 h selon l'office de tourisme), tous les jours du 1er juillet au 31 aout.
-- Source : Office de tourisme de Cannes, https://en.cannes-france.com/what-to-do/markets-of-cannes/forville-market/, consulte le 2026-12-03
-- Phrase proposee : « Le marche Forville reveille le centre bien avant les ouvertures de bureaux, et les restaurateurs y font leurs courses comme leur point sur la semaine. »
+## Repères retenus
+### 1. Marché Forville (type : savoir-faire / marché)
+- Rattachement : ville de Cannes ; marché provençal couvert dans un bâtiment des années 1930, qui accueille maraîchers, producteurs et pêcheurs locaux.
+- Fait source : ouvert du mardi au dimanche (7 h à 13 h selon l’office de tourisme), tous les jours du 1er juillet au 31 août.
+- Source : Office de tourisme de Cannes, https://en.cannes-france.com/what-to-do/markets-of-cannes/forville-market/, consulté le 2026-12-03
+- Phrase proposée : « Le marché Forville réveille le centre bien avant l’ouverture des bureaux, et les restaurateurs y font leurs courses comme leur point sur la semaine. »
 
-### 2. Socca (type : specialite)
-- Rattachement : a Cannes, un guide l'appelle « socca'nnes » et recommande un stand du marche Forville ; specialite de la Cote d'Azur au sens large.
-- Fait source : galette croustillante a base de pois chiches, recommandee parmi les adresses gourmandes de la ville.
-- Source : SNCF Connect, adresses gourmandes de Cannes, https://www.sncf-connect.com/article/les-meilleures-adresses-gourmandes-cannes-105352, consulte le 2026-12-03
-- Phrase proposee : « Une socca encore chaude, mangee debout entre deux rendez-vous : le dejeuner le plus rapide de la ville est aussi l'un des plus fideles. »
+### 2. Socca (type : spécialité)
+- Rattachement : à Cannes, un guide l’appelle « socca’nnes » et recommande un stand du marché Forville ; spécialité de la Côte d’Azur au sens large.
+- Fait source : galette croustillante à base de pois chiches, recommandée parmi les adresses gourmandes de la ville.
+- Source : SNCF Connect, adresses gourmandes de Cannes, https://www.sncf-connect.com/article/les-meilleures-adresses-gourmandes-cannes-105352, consulté le 2026-12-03
+- Phrase proposée : « Une socca encore chaude, mangée debout entre deux rendez-vous : le déjeuner le plus rapide de la ville est aussi l’un des plus fidèles. »
 
-### 3. Cuisine cannoise en fete (type : savoir-faire / evenement)
-- Rattachement : ville de Cannes ; evenement de printemps au marche Forville et sur les Allees de la Liberte, ou restaurateurs et artisans de bouche presentent des plats aux noms propres a Cannes.
-- Fait source : environ cinquante etablissements participent ; la 9e edition a eu lieu un samedi 29 mars (annee non precisee dans les resultats).
-- Source : Office de tourisme de Cannes, https://en.cannes-france.com/offers/cuisine-cannoise-en-fete-cannes-en-4111151/, consulte le 2026-12-03
-- Phrase proposee : « Une fois par an, la restauration locale descend sur le marche pour montrer ce qu'elle sait faire : l'occasion de croiser tout un tissu de petites entreprises d'un seul coup. »
+### 3. Cuisine cannoise en fête (type : savoir-faire / événement)
+- Rattachement : ville de Cannes ; événement de printemps au marché Forville et sur les Allées de la Liberté, où restaurateurs et artisans de bouche présentent des plats aux noms propres à Cannes.
+- Fait source : environ cinquante établissements participent ; la 9e édition a eu lieu un samedi 29 mars (année non précisée dans les résultats).
+- Source : Office de tourisme de Cannes, https://en.cannes-france.com/offers/cuisine-cannoise-en-fete-cannes-en-4111151/, consulté le 2026-12-03
+- Phrase proposée : « Une fois par an, la restauration locale descend sur le marché pour montrer ce qu’elle sait faire : l’occasion de croiser tout un tissu de petites entreprises d’un seul coup. »
 
-### 4. Vin et liqueur des iles de Lerins (type : produit / savoir-faire)
-- Rattachement : iles de Lerins, presentees par l'office de tourisme de Cannes ; les moines cultivent des vignes autour du monastere.
-- Fait source : vin renomme des moines de Lerins ; fabrication d'une specialite locale depuis la fin du XIXe siecle ; ils ont aussi cree la Lerina, spiritueux a base de plantes (guide regional).
-- Source : Office de tourisme de Cannes, https://en.cannes-france.com/stay-in-cannes/where-to-eat/specialities-typical-products/ ; Provence-Alpes-Cote d'Azur Tourisme, https://provence-alpes-cotedazur.com/cote-dazur/que-faire/terroir-et-specialites-de-la-cote-d-azur/, consultes le 2026-12-03
-- Phrase proposee : « Sur l'ile voisine du port, des moines entretiennent des vignes depuis des generations : un rappel que certains metiers se transmettent sans bruit. »
+### 4. Vin et liqueur des îles de Lérins (type : produit / savoir-faire)
+- Rattachement : îles de Lérins, présentées par l’office de tourisme de Cannes ; les moines cultivent des vignes autour du monastère.
+- Fait source : vin renommé des moines de Lérins ; fabrication d’une spécialité locale depuis la fin du XIXe siècle ; ils ont aussi créé la Lérina, spiritueux à base de plantes (guide régional).
+- Source : Office de tourisme de Cannes, https://en.cannes-france.com/stay-in-cannes/where-to-eat/specialities-typical-products/ ; Provence-Alpes-Côte d’Azur Tourisme, https://provence-alpes-cotedazur.com/cote-dazur/que-faire/terroir-et-specialites-de-la-cote-d-azur/, consultés le 2026-12-03
+- Phrase proposée : « Sur l’île voisine du port, des moines entretiennent des vignes depuis des générations : un rappel que certains métiers se transmettent sans bruit. »
 
-## Ecartes
-- Mimosa : surtout produit d'artisanat parfume, lien avec Cannes non etabli : ecarte.
-- Grasse (parfum, confiserie, fleurs) : commune voisine, mais aucune source ne precise le lien gourmand avec Cannes : ecartee.
-- Miel de la marque Cote d'Azur France : marque commerciale : ecarte.
-- Route des saveurs du Departement : cite miel, vin et huile d'olive sans attribution a Cannes : ecartee.
-- Marche Forville : date de 1930 non reprise comme fait precis (« batiment des annees 1930 »).
+## Écartés
+- Mimosa : surtout produit d’artisanat parfumé, lien avec Cannes non établi : écarté.
+- Grasse (parfum, confiserie, fleurs) : commune voisine, mais aucune source ne précise le lien gourmand avec Cannes : écartée.
+- Miel de la marque Côte d’Azur France : marque commerciale : écarté.
+- Route des saveurs du Département : cite miel, vin et huile d’olive sans attribution à Cannes : écartée.
+- Marché Forville : date de 1930 non reprise comme fait précis (« bâtiment des années 1930 »).
