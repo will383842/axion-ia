@@ -19,7 +19,7 @@ const seed = require_(join(RACINE, "scripts", "seed-images.cjs")) as {
     db: unknown,
     fiches: unknown[],
     journal?: { log: () => void; error: () => void },
-  ) => Promise<{ crees: number; ignores: number; erreurs: number }>;
+  ) => Promise<{ crees: number; ignores: number; erreurs: number; attente: number }>;
   lireFiches: () => Fiche[];
 };
 
@@ -105,7 +105,7 @@ describe("(2) enrich-images.cjs n'enrichit jamais ces 8 images", () => {
   it("après semis, aucune des 8 n'est sélectionnable par l'enrichissement", async () => {
     const db = fauxClient();
     const bilan = await seed.semerFiches(db, FICHES, MUET);
-    expect(bilan).toEqual({ crees: 8, ignores: 0, erreurs: 0 });
+    expect(bilan).toEqual({ crees: 8, ignores: 0, erreurs: 0, attente: 0 });
     for (const img of db.images) {
       expect(seraitEnrichie(db, img.id), img.slug).toBe(false);
     }
@@ -146,7 +146,7 @@ describe("(1) textes de la fiche posés à la création, lus depuis fiches.json"
       expect(tr.isPublished).toBe(true);
       expect(img.keywordsPrimary).toBe(f.fiche.keywordsPrimary);
       expect(img.keywordsSecondary).toEqual(f.fiche.keywordsSecondary);
-      expect(img.photographerName).toBe(f.credit);
+      expect(img.photographerName).toBeNull();
       expect(img.copyrightHolder).toBe(f.copyright);
     }
   });
@@ -234,7 +234,7 @@ describe("(6) un slug déjà en base n'est jamais republié", () => {
     tr.title = "Titre retouché à la main";
     const avant = JSON.stringify([db.images, db.traductions]);
     const bilan = await seed.semerFiches(db, FICHES, MUET);
-    expect(bilan).toEqual({ crees: 0, ignores: 8, erreurs: 0 });
+    expect(bilan).toEqual({ crees: 0, ignores: 8, erreurs: 0, attente: 0 });
     expect(JSON.stringify([db.images, db.traductions])).toBe(avant);
     expect(cible.isActive).toBe(false);
     expect(tr.isPublished).toBe(false);

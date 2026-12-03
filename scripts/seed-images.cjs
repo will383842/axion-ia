@@ -951,7 +951,7 @@ function geometrie(width, height) {
  * `db` = client Prisma. Rend { crees, ignores, erreurs }.
  */
 async function semerFiches(db, fiches, journal = console) {
-  const bilan = { crees: 0, ignores: 0, erreurs: 0 };
+  const bilan = { crees: 0, ignores: 0, erreurs: 0, attente: 0 };
   for (const entree of fiches) {
     const f = entree.fiche;
     try {
@@ -991,6 +991,17 @@ async function semerFiches(db, fiches, journal = console) {
         journal.log(`  ✓ [${entree.module}] ${entree.slug} (traduction FR créée)`);
         continue;
       }
+      // Conteneur sans le fichier (semis lancé avant la mise en ligne de l'image) :
+      // ne rien créer — une fiche publiée sans fichier serait en 404, et
+      // thumbnailPath/fileSize resteraient figés (création seule). Au passage suivant.
+      if (
+        fs.existsSync(RACINE_PUBLIC) &&
+        !fs.existsSync(path.join(RACINE_PUBLIC, `images/${entree.slug}.webp`))
+      ) {
+        bilan.attente++;
+        journal.log(`  … [${entree.module}] ${entree.slug} (en attente : fichier absent)`);
+        continue;
+      }
       const geo = geometrie(entree.width, entree.height);
       let fileSize = 0;
       try {
@@ -1015,7 +1026,8 @@ async function semerFiches(db, fiches, journal = console) {
           licenseType: "cc-by-4.0",
           licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
           copyrightHolder: entree.copyright,
-          photographerName: entree.credit,
+          // Image générée : pas de photographe. Le crédit passe par copyrightHolder.
+          photographerName: null,
           sourceType: "imported",
           aiModel: null,
           isAiGenerated: true,
@@ -1168,7 +1180,7 @@ async function seed(prisma) {
   console.log("\n🌱 Lot « Mise en situation » (création seule)");
   const bilan = await semerFiches(prisma, lireFiches());
   console.log(
-    `── Lot : ${bilan.crees} créées, ${bilan.ignores} déjà présentes, ${bilan.erreurs} erreurs ──`,
+    `── Lot : ${bilan.crees} créées, ${bilan.ignores} déjà présentes, ${bilan.attente} en attente, ${bilan.erreurs} erreurs ──`,
   );
   errors += bilan.erreurs;
   if (errors > 0) process.exit(1);
