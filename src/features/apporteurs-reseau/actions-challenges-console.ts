@@ -26,6 +26,7 @@ import {
 import { validerSaisie } from "./challenge-regles";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 export type EtatFormulaireChallenge =
   { etat: "initial" } | { etat: "erreur"; message: string; valeurs: Record<string, string> };
@@ -112,7 +113,9 @@ export async function enregistrerBrouillonAction(
       await tracer("challenge_apporteur.cree", cible, s.adminId, { titre: saisie.valeur.titre });
     }
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-challenge-enregistrer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-challenge-enregistrer" },
+    });
     return { etat: "erreur", message: "Enregistrement impossible. Réessayez.", valeurs };
   }
   revalidatePath(liste());
@@ -138,7 +141,9 @@ export async function publierChallengeAction(fd: FormData): Promise<void> {
     if (r.ok) await tracer("challenge_apporteur.publie", id, s.adminId, {});
     else code = r.code;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-challenge-publier" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-challenge-publier" },
+    });
     code = "publication";
   }
   if (code) return retourne(code);
@@ -160,7 +165,9 @@ export async function archiverChallengeAction(fd: FormData): Promise<void> {
     if (r.ok) await tracer("challenge_apporteur.archive", id, s.adminId, {});
     else code = r.code;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-challenge-archiver" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-challenge-archiver" },
+    });
     code = "archivage";
   }
   if (code) return vers("erreur", code, true);

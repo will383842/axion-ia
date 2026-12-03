@@ -88,6 +88,12 @@ describe("bloc « Page équipe » de la fiche apporteur", () => {
     withdrawnAt: null,
     withdrawnBy: null,
   };
+  it("la console porte la date ET la version de la clause confirmée", () => {
+    const p = pageEquipeDepuisLigne({ ...ligne, pageClauseAccordVersion: "clause-page-equipe-v1" });
+    expect(p.accordLe).toEqual(new Date("2026-12-01T10:00:00Z"));
+    expect(p.accordVersion).toBe("clause-page-equipe-v1");
+    expect(pageEquipeDepuisLigne(ligne).accordVersion).toBeNull();
+  });
   it("aucune fiche : aucune page", () => {
     expect(pageEquipeDepuisLigne(null).etat).toBe("aucune");
   });
@@ -114,6 +120,7 @@ describe("bloc « Page équipe » de la fiche apporteur", () => {
     expect(Object.keys(p).sort()).toEqual(
       [
         "accordLe",
+        "accordVersion",
         "etat",
         "membreId",
         "motifPhoto",
