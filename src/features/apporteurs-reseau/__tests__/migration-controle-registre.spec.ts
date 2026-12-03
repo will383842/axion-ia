@@ -44,7 +44,8 @@ describe("migration du contrôle du registre", () => {
         !d.endsWith("_dette_null_8_articles_2027") &&
         !d.endsWith("_team_members_page_apporteur") &&
         !d.endsWith("_g9_3_galerie_doublons_renommages") &&
-        !d.endsWith("_epingles_sur_page"),
+        !d.endsWith("_epingles_sur_page") &&
+        !d.endsWith("_image_bank_faq_liens_fiche"),
     );
     expect((NOM ?? "").slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });

@@ -23,6 +23,7 @@ import { ROUTES } from "@/lib/routes";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { ancrageFaq, relierGraphe } from "@/lib/seo/gabarits-articles-jsonld";
 import { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ArticleTOC, type TocItem } from "@/components/seo/ArticleTOC";
@@ -254,6 +255,7 @@ export function GabaritGuidePilier(p: ArticleGuidePilierProps) {
         ) : null}
         <ArticleExpertQuote quote={p.expertQuote} locale={loc} />
         <ArticleFaq
+          ancrage={ancrageFaq(p.jsonLd, p.pageUrl)}
           items={p.faqItems}
           locale={loc}
           dateModified={p.dateMiseAJourIso}
@@ -288,6 +290,7 @@ export function GabaritGuidePilier(p: ArticleGuidePilierProps) {
           title={t("relatedTitle")}
           tone="sand"
           emitJsonLd
+          jsonLdId={`${p.pageUrl}#a-lire-aussi`}
         />
         <ArticlePrevNext
           prev={p.precedentSuivant.prev}
@@ -298,7 +301,13 @@ export function GabaritGuidePilier(p: ArticleGuidePilierProps) {
         <CtaFin gabarit={GABARIT} />
       </div>
 
-      {p.jsonLd.map((noeud, i) => (
+      {relierGraphe(p.jsonLd, {
+        pageUrl: p.pageUrl,
+        locale: p.locale,
+        nom: p.titreComplet,
+        filAriane: p.filAriane,
+        photoAffichee: p.photo.src,
+      }).map((noeud, i) => (
         <JsonLd key={i} data={noeud as never} />
       ))}
     </div>

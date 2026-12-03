@@ -38,6 +38,7 @@ export function construireTableau(etats, depense) {
         tours: e.tours,
         arbitre: e.arbitre,
         rates: e.rates,
+        avertissements: e.avertissements ?? [],
         cout_usd: Number(e.cout_usd.toFixed(4)),
         ...(e.erreur ? { erreur: e.erreur } : {}),
       }))
@@ -45,19 +46,28 @@ export function construireTableau(etats, depense) {
   };
 }
 
+const ligneAvertissement = (a) =>
+  `- critère ${a.critere}${a.champ ? `, ${a.champ}` : ""} : ${String(a.raison).replace(/\s+/g, " ")}`;
+
 export function resume(tableau) {
+  const averties = tableau.fiches.filter((f) => f.avertissements.length > 0);
   return [
     "### Réécriture de la galerie",
     `Fiches : ${tableau.total} · validées ${tableau.validees} · refusées ${tableau.refusees} · en correction ${tableau.en_correction} · erreurs ${tableau.erreurs}`,
     `Dépense de ce run : ${tableau.depense_usd.toFixed(2)} $ (${tableau.appels} appels)`,
     "",
-    "| Lot | Fiche | Statut | Tours | Critères ratés |",
-    "| --- | --- | --- | --- | --- |",
+    "| Lot | Fiche | Statut | Tours | Critères ratés | Avertissements |",
+    "| --- | --- | --- | --- | --- | --- |",
     ...tableau.fiches.map(
       (f) =>
-        `| ${f.lot} | ${f.slug} | ${f.statut} | ${f.tours}${f.arbitre ? " + arbitre" : ""} | ${f.rates.join(", ")} |`,
+        `| ${f.lot} | ${f.slug} | ${f.statut} | ${f.tours}${f.arbitre ? " + arbitre" : ""} | ${f.rates.join(", ")} | ${f.avertissements.length || ""} |`,
     ),
     "",
+    ...averties.flatMap((f) => [
+      `#### Avertissements : ${f.slug}`,
+      ...f.avertissements.map(ligneAvertissement),
+      "",
+    ]),
   ].join("\n");
 }
 
@@ -77,6 +87,9 @@ export function apercu(etats, inventaire) {
       ]),
       "**FAQ**",
       ...e.fiche.faq.map((q) => `- ${q.question} ${q.reponse}`),
+      ...(e.avertissements?.length
+        ? ["**avertissements**", ...e.avertissements.map(ligneAvertissement)]
+        : []),
       "",
     ])
     .join("\n");
@@ -100,6 +113,7 @@ export function ecrireTableau(dossier) {
         lot: e.lot,
         module: e.module,
         villeSlug: e.villeSlug,
+        texteImage: e.texteImage,
         fiche: e.fiche,
       })),
   );

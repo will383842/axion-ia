@@ -32,6 +32,7 @@ const REGLES_DE_FORME = [
   "metaDescription : citez au moins un élément visible de l'image.",
   "aiSummary : la réponse directe, affichée sous le titre de la page.",
   "Si un texte figure sur l'image, vous pouvez le citer s'il ne contient ni chiffre ni promesse ; sinon signalez-le sans le citer. Ne commentez pas ses slogans.",
+  "Ne commentez ni la fiche ni ce que vous ne reprenez pas.",
   "Un symbole monétaire visible s'écrit « signe euro », jamais « € ».",
   "La licence des images, si vous la citez, s'écrit telle quelle : « CC BY 4.0 ».",
   "Dans la FAQ, pas de question de licence, la page l'affiche.",
@@ -118,7 +119,7 @@ export function demandeRedaction({
     arbitre
       ? "Vous êtes l'arbitre : réécrivez vous-même les seuls champs fautifs. Le résultat repassera TOUS les contrôles."
       : "",
-    "Décrivez seulement ce qui est visible. Ne reprenez jamais un chiffre ni une promesse lus dans l'image.",
+    "Décrivez seulement ce qui est visible. Ne reprenez jamais un chiffre, même écrit en lettres, ni une promesse lus dans l'image.",
     "Ni adresse ni lien dans les textes : ils vont dans « liens ». L'attestation est liée à l'après-midi de la Journée IA seulement.",
     `Module : ${page.module}. Page service à mettre dans "liens" : ${service.join(" ou ") || "aucune imposée"}.`,
     ville
@@ -126,6 +127,9 @@ export function demandeRedaction({
       : "Aucun lien de ville ; si vous écrivez « partout en France », mettez /fr/implantations dans « liens ».",
     `Prochaine étape obligatoire dans "liens" : ${LIENS.contact} ou ${LIENS.journeeIa} ; le lien de l'offre choisie y figure aussi.`,
     consignePilote ? `Angle fixé par le pilote : ${donnees(consignePilote)}` : "",
+    consignePilote && !estImageDeMarque(page)
+      ? "L'ouverture du pilote est une situation : écrivez votre propre question."
+      : "",
     `Textes actuels (à NE PAS recopier, ils sont faux par endroits) et texte lu dans l'image : ${donnees(
       {
         actuels: page.actuel,

@@ -22,6 +22,7 @@ import {
   noterRendezVousTenuPriseEnCharge,
   prendreEnCharge,
 } from "./prise-en-charge-societe";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 const ROLES = new Set(["super_admin", "admin"]);
 
@@ -68,13 +69,17 @@ export async function prendreEnChargeAction(_prev: EtatAction, fd: FormData): Pr
         },
       });
     } catch (errJournal) {
-      Sentry.captureException(errJournal, { tags: { action: "prise-en-charge-societe-journal" } });
+      Sentry.captureException(erreurNeutre(errJournal, "apporteurs"), {
+        tags: { action: "prise-en-charge-societe-journal" },
+      });
     }
     return { etat: "ok", message: "Entreprise prise en charge par Axion IA pour 60 jours." };
   } catch (err) {
     if (err instanceof ConflitSerialisationError)
       return { etat: "erreur", message: MESSAGE_CONFLIT_SERIALISATION };
-    Sentry.captureException(err, { tags: { action: "prise-en-charge-societe" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "prise-en-charge-societe" },
+    });
     return { etat: "erreur", message: "La prise en charge a échoué. Réessayez dans un instant." };
   }
 }
@@ -136,12 +141,16 @@ export async function rendezVousPrisPriseEnChargeAction(
         },
       });
     } catch (errJournal) {
-      Sentry.captureException(errJournal, { tags: { action: "prise-en-charge-rdv-pris-journal" } });
+      Sentry.captureException(erreurNeutre(errJournal, "apporteurs"), {
+        tags: { action: "prise-en-charge-rdv-pris-journal" },
+      });
     }
     revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
     return { etat: "ok", message: "Rendez-vous noté comme pris." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "prise-en-charge-rdv-pris" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "prise-en-charge-rdv-pris" },
+    });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }
@@ -170,12 +179,16 @@ export async function rendezVousTenuPriseEnChargeAction(
         },
       });
     } catch (errJournal) {
-      Sentry.captureException(errJournal, { tags: { action: "prise-en-charge-rdv-tenu-journal" } });
+      Sentry.captureException(erreurNeutre(errJournal, "apporteurs"), {
+        tags: { action: "prise-en-charge-rdv-tenu-journal" },
+      });
     }
     revalidatePath(adminPath("fr", "apporteurs/entreprises/file-attente"));
     return { etat: "ok", message: "Rendez-vous tenu : prise en charge protégée six mois." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "prise-en-charge-rdv-tenu" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "prise-en-charge-rdv-tenu" },
+    });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }
@@ -214,7 +227,7 @@ export async function rendezVousAnnulePriseEnChargeAction(
         },
       });
     } catch (errJournal) {
-      Sentry.captureException(errJournal, {
+      Sentry.captureException(erreurNeutre(errJournal, "apporteurs"), {
         tags: { action: "prise-en-charge-rdv-annule-journal" },
       });
     }
@@ -224,7 +237,9 @@ export async function rendezVousAnnulePriseEnChargeAction(
       message: "Rendez-vous annulé : la prise en charge suit son cours normal.",
     };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "prise-en-charge-rdv-annule" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "prise-en-charge-rdv-annule" },
+    });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }

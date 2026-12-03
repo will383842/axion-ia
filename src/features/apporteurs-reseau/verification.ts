@@ -3,7 +3,7 @@
  *
  * Décision du 2026-10-05 :
  * - chaque pièce est jugée « conforme » ou « à retransmettre » avec un motif ; la pièce
- *   d'identité est SUPPRIMÉE dès qu'elle est conforme (seule la date de vérification reste) ;
+ *   est GARDÉE après le verdict (décision du 2026-12-03) : seule la purge RGPD l'efface ;
  * - trois issues :
  *   · oui : contresignature, puis envoi du contrat signé des deux parties ;
  *   · à compléter : e-mail prérempli avec les pièces à retransmettre et la note ;
@@ -28,7 +28,7 @@ import { empreinte, rendreContratPdf, texteDuContrat, type ValeursContrat } from
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien, bilanDesPieces, piecesDuContratSigne } from "./documents-joints";
 import { lireChallengeDuMois } from "./challenge-donnees";
-import { lireDossier, purgerContenuPieces } from "./donnees";
+import { lireDossier } from "./donnees";
 import { alerterContresignature } from "./alerte-telegram";
 import { apercu } from "./apercu-envoi";
 import { alerterContratAltere, empreinteConforme } from "./integrite-contrat";
@@ -112,13 +112,8 @@ export async function jugerPiece(
           statut: verdict,
           motif: verdict === "a_retransmettre" ? motif : null,
           verifieeAt: maintenant,
-          // La pièce d'identité n'est gardée que le temps de la vérifier (REQ-JUR-029 de Partners).
-          ...(verdict === "conforme" && p.type === "identite" ? { purgeeAt: maintenant } : {}),
         },
       });
-      if (verdict === "conforme" && p.type === "identite") {
-        await tx.pieceApporteurContenu.deleteMany({ where: { pieceId } });
-      }
     },
     { timeout: 15_000 },
   );
@@ -643,13 +638,10 @@ export async function appliquerDecision(
           refuseAt: maintenant,
           dernierMessage: note?.trim() || null,
           versionLien: { increment: 1 },
-          // Refus définitif : l'IBAN (chiffré) n'a plus de raison d'être gardé non plus.
-          iban: null,
         },
       });
-      // Refus définitif : plus aucune raison de garder la pièce d'identité, le RIB ni le Kbis
-      // (même mécanisme ; aucune autre donnée n'est supprimée).
-      await purgerContenuPieces(tx, { apporteurId, types: ["identite", "rib", "immatriculation"] });
+      // Refus : aucune pièce ni IBAN n'est effacé ici. La durée de 6 mois après refus
+      // s'applique par la purge RGPD (purge-rgpd.ts), quand elle est allumée.
     },
     { timeout: 15_000 },
   );

@@ -26,6 +26,7 @@ vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "h" }));
 vi.mock("../retrait", () => ({ retraitDe: vi.fn(), argentEnJeu: vi.fn() }));
 
 import { enregistrerDeclarations } from "../donnees";
+import { CLE_KBIS_DEMANDE_AT } from "../marqueur-registre";
 import { CLE_REGISTRE_INDISPONIBLE, CLE_REGISTRE_RAISON } from "../signature-regles";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -71,5 +72,24 @@ describe("la signature préserve les clés techniques", () => {
     expect(d).not.toHaveProperty(CLE_REGISTRE_INDISPONIBLE);
     expect(d).not.toHaveProperty(CLE_REGISTRE_RAISON);
     expect(d._autre_cle).toBe("x");
+  });
+
+  it("registre confirmé : l'ancienne date de demande Kbis part aussi", async () => {
+    p.findUnique.mockResolvedValue({
+      declarations: {
+        [CLE_REGISTRE_INDISPONIBLE]: "2026-12-01T10:00:00.000Z",
+        [CLE_KBIS_DEMANDE_AT]: "2026-11-01T10:00:00.000Z",
+        _autre_cle: "x",
+      },
+    });
+    await enregistrerDeclarations(ID, ["dec_1"], { registreConfirme: true });
+    expect(ecrit()).not.toHaveProperty(CLE_KBIS_DEMANDE_AT);
+    expect(ecrit()._autre_cle).toBe("x");
+  });
+
+  it("sans confirmation du registre : la date de demande Kbis survit", async () => {
+    p.findUnique.mockResolvedValue({ declarations: { [CLE_KBIS_DEMANDE_AT]: "2026-11-01" } });
+    await enregistrerDeclarations(ID, ["dec_1"]);
+    expect(ecrit()[CLE_KBIS_DEMANDE_AT]).toBe("2026-11-01");
   });
 });

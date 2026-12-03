@@ -53,7 +53,10 @@ import { sectionVideosLlms } from "@/server/videos/llms";
 // base (via `lecture.ts`, qui rend [] interrupteur éteint ou base factice du build). Jamais
 // `force-static` ; ISR 1 h, revalidée à la publication / au retrait des vidéos.
 export const runtime = "nodejs";
-export const revalidate = 3600;
+// 🔑 Rendu À LA DEMANDE (02/12/2026 : même défaut que `sitemap-blog.xml`). En ISR, la route est
+// prérendue au build avec `DATABASE_URL=stub.invalid` : la section Blog y est vide et le fichier
+// part dans l'image sans articles. Le cache est porté par `Cache-Control` (CDN), pas par Next.
+export const dynamic = "force-dynamic";
 
 /**
  * Ce que la FAQ partagée affirme et que ce canal ne relaie pas, en plus de `propreLlms` :
