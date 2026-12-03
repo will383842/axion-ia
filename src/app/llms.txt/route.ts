@@ -44,6 +44,7 @@ import { SITE_URL } from "@/lib/seo";
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { avisPublies } from "@/server/reviews/presence";
 import { articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
+import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -58,10 +59,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const [videos, avisEnLigne, articlesBlog] = await Promise.all([
+  const [videos, avisEnLigne, articlesBlog, imagesPhares] = await Promise.all([
     videosPubliees(),
     avisPublies(),
     articlesBlogPourLlms(),
+    imagesPharesPourLlms(),
   ]);
   const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
 
@@ -135,7 +137,7 @@ ${ligneCasConcrets}${ligneAvis}
 - [Devenir apporteur d’affaires indépendant](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
 - [Dossier en 3 minutes](${SITE_URL}/fr/devenir-commercial-ia/candidature): une question par écran, sans CV.
 
-${sectionBlog}${sectionVideos}
+${sectionImagesPharesLlms(imagesPhares, SITE_URL)}${sectionBlog}${sectionVideos}
 ## Optional
 
 - [Version complète](${SITE_URL}/llms-full.txt): réponses développées, glossaire, FAQ.
