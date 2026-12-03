@@ -1,0 +1,43 @@
+{
+  "title": "L'IA chez vous : par où commencer, sans vous disperser",
+  "alt": "Courbe orange de l'adoption de l'IA par les entreprises, prolongée en pointillés, avec des encadrés de bénéfices",
+  "caption": "Une vue d'ensemble pour situer votre entreprise dans un mouvement général, avant de décider si l'IA a sa place chez vous.",
+  "description": "Vous entendez parler d'IA partout, sans savoir si elle a sa place chez vous ? L'image montre une courbe orange qui monte année après année, avec une partie en pointillés pour la projection. En dessous, quatre encadrés présentent des bénéfices annoncés, puis une bande de conclusion avec trois pictogrammes. Ces chiffres viennent d'études extérieures et décrivent des tendances générales, pas votre situation. Quand on dirige une petite entreprise, on veut surtout savoir ce que l'IA changerait pour soi : moins de tâches répétées, du temps retrouvé, moins de soirées dans les papiers. La réponse est simple : on regarde d'abord comment vous travaillez, tâche par tâche, puis on repère où l'IA vous fait vraiment gagner du temps. Rien de technique à préparer : on part de vos vrais dossiers. Pour commencer : la Journée IA, dans vos locaux. Le matin, un audit fait le point sur vos priorités. L'après-midi, vos équipes se forment sur leurs propres dossiers, avec une attestation par participant. Parlons-en : écrivez-nous.",
+  "aiSummary": "Ce graphique montre que l'IA gagne du terrain dans les entreprises, mais il ne dit pas si elle vous convient. Pour le savoir, la Journée IA d'Axion-IA commence par un audit de votre quotidien, dans vos locaux.",
+  "metaTitle": "L'IA dans les entreprises : la courbe, puis votre cas",
+  "metaDescription": "Une courbe orange montre l'IA gagner du terrain. Et chez vous ? La Journée IA d'Axion-IA part de vos dossiers pour trouver où elle vous fait gagner du temps.",
+  "ogTitle": "L'IA a-t-elle sa place chez vous ?",
+  "ogDescription": "Une courbe montre la progression de l'IA dans les entreprises. Reste à savoir ce qu'elle changerait chez vous : on commence par une journée.",
+  "embedTitle": "Graphique : l'IA progresse dans les entreprises, et chez vous ?",
+  "keywordsPrimary": "IA dans les entreprises",
+  "keywordsSecondary": [
+    "IA pour petite entreprise",
+    "par où commencer avec l'IA",
+    "audit IA TPE",
+    "Journée IA",
+    "gagner du temps avec l'IA",
+    "formation IA des équipes"
+  ],
+  "liens": ["/fr/journee-ia", "/fr/contact"],
+  "faq": [
+    {
+      "question": "Ce graphique veut-il dire que l'IA convient à toutes les entreprises ?",
+      "reponse": "Non. Il montre une tendance générale, pas votre réalité. Chaque entreprise a ses propres tâches répétitives. L'intérêt de l'IA se vérifie en regardant votre façon de travailler, dossier par dossier."
+    },
+    {
+      "question": "Par où commencer quand on dirige une petite entreprise ?",
+      "reponse": "Par la Journée IA. Le matin, un audit repère vos priorités et vos plus gros gains possibles. L'après-midi, vos équipes se forment sur leurs propres dossiers. Rien de technique à préparer."
+    },
+    {
+      "question": "Faut-il déjà utiliser l'IA pour faire appel à Axion-IA ?",
+      "reponse": "Non. On part d'où vous en êtes, même si vous n'avez jamais commencé. Chaque prestation peut être prise seule ou s'inscrire dans un plan d'ensemble, selon vos besoins."
+    }
+  ],
+  "angle": {
+    "profil": "TPE",
+    "situation": "Le dirigeant entend parler d'IA partout sans savoir si elle a sa place dans son entreprise",
+    "secteur": "aucun",
+    "processus": ["pilotage-chiffres"],
+    "offre": "journeeIa"
+  }
+}
