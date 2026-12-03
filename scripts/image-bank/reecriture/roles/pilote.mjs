@@ -2,6 +2,7 @@
 // les fiches sensibles et un quart des autres (plan §4).
 
 import { estImageDeMarque } from "../../../../src/server/image-bank/reecriture/controles-fiche.ts";
+import { lienVille } from "../../../../src/server/image-bank/reecriture/faits-autorises.ts";
 import { GRILLE } from "../../../../src/server/image-bank/reecriture/grille.ts";
 import { MODELE_OPUS } from "../client-api.mjs";
 import { TEXTE_IMAGE_NON_TRANSCRIT, texteImageDe } from "../commun.mjs";
@@ -109,10 +110,12 @@ export function validerRelecture(brut) {
 }
 
 export function relire({ appel, fiche, page, image, compter }) {
+  const ville = page.villeSlug ? lienVille(page.villeSlug) : null;
   const texte = [
     "Rôle : pilote, dernière relecture avant publication. Refusez au moindre fait inventé, promesse, jargon ou tournure qui sent le gabarit.",
     EXEMPLE_ANNONCE,
     ...notesFiche(page),
+    `Lien de ville autorisé (page indexée) : ${ville ?? "aucun"}`,
     `Fiche proposée : ${donnees(fiche)}`,
     `Texte lu dans l'image : ${donnees(texteImageDe(page))}`,
     'Format : {"validee":true,"raisons":[],"champs":[]} (en cas de refus, "champs" nomme les champs fautifs).',

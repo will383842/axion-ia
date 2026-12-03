@@ -79,6 +79,7 @@ export function construireFaitsAutorises(): string {
     `Présentation : ${DESCRIPTION_ENTITE_FR}`,
     `Journée IA (${LIENS.journeeIa}) : ${DEROULE_JOURNEE_IA}`,
     "Journée IA : pour les PME et TPE de 2 à 250 salariés, dans leurs locaux. Jamais proposée sur une fiche destinée à une ETI.",
+    "L'attestation est liée à l'après-midi de la Journée IA (la formation) seulement.",
     "Le rapport estime ce que chaque piste peut faire gagner à l'entreprise. Ne donnez jamais de chiffre.",
     `Entreprise : marque « ${MARQUE} », société ${IDENTITE_LEGALE.legalName}, start-up française avec des collaborateurs.`,
     `Images : licence ${LICENCE_IMAGES}, crédit « ${CREDIT_IMAGES} ». Aucune image de la galerie ne montre une personne de l'entreprise.`,
@@ -87,5 +88,6 @@ export function construireFaitsAutorises(): string {
     "Dans vos textes, écrivez « mise en place sur mesure » et « coaching individuel ».",
     `Contact : ${LIENS.contact} (un formulaire, pas un agenda en ligne).`,
     `Villes : lien ${LIENS.implantations}/<région>/<ville> seulement si la page de la ville est indexée ; sinon écrivez « partout en France » avec ${LIENS.implantations}.`,
+    "Ni adresse ni lien dans les textes : ils vont dans « liens ».",
   ].join("\n");
 }

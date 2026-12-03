@@ -110,7 +110,7 @@ export const GRILLE: ReadonlyArray<Critere> = [
     ["script", "seo"],
     ["AIO"],
   ),
-  c(23, "Contenu propre et utile, pas de pages en masse", ["seo"], ["AIO"], B),
+  c(23, "Contenu propre et utile, pas de pages en masse", ["script", "seo"], ["AIO"], B),
   c(24, "FAQ de 2 à 4 vraies questions, réponses de 50 mots au plus", ["script", "seo"], ["AIO"]),
   c(25, "FAQPage identique à la FAQ visible", ["page"], ["FAQ"]),
   c(26, "Date de mise à jour visible et exacte", ["page"], ["AIO"]),
