@@ -18,6 +18,8 @@ import { prisma } from "@/lib/prisma";
 import { submitToIndexNow } from "@/lib/indexnow";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
+import { imageVersionFor } from "@/server/image-bank/utils/paths";
+import { nomParlantDe } from "./nom-parlant";
 
 /** Asset dont les images ne sont plus servies (retiré ou remplacé) : ses URL sont purgées au bord. */
 export interface ImageARetirer {
@@ -40,10 +42,41 @@ export const AGE_MAX_NONCES_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const etiquetteEpingles = (chemin: string): string => `epingles-page:${chemin}`;
 
+/** Fichiers produits par l'import d'une épingle (profil épingle : pas d'og). */
+const FICHIERS_IMPORT = [
+  "image-sm.webp",
+  "image-md.webp",
+  "image-lg.webp",
+  "image-xl.webp",
+  "image-md.avif",
+  "image-lg.avif",
+  "thumb.webp",
+] as const;
+
+/**
+ * Chemins (relatifs au site) des images d'un asset retiré ou remplacé : toutes les variantes, sous
+ * les deux formes de nom (disque et nom parlant), avec ET sans `?v=<empreinte>`. 28 au plus : sous
+ * le plafond d'une purge Cloudflare (30).
+ */
+export function cheminsImagesDe(a: ImageARetirer): string[] {
+  const version = imageVersionFor({ fileHash: a.fileHash });
+  const nom = nomParlantDe(a.slug);
+  const fichiers = FICHIERS_IMPORT.flatMap((f) => [
+    f,
+    f.replace(/^image-/, `${nom}-`).replace(/^thumb/, `${nom}-thumb`),
+  ]);
+  return [...new Set(fichiers)].flatMap((f) => {
+    const chemin = `/image-bank/${a.id}/${f}`;
+    return version ? [chemin, `${chemin}?v=${version}`] : [chemin];
+  });
+}
+
 export interface DepsApresReception {
   revalidateTag?: (tag: string) => void;
   revalidatePath?: (chemin: string) => void;
   purgerEdge?: (chemins: ReadonlyArray<string>) => Promise<unknown>;
+  /** Purge des URL d'image des anciens assets (par lot d'un asset). */
+  purgerImages?: (chemins: ReadonlyArray<string>) => Promise<unknown>;
   purgerNonces?: (avant: Date) => Promise<unknown>;
   indexNow?: typeof submitToIndexNow;
   cleIndexNow?: string | undefined;
@@ -87,6 +120,17 @@ export async function apresReception(
   await etape("purgerEdge", () =>
     deps.purgerEdge ? deps.purgerEdge(urls) : revalidateAndPurge(urls, () => undefined, "epingles"),
   );
+
+  // Anciennes images (retrait, remplacement) : leurs URL, `?v=` compris, ne doivent plus être
+  // servies par le bord. Un asset par appel (plafond de 30 URL par purge).
+  await etape("purgerImages", async () => {
+    for (const a of effet.imagesARetirer ?? []) {
+      const urlsImages = cheminsImagesDe(a);
+      await (deps.purgerImages
+        ? deps.purgerImages(urlsImages)
+        : revalidateAndPurge(urlsImages, () => undefined, "epingles"));
+    }
+  });
 
   await etape("indexnow", async () => {
     const cle = "cleIndexNow" in deps ? deps.cleIndexNow : process.env.INDEXNOW_KEY;

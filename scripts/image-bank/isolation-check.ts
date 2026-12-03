@@ -222,6 +222,12 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "tests/unit/epingles/image-bank-nom-parlant.spec.ts",
   "tests/unit/epingles/reception.spec.ts",
   "tests/unit/epingles/xmp.spec.ts",
+  // 2026-12-03 (S-2, lot de correctifs) : le profil « épingle » de l'import (plafond de pixels,
+  // délai, AVIF effort 2) vit dans `image-bank/constants` : la vérification de l'image lit le même
+  // plafond que l'import, et l'après-réception lit `imageVersionFor` pour purger les URL `?v=` des
+  // anciennes images.
+  "src/server/epingles/apres-reception.ts",
+  "src/server/epingles/verifier-image.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {

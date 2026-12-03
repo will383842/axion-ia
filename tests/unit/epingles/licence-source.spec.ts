@@ -58,3 +58,11 @@ describe("licenceDe : les six champs, toujours", () => {
     }
   });
 });
+
+describe("urlLicenceSite", () => {
+  it("pointe la section « Licence des images » des mentions légales (ancre)", async () => {
+    const { urlLicenceSite } = await import("@/server/epingles/licence");
+    expect(urlLicenceSite()).toMatch(/\/fr\/mentions-legales#licence-des-images$/);
+    expect(licenceDe(maison, "williams").licenseUrl).toBe(urlLicenceSite());
+  });
+});

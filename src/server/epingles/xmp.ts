@@ -9,8 +9,16 @@ import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 import type { Source } from "./contrat";
 import { licenceDe, type Personne } from "./licence";
 
+/**
+ * Caractères interdits en XML 1.0 : contrôles (hors tab, LF, CR), U+FFFE, U+FFFF et demi-paires
+ * de substitution (une moitié d'émoji coupée). Un seul d'entre eux rend le paquet XMP illisible.
+ */
+const INTERDITS_XML =
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
 const echapper = (s: string): string =>
   s
+    .replace(INTERDITS_XML, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")

@@ -560,6 +560,46 @@ describe("concurrence", () => {
   });
 });
 
+describe("R2 : marqueur et anciennes images", () => {
+  it("pose le marqueur d'épingle dans le dossier importé", async () => {
+    await POST(requete(corps()));
+    expect(existsSync(join(base, String(faux.assets[0]!.id), ".epingle"))).toBe(true);
+  });
+  it("retrait : l'effet porte l'asset retiré (slug et empreinte) pour la purge au bord", async () => {
+    await POST(requete(corps()));
+    apresReception.mockClear();
+    await DELETE(requete({ version: 1, visuelId: "vis_0b8e1234" }, { methode: "DELETE" }));
+    const effet = apresReception.mock.calls[0]![0] as {
+      imagesARetirer: Array<{ id: string; slug: string; fileHash: string }>;
+    };
+    expect(effet.imagesARetirer).toEqual([
+      { id: faux.assets[0]!.id, slug: faux.assets[0]!.slug, fileHash: faux.assets[0]!.fileHash },
+    ]);
+  });
+  it("remplacement : l'effet porte l'ancien asset", async () => {
+    await POST(requete(corps()));
+    const ancien = faux.assets[0]!;
+    rmSync(join(base, String(ancien.id)), { recursive: true, force: true });
+    apresReception.mockClear();
+    await POST(requete(corps()));
+    const effet = apresReception.mock.calls[0]![0] as { imagesARetirer: Array<{ id: string }> };
+    expect(effet.imagesARetirer.map((a) => a.id)).toEqual([ancien.id]);
+  });
+});
+
+describe("R1 : délai de traitement", () => {
+  it("import expiré : 502 import_echoue, semaphore relâché, profil épingle demandé", async () => {
+    importImage.mockRejectedValueOnce(new Error("Processing timed out"));
+    const r = await POST(requete(corps()));
+    expect(r.status).toBe(502);
+    expect((await json(r)).erreur).toBe("import_echoue");
+    expect(semaphoreImport.occupe).toBe(false);
+    expect(faux.assets).toHaveLength(0);
+    expect((await POST(requete(corps()))).status).toBe(201);
+    expect(importImage.mock.calls[1]![0].profil).toBe("epingle");
+  });
+});
+
 describe("B1 : titre et URL tirée du slug stocké", () => {
   it("un titre changé est une mise à jour (traduction fr réécrite), sans téléchargement", async () => {
     await POST(requete(corps()));

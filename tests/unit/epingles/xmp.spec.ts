@@ -37,6 +37,19 @@ describe("xmpCredit (pure)", () => {
     expect(x).not.toContain("creativecommons");
     expect(x).not.toMatch(/© AXION IA SAS/);
   });
+  it("retire U+FFFE, U+FFFF, contrôles et demi-paires, garde les émojis entiers et les accents", () => {
+    const sale = {
+      genre: "tiers",
+      photographe: "Zoé\uFFFE\uFFFF\u0001 \uD83D\uDE00 \uD83D et \uDE00 Photo",
+      urlPhoto: "https://unsplash.com/photos/abc",
+      licence: "unsplash",
+    } as const;
+    const x = xmpCredit(sale, "aucune");
+    expect(x).not.toMatch(/[\uFFFE\uFFFF\u0001]/);
+    expect(x).toContain("Zoé \uD83D\uDE00  et  Photo");
+    // XML bien formé : plus aucune demi-paire.
+    expect(x).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/);
+  });
   it("est déterministe (pure)", () => {
     expect(xmpCredit(tiers, "aucune")).toBe(xmpCredit(tiers, "aucune"));
   });

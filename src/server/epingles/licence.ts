@@ -22,9 +22,12 @@ export interface LicenceImage {
 
 export const URL_LICENCE_CC_BY = "https://creativecommons.org/licenses/by/4.0/";
 export const URL_LICENCE_UNSPLASH = "https://unsplash.com/license";
-/** Page de licence du site (mentions légales), utilisée pour « tous droits réservés ». */
+/**
+ * Page de licence du site, utilisée pour « tous droits réservés » : la section « Licence des
+ * images » des mentions légales (ancre `#licence-des-images`, plan § 4.1), pas la page entière.
+ */
 export function urlLicenceSite(): string {
-  return `${SITE_URL.replace(/\/+$/, "")}/fr/mentions-legales`;
+  return `${SITE_URL.replace(/\/+$/, "")}/fr/mentions-legales#licence-des-images`;
 }
 
 export function licenceDe(source: Source, personne: Personne): LicenceImage {

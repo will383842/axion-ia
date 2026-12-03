@@ -11,19 +11,24 @@
  * Ordre : (2) nonce → (3) schéma → (4) anglais, URL → (5) stockage → (6) ligne existante →
  * (7) semaphore → (8) téléchargement et contrôle → (9) import puis écriture sous verrou.
  */
-import { access, constants as fsConstants, stat } from "node:fs/promises";
+import { access, constants as fsConstants, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "../../../prisma/generated/client";
 import { altEstAnglais } from "@/lib/image-alt-fr";
 import { SITE_URL } from "@/lib/site-url";
 import { imageImportService } from "@/server/image-bank/services/image-import.service";
-import { getStorageBasePath, versionedImageUrl } from "@/server/image-bank/utils/paths";
+import {
+  getStorageBasePath,
+  MARQUEUR_EPINGLE,
+  versionedImageUrl,
+} from "@/server/image-bank/utils/paths";
 import { refus, reponseJson } from "@/server/videos/reponse";
 import type { EntreeSignee } from "@/server/videos/entree";
 import type { EffetEpingle, ImageARetirer } from "./apres-reception";
 import { CorpsEpingleSchema, CorpsRetraitSchema, type CorpsEpingle } from "./contrat";
 import { licenceDe } from "./licence";
+import { nomParlantDe } from "./nom-parlant";
 import { descriptionSure, telechargerImage } from "./telechargement";
 import { verifierImage } from "./verifier-image";
 import { xmpCredit } from "./xmp";
@@ -101,9 +106,6 @@ async function fichierPresent(id: string, filePath: string): Promise<boolean> {
     return false;
   }
 }
-
-/** Nom parlant STOCKÉ : le slug de l'asset sans son suffixe `-<8 premiers caractères de l'id>`. */
-export const nomParlantDe = (slug: string): string => slug.replace(/-[0-9a-f]{8}$/, "");
 
 /** URL rendue : toujours bâtie sur le slug STOCKÉ, jamais sur le `nomFichier` du dernier envoi. */
 function urlPubliqueDe(asset: {
@@ -331,11 +333,24 @@ export async function recevoirEpingle(
       );
       return sansEffet(refus(502, "image_non_recuperee", { motif: dl.motif }));
     }
-    const controle = await verifierImage(dl.octets, {
-      mime: c.image.mime,
-      largeur: c.image.largeur,
-      hauteur: c.image.hauteur,
-    });
+    let controle;
+    try {
+      controle = await verifierImage(dl.octets, {
+        mime: c.image.mime,
+        largeur: c.image.largeur,
+        hauteur: c.image.hauteur,
+      });
+    } catch (err) {
+      journal(
+        {
+          event: "epingle_verification_echec",
+          visuelId: c.visuelId,
+          erreur: err instanceof Error ? err.message : String(err),
+        },
+        "warn",
+      );
+      return sansEffet(refus(502, "import_echoue"));
+    }
     if (!controle.ok) return sansEffet(refus(422, "image_invalide", { motif: controle.motif }));
     const telechargementMs = Date.now() - tDebut;
 
@@ -348,11 +363,26 @@ export async function recevoirEpingle(
         mimetype: c.image.mime,
         originalFilename: `${c.nomFichier}.${EXTENSION_DU_MIME[c.image.mime]}`,
         xmp: xmpCredit(c.source, c.personne),
+        profil: "epingle",
       });
     } catch (err) {
       journal(
         {
           event: "epingle_import_echec",
+          visuelId: c.visuelId,
+          erreur: err instanceof Error ? err.message : String(err),
+        },
+        "warn",
+      );
+      return sansEffet(refus(502, "import_echoue"));
+    }
+    // Marqueur « image d'épingle » : c'est lui qui fait vérifier `isActive` par la route d'images.
+    try {
+      await writeFile(join(getStorageBasePath(), import_.uuid, MARQUEUR_EPINGLE), "");
+    } catch (err) {
+      journal(
+        {
+          event: "epingle_marqueur_echec",
           visuelId: c.visuelId,
           erreur: err instanceof Error ? err.message : String(err),
         },

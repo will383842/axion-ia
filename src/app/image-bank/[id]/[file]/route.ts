@@ -13,10 +13,14 @@
  * applique la règle, et c'est la même quel que soit le variant demandé.
  */
 
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 
-import { getStorageBasePath, imageCacheControl } from "@/server/image-bank/utils/paths";
+import {
+  getStorageBasePath,
+  imageCacheControl,
+  MARQUEUR_EPINGLE,
+} from "@/server/image-bank/utils/paths";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,8 +43,11 @@ const NOM_VARIANT = /^(?:image-(?:sm|md|lg|xl)|thumb|og|square)\.(?:webp|avif|jp
  */
 const NOM_PARLANT = /^([a-z0-9-]{3,80})-(sm|md|lg|xl|thumb|og)\.(webp|avif)$/;
 
-/** Un identifiant de dossier est un uuid — on refuse tout séparateur. */
-const ID_DOSSIER = /^[A-Za-z0-9_-]+$/;
+/** Un identifiant de dossier est un uuid : testé AVANT toute requête (base ou disque). */
+const ID_DOSSIER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Cache d'une image d'épingle : un jour, jamais `immutable` (elle peut être retirée ou remplacée). */
+const CACHE_EPINGLE = "public, max-age=86400";
 
 function introuvable(): Response {
   return new Response("Not found", {
@@ -58,31 +65,55 @@ async function servir(
 
   if (!ID_DOSSIER.test(id) || nom !== file) return introuvable();
 
+  const dossier = join(getStorageBasePath(), id);
   let nomDisque = nom;
-  if (!NOM_VARIANT.test(nom)) {
-    const parlant = NOM_PARLANT.exec(nom);
-    if (!parlant) return introuvable();
-    const [, base, variante, ext] = parlant as unknown as [string, string, string, string];
+  let epingle = false;
+  const parlant = NOM_VARIANT.test(nom) ? null : NOM_PARLANT.exec(nom);
+  if (!NOM_VARIANT.test(nom) && !parlant) return introuvable();
+
+  // Une image d'épingle retirée (`isActive = false`) ne se sert plus, quelle que soit la forme du
+  // nom. Les autres images ne coûtent qu'un `stat` du marqueur : aucune requête ajoutée.
+  const marquee = parlant
+    ? true
+    : await stat(join(dossier, MARQUEUR_EPINGLE)).then(
+        () => true,
+        () => false,
+      );
+  if (marquee) {
     try {
       const { prisma } = await import("@/lib/prisma");
       const asset = await prisma.imageAsset.findUnique({
         where: { id },
-        select: { slug: true, sourceType: true },
+        select: { slug: true, sourceType: true, isActive: true },
       });
-      if (!asset || asset.sourceType !== "epingle" || asset.slug !== `${base}-${id.slice(0, 8)}`) {
-        return introuvable();
+      if (parlant) {
+        const [, base] = parlant as unknown as [string, string];
+        if (
+          !asset ||
+          asset.sourceType !== "epingle" ||
+          asset.slug !== `${base}-${id.slice(0, 8)}`
+        ) {
+          return introuvable();
+        }
+      }
+      if (asset?.sourceType === "epingle") {
+        if (!asset.isActive) return introuvable();
+        epingle = true;
       }
     } catch {
-      // Base injoignable, identifiant qui n'est pas un uuid… : jamais une 500 ici.
+      // Base injoignable : jamais une 500 ici.
       return introuvable();
     }
+  }
+  if (parlant) {
+    const [, , variante, ext] = parlant as unknown as [string, string, string, string];
     nomDisque =
       variante === "thumb" || variante === "og" ? `${variante}.${ext}` : `image-${variante}.${ext}`;
   }
 
   let octets: Buffer;
   try {
-    octets = await readFile(join(getStorageBasePath(), id, nomDisque));
+    octets = await readFile(join(dossier, nomDisque));
   } catch {
     return introuvable();
   }
@@ -93,7 +124,7 @@ async function servir(
     headers: {
       "Content-Type": CONTENT_TYPES[ext] ?? "application/octet-stream",
       "Content-Length": String(octets.length),
-      "Cache-Control": imageCacheControl(request.url),
+      "Cache-Control": epingle ? CACHE_EPINGLE : imageCacheControl(request.url),
       "X-Content-Type-Options": "nosniff",
     },
   });

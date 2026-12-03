@@ -21,7 +21,10 @@ import sharp from "sharp";
 import {
   ACCEPTED_INPUT_FORMATS,
   AVIF_EFFORT,
+  AVIF_EFFORT_EPINGLE,
   AVIF_QUALITY,
+  DELAI_SHARP_EPINGLE_S,
+  PIXELS_MAX_EPINGLE,
   AVIF_VARIANTS,
   LQIP_BLUR,
   LQIP_JPEG_QUALITY,
@@ -46,8 +49,16 @@ export class ImageImportService {
    * Synchrone si image < 5 MB, sinon caller doit l'enqueue dans BullMQ.
    */
   async importImage(input: ImportInput): Promise<ImportResult> {
+    // Profil « épingle » (facultatif) : pixels plafonnés, délai par traitement, AVIF effort 2, pas
+    // d'og. Sans profil : `limites` = SHARP_LIMITS, `delai` = identité, rien ne change.
+    const epingle = input.profil === "epingle";
+    const limites = epingle ? { limitInputPixels: PIXELS_MAX_EPINGLE } : SHARP_LIMITS;
+    const delai = (pipeline: ReturnType<typeof sharp>): ReturnType<typeof sharp> =>
+      epingle ? pipeline.timeout({ seconds: DELAI_SHARP_EPINGLE_S }) : pipeline;
+    const sharpDe = (): ReturnType<typeof sharp> => delai(sharp(input.buffer, limites));
+
     // 1) Magic bytes via Sharp metadata (refuse les non-images même si mimetype lie).
-    const meta = await sharp(input.buffer, SHARP_LIMITS).metadata();
+    const meta = await sharpDe().metadata();
     if (!meta.width || !meta.height) {
       throw new Error("[image-import] Image sans dimensions exploitables");
     }
@@ -117,7 +128,7 @@ export class ImageImportService {
       if (largeur < v.width && v.name !== "sm") continue;
       const out = join(dir, `image-${v.name}.webp`);
       await avecXmp(
-        sharp(input.buffer, SHARP_LIMITS)
+        sharpDe()
           .autoOrient()
           .resize({ width: Math.min(v.width, largeur), withoutEnlargement: true })
           .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT }),
@@ -133,7 +144,7 @@ export class ImageImportService {
     // 5) Thumbnail (300w default)
     const thumbOut = join(dir, "thumb.webp");
     await avecXmp(
-      sharp(input.buffer, SHARP_LIMITS)
+      sharpDe()
         .autoOrient()
         .resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true })
         .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT }),
@@ -145,10 +156,10 @@ export class ImageImportService {
       if (largeur < v.width && v.name !== "md") continue;
       const out = join(dir, `image-${v.name}.avif`);
       await avecXmp(
-        sharp(input.buffer, SHARP_LIMITS)
+        sharpDe()
           .autoOrient()
           .resize({ width: Math.min(v.width, largeur), withoutEnlargement: true })
-          .avif({ quality: AVIF_QUALITY, effort: AVIF_EFFORT }),
+          .avif({ quality: AVIF_QUALITY, effort: epingle ? AVIF_EFFORT_EPINGLE : AVIF_EFFORT }),
       ).toFile(out);
       if (v.name === "lg" || (v.name === "md" && !avifPath)) {
         avifPath = publicUrlFromLocalPath(out);
@@ -159,20 +170,22 @@ export class ImageImportService {
     // Sans ce variant, Twitter crop centré et perd du contenu. Stocké comme
     // `og.webp` à côté des autres variants pour servir `og:image` direct.
     const ogOut = join(dir, "og.webp");
-    await avecXmp(
-      sharp(input.buffer, SHARP_LIMITS)
-        .autoOrient()
-        .resize({
-          width: OG_VARIANT.width,
-          height: OG_VARIANT.height,
-          fit: "cover",
-          position: "attention", // smart crop Sharp (centre sur zone d'intérêt)
-        })
-        .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT }),
-    ).toFile(ogOut);
+    if (!epingle) {
+      await avecXmp(
+        sharpDe()
+          .autoOrient()
+          .resize({
+            width: OG_VARIANT.width,
+            height: OG_VARIANT.height,
+            fit: "cover",
+            position: "attention", // smart crop Sharp (centre sur zone d'intérêt)
+          })
+          .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT }),
+      ).toFile(ogOut);
+    }
 
     // 7) LQIP : 20w blur jpeg base64 (≤ 1 KB inline)
-    const lqipBuffer = await sharp(input.buffer, SHARP_LIMITS)
+    const lqipBuffer = await sharpDe()
       .autoOrient() // sinon l'aperçu flou sort dans l'autre sens que l'image finale
       .resize({ width: LQIP_WIDTH, withoutEnlargement: true })
       .blur(LQIP_BLUR)
@@ -203,7 +216,7 @@ export class ImageImportService {
       filePath: mainPath,
       thumbnailPath: publicUrlFromLocalPath(thumbOut),
       avifPath,
-      ogPath: publicUrlFromLocalPath(ogOut),
+      ogPath: epingle ? null : publicUrlFromLocalPath(ogOut),
       lqipDataUri,
       fileFormat: "webp",
       fileSize,

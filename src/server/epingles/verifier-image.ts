@@ -4,9 +4,13 @@
  * ratio et largeur du type. Rien n'est écrit ici.
  */
 import sharp from "sharp";
+import { PIXELS_MAX_EPINGLE } from "@/server/image-bank/constants";
 import { BORNES_PAR_TYPE, ratioPermis } from "./contrat";
 
-export const PIXELS_MAX = 40e6;
+/** 3000 × 4500 : même plafond que l'import (profil épingle). */
+export const PIXELS_MAX = PIXELS_MAX_EPINGLE;
+/** Délai de la lecture des métadonnées (secondes), identique à celui de l'import. */
+export const DELAI_VERIFICATION_S = 60;
 
 export type MotifImage =
   | "octets_inconnus"
@@ -46,10 +50,14 @@ export async function verifierImage(
   let largeur: number | undefined;
   let hauteur: number | undefined;
   try {
-    const meta = await sharp(octets, { limitInputPixels: PIXELS_MAX }).metadata();
+    const meta = await sharp(octets, { limitInputPixels: PIXELS_MAX })
+      .timeout({ seconds: DELAI_VERIFICATION_S })
+      .metadata();
     largeur = meta.autoOrient?.width ?? meta.width;
     hauteur = meta.autoOrient?.height ?? meta.height;
-  } catch {
+  } catch (err) {
+    // Délai expiré : ce n'est pas une image illisible, c'est un traitement trop long (502 en amont).
+    if (err instanceof Error && /time(d)? ?out/i.test(err.message)) throw err;
     return { ok: false, motif: "illisible" };
   }
   if (!largeur || !hauteur) return { ok: false, motif: "illisible" };

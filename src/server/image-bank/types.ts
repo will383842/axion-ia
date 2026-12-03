@@ -16,6 +16,11 @@ export interface ImportInput {
    * fichier. Absent = comportement strictement identique à avant (aucune métadonnée).
    */
   xmp?: string;
+  /**
+   * FACULTATIF. `"epingle"` : pixels plafonnés à 3000×4500, délai de 60 s par traitement Sharp,
+   * AVIF effort 2 et AUCUNE variante og (`ogPath` = null). Absent = banque strictement inchangée.
+   */
+  profil?: "epingle";
 }
 
 export interface ImportResult {
@@ -25,7 +30,7 @@ export interface ImportResult {
   thumbnailPath: string;
   avifPath: string | null;
   /** OG variant dédié 1200×630 (ratio 1.91:1) — pour Twitter/LinkedIn `og:image`. */
-  ogPath: string;
+  ogPath: string | null;
   lqipDataUri: string;
   fileFormat: "webp";
   fileSize: number;
