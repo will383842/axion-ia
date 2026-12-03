@@ -54,10 +54,12 @@ describe("lireRendezVousCalendlyDeLaFiche", () => {
   });
 
   it("trouvé non rattaché : seule l'empreinte identique est montrée", async () => {
-    m.findManyEvt.mockResolvedValueOnce([]).mockResolvedValueOnce([
-      ligne("ok", { inviteeEmail: "A@example.com" }),
-      ligne("autre", { inviteeEmail: "b@example.com" }),
-    ]);
+    m.findManyEvt
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        ligne("ok", { inviteeEmail: "A@example.com" }),
+        ligne("autre", { inviteeEmail: "b@example.com" }),
+      ]);
     m.findSub.mockResolvedValueOnce({ contactEmailHash: "h:a@example.com" });
     const r = await lireRendezVousCalendlyDeLaFiche("sub1", MAINTENANT);
     if (r.etat !== "aucun") throw new Error();

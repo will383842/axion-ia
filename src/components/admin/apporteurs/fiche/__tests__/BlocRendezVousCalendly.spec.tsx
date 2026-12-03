@@ -16,7 +16,9 @@ const rdv = {
   typeNom: "Échange apporteur d'affaires",
 };
 const rendu = (lecture: Parameters<typeof BlocRendezVousCalendly>[0]["lecture"]) =>
-  renderToStaticMarkup(<BlocRendezVousCalendly lecture={lecture} hrefBase="/fr/x/contacts/appels" />);
+  renderToStaticMarkup(
+    <BlocRendezVousCalendly lecture={lecture} hrefBase="/fr/x/contacts/appels" />,
+  );
 
 describe("BlocRendezVousCalendly", () => {
   it("rattaché", () => {
@@ -36,7 +38,9 @@ describe("BlocRendezVousCalendly", () => {
     expect(h).toContain('href="/fr/x/contacts/appels/r1"');
   });
   it("sans dossier", () => {
-    expect(rendu({ etat: "sans_dossier" })).toContain("Fiche sans dossier : rattachement impossible");
+    expect(rendu({ etat: "sans_dossier" })).toContain(
+      "Fiche sans dossier : rattachement impossible",
+    );
   });
   it("panne de lecture", () => {
     expect(rendu({ etat: "lecture_impossible" })).toContain("Lecture impossible");
