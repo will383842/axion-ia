@@ -202,7 +202,7 @@ export const FICHE_ROUEN: FicheLocale = {
     },
     {
       q: "Quelles écoles rouennaises sont citées ?",
-      a: "L’Université de Rouen Normandie, l’INSA Rouen Normandie, NEOMA Business School et l’ESIGELEC. Chaque description reprend leur site officiel, à la date de consultation, et n’implique aucun accord avec nous. Leurs liens se trouvent en bas de page, utiles si vous cherchez une formation diplômante plutôt qu’une journée de travail.",
+      a: "L’Université de Rouen Normandie, l’INSA Rouen Normandie, NEOMA Business School et l’ESIGELEC. Ils sont cités comme repères publics et n’impliquent aucun accord avec nous. Université, école d’ingénieurs publique, école de commerce et école d’ingénieurs généralistes : quatre profils différents, qui relèvent de la formation diplômante et non de nos journées de travail.",
     },
   ],
 };

@@ -213,7 +213,7 @@ export const FICHE_LILLE: FicheLocale = {
     },
     {
       q: "Citez-vous des startups d’EuraTechnologies ?",
-      a: "Non. EuraTechnologies n’est mentionnée que comme repère de l’écosystème lillois, comme l’Université de Lille et l’aéroport. Aucune startup, aucune entreprise hébergée sur le site n’est nommée, et aucun partenariat ne nous lie à ces organismes. Pour en savoir plus sur eux, reportez-vous à leurs pages officielles, listées en pied de page avec leur date de consultation.",
+      a: "Non. EuraTechnologies n’est mentionnée que comme repère de l’écosystème lillois, comme l’Université de Lille et l’aéroport. Aucune startup, aucune entreprise hébergée sur le site n’est nommée, et aucun partenariat ne nous lie à ces organismes. Ils ne sont cités que pour situer la métropole, sans lien avec nos journées de travail.",
     },
   ],
 };

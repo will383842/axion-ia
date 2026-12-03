@@ -256,10 +256,10 @@ export const FICHE_VITRY_SUR_SEINE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "À Vitry-sur-Seine, l’Urssaf recensait fin 2025 1 666 employeurs privés et 20 208 salariés. Le commerce compte le plus d’établissements (330), devant la construction (277) et les services scientifiques et administratifs (245). Ces derniers dominent pourtant l’emploi avec 5 206 salariés. Les transports totalisent 121 établissements et 2 838 salariés et les autres industries 34 établissements et 1 139 salariés.",
+      "À Vitry-sur-Seine, l’Urssaf recensait fin 2025 1 666 employeurs privés et 20 208 salariés. Le commerce compte le plus d’établissements (330), devant la construction (277) et les services scientifiques et administratifs (245), qui dominent pourtant l’emploi avec 5 206 salariés. Les transports totalisent 121 établissements et 2 838 salariés, les autres industries 34 établissements et 1 139 salariés, l’agroalimentaire 42 établissements et 445 salariés. Cette base industrielle, au bord de la Seine, fait de Vitry une commune où l’atelier côtoie le bureau.",
     ecosysteme:
-      "À Vitry, le projet des Ardoines, porté par l’EPA Orly-Rungis Seine-Amont, prévoit une large part d’activité économique autour de la future ligne 15 Sud du Grand Paris Express, selon la plaquette de Grand-Orly Seine Bièvre. Au-delà de la commune, Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France donnent une lecture francilienne ; aucun partenariat ne nous relie à eux.",
-    zone: "Vitry-sur-Seine compte parmi les 130 membres de la Métropole du Grand Paris (7 142 540 habitants), avec Ivry-sur-Seine, Villejuif, Choisy-le-Roi, Thiais et Alfortville. Aucune implantation de notre part : la journée a lieu chez vous, 2 à 4 h d’audit puis 4 h de formation pour 15 personnes au plus, après un échange gratuit de 45 minutes où se fixent le lieu, le jour et vos tâches récurrentes.",
+      "Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France donnent la lecture francilienne de l’innovation et de l’entreprise ; aucun lien ne nous unit à eux.",
+    zone: "Autour de Vitry, le bassin d’emploi réunit Ivry-sur-Seine, Alfortville, Choisy-le-Roi, Thiais et Villejuif, toutes membres comme elle de la Métropole du Grand Paris (130 communes, 7 142 540 habitants). À Vitry comme à Choisy-le-Roi, tout se passe sur place ; un échange gratuit au préalable fixe le jour et l’adresse.",
   },
   faqLocale: [
     {
@@ -268,11 +268,11 @@ export const FICHE_VITRY_SUR_SEINE: FicheLocale = {
     },
     {
       q: "Une entreprise d’Ivry-sur-Seine ou de Villejuif peut-elle réserver ?",
-      a: "Oui : la demande vaut pour toute la métropole, soit 130 communes, d’Ivry-sur-Seine à Villejuif. Aucun bureau n’est ouvert dans le Val-de-Marne ; l’équipe vient chez vous, avec une formation limitée à 15 personnes. Avant de réserver, le Diagnostic IA gratuit arrête la date et l’adresse.",
+      a: "Oui : la demande vaut pour toute la métropole, soit 130 communes, d’Ivry-sur-Seine à Villejuif. Une société établie sur les berges de la Seine peut réserver de la même façon que n’importe quelle autre. Le jour et l’adresse sont arrêtés pendant le premier échange gratuit ; la formation réunit 15 personnes au plus.",
     },
     {
       q: "Que disent les chiffres sur les transports et l’industrie ?",
-      a: "Le transport compte 121 établissements et 2 838 salariés, l’industrie 34 établissements et 1 139 salariés (Urssaf, 31 décembre 2025). Ces totaux n’indiquent pas vos besoins. Nous les repérons pendant l’audit : plannings, suivis de livraison, comptes rendus. Les cas d’usage retenus l’après-midi viennent de vos documents, pas d’un catalogue établi pour la ville.",
+      a: "Le transport compte 121 établissements et 2 838 salariés, l’industrie 34 établissements et 1 139 salariés (Urssaf, 31 décembre 2025). Ces totaux ne disent rien de vos besoins : plannings, suivis de livraison et comptes rendus se relèvent pendant l’audit. Les usages retenus l’après-midi viennent de vos documents, et non d’un catalogue établi pour la ville.",
     },
   ],
   identite: {

@@ -158,7 +158,7 @@ export const FICHE_CAEN: FicheLocale = {
     tissu:
       "Caen représente 3 790 employeurs du privé et 38 462 salariés, d’après l’Urssaf, à la fin de 2025. Le pôle scientifique, technique et administratif ouvre le classement avec 791 établissements, devant le commerce (632), les autres services (561) et l’hébergement-restauration (507). L’enseignement et la santé au sens large, côté employeurs privés, emploient 11 335 salariés dans 463 établissements, bien plus que le commerce (4 312). L’information et la communication compte 130 établissements ; l’agroalimentaire, 83.",
     ecosysteme:
-      "Trois repères publics se détachent à Caen. L’Université de Caen Normandie compte, selon son site, des unités de formation et de recherche, des écoles et des instituts. L’ENSICAEN est l’école nationale supérieure d’ingénieurs de Caen. Le GANIL est une installation de recherche en physique nucléaire dotée d’accélérateurs, dont le site internet cite des conférences à Caen. Aucun accord ne nous lie à eux ; leurs pages officielles, à la date de consultation, servent de seule source.",
+      "Trois repères publics se détachent à Caen. L’Université de Caen Normandie compte, selon son site, des unités de formation et de recherche, des écoles et des instituts. L’ENSICAEN est l’école nationale supérieure d’ingénieurs de Caen. Le GANIL est une installation de recherche en physique nucléaire dotée d’accélérateurs, dont le site internet cite des conférences à Caen. Aucun accord ne nous lie à eux ; leurs pages officielles, à la date de consultation, servent de seule source. Université, école d’ingénieurs et installation de recherche forment trois profils différents du savoir caennais ; aucun ne préjuge de la manière dont votre équipe travaille au quotidien.",
     zone: "Caen la Mer rassemble 281 165 habitants dans 48 communes, d’Authie à Thaon, avec Colombelles, Fleury-sur-Orne, Le Castelet, Mouen et Saint-Aubin-d’Arquenay. Nous venons dans les locaux du client, dans Caen intra-muros comme à la périphérie, et ne tenons aucune adresse dans le Calvados. Le contenu ne change pas d’une commune à l’autre : il se règle sur vos propres dossiers pendant la préparation gratuite.",
   },
   faqLocale: [
@@ -172,7 +172,7 @@ export const FICHE_CAEN: FicheLocale = {
     },
     {
       q: "Que faut-il savoir des repères publics caennais ?",
-      a: "Il s’agit de l’Université de Caen Normandie, de l’ENSICAEN et du GANIL, installation de recherche en physique nucléaire. Nous reproduisons ce que disent leurs sites officiels, sans partenariat ni recommandation. Leurs liens figurent en bas de page si vous souhaitez connaître leurs formations ou leurs travaux.",
+      a: "Il s’agit de l’Université de Caen Normandie, de l’ENSICAEN et du GANIL, installation de recherche en physique nucléaire. Nous les citons sans partenariat ni recommandation : ils situent le pôle universitaire et de recherche caennais, sans rapport avec le contenu de nos journées en entreprise.",
     },
   ],
 };
