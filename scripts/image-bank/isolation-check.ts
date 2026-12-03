@@ -220,6 +220,30 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
+  // 2026-12-03 (contrôle central des doublons) : la source « FAQ galerie » lit le gabarit
+  // de questions de `image-faq.service.ts` en lecture seule, pour vérifier qu'aucune autre
+  // famille de pages ne reprend ses questions. Copier le texte le ferait diverger.
+  "src/server/content-gen/dedup/sources-blocs-statiques.ts",
+  // 2026-12-03 (S-2, réception des images d'épingle) : la réception appelle
+  // `imageImportService.importImage` DIRECTEMENT (jamais `imageBankService.create`, qui met en
+  // file l'enrichissement IA et réécrirait l'alt du Studio) et lit le dossier de stockage. Son
+  // script de mesure et ses tests (stockage, nom parlant, XMP relu dans le fichier produit,
+  // absence de mention IA) lisent le même module pour le contrôler. Un seul fichier de production.
+  "src/server/epingles/reception.ts",
+  "scripts/epingles/mesurer-import.mts",
+  "tests/unit/epingles/aucune-mention-ia.spec.ts",
+  "tests/unit/epingles/image-bank-nom-parlant.spec.ts",
+  // Profil d'import des épingles : le test lit le pipeline d'import pour contrôler les variantes
+  // réellement fabriquées.
+  "tests/unit/epingles/import-profil-epingle.spec.ts",
+  "tests/unit/epingles/reception.spec.ts",
+  "tests/unit/epingles/xmp.spec.ts",
+  // 2026-12-03 (S-2, lot de correctifs) : le profil « épingle » de l'import (plafond de pixels,
+  // délai, AVIF effort 2) vit dans `image-bank/constants` : la vérification de l'image lit le même
+  // plafond que l'import, et l'après-réception lit `imageVersionFor` pour purger les URL `?v=` des
+  // anciennes images.
+  "src/server/epingles/apres-reception.ts",
+  "src/server/epingles/verifier-image.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {

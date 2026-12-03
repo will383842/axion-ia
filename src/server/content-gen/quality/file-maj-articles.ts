@@ -5,20 +5,30 @@
  * Même modèle que `file-reecriture-cas.ts` : quota atomique réservé AVANT l'appel payant, plafond
  * de coût du jour, 3 essais au plus par article. Le texte n'est remplacé QUE s'il passe nos
  * contrôles de contenu (interdits, intention de recherche, réponse directe, passages citables,
- * FAQ réelle, liens existants), le contrôle doctrine, puis la porte qualité (dans `enregistrer`).
- * Sinon l'ancien texte reste. L'intention de recherche est déterminée AVANT l'écriture et
- * transmise à la réécriture.
+ * FAQ de 6 à 8 questions, tableau, longueur, liens existants, méta), le contrôle doctrine, puis la
+ * porte qualité (dans `enregistrer`). Sinon l'ancien texte reste. L'intention de recherche est
+ * déterminée AVANT l'écriture et transmise à la réécriture. Une CAMPAGNE a son propre plafond de
+ * coût et ses propres marqueurs « fait » et « essais ».
  *
  * Module PUR : toutes les dépendances sont injectées (aucune base, aucun réseau, aucun Claude).
  */
 
-import { detecterInterdits } from "@/lib/contenu/interdits-publication";
+import { detecterInterdits, normaliserPourControle } from "@/lib/contenu/interdits-publication";
+import type { DossierPreuves } from "../fact-check/verificateur-deux-phases";
+import {
+  doublonsDeFaq,
+  questionsDeSectionFaq,
+  TITRE_FAQ,
+  type QuestionsPrises,
+} from "./faq-doublons";
+import { pointFinalActif } from "../porte-qualite/point-final";
 import { validateIntentAlignment } from "./search-intent-validator";
 import {
   compterMots,
   detecterPassagesCitables,
   extraireBlocs,
   PASSAGES_CITABLES_MIN,
+  texteSansBalises,
 } from "./passages-citables";
 
 export type EnvFileMaj = Readonly<Record<string, string | undefined>>;
@@ -49,6 +59,20 @@ export const PLAFOND_MAJ_DEFAUT_USD = 60;
 export const MAJ_PAR_JOUR_DEFAUT = 1;
 export const MAJ_PAR_JOUR_MAX = 100;
 export const SLUGS_MAX = 100;
+
+/**
+ * Campagne en cours : nomme les clés Redis et préfixe la raison des refus consignés. Seuls les
+ * refus ainsi préfixés comptent (et sont validables).
+ */
+export const CAMPAGNE_MAJ = "2026-12-faq6";
+export const FAQ_MIN_MAJ = 6;
+export const FAQ_MAX_MAJ = 8;
+export const MOTS_MIN_MAJ = 1100;
+export const META_TITRE_MAX_SANS_MARQUE = 49;
+export const META_TITRE_MIN = 30;
+export const META_DESCRIPTION_MIN = 140;
+export const META_DESCRIPTION_MAX = 160;
+export const PLAFOND_CAMPAGNE_USD = 30;
 
 export function majArticlesActive(env: EnvFileMaj = process.env): boolean {
   return env["MAJ_ARTICLES_ACTIVE"] === "true";
@@ -114,16 +138,63 @@ const WILLIAMS_SEUL = /williams\s+seul/i;
 // sur le corps de l'article : on ne les reproche pas au texte.
 const HORS_CORPS = /JSON-LD|geo\.region/i;
 
-/** Ce qui empêche d'écrire ce texte. Liste vide = le texte peut passer aux contrôles suivants. */
-export function problemesDeContenu(html: string, intention: IntentionRecherche): string[] {
+// Appliqué au texte normalisé (sans balises ni accents).
+const MENTION_IA =
+  /(?<![a-z])(?:genere|redige)e?s? (?:par|avec) (?:une |l')?(?:ia|intelligence artificielle)(?![a-z])/;
+const MARQUE = /axion[\s-]?ia/i;
+const GARANTI = /(?<![a-z])garantie?s?(?![a-z])/;
+
+/** Mentions refusées partout : corps et méta. */
+function mentionsInterdites(texte: string): string[] {
   const p: string[] = [];
-  if (MOTS_INTERDITS.test(html)) {
+  if (MOTS_INTERDITS.test(texte)) {
     p.push("mention interdite (certification, Qualiopi, CPF, OPCO, financement ou Grenoble)");
   }
-  const interdits = detecterInterdits(html, { actualite: false, financementPublicAutorise: false });
+  const interdits = detecterInterdits(texte, {
+    actualite: false,
+    financementPublicAutorise: false,
+  });
   for (const i of interdits) p.push(`interdit de publication : ${i.code}`);
-  if (GAIN_GARANTI.test(html)) p.push("« Aucun gain garanti » interdit");
-  if (WILLIAMS_SEUL.test(html)) p.push("Axion-IA est une start-up avec collaborateurs");
+  if (GAIN_GARANTI.test(texte)) p.push("« Aucun gain garanti » interdit");
+  if (WILLIAMS_SEUL.test(texte)) p.push("Axion-IA est une start-up avec collaborateurs");
+  if (MENTION_IA.test(normaliserPourControle(texte))) {
+    p.push("mention « généré ou rédigé par une IA » interdite");
+  }
+  return p;
+}
+
+/** FAQ obligatoire : 6 à 8 sous-titres en « ? », chacun suivi d'un paragraphe non vide. */
+function problemesDeFaq(html: string): string[] {
+  const apres = html.split(TITRE_FAQ)[1];
+  if (apres === undefined) return ["FAQ obligatoire : section « Questions fréquentes » absente"];
+  const section = apres.split(/<h2\b/i)[0] ?? "";
+  const sousTitres = section.match(/<h3\b/gi)?.length ?? 0;
+  const motif =
+    /<h3[^>]*>((?:(?!<\/h3>)[\s\S])*)<\/h3>\s*<p(?:\s[^>]*)?>((?:(?!<\/p>)[\s\S])*)<\/p>/gi;
+  const completes = [...section.matchAll(motif)].filter(
+    (m) => texteSansBalises(m[1] ?? "").endsWith("?") && texteSansBalises(m[2] ?? "") !== "",
+  ).length;
+  if (completes < FAQ_MIN_MAJ || completes > FAQ_MAX_MAJ || completes !== sousTitres) {
+    return [
+      `FAQ : ${FAQ_MIN_MAJ} à ${FAQ_MAX_MAJ} questions suivies d'une réponse attendues (${completes} sur ${sousTitres})`,
+    ];
+  }
+  return [];
+}
+
+/** Au moins un tableau avec en-tête et 3 lignes de contenu. */
+function aUnTableauUtile(html: string): boolean {
+  return [...html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)].some((m) => {
+    const tableau = m[1] ?? "";
+    if (!/<thead\b/i.test(tableau)) return false;
+    const corps = tableau.replace(/<thead\b[^>]*>[\s\S]*?<\/thead>/gi, "");
+    return (corps.match(/<tr\b/gi)?.length ?? 0) >= 3;
+  });
+}
+
+/** Ce qui empêche d'écrire ce texte. Liste vide = le texte peut passer aux contrôles suivants. */
+export function problemesDeContenu(html: string, intention: IntentionRecherche): string[] {
+  const p: string[] = mentionsInterdites(html);
   for (const page of PAGES_ABSENTES) {
     if (html.includes(page)) p.push(`lien vers une page qui n'existe pas : ${page}`);
   }
@@ -153,18 +224,79 @@ export function problemesDeContenu(html: string, intention: IntentionRecherche):
     if (!HORS_CORPS.test(h)) p.push(`intention de recherche : ${h}`);
   }
 
-  // FAQ : jamais comblée. Une section « FAQ » doit porter de vraies questions.
-  if (/<h2[^>]*>\s*(?:FAQ|Questions fréquentes|Foire aux questions)/i.test(html)) {
-    const apres =
-      html.split(/<h2[^>]*>\s*(?:FAQ|Questions fréquentes|Foire aux questions)/i)[1] ?? "";
-    const section = apres.split(/<h2\b/i)[0] ?? "";
-    const questions = [...section.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/gi)].filter((m) =>
-      (m[1] ?? "").includes("?"),
-    );
-    if (questions.length === 0)
-      p.push("FAQ sans vraie question : la retirer plutôt que la combler");
+  p.push(...problemesDeFaq(html));
+  if (!aUnTableauUtile(html)) {
+    p.push("tableau attendu : un <thead> et au moins 3 lignes de contenu");
   }
+  const mots = compterMots(texteSansBalises(html));
+  if (mots < MOTS_MIN_MAJ) p.push(`texte trop court : ${mots} mots (minimum ${MOTS_MIN_MAJ})`);
   return p;
+}
+
+export class SortieMajIllisible extends Error {
+  constructor() {
+    super("Sortie de mise à jour illisible");
+    this.name = "SortieMajIllisible";
+  }
+}
+
+export interface SortieMaj {
+  readonly metaTitre: string;
+  readonly metaDescription: string;
+  readonly html: string;
+}
+
+/** Découpe la réponse du modèle : « TITRE_SEO », « DESCRIPTION_SEO », « ---HTML--- », HTML. */
+export function lireSortieMaj(brut: string): SortieMaj {
+  const m =
+    /^\s*TITRE_SEO[ \t]*:[ \t]*(\S[^\r\n]*)\r?\n\s*DESCRIPTION_SEO[ \t]*:[ \t]*(\S[^\r\n]*)\r?\n\s*---HTML---[ \t]*\r?\n([\s\S]+)$/.exec(
+      brut.replace(/^\s*```[a-z]*[ \t]*\r?\n/i, ""),
+    );
+  const html = (m?.[3] ?? "").trim();
+  if (!m || !html) throw new SortieMajIllisible();
+  return { metaTitre: (m[1] ?? "").trim(), metaDescription: (m[2] ?? "").trim(), html };
+}
+
+/** Ce qui empêche d'écrire ces méta. Liste vide = conformes. */
+export function problemesDeMeta(metaTitre: string, metaDescription: string): string[] {
+  const p: string[] = [];
+  const t = metaTitre.length;
+  if (t < META_TITRE_MIN || t > META_TITRE_MAX_SANS_MARQUE) {
+    p.push(
+      `titre SEO de ${META_TITRE_MIN} à ${META_TITRE_MAX_SANS_MARQUE} caractères attendu (${t})`,
+    );
+  }
+  if (MARQUE.test(metaTitre)) p.push("titre SEO : sans « Axion-IA »");
+  const d = metaDescription.length;
+  if (d < META_DESCRIPTION_MIN || d > META_DESCRIPTION_MAX) {
+    p.push(
+      `description SEO de ${META_DESCRIPTION_MIN} à ${META_DESCRIPTION_MAX} caractères attendue (${d})`,
+    );
+  }
+  const texte = `${metaTitre}. ${metaDescription}`;
+  p.push(...mentionsInterdites(texte).map((x) => `méta : ${x}`));
+  if (GARANTI.test(normaliserPourControle(texte))) p.push("méta : « garanti » interdit");
+  return p;
+}
+
+/** Attache à l'erreur le coût DÉJÀ payé avant l'échec (dossier, réponse illisible). */
+export function avecCout(e: unknown, coutUsd: number): unknown {
+  if (e instanceof Error) Object.assign(e, { coutUsd });
+  return e;
+}
+
+function coutDeLErreur(e: unknown): number {
+  const c = e instanceof Error ? (e as { coutUsd?: unknown }).coutUsd : undefined;
+  return typeof c === "number" && Number.isFinite(c) && c > 0 ? c : 0;
+}
+
+export interface TexteReecrit {
+  readonly html: string;
+  readonly metaTitre: string;
+  readonly metaDescription: string;
+  readonly coutUsd: number;
+  /** Dossier de preuves déjà payé : l'écriture ne le refait pas. */
+  readonly dossier?: DossierPreuves;
 }
 
 export interface DependancesFileMaj {
@@ -173,23 +305,31 @@ export interface DependancesFileMaj {
   readonly reserverQuota: () => Promise<number>;
   /** Coût déjà dépensé aujourd'hui par cette file, en dollars. */
   readonly coutAujourdhuiUsd: () => Promise<number>;
+  /** Coût déjà dépensé par la campagne en cours, tous jours confondus, en dollars. */
+  readonly coutCampagneUsd: () => Promise<number>;
   /** Articles de la liste publiés (lecture seule). */
   readonly candidats: (
     slugs?: ReadonlyArray<string>,
   ) => Promise<ReadonlyArray<ArticleAMettreAJour>>;
   /** Compte l'essai et le coût (toujours appelée après la tentative : `finally`). */
   readonly noter: (a: { readonly articleId: string; readonly coutUsd: number }) => Promise<void>;
+  /** Questions de FAQ déjà portées par les AUTRES articles publiés (lecture seule, bornée). */
+  readonly questionsPrises: (article: ArticleAMettreAJour) => Promise<QuestionsPrises>;
   /** Réécrit l'article pour 2027. L'intention est déjà déterminée. */
   readonly reecrire: (a: {
     readonly article: ArticleAMettreAJour;
     readonly intention: IntentionRecherche;
-  }) => Promise<{ readonly html: string; readonly coutUsd: number }>;
+    readonly questionsPrises?: QuestionsPrises;
+  }) => Promise<TexteReecrit>;
   /** Contrôle doctrine (`checkDoctrine`) : liste des violations bloquantes, vide si conforme. */
   readonly controlerDoctrine: (html: string) => Promise<ReadonlyArray<string>>;
   /** Écrit via la porte qualité et le verrou. Peut refuser en rendant `false`. */
   readonly enregistrer: (a: {
     readonly article: ArticleAMettreAJour;
     readonly html: string;
+    readonly metaTitre: string;
+    readonly metaDescription: string;
+    readonly dossier?: DossierPreuves;
   }) => Promise<boolean>;
   /** Pose le marqueur « mis à jour » : l'article ne revient plus dans la file. */
   readonly marquerFait: (articleId: string) => Promise<void>;
@@ -301,23 +441,31 @@ async function traiterSansTrace(
 ): Promise<ResultatMajArticle> {
   // Intention déterminée AVANT l'écriture, puis imposée à la réécriture et au contrôle.
   const intention = intentionDe(article);
-  let r: { readonly html: string; readonly coutUsd: number };
+  let r: TexteReecrit;
+  let questionsPrises: QuestionsPrises;
   let cout = 0;
   try {
-    r = await d.reecrire({ article, intention });
+    // Lues AVANT l'appel payant : le modèle les évite, et une base en panne ne coûte rien.
+    questionsPrises = await d.questionsPrises(article);
+    r = await d.reecrire({ article, intention, questionsPrises });
     cout = r.coutUsd;
   } catch (e) {
+    cout = coutDeLErreur(e);
     return {
       statut: "erreur-reecriture",
       etape: "redaction",
       erreur: nomErreur(e),
       slug: article.slug,
-      coutUsd: 0,
+      coutUsd: cout,
     };
   } finally {
     await d.noter({ articleId: article.id, coutUsd: cout });
   }
-  const problemes = problemesDeContenu(r.html, intention);
+  const problemes = [
+    ...problemesDeContenu(r.html, intention),
+    ...problemesDeMeta(r.metaTitre, r.metaDescription),
+    ...doublonsDeFaq(questionsDeSectionFaq(r.html), questionsPrises),
+  ];
   if (problemes.length > 0) {
     await consigner(d, article, r.html, `Contrôle de contenu : ${problemes.join(" ; ")}`);
     return {
@@ -339,7 +487,14 @@ async function traiterSansTrace(
       coutUsd: r.coutUsd,
     };
   }
-  if (!(await d.enregistrer({ article, html: r.html }))) {
+  const ecrit = await d.enregistrer({
+    article,
+    html: r.html,
+    metaTitre: r.metaTitre,
+    metaDescription: r.metaDescription,
+    ...(r.dossier ? { dossier: r.dossier } : {}),
+  });
+  if (!ecrit) {
     await consigner(d, article, r.html, RAISON_NON_ENREGISTRE);
     return {
       statut: "non-enregistre",
@@ -354,7 +509,11 @@ async function traiterSansTrace(
 
 export async function executerFileMajArticles(d: DependancesFileMaj): Promise<ResultatFileMaj> {
   const env = d.env ?? process.env;
-  if (!majArticlesActive(env)) return { statut: "desactive", resultats: [], coutUsd: 0 };
+  // Porte qualité éteinte : aucune écriture ne serait permise. Sortir AVANT toute dépense,
+  // sans consigner de refus.
+  if (!majArticlesActive(env) || !pointFinalActif(env)) {
+    return { statut: "desactive", resultats: [], coutUsd: 0 };
+  }
 
   const parJour = majArticlesParJour(env);
   const plafond = plafondMajUsd(env);
@@ -370,9 +529,10 @@ export async function executerFileMajArticles(d: DependancesFileMaj): Promise<Re
   // Lu UNE fois : `noter` écrit déjà le coût de chaque article dans le compteur du jour,
   // donc relire ce compteur à chaque tour et y ajouter `total` compterait le coût deux fois.
   const coutAvantPassage = await d.coutAujourdhuiUsd();
+  const coutCampagneAvant = await d.coutCampagneUsd();
 
   for (let i = 0; i < parJour; i++) {
-    if (coutAvantPassage + total >= plafond) {
+    if (coutAvantPassage + total >= plafond || coutCampagneAvant + total >= PLAFOND_CAMPAGNE_USD) {
       statut = resultats.length > 0 ? "termine" : "plafond";
       break;
     }
