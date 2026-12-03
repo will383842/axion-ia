@@ -160,10 +160,10 @@ export const FICHE_POITIERS: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Poitiers réunit 2 662 établissements employeurs privés pour 29 528 salariés d’après l’Urssaf à fin 2025. Le commerce domine par le nombre d’établissements (617), mais c’est la part privée de l’administration, de l’enseignement, de la santé et de l’action sociale qui emploie le plus : 6 052 salariés dans 291 établissements, devant le commerce (5 876). Les autres services comptent 423 établissements, l’hébergement-restauration 267, la finance et l’assurance 181 pour 1 718 salariés. La construction, avec 111 établissements, en emploie 1 522 : un tissu de proximité, très tourné vers les services.",
+      "Poitiers réunit 2 662 établissements employeurs privés pour 29 528 salariés d’après l’Urssaf à fin 2025. Le commerce arrive en tête par le nombre d’établissements (617), mais c’est la part privée de l’administration, de l’enseignement, de la santé et de l’action sociale qui emploie le plus : 6 052 salariés dans 291 établissements, devant le commerce (5 876). Les autres services comptent 423 établissements, l’hébergement-restauration 267, la finance et l’assurance 181 pour 1 718 salariés. La construction, avec 111 établissements, en emploie 1 522 : un tissu de proximité, très tourné vers les services.",
     ecosysteme:
-      "L’Université de Poitiers indique sur son site s’implanter principalement dans le Grand Poitiers, sur les campus du centre-ville, de Poitiers-Est et du Futuroscope. Ce dernier site accueille la Technopole du Futuroscope, où l’université, l’ISAE-ENSMA et le CNRS ont lancé un campus aéronautique et transport, avec la plateforme technologique Prometée. L’ISAE-ENSMA est l’École nationale supérieure de mécanique et d’aérotechnique. Aucun de ces établissements n’est notre partenaire : nous les citons parce que leurs sites publics décrivent le territoire.",
-    zone: "Ville-centre de la Communauté urbaine du Grand Poitiers (40 communes, 197 408 habitants), Poitiers a pour voisines Buxerolles, Migné-Auxances, Biard, Ligugé et Chasseneuil-du-Poitou : le bassin d’emploi dépasse la seule commune. Nous n’avons pas de local ici ; la Journée IA se tient dans votre entreprise, audit le matin, formation l’après-midi pour 15 personnes au plus, après un Diagnostic IA de 45 minutes, gratuit, qui la prépare.",
+      "L’Université de Poitiers indique sur son site s’implanter principalement dans le Grand Poitiers, sur les campus du centre-ville, de Poitiers-Est et du Futuroscope. Ce dernier site accueille la Technopole du Futuroscope, où l’université, l’ISAE-ENSMA et le CNRS ont lancé un campus aéronautique et transport, avec la plateforme technologique Prometée. L’ISAE-ENSMA est l’École nationale supérieure de mécanique et d’aérotechnique. Aucun d’eux ne travaille avec nous ; leurs sites publics servent simplement à décrire le territoire poitevin.",
+    zone: "Ville-centre de la Communauté urbaine du Grand Poitiers (40 communes, 197 408 habitants), Poitiers partage cette communauté urbaine avec Buxerolles, Migné-Auxances, Biard, Ligugé ou Chasseneuil-du-Poitou : le bassin d’emploi dépasse la seule commune. Nous n’avons pas de local ici ; la Journée IA se tient dans votre entreprise, audit le matin, puis séance de formation l’après-midi (15 participants au maximum), après un Diagnostic IA de 45 minutes, gratuit, qui la prépare.",
   },
   faqLocale: [
     {
@@ -172,7 +172,7 @@ export const FICHE_POITIERS: FicheLocale = {
     },
     {
       q: "Une entreprise de Buxerolles ou de Chasseneuil-du-Poitou peut-elle réserver ?",
-      a: "Oui : Buxerolles et Chasseneuil-du-Poitou comptent parmi les 40 communes du Grand Poitiers, comme la ville centre. Sans bureau à Poitiers, nous intervenons dans vos locaux, la formation étant limitée à 15 personnes. Le lieu et la date se décident lors du Diagnostic IA gratuit de 45 minutes.",
+      a: "Oui : Buxerolles et Chasseneuil-du-Poitou comptent parmi les 40 communes du Grand Poitiers, comme la ville centre. Sans bureau à Poitiers, nous intervenons sur votre site ; quinze personnes au plus suivent la formation. Le lieu et la date se décident lors du Diagnostic IA gratuit de 45 minutes.",
     },
     {
       q: "Travaillez-vous avec le campus du Futuroscope ?",
@@ -184,17 +184,17 @@ export const FICHE_POITIERS: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "À Poitiers, on construit pour durer. Le baptistère Saint-Jean, rue Jean-Jaurès, date probablement du Vᵉ siècle, parmi les plus anciens édifices chrétiens conservés en Occident, avec ses peintures murales des XIᵉ et XIIᵉ siècles et ses sarcophages mérovingiens. Notre-Dame-la-Grande, église romane à la façade sculptée, figure parmi les « monuments exceptionnels » selon la ville. Dans le quartier des Dunes, l’hypogée mérovingien, classé, a fait l’objet de visites guidées en 2026.",
+          "À Poitiers, on construit pour durer. Le baptistère Saint-Jean, rue Jean-Jaurès, compte parmi les plus anciens édifices chrétiens de France ; il conserve des peintures murales médiévales et une collection de sarcophages mérovingiens. Notre-Dame-la-Grande, église romane à la façade sculptée du XIIᵉ siècle, figure parmi les « monuments exceptionnels » selon la ville. Dans le quartier des Dunes, l’hypogée mérovingien ne s’ouvre que lors de visites guidées, sur réservation.",
         sources: [
           "https://www.grandpoitiers.fr/information-transversale/annuaire-des-equipements/baptistere-saint-jean-1-49704",
           "https://pop.culture.gouv.fr/notice/merimee/PA00105585",
           "https://www.poitiers.fr/des-monuments-exceptionnels",
-          "https://www.poitiers.fr/actualites/journees-europeennes-patrimoine-poitiers-2026",
+          "https://www.grandpoitiers.fr/information-transversale/agenda/visite-de-lhypogee-des-dunes-60846/pdf",
         ],
       },
       {
         texte:
-          "Le Palais des ducs d’Aquitaine, résidence des comtes de Poitou où Aliénor a séjourné au XIIᵉ siècle, est devenu palais de justice ; sa grande salle compte parmi les plus beaux exemples d’architecture civile médiévale en France. Le marché Notre-Dame, couvert du mardi au samedi et en plein air le samedi, est un rendez-vous où l’on se croise d’un étal à l’autre.",
+          "Le Palais des ducs d’Aquitaine, résidence des comtes de Poitou et ducs d’Aquitaine que la ville associe à Aliénor d’Aquitaine, a longtemps abrité le palais de justice ; sa grande salle et la tour Maubergeon en sont les pièces maîtresses. Le marché Notre-Dame, couvert du mardi au samedi et en plein air le samedi, est un rendez-vous où l’on se croise d’un étal à l’autre.",
         sources: [
           "https://www.poitiers.fr/sites/default/files/2022-05/FOCUS_PALAIS_DES_DUCS_D'AQUITAINE_POITIERS.pdf",
           "https://www.lepalais.poitiers.fr/le-palais-english-version",
