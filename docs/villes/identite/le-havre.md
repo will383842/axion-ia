@@ -8,7 +8,7 @@ Consultation des sources : 2026-12-03 (WebSearch). Les phrases sont des PROPOSIT
 - Phrase proposée : « Au Havre, beaucoup de bureaux sont installés dans le béton clair de Perret : on reçoit un client dans un décor que le monde entier vient étudier. »
 
 ## 2. Église Saint-Joseph
-- Type : monument. Rattachement : ville. Édifiée à la mémoire des civils morts lors des bombardements ; tour-lanterne de 107 mètres garnie de 12 768 pièces de verre coloré (chiffre à relire avant publication).
+- Type : monument. Rattachement : ville. Édifiée à la mémoire des civils morts lors des bombardements ; tour-lanterne de 107 mètres garnie de 12 768 pièces de verre coloré (chiffre à relire avant publication).
 - Source : https://en.normandie-tourisme.fr/unmissable-sites/le-havre/things-to-see-and-do-in-le-havre/ ; https://www.lehavre-etretat-tourisme.com/en/discover/the-essentials/discover-le-havre (consultées le 2026-12-03).
 - Phrase proposée : « Sa tour se repère de loin quand on arrive au Havre, et elle sert souvent de point de rendez-vous aux gens du quartier. »
 
@@ -28,7 +28,7 @@ Consultation des sources : 2026-12-03 (WebSearch). Les phrases sont des PROPOSIT
 - Phrase proposée : « Ici, un transitaire, un sous-traitant ou un grossiste vit au rythme des escales : quand un navire est en retard, c'est la journée entière qui se réorganise. »
 
 ## 6. Départ de la Transat (Transat Jacques Vabre, devenue Transat Café L'Or en 2025)
-- Type : événement. Rattachement : ville. Départs réguliers du Havre (2021, 2023, 2025) ; Région Normandie et Ville du Havre membres organisateurs ; 2021 : plus de 500 000 visiteurs au village.
+- Type : événement. Rattachement : ville. Départs réguliers du Havre (2021, 2023, 2025) ; Région Normandie et Ville du Havre membres organisateurs ; 2021 : plus de 500 000 visiteurs au village.
 - Sources : https://figaronautisme.meteoconsult.fr/actus-nautisme-courses/transat-jacques-vabre/2025-10-26/82568-transat-cafe-l-or-depart-canon ; https://www.normandie.fr/print/pdf/node/646 (consultées le 2026-12-03). Nom des marques à écrire exactement ; aucun lien avec Axion-IA.
 - Phrase proposée : « Quand les bateaux quittent le bassin, tout le monde se retrouve sur les quais : c'est le jour où le Havre se regarde au grand large. »
 
