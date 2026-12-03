@@ -463,7 +463,7 @@ La V1 ne reçoit que `type: "epingle"`. Le contrat est prêt pour la suite sans 
 
 ### 2.9 Écarts constatés à l'écriture de S-2 (03/12/2026)
 
-Quatre points où le code livré s'écarte de la lettre du plan. Aucun n'élargit le contrat.
+Six points où le code livré s'écarte de la lettre du plan. Aucun n'élargit le contrat.
 
 1. **Variante `md` au lieu de `-lg`.** `importImage()` ne fabrique `lg` (1200 px) que si la source
    est au moins aussi large : pour une épingle de **1000 px**, le fichier principal est `md`
@@ -484,6 +484,13 @@ Quatre points où le code livré s'écarte de la lettre du plan. Aucun n'élargi
    et la page visée. Le contrat S-1 (`ROUTES_AVEC_INFOGRAPHIES`) contient déjà ces deux pages et
    refuse tout chemin hors liste : la règle est donc portée par ce contrat, sans second contrôle
    dans la réception. Aucune autre personne n'est possible (`PERSONNES` = `aucune | williams`).
+5. **`photographerUrl` = URL de la photo.** Le tableau du § 2.3 disait « nom et page du
+   photographe ». Le contrat S-1 ne porte qu'une URL de photo (`source.urlPhoto`) : elle est
+   écrite dans `photographerUrl` ET `sourceUrl` (c'est aussi la page où figure le photographe).
+6. **`?v=` = empreinte de l'original.** Le § 4.7 annonçait un `?v=` calculé sur le fichier final
+   (XMP compris). Le code livré garde la règle de la banque : `fileHash` est le SHA-256 de
+   l'ORIGINAL reçu, et `?v=` en reprend les 12 premiers caractères. Le XMP étant déterministe
+   pour une même source, deux envois identiques donnent la même adresse.
 
 **Porte « import synchrone » : mesurée, NON passée (décision du propriétaire du projet requise).**
 `scripts/epingles/mesurer-import.mts`, 10 `importImage` d'un PNG 1000×1500 **bruité** (pire cas de
@@ -494,7 +501,12 @@ ce n'est pas la machine de production. Mais l'ordre de grandeur (×7) interdit d
 mesure sur le VPS avec de vraies images. S-2 livre la voie synchrone du plan, éteinte (503) : elle
 n'est **pas** à allumer avant cette mesure. Garde-fous déjà là : un seul import à la fois
 (`503 import_en_cours`, `Retry-After: 60`) et le rejeu `deja-recu` qui fait converger un Studio
-dont le délai de 10 s a expiré. Si la mesure de production dépasse 6 s : import asynchrone avec
+dont le délai de 10 s a expiré.
+
+**Remesure après le profil « épingle »** (AVIF effort 2, pas de variante og ; 4 vCPU, 5 imports) :
+bruit 1000×1500 p50 47,2 s → 1,7 s, p95 49,7 s → 2,0 s ; infographie réaliste (aplats, dégradé,
+texte) p50 8,8 s → 0,65 s, p95 9,8 s → 0,69 s. Sous les 6 s exigés sur ce bac à sable ; la mesure
+sur le VPS avec de vraies images reste à faire avant d'allumer la voie. Si la mesure de production dépasse 6 s : import asynchrone avec
 statut, ou délai de 30 s propre à ce client (§ 2.2) — dans une PR qui ne crée aucune forme de
 tâche vue par l'ancien worker.
 
