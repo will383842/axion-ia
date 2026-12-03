@@ -93,14 +93,14 @@ export const FICHE_MONTELIMAR: FicheLocale = {
       nom: "CCI Drôme",
       categorie: "cci",
       url: "https://www.drome.cci.fr/",
-      role: "chambre de commerce et d'industrie, siège à Valence et antenne à Montélimar",
+      role: "chambre de commerce et d’industrie, siège à Valence et antenne à Montélimar",
       consulteLe: "2026-12-03",
     },
     {
       nom: "Montélimar Agglomération",
       categorie: "zone",
       url: "https://www.montelimar-agglo.fr/",
-      role: "intercommunalité qui gère 15 zones d'activités (rapport de développement durable)",
+      role: "intercommunalité qui gère 15 zones d’activités (rapport de développement durable)",
       consulteLe: "2026-12-03",
     },
     {
@@ -116,7 +116,7 @@ export const FICHE_MONTELIMAR: FicheLocale = {
       "L’Urssaf recense à Montélimar, fin 2025, 1 724 établissements employeurs privés et 16 227 salariés. Le commerce est en tête : 492 établissements et 3 787 salariés. Viennent les services scientifiques, techniques et administratifs (281 établissements), puis la construction (173). Un chiffre se détache : les transports comptent 54 établissements mais 2 568 salariés, plus que la construction (1 386), qui a pourtant trois fois plus d’établissements. Les industries agroalimentaires comptent 49 établissements et 468 salariés.",
     ecosysteme:
       "Les repères retenus sont publics. La CCI Drôme, dont le siège est à Valence, tient une antenne à Montélimar. Montélimar Agglomération gère 15 zones d’activités, selon son rapport de développement durable. La gare de Montélimar, présentée par SNCF Gares & Connexions, est desservie par des TGV INOUI. Côté enseignement supérieur, aucun nom : les sites officiels consultés n’en rattachent pas à la commune.",
-    zone: "Montélimar est la commune la plus peuplée des 27 qui composent Montélimar Agglomération (69 275 habitants), avec Allan, Sauzet, Savasse, Saulce-sur-Rhône et Châteauneuf-du-Rhône. Une société de l’une d’elles reçoit la Journée IA sur son site : un audit d’abord, puis quatre heures de formation pour 15 personnes au plus, préparées par un entretien gratuit de 45 minutes qui choisit les tâches.",
+    zone: "Montélimar est la commune la plus peuplée des 27 qui composent Montélimar Agglomération (69 275 habitants), avec Allan, Sauzet, Savasse, Saulce-sur-Rhône et Châteauneuf-du-Rhône. Une société de l’une d’elles reçoit la Journée IA sur son site : un audit d’abord, puis quatre heures de formation (15 participants au maximum) ; en amont, un entretien gratuit de 45 minutes sert à choisir les tâches.",
   },
   faqLocale: [
     {
@@ -137,7 +137,7 @@ export const FICHE_MONTELIMAR: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Le « Nougat de Montélimar » est une IGP depuis sa publication au Journal officiel de l’Union européenne, le 26 novembre 2024 : amandes entières grillées (30 % au minimum), miel et blanc d’œuf, avec une aire de production autour de Montélimar et de 13 communes voisines, pour 13 fabricants. Garder le même goût d’une génération à l’autre est un souci que bien des chefs d’entreprise partagent. Les 11 et 12 juillet 2026, les Allées Provençales ont accueilli Montélimar Couleur Lavande, festival de l’agglomération avec marché artisanal, conférences, ateliers et balades botaniques, dont l’IGP était l’invitée d’honneur en 2025.",
+          "Le « Nougat de Montélimar » est une IGP enregistrée par la Commission européenne en novembre 2024 : amandes entières grillées (30 % au minimum), miel et blanc d’œuf, avec une aire de production centrée sur Montélimar et limitée à 14 communes, pour 13 fabricants. Garder le même goût d’une génération à l’autre est un souci que bien des chefs d’entreprise partagent. Chaque été, les Allées Provençales accueillent Montélimar Couleur Lavande : l’IGP en était l’invitée d’honneur en 2025, et l’édition 2026 s’est tenue les 11 et 12 juillet.",
         sources: [
           "https://www.inao.gouv.fr/produit/nougat-de-montelimar-4392",
           "https://www.inao.gouv.fr/en/igp-nougat-de-montelimar",
@@ -147,7 +147,7 @@ export const FICHE_MONTELIMAR: FicheLocale = {
       },
       {
         texte:
-          "Le château des Adhémar, résidence seigneuriale à la chapelle romane, acheté par la papauté au XIVᵉ siècle, prison à partir du XVᵉ, monument historique depuis 1889 et ouvert au public en 1983, se voit de loin. Le nom de la ville vient de cette famille, Monteil-Adhémar devenu Montélimar, et Émile Loubet, maire de Montélimar, a été élu président de la République en 1899.",
+          "Le château des Adhémar, logis seigneurial flanqué d’une chapelle romane, se voit de loin ; la ville passe en partie aux papes au XIVᵉ siècle, le château sert plus tard de prison, et son logis est classé monument historique depuis 1889. Le nom de la ville garde la trace de cette famille, Monteil d’Adhémar devenu Montélimar, et Émile Loubet, maire de Montélimar, a été élu président de la République en 1899.",
         sources: [
           "https://www.montelimar-tourisme.com/fr/catalogue/activite/chateau-des-adhemar-413879/",
           "https://pop.culture.gouv.fr/notice/merimee/IA26000174",
