@@ -40,6 +40,7 @@ import { retraitDe } from "./retrait";
 import { siretDe } from "./siret-apporteur";
 import { signalerErreurReseau } from "./signaler";
 import {
+  CLE_KBIS_DEMANDE_AT,
   CLE_REGISTRE_INDISPONIBLE,
   CLE_REGISTRE_RAISON,
   registreIndisponibleMarque,
@@ -123,6 +124,7 @@ async function retirerMarqueur(apporteurId: string): Promise<void> {
     const declarations = declarationsDe(lu.declarations);
     if (!(CLE_REGISTRE_INDISPONIBLE in declarations) && !(CLE_REGISTRE_RAISON in declarations))
       return;
+    delete declarations[CLE_KBIS_DEMANDE_AT];
     delete declarations[CLE_REGISTRE_INDISPONIBLE];
     delete declarations[CLE_REGISTRE_RAISON];
     await tx.apporteurReseau.updateMany({
@@ -141,6 +143,10 @@ async function traiterUn(c: Candidat, maintenant: Date, bilan: BilanKbisAuto): P
     where: { apporteurId: c.id, type: "immatriculation", remplaceeAt: null },
   });
   if (depose > 0) return "ecarte";
+
+  // L'e-mail groupé « pièces + Kbis » de la console vaut demande de Kbis : rien à redemander ici
+  // (ni demande, ni relance, ni lecture du registre). La suite est entre les mains de Williams.
+  if (CLE_KBIS_DEMANDE_AT in declarationsDe(c.declarations)) return "ecarte";
 
   // Déjà demandé : seule la relance (unique, à J+7) reste possible. Tant qu'elle n'est pas due, ou
   // si elle est partie, on ne relit même pas le registre (le dossier ne coûte plus rien au passage).

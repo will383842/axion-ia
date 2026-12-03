@@ -218,6 +218,7 @@ export function nomAjoutable(
 }
 
 export {
+  CLE_KBIS_DEMANDE_AT,
   CLE_REGISTRE_INDISPONIBLE,
   CLE_REGISTRE_RAISON,
   kbisExige,

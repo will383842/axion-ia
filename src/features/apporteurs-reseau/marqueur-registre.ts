@@ -15,6 +15,12 @@ export const CLE_REGISTRE_INDISPONIBLE = "_registre_indisponible";
  */
 export const CLE_REGISTRE_RAISON = "_registre_raison";
 
+/**
+ * Date (ISO) à laquelle l'e-mail groupé « pièces + Kbis » de la console est parti : il vaut demande
+ * de Kbis, la routine automatique ne redemande donc rien (chantier e-mails Kbis, PR 6).
+ */
+export const CLE_KBIS_DEMANDE_AT = "_kbis_demande_at";
+
 export type RaisonRegistre = "indisponible" | "introuvable";
 
 /**
