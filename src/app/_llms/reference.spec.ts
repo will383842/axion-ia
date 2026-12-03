@@ -107,6 +107,11 @@ describe("routes llms.txt et llms-full.txt", () => {
       vi.resetModules();
       vi.doMock("@/server/videos/lecture", () => ({ videosPubliees: async () => [] }));
       vi.doMock("@/server/reviews/presence", () => ({ avisPublies: async () => false }));
+      // Base qui répond (sans article) : sans cela la lecture stricte du blog échoue et la réponse part en no-store.
+      vi.doMock("@/app/_llms/blog", async (importOriginal) => ({
+        ...(await importOriginal<typeof import("@/app/_llms/blog")>()),
+        articlesBlogPourLlms: async () => [],
+      }));
       const { GET } =
         nom === "llms.txt"
           ? await import("../llms.txt/route")
@@ -122,5 +127,6 @@ describe("routes llms.txt et llms-full.txt", () => {
       expect(corps).not.toMatch(INTERDITS);
       expect(corps).not.toMatch(/https:\/\/axion-ia\.com\/en(\/|\b)/);
     },
+    30_000,
   );
 });

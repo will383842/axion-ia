@@ -36,6 +36,7 @@ import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { escapeXml } from "@/lib/xml";
 import { entreesEpinglesSitemap, lireEpinglesPourSitemap } from "@/server/epingles/sitemap";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const LANG = "fr" as const;
 const OTHER_LANG = "en" as const;
@@ -93,6 +94,7 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
         deletedAt: null,
         publishedAt: { not: null },
         translations: { some: { languageCode: LANG, isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
       },
       include: {
         translations: {
