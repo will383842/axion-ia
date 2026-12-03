@@ -28,12 +28,7 @@
   "misAJourLe": "Mis à jour le",
   "par": "Par",
   "signe": {
-    "analyse": {
-      "grand": "4 sem.",
-      "legende": "d’essai, puis une décision"
-    },
     "guide": {
-      "grand": "1 → 6",
       "legende": "des étapes, une à la fois"
     },
     "comparatif": {
@@ -41,7 +36,6 @@
       "legende": "selon votre situation"
     },
     "selection": {
-      "grand": "10",
       "legende": "options passées en revue"
     },
     "cas": {

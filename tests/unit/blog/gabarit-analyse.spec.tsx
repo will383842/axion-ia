@@ -135,7 +135,9 @@ describe("GabaritAnalyse", () => {
     expect(h).not.toContain("<main");
     expect(h).not.toContain("data-tone");
     expect(h).toContain("heros sur-terracotta");
-    expect(h).toContain("4 sem.");
+    // Aucune promesse chiffrée : l'analyse n'a pas de signe (le contenu ne porte pas de délai).
+    expect(h).not.toContain("4 sem.");
+    expect(h).not.toContain("heros__signe");
   });
 
   it("la photo est un <img> et jamais un <svg>", () => {
