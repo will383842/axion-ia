@@ -100,6 +100,8 @@ export async function jugerPiece(
     select: { id: true, type: true, purgeeAt: true },
   });
   if (!p) return { ok: false, message: "Pièce introuvable." };
+  // La photo n'est pas une pièce du dossier : elle ne se juge jamais.
+  if (p.type === "photo") return { ok: false, message: "Une photo ne se vérifie pas." };
   if (verdict === "a_retransmettre" && !MOTIFS_A_RETRANSMETTRE.some((m) => m.valeur === motif)) {
     return { ok: false, message: "Choisissez un motif." };
   }
@@ -126,11 +128,14 @@ export async function piecesARetransmettre(apporteurId: string): Promise<string[
     where: { apporteurId, remplaceeAt: null, statut: "a_retransmettre" },
     select: { type: true, motif: true },
   });
-  return pieces.map((p) => {
-    const motif =
-      MOTIFS_A_RETRANSMETTRE.find((m) => m.valeur === p.motif)?.libelle ?? "à remplacer";
-    return `${LIBELLE_PIECE[p.type as TypePiece]} : ${motif}`;
-  });
+  // Filtrée après la requête (la valeur « photo » n'est pas envoyée à une base pas encore migrée).
+  return pieces
+    .filter((p) => p.type !== "photo")
+    .map((p) => {
+      const motif =
+        MOTIFS_A_RETRANSMETTRE.find((m) => m.valeur === p.motif)?.libelle ?? "à remplacer";
+      return `${LIBELLE_PIECE[p.type as TypePiece]} : ${motif}`;
+    });
 }
 
 // ── Décisions ────────────────────────────────────────────────────────────

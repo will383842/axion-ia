@@ -267,8 +267,9 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     include: {
       pieces: {
         // La photo n'est pas une pièce du dossier : elle n'entre dans aucune règle (complétude,
-        // décision, relances, e-mails). Elle se lit à part (`lirePhotoCourante`).
-        where: { remplaceeAt: null, type: { not: "photo" } },
+        // décision, relances, e-mails). Elle se lit à part (`lirePhotoCourante`) et se retire APRÈS
+        // la requête : la valeur « photo » n'est jamais envoyée à Postgres (base pas encore migrée).
+        where: { remplaceeAt: null },
         orderBy: { deposeeAt: "asc" },
         select: {
           id: true,
@@ -313,7 +314,9 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     aContratSigne: !!a.contratSigneCle,
     regleAttribution: regleDe(a.signatureApporteur, validationParRendezVousActive()),
     contratDepuis2_8: versionAuMoins(a.signatureApporteur, "2.8"),
-    pieces: a.pieces.map((p) => ({ ...p, type: p.type as TypePiece })),
+    pieces: a.pieces
+      .filter((p) => p.type !== "photo")
+      .map((p) => ({ ...p, type: p.type as TypePiece })),
   };
 }
 
@@ -489,17 +492,17 @@ export async function enregistrerActivite(
   return { ok: true };
 }
 
+export const MESSAGES_PHOTO = {
+  format: "La photo doit être au format JPEG, PNG ou WebP.",
+  taille: "La photo doit faire moins de 10 Mo.",
+} as const;
+
 /**
  * Dépôt fait par un administrateur depuis la console (chantier 39, B3). Même pipeline que le dépôt de
  * l'apporteur (contrôle, antivirus, chiffrement) ; la pièce reste « à vérifier », l'ancienne version
  * est gardée, et aucune alerte n'est envoyée (l'admin s'alerterait lui-même).
  * `remplaceId` : pour une pièce « autre » (plusieurs coexistent), la pièce précise remplacée.
  */
-export const MESSAGES_PHOTO = {
-  format: "La photo doit être au format JPEG, PNG ou WebP.",
-  taille: "La photo doit faire moins de 10 Mo.",
-} as const;
-
 export interface OrigineDepotAdmin {
   adminId: string;
   libelle?: string | null;
