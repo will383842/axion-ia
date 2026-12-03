@@ -166,4 +166,14 @@ describe("press · kit média (G9-10d)", () => {
     );
     expect(textes).not.toMatch(/OÜ|\bROI\b|€|%/);
   });
+
+  it("ne dit « ROI » ni dans knowsAbout ni dans les textes anglais", () => {
+    const anglais = JSON.stringify([
+      PRESS_SPOKESPERSONS.map((p) => [p.knowsAbout, p.en]),
+      PRESS_PITCH.en,
+      PRESS_FACTS.map((f) => f.en),
+      PRESS_RELEASES.map((r) => r.en),
+    ]);
+    expect(anglais).not.toMatch(/\bROI\b/i);
+  });
 });

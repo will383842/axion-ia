@@ -428,7 +428,7 @@ export const PRESS_SPOKESPERSONS: ReadonlyArray<PressSpokesperson> = [
       "Operational artificial intelligence",
       "AI implementation in SMEs",
       "AI audit methodology",
-      "AI ROI measurement",
+      "AI cost assessment",
       "EU data sovereignty",
     ],
     fr: {
