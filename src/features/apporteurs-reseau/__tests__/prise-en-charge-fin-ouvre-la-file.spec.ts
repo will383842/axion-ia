@@ -32,12 +32,11 @@ vi.mock("@/lib/prisma", () => ({
     presentationEntreprise: { findMany: vi.fn(async () => []) },
     // Le faux réutilise `correspond` de `prise-en-charge-faux` : il gère `OR` et `AND`, donc le filtre
     // de rang (`siret` OU `null`, `enregistreeAt`) comme le filtre d'échéance de
-    // `lirePrisesEnChargeVivantes` (#2699, un `AND` de deux `OR`). Les lignes du test n'ont pas de
-    // `siren` : seul ce critère est retiré.
+    // `lirePrisesEnChargeVivantes` (#2699, un `AND` de deux `OR`). Les lignes du test portent un
+    // `siren` : le filtre est appliqué en entier, rien n'est retiré.
     priseEnChargeSociete: {
       findMany: vi.fn(async (a?: { where?: Record<string, unknown> }) => {
-        const { siren: _siren, ...filtre } = a?.where ?? {};
-        return m.prises.filter((l) => correspond(l, filtre));
+        return m.prises.filter((l) => correspond(l, a?.where ?? {}));
       }),
     },
   },
@@ -58,6 +57,7 @@ const HEURE = 3_600_000;
 
 function prise(o: Record<string, unknown>): Record<string, unknown> {
   return {
+    siren: "123456782",
     siret: "12345678200017",
     enregistreeAt: D("2026-11-01T10:00:00Z"),
     reserveeJusquAt: D("2026-12-30T22:59:59.999Z"),

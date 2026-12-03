@@ -333,6 +333,9 @@ describe("retrait : idempotence, verrou, reprise", () => {
     writeFileSync(join(v256, "x"), "x");
     const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
     await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
+    // Le journal ne porte que le nombre de variantes restantes : jamais un chemin (il contient le jeton public).
+    expect(err).toHaveBeenCalledWith(expect.any(String), expect.any(Number));
+    expect(JSON.stringify(err.mock.calls)).not.toContain("a".repeat(32));
     err.mockRestore();
     expect(f.status).toBe("retire");
     expect(f.photoUrl256).not.toBeNull(); // gardé pour la reprise
@@ -442,6 +445,7 @@ describe("rattraperPagesEquipeApporteurs", () => {
       expect.objectContaining({
         jobId: `page-equipe-30j-${f.id}`,
         code: "page_equipe_decision_will",
+        chemin: `apporteurs/${f.apporteurReseauId}`,
       }),
     );
     alerte.mockClear();
