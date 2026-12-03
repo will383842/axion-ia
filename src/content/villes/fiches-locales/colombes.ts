@@ -210,14 +210,14 @@ export const FICHE_COLOMBES: FicheLocale = {
       nom: "Systematic Paris-Region",
       categorie: "pole",
       url: "https://www.systematic-paris-region.org/",
-      role: "pôle de compétitivité francilien tourné vers les Deep Tech, dont l'intelligence artificielle",
+      role: "pôle de compétitivité francilien tourné vers les Deep Tech, dont l’intelligence artificielle",
       consulteLe: "2026-12-03",
     },
     {
       nom: "CCI Paris Île-de-France",
       categorie: "cci",
       url: "https://www.cci-paris-idf.fr/",
-      role: "chambre de commerce et d'industrie qui conseille et forme les entreprises franciliennes",
+      role: "chambre de commerce et d’industrie qui conseille et forme les entreprises franciliennes",
       consulteLe: "2026-12-03",
     },
   ],
@@ -235,7 +235,7 @@ export const FICHE_COLOMBES: FicheLocale = {
     },
     {
       q: "Comment lire les 3 243 salariés de la fabrication de matériels de transport ?",
-      a: "Oui : Nanterre et Gennevilliers sont, comme Colombes, deux des 130 communes de la Métropole du Grand Paris. L’équipe se rend chez le client, observe le matin, forme l’après-midi, 15 personnes au maximum. Le lieu et la date sont arrêtés lors d’un échange préalable gratuit, sans engagement de réserver ensuite.",
+      a: "C’est l’écart le plus marqué du relevé Urssaf au 31 décembre 2025 : trois établissements seulement déclarent 3 243 salariés dans cette fabrication. Quelques grands sites y concentrent donc l’emploi. Le chiffre ne dit rien des besoins d’une entreprise en particulier ; à Colombes comme ailleurs, l’audit du matin part de vos tâches de bureau, des commandes aux échanges techniques.",
     },
     {
       q: "Une entreprise de Nanterre ou de Gennevilliers peut-elle réserver la même journée ?",
@@ -256,10 +256,11 @@ export const FICHE_COLOMBES: FicheLocale = {
       },
       {
         texte:
-          "L’histoire de la ville se lit aussi dans ses domaines. La reine Henriette-Marie, veuve de Charles Iᵉʳ, s’y installe en 1657 ; l’hôtel Courtanvaux, rue Saint-Denis, est le seul grand domaine nobiliaire d’Ancien Régime encore debout ; le Moulin-Joly du XVIIIᵉ siècle est cité comme précurseur du paysage pittoresque. Le musée d’Art et d’Histoire les présente, avec l’exposition « Colombes, terre de champions », qui rappelle ce que vaut une équipe qui tient ensemble.",
+          "L’histoire de la ville se lit aussi dans ses domaines. Des grands domaines nobiliaires d’Ancien Régime, seul l’hôtel Courtanvaux, rue Saint-Denis, est parvenu jusqu’à nous ; le domaine du Moulin-Joly fit connaître Colombes au XVIIIᵉ siècle, en précurseur du paysage pittoresque. En 2024, le musée d’Art et d’Histoire a consacré l’exposition « Colombes, terre de champions » au stade, à la piscine et à la patinoire de la ville, un rappel de ce que vaut une équipe qui tient ensemble.",
         sources: [
           "https://applis.hauts-de-seine.fr/adOld/archives.hauts-de-seine.fr/archeologie-patrimoines/patrimoine-culturel/le-patrimoine-bati/1-le-patrimoine-residentiel-a-colombes-de-lancien-regime-aux-annees-1850/index.html",
-          "https://destination.hauts-de-seine.fr/musee-art-histoire-colombes-hauts-de-seine.html",
+          "https://www.colombes.fr/patrimoine/histoire-1140.html",
+          "https://www.colombes.fr/app/uploads/2024/05/DP-Expo-JO-VF.pdf",
           "https://destination.hauts-de-seine.fr/exposition-colombes-terre-de-champions-musee-d-art-et-d-histoire-de-colombes.html",
         ],
       },
