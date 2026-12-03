@@ -8,7 +8,7 @@
 // sitemap n'entre pas ici, et inversement. Seuls le titre et le résumé sont lus ensuite en base.
 //
 // Stub-aware (ADR 0026) : au build, `DATABASE_URL=stub.invalid` → section vide ; la route est
-// en ISR (revalidate), le stub n'est donc jamais figé. Jamais d'exception : une base muette
+// rendue à la demande (`force-dynamic`) : le stub n’est jamais figé au build. Jamais d'exception : une base muette
 // donne une section absente, pas un `llms.txt` en erreur.
 
 import { propreLlms, auFormatNorme } from "@/app/_llms/faits-communs";
