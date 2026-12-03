@@ -508,16 +508,15 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                   : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`}
               </span>
             </figcaption>
-            {/* V2-21 : texte lu DANS l'image (OCR de l'enrichissement), en HTML natif
-                visible — chiffres et listes citables sans lire les pixels. `<details>`
-                natif : aucun JS client. Rien n'est écrit ici si l'OCR n'a rien lu. */}
+            {/* Texte lu DANS l'image (OCR), bloc visible rendu serveur : chiffres et
+                listes citables sans JavaScript. Absent si le champ est vide. */}
             {tr.embeddedText?.trim() && (
-              <details className="bg-paper border-fg-muted mt-3 rounded-xl border text-base">
-                <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
-                  {isFr ? "Texte présent dans l'image" : "Text shown in the image"}
-                </summary>
-                <p className="px-4 pb-4 whitespace-pre-line">{tr.embeddedText}</p>
-              </details>
+              <section className="bg-paper border-fg-muted mt-3 rounded-xl border p-4 text-base">
+                <h2 className="text-lg font-semibold">
+                  {isFr ? "Ce que dit l’image" : "What the image says"}
+                </h2>
+                <p className="mt-2 leading-relaxed whitespace-pre-line">{tr.embeddedText}</p>
+              </section>
             )}
           </figure>
 
