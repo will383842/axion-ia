@@ -22,11 +22,6 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  DUREE_CONTRAT_TERMINE_ANS,
-  DUREE_INACTIF_MOIS,
-  DUREE_REFUSE_MOIS,
-} from "@/features/apporteurs-reseau/purge-rgpd-regles";
 import { LEGAL_PAGES } from "../legal";
 import { FORMULAIRE } from "../recrutement/tunnel-facebook";
 import { VSL_CONSENT_TEXTE } from "@/lib/commercial-application/vsl-apporteur";
