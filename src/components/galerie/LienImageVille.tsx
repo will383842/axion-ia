@@ -22,7 +22,7 @@ export async function LienImageVille({ villeSlug, villeNom }: Props) {
           href={{ pathname: "/galerie/[slug]", params: { slug } }}
           className="text-fg font-semibold underline-offset-4 hover:underline"
         >
-          {`Voir l'image de ${villeNom} dans la galerie`}
+          {`${villeNom} : voir l'image dans la galerie`}
         </Link>
       </p>
     </Container>
