@@ -22,8 +22,11 @@ describe("pièces comptables intactes", () => {
       new RegExp(`${m}\\.(create|update|updateMany|delete|deleteMany|upsert)\\b`),
     );
   });
-  it("seuls les types identité et RIB sont purgés (jamais vigilance, immatriculation, rc_pro)", () => {
-    expect(src).not.toMatch(/"(vigilance|immatriculation|rc_pro)"/);
-    expect(src.match(/type: \{ in: \["identite", "rib"\] \}/g)?.length).toBeGreaterThanOrEqual(1);
+  it("la purge à durée ne vise que identité et RIB : jamais immatriculation, rc_pro, vigilance, autre", () => {
+    expect(src).toMatch(/where: \{ apporteurId, type: \{ in: \["identite", "rib"\] \} \}/);
+    for (const t of ["immatriculation", "rc_pro", "vigilance", "autre"]) {
+      expect(src).not.toContain(`"${t}"`);
+    }
+    expect(src).not.toContain("pieces_kbis");
   });
 });

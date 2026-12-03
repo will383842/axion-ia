@@ -24,6 +24,7 @@ import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
@@ -190,6 +191,8 @@ export default async function PublicAuthorPage({ params }: Props) {
           />
         </Container>
         <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
+        {/* Infographies reçues pour cette page — après la bio. Branche williams SEULEMENT : jamais une autre personne. */}
+        <InfographiesDeLaPage chemin="/fr/equipe/williams" locale={locale} />
       </>
     );
   }
