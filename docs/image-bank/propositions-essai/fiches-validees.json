@@ -5302,7 +5302,7 @@
         "services à la personne",
         "coordination des visites"
       ],
-      "liens": ["/fr/journee-ia", "/fr/contact", "/fr/implantations/ile-de-france/creteil"],
+      "liens": ["/fr/journee-ia", "/fr/contact"],
       "faq": [
         {
           "question": "Les informations sur les personnes aidées sont-elles utilisées pendant la journée ?",
@@ -6053,7 +6053,7 @@
         "direction financière",
         "tableaux de fin de mois"
       ],
-      "liens": ["/fr/implementation", "/fr/contact", "/fr/implantations/ile-de-france/nanterre"],
+      "liens": ["/fr/implementation", "/fr/contact"],
       "faq": [
         {
           "question": "Faut-il changer d'outil comptable ?",
@@ -6563,7 +6563,7 @@
           "reponse": "Non. On s'appuie sur vos documents du moment et sur quelques échanges avec ceux qui les remplissent."
         }
       ],
-      "liens": ["/fr/audit", "/fr/contact", "/fr/implantations/hauts-de-france/roubaix"],
+      "liens": ["/fr/audit", "/fr/contact"],
       "angle": {
         "profil": "PME",
         "situation": "informations de chantier retapées à chaque étape",
@@ -7028,7 +7028,7 @@
           "reponse": "Vous choisissez les participants. Commencez par ceux qui accueillent et forment les nouveaux."
         }
       ],
-      "liens": ["/fr/formations", "/fr/contact", "/fr/implantations/ile-de-france/versailles"],
+      "liens": ["/fr/formations", "/fr/contact"],
       "angle": {
         "profil": "PME",
         "situation": "pile de documents à chaque arrivée de saisonnier",
@@ -7106,11 +7106,7 @@
           "reponse": "Vous et la personne qui tient le planning. On travaille sur vos vrais chantiers en cours."
         }
       ],
-      "liens": [
-        "/fr/implementation",
-        "/fr/contact",
-        "/fr/implantations/ile-de-france/vitry-sur-seine"
-      ],
+      "liens": ["/fr/implementation", "/fr/contact"],
       "angle": {
         "profil": "PME",
         "situation": "planning de poses bouleversé par un chantier en retard",

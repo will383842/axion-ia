@@ -79,9 +79,19 @@ describe("villes rangées par région", () => {
         expect(r.villes.find((v) => v.ficheSlug === vignette)?.indexable).toBe(true);
       }
     }
-    // Toutes les villes de la graine sont désormais indexées (Roubaix, Rueil-Malmaison, Saint-Marcellin
-    // comprises) : le cas « noindex » se vérifie sur une ville hors liste (Ajaccio, la page Corse suffit).
-    for (const r of sortie) for (const v of r.villes) expect(v.indexable, v.slugVille).toBe(true);
+    // Les fiches en attente (Créteil, Roubaix, Rueil-Malmaison…, cf. `en-attente.ts`) restent en noindex :
+    // leur ligne est un lien simple. Les villes de la graine hors de cette liste sont indexées.
+    const EN_ATTENTE = new Set([
+      "creteil",
+      "nanterre",
+      "roubaix",
+      "versailles",
+      "vitry-sur-seine",
+      "rueil-malmaison",
+      "saint-marcellin",
+    ]);
+    for (const r of sortie)
+      for (const v of r.villes) expect(v.indexable, v.slugVille).toBe(!EN_ATTENTE.has(v.slugVille));
     const ajaccio = villesParRegion([
       { slug: "x-ajaccio", module: "ville", targetCity: "Ajaccio", geoPlacename: null },
     ]).flatMap((r) => r.villes);

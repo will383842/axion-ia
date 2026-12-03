@@ -233,17 +233,17 @@ export const FICHE_RUEIL_MALMAISON: FicheLocale = {
   },
   institutions: [
     {
-      nom: "Écoquartier de l’Arsenal",
+      nom: "Rueil-sur-Seine",
       categorie: "zone",
-      url: "https://www.villederueil.fr/fr/actualites/lecoquartier-de-larsenal-labelise-ecoquartier-livre",
-      role: "quartier aménagé sur une ancienne friche industrielle, labellisé « ÉcoQuartier livré » selon la Ville",
+      url: "https://lesepl.fr/epl-en-action/la-spl-rueil-malmaison-planche-sur-le-devenir-de-rueil-sur-seine/",
+      role: "quartier d’affaires de la commune, objet d’une étude urbaine sur son avenir",
       consulteLe: "2026-12-03",
     },
     {
-      nom: "Gare RER de Rueil-Malmaison",
-      categorie: "gare",
-      url: "https://www.bonjour-ratp.fr/gares/rueil-malmaison/",
-      role: "gare RER de la commune, présentée sur le site de la RATP",
+      nom: "Écoquartier de l’Arsenal",
+      categorie: "zone",
+      url: "https://www.construction21.org/city/fr/arsenal-eco-district-in-rueil-malmaison-en.html",
+      role: "zone d’aménagement menée par la SPL Rueil Aménagement dans le cadre d’une concession avec la Ville",
       consulteLe: "2026-12-03",
     },
     {
@@ -258,8 +258,8 @@ export const FICHE_RUEIL_MALMAISON: FicheLocale = {
     tissu:
       "À Rueil-Malmaison, l’Urssaf recensait fin 2025 2 300 établissements employeurs privés et 41 616 salariés. Les services scientifiques, techniques et administratifs sont premiers (594 établissements, 11 550 salariés), suivis du commerce (400 et 9 890). Un détail surprend : 13 établissements d’équipements électriques, électroniques et informatiques emploient 2 625 salariés. La construction pèse 2 971 salariés, la finance et l’assurance 2 577 dans 118 établissements, et l’information-communication 1 579 dans 207. L’hébergement-restauration aligne 219 établissements pour 1 815 salariés. Un tissu de bureaux, de commerce et de quelques sites industriels, où les petites adresses côtoient de grandes équipes.",
     ecosysteme:
-      "L’écoquartier de l’Arsenal, aménagé sur une ancienne friche industrielle, porte le label national « ÉcoQuartier livré », d’après la Ville : géothermie, espaces verts, équipements publics, halle gourmande et marché y forment un nouveau centre de quartier. Le marché s’est installé place Line Renaud et une nouvelle caserne de pompiers a rejoint le quartier, toujours d’après la Ville. La gare RER de Rueil-Malmaison dessert la commune, et la CCI Paris Île-de-France accompagne la création et le développement des entreprises du territoire. Aucun partenariat ne nous lie à ces organismes.",
-    zone: "Nanterre, Suresnes, Saint-Cloud, Garches et Vaucresson sont, comme Rueil-Malmaison, parmi les 130 communes de la Métropole du Grand Paris (7 142 540 habitants) : sièges et agences se répartissent sur plusieurs communes. À Rueil comme à Garches, l’audit occupe la matinée chez le client, la formation réunit ensuite jusqu’à 15 collaborateurs, et un entretien gratuit de 45 minutes précède toute réservation.",
+      "Pour le quartier d’affaires Rueil-sur-Seine, un article de la fédération des entreprises publiques locales rapporte que la SPL Rueil Aménagement, mandatée par la Ville, mène une étude urbaine sur son avenir. L’écoquartier de l’Arsenal est une zone d’aménagement menée dans le cadre d’une concession avec la Ville. La CCI Paris Île-de-France accompagne la création et le développement des entreprises du territoire. Aucun partenariat n’existe avec ces organismes ni avec la SPL.",
+    zone: "Nanterre, Suresnes, Saint-Cloud, Garches et Vaucresson sont, comme Rueil-Malmaison, parmi les 130 communes de la Métropole du Grand Paris (7 142 540 habitants) : sièges et agences se répartissent sur plusieurs communes. À Rueil comme à Garches, la journée se tient chez le client, après un entretien gratuit de 45 minutes qui précède toute réservation.",
   },
   faqLocale: [
     {
@@ -271,8 +271,8 @@ export const FICHE_RUEIL_MALMAISON: FicheLocale = {
       a: "Oui : Suresnes et Saint-Cloud font partie, avec Rueil-Malmaison, de la Métropole du Grand Paris et de ses 130 communes, et la réservation leur est ouverte. Le groupe compte 15 personnes au plus. Les 45 minutes du Diagnostic IA gratuit servent à fixer le jour et l’adresse.",
     },
     {
-      q: "L’écoquartier de l’Arsenal change-t-il votre façon d’intervenir ?",
-      a: "Non. Ce quartier, labellisé « ÉcoQuartier livré » selon la Ville, donne seulement le décor de la vie économique de la commune, et aucun partenariat ne nous lie à la Ville ni à ses aménageurs. Que votre équipe soit installée dans un immeuble de bureaux ou dans un autre quartier, le déroulé reste le même : audit de vos usages, puis formation pratique.",
+      q: "Rueil-sur-Seine ou l’Arsenal changent-ils votre façon d’intervenir ?",
+      a: "Non. Ces quartiers donnent seulement le décor de la vie économique de la commune, et aucun partenariat ne nous lie à l’aménageur ni à la Ville. Que votre équipe soit installée dans un immeuble de bureaux ou dans un autre quartier, le déroulé reste le même : audit de vos usages, puis formation pratique.",
     },
   ],
   identite: {
@@ -280,7 +280,7 @@ export const FICHE_RUEIL_MALMAISON: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Rueil-Malmaison est la commune la plus étendue des Hauts-de-Seine, et l’ombre de Joséphine y reste partout. Le château de Malmaison, musée national remanié entre 1800 et 1802 par Percier et Fontaine, a des jardins qu’elle a aménagés avant sa mort en 1814. La Petite Malmaison, construite en 1805 par Berthault, était sa grande serre chaude. Bois-Préau, sa dernière acquisition en 1810, ajoute un parc à l’anglaise de 17 hectares.",
+          "Rueil-Malmaison est la commune la plus étendue des Hauts-de-Seine, et l’ombre de Joséphine y reste partout. Le château de Malmaison, musée national remanié entre 1800 et 1802 par Percier et Fontaine, a des jardins qu’elle a aménagés avant sa mort en 1814. La Petite Malmaison est le pavillon de réception de sa grande serre chaude, achevée en 1805 et aujourd’hui disparue. Bois-Préau, sa dernière acquisition en 1810, ajoute un parc à l’anglaise de 17 hectares.",
         sources: [
           "https://destination.hauts-de-seine.fr/chateau-malmaison-rueil-malmaison.html",
           "https://destination.hauts-de-seine.fr/chateau-petite-malmaison-rueil-malmaison.html",
@@ -289,8 +289,12 @@ export const FICHE_RUEIL_MALMAISON: FicheLocale = {
       },
       {
         texte:
-          "Dans l’église du centre, Saint-Pierre-Saint-Paul, classée monument historique, se trouvent le tombeau de Joséphine et le cénotaphe de la reine Hortense : la ville a vu passer de l’histoire, et laisse encore, entre deux rendez-vous, de quoi respirer.",
-        sources: ["https://destination.hauts-de-seine.fr/chateau-malmaison-rueil-malmaison.html"],
+          "Dans le centre, l’église Saint-Pierre-Saint-Paul, classée monument historique, abrite les tombeaux de Joséphine et de sa fille, la reine Hortense : la ville a vu passer de l’histoire, et laisse encore, entre deux rendez-vous, de quoi respirer.",
+        sources: [
+          "https://destination.hauts-de-seine.fr/chateau-petite-malmaison-rueil-malmaison.html",
+          "https://pop.culture.gouv.fr/notice/palissy/PM92000104",
+          "https://pop.culture.gouv.fr/notice/palissy/PM92000105",
+        ],
       },
     ],
   },

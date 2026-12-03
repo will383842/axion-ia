@@ -1,6 +1,6 @@
 /**
  * Garde de la liste unique des villes indexées (`villes-indexees.ts`, 18/11/2026).
- * 79 pages locales indexées = 1 hub + 18 régions + 60 villes (fiche qui passe la porte, ou ≥ 100 000 habitants).
+ * 72 pages locales indexées = 1 hub + 18 régions + 53 villes (fiche qui passe la porte, ou ≥ 100 000 habitants).
  */
 import { describe, it, expect } from "vitest";
 
@@ -24,10 +24,6 @@ const ATTENDUES = [
   "aulnay-sous-bois",
   "colombes",
   "courbevoie",
-  "nanterre",
-  "creteil",
-  "versailles",
-  "vitry-sur-seine",
   "marseille",
   "nice",
   "cannes",
@@ -69,23 +65,20 @@ const ATTENDUES = [
   "tours",
   "saint-chamond",
   "montelimar",
-  "rueil-malmaison",
-  "saint-marcellin",
-  "roubaix",
   "poitiers",
   "orleans",
 ];
 
 describe("villes-indexees · la liste contient exactement les pages prévues", () => {
-  it("60 villes, sans doublon, exactement celles attendues", () => {
-    expect(VILLES_INDEXEES_SLUGS).toHaveLength(60);
-    expect(new Set(VILLES_INDEXEES_SLUGS).size).toBe(60);
+  it("53 villes, sans doublon, exactement celles attendues", () => {
+    expect(VILLES_INDEXEES_SLUGS).toHaveLength(53);
+    expect(new Set(VILLES_INDEXEES_SLUGS).size).toBe(53);
     expect([...VILLES_INDEXEES_SLUGS].sort()).toEqual([...ATTENDUES].sort());
   });
 
-  it("79 pages locales : hub + 18 régions + 60 villes", () => {
+  it("72 pages locales : hub + 18 régions + 53 villes", () => {
     expect(getIndexableRegions()).toHaveLength(18);
-    expect(1 + getIndexableRegions().length + VILLES_INDEXEES_SLUGS.length).toBe(79);
+    expect(1 + getIndexableRegions().length + VILLES_INDEXEES_SLUGS.length).toBe(72);
   });
 
   it("chaque ville existe, a 100 000 habitants ou plus ou une fiche qui passe la porte", () => {
@@ -107,7 +100,7 @@ describe("villes-indexees · la liste contient exactement les pages prévues", (
     for (const v of VILLES_CORE) {
       expect(isVilleIndexable(v.slug), v.slug).toBe(VILLES_INDEXEES.has(v.slug));
     }
-    for (const slug of ["acheres", "ajaccio", "villeneuve-fictive"]) {
+    for (const slug of ["acheres", "versailles", "ajaccio", "rueil-malmaison"]) {
       expect(isVilleIndexable(slug), slug).toBe(false);
     }
     for (const slug of ["paris", "lyon", "brest", "le-havre", "montreuil", "grenoble"]) {

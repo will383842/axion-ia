@@ -148,35 +148,13 @@ export const FICHE_SAINT_MARCELLIN: FicheLocale = {
       },
     },
   },
-  institutions: [
-    {
-      nom: "Saint-Marcellin Vercors Isère Communauté : développement économique",
-      categorie: "zone",
-      url: "https://www.saint-marcellin.fr/la-situation-economique/",
-      role: "intercommunalité qui exerce la compétence économique depuis 2017 et gère des zones d’activités, selon le site de la Ville",
-      consulteLe: "2026-12-03",
-    },
-    {
-      nom: "Territoire d’industrie Saint-Marcellin Vercors – Bièvre Isère",
-      categorie: "zone",
-      url: "https://media.anct.gouv.fr/s3fs-public/2024-10/TI_Auvergne-Rh%C3%B4ne-Alpes_Saint-Marcellin%20Vercors%20Bi%C3%A8vre%20Is%C3%A8re.pdf",
-      role: "label d’État partagé entre Saint-Marcellin Vercors Isère Communauté et Bièvre Isère Communauté",
-      consulteLe: "2026-12-03",
-    },
-    {
-      nom: "Gare de Saint-Marcellin",
-      categorie: "gare",
-      url: "https://www.ter.sncf.com/auvergne-rhone-alpes/se-deplacer/gares/saint-marcellin-87761718",
-      role: "gare TER de la place de la Gare, desservie notamment vers Valence-Ville",
-      consulteLe: "2026-12-03",
-    },
-  ],
+  institutions: [],
   prose: {
     tissu:
       "L’Urssaf recense à Saint-Marcellin, fin 2025, 272 employeurs privés et 2 257 salariés. Le commerce arrive premier (66 établissements, 331 salariés), suivi des services scientifiques et administratifs (53 et 498). L’industrie pèse lourd pour une petite ville : 14 établissements des autres industries emploient 429 salariés, soit plus que les 66 commerces. L’information et la communication ne comptent que 6 établissements.",
     ecosysteme:
-      "Selon le site de la Ville, Saint-Marcellin Vercors Isère Communauté exerce la compétence économique et gère des zones d’activités. Elle partage avec Bièvre Isère Communauté le label d’État Territoire d’industrie, qui rapproche les deux intercommunalités autour de leur tissu industriel. La gare de Saint-Marcellin, place de la Gare, est desservie par des TER vers Valence. Ces organismes servent de repères : aucun partenariat ne nous lie à eux.",
-    zone: "Entre le Vercors et la vallée de l’Isère, Saint-Marcellin est l’une des 47 communes de Saint-Marcellin Vercors Isère Communauté (45 296 habitants), avec Vinay, Chatte, Saint-Lattier, Pont-en-Royans et Saint-Antoine-l’Abbaye. La Journée IA se tient dans vos locaux : 2 à 4 h d’audit, puis 4 h de formation, 15 personnes au plus, après un échange gratuit de 45 minutes qui précède toute réservation.",
+      "Aucune institution du territoire n’est présentée ici : seuls les chiffres de l’Urssaf et la liste des communes de la communauté servent de repères publics.",
+    zone: "Entre le Vercors et la vallée de l’Isère, Saint-Marcellin est l’une des 47 communes de Saint-Marcellin Vercors Isère Communauté (45 296 habitants), avec Vinay, Chatte, Saint-Lattier, Pont-en-Royans et Saint-Antoine-l’Abbaye. Dans vos locaux, la journée suit un premier échange gratuit de 45 minutes, qui précède toute réservation.",
   },
   faqLocale: [
     {
@@ -185,7 +163,7 @@ export const FICHE_SAINT_MARCELLIN: FicheLocale = {
     },
     {
       q: "Une entreprise de Vinay ou de Chatte peut-elle réserver ?",
-      a: "Oui : la demande vaut pour les 47 communes de la communauté, de Pont-en-Royans à Chatte, Vinay comprise. La formation est plafonnée à 15 participants. Le Diagnostic IA gratuit, quarante-cinq minutes de discussion, tranche la date et l’adresse avant tout engagement.",
+      a: "Oui : la demande vaut pour les 47 communes de la communauté, de Pont-en-Royans à Chatte, Vinay comprise. La formation est plafonnée à 15 participants. Le Diagnostic IA gratuit, 45 minutes de discussion, tranche la date et l’adresse avant tout engagement.",
     },
     {
       q: "Que signifie le Territoire d’industrie pour une petite structure ?",
@@ -197,7 +175,7 @@ export const FICHE_SAINT_MARCELLIN: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Le Saint-Marcellin, fromage au lait cru entier de vache, porte le nom de la ville et bénéficie depuis 2013 de l’indication géographique protégée (IGP) « Saint-Marcellin » ; les plus anciens écrits qui le mentionnent remontent au règne de Louis XI. Le Saint-Félicien, fromage crémeux de lait de vache fabriqué par les mêmes fromageries locales, comme à Saint-Just-de-Claix, est une spécialité du territoire plus que de la seule ville.",
+          "Le Saint-Marcellin, fromage de lait entier de vache, cru ou thermisé, porte le nom de la ville et bénéficie depuis 2013 de l’indication géographique protégée (IGP) « Saint-Marcellin » ; les plus anciens écrits qui le mentionnent remontent au règne de Louis XI. Le Saint-Félicien, autre fromage de lait de vache, est fabriqué sur le territoire, notamment à Saint-Just-de-Claix : une spécialité voisine plutôt que de la seule ville.",
         sources: [
           "https://www.inao.gouv.fr/produit/saint-marcellin-17274",
           "https://extranet.inao.gouv.fr/fichier/cdcigpsaint-marcellinv2.pdf",
@@ -206,7 +184,7 @@ export const FICHE_SAINT_MARCELLIN: FicheLocale = {
       },
       {
         texte:
-          "Le grand marché du samedi se tient de 7 h à 12 h 30, et la ville compte aussi des marchés les mardis, mercredis et vendredis. Ville fortifiée jusqu’au début du XIXᵉ siècle, Saint-Marcellin garde la porte de Beauvoir et le souvenir de ses quatre grands couvents (Carmes, Ursulines, Visitandines, Récollets) ; la première mention du village remonte à 1083, avec une charte de 1343. Le Bateau ivre, maison conçue au début des années 1950 par Pierre Székely, Vera Székely et André Borderie, est inscrit aux monuments historiques depuis 2007.",
+          "Le grand marché du samedi se tient place du Champ-de-Mars de 7 h à 12 h 30, et un marché alimentaire occupe la place d’Armes le mardi et le vendredi matin. La porte de Beauvoir, qui ouvrait l’enceinte vers le château du même nom, résidence du dauphin Humbert II, les remparts qui ont entouré la ville jusqu’au début du XIXᵉ siècle et les quatre grands couvents (Carmes, Ursulines, Visitandines, Récollets) rappellent une cité fortifiée dont la première mention remonte à 1083, avec une charte de 1343. Le Bateau ivre, maison construite en 1956, œuvre commune de Pierre Székely, Vera Székely et André Borderie, est inscrit aux monuments historiques depuis 2007.",
         sources: [
           "https://tourisme.saintmarcellin-vercors-isere.fr/noesit/!/fiche/grand-marche-de-saint-marcellin-120738/",
           "https://www.saint-marcellin.fr/",

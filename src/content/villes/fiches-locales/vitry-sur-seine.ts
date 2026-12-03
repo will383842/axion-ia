@@ -258,8 +258,8 @@ export const FICHE_VITRY_SUR_SEINE: FicheLocale = {
     tissu:
       "À Vitry-sur-Seine, l’Urssaf recensait fin 2025 1 666 employeurs privés et 20 208 salariés. Le commerce compte le plus d’établissements (330), devant la construction (277) et les services scientifiques et administratifs (245), qui dominent pourtant l’emploi avec 5 206 salariés. Les transports totalisent 121 établissements et 2 838 salariés, les autres industries 34 établissements et 1 139 salariés, l’agroalimentaire 42 établissements et 445 salariés. Cette base industrielle, au bord de la Seine, fait de Vitry une commune où l’atelier côtoie le bureau.",
     ecosysteme:
-      "À l’est de la commune, le projet des Ardoines, porté par l’EPA Orly-Rungis Seine-Amont, réserve une large part à l’activité économique autour de la station Les Ardoines de la ligne 15 Sud du Grand Paris Express, d’après la plaquette de Grand-Orly Seine Bièvre. Côté vie locale, la ville organise ses Fêtes du lilas, et le parc départemental des Lilas, le plus grand espace vert de la commune, compte vergers et jardins familiaux. Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France donnent la lecture francilienne.",
-    zone: "Autour de Vitry, le bassin d’emploi réunit Ivry-sur-Seine, Alfortville, Choisy-le-Roi, Thiais et Villejuif, toutes membres comme elle de la Métropole du Grand Paris (130 communes, 7 142 540 habitants). À Vitry comme à Choisy-le-Roi, l’audit de 2 à 4 h puis la formation de 4 h, pour 15 personnes au plus, se déroulent sur place. Un premier échange gratuit fixe le jour, l’adresse et vos tâches récurrentes.",
+      "Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France donnent la lecture francilienne de l’innovation et de l’entreprise ; aucun lien ne nous unit à eux.",
+    zone: "Autour de Vitry, le bassin d’emploi réunit Ivry-sur-Seine, Alfortville, Choisy-le-Roi, Thiais et Villejuif, toutes membres comme elle de la Métropole du Grand Paris (130 communes, 7 142 540 habitants). À Vitry comme à Choisy-le-Roi, tout se passe sur place ; un échange gratuit au préalable fixe le jour et l’adresse.",
   },
   faqLocale: [
     {

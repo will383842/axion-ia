@@ -128,7 +128,7 @@ export const FICHE_GRENOBLE: FicheLocale = {
       nom: "Université Grenoble Alpes",
       categorie: "universite",
       url: "https://www.univ-grenoble-alpes.fr/formation/",
-      role: "université qui se présente comme un établissement de plus de cinquante mille étudiants, répartis entre plusieurs composantes, écoles et instituts",
+      role: "université répartie entre plusieurs composantes, écoles et instituts",
       consulteLe: "2026-12-03",
     },
     {
@@ -157,8 +157,8 @@ export const FICHE_GRENOBLE: FicheLocale = {
     tissu:
       "Fin 2025, l’Urssaf recense à Grenoble 5 397 établissements employeurs privés et 65 458 salariés. Les services scientifiques, techniques et administratifs arrivent largement en tête (1 130 établissements, 19 844 salariés), devant le commerce (952 établissements, 6 863 salariés). Par les effectifs, l’administration, l’enseignement, la santé et l’action sociale, pour leur part privée, viennent ensuite avec 11 100 salariés. Le détail le plus net est industriel : 36 établissements d’équipements électriques, électroniques et informatiques emploient 5 388 salariés, soit plus que l’hébergement-restauration (4 148). L’information-communication ajoute 4 349 salariés dans 268 établissements. Peu d’adresses pour beaucoup d’équipes : la technologie pèse ici par ses effectifs.",
     ecosysteme:
-      "L’Université Grenoble Alpes se présente comme un établissement de plus de cinquante mille étudiants. Minalogic est le pôle de compétitivité de la transformation numérique en Auvergne-Rhône-Alpes. Inovallée, technopole pionnière, s’étend à Meylan et à Montbonnot-Saint-Martin, sur le territoire de la Métropole comme sur celui du Grésivaudan. Côté recherche, l’EMBL, l’ESRF et l’ILL composent un pôle européen, et la Métropole crée, aménage et gère les zones d’activités de son périmètre. Aucun lien de partenariat ne nous unit à ces structures : elles servent de repères, rien de plus.",
-    zone: "Grenoble est l’une des 49 communes de Grenoble-Alpes-Métropole (450 608 habitants), aux côtés d’Échirolles, de Saint-Martin-d’Hères, de Fontaine, de Meylan, de Saint-Égrève et de Seyssinet-Pariset. Une entreprise de ce bassin reçoit la Journée IA dans ses propres locaux : de 2 à 4 h d’audit, puis 4 h de formation pour 15 personnes au plus, après un entretien gratuit de 45 minutes pour faire connaissance avec vos outils du quotidien.",
+      "L’Université Grenoble Alpes réunit plusieurs composantes, écoles et instituts. Minalogic est le pôle de compétitivité de la transformation numérique en Auvergne-Rhône-Alpes. Inovallée, technopole pionnière, s’étend à Meylan et à Montbonnot-Saint-Martin, sur le territoire de la Métropole comme sur celui du Grésivaudan. Côté recherche, l’EMBL, l’ESRF et l’ILL composent un pôle européen, et la Métropole crée, aménage et gère les zones d’activités de son périmètre. Aucun lien de partenariat ne nous unit à ces structures : elles servent de repères, rien de plus.",
+    zone: "Grenoble est l’une des 49 communes de Grenoble-Alpes-Métropole (450 608 habitants). Échirolles, Fontaine et Meylan en font partie ; Meylan abrite avec Montbonnot-Saint-Martin la technopole Inovallée, à cheval sur la Métropole et le Grésivaudan. Une équipe de ce bassin est reçue à son adresse, d’où qu’elle vienne dans l’agglomération : Saint-Égrève, Seyssinet-Pariset, Vif ou Vizille comptent parmi les autres communes membres.",
   },
   faqLocale: [
     {
@@ -167,7 +167,7 @@ export const FICHE_GRENOBLE: FicheLocale = {
     },
     {
       q: "Une entreprise de Meylan, d’Échirolles ou de Saint-Martin-d’Hères peut-elle réserver ?",
-      a: "Oui : ces communes appartiennent à la même métropole de 49 communes, et la demande leur est ouverte comme à celles de Grenoble. La journée se tient chez vous ; la formation accueille 15 personnes au plus. Le Diagnostic IA gratuit, 45 minutes d’échange avant toute réservation, fixe la date et l’adresse.",
+      a: "Oui : ces communes appartiennent à la même métropole de 49 communes, et la demande leur est ouverte comme à celles de Grenoble. Le lieu est celui de votre entreprise ; la date et l’adresse se fixent lors de l’échange gratuit qui précède la réservation.",
     },
     {
       q: "Travaillez-vous avec Minalogic ou l’Université Grenoble Alpes ?",
@@ -179,7 +179,7 @@ export const FICHE_GRENOBLE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "La noix de Grenoble porte le nom de la ville, mais l’appellation d’origine protégée couvre une aire qui s’étend des monts savoyards aux plaines de la Drôme. Dans le massif voisin, à Voiron, les Pères chartreux ont vieilli leur liqueur dans des caves qui se visitent aujourd’hui : la Chartreuse est une spécialité du pays plus que de la seule ville, et les deux se retrouvent volontiers sur une table.",
+          "La noix de Grenoble porte le nom de la ville, mais l’appellation d’origine protégée couvre une aire qui s’étend des monts savoyards aux plaines de la Drôme. Au pied de la Chartreuse, à Voiron, les Pères chartreux ont vieilli leur liqueur dans des caves qui se visitent aujourd’hui : la Chartreuse est une spécialité du pays plus que de la seule ville, et les deux se retrouvent volontiers sur une table.",
         sources: [
           "https://www.inao.gouv.fr/produit/noix-de-grenoble-20004",
           "https://extranet.inao.gouv.fr/fichier/PNODUNoixGrenoble.pdf",
@@ -188,11 +188,9 @@ export const FICHE_GRENOBLE: FicheLocale = {
       },
       {
         texte:
-          "Au-dessus des quais, le téléphérique de la Bastille et ses bulles mènent au fort qui domine la ville. Plus bas, la ganterie a fait la réputation de Grenoble au XIXᵉ siècle : le classement des mains en tailles, qui a servi à toute la profession, y a été mis au point par Xavier Jouvin.",
+          "Au-dessus des quais, le téléphérique de la Bastille et ses bulles mènent au fort qui domine la ville.",
         sources: [
           "https://www.grenoble-tourisme.com/en/catalog/detail/telepherique-de-grenoble-bastille-60029/",
-          "https://www.patrimoineaurhalpin.org/2758-ganteries-grenobloises.html?parent_id=41",
-          "https://www.grenoblemag.com/article/3158/les-tailles-de-gants-ont-ete-inventees-a-grenoble",
         ],
       },
     ],

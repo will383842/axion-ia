@@ -22,15 +22,15 @@ Chiffres : `donnees-grenoble.json` (branche `villes/donnees-officielles`, geo.ap
 - « Les bulles » mènent au fort de la Bastille.
 - Source : https://www.grenoble-tourisme.com/en/catalog/detail/telepherique-de-grenoble-bastille-60029/ (consultée le 2026-12-03). Date d'inauguration (1934) et date des bulles (1976) divergent selon les sources : non reprises.
 
-### 4. La ganterie
+### 4. La ganterie (ÉCARTÉE de la fiche, relecture 2849)
 
 - Ganterie florissante au XIXᵉ siècle ; classement des mains en tailles mis au point à Grenoble par Xavier Jouvin (brevet de 1834).
-- Sources : https://www.patrimoineaurhalpin.org/2758-ganteries-grenobloises.html?parent_id=41 · https://www.grenoblemag.com/article/3158/les-tailles-de-gants-ont-ete-inventees-a-grenoble (consultées le 2026-12-03). Le détail « 1834 » n'est pas repris dans la fiche ; à confirmer avant de l'ajouter.
+- Sources : https://www.patrimoineaurhalpin.org/2758-ganteries-grenobloises.html?parent_id=41 · https://www.grenoblemag.com/article/3158/les-tailles-de-gants-ont-ete-inventees-a-grenoble (consultées le 2026-12-03). Aucune de ces deux sources n'est une source officielle (association, magazine non municipal) : le fait est écarté de la fiche tant qu'il n'est pas sourcé par la Ville, un musée ou les archives.
 
 ## Institutions (liste de la fiche)
 
 - Grenoble-Alpes Métropole, compétence zones d'activités : https://www.grenoblealpesmetropole.fr/272-missions.htm
-- Université Grenoble Alpes (« plus de cinquante mille étudiants », officiel : 57 000) : https://www.univ-grenoble-alpes.fr/formation/
+- Université Grenoble Alpes (effectif d’étudiants non repris dans la fiche : formule de la source non reproduite) : https://www.univ-grenoble-alpes.fr/formation/
 - Minalogic, pôle de la transformation numérique en Auvergne-Rhône-Alpes : https://www.minalogic.com/en/
 - Inovallée, technopole à Meylan et Montbonnot-Saint-Martin : https://www.inovallee.com/en/inovallee-50-ans-dinnovation-en-reseau-pour-une-technopole-pionniere/
 - EMBL, ESRF, ILL : https://www.esrf.fr/files/live/sites/www/files/ExternalFiles/Communication/Brochures/commonbrochurefr.pdf

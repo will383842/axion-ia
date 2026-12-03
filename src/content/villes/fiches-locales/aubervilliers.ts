@@ -216,10 +216,10 @@ export const FICHE_AUBERVILLIERS: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Aubervilliers totalise 3 250 employeurs privés et 33 137 salariés, selon l’Urssaf au 31 décembre 2025. Le commerce domine par le nombre d’établissements : 1 565, soit près de la moitié du total, pour 7 724 salariés ; le commerce de gros d’habillement et de chaussures est l’activité la plus fréquente de la commune, devant le commerce de gros non spécialisé et la restauration rapide. Les services scientifiques, techniques et administratifs n’en comptent que 286, mais ils emploient 10 349 personnes, plus que tout autre secteur. Viennent ensuite la construction (355 établissements, 2 871 salariés) et les transports (126 établissements, 1 706 salariés). Les industries agro-alimentaires ajoutent 53 établissements et 450 salariés.",
+      "Aubervilliers totalise 3 250 employeurs privés et 33 137 salariés, selon l’Urssaf au 31 décembre 2025. Le commerce domine par le nombre d’établissements : 1 565, soit près de la moitié du total, pour 7 724 salariés. Les services scientifiques, techniques et administratifs n’en comptent que 286, mais ils emploient 10 349 personnes, plus que tout autre secteur. Viennent ensuite la construction (355 établissements, 2 871 salariés) et les transports (126 établissements, 1 706 salariés). Les industries agro-alimentaires ajoutent 53 établissements et 450 salariés.",
     ecosysteme:
-      "Le Campus Condorcet s’étend entre la porte de la Chapelle, à Paris, et Aubervilliers : c’est le repère d’enseignement supérieur et de recherche de la commune, tourné vers les sciences humaines et sociales. Cap Digital, pôle de la transition numérique et écologique, et la CCI Paris Île-de-France sont deux repères régionaux.",
-    zone: "Aubervilliers, limitrophe de Pantin, de La Courneuve et de Saint-Denis, partage avec La Courneuve la plaine des Vertus, jadis maraîchère, dont le chou d’Aubervilliers était l’un des fleurons. Elle est l’une des 130 communes de la Métropole du Grand Paris (7 142 540 habitants). Le long du canal Saint-Denis, la Street Art Avenue présente des œuvres d’art urbain ; le Fort d’Aubervilliers, bâti dans les fortifications de Paris, accueille des événements culturels. Chez vous, audit de 2 à 4 h le matin puis formation de 4 h l’après-midi, pour 15 participants maximum ; un échange gratuit en amont fixe les détails.",
+      "Le Campus Condorcet s’étend entre la porte de la Chapelle, à Paris, et Aubervilliers : c’est le repère d’enseignement supérieur et de recherche de la commune, tourné vers les sciences humaines et sociales. Deux repères régionaux complètent le tableau : Cap Digital, qui anime la transition numérique et écologique, et la CCI Paris Île-de-France.",
+    zone: "Aubervilliers, limitrophe de Pantin, de La Courneuve et de Saint-Denis, partage avec La Courneuve la plaine des Vertus, jadis maraîchère, dont le chou d’Aubervilliers était l’un des fleurons. Elle est l’une des 130 communes de la Métropole du Grand Paris (7 142 540 habitants). Le long du canal Saint-Denis, la Street Art Avenue présente des œuvres d’art urbain ; le Fort d’Aubervilliers, bâti dans les fortifications de Paris, accueille des événements culturels. La journée a lieu chez vous ; un échange gratuit en amont en fixe les détails.",
   },
   faqLocale: [
     {
@@ -228,7 +228,7 @@ export const FICHE_AUBERVILLIERS: FicheLocale = {
     },
     {
       q: "Une entreprise de La Courneuve ou de Pantin peut-elle réserver ?",
-      a: "Oui, toute structure de la Métropole du Grand Paris peut le faire, et la ville de La Courneuve ou celle de Pantin en font partie. Audit et formation se déroulent chez vous, la formation accueillant 15 personnes au plus. Adresse et date se fixent lors de l’entretien gratuit de 45 minutes, avant toute réservation.",
+      a: "Oui, toute structure de la Métropole du Grand Paris peut le faire, et la ville de La Courneuve ou celle de Pantin en font partie. Audit et formation se déroulent chez vous, la formation accueillant 15 personnes au plus. Adresse et date se fixent lors de l’entretien gratuit de 45 minutes, avant de réserver.",
     },
     {
       q: "Le Campus Condorcet est-il à Aubervilliers ?",

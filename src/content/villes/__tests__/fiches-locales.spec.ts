@@ -153,21 +153,15 @@ const HOTES_AUTORISES = new Set([
   "www.univ-littoral.fr",
   "www.valence-romans-tourisme.com",
   "www.vaucluse.cci.fr",
-  // Grenoble (fiche de la ville du siège, rédigée le 2026-12-03) : collectivité, université, pôle,
-  // technopole, centre de recherche, tourisme, patrimoine et presse municipale.
+  // Grenoble (fiche de la ville du siège, 2026-12-03) : collectivité, université, pôle, technopole,
+  // centre de recherche, tourisme, conseil départemental.
   "www.grenoblealpesmetropole.fr",
   "www.univ-grenoble-alpes.fr",
   "www.minalogic.com",
   "www.inovallee.com",
   "www.esrf.fr",
   "www.grenoble-tourisme.com",
-  "www.patrimoineaurhalpin.org",
-  "www.grenoblemag.com",
   "www.alpes-isere.com",
-  // Rueil-Malmaison et Saint-Marcellin (sites officiels de la commune et de l'État)
-  "www.villederueil.fr",
-  "www.bonjour-ratp.fr",
-  "media.anct.gouv.fr",
   // Sources du champ `identite` (repères d'identité locale), toutes institutionnelles :
   // communes et intercommunalités
   "archives.aubervilliers.fr",
@@ -284,8 +278,8 @@ function textesEcrits(f: FicheLocale): string[] {
 }
 
 describe("fiches locales : sources et dates", () => {
-  it("couvre soixante villes qui existent dans le catalogue", () => {
-    expect(FICHES).toHaveLength(60);
+  it("couvre cinquante-trois villes qui existent dans le catalogue", () => {
+    expect(FICHES).toHaveLength(53);
     const slugs = new Set(VILLES_CORE.map((v) => v.slug));
     for (const f of FICHES) expect(slugs.has(f.slug), f.slug).toBe(true);
   });

@@ -238,23 +238,23 @@ export const FICHE_BOULOGNE_BILLANCOURT: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Selon l’Urssaf, 98 922 salariés du privé travaillent ici au 31 décembre 2025, répartis dans 5 982 établissements, pour 119 019 habitants. Presque autant de salariés relèvent de l’information et de la communication (28 798, dans 730 établissements) que des services scientifiques, techniques et administratifs (29 116, dans 1 971). Le commerce compte 879 établissements, l’hébergement-restauration 501. La construction de matériel de transport ne totalise que 4 sites employeurs mais 2 369 salariés, héritage de l’ère Renault : ses usines occupaient l’île Seguin, devenue un quartier en reconversion où l’on bâtit désormais bureaux et commerces.",
+      "Voici ce que l’Urssaf chiffre au 31 décembre 2025 : 98 922 salariés du privé travaillent ici, dans 5 982 établissements, alors que la commune compte 119 019 habitants. L’information et la communication emploie 28 798 personnes dans 730 établissements, presque autant que les services scientifiques, techniques et administratifs (29 116 salariés pour 1 971 établissements). Le commerce suit avec 879 établissements. La fabrication de matériels de transport n’a que 4 sites employeurs, mais 2 369 salariés : très peu de sites, de très grande taille.",
     ecosysteme:
-      "La ville cultive plusieurs mémoires. Le musée consacré aux années trente partage son bâtiment de l’avenue André-Morizet avec le musée Paul-Landowski ; l’hôtel de ville dessiné par Tony Garnier est classé monument historique. Le quartier de l’île Seguin, ancien site industriel, rappelle à chaque dirigeant local que la ville a déjà changé de métier une fois.",
-    zone: "Boulogne-Billancourt fait partie de Grand Paris Seine Ouest, territoire de huit communes, Marnes-la-Coquette comprise, que la CCI Paris Île-de-France classe, parmi les grands bassins franciliens. Son agence de développement, Seine Ouest entreprise et emploi, aide les communes à attirer des sociétés du numérique, et un réseau d’entreprises engagées pour le climat s’y retrouve. Au-dessus, la Métropole du Grand Paris a voté en avril 2025, à l’unanimité, sa première stratégie sur l’intelligence artificielle. La Journée IA se déroule chez vous ; l’adresse comme la date s’arrêtent lors d’un premier entretien gratuit.",
+      "Aucun établissement de formation propre à la commune n’est présenté ; les repères publics retenus couvrent l’Île-de-France : Cap Digital, pôle européen de la transition numérique et écologique ; Systematic Paris-Region, pôle de compétitivité consacré aux Deep Tech ; la CCI Paris Île-de-France, qui accompagne la création et le développement des entreprises. Aucun lien commercial ne nous unit à eux, et nous ne nommons aucune société privée. Le but est seulement de situer l’environnement institutionnel francilien, sans prétendre que chaque entreprise de la ville le fréquente. Pour une entreprise boulonnaise, ces trois organismes illustrent la dimension régionale de l’innovation, de la recherche et de l’accompagnement ; ils ne remplacent pas un diagnostic de vos propres usages.",
+    zone: "La commune appartient à la Métropole du Grand Paris : 130 communes, 7 142 540 habitants. Issy-les-Moulineaux, Meudon, Sèvres, Saint-Cloud et Neuilly-sur-Seine relèvent du même cadre. Nous venons dans vos locaux, sans bureau à Boulogne-Billancourt : un audit de 2 à 4 h le matin, puis une formation de 4 h, 15 personnes au plus. Un Diagnostic IA gratuit de 45 minutes précède toute réservation et fixe l’adresse comme la date, avec les personnes concernées par la formation.",
   },
   faqLocale: [
     {
       q: "Combien de salariés du privé travaillent à Boulogne-Billancourt ?",
-      a: "L’Urssaf en recense 98 922 au 31 décembre 2025, dans 5 982 établissements, dont 28 798 dans l’information et la communication. Ce chiffre approche la population résidente, qui compte 119 019 personnes. Il situe la commune, sans décrire votre quotidien : la journée se bâtit sur vos propres tâches répétitives, relances, comptes rendus ou saisies, et non sur une statistique de ville.",
+      a: "L’Urssaf en recense 98 922 au 31 décembre 2025, dans 5 982 établissements, dont 28 798 dans l’information et la communication. C’est un volume du même ordre que la population résidente (119 019 habitants). Ces repères situent la commune ; la Journée IA, elle, part de vos tâches répétitives et non d’une statistique de ville.",
     },
     {
-      q: "Les communes voisines de la métropole sont-elles concernées ?",
-      a: "Oui. Une entreprise d’Issy-les-Moulineaux, de Meudon ou de Neuilly-sur-Seine, comme celle de n’importe quelle commune de la Métropole du Grand Paris, réserve de la même façon. Lors du premier entretien, gratuit, on dresse la liste des personnes qui suivront la formation et on convient du jour.",
+      q: "Les communes voisines de la métropole sont-elles couvertes ?",
+      a: "Oui : les 130 communes de la Métropole du Grand Paris, d’Issy-les-Moulineaux à Neuilly-sur-Seine. Faute de bureau à Boulogne-Billancourt, l’audit et la formation se déroulent chez vous. L’adresse et la date sont arrêtées durant le Diagnostic IA gratuit de 45 minutes, avant toute réservation de la journée complète. Nous précisons aussi qui, dans l’équipe, participera à la formation du jour.",
     },
     {
       q: "Les institutions citées sont-elles implantées à Boulogne-Billancourt ?",
-      a: "Pas nécessairement : Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France sont des repères franciliens, lus sur leurs sites officiels, avec lesquels nous n’avons aucun partenariat. Mieux vaut lire la commune par les chiffres de l’Urssaf donnés plus haut que par une liste d’adresses ; leurs sites officiels sont en bas de la fiche.",
+      a: "Pas forcément : ce sont des repères d’Île-de-France. Nous ne prétendons aucune implantation locale ni aucun partenariat. Pour lire le territoire, mieux vaut s’en tenir aux chiffres de l’Urssaf, décrits dans cette fiche, qu’à une liste d’adresses : c’est la lecture la plus fidèle de la commune.",
     },
   ],
 };
