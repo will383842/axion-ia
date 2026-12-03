@@ -205,14 +205,14 @@ export const FICHE_CRETEIL: FicheLocale = {
       nom: "Systematic Paris-Region",
       categorie: "pole",
       url: "https://www.systematic-paris-region.org/",
-      role: "pôle de compétitivité francilien tourné vers les Deep Tech, dont l'intelligence artificielle",
+      role: "pôle de compétitivité francilien tourné vers les Deep Tech, dont l’intelligence artificielle",
       consulteLe: "2026-12-03",
     },
     {
       nom: "CCI Paris Île-de-France",
       categorie: "cci",
       url: "https://www.cci-paris-idf.fr/",
-      role: "chambre de commerce et d'industrie qui conseille et forme les entreprises franciliennes",
+      role: "chambre de commerce et d’industrie qui conseille et forme les entreprises franciliennes",
       consulteLe: "2026-12-03",
     },
   ],
@@ -220,17 +220,17 @@ export const FICHE_CRETEIL: FicheLocale = {
     tissu:
       "À Créteil, l’Urssaf recensait fin 2025 2 073 établissements employeurs privés et 33 553 salariés. Le commerce est premier par les établissements (449), devant les services scientifiques, techniques et administratifs (389), mais ces derniers emploient davantage : 8 820 salariés contre 6 214. La part privée de l’administration, de l’enseignement et de la santé compte 4 713 salariés dans 208 établissements, l’hébergement et la restauration 3 072 salariés dans 208. Les transports regroupent 119 établissements et 2 207 salariés. Les activités immobilières tiennent peu de place en établissements (49) mais comptent 1 273 salariés, et les autres produits industriels 21 établissements pour 1 458 salariés : ce sont des employeurs rares et sensiblement plus grands que la moyenne communale.",
     ecosysteme:
-      "Pour l’enseignement supérieur et la recherche, aucun nom : les sites officiels consultés ne rattachent aucun établissement à la commune. Les repères sont ceux de la région : Cap Digital pour la transition numérique et écologique, Systematic Paris-Region pour les Deep Tech, et la CCI Paris Île-de-France pour le conseil et la formation des entreprises. Ils situent un environnement francilien ; ce ne sont pas des liens locaux que nous aurions noués.",
-    zone: "Alfortville, Maisons-Alfort, Saint-Maur-des-Fossés, Bonneuil-sur-Marne et Choisy-le-Roi sont, comme Créteil, parmi les 130 communes de la Métropole du Grand Paris (7 142 540 habitants). Une équipe de l’une d’elles suit le même chemin : un premier échange sans frais fixe le lieu, puis la journée comporte un audit le matin et une formation l’après-midi, limitée à 15 personnes.",
+      "Créteil accueille le siège et le campus Centre de l’Université Paris-Est Créteil (UPEC), avenue du Général-de-Gaulle, selon l’annuaire du ministère de l’Enseignement supérieur. Au-delà, trois noms régionaux : Cap Digital, pôle de compétitivité francilien du numérique et de l’écologie ; Systematic Paris-Region, réseau d’innovation qui mise sur les Deep Tech ; la CCI Paris Île-de-France, à qui les entreprises s’adressent pour un conseil ou une formation. Aucun de ces organismes n’est notre partenaire ; nous les nommons pour situer le paysage, pas pour revendiquer une proximité.",
+    zone: "Alfortville, Maisons-Alfort, Saint-Maur-des-Fossés, Bonneuil-sur-Marne et Choisy-le-Roi appartiennent, comme Créteil, à la Métropole du Grand Paris, forte de 130 communes et de 7 142 540 habitants. Une équipe de l’une d’elles suit le même chemin : un premier échange gratuit fixe le lieu, puis la journée enchaîne un audit le matin et, l’après-midi, une formation ouverte à 15 personnes au plus.",
   },
   faqLocale: [
     {
-      q: "Le commerce est-il le premier employeur privé à Créteil ?",
-      a: "Pas selon l’Urssaf (31 décembre 2025). Le commerce compte le plus d’établissements (449), mais ce sont les services scientifiques, techniques et administratifs qui emploient le plus : 8 820 salariés, contre 6 214 dans le commerce. Pour une boutique comme pour un bureau d’études, la Journée IA part des mêmes questions : quelles tâches reviennent chaque semaine, lesquelles prennent du temps sans demander de jugement ?",
+      q: "À Créteil, qui emploie le plus : le commerce ou les services aux entreprises ?",
+      a: "Les services, selon l’Urssaf (31 décembre 2025). Le commerce aligne le plus d’établissements (449), mais ce sont les services scientifiques, techniques et administratifs qui emploient le plus : 8 820 salariés, contre 6 214 dans le commerce. Pour une boutique comme pour un bureau d’études, la Journée IA part des mêmes questions : quelles tâches reviennent chaque semaine, lesquelles prennent du temps sans demander de jugement ?",
     },
     {
       q: "Que représentent les transports à Créteil ?",
-      a: "119 établissements et 2 207 salariés au 31 décembre 2025 selon l’Urssaf, soit des structures plus petites, en moyenne, que celles de l’administration, l’enseignement et la santé privés (4 713 salariés pour 208 établissements). Ces chiffres ne disent rien de vos outils : l’audit du matin les relève avec vous, du planning aux devis et aux e-mails clients.",
+      a: "L’Urssaf y compte 119 établissements et 2 207 salariés à la fin de 2025 : des structures plus petites, en moyenne, que celles de l’administration, l’enseignement et la santé privés (4 713 salariés pour 208 établissements). Ces chiffres ne disent rien de vos outils : l’audit du matin les relève avec vous, du planning aux devis et aux e-mails clients.",
     },
     {
       q: "Une entreprise d’Alfortville ou de Maisons-Alfort peut-elle réserver ?",
@@ -242,17 +242,18 @@ export const FICHE_CRETEIL: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "L’église Saint-Christophe, aux origines carolingiennes, garde un clocher-donjon et une crypte vers 1050, une construction gothique pour l’essentiel achevée au XIIIᵉ siècle, un orgue de 1842 et les reliques de saint Agoard et de saint Aglibert. Classée monument historique en 1928, elle ancre le vieux village dans une ville devenue très moderne.",
+          "L’église Saint-Christophe succède à une première église carolingienne : vers 1050, elle reçoit un clocher de trois étages, puis viennent la crypte et la nef voûtée. Son orgue date de 1842 et sa crypte abrite les reliques de saint Agoard et de saint Aglibert. Inscrite aux monuments historiques en 1928, elle ancre le vieux village dans une ville devenue très moderne.",
         sources: [
-          "https://www.ville-creteil.fr/PDF/PDF-cv/eglise.pdf",
+          "https://www.ville-creteil.fr/PDF/PDF-cv/patrimoine/eglise.pdf",
           "https://www.tourisme-valdemarne.com/communes/creteil/",
         ],
       },
       {
         texte:
-          "La ville nouvelle s’est organisée autour du lac de Créteil, plan d’eau artificiel de 42 hectares avec sa base de loisirs et ses bords de Marne, où l’on peut faire un tour avant la première réunion. Ouverte au public le 3 janvier 1975 sur les plans de Jean Faugeron, la Maison des arts et de la culture, André-Malraux depuis juin 1975, a fêté ses cinquante ans en 2025 : un établissement bien installé peut se renouveler sans bruit.",
+          "La ville nouvelle s’est organisée autour du lac de Créteil, plan d’eau artificiel d’une quarantaine d’hectares bordé par l’île de loisirs, où l’on peut faire un tour avant la première réunion. Conçue par l’architecte Jean Faugeron, la Maison des arts et de la culture accueille le public depuis le 3 janvier 1975 et a célébré ses cinquante ans par un jubilé de deux jours : un établissement bien installé peut se renouveler sans bruit.",
         sources: [
           "https://www.tourisme-valdemarne.com/communes/creteil/",
+          "https://www.ville-creteil.fr/PDF/PDF-cv/mac.pdf",
           "https://www.ville-creteil.fr/maison-des-arts-et-de-la-culture-avant-apres",
           "https://www.ville-creteil.fr/50-ans-de-la-mac-deux-jours-pour-jubiler-ensemble",
         ],
