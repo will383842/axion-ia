@@ -142,7 +142,7 @@ export function RetraitDuReseau({
               </label>
               <label className="flex items-center gap-[var(--space-admin-2)]">
                 <input type="checkbox" name="compris" value="oui" required />
-                Je comprends que l'effacement ne peut pas être annulé.
+                Je comprends que l&apos;effacement ne peut pas être annulé.
               </label>
               <div>
                 <button type="submit" className="admin-button">
