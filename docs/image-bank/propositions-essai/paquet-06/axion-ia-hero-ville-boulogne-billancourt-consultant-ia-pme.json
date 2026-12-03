@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-boulogne-billancourt-consultant-ia-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "boulogne-billancourt",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Organisme de formation : alléger les dossiers",
+    "alt": "Seine, immeubles courbes et sphère vitrée à Boulogne-Billancourt, avec panneaux de services et écrans",
+    "caption": "Pour montrer à l'équipe administrative qu'on peut reparler des conventions et des feuilles de présence.",
+    "description": "Après chaque session, les attestations et les émargements s'empilent sur le bureau de votre assistante ? La bannière associe la Seine, un bateau, des immeubles aux façades arrondies, une tour et une grande sphère à facettes. En bas, un ordinateur portable et un téléphone affichent des tableaux. Prenons l'exemple d'un organisme de formation. Convocations, conventions et relances de signature se répètent à chaque groupe. Axion-IA peut former vos coordinateurs à préparer ces documents avec l'IA, sur vos propres modèles. Ils gardent la relecture et la signature. Parlez-nous de vos sessions à venir par message. Pour une première découverte collective, regardez la Journée IA.",
+    "aiSummary": "Les formations d'Axion-IA montrent à un organisme comment préparer convocations et conventions avec l'IA. La relecture reste humaine.",
+    "metaTitle": "Paperasse de formation à Boulogne",
+    "metaDescription": "Sphère vitrée, tour et Seine : Boulogne-Billancourt sert de décor pour parler des convocations et attestations d'un organisme de formation débordé.",
+    "ogTitle": "Après la session, la pile de papiers",
+    "ogDescription": "Immeubles arrondis et sphère à facettes, avec en tête les corvées administratives des formateurs.",
+    "embedTitle": "La sphère et la Seine à Boulogne",
+    "keywordsPrimary": "organisme de formation et paperasse",
+    "keywordsSecondary": [
+      "conventions de formation",
+      "attestations à préparer",
+      "Boulogne-Billancourt"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/ile-de-france/boulogne-billancourt"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il envoyer nos modèles de convention à l'avance ?",
+        "reponse": "C'est utile pour s'exercer sur du concret. Retirez les noms des stagiaires avant de nous les transmettre."
+      },
+      {
+        "question": "Nos coordinateurs ont des niveaux très différents, est-ce gênant ?",
+        "reponse": "Non. Chacun avance sur une tâche de son poste, simple au départ, puis plus complète."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "pièces de session accumulées chez l'assistante",
+      "secteur": "formation professionnelle",
+      "processus": [
+        "paperasse-facturation"
+      ],
+      "offre": "formations"
+    }
+  }
+}

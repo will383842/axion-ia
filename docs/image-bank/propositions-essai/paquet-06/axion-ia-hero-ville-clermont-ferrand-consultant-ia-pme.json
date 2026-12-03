@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-clermont-ferrand-consultant-ia-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "clermont-ferrand",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Transport à Clermont-Ferrand : caler les tournées",
+    "alt": "Toits de Clermont-Ferrand, cathédrale sombre à deux flèches et puy à antenne au-dessus des panneaux",
+    "caption": "Pour que l'exploitation et les conducteurs discutent ensemble des changements de dernière heure.",
+    "description": "Un chauffeur appelle malade à l'aube et toute la feuille de route est à refaire ? Une cathédrale de pierre noire et un volcan surmonté d'une antenne encadrent les toits de la ville. Le médaillon ajoute une statue sur son socle et une halle arrondie, dessinées au trait. Prenons l'exemple d'une société de transport régional. L'exploitant jongle avec les disponibilités, les créneaux de livraison et les véhicules immobilisés. Axion-IA peut installer sur mesure une aide qui propose des répartitions à partir de vos contraintes. L'exploitant choisit et corrige. Écrivez-nous ce qui complique vos matins. Envie d'un tour d'horizon avant ? La Journée IA est faite pour cela.",
+    "aiSummary": "L'IA peut suggérer une nouvelle répartition quand une tournée est bousculée. Axion-IA l'installe sur mesure ; l'exploitant décide.",
+    "metaTitle": "Tournées de transport à Clermont-Ferrand",
+    "metaDescription": "Cathédrale sombre, volcan et toits serrés. Clermont-Ferrand sert de toile de fond pour parler des tournées à refaire quand un conducteur manque à l'appel.",
+    "ogTitle": "Feuille de route à refaire à l'aube",
+    "ogDescription": "Pierre noire et volcan auvergnat, pour évoquer le casse-tête de l'exploitation.",
+    "embedTitle": "La cathédrale et le volcan",
+    "keywordsPrimary": "planning transport Clermont-Ferrand",
+    "keywordsSecondary": [
+      "exploitation et tournées",
+      "absence d'un conducteur",
+      "IA sur mesure transporteur"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/auvergne-rhone-alpes/clermont-ferrand"
+    ],
+    "faq": [
+      {
+        "question": "Les règles de temps de conduite sont-elles prises en compte ?",
+        "reponse": "Elles doivent figurer parmi vos contraintes dès le départ. Leur respect reste contrôlé par votre exploitant."
+      },
+      {
+        "question": "Peut-on tester sur une partie de la flotte seulement ?",
+        "reponse": "Oui, c'est souvent plus simple. On part d'un dépôt ou d'un type de tournée, puis vous jugez."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "feuilles de route à reconstruire en urgence",
+      "secteur": "transport routier",
+      "processus": [
+        "planning"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

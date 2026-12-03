@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-argenteuil-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "argenteuil",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Menuisiers d'Argenteuil : vos devis sans veillée",
+    "alt": "Affiche « Argenteuil » avec fleuve au soleil couchant, pont à arches, tours vitrées et pictogrammes orange",
+    "caption": "De quoi lancer la discussion à l'atelier sur les chiffrages qui restent en attente.",
+    "description": "Vos cotes sont prises, mais le chiffrage de l'escalier attend encore sur un coin d'établi ? Cette affiche montre un large fleuve au couchant, un pont à arches et de hautes tours vitrées. Autour du médaillon figurent une horloge, des barres avec un signe euro, un cerveau et une cible. Prenons l'exemple d'une menuiserie. Entre la pose et la fabrication, rédiger chaque proposition puis rappeler le particulier passe souvent au soir. La Journée IA se déroule dans vos locaux. On observe votre manière de chiffrer, puis l'équipe s'exerce sur ses propres demandes. Un mot par notre formulaire suffit pour en parler.",
+    "aiSummary": "Pour un menuisier d'Argenteuil, Axion-IA propose la Journée IA, afin de passer moins de soirées sur les devis. L'équipe s'entraîne sur ses demandes réelles.",
+    "metaTitle": "Devis de menuiserie à Argenteuil avec l'IA",
+    "metaDescription": "Fleuve au couchant, pont et tours vitrées pour Argenteuil. Une affiche pour parler des devis de menuiserie qui attendent le soir. Écrivez à Axion-IA.",
+    "ogTitle": "À l'atelier, qui chiffre après la pose ?",
+    "ogDescription": "Une vue de fleuve et quatre pictogrammes orange pour aborder le temps passé à chiffrer.",
+    "embedTitle": "Argenteuil au bord de l'eau",
+    "keywordsPrimary": "devis menuiserie Argenteuil",
+    "keywordsSecondary": [
+      "menuisier et relances",
+      "IA pour artisan du bois",
+      "Journée IA à l'atelier"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/ile-de-france/argenteuil"
+    ],
+    "faq": [
+      {
+        "question": "Un menuisier doit-il maîtriser l'informatique avant de venir à la Journée IA ?",
+        "reponse": "Non. Venez avec quelques demandes de travaux récentes et votre façon habituelle de les chiffrer. Rien de technique n'est à préparer."
+      },
+      {
+        "question": "Les prix de mes ouvrages restent-ils décidés par moi ?",
+        "reponse": "Oui. L'outil aide à rédiger et à relancer. Vous fixez les montants et relisez chaque proposition avant envoi."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "chiffrages d'ouvrages repoussés après la pose",
+      "secteur": "menuiserie",
+      "processus": [
+        "devis-relances"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-dijon-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "dijon",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Atelier de moutarde à Dijon : se faire connaître",
+    "alt": "Cercle à quatre volets sur une place de Dijon, fontaine, flèche d'église et maisons à colombages éclairées",
+    "caption": "Pour lancer à table une conversation sur la façon de raconter vos recettes.",
+    "description": "Votre nouvelle recette est prête, mais personne n'a trouvé la soirée pour la présenter en ligne ? Sur des pavés luisants, une fontaine fait face à des maisons à pans de bois et à une flèche d'église. Le cercle montre une horloge, une cible, des cases cochées et un petit robot près d'un engrenage. Prenons l'exemple d'un fabricant de moutarde artisanale. Étiquettes, fiches pour les épiceries et publications se rédigent quand l'atelier ferme. En coaching individuel, la personne chargée de la marque apprend à préparer ces textes avec l'IA, dans son ton. Parlez-nous de votre maison par le formulaire. À plusieurs autour de la marque, la Journée IA reste une autre voie.",
+    "aiSummary": "Le coaching individuel d'Axion-IA aide un artisan de la moutarde à préparer ses textes de présentation. Il conserve son ton et valide.",
+    "metaTitle": "Communication d'artisan à Dijon",
+    "metaDescription": "Fontaine, colombages et pavés brillants sous une flèche d'église. À Dijon, une image pour aider un moutardier à présenter ses recettes sans veiller.",
+    "ogTitle": "La recette est là, pas le texte",
+    "ogDescription": "Pavés dorés et façades anciennes dijonnaises pour un sujet de mise en mots.",
+    "embedTitle": "La place dijonnaise au soir",
+    "keywordsPrimary": "communication artisan Dijon IA",
+    "keywordsSecondary": [
+      "moutarde artisanale",
+      "fiches pour épiceries",
+      "textes de produits"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/bourgogne-franche-comte/dijon"
+    ],
+    "faq": [
+      {
+        "question": "Mes textes vont-ils ressembler à ceux de tout le monde ?",
+        "reponse": "Le travail porte justement sur votre voix : mots favoris, histoire de la maison, exemples que vous aimez."
+      },
+      {
+        "question": "Les mentions obligatoires d'étiquette peuvent-elles être confiées à l'outil ?",
+        "reponse": "Ne vous y fiez pas seul. Faites-les contrôler selon la réglementation avant toute impression."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "nouvelles recettes jamais présentées faute de soirée",
+      "secteur": "agroalimentaire artisanal",
+      "processus": [
+        "communication"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

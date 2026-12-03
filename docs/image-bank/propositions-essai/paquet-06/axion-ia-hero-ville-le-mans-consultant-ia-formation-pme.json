@@ -1,0 +1,62 @@
+{
+  "slug": "axion-ia-hero-ville-le-mans-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "le-mans",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Matériel agricole au Mans : relancer sans gêne",
+    "alt": "Découpe de carte « Le Mans » avec cathédrale, vieille ville, voitures de course et tribune près du circuit",
+    "caption": "Une image locale pour aborder sereinement, au bureau, les factures saisonnières qui traînent.",
+    "description": "La moisson est finie, la réparation aussi, et la facture de l'exploitant dort toujours ? La carte découpée montre la cathédrale au-dessus des vieilles maisons, puis une piste où roulent des bolides devant les gradins. Le médaillon trace le circuit, une tour et une tribune. Prenons l'exemple d'un concessionnaire de matériel agricole. Relancer un agriculteur qu'on connaît depuis des années demande du tact, et du temps. Un audit regarde d'abord comment vous facturez et suivez les échéances. Il précise ensuite où l'IA peut préparer des rappels courtois, que vous relisez. Écrivez-nous pour démarrer. Votre concession peut sinon ouvrir le sujet avec la Journée IA.",
+    "aiSummary": "Un concessionnaire agricole peut faire auditer son suivi des échéances. Axion-IA indique ensuite où l'IA aide à préparer des rappels.",
+    "metaTitle": "Rappels de factures agricoles au Mans",
+    "metaDescription": "Cathédrale, bolides et tribune réunis sur une carte du Mans. Un visuel pour un concessionnaire agricole soucieux de relancer ses factures avec tact.",
+    "ogTitle": "Facture en sommeil après la moisson",
+    "ogDescription": "Vieille ville et circuit mancel, autour d'un sujet délicat de trésorerie.",
+    "embedTitle": "La carte du Mans et son circuit",
+    "keywordsPrimary": "impayés concession agricole Le Mans",
+    "keywordsSecondary": [
+      "rappels aux exploitants",
+      "réparation de tracteurs",
+      "audit de facturation"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/pays-de-la-loire/le-mans"
+    ],
+    "faq": [
+      {
+        "question": "Un rappel préparé par l'IA risque-t-il de froisser un habitué ?",
+        "reponse": "Vous le relisez et l'adaptez. Pour certains, un appel de vive voix restera préférable à tout message."
+      },
+      {
+        "question": "L'audit porte-t-il aussi sur l'atelier de réparation ?",
+        "reponse": "Il peut s'en tenir à la facturation ou inclure l'atelier, selon ce que vous souhaitez éclaircir."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "factures de saison difficiles à réclamer",
+      "secteur": "matériel agricole",
+      "processus": [
+        "impayes"
+      ],
+      "offre": "audit"
+    }
+  }
+}

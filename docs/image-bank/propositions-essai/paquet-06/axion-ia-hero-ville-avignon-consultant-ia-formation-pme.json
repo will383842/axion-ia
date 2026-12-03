@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-avignon-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "avignon",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Tourisme à Avignon : répondre aux visiteurs",
+    "alt": "Pont en pierre sur le Rhône, palais à tours crénelées et panneaux de services sous le nom « Avignon »",
+    "caption": "Une image familière pour préparer, entre guides et accueil, les réponses aux questions des voyageurs.",
+    "description": "En pleine saison, les messages de voyageurs arrivent en plusieurs langues pendant que vous guidez un groupe ? La photographie réunit le vieux pont aux arches interrompues, le fleuve et un palais fortifié bordé d'arbres. Dessous, un dessin de ces monuments surplombe des panneaux consacrés aux services proposés. Prenons l'exemple d'une petite agence de visites guidées. Horaires, point de rendez-vous, météo : les mêmes demandes reviennent sans cesse. Les formations d'Axion-IA apprennent à votre équipe à préparer des réponses avec l'IA. Chacun relit avant d'envoyer. Dites-nous quand votre basse saison laisse un peu de temps. La Journée IA constitue aussi un bon premier pas.",
+    "aiSummary": "Une formation d'Axion-IA aide une agence de visites à préparer ses réponses aux voyageurs. Une personne relit chaque message avant l'envoi.",
+    "metaTitle": "Visiteurs à Avignon : des réponses prêtes",
+    "metaDescription": "Vieux pont sur le Rhône et palais fortifié. Cette vue d'Avignon ouvre la réflexion d'une agence de visites sur les messages répétés des voyageurs.",
+    "ogTitle": "Les voyageurs écrivent, vous êtes dehors",
+    "ogDescription": "Arches de pierre et tours crénelées pour évoquer l'accueil quand la saison bat son plein.",
+    "embedTitle": "Le pont et le palais d'Avignon",
+    "keywordsPrimary": "formation IA tourisme Avignon",
+    "keywordsSecondary": [
+      "messages de voyageurs",
+      "agence de visites guidées",
+      "accueil en saison"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "La formation convient-elle à des guides qui sont rarement au bureau ?",
+        "reponse": "Oui. On s'exerce sur les messages qu'ils reçoivent vraiment, avec des gestes simples, utilisables aussi depuis un téléphone."
+      },
+      {
+        "question": "Les réponses en langue étrangère sont-elles fiables sans relecture ?",
+        "reponse": "Mieux vaut les faire relire. Une personne contrôle surtout les horaires, les lieux et le ton."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "messages de voyageurs pendant les visites",
+      "secteur": "tourisme",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "formations"
+    }
+  }
+}

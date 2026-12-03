@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-creteil-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "creteil",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Aide à domicile à Créteil : organiser la semaine",
+    "alt": "Lac avec jet d'eau et bureaux à Créteil, panneaux de services autour d'un dessin d'immeubles et d'arbres",
+    "caption": "Un fond de réunion pour revoir comment les passages chez les bénéficiaires sont répartis.",
+    "description": "Une intervenante est absente et vous appelez les familles une par une pour décaler les visites ? Un jet d'eau jaillit d'un lac bordé d'immeubles vitrés et d'allées plantées. Sous la photo, un hexagone esquisse des bâtiments et un escalier, entre les panneaux de formation et d'audit. Prenons l'exemple d'un service d'aide à domicile. Remplacements, trajets et préférences des personnes aidées tiennent souvent dans la tête de la coordinatrice. La Journée IA se vit dans vos bureaux. On regarde son quotidien, puis l'équipe essaie des outils sur des cas rendus anonymes. Racontez-nous vos semaines par message.",
+    "aiSummary": "La Journée IA aide un service à domicile à examiner ses remplacements et ses messages aux familles. La coordinatrice garde les décisions.",
+    "metaTitle": "Remplacements à domicile, Créteil",
+    "metaDescription": "Jet d'eau sur le lac et immeubles vitrés. Un visuel de Créteil pour un service d'aide à domicile qui cherche à vivre ses remplacements plus sereinement.",
+    "ogTitle": "Une absence, dix appels à passer",
+    "ogDescription": "Le lac cristolien et ses allées, en arrière-plan d'un souci de coordination.",
+    "embedTitle": "Le lac et le jet d'eau de Créteil",
+    "keywordsPrimary": "aide à domicile planning Créteil",
+    "keywordsSecondary": [
+      "remplacement d'intervenante",
+      "services à la personne",
+      "coordination des visites"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Les informations sur les personnes aidées sont-elles utilisées pendant la journée ?",
+        "reponse": "Pas avec leurs noms. Les exercices se font sur des situations rendues anonymes."
+      },
+      {
+        "question": "La coordinatrice peut-elle participer sans quitter le téléphone ?",
+        "reponse": "Prévoyez un relais pour les urgences. Elle profitera mieux de la journée en étant disponible."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "visites à déplacer quand une salariée manque",
+      "secteur": "services à la personne",
+      "processus": [
+        "planning",
+        "relation-client"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

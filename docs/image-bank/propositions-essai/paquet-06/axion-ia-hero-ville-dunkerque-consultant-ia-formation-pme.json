@@ -1,0 +1,61 @@
+{
+  "slug": "axion-ia-hero-ville-dunkerque-consultant-ia-formation-pme",
+  "lot": "paquet-06",
+  "module": "ville",
+  "villeSlug": "dunkerque",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Logistique à Dunkerque : suivre les impayés",
+    "alt": "Cercle de rubriques sur le port de Dunkerque, beffroi à horloge, navire amarré, grue et phare dessiné",
+    "caption": "À montrer en comptabilité pour parler des factures dont l'échéance a filé.",
+    "description": "Des prestations de fret sont livrées depuis longtemps et le règlement n'arrive toujours pas ? Le beffroi domine le quai, tandis qu'un navire et une grue occupent la droite du bassin. Au milieu du cercle, un phare rayé et un voilier sont dessinés devant des façades. Prenons l'exemple d'un prestataire de logistique portuaire. Retrouver le bon justificatif avant de relancer prend du temps à la comptable. Axion-IA peut mettre en place sur mesure une aide qui rapproche échéances et preuves de livraison. La personne décide du ton et du moment. Exposez-nous votre circuit de facturation par message. Premier contact avec ces outils ? Voyez aussi la Journée IA.",
+    "aiSummary": "Pour un logisticien, une aide sur mesure peut préparer les relances avec leurs justificatifs. La comptable choisit quand les envoyer.",
+    "metaTitle": "Factures en retard à Dunkerque",
+    "metaDescription": "Beffroi à horloge, navire à quai et grue. Le port de Dunkerque en image pour évoquer les relances de factures dans la logistique, preuves à l'appui.",
+    "ogTitle": "Marchandise partie, paiement attendu",
+    "ogDescription": "Quai, beffroi et phare dessiné : un décor maritime pour la trésorerie.",
+    "embedTitle": "Beffroi et navire de Dunkerque",
+    "keywordsPrimary": "relance impayés logistique Dunkerque",
+    "keywordsSecondary": [
+      "preuves de livraison",
+      "comptabilité transport",
+      "échéances dépassées"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Les relances partent-elles automatiquement chez le débiteur ?",
+        "reponse": "Rien ne vous y oblige. L'outil peut seulement préparer le message et laisser la comptable appuyer sur envoyer."
+      },
+      {
+        "question": "Que faire des litiges sur une livraison ?",
+        "reponse": "Ils sont mis de côté et traités par une personne, car une relance ordinaire serait alors maladroite."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "règlements en retard sans justificatif sous la main",
+      "secteur": "logistique portuaire",
+      "processus": [
+        "impayes"
+      ],
+      "offre": "implementation"
+    }
+  }
+}
