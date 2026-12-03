@@ -115,11 +115,24 @@ export function textesEcrits(f: FicheLocale): string[] {
   ];
 }
 
+/** Paragraphes du champ optionnel `identite` (repères d'identité locale), s'il existe. */
+export function textesIdentite(f: FicheLocale): string[] {
+  return (f.identite?.paragraphes ?? []).map((p) => p.texte);
+}
+
 const TAILLE_SUITE = 6;
 
-/** Mots du texte, noms de villes et d'intercommunalités masqués, nombres remplacés. */
-function motsMasques(f: FicheLocale, toutes: ReadonlyArray<FicheLocale>): string[] {
-  let t = textesEcrits(f).join(" ").toLowerCase();
+/**
+ * Mots du texte, noms de villes et d'intercommunalités masqués, nombres remplacés.
+ * `avecIdentite` ajoute les paragraphes d'identité : ils comptent dans la comparaison
+ * anti-doublon, mais jamais dans les mots « propres » de la fiche (aucun assouplissement).
+ */
+function motsMasques(
+  f: FicheLocale,
+  toutes: ReadonlyArray<FicheLocale>,
+  avecIdentite = true,
+): string[] {
+  let t = [...textesEcrits(f), ...(avecIdentite ? textesIdentite(f) : [])].join(" ").toLowerCase();
   for (const g of [f, ...toutes])
     for (const nom of [g.nomVille, g.epci.nom]) t = t.split(nom.toLowerCase()).join("x");
   t = t.replace(/[  ]/g, " ").replace(/\d+/g, "n");
@@ -153,7 +166,7 @@ export function partSuitesCommunes(
  * `x`, nombre `n`) ne comptent pas : ils ne portent pas de texte propre.
  */
 export function motsPropres(f: FicheLocale, autres: ReadonlyArray<FicheLocale>): number {
-  const mots = motsMasques(f, autres);
+  const mots = motsMasques(f, autres, false);
   const ailleurs = new Set<string>();
   for (const g of autres) for (const s of suitesDe(motsMasques(g, [f, ...autres]))) ailleurs.add(s);
   const partages = new Array<boolean>(mots.length).fill(false);

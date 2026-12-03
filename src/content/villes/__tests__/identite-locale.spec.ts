@@ -10,7 +10,9 @@ import { villePasseLaPorte } from "@/content/villes/qualite-indexation";
 import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 
 const AVEC = Object.values({ ...FICHES_LOCALES, ...FICHES_EN_ATTENTE }).filter((f) => f.identite);
-const FICHES_NOUVELLES = Object.values(FICHES_EN_ATTENTE).length + 9;
+/** Fiches enregistrées portant des repères : elles sont indexées et passent la porte. */
+const ENREGISTREES_AVEC = Object.values(FICHES_LOCALES).filter((f) => f.identite);
+const FICHES_NOUVELLES = Object.values(FICHES_EN_ATTENTE).length + ENREGISTREES_AVEC.length;
 
 const INTERDITS: ReadonlyArray<RegExp> = [
   /grenoble/i,
@@ -72,17 +74,8 @@ describe("fiches en attente : elles ne sont pas indexées", () => {
   });
 
   it("chaque fiche enregistrée parmi les vingt nouvelles passe la porte de qualité", () => {
-    for (const slug of [
-      "asnieres-sur-seine",
-      "aubervilliers",
-      "aulnay-sous-bois",
-      "avignon",
-      "colombes",
-      "courbevoie",
-      "dunkerque",
-      "romans-sur-isere",
-      "tourcoing",
-    ]) {
+    expect(ENREGISTREES_AVEC.length).toBeGreaterThan(0);
+    for (const { slug } of ENREGISTREES_AVEC) {
       expect(villePasseLaPorte(slug), slug).toBe(true);
       expect(VILLES_INDEXEES.has(slug), slug).toBe(true);
     }
