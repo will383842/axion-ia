@@ -17,11 +17,11 @@ import {
 import { tousLesBlocsStatiques } from "@/server/content-gen/dedup/sources-blocs-statiques";
 
 /**
- * Mesuré le 2026-12-03 sur main (41 fiches de villes) : aucun texte au-delà de 3 pages ;
- * 4 blocs de questions reprises sur 2 pages (Dijon/Montpellier, Besançon/Nancy). Corriger
- * ces questions fait BAISSER le plafond ; il ne remonte jamais.
+ * Mesuré le 2026-12-03 sur main (41 fiches de villes) : 4 blocs de questions étaient repris sur
+ * 2 pages (Dijon/Montpellier, Besançon/Nancy) ; ils ont été reformulés, le plafond est donc
+ * revenu à 0. Il ne remonte jamais : corriger le texte en double, pas la constante.
  */
-const CLIQUET = { tauxQuestions: 0, tauxParagraphes: 0, pagesRepeteesQuestions: 4 } as const;
+const CLIQUET = { tauxQuestions: 0, tauxParagraphes: 0, pagesRepeteesQuestions: 0 } as const;
 
 const exemples = (r: ReturnType<typeof analyserDoublons>): string =>
   r.groupes
