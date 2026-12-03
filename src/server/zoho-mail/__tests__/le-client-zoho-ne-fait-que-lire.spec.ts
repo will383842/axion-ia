@@ -248,6 +248,37 @@ describe("🔴 le dossier « Envoyés » (2026-12) : lecture seule, mêmes port�
     expect(r.messages[1999]!.messageId).toBe("m2000");
   });
 
+  it("🔴 Envoyés : plus de 10 000 messages dans la fenêtre — les plus anciens sont rendus, aucun perdu", async () => {
+    const total = 12_000;
+    const fetchDouble = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes("/oauth/")) return reponse({ access_token: "j", expires_in: 3600 });
+      if (u.endsWith("/folders")) return reponse({ data: [{ folderId: "8", folderType: "Sent" }] });
+      const p = new URL(u).searchParams;
+      const debut = Number(p.get("start")) - 1;
+      const n = Math.max(0, Math.min(Number(p.get("limit")), total - debut));
+      const lignes = Array.from({ length: n }, (_, i) => {
+        const age = debut + i;
+        return `{"messageId":"m${total - age}","folderId":"8","fromAddress":"x","toAddress":"a@b.fr","subject":"s","summary":"","sentDateInGMT":"${(total - age) * 1000}"}`;
+      });
+      return reponse(`{"data":[${lignes.join(",")}]}`);
+    });
+    const client = creerClientZohoMail(
+      { ...CONFIG, accountId: "42" },
+      fetchDouble as unknown as typeof fetch,
+    );
+    const r = await client.listerMessagesEnvoyes(new Date(0));
+    expect(r.complet).toBe(false);
+    expect(r.messages).toHaveLength(2000);
+    // Le plus ancien message de la fenêtre (rang 12 000) est bien rendu en premier.
+    expect(r.messages[0]!.messageId).toBe("m1");
+    expect(r.messages[1999]!.messageId).toBe("m2000");
+    // Les 60 pages pleines de 200 et la page vide qui clôt la lecture : tout est lu.
+    expect(
+      fetchDouble.mock.calls.filter(([u]) => String(u).includes("/messages/view")),
+    ).toHaveLength(61);
+  });
+
   it("`listerMessagesRecus` lit toujours la boîte de réception (non-régression)", async () => {
     const lus: string[] = [];
     const fetchDouble = vi.fn(async (url: string | URL) => {

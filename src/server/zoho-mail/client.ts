@@ -120,12 +120,19 @@ type Fetch = typeof fetch;
 const TAILLE_PAGE = 200; // maximum accepté par l'API
 const PAGES_MAX = 10;
 /**
- * Dossier « Envoyés » : la lecture de la liste (légère : en-têtes de liste seulement) remonte plus
- * loin que la réception, puis le résultat est RANGÉ du plus ancien au plus récent et coupé aux
- * `MESSAGES_MAX_ENVOYES` plus anciens. Le passage avance alors son curseur jusqu'au plus récent
- * message rendu, et le passage suivant repart de là : aucun message n'est perdu.
+ * Dossier « Envoyés » : la liste (légère : en-têtes de liste seulement) est lue PAGE APRÈS PAGE,
+ * du plus récent au plus ancien, JUSQU'À ÉPUISEMENT de la fenêtre (arrêt à `depuis` ou à la
+ * dernière page). Le résultat est ensuite RANGÉ du plus ancien au plus récent et coupé aux
+ * `MESSAGES_MAX_ENVOYES` plus anciens ; le passage avance alors son curseur jusqu'au plus récent
+ * message rendu, et le passage suivant repart de là. Comme la fenêtre est lue en entier AVANT la
+ * coupe, ce sont bien les plus anciens qui sont rendus : aucun message n'est perdu, quelle que soit
+ * la densité de la fenêtre.
+ *
+ * `PAGES_MAX_ENVOYES` n'est qu'un garde-fou (100 000 messages) : l'atteindre LÈVE une erreur — le
+ * passage échoue, son curseur n'avance pas — au lieu de rendre une fenêtre amputée de ses plus
+ * anciens messages, que le curseur sauterait en silence.
  */
-const PAGES_MAX_ENVOYES = 50;
+const PAGES_MAX_ENVOYES = 500;
 export const MESSAGES_MAX_ENVOYES = 2000;
 const DELAI_MS = 15_000;
 
@@ -286,6 +293,12 @@ export function creerClientZohoMail(
         });
       }
       if (lignes.length < TAILLE_PAGE) return fin(true);
+    }
+    if (type === "sent") {
+      throw new ErreurZohoMail(
+        "dossier des envoyés : fenêtre trop dense pour être lue en entier",
+        null,
+      );
     }
     return fin(false);
   }

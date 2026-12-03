@@ -1,0 +1,29 @@
+-- ROLLBACK de 20261204100000_cible_effacement_zoho_envoyes — à lire AVANT d'agir.
+--
+-- PostgreSQL NE SAIT PAS retirer une valeur d'une énumération (`ALTER TYPE … DROP VALUE` n'existe
+-- pas). La valeur `emails_zoho_envoyes` de `cible_effacement` RESTE donc en base : elle est inerte
+-- (aucune colonne, aucune table ne l'impose) et la laisser est sans danger. Aucune commande n'est
+-- exécutée par ce fichier : tout ce qui suit est une procédure de dernier recours.
+--
+-- 1. Avant tout, éteindre l'écrivain : le code qui journalise cette cible (`rgpd-erase.ts`) doit être
+--    retiré du worker ET de l'app (fenêtre app/worker, cf. AGENTS.md). Ne JAMAIS supprimer de lignes
+--    de `effacements_journal` : le journal d'effacement ne se réécrit pas (rien n'est purgé).
+--
+-- 2. Si retirer la valeur est VRAIMENT nécessaire, il faut recréer le type, sur décision du
+--    fondateur, après sauvegarde, dans une transaction, une fois qu'AUCUNE ligne ne porte la valeur :
+--      SELECT count(*) FROM "effacements_journal" WHERE "table_cible" = 'emails_zoho_envoyes';
+--    Si le compte n'est pas 0, NE PAS continuer : ces lignes sont la trace d'un effacement RGPD.
+--
+--      BEGIN;
+--      ALTER TYPE "cible_effacement" RENAME TO "cible_effacement_ancien";
+--      CREATE TYPE "cible_effacement" AS ENUM (
+--        -- recopier ICI toutes les valeurs SAUF 'emails_zoho_envoyes' (lire `enum CibleEffacement`
+--        -- dans prisma/schema.prisma, sans la valeur retirée)
+--      );
+--      ALTER TABLE "effacements_journal"
+--        ALTER COLUMN "table_cible" TYPE "cible_effacement"
+--        USING "table_cible"::text::"cible_effacement";
+--      DROP TYPE "cible_effacement_ancien";
+--      COMMIT;
+--
+-- 3. Puis : prisma migrate resolve --rolled-back 20261204100000_cible_effacement_zoho_envoyes

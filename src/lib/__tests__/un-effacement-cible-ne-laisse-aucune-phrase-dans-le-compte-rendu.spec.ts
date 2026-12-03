@@ -373,7 +373,7 @@ describe("un effacement ciblé ne laisse aucune phrase dans le compte rendu", ()
 describe("🔴 les envois Zoho écrits à la main (neutralisation, jamais suppression)", () => {
   type Appel = { table: string; op: string; args: unknown };
   const zoho = (): Appel[] =>
-    etat.appels.filter((a) => a.table === "emailZohoEnvoye" && a.op === "updateMany");
+    etat.appels.filter((a) => a.table === "emailZohoEnvoye" && a.op === "findMany");
   const hashes = (a: Appel): string[] =>
     (a.args as { where: { destinataireHash: { in: string[] } } }).where.destinataireHash.in;
 
@@ -387,13 +387,13 @@ describe("🔴 les envois Zoho écrits à la main (neutralisation, jamais suppre
       .filter(
         ({ a }) =>
           a.table === "emailZohoEnvoye" &&
-          a.op === "updateMany" &&
+          a.op === "findMany" &&
           hashes(a).includes("h:alice@exemple.fr") &&
           hashes(a).includes("h:alice.perso@exemple.fr"),
       );
     expect(complets.length).toBeGreaterThan(0);
     expect(complets[0]!.i).toBeLessThan(iRetrait);
-    // Jamais de suppression sur cette table.
+    // Jamais de suppression sur cette table (la lecture par empreinte précède l'écriture par identifiant).
     expect(etat.appels.some((a) => a.table === "emailZohoEnvoye" && a.op === "deleteMany")).toBe(
       false,
     );
@@ -405,7 +405,7 @@ describe("🔴 les envois Zoho écrits à la main (neutralisation, jamais suppre
       (a) => a.table === "clientContactAdresse" && a.op === "deleteMany",
     );
     const apres = etat.appels.findLastIndex(
-      (a) => a.table === "emailZohoEnvoye" && a.op === "updateMany",
+      (a) => a.table === "emailZohoEnvoye" && a.op === "findMany",
     );
     expect(apres).toBeGreaterThan(iRetrait);
   });
