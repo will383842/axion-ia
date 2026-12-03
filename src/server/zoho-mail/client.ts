@@ -71,6 +71,12 @@ export interface MessageZoho {
   /** Résumé du corps calculé par Zoho — quelques phrases, jamais le corps entier. */
   readonly summary: string;
   readonly receivedAt: Date;
+  /** Destinataires « À » tels que Zoho les donne (`toAddress`) — dossier « Envoyés » (2026-12). */
+  readonly toAddress?: string;
+  /** Destinataires en copie (`ccAddress`). Les copies cachées ne sont jamais données par la liste. */
+  readonly ccAddress?: string;
+  /** Compte lu (`accountId`) — dossier « Envoyés » (2026-12). */
+  readonly accountId?: string;
 }
 
 export interface ResultatListe {
@@ -84,6 +90,18 @@ export interface ClientZohoMail {
   listerMessagesRecus(depuis: Date): Promise<ResultatListe>;
   /** En-têtes d'un message, noms en minuscules. */
   lireEntetes(folderId: string, messageId: string): Promise<Entetes>;
+}
+
+/**
+ * Le client avec la lecture du dossier « Envoyés » (2026-12). Interface SÉPARÉE : les doublures des
+ * relevés de la boîte de réception n'ont pas à connaître une méthode qu'elles n'appellent pas.
+ */
+export interface ClientZohoMailEnvoyes extends ClientZohoMail {
+  /**
+   * Messages du dossier « Envoyés » partis à partir de `depuis` (2026-12, e-mails écrits à la
+   * main), du plus récent au plus ancien. LECTURE SEULE, mêmes portées OAuth.
+   */
+  listerMessagesEnvoyes(depuis: Date): Promise<ResultatListe>;
 }
 
 export class ErreurZohoMail extends Error {
@@ -121,12 +139,12 @@ function chaine(v: unknown): string {
 export function creerClientZohoMail(
   config: ConfigZohoMail,
   fetchImpl: Fetch = fetch,
-): ClientZohoMail {
+): ClientZohoMailEnvoyes {
   const baseComptes = `https://accounts.zoho.${config.dc}`;
   const baseMail = `https://mail.zoho.${config.dc}`;
   let jeton: { valeur: string; expireA: number } | null = null;
   let compte: string | null = config.accountId;
-  let boite: string | null = null;
+  const dossiers = new Map<"inbox" | "sent", string>();
 
   async function jetonAcces(): Promise<string> {
     if (jeton && jeton.expireA > Date.now() + 60_000) return jeton.valeur;
@@ -191,50 +209,72 @@ export function creerClientZohoMail(
     return id;
   }
 
-  async function idBoiteDeReception(): Promise<string> {
-    if (boite) return boite;
+  async function idDossier(type: "inbox" | "sent"): Promise<string> {
+    const connu = dossiers.get(type);
+    if (connu) return connu;
     const data = await appeler(`/api/accounts/${await idCompte()}/folders`);
-    const dossiers = Array.isArray(data) ? (data as Array<Record<string, unknown>>) : [];
-    const inbox = dossiers.find((d) => chaine(d["folderType"]).toLowerCase() === "inbox");
-    const id = inbox ? chaine(inbox["folderId"]) : "";
-    if (!id) throw new ErreurZohoMail("boîte de réception introuvable", null);
-    boite = id;
+    const liste = Array.isArray(data) ? (data as Array<Record<string, unknown>>) : [];
+    const trouve = liste.find((d) => chaine(d["folderType"]).toLowerCase() === type);
+    const id = trouve ? chaine(trouve["folderId"]) : "";
+    if (!id) {
+      throw new ErreurZohoMail(
+        type === "inbox" ? "boîte de réception introuvable" : "dossier des envoyés introuvable",
+        null,
+      );
+    }
+    dossiers.set(type, id);
     return id;
   }
 
-  return {
-    async listerMessagesRecus(depuis: Date): Promise<ResultatListe> {
-      const acc = await idCompte();
-      const folderId = await idBoiteDeReception();
-      const messages: MessageZoho[] = [];
-      for (let page = 0; page < PAGES_MAX; page++) {
-        const data = await appeler(`/api/accounts/${acc}/messages/view`, {
-          folderId,
-          start: String(page * TAILLE_PAGE + 1),
-          limit: String(TAILLE_PAGE),
-          sortBy: "date",
-          sortorder: "false", // du plus récent au plus ancien
+  /** Boucle de pagination commune : du plus récent au plus ancien, arrêtée à `depuis`. */
+  async function listerDossier(type: "inbox" | "sent", depuis: Date): Promise<ResultatListe> {
+    const acc = await idCompte();
+    const folderId = await idDossier(type);
+    const messages: MessageZoho[] = [];
+    for (let page = 0; page < PAGES_MAX; page++) {
+      const data = await appeler(`/api/accounts/${acc}/messages/view`, {
+        folderId,
+        start: String(page * TAILLE_PAGE + 1),
+        limit: String(TAILLE_PAGE),
+        sortBy: "date",
+        sortorder: "false", // du plus récent au plus ancien
+      });
+      const lignes = Array.isArray(data) ? (data as Array<Record<string, unknown>>) : [];
+      for (const l of lignes) {
+        // Un envoyé porte `sentDateInGMT` ; à défaut (et pour la réception) `receivedTime`.
+        const brut =
+          type === "sent"
+            ? chaine(l["sentDateInGMT"]) || chaine(l["receivedTime"]) || chaine(l["receivedtime"])
+            : chaine(l["receivedTime"]) || chaine(l["receivedtime"]);
+        const recu = Number(brut);
+        if (!Number.isFinite(recu) || recu <= 0) continue;
+        if (recu < depuis.getTime()) return { messages, complet: true };
+        const messageId = chaine(l["messageId"]);
+        if (!messageId) continue;
+        messages.push({
+          messageId,
+          folderId: chaine(l["folderId"]) || folderId,
+          fromAddress: chaine(l["fromAddress"]),
+          subject: chaine(l["subject"]),
+          summary: chaine(l["summary"]),
+          receivedAt: new Date(recu),
+          ...(type === "sent"
+            ? {
+                toAddress: chaine(l["toAddress"]),
+                ccAddress: chaine(l["ccAddress"]),
+                accountId: acc,
+              }
+            : {}),
         });
-        const lignes = Array.isArray(data) ? (data as Array<Record<string, unknown>>) : [];
-        for (const l of lignes) {
-          const recu = Number(chaine(l["receivedTime"]) || chaine(l["receivedtime"]));
-          if (!Number.isFinite(recu) || recu <= 0) continue;
-          if (recu < depuis.getTime()) return { messages, complet: true };
-          const messageId = chaine(l["messageId"]);
-          if (!messageId) continue;
-          messages.push({
-            messageId,
-            folderId: chaine(l["folderId"]) || folderId,
-            fromAddress: chaine(l["fromAddress"]),
-            subject: chaine(l["subject"]),
-            summary: chaine(l["summary"]),
-            receivedAt: new Date(recu),
-          });
-        }
-        if (lignes.length < TAILLE_PAGE) return { messages, complet: true };
       }
-      return { messages, complet: false };
-    },
+      if (lignes.length < TAILLE_PAGE) return { messages, complet: true };
+    }
+    return { messages, complet: false };
+  }
+
+  return {
+    listerMessagesRecus: (depuis: Date) => listerDossier("inbox", depuis),
+    listerMessagesEnvoyes: (depuis: Date) => listerDossier("sent", depuis),
 
     async lireEntetes(folderId: string, messageId: string): Promise<Entetes> {
       const acc = await idCompte();
