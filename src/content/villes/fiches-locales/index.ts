@@ -58,6 +58,7 @@ import { FICHE_ROUBAIX } from "./roubaix";
 import { FICHE_SAINT_CHAMOND } from "./saint-chamond";
 import { FICHE_VERSAILLES } from "./versailles";
 import { FICHE_VITRY_SUR_SEINE } from "./vitry-sur-seine";
+import { FICHE_GRENOBLE } from "./grenoble";
 
 export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   marseille: FICHE_MARSEILLE,
@@ -117,6 +118,7 @@ export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   "saint-chamond": FICHE_SAINT_CHAMOND,
   versailles: FICHE_VERSAILLES,
   "vitry-sur-seine": FICHE_VITRY_SUR_SEINE,
+  grenoble: FICHE_GRENOBLE,
 };
 
 export function ficheLocale(slug: string): FicheLocale | undefined {
