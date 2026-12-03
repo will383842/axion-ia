@@ -29,7 +29,7 @@ beforeEach(() => vi.resetAllMocks());
 
 describe("demanderMaPageAction", () => {
   it("dépôt de photo en échec : ok false, réponses gardées", async () => {
-    m.demander.mockResolvedValue({ ok: true, photo: "echec" });
+    m.demander.mockResolvedValue({ ok: true, photo: "echec", appliquee: true });
     const r = await demanderMaPageAction(fd());
     expect(r).toEqual({
       ok: false,
@@ -37,11 +37,15 @@ describe("demanderMaPageAction", () => {
     });
   });
   it("fiche déjà publiée (photo non appliquée) : ok, signalé « déjà en ligne »", async () => {
-    m.demander.mockResolvedValue({ ok: true, photo: "non-appliquee" });
+    m.demander.mockResolvedValue({ ok: true, photo: "non-appliquee", appliquee: false });
+    expect(await demanderMaPageAction(fd())).toEqual({ ok: true, dejaEnLigne: true });
+  });
+  it("fiche déjà publiée renvoyée sans photo : « déjà en ligne », pas de promesse de relecture", async () => {
+    m.demander.mockResolvedValue({ ok: true, photo: "aucune", appliquee: false });
     expect(await demanderMaPageAction(fd())).toEqual({ ok: true, dejaEnLigne: true });
   });
   it("dépôt réussi : ok simple", async () => {
-    m.demander.mockResolvedValue({ ok: true, photo: "deposee" });
+    m.demander.mockResolvedValue({ ok: true, photo: "deposee", appliquee: true });
     expect(await demanderMaPageAction(fd())).toEqual({ ok: true });
   });
   it("exception : Sentry ne reçoit qu'une erreur neutre", async () => {

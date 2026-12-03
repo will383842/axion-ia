@@ -11,6 +11,8 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { EnvoiLienDossier, ParrainEtNote } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ChangerRegimeTva } from "@/components/admin/apporteurs/fiche/ChangerRegimeTva";
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
+import { BlocPageEquipe } from "@/components/admin/apporteurs/fiche/BlocPageEquipe";
+import { lirePageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-console";
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
@@ -212,6 +214,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           };
         })()
       : undefined;
+  // Page « Équipe » (lot 39) : une panne de lecture ne casse pas la fiche (le bloc dit « aucune page »).
+  const pageEquipe = await lirePageEquipeDeLApporteur(d.id).catch(() => null);
   // Relevés mensuels (lot 4b', lecture seule) : mêmes rôles que le dossier (montants par apporteur).
   const releves = voitPii ? await lireRelevesDeLApporteur(d.id) : [];
   const MASQUE = "Réservé aux rôles autorisés";
@@ -548,6 +552,9 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           peutVoirPdf={peutEngager(acces.role, "facturer")}
           peutRectifier={peutEngager(acces.role, "facturer")}
         />
+      ) : null}
+      {pageEquipe ? (
+        <BlocPageEquipe page={pageEquipe} base={`/fr/${adminPrefix}`} peutOuvrir={voitEmails} />
       ) : null}
       {voitEmails ? (
         <HistoriqueEmails

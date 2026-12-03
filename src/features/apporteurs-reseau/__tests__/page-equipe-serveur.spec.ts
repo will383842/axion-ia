@@ -252,7 +252,7 @@ describe("accord et photo", () => {
 describe("création de la fiche", () => {
   it("crée UNE fiche a_valider reliée au dossier, accords horodatés et versionnés", async () => {
     const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
-    expect(r).toEqual({ ok: true, photo: "deposee" });
+    expect(r).toEqual({ ok: true, photo: "deposee", appliquee: true });
     expect(m.tm.create).toHaveBeenCalledTimes(1);
     const d = m.tm.create.mock.calls[0]![0].data;
     expect(d).toMatchObject({
@@ -306,7 +306,7 @@ describe("création de la fiche", () => {
       photoStoragePath: "originaux/x",
     });
     const r = await demanderMaPage(demande({ photo: null }) as never, ALLUME);
-    expect(r).toEqual({ ok: true, photo: "aucune" });
+    expect(r).toEqual({ ok: true, photo: "aucune", appliquee: true });
     expect(m.ce.createMany.mock.calls[0]![0].data).toHaveLength(1);
     expect(m.depot).not.toHaveBeenCalled();
   });
@@ -397,7 +397,7 @@ describe("création de la fiche", () => {
   it("fiche déjà publiée : rien n'est écrasé, la photo n'est pas appliquée, aucun accord photo tracé", async () => {
     m.tm.findUnique.mockResolvedValue(publiee());
     const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
-    expect(r).toEqual({ ok: true, photo: "non-appliquee" });
+    expect(r).toEqual({ ok: true, photo: "non-appliquee", appliquee: false });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.depot).not.toHaveBeenCalled();
     const accords = m.ce.createMany.mock.calls[0]![0].data as { formRef: string }[];
@@ -442,7 +442,7 @@ describe("création de la fiche", () => {
     m.depot.mockResolvedValue({ ok: false, erreur: "x" });
     m.ev.create.mockResolvedValue({});
     const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
-    expect(r).toEqual({ ok: true, photo: "echec" });
+    expect(r).toEqual({ ok: true, photo: "echec", appliquee: true });
     expect(m.tm.updateMany).toHaveBeenLastCalledWith({
       where: { id: "fiche-1", status: { not: "publie" } },
       data: {
@@ -526,6 +526,13 @@ describe("limites et alerte", () => {
   it("alerte envoyée quand la demande est appliquée", async () => {
     await demanderMaPage(demande() as never, ALLUME);
     expect(m.telegram).toHaveBeenCalledTimes(1);
+  });
+  it("pas d'alerte « relecture » quand le dépôt de la photo échoue", async () => {
+    m.depot.mockResolvedValue({ ok: false, erreur: "x" });
+    m.ev.create.mockResolvedValue({});
+    const r = await demanderMaPage(demande({ photo: PHOTO }) as never, ALLUME);
+    expect(r).toMatchObject({ ok: true, photo: "echec" });
+    expect(m.telegram).not.toHaveBeenCalled();
   });
   it("pas d'alerte « relecture » quand la fiche est déjà publiée (rien n'est appliqué)", async () => {
     m.tm.findUnique.mockResolvedValue({

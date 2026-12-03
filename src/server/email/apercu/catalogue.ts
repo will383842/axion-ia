@@ -609,6 +609,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a demandé le changement",
     source: "features/apporteurs-reseau/changement-iban.ts",
   },
+  "apporteur-photo-a-refaire": {
+    categorie: "recrutement",
+    quand:
+      "Console, écran « À valider » : « Photo à refaire » sur la photo d'une page Équipe d'apporteur",
+    destinataire: "l'apporteur dont la photo est refusée",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-non-commissionne": {
     categorie: "recrutement",
     quand:

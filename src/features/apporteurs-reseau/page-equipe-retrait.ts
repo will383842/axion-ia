@@ -189,7 +189,7 @@ export async function retirerPageEquipeDeLApporteur(
     }
     const restants = await supprimerVariantesEtColonnes(m);
     if (restants.length > 0)
-      console.error("[equipe-retrait-apporteur] variantes non supprimées", restants);
+      console.error("[equipe-retrait-apporteur] variantes non supprimées", restants.length);
 
     if (dejaMiseAEcart) return { etat: "retiree", ecritures: true, revalidee: false };
     const revalidee = await revalider(m.slug);
@@ -376,7 +376,7 @@ export async function rattraperPagesEquipeApporteurs(
         effacementPrevuAt: { lte: maintenant },
         events: { none: { action: ACTION_ALERTE_30_JOURS } },
       },
-      select: { id: true },
+      select: { id: true, apporteurReseauId: true },
       orderBy: { effacementPrevuAt: "asc" },
       take: LOT_RATTRAPAGE,
     });
@@ -392,6 +392,7 @@ export async function rattraperPagesEquipeApporteurs(
           message: MESSAGE_ALERTE_30_JOURS,
           cibleType: "TeamMember",
           cibleId: f.id,
+          chemin: `apporteurs/${f.apporteurReseauId}`,
           maintenant,
         });
         if (!partie && !(await dejaEnvoye(jobId))) {

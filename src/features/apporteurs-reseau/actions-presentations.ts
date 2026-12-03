@@ -123,7 +123,7 @@ export async function creerPresentationAction(
     if (r.attente === "file_complete")
       return {
         etat: "ok",
-        message: `Enregistrée, mais l'entreprise est déjà prise en charge et sa file d'attente est complète (${ATTENTE_MAX_PAR_ENTREPRISE} déclarations) : celle-ci n'est pas mise en file et ne sera pas conservée.`,
+        message: `Enregistrée, mais l'entreprise est déjà prise en charge et sa file d'attente est complète (${ATTENTE_MAX_PAR_ENTREPRISE} déclarations) : celle-ci n'entre pas dans la file d'attente ; elle reste enregistrée mais écartée.`,
       };
     if (r.attente === "en_attente")
       return {

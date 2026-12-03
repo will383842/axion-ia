@@ -17,24 +17,22 @@ import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { buildGalleryHubGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
-import {
-  MODULE_LABELS_FR,
-  MODULE_LABELS_EN,
-  isValidModule,
-  type Module,
-} from "@/server/image-bank/taxonomy";
+import { buildImageFaqJsonLd } from "@/server/image-bank/services/image-faq.service";
+import { isValidModule, type Module } from "@/server/image-bank/taxonomy";
 import {
   type Filters,
-  HUB_INTRO_FR,
   activeFreeFilters,
   buildHubDescription,
   buildHubH1,
   buildHubTitle,
   buildQueryString,
+  contenuEditorial,
   hasUnknownFilter,
   isBareHub,
+  libellePublic,
   parsePageNumber,
 } from "./filtres";
+import { type CleOffre, LIEN_VILLES, OFFRES_HUB, TITRES_SECTIONS } from "./hub-contenu";
 
 const PAGE_SIZE = 24;
 
@@ -173,9 +171,15 @@ export default async function GalleryIndexPage({
     locale === "fr" ? pageNum : undefined,
   )}`;
 
+  const contenu = contenuEditorial(filters, pageNum, locale);
+  const h1 = buildHubH1(filters, pageNum, locale);
+
   const graph = buildGalleryHubGraph({
     locale,
     pageUrl,
+    ...(locale === "fr"
+      ? { pageName: h1, pageDescription: buildHubDescription(filters, pageNum, locale) }
+      : {}),
     hubModule: (["interventions", "audits", "implementations"] as const).includes(
       filters.module as "interventions" | "audits" | "implementations",
     )
@@ -201,6 +205,16 @@ export default async function GalleryIndexPage({
       },
     ],
   });
+  // FAQ visible et nœud `FAQPage` : la même liste, mot pour mot.
+  const pageGraph = contenu
+    ? {
+        ...graph,
+        "@graph": [
+          ...graph["@graph"],
+          buildImageFaqJsonLd({ pageUrl, locale, items: [...contenu.faq] }),
+        ],
+      }
+    : graph;
 
   return (
     // GEO-123 (audit GEO/AEO 2026-08-14) — conteneur de mise en page, pas un
@@ -209,13 +223,11 @@ export default async function GalleryIndexPage({
     <div className="container mx-auto px-4 py-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph) }}
       />
 
       <header className="mb-8">
-        <h1 className="mb-2 text-3xl font-bold text-gray-900">
-          {buildHubH1(filters, pageNum, locale)}
-        </h1>
+        <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
         <p className="text-sm text-gray-500">
           {locale === "fr"
             ? `${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0`
@@ -223,13 +235,14 @@ export default async function GalleryIndexPage({
         </p>
       </header>
 
-      {locale === "fr" && isBareHub(filters, pageNum) && (
-        <p className="mb-8 max-w-3xl text-base leading-relaxed text-gray-700">{HUB_INTRO_FR}</p>
+      {contenu && (
+        <p className="mb-8 max-w-3xl text-base leading-relaxed text-gray-700">{contenu.intro}</p>
       )}
 
       {/* Filtres par catégorie */}
       <GalleryFilters locale={locale} currentModule={filters.module ?? ""} />
 
+      {locale === "fr" && <h2 className="sr-only">{TITRES_SECTIONS.images}</h2>}
       <GalleryGrid images={images} locale={locale} />
 
       {/* Pagination — `rel="prev"` / `rel="next"` explicites dans le corps de
@@ -268,6 +281,21 @@ export default async function GalleryIndexPage({
               </Link>
             )}
           </nav>
+        </>
+      )}
+
+      {contenu && (
+        <>
+          <HubOffres rubrique={filters.module} />
+          <section className="mt-16 max-w-3xl">
+            <h2 className="mb-5 text-xl font-bold text-gray-900">{TITRES_SECTIONS.faq}</h2>
+            {contenu.faq.map((q) => (
+              <div key={q.question} className="mb-5">
+                <h3 className="mb-1 text-base font-semibold text-gray-900">{q.question}</h3>
+                <p className="text-sm leading-relaxed text-gray-700">{q.answer}</p>
+              </div>
+            ))}
+          </section>
         </>
       )}
     </div>
@@ -315,8 +343,47 @@ const FILTER_MODULES = [
   "proposition",
 ] as const;
 
+/** L'offre liée à la rubrique passe en tête ; les autres suivent. */
+const OFFRE_DE_LA_RUBRIQUE: Partial<Record<Module, CleOffre>> = {
+  audits: "audit",
+  interventions: "formations",
+  implementations: "implementation",
+  "un-a-un": "coaching",
+};
+
+function HubOffres({ rubrique }: { rubrique: string | undefined }) {
+  const enTete = rubrique ? OFFRE_DE_LA_RUBRIQUE[rubrique as Module] : undefined;
+  const offres = [...OFFRES_HUB].sort(
+    (a, b) => Number(b.cle === enTete) - Number(a.cle === enTete),
+  );
+  return (
+    <section className="mt-16">
+      <h2 className="mb-5 text-xl font-bold text-gray-900">{TITRES_SECTIONS.offres}</h2>
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {offres.map((o) => (
+          <li key={o.cle} className="rounded-xl border border-gray-100 bg-white p-4">
+            <Link href={o.href} className="text-terracotta text-sm font-semibold hover:underline">
+              {o.nom}
+            </Link>
+            <p className="mt-1 text-sm text-gray-600">{o.texte}</p>
+          </li>
+        ))}
+      </ul>
+      {rubrique === "ville" && (
+        <p className="mt-4">
+          <Link
+            href={LIEN_VILLES.href}
+            className="text-terracotta text-sm font-semibold hover:underline"
+          >
+            {LIEN_VILLES.nom}
+          </Link>
+        </p>
+      )}
+    </section>
+  );
+}
+
 function GalleryFilters({ locale, currentModule }: { locale: "fr" | "en"; currentModule: string }) {
-  const labels = locale === "fr" ? MODULE_LABELS_FR : MODULE_LABELS_EN;
   const base = `/${locale}/galerie`;
 
   const pillCn = (active: boolean) =>
@@ -335,7 +402,7 @@ function GalleryFilters({ locale, currentModule }: { locale: "fr" | "en"; curren
         {locale === "fr" ? "Toutes" : "All"}
       </Link>
       {FILTER_MODULES.map((mod) => {
-        const label = isValidModule(mod) ? labels[mod as Module] : mod;
+        const label = isValidModule(mod) ? libellePublic(mod as Module, locale) : mod;
         return (
           <Link
             key={mod}

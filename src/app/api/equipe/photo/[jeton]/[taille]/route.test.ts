@@ -60,3 +60,18 @@ describe("GET /api/equipe/photo/[jeton]/[taille]", () => {
     expect(m.findFirst).not.toHaveBeenCalled();
   });
 });
+
+describe("photo d'une fiche liée à un apporteur (lot 39)", () => {
+  it("404 tant que la photo n'est pas validée, même fiche publiée", async () => {
+    m.findFirst.mockResolvedValue({ ...ok, apporteurReseauId: "app-1", photoValideeAt: null });
+    expect((await appel(J, "256")).status).toBe(404);
+  });
+  it("200 une fois validée", async () => {
+    m.findFirst.mockResolvedValue({
+      ...ok,
+      apporteurReseauId: "app-1",
+      photoValideeAt: new Date(),
+    });
+    expect((await appel(J, "256")).status).toBe(200);
+  });
+});

@@ -77,7 +77,12 @@ export type MotifRefusPage =
   "indisponible" | "limite" | "accord" | "prenom" | "invalide" | "photo" | "erreur";
 
 export type ResultatDemandePage =
-  | { readonly ok: true; readonly photo: "aucune" | "deposee" | "non-appliquee" | "echec" }
+  | {
+      readonly ok: true;
+      readonly photo: "aucune" | "deposee" | "non-appliquee" | "echec";
+      /** Faux : fiche déjà publiée, rien n'a été modifié (aucune relecture à promettre). */
+      readonly appliquee: boolean;
+    }
   | { readonly ok: false; readonly motif: MotifRefusPage; readonly message: string };
 
 const refus = (motif: MotifRefusPage, message: string): ResultatDemandePage => ({
@@ -513,7 +518,8 @@ export async function demanderMaPage(
 
   // 6. Alerte « Apporteurs » : prénom + initiale seulement ; fail-soft, jamais bloquante.
   // Seulement si la demande a été appliquée : une fiche déjà publiée n'attend aucune relecture.
-  if (effet.appliquee) {
+  // Et seulement si la photo n'a pas échoué : la fiche est alors revenue en arrière, rien à relire.
+  if (effet.appliquee && photo !== "echec") {
     await alerterPageEquipeAttendRelecture({
       memberId: effet.memberId,
       prenom: dossier.prenom,
@@ -521,5 +527,5 @@ export async function demanderMaPage(
     }).catch(() => undefined);
   }
 
-  return { ok: true, photo };
+  return { ok: true, photo, appliquee: effet.appliquee };
 }
