@@ -106,7 +106,7 @@ export default async function AvenantPage({ params }: PageProps) {
   }
 
   // Avenant « propose » : l'avenant personnalisé, les changements, le texte 2.8, les cases.
-  const texteContrat = texteDuContrat(valeursDuContrat(dossier, new Date()));
+  const texteContrat = texteDuContrat(valeursDuContrat(dossier, new Date()), "2.8");
   const empreinteLue = empreinte(avenant.texteAvenant);
 
   return (

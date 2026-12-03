@@ -187,6 +187,25 @@ describe("dependancesFileCas", () => {
       );
     });
 
+    it("clés de coût en plus : incrémentées sans expiration, même si l'écriture est refusée", async () => {
+      m.verifier.mockResolvedValue({ aRetirer: ["Une phrase"], coutUsd: 0.03 });
+      const ok = await ecrireTexteSurPorteSure({
+        cas: CAS,
+        html: NOUVEAU,
+        contentType: "blog_article",
+        maintenant: MAINTENANT,
+        obtenirPorteur: async () => ({ jobId: "j1", contentType: "blog" }) as never,
+        prefixeCle: "essai",
+        clesCoutEnPlus: ["essai:campagne:cout"],
+      });
+      expect(ok).toBe(false);
+      expect(m.redis.incrbyfloat).toHaveBeenCalledWith(
+        "essai:campagne:cout",
+        expect.closeTo(0.06, 5),
+      );
+      expect(m.redis.expire).not.toHaveBeenCalledWith("essai:campagne:cout", expect.anything());
+    });
+
     it("sans dossier ni méta : dossier constitué, aucune méta transmise", async () => {
       expect(await enregistrer()).toBe(true);
       expect(m.dossier).toHaveBeenCalledOnce();

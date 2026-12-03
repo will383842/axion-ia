@@ -18,6 +18,11 @@ import {
   type ArticleAMettreAJour,
   type DependancesFileMaj,
   RAISON_NON_ENREGISTRE,
+  avecCout,
+  lireSortieMaj,
+  problemesDeMeta,
+  SortieMajIllisible,
+  PLAFOND_CAMPAGNE_USD,
 } from "../file-maj-articles";
 import { dependancesFileMaj } from "../file-maj-articles-io";
 import { slugsForcesDe } from "../file-maj-articles-worker";
@@ -84,6 +89,16 @@ vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn()
 vi.mock("../doctrine-check", () => ({
   checkDoctrine: vi.fn(async () => ({ blockingViolations: [] })),
 }));
+vi.mock("../../fact-check/verificateur-deux-phases", () => ({
+  constituerDossierPreuves: vi.fn(async () => ({
+    preuves: [],
+    refusees: 0,
+    recherches: 0,
+    coutUsd: 0,
+    sources: [],
+  })),
+  verifierTexteFinal: vi.fn(),
+}));
 vi.mock("../file-reecriture-cas-io", () => ({
   ecrireTexteSurPorteSure: vi.fn(async () => true),
   preparerHtmlReecrit: (html: string) => html,
@@ -95,10 +110,33 @@ import { FUSEAU_SEO_PILOTAGE } from "@/server/seo-pilotage/planification";
 
 const mots = (n: number, m = "mot") => Array.from({ length: n }, () => m).join(" ");
 const para = (n: number) => `<p>${mots(n, "concret")}.</p>`;
-const BON = `<p>${mots(50, "réponse")}.</p>
+const TABLEAU = `<table><thead><tr><th>Étape</th><th>Rôle</th></tr></thead><tbody>
+<tr><td>Cadrage</td><td>Direction</td></tr><tr><td>Essai</td><td>Équipe</td></tr>
+<tr><td>Suivi</td><td>Référent</td></tr></tbody></table>`;
+const faq = (n: number) =>
+  `<h2>Questions fréquentes</h2>${Array.from(
+    { length: n },
+    (_, i) => `<h3>Que faut-il prévoir au point ${i + 1} ?</h3>${para(45)}`,
+  ).join("")}`;
+function texte(o: { questions?: number; tableau?: boolean; remplissage?: number } = {}): string {
+  return `<p>${mots(50, "réponse")}.</p>
 <h2>Comment cadrer le projet ?</h2>${para(55)}${para(60)}${para(65)}
+${Array.from({ length: o.remplissage ?? 8 }, () => para(80)).join("")}
+${o.tableau === false ? "" : TABLEAU}
 <p>Sources : <a href="https://www.insee.fr/a">INSEE</a>, <a href="https://www.cnil.fr/b">CNIL</a>,
-<a href="https://www.bpifrance.fr/c">Bpifrance</a>.</p>`;
+<a href="https://www.bpifrance.fr/c">Bpifrance</a>.</p>
+${faq(o.questions ?? 6)}`;
+}
+const BON = texte();
+const TITRE = "Comment cadrer un projet d'IA en entreprise ?";
+const DESCRIPTION =
+  "Cadrer un projet d'IA demande un objectif clair, des données propres et une équipe impliquée. Voici les étapes à suivre et les pièges à éviter.";
+const sortie = (html = BON, coutUsd = 0.5) => ({
+  html,
+  metaTitre: TITRE,
+  metaDescription: DESCRIPTION,
+  coutUsd,
+});
 
 const art = (slug: string, over: Partial<ArticleAMettreAJour> = {}): ArticleAMettreAJour => ({
   id: slug,
@@ -113,12 +151,14 @@ const art = (slug: string, over: Partial<ArticleAMettreAJour> = {}): ArticleAMet
 
 function deps(over: Partial<DependancesFileMaj> = {}): DependancesFileMaj {
   return {
-    env: { MAJ_ARTICLES_ACTIVE: "true" },
+    env: { MAJ_ARTICLES_ACTIVE: "true", CONTENT_PORTE_QUALITE: "true" },
     reserverQuota: vi.fn(async () => 1),
     coutAujourdhuiUsd: vi.fn(async () => 0),
+    coutCampagneUsd: vi.fn(async () => 0),
     candidats: async () => [art("ai-act-impact-eti-france-2026")],
     noter: vi.fn(async () => {}),
-    reecrire: vi.fn(async () => ({ html: BON, coutUsd: 0.5 })),
+    questionsPrises: vi.fn(async () => new Map()),
+    reecrire: vi.fn(async () => sortie()),
     controlerDoctrine: vi.fn(async () => []),
     enregistrer: vi.fn(async () => true),
     marquerFait: vi.fn(async () => {}),
@@ -244,11 +284,160 @@ describe("problemesDeContenu", () => {
     const sans = BON.replace(/<a [^>]*>[^<]*<\/a>/g, "x");
     expect(problemesDeContenu(sans, "informational").join(" ")).toMatch(/intention/i);
   });
-  it("une FAQ n'est acceptée que si elle contient de vraies questions", () => {
-    const faqVide = BON + `<h2>FAQ</h2><p>Voici des informations.</p>`;
-    expect(problemesDeContenu(faqVide, "informational").join(" ")).toMatch(/FAQ/);
-    const faqOk = BON + `<h2>FAQ</h2><h3>Combien de temps faut-il ?</h3><p>Réponse.</p>`;
-    expect(problemesDeContenu(faqOk, "informational")).toEqual([]);
+  it("FAQ obligatoire de 6 à 8 questions, chacune avec sa réponse", () => {
+    const pb = (html: string) => problemesDeContenu(html, "informational").join(" ");
+    expect(pb(texte({ questions: 2, remplissage: 11 }))).toMatch(/FAQ/);
+    expect(pb(texte({ questions: 9 }))).toMatch(/FAQ/);
+    expect(pb(texte({ questions: 8 }))).toBe("");
+    expect(pb(BON.replace("<h2>Questions fréquentes</h2>", ""))).toMatch(/FAQ obligatoire/);
+    const sansReponse = BON.replace(/(point 1 \?<\/h3>)<p>[^<]*<\/p>/, "$1<p> </p>");
+    expect(pb(sansReponse)).toMatch(/FAQ/);
+    expect(pb(BON.replace("point 1 ?", "point 1"))).toMatch(/FAQ/);
+  });
+  it("exige un tableau avec en-tête et 3 lignes", () => {
+    const pb = (html: string) => problemesDeContenu(html, "informational").join(" ");
+    expect(pb(texte({ tableau: false }))).toMatch(/tableau/);
+    expect(pb(BON.replace("<tr><td>Suivi</td><td>Référent</td></tr>", ""))).toMatch(/tableau/);
+  });
+  it("refuse un texte d'environ 900 mots", () => {
+    const p = problemesDeContenu(texte({ remplissage: 4 }), "informational");
+    expect(p).toHaveLength(1);
+    expect(p[0]).toMatch(/trop court/);
+  });
+  it.each(["rédigé par une IA", "généré par IA", "générée avec une intelligence artificielle"])(
+    "refuse la mention « %s »",
+    (mention) => {
+      const p = problemesDeContenu(`${BON}<p>Ce texte est ${mention}.</p>`, "informational");
+      expect(p.join(" ")).toMatch(/par une IA/);
+    },
+  );
+});
+
+describe("lireSortieMaj", () => {
+  it("découpe le titre, la description et le HTML (même sous une clôture de code)", () => {
+    const brut = `TITRE_SEO: ${TITRE}\nDESCRIPTION_SEO: ${DESCRIPTION}\n---HTML---\n<p>Corps.</p>`;
+    const attendu = { metaTitre: TITRE, metaDescription: DESCRIPTION, html: "<p>Corps.</p>" };
+    expect(lireSortieMaj(brut)).toEqual(attendu);
+    expect(lireSortieMaj(`\`\`\`html\n${brut}`)).toEqual(attendu);
+  });
+  it.each([
+    "<p>Corps seul.</p>",
+    "TITRE_SEO: t\n---HTML---\n<p>x</p>",
+    "TITRE_SEO: t\nDESCRIPTION_SEO: d\n<p>x</p>",
+    "TITRE_SEO: t\nDESCRIPTION_SEO: d\n---HTML---\n   ",
+  ])("illisible : %j", (brut) => {
+    expect(() => lireSortieMaj(brut)).toThrow(SortieMajIllisible);
+  });
+});
+
+describe("problemesDeMeta", () => {
+  it("accepte des méta conformes", () => {
+    expect(problemesDeMeta(TITRE, DESCRIPTION)).toEqual([]);
+  });
+  it("refuse un titre de 55 caractères, la marque, une description courte, un mot interdit", () => {
+    expect(problemesDeMeta("a".repeat(55), DESCRIPTION).join(" ")).toMatch(/titre SEO/);
+    expect(
+      problemesDeMeta("Cadrer un projet avec Axion-IA en 2027", DESCRIPTION).join(" "),
+    ).toMatch(/sans « Axion-IA »/);
+    expect(problemesDeMeta(TITRE, "Trop courte.").join(" ")).toMatch(/description SEO/);
+    expect(
+      problemesDeMeta("Projet d'IA Qualiopi : comment le cadrer ?", DESCRIPTION).join(" "),
+    ).toMatch(/méta/);
+    expect(
+      problemesDeMeta("Projet d'IA au succès garanti : le cadrer", DESCRIPTION).join(" "),
+    ).toMatch(/garanti/);
+  });
+});
+
+describe("questions de FAQ déjà portées ailleurs", () => {
+  const prises = new Map([
+    ["que faut-il prevoir au point 1", { question: "Que faut-il prévoir ?", slug: "autre-slug" }],
+  ]);
+
+  it("refus qui nomme la question et le slug ; rien n'est écrit", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    const d = deps({ consignerRefus, questionsPrises: async () => prises });
+    const r = await executerFileMajArticles(d);
+    expect(r.resultats[0]?.statut).toBe("refuse-par-controle");
+    expect(r.resultats[0]?.problemes?.join(" ")).toContain("Que faut-il prévoir au point 1 ?");
+    expect(r.resultats[0]?.problemes?.join(" ")).toContain("autre-slug");
+    expect(d.enregistrer).not.toHaveBeenCalled();
+    expect(d.reecrire).toHaveBeenCalledWith(expect.objectContaining({ questionsPrises: prises }));
+  });
+
+  it("lecture en panne : aucun appel payant", async () => {
+    const d = deps({
+      questionsPrises: async () => {
+        throw new Error("base");
+      },
+    });
+    const r = await executerFileMajArticles(d);
+    expect(r.resultats[0]?.statut).toBe("erreur-reecriture");
+    expect(d.reecrire).not.toHaveBeenCalled();
+    expect(d.enregistrer).not.toHaveBeenCalled();
+  });
+});
+
+describe("campagne", () => {
+  it("porte éteinte : reecrire jamais appelé, aucun refus consigné", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    for (const porte of [undefined, "false", "1"]) {
+      const d = deps({
+        env: { MAJ_ARTICLES_ACTIVE: "true", CONTENT_PORTE_QUALITE: porte },
+        consignerRefus,
+      });
+      expect((await executerFileMajArticles(d)).statut).toBe("desactive");
+      expect(d.reecrire).not.toHaveBeenCalled();
+      expect(d.reserverQuota).not.toHaveBeenCalled();
+      expect(d.noter).not.toHaveBeenCalled();
+    }
+    expect(consignerRefus).not.toHaveBeenCalled();
+  });
+  it("plafond de campagne atteint : reecrire n'est jamais appelé", async () => {
+    const d = deps({ coutCampagneUsd: async () => PLAFOND_CAMPAGNE_USD });
+    expect((await executerFileMajArticles(d)).statut).toBe("plafond");
+    expect(d.reecrire).not.toHaveBeenCalled();
+    expect(d.noter).not.toHaveBeenCalled();
+  });
+  it("le coût du passage s'ajoute au coût de campagne lu au départ", async () => {
+    let n = 0;
+    const d = deps({
+      env: {
+        MAJ_ARTICLES_ACTIVE: "true",
+        CONTENT_PORTE_QUALITE: "true",
+        MAJ_ARTICLES_PAR_JOUR: "3",
+      },
+      reserverQuota: async () => ++n,
+      coutCampagneUsd: async () => PLAFOND_CAMPAGNE_USD - 0.5,
+      candidats: async () => [art("formation-ia-angers"), art("formation-ia-houilles-pme")],
+    });
+    expect((await executerFileMajArticles(d)).resultats).toHaveLength(1);
+    expect(d.reecrire).toHaveBeenCalledTimes(1);
+  });
+  it("une erreur après dépense : le coût payé est noté", async () => {
+    const d = deps({
+      reecrire: async () => {
+        throw avecCout(new SortieMajIllisible(), 0.4);
+      },
+    });
+    const r = await executerFileMajArticles(d);
+    expect(r.resultats[0]).toMatchObject({ erreur: "SortieMajIllisible", coutUsd: 0.4 });
+    expect(d.noter).toHaveBeenCalledWith({
+      articleId: "ai-act-impact-eti-france-2026",
+      coutUsd: 0.4,
+    });
+  });
+  it("méta non conformes : refusé, rien n'est écrit", async () => {
+    const d = deps({ reecrire: async () => ({ ...sortie(), metaTitre: "a".repeat(55) }) });
+    expect((await executerFileMajArticles(d)).resultats[0]?.statut).toBe("refuse-par-controle");
+    expect(d.enregistrer).not.toHaveBeenCalled();
+  });
+  it("enregistrer reçoit les méta", async () => {
+    const d = deps();
+    await executerFileMajArticles(d);
+    expect(d.enregistrer).toHaveBeenCalledWith(
+      expect.objectContaining({ metaTitre: TITRE, metaDescription: DESCRIPTION }),
+    );
   });
 });
 
@@ -293,13 +482,14 @@ describe("executerFileMajArticles", () => {
     const d = deps({
       env: {
         MAJ_ARTICLES_ACTIVE: "true",
+        CONTENT_PORTE_QUALITE: "true",
         MAJ_ARTICLES_PAR_JOUR: "20",
         MAJ_ARTICLES_PLAFOND_USD: "60",
       },
       candidats: async () => arts.map((a) => ({ ...a, fait: faits.has(a.id) })),
       reserverQuota: vi.fn(async () => ++n),
       coutAujourdhuiUsd: vi.fn(async () => compteur),
-      reecrire: vi.fn(async () => ({ html: BON, coutUsd: 3 })),
+      reecrire: vi.fn(async () => sortie(BON, 3)),
       noter: vi.fn(async ({ coutUsd }: { articleId: string; coutUsd: number }) => {
         compteur += coutUsd;
       }),
@@ -307,7 +497,7 @@ describe("executerFileMajArticles", () => {
         faits.add(id);
       }),
     });
-    const r = await executerFileMajArticles(d);
+    const r = await executerFileMajArticles({ ...d, coutCampagneUsd: async () => -100 });
     expect(d.reecrire).toHaveBeenCalledTimes(20);
     expect(r.resultats).toHaveLength(20);
   });
@@ -337,10 +527,9 @@ describe("executerFileMajArticles", () => {
 
   it("texte avec « Qualiopi » : refusé, rien n'est écrit, l'ancien reste", async () => {
     const d = deps({
-      reecrire: vi.fn(async () => ({
-        html: BON.replace("Sources :", "Nous sommes Qualiopi. Sources :"),
-        coutUsd: 0.5,
-      })),
+      reecrire: vi.fn(async () =>
+        sortie(BON.replace("Sources :", "Nous sommes Qualiopi. Sources :")),
+      ),
     });
     const r = await executerFileMajArticles(d);
     expect(r.resultats[0]?.statut).toBe("refuse-par-controle");
@@ -379,7 +568,11 @@ describe("executerFileMajArticles", () => {
     let n = 0;
     const d = deps({
       reserverQuota: async () => ++n,
-      env: { MAJ_ARTICLES_ACTIVE: "true", MAJ_ARTICLES_PAR_JOUR: "2" },
+      env: {
+        MAJ_ARTICLES_ACTIVE: "true",
+        CONTENT_PORTE_QUALITE: "true",
+        MAJ_ARTICLES_PAR_JOUR: "2",
+      },
       candidats: async () => [
         art("ai-act-impact-eti-france-2026"),
         art("formation-ia-angers"),
@@ -396,7 +589,7 @@ describe("un porteur de coût par article", () => {
   beforeEach(() => {
     sim.etat.jobIds.length = 0;
     sim.etat.n = 0;
-    sim.etat.html = BON;
+    sim.etat.html = `TITRE_SEO: ${TITRE}\nDESCRIPTION_SEO: ${DESCRIPTION}\n---HTML---\n${BON}`;
     sim.claude.mockClear();
     sim.porteur.mockClear();
   });
@@ -407,11 +600,17 @@ describe("un porteur de coût par article", () => {
     const io = dependancesFileMaj(new Date("2027-03-04T10:07:00.000Z"));
     const d: DependancesFileMaj = {
       ...io,
-      env: { MAJ_ARTICLES_ACTIVE: "true", MAJ_ARTICLES_PAR_JOUR: "2" },
+      env: {
+        MAJ_ARTICLES_ACTIVE: "true",
+        CONTENT_PORTE_QUALITE: "true",
+        MAJ_ARTICLES_PAR_JOUR: "2",
+      },
       candidats: async () => [art("ai-act-impact-eti-france-2026"), art("formation-ia-angers")],
       coutAujourdhuiUsd: async () => 0,
+      coutCampagneUsd: async () => 0,
       reserverQuota: async () => 1,
       noter: async () => {},
+      questionsPrises: async () => new Map(),
       tracer: async () => {},
       enregistrer: async () => true,
       marquerFait: async () => {},
@@ -454,6 +653,18 @@ describe("amorçage : un premier passage dès la mise en ligne", () => {
     expect(amorcages()).toHaveLength(0);
     // Le cron, lui, reste posé : il sort tout seul quand la file est éteinte.
     expect(h.ajouts.filter((x) => x.nom === "maj-articles-quotidienne")).toHaveLength(1);
+  });
+
+  it("aucun job de campagne à part : l'amorçage traite la liste par défaut des 8 slugs", async () => {
+    await bootRepeatableJobs();
+    expect(h.ajouts.filter((a) => a.nom === "maj-articles-campagne")).toHaveLength(0);
+    // L'amorçage ne force aucun slug : le passage prend la liste fermée (et les extras de l'env).
+    const charge = amorcages()[0]?.donnees as { tick: string };
+    expect(slugsForcesDe(charge)).toEqual([]);
+    const candidats = vi.fn(async (_slugs?: ReadonlyArray<string>) => []);
+    await executerFileMajArticles(deps({ candidats }));
+    expect(candidats).toHaveBeenCalledWith([...SLUGS_MAJ_ARTICLES]);
+    expect(SLUGS_MAJ_ARTICLES).toHaveLength(8);
   });
 
   it("ajoute le passage du jour sous un jobId daté, sans toucher au cron", async () => {
@@ -532,7 +743,7 @@ describe("refus consignés pour la liste « Refusés à valider »", () => {
   it("contrôle de contenu : consigne avant, après et raison", async () => {
     const consignerRefus = vi.fn(async () => {});
     const r = await executerFileMajArticles(
-      deps({ consignerRefus, reecrire: async () => ({ html: "<p>court</p>", coutUsd: 0.1 }) }),
+      deps({ consignerRefus, reecrire: async () => sortie("<p>court</p>", 0.1) }),
     );
     expect(r.resultats[0]?.statut).toBe("refuse-par-controle");
     expect(consignerRefus).toHaveBeenCalledWith(
@@ -649,9 +860,7 @@ describe("trace par article (M7-10)", () => {
   it("étape atteinte selon l'issue : vérification, porte qualité, écriture", async () => {
     const t = async (over: Partial<DependancesFileMaj>) =>
       (await executerFileMajArticles(deps(over))).resultats[0]?.etape;
-    expect(await t({ reecrire: async () => ({ html: "<p>court</p>", coutUsd: 0 }) })).toBe(
-      "verification",
-    );
+    expect(await t({ reecrire: async () => sortie("<p>court</p>", 0) })).toBe("verification");
     expect(await t({ controlerDoctrine: async () => ["x : y"] })).toBe("verification");
     expect(await t({ enregistrer: async () => false })).toBe("porte-qualite");
     expect(await t({})).toBe("ecriture");

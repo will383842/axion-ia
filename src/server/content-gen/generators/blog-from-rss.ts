@@ -35,6 +35,8 @@ import {
   type NewsArticleJsonLdInput,
 } from "@/lib/seo-content-gen-factories";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { interrupteurBlogClaude } from "../providers/blog-claude";
+import { MAX_TOKENS_RSS_CLAUDE } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { computeReadabilityFr } from "../quality/readability";
@@ -229,7 +231,10 @@ ${sectionChiffresVerifies()}
         blogClaudeRole: "ecriture",
         systemPrompt: effectiveSystem + getIntentPromptAddendum(input.targetSearchIntent),
         userPrompt,
-        maxTokens: input.templateOverride?.maxTokens ?? 3072,
+        // 6 à 8 questions de FAQ : un budget trop court tronque le JSON.
+        maxTokens:
+          input.templateOverride?.maxTokens ??
+          (interrupteurBlogClaude() ? MAX_TOKENS_RSS_CLAUDE : 4096),
         temperature: input.templateOverride?.temperature ?? (iteration === 0 ? 0.7 : 0.5),
       });
 

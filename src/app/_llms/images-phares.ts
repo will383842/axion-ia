@@ -26,11 +26,6 @@ export interface ImagePhare {
 export const IMAGES_PHARES: ReadonlyArray<ImagePhare> = [
   {
     theme: "Formation",
-    slug: "axion-ia-photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans",
-    titre: "Présentation d’un assistant IA devant un public",
-  },
-  {
-    theme: "Formation",
     slug: "axion-ia-photo-formation-ia-salle-conference-participants-eclairage",
     titre: "Atelier IA en salle de réunion",
   },

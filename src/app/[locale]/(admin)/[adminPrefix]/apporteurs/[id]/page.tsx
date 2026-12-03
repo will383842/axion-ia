@@ -24,6 +24,7 @@ import {
   NomEtEntreprise,
   NomEtEntrepriseEnCours,
 } from "@/components/admin/apporteurs/fiche/NomEtEntreprise";
+import { NomRegistre, NomRegistreEnCours } from "@/components/admin/apporteurs/fiche/NomRegistre";
 import { MessagesRecus } from "@/components/admin/apporteurs/fiche/MessagesRecus";
 import { LienArchive } from "@/components/admin/apporteurs/fiche/LienArchive";
 import { BlocAvenant } from "@/components/admin/apporteurs/fiche/BlocAvenant";
@@ -328,7 +329,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           <Ligne libelle="Téléphone" valeur={voitPii ? d.telephone : MASQUE} />
           <Ligne libelle="SIREN" valeur={d.siren} />
           {siret ? <Ligne libelle="SIRET de l'établissement" valeur={siret} /> : null}
-          <Ligne libelle="Entreprise" valeur={d.denomination} />
+          <Ligne libelle="Entreprise" valeur={d.denomination ?? "— (non déclarée)"} />
+          {voitPii && (d.siren || siret) ? (
+            <Suspense fallback={<NomRegistreEnCours />}>
+              <NomRegistre siren={d.siren} siret={siret} />
+            </Suspense>
+          ) : null}
           <Ligne libelle="Adresse" valeur={voitPii ? d.adresse : MASQUE} />
           <Ligne libelle="Statut" valeur={statut} />
           <Ligne libelle="Code NAF" valeur={d.codeNaf} />
