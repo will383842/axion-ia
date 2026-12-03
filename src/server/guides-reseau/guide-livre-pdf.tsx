@@ -895,20 +895,23 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
           {livre.diagnostic.lecture.length > 0 && (
             <View style={{ marginTop: 18 }} wrap={false}>
               <T style={s.etiquette}>Comment lire votre résultat</T>
-              {livre.diagnostic.lecture.map((p, i, tous) => (
-                <View key={i} style={s.palier}>
-                  <T style={s.palierSeuil}>
-                    {p.seuil === 0 && tous[1]
-                      ? `Moins de ${tous[1].seuil} « oui »`
-                      : tous[i + 1]
-                        ? tous[i + 1].seuil - 1 > p.seuil
-                          ? `${p.seuil} à ${tous[i + 1].seuil - 1} « oui »`
-                          : `${p.seuil} « oui »`
-                        : `${p.seuil} « oui » ou plus`}
-                  </T>
-                  <T style={s.palierTexte}>{txt(p.texte)}</T>
-                </View>
-              ))}
+              {livre.diagnostic.lecture.map((p, i, tous) => {
+                const suivant = tous[i + 1];
+                const seuil =
+                  p.seuil === 0 && suivant
+                    ? `Moins de ${suivant.seuil} « oui »`
+                    : suivant
+                      ? suivant.seuil - 1 > p.seuil
+                        ? `${p.seuil} à ${suivant.seuil - 1} « oui »`
+                        : `${p.seuil} « oui »`
+                      : `${p.seuil} « oui » ou plus`;
+                return (
+                  <View key={i} style={s.palier}>
+                    <T style={s.palierSeuil}>{seuil}</T>
+                    <T style={s.palierTexte}>{txt(p.texte)}</T>
+                  </View>
+                );
+              })}
             </View>
           )}
         </Page>
