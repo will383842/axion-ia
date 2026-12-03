@@ -1,8 +1,10 @@
 /**
  * G9-11, plan §10 : phase APPLIQUER, dans le conteneur de production (CommonJS,
- * node seul). Deux temps, deux commandes :
+ * node seul). Trois temps, trois commandes :
  *
  *   node appliquer.cjs exporter --sortie /tmp/sauvegarde.json
+ *   node appliquer.cjs extraire --sauvegarde /tmp/sauvegarde.json --fiches /tmp/f.json
+ *     --sortie /tmp/avant.json   (seul fichier autorisé à quitter le serveur)
  *   node appliquer.cjs ecrire --sauvegarde /tmp/sauvegarde.json --fiches /tmp/f.json \
  *     --confirmation "APPLIQUER LES FICHES VALIDEES"
  *
@@ -89,6 +91,29 @@ function lireSauvegarde(chemin) {
   return sauvegarde;
 }
 
+const garder = (ligne, cles) => Object.fromEntries(cles.map((c) => [c, ligne[c]]));
+
+/**
+ * Les valeurs AVANT des seules lignes FR publiées visées, champs réécrits seulement :
+ * c'est ce qui part en artefact public et sert au retour arrière.
+ */
+function extraire(sauvegarde, fiches) {
+  const slugs = new Set(fiches.map((f) => f.slug));
+  const visees = sauvegarde.traductions.filter(
+    (t) => t.languageCode === "fr" && t.isPublished === true && slugs.has(t.slug),
+  );
+  const ids = new Set(visees.map((t) => t.imageId));
+  const cles = ["id", "imageId", "languageCode", "slug", "isPublished", "updatedAt"];
+  return {
+    version: 1,
+    date: sauvegarde.date,
+    traductions: visees.map((t) => garder(t, [...cles, ...Object.keys(CHAMPS_TRADUCTION)])),
+    images: sauvegarde.images
+      .filter((i) => ids.has(i.id))
+      .map((i) => garder(i, ["id", "updatedAt", ...Object.keys(CHAMPS_IMAGE)])),
+  };
+}
+
 function valeursDe(fiche, champs) {
   const valeurs = {};
   for (const [champ, longueur] of Object.entries(champs)) {
@@ -96,6 +121,7 @@ function valeursDe(fiche, champs) {
     const vide = Array.isArray(valeur) ? valeur.length === 0 : !String(valeur ?? "").trim();
     if (vide) throw new Error(`champ vide : ${champ}`);
     if (longueur && [...valeur].length > longueur) throw new Error(`champ trop long : ${champ}`);
+    if (/[<>]/.test(JSON.stringify(valeur))) throw new Error(`caractère < ou > : ${champ}`);
     valeurs[champ] = valeur;
   }
   return valeurs;
@@ -194,8 +220,17 @@ async function principal() {
   if (options.commande === "ecrire" && options.confirmation !== PHRASE_APPLIQUER) {
     throw new Error("Phrase de confirmation absente ou inexacte : aucune écriture");
   }
-  if (!["exporter", "ecrire"].includes(options.commande)) {
-    throw new Error("Commande attendue : exporter ou ecrire");
+  if (!["exporter", "extraire", "ecrire"].includes(options.commande)) {
+    throw new Error("Commande attendue : exporter, extraire ou ecrire");
+  }
+  if (options.commande === "extraire") {
+    const extrait = extraire(
+      lireSauvegarde(options.sauvegarde),
+      JSON.parse(fs.readFileSync(options.fiches, "utf8")),
+    );
+    fs.writeFileSync(options.sortie, JSON.stringify(extrait), { flag: "wx" });
+    console.log(`Valeurs avant : ${extrait.traductions.length} fiche(s).`);
+    return;
   }
   const { PrismaClient } = require("/app/prisma/generated/client");
   const prisma = new PrismaClient();
@@ -231,6 +266,7 @@ module.exports = {
   PHRASE_APPLIQUER,
   ecrire,
   exporter,
+  extraire,
   lireSauvegarde,
 };
 

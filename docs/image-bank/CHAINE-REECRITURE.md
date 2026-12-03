@@ -21,9 +21,10 @@ gh workflow run galerie-reecriture.yml -R will383842/axion-ia --ref main \
   -f etape=proposer -f lots=tous -f reprise_run_id=<run L0>
 ```
 
-`reprise_run_id` : les fiches déjà validées ou refusées ne sont pas repayées, et la dépense
-des runs précédents reste comptée dans le plafond (90 $ au plus). Sans lui, le compteur
-repart de zéro. `refaire=<slug>` recalcule une fiche.
+`reprise_run_id` : les fiches déjà validées ou refusées ne sont pas repayées.
+`refaire=<slug>` recalcule une fiche. Le plafond (90 $ au plus) est cumulé sur tous les
+runs, avec ou sans reprise (artefacts `galerie-g9-11-depense`, 90 jours) ; si une dépense
+passée est illisible, le run est refusé. Ne relancez pas un run : lancez-en un nouveau.
 
 ## 3. Appliquer (la colonne `faq` doit être en ligne)
 
@@ -33,8 +34,9 @@ gh workflow run galerie-reecriture.yml -R will383842/axion-ia --ref main \
   -f confirmation="APPLIQUER LES FICHES VALIDEES"
 ```
 
-Sauvegarde FR + EN (serveur `/root/sauvegardes/galerie-g9-11/` et artefact 90 jours) avant la
-première écriture. Contrôler les 3 fiches, puis relancer sans `slugs`.
+Sauvegarde complète FR + EN sur le serveur seulement (`/root/sauvegardes/galerie-g9-11/`,
+droits 600, avec le journal), relue avant la première écriture. L'artefact (90 jours) ne porte
+que les valeurs avant des lignes FR publiées visées. Contrôler les 3 fiches, puis relancer sans `slugs`.
 
 La colonne `faq` reçoit `[{ "question": "…", "reponse": "…" }]` : la page doit lire ce format.
 

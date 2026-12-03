@@ -2,7 +2,7 @@
 // base : elle lit les pages et les images publiques et écrit des fichiers.
 //
 //   tsx scripts/image-bank/reecriture/proposer.mjs --lots L0 --plafond-usd 90 \
-//     --dossier travail [--parallele 6] [--refaire slug,slug]
+//     --deja-usd <dépense des runs précédents> --dossier travail [--parallele 6] [--refaire slug,slug]
 //
 // `--lots L0` (par défaut) : calibration de 10 fiches, puis la chaîne s'arrête.
 // Environnement : ANTHROPIC_API_KEY_COMPTE_B, repli ANTHROPIC_API_KEY_COMPTE_A.
@@ -11,7 +11,7 @@ import { join } from "node:path";
 
 import { controlerUnicite } from "../../../src/server/image-bank/reecriture/unicite.ts";
 
-import { Compteur, PlafondAtteint, creerClient } from "./client-api.mjs";
+import { Compteur, PlafondAtteint, creerClient, plafondRestant } from "./client-api.mjs";
 import { STATUTS_DEFINITIFS, etatNeuf, traiterFiche } from "./chaine.mjs";
 import { ecrireJson, enParallele, estLance, lireArguments, lireJson, liste } from "./commun.mjs";
 import { groupes, lotsDemandes, repartir } from "./lots.mjs";
@@ -20,20 +20,29 @@ import { planifier } from "./roles/pilote.mjs";
 import { ecrireTableau, fichierProposition, lirePropositions } from "./tableau.mjs";
 
 /**
- * Contrôle d'ensemble : chaque fiche validée contre toutes les autres, dans un
- * ordre stable. Une fiche trop proche repasse en correction (pas appliquée).
+ * Contrôle d'ensemble. Les fiches déjà `confirmee` (passées par ce contrôle lors
+ * d'un run précédent, donc peut-être appliquées) ne bougent jamais : c'est la
+ * NOUVELLE fiche trop proche qui repasse en correction. Les autres sont confirmées.
  */
 export function retrograder(etats) {
-  const gardees = [];
   const retrogradees = [];
   const validees = etats
     .filter((e) => e.statut === "validee")
     .sort((a, b) => a.slug.localeCompare(b.slug));
-  for (const etat of validees) {
-    const fiche = { ...etat.fiche, slug: etat.slug };
+  const comparee = (e) => ({ ...e.fiche, slug: e.slug });
+  const gardees = validees.filter((e) => e.confirmee).map(comparee);
+  for (const etat of validees.filter((e) => !e.confirmee)) {
+    const fiche = comparee(etat);
+    // Dans les deux sens : une ancienne ne doit pas non plus devenir fautive.
     const ratees = controlerUnicite(fiche, gardees);
+    for (const ancienne of gardees) {
+      for (const m of controlerUnicite(ancienne, [fiche])) {
+        if (m.champ !== "*") ratees.push({ ...m, proche: etat.slug });
+      }
+    }
     if (ratees.length === 0) {
       gardees.push(fiche);
+      etat.confirmee = true;
       continue;
     }
     etat.statut = etat.arbitre ? "refusee" : "en_correction";
@@ -52,7 +61,10 @@ export async function proposer(options) {
   const dossier = options.dossier ?? "travail";
   const lots = lotsDemandes(options.lots);
   const refaire = new Set(liste(options.refaire));
-  const compteur = new Compteur(options["plafond-usd"], join(dossier, "depense.json"));
+  const compteur = new Compteur(
+    plafondRestant(options["plafond-usd"], options["deja-usd"]),
+    join(dossier, "depense.json"),
+  );
   const appel = creerClient({
     cles: [process.env.ANTHROPIC_API_KEY_COMPTE_B, process.env.ANTHROPIC_API_KEY_COMPTE_A],
     compteur,
@@ -98,6 +110,8 @@ export async function proposer(options) {
         if (arreter(erreur)) break;
         console.warn(`Plan du groupe ${groupe.nom} indisponible : ${erreur.message}`);
         plan = {};
+        // Écrit quand même : une reprise ne repaie pas un appel pilote qui échoue.
+        ecrireJson(fichierPlan, plan);
       }
     }
 
@@ -122,7 +136,8 @@ export async function proposer(options) {
           anglesPris.push(etat.fiche.angle);
         } catch (erreur) {
           if (!arreter(erreur)) {
-            etat.statut = "erreur";
+            // Coupée = déjà payée, et le resterait : définitif (`--refaire` pour réessayer).
+            etat.statut = erreur.coupee ? "refusee" : "erreur";
             etat.erreur = String(erreur.message ?? erreur).slice(0, 300);
           }
           sauver(etat);
@@ -133,7 +148,9 @@ export async function proposer(options) {
     );
   }
 
-  for (const etat of retrograder(lirePropositions(dossier))) sauver(etat);
+  const etats = lirePropositions(dossier);
+  retrograder(etats);
+  for (const etat of etats) sauver(etat);
   const tableau = ecrireTableau(dossier);
   console.log(
     `Terminé : ${tableau.validees} validée(s), ${tableau.refusees} refusée(s), ${tableau.erreurs} erreur(s), ${tableau.depense_usd} $.`,

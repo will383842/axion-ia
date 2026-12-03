@@ -8,6 +8,12 @@ import { controlerUnicite } from "../../../src/server/image-bank/reecriture/unic
 
 import { ecrireJson, estLance, lireArguments, lireJson, liste } from "./commun.mjs";
 
+/** Aucun champ écrit ne porte de balise : `<` et `>` sont refusés partout. */
+export const chevrons = (fiche) =>
+  Object.entries(fiche)
+    .filter(([, valeur]) => /[<>]/.test(JSON.stringify(valeur)))
+    .map(([champ]) => ({ critere: 14, champ, message: "caractère < ou > interdit" }));
+
 export function preparer(validees, slugs = []) {
   if (!Array.isArray(validees) || validees.length === 0) {
     throw new Error("Aucune fiche validée à appliquer");
@@ -19,6 +25,7 @@ export function preparer(validees, slugs = []) {
   const refus = [];
   validees.forEach((v, i) => {
     const manquements = [
+      ...chevrons(v.fiche),
       ...controlerFiche(v.fiche, { slug: v.slug, module: v.module, villeSlug: v.villeSlug }),
       // Même ordre que la chaîne : chaque fiche contre celles qui la précèdent.
       ...controlerUnicite(toutes[i], toutes.slice(0, i)),

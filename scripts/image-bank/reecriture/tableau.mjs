@@ -49,7 +49,7 @@ export function resume(tableau) {
   return [
     "### Réécriture de la galerie",
     `Fiches : ${tableau.total} · validées ${tableau.validees} · refusées ${tableau.refusees} · en correction ${tableau.en_correction} · erreurs ${tableau.erreurs}`,
-    `Dépense cumulée : ${tableau.depense_usd.toFixed(2)} $ (${tableau.appels} appels)`,
+    `Dépense de ce run : ${tableau.depense_usd.toFixed(2)} $ (${tableau.appels} appels)`,
     "",
     "| Lot | Fiche | Statut | Tours | Critères ratés |",
     "| --- | --- | --- | --- | --- |",

@@ -3,7 +3,9 @@
 #
 #   proposer : lit les pages PUBLIQUES, appelle l'API Claude, produit des
 #              artefacts. Aucun accès base, aucun accès serveur.
-#   appliquer : sauvegarde JSON complète (FR + EN) PUIS écriture ligne par ligne.
+#   appliquer : sauvegarde JSON complète (FR + EN) gardée sur le SERVEUR, relue,
+#              PUIS écriture ligne par ligne. En artefact : seulement les valeurs
+#              AVANT des lignes FR publiées visées.
 #   retablir : remet les anciennes valeurs à partir d'une sauvegarde.
 #   verifier : lit les pages en ligne.
 #
@@ -86,6 +88,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      # Une relance du même run remettrait sa dépense à zéro : refusée.
+      - name: Premier essai seulement
+        run: |
+          [ "$GITHUB_RUN_ATTEMPT" = "1" ] || { echo "::error::Ne relancez pas ce run : lancez-en un nouveau avec reprise_run_id."; exit 1; }
+
       - name: Reprendre un run précédent
         if: inputs.reprise_run_id != ''
         env:
@@ -94,7 +101,17 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::reprise_run_id doit être un nombre."; exit 1; }
+          node "$CHAINE/origine.mjs" --run "$RUN"
           gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n galerie-g9-11-propositions -D travail
+
+      # Plafond cumulé : la dépense de tous les runs précédents est relue. Illisible = refus.
+      - name: Dépense déjà engagée
+        id: budget
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node "$CHAINE/budget.mjs" --dossier travail
 
       - name: Mesure d'unicité avant
         run: |
@@ -112,13 +129,23 @@ jobs:
         run: |
           set -euo pipefail
           pnpm exec tsx "$CHAINE/proposer.mjs" --dossier travail \
-            --lots "$LOTS" --plafond-usd "$PLAFOND" --parallele "$PARALLELE" --refaire "$REFAIRE"
+            --lots "$LOTS" --plafond-usd "$PLAFOND" --deja-usd "$DEJA_USD" --parallele "$PARALLELE" --refaire "$REFAIRE"
 
       - name: Mesure d'unicité après et résumé
         if: always()
         run: |
           pnpm exec tsx "$CHAINE/unicite.mjs" --source dossier --dossier travail --sortie travail/unicite-apres.json || true
-          if [ -f travail/tableau.md ]; then cat travail/tableau.md >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ ! -f travail/tableau.md ]; then echo "::error::travail/tableau.md absent : la chaîne n'a pas abouti."; exit 1; fi
+          cat travail/tableau.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Artefact de la dépense
+        if: always() && steps.budget.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: galerie-g9-11-depense
+          path: travail/depense.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Artefact des propositions
         if: always()
@@ -162,6 +189,7 @@ jobs:
           SLUGS: ${{ inputs.slugs }}
         run: |
           set -euo pipefail
+          node "$CHAINE/origine.mjs" --run "$RUN"
           gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n galerie-g9-11-propositions -D source
           pnpm exec tsx "$CHAINE/controler.mjs" --fiches source/fiches-validees.json --sortie a-appliquer.json --slugs "$SLUGS"
 
@@ -183,21 +211,34 @@ jobs:
           echo "CONTENEUR=$NOM" >> "$GITHUB_ENV"
           echo "HORODATAGE=$(date -u +%Y%m%dT%H%M%SZ)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
 
-      - name: Sauvegarde complète AVANT toute écriture
+      # La sauvegarde complète ne quitte JAMAIS le serveur (dépôt public). C'est la
+      # copie du serveur, relue, qui sert ensuite à l'extrait et à l'écriture.
+      - name: Sauvegarde complète sur le serveur, relue AVANT toute écriture
         run: |
           set -euo pipefail
-          ssh serveur "mkdir -p /root/sauvegardes/galerie-g9-11 /tmp/g911-$HORODATAGE"
+          ssh serveur "mkdir -p /tmp/g911-$HORODATAGE"
           scp "$CHAINE/appliquer.cjs" a-appliquer.json "serveur:/tmp/g911-$HORODATAGE/"
-          ssh serveur "docker cp /tmp/g911-$HORODATAGE/appliquer.cjs '$CONTENEUR':/tmp/appliquer-$HORODATAGE.cjs"
-          ssh serveur "docker cp /tmp/g911-$HORODATAGE/a-appliquer.json '$CONTENEUR':/tmp/fiches-$HORODATAGE.json"
-          ssh serveur "docker exec '$CONTENEUR' node /tmp/appliquer-$HORODATAGE.cjs exporter --sortie /tmp/sauvegarde-$HORODATAGE.json"
-          ssh serveur "docker cp '$CONTENEUR':/tmp/sauvegarde-$HORODATAGE.json /root/sauvegardes/galerie-g9-11/$HORODATAGE.json"
+          ssh serveur bash -s <<EOF
+          set -euo pipefail
+          umask 077
+          mkdir -p /root/sauvegardes/galerie-g9-11
+          chmod 700 /root/sauvegardes/galerie-g9-11
+          docker cp /tmp/g911-$HORODATAGE/appliquer.cjs '$CONTENEUR':/tmp/appliquer-$HORODATAGE.cjs
+          docker cp /tmp/g911-$HORODATAGE/a-appliquer.json '$CONTENEUR':/tmp/fiches-$HORODATAGE.json
+          docker exec '$CONTENEUR' node /tmp/appliquer-$HORODATAGE.cjs exporter --sortie /tmp/sauvegarde-$HORODATAGE.json
+          docker exec '$CONTENEUR' cat /tmp/sauvegarde-$HORODATAGE.json > /root/sauvegardes/galerie-g9-11/$HORODATAGE.json
+          chmod 600 /root/sauvegardes/galerie-g9-11/$HORODATAGE.json
+          docker exec -i '$CONTENEUR' sh -c 'cat > /tmp/relue-$HORODATAGE.json' < /root/sauvegardes/galerie-g9-11/$HORODATAGE.json
+          docker exec '$CONTENEUR' node /tmp/appliquer-$HORODATAGE.cjs extraire --sauvegarde /tmp/relue-$HORODATAGE.json --fiches /tmp/fiches-$HORODATAGE.json --sortie /tmp/avant-$HORODATAGE.json
+          docker exec '$CONTENEUR' cat /tmp/avant-$HORODATAGE.json > /tmp/g911-$HORODATAGE/avant.json
+          EOF
           mkdir -p sauvegarde
-          scp "serveur:/root/sauvegardes/galerie-g9-11/$HORODATAGE.json" sauvegarde/sauvegarde.json
-          jq -e '.version == 1 and (.traductions | length) > 0 and (.images | length) > 0' sauvegarde/sauvegarde.json >/dev/null
+          scp "serveur:/tmp/g911-$HORODATAGE/avant.json" sauvegarde/sauvegarde.json
+          jq -e '.version == 1 and (.traductions | length) > 0 and (.images | length) > 0
+            and all(.traductions[]; .languageCode == "fr" and .isPublished == true and (has("embeddedText") | not))' sauvegarde/sauvegarde.json >/dev/null
 
-      # La copie hors du serveur doit exister avant la première écriture.
-      - name: Artefact de la sauvegarde
+      # Les valeurs AVANT des seules lignes visées, hors du serveur avant la première écriture.
+      - name: Artefact des valeurs avant
         uses: actions/upload-artifact@v7
         with:
           name: galerie-g9-11-sauvegarde
@@ -212,11 +253,21 @@ jobs:
           set -euo pipefail
           mkdir -p journal
           # La phrase a été comparée mot pour mot à la première étape.
-          ssh serveur "docker exec '$CONTENEUR' node /tmp/appliquer-$HORODATAGE.cjs ecrire --sauvegarde /tmp/sauvegarde-$HORODATAGE.json --fiches /tmp/fiches-$HORODATAGE.json --confirmation '$CONFIRMATION'" | tee journal/application.log
+          # Le journal s'écrit au fil de l'eau sur le serveur : une coupure ne le perd pas.
+          ssh serveur bash -s <<EOF | tee journal/application.log
+          set -euo pipefail
+          umask 077
+          rc=0
+          docker exec '$CONTENEUR' node /tmp/appliquer-$HORODATAGE.cjs ecrire --sauvegarde /tmp/relue-$HORODATAGE.json --fiches /tmp/fiches-$HORODATAGE.json --confirmation '$CONFIRMATION' > /root/sauvegardes/galerie-g9-11/$HORODATAGE.journal.log || rc=\$?
+          cat /root/sauvegardes/galerie-g9-11/$HORODATAGE.journal.log
+          exit \$rc
+          EOF
 
       - name: Extraire le journal
-        if: always()
+        if: always() && env.HORODATAGE != ''
         run: |
+          mkdir -p journal
+          scp "serveur:/root/sauvegardes/galerie-g9-11/$HORODATAGE.journal.log" journal/application.log || true
           if [ -f journal/application.log ]; then sed -n 's/^J //p' journal/application.log > journal/journal.jsonl; fi
 
       - name: Artefact du journal
@@ -259,6 +310,7 @@ jobs:
           RUN: ${{ inputs.source_run_id }}
         run: |
           set -euo pipefail
+          node scripts/image-bank/reecriture/origine.mjs --run "$RUN"
           gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n galerie-g9-11-sauvegarde -D source
           gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n galerie-g9-11-journal -D source
           [ -s source/sauvegarde.json ] && [ -s source/journal.jsonl ]

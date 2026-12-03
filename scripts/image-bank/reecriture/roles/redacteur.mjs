@@ -112,7 +112,8 @@ export function rediger({ appel, modele, image, compter, ...contexte }) {
     {
       modele,
       effort: "medium",
-      maxTokens: 8000,
+      // La réflexion compte dedans : marge large, une réponse coupée est payée pour rien.
+      maxTokens: 16000,
       system: systemeCommun(),
       contenu: [image, { type: "text", text: demandeRedaction(contexte) }],
     },

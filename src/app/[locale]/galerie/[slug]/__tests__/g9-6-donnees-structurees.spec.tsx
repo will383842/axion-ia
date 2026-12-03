@@ -217,6 +217,28 @@ describe("G9-6 — signature et mention de droits", () => {
   });
 });
 
+describe("JSON-LD : pas de sortie de balise", () => {
+  it("écrit `<` en \\u003c et reste du JSON lisible", async () => {
+    bd.findFirst.mockResolvedValue({
+      ...traduction(),
+      title: "Audit </script><script>alert(1)</script>",
+      description: `</script><b>${"x".repeat(120)}`,
+    });
+    const html = renderToStaticMarkup(
+      (await ImageDetailPublicPage({ params: PARAMS })) as ReactNode,
+    );
+    const brut = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
+    expect(brut).not.toContain("<");
+    expect(brut).toContain("\\u003c");
+    expect(() => JSON.parse(brut)).not.toThrow();
+  });
+
+  it("le hub échappe aussi son JSON-LD", () => {
+    const src = readFileSync(join(process.cwd(), "src/app/[locale]/galerie/page.tsx"), "utf-8");
+    expect(src).toContain('JSON.stringify(graph).replace(/</g, "\\\\u003c")');
+  });
+});
+
 describe("G9-6 — en-tête du service", () => {
   it("ne mentionne plus Course | Event", () => {
     const src = readFileSync(

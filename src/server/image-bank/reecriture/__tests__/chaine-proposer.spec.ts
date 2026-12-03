@@ -109,6 +109,61 @@ describe("dépense", () => {
   });
 });
 
+describe("plafond cumulé entre runs", () => {
+  const jobs = (proposer: string) => [
+    {
+      steps: [
+        { name: "Dépense déjà engagée", conclusion: "success" },
+        { name: "Proposer", conclusion: proposer },
+      ],
+    },
+  ];
+  const sources = (lireDepense: (id: number) => unknown) => ({
+    runCourant: 3,
+    lister: () => [1, 2, 3].map((id) => ({ id, status: "completed" })),
+    jobs: (id: number) => jobs(id === 2 ? "skipped" : "failure"),
+    lireDepense,
+  });
+
+  it("additionne les runs passés et soustrait du plafond", async () => {
+    const { depenseAnterieure } = await charger("budget.mjs");
+    const { plafondRestant } = await charger("client-api.mjs");
+    expect(depenseAnterieure(sources(() => ({ total_usd: 12.5 })))).toBe(12.5);
+    expect(depenseAnterieure({ ...sources(() => null), lister: () => [] })).toBe(0);
+    expect(plafondRestant("90", "12.5")).toBe(77.5);
+    expect(() => plafondRestant("90", "90")).toThrow(/Plafond/);
+    expect(() => plafondRestant("90", undefined)).toThrow(/inconnue/);
+  });
+
+  it("refuse quand une dépense passée est illisible", async () => {
+    const { depenseAnterieure } = await charger("budget.mjs");
+    expect(() => depenseAnterieure(sources(() => ({})))).toThrow(/illisible/);
+    expect(() =>
+      depenseAnterieure(
+        sources(() => {
+          throw new Error("artefact expiré");
+        }),
+      ),
+    ).toThrow(/expiré/);
+  });
+});
+
+describe("unicité d'ensemble", () => {
+  it("rétrograde la fiche nouvelle, jamais celle déjà confirmée", async () => {
+    const { retrograder } = await charger("proposer.mjs");
+    const etat = (slug: string, confirmee: boolean) => ({
+      slug,
+      statut: "validee",
+      arbitre: false,
+      fiche: FICHE_AUDIT,
+      ...(confirmee ? { confirmee } : {}),
+    });
+    const etats = [etat("a-nouvelle", false), etat("z-ancienne", true)];
+    expect(retrograder(etats).map((e: { slug: string }) => e.slug)).toEqual(["a-nouvelle"]);
+    expect(etats[1]!.statut).toBe("validee");
+  });
+});
+
 describe("lots", () => {
   it("L0 par défaut, dix fiches de calibration", async () => {
     const { calibration, lotsDemandes } = await charger("lots.mjs");

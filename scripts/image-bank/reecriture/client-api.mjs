@@ -42,6 +42,17 @@ export function plafondEffectif(demande) {
   return Math.min(n, PLAFOND_DUR_USD);
 }
 
+/** Le plafond de la campagne moins ce que les runs précédents ont déjà dépensé. */
+export function plafondRestant(demande, deja) {
+  const n = deja === undefined || deja === "" ? NaN : Number(deja);
+  if (!Number.isFinite(n) || n < 0) throw new Error("Dépense antérieure inconnue : refus");
+  const plafond = plafondEffectif(demande);
+  if (n >= plafond) {
+    throw new PlafondAtteint(`Plafond de ${plafond} $ déjà atteint : ${n.toFixed(2)} $ dépensés`);
+  }
+  return plafond - n;
+}
+
 export function coutReel(modele, usage) {
   const t = TARIFS[modele];
   if (!t || !usage) throw new Error(`Coût impossible à calculer pour ${modele}`);
@@ -137,7 +148,10 @@ export function creerClient({ cles, compteur, fetchImpl = fetch, patienter = att
           const coutUsd = coutReel(requete.modele, donnees.usage);
           compteur.solder(maximum, coutUsd);
           if (donnees.stop_reason === "max_tokens") {
-            throw Object.assign(new Error("Réponse coupée (max_tokens)"), { solde: true });
+            throw Object.assign(new Error("Réponse coupée (max_tokens)"), {
+              solde: true,
+              coupee: true,
+            });
           }
           const texte = (donnees.content ?? [])
             .filter((b) => b.type === "text")

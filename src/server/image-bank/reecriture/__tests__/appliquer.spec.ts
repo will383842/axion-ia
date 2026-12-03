@@ -7,7 +7,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { DOSSIER_CHAINE, chargerCjs } from "./charger-script";
+import { DOSSIER_CHAINE, charger, chargerCjs } from "./charger-script";
 import { FICHE_AUDIT } from "./fiches-exemples";
 
 type Ligne = Record<string, unknown> & { id: unknown; updatedAt: Date };
@@ -43,6 +43,15 @@ function monde() {
     isPublished: true,
     embeddedText: "texte lu",
     title: "Ancien titre",
+    alt: null,
+    caption: null,
+    description: null,
+    aiSummary: null,
+    metaTitle: null,
+    metaDescription: null,
+    ogTitle: null,
+    ogDescription: null,
+    embedTitle: null,
     faq: null,
     updatedAt: AVANT,
   };
@@ -121,6 +130,76 @@ describe("appliquer", () => {
       faq: null,
     });
     expect(m.prisma.imageAsset.lignes[0]!.keywordsPrimary).toBe("ancien");
+  });
+});
+
+describe("données et refus", () => {
+  it("l'extrait public ne porte que les lignes FR publiées visées, sans texte d'image", () => {
+    const { extraire } = chargerCjs("appliquer.cjs");
+    const { sauvegarde } = monde();
+    const t = sauvegarde.traductions[0];
+    sauvegarde.traductions.push(
+      { ...t, id: 2, languageCode: "en", isPublished: false },
+      { ...t, id: 3, slug: "autre" },
+      { ...t, id: 4, isPublished: false },
+    );
+    const extrait = extraire(sauvegarde, FICHES);
+    expect(extrait.traductions.map((l: { id: number }) => l.id)).toEqual([1]);
+    expect(extrait.traductions[0]).not.toHaveProperty("embeddedText");
+    expect(extrait.images).toHaveLength(1);
+  });
+
+  it("n'écrit rien si un champ porte < ou >", async () => {
+    const { ecrire } = chargerCjs("appliquer.cjs");
+    const m = monde();
+    const fiches = [{ slug: "fiche", fiche: { ...FICHE_AUDIT, caption: "a </script> b" } }];
+    await expect(ecrire({ ...m, fiches, journal: () => {} })).rejects.toThrow(/< ou >/);
+    expect(m.prisma.imageAssetTranslation.lignes[0]!.title).toBe("Ancien titre");
+    const { preparer } = await charger("controler.mjs");
+    expect(() => preparer(fiches)).toThrow(/< ou >/);
+  });
+
+  it("le retour arrière refuse tout champ hors liste et toute autre version", async () => {
+    const m = monde();
+    const { journal } = await appliquer(m);
+    const { CHAMPS_PERMIS, retablir } = chargerCjs("retablir.cjs");
+    const { CHAMPS_IMAGE, CHAMPS_TRADUCTION } = chargerCjs("appliquer.cjs");
+    expect(CHAMPS_PERMIS).toEqual({
+      traduction: Object.keys(CHAMPS_TRADUCTION),
+      image: Object.keys(CHAMPS_IMAGE),
+    });
+    const intrus = { ...journal.find((e) => e.type === "intention"), champs: ["isPublished"] };
+    const options = { ...m, jsonNul: null, noter: () => {} };
+    await expect(retablir({ ...options, journal: [intrus, ...journal] })).rejects.toThrow(
+      /interdit/,
+    );
+    await expect(
+      retablir({ ...options, journal, sauvegarde: { ...m.sauvegarde, version: 2 } }),
+    ).rejects.toThrow(/Version/);
+    expect(m.prisma.imageAssetTranslation.lignes[0]!.title).toBe(FICHE_AUDIT.title);
+  });
+
+  it("n'accepte qu'un run manuel du propriétaire, depuis main, de ce workflow", async () => {
+    const { ecartsOrigine } = await charger("origine.mjs");
+    const run = {
+      path: ".github/workflows/galerie-reecriture.yml",
+      event: "workflow_dispatch",
+      head_branch: "main",
+      actor: { login: "moi" },
+      triggering_actor: { login: "moi" },
+      head_repository: { full_name: "moi/depot" },
+    };
+    const attendu = { depot: "moi/depot", proprietaire: "moi" };
+    expect(ecartsOrigine(run, attendu)).toEqual([]);
+    for (const faux of [
+      { path: ".github/workflows/autre.yml" },
+      { event: "pull_request" },
+      { head_branch: "branche" },
+      { actor: { login: "tiers" } },
+      { head_repository: { full_name: "tiers/depot" } },
+    ]) {
+      expect(ecartsOrigine({ ...run, ...faux }, attendu)).toHaveLength(1);
+    }
   });
 });
 

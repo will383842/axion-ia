@@ -338,7 +338,8 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     <div className="container mx-auto max-w-6xl px-4 py-10">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph) }}
+        // Un texte de la base contenant `</script>` ne doit pas fermer la balise.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
       />
 
       {/* Breadcrumb visible — complète le BreadcrumbList JSON-LD + maillage. */}

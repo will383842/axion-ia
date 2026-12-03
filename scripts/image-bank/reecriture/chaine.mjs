@@ -7,6 +7,7 @@ import { noterFiche } from "../../../src/server/image-bank/reecriture/grille.ts"
 import { controlerUnicite } from "../../../src/server/image-bank/reecriture/unicite.ts";
 
 import { MODELE_OPUS, MODELE_SONNET } from "./client-api.mjs";
+import { chevrons } from "./controler.mjs";
 import { controler } from "./roles/controleurs.mjs";
 import { aRelire, relire } from "./roles/pilote.mjs";
 import { rediger } from "./roles/redacteur.mjs";
@@ -40,6 +41,7 @@ const contexte = (page) => ({
 /** Les contrôles à 0 $ : règles de la fiche, puis unicité contre les fiches validées. */
 export function controlesGratuits(fiche, page, acceptees) {
   return [
+    ...chevrons(fiche),
     ...controlerFiche(fiche, contexte(page)),
     ...controlerUnicite({ ...fiche, slug: page.slug }, acceptees),
   ];
@@ -95,17 +97,24 @@ export async function traiterFiche({
   };
   while (etat.tours < TOURS_MAX || !etat.arbitre) {
     const arbitrage = etat.tours >= TOURS_MAX;
-    const fiche = await rediger({
-      appel,
-      modele: arbitrage ? MODELE_OPUS : MODELE_SONNET,
-      image,
-      compter,
-      page,
-      consignePilote,
-      anglesPris,
-      retours: etat.retours,
-      precedente: etat.fiche,
-    });
+    // Une rédaction déjà payée mais pas encore contrôlée est reprise telle quelle.
+    let fiche = etat.a_evaluer ? etat.fiche : null;
+    if (!fiche) {
+      fiche = await rediger({
+        appel,
+        modele: arbitrage ? MODELE_OPUS : MODELE_SONNET,
+        image,
+        compter,
+        page,
+        consignePilote,
+        anglesPris,
+        retours: etat.retours,
+        precedente: etat.fiche,
+      });
+      etat.fiche = fiche;
+      etat.a_evaluer = true;
+      sauver(etat);
+    }
     const retours = await evaluer({ appel, fiche, page, image, acceptees, compter });
     // Une autre fiche a pu être validée pendant les appels : unicité revérifiée ici,
     // sans aucune attente entre le contrôle et l'inscription.
@@ -114,7 +123,7 @@ export async function traiterFiche({
     }
     if (arbitrage) etat.arbitre = true;
     else etat.tours++;
-    etat.fiche = fiche;
+    delete etat.a_evaluer;
     etat.retours = retours;
     etat.rates = numeros(retours);
     if (retours.length === 0) {
