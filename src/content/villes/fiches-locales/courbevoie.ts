@@ -238,7 +238,7 @@ export const FICHE_COURBEVOIE: FicheLocale = {
     },
     {
       q: "Les équipes d’une grande structure financière peuvent-elles suivre la formation ?",
-      a: "La séance de formation accueille 15 personnes au plus : elle vise une équipe ou une direction, pas l’ensemble d’une grande structure. À Courbevoie, l’Urssaf recense 251 établissements financiers et d’assurance, pour 13 303 salariés: les besoins y sont très divers. L’échange gratuit qui précède la réservation aide à désigner l’équipe concernée.",
+      a: "La séance de formation accueille 15 personnes au plus : elle vise une équipe ou une direction, pas l’ensemble d’une grande structure. À Courbevoie, l’Urssaf recense 251 établissements financiers et d’assurance, pour 13 303 salariés : les besoins y sont très divers. L’échange gratuit qui précède la réservation aide à désigner l’équipe concernée.",
     },
     {
       q: "Quelles communes relèvent du même ensemble que Courbevoie ?",

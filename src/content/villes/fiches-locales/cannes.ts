@@ -103,7 +103,7 @@ export const FICHE_CANNES: FicheLocale = {
     },
     {
       q: "Une entreprise du Cannet ou de Mougins peut-elle réserver ?",
-      a: "Oui : Le Cannet, Mougins, Mandelieu-la-Napoule et Théoule-sur-Mer forment avec Cannes l’agglomération Cannes Pays de Lérins, et leurs entreprises peuvent réserver au même titre que celles de la ville centre. Le groupe compte 15 personnes au maximum. Le premier échange gratuit convient du lieu et de la date.",
+      a: "Oui : Le Cannet, Mougins, Mandelieu-la-Napoule et Théoule-sur-Mer forment avec Cannes l’agglomération Cannes Pays de Lérins, et leurs entreprises peuvent réserver au même titre que celles de la ville centre. Le groupe compte 15 personnes au maximum. On arrête le lieu et la date au premier échange gratuit.",
     },
     {
       q: "Que montrent les chiffres de l’immobilier à Cannes ?",
