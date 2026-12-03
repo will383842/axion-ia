@@ -57,6 +57,7 @@ describe("images retirées de la galerie", () => {
     "src/server/press/queries.ts",
     "src/server/site-explorer/route-enumerator.ts",
     "scripts/indexnow-ping.ts",
+    "src/server/content-gen/images/assign-hero-image.ts",
   ])("%s applique la liste des images retirées", (f) => {
     expect(lire(f)).toMatch(/SANS_IMAGES_RETIREES|TRADUCTION_SANS_RETIREES|SLUGS_IMAGES_RETIREES/);
   });
