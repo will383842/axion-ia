@@ -5,6 +5,9 @@ import {
   ROUTES_AVEC_INFOGRAPHIES,
   estRouteAvecInfographies,
 } from "../../../src/server/epingles/routes-avec-infographies";
+import { CHEMINS_GRENOBLE_AUTORISES } from "../../../src/server/epingles/mots-interdits-envoi";
+import { VILLES_INDEXEES_SLUGS } from "../../../src/content/villes/villes-indexees";
+import { VILLES as ALL_VILLES } from "../../../src/content/villes";
 
 const COMPOSANT =
   /import\s*\{[^}]*\bInfographiesDeLaPage\b[^}]*\}\s*from\s*["']@\/components\/epingles\/InfographiesDeLaPage["']/;
@@ -60,8 +63,28 @@ describe("ROUTES_AVEC_INFOGRAPHIES (liste fermée de départ)", () => {
       "/fr/a-propos",
       "/fr/equipe/williams",
       "/fr/journee-ia",
+      // S-6
+      "/fr/guides/un-guide-quelconque",
+      "/fr/glossaire/un-terme",
+      "/fr/implantations/auvergne-rhone-alpes/lyon",
+      "/fr/implantations/auvergne-rhone-alpes/grenoble",
     ])
       expect(estRouteAvecInfographies(c), c).toBe(true);
+  });
+  it("S-6 : les villes sans fiche locale indexée restent hors liste", () => {
+    const hors = ALL_VILLES.map((v) => v.slug).find((s) => !VILLES_INDEXEES_SLUGS.includes(s));
+    expect(hors).toBeTruthy();
+    expect(estRouteAvecInfographies(`/fr/implantations/auvergne-rhone-alpes/${hors}`)).toBe(false);
+    expect(estRouteAvecInfographies("/fr/implantations/auvergne-rhone-alpes")).toBe(false);
+    expect(estRouteAvecInfographies("/fr/guides")).toBe(false);
+    expect(estRouteAvecInfographies("/fr/glossaire")).toBe(false);
+  });
+  it("S-6 : secteur × activité n'est pas listé (301 vers le pilier depuis le 2026-12-02)", () => {
+    expect(estRouteAvecInfographies("/fr/secteurs/btp_immobilier/audit")).toBe(false);
+  });
+  it("S-6 : le nom de la ville d'origine n'est autorisé que sur sa propre page", () => {
+    expect(CHEMINS_GRENOBLE_AUTORISES).toEqual(["/fr/implantations/auvergne-rhone-alpes/grenoble"]);
+    for (const c of CHEMINS_GRENOBLE_AUTORISES) expect(estRouteAvecInfographies(c)).toBe(true);
   });
   it("refuse les pages hors liste, les valeurs inconnues, EN et les personas", () => {
     for (const c of [
@@ -74,7 +97,6 @@ describe("ROUTES_AVEC_INFOGRAPHIES (liste fermée de départ)", () => {
       "/fr/roi/",
       "/fr/blog",
       "/fr/blog/Majuscule",
-      "/fr/implantations/auvergne-rhone-alpes/grenoble",
     ])
       expect(estRouteAvecInfographies(c), c).toBe(false);
   });

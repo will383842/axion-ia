@@ -32,6 +32,7 @@ import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
 import { Cta } from "@/components/marketing/Cta";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { ArticleCard } from "@/components/marketing/ArticleCard";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { Illustration } from "@/components/visual/Illustration";
@@ -447,6 +448,11 @@ export default async function VillePage({ params }: Props) {
           </Container>
         </Section>
       ) : null}
+
+      <InfographiesDeLaPage
+        chemin={`/fr/implantations/${region.slug}/${ville.slug}`}
+        locale={loc}
+      />
 
       {/* ── CTA final ── */}
       <section
