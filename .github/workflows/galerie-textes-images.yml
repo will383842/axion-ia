@@ -1,0 +1,279 @@
+# Galerie : texte lu dans les images (transcriptions) et crédit XMP des WebP.
+# Lancement MANUEL SEULEMENT (aucun déclencheur automatique), par le propriétaire du dépôt,
+# depuis main. Essai par défaut : rien n'est écrit sans etape=appliquer ET la phrase exacte.
+#
+#   script=transcriptions : scripts/image-bank/transcrire-texte-images.cjs
+#       Écrit ImageAssetTranslation.embeddedText (FR), seulement s'il est vide, jamais
+#       d'écrasement, aucun DELETE. Source : docs/image-bank/transcriptions.json (versionné).
+#       appliquer : essai d'abord, puis sauvegarde « avant » des lignes visées, copiée en
+#       ARTEFACT avant la première écriture (valeurs vides par construction : rien de sensible),
+#       puis écriture.
+#   script=credit-xmp : scripts/image-bank/ecrire-xmp.mts (embarqué en un fichier sur le runner)
+#       Écrit le crédit et la licence XMP dans les WebP du volume de production de la banque
+#       d'images, en place (fichier temporaire voisin puis renommage), SANS ré-encoder : les
+#       pixels sont identiques. Idempotent : un paquet XMP existant est remplacé, jamais doublé
+#       (octet pour octet, verrouillé par src/server/image-bank/__tests__/xmp-banque.spec.ts).
+#       Le volume est vérifié avant tout : point de montage lu dans le conteneur, volume Docker
+#       nommé <COOLIFY_APP_UUID>-image-bank, monté en écriture. Autre chose = refus.
+#       ⚠️ Réécrire un fichier change son contenu donc, à terme, son fileHash et le ?v= de ses
+#       URLs. Ce workflow ne touche pas la base : le recalcul des empreintes reste une étape à
+#       part, en un seul lot, avec l'accord de Will. L'inventaire sha256 AVANT est en artefact.
+#
+#   gh workflow run galerie-textes-images.yml -R will383842/axion-ia --ref main \
+#     -f script=transcriptions -f etape=essai
+#
+# Secrets : HETZNER_SSH_KEY, HETZNER_HOST et COOLIFY_APP_UUID, les mêmes que
+# galerie-reecriture.yml et image-bank-seed.yml. AUCUN secret nouveau. Dépôt PUBLIC : aucune
+# valeur n'est écrite ici, aucune saisie libre n'est recopiée dans un script (tout passe par
+# une variable d'environnement validée), et les scripts n'impriment que des slugs et des
+# compteurs.
+
+name: Galerie · textes des images et crédit XMP
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script"
+        type: choice
+        options: [transcriptions, credit-xmp]
+        default: transcriptions
+      etape:
+        description: "Étape (essai par défaut : rien n'est écrit)"
+        type: choice
+        options: [essai, appliquer]
+        default: essai
+      annee:
+        description: "credit-xmp + appliquer : année de publication (AAAA) du copyrightNotice"
+        default: ""
+      confirmation:
+        description: "appliquer : ECRIRE LES TRANSCRIPTIONS (transcriptions) ou ECRIRE LE CREDIT XMP (credit-xmp)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: galerie-textes-images
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "24"
+  PNPM_VERSION: 10.33.4
+  SKIP_ENV_VALIDATION: "true"
+
+jobs:
+  executer:
+    name: Exécuter (essai ou écriture)
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Entrées et phrase de confirmation
+        env:
+          SCRIPT: ${{ inputs.script }}
+          ETAPE: ${{ inputs.etape }}
+          ANNEE: ${{ inputs.annee }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          case "$SCRIPT" in transcriptions | credit-xmp) ;; *) echo "::error::script inconnu."; exit 1 ;; esac
+          case "$ETAPE" in essai | appliquer) ;; *) echo "::error::etape inconnue."; exit 1 ;; esac
+          if [ "$ETAPE" = "appliquer" ]; then
+            if [ "$SCRIPT" = "transcriptions" ]; then ATTENDUE="ECRIRE LES TRANSCRIPTIONS"; else ATTENDUE="ECRIRE LE CREDIT XMP"; fi
+            [ "$CONFIRMATION" = "$ATTENDUE" ] || { echo "::error::Phrase de confirmation absente ou inexacte."; exit 1; }
+            if [ "$SCRIPT" = "credit-xmp" ]; then
+              [[ "$ANNEE" =~ ^20[0-9]{2}$ ]] && [ "$ANNEE" -ge 2024 ] || { echo "::error::annee (AAAA, 2024 ou plus) obligatoire pour credit-xmp + appliquer."; exit 1; }
+            fi
+          fi
+          echo "Script : $SCRIPT · étape : $ETAPE" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Seul credit-xmp (TypeScript) a besoin de Node et des dépendances, pour l'embarquer
+      # en un fichier. Le script « transcriptions » est du CommonJS pur.
+      - uses: pnpm/action-setup@v5
+        if: inputs.script == 'credit-xmp'
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        if: inputs.script == 'credit-xmp'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - name: Embarquer ecrire-xmp.mts en un fichier
+        if: inputs.script == 'credit-xmp'
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          mkdir -p paquet
+          # esbuild est la dépendance de tsx : on le résout depuis tsx, sans dépendance nouvelle.
+          node -e "
+            const { createRequire } = require('node:module');
+            const esbuild = createRequire(require.resolve('tsx/package.json'))('esbuild');
+            esbuild.build({ entryPoints: ['scripts/image-bank/ecrire-xmp.mts'], bundle: true,
+              platform: 'node', format: 'cjs', target: 'node22', outfile: 'paquet/ecrire-xmp.cjs',
+              logLevel: 'error' }).catch(() => process.exit(1));
+          "
+          [ -s paquet/ecrire-xmp.cjs ]
+
+      - name: Accès au serveur et conteneur
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          HOTE: ${{ secrets.HETZNER_HOST || '178.105.55.15' }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          set -euo pipefail
+          [ -n "$HETZNER_SSH_KEY" ] && [ -n "$HOTE" ] && [ -n "$COOLIFY_APP_UUID" ] || { echo "::error::Secrets HETZNER_SSH_KEY, HETZNER_HOST ou COOLIFY_APP_UUID manquants."; exit 1; }
+          mkdir -p ~/.ssh
+          printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H -T 8 "$HOTE" >> ~/.ssh/known_hosts 2>/dev/null
+          printf 'Host serveur\n  HostName %s\n  User root\n  BatchMode yes\n' "$HOTE" >> ~/.ssh/config
+          NOM=$(ssh serveur 'docker ps --format "{{.Names}}"' | awk -v u="$COOLIFY_APP_UUID" 'index($1, u) == 1 {print $1; exit}')
+          [[ "$NOM" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "::error::Conteneur introuvable."; exit 1; }
+          echo "CONTENEUR=$NOM" >> "$GITHUB_ENV"
+          echo "HORODATAGE=$(date -u +%Y%m%dT%H%M%SZ)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+          mkdir -p rapport
+
+      # ───────────────────────── transcriptions ─────────────────────────
+
+      - name: Copier le script et ses entrées dans le conteneur
+        if: inputs.script == 'transcriptions'
+        run: |
+          set -euo pipefail
+          ssh serveur "mkdir -p /tmp/gti-$HORODATAGE/scripts/image-bank /tmp/gti-$HORODATAGE/docs/image-bank"
+          scp scripts/image-bank/transcrire-texte-images.cjs "serveur:/tmp/gti-$HORODATAGE/scripts/image-bank/"
+          scp scripts/regles-fiche-images.cjs "serveur:/tmp/gti-$HORODATAGE/scripts/"
+          scp docs/image-bank/transcriptions.json "serveur:/tmp/gti-$HORODATAGE/docs/image-bank/"
+          ssh serveur "docker cp /tmp/gti-$HORODATAGE '$CONTENEUR':/tmp/gti-$HORODATAGE"
+
+      # Toujours joué, même avant une écriture : le rapport est lu dans les logs ET en artefact.
+      - name: Essai à blanc (transcriptions)
+        if: inputs.script == 'transcriptions'
+        run: |
+          set -euo pipefail
+          ssh serveur "docker exec '$CONTENEUR' node /tmp/gti-$HORODATAGE/scripts/image-bank/transcrire-texte-images.cjs" | tee rapport/essai-transcriptions.log
+          cat rapport/essai-transcriptions.log >> "$GITHUB_STEP_SUMMARY"
+
+      # Sauvegarde AVANT toute écriture : produite sans écrire, relue sur le serveur, copiée en
+      # artefact par l'étape suivante, AVANT l'étape d'écriture.
+      - name: Sauvegarde des lignes visées (aucune écriture)
+        if: inputs.script == 'transcriptions' && inputs.etape == 'appliquer'
+        run: |
+          set -euo pipefail
+          ssh serveur "mkdir -p /root/sauvegardes/galerie-textes-images && chmod 700 /root/sauvegardes/galerie-textes-images"
+          ssh serveur "docker exec '$CONTENEUR' node /tmp/gti-$HORODATAGE/scripts/image-bank/transcrire-texte-images.cjs --sauvegarder-seulement /tmp/avant-$HORODATAGE.json" | tee -a rapport/essai-transcriptions.log
+          ssh serveur "umask 077; docker exec '$CONTENEUR' cat /tmp/avant-$HORODATAGE.json > /root/sauvegardes/galerie-textes-images/$HORODATAGE.avant.json"
+          mkdir -p sauvegarde
+          scp "serveur:/root/sauvegardes/galerie-textes-images/$HORODATAGE.avant.json" sauvegarde/avant.json
+          jq -e '.avant | type == "array"' sauvegarde/avant.json >/dev/null
+
+      - name: Artefact de la sauvegarde avant
+        if: inputs.script == 'transcriptions' && inputs.etape == 'appliquer'
+        uses: actions/upload-artifact@v7
+        with:
+          name: galerie-textes-images-avant
+          path: sauvegarde/avant.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Écrire les transcriptions
+        if: inputs.script == 'transcriptions' && inputs.etape == 'appliquer'
+        run: |
+          set -euo pipefail
+          # La phrase a été comparée mot pour mot à la première étape.
+          ssh serveur "docker exec '$CONTENEUR' node /tmp/gti-$HORODATAGE/scripts/image-bank/transcrire-texte-images.cjs --appliquer --sauvegarde /tmp/avant-ecriture-$HORODATAGE.json" | tee rapport/application-transcriptions.log
+          cat rapport/application-transcriptions.log >> "$GITHUB_STEP_SUMMARY"
+
+      # ───────────────────────── credit-xmp ─────────────────────────
+
+      # Le volume visé doit être celui de PRODUCTION : lu dans le conteneur applicatif de
+      # l'application Coolify, monté en écriture, volume Docker <COOLIFY_APP_UUID>-image-bank
+      # (le même que scripts/vps/run-files-backup.sh sauvegarde). Autre chose : refus.
+      - name: Vérifier le volume de production
+        if: inputs.script == 'credit-xmp'
+        env:
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          set -euo pipefail
+          RACINE=$(ssh serveur "docker exec '$CONTENEUR' sh -c 'printf %s \"\${IMAGE_BANK_STORAGE_PATH:-/var/data/image-bank}\"'")
+          [[ "$RACINE" =~ ^/[A-Za-z0-9_./-]+$ ]] || { echo "::error::Chemin du volume illisible."; exit 1; }
+          MONTAGE=$(ssh serveur "docker inspect -f '{{range .Mounts}}{{.Destination}}|{{.Type}}|{{.Name}}|{{.RW}}{{println}}{{end}}' '$CONTENEUR'" | awk -F'|' -v r="$RACINE" '$1 == r {print; exit}')
+          echo "Volume lu : racine=$RACINE montage=$(echo "$MONTAGE" | awk -F'|' '{print $2"|"$4}')" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$(echo "$MONTAGE" | awk -F'|' '{print $2}')" = "volume" ] || { echo "::error::$RACINE n'est pas un volume Docker : refus."; exit 1; }
+          [ "$(echo "$MONTAGE" | awk -F'|' '{print $4}')" = "true" ] || { echo "::error::Volume monté en lecture seule : refus."; exit 1; }
+          [ "$(echo "$MONTAGE" | awk -F'|' '{print $3}')" = "${COOLIFY_APP_UUID}-image-bank" ] || { echo "::error::Ce n'est pas le volume <application>-image-bank de production : refus."; exit 1; }
+          echo "RACINE_VOLUME=$RACINE" >> "$GITHUB_ENV"
+
+      - name: Copier le paquet et la fiche des crédits dans le conteneur
+        if: inputs.script == 'credit-xmp'
+        run: |
+          set -euo pipefail
+          ssh serveur "mkdir -p /tmp/gti-$HORODATAGE/docs/image-bank/williams"
+          scp paquet/ecrire-xmp.cjs scripts/image-bank/manifeste-volume.cjs "serveur:/tmp/gti-$HORODATAGE/"
+          scp docs/image-bank/williams/fiches.json "serveur:/tmp/gti-$HORODATAGE/docs/image-bank/williams/"
+          ssh serveur "docker cp /tmp/gti-$HORODATAGE '$CONTENEUR':/tmp/gti-$HORODATAGE"
+
+      # Lecture seule : le manifeste relie <uuid>/<fichier>.webp au slug (lu en base).
+      - name: Manifeste du volume
+        if: inputs.script == 'credit-xmp'
+        run: |
+          set -euo pipefail
+          ssh serveur "docker exec '$CONTENEUR' node /tmp/gti-$HORODATAGE/manifeste-volume.cjs --dir '$RACINE_VOLUME' --sortie /tmp/gti-$HORODATAGE-manifeste.json" | tee rapport/manifeste.log
+
+      - name: Essai à blanc (crédit XMP)
+        if: inputs.script == 'credit-xmp'
+        run: |
+          set -euo pipefail
+          ssh serveur "docker exec -w /tmp/gti-$HORODATAGE '$CONTENEUR' node ./ecrire-xmp.cjs --dir='$RACINE_VOLUME' --manifeste=/tmp/gti-$HORODATAGE-manifeste.json" | tee rapport/essai-credit-xmp.log
+          cat rapport/essai-credit-xmp.log >> "$GITHUB_STEP_SUMMARY"
+
+      # Inventaire sha256 de tous les WebP AVANT écriture, en artefact (liste de chemins
+      # <uuid>/<fichier> et d'empreintes : rien de sensible, ce sont des images publiques).
+      - name: Inventaire avant écriture
+        if: inputs.script == 'credit-xmp' && inputs.etape == 'appliquer'
+        run: |
+          set -euo pipefail
+          mkdir -p sauvegarde
+          ssh serveur "docker exec -w '$RACINE_VOLUME' '$CONTENEUR' sh -c \"find . -type f -name '*.webp' -not -path './.import-tmp/*' -print0 | sort -z | xargs -0 sha256sum\"" > sauvegarde/inventaire-avant.sha256
+          [ -s sauvegarde/inventaire-avant.sha256 ]
+          wc -l < sauvegarde/inventaire-avant.sha256
+
+      - name: Artefact de l'inventaire avant
+        if: inputs.script == 'credit-xmp' && inputs.etape == 'appliquer'
+        uses: actions/upload-artifact@v7
+        with:
+          name: galerie-textes-images-inventaire-avant
+          path: sauvegarde/inventaire-avant.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Écrire le crédit XMP
+        if: inputs.script == 'credit-xmp' && inputs.etape == 'appliquer'
+        env:
+          ANNEE: ${{ inputs.annee }}
+        run: |
+          set -euo pipefail
+          # Utilisateur par défaut du conteneur (celui qui possède le volume), jamais root.
+          ssh serveur "docker exec -w /tmp/gti-$HORODATAGE '$CONTENEUR' node ./ecrire-xmp.cjs --dir='$RACINE_VOLUME' --manifeste=/tmp/gti-$HORODATAGE-manifeste.json --appliquer --annee=$ANNEE" | tee rapport/application-credit-xmp.log
+          cat rapport/application-credit-xmp.log >> "$GITHUB_STEP_SUMMARY"
+
+      # ───────────────────────── commun ─────────────────────────
+
+      - name: Artefact du rapport
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: galerie-textes-images-rapport
+          path: rapport/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Nettoyer les copies temporaires
+        if: always() && env.HORODATAGE != ''
+        run: |
+          ssh serveur "docker exec -u 0 '$CONTENEUR' sh -c 'rm -rf /tmp/gti-$HORODATAGE* /tmp/avant-*$HORODATAGE.json'" || true
+          ssh serveur "rm -rf /tmp/gti-$HORODATAGE" || true

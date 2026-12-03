@@ -37,3 +37,19 @@ describe("motifRefuse", () => {
     expect(motifRefuse("axion-ia-x", "Ce qui est dit. Ce qui est retenu.")).toBeNull();
   });
 });
+
+describe("lireArguments : sauvegarde seule", () => {
+  const { lireArguments } = require("../../../../scripts/image-bank/transcrire-texte-images.cjs");
+  it("--sauvegarder-seulement ne vaut pas --appliquer", () => {
+    const o = lireArguments(["--sauvegarder-seulement", "/tmp/a.json"]);
+    expect(o.appliquer).toBe(false);
+    expect(o.sauvegardeSeule).toBe("/tmp/a.json");
+  });
+  it("par défaut : essai, aucune sauvegarde", () => {
+    expect(lireArguments([])).toEqual({
+      appliquer: false,
+      sauvegarde: null,
+      sauvegardeSeule: null,
+    });
+  });
+});

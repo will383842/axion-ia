@@ -3,6 +3,8 @@
  *
  *   node scripts/image-bank/transcrire-texte-images.cjs                 # essai à blanc (défaut)
  *   node scripts/image-bank/transcrire-texte-images.cjs --appliquer --sauvegarde /chemin/avant.json
+ *   node scripts/image-bank/transcrire-texte-images.cjs --sauvegarder-seulement /chemin/avant.json
+ *     # écrit l'état « avant » des lignes visées et s'arrête : AUCUNE écriture en base
  *
  * Source : `docs/image-bank/transcriptions.json` (versionné) = [{ "slug": "...", "texte": "..." }].
  * - N'écrit QUE `embeddedText`, en français, et seulement s'il est vide : jamais d'écrasement.
@@ -43,10 +45,11 @@ function lireTranscriptions(fichier = FICHIER) {
 }
 
 function lireArguments(argv) {
-  const o = { appliquer: false, sauvegarde: null };
+  const o = { appliquer: false, sauvegarde: null, sauvegardeSeule: null };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--appliquer") o.appliquer = true;
     else if (argv[i] === "--sauvegarde") o.sauvegarde = argv[++i];
+    else if (argv[i] === "--sauvegarder-seulement") o.sauvegardeSeule = argv[++i];
   }
   return o;
 }
@@ -87,6 +90,18 @@ async function principal() {
     console.log(
       `${options.appliquer ? "APPLIQUER" : "ESSAI À BLANC"} : ${aEcrire.length} à écrire / ${liste.length} lues`,
     );
+    if (options.sauvegardeSeule) {
+      fs.writeFileSync(
+        options.sauvegardeSeule,
+        JSON.stringify(
+          { date: new Date().toISOString(), avant: aEcrire.map((a) => a.ligne) },
+          null,
+          2,
+        ),
+      );
+      console.log(`SAUVEGARDE SEULE : ${aEcrire.length} lignes sauvegardées, rien n'est écrit.`);
+      return;
+    }
     if (!options.appliquer) {
       for (const a of aEcrire) console.log(`  écrirait ${a.ligne.slug}`);
       return;
@@ -119,4 +134,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { motifRefuse, lireTranscriptions };
+module.exports = { motifRefuse, lireTranscriptions, lireArguments };
