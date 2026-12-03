@@ -140,7 +140,7 @@ export const FICHE_MONTPELLIER: FicheLocale = {
   },
   faqLocale: [
     {
-      q: "L’agroalimentaire pèse-t-il à Montpellier ?",
+      q: "Quel poids a l’agroalimentaire parmi les employeurs de Montpellier ?",
       a: "Selon l’Urssaf, 144 établissements agroalimentaires y emploient 1 025 salariés, sur 10 241 établissements employeurs privés. C’est une branche parmi d’autres, loin derrière les activités scientifiques et techniques (2 160 établissements). L’Institut Agro Montpellier, qui forme des cadres pour l’agriculture et l’alimentation, sert de repère public ; la journée, elle, part de vos propres dossiers, quelle que soit votre activité, vigneron ou comptable.",
     },
     {

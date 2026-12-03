@@ -1,0 +1,187 @@
+/**
+ * G9-10e — images cachées de Google et des IA (défauts graves) : noindex, hors du
+ * plan du site d'images, hors de llms.txt. La liste est explicite et motivée.
+ */
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const findMany = vi.fn();
+vi.mock("@/lib/prisma", () => ({ prisma: { imageAsset: { findMany } } }));
+
+import { IMAGES_MASQUEES, imageEstMasquee } from "@/content/galerie/images-masquees";
+import { RENOMMAGES_SLUG } from "@/lib/galerie/redirections-g9-3";
+import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
+
+const LONG = "x".repeat(100);
+const HORS_VILLE = { module: null, targetCity: null, geoPlacename: null };
+const MOTIFS = ["promesse-garantie", "marque-tiers", "image-coupee", "fausse-equipe"];
+
+describe("liste des images masquées", () => {
+  it("chaque entrée porte un motif connu et un détail, sans doublon", () => {
+    const slugs = IMAGES_MASQUEES.map((i) => i.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const i of IMAGES_MASQUEES) {
+      expect(MOTIFS).toContain(i.motif);
+      expect(i.detail.length).toBeGreaterThan(5);
+      expect(i.slug).toMatch(/^axion-ia-[a-z0-9-]+$/);
+    }
+  });
+
+  it("chaque slug désigne une image du dépôt (directement ou par son ancien nom)", () => {
+    const ancien = new Map(Object.entries(RENOMMAGES_SLUG).map(([old, neu]) => [neu, old]));
+    for (const { slug } of IMAGES_MASQUEES) {
+      const candidats = [slug, ancien.get(slug)].filter((s): s is string => Boolean(s));
+      const existe = candidats.some((s) => existsSync(path.join("public/images", `${s}.webp`)));
+      expect(existe, slug).toBe(true);
+    }
+  });
+
+  it("un slug renommé par G9-3 est masqué sous ses deux noms", () => {
+    for (const [ancien, nouveau] of Object.entries(RENOMMAGES_SLUG)) {
+      expect(imageEstMasquee(ancien), ancien).toBe(imageEstMasquee(nouveau));
+    }
+  });
+
+  it("un slug général ne suffit pas : une image saine n'est pas masquée", () => {
+    expect(
+      imageEstMasquee("axion-ia-audit-ia-methode-5-etapes-analyse-roi-recommandations-infographie"),
+    ).toBe(false);
+    expect(imageEstMasquee(null)).toBe(false);
+    expect(imageEstMasquee(undefined)).toBe(false);
+  });
+});
+
+describe("images chiffrées (décision du propriétaire)", () => {
+  it("aucune entrée ne porte le motif retiré chiffres-sans-source", () => {
+    for (const i of IMAGES_MASQUEES) expect(i.motif as string).not.toBe("chiffres-sans-source");
+  });
+  it("une image qui n'a que des chiffres reste indexable", () => {
+    for (const s of [
+      "axion-ia-automatisation-ia-performance-86-pourcent-gain-temps-couts-carre",
+      "axion-ia-cas-concret-emails-80-pourcent-traites-auto-carre",
+      "axion-ia-cas-concret-appel-offres-2h-au-lieu-2-semaines-carre",
+    ])
+      expect(imageEstMasquee(s), s).toBe(false);
+  });
+  it("chiffres + logos de tiers : reste masquée (marque-tiers)", () => {
+    for (const s of [
+      "axion-ia-cas-concret-contenu-1-idee-5-posts-carre",
+      "axion-ia-cas-concret-chatbot-service-client-24h-carre",
+    ])
+      expect(imageEstMasquee(s), s).toBe(true);
+  });
+});
+
+describe("isGalleryPageIndexable", () => {
+  const masque = IMAGES_MASQUEES[0]!.slug;
+  it("image masquée : non indexable même enrichie, en FR", () => {
+    expect(isGalleryPageIndexable("fr", { slug: masque, description: LONG }, HORS_VILLE)).toBe(
+      false,
+    );
+  });
+  it("même fiche enrichie, slug non listé : indexable", () => {
+    expect(
+      isGalleryPageIndexable("fr", { slug: "autre-image", description: LONG }, HORS_VILLE),
+    ).toBe(true);
+  });
+});
+
+describe("images-fr.xml", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    findMany.mockReset();
+    delete process.env["DATABASE_URL"];
+  });
+
+  const ligne = (slug: string) => ({
+    filePath: `/img/${slug}.jpg`,
+    ...HORS_VILLE,
+    licenseUrl: null,
+    updatedAt: new Date("2026-11-01"),
+    publishedAt: new Date("2026-11-01"),
+    createdAt: new Date("2026-11-01"),
+    translations: [
+      {
+        languageCode: "fr",
+        slug,
+        title: slug,
+        alt: slug,
+        caption: null,
+        description: LONG,
+        aiSummary: null,
+      },
+    ],
+  });
+
+  it("n'annonce pas une image masquée, annonce les autres", async () => {
+    findMany.mockResolvedValue([ligne(IMAGES_MASQUEES[0]!.slug), ligne("image-saine")]);
+    const { GET } = await import("@/app/sitemaps/images-fr.xml/route");
+    const xml = await (await GET()).text();
+    expect(xml).not.toContain(`/galerie/${IMAGES_MASQUEES[0]!.slug}`);
+    expect(xml).toContain("/galerie/image-saine");
+  });
+});
+
+describe("G9-11 : 38 images ajoutées (BILAN-235, §4.1)", () => {
+  const AJOUTEES = [
+    "axion-ia-analyse-contrat-clauses-risque-68-pages-2-minutes-ia-banniere",
+    "axion-ia-audit-ia-votre-avance-concurrents-benchmark-carre",
+    "axion-ia-cas-concret-classement-automatique-documents-carre",
+    "axion-ia-cas-concret-veille-concurrentielle-digest-quotidien-alertes-marche-carre",
+    "axion-ia-crm-scoring-contacts-action-automatique-bon-moment-banniere",
+    "axion-ia-dirigeant-1to1-15h-liberees-35-efficacite-25-productivite-infographie",
+    "axion-ia-dispatch-interventions-carte-technicien-bon-endroit-ia-banniere",
+    "axion-ia-equipe-ia-service-humain-12-personnes-photo-groupe",
+    "axion-ia-formation-ia-benefices-premier-jour-formateur-photo-carre",
+    "axion-ia-generation-contenu-6-formats-4-minutes-brief-ia-infographie",
+    "axion-ia-gestion-factures-comptabilite-capture-extraction-validation-ia-banniere",
+    "axion-ia-graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz",
+    "axion-ia-graphique-ia-imperatif-performance-fosse-concurrentiel-dataviz",
+    "axion-ia-hero-ville-lille-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-lyon-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-marseille-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-montpellier-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-nantes-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-nice-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-paris-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-reims-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-rennes-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-romans-sur-isere-consultant-ia-pme",
+    "axion-ia-hero-ville-saint-etienne-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-saint-marcellin-consultant-ia-pme",
+    "axion-ia-hero-ville-strasbourg-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-toulon-consultant-ia-formation-pme",
+    "axion-ia-hero-ville-villeurbanne-consultant-ia-formation-pme",
+    "axion-ia-marches-publics-score-opportunites-dossier-prepare-ia-banniere",
+    "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
+    "axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere",
+    "axion-ia-photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans",
+    "axion-ia-pipeline-lead-ia-zero-intervention-humaine-7-etapes-banniere",
+    "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
+    "axion-ia-tableau-bord-boucherie-zero-invendu-zero-rupture-zero-calcul-carre",
+    "axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere",
+    "axion-ia-veille-concurrentielle-847-sources-12-signaux-ia-banniere",
+    "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere",
+  ];
+  const EXCLUES = [
+    "axion-ia-audit-ia-une-journee-mois-gagnes-switch-on-carre",
+    "axion-ia-cas-concret-tresorerie-previsionnelle-automatique-carre",
+    "axion-ia-dirigeant-1to1-moins-stress-clarte-performance-photo-banniere",
+    "axion-ia-dirigeant-1to1-reprendre-controle-journee-avant-apres-photo-banniere",
+    "axion-ia-flux-facturation-ia-zero-saisie-manuelle-infographie",
+    "axion-ia-relance-clients-zero-manuel-100-pourcent-automatique-carre",
+    // chiffres-sans-source seul : décision laissée au propriétaire
+    "axion-ia-5-heures-saisie-supprimees-gain-temps-entreprise-ia-banniere",
+  ];
+
+  it("38 slugs distincts, tous masqués, aucun motif hors liste", () => {
+    expect(new Set(AJOUTEES).size).toBe(38);
+    for (const s of AJOUTEES) expect(imageEstMasquee(s), s).toBe(true);
+  });
+
+  it("les cas douteux, modérés et « chiffres seuls » ne sont pas masqués", () => {
+    for (const s of EXCLUES) expect(imageEstMasquee(s), s).toBe(false);
+  });
+});

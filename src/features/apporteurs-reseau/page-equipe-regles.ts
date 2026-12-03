@@ -12,10 +12,8 @@
  * Et, sur les points 2 à 11 du rapport, ses recommandations : pas de LinkedIn, département par défaut,
  * photo effacée à la fin, retrait à la prise d'effet (pas pendant le préavis), RIB inchangé.
  *
- * ⚠️ LA CLAUSE N'EST PAS DANS `contrat-v2.ts`. Ce fichier est le texte SIGNÉ (empreinte, version 2.8) : y ajouter
- * un article donne une nouvelle version 2.9, donc un avenant à faire accepter. Ce n'est pas fait ici ; la
- * question est posée dans la description de la PR. Tant que l'avenant n'existe pas, `CLAUSE_PAGE_EQUIPE` n'est
- * lue par aucun contrat.
+ * La clause est dans le contrat depuis la version 2.9 (`contrat-v2-9.ts`, article 22 ter) ; le texte 2.8 de
+ * `contrat-v2.ts` reste inchangé et les contrats 2.8 signés l'acceptent par la case de « Ma page ».
  */
 
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees/consentements";
@@ -82,13 +80,13 @@ export function accordPageEquipeRecevable(valeur: unknown): boolean {
 }
 
 /**
- * La clause « Ma page dans l'équipe » n'est pas dans le texte du contrat signé (2.8). Ce drapeau ne sert QU'À
- * l'inclure dans le contrat (`verification.ts`, `pageEquipeProposee`) : il reste baissé tant que le texte signé n'a
- * pas la clause. Il NE conditionne PAS la demande de page : l'accord à la clause se donne par la case obligatoire de
- * l'écran « Ma page » (preuve serveur `pageClauseAccordAt` + `pageClauseAccordVersion`), consentement distinct du
- * contrat, quelle que soit la version de contrat signée (format réel en base : « 2.8 », sans « v »).
+ * La clause « Ma page dans l'équipe » est dans le contrat 2.9 (nouveaux contrats). Ce drapeau l'allume : il sert à
+ * l'inclure au contrat (`contrat-v2-9.ts`) et à la phrase de l'e-mail (`verification.ts`, `pageEquipeProposee`). Il
+ * NE conditionne PAS la demande de page : l'accord à la clause se donne par la case obligatoire de l'écran « Ma page »
+ * (preuve serveur `pageClauseAccordAt` + `pageClauseAccordVersion`), pour un contrat 2.8 comme 2.9 (format en base :
+ * « 2.8 », « 2.9 », sans « v »).
  */
-export const CLAUSE_PAGE_EQUIPE_EN_VIGUEUR = false;
+export const CLAUSE_PAGE_EQUIPE_EN_VIGUEUR = true;
 
 export interface DossierPourPage {
   readonly statut: string;

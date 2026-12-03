@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({ findMany: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: { imageAssetTranslation: { findMany: h.findMany } } }));
 
 import { IMAGES_PHARES, imagesPharesPourLlms, sectionImagesPharesLlms } from "./images-phares";
+import { imageEstMasquee } from "@/content/galerie/images-masquees";
 import { forbiddenClaimsFor } from "@/server/image-bank/utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "@/server/image-bank/utils/production-mention";
 
@@ -39,6 +40,12 @@ describe("liste des images phares", () => {
       );
       expect(i.titre.length, i.titre).toBeLessThanOrEqual(60);
     }
+  });
+});
+
+describe("images phares et images masquées (G9-10e)", () => {
+  it("aucune image phare n'est dans la liste des images masquées", () => {
+    for (const i of IMAGES_PHARES) expect(imageEstMasquee(i.slug), i.slug).toBe(false);
   });
 });
 
