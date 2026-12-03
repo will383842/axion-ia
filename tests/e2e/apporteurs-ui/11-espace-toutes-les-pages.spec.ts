@@ -119,7 +119,7 @@ for (const f of FORMATS) {
             "l'entrée du menu est marquée comme page courante",
           ).toHaveAttribute("aria-current", "page");
         }
-        await page.waitForLoadState("networkidle").catch(() => undefined);
+        await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
         const corps = await page.locator("body").innerText();
         for (const motif of INTERDITS)
           expect(corps, `${p.cle} ${f.nom} : ${motif}`).not.toMatch(motif);
