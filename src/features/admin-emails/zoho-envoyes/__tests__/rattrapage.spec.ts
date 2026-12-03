@@ -62,10 +62,18 @@ describe("rattrapage et curseur", () => {
     void client;
   });
 
-  it("plafond de pages atteint : on enregistre, on avance, on le dit", async () => {
+  it("plafond de pages atteint : on enregistre, on le dit, le curseur RESTE", async () => {
+    const ancien = { depuis: "2026-12-04T08:00:00.000Z" };
+    etat.curseur = ancien;
     const { client } = clientDouble([], {}, { complet: false });
     const r = await passerEnvoyesZoho({ client, maintenant });
     expect(r.tronque).toBe(true);
-    expect(etat.curseur).not.toBeNull();
+    expect(etat.curseur).toEqual(ancien);
+  });
+
+  it("plafond de pages atteint sans curseur : aucun curseur n'est posé", async () => {
+    const { client } = clientDouble([], {}, { complet: false });
+    await passerEnvoyesZoho({ client, maintenant });
+    expect(etat.curseur).toBeNull();
   });
 });

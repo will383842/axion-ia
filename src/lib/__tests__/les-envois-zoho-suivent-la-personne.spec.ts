@@ -28,7 +28,7 @@ import {
 } from "../../features/dossier-client/__tests__/_dossier-en-memoire";
 import { decryptPii, encryptPii } from "../pii-crypto";
 import { exporterDossierClientPour } from "../rgpd-dossier-client";
-import { neutraliserEnvoisZohoPour } from "../rgpd-erase";
+import { neutraliserEnvoisZohoParEmpreintes, neutraliserEnvoisZohoPour } from "../rgpd-erase";
 import { hashEmailForLookup } from "../security/email-hash";
 
 const ALICE = "alice.fictive@exemple-fictif.fr";
@@ -171,5 +171,61 @@ describe("effacement art. 17", () => {
   it("adresse vide : aucune requête", async () => {
     d.client = {};
     expect(await neutraliserEnvoisZohoPour("")).toEqual({ neutralises: 0 });
+  });
+});
+
+describe("effacement par empreintes (toutes les adresses d'une personne)", () => {
+  it("deux adresses d'un même contact : les deux sont neutralisées, jamais de delete", async () => {
+    const ALICE_PERSO = "alice.perso@exemple-fictif.fr";
+    d.lignes.push(
+      ligne({ zohoMessageId: "3", destinataireHash: h(ALICE_PERSO), objet: "Sur l'adresse perso" }),
+    );
+    const updateMany = vi.fn(
+      async (a: {
+        where: { destinataireHash: { in: string[] } };
+        data: Record<string, unknown>;
+      }) => {
+        let count = 0;
+        for (const l of d.lignes) {
+          if (a.where.destinataireHash.in.includes(l["destinataireHash"] as string)) {
+            Object.assign(l, a.data);
+            count += 1;
+          }
+        }
+        return { count };
+      },
+    );
+    const deleteMany = vi.fn(() => {
+      throw new Error("INTERDIT : on ne supprime jamais (règle S8)");
+    });
+    d.client = { emailZohoEnvoye: { updateMany, deleteMany, delete: deleteMany } };
+
+    expect(await neutraliserEnvoisZohoParEmpreintes([h(ALICE), h(ALICE_PERSO)])).toEqual({
+      neutralises: 2,
+    });
+    expect(deleteMany).not.toHaveBeenCalled();
+    expect(d.lignes).toHaveLength(3);
+    for (const i of [0, 2]) {
+      expect(d.lignes[i]).toMatchObject({
+        objet: "",
+        extraitChiffre: null,
+        internetMessageId: null,
+      });
+      expect(d.lignes[i]!["effaceLe"]).toBeInstanceOf(Date);
+    }
+    expect(d.lignes[1]).toMatchObject({ objet: "Pour Bruno", effaceLe: null });
+  });
+
+  it("liste vide : aucune requête ; table absente : sans lever", async () => {
+    d.client = {};
+    expect(await neutraliserEnvoisZohoParEmpreintes([])).toEqual({ neutralises: 0 });
+    d.client = {
+      emailZohoEnvoye: {
+        updateMany: async () => {
+          throw Object.assign(new Error("absente"), { code: "P2021" });
+        },
+      },
+    };
+    expect(await neutraliserEnvoisZohoParEmpreintes([h(ALICE)])).toEqual({ neutralises: 0 });
   });
 });

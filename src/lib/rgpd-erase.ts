@@ -387,6 +387,29 @@ export async function neutraliserEnvoisZohoPour(
   }
 }
 
+/**
+ * Même neutralisation que `neutraliserEnvoisZohoPour`, par EMPREINTES (toutes les adresses d'une
+ * personne : une adresse pro, une perso…). Jamais de `delete` : rien n'est supprimé. `db` permet de
+ * la jouer dans la transaction de l'effacement ou du rejeu.
+ */
+export async function neutraliserEnvoisZohoParEmpreintes(
+  empreintes: readonly string[],
+  db: Pick<Prisma.TransactionClient, "emailZohoEnvoye"> = prisma,
+): Promise<{ readonly neutralises: number }> {
+  const liste = [...new Set(empreintes.filter((h) => h !== ""))];
+  if (liste.length === 0) return { neutralises: 0 };
+  try {
+    const r = await db.emailZohoEnvoye.updateMany({
+      where: { destinataireHash: { in: liste } },
+      data: { objet: "", extraitChiffre: null, internetMessageId: null, effaceLe: new Date() },
+    });
+    return { neutralises: r.count };
+  } catch (e) {
+    if ((e as { code?: unknown } | null)?.code === "P2021") return { neutralises: 0 };
+    throw e;
+  }
+}
+
 export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmailTracesResult> {
   // Même forme que `eraseSubmissionsForEmail` : `erased:<empreinte>@erased.local`.
   // Une SEULE écriture de ce format dans le module — un format recopié diverge.
@@ -1902,6 +1925,9 @@ export async function effacerCibleParAdresses(
 
   // 7. Ses adresses EN DERNIER : si la transaction ci-dessus avait échoué, une
   //    nouvelle demande la retrouverait encore par elles.
+  // E-mails écrits à la main dans Zoho : TOUTES les adresses de la personne (neutralisés, jamais
+  // supprimés), avant que ses adresses ne soient retirées.
+  await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes);
   await prisma.clientContactAdresse.deleteMany({ where: { contactId: { in: contactIds } } });
 
   return resultat;
@@ -3052,6 +3078,19 @@ export async function rejouerEffacements(
     // Personnes effacées (art. 17) : les fonctions de `effacerCibleParAdresses`.
     await effacerCeQuiSuitLesPersonnes(tx, contactsEffaces);
     await pseudonymiserPersonnes(tx, participantIds, contactsEffaces);
+    // Envois Zoho écrits à la main : les adresses de la personne, relues AVANT leur retrait (elles
+    // reviennent avec la sauvegarde), puis neutralisation par empreintes.
+    const adressesEffacees =
+      contactsEffaces.length === 0
+        ? []
+        : await tx.clientContactAdresse.findMany({
+            where: { contactId: { in: contactsEffaces } },
+            select: { emailHash: true },
+          });
+    await neutraliserEnvoisZohoParEmpreintes(
+      adressesEffacees.map((a) => a.emailHash),
+      tx,
+    );
     await tx.clientContactAdresse.deleteMany({ where: { contactId: { in: contactsEffaces } } });
     // E-mails écrits à la main (fiche F1b) : adresse reprise par déchiffrement ; illisible = intacte.
     const emails = await emailsManuelsANeutraliser(tx);

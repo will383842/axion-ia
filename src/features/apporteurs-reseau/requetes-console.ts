@@ -605,6 +605,10 @@ export async function lireHistoriqueEmailsApporteurDetail(
   email: string | null,
 ): Promise<{ emails: EmailDeLApporteur[]; tronque: boolean; adresses: string[] }> {
   const adresses = await adressesConnuesDeLApporteur(apporteurId, email);
-  const { emails, tronque } = await lireEmailsAdressesA(adresses, LIMITE_EMAILS_FICHE);
+  // Anti-requalification : les e-mails écrits à la main depuis Zoho n'ont pas leur place sur la
+  // fiche d'un apporteur (docs/partners/ANTI-REQUALIFICATION.md) — on ne les lit même pas.
+  const { emails, tronque } = await lireEmailsAdressesA(adresses, LIMITE_EMAILS_FICHE, {
+    inclureEnvoisZoho: false,
+  });
   return { emails, tronque, adresses };
 }
