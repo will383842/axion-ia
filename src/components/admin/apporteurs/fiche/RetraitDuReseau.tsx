@@ -1,4 +1,4 @@
-// Classer le dossier (non signé) / Remettre / Supprimer définitivement (2026-10-07).
+// Classer le dossier (non signé) / Remettre / Effacer le dossier (2026-10-07).
 //
 // Composant SERVEUR, sans JavaScript côté navigateur : des formulaires HTML qui appellent
 // les actions serveur (`actions-retrait.ts`), puis reviennent sur la fiche avec le message.
@@ -114,20 +114,19 @@ export function RetraitDuReseau({
 
       <div className="mt-[var(--space-admin-4)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)]">
         {refusSuppression ? (
-          <p className={PETIT}>Suppression définitive impossible — {refusSuppression}</p>
+          <p className={PETIT}>Effacement du dossier impossible — {refusSuppression}</p>
         ) : (
           <details>
-            <summary className="cursor-pointer font-medium">
-              Supprimer définitivement le dossier
-            </summary>
+            <summary className="cursor-pointer font-medium">Effacer le dossier</summary>
             <form
               action={supprimerDefinitivementFormAction}
               className="mt-[var(--space-admin-2)] flex flex-col gap-[var(--space-admin-2)]"
             >
               <input type="hidden" name="apporteurId" value={apporteurId} />
               <p>
-                Le dossier d&apos;apporteur et ses pièces seront supprimés. La fiche candidat est
-                conservée. Cette action ne peut pas être annulée.
+                Les données personnelles du dossier et le contenu des pièces seront effacés. La
+                ligne est gardée, datée, et la fiche candidat est conservée. Cette action ne peut
+                pas être annulée.
               </p>
               <label className="flex flex-col gap-1">
                 <span>
@@ -143,11 +142,11 @@ export function RetraitDuReseau({
               </label>
               <label className="flex items-center gap-[var(--space-admin-2)]">
                 <input type="checkbox" name="compris" value="oui" required />
-                Je comprends que la suppression est définitive.
+                Je comprends que l'effacement ne peut pas être annulé.
               </label>
               <div>
                 <button type="submit" className="admin-button">
-                  Supprimer définitivement
+                  Effacer le dossier
                 </button>
               </div>
             </form>

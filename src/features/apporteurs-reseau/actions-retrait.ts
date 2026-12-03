@@ -1,6 +1,6 @@
 "use server";
 
-// Retirer / remettre / supprimer définitivement un dossier d'apporteur (2026-10-07).
+// Retirer / remettre / effacer (neutraliser) un dossier d'apporteur (2026-10-07).
 // Fichier À PART de `actions-apporteurs.ts` (une autre session y travaille) ; même garde :
 // administrateurs seulement, contrôlée ICI et pas seulement à l'écran. Le métier et ses
 // contrôles vivent dans `retrait.ts`.
@@ -121,7 +121,7 @@ export async function supprimerDefinitivementFormAction(fd: FormData): Promise<v
   if (fd.get("compris") !== "oui") {
     retourFiche(id, {
       ok: false,
-      message: "Cochez « Je comprends que la suppression est définitive ».",
+      message: "Cochez « Je comprends que l'effacement ne peut pas être annulé ».",
     });
   }
   const r = await supprimerDefinitivementAction({
