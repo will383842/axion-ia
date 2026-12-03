@@ -35,17 +35,25 @@ import { alerterContratAltere, empreinteConforme } from "./integrite-contrat";
 import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } from "./envois";
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
-import { lireEntrepriseParSiren, lireRegistre, type ResultatRegistre } from "./annuaire";
+import { type ResultatRegistre } from "./annuaire";
+import { lireRegistreUneFois } from "./registre-une-fois";
 import { verdictNomRegistre } from "./nom-registre";
 import {
-  jugerAdmission,
-  LIBELLE_PIECE,
-  LIBELLE_REFUS_ADMISSION,
-  MOTIFS_A_RETRANSMETTRE,
-  sirenValide,
-  type TypePiece,
-} from "./regles";
-import { blocageKbis, CLE_REGISTRE_INDISPONIBLE, piecesARenvoyer } from "./signature-regles";
+  etatPieceKbis,
+  LIBELLE_CASE_KBIS,
+  libelleMotifKbis,
+  verdictRegistreKbis,
+  type EtatPieceKbis,
+  type VerdictKbis,
+} from "./regles-kbis";
+import {
+  CLE_REGISTRE_INDISPONIBLE,
+  CLE_REGISTRE_RAISON,
+  kbisExige,
+  piecesARenvoyer,
+  type RaisonRegistre,
+} from "./signature-regles";
+import { LIBELLE_PIECE, MOTIFS_A_RETRANSMETTRE, sirenValide, type TypePiece } from "./regles";
 import { retraitDe } from "./retrait";
 import { CLAUSE_PAGE_EQUIPE_EN_VIGUEUR } from "./page-equipe-regles";
 
@@ -191,55 +199,44 @@ export async function sirenAContresigner(
   return (await controleRegistre(siren, siret)).blocage;
 }
 
-/** Le contrôle ci-dessus, avec la réponse du registre (relue pour comparer le nom, 10/10). */
+/**
+ * Le contrôle ci-dessus, avec la réponse du registre (relue pour comparer le nom, 10/10) et le
+ * verdict Kbis (lot 39) : registre muet → seule une contresignature SUR Kbis conforme + case
+ * cochée passe, jamais devant une société cessée, un SIREN invalide ou d'Axion, un NAF exclu.
+ */
 async function controleRegistre(
   siren: string | null,
   siret: string | null,
+  kbis: { etat: EtatPieceKbis; verifie: boolean; demandeLe?: Date | null; exige?: boolean } = {
+    etat: "aucune",
+    verifie: false,
+  },
 ): Promise<{
   blocage: string | null;
   registre: ResultatRegistre | null;
-  /**
-   * Pourquoi le registre bloque. SEUL « indisponible » (registre muet) peut se lever par un Kbis
-   * conforme ; « introuvable » et « siren_invalide » restent bloquants, sans contournement.
-   */
-  raison?: "indisponible" | "introuvable" | "siren_invalide";
+  verdict: VerdictKbis;
+  raison: RaisonRegistre | null;
 }> {
-  const bloque = (blocage: string) => ({ blocage, registre: null });
-  if (!siren || !sirenValide(siren))
-    return {
-      ...bloque(
-        "SIRET invalide : à compléter. Cliquez d'abord « À compléter » (avec une note qui demande le bon numéro) : l'apporteur le corrige à l'étape 2 de son dossier, puis signe à nouveau.",
-      ),
-      raison: "siren_invalide" as const,
-    };
-  if (siren === IDENTITE_LEGALE.siren)
-    return bloque(
-      "SIREN à vérifier : c'est celui d'Axion-IA. Un contrat d'apporteur ne se contresigne pas avec la Société elle-même : cliquez « À compléter » pour demander le numéro de l'apporteur.",
-    );
+  const base = {
+    siren,
+    siret,
+    kbis: kbis.etat,
+    kbisVerifie: kbis.verifie,
+    demandeLe: kbis.demandeLe,
+    kbisExige: kbis.exige === true,
+  };
+  // SIREN absent, invalide ou d'Axion : refus sans appel réseau.
+  const avant = verdictRegistreKbis({ ...base, registre: null });
+  if (!siren || !sirenValide(siren) || siren === IDENTITE_LEGALE.siren)
+    return { blocage: avant.blocage, registre: null, verdict: avant, raison: null };
   // Avec un SIRET (plusieurs activités) : c'est l'ÉTABLISSEMENT qui doit être actif.
-  const r = siret ? await lireRegistre(siret) : await lireEntrepriseParSiren(siren);
-  if (!r.ok) {
-    return {
-      ...bloque(
-        r.raison === "indisponible"
-          ? "SIREN à vérifier : le registre public ne répond pas pour l'instant. Réessayez dans quelques minutes."
-          : "SIREN à vérifier : introuvable au registre public, le contrat ne peut pas être contresigné. Une micro-entreprise toute neuve peut ne pas encore y être publiée : réessayez dans quelques jours.",
-      ),
-      raison:
-        r.raison === "indisponible"
-          ? ("indisponible" as const)
-          : r.raison === "siren_invalide"
-            ? ("siren_invalide" as const)
-            : ("introuvable" as const),
-    };
-  }
-  if (!r.entreprise.active)
-    return bloque(
-      siret
-        ? "SIRET à vérifier : l'entreprise ou cet établissement est fermé au registre public. Le contrat ne peut pas être contresigné."
-        : "SIREN à vérifier : l'entreprise est cessée au registre public. Le contrat ne peut pas être contresigné.",
-    );
-  return { blocage: null, registre: r };
+  const r = await lireRegistreUneFois(siren, siret);
+  const verdict = verdictRegistreKbis({ ...base, registre: r });
+  // Refus « registre muet » historiques (aucun Kbis exigé jusqu'ici) : message d'origine si le
+  // dossier n'a aucun Kbis en jeu ; sinon le motif Kbis.
+  const raison: RaisonRegistre | null =
+    !r.ok && (r.raison === "introuvable" || r.raison === "indisponible") ? r.raison : null;
+  return { blocage: verdict.blocage, registre: r.ok ? r : null, verdict, raison };
 }
 
 /**
@@ -262,27 +259,25 @@ export async function registreToujoursMuet(
 export const NOM_A_CONFIRMER =
   "Le nom du contrat ne correspond à personne dans le registre : cochez « J'ai vérifié : cette personne a bien le droit d'engager cette entreprise » avant de contresigner.";
 
-/** Message de refus quand le Kbis n'a pas été vérifié à la main (case non cochée). */
-export const KBIS_A_CONFIRMER =
-  "Le registre ne répond pas pour ce SIREN : cochez « J'ai vérifié sur le Kbis » (SIREN identique, entreprise en activité, Kbis de moins de 3 mois, code NAF) avant de contresigner.";
-
-const ALERTE_KBIS =
-  "Le registre public ne répond pas pour ce SIREN : l'extrait Kbis reçu fait foi. Vérifiez sur le Kbis le SIREN, l'activité (non radiée), la date (moins de 3 mois) et le code NAF avant de contresigner.";
-
 /** L'e-mail que la décision fera partir, prêt pour l'aperçu puis l'envoi. */
 export async function preparerDecision(
   apporteurId: string,
   decision: Decision,
   note: string | null,
   texte?: string,
+  confirmation: { kbisVerifie?: boolean } = {},
 ): Promise<
   | {
       ok: true;
       envoi: EnvoiApporteur;
       /** Contresignature : le nom du contrat ne correspond à personne au registre (10/10). */
       alerteNom?: string;
-      /** Contresignature : registre muet, Kbis conforme reçu → case « vérifié sur le Kbis » exigée. */
-      alerteKbis?: string;
+      /** Contresignature : registre muet et Kbis conforme, la case n'est pas (encore) cochée. */
+      kbisACocher?: string;
+      /** Contresignature autorisée SUR Kbis (registre muet) : raison du registre, pour la trace. */
+      surKbis?: RaisonRegistre | "inconnue";
+      /** Registre redevenu OK : le marqueur « registre muet » et sa raison sont à retirer. */
+      marqueurALever?: true;
     }
   | { ok: false; message: string }
 > {
@@ -293,24 +288,18 @@ export async function preparerDecision(
   const base = { destinataire: d.email, entityType: "ApporteurReseau" as const, entityId: d.id };
   const mot = note?.trim() || null;
   if (decision === "contresigner") {
-    const { blocage, registre, raison } = await controleRegistre(d.siren, d.siret ?? null);
-    // `?? {}` : des relectures partielles du dossier (tests, anciens appelants) n'ont pas ce champ.
-    const marqueur = CLE_REGISTRE_INDISPONIBLE in (d.declarations ?? {});
-    const lues = d.pieces.map((p) => ({ type: p.type, statut: p.statut }));
-    let alerteKbis: string | undefined;
-    if (blocage) {
-      // Règle de fer « aucun contrat sans SIREN actif » : SEUL le registre muet (« indisponible »,
-      // avec son marqueur) se lève, par un Kbis conforme ET la case. Introuvable, SIREN invalide,
-      // cessée ou celui d'Axion restent refusés quoi qu'il arrive.
-      if (raison !== "indisponible" || !marqueur) return { ok: false, message: blocage };
-      const kbis = blocageKbis({ pieces: lues, registreIndisponible: true });
-      if (kbis) return { ok: false, message: kbis };
-      alerteKbis = ALERTE_KBIS;
-    } else if (marqueur && registre?.ok) {
-      // Le registre répond enfin : pas de Kbis exigé, mais l'admission non jugée est rejouée.
-      const admission = jugerAdmission(registre.entreprise);
-      if (!admission.ok) return { ok: false, message: LIBELLE_REFUS_ADMISSION[admission.motif] };
-    }
+    const { blocage, registre, verdict, raison } = await controleRegistre(
+      d.siren,
+      d.siret ?? null,
+      {
+        etat: etatPieceKbis(d.pieces),
+        verifie: confirmation.kbisVerifie === true,
+        exige: kbisExige(d.declarations),
+      },
+    );
+    // La case seule ne bloque pas l'aperçu : elle se coche dans l'aperçu, puis le serveur revérifie.
+    const caseACocher = verdict.motifKbis === "case_a_cocher";
+    if (blocage && !caseACocher) return { ok: false, message: blocage };
     // Le nom appartient-il à l'entreprise ? Une ALERTE, jamais un blocage (décision de Will, 10/10).
     const nom = verdictNomRegistre({ prenom: d.prenom, nom: d.nom }, registre);
     const nonConformes = d.pieces.filter((p) => p.statut !== "conforme" && p.type !== "rc_pro");
@@ -325,7 +314,11 @@ export async function preparerDecision(
     return {
       ok: true,
       ...(nom.niveau === "alerte" ? { alerteNom: nom.message } : {}),
-      ...(alerteKbis ? { alerteKbis } : {}),
+      ...(caseACocher ? { kbisACocher: LIBELLE_CASE_KBIS } : {}),
+      ...(verdict.surKbis ? { surKbis: raison ?? ("inconnue" as const) } : {}),
+      ...(verdict.leverMarqueur && kbisExige(d.declarations)
+        ? { marqueurALever: true as const }
+        : {}),
       envoi: {
         ...base,
         gabarit,
@@ -387,14 +380,15 @@ export async function apercuDecision(
   decision: Decision,
   note: string | null,
   texte?: string,
+  confirmation: { kbisVerifie?: boolean } = {},
 ) {
-  const prep = await preparerDecision(apporteurId, decision, note, texte);
+  const prep = await preparerDecision(apporteurId, decision, note, texte, confirmation);
   if (!prep.ok) return prep;
   return {
     ok: true as const,
     email: await apercu(prep.envoi),
     ...(prep.alerteNom ? { alerteNom: prep.alerteNom } : {}),
-    ...(prep.alerteKbis ? { alerteKbis: prep.alerteKbis } : {}),
+    ...(prep.kbisACocher ? { kbisACocher: prep.kbisACocher } : {}),
   };
 }
 
@@ -413,15 +407,17 @@ export async function appliquerDecision(
   texte?: string,
   confirmation: { nomVerifie?: boolean; kbisVerifie?: boolean; acteurId?: string | null } = {},
 ): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
-  const prep = await preparerDecision(apporteurId, decision, note, texte);
+  const prep = await preparerDecision(apporteurId, decision, note, texte, {
+    kbisVerifie: confirmation.kbisVerifie === true,
+  });
   if (!prep.ok) return prep;
   const maintenant = new Date();
 
   if (decision === "contresigner") {
+    // Registre muet + Kbis conforme : la case est exigée, revérifiée ICI (jamais l'UI seule).
+    if (prep.kbisACocher) return { ok: false, message: libelleMotifKbis("case_a_cocher") };
     if (prep.alerteNom && confirmation.nomVerifie !== true)
       return { ok: false, message: NOM_A_CONFIRMER };
-    if (prep.alerteKbis && confirmation.kbisVerifie !== true)
-      return { ok: false, message: KBIS_A_CONFIRMER };
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
       select: { signatureApporteur: true, contratSha256: true },
@@ -574,23 +570,35 @@ export async function appliquerDecision(
         signalerErreurReseau("contresignature : trace de la vérification du nom", err);
       }
     }
-    if (prep.alerteKbis) {
+    if (prep.surKbis) {
       try {
         await prisma.activityLog.create({
           data: {
             adminUserId: confirmation.acteurId ?? null,
-            action: "apporteur_reseau.kbis_verifie",
+            action: "apporteur_reseau.contresignature_sur_kbis",
             targetType: "apporteur_reseau",
             targetId: apporteurId,
-            changes: {
-              registre: "muet",
-              controles: ["siren_identique", "en_activite", "kbis_moins_3_mois", "naf"],
-              confirme: true,
-            },
+            // Ni SIREN ni nom ni fichier : la raison du registre et la case cochée suffisent.
+            changes: { registre: prep.surKbis, kbisVerifie: true },
           },
         });
       } catch (err) {
-        signalerErreurReseau("contresignature : trace de la vérification du Kbis", err);
+        signalerErreurReseau("contresignature : trace de la contresignature sur Kbis", err);
+      }
+    }
+    if (prep.marqueurALever) {
+      // Le registre répond de nouveau et admet : plus de Kbis exigé, le marqueur et sa raison partent.
+      try {
+        const lu = await prisma.apporteurReseau.findUnique({
+          where: { id: apporteurId },
+          select: { declarations: true },
+        });
+        const declarations = { ...((lu?.declarations as Record<string, string> | null) ?? {}) };
+        delete declarations[CLE_REGISTRE_INDISPONIBLE];
+        delete declarations[CLE_REGISTRE_RAISON];
+        await prisma.apporteurReseau.update({ where: { id: apporteurId }, data: { declarations } });
+      } catch (err) {
+        signalerErreurReseau("contresignature : marqueur du registre non retiré", err);
       }
     }
     // Le contrat, toujours ; la fiche des commissions, le livret et le guide de démarrage s'ils sont sur R2 (le guide y est déposé tout seul s'il manque).
@@ -652,8 +660,9 @@ export async function appliquerDecision(
           iban: null,
         },
       });
-      // Refus définitif : plus aucune raison de garder la pièce d'identité ni le RIB.
-      await purgerContenuPieces(tx, { apporteurId, types: ["identite", "rib"] });
+      // Refus définitif : plus aucune raison de garder la pièce d'identité, le RIB ni le Kbis
+      // (même mécanisme ; aucune autre donnée n'est supprimée).
+      await purgerContenuPieces(tx, { apporteurId, types: ["identite", "rib", "immatriculation"] });
     },
     { timeout: 15_000 },
   );
@@ -713,6 +722,8 @@ export async function renvoyerContratSigne(
 // ── Demande de pièces (dossier signé, à vérifier) ────────────────────────
 
 const GABARIT_PIECES = "apporteur-pieces-a-renvoyer" as const;
+/** Gabarit ancien et sûr (déjà en ligne sur tous les workers) rendu si le worker ne connaît pas le nouveau. */
+export const GABARIT_REPLI_PIECES = "apporteur-dossier-a-completer" as const;
 
 /** Ligne du Kbis demandé quand le registre public n'a pas répondu. */
 export const LIGNE_KBIS_DEMANDE =
@@ -742,16 +753,18 @@ export async function preparerDemandePieces(
     };
   // Une pièce déjà redemandée sous un autre motif est lue telle qu'elle est jugée aujourd'hui.
   const utiles = d.pieces.filter((p) => !(p.type === "rib" && p.motif === "mauvais_nom"));
-  // Le marqueur ne suffit plus si le registre répond de nouveau : pas de Kbis à redemander alors.
-  const marqueur = CLE_REGISTRE_INDISPONIBLE in (d.declarations ?? {});
-  const registreOk = marqueur
+  // Le Kbis n'est redemandé QUE si le marqueur est posé ET que le registre est TOUJOURS muet
+  // (« indisponible »). Introuvable, SIREN invalide, cessée, SIREN d'Axion, panne de lecture :
+  // jamais de ligne Kbis (règle de fer de `regles-kbis.ts`).
+  const marqueur = kbisExige(d.declarations);
+  const registreMuet = marqueur
     ? await controleRegistre(d.siren, d.siret ?? null)
-        .then((c) => c.registre?.ok === true)
+        .then((c) => c.raison === "indisponible")
         .catch(() => false)
     : false;
   const types = piecesARenvoyer({
     pieces: utiles.map((p) => ({ type: p.type, statut: p.statut })),
-    registreIndisponible: marqueur && !registreOk,
+    registreIndisponible: registreMuet,
   });
   const lignes: string[] = [];
   const cles: string[] = [];
@@ -799,6 +812,11 @@ export async function preparerDemandePieces(
         {
           contactName: d.prenom,
           piecesARenvoyer: lignes,
+          // Un worker encore ancien (mise en ligne en deux temps) ne connaît pas ce gabarit : il
+          // rend alors « dossier à compléter », qui liste les mêmes lignes. Ces lignes ne portent
+          // que des libellés de pièces et de motifs : aucune donnée personnelle hors le prénom.
+          piecesARetransmettre: lignes,
+          gabaritRepli: GABARIT_REPLI_PIECES,
           // Jamais le lien dans les journaux : il ne vit que dans la charge de l'e-mail.
           dossierUrl: url ?? "",
           ...(mot?.trim() ? { motPersonnel: mot.trim() } : {}),

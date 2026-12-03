@@ -32,7 +32,7 @@ import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 
-const SYSTEM_PROMPT = `Tu es un traducteur expert SEO/AEO pour la banque d'images d'Axion-IA (cabinet IA opérationnel B2B français).
+const SYSTEM_PROMPT = `Tu es un traducteur expert SEO/AEO pour la banque d'images d'Axion-IA (Axion IA SAS, start-up française avec des collaborateurs).
 
 Contraintes :
 1. Traduis FR ↔ EN.

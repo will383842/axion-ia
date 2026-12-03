@@ -9,9 +9,13 @@ const h = vi.hoisted(() => ({
   lireDossier: vi.fn(),
   retrait: vi.fn(),
   logFind: vi.fn(),
+  registre: vi.fn(),
 }));
 
-vi.mock("../annuaire", () => ({ lireEntrepriseParSiren: vi.fn(), lireRegistre: vi.fn() }));
+vi.mock("../annuaire", () => ({
+  lireEntrepriseParSiren: (...a: unknown[]) => h.registre(...a),
+  lireRegistre: (...a: unknown[]) => h.registre(...a),
+}));
 vi.mock("../alerte-telegram", () => ({ alerterContresignature: vi.fn() }));
 vi.mock("../apercu-envoi", () => ({
   apercu: vi.fn(async () => ({ sujet: "s", html: "<p/>", destinataire: "x" })),
@@ -44,6 +48,7 @@ vi.mock("@/lib/prisma", () => ({
 
 import { envoyerDemandePieces, preparerDemandePieces } from "../verification";
 
+const SIREN = "552032534";
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const KBIS =
   "Extrait d'immatriculation (Kbis ou extrait RNE) de moins de 3 mois : le registre public n'a pas pu confirmer votre entreprise.";
@@ -55,6 +60,8 @@ const dossier = (over: Record<string, unknown> = {}) => ({
   prenom: "Claire",
   nom: "Martin",
   email: "claire@exemple.fr",
+  siren: SIREN,
+  siret: null,
   declarations: { _registre_indisponible: "2026-11-01T10:00:00.000Z" },
   pieces: [{ id: "p1", type: "identite", statut: "a_retransmettre", motif: "illisible" }],
   ...over,
@@ -70,6 +77,7 @@ beforeEach(() => {
   h.retrait.mockResolvedValue(null);
   h.logFind.mockResolvedValue(null);
   h.lireDossier.mockResolvedValue(dossier());
+  h.registre.mockResolvedValue({ ok: false, raison: "indisponible" });
 });
 
 describe("une seule demande", () => {
@@ -173,5 +181,88 @@ describe("refus", () => {
   it("apporteur introuvable", async () => {
     h.lireDossier.mockResolvedValue(null);
     expect((await envoyerDemandePieces(ID, false)).ok).toBe(false);
+  });
+});
+
+describe("la ligne Kbis : marqueur ET registre toujours « indisponible », rien d'autre", () => {
+  const cas: Array<[string, unknown, Record<string, unknown>]> = [
+    ["marqueur + introuvable", { ok: false, raison: "introuvable" }, {}],
+    ["marqueur + registre invalide", { ok: false, raison: "siren_invalide" }, {}],
+    [
+      "marqueur + registre répond (entreprise cessée)",
+      { ok: true, entreprise: { siren: SIREN, active: false, francaise: true, naf: "7022Z" } },
+      {},
+    ],
+    ["marqueur + SIREN absent", { ok: false, raison: "indisponible" }, { siren: null }],
+    ["marqueur + SIREN invalide", { ok: false, raison: "indisponible" }, { siren: "123456789" }],
+    ["marqueur + SIREN d'Axion", { ok: false, raison: "indisponible" }, { siren: "__AXION__" }],
+  ];
+  it.each(cas)("%s -> aucune ligne Kbis", async (_nom, registre, surcharge) => {
+    const { IDENTITE_LEGALE } = await import("@/lib/identite-legale-ssot");
+    const over = { ...surcharge };
+    if (over.siren === "__AXION__") over.siren = IDENTITE_LEGALE.siren;
+    h.registre.mockResolvedValue(registre);
+    h.lireDossier.mockResolvedValue(dossier(over));
+    const r = await preparerDemandePieces(ID);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.envoi.payload.piecesARenvoyer).toEqual(["Pièce d'identité : illisible"]);
+  });
+
+  it("marqueur + registre en panne de lecture (erreur levée) -> aucune ligne Kbis", async () => {
+    h.registre.mockRejectedValue(new Error("boom"));
+    const r = await preparerDemandePieces(ID);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.envoi.payload.piecesARenvoyer).toEqual(["Pièce d'identité : illisible"]);
+  });
+
+  it("marqueur + introuvable + aucune pièce à retransmettre -> rien à demander", async () => {
+    h.registre.mockResolvedValue({ ok: false, raison: "introuvable" });
+    h.lireDossier.mockResolvedValue(dossier({ pieces: [] }));
+    expect((await preparerDemandePieces(ID)).ok).toBe(false);
+  });
+
+  it("sans marqueur, le registre n'est même pas interrogé", async () => {
+    h.lireDossier.mockResolvedValue(dossier({ declarations: {} }));
+    await preparerDemandePieces(ID);
+    expect(h.registre).not.toHaveBeenCalled();
+  });
+});
+
+describe("gabarit de repli : les pièces, et rien de personnel hors le prénom", () => {
+  it("le payload porte gabaritRepli et les mêmes lignes en piecesARetransmettre", async () => {
+    const r = await preparerDemandePieces(ID, "Merci !");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const p = r.envoi.payload;
+    expect(p.gabaritRepli).toBe("apporteur-dossier-a-completer");
+    expect(p.piecesARetransmettre).toEqual(p.piecesARenvoyer);
+    expect(Object.keys(p).sort()).toEqual(
+      [
+        "contactName",
+        "dossierUrl",
+        "gabaritRepli",
+        "motPersonnel",
+        "piecesARenvoyer",
+        "piecesARetransmettre",
+      ].sort(),
+    );
+    const lignes = JSON.stringify(p.piecesARetransmettre);
+    for (const interdit of ["Martin", "claire@exemple.fr", SIREN])
+      expect(lignes).not.toContain(interdit);
+  });
+
+  it("rendu par le gabarit de repli : liste des pièces, prénom, aucune autre donnée de la personne", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { ApporteurDossierACompleterEmail } =
+      await import("@/lib/email/templates/apporteur-demarrage");
+    const r = await preparerDemandePieces(ID);
+    if (!r.ok) throw new Error("préparation attendue");
+    const html = renderToStaticMarkup(
+      ApporteurDossierACompleterEmail({ locale: "fr", payload: r.envoi.payload }) as never,
+    );
+    expect(html).toContain("Pièce d&#x27;identité : illisible");
+    expect(html).toContain("Claire");
+    for (const interdit of ["Martin", "claire@exemple.fr", SIREN])
+      expect(html).not.toContain(interdit);
   });
 });

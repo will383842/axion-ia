@@ -39,10 +39,7 @@ import {
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { lireSoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
-import {
-  preparerDemandePieces,
-  registreToujoursMuet,
-} from "@/features/apporteurs-reseau/verification";
+import { preparerDemandePieces } from "@/features/apporteurs-reseau/verification";
 import {
   lireSuiviDemandePieces,
   lireSuiviEnvoiContrat,
@@ -62,9 +59,11 @@ import {
 } from "@/features/apporteurs-reseau/requetes-console";
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
 import {
-  blocageKbis,
   CLE_REGISTRE_INDISPONIBLE,
+  CLE_REGISTRE_RAISON,
 } from "@/features/apporteurs-reseau/signature-regles";
+import { etatPieceKbis } from "@/features/apporteurs-reseau/regles-kbis";
+import { EtatKbis } from "@/components/admin/apporteurs/fiche/EtatKbis";
 import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
 import { VERSION_AVENANT_CIBLE } from "@/features/apporteurs-reseau/avenant/console-texte";
 import { dateEffetAvenant } from "@/features/apporteurs-reseau/regle-attribution";
@@ -258,16 +257,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
             <p className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
               Vérifiez chaque pièce, relisez le contrat signé, puis choisissez.
             </p>
-            <DecisionDossier
-              apporteurId={d.id}
-              blocageContresignature={blocageKbis({
-                pieces: d.pieces,
-                // Marqueur posé ET registre toujours muet : sinon le serveur tranche.
-                registreIndisponible:
-                  CLE_REGISTRE_INDISPONIBLE in d.declarations &&
-                  (await registreToujoursMuet(d.siren, siret)),
-              })}
-            />
+            <DecisionDossier apporteurId={d.id} />
           </AdminCard>
         ) : null}
       </BlocDecision>
@@ -303,11 +293,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           ) : null}
           {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
             <Ligne
-              libelle="À contrôler"
+              libelle="Kbis"
               valeur={
-                <span className="rounded-[var(--radius-admin-md)] bg-[color:var(--color-admin-warning-soft)] px-[var(--space-admin-2)] font-semibold text-[color:var(--color-admin-warning-fg)]">
-                  Registre indisponible : vérifier le SIREN, l&apos;activité et le NAF à la main
-                </span>
+                <EtatKbis
+                  raison={d.declarations[CLE_REGISTRE_RAISON]}
+                  piece={etatPieceKbis(d.pieces)}
+                />
               }
             />
           ) : null}
