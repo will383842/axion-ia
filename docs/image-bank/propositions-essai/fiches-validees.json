@@ -6813,7 +6813,11 @@
           "reponse": "Vous gardez le dernier regard. Votre comptable continue de recevoir des pièces que vous avez relues."
         }
       ],
-      "liens": ["/fr/journee-ia", "/fr/contact", "/fr/implantations/auvergne-rhone-alpes/saint-marcellin"],
+      "liens": [
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/auvergne-rhone-alpes/saint-marcellin"
+      ],
       "angle": {
         "profil": "TPE",
         "situation": "comptabilité du café repoussée au lendemain",
