@@ -410,6 +410,36 @@ describe("🔴 les envois Zoho écrits à la main (neutralisation, jamais suppre
     expect(apres).toBeGreaterThan(iRetrait);
   });
 
+  it("🔴 un `updateMany` par identifiant SUIT le `findMany` qui a trouvé des lignes ; le journal porte le motif réel", async () => {
+    charger({
+      ...etat.tables,
+      emailZohoEnvoye: [
+        { id: "z1", destinataireHash: "h:alice@exemple.fr", effaceLe: null },
+        { id: "z2", destinataireHash: "h:alice.perso@exemple.fr", effaceLe: null },
+        { id: "z3", destinataireHash: "h:bruno@exemple.fr", effaceLe: null },
+      ],
+    });
+    await effacerCibleParAdresses(["alice@exemple.fr"]);
+    const z = etat.appels.filter((a) => a.table === "emailZohoEnvoye");
+    // Chaque lecture qui trouve des lignes est SUIVIE de l'écriture par identifiant (jamais l'inverse).
+    const maj = z.filter((a) => a.op === "updateMany");
+    expect(maj.length).toBeGreaterThan(0);
+    for (const m of maj) expect(z[z.indexOf(m) - 1]!.op).toBe("findMany");
+    const ids = maj.flatMap((m) => (m.args as { where: { id: { in: string[] } } }).where.id.in);
+    expect(ids.sort()).toEqual(["z1", "z2"]);
+    expect(z.findIndex((a) => a.op === "findMany")).toBeLessThan(z.indexOf(maj[0]!));
+    // Bruno n'est pas touché.
+    expect(etat.tables["emailZohoEnvoye"]!.find((l) => l["id"] === "z3")!["effaceLe"]).toBeNull();
+    const journal = etat.appels.find(
+      (a) =>
+        a.table === "effacementJournal" &&
+        a.op === "createMany" &&
+        JSON.stringify(a.args).includes("emails_zoho_envoyes"),
+    );
+    expect(JSON.stringify(journal!.args)).toContain('"motif":"art17_cible"');
+    expect(JSON.stringify(journal!.args)).not.toContain("alice@");
+  });
+
   it("adresse inconnue du site (sortie à vide) : neutralisée quand même", async () => {
     charger({ clientContactAdresse: [], clientContact: [], rencontreParticipant: [] });
     await effacerCibleParAdresses(["inconnue@exemple.fr"]);

@@ -18,7 +18,11 @@ const d = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   get prisma() {
-    return d.client;
+    // `prisma.$transaction` : l'ouverture par défaut de la neutralisation (le double rejoue le même client).
+    const c = d.client as Record<string, unknown> | null;
+    return c && !("$transaction" in c)
+      ? { ...c, $transaction: async (f: (t: unknown) => unknown) => f(c) }
+      : c;
   },
 }));
 
@@ -67,14 +71,19 @@ beforeEach(() => {
 function doublesZoho() {
   const journal: Array<{ tableCible: string; ligneId: string; motif: string }> = [];
   const findMany = vi.fn(
-    async (a: { where: { destinataireHash: { in: string[] }; effaceLe: null } }) =>
+    async (a: { where: { destinataireHash: { in: string[] }; effaceLe?: null } }) =>
       d.lignes
         .filter(
           (l) =>
             a.where.destinataireHash.in.includes(l["destinataireHash"] as string) &&
-            l["effaceLe"] === null,
+            (!("effaceLe" in a.where) || l["effaceLe"] === null),
         )
-        .map((l) => ({ id: l["id"] })),
+        .map((l) => ({ id: l["id"], effaceLe: l["effaceLe"] })),
+  );
+  const journalFindMany = vi.fn(async (a: { where: { ligneId: { in: string[] } } }) =>
+    journal
+      .filter((j) => a.where.ligneId.in.includes(j.ligneId))
+      .map((j) => ({ ligneId: j.ligneId })),
   );
   const updateMany = vi.fn(
     async (a: {
@@ -97,7 +106,7 @@ function doublesZoho() {
       return { count: a.data.length };
     },
   );
-  return { findMany, updateMany, createMany, journal };
+  return { findMany, updateMany, createMany, journalFindMany, journal };
 }
 
 function baseExport(): unknown {
@@ -266,6 +275,83 @@ describe("effacement par empreintes (toutes les adresses d'une personne)", () =>
     expect(d.lignes[0]!["effaceLe"]).toBeInstanceOf(Date);
   });
 
+  it("🔴 le MOTIF réel est inscrit au journal (retrait, art17_cible), `art17` par défaut", async () => {
+    const { updateMany, findMany, createMany, journal } = doublesZoho();
+    d.client = {
+      ...TABLE_PRESENTE,
+      emailZohoEnvoye: { findMany, updateMany },
+      effacementJournal: { createMany },
+    };
+    await neutraliserEnvoisZohoParEmpreintes([h(ALICE)], undefined, { motif: "retrait" });
+    expect(journal).toEqual([
+      { tableCible: "emails_zoho_envoyes", ligneId: "id-1", motif: "retrait" },
+    ]);
+  });
+
+  it("🔴 `dansTransaction: true` n'ouvre AUCUNE transaction, même si le client en offre une ; sans l'option, une seule", async () => {
+    const { updateMany, findMany, createMany } = doublesZoho();
+    const tx = { emailZohoEnvoye: { findMany, updateMany }, effacementJournal: { createMany } };
+    const ouvrir = vi.fn(async (f: (t: unknown) => unknown) => f(tx));
+    d.client = { ...TABLE_PRESENTE, ...tx, $transaction: ouvrir };
+    await neutraliserEnvoisZohoParEmpreintes([h(ALICE)], d.client as never, {
+      dansTransaction: true,
+    });
+    expect(ouvrir).not.toHaveBeenCalled();
+    d.lignes[0]!["effaceLe"] = null;
+    await neutraliserEnvoisZohoParEmpreintes([h(ALICE)]);
+    expect(ouvrir).toHaveBeenCalledTimes(1);
+  });
+
+  it("🔴 le journal ne s'écrit pas : AUCUNE ligne n'est neutralisée (l'erreur remonte)", async () => {
+    const { updateMany, findMany } = doublesZoho();
+    const createMany = vi.fn(async () => {
+      throw new Error("journal indisponible");
+    });
+    d.client = {
+      ...TABLE_PRESENTE,
+      emailZohoEnvoye: { findMany, updateMany },
+      effacementJournal: { createMany },
+    };
+    await expect(neutraliserEnvoisZohoParEmpreintes([h(ALICE)])).rejects.toThrow(
+      "journal indisponible",
+    );
+    expect(updateMany).not.toHaveBeenCalled();
+    expect(d.lignes[0]!["effaceLe"]).toBeNull();
+    expect(d.lignes[0]!["objet"]).toBe("Suite à notre échange");
+  });
+
+  it("🔴 rejeu : les lignes sans entrée au journal y sont inscrites (même déjà neutralisées), les autres non réinscrites", async () => {
+    d.lignes = [
+      ligne({ zohoMessageId: "1", effaceLe: new Date("2026-11-01"), objet: "" }), // neutralisée avant la PR
+      ligne({ zohoMessageId: "3", effaceLe: new Date("2026-11-02"), objet: "" }), // déjà au journal
+      ligne({ zohoMessageId: "4" }), // encore active
+    ];
+    const { updateMany, findMany, createMany, journalFindMany, journal } = doublesZoho();
+    journal.push({ tableCible: "emails_zoho_envoyes", ligneId: "id-3", motif: "art17" });
+    d.client = {
+      ...TABLE_PRESENTE,
+      emailZohoEnvoye: { findMany, updateMany },
+      effacementJournal: { createMany, findMany: journalFindMany },
+    };
+    const r = await neutraliserEnvoisZohoParEmpreintes([h(ALICE)], d.client as never, {
+      journaliser: false,
+      rattraperJournal: true,
+      dansTransaction: true,
+    });
+    expect(r).toEqual({ neutralises: 1 });
+    expect(journal.map((j) => j.ligneId).sort()).toEqual(["id-1", "id-3", "id-4"]);
+    expect(journal.filter((j) => j.ligneId === "id-3")).toHaveLength(1);
+    expect(JSON.stringify(journal)).not.toContain(ALICE);
+    expect(d.lignes[2]!["effaceLe"]).toBeInstanceOf(Date);
+    // Rejouée : plus rien à inscrire.
+    await neutraliserEnvoisZohoParEmpreintes([h(ALICE)], d.client as never, {
+      journaliser: false,
+      rattraperJournal: true,
+      dansTransaction: true,
+    });
+    expect(journal).toHaveLength(3);
+  });
+
   it("liste vide : aucune requête ; table absente : sans lever", async () => {
     d.client = {};
     expect(await neutraliserEnvoisZohoParEmpreintes([])).toEqual({ neutralises: 0 });
@@ -281,7 +367,7 @@ describe("effacement par empreintes (toutes les adresses d'une personne)", () =>
 describe("🔴 la date du premier effacement est gardée", () => {
   it("les deux neutralisations ne touchent que les lignes `effaceLe: null`", async () => {
     const updateMany = vi.fn(async () => ({ count: 1 }));
-    const findMany = vi.fn(async () => [{ id: "x" }]);
+    const findMany = vi.fn(async () => [{ id: "x", effaceLe: null }]);
     const createMany = vi.fn(async () => ({ count: 1 }));
     d.client = {
       ...TABLE_PRESENTE,
