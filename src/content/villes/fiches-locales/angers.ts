@@ -168,8 +168,7 @@ export const FICHE_ANGERS: FicheLocale = {
         ],
       },
       {
-        texte:
-          "L’ardoise a longtemps fait travailler l’agglomération : à Trélazé, commune voisine. Aujourd’hui, le végétal prend le relais côté image : Végépolys Valley, pôle de compétitivité du végétal, a son siège à Angers.",
+        texte: "Végépolys Valley, pôle de compétitivité du végétal, a son siège à Angers.",
         sources: ["https://www.vegepolys-valley.eu/le-pole/qui-sommes-nous/"],
       },
     ],

@@ -201,7 +201,7 @@ export const FICHE_LYON: FicheLocale = {
       },
       {
         texte:
-          "Les Halles de Lyon - Paul Bocuse occupent leur emplacement actuel, cours Lafayette à la Part-Dieu, depuis 1971 . Début décembre, la Fête des Lumières, du 5 au 8 décembre en 2026, remplit le centre.",
+          "Les Halles de Lyon - Paul Bocuse occupent leur emplacement actuel, cours Lafayette à la Part-Dieu, depuis 1971. Début décembre, la Fête des Lumières, du 5 au 8 décembre en 2026, remplit le centre.",
         sources: [
           "https://www.lyon.fr/lieu/halles/halles-de-lyon-paul-bocuse",
           "https://www.visiterlyon.com/sortir/les-grands-evenements/fete-des-lumieres",

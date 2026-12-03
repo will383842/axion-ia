@@ -19,7 +19,7 @@ Agglomération : Amiens Métropole. Consultation des sources : 2026-12-03 (reche
 ### 3. La maison de Jules Verne
 
 - Type : lieu emblématique.
-- Fait : famille installée à Amiens en 1882, ville (Amiens Métropole) ; Verne conseiller municipal à partir de 1888 (document de la Ville).
+- Fait : ville (Amiens Métropole) ; Verne conseiller municipal à partir de 1888 (document de la Ville).
 - Sources : https://www.amiens.fr/content/download/61346/1180649/file/flyer-MDJV-EN.pdf (consultées le 2026-12-03).
 - Proposition de phrase : « Un écrivain qui a aussi siégé au conseil de la ville. »
 

@@ -208,7 +208,7 @@ export const FICHE_LE_HAVRE: FicheLocale = {
       },
       {
         texte:
-          "Le Havre est aussi une ville de café, ancien grand port du café : la Brûlerie du Havre de Grâce, sous la marque Cafés Charles Danican, y torréfie encore et propose des visites de sa brûlerie.",
+          "Le Havre est aussi une ville de café : la Brûlerie du Havre de Grâce, sous la marque Cafés Charles Danican, y torréfie encore et propose des visites de sa brûlerie.",
         sources: [
           "https://www.lehavre-etretat-tourisme.com/en/fiche/le-havre/brulerie-du-havre-de-grace-cafes-charles-danican_TFON0012NOR076V51ETF7/",
           "https://www.seine-maritime-tourisme.com/en/i-visit/10-key-places/le-havre/what-to-eat-in-le-havre.php",

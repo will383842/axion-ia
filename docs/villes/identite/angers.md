@@ -21,7 +21,7 @@ Agglomération : Angers Loire Métropole. Consultation des sources : 2026-12-03 
 ### 3. L'ardoise de Trélazé (commune voisine)
 
 - Type : savoir-faire historique.
-- Fait : l'ardoise a fait travailler l'agglomération à Trélazé. Fermeture du dernier site (2014) et Parc des Ardoisières : sources de presse ou de 2011, non citées. Effectif de 3 000 ouvriers et date de la commission de 1826 : source non identifiée, non citées.
+- Fait : aucun fait retenu (source absente). Fermeture du dernier site (2014) et Parc des Ardoisières : sources de presse ou de 2011, non citées. Effectif de 3 000 ouvriers et date de la commission de 1826 : source non identifiée, non citées.
 - Sources : (consultées le 2026-12-03).
 - Proposition de phrase : « Un métier d'agglomération reconverti en parc. »
 

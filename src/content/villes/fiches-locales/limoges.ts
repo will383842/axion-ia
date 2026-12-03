@@ -160,7 +160,7 @@ export const FICHE_LIMOGES: FicheLocale = {
       },
       {
         texte:
-          "Dans le quartier de la Boucherie, les maisons de la rue ont été bâties pour le seul métier de boucher, avec des caves creusées dans le tuf et des galeries pour sécher les peaux . Place de la Motte, les Halles centrales, inscrites monument historique en 1976 et rouvertes rénovées le 16 novembre 2019, rassemblent les commerçants du centre.",
+          "Dans le quartier de la Boucherie, les maisons de la rue ont été bâties pour le seul métier de boucher, avec des caves creusées dans le tuf et des galeries pour sécher les peaux. Place de la Motte, les Halles centrales, inscrites monument historique en 1976 et rouvertes rénovées le 16 novembre 2019, rassemblent les commerçants du centre.",
         sources: [
           "https://pop.culture.gouv.fr/notice/merimee/PA00125513",
           "https://pop.culture.gouv.fr/notice/merimee/PA00100350",

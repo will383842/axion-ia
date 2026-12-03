@@ -192,7 +192,7 @@ export const FICHE_AMIENS: FicheLocale = {
       },
       {
         texte:
-          "Jules Verne, qui a habité à Amiens avec sa famille dès 1882, a aussi siégé au conseil municipal d’Amiens à partir de 1888. Dans le quartier Saint-Leu, la maison de négoce textile fondée en 1794 est devenue manufacture de velours : le tissage a longtemps fait vivre la ville.",
+          "Jules Verne a siégé au conseil municipal d’Amiens à partir de 1888. Dans le quartier Saint-Leu, la maison de négoce textile fondée en 1794 est devenue manufacture de velours : le tissage a longtemps fait vivre la ville.",
         sources: [
           "https://www.amiens.fr/content/download/61346/1180649/file/flyer-MDJV-EN.pdf",
           "https://inventaire.hautsdefrance.fr/dossier/pdf/7139cb73-afc7-4087-a718-56f19741fa8a/ancien-tissage-de-toiles-et-de-velours-dit-manufacture-de-velours-cosserat.pdf",

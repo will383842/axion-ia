@@ -180,7 +180,7 @@ export const FICHE_ANNECY: FicheLocale = {
       },
       {
         texte:
-          "Le marché de la vieille ville se tient dans la vieille ville. En juin, le Festival international du film d’animation d’Annecy remplit la ville ; l’édition 2026 s’est tenue du 21 au 27 juin, avec le marché Mifa du 23 au 26 juin.",
+          "En juin, le Festival international du film d’animation d’Annecy remplit la ville ; l’édition 2026 s’est tenue du 21 au 27 juin, avec le marché Mifa du 23 au 26 juin.",
         sources: [
           "https://www.annecy-ville.fr/ville-annecy/les-marches-dannecy/",
           "https://www.annecyfestival.com/en/news/date-change-2026",
