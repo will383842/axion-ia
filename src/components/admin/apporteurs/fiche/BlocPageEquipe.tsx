@@ -65,7 +65,7 @@ export function BlocPageEquipe({
                 <dt className="inline font-semibold">Accord donné le : </dt>
                 <dd className="inline">
                   {JOUR(page.accordLe)}
-                  {page.accordVersion ? ` (clause ${page.accordVersion})` : ""}
+                  {page.accordVersion ? ` (version ${page.accordVersion})` : ""}
                 </dd>
               </div>
             ) : null}
