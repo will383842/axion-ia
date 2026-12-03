@@ -16,6 +16,7 @@ const d = vi.hoisted(() => ({
 const fiches = vi.hoisted(() => ({
   lireFicheApporteur: vi.fn(),
   lirePiecesHistorique: () => Promise.resolve([]),
+  lirePhotoCourante: () => Promise.resolve(null),
 }));
 
 vi.mock("@/auth", () => ({ auth: () => Promise.resolve({ user: { id: "u1", role: "admin" } }) }));
@@ -110,6 +111,7 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
   LIBELLE_STATUT_APPORTEUR: { dossier_en_cours: "Dossier en cours" },
   lireFicheApporteur: () => fiches.lireFicheApporteur(),
   lirePiecesHistorique: () => Promise.resolve([]),
+  lirePhotoCourante: () => Promise.resolve(null),
   lireChangementsRegimeTva: async () => [],
   lireHistoriqueEmailsApporteur: async () => [],
   lireHistoriqueEmailsApporteurDetail: async () => ({ emails: [], tronque: false, adresses: [] }),
