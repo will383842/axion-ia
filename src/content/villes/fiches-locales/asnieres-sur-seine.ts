@@ -196,7 +196,7 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
       nom: "Quartier de Seine, zone d’activités tertiaires",
       categorie: "zone",
       url: "https://asnieres-sur-seine.fr/fileadmin/Medias_et_documents/Economie-commerce/Asnieres-sur-Seine_UNE_VILLE_POUR_ENTREPRENDRE.pdf",
-      role: "zone d’activités tertiaires présentée par la ville ; la brochure annonce aussi des gares de la ligne 15 Ouest, dont Les Grésillons",
+      role: "zone d’activités tertiaires présentée par la ville ; la brochure annonce aussi des gares de la ligne 15 Ouest",
       consulteLe: "2026-12-03",
     },
     {
@@ -218,8 +218,8 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
     tissu:
       "D’après l’Urssaf, Asnières-sur-Seine abritait au 31 décembre 2025 2 622 employeurs privés et 20 533 salariés. Les services scientifiques, techniques et administratifs sont loin devant : 698 établissements et 4 822 salariés, soit plus de deux fois le nombre d’établissements de la construction (267). Le commerce emploie 3 799 personnes dans 398 établissements, l’hébergement et la restauration 1 543 dans 231. L’information et la communication (196 établissements) et les transports (105) complètent un paysage où dominent les services aux entreprises.",
     ecosysteme:
-      "Trois repères publics situent la commune. Dans sa brochure « Une ville pour entreprendre », la municipalité présente une zone d’activités tertiaires, le Quartier de Seine, et annonce des gares de la ligne 15 Ouest du Grand Paris Express, dont Les Grésillons. HAROPA PORT gère le port de Gennevilliers, plateforme multimodale qui se trouve entièrement sur la commune voisine. La CCI Paris Île-de-France complète la liste. La même brochure décrit une palette variée d’entreprises, des petites structures à celles qui travaillent pour des marchés nationaux et internationaux. Côté enseignement supérieur, aucun nom : une source officielle qui le rattache à la commune nous manque, et aucun de ces organismes n’est un partenaire.",
-    zone: "Voisine de Bois-Colombes, de Colombes, de Gennevilliers, de Clichy et de La Garenne-Colombes, Asnières-sur-Seine figure parmi les 130 communes de la Métropole du Grand Paris, 7 142 540 habitants. Aucun local ici : nous venons à vous. Le matin, un audit de 2 à 4 h ; l’après-midi, quatre heures de formation pour 15 personnes au plus. Offert et d’une durée de 45 minutes, le Diagnostic IA sert à inventorier vos outils et vos tâches répétitives avant ce jour-là.",
+      "Trois repères publics situent la commune. Dans sa brochure « Une ville pour entreprendre », la municipalité présente une zone d’activités tertiaires, le Quartier de Seine, et annonce des gares de la ligne 15 Ouest du Grand Paris Express. HAROPA PORT gère le port de Gennevilliers, plateforme multimodale installée sur la commune voisine. La CCI Paris Île-de-France complète la liste. La même brochure dit vouloir accueillir des entreprises de toutes tailles, avec un accompagnement personnalisé, et préserver un tissu artisanal bien établi. Côté enseignement supérieur, aucun nom : une source officielle qui le rattache à la commune nous manque, et aucun de ces organismes n’est un partenaire.",
+    zone: "Voisine de Bois-Colombes, de Colombes, de Gennevilliers, de Clichy et de Levallois-Perret, Asnières-sur-Seine figure parmi les 130 communes de la Métropole du Grand Paris, 7 142 540 habitants. Aucun local ici : nous venons à vous. Le matin, un audit de 2 à 4 h ; l’après-midi, quatre heures de formation pour 15 personnes au plus. Offert et d’une durée de 45 minutes, le Diagnostic IA sert à inventorier vos outils et vos tâches répétitives avant ce jour-là.",
   },
   faqLocale: [
     {
@@ -232,7 +232,7 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
     },
     {
       q: "Le port de Gennevilliers change-t-il quelque chose pour une entreprise d’Asnières-sur-Seine ?",
-      a: "Le port, géré par HAROPA PORT, est situé entièrement à Gennevilliers, pas sur la commune. Côté Asnières-sur-Seine, l’Urssaf compte 105 établissements de transports et 1 108 salariés. Que votre activité touche à la logistique ou aux services, nous partons de vos échanges avec clients et fournisseurs : devis, relances, suivi de livraisons.",
+      a: "Le port, géré par HAROPA PORT, est situé à Gennevilliers, et non sur la commune. Côté Asnières-sur-Seine, l’Urssaf compte 105 établissements de transports et 1 108 salariés. Que votre activité touche à la logistique ou aux services, nous partons de vos échanges avec clients et fournisseurs : devis, relances, suivi de livraisons.",
     },
   ],
   identite: {
@@ -250,10 +250,10 @@ export const FICHE_ASNIERES_SUR_SEINE: FicheLocale = {
       },
       {
         texte:
-          "Côté Seine, six panneaux bilingues posés par la ville entre le pont d’Asnières et le pont de Clichy présentent des œuvres impressionnistes, dont celles de Van Gogh et de Signac. Derrière l’hôtel de ville, le kiosque à musique de 1891 sert de point de rendez-vous. Au parc Robinson, le plus grand espace vert listé par la ville, la promenade le long du fleuve, les tables d’échecs et le terrain de pétanque laissent mûrir un dossier entre deux parties.",
+          "Côté Seine, un parcours impressionniste relie le pont d’Asnières au pont de Clichy : six bornes bilingues, en français et en anglais, y expliquent les paysages qui ont inspiré Seurat, Paul Signac et Vincent Van Gogh. Le parcours est libre toute l’année, et la marche le long du fleuve laisse le temps de mûrir un dossier avant la semaine qui vient.",
         sources: [
           "https://asnieres-sur-seine.fr/sortir-a-asnieres/tourisme-et-patrimoine/patrimoine-litteraire-artistique",
-          "https://asnieres-sur-seine.fr/en/sortir-a-asnieres/tourisme-et-patrimoine/patrimoine-naturel/les-parcs-et-jardins",
+          "https://www.visitparisregion.com/fr/parcours-impressionniste-a-asnieres-sur-seine",
         ],
       },
     ],
