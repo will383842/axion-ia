@@ -78,7 +78,7 @@ export const FICHE_CANNES: FicheLocale = {
       nom: "Université Côte d’Azur",
       categorie: "universite",
       url: "https://univ-cotedazur.fr/visite-des-campus",
-      role: "université dont un site se trouve à Cannes (Bastide Rouge) et un autre à SophiaTech, dans le technopôle de Sophia Antipolis",
+      role: "université dont le campus cannois de Bastide Rouge est consacré aux industries culturelles et créatives ; elle a aussi un site à SophiaTech, dans le technopôle de Sophia Antipolis",
       consulteLe: "2026-12-03",
     },
     {
@@ -93,8 +93,8 @@ export const FICHE_CANNES: FicheLocale = {
     tissu:
       "Selon l’Urssaf, Cannes comptait fin 2025 4 026 employeurs privés pour 27 521 salariés. Le commerce a le plus d’établissements (986), mais l’hébergement et la restauration emploient davantage : 7 095 salariés dans 631 établissements, contre 5 590 pour le commerce. Les activités immobilières (312 établissements) en comptent presque autant que l’administration, l’enseignement et la santé privés (316). Seuls quatre établissements de fabrication de matériels de transport emploient 1 744 personnes.",
     ecosysteme:
-      "Université Côte d’Azur décrit le site Campus Cannes - Bastide Rouge comme un lieu à fort potentiel de partenariats innovants, et gère aussi SophiaTech, dans le technopôle de Sophia Antipolis. L’aéroport de Cannes-Mandelieu, géré par Aéroports de la Côte d’Azur, se positionne sur l’aviation générale et d’affaires. La CCI Nice Côte d’Azur accompagne les entreprises des Alpes-Maritimes. Nous ne sommes liés à aucun de ces organismes et ne les présentons pas comme des interlocuteurs locaux.",
-    zone: "À la tête de l’agglomération Cannes Pays de Lérins (159 187 habitants, cinq communes), Cannes côtoie Le Cannet, Mandelieu-la-Napoule, Mougins et Théoule-sur-Mer. Pas de local ici : nous nous installons chez vous le matin pour un audit de 2 à 4 h, puis vient une formation de quatre heures pour 15 personnes au plus. Quarante-cinq minutes d’échange offertes en amont, le Diagnostic IA, fixent le lieu et dégagent les tâches qui se répètent.",
+      "Université Côte d’Azur a reçu en 2020 les clés de son campus cannois de Bastide Rouge, consacré aux industries culturelles et créatives, et dispose aussi d’un site à SophiaTech, dans le technopôle de Sophia Antipolis. L’aéroport de Cannes-Mandelieu, géré par Aéroports de la Côte d’Azur, se positionne sur l’aviation générale et d’affaires. La CCI Nice Côte d’Azur accompagne les entreprises des Alpes-Maritimes. Aucun lien ne nous unit à ces trois organismes : ils dessinent le paysage cannois, sans plus.",
+    zone: "À la tête de l’agglomération Cannes Pays de Lérins (159 187 habitants, cinq communes), Cannes côtoie Le Cannet, Mandelieu-la-Napoule, Mougins et Théoule-sur-Mer. Pas de local ici : nous nous installons chez vous dès le matin, le temps d’un audit (2 à 4 h), avant une formation de quatre heures réservée à 15 personnes au plus. Quarante-cinq minutes d’échange offertes en amont, le Diagnostic IA, fixent le lieu et dégagent les tâches qui se répètent.",
   },
   faqLocale: [
     {
@@ -107,7 +107,7 @@ export const FICHE_CANNES: FicheLocale = {
     },
     {
       q: "Que montrent les chiffres de l’immobilier à Cannes ?",
-      a: "L’Urssaf recense 312 établissements d’activités immobilières pour 955 salariés, soit de petites équipes. Cela ne dit rien de vos besoins précis : annonces, comptes rendus de visite, courriers aux propriétaires. Nous les découvrons à l’audit, puis nous classons avec vous des cas d’usage réalistes. Une agence ou un indépendant suivent la même démarche.",
+      a: "L’Urssaf recense 312 établissements d’activités immobilières pour 955 salariés, soit de petites équipes. Cela ne dit rien de vos besoins précis : annonces, comptes rendus de visite, courriers aux propriétaires. L’audit les fait apparaître ; ensemble, nous retenons ensuite les usages qui tiennent la route. Une agence ou un indépendant suivent la même démarche.",
     },
   ],
   identite: {
@@ -116,14 +116,18 @@ export const FICHE_CANNES: FicheLocale = {
       {
         texte:
           "Depuis le Vieux-Port, une courte traversée mène aux îles de Lérins : Sainte-Marguerite, sous les pins, ancienne prison du Masque de fer, et Saint-Honorat, où les moines cisterciens cultivent 8 hectares de vignes. Soigner un travail dans la durée, la vigne des moines en dit long.",
-        sources: ["https://en.cannes-france.com/discover-visit/must-see-places/"],
+        sources: [
+          "https://en.cannes-france.com/discover-visit/must-see-places/",
+          "https://www.cannes-ilesdelerins.com/en/saint-honorat/decouverte-de-nos-vins/",
+        ],
       },
       {
         texte:
-          "Le Suquet, plus ancien quartier de Cannes, domine la baie depuis sa colline, un recul bien utile avant de choisir la suite. À son pied, le marché Forville vend produits locaux, socca et panisses tous les jours sauf le lundi, jour de brocante. Quant au Palais des Festivals, au bout de la Croisette, quand le tapis rouge se déroule, la ville s’organise autour des mêmes dates : mieux vaut caler son agenda à l’avance.",
+          "Le Suquet, plus ancien quartier de Cannes, domine la baie depuis sa colline, un recul bien utile avant de choisir la suite. À son pied, le marché couvert Forville, bâti dans les années 1930, accueille maraîchers, producteurs et pêcheurs locaux. Quant au Palais des Festivals, au bout de la Croisette, quand le tapis rouge se déroule, la ville s’organise autour des mêmes dates : mieux vaut caler son agenda à l’avance.",
         sources: [
           "https://en.cannes-france.com/must-see/le-suquet-cannes",
           "https://en.cannes-france.com/what-to-do/markets-of-cannes/forville-market/",
+          "https://www.cannes.com/en/city-hall/directory/marche-provencal-forville.html",
           "https://en.cannes-france.com/discover-visit/must-see-places/",
         ],
       },
