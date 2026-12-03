@@ -155,4 +155,30 @@ describe("retours à preuve", () => {
     const fidelite = demandes.filter((r) => texteDe(r).startsWith("Rôle : vérificateur"));
     expect(fidelite).toHaveLength(4);
   });
+
+  it("ignore le « ok » de la redemande : pas de validation sans l'arbitre", async () => {
+    let avisFidelite = 0;
+    const { etat, redactions } = await traiter((texte) => {
+      if (texte.startsWith("Rôle : rédacteur")) return FICHE_AUDIT;
+      if (texte.startsWith("Rôle : pilote")) return { validee: true, raisons: [] };
+      return texte.startsWith("Rôle : vérificateur de fidélité") && avisFidelite++ === 0
+        ? { avis: { ...TOUS_BONS, 8: SANS_PREUVE } }
+        : { avis: TOUS_BONS, reformulation: "savoir où part le temps" };
+    });
+    expect(etat.historique[0].retours).toMatchObject([{ critere: 8, non_prouve: true }]);
+    expect(redactions.map((r) => r.modele)).toEqual(["claude-sonnet-5-5", "claude-opus-5-5"]);
+    expect(etat).toMatchObject({ statut: "validee", tours: 1, arbitre: true });
+  });
+
+  it("rouvre la fiche entière à l'arbitre quand aucun champ cité n'est connu", async () => {
+    const inconnu = { ...SANS_PREUVE, champ: "champ inconnu" };
+    const { redactions } = await traiter((texte) => {
+      if (texte.startsWith("Rôle : rédacteur")) return FICHE_AUDIT;
+      return texte.startsWith("Rôle : vérificateur de fidélité")
+        ? { avis: { ...TOUS_BONS, 8: inconnu } }
+        : { avis: TOUS_BONS, reformulation: "savoir où part le temps" };
+    });
+    expect(texteDe(redactions[1]!)).toContain("Réécrivez TOUS les textes");
+    expect(texteDe(redactions[1]!)).not.toContain("aucune (répondez {})");
+  });
 });

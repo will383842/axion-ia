@@ -79,7 +79,10 @@ export function validerAvis(agent, brut, fiche, numeros = null) {
   return { avis, retours, reformulation: String(brut.reformulation ?? "") };
 }
 
-/** Un avis négatif sans preuve est redemandé UNE fois, pour ces seuls critères. */
+/**
+ * Un avis négatif sans preuve : la preuve est redemandée UNE fois, pour ces seuls
+ * critères. Un « ok » de ce second appel est ignoré : seul l'arbitre peut trancher.
+ */
 export async function controler({ appel, agent, fiche, page, image, compter }) {
   const { role, vision } = AGENTS[agent];
   const demander = (numeros, rappel) => {
@@ -115,11 +118,13 @@ export async function controler({ appel, agent, fiche, page, image, compter }) {
   const douteux = premier.retours.filter((r) => r.non_prouve).map((r) => r.critere);
   if (douteux.length === 0) return premier;
   const second = await demander(douteux, [
-    "Votre premier avis sur ces critères était négatif sans extrait retrouvé dans le champ cité. Rejugez-les : s'ils sont ratés, recopiez l'extrait mot pour mot.",
+    "Votre premier avis sur ces critères était négatif sans extrait retrouvé dans le champ cité. Il ne s'agit pas de changer de verdict : nommez le champ de la fiche et recopiez l'extrait fautif mot pour mot.",
   ]);
+  // Seul un échec du second appel remplace le premier retour ; les avis restent ceux du premier.
   return {
-    avis: { ...premier.avis, ...second.avis },
-    retours: [...premier.retours.filter((r) => !r.non_prouve), ...second.retours],
-    reformulation: premier.reformulation,
+    ...premier,
+    retours: premier.retours.map(
+      (r) => (r.non_prouve && second.retours.find((s) => s.critere === r.critere)) || r,
+    ),
   };
 }

@@ -64,7 +64,7 @@ const numeros = (retours) => [...new Set(retours.map((r) => r.critere))].sort((a
 /**
  * Les champs à rouvrir. `null` : la fiche entière (un retour prouvé ne désigne pas de
  * champ). Un retour sans preuve est écarté, sauf pour l'arbitre qui peut toucher au
- * champ nommé.
+ * champ nommé ; si aucun champ n'est connu, l'arbitre reprend la fiche entière.
  */
 export function champsFautifs(retours, fiche, arbitre = false) {
   const champs = new Set();
@@ -87,7 +87,7 @@ export function champsFautifs(retours, fiche, arbitre = false) {
     }
     if (racines.includes("angle")) champs.add("liens");
   }
-  return [...champs];
+  return arbitre && champs.size === 0 ? null : [...champs];
 }
 
 /** Scripts, puis les trois agents, puis le pilote. Renvoie la liste des ratés. */
