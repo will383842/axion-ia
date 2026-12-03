@@ -407,3 +407,22 @@ describe("relecture Opus (PR 5)", () => {
     expect(p.texteLibre).toBe("Merci.\n\nVoir lien et prenom");
   });
 });
+
+describe("garde d'adresse : sources publiques citées par les textes", () => {
+  it.each(["data.inpi.fr", "annuaire-entreprises.data.gouv.fr", "avis-situation-sirene.insee.fr"])(
+    "%s est accepté, une autre adresse reste refusée",
+    async (src) => {
+      const { validerModele } = await import("../modeles-emails");
+      expect(
+        validerModele("apporteur-kbis-a-deposer", { objet: "Objet", texte: `Voir ${src} ({lien})` })
+          .ok,
+      ).toBe(true);
+      expect(
+        validerModele("apporteur-kbis-a-deposer", {
+          objet: "Objet",
+          texte: `Voir ${src} et www.exemple.fr`,
+        }).ok,
+      ).toBe(false);
+    },
+  );
+});
