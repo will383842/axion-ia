@@ -141,6 +141,8 @@ const nextConfig: NextConfig = {
     "ioredis",
     "otplib",
     "sharp",
+    "heic-convert",
+    "libheif-js",
     "pino",
     "@react-email/render",
     "nodemailer",
@@ -265,6 +267,7 @@ const nextConfig: NextConfig = {
       allowedOrigins: ["axion-ia.com", "www.axion-ia.com"],
       // Candidature emploi : upload CV (≤ 8 Mo) en multipart Server Action.
       // Défaut Next = 1 Mo → relevé à 10 Mo (marge headers/champs au-delà du fichier).
+      // Lot 39 (pièces d'apporteur depuis un téléphone) : 28 Mo — 25 Mo de fichier + enveloppe.
       // ADR 0063 (documents du projet, 2026-10-01) : 16 Mo — un fichier de 15 Mo
       // au plus + l'enveloppe multipart. Réglage GLOBAL de Next (inévitable sans
       // route dédiée) : TOUTE action serveur accepte désormais 16 Mo de corps.
@@ -272,14 +275,14 @@ const nextConfig: NextConfig = {
       // à `Host`, ce qui arrête une requête croisée d'un NAVIGATEUR, pas un client
       // hors navigateur (curl, script), qui pose l'`Origin` qu'il veut. Le seul
       // rempart d'une action reste sa propre garde (session, rôle, validation).
-      bodySizeLimit: "16mb",
+      bodySizeLimit: "28mb",
     },
     // ADR 0063 — la page du projet passe par `src/proxy.ts`, qui met le corps
     // en mémoire et le TRONQUE au-delà de 10 Mo par défaut (Next 16.3,
     // `proxyClientMaxBodySize.md`) : un fichier de 12 Mo arriverait coupé. Même
     // valeur que `bodySizeLimit`. Test :
     // `src/features/dossier-client/documents/__tests__/la-limite-de-corps-laisse-passer-quinze-mo.spec.ts`.
-    proxyClientMaxBodySize: "16mb",
+    proxyClientMaxBodySize: "28mb",
   },
   // React Compiler deferred (PERF-004) — requires `babel-plugin-react-compiler`
   // devDep + Babel takeover that slows Turbopack builds. Re-evaluate Sprint 17

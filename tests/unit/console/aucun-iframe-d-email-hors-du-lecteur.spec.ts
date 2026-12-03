@@ -75,6 +75,8 @@ function fichiers(dossier: string): string[] {
 const EXCEPTIONS = new Set<string>([
   "src/components/admin/ui/LecteurEmail.tsx",
   "src/components/admin/visio/CompteRenduVisio.tsx",
+  // Lot 39 : cadre du PDF d'une pièce d'apporteur (Kbis, RIB) — aucun e-mail.
+  "src/components/admin/apporteurs/fiche/VisionneusePiece.tsx",
   `${A}/analytics/_v2/AnalyticsV2.tsx`,
   `${A}/connaissances/[id]/apercu/_v2/ConnaissancesApercuV2.tsx`,
   // Dossier du générateur de contenu : nom coupé en deux, la garde d'isolation

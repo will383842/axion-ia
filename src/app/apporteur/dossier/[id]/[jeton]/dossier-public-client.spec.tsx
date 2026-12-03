@@ -123,7 +123,7 @@ describe("D8 : une coupure réseau ne vide rien", () => {
     );
     const date = screen.getByLabelText(TEXTES.dateDelivrance) as HTMLInputElement;
     fireEvent.change(date, { target: { value: "2026-10-01" } });
-    const fichier = screen.getByLabelText("Attestation : choisir un fichier");
+    const fichier = screen.getByLabelText("Attestation : prendre une photo ou choisir un fichier");
     fireEvent.change(fichier, {
       target: { files: [new File(["%PDF"], "a.pdf", { type: "application/pdf" })] },
     });
@@ -263,9 +263,12 @@ describe("aperçu du fichier envoyé", () => {
         />
       </ul>,
     );
-    fireEvent.change(screen.getByLabelText("Pièce d'identité : choisir un fichier"), {
-      target: { files: [new File(["x"], "cni.png", { type: "image/png" })] },
-    });
+    fireEvent.change(
+      screen.getByLabelText("Pièce d'identité : prendre une photo ou choisir un fichier"),
+      {
+        target: { files: [new File(["x"], "cni.png", { type: "image/png" })] },
+      },
+    );
     await waitFor(() => expect(h.refresh).toHaveBeenCalled());
     rerender(
       <ul>
@@ -283,9 +286,12 @@ describe("aperçu du fichier envoyé", () => {
     const img = screen.getByAltText(TEXTES.apercuDe("Pièce d'identité")) as HTMLImageElement;
     expect(img.getAttribute("src")).toBe("blob:apercu");
 
-    fireEvent.change(screen.getByLabelText("Pièce d'identité : choisir un fichier"), {
-      target: { files: [new File(["%PDF"], "cni.pdf", { type: "application/pdf" })] },
-    });
+    fireEvent.change(
+      screen.getByLabelText("Pièce d'identité : prendre une photo ou choisir un fichier"),
+      {
+        target: { files: [new File(["%PDF"], "cni.pdf", { type: "application/pdf" })] },
+      },
+    );
     const lien = await screen.findByRole("link", { name: TEXTES.voirLePdf });
     expect(lien.getAttribute("target")).toBe("_blank");
     // Le nettoyage de l'effet (qui libère l'ancien aperçu) passe après l'affichage : on l'attend.
@@ -316,5 +322,43 @@ describe("après la signature : « Et ensuite ? » et le lien « Mes documents �
 
   it("le surtitre de la coquille est celui de l'espace apporteur", () => {
     expect(TEXTES.surtitre).toBe("Votre espace apporteur Axion IA");
+  });
+});
+
+describe("lot 39 : dépôt sur téléphone", () => {
+  function monter() {
+    render(
+      <ul>
+        <DepotPiece
+          id={ID}
+          jeton={"j".repeat(43)}
+          type="identite"
+          libelle="Pièce d'identité"
+          aide=""
+          piece={null}
+          motifLibelle={null}
+        />
+      </ul>,
+    );
+    return screen.getByLabelText(
+      "Pièce d'identité : prendre une photo ou choisir un fichier",
+    ) as HTMLInputElement;
+  }
+  it("un seul champ : appareil photo ET fichiers, HEIC compris, sans `capture` forcé", () => {
+    const champ = monter();
+    expect(champ.hasAttribute("capture")).toBe(false);
+    for (const t of ["image/*", ".heic", ".heif", ".webp", "application/pdf"]) {
+      expect(champ.accept).toContain(t);
+    }
+  });
+  it("un fichier de plus de 25 Mo est refusé tout de suite, en français simple", async () => {
+    const champ = monter();
+    const gros = new File(["x"], "gros.jpg", { type: "image/jpeg" });
+    Object.defineProperty(gros, "size", { value: 25 * 1024 * 1024 + 1 });
+    fireEvent.change(champ, { target: { files: [gros] } });
+    expect(await screen.findByRole("alert")).toHaveProperty(
+      "textContent",
+      expect.stringContaining("25 Mo"),
+    );
   });
 });
