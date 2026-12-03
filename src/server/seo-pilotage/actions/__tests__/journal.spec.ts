@@ -73,6 +73,61 @@ describe("journal des modifications (P13)", () => {
     expect(maj.data.updatedAt).toEqual(T0);
   });
 
+  it("sans méta : le data écrit et le journal sont ceux d'avant", async () => {
+    const { tx, creations, brut } = fauxTx();
+    await ecrireCorpsJournalise(tx, {
+      articleId: "a1",
+      html: "<p>nouveau</p>",
+      texteBrut: "nouveau",
+      dateModifiee: T0,
+      origine: "equipe_maj",
+    });
+    const maj = brut.articleTranslation.updateMany.mock.calls[0]![0] as {
+      data: Record<string, unknown>;
+    };
+    expect(Object.keys(maj.data).sort()).toEqual(["body", "bodyJson", "bodyText", "updatedAt"]);
+    expect(creations[0]!.data["apres"]).toEqual({ body: "<p>nouveau</p>" });
+    expect(creations[0]!.data["avant"]).not.toHaveProperty("metaTitle");
+    expect(creations[0]!.data["avant"]).not.toHaveProperty("metaDescription");
+  });
+
+  it("avec méta : écrites avec le corps, les anciennes gardées au journal", async () => {
+    const { tx, creations, brut } = fauxTx();
+    brut.articleTranslation.findFirst.mockResolvedValueOnce({
+      body: "<p>ancien</p>",
+      bodyText: "ancien",
+      bodyJson: { a: 1 },
+      updatedAt: ORIG,
+      metaTitle: "Ancien titre",
+      metaDescription: "Ancienne description",
+    } as never);
+    await ecrireCorpsJournalise(tx, {
+      articleId: "a1",
+      html: "<p>nouveau</p>",
+      texteBrut: "nouveau",
+      metaTitle: "Nouveau titre",
+      metaDescription: "Nouvelle description",
+      dateModifiee: T0,
+      origine: "equipe_maj",
+    });
+    const maj = brut.articleTranslation.updateMany.mock.calls[0]![0] as {
+      data: Record<string, unknown>;
+    };
+    expect(maj.data).toMatchObject({
+      metaTitle: "Nouveau titre",
+      metaDescription: "Nouvelle description",
+    });
+    expect(creations[0]!.data["avant"]).toMatchObject({
+      metaTitle: "Ancien titre",
+      metaDescription: "Ancienne description",
+    });
+    expect(creations[0]!.data["apres"]).toEqual({
+      body: "<p>nouveau</p>",
+      metaTitle: "Nouveau titre",
+      metaDescription: "Nouvelle description",
+    });
+  });
+
   it("verrou des 28 jours", () => {
     const j = (n: number) => new Date(T0.getTime() - n * 24 * 3600 * 1000);
     expect(JOURS_VERROU).toBe(28);
