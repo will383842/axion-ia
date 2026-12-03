@@ -1,7 +1,7 @@
 # Apporteurs — durées de conservation et purge RGPD (PR N, #2464 point 6)
 
 > ✅ **Durées validées le 29/11/2026 par Williams Jullin (« OK durées »)** : 5 ans après la fin du contrat ou le dernier virement ; 6 mois après un dossier refusé ; 24 mois pour un dossier jamais signé et inactif ; factures 10 ans.
-> La durée de 6 mois des pièces à retransmettre (minimisation) reste celle du plan. Elles sont écrites en constantes nommées dans `src/features/apporteurs-reseau/purge-rgpd-regles.ts`.
+> Les pièces (identité, Kbis, RIB, autres) ne sont plus effacées au fil du dossier : décision du 03/12/2026, voir la dernière ligne du tableau. Les durées sont écrites en constantes nommées dans `src/features/apporteurs-reseau/purge-rgpd-regles.ts`.
 
 ## Ce qui est purgé, et ce qui ne l'est jamais
 
@@ -15,8 +15,7 @@ quatre derniers caractères gardés comme preuve du compte payé).
 | Pièce d'identité, RIB (octets), IBAN chiffrés — contrat signé puis terminé                                                 | 5 ans après T0 = max(prise d'effet de la résiliation, dernier virement, dernière pièce d'autofacture) | `DUREE_CONTRAT_TERMINE_ANS`    | C. com. L.110-4, C. civ. 2224                  |
 | Mêmes données — dossier refusé                                                                                             | 6 mois après le refus                                                                                 | `DUREE_REFUSE_MOIS`            | délai raisonnable de contestation              |
 | Mêmes données — dossier jamais contresigné et inactif                                                                      | 24 mois sans activité                                                                                 | `DUREE_INACTIF_MOIS`           | aligné sur la règle « 2 ans » des candidatures |
-| Pièce d'identité ou RIB à retransmettre (jamais remplacé(e))                                                               | 6 mois après le dépôt (jamais la dernière pièce de son type)                                          | `DUREE_PIECE_RETRANSMISE_MOIS` | minimisation                                   |
-| Pièce d'identité jugée conforme                                                                                            | déjà purgée à la conformité (inchangé)                                                                | —                              | —                                              |
+| Pièces (identité, Kbis, RIB, autres) gardées après vérification, remplacement (l'ancienne version est conservée) et refus : décision du 03/12/2026 | Seules la purge à durée (5 ans après la fin du contrat ou le dernier virement, 6 mois après un refus, 24 mois pour un dossier jamais signé), le droit à l'effacement et la suppression d'un dossier non signé les effacent | — | décision du 03/12/2026 |
 
 ## Garde-fous
 
