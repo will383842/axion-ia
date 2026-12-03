@@ -1,0 +1,68 @@
+{
+  "slug": "axion-ia-hero-ville-paris-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "paris",
+  "texteImage": "Gagnez du temps ; Réduisez vos coûts ; Maximisez vos résultats ; Axion-IA.com ; PARIS ; METRO ; 100% GAGNANT — Moins de complexité, plus de performance.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « 100% GAGNANT », « Réduisez vos coûts », « Maximisez vos résultats » et une pièce au signe euro : chiffre et promesses de résultat non repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "Paris : moins de questions répétées entre siège et magasins",
+    "alt": "Tour Eiffel, quai de Seine et enseigne de métro dans une lumière rosée, triangle crème à trois pavés et logo Axion-IA",
+    "caption": "Un visuel parisien à montrer au comité de direction d'une enseigne pour parler d'un accompagnement personnel.",
+    "description": "À Paris, vos magasins posent-ils chacun au siège les mêmes questions, jour après jour ? Sur l'image, une tour de fer, un quai de Seine et une enseigne de métro baignent dans une lumière rosée. À droite, des arbres fleuris bordent la rue. Un triangle crème réunit horloge, courbe avec pièce et cible, autour du logo Axion-IA et d'un croquis de monuments. Prenons l'exemple d'une enseigne de prêt-à-porter. Les mêmes réponses se retapent à chaque demande. Un coaching individuel aide un dirigeant à décider où l'IA prépare les réponses du siège. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Paris, le coaching individuel d'Axion-IA aide le dirigeant d'une enseigne à décider où l'IA aide le siège. Les équipes relisent les réponses préparées.",
+    "metaTitle": "Coaching IA à Paris pour le dirigeant d'une enseigne",
+    "metaDescription": "Une tour de fer, un quai de Seine et une enseigne de métro autour d'un triangle crème. Un dirigeant parisien peut y alléger le lien entre siège et magasins.",
+    "ogTitle": "Paris : la même question, magasin après magasin ?",
+    "ogDescription": "Tour de fer, quai et lumière rosée : l'invitation d'un dirigeant à se faire accompagner pour alléger son siège.",
+    "embedTitle": "Paris, le triangle crème et la tour de fer",
+    "keywordsPrimary": "coaching IA dirigeant Paris",
+    "keywordsSecondary": [
+      "enseigne de magasins",
+      "siège et magasins",
+      "questions répétées"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact",
+      "/fr/implantations/ile-de-france/paris"
+    ],
+    "faq": [
+      {
+        "question": "Qui suit le coaching dans une grande entreprise ?",
+        "reponse": "Le dirigeant, ou la personne qui pilote le lien avec les magasins. Chaque séance part de cas réels."
+      },
+      {
+        "question": "Les réponses du siège seront-elles envoyées sans relecture ?",
+        "reponse": "Non. L'IA prépare, une personne du siège relit, puis valide l'envoi."
+      },
+      {
+        "question": "Peut-on étendre ensuite l'accompagnement aux équipes ?",
+        "reponse": "Oui. Le dirigeant choisit ce qui prolonge le coaching, comme une formation ou un audit."
+      }
+    ],
+    "angle": {
+      "profil": "ETI",
+      "situation": "questions identiques envoyées par chaque magasin au siège",
+      "secteur": "commerce",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

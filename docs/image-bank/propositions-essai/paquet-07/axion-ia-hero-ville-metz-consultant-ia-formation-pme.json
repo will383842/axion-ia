@@ -1,0 +1,70 @@
+{
+  "slug": "axion-ia-hero-ville-metz-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "metz",
+  "texteImage": "METZ — Implémentez l'IA dans votre entreprise ; Gagnez du temps ; Automatisez vos processus ; Réduisez vos coûts ; Boostez vos résultats ; L'IA au service de votre performance ; Moins de tâches répétitives, plus de productivité, plus de croissance ; Concentrez-vous sur l'essentiel, on s'occupe du reste ! ; Axion-IA.com ; TPE · PME · ETI.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « Boostez vos résultats », « Plus de croissance », « données fiables et en temps réel » et une pièce au signe euro, avec du jargon (« processus », « Implémentez ») : rien n'est repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "Metz : un secrétariat de santé moins submergé",
+    "alt": "Forme découpée avec une cathédrale, un pont et une rivière au couchant ; pavés à icônes et logo Axion-IA au centre",
+    "caption": "Un visuel messin à partager avec un secrétariat médical pour choisir un premier sujet de formation.",
+    "description": "À Metz, le secrétariat de votre centre de soins passe-t-il ses journées à déplacer des rendez-vous ? L'image est une forme découpée : une grande cathédrale, un pont de pierre et une rivière au couchant. Le logo Axion-IA occupe un médaillon rond. Des pavés l'entourent : horloge, robot, courbe avec pièce, cible, et un encadré bleu nuit. Prenons l'exemple d'un centre de kinésithérapie. Chaque annulation déclenche des appels et des notes à reporter. Une formation permet à vos salariés d'apprendre à s'en servir sur leurs vrais dossiers. L'assistant prépare un message ; votre équipe relit et envoie. Parlons-en : écrivez-nous. Pour commencer, la Journée IA reste ouverte aux petites structures.",
+    "aiSummary": "À Metz, les formations d'Axion-IA apprennent à un secrétariat de santé à se servir de l'IA sur ses vrais dossiers. L'équipe garde la main sur chaque message.",
+    "metaTitle": "Formation IA à Metz pour un secrétariat de santé",
+    "metaDescription": "Une cathédrale, un pont de pierre et un médaillon au logo Axion-IA. Un secrétariat de santé messin peut y apprendre à préparer ses rendez-vous.",
+    "ogTitle": "Metz : les rendez-vous déplacés, un par un ?",
+    "ogDescription": "Cathédrale, pont et rivière au couchant : une invitation à former l'accueil d'un centre de soins.",
+    "embedTitle": "Metz, la découpe à la cathédrale",
+    "keywordsPrimary": "formation IA secrétariat de santé Metz",
+    "keywordsSecondary": [
+      "centre de kinésithérapie",
+      "rendez-vous annulés",
+      "accueil des patients"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia",
+      "/fr/implantations/grand-est/metz"
+    ],
+    "faq": [
+      {
+        "question": "Les données des patients sont-elles concernées ?",
+        "reponse": "On travaille sur des exemples choisis avec vous. Dites-nous d'abord ce que votre structure souhaite ne pas montrer."
+      },
+      {
+        "question": "Qui doit suivre cette formation dans le centre ?",
+        "reponse": "À vous de choisir. Commencez par les personnes qui décrochent le plus souvent le téléphone."
+      },
+      {
+        "question": "Faut-il maîtriser l'outil avant de venir ?",
+        "reponse": "Non. Chacun s'exerce pas à pas, avec des exemples tirés du travail de chaque jour."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "rendez-vous déplacés par téléphone au secrétariat",
+      "secteur": "santé",
+      "processus": [
+        "planning",
+        "relation-client"
+      ],
+      "offre": "formations"
+    }
+  }
+}

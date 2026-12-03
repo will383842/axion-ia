@@ -1,0 +1,69 @@
+{
+  "slug": "axion-ia-hero-ville-nancy-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "nancy",
+  "texteImage": "NANCY — Implémentez l'IA dans votre entreprise ; Formation ; 1 TO 1 ; Audit entreprise ; Automatisation & SaaS web augmenté à l'IA ; Implémentation ; Performance, scalabilité, sécurité, innovation ; Gain de productivité ; Meilleure prise de décision ; Sécurité & conformité ; Innovation durable ; L'IA au service de votre performance ; Axion-IA.com.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « Gain de productivité », « Sécurité & conformité », « Performance, scalabilité » et du jargon (SaaS, implémentation) : rien n'est repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "Nancy : répondre à vos avis sans veiller tard",
+    "alt": "Place aux façades dorées éclairées au crépuscule, statue et lampadaires ; pavés à icônes et logo Axion-IA au centre",
+    "caption": "Un visuel nancéien à partager avec un hôtelier pour aborder les messages et avis qui s'accumulent.",
+    "description": "À Nancy, les messages et avis de voyageurs attendent-ils que vous ayez fini le service ? Sur l'image, une place illuminée, aux dorures et aux lampadaires, brille au crépuscule. Une statue se dresse à gauche, de grandes façades à droite. Le logo Axion-IA apparaît dans un cercle, au-dessus de pavés sombres et clairs : formation, accompagnement, audit, mise en place. Prenons l'exemple d'un hôtel avec restaurant. Les réponses aux avis se rédigent tard, après le dernier couvert. Un coaching individuel vous aide à les préparer avec l'IA, dans votre ton. Vous relisez et publiez. Parlons-en : écrivez-nous. Pour commencer, la Journée IA existe pour les PME.",
+    "aiSummary": "À Nancy, le coaching individuel d'Axion-IA aide un hôtelier à préparer ses réponses aux avis avec l'IA. Il relit et publie lui-même.",
+    "metaTitle": "Coaching IA à Nancy pour répondre à vos avis d'hôtel",
+    "metaDescription": "Une place dorée au crépuscule, une statue et un cercle au logo Axion-IA. Un hôtelier de Nancy y apprend à préparer ses réponses aux avis de voyageurs.",
+    "ogTitle": "Nancy : vos avis attendent-ils le dernier couvert ?",
+    "ogDescription": "Dorures, statue et lampadaires : l'invitation d'un hôtelier à se faire accompagner sur ses réponses.",
+    "embedTitle": "Nancy, la place dorée au crépuscule",
+    "keywordsPrimary": "coaching IA hôtel Nancy",
+    "keywordsSecondary": [
+      "réponses aux avis",
+      "hôtel avec restaurant",
+      "messages de voyageurs"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact",
+      "/fr/journee-ia",
+      "/fr/implantations/grand-est/nancy"
+    ],
+    "faq": [
+      {
+        "question": "Les réponses auront-elles mon ton habituel ?",
+        "reponse": "Oui, on part de vos propres réponses passées. Vous relisez toujours avant de publier."
+      },
+      {
+        "question": "Qui peut suivre ce coaching dans l'établissement ?",
+        "reponse": "Le dirigeant d'abord, puis la personne qui tient la réception si vous le souhaitez."
+      },
+      {
+        "question": "Faut-il connaître un outil précis avant de commencer ?",
+        "reponse": "Non. On part des messages que vous recevez en ce moment."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "avis de voyageurs laissés sans réponse tard le soir",
+      "secteur": "hôtellerie-restauration",
+      "processus": [
+        "communication"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

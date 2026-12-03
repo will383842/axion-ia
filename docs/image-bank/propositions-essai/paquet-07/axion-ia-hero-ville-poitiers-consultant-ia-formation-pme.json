@@ -1,0 +1,68 @@
+{
+  "slug": "axion-ia-hero-ville-poitiers-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "poitiers",
+  "texteImage": "POITIERS ; Formations ; Audits en entreprises ; Implémentations ; Automatisations ; 1 TO 1 ; Sites web & SaaS augmentés à l'IA ; Axion-IA.com.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel ne porte ni chiffre ni promesse de résultat ; il garde du jargon (SaaS, implémentations, automatisations) non repris, et n'affiche pas la mention TPE, PME, ETI. Page de la ville non indexée : aucun lien de ville."
+  ],
+  "fiche": {
+    "title": "Poitiers : des courriers de patients moins pesants",
+    "alt": "Disque crème à six pavés sur une place aux jets d'eau lumineux, église gothique, dessin de ponts et logo Axion-IA",
+    "caption": "Un visuel poitevin à partager avec un praticien indépendant pour choisir un premier courrier à alléger.",
+    "description": "À Poitiers, vous écrivez vos courriers de patients une fois la dernière consultation terminée ? L'image montre un grand disque crème sur une place aux jets d'eau violets et bleus, sous un ciel rose. Une église gothique se tient à gauche. Au centre, un dessin de ponts et de bâtiments entoure le logo Axion-IA. Des pavés l'entourent : formations, audits, mise en place, tâches répétitives, coaching et sites web. Prenons l'exemple d'un kinésithérapeute installé seul. Comptes rendus et courriers lui prennent ses fins de journée. L'IA prépare un brouillon ; il relit et corrige. Parlons-en : écrivez-nous. Pour commencer : la Journée IA.",
+    "aiSummary": "À Poitiers, la Journée IA d'Axion-IA aide un praticien installé seul à préparer ses courriers avec l'IA. Il relit chacun avant l'envoi.",
+    "metaTitle": "Journée IA à Poitiers pour un praticien de santé",
+    "metaDescription": "Un disque à pavés sur une place aux jets d'eau, une église gothique et le logo Axion-IA. Un praticien de Poitiers y trouve du souffle sur ses courriers.",
+    "ogTitle": "Poitiers : vos courriers attendent-ils la fin des consultations ?",
+    "ogDescription": "Jets d'eau, église gothique et disque à pavés : l'invitation d'un praticien à alléger ses fins de journée.",
+    "embedTitle": "Poitiers, le disque à pavés et les jets d'eau",
+    "keywordsPrimary": "Journée IA Poitiers santé",
+    "keywordsSecondary": [
+      "kinésithérapeute",
+      "courriers de patients",
+      "comptes rendus de consultation"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Les informations de mes patients sont-elles utilisées ?",
+        "reponse": "Seulement ce que vous décidez de montrer. On peut travailler sur des exemples sans nom ni détail personnel."
+      },
+      {
+        "question": "Est-ce adapté à un praticien qui travaille seul ?",
+        "reponse": "Oui. La Journée IA s'adresse aux plus petites structures et part de vos vrais courriers."
+      },
+      {
+        "question": "Combien de temps la journée prend-elle sur mes consultations ?",
+        "reponse": "Une journée, dans vos locaux. Prévoyez de libérer votre agenda ce jour-là."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "comptes rendus et courriers de patients écrits après les consultations",
+      "secteur": "santé",
+      "processus": [
+        "paperasse-facturation",
+        "relation-client"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

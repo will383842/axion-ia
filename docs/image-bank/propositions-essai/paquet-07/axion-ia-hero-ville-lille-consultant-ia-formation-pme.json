@@ -1,0 +1,68 @@
+{
+  "slug": "axion-ia-hero-ville-lille-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "lille",
+  "texteImage": "LILLE — GAGNEZ DU TEMPS, DÉVELOPPEZ VOTRE ENTREPRISE ; Gagnez du temps ; Réduisez vos coûts ; Maximisez vos résultats ; Axion-IA.com ; TPE · PME · ETI ; 100% GAGNANT — Moins de complexité, plus de performance.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « 100% GAGNANT », « Réduisez vos coûts », « Maximisez vos résultats » et une pièce au signe euro : chiffre et promesses de résultat non repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "À Lille, moins de temps perdu sur vos commandes",
+    "alt": "Place lilloise sous une haute tour de brique, avec un triangle crème à trois pavés et le logo Axion-IA au centre",
+    "caption": "Un visuel lillois à poser sur la table de réunion, pour choisir un premier travail de bureau à alléger.",
+    "description": "À Lille, votre magasin passe-t-il ses matinées à refaire les mêmes bons de commande ? Sur l'image, une place aux façades dorées s'étend sous une haute tour de brique à horloge. Un triangle crème réunit trois pavés : horloge, courbe montante avec une pièce au signe euro, cible. Au centre se trouvent le logo Axion-IA et la mention TPE, PME, ETI. Prenons l'exemple d'un commerce de bricolage. Les références du fournisseur se recopient à la main, puis le stock se contrôle sur place. Un outil d'IA comme ChatGPT ou Claude, réglé pour votre métier, prépare ces saisies. Votre équipe relit, puis valide. Parlons-en : écrivez-nous. Pour commencer : la Journée IA, dans vos locaux, à partir de vos vrais bons de commande.",
+    "aiSummary": "À Lille, la Journée IA d'Axion-IA aide un commerce à alléger ses commandes. L'équipe s'exerce sur ses propres bons de commande.",
+    "metaTitle": "IA à Lille : alléger les commandes d'un commerce",
+    "metaDescription": "Une place lilloise sous une haute tour de brique, avec le logo Axion-IA au centre d'un triangle. De quoi parler des commandes qui encombrent votre magasin.",
+    "ogTitle": "Lille : qui ressaisit vos bons de commande ?",
+    "ogDescription": "Une place dorée, une tour de brique et trois pavés. Une invitation à choisir un premier travail de bureau à alléger.",
+    "embedTitle": "Lille, place dorée et triangle crème",
+    "keywordsPrimary": "Journée IA Lille",
+    "keywordsSecondary": [
+      "commerce de bricolage",
+      "bons de commande",
+      "stock du magasin"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/hauts-de-france/lille"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il changer de logiciel de caisse ou de stock ?",
+        "reponse": "Pas forcément. L'IA travaille avec les logiciels que vous utilisez déjà, et votre équipe garde la main sur chaque validation."
+      },
+      {
+        "question": "Qui s'exerce en premier dans le magasin ?",
+        "reponse": "Les personnes qui recopient le plus de commandes. Elles travaillent sur leurs vrais dossiers, puis chacune reçoit une attestation pour l'après-midi de formation."
+      },
+      {
+        "question": "Quels documents montrer ce jour-là ?",
+        "reponse": "Quelques bons de commande récents et un relevé de stock suffisent. Rien de technique à préparer."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "bons de commande recopiés à la main avant le contrôle du stock",
+      "secteur": "commerce",
+      "processus": [
+        "achats-stocks"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

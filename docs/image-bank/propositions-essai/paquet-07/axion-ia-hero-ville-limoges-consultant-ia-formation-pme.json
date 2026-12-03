@@ -1,0 +1,69 @@
+{
+  "slug": "axion-ia-hero-ville-limoges-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "limoges",
+  "texteImage": "LIMOGES — Implémentez l'IA dans votre entreprise ; Gagnez du temps ; Automatisez vos processus ; Réduisez vos coûts ; Boostez vos résultats ; L'IA au service de votre performance ; Moins de tâches répétitives, plus de productivité, plus de croissance ; Concentrez-vous sur l'essentiel, on s'occupe du reste ! ; Axion-IA.com ; TPE · PME · ETI.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « Boostez vos résultats », « Plus de croissance », « données fiables et en temps réel » et une pièce au signe euro, avec du jargon (« processus », « Implémentez ») : rien n'est repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "Limoges : vos devis d'artisan sans les soirées perdues",
+    "alt": "Forme découpée aux couleurs du couchant : rivière, pont de pierre, façades anciennes, quatre pavés et le logo Axion-IA",
+    "caption": "Un visuel pour un artisan seul, afin de parler d'une aide ciblée sur ses devis et ses relances.",
+    "description": "À Limoges, vos devis attendent-ils le soir, quand l'atelier est enfin vide ? L'image est une pièce découpée : rivière, pont de pierre et façades anciennes au coucher du soleil. Autour du logo Axion-IA, quatre pavés montrent une horloge, un petit robot, une courbe avec pièce et une cible. En bas, une phrase manuscrite invite à se concentrer sur l'essentiel. Prenons l'exemple d'un menuisier installé seul. Il rédige ses devis après la journée, entre deux commandes de matériaux. Un coaching individuel travaille sur ses vrais devis, à son rythme. Un outil d'IA prépare les brouillons ; il relit puis envoie. Parlons-en : écrivez-nous. Pour commencer, la Journée IA existe aussi.",
+    "aiSummary": "À Limoges, le coaching individuel d'Axion-IA aide un artisan à préparer plus vite ses devis. Il relit chaque brouillon avant l'envoi.",
+    "metaTitle": "IA à Limoges : des devis préparés sans vos soirées",
+    "metaDescription": "Rivière, pont de pierre et quatre pavés autour du logo Axion-IA, sous un ciel de couchant. Un artisan de Limoges y trouve un appui pour ses devis du soir.",
+    "ogTitle": "Limoges : et si vos devis ne prenaient plus vos soirées ?",
+    "ogDescription": "Rivière, pont de pierre et façades anciennes : l'invitation d'un artisan à se faire accompagner sur ses devis.",
+    "embedTitle": "Limoges, la découpe au couchant",
+    "keywordsPrimary": "coaching individuel artisan Limoges",
+    "keywordsSecondary": [
+      "devis d'artisan",
+      "menuisier",
+      "relances de devis"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact",
+      "/fr/journee-ia",
+      "/fr/implantations/nouvelle-aquitaine/limoges"
+    ],
+    "faq": [
+      {
+        "question": "Un coaching individuel suppose-t-il d'être à l'aise avec l'informatique ?",
+        "reponse": "Non. On part de vos devis du moment et de votre façon de travailler, pas d'un cours théorique."
+      },
+      {
+        "question": "Qui envoie le devis une fois le brouillon prêt ?",
+        "reponse": "Vous. L'assistant prépare un texte, vous le relisez, vous le corrigez au besoin, puis vous l'envoyez."
+      },
+      {
+        "question": "Combien de personnes l'accompagnement concerne-t-il ?",
+        "reponse": "Une seule : vous, en tête-à-tête, sur vos dossiers du moment."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "devis rédigés le soir après l'atelier",
+      "secteur": "artisan",
+      "processus": [
+        "devis-relances"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

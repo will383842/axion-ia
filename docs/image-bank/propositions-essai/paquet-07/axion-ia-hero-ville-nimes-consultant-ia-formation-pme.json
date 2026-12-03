@@ -1,0 +1,70 @@
+{
+  "slug": "axion-ia-hero-ville-nimes-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "nimes",
+  "texteImage": "NÎMES — Gagnez du temps, automatisez votre entreprise ; Gagnez du temps ; Automatisez votre entreprise ; Réduisez vos coûts ; Augmentez vos résultats ; Moins de tâches répétitives, plus de performance, plus de croissance ; Axion-IA.com ; TPE · PME · ETI.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « Augmentez vos résultats », « Plus de croissance », « Réduisez vos coûts » et une pièce au signe euro : rien n'est repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "Nîmes : moins de carnets à remplir chaque soir",
+    "alt": "Forme découpée en contours de carte, arènes antiques au coucher du soleil, pavés à icônes et logo Axion-IA au centre",
+    "caption": "Un visuel nîmois pour un exploitant qui veut apprendre à s'aider de l'IA sur ses papiers du soir.",
+    "description": "À Nîmes, votre exploitation finit-elle la journée avec carnets et bons de livraison à remplir ? L'image est une forme aux contours irréguliers, orange et blanche. Tout en haut, des arènes antiques et des toits se détachent d'un ciel au soleil couchant. Autour du logo Axion-IA, des pavés montrent une horloge, un petit robot, une courbe avec pièce et une cible. Une liste à coches figure en bas. Prenons l'exemple d'un maraîcher qui vend en direct. Livraisons, factures et stocks se notent à la main. Une formation apprend à préparer ces écritures avec l'IA. Vous relisez. Parlons-en : écrivez-nous.",
+    "aiSummary": "À Nîmes, les formations d'Axion-IA apprennent à un petit exploitant à préparer ses papiers du soir avec l'IA. Il relit chaque écriture.",
+    "metaTitle": "Formation IA à Nîmes pour une petite exploitation agricole",
+    "metaDescription": "Des arènes au soleil couchant, des contours de carte et le logo Axion-IA au centre. Un exploitant nîmois y apprend à alléger ses papiers du soir.",
+    "ogTitle": "Nîmes : les carnets attendent-ils la nuit ?",
+    "ogDescription": "Arènes dorées, contours de carte et pavés à icônes : l'invitation d'un exploitant à se former sur ses papiers.",
+    "embedTitle": "Nîmes, la découpe aux arènes",
+    "keywordsPrimary": "formation IA agriculteur Nîmes",
+    "keywordsSecondary": [
+      "maraîcher",
+      "bons de livraison",
+      "stock de l'exploitation"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia",
+      "/fr/implantations/occitanie/nimes"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il un ordinateur puissant pour se former ?",
+        "reponse": "Non. Le téléphone ou l'ordinateur que vous utilisez déjà suffit pour s'exercer."
+      },
+      {
+        "question": "La formation convient-elle à une exploitation de quelques personnes ?",
+        "reponse": "Oui. Elle part de vos carnets réels, quel que soit le nombre de personnes."
+      },
+      {
+        "question": "L'outil remplit-il les documents à ma place ?",
+        "reponse": "Il prépare des écritures, et c'est vous qui vérifiez avant de les ranger."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "carnets et bons de livraison remplis chaque soir",
+      "secteur": "agriculture",
+      "processus": [
+        "paperasse-facturation",
+        "achats-stocks"
+      ],
+      "offre": "formations"
+    }
+  }
+}

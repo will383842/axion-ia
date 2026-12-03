@@ -1,0 +1,68 @@
+{
+  "slug": "axion-ia-hero-ville-montpellier-consultant-ia-formation-pme",
+  "lot": "paquet-07",
+  "module": "ville",
+  "villeSlug": "montpellier",
+  "texteImage": "MONTPELLIER — Gagnez du temps, développez votre entreprise ; Gagnez du temps ; Réduisez vos coûts ; Maximisez vos résultats ; Axion-IA.com ; TPE · PME · ETI ; 100% GAGNANT — Moins de complexité, plus de performance.",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le visuel porte « 100% GAGNANT », « Réduisez vos coûts », « Maximisez vos résultats » et une pièce au signe euro : chiffre et promesses de résultat non repris. Image à revoir (lot des images à promesse)."
+  ],
+  "fiche": {
+    "title": "À Montpellier, des pièces comptables moins en retard",
+    "alt": "Grande place aux façades à coupole et fontaine à statues au couchant, triangle crème et logo Axion-IA au centre",
+    "caption": "Un visuel montpelliérain pour discuter, avec votre petite étude, de la paperasse qui arrive toujours en retard.",
+    "description": "À Montpellier, les pièces de vos clients arrivent-elles toujours la veille de l'échéance ? Sur l'image, une vaste place au sol brillant s'ouvre devant des façades à coupole. Une fontaine à statues se dresse à gauche et des passants avancent au fond. Un triangle crème porte trois pavés : horloge, courbe avec pièce, cible. Prenons l'exemple d'une petite étude comptable. Elle relance, trie et classe les justificatifs avant de pouvoir commencer. L'IA peut préparer les relances et le tri ; vous contrôlez les écritures. Parlons-en : écrivez-nous. Pour commencer : la Journée IA, qui part de vos vrais dossiers et se tient dans vos locaux.",
+    "aiSummary": "À Montpellier, la Journée IA d'Axion-IA aide une petite étude comptable à alléger relances et tri des pièces. Elle contrôle toujours les écritures.",
+    "metaTitle": "Journée IA à Montpellier pour une petite étude comptable",
+    "metaDescription": "Une place à fontaine, des façades à coupole et un triangle crème au logo Axion-IA. De quoi parler des justificatifs de clients qui arrivent trop tard.",
+    "ogTitle": "Montpellier : les pièces arrivent-elles à temps ?",
+    "ogDescription": "Fontaine, coupoles et passants : l'invitation d'une étude comptable à regarder où se perd son temps.",
+    "embedTitle": "Montpellier, la place et le triangle crème",
+    "keywordsPrimary": "Journée IA Montpellier comptabilité",
+    "keywordsSecondary": [
+      "étude comptable",
+      "justificatifs en retard",
+      "relances de pièces"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/occitanie/montpellier"
+    ],
+    "faq": [
+      {
+        "question": "La Journée IA s'adresse-t-elle à une profession réglementée ?",
+        "reponse": "Oui, elle s'adapte à votre métier. Vous gardez toute décision qui engage votre responsabilité."
+      },
+      {
+        "question": "Quelle différence entre le matin et l'après-midi ?",
+        "reponse": "Le matin, un audit regarde votre façon de travailler. L'après-midi, vos équipes se forment sur leurs dossiers."
+      },
+      {
+        "question": "Y a-t-il un document remis à la fin ?",
+        "reponse": "Oui, une attestation par participant pour l'après-midi de formation."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "pièces des clients reçues la veille de l'échéance",
+      "secteur": "comptabilité",
+      "processus": [
+        "paperasse-facturation"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}
