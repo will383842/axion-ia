@@ -1,6 +1,6 @@
 /**
  * Garde de la liste unique des villes indexées (`villes-indexees.ts`, 18/11/2026).
- * 77 pages locales indexées = 1 hub + 18 régions + 58 villes (fiche qui passe la porte, ou ≥ 100 000 habitants).
+ * 79 pages locales indexées = 1 hub + 18 régions + 60 villes (fiche qui passe la porte, ou ≥ 100 000 habitants).
  */
 import { describe, it, expect } from "vitest";
 
@@ -69,21 +69,23 @@ const ATTENDUES = [
   "tours",
   "saint-chamond",
   "montelimar",
+  "rueil-malmaison",
+  "saint-marcellin",
   "roubaix",
   "poitiers",
   "orleans",
 ];
 
 describe("villes-indexees · la liste contient exactement les pages prévues", () => {
-  it("58 villes, sans doublon, exactement celles attendues", () => {
-    expect(VILLES_INDEXEES_SLUGS).toHaveLength(58);
-    expect(new Set(VILLES_INDEXEES_SLUGS).size).toBe(58);
+  it("60 villes, sans doublon, exactement celles attendues", () => {
+    expect(VILLES_INDEXEES_SLUGS).toHaveLength(60);
+    expect(new Set(VILLES_INDEXEES_SLUGS).size).toBe(60);
     expect([...VILLES_INDEXEES_SLUGS].sort()).toEqual([...ATTENDUES].sort());
   });
 
-  it("77 pages locales : hub + 18 régions + 58 villes", () => {
+  it("79 pages locales : hub + 18 régions + 60 villes", () => {
     expect(getIndexableRegions()).toHaveLength(18);
-    expect(1 + getIndexableRegions().length + VILLES_INDEXEES_SLUGS.length).toBe(77);
+    expect(1 + getIndexableRegions().length + VILLES_INDEXEES_SLUGS.length).toBe(79);
   });
 
   it("chaque ville existe, a 100 000 habitants ou plus ou une fiche qui passe la porte", () => {
@@ -105,7 +107,7 @@ describe("villes-indexees · la liste contient exactement les pages prévues", (
     for (const v of VILLES_CORE) {
       expect(isVilleIndexable(v.slug), v.slug).toBe(VILLES_INDEXEES.has(v.slug));
     }
-    for (const slug of ["acheres", "saint-marcellin", "ajaccio", "rueil-malmaison"]) {
+    for (const slug of ["acheres", "ajaccio", "villeneuve-fictive"]) {
       expect(isVilleIndexable(slug), slug).toBe(false);
     }
     for (const slug of ["paris", "lyon", "brest", "le-havre", "montreuil", "grenoble"]) {

@@ -284,8 +284,8 @@ function textesEcrits(f: FicheLocale): string[] {
 }
 
 describe("fiches locales : sources et dates", () => {
-  it("couvre cinquante-huit villes qui existent dans le catalogue", () => {
-    expect(FICHES).toHaveLength(58);
+  it("couvre soixante villes qui existent dans le catalogue", () => {
+    expect(FICHES).toHaveLength(60);
     const slugs = new Set(VILLES_CORE.map((v) => v.slug));
     for (const f of FICHES) expect(slugs.has(f.slug), f.slug).toBe(true);
   });

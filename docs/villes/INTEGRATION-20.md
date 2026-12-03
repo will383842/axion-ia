@@ -84,3 +84,21 @@ Corrigés : voisines fausses (Villeurbanne, Saint-Chamond), Sorbonne/Paris Cité
 de Paris, contradiction Roubaix/Tourcoing, phrases de déroulé variées d'une ville à l'autre, texte « méta » retiré,
 fautes de français signalées, commentaires de `villes-indexees.ts` (77 pages) et du test de maillage (14 villes).
 Le rôle de Montélimar Agglomération ne cite plus « 15 zones d'activités ».
+
+## Grenoble, Rueil-Malmaison, Saint-Marcellin (2026-12-03, `villes/grenoble-et-restantes`)
+
+- **Grenoble** : fiche locale `fiches-locales/grenoble.ts` (chiffres geo.api.gouv.fr et Urssaf de
+  `donnees-grenoble.json`, institutions, repères sourcés dans `docs/villes/identite/grenoble.md`). Le nom
+  « Grenoble » reste interdit dans toutes les autres fiches ; les tests (`fiches-locales`, `identite-locale`,
+  `villes-sans-frais-ni-fausse-presence`) l'autorisent seulement pour `grenoble`. La page de Grenoble était déjà
+  dans `VILLES_INDEXEES_SLUGS` (donc indexable) : ce qui bloquait sa **fiche d'image** était l'entrée
+  `hero-ville-grenoble-consultant-ia-formation-pme` de `images-masquees.ts` (« 100 % gagnant », reprise de
+  Bordeaux : l'image, ouverte, ne porte que des slogans) ; elle est retirée. **Inchangés** : `VILLES_HORS_MAILLAGE`,
+  `exclureGrenobleDuHub` (le hub `/fr/galerie` garde son exclusion), `sansGrenobleHorsSaFiche` (images liées des
+  autres fiches), `liensDeFiche` (qui ne rend pas de lien « Axion-IA à Grenoble »).
+- **Rueil-Malmaison** et **Saint-Marcellin** : institutions remplacées par des pages officielles (Ville, RATP, CCI ;
+  gare TER, intercommunalité, Territoire d'industrie ANCT), faits non sourcés retirés (Rueil-sur-Seine, vacance
+  des bureaux, rue Gallieni, zones d'activités chiffrées, projet des Levées, Galicière), repères d'identité alignés
+  sur les notes. Enregistrées dans `FICHES_LOCALES` et `villes-indexees.ts` (`en-attente.ts` est vide) : 60 villes,
+  79 pages locales. Leurs fiches galerie portent le lien `/fr/implantations/<région>/<ville>`.
+- Recherche : WebSearch fonctionne mais ne renvoie que des extraits ; aucun site n'a été ouvert en direct.

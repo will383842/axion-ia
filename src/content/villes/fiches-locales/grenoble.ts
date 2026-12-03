@@ -167,7 +167,7 @@ export const FICHE_GRENOBLE: FicheLocale = {
     },
     {
       q: "Une entreprise de Meylan, d’Échirolles ou de Saint-Martin-d’Hères peut-elle réserver ?",
-      a: "Oui : ces communes appartiennent à la même métropole de 49 communes, et la demande leur est ouverte comme à celles de Grenoble. La journée se tient chez vous, avec 15 personnes au plus. Le Diagnostic IA gratuit, 45 minutes d’échange avant toute réservation, fixe la date et l’adresse.",
+      a: "Oui : ces communes appartiennent à la même métropole de 49 communes, et la demande leur est ouverte comme à celles de Grenoble. La journée se tient chez vous ; la formation accueille 15 personnes au plus. Le Diagnostic IA gratuit, 45 minutes d’échange avant toute réservation, fixe la date et l’adresse.",
     },
     {
       q: "Travaillez-vous avec Minalogic ou l’Université Grenoble Alpes ?",

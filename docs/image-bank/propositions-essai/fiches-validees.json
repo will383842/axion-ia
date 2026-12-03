@@ -6641,7 +6641,7 @@
           "reponse": "C'est utile : quelques tableaux ou exports courants suffisent. Rien d'autre à préparer."
         }
       ],
-      "liens": ["/fr/un-a-un", "/fr/contact"],
+      "liens": ["/fr/un-a-un", "/fr/contact", "/fr/implantations/ile-de-france/rueil-malmaison"],
       "angle": {
         "profil": "TPE",
         "situation": "chiffres consultés seulement en fin de mois",
@@ -6813,7 +6813,7 @@
           "reponse": "Vous gardez le dernier regard. Votre comptable continue de recevoir des pièces que vous avez relues."
         }
       ],
-      "liens": ["/fr/journee-ia", "/fr/contact"],
+      "liens": ["/fr/journee-ia", "/fr/contact", "/fr/implantations/auvergne-rhone-alpes/saint-marcellin"],
       "angle": {
         "profil": "TPE",
         "situation": "comptabilité du café repoussée au lendemain",
