@@ -7,7 +7,14 @@ import { GRILLE } from "../../../../src/server/image-bank/reecriture/grille.ts";
 import { MODELE_OPUS } from "../client-api.mjs";
 import { TEXTE_IMAGE_NON_TRANSCRIT, texteImageDe } from "../commun.mjs";
 
-import { EXEMPLE_ANNONCE, appelerJson, donnees, notesFiche, systemeCommun } from "./commun.mjs";
+import {
+  EXEMPLE_ANNONCE,
+  NIVEAUX,
+  appelerJson,
+  donnees,
+  notesFiche,
+  systemeCommun,
+} from "./commun.mjs";
 
 export const LOTS_RELUS_EN_ENTIER = ["L0", "L5", "LP"];
 const PART_RELUE_AILLEURS = 4;
@@ -106,6 +113,11 @@ export function validerRelecture(brut) {
     validee: brut.validee,
     raisons: Array.isArray(brut.raisons) ? brut.raisons.map(String) : [],
     champs: Array.isArray(brut.champs) ? brut.champs.map(String) : [],
+    criteres: Array.isArray(brut.criteres)
+      ? brut.criteres.map(Number).filter((n) => GRILLE.some((c) => c.numero === n))
+      : [],
+    // Non classé = bloquant.
+    bloquant: brut.bloquant !== false,
   };
 }
 
@@ -113,12 +125,19 @@ export function relire({ appel, fiche, page, image, compter }) {
   const ville = page.villeSlug ? lienVille(page.villeSlug) : null;
   const texte = [
     "Rôle : pilote, dernière relecture avant publication. Refusez au moindre fait inventé, promesse, jargon ou tournure qui sent le gabarit.",
+    "Longueurs et chiffres vérifiés par script, ne les rejugez pas.",
     EXEMPLE_ANNONCE,
+    NIVEAUX,
     ...notesFiche(page),
     `Lien de ville autorisé (page indexée) : ${ville ?? "aucun"}`,
     `Fiche proposée : ${donnees(fiche)}`,
     `Texte lu dans l'image : ${donnees(texteImageDe(page))}`,
-    'Format : {"validee":true,"raisons":[],"champs":[]} (en cas de refus, "champs" nomme les champs fautifs).',
+    `Critères de la grille : ${GRILLE.filter(
+      (c) => !c.controles.some((x) => x === "page" || x === "information"),
+    )
+      .map((c) => `${c.numero}. ${c.libelle}`)
+      .join(" ; ")}`,
+    'Format : {"validee":true,"raisons":[],"champs":[],"criteres":[n],"bloquant":true} (en cas de refus, "champs" nomme les champs fautifs, "criteres" le numéro du critère raté, et "bloquant" vaut true si un seul reproche est bloquant).',
   ].join("\n\n");
   return appelerJson(
     appel,

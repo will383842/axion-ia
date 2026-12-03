@@ -36,6 +36,7 @@ import {
   PIECES_VIGILANCE,
   type TypePiece,
 } from "./regles";
+import { CLE_KBIS_DEMANDE_AT } from "./marqueur-registre";
 import { numeroTvaValide } from "./regles-dossier";
 import { signalerErreurReseau } from "./signaler";
 import { enregistrerSiret, siretDe } from "./siret-apporteur";
@@ -433,6 +434,11 @@ export async function enregistrerActivite(
       select: { declarations: true },
     });
     declarations = { ...((lu?.declarations as Record<string, string> | null) ?? {}) };
+    // Une ancienne date de demande Kbis ne doit pas bloquer une nouvelle demande, mais elle
+    // survit quand le registre reste muet (marqueur déjà présent et reposé).
+    if (!s.registreIndisponible || !(CLE_REGISTRE_INDISPONIBLE in declarations)) {
+      delete declarations[CLE_KBIS_DEMANDE_AT];
+    }
     if (s.registreIndisponible) {
       declarations[CLE_REGISTRE_INDISPONIBLE] = new Date().toISOString();
       declarations[CLE_REGISTRE_RAISON] = s.registreRaison ?? "indisponible";
@@ -477,7 +483,7 @@ export async function enregistrerActivite(
  * EXIF/GPS retirés) par les premiers octets, taille (25 Mo), antivirus (le verdict « sain » est OBLIGATOIRE : un fichier infecté est
  * refusé, et si l'antivirus ne répond pas la pièce est refusée aussi — jamais de pièce
  * gardée sans verdict). Un nouveau dépôt remplace la pièce courante du même type ; une
- * pièce d'identité remplacée voit son contenu purgé.
+ * ancienne version est gardée (marquée remplacée).
  */
 export async function deposerPiece(
   apporteurId: string,
@@ -497,14 +503,6 @@ export async function deposerPiece(
   let pieceId = "";
   await prisma.$transaction(
     async (tx) => {
-      // La pièce d'identité ou le RIB remplacés n'ont plus de raison d'être gardés : contenu purgé.
-      if (type === "identite" || type === "rib") {
-        await purgerContenuPieces(tx, {
-          apporteurId,
-          types: [type],
-          courantesSeulement: true,
-        });
-      }
       await tx.pieceApporteur.updateMany({
         where: { apporteurId, type, remplaceeAt: null },
         data: { remplaceeAt: maintenant },
@@ -569,32 +567,6 @@ export async function deposerPiece(
   return { ok: true };
 }
 
-/**
- * Supprime les OCTETS des pièces (la ligne reste, marquée `purgeeAt`) : pièce d'identité
- * jugée conforme, remplacée, ou dossier refusé. Ne touche jamais aux autres types.
- */
-export async function purgerContenuPieces(
-  tx: Pick<typeof prisma, "pieceApporteur" | "pieceApporteurContenu">,
-  f: { apporteurId: string; types: readonly TypePieceApporteur[]; courantesSeulement?: boolean },
-): Promise<number> {
-  const pieces = await tx.pieceApporteur.findMany({
-    where: {
-      apporteurId: f.apporteurId,
-      type: { in: [...f.types] },
-      ...(f.courantesSeulement ? { remplaceeAt: null } : {}),
-    },
-    select: { id: true },
-  });
-  if (pieces.length === 0) return 0;
-  const ids = pieces.map((p) => p.id);
-  await tx.pieceApporteurContenu.deleteMany({ where: { pieceId: { in: ids } } });
-  await tx.pieceApporteur.updateMany({
-    where: { id: { in: ids }, purgeeAt: null },
-    data: { purgeeAt: new Date() },
-  });
-  return ids.length;
-}
-
 export async function enregistrerDeclarations(
   apporteurId: string,
   cles: readonly string[],
@@ -613,6 +585,7 @@ export async function enregistrerDeclarations(
     ),
   );
   if (options.registreConfirme) {
+    delete techniques[CLE_KBIS_DEMANDE_AT];
     delete techniques[CLE_REGISTRE_INDISPONIBLE];
     delete techniques[CLE_REGISTRE_RAISON];
   }

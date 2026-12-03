@@ -33,6 +33,7 @@
 
 import { Worker, type Job } from "bullmq";
 
+import { erreurNeutre, nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import type { ApporteurCronJobData, ApporteurCronJobType } from "@/server/queue/types";
 
@@ -151,8 +152,13 @@ async function passerArchivage(job: Job<ApporteurCronJobData>): Promise<void> {
       );
     }
   } catch (err) {
-    console.error("[apporteur-crons] archivage automatique en échec :", err);
-    captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, err);
+    console.error("[apporteur-crons] archivage automatique en échec :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
   }
 }
 
@@ -162,7 +168,7 @@ async function noterReussite(nom: "reseau-quotidien" | "reseau-facturation"): Pr
       await import("@/features/apporteurs-reseau/surveillance-passages");
     await noterPassageReussi(nom);
   } catch (err) {
-    console.error("[apporteur-crons] horodatage du passage en échec :", err);
+    console.error("[apporteur-crons] horodatage du passage en échec :", nomErreurNeutre(err));
   }
 }
 
@@ -179,8 +185,13 @@ async function passerSurveillance(job: Job<ApporteurCronJobData>): Promise<void>
       console.warn(`[apporteur-crons] passage(s) en retard signalé(s) : ${signales.join(", ")}`);
     }
   } catch (err) {
-    console.error("[apporteur-crons] surveillance des passages en échec :", err);
-    captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, err);
+    console.error("[apporteur-crons] surveillance des passages en échec :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
   }
 }
 
@@ -230,7 +241,7 @@ async function passerKbisAutomatique(): Promise<void> {
       "apporteur-crons",
       APPORTEUR_CRONS_QUEUE_NAME,
       undefined,
-      new Error((err as Error)?.name ?? "Erreur"),
+      erreurNeutre(err, "kbis-auto"),
     );
   }
 }
@@ -284,8 +295,13 @@ export function startApporteurCronsWorker(): Worker<ApporteurCronJobData> {
   });
 
   workerInstance.on("failed", (job, err) => {
-    console.error(`[apporteur-crons-worker] job ${job?.id} failed:`, err);
-    captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, err);
+    console.error(`[apporteur-crons-worker] job ${job?.id} failed:`, nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
   });
 
   return workerInstance;

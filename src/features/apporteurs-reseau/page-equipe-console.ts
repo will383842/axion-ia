@@ -21,6 +21,8 @@ export interface PageEquipeDeLApporteur {
   /** Phrase du motif du dernier refus de photo, tant que la photo est « à refaire ». */
   readonly motifPhoto: string | null;
   readonly accordLe: Date | null;
+  /** Version de la clause confirmée (preuve), avec la date. */
+  readonly accordVersion: string | null;
   readonly retireLe: Date | null;
   /** `personne` | `fin_contrat` | `retrait_reseau` (ou autre valeur écrite par la console). */
   readonly retirePar: string | null;
@@ -33,6 +35,7 @@ interface Ligne {
   readonly photoEtat: string;
   readonly photoRefusMotif: string | null;
   readonly pageClauseAccordAt: Date | null;
+  readonly pageClauseAccordVersion?: string | null;
   readonly publicationConsentAt: Date | null;
   readonly withdrawnAt: Date | null;
   readonly withdrawnBy: string | null;
@@ -45,6 +48,7 @@ const VIDE: PageEquipeDeLApporteur = {
   photo: "aucune",
   motifPhoto: null,
   accordLe: null,
+  accordVersion: null,
   retireLe: null,
   retirePar: null,
 };
@@ -72,6 +76,7 @@ export function pageEquipeDepuisLigne(l: Ligne | null): PageEquipeDeLApporteur {
     motifPhoto:
       photo === "a_refaire" && l.photoRefusMotif ? texteMotifRefusPhoto(l.photoRefusMotif) : null,
     accordLe: l.pageClauseAccordAt ?? l.publicationConsentAt,
+    accordVersion: l.pageClauseAccordAt ? (l.pageClauseAccordVersion ?? null) : null,
     retireLe: l.withdrawnAt,
     retirePar: l.withdrawnBy,
   };
@@ -89,6 +94,7 @@ export async function lirePageEquipeDeLApporteur(
       photoEtat: true,
       photoRefusMotif: true,
       pageClauseAccordAt: true,
+      pageClauseAccordVersion: true,
       publicationConsentAt: true,
       withdrawnAt: true,
       withdrawnBy: true,

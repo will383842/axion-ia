@@ -1,14 +1,19 @@
 // G9-11, plan §4 : la chaîne d'UNE fiche. Au plus 3 tours de rédaction (à partir du
 // 2e, seuls les champs cités sont réécrits), puis
-// l'arbitre Opus une seule fois ; encore un échec = fiche refusée (textes actuels
-// gardés). L'état est écrit après chaque tour : une reprise ne repaie rien.
+// l'arbitre Opus une seule fois ; encore un défaut BLOQUANT = fiche refusée (textes
+// actuels gardés). Les autres reproches sont corrigés tant qu'il reste des tours,
+// puis gardés en « avertissements » d'une fiche validée.
+// L'état est écrit après chaque tour : une reprise ne repaie rien.
 
-import { controlerFiche } from "../../../src/server/image-bank/reecriture/controles-fiche.ts";
-import { noterFiche } from "../../../src/server/image-bank/reecriture/grille.ts";
+import {
+  controlerFiche,
+  estBloquant,
+} from "../../../src/server/image-bank/reecriture/controles-fiche.ts";
 import { controlerUnicite } from "../../../src/server/image-bank/reecriture/unicite.ts";
 
 import { MODELE_OPUS, MODELE_SONNET } from "./client-api.mjs";
 import { chevrons } from "./controler.mjs";
+import { CRITERES_TOUJOURS_BLOQUANTS } from "./roles/commun.mjs";
 import { controler } from "./roles/controleurs.mjs";
 import { aRelire, relire } from "./roles/pilote.mjs";
 import { CHAMPS_FICHE, extraitPresent, racineChamp } from "./roles/preuve.mjs";
@@ -25,6 +30,7 @@ export const etatNeuf = (page) => ({
   lot: page.lot,
   module: page.module,
   villeSlug: page.villeSlug,
+  texteImage: page.texteImage,
   statut: "en_correction",
   tours: 0,
   arbitre: false,
@@ -39,6 +45,7 @@ const contexte = (page) => ({
   slug: page.slug,
   module: page.module,
   villeSlug: page.villeSlug,
+  texteImage: page.texteImage,
 });
 
 /** Les contrôles à 0 $ : règles de la fiche, puis unicité contre les fiches validées. */
@@ -54,6 +61,7 @@ const retourScript = (m) => ({
   critere: m.critere,
   champ: m.champ,
   ...(m.extrait ? { extrait: m.extrait } : {}),
+  bloquant: estBloquant(m),
   raison: m.proche
     ? `${m.message} : trop proche de ${m.proche} (score ${m.score.toFixed(2)}) ; changez d'angle, de situation et de secteur d'exemple`
     : `${m.message}${m.extrait ? ` : « ${m.extrait} »` : ""}`,
@@ -90,31 +98,32 @@ export function champsFautifs(retours, fiche, arbitre = false) {
   return arbitre && champs.size === 0 ? null : [...champs];
 }
 
-/** Scripts, puis les trois agents, puis le pilote. Renvoie la liste des ratés. */
+/** Scripts, puis les trois agents, puis le pilote. Renvoie les reproches des deux niveaux. */
 async function evaluer({ appel, fiche, page, image, acceptees, compter }) {
-  const manquements = controlesGratuits(fiche, page, acceptees);
-  if (manquements.length > 0) return manquements.map(retourScript);
+  const script = controlesGratuits(fiche, page, acceptees).map(retourScript);
+  // Un défaut bloquant vu par script : aucun agent n'est payé.
+  if (script.some(estBloquant)) return script;
 
   const verdicts = await Promise.all(
     NOMS_AGENTS.map((agent) => controler({ appel, agent, fiche, page, image, compter })),
   );
-  const avis = Object.fromEntries(NOMS_AGENTS.map((agent, i) => [agent, verdicts[i].avis]));
-  const note = noterFiche({ manquements: [], uniciteMesuree: true, avis });
-  if (!note.validee) return verdicts.flatMap((v) => v.retours);
+  const retours = [...script, ...verdicts.flatMap((v) => v.retours)];
 
-  if (aRelire(page, fiche)) {
+  if (!retours.some(estBloquant) && aRelire(page, fiche)) {
     const relecture = await relire({ appel, fiche, page, image, compter });
     if (!relecture.validee) {
-      return [
-        {
-          critere: 23,
-          ...(relecture.champs.length ? { champs: relecture.champs } : {}),
-          raison: `pilote : ${relecture.raisons.join(" ; ") || "refus"}`,
-        },
-      ];
+      retours.push({
+        critere: relecture.criteres[0] ?? 23,
+        pilote: true,
+        bloquant:
+          relecture.bloquant ||
+          relecture.criteres.some((n) => CRITERES_TOUJOURS_BLOQUANTS.includes(n)),
+        ...(relecture.champs.length ? { champs: relecture.champs } : {}),
+        raison: `pilote : ${relecture.raisons.join(" ; ") || "refus"}`,
+      });
     }
   }
-  return [];
+  return retours;
 }
 
 /**
@@ -164,7 +173,7 @@ export async function traiterFiche({
     const retours = await evaluer({ appel, fiche, page, image, acceptees, compter });
     // Une autre fiche a pu être validée pendant les appels : unicité revérifiée ici,
     // sans aucune attente entre le contrôle et l'inscription.
-    if (retours.length === 0) {
+    if (!retours.some(estBloquant)) {
       retours.push(...controlerUnicite({ ...fiche, slug: page.slug }, acceptees).map(retourScript));
     }
     if (arbitrage) etat.arbitre = true;
@@ -172,11 +181,21 @@ export async function traiterFiche({
     delete etat.a_evaluer;
     etat.historique.push({ tour: arbitrage ? "arbitre" : etat.tours, retours: [...retours] });
     // Un avis resté sans preuve : ni « ok », ni correction à l'aveugle, l'arbitre tranche.
-    if (retours.some((r) => r.non_prouve)) etat.vers_arbitre = true;
+    if (retours.some((r) => r.non_prouve && estBloquant(r))) etat.vers_arbitre = true;
     etat.retours = retours;
     etat.rates = numeros(retours);
-    if (retours.length === 0) {
+    const dernierTour = arbitrage || etat.tours >= TOURS_MAX;
+    // Un avertissement sans preuve ne se corrige pas : inutile d'attendre pour lui.
+    const aCorriger = retours.some((r) => !r.non_prouve);
+    if (!retours.some(estBloquant) && (dernierTour || !aCorriger)) {
       etat.statut = "validee";
+      etat.avertissements = retours.map(({ critere, champ, champs, raison }) => ({
+        critere,
+        champ: champ ?? champs?.join("/") ?? "",
+        raison,
+      }));
+      etat.retours = [];
+      etat.rates = [];
       acceptees.push({ ...fiche, slug: page.slug });
       sauver(etat);
       return etat;

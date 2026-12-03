@@ -12,6 +12,7 @@ import ReactDOM from "react-dom";
 import { prisma } from "@/lib/prisma";
 import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
 import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
+import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
@@ -26,6 +27,7 @@ import {
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
 import type { Module } from "@/server/image-bank/taxonomy";
@@ -57,7 +59,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
   // Montants retirés à l'affichage (filet de lecture, rien n'est écrit en base).
-  const tr = lue ? ficheSansPrix(lue) : lue;
+  // G9-9 : textes coupés en base, finis à l'affichage (après le retrait des prix).
+  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
   if (!tr || !tr.image) return { robots: { index: false } };
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -149,7 +152,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       // force `noindex` sur toute locale ≠ fr en filet de sécurité (au cas où un
       // /en/* échapperait au 301 proxy). + garde anti-thin/doorway côté FR.
       // Jugé sur le texte d'origine : même verdict que le plan du site.
-      index: isGalleryPageIndexable(locale, lue ?? tr),
+      index: isGalleryPageIndexable(locale, lue ?? tr, tr.image),
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
@@ -175,7 +178,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   );
   // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
-  const tr = lue ? ficheSansPrix(lue) : lue;
+  const tr = lue ? ficheFinie(ficheSansPrix(lue)) : lue;
 
   if (!tr || !tr.image) notFound();
   const image = tr.image;
@@ -307,11 +310,17 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
   // Images liées (même module en priorité) — maillage interne + différenciation
   // anti-duplicate. Lecture best-effort : au build stub.invalid → [] (ISR runtime).
-  const related = await imageBankService.findRelatedImages({
+  const relatedBrutes = await imageBankService.findRelatedImages({
     imageId: image.id,
     lang: locale,
     module: image.module,
     limit: 10,
+  });
+  // Grenoble n'est jamais montrée sur la fiche d'une autre ville.
+  const related = sansGrenobleHorsSaFiche(relatedBrutes, {
+    slug: tr.slug,
+    targetCity: image.targetCity,
+    geoPlacename: image.geoPlacename,
   });
 
   const moduleCtx = imageModuleCtx;

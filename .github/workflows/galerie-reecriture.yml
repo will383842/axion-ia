@@ -202,7 +202,7 @@ jobs:
       - name: Accès au serveur et conteneur
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
-          HOTE: ${{ secrets.HETZNER_HOST }}
+          HOTE: ${{ secrets.HETZNER_HOST || '178.105.55.15' }}
           COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
         run: |
           set -euo pipefail
@@ -324,7 +324,7 @@ jobs:
       - name: Accès au serveur et conteneur
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
-          HOTE: ${{ secrets.HETZNER_HOST }}
+          HOTE: ${{ secrets.HETZNER_HOST || '178.105.55.15' }}
           COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
         run: |
           set -euo pipefail

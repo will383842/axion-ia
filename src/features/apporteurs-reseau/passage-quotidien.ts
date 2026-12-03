@@ -145,6 +145,7 @@ import {
   PROLONGATION_MOIS,
   type ActiviteCommission,
 } from "./regles";
+import { nomErreurNeutre } from "./nom-erreur-neutre";
 
 /** Renouvellement de l'attestation de vigilance : tant de jours avant son échéance. */
 export const RENOUVELLEMENT_VIGILANCE_JOURS = 15;
@@ -505,7 +506,7 @@ async function passer(
       await etape();
     } catch (err) {
       bilan.erreurs += 1;
-      console.error(`[reseau-apporteurs] étape « ${nom} » en échec :`, err);
+      console.error(`[reseau-apporteurs] étape « ${nom} » en échec :`, nomErreurNeutre(err));
       signalerErreurReseau(`passage quotidien : ${nom}`, err);
       // pt 5 : le job finit « vert » quoi qu'il arrive ; l'étape en erreur prévient donc
       // Williams, une fois par jour et par étape (jamais l'apporteur). Fail-soft.

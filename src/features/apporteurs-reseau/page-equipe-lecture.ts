@@ -8,7 +8,6 @@ import { prisma } from "@/lib/prisma";
 
 import type { DossierVue } from "./donnees";
 import { peutDemanderSaPage } from "./page-equipe-regles";
-import { versionDuContrat } from "./page-equipe";
 import { retraitDe } from "./retrait";
 
 export type EtatPageEquipe = "aucune" | "en_relecture" | "en_ligne" | "photo_a_refaire" | "retiree";
@@ -35,13 +34,9 @@ const VIDE: VuePageEquipe = {
 /** Éligibilité seule (accueil) : mêmes règles que le serveur de la demande. */
 export async function pageEquipeDemandable(dossier: DossierVue): Promise<boolean> {
   if (dossier.restreint === true || dossier.statut !== "signe") return false;
-  const [retire, versionContrat] = await Promise.all([
-    retraitDe(dossier.id),
-    versionDuContrat(dossier.id),
-  ]);
+  const retire = await retraitDe(dossier.id);
   return peutDemanderSaPage({
     statut: dossier.statut,
-    versionContrat,
     restreint: false,
     retireDuReseau: retire !== null,
   });

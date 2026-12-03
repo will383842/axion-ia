@@ -16,10 +16,8 @@ export const DUREE_CONTRAT_TERMINE_ANS = 5;
 export const DUREE_REFUSE_MOIS = 6;
 /** Dossier jamais signé et inactif : 24 mois sans activité (`majAt`). */
 export const DUREE_INACTIF_MOIS = 24;
-/** Pièce à retransmettre (jamais remplacée) : 6 mois après le dépôt (minimisation). */
-export const DUREE_PIECE_RETRANSMISE_MOIS = 6;
 
-export type ReglePurge = "contrat_termine_5ans" | "refuse_6mois" | "inactif_24mois" | "piece_6mois";
+export type ReglePurge = "contrat_termine_5ans" | "refuse_6mois" | "inactif_24mois" | "piece_6mois"; // « piece_6mois » : règle retirée le 03/12/2026, valeur gardée pour les lignes de journal anciennes
 
 export interface DossierPurge {
   statut: "dossier_en_cours" | "a_verifier" | "a_completer" | "signe" | "refuse" | "resilie";
@@ -84,24 +82,4 @@ export function echeancePurge(d: DossierPurge): EcheancePurge | null {
     return { regle: "inactif_24mois", echeanceAt: ajouterMois(d.majAt, DUREE_INACTIF_MOIS) };
   }
   return null;
-}
-
-export interface PiecePurge {
-  type: string;
-  statut: string;
-  remplaceeAt: Date | null;
-  deposeeAt: Date;
-}
-
-/** Pièce d'identité ou RIB à retransmettre (jamais remplacée) : 6 mois après le dépôt. */
-export function echeancePiece(p: PiecePurge): EcheancePurge | null {
-  if (p.type !== "identite" && p.type !== "rib") return null;
-  // Une pièce REMPLACÉE n'est jamais purgée par cette règle : l'ancien RIB est la preuve du compte payé
-  // jusque-là (changement-iban.ts, validerDemande). Seule une pièce à retransmettre, jamais remplacée, l'est.
-  if (p.remplaceeAt) return null;
-  if (p.statut !== "a_retransmettre") return null;
-  return {
-    regle: "piece_6mois",
-    echeanceAt: ajouterMois(p.deposeeAt, DUREE_PIECE_RETRANSMISE_MOIS),
-  };
 }
