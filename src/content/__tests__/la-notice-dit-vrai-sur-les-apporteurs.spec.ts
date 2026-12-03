@@ -72,13 +72,14 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     const fr = FR() ?? "";
     const en = EN() ?? "";
     expect(fr).toMatch(/Pièces justificatives/);
-    expect(fr).toMatch(/conservées chiffrées après leur vérification/);
+    expect(fr).toMatch(/sont conservées de façon sécurisée, chiffrées, après leur vérification/);
     expect(fr).toMatch(
       /identité, RIB, justificatif d'immatriculation, assurance, vigilance, autres/,
     );
-    expect(fr).toMatch(/sont conservées de façon sécurisée, chiffrées/);
     expect(fr).toMatch(/Vous pouvez demander à tout moment l'effacement de vos pièces/);
-    expect(fr).toMatch(/délai légal d'un mois/);
+    expect(fr).toMatch(
+      /délai légal d'un mois, prolongeable de deux mois si la demande est complexe \(vous en êtes alors informé\)/,
+    );
     expect(fr).toMatch(/dans les limites de nos obligations légales de conservation/);
     expect(fr).not.toMatch(/effacés? au plus tard/);
     expect(fr).not.toMatch(/six mois après un refus/);
@@ -86,10 +87,11 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     expect(fr).not.toMatch(/cinq ans après le plus tardif/);
     expect(fr).not.toMatch(/supprimées? dès/i);
     expect(en).toMatch(/Supporting documents/);
-    expect(en).toMatch(/kept encrypted after they have been checked/);
-    expect(en).toMatch(/are kept securely, encrypted/);
+    expect(en).toMatch(/are kept securely, encrypted, after they have been checked/);
     expect(en).toMatch(/ask at any time for your documents to be erased/);
-    expect(en).toMatch(/legal period of one month/);
+    expect(en).toMatch(
+      /legal period of one month, which may be extended by two months if the request is complex/,
+    );
     expect(en).toMatch(/within the limits of our legal retention obligations/);
     expect(en).not.toMatch(/erased at the latest/);
     expect(en).not.toMatch(/six months after your application/);
@@ -104,6 +106,16 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
       expect(texte).not.toMatch(/\d+\s*mois/);
       expect(texte).toMatch(/conservées pour garder la trace de nos échanges/);
     }
+  });
+
+  it("🔴 env.ts garde, à côté de APPORTEURS_PURGE_RGPD, la décision de ne jamais l'allumer", () => {
+    const env = readFileSync(join(process.cwd(), "src/env.ts"), "utf8");
+    const i = env.indexOf("APPORTEURS_PURGE_RGPD: z");
+    expect(i).toBeGreaterThan(0);
+    const voisinage = env.slice(Math.max(0, i - 600), i);
+    expect(voisinage).toContain(
+      "décision de Will du 03/12/2026 : ne jamais poser APPORTEURS_PURGE_RGPD=appliquer",
+    );
   });
 
   it("annonce les relances automatiques à J+2 et J+7, et le kit à 30 minutes", () => {
