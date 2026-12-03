@@ -61,6 +61,9 @@ vi.mock("@/components/admin/apporteurs/fiche/FinDeVieEtVigilance", () => ({
   FinDeVie: () => null,
   SoldeNegatifFiche: () => null,
 }));
+vi.mock("@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche", () => ({
+  lireRendezVousCalendlyDeLaFiche: async () => ({ etat: "sans_dossier" }),
+}));
 vi.mock("@/features/apporteurs-reseau/solde-negatif", () => ({
   lireSoldeNegatif: async () => null,
 }));

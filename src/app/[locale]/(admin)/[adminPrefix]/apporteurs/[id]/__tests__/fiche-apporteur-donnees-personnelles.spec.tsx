@@ -43,6 +43,9 @@ vi.mock("@/components/admin/apporteurs/fiche/FinDeVieEtVigilance", () => ({
   SoldeNegatifFiche: () => null,
 }));
 // Solde négatif (art. 12.4) : hors du sujet de ce test, simulé.
+vi.mock("@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche", () => ({
+  lireRendezVousCalendlyDeLaFiche: async () => ({ etat: "sans_dossier" }),
+}));
 vi.mock("@/features/apporteurs-reseau/solde-negatif", () => ({
   lireSoldeNegatif: async () => null,
 }));
