@@ -178,9 +178,7 @@ export const FICHE_BORDEAUX: FicheLocale = {
       {
         texte:
           "La Cité du Vin, quai de Bacalan, a été inaugurée le 31 mai 2016 et ouverte au public le 1ᵉʳ juin ; ce vaisseau d’architecture a donné à l’ancien quartier portuaire de Bacalan une nouvelle adresse pour recevoir ses invités.",
-        sources: [
-          "https://www.france.fr/en/article/visit-cite-vin-bordeaux/",
-        ],
+        sources: ["https://www.france.fr/en/article/visit-cite-vin-bordeaux/"],
       },
     ],
   },

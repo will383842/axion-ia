@@ -148,9 +148,7 @@ export const FICHE_BREST: FicheLocale = {
       {
         texte:
           "Les Fêtes maritimes internationales de Brest ont lieu tous les quatre ans depuis 1992 ; la dernière édition s’est tenue du 12 au 17 juillet 2024 dans la rade, et la ville s’organise autour du port et de la mer comme elle le fait tout au long de l’année.",
-        sources: [
-          "https://www.mer.gouv.fr/embarquez-pour-les-fetes-maritimes-de-brest",
-        ],
+        sources: ["https://www.mer.gouv.fr/embarquez-pour-les-fetes-maritimes-de-brest"],
       },
       {
         texte:
