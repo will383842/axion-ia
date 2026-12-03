@@ -219,7 +219,7 @@ export const FICHE_AUBERVILLIERS: FicheLocale = {
       "Aubervilliers totalise 3 250 employeurs privés et 33 137 salariés, selon l’Urssaf au 31 décembre 2025. Le commerce domine par le nombre d’établissements : 1 565, soit près de la moitié du total, pour 7 724 salariés. Les services scientifiques, techniques et administratifs n’en comptent que 286, mais ils emploient 10 349 personnes, plus que tout autre secteur. Viennent ensuite la construction (355 établissements, 2 871 salariés) et les transports (126 établissements, 1 706 salariés). Les industries agro-alimentaires ajoutent 53 établissements et 450 salariés, un volet industriel discret mais bien présent.",
     ecosysteme:
       "Le Campus Condorcet s’étend entre la porte de la Chapelle, à Paris, et Aubervilliers : c’est le repère d’enseignement supérieur et de recherche de la commune, tourné vers les sciences humaines et sociales. Cap Digital, pôle de la transition numérique et écologique, et la CCI Paris Île-de-France sont deux repères régionaux. Aucun accord ne nous lie à ces organismes, qui ne sont pas des interlocuteurs locaux : ils servent seulement à lire l’environnement francilien.",
-    zone: "Aux portes de Paris, à côté de Pantin, de La Courneuve, de Saint-Denis et de Bobigny, Aubervilliers est l’une des 130 communes de la Métropole du Grand Paris (7 142 540 habitants). Comme nous n’avons pas de local sur place, la journée se passe dans vos murs : audit de 2 à 4 h le matin, formation de 4 h l’après-midi pour 15 participants maximum. Le Diagnostic IA offert, 45 minutes, fait le tri de vos documents et de vos logiciels en amont.",
+    zone: "Aux portes de Paris, limitrophe de Pantin, de La Courneuve et de Saint-Denis, Aubervilliers est l’une des 130 communes de la Métropole du Grand Paris (7 142 540 habitants). Comme nous n’avons pas de local sur place, la journée se passe dans vos murs : audit de 2 à 4 h le matin, formation de 4 h l’après-midi pour 15 participants maximum. Le Diagnostic IA offert, 45 minutes, fait le tri de vos documents et de vos logiciels en amont.",
   },
   faqLocale: [
     {
@@ -240,15 +240,15 @@ export const FICHE_AUBERVILLIERS: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Avant les entrepôts, la plaine des Vertus était un pays de maraîchage : le chou d’Aubervilliers, fleuron depuis le Moyen Âge, y occupait environ un tiers des terres, et le projet d’aménagement des berges du canal le cite encore comme variété locale. La terre a changé de vocation ; l’habitude de fournir Paris est restée.",
+          "Avant les entrepôts, la plaine des Vertus, partagée avec La Courneuve, est passée de l’agriculture au maraîchage pour fournir Paris en légumes de choix. Les bulletins d’histoire locale conservés par les archives municipales décrivent le chou Milan d’Aubervilliers, à la pomme volumineuse et aplatie, et le Gros des Vertus, plus tardif. La terre a changé de vocation ; l’habitude de fournir Paris est restée.",
         sources: [
-          "https://archives.aubervilliers.fr/Aubervilliers-en-quelques-dates",
-          "https://projetsurbains.aubervilliers.fr/berges-premiers-coups-de-pelle/",
+          "https://archives.aubervilliers.fr/IMG/pdf/7c_040-11-1998.pdf",
+          "https://archives.aubervilliers.fr/IMG/pdf/7c_064-05-2008.pdf",
         ],
       },
       {
         texte:
-          "Le Fort d’Aubervilliers, bâti entre 1843 et 1846 dans les fortifications de Paris et rattaché à la commune en 1851, accueille aujourd’hui des événements culturels : ici, les vieux murs servent volontiers un projet neuf. Le long du canal Saint-Denis, la Street Art Avenue aligne une vingtaine d’œuvres entre le parc de la Villette et Saint-Denis, de quoi changer l’ordinaire d’un trajet vers un rendez-vous ou un entrepôt.",
+          "Le Fort d’Aubervilliers, bâti entre 1843 et 1846 dans les fortifications de Paris, garde quatre de ses cinq bastions d’origine, selon les archives municipales : ici, les vieux murs durent. Le long du canal Saint-Denis, la Street Art Avenue, née en 2016, déroule des œuvres d’art urbain du parc de la Villette jusqu’à Saint-Denis, de quoi changer l’ordinaire d’un trajet vers un rendez-vous ou un entrepôt.",
         sources: [
           "https://archives.aubervilliers.fr/Le-Fort-d-Aubervilliers",
           "https://www.aubervilliers.fr/Le-Fort-d-Aubervilliers",
