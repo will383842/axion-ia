@@ -24,7 +24,7 @@ interface Requete {
   contenu: Array<{ type: string; text?: string }>;
 }
 
-const texteDe = (r: Requete) => r.contenu.map((b) => b.text ?? "").join("\n");
+const texteDe = (r: Requete) => r.contenu.flatMap((b) => b.text ?? []).join("\n");
 const voitImage = (r: Requete) => r.contenu.some((b) => b.type === "image");
 
 function apiFactice() {
