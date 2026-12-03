@@ -96,6 +96,8 @@ vi.mock("@/lib/prisma", () => {
     // Fiche F1b : la purge du pilote refuse si un e-mail écrit à la main vise une fiche ou un contact.
     "emailManuel",
     "emailManuelPieceJointe",
+    // Envois Zoho écrits à la main : neutralisés par empreintes au rejeu.
+    "emailZohoEnvoye",
   ];
   const tx: Record<string, unknown> = Object.fromEntries(noms.map((n) => [n, modele(n)]));
   tx["$executeRawUnsafe"] = async () => 0;

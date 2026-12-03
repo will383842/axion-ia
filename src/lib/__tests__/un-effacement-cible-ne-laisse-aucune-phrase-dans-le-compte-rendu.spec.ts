@@ -87,6 +87,8 @@ vi.mock("@/lib/prisma", () => {
     // Lot S2 : la mise à l'écart de `contacts_guide_reseau` précède tout (non enregistrée ici : elle
     // n'est ni une écriture du dossier client ni sous le drapeau d'effacement).
     contactGuideReseau: { updateMany: async () => ({ count: 0 }) },
+    // Envois Zoho écrits à la main : neutralisés par empreintes (sans effet sur ce scénario).
+    emailZohoEnvoye: { updateMany: async () => ({ count: 0 }) },
     clientContactAdresse: modele("clientContactAdresse"),
     clientContact: modele("clientContact"),
     rencontreParticipant: modele("rencontreParticipant"),
