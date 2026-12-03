@@ -330,7 +330,7 @@ export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
             Vous voulez échanger sur votre situation ? Écrivez-nous ou prenez contact : nous vous
             répondons avec plaisir, partout en France.
           </Text>
-          <Link src={LIEN_CONTACT} style={s.boutonLien} hyphenationCallback={SANS_COUPURE}>
+          <Link src={LIEN_CONTACT} style={s.boutonLien}>
             Contacter Axion IA
           </Link>
           <Text hyphenationCallback={SANS_COUPURE} style={s.urlFin}>
