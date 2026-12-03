@@ -168,9 +168,8 @@ export const env = createEnv({
     // restent lus par `process.env`, absents = éteints, seule « true » allume. Texte libre.
     // APPORTEURS_EMAIL_REFUS : site (à allumer APRÈS le worker, cf. `refus-annonce.ts`).
     APPORTEURS_EMAIL_REFUS: z.string().optional(),
-    // APPORTEURS_PURGE_RGPD : worker (`apporteurs-reseau/purge-rgpd.ts`). ABSENT = rien ne tourne ; « essai » = à blanc
-    // (une alerte récapitulative) ; « appliquer » = efface. Le 1er du mois, jour de Paris.
-    // décision de Will du 03/12/2026 : ne jamais poser APPORTEURS_PURGE_RGPD=appliquer (aucun effacement automatique des pièces ; effacement sur demande).
+    // APPORTEURS_PURGE_RGPD : worker (`apporteurs-reseau/purge-rgpd.ts`).
+    // décision de Will du 03/12/2026 : ne jamais poser APPORTEURS_PURGE_RGPD, ni "essai" ni "appliquer" (aucun effacement automatique des pièces ; une demande d'effacement alerte Will, qui décide).
     APPORTEURS_PURGE_RGPD: z.string().optional(),
     // APPORTEUR_CHANGEMENT_IBAN_ENABLED : site (cf. `interrupteur-changement-iban.ts`).
     APPORTEUR_CHANGEMENT_IBAN_ENABLED: z.string().optional(),

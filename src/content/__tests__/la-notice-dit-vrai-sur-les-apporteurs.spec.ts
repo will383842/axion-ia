@@ -17,7 +17,7 @@
  * de forme, pas de rédaction.
  */
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -114,7 +114,7 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     expect(i).toBeGreaterThan(0);
     const voisinage = env.slice(Math.max(0, i - 600), i);
     expect(voisinage).toContain(
-      "décision de Will du 03/12/2026 : ne jamais poser APPORTEURS_PURGE_RGPD=appliquer",
+      'ne jamais poser APPORTEURS_PURGE_RGPD, ni "essai" ni "appliquer"',
     );
   });
 
@@ -158,5 +158,25 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
   it("vouvoie : aucun tutoiement dans une page légale", () => {
     const texte = ` ${FR() ?? ""} `;
     expect(texte).not.toMatch(/[\s(«'’](tu|ta|ton|tes|te|toi)[\s,.;:)»]/i);
+  });
+
+  it("🔴 APPORTEURS_PURGE_RGPD n'est posée ni au déploiement, ni dans les Dockerfile, ni avec une valeur dans .env.example", () => {
+    const lire = (f: string): string => {
+      try {
+        return readFileSync(join(process.cwd(), f), "utf8");
+      } catch {
+        return "";
+      }
+    };
+    const racine = readdirSync(process.cwd()).filter((f) => f.startsWith("Dockerfile"));
+    for (const f of [".github/workflows/deploy-coolify.yml", ...racine]) {
+      expect(lire(f), f).not.toContain("APPORTEURS_PURGE_RGPD");
+    }
+    const lignes = lire(".env.example")
+      .split("\n")
+      .filter((l) => l.includes("APPORTEURS_PURGE_RGPD") && !l.trim().startsWith("#"));
+    for (const l of lignes) {
+      expect(l, ".env.example").toMatch(/APPORTEURS_PURGE_RGPD\s*=\s*(#.*)?$/);
+    }
   });
 });
