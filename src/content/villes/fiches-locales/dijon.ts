@@ -151,4 +151,27 @@ export const FICHE_DIJON: FicheLocale = {
       a: "D’après leurs sites officiels : l’Université Bourgogne Europe, l’Institut Agro Dijon et BSB, école de management présente à Dijon et à Lyon. S’y ajoute le cluster Vitagora. Ces organismes publics ou associatifs ne travaillent pas avec nous ; les liens vers leurs sites, datés de leur consultation, sont regroupés en fin de page pour que vous jugiez par vous-même.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Le cassis de Dijon est une indication géographique : cette crème de cassis, obtenue par macération à froid de baies entières dans de l’alcool agricole, ne peut être élaborée que sur la seule commune de Dijon. La moutarde, elle, porte l’IGP Moutarde de Bourgogne, et non « de Dijon » : ses graines et son vin blanc viennent de Bourgogne. Ici, on tient aux mots exacts, et une offre ou une fiche produit y gagne à l’être aussi.",
+        sources: [
+          "https://www.inao.gouv.fr/node/38428/printable/pdf",
+          "https://extranet.inao.gouv.fr/fichier/CDCMoutardeDeBourgogne-210308.pdf",
+        ],
+      },
+      {
+        texte:
+          "La Cité internationale de la gastronomie et du vin a ouvert le 6 mai 2022 et installe dans l’ancien hôpital général, avec la Chapelle des Climats, une vitrine de la table et du vignoble. Les Climats du vignoble de Bourgogne, inscrits à l’UNESCO en 2015, commencent aux portes de la ville : le site classé s’étire de Chenôve à Premeaux-Prissey, au sud de Dijon. Côté fabrication, Mulot & Petitjean, maison de pain d’épices fondée en 1796 et labellisée Entreprise du Patrimoine Vivant en 2012, reste un repère dijonnais.",
+        sources: [
+          "https://www.banquedesterritoires.fr/la-cite-internationale-de-la-gastronomie-et-du-vin-de-dijon-ouvre-le-6-mai-2022",
+          "https://whc.unesco.org/fr/list/1425/",
+          "https://www.bourgogne-franche-comte.developpement-durable.gouv.fr/IMG/pdf/cp_cote_de_nuits_vf.pdf",
+          "https://en.destinationdijon.com/tasting-local-products/mulot-et-petitjean/",
+        ],
+      },
+    ],
+  },
 };
