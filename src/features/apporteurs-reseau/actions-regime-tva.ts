@@ -21,6 +21,7 @@ import {
   type ResultatChangement,
 } from "./regime-tva";
 import { jourParis } from "./autofacture-donnees";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -61,7 +62,9 @@ export async function changerRegimeTvaAction(input: {
     if (r.ok) rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-changer-regime-tva" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-changer-regime-tva" },
+    });
     return { ok: false, message: "Le changement n'a pas pu être enregistré. Réessayez." };
   }
 }
@@ -83,7 +86,9 @@ export async function annulerChangementRegimeTvaAction(input: {
     if (r.ok) rafraichir(input.apporteurId);
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-annuler-regime-tva" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-annuler-regime-tva" },
+    });
     return { ok: false, message: "L'annulation n'a pas pu être enregistrée. Réessayez." };
   }
 }
@@ -102,7 +107,9 @@ export async function piecesEmisesDepuisAction(input: {
   try {
     return { ok: true, pieces: await piecesEmisesDepuis(input.apporteurId, jour) };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-pieces-emises-depuis" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-pieces-emises-depuis" },
+    });
     return { ok: false, message: "Lecture impossible. Réessayez." };
   }
 }

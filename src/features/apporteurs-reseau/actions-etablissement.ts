@@ -20,6 +20,7 @@ import {
   type Exclusion,
 } from "./etablissement-presentation";
 import type { EtatAction } from "./actions-presentations";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 const ROLES = new Set(["super_admin", "admin"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,7 +46,9 @@ export async function apercuExtensionAction(
     if (!x) return { ok: false, message: "Présentation introuvable." };
     return { ok: true, exclusions: x.exclusions };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apercu-extension" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apercu-extension" },
+    });
     return { ok: false, message: "Aperçu impossible. Réessayez dans un instant." };
   }
 }
@@ -87,7 +90,9 @@ export async function deciderAttributionAction(
           : "Attribuée : la commission naît au prochain passage (dans l'heure) ; l'apporteur est prévenu.",
     };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "decider-attribution" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "decider-attribution" },
+    });
     return { etat: "erreur", message: "L'attribution a échoué. Réessayez dans un instant." };
   }
 }
@@ -112,7 +117,9 @@ export async function etendreALEntrepriseAction(
         : "Attribution étendue à toute l'entreprise.",
     };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "etendre-a-l-entreprise" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "etendre-a-l-entreprise" },
+    });
     return { etat: "erreur", message: "L'extension a échoué. Réessayez dans un instant." };
   }
 }
@@ -160,7 +167,7 @@ export async function enregistrerSiretDevisAction(
       message: siret ? `Établissement qui commande : ${siret}.` : "SIRET du devis retiré.",
     };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "siret-devis" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), { tags: { action: "siret-devis" } });
     return { etat: "erreur", message: "Enregistrement impossible. Réessayez dans un instant." };
   }
 }

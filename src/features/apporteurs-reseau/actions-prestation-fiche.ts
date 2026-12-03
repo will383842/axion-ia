@@ -14,6 +14,7 @@ import { adminPath } from "@/lib/admin-path";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { annulerRealisation, marquerPrestationRealisee } from "./realisation";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ONGLETS = new Set(["a-traiter", "protegees", "toutes"]);
@@ -59,7 +60,9 @@ export async function marquerRealiseeFicheAction(fd: FormData): Promise<void> {
   try {
     r = await marquerPrestationRealisee(id, realiseeLe, new Date(), s.acteur);
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-fiche-prestation-realisee" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-fiche-prestation-realisee" },
+    });
     r = { ok: false, message: "La réalisation n'a pas pu être enregistrée. Réessayez." };
   }
   rafraichir();
@@ -78,7 +81,9 @@ export async function annulerRealisationFicheAction(fd: FormData): Promise<void>
   try {
     r = await annulerRealisation(id, motif, s.acteur);
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-fiche-realisation-annulee" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-fiche-realisation-annulee" },
+    });
     r = { ok: false, message: "L'annulation n'a pas pu être enregistrée. Réessayez." };
   }
   rafraichir();

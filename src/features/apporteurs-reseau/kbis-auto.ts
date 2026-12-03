@@ -260,9 +260,8 @@ export async function passerKbisAuto(maintenant: Date = new Date()): Promise<Bil
       else if (issue === "ecarte") bilan.ecartes += 1;
     } catch (err) {
       bilan.erreurs += 1;
-      // Identifiant et nom de l'erreur seulement : le message d'une erreur peut citer une adresse.
-      const nom = err instanceof Error ? err.name : "Erreur";
-      signalerErreurReseau("kbis auto", new Error(`dossier ${c.id} : ${nom}`));
+      // Nom de l'erreur seulement (via signaler) : le message peut citer une adresse.
+      signalerErreurReseau("kbis auto", err);
     }
   }
   return bilan;
