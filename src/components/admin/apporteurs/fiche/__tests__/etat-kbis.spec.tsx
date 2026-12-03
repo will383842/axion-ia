@@ -6,7 +6,9 @@ import { EtatKbis } from "../EtatKbis";
 describe("EtatKbis : la raison du registre est branchée sur la fiche", () => {
   it.each([
     ["indisponible", "Registre : indisponible, ne répond pas"],
-    [undefined, "Registre indisponible ou introuvable"],
+    [undefined, "Registre : indisponible, ne répond pas"],
+    [null, "Registre : indisponible, ne répond pas"],
+    ["", "Registre : indisponible, ne répond pas"],
   ])("raison %s", (raison, libelle) => {
     render(<EtatKbis raison={raison} piece="aucune" />);
     expect(screen.getByTestId("etat-kbis")).toHaveTextContent(libelle);

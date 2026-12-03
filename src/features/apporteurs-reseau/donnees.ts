@@ -25,10 +25,17 @@ import type {
   TypePieceApporteur,
 } from "../../../prisma/generated/client";
 
+import { alerteInterne } from "./alerte-interne";
 import { alerterPieceVigilance } from "./alerte-vigilance";
 import { chiffrerContenuPiece } from "./pieces-chiffrement";
 import { jetonDossierValide, lienDossierBienForme } from "./jeton";
-import { estStatutJuridique, ibanValide, PIECES_VIGILANCE, type TypePiece } from "./regles";
+import {
+  estStatutJuridique,
+  ibanValide,
+  LIBELLE_PIECE,
+  PIECES_VIGILANCE,
+  type TypePiece,
+} from "./regles";
 import { numeroTvaValide } from "./regles-dossier";
 import { signalerErreurReseau } from "./signaler";
 import { enregistrerSiret, siretDe } from "./siret-apporteur";
@@ -36,6 +43,7 @@ import {
   CLE_REGISTRE_INDISPONIBLE,
   CLE_REGISTRE_RAISON,
   etatDeLaPage,
+  registreIndisponibleMarque,
   vigilanceDemandee,
   type RaisonRegistre,
 } from "./signature-regles";
@@ -228,6 +236,8 @@ export interface DossierVue {
   ibanMasque: string | null;
   ibanSaisi: boolean;
   declarations: Record<string, string>;
+  /** Le registre public n'a pas répondu à l'admission (marqueur) : un Kbis peut être demandé. */
+  registreIndisponible?: boolean;
   dernierMessage: string | null;
   signeParApporteurAt: Date | null;
   signeParSocieteAt: Date | null;
@@ -287,6 +297,9 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     ibanMasque: masquerIban(iban),
     ibanSaisi: !!iban,
     declarations: (a.declarations as Record<string, string> | null) ?? {},
+    registreIndisponible: registreIndisponibleMarque(
+      a.declarations as Record<string, unknown> | null,
+    ),
     dernierMessage: a.dernierMessage,
     signeParApporteurAt: a.signeParApporteurAt,
     signeParSocieteAt: a.signeParSocieteAt,
@@ -523,6 +536,34 @@ export async function deposerPiece(
       await alerterPieceVigilance(pieceId);
     } catch {
       // le passage quotidien rattrape l'alerte
+    }
+  }
+  // Redépôt à l'état « à vérifier » (pièce demandée par la console) : Williams est prévenu, une
+  // fois par pièce. Le Kbis passe déjà par `alerterPieceVigilance`. Jamais bloquant.
+  if (pieceId && (type === "identite" || type === "rib" || type === "rc_pro")) {
+    try {
+      const a = await prisma.apporteurReseau.findUnique({
+        where: { id: apporteurId },
+        select: { statut: true, prenom: true, nom: true },
+      });
+      if (a?.statut === "a_verifier") {
+        // Ni nom ni prénom en clair dans le titre de l'alerte : prénom + initiale du nom.
+        const prenom = decryptPii(a.prenom)?.trim() ?? "";
+        const initiale = (decryptPii(a.nom)?.trim() ?? "").charAt(0).toUpperCase();
+        const nom = prenom ? (initiale ? `${prenom} ${initiale}.` : prenom) : "";
+        await alerteInterne({
+          jobId: `apporteur-piece-redeposee-${pieceId}`,
+          code: "apporteur_piece_redeposee",
+          titre: `Pièce redéposée${nom ? ` : ${nom}` : ""}`,
+          message: `${nom || "Un apporteur"} a redéposé : ${LIBELLE_PIECE[type].toLowerCase()}. À juger depuis sa fiche, puis contresigner si le dossier est complet.`,
+          cibleType: "ApporteurReseau",
+          cibleId: apporteurId,
+          chemin: `apporteurs/${apporteurId}`,
+          maintenant,
+        });
+      }
+    } catch {
+      // le dépôt est acquis : l'alerte n'est jamais bloquante
     }
   }
   return { ok: true };

@@ -15,9 +15,29 @@ export const CLE_REGISTRE_INDISPONIBLE = "_registre_indisponible";
  */
 export const CLE_REGISTRE_RAISON = "_registre_raison";
 
+/**
+ * Date (ISO) à laquelle l'e-mail groupé « pièces + Kbis » de la console est parti : il vaut demande
+ * de Kbis, la routine automatique ne redemande donc rien (chantier e-mails Kbis, PR 6).
+ */
+export const CLE_KBIS_DEMANDE_AT = "_kbis_demande_at";
+
 export type RaisonRegistre = "indisponible" | "introuvable";
 
-/** Le Kbis est-il exigé ? Oui tant que le marqueur « registre muet » est posé. */
+/**
+ * Le registre est-il INDISPONIBLE (panne, 429) pour ce dossier ? Marqueur posé ET raison différente
+ * de « introuvable ». Un ancien marqueur sans raison compte comme indisponible. Source unique de la
+ * règle de fer : le Kbis n'est demandé que registre indisponible, jamais entreprise introuvable.
+ */
+export function registreIndisponibleMarque(
+  declarations: Readonly<Record<string, unknown>> | null | undefined,
+): boolean {
+  return (
+    Boolean(declarations?.[CLE_REGISTRE_INDISPONIBLE]) &&
+    declarations?.[CLE_REGISTRE_RAISON] !== "introuvable"
+  );
+}
+
+/** Le Kbis est-il exigé ? Oui quand le registre est marqué indisponible (jamais « introuvable »). */
 export function kbisExige(declarations: Readonly<Record<string, unknown>> | null | undefined) {
-  return Boolean(declarations?.[CLE_REGISTRE_INDISPONIBLE]);
+  return registreIndisponibleMarque(declarations);
 }

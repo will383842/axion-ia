@@ -2,8 +2,8 @@
  * Garde de contresignature, volet Kbis (lot 39, PR 3) — fonctions PURES, sans import serveur.
  *
  * Règle de fer (ordre de Will, 07/10) : AUCUN contrat d'apporteur sans SIREN actif. Le Kbis ne
- * remplace le registre que dans UN cas : le registre est muet (introuvable ou indisponible) ET
- * la personne qui vérifie a jugé le Kbis conforme ET coché la case. Il ne lève JAMAIS :
+ * remplace le registre que dans UN cas : le registre est INDISPONIBLE (panne, 429) — jamais
+ * quand l'entreprise est introuvable — ET la personne qui vérifie a jugé le Kbis conforme ET coché la case. Il ne lève JAMAIS :
  * un SIREN absent ou invalide, le SIREN d'Axion, une entreprise cessée ou un établissement
  * fermé, une admission refusée (étranger, NAF exclu). Table de vérité : plan §4.3.
  */

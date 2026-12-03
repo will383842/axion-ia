@@ -4,7 +4,7 @@ import { REDIRECTIONS_DOUBLONS } from "../../../src/lib/galerie/redirections-g9-
 import { getVilleCore } from "../../../src/content/villes/core.ts";
 import { MODULES } from "../../../src/server/image-bank/taxonomy.ts";
 
-import { ORIGINE_SITE, attendre, enParallele } from "./commun.mjs";
+import { ORIGINE_SITE, attendre, enParallele, texteImageDe } from "./commun.mjs";
 
 export const SITEMAP_IMAGES_FR = `${ORIGINE_SITE}/sitemaps/images-fr.xml`;
 const AGENT = "axion-galerie-reecriture";
@@ -127,7 +127,7 @@ export function analyserPage(slug, html) {
     villeSlug: trouverVille(slug, moduleImage, lieu),
     lieu,
     imageUrl: attribut("src"),
-    texteImage: String(noeud.text ?? ""),
+    texteImage: texteImageDe({ texteImage: noeud.text }),
     actuel: {
       title: premier(html, /<h1[^>]*>([\s\S]*?)<\/h1>/),
       alt: attribut("alt"),
@@ -164,14 +164,20 @@ export async function inventorier({ parallele = 4 } = {}) {
 const TYPES_IMAGE = ["image/webp", "image/jpeg", "image/png", "image/gif"];
 const OCTETS_MAX = 3_500_000;
 
-/** L'image publique en bloc « image » de l'API (réduite si elle est trop lourde). */
-export async function blocImage(fiche) {
+/**
+ * L'image publique en bloc « image » de l'API (réduite si elle est trop lourde).
+ * `largeur` : demande d'emblée une vignette (le pilote en reçoit jusqu'à 30).
+ */
+export async function blocImage(fiche, { largeur } = {}) {
   const source = new URL(fiche.imageUrl, ORIGINE_SITE);
-  let reponse = await telecharger(source.href, { accept: "image/webp" });
+  const reduite = (w) =>
+    `/_next/image?url=${encodeURIComponent(source.pathname + source.search)}&w=${w}&q=75`;
+  let reponse = await telecharger(largeur ? reduite(largeur) : source.href, {
+    accept: "image/webp",
+  });
   let octets = Buffer.from(await reponse.arrayBuffer());
   if (octets.length > OCTETS_MAX) {
-    const reduite = `/_next/image?url=${encodeURIComponent(source.pathname + source.search)}&w=1200&q=75`;
-    reponse = await telecharger(reduite, { accept: "image/webp" });
+    reponse = await telecharger(reduite(1200), { accept: "image/webp" });
     octets = Buffer.from(await reponse.arrayBuffer());
   }
   const type = (reponse.headers.get("content-type") ?? "").split(";")[0];

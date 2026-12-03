@@ -430,6 +430,12 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             <h1 className="text-2xl leading-snug font-bold text-gray-900 lg:text-3xl">
               {pageTitle}
             </h1>
+            {/* Réponse directe (AEO/GEO) : le résumé, juste sous le titre. */}
+            {tr.aiSummary && (
+              <p className="image-about mt-3 text-base leading-relaxed text-gray-900">
+                {tr.aiSummary}
+              </p>
+            )}
             {/* Byline E-E-A-T : autorité (qui ?) + fraîcheur (quand ?) visibles. */}
             <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
               {imageShowsFounder(image) ? (
@@ -469,16 +475,6 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               </p>
             )}
           </header>
-
-          {/* Résumé IA — promu en section à part entière (citabilité AEO/GEO). */}
-          {tr.aiSummary && (
-            <section>
-              <h2 className="mb-2 text-lg font-semibold text-gray-900">
-                {isFr ? "À propos de cette image" : "About this image"}
-              </h2>
-              <p className="image-about text-sm leading-relaxed text-gray-600">{tr.aiSummary}</p>
-            </section>
-          )}
 
           {/* Contexte métier + lien interne vers la page service correspondante. */}
           {moduleCtx && (

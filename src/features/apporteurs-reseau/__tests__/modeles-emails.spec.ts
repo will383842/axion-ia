@@ -52,10 +52,11 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("périmètre : 7 modèles + Kbis, jamais le RIB", () => {
-  it("compte huit gabarits, dont le Kbis, aucun e-mail de compte bancaire", () => {
-    expect(GABARITS_MODELES).toHaveLength(8);
+describe("périmètre : 7 modèles + Kbis + pièces à renvoyer, jamais le RIB", () => {
+  it("compte neuf gabarits, dont le Kbis et les pièces à renvoyer, aucun e-mail de compte bancaire", () => {
+    expect(GABARITS_MODELES).toHaveLength(9);
     expect(GABARITS_MODELES).toContain("apporteur-kbis-a-deposer");
+    expect(GABARITS_MODELES).toContain("apporteur-pieces-a-renvoyer");
     expect(GABARITS_MODELES.some((g) => g.startsWith("apporteur-compte-"))).toBe(false);
   });
   it("refuse d'enregistrer un modèle pour un gabarit hors périmètre", async () => {

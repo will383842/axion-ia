@@ -107,6 +107,9 @@ export const TEXTES = {
   recuPastille: "Dossier reçu",
   recuTitre: "Dossier reçu, en cours de vérification",
   recuLigne: "Vous recevrez votre contrat contresigné par e‑mail.",
+  // Pièces demandées par e-mail à un dossier « à vérifier » (pièce à retransmettre, Kbis).
+  piecesDemandeesTitre: "Documents que nous vous demandons",
+  piecesDemandeesLigne: "Déposez-les ici : vous n'avez rien à signer de nouveau.",
   // Registre public muet : le Kbis remplace ce que nous n'avons pas pu lire nous-mêmes.
   kbisTitre: "Ajoutez votre extrait Kbis",
   kbisLigne:

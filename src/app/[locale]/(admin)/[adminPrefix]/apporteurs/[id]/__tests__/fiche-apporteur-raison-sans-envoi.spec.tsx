@@ -102,6 +102,7 @@ vi.mock("@/features/apporteurs-reseau/retrait", () => ({
   argentEnJeu: async () => false,
 }));
 vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
+  lireSuiviDemandePieces: async () => null,
   lireSuiviEnvoiContrat: async () => d.suivi,
 }));
 vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({

@@ -3,7 +3,7 @@
 // compare le nom du contrat aux personnes rattachées. Rendu dans un <Suspense> : la fiche
 // s'affiche sans attendre le registre.
 
-import { lireRegistre } from "@/features/apporteurs-reseau/annuaire";
+import { lireRegistreUneFois } from "@/features/apporteurs-reseau/registre-une-fois";
 import { verdictNomRegistre, type NiveauNom } from "@/features/apporteurs-reseau/nom-registre";
 
 const STYLE: Record<NiveauNom, string> = {
@@ -50,7 +50,7 @@ export async function NomEtEntreprise({
   const identifiant = siret ?? siren;
   const v = verdictNomRegistre(
     { prenom, nom },
-    identifiant ? await lireRegistre(identifiant) : null,
+    identifiant ? await lireRegistreUneFois(siren, siret) : null,
   );
   return (
     <Cadre niveau={v.niveau}>

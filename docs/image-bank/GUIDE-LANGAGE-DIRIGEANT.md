@@ -105,7 +105,7 @@ Choisissez le ou les processus que VOTRE image évoque, puis l'offre liée (Jour
 - La description s'ouvre par une question où le dirigeant se reconnaît, écrite pour cette fiche et jamais reprise.
 - TPE, par exemple : « Vous êtes seul à tout gérer et vos devis attendent le soir ? »
 - PME, par exemple : « Votre équipe passe ses matinées à ressaisir les mêmes commandes ? »
-- ETI, par exemple : « Vos services n'avancent pas au même rythme avec l'IA ? »
+- ETI, par exemple : « Vos services avancent chacun à leur rythme et des dossiers attendent entre deux équipes ? »
 - Résultat désiré : du temps, de la sérénité, une équipe moins sous pression.
 - La vraisemblance vient de la méthode concrète (on vient dans vos locaux, on part de vos vrais dossiers, attestation par participant), jamais d'une garantie, d'un témoignage ni d'une preuve sociale.
 - Délai : « on commence par une journée ». Effort : « rien de technique à préparer ».
@@ -117,7 +117,7 @@ Choisissez le ou les processus que VOTRE image évoque, puis l'offre liée (Jour
 2. Ce que montre l'image, fidèlement.
 3. Le problème avec les mots du dirigeant.
 4. La réponse simple, l'IA après le bénéfice.
-5. La prochaine étape humaine : « Parlons-en : écrivez-nous » (/fr/contact) et, pour les TPE et PME seulement, « Pour commencer : la Journée IA » (/fr/journee-ia). Jamais de réservation en ligne.
+5. La prochaine étape humaine : « Parlons-en : écrivez-nous » et, pour les TPE et PME seulement, « Pour commencer : la Journée IA ». Aucune adresse dans le texte : /fr/contact et /fr/journee-ia vont dans « liens ». Jamais de réservation en ligne.
 
 ## Limites
 

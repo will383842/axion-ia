@@ -6,9 +6,10 @@
 // les octets des pièces d'identité et des RIB, les octets des RIB de demandes de changement, et les
 // IBAN chiffrés (fiche → `null`, historique et demandes → « purge », empreinte et fin4 gardées).
 //
-// Les échéances (durées à confirmer par Will) sont dans `purge-rgpd-regles.ts`. Mode « essai » : rien
+// Les échéances (durées validées le 29/11/2026) sont dans `purge-rgpd-regles.ts`. Mode « essai » : rien
 // n'est écrit, une alerte récapitulative sans aucun nom. Mode « appliquer » : une transaction par
-// apporteur, au plus `PURGE_MAX_PAR_PASSAGE` apporteurs par passage, une ligne de journal par purge.
+// apporteur, au plus `PURGE_MAX_PAR_PASSAGE` apporteurs par passage, une ligne de journal par purge,
+// puis le retrait de la page Équipe de l'apporteur (hors transaction, jamais bloquant).
 import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";

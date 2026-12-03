@@ -460,6 +460,19 @@ const nextConfig: NextConfig = {
           destination: "/fr/apporteur-affaires",
           statusCode: 301,
         },
+        // 2026-12-03 (fiche L5) : le formulaire court des apporteurs est supprimé, donc sa page
+        // « merci » aussi. 301 permanent vers la réservation de l'échange en visio ; la
+        // destination contient « apporteur » (forme explicite sans langue, comme ci-dessus).
+        {
+          source: "/:locale(fr|en)/apporteur-affaires/merci",
+          destination: "/fr/appel/apporteur?depuis=ancien-merci",
+          permanent: true,
+        },
+        {
+          source: "/apporteur-affaires/merci",
+          destination: "/fr/appel/apporteur?depuis=ancien-merci",
+          permanent: true,
+        },
         // 2026-11-18 : la page « financement OPCO / France Travail » est retirée du site
         // (décision du dirigeant). 301 permanent vers le catalogue des formations ; ne pas
         // recréer la page ni ses liens (garde : tests/unit/ci/page-financement-retiree.spec.ts).
@@ -558,6 +571,13 @@ const nextConfig: NextConfig = {
         // circuler entre la mise en ligne du 2026-09-03 et ce renommage.
         // ⚠️ Le canal d'attribution reste `facebook` (`LEAD_APPORTEUR_SOURCE`) —
         // seul le slug public change.
+        // `/facebook/merci` : page merci supprimée (L5) → réservation de la visio,
+        // en UN saut, donc AVANT la règle générique `:rest*`.
+        {
+          source: "/:locale(fr|en)/facebook/merci",
+          destination: "/fr/appel/apporteur?depuis=ancien-merci",
+          permanent: true,
+        },
         {
           source: "/:locale(fr|en)/facebook/:rest*",
           destination: "/:locale/apporteur-affaires/:rest*",

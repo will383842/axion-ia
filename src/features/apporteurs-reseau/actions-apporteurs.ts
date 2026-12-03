@@ -21,6 +21,8 @@ import { prisma } from "@/lib/prisma";
 import {
   apercuDecision,
   appliquerDecision,
+  apercuDemandePieces,
+  envoyerDemandePieces,
   etatDuDossier,
   envoyerLien,
   jugerPiece,
@@ -96,8 +98,71 @@ export async function jugerPieceAction(input: {
   rafraichir(input.apporteurId);
   return {
     ok: true,
-    message: input.verdict === "conforme" ? "Pièce conforme." : "Pièce à retransmettre.",
+    message:
+      input.verdict === "conforme"
+        ? "Pièce conforme."
+        : "Pièce à retransmettre. Rien n'est encore parti : envoyez la demande ci-dessous.",
   };
+}
+
+/** Aperçu de l'e-mail UNIQUE « pièces à renvoyer » (pièces à retransmettre + Kbis éventuel). */
+export async function apercuDemandePiecesAction(input: {
+  apporteurId: string;
+  /** Mot personnel de la console (facultatif). */
+  note?: string | null;
+  /** Texte principal réécrit (facultatif). Jamais journalisé. */
+  texte?: string | null;
+}): Promise<RetourApercu> {
+  const refus = await exigerAdmin();
+  if (refus) return { ok: false, message: refus };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  const texte = validerTexteLibre(input.texte);
+  if (!texte.ok) return texte;
+  try {
+    return await apercuDemandePieces(
+      input.apporteurId,
+      (input.note ?? "").slice(0, 2000),
+      texte.texte,
+    );
+  } catch (err) {
+    // Ni message ni pile : une erreur de lecture peut citer une personne ou un jeton.
+    Sentry.captureMessage("apporteurs-pieces: " + (err instanceof Error ? err.name : "Error"), {
+      tags: { action: "apporteurs-pieces", step: "apercu" },
+    });
+    return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
+  }
+}
+
+/** Envoi au clic « Envoyer », après l'aperçu. Jamais d'envoi sans cette action. */
+export async function envoyerDemandePiecesAction(input: {
+  apporteurId: string;
+  confirmerRenvoi?: boolean;
+  /** Mot personnel de la console (facultatif), le même que dans l'aperçu. */
+  note?: string | null;
+  /** Texte principal réécrit : exactement celui de l'aperçu. */
+  texte?: string | null;
+}): Promise<Retour> {
+  const refus = await exigerAdmin();
+  if (refus) return { ok: false, message: refus };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  const texte = validerTexteLibre(input.texte);
+  if (!texte.ok) return texte;
+  try {
+    const r = await envoyerDemandePieces(
+      input.apporteurId,
+      input.confirmerRenvoi === true,
+      (input.note ?? "").slice(0, 2000),
+      texte.texte,
+    );
+    rafraichir(input.apporteurId);
+    return r;
+  } catch (err) {
+    // Ni message ni pile : une erreur de lecture peut citer une personne ou un jeton.
+    Sentry.captureMessage("apporteurs-pieces: " + (err instanceof Error ? err.name : "Error"), {
+      tags: { action: "apporteurs-pieces", step: "envoi" },
+    });
+    return { ok: false, message: "La demande n'a pas pu être envoyée." };
+  }
 }
 
 export async function apercuDecisionAction(input: {

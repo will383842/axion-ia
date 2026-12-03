@@ -23,8 +23,10 @@ gh workflow run galerie-reecriture.yml -R will383842/axion-ia --ref main \
 
 `reprise_run_id` : les fiches déjà validées ou refusées ne sont pas repayées.
 `refaire=<slug>` recalcule une fiche. Le plafond (90 $ au plus) est cumulé sur tous les
-runs, avec ou sans reprise (artefacts `galerie-g9-11-depense`, 90 jours) ; si une dépense
-passée est illisible, le run est refusé. Ne relancez pas un run : lancez-en un nouveau.
+runs, avec ou sans reprise (artefacts `galerie-g9-11-depense`, 90 jours). Chaque run reporte
+le cumul des précédents, dans son artefact et en annotation (utilisée si l'artefact a expiré) ;
+si aucune des deux ne donne une dépense passée, le run est refusé. Ne relancez pas un run :
+lancez-en un nouveau.
 
 ## 3. Appliquer (la colonne `faq` doit être en ligne)
 

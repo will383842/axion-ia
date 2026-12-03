@@ -62,6 +62,14 @@ export interface ContexteFiche {
   villeSlug: string | null;
 }
 
+/** Logo, icône ou favicon : angle « marque », sans question de problème de dirigeant. */
+export function estImageDeMarque({
+  slug,
+  module,
+}: Pick<ContexteFiche, "slug" | "module">): boolean {
+  return module === "logo" || /^(?:axion-ia-)?(?:logo|favicon|icone)(?:-|$)/.test(slug);
+}
+
 export interface Manquement {
   critere: number;
   champ: string;
@@ -85,6 +93,12 @@ const CHAMPS_TITRE = new Set(["title", "metaTitle", "ogTitle", "embedTitle"]);
 
 /** Les seuls chiffres qu'un texte peut porter : un fait de l'offre et un nom officiel. */
 const CHIFFRES_AUTORISES = /\b2 à 250 salariés\b|\b1[\s-]to[\s-]1\b/gi;
+
+/** La licence des images, et seulement cette chaîne exacte (casse et version comprises). */
+const LICENCE_EXACTE = /(?<![\p{L}\p{N}])CC BY 4\.0(?![\p{L}\p{N}]|[.,]\p{N})/gu;
+
+const MESSAGE_SIGNE_EURO =
+  "symbole « € » interdit : pour un signe visible dans l'image, écrivez « signe euro »";
 
 const LIEN_DANS_TEXTE =
   /https?:\/\/[^\s)»]+|(?<![\p{L}\p{N}])\/(?:fr|en|appel)(?![\p{L}])[^\s),;»]*/gu;
@@ -117,6 +131,9 @@ const LIAISON =
 const SOLO =
   "(?:(?:une?|votre)\\s+)?(?:(?:consultante?|formateur|formatrice|experte?|prestataire)\\s+(?:(?:en\\s+)?IA\\s+)?)?(?:free[\\s-]?lance|ind[ée]pendante?)";
 
+/** « ne », « ne le », « ne l' » ou « n'en » devant le verbe. */
+const NE_PRONOM = "(?:ne\\s+(?:(?:le|la|les)\\s+|l')?|n'en\\s+)";
+
 interface Regle {
   critere: number;
   message: string;
@@ -145,7 +162,8 @@ const REGLES: ReadonlyArray<Regle> = [
     critere: 1,
     message: "montant ou chiffre de résultat écrit en lettres",
     regex: motif(
-      "euros?",
+      // « un symbole euro » décrit un signe visible ; un montant reste refusé.
+      "(?<!(?:symbole|signe)s?\\s+(?:(?:de\\s+l'|d'|en\\s+)\\s*)?)euros?",
       "pour[\\s-]cent",
       `${NOMBRE_EN_LETTRES}\\s+(?:secondes?|minutes?|heures?|jours?|semaines?|mois|ans|années?|fois)`,
       "(?:doubler|doublez|doublé|tripler|triplez|triplé|décupl\\p{L}*)",
@@ -246,6 +264,18 @@ const REGLES: ReadonlyArray<Regle> = [
     ),
   },
   {
+    critere: 23,
+    message: "tournure de prudence ou texte qui parle de la fiche",
+    regex: motif(
+      "sans\\s+rien\\s+promettre",
+      "sans\\s+promesses?",
+      "nous\\s+ne\\s+le\\s+reprenons\\s+pas",
+      // La fiche elle-même, pas « la fiche client n'est pas à jour ».
+      `cette\\s+fiche\\s+${NE_PRONOM}(?:cite|reprend|mentionne|contient)(?![\\p{L}\\p{N}])[^.?!]*`,
+      `la\\s+fiche\\s+${NE_PRONOM}(?:cite|reprend|mentionne)(?![\\p{L}\\p{N}])[^.?!]*`,
+    ),
+  },
+  {
     critere: 32,
     message: "réservation en ligne",
     regex: motif(
@@ -255,6 +285,21 @@ const REGLES: ReadonlyArray<Regle> = [
     ),
   },
 ];
+
+/** La page affiche déjà sa propre FAQ de licence : aucune question là-dessus (critère 33). */
+const QUESTION_DE_LICENCE = motif(
+  "licences?",
+  "r[ée]utilis\\p{L}*",
+  "libres?\\s+(?:de\\s+droits?|d['’]\\s*(?:utilisation|usage))",
+  "droits?\\s+d['’]\\s*(?:utilisation|usage|auteur)",
+);
+/** Le vocabulaire ci-dessus ne compte que si la question vise l'image ou sa licence. */
+const VISE_LIMAGE = motif(
+  NOM_IMAGE,
+  "(?:ce|cet|cette)\\s+(?:logo|ic[ôo]ne|pictogramme)",
+  "CC[\\s-]BY",
+  "creative\\s+commons",
+);
 
 /** Tous les textes publiés d'une fiche, avec le nom du champ. */
 export function textesPublies(fiche: FicheReecrite): Array<{ champ: string; texte: string }> {
@@ -295,12 +340,21 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
       refuser(14, champ, "champ vide");
       continue;
     }
-    liensDesTextes.push(...(brut.match(LIEN_DANS_TEXTE) ?? []));
-    const texte = normaliser(brut).replace(LIEN_DANS_TEXTE, " ").replace(CHIFFRES_AUTORISES, " ");
+    const adresses = brut.match(LIEN_DANS_TEXTE) ?? [];
+    liensDesTextes.push(...adresses);
+    for (const adresse of adresses) {
+      refuser(35, champ, "adresse dans un texte : elle va dans « liens »", adresse);
+    }
+    const texte = normaliser(brut)
+      .replace(LIEN_DANS_TEXTE, " ")
+      .replace(CHIFFRES_AUTORISES, " ")
+      .replace(LICENCE_EXACTE, " ");
 
     for (const regle of REGLES) {
       const trouve = regle.regex.exec(texte);
-      if (trouve) refuser(regle.critere, champ, regle.message, trouve[0]);
+      if (!trouve) continue;
+      const message = trouve[0] === "€" ? MESSAGE_SIGNE_EURO : regle.message;
+      refuser(regle.critere, champ, message, trouve[0]);
     }
     if (!estFicheGrenoble(image) && /grenobl/i.test(texte)) {
       refuser(5, champ, "Grenoble hors de sa fiche", "Grenoble");
@@ -315,7 +369,10 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
     }
   }
 
-  const textesLongs = [fiche.description, ...fiche.faq.flatMap((q) => [q.question, q.reponse])];
+  // Les adresses sont déjà refusées au critère 35 : elles ne sont pas du jargon.
+  const textesLongs = [fiche.description, ...fiche.faq.flatMap((q) => [q.question, q.reponse])].map(
+    (t) => t.replace(LIEN_DANS_TEXTE, " "),
+  );
   for (const o of jargonNonTolere(textesLongs)) {
     refuser(28, "description/faq", `jargon répété ou non traduit : ${o.terme}`, o.extrait);
   }
@@ -345,8 +402,14 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
   for (const q of fiche.faq) {
     if (compterMots(q.reponse) > 50) refuser(24, "faq", "réponse de plus de 50 mots", q.question);
   }
-  if (!premierePhrase(fiche.description).endsWith("?")) {
+  if (!estImageDeMarque(contexte) && !premierePhrase(fiche.description).endsWith("?")) {
     refuser(30, "description", "ne s'ouvre pas par une question d'identification");
+  }
+  for (const q of fiche.faq) {
+    const question = normaliser(q.question);
+    const licence = QUESTION_DE_LICENCE.exec(question);
+    if (licence && VISE_LIMAGE.test(question))
+      refuser(33, "faq", "question de licence, la page l'affiche déjà", licence[0]);
   }
   const { situation, secteur, processus, offre } = fiche.angle;
   if (!situation.trim()) refuser(34, "angle.situation", "angle incomplet");
@@ -376,6 +439,17 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
   }
   const ville = contexte.villeSlug ? lienVille(contexte.villeSlug) : null;
   if (ville && !fiche.liens.includes(ville)) refuser(35, "liens", "lien de la ville absent", ville);
+  const partout = textesPublies(fiche).some((t) =>
+    /partout\s+en\s+France/i.test(normaliser(t.texte)),
+  );
+  if (partout && !fiche.liens.includes(LIENS.implantations)) {
+    refuser(
+      35,
+      "liens",
+      "« partout en France » sans le lien des implantations",
+      LIENS.implantations,
+    );
+  }
   if (![LIENS.contact, LIENS.journeeIa].some((l) => fiche.liens.includes(l))) {
     refuser(32, "liens", "aucune prochaine étape (contact ou Journée IA)");
   }

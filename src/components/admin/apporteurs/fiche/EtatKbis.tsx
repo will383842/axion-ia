@@ -26,13 +26,16 @@ export function EtatKbis({
   raison: string | null | undefined;
   piece: EtatPieceKbis;
 }) {
-  if (raison === "introuvable") {
+  // Même règle que `registreIndisponibleMarque` : tout marqueur dont la raison n'est pas « introuvable »
+  // (ancien dossier sans raison, valeur inconnue) se dit « indisponible », jamais un motif douteux.
+  const raisonAffichee = raison === "introuvable" ? "introuvable" : "indisponible";
+  if (raisonAffichee === "introuvable") {
     return (
       <span
         data-testid="etat-kbis"
         className="flex flex-col gap-[var(--space-admin-1)] rounded-[var(--radius-admin-md)] bg-[color:var(--color-admin-warning-soft)] px-[var(--space-admin-2)] text-[color:var(--color-admin-warning-fg)]"
       >
-        <span className="font-semibold">{libelleRaisonRegistre(raison)}</span>
+        <span className="font-semibold">{libelleRaisonRegistre(raisonAffichee)}</span>
         <span>{MESSAGE_INTROUVABLE}</span>
         <span>Vérifier le SIREN, l&apos;activité et le NAF à la main.</span>
       </span>
@@ -47,7 +50,7 @@ export function EtatKbis({
       data-testid="etat-kbis"
       className="flex flex-col gap-[var(--space-admin-1)] rounded-[var(--radius-admin-md)] bg-[color:var(--color-admin-warning-soft)] px-[var(--space-admin-2)] text-[color:var(--color-admin-warning-fg)]"
     >
-      <span className="font-semibold">{libelleRaisonRegistre(raison)}</span>
+      <span className="font-semibold">{libelleRaisonRegistre(raisonAffichee)}</span>
       <span>{detail}</span>
       <span>Vérifier le SIREN, l&apos;activité et le NAF à la main.</span>
     </span>

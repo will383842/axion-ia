@@ -39,7 +39,12 @@ import { kbisAutoActif } from "./interrupteur-kbis-auto";
 import { retraitDe } from "./retrait";
 import { siretDe } from "./siret-apporteur";
 import { signalerErreurReseau } from "./signaler";
-import { CLE_REGISTRE_INDISPONIBLE, CLE_REGISTRE_RAISON, kbisExige } from "./marqueur-registre";
+import {
+  CLE_KBIS_DEMANDE_AT,
+  CLE_REGISTRE_INDISPONIBLE,
+  CLE_REGISTRE_RAISON,
+  registreIndisponibleMarque,
+} from "./marqueur-registre";
 
 export const PLAFOND_KBIS_AUTO = 50;
 /** Plafond des LECTURES du registre par passage (un dossier écarté ou revenu en coûte une aussi). */
@@ -119,6 +124,7 @@ async function retirerMarqueur(apporteurId: string): Promise<void> {
     const declarations = declarationsDe(lu.declarations);
     if (!(CLE_REGISTRE_INDISPONIBLE in declarations) && !(CLE_REGISTRE_RAISON in declarations))
       return;
+    delete declarations[CLE_KBIS_DEMANDE_AT];
     delete declarations[CLE_REGISTRE_INDISPONIBLE];
     delete declarations[CLE_REGISTRE_RAISON];
     await tx.apporteurReseau.updateMany({
@@ -137,6 +143,10 @@ async function traiterUn(c: Candidat, maintenant: Date, bilan: BilanKbisAuto): P
     where: { apporteurId: c.id, type: "immatriculation", remplaceeAt: null },
   });
   if (depose > 0) return "ecarte";
+
+  // L'e-mail groupé « pièces + Kbis » de la console vaut demande de Kbis : rien à redemander ici
+  // (ni demande, ni relance, ni lecture du registre). La suite est entre les mains de Williams.
+  if (CLE_KBIS_DEMANDE_AT in declarationsDe(c.declarations)) return "ecarte";
 
   // Déjà demandé : seule la relance (unique, à J+7) reste possible. Tant qu'elle n'est pas due, ou
   // si elle est partie, on ne relit même pas le registre (le dossier ne coûte plus rien au passage).
@@ -169,6 +179,10 @@ async function traiterUn(c: Candidat, maintenant: Date, bilan: BilanKbisAuto): P
   }
   // Un Kbis ne lève que « registre muet » : toute autre raison est une réponse, pas une panne.
   if (registre.raison !== "indisponible") return "ecarte";
+  // Règle de fer : le dossier doit être marqué « indisponible » (ou ancien marqueur sans raison).
+  // Un dossier marqué « introuvable » n'a jamais de Kbis demandé, même si le registre est en panne
+  // à CE passage.
+  if (!registreIndisponibleMarque(declarationsDe(c.declarations))) return "ecarte";
 
   const adresse = decryptPii(c.email);
   if (!adresse) return "ecarte";
@@ -217,9 +231,21 @@ export async function passerKbisAuto(maintenant: Date = new Date()): Promise<Bil
       declarations: true,
     },
   });
-  const candidats = (lignes as Candidat[]).filter(
-    (c) => kbisExige(declarationsDe(c.declarations)) && marqueurRattrapable(c, maintenant),
-  );
+  // Le filtre reste large : un dossier « introuvable » repasse pour retirer le marqueur si le
+  // registre répond de nouveau. Les vrais « indisponible » passent d'abord sous le plafond.
+  const candidats = (lignes as Candidat[])
+    .filter(
+      (c) =>
+        CLE_REGISTRE_INDISPONIBLE in declarationsDe(c.declarations) &&
+        marqueurRattrapable(c, maintenant),
+    )
+    .map((c, i) => ({
+      c,
+      i,
+      rang: registreIndisponibleMarque(declarationsDe(c.declarations)) ? 0 : 1,
+    }))
+    .sort((a, b) => a.rang - b.rang || a.i - b.i)
+    .map((x) => x.c);
   // Le plafond compte les ACTIONS (envois, marqueurs retirés), pas les dossiers examinés : les
   // premiers dossiers déjà servis ne doivent pas affamer les suivants.
   for (const c of candidats) {
