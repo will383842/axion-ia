@@ -55,6 +55,7 @@ import {
   valeursDuContrat,
   verifierAvantSignature,
 } from "./signature-regles";
+import { nomErreurNeutre } from "./nom-erreur-neutre";
 
 export * from "./signature-regles";
 
@@ -219,7 +220,7 @@ export async function signerContrat(e: {
   try {
     await enregistrerDeclarations(dossier.id, declarations, { registreConfirme });
   } catch (err) {
-    console.error("[apporteur-dossier] déclarations non enregistrées :", err);
+    console.error("[apporteur-dossier] déclarations non enregistrées :", nomErreurNeutre(err));
     signalerErreurReseau("signature : déclarations non enregistrées", err);
   }
 

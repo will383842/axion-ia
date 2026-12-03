@@ -12,7 +12,6 @@ import { texteConsentementParVersion } from "@/lib/equipe/donnees";
 import {
   CLAUSE_PAGE_EQUIPE,
   CLAUSE_PAGE_EQUIPE_EN_VIGUEUR,
-  clauseEnVigueurPourContrat,
   CONSENTEMENT_PAGE_EQUIPE,
   CRITERES_PHOTO,
   DELAI_EFFACEMENT_FICHE_JOURS,
@@ -115,35 +114,22 @@ describe("accordPageEquipeRecevable — case obligatoire", () => {
 describe("peutDemanderSaPage", () => {
   const base = {
     statut: "signe",
-    versionContrat: "2.9",
     restreint: false,
     retireDuReseau: false,
   } as const;
-  it("la clause n'est dans aucun contrat signé : le drapeau est baissé", () => {
+  it("le drapeau d'inclusion au contrat reste baissé, mais ne bloque pas la demande (la case suffit)", () => {
     expect(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR).toBe(false);
-    expect(peutDemanderSaPage(base)).toBe(false);
-  });
-  it("clause en vigueur : seulement pour un contrat 2.9 ou plus récent", () => {
-    expect(clauseEnVigueurPourContrat("2.8", true)).toBe(false);
-    expect(clauseEnVigueurPourContrat("2.9", true)).toBe(true);
-    expect(clauseEnVigueurPourContrat("2.10", true)).toBe(true);
-    expect(clauseEnVigueurPourContrat("3.0", true)).toBe(true);
-    expect(clauseEnVigueurPourContrat("n'importe quoi", true)).toBe(false);
-    expect(clauseEnVigueurPourContrat("2.9", false)).toBe(false);
-    expect(peutDemanderSaPage({ ...base, versionContrat: "2.8" }, true)).toBe(false);
-  });
-  it("oui : signé 2.9, pas restreint, pas retiré (clause en vigueur)", () => {
-    expect(peutDemanderSaPage(base, true)).toBe(true);
+    expect(peutDemanderSaPage(base)).toBe(true);
   });
   it("non : dossier non signé, résilié, restreint ou retiré du réseau", () => {
-    expect(peutDemanderSaPage({ ...base, statut: "dossier_en_cours" }, true)).toBe(false);
-    expect(peutDemanderSaPage({ ...base, statut: "resilie" }, true)).toBe(false);
-    expect(peutDemanderSaPage({ ...base, restreint: true }, true)).toBe(false);
-    expect(peutDemanderSaPage({ ...base, retireDuReseau: true }, true)).toBe(false);
+    expect(peutDemanderSaPage({ ...base, statut: "dossier_en_cours" })).toBe(false);
+    expect(peutDemanderSaPage({ ...base, statut: "resilie" })).toBe(false);
+    expect(peutDemanderSaPage({ ...base, restreint: true })).toBe(false);
+    expect(peutDemanderSaPage({ ...base, retireDuReseau: true })).toBe(false);
   });
   it("apporteur en préavis (statut encore signé) : peut demander sa page, retirée à la prise d'effet seulement", () => {
     const effet = new Date("2026-12-10T00:00:00Z");
-    expect(peutDemanderSaPage({ ...base, statut: "signe" }, true)).toBe(true);
+    expect(peutDemanderSaPage({ ...base, statut: "signe" })).toBe(true);
     const veille = new Date("2026-12-09T12:00:00Z");
     expect(
       momentRetraitPage({ cause: "resiliation", dateEffet: effet, maintenant: veille }).retirer,

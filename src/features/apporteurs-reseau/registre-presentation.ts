@@ -102,7 +102,7 @@ export async function enregistrerConstat(
   } catch (err) {
     if (tableAbsente(err)) return;
     signalerErreurReseau(
-      `registre-presentation:ecriture presentation=${presentationId}`,
+      "registre-presentation:ecriture",
       new Error(`échec d'écriture${codeDe(err)}`),
     );
   }
@@ -225,10 +225,7 @@ export async function completerRegistresManquants(maintenant: Date): Promise<num
       await enregistrerConstat(l.id, constat, maintenant);
       traitees += 1;
     } catch (err) {
-      signalerErreurReseau(
-        `registre-presentation:completion presentation=${l.id}`,
-        new Error(`échec${codeDe(err)}`),
-      );
+      signalerErreurReseau("registre-presentation:completion", new Error(`échec${codeDe(err)}`));
     }
   }
   return traitees;

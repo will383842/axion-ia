@@ -54,6 +54,9 @@ interface ImageRow {
   updatedAt: Date;
   publishedAt: Date | null;
   createdAt: Date;
+  module: string | null;
+  targetCity: string | null;
+  geoPlacename: string | null;
   translations: Array<{
     languageCode: string;
     slug: string;
@@ -127,7 +130,7 @@ export async function GET(): Promise<Response> {
     const langTr = image.translations.find((t) => t.languageCode === LANG);
     if (!langTr) continue;
     // S2-1 : même règle que la page `/galerie/[slug]` (noindex ⇒ hors plan du site).
-    if (!isGalleryPageIndexable(LANG, langTr)) continue;
+    if (!isGalleryPageIndexable(LANG, langTr, image)) continue;
 
     const pageUrl = pageUrlFor(SITE_URL, LANG, langTr.slug);
     // D3 — même URL verrouillée par l'empreinte que le DOM et le JSON-LD.

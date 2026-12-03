@@ -46,6 +46,7 @@ import {
   type SourceValidation,
 } from "./validation-rendez-vous";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 export type EtatAction =
   { etat: "initial" } | { etat: "ok"; message: string } | { etat: "erreur"; message: string };
@@ -133,7 +134,9 @@ export async function creerPresentationAction(
       };
     return { etat: "ok", message: "Enregistrée : elle est dans « À traiter »." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-presentation-creer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-presentation-creer" },
+    });
     return { etat: "erreur", message: "Enregistrement impossible. Réessayez." };
   }
 }
@@ -196,7 +199,9 @@ export async function apercuReponseAction(s: SaisieReponse): Promise<ApercuRepon
     const r = await apercuReponse(l.id, l.reponse, l);
     return r.ok ? { etat: "apercu", emails: r.emails } : { etat: "erreur", message: r.message };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-presentation-apercu" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-presentation-apercu" },
+    });
     return { etat: "erreur", message: "Aperçu impossible. Réessayez." };
   }
 }
@@ -215,7 +220,9 @@ export async function repondreAction(
     rafraichir();
     return r.ok ? { etat: "ok", message: r.message } : { etat: "erreur", message: r.message };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-presentation-repondre" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-presentation-repondre" },
+    });
     return { etat: "erreur", message: "Réponse impossible. Réessayez." };
   }
 }
@@ -281,7 +288,9 @@ export async function constaterManquementAction(
     revalidatePath(adminPath("fr", "apporteurs/commissions"));
     return { etat: "ok", message: r.message };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-manquement" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-manquement" },
+    });
     return { etat: "erreur", message: "Le manquement n'a pas pu être enregistré. Réessayez." };
   }
 }
@@ -386,7 +395,9 @@ export async function validerPropositionAction(
     if (r.ok) rafraichir();
     return messageValidation(r);
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-validation-rdv" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-validation-rdv" },
+    });
     return { etat: "erreur", message: "La validation a échoué. Réessayez dans un instant." };
   }
 }
@@ -413,7 +424,9 @@ export async function ecarterPropositionAction(
     rafraichir();
     return { etat: "ok", message: "Proposition écartée (elle reste conservée)." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-ecarter-proposition" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-ecarter-proposition" },
+    });
     return { etat: "erreur", message: "Impossible d'écarter. Réessayez." };
   }
 }
@@ -462,7 +475,9 @@ export async function saisirRendezVousAction(_prev: EtatAction, fd: FormData): P
     if (r.ok) rafraichir();
     return messageValidation(r);
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-saisie-rdv" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-saisie-rdv" },
+    });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }

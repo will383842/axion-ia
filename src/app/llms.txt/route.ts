@@ -44,6 +44,7 @@ import { SITE_URL } from "@/lib/seo";
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { avisPublies } from "@/server/reviews/presence";
 import { articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
+import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -52,13 +53,17 @@ import { sectionVideosLlms } from "@/server/videos/llms";
 // `force-static` : le build stub y figerait « aucune vidéo ». ISR 1 h, et la publication /
 // le retrait revalident la route (cf. `server/videos/apres-publication.ts`).
 export const runtime = "nodejs";
-export const revalidate = 3600;
+// 🔑 Rendu À LA DEMANDE (02/12/2026 : même défaut que `sitemap-blog.xml`). En ISR, la route est
+// prérendue au build avec `DATABASE_URL=stub.invalid` : la section Blog y est vide et le fichier
+// part dans l'image sans articles. Le cache est porté par `Cache-Control` (CDN), pas par Next.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const [videos, avisEnLigne, articlesBlog] = await Promise.all([
+  const [videos, avisEnLigne, articlesBlog, imagesPhares] = await Promise.all([
     videosPubliees(),
     avisPublies(),
     articlesBlogPourLlms(),
+    imagesPharesPourLlms(),
   ]);
   const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
 
@@ -132,7 +137,7 @@ ${ligneCasConcrets}${ligneAvis}
 - [Devenir apporteur d’affaires indépendant](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
 - [Dossier en 3 minutes](${SITE_URL}/fr/devenir-commercial-ia/candidature): une question par écran, sans CV.
 
-${sectionBlog}${sectionVideos}
+${sectionImagesPharesLlms(imagesPhares, SITE_URL)}${sectionBlog}${sectionVideos}
 ## Optional
 
 - [Version complète](${SITE_URL}/llms-full.txt): réponses développées, glossaire, FAQ.
