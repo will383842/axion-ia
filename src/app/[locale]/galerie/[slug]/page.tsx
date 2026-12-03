@@ -16,9 +16,11 @@ import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
+import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
 import {
   buildImageFaqItems,
   buildImageFaqJsonLd,
+  lireFaqFiche,
 } from "@/server/image-bank/services/image-faq.service";
 import {
   imageShowsFounder,
@@ -335,7 +337,13 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
   // chaînes, mot pour mot.
   const licenseLabel = image.licenseType ?? "CC BY 4.0";
-  const faqItems = buildImageFaqItems({ attribution, licenseLabel, locale });
+  const faqItems = buildImageFaqItems({
+    attribution,
+    licenseLabel,
+    locale,
+    faqFiche: lireFaqFiche(tr.faq),
+  });
+  const liensFiche = liensDeFiche(tr.liens, locale);
   const faqJsonLd = buildImageFaqJsonLd({ pageUrl, locale, items: faqItems });
   const pageGraph = {
     ...graph,
@@ -602,19 +610,22 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               ...(moduleCtx ? [{ href: moduleCtx.href, label: moduleCtx.label }] : []),
               { href: `/${locale}/journee-ia`, label: isFr ? "La Journée IA" : "AI Day" },
               { href: `/${locale}/contact`, label: isFr ? "Nous contacter" : "Contact us" },
-            ].map((c) => (
-              <li key={c.href}>
-                <Link
-                  href={c.href}
-                  className="bg-paper border-sand-deep border-t-mocha hover:border-terracotta flex h-full min-h-11 flex-col rounded-xl border border-t-4 p-5 shadow-sm"
-                >
-                  <strong className="font-serif text-xl font-medium">{c.label}</strong>
-                  <span aria-hidden="true" className="text-primary mt-auto pt-4 font-bold">
-                    {isFr ? "Ouvrir" : "Open"} →
-                  </span>
-                </Link>
-              </li>
-            ))}
+              ...liensFiche,
+            ]
+              .filter((c, i, tous) => tous.findIndex((d) => d.href === c.href) === i)
+              .map((c) => (
+                <li key={c.href}>
+                  <Link
+                    href={c.href}
+                    className="bg-paper border-sand-deep border-t-mocha hover:border-terracotta flex h-full min-h-11 flex-col rounded-xl border border-t-4 p-5 shadow-sm"
+                  >
+                    <strong className="font-serif text-xl font-medium">{c.label}</strong>
+                    <span aria-hidden="true" className="text-primary mt-auto pt-4 font-bold">
+                      {isFr ? "Ouvrir" : "Open"} →
+                    </span>
+                  </Link>
+                </li>
+              ))}
           </ul>
         </section>
 

@@ -17,6 +17,7 @@ import {
   type TypePiece,
 } from "@/features/apporteurs-reseau/regles-dossier";
 
+import type { CibleDepot } from "./DeposerPieceAdmin";
 import { ApercuEmail, MessageRetour, type EmailApercu } from "./ApercuEmail";
 import { useSignalerReussite } from "./BlocDecision";
 // Chargée à la demande : la visionneuse n'est utile qu'au clic sur « Ouvrir » (budget console).
@@ -25,9 +26,15 @@ const VisionneusePiece = dynamic(
   { ssr: false },
 );
 
+const DeposerPieceAdmin = dynamic(
+  () => import("./DeposerPieceAdmin").then((m) => ({ default: m.DeposerPieceAdmin })),
+  { ssr: false },
+);
+
 export interface PieceAffichee {
   id: string;
   type: TypePiece;
+  libelle?: string | null;
   statut: "deposee" | "conforme" | "a_retransmettre";
   motif: string | null;
   nomFichier: string;
@@ -57,10 +64,12 @@ function LignePiece({
   apporteurId,
   piece,
   modifiable,
+  onRemplacer,
 }: {
   apporteurId: string;
   piece: PieceAffichee;
   modifiable: boolean;
+  onRemplacer?: ((cible: CibleDepot) => void) | undefined;
 }) {
   const [motif, setMotif] = useState<string>(piece.motif ?? "illisible");
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
@@ -81,7 +90,10 @@ function LignePiece({
     <li className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]">
       <div className="flex flex-wrap items-center justify-between gap-[var(--space-admin-2)]">
         <div>
-          <strong>{LIBELLE_PIECE[piece.type]}</strong>
+          <strong>
+            {LIBELLE_PIECE[piece.type]}
+            {piece.type === "autre" && piece.libelle ? ` : ${piece.libelle}` : ""}
+          </strong>
           <div className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
             {piece.nomFichier} · déposée le {piece.deposeeLe}
           </div>
@@ -121,6 +133,21 @@ function LignePiece({
             Fichier supprimé après vérification
           </span>
         )}
+        {onRemplacer ? (
+          <button
+            type="button"
+            className="admin-button-secondary"
+            onClick={() =>
+              onRemplacer({
+                type: piece.type,
+                ...(piece.type === "autre" ? { remplaceId: piece.id } : {}),
+                ...(piece.libelle ? { libelle: piece.libelle } : {}),
+              })
+            }
+          >
+            Remplacer
+          </button>
+        ) : null}
         {modifiable ? (
           <>
             <button
@@ -312,20 +339,31 @@ export function PiecesVerification({
   /** Dossier « à vérifier » seulement : bloc « Demander les pièces à l'apporteur ». */
   demande?: DemandePiecesAffichee | undefined;
 }) {
-  if (pieces.length === 0 && !demande) {
-    return (
-      <p className="text-[color:var(--color-admin-fg-muted)]">
-        Aucune pièce déposée pour l&apos;instant.
-      </p>
-    );
-  }
+  const [cible, setCible] = useState<CibleDepot | null>(null);
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
-      <ul className="flex flex-col gap-[var(--space-admin-2)]">
-        {pieces.map((p) => (
-          <LignePiece key={p.id} apporteurId={apporteurId} piece={p} modifiable={modifiable} />
-        ))}
-      </ul>
+      {pieces.length === 0 ? (
+        <p className="text-[color:var(--color-admin-fg-muted)]">
+          Aucune pièce déposée pour l&apos;instant.
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-[var(--space-admin-2)]">
+          {pieces.map((p) => (
+            <LignePiece
+              key={p.id}
+              apporteurId={apporteurId}
+              piece={p}
+              modifiable={modifiable}
+              onRemplacer={setCible}
+            />
+          ))}
+        </ul>
+      )}
+      <DeposerPieceAdmin
+        key={cible ? `${cible.type}-${cible.remplaceId ?? ""}` : "libre"}
+        apporteurId={apporteurId}
+        cible={cible}
+      />
       {demande ? <DemandePieces apporteurId={apporteurId} demande={demande} /> : null}
     </div>
   );
