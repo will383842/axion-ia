@@ -72,6 +72,41 @@ export function resolveCopyrightHolder(raw?: string | null): string {
   return cleaned || DEFAULT_COPYRIGHT_HOLDER;
 }
 
+/** Crédit des images génériques : l'organisation seule, sans mention de procédé. */
+export const CREDIT_IMAGE_GENERIQUE = "Axion IA SAS";
+/** Crédit des images qui montrent le portrait du fondateur. */
+export const CREDIT_IMAGE_PORTRAIT_FONDATEUR = "Williams Jullin / Axion IA SAS";
+
+/**
+ * Vrai seulement si l'image montre le portrait du fondateur : sous-module
+ * `portrait-fondateur` (collection) ou marqueur explicite `portraitFondateur`
+ * dans `customXmpData`. Dans tous les autres cas le crédit est générique.
+ */
+export function imageMontrePortraitFondateur(image: {
+  subModule?: string | null;
+  customXmpData?: unknown;
+}): boolean {
+  if (image.subModule === "portrait-fondateur") return true;
+  const xmp = image.customXmpData;
+  return (
+    typeof xmp === "object" &&
+    xmp !== null &&
+    (xmp as Record<string, unknown>).portraitFondateur === true
+  );
+}
+
+/** Crédit affiché / structuré : photographe (Unsplash) > portrait fondateur > générique. */
+export function resolveImageCredit(image: {
+  photographerName?: string | null;
+  subModule?: string | null;
+  customXmpData?: unknown;
+}): string {
+  if (image.photographerName?.trim()) return image.photographerName.trim();
+  return imageMontrePortraitFondateur(image)
+    ? CREDIT_IMAGE_PORTRAIT_FONDATEUR
+    : CREDIT_IMAGE_GENERIQUE;
+}
+
 // ─── Sharp pipeline ──────────────────────────────────────────────────────────
 
 /** Anti zip-bomb (100 MP cap, vs default Sharp 268 MP). */

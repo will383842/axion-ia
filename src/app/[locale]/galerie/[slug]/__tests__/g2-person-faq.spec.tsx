@@ -66,7 +66,6 @@ vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({
   isEnLocaleDisabled: () => true,
 }));
 
-import { founderUrl } from "@/lib/brand";
 import { buildImageObjectJsonLd } from "@/server/image-bank/services/image-seo.service";
 import { cleanImageTitle, IMAGE_TITLE_MAX_LENGTH } from "@/server/image-bank/utils/title";
 
@@ -165,7 +164,7 @@ beforeEach(() => {
 });
 
 describe("G2 — créateur Person", () => {
-  it("l'ImageObject attribue l'image à la Person Williams Jullin", () => {
+  it("l'ImageObject crédite l'organisation Axion IA SAS (image générique)", () => {
     const graine = traduction();
     const jsonld = buildImageObjectJsonLd({
       image: graine.image as unknown as ImageArg,
@@ -176,16 +175,16 @@ describe("G2 — créateur Person", () => {
     });
 
     const createur = jsonld.creator as Record<string, unknown>;
-    expect(createur["@type"]).toBe("Person");
-    expect(createur.name).toBe("Williams Jullin");
-    expect(createur.url).toBe(founderUrl());
+    expect(createur["@type"]).toBe("Organization");
+    expect(createur.name).toBe("Axion IA SAS");
+    expect(jsonld.creditText).toBe("Axion IA SAS");
 
     // Le reste du bloc de droits est conservé.
     expect((jsonld.copyrightHolder as Record<string, unknown>)["@type"]).toBe("Organization");
     expect(jsonld.license).toBeTruthy();
   });
 
-  it("reste une Person même quand l'image est déclarée générée par IA", () => {
+  it("reste l'organisation même quand l'image est déclarée générée par IA", () => {
     const graine = traduction();
     const jsonld = buildImageObjectJsonLd({
       image: graine.image as unknown as ImageArg,
@@ -196,14 +195,31 @@ describe("G2 — créateur Person", () => {
     });
 
     expect((jsonld.isBasedOn as Record<string, unknown>)["@type"]).toBe("SoftwareApplication");
-    expect((jsonld.creator as Record<string, unknown>)["@type"]).toBe("Person");
+    expect((jsonld.creator as Record<string, unknown>)["@type"]).toBe("Organization");
   });
 });
 
 describe("G2 — mention visible", () => {
-  it("affiche sous l'image la ligne de transparence", async () => {
+  it("affiche le crédit sans mention de génération par IA", async () => {
     const html = await rendreHtml();
-    expect(visibleSansJsonLd(html)).toContain("Image générée par IA · Créée par Williams Jullin");
+    const visible = visibleSansJsonLd(html);
+    expect(visible).toContain("Crédit : Axion IA SAS");
+    expect(visible).not.toMatch(/générée par IA|générée par intelligence/i);
+  });
+});
+
+describe("Texte lu dans l'image", () => {
+  it("rend un h2 visible, sans <details>, quand le champ est rempli", async () => {
+    bd.findFirst.mockResolvedValue({ ...traduction(), embeddedText: "Gain : 42 %" });
+    const html = await rendreHtml();
+    expect(html).toMatch(/<h2[^>]*>Ce que dit l’image<\/h2>/);
+    expect(html).toContain("Gain : 42 %");
+    expect(html).not.toContain("<details");
+  });
+
+  it("est absent quand le champ est vide", async () => {
+    const html = await rendreHtml();
+    expect(html).not.toContain("Ce que dit l’image");
   });
 });
 
@@ -214,7 +230,7 @@ describe("G2 — FAQ visible = FAQ JSON-LD", () => {
     const faq = noeudFaq(html);
     const questions = faq.mainEntity as Array<Record<string, unknown>>;
 
-    expect(questions.length).toBe(3);
+    expect(questions.length).toBe(2);
     for (const question of questions) {
       expect(visible).toContain(question.name as string);
       const reponse = question.acceptedAnswer as Record<string, unknown>;

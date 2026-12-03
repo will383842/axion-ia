@@ -18,6 +18,9 @@ import {
   DEFAULT_LICENSE_TYPE,
   DEFAULT_LICENSE_URL,
   resolveCopyrightHolder,
+  resolveImageCredit,
+  imageMontrePortraitFondateur,
+  CREDIT_IMAGE_GENERIQUE,
   GALLERY_LABEL,
   GALLERY_SEGMENT,
   HOME_LABEL,
@@ -88,13 +91,12 @@ export class ImageSeoService {
       accessibilityFeature: [...DEFAULT_ACCESSIBILITY_FEATURES],
       accessibilityHazard: DEFAULT_ACCESSIBILITY_HAZARD,
       accessibilityControl: [...DEFAULT_ACCESSIBILITY_CONTROL],
-      // D1 (G2) — l'auteur de chaque image est une Person, pas l'organisation
-      // seule : « Williams Jullin », avec sa fiche d'autorité comme URL.
-      creator: {
-        "@type": "Person",
-        name: FOUNDER.fullName,
-        url: founderUrl(),
-      },
+      // Crédit : Organisation « Axion IA SAS » par défaut ; Person « Williams
+      // Jullin » seulement si l'image montre son portrait ; photographe (Unsplash)
+      // via `author` plus bas.
+      creator: imageMontrePortraitFondateur(image)
+        ? { "@type": "Person", name: FOUNDER.fullName, url: founderUrl() }
+        : { "@type": "Organization", name: CREDIT_IMAGE_GENERIQUE },
       copyrightHolder: {
         "@type": "Organization",
         name: resolveCopyrightHolder(image.copyrightHolder),
@@ -103,7 +105,7 @@ export class ImageSeoService {
       copyrightNotice: this.buildCopyrightNotice(image, referenceDate),
       license: image.licenseUrl || DEFAULT_LICENSE_URL,
       acquireLicensePage: pageUrl,
-      creditText: resolveCopyrightHolder(image.copyrightHolder),
+      creditText: resolveImageCredit(image),
       // Selectors alignés sur le DOM réel de `/galerie/[slug]/page.tsx` :
       // h1 (titre) + figcaption (légende) + .image-description (paragraphe
       // principal) + .image-about (résumé IA). Doivent matcher des éléments
@@ -143,6 +145,9 @@ export class ImageSeoService {
       };
       if (image.photographerUrl) photographer.url = image.photographerUrl;
       schema.author = [photographer];
+      schema.creator = photographer;
+    } else {
+      schema.author = [schema.creator];
     }
 
     if (image.geoPlacename) {
@@ -215,8 +220,6 @@ export class ImageSeoService {
         name: image.aiModel,
         applicationCategory: "MultimediaApplication",
       };
-      // D1 (G2) — le créateur reste la Person « Williams Jullin ». Le modèle
-      // utilisé est déclaré par `isBasedOn` ; il ne remplace pas l'auteur.
     }
 
     return schema;

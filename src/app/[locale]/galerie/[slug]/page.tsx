@@ -16,7 +16,7 @@ import {
   buildImageFaqItems,
   buildImageFaqJsonLd,
 } from "@/server/image-bank/services/image-faq.service";
-import { resolveCopyrightHolder } from "@/server/image-bank/constants";
+import { resolveCopyrightHolder, resolveImageCredit } from "@/server/image-bank/constants";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import { cleanImageTitle } from "@/server/image-bank/utils/title";
@@ -77,8 +77,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     // au-delà des ~60 signes utiles.
     title: { absolute: cleanImageTitle(tr.metaTitle ?? tr.title) },
     description: tr.metaDescription ?? tr.caption ?? tr.alt,
-    authors: [{ name: "Axion-IA", url: siteUrl }],
-    creator: "Axion-IA",
+    authors: [{ name: resolveImageCredit(tr.image), url: siteUrl }],
+    creator: resolveImageCredit(tr.image),
     publisher: "Axion-IA",
     ...(metaKeywords.length > 0 ? { keywords: metaKeywords } : {}),
     ...(tr.image.module ? { category: tr.image.module } : {}),
@@ -370,26 +370,22 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 CC BY 4.0
               </span>
             </div>
-            {/* D1 (G2) — transparence visible : l'image est générée par IA et
-                son auteur est une personne identifiable. */}
             <p className="mt-3 text-sm text-gray-600">
-              {isFr
-                ? "Image générée par IA · Créée par Williams Jullin"
-                : "AI-generated image · Created by Williams Jullin"}
+              {isFr ? "Crédit : " : "Credit: "}
+              {resolveImageCredit(image)}
             </p>
             {tr.caption && (
               <figcaption className="mt-3 text-sm text-gray-500 italic">{tr.caption}</figcaption>
             )}
-            {/* V2-21 : texte lu DANS l'image (OCR de l'enrichissement), en HTML natif
-                visible — chiffres et listes citables sans lire les pixels. `<details>`
-                natif : aucun JS client. Rien n'est écrit ici si l'OCR n'a rien lu. */}
+            {/* Texte lu DANS l'image (OCR), bloc visible rendu serveur : chiffres et
+                listes citables sans JavaScript. Absent si le champ est vide. */}
             {tr.embeddedText?.trim() && (
-              <details className="mt-3 rounded-lg border border-gray-100 p-3 text-sm text-gray-700">
-                <summary className="cursor-pointer font-semibold text-gray-900">
-                  {isFr ? "Texte présent dans l'image" : "Text shown in the image"}
-                </summary>
+              <section className="mt-4 rounded-lg border border-gray-100 p-4 text-sm text-gray-700">
+                <h2 className="text-base font-semibold text-gray-900">
+                  {isFr ? "Ce que dit l’image" : "What the image says"}
+                </h2>
                 <p className="mt-2 leading-relaxed whitespace-pre-line">{tr.embeddedText}</p>
-              </details>
+              </section>
             )}
           </figure>
 
