@@ -243,6 +243,19 @@ describe("D10 : registre muet, le dossier est marqué « à contrôler »", () =
     expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).toEqual({ dec_1: "x" });
   });
 
+  it("lever ou reposer le marqueur efface l'ancienne date de demande Kbis", async () => {
+    const ancienne = { dec_1: "x", _kbis_demande_at: "2026-09-01T00:00:00.000Z" };
+    p.apporteurFindUnique.mockResolvedValue({ declarations: { ...ancienne } });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: false });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).toEqual({ dec_1: "x" });
+    p.apporteurUpdate.mockClear();
+    p.apporteurFindUnique.mockResolvedValue({ declarations: { ...ancienne } });
+    await enregistrerActivite(ID, { ...saisie, registreIndisponible: true });
+    expect(p.apporteurUpdate.mock.calls[0]![0].data.declarations).not.toHaveProperty(
+      "_kbis_demande_at",
+    );
+  });
+
   it("pose la raison (introuvable / indisponible) à côté du marqueur", async () => {
     p.apporteurFindUnique.mockResolvedValue({ declarations: {} });
     await enregistrerActivite(ID, {

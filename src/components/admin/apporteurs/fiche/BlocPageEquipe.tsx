@@ -63,7 +63,10 @@ export function BlocPageEquipe({
             {page.accordLe ? (
               <div>
                 <dt className="inline font-semibold">Accord donné le : </dt>
-                <dd className="inline">{JOUR(page.accordLe)}</dd>
+                <dd className="inline">
+                  {JOUR(page.accordLe)}
+                  {page.accordVersion ? ` (clause ${page.accordVersion})` : ""}
+                </dd>
               </div>
             ) : null}
             {page.etat === "retiree" && page.retireLe ? (
