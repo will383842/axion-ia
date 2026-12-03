@@ -166,7 +166,7 @@ export function EmailsEnvoyesDeLaFiche({
                             href={e.lienZoho}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="underline"
+                            className="admin-button-ghost"
                           >
                             Ouvrir dans Zoho
                           </a>

@@ -39,7 +39,7 @@ import {
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { dechiffrerParole, dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { prisma } from "@/lib/prisma";
-import { decryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
+import { lireExtraitChiffre } from "@/features/admin-emails/zoho-envoyes/extrait";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 /**
@@ -794,17 +794,15 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
       })),
       emailsSuiviPrepares: emails.map((e) => ({ preparesLe: e.creeLe })),
       emailsZohoEcritsALaMain: envoisZoho.map((e) => {
-        let extrait: string | null = null;
-        if (e.extraitChiffre && !e.effaceLe) {
-          try {
-            const clair = decryptPii(e.extraitChiffre);
-            extrait = clair === PII_DECRYPT_PLACEHOLDER ? null : clair;
-          } catch {
-            avertir(
-              "emailsZohoEcritsALaMain : un extrait n'a pas pu être déchiffré au moment de l'export.",
-            );
-          }
+        const lu = e.effaceLe
+          ? { extrait: null, illisible: false }
+          : lireExtraitChiffre(e.extraitChiffre);
+        if (lu.illisible) {
+          avertir(
+            "emailsZohoEcritsALaMain : un extrait n'a pas pu être déchiffré au moment de l'export.",
+          );
         }
+        const extrait = lu.extrait;
         return {
           envoyeLe: e.envoyeLe,
           expediteur: e.expediteur,
