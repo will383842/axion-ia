@@ -11,14 +11,14 @@
 
 ## 0. Résumé
 
-| | |
-| --- | --- |
-| Suppressions trouvées dans les deux fichiers | **47** (43 dans `src/lib/rgpd-erase.ts`, 4 dans `src/features/apporteurs-reseau/retrait.ts`) |
+|                                              |                                                                                                                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Suppressions trouvées dans les deux fichiers | **47** (43 dans `src/lib/rgpd-erase.ts`, 4 dans `src/features/apporteurs-reseau/retrait.ts`)                                                                  |
 | Cibles détaillées ici (fiches complètes a–f) | **7** : `emailOutbox` (l. 504), `clientContactAdresse` ×2 (l. 1962 et 3139), `supprimerDefinitivement` ×3 (l. 315, 316, 318), `remettreDansLeReseau` (l. 156) |
-| À neutraliser | **38** (les 7 ci-dessus + 31 de l'inventaire §4) |
-| À arbitrer par Will | **9** : `supprimerDonneesPilote` (données du pilote interne, §4.3) |
-| Suppression légalement indispensable | **Aucune** (§5) |
-| Migration | **Oui** : 4 colonnes nullables ajoutées (`ADD COLUMN` seulement), dans une PR à part, jouée AVANT le code |
+| À neutraliser                                | **38** (les 7 ci-dessus + 31 de l'inventaire §4)                                                                                                              |
+| À arbitrer par Will                          | **9** : `supprimerDonneesPilote` (données du pilote interne, §4.3)                                                                                            |
+| Suppression légalement indispensable         | **Aucune** (§5)                                                                                                                                               |
+| Migration                                    | **Oui** : 4 colonnes nullables ajoutées (`ADD COLUMN` seulement), dans une PR à part, jouée AVANT le code                                                     |
 
 Commande de recensement (rejouée sur `9d7d7aff`) :
 
@@ -51,15 +51,15 @@ d'aujourd'hui ce sont les lignes **504**, **1962** et **3139**.
 
 Chaque PR s'ouvre en **brouillon** et ne passe « prête » qu'une fois, en fin de lot (règle CI-LOT1).
 
-| PR | Contenu | Dépend de |
-| --- | --- | --- |
-| **39-0** | Ce plan. | — |
-| **39-1** | Migration seule (4 colonnes nullables), `rollback.sql` inerte, test de garde de la migration. **`schema.prisma` inchangé.** | — |
-| **39-2** | Apporteur : `supprimerDefinitivement` → neutralisation ; `remettreDansLeReseau` sans suppression ; textes de la fiche. | 39-1 **en production** |
-| **39-3** | `email_outbox` : neutralisation dans `eraseEmailTracesForEmail` + filtres des lecteurs. | 39-1 en production |
-| **39-4** | `client_contact_adresses` : neutralisation dans `effacerCibleParAdresses` et le rejeu + filtres des 9 lecteurs métier. | 39-1 en production |
-| **39-5** | Cliquet CI : le nombre de `delete`/`deleteMany` dans les deux fichiers ne peut que baisser. | peut partir avec 39-2 |
-| **39-6+** | Inventaire §4, famille par famille (un plan court par famille). | 39-5 |
+| PR        | Contenu                                                                                                                     | Dépend de              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| **39-0**  | Ce plan.                                                                                                                    | —                      |
+| **39-1**  | Migration seule (4 colonnes nullables), `rollback.sql` inerte, test de garde de la migration. **`schema.prisma` inchangé.** | —                      |
+| **39-2**  | Apporteur : `supprimerDefinitivement` → neutralisation ; `remettreDansLeReseau` sans suppression ; textes de la fiche.      | 39-1 **en production** |
+| **39-3**  | `email_outbox` : neutralisation dans `eraseEmailTracesForEmail` + filtres des lecteurs.                                     | 39-1 en production     |
+| **39-4**  | `client_contact_adresses` : neutralisation dans `effacerCibleParAdresses` et le rejeu + filtres des 9 lecteurs métier.      | 39-1 en production     |
+| **39-5**  | Cliquet CI : le nombre de `delete`/`deleteMany` dans les deux fichiers ne peut que baisser.                                 | peut partir avec 39-2  |
+| **39-6+** | Inventaire §4, famille par famille (un plan court par famille).                                                             | 39-5                   |
 
 🔑 **Pourquoi la migration seule d'abord, sans `schema.prisma`** : l'app et le worker ne tournent pas
 le même code pendant la fenêtre de mise en ligne (D8b, dans les deux sens). Si `schema.prisma`
@@ -179,7 +179,7 @@ prisma.emailOutbox.updateMany({
   `outbox-service.ts`, `devis-a-relancer.ts`, `passer-campagnes.ts`, relances…) restent telles
   quelles : une ligne `refuse` ou `envoye` vidée y est sans effet, et la dédup doit la voir. La liste
   exacte (≈ 40 fichiers lisent `emailOutbox`) est passée au crible dans 39-3, fichier par fichier,
-  avec la règle : *affiche ou envoie → filtre ; compte ou dédoublonne → inchangé*.
+  avec la règle : _affiche ou envoie → filtre ; compte ou dédoublonne → inchangé_.
 - **Pièces jointes** : les objets R2 référencés par `attachments` **ne sont pas supprimés** par ce
   lot (même doctrine que `neutraliserEmailsManuelsPour` : la fonction **rend** la liste des clés,
   `clesStockageOutbox`, et Will décide à la main).
@@ -190,6 +190,7 @@ prisma.emailOutbox.updateMany({
 
 **(e) Tests (rouges d'abord).** Nouveau
 `src/lib/__tests__/l-effacement-neutralise-la-corbeille-d-envoi.spec.ts` :
+
 1. `eraseEmailTracesForEmail` n'appelle **jamais** `emailOutbox.deleteMany` (espion sur le faux
    Prisma) — rouge aujourd'hui.
 2. il appelle `updateMany` avec exactement les champs vidés ci-dessus, `effaceLe` daté, `jobId`
@@ -197,23 +198,24 @@ prisma.emailOutbox.updateMany({
 3. une ligne `a_valider` ou `approuve` passe `refuse` ; une ligne `envoye` reste `envoye` ;
 4. second appel : aucune écriture (idempotent) ;
 5. `approuverEmailAction` sur une ligne neutralisée rend l'erreur « déjà traité » et n'enfile rien.
-Garde statique `tests/unit/ci/la-corbeille-neutralisee-ne-s-affiche-plus.spec.ts` : chaque fichier
-de la liste « affiche » contient `effaceLe: null` dans sa requête `emailOutbox`. Le test existant
-`l-effacement-art-17-supprime-la-copie-des-e-mails.spec.ts` est mis à jour (son assertion sur
-`outboxSupprimes`).
+   Garde statique `tests/unit/ci/la-corbeille-neutralisee-ne-s-affiche-plus.spec.ts` : chaque fichier
+   de la liste « affiche » contient `effaceLe: null` dans sa requête `emailOutbox`. Le test existant
+   `l-effacement-art-17-supprime-la-copie-des-e-mails.spec.ts` est mis à jour (son assertion sur
+   `outboxSupprimes`).
 
 **(f) Risques.**
-- *Course avec une approbation en vol* : une ligne `approuve` dont le job BullMQ est déjà enfilé
+
+- _Course avec une approbation en vol_ : une ligne `approuve` dont le job BullMQ est déjà enfilé
   peut partir. Le `deleteMany` actuel a la même course ; le filet est l'opposition posée par la mise
   à l'écart (qui précède toujours l'effacement) et la relecture au départ. À écrire dans la procédure
   03 : « effacer après la mise à l'écart, jamais avant ».
-- *Lecteurs qui parsent `payload`* : un `{}` peut faire lever un lecteur qui suppose des champs.
+- _Lecteurs qui parsent `payload`_ : un `{}` peut faire lever un lecteur qui suppose des champs.
   Tout lecteur qui affiche est filtré ; les autres sont relus dans 39-3 (recherche de
   `payload as` / `payload.` sur les lectures `emailOutbox`).
-- *Restauration* : comme aujourd'hui (le `deleteMany` n'est pas journalisé non plus), une
+- _Restauration_ : comme aujourd'hui (le `deleteMany` n'est pas journalisé non plus), une
   restauration ramène les lignes. Proposition hors lot, à trancher par Will : une valeur
   `email_outbox` dans `cible_effacement` pour que R33 la rejoue (ce serait un `ALTER TYPE … ADD
-  VALUE`, pas un `ADD COLUMN`, donc hors du mandat de ce plan).
+VALUE`, pas un `ADD COLUMN`, donc hors du mandat de ce plan).
 
 ---
 
@@ -223,6 +225,7 @@ de la liste « affiche » contient `effaceLe: null` dans sa requête `emailOutbo
 personne du dossier client (`ClientContact`), clé `@@unique([contactId, emailHash])`, index sur
 `emailHash`. C'est **la porte d'entrée** par laquelle Calendly, le CRM, Zoho et le rattachement
 retrouvent une personne.
+
 - l. 1962, `effacerCibleParAdresses` (étape 7, « ses adresses EN DERNIER ») : aucun appelant de
   production (geste humain art. 17, documenté dans la procédure 03) ; tests
   `un-effacement-cible-*.spec.ts`, `rgpd-taches-notes-fiche.spec.ts`.
@@ -290,6 +293,7 @@ async function neutraliserAdressesDe(db, contactIds) {
 **(d) Migration.** Oui : `client_contact_adresses.efface_le` (39-1).
 
 **(e) Tests (rouges d'abord).**
+
 1. `src/lib/__tests__/l-effacement-cible-neutralise-les-adresses.spec.ts` : `effacerCibleParAdresses`
    n'appelle jamais `clientContactAdresse.deleteMany` (rouge aujourd'hui) ; l'adresse devient
    `erased:<empreinte>@erased.local`, `emailHash` inchangé, `effaceLe` daté ; Zoho appelé deux fois
@@ -304,13 +308,14 @@ async function neutraliserAdressesDe(db, contactIds) {
    nouvelle fiche, ne rattache pas à l'ancienne.
 
 **(f) Risques.**
-- *Pseudonymisation, pas anonymisation* : l'empreinte gardée laisse la personne ré-identifiable
+
+- _Pseudonymisation, pas anonymisation_ : l'empreinte gardée laisse la personne ré-identifiable
   par nous (clé HMAC). Justification à écrire dans la réponse type 03 : conservation minimale pour
   garantir l'effacement lui-même (rejeu après restauration) et l'opposition (art. 17(3), art. 21) ;
   aucun autre champ n'est gardé.
-- *Lecteur oublié* : un lecteur non filtré rattacherait un nouveau rendez-vous à une fiche
+- _Lecteur oublié_ : un lecteur non filtré rattacherait un nouveau rendez-vous à une fiche
   pseudonymisée. La garde statique 3 ferme ce risque pour les lecteurs futurs.
-- *Fenêtre app/worker* : `preavis-clients-actifs.ts` tourne côté worker. Le filtre `effaceLe` ne doit
+- _Fenêtre app/worker_ : `preavis-clients-actifs.ts` tourne côté worker. Le filtre `effaceLe` ne doit
   partir qu'**après** l'atterrissage de 39-1 (sinon P2022 en production sur le worker).
 
 ---
@@ -324,13 +329,14 @@ admins (garde `les-actions-de-retrait-sont-reservees-aux-admins.spec.ts`), permi
 dossier **jamais engagé** (`refusSuppression` : jamais signé, ni commission, ni présentation, ni
 filleul, et fiche candidat présente). Trois suppressions, dans une transaction sous `FOR UPDATE` :
 
-| Ligne | Instruction | Table |
-| --- | --- | --- |
-| 315 | `tx.pieceApporteur.deleteMany({ where: { apporteurId } })` (+ cascade `pieces_apporteur_contenus`) | pièces déposées |
-| 316 | `tx.apporteurReseauRetrait.deleteMany({ where: { apporteurId } })` | marque « classé » |
-| 318 | `tx.apporteurReseau.deleteMany({ where: { id, non signé } })` | le dossier |
+| Ligne | Instruction                                                                                        | Table             |
+| ----- | -------------------------------------------------------------------------------------------------- | ----------------- |
+| 315   | `tx.pieceApporteur.deleteMany({ where: { apporteurId } })` (+ cascade `pieces_apporteur_contenus`) | pièces déposées   |
+| 316   | `tx.apporteurReseauRetrait.deleteMany({ where: { apporteurId } })`                                 | marque « classé » |
+| 318   | `tx.apporteurReseau.deleteMany({ where: { id, non signé } })`                                      | le dossier        |
 
 **(b) Champs personnels.**
+
 - `apporteurs_reseau` : `prenom`, `nom`, `email` (chiffrés), `emailHash` (unique), `telephone`,
   `adresse`, `iban`, `siren`/`denomination`/`numeroTva`/`codeNaf`/`statutJuridique` (un
   micro-entrepreneur est une personne physique), `declarations`, `signatureApporteur` (nul ici,
@@ -356,16 +362,35 @@ de `eraseReseauApporteurForEmail` (branche « non conservé ») :
 2. **Dossier** (au lieu de l. 318), conditionné exactement comme aujourd'hui :
    ```ts
    const { count } = await tx.apporteurReseau.updateMany({
-     where: { id: apporteurId, effaceLe: null, signeParApporteurAt: null, signeParSocieteAt: null,
-              statut: { notIn: ["a_verifier", "signe", "resilie"] } },
+     where: {
+       id: apporteurId,
+       effaceLe: null,
+       signeParApporteurAt: null,
+       signeParSocieteAt: null,
+       statut: { notIn: ["a_verifier", "signe", "resilie"] },
+     },
      data: {
-       prenom: ERASED_PLACEHOLDER, nom: ERASED_PLACEHOLDER, email: ERASED_PLACEHOLDER,
-       emailHash: `erased:${apporteurId}`,   // libère l'unicité : la personne peut recandidater
-       submissionId: null,                    // libère l'unicité : la fiche candidat reste, réutilisable
-       telephone: null, adresse: null, iban: null, siren: null, denomination: null,
-       numeroTva: null, codeNaf: null, statutJuridique: null, regimeTva: null,
-       declarations: DbNull, dernierMessage: null, noteInterne: null, parrainId: null,
-       statut: "refuse", refuseAt: maintenant, versionLien: { increment: 1 },
+       prenom: ERASED_PLACEHOLDER,
+       nom: ERASED_PLACEHOLDER,
+       email: ERASED_PLACEHOLDER,
+       emailHash: `erased:${apporteurId}`, // libère l'unicité : la personne peut recandidater
+       submissionId: null, // libère l'unicité : la fiche candidat reste, réutilisable
+       telephone: null,
+       adresse: null,
+       iban: null,
+       siren: null,
+       denomination: null,
+       numeroTva: null,
+       codeNaf: null,
+       statutJuridique: null,
+       regimeTva: null,
+       declarations: DbNull,
+       dernierMessage: null,
+       noteInterne: null,
+       parrainId: null,
+       statut: "refuse",
+       refuseAt: maintenant,
+       versionLien: { increment: 1 },
        effaceLe: maintenant,
      },
    });
@@ -406,6 +431,7 @@ par apporteur, aucune collision.
 `remis_par` (39-1). Les autres colonnes existent (`purgeeAt`, `refuseAt`, `versionLien`).
 
 **(e) Tests (rouges d'abord).** `retirer-ou-supprimer-un-dossier.spec.ts` réécrit, plus :
+
 1. `supprimerDefinitivement` n'appelle **aucun** `deleteMany`/`delete` (rouge aujourd'hui) ;
 2. les champs listés au point 2 sont vidés, `emailHash = erased:<id>`, `submissionId` nul,
    `effaceLe` daté, `versionLien` incrémentée ; octets vidés, `purgeeAt` posé ;
@@ -418,13 +444,14 @@ par apporteur, aucune collision.
    `delete`/`deleteMany` dans `retrait.ts`.
 
 **(f) Risques.**
-- *Lignes fantômes dans les listes* : un lecteur non filtré afficherait un dossier « [effacé] »
+
+- _Lignes fantômes dans les listes_ : un lecteur non filtré afficherait un dossier « [effacé] »
   refusé. Couvert par le crible des 25 lecteurs et la marque de classement (double filet).
-- *Lien parrain* : `parrainId: null` perd l'information « parrainé par X ». Le dossier n'étant
+- _Lien parrain_ : `parrainId: null` perd l'information « parrainé par X ». Le dossier n'étant
   jamais engagé (aucune commission), rien n'en dépend ; la valeur est gardée au journal d'audit.
-- *Fenêtre app/worker* : le worker lit `apporteurs_reseau` (relances, vigilance). Comme plus haut,
+- _Fenêtre app/worker_ : le worker lit `apporteurs_reseau` (relances, vigilance). Comme plus haut,
   rien ne lit `effaceLe` avant que 39-1 soit en production.
-- *Volume* : la table de contenu garde une ligne vide par pièce : négligeable.
+- _Volume_ : la table de contenu garde une ligne vide par pièce : négligeable.
 
 ---
 
@@ -437,32 +464,32 @@ court (39-6+) avec ses fiches a–f ; la proposition est donnée ici.
 
 ### 4.1 À neutraliser — 31 suppressions
 
-| Ligne | Fonction | Table | Statut | Champs personnels | Neutralisation proposée | Migration |
-| --- | --- | --- | --- | --- | --- | --- |
-| 147 | `eraseReponsesEntrantesForEmail` | `submission_inbound_replies` | G | expéditeur, objet, corps | vider objet/corps, pseudonymiser l'expéditeur, dater | colonne de date à vérifier |
-| 178 | `erasePiecesJointesContactForEmail` | `submission_attachments` | G | nom de fichier, clé R2 | nom → marqueur, clé rendue à Will (R2 à la main), dater | idem |
-| 194 | `eraseNewsletterForEmail` | `newsletter_subscribers` | G | adresse, nom | déjà « désabonné » par l'écart : pseudonymiser l'adresse (unicité : `erased:<empreinte>`), dater | idem |
-| 201 | `eraseNewsletterForEmail` | `guide_requests` | G | adresse, nom, entreprise | vider, pseudonymiser, dater | idem |
-| 470 | `eraseEmailTracesForEmail` | `email_log_contents` | G | objet, HTML, texte | vider `subject/html/text` (la copie de formation est déjà masquée en place, l. 476-496) | idem |
-| 610 | `eraseCrmOutboxForEmail` | `crm_sync_outbox` | G | charge envoyée au CRM | vider la charge, statut final non rejouable (`gave_up`), dater | idem |
-| 687 | `eraseChatDataForEmail` | `chat_conversations` (+ messages en cascade) | G | messages, adresse | vider les messages et la conversation, dater ; plus de cascade | idem |
-| 850 | `eraseDocumentRecipientsForEmail` | `ressources_magic_links` | G | jeton lié au destinataire | révoquer (expiration passée) au lieu de supprimer | non a priori |
-| 1040, 1043 | `eraseCalendlyEventsForEmail` | `questionnaires_avant_audit_envois` / `_brouillons` | G | réponses du dirigeant | vider les réponses, empreinte nulle, dater (le questionnaire parent est déjà mis à jour, l. 1047) | idem |
-| 1226 | `effacerCeQuiSuitLesPersonnes` | `emails_suivi` | G + S | corps pré-rempli | vider le corps, statut non envoyable, dater | idem |
-| 1227 | `effacerCeQuiSuitLesPersonnes` | `projet_contacts` | G + S | lien personne ↔ projet | marquer retiré (date) au lieu de supprimer | colonne à ajouter |
-| 1857, 1908 | `effacerCibleParAdresses` | `transcription_segments` | G | paroles transcrites | vider le texte, locuteur nul, dater ; journal `transcription_segments` gardé | idem |
-| 1921 | `effacerCibleParAdresses` | `comptes_rendus` (seule voix client) | G | contenu | vider (`COMPTE_RENDU_A_REGENERER` ou un état « effacé »), dater | idem |
-| 2047, 2071 | `retirerAccordRencontre` | `transcription_segments`, `comptes_rendus` | **C** | paroles, contenu | idem 1857/1921 — **prioritaire** (bouton de console vivant) | idem |
-| 2489 | `purgerSegmentsAnciens` | `transcription_segments` | D | paroles | vider le texte, dater | idem |
-| 2518 | `purgerVersionsComptesRendus` | `comptes_rendus` (anciennes versions) | D | contenu | vider, dater | idem |
-| 2661, 2670 | `viderDossier` | `emails_suivi`, `comptes_rendus` | D | corps, contenu | vider, dater | idem |
-| 2782 | `purgerPreuvesAccordEchues` | `enregistrements_consentement` | D | identité de l'accord (IP, navigateur, nom) | vider l'identité, garder date et version du texte | idem |
-| 2783 | `purgerPreuvesAccordEchues` | `consent_events` | D | idem | idem | idem |
-| 2789 | `purgerPreuvesAccordEchues` | `rencontres` (échues) | D | titre, participants (cascade) | vider, dater ; plus de cascade | idem |
-| 3110, 3112, 3122 | `rejouerEffacements` | segments, comptes rendus, rencontres | S | — | suivent l'opération d'origine, dans la même PR qu'elle (le rejeu refait ce que fait l'original) | — |
-| 3248 | `eraseReseauApporteurForEmail` | `apporteur_messages_recus` | G | corps, expéditeur | vider, pseudonymiser, dater | idem |
-| 3262 | `eraseReseauApporteurForEmail` | `pieces_apporteur_contenus` | G | octets | octets vidés (`Buffer` vide), comme §3.3 | non |
-| 3446, 3454 | `eraseQuestionnairePreauditMembre` | `questionnaires_avant_audit_envois` / `_brouillons` | **C** | réponses du membre | vider les réponses, dater — **prioritaire** (console vivante) | idem |
+| Ligne            | Fonction                            | Table                                               | Statut | Champs personnels                          | Neutralisation proposée                                                                           | Migration                  |
+| ---------------- | ----------------------------------- | --------------------------------------------------- | ------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------- | -------------------------- |
+| 147              | `eraseReponsesEntrantesForEmail`    | `submission_inbound_replies`                        | G      | expéditeur, objet, corps                   | vider objet/corps, pseudonymiser l'expéditeur, dater                                              | colonne de date à vérifier |
+| 178              | `erasePiecesJointesContactForEmail` | `submission_attachments`                            | G      | nom de fichier, clé R2                     | nom → marqueur, clé rendue à Will (R2 à la main), dater                                           | idem                       |
+| 194              | `eraseNewsletterForEmail`           | `newsletter_subscribers`                            | G      | adresse, nom                               | déjà « désabonné » par l'écart : pseudonymiser l'adresse (unicité : `erased:<empreinte>`), dater  | idem                       |
+| 201              | `eraseNewsletterForEmail`           | `guide_requests`                                    | G      | adresse, nom, entreprise                   | vider, pseudonymiser, dater                                                                       | idem                       |
+| 470              | `eraseEmailTracesForEmail`          | `email_log_contents`                                | G      | objet, HTML, texte                         | vider `subject/html/text` (la copie de formation est déjà masquée en place, l. 476-496)           | idem                       |
+| 610              | `eraseCrmOutboxForEmail`            | `crm_sync_outbox`                                   | G      | charge envoyée au CRM                      | vider la charge, statut final non rejouable (`gave_up`), dater                                    | idem                       |
+| 687              | `eraseChatDataForEmail`             | `chat_conversations` (+ messages en cascade)        | G      | messages, adresse                          | vider les messages et la conversation, dater ; plus de cascade                                    | idem                       |
+| 850              | `eraseDocumentRecipientsForEmail`   | `ressources_magic_links`                            | G      | jeton lié au destinataire                  | révoquer (expiration passée) au lieu de supprimer                                                 | non a priori               |
+| 1040, 1043       | `eraseCalendlyEventsForEmail`       | `questionnaires_avant_audit_envois` / `_brouillons` | G      | réponses du dirigeant                      | vider les réponses, empreinte nulle, dater (le questionnaire parent est déjà mis à jour, l. 1047) | idem                       |
+| 1226             | `effacerCeQuiSuitLesPersonnes`      | `emails_suivi`                                      | G + S  | corps pré-rempli                           | vider le corps, statut non envoyable, dater                                                       | idem                       |
+| 1227             | `effacerCeQuiSuitLesPersonnes`      | `projet_contacts`                                   | G + S  | lien personne ↔ projet                     | marquer retiré (date) au lieu de supprimer                                                        | colonne à ajouter          |
+| 1857, 1908       | `effacerCibleParAdresses`           | `transcription_segments`                            | G      | paroles transcrites                        | vider le texte, locuteur nul, dater ; journal `transcription_segments` gardé                      | idem                       |
+| 1921             | `effacerCibleParAdresses`           | `comptes_rendus` (seule voix client)                | G      | contenu                                    | vider (`COMPTE_RENDU_A_REGENERER` ou un état « effacé »), dater                                   | idem                       |
+| 2047, 2071       | `retirerAccordRencontre`            | `transcription_segments`, `comptes_rendus`          | **C**  | paroles, contenu                           | idem 1857/1921 — **prioritaire** (bouton de console vivant)                                       | idem                       |
+| 2489             | `purgerSegmentsAnciens`             | `transcription_segments`                            | D      | paroles                                    | vider le texte, dater                                                                             | idem                       |
+| 2518             | `purgerVersionsComptesRendus`       | `comptes_rendus` (anciennes versions)               | D      | contenu                                    | vider, dater                                                                                      | idem                       |
+| 2661, 2670       | `viderDossier`                      | `emails_suivi`, `comptes_rendus`                    | D      | corps, contenu                             | vider, dater                                                                                      | idem                       |
+| 2782             | `purgerPreuvesAccordEchues`         | `enregistrements_consentement`                      | D      | identité de l'accord (IP, navigateur, nom) | vider l'identité, garder date et version du texte                                                 | idem                       |
+| 2783             | `purgerPreuvesAccordEchues`         | `consent_events`                                    | D      | idem                                       | idem                                                                                              | idem                       |
+| 2789             | `purgerPreuvesAccordEchues`         | `rencontres` (échues)                               | D      | titre, participants (cascade)              | vider, dater ; plus de cascade                                                                    | idem                       |
+| 3110, 3112, 3122 | `rejouerEffacements`                | segments, comptes rendus, rencontres                | S      | —                                          | suivent l'opération d'origine, dans la même PR qu'elle (le rejeu refait ce que fait l'original)   | —                          |
+| 3248             | `eraseReseauApporteurForEmail`      | `apporteur_messages_recus`                          | G      | corps, expéditeur                          | vider, pseudonymiser, dater                                                                       | idem                       |
+| 3262             | `eraseReseauApporteurForEmail`      | `pieces_apporteur_contenus`                         | G      | octets                                     | octets vidés (`Buffer` vide), comme §3.3                                                          | non                        |
+| 3446, 3454       | `eraseQuestionnairePreauditMembre`  | `questionnaires_avant_audit_envois` / `_brouillons` | **C**  | réponses du membre                         | vider les réponses, dater — **prioritaire** (console vivante)                                     | idem                       |
 
 (31 numéros de ligne : 147, 178, 194, 201, 470, 610, 687, 850,
 1040, 1043, 1226, 1227, 1857, 1908, 1921, 2047, 2071, 2489, 2518, 2661, 2670, 2782, 2783, 2789,
@@ -484,12 +511,13 @@ rejeu : faits, preuves d'accord, questionnaires, rencontres, documents de projet
 suivis, projets et personnes **du pilote interne** (`client_tests_internes`).
 Ce sont des données d'**essai**, créées pour tester la chaîne visio ; la purge garde déjà une personne
 d'essai visée par un e-mail écrit à la main. Deux lectures possibles de la règle :
+
 - si les personnes du pilote sont des comptes d'essai internes (pas des personnes extérieures), la
   suppression est un nettoyage de données de test et peut rester, avec un commentaire qui le dit et
   une exception nommée dans le cliquet 39-5 ;
 - si une seule personne réelle (testeur, client invité) peut y figurer, la règle s'applique et la
   purge devient une neutralisation comme les familles ci-dessus.
-**Question à Will** : le pilote ne contient-il que des comptes d'essai internes ?
+  **Question à Will** : le pilote ne contient-il que des comptes d'essai internes ?
 
 ---
 
