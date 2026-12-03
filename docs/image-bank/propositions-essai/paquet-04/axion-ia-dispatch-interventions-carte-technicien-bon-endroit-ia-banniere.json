@@ -1,0 +1,71 @@
+{
+  "slug": "axion-ia-dispatch-interventions-carte-technicien-bon-endroit-ia-banniere",
+  "lot": "paquet-04",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "IMAGE DEFECTUEUSE : recadrée, première et dernière cartes coupées, titre du journal tronqué.",
+    "Plan faux : « Lyon 3e » écrit deux fois ; noms et adresses fictifs.",
+    "Texte d'image : « SLA », « auto-dispatch » (jargon) ; délais chiffrés non repris."
+  ],
+  "fiche": {
+    "title": "Pannes et tournées : voir qui peut aller où",
+    "alt": "Plan de Lyon avec repères colorés et trajets orange, liste de pannes à gauche, fiches de techniciens à droite",
+    "caption": "Un écran d'exemple pour réfléchir, avec votre responsable de tournées, à la façon de répartir les dépannages.",
+    "description": "Une chaudière en panne, une fuite, et votre planning de la matinée vole en éclats ? L'écran montré réunit un plan de Lyon, des repères de couleur et des trajets orange. À gauche figurent des demandes : panne d'ascenseur, fuite d'eau, climatisation hors service, entretien prévu. Chacune porte son niveau d'urgence. À droite, des fiches indiquent les techniciens, leurs savoir-faire et une prochaine affectation proposée. Prenez une entreprise de chauffage et d'énergie. Le responsable jongle au téléphone avec les adresses, les compétences et les retards de chacun. Une mise en place sur mesure peut rassembler ces informations au même endroit. L'IA suggère une répartition, et votre responsable la valide ou la change. Écrivez-nous pour raconter une matinée type. La Journée IA constitue aussi une porte d'entrée.",
+    "aiSummary": "Pour répartir les dépannages, l'IA peut suggérer un technicien et le responsable décide. Axion-IA installe cette aide selon vos outils.",
+    "metaTitle": "Répartir les dépannages avec l'IA",
+    "metaDescription": "Plan, urgences et fiches de techniciens réunis sur un écran. Un exemple pour organiser vos interventions, dans lequel la décision finale reste chez vous.",
+    "ogTitle": "Quel technicien envoyer en premier ?",
+    "ogDescription": "Un plan de ville, des pannes classées et des équipes de terrain : de quoi parler de votre répartition.",
+    "embedTitle": "La carte des interventions",
+    "keywordsPrimary": "planning des dépannages",
+    "keywordsSecondary": [
+      "entreprise de chauffage",
+      "tournées de techniciens",
+      "urgences à répartir"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Mon responsable de tournées garde-t-il la main ?",
+        "reponse": "Oui. La proposition affichée n'est qu'une aide. Il connaît les clients et les imprévus, et peut choisir une autre personne."
+      },
+      {
+        "question": "Quelles informations sont utiles pour commencer ?",
+        "reponse": "La liste de vos techniciens, leurs savoir-faire, vos zones habituelles et quelques exemples de demandes suffisent pour un premier regard."
+      },
+      {
+        "question": "Cet écran est-il un logiciel prêt à acheter ?",
+        "reponse": "Il illustre une idée d'organisation. La solution se définit à partir de vos outils et de vos habitudes."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "matinée de dépannages bousculée par les appels",
+      "secteur": "énergie",
+      "processus": [
+        "planning",
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

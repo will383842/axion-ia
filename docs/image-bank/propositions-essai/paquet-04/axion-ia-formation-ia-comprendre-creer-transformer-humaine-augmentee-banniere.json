@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-formation-ia-comprendre-creer-transformer-humaine-augmentee-banniere",
+  "lot": "paquet-04",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Image : « formateurs experts », « prenez une longueur d'avance » : non repris.",
+    "« Rejoignez Axion-IA » peut se lire comme une offre d'emploi (à revoir)."
+  ],
+  "fiche": {
+    "title": "Comprendre, essayer, inventer : se former à l'IA",
+    "alt": "Carnet à spirale sur l'intelligence humaine augmentée par l'IA, stylo, café et panneau Formation IA",
+    "caption": "Un carnet posé près d'un café : de quoi noter les idées de votre institut avant de les mettre à l'essai.",
+    "description": "Vos esthéticiennes ont des idées de soins à raconter, mais la page reste blanche ? Le visuel associe un panneau sombre « Formation IA » à une table claire. Un carnet à spirale annonce « l'intelligence humaine augmentée par l'IA ». Un second carnet, un stylo, une tasse de café et un brin d'olivier l'entourent. Trois repères invitent à apprendre, expérimenter et innover. Dans un institut de beauté, la formation peut commencer par une carte des soins ou une annonce d'atelier. L'IA suggère des tournures ; la praticienne choisit les mots qui lui ressemblent. Aucune promesse sur les effets d'un soin ne doit passer sans vérification. Le contenu s'adapte aux débutantes comme aux curieuses. Écrivez-nous au sujet de votre institut.",
+    "aiSummary": "Axion-IA propose des formations où un institut de beauté essaie l'IA sur ses propres textes. La praticienne garde sa voix et vérifie chaque affirmation.",
+    "metaTitle": "Formation IA en institut de beauté",
+    "metaDescription": "Un carnet sur l'humain et l'IA, un café, un stylo. Pour un institut de beauté, une formation fait essayer l'IA sur la carte des soins et les annonces.",
+    "ogTitle": "Votre voix, avec un coup de pouce",
+    "ogDescription": "Apprendre puis essayer sur ses propres textes : un visuel calme pour ouvrir le sujet.",
+    "embedTitle": "Le carnet Formation IA",
+    "keywordsPrimary": "formation IA institut de beauté",
+    "keywordsSecondary": [
+      "esthéticiennes",
+      "carte des soins",
+      "annonce d'atelier"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Les textes proposés vont-ils tous se ressembler ?",
+        "reponse": "Si l'on se contente du premier jet, c'est possible. La formation montre comment préciser son style et réécrire ensuite."
+      },
+      {
+        "question": "Faut-il un niveau de départ ?",
+        "reponse": "Non. L'image le précise : débutants comme initiés sont concernés. Signalez-nous simplement où vous en êtes."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "page blanche devant la carte des soins",
+      "secteur": "institut de beauté",
+      "processus": [
+        "communication",
+        "trouver-clients"
+      ],
+      "offre": "formations"
+    }
+  }
+}

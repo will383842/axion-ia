@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-equipe-experts-ia-accompagnement-360-transformation-digitale-carre",
+  "lot": "paquet-04",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Image : « +45 % », « gain de productivité », « plus de profits », « résultats concrets » : non repris (lot des images à promesse).",
+    "Trois offres seulement sont montrées ; « Résultats concrets » est présenté comme une offre."
+  ],
+  "fiche": {
+    "title": "Se former, faire le point, mettre en place : par où ?",
+    "alt": "Deux mains tiennent un globe terrestre, entouré de panneaux Formations, Audit IA, mise en place et Résultats",
+    "caption": "Le globe et ses panneaux résument plusieurs portes d'entrée possibles pour une maison de négoce qui hésite.",
+    "description": "Vos acheteurs veulent se former, votre comptable veut un état des lieux : lequel écouter d'abord ? L'affiche montre deux mains qui portent un globe couleur brique, traversé de fils lumineux. Autour, on reconnaît un ordinateur avec une courbe, un carnet « Audit IA » et une pancarte sur la mise en place. Il y a aussi un bloc « Formations », une tablette de résultats attendus, des pièces et des pièces de puzzle. Un négociant en vins qui vend à l'étranger peut se sentir tiré de tous les côtés. L'audit sert à regarder les commandes, les documents d'expédition et les réponses aux importateurs. On voit alors quel sujet mérite d'être traité, et lequel peut attendre. Écrivez-nous pour poser votre situation. La Journée IA offre un premier pas.",
+    "aiSummary": "Face à plusieurs pistes, un audit Axion-IA aide à choisir par où commencer. Formations et mise en place sur mesure viennent ensuite selon le besoin.",
+    "metaTitle": "Choisir sa première démarche IA",
+    "metaDescription": "Un globe entre deux mains, entouré de plusieurs offres. Pour une entreprise de négoce, un audit aide à décider quel sujet regarder avant les autres.",
+    "ogTitle": "Plusieurs pistes, un premier pas",
+    "ogDescription": "Formations, état des lieux, mise en place : une affiche pour discuter de l'ordre à suivre.",
+    "embedTitle": "Le globe et les offres",
+    "keywordsPrimary": "audit IA négoce",
+    "keywordsSecondary": [
+      "négoce de vins à l'export",
+      "choisir une première étape",
+      "documents d'expédition"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il acheter toutes les prestations montrées ?",
+        "reponse": "Non. Chacune répond à un besoin différent. L'état des lieux sert justement à savoir laquelle a du sens, ou aucune pour l'instant."
+      },
+      {
+        "question": "Nos échanges avec l'étranger peuvent-ils être regardés ?",
+        "reponse": "Oui, on part de vos exemples : demandes d'importateurs, documents joints, suivi des envois. Les points sensibles sont signalés avec vous."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "avis divergents sur la première démarche à lancer",
+      "secteur": "négoce",
+      "processus": [
+        "pilotage-chiffres",
+        "suivi-commercial"
+      ],
+      "offre": "audit"
+    }
+  }
+}

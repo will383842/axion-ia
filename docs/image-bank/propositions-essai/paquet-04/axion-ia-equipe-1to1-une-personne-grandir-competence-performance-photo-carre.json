@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-equipe-1to1-une-personne-grandir-competence-performance-photo-carre",
+  "lot": "paquet-04",
+  "module": "un-a-un",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Image : « atteindre vos objectifs », « gagner en performance » : non repris.",
+    "L'homme ne doit pas être présenté comme un collaborateur d'Axion-IA."
+  ],
+  "fiche": {
+    "title": "Un tête-à-tête pour progresser à votre rythme",
+    "alt": "Femme prenant des notes face à un homme à lunettes qui explique, ordinateur et tasse Axion-IA sur la table",
+    "caption": "Une conversation à deux, comme celle qu'on peut avoir loin du bruit des séchoirs et des rendez-vous.",
+    "description": "Gérer le salon, l'agenda et les nouvelles venues, sans personne avec qui réfléchir à voix haute ? La photo montre deux personnes assises à une table claire. Une femme, stylo en main, écoute un homme à lunettes qui accompagne ses mots des mains. Un ordinateur portable et une tasse marquée Axion-IA.com sont posés devant eux. Le titre parle d'une personne pour vous faire grandir. Une gérante de salon de coiffure connaît cette solitude. Entre deux colorations, il faut confirmer les rendez-vous, répondre aux avis et penser à la vitrine. Le coaching individuel prend un de ces sujets à la fois. Vous testez l'IA sur un cas du salon et gardez seulement ce qui vous sert. Parlez-nous de votre quotidien par le formulaire.",
+    "aiSummary": "Axion-IA propose un coaching individuel à la gérante qui veut essayer l'IA sur ses sujets de salon. On avance un cas à la fois.",
+    "metaTitle": "Coaching IA pour gérante de salon",
+    "metaDescription": "Deux personnes échangent autour d'un carnet et d'un ordinateur. Un aperçu du coaching individuel pour apprivoiser l'IA quand on dirige un salon.",
+    "ogTitle": "Quelqu'un avec qui réfléchir",
+    "ogDescription": "Un échange à deux, un carnet ouvert : l'esprit d'un accompagnement individuel.",
+    "embedTitle": "L'échange en face à face",
+    "keywordsPrimary": "coaching IA salon de coiffure",
+    "keywordsSecondary": [
+      "gérante de salon",
+      "réponses aux avis",
+      "agenda de rendez-vous"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Je n'ai jamais utilisé d'outil d'IA, est-ce gênant ?",
+        "reponse": "Pas du tout. On commence par des gestes simples, sur un exemple tiré de votre salon, sans vocabulaire compliqué."
+      },
+      {
+        "question": "Mes employées peuvent-elles en profiter ensuite ?",
+        "reponse": "Vous pouvez leur transmettre ce qui vous a servi. Pour former plusieurs personnes ensemble, nos formations sont une autre piste."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "gérante isolée entre deux colorations",
+      "secteur": "coiffure et beauté",
+      "processus": [
+        "relation-client",
+        "planning"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

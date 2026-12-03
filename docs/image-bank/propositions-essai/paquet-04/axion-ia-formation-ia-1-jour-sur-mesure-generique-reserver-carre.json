@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-formation-ia-1-jour-sur-mesure-generique-reserver-carre",
+  "lot": "paquet-04",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "IMAGE DEFECTUEUSE : doublon visuel de « formation-ia-1-jour-reserver-session » (à fusionner par redirection) ; « résultats concrets » (promesse)."
+  ],
+  "fiche": {
+    "title": "Des modules prêts ou un contenu pour votre salle ?",
+    "alt": "Visuel orange Formation un jour : encadré sur mesure coché au-dessus de l'encadré générique",
+    "caption": "Ce visuel aide un responsable de salle de sport à comparer un contenu standard et un contenu pensé pour lui.",
+    "description": "Vos coachs écrivent-ils les programmes et les messages aux adhérents chacun à leur façon ? Le visuel reprend le titre d'une formation d'un jour sur fond orange. Un encadré coché propose le « Sur mesure », lié à vos outils et à votre secteur. Un second présente le « Générique » : des modules standards prêts à l'emploi. En bas à gauche, des icônes représentent une horloge, des personnes et une flèche montante. Dans une salle de sport, un contenu standard donne les bases à toute l'équipe. Un contenu adapté travaillerait plutôt vos inscriptions, vos relances et vos annonces de cours. L'IA propose un texte ; le coach vérifie les conseils avant de les partager. Indiquez-nous votre priorité par message.",
+    "aiSummary": "Une salle de sport peut choisir entre des bases communes et une formation tournée vers ses propres textes. Les coachs relisent tout conseil.",
+    "metaTitle": "Formation IA en salle de sport",
+    "metaDescription": "Un encadré coché sur mesure, un autre générique. Comparez les deux pour former les coachs de votre salle à écrire messages et annonces avec l'IA.",
+    "ogTitle": "Quel contenu pour vos coachs ?",
+    "ogDescription": "Standard ou adapté : un visuel pour trancher selon la vie réelle de votre salle.",
+    "embedTitle": "Le choix des deux encadrés",
+    "keywordsPrimary": "formation IA salle de sport",
+    "keywordsSecondary": [
+      "coachs sportifs",
+      "messages aux adhérents",
+      "annonces de cours"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "L'IA peut-elle rédiger un programme d'entraînement fiable ?",
+        "reponse": "Elle peut proposer une trame, mais un coach qualifié doit la juger. La santé d'un adhérent ne se confie pas à un outil."
+      },
+      {
+        "question": "Les modules standards suffisent-ils pour débuter ?",
+        "reponse": "Souvent, quand personne n'a encore essayé. Si vous avez un besoin précis, dites-le et nous l'examinerons avec vous."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "coachs qui rédigent sans règle commune",
+      "secteur": "sport et loisirs",
+      "processus": [
+        "communication",
+        "relation-client"
+      ],
+      "offre": "formations"
+    }
+  }
+}

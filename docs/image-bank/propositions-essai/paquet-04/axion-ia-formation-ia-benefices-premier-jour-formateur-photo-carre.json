@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-formation-ia-benefices-premier-jour-formateur-photo-carre",
+  "lot": "paquet-04",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "IMAGE DEFECTUEUSE : faute « dè vos résultats » au tableau ; « libérez plusieurs heures dès aujourd'hui », « impact mesurable dès le premier jour » (promesses).",
+    "Symbole euro et « Automatisez » visibles : non repris."
+  ],
+  "fiche": {
+    "title": "Ce qu'on travaille pendant la formation",
+    "alt": "Formateur devant un tableau face à trois personnes, avec une colonne de cartes sur les bénéfices annoncés",
+    "caption": "Le tableau relie objectifs, actions et résultats : un fil utile pour préparer une séance avec vos opticiens.",
+    "description": "Vos opticiens passent-ils du temps à réécrire les mêmes explications sur les mutuelles ? La photo montre un homme debout près d'un tableau à feuilles, devant trois personnes assises. Il pointe une ligne qui va des objectifs aux actions avec l'IA, puis aux résultats. Une colonne de cartes à droite liste les bénéfices annoncés : temps, clarté, productivité, coûts. En magasin d'optique, une formation peut partir de questions bien réelles. Comment expliquer un reste à charge sans jargon ? Comment rappeler une commande de verres arrivée ? L'IA aide à écrire une première version, que l'opticien corrige. Les données de santé restent à l'écart des outils non prévus pour elles. Écrivez-nous pour préparer le contenu ensemble.",
+    "aiSummary": "Une formation Axion-IA peut aider des opticiens à écrire des explications claires avec l'IA. La correction et la prudence sur les données restent humaines.",
+    "metaTitle": "Formation IA en magasin d'optique",
+    "metaDescription": "Un animateur au tableau et des cartes de bénéfices. En optique, la formation IA part des explications aux porteurs de lunettes et des rappels écrits.",
+    "ogTitle": "Expliquer plus clairement au comptoir",
+    "ogDescription": "Une séance en petit groupe pour travailler des textes que vous réécrivez sans cesse.",
+    "embedTitle": "La séance au tableau",
+    "keywordsPrimary": "formation IA magasin d'optique",
+    "keywordsSecondary": [
+      "opticiens",
+      "explications sur les mutuelles",
+      "rappels de commandes"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on saisir une ordonnance dans un outil d'IA ?",
+        "reponse": "Pas sans cadre précis. Pendant la formation, on utilise des exemples inventés et on explique quelles informations ne pas partager."
+      },
+      {
+        "question": "L'animateur de la photo anime-t-il nos séances ?",
+        "reponse": "Non, ce n'est pas une personne de l'entreprise. Le nom des intervenants se précise avec vous au moment de préparer la séance."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "explications sur les mutuelles réécrites au comptoir",
+      "secteur": "optique",
+      "processus": [
+        "relation-client",
+        "qualite"
+      ],
+      "offre": "formations"
+    }
+  }
+}

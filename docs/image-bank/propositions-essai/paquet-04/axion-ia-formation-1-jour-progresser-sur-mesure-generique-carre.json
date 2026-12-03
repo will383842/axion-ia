@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-formation-1-jour-progresser-sur-mesure-generique-carre",
+  "lot": "paquet-04",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Image : « programme éprouvé » et « passer à l'action » : non repris."
+  ],
+  "fiche": {
+    "title": "Formation d'un jour : à votre métier ou générale ?",
+    "alt": "Affiche orange Formation un jour, avec deux choix côte à côte : sur mesure ou générique",
+    "caption": "Deux voies présentées face à face, pour décider ce qui convient à la brigade et au bureau d'un traiteur.",
+    "description": "Votre équipe de traiteur a-t-elle besoin d'exemples de cuisine, ou d'abord des bases ? L'affiche orange annonce une formation d'une journée. Elle oppose deux options reliées par le mot « ou ». « Sur mesure », avec une cible, s'adapte aux enjeux, aux objectifs et au secteur. « Générique », avec un document, propose un programme sur les fondamentaux de l'IA. La question est concrète quand les menus, les allergènes et les demandes de réception s'empilent. Si vos salariés découvrent le sujet, des bases communes peuvent suffire. S'ils ont déjà des cas précis, mieux vaut travailler sur vos propres fiches. Dans les deux cas, on s'exerce et on garde un œil critique sur les réponses. Dites-nous où en est votre équipe.",
+    "aiSummary": "Axion-IA propose des formations, adaptées à votre métier ou centrées sur les bases. Le choix dépend du niveau et des cas de votre équipe.",
+    "metaTitle": "Formation IA traiteur : quel format ?",
+    "metaDescription": "Une affiche oppose un programme sur mesure et un programme sur les bases. Aidez votre équipe de traiteur à choisir la formation IA qui lui parle.",
+    "ogTitle": "Les bases ou vos propres cas ?",
+    "ogDescription": "Deux options côte à côte pour choisir la formation de votre équipe de réception.",
+    "embedTitle": "Sur mesure ou générique",
+    "keywordsPrimary": "formation IA traiteur",
+    "keywordsSecondary": [
+      "restauration événementielle",
+      "programme sur les bases",
+      "exercices sur vos fiches"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Peut-on mélanger les deux options ?",
+        "reponse": "C'est à discuter selon le groupe. Dites-nous ce que chacun sait déjà et nous verrons quel contenu a du sens."
+      },
+      {
+        "question": "Les exercices peuvent-ils porter sur nos menus ?",
+        "reponse": "C'est l'idée d'une formation adaptée. Apportez des documents sans données personnelles, par exemple d'anciennes propositions de réception."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "équipe partagée entre bases communes et cas de cuisine",
+      "secteur": "traiteur",
+      "processus": [
+        "communication",
+        "qualite"
+      ],
+      "offre": "formations"
+    }
+  }
+}

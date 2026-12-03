@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-envoi-message-numerique-automatique-campagne-email-affiche",
+  "lot": "paquet-04",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Le slug dit « campagne email automatique » : l'image montre seulement un geste et des enveloppes."
+  ],
+  "fiche": {
+    "title": "Convocations aux adhérents : un envoi bien préparé",
+    "alt": "Doigt appuyant sur une touche de clavier qui s'illumine, nuée de petites enveloppes blanches qui s'envolent",
+    "caption": "Un geste simple en gros plan, à rapprocher des courriers que votre bureau associatif envoie à ses membres.",
+    "description": "L'assemblée approche et vos convocations ne sont toujours pas parties ? On voit de très près un doigt qui presse une touche noire. Une lueur orange naît sous l'ongle. De petites enveloppes en papier s'envolent vers le fond clair, mêlées d'éclats orange. Dans une association, la même personne tient souvent la liste des membres, rédige les nouvelles et répond aux retardataires. Un message oublié, et la salle reste à moitié vide. Avec une mise en place sur mesure, l'IA peut préparer un brouillon à partir de vos informations. Elle peut aussi aider à adapter le ton selon les destinataires. Rien ne part sans la relecture d'une personne de l'équipe. Contactez-nous avec un exemple de convocation. La Journée IA permet aussi de commencer.",
+    "aiSummary": "L'IA peut aider une association à préparer ses messages aux adhérents. Axion-IA l'installe sur mesure, et une personne valide chaque envoi.",
+    "metaTitle": "Messages aux adhérents avec l'IA",
+    "metaDescription": "Un doigt, une touche, des enveloppes qui s'envolent. Préparez les convocations de votre association avec l'IA, et relisez-les avant tout envoi.",
+    "ogTitle": "Vos adhérents ont-ils reçu le message ?",
+    "ogDescription": "Des enveloppes prennent leur envol depuis un clavier : parlons de vos courriers associatifs.",
+    "embedTitle": "Les enveloppes qui s'envolent",
+    "keywordsPrimary": "messages aux adhérents",
+    "keywordsSecondary": [
+      "convocation d'assemblée",
+      "courriels d'association",
+      "relecture avant envoi"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "L'outil choisit-il seul qui reçoit le message ?",
+        "reponse": "Non, les listes restent sous votre contrôle. Vous vérifiez les destinataires avant tout envoi, en particulier pour les informations sensibles."
+      },
+      {
+        "question": "Une petite association peut-elle s'y mettre ?",
+        "reponse": "Cela dépend de vos besoins et de vos outils actuels. Un premier échange sert à voir si une aide vaut la peine chez vous."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "convocations à rédiger avant l'assemblée",
+      "secteur": "associations",
+      "processus": [
+        "communication",
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

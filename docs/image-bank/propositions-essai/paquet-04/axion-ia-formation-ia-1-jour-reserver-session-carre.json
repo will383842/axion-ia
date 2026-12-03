@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-formation-ia-1-jour-reserver-session-carre",
+  "lot": "paquet-04",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "IMAGE DEFECTUEUSE : quasi-doublon de la fiche « sur-mesure-generique-reserver » (même visuel) ; « résultats concrets », « montée en compétence rapide » (promesses).",
+    "Bouton « Réservez votre session » : aucun agenda en ligne prévu."
+  ],
+  "fiche": {
+    "title": "Choisir sa session d'IA entre deux formules",
+    "alt": "Affiche orange avec formation d'un jour, cartes sur mesure cochée et générique, bouton pour réserver",
+    "caption": "La carte cochée met en avant le sur mesure ; reste à savoir ce qui convient à votre boutique de fleurs.",
+    "description": "Entre les bouquets et la caisse, quand votre vendeuse apprendrait-elle à utiliser l'IA ? L'affiche orange titre sur une formation d'un jour. À droite, deux cartes : « Sur mesure », cochée, adaptée aux outils et au secteur, et « Générique », faite de modules standards. Des pictogrammes évoquent le temps, l'équipe et les effets attendus. Un bouton blanc invite à réserver une session. Chez un fleuriste, les besoins se nomment facilement : cartes de vœux, présentation des compositions, réponses aux demandes de mariage. Une formation fait essayer ces écrits, puis apprend à corriger le ton. Vous choisissez la formule après un échange sur votre boutique. Envoyez-nous quelques exemples de demandes reçues.",
+    "aiSummary": "Pour un fleuriste, une formation Axion-IA peut porter sur les écrits du quotidien. La formule se choisit après un échange sur la boutique.",
+    "metaTitle": "Formation IA pour fleuriste",
+    "metaDescription": "Deux cartes à choisir, dont le sur mesure coché. Découvrez comment une formation IA peut aider une boutique de fleurs à écrire ses réponses et textes.",
+    "ogTitle": "Sur mesure ou modules standards ?",
+    "ogDescription": "Une affiche à deux formules pour réfléchir à ce qui servirait en boutique.",
+    "embedTitle": "Les deux cartes de formation",
+    "keywordsPrimary": "formation IA fleuriste",
+    "keywordsSecondary": [
+      "commerce de fleurs",
+      "demandes de mariage",
+      "textes de compositions"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Une seule vendeuse peut-elle suivre la formation ?",
+        "reponse": "Parlez-nous de votre effectif. Pour une personne seule, le coaching individuel peut aussi être une piste à comparer."
+      },
+      {
+        "question": "Puis-je retenir une date depuis cette page ?",
+        "reponse": "Écrivez-nous par le formulaire de contact. Nous convenons ensuite ensemble du format et du moment."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "apprentissage à caser entre bouquets et caisse",
+      "secteur": "commerce de fleurs",
+      "processus": [
+        "communication",
+        "relation-client"
+      ],
+      "offre": "formations"
+    }
+  }
+}

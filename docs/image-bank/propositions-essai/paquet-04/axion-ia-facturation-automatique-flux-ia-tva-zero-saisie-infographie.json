@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-facturation-automatique-flux-ia-tva-zero-saisie-infographie",
+  "lot": "paquet-04",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "IMAGE DEFECTUEUSE : « Sans toucher à rien » contredit la validation du dirigeant ; branches « YES / NO » en anglais.",
+    "Règle de TVA trop simplifiée dans le schéma (à vérifier) ; délais J+ chiffrés non repris."
+  ],
+  "fiche": {
+    "title": "De la mission finie à la facture, étape par étape",
+    "alt": "Schéma vertical orange : mission terminée, brouillon de facture, contrôle de TVA, validation, suivi du paiement",
+    "caption": "Le parcours d'une facture en cases reliées, à comparer avec le chemin réel dans votre bureau d'études.",
+    "description": "Une étude rendue il y a longtemps, et personne n'a encore envoyé la facture ? Le schéma déroule le trajet de haut en bas. Une mission terminée est repérée, puis l'IA prépare un brouillon. La TVA entre pays européens est vérifiée, avec deux branches selon le cas. Le dirigeant valide ou demande une correction. Viennent l'envoi, le classement, l'écriture en comptabilité, puis le suivi du paiement et les relances. Un bureau d'ingénierie, pris par le projet suivant, laisse facilement ce travail de côté. Une mise en place sur mesure peut préparer chaque étape à partir de vos outils. Les règles de TVA sont à confirmer avec votre comptable, et la validation reste humaine. Décrivez-nous votre circuit actuel, ou commencez par la Journée IA.",
+    "aiSummary": "Axion-IA peut préparer sur mesure le circuit qui va d'une mission terminée à sa facture. Une personne valide, et le comptable confirme les règles.",
+    "metaTitle": "Facturer après une mission livrée",
+    "metaDescription": "Un schéma montre la route d'une facture, de la mission terminée aux relances. Utile à un bureau d'ingénierie qui veut revoir son circuit avec l'IA.",
+    "ogTitle": "Où s'arrête votre facture ?",
+    "ogDescription": "Des cases reliées par des flèches pour repérer l'étape qui bloque chez vous.",
+    "embedTitle": "Le trajet d'une facture",
+    "keywordsPrimary": "suivi de facturation bureau d'études",
+    "keywordsSecondary": [
+      "ingénierie",
+      "relances de paiement",
+      "validation du dirigeant"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "La facture part-elle sans que personne la voie ?",
+        "reponse": "Le schéma prévoit une validation du dirigeant avant l'envoi. Nous recommandons de conserver ce contrôle."
+      },
+      {
+        "question": "Ces cas de TVA valent-ils pour toutes les ventes ?",
+        "reponse": "Non, le dessin simplifie beaucoup. Votre expert-comptable doit confirmer la règle qui s'applique à chaque situation."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "mission rendue mais jamais facturée",
+      "secteur": "bureau d'études",
+      "processus": [
+        "paperasse-facturation",
+        "impayes"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-equilibre-moins-effort-plus-resultats-optimisation-ia-carre",
+  "lot": "paquet-04",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "Image : « Plus de résultats » gravé, cité comme texte visible mais non repris comme promesse (à valider ou image à revoir)."
+  ],
+  "fiche": {
+    "title": "Papiers en vrac d'un côté, dossier clair de l'autre",
+    "alt": "Balance en marbre : amas de feuilles manuscrites sur un plateau, document orange unique sur l'autre",
+    "caption": "La balance invite à peser ce que vos équipes écrivent, recopient et classent pour un seul acte.",
+    "description": "Combien de notes volantes faut-il relire dans votre étude avant d'obtenir un projet propre ? La photo met en scène une balance en marbre. Un plateau porte une montagne de feuillets griffonnés, l'autre un seul document orange, bien net. Sur le socle est gravée la phrase « Moins d'effort. Plus de résultats. » Dans une étude notariale, un dossier de vente mêle courriels, pièces d'identité et remarques prises à la hâte. Les collaborateurs perdent le fil quand tout reste éparpillé. Axion-IA peut mettre en place sur mesure une aide qui classe ces éléments. L'IA prépare un résumé, que le juriste contrôle avant tout usage. La confidentialité se règle avec vous dès le départ. Écrivez-nous au sujet d'un type de dossier, ou pensez à la Journée IA.",
+    "aiSummary": "Pour une étude aux dossiers éparpillés, Axion-IA propose une mise en place sur mesure. L'IA classe et résume, puis un juriste vérifie.",
+    "metaTitle": "Dossiers d'étude : remettre au clair",
+    "metaDescription": "Une balance de marbre oppose un tas de notes à un seul document. Un point de départ pour parler du classement des dossiers dans votre étude juridique.",
+    "ogTitle": "Que pèse la paperasse d'un dossier ?",
+    "ogDescription": "Un amas de feuillets face à une page orange : une image pour discuter de vos classements.",
+    "embedTitle": "La balance aux documents",
+    "keywordsPrimary": "classement de dossiers juridiques",
+    "keywordsSecondary": [
+      "étude notariale",
+      "paperasse d'un dossier",
+      "résumé relu par un juriste"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Les pièces confidentielles posent-elles un problème ?",
+        "reponse": "C'est un point à traiter avant tout. On définit avec vous quelles données peuvent être utilisées, avec quel outil et par qui."
+      },
+      {
+        "question": "Le résumé préparé fait-il foi ?",
+        "reponse": "Non. Seules vos pièces et la vérification d'un professionnel comptent. Le résumé aide à s'y retrouver, rien de plus."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "dossier de vente nourri de notes volantes",
+      "secteur": "droit",
+      "processus": [
+        "paperasse-facturation",
+        "qualite"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

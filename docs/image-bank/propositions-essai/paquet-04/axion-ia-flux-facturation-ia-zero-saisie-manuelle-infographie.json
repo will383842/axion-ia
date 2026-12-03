@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-flux-facturation-ia-zero-saisie-manuelle-infographie",
+  "lot": "paquet-04",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "avertissements": [
+    "IMAGE DEFECTUEUSE : losanges marqués « ? » sans question ; « Zéro saisie manuelle » et « facture encaissée » (promesses).",
+    "Quasi même schéma que la fiche TVA précédente (quasi-doublon)."
+  ],
+  "fiche": {
+    "title": "Factures de chantiers de nettoyage : qui relance ?",
+    "alt": "Organigramme orange en cases et losanges, de la mission terminée aux relances de factures impayées",
+    "caption": "Un organigramme à poser devant la personne chargée des factures pour repérer les endroits qui coincent.",
+    "description": "Vos agents ont fini le nettoyage, mais qui pense à facturer, puis à réclamer ? L'infographie enchaîne des cases : mission repérée, brouillon préparé par l'IA, contrôle de TVA. Des losanges marqués d'un point d'interrogation séparent les chemins. On suit ensuite la validation par le dirigeant, l'envoi, le classement et le suivi du paiement. Le bas du schéma distingue la facture réglée de celles qu'il faut relancer. Dans une société de propreté, les prestations sont nombreuses et souvent répétées d'un site à l'autre. Un oubli passe facilement inaperçu. Axion-IA peut construire sur mesure une aide qui signale les factures à préparer ou à relancer. Votre équipe vérifie les montants avant tout envoi. Écrivez-nous, ou découvrez la Journée IA.",
+    "aiSummary": "Pour une société de propreté, une aide sur mesure peut signaler les factures à émettre ou à relancer. L'équipe contrôle avant d'envoyer.",
+    "metaTitle": "Relances d'impayés en propreté",
+    "metaDescription": "Cases, losanges et flèches décrivent la vie d'une facture jusqu'aux relances. Voyez comment une société de propreté peut suivre ses retards avec l'IA.",
+    "ogTitle": "La facture oubliée, on en parle ?",
+    "ogDescription": "Un chemin dessiné jusqu'aux relances, pour passer en revue vos propres étapes.",
+    "embedTitle": "L'organigramme des relances",
+    "keywordsPrimary": "relance de factures impayées",
+    "keywordsSecondary": [
+      "société de propreté",
+      "facturation de prestations",
+      "suivi des paiements"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Que signifient les points d'interrogation dans les losanges ?",
+        "reponse": "Le dessin ne l'écrit pas. Les branches voisines laissent comprendre des choix : cas de TVA, validation, état du paiement."
+      },
+      {
+        "question": "Peut-on choisir soi-même le ton d'une relance ?",
+        "reponse": "Oui, les messages se préparent selon vos formules. Vous pouvez les adoucir pour un client fidèle avant de les envoyer."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "prestations répétées dont la facture échappe",
+      "secteur": "propreté",
+      "processus": [
+        "impayes",
+        "paperasse-facturation"
+      ],
+      "offre": "implementation"
+    }
+  }
+}
