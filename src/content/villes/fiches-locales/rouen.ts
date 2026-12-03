@@ -186,10 +186,10 @@ export const FICHE_ROUEN: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Les relevés de l’Urssaf pour Rouen donnent 4 757 employeurs du privé et 53 105 salariés à la fin de 2025. Le commerce occupe la première place avec 972 établissements, devant le pôle scientifique et technique (902), l’hébergement-restauration (708) et les autres services (592). L’emploi raconte une autre histoire : les structures privées de santé, d’enseignement et d’administration, au nombre de 560 seulement, rassemblent 12 340 salariés, contre 7 070 pour le commerce. L’information et la communication réunit 120 établissements ; l’agroalimentaire, 84.",
+      "Les relevés de l’Urssaf pour Rouen donnent 4 757 employeurs du privé et 53 105 salariés à la fin de 2025. Le commerce occupe la première place avec 972 établissements, devant le pôle scientifique et technique (902), l’hébergement-restauration (708) et les autres services (592). L’emploi raconte une autre histoire : les structures privées de santé, d’enseignement et d’administration, au nombre de 560 seulement, rassemblent 12 340 salariés, contre 7 070 pour le commerce. L’information et la communication réunit 120 établissements ; l’agroalimentaire, 84. Dans le centre, le Gros-Horloge, beffroi gothique, côtoie la cathédrale Notre-Dame et la place du Vieux-Marché, où Jeanne d’Arc fut brûlée ; l’Armada rassemble de grands voiliers sur les quais de Seine.",
     ecosysteme:
-      "Quatre établissements d’enseignement supérieur servent de repères : l’Université de Rouen Normandie, dont le site institutionnel détaille formation et recherche, l’INSA Rouen Normandie, école publique d’ingénieurs, NEOMA Business School, qui compte Rouen parmi ses sites, et l’ESIGELEC, école d’ingénieurs généralistes installée à Rouen et à Poitiers. Nous les lisons sur leurs sites officiels, sans partenariat et sans recommandation.",
-    zone: "La Métropole Rouen Normandie regroupe 503 000 habitants dans 71 communes, d’Amfreville-la-Mi-Voie à Sotteville-lès-Rouen, avec Boos, Épinay-sur-Duclair, Houppeville, Le Mesnil-Esnard, Montmain, Roncherolles-sur-le-Vivier et Saint-Léger-du-Bourg-Denis. L’équipe vient chez vous, sans local normand, en cœur de ville comme dans une commune plus rurale. Le même programme s’applique à toutes, ajusté à vos dossiers lors de la préparation.",
+      "Quatre établissements d’enseignement supérieur servent de repères : l’Université de Rouen Normandie, dont le site institutionnel détaille formation et recherche, l’INSA Rouen Normandie, école publique d’ingénieurs, NEOMA Business School, qui compte Rouen parmi ses sites, et l’ESIGELEC, école d’ingénieurs généralistes installée à Rouen et à Poitiers. Côté économie, la Métropole, Le Havre et Caen portent le label French Tech Normandie, et la Métropole a adopté un cap numérique voulu sobre et inclusif. Nous lisons tout cela sur des sites officiels, sans partenariat et sans recommandation.",
+    zone: "La Métropole Rouen Normandie regroupe 503 000 habitants dans 71 communes, d’Amfreville-la-Mi-Voie à Sotteville-lès-Rouen, avec Boos, Épinay-sur-Duclair, Houppeville, Le Mesnil-Esnard, Montmain, Roncherolles-sur-le-Vivier et Saint-Léger-du-Bourg-Denis. Côté activité, la Plaine de la Ronce, à Bois-Guillaume, est un parc d’activités tertiaire où un nouveau programme de bureaux est annoncé, et Oissel aménage le parc de la Sablonnière en cellules d’activités modulables. La Journée IA se tient dans vos locaux, sans local normand, en cœur de ville comme dans une commune plus rurale ; le même programme s’applique partout, ajusté à vos dossiers lors de la préparation.",
   },
   faqLocale: [
     {
@@ -198,7 +198,7 @@ export const FICHE_ROUEN: FicheLocale = {
     },
     {
       q: "Intervenez-vous à Boos ou à Sotteville-lès-Rouen ?",
-      a: "Oui, chacune des 71 communes de la Métropole Rouen Normandie est couverte, d’Amfreville-la-Mi-Voie à Sotteville-lès-Rouen. Nous n’avons aucun local normand : nous nous rendons chez vous. Un échange gratuit de 45 minutes décide de la date et de l’adresse, sans engagement ni réservation obligatoire ensuite.",
+      a: "Oui, chacune des 71 communes de la Métropole Rouen Normandie est couverte, d’Amfreville-la-Mi-Voie à Sotteville-lès-Rouen. Nous n’avons aucun local normand : la journée se tient chez vous. Un échange gratuit de 45 minutes décide de la date et de l’adresse, sans engagement ni réservation obligatoire ensuite.",
     },
     {
       q: "Quelles écoles rouennaises sont citées ?",

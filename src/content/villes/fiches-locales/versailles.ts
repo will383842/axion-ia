@@ -144,23 +144,23 @@ export const FICHE_VERSAILLES: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Versailles compte, selon l’Urssaf à fin 2025, 3 139 employeurs privés et 31 949 salariés. Les services scientifiques, techniques et administratifs sont premiers : 949 établissements et 8 054 salariés. Le commerce suit avec 494 établissements, devant les autres services (343) et l’hébergement-restauration (326). Côté emploi, l’enseignement, la santé et l’action sociale privés atteignent 9 014 salariés dans 300 établissements, et l’information-communication compte 150 établissements et 1 111 salariés.",
+      "Versailles compte, selon l’Urssaf à fin 2025, 3 139 employeurs privés et 31 949 salariés. Les services scientifiques, techniques et administratifs sont premiers : 949 établissements et 8 054 salariés. Le commerce suit avec 494 établissements, devant les autres services (343) et l’hébergement-restauration (326). Côté emploi, l’enseignement, la santé et l’action sociale privés atteignent 9 014 salariés dans 300 établissements. Les transports regroupent 57 établissements et 1 552 salariés, des structures nettement plus grandes que la moyenne. Pour les commerces de bouche, le marché Notre-Dame occupe des halles couvertes dont l’origine remonte au XVIIᵉ siècle.",
     ecosysteme:
-      "Selon des documents publics de l’agglomération et de la Région, le secteur de Satory Ouest, à Versailles, est concerné par un contrat régional de quartiers innovants et écologiques signé par Versailles Grand Parc et l’EPA Paris-Saclay. Ce repère reste local ; les trois suivants sont régionaux : les pôles de compétitivité Systematic Paris-Region (Deep Tech) et Cap Digital (numérique), ainsi que la CCI Paris Île-de-France. Aucun lien contractuel ne nous unit à ces structures franciliennes, qui ne sont pas des relais locaux : lire leurs sites aide seulement à situer l’écosystème d’innovation autour de Satory.",
-    zone: "Versailles est l’une des 18 communes de Versailles Grand Parc (270 584 habitants), avec Le Chesnay-Rocquencourt, Viroflay, Vélizy-Villacoublay, Saint-Cyr-l’École et Buc. Rien n’y est installé de notre côté : la journée se déroule chez vous, 2 à 4 h d’audit puis 4 h de formation pour 15 participants au plus, après un entretien gratuit de 45 minutes qui arrête date et lieu.",
+      "Autour de Versailles, l’économie s’organise en plusieurs pôles. Le secteur de Satory Ouest fait l’objet d’un contrat régional de quartiers innovants et écologiques signé par Versailles Grand Parc et l’EPA Paris-Saclay. À Vélizy-Villacoublay, Inovel Parc compte parmi les grandes zones d’activités de l’ouest parisien, selon le guide des zones d’activités de l’agglomération. Bois-d’Arcy et Saint-Cyr-l’École se rattachent, dans la brochure de développement économique de 2025, à un pôle tourné vers le commerce, la santé et la logistique. À Jouy-en-Josas, HEC Paris tient son campus, et le musée de la Toile de Jouy retrace la manufacture d’Oberkampf. Systematic Paris-Region, Cap Digital et la CCI Paris Île-de-France complètent le paysage régional.",
+    zone: "Le bassin versaillais dépasse les limites de la ville : Versailles Grand Parc réunit 18 communes et 270 584 habitants, de Buc et Jouy-en-Josas à Viroflay, Le Chesnay-Rocquencourt, Saint-Cyr-l’École et Vélizy-Villacoublay, jusqu’à Bièvres, en Essonne. La Journée IA se tient dans vos locaux : 2 à 4 h d’audit, puis 4 h de formation pour 15 participants au plus. Un entretien gratuit d’environ 45 minutes, préalable à toute réservation, en fixe la date et l’adresse.",
   },
   faqLocale: [
     {
       q: "Les services aux entreprises pèsent-ils si lourd à Versailles ?",
-      a: "Oui, nettement : 949 établissements et 8 054 salariés au 31 décembre 2025, soit près du double des 494 commerces. Pour la journée, ce poids ne change rien à la méthode : agence de conseil, bureau d’études ou boutique du marché Notre-Dame, tous partent de ce qui se répète dans la semaine, relevé pendant l’audit puis travaillé l’après-midi.",
+      a: "Oui, nettement : 949 établissements et 8 054 salariés au 31 décembre 2025, soit près du double des 494 établissements du commerce. Agence de conseil, bureau d’études ou commerçant des halles Notre-Dame, chacun part de ce qui se répète dans la semaine : l’audit du matin le relève, puis la formation de l’après-midi le travaille sur vos propres documents.",
     },
     {
       q: "Une entreprise de Vélizy-Villacoublay ou de Buc peut-elle réserver ?",
-      a: "Oui : la demande vaut pour les 18 communes de l’agglomération, de Buc à Vélizy-Villacoublay. Aucun bureau versaillais de notre côté ; nous intervenons dans vos locaux, avec une formation de 15 personnes au plus. Le Diagnostic IA gratuit permet de convenir du jour et de l’adresse, avant toute réservation.",
+      a: "Oui : la demande vaut pour les 18 communes de l’agglomération, de Buc à Vélizy-Villacoublay, où s’étend Inovel Parc, l’une des grandes zones d’activités de l’ouest parisien. Le groupe formé compte 15 personnes au plus. Le jour et l’adresse sont arrêtés pendant l’entretien gratuit d’environ 45 minutes, avant toute réservation.",
     },
     {
       q: "Que montrent les chiffres de la santé et de l’enseignement privés ?",
-      a: "Avec 300 établissements et 9 014 salariés (31 décembre 2025), l’enseignement, la santé et l’action sociale privés arrivent en tête par l’emploi. Reste à savoir ce qui, chez vous, prend du temps : le matin, nous le relevons ; l’après-midi, des usages réalistes se testent sur vos pièces, sans scénario fixé d’avance.",
+      a: "Avec 300 établissements et 9 014 salariés (31 décembre 2025), l’enseignement, la santé et l’action sociale privés arrivent en tête par l’emploi. Reste à savoir ce qui, chez vous, prend du temps : école, clinique ou association, l’audit du matin le relève, puis des usages réalistes se testent l’après-midi sur vos pièces, sans scénario fixé d’avance.",
     },
   ],
   identite: {

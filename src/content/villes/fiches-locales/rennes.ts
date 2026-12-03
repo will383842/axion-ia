@@ -145,10 +145,10 @@ export const FICHE_RENNES: FicheLocale = {
   ],
   prose: {
     tissu:
-      "À Rennes, l’Urssaf compte 7 352 établissements employeurs privés et 84 956 salariés au 31 décembre 2025. Les activités scientifiques, techniques et administratives dominent avec 1 786 établissements et 15 726 salariés ; le commerce emploie 9 883 personnes dans 1 255 établissements. Les autres services en totalisent 1 074, l’hébergement-restauration 823 pour 6 218 salariés. L’information et la communication, 408 établissements, emploient 8 737 salariés, davantage que l’hébergement-restauration. L’agroalimentaire, 97 établissements, réunit 1 489 salariés.",
+      "À Rennes, l’Urssaf compte 7 352 établissements employeurs privés et 84 956 salariés au 31 décembre 2025. Les activités scientifiques, techniques et administratives dominent avec 1 786 établissements et 15 726 salariés ; le commerce emploie 9 883 personnes dans 1 255 établissements. Les autres services en totalisent 1 074, l’hébergement-restauration 823 pour 6 218 salariés. L’information et la communication, 408 établissements, emploient 8 737 salariés, davantage que l’hébergement-restauration. L’agroalimentaire, 97 établissements, réunit 1 489 salariés. Le samedi matin, le marché des Lices anime la place du même nom ; le Parlement de Bretagne, restauré après son incendie, et les Champs Libres, qui rassemblent bibliothèque, Musée de Bretagne et Espace des sciences, complètent le centre, tandis que les Trans Musicales marquent le début de décembre.",
     ecosysteme:
       "Deux institutions rennaises et un pôle de compétitivité. Valorial, qui met en avant l’innovation durable en agriculture et en agroalimentaire. L’INSA Rennes, école publique d’ingénieurs située en Bretagne, dont le site évoque huit spécialités d’ingénieur et sept laboratoires de recherche. L’aéroport de Rennes, celui de la métropole. Aucun partenariat, aucune entreprise citée : chaque adresse a été relue avant publication et reportée en bas de page avec sa date, afin que vous jugiez sur pièces.",
-    zone: "Rennes Métropole compte 43 communes et 473 973 habitants : Cesson-Sévigné, Saint-Grégoire, Bruz, Chantepie, Pacé, Betton, Mordelles, Thorigné-Fouillard et Le Rheu figurent parmi elles. Pas de bureau rennais ; la journée se déroule dans vos locaux, au jour et à l’adresse arrêtés pendant le Diagnostic IA, une conversation gratuite de 45 minutes. L’audit occupe de 2 à 4 h, la formation 4 h, pour 15 personnes au plus.",
+    zone: "Rennes Métropole compte 43 communes et 473 973 habitants : Cesson-Sévigné, Saint-Grégoire, Bruz, Chantepie, Pacé, Betton, Mordelles, Thorigné-Fouillard et Le Rheu figurent parmi elles. Côté zones d’activités, La Janais, entre Chartres-de-Bretagne, Saint-Jacques-de-la-Lande et Noyal-Châtillon-sur-Seiche, doit s’agrandir pour le Pôle d’excellence industrielle ; à Cesson-Sévigné, la Cyberplace réunit le Pôle d’excellence cyber et un incubateur. Pas de bureau rennais ; la journée se déroule dans vos locaux, au jour et à l’adresse arrêtés pendant le Diagnostic IA, une conversation gratuite de 45 minutes. L’audit occupe de 2 à 4 h, la formation 4 h, pour 15 personnes au plus.",
   },
   faqLocale: [
     {
@@ -157,7 +157,7 @@ export const FICHE_RENNES: FicheLocale = {
     },
     {
       q: "Le déroulé change-t-il à Cesson-Sévigné ou à Saint-Grégoire ?",
-      a: "Non. Dans chacune des 43 communes de Rennes Métropole, de Bruz à Pacé, la journée suit le même programme : audit le matin, formation de 4 h l’après-midi, jusqu’à 15 personnes. Aucun bureau rennais ; l’équipe vient chez vous. Le Diagnostic IA gratuit fixe la date et l’adresse en 45 minutes.",
+      a: "Non. Dans chacune des 43 communes de Rennes Métropole, de Bruz à Pacé, la journée suit le même programme : audit le matin, formation de 4 h l’après-midi, jusqu’à 15 personnes. Aucun bureau rennais ; la journée se tient chez vous. Le Diagnostic IA gratuit fixe la date et l’adresse en 45 minutes.",
     },
     {
       q: "Quels organismes rennais sont cités, et sont-ils vos partenaires ?",

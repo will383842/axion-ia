@@ -56,3 +56,18 @@ et FAQ de localisation réécrites ; il reste à varier leurs phrases de chiffre
 `identite`) sont déjà rédigés pour les vingt villes, dont les onze en attente.
 
 `src/generated/indexable-villes.ts` régénéré (49 villes indexées : 68 pages locales = hub + 18 régions + 49).
+
+## Suite (2026-12-03, `villes/integration-20-suite`)
+
+Prose et FAQ de 28 fiches enrichies (repères locaux, zones d'activité, projets de l'agglomération, tirés des
+documents `identite`, `enrichissement` et de recherches datées), textes « méta » retirés (relecture 2799) : toutes
+les fiches enregistrées dépassent 270 mots propres. **Neuf villes de plus sont indexées** : Cannes, Créteil,
+Montélimar, Nanterre, Poitiers, Roubaix, Saint-Chamond, Versailles, Vitry-sur-Seine (58 villes, 77 pages locales).
+Leurs fiches galerie portent le lien `/fr/implantations/<région>/<ville>`.
+
+Restent en attente (`en-attente.ts`), pages en `noindex` :
+
+- **Saint-Marcellin** : aucune institution publique vérifiable sur la liste blanche (3 exigées) ; la gare est la seule
+  candidate nette.
+- **Rueil-Malmaison** : deux institutions (Rueil-sur-Seine, écoquartier de l'Arsenal) ne reposent que sur des sources
+  secondaires (lesepl.fr, construction21.org) ; à remplacer par des pages officielles avant de l'enregistrer.

@@ -217,10 +217,10 @@ export const FICHE_AULNAY_SOUS_BOIS: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Au 31 décembre 2025, l’Urssaf recensait à Aulnay-sous-Bois 2 297 établissements employeurs privés, pour 27 645 salariés. La construction arrive en tête par le nombre d’établissements, 614, devant le commerce (456). Côté emploi, le commerce (4 350 salariés) et les transports (3 966 salariés dans 223 établissements) dépassent la construction (3 428). Les services scientifiques et administratifs ne comptent que 264 établissements mais 7 367 salariés, et les autres industries 2 102 salariés dans 41 établissements. L’agroalimentaire, avec 30 établissements et 271 salariés, reste un volet modeste de cette industrie locale.",
+      "Au 31 décembre 2025, l’Urssaf recensait à Aulnay-sous-Bois 2 297 établissements employeurs privés, pour 27 645 salariés. La construction arrive en tête par le nombre d’établissements, 614, devant le commerce (456) : peinture et vitrerie, maçonnerie, installation électrique, plâtrerie et plomberie y sont les activités les plus fréquentes. Côté emploi, le commerce (4 350 salariés) et les transports (3 966 salariés dans 223 établissements), où se côtoient taxis et transport routier de fret, dépassent la construction (3 428). Les services scientifiques et administratifs ne comptent que 264 établissements mais 7 367 salariés, et les autres industries 2 102 salariés dans 41 établissements. L’agroalimentaire, avec 30 établissements et 271 salariés, reste modeste.",
     ecosysteme:
-      "Paris Terres d’Envol, établissement public territorial de huit communes de Seine-Saint-Denis, a son siège à Aulnay-sous-Bois et exerce la compétence de développement économique. Val Francilia, opération d’aménagement sur l’ancien site PSA confiée à la SPL Séquano Grand Paris, fait l’objet d’études destinées à définir la reconversion des zones d’activités du secteur. La CCI Paris Île-de-France est le troisième repère. Nous n’avons pas de lien avec ces organismes.",
-    zone: "Sevran, Villepinte, Le Blanc-Mesnil, Tremblay-en-France et Bondy appartiennent au même ensemble qu’Aulnay-sous-Bois : 130 communes, celles de la Métropole du Grand Paris, 7 142 540 habitants. La Journée IA se tient dans vos locaux. L’audit, de 2 à 4 h, occupe la matinée chez vous ; la formation de 4 h suit l’après-midi, pour 15 personnes au plus. Un Diagnostic IA offert de 45 minutes aide d’abord à choisir les tâches de bureau à traiter en priorité.",
+      "Paris Terres d’Envol, établissement public territorial de huit communes (Aulnay-sous-Bois, Le Blanc-Mesnil, Le Bourget, Drancy, Dugny, Sevran, Tremblay-en-France et Villepinte), a son siège à Aulnay-sous-Bois et exerce la compétence de développement économique. Val Francilia, aménagement de l’ancien site PSA confié à la SPL Séquano Grand Paris, fait l’objet d’études sur la reconversion des zones d’activités du secteur. La CCI Paris Île-de-France complète la liste.",
+    zone: "Sevran, Villepinte, Le Blanc-Mesnil, Tremblay-en-France et Bondy entourent Aulnay-sous-Bois, qui appartient comme elles aux 130 communes de la Métropole du Grand Paris, 7 142 540 habitants. Au Vieux-Pays, la grange de l’ancienne ferme Frotié, dont la charpente se date du XVIIIᵉ siècle, rappelle le passé agricole d’Aulnay. La Journée IA se tient dans vos locaux : audit de 2 à 4 h le matin, formation de 4 h l’après-midi, pour 15 personnes au plus. Un entretien gratuit de 45 minutes, avant toute réservation, aide à choisir les tâches de bureau à traiter d’abord.",
   },
   faqLocale: [
     {
@@ -229,11 +229,11 @@ export const FICHE_AULNAY_SOUS_BOIS: FicheLocale = {
     },
     {
       q: "Val Francilia concerne-t-il les entreprises d’Aulnay-sous-Bois ?",
-      a: "Val Francilia est une opération d’aménagement de l’ancien site PSA et de ses zones d’activités, confiée à la SPL Séquano Grand Paris. Elle ne change rien à la Journée IA, qui part de vos propres tâches : commandes, plannings, relances de fournisseurs. Nous n’avons aucun lien avec cette opération. La séance se tient dans vos locaux, avec une observation de votre travail puis un temps de formation pour votre équipe.",
+      a: "Val Francilia est l’aménagement de l’ancien site PSA et de ses zones d’activités, confié à la SPL Séquano Grand Paris, qui en mène les études. La Journée IA est indépendante de cette opération : elle part de vos propres tâches, comme les commandes, les plannings ou les relances de fournisseurs. Elle se tient dans vos locaux, avec une observation de votre travail puis un temps de formation pour votre équipe.",
     },
     {
       q: "Une entreprise de Sevran ou de Villepinte peut-elle réserver ?",
-      a: "Oui, comme toute structure des 130 communes de la Métropole du Grand Paris. Audit et formation se déroulent dans vos locaux, la formation étant limitée à 15 personnes. La date et l’adresse sont fixées pendant le Diagnostic IA gratuit, avant la réservation.",
+      a: "Oui, comme toute structure des 130 communes de la Métropole du Grand Paris, dont Sevran et Villepinte. Audit et formation se déroulent dans vos locaux, la formation étant limitée à 15 personnes. La date et l’adresse sont fixées pendant l’entretien gratuit de 45 minutes, avant la réservation.",
     },
   ],
   identite: {

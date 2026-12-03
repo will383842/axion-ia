@@ -160,10 +160,10 @@ export const FICHE_POITIERS: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Poitiers réunit 2 662 établissements employeurs privés pour 29 528 salariés d’après l’Urssaf à fin 2025. Le commerce arrive en tête par le nombre d’établissements (617), mais ce sont l’enseignement, la santé et l’action sociale privés qui emploient le plus : 6 052 salariés dans 291 établissements, devant le commerce (5 876). Les autres services comptent 423 établissements, l’hébergement-restauration 267, la finance et l’assurance 181 pour 1 718 salariés. La construction, avec 111 établissements, en emploie 1 522 : un tissu de proximité, très tourné vers les services.",
+      "Poitiers réunit 2 662 établissements employeurs privés pour 29 528 salariés d’après l’Urssaf à fin 2025. Le commerce arrive en tête par le nombre d’établissements (617), mais ce sont l’enseignement, la santé et l’action sociale privés qui emploient le plus : 6 052 salariés dans 291 établissements, devant le commerce (5 876). Les autres services comptent 423 établissements, l’hébergement-restauration 267, la finance et l’assurance 181 pour 1 718 salariés. La construction, avec 111 établissements, en emploie 1 522. Les transports pèsent 2 060 salariés dans 58 établissements, l’agroalimentaire 355 dans 40 : un tissu de proximité, très tourné vers les services.",
     ecosysteme:
-      "L’Université de Poitiers indique sur son site s’implanter principalement dans le Grand Poitiers, sur les campus du centre-ville, de Poitiers-Est et du Futuroscope. Ce dernier site accueille la Technopole du Futuroscope, où l’université, l’ISAE-ENSMA et le CNRS ont lancé un campus aéronautique et transport, avec la plateforme technologique Prometée. L’ISAE-ENSMA est l’École nationale supérieure de mécanique et d’aérotechnique. Aucun d’eux ne travaille avec nous ; leurs sites publics servent simplement à décrire le territoire poitevin.",
-    zone: "Ville-centre de la Communauté urbaine du Grand Poitiers (40 communes, 197 408 habitants), Poitiers partage cette communauté urbaine avec Buxerolles, Migné-Auxances, Biard, Ligugé ou Chasseneuil-du-Poitou : le bassin d’emploi dépasse la seule commune. Nous n’avons pas de local ici ; la Journée IA se tient dans votre entreprise, audit le matin, puis séance de formation l’après-midi (15 participants au maximum), après un Diagnostic IA de 45 minutes, gratuit, qui la prépare.",
+      "L’Université de Poitiers indique sur son site s’implanter principalement dans le Grand Poitiers, sur les campus du centre-ville, de Poitiers-Est et du Futuroscope. Ce dernier site accueille la Technopole du Futuroscope, où l’université, l’ISAE-ENSMA et le CNRS ont lancé un campus aéronautique et transport, avec la plateforme technologique Prometée. L’ISAE-ENSMA est l’École nationale supérieure de mécanique et d’aérotechnique. Nous n’avons pas de lien avec ces établissements.",
+    zone: "Dans la Communauté urbaine du Grand Poitiers (40 communes, 197 408 habitants), Poitiers côtoie Buxerolles, Migné-Auxances, Biard, Ligugé ou Chasseneuil-du-Poitou : le bassin d’emploi dépasse la seule commune. Selon Grand Poitiers, le parc Aliénor d’Aquitaine, près de l’axe autoroutier et de la ligne à grande vitesse, réunit production industrielle, distribution, logistique et énergies renouvelables, et la zone de Chaumont occupe le sud de la ville. La Journée IA se tient dans vos locaux : audit le matin, formation l’après-midi (15 participants au maximum), après un entretien gratuit d’environ 45 minutes, préalable à toute réservation.",
   },
   faqLocale: [
     {
@@ -172,11 +172,11 @@ export const FICHE_POITIERS: FicheLocale = {
     },
     {
       q: "Une entreprise de Buxerolles ou de Chasseneuil-du-Poitou peut-elle réserver ?",
-      a: "Oui : Buxerolles et Chasseneuil-du-Poitou comptent parmi les 40 communes du Grand Poitiers, comme la ville centre. Sans bureau à Poitiers, nous intervenons sur votre site ; quinze personnes au plus suivent la formation. Le lieu et la date se décident lors du Diagnostic IA gratuit de 45 minutes.",
+      a: "Oui : Buxerolles et Chasseneuil-du-Poitou comptent parmi les 40 communes du Grand Poitiers, comme la ville centre, et la réservation leur est ouverte au même titre. Quinze personnes au plus suivent la formation. Le lieu et la date se décident lors du Diagnostic IA gratuit de 45 minutes.",
     },
     {
       q: "Travaillez-vous avec le campus du Futuroscope ?",
-      a: "Non, nous n’avons conclu aucun partenariat avec l’Université de Poitiers, l’ISAE-ENSMA ou la Technopole du Futuroscope. Leurs sites officiels servent de repères pour comprendre l’environnement local. Notre intervention se limite à vos équipes : un audit de vos usages, puis une formation pratique construite à partir de vos propres documents et de vos outils actuels.",
+      a: "Non, aucun partenariat ne nous lie à l’Université de Poitiers, à l’ISAE-ENSMA ni à la Technopole du Futuroscope. Même pour une entreprise voisine du campus aéronautique et transport, le principe reste le même : un audit de vos usages, puis une formation pratique construite à partir de vos propres documents et de vos outils actuels.",
     },
   ],
   identite: {

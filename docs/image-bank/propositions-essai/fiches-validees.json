@@ -5115,7 +5115,12 @@
       "embedTitle": "Cercle face à la baie de Cannes",
       "keywordsPrimary": "devis traiteur événementiel Cannes",
       "keywordsSecondary": ["menus à chiffrer", "réceptions et allergies", "coaching du gérant"],
-      "liens": ["/fr/un-a-un", "/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/un-a-un",
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/provence-alpes-cote-d-azur/cannes"
+      ],
       "faq": [
         {
           "question": "L'IA peut-elle gérer seule les allergies signalées par un hôte ?",
@@ -5297,7 +5302,7 @@
         "services à la personne",
         "coordination des visites"
       ],
-      "liens": ["/fr/journee-ia", "/fr/contact"],
+      "liens": ["/fr/journee-ia", "/fr/contact", "/fr/implantations/ile-de-france/creteil"],
       "faq": [
         {
           "question": "Les informations sur les personnes aidées sont-elles utilisées pendant la journée ?",
@@ -5805,7 +5810,12 @@
         "recrutement d'intervenants",
         "accueil d'un nouveau salarié"
       ],
-      "liens": ["/fr/formations", "/fr/contact", "/fr/journee-ia"],
+      "liens": [
+        "/fr/formations",
+        "/fr/contact",
+        "/fr/journee-ia",
+        "/fr/implantations/auvergne-rhone-alpes/montelimar"
+      ],
       "faq": [
         {
           "question": "Ma structure est petite : la formation est-elle pour moi ?",
@@ -6043,7 +6053,7 @@
         "direction financière",
         "tableaux de fin de mois"
       ],
-      "liens": ["/fr/implementation", "/fr/contact"],
+      "liens": ["/fr/implementation", "/fr/contact", "/fr/implantations/ile-de-france/nanterre"],
       "faq": [
         {
           "question": "Faut-il changer d'outil comptable ?",
@@ -6366,7 +6376,7 @@
         "courriers de patients",
         "comptes rendus de consultation"
       ],
-      "liens": ["/fr/journee-ia", "/fr/contact"],
+      "liens": ["/fr/journee-ia", "/fr/contact", "/fr/implantations/nouvelle-aquitaine/poitiers"],
       "faq": [
         {
           "question": "Les informations de mes patients sont-elles utilisées ?",
@@ -6553,7 +6563,7 @@
           "reponse": "Non. On s'appuie sur vos documents du moment et sur quelques échanges avec ceux qui les remplissent."
         }
       ],
-      "liens": ["/fr/audit", "/fr/contact"],
+      "liens": ["/fr/audit", "/fr/contact", "/fr/implantations/hauts-de-france/roubaix"],
       "angle": {
         "profil": "PME",
         "situation": "informations de chantier retapées à chaque étape",
@@ -6674,7 +6684,11 @@
           "reponse": "Les modalités de justificatif de formation sont précisées avec vous avant la journée."
         }
       ],
-      "liens": ["/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/auvergne-rhone-alpes/saint-chamond"
+      ],
       "angle": {
         "profil": "TPE",
         "situation": "planning d'interventions refait chaque lundi",
@@ -7010,7 +7024,7 @@
           "reponse": "Vous choisissez les participants. Commencez par ceux qui accueillent et forment les nouveaux."
         }
       ],
-      "liens": ["/fr/formations", "/fr/contact"],
+      "liens": ["/fr/formations", "/fr/contact", "/fr/implantations/ile-de-france/versailles"],
       "angle": {
         "profil": "PME",
         "situation": "pile de documents à chaque arrivée de saisonnier",
@@ -7088,7 +7102,11 @@
           "reponse": "Vous et la personne qui tient le planning. On travaille sur vos vrais chantiers en cours."
         }
       ],
-      "liens": ["/fr/implementation", "/fr/contact"],
+      "liens": [
+        "/fr/implementation",
+        "/fr/contact",
+        "/fr/implantations/ile-de-france/vitry-sur-seine"
+      ],
       "angle": {
         "profil": "PME",
         "situation": "planning de poses bouleversé par un chantier en retard",

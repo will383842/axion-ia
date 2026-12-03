@@ -256,10 +256,10 @@ export const FICHE_VITRY_SUR_SEINE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "À Vitry-sur-Seine, l’Urssaf recensait fin 2025 1 666 employeurs privés et 20 208 salariés. Le commerce compte le plus d’établissements (330), devant la construction (277) et les services scientifiques et administratifs (245). Ces derniers dominent pourtant l’emploi avec 5 206 salariés. Les transports totalisent 121 établissements et 2 838 salariés et les autres industries 34 établissements et 1 139 salariés.",
+      "À Vitry-sur-Seine, l’Urssaf recensait fin 2025 1 666 employeurs privés et 20 208 salariés. Le commerce compte le plus d’établissements (330), devant la construction (277) et les services scientifiques et administratifs (245), qui dominent pourtant l’emploi avec 5 206 salariés. Les transports totalisent 121 établissements et 2 838 salariés, les autres industries 34 établissements et 1 139 salariés, l’agroalimentaire 42 établissements et 445 salariés. Cette base industrielle a une histoire : au début du XXᵉ siècle, la maison Poulenc Frères a installé ses usines au bord de la Seine, à Vitry.",
     ecosysteme:
-      "À Vitry, le projet des Ardoines, porté par l’EPA Orly-Rungis Seine-Amont, prévoit une large part d’activité économique autour de la future ligne 15 Sud du Grand Paris Express, selon la plaquette de Grand-Orly Seine Bièvre. Au-delà de la commune, Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France donnent une lecture francilienne ; aucun partenariat ne nous relie à eux.",
-    zone: "Vitry-sur-Seine compte parmi les 130 membres de la Métropole du Grand Paris (7 142 540 habitants), avec Ivry-sur-Seine, Villejuif, Choisy-le-Roi, Thiais et Alfortville. Aucune implantation de notre part : la journée a lieu chez vous, 2 à 4 h d’audit puis 4 h de formation pour 15 personnes au plus, après un échange gratuit de 45 minutes où se fixent le lieu, le jour et vos tâches récurrentes.",
+      "À l’est de la commune, le projet des Ardoines, porté par l’EPA Orly-Rungis Seine-Amont, réserve une large part à l’activité économique autour de la station Les Ardoines de la ligne 15 Sud du Grand Paris Express, d’après la plaquette de Grand-Orly Seine Bièvre. Plus près du centre, la ZAC Seine Gare Vitry s’étend entre la gare du RER C et les berges de la Seine, avec elle aussi de l’activité économique au programme. Côté vie locale, la ville organise ses Fêtes du lilas, et le parc départemental des Lilas, le plus grand espace vert de la commune, compte vergers et jardins familiaux. Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France donnent la lecture francilienne.",
+    zone: "Autour de Vitry, le bassin d’emploi réunit Ivry-sur-Seine, Alfortville, Choisy-le-Roi, Thiais et Villejuif, toutes membres comme elle de la Métropole du Grand Paris (130 communes, 7 142 540 habitants). La Journée IA se tient dans vos locaux : 2 à 4 h d’audit, puis 4 h de formation pour 15 personnes au plus. Un entretien gratuit d’environ 45 minutes, préalable à toute réservation, fixe le jour, l’adresse et vos tâches récurrentes.",
   },
   faqLocale: [
     {
@@ -268,11 +268,11 @@ export const FICHE_VITRY_SUR_SEINE: FicheLocale = {
     },
     {
       q: "Une entreprise d’Ivry-sur-Seine ou de Villejuif peut-elle réserver ?",
-      a: "Oui : la demande vaut pour toute la métropole, soit 130 communes, d’Ivry-sur-Seine à Villejuif. Aucun bureau n’est ouvert dans le Val-de-Marne ; l’équipe vient chez vous, avec une formation limitée à 15 personnes. Avant de réserver, le Diagnostic IA gratuit arrête la date et l’adresse.",
+      a: "Oui : la demande vaut pour toute la métropole, soit 130 communes, d’Ivry-sur-Seine à Villejuif. Une société établie sur les berges de la Seine ou près de la gare du RER C réserve de la même façon que n’importe quelle autre. Le jour et l’adresse sont arrêtés pendant l’entretien gratuit d’environ 45 minutes, avant toute réservation ; la formation réunit 15 personnes au plus.",
     },
     {
       q: "Que disent les chiffres sur les transports et l’industrie ?",
-      a: "Le transport compte 121 établissements et 2 838 salariés, l’industrie 34 établissements et 1 139 salariés (Urssaf, 31 décembre 2025). Ces totaux n’indiquent pas vos besoins. Nous les repérons pendant l’audit : plannings, suivis de livraison, comptes rendus. Les cas d’usage retenus l’après-midi viennent de vos documents, pas d’un catalogue établi pour la ville.",
+      a: "Le transport compte 121 établissements et 2 838 salariés, l’industrie 34 établissements et 1 139 salariés (Urssaf, 31 décembre 2025). Ces totaux ne disent rien de vos besoins : plannings, suivis de livraison et comptes rendus se relèvent pendant l’audit. Les usages retenus l’après-midi viennent de vos documents, et non d’un catalogue établi pour la ville.",
     },
   ],
   identite: {

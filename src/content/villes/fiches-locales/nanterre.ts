@@ -252,8 +252,8 @@ export const FICHE_NANTERRE: FicheLocale = {
     tissu:
       "Selon l’Urssaf, Nanterre abrite, fin 2025, 2 730 établissements employeurs privés et 86 191 salariés. Les services scientifiques, techniques et administratifs pèsent à eux seuls 30 057 salariés dans 595 établissements, plus du tiers de l’emploi privé de la ville. La finance et l’assurance sont peu nombreuses (117 établissements) mais emploient 12 378 personnes. La construction rassemble 9 183 salariés, le commerce 8 612 dans 452 établissements, et l’information-communication 6 359 dans 262. Les transports, avec 134 établissements, en emploient 4 252. À l’inverse, l’hébergement-restauration aligne 274 établissements pour seulement 2 623 salariés : beaucoup de petites structures, peu d’effectifs par adresse.",
     ecosysteme:
-      "L’Université Paris Nanterre, avenue de la République, se présente comme un établissement de formation et de recherche de premier plan en Île-de-France. Deux repères régionaux la complètent : Systematic Paris-Region, réseau d’innovation dont les Deep Tech sont le cœur, puis la chambre de commerce francilienne (CCI Paris Île-de-France), qui épaule créateurs et dirigeants. Aucun accord ne nous lie à eux : ils situent le territoire, sans suggérer une proximité qui n’existe pas. Pour une équipe nanterrienne, ce sont trois portes d’entrée publiques : se former, rejoindre un réseau d’innovation, ou se faire conseiller sur la création ou le développement de son activité.",
-    zone: "Dans la Métropole du Grand Paris, 130 communes et 7 142 540 habitants, Nanterre a pour voisines Rueil-Malmaison, Puteaux, Courbevoie et Colombes, ce qui élargit le bassin d’emploi bien au-delà des limites communales. Aucun local sur place : tout se passe dans votre entreprise, l’audit le matin puis, l’après-midi, une formation qui réunit 15 personnes au plus ; un entretien gratuit de 45 minutes ouvre la démarche.",
+      "L’Université Paris Nanterre, avenue de la République, se présente comme un établissement de formation et de recherche de premier plan en Île-de-France. Autour du campus, le projet Seine-Arche prolonge La Défense de la Grande Arche jusqu’à la Seine ; il s’appuie sur le pôle multimodal Nanterre-Université, sur le RER A, et couvre notamment le quartier des Groues et le secteur Cœur de Quartier. Systematic Paris-Region, dont les Deep Tech sont le cœur, et la CCI Paris Île-de-France, qui épaule créateurs et dirigeants, complètent le paysage d’innovation. Côté fleuve, les Bords de Seine sont programmés comme un parc métropolitain de 15 hectares.",
+    zone: "Dans la Métropole du Grand Paris, 130 communes et 7 142 540 habitants, Nanterre a pour voisines Rueil-Malmaison, Puteaux, Courbevoie et Colombes, ce qui élargit le bassin d’emploi bien au-delà des limites communales ; le secteur Seine-Arche, qui appartient au territoire de Paris La Défense, la relie au quartier d’affaires voisin. La Journée IA se tient dans votre entreprise : l’audit le matin, puis, l’après-midi, une formation qui réunit 15 personnes au plus. Un entretien gratuit d’environ 45 minutes, avant toute réservation, ouvre la démarche.",
   },
   faqLocale: [
     {
@@ -262,11 +262,11 @@ export const FICHE_NANTERRE: FicheLocale = {
     },
     {
       q: "Une société de Rueil-Malmaison ou de Courbevoie peut-elle réserver une Journée IA ?",
-      a: "Oui. Rueil-Malmaison et Courbevoie appartiennent, comme Nanterre, à la Métropole du Grand Paris ; l’intervention a lieu chez vous (nous n’avons pas de bureau dans les Hauts-de-Seine), avec 15 personnes au maximum en formation. Date et lieu se fixent pendant l’entretien gratuit de 45 minutes qui précède toute réservation.",
+      a: "Oui. Rueil-Malmaison et Courbevoie appartiennent, comme Nanterre, à la Métropole du Grand Paris, et leurs sociétés réservent comme celles de Nanterre, de même que celles de Puteaux ou de Colombes. La formation réunit 15 personnes au maximum. Date et lieu se fixent pendant l’entretien gratuit d’environ 45 minutes qui précède toute réservation.",
     },
     {
       q: "L’université de Nanterre intervient-elle dans vos formations ?",
-      a: "Non. Nous n’avons aucun partenariat avec l’Université Paris Nanterre ni avec les organismes régionaux que nous citons. Ils figurent sur cette page comme repères publics du territoire. Nos journées sont animées par notre équipe, auprès des salariés de votre structure, avec des exemples tirés de votre quotidien de travail plutôt que de cas universitaires.",
+      a: "Non. L’Université Paris Nanterre est citée comme repère public du territoire, sans aucun lien avec nos journées. Celles-ci sont animées par notre équipe auprès des salariés de votre structure, avec des exemples tirés de votre quotidien de travail plutôt que de cas universitaires.",
     },
   ],
   identite: {

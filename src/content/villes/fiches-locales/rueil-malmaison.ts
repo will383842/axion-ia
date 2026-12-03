@@ -258,8 +258,8 @@ export const FICHE_RUEIL_MALMAISON: FicheLocale = {
     tissu:
       "À Rueil-Malmaison, l’Urssaf recensait fin 2025 2 300 établissements employeurs privés et 41 616 salariés. Les services scientifiques, techniques et administratifs sont premiers (594 établissements, 11 550 salariés), suivis du commerce (400 et 9 890). Un détail surprend : 13 établissements d’équipements électriques, électroniques et informatiques emploient 2 625 salariés. La construction pèse 2 971 salariés, la finance et l’assurance 2 577 dans 118 établissements, et l’information-communication 1 579 dans 207. L’hébergement-restauration aligne 219 établissements pour 1 815 salariés. Un tissu de bureaux, de commerce et de quelques sites industriels, où les petites adresses côtoient de grandes équipes.",
     ecosysteme:
-      "Pour le quartier d’affaires Rueil-sur-Seine, un article de la fédération des entreprises publiques locales rapporte que la SPL Rueil Aménagement, mandatée par la Ville, mène une étude urbaine sur son avenir, face à la vacance croissante des bureaux. L’écoquartier de l’Arsenal, zone d’aménagement menée dans le cadre d’une concession avec la Ville, est le grand projet de renouvellement. La CCI Paris Île-de-France complète ces repères publics ; nous n’y sommes liés par aucun accord. Chacun de ces repères renseigne sur la vie économique locale sans nous engager : nous ne pouvons ni les représenter ni parler en leur nom.",
-    zone: "Nanterre, Suresnes, Saint-Cloud, Garches et Vaucresson sont, comme Rueil-Malmaison, parmi les 130 communes de la Métropole du Grand Paris (7 142 540 habitants) : sièges et agences se répartissent sur plusieurs communes. Faute de local ici, nous intervenons dans vos murs : l’audit occupe la matinée, la formation réunit ensuite jusqu’à 15 collaborateurs, et tout commence par 45 minutes d’entretien gratuit.",
+      "Pour le quartier d’affaires Rueil-sur-Seine, qui accueille des sièges de grands groupes, un article de la fédération des entreprises publiques locales rapporte que la SPL Rueil Aménagement, mandatée par la Ville, mène une étude urbaine sur son avenir, face à la vacance croissante des bureaux. L’écoquartier de l’Arsenal, zone d’aménagement menée dans le cadre d’une concession avec la Ville, est le grand projet de renouvellement : sur un ancien site industriel proche du Mont-Valérien, il réunit bureaux, halle gourmande et centre aquatique, l’activité économique se concentrant rue Gallieni, au pied de la gare. La CCI Paris Île-de-France accompagne la création et le développement des entreprises du territoire. Nous n’avons pas de lien avec ces organismes.",
+    zone: "Nanterre, Suresnes, Saint-Cloud, Garches et Vaucresson sont, comme Rueil-Malmaison, parmi les 130 communes de la Métropole du Grand Paris (7 142 540 habitants) : sièges et agences se répartissent sur plusieurs communes. La Journée IA se tient dans vos locaux : l’audit occupe la matinée, la formation réunit ensuite jusqu’à 15 collaborateurs, et un entretien gratuit de 45 minutes précède toute réservation.",
   },
   faqLocale: [
     {
@@ -268,11 +268,11 @@ export const FICHE_RUEIL_MALMAISON: FicheLocale = {
     },
     {
       q: "Une entreprise de Suresnes ou de Saint-Cloud peut-elle réserver ?",
-      a: "Oui : Suresnes et Saint-Cloud font partie, avec Rueil-Malmaison, de la Métropole du Grand Paris et de ses 130 communes. Nous n’avons aucune adresse sur place ; audit et formation ont lieu chez vous, pour un groupe de 15 au plus. Les 45 minutes du Diagnostic IA gratuit servent à fixer le jour et l’adresse.",
+      a: "Oui : Suresnes et Saint-Cloud font partie, avec Rueil-Malmaison, de la Métropole du Grand Paris et de ses 130 communes, et la réservation leur est ouverte. Le groupe compte 15 personnes au plus. Les 45 minutes du Diagnostic IA gratuit servent à fixer le jour et l’adresse.",
     },
     {
       q: "Rueil-sur-Seine ou l’Arsenal changent-ils votre façon d’intervenir ?",
-      a: "Non. Ces quartiers servent de repères publics pour décrire la vie économique de la commune. Nous n’avons aucun partenariat avec l’aménageur ni avec la Ville. Que votre équipe soit installée dans un immeuble de bureaux ou dans un autre quartier, le déroulé reste le même : audit de vos usages, puis formation pratique.",
+      a: "Non. Ces quartiers donnent seulement le décor de la vie économique de la commune, et aucun partenariat ne nous lie à l’aménageur ni à la Ville. Que votre équipe soit installée dans un immeuble de bureaux ou dans un autre quartier, le déroulé reste le même : audit de vos usages, puis formation pratique.",
     },
   ],
   identite: {

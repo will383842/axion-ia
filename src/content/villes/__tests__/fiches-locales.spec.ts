@@ -35,6 +35,15 @@ const HOTES_AUTORISES = new Set([
   "www.toulouse.aeroport.fr",
   "univ-cotedazur.fr",
   "www.nice.aeroport.fr",
+  "www.cannes.aeroport.fr",
+  "www.drome.cci.fr",
+  "www.garesetconnexions.sncf",
+  "university.parisnanterre.fr",
+  "www.univ-poitiers.fr",
+  "technopole-futuroscope.com",
+  "www.ensma.fr",
+  "plaine-images.fr",
+  "www.euracreative.fr",
   "www.univ-nantes.fr",
   "www.pole-emc2.fr",
   "www.atlanpole.fr",
@@ -258,8 +267,8 @@ function textesEcrits(f: FicheLocale): string[] {
 }
 
 describe("fiches locales : sources et dates", () => {
-  it("couvre quarante-huit villes qui existent dans le catalogue", () => {
-    expect(FICHES).toHaveLength(48);
+  it("couvre cinquante-sept villes qui existent dans le catalogue", () => {
+    expect(FICHES).toHaveLength(57);
     const slugs = new Set(VILLES_CORE.map((v) => v.slug));
     for (const f of FICHES) expect(slugs.has(f.slug), f.slug).toBe(true);
   });
