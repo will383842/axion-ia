@@ -525,7 +525,7 @@ export async function loadPeopleAlsoAsk(
   const courant = await prisma.articleTranslation
     .findFirst({
       where: { slug: currentSlug, locale },
-      select: { title: true, article: { select: { categoryId: true, mentionedCities: true } } },
+      select: { title: true, article: { select: { categoryId: true } } },
     })
     .catch(() => null);
   if (!courant) return [];
@@ -547,7 +547,6 @@ export async function loadPeopleAlsoAsk(
             faqJson: true,
             isNews: true,
             categoryId: true,
-            mentionedCities: true,
             publishedAt: true,
           },
         },
@@ -564,7 +563,6 @@ export async function loadPeopleAlsoAsk(
         slug: r.slug,
         titre: r.title,
         categorieId: r.article.categoryId,
-        villes: r.article.mentionedCities,
         isNews: r.article.isNews,
         question,
         publieLe: r.article.publishedAt,
@@ -576,7 +574,6 @@ export async function loadPeopleAlsoAsk(
       slug: currentSlug,
       titre: courant.title,
       categorieId: courant.article.categoryId,
-      villes: courant.article.mentionedCities,
     },
     candidats,
     { limite: limit },

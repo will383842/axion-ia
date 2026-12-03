@@ -1,8 +1,14 @@
 /**
  * « Questions liées » d'un article : seulement des questions du même thème.
  * Fonctions PURES (aucune base) appelées par `loadPeopleAlsoAsk`.
+ *
+ * La ville d'une page se lit dans son TITRE, celle d'un candidat dans son titre et
+ * sa question. `Article.mentionedCities` n'est pas utilisé : il liste toute ville
+ * citée dans le corps, faux positifs compris.
  */
 
+import { VILLES_CORE } from "@/content/villes/core";
+import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 import { jetonsArticle } from "@/data/external-links/pertinence-sujet";
 
 /** Mots présents dans presque tous les titres : ils ne prouvent aucun thème commun. */
@@ -26,7 +32,6 @@ export interface ArticleCourant {
   readonly slug: string;
   readonly titre: string;
   readonly categorieId: string | null;
-  readonly villes: ReadonlyArray<string>;
 }
 
 export interface QuestionCandidate extends ArticleCourant {
@@ -35,11 +40,45 @@ export interface QuestionCandidate extends ArticleCourant {
   readonly publieLe: Date | null;
 }
 
-function motsDeSujet(texte: string): Set<string> {
-  return new Set([...jetonsArticle(texte)].filter((mot) => !MOTS_GENERIQUES.has(mot)));
+/** Sans accents, traits d'union lus comme des espaces ; la casse est conservée. */
+const aplatir = (texte: string): string =>
+  texte.normalize("NFD").replace(/\p{M}/gu, "").replace(/-/g, " ");
+
+const motEntier = (motif: string): RegExp =>
+  new RegExp(`(?<![\\p{L}\\p{N}])(?:${motif})(?![\\p{L}\\p{N}])`, "giu");
+
+/** Villes indexées seulement. « Le Mans » se reconnaît aussi dans « au Mans ». */
+const MOTIFS_VILLES = VILLES_CORE.filter((v) => VILLES_INDEXEES.has(v.slug)).map((v) => ({
+  slug: v.slug,
+  motif: motEntier(aplatir(v.nameFr).replace(/^Le /, "")),
+}));
+
+/** Interdit hors page Grenoble, même sans majuscule. */
+const MOTIF_GRENOBLE = motEntier("grenoble|grenoblois(?:es?)?");
+
+const commenceParMajuscule = (mot: string): boolean => /^\p{Lu}/u.test(mot);
+
+/** Villes nommées dans un texte, et ce texte une fois leurs noms retirés. */
+function lireVilles(texte: string): { villes: Set<string>; reste: string } {
+  const villes = new Set<string>();
+  let reste = aplatir(texte).replace(MOTIF_GRENOBLE, () => {
+    villes.add("grenoble");
+    return " ";
+  });
+  for (const { slug, motif } of MOTIFS_VILLES) {
+    reste = reste.replace(motif, (mot) => {
+      if (!commenceParMajuscule(mot)) return mot;
+      villes.add(slug);
+      return " ";
+    });
+  }
+  return { villes, reste };
 }
 
-const citeGrenoble = (texte: string): boolean => texte.toLowerCase().includes("grenoble");
+/** Les noms de villes ne comptent pas comme mots de thème. */
+function motsDeSujet(texteSansVilles: string): Set<string> {
+  return new Set([...jetonsArticle(texteSansVilles)].filter((mot) => !MOTS_GENERIQUES.has(mot)));
+}
 
 /**
  * Candidats du même thème que l'article courant, du plus proche au moins proche
@@ -50,19 +89,16 @@ export function choisirQuestionsLiees(
   candidats: ReadonlyArray<QuestionCandidate>,
   { limite = 5, minimum = 2 }: { limite?: number; minimum?: number } = {},
 ): QuestionCandidate[] {
-  const motsCourants = motsDeSujet(courant.titre);
-  const villesCourantes = new Set(courant.villes);
-  const pageGrenoble = villesCourantes.has("grenoble") || citeGrenoble(courant.titre);
+  const page = lireVilles(courant.titre);
+  const motsCourants = motsDeSujet(page.reste);
 
   const notes: Array<{ candidat: QuestionCandidate; score: number }> = [];
   for (const candidat of candidats) {
     if (candidat.slug === courant.slug) continue;
-    if (candidat.villes.some((ville) => !villesCourantes.has(ville))) continue;
-    if (!pageGrenoble && (citeGrenoble(candidat.question) || citeGrenoble(candidat.titre))) {
-      continue;
-    }
+    const lu = lireVilles(`${candidat.titre} | ${candidat.question}`);
+    if ([...lu.villes].some((ville) => !page.villes.has(ville))) continue;
     let score = 0;
-    for (const mot of motsDeSujet(`${candidat.titre} ${candidat.question}`)) {
+    for (const mot of motsDeSujet(lu.reste)) {
       if (motsCourants.has(mot)) score++;
     }
     const memeCategorie =

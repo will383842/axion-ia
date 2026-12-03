@@ -372,4 +372,33 @@ describe("loadPeopleAlsoAsk", () => {
     expect(prisma.articleTranslation.findFirst).toHaveBeenCalledTimes(1);
     expect(prisma.articleTranslation.findMany).not.toHaveBeenCalled();
   });
+
+  it("transmet titre, catégorie et href ; ignore les villes citées dans le corps", async () => {
+    const ligne = (slug: string, question: string, categoryId: string, isNews = false) => ({
+      slug,
+      title: "Facturation : retour d'expérience",
+      article: {
+        faqJson: [{ question, answer: "Réponse." }],
+        isNews,
+        categoryId,
+        publishedAt: new Date("2026-06-01"),
+        mentionedCities: ["grenoble"],
+      },
+    });
+    vi.mocked(prisma.articleTranslation.findFirst).mockResolvedValueOnce({
+      title: "IA à Angers : la facturation",
+      article: { categoryId: "cat-1", mentionedCities: ["grenoble", "angers"] },
+    } as never);
+    vi.mocked(prisma.articleTranslation.findMany).mockResolvedValueOnce([
+      ligne("actu-facturation", "Quoi de neuf ?", "cat-1", true),
+      ligne("guide-facturation", "Par où commencer ?", "cat-1"),
+      ligne("autre-categorie", "Pour qui ?", "cat-2"),
+      ligne("facturation-grenoble", "Qui appeler à Grenoble ?", "cat-1"),
+    ] as never);
+
+    expect(await loadPeopleAlsoAsk("ia-angers", "fr")).toEqual([
+      { question: "Quoi de neuf ?", href: "/actualites/actu-facturation" },
+      { question: "Par où commencer ?", href: "/guides/guide-facturation" },
+    ]);
+  });
 });

@@ -6,7 +6,6 @@ const angers = {
   slug: "ia-angers-facturation",
   titre: "IA à Angers : automatiser la facturation et la relance des devis",
   categorieId: "cat-1",
-  villes: ["angers"],
 };
 
 function candidat(
@@ -20,7 +19,6 @@ function candidat(
     titre,
     question,
     categorieId: "cat-1",
-    villes: [],
     isNews: false,
     publieLe: new Date("2026-06-01"),
     ...extra,
@@ -83,40 +81,59 @@ describe("choisirQuestionsLiees", () => {
     ]);
   });
 
-  it("exclut Grenoble et les autres villes sur la page d'Angers", () => {
-    const exclus = [
-      candidat(
-        "facturation-grenoble",
-        "Automatiser la facturation et la relance",
-        "Comment automatiser la facturation à Grenoble ?",
-      ),
-      candidat(
-        "facturation-nantes",
-        "Automatiser la facturation et la relance des devis",
-        "Et les devis ?",
-        { villes: ["nantes"] },
-      ),
-    ];
-    expect(slugs(choisirQuestionsLiees(angers, [...exclus, facturation, relance]))).toEqual([
-      "relance-devis",
-      "automatiser-facturation",
-    ]);
+  const avecLesBons = (exclu: QuestionCandidate) =>
+    slugs(choisirQuestionsLiees(angers, [exclu, facturation, relance]));
+  const bons = ["relance-devis", "automatiser-facturation"];
+  const titre = "Automatiser la facturation et la relance des devis";
+
+  it("exclut sur Angers une question « … à Lyon ? »", () => {
+    const lyon = candidat("lyon", titre, "Comment relancer ses devis à Lyon ?");
+    expect(avecLesBons(lyon)).toEqual(bons);
   });
 
-  it("garde Grenoble sur la page de Grenoble", () => {
-    const grenoble = {
-      ...angers,
-      titre: "IA à Grenoble : automatiser la facturation",
-      villes: ["grenoble"],
-    };
-    const locale = candidat(
+  it("exclut une autre ville écrite dans le titre du candidat, accents compris ou non", () => {
+    for (const ville of ["à Saint-Etienne", "au Mans", "à Aix-en-Provence"]) {
+      const autre = candidat("autre", `${titre} ${ville}`, "Et les devis ?");
+      expect(avecLesBons(autre)).toEqual(bons);
+    }
+  });
+
+  it("ne prend pas un mot sans majuscule pour une ville", () => {
+    const tours = candidat("tours", `${titre} en trois tours`, "Et les devis ?");
+    expect(avecLesBons(tours)).toContain("tours");
+  });
+
+  it("exclut « Grenoble » et « grenoblois(es) » hors page Grenoble", () => {
+    for (const mot of ["à Grenoble", "pour un cabinet grenoblois", "pour les PME grenobloises"]) {
+      const local = candidat("local", titre, `Comment relancer ses devis ${mot} ?`);
+      expect(avecLesBons(local)).toEqual(bons);
+    }
+  });
+
+  it("garde Grenoble sur la page dont le titre est Grenoble", () => {
+    const page = { ...angers, titre: "IA à Grenoble : automatiser la facturation" };
+    const local = candidat(
       "facturation-grenoble",
       "Automatiser la facturation",
       "Qui automatise la facturation à Grenoble ?",
-      { villes: ["grenoble"] },
     );
-    expect(slugs(choisirQuestionsLiees(grenoble, [locale, facturation]))).toContain(
+    expect(slugs(choisirQuestionsLiees(page, [local, facturation]))).toContain(
       "facturation-grenoble",
     );
+  });
+
+  it("page sans ville : seuls les candidats sans ville", () => {
+    const page = { ...angers, titre: "Automatiser la facturation et la relance des devis" };
+    const surAngers = candidat("angers", titre, "Et à Angers ?");
+    expect(slugs(choisirQuestionsLiees(page, [surAngers, facturation, relance]))).toEqual(bons);
+  });
+
+  it("le nom de la ville ne compte pas comme mot de thème", () => {
+    const page = { ...angers, titre: "IA à Angers" };
+    const memeVille = [
+      candidat("angers-un", "IA à Angers", "Que fait un consultant ?"),
+      candidat("angers-deux", "IA à Angers : former ses équipes", "Par où démarrer ?"),
+    ];
+    expect(choisirQuestionsLiees(page, memeVille)).toEqual([]);
   });
 });
