@@ -223,7 +223,8 @@ export default async function GalleryIndexPage({
     <div className="container mx-auto px-4 py-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph) }}
+        // Un texte de la base contenant `</script>` ne doit pas fermer la balise.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
       />
 
       <header className="mb-8">
