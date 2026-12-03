@@ -20,6 +20,7 @@ vi.mock("next/link", () => ({
 vi.mock("@/components/galerie/GalleryGrid", () => ({ GalleryGrid: () => null }));
 
 import GalleryIndexPage from "../page";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
 
 describe("hub : Grenoble exclu", () => {
@@ -28,7 +29,8 @@ describe("hub : Grenoble exclu", () => {
       params: Promise.resolve({ locale: "fr" }),
       searchParams: Promise.resolve({}),
     });
-    const attendu = exclureGrenobleDuHub();
+    // Un seul AND : images retirées ET Grenoble.
+    const attendu = [SANS_IMAGES_RETIREES, ...exclureGrenobleDuHub()];
     expect(findMany.mock.calls[0]![0].where.AND).toEqual(attendu);
     expect(count.mock.calls[0]![0].where.AND).toEqual(attendu);
   });
