@@ -12,7 +12,7 @@
 const fs = require("node:fs");
 
 const PHRASE_RETABLIR = "RETABLIR LA SAUVEGARDE";
-const CHAMPS_JSON = ["faq", "keywordsSecondary"];
+const CHAMPS_JSON = ["faq", "liens", "keywordsSecondary"];
 /** Liste blanche par table, identique à celle d'`appliquer.cjs` (vérifié par test). */
 const CHAMPS_PERMIS = {
   traduction: [
@@ -27,6 +27,7 @@ const CHAMPS_PERMIS = {
     "ogDescription",
     "embedTitle",
     "faq",
+    "liens",
   ],
   image: ["keywordsPrimary", "keywordsSecondary"],
 };

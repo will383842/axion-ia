@@ -204,6 +204,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // publiées et reprend la règle d'indexabilité et l'URL des pages de la galerie,
   // pour ne lister que ce que le plan du site des images sert. Lecture seule. Son
   // test relit les gardes du module (promesses interdites, mention de production).
+  // 2026-12-03 (G9-14b) : le filet « Grenoble hors de sa fiche » de la galerie
+  // reprend le détecteur du module (`estFicheGrenoble`) pour ne pas le recopier.
+  // Lecture seule, déjà importé par la page de la fiche.
+  "src/lib/galerie/sans-grenoble.ts",
   "src/app/_llms/images-phares.ts",
   "src/app/_llms/images-phares.spec.ts",
   // 2026-11-29 (G0, URL unique des images) : ces deux tests de garde SEO

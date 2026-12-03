@@ -34,6 +34,7 @@ const CHAMPS_TRADUCTION = {
   ogDescription: 255,
   embedTitle: 255,
   faq: null,
+  liens: null,
 };
 const CHAMPS_IMAGE = { keywordsPrimary: 255, keywordsSecondary: null };
 
@@ -45,19 +46,22 @@ function lireArguments(argv) {
 
 const journaliser = (entree) => console.log(`J ${JSON.stringify(entree)}`);
 
-/** La colonne `faq` vient d'une migration antérieure : sans elle, rien n'est écrit. */
-async function exigerColonneFaq(prisma) {
+/** Les colonnes `faq` et `liens` viennent d'une migration antérieure : sans elles, rien n'est écrit. */
+async function exigerColonnes(prisma) {
   try {
-    await prisma.imageAssetTranslation.findMany({ select: { faq: true }, take: 1 });
+    await prisma.imageAssetTranslation.findMany({
+      select: { faq: true, liens: true },
+      take: 1,
+    });
   } catch {
     throw new Error(
-      "La colonne « faq » n'existe pas en production : la migration de la page doit être en ligne avant d'appliquer.",
+      "Les colonnes « faq » et « liens » n'existent pas en production : la migration de la page doit être en ligne avant d'appliquer.",
     );
   }
 }
 
 async function exporter(prisma) {
-  await exigerColonneFaq(prisma);
+  await exigerColonnes(prisma);
   const filtre = { languageCode: { in: LANGUES } };
   const attendues = await prisma.imageAssetTranslation.count({ where: filtre });
   const traductions = await prisma.imageAssetTranslation.findMany({
@@ -114,6 +118,9 @@ function extraire(sauvegarde, fiches) {
   };
 }
 
+/** Un lien de fiche : chemin français en minuscules (la liste blanche est lue à l'affichage). */
+const estLienFiche = (l) => typeof l === "string" && /^\/fr\/[a-z0-9/-]+$/.test(l);
+
 function valeursDe(fiche, champs) {
   const valeurs = {};
   for (const [champ, longueur] of Object.entries(champs)) {
@@ -122,6 +129,9 @@ function valeursDe(fiche, champs) {
     if (vide) throw new Error(`champ vide : ${champ}`);
     if (longueur && [...valeur].length > longueur) throw new Error(`champ trop long : ${champ}`);
     if (/[<>]/.test(JSON.stringify(valeur))) throw new Error(`caractère < ou > : ${champ}`);
+    if (champ === "liens" && !(Array.isArray(valeur) && valeur.every(estLienFiche))) {
+      throw new Error(`liens invalides : ${champ}`);
+    }
     valeurs[champ] = valeur;
   }
   return valeurs;
@@ -159,7 +169,7 @@ async function ecrire({
   journal = journaliser,
   maintenant = () => new Date(),
 }) {
-  await exigerColonneFaq(prisma);
+  await exigerColonnes(prisma);
   const publiees = sauvegarde.traductions.filter((t) => t.languageCode === "fr" && t.isPublished);
   if (!Array.isArray(fiches) || fiches.length === 0 || publiees.length < fiches.length) {
     throw new Error("Nombre de lignes inattendu : aucune écriture");

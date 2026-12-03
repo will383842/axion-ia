@@ -8,6 +8,8 @@
 // peuvent pas diverger (exigence Google : réponse structurée identique au
 // contenu affiché).
 
+import { contientMontant } from "@/lib/galerie/retirer-prix-affiches";
+
 export type ImageFaqLocale = "fr" | "en";
 
 export type ImageFaqItem = {
@@ -15,20 +17,83 @@ export type ImageFaqItem = {
   answer: string;
 };
 
+/** Une question de la fiche réécrite, telle qu'écrite en base (colonne `faq`). */
+export type FaqFiche = { question: string; reponse: string };
+
+const QUESTION_MAX = 200;
+const REPONSE_MAX = 600;
+
+function texteValide(valeur: unknown, max: number): valeur is string {
+  return (
+    typeof valeur === "string" &&
+    valeur.trim().length > 0 &&
+    [...valeur].length <= max &&
+    !/[<>]/.test(valeur) &&
+    !contientMontant(valeur)
+  );
+}
+
 /**
- * Construit les trois questions/réponses de la fiche.
+ * Lit la colonne `faq` : 2 à 4 questions/réponses valides, sinon `null`.
+ * Un seul élément invalide invalide toute la liste (la page garde alors les
+ * deux questions habituelles).
+ */
+export function lireFaqFiche(valeur: unknown): FaqFiche[] | null {
+  if (!Array.isArray(valeur) || valeur.length < 2 || valeur.length > 4) return null;
+  const liste: FaqFiche[] = [];
+  for (const element of valeur) {
+    if (typeof element !== "object" || element === null || Array.isArray(element)) return null;
+    const { question, reponse } = element as Record<string, unknown>;
+    if (!texteValide(question, QUESTION_MAX) || !texteValide(reponse, REPONSE_MAX)) return null;
+    liste.push({ question: question.trim(), reponse: reponse.trim() });
+  }
+  return liste;
+}
+
+const normaliser = (texte: string) => texte.trim().toLocaleLowerCase("fr").replace(/\s+/g, " ");
+
+function sansDoublons(items: ImageFaqItem[]): ImageFaqItem[] {
+  const vues = new Set<string>();
+  return items.filter((item) => {
+    const cle = normaliser(item.question);
+    if (vues.has(cle)) return false;
+    vues.add(cle);
+    return true;
+  });
+}
+
+/**
+ * Construit les questions/réponses de la fiche.
  *
  * @param attribution  Ligne de crédit affichée sur la page (elle contient déjà
  *                     l'auteur, la licence et la source) — réutilisée telle
  *                     quelle pour que la réponse « comment citer » soit exacte.
  * @param licenseLabel Licence lisible de l'image (ex. « CC BY 4.0 »).
+ * @param faqFiche     Questions de la fiche déjà validées par `lireFaqFiche`
+ *                     (`null` : les deux questions habituelles).
  */
 export function buildImageFaqItems(args: {
   attribution: string;
   licenseLabel: string;
   locale: ImageFaqLocale;
+  faqFiche?: FaqFiche[] | null;
 }): ImageFaqItem[] {
-  const { attribution, licenseLabel, locale } = args;
+  const { attribution, licenseLabel, locale, faqFiche } = args;
+
+  if (faqFiche && faqFiche.length > 0) {
+    return sansDoublons([
+      ...faqFiche.map((q) => ({ question: q.question, answer: q.reponse })),
+      locale === "en"
+        ? {
+            question: "Can I reuse this image?",
+            answer: `Yes, under the ${licenseLabel} license, with this credit: ${attribution}`,
+          }
+        : {
+            question: "Puis-je réutiliser cette image ?",
+            answer: `Oui, sous licence ${licenseLabel}, avec ce crédit : ${attribution}`,
+          },
+    ]);
+  }
 
   if (locale === "en") {
     return [
