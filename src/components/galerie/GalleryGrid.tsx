@@ -105,8 +105,9 @@ export function GalleryGrid({
               aria-label={t.alt ?? t.title ?? "Image"}
             >
               <article className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-md">
-                {/* Image + badge CC BY — aspect-[4/3] fixe pour uniformité des cartes */}
-                <figure className="bg-bg relative aspect-[4/3] overflow-hidden">
+                {/* Image + badge CC BY — cadre carré fixe ; le visuel s'y loge ENTIER
+                    (object-contain) : aucune tête ni aucun titre coupé. */}
+                <figure className="bg-sand-deep relative aspect-square overflow-hidden">
                   <Image
                     src={imgSrc}
                     alt={t.alt ?? t.title ?? "Visuel Axion-IA"}
@@ -117,7 +118,7 @@ export function GalleryGrid({
                     {...(lqipDataUrl ? { blurDataURL: lqipDataUrl } : {})}
                     priority={idx === 0 && firstImagePriority}
                     {...(idx === 0 && firstImagePriority ? { fetchPriority: "high" as const } : {})}
-                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                   {/* Badge CC BY 4.0 */}
                   <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">

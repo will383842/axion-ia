@@ -126,18 +126,26 @@ describe("registre muet", () => {
   it("sans case, même si l'UI ne l'envoie pas : refus, rien d'écrit ni d'envoyé", async () => {
     const r = await appliquerDecision(ID, "contresigner", null, undefined, { acteurId: ADMIN });
     expect(r).toMatchObject({ ok: false });
-    expect((r as { message: string }).message).toContain("J'ai vérifié sur le Kbis");
+    expect((r as { message: string }).message).toContain(
+      "J'ai vérifié sur le justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE)",
+    );
     refusSansEcriture();
   });
 
   it("l'aperçu se prépare et demande la case", async () => {
     const r = await apercuDecision(ID, "contresigner", null);
     expect(r).toMatchObject({ ok: true });
-    expect((r as { kbisACocher?: string }).kbisACocher).toContain("J'ai vérifié sur le Kbis");
+    expect((r as { kbisACocher?: string }).kbisACocher).toContain(
+      "J'ai vérifié sur le justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE)",
+    );
   });
 
   it.each([
-    ["aucun Kbis", null, "Kbis non reçu"],
+    [
+      "aucun justificatif",
+      null,
+      "Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) non reçu",
+    ],
     ["Kbis déposé", "deposee", "jugez-le"],
     ["Kbis à retransmettre", "a_retransmettre", "à retransmettre"],
   ])("%s : refus même avec la case cochée", async (_n, etat, motif) => {

@@ -41,4 +41,9 @@ describe("HistoriquePieces", () => {
     expect(screen.getByText(/Autre : Procuration/)).toBeTruthy();
     expect(container.innerHTML).not.toContain("carte-identite-dupont");
   });
+
+  it("une photo n'affiche pas « à vérifier »", () => {
+    render(<HistoriquePieces pieces={[{ ...base, type: "photo", statut: "deposee" }]} />);
+    expect(screen.queryByText(/à vérifier/i)).toBeNull();
+  });
 });

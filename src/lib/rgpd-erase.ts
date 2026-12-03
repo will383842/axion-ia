@@ -2849,6 +2849,8 @@ export async function rejouerEffacements(
   const emailsManuelsContenu = emailsManuelsJournalises
     .filter((i) => i.endsWith(":contenu"))
     .map((i) => i.slice(0, -":contenu".length));
+  // Cible `emails_zoho_envoyes` : rien ne l'écrit encore, rien à rejouer — rejoué par #2815.
+  void ids("emails_zoho_envoyes");
   const unePurgePiloteAEuLieu =
     rencontresPilote.length + projetsPilote.length + contactsPilote.length > 0;
 

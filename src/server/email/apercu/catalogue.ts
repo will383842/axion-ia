@@ -534,7 +534,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-pieces-a-renvoyer": {
     categorie: "recrutement",
     quand:
-      "Bouton « Envoyer » du bloc « Demander les pièces à l'apporteur » de la fiche, après aperçu : pièces à retransmettre et, si le registre est indisponible, extrait Kbis",
+      "Bouton « Envoyer » du bloc « Demander les pièces à l'apporteur » de la fiche, après aperçu : pièces à retransmettre et, si le registre est indisponible, justificatif d'immatriculation",
     destinataire: "l'apporteur dont le dossier signé attend des pièces",
     source: "features/apporteurs-reseau/envois.ts",
   },
@@ -640,7 +640,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-kbis-a-deposer": {
     categorie: "recrutement",
     quand:
-      "Registre public muet sur le SIREN d'un dossier signé : demande d'un extrait Kbis (envoi automatique, une fois, relance à 7 jours — pas encore branché)",
+      "Registre public muet sur le SIREN d'un dossier signé : demande d'un justificatif d'immatriculation (envoi automatique, une fois, relance à 7 jours — pas encore branché)",
     destinataire: "l'apporteur dont le registre ne confirme pas l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },

@@ -60,12 +60,19 @@ describe("dépôt de la photo par l'action", () => {
   });
 
   it("sans droit PII : refus, aucune lecture de fiche ni écriture", async () => {
-    m.pii.mockReturnValue(false);
+    // Vrai rôle refusé : droit d'engager (exigerAdmin) accordé à tort, mais pas de lecture des PII.
+    m.auth.mockResolvedValue({ user: { id: ADMIN, role: "secretaire" } });
+    m.pii.mockImplementation((role: string) => role === "admin");
     const r = await deposerPieceAdminAction(form());
     expect(r.ok).toBe(false);
     expect(m.fiche).not.toHaveBeenCalled();
     expect(m.deposer).not.toHaveBeenCalled();
     expect(m.log).not.toHaveBeenCalled();
+  });
+
+  it("succès photo : « Photo enregistrée. », sans « à vérifier »", async () => {
+    const r = await deposerPieceAdminAction(form());
+    expect(r).toEqual({ ok: true, message: "Photo enregistrée." });
   });
 
   it("sans session : refus", async () => {

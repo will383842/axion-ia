@@ -352,6 +352,14 @@ jamais un `DELETE`. Les colonnes ne se suppriment pas (elles portent des dates d
 5. Poser `GUIDES_RESEAU_FABRIQUE_ENABLED=true` avec `coolify-drapeau.yml` (cible site, `redeploy=true` : le site redémarre tout de suite et prend les trois réglages).
 6. Vérifier : un `POST` non signé sur `/api/interne/guides-reseau/contenu` répond 404 tant que c'est éteint, 401 une fois allumé.
 
+## `GUIDES_FORMAT_LIVRE_ENABLED` — fabrique du PDF au format « livre » (lot L2)
+
+🔴 **Éteint par défaut** (vrai seulement si la valeur est exactement `true`), lu au runtime, conteneur **app**. Il ne sert que si `GUIDES_RESEAU_FABRIQUE_ENABLED` est déjà allumé.
+
+- **Éteint** : un corps v2 (`schema: 2`) est refusé en 422 `format_livre_desactive`, rien n'est lu ni écrit ; le corps v1 marche exactement comme avant.
+- **Allumé** : le corps v2 `{ schema: 2, code, version, sha256Texte, contenu }` est validé (schéma strict de `contenu-livre.ts`, total ≤ 60 000 caractères sinon 400, empreinte, mots interdits sur tous les textes sauf `chiffres[].valeur`) puis rendu par `guide-livre-pdf`. Corps limité à 160 Ko.
+- **Retour arrière** : éteindre l'interrupteur. À déclarer dans `coolify-drapeau.yml` avant l'allumage (fichier hors périmètre du lot L2).
+
 ## `APPORTEURS_KBIS_AUTO` — demande de Kbis automatique + relance J+7 (chantier #39, PR 4)
 
 ⚠️ Contrairement aux interrupteurs ci-dessus, celui-ci se lit dans le **worker** (conteneur worker,

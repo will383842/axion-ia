@@ -5,10 +5,16 @@
 // console : la vignette est servie par la route protégée des pièces (`private, no-store`). Pas de
 // next/image distant : une <img> à taille fixe (CLS 0). Sans photo : un cercle d'initiales.
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 
-import { DeposerPieceAdmin } from "./DeposerPieceAdmin";
 import { PhotoAgrandissable } from "./PhotoAgrandissable";
+
+// Chargé à la demande : le formulaire de dépôt n'est utile qu'au clic (budget console).
+const DeposerPieceAdmin = dynamic(
+  () => import("./DeposerPieceAdmin").then((m) => ({ default: m.DeposerPieceAdmin })),
+  { ssr: false },
+);
 
 const TAILLE = 96;
 
@@ -23,18 +29,24 @@ export function PhotoApporteur({
   prenom,
   nom,
   lienPhoto,
+  peutDeposer,
 }: {
   apporteurId: string;
   prenom: string;
   nom: string;
   /** Lien de la route protégée des pièces ; `null` = pas de photo. */
   lienPhoto: string | null;
+  /**
+   * Droit de lire la route des pièces et de déposer (administrateurs). Sans lui : cercle
+   * d'initiales seul, ni lien vers la photo ni bouton.
+   */
+  peutDeposer: boolean;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const bouton = lienPhoto ? "Remplacer la photo" : "Ajouter une photo";
   return (
     <div className="flex flex-col items-start gap-[var(--space-admin-2)]">
-      {lienPhoto ? (
+      {lienPhoto && peutDeposer ? (
         <PhotoAgrandissable
           src={lienPhoto}
           prenom={prenom}
@@ -50,15 +62,17 @@ export function PhotoApporteur({
           {initiales(prenom, nom)}
         </div>
       )}
-      <button
-        type="button"
-        className="admin-button-secondary"
-        aria-expanded={ouvert}
-        onClick={() => setOuvert((o) => !o)}
-      >
-        {bouton}
-      </button>
-      {ouvert ? (
+      {peutDeposer ? (
+        <button
+          type="button"
+          className="admin-button-secondary"
+          aria-expanded={ouvert}
+          onClick={() => setOuvert((o) => !o)}
+        >
+          {bouton}
+        </button>
+      ) : null}
+      {peutDeposer && ouvert ? (
         <DeposerPieceAdmin apporteurId={apporteurId} cible={null} typeFige="photo" />
       ) : null}
     </div>

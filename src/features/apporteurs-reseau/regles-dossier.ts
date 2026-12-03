@@ -83,7 +83,7 @@ export const LIBELLE_PIECE: Readonly<Record<TypePiece, string>> = {
   rib: "RIB",
   rc_pro: "Attestation d'assurance RC pro",
   vigilance: "Attestation URSSAF de vigilance",
-  immatriculation: "Extrait d'immatriculation (Kbis ou extrait RNE)",
+  immatriculation: "Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE)",
   autre: "Autre pièce",
   photo: "Photo",
 };
@@ -93,7 +93,8 @@ export const AIDE_PIECE: Readonly<Record<TypePiece, string>> = {
   rib: "À votre nom ou à celui de votre société.",
   rc_pro: "Facultatif : seulement si vous en avez une.",
   vigilance: "Gratuite, à télécharger dans votre espace URSSAF. Moins de 6 mois.",
-  immatriculation: "Gratuit sur data.inpi.fr.",
+  immatriculation:
+    "Extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en quelques minutes sur annuaire-entreprises.data.gouv.fr. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle (micro-entreprise).",
   autre: "Déposée par l'équipe, jamais demandée à l'apporteur.",
   photo:
     "Photo de la personne, pour la console seulement : jamais demandée ni montrée à l'apporteur.",

@@ -70,6 +70,8 @@ function estStub(): boolean {
 // Ce qu'un modèle ne doit jamais contenir (décisions de Will) : adresse, montant, mentions interdites.
 const ADRESSE =
   /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:fr|com|net|org|io|eu)\/|\b[a-z0-9-]+\.(?:fr|com|net|org|io|eu)\b)/i;
+const SOURCES_PUBLIQUES =
+  /\b(?:data\.inpi\.fr|annuaire-entreprises\.data\.gouv\.fr|avis-situation-sirene\.insee\.fr)\b/gi;
 const MONTANT = /€|\b\d[\d\s.,]*\s?(?:euros?|eur)\b/i;
 const INTERDITS: ReadonlyArray<[RegExp, string]> = [
   [/grenoble/i, "Grenoble"],
@@ -122,8 +124,8 @@ function controlerChamp(
       return "{lien} n'est disponible que dans le modèle « Kbis à déposer » : les autres e-mails portent déjà leur bouton.";
     }
   }
-  // « data.inpi.fr » figure dans le texte par défaut du Kbis (registre public, pas un lien personnel).
-  if (ADRESSE.test(valeur.replace(/\bdata\.inpi\.fr\b/gi, ""))) {
+  // Sources publiques citées par le texte par défaut du justificatif (pas un lien personnel).
+  if (ADRESSE.test(valeur.replace(SOURCES_PUBLIQUES, ""))) {
     return "Aucune adresse web dans un modèle : le lien personnel se place avec {lien}, il ne s'écrit jamais dans le texte.";
   }
   if (MONTANT.test(valeur)) return "Aucun prix ni montant dans un modèle d'e-mail.";

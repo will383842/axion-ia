@@ -255,7 +255,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       }))
     : [];
   // Photo (console seulement) : lue et affichée pour qui voit les données personnelles, sinon rien.
-  const photo = voitPii ? await lirePhotoCourante(d.id).catch(() => null) : null;
+  const peutPhoto = voitPii && peutEngager(acces.role, "contresigner");
+  const photo = peutPhoto ? await lirePhotoCourante(d.id).catch(() => null) : null;
   const pieces: PieceAffichee[] = d.pieces.map((p) => ({
     id: p.id,
     type: p.type,
@@ -285,6 +286,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
             prenom={d.prenom}
             nom={d.nom}
             lienPhoto={photo ? `${base}/${d.id}/pieces/${photo.id}` : null}
+            peutDeposer={peutPhoto}
           />
         ) : null}
         <div className="min-w-0 flex-1">
@@ -351,7 +353,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           ) : null}
           {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
             <Ligne
-              libelle="Kbis"
+              libelle="Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE)"
               valeur={
                 <EtatKbis
                   raison={d.declarations[CLE_REGISTRE_RAISON]}
