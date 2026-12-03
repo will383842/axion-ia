@@ -36,6 +36,7 @@ import {
   PIECES_VIGILANCE,
   type TypePiece,
 } from "./regles";
+import { CLE_KBIS_DEMANDE_AT } from "./marqueur-registre";
 import { numeroTvaValide } from "./regles-dossier";
 import { signalerErreurReseau } from "./signaler";
 import { enregistrerSiret, siretDe } from "./siret-apporteur";
@@ -433,6 +434,11 @@ export async function enregistrerActivite(
       select: { declarations: true },
     });
     declarations = { ...((lu?.declarations as Record<string, string> | null) ?? {}) };
+    // Une ancienne date de demande Kbis ne doit pas bloquer une nouvelle demande, mais elle
+    // survit quand le registre reste muet (marqueur déjà présent et reposé).
+    if (!s.registreIndisponible || !(CLE_REGISTRE_INDISPONIBLE in declarations)) {
+      delete declarations[CLE_KBIS_DEMANDE_AT];
+    }
     if (s.registreIndisponible) {
       declarations[CLE_REGISTRE_INDISPONIBLE] = new Date().toISOString();
       declarations[CLE_REGISTRE_RAISON] = s.registreRaison ?? "indisponible";
@@ -613,6 +619,7 @@ export async function enregistrerDeclarations(
     ),
   );
   if (options.registreConfirme) {
+    delete techniques[CLE_KBIS_DEMANDE_AT];
     delete techniques[CLE_REGISTRE_INDISPONIBLE];
     delete techniques[CLE_REGISTRE_RAISON];
   }
