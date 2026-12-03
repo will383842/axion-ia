@@ -54,12 +54,13 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { envoyerDemandePieces, preparerDemandePieces } from "../verification";
+import { LIGNE_KBIS_DEMANDE, envoyerDemandePieces, preparerDemandePieces } from "../verification";
+import { PIECE_REDEMANDEE } from "../kbis-auto";
 
 const SIREN = "552032534";
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const KBIS =
-  "Justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes.";
+  "Justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle.";
 
 const dossier = (over: Record<string, unknown> = {}) => ({
   id: ID,
@@ -87,6 +88,21 @@ beforeEach(() => {
   h.lireDossier.mockResolvedValue(dossier());
   h.registre.mockResolvedValue({ ok: false, raison: "indisponible" });
   h.decl.mockReturnValue({ _registre_indisponible: "2026-11-01T10:00:00.000Z" });
+});
+
+describe("règle société / entreprise individuelle", () => {
+  it("les deux textes de redemande disent que le Kbis ou le RNE liste les dirigeants", () => {
+    for (const t of [LIGNE_KBIS_DEMANDE, PIECE_REDEMANDEE]) {
+      expect(t).toMatch(/dirigeants/);
+      expect(t).toMatch(/entreprise individuelle/);
+      expect(t).not.toMatch(/grenoble|généré par/i);
+    }
+  });
+
+  it("« moins de 3 mois » : une seule fois dans l'e-mail « pièces à renvoyer »", () => {
+    expect(LIGNE_KBIS_DEMANDE.match(/moins de 3 mois/g)?.length ?? 0).toBeLessThanOrEqual(1);
+    expect(PIECE_REDEMANDEE.match(/moins de 3 mois/g)?.length ?? 0).toBeLessThanOrEqual(1);
+  });
 });
 
 describe("une seule demande", () => {
