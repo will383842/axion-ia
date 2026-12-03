@@ -1,0 +1,19 @@
+# Identité locale — Nanterre
+
+Agglomération : Métropole du Grand Paris. Consultation des sources : 2026-12-03.
+
+## Repères vérifiés
+
+### 1. Sainte-Geneviève et la cathédrale
+- Nanterre est le village natal de sainte Geneviève (fête le 3 janvier) ; l'ancienne église du village est devenue cathédrale en 1966.
+- Source : https://m.nanterre.fr/1374-la-cathedrale-sainte-genevieve.htm (consultée le 2026-12-03).
+- Proposition de phrase : « Ici, on naît à la même ville que la patronne de Paris : un fait que les habitants aiment rappeler. »
+
+### 2. La rosière de Nanterre
+- Tradition de couronnement d'une jeune fille méritante, devenue cérémonie civile depuis 1881 ; une photographie de 1920 des collections Albert-Kahn en montre le couronnement dans l'actuel parc de l'ancienne mairie ; célébrée à la Pentecôte en 1965.
+- Source : https://collections.albert-kahn.hauts-de-seine.fr/document/couronnement-de-la-rosiere/617aa7e0cf8b8968b338b949 (consultée le 2026-12-03).
+- Proposition de phrase : « La rosière, c'est une vieille fête de la ville : on la raconte aux plus jeunes en regardant de vieilles photographies. »
+
+## Écartés
+- Maison de la Musique, parc André-Malraux, Mont-Valérien : aucune source dans cette passe.
+- Moins de 3 repères : à compléter.
