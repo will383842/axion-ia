@@ -6,6 +6,7 @@ import Link from "next/link";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { ArrowRight, Target, TrendingUp, ShieldCheck, Quote, Clock, Sparkles } from "lucide-react";
 
 import { routing, type Locale } from "@/i18n/routing";
@@ -463,6 +464,9 @@ export default async function SecteurPilier({ params }: Props) {
           </div>
         </Container>
       </section>
+
+      {/* Infographies reçues pour ce secteur — après « Qui vous accompagne », avant la FAQ. */}
+      <InfographiesDeLaPage chemin={`/fr/secteurs/${secteur}`} locale={loc} />
 
       {/* OBJECTIONS — FAQ sectorielle (Speakable via data-faq-q/a) */}
       {faqItems.length > 0 ? (

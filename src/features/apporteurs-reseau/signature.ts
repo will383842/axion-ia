@@ -37,7 +37,7 @@ import { lireRegistre } from "./annuaire";
 import { pieceContratDeLAccuse } from "./documents-joints";
 import { enregistrerDeclarations, lireDossierParLien } from "./donnees";
 import { jugerAdmission, LIBELLE_REFUS_ADMISSION } from "./regles";
-import { CONTRAT_VERSION } from "./contrat-v2";
+import { CONTRAT_VERSION_EN_SERVICE } from "./contrat-v2-9";
 import { alerterSignatureApporteur } from "./alerte-telegram";
 import { envoyer } from "./envois";
 import { urlDossier } from "./jeton";
@@ -196,7 +196,7 @@ export async function signerContrat(e: {
     acceptations,
     declarations,
     texteSha256: sha256,
-    version: CONTRAT_VERSION,
+    version: CONTRAT_VERSION_EN_SERVICE,
     valeurs,
     texte,
   };

@@ -1,10 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   ROUTES_AVEC_INFOGRAPHIES,
   estRouteAvecInfographies,
 } from "../../../src/server/epingles/routes-avec-infographies";
+
+const COMPOSANT =
+  /import\s*\{[^}]*\bInfographiesDeLaPage\b[^}]*\}\s*from\s*["']@\/components\/epingles\/InfographiesDeLaPage["']/;
+
+function lire(chemin: string): string | null {
+  const p = join(process.cwd(), chemin);
+  return existsSync(p) ? readFileSync(p, "utf8") : null;
+}
+
+function resoudre(spec: string): string | null {
+  if (!spec.startsWith("@/")) return null;
+  const base = `src/${spec.slice(2)}`;
+  for (const c of [`${base}.tsx`, `${base}.ts`, `${base}/index.tsx`])
+    if (existsSync(join(process.cwd(), c))) return c;
+  return null;
+}
+
+/** Vrai si la page importe le composant, ou importe un fichier `@/…` qui l'importe. */
+function importeLeComposant(fichier: string): boolean {
+  const code = lire(fichier);
+  if (!code) return false;
+  if (COMPOSANT.test(code)) return true;
+  for (const m of code.matchAll(/from\s*["'](@\/[^"']+)["']/g)) {
+    const cible = resoudre(m[1]!);
+    const sous = cible ? lire(cible) : null;
+    if (sous && COMPOSANT.test(sous)) return true;
+  }
+  return false;
+}
 
 describe("ROUTES_AVEC_INFOGRAPHIES (liste fermée de départ)", () => {
   it("chaque entrée désigne une page qui existe", () => {
@@ -49,6 +78,11 @@ describe("ROUTES_AVEC_INFOGRAPHIES (liste fermée de départ)", () => {
     ])
       expect(estRouteAvecInfographies(c), c).toBe(false);
   });
-  // S-3 : un test lira chaque page.tsx listée et exigera l'import du composant.
-  it.todo("chaque page.tsx listée importe InfographiesDeLaPage (S-3)");
+  // S-3 : chaque page listée porte le composant — directement, ou par un pied commun (une
+  // seule marche d'import : les 9 sous-pages `implementation/<x>` passent par
+  // `ImplementationSubPageExtras`, qui porte le bloc pour les neuf).
+  it("chaque page.tsx listée importe InfographiesDeLaPage (S-3)", () => {
+    for (const r of ROUTES_AVEC_INFOGRAPHIES)
+      expect(importeLeComposant(r.fichierPage), r.fichierPage).toBe(true);
+  });
 });
