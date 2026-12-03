@@ -7,7 +7,7 @@
  */
 import React from "react";
 import path from "node:path";
-import { Document, Page, Text, View, Image, Link, StyleSheet, Font } from "@react-pdf/renderer";
+import { Document, Page, Text, View, Image, Link, StyleSheet } from "@react-pdf/renderer";
 import { IDENTITE_LEGALE, COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { COULEURS_MARQUE as C } from "@/lib/brand/couleurs-marque";
 // Plomberie PDF (polices enregistrées à l'import, nettoyage d'espaces) empruntée à `registre-pdf` : AUCUN import
@@ -21,6 +21,10 @@ const MARGE = 56;
 const LOGO = path.join(process.cwd(), "public", "logo-axion-ia.png");
 /** Page de contact existante du site (jamais la réservation payante). */
 export const LIEN_CONTACT = "https://axion-ia.com/fr/contact";
+
+// Pas de coupure de mot en fin de ligne (« con-tact »). Réglé sur chaque texte du guide, jamais
+// globalement : le réglage global de @react-pdf toucherait aussi les factures et documents Qualiopi.
+const SANS_COUPURE = (mot: string): string[] => [mot];
 
 const s = StyleSheet.create({
   // Couverture
@@ -191,23 +195,41 @@ function SectionBloc({ section, i }: { section: SectionGuide; i: number }) {
       {/* Titre + premier paragraphe indissociables : jamais de titre orphelin en bas de page. */}
       <View wrap={false}>
         <View style={s.enteteSection}>
-          <Text style={s.grandNum}>{num(i)}</Text>
-          <Text style={s.titreSection}>{txt(section.titre)}</Text>
+          <Text hyphenationCallback={SANS_COUPURE} style={s.grandNum}>
+            {num(i)}
+          </Text>
+          <Text hyphenationCallback={SANS_COUPURE} style={s.titreSection}>
+            {txt(section.titre)}
+          </Text>
         </View>
-        {premier !== undefined && <Text style={s.paragraphe}>{txt(premier)}</Text>}
+        {premier !== undefined && (
+          <Text hyphenationCallback={SANS_COUPURE} style={s.paragraphe}>
+            {txt(premier)}
+          </Text>
+        )}
       </View>
       {suite.map((p, j) => (
-        <Text key={j} style={s.paragraphe} orphans={3} widows={3}>
+        <Text
+          hyphenationCallback={SANS_COUPURE}
+          key={j}
+          style={s.paragraphe}
+          orphans={3}
+          widows={3}
+        >
           {txt(p)}
         </Text>
       ))}
       {section.puces.length > 0 && (
         <View style={s.encadre} wrap={false}>
-          <Text style={s.encadreTitre}>À retenir</Text>
+          <Text hyphenationCallback={SANS_COUPURE} style={s.encadreTitre}>
+            À retenir
+          </Text>
           {section.puces.map((p, j) => (
             <View key={j} style={s.puce}>
               <View style={s.pastille} />
-              <Text style={s.puceTexte}>{txt(p)}</Text>
+              <Text hyphenationCallback={SANS_COUPURE} style={s.puceTexte}>
+                {txt(p)}
+              </Text>
             </View>
           ))}
         </View>
@@ -221,12 +243,15 @@ export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
   const sousTitre = sousTitreCouverture(contenu);
   const enteteFixe = (
     <>
-      <Text style={s.entete} fixed>
+      <Text hyphenationCallback={SANS_COUPURE} style={s.entete} fixed>
         {txt(contenu.titre)}
       </Text>
       <View style={s.piedPage} fixed>
-        <Text>Axion IA</Text>
-        <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
+        <Text hyphenationCallback={SANS_COUPURE}>Axion IA</Text>
+        <Text
+          hyphenationCallback={SANS_COUPURE}
+          render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`}
+        />
       </View>
     </>
   );
@@ -246,27 +271,41 @@ export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
             {/* eslint-disable-next-line jsx-a11y/alt-text -- <Image> de @react-pdf, pas un <img> HTML */}
             <Image src={LOGO} style={s.logoImg} />
           </View>
-          <Text style={s.surtitre}>Guide pratique</Text>
+          <Text hyphenationCallback={SANS_COUPURE} style={s.surtitre}>
+            Guide pratique
+          </Text>
         </View>
         <View style={s.corpsCouv}>
           <View style={s.filet} />
-          <Text style={s.titreCouv}>{txt(contenu.titre)}</Text>
-          {sousTitre !== "" && <Text style={s.sousTitre}>{sousTitre}</Text>}
+          <Text hyphenationCallback={SANS_COUPURE} style={s.titreCouv}>
+            {txt(contenu.titre)}
+          </Text>
+          {sousTitre !== "" && (
+            <Text hyphenationCallback={SANS_COUPURE} style={s.sousTitre}>
+              {sousTitre}
+            </Text>
+          )}
         </View>
         <View style={s.pied}>
-          <Text>Axion IA</Text>
-          <Text>Partout en France</Text>
+          <Text hyphenationCallback={SANS_COUPURE}>Axion IA</Text>
+          <Text hyphenationCallback={SANS_COUPURE}>Partout en France</Text>
         </View>
       </Page>
 
       {/* Sommaire */}
       <Page size="A4" style={s.page}>
         {enteteFixe}
-        <Text style={s.titreSommaire}>Sommaire</Text>
+        <Text hyphenationCallback={SANS_COUPURE} style={s.titreSommaire}>
+          Sommaire
+        </Text>
         {contenu.sections.map((sec, i) => (
           <View key={i} style={s.ligneSommaire} wrap={false}>
-            <Text style={s.numSommaire}>{num(i)}</Text>
-            <Text style={s.texteSommaire}>{txt(sec.titre)}</Text>
+            <Text hyphenationCallback={SANS_COUPURE} style={s.numSommaire}>
+              {num(i)}
+            </Text>
+            <Text hyphenationCallback={SANS_COUPURE} style={s.texteSommaire}>
+              {txt(sec.titre)}
+            </Text>
           </View>
         ))}
       </Page>
@@ -284,17 +323,25 @@ export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
         {enteteFixe}
         <View style={{ marginTop: 120 }}>
           <View style={s.filet} />
-          <Text style={s.titreFin}>Aller plus loin</Text>
-          <Text style={s.texteFin}>
+          <Text hyphenationCallback={SANS_COUPURE} style={s.titreFin}>
+            Aller plus loin
+          </Text>
+          <Text hyphenationCallback={SANS_COUPURE} style={s.texteFin}>
             Vous voulez échanger sur votre situation ? Écrivez-nous ou prenez contact : nous vous
             répondons avec plaisir, partout en France.
           </Text>
-          <Link src={LIEN_CONTACT} style={s.boutonLien}>
+          <Link src={LIEN_CONTACT} style={s.boutonLien} hyphenationCallback={SANS_COUPURE}>
             Contacter Axion IA
           </Link>
-          <Text style={s.urlFin}>{LIEN_CONTACT}</Text>
-          <Text style={s.coord}>{entite}</Text>
-          <Text style={s.coord}>{COORDONNEES_PUBLIQUES.contactEmail}</Text>
+          <Text hyphenationCallback={SANS_COUPURE} style={s.urlFin}>
+            {LIEN_CONTACT}
+          </Text>
+          <Text hyphenationCallback={SANS_COUPURE} style={s.coord}>
+            {entite}
+          </Text>
+          <Text hyphenationCallback={SANS_COUPURE} style={s.coord}>
+            {COORDONNEES_PUBLIQUES.contactEmail}
+          </Text>
         </View>
       </Page>
     </Document>
@@ -302,7 +349,5 @@ export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
 }
 
 export async function rendreGuidePdf(contenu: ContenuGuide): Promise<Buffer> {
-  // Pas de coupure de mot en fin de ligne (« con-tact ») : plus lisible, surtout en couverture.
-  Font.registerHyphenationCallback((mot) => [mot]);
   return enBuffer(<GuidePdf contenu={contenu} />);
 }
