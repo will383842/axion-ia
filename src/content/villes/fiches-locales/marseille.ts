@@ -220,4 +220,41 @@ export const FICHE_MARSEILLE: FicheLocale = {
       a: "Non. Aix-Marseille Université, le Pôle Mer Méditerranée, Aktantis et l’aéroport Marseille Provence sont des repères publics, relus sur leurs sites officiels avant publication. Aucun accord ne nous lie à eux et nous ne citons aucune entreprise privée, pour qu’aucun nom ne passe pour une référence client. Les adresses web et les dates de consultation sont rassemblées en bas de page.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Marseille se dit la doyenne des villes françaises : en 600 avant J.-C., selon l’office de tourisme, des Grecs venus de Phocée ont débarqué dans la calanque du Lacydon, l’actuel Vieux-Port. Sur le quai de la Fraternité, l’ancien quai des Belges, un petit marché permet encore d’acheter le poisson directement aux pêcheurs. Plus haut, Notre-Dame de la Garde, la Bonne Mère, domine la ville depuis une colline de 154 mètres et offre une vue à 360°.",
+        sources: [
+          "https://www.marseille-tourisme.com/decouvrez-marseille/culture-et-patrimoine/le-vieux-port-marseille-1er-fr-2799545/",
+          "https://www.marseille-tourisme.com/decouvrez-marseille/traditions/marche-aux-poissons-marseille/",
+          "https://www.marseille-tourisme.com/en/discover-marseille/highlights/the-essentials/notre-dame-de-la-garde/",
+          "https://www.marseille-tourisme.com/decouvrez-marseille/culture-et-patrimoine/sites-et-monuments/la-basilique-notre-dame-de-la-garde/",
+        ],
+      },
+      {
+        texte:
+          "Le château d’eau du palais Longchamp, élevé entre 1862 et 1869, célèbre l’arrivée à Marseille des eaux de la Durance par le canal de Marseille. Le Mucem, qui occupe le J4 et le fort Saint-Jean, a ouvert en 2013, l’année où la ville était capitale européenne de la culture. Côté savoir-faire, l’office de tourisme fait remonter les premiers savonniers connus à la fin du XIVᵉ siècle, et des savonneries familiales comme le Fer à Cheval, la Savonnerie du Midi ou le Sérail poursuivent le métier.",
+        sources: [
+          "https://www.marseille-tourisme.com/decouvrez-marseille/culture-et-patrimoine/palais-longchamp-marseille-fr-2799643/",
+          "https://www.mucem.org/en/the-mucem",
+          "https://mucem.org/en/mucem-can-be-visited-on-three-unique-sites/j4/",
+          "https://admin.mucem.org/wp-content/uploads/2025/06/mucem_ra_2013.pdf",
+          "https://www.marseille-tourisme.com/en/discover-marseille/traditions/marseille-soap/",
+        ],
+      },
+      {
+        texte:
+          "Le Four des Navettes a été fondé en 1781 dans le quartier Saint-Victor ; chaque 2 février, une procession de la Chandeleur part du Vieux-Port vers l’abbaye, et l’archevêque bénit le four et les navettes. Dans la métropole, Aubagne, commune voisine, a pris le relais de Marseille, où fut tenue en 1803 la première foire aux santons ; celle d’Aubagne a été lancée en 1967 par le santonnier Marius Chave. À Cassis, autre voisine, l’appellation Cassis est reconnue en AOC depuis le 15 mai 1936.",
+        sources: [
+          "https://www.marseille-tourisme.com/offres/le-four-des-navettes-marseille-2eme-fr-3951094/",
+          "https://www.marseille-tourisme.com/decouvrez-marseille/traditions/la-chandeleur-a-marseille/",
+          "https://www.culture.gouv.fr/fr/Media/Medias-creation-rapide/Les-savoir-faire-des-santonniers-de-Provence-Bouches-du-Rhone-VD.pdf",
+          "https://www.aubagne.fr/app/uploads/2024/06/livret-expo-santonniers-inspires.pdf",
+          "https://calanques-parcnational.fr/fr/terroir-de-cassis",
+        ],
+      },
+    ],
+  },
 };
