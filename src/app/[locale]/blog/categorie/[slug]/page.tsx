@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AUTEUR_ARTICLE } from "@/lib/blog/auteur-article";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -80,7 +81,7 @@ async function loadItems(slug: string, locale: Locale): Promise<CategoryItem[]> 
   }));
   const dbArticles: CategoryItem[] = (await getDbArticlesByCategorySlug(slug, locale)).map((a) => ({
     ...a,
-    author: "Manon",
+    author: AUTEUR_ARTICLE.nom,
   }));
   // Content-gen (DB) en premier (contenu le plus récent), puis FS legacy.
   return [...dbArticles, ...fsPosts];

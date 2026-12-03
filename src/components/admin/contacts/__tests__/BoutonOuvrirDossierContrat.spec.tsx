@@ -135,7 +135,11 @@ describe("BoutonOuvrirDossierContrat", () => {
     it("« Annuler » en mode creerAvant : ni envoi ni nouvelle création, le bouton revient", async () => {
       rendre();
       fireEvent.click(screen.getByRole("button", { name: LIBELLE }));
-      fireEvent.click(await screen.findByRole("button", { name: "Annuler" }));
+      // L'aperçu s'affiche avant la fin de la transition : « Annuler » reste désactivé
+      // jusque-là, et un clic sur un bouton désactivé est ignoré.
+      const annuler = await screen.findByRole("button", { name: "Annuler" });
+      await waitFor(() => expect((annuler as HTMLButtonElement).disabled).toBe(false));
+      fireEvent.click(annuler);
       expect(envoyer).not.toHaveBeenCalled();
       expect(creer).toHaveBeenCalledTimes(1);
       const b = await screen.findByRole("button", { name: /Réessayer l'envoi du lien/ });
@@ -152,7 +156,8 @@ describe("BoutonOuvrirDossierContrat", () => {
       fireEvent.click(screen.getByRole("button", { name: LIBELLE }));
       await screen.findByText("Rendez-vous annulé.");
       expect(screen.queryByRole("button", { name: /Confirmer/ })).toBeNull();
-      expect(screen.getByRole("button", { name: LIBELLE })).toBeTruthy();
+      // Le message précède la fin de la transition : le bouton est d'abord « Préparation… ».
+      expect(await screen.findByRole("button", { name: LIBELLE })).toBeTruthy();
       expect(envoyer).not.toHaveBeenCalled();
     });
 

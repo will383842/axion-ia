@@ -184,3 +184,36 @@ describe("EmailsEnvoyesDeLaFiche", () => {
     expect(html).toContain("D&#x27;autres e-mails existent au-delà de cette liste");
   });
 });
+
+describe("🔴 ligne écrite à la main dans Zoho (2026-12)", () => {
+  const zoho = ligne({
+    id: "zoho:abc",
+    template: "zoho-manuel",
+    origine: "zoho-manuel",
+    lienZoho: "https://mail.zoho.eu/zm/#mail/folder/sent/p/123",
+    objet: "Suite à notre échange",
+  });
+
+  it("badge « envoyé à la main (Zoho) », lien « Ouvrir dans Zoho » vers le dossier sent, pas de lien du journal", () => {
+    const html = rendre({ emails: [zoho] });
+    expect(html).toContain("envoyé à la main (Zoho)");
+    expect(html).toContain("Suite à notre échange");
+    expect(html).toContain("Ouvrir dans Zoho");
+    expect(html).toContain('href="https://mail.zoho.eu/zm/#mail/folder/sent/p/123"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).not.toContain("Voir la copie exacte");
+    expect(html).not.toContain("/emails-envoyes/zoho");
+    // Le nom de gabarit technique n'est pas montré.
+    expect(html).not.toContain("zoho-manuel");
+  });
+
+  it("objet vide (effacé RGPD) : « (effacé) »", () => {
+    expect(rendre({ emails: [{ ...zoho, objet: null }] })).toContain("(effacé)");
+  });
+
+  it("les lignes du site restent inchangées, à côté", () => {
+    const html = rendre({ emails: [zoho, ligne()] });
+    expect(html).toContain(`/emails-envoyes/${ID}`);
+    expect(html).toContain("Voir la copie exacte");
+  });
+});

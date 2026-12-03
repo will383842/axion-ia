@@ -17,6 +17,7 @@ import {
   supprimerDefinitivement,
   type Issue,
 } from "./retrait";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 const ROLES = new Set(["super_admin", "admin"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,7 +51,9 @@ async function executer(
     if (r.ok) rafraichir(id);
     return r;
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteur-retrait", step: etape } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteur-retrait", step: etape },
+    });
     return { ok: false, message: "L'opération a échoué. Réessayez dans un instant." };
   }
 }

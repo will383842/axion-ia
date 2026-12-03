@@ -1,14 +1,16 @@
 // SOURCE UNIQUE de vérité : villes dont la page /fr/implantations/<région>/<ville>
 // est INDEXÉE par les moteurs (décision de la direction, 18/11/2026).
 //
-// Pages locales indexées au total : 59 = 1 hub France + 18 régions + 40 villes.
+// Pages locales indexées au total : 68 = 1 hub France + 18 régions + 49 villes (neuf villes ajoutées le
+// 2026-12-03 : leur fiche passe la porte de qualité, mesurée avec les onze autres encore en attente).
 // Toutes les autres pages ville et toutes les pages service × ville
 // (`*/par-ville/<ville>`) restent EN LIGNE, en `noindex, follow`, hors sitemaps :
 // aucune suppression, aucun changement d'URL.
 //
-// RÈGLE DE LA LISTE : communes de 100 000 habitants ou plus (recensement INSEE
-// porté par `data/*.ts`). Une ville plus petite n'entre qu'avec une preuve écrite
-// d'intervention et l'accord de la direction. Pas d'Ajaccio : la page Corse suffit.
+// RÈGLE DE LA LISTE : commune de toute taille dont la fiche locale passe la porte
+// de qualité (`villePasseLaPorte`, `qualite-indexation.ts`) ; Grenoble à part.
+// Les communes de 100 000 habitants ou plus (recensement INSEE porté par
+// `data/*.ts`) restent toutes dans la liste. Pas d'Ajaccio : la page Corse suffit.
 //
 // Cette liste est lue par `isVilleIndexable()` (core.ts), donc par : le meta
 // robots des pages ville, les sitemaps villes et images, l'outil site-explorer et,
@@ -29,11 +31,17 @@ export const VILLES_INDEXEES_SLUGS: ReadonlyArray<string> = [
   "boulogne-billancourt",
   "montreuil",
   "argenteuil",
+  "asnieres-sur-seine",
+  "aubervilliers",
+  "aulnay-sous-bois",
+  "colombes",
+  "courbevoie",
   // Provence-Alpes-Côte d'Azur
   "marseille",
   "nice",
   "toulon",
   "aix-en-provence",
+  "avignon",
   // Auvergne-Rhône-Alpes
   "lyon",
   "saint-etienne",
@@ -41,6 +49,7 @@ export const VILLES_INDEXEES_SLUGS: ReadonlyArray<string> = [
   "grenoble",
   "clermont-ferrand",
   "annecy",
+  "romans-sur-isere",
   // Occitanie
   "toulouse",
   "montpellier",
@@ -62,6 +71,8 @@ export const VILLES_INDEXEES_SLUGS: ReadonlyArray<string> = [
   // Hauts-de-France
   "lille",
   "amiens",
+  "dunkerque",
+  "tourcoing",
   // Bretagne
   "rennes",
   "brest",

@@ -21,6 +21,7 @@ import { useTranslations } from "next-intl";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { ancrageFaq, relierGraphe } from "@/lib/seo/gabarits-articles-jsonld";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ArticleTOC } from "@/components/seo/ArticleTOC";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
@@ -84,8 +85,8 @@ export function GabaritActualite(p: ArticleActualiteProps) {
       />
     ) : null;
 
-  const auteurNom = p.auteur?.nom ?? "Manon";
-  const auteurHref = p.auteur?.href ?? "/equipe/manon";
+  const auteurNom = p.bylineAuteur.nom;
+  const auteurHref = p.bylineAuteur.href;
 
   const ouverture = (
     <>
@@ -179,6 +180,7 @@ export function GabaritActualite(p: ArticleActualiteProps) {
         />
         <ArticleExpertQuote quote={p.expertQuote} locale={loc} />
         <ArticleFaq
+          ancrage={ancrageFaq(p.jsonLd, p.pageUrl)}
           items={p.faqItems}
           locale={loc}
           dateModified={p.dateMiseAJourIso}
@@ -190,10 +192,10 @@ export function GabaritActualite(p: ArticleActualiteProps) {
           <ArticleTransparencyBlock lastVerified={null} updateCycleDays={30} locale={loc} />
           <AuthorByline
             authorName={auteurNom}
-            authorSlug={p.auteur?.slug ?? "manon"}
-            {...(p.bylineManon
-              ? { authorAvatarUrl: p.bylineManon.avatarUrl, authorBio: p.bylineManon.bio }
-              : {})}
+            authorSlug={p.bylineAuteur.slug}
+            authorLinkedinUrl={p.bylineAuteur.linkedinUrl}
+            authorAvatarUrl={p.bylineAuteur.avatarUrl}
+            authorBio={p.bylineAuteur.bio}
             publishedAt={p.publieLe ? new Date(p.publieLe.iso) : null}
             emitJsonLd={false}
             locale={loc}
@@ -212,6 +214,7 @@ export function GabaritActualite(p: ArticleActualiteProps) {
           title={t("relatedTitle")}
           tone="sand"
           emitJsonLd
+          jsonLdId={`${p.pageUrl}#a-lire-aussi`}
         />
         <ArticlePrevNext
           prev={p.precedentSuivant.prev}
@@ -222,7 +225,13 @@ export function GabaritActualite(p: ArticleActualiteProps) {
         <CtaFin gabarit={GABARIT} />
       </div>
 
-      {p.jsonLd.map((noeud, i) => (
+      {relierGraphe(p.jsonLd, {
+        pageUrl: p.pageUrl,
+        locale: p.locale,
+        nom: p.titreComplet,
+        filAriane: p.filAriane,
+        photoAffichee: p.photo.src,
+      }).map((noeud, i) => (
         <JsonLd key={i} data={noeud as never} />
       ))}
     </div>

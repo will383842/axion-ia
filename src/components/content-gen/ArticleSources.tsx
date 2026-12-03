@@ -1,6 +1,7 @@
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import type { Locale } from "@/i18n/routing";
+import { dateLisible } from "@/lib/date-lisible";
 import {
   computeTrustTier,
   extractDomain,
@@ -149,7 +150,7 @@ export function ArticleSources({ items, locale, lastVerified }: ArticleSourcesPr
           <p className="text-fg-muted mt-4 text-sm">
             {isFr ? "Dernière vérification : " : "Last verified: "}
             <time dateTime={lastVerified} className="tabular-nums">
-              {lastVerified}
+              {dateLisible(lastVerified, locale)}
             </time>
           </p>
         ) : null}

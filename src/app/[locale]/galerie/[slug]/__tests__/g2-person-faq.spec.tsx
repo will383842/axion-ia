@@ -1,10 +1,9 @@
 // @vitest-environment node
 /**
  * G2 — décision D1 de Will sur la fiche d'une image de la galerie :
- *   - le créateur JSON-LD est la Person « Williams Jullin » (pas l'organisation
- *     seule), avec sa fiche d'autorité `/fr/equipe/williams` ;
- *   - la mention « Image générée par IA · Créée par Williams Jullin » est
- *     visible sous l'image ;
+ *   - le créateur JSON-LD est l'Organization « Axion IA SAS » (la Person « Williams Jullin »
+ *     seulement si l'image porte son portrait : aucune aujourd'hui) ;
+ *   - aucune mention du procédé de création n'est visible (règle de fer de Will) ;
  *   - la FAQ visible et le nœud `FAQPage` portent exactement le même texte.
  */
 import type { ReactNode } from "react";
@@ -163,8 +162,8 @@ beforeEach(() => {
   bd.findMany.mockReset().mockResolvedValue([]);
 });
 
-describe("G2 — créateur Person", () => {
-  it("l'ImageObject crédite l'organisation Axion IA SAS (image générique)", () => {
+describe("G2 — créateur (Organization tant qu'aucun portrait du fondateur)", () => {
+  it("l'ImageObject attribue l'image à l'Organization Axion IA SAS", () => {
     const graine = traduction();
     const jsonld = buildImageObjectJsonLd({
       image: graine.image as unknown as ImageArg,
@@ -177,14 +176,13 @@ describe("G2 — créateur Person", () => {
     const createur = jsonld.creator as Record<string, unknown>;
     expect(createur["@type"]).toBe("Organization");
     expect(createur.name).toBe("Axion IA SAS");
-    expect(jsonld.creditText).toBe("Axion IA SAS");
 
     // Le reste du bloc de droits est conservé.
     expect((jsonld.copyrightHolder as Record<string, unknown>)["@type"]).toBe("Organization");
     expect(jsonld.license).toBeTruthy();
   });
 
-  it("reste l'organisation même quand l'image est déclarée générée par IA", () => {
+  it("reste une Organization, sans nœud isBasedOn", () => {
     const graine = traduction();
     const jsonld = buildImageObjectJsonLd({
       image: graine.image as unknown as ImageArg,
@@ -194,37 +192,21 @@ describe("G2 — créateur Person", () => {
       pageUrl: "https://axion-ia.com/fr/galerie/tableau-de-bord-ia",
     });
 
-    expect((jsonld.isBasedOn as Record<string, unknown>)["@type"]).toBe("SoftwareApplication");
+    expect(jsonld.isBasedOn).toBeUndefined();
     expect((jsonld.creator as Record<string, unknown>)["@type"]).toBe("Organization");
   });
 });
 
 describe("G2 — mention visible", () => {
-  it("affiche le crédit sans mention de génération par IA", async () => {
+  it("affiche l'auteur sans mentionner le procédé de création", async () => {
     const html = await rendreHtml();
-    const visible = visibleSansJsonLd(html);
-    expect(visible).toContain("Crédit : Axion IA SAS");
-    expect(visible).not.toMatch(/générée par IA|générée par intelligence/i);
-  });
-});
-
-describe("Texte lu dans l'image", () => {
-  it("rend un h2 visible, sans <details>, quand le champ est rempli", async () => {
-    bd.findFirst.mockResolvedValue({ ...traduction(), embeddedText: "Gain : 42 %" });
-    const html = await rendreHtml();
-    expect(html).toMatch(/<h2[^>]*>Ce que dit l’image<\/h2>/);
-    expect(html).toContain("Gain : 42 %");
-    expect(html).not.toContain("<details");
-  });
-
-  it("est absent quand le champ est vide", async () => {
-    const html = await rendreHtml();
-    expect(html).not.toContain("Ce que dit l’image");
+    expect(visibleSansJsonLd(html)).toContain("Axion IA SAS");
+    expect(visibleSansJsonLd(html)).not.toMatch(/générée? par IA/i);
   });
 });
 
 describe("G2 — FAQ visible = FAQ JSON-LD", () => {
-  it("les trois réponses structurées sont mot pour mot dans le visible", async () => {
+  it("les deux réponses structurées sont mot pour mot dans le visible", async () => {
     const html = await rendreHtml();
     const visible = visibleSansJsonLd(html);
     const faq = noeudFaq(html);
@@ -255,5 +237,21 @@ describe("G2 — titre propre", () => {
     const html = await rendreHtml();
     const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1];
     expect(h1).toBe("Tableau de bord IA pour PME");
+  });
+});
+
+describe("Texte lu dans l'image", () => {
+  it("rend un h2 visible, sans <details>, quand le champ est rempli", async () => {
+    bd.findFirst.mockResolvedValue({ ...traduction(), embeddedText: "Gain : 42 %" });
+    const html = await rendreHtml();
+    expect(html).toMatch(/<h2[^>]*>Ce que dit l’image<\/h2>/);
+    expect(html).toContain("Gain : 42 %");
+    // Le bloc n'est pas un <details> replié (la FAQ, elle, en utilise).
+    expect(html).not.toMatch(/<details[^>]*>(?:(?!<\/details>)[\s\S])*Gain : 42 %/);
+  });
+
+  it("est absent quand le champ est vide", async () => {
+    const html = await rendreHtml();
+    expect(html).not.toContain("Ce que dit l’image");
   });
 });

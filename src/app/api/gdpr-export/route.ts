@@ -268,6 +268,76 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // Réseau d'apporteurs (2026-10-05) : le dossier de l'apporteur, ou qui a présenté la personne.
   const reseauApporteurs = await exporterReseauApporteurPour(email);
 
+  // Lot 39 — la fiche « Équipe » de l'apporteur (page demandée depuis l'espace) : ce qu'elle dit de la
+  // personne, l'état de sa photo, ses accords et la date d'effacement prévue. Ni le chemin du fichier
+  // photo (privé), ni l'adresse chiffrée, ni l'empreinte : ce ne sont pas des données de la personne.
+  const fichesEquipe = lookupHash
+    ? await ouAvertir(
+        "fichesEquipe",
+        (async () =>
+          // Par l'adresse, ET par le dossier apporteur de cette adresse (`apporteurReseauId`) : une fiche reliée
+          // au dossier doit sortir même si son empreinte d'adresse a changé ou manque.
+          prisma.teamMember.findMany({
+            where: {
+              OR: [
+                { contactEmailHash: lookupHash },
+                {
+                  apporteurReseauId: {
+                    in: (
+                      await prisma.apporteurReseau.findMany({
+                        where: { emailHash: lookupHash },
+                        select: { id: true },
+                      })
+                    ).map((d) => d.id),
+                  },
+                },
+              ],
+            },
+            orderBy: { createdAt: "desc" },
+            select: {
+              category: true,
+              status: true,
+              firstName: true,
+              jobTitle: true,
+              bioMd: true,
+              languages: true,
+              publicationConsentAt: true,
+              publicationConsentVersion: true,
+              pageClauseAccordAt: true,
+              pageClauseAccordVersion: true,
+              photoConsentAt: true,
+              photoConsentVersion: true,
+              photoEtat: true,
+              photoValideeAt: true,
+              photoRefusMotif: true,
+              photoEffaceeAt: true,
+              afficherVille: true,
+              effacementPrevuAt: true,
+              withdrawnAt: true,
+              createdAt: true,
+              // Ce que la fiche dit encore de la personne : lieu, réponses propres à la catégorie, adresse de la page.
+              slug: true,
+              locationLabel: true,
+              citySlug: true,
+              departmentCode: true,
+              categoryAnswers: true,
+              // Les réponses reçues (texte, version, état). Ni l'empreinte d'IP, ni le navigateur, ni le chemin
+              // du fichier photo, ni la note interne de relecture.
+              submissions: {
+                orderBy: { submittedAt: "desc" },
+                select: {
+                  questionnaireVersion: true,
+                  answers: true,
+                  status: true,
+                  submittedAt: true,
+                  reviewedAt: true,
+                },
+              },
+            },
+          }))(),
+      )
+    : [];
+
   // Lot L16a — formateur indépendant : sa fiche, IBAN MASQUÉ, pièces sans
   // octets. `null` tant que `formateurs.dossier_en_ligne` est éteint.
   const formateurIndependant = await exporterFormateurIndependantPour(email);
@@ -507,6 +577,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     dossierClient,
     guideReseau: { contacts: guideReseau.contacts, origines: guideReseau.origines },
     reseauApporteurs,
+    /** Votre fiche « Équipe » (page demandée depuis l'espace apporteur), si vous en avez une. */
+    fichesEquipe,
     ...(formateurIndependant ? { formateurIndependant } : {}),
     consentEvents,
     /** Liste d'opposition : l'empreinte de votre adresse, si vous vous êtes opposé(e). */

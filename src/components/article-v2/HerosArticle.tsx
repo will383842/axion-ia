@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { dateLisible } from "@/lib/date-lisible";
 import type { GabaritPage } from "@/lib/blog/photos-repli";
 
 interface HerosArticleProps {
@@ -26,7 +27,7 @@ interface HerosArticleProps {
   readonly dateUne?: { readonly jour: string; readonly iso: string; readonly lisible: string };
   /** Pastille de source d'origine (actualités), déjà construite et traduite. */
   readonly pastilleSource?: ReactNode;
-  /** Date de publication déjà formatée (défaut : la valeur brute de `publieLe`). */
+  /** Date de publication déjà formatée (défaut : `publieLe` mis en forme). */
   readonly publieLisible?: string;
   /** Date de mise à jour déjà formatée (défaut : la valeur brute de `misAJourLe`). */
   readonly misAJourLisible?: string;
@@ -65,6 +66,8 @@ export function HerosArticle({
       : gabarit === "actualite"
         ? null
         : { grand: c(`signe.${gabarit}.grand`), legende: c(`signe.${gabarit}.legende`) };
+  // Pas de prop `locale` ici : la langue de la page se lit dans son URL.
+  const langue = pageUrl.includes("/en/") ? "en" : "fr";
   const url = encodeURIComponent(pageUrl);
   const partages = [
     {
@@ -125,14 +128,14 @@ export function HerosArticle({
         {dateUne || !publieLe ? null : (
           <li>
             <time dateTime={publieLe}>
-              {c("publieLe")} {publieLisible ?? publieLe}
+              {c("publieLe")} {publieLisible ?? dateLisible(publieLe, langue)}
             </time>
           </li>
         )}
         {modifie ? (
           <li data-aeo="freshness">
             <time dateTime={modifie}>
-              {c("misAJourLe")} {misAJourLisible ?? modifie}
+              {c("misAJourLe")} {misAJourLisible ?? dateLisible(modifie, langue)}
             </time>
           </li>
         ) : null}

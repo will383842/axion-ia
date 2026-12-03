@@ -105,7 +105,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   r2.annexesPresentes = true;
   h.envoyer.mockResolvedValue("envoye");
-  h.registre.mockResolvedValue({ ok: true, entreprise: { siren: "732829320", active: true } });
+  h.registre.mockResolvedValue({
+    ok: true,
+    entreprise: { siren: "732829320", active: true, francaise: true },
+  });
   pdf.rendreContratPdf.mockResolvedValue(Buffer.from("%PDF"));
   vi.stubEnv("AUTH_SECRET", "secret-de-test");
 });

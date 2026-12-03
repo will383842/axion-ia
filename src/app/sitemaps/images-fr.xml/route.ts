@@ -15,10 +15,7 @@
 // Spec Google Image Sitemap 1.1 :
 //   https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps
 //   - `<image:loc>` URL absolue de l'image (obligatoire)
-//   - `<image:title>` (recommandé)
-//   - `<image:caption>` (recommandé)
-//   - `<image:geo_location>` (optionnel)
-//   - `<image:license>` (recommandé — active le badge « Licensable » Google Images)
+//   - title, caption, geo_location et license : dépréciés par Google (2022), volontairement absents.
 //   - Cap 1 000 images / URL parent, 50 000 URLs / sitemap, 50 MB / fichier non-compressé.
 //
 // Fail-soft : si table `image_assets` absente (P2021 bootstrap) ou aucune image
@@ -29,15 +26,16 @@ import { SITE_URL } from "@/lib/seo";
 
 import {
   CACHE_TAGS,
-  DEFAULT_LICENSE_URL,
   GALLERY_SEGMENT,
   LOCALE_BCP47,
   SITEMAP_CACHE_HEADER,
   SITEMAP_CHUNK_SIZE,
 } from "@/server/image-bank/constants";
-import { escapeXml } from "@/lib/xml";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
+import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { escapeXml } from "@/lib/xml";
+import { entreesEpinglesSitemap, lireEpinglesPourSitemap } from "@/server/epingles/sitemap";
 
 const LANG = "fr" as const;
 const OTHER_LANG = "en" as const;
@@ -63,17 +61,17 @@ export const revalidate = 3600;
 interface ImageRow {
   filePath: string;
   fileHash: string | null;
-  geoPlacename: string | null;
-  licenseUrl: string | null;
   updatedAt: Date;
   publishedAt: Date | null;
   createdAt: Date;
+  module: string | null;
+  targetCity: string | null;
+  geoPlacename: string | null;
   translations: Array<{
     languageCode: string;
     slug: string;
     title: string;
     alt: string;
-    caption: string | null;
     description: string | null;
     aiSummary: string | null;
   }>;
@@ -104,7 +102,6 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
             slug: true,
             title: true,
             alt: true,
-            caption: true,
             description: true,
             aiSummary: true,
           },
@@ -117,6 +114,40 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
     // P2021 (table absente bootstrap) — fail-soft XML vide
     return [];
   }
+}
+
+/** `image:loc` déjà portées par `sitemap-images-services.xml` (manifeste statique, `/illustrations/…`). */
+function imagesDuPlanDesServices(): Set<string> {
+  const loc = new Set<string>();
+  for (const page of PAGE_IMAGES_MANIFEST)
+    for (const i of page.images) loc.add(`${SITE_URL}${i.src}`);
+  return loc;
+}
+
+/**
+ * Lot S-4 — images d'épingle posées sur des pages (plan § 4.2). Un `<url>` par page, avec
+ * exactement les images qu'elle affiche. Vide tant que l'interrupteur est éteint.
+ */
+async function blocsEpingles(): Promise<string[]> {
+  const lignes = await lireEpinglesPourSitemap();
+  if (lignes.length === 0) return [];
+  const entrees = entreesEpinglesSitemap(lignes, { dejaDeclarees: imagesDuPlanDesServices() });
+  return entrees.map(
+    (e) => `  <url>
+    <loc>${escapeXml(`${SITE_URL}${e.chemin}`)}</loc>
+    <lastmod>${e.lastmod}</lastmod>
+${e.images
+  .map(
+    (i) => `    <image:image>
+      <image:loc>${escapeXml(i.loc)}</image:loc>
+      <image:title>${escapeXml(i.title)}</image:title>
+      <image:caption>${escapeXml(i.caption)}</image:caption>
+      <image:license>${escapeXml(i.license)}</image:license>
+    </image:image>`,
+  )
+  .join("\n")}
+  </url>`,
+  );
 }
 
 export async function GET(): Promise<Response> {
@@ -152,7 +183,7 @@ export async function GET(): Promise<Response> {
     const langTr = image.translations.find((t) => t.languageCode === LANG);
     if (!langTr) continue;
     // S2-1 : même règle que la page `/galerie/[slug]` (noindex ⇒ hors plan du site).
-    if (!isGalleryPageIndexable(LANG, langTr)) continue;
+    if (!isGalleryPageIndexable(LANG, langTr, image)) continue;
 
     const pageUrl = pageUrlFor(SITE_URL, LANG, langTr.slug);
     // D3 — même URL verrouillée par l'empreinte que le DOM et le JSON-LD.
@@ -176,11 +207,6 @@ export async function GET(): Promise<Response> {
       );
     }
 
-    const captionXml = escapeXml(langTr.caption ?? langTr.alt);
-    const geoXml = image.geoPlacename
-      ? `<image:geo_location>${escapeXml(image.geoPlacename)}</image:geo_location>`
-      : "";
-
     urlBlocks.push(
       `  <url>
     <loc>${pageUrl}</loc>
@@ -189,15 +215,13 @@ export async function GET(): Promise<Response> {
     <priority>0.7</priority>
     <image:image>
       <image:loc>${imageUrl}</image:loc>
-      <image:title>${escapeXml(langTr.title)}</image:title>
-      <image:caption>${captionXml}</image:caption>
-      ${geoXml}
-      <image:license>${image.licenseUrl ?? DEFAULT_LICENSE_URL}</image:license>
     </image:image>
     ${hreflang.join("\n    ")}
   </url>`,
     );
   }
+
+  urlBlocks.push(...(await blocsEpingles()));
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset

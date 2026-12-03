@@ -15,6 +15,10 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { NOTE_PREUVE_MIN, champsFicheSchema, idSchema } from "@/lib/equipe/console/schemas";
+import {
+  MESSAGE_PHOTO_A_VALIDER,
+  photoBloquePublication,
+} from "@/features/apporteurs-reseau/page-equipe-regles";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 
 import {
@@ -149,6 +153,9 @@ export async function validerEtPublier(
       erreur:
         "Photo réelle sans accord photo : retirez la photo (retour à l'avatar) avant de publier.",
     };
+  }
+  if (photoBloquePublication(p.m)) {
+    return { ok: false, erreur: MESSAGE_PHOTO_A_VALIDER };
   }
   if (parse.data.linkedinUrl !== null && !p.m.linkedinConsentAt) {
     return {

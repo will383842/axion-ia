@@ -32,6 +32,7 @@ import type { ReactElement } from "react";
 import { EmailLayout, emailStyles } from "./_layout";
 import { assemblerParagraphes, listeTexte } from "../texte-par-defaut";
 import { paragraphesLibres } from "./texte-libre-reseau";
+import { objetLibreOuNull, remplirModele, type ValeursModele } from "./objet-libre-reseau";
 import { ligneAPreparer } from "./_bareme-apporteur";
 import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/regles";
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
@@ -58,6 +59,8 @@ export type MotifRefus = "deja-connue" | "pas-disponible" | "hors-champ";
 interface Payload {
   /** « Contrat signé » : `true` seulement si la règle par rendez-vous s'applique (`regleDe`). Absent : ancien texte. */
   regleRendezVous?: boolean;
+  /** « Contrat signé » : `true` seulement si la fonction « page équipe » est allumée (phrase vers l'espace). */
+  pageEquipeProposee?: boolean;
   /** Manquement (art. 4.5 bis) : les faits, tels que saisis dans la console. */
   faits?: string;
   /** Manquement : avis au PARRAIN dont la part est retirée (sans les faits). */
@@ -101,6 +104,8 @@ interface Payload {
   dossierUrl?: string;
   /** « À compléter » : les pièces à retransmettre, déjà formulées (« RIB : illisible »). */
   piecesARetransmettre?: string[];
+  /** Lignes de la demande de pièces (gabarit « pièces à renvoyer »). */
+  piecesARenvoyer?: string[];
   /** Vigilance : `premiere` (approche de 5 000 €) ou `renouvellement` (6 mois). */
   variante?: string;
   /**
@@ -141,6 +146,8 @@ interface Payload {
    * signature sont conservés. Rendu comme du texte (échappé), jamais en HTML.
    */
   texteLibre?: string;
+  /** « Kbis à déposer » : 1 = la relance unique (J+7). */
+  relance?: number;
 }
 
 interface Props {
@@ -211,6 +218,8 @@ export const COPY_DEMARRAGE = {
     fiche:
       "Votre contrat signé des deux parties est en pièce jointe. Vos documents à jour (fiche des commissions, livret d'accueil, guide de démarrage) sont dans votre espace : ",
     ficheLien: "Mes documents",
+    pageEquipe:
+      "Vous pouvez demander votre page sur le site depuis votre espace, rubrique Ma page sur le site.",
   },
   presentationRecue: {
     subject: (e: string) =>
@@ -318,6 +327,16 @@ export const COPY_DEMARRAGE = {
       "Votre lien personnel ouvre de nouveau votre dossier : corrigez ce qui est indiqué, puis signez à nouveau votre contrat.",
     cta: "Reprendre mon dossier",
   },
+  piecesARenvoyer: {
+    subject: "Votre dossier : des pièces à nous renvoyer",
+    title: "Il nous manque des pièces",
+    preview: "Quelques documents à déposer pour que nous puissions contresigner votre contrat.",
+    intro: "Merci pour votre contrat signé. Avant de le contresigner, il nous manque :",
+    note: "Notre message :",
+    suite:
+      "Votre lien personnel ouvre votre dossier : déposez simplement les documents indiqués, sans rien resigner.",
+    cta: "Déposer mes documents",
+  },
   refuse: {
     subject: "Votre dossier d'apporteur d'affaires",
     title: "Merci pour votre intérêt",
@@ -337,7 +356,7 @@ export const COPY_DEMARRAGE = {
       "Votre attestation URSSAF de vigilance arrive à échéance : elle se renouvelle tous les six mois. Merci de nous transmettre la nouvelle :",
     documents: [
       "votre attestation URSSAF de vigilance, de moins de 6 mois (gratuite, dans votre espace URSSAF) ;",
-      "un extrait de votre immatriculation : Kbis ou extrait RNE (gratuit sur data.inpi.fr).",
+      "un justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle (micro-entreprise).",
     ],
     documentsRenouvellement: [
       "votre attestation URSSAF de vigilance, de moins de 6 mois (gratuite, dans votre espace URSSAF).",
@@ -535,6 +554,32 @@ export const COPY_DEMARRAGE = {
       `${n || "Un apporteur"} a complété son dossier et signé son contrat. Il reste à vérifier ses pièces, puis à contresigner, demander un complément ou refuser.`,
     cta: "Ouvrir sa fiche",
   },
+  // Chantier Kbis (#39, PR 1) : demande d'un extrait Kbis / RNE quand le registre public ne
+  // confirme pas l'entreprise. Ton courtois et chaleureux, vouvoiement. ⛔ Aucun montant, aucune
+  // mention de pays ; `{lien}` = le bouton (jamais une URL dans le texte, l'adresse porte un jeton).
+  kbisADeposer: {
+    subject: "Votre dossier : un justificatif et on repart",
+    subjectRelance: "Petit rappel : votre justificatif",
+    title: "Un justificatif d'immatriculation et on repart",
+    titleRelance: "Petit rappel : votre justificatif d'immatriculation",
+    preview: "Un justificatif d'immatriculation suffit pour finaliser votre dossier.",
+    previewRelance:
+      "Votre justificatif d'immatriculation est la seule pièce qui nous manque pour avancer.",
+    paragraphes: [
+      "Merci pour votre dossier ! Pour le finaliser, il nous manque simplement un justificatif d'immatriculation de moins de 3 mois. Rien d'inquiétant : c'est une simple formalité.",
+      "Vous pouvez nous envoyer un extrait Kbis, un extrait du Registre national des entreprises (RNE) ou un avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle (micro-entreprise). Un PDF ou une photo bien lisible convient.",
+      "{lien}",
+      "Il arrive directement dans votre dossier, et nous reprenons dès réception. Merci !",
+    ],
+    paragraphesRelance: [
+      "Petit rappel amical : votre dossier d'apporteur attend encore un justificatif d'immatriculation de moins de 3 mois (extrait Kbis, extrait du Registre national des entreprises ou avis de situation SIRENE). C'est la seule pièce qui nous manque pour avancer de notre côté.",
+      "{lien}",
+      "Si vous avez une question, répondez simplement à ce message.",
+    ],
+    cta: "Déposer mon justificatif",
+    ceBouton: "le bouton ci-dessous",
+    sansBouton: "votre lien personnel",
+  },
 } as const;
 
 // ── Morceaux communs ─────────────────────────────────────────────────────
@@ -634,6 +679,9 @@ export function ApporteurContratSigneEmail({ locale, payload }: Props) {
         )}
         .
       </Text>
+      {p.pageEquipeProposee === true ? (
+        <Text style={emailStyles.paragraphStyle}>{t.pageEquipe}</Text>
+      ) : null}
     </EmailLayout>
   );
 }
@@ -906,6 +954,62 @@ export function ApporteurDossierACompleterEmail({ locale, payload }: Props) {
       ) : (
         <>
           <Text style={emailStyles.paragraphStyle}>{t.intro}</Text>
+          {pieces.map((x) => (
+            <Text key={x} style={puce}>
+              • {x}
+            </Text>
+          ))}
+          {texteOuNull(p.motPersonnel) ? (
+            <>
+              <Text style={intertitre}>{t.note}</Text>
+              <MotPersonnel p={p} />
+            </>
+          ) : null}
+          <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
+        </>
+      )}
+    </EmailLayout>
+  );
+}
+
+// ── Pièces à renvoyer (dossier signé, en attente de vérification) ────────
+
+export const apporteurPiecesARenvoyerSubject = (_locale: Locale): string =>
+  COPY_DEMARRAGE.piecesARenvoyer.subject;
+
+export function ApporteurPiecesARenvoyerEmail({ locale, payload }: Props) {
+  const p = payload as Payload;
+  const t = COPY_DEMARRAGE.piecesARenvoyer;
+  const url = texteOuNull(p.dossierUrl);
+  const pieces = Array.isArray(p.piecesARenvoyer)
+    ? p.piecesARenvoyer.filter((x): x is string => typeof x === "string" && x.trim() !== "")
+    : [];
+  const libres = paragraphesLibres(p.texteLibre);
+  return (
+    <EmailLayout
+      famille="B"
+      preview={t.preview}
+      title={t.title}
+      locale={locale === "fr" ? "fr" : "en"}
+      sansReseauxSociaux
+      signature="fondateur-court"
+      {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
+    >
+      {libres ? (
+        <>
+          <Text style={emailStyles.paragraphStyle}>{bonjour(prenomDe(p))}</Text>
+          <TexteLibre paragraphes={libres} />
+          {/* Les pièces demandées restent listées sous le texte réécrit. */}
+          {pieces.map((x) => (
+            <Text key={x} style={puce}>
+              • {x}
+            </Text>
+          ))}
+        </>
+      ) : (
+        <>
+          {/* Salutation et information sur la MÊME ligne (résumés de la boîte de réception). */}
+          <Text style={emailStyles.paragraphStyle}>{`${bonjour(prenomDe(p))} ${t.intro}`}</Text>
           {pieces.map((x) => (
             <Text key={x} style={puce}>
               • {x}
@@ -1383,17 +1487,120 @@ export function ApporteurDossierAVerifierEmail({ locale, payload }: Props) {
   );
 }
 
+// ── Kbis à déposer (chantier #39, PR 1) ──────────────────────────────────
+
+export const apporteurKbisADeposerSubject = (
+  _locale: Locale,
+  payload?: Record<string, unknown>,
+): string =>
+  (payload as Payload | undefined)?.relance === 1
+    ? COPY_DEMARRAGE.kbisADeposer.subjectRelance
+    : COPY_DEMARRAGE.kbisADeposer.subject;
+
+const textePrincipalKbis = (p: Payload): string =>
+  (p.relance === 1
+    ? COPY_DEMARRAGE.kbisADeposer.paragraphesRelance
+    : COPY_DEMARRAGE.kbisADeposer.paragraphes
+  ).join("\n\n");
+
+/**
+ * Le texte (par défaut ou réécrit) découpé autour du bouton. `{lien}` seul dans un paragraphe
+ * place le bouton À CET ENDROIT (ce qui précède, puis le bouton, puis `apres`) ; `{lien}` au
+ * milieu d'une phrase devient « le bouton ci-dessous ». Aucune URL n'entre jamais dans le texte.
+ */
+function decouperAutourDuBouton(
+  paragraphes: string[],
+  avecBouton: boolean,
+): { avant: string[]; apres: string[] } {
+  const t = COPY_DEMARRAGE.kbisADeposer;
+  const mot = avecBouton ? t.ceBouton : t.sansBouton;
+  const seul = (x: string) => x.trim() === "{lien}";
+  const pos = avecBouton ? paragraphes.findIndex(seul) : -1;
+  const net = (xs: string[]) => xs.filter((x) => !seul(x)).map((x) => x.replace(/\{lien\}/g, mot));
+  if (pos < 0) return { avant: net(paragraphes), apres: [] };
+  return { avant: net(paragraphes.slice(0, pos)), apres: net(paragraphes.slice(pos + 1)) };
+}
+
+/** La salutation rejoint le premier paragraphe (ou reste seule s'il n'y a rien avant le bouton). */
+const avecSalutation = (salut: string, paragraphes: string[]): string[] =>
+  paragraphes.length > 0 ? [`${salut} ${paragraphes[0]}`, ...paragraphes.slice(1)] : [salut];
+
+export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
+  const p = payload as Payload;
+  const t = COPY_DEMARRAGE.kbisADeposer;
+  const relance = p.relance === 1;
+  const url = texteOuNull(p.dossierUrl);
+  const prenom = prenomDe(p);
+  const brut = paragraphesLibres(p.texteLibre) ?? paragraphesLibres(textePrincipalKbis(p)) ?? [];
+  const { avant, apres } = decouperAutourDuBouton(
+    brut.map((x) => remplirModele(x, { prenom })),
+    url !== null,
+  );
+  return (
+    <EmailLayout
+      famille="B"
+      preview={relance ? t.previewRelance : t.preview}
+      title={relance ? t.titleRelance : t.title}
+      locale={locale === "fr" ? "fr" : "en"}
+      sansReseauxSociaux
+      signature="fondateur-court"
+      {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
+      {...(apres.length > 0 ? { apresCta: <TexteLibre paragraphes={apres} /> } : {})}
+    >
+      {/* Salutation et première phrase sur la MÊME ligne (résumés de boîte de réception). */}
+      <TexteLibre paragraphes={avecSalutation(bonjour(prenom), avant)} />
+    </EmailLayout>
+  );
+}
+
+/**
+ * Les valeurs des variables d'un modèle, lues dans la charge d'un envoi : `{prenom}` (premier mot),
+ * `{entreprise}`, `{date}`, `{motif}` (la phrase du motif de refus, avec l'attente s'il y en a une),
+ * `{personne}`, `{apporteur}`. Une valeur absente est une chaîne vide (le repli du texte par défaut
+ * s'applique). Pur.
+ */
+export function valeursModele(payload: Record<string, unknown>): ValeursModele {
+  const p = payload as Payload;
+  const t = COPY_DEMARRAGE.presentationRefusee;
+  const m = lireMotif(p.motif);
+  const attente = m === "pas-disponible" && p.attente ? t.attente[p.attente] : undefined;
+  return {
+    prenom: prenomDe(p),
+    entreprise: texteOuNull(p.entreprise) ?? "",
+    date: texteOuNull(p.datePresentation) ?? "",
+    motif: [t.motif[m], attente].filter(Boolean).join(" "),
+    personne: texteOuNull(p.personnePresentee) ?? "",
+    apporteur: texteOuNull(p.nomApporteur) ?? "",
+  };
+}
+
+/**
+ * L'objet réécrit d'un gabarit MODIFIABLE (`objetLibre`), variables remplies ; `null` pour tout
+ * autre gabarit ou un objet vide (l'objet par défaut s'applique). Pur.
+ */
+export function objetLibrePourGabarit(
+  gabarit: string,
+  payload: Record<string, unknown>,
+): string | null {
+  if (!estTexteModifiable(gabarit)) return null;
+  const objet = objetLibreOuNull(payload.objetLibre);
+  if (objet === null) return null;
+  return objetLibreOuNull(remplirModele(objet, valeursModele(payload)));
+}
+
 // ── Texte par défaut (pré-remplit la zone « Modifier le texte » de la console) ──
 
 /** Gabarits dont Will peut réécrire le texte principal avant l'envoi. */
 export const GABARITS_TEXTE_MODIFIABLE = [
   "apporteur-dossier-lien",
   "apporteur-dossier-a-completer",
+  "apporteur-pieces-a-renvoyer",
   "apporteur-dossier-refuse",
   "apporteur-contrat-signe",
   "apporteur-presentation-recue",
   "apporteur-presentation-refusee",
   "entreprise-prise-de-contact-apporteur",
+  "apporteur-kbis-a-deposer",
 ] as const;
 
 export type GabaritTexteModifiable = (typeof GABARITS_TEXTE_MODIFIABLE)[number];
@@ -1425,6 +1632,11 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
     case "apporteur-dossier-a-completer": {
       // Les pièces à retransmettre restent listées par le gabarit, sous ce texte.
       const t = COPY_DEMARRAGE.aCompleter;
+      return avecMot([t.intro, mot ? `${t.note} ${mot}` : null, t.suite]);
+    }
+    case "apporteur-pieces-a-renvoyer": {
+      // Les pièces demandées restent listées par le gabarit, sous ce texte.
+      const t = COPY_DEMARRAGE.piecesARenvoyer;
       return avecMot([t.intro, mot ? `${t.note} ${mot}` : null, t.suite]);
     }
     case "apporteur-dossier-refuse": {
@@ -1476,5 +1688,46 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
         t.proposition,
       ]);
     }
+    case "apporteur-kbis-a-deposer":
+      // `{lien}` = le bouton (le gabarit le place) ; jamais d'URL dans le texte.
+      return textePrincipalKbis(p);
   }
 }
+
+/**
+ * Le texte par défaut ÉCRIT EN VARIABLES (`{entreprise}`, `{date}`, `{motif}`, `{personne}`,
+ * `{apporteur}`) : ce que la console propose à l'édition d'un modèle. Aucune valeur d'exemple n'y
+ * entre jamais. Pur. `null` pour un gabarit dont le texte n'est pas modifiable.
+ */
+export function texteParDefautEnVariables(gabarit: string): string | null {
+  if (!estTexteModifiable(gabarit)) return null;
+  if (gabarit === "apporteur-presentation-refusee") {
+    const t = COPY_DEMARRAGE.presentationRefusee;
+    return assemblerParagraphes([
+      t.merci("{entreprise}", "{date}"),
+      "{motif}",
+      t.contester(REPONSE_CONTESTATION_JOURS),
+      t.sansConsequence,
+    ]);
+  }
+  return texteParDefaut(gabarit, {
+    entreprise: "{entreprise}",
+    datePresentation: "{date}",
+    personnePresentee: "{personne}",
+    nomApporteur: "{apporteur}",
+    regleRendezVous: true,
+  });
+}
+
+/** Les variables que chaque gabarit sait remplir (en plus de `{prenom}`, et de `{lien}` pour le Kbis). */
+export const VARIABLES_DU_GABARIT: Record<GabaritTexteModifiable, readonly string[]> = {
+  "apporteur-dossier-lien": ["{prenom}"],
+  "apporteur-dossier-a-completer": ["{prenom}"],
+  "apporteur-pieces-a-renvoyer": ["{prenom}"],
+  "apporteur-dossier-refuse": ["{prenom}"],
+  "apporteur-contrat-signe": ["{prenom}"],
+  "apporteur-presentation-recue": ["{prenom}", "{entreprise}", "{date}", "{personne}"],
+  "apporteur-presentation-refusee": ["{prenom}", "{entreprise}", "{date}", "{motif}"],
+  "entreprise-prise-de-contact-apporteur": ["{prenom}", "{entreprise}", "{apporteur}"],
+  "apporteur-kbis-a-deposer": ["{prenom}", "{lien}"],
+};

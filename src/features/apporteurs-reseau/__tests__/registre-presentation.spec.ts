@@ -105,14 +105,14 @@ describe("enregistrerConstat", () => {
     await expect(enregistrerConstat(ID, constat, MAINTENANT)).resolves.toBeUndefined();
     expect(h.signaler).not.toHaveBeenCalled();
   });
-  it("autre erreur : signalée avec l'identifiant seulement, ne lève pas", async () => {
+  it("autre erreur : signalée sans identifiant ni donnée, ne lève pas", async () => {
     h.upsert.mockRejectedValue(erreurPrisma("P1001"));
     await expect(enregistrerConstat(ID, constat, MAINTENANT)).resolves.toBeUndefined();
     expect(h.signaler).toHaveBeenCalledTimes(1);
     const texte = JSON.stringify(
       h.signaler.mock.calls[0]?.map((a: unknown) => (a instanceof Error ? a.message : a)),
     );
-    expect(texte).toContain(ID);
+    expect(texte).not.toContain(ID);
     expect(texte).not.toContain("LYON");
     expect(texte).not.toContain(SIRET);
   });

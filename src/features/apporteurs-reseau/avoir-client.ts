@@ -190,7 +190,8 @@ async function tracer(id: string, changes: Record<string, unknown>): Promise<voi
         changes: changes as object,
       },
     });
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("avoir client : trace non écrite", err);
     // La trace ne fait jamais échouer le passage.
   }
 }
@@ -259,7 +260,7 @@ async function prevenirAjustement(e: AjustementAnnonce): Promise<void> {
     if (!jobBrut) {
       signalerErreurReseau(
         "avoir client : annonce de reprise",
-        new Error(`Reprise sans identifiant (ligne ${e.ligneId}) : e-mail non envoyé.`),
+        new Error("Reprise sans identifiant : e-mail non envoyé."),
       );
       return;
     }
@@ -542,7 +543,8 @@ async function tracerRemontee(id: string, changes: Record<string, unknown>): Pro
         changes: changes as object,
       },
     });
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("avoir client : trace non écrite", err);
     // La trace ne fait jamais échouer le passage.
   }
 }

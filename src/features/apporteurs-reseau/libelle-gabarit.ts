@@ -12,7 +12,21 @@
  * « apporteur-lien-espace » → « Lien espace ». Le préfixe « apporteur- » est retiré, les tirets
  * deviennent des espaces, la première lettre passe en capitale. Jamais le nom technique brut.
  */
+const LIBELLES_CONNUS: Readonly<Record<string, string>> = {
+  "apporteur-kbis-a-deposer": "Kbis à déposer",
+};
+
+/** Préfixes de jobId des envois partis sans geste humain (Kbis automatique, lot 39). */
+const PREFIXES_JOB_AUTOMATIQUE = ["apporteur-kbis-"] as const;
+
+/** Vrai quand le jobId porte le préfixe d'un envoi automatique. */
+export function estEnvoiAutomatique(jobId: string | null | undefined): boolean {
+  return !!jobId && PREFIXES_JOB_AUTOMATIQUE.some((p) => jobId.startsWith(p));
+}
+
 export function libelleGabaritApporteur(template: string): string {
+  const connu = LIBELLES_CONNUS[template];
+  if (connu) return connu;
   const sans = template
     .replace(/^apporteur-/, "")
     .replace(/[-_]+/g, " ")

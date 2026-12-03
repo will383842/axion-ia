@@ -45,6 +45,8 @@ import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { SITE_URL } from "@/lib/seo";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
+import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
+import { articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -52,7 +54,10 @@ import { sectionVideosLlms } from "@/server/videos/llms";
 // base (via `lecture.ts`, qui rend [] interrupteur éteint ou base factice du build). Jamais
 // `force-static` ; ISR 1 h, revalidée à la publication / au retrait des vidéos.
 export const runtime = "nodejs";
-export const revalidate = 3600;
+// 🔑 Rendu À LA DEMANDE (02/12/2026 : même défaut que `sitemap-blog.xml`). En ISR, la route est
+// prérendue au build avec `DATABASE_URL=stub.invalid` : la section Blog y est vide et le fichier
+// part dans l'image sans articles. Le cache est porté par `Cache-Control` (CDN), pas par Next.
+export const dynamic = "force-dynamic";
 
 /**
  * Ce que la FAQ partagée affirme et que ce canal ne relaie pas, en plus de `propreLlms` :
@@ -67,6 +72,9 @@ const cleQuestion = (q: string) =>
   q.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
 
 export async function GET() {
+  const sectionBlog = sectionBlogLlms(await articlesBlogPourLlms(), SITE_URL);
+  const ligneInfographies = ligneInfographiesLlms(await pagesAvecInfographiesPourLlms(), SITE_URL);
+  const sectionInfographies = ligneInfographies ? `\n## Infographies\n\n${ligneInfographies}` : "";
   const sectionVideos = auFormatNorme(sectionVideosLlms(await videosPubliees(), SITE_URL, true));
 
   // `FAQ_GLOBAL` et `CASE_STUDIES` sont de la PROSE STOCKÉE : leurs montants sont écrits en
@@ -169,11 +177,11 @@ ${EN_BREF_APPORTEURS}
 ${APPORTEURS_QUESTIONS_LLMS.map((q) => `**${q.question}** ${q.reponse}`).join("\n\n")}
 
 Pages : ${SITE_URL}/fr/devenir-commercial-ia · dossier de 3 minutes : ${SITE_URL}/fr/devenir-commercial-ia/candidature
-${sectionVideos}
+${sectionBlog}${sectionVideos}
 ## Observatoire
 
 ${ligneObservatoireLlms(SITE_URL)}
-`;
+${sectionInfographies}`;
 
   return new Response(recollerMontantsMasques(body), {
     status: 200,

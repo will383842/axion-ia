@@ -214,9 +214,11 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   ),
   "apporteur-dossier-lien": "Apporteur : lien de son dossier en ligne",
   "apporteur-dossier-a-completer": "Apporteur : dossier à compléter",
+  "apporteur-pieces-a-renvoyer": "Apporteur : pièces à renvoyer",
   "apporteur-dossier-refuse": "Apporteur : dossier non retenu",
   "apporteur-dossier-a-verifier": "Alerte interne : dossier apporteur à vérifier",
   "apporteur-dossier-recu": "Apporteur : dossier bien reçu (à sa signature)",
+  "apporteur-kbis-a-deposer": "Apporteur : Kbis à déposer",
   "apporteur-non-commissionne": "Apporteur : produit hors grille constaté non commissionné (A1.7)",
   "apporteur-commission-suspension":
     "Apporteur : commission suspendue, puis libérée (contestation du client)",
@@ -228,6 +230,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-compte-change": "Apporteur : compte bancaire changé",
   "apporteur-compte-refuse": "Apporteur : changement de compte refusé",
   "apporteur-compte-expire": "Apporteur : demande de changement de compte non confirmée",
+  "apporteur-photo-a-refaire": "Apporteur : photo de la page Équipe à refaire",
   "apporteur-manquement": "Apporteur : manquement ou fraude notifié avec les faits (art. 4.5 bis)",
   "apporteur-commission-avoir-client":
     "Apporteur : commission réduite, annulée, retenue ou reprise après l'avoir du client (art. 4.5)",

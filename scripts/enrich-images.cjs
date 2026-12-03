@@ -2,18 +2,19 @@
  * Enrichissement SEO/AEO/GEO (FR) — script CJS pur pour container prod.
  * - fetch() natif Node.js 22 (pas de @anthropic-ai/sdk)
  * - require('/app/prisma/generated/client') (pas de tsx)
- * - Exécution : node /tmp/enrich-images.cjs
+ * - Exécution : node /tmp/enrich-images.cjs (avec /tmp/regles-fiche-images.cjs à côté)
  * - Env requis : ANTHROPIC_API_KEY, DATABASE_URL, NEXT_PUBLIC_SITE_URL
+ * - Ne réécrit JAMAIS une fiche déjà enrichie ; une fiche refusée par les contrôles n'est pas écrite.
  */
 "use strict";
 
 const { PrismaClient } = require("/app/prisma/generated/client");
+const { MODELE, MODULE_LABELS, CONSIGNE, controlerFiche } = require("./regles-fiche-images.cjs");
 const prisma = new PrismaClient();
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://axion-ia.com").replace(/\/$/, "");
 const API_KEY = process.env.ANTHROPIC_API_KEY;
 const DELAY_MS = parseInt(process.env.ENRICH_DELAY_MS || "2500", 10);
-const FORCE = process.argv.includes("--force");
 const SLUG_FILTER = (() => {
   const i = process.argv.indexOf("--slug");
   return i >= 0 ? process.argv[i + 1] : null;
@@ -23,49 +24,29 @@ const LIMIT = (() => {
   return i >= 0 ? parseInt(process.argv[i + 1], 10) : 999;
 })();
 
+// Fiches refusées : mémorisées d'une exécution à l'autre (table Setting) et non renvoyées à
+// Claude pendant 30 jours, pour ne pas repayer le même refus.
+const CLE_REFUSEES = "image-bank.enrich.refusees";
+const DELAI_REFUS_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** Refus encore valables : { id de l'image: date ISO du refus }. */
+async function lireRefusees() {
+  const reglage = await prisma.setting.findUnique({ where: { key: CLE_REFUSEES } });
+  const limite = Date.now() - DELAI_REFUS_MS;
+  return Object.fromEntries(
+    Object.entries(reglage?.value ?? {}).filter(([, date]) => Date.parse(date) > limite),
+  );
+}
+
+async function ecrireRefusees(value) {
+  await prisma.setting.upsert({
+    where: { key: CLE_REFUSEES },
+    update: { value },
+    create: { key: CLE_REFUSEES, value },
+  });
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-const MODULE_LABELS = {
-  audits: "Audit IA",
-  interventions: "Formation IA",
-  implementations: "Automatisation / Implémentation IA",
-  "un-a-un": "Accompagnement 1-to-1",
-  graphique: "Graphique / Dataviz",
-  logo: "Logo Axion-IA",
-  proposition: "Proposition de valeur",
-  ville: "Présence locale",
-};
-
-const SYSTEM_PROMPT = `Tu es un expert SEO/AEO/GEO 2026 pour la banque d'images d'Axion-IA (cabinet IA B2B, France).
-
-Axion-IA : Formations IA · Audits IA 490€ · Implémentations IA · 1-to-1.
-Audience : dirigeants PME/ETI, RH, DAF, Ops France.
-Ton : professionnel, concret, sobre. Pas de superlatifs. Pas de marketing creux.
-
-Objectifs :
-1. Google Images — alt factuellement descriptif.
-2. AEO — ai_summary citable par Perplexity/ChatGPT/Claude.
-3. GEO — description riche pour sources LLM.
-4. Social — og_title + og_description sobres mais percutants.
-5. SEO — meta_title + meta_description avec intent keyword.
-
-Contraintes :
-- alt : 30-125 chars, factuel, décrit CE QUI EST VISIBLE. Pas "Image de".
-- caption : 80-200 chars.
-- description : 150-500 chars.
-- meta_title : ≤60 chars, keyword + " | Axion-IA".
-- meta_description : 140-160 chars, bénéfice + verbe d'action.
-- og_title : ≤90 chars.
-- og_description : ≤200 chars.
-- ai_summary : 1 phrase commençant par "Axion-IA", citable par LLM.
-- embed_title : ≤60 chars (Pinterest).
-- keywords_primary : 1-4 mots.
-- keywords_secondary : tableau 5-10 mots.
-- geo_placename : si l'image montre un lieu géographique IDENTIFIABLE (ville, quartier, monument, région), retourne "Ville, Région, France". Sinon : "".
-- geo_region : code ISO 2 lettres du pays (ex: "FR") si geo_placename trouvé, sinon "".
-
-JSON uniquement, sans backticks :
-{"alt":"...","caption":"...","description":"...","meta_title":"...","meta_description":"...","og_title":"...","og_description":"...","ai_summary":"...","embed_title":"...","keywords_primary":"...","keywords_secondary":["..."],"geo_placename":"...","geo_region":""}`;
 
 /** Géocode un nom de lieu via Nominatim (gratuit, OSRM-compatible). */
 async function geocode(placename) {
@@ -81,13 +62,15 @@ async function geocode(placename) {
     if (first?.lat && first?.lon) {
       return `${parseFloat(first.lat).toFixed(4)};${parseFloat(first.lon).toFixed(4)}`;
     }
-  } catch { /* silencieux */ }
+  } catch {
+    /* silencieux */
+  }
   return null;
 }
 
 async function callClaude(imageUrl, slug, module, subModule, kw) {
   const userPrompt = [
-    `Analyse cette image Axion-IA — génère les métadonnées SEO/AEO/GEO en FRANÇAIS.`,
+    `Analyse cette image Axion-IA et rédige sa fiche en FRANÇAIS.`,
     `Slug : ${slug}`,
     `Module : ${MODULE_LABELS[module] || module}`,
     subModule ? `Sous-module : ${subModule}` : "",
@@ -105,9 +88,9 @@ async function callClaude(imageUrl, slug, module, subModule, kw) {
       "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
-      model: "claude-sonnet-4-6",
+      model: MODELE,
       max_tokens: 1100,
-      system: SYSTEM_PROMPT,
+      system: CONSIGNE,
       messages: [
         {
           role: "user",
@@ -126,14 +109,17 @@ async function callClaude(imageUrl, slug, module, subModule, kw) {
   }
 
   const data = await res.json();
-  const text = data.content?.[0]?.text;
+  const text = data.content?.find((b) => b.type === "text")?.text;
   if (!text) throw new Error("Anthropic: réponse vide");
 
   const match = text.match(/\{[\s\S]*\}/);
   if (!match) throw new Error(`Pas de JSON: "${text.slice(0, 120)}"`);
 
   const raw = JSON.parse(match[0]);
-  const s = (v, max) => String(v || "").trim().slice(0, max);
+  const s = (v, max) =>
+    String(v || "")
+      .trim()
+      .slice(0, max);
   const a = (v) => (Array.isArray(v) ? v.map(String).slice(0, 10) : []);
 
   return {
@@ -216,30 +202,46 @@ async function main() {
     process.exit(1);
   }
 
-  const whereClause = FORCE
-    ? {}
-    : { NOT: { translations: { some: { languageCode: "fr", metaTitle: { not: null } } } } };
+  const whereClause = {
+    NOT: { translations: { some: { languageCode: "fr", metaTitle: { not: null } } } },
+  };
 
+  const refuseesConnues = await lireRefusees();
+
+  // Pas de décalage : une fiche traitée sort d'elle-même de la liste (enrichie ou refusée).
   const images = await prisma.imageAsset.findMany({
     where: {
       isActive: true,
+      id: { notIn: Object.keys(refuseesConnues) },
       ...(SLUG_FILTER ? { slug: SLUG_FILTER } : {}),
       ...whereClause,
     },
-    select: { id: true, slug: true, filePath: true, module: true, subModule: true, keywordsPrimary: true },
-    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      slug: true,
+      filePath: true,
+      module: true,
+      subModule: true,
+      keywordsPrimary: true,
+      geoPlacename: true,
+    },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     take: LIMIT,
   });
 
   const total = images.length;
   if (total === 0) {
-    console.log("✅  Toutes les images sont déjà enrichies.\n");
+    console.log(
+      "✅  Toutes les images sont déjà enrichies ou refusées depuis moins de 30 jours.\n",
+    );
     return;
   }
 
   console.log(`\n📸  ${total} image(s) à enrichir via Claude Vision (FR)\n${"─".repeat(72)}`);
 
-  let ok = 0, failed = 0;
+  let ok = 0,
+    failed = 0,
+    refusees = 0;
   const errors = [];
 
   for (let i = 0; i < images.length; i++) {
@@ -253,10 +255,27 @@ async function main() {
         ? img.filePath
         : `${SITE_URL}/${img.filePath.replace(/^\/+/, "")}`;
 
-      const enriched = await callClaude(imageUrl, img.slug, img.module || "implementations", img.subModule, img.keywordsPrimary);
-      await saveEnriched(img.id, img.slug, enriched);
-      console.log("✓");
-      ok++;
+      const enriched = await callClaude(
+        imageUrl,
+        img.slug,
+        img.module || "implementations",
+        img.subModule,
+        img.keywordsPrimary,
+      );
+      const refus = controlerFiche(enriched, {
+        slug: img.slug,
+        ville: img.geoPlacename,
+      });
+      if (refus) {
+        console.log(`⊘  refusée, non écrite (${refus})`);
+        refusees++;
+        refuseesConnues[img.id] = new Date().toISOString();
+        await ecrireRefusees(refuseesConnues);
+      } else {
+        await saveEnriched(img.id, img.slug, enriched);
+        console.log("✓");
+        ok++;
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message.slice(0, 100) : String(err);
       console.log(`✗  ${msg}`);
@@ -267,7 +286,10 @@ async function main() {
     if (i < images.length - 1) await sleep(DELAY_MS);
   }
 
-  console.log(`${"─".repeat(72)}\n📊  Récap : ${ok} enrichis ✓  |  ${failed} erreurs ✗\n`);
+  console.log(
+    `${"─".repeat(72)}\n📊  Récap : ${ok} enrichis ✓  |  ${refusees} refusées ⊘  |  ${failed} erreurs ✗\n`,
+  );
+  console.log(`REFUSEES=${refusees}`);
   if (errors.length) {
     errors.forEach((e) => console.log(`  ✗ ${e.slug}: ${e.error}`));
   }
@@ -275,5 +297,8 @@ async function main() {
 }
 
 main()
-  .catch((e) => { console.error("Erreur fatale:", e); process.exit(1); })
+  .catch((e) => {
+    console.error("Erreur fatale:", e);
+    process.exit(1);
+  })
   .finally(() => prisma.$disconnect());

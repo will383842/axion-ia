@@ -8,6 +8,7 @@
 //   - Les shapes exportées miroitent EXACTEMENT celles attendues par les
 //     composants `PressReleases.tsx` / `PressKit.tsx`.
 
+import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { prisma } from "@/lib/prisma";
 import type { Locale } from "@/i18n/routing";
 import type { ImageAsset, ImageAssetTranslation } from "../../../prisma/generated/client";
@@ -304,7 +305,7 @@ export async function getPressGalleryImages(
   limit = 8,
 ): Promise<PressGalleryImage[]> {
   try {
-    return await prisma.imageAsset.findMany({
+    const visuels = await prisma.imageAsset.findMany({
       where: {
         deletedAt: null,
         isActive: true,
@@ -315,6 +316,7 @@ export async function getPressGalleryImages(
       take: limit,
       include: { translations: { where: { languageCode: locale }, take: 1 } },
     });
+    return visuelsSansPrix(visuels);
   } catch {
     return [];
   }

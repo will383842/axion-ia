@@ -662,6 +662,41 @@ enum SubmissionReplyStatus {
   @@map("submission_reply_status")
 }
 
+/// E-mail écrit À LA MAIN dans la boîte Zoho Mail (dossier « Envoyés ») à une personne connue du
+/// site (2026-12). Une ligne par (message Zoho, destinataire connu). Relevé par le worker
+/// (`features/admin-emails/zoho-envoyes/passage.ts`), lu par l'historique des fiches.
+/// N'est JAMAIS lu par les plafonds, relances, statistiques ni la santé d'envoi : c'est la
+/// raison d'être de cette table à part (ne pas fusionner dans `EmailLog`).
+/// rgpd: dossier-client
+model EmailZohoEnvoye {
+  id                String    @id @default(uuid()) @db.Uuid
+  /// Identifiant du message DANS Zoho — clé d'idempotence, avec `destinataireHash`.
+  zohoMessageId     String    @map("zoho_message_id") @db.VarChar(64)
+  zohoFolderId      String?   @map("zoho_folder_id") @db.VarChar(64)
+  zohoAccountId     String?   @map("zoho_account_id") @db.VarChar(64)
+  /// `hashEmailForLookup` du destinataire. Jamais l'adresse en clair.
+  destinataireHash  String    @map("destinataire_hash") @db.VarChar(64)
+  /// `to` ou `cc` (la liste Zoho ne donne pas les copies cachées).
+  champ             String    @default("to") @db.VarChar(4)
+  /// Adresse d'Axion qui a envoyé (contact@ ou un alias) — boîte de l'entreprise.
+  expediteur        String    @db.VarChar(320)
+  /// Heure d'envoi donnée par Zoho.
+  envoyeLe          DateTime  @map("envoye_le") @db.Timestamptz(3)
+  /// Objet, ≤ 500 caractères (`objetEnregistre`).
+  objet             String    @db.VarChar(500)
+  /// Extrait du résumé Zoho (≤ 300 caractères, `extraitCourt`), chiffré par `encryptPii`.
+  extraitChiffre    String?   @map("extrait_chiffre") @db.Text
+  /// En-tête `Message-ID`, s'il a été lu.
+  internetMessageId String?   @map("internet_message_id") @db.VarChar(500)
+  /// Effacement RGPD : la ligne est NEUTRALISÉE (objet et extrait vidés), jamais supprimée.
+  effaceLe          DateTime? @map("efface_le") @db.Timestamptz(3)
+  creeLe            DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([zohoMessageId, destinataireHash], map: "emails_zoho_envoyes_message_destinataire_key")
+  @@index([destinataireHash, envoyeLe(sort: Desc)], map: "emails_zoho_envoyes_destinataire_idx")
+  @@map("emails_zoho_envoyes")
+}
+
 // ============================================================
 // 1c. submission_inbound_replies (2026-09-27, décision Will)
 // ============================================================
@@ -3798,6 +3833,7 @@ model ImageAsset {
   tags         ImageAssetTag[]
   usageLogs    ImageUsageLog[]
   downloadLogs ImageDownloadLog[]
+  epinglesSurPage EpingleSurPage[]
 
   @@index([isActive, categoryId, sortOrder])
   @@index([isActive, publishedAt])
@@ -3838,6 +3874,12 @@ model ImageAssetTranslation {
   // répare ce bug latent ET alimente la propriété schema.org `text` de
   // l'ImageObject (citabilité IA / Google Vision — AEO).
   embeddedText String? @map("embedded_text") @db.Text
+
+  // G9-14b — questions/réponses et liens de la fiche réécrite. Colonnes posées par
+  // la migration 20261203120000 (G9-14a) ; la lecture est validée par
+  // `lireFaqFiche` et `liensDeFiche`, jamais prise telle quelle.
+  faq   Json?
+  liens Json?
 
   isPublished Boolean   @default(false) @map("is_published")
   publishedAt DateTime? @map("published_at")
@@ -15930,6 +15972,9 @@ enum CibleEffacement {
   documents_projet
   /// Lot I4, F1b — e-mail écrit à la main neutralisé (`emails_manuels.id`, ou `<id>:contenu`).
   emails_manuels
+  /// E-mail envoyé à la main depuis Zoho (`emails_zoho_envoyes`) neutralisé. Valeur déclarée seule : aucun
+  /// code ne l'écrit encore (déploiement en deux temps, l'écrivain et le rejeu viennent avec #2815).
+  emails_zoho_envoyes
 
   @@map("cible_effacement")
 }
@@ -16943,6 +16988,10 @@ enum TypePieceApporteur {
   rc_pro
   vigilance
   immatriculation
+  /// Pièce libre déposée par l'admin depuis la console (libellé obligatoire, jamais visible de l'apporteur).
+  autre
+  /// Photo de l'apporteur (usage interne console, jamais publique) : n'est PAS une pièce du dossier.
+  photo
 
   @@map("type_piece_apporteur")
 }
@@ -16956,8 +17005,9 @@ enum StatutPieceApporteur {
 }
 
 /// Une pièce déposée par l'apporteur. Les octets vivent à part (`PieceApporteurContenu`) ;
-/// ceux de la pièce d'identité sont SUPPRIMÉS dès qu'elle est jugée conforme
-/// (seule la date de vérification reste).
+/// toutes les pièces sont GARDÉES après vérification, remplacement ou refus (décision du
+/// 03/12/2026) : seule la purge RGPD (5 ans après la fin du contrat ou le dernier virement,
+/// 6 mois après un refus, 24 mois pour un dossier jamais signé) ou le droit à l'effacement les efface.
 /// rgpd: dossier-client
 model PieceApporteur {
   id          String               @id @default(uuid()) @db.Uuid
@@ -16978,6 +17028,10 @@ model PieceApporteur {
   purgeeAt    DateTime?            @map("purgee_at") @db.Timestamptz(3)
   /// Remplacée par un nouveau dépôt du même type.
   remplaceeAt DateTime?            @map("remplacee_at") @db.Timestamptz(3)
+  /// Libellé libre, pour le type `autre` (validé côté serveur, 2 à 120 caractères).
+  libelle     String?              @db.VarChar(120)
+  /// Admin qui a déposé la pièce ; `null` = déposée par l'apporteur. Sans clé étrangère (jamais bloquant).
+  deposeeParAdminId String?        @map("deposee_par_admin_id") @db.Uuid
 
   contenu PieceApporteurContenu?
 
@@ -19611,6 +19665,28 @@ model TeamMember {
   /// Lien facultatif vers ApporteurReseau : simple colonne, SANS relation ni clé étrangère, pour ne pas
   /// toucher ce modèle (coordonnées bancaires). La page publique ne le lit jamais.
   apporteurReseauId  String?   @unique @map("apporteur_reseau_id") @db.Uuid
+
+  // Page « Équipe » d'un apporteur (lot 39, PR 2). Colonnes ADDITIVES : nullables ou avec défaut ; aucune
+  // n'est lue par le worker. La photo n'a pas de LinkedIn : aucune colonne pour cela, volontairement.
+  /// Date d'accord de la clause « ma page dans l'équipe » du contrat (case OBLIGATOIRE à la demande de page).
+  pageClauseAccordAt      DateTime? @map("page_clause_accord_at") @db.Timestamptz(3)
+  /// Version du texte de la clause acceptée.
+  pageClauseAccordVersion String?   @map("page_clause_accord_version") @db.VarChar(64)
+  /// État de la photo : aucune | a_valider | validee | a_refaire (chaîne validée côté TypeScript).
+  photoEtat               String    @default("aucune") @map("photo_etat") @db.VarChar(20)
+  /// Date de validation de la photo ACTUELLE par un admin ; remise à null à chaque nouvelle photo.
+  photoValideeAt          DateTime? @map("photo_validee_at") @db.Timestamptz(3)
+  /// Identifiant de l'admin qui a validé la photo (jamais un nom).
+  photoValideeParAdminId  String?   @map("photo_validee_par_admin_id") @db.VarChar(64)
+  /// Motif fermé d'un refus de photo : floue | cadrage | pas_professionnelle | pas_la_personne | autre.
+  photoRefusMotif         String?   @map("photo_refus_motif") @db.VarChar(40)
+  /// Ville affichée seulement si l'apporteur le choisit ; sinon le département.
+  afficherVille           Boolean   @default(false) @map("afficher_ville")
+  /// Date d'effacement de la photo à la fin du contrat (immédiat).
+  photoEffaceeAt          DateTime? @map("photo_effacee_at") @db.Timestamptz(3)
+  /// Date à laquelle la fiche cachée sera effacée (retrait + 30 jours) ; null = aucune échéance.
+  effacementPrevuAt       DateTime? @map("effacement_prevu_at") @db.Timestamptz(3)
+
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -20111,4 +20187,44 @@ model PriseEnChargeSociete {
   @@index([siren])
   @@index([reserveeJusquAt])
   @@map("prises_en_charge_societe")
+}
+
+// ─── Images d'épingle affichées sur les pages du site (plan-infographies-sur-pages, S-1) ───
+// Table ADDITIVE : aucune colonne existante modifiée ; l'ancien code (worker compris) l'ignore.
+// `type` est une chaîne, PAS une énumération : ajouter `story` (V4) ne demandera pas de migration.
+/// rgpd: technique — image d'infographie publiée sur une page du site ; la seule personne représentée est le fondateur (décision D3), jamais un client ni un tiers
+model EpingleSurPage {
+  id               String    @id @default(cuid())
+  visuelId         String    @map("visuel_id") @db.VarChar(64) // vis_…, id stable du Studio
+  index            Int       @default(0) // rang dans un carrousel
+  type             String    @default("epingle") @db.VarChar(20) // epingle | story | carrousel | video
+  chemin           String    @db.VarChar(300) // /fr/secteurs/btp
+  lienZernio       String?   @map("lien_zernio") @db.VarChar(1000)
+  imageAssetId     String    @map("image_asset_id") @db.Uuid
+  sha256           String    @db.Char(64)
+  texteAlt         String    @map("texte_alt") @db.VarChar(500)
+  legende          String    @db.VarChar(160)
+  texteInfographie String?   @map("texte_infographie") @db.Text
+  personne         String    @default("aucune") @db.VarChar(20)
+  ordre            Int       @default(0)
+  recueLe          DateTime  @default(now()) @map("recue_le") @db.Timestamptz(3)
+  majLe            DateTime  @updatedAt @map("maj_le") @db.Timestamptz(3)
+  retireeLe        DateTime? @map("retiree_le") @db.Timestamptz(3)
+
+  imageAsset ImageAsset @relation(fields: [imageAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([visuelId, index])
+  @@index([chemin, retireeLe])
+  @@index([imageAssetId])
+  @@map("epingles_sur_page")
+}
+
+// Nonces des envois signés du Studio (anti-rejeu). Purge au fil des réceptions (S-2), jamais par une tâche du worker.
+/// rgpd: technique — nonce anti-rejeu d'un envoi signé du Studio ; aucune donnée sur une personne
+model EpingleReception {
+  nonce   String   @id @db.VarChar(128)
+  recueLe DateTime @default(now()) @map("recue_le") @db.Timestamptz(3)
+
+  @@index([recueLe])
+  @@map("epingle_receptions")
 }

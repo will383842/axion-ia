@@ -39,6 +39,7 @@ import {
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { dechiffrerParole, dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { prisma } from "@/lib/prisma";
+import { lireExtraitChiffre } from "@/features/admin-emails/zoho-envoyes/extrait";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 /**
@@ -322,6 +323,17 @@ export interface ExportDossierClient {
   }>;
   readonly emailsSuiviPrepares: ReadonlyArray<{ readonly preparesLe: Date }>;
   /** E-mails écrits à la main à cette personne (fiche F1b) : jamais l'adresse du destinataire. */
+  /**
+   * E-mails écrits à la main dans Zoho Mail (dossier « Envoyés ») à cette personne (2026-12) :
+   * date, expéditeur d'Axion, objet, court extrait — jamais le corps, jamais l'adresse du
+   * destinataire. Une ligne effacée (art. 17) rend un objet et un extrait `null`.
+   */
+  readonly emailsZohoEcritsALaMain: ReadonlyArray<{
+    readonly envoyeLe: Date;
+    readonly expediteur: string;
+    readonly objet: string | null;
+    readonly extrait: string | null;
+  }>;
   readonly emailsEcritsALaMain: ReadonlyArray<{
     readonly creeLe: Date;
     readonly envoyeLe: Date | null;
@@ -397,6 +409,7 @@ const VIDE: ExportDossierClient = {
   questionnairesRecus: [],
   emailsSuiviPrepares: [],
   emailsEcritsALaMain: [],
+  emailsZohoEcritsALaMain: [],
   tachesVousConcernant: [],
   questionnairesPreauditEnvoyes: [],
   questionnairesPreaudit: [],
@@ -618,6 +631,30 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
       },
       orderBy: { creeLe: "asc" },
     });
+    // E-mails écrits à la main dans Zoho (2026-12) : par l'empreinte de l'une de SES adresses.
+    // Table absente (fenêtre app/worker) : rien, jamais d'échec de l'export pour si peu.
+    let envoisZoho: Array<{
+      envoyeLe: Date;
+      expediteur: string;
+      objet: string;
+      extraitChiffre: string | null;
+      effaceLe: Date | null;
+    }> = [];
+    try {
+      envoisZoho = await prisma.emailZohoEnvoye.findMany({
+        where: { destinataireHash: { in: toutesEmpreintes } },
+        select: {
+          envoyeLe: true,
+          expediteur: true,
+          objet: true,
+          extraitChiffre: true,
+          effaceLe: true,
+        },
+        orderBy: { envoyeLe: "asc" },
+      });
+    } catch (e) {
+      if ((e as { code?: unknown } | null)?.code !== "P2021") throw e;
+    }
     const piecesManuelles =
       emailsManuels.length === 0
         ? []
@@ -756,6 +793,23 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
           })),
       })),
       emailsSuiviPrepares: emails.map((e) => ({ preparesLe: e.creeLe })),
+      emailsZohoEcritsALaMain: envoisZoho.map((e) => {
+        const lu = e.effaceLe
+          ? { extrait: null, illisible: false }
+          : lireExtraitChiffre(e.extraitChiffre);
+        if (lu.illisible) {
+          avertir(
+            "emailsZohoEcritsALaMain : un extrait n'a pas pu être déchiffré au moment de l'export.",
+          );
+        }
+        const extrait = lu.extrait;
+        return {
+          envoyeLe: e.envoyeLe,
+          expediteur: e.expediteur,
+          objet: e.effaceLe ? null : e.objet,
+          extrait,
+        };
+      }),
       emailsEcritsALaMain: emailsManuels.map((e) => {
         // Le texte écrit par le fondateur (`corpsSource`, NOT NULL) quand il n'y a pas de rendu texte ;
         // une ligne neutralisée (vide) rend `null`.

@@ -5,7 +5,10 @@
 // au réseau d'apporteurs — et encore : elle vient de la console.
 
 import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
-import { libelleGabaritApporteur } from "@/features/apporteurs-reseau/libelle-gabarit";
+import {
+  estEnvoiAutomatique,
+  libelleGabaritApporteur,
+} from "@/features/apporteurs-reseau/libelle-gabarit";
 import type { EmailDeLApporteur } from "@/features/apporteurs-reseau/requetes-console";
 
 export function HistoriqueEmails({
@@ -31,6 +34,7 @@ export function HistoriqueEmails({
       panne={panne}
       base={base}
       libelleGabarit={libelleGabaritApporteur}
+      estAutomatique={estEnvoiAutomatique}
     />
   );
 }

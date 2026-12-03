@@ -43,6 +43,9 @@ import { SITE_URL } from "@/lib/seo";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { avisPublies } from "@/server/reviews/presence";
+import { articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
+import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
+import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -51,10 +54,20 @@ import { sectionVideosLlms } from "@/server/videos/llms";
 // `force-static` : le build stub y figerait « aucune vidéo ». ISR 1 h, et la publication /
 // le retrait revalident la route (cf. `server/videos/apres-publication.ts`).
 export const runtime = "nodejs";
-export const revalidate = 3600;
+// 🔑 Rendu À LA DEMANDE (02/12/2026 : même défaut que `sitemap-blog.xml`). En ISR, la route est
+// prérendue au build avec `DATABASE_URL=stub.invalid` : la section Blog y est vide et le fichier
+// part dans l'image sans articles. Le cache est porté par `Cache-Control` (CDN), pas par Next.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const [videos, avisEnLigne] = await Promise.all([videosPubliees(), avisPublies()]);
+  const [videos, avisEnLigne, articlesBlog, imagesPhares, pagesInfographies] = await Promise.all([
+    videosPubliees(),
+    avisPublies(),
+    articlesBlogPourLlms(),
+    imagesPharesPourLlms(),
+    pagesAvecInfographiesPourLlms(),
+  ]);
+  const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
 
   // La Journée IA : sa description (nœud Service), puis la garantie et la déduction, mot pour mot.
   const [journee, ...autourDeLaJournee] = offresLlms(SITE_URL, "journee");
@@ -108,17 +121,17 @@ ${sectionQuestionsCourtesLlms(SITE_URL)}
 
 ${ligneGlossaireLlms(SITE_URL)}
 - [${AI_ACT_NAV.labelFr}](${SITE_URL}/fr${AI_ACT_NAV.href}): ${AI_ACT_NAV.descriptionFr}
-- [FAQ](${SITE_URL}/fr/faq): les questions fréquentes des dirigeants de PME, classées par thème.
-- [Base de connaissances](${SITE_URL}/fr/connaissances): fiches sourcées (méthodes, comparatifs, cas d’usage par secteur, définitions).
+- [FAQ](${SITE_URL}/fr/faq): questions fréquentes des dirigeants de PME.
+- [Base de connaissances](${SITE_URL}/fr/connaissances): fiches sourcées.
 - [Guide IA entreprise 2026](${SITE_URL}/fr/guide-ia): guide PDF gratuit de ${GUIDE_IA_PAGES} pages : usages, coûts, données, AI Act, retour sur investissement.
-- [Actualités IA](${SITE_URL}/fr/actualites): veille pour dirigeants de PME, chaque article daté. Version texte : ${SITE_URL}/api/markdown/actualites/{slug}.
+- [Actualités IA](${SITE_URL}/fr/actualites): veille pour dirigeants de PME. Version texte : ${SITE_URL}/api/markdown/actualites/{slug}.
 ${ligneCasConcrets}${ligneAvis}
 ## Qui sommes-nous, contact
 
-- [À propos](${SITE_URL}/fr/a-propos): Axion-IA, sa fondation et sa façon de travailler.
+- [À propos](${SITE_URL}/fr/a-propos): Axion-IA et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
 - [Contact](${SITE_URL}/fr/contact): ${COORDONNEES_PUBLIQUES.contactEmail}.
-- [Presse](${SITE_URL}/fr/presse): dossier de presse et contact dédié.
+- [Presse](${SITE_URL}/fr/presse): dossier de presse.
 - [Accessibilité](${SITE_URL}/fr/accessibilite): ${ACCESSIBILITE_LLMS}
 
 ## Réseau d'apporteurs d'affaires indépendants
@@ -126,17 +139,17 @@ ${ligneCasConcrets}${ligneAvis}
 - [Devenir apporteur d’affaires indépendant](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
 - [Dossier en 3 minutes](${SITE_URL}/fr/devenir-commercial-ia/candidature): une question par écran, sans CV.
 
-${sectionVideos}
+${sectionImagesPharesLlms(imagesPhares, SITE_URL)}${sectionBlog}${sectionVideos}
 ## Optional
 
-- [Version complète](${SITE_URL}/llms-full.txt): les réponses développées, le glossaire complet et la FAQ.
-- [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA face aux autres options (consultants, agences, logiciels prêts à l’emploi).
+- [Version complète](${SITE_URL}/llms-full.txt): réponses développées, glossaire, FAQ.
+- [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA face aux autres options.
 ${ligneObservatoireLlms(SITE_URL)}
-${sectionTour}- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion-IA sous licence CC BY 4.0.
-- [Plan du site](${SITE_URL}/sitemap-index.xml): la liste de tous les plans du site.
-- [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): les fiches publiées, avec leur date de dernière révision.
-- [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): les images du site, version française.
-${anglaisServi() ? `- [Plan des images, version anglaise](${SITE_URL}/sitemaps/images-en.xml): les images du site, version anglaise.\n` : ""}`;
+${sectionTour}- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0. Attribution : « Axion IA SAS, CC BY 4.0 ».
+- [Plan du site](${SITE_URL}/sitemap-index.xml): tous les plans du site.
+- [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): fiches publiées, datées.
+- [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): images du site, version française.
+${ligneInfographiesLlms(pagesInfographies, SITE_URL)}${anglaisServi() ? `- [Plan des images, version anglaise](${SITE_URL}/sitemaps/images-en.xml): les images du site, version anglaise.\n` : ""}`;
 
   return new Response(recollerMontantsMasques(body), {
     status: 200,

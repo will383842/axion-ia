@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: locale === "fr" ? "Ressources · cabinet IA Axion-IA" : "Resources · Axion-IA",
     description:
       locale === "fr"
-        ? "Articles, FAQ, cas concrets, glossaire IA, guides — toutes les ressources Axion-IA en un endroit."
+        ? "Articles, FAQ, cas concrets, glossaire IA, guides pratiques : toutes les ressources Axion-IA réunies en un seul endroit pour avancer sur vos projets d'IA."
         : "Articles, FAQ, case studies, AI glossary, guides — all Axion-IA resources in one place.",
   });
   return {

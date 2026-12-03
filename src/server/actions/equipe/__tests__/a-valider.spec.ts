@@ -248,3 +248,37 @@ describe("note de preuve d'un accord saisi en console", () => {
     expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
 });
+
+describe("fiche liée à un apporteur : photo validée exigée (lot 39, PR 6)", () => {
+  const liee = (over: Record<string, unknown> = {}) =>
+    membre({
+      category: "apporteur",
+      apporteurReseauId: "22222222-2222-4222-8222-222222222222",
+      photoKind: "reelle",
+      photoConsentAt: CONSENT,
+      photoValideeAt: null,
+      ...over,
+    });
+
+  it("publication refusée tant que photo_validee_at est vide, sans rien écrire", async () => {
+    m.tm.findUnique.mockResolvedValue(liee());
+    const r = await validerEtPublier(ID, fiche({ category: "apporteur" }), VERSION);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erreur).toMatch(/photo/i);
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("publication directe (publierCollaborateur) refusée de la même façon", async () => {
+    m.tm.findUnique.mockResolvedValue(liee({ status: "brouillon" }));
+    const { publierCollaborateur } = await import("../collaborateurs");
+    const r = await publierCollaborateur(ID);
+    expect(r.ok).toBe(false);
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("une fiche ordinaire n'est pas concernée", async () => {
+    m.tm.findUnique.mockResolvedValue(membre());
+    const r = await validerEtPublier(ID, fiche(), VERSION);
+    expect(r.ok).toBe(true);
+  });
+});

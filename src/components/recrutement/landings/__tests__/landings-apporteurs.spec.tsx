@@ -17,6 +17,7 @@ vi.mock("next/image", () => ({
   ),
 }));
 vi.mock("@/lib/tracking", () => ({ trackFunnel: vi.fn() }));
+vi.mock("@/components/analytics/CookieConsent", () => ({ useAnalyticsConsent: () => "unknown" }));
 
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { COMMISSION_FORMATION_PAR_JOURNEE_EUR, JOURNEE_IA_TIER } from "@/content/pricing";
@@ -50,7 +51,7 @@ const rendu = (c: typeof avec) => ({
   principale: renderToStaticMarkup(
     <SectionsPrincipale p={c} faq={<ListeFaq items={faqPrincipale(c)} />} />,
   ),
-  pub: renderToStaticMarkup(<SectionsPub p={c} formulaire={<form data-test="lead" />} />),
+  pub: renderToStaticMarkup(<SectionsPub p={c} />),
   annonce: renderToStaticMarkup(<SectionsPub p={c} annonce canal="Vu sur Le Bon Coin" />),
   dossier: renderToStaticMarkup(
     <SectionsDossier p={c} formulaire={<form data-test="dossier" />} />,
@@ -135,9 +136,16 @@ describe("tous les boutons mènent au bon endroit", () => {
     expect(t).not.toMatch(/dossier de 3 minutes|sur invitation|Devenir apporteur/i);
   });
 
-  it("la variante pub garde le formulaire court, la variante annonce envoie au dossier", () => {
-    expect(pub).toContain('data-test="lead"');
-    expect(pub).toContain('id="contact"');
+  it("la variante pub n'a plus de formulaire court : elle réserve la visio, la variante annonce envoie au dossier", () => {
+    expect(pub).not.toContain("<form");
+    expect(pub).not.toContain("data-test");
+    expect(pub).not.toMatch(/href="#contact"/);
+    const reservations = [
+      ...pub.matchAll(/href="(\/fr\/appel\/apporteur\?depuis=landing-[a-z]+)"/g),
+    ];
+    expect(reservations.length).toBeGreaterThanOrEqual(3);
+    expect(texte(pub)).toContain("Réserver un rendez-vous en visio");
+    expect(texte(pub)).not.toMatch(/Recevoir la fiche|Aucun gain garanti|Grenoble|Estonie/i);
     expect(annonce).not.toContain('data-test="lead"');
     expect(annonce).not.toContain('id="contact"');
     expect(annonce).toContain("Vu sur Le Bon Coin");

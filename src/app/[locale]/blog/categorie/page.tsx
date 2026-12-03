@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/blog/categorie",
     title: isFr ? "Catégories du blog · Axion-IA" : "Blog categories · Axion-IA",
     description: isFr
-      ? "Toutes les thématiques du blog Axion-IA : formations, coaching, audits, implémentation et sites web augmentés par l'IA."
+      ? "Toutes les thématiques du blog Axion-IA : formations, coaching, audits, implémentation et sites web augmentés par l'IA. Choisissez une catégorie."
       : "All Axion-IA blog topics: training, coaching, audits, implementation and AI-enhanced websites.",
     // NOTE-SEO-GEO-HUB §4 : flux RSS déclaré en autodiscovery sur les pages du blog.
     rssFeed: `/${locale}/blog/feed.xml`,

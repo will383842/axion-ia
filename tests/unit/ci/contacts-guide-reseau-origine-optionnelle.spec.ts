@@ -25,7 +25,17 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
     expect(dossiers).toContain("20261108140000_contacts_guide_reseau");
     // Liste fermée des migrations postérieures : toute autre doit être ajoutée ici sciemment.
     // Migrations de chantiers tardifs, tolérées par suffixe (absentes = sans effet).
-    const tardives = ["_regroupement_articles_choisir_formation_ia"];
+    const tardives = [
+      "_regroupement_articles_choisir_formation_ia",
+      "_team_members_page_apporteur",
+      "_g9_3_galerie_doublons_renommages",
+      "_epingles_sur_page",
+      "_image_bank_faq_liens_fiche",
+      "_piece_apporteur_type_autre",
+      "_piece_apporteur_type_photo",
+      "_emails_zoho_envoyes",
+      "_cible_effacement_zoho_envoyes",
+    ];
     expect(
       dossiers.slice(dossiers.indexOf(NOM) + 1).filter((d) => !tardives.some((s) => d.endsWith(s))),
     ).toEqual([
@@ -79,6 +89,7 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "20261202090000_refus_reecriture",
       "20261202120000_apporteurs_prise_en_charge_societe",
       "20261202130000_maj_8_articles_2027",
+      "20261202150000_dette_null_8_articles_2027",
     ]);
     expect(dossiers.indexOf(NOM)).toBeGreaterThan(
       dossiers.indexOf("20261108140000_contacts_guide_reseau"),

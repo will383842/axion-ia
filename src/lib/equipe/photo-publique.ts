@@ -15,6 +15,20 @@ export interface PhotoPubliqueEntree {
   readonly erasureRequestedAt: Date | null;
   readonly photoUrl256: string | null;
   readonly photoUrl1024: string | null;
+  /**
+   * Fiche liée à un apporteur (lot 39) : sa photo ne s'affiche qu'une fois validée par un administrateur.
+   * Champs optionnels : absents, la règle ne s'applique pas (fiche ordinaire).
+   */
+  readonly apporteurReseauId?: string | null;
+  readonly photoValideeAt?: Date | null;
+}
+
+/** Vrai si la photo d'une fiche liée à un apporteur n'a pas (encore) été validée. */
+export function photoEnAttenteDeValidation(m: {
+  readonly apporteurReseauId?: string | null;
+  readonly photoValideeAt?: Date | null;
+}): boolean {
+  return Boolean(m.apporteurReseauId) && !m.photoValideeAt;
 }
 
 export function photoAffichable(m: PhotoPubliqueEntree): boolean {
@@ -22,7 +36,8 @@ export function photoAffichable(m: PhotoPubliqueEntree): boolean {
     m.status === "publie" &&
     m.photoKind === "reelle" &&
     m.photoConsentAt !== null &&
-    m.erasureRequestedAt === null
+    m.erasureRequestedAt === null &&
+    !photoEnAttenteDeValidation(m)
   );
 }
 

@@ -34,6 +34,7 @@ export function EmailsEnvoyesDeLaFiche({
   tronque = false,
   adresses,
   libelleGabarit,
+  estAutomatique,
   panne = false,
 }: {
   /** Titre du bloc, sans le compteur : « Historique des e-mails ». */
@@ -47,6 +48,8 @@ export function EmailsEnvoyesDeLaFiche({
   adresses?: readonly string[];
   /** Repli lisible quand la copie du journal manque (ex. « Lien espace »). */
   libelleGabarit?: (template: string) => string;
+  /** Dit si la ligne est partie toute seule (badge « automatique »). */
+  estAutomatique?: (jobId: string | null | undefined) => boolean;
   /** La lecture a échoué : on le dit, on ne fait pas croire à une boîte vide. */
   panne?: boolean;
 }): React.ReactElement {
@@ -107,14 +110,27 @@ export function EmailsEnvoyesDeLaFiche({
               {emails.map((e) => {
                 const rat = rattachement(e.entityType ?? null, e.entityId ?? null, base);
                 const pieces = (e.piecesJointes ?? []).join(", ");
+                const zoho = e.origine === "zoho-manuel";
                 return (
                   <tr key={e.id} className="border-t border-[color:var(--color-admin-border)]">
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
                       {quand(e)}
                     </td>
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
-                      {e.objet ?? libelleGabarit?.(e.template) ?? e.template}
-                      {e.objet ? (
+                      {zoho
+                        ? e.objet || "(effacé)"
+                        : (e.objet ?? libelleGabarit?.(e.template) ?? e.template)}
+                      {zoho ? (
+                        <span className="ml-[var(--space-admin-2)] rounded border border-[color:var(--color-admin-border)] px-1 text-[color:var(--color-admin-fg-muted)]">
+                          envoyé à la main (Zoho)
+                        </span>
+                      ) : null}
+                      {!zoho && estAutomatique?.(e.jobId) ? (
+                        <span className="ml-[var(--space-admin-2)] rounded border border-[color:var(--color-admin-border)] px-1 text-[color:var(--color-admin-fg-muted)]">
+                          automatique
+                        </span>
+                      ) : null}
+                      {!zoho && e.objet ? (
                         <div className="text-[color:var(--color-admin-fg-muted)]">{e.template}</div>
                       ) : null}
                     </td>
@@ -133,7 +149,9 @@ export function EmailsEnvoyesDeLaFiche({
                       ) : null}
                     </td>
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
-                      {rat.lien ? (
+                      {zoho ? (
+                        "—"
+                      ) : rat.lien ? (
                         <Link href={rat.lien} className="underline">
                           {rat.libelle}
                         </Link>
@@ -142,9 +160,24 @@ export function EmailsEnvoyesDeLaFiche({
                       )}
                     </td>
                     <td className="py-[var(--space-admin-2)]">
-                      <Link href={`${base}/emails-envoyes/${e.id}`} className="underline">
-                        Voir la copie exacte
-                      </Link>
+                      {zoho ? (
+                        e.lienZoho ? (
+                          <a
+                            href={e.lienZoho}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="admin-button-ghost"
+                          >
+                            Ouvrir dans Zoho
+                          </a>
+                        ) : (
+                          "—"
+                        )
+                      ) : (
+                        <Link href={`${base}/emails-envoyes/${e.id}`} className="underline">
+                          Voir la copie exacte
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 );

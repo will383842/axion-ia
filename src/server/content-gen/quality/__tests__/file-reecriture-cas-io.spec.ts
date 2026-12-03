@@ -56,6 +56,7 @@ vi.mock("../../../seo-pilotage/actions/journal", () => ({ ecrireCorpsJournalise:
 import { REGLE_CHIFFRES_SOURCES } from "../../kb/chiffres-verifies";
 import {
   dependancesFileCas,
+  ecrireTexteSurPorteSure,
   preparerHtmlReecrit,
   SYSTEME_REECRITURE_CAS,
   systemeReecritureCas,
@@ -157,6 +158,60 @@ describe("dependancesFileCas", () => {
         "cas-reecriture:cout:2026-11-29",
         expect.closeTo(0.06, 5),
       );
+    });
+
+    it("dossier fourni : pas de nouveau dossier ; les méta partent au journal", async () => {
+      const dossier = { preuves: [], refusees: 0, recherches: 1, coutUsd: 0.5, sources: [] };
+      const ok = await ecrireTexteSurPorteSure({
+        cas: CAS,
+        html: NOUVEAU,
+        contentType: "blog_article",
+        maintenant: MAINTENANT,
+        obtenirPorteur: async () => ({ jobId: "j1", contentType: "blog" }) as never,
+        prefixeCle: "essai",
+        dossier,
+        metaTitre: "Titre",
+        metaDescription: "Description",
+      });
+      expect(ok).toBe(true);
+      expect(m.dossier).not.toHaveBeenCalled();
+      expect(m.verifier).toHaveBeenCalledWith(expect.objectContaining({ dossier }));
+      expect(m.ecrire).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ metaTitle: "Titre", metaDescription: "Description" }),
+      );
+      // le dossier déjà payé n'est pas recompté : conformité + vérification seulement
+      expect(m.redis.incrbyfloat).toHaveBeenCalledWith(
+        "essai:cout:2026-11-29",
+        expect.closeTo(0.04, 5),
+      );
+    });
+
+    it("clés de coût en plus : incrémentées sans expiration, même si l'écriture est refusée", async () => {
+      m.verifier.mockResolvedValue({ aRetirer: ["Une phrase"], coutUsd: 0.03 });
+      const ok = await ecrireTexteSurPorteSure({
+        cas: CAS,
+        html: NOUVEAU,
+        contentType: "blog_article",
+        maintenant: MAINTENANT,
+        obtenirPorteur: async () => ({ jobId: "j1", contentType: "blog" }) as never,
+        prefixeCle: "essai",
+        clesCoutEnPlus: ["essai:campagne:cout"],
+      });
+      expect(ok).toBe(false);
+      expect(m.redis.incrbyfloat).toHaveBeenCalledWith(
+        "essai:campagne:cout",
+        expect.closeTo(0.06, 5),
+      );
+      expect(m.redis.expire).not.toHaveBeenCalledWith("essai:campagne:cout", expect.anything());
+    });
+
+    it("sans dossier ni méta : dossier constitué, aucune méta transmise", async () => {
+      expect(await enregistrer()).toBe(true);
+      expect(m.dossier).toHaveBeenCalledOnce();
+      const entree = m.ecrire.mock.calls[0]![1] as Record<string, unknown>;
+      expect(entree).not.toHaveProperty("metaTitle");
+      expect(entree).not.toHaveProperty("metaDescription");
     });
 
     it("refuse si la porte rend « inerte »", async () => {

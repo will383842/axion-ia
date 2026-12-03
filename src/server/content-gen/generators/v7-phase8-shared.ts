@@ -24,7 +24,7 @@
  *   + injectExternalLinks 4 sources d'autorité
  *   + Quality loop 3 iter + $0.15 budget cap + temperature progressive
  *   + maxTokens 8000 (au lieu de 3072)
- *   + Prompts renforcés : wordCount ≥ 1200, H2 ≥ 6, H3 ≥ 10, FAQ 8-12, links ≥ 4
+ *   + Prompts renforcés : wordCount ≥ 1200, H2 ≥ 6, H3 ≥ 10, FAQ 6-8, links ≥ 4
  *   + Best-iteration tracking (en cas d'oscillation qualité)
  *
  * Note : les nouveaux ContentType enum values ne sont pas encore dans le client
@@ -226,11 +226,11 @@ ${config.userPromptFocusSection}
 - ${REGLE_CHIFFRES_SOURCES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - Quand c'est pertinent (1 à 2 max), utilise un encadré : <aside class="callout callout-warning"><p class="callout-label">Attention</p><p>…</p></aside>. Variantes de classe : callout-info, callout-note, callout-warning, callout-danger.
-- FAQ : 8-12 paires Q/R substantielles (réponses ≥ 2 lignes)
+- FAQ : 6-8 paires Q/R substantielles (réponses ≥ 2 lignes)
 - ≥ 4 liens externes <a> vers sources d'autorité (INSEE, DARES, BPI, EU AI Act…)
 - ≥ 3 liens internes vers /audit, /formations, /implementation, /un-a-un
 - Le primary keyword DOIT apparaître textuellement dans le <h1> ET début du metaTitle.
-- metaTitle : OBLIGATOIREMENT 50 à 60 caractères (compte les espaces). NE JAMAIS descendre sous 50 : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 60.
+- metaTitle : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute). NE JAMAIS descendre sous 40 : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49.
 - metaDescription : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète. NE JAMAIS descendre sous 140 : développe jusqu'à la fourchette. NE PAS dépasser 160.
 - INTERDIT (marketing-hype, doctrine §21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Écris factuel et sobre.
 - FINANCEMENT : ne mentionne AUCUN financement ni aide publique (ni CPF, Mon Compte Formation, RNCP, OPCO, France Travail, ni financement « à 100 % », « intégral » ou « gratuit »). Axion-IA n'a pas cette habilitation : mention illégale.
@@ -254,7 +254,7 @@ label : ${config.recommendedCtaLabel}
 
 ${consigneAngle(input.jobId)}
 ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown)
-{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×8-12], tags:[string×4-8], keyTakeaway, expertTake }`;
+{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×6-8], tags:[string×4-8], keyTakeaway, expertTake }`;
 
     lastPromptHash = hashPrompt(systemPromptWithBrandVoice + userPrompt);
 
@@ -312,7 +312,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
       // couvrir le mot-clé (snippet SERP/AEO). Matching par tokens.
       const mt = (parsed.metaTitle ?? "").trim();
       if (mt.length < 15 || !keywordPresentInText(input.primaryKeyword, mt)) {
-        prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (50-60 caractères, mot-clé au début).`;
+        prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (40-49 caractères, sans « Axion-IA », mot-clé au début).`;
         if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
         continue;
       }
@@ -404,7 +404,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
       issues.push(
         `violations doctrine : ${doctrine.blockingViolations.map((v) => v.pattern).join(", ")}`,
       );
-    if (parsed.faq.length < 8) issues.push(`FAQ ${parsed.faq.length} < 8 — ajouter questions`);
+    if (parsed.faq.length < 6) issues.push(`FAQ ${parsed.faq.length} < 6 — ajouter questions`);
     if (citationCount < 4)
       issues.push(`citations externes ${citationCount} < 4 — ajouter sources d'autorité`);
     if (internalLinkCount < 3)
