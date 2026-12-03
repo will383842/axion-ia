@@ -1061,18 +1061,37 @@ async function main() {
   const { PrismaClient } = require("/app/prisma/generated/client");
   const prisma = new PrismaClient();
   try {
-    await seed(prisma);
+    await seed(prisma, lirePortee());
   } finally {
     await prisma.$disconnect();
   }
 }
 
-async function seed(prisma) {
+/**
+ * Portée du semis : « toutes » (défaut, comportement historique) ou
+ * « nouvelles-seulement » (le lot Williams, en création seule : les 133 anciennes
+ * images ne sont ni lues en écriture, ni upsertées — leur bloc update remettrait
+ * isPublished à true et réécrirait des chemins). Toute autre valeur est refusée.
+ */
+function lirePortee(env = process.env, argv = process.argv) {
+  const arg = argv.find((a) => a.startsWith("--portee="));
+  const valeur = (arg ? arg.slice("--portee=".length) : env.SEED_PORTEE) || "toutes";
+  if (valeur !== "toutes" && valeur !== "nouvelles-seulement") {
+    throw new Error(`portée inconnue : « ${valeur} » (toutes | nouvelles-seulement)`);
+  }
+  return valeur;
+}
+
+async function seed(prisma, portee = "toutes") {
   console.log("🌱 Axion-IA Image Bank — Seeder CJS 133 images\n");
   let upserted = 0,
     errors = 0;
+  const entrees = portee === "nouvelles-seulement" ? [] : IMAGE_ENTRIES;
+  if (portee === "nouvelles-seulement") {
+    console.log("↪ Portée « nouvelles-seulement » : les anciennes images ne sont pas touchées.");
+  }
 
-  for (const entry of IMAGE_ENTRIES) {
+  for (const entry of entrees) {
     const imageType = detectType(entry.slug);
     const dims = DIMENSIONS[imageType];
     const isLogo = entry.module === "logo";
@@ -1188,7 +1207,7 @@ async function seed(prisma) {
   if (errors > 0) process.exit(1);
 }
 
-module.exports = { geometrie, semerFiches, lireFiches };
+module.exports = { geometrie, semerFiches, lireFiches, lirePortee, seed };
 
 if (require.main === module) {
   main().catch((e) => {

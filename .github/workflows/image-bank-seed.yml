@@ -29,6 +29,12 @@ on:
         default: "false"
         type: choice
         options: ["false", "true"]
+      portee:
+        description: "Portée : toutes (133 + lot) | nouvelles-seulement (les 8 nouvelles, création seule, sans enrichissement ni nettoyage disque)"
+        required: false
+        default: "toutes"
+        type: choice
+        options: ["toutes", "nouvelles-seulement"]
 
   workflow_run:
     workflows: ["Build & Deploy · GHCR + Coolify (axion-ia.com)"]
@@ -141,6 +147,7 @@ jobs:
       # ── Disk cleanup ─────────────────────────────────────────────────────────
 
       - name: Libérer espace disque Hetzner
+        if: inputs.portee != 'nouvelles-seulement'
         run: |
           ssh -o BatchMode=yes root@178.105.55.15 bash <<'ENDSSH'
             echo "=== Disk avant ===" && df -h / | tail -1
@@ -246,16 +253,17 @@ jobs:
             "docker cp /tmp/fiches-williams-8.json '$CONTAINER':/tmp/fiches-williams-8.json"
           echo "✓ seed-images.cjs + fiches-williams-8.json copiés"
 
-      - name: Exécuter seed (133 ImageAssets)
+      - name: Exécuter seed (133 ImageAssets, ou les 8 nouvelles seules)
         if: inputs.dry_run != 'true'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
+          PORTEE: ${{ inputs.portee || 'toutes' }}
         run: |
           set -euo pipefail
           echo "── Seed 133 ImageAssets (upsert idempotent, node pur) ──"
           ssh -o BatchMode=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' sh -c \
-            'node /tmp/seed-images.cjs 2>&1'" 2>&1
+            'node /tmp/seed-images.cjs --portee=$PORTEE 2>&1'" 2>&1
           echo "── Seed terminé ──"
 
       # ── Step 2 : Enrich (node CJS pur — pas de tsx) ───────────────────────────
@@ -265,7 +273,7 @@ jobs:
       # Zéro npm install → disque pas touché → fiable à chaque run.
 
       - name: Copier enrich-images.cjs → container
-        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true'
+        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement'
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
@@ -283,7 +291,7 @@ jobs:
           echo "✓ enrich-images.cjs et ses règles copiés dans /tmp du container"
 
       - name: Enrichissement SEO/AEO/GEO via Claude Vision (FR)
-        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true'
+        if: inputs.dry_run != 'true' && inputs.skip_enrich != 'true' && inputs.portee != 'nouvelles-seulement'
         timeout-minutes: 45
         env:
           CONTAINER: ${{ steps.container.outputs.name }}
