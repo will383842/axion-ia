@@ -47,6 +47,9 @@ export type ImageDetailGraphArgs = {
 };
 
 export type GalleryHubGraphArgs = {
+  /** Nom et description réellement affichés ; à défaut, libellés génériques. */
+  pageName?: string;
+  pageDescription?: string;
   locale: "fr" | "en";
   pageUrl: string;
   hubModule?: "interventions" | "audits" | "implementations" | null;
@@ -317,7 +320,7 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
         : "AI Audits"
       : args.hubModule === "implementations"
         ? args.locale === "fr"
-          ? "Implémentations IA"
+          ? "Mise en place sur mesure"
           : "AI Implementations"
         : args.hubModule === "interventions"
           ? args.locale === "fr"
@@ -327,6 +330,13 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
             ? "Banque d'images"
             : "Image bank";
 
+  const pageName = args.pageName ?? moduleLabel;
+  const pageDescription =
+    args.pageDescription ??
+    (args.locale === "fr"
+      ? `Banque d'images ${moduleLabel} d'Axion-IA — ${args.totalImages} images sous licence CC BY 4.0.`
+      : `${moduleLabel} image bank by Axion-IA — ${args.totalImages} CC BY 4.0 licensed images.`);
+
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -334,11 +344,8 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
       buildWebSite({ inLanguage }),
       buildWebPage({
         pageUrl: args.pageUrl,
-        pageName: moduleLabel,
-        pageDescription:
-          args.locale === "fr"
-            ? `Banque d'images ${moduleLabel} d'Axion-IA — ${args.totalImages} images sous licence CC BY 4.0.`
-            : `${moduleLabel} image bank by Axion-IA — ${args.totalImages} CC BY 4.0 licensed images.`,
+        pageName,
+        pageDescription,
         inLanguage,
         imageId: `${args.pageUrl}#collection`,
         breadcrumbId: `${args.pageUrl}#breadcrumb`,
@@ -348,7 +355,8 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
         "@type": "CollectionPage",
         "@id": `${args.pageUrl}#collection`,
         url: args.pageUrl,
-        name: moduleLabel,
+        name: pageName,
+        description: pageDescription,
         inLanguage,
         about: args.hubModule
           ? {
