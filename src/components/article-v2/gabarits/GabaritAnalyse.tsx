@@ -175,6 +175,7 @@ export function MiseEnPageAnalyse({
         <ArticleExpertQuote quote={view.expertQuote} locale={loc} />
         <ArticleFaq
           items={view.faqItems}
+          sansJsonLd={p.faqJsonLdParLaPage === true}
           locale={loc}
           dateModified={view.updatedAt ?? view.publishedAt}
           variante="v2"

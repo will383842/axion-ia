@@ -25,6 +25,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ArticleTOC } from "@/components/seo/ArticleTOC";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
 import { QualiopiContentBadge } from "@/components/qualiopi/QualiopiContentBadge";
+import { extraireFaqDuCorps } from "@/server/content-gen/shared/faq-from-body";
 import { ArticleFaq, questionsRendues } from "@/components/content-gen/ArticleFaq";
 import { ArticleSources } from "@/components/content-gen/ArticleSources";
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
@@ -70,10 +71,22 @@ export function GabaritFaq(p: ArticleGabaritProps) {
   const tv2 = useTranslations("articleV2");
   const { view, locale: loc } = p;
 
-  const questions = questionsRendues(view.faqItems);
+  const questionsAccordeon = questionsRendues(view.faqItems);
+  // Toutes les questions de `faqJson` sont déjà dans le corps (la page ne passe alors aucune
+  // question restante) : on garde la grille « Les N questions », alimentée par le corps.
+  const questionsCorps =
+    questionsAccordeon.length === 0 ? extraireFaqDuCorps(p.html).map((i) => i.question) : [];
+  const questions = questionsAccordeon.length > 0 ? questionsAccordeon : questionsCorps;
   if (questions.length === 0) return <MiseEnPageAnalyse p={p} cta="diagnostic" />;
+  // Les questions du corps n'ont pas d'ancre `q-N` : grille et sommaire sans lien.
+  const avecAncres = questionsAccordeon.length > 0;
 
-  const html = p.html ? abaisserH1(sansQuestionsAssociees(sansJsonLd(p.html))) : null;
+  // Quand la page porte le FAQPage du corps, la section « questions associées » est la SEULE
+  // place où ses réponses sont visibles : la retirer déclarerait des questions sans réponse.
+  const corpsSansLd = p.html ? sansJsonLd(p.html) : null;
+  const html = corpsSansLd
+    ? abaisserH1(p.faqJsonLdParLaPage ? corpsSansLd : sansQuestionsAssociees(corpsSansLd))
+    : null;
 
   const tocQuestions = questions.map((question, i) => ({
     anchor: `q-${i + 1}`,
@@ -82,7 +95,7 @@ export function GabaritFaq(p: ArticleGabaritProps) {
   }));
 
   const sommaire =
-    tocQuestions.length >= 2 ? (
+    avecAncres && tocQuestions.length >= 2 ? (
       <ArticleTOC
         items={tocQuestions}
         pageUrl={p.pageUrl}
@@ -173,14 +186,13 @@ export function GabaritFaq(p: ArticleGabaritProps) {
           </p>
           <ol className="grille-q__liste" aria-label={t("grille.aria")}>
             {questions.map((question, i) => (
-              <li key={i}>
-                <a href={`#q-${i + 1}`}>{question}</a>
-              </li>
+              <li key={i}>{avecAncres ? <a href={`#q-${i + 1}`}>{question}</a> : question}</li>
             ))}
           </ol>
         </div>
         <ArticleFaq
           items={view.faqItems}
+          sansJsonLd={p.faqJsonLdParLaPage === true}
           locale={loc}
           dateModified={view.updatedAt ?? view.publishedAt}
           variante="v2"
@@ -189,6 +201,7 @@ export function GabaritFaq(p: ArticleGabaritProps) {
           ancres
           inserer={{ apres: Math.min(RANG_ENCART, questions.length), contenu: encart }}
         />
+        {avecAncres ? null : encart}
         <CorpsArticle html={html} blocs={p.blocs} />
         <ArticleExpertQuote quote={view.expertQuote} locale={loc} />
         {p.themeEncart ? <EncartEnVideo theme={p.themeEncart} variante="article-v2" /> : null}

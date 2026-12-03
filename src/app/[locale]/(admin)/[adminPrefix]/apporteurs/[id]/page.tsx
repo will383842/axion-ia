@@ -55,7 +55,12 @@ import {
   lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
-import { CLE_REGISTRE_INDISPONIBLE } from "@/features/apporteurs-reseau/signature-regles";
+import {
+  CLE_REGISTRE_INDISPONIBLE,
+  CLE_REGISTRE_RAISON,
+} from "@/features/apporteurs-reseau/signature-regles";
+import { etatPieceKbis } from "@/features/apporteurs-reseau/regles-kbis";
+import { EtatKbis } from "@/components/admin/apporteurs/fiche/EtatKbis";
 import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
 import { VERSION_AVENANT_CIBLE } from "@/features/apporteurs-reseau/avenant/console-texte";
 import { dateEffetAvenant } from "@/features/apporteurs-reseau/regle-attribution";
@@ -274,11 +279,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           ) : null}
           {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
             <Ligne
-              libelle="À contrôler"
+              libelle="Kbis"
               valeur={
-                <span className="rounded-[var(--radius-admin-md)] bg-[color:var(--color-admin-warning-soft)] px-[var(--space-admin-2)] font-semibold text-[color:var(--color-admin-warning-fg)]">
-                  Registre indisponible : vérifier le SIREN, l&apos;activité et le NAF à la main
-                </span>
+                <EtatKbis
+                  raison={d.declarations[CLE_REGISTRE_RAISON]}
+                  piece={etatPieceKbis(d.pieces)}
+                />
               }
             />
           ) : null}

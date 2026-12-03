@@ -225,7 +225,13 @@ async function passerKbisAutomatique(): Promise<void> {
       "[apporteur-crons] kbis automatique en échec :",
       (err as Error)?.name ?? "Erreur",
     );
-    captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, undefined, err);
+    // Nom de l'erreur seulement : son message peut citer une adresse ou un lien.
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      undefined,
+      new Error((err as Error)?.name ?? "Erreur"),
+    );
   }
 }
 

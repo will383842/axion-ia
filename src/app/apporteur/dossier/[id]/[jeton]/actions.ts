@@ -21,10 +21,10 @@ import * as Sentry from "@sentry/nextjs";
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { checkRateLimit, type RateLimitConfig } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
+import { MESSAGES_DEPOT, TAILLE_MAX_PIECE_MOBILE } from "@/server/pieces/depot-controle";
 import { lireRegistre } from "@/features/apporteurs-reseau/annuaire";
 import { checkSiretFormat, sirenDuSiret } from "@/lib/siret";
 import {
-  TAILLE_MAX_PIECE,
   deposerPiece,
   enregistrerActivite,
   enregistrerCoordonnees,
@@ -285,8 +285,8 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
   const fichier = fd.get("fichier");
   if (!(fichier instanceof File) || fichier.size === 0)
     return { ok: false, message: "Choisissez un fichier." };
-  if (fichier.size > TAILLE_MAX_PIECE)
-    return { ok: false, message: "Le fichier doit faire moins de 10 Mo." };
+  if (fichier.size > TAILLE_MAX_PIECE_MOBILE)
+    return { ok: false, message: MESSAGES_DEPOT.tailleMobile };
 
   let expireAt: Date | null = null;
   if (type === "vigilance") {
@@ -308,7 +308,12 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
   try {
     return await deposerPiece(dossier.id, type, fichier.name || "piece", octets, expireAt);
   } catch (err) {
-    Sentry.captureException(err, { tags: { service: "apporteur-dossier", etape: "depot-piece" } });
+    // Contexte MINIMAL (comme la signature) : l'erreur brute peut citer une clé de stockage, le
+    // jeton ou le nom du fichier. Seul le nom de l'erreur part à Sentry.
+    const nom = err instanceof Error ? err.name : "inconnue";
+    Sentry.captureException(new Error(`apporteur-dossier : dépôt de pièce échoué (${nom})`), {
+      tags: { service: "apporteur-dossier", etape: "depot-piece" },
+    });
     return {
       ok: false,
       message:

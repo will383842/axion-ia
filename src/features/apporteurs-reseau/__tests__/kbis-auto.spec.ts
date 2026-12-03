@@ -19,6 +19,8 @@ const bd = vi.hoisted(() => ({
   retraits: new Set<string>(),
   registre: { ok: false, raison: "indisponible" } as Ligne,
   registreAppels: 0,
+  transactions: 0,
+  avantEcriture: undefined as undefined | (() => void),
   seq: 0,
   maintenant: new Date("2026-12-03T10:00:00Z"),
 }));
@@ -80,8 +82,8 @@ vi.mock("@/server/queue/queues", () => ({
     return { enqueued: true };
   },
 }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, any> = {
     apporteurReseauRetrait: {
       findUnique: async ({ where }: any) =>
         bd.retraits.has(where.apporteurId) ? { retireAt: new Date() } : null,
@@ -99,6 +101,13 @@ vi.mock("@/lib/prisma", () => ({
         const a = bd.apporteurs.find((x) => x.id === where.id)!;
         Object.assign(a, data);
         return a;
+      },
+      updateMany: async ({ where, data }: any) => {
+        bd.avantEcriture?.();
+        const a = bd.apporteurs.find((x) => x.id === where.id);
+        if (!a || (where.majAt && a.majAt.getTime() !== where.majAt.getTime())) return { count: 0 };
+        Object.assign(a, data);
+        return { count: 1 };
       },
     },
     submission: { findUnique: async () => null },
@@ -121,11 +130,23 @@ vi.mock("@/lib/prisma", () => ({
           .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
           .slice(0, take),
     },
-  },
-}));
+  };
+  // La transaction passe le même double (lecture + écriture sur la même base en mémoire).
+  prisma.$transaction = async (f: (tx: unknown) => unknown) => {
+    bd.transactions += 1;
+    return f(prisma);
+  };
+  return { prisma };
+});
 
 import { lireHistoriqueEmailsApporteur } from "../requetes-console";
-import { PLAFOND_KBIS_AUTO, jobIdKbis, jobIdKbisRelance, passerKbisAuto } from "../kbis-auto";
+import {
+  PLAFOND_KBIS_AUTO,
+  PLAFOND_LECTURES_REGISTRE,
+  jobIdKbis,
+  jobIdKbisRelance,
+  passerKbisAuto,
+} from "../kbis-auto";
 
 const J = 86_400_000;
 const T0 = new Date("2026-12-03T10:00:00Z");
@@ -138,6 +159,7 @@ const dossier = (id: string, extra: Ligne = {}): Ligne => ({
   email: `enc:v1:${id}@exemple.test`,
   siren: "123456789",
   siret: null,
+  majAt: new Date("2026-12-02T09:00:00Z"),
   versionLien: 1,
   refuseAt: null,
   resilieAt: null,
@@ -163,6 +185,8 @@ describe("passerKbisAuto", () => {
     bd.retraits = new Set();
     bd.registre = { ok: false, raison: "indisponible" };
     bd.registreAppels = 0;
+    bd.transactions = 0;
+    bd.avantEcriture = undefined;
     bd.seq = 0;
     process.env.APPORTEURS_KBIS_AUTO = "true";
   });
@@ -175,6 +199,13 @@ describe("passerKbisAuto", () => {
     expect(bd.registreAppels).toBe(0);
     process.env.APPORTEURS_KBIS_AUTO = "TRUE";
     expect((await passer(T0)).suspendu).toBe(true);
+  });
+
+  it("SIREN introuvable au registre → écarté, aucun e-mail (un Kbis ne suffit pas)", async () => {
+    bd.registre = { ok: false, raison: "introuvable" };
+    const b = await passer(T0);
+    expect(b.demandes).toBe(0);
+    expect(bd.logs).toHaveLength(0);
   });
 
   it("deux passages = UNE seule demande, au bon gabarit, avec repli compatible", async () => {
@@ -223,6 +254,58 @@ describe("passerKbisAuto", () => {
     };
     await passer(T0);
     expect(bd.logs).toHaveLength(0);
+  });
+
+  it.each(["introuvable", "siren_invalide"])(
+    "registre « %s » → écarté, aucun envoi (un Kbis n'y change rien)",
+    async (raison) => {
+      bd.registre = { ok: false, raison };
+      const b = await passer(T0);
+      expect(b.ecartes).toBe(1);
+      expect(b.demandes).toBe(0);
+      expect(bd.logs).toHaveLength(0);
+    },
+  );
+
+  it("pas de relance à J+7 si la demande a rebondi", async () => {
+    await passer(T0);
+    bd.logs[0]!.bounceType = "hard";
+    const r = await passer(new Date(T0.getTime() + 7 * J));
+    expect(r.relances).toBe(0);
+    expect(bd.logs).toHaveLength(1);
+  });
+
+  it("plafond de lectures du registre : 50 par passage, même sans aucun envoi", async () => {
+    bd.registre = { ok: false, raison: "introuvable" };
+    bd.apporteurs = Array.from({ length: PLAFOND_LECTURES_REGISTRE + 9 }, (_, i) =>
+      dossier(`app-${i}`),
+    );
+    const b = await passer(T0);
+    expect(bd.registreAppels).toBe(PLAFOND_LECTURES_REGISTRE);
+    expect(b.lectures).toBe(PLAFOND_LECTURES_REGISTRE);
+    expect(bd.logs).toHaveLength(0);
+  });
+
+  it("retirerMarqueur : transaction, et une saisie concurrente n'est pas écrasée", async () => {
+    bd.registre = {
+      ok: true,
+      entreprise: { siren: "123456789", active: true, francaise: true, naf: "6202A" },
+    };
+    await passer(T0);
+    expect(bd.transactions).toBe(1);
+    expect(bd.apporteurs[0]!.declarations).toEqual({});
+
+    // Saisie concurrente : la fiche change entre la lecture et l'écriture → rien n'est écrit.
+    bd.apporteurs = [dossier("app-2")];
+    bd.avantEcriture = () => {
+      bd.apporteurs[0]!.majAt = new Date("2026-12-03T09:59:00Z");
+      bd.apporteurs[0]!.declarations = { saisie: "concurrente", _registre_indisponible: "x" };
+    };
+    await passer(T0);
+    expect(bd.apporteurs[0]!.declarations).toEqual({
+      saisie: "concurrente",
+      _registre_indisponible: "x",
+    });
   });
 
   it("Kbis déjà déposé → rien (et pas même de lecture du registre)", async () => {

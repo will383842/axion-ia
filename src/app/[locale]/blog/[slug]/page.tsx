@@ -8,11 +8,6 @@ import Image from "next/image";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { altImagePourLocale } from "@/lib/image-alt-fr";
-import {
-  extraireFaqDuCorps,
-  faqDejaDansLeCorps,
-  questionsAbsentesDuCorps,
-} from "@/server/content-gen/shared/faq-from-body";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
@@ -32,7 +27,6 @@ import { getAllBlogSlugs } from "@/content/transversal";
 import {
   buildProductMetadata,
   buildArticleJsonLd,
-  buildFaqJsonLd,
   ensureArticleMetaDescription,
   SITE_URL,
 } from "@/lib/seo";
@@ -83,8 +77,9 @@ import {
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
 // VIS-09 — articles DB (content-gen, auteur Manon) émis via la factory
 // BlogPosting (type correct + author @id résolu + AI Act + image hero).
+import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
 import { buildBlogPostingEquipeJsonLd } from "@/lib/seo-content-gen-factories";
-import { FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
+import { FOUNDER } from "@/lib/brand";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
@@ -583,35 +578,16 @@ export default async function BlogArticle({ params }: Props) {
       ? `/implantations/${anchorVille.region}/${anchorVille.slug}`
       : null;
 
-  // Audit 2026-12 — FAQ affichée dans le corps mais absente de `faqJson` (angers,
-  // houilles-pme, 3-quick-wins) : on émet le FAQPage de ce que la page montre déjà.
-  // Aucune question inventée ; rien n'est émis si `faqJson` fournit déjà la FAQ
-  // (ArticleFaq émet alors le sien : pas de doublon).
-  // `faqJson` qui répète la FAQ du corps : on ne l'affiche pas une seconde fois
-  // (ArticleFaq) ; le FAQPage est alors émis depuis le corps, une seule fois.
-  const faqDoublonDuCorps = faqDejaDansLeCorps(view.faqItems, dbBodyHtml);
-  // Seules les questions absentes du corps restent affichées ; si toutes y sont, rien.
-  const faqItemsAffiches = faqDoublonDuCorps
-    ? questionsAbsentesDuCorps(view.faqItems, dbBodyHtml)
-    : view.faqItems;
-  const faqCorpsJsonLd =
-    // Une seule FAQPage : celle d'ArticleFaq dès qu'il affiche des questions.
-    (view.faqItems.length === 0 || (faqDoublonDuCorps && faqItemsAffiches.length === 0)) &&
-    dbBodyHtml
-      ? (() => {
-          const items = extraireFaqDuCorps(dbBodyHtml);
-          return items.length > 0
-            ? buildFaqJsonLd({
-                items,
-                dateModified: view.updatedAt ?? view.publishedAt,
-                // Auteur = fondateur (E-E-A-T), jamais la persona éditoriale par défaut.
-                authorId: FOUNDER_PERSON_ID,
-                // Le corps n'a pas les attributs data-faq-q / data-faq-a.
-                speakable: false,
-              })
-            : null;
-        })()
-      : null;
+  // Audit 2026-12 — FAQ du corps et `faqJson` : UN SEUL FAQPage par page, qui réunit les
+  // questions du corps et celles de `faqJson` que le corps ne contient pas (aucune question
+  // inventée : seulement ce que la page montre). `ArticleFaq` n'affiche que les restantes et
+  // n'émet son propre FAQPage que si le corps n'a aucune FAQ.
+  const { restantes: faqItemsAffiches, jsonLd: faqCorpsJsonLd } = faqPageUnique(
+    view.faqItems,
+    dbBodyHtml,
+    view.updatedAt ?? view.publishedAt,
+  );
+  const faqJsonLdParLaPage = faqCorpsJsonLd !== null;
 
   // Gabarits d'articles (PR S1) — interrupteur BLOG_GABARITS_V2 : éteint, ce bloc
   // n'est jamais exécuté (aucune requête ; les modules V2, sans effet de bord, restent importés) et le JSX
@@ -631,6 +607,7 @@ export default async function BlogArticle({ params }: Props) {
         blocs={blocks}
         tocItems={tocItems}
         pageUrl={pageUrl}
+        faqJsonLdParLaPage={faqJsonLdParLaPage}
         chapo={chapo || null}
         titre={{ lead: titleParts.lead, em: titleParts.em }}
         tldr={tldrText}
@@ -863,6 +840,7 @@ export default async function BlogArticle({ params }: Props) {
           rendue. Accordéon natif (0 JS), Speakable via data-faq-q/data-faq-a. */}
           <ArticleFaq
             items={faqItemsAffiches}
+            sansJsonLd={faqJsonLdParLaPage}
             locale={loc}
             dateModified={view.updatedAt ?? view.publishedAt}
           />

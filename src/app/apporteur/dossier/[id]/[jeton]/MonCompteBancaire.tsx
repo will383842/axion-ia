@@ -142,7 +142,7 @@ export function MonCompteBancaire({
                   id={`${uid}-rib`}
                   name="rib"
                   type="file"
-                  accept="application/pdf,image/png,image/jpeg"
+                  accept="application/pdf,image/*,.heic,.heif,.webp"
                   className={champ}
                   required
                 />

@@ -10,6 +10,10 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "U", role: "super_admin" } }) }));
+vi.mock("@/features/admin-calendly/acces", () => ({ peutVoirLesAppels: () => true }));
 vi.mock("@/lib/pii-crypto", () => ({ encryptPii: (v: string) => v, decryptPii: (v: string) => v }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "h" }));
 vi.mock("../annuaire", () => ({
@@ -51,6 +55,8 @@ vi.mock("@/lib/prisma", () => {
 });
 
 import { lirePrisesEnChargeVivantes, priseEnChargeSocieteOccupe } from "../occupation";
+import { creerPresentationAction } from "../actions-presentations";
+import { ATTENTE_MAX_PAR_ENTREPRISE } from "../file-attente-regles";
 import { creerPresentation } from "../presentations";
 import { creerFauxPrisesEnCharge, D, prise } from "./prise-en-charge-faux";
 
@@ -160,6 +166,40 @@ describe("(2) saisie sur une entreprise prise en charge : file d'attente pleine"
     expect(r).not.toHaveProperty("attente");
     expect(h.creations[0]).not.toHaveProperty("statut");
     expect(h.mises).toEqual([]);
+  });
+});
+
+describe("(3) message de la console (`creerPresentationAction`)", () => {
+  const formulaire = () => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries(saisie)) if (typeof v === "string") fd.set(k, v);
+    return fd;
+  };
+
+  it("file complète : le message reprend la limite réelle de la file, sans « À traiter »", async () => {
+    h.prises = [prisePosee()];
+    h.attente = "file_complete";
+    const r = await creerPresentationAction({ etat: "initial" }, formulaire());
+    expect(r.etat).toBe("ok");
+    const message = (r as { message: string }).message;
+    expect(message).toContain(`(${ATTENTE_MAX_PAR_ENTREPRISE} déclarations)`);
+    expect(message).toContain("n'est pas mise en file");
+    expect(message).not.toContain("À traiter");
+  });
+
+  it("file ouverte : message propre, sans « À traiter »", async () => {
+    h.prises = [prisePosee()];
+    const r = await creerPresentationAction({ etat: "initial" }, formulaire());
+    expect(r).toEqual({
+      etat: "ok",
+      message:
+        "Enregistrée : l'entreprise est déjà prise en charge, la déclaration est en file d'attente.",
+    });
+  });
+
+  it("entreprise libre : elle est toujours dans « À traiter »", async () => {
+    const r = await creerPresentationAction({ etat: "initial" }, formulaire());
+    expect(r).toEqual({ etat: "ok", message: "Enregistrée : elle est dans « À traiter »." });
   });
 });
 
