@@ -11,6 +11,7 @@
  * peut indexer un article en DB qui était en FS, sans casser le routing.
  */
 
+import { villeDeLArticle } from "./ville-de-article";
 import { AUTEUR_ARTICLE } from "@/lib/blog/auteur-article";
 import type { ContentType } from "../../../../prisma/generated/client";
 import type { Locale } from "@/i18n/routing";
@@ -265,7 +266,12 @@ export async function loadBlogArticleForView(
       // Catégorisation 2026-06-16 — catégorie réelle (dérivée du serviceSector) + tags persistés.
       category: catTags?.category?.nameFr ?? "Cas d'usage",
       categorySlug: catTags?.category?.slug ?? null,
-      villeSlug: dbArticle.mentionedCities?.[0] ?? null,
+      // La ville se lit dans le titre/slug, pas dans `mentionedCities[0]` (toute ville citée).
+      villeSlug: villeDeLArticle({
+        slug: dbArticle.slug,
+        title: dbArticle.title,
+        mentionedCities: dbArticle.mentionedCities ?? [],
+      }),
       tags: catTags?.tags.map((t) => t.tag.nameFr) ?? [],
       // VIS-02 (audit visibilité 2026-06-05) — dérive le tier RÉEL de l'Article
       // (avant : hardcodé tier-2 → un article promu tier-1 restait noindex alors

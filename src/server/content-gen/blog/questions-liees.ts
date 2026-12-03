@@ -59,7 +59,7 @@ const MOTIF_GRENOBLE = motEntier("grenoble|grenoblois(?:es?)?");
 const commenceParMajuscule = (mot: string): boolean => /^\p{Lu}/u.test(mot);
 
 /** Villes nommées dans un texte, et ce texte une fois leurs noms retirés. */
-function lireVilles(texte: string): { villes: Set<string>; reste: string } {
+export function lireVilles(texte: string): { villes: Set<string>; reste: string } {
   const villes = new Set<string>();
   let reste = aplatir(texte).replace(MOTIF_GRENOBLE, () => {
     villes.add("grenoble");
