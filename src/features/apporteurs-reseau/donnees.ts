@@ -512,7 +512,7 @@ export async function deposerPiece(
   octets: Uint8Array,
   expireAt: Date | null = null,
   origine?: OrigineDepotAdmin,
-): Promise<{ ok: true; pieceId?: string } | { ok: false; message: string }> {
+): Promise<{ ok: true; pieceId?: string; remplacees?: number } | { ok: false; message: string }> {
   // Format, taille, antivirus, empreinte : le dépôt contrôlé commun (FAC-6). Le chiffrement
   // au repos reste ici, dans la transaction.
   const controle = await controlerPiece(nomFichier, octets, {
@@ -522,6 +522,8 @@ export async function deposerPiece(
   if (!controle.ok) return controle;
   const maintenant = new Date();
   let pieceId = "";
+  let remplacees = 0;
+  let introuvable = false;
   await prisma.$transaction(
     async (tx) => {
       if (type === "autre") {
@@ -531,13 +533,19 @@ export async function deposerPiece(
             where: { id: origine.remplaceId, apporteurId, type: "autre", remplaceeAt: null },
             data: { remplaceeAt: maintenant },
           });
-          if (r.count === 0) throw new Error("piece-a-remplacer-introuvable");
+          if (r.count === 0) {
+            // Rien n'a été écrit : on sort sans rien créer, la réponse propre est rendue plus bas.
+            introuvable = true;
+            return;
+          }
+          remplacees = r.count;
         }
       } else {
-        await tx.pieceApporteur.updateMany({
+        const r = await tx.pieceApporteur.updateMany({
           where: { apporteurId, type, remplaceeAt: null },
           data: { remplaceeAt: maintenant },
         });
+        remplacees = r.count;
       }
       const p = await tx.pieceApporteur.create({
         data: {
@@ -565,9 +573,10 @@ export async function deposerPiece(
     },
     { timeout: 15_000 },
   );
+  if (introuvable) return { ok: false, message: "Pièce à remplacer introuvable." };
   // Attestation URSSAF ou immatriculation : Williams est alerté tout de suite (une seule fois par
   // pièce). Une panne d'envoi ne doit jamais faire échouer le dépôt de l'apporteur.
-  if (origine) return { ok: true, pieceId };
+  if (origine) return { ok: true, pieceId, remplacees };
   if (pieceId && (PIECES_VIGILANCE as readonly string[]).includes(type)) {
     try {
       await alerterPieceVigilance(pieceId);
