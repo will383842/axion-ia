@@ -324,7 +324,10 @@ export type ApporteurCronJobType =
   // 2026-10-06 — facturation des commissions dès qu'elles sont dues : toutes les heures.
   | "reseau-facturation"
   // 2026-11-27 — relevé mensuel des apporteurs : le passage PRÉPARE et alerte, il n'envoie JAMAIS.
-  | "releve-mensuel";
+  | "releve-mensuel"
+  // 2026-12 — relevé du dossier « Envoyés » de Zoho : e-mails écrits à la main → historique des
+  // fiches. Planifié ET consommé par le worker ; éteint par `ZOHO_ENVOYES_SYNC`.
+  | "emails-zoho-envoyes";
 
 export interface ApporteurCronJobData {
   readonly type?: ApporteurCronJobType;

@@ -152,6 +152,10 @@ export function estTableAbsente(e: unknown): boolean {
  * de l'interface (`/zm/#mail/folder/inbox/p/<messageId>`), sans garantie
  * contractuelle de Zoho — au pire il ouvre la boîte de réception.
  */
-export function lienZoho(dc: string, zohoMessageId: string): string {
-  return `https://mail.zoho.${dc}/zm/#mail/folder/inbox/p/${encodeURIComponent(zohoMessageId)}`;
+export function lienZoho(
+  dc: string,
+  zohoMessageId: string,
+  dossier: "inbox" | "sent" = "inbox",
+): string {
+  return `https://mail.zoho.${dc}/zm/#mail/folder/${dossier}/p/${encodeURIComponent(zohoMessageId)}`;
 }

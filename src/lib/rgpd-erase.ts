@@ -363,6 +363,30 @@ async function copiesDeFormationAGarder(envois: readonly EnvoiARattacher[]): Pro
  * ⚠️ `bounceReason` est vidé au passage : c'est du texte libre renvoyé par le
  * transporteur, qui contient l'adresse et parfois davantage.
  */
+/**
+ * E-mails écrits à la main dans Zoho (`emails_zoho_envoyes`, 2026-12) : NEUTRALISÉS, jamais
+ * supprimés (règle S8). Par l'empreinte du destinataire : l'objet et l'extrait sont vidés, le
+ * `Message-ID` aussi, la ligne est datée. La clé unique (message × destinataire) reste en place :
+ * le passage suivant (`skipDuplicates`) ne recrée donc rien. Table absente (fenêtre où l'app n'a pas
+ * encore migré) : rien à faire.
+ */
+export async function neutraliserEnvoisZohoPour(
+  email: string,
+): Promise<{ readonly neutralises: number }> {
+  const destinataireHash = hashEmailForLookup(email);
+  if (!destinataireHash) return { neutralises: 0 };
+  try {
+    const r = await prisma.emailZohoEnvoye.updateMany({
+      where: { destinataireHash },
+      data: { objet: "", extraitChiffre: null, internetMessageId: null, effaceLe: new Date() },
+    });
+    return { neutralises: r.count };
+  } catch (e) {
+    if ((e as { code?: unknown } | null)?.code === "P2021") return { neutralises: 0 };
+    throw e;
+  }
+}
+
 export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmailTracesResult> {
   // Même forme que `eraseSubmissionsForEmail` : `erased:<empreinte>@erased.local`.
   // Une SEULE écriture de ce format dans le module — un format recopié diverge.
@@ -427,6 +451,8 @@ export async function eraseEmailTracesForEmail(email: string): Promise<EraseEmai
       data: { recipient: pseudonyme, bounceReason: null },
     }),
     prisma.emailOutbox.deleteMany({ where: { recipient: email } }),
+    // 2026-12 : les e-mails écrits à la main dans Zoho (neutralisés, jamais supprimés).
+    neutraliserEnvoisZohoPour(email),
   ]);
 
   return {

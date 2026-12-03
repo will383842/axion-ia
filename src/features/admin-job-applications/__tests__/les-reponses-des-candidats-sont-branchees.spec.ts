@@ -26,12 +26,13 @@ describe("le programme du worker", () => {
     );
   });
 
-  it("🔴 la file `apporteur-crons` garde EXACTEMENT ses cinq passages (rappels d'invitation retirés le 26/10 ; relevé mensuel ajouté le 27/11, #2454), sans celui des candidats", () => {
+  it("🔴 la file `apporteur-crons` garde EXACTEMENT ses six passages (rappels d'invitation retirés le 26/10 ; relevé mensuel ajouté le 27/11, #2454 ; dossier « Envoyés » de Zoho ajouté le 04/12), sans celui des candidats", () => {
     const debut = queues.indexOf("if (apporteurCronsQueue) {");
     const programme = queues.slice(debut, queues.indexOf("];", debut));
     const types = [...programme.matchAll(/type: "([^"]+)" as const/g)].map((m) => m[1]);
     expect(types).toEqual([
       "reponses-entrantes",
+      "emails-zoho-envoyes",
       "invitation-auto",
       "reseau-quotidien",
       "reseau-facturation",
