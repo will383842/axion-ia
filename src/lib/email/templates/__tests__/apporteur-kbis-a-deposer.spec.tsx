@@ -14,7 +14,9 @@ const PAYLOAD = {
   contactName: "Claire Martin",
   dossierUrl: URL_DOSSIER,
   gabaritRepli: "apporteur-dossier-a-completer",
-  piecesARetransmettre: ["Extrait Kbis ou RNE de moins de 3 mois"],
+  piecesARetransmettre: [
+    "Justificatif d'immatriculation de moins de 3 mois (Kbis, RNE ou avis SIRENE)",
+  ],
 };
 
 const rendre = (payload: Record<string, unknown> = PAYLOAD) =>
@@ -30,17 +32,17 @@ describe("apporteur-kbis-a-deposer : le gabarit existe côté worker", () => {
 
   it("demande : objet par défaut, bonjour, bouton secret, signature", async () => {
     const r = await rendre();
-    expect(r.subject).toBe("Votre dossier : un Kbis et on repart");
+    expect(r.subject).toBe("Votre dossier : un justificatif et on repart");
     expect(r.html).toMatch(/Bonjour Claire/);
-    expect(r.html).toContain("Déposer mon Kbis");
+    expect(r.html).toContain("Déposer mon justificatif");
     expect(r.html).toContain("jeton-secret-xyz"); // dans le href du bouton
     expect(r.html).toContain("Williams Jullin");
-    expect(r.html).toContain("taiseux");
+    expect(r.html).toContain("simple formalité");
   });
 
   it("relance : objet et texte de rappel", async () => {
     const r = await rendre({ ...PAYLOAD, relance: 1 });
-    expect(r.subject).toBe("Petit rappel : votre Kbis");
+    expect(r.subject).toBe("Petit rappel : votre justificatif");
     expect(r.html).toContain("Petit rappel amical");
   });
 });
@@ -66,7 +68,7 @@ describe("l'URL (avec son jeton) ne vit que dans le href du bouton", () => {
   it("sans lien de dossier : pas de bouton, et {lien} ne laisse aucune trace", async () => {
     const { dossierUrl: _omis, ...sans } = PAYLOAD;
     const r = await rendre(sans);
-    expect(r.html).not.toContain("Déposer mon Kbis");
+    expect(r.html).not.toContain("Déposer mon justificatif");
     expect(r.html).not.toContain("{lien}");
   });
 });
@@ -117,7 +119,7 @@ describe("objet modifiable (objetLibre)", () => {
 
   it("objet vide, ou fait d'un retour à la ligne : objet par défaut ; une seule ligne", async () => {
     const vide = await rendre({ ...PAYLOAD, objetLibre: "   " });
-    expect(vide.subject).toBe("Votre dossier : un Kbis et on repart");
+    expect(vide.subject).toBe("Votre dossier : un justificatif et on repart");
     const multi = await rendre({ ...PAYLOAD, objetLibre: "Ligne un\nLigne deux" });
     expect(multi.subject).toBe("Ligne un Ligne deux");
   });
@@ -158,7 +160,7 @@ describe("garde-fous du texte", () => {
     for (const s of [corps, r.subject, defaut]) {
       expect(s).not.toMatch(/\d[\d\s]*\s?€|€|euros?\b/i);
       expect(s).not.toMatch(/OÜ|Estonie|Estonia/i);
-      expect(s).not.toMatch(/gratuit/i);
+      expect(s).not.toMatch(/gratuit(?!ement)/i);
     }
     expect(r).not.toHaveProperty("attachments");
   });

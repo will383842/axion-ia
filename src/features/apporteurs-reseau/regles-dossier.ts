@@ -82,7 +82,7 @@ export const LIBELLE_PIECE: Readonly<Record<TypePiece, string>> = {
   rib: "RIB",
   rc_pro: "Attestation d'assurance RC pro",
   vigilance: "Attestation URSSAF de vigilance",
-  immatriculation: "Extrait d'immatriculation (Kbis ou extrait RNE)",
+  immatriculation: "Justificatif d'immatriculation (Kbis / RNE / avis SIRENE)",
   autre: "Autre pièce",
 };
 
@@ -91,7 +91,8 @@ export const AIDE_PIECE: Readonly<Record<TypePiece, string>> = {
   rib: "À votre nom ou à celui de votre société.",
   rc_pro: "Facultatif : seulement si vous en avez une.",
   vigilance: "Gratuite, à télécharger dans votre espace URSSAF. Moins de 6 mois.",
-  immatriculation: "Gratuit sur data.inpi.fr.",
+  immatriculation:
+    "Extrait Kbis, extrait RNE (gratuit, guichet unique de l'INPI) ou avis de situation SIRENE (gratuit, site de l'INSEE).",
   autre: "Déposée par l'équipe, jamais demandée à l'apporteur.",
 };
 

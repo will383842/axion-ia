@@ -356,7 +356,7 @@ export const COPY_DEMARRAGE = {
       "Votre attestation URSSAF de vigilance arrive à échéance : elle se renouvelle tous les six mois. Merci de nous transmettre la nouvelle :",
     documents: [
       "votre attestation URSSAF de vigilance, de moins de 6 mois (gratuite, dans votre espace URSSAF) ;",
-      "un extrait de votre immatriculation : Kbis ou extrait RNE (gratuit sur data.inpi.fr).",
+      "un justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait RNE ou avis de situation SIRENE (tous gratuits).",
     ],
     documentsRenouvellement: [
       "votre attestation URSSAF de vigilance, de moins de 6 mois (gratuite, dans votre espace URSSAF).",
@@ -558,25 +558,26 @@ export const COPY_DEMARRAGE = {
   // confirme pas l'entreprise. Ton courtois et chaleureux, vouvoiement. ⛔ Aucun montant, aucune
   // mention de pays ; `{lien}` = le bouton (jamais une URL dans le texte, l'adresse porte un jeton).
   kbisADeposer: {
-    subject: "Votre dossier : un Kbis et on repart",
-    subjectRelance: "Petit rappel : votre Kbis",
-    title: "Un Kbis et on repart",
-    titleRelance: "Petit rappel : votre Kbis",
+    subject: "Votre dossier : un justificatif et on repart",
+    subjectRelance: "Petit rappel : votre justificatif",
+    title: "Un justificatif d'immatriculation et on repart",
+    titleRelance: "Petit rappel : votre justificatif d'immatriculation",
     preview:
-      "Le registre public ne nous a pas encore confirmé votre entreprise : un extrait Kbis suffit.",
-    previewRelance: "Votre extrait Kbis est la seule pièce qui nous manque pour avancer.",
+      "Un justificatif d'immatriculation de moins de 3 mois suffit pour finaliser votre dossier.",
+    previewRelance:
+      "Votre justificatif d'immatriculation est la seule pièce qui nous manque pour avancer.",
     paragraphes: [
-      "Merci pour votre dossier ! En vérifiant votre entreprise, nous sommes tombés sur un registre public un peu taiseux : il ne nous a pas (encore) confirmé votre numéro SIRET. Rien d'inquiétant : c'est fréquent pour une activité toute neuve, ou quand le registre fait une pause.",
-      "Pour avancer sans attendre, il nous suffit d'un extrait Kbis ou d'un extrait RNE de moins de 3 mois (il se télécharge sur data.inpi.fr), en PDF ou en photo bien lisible.",
+      "Merci pour votre dossier ! Pour le finaliser, il nous manque simplement un justificatif d'immatriculation de moins de 3 mois. Rien d'inquiétant : c'est une simple formalité.",
+      "Il peut s'agir de : un extrait Kbis (si vous êtes inscrit au registre du commerce), OU un extrait d'inscription au RNE (téléchargeable gratuitement depuis votre espace sur le guichet unique de l'INPI), OU un avis de situation SIRENE (téléchargeable gratuitement sur le site de l'INSEE). Un PDF ou une photo bien lisible convient.",
       "{lien}",
-      "Il arrive directement dans votre dossier, et nous reprenons la vérification dès réception. Merci !",
+      "Il arrive directement dans votre dossier, et nous reprenons dès réception. Merci !",
     ],
     paragraphesRelance: [
-      "Petit rappel amical : votre dossier d'apporteur attend toujours un extrait Kbis ou RNE de moins de 3 mois. Le registre public ne nous a toujours pas confirmé votre entreprise, et ce document est la seule pièce qui nous manque pour avancer de notre côté.",
+      "Petit rappel amical : votre dossier d'apporteur attend encore un justificatif d'immatriculation de moins de 3 mois (extrait Kbis, extrait RNE ou avis de situation SIRENE, au choix, téléchargeables gratuitement). C'est la seule pièce qui nous manque pour avancer de notre côté.",
       "{lien}",
       "Si vous avez une question, répondez simplement à ce message.",
     ],
-    cta: "Déposer mon Kbis",
+    cta: "Déposer mon justificatif",
     ceBouton: "le bouton ci-dessous",
     sansBouton: "votre lien personnel",
   },

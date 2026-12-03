@@ -59,7 +59,7 @@ import { envoyerDemandePieces, preparerDemandePieces } from "../verification";
 const SIREN = "552032534";
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const KBIS =
-  "Extrait d'immatriculation (Kbis ou extrait RNE) de moins de 3 mois : le registre public n'a pas pu confirmer votre entreprise.";
+  "Justificatif d'immatriculation de moins de 3 mois : extrait Kbis (si vous êtes inscrit au registre du commerce), OU extrait RNE (gratuit, guichet unique de l'INPI), OU avis de situation SIRENE (gratuit, site de l'INSEE).";
 
 const dossier = (over: Record<string, unknown> = {}) => ({
   id: ID,

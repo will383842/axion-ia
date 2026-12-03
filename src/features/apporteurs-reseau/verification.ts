@@ -706,7 +706,7 @@ export const GABARIT_REPLI_PIECES = "apporteur-dossier-a-completer" as const;
 
 /** Ligne du Kbis demandé quand le registre public n'a pas répondu. */
 export const LIGNE_KBIS_DEMANDE =
-  "Extrait d'immatriculation (Kbis ou extrait RNE) de moins de 3 mois : le registre public n'a pas pu confirmer votre entreprise.";
+  "Justificatif d'immatriculation de moins de 3 mois : extrait Kbis (si vous êtes inscrit au registre du commerce), OU extrait RNE (gratuit, guichet unique de l'INPI), OU avis de situation SIRENE (gratuit, site de l'INSEE).";
 
 /**
  * L'e-mail UNIQUE qui redemande ensemble les pièces à retransmettre et, si le registre n'a pas
