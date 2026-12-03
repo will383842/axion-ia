@@ -6,6 +6,7 @@
 
 import { AUTOMATISATION_SLUGS } from "@/content/automatisations";
 import { CLIENT_SECTOR_SLUGS } from "@/content/sectors";
+import { VILLES_INDEXEES_SLUGS } from "@/content/villes/villes-indexees";
 
 export type RouteAvecInfographies = {
   /** Chemin FR ; un segment `[param]` désigne une valeur dynamique. */
@@ -70,6 +71,19 @@ export const ROUTES_AVEC_INFOGRAPHIES: readonly RouteAvecInfographies[] = [
     valeurs: { slug: ["williams"] },
   },
   { motif: "/fr/journee-ia", fichierPage: `${APP}/journee-ia/page.tsx` },
+  // ── Lot S-6 ──────────────────────────────────────────────────────────────────────────────
+  { motif: "/fr/guides/[slug]", fichierPage: `${APP}/guides/[slug]/page.tsx` },
+  { motif: "/fr/glossaire/[slug]", fichierPage: `${APP}/glossaire/[slug]/page.tsx` },
+  // Villes : seulement celles dont la page est indexée (fiche locale qui passe la porte de
+  // qualité) ; les autres restent en stub `noindex`, comme aujourd'hui. Grenoble (ville
+  // d'origine) en fait partie : c'est la seule page où son nom est permis (`CHEMINS_GRENOBLE_AUTORISES`).
+  // Pas de `/fr/secteurs/[secteur]/[activite]` : ces 50 pages sont en 301 vers le pilier
+  // (next.config.ts, 2026-12-02), un chemin listé n'y serait jamais affiché.
+  {
+    motif: "/fr/implantations/[region]/[ville]",
+    fichierPage: `${APP}/implantations/[region]/[ville]/page.tsx`,
+    valeurs: { ville: VILLES_INDEXEES_SLUGS },
+  },
 ];
 
 const RE_SEGMENT_LIBRE = /^[a-z0-9-]+$/;

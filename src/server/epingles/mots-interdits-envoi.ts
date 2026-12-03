@@ -63,8 +63,10 @@ export function motsInterditsEnvoiZernio(texte: string): string[] {
 // deux listes restent inchangées pour ne refuser aucune épingle saine. Mots entiers, insensible à la casse et aux accents.
 // Le site en garde une copie identique, testée sur le même fichier d'exemples (docs/epingles/contrat/textes-interdits.exemples.json).
 
-/** Pages qui peuvent nommer Grenoble (page Grenoble des implantations, décision D13 : à renseigner quand son chemin est arrêté). */
-export const CHEMINS_GRENOBLE_AUTORISES: readonly string[] = [];
+/** Pages qui peuvent nommer Grenoble (page Grenoble des implantations, décision D13 ; posée par le lot S-6). */
+export const CHEMINS_GRENOBLE_AUTORISES: readonly string[] = [
+  "/fr/implantations/auvergne-rhone-alpes/grenoble",
+];
 
 const BORD_G = "(?<![a-z0-9])";
 const BORD_D = "(?![a-z0-9])";
