@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz",
+  "lot": "L0",
+  "module": "graphique",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "L'IA dans les entreprises : lire la courbe avec recul",
+    "alt": "Graphique « L'IA dans les entreprises » : courbe orange montante au fil des années et encadrés avec pictogrammes",
+    "caption": "De quoi nourrir une discussion avec vos associés, en vérifiant les études citées avant de les reprendre.",
+    "description": "Vous entendez que tout le monde s'équipe et vous vous demandez où se situe votre agence comptable ? Ce graphique, titré « L'IA dans les entreprises », trace une courbe orange qui monte au fil des années. Elle se prolonge en pointillés pour la partie projetée. Sous la courbe, des encadrés portent des pictogrammes et mentionnent des études. Ces données sont générales et ne décrivent pas votre agence. Pour un dirigeant, la vraie question reste : quelles tâches voulez-vous alléger, et pour qui ? Le coaching individuel aide à y réfléchir. Il part de vos clôtures, de vos dossiers et de vos demandes de pièces. Le formulaire de contact permet d'en parler.",
+    "aiSummary": "Ce graphique montre une courbe montante de l'usage de l'IA en entreprise. Le coaching individuel d'Axion-IA aide à en tirer vos propres choix.",
+    "metaTitle": "Courbe de l'IA en entreprise : et la vôtre ?",
+    "metaDescription": "Une courbe orange suit la place de l'IA en entreprise. Avant de suivre le mouvement, faites le tri pour votre agence avec un coaching individuel.",
+    "ogTitle": "La courbe monte : que faire chez vous ?",
+    "ogDescription": "Un graphique sur l'usage de l'IA, à lire comme un contexte général avant de décider pour son entreprise.",
+    "embedTitle": "Graphique sur l'IA en entreprise",
+    "keywordsPrimary": "usage de l'IA en entreprise",
+    "keywordsSecondary": [
+      "graphique sur l'IA",
+      "agence comptable",
+      "réflexion du dirigeant"
+    ],
+    "faq": [
+      {
+        "question": "Puis-je reprendre ces données dans une présentation ?",
+        "reponse": "Remontez d'abord aux études d'origine citées sur le graphique. Vérifiez leur date, leur périmètre et ce qu'elles mesurent exactement."
+      },
+      {
+        "question": "Suis-je en retard si mon agence n'utilise pas l'IA ?",
+        "reponse": "Une courbe générale ne le dit pas. Regardez plutôt les tâches qui vous pèsent, et les informations confiées qu'il faut protéger."
+      },
+      {
+        "question": "En quoi consiste le coaching individuel d'un dirigeant ?",
+        "reponse": "Un accompagnement de personne à personne, centré sur vos situations : questions, essais et choix à faire pour votre entreprise."
+      }
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "dirigeant qui se compare à ce qu'on dit du marché",
+      "secteur": "comptabilité",
+      "processus": [
+        "pilotage-chiffres"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

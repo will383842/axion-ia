@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-hero-ville-aix-en-provence-consultant-ia-formation-pme",
+  "lot": "L0",
+  "module": "ville",
+  "villeSlug": "aix-en-provence",
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "L'IA à Aix-en-Provence, à partir de vos propres dossiers",
+    "alt": "Infographie découpée en forme de carte « Aix en Provence » avec place à fontaine, logo Axion-IA et icônes orange",
+    "caption": "Un visuel local à partager avec votre équipe aixoise pour choisir ensemble un premier sujet.",
+    "description": "À Aix-en-Provence, votre agence jongle entre visites, appels d'acquéreurs et dossiers à compléter ? L'infographie a la forme d'une découpe de carte. En haut, une place ensoleillée réunit façades ocre, fontaine, terrasses et platane. Au centre, un dessin au trait entoure le logo avec une fontaine, un édifice à deux tours et des arbres. Les mentions « TPE, PME, ETI » l'accompagnent, ainsi que des icônes : horloge, rouage avec robot, barres, cible et brins de lavande. Prenons l'exemple d'une agence immobilière. Les annonces, les comptes rendus et les pièces des locataires prennent sur le temps de terrain. La Journée IA commence dans vos locaux par un état des lieux, puis forme vos équipes sur leurs propres dossiers. Écrivez-nous pour préparer cette journée avec votre agence.",
+    "aiSummary": "À Aix-en-Provence, la Journée IA d'Axion-IA aide une petite ou moyenne agence à choisir ses priorités. L'équipe se forme ensuite sur ses dossiers.",
+    "metaTitle": "IA à Aix-en-Provence pour TPE et PME",
+    "metaDescription": "Place ensoleillée, fontaine et lavande. Une image pour les dirigeants d'Aix-en-Provence qui veulent former leur équipe sur de vrais dossiers.",
+    "ogTitle": "Dirigeants aixois, quel dossier alléger ?",
+    "ogDescription": "Fontaine, façades ocre et lavande entourent une invitation à parler de votre travail de bureau.",
+    "embedTitle": "La découpe illustrée d'Aix-en-Provence",
+    "keywordsPrimary": "Journée IA Aix-en-Provence",
+    "keywordsSecondary": [
+      "agence immobilière à Aix",
+      "formation IA des salariés",
+      "dossiers de location"
+    ],
+    "faq": [
+      {
+        "question": "La Journée IA se tient-elle dans nos bureaux à Aix ?",
+        "reponse": "Oui, elle a lieu dans vos locaux : l'audit le matin, puis la formation des équipes l'après-midi."
+      },
+      {
+        "question": "Les participants reçoivent-ils un justificatif ?",
+        "reponse": "Oui, une attestation par participant pour la formation de l'après-midi."
+      },
+      {
+        "question": "Que préparer dans une agence avant cette journée ?",
+        "reponse": "Rien de technique. Pensez aux dossiers qui reviennent souvent : une annonce, un compte rendu de visite, une liste de pièces."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact",
+      "/fr/implantations/provence-alpes-cote-d-azur/aix-en-provence"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "agence prise entre visites et pièces à réunir",
+      "secteur": "immobilier",
+      "processus": [
+        "relation-client",
+        "paperasse-facturation"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

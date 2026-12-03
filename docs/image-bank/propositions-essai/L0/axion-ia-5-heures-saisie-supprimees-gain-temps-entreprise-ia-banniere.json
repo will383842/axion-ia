@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-5-heures-saisie-supprimees-gain-temps-entreprise-ia-banniere",
+  "lot": "L0",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Factures à ressaisir : alléger la paperasse du bureau",
+    "alt": "Feuilles de factures en vol près d'une grande sphère orange, dans un hangar sombre, face à une silhouette",
+    "caption": "Une scène à montrer pour parler, en réunion, des papiers que l'on recopie à la main.",
+    "description": "Les bons de livraison et les factures s'entassent avant que quelqu'un trouve le temps de les taper ? Ici, des feuilles couvrent le sol d'un vaste hangar sombre. Plusieurs portent le mot anglais « invoice », qui veut dire facture. Une nuée de feuilles tourbillonne jusqu'à une grosse sphère orange lumineuse, suspendue au plafond. Une silhouette debout regarde la scène. Prenons l'exemple d'un transporteur. Chaque tournée ramène ses documents, et le bureau recopie les mêmes adresses et les mêmes références. Pour éviter ces doubles saisies, nous étudions d'abord vos documents réels. L'IA peut ensuite préparer les informations à reporter, et votre équipe vérifie avant de valider. Parlons-en : écrivez-nous. Pour commencer, la Journée IA permet de voir où la paperasse pèse le plus.",
+    "aiSummary": "Pour moins recopier les factures à la main, Axion-IA propose une mise en place sur mesure. L'IA prépare les informations, puis votre équipe les contrôle.",
+    "metaTitle": "Moins de ressaisie de factures pour votre équipe",
+    "metaDescription": "Des factures volent près d'une sphère orange : une façon de parler de la saisie qui encombre vos soirées. Découvrez notre mise en place sur mesure.",
+    "ogTitle": "Quand les factures attendent d'être tapées",
+    "ogDescription": "Des papiers partout, une sphère orange, et une question simple : qui recopie tout cela chez vous ?",
+    "embedTitle": "Factures en vol et sphère orange",
+    "keywordsPrimary": "saisie de factures PME",
+    "keywordsSecondary": [
+      "paperasse du transporteur",
+      "bons de livraison",
+      "double saisie au bureau"
+    ],
+    "faq": [
+      {
+        "question": "Faut-il changer de logiciel pour moins ressaisir ?",
+        "reponse": "Pas forcément. La mise en place sur mesure part des outils que votre bureau utilise déjà et de vos documents actuels."
+      },
+      {
+        "question": "Qui contrôle ce que l'IA a relevé sur une facture ?",
+        "reponse": "Une personne de votre équipe. L'outil prépare les informations ; elle les compare au document, corrige si besoin, puis valide."
+      },
+      {
+        "question": "Que faut-il rassembler avant un premier échange ?",
+        "reponse": "Rien de compliqué : quelques documents courants et une explication simple de leur trajet, de la réception au classement."
+      }
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "documents de tournée qui attendent d'être tapés",
+      "secteur": "transport",
+      "processus": [
+        "paperasse-facturation"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

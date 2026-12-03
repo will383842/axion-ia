@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-audit-ia-choix-rentable-benefices-immediats-roi-garanti-carre",
+  "lot": "L0",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Audit IA : peser le pour et le contre avant de dépenser",
+    "alt": "Affiche « Audit IA » en colonnes avec horloge, signe euro, barres montantes, cible et piles de pièces orange",
+    "caption": "Ses colonnes servent de pense-bête pour noter ce que vous voulez vérifier avant d'investir.",
+    "description": "On vous propose des outils d'IA et vous ne savez pas lequel vaut la dépense pour votre boutique ? L'affiche porte la mention « Audit IA » et se lit en colonnes. On y voit une horloge, un signe euro, des barres qui montent, une cible et des piles de pièces. Un trophée noir et une coche verte ferment le bas. Des textes d'accroche accompagnent ces dessins. Prenons l'exemple d'un commerce de quartier. Entre les commandes aux fournisseurs, le stock et la caisse, la moindre dépense se réfléchit. L'audit examine votre manière de travailler et les dépenses envisagées. Il vous aide à écarter ce qui ne vous servirait pas et à classer les pistes restantes. Posez-nous vos questions avant de signer un abonnement. La Journée IA est une autre porte d'entrée.",
+    "aiSummary": "Avant d'acheter un outil, l'audit d'Axion-IA aide à savoir où l'IA peut vous servir. Chaque piste est regardée d'après votre entreprise.",
+    "metaTitle": "Avant d'investir dans l'IA, faire le point",
+    "metaDescription": "Horloge, signe euro, cible et pièces orange. Une affiche pour réfléchir à ce qu'un commerçant doit vérifier avant d'acheter un outil lié à l'IA.",
+    "ogTitle": "Quel outil mérite votre argent ?",
+    "ogDescription": "Des repères visuels pour dresser la liste de vos questions avant tout achat lié à l'IA.",
+    "embedTitle": "Les repères de l'affiche sur l'audit",
+    "keywordsPrimary": "audit IA commerce",
+    "keywordsSecondary": [
+      "achat d'outil en boutique",
+      "dépenses à réfléchir",
+      "stock et commandes"
+    ],
+    "faq": [
+      {
+        "question": "Un audit peut-il conseiller de ne rien acheter ?",
+        "reponse": "Le but est de savoir où l'IA vous est utile, pas d'empiler des abonnements. Une piste sans intérêt pour vous peut être écartée."
+      },
+      {
+        "question": "Comment estime-t-on l'intérêt d'une piste pour un magasin ?",
+        "reponse": "À partir de votre activité réelle. Le rapport estime ce que chaque piste peut vous faire gagner : cela reste une estimation."
+      },
+      {
+        "question": "Je travaille presque seul : l'échange a-t-il un sens ?",
+        "reponse": "Oui. Quand une seule personne gère les commandes, la caisse et les papiers, choisir le bon sujet compte d'autant plus."
+      }
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "hésitation avant d'acheter un outil",
+      "secteur": "commerce",
+      "processus": [
+        "achats-stocks",
+        "pilotage-chiffres"
+      ],
+      "offre": "audit"
+    }
+  }
+}

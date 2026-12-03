@@ -1,0 +1,60 @@
+{
+  "slug": "axion-ia-icone-app-fond-creme",
+  "lot": "L0",
+  "module": "logo",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Icône Axion-IA.com : le logo dans un carré arrondi",
+    "alt": "Logo Axion-IA.com, noir et orange, dans un carré arrondi crème à bordure orange, sur fond à damier",
+    "caption": "Utile pour reconnaître la marque d'un coup d'œil, sur un écran comme dans un annuaire.",
+    "description": "Voici le signe d'Axion-IA dans sa version carrée. Le mot « Axion » est écrit en noir, suivi d'un trait d'union et de « IA » en orange penché. Dessous, « .com » se place entre deux filets. Le tout repose sur un carré crème aux angles arrondis, bordé d'orange, avec un damier clair autour. Axion-IA est une start-up française avec des collaborateurs. Elle aide les petites et moyennes entreprises à voir où l'IA peut leur être utile. L'idée : éviter d'acheter des outils au hasard. Elle audite, forme et met en place des solutions sur mesure. Une question ? Écrivez-nous. La Journée IA est son offre phare.",
+    "aiSummary": "Il s'agit de l'icône d'Axion-IA, une start-up française. Elle aide les entreprises à comprendre où l'IA peut leur servir.",
+    "metaTitle": "Icône Axion-IA.com sur fond crème",
+    "metaDescription": "Le logo Axion-IA.com dans un carré arrondi à bordure orange. Découvrez la marque d'une start-up française qui aide les entreprises avec l'IA.",
+    "ogTitle": "L'icône de la marque Axion-IA",
+    "ogDescription": "La marque en format carré : lettres noires et orange dans un cadre aux coins doux.",
+    "embedTitle": "Icône carrée Axion-IA",
+    "keywordsPrimary": "icône Axion-IA",
+    "keywordsSecondary": [
+      "logo Axion-IA.com",
+      "marque française",
+      "signe carré orange"
+    ],
+    "faq": [
+      {
+        "question": "Quelle entreprise se cache derrière cette icône ?",
+        "reponse": "Axion-IA, marque de la société AXION IA SAS. C'est une start-up française avec des collaborateurs."
+      },
+      {
+        "question": "Que propose la marque aux entreprises ?",
+        "reponse": "Des états des lieux, des formations, un coaching individuel et des mises en place sur mesure autour de l'IA."
+      }
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "présentation de la marque",
+      "secteur": "aucun",
+      "processus": [
+        "communication"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}
