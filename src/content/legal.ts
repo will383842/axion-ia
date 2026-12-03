@@ -25,6 +25,8 @@ import {
   SEUIL_PUBLICATION_REPONSES,
 } from "@/lib/barometre-questionnaire/constantes";
 import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
+import { FOUNDER } from "@/lib/brand";
+import { ANCRE_LICENCE_IMAGES, URL_LICENCE_CC_BY_4 } from "@/lib/licence-images";
 
 /** Milliers séparés par une espace normale (montants des CGV, calculés depuis `pricing.ts`). */
 const milliers = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -98,7 +100,14 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         },
         {
           title: "Propriété intellectuelle",
-          body: "L'ensemble des éléments du site (textes, photographies, illustrations, marques, logos, chartes graphiques, mises en page, code source et bases de données) est protégé par le droit de la propriété intellectuelle et demeure la propriété exclusive d'Axion-IA ou de ses partenaires. Toute reproduction, représentation, adaptation, diffusion ou exploitation, totale ou partielle, sans autorisation écrite préalable, est interdite et constitue une contrefaçon sanctionnée par les articles L335-2 et L335-3 du Code de la propriété intellectuelle. La marque « Axion-IA » et son logo ne peuvent être utilisés sans accord exprès.",
+          body: "L'ensemble des éléments du site (textes, photographies, illustrations, marques, logos, chartes graphiques, mises en page, code source et bases de données) est protégé par le droit de la propriété intellectuelle et demeure la propriété exclusive d'Axion-IA ou de ses partenaires. Sous réserve de la section « Licence des images » ci-dessous, toute reproduction, représentation, adaptation, diffusion ou exploitation, totale ou partielle, sans autorisation écrite préalable, est interdite et constitue une contrefaçon sanctionnée par les articles L335-2 et L335-3 du Code de la propriété intellectuelle. La marque « Axion-IA » et son logo ne peuvent être utilisés sans accord exprès.",
+        },
+        {
+          // Cible de `acquireLicensePage` du JSON-LD des infographies (plan « images d'épingle sur les
+          // pages », décision D2) : une ancre stable, pas le titre. Les CGV ne disent rien des images.
+          title: "Licence des images",
+          anchor: ANCRE_LICENCE_IMAGES,
+          body: `Les images du site n'ont pas toutes le même statut. Les infographies créées par ${IDENTITE_LEGALE.legalName}, où n'apparaît aucune personne, sont mises à disposition sous licence Creative Commons Attribution 4.0 (CC BY 4.0, ${URL_LICENCE_CC_BY_4}) : vous pouvez les reproduire, les partager et les adapter, y compris dans un cadre professionnel, à condition d'indiquer le crédit « ${IDENTITE_LEGALE.legalName} » et de donner le lien vers cette licence. Les images où apparaît ${FOUNDER.fullName}, dirigeant d'Axion-IA, sont soumises à tous droits réservés : leur reproduction demande notre accord écrit préalable. Une image bâtie sur une photographie de tiers, par exemple issue d'Unsplash, garde la licence d'origine de cette photographie ; le photographe est cité sous l'image et la licence CC BY 4.0 ne lui est pas appliquée. Pour tout autre usage, ou si le statut d'une image vous semble incertain, écrivez-nous depuis la page Contact.`,
         },
         {
           title: "Protection des données personnelles",
@@ -154,7 +163,12 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         },
         {
           title: "Intellectual property",
-          body: "All elements of the site (text, photographs, illustrations, trademarks, logos, visual identity, layouts, source code and databases) are protected by intellectual property law and remain the exclusive property of Axion-IA or its partners. Any reproduction, representation, adaptation, distribution or exploitation, in whole or in part, without prior written authorisation is prohibited and constitutes infringement under articles L335-2 and L335-3 of the French Intellectual Property Code. The « Axion-IA » trademark and logo may not be used without express consent.",
+          body: "All elements of the site (text, photographs, illustrations, trademarks, logos, visual identity, layouts, source code and databases) are protected by intellectual property law and remain the exclusive property of Axion-IA or its partners. Subject to the “Image licence” section below, any reproduction, representation, adaptation, distribution or exploitation, in whole or in part, without prior written authorisation is prohibited and constitutes infringement under articles L335-2 and L335-3 of the French Intellectual Property Code. The « Axion-IA » trademark and logo may not be used without express consent.",
+        },
+        {
+          title: "Image licence",
+          anchor: ANCRE_LICENCE_IMAGES,
+          body: `Not every image on the site has the same status. Infographics created by ${IDENTITE_LEGALE.legalName} that show no person are made available under the Creative Commons Attribution 4.0 licence (CC BY 4.0, ${URL_LICENCE_CC_BY_4}): you may reproduce, share and adapt them, including in a professional setting, provided you give the credit "${IDENTITE_LEGALE.legalName}" and a link to that licence. Images showing ${FOUNDER.fullName}, head of Axion-IA, are all rights reserved: reproducing them requires our prior written consent. An image built on a third-party photograph, for example from Unsplash, keeps the original licence of that photograph; the photographer is credited under the image and the CC BY 4.0 licence does not apply to it. For any other use, or if the status of an image is unclear to you, write to us from the Contact page.`,
         },
         {
           title: "Personal data protection",
