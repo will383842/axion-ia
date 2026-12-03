@@ -40,6 +40,17 @@ export function relectureObligatoire(p: PolitiquesRelecture | null | undefined):
   return !sansRelectureAutorisee(p);
 }
 
+/**
+ * Plan 365 (docs/contenu/PROD-365-BRANCHEMENT.md § 8.3) : un contenu né du plan éditorial
+ * exige une relecture humaine QUELLE QUE SOIT la politique (la case « sans relecture » ne
+ * peut pas le libérer ; seule une PR le peut). Vrai si `inputPayload.plan365` est un objet.
+ */
+export function relectureExigeeParOrigine(inputPayload: unknown): boolean {
+  if (typeof inputPayload !== "object" || inputPayload === null) return false;
+  const p = (inputPayload as { plan365?: unknown }).plan365;
+  return typeof p === "object" && p !== null && !Array.isArray(p);
+}
+
 /** Blog (tous types hors actualités RSS) : auto-publication seulement si autorisée ET activée. */
 export function autoPublicationBlogActive(p: PolitiquesRelecture | null | undefined): boolean {
   return sansRelectureAutorisee(p) && p?.factoryAutoPublishAllBlogTypes === true;
