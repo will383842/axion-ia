@@ -1,6 +1,10 @@
 // @vitest-environment node
 // G9-11, PR-3 : la phase « proposer » sans aucun appel réel (API factice).
 
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { describe, expect, it, vi } from "vitest";
 
 import { charger } from "./charger-script";
@@ -145,6 +149,65 @@ describe("plafond cumulé entre runs", () => {
         }),
       ),
     ).toThrow(/expiré/);
+  });
+});
+
+describe("cumul reporté de run en run", () => {
+  const jobs = () => [
+    {
+      steps: [
+        { name: "Dépense déjà engagée", conclusion: "success" },
+        { name: "Proposer", conclusion: "success" },
+      ],
+    },
+  ];
+  const runs =
+    (...statuts: string[]) =>
+    () =>
+      statuts.map((status, i) => ({ id: i + 1, status }));
+
+  it("vaut zéro sans run précédent et refuse un run en cours", async () => {
+    const { depenseAnterieure } = await charger("budget.mjs");
+    const base = { runCourant: 2, jobs, lireDepense: () => ({ total_usd: 1 }) };
+    expect(depenseAnterieure({ ...base, lister: runs() })).toBe(0);
+    expect(depenseAnterieure({ ...base, lister: runs("queued", "in_progress") })).toBe(0);
+    expect(() => depenseAnterieure({ ...base, lister: runs("in_progress") })).toThrow(/en cours/);
+  });
+
+  it("s'arrête au premier cumul reporté, sans relire un artefact expiré", async () => {
+    const { depenseAnterieure } = await charger("budget.mjs");
+    const lireDepense = (id: number) => {
+      if (id === 1) throw new Error("artefact expiré");
+      return id === 2 ? { total_usd: 3, anterieur_usd: 10 } : { total_usd: 2 };
+    };
+    const lister = runs("completed", "completed", "completed");
+    expect(depenseAnterieure({ runCourant: 9, lister, jobs, lireDepense })).toBe(15);
+  });
+
+  it("lit l'annotation d'un run dont l'artefact a expiré, sinon refuse", async () => {
+    const { TITRE_ANNOTATION, annotationDepense, lireAvecRepli } = await charger("budget.mjs");
+    const expire = () => {
+      throw new Error("artefact expiré");
+    };
+    const depense = { total_usd: 4, anterieur_usd: 6 };
+    expect(annotationDepense(depense)).toContain(`title=${TITRE_ANNOTATION}::`);
+    expect(
+      lireAvecRepli(expire, () => [{ title: TITRE_ANNOTATION, message: JSON.stringify(depense) }]),
+    ).toEqual(depense);
+    expect(() => lireAvecRepli(expire, () => [])).toThrow(/expiré/);
+  });
+
+  it("le compteur conserve le cumul reporté", async () => {
+    const { Compteur } = await charger("client-api.mjs");
+    const dossier = mkdtempSync(path.join(tmpdir(), "depense-"));
+    const fichier = path.join(dossier, "depense.json");
+    writeFileSync(fichier, JSON.stringify({ total_usd: 0, appels: 0, anterieur_usd: 7 }));
+    new Compteur("90", fichier).solder(0, 2);
+    expect(JSON.parse(readFileSync(fichier, "utf8"))).toEqual({
+      total_usd: 2,
+      appels: 1,
+      anterieur_usd: 7,
+    });
   });
 });
 

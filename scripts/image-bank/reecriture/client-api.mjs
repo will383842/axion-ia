@@ -82,6 +82,8 @@ export class Compteur {
     const deja = fichier ? lireJson(fichier) : null;
     this.total = deja?.total_usd ?? 0;
     this.appels = deja?.appels ?? 0;
+    // Cumul des runs précédents, reporté tel quel (écrit par budget.mjs).
+    this.anterieur = deja?.anterieur_usd;
     this.reserve = 0;
   }
 
@@ -99,7 +101,11 @@ export class Compteur {
     this.total += reel;
     if (reel > 0) this.appels++;
     if (this.fichier) {
-      ecrireJson(this.fichier, { total_usd: this.total, appels: this.appels });
+      ecrireJson(this.fichier, {
+        total_usd: this.total,
+        appels: this.appels,
+        anterieur_usd: this.anterieur,
+      });
     }
   }
 }

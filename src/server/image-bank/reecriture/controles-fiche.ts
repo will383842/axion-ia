@@ -62,6 +62,14 @@ export interface ContexteFiche {
   villeSlug: string | null;
 }
 
+/** Logo, icône ou favicon : angle « marque », sans question de problème de dirigeant. */
+export function estImageDeMarque({
+  slug,
+  module,
+}: Pick<ContexteFiche, "slug" | "module">): boolean {
+  return module === "logo" || /^(?:axion-ia-)?(?:logo|favicon|icone)(?:-|$)/.test(slug);
+}
+
 export interface Manquement {
   critere: number;
   champ: string;
@@ -145,7 +153,8 @@ const REGLES: ReadonlyArray<Regle> = [
     critere: 1,
     message: "montant ou chiffre de résultat écrit en lettres",
     regex: motif(
-      "euros?",
+      // « un symbole euro » décrit un signe visible ; un montant reste refusé.
+      "(?<!(?:symbole|signe)s?\\s+(?:(?:de\\s+l'|d'|en\\s+)\\s*)?)euros?",
       "pour[\\s-]cent",
       `${NOMBRE_EN_LETTRES}\\s+(?:secondes?|minutes?|heures?|jours?|semaines?|mois|ans|années?|fois)`,
       "(?:doubler|doublez|doublé|tripler|triplez|triplé|décupl\\p{L}*)",
@@ -345,7 +354,7 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
   for (const q of fiche.faq) {
     if (compterMots(q.reponse) > 50) refuser(24, "faq", "réponse de plus de 50 mots", q.question);
   }
-  if (!premierePhrase(fiche.description).endsWith("?")) {
+  if (!estImageDeMarque(contexte) && !premierePhrase(fiche.description).endsWith("?")) {
     refuser(30, "description", "ne s'ouvre pas par une question d'identification");
   }
   const { situation, secteur, processus, offre } = fiche.angle;

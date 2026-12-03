@@ -1,6 +1,7 @@
 // Rôle 1 : le RÉDACTEUR (Sonnet 5.5, vision). Le même rôle, confié à Opus 5.5,
 // sert d'arbitre après trois tours ratés.
 
+import { estImageDeMarque } from "../../../../src/server/image-bank/reecriture/controles-fiche.ts";
 import {
   LIENS,
   LIENS_SERVICE_PAR_MODULE,
@@ -9,7 +10,9 @@ import {
 } from "../../../../src/server/image-bank/reecriture/faits-autorises.ts";
 import { PROCESSUS_IDS } from "../../../../src/server/image-bank/reecriture/processus.ts";
 
-import { appelerJson, donnees, systemeCommun } from "./commun.mjs";
+import { texteImageDe } from "../commun.mjs";
+
+import { appelerJson, donnees, notesFiche, systemeCommun } from "./commun.mjs";
 
 export const CHAMPS_TEXTE = [
   "title",
@@ -33,9 +36,14 @@ const FORMAT = [
   "Longueurs : title 60 caractères au plus ; alt 30 à 125 ; metaDescription 140 à 160 ;",
   "aiSummary 2 phrases au plus ; 2 à 4 questions, réponses de 50 mots au plus ;",
   "caption, ogDescription et metaTitle courts (200 caractères au plus).",
+  "caption : ce que l'image apporte au lecteur, jamais une redite de l'alt.",
+  "metaDescription : citez au moins un élément visible de l'image.",
+  "aiSummary : la réponse directe, affichée sous le titre de la page.",
+  "Si un texte figure sur l'image, signalez-le sans le citer ni commenter ses slogans.",
+  "Un exemple de secteur s'annonce comme tel (« Prenons l'exemple d'un… ») : ne le présentez jamais comme montré par l'image. Secteur « aucun » : aucun exemple de secteur, angle.secteur vaut « aucun ».",
   `angle.processus parmi : ${[...PROCESSUS_IDS].join(", ")}.`,
   `angle.offre parmi : ${Object.keys(OFFRES).join(", ")}.`,
-  "Aucun chiffre dans les textes. La description s'ouvre par une question.",
+  "Aucun chiffre dans les textes.",
 ].join("\n");
 
 const estTexte = (v) => typeof v === "string" && v.trim().length > 0;
@@ -93,7 +101,7 @@ export function demandeRedaction({ page, consignePilote, anglesPris, retours, pr
     `Textes actuels (à NE PAS recopier, ils sont faux par endroits) et texte lu dans l'image : ${donnees(
       {
         actuels: page.actuel,
-        texteImage: page.texteImage,
+        texteImage: texteImageDe(page),
         lieu: page.lieu,
       },
     )}`,
@@ -101,6 +109,9 @@ export function demandeRedaction({ page, consignePilote, anglesPris, retours, pr
     precedente ? `Votre version précédente : ${donnees(precedente)}` : "",
     retours.length ? `Critères ratés, à corriger exactement : ${donnees(retours)}` : "",
     FORMAT,
+    ...(estImageDeMarque(page)
+      ? [...notesFiche(page), 'angle.processus : ["communication"].']
+      : ["La description s'ouvre par une question."]),
   ]
     .filter(Boolean)
     .join("\n\n");

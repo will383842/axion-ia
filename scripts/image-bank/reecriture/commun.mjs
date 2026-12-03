@@ -7,6 +7,12 @@ import { pathToFileURL } from "node:url";
 
 export const ORIGINE_SITE = "https://axion-ia.com";
 
+/** Les pages ne publient pas toujours le texte de l'image : on ne transmet jamais « "" ». */
+export const TEXTE_IMAGE_NON_TRANSCRIT = "non transcrit : lisez-le sur l'image";
+
+export const texteImageDe = (page) =>
+  String(page?.texteImage ?? "").trim() || TEXTE_IMAGE_NON_TRANSCRIT;
+
 /** `--nom valeur` ; un drapeau sans valeur vaut "true". */
 export function lireArguments(argv = process.argv.slice(2)) {
   const options = {};
