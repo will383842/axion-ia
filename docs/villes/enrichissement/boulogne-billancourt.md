@@ -12,11 +12,6 @@ Consultation des sources : 2026-12-03. Aucun de ces faits n'est dans la fiche lo
    - Date de la source : non affichée dans le résultat de recherche
    - Consulté le : 2026-12-03
 
-3. Sur le Trapèze, l'opération Île Seguin-Rives de Seine cite 164 553 m² de bureaux livrés avec un taux de remplissage de 91 %.
-   - Source : https://ileseguin-rivesdeseine.fr/fr/entreprises-et-commerces/ile-seguin-rives-de-seine-une-grande-operation-damenagement-au-coeur-du
-   - Date de la source : non affichée ; page décrite comme ancienne, chiffres à relire
-   - Consulté le : 2026-12-03
-
 4. Sur l'île Seguin, la partie centrale (projet Vivaldi) prévoit environ 110 500 m² de bureaux et 6 500 m² de commerces et services ; l'opération estime à 8 000 le nombre d'emplois créés par les bureaux de l'île. Le programme n'est pas livré.
    - Source : https://www.ileseguin-rivesdeseine.fr/fr/projets/projet-vivaldi-amenagement-de-la-partie-centrale-de-lile-seguin
    - Date de la source : non affichée dans le résultat de recherche
