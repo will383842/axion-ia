@@ -19,6 +19,7 @@ import { chargerReleve, type Releve } from "@/server/content-gen/blog/charger-re
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { ancrageFaq, relierGraphe, baserSurObservatoire } from "@/lib/seo/gabarits-articles-jsonld";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ArticleTOC } from "@/components/seo/ArticleTOC";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
@@ -205,6 +206,7 @@ export function MiseEnPageChiffres({ p, releve }: MiseEnPageChiffresProps) {
         <CtaMilieu gabarit={p.gabarit} principal="journee" />
         <ArticleExpertQuote quote={view.expertQuote} locale={loc} />
         <ArticleFaq
+          ancrage={ancrageFaq(p.jsonLd, p.pageUrl)}
           items={view.faqItems}
           sansJsonLd={p.faqJsonLdParLaPage === true}
           locale={loc}
@@ -258,6 +260,7 @@ export function MiseEnPageChiffres({ p, releve }: MiseEnPageChiffresProps) {
           title={tv2("relatedTitle")}
           tone="sand"
           emitJsonLd
+          jsonLdId={`${p.pageUrl}#a-lire-aussi`}
         />
         <ArticlePrevNext
           prev={p.precedentSuivant.prev}
@@ -268,7 +271,12 @@ export function MiseEnPageChiffres({ p, releve }: MiseEnPageChiffresProps) {
         <CtaFin gabarit={p.gabarit} />
       </div>
 
-      {p.jsonLd.map((noeud, i) => (
+      {relierGraphe(baserSurObservatoire(p.jsonLd, p.pageUrl, loc), {
+        pageUrl: p.pageUrl,
+        locale: loc,
+        nom: view.title,
+        filAriane: p.filAriane,
+      }).map((noeud, i) => (
         <JsonLd key={i} data={noeud as never} />
       ))}
     </div>
