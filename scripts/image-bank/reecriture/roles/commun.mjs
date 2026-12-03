@@ -22,7 +22,7 @@ export const EXEMPLE_ANNONCE =
 
 /** Ce qui est voulu dans une fiche sans venir de l'image : pas un fait inventé. */
 export const HORS_IMAGE =
-  "Les faits autorisés de l'offre et un lien de ville fourni ne décrivent pas l'image : ne les jugez pas au critère 8. Au critère 14, la question d'ouverture, l'exemple annoncé et l'offre sont voulus : seule la partie qui décrit l'image se juge. Une affirmation qui n'est ni visible dans l'image ni dans les faits autorisés reste fautive.";
+  "Les faits autorisés de l'offre et un lien de ville fourni ne décrivent pas l'image : ne les jugez pas au critère 8. Au critère 14, la question d'ouverture, l'exemple annoncé et l'offre sont voulus : seule la partie qui décrit l'image se juge. Une affirmation qui n'est ni visible dans l'image ni dans les faits autorisés reste fautive. L'usage que la légende propose et un mot approximatif pour un élément visible ne relèvent pas du critère 8. Au critère 10, un libellé de bénéfice lu dans l'image (gain, réduction, « plus de… ») compte comme une promesse.";
 
 export const NOTE_MARQUE = [
   "Image de MARQUE (logo ou icône) : angle « marque ». La fiche présente la marque et ce que montre le signe.",

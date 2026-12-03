@@ -26,7 +26,12 @@ export function preparer(validees, slugs = []) {
   validees.forEach((v, i) => {
     const manquements = [
       ...chevrons(v.fiche),
-      ...controlerFiche(v.fiche, { slug: v.slug, module: v.module, villeSlug: v.villeSlug }),
+      ...controlerFiche(v.fiche, {
+        slug: v.slug,
+        module: v.module,
+        villeSlug: v.villeSlug,
+        texteImage: v.texteImage,
+      }),
       // Même ordre que la chaîne : chaque fiche contre celles qui la précèdent.
       ...controlerUnicite(toutes[i], toutes.slice(0, i)),
     ];

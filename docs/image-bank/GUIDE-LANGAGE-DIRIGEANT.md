@@ -107,8 +107,8 @@ Choisissez le ou les processus que VOTRE image évoque, puis l'offre liée (Jour
 - PME, par exemple : « Votre équipe passe ses matinées à ressaisir les mêmes commandes ? »
 - ETI, par exemple : « Vos services avancent chacun à leur rythme et des dossiers attendent entre deux équipes ? »
 - Résultat désiré : du temps, de la sérénité, une équipe moins sous pression.
-- La vraisemblance vient de la méthode concrète (on vient dans vos locaux, on part de vos vrais dossiers, attestation par participant), jamais d'une garantie, d'un témoignage ni d'une preuve sociale.
-- Délai : « on commence par une journée ». Effort : « rien de technique à préparer ».
+- La vraisemblance vient de la méthode concrète (on part de vos vrais dossiers, attestation par participant), jamais d'une garantie, d'un témoignage ni d'une preuve sociale.
+- Réservé à la Journée IA : « dans vos locaux » et « on commence par une journée ». Effort : « rien de technique à préparer ».
 - On s'inspire des principes, on ne recopie aucune phrase.
 
 ## Structure de la description

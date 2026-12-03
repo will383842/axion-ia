@@ -100,6 +100,7 @@ export function ecrireTableau(dossier) {
         lot: e.lot,
         module: e.module,
         villeSlug: e.villeSlug,
+        texteImage: e.texteImage,
         fiche: e.fiche,
       })),
   );

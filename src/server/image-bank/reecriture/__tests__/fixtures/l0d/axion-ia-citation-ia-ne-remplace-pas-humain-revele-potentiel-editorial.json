@@ -1,0 +1,44 @@
+{
+  "title": "L'IA au service de votre équipe, pas à sa place",
+  "alt": "Logo Axion-IA à gauche, citation en lettres noires et orange sur fond crème, avec trois mots d'ordre en dessous",
+  "caption": "Une image à partager avec votre équipe avant de parler d'IA. Le message : un outil qui l'aide, sans prendre sa place.",
+  "description": "Vous craignez que l'IA mette de côté une équipe à qui vous tenez ? L'image affiche le nom Axion-IA à gauche. À droite, une citation sur fond crème rappelle que l'IA ne remplace pas l'humain. Dessous, trois mots d'ordre : comprendre, former, transformer. Prenons l'exemple d'une structure d'aide à domicile. Plannings, comptes rendus de visite et courriers pèsent sur les soirées de l'équipe. Un assistant peut préparer un premier brouillon. Vos salariés le relisent, le corrigent et l'envoient. Ils gardent du temps pour les personnes accompagnées. Nous formons vos équipes dans vos locaux, à partir de leurs vrais dossiers. Chaque participant reçoit une attestation à la fin de la formation de l'après-midi de la Journée IA. Rien de technique à préparer. Parlons-en : écrivez-nous. Pour commencer : la Journée IA.",
+  "aiSummary": "Axion-IA aide les PME à utiliser l'IA en gardant leurs équipes au centre : l'outil prend en charge le répétitif, vos salariés gardent le contact humain. On commence par une journée dans vos locaux, avec formation sur vos vrais dossiers.",
+  "metaTitle": "L'IA aide votre équipe sans la remplacer | Axion-IA",
+  "metaDescription": "Axion-IA : la citation « L'IA ne remplace pas l'humain » illustre une approche où l'on forme vos équipes, dans vos locaux, sur leurs vrais dossiers.",
+  "ogTitle": "L'IA aide vos équipes, elle ne les remplace pas",
+  "ogDescription": "Une approche qui garde vos salariés au centre : on les forme sur leurs vrais dossiers, dans vos locaux.",
+  "embedTitle": "Axion-IA : l'IA au service de l'humain",
+  "keywordsPrimary": "IA au service des équipes",
+  "keywordsSecondary": [
+    "formation IA équipe",
+    "IA et salariés",
+    "IA pour PME",
+    "services à la personne",
+    "Journée IA",
+    "attestation de formation",
+    "IA sans remplacer l'humain"
+  ],
+  "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
+  "faq": [
+    {
+      "question": "L'IA va-t-elle remplacer mes salariés ?",
+      "reponse": "Ce n'est pas l'esprit de la démarche. L'IA prépare les tâches répétitives, comme un brouillon de courrier ou de planning. Vos salariés relisent, décident et gardent le lien avec les personnes accompagnées."
+    },
+    {
+      "question": "Comment former une équipe qui n'a jamais utilisé l'IA ?",
+      "reponse": "On part de leurs propres dossiers, dans vos locaux, sans rien de technique à préparer. Chacun apprend à s'en servir sur son travail réel. Une attestation est remise à chaque participant à l'issue de la formation de l'après-midi de la Journée IA."
+    },
+    {
+      "question": "Par où commencer dans une PME de services à la personne ?",
+      "reponse": "Par la Journée IA : le matin, on repère avec vous ce qui pèse le plus sur l'équipe. L'après-midi, on forme vos salariés. Vous pouvez aussi nous écrire pour en parler d'abord."
+    }
+  ],
+  "angle": {
+    "profil": "PME",
+    "situation": "Crainte que l'IA mette de côté une équipe à qui vous tenez",
+    "secteur": "services à la personne",
+    "processus": ["planning", "paperasse-facturation"],
+    "offre": "formations"
+  }
+}

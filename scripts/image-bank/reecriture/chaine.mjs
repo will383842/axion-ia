@@ -25,6 +25,7 @@ export const etatNeuf = (page) => ({
   lot: page.lot,
   module: page.module,
   villeSlug: page.villeSlug,
+  texteImage: page.texteImage,
   statut: "en_correction",
   tours: 0,
   arbitre: false,
@@ -39,6 +40,7 @@ const contexte = (page) => ({
   slug: page.slug,
   module: page.module,
   villeSlug: page.villeSlug,
+  texteImage: page.texteImage,
 });
 
 /** Les contrôles à 0 $ : règles de la fiche, puis unicité contre les fiches validées. */
@@ -107,7 +109,8 @@ async function evaluer({ appel, fiche, page, image, acceptees, compter }) {
     if (!relecture.validee) {
       return [
         {
-          critere: 23,
+          critere: relecture.criteres[0] ?? 23,
+          pilote: true,
           ...(relecture.champs.length ? { champs: relecture.champs } : {}),
           raison: `pilote : ${relecture.raisons.join(" ; ") || "refus"}`,
         },

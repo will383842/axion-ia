@@ -60,6 +60,10 @@ export interface ContexteFiche {
   module: Module;
   /** Slug de la ville de l'image, le cas échéant. */
   villeSlug: string | null;
+  /** Texte lu dans l'image, s'il est connu. */
+  texteImage?: string;
+  /** Textes qui ne sont pas des fiches (le hub) : la limite de 20 mots ne s'y applique pas. */
+  phrasesLibres?: boolean;
 }
 
 /** Logo, icône ou favicon : angle « marque », sans question de problème de dirigeant. */
@@ -105,6 +109,76 @@ const LIEN_DANS_TEXTE =
 
 const NOMBRE_EN_LETTRES =
   "(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|cents|mille)";
+
+const VALEURS: Readonly<Record<string, number>> = {
+  un: 1,
+  une: 1,
+  deux: 2,
+  trois: 3,
+  quatre: 4,
+  cinq: 5,
+  six: 6,
+  sept: 7,
+  huit: 8,
+  neuf: 9,
+  dix: 10,
+  onze: 11,
+  douze: 12,
+  treize: 13,
+  quatorze: 14,
+  quinze: 15,
+  seize: 16,
+  vingt: 20,
+  vingts: 20,
+  trente: 30,
+  quarante: 40,
+  cinquante: 50,
+  soixante: 60,
+  cent: 100,
+  cents: 100,
+  mille: 1000,
+};
+
+/** Un nombre en lettres, composés compris (« soixante-huit », « vingt et un »). */
+const NOMBRE_COMPOSE = new RegExp(
+  `(?<![\\p{L}\\p{N}-])${NOMBRE_EN_LETTRES}(?:(?:-|[\\s-]et[\\s-])(?:${NOMBRE_EN_LETTRES}|onze|une?|vingts))*(?![\\p{L}\\p{N}-])`,
+  "giu",
+);
+
+function valeurDe(nombre: string): number {
+  const parts = nombre
+    .toLowerCase()
+    .split(/[\s-]+/)
+    .filter((p) => p !== "et");
+  return parts.reduce(
+    (total, p, i) =>
+      // « quatre-vingt » : le 4 déjà compté devient 80.
+      total + (p.startsWith("vingt") && parts[i - 1] === "quatre" ? 76 : (VALEURS[p] ?? 0)),
+    0,
+  );
+}
+
+/** Les champs de phrases : 20 mots au plus (avec les réponses de la FAQ). */
+const CHAMPS_A_PHRASES = [
+  "description",
+  "aiSummary",
+  "caption",
+  "metaDescription",
+  "ogDescription",
+] as const;
+export const MOTS_PAR_PHRASE = 20;
+
+/** La ponctuation isolée (« : », « ; ») n'est pas un mot. */
+const motsDePhrase = (phrase: string): number =>
+  phrase.split(" ").filter((m) => /[\p{L}\p{N}]/u.test(m)).length;
+
+/** Les mots seuls, en minuscules, bornés par des espaces. */
+const motsSeuls = (texte: string): string =>
+  ` ${normaliser(texte)
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .join(" ")} `;
 
 /** Motif borné par des non-lettres : `\b` ignore les lettres accentuées. */
 function motif(...sources: string[]): RegExp {
@@ -269,7 +343,7 @@ const REGLES: ReadonlyArray<Regle> = [
     regex: motif(
       "sans\\s+rien\\s+promettre",
       "sans\\s+promesses?",
-      "nous\\s+ne\\s+le\\s+reprenons\\s+pas",
+      "nous\\s+ne\\s+(?:l(?:e|a|es)\\s+)?reprenons\\s+pas",
       // La fiche elle-même, pas « la fiche client n'est pas à jour ».
       `cette\\s+fiche\\s+${NE_PRONOM}(?:cite|reprend|mentionne|contient)(?![\\p{L}\\p{N}])[^.?!]*`,
       `la\\s+fiche\\s+${NE_PRONOM}(?:cite|reprend|mentionne)(?![\\p{L}\\p{N}])[^.?!]*`,
@@ -334,6 +408,8 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
 
   const liensDesTextes: string[] = [];
   const image = { slug: contexte.slug, ville: contexte.villeSlug };
+  // Texte inconnu : aucun chiffre, donc aucun refus.
+  const chiffresImage = new Set((contexte.texteImage?.match(/\d+(?:[.,]\d+)?/g) ?? []).map(Number));
 
   for (const { champ, texte: brut } of textesPublies(fiche)) {
     if (!normaliser(brut)) {
@@ -356,6 +432,8 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
       const message = trouve[0] === "€" ? MESSAGE_SIGNE_EURO : regle.message;
       refuser(regle.critere, champ, message, trouve[0]);
     }
+    const enLettres = texte.match(NOMBRE_COMPOSE)?.find((n) => chiffresImage.has(valeurDe(n)));
+    if (enLettres) refuser(1, champ, "chiffre de l'image écrit en lettres", enLettres);
     if (!estFicheGrenoble(image) && /grenobl/i.test(texte)) {
       refuser(5, champ, "Grenoble hors de sa fiche", "Grenoble");
     }
@@ -366,6 +444,22 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
     if (interdit) refuser(7, champ, "interdit de la galerie", interdit[0]);
     if (champ !== "description" && champ !== "faq") {
       for (const o of trouverJargon(texte)) refuser(28, champ, `jargon : ${o.terme}`, o.extrait);
+    }
+  }
+
+  if (!contexte.phrasesLibres) {
+    const aPhrases = [
+      ...CHAMPS_A_PHRASES.map((champ) => ({ champ: champ as string, texte: fiche[champ] })),
+      ...fiche.faq.map((q) => ({ champ: "faq", texte: q.reponse })),
+    ];
+    for (const { champ, texte } of aPhrases) {
+      const phrases = normaliser(texte.replace(LIEN_DANS_TEXTE, " ")).split(/(?<=[.?!…])\s+/);
+      for (const phrase of phrases) {
+        const mots = motsDePhrase(phrase);
+        if (mots > MOTS_PAR_PHRASE) {
+          refuser(23, champ, `phrase de ${mots} mots (${MOTS_PAR_PHRASE} au plus)`, phrase);
+        }
+      }
     }
   }
 
@@ -412,6 +506,13 @@ export function controlerFiche(fiche: FicheReecrite, contexte: ContexteFiche): M
       refuser(33, "faq", "question de licence, la page l'affiche déjà", licence[0]);
   }
   const { situation, secteur, processus, offre } = fiche.angle;
+  const situationSeule = motsSeuls(situation);
+  if (
+    situationSeule.trim() &&
+    motsSeuls(premierePhrase(fiche.description)).includes(situationSeule)
+  ) {
+    refuser(30, "description", "l'ouverture recopie la situation de l'angle", situation);
+  }
   if (!situation.trim()) refuser(34, "angle.situation", "angle incomplet");
   if (!secteur.trim()) refuser(34, "angle.secteur", "angle incomplet");
   if (processus.length === 0 || !processus.every((p) => PROCESSUS_IDS.has(p))) {
