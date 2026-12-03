@@ -498,7 +498,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             {/* Texte lu DANS l'image (OCR), bloc visible rendu serveur : chiffres et
                 listes citables sans JavaScript. Absent si le champ est vide. */}
             {tr.embeddedText?.trim() && (
-              <section className="border-fg-muted mt-4 rounded-xl border p-4 text-base">
+              <section className="bg-paper border-fg-muted mt-3 rounded-xl border p-4 text-base">
                 <h2 className="text-lg font-semibold">
                   {isFr ? "Ce que dit l’image" : "What the image says"}
                 </h2>
