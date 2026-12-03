@@ -105,7 +105,7 @@ Choisissez le ou les processus que VOTRE image évoque, puis l'offre liée (Jour
 - La description s'ouvre par une question où le dirigeant se reconnaît, écrite pour cette fiche et jamais reprise.
 - TPE, par exemple : « Vous êtes seul à tout gérer et vos devis attendent le soir ? »
 - PME, par exemple : « Votre équipe passe ses matinées à ressaisir les mêmes commandes ? »
-- ETI, par exemple : « Vos services n'avancent pas au même rythme avec l'IA ? »
+- ETI, par exemple : « Vos services avancent chacun à leur rythme et des dossiers attendent entre deux équipes ? »
 - Résultat désiré : du temps, de la sérénité, une équipe moins sous pression.
 - La vraisemblance vient de la méthode concrète (on vient dans vos locaux, on part de vos vrais dossiers, attestation par participant), jamais d'une garantie, d'un témoignage ni d'une preuve sociale.
 - Délai : « on commence par une journée ». Effort : « rien de technique à préparer ».

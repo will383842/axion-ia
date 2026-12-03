@@ -1,9 +1,12 @@
 // Le PILOTE Opus 5.5 : répartit angles et secteurs par groupe, puis relit toutes
 // les fiches sensibles et un quart des autres (plan §4).
 
+import { estImageDeMarque } from "../../../../src/server/image-bank/reecriture/controles-fiche.ts";
+import { GRILLE } from "../../../../src/server/image-bank/reecriture/grille.ts";
 import { MODELE_OPUS } from "../client-api.mjs";
+import { TEXTE_IMAGE_NON_TRANSCRIT, texteImageDe } from "../commun.mjs";
 
-import { appelerJson, donnees, systemeCommun } from "./commun.mjs";
+import { EXEMPLE_ANNONCE, appelerJson, donnees, notesFiche, systemeCommun } from "./commun.mjs";
 
 export const LOTS_RELUS_EN_ENTIER = ["L0", "L5", "LP"];
 const PART_RELUE_AILLEURS = 4;
@@ -37,30 +40,63 @@ export function validerPlan(brut) {
   );
 }
 
-export function planifier({ appel, groupe, compter }) {
+const CRITERES_PILOTE = [2, 30, 31];
+
+/** `images` : slug → vignette ; à défaut, le pilote s'appuie sur l'alt actuel. */
+export async function planifier({ appel, groupe, images = {}, compter }) {
   const fiches = groupe.fiches.map((f) => ({
     slug: f.slug,
     module: f.module,
     titreActuel: f.actuel.title,
-    texteImage: String(f.texteImage ?? "").slice(0, 300),
+    altActuel: f.actuel.alt || "aucun",
+    imageJointe: Boolean(images[f.slug]),
+    // Sans vignette, « lisez-le sur l'image » n'aurait pas de sens.
+    texteImage: images[f.slug]
+      ? texteImageDe(f).slice(0, 300)
+      : texteImageDe(f) === TEXTE_IMAGE_NON_TRANSCRIT
+        ? "non transcrit"
+        : texteImageDe(f).slice(0, 300),
+    ...(estImageDeMarque(f) ? { angle: "marque" } : {}),
   }));
-  const texte = [
+  const criteres = GRILLE.filter((c) => CRITERES_PILOTE.includes(c.numero))
+    .map((c) => `${c.numero}. ${c.libelle}`)
+    .join(" ; ");
+  const consigne = [
     "Rôle : pilote. Pour ce groupe, répartissez les angles : deux fiches n'ont ni le même secteur d'exemple ni la même ouverture.",
-    donnees(fiches),
-    'Format : {"fiches":[{"slug":"…","profil":"TPE|PME|ETI","secteur":"…","ouverture":"situation d\'identification en quelques mots"}]}',
-  ].join("\n\n");
-  return appelerJson(
-    appel,
+    "Choisissez d'après ce que montre l'image (jointe, sinon l'alt actuel). Si elle ne se prête à aucun secteur, répondez « aucun » : ce secteur-là peut se répéter.",
+    "Angle « marque » (logo, icône) : secteur « aucun », aucune question sur un problème de dirigeant ; l'ouverture présente la marque.",
+    `Vos angles doivent permettre de tenir ces critères : ${criteres}`,
+  ].join("\n");
+  const contenu = [
+    { type: "text", text: consigne },
+    ...groupe.fiches.flatMap((f) =>
+      images[f.slug]
+        ? [{ type: "text", text: `Image de la fiche ${f.slug} :` }, images[f.slug]]
+        : [],
+    ),
     {
-      modele: MODELE_OPUS,
-      effort: "low",
-      maxTokens: 8000,
-      system: systemeCommun(),
-      contenu: [{ type: "text", text: texte }],
+      type: "text",
+      text: [
+        donnees(fiches),
+        'Format : {"fiches":[{"slug":"…","profil":"TPE|PME|ETI","secteur":"… ou aucun","ouverture":"situation d\'identification en quelques mots"}]}',
+      ].join("\n\n"),
     },
+  ];
+  const plan = await appelerJson(
+    appel,
+    { modele: MODELE_OPUS, effort: "low", maxTokens: 8000, system: systemeCommun(), contenu },
     validerPlan,
     compter,
   );
+  // L'angle des images de marque ne dépend pas de la réponse du modèle.
+  for (const f of groupe.fiches.filter(estImageDeMarque)) {
+    plan[f.slug] = {
+      profil: plan[f.slug]?.profil ?? "",
+      secteur: "aucun",
+      ouverture: "présentation de la marque",
+    };
+  }
+  return plan;
 }
 
 export function validerRelecture(brut) {
@@ -74,8 +110,10 @@ export function validerRelecture(brut) {
 export function relire({ appel, fiche, page, image, compter }) {
   const texte = [
     "Rôle : pilote, dernière relecture avant publication. Refusez au moindre fait inventé, promesse, jargon ou tournure qui sent le gabarit.",
+    EXEMPLE_ANNONCE,
+    ...notesFiche(page),
     `Fiche proposée : ${donnees(fiche)}`,
-    `Texte lu dans l'image : ${donnees(page.texteImage)}`,
+    `Texte lu dans l'image : ${donnees(texteImageDe(page))}`,
     'Format : {"validee":true,"raisons":[]}',
   ].join("\n\n");
   return appelerJson(

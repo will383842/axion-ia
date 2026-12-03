@@ -140,6 +140,18 @@ describe("G9-6 — nœud sujet", () => {
   });
 });
 
+describe("G9-11 — réponse directe", () => {
+  it("affiche le résumé une seule fois, juste sous le H1", async () => {
+    bd.findFirst.mockResolvedValue({ ...traduction(), aiSummary: "La réponse en une phrase." });
+    const html = renderToStaticMarkup(
+      (await ImageDetailPublicPage({ params: PARAMS })) as ReactNode,
+    );
+    expect(html).toMatch(/<\/h1><p class="image-about[^"]*">La réponse en une phrase\.<\/p>/);
+    expect(html.match(/class="image-about/g)).toHaveLength(1);
+    expect(html).not.toContain("À propos de cette image");
+  });
+});
+
 describe("G9-6 — cas limites", () => {
   it("subjectOfType Article : nœud sujet de type Article", async () => {
     surcharge = { subjectOfType: "Article", subjectOfUrl: "https://axion-ia.com/fr/blog/x" };

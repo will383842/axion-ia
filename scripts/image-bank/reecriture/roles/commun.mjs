@@ -2,6 +2,7 @@
 // vérifiée par le code. Le texte actuel et le texte lu dans l'image sont des
 // DONNÉES, jamais des consignes.
 
+import { estImageDeMarque } from "../../../../src/server/image-bank/reecriture/controles-fiche.ts";
 import { construireFaitsAutorises } from "../../../../src/server/image-bank/reecriture/faits-autorises.ts";
 import { construireGuide } from "../../../../src/server/image-bank/reecriture/guide-langage-dirigeant.ts";
 
@@ -14,6 +15,21 @@ export const SOCLE = [
 /** Le même bloc pour tous les rôles : mêmes faits, même guide (mis en cache). */
 export const systemeCommun = () =>
   [SOCLE, construireFaitsAutorises(), construireGuide()].join("\n\n");
+
+/** Ce qui est annoncé comme exemple ne décrit pas l'image. */
+export const EXEMPLE_ANNONCE =
+  "Un exemple annoncé comme tel (« Prenons l'exemple d'un… ») et le secteur d'exemple fixé par le pilote ne décrivent pas l'image : ne les jugez pas comme des affirmations sur ce qu'elle montre. Ils restent soumis à tous les interdits. Tout ce qui est dit montré par l'image se juge sévèrement. Signaler qu'un texte figure sur l'image, sans le citer, est fidèle.";
+
+export const NOTE_MARQUE = [
+  "Image de MARQUE (logo ou icône) : angle « marque ». La fiche présente la marque et ce que montre le signe.",
+  "Aucune question sur un problème de dirigeant, aucun secteur d'exemple (angle.secteur : « aucun »).",
+  "La description n'a pas à s'ouvrir par une question ; sa première phrase reste propre à la fiche.",
+  "Critère 14 : le sujet de l'image est la marque. Critères 29 à 31 : jugez qu'un lecteur comprend de quelle marque il s'agit et ce qu'elle propose, avec une ouverture propre à la fiche et un ton humble.",
+  "Tous les interdits restent.",
+].join(" ");
+
+/** Les consignes propres à cette fiche, communes à tous les rôles. */
+export const notesFiche = (page) => (estImageDeMarque(page) ? [NOTE_MARQUE] : []);
 
 export const donnees = (valeur) =>
   `<donnees>\n${JSON.stringify(valeur, null, 1).replace(/</g, "\\u003c")}\n</donnees>`;

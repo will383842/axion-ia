@@ -78,8 +78,19 @@ export const GRILLE: ReadonlyArray<Critere> = [
   ),
   c(10, "Le texte lu dans l'image n'est pas transformé en promesse", ["fidelite"], ["DIRECTION"]),
   c(11, "Titre unique, 60 caractères au plus, sans préfixe de marque", ["script"], ["IMG"], B),
-  c(12, "Méta de 140 à 160 caractères, propre à l'image", ["script", "seo"], ["IMG"], B),
-  c(13, "Légende différente de l'alt", ["script", "seo"], ["IMG"]),
+  c(
+    12,
+    "Méta de 140 à 160 caractères, qui cite un élément visible de l'image",
+    ["script", "seo"],
+    ["IMG"],
+    B,
+  ),
+  c(
+    13,
+    "Légende : ce que l'image apporte au lecteur, sans redire l'alt",
+    ["script", "seo"],
+    ["IMG"],
+  ),
   c(14, "Description sur le sujet de l'image", ["script", "seo"], ["IMG"]),
   c(15, "Un seul H1 ; H2 puis H3 sans saut", ["page"], ["AIO"]),
   c(16, "Image avec src, srcset, dimensions, AVIF ou WebP", ["page"], ["IMG"]),
@@ -93,7 +104,12 @@ export const GRILLE: ReadonlyArray<Critere> = [
     ["IMG", "DIRECTION"],
   ),
   c(21, "Fil d'Ariane visible identique au BreadcrumbList", ["page"], ["IMG"]),
-  c(22, "Réponse directe en une ou deux phrases sous le titre", ["script", "seo"], ["AIO"]),
+  c(
+    22,
+    "Le résumé (aiSummary), affiché sous le titre, répond en une ou deux phrases",
+    ["script", "seo"],
+    ["AIO"],
+  ),
   c(23, "Contenu propre et utile, pas de pages en masse", ["seo"], ["AIO"], B),
   c(24, "FAQ de 2 à 4 vraies questions, réponses de 50 mots au plus", ["script", "seo"], ["AIO"]),
   c(25, "FAQPage identique à la FAQ visible", ["page"], ["FAQ"]),
@@ -121,6 +137,9 @@ export const GRILLE: ReadonlyArray<Critere> = [
   c(35, "Liens internes en liste blanche : service, contact, ville indexée", ["script"], ["AIF"]),
   c(36, "Reprise par les moteurs à IA : à tester, relevé mensuel", ["information"], ["DIRECTION"]),
 ];
+
+/** Les critères qui portent sur l'image : leurs agents doivent la voir. */
+export const CRITERES_SUR_IMAGE: ReadonlyArray<number> = [8, 9, 10, 12, 14];
 
 const AGENTS: ReadonlyArray<Controle> = ["fidelite", "seo", "comprehension"];
 

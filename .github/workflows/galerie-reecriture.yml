@@ -58,6 +58,7 @@ on:
 permissions:
   contents: read
   actions: read
+  checks: read
 
 concurrency:
   group: galerie-reecriture
@@ -137,6 +138,11 @@ jobs:
           pnpm exec tsx "$CHAINE/unicite.mjs" --source dossier --dossier travail --sortie travail/unicite-apres.json || true
           if [ ! -f travail/tableau.md ]; then echo "::error::travail/tableau.md absent : la chaîne n'a pas abouti."; exit 1; fi
           cat travail/tableau.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Le cumul est aussi écrit en annotation : elle survit à l'expiration de l'artefact.
+      - name: Report du cumul
+        if: always() && steps.budget.outcome == 'success'
+        run: node "$CHAINE/budget.mjs" --dossier travail --reporter
 
       - name: Artefact de la dépense
         if: always() && steps.budget.outcome == 'success'

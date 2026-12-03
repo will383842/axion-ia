@@ -104,7 +104,15 @@ export async function proposer(options) {
     let plan = lireJson(fichierPlan);
     if (!plan) {
       try {
-        plan = await planifier({ appel, groupe });
+        const images = {};
+        await enParallele(groupe.fiches, 4, async (page) => {
+          try {
+            images[page.slug] = await blocImage(page, { largeur: 640 });
+          } catch (erreur) {
+            console.warn(`Vignette de ${page.slug} illisible : ${erreur.message}`);
+          }
+        });
+        plan = await planifier({ appel, groupe, images });
         ecrireJson(fichierPlan, plan);
       } catch (erreur) {
         if (arreter(erreur)) break;
