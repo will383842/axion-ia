@@ -71,6 +71,66 @@ const HOTES_AUTORISES = new Set([
   "www.univ-angers.fr",
   "www.vegepolys-valley.eu",
   "www.groupe-esa.com",
+  "www.univ-lehavre.fr",
+  "www.haropaport.com",
+  "www.supmaritime.fr",
+  "www.sciencespo-aix.fr",
+  "artsetmetiers.fr",
+  "www.uca.fr",
+  "www.clermont-auvergne-inp.fr",
+  "www.clermont-aeroport.com",
+  "www.univ-brest.fr",
+  "www.imt-atlantique.fr",
+  "www.ensta.fr",
+  "www.pole-mer-bretagne-atlantique.com",
+  "www.univ-tours.fr",
+  "polytech.univ-tours.fr",
+  "cesr.univ-tours.fr",
+  "www.unilim.fr",
+  "www.ensil-ensci.unilim.fr",
+  "www.ester-technopole.org",
+  "www.univ-rouen.fr",
+  "www.insa-rouen.fr",
+  "www.esigelec.fr",
+  "www.unicaen.fr",
+  "www.ensicaen.fr",
+  "www.ganil-spiral2.eu",
+  "www.univ-lorraine.fr",
+  "www.enim.univ-lorraine.fr",
+  "www.centralesupelec.fr",
+  "www.univ-perp.fr",
+  "iut.univ-perp.fr",
+  "www.aeroport-perpignan.com",
+  "frenchtech-perpignan.fr",
+  "www.uha.fr",
+  "www.ensisa.uha.fr",
+  "www.euroairport.com",
+  "www.vehiculedufutur.com",
+  "www.umlp.fr",
+  "www.supmicrotech.fr",
+  "isifc.univ-fcomte.fr",
+  "www.isba-besancon.fr",
+  "mines-nancy.univ-lorraine.fr",
+  "polytech-nancy.univ-lorraine.fr",
+  "ensad-nancy.eu",
+  "www.systematic-paris-region.org",
+  "www.cote-azur.cci.fr",
+  "www.institut-agro-montpellier.fr",
+  "www.insa-strasbourg.fr",
+  "www.insa-rennes.fr",
+  "www.univ-paris8.fr",
+  "iutsd.univ-spn.fr",
+  "www.univ-smb.fr",
+  "www.unimes.fr",
+  "iut-nimes.edu.umontpellier.fr",
+  "esba-nimes.fr",
+  "www.univ-lemans.fr",
+  "ensim.univ-lemans.fr",
+  "esad-talm.fr",
+  "www.u-picardie.fr",
+  "esad-amiens.fr",
+  "hautsdefrance.cci.fr",
+  "www.univ-orleans.fr",
 ]);
 
 const CATEGORIES = new Set([
@@ -98,6 +158,7 @@ const MOTS_INTERDITS: ReadonlyArray<RegExp> = [
   /nous avons accompagn/i,
   /nous sommes pr[ée]sents/i,
   /willi/i,
+  /politique[s-]+de[s-]+d[ée]placement/i,
 ];
 
 /** Jetons communs permis dans la prose sans figurer dans un champ chiffré. */
@@ -132,8 +193,8 @@ function textesEcrits(f: FicheLocale): string[] {
 }
 
 describe("fiches locales : sources et dates", () => {
-  it("couvre dix-sept villes qui existent dans le catalogue", () => {
-    expect(FICHES).toHaveLength(17);
+  it("couvre trente-neuf villes qui existent dans le catalogue", () => {
+    expect(FICHES).toHaveLength(39);
     const slugs = new Set(VILLES_CORE.map((v) => v.slug));
     for (const f of FICHES) expect(slugs.has(f.slug), f.slug).toBe(true);
   });

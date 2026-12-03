@@ -2865,3 +2865,22 @@ body:has([data-gabarit]) {
     color: var(--color-terracotta-deep) !important;
   }
 }
+
+/* Section « questions associées » du corps (qa_derived), réaffichée quand la page porte le FAQPage. */
+[data-gabarit] .related-qa {
+  margin: 2.5rem 0;
+}
+[data-gabarit] .related-qa .faq-item {
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+}
+[data-gabarit] .related-qa .faq-question {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+[data-gabarit] .related-qa .faq-answer {
+  padding: 0;
+}

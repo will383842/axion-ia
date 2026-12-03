@@ -15,10 +15,7 @@
 // Spec Google Image Sitemap 1.1 :
 //   https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps
 //   - `<image:loc>` URL absolue de l'image (obligatoire)
-//   - `<image:title>` (recommandé)
-//   - `<image:caption>` (recommandé)
-//   - `<image:geo_location>` (optionnel)
-//   - `<image:license>` (recommandé — active le badge « Licensable » Google Images)
+//   - title, caption, geo_location et license : dépréciés par Google (2022), volontairement absents.
 //   - Cap 1 000 images / URL parent, 50 000 URLs / sitemap, 50 MB / fichier non-compressé.
 //
 // Fail-soft : si table `image_assets` absente (P2021 bootstrap) ou aucune image
@@ -29,13 +26,11 @@ import { SITE_URL } from "@/lib/seo";
 
 import {
   CACHE_TAGS,
-  DEFAULT_LICENSE_URL,
   GALLERY_SEGMENT,
   LOCALE_BCP47,
   SITEMAP_CACHE_HEADER,
   SITEMAP_CHUNK_SIZE,
 } from "@/server/image-bank/constants";
-import { escapeXml } from "@/lib/xml";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
 
@@ -63,17 +58,17 @@ export const revalidate = 3600;
 interface ImageRow {
   filePath: string;
   fileHash: string | null;
-  geoPlacename: string | null;
-  licenseUrl: string | null;
   updatedAt: Date;
   publishedAt: Date | null;
   createdAt: Date;
+  module: string | null;
+  targetCity: string | null;
+  geoPlacename: string | null;
   translations: Array<{
     languageCode: string;
     slug: string;
     title: string;
     alt: string;
-    caption: string | null;
     description: string | null;
     aiSummary: string | null;
   }>;
@@ -104,7 +99,6 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
             slug: true,
             title: true,
             alt: true,
-            caption: true,
             description: true,
             aiSummary: true,
           },
@@ -152,7 +146,7 @@ export async function GET(): Promise<Response> {
     const langTr = image.translations.find((t) => t.languageCode === LANG);
     if (!langTr) continue;
     // S2-1 : même règle que la page `/galerie/[slug]` (noindex ⇒ hors plan du site).
-    if (!isGalleryPageIndexable(LANG, langTr)) continue;
+    if (!isGalleryPageIndexable(LANG, langTr, image)) continue;
 
     const pageUrl = pageUrlFor(SITE_URL, LANG, langTr.slug);
     // D3 — même URL verrouillée par l'empreinte que le DOM et le JSON-LD.
@@ -176,11 +170,6 @@ export async function GET(): Promise<Response> {
       );
     }
 
-    const captionXml = escapeXml(langTr.caption ?? langTr.alt);
-    const geoXml = image.geoPlacename
-      ? `<image:geo_location>${escapeXml(image.geoPlacename)}</image:geo_location>`
-      : "";
-
     urlBlocks.push(
       `  <url>
     <loc>${pageUrl}</loc>
@@ -189,10 +178,6 @@ export async function GET(): Promise<Response> {
     <priority>0.7</priority>
     <image:image>
       <image:loc>${imageUrl}</image:loc>
-      <image:title>${escapeXml(langTr.title)}</image:title>
-      <image:caption>${captionXml}</image:caption>
-      ${geoXml}
-      <image:license>${image.licenseUrl ?? DEFAULT_LICENSE_URL}</image:license>
     </image:image>
     ${hreflang.join("\n    ")}
   </url>`,

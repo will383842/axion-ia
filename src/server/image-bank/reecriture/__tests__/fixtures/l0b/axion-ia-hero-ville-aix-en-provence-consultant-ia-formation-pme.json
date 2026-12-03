@@ -1,0 +1,47 @@
+{
+  "title": "Aix-en-Provence : une place ensoleillée et sa fontaine",
+  "alt": "Place d'Aix-en-Provence avec fontaine, façades ocre et grand arbre, dans un cadre orange découpé en forme de territoire",
+  "caption": "Une illustration locale : elle associe Aix-en-Provence à Axion-IA et mentionne les TPE, PME et ETI, avec en son centre un dessin de la ville.",
+  "description": "Vous tenez seul un restaurant ou un hôtel en Provence, et les réservations comme la paperasse vous suivent jusqu'au soir ? L'image montre une place d'Aix-en-Provence. On y voit une fontaine à gauche et des façades ocre. Un grand arbre se dresse à droite, près d'un bâtiment orné d'un drapeau. Le tout est découpé en forme de territoire, avec un contour orange. Au centre, un médaillon présente un dessin de la ville, et un brin de lavande orne le bas. Du texte et des icônes figurent aussi sur l'image ; nous ne les reprenons pas ici. Prenons l'exemple d'un petit restaurant : messages de réservation à relire, planning à refaire, factures à classer. Tout arrive en même temps. Le but : passer moins de soirées dans les papiers et alléger la pression sur l'équipe. On regarde d'abord comment vous travaillez, tâche par tâche. Un outil d'IA comme ChatGPT ou Claude, réglé pour votre métier, prépare les réponses ; vous relisez et vous envoyez. Rien de technique à préparer : on commence par une journée, dans vos locaux, sur vos vrais dossiers. Nous intervenons partout en France, dont Aix-en-Provence (/fr/implantations/provence-alpes-cote-d-azur/aix-en-provence). Parlons-en : écrivez-nous (/fr/contact). Pour commencer : la Journée IA (/fr/journee-ia).",
+  "aiSummary": "Axion-IA aide les petites entreprises d'Aix-en-Provence, comme un restaurant ou un hôtel, à passer moins de temps sur les réservations et la paperasse. On commence par une journée dans vos locaux, à partir de vos vrais dossiers.",
+  "metaTitle": "Axion-IA à Aix-en-Provence : place, fontaine, façades ocre",
+  "metaDescription": "Une place d'Aix-en-Provence, sa fontaine et ses façades ocre sous un contour orange : Axion-IA aide les petites entreprises locales. Écrivez-nous.",
+  "ogTitle": "Aix-en-Provence : moins de paperasse, plus de sérénité",
+  "ogDescription": "Restaurateur ou hôtelier en Provence ? Axion-IA vient dans vos locaux et part de vos vrais dossiers pour alléger réservations et paperasse.",
+  "embedTitle": "Axion-IA à Aix-en-Provence : place et fontaine",
+  "keywordsPrimary": "IA Aix-en-Provence restaurant hôtel",
+  "keywordsSecondary": [
+    "aide IA petite entreprise Aix",
+    "moins de paperasse restaurateur",
+    "réservations restaurant Provence",
+    "formation IA équipe Provence",
+    "Journée IA petite entreprise",
+    "hôtellerie restauration Aix-en-Provence"
+  ],
+  "liens": [
+    "/fr/implantations/provence-alpes-cote-d-azur/aix-en-provence",
+    "/fr/journee-ia",
+    "/fr/contact"
+  ],
+  "faq": [
+    {
+      "question": "Que peut changer l'IA pour un restaurant ou un hôtel ?",
+      "reponse": "Elle peut préparer des réponses aux demandes de réservation et aider à classer les factures sans tout retaper. Votre équipe relit et décide. Le but est de passer moins de temps dans les papiers, sans perdre le contact avec vos clients."
+    },
+    {
+      "question": "Faut-il préparer quelque chose avant de commencer ?",
+      "reponse": "Non, rien de technique. On commence par une journée dans vos locaux, à partir de vos vrais dossiers. Le matin, on repère vos priorités ; l'après-midi, votre équipe est formée, avec une attestation par participant."
+    },
+    {
+      "question": "Intervenez-vous à Aix-en-Provence ?",
+      "reponse": "Oui, nous intervenons partout en France, Aix-en-Provence comprise. Pour nous expliquer votre situation, utilisez le formulaire sur /fr/contact : nous vous répondrons pour voir par où commencer."
+    }
+  ],
+  "angle": {
+    "profil": "TPE",
+    "situation": "en Provence, un commerce débordé par les réservations et la paperasse",
+    "secteur": "hôtellerie-restauration",
+    "processus": ["relation-client", "paperasse-facturation"],
+    "offre": "journeeIa"
+  }
+}

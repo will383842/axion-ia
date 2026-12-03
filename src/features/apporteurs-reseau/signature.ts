@@ -55,6 +55,7 @@ import {
   valeursDuContrat,
   verifierAvantSignature,
 } from "./signature-regles";
+import { nomErreurNeutre } from "./nom-erreur-neutre";
 
 export * from "./signature-regles";
 
@@ -136,6 +137,7 @@ export async function signerContrat(e: {
   // répondu à l'étape 2, il est RELU ici : une entreprise cessée (ou hors champ) ne signe pas.
   // Encore muet : on signe, et la contresignature reste bloquée tant que le registre ne confirme
   // pas (`sirenAContresigner`). Rien de la saisie n'est réécrit : le texte signé reste celui lu.
+  let registreConfirme = false;
   if (dossier.siren) {
     const lu = await prisma.apporteurReseau.findUnique({
       where: { id: dossier.id },
@@ -150,6 +152,8 @@ export async function signerContrat(e: {
         const admission = jugerAdmission(r.entreprise);
         if (!admission.ok)
           return { ok: false, raison: "refus", message: LIBELLE_REFUS_ADMISSION[admission.motif] };
+        // Le registre répond et admet : le Kbis n'est plus exigé (marqueur retiré à l'écriture).
+        registreConfirme = true;
       }
     }
   }
@@ -214,9 +218,9 @@ export async function signerContrat(e: {
   // La signature est actée et le dossier est « à vérifier » : un échec de l'enregistrement des
   // déclarations ne doit ni faire voir une erreur à l'apporteur ni retarder l'alerte à Williams.
   try {
-    await enregistrerDeclarations(dossier.id, declarations);
+    await enregistrerDeclarations(dossier.id, declarations, { registreConfirme });
   } catch (err) {
-    console.error("[apporteur-dossier] déclarations non enregistrées :", err);
+    console.error("[apporteur-dossier] déclarations non enregistrées :", nomErreurNeutre(err));
     signalerErreurReseau("signature : déclarations non enregistrées", err);
   }
 

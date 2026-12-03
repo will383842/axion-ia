@@ -28,6 +28,7 @@ import {
   articlePageSeoDefaults,
   qualityFromScores,
   appendSourcesSection,
+  clampTitle,
 } from "../quality/article-quality";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
@@ -83,7 +84,7 @@ Tu prépares le PLAN d'un article de blog FR optimisé SEO/AEO 2026 (le corps se
 - 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (uniquement contact@axion-ia.com).
 - "title" (le H1 affiché) : **50 à 60 caractères**, keyword principal au tout début, cliquable. NE JAMAIS dépasser 60 caractères.
 - Titre : pas de liste de mots-clés collés ; pas d'étiquette « TPE/PME » (écris « petites et moyennes entreprises » ou le métier visé) ; pas de « comparatif » ni de « meilleurs » sauf si l'article contient un tableau d'au moins 3 lignes.
-- "metaTitle" : OBLIGATOIREMENT 50 à 60 caractères (compte les espaces), keyword principal au tout début. NE JAMAIS descendre sous 50 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 60.
+- "metaTitle" : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS descendre sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 49.
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
 - "directAnswer" : OBLIGATOIREMENT **40 à 80 mots** (ni moins, ni plus), réponse autonome et complète au mot-clé, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
 - "faq" : 8 questions People-Also-Ask réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
@@ -221,7 +222,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
           userPrompt:
             planAttempt === 0
               ? planUserPrompt
-              : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safePrimaryKeyword}" (≤ 60 caractères ; « IA » accepté pour « intelligence artificielle »).`,
+              : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safePrimaryKeyword}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
           maxTokens: 2600,
           temperature: 0.6,
         });
@@ -273,6 +274,8 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
       }
       throw new Error("blog-from-keywords: plan invalide après 2 tentatives");
     }
+    // Consigne ignorée au 2e essai : on borne quand même le méta-titre.
+    if (plan.metaTitle) plan.metaTitle = clampTitle(plan.metaTitle, 49);
     await logStep(
       input.jobId,
       "plan_generated",

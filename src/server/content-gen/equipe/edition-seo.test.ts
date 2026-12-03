@@ -19,7 +19,7 @@ const BRIEF: BriefSeo = { motCle: "audit ia", entites: ["Lyon"] };
 
 function bon(): ArticleSeo {
   return {
-    metaTitre: caracteres(55),
+    metaTitre: caracteres(45),
     metaDescription: caracteres(150),
     h1: "Audit IA : le guide",
     corpsHtml: [
@@ -34,6 +34,8 @@ function bon(): ArticleSeo {
       { q: "Quelle durée prévoir ?" },
       { q: "Qui participe ?" },
       { q: "Quels livrables ?" },
+      { q: "Quel calendrier retenir ?" },
+      { q: "Comment démarrer ?" },
     ],
   };
 }
@@ -70,10 +72,11 @@ describe("verifierRegles", () => {
     expect(verifierRegles(bon(), BRIEF)).toEqual([]);
   });
   it.each([
-    [49, true],
-    [50, false],
-    [60, false],
-    [61, true],
+    [39, true],
+    [40, false],
+    [49, false],
+    [50, true],
+    [55, true],
   ])("méta-titre de %i caractères → problème=%s", (n, probleme) => {
     const codes = verifierRegles({ ...bon(), metaTitre: caracteres(n) }, BRIEF).map((p) => p.code);
     expect(codes.includes("meta_titre_longueur")).toBe(probleme);
@@ -94,7 +97,7 @@ describe("verifierRegles", () => {
       {
         ...bon(),
         h1: "Guide",
-        metaTitre: "x".repeat(55),
+        metaTitre: "x".repeat(45),
         metaDescription: "x".repeat(150),
         corpsHtml: `<p>Intro</p><h2>Etapes</h2>`,
       },
@@ -111,15 +114,16 @@ describe("verifierRegles", () => {
       ]),
     );
   });
-  it("FAQ : 3 et 7 questions hors bornes, 6 acceptées", () => {
+  it("FAQ : 5 et 9 questions hors bornes, 6 et 8 acceptées", () => {
     const faq = (n: number) =>
       Array.from({ length: n }, (_, i) => ({
         q: `Question distincte ${i} sur un sujet autre${i}`,
       }));
     const c = (n: number) => verifierRegles({ ...bon(), faq: faq(n) }, BRIEF).map((p) => p.code);
-    expect(c(3)).toContain("faq_nombre");
-    expect(c(7)).toContain("faq_nombre");
+    expect(c(5)).toContain("faq_nombre");
+    expect(c(9)).toContain("faq_nombre");
     expect(c(6)).not.toContain("faq_nombre");
+    expect(verifierRegles({ ...bon(), faq: faq(8) }, BRIEF)).toEqual([]);
   });
   it("FAQ redondante avec un H2 ou entre questions", () => {
     const a = bon();
@@ -231,13 +235,11 @@ describe("editerSeo", () => {
     expect(generer).not.toHaveBeenCalled();
   });
   it("demande Sonnet par la porte existante et applique les remplacements", async () => {
-    const a = { ...bon(), metaTitre: "audit ia " + "mot ".repeat(7) + "court" };
+    const a = { ...bon(), metaTitre: "audit ia " + "mot ".repeat(9) + "court" };
     const generer = vi.fn(async (_req: unknown, _role: string) =>
       reponse(
         JSON.stringify({
-          remplacements: [
-            { champ: "metaTitre", ancien: "court", nouveau: "x".repeat(10) + " complet" },
-          ],
+          remplacements: [{ champ: "metaTitre", ancien: "court", nouveau: "net" }],
         }),
       ),
     );
@@ -246,9 +248,7 @@ describe("editerSeo", () => {
     expect(generer.mock.calls[0]?.[1]).toBe("ecriture");
     expect(r.statut).toBe("corrige");
     if (r.statut === "corrige") {
-      expect(r.article.metaTitre).toBe(
-        "audit ia " + "mot ".repeat(7) + "x".repeat(10) + " complet",
-      );
+      expect(r.article.metaTitre).toBe("audit ia " + "mot ".repeat(9) + "net");
       expect(r.problemesRestants.map((p) => p.code)).not.toContain("meta_titre_longueur");
       expect(r.coutUsd).toBe(0.01);
     }

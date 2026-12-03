@@ -23,14 +23,20 @@ import {
 import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { ensureAsciiSlug, isAsciiSlug } from "../utils/slug";
 import type { TranslateInput, TranslateResult } from "../types";
+import {
+  extraitRefuse,
+  forbiddenClaimsFor,
+  type ForbiddenClaimsContext,
+} from "../utils/forbidden-claims";
+import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 
-const SYSTEM_PROMPT = `Tu es un traducteur expert SEO/AEO pour la banque d'images d'Axion-IA (cabinet IA opérationnel B2B français).
+const SYSTEM_PROMPT = `Tu es un traducteur expert SEO/AEO pour la banque d'images d'Axion-IA (Axion IA SAS, start-up française avec des collaborateurs).
 
 Contraintes :
 1. Traduis FR ↔ EN.
-2. Garde la voix éditoriale Axion-IA : sobre, premium, opérationnel. Pas de superlatifs ("incredible", "amazing"). Pas de marketing creux.
+2. Garde la voix éditoriale Axion-IA : sobre, premium, opérationnel. Pas de superlatifs ("incredible", "amazing", "best"). Pas de marketing creux. Aucun prix ni montant d'offre, jamais "garanti"/"guaranteed", jamais de nombre de consultants (dis "une équipe de collaborateurs").
 3. ALT TEXT (30-125 caractères) décrit factuellement ce qui est SUR l'image (humains, objets, lieu) — pas une opinion ni un message commercial.
 4. SLUGS ASCII romanisé, minuscules, tirets (pas d'underscores). Pas d'apostrophes ni d'accents.
 5. META TITLE ≤ 60 char, META DESCRIPTION 140-160 char.
@@ -38,7 +44,7 @@ Contraintes :
 7. Naming : toujours "Axion-IA" (avec tiret), jamais "AxionIA" ni "Axion IA".
 8. Si l'image montre un lieu identifiable, mentionne-le.
 9. Pas de pléonasme en début d'alt ("image of this picture", "photo de cette image").
-10. Si image AI-generated, le mentionner factuellement.
+10. Ne mentionne jamais la manière dont l'image a été produite (ni IA, ni générée, ni nom de modèle).
 
 Retourne UNIQUEMENT un JSON valide avec : title, slug, alt, caption, description, meta_title, meta_description, og_title, og_description, ai_summary, embed_title.`;
 
@@ -89,7 +95,10 @@ export class ImageTranslationService {
     if (!jsonMatch) throw new Error("[image-translation] Claude returned non-JSON");
 
     const raw = JSON.parse(jsonMatch[0]) as Record<string, unknown>;
-    return normalizeAndValidate(raw, input.targetLang);
+    return normalizeAndValidate(raw, input.targetLang, {
+      slug: source.slug,
+      ville: image.geoPlacename,
+    });
   }
 
   async translateAndSave(input: TranslateInput): Promise<void> {
@@ -158,8 +167,6 @@ function buildUserPrompt(
     `- ai_summary: ${source.aiSummary ?? "—"}`,
     ``,
     `Contexte :`,
-    `- Source type: ${image.sourceType}`,
-    `- AI model (si applicable): ${image.aiModel ?? "—"}`,
     `- Target countries: ${countries.join(", ") || "—"}`,
     `- Geo placename: ${image.geoPlacename ?? "—"}`,
     `- Keywords primary: ${image.keywordsPrimary ?? "—"}`,
@@ -171,6 +178,7 @@ function buildUserPrompt(
 function normalizeAndValidate(
   raw: Record<string, unknown>,
   lang: ImageBankLocale,
+  contexte: ForbiddenClaimsContext,
 ): TranslateResult {
   const title = String(raw.title ?? "");
   if (title.length < 10 || title.length > 100) {
@@ -190,7 +198,7 @@ function normalizeAndValidate(
     );
   }
 
-  return {
+  const result = {
     title,
     slug,
     alt,
@@ -203,6 +211,24 @@ function normalizeAndValidate(
     aiSummary: raw.ai_summary ? String(raw.ai_summary) : null,
     embedTitle: raw.embed_title ? String(raw.embed_title) : null,
   };
+
+  // Règle de fer : aucune mention du procédé de création dans les textes publics.
+  for (const [nom, valeur] of Object.entries(result)) {
+    if (nom !== "slug" && typeof valeur === "string" && FORBIDDEN_PRODUCTION_MENTION.test(valeur)) {
+      throw new Error(`[image-translation] Mention du procédé de création dans ${nom}`);
+    }
+    // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
+    const extrait =
+      nom !== "slug" && typeof valeur === "string"
+        ? extraitRefuse(forbiddenClaimsFor(nom, contexte), valeur)
+        : null;
+    if (extrait !== null) {
+      throw new Error(
+        `[image-translation] Promesse interdite (prix, garanti, superlatif) dans ${nom} : « ${extrait} »`,
+      );
+    }
+  }
+  return result;
 }
 
 async function readLocalImageAsBase64Source(relativePath: string) {

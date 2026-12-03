@@ -25,14 +25,29 @@ import type {
   TypePieceApporteur,
 } from "../../../prisma/generated/client";
 
+import { alerteInterne } from "./alerte-interne";
 import { alerterPieceVigilance } from "./alerte-vigilance";
 import { chiffrerContenuPiece } from "./pieces-chiffrement";
 import { jetonDossierValide, lienDossierBienForme } from "./jeton";
-import { estStatutJuridique, ibanValide, PIECES_VIGILANCE, type TypePiece } from "./regles";
+import {
+  estStatutJuridique,
+  ibanValide,
+  LIBELLE_PIECE,
+  PIECES_VIGILANCE,
+  type TypePiece,
+} from "./regles";
+import { CLE_KBIS_DEMANDE_AT } from "./marqueur-registre";
 import { numeroTvaValide } from "./regles-dossier";
 import { signalerErreurReseau } from "./signaler";
 import { enregistrerSiret, siretDe } from "./siret-apporteur";
-import { CLE_REGISTRE_INDISPONIBLE, etatDeLaPage, vigilanceDemandee } from "./signature-regles";
+import {
+  CLE_REGISTRE_INDISPONIBLE,
+  CLE_REGISTRE_RAISON,
+  etatDeLaPage,
+  registreIndisponibleMarque,
+  vigilanceDemandee,
+  type RaisonRegistre,
+} from "./signature-regles";
 import { argentEnJeu, retraitDe } from "./retrait";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { regleDe, versionAuMoins, type RegleAttribution } from "./regle-attribution";
@@ -222,6 +237,8 @@ export interface DossierVue {
   ibanMasque: string | null;
   ibanSaisi: boolean;
   declarations: Record<string, string>;
+  /** Le registre public n'a pas répondu à l'admission (marqueur) : un Kbis peut être demandé. */
+  registreIndisponible?: boolean;
   dernierMessage: string | null;
   signeParApporteurAt: Date | null;
   signeParSocieteAt: Date | null;
@@ -281,6 +298,9 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
     ibanMasque: masquerIban(iban),
     ibanSaisi: !!iban,
     declarations: (a.declarations as Record<string, string> | null) ?? {},
+    registreIndisponible: registreIndisponibleMarque(
+      a.declarations as Record<string, unknown> | null,
+    ),
     dernierMessage: a.dernierMessage,
     signeParApporteurAt: a.signeParApporteurAt,
     signeParSocieteAt: a.signeParSocieteAt,
@@ -362,6 +382,8 @@ export interface SaisieActivite {
   nom?: string | null;
   /** Le registre n'a pas répondu : l'admission n'a pas été jugée (à contrôler en console). */
   registreIndisponible?: boolean;
+  /** Pourquoi le registre est muet (écrit à côté du marqueur ; défaut « indisponible »). */
+  registreRaison?: RaisonRegistre;
   siren: string;
   /** SIRET de l'établissement (plusieurs activités), ou `null` : seul le SIREN est connu. */
   siret?: string | null;
@@ -412,8 +434,18 @@ export async function enregistrerActivite(
       select: { declarations: true },
     });
     declarations = { ...((lu?.declarations as Record<string, string> | null) ?? {}) };
-    if (s.registreIndisponible) declarations[CLE_REGISTRE_INDISPONIBLE] = new Date().toISOString();
-    else delete declarations[CLE_REGISTRE_INDISPONIBLE];
+    // Une ancienne date de demande Kbis ne doit pas bloquer une nouvelle demande, mais elle
+    // survit quand le registre reste muet (marqueur déjà présent et reposé).
+    if (!s.registreIndisponible || !(CLE_REGISTRE_INDISPONIBLE in declarations)) {
+      delete declarations[CLE_KBIS_DEMANDE_AT];
+    }
+    if (s.registreIndisponible) {
+      declarations[CLE_REGISTRE_INDISPONIBLE] = new Date().toISOString();
+      declarations[CLE_REGISTRE_RAISON] = s.registreRaison ?? "indisponible";
+    } else {
+      delete declarations[CLE_REGISTRE_INDISPONIBLE];
+      delete declarations[CLE_REGISTRE_RAISON];
+    }
   }
   // SIREN et SIRET dans UNE transaction : un nouveau SIREN ne reste jamais à côté d'un ancien
   // SIRET (2026-10-08).
@@ -447,11 +479,11 @@ export async function enregistrerActivite(
 }
 
 /**
- * Dépose une pièce. Contrôles : format (PDF, PNG, JPG) par l'extension ET les premiers
- * octets, taille, antivirus (le verdict « sain » est OBLIGATOIRE : un fichier infecté est
+ * Dépose une pièce. Contrôles : format (PDF, JPG, PNG, WebP, HEIC iPhone ; photos converties en JPEG,
+ * EXIF/GPS retirés) par les premiers octets, taille (25 Mo), antivirus (le verdict « sain » est OBLIGATOIRE : un fichier infecté est
  * refusé, et si l'antivirus ne répond pas la pièce est refusée aussi — jamais de pièce
  * gardée sans verdict). Un nouveau dépôt remplace la pièce courante du même type ; une
- * pièce d'identité remplacée voit son contenu purgé.
+ * ancienne version est gardée (marquée remplacée).
  */
 export async function deposerPiece(
   apporteurId: string,
@@ -462,20 +494,15 @@ export async function deposerPiece(
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   // Format, taille, antivirus, empreinte : le dépôt contrôlé commun (FAC-6). Le chiffrement
   // au repos reste ici, dans la transaction.
-  const controle = await controlerPiece(nomFichier, octets, { alerterAntivirusIndisponible });
+  const controle = await controlerPiece(nomFichier, octets, {
+    alerterAntivirusIndisponible,
+    photosMobile: true,
+  });
   if (!controle.ok) return controle;
   const maintenant = new Date();
   let pieceId = "";
   await prisma.$transaction(
     async (tx) => {
-      // La pièce d'identité ou le RIB remplacés n'ont plus de raison d'être gardés : contenu purgé.
-      if (type === "identite" || type === "rib") {
-        await purgerContenuPieces(tx, {
-          apporteurId,
-          types: [type],
-          courantesSeulement: true,
-        });
-      }
       await tx.pieceApporteur.updateMany({
         where: { apporteurId, type, remplaceeAt: null },
         data: { remplaceeAt: maintenant },
@@ -484,7 +511,7 @@ export async function deposerPiece(
         data: {
           apporteurId,
           type,
-          nomFichier: nomFichier.slice(0, 200),
+          nomFichier: controle.nomFichier.slice(0, 200),
           typeMime: controle.typeMime,
           taille: controle.taille,
           sha256: controle.sha256,
@@ -495,7 +522,7 @@ export async function deposerPiece(
       pieceId = p.id;
       await tx.pieceApporteurContenu.create({
         // Chiffrées au repos (07/10), comme l'IBAN : l'empreinte `sha256` reste celle du clair.
-        data: { pieceId: p.id, octets: chiffrerContenuPiece(octets) },
+        data: { pieceId: p.id, octets: chiffrerContenuPiece(controle.octets) },
       });
     },
     { timeout: 15_000 },
@@ -509,52 +536,65 @@ export async function deposerPiece(
       // le passage quotidien rattrape l'alerte
     }
   }
+  // Redépôt à l'état « à vérifier » (pièce demandée par la console) : Williams est prévenu, une
+  // fois par pièce. Le Kbis passe déjà par `alerterPieceVigilance`. Jamais bloquant.
+  if (pieceId && (type === "identite" || type === "rib" || type === "rc_pro")) {
+    try {
+      const a = await prisma.apporteurReseau.findUnique({
+        where: { id: apporteurId },
+        select: { statut: true, prenom: true, nom: true },
+      });
+      if (a?.statut === "a_verifier") {
+        // Ni nom ni prénom en clair dans le titre de l'alerte : prénom + initiale du nom.
+        const prenom = decryptPii(a.prenom)?.trim() ?? "";
+        const initiale = (decryptPii(a.nom)?.trim() ?? "").charAt(0).toUpperCase();
+        const nom = prenom ? (initiale ? `${prenom} ${initiale}.` : prenom) : "";
+        await alerteInterne({
+          jobId: `apporteur-piece-redeposee-${pieceId}`,
+          code: "apporteur_piece_redeposee",
+          titre: `Pièce redéposée${nom ? ` : ${nom}` : ""}`,
+          message: `${nom || "Un apporteur"} a redéposé : ${LIBELLE_PIECE[type].toLowerCase()}. À juger depuis sa fiche, puis contresigner si le dossier est complet.`,
+          cibleType: "ApporteurReseau",
+          cibleId: apporteurId,
+          chemin: `apporteurs/${apporteurId}`,
+          maintenant,
+        });
+      }
+    } catch {
+      // le dépôt est acquis : l'alerte n'est jamais bloquante
+    }
+  }
   return { ok: true };
-}
-
-/**
- * Supprime les OCTETS des pièces (la ligne reste, marquée `purgeeAt`) : pièce d'identité
- * jugée conforme, remplacée, ou dossier refusé. Ne touche jamais aux autres types.
- */
-export async function purgerContenuPieces(
-  tx: Pick<typeof prisma, "pieceApporteur" | "pieceApporteurContenu">,
-  f: { apporteurId: string; types: readonly TypePieceApporteur[]; courantesSeulement?: boolean },
-): Promise<number> {
-  const pieces = await tx.pieceApporteur.findMany({
-    where: {
-      apporteurId: f.apporteurId,
-      type: { in: [...f.types] },
-      ...(f.courantesSeulement ? { remplaceeAt: null } : {}),
-    },
-    select: { id: true },
-  });
-  if (pieces.length === 0) return 0;
-  const ids = pieces.map((p) => p.id);
-  await tx.pieceApporteurContenu.deleteMany({ where: { pieceId: { in: ids } } });
-  await tx.pieceApporteur.updateMany({
-    where: { id: { in: ids }, purgeeAt: null },
-    data: { purgeeAt: new Date() },
-  });
-  return ids.length;
 }
 
 export async function enregistrerDeclarations(
   apporteurId: string,
   cles: readonly string[],
+  options: { registreConfirme?: boolean } = {},
 ): Promise<void> {
   const maintenant = new Date().toISOString();
-  // Le marqueur « registre indisponible » (D10) survit à la signature.
+  // Les clés techniques `_…` (marqueur « registre indisponible » D10, sa raison) survivent à la
+  // signature — sauf si le registre vient de répondre : il n'y a plus rien à contrôler à la main.
   const lu = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
     select: { declarations: true },
   });
-  const marqueur = (lu?.declarations as Record<string, string> | null)?.[CLE_REGISTRE_INDISPONIBLE];
+  const techniques = Object.fromEntries(
+    Object.entries((lu?.declarations as Record<string, string> | null) ?? {}).filter(([k]) =>
+      k.startsWith("_"),
+    ),
+  );
+  if (options.registreConfirme) {
+    delete techniques[CLE_KBIS_DEMANDE_AT];
+    delete techniques[CLE_REGISTRE_INDISPONIBLE];
+    delete techniques[CLE_REGISTRE_RAISON];
+  }
   await prisma.apporteurReseau.update({
     where: { id: apporteurId },
     data: {
       declarations: {
         ...Object.fromEntries(cles.map((c) => [c, maintenant])),
-        ...(marqueur ? { [CLE_REGISTRE_INDISPONIBLE]: marqueur } : {}),
+        ...techniques,
       },
     },
   });

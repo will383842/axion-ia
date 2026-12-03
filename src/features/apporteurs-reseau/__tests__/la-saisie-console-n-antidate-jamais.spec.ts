@@ -9,6 +9,8 @@ const h = vi.hoisted(() => ({
   apporteur: vi.fn(),
   siennes: vi.fn(),
   priseEnChargeSocieteOccupe: vi.fn(),
+  mettreEnAttente: vi.fn(async (..._a: unknown[]) => "en_attente"),
+  enregistrerReservation: vi.fn(async (..._a: unknown[]) => undefined),
   ordre: [] as string[],
   /** 3e argument (client) reçu par chaque lecture de la prise en charge Société. */
   clients: [] as unknown[],
@@ -33,6 +35,17 @@ vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "h" }));
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(),
   lireEtablissementParSiret: vi.fn(),
+}));
+vi.mock("../file-attente", async (orig) => ({
+  ...(await orig<typeof import("../file-attente")>()),
+  mettreEnAttente: (...a: unknown[]) => {
+    h.ordre.push("mise-en-file");
+    return h.mettreEnAttente(...a);
+  },
+}));
+vi.mock("../reservation-presentation", async (orig) => ({
+  ...(await orig<typeof import("../reservation-presentation")>()),
+  enregistrerReservation: (...a: unknown[]) => h.enregistrerReservation(...a),
 }));
 vi.mock("../rebonds", () => ({ idsPriseDeContactRebondie: vi.fn(async () => new Set()) }));
 vi.mock("../occupation", () => ({
@@ -143,37 +156,65 @@ describe("saisie console — doublon (même contrôle que le formulaire)", () =>
     expect(h.create).toHaveBeenCalledOnce();
   });
 
-  it("une entreprise prise en charge par la Société : refusée, rien créé", async () => {
+  it("art. 3.5 : une entreprise prise en charge par la Société : la saisie est enregistrée (en file)", async () => {
     h.priseEnChargeSocieteOccupe.mockResolvedValue(true);
     const r = await creerPresentation({ ...SAISIE } as never, MAINTENANT);
-    expect(r.ok).toBe(false);
-    expect(h.create).not.toHaveBeenCalled();
+    expect(r.ok).toBe(true);
+    expect(h.create).toHaveBeenCalledOnce();
   });
 });
 
 describe("saisie console — verrou par SIREN (même verrou que la prise en charge Société)", () => {
   it("🔴 la création prend pg_advisory_xact_lock(hashtext('apporteurs-siren:' || siren)) AVANT toute lecture sous verrou et AVANT d'écrire", async () => {
     await creerPresentation({ ...SAISIE } as never, MAINTENANT);
-    // Premier contrôle (hors verrou), puis verrou, puis contrôle refait SOUS verrou, puis écriture.
-    expect(h.ordre).toHaveLength(4);
-    expect(h.ordre[0]).toBe("lecture-societe");
-    expect(h.ordre[1]).toMatch(
+    // Le verrou d'abord ; la lecture de la prise en charge Société est SOUS ce verrou, avant d'écrire.
+    expect(h.ordre).toHaveLength(3);
+    expect(h.ordre[0]).toMatch(
       /pg_advisory_xact_lock\(hashtext\(\?\)\):apporteurs-siren:732829320$/,
     );
-    expect(h.ordre[2]).toBe("lecture-societe");
-    expect(h.ordre[3]).toBe("create");
+    expect(h.ordre[1]).toBe("lecture-societe");
+    expect(h.ordre[2]).toBe("create");
   });
 
-  it("🔴 la lecture sous verrou passe par le client de la transaction (pas une 2e connexion)", async () => {
-    await creerPresentation({ ...SAISIE } as never, MAINTENANT);
-    expect(h.clients[0]).toBeUndefined();
-    expect(h.clients[1]).toHaveProperty("$executeRaw");
+  it("🔴 art. 3.5 : prise en charge Société à la réception → née `deja_connue`, mise en file, AUCUNE réservation", async () => {
+    process.env.APPORTEURS_VALIDATION_RDV = "true";
+    h.apporteur.mockResolvedValue({
+      statut: "signe",
+      signatureApporteur: { version: "2.8" },
+    });
+    h.priseEnChargeSocieteOccupe.mockResolvedValue(true);
+    try {
+      const r = await creerPresentation({ ...SAISIE } as never, MAINTENANT);
+      expect(r).toMatchObject({ ok: true, id: "p1" });
+      expect(h.create.mock.calls[0]![0].data.statut).toBe("deja_connue");
+      expect(h.mettreEnAttente).toHaveBeenCalledWith(expect.anything(), "p1", MAINTENANT);
+      expect(h.enregistrerReservation).not.toHaveBeenCalled();
+      // Lue À LA DATE DE RÉCEPTION, sous le verrou.
+      expect(h.priseEnChargeSocieteOccupe.mock.calls[0]![1]).toEqual(MAINTENANT);
+      expect(h.ordre).toEqual([
+        expect.stringContaining("pg_advisory"),
+        "lecture-societe",
+        "create",
+        "mise-en-file",
+      ]);
+    } finally {
+      delete process.env.APPORTEURS_VALIDATION_RDV;
+    }
   });
 
-  it("🔴 prise en charge Société enregistrée entre le contrôle et le verrou : refusée, rien créé", async () => {
-    h.priseEnChargeSocieteOccupe.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
-    const r = await creerPresentation({ ...SAISIE } as never, MAINTENANT);
-    expect(r.ok).toBe(false);
-    expect(h.create).not.toHaveBeenCalled();
+  it("sans prise en charge Société : `reservee` (défaut), réservation enregistrée en 2.8, jamais de file", async () => {
+    process.env.APPORTEURS_VALIDATION_RDV = "true";
+    h.apporteur.mockResolvedValue({
+      statut: "signe",
+      signatureApporteur: { version: "2.8" },
+    });
+    try {
+      await creerPresentation({ ...SAISIE } as never, MAINTENANT);
+      expect(h.create.mock.calls[0]![0].data.statut).toBeUndefined();
+      expect(h.mettreEnAttente).not.toHaveBeenCalled();
+      expect(h.enregistrerReservation).toHaveBeenCalledOnce();
+    } finally {
+      delete process.env.APPORTEURS_VALIDATION_RDV;
+    }
   });
 });

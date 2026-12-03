@@ -3,6 +3,7 @@ import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildFaqJsonLd } from "@/lib/seo";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { sanitizeFaqAnswer } from "@/server/content-gen/shared/faq-sanitizer";
 import type { Locale } from "@/i18n/routing";
 
@@ -26,6 +27,11 @@ interface ArticleFaqProps {
   readonly titre?: string;
   /** V2 : pose `id="q-N"` sur chaque question (N = rang parmi les questions rendues). */
   readonly ancres?: boolean;
+  /** La page émet déjà UN SEUL `FAQPage` (corps + questions restantes) : pas de second ici. */
+  readonly sansJsonLd?: boolean;
+  /** Gabarits v2 : `@id` et `about` de la `FAQPage` (absent : nœud inchangé). */
+  readonly ancrage?:
+    { readonly "@id": string; readonly about: { readonly "@id": string } } | undefined;
   /** V2 : insère un encart après la question de rang `apres` (1 = après la première). */
   readonly inserer?: { readonly apres: number; readonly contenu: ReactNode };
 }
@@ -59,6 +65,13 @@ export function questionsRendues(
   return preparer(items).map((p) => p.question);
 }
 
+/** Questions rendues, avec réponse en texte brut : la matière d'un `FAQPage` émis par la page. */
+export function itemsPourJsonLd(
+  items: ReadonlyArray<ArticleFaqItem> | null | undefined,
+): ArticleFaqItem[] {
+  return preparer(items).map((p) => ({ question: p.question, answer: p.answerText }));
+}
+
 /**
  * Brique partagée — FAQ d'article (Étape 1/3 chantier templates 2026-06-21).
  *
@@ -83,6 +96,8 @@ export function ArticleFaq({
   titre,
   ancres = false,
   inserer,
+  sansJsonLd = false,
+  ancrage,
 }: ArticleFaqProps) {
   if (!items || items.length === 0) return null;
   const isFr = locale === "fr";
@@ -94,10 +109,14 @@ export function ArticleFaq({
 
   if (prepared.length === 0) return null;
 
-  const faqJsonLd = buildFaqJsonLd({
-    items: prepared.map((p) => ({ question: p.question, answer: p.answerText })),
-    ...(dateModified ? { dateModified } : {}),
-  });
+  const faqJsonLd = {
+    ...buildFaqJsonLd({
+      items: prepared.map((p) => ({ question: p.question, answer: p.answerText })),
+      ...(dateModified ? { dateModified } : {}),
+      authorId: FOUNDER_PERSON_ID,
+    }),
+    ...ancrage,
+  };
 
   if (variante === "v2") {
     // Gabarits d'articles : un seul niveau de conteneur, `<details>` natifs,
@@ -121,7 +140,7 @@ export function ArticleFaq({
             {inserer && inserer.apres === i + 1 ? inserer.contenu : null}
           </Fragment>
         ))}
-        <JsonLd data={faqJsonLd} />
+        {sansJsonLd ? null : <JsonLd data={faqJsonLd} />}
       </section>
     );
   }
@@ -166,7 +185,7 @@ export function ArticleFaq({
           ))}
         </div>
       </Container>
-      <JsonLd data={faqJsonLd} />
+      {sansJsonLd ? null : <JsonLd data={faqJsonLd} />}
     </Section>
   );
 }

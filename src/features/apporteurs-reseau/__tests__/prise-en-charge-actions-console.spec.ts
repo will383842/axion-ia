@@ -1,5 +1,6 @@
 // Actions console de la prise en charge Société (art. 3.5) : réservées aux admins ; « rendez-vous
 // pris » (dans les 60 jours) puis « rendez-vous tenu » qui valide ; SIRET cohérent avec le SIREN.
+import * as Sentry from "@sentry/nextjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { creerFauxPrisesEnCharge, D, prise } from "./prise-en-charge-faux";
@@ -63,6 +64,7 @@ beforeEach(() => {
   h.journaux = [];
   h.journalEchoue = false;
   vi.useFakeTimers();
+  vi.mocked(Sentry.captureException).mockClear();
 });
 
 describe("garde serveur", () => {
@@ -124,6 +126,47 @@ describe("rendez-vous pris puis tenu, par les actions", () => {
     const r = await rendezVousTenuPriseEnChargeAction(INIT, fd({ id: A }));
     expect(r.etat).toBe("erreur");
     expect(etat.prises[0]!.protegeeJusquAt).toBeNull();
+  });
+});
+
+describe("journal indisponible : l'écriture déjà faite n'est jamais annoncée comme échouée", () => {
+  const enregistreeAt = D("2026-11-01T10:00:00Z");
+  const ligne = (o: Record<string, unknown> = {}) =>
+    prise({ id: A, enregistreeAt, reserveeJusquAt: finReservation(enregistreeAt), ...o });
+
+  it("rendez-vous pris : ok malgré l'échec du journal, Sentry prévenu", async () => {
+    const { db } = creerFauxPrisesEnCharge({ prises: [ligne()] });
+    h.faux = db;
+    h.journalEchoue = true;
+    vi.setSystemTime(D("2026-11-20T10:00:00Z"));
+    const r = await rendezVousPrisPriseEnChargeAction(INIT, fd({ id: A }));
+    expect(r.etat).toBe("ok");
+    expect(Sentry.captureException).toHaveBeenCalled();
+  });
+
+  it("rendez-vous tenu : ok malgré l'échec du journal, Sentry prévenu", async () => {
+    const { etat, db } = creerFauxPrisesEnCharge({
+      prises: [ligne({ rendezVousPrisAt: D("2026-11-20T10:00:00Z") })],
+    });
+    h.faux = db;
+    h.journalEchoue = true;
+    vi.setSystemTime(D("2026-12-15T10:00:00Z"));
+    const r = await rendezVousTenuPriseEnChargeAction(INIT, fd({ id: A }));
+    expect(r.etat).toBe("ok");
+    expect(etat.prises[0]!.protegeeJusquAt).not.toBeNull();
+    expect(Sentry.captureException).toHaveBeenCalled();
+  });
+
+  it("rendez-vous annulé : ok malgré l'échec du journal, Sentry prévenu", async () => {
+    const { db } = creerFauxPrisesEnCharge({
+      prises: [ligne({ rendezVousPrisAt: D("2026-11-20T10:00:00Z") })],
+    });
+    h.faux = db;
+    h.journalEchoue = true;
+    vi.setSystemTime(D("2026-11-25T10:00:00Z"));
+    const r = await rendezVousAnnulePriseEnChargeAction(INIT, fd({ id: A }));
+    expect(r.etat).toBe("ok");
+    expect(Sentry.captureException).toHaveBeenCalled();
   });
 });
 

@@ -25,7 +25,12 @@ describe("migration de la table des primes de challenge", () => {
         !d.endsWith("_refus_reecriture") &&
         !d.endsWith("_regroupement_articles_choisir_formation_ia") &&
         !d.endsWith("_apporteurs_prise_en_charge_societe") &&
-        !d.endsWith("_maj_8_articles_2027"),
+        !d.endsWith("_maj_8_articles_2027") &&
+        !d.endsWith("_dette_null_8_articles_2027") &&
+        !d.endsWith("_team_members_page_apporteur") &&
+        !d.endsWith("_g9_3_galerie_doublons_renommages") &&
+        !d.endsWith("_epingles_sur_page") &&
+        !d.endsWith("_image_bank_faq_liens_fiche"),
     );
     expect((NOM ?? "").slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });

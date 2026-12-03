@@ -110,7 +110,6 @@ const base: ArticleActualiteProps = {
   titreComplet: "AI Act : former vos équipes",
   chapo: "Ce que demande le texte.",
   categorie: "Réglementation",
-  auteur: { nom: "Manon", slug: "manon", href: "/equipe/manon" },
   publieLe: { iso: "2026-11-26", lisible: "26/11/2026", jour: "26" },
   misAJourLe: { iso: "2026-11-27", lisible: "27/11/2026" },
   minutesLecture: 4,
@@ -133,7 +132,14 @@ const base: ArticleActualiteProps = {
   citations: [{ name: "EUR-Lex", url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj" }],
   expertQuote: null,
   dateMiseAJourIso: "2026-11-27",
-  bylineManon: null,
+  bylineAuteur: {
+    nom: "Williams Jullin",
+    slug: "williams",
+    href: "/equipe/williams",
+    avatarUrl: "/williams.png",
+    linkedinUrl: "https://www.linkedin.com/in/williams-jullin/",
+    bio: "Fondateur",
+  },
   questionsAssociees: [],
   suggestions: [],
   precedentSuivant: { prev: null, next: null },
@@ -400,7 +406,6 @@ describe("page /actualites/[slug] : une seule insertion derrière l'interrupteur
   it("le JSON-LD passé au gabarit est celui de la V1, sans nouveau nœud", () => {
     const bloc = src.slice(garde, retourV1);
     expect(bloc).toContain("newsJsonLd");
-    expect(bloc).toContain("personJsonLd");
     expect(bloc).not.toMatch(/build\w*JsonLd\(/);
   });
 

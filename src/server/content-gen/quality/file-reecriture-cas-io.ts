@@ -18,6 +18,7 @@ import { faitsReferenceOffre } from "../fact-check/faits-offre";
 import {
   constituerDossierPreuves,
   verifierTexteFinal,
+  type DossierPreuves,
 } from "../fact-check/verificateur-deux-phases";
 import { REGLE_CHIFFRES_SOURCES } from "../kb/chiffres-verifies";
 import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
@@ -196,6 +197,14 @@ export interface EntreeEcritureSure {
   readonly obtenirPorteur: () => Promise<JobPorteur>;
   /** Préfixe des clés Redis du coût du jour (une file = un compteur). */
   readonly prefixeCle: string;
+  /**
+   * Dossier de preuves déjà constitué (et déjà payé) : il n'est alors pas refait.
+   * Il doit avoir été constitué pour CE même article : le texte est vérifié contre lui.
+   */
+  readonly dossier?: DossierPreuves;
+  /** Méta à écrire avec le corps. Absentes : elles ne sont pas touchées. */
+  readonly metaTitre?: string;
+  readonly metaDescription?: string;
 }
 
 /**
@@ -237,8 +246,11 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
     coutVerif += conf.coutUsd;
     if (conf.decision !== "publier") return false;
     // Vérification des faits : une phrase chiffrée non confirmée par une source bloque l'écriture.
-    const dossier = await constituerDossierPreuves({ jobId, contentType, sujet: cas.titre });
-    coutVerif += dossier.coutUsd;
+    let dossier = e.dossier;
+    if (!dossier) {
+      dossier = await constituerDossierPreuves({ jobId, contentType, sujet: cas.titre });
+      coutVerif += dossier.coutUsd;
+    }
     const verif = await verifierTexteFinal({
       jobId,
       contentType,
@@ -272,6 +284,8 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
         texteBrut: texteBrut(html),
         dateModifiee: maintenant,
         origine: "equipe_maj",
+        ...(e.metaTitre !== undefined ? { metaTitle: e.metaTitre } : {}),
+        ...(e.metaDescription !== undefined ? { metaDescription: e.metaDescription } : {}),
       });
     });
     return true;

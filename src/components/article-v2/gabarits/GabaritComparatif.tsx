@@ -10,6 +10,7 @@
 import "@/styles/article-v2/comparatif.css";
 import { useTranslations } from "next-intl";
 import { extraireDuel, marquerCellules, remonterPremierTableau } from "@/lib/blog/comparatif";
+import { ajouterNoeud, listeVisible } from "@/lib/seo/gabarits-articles-jsonld";
 import type { ArticleGabaritProps } from "../types";
 import { MiseEnPageAnalyse } from "./GabaritAnalyse";
 
@@ -36,9 +37,21 @@ export function GabaritComparatif(p: ArticleGabaritProps) {
   const extrait = p.html ? remonterPremierTableau(p.html) : null;
   const ANCRE_TABLEAU = ancreLibre(p.html, p.tocItems);
 
+  // `ItemList` des deux options du face-à-face, seulement quand le tableau est affiché.
+  const comparatif =
+    duel && extrait
+      ? listeVisible({
+          pageUrl: p.pageUrl,
+          ancre: "comparatif",
+          nom: p.view.title,
+          elements: [{ nom: duel.a }, { nom: duel.b }],
+        })
+      : null;
+
   const adapte: ArticleGabaritProps = extrait
     ? {
         ...p,
+        jsonLd: ajouterNoeud(p.jsonLd, comparatif),
         html: extrait.reste,
         tocItems: [{ anchor: ANCRE_TABLEAU, title: t("tableau.titre"), level: 2 }, ...p.tocItems],
       }

@@ -21,10 +21,10 @@ import * as Sentry from "@sentry/nextjs";
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { checkRateLimit, type RateLimitConfig } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
+import { MESSAGES_DEPOT, TAILLE_MAX_PIECE_MOBILE } from "@/server/pieces/depot-controle";
 import { lireRegistre } from "@/features/apporteurs-reseau/annuaire";
 import { checkSiretFormat, sirenDuSiret } from "@/lib/siret";
 import {
-  TAILLE_MAX_PIECE,
   deposerPiece,
   enregistrerActivite,
   enregistrerCoordonnees,
@@ -46,6 +46,8 @@ import {
 import {
   etatDeLaPage,
   nomAjoutable,
+  piecesDemandees,
+  registreIndisponibleMarque,
   piecesDeposables,
   signerContrat,
 } from "@/features/apporteurs-reseau/signature";
@@ -204,6 +206,7 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
   // Registre muet (panne, 429 persistant, entreprise introuvable) : on garde la saisie
   // manuelle, mais le dossier est MARQUÉ « à contrôler » dans la console (jamais en silence).
   let registreIndisponible = false;
+  let registreRaison: "indisponible" | "introuvable" = "indisponible";
   // Avec un SIRET : l'ÉTABLISSEMENT doit être actif, et son adresse et son NAF sont retenus.
   const registre = await lireRegistre(siret ?? siren);
   if (registre.ok) {
@@ -216,6 +219,7 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
     return { ok: false, message: TEXTES.sirenInvalide };
   } else {
     registreIndisponible = true;
+    registreRaison = registre.raison === "introuvable" ? "introuvable" : "indisponible";
   }
   if (!denomination || !adresse)
     return { ok: false, message: "Indiquez le nom et l'adresse de votre entreprise." };
@@ -243,6 +247,7 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
     telephone: telephone || null,
     ...(nom ? { nom } : {}),
     registreIndisponible,
+    registreRaison,
     siren,
     siret,
     denomination,
@@ -271,16 +276,21 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
   const type = champ(fd, "type", 30) as TypePiece;
   // Mode restreint (retiré du réseau ou contrat résilié, argent en jeu) : SEULES les
   // attestations de vigilance.
+  // À l'état « à vérifier », seules les pièces DEMANDÉES par la console se redéposent : la liste
+  // est recalculée ICI, côté serveur, jamais lue dans le formulaire.
   const deposables = dossier.restreint
     ? PIECES_VIGILANCE
-    : piecesDeposables(etatDeLaPage(dossier.statut));
+    : piecesDeposables(etatDeLaPage(dossier.statut), {
+        kbisExige: registreIndisponibleMarque(dossier.declarations),
+        demandees: piecesDemandees(dossier),
+      });
   if (!(deposables as readonly string[]).includes(type)) return NEUTRE;
 
   const fichier = fd.get("fichier");
   if (!(fichier instanceof File) || fichier.size === 0)
     return { ok: false, message: "Choisissez un fichier." };
-  if (fichier.size > TAILLE_MAX_PIECE)
-    return { ok: false, message: "Le fichier doit faire moins de 10 Mo." };
+  if (fichier.size > TAILLE_MAX_PIECE_MOBILE)
+    return { ok: false, message: MESSAGES_DEPOT.tailleMobile };
 
   let expireAt: Date | null = null;
   if (type === "vigilance") {
@@ -302,7 +312,12 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
   try {
     return await deposerPiece(dossier.id, type, fichier.name || "piece", octets, expireAt);
   } catch (err) {
-    Sentry.captureException(err, { tags: { service: "apporteur-dossier", etape: "depot-piece" } });
+    // Contexte MINIMAL (comme la signature) : l'erreur brute peut citer une clé de stockage, le
+    // jeton ou le nom du fichier. Seul le nom de l'erreur part à Sentry.
+    const nom = err instanceof Error ? err.name : "inconnue";
+    Sentry.captureException(new Error(`apporteur-dossier : dépôt de pièce échoué (${nom})`), {
+      tags: { service: "apporteur-dossier", etape: "depot-piece" },
+    });
     return {
       ok: false,
       message:

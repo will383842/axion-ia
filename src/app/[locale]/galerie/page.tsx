@@ -9,31 +9,30 @@
  */
 
 import type { Metadata } from "next";
+import type { Prisma } from "../../../../prisma/generated/client";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
+import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { buildGalleryHubGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
+import { buildImageFaqJsonLd } from "@/server/image-bank/services/image-faq.service";
+import { isValidModule, type Module } from "@/server/image-bank/taxonomy";
 import {
-  type Module,
-  isValidModule,
-  getModuleLabel,
-  MODULE_LABELS_FR,
-  MODULE_LABELS_EN,
-} from "@/server/image-bank/taxonomy";
-
-type Filters = {
-  module?: string;
-  subModule?: string;
-  targetCity?: string;
-  targetRegion?: string;
-  targetSize?: string;
-  targetPersona?: string;
-  targetSector?: string;
-  targetTechno?: string;
-  page?: string;
-};
+  type Filters,
+  activeFreeFilters,
+  buildHubDescription,
+  buildHubH1,
+  buildHubTitle,
+  buildQueryString,
+  contenuEditorial,
+  hasUnknownFilter,
+  isBareHub,
+  libellePublic,
+  parsePageNumber,
+} from "./filtres";
+import { type CleOffre, LIEN_VILLES, OFFRES_HUB, TITRES_SECTIONS } from "./hub-contenu";
 
 const PAGE_SIZE = 24;
 
@@ -52,34 +51,23 @@ export async function generateMetadata({
   const filters = await searchParams;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
 
-  let title =
-    locale === "fr"
-      ? "Banque d'images IA — Visuels libres CC BY · Axion-IA"
-      : "AI Image Bank — Free CC BY visuals · Axion-IA";
-  const description =
-    locale === "fr"
-      ? "Banque d'images Axion-IA — IA opérationnelle, audits IA, implémentations Claude. Toutes sous licence CC BY 4.0."
-      : "Axion-IA image bank — operational AI, AI audits, Claude implementations. All under CC BY 4.0 license.";
-
-  if (filters.module && isValidModule(filters.module)) {
-    const moduleLabel = getModuleLabel(filters.module as Module, locale);
-    title =
-      locale === "fr"
-        ? `${moduleLabel} — Banque d'images | Axion-IA`
-        : `${moduleLabel} — Image bank | Axion-IA`;
-    if (filters.targetCity) {
-      title =
-        locale === "fr"
-          ? `${moduleLabel} à ${capitalizeCity(filters.targetCity)} — Banque d'images | Axion-IA`
-          : `${moduleLabel} in ${capitalizeCity(filters.targetCity)} — Image bank | Axion-IA`;
-    }
+  const pageNum = parsePageNumber(filters.page) ?? 1;
+  // G9-4 — vue filtrée sans aucune image publiée : 200 mais noindex,follow.
+  let vueSansImage = false;
+  if (!hasUnknownFilter(filters) && !isBareHub(filters, 1)) {
+    const nb = await prisma.imageAsset.count({
+      where: buildWhere(filters, locale),
+    });
+    vueSansImage = nb === 0;
   }
+  const title = buildHubTitle(filters, pageNum, locale);
+  const description = buildHubDescription(filters, pageNum, locale);
 
   // G1 — chaque page paginée FR est sa PROPRE canonique. La page 1 reste le
   // hub nu (`/fr/galerie`), les suivantes déclarent `?page=N`. Sans cela, les
   // pages 2 à 12 se déclaraient toutes copies de la page 1.
   // L'EN est laissé tel quel : sa canonique ne porte toujours pas `page`.
-  const pageForCanonical = parsePageNumber(filters.page) ?? 1;
+  const pageForCanonical = pageNum;
   const frCanonicalUrl = `${siteUrl}/fr/galerie${buildQueryString(filters, pageForCanonical)}`;
   const canonicalUrl =
     locale === "fr" ? frCanonicalUrl : `${siteUrl}/${locale}/galerie${buildQueryString(filters)}`;
@@ -95,7 +83,7 @@ export async function generateMetadata({
   }
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
       canonical: canonicalUrl,
@@ -109,7 +97,7 @@ export async function generateMetadata({
       type: "website",
     },
     robots: {
-      index: true,
+      index: !vueSansImage,
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
@@ -136,24 +124,14 @@ export default async function GalleryIndexPage({
   const pageNum = parsePageNumber(filters.page);
   if (pageNum === null) notFound();
 
+  // G9-4 — module inconnu ou valeur mal formée : 404 franc.
+  if (hasUnknownFilter(filters)) notFound();
+
   const offset = (pageNum - 1) * PAGE_SIZE;
 
-  const where = {
-    deletedAt: null,
-    isActive: true,
-    publishedAt: { not: null },
-    ...(filters.module ? { module: filters.module } : {}),
-    ...(filters.subModule ? { subModule: filters.subModule } : {}),
-    ...(filters.targetCity ? { targetCity: filters.targetCity } : {}),
-    ...(filters.targetRegion ? { targetRegion: filters.targetRegion } : {}),
-    ...(filters.targetSize ? { targetSize: filters.targetSize } : {}),
-    ...(filters.targetPersona ? { targetPersona: filters.targetPersona } : {}),
-    ...(filters.targetSector ? { targetSector: filters.targetSector } : {}),
-    ...(filters.targetTechno ? { targetTechno: filters.targetTechno } : {}),
-    translations: { some: { languageCode: locale, isPublished: true } },
-  };
+  const where = buildWhere(filters, locale);
 
-  const [images, total] = await Promise.all([
+  const [imagesLues, total] = await Promise.all([
     prisma.imageAsset.findMany({
       where,
       orderBy: [{ isFeatured: "desc" }, { embedCount: "desc" }, { publishedAt: "desc" }],
@@ -163,11 +141,27 @@ export default async function GalleryIndexPage({
     }),
     prisma.imageAsset.count({ where }),
   ]);
+  // Montants retirés à l'affichage (cartes et alt).
+  const images = visuelsSansPrix(imagesLues);
 
   // G1 — `> dernière page` est un 404, calculé sur le compte réel. Le plancher
   // à 1 garde la page 1 valide quand la banque est vide.
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if (pageNum > lastPage) notFound();
+
+  // G9-4 — vue sans image : une valeur (ville, région…) qui n'existe nulle part
+  // en base est un 404 ; une valeur réelle sans image publiée reste une page
+  // 200 en noindex,follow. Les valeurs valides viennent de la base elle-même
+  // (même source que les images), jamais d'une liste figée : on ne met pas en
+  // 404 une ville réelle.
+  if (total === 0) {
+    for (const { key, value } of activeFreeFilters(filters)) {
+      const existe = await prisma.imageAsset.count({
+        where: { [key]: value } as Prisma.ImageAssetWhereInput,
+      });
+      if (existe === 0) notFound();
+    }
+  }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   // JSON-LD aligné sur la canonique auto-référencée de la page FR servie ;
@@ -177,9 +171,15 @@ export default async function GalleryIndexPage({
     locale === "fr" ? pageNum : undefined,
   )}`;
 
+  const contenu = contenuEditorial(filters, pageNum, locale);
+  const h1 = buildHubH1(filters, pageNum, locale);
+
   const graph = buildGalleryHubGraph({
     locale,
     pageUrl,
+    ...(locale === "fr"
+      ? { pageName: h1, pageDescription: buildHubDescription(filters, pageNum, locale) }
+      : {}),
     hubModule: (["interventions", "audits", "implementations"] as const).includes(
       filters.module as "interventions" | "audits" | "implementations",
     )
@@ -205,6 +205,16 @@ export default async function GalleryIndexPage({
       },
     ],
   });
+  // FAQ visible et nœud `FAQPage` : la même liste, mot pour mot.
+  const pageGraph = contenu
+    ? {
+        ...graph,
+        "@graph": [
+          ...graph["@graph"],
+          buildImageFaqJsonLd({ pageUrl, locale, items: [...contenu.faq] }),
+        ],
+      }
+    : graph;
 
   return (
     // GEO-123 (audit GEO/AEO 2026-08-14) — conteneur de mise en page, pas un
@@ -213,13 +223,12 @@ export default async function GalleryIndexPage({
     <div className="container mx-auto px-4 py-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+        // Un texte de la base contenant `</script>` ne doit pas fermer la balise.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
       />
 
       <header className="mb-8">
-        <h1 className="mb-2 text-3xl font-bold text-gray-900">
-          {locale === "fr" ? "Banque d'images Axion-IA" : "Axion-IA Image Bank"}
-        </h1>
+        <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
         <p className="text-sm text-gray-500">
           {locale === "fr"
             ? `${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0`
@@ -227,9 +236,14 @@ export default async function GalleryIndexPage({
         </p>
       </header>
 
+      {contenu && (
+        <p className="mb-8 max-w-3xl text-base leading-relaxed text-gray-700">{contenu.intro}</p>
+      )}
+
       {/* Filtres par catégorie */}
       <GalleryFilters locale={locale} currentModule={filters.module ?? ""} />
 
+      {locale === "fr" && <h2 className="sr-only">{TITRES_SECTIONS.images}</h2>}
       <GalleryGrid images={images} locale={locale} />
 
       {/* Pagination — `rel="prev"` / `rel="next"` explicites dans le corps de
@@ -270,6 +284,21 @@ export default async function GalleryIndexPage({
           </nav>
         </>
       )}
+
+      {contenu && (
+        <>
+          <HubOffres rubrique={filters.module} />
+          <section className="mt-16 max-w-3xl">
+            <h2 className="mb-5 text-xl font-bold text-gray-900">{TITRES_SECTIONS.faq}</h2>
+            {contenu.faq.map((q) => (
+              <div key={q.question} className="mb-5">
+                <h3 className="mb-1 text-base font-semibold text-gray-900">{q.question}</h3>
+                <p className="text-sm leading-relaxed text-gray-700">{q.answer}</p>
+              </div>
+            ))}
+          </section>
+        </>
+      )}
     </div>
   );
 }
@@ -283,42 +312,25 @@ export const revalidate = 60;
 // Helpers
 // ──────────────────────────────────────────────────────────
 
-/**
- * `page` est optionnel : sans lui, la query ne porte que les filtres (alternate
- * EN, comportement inchangé). Avec lui, la page 1 est omise — `/fr/galerie` est
- * l'URL canonique nue — et les suivantes portent `page=N`.
- */
-function buildQueryString(filters: Filters, page?: number): string {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(filters)) {
-    if (value && key !== "page") params.set(key, value);
-  }
-  if (page !== undefined && page > 1) params.set("page", String(page));
-  const str = params.toString();
-  return str ? `?${str}` : "";
-}
-
-/**
- * G1 — n'accepte que l'écriture canonique d'un entier ≥ 1 (`/^[1-9]\d*$/`).
- * Absence de paramètre = page 1. Tout le reste (0, `-1`, `2.5`, `abc`, `01`,
- * chaîne vide) vaut `null` → 404. Le plafond `> dernière page` est vérifié
- * séparément, une fois le total connu.
- */
-function parsePageNumber(raw: string | undefined): number | null {
-  if (raw === undefined) return 1;
-  if (!/^[1-9]\d*$/.test(raw)) return null;
-  return Number(raw);
+function buildWhere(filters: Filters, locale: "fr" | "en"): Prisma.ImageAssetWhereInput {
+  return {
+    deletedAt: null,
+    isActive: true,
+    publishedAt: { not: null },
+    ...(filters.module ? { module: filters.module } : {}),
+    ...(filters.subModule ? { subModule: filters.subModule } : {}),
+    ...(filters.targetCity ? { targetCity: filters.targetCity } : {}),
+    ...(filters.targetRegion ? { targetRegion: filters.targetRegion } : {}),
+    ...(filters.targetSize ? { targetSize: filters.targetSize } : {}),
+    ...(filters.targetPersona ? { targetPersona: filters.targetPersona } : {}),
+    ...(filters.targetSector ? { targetSector: filters.targetSector } : {}),
+    ...(filters.targetTechno ? { targetTechno: filters.targetTechno } : {}),
+    translations: { some: { languageCode: locale, isPublished: true } },
+  };
 }
 
 function pageHref(locale: "fr" | "en", filters: Filters, page: number): string {
   return `/${locale}/galerie${buildQueryString(filters, page)}`;
-}
-
-function capitalizeCity(slug: string): string {
-  return slug
-    .split("-")
-    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-    .join(" ");
 }
 
 // Filtres visuels par catégorie — liens URL (SSR, SEO-friendly, 0 JS)
@@ -332,8 +344,47 @@ const FILTER_MODULES = [
   "proposition",
 ] as const;
 
+/** L'offre liée à la rubrique passe en tête ; les autres suivent. */
+const OFFRE_DE_LA_RUBRIQUE: Partial<Record<Module, CleOffre>> = {
+  audits: "audit",
+  interventions: "formations",
+  implementations: "implementation",
+  "un-a-un": "coaching",
+};
+
+function HubOffres({ rubrique }: { rubrique: string | undefined }) {
+  const enTete = rubrique ? OFFRE_DE_LA_RUBRIQUE[rubrique as Module] : undefined;
+  const offres = [...OFFRES_HUB].sort(
+    (a, b) => Number(b.cle === enTete) - Number(a.cle === enTete),
+  );
+  return (
+    <section className="mt-16">
+      <h2 className="mb-5 text-xl font-bold text-gray-900">{TITRES_SECTIONS.offres}</h2>
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {offres.map((o) => (
+          <li key={o.cle} className="rounded-xl border border-gray-100 bg-white p-4">
+            <Link href={o.href} className="text-terracotta text-sm font-semibold hover:underline">
+              {o.nom}
+            </Link>
+            <p className="mt-1 text-sm text-gray-600">{o.texte}</p>
+          </li>
+        ))}
+      </ul>
+      {rubrique === "ville" && (
+        <p className="mt-4">
+          <Link
+            href={LIEN_VILLES.href}
+            className="text-terracotta text-sm font-semibold hover:underline"
+          >
+            {LIEN_VILLES.nom}
+          </Link>
+        </p>
+      )}
+    </section>
+  );
+}
+
 function GalleryFilters({ locale, currentModule }: { locale: "fr" | "en"; currentModule: string }) {
-  const labels = locale === "fr" ? MODULE_LABELS_FR : MODULE_LABELS_EN;
   const base = `/${locale}/galerie`;
 
   const pillCn = (active: boolean) =>
@@ -352,7 +403,7 @@ function GalleryFilters({ locale, currentModule }: { locale: "fr" | "en"; curren
         {locale === "fr" ? "Toutes" : "All"}
       </Link>
       {FILTER_MODULES.map((mod) => {
-        const label = isValidModule(mod) ? labels[mod as Module] : mod;
+        const label = isValidModule(mod) ? libellePublic(mod as Module, locale) : mod;
         return (
           <Link
             key={mod}
