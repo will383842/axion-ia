@@ -99,7 +99,8 @@ export interface ClientZohoMail {
 export interface ClientZohoMailEnvoyes extends ClientZohoMail {
   /**
    * Messages du dossier « Envoyés » partis à partir de `depuis` (2026-12, e-mails écrits à la
-   * main), du plus récent au plus ancien. LECTURE SEULE, mêmes portées OAuth.
+   * main), RENDUS du plus ancien au plus récent, au plus `MESSAGES_MAX_ENVOYES` ; `complet: false` si la fenêtre en
+   * contient davantage (les plus anciens sont rendus, la suite au passage suivant). LECTURE SEULE.
    */
   listerMessagesEnvoyes(depuis: Date): Promise<ResultatListe>;
 }
@@ -118,6 +119,14 @@ type Fetch = typeof fetch;
 
 const TAILLE_PAGE = 200; // maximum accepté par l'API
 const PAGES_MAX = 10;
+/**
+ * Dossier « Envoyés » : la lecture de la liste (légère : en-têtes de liste seulement) remonte plus
+ * loin que la réception, puis le résultat est RANGÉ du plus ancien au plus récent et coupé aux
+ * `MESSAGES_MAX_ENVOYES` plus anciens. Le passage avance alors son curseur jusqu'au plus récent
+ * message rendu, et le passage suivant repart de là : aucun message n'est perdu.
+ */
+const PAGES_MAX_ENVOYES = 50;
+export const MESSAGES_MAX_ENVOYES = 2000;
 const DELAI_MS = 15_000;
 
 /**
@@ -231,7 +240,16 @@ export function creerClientZohoMail(
     const acc = await idCompte();
     const folderId = await idDossier(type);
     const messages: MessageZoho[] = [];
-    for (let page = 0; page < PAGES_MAX; page++) {
+    const pagesMax = type === "sent" ? PAGES_MAX_ENVOYES : PAGES_MAX;
+    const fin = (complet: boolean): ResultatListe => {
+      if (type !== "sent") return { messages, complet };
+      // Du plus ancien au plus récent (tri stable), coupé aux plus anciens.
+      const ranges = [...messages].sort((a, b) => a.receivedAt.getTime() - b.receivedAt.getTime());
+      return ranges.length > MESSAGES_MAX_ENVOYES
+        ? { messages: ranges.slice(0, MESSAGES_MAX_ENVOYES), complet: false }
+        : { messages: ranges, complet };
+    };
+    for (let page = 0; page < pagesMax; page++) {
       const data = await appeler(`/api/accounts/${acc}/messages/view`, {
         folderId,
         start: String(page * TAILLE_PAGE + 1),
@@ -248,7 +266,7 @@ export function creerClientZohoMail(
             : chaine(l["receivedTime"]) || chaine(l["receivedtime"]);
         const recu = Number(brut);
         if (!Number.isFinite(recu) || recu <= 0) continue;
-        if (recu < depuis.getTime()) return { messages, complet: true };
+        if (recu < depuis.getTime()) return fin(true);
         const messageId = chaine(l["messageId"]);
         if (!messageId) continue;
         messages.push({
@@ -267,9 +285,9 @@ export function creerClientZohoMail(
             : {}),
         });
       }
-      if (lignes.length < TAILLE_PAGE) return { messages, complet: true };
+      if (lignes.length < TAILLE_PAGE) return fin(true);
     }
-    return { messages, complet: false };
+    return fin(false);
   }
 
   return {

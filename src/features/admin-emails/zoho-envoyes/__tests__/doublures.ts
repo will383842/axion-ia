@@ -58,16 +58,16 @@ export function creerPrisma(etat: EtatBase) {
     presentationEntreprise: vide,
     client: vide,
     emailManuel: {
-      findFirst: vi.fn(async (a: { where: { messageId: string } }) =>
-        etat.emailManuelIds.includes(a.where.messageId) ? { id: "m" } : null,
+      findFirst: vi.fn(async (a: { where: { messageId: { in: string[] } } }) =>
+        etat.emailManuelIds.some((i) => a.where.messageId.in.includes(i)) ? { id: "m" } : null,
       ),
       create: interdit("emailManuel.create"),
       update: interdit("emailManuel.update"),
       updateMany: interdit("emailManuel.updateMany"),
     },
     emailLog: {
-      findFirst: vi.fn(async (a: { where: { providerMessageId: string } }) =>
-        etat.emailLogIds.includes(a.where.providerMessageId) ? { id: "l" } : null,
+      findFirst: vi.fn(async (a: { where: { providerMessageId: { in: string[] } } }) =>
+        etat.emailLogIds.some((i) => a.where.providerMessageId.in.includes(i)) ? { id: "l" } : null,
       ),
       create: interdit("emailLog.create"),
       createMany: interdit("emailLog.createMany"),
@@ -77,6 +77,21 @@ export function creerPrisma(etat: EtatBase) {
       deleteMany: interdit("emailLog.deleteMany"),
     },
     emailZohoEnvoye: {
+      findMany: vi.fn(
+        async (a: {
+          where: { zohoMessageId: { in: string[] }; destinataireHash: { in: string[] } };
+        }) =>
+          etat.lignes
+            .filter(
+              (l) =>
+                a.where.zohoMessageId.in.includes(l["zohoMessageId"] as string) &&
+                a.where.destinataireHash.in.includes(l["destinataireHash"] as string),
+            )
+            .map((l) => ({
+              zohoMessageId: l["zohoMessageId"],
+              destinataireHash: l["destinataireHash"],
+            })),
+      ),
       createMany: vi.fn(
         async (a: { data: Array<Record<string, unknown>>; skipDuplicates?: boolean }) => {
           let count = 0;

@@ -489,6 +489,18 @@ dépôt.
 
 ---
 
+## 7 bis. Durée de conservation et suites des relectures (décisions du 03/12/2026)
+
+- **Aucune purge.** Une ligne est gardée tant que la fiche de la personne existe. À l'effacement
+  (art. 17), elle est **neutralisée** (objet vidé, extrait et `Message-ID` à `null`, `efface_le`
+  daté), jamais supprimée. L'effacement vise **toutes** les adresses de la personne, par empreintes.
+- **Seuls les envois vers des personnes déjà connues au moment du passage sont rattachés.** Un
+  e-mail écrit à quelqu'un que le site ne connaît pas encore n'est pas rattrapé plus tard.
+- **Fiche apporteur : aucun envoi Zoho** (anti-requalification, `docs/partners/ANTI-REQUALIFICATION.md`).
+- **Curseur** : il n'avance que si la liste est complète et sans erreur ; une fenêtre tronquée est
+  relue au passage suivant. Les couples (message × destinataire) déjà en base sont écartés avant la
+  lecture des en-têtes. Le `Message-ID` est comparé avec et sans chevrons.
+
 ## 8. Ordre de livraison et mise en ligne
 
 **Une seule PR de code** (le contrat app↔worker est neutre : nouvelle table, nouveau nom de job
