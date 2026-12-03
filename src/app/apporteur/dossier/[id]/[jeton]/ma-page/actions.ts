@@ -64,7 +64,7 @@ export async function demanderMaPageAction(fd: FormData): Promise<ResultatPageEq
       };
     }
     // Fiche déjà publiée retrouvée par l'empreinte : rien n'a été modifié, on ne promet pas de relecture.
-    if (r.photo === "non-appliquee") return { ok: true, dejaEnLigne: true };
+    if (!r.appliquee) return { ok: true, dejaEnLigne: true };
     return { ok: true };
   } catch {
     // Aucune donnée personnelle dans Sentry : ni l'erreur d'origine, ni jeton, ni identifiant.

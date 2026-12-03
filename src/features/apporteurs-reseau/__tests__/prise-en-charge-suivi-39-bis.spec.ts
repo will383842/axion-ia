@@ -1,6 +1,6 @@
 // Suivi #39 (bis) de la file d'attente Société (art. 3.5) : état « à la date » de réception,
 // file complète à la saisie, lien console, et départ d'une déclaration déjà `deja_connue`.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   prises: [] as Array<Record<string, unknown>>,
@@ -170,6 +170,14 @@ describe("(2) saisie sur une entreprise prise en charge : file d'attente pleine"
 });
 
 describe("(3) message de la console (`creerPresentationAction`)", () => {
+  // `protegeeJusquAt` vaut 2027-05-01 : sans date figée, ces tests casseraient le 01/05/2027.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-15T10:00:00Z"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   const formulaire = () => {
     const fd = new FormData();
     for (const [k, v] of Object.entries(saisie)) if (typeof v === "string") fd.set(k, v);
@@ -183,7 +191,9 @@ describe("(3) message de la console (`creerPresentationAction`)", () => {
     expect(r.etat).toBe("ok");
     const message = (r as { message: string }).message;
     expect(message).toContain(`(${ATTENTE_MAX_PAR_ENTREPRISE} déclarations)`);
-    expect(message).toContain("n'est pas mise en file");
+    expect(message).toContain("n'entre pas dans la file d'attente");
+    expect(message).toContain("reste enregistrée mais écartée");
+    expect(message).not.toContain("conservée");
     expect(message).not.toContain("À traiter");
   });
 
