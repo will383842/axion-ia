@@ -47,6 +47,7 @@ import {
   type VerdictKbis,
 } from "./regles-kbis";
 import {
+  CLE_KBIS_DEMANDE_AT,
   CLE_REGISTRE_INDISPONIBLE,
   CLE_REGISTRE_RAISON,
   kbisExige,
@@ -579,6 +580,7 @@ export async function appliquerDecision(
           select: { declarations: true },
         });
         const declarations = { ...((lu?.declarations as Record<string, string> | null) ?? {}) };
+        delete declarations[CLE_KBIS_DEMANDE_AT];
         delete declarations[CLE_REGISTRE_INDISPONIBLE];
         delete declarations[CLE_REGISTRE_RAISON];
         await prisma.apporteurReseau.update({ where: { id: apporteurId }, data: { declarations } });
@@ -724,7 +726,13 @@ export async function preparerDemandePieces(
   mot?: string | null,
   texte?: string,
 ): Promise<
-  | { ok: true; envoi: EnvoiApporteur; jobIdBase: string; dejaEnvoyeLe: string | null }
+  | {
+      ok: true;
+      envoi: EnvoiApporteur;
+      jobIdBase: string;
+      dejaEnvoyeLe: string | null;
+      avecKbis: boolean;
+    }
   | { ok: false; message: string }
 > {
   const d = await lireDossier(apporteurId);
@@ -789,6 +797,7 @@ export async function preparerDemandePieces(
   return {
     ok: true,
     jobIdBase,
+    avecKbis: kbisAjoute,
     dejaEnvoyeLe: dejaEnvoye ? dateHeureParis(dejaEnvoye.createdAt) : null,
     envoi: {
       destinataire: d.email,
@@ -829,6 +838,22 @@ export async function apercuDemandePieces(
   };
 }
 
+/** Pose la date de demande de Kbis dans la fiche (sans migration : clé `_` de `declarations`). */
+async function marquerKbisDemande(apporteurId: string): Promise<void> {
+  try {
+    const lu = await prisma.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { declarations: true },
+    });
+    const declarations = { ...((lu?.declarations as Record<string, string> | null) ?? {}) };
+    declarations[CLE_KBIS_DEMANDE_AT] = new Date().toISOString();
+    await prisma.apporteurReseau.update({ where: { id: apporteurId }, data: { declarations } });
+  } catch (err) {
+    // L'e-mail est parti : une date non posée n'est pas bloquante (au pire une relance auto).
+    signalerErreurReseau("demande de pièces : date de demande de Kbis non posée", err);
+  }
+}
+
 /**
  * Envoie la demande, après aperçu. Même liste déjà partie : « Déjà envoyé le … », rien ne
  * repart sauf renvoi confirmé (clé suffixée). Un envoi en échec n'est pas « parti » : la même
@@ -850,6 +875,9 @@ export async function envoyerDemandePieces(
   }
   const jobId = prep.dejaEnvoyeLe ? `${prep.jobIdBase}-renvoi-${Date.now()}` : prep.jobIdBase;
   const r = await envoyer({ ...prep.envoi, jobId });
+  // Cet e-mail porte la ligne Kbis : il vaut demande, la routine automatique ne redemande rien.
+  if (prep.avecKbis && (r === "envoye" || r === "en-validation" || r === "retenu"))
+    await marquerKbisDemande(apporteurId);
   if (r === "envoye") return { ok: true, message: "Demande de pièces envoyée." };
   if (r === "en-validation" || r === "retenu")
     return { ok: true, message: `Demande préparée (e-mail : ${r}).` };

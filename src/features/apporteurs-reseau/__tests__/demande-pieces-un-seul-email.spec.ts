@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   retrait: vi.fn(),
   logFind: vi.fn(),
   registre: vi.fn(),
+  decl: vi.fn(),
+  majDecl: vi.fn(),
 }));
 
 vi.mock("../annuaire", () => ({
@@ -43,7 +45,13 @@ vi.mock("@/lib/r2-storage", () => ({
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { emailLog: { findFirst: (...a: unknown[]) => h.logFind(...a) } },
+  prisma: {
+    emailLog: { findFirst: (...a: unknown[]) => h.logFind(...a) },
+    apporteurReseau: {
+      findUnique: async () => ({ declarations: h.decl() }),
+      update: (...a: unknown[]) => h.majDecl(...a),
+    },
+  },
 }));
 
 import { envoyerDemandePieces, preparerDemandePieces } from "../verification";
@@ -78,6 +86,7 @@ beforeEach(() => {
   h.logFind.mockResolvedValue(null);
   h.lireDossier.mockResolvedValue(dossier());
   h.registre.mockResolvedValue({ ok: false, raison: "indisponible" });
+  h.decl.mockReturnValue({ _registre_indisponible: "2026-11-01T10:00:00.000Z" });
 });
 
 describe("une seule demande", () => {
@@ -264,5 +273,27 @@ describe("gabarit de repli : les pièces, et rien de personnel hors le prénom",
     expect(html).toContain("Claire");
     for (const interdit of ["Martin", "claire@exemple.fr", SIREN])
       expect(html).not.toContain(interdit);
+  });
+});
+
+describe("cet e-mail vaut demande de Kbis (garde de la routine automatique)", () => {
+  it("ligne Kbis incluse et partie : la date de demande est posée dans la fiche", async () => {
+    await envoyerDemandePieces(ID, false);
+    expect(h.majDecl).toHaveBeenCalledTimes(1);
+    const d = h.majDecl.mock.calls[0]![0].data.declarations;
+    expect(d._kbis_demande_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(d._registre_indisponible).toBeDefined();
+  });
+
+  it("pièces seules (pas de ligne Kbis) : aucune date de demande", async () => {
+    h.lireDossier.mockResolvedValue(dossier({ declarations: {} }));
+    await envoyerDemandePieces(ID, false);
+    expect(h.majDecl).not.toHaveBeenCalled();
+  });
+
+  it("envoi en échec : rien n'est posé", async () => {
+    h.envoyer.mockResolvedValue("echec");
+    await envoyerDemandePieces(ID, false);
+    expect(h.majDecl).not.toHaveBeenCalled();
   });
 });

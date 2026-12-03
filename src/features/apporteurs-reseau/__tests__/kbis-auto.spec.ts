@@ -222,6 +222,22 @@ describe("passerKbisAuto", () => {
     expect(l.payload.piecesARetransmettre).toHaveLength(1);
   });
 
+  it("e-mail groupé pièces + Kbis déjà parti (_kbis_demande_at) → aucun envoi automatique, aucune lecture du registre", async () => {
+    bd.apporteurs = [
+      dossier("app-1", {
+        declarations: {
+          _registre_indisponible: "2026-12-02T09:00:00.000Z",
+          _registre_raison: "indisponible",
+          _kbis_demande_at: "2026-12-03T08:00:00.000Z",
+        },
+      }),
+    ];
+    const b = await passer(T0);
+    expect(b.demandes).toBe(0);
+    expect(bd.logs).toHaveLength(0);
+    expect(bd.registreAppels).toBe(0);
+  });
+
   it("relance à J+7 une seule fois, jamais à J+14", async () => {
     await passer(T0);
     await passer(new Date(T0.getTime() + 6 * J));
