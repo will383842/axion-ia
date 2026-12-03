@@ -22,9 +22,11 @@ describe("pièces comptables intactes", () => {
       new RegExp(`${m}\\.(create|update|updateMany|delete|deleteMany|upsert)\\b`),
     );
   });
-  it("la purge à durée couvre toutes les pièces du dossier (décision du 03/12/2026, PR A2)", () => {
-    expect(src).not.toMatch(/type: \{ in: \["identite", "rib"\] \}/);
-    expect(src).toMatch(/pieceApporteur\.findMany\(\{\s*(\/\/[^\n]*\s*)*where: \{ apporteurId \}/);
-    expect(src).toContain('"pieces_kbis"');
+  it("la purge à durée ne vise que identité et RIB : jamais immatriculation, rc_pro, vigilance, autre", () => {
+    expect(src).toMatch(/where: \{ apporteurId, type: \{ in: \["identite", "rib"\] \} \}/);
+    for (const t of ["immatriculation", "rc_pro", "vigilance", "autre"]) {
+      expect(src).not.toContain(`"${t}"`);
+    }
+    expect(src).not.toContain("pieces_kbis");
   });
 });
