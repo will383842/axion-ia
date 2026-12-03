@@ -206,7 +206,7 @@ export const FICHE_COURBEVOIE: FicheLocale = {
       nom: "Systematic Paris-Region",
       categorie: "pole",
       url: "https://www.systematic-paris-region.org/",
-      role: "pôle de compétitivité francilien tourné vers les Deep Tech, dont l'intelligence artificielle",
+      role: "pôle de compétitivité francilien tourné vers les Deep Tech, dont l’intelligence artificielle",
       consulteLe: "2026-12-03",
     },
     {
@@ -220,7 +220,7 @@ export const FICHE_COURBEVOIE: FicheLocale = {
       nom: "CCI Paris Île-de-France",
       categorie: "cci",
       url: "https://www.cci-paris-idf.fr/",
-      role: "chambre de commerce et d'industrie qui conseille et forme les entreprises franciliennes",
+      role: "chambre de commerce et d’industrie qui conseille et forme les entreprises franciliennes",
       consulteLe: "2026-12-03",
     },
   ],
@@ -250,16 +250,18 @@ export const FICHE_COURBEVOIE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Courbevoie a d’abord vécu du passage : un bac vers la capitale, puis un pont de bois, reconstruit en pierre sous le nom de pont de Neuilly. Le quartier d’affaires de La Défense prolonge cette vocation. Son aménagement commence après la Seconde Guerre mondiale avec le CNIT en 1958 ; la Grande Arche de Johan Otto von Spreckelsen, retenue en 1983 parmi 424 projets, est achevée en 1989.",
+          "À Courbevoie, la Seine se franchissait par un pont de bois, reconstruit en pierre sous le nom de pont de Neuilly. Le quartier d’affaires de La Défense est partagé entre Courbevoie, Puteaux et Nanterre. Le CNIT y ouvre la voie en 1958 ; la Grande Arche de Johan Otto von Spreckelsen, élevée côté Puteaux et retenue en 1983 parmi 424 projets, est inaugurée en 1989.",
         sources: [
           "https://www.ville-courbevoie.fr/2851/culture-loisirs/histoire-et-patrimoine.htm",
+          "https://www.parisladefense.com/en/district/towers-buildings/grande-arche",
         ],
       },
       {
         texte:
-          "Le quartier doit son nom au monument de la Défense de Paris (1870-1871), inauguré le 12 août 1883. Déplacé pendant les travaux de La Défense, il a été remis en place ensuite : même la statue a dû patienter pendant le chantier.",
+          "Le quartier doit son nom au monument de la Défense de Paris (1870-1871), œuvre de Louis-Ernest Barrias inaugurée en 1883 sur le rond-point de Courbevoie. Déplacée à plusieurs reprises pendant les travaux de La Défense, la statue a été réinstallée sur la dalle en 2017 : même elle a dû patienter pendant le chantier.",
         sources: [
           "https://www.ville-courbevoie.fr/2851/culture-loisirs/histoire-et-patrimoine.htm",
+          "https://parisladefense.com/en/discover/artwork/la-defense-de-paris",
         ],
       },
     ],
