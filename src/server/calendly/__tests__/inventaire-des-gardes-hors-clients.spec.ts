@@ -83,6 +83,7 @@ const SELECTION_APPORTEUR_PAR_NOM = [
 const SELECTION_APPORTEUR = [
   "src/features/admin-calendly/actions.ts",
   "src/features/admin-rendezvous/issue-apporteur-actions.ts",
+  "src/features/apporteurs-reseau/rattrapage-rendez-vous.ts",
   "src/server/calendly/enrich.ts",
   "src/server/calendly/fiche-rendez-vous-apporteur.ts",
   "src/server/calendly/rattachement-apporteur.ts",
@@ -110,6 +111,7 @@ describe("⛔ inventaire des gardes hors clients", () => {
 
   it("SEULS_APPELS_APPORTEUR ne sert qu'aux passages apporteur des rappels", () => {
     expect(porteurs(/\bSEULS_APPELS_APPORTEUR(_PAR_NOM)?\b/)).toEqual([
+      "src/features/apporteurs-reseau/rattrapage-rendez-vous.ts",
       "src/server/calendly/rappels-appel.ts",
     ]);
   });
