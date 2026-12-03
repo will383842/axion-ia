@@ -52,7 +52,17 @@ vi.mock("@/content/blog", () => ({
   resolveTier: vi.fn(() => "tier-2-noindex-follow"),
 }));
 
-import { loadBlogArticleForView, loadBlogIndexForView } from "../loader";
+// Sans base : chaque lecture Prisma du loader est simulée vide.
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    contentCitation: { findMany: vi.fn(async () => []) },
+    article: { findUnique: vi.fn(async () => null) },
+    articleTranslation: { findFirst: vi.fn(async () => null), findMany: vi.fn(async () => []) },
+  },
+}));
+
+import { loadBlogArticleForView, loadBlogIndexForView, loadPeopleAlsoAsk } from "../loader";
+import { prisma } from "@/lib/prisma";
 import { findArticleBySlug, listPublishedArticles } from "@/lib/knowledge/readers";
 
 const mockFindArticleBySlug = vi.mocked(findArticleBySlug);
@@ -349,5 +359,17 @@ describe("loadBlogIndexForView", () => {
     expect(list[0]?.slug).toBe("newer-db");
     expect(list[1]?.slug).toBe("fixture-fs-post");
     expect(list[2]?.slug).toBe("older-db");
+  });
+});
+
+describe("loadPeopleAlsoAsk", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("article courant introuvable → [] sans lire les candidats", async () => {
+    expect(await loadPeopleAlsoAsk("inconnu", "fr")).toEqual([]);
+    expect(prisma.articleTranslation.findFirst).toHaveBeenCalledTimes(1);
+    expect(prisma.articleTranslation.findMany).not.toHaveBeenCalled();
   });
 });
