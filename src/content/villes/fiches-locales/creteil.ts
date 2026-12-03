@@ -179,7 +179,7 @@ export const FICHE_CRETEIL: FicheLocale = {
       { code: "IZ", libelle: "Hébergement et restauration", etablissements: 208, salaries: 3072 },
       {
         code: "OQ",
-        libelle: "l’administration, l’enseignement, la santé et l’action sociale (secteur privé)",
+        libelle: "Administration, enseignement, santé et action sociale (secteur privé)",
         etablissements: 208,
         salaries: 4713,
       },

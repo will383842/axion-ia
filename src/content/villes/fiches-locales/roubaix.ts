@@ -146,7 +146,7 @@ export const FICHE_ROUBAIX: FicheLocale = {
       },
       {
         code: "OQ",
-        libelle: "l’administration, l’enseignement, la santé et l’action sociale (secteur privé)",
+        libelle: "Administration, enseignement, santé et action sociale (secteur privé)",
         etablissements: 259,
         salaries: 5095,
       },

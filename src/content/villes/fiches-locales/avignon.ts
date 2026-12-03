@@ -64,7 +64,7 @@ export const FICHE_AVIGNON: FicheLocale = {
       { code: "RU", libelle: "Autres activités de services", etablissements: 446, salaries: 2005 },
       {
         code: "OQ",
-        libelle: "l’administration, l’enseignement, la santé et l’action sociale (secteur privé)",
+        libelle: "Administration, enseignement, santé et action sociale (secteur privé)",
         etablissements: 407,
         salaries: 7645,
       },

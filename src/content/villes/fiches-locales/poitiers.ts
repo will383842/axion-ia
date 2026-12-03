@@ -97,7 +97,7 @@ export const FICHE_POITIERS: FicheLocale = {
       },
       {
         code: "OQ",
-        libelle: "l’administration, l’enseignement, la santé et l’action sociale (secteur privé)",
+        libelle: "Administration, enseignement, santé et action sociale (secteur privé)",
         etablissements: 291,
         salaries: 6052,
       },

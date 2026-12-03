@@ -64,7 +64,7 @@ export const FICHE_DUNKERQUE: FicheLocale = {
       { code: "IZ", libelle: "Hébergement et restauration", etablissements: 296, salaries: 2044 },
       {
         code: "OQ",
-        libelle: "l’administration, l’enseignement, la santé et l’action sociale (secteur privé)",
+        libelle: "Administration, enseignement, santé et action sociale (secteur privé)",
         etablissements: 261,
         salaries: 4747,
       },

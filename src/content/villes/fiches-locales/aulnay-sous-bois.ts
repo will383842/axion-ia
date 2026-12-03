@@ -229,7 +229,7 @@ export const FICHE_AULNAY_SOUS_BOIS: FicheLocale = {
     },
     {
       q: "Val Francilia concerne-t-il les entreprises d’Aulnay-sous-Bois ?",
-      a: "L’opération porte sur l’ancien site PSA et ses zones d’activités. Val Francilia est une opération d’aménagement de l’ancien site PSA et de ses zones d’activités, confiée à la SPL Séquano Grand Paris. Elle ne change rien à la Journée IA, qui part de vos propres tâches : commandes, plannings, relances de fournisseurs. Nous n’avons aucun lien avec cette opération.",
+      a: "Val Francilia est une opération d’aménagement de l’ancien site PSA et de ses zones d’activités, confiée à la SPL Séquano Grand Paris. Elle ne change rien à la Journée IA, qui part de vos propres tâches : commandes, plannings, relances de fournisseurs. Nous n’avons aucun lien avec cette opération. La séance se tient dans vos locaux, avec une observation de votre travail puis un temps de formation pour votre équipe.",
     },
     {
       q: "Une entreprise de Sevran ou de Villepinte peut-elle réserver ?",
