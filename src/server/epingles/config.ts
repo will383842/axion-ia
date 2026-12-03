@@ -23,6 +23,14 @@ export function epinglesSurPagesActives(env: Env = process.env): boolean {
   return env.EPINGLES_SUR_PAGES_ENABLED === "true";
 }
 
+/**
+ * Lot S-7 : interrupteur du RETRAIT réel des orphelins. ÉTEINT par défaut ; l'ESSAI reste toujours
+ * possible. `true` uniquement si `EPINGLES_ORPHELINS_RETRAIT_ENABLED === "true"` (runtime, app).
+ */
+export function retraitOrphelinsActif(env: Env = process.env): boolean {
+  return env.EPINGLES_ORPHELINS_RETRAIT_ENABLED === "true";
+}
+
 function secretValide(v: string | undefined): string | null {
   const s = v?.trim();
   return s && s.length >= LONGUEUR_MIN_SECRET_EPINGLES ? s : null;
