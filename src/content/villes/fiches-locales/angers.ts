@@ -150,4 +150,33 @@ export const FICHE_ANGERS: FicheLocale = {
       a: "L’Université d’Angers, l’ESA, école supérieure des agricultures, et Végépolys Valley, pôle du végétal. Leurs sites officiels les décrivent, et c’est tout ce que nous en savons : pas de partenariat entre eux et nous. Les adresses web, avec la date à laquelle nous les avons relues, sont réunies en bas de cette page.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "La tenture de l’Apocalypse, commandée pour Louis Ier d’Anjou et conservée au château d’Angers, a été inscrite au registre Mémoire du monde de l’UNESCO le 18 mai 2023 : un chef-d’œuvre médiéval que la ville montre comme un bien de famille, et qui rythme les visites de clients venus de loin.",
+        sources: [
+          "https://www.culture.gouv.fr/Regions/DRAC-Pays-de-la-Loire/Vos-actualites/Inscription-au-registre-Memoire-du-monde-de-l-UNESCO-de-la-tenture-de-l-Apocalypse-a-Angers",
+          "https://presse.angers.fr/private/uploads/piecesjointes/cp-memoire-du-monde-de-lunesco-0507.pdf",
+        ],
+      },
+      {
+        texte:
+          "La maison Cointreau est née à Angers, en 1849, d’une affaire de confiseurs et de liqueurs ; sa distillerie, inaugurée en 1972 à Saint-Barthélemy-d’Anjou, commune voisine, reste l’unique lieu de fabrication de Cointreau. Une marque qui s’est bâtie sur la durée, à côté de chez soi, parle à tous les chefs d’entreprise de l’agglomération.",
+        sources: [
+          "https://www.destination-angers.com/en/tourism/insider-tips/wine-food-breaks-angers/cointreau-in-angers-visit-an-iconic-distillery-part-of-angers-heritage/",
+          "https://www.cointreau.com/us/en/la-maison/history",
+        ],
+      },
+      {
+        texte:
+          "L’ardoise a longtemps fait travailler l’agglomération : à Trélazé, commune voisine, le dernier site d’extraction, celui des Fresnaies, a fermé en 2014, et Angers Loire Métropole a ouvert le Parc des Ardoisières sur les anciennes carrières. Aujourd’hui, le végétal prend le relais côté image : Végépolys Valley, pôle de compétitivité du végétal, a son siège à Angers.",
+        sources: [
+          "https://presse.angers.fr/private/uploads/piecesjointes/2011-05-05-dp-parc-des-ardoisieres.pdf",
+          "https://www.vegepolys-valley.eu/le-pole/qui-sommes-nous/",
+        ],
+      },
+    ],
+  },
 };
