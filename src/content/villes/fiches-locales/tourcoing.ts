@@ -201,7 +201,7 @@ export const FICHE_TOURCOING: FicheLocale = {
       nom: "EuraTechnologies",
       categorie: "technopole",
       url: "https://www.euratechnologies.com/",
-      role: "site d’excellence et d’innovation qui réunit entreprises tech, startups, laboratoires, écoles, fablabs et investisseurs",
+      role: "pôle lillois consacré au numérique, qui accueille startups et entreprises de la tech",
       consulteLe: "2026-12-03",
     },
     {
@@ -223,13 +223,12 @@ export const FICHE_TOURCOING: FicheLocale = {
     tissu:
       "À Tourcoing, l’Urssaf comptait fin 2025 1 738 employeurs privés et 18 073 salariés. Le commerce passe en premier par les établissements (372), devant les services scientifiques et administratifs (285) ; ces derniers pèsent pourtant davantage en emploi (3 246 salariés contre 3 150). La part privée de l’administration, de l’enseignement et de la santé emploie 4 204 salariés dans 219 établissements. Sur le terrain productif, 65 établissements industriels regroupent 1 490 salariés, et 62 établissements de transport 1 086.",
     ecosysteme:
-      "Le territoire a été façonné par le textile : selon la Commission européenne, le CETI, centre de recherche appliquée sur les textiles innovants, est installé à Tourcoing, et la Métropole y présente EuraMaterials comme site d’excellence des matériaux et du textile. Les repères ci-dessous sont métropolitains : EuraTechnologies, à Lille, l’Université de Lille et la CCI Hauts-de-France. Aucun partenariat ne nous lie à eux ; ils décrivent l’environnement, rien de plus.",
-    zone: "Tourcoing fait partie des 95 communes de la Métropole Européenne de Lille (1 195 234 habitants), avec Mouvaux, Bondues, Halluin, Lannoy et Leers. Pas de local ici : la journée se tient chez vous, un audit de 2 à 4 h puis une formation de 4 h limitée à 15 personnes, préparée par un entretien gratuit de 45 minutes où l’on arrête date, adresse et tâches à traiter.",
+    zone: "Tourcoing fait partie des 95 communes de la Métropole Européenne de Lille (1 195 234 habitants), avec Mouvaux, Bondues, Halluin, Lannoy et Leers. Faute de local à Tourcoing, tout se passe dans votre entreprise : l’audit prend de 2 à 4 h, puis la formation, qui dure 4 h, réunit 15 personnes au maximum ; un entretien gratuit de 45 minutes la prépare en arrêtant date, adresse et tâches à traiter.",
   },
   faqLocale: [
     {
       q: "Les services aux entreprises dépassent-ils le commerce à Tourcoing ?",
-      a: "Au regard des salariés, d’un cheveu : 3 246 contre 3 150 pour le commerce, qui garde toutefois l’avantage en adresses (372 contre 285, 31 décembre 2025). Ni l’un ni l’autre ne dicte le contenu de la Journée IA. Que vous teniez un magasin de la rue Nationale, un atelier textile ou un service d’études, seules vos tâches répétées servent de matière.",
+      a: "Au regard des salariés, d’un cheveu : 3 246 contre 3 150 pour le commerce, qui garde toutefois l’avantage en adresses (372 contre 285, 31 décembre 2025). Ni l’un ni l’autre ne dicte le contenu de la Journée IA. Que vous teniez un magasin du centre de Tourcoing, un atelier textile ou un service d’études, seules vos tâches répétées servent de matière.",
     },
     {
       q: "Une entreprise de Roubaix ou de Mouvaux peut-elle réserver ?",
@@ -255,7 +254,7 @@ export const FICHE_TOURCOING: FicheLocale = {
       },
       {
         texte:
-          "Au cœur de la ville, le jardin botanique est décrit par la brochure municipale comme une « île de nature », avec son jardin à la française, ses serres pédagogiques et sa bourloire.",
+          "Au cœur de la ville, le jardin botanique est décrit par le plan de l’office de tourisme comme une « île de nature », avec son jardin à la française, ses serres pédagogiques et sa bourloire.",
         sources: ["https://www.tourcoing-tourisme.com/brochure/plan%20tourcoing%202024%20web.pdf"],
       },
     ],
