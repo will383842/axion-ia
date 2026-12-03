@@ -16,7 +16,11 @@ export interface EntreeVilleArticle {
   readonly mentionedCities: readonly string[];
 }
 
-export function villeDeLArticle({ slug, title, mentionedCities }: EntreeVilleArticle): string | null {
+export function villeDeLArticle({
+  slug,
+  title,
+  mentionedCities,
+}: EntreeVilleArticle): string | null {
   const dansTitre = lireVilles(title).villes;
   if (dansTitre.size === 1) return [...dansTitre][0] ?? null;
   if (dansTitre.size > 1) return null;

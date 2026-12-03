@@ -14,7 +14,11 @@ describe("villeDeLArticle — la ville dont parle réellement l'article", () => 
 
   it("lit la ville dans le titre même si mentionedCities est vide", () => {
     expect(
-      villeDeLArticle({ slug: "x", title: "Automatiser sa compta à Bordeaux", mentionedCities: [] }),
+      villeDeLArticle({
+        slug: "x",
+        title: "Automatiser sa compta à Bordeaux",
+        mentionedCities: [],
+      }),
     ).toBe("bordeaux");
   });
 
