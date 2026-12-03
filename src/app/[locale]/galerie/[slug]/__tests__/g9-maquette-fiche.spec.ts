@@ -21,7 +21,11 @@ describe("fiche galerie — maquette validée", () => {
   });
 
   it("texte ≥ 16 px : aucune classe de taille sous `text-base`", () => {
-    expect(SRC).not.toMatch(/\btext-(?:xs|sm)\b/);
+    // Seule exception, demandée par le fondateur le 03/12 : la mention
+    // « Mise en situation » en tête de légende, en tout petit.
+    const MENTION = "text-fg-soft font-sans text-xs not-italic";
+    expect(SRC.split(MENTION)).toHaveLength(2);
+    expect(SRC.replace(MENTION, "")).not.toMatch(/\btext-(?:xs|sm)\b/);
     expect(SRC).not.toMatch(/text-\[\d+px\]/);
   });
 
