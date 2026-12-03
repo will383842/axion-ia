@@ -160,7 +160,10 @@ describe("garde-fous du texte", () => {
     for (const s of [corps, r.subject, defaut]) {
       expect(s).not.toMatch(/\d[\d\s]*\s?€|€|euros?\b/i);
       expect(s).not.toMatch(/OÜ|Estonie|Estonia/i);
-      expect(s).not.toMatch(/gratuit(?!ement)/i);
+      expect(s).not.toMatch(/gratuit/i);
+      expect(s).not.toMatch(/\bOU\b/);
+      expect((s.match(/moins de 3 mois/g) ?? []).length).toBeLessThanOrEqual(1);
+      expect(s).not.toMatch(/Grenoble|g[ée]n[ée]r[ée] par (l')?IA/i);
     }
     expect(r).not.toHaveProperty("attachments");
   });

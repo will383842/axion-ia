@@ -112,9 +112,9 @@ export const TEXTES = {
   piecesDemandeesLigne: "Déposez-les ici : vous n'avez rien à signer de nouveau.",
   // Registre public muet : le Kbis remplace ce que nous n'avons pas pu lire nous-mêmes.
   kbisTitre: "Ajoutez votre justificatif d'immatriculation",
-  kbisLigne: "Avec ce justificatif de moins de 3 mois, nous pouvons finaliser votre dossier.",
+  kbisLigne: "Avec ce justificatif, nous pouvons finaliser votre dossier.",
   kbisAide:
-    "Justificatif d'immatriculation de moins de 3 mois : extrait Kbis (si vous êtes inscrit au registre du commerce), OU extrait d'inscription au RNE (gratuit, depuis votre espace sur le guichet unique de l'INPI), OU avis de situation SIRENE (gratuit, sur le site de l'INSEE). PDF, photo ou scan lisible.",
+    "Justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes. PDF, photo ou scan lisible.",
   signePastille: "Contrat signé",
   signeTitre: "Votre contrat est signé",
   signeLigne: "Vous pouvez nous déclarer une entreprise ci-dessous.",

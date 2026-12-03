@@ -92,7 +92,7 @@ export const AIDE_PIECE: Readonly<Record<TypePiece, string>> = {
   rc_pro: "Facultatif : seulement si vous en avez une.",
   vigilance: "Gratuite, à télécharger dans votre espace URSSAF. Moins de 6 mois.",
   immatriculation:
-    "Extrait Kbis, extrait RNE (gratuit, guichet unique de l'INPI) ou avis de situation SIRENE (gratuit, site de l'INSEE).",
+    "Extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes.",
   autre: "Déposée par l'équipe, jamais demandée à l'apporteur.",
 };
 

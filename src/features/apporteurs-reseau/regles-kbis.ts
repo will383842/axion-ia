@@ -22,7 +22,7 @@ export type MotifKbis = "non_recu" | "a_juger" | "a_retransmettre" | "case_a_coc
 
 /** Libellé de la case, tel qu'affiché : la trace reprend exactement ce que Williams a coché. */
 export const LIBELLE_CASE_KBIS =
-  "J'ai vérifié sur le Kbis : SIREN, dénomination, entreprise en activité, extrait de moins de 3 mois, et la personne qui signe y figure";
+  "J'ai vérifié sur le justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) : même SIREN que le dossier, dénomination, entreprise en activité, document de moins de 3 mois, et la personne qui signe y figure";
 
 export const BLOCAGE_SIREN_ABSENT =
   "SIREN à vérifier : absent ou invalide. Cliquez d'abord « À compléter » (avec une note qui demande le bon numéro) : l'apporteur le corrige à l'étape 2 de son dossier, puis signe à nouveau.";
@@ -53,14 +53,14 @@ export function libelleMotifKbis(motif: MotifKbis, demandeLe?: Date | null): str
   switch (motif) {
     case "non_recu":
       return demandeLe === undefined
-        ? "Kbis non reçu : le registre public ne confirme pas ce SIREN, l'apporteur doit déposer son extrait Kbis."
+        ? "Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) non reçu : le registre public ne confirme pas ce SIREN, l'apporteur doit déposer ce justificatif."
         : demandeLe === null
-          ? "Kbis non reçu : la demande n'est pas encore partie."
-          : `Kbis non reçu : la demande est partie le ${frDate(demandeLe)}.`;
+          ? "Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) non reçu : la demande n'est pas encore partie."
+          : `Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) non reçu : la demande est partie le ${frDate(demandeLe)}.`;
     case "a_juger":
-      return "Kbis reçu : jugez-le dans « Pièces » avant de contresigner.";
+      return "Justificatif d'immatriculation reçu : jugez-le dans « Pièces » avant de contresigner.";
     case "a_retransmettre":
-      return "Kbis à retransmettre : l'apporteur doit déposer un nouvel extrait.";
+      return "Justificatif d'immatriculation à retransmettre : l'apporteur doit en déposer un nouveau.";
     case "case_a_cocher":
       return `Cochez « ${LIBELLE_CASE_KBIS} » avant de contresigner.`;
   }

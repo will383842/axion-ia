@@ -77,7 +77,9 @@ describe("registre muet : seul un Kbis conforme + case cochée autorise", () => 
   it("indisponible, aucun Kbis : refus qui demande le Kbis", () => {
     const v = verdictRegistreKbis({ ...base, registre: muet("indisponible"), kbis: "aucune" });
     expect(v).toMatchObject({ motifKbis: "non_recu", registreMuet: true, surKbis: false });
-    expect(v.blocage).toContain("Kbis non reçu");
+    expect(v.blocage).toContain(
+      "Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE) non reçu",
+    );
   });
 
   it("registre muet SANS marqueur + Kbis conforme + case cochée : refus simple", () => {
@@ -146,7 +148,9 @@ describe("registre muet : seul un Kbis conforme + case cochée autorise", () => 
   it("Kbis conforme, case non cochée : refus qui demande la case", () => {
     const v = verdictRegistreKbis({ ...base, registre: muet("indisponible"), kbis: "conforme" });
     expect(v.motifKbis).toBe("case_a_cocher");
-    expect(v.blocage).toContain("J'ai vérifié sur le Kbis");
+    expect(v.blocage).toContain(
+      "J'ai vérifié sur le justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE)",
+    );
   });
 
   it.each(["indisponible"] as const)(
@@ -223,5 +227,17 @@ describe("etatPieceKbis", () => {
     expect(etatPieceKbis([{ type: "immatriculation", statut: "a_retransmettre" }])).toBe(
       "a_retransmettre",
     );
+  });
+});
+
+describe("libellés : justificatif d'immatriculation, mêmes exigences", () => {
+  it("la case nomme les trois pièces et garde les exigences", async () => {
+    const { LIBELLE_CASE_KBIS } = await import("../regles-kbis");
+    expect(LIBELLE_CASE_KBIS).toContain(
+      "justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE)",
+    );
+    expect(LIBELLE_CASE_KBIS).toMatch(/en activité/);
+    expect(LIBELLE_CASE_KBIS).toMatch(/moins de 3 mois/);
+    expect(LIBELLE_CASE_KBIS).toMatch(/SIREN/);
   });
 });

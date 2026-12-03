@@ -356,7 +356,7 @@ export const COPY_DEMARRAGE = {
       "Votre attestation URSSAF de vigilance arrive à échéance : elle se renouvelle tous les six mois. Merci de nous transmettre la nouvelle :",
     documents: [
       "votre attestation URSSAF de vigilance, de moins de 6 mois (gratuite, dans votre espace URSSAF) ;",
-      "un justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait RNE ou avis de situation SIRENE (tous gratuits).",
+      "un justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes.",
     ],
     documentsRenouvellement: [
       "votre attestation URSSAF de vigilance, de moins de 6 mois (gratuite, dans votre espace URSSAF).",
@@ -562,18 +562,17 @@ export const COPY_DEMARRAGE = {
     subjectRelance: "Petit rappel : votre justificatif",
     title: "Un justificatif d'immatriculation et on repart",
     titleRelance: "Petit rappel : votre justificatif d'immatriculation",
-    preview:
-      "Un justificatif d'immatriculation de moins de 3 mois suffit pour finaliser votre dossier.",
+    preview: "Un justificatif d'immatriculation suffit pour finaliser votre dossier.",
     previewRelance:
       "Votre justificatif d'immatriculation est la seule pièce qui nous manque pour avancer.",
     paragraphes: [
       "Merci pour votre dossier ! Pour le finaliser, il nous manque simplement un justificatif d'immatriculation de moins de 3 mois. Rien d'inquiétant : c'est une simple formalité.",
-      "Il peut s'agir de : un extrait Kbis (si vous êtes inscrit au registre du commerce), OU un extrait d'inscription au RNE (téléchargeable gratuitement depuis votre espace sur le guichet unique de l'INPI), OU un avis de situation SIRENE (téléchargeable gratuitement sur le site de l'INSEE). Un PDF ou une photo bien lisible convient.",
+      "Vous pouvez nous envoyer un extrait Kbis, un extrait du Registre national des entreprises (RNE) ou un avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Un PDF ou une photo bien lisible convient.",
       "{lien}",
       "Il arrive directement dans votre dossier, et nous reprenons dès réception. Merci !",
     ],
     paragraphesRelance: [
-      "Petit rappel amical : votre dossier d'apporteur attend encore un justificatif d'immatriculation de moins de 3 mois (extrait Kbis, extrait RNE ou avis de situation SIRENE, au choix, téléchargeables gratuitement). C'est la seule pièce qui nous manque pour avancer de notre côté.",
+      "Petit rappel amical : votre dossier d'apporteur attend encore un justificatif d'immatriculation de moins de 3 mois (extrait Kbis, extrait du Registre national des entreprises ou avis de situation SIRENE). C'est la seule pièce qui nous manque pour avancer de notre côté.",
       "{lien}",
       "Si vous avez une question, répondez simplement à ce message.",
     ],
