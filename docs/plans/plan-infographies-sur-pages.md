@@ -461,6 +461,43 @@ La V1 ne reçoit que `type: "epingle"`. Le contrat est prêt pour la suite sans 
   générique `VisuelSurPage` ; un renommage éventuel se fera en V4 si la table sert à plus de
   trois types.
 
+### 2.9 Écarts constatés à l'écriture de S-2 (03/12/2026)
+
+Quatre points où le code livré s'écarte de la lettre du plan. Aucun n'élargit le contrat.
+
+1. **Variante `md` au lieu de `-lg`.** `importImage()` ne fabrique `lg` (1200 px) que si la source
+   est au moins aussi large : pour une épingle de **1000 px**, le fichier principal est `md`
+   (960 px). La réponse `201` et la route `image-bank` ne fixent donc pas `-lg` : l'URL rendue
+   dérive de `filePath` (`/image-bank/<uuid>/<nomFichier>-md.webp?v=…` pour 1000 px).
+   Les consommateurs (S-3, S-4) lisent la variante dans l'URL, jamais « lg » en dur.
+2. **XMP : paramètre facultatif de l'import, pas un second passage.** § 4.7 prévoyait l'appel
+   « après `importImage()` ». Réécrire le XMP après coup obligerait à réencoder (Sharp retire les
+   métadonnées) : `ImportInput` reçoit donc un champ **facultatif** `xmp`, appliqué par
+   `.withXmp()` sur chaque variante (WebP, miniature, AVIF, OG). Sans `xmp`, le comportement est
+   strictement identique (aucune métadonnée), verrouillé par `xmp.spec.ts`.
+3. **Changement de source = réimport.** § 2.2 ne tranchait pas le cas « même `sha256`, source ou
+   personne différentes ». La licence est écrite dans le fichier (XMP) : changer la source change
+   donc le fichier. La réception **réimporte** (nouveau dossier, ancien asset désactivé après),
+   elle ne met jamais à jour la licence en base seule. La mise à jour sans téléchargement ne
+   concerne que les textes et le chemin (et le retour d'une image retirée).
+4. **Personne `williams` selon le contrat S-1.** § 2.4 recommande `a-propos`, `equipe/williams`
+   et la page visée. Le contrat S-1 (`ROUTES_AVEC_INFOGRAPHIES`) contient déjà ces deux pages et
+   refuse tout chemin hors liste : la règle est donc portée par ce contrat, sans second contrôle
+   dans la réception. Aucune autre personne n'est possible (`PERSONNES` = `aucune | williams`).
+
+**Porte « import synchrone » : mesurée, NON passée (décision du propriétaire du projet requise).**
+`scripts/epingles/mesurer-import.mts`, 10 `importImage` d'un PNG 1000×1500 **bruité** (pire cas de
+l'AVIF) sur un bac à sable de 4 vCPU où Sharp travaille sur un seul cœur : **p50 ≈ 44 s, p95 ≈
+45 s**, contre 6 s au p95 exigés par § 2.2 et 10 s de délai côté Studio. Réserves honnêtes : un
+bruit aléatoire est incompressible, une vraie infographie (aplats, texte) est bien plus rapide, et
+ce n'est pas la machine de production. Mais l'ordre de grandeur (×7) interdit de conclure sans
+mesure sur le VPS avec de vraies images. S-2 livre la voie synchrone du plan, éteinte (503) : elle
+n'est **pas** à allumer avant cette mesure. Garde-fous déjà là : un seul import à la fois
+(`503 import_en_cours`, `Retry-After: 60`) et le rejeu `deja-recu` qui fait converger un Studio
+dont le délai de 10 s a expiré. Si la mesure de production dépasse 6 s : import asynchrone avec
+statut, ou délai de 30 s propre à ce client (§ 2.2) — dans une PR qui ne crée aucune forme de
+tâche vue par l'ancien worker.
+
 ---
 
 ## 3. Le composant du site et les pages concernées
