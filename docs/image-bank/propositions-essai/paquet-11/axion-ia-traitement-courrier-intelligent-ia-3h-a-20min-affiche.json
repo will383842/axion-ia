@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-traitement-courrier-intelligent-ia-3h-a-20min-affiche",
+  "lot": "paquet-11",
+  "module": "proposition",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Le courrier du matin, trié avant le premier café",
+    "alt": "Affiche verticale : tas d'enveloppes, flèches orange vers une sphère lumineuse « IA », puis une rangée d'enveloppes alignées",
+    "caption": "Un courrier qui passe du tas à la rangée : de quoi parler du temps qu'on consacre à le trier.",
+    "description": "Chaque matin, le courrier de vos fournisseurs et de vos clients attend-il qu'on le trie ? L'affiche est verticale. Sous le logo, un énorme tas d'enveloppes occupe le haut de l'image. Des flèches orange en descendent vers une sphère lumineuse marquée « IA ». D'autres flèches repartent vers une rangée d'enveloppes bien alignées. En bas, une petite pastille compare deux durées. Prenons l'exemple d'un magasin de matériaux. Les bons de livraison, les avoirs et les relances se mélangent sur le comptoir. On commence par une journée, dans vos locaux : la Journée IA. Rien de technique à préparer. Écrivez-nous.",
+    "aiSummary": "Pour trier le courrier de votre commerce, la Journée IA part d'exemples proches de vos lettres. Elle se tient dans vos locaux.",
+    "metaTitle": "Courrier du jour : une journée pour mieux le trier",
+    "metaDescription": "Un tas d'enveloppes, une sphère « IA », puis une rangée alignée. Une journée dans vos locaux pour trier plus simplement le courrier de votre commerce.",
+    "ogTitle": "Votre courrier se trie-t-il seul le matin ?",
+    "ogDescription": "Du grand tas à la rangée d'enveloppes : une affiche pour parler du tri du courrier.",
+    "embedTitle": "Du tas d'enveloppes à la rangée alignée",
+    "keywordsPrimary": "trier le courrier de l'entreprise",
+    "keywordsSecondary": [
+      "magasin de matériaux",
+      "bons de livraison",
+      "courrier fournisseurs"
+    ],
+    "liens": [
+      "/fr/journee-ia",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "La Journée IA traite-t-elle mon vrai courrier ?",
+        "reponse": "Elle part de modèles proches de vos courriers. Les documents sensibles restent chez vous, selon votre choix."
+      },
+      {
+        "question": "Faut-il numériser tout mon courrier ?",
+        "reponse": "Pas pour commencer. On regarde d'abord ce qui arrive et comment votre équipe le lit aujourd'hui."
+      },
+      {
+        "question": "Combien de personnes de l'équipe doivent venir ?",
+        "reponse": "Celles qui reçoivent et traitent le courrier. On adapte le groupe à l'organisation de votre magasin."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "courrier qui attend qu'on le trie",
+      "secteur": "commerce",
+      "processus": [
+        "paperasse-facturation"
+      ],
+      "offre": "journeeIa"
+    }
+  }
+}

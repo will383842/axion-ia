@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-reunion-chaos-ia-clarifie-contexte-decision-actions-affiche",
+  "lot": "paquet-11",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Réunion de chantier : retenir l'essentiel",
+    "alt": "Affiche verticale : grande bulle de gribouillis et de mots, entonnoir orange, puis liste contexte, enjeu, décision, actions",
+    "caption": "Une affiche qui oppose le brouhaha d'une réunion à cinq lignes claires : un bon point de départ pour s'exercer.",
+    "description": "Après la réunion de chantier du lundi, chacun repart-il avec sa propre idée de ce qui a été décidé ? L'affiche met en scène une grande bulle de paroles remplie de mots et de gribouillis. On y lit « peut-être », « urgent », « important ou pas » et « à faire ». Un entonnoir orange filtre ce fouillis. En dessous, un cadre ordonné liste le contexte, l'enjeu, la décision, les actions et l'échéance. En formation, vos conducteurs de travaux s'exercent à demander ce compte rendu à l'IA. Ils vérifient ensuite chaque ligne avec ce qu'ils ont entendu. Écrivez-nous pour en discuter. Une petite structure peut aussi commencer par la Journée IA.",
+    "aiSummary": "En formation, vos chefs de chantier apprennent à tirer de leurs réunions un compte rendu structuré avec l'IA. Ils contrôlent chaque ligne avant de le diffuser.",
+    "metaTitle": "Réunion de chantier : un compte rendu clair",
+    "metaDescription": "Une bulle de mots et de gribouillis, un entonnoir orange, puis une liste claire : contexte, enjeu, décision. Une formation pour des comptes rendus nets.",
+    "ogTitle": "Ce qui est dit, ce qui est retenu",
+    "ogDescription": "Du brouhaha de la réunion à cinq lignes claires : une affiche pour s'exercer à l'essentiel.",
+    "embedTitle": "Affiche du brouhaha à l'essentiel",
+    "keywordsPrimary": "compte rendu de réunion de chantier",
+    "keywordsSecondary": [
+      "conducteur de travaux",
+      "décisions et actions",
+      "réunion du lundi"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Pourquoi une liste en cinq points ?",
+        "reponse": "Elle force à dire où l'on en est, pourquoi, ce qui est décidé, qui fait quoi et pour quand."
+      },
+      {
+        "question": "Peut-on s'entraîner sur nos vraies réunions ?",
+        "reponse": "Oui. La formation part de notes ou d'enregistrements de vos propres réunions, avec l'accord des participants."
+      },
+      {
+        "question": "L'IA peut-elle se tromper sur une décision ?",
+        "reponse": "Oui. C'est pourquoi chacun relit et compare avec ce qui a été dit avant de diffuser le compte rendu."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "décisions de chantier comprises différemment par chacun",
+      "secteur": "BTP",
+      "processus": [
+        "production-chantier",
+        "communication"
+      ],
+      "offre": "formations"
+    }
+  }
+}

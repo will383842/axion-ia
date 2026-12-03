@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-support-client-reclamation-reponse-ia-34-secondes-affiche",
+  "lot": "paquet-11",
+  "module": "interventions",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Répondre à une réclamation de livraison avec tact",
+    "alt": "Conseillère au casque devant un écran qui affiche une réclamation à gauche et une réponse proposée à droite",
+    "caption": "Un poste de service client au calme : la réclamation à gauche, une proposition de réponse à relire à droite.",
+    "description": "Une cliente écrit, déçue, que sa commande n'est pas arrivée : qui lui répond, et à quel moment ? Au premier plan, une conseillère au casque désigne un bouton de son écran. À gauche de l'écran, on lit le message d'une cliente sur une livraison attendue depuis plusieurs jours. À droite, une réponse polie s'affiche, avec deux boutons, l'un pour modifier, l'autre pour envoyer. Au fond, des collègues en casque travaillent dans un open space. Prenons l'exemple d'une boutique en ligne. En formation, l'équipe s'exerce à relire et à corriger ces propositions. Ce qu'on offre au client reste sa décision. Parlons-en : écrivez-nous. Vous pouvez aussi vous lancer avec la Journée IA, dans vos locaux.",
+    "aiSummary": "Pour répondre aux réclamations, Axion-IA forme vos conseillers à relire et à corriger des propositions de réponse. Le geste commercial reste décidé par l'équipe.",
+    "metaTitle": "Réclamations clients : se former à répondre avec l'IA",
+    "metaDescription": "Une conseillère au casque, une réclamation et une proposition de réponse à relire. Une formation pour répondre aux réclamations avec tact, sans perdre la main.",
+    "ogTitle": "Une réclamation arrive : comment répondre ?",
+    "ogDescription": "Un poste de service client où une réponse proposée attend d'être relue et envoyée.",
+    "embedTitle": "Conseillère devant une réclamation et sa réponse",
+    "keywordsPrimary": "répondre aux réclamations clients",
+    "keywordsSecondary": [
+      "boutique en ligne",
+      "livraison en retard",
+      "relire une réponse"
+    ],
+    "liens": [
+      "/fr/formations",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Qui décide d'un geste commercial ?",
+        "reponse": "Votre équipe, selon vos règles. L'outil ne propose rien sans cadre, et chaque réponse est relue avant l'envoi."
+      },
+      {
+        "question": "Comment garder un ton chaleureux ?",
+        "reponse": "On apprend à donner à l'outil un exemple de votre ton, puis à corriger ce qui ne vous ressemble pas."
+      },
+      {
+        "question": "Peut-on traiter les cas délicats de la même façon ?",
+        "reponse": "Non. Les situations tendues restent traitées par une personne, avec l'appui d'un brouillon si elle le souhaite."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "cliente déçue d'une livraison en retard",
+      "secteur": "commerce",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "formations"
+    }
+  }
+}

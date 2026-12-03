@@ -1,0 +1,66 @@
+{
+  "slug": "axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere",
+  "lot": "paquet-11",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Le tampon final reste entre les mains de l'équipe",
+    "alt": "Gros plan sur un tampon en bois pressé sur une feuille, poudre rouge-orange projetée autour, logo coupé en haut à gauche",
+    "caption": "Un tampon qui s'abat sur la feuille : le geste de validation qu'aucun outil ne doit faire à votre place.",
+    "description": "Qui, chez vous, a le dernier mot sur un document avant qu'il parte chez le client ? L'image est un gros plan sur un tampon en bois, pressé sur une feuille. Sa base ronde, couverte d'encre, laisse déjà une empreinte rouge-orange. Autour, une poudre de la même couleur jaillit dans tous les sens. En haut à gauche, le logo est à moitié sorti du cadre. Prenons l'exemple d'une petite société comptable. L'IA peut préparer un brouillon de courrier ou de bilan. Dans un audit, nous regardons le circuit de vos documents. Qui prépare, qui contrôle, qui valide ? Nous voyons avec vous où l'IA aide et où le tampon reste humain. Parlons-en : écrivez-nous.",
+    "aiSummary": "L'audit d'Axion-IA examine le circuit de vos documents, de la préparation à la validation. Il garde toujours une personne pour le dernier contrôle.",
+    "metaTitle": "Documents : un audit pour garder le dernier mot",
+    "metaDescription": "Un gros plan sur un tampon en bois pressé sur une feuille, avec une poudre orange projetée autour. Un audit pour voir où l'IA prépare et où votre équipe valide.",
+    "ogTitle": "Qui valide vos documents avant leur départ ?",
+    "ogDescription": "Un tampon en bois, un geste net : une image pour parler de la validation humaine.",
+    "embedTitle": "Tampon en bois pressé sur une feuille",
+    "keywordsPrimary": "validation des documents",
+    "keywordsSecondary": [
+      "société comptable",
+      "courriers et bilans",
+      "dernier contrôle humain"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Un audit peut-il changer qui valide les documents ?",
+        "reponse": "Il ne l'impose jamais. Il montre où se trouvent les contrôles et propose, si vous le souhaitez, de mieux les répartir."
+      },
+      {
+        "question": "L'IA signe-t-elle ou valide-t-elle à ma place ?",
+        "reponse": "Non. Elle prépare un brouillon. La validation reste le geste d'une personne de votre équipe."
+      },
+      {
+        "question": "Quels documents regarde-t-on en premier ?",
+        "reponse": "Ceux qui reviennent le plus souvent : courriers, relances, bilans. On choisit ensemble selon votre quotidien."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "documents sans dernier contrôle clairement attribué",
+      "secteur": "comptabilité",
+      "processus": [
+        "paperasse-facturation",
+        "qualite"
+      ],
+      "offre": "audit"
+    }
+  }
+}

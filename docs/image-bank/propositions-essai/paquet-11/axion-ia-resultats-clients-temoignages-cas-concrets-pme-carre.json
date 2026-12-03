@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-resultats-clients-temoignages-cas-concrets-pme-carre",
+  "lot": "paquet-11",
+  "module": "audits",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Alléger les papiers d'une exploitation d'élevage",
+    "alt": "Montage de quatre accroches sur fond clair avec horloge, engrenage coché, graphique et tirelire, logo Axion-IA.com en bas",
+    "caption": "Des accroches courtes à lire d'un coup d'œil, puis à compléter par vos propres questions sur votre quotidien.",
+    "description": "Entre les bêtes, les cultures et les papiers sanitaires, votre temps de chef d'exploitation est-il trop morcelé ? L'image rassemble des accroches de couleur sur fond clair. Chacune est accompagnée d'un dessin : une horloge, un engrenage coché, un graphique en hausse et une tirelire. Au bas du montage, le logo est suivi de pictogrammes : une loupe, une cible, un petit robot et un graphique. Prenons l'exemple d'un éleveur laitier. Relevés, factures et déclarations s'accumulent le soir, après la traite. Dans un audit, nous regardons ces gestes avec lui, tâche par tâche. Il choisit ensuite ce qui mérite d'être allégé. Racontez-nous vos soirées de paperasse : écrivez-nous. La Journée IA peut aussi servir de premier pas, chez vous.",
+    "aiSummary": "Axion-IA propose un audit aux exploitations qui croulent sous les papiers. Il passe en revue chaque tâche et laisse l'éleveur choisir ce qu'il allège.",
+    "metaTitle": "Audit IA pour une exploitation d'élevage",
+    "metaDescription": "Des accroches avec horloge, engrenage, graphique et tirelire, puis le logo et des pictogrammes. Un audit pour alléger les papiers d'une exploitation d'élevage.",
+    "ogTitle": "Les papiers vous prennent-ils vos soirées ?",
+    "ogDescription": "Des accroches colorées pour parler du temps que prennent relevés, factures et déclarations.",
+    "embedTitle": "Quatre accroches colorées sur le temps",
+    "keywordsPrimary": "audit IA exploitation agricole",
+    "keywordsSecondary": [
+      "éleveur laitier",
+      "relevés et déclarations",
+      "papiers du soir"
+    ],
+    "liens": [
+      "/fr/audit",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Dois-je maîtriser l'informatique pour un audit ?",
+        "reponse": "Non. L'audit se fait en discutant de votre journée, avec des mots simples et sans rien de technique à préparer."
+      },
+      {
+        "question": "L'audit tient-il compte des saisons ?",
+        "reponse": "Oui. On regarde vos périodes chargées, comme les vêlages ou les récoltes, et on propose des pistes réalistes."
+      },
+      {
+        "question": "Que contient le rapport remis à la fin ?",
+        "reponse": "Des pistes classées selon leur intérêt pour votre exploitation. Vous décidez de celles que vous voulez suivre."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "papiers sanitaires et factures qui s'accumulent le soir",
+      "secteur": "agriculture",
+      "processus": [
+        "paperasse-facturation"
+      ],
+      "offre": "audit"
+    }
+  }
+}

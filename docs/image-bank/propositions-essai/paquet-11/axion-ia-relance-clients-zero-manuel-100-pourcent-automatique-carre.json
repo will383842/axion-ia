@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-relance-clients-zero-manuel-100-pourcent-automatique-carre",
+  "lot": "paquet-11",
+  "module": "un-a-un",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Relancer ses clients quand on tient le salon seul",
+    "alt": "Visuel crème : logo Axion-IA.com au-dessus de deux très grands chiffres orange, chacun suivi d'une phrase en gras",
+    "caption": "Un visuel de chiffres pour s'arrêter une minute sur ce qu'on promet de faire un jour pour ses clients.",
+    "description": "Vous voulez relancer vos clients, mais le salon ne vous laisse jamais une minute ? Sur fond crème, le logo surmonte un énorme chiffre orange. Dessous, une phrase en gras parle des relances de clients, avec une courte précision entre parenthèses. Un trait fin la sépare d'un second grand chiffre, suivi d'une autre phrase. Une petite ligne finale évoque la boutique. Prenons l'exemple d'une coiffeuse indépendante. Entre deux rendez-vous, elle n'a ni le temps ni l'envie de retrouver les clients qui ne sont pas revenus. Pendant un coaching individuel, nous cherchons un moment réaliste. L'IA vous aide à rédiger des messages courts, que vous relisez. Écrivez-nous.",
+    "aiSummary": "Un indépendant retrouve du temps pour ses clients grâce au coaching individuel d'Axion-IA. L'IA prépare des messages courts, qu'il relit et envoie.",
+    "metaTitle": "Coaching : garder le lien avec vos clients",
+    "metaDescription": "Deux grands chiffres orange sur fond crème, sous le logo, pour parler des relances de clients. Un coaching individuel pour garder le lien avec un agenda plein.",
+    "ogTitle": "Quand avez-vous relancé vos clients pour la dernière fois ?",
+    "ogDescription": "Un visuel de chiffres pour parler d'un geste utile qu'on repousse toujours à plus tard.",
+    "embedTitle": "Visuel aux deux grands chiffres orange",
+    "keywordsPrimary": "coaching IA relances clients",
+    "keywordsSecondary": [
+      "coiffeuse indépendante",
+      "clients qui ne reviennent pas",
+      "messages courts"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Le coaching convient-il si je suis seule dans mon salon ?",
+        "reponse": "Oui, il est fait pour les dirigeants seuls. On part de votre semaine réelle et de vos clients habituels."
+      },
+      {
+        "question": "Dois-je avoir un fichier clients organisé ?",
+        "reponse": "Non. Un carnet ou un tableau simple suffit pour commencer. On l'organise ensemble, à votre rythme."
+      },
+      {
+        "question": "Les messages sont-ils envoyés sans moi ?",
+        "reponse": "Non. L'IA propose un texte court à votre façon de parler. Vous le relisez et vous l'envoyez."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "clients qu'on n'a jamais le temps de relancer",
+      "secteur": "services à la personne",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-traitement-reclamations-312-semaine-4-minutes-ia-banniere",
+  "lot": "paquet-11",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Une réclamation, trois chemins selon sa gravité",
+    "alt": "Schéma de traitement d'une réclamation : étapes d'analyse puis trois branches, simple, complexe et critique",
+    "caption": "Un schéma qui sépare les cas simples, les cas qui demandent une personne et ceux qui montent chez le responsable.",
+    "description": "Dans votre hôtel, les réclamations arrivent par e-mail, par chat ou par formulaire : qui les trie ? Le schéma part d'une réclamation reçue. Il passe par l'analyse de l'humeur du message, son classement, la recherche des commandes liées et la préparation d'une réponse. Trois branches suivent, selon la gravité : simple, complexe ou critique. Le cas simple se règle vite. Le cas complexe passe par une personne qui valide. Le cas critique monte chez le responsable. Avec une mise en place sur mesure, vous décidez ce que l'outil traite seul. Le reste passe toujours par vous. Écrivez-nous pour échanger sur vos réclamations. La Journée IA reste un premier pas possible, chez vous.",
+    "aiSummary": "Axion-IA organise sur mesure le traitement des réclamations de votre hôtel selon leur gravité. Vous décidez ce qui part seul et ce qui passe par vous.",
+    "metaTitle": "Réclamations d'hôtel : trier selon la gravité",
+    "metaDescription": "Un schéma qui classe une réclamation en cas simple, complexe ou critique. Une mise en place sur mesure pour décider ce qui part seul et ce qui passe par vous.",
+    "ogTitle": "Toutes les réclamations ne se valent pas",
+    "ogDescription": "Trois chemins selon la gravité : un schéma pour organiser vos réponses aux clients.",
+    "embedTitle": "Schéma de traitement d'une réclamation",
+    "keywordsPrimary": "traiter les réclamations d'un hôtel",
+    "keywordsSecondary": [
+      "réclamation par e-mail",
+      "cas simple ou critique",
+      "hôtel et restaurant"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "Une réponse peut-elle partir sans relecture ?",
+        "reponse": "Seulement pour les cas simples que vous avez choisis. Les autres passent par une personne de l'équipe."
+      },
+      {
+        "question": "Que devient une réclamation grave ?",
+        "reponse": "Elle monte chez le responsable avec l'historique du client sous les yeux. Il décide de la suite à donner."
+      },
+      {
+        "question": "Peut-on régler le classement à notre façon ?",
+        "reponse": "Oui. On définit ensemble ce qui est simple, complexe ou critique pour votre établissement."
+      }
+    ],
+    "angle": {
+      "profil": "PME",
+      "situation": "réclamations reçues par e-mail, chat et formulaire",
+      "secteur": "hôtellerie-restauration",
+      "processus": [
+        "relation-client"
+      ],
+      "offre": "implementation"
+    }
+  }
+}

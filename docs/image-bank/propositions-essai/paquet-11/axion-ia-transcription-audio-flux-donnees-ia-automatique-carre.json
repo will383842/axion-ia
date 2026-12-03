@@ -1,0 +1,64 @@
+{
+  "slug": "axion-ia-transcription-audio-flux-donnees-ia-automatique-carre",
+  "lot": "paquet-11",
+  "module": "un-a-un",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Transformer ce qu'on dicte en comptes rendus à relire",
+    "alt": "Gros plan sur une oreille : une onde sonore orange y entre à gauche, des feuilles de rapport s'envolent à droite",
+    "caption": "Un son qui entre d'un côté, des feuilles qui en sortent de l'autre : l'idée d'un compte rendu qui se prépare.",
+    "description": "Dictez-vous encore vos comptes rendus de consultation le soir, après le dernier patient ? Cette image est un gros plan très proche d'une oreille. À gauche, une onde sonore orange semble y entrer, en fines lignes lumineuses. À droite, une nuée de feuilles de rapports aux graphiques orange en sort et s'envole. Prenons l'exemple d'un kinésithérapeute indépendant. Il dicte ou note ses séances, puis tape ses comptes rendus. Pendant un coaching individuel, nous regardons comment l'IA peut transformer votre dictée en texte. Vous relisez, vous corrigez et vous restez maître de ce qui est écrit. Nous cherchons aussi ce qui peut rester hors de l'outil, par confidentialité. Écrivez-nous.",
+    "aiSummary": "Un praticien apprend, en coaching individuel avec Axion-IA, à transformer sa dictée en compte rendu. Il relit tout et garde la main sur les données de ses patients.",
+    "metaTitle": "Coaching : de la dictée au compte rendu à relire",
+    "metaDescription": "Une oreille en gros plan, une onde orange qui entre et des feuilles qui s'envolent. Un coaching individuel pour passer de la dictée au compte rendu à relire.",
+    "ogTitle": "Vos comptes rendus attendent-ils le soir ?",
+    "ogDescription": "Un son qui devient des feuilles : une image pour parler de la dictée et du compte rendu.",
+    "embedTitle": "Oreille, onde sonore et feuilles de rapport",
+    "keywordsPrimary": "dictée et compte rendu",
+    "keywordsSecondary": [
+      "kinésithérapeute indépendant",
+      "compte rendu de consultation",
+      "confidentialité des patients"
+    ],
+    "liens": [
+      "/fr/un-a-un",
+      "/fr/contact"
+    ],
+    "faq": [
+      {
+        "question": "Mes patients sont-ils exposés si j'utilise un tel outil ?",
+        "reponse": "On regarde ensemble ce qui peut être dicté, et ce qui doit rester hors de l'outil par confidentialité."
+      },
+      {
+        "question": "Dois-je dicter d'une façon particulière ?",
+        "reponse": "Non. On part de votre manière de parler, puis on ajuste quelques habitudes si cela facilite la relecture."
+      },
+      {
+        "question": "Le texte est-il juste dès la première fois ?",
+        "reponse": "Pas toujours. C'est pourquoi vous relisez et corrigez avant de classer un compte rendu."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "comptes rendus de consultation tapés le soir",
+      "secteur": "santé",
+      "processus": [
+        "paperasse-facturation"
+      ],
+      "offre": "coaching"
+    }
+  }
+}

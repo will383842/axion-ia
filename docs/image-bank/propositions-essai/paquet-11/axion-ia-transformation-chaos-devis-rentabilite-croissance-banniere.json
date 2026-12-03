@@ -1,0 +1,65 @@
+{
+  "slug": "axion-ia-transformation-chaos-devis-rentabilite-croissance-banniere",
+  "lot": "paquet-11",
+  "module": "implementations",
+  "villeSlug": null,
+  "texteImage": "non transcrit : lisez-le sur l'image",
+  "statut": "validee",
+  "tours": 1,
+  "arbitre": false,
+  "cout_usd": 0,
+  "rates": [],
+  "retours": [],
+  "historique": [
+    {
+      "tour": 1,
+      "retours": []
+    }
+  ],
+  "fiche": {
+    "title": "Des notes de visite au devis à relire",
+    "alt": "Sablier sur une pelote de fils noirs et notes jaunes, flèche vers une feuille de devis, puis barres orange et pièces",
+    "caption": "Un désordre de fils et de notes, une flèche, puis un devis rangé : le trajet qu'on imagine après chaque visite.",
+    "description": "Un client attend votre devis depuis une semaine, et vous ne retrouvez plus vos notes de visite ? À gauche, un sablier repose sur une pelote de fils noirs enchevêtrés, avec des notes jaunes et un stylo. Une grande flèche orange mène à une feuille intitulée devis, aux lignes de texte en anglais. À droite, des barres orange de plus en plus hautes et des piles de pièces s'alignent sous une flèche montante. Prenons l'exemple d'un plombier-chauffagiste. Avec une mise en place sur mesure, l'IA prépare un brouillon de devis. Elle part de vos notes et de vos anciens devis. Vous vérifiez les quantités avant tout envoi. Montrez-nous un exemple de vos notes : écrivez-nous. Pour commencer, la Journée IA se tient chez vous.",
+    "aiSummary": "À partir de vos notes de visite et de vos anciens devis, Axion-IA prépare sur mesure un brouillon de devis. Vous le contrôlez avant de l'envoyer.",
+    "metaTitle": "Devis : un brouillon préparé à partir de vos notes",
+    "metaDescription": "Un sablier sur des fils emmêlés, une flèche vers un devis, puis des barres orange et des pièces. Une mise en place sur mesure pour préparer vos devis à relire.",
+    "ogTitle": "Votre devis attend-il dans un carnet ?",
+    "ogDescription": "Du désordre des notes au devis rangé : une image pour parler de vos propositions commerciales.",
+    "embedTitle": "Du sablier sur des fils emmêlés au devis",
+    "keywordsPrimary": "préparer des devis plus vite",
+    "keywordsSecondary": [
+      "plombier-chauffagiste",
+      "notes de visite",
+      "anciens devis"
+    ],
+    "liens": [
+      "/fr/implementation",
+      "/fr/contact",
+      "/fr/journee-ia"
+    ],
+    "faq": [
+      {
+        "question": "L'IA peut-elle se tromper sur les quantités ?",
+        "reponse": "Oui, c'est possible. C'est pourquoi vous contrôlez chaque ligne du brouillon avant de l'envoyer au client."
+      },
+      {
+        "question": "Mes anciens devis sont-ils utiles ?",
+        "reponse": "Beaucoup. Ils servent de base à vos présentations, à vos formules habituelles et à votre façon de décrire un chantier."
+      },
+      {
+        "question": "Les montants sont-ils choisis par l'outil ?",
+        "reponse": "Non. Il reprend vos références et vos habitudes de calcul. Vous décidez de chaque montant."
+      }
+    ],
+    "angle": {
+      "profil": "TPE",
+      "situation": "devis qui attendent parce que les notes de visite sont introuvables",
+      "secteur": "BTP",
+      "processus": [
+        "devis-relances"
+      ],
+      "offre": "implementation"
+    }
+  }
+}
