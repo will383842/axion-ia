@@ -10,8 +10,7 @@ Consultation des sources : 2026-12-03. Statut : 4 repères retenus (3 minimum no
 ## 2. Musée des Années 30 (musée, ville)
 - Rattachement : ville, 28 avenue André-Morizet (partage le lieu avec le musée Paul-Landowski). Consacré à l'art des années 1930, période qui a laissé un patrimoine architectural important à Boulogne-Billancourt.
 - Sources : https://www.visitparisregion.com/fr/musee-des-annees-30 (2026-12-03) ; https://pop.culture.gouv.fr/notice/museo/M0407 (2026-12-03).
-- Phrase proposée : « Le mur d'enceinte de la mairie annonce déjà le goût du quartier pour les lignes nettes des années 30 : un décor qui donne envie de soigner le détail. »
-  - Remarque : phrase à relire ; ne pas décrire un mur non sourcé. Version prudente : « Les années 30 ont laissé leur empreinte sur la ville, et le musée qui leur est consacré est de ceux qu'on conseille à un visiteur de passage. »
+- Phrase proposée : « Les années 30 ont laissé leur empreinte sur la ville, et le musée qui leur est consacré vaut une heure entre deux rendez-vous. »
 
 ## 3. Musée départemental Albert-Kahn (musée et jardins, ville)
 - Rattachement : ville, 10-14 rue du Port. Jardins paysagers et collection de photographies et de films historiques.
