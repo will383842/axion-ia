@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  DUREE_COMPTABLE_ANS,
   DUREE_CONTRAT_TERMINE_ANS,
   DUREE_INACTIF_MOIS,
   DUREE_PIECE_RETRANSMISE_MOIS,
@@ -24,8 +25,9 @@ const base: DossierPurge = {
   changementCompteEnCours: false,
 };
 
-describe("durées retenues (à confirmer par Will)", () => {
+describe("durées validées le 29/11/2026", () => {
   it("reprend les durées du plan", () => {
+    expect(DUREE_COMPTABLE_ANS).toBe(10);
     expect(DUREE_CONTRAT_TERMINE_ANS).toBe(5);
     expect(DUREE_REFUSE_MOIS).toBe(6);
     expect(DUREE_INACTIF_MOIS).toBe(24);

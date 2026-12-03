@@ -77,4 +77,16 @@ describe("page à valider : photo refusée", () => {
     const html = await rendre({ photoEtat: null });
     expect(html).not.toContain("Photo refusée");
   });
+  it("affiche l'avatar (aperçu de la photo) quand la photo est acceptée", async () => {
+    const html = await rendre({
+      photoEtat: null,
+      photoKind: "reelle",
+      photoUrl256: "x/256.webp",
+      photoAlt: "Claire de face",
+    });
+    expect(html).toContain("/api/admin/equipe/photo/11111111-1111-4111-8111-111111111111");
+    expect(html).toContain('alt="Claire de face"');
+    expect(html).not.toContain("Photo refusée");
+    expect(html).not.toContain("Aucune photo");
+  });
 });
