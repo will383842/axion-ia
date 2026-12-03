@@ -211,6 +211,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
+  // 2026-12-03 (contrôle central des doublons) : la source « FAQ galerie » lit le gabarit
+  // de questions de `image-faq.service.ts` en lecture seule, pour vérifier qu'aucune autre
+  // famille de pages ne reprend ses questions. Copier le texte le ferait diverger.
+  "src/server/content-gen/dedup/sources-blocs-statiques.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {
