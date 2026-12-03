@@ -198,6 +198,12 @@ export default async function GalleryIndexPage({
       // D3 — empreinte de contenu portée par l'URL (`?v=…`), déjà en base.
       fileHash: i.fileHash,
       updatedAt: i.updatedAt,
+      // Crédit et licence répétés à chaque usage de l'image (JSON-LD du hub).
+      copyrightHolder: i.copyrightHolder,
+      licenseType: i.licenseType,
+      licenseUrl: i.licenseUrl,
+      publishedAt: i.publishedAt,
+      createdAt: i.createdAt,
     })),
     breadcrumb: [
       { name: locale === "fr" ? "Accueil" : "Home", url: `${siteUrl}/${locale}` },
