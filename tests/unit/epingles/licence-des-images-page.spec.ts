@@ -31,6 +31,15 @@ describe("section « Licence des images » des mentions légales", () => {
       expect(t.toLowerCase()).toMatch(/tous droits réservés|all rights reserved/);
     });
 
+    it(`${langue} : la section « propriété intellectuelle » renvoie à la licence des images`, () => {
+      const pi = page[langue].sections.find((s) =>
+        /propriété intellectuelle|intellectual property/i.test(s.title),
+      )!;
+      expect(pi.body).toMatch(
+        /sous réserve de la section « Licence des images »|subject to the “Image licence” section/i,
+      );
+    });
+
     it(`${langue} : le tiers garde sa licence d'origine, jamais CC BY`, () => {
       const t = section!.body;
       expect(t).toContain("Unsplash");

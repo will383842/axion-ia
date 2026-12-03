@@ -100,7 +100,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         },
         {
           title: "Propriété intellectuelle",
-          body: "L'ensemble des éléments du site (textes, photographies, illustrations, marques, logos, chartes graphiques, mises en page, code source et bases de données) est protégé par le droit de la propriété intellectuelle et demeure la propriété exclusive d'Axion-IA ou de ses partenaires. Toute reproduction, représentation, adaptation, diffusion ou exploitation, totale ou partielle, sans autorisation écrite préalable, est interdite et constitue une contrefaçon sanctionnée par les articles L335-2 et L335-3 du Code de la propriété intellectuelle. La marque « Axion-IA » et son logo ne peuvent être utilisés sans accord exprès.",
+          body: "L'ensemble des éléments du site (textes, photographies, illustrations, marques, logos, chartes graphiques, mises en page, code source et bases de données) est protégé par le droit de la propriété intellectuelle et demeure la propriété exclusive d'Axion-IA ou de ses partenaires. Sous réserve de la section « Licence des images » ci-dessous, toute reproduction, représentation, adaptation, diffusion ou exploitation, totale ou partielle, sans autorisation écrite préalable, est interdite et constitue une contrefaçon sanctionnée par les articles L335-2 et L335-3 du Code de la propriété intellectuelle. La marque « Axion-IA » et son logo ne peuvent être utilisés sans accord exprès.",
         },
         {
           // Cible de `acquireLicensePage` du JSON-LD des infographies (plan « images d'épingle sur les
@@ -163,7 +163,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         },
         {
           title: "Intellectual property",
-          body: "All elements of the site (text, photographs, illustrations, trademarks, logos, visual identity, layouts, source code and databases) are protected by intellectual property law and remain the exclusive property of Axion-IA or its partners. Any reproduction, representation, adaptation, distribution or exploitation, in whole or in part, without prior written authorisation is prohibited and constitutes infringement under articles L335-2 and L335-3 of the French Intellectual Property Code. The « Axion-IA » trademark and logo may not be used without express consent.",
+          body: "All elements of the site (text, photographs, illustrations, trademarks, logos, visual identity, layouts, source code and databases) are protected by intellectual property law and remain the exclusive property of Axion-IA or its partners. Subject to the “Image licence” section below, any reproduction, representation, adaptation, distribution or exploitation, in whole or in part, without prior written authorisation is prohibited and constitutes infringement under articles L335-2 and L335-3 of the French Intellectual Property Code. The « Axion-IA » trademark and logo may not be used without express consent.",
         },
         {
           title: "Image licence",

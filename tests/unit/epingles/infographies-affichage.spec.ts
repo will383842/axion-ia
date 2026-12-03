@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildEpingleImageObject } from "../../../src/lib/seo/epingle-image";
 import {
   nomParlantDe,
   preparerInfographie,
@@ -71,6 +72,18 @@ describe("preparerInfographie", () => {
     const i = preparerInfographie(l)!;
     expect(i.licence).toBe("all-rights-reserved");
     expect(i.personne).toBe("williams");
+  });
+
+  it("image de tiers où Williams apparaît : licence Unsplash et crédit conservés, lien Williams gardé", () => {
+    const l = ligneTiers({ personne: "williams" });
+    const i = preparerInfographie(l)!;
+    expect(i.licence).toBe("unsplash");
+    expect(i.photographe).toBe("Camille Durand");
+    expect(i.personne).toBe("williams");
+    const o = buildEpingleImageObject(i) as Record<string, unknown>;
+    expect(o.license).toBe("https://unsplash.com/license");
+    expect(o.copyrightHolder).toMatchObject({ name: "Camille Durand" });
+    expect(o.about).toBeDefined();
   });
 
   it("licence inconnue : jamais CC BY, « tous droits réservés »", () => {

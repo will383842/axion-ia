@@ -7,8 +7,9 @@
  * Ce que ce module garantit :
  *  - la licence AFFICHÉE ne vient jamais d'une valeur par défaut : une valeur inconnue devient
  *    « tous droits réservés » (le plus prudent), jamais CC BY 4.0 ;
- *  - toute image où apparaît une personne est « tous droits réservés », quelle que soit la
- *    licence écrite sur l'`ImageAsset` (décision D3) ;
+ *  - toute image maison où apparaît une personne est « tous droits réservés », quelle que soit la
+ *    licence écrite sur l'`ImageAsset` (décision D3) ; une photo de tiers (Unsplash) garde sa
+ *    licence et son crédit, même avec Williams dessus ;
  *  - une image de tiers dont le crédit est incomplet N'EST PAS AFFICHÉE (un crédit absent est
  *    pire qu'une image absente) ;
  *  - les largeurs annoncées dans `srcSet` sont les largeurs RÉELLES des variantes que le
@@ -112,9 +113,12 @@ export function nomParlantDe(slug: string, id: string): string | null {
 }
 
 function licenceDe(licenseType: string, personne: PersonneAffichee): LicenceAffichee {
+  // Le tiers d'abord (même priorité que `licence.ts`) : une photo Unsplash où Williams apparaît
+  // reste sous la licence d'Unsplash, crédit du photographe compris ; Axion n'en est jamais
+  // déclaré détenteur. Le lien vers Williams passe par `personne` (`about` du JSON-LD).
+  if (licenseType === "unsplash") return "unsplash";
   if (personne === "williams") return "all-rights-reserved";
   if (licenseType === "cc-by-4.0") return "cc-by-4.0";
-  if (licenseType === "unsplash") return "unsplash";
   return "all-rights-reserved";
 }
 
