@@ -11,8 +11,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { lireFaqFiche } from "@/server/image-bank/services/image-faq.service";
-import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
+import { lireFaqFiche } from "../services/image-faq.service";
+import { liensDeFiche } from "../services/image-liens.service";
 
 const require_ = createRequire(import.meta.url);
 const RACINE = process.cwd();
