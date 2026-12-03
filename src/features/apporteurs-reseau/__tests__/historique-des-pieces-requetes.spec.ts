@@ -13,7 +13,11 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("../pieces-chiffrement", () => ({ lireContenuPiece: (b: Buffer) => b }));
 
-import { lireOctetsPiece, lirePiecesHistorique } from "../requetes-console";
+import {
+  LIMITE_PIECES_HISTORIQUE,
+  lireOctetsPiece,
+  lirePiecesHistorique,
+} from "../requetes-console";
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -48,6 +52,15 @@ describe("historique des pièces", () => {
     expect(m.pieces.mock.calls[0]![0].where).toEqual({ apporteurId: "app" });
     expect(r[0]).toMatchObject({ deposeePar: "Alice", purgee: false });
     expect(r[1]).toMatchObject({ deposeePar: null, purgee: true });
+  });
+
+  it("borne la lecture avec take et garde l'ordre type puis dépôt décroissant", async () => {
+    m.pieces.mockResolvedValue([]);
+    await lirePiecesHistorique("app");
+    const arg = m.pieces.mock.calls[0]![0];
+    expect(LIMITE_PIECES_HISTORIQUE).toBe(200);
+    expect(arg.take).toBe(LIMITE_PIECES_HISTORIQUE);
+    expect(arg.orderBy).toEqual([{ type: "asc" }, { deposeeAt: "desc" }]);
   });
 
   it("la lecture d'octets sert une pièce remplacée (non purgée)", async () => {

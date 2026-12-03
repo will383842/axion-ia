@@ -223,7 +223,16 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const MASQUE = "Réservé aux rôles autorisés";
   const purgees = new Set(fiche.piecesPurgeesIds);
   const historiquePieces = voitPii
-    ? (await lirePiecesHistorique(d.id).catch(() => [])).map((h) => ({
+    ? (
+        await lirePiecesHistorique(d.id).catch((err: unknown) => {
+          // Aucune donnée personnelle au journal : le nom de l'erreur seulement.
+          console.error(
+            "[apporteur-fiche] lecture de l'historique des pièces en échec :",
+            err instanceof Error ? err.name : "erreur inconnue",
+          );
+          return [];
+        })
+      ).map((h) => ({
         id: h.id,
         type: h.type,
         libelle: h.libelle,
