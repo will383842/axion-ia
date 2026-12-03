@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-// @ts-expect-error module .mjs sans types
 import { fenetres, totaux, rendreResume } from "../../../scripts/perf/suivi-gsc-galerie.mjs";
 
 describe("suivi GSC galerie (G6)", () => {
