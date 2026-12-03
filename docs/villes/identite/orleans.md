@@ -12,7 +12,7 @@ Chaque année, Orléans commémore la libération de la ville le 8 mai 1429, apr
 
 ### Paragraphe 2
 
-Fondée en 1797, la maison Martin-Pouret perpétue le vinaigre d’Orléans ; ses nouveaux ateliers se trouvent à Boigny-sur-Bionne, commune de la métropole, où l’office de tourisme organise des visites guidées. Au Parc floral de la Source, jardin remarquable appartenant à la Ville, l’on découvre au cœur des allées la source du Loiret, résurgence de la Loire.
+Au Parc floral de la Source, jardin remarquable appartenant à la Ville, l’on découvre au cœur des allées la source du Loiret, résurgence de la Loire.
 
 - Sources : https://orleans-metropole.fr/fileadmin/orleans-metropole/MEDIA/presse/DOVL-Visite_guidee_Martin_Pouret.pdf · https://www.orleans.fr/fileadmin/news/document/environnement/parcs-jardins/Plaquette_parc_floral_saison_2026.pdf · https://www.culture.gouv.fr/regions/drac-centre-val-de-loire/Nos-secteurs-d-activite/Jardins-Paysages/Jardins-remarquables-en-Centre-Val-de-Loire/Loiret (consultées le 2026-12-03).
 
@@ -24,8 +24,9 @@ Orléans Métropole et la communauté de communes de la Beauce-Loirétaine forme
 
 ## Notes de vérification
 
-- Chaque fait du texte est affiché par les résultats de recherche des sources listées ; la commune voisine (Saint-Nicolas-de-Port, Boigny-sur-Bionne, Saint-Gilles, Garons, Manduel, Villers-lès-Nancy) est dite voisine ou située aux alentours, jamais attribuée à la ville.
+- Chaque fait du texte est affiché par les résultats de recherche des sources listées .
 
 ## Écartés (doute)
 
 - Écartés : Safran du Gâtinais (sources divergentes sur la création de l'association de 1987) ; stratégie économique 2040 et ses cinq filières (liste non affichée par les résultats) ; réseau de chaleur du Pôle 45, Digital Loire Valley, filière santé (non revérifiés) ; Fleury-les-Aubrais pour Martin-Pouret et fûts de chêne (sources secondaires) ; surface du Parc floral (30 ou 35 ha) ; Cotignac, Orléans AOC.
+- Maison Martin-Pouret (entreprise privée) : retirée du texte public.

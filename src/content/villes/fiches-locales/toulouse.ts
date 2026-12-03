@@ -163,7 +163,7 @@ export const FICHE_TOULOUSE: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Le Capitole, bâtiment du XVIIIᵉ siècle, abrite l’hôtel de ville et le Théâtre du Capitole. La basilique Saint-Sernin, bâtie pour l’essentiel entre 1080 et 1120, est inscrite à l’UNESCO au titre des chemins de Compostelle. Le canal du Midi, classé lui aussi, relie Toulouse à la Méditerranée : un décor que les dirigeants de la ville longent chaque jour pour rejoindre un rendez-vous ou un atelier.",
+          "Le Capitole, bâtiment du XVIIIᵉ siècle, abrite l’hôtel de ville et le Théâtre du Capitole. La basilique Saint-Sernin, bâtie pour l’essentiel entre 1080 et 1120, est inscrite à l’UNESCO au titre des chemins de Compostelle. Le canal du Midi, inscrit lui aussi au patrimoine mondial, relie Toulouse à la Méditerranée.",
         sources: [
           "https://www.toulouse-tourisme.com/en/unmissables/",
           "https://www.toulouse-tourisme.com/?p=5907",
@@ -182,11 +182,9 @@ export const FICHE_TOULOUSE: FicheLocale = {
       },
       {
         texte:
-          "L’aéronautique et l’espace ont leur pôle : Aerospace Valley, créé en 2005, couvre l’Occitanie et la Nouvelle-Aquitaine. Le site Airbus Jean-Luc Lagardère, contigu à l’aéroport de Toulouse-Blagnac et ouvert en 2004 pour l’A380, a vu inaugurer le 15 juin 2026 une seconde ligne d’assemblage final A320, après la première de juillet 2023. À Blagnac, commune voisine, le musée Aeroscopia conserve le premier prototype d’A320 et l’A380 MSN002.",
+          "L’aéronautique et l’espace ont leur pôle : Aerospace Valley, créé en 2005, couvre l’Occitanie et la Nouvelle-Aquitaine. À Blagnac, commune voisine, le musée Aeroscopia conserve le premier prototype d’A320 et l’A380 MSN002.",
         sources: [
           "https://www.entreprises.gouv.fr/fr/innovation/poles-de-competitivite/aerospace-valley",
-          "https://www.airbus.com/en/newsroom/press-releases/2004-05-airbus-a380-assembly-site-is-opened-by-french-prime-minister",
-          "https://www.airbus.com/fr/newsroom/press-releases/2026-06-airbus-inaugure-une-deuxieme-ligne-dassemblage-final-de-la-famille-a320-a-toulouse",
           "https://www.aeroscopia.fr/en/infospratiques",
         ],
       },

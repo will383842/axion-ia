@@ -168,7 +168,7 @@ export const FICHE_NANTES: FicheLocale = {
       },
       {
         texte:
-          "Le Petit-Beurre est né à Nantes : selon Nantes Métropole, Louis Lefèvre-Utile a donné une dimension industrielle à la biscuiterie familiale avec le Petit-Beurre et la Paille d’Or. L’ancienne usine LU abrite aujourd’hui le Lieu Unique, ouvert le 1er janvier 2000 comme scène nationale. Au château des ducs de Bretagne, bâti à la fin du XVᵉ siècle par François II puis par sa fille Anne, le musée d’histoire retrace la ville depuis ses origines.",
+          "L’ancienne biscuiterie LU abrite aujourd’hui le Lieu Unique, ouvert le 1ᵉʳ janvier 2000 comme scène nationale. Au château des ducs de Bretagne, bâti à la fin du XVᵉ siècle par François II puis par sa fille Anne, le musée d’histoire retrace la ville depuis ses origines.",
         sources: [
           "https://metropole.nantes.fr/actualites/notre-histoire-la-saga-de-l-agroalimentaire-nantais",
           "https://lelieuunique.com/histoire",

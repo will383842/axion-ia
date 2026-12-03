@@ -12,7 +12,7 @@ L’hôtel de ville, édifié au XVIᵉ siècle, est le symbole de l’ancienne 
 
 ### Paragraphe 2 (63 mots)
 
-Chaque hiver, le marché de Noël s’installe place de la Réunion, autour du temple Saint-Étienne, et une étoffe de Noël nouvelle l’habille depuis vingt-huit ans. À l’occasion des 800 ans de la ville, la recette de la gaufre à la mulhousienne, vedette des pâtissiers pendant plusieurs siècles, a été retrouvée dans les archives, et le musée historique conserve de nombreux moules à gaufres.
+Chaque hiver, le marché de Noël s’installe place de la Réunion, autour du temple Saint-Étienne, et une étoffe de Noël nouvelle l’habille depuis 1998. À l’occasion des 800 ans de la ville, la recette de la gaufre à la mulhousienne, vedette des pâtissiers pendant plusieurs siècles, a été retrouvée dans les archives, et le musée historique conserve de nombreux moules à gaufres.
 
 - Sources : https://www.tourisme-mulhouse.com/en/experiences/mulhouse-christmas-market/ · https://www.tourisme-mulhouse.com/en/experiences/christmas-fabrics-in-mulhouse/ · https://www.mulhouse.fr/wp-content/uploads/2025/08/Ville-de-Mulhouse-CP-Un-concours-pour-celebrer-la-gaufre-a-la-mulhousienne.pdf · https://www.tourisme-mulhouse.com/en/inspiration/gourmet-stroll/ (consultées le 2026-12-03).
 
@@ -29,3 +29,4 @@ Sur les hauteurs du Rebberg, le parc zoologique et botanique, fondé en 1868, fu
 ## Écartés (doute)
 
 - Écartés : année de l’hôtel de ville (1552 ou 1553) et date des peintures de façade ; 1957 pour la filature des frères Schlumpf (dates divergentes) ; nombre de voitures de la collection ; fondation du Musée de l’Impression sur Étoffes (1833, 1857 ou 1954) et date de la première manufacture d’indiennes (source non institutionnelle) ; nombre de chalets du marché de Noël (90 ou 103) ; plateforme chimique de Chalampé, Bantzenheim et Ottmarsheim (sources non lisibles) ; port d’Ottmarsheim ; nombre de bâtiments de l’Écomusée (50, 60 ou 80) ; date d’entrée de la ville dans la gestion du zoo (1893, source unique).
+- « Depuis vingt-huit ans » : se périme ; remplacé par « depuis 1998 ».

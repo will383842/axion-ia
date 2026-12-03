@@ -6,7 +6,7 @@ Agglomération : Métropole du Grand Nancy. Consultation des sources : 2026-12-0
 
 ### Paragraphe 1
 
-La place Stanislas, la place de la Carrière et la place d’Alliance forment un seul bien inscrit au patrimoine mondial de l’UNESCO depuis 1983. Dans la même ville, l’Art nouveau porte un nom propre : l’École de Nancy, association créée en 1901 dont Émile Gallé fut le premier président. Le musée qui reprend ce nom a ouvert ses portes au public le 26 juin 1964 ; il rappelle ce que peut devenir un artisanat d’art quand ses ateliers s’organisent ensemble.
+La place Stanislas, la place de la Carrière et la place d’Alliance forment un seul bien inscrit au patrimoine mondial de l’UNESCO depuis 1983. Dans la même ville, l’Art nouveau porte un nom propre : l’École de Nancy, association créée en 1901 dont Émile Gallé fut le premier président. Le musée qui reprend ce nom a ouvert ses portes au public le 26 juin 1964 .
 
 - Sources : https://whc.unesco.org/ES/list/229 · https://musee-ecole-de-nancy.nancy.fr/en/art-nouveau/the-ecole-de-nancy · https://musee-ecole-de-nancy.nancy.fr/en/the-museum (consultées le 2026-12-03).
 
@@ -24,8 +24,9 @@ Aux alentours, à Saint-Nicolas-de-Port, la basilique, chef-d’œuvre du gothiq
 
 ## Notes de vérification
 
-- Chaque fait du texte est affiché par les résultats de recherche des sources listées ; la commune voisine (Saint-Nicolas-de-Port, Boigny-sur-Bionne, Saint-Gilles, Garons, Manduel, Villers-lès-Nancy) est dite voisine ou située aux alentours, jamais attribuée à la ville.
+- Chaque fait du texte est affiché par les résultats de recherche des sources listées ; Saint-Nicolas-de-Port et Villers-lès-Nancy sont dites situées aux alentours, jamais attribuées à Nancy.
 
 ## Écartés (doute)
 
 - Écartés : Marché central (pas de source confirmant ses caractéristiques) ; année 2018 d'inscription des fêtes de Saint-Nicolas et rebaptisage 2016 du jardin botanique (une seule source indirecte) ; Nancy Jazz Pulsations (sources secondaires, fondateurs divergents) ; dates divergentes de la Bergamote ; Macaron des Sœurs (source non relue dans cette passe) ; Technopôle, SEM Henri-Poincaré, cybersécurité (presse, non revérifiés) ; surfaces du jardin botanique (25, 27 ou 35 ha).
+- Commentaire sur l'artisanat d'art et les ateliers : sans source, retiré.

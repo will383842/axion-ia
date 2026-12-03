@@ -12,13 +12,13 @@ Marseille se dit la doyenne des villes françaises : en 600 avant J.-C., selon l
 
 ### Paragraphe 2 (85 mots)
 
-Le château d’eau du palais Longchamp, élevé entre 1862 et 1869, célèbre l’arrivée à Marseille des eaux de la Durance par le canal de Marseille. Le Mucem, qui occupe le J4 et le fort Saint-Jean, a ouvert en 2013, l’année où la ville était capitale européenne de la culture. Côté savoir-faire, l’office de tourisme fait remonter les premiers savonniers connus à la fin du XIVᵉ siècle, et des savonneries familiales comme le Fer à Cheval, la Savonnerie du Midi ou le Sérail poursuivent le métier.
+Le château d’eau du palais Longchamp, élevé entre 1862 et 1869, célèbre l’arrivée à Marseille des eaux de la Durance par le canal de Marseille. Le Mucem, qui occupe le J4 et le fort Saint-Jean, a ouvert en 2013, l’année où la ville était capitale européenne de la culture. Côté savoir-faire, l’office de tourisme fait remonter les premiers savonniers connus à la fin du XIVᵉ siècle.
 
 - Sources : https://www.marseille-tourisme.com/decouvrez-marseille/culture-et-patrimoine/palais-longchamp-marseille-fr-2799643/ · https://www.mucem.org/en/the-mucem · https://mucem.org/en/mucem-can-be-visited-on-three-unique-sites/j4/ · https://admin.mucem.org/wp-content/uploads/2025/06/mucem_ra_2013.pdf · https://www.marseille-tourisme.com/en/discover-marseille/traditions/marseille-soap/ (consultées le 2026-12-03).
 
 ### Paragraphe 3 (85 mots)
 
-Le Four des Navettes a été fondé en 1781 dans le quartier Saint-Victor ; chaque 2 février, une procession de la Chandeleur part du Vieux-Port vers l’abbaye, et l’archevêque bénit le four et les navettes. Dans la métropole, Aubagne, commune voisine, a pris le relais de Marseille, où fut tenue en 1803 la première foire aux santons ; celle d’Aubagne a été lancée en 1967 par le santonnier Marius Chave. À Cassis, autre voisine, l’appellation Cassis est reconnue en AOC depuis le 15 mai 1936.
+Chaque 2 février, une procession de la Chandeleur part du Vieux-Port vers l’abbaye, où l’archevêque bénit les navettes. Dans la métropole, Aubagne, commune voisine, s’est imposée comme la capitale du santon ; à Marseille, la première foire aux santons s’est tenue en 1803. À Cassis, autre voisine, l’appellation Cassis est reconnue en AOC depuis le 15 mai 1936.
 
 - Sources : https://www.marseille-tourisme.com/offres/le-four-des-navettes-marseille-2eme-fr-3951094/ · https://www.marseille-tourisme.com/decouvrez-marseille/traditions/la-chandeleur-a-marseille/ · https://www.culture.gouv.fr/fr/Media/Medias-creation-rapide/Les-savoir-faire-des-santonniers-de-Provence-Bouches-du-Rhone-VD.pdf · https://www.aubagne.fr/app/uploads/2024/06/livret-expo-santonniers-inspires.pdf · https://calanques-parcnational.fr/fr/terroir-de-cassis (consultées le 2026-12-03).
 
@@ -29,3 +29,4 @@ Le Four des Navettes a été fondé en 1781 dans le quartier Saint-Victor ; chaq
 ## Écartés (doute)
 
 - Écartés : savon de Marseille (pas d’appellation ; 1688, Colbert et nombre de savonneries divergent selon les sources) ; chiffres du Vieux-Port, hauteur 154 m contre 162 m de l’éperon (retenu : 154 m, office de tourisme) ; dates de la basilique et de la statue ; bouillabaisse, pastis, calisson (Aix-en-Provence) ; origine du biscuit navette (Aveyrous) ; Joliette 1842 ou 1844 ; longueur de la passerelle du Mucem (115 ou 135 m) ; Martigues (aucun détail sourcé) ; vue sur Cassis : surfaces et volumes (source non officielle) ; faits économiques Fos-Berre, câbles, Euroméditerranée (non repris : chiffres divergents ou sources non relues ici).
+- Four des Navettes, savonneries nommées (entreprises privées) : retirés ; Marius Chave 1967 : non confirmé ; Aubagne « a pris le relais » : inexact, la foire de Marseille continue.

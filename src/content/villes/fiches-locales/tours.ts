@@ -171,7 +171,7 @@ export const FICHE_TOURS: FicheLocale = {
       },
       {
         texte:
-          "Dans les environs, Vouvray, commune voisine, donne une AOP produite exclusivement à partir de chenin blanc, sur la rive droite de la Loire, en vins secs, demi-secs, moelleux et effervescents. Autre voisine, Villandry, dont le domaine est inscrit au patrimoine mondial depuis 2000, déploie son jardin d’ornement, son potager et son jardin d’eau.",
+          "Dans les environs, Vouvray, commune voisine, donne une AOP produite exclusivement à partir de chenin blanc, sur la rive droite de la Loire, en vins secs, demi-secs, moelleux et effervescents. Aux alentours, Villandry, dont le domaine est inscrit au patrimoine mondial depuis 2000, déploie son jardin d’ornement, son potager et son jardin d’eau.",
         sources: [
           "https://www.inao.gouv.fr/en/90th-anniversary-aop-vouvray",
           "https://www.tourainevaldeloire.com/en/offers/chateau-et-jardins-de-villandry-villandry-en-5153245/",

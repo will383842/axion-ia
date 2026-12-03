@@ -202,7 +202,7 @@ export const FICHE_MULHOUSE: FicheLocale = {
       },
       {
         texte:
-          "Chaque hiver, le marché de Noël s’installe place de la Réunion, autour du temple Saint-Étienne, et une étoffe de Noël nouvelle l’habille depuis vingt-huit ans. À l’occasion des 800 ans de la ville, la recette de la gaufre à la mulhousienne, vedette des pâtissiers pendant plusieurs siècles, a été retrouvée dans les archives, et le musée historique conserve de nombreux moules à gaufres.",
+          "Chaque hiver, le marché de Noël s’installe place de la Réunion, autour du temple Saint-Étienne, et une étoffe de Noël nouvelle l’habille depuis 1998. À l’occasion des 800 ans de la ville, la recette de la gaufre à la mulhousienne, vedette des pâtissiers pendant plusieurs siècles, a été retrouvée dans les archives, et le musée historique conserve de nombreux moules à gaufres.",
         sources: [
           "https://www.tourisme-mulhouse.com/en/experiences/mulhouse-christmas-market/",
           "https://www.tourisme-mulhouse.com/en/experiences/christmas-fabrics-in-mulhouse/",

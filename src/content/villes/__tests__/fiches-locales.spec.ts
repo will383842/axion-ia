@@ -228,7 +228,6 @@ const HOTES_AUTORISES = new Set([
   "whc.unesco.org",
   "www-rec.franceagrimer.fr",
   "www.aeroscopia.fr",
-  "www.airbus.com",
   "www.archives.montpellier.fr",
   "www.aubagne.fr",
   "www.centrepompidou-metz.fr",

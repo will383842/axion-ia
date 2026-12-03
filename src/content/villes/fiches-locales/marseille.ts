@@ -235,7 +235,7 @@ export const FICHE_MARSEILLE: FicheLocale = {
       },
       {
         texte:
-          "Le château d’eau du palais Longchamp, élevé entre 1862 et 1869, célèbre l’arrivée à Marseille des eaux de la Durance par le canal de Marseille. Le Mucem, qui occupe le J4 et le fort Saint-Jean, a ouvert en 2013, l’année où la ville était capitale européenne de la culture. Côté savoir-faire, l’office de tourisme fait remonter les premiers savonniers connus à la fin du XIVᵉ siècle, et des savonneries familiales comme le Fer à Cheval, la Savonnerie du Midi ou le Sérail poursuivent le métier.",
+          "Le château d’eau du palais Longchamp, élevé entre 1862 et 1869, célèbre l’arrivée à Marseille des eaux de la Durance par le canal de Marseille. Le Mucem, qui occupe le J4 et le fort Saint-Jean, a ouvert en 2013, l’année où la ville était capitale européenne de la culture. Côté savoir-faire, l’office de tourisme fait remonter les premiers savonniers connus à la fin du XIVᵉ siècle.",
         sources: [
           "https://www.marseille-tourisme.com/decouvrez-marseille/culture-et-patrimoine/palais-longchamp-marseille-fr-2799643/",
           "https://www.mucem.org/en/the-mucem",
@@ -246,7 +246,7 @@ export const FICHE_MARSEILLE: FicheLocale = {
       },
       {
         texte:
-          "Le Four des Navettes a été fondé en 1781 dans le quartier Saint-Victor ; chaque 2 février, une procession de la Chandeleur part du Vieux-Port vers l’abbaye, et l’archevêque bénit le four et les navettes. Dans la métropole, Aubagne, commune voisine, a pris le relais de Marseille, où fut tenue en 1803 la première foire aux santons ; celle d’Aubagne a été lancée en 1967 par le santonnier Marius Chave. À Cassis, autre voisine, l’appellation Cassis est reconnue en AOC depuis le 15 mai 1936.",
+          "Chaque 2 février, une procession de la Chandeleur part du Vieux-Port vers l’abbaye, où l’archevêque bénit les navettes. Dans la métropole, Aubagne, commune voisine, s’est imposée comme la capitale du santon ; à Marseille, la première foire aux santons s’est tenue en 1803. À Cassis, autre voisine, l’appellation Cassis est reconnue en AOC depuis le 15 mai 1936.",
         sources: [
           "https://www.marseille-tourisme.com/offres/le-four-des-navettes-marseille-2eme-fr-3951094/",
           "https://www.marseille-tourisme.com/decouvrez-marseille/traditions/la-chandeleur-a-marseille/",

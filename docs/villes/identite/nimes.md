@@ -6,7 +6,7 @@ Agglomération : Nîmes Métropole. Consultation des sources : 2026-12-03.
 
 ### Paragraphe 1
 
-La Maison Carrée a été inscrite au patrimoine mondial de l’UNESCO en 2023, ce qui porte à 51 le nombre de biens français ; le comité a retenu en premier lieu l’état de conservation exceptionnel du temple et son décor très raffiné. La zone tampon englobe l’écusson et le quartier des Jardins de la Fontaine, où la Tour Magne, la plus haute tour de l’enceinte romaine, domine un jardin à la française tracé en 1745 et labellisé « jardin remarquable ».
+La Maison Carrée a été inscrite au patrimoine mondial de l’UNESCO en 2023, elle est devenue le 51ᵉ bien français ; le comité a retenu en premier lieu l’état de conservation exceptionnel du temple et son décor très raffiné. La zone tampon englobe l’écusson et le quartier des Jardins de la Fontaine, où la Tour Magne, la plus haute tour de l’enceinte romaine, domine un jardin à la française tracé en 1745 et labellisé « jardin remarquable ».
 
 - Sources : https://www.culture.gouv.fr/regions/drac-occitanie/Actualites/Actualite-a-la-une/la-maison-carree-de-nimes-inscrite-au-patrimoine-mondial-de-l-unesco · https://www.nimes.fr/fileadmin/mediatheque/maison-carree/presentation-bien/maison-carree-inscrite-unesco.pdf · https://www.tourismegard.com/fr/fiche/patrimoine-culturel/jardins-de-la-fontaine-nimes_TFO6222971/ (consultées le 2026-12-03).
 
@@ -24,8 +24,9 @@ Côté activité économique, Nîmes Métropole aménage la ZAC Mitra, sur Saint
 
 ## Notes de vérification
 
-- Chaque fait du texte est affiché par les résultats de recherche des sources listées ; la commune voisine (Saint-Nicolas-de-Port, Boigny-sur-Bionne, Saint-Gilles, Garons, Manduel, Villers-lès-Nancy) est dite voisine ou située aux alentours, jamais attribuée à la ville.
+- Chaque fait du texte est affiché par les résultats de recherche des sources listées ; Saint-Gilles, Garons et Manduel sont dites communes de l'agglomération, jamais attribuées à Nîmes.
 
 ## Écartés (doute)
 
 - Écartés : brandade (aucune source institutionnelle lisible, origine contestée avec Montpellier, pas d'IGP) ; surface de la ZAC Mitra (160 ha selon la plaquette, 168 ha selon la carte des zones) ; Zone Nîmes Sud Oc'via et ses chiffres (non revérifiés) ; dates de construction des Arènes ; calendrier de la Féria (source secondaire seule) ; Taureau de Camargue ; nombre de communes de Nîmes Métropole.
+- Nombre total de biens français à l'UNESCO au présent : périmé, remplacé par « 51ᵉ bien français » (rang en 2023).

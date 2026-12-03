@@ -138,7 +138,7 @@ export const FICHE_TOULON: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "Le cours Lafayette aligne son marché provençal sur un kilomètre d’étals de fruits, de légumes, de fleurs et de textiles, un passage obligé avant d’ouvrir boutique ou atelier. La place Puget porte le nom du sculpteur toulonnais Pierre Puget et garde la fontaine des Trois-Dauphins, datée de 1782. L’Opéra de Toulon, élevé entre 1856 et 1862 sur les plans de Léon Feuchère, complète ce centre-ville où se croisent commerçants, artisans et dirigeants de petites structures.",
+          "Le cours Lafayette aligne son marché provençal sur un kilomètre d’étals de fruits, de légumes, de fleurs et de textiles. La place Puget porte le nom du sculpteur toulonnais Pierre Puget et garde la fontaine des Trois-Dauphins, datée de 1782. L’Opéra de Toulon, ouvert au public, complète ce centre-ville.",
         sources: [
           "https://provence-alpes-cotedazur.com/decouvrir/villes/var/toulon/marches/",
           "https://provence-alpes-cotedazur.com/en/things-to-do/events/all-events/provence-market-on-cours-lafayette-toulon-food-non-food-toulon-en-2873378/",
@@ -149,7 +149,7 @@ export const FICHE_TOULON: FicheLocale = {
       },
       {
         texte:
-          "Autour de la rade, la mer structure le décor. Le Musée national de la Marine, ouvert en 1814 sur le site de l’arsenal, fut le premier musée maritime de France. Le téléphérique du Faron, construit en 1958, mène à un sommet de 584 m qui domine la ville. Quant au Pôle Mer Méditerranée, labellisé par l’État en juillet 2005, il fédère autour du Technopôle de la Mer les acteurs de l’économie maritime et littorale, un réseau que beaucoup de dirigeants du bassin côtoient.",
+          "Autour de la rade, la mer structure le décor. Le Musée national de la Marine, ouvert en 1814 sur le site de l’arsenal, fut le premier musée maritime de France. Le téléphérique du Faron, construit en 1958, mène à un sommet de 584 m qui domine la ville. Quant au Pôle Mer Méditerranée, labellisé par l’État en juillet 2005, il fédère autour du Technopôle de la Mer les acteurs de l’économie maritime et littorale.",
         sources: [
           "https://musee-marine.fr/fileadmin/user_upload/_Generique_/Ressources/plan_de_visite/marine-brochures-toulon.pdf",
           "https://provence-alpes-cotedazur.com/que-faire/detente-et-loisirs/toutes-les-activites-detente-et-loisirs/telepherique-du-mont-faron-toulon-fr-2856538/",

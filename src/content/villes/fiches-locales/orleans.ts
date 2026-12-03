@@ -168,7 +168,7 @@ export const FICHE_ORLEANS: FicheLocale = {
       },
       {
         texte:
-          "Fondée en 1797, la maison Martin-Pouret perpétue le vinaigre d’Orléans ; ses nouveaux ateliers se trouvent à Boigny-sur-Bionne, commune de la métropole, où l’office de tourisme organise des visites guidées. Au Parc floral de la Source, jardin remarquable appartenant à la Ville, l’on découvre au cœur des allées la source du Loiret, résurgence de la Loire.",
+          "Au Parc floral de la Source, jardin remarquable appartenant à la Ville, l’on découvre au cœur des allées la source du Loiret, résurgence de la Loire.",
         sources: [
           "https://orleans-metropole.fr/fileadmin/orleans-metropole/MEDIA/presse/DOVL-Visite_guidee_Martin_Pouret.pdf",
           "https://www.orleans.fr/fileadmin/news/document/environnement/parcs-jardins/Plaquette_parc_floral_saison_2026.pdf",

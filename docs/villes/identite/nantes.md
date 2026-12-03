@@ -18,14 +18,15 @@ L’île de Nantes occupe d’anciens chantiers navals, où Les Machines de l’
 
 ### Paragraphe 3
 
-Le Petit-Beurre est né à Nantes : selon Nantes Métropole, Louis Lefèvre-Utile a donné une dimension industrielle à la biscuiterie familiale avec le Petit-Beurre et la Paille d’Or. L’ancienne usine LU abrite aujourd’hui le Lieu Unique, ouvert le 1er janvier 2000 comme scène nationale. Au château des ducs de Bretagne, bâti à la fin du XVᵉ siècle par François II puis par sa fille Anne, le musée d’histoire retrace la ville depuis ses origines.
+L’ancienne biscuiterie LU abrite aujourd’hui le Lieu Unique, ouvert le 1ᵉʳ janvier 2000 comme scène nationale. Au château des ducs de Bretagne, bâti à la fin du XVᵉ siècle par François II puis par sa fille Anne, le musée d’histoire retrace la ville depuis ses origines.
 
 - Sources : https://metropole.nantes.fr/actualites/notre-histoire-la-saga-de-l-agroalimentaire-nantais · https://lelieuunique.com/histoire · https://patrimonia.nantes.fr/fiches-encyclopediques/tour-lu/ · https://www.chateaunantes.fr/en/the-castle-2/history/ (consultées le 2026-12-03).
 
 ## Notes de vérification
 
-- Chaque fait du texte est affiché par les résultats de recherche des sources listées ; la commune voisine (Saint-Nicolas-de-Port, Boigny-sur-Bionne, Saint-Gilles, Garons, Manduel, Villers-lès-Nancy) est dite voisine ou située aux alentours, jamais attribuée à la ville.
+- Chaque fait du texte est affiché par les résultats de recherche des sources listées ; aucune marque ni entreprise privée n'est citée.
 
 ## Écartés (doute)
 
 - Écartés : année de fondation de LU et date du Petit-Beurre (1886 ou autre, sources divergentes) ; « le plus grand marché » (la métropole cite Île Gloriette à environ 300 exposants) ; nombre de communes du Muscadet Sèvre et Maine (19, 21 ou 23 selon les sources) ; fin d'activité des chantiers navals (1987, source touristique) ; gâteau nantais, beurre blanc (guides, paternité contestée) ; récompenses de tiers ; projets Euronantes et autres faits de presse non revérifiés.
+- Lefèvre-Utile, Petit-Beurre, Paille d'Or (marques privées) : retirés ; l'ancienne biscuiterie LU reste citée comme patrimoine.

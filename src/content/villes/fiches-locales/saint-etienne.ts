@@ -206,7 +206,7 @@ export const FICHE_SAINT_ETIENNE: FicheLocale = {
       },
       {
         texte:
-          "Autour de la ville, l’industrie reste une affaire de territoire. Andrézieux-Bouthéon et La Fouillouse se partagent un site de 120 hectares consacré aux activités industrielles, où le parc d’activités ZAIN s’adresse aux PME et aux entreprises de taille intermédiaire de l’industrie. À Rive-de-Gier, la cheminée de l’aciérie compte parmi les cheminées d’usine que Saint-Étienne Métropole met en lumière, en mémoire du passé industriel du territoire.",
+          "Autour de la ville, Andrézieux-Bouthéon et La Fouillouse se partagent un site de 120 hectares consacré aux activités industrielles, où le parc d’activités ZAIN s’adresse aux PME et aux entreprises de taille intermédiaire de l’industrie. À Rive-de-Gier, la cheminée de l’aciérie compte parmi les cheminées d’usine que Saint-Étienne Métropole met en lumière, en mémoire du passé industriel du territoire.",
         sources: [
           "https://eco.saint-etienne-metropole.fr/en/dedicated-business-parks/",
           "https://www.banquedesterritoires.fr/saint-etienne-metropole-pleins-feux-sur-les-cheminees-dusine-42",

@@ -178,7 +178,7 @@ export const FICHE_METZ: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "La cathédrale Saint-Étienne, dont la construction a commencé en 1220, doit son surnom de « lanterne du bon Dieu » à ses 6 500 m² de vitraux, où des verrières médiévales voisinent avec celles de Jacques Villon et de Marc Chagall. Sur la place de la Cathédrale, le marché couvert occupe un édifice que l’évêque avait commandé à Blondel, à la fin du XVIIIᵉ siècle, pour en faire un nouveau palais épiscopal ; le chantier, ouvert en 1785, fut interrompu par la Révolution.",
+          "La cathédrale Saint-Étienne, dont la construction a commencé en 1220, doit son surnom de « lanterne du bon Dieu » à ses 6 500 m² de vitraux, où des verrières médiévales voisinent avec celles de Jacques Villon et de Marc Chagall. Sur la place de la Cathédrale, le marché couvert occupe un édifice bâti d’après des plans de Blondel pour devenir un nouveau palais épiscopal ; le chantier, ouvert en 1785, fut interrompu par la Révolution.",
         sources: [
           "https://www.tourisme-metz.com/en/page/838145823-stained-glass-windows-in-saint-etienne-s-cathedral",
           "https://metz.fr/lieux/lieu-42.php",

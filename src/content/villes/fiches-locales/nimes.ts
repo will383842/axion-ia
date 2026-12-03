@@ -177,7 +177,7 @@ export const FICHE_NIMES: FicheLocale = {
     paragraphes: [
       {
         texte:
-          "La Maison Carrée a été inscrite au patrimoine mondial de l’UNESCO en 2023, ce qui porte à 51 le nombre de biens français ; le comité a retenu en premier lieu l’état de conservation exceptionnel du temple et son décor très raffiné. La zone tampon englobe l’écusson et le quartier des Jardins de la Fontaine, où la Tour Magne, la plus haute tour de l’enceinte romaine, domine un jardin à la française tracé en 1745 et labellisé « jardin remarquable ».",
+          "La Maison Carrée a été inscrite au patrimoine mondial de l’UNESCO en 2023, elle est devenue le 51ᵉ bien français ; le comité a retenu en premier lieu l’état de conservation exceptionnel du temple et son décor très raffiné. La zone tampon englobe l’écusson et le quartier des Jardins de la Fontaine, où la Tour Magne, la plus haute tour de l’enceinte romaine, domine un jardin à la française tracé en 1745 et labellisé « jardin remarquable ».",
         sources: [
           "https://www.culture.gouv.fr/regions/drac-occitanie/Actualites/Actualite-a-la-une/la-maison-carree-de-nimes-inscrite-au-patrimoine-mondial-de-l-unesco",
           "https://www.nimes.fr/fileadmin/mediatheque/maison-carree/presentation-bien/maison-carree-inscrite-unesco.pdf",
@@ -186,7 +186,7 @@ export const FICHE_NIMES: FicheLocale = {
       },
       {
         texte:
-          "L’olive de Nîmes est une olive verte entière de la seule variété picholine, en AOP depuis octobre 2014 ; l’huile d’olive de Nîmes, elle aussi AOP, se reconnaît à la prédominance de cette variété, autour de 70 %. Le syndicat des AOC Olive et huile d’olive de Nîmes a son siège au Mas de l’Agriculture, à Nîmes. Autour de la ville, les Costières de Nîmes (AOC) forment une AOC reconnue par l’INAO.",
+          "L’olive de Nîmes est une olive verte entière de la seule variété picholine, en AOP depuis octobre 2014 ; l’huile d’olive de Nîmes, elle aussi AOP, se reconnaît à la prédominance de cette variété, autour de 70 %. Le syndicat des AOC Olive et huile d’olive de Nîmes a son siège au Mas de l’Agriculture, à Nîmes. Autour de la ville, le vignoble des Costières de Nîmes bénéficie d’une AOC.",
         sources: [
           "https://www.inao.gouv.fr/fichier/CDCOliveDeNimes2015.pdf",
           "https://www.inao.gouv.fr/node/4819/printable/pdf",

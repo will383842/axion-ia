@@ -193,7 +193,7 @@ export const FICHE_PERPIGNAN: FicheLocale = {
       },
       {
         texte:
-          "À la fin de l’été, Visa pour l’image, né en 1989, installe le photojournalisme dans les lieux de la ville pendant une quinzaine de jours. La plateforme Saint-Charles International réunit commercialisation, transport et logistique des fruits et légumes, et un « train des primeurs » la relie à Rungis. Le terroir se lit aussi dans les appellations : l’AOP Muscat de Rivesaltes, reconnue en 1956, s’étend sur 89 communes des Pyrénées-Orientales et 9 de l’Aude, et les Abricots rouges du Roussillon bénéficient de l’AOP depuis 2016.",
+          "À la fin de l’été, Visa pour l’image, né en 1989, installe le photojournalisme dans les lieux de la ville pendant une quinzaine de jours. La plateforme Saint-Charles International réunit commercialisation, transport et logistique des fruits et légumes. Le terroir se lit aussi dans les appellations : l’AOP Muscat de Rivesaltes, reconnue en 1956, s’étend sur 89 communes des Pyrénées-Orientales et 9 de l’Aude, et les Abricots rouges du Roussillon bénéficient de l’AOP depuis 2016.",
         sources: [
           "https://www.tourisme-pyreneesorientales.com/en/agenda-en/major-events/visa-pour-limage-festival/",
           "https://www.tourisme-occitanie.com/agenda/temps-forts/visa-pour-l-image/",
