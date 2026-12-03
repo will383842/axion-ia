@@ -1,453 +1,398 @@
 [
- {
-  "slug": "axion-ia-williams-jullin-echange-atelier-ceramique",
-  "lot": "williams-8",
-  "module": "un-a-un",
-  "villeSlug": null,
-  "texteImage": "aucun texte lisible à retranscrire",
-  "credit": "Williams Jullin / Axion IA SAS",
-  "copyright": "Axion IA SAS",
-  "fiche": {
-   "title": "Artisan céramiste : parler d'IA en partant du geste",
-   "alt": "Williams Jullin, tasse en main sur un tabouret, face à une céramiste qui tient un échantillon d'émail",
-   "caption": "Mise en situation : un échange à l'atelier, où le métier passe avant le choix d'un outil.",
-   "description": "Vos soirées partent-elles à répondre aux demandes de commandes au lieu de préparer la prochaine cuisson ? Cette mise en situation place Williams Jullin sur un tabouret de bois, en pull écru, une tasse en grès à la main. En face, une céramiste en tablier montre un carreau d'essai aux tons bleu-vert. Derrière eux, des étagères chargées de bols et de pots d'émail. Imaginons un atelier de deux personnes : devis pour un restaurant, délais de séchage à expliquer, fiches de recettes éparpillées. Un accompagnement un à un permet de choisir une seule de ces tâches et de s'exercer dessus avec l'IA. La main et l'œil restent les vôtres. Racontez-nous votre atelier par la page de contact.",
-   "aiSummary": "Pour un artisan, Axion-IA propose un accompagnement un à un : choisir une tâche de bureau, s'y exercer avec l'IA et garder la main sur le métier.",
-   "metaTitle": "IA et artisanat d'art : commencer par le métier",
-   "metaDescription": "Une tasse, un carreau émaillé et des étagères de poteries : une mise en situation pour penser à la place de l'IA dans le bureau d'un atelier d'artisan.",
-   "ogTitle": "Avant l'outil, le geste",
-   "ogDescription": "À côté des pots d'émail, une question simple : quelle tâche de bureau vous éloigne du tour ?",
-   "embedTitle": "Conversation à l'atelier de céramique",
-   "keywordsPrimary": "IA pour artisan céramiste",
-   "keywordsSecondary": [
-    "devis d'atelier d'art",
-    "recettes d'émail à classer",
-    "accompagnement individuel IA"
-   ],
-   "faq": [
-    {
-     "question": "L'IA peut-elle toucher à ma façon de créer ?",
-     "reponse": "Seulement si vous le souhaitez. On peut la limiter aux écrits, au classement et à l'organisation, loin de vos pièces."
+  {
+    "slug": "axion-ia-williams-jullin-echange-atelier-ceramique",
+    "lot": "williams-8",
+    "module": "un-a-un",
+    "villeSlug": null,
+    "texteImage": "aucun texte lisible à retranscrire",
+    "credit": "Williams Jullin / Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Artisan céramiste : parler d'IA en partant du geste",
+      "alt": "Williams Jullin, tasse en main sur un tabouret, face à une céramiste qui tient un échantillon d'émail",
+      "caption": "Mise en situation : un échange à l'atelier, où le métier passe avant le choix d'un outil.",
+      "description": "Vos soirées partent-elles à répondre aux demandes de commandes au lieu de préparer la prochaine cuisson ? Cette mise en situation place Williams Jullin sur un tabouret de bois, en pull écru, une tasse en grès à la main. En face, une céramiste en tablier montre un carreau d'essai aux tons bleu-vert. Derrière eux, des étagères chargées de bols et de pots d'émail. Imaginons un atelier de deux personnes : devis pour un restaurant, délais de séchage à expliquer, fiches de recettes éparpillées. Un accompagnement un à un permet de choisir une seule de ces tâches et de s'exercer dessus avec l'IA. La main et l'œil restent les vôtres. Racontez-nous votre atelier par la page de contact.",
+      "aiSummary": "Pour un artisan, Axion-IA propose un accompagnement un à un : choisir une tâche de bureau, s'y exercer avec l'IA et garder la main sur le métier.",
+      "metaTitle": "IA et artisanat d'art : commencer par le métier",
+      "metaDescription": "Une tasse, un carreau émaillé et des étagères de poteries : une mise en situation pour penser à la place de l'IA dans le bureau d'un atelier d'artisan.",
+      "ogTitle": "Avant l'outil, le geste",
+      "ogDescription": "À côté des pots d'émail, une question simple : quelle tâche de bureau vous éloigne du tour ?",
+      "embedTitle": "Conversation à l'atelier de céramique",
+      "keywordsPrimary": "IA pour artisan céramiste",
+      "keywordsSecondary": [
+        "devis d'atelier d'art",
+        "recettes d'émail à classer",
+        "accompagnement individuel IA"
+      ],
+      "faq": [
+        {
+          "question": "L'IA peut-elle toucher à ma façon de créer ?",
+          "reponse": "Seulement si vous le souhaitez. On peut la limiter aux écrits, au classement et à l'organisation, loin de vos pièces."
+        },
+        {
+          "question": "Je travaille seul : un accompagnement a-t-il du sens ?",
+          "reponse": "Oui, le format un à un s'adapte à une seule personne et à ses propres documents."
+        },
+        {
+          "question": "Et si je me débrouille mal avec un ordinateur ?",
+          "reponse": "Ce n'est pas un obstacle. Savoir écrire un message et ouvrir un fichier suffit pour démarrer, le reste s'apprend en pratiquant."
+        }
+      ],
+      "liens": ["/fr/un-a-un", "/fr/formations", "/fr/contact"],
+      "angle": {
+        "profil": "TPE",
+        "situation": "commandes et devis traités après la journée d'atelier",
+        "secteur": "artisanat d'art",
+        "processus": ["devis-relances", "relation-client"],
+        "offre": "coaching"
+      }
     },
-    {
-     "question": "Je travaille seul : un accompagnement a-t-il du sens ?",
-     "reponse": "Oui, le format un à un s'adapte à une seule personne et à ses propres documents."
-    },
-    {
-     "question": "Et si je me débrouille mal avec un ordinateur ?",
-     "reponse": "Ce n'est pas un obstacle. Savoir écrire un message et ouvrir un fichier suffit pour démarrer, le reste s'apprend en pratiquant."
-    }
-   ],
-   "liens": [
-    "/fr/un-a-un",
-    "/fr/formations",
-    "/fr/contact"
-   ],
-   "angle": {
-    "profil": "TPE",
-    "situation": "commandes et devis traités après la journée d'atelier",
-    "secteur": "artisanat d'art",
-    "processus": [
-     "devis-relances",
-     "relation-client"
-    ],
-    "offre": "coaching"
-   }
+    "width": 1024,
+    "height": 1536
   },
-  "width": 1024,
-  "height": 1536
- },
- {
-  "slug": "axion-ia-williams-jullin-visite-atelier-industriel-tablette",
-  "lot": "williams-8",
-  "module": "audits",
-  "villeSlug": null,
-  "texteImage": "Axion-IA.com",
-  "credit": "Williams Jullin / Axion IA SAS",
-  "copyright": "Axion IA SAS",
-  "fiche": {
-   "title": "Audit IA en atelier : regarder avant de décider",
-   "alt": "Williams Jullin, tablette à la main, désigne un point au milieu des machines, logo Axion-IA en bas",
-   "caption": "Mise en situation : un tour d'atelier à pied pour repérer où le travail accroche.",
-   "description": "Savez-vous à quel poste l'information se perd entre deux équipes ? La scène montre Williams Jullin en chemise bleu clair, manches retroussées, qui marche dans une allée marquée de jaune. Il tient une tablette et pointe du doigt hors champ. Un opérateur portant un casque travaille à l'arrière, parmi les machines et les palettes. Prenons le cas d'un fabricant de pièces mécaniques : consignes notées sur un coin de carton, arrêts signalés de vive voix, tableau de suivi rempli le soir. L'audit observe ces trajets tels qu'ils se déroulent, avec ceux qui les vivent. Il distingue ensuite ce qui relève de l'organisation et ce que l'IA pourrait soulager. Proposez-nous un périmètre via la page de contact.",
-   "aiSummary": "Axion-IA propose un audit qui observe l'atelier poste par poste, puis sépare les problèmes d'organisation des tâches où l'IA peut réellement aider.",
-   "metaTitle": "Audit IA d'un atelier industriel, poste par poste",
-   "metaDescription": "Tablette en main au milieu des machines : une mise en situation sur la visite de terrain qui précède tout choix d'outil d'IA dans un atelier industriel.",
-   "ogTitle": "Faire le tour avant de choisir",
-   "ogDescription": "Une allée, des machines et un doigt pointé : l'audit commence là où le travail se fait.",
-   "embedTitle": "Visite d'atelier avec tablette",
-   "keywordsPrimary": "audit IA atelier industriel",
-   "keywordsSecondary": [
-    "visite poste par poste",
-    "consignes entre équipes",
-    "suivi des arrêts machine"
-   ],
-   "faq": [
-    {
-     "question": "La production doit-elle s'arrêter pendant la visite ?",
-     "reponse": "L'idée est d'observer le travail en cours. Les temps d'échange se calent avec le responsable d'atelier."
+  {
+    "slug": "axion-ia-williams-jullin-visite-atelier-industriel-tablette",
+    "lot": "williams-8",
+    "module": "audits",
+    "villeSlug": null,
+    "texteImage": "Axion-IA.com",
+    "credit": "Williams Jullin / Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Audit IA en atelier : regarder avant de décider",
+      "alt": "Williams Jullin, tablette à la main, désigne un point au milieu des machines, logo Axion-IA en bas",
+      "caption": "Mise en situation : un tour d'atelier à pied pour repérer où le travail accroche.",
+      "description": "Savez-vous à quel poste l'information se perd entre deux équipes ? La scène montre Williams Jullin en chemise bleu clair, manches retroussées, qui marche dans une allée marquée de jaune. Il tient une tablette et pointe du doigt hors champ. Un opérateur portant un casque travaille à l'arrière, parmi les machines et les palettes. Prenons le cas d'un fabricant de pièces mécaniques : consignes notées sur un coin de carton, arrêts signalés de vive voix, tableau de suivi rempli le soir. L'audit observe ces trajets tels qu'ils se déroulent, avec ceux qui les vivent. Il distingue ensuite ce qui relève de l'organisation et ce que l'IA pourrait soulager. Proposez-nous un périmètre via la page de contact.",
+      "aiSummary": "Axion-IA propose un audit qui observe l'atelier poste par poste, puis sépare les problèmes d'organisation des tâches où l'IA peut réellement aider.",
+      "metaTitle": "Audit IA d'un atelier industriel, poste par poste",
+      "metaDescription": "Tablette en main au milieu des machines : une mise en situation sur la visite de terrain qui précède tout choix d'outil d'IA dans un atelier industriel.",
+      "ogTitle": "Faire le tour avant de choisir",
+      "ogDescription": "Une allée, des machines et un doigt pointé : l'audit commence là où le travail se fait.",
+      "embedTitle": "Visite d'atelier avec tablette",
+      "keywordsPrimary": "audit IA atelier industriel",
+      "keywordsSecondary": [
+        "visite poste par poste",
+        "consignes entre équipes",
+        "suivi des arrêts machine"
+      ],
+      "faq": [
+        {
+          "question": "La production doit-elle s'arrêter pendant la visite ?",
+          "reponse": "L'idée est d'observer le travail en cours. Les temps d'échange se calent avec le responsable d'atelier."
+        },
+        {
+          "question": "Les opérateurs sont-ils associés ?",
+          "reponse": "Leur avis compte beaucoup : ils connaissent les contournements que les procédures écrites ne montrent pas."
+        },
+        {
+          "question": "Et si l'IA n'apporte rien à un poste ?",
+          "reponse": "L'audit le dit franchement. Un affichage clair ou une règle simple règle parfois mieux la difficulté."
+        }
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "angle": {
+        "profil": "PME",
+        "situation": "informations perdues entre deux équipes de production",
+        "secteur": "mécanique industrielle",
+        "processus": ["production-chantier", "communication"],
+        "offre": "audit"
+      }
     },
-    {
-     "question": "Les opérateurs sont-ils associés ?",
-     "reponse": "Leur avis compte beaucoup : ils connaissent les contournements que les procédures écrites ne montrent pas."
-    },
-    {
-     "question": "Et si l'IA n'apporte rien à un poste ?",
-     "reponse": "L'audit le dit franchement. Un affichage clair ou une règle simple règle parfois mieux la difficulté."
-    }
-   ],
-   "liens": [
-    "/fr/audit",
-    "/fr/implementation",
-    "/fr/contact"
-   ],
-   "angle": {
-    "profil": "PME",
-    "situation": "informations perdues entre deux équipes de production",
-    "secteur": "mécanique industrielle",
-    "processus": [
-     "production-chantier",
-     "communication"
-    ],
-    "offre": "audit"
-   }
+    "width": 1000,
+    "height": 1500
   },
-  "width": 1000,
-  "height": 1500
- },
- {
-  "slug": "axion-ia-williams-jullin-discussion-atelier-bureau",
-  "lot": "williams-8",
-  "module": "interventions",
-  "villeSlug": null,
-  "texteImage": "aucun texte lisible à retranscrire",
-  "credit": "Williams Jullin / Axion IA SAS",
-  "copyright": "Axion IA SAS",
-  "fiche": {
-   "title": "Parler d'IA debout, entre établi et bureau",
-   "alt": "Williams Jullin, veste beige, explique de la main une idée à un interlocuteur près d'une verrière d'atelier",
-   "caption": "Mise en situation : une conversation sans jargon, au plus près de l'activité.",
-   "description": "Un salarié vous demande s'il peut se servir d'un assistant d'IA, et vous ne savez quoi répondre ? Ici, Williams Jullin se tient debout, veste beige ouverte sur un tee-shirt blanc, une main à la hanche et l'autre en train d'illustrer son propos. Son interlocuteur est vu de dos. Un plan de travail en bois porte un ordinateur fermé et quelques feuilles, devant une verrière donnant sur l'atelier. Pensons à un fabricant d'agencements sur mesure, où chacun essaie des outils dans son coin. Une formation donne des repères communs : ce qu'on peut confier à l'IA, ce qu'on garde pour soi, comment relire une réponse. Précisez-nous combien de personnes sont concernées en nous écrivant.",
-   "aiSummary": "Quand chacun teste l'IA dans son coin, Axion-IA propose une formation pour poser des règles communes, protéger les informations et relire les réponses.",
-   "metaTitle": "Former son équipe à l'IA avec des mots simples",
-   "metaDescription": "Veste beige, geste de la main et verrière d'atelier : une mise en situation pour ouvrir dans votre entreprise une discussion claire sur l'usage de l'IA.",
-   "ogTitle": "A-t-on le droit de s'en servir ?",
-   "ogDescription": "Une conversation debout, près de l'établi, sur les règles à fixer avant que chacun improvise.",
-   "embedTitle": "Échange près de la verrière",
-   "keywordsPrimary": "formation IA pour les salariés",
-   "keywordsSecondary": [
-    "règles d'usage de l'IA",
-    "agencement sur mesure",
-    "relecture des réponses"
-   ],
-   "faq": [
-    {
-     "question": "Faut-il interdire l'IA en attendant d'y voir clair ?",
-     "reponse": "Une consigne provisoire sur les données sensibles est souvent plus tenable qu'une interdiction que personne ne vérifie."
+  {
+    "slug": "axion-ia-williams-jullin-discussion-atelier-bureau",
+    "lot": "williams-8",
+    "module": "interventions",
+    "villeSlug": null,
+    "texteImage": "aucun texte lisible à retranscrire",
+    "credit": "Williams Jullin / Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Parler d'IA debout, entre établi et bureau",
+      "alt": "Williams Jullin, veste beige, explique de la main une idée à un interlocuteur près d'une verrière d'atelier",
+      "caption": "Mise en situation : une conversation sans jargon, au plus près de l'activité.",
+      "description": "Un salarié vous demande s'il peut se servir d'un assistant d'IA, et vous ne savez quoi répondre ? Ici, Williams Jullin se tient debout, veste beige ouverte sur un tee-shirt blanc, une main à la hanche et l'autre en train d'illustrer son propos. Son interlocuteur est vu de dos. Un plan de travail en bois porte un ordinateur fermé et quelques feuilles, devant une verrière donnant sur l'atelier. Pensons à un fabricant d'agencements sur mesure, où chacun essaie des outils dans son coin. Une formation donne des repères communs : ce qu'on peut confier à l'IA, ce qu'on garde pour soi, comment relire une réponse. Précisez-nous combien de personnes sont concernées en nous écrivant.",
+      "aiSummary": "Quand chacun teste l'IA dans son coin, Axion-IA propose une formation pour poser des règles communes, protéger les informations et relire les réponses.",
+      "metaTitle": "Former son équipe à l'IA avec des mots simples",
+      "metaDescription": "Veste beige, geste de la main et verrière d'atelier : une mise en situation pour ouvrir dans votre entreprise une discussion claire sur l'usage de l'IA.",
+      "ogTitle": "A-t-on le droit de s'en servir ?",
+      "ogDescription": "Une conversation debout, près de l'établi, sur les règles à fixer avant que chacun improvise.",
+      "embedTitle": "Échange près de la verrière",
+      "keywordsPrimary": "formation IA pour les salariés",
+      "keywordsSecondary": [
+        "règles d'usage de l'IA",
+        "agencement sur mesure",
+        "relecture des réponses"
+      ],
+      "faq": [
+        {
+          "question": "Faut-il interdire l'IA en attendant d'y voir clair ?",
+          "reponse": "Une consigne provisoire sur les données sensibles est souvent plus tenable qu'une interdiction que personne ne vérifie."
+        },
+        {
+          "question": "Les salariés d'atelier sont-ils concernés ?",
+          "reponse": "Dès qu'ils rédigent, cherchent une information ou préparent un compte rendu, les exemples peuvent coller à leur poste."
+        }
+      ],
+      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
+      "angle": {
+        "profil": "PME",
+        "situation": "salariés qui essaient l'IA sans règle commune",
+        "secteur": "agencement sur mesure",
+        "processus": ["communication", "qualite"],
+        "offre": "formations"
+      }
     },
-    {
-     "question": "Les salariés d'atelier sont-ils concernés ?",
-     "reponse": "Dès qu'ils rédigent, cherchent une information ou préparent un compte rendu, les exemples peuvent coller à leur poste."
-    }
-   ],
-   "liens": [
-    "/fr/formations",
-    "/fr/journee-ia",
-    "/fr/contact"
-   ],
-   "angle": {
-    "profil": "PME",
-    "situation": "salariés qui essaient l'IA sans règle commune",
-    "secteur": "agencement sur mesure",
-    "processus": [
-     "communication",
-     "qualite"
-    ],
-    "offre": "formations"
-   }
+    "width": 1122,
+    "height": 1402
   },
-  "width": 1122,
-  "height": 1402
- },
- {
-  "slug": "axion-ia-williams-jullin-presentation-ia-controle-qualite-industrie",
-  "lot": "williams-8",
-  "module": "implementations",
-  "villeSlug": null,
-  "texteImage": "L'IA au service de notre PME industrielle. Un exemple concret : le contrôle qualité. Données atelier (mesures, photos, contrôles, production) ; IA (analyse et détection) ; Actions automatiques (alerte si écart, création d'une action corrective, information de l'équipe). Avant : contrôle manuel 3 h / jour. Après : 20 min / jour. Résultats pour l'entreprise : moins d'erreurs, gain de temps, meilleure qualité, réponses plus rapides. Axion-IA.com",
-  "credit": "Williams Jullin / Axion IA SAS",
-  "copyright": "Axion IA SAS",
-  "fiche": {
-   "title": "Contrôle qualité et IA : un exemple à débattre",
-   "alt": "Williams Jullin présente à une équipe en tenue d'atelier un écran sur le contrôle qualité assisté par l'IA",
-   "caption": "Mise en situation : un schéma projeté en atelier ; ses durées sont un exemple, pas un résultat.",
-   "description": "Un défaut repéré en fin de ligne vous oblige-t-il à remonter des heures de relevés ? Sur cette mise en situation, Williams Jullin, télécommande en main, commente un grand écran devant des personnes assises en veste de travail grise. Un homme bras croisés écoute à ses côtés. Le schéma va des mesures et photos de l'atelier à une analyse par l'IA, puis à des alertes. Les temps « avant » et « après » inscrits servent d'exemple : ils ne mesurent rien chez personne. Dans une usine d'injection plastique, par exemple, une mise en place partirait des contrôles déjà notés, et l'équipe qualité garderait la décision de bloquer un lot. Décrivez-nous vos relevés par le formulaire de contact.",
-   "aiSummary": "Axion-IA étudie la mise en place d'une IA qui signale les écarts à partir des contrôles existants, la décision restant à l'équipe qualité.",
-   "metaTitle": "IA et contrôle qualité en PME industrielle",
-   "metaDescription": "Un écran présente à l'atelier le trajet des mesures jusqu'aux alertes. Mise en situation à titre d'exemple, pour discuter qualité avec votre équipe.",
-   "ogTitle": "Qui décide quand l'alerte sonne ?",
-   "ogDescription": "Un schéma devant l'équipe d'atelier pour parler d'écarts, d'alertes et de responsabilité humaine.",
-   "embedTitle": "Schéma qualité présenté à l'atelier",
-   "keywordsPrimary": "IA contrôle qualité industrie",
-   "keywordsSecondary": [
-    "détection des écarts",
-    "injection plastique",
-    "action corrective en atelier"
-   ],
-   "faq": [
-    {
-     "question": "Les durées à l'écran valent-elles pour mon usine ?",
-     "reponse": "Non. Ce sont des chiffres d'exemple. Seule une étude de vos postes et de vos volumes permettrait d'estimer un effet."
+  {
+    "slug": "axion-ia-williams-jullin-presentation-ia-controle-qualite-industrie",
+    "lot": "williams-8",
+    "module": "implementations",
+    "villeSlug": null,
+    "texteImage": "L'IA au service de notre PME industrielle. Un exemple concret : le contrôle qualité. Données atelier (mesures, photos, contrôles, production) ; IA (analyse et détection) ; Actions automatiques (alerte si écart, création d'une action corrective, information de l'équipe). Avant : contrôle manuel 3 h / jour. Après : 20 min / jour. Résultats pour l'entreprise : moins d'erreurs, gain de temps, meilleure qualité, réponses plus rapides. Axion-IA.com",
+    "credit": "Williams Jullin / Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Contrôle qualité et IA : un exemple à débattre",
+      "alt": "Williams Jullin présente à une équipe en tenue d'atelier un écran sur le contrôle qualité assisté par l'IA",
+      "caption": "Mise en situation : un schéma projeté en atelier ; ses durées sont un exemple, pas un résultat.",
+      "description": "Un défaut repéré en fin de ligne vous oblige-t-il à remonter des heures de relevés ? Sur cette mise en situation, Williams Jullin, télécommande en main, commente un grand écran devant des personnes assises en veste de travail grise. Un homme bras croisés écoute à ses côtés. Le schéma va des mesures et photos de l'atelier à une analyse par l'IA, puis à des alertes. Les temps « avant » et « après » inscrits servent d'exemple : ils ne mesurent rien chez personne. Dans une usine d'injection plastique, par exemple, une mise en place partirait des contrôles déjà notés, et l'équipe qualité garderait la décision de bloquer un lot. Décrivez-nous vos relevés par le formulaire de contact.",
+      "aiSummary": "Axion-IA étudie la mise en place d'une IA qui signale les écarts à partir des contrôles existants, la décision restant à l'équipe qualité.",
+      "metaTitle": "IA et contrôle qualité en PME industrielle",
+      "metaDescription": "Un écran présente à l'atelier le trajet des mesures jusqu'aux alertes. Mise en situation à titre d'exemple, pour discuter qualité avec votre équipe.",
+      "ogTitle": "Qui décide quand l'alerte sonne ?",
+      "ogDescription": "Un schéma devant l'équipe d'atelier pour parler d'écarts, d'alertes et de responsabilité humaine.",
+      "embedTitle": "Schéma qualité présenté à l'atelier",
+      "keywordsPrimary": "IA contrôle qualité industrie",
+      "keywordsSecondary": [
+        "détection des écarts",
+        "injection plastique",
+        "action corrective en atelier"
+      ],
+      "faq": [
+        {
+          "question": "Les durées à l'écran valent-elles pour mon usine ?",
+          "reponse": "Non. Ce sont des chiffres d'exemple. Seule une étude de vos postes et de vos volumes permettrait d'estimer un effet."
+        },
+        {
+          "question": "Quelles données faut-il déjà avoir ?",
+          "reponse": "Des mesures, des photos ou des fiches de contrôle exploitables. Leur régularité se vérifie avant toute mise en place."
+        },
+        {
+          "question": "L'IA peut-elle écarter un lot toute seule ?",
+          "reponse": "Ce n'est pas souhaitable au départ. Elle signale, puis une personne habilitée examine la pièce et tranche."
+        }
+      ],
+      "liens": ["/fr/implementation", "/fr/audit", "/fr/contact"],
+      "angle": {
+        "profil": "PME",
+        "situation": "défaut découvert tard et relevés longs à remonter",
+        "secteur": "plasturgie",
+        "processus": ["qualite", "production-chantier"],
+        "offre": "implementation"
+      }
     },
-    {
-     "question": "Quelles données faut-il déjà avoir ?",
-     "reponse": "Des mesures, des photos ou des fiches de contrôle exploitables. Leur régularité se vérifie avant toute mise en place."
-    },
-    {
-     "question": "L'IA peut-elle écarter un lot toute seule ?",
-     "reponse": "Ce n'est pas souhaitable au départ. Elle signale, puis une personne habilitée examine la pièce et tranche."
-    }
-   ],
-   "liens": [
-    "/fr/implementation",
-    "/fr/audit",
-    "/fr/contact"
-   ],
-   "angle": {
-    "profil": "PME",
-    "situation": "défaut découvert tard et relevés longs à remonter",
-    "secteur": "plasturgie",
-    "processus": [
-     "qualite",
-     "production-chantier"
-    ],
-    "offre": "implementation"
-   }
+    "width": 1000,
+    "height": 1500
   },
-  "width": 1000,
-  "height": 1500
- },
- {
-  "slug": "axion-ia-williams-jullin-reunion-dirigeant",
-  "lot": "williams-8",
-  "module": "un-a-un",
-  "villeSlug": null,
-  "texteImage": "Axion-IA.com",
-  "credit": "Williams Jullin / Axion IA SAS",
-  "copyright": "Axion IA SAS",
-  "fiche": {
-   "title": "Dirigeant et IA : clarifier ses priorités d'abord",
-   "alt": "Williams Jullin en veste sombre, mains ouvertes à une table avec tasse blanche, porte-documents et ordinateur",
-   "caption": "Mise en situation : un tête-à-tête pour trier les idées avant d'engager un projet.",
-   "description": "On vous parle d'IA à chaque salon, mais par quel bout la prendre chez vous ? L'image met en scène Williams Jullin assis à une table de réunion, chemise claire à petits motifs sous une veste foncée, les deux mains écartées comme pour cadrer un sujet. Une tasse blanche, un porte-documents noir fermé et un coin d'ordinateur occupent le premier plan, devant des cloisons vitrées. Supposons un négociant en matériaux qui hésite entre ses relances, ses stocks et ses tableaux de marge. Un accompagnement individuel aide à classer ces chantiers, à essayer l'IA sur le plus pressant et à savoir dire non aux autres. Pour en discuter à votre rythme, laissez-nous un message.",
-   "aiSummary": "L'accompagnement individuel d'Axion-IA aide un dirigeant à classer ses priorités, à tester l'IA sur la plus pressante et à écarter le reste.",
-   "metaTitle": "Accompagnement IA du dirigeant, en tête-à-tête",
-   "metaDescription": "Mains ouvertes autour d'une table, café et dossier fermé : une mise en situation pour le dirigeant qui veut ordonner ses idées sur l'IA avant d'investir.",
-   "ogTitle": "Par quel bout commencer ?",
-   "ogDescription": "Un café, un dossier encore fermé et le temps de poser vos priorités à voix haute.",
-   "embedTitle": "Tête-à-tête autour d'une table",
-   "keywordsPrimary": "accompagnement IA dirigeant",
-   "keywordsSecondary": [
-    "priorités de l'entreprise",
-    "négoce de matériaux",
-    "tri des projets IA"
-   ],
-   "faq": [
-    {
-     "question": "Dois-je arriver avec un projet déjà défini ?",
-     "reponse": "Non. Une liste des irritants de votre semaine constitue déjà un bon point de départ."
+  {
+    "slug": "axion-ia-williams-jullin-reunion-dirigeant",
+    "lot": "williams-8",
+    "module": "un-a-un",
+    "villeSlug": null,
+    "texteImage": "Axion-IA.com",
+    "credit": "Williams Jullin / Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Dirigeant et IA : clarifier ses priorités d'abord",
+      "alt": "Williams Jullin en veste sombre, mains ouvertes à une table avec tasse blanche, porte-documents et ordinateur",
+      "caption": "Mise en situation : un tête-à-tête pour trier les idées avant d'engager un projet.",
+      "description": "On vous parle d'IA à chaque salon, mais par quel bout la prendre chez vous ? L'image met en scène Williams Jullin assis à une table de réunion, chemise claire à petits motifs sous une veste foncée, les deux mains écartées comme pour cadrer un sujet. Une tasse blanche, un porte-documents noir fermé et un coin d'ordinateur occupent le premier plan, devant des cloisons vitrées. Supposons un négociant en matériaux qui hésite entre ses relances, ses stocks et ses tableaux de marge. Un accompagnement individuel aide à classer ces chantiers, à essayer l'IA sur le plus pressant et à savoir dire non aux autres. Pour en discuter à votre rythme, laissez-nous un message.",
+      "aiSummary": "L'accompagnement individuel d'Axion-IA aide un dirigeant à classer ses priorités, à tester l'IA sur la plus pressante et à écarter le reste.",
+      "metaTitle": "Accompagnement IA du dirigeant, en tête-à-tête",
+      "metaDescription": "Mains ouvertes autour d'une table, café et dossier fermé : une mise en situation pour le dirigeant qui veut ordonner ses idées sur l'IA avant d'investir.",
+      "ogTitle": "Par quel bout commencer ?",
+      "ogDescription": "Un café, un dossier encore fermé et le temps de poser vos priorités à voix haute.",
+      "embedTitle": "Tête-à-tête autour d'une table",
+      "keywordsPrimary": "accompagnement IA dirigeant",
+      "keywordsSecondary": [
+        "priorités de l'entreprise",
+        "négoce de matériaux",
+        "tri des projets IA"
+      ],
+      "faq": [
+        {
+          "question": "Dois-je arriver avec un projet déjà défini ?",
+          "reponse": "Non. Une liste des irritants de votre semaine constitue déjà un bon point de départ."
+        },
+        {
+          "question": "Mes chiffres restent-ils confidentiels ?",
+          "reponse": "On convient avant de commencer de ce qui peut être montré, et les exercices peuvent porter sur des données fictives."
+        }
+      ],
+      "liens": ["/fr/un-a-un", "/fr/audit", "/fr/contact"],
+      "angle": {
+        "profil": "PME",
+        "situation": "dirigeant qui hésite entre plusieurs chantiers d'IA",
+        "secteur": "négoce de matériaux",
+        "processus": ["pilotage-chiffres", "achats-stocks"],
+        "offre": "coaching"
+      }
     },
-    {
-     "question": "Mes chiffres restent-ils confidentiels ?",
-     "reponse": "On convient avant de commencer de ce qui peut être montré, et les exercices peuvent porter sur des données fictives."
-    }
-   ],
-   "liens": [
-    "/fr/un-a-un",
-    "/fr/audit",
-    "/fr/contact"
-   ],
-   "angle": {
-    "profil": "PME",
-    "situation": "dirigeant qui hésite entre plusieurs chantiers d'IA",
-    "secteur": "négoce de matériaux",
-    "processus": [
-     "pilotage-chiffres",
-     "achats-stocks"
-    ],
-    "offre": "coaching"
-   }
+    "width": 1000,
+    "height": 1500
   },
-  "width": 1000,
-  "height": 1500
- },
- {
-  "slug": "axion-ia-williams-jullin-plans-atelier-menuiserie",
-  "lot": "williams-8",
-  "module": "audits",
-  "villeSlug": null,
-  "texteImage": "Axion-IA.com",
-  "credit": "Williams Jullin / Axion IA SAS",
-  "copyright": "Axion IA SAS",
-  "fiche": {
-   "title": "Menuiserie : des plans au devis, où va le temps ?",
-   "alt": "Williams Jullin penché sur des plans, crayon à la main, près d'un mètre ruban dans un atelier de menuiserie",
-   "caption": "Mise en situation : lire le plan ensemble avant de parler logiciel.",
-   "description": "Combien de fois recopiez-vous les mêmes cotes entre le plan, la liste de débit et le devis ? La mise en situation montre Williams Jullin en pull bleu gris, appuyé sur l'établi, qui suit un tracé avec la pointe d'un crayon. Un mètre ruban orange et noir est posé sur la feuille. Des planches sont dressées contre le mur de pierre, et la fenêtre laisse voir un feuillage d'automne. Prenez une petite entreprise qui fabrique et pose des escaliers. Un audit remonte le parcours d'une commande, de la prise de mesures à la facture, pour trouver les doubles saisies et les oublis. Les pistes d'IA viennent ensuite, s'il y en a. Envoyez-nous quelques lignes sur votre organisation.",
-   "aiSummary": "Pour une entreprise du bois ou du bâtiment, Axion-IA audite le trajet d'une commande afin de repérer doubles saisies, oublis et usages utiles de l'IA.",
-   "metaTitle": "Menuiserie et bâtiment : audit IA des devis",
-   "metaDescription": "Établi, plans dépliés et mètre ruban : une mise en situation sur le temps passé entre prise de cotes, devis et chantier dans les métiers du bois.",
-   "ogTitle": "Trois fois la même cote",
-   "ogDescription": "Du crayon sur le plan jusqu'à la facture, suivez le chemin d'une commande d'atelier.",
-   "embedTitle": "Plans sur l'établi du menuisier",
-   "keywordsPrimary": "IA pour menuiserie",
-   "keywordsSecondary": [
-    "devis d'escaliers",
-    "liste de débit",
-    "métiers du bois et du bâtiment"
-   ],
-   "faq": [
-    {
-     "question": "L'IA sait-elle lire un plan de fabrication ?",
-     "reponse": "Pas de façon sûre dans tous les cas. Toute cote reprise par un outil doit être contrôlée avant la découpe."
+  {
+    "slug": "axion-ia-williams-jullin-plans-atelier-menuiserie",
+    "lot": "williams-8",
+    "module": "audits",
+    "villeSlug": null,
+    "texteImage": "Axion-IA.com",
+    "credit": "Williams Jullin / Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Menuiserie : des plans au devis, où va le temps ?",
+      "alt": "Williams Jullin penché sur des plans, crayon à la main, près d'un mètre ruban dans un atelier de menuiserie",
+      "caption": "Mise en situation : lire le plan ensemble avant de parler logiciel.",
+      "description": "Combien de fois recopiez-vous les mêmes cotes entre le plan, la liste de débit et le devis ? La mise en situation montre Williams Jullin en pull bleu gris, appuyé sur l'établi, qui suit un tracé avec la pointe d'un crayon. Un mètre ruban orange et noir est posé sur la feuille. Des planches sont dressées contre le mur de pierre, et la fenêtre laisse voir un feuillage d'automne. Prenez une petite entreprise qui fabrique et pose des escaliers. Un audit remonte le parcours d'une commande, de la prise de mesures à la facture, pour trouver les doubles saisies et les oublis. Les pistes d'IA viennent ensuite, s'il y en a. Envoyez-nous quelques lignes sur votre organisation.",
+      "aiSummary": "Pour une entreprise du bois ou du bâtiment, Axion-IA audite le trajet d'une commande afin de repérer doubles saisies, oublis et usages utiles de l'IA.",
+      "metaTitle": "Menuiserie et bâtiment : audit IA des devis",
+      "metaDescription": "Établi, plans dépliés et mètre ruban : une mise en situation sur le temps passé entre prise de cotes, devis et chantier dans les métiers du bois.",
+      "ogTitle": "Trois fois la même cote",
+      "ogDescription": "Du crayon sur le plan jusqu'à la facture, suivez le chemin d'une commande d'atelier.",
+      "embedTitle": "Plans sur l'établi du menuisier",
+      "keywordsPrimary": "IA pour menuiserie",
+      "keywordsSecondary": [
+        "devis d'escaliers",
+        "liste de débit",
+        "métiers du bois et du bâtiment"
+      ],
+      "faq": [
+        {
+          "question": "L'IA sait-elle lire un plan de fabrication ?",
+          "reponse": "Pas de façon sûre dans tous les cas. Toute cote reprise par un outil doit être contrôlée avant la découpe."
+        },
+        {
+          "question": "Que préparer pour l'audit d'un petit atelier ?",
+          "reponse": "Un devis récent, le plan associé et le récit de ce qui s'est passé entre la commande et la pose."
+        },
+        {
+          "question": "Faut-il un ordinateur dans l'atelier ?",
+          "reponse": "Pas au départ. L'examen porte d'abord sur la façon dont les informations circulent, même sur papier."
+        }
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "angle": {
+        "profil": "TPE",
+        "situation": "cotes recopiées entre plan, débit et devis",
+        "secteur": "menuiserie",
+        "processus": ["devis-relances", "production-chantier"],
+        "offre": "audit"
+      }
     },
-    {
-     "question": "Que préparer pour l'audit d'un petit atelier ?",
-     "reponse": "Un devis récent, le plan associé et le récit de ce qui s'est passé entre la commande et la pose."
-    },
-    {
-     "question": "Faut-il un ordinateur dans l'atelier ?",
-     "reponse": "Pas au départ. L'examen porte d'abord sur la façon dont les informations circulent, même sur papier."
-    }
-   ],
-   "liens": [
-    "/fr/audit",
-    "/fr/implementation",
-    "/fr/contact"
-   ],
-   "angle": {
-    "profil": "TPE",
-    "situation": "cotes recopiées entre plan, débit et devis",
-    "secteur": "menuiserie",
-    "processus": [
-     "devis-relances",
-     "production-chantier"
-    ],
-    "offre": "audit"
-   }
+    "width": 1000,
+    "height": 1500
   },
-  "width": 1000,
-  "height": 1500
- },
- {
-  "slug": "axion-ia-williams-jullin-journee-ia-sante",
-  "lot": "williams-8",
-  "module": "interventions",
-  "villeSlug": null,
-  "texteImage": "Journée IA en santé. Audit, cas d'usage et formation des équipes. Tableau : Journée IA Santé ; Audit & besoins ; Cas d'usage prioritaires ; Formation des équipes ; Plan de déploiement. Écran : IA en Santé, des solutions concrètes pour votre établissement ; Organisation & plannings ; Traitement des documents (médical & administratif) ; Parcours patient ; Efficacité & qualité des soins. Axion-IA.com",
-  "credit": "Williams Jullin / Axion IA SAS",
-  "copyright": "Axion IA SAS",
-  "fiche": {
-   "title": "Journée IA en santé : partir des équipes de soin",
-   "alt": "Williams Jullin anime une table ronde de soignants, entre un tableau « Journée IA Santé » et un écran",
-   "caption": "Mise en situation : une réunion avec des soignants pour choisir les premiers sujets à traiter.",
-   "description": "Dans votre établissement, les plannings et les courriers prennent-ils le pas sur le temps auprès des patients ? La scène réunit autour d'une table ronde Williams Jullin, ordinateur ouvert, et des personnes en blouse ou en tenue bleue. Un tableau à feuilles énumère besoins, cas d'usage, formation et déploiement. L'écran évoque aussi l'organisation, les documents et le parcours patient. Pensons à un centre de santé dont le secrétariat croule sous les comptes rendus à classer. La Journée IA peut servir à choisir un sujet administratif précis et à repérer les limites à poser sur les données de santé. Aucun avis médical n'est confié à l'outil. Présentez-nous votre structure via la page de contact.",
-   "aiSummary": "La Journée IA d'Axion-IA peut aider une structure de santé à choisir un sujet administratif et à cadrer la protection des données des patients.",
-   "metaTitle": "Journée IA en établissement de santé",
-   "metaDescription": "Soignants autour d'une table, tableau à feuilles et écran : une mise en situation pour préparer une Journée IA centrée sur les besoins de vos équipes.",
-   "ogTitle": "Et si les soignants choisissaient le sujet ?",
-   "ogDescription": "Plannings, documents, parcours patient : une table ronde pour trier ce qui pèse sur l'équipe.",
-   "embedTitle": "Table ronde sur l'IA en santé",
-   "keywordsPrimary": "Journée IA santé",
-   "keywordsSecondary": [
-    "secrétariat médical",
-    "plannings des soignants",
-    "protection des données de santé"
-   ],
-   "faq": [
-    {
-     "question": "Peut-on utiliser de vrais dossiers de patients ?",
-     "reponse": "Non, mieux vaut travailler sur des exemples inventés tant que le cadre de protection n'est pas établi."
+  {
+    "slug": "axion-ia-williams-jullin-journee-ia-sante",
+    "lot": "williams-8",
+    "module": "interventions",
+    "villeSlug": null,
+    "texteImage": "Journée IA en santé. Audit, cas d'usage et formation des équipes. Tableau : Journée IA Santé ; Audit & besoins ; Cas d'usage prioritaires ; Formation des équipes ; Plan de déploiement. Écran : IA en Santé, des solutions concrètes pour votre établissement ; Organisation & plannings ; Traitement des documents (médical & administratif) ; Parcours patient ; Efficacité & qualité des soins. Axion-IA.com",
+    "credit": "Williams Jullin / Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Journée IA en santé : partir des équipes de soin",
+      "alt": "Williams Jullin anime une table ronde de soignants, entre un tableau « Journée IA Santé » et un écran",
+      "caption": "Mise en situation : une réunion avec des soignants pour choisir les premiers sujets à traiter.",
+      "description": "Dans votre établissement, les plannings et les courriers prennent-ils le pas sur le temps auprès des patients ? La scène réunit autour d'une table ronde Williams Jullin, ordinateur ouvert, et des personnes en blouse ou en tenue bleue. Un tableau à feuilles énumère besoins, cas d'usage, formation et déploiement. L'écran évoque aussi l'organisation, les documents et le parcours patient. Pensons à un centre de santé dont le secrétariat croule sous les comptes rendus à classer. La Journée IA peut servir à choisir un sujet administratif précis et à repérer les limites à poser sur les données de santé. Aucun avis médical n'est confié à l'outil. Présentez-nous votre structure via la page de contact.",
+      "aiSummary": "La Journée IA d'Axion-IA peut aider une structure de santé à choisir un sujet administratif et à cadrer la protection des données des patients.",
+      "metaTitle": "Journée IA en établissement de santé",
+      "metaDescription": "Soignants autour d'une table, tableau à feuilles et écran : une mise en situation pour préparer une Journée IA centrée sur les besoins de vos équipes.",
+      "ogTitle": "Et si les soignants choisissaient le sujet ?",
+      "ogDescription": "Plannings, documents, parcours patient : une table ronde pour trier ce qui pèse sur l'équipe.",
+      "embedTitle": "Table ronde sur l'IA en santé",
+      "keywordsPrimary": "Journée IA santé",
+      "keywordsSecondary": [
+        "secrétariat médical",
+        "plannings des soignants",
+        "protection des données de santé"
+      ],
+      "faq": [
+        {
+          "question": "Peut-on utiliser de vrais dossiers de patients ?",
+          "reponse": "Non, mieux vaut travailler sur des exemples inventés tant que le cadre de protection n'est pas établi."
+        },
+        {
+          "question": "Qui inviter autour de la table ?",
+          "reponse": "La direction, des soignants, le secrétariat et la personne chargée des données, pour croiser leurs contraintes."
+        },
+        {
+          "question": "L'IA pose-t-elle un diagnostic dans ce cadre ?",
+          "reponse": "Non. Les sujets évoqués ici concernent l'organisation et les écrits ; le soin reste l'affaire des professionnels."
+        }
+      ],
+      "liens": ["/fr/journee-ia", "/fr/formations", "/fr/contact"],
+      "angle": {
+        "profil": "PME",
+        "situation": "secrétariat débordé par les documents à classer",
+        "secteur": "santé",
+        "processus": ["planning", "paperasse-facturation"],
+        "offre": "journeeIa"
+      }
     },
-    {
-     "question": "Qui inviter autour de la table ?",
-     "reponse": "La direction, des soignants, le secrétariat et la personne chargée des données, pour croiser leurs contraintes."
-    },
-    {
-     "question": "L'IA pose-t-elle un diagnostic dans ce cadre ?",
-     "reponse": "Non. Les sujets évoqués ici concernent l'organisation et les écrits ; le soin reste l'affaire des professionnels."
-    }
-   ],
-   "liens": [
-    "/fr/journee-ia",
-    "/fr/formations",
-    "/fr/contact"
-   ],
-   "angle": {
-    "profil": "PME",
-    "situation": "secrétariat débordé par les documents à classer",
-    "secteur": "santé",
-    "processus": [
-     "planning",
-     "paperasse-facturation"
-    ],
-    "offre": "journeeIa"
-   }
+    "width": 1000,
+    "height": 1500
   },
-  "width": 1000,
-  "height": 1500
- },
- {
-  "slug": "axion-ia-williams-jullin-portrait-salle-de-reunion",
-  "lot": "williams-8",
-  "module": "interventions",
-  "villeSlug": null,
-  "texteImage": "texte à l'écran et sur le carnet illisible",
-  "credit": "Williams Jullin / Axion IA SAS",
-  "copyright": "Axion IA SAS",
-  "fiche": {
-   "title": "Williams Jullin, fondateur d'Axion IA",
-   "alt": "Portrait de Williams Jullin en pull marine, à une table de réunion, avec un interlocuteur à lunettes derrière",
-   "caption": "Mise en situation : portrait de Williams Jullin, fondateur d'Axion IA, en salle de réunion.",
-   "description": "Qui se trouve derrière Axion-IA ? Ce portrait en mise en situation présente son fondateur, Williams Jullin, cadré de près en pull marine et col de chemise clair, regard tourné vers l'objectif. Au second plan, un homme à lunettes est installé devant un ordinateur portable. Sur la table en bois : un gobelet, un téléphone et un carnet ouvert avec son stylo. Un écran mural affiche des éléments que l'on ne peut pas lire. Axion-IA s'adresse aux dirigeants de toute la France qui abordent l'intelligence artificielle : audit, formation, mise en place ou Journée IA. Si vous dirigez par exemple un cabinet de conseil et cherchez par où débuter, exposez-nous votre question par la page de contact.",
-   "aiSummary": "Williams Jullin est le fondateur d'Axion-IA, qui accompagne les dirigeants partout en France dans leurs premiers usages de l'intelligence artificielle.",
-   "metaTitle": "Williams Jullin, fondateur d'Axion-IA",
-   "metaDescription": "Portrait en mise en situation de Williams Jullin, fondateur d'Axion-IA, à une table de réunion. Découvrez l'accompagnement proposé aux dirigeants.",
-   "ogTitle": "Le visage derrière Axion-IA",
-   "ogDescription": "Pull marine, carnet ouvert et salle de réunion : un portrait du fondateur d'Axion-IA.",
-   "embedTitle": "Portrait de Williams Jullin",
-   "keywordsPrimary": "Williams Jullin Axion-IA",
-   "keywordsSecondary": [
-    "fondateur d'Axion-IA",
-    "accompagnement des dirigeants",
-    "premiers usages de l'IA"
-   ],
-   "faq": [
-    {
-     "question": "À qui s'adresse Axion-IA ?",
-     "reponse": "Aux dirigeants qui veulent comprendre ce que l'intelligence artificielle peut changer dans leur entreprise, partout en France."
+  {
+    "slug": "axion-ia-williams-jullin-portrait-salle-de-reunion",
+    "lot": "williams-8",
+    "module": "interventions",
+    "villeSlug": null,
+    "texteImage": "texte à l'écran et sur le carnet illisible",
+    "credit": "Williams Jullin / Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "fiche": {
+      "title": "Williams Jullin, fondateur d'Axion IA",
+      "alt": "Portrait de Williams Jullin en pull marine, à une table de réunion, avec un interlocuteur à lunettes derrière",
+      "caption": "Mise en situation : portrait de Williams Jullin, fondateur d'Axion IA, en salle de réunion.",
+      "description": "Qui se trouve derrière Axion-IA ? Ce portrait en mise en situation présente son fondateur, Williams Jullin, cadré de près en pull marine et col de chemise clair, regard tourné vers l'objectif. Au second plan, un homme à lunettes est installé devant un ordinateur portable. Sur la table en bois : un gobelet, un téléphone et un carnet ouvert avec son stylo. Un écran mural affiche des éléments que l'on ne peut pas lire. Axion-IA s'adresse aux dirigeants de toute la France qui abordent l'intelligence artificielle : audit, formation, mise en place ou Journée IA. Si vous dirigez par exemple un cabinet de conseil et cherchez par où débuter, exposez-nous votre question par la page de contact.",
+      "aiSummary": "Williams Jullin est le fondateur d'Axion-IA, qui accompagne les dirigeants partout en France dans leurs premiers usages de l'intelligence artificielle.",
+      "metaTitle": "Williams Jullin, fondateur d'Axion-IA",
+      "metaDescription": "Portrait en mise en situation de Williams Jullin, fondateur d'Axion-IA, à une table de réunion. Découvrez l'accompagnement proposé aux dirigeants.",
+      "ogTitle": "Le visage derrière Axion-IA",
+      "ogDescription": "Pull marine, carnet ouvert et salle de réunion : un portrait du fondateur d'Axion-IA.",
+      "embedTitle": "Portrait de Williams Jullin",
+      "keywordsPrimary": "Williams Jullin Axion-IA",
+      "keywordsSecondary": [
+        "fondateur d'Axion-IA",
+        "accompagnement des dirigeants",
+        "premiers usages de l'IA"
+      ],
+      "faq": [
+        {
+          "question": "À qui s'adresse Axion-IA ?",
+          "reponse": "Aux dirigeants qui veulent comprendre ce que l'intelligence artificielle peut changer dans leur entreprise, partout en France."
+        },
+        {
+          "question": "Comment entrer en relation avec Axion-IA ?",
+          "reponse": "Par la page de contact du site, en décrivant en quelques mots votre activité et ce qui vous préoccupe."
+        }
+      ],
+      "liens": ["/fr/journee-ia", "/fr/audit", "/fr/contact"],
+      "angle": {
+        "profil": "PME",
+        "situation": "dirigeant qui veut savoir à qui il s'adresse",
+        "secteur": "conseil",
+        "processus": ["communication"],
+        "offre": "journeeIa"
+      }
     },
-    {
-     "question": "Comment entrer en relation avec Axion-IA ?",
-     "reponse": "Par la page de contact du site, en décrivant en quelques mots votre activité et ce qui vous préoccupe."
-    }
-   ],
-   "liens": [
-    "/fr/journee-ia",
-    "/fr/audit",
-    "/fr/contact"
-   ],
-   "angle": {
-    "profil": "PME",
-    "situation": "dirigeant qui veut savoir à qui il s'adresse",
-    "secteur": "conseil",
-    "processus": [
-     "communication"
-    ],
-    "offre": "journeeIa"
-   }
-  },
-  "width": 1086,
-  "height": 1448
- }
+    "width": 1086,
+    "height": 1448
+  }
 ]
