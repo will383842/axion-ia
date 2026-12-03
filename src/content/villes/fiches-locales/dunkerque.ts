@@ -90,7 +90,7 @@ export const FICHE_DUNKERQUE: FicheLocale = {
       nom: "Grand Port Maritime de Dunkerque",
       categorie: "zone",
       url: "https://www.dunkerque-port.fr/",
-      role: "établissement public de l'État, port Est et port Ouest sur 17 km de littoral",
+      role: "établissement public de l’État, port Est et port Ouest sur 17 km de littoral",
       consulteLe: "2026-12-03",
     },
     {
@@ -110,10 +110,10 @@ export const FICHE_DUNKERQUE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Dunkerque réunit, d’après l’Urssaf, 2 298 établissements employeurs privés et 27 526 salariés à fin 2025. Le commerce est premier par les établissements (486), suivi des services scientifiques, techniques et administratifs (400) et de l’hébergement-restauration (296). Par l’emploi, la part privée de l’administration, de l’enseignement et de la santé (4 747 salariés) passe devant les services (4 142) et le commerce (3 465). L’industrie compte aussi : 82 établissements d’autres produits industriels emploient 3 300 salariés, et les transports 2 719.",
+      "Dunkerque réunit, d’après l’Urssaf, 2 298 établissements employeurs privés et 27 526 salariés à fin 2025. Le commerce mène par les établissements (486), suivi des services scientifiques, techniques et administratifs (400) et de l’hébergement-restauration (296). Par l’emploi, la part privée de l’administration, de l’enseignement et de la santé (4 747 salariés) passe devant les services (4 142) et le commerce (3 465). L’industrie compte aussi : 82 établissements d’autres produits industriels emploient 3 300 salariés, et les transports 2 719.",
     ecosysteme:
       "Trois institutions publiques ou consulaires servent de repères. Le Grand Port Maritime de Dunkerque, établissement public de l’État, s’étend sur 17 kilomètres de littoral autour de deux sites, le port Est et le port Ouest. L’Université du Littoral Côte d’Opale possède des sites à Dunkerque, dont l’école d’ingénieurs EILCO. La CCI Littoral Hauts-de-France y tient une agence. Aucune entreprise n’est nommée : seules sont citées les institutions décrites par une page officielle.",
-    zone: "Dunkerque est la plus peuplée des 17 communes de la communauté urbaine, qui rassemble 191 478 habitants. Gravelines, Grande-Synthe, Coudekerque-Branche, Loon-Plage et Bourbourg en font partie, ce qui élargit le bassin d’entreprises bien au-delà de la ville. Quelle que soit la commune, la Journée IA se déroule chez vous. Le matin, nous regardons comment le travail circule, puis l’après-midi est une séance de formation pour 15 personnes au plus ; la veille de cette journée, un entretien gratuit sert de préparation.",
+    zone: "Dunkerque est la plus peuplée des 17 communes de la communauté urbaine, qui rassemble 191 478 habitants. Gravelines, Grande-Synthe, Coudekerque-Branche, Loon-Plage et Bourbourg en font partie, ce qui élargit le bassin d’entreprises bien au-delà de la ville. Quelle que soit la commune, c’est chez vous que se tient la Journée IA. Le matin, nous regardons comment le travail circule, puis l’après-midi est une séance de formation pour 15 personnes au plus. En amont, et avant toute réservation, un entretien gratuit de trois quarts d’heure permet de la préparer.",
   },
   faqLocale: [
     {
@@ -122,11 +122,11 @@ export const FICHE_DUNKERQUE: FicheLocale = {
     },
     {
       q: "Comment lire les chiffres de l’industrie à Dunkerque ?",
-      a: "Le chiffre communal ne retient que les établissements de la commune : 82 établissements d’autres produits industriels pour 3 300 salariés, et 21 dans l’énergie, l’eau et les industries extractives pour 804 salariés. Il ne remplace pas une lecture du bassin entier. Si votre atelier ou votre bureau d’études travaille pour l’industrie, la Journée IA part de vos tâches courantes : devis, fiches de suivi, comptes rendus.",
+      a: "Le chiffre communal ne retient que les établissements de la commune : 82 établissements d’autres produits industriels pour 3 300 salariés, et 21 dans l’énergie, l’eau et les industries extractives pour 804 salariés. Il ne remplace pas une lecture du bassin entier. Si votre atelier ou votre bureau d’études travaille pour l’industrie, la Journée IA s’appuie sur vos tâches courantes : devis, fiches de suivi, comptes rendus.",
     },
     {
       q: "Une entreprise de Gravelines ou de Grande-Synthe peut-elle réserver ?",
-      a: "Oui. Ces deux communes appartiennent, avec Dunkerque, aux 17 communes de la communauté urbaine (191 478 habitants). Observation le matin, formation l’après-midi : tout se passe chez vous, avec 15 personnes au plus. Nous arrêtons ensemble la date et l’adresse au cours d’un entretien gratuit, avant toute réservation.",
+      a: "Oui. Ces deux communes appartiennent, avec Dunkerque, aux 17 communes de la communauté urbaine (191 478 habitants). Le matin sert à observer, l’après-midi à former : tout se passe chez vous, avec 15 personnes au plus. Nous arrêtons ensemble la date et l’adresse au cours d’un entretien gratuit, avant toute réservation.",
     },
   ],
   identite: {
