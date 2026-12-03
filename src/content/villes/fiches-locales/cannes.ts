@@ -93,8 +93,8 @@ export const FICHE_CANNES: FicheLocale = {
     tissu:
       "Selon l’Urssaf, Cannes comptait fin 2025 4 026 employeurs privés pour 27 521 salariés. Le commerce a le plus d’établissements (986), mais l’hébergement et la restauration emploient davantage : 7 095 salariés dans 631 établissements, contre 5 590 pour le commerce. Les activités immobilières (312 établissements) en comptent presque autant que l’administration, l’enseignement et la santé privés (316). Seuls quatre établissements de fabrication de matériels de transport emploient 1 744 personnes.",
     ecosysteme:
-      "Entre Cannes et Mandelieu-la-Napoule, le site de Thales Alenia Space est dédié aux satellites. Autour du Palais des Festivals et des Congrès, RX France organise plusieurs salons professionnels, dont le MIPIM, le MIPTV et le Cannes Yachting Festival. Université Côte d’Azur a reçu les clés de son campus de Bastide Rouge, consacré aux industries culturelles et créatives, et dispose aussi d’un site à SophiaTech. L’aéroport de Cannes-Mandelieu accueille l’aviation générale et d’affaires ; la CCI Nice Côte d’Azur accompagne les entreprises des Alpes-Maritimes. À Mandelieu-la-Napoule, la Fête du mimosa rythme l’hiver.",
-    zone: "L’agglomération Cannes Pays de Lérins (159 187 habitants) réunit cinq communes : Cannes, Le Cannet, Mandelieu-la-Napoule, Mougins et Théoule-sur-Mer. La Journée IA se tient dans vos locaux : un audit de 2 à 4 h, puis quatre heures de formation pour 15 personnes au plus. Un entretien gratuit d’environ 45 minutes, préalable à toute réservation, fixe le lieu et dégage les tâches qui se répètent.",
+      "Côté enseignement supérieur, Université Côte d’Azur a reçu les clés de son campus de Bastide Rouge, consacré aux industries culturelles et créatives, et dispose aussi d’un site à SophiaTech. L’aéroport de Cannes-Mandelieu accueille l’aviation générale et d’affaires ; la CCI Nice Côte d’Azur accompagne les entreprises des Alpes-Maritimes. Le Palais des Festivals, au bout de la Croisette, donne à la ville son calendrier d’événements.",
+    zone: "L’agglomération Cannes Pays de Lérins (159 187 habitants) réunit cinq communes : Cannes, Le Cannet, Mandelieu-la-Napoule, Mougins et Théoule-sur-Mer. Du Cannet à Théoule-sur-Mer, l’audit de 2 à 4 h puis la formation de quatre heures, pour 15 personnes au plus, se déroulent chez le client. Un premier échange gratuit fixe le lieu et dégage les tâches qui se répètent.",
   },
   faqLocale: [
     {
@@ -103,7 +103,7 @@ export const FICHE_CANNES: FicheLocale = {
     },
     {
       q: "Une entreprise du Cannet ou de Mougins peut-elle réserver ?",
-      a: "Oui : Le Cannet, Mougins, Mandelieu-la-Napoule et Théoule-sur-Mer forment avec Cannes l’agglomération Cannes Pays de Lérins, et leurs entreprises réservent comme celles de la ville centre. Le groupe formé compte 15 personnes au maximum. L’entretien gratuit d’environ 45 minutes, préalable à toute réservation, convient du lieu et de la date.",
+      a: "Oui : Le Cannet, Mougins, Mandelieu-la-Napoule et Théoule-sur-Mer forment avec Cannes l’agglomération Cannes Pays de Lérins, et leurs entreprises peuvent réserver au même titre que celles de la ville centre. Le groupe compte 15 personnes au maximum. Le premier échange gratuit convient du lieu et de la date.",
     },
     {
       q: "Que montrent les chiffres de l’immobilier à Cannes ?",

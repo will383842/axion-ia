@@ -245,10 +245,10 @@ export const FICHE_REIMS: FicheLocale = {
   ],
   prose: {
     tissu:
-      "D’après l’Urssaf, Reims comptait au 31 décembre 2025 quelque 4 863 établissements employeurs privés et 56 429 salariés. Le commerce domine par le nombre d’établissements (1 001), mais ce sont les activités scientifiques et techniques, avec 923 établissements, qui emploient le plus : 10 444 salariés contre 8 213 dans le commerce. Les autres services en regroupent 546, l’enseignement, la santé et l’action sociale privés 543. L’agroalimentaire pèse 2 816 salariés dans 123 établissements, ce qui n’étonne guère dans la cité du sacre : le biscuit rose, qu’on trempe dans le champagne, et les caves-crayères de la colline Saint-Nicaise, inscrites avec les Coteaux, Maisons et Caves de Champagne, en sont les vitrines.",
+      "D’après l’Urssaf, Reims comptait au 31 décembre 2025 quelque 4 863 établissements employeurs privés et 56 429 salariés. Le commerce domine par le nombre d’établissements (1 001), mais ce sont les activités scientifiques et techniques, avec 923 établissements, qui emploient le plus : 10 444 salariés contre 8 213 dans le commerce. Les autres services en regroupent 546, l’enseignement, la santé et l’action sociale privés 543. L’agroalimentaire pèse 2 816 salariés dans 123 établissements, ce qui n’étonne guère dans la cité du sacre .",
     ecosysteme:
       "Reims s’adosse à trois établissements d’enseignement supérieur : l’Université de Reims Champagne-Ardenne, NEOMA Business School, présente aussi à Rouen et à Paris, et l’ÉSAD, école d’art et de design. Autour d’eux, la CCI Marne Ardennes propose aux entreprises de la Marne un diagnostic de maturité digitale, cofinancé par la Région Grand Est, ainsi qu’une offre sur l’intelligence artificielle, avec webinaires, formations et accompagnements. Elle codirige avec l’UIMM le Pôle d’excellence Cyber Marne Ardennes. Nous n’avons aucun lien avec ces organismes ; nous reprenons ce que leurs pages affichent.",
-    zone: "Le Grand Reims réunit 143 communes et 298 037 habitants, d’Anthenay à Aubilly, d’Aubérive à Arcis-le-Ponsart ; la zone de bioéconomie de Pomacle, vouée aux biotechnologies industrielles et à la chimie verte autour d’une bioraffinerie, s’étend sur plus de cinquante hectares ; à Reims et Bétheny, le parc d’activités de la Husselle 3 est prévu sur un ancien foncier en friche, pour l’artisanat, l’industrie et les services. Le quartier Europe se dote d’un réseau de chaleur. Les vignes du Parc naturel régional de la Montagne de Reims bordent le tout. La Journée IA se tient dans vos locaux, que vous soyez à Reims ou dans un village, et un premier échange par visio, gratuit, d’environ 45 minutes, en règle les détails.",
+    zone: "Le Grand Reims réunit 143 communes et 298 037 habitants, d’Anthenay à Aubilly, d’Aubérive à Arcis-le-Ponsart ; Pomacle, Bétheny, Bezannes ou Cormontreuil font partie de cet ensemble. Que votre entreprise soit au cœur de Reims ou dans l’un de ces villages, la Journée IA vient à vous ; un premier échange par visio, gratuit, en règle les détails.",
   },
   faqLocale: [
     {
@@ -261,7 +261,7 @@ export const FICHE_REIMS: FicheLocale = {
     },
     {
       q: "Que trouve-t-on comme établissements d’enseignement à Reims ?",
-      a: "D’après leurs sites officiels, l’Université de Reims Champagne-Ardenne, que ses services appellent URCA, NEOMA Business School, école de commerce et de management, et l’ÉSAD, école supérieure d’art et de design. Aucun lien contractuel ne nous unit à eux. Les adresses web et les dates de relecture figurent plus bas sur la page.",
+      a: "D’après leurs sites officiels, l’Université de Reims Champagne-Ardenne, que ses services appellent URCA, NEOMA Business School, école de commerce et de management, et l’ÉSAD, école supérieure d’art et de design. Aucun lien contractuel ne nous unit à eux ; leurs sites officiels détaillent formations, recherche et vie étudiante.",
     },
   ],
 };

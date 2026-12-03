@@ -71,3 +71,16 @@ Restent en attente (`en-attente.ts`), pages en `noindex` :
   candidate nette.
 - **Rueil-Malmaison** : deux institutions (Rueil-sur-Seine, écoquartier de l'Arsenal) ne reposent que sur des sources
   secondaires (lesepl.fr, construction21.org) ; à remplacer par des pages officielles avant de l'enregistrer.
+
+## Reprise après le refus de relecture (PR 2818, 2026-12-03)
+
+Aucune source web exploitable n'a pu être lue en direct (sites officiels bloqués ; la recherche ne renvoie que des
+extraits, parfois une simple invitation). Règle appliquée : **doute = fait retiré**. Tous les faits locaux nouveaux
+sans source dans le bloc `identite` ou le document `docs/villes/identite/<slug>.md` ont été retirés des fiches
+(événements datés, zones d'activité, ZAC, quartiers, spécialités, entreprises nommées, nombres en lettres sans
+source). Les fiches ne gardent que : les champs chiffrés sourcés (Urssaf, geo.api.gouv.fr, Insee), les institutions
+et leurs URL, les listes de communes de l'intercommunalité, et les repères déjà présents dans `identite`.
+Corrigés : voisines fausses (Villeurbanne, Saint-Chamond), Sorbonne/Paris Cité présentées comme seules universités
+de Paris, contradiction Roubaix/Tourcoing, phrases de déroulé variées d'une ville à l'autre, texte « méta » retiré,
+fautes de français signalées, commentaires de `villes-indexees.ts` (77 pages) et du test de maillage (14 villes).
+Le rôle de Montélimar Agglomération ne cite plus « 15 zones d'activités ».

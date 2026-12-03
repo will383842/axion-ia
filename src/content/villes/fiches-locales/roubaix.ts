@@ -217,8 +217,8 @@ export const FICHE_ROUBAIX: FicheLocale = {
     tissu:
       "Fin 2025, l’Urssaf comptait à Roubaix 2 124 établissements employeurs privés ; ils salariaient 22 804 personnes. Le commerce vient en tête par les établissements (483) et par les salariés dans le secteur marchand (4 118), mais l’enseignement, la santé et l’action sociale privés emploient davantage encore : 5 095 personnes. Les services scientifiques et administratifs suivent (318 établissements, 3 503 salariés). La finance et l’assurance, avec 111 établissements, emploient 2 468 personnes, et l’information-communication 1 021 dans 99 établissements. La construction aligne 200 établissements pour 1 502 salariés, l’hébergement-restauration 221 pour 1 091 ; les transports réunissent 52 établissements et 525 salariés, l’agroalimentaire 53 et 380.",
     ecosysteme:
-      "La Plaine Images, installée dans une ancienne usine textile à cheval sur Roubaix et Tourcoing, s’inscrit dans un écoquartier qui s’étend entre les deux villes ; elle se présente comme un pôle européen des industries créatives. EuraCreative, organisme des industries culturelles et créatives, y a été établi en juillet 2025 ; l’agence d’attractivité Hello Lille l’inscrit, sous son ancien nom de Plaine Images, parmi les sites d’excellence du territoire, avec Eurasanté, EuraTechnologies, Euralimentaire et EuraMaterials. Plus au nord-est, le quartier de l’Union, partagé entre Roubaix, Tourcoing et Wattrelos, a fait d’un ancien site industriel un écoquartier qui mêle habitat, activités économiques et espaces naturels, selon la Métropole. L’Université de Lille compte aussi un campus à Roubaix.",
-    zone: "Voisine de Tourcoing, Wattrelos, Croix et Hem, Roubaix est la troisième ville de la Métropole européenne de Lille (95 communes, 1 195 234 habitants) : le bassin d’emploi déborde largement la commune. La Journée IA se tient dans vos locaux, audit le matin puis formation l’après-midi, pour 15 personnes au plus ; un Diagnostic IA gratuit de 45 minutes la précède.",
+      "La Plaine Images, installée dans une ancienne usine textile à cheval sur Roubaix et Tourcoing, s’inscrit dans un écoquartier qui s’étend entre les deux villes ; elle se présente comme un pôle européen des industries créatives. EuraCreative, organisme des industries culturelles et créatives, y a été établi en juillet 2025 ; l’agence d’attractivité Hello Lille l’inscrit, sous son ancien nom de Plaine Images, parmi les sites d’excellence du territoire, avec Eurasanté, EuraTechnologies, Euralimentaire et EuraMaterials. L’Université de Lille compte aussi un campus à Roubaix.",
+    zone: "Voisine de Tourcoing, Wattrelos, Croix et Hem, Roubaix est la troisième ville de la Métropole européenne de Lille (95 communes, 1 195 234 habitants) : le bassin d’emploi déborde largement la commune. Que l’entreprise soit à Hem ou à Croix, la journée a lieu chez elle : audit le matin, formation l’après-midi pour 15 personnes au plus, précédés d’un Diagnostic IA gratuit.",
   },
   faqLocale: [
     {
@@ -227,11 +227,11 @@ export const FICHE_ROUBAIX: FicheLocale = {
     },
     {
       q: "Une entreprise de Tourcoing ou de Wattrelos peut-elle réserver une journée ?",
-      a: "Oui : ces communes appartiennent, comme Roubaix, à la Métropole européenne de Lille, 95 communes, et la demande ne se limite pas à Roubaix. Le groupe compte 15 participants au maximum. Le Diagnostic IA, gratuit, dure 45 minutes : c’est là que nous choisissons ensemble l’endroit et le jour.",
+      a: "Oui : ces communes appartiennent, comme Roubaix, à la Métropole européenne de Lille, 95 communes, et leurs entreprises sont accueillies de la même façon. Le groupe compte 15 participants au maximum. Le Diagnostic IA, gratuit : c’est là que nous choisissons ensemble l’endroit et le jour.",
     },
     {
       q: "Êtes-vous liés à la Plaine Images ou à EuraCreative ?",
-      a: "Non, aucun partenariat ni aucun contrat ne nous lie à ces deux structures, qui décrivent sur leurs sites un pôle créatif voisin de Roubaix, à Tourcoing. Agence, studio ou commerce du secteur : le déroulé est le même, un audit de ses usages, puis une formation construite sur ses propres documents.",
+      a: "Non, aucun partenariat ni aucun contrat ne nous lie à ces deux structures, qui décrivent sur leurs sites un pôle créatif à cheval sur Roubaix et Tourcoing. Agence, studio ou commerce du secteur : le déroulé est le même, un audit de ses usages, puis une formation construite sur ses propres documents.",
     },
   ],
   identite: {

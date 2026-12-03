@@ -241,8 +241,8 @@ export const FICHE_PARIS: FicheLocale = {
     tissu:
       "Sur les vingt arrondissements, l’Urssaf recensait au 31 décembre 2025 quelque 164 575 établissements employeurs privés, pour 1 607 723 salariés. Les activités scientifiques, techniques et les services administratifs y pèsent 54 135 établissements, plus du double du commerce (23 884), puis viennent l’hébergement-restauration (18 322) et les autres services (15 090). L’information et la communication, 15 457 établissements, emploie 210 525 salariés. La capitale garde aussi des repères connus de tous : la tour Eiffel, bâtie pour une Exposition universelle, Notre-Dame, rouverte au public après l’incendie, et les rives de la Seine, inscrites au patrimoine mondial par l’UNESCO. Rungis, grand marché de produits frais, se trouve dans une commune voisine.",
     ecosysteme:
-      "Sorbonne Université et Université Paris Cité forment la recherche et l’enseignement supérieur de la capitale. Cap Digital, pôle de la transition numérique et écologique, comptait plus de sept cents structures membres lors de son assemblée générale de juin, avec un ancrage en Île-de-France et dans les Hauts-de-France. La cartographie de Hub France IA, publiée en mars, classe l’Île-de-France première région d’accueil des start-up de l’IA, avec neuf cent soixante-douze recensées. La CCI Paris Île-de-France, elle, cite dans son rapport d’activité plus de dix mille six cents créateurs, repreneurs et cédants accompagnés. Nous n’avons aucun lien avec ces organismes.",
-    zone: "À l’échelle de la Métropole du Grand Paris, 130 communes et 7 142 540 habitants se partagent le même bassin d’emploi : d’Antony à Argenteuil, en passant par Alfortville et Arcueil. Le programme des Quartiers Métropolitains d’Innovation, opéré par Paris&Co, y accueille pendant dix-huit mois des expérimentations de solutions urbaines ; sa première édition a réuni quatre communes, et six autres ont été retenues pour la suivante. La Journée IA se tient dans vos locaux, intra-muros ou dans la petite couronne. Un entretien gratuit d’environ 45 minutes, préalable à toute réservation, en prépare le déroulé.",
+      "Sorbonne Université et Université Paris Cité figurent parmi les établissements d’enseignement supérieur et de recherche de la capitale. Cap Digital est le pôle de la transition numérique et écologique, ancré en Île-de-France. La CCI Paris Île-de-France accompagne créateurs, repreneurs et cédants d’entreprise. Aucun lien ne nous unit à ces organismes, que nous citons comme repères publics. Les autres services comptent 15 090 établissements et 102 363 salariés ; le commerce, avec 189 858 salariés, devance de peu l’hébergement-restauration, qui en emploie 186 074. L’agroalimentaire rassemble 1 617 établissements et 16 489 salariés, davantage que l’image d’une ville de bureaux ne le laisse supposer.",
+    zone: "À l’échelle de la Métropole du Grand Paris, 130 communes et 7 142 540 habitants se partagent le même bassin d’emploi : d’Antony à Argenteuil, en passant par Alfortville et Arcueil. Qu’on soit installé intra-muros ou dans la petite couronne, la Journée IA a lieu chez vous ; un premier échange gratuit en prépare le déroulé.",
   },
   faqLocale: [
     {
@@ -251,11 +251,11 @@ export const FICHE_PARIS: FicheLocale = {
     },
     {
       q: "La Journée IA se tient-elle seulement dans Paris intra-muros ?",
-      a: "Non, elle peut aussi avoir lieu ailleurs dans la Métropole du Grand Paris, qui compte 130 communes, d’Alfortville à Argenteuil. La date et l’adresse se fixent pendant l’entretien gratuit d’environ 45 minutes, avant toute réservation. Le déroulé reste le même qu’ailleurs en France : audit le matin, formation l’après-midi pour 15 personnes au plus.",
+      a: "Non, elle peut aussi avoir lieu ailleurs dans la Métropole du Grand Paris, qui compte 130 communes, d’Alfortville à Argenteuil. La date et l’adresse se fixent pendant un échange gratuit. Le déroulé reste le même qu’ailleurs en France : audit le matin, formation l’après-midi pour 15 personnes au plus.",
     },
     {
       q: "Le numérique parisien change-t-il quelque chose à la Journée IA ?",
-      a: "L’Urssaf recense 15 457 établissements d’information et de communication à Paris, avec 210 525 salariés ; Cap Digital et les universités montrent un écosystème dense. Cela ne modifie pas la méthode : la journée part de vos tâches répétitives et vous repartez avec des cas d’usage classés par priorité. Les liens officiels figurent en bas de page.",
+      a: "L’Urssaf recense 15 457 établissements d’information et de communication à Paris, avec 210 525 salariés ; Cap Digital et les universités montrent un écosystème dense. Cela ne modifie pas la méthode : la journée part de vos tâches répétitives et vous repartez avec des cas d’usage classés par priorité.",
     },
   ],
 };

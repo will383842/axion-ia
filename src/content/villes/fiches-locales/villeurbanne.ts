@@ -162,8 +162,8 @@ export const FICHE_VILLEURBANNE: FicheLocale = {
     tissu:
       "Selon l’Urssaf, Villeurbanne comptait au 31 décembre 2025 quelque 3 904 établissements employeurs privés, pour 61 728 salariés, dont 14 508 dans les seules activités scientifiques, techniques et de services administratifs (925 établissements). Le commerce en compte 607, l’enseignement, la santé et l’action sociale privés 415, la construction 414. L’information et la communication ne réunit que 242 établissements mais 6 823 salariés : des équipes plus étoffées que la moyenne de la commune. Au centre, le quartier des Gratte-ciel, élevé sous le maire Lazare Goujon dans l’entre-deux-guerres, et l’hôtel de ville, inscrit parmi les monuments historiques, rappellent un passé d’ambition ouvrière et bâtisseuse.",
     ecosysteme:
-      "La Doua, au nord de la commune, héberge un parc scientifique et technologique où se trouvent une partie de Lyon 1 Université Claude Bernard et plusieurs organismes de recherche ; l’INSA Lyon, école publique d’ingénieurs, et CPE Lyon, école d’ingénieurs en chimie et en numérique, complètent le paysage. Le prolongement de la ligne de tramway vers La Doua relie désormais Debourg à La Doua - Gaston-Berger par Grandclément, Gratte-Ciel, Mermoz-Pinel et Gerland. L’ancien site industriel ACI, entre La Doua et les Gratte-ciel, devient un quartier de logements avec un parc. Côté culture, le Théâtre national populaire, associé à Roger Planchon et à son Théâtre de la Cité, et l’Institut d’art contemporain, héritier du Nouveau Musée, animent la ville. Aucun lien ne nous unit à ces établissements.",
-    zone: "Dans la Métropole de Lyon, 58 communes et 1 436 354 habitants, Villeurbanne touche Bron, Caluire-et-Cuire et Albigny-sur-Saône. À l’est, le Carré de Soie, à cheval sur Villeurbanne et Vaulx-en-Velin, réunirait selon la Métropole plus de mille cent entreprises ; la zone industrielle voisine de La Soie, entre Vaulx-en-Velin et Décines, accueille plus de quatre cents TPE et PME. La Journée IA se tient dans vos locaux, quelle que soit la commune. Un entretien gratuit d’environ 45 minutes, avant toute réservation, fixe le jour retenu pour votre équipe.",
+      "La Doua, au nord de la commune, héberge un parc scientifique et technologique où se trouvent une partie de Lyon 1 Université Claude Bernard et plusieurs organismes de recherche ; l’INSA Lyon, école publique d’ingénieurs, et CPE Lyon, école d’ingénieurs en chimie et en numérique, complètent le paysage. L’ancien site industriel ACI, entre La Doua et les Gratte-ciel, devient un quartier de logements avec un parc. Côté culture, le Théâtre national populaire, associé à Roger Planchon et à son Théâtre de la Cité, et l’Institut d’art contemporain, héritier du Nouveau Musée, animent la ville. Aucun lien ne nous unit à ces établissements.",
+    zone: "Dans la Métropole de Lyon, 58 communes et 1 436 354 habitants, Villeurbanne touche Lyon, Bron, Vaulx-en-Velin et Caluire-et-Cuire. Que l’entreprise soit près des Gratte-ciel ou dans une commune voisine, la Journée IA se déroule dans ses murs ; un premier échange gratuit fixe le jour retenu pour l’équipe.",
   },
   faqLocale: [
     {
@@ -172,11 +172,11 @@ export const FICHE_VILLEURBANNE: FicheLocale = {
     },
     {
       q: "La Journée IA est-elle limitée à Villeurbanne ?",
-      a: "Non. Villeurbanne est dans la Métropole de Lyon, qui compte 58 communes, dont Bron, Caluire-et-Cuire et Albigny-sur-Saône, et une entreprise de l’une d’elles peut réserver de la même façon. La date et l’adresse se décident pendant l’entretien gratuit d’environ 45 minutes, avant toute réservation ; le déroulé ne change pas d’une commune à l’autre.",
+      a: "Non. Villeurbanne est dans la Métropole de Lyon, qui compte 58 communes, dont Bron, Caluire-et-Cuire et Vaulx-en-Velin, et une entreprise de l’une d’elles peut réserver de la même façon. La date et l’adresse se décident pendant un échange gratuit ; le déroulé ne change pas d’une commune à l’autre.",
     },
     {
       q: "Quels établissements d’enseignement entourent Villeurbanne ?",
-      a: "Lyon 1 Université Claude Bernard, dont une partie se trouve au parc de La Doua, l’INSA Lyon et CPE Lyon : trois écoles et universités scientifiques, d’après leurs sites officiels. Nous n’avons aucun lien contractuel avec elles. Leurs formations et leurs recherches sont décrites sur leurs propres sites, dont les liens figurent en bas de page.",
+      a: "Lyon 1 Université Claude Bernard, dont une partie se trouve au parc de La Doua, l’INSA Lyon et CPE Lyon : trois écoles et universités scientifiques, d’après leurs sites officiels. Nous n’avons aucun lien contractuel avec elles. Leurs formations et leurs recherches sont décrites sur leurs propres sites.",
     },
   ],
 };

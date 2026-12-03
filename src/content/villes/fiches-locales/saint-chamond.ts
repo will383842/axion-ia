@@ -181,8 +181,8 @@ export const FICHE_SAINT_CHAMOND: FicheLocale = {
     tissu:
       "L’Urssaf compte à Saint-Chamond, à fin 2025, 865 employeurs privés et 7 130 salariés. Par le nombre d’établissements, le commerce arrive premier (183), devant les services scientifiques et administratifs (146) et la construction (115). L’emploi dessine une autre carte : 52 établissements classés dans les autres industries rassemblent 1 391 salariés, davantage que les 183 commerces et leurs 1 254 salariés. Les transports pèsent 241 salariés pour 32 établissements, l’agroalimentaire 126 pour 21.",
     ecosysteme:
-      "Les repères d’enseignement et de création du bassin se trouvent à Saint-Étienne : l’Université Jean Monnet, l’école d’ingénieurs Mines Saint-Étienne, dont l’industrie et la santé du futur sont les deux piliers, et la Cité du design, au cœur du quartier créatif dont Saint-Étienne Métropole porte le renouvellement. Cette cité a inauguré la Galerie nationale du design dans le bâtiment d’une ancienne manufacture d’armes ; dans le même quartier, le campus Manufacture réunit le Laboratoire Hubert Curien, Télécom Saint-Étienne et l’incubateur Use’In. Nous n’avons pas de lien avec ces organismes.",
-    zone: "Dans le bassin du Gier, la zone Stelytec, à Saint-Chamond, est dédiée selon Saint-Étienne Métropole aux activités industrielles, dont la mécanique, la métallurgie et la transformation des matériaux. Sur la friche des anciennes aciéries, un projet de ZAC prévoit de conserver le viaduc. Saint-Chamond est l’une des 53 communes de cette intercommunalité (408 391 habitants), avec Firminy, Rive-de-Gier, L’Horme, La Grand-Croix et Le Chambon-Feugerolles pour voisines. La Journée IA se tient dans vos locaux : 2 à 4 h d’audit, puis 4 h de formation pour 15 personnes au plus. Un entretien gratuit de 45 minutes précède toute réservation.",
+      "Les repères d’enseignement et de création du bassin se trouvent à Saint-Étienne : l’Université Jean Monnet, l’école d’ingénieurs Mines Saint-Étienne, dont l’industrie et la santé du futur sont les deux piliers, et la Cité du design, au cœur du quartier créatif dont Saint-Étienne Métropole porte le renouvellement. Dans le même quartier, le campus Manufacture réunit le Laboratoire Hubert Curien, Télécom Saint-Étienne et l’incubateur Use’In. Ces établissements sont cités comme repères du bassin, sans aucun lien avec nous.",
+    zone: "Dans le bassin du Gier, la zone Stelytec, à Saint-Chamond, est dédiée selon Saint-Étienne Métropole aux activités industrielles, dont la mécanique, la métallurgie et la transformation des matériaux. Saint-Chamond est l’une des 53 communes de cette intercommunalité (408 391 habitants), avec Rive-de-Gier, L’Horme et La Grand-Croix pour voisines, dans la vallée du Gier. Dans cette vallée comme à Saint-Chamond même, l’audit de 2 à 4 h et la formation de 4 h, pour 15 personnes au plus, ont lieu dans l’entreprise. Un échange gratuit les précède.",
   },
   faqLocale: [
     {
@@ -191,11 +191,11 @@ export const FICHE_SAINT_CHAMOND: FicheLocale = {
     },
     {
       q: "Une entreprise de Rive-de-Gier ou de Firminy peut-elle réserver ?",
-      a: "Oui. Rive-de-Gier et Firminy figurent parmi les 53 communes de la métropole stéphanoise, et la demande ne se limite pas à Saint-Chamond. Une salle suffisante pour 15 personnes convient. Jour et adresse se calent ensemble pendant le Diagnostic IA gratuit, avant de réserver.",
+      a: "Oui. Rive-de-Gier et Firminy figurent parmi les 53 communes de la métropole stéphanoise, et les entreprises de ces communes sont accueillies comme celles de Saint-Chamond. Une salle suffisante pour 15 personnes convient. Jour et adresse se calent ensemble pendant le Diagnostic IA gratuit, avant de réserver.",
     },
     {
       q: "Que dit l’Urssaf des services aux entreprises à Saint-Chamond ?",
-      a: "Elles forment le deuxième secteur de la commune : 146 établissements et 1 141 salariés au 31 décembre 2025. Un tel total ne dit rien de vos manques propres. L’audit regarde comment circulent vos devis, vos relances et vos comptes rendus ; l’après-midi, quelques usages choisis ensemble sont essayés sur vos documents, sans présupposé sur la taille de la structure.",
+      a: "Ils forment le deuxième secteur de la commune : 146 établissements et 1 141 salariés au 31 décembre 2025. Un tel total ne dit rien de vos manques propres. L’audit regarde comment circulent vos devis, vos relances et vos comptes rendus ; l’après-midi, quelques usages choisis ensemble sont essayés sur vos documents, sans présupposé sur la taille de la structure.",
     },
   ],
   identite: {

@@ -100,7 +100,7 @@ export const FICHE_MONTELIMAR: FicheLocale = {
       nom: "Montélimar Agglomération",
       categorie: "zone",
       url: "https://www.montelimar-agglo.fr/",
-      role: "intercommunalité qui gère 15 zones d’activités (rapport de développement durable)",
+      role: "intercommunalité de 27 communes, dont Montélimar est la plus peuplée",
       consulteLe: "2026-12-03",
     },
     {
@@ -113,10 +113,10 @@ export const FICHE_MONTELIMAR: FicheLocale = {
   ],
   prose: {
     tissu:
-      "L’Urssaf recense à Montélimar, fin 2025, 1 724 établissements employeurs privés et 16 227 salariés. Le commerce est en tête : 492 établissements et 3 787 salariés. Viennent les services scientifiques, techniques et administratifs (281 établissements), puis la construction (173). Les transports comptent 54 établissements mais 2 568 salariés, plus que la construction (1 386), qui a pourtant trois fois plus d’établissements ; selon l’Insee, l’économie du bassin repose d’ailleurs sur le transport et la logistique, avec les services de proximité. L’agroalimentaire compte 49 établissements et 468 salariés, et la maison Arnaud Soubeyran, la plus ancienne des fabriques de nougat, y tient une place connue.",
+      "L’Urssaf recense à Montélimar, fin 2025, 1 724 établissements employeurs privés et 16 227 salariés. Le commerce est en tête : 492 établissements et 3 787 salariés. Viennent les services scientifiques, techniques et administratifs (281 établissements), puis la construction (173). Les transports comptent 54 établissements mais 2 568 salariés, plus que la construction (1 386), qui a pourtant trois fois plus d’établissements ; selon l’Insee, l’économie du bassin repose d’ailleurs sur le transport et la logistique, avec les services de proximité. L’administration, l’enseignement, la santé et l’action sociale privés regroupent 155 établissements et 1 845 salariés, l’hébergement-restauration 145 établissements et 937 salariés, l’information et la communication 18 établissements et 134 salariés. L’agroalimentaire compte 49 établissements et 468 salariés, dans une ville connue pour son nougat.",
     ecosysteme:
-      "Montélimar Agglomération gère 15 zones d’activités, selon son rapport de développement durable, dont les Portes de Provence, où un projet de plateforme logistique a donné lieu à une enquête publique. Elle a aussi engagé un projet alimentaire territorial, avec des groupes de travail sur la distribution, la restauration, l’agritourisme et la consommation. La CCI Drôme, dont le siège est à Valence, tient une antenne à Montélimar, et la gare est desservie par des TGV INOUI. Le samedi matin, le marché principal s’installe sur la place du Marché, l’ancienne place du blé, et sur la place des Clercs.",
-    zone: "Montélimar est la commune la plus peuplée des 27 qui composent l’agglomération (69 275 habitants) : Allan, Sauzet, Savasse, Saulce-sur-Rhône et Châteauneuf-du-Rhône en font partie. La Journée IA se tient dans vos locaux, quelle que soit la commune : 2 à 4 h d’audit, puis 4 h de formation pour 15 participants au plus. Un entretien gratuit d’environ 45 minutes, préalable à toute réservation, sert à choisir les tâches.",
+      "Montélimar Agglomération, qui réunit 27 communes, forme le cadre de ce bassin d’emploi. Côté institutions, la CCI Drôme, dont le siège est à Valence, tient une antenne à Montélimar, et la gare est desservie par des TGV INOUI, ce qui compte pour les dirigeants qui se déplacent vers Valence ou Lyon. Aucune de ces institutions n’est liée à nous : elles situent le territoire, et la Journée IA part, elle, des tâches répétitives de chaque entreprise.",
+    zone: "Montélimar est la commune la plus peuplée des 27 qui composent l’agglomération (69 275 habitants) : Allan, Sauzet, Savasse, Saulce-sur-Rhône et Châteauneuf-du-Rhône en font partie. À Allan comme à Sauzet, 2 à 4 h d’audit puis 4 h de formation pour 15 participants au plus se déroulent dans l’entreprise. Un premier échange gratuit sert à choisir les tâches.",
   },
   faqLocale: [
     {
@@ -129,7 +129,7 @@ export const FICHE_MONTELIMAR: FicheLocale = {
     },
     {
       q: "Une entreprise de Sauzet ou de Savasse peut-elle réserver ?",
-      a: "Oui. Sauzet et Savasse sont deux des 27 communes de Montélimar Agglomération (69 275 habitants), comme Allan ou Châteauneuf-du-Rhône. La formation réunit 15 personnes au plus. Le jour et l’adresse sont convenus lors de l’entretien gratuit d’environ 45 minutes, qui précède toute réservation.",
+      a: "Oui. Sauzet et Savasse sont deux des 27 communes de Montélimar Agglomération (69 275 habitants), comme Allan ou Châteauneuf-du-Rhône. La formation réunit 15 personnes au plus. Le jour et l’adresse sont convenus lors du premier échange gratuit, qui permet aussi de repérer les tâches répétitives à traiter en priorité.",
     },
   ],
   identite: {

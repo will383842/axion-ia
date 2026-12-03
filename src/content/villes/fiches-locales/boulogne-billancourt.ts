@@ -240,8 +240,8 @@ export const FICHE_BOULOGNE_BILLANCOURT: FicheLocale = {
     tissu:
       "Selon l’Urssaf, 98 922 salariés du privé travaillent ici au 31 décembre 2025, répartis dans 5 982 établissements, pour 119 019 habitants. Presque autant de salariés relèvent de l’information et de la communication (28 798, dans 730 établissements) que des services scientifiques, techniques et administratifs (29 116, dans 1 971). Le commerce compte 879 établissements, l’hébergement-restauration 501. La construction de matériel de transport ne totalise que 4 sites employeurs mais 2 369 salariés, héritage de l’ère Renault : ses usines occupaient l’île Seguin, devenue un quartier en reconversion où l’on bâtit désormais bureaux et commerces.",
     ecosysteme:
-      "La ville cultive plusieurs mémoires. Le musée consacré aux années trente partage son bâtiment de l’avenue André-Morizet avec le musée Paul-Landowski ; le musée départemental Albert-Kahn conserve photographies et films anciens au milieu de jardins paysagers ; l’hôtel de ville dessiné par Tony Garnier est classé monument historique. Sur l’île Seguin, la partie centrale du projet Vivaldi prévoit des bureaux, des commerces et des services, mais n’est pas livrée. Le Département pilote par ailleurs Cœur & Seine avec Chaville, Saint-Cloud, Sèvres et Suresnes ; le pôle d’échanges de Pont de Sèvres est en chantier depuis février 2025.",
-    zone: "Boulogne-Billancourt fait partie de Grand Paris Seine Ouest, territoire de huit communes, Marnes-la-Coquette comprise, que la CCI Paris Île-de-France classe, avec environ cent quatre-vingt-dix-sept mille cinq cents emplois, parmi les grands bassins franciliens. Son agence de développement, Seine Ouest entreprise et emploi, aide les communes à attirer des sociétés du numérique, et un réseau d’entreprises engagées pour le climat s’y retrouve. Au-dessus, la Métropole du Grand Paris a voté en avril 2025, à l’unanimité, sa première stratégie sur l’intelligence artificielle. Vous recevez la Journée IA chez vous, et l’adresse comme la date s’arrêtent au premier entretien, gratuit, d’environ 45 minutes.",
+      "La ville cultive plusieurs mémoires. Le musée consacré aux années trente partage son bâtiment de l’avenue André-Morizet avec le musée Paul-Landowski ; l’hôtel de ville dessiné par Tony Garnier est classé monument historique. Le quartier de l’île Seguin, ancien site industriel, rappelle à chaque dirigeant local que la ville a déjà changé de métier une fois.",
+    zone: "Boulogne-Billancourt fait partie de Grand Paris Seine Ouest, territoire de huit communes, Marnes-la-Coquette comprise, que la CCI Paris Île-de-France classe, parmi les grands bassins franciliens. Son agence de développement, Seine Ouest entreprise et emploi, aide les communes à attirer des sociétés du numérique, et un réseau d’entreprises engagées pour le climat s’y retrouve. Au-dessus, la Métropole du Grand Paris a voté en avril 2025, à l’unanimité, sa première stratégie sur l’intelligence artificielle. La Journée IA se déroule chez vous ; l’adresse comme la date s’arrêtent lors d’un premier entretien gratuit.",
   },
   faqLocale: [
     {
@@ -250,11 +250,11 @@ export const FICHE_BOULOGNE_BILLANCOURT: FicheLocale = {
     },
     {
       q: "Les communes voisines de la métropole sont-elles concernées ?",
-      a: "Oui. Une entreprise d’Issy-les-Moulineaux, de Meudon ou de Neuilly-sur-Seine, comme celle de n’importe quelle commune de la Métropole du Grand Paris, réserve de la même façon. Le premier entretien, gratuit et d’environ 45 minutes, précède toute réservation ; on y dresse la liste des personnes qui suivront la formation et on convient du jour.",
+      a: "Oui. Une entreprise d’Issy-les-Moulineaux, de Meudon ou de Neuilly-sur-Seine, comme celle de n’importe quelle commune de la Métropole du Grand Paris, réserve de la même façon. Lors du premier entretien, gratuit, on dresse la liste des personnes qui suivront la formation et on convient du jour.",
     },
     {
       q: "Les institutions citées sont-elles implantées à Boulogne-Billancourt ?",
-      a: "Pas nécessairement : Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France sont des repères franciliens, lus sur leurs sites officiels, avec lesquels nous n’avons aucun partenariat. Mieux vaut lire la commune par les chiffres de l’Urssaf donnés plus haut que par une liste d’adresses ; les liens et les dates de consultation sont en bas de la fiche.",
+      a: "Pas nécessairement : Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France sont des repères franciliens, lus sur leurs sites officiels, avec lesquels nous n’avons aucun partenariat. Mieux vaut lire la commune par les chiffres de l’Urssaf donnés plus haut que par une liste d’adresses ; leurs sites officiels sont en bas de la fiche.",
     },
   ],
 };

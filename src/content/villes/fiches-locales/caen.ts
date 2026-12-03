@@ -158,8 +158,8 @@ export const FICHE_CAEN: FicheLocale = {
     tissu:
       "Selon l’Urssaf, Caen comptait à la fin de 2025 quelque 3 790 établissements employeurs dans le privé, pour 38 462 salariés. Les activités scientifiques, techniques et de services administratifs arrivent en tête avec 791 établissements ; viennent ensuite le commerce (632), les autres services (561) et l’hébergement-restauration (507). Ce sont pourtant l’enseignement, la santé et l’action sociale privés qui emploient le plus : 11 335 salariés dans 463 établissements, loin devant le commerce (4 312). L’information et la communication regroupe 130 établissements, l’agroalimentaire 83. Sous la ville, d’anciennes carrières ont fourni la pierre claire des abbayes et du château ; on extrait encore de la pierre à Cintheaux, commune voisine, au sud.",
     ecosysteme:
-      "Le savoir et la recherche pèsent à Caen. L’Université de Caen Normandie réunit unités de formation et de recherche, écoles et instituts ; l’ENSICAEN forme des ingénieurs ; le GANIL exploite des accélérateurs pour la physique nucléaire. Sur le campus Jules Horowitz, l’université a posé en juin 2025 la première pierre de l’extension de Cyceron. Le Science Park EPOPEA, consacré à la santé, aux matériaux, à l’énergie et au numérique, voit s’élever une maison des chercheurs, chantier lancé en juillet 2025 par Caen la mer et la Région Normandie. Les premières Assises nationales de l’intelligence artificielle, organisées par le groupe Ouest-France, se sont tenues à l’université en octobre 2025.",
-    zone: "Autour de Caen, la communauté urbaine Caen la Mer rassemble 281 165 habitants dans 48 communes, d’Authie à Thaon, de Ouistreham et Lion-sur-Mer, sur la côte, jusqu’à Bourguébus. Ses zones d’activité, soixante-huit selon l’Insee, s’étendent sur trente-quatre communes et rassemblent la moitié des emplois de l’intercommunalité, Hérouville-Saint-Clair et Mondeville en tête. Caen Normandie Développement les anime et commercialise les parcs aménagés par Caen la mer. L’extension du tramway et la ZAC Mont Coco, sur le plateau nord, remodèlent l’agglomération. La Journée IA se tient dans vos locaux, d’où que vous soyez dans ce bassin, après un entretien gratuit d’environ 45 minutes, préalable à toute réservation.",
+      "Le savoir et la recherche pèsent à Caen. L’Université de Caen Normandie réunit unités de formation et de recherche, écoles et instituts ; l’ENSICAEN forme des ingénieurs ; le GANIL exploite des accélérateurs pour la physique nucléaire. Pour un dirigeant de la ville, ces trois adresses sont des voisins de quartier avant d’être des sigles : on y croise des étudiants, des chercheurs et des ingénieurs qui restent, pour beaucoup, dans le bassin caennais.",
+    zone: "Autour de Caen, la communauté urbaine Caen la Mer rassemble 281 165 habitants dans 48 communes, d’Authie à Thaon, de Ouistreham et Lion-sur-Mer, sur la côte, jusqu’à Bourguébus. Parmi elles figurent Hérouville-Saint-Clair, Mondeville, Colombelles, Ifs, Mouen et Giberville, communes limitrophes ou proches de Caen. Qu’on dirige un atelier à Ifs ou un cabinet en centre-ville, la Journée IA se prépare sur les dossiers de l’entreprise, sans déplacer personne : on convient d’abord d’une date lors d’un premier échange gratuit.",
   },
   faqLocale: [
     {
@@ -168,11 +168,11 @@ export const FICHE_CAEN: FicheLocale = {
     },
     {
       q: "La journée a-t-elle lieu à Colombelles ou à Mouen ?",
-      a: "Oui, ces deux communes font partie des quarante-huit de Caen la Mer, au même titre que Caen ou Ouistreham. Le contenu ne change pas d’une commune à l’autre : il se règle sur vos propres dossiers. L’entretien gratuit d’environ 45 minutes, avant toute réservation, fixe la date et le cadre de la journée.",
+      a: "Oui, ces deux communes font partie des quarante-huit de Caen la Mer, au même titre que Caen ou Ouistreham. Le contenu ne change pas d’une commune à l’autre : il se règle sur vos propres dossiers. Le premier échange, gratuit, sert à choisir la date et le lieu de la journée.",
     },
     {
       q: "Que faut-il savoir des repères publics caennais ?",
-      a: "Ce sont l’Université de Caen Normandie, l’ENSICAEN, école d’ingénieurs, et le GANIL, installation de recherche en physique nucléaire, auxquels s’ajoute le Science Park EPOPEA. Nous reprenons ce que disent leurs sites officiels et nous n’avons aucun lien avec ces organismes. Leurs pages, en bas de la fiche, détaillent formations et travaux.",
+      a: "Ce sont l’Université de Caen Normandie, l’ENSICAEN, école d’ingénieurs, et le GANIL, installation de recherche en physique nucléaire. Leurs sites officiels détaillent formations et travaux ; aucun lien ne nous unit à eux, nous les citons comme repères du territoire.",
     },
   ],
 };
