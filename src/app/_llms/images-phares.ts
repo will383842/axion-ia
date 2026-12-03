@@ -9,8 +9,8 @@
 // La base ne décide que d'une chose : la fiche est-elle publiée et indexable (même règle que le
 // plan du site des images). Une fiche retirée ou renommée disparaît de la section.
 //
-// Stub-aware (ADR 0026) : au build, `DATABASE_URL=stub.invalid` → section absente ; la route est
-// en ISR, le stub n'est donc jamais figé. Une base muette ne met jamais `llms.txt` en erreur.
+// Stub-aware (ADR 0026) : au build, `DATABASE_URL=stub.invalid` → section absente ; les routes
+// sont rendues à la demande (`force-dynamic`), le stub n'est donc jamais figé. Une base muette ne met jamais `llms.txt` en erreur.
 
 import { auFormatNorme, propreLlms } from "@/app/_llms/faits-communs";
 import { prisma } from "@/lib/prisma";

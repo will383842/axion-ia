@@ -46,17 +46,18 @@ import { SITE_URL } from "@/lib/seo";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
-import { articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
+import { BlogLlmsIndisponibleError, articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
 // 🔁 `nodejs` et non `edge` (lot W3 des vidéos, ADR 0070) : la section « Vidéos » lit la
 // base (via `lecture.ts`, qui rend [] interrupteur éteint ou base factice du build). Jamais
-// `force-static` ; ISR 1 h, revalidée à la publication / au retrait des vidéos.
+// `force-static`. Rendu à la demande ; cache porté par `Cache-Control` (CDN).
 export const runtime = "nodejs";
 // 🔑 Rendu À LA DEMANDE (02/12/2026 : même défaut que `sitemap-blog.xml`). En ISR, la route est
 // prérendue au build avec `DATABASE_URL=stub.invalid` : la section Blog y est vide et le fichier
 // part dans l'image sans articles. Le cache est porté par `Cache-Control` (CDN), pas par Next.
+// Panne de la base : lecture stricte des articles ; en cas d'échec la réponse part en `no-store`.
 export const dynamic = "force-dynamic";
 
 /**
@@ -72,7 +73,13 @@ const cleQuestion = (q: string) =>
   q.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
 
 export async function GET() {
-  const sectionBlog = sectionBlogLlms(await articlesBlogPourLlms(), SITE_URL);
+  let blogIndisponible = false;
+  const articlesBlog = await articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
+    if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
+    blogIndisponible = true;
+    return [];
+  });
+  const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL);
   const ligneInfographies = ligneInfographiesLlms(await pagesAvecInfographiesPourLlms(), SITE_URL);
   const sectionInfographies = ligneInfographies ? `\n## Infographies\n\n${ligneInfographies}` : "";
   const sectionVideos = auFormatNorme(sectionVideosLlms(await videosPubliees(), SITE_URL, true));
@@ -187,7 +194,10 @@ ${sectionInfographies}`;
     status: 200,
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=604800",
+      // Base muette : liste d'articles incomplète → jamais mise en cache (ni CDN ni navigateur).
+      "Cache-Control": blogIndisponible
+        ? "no-store"
+        : "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=604800",
       // Lisible par tous, mais sans intérêt dans les résultats de recherche.
       "X-Robots-Tag": "noindex",
     },
