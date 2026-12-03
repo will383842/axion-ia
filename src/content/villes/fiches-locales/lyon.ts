@@ -186,4 +186,35 @@ export const FICHE_LYON: FicheLocale = {
       a: "Seulement ce que disent les sites officiels : Claude Bernard Lyon 1 et Lumière Lyon 2 pour l’enseignement supérieur, Axelera pour la chimie et l’environnement, l’aéroport Lyon-Saint-Exupéry pour le voyage. Aucun partenariat ne nous lie à eux et nous ne citons aucune société privée. Chaque adresse web, avec sa date de relecture, figure en bas de page ; vérifiez-les plutôt que de nous croire sur parole.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Le site historique de Lyon, inscrit au patrimoine mondial de l’UNESCO en 1998, couvre 427 hectares : la colline de Fourvière, le Vieux-Lyon, les pentes de la Croix-Rousse et la presqu’île jusqu’à Ainay. Sur la Croix-Rousse, les logements de canuts, les ouvriers de la soie, rappellent que bien des entreprises lyonnaises sont nées d’un atelier ; la Maison des Canuts y fait toujours voir des métiers à tisser.",
+        sources: [
+          "https://whc.unesco.org/fr/list/00872/",
+          "https://www.lyon.fr/node/851616",
+          "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/lyon-patrimoine-mondial-de-l-unesco",
+          "https://www.lyon.fr/lieu/musees/maison-des-canuts-musee-du-tissage",
+        ],
+      },
+      {
+        texte:
+          "Les Halles de Lyon - Paul Bocuse occupent leur emplacement actuel, cours Lafayette à la Part-Dieu, depuis 1971 ; on y croise les mêmes visages d’un jour à l’autre. Début décembre, la Fête des Lumières, du 5 au 8 décembre en 2026, remplit le centre : mieux vaut caler ses rendez-vous avant ou après ces quatre soirs.",
+        sources: [
+          "https://www.lyon.fr/lieu/halles/halles-de-lyon-paul-bocuse",
+          "https://www.visiterlyon.com/sortir/les-grands-evenements/fete-des-lumieres",
+        ],
+      },
+      {
+        texte:
+          "À Villeurbanne, commune voisine, le quartier des Gratte-Ciel, centre urbain d’immeubles à gradins dessiné par l’architecte Morice Leroux avec le maire Lazare Goujon, achevé dans les années 1930, est l’un des repères de l’agglomération.",
+        sources: [
+          "https://www.visiterlyon.com/decouvrir/sites-et-monuments/contemporain/le-quartier-des-gratte-ciel",
+          "https://www.grandlyon.com/fileadmin/user_upload/media/pdf/espace-presse/dp/2019/20190712_gratte-ciel-centre-ville.pdf",
+        ],
+      },
+    ],
+  },
 };
