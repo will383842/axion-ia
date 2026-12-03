@@ -16944,6 +16944,8 @@ enum TypePieceApporteur {
   rc_pro
   vigilance
   immatriculation
+  /// Pièce libre déposée par l'admin depuis la console (libellé obligatoire, jamais visible de l'apporteur).
+  autre
 
   @@map("type_piece_apporteur")
 }
@@ -16980,6 +16982,10 @@ model PieceApporteur {
   purgeeAt    DateTime?            @map("purgee_at") @db.Timestamptz(3)
   /// Remplacée par un nouveau dépôt du même type.
   remplaceeAt DateTime?            @map("remplacee_at") @db.Timestamptz(3)
+  /// Libellé libre, pour le type `autre` (validé côté serveur, 2 à 120 caractères).
+  libelle     String?              @db.VarChar(120)
+  /// Admin qui a déposé la pièce ; `null` = déposée par l'apporteur. Sans clé étrangère (jamais bloquant).
+  deposeeParAdminId String?        @map("deposee_par_admin_id") @db.Uuid
 
   contenu PieceApporteurContenu?
 
