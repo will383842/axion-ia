@@ -82,7 +82,7 @@ describe("images de ville : indexées seulement si la page de la ville l'est", (
   });
 
   it("ville hors liste : non indexable", () => {
-    expect(indexable(deVille("Cannes"))).toBe(false);
+    expect(indexable(deVille("Ajaccio"))).toBe(false);
     expect(indexable(deVille(null))).toBe(false);
   });
 
@@ -121,12 +121,12 @@ describe("images-fr.xml", () => {
 
   it("image de ville : seule celle d'une ville indexée est annoncée", async () => {
     findMany.mockResolvedValue([
-      image("image-cannes", { description: LONG }, deVille("Cannes")),
+      image("image-ajaccio", { description: LONG }, deVille("Ajaccio")),
       image("image-lyon", { description: LONG }, deVille("Lyon")),
     ]);
     const { GET } = await import("@/app/sitemaps/images-fr.xml/route");
     const xml = await (await GET()).text();
-    expect(xml).not.toContain("/galerie/image-cannes");
+    expect(xml).not.toContain("/galerie/image-ajaccio");
     expect(xml).toContain("/galerie/image-lyon");
   });
 

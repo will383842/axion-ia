@@ -44,6 +44,10 @@ import { SITE_URL } from "@/lib/seo";
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { avisPublies } from "@/server/reviews/presence";
 import { BlogLlmsIndisponibleError, articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
+import {
+  rubriquesGaleriePourLlms,
+  sectionRubriquesGalerieLlms,
+} from "@/app/_llms/rubriques-galerie";
 import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
 import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
 import { videosPubliees } from "@/server/videos/lecture";
@@ -62,17 +66,19 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   let blogIndisponible = false;
-  const [videos, avisEnLigne, articlesBlog, imagesPhares, pagesInfographies] = await Promise.all([
-    videosPubliees(),
-    avisPublies(),
-    articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
-      if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
-      blogIndisponible = true;
-      return [];
-    }),
-    imagesPharesPourLlms(),
-    pagesAvecInfographiesPourLlms(),
-  ]);
+  const [videos, avisEnLigne, articlesBlog, imagesPhares, rubriquesGalerie, pagesInfographies] =
+    await Promise.all([
+      videosPubliees(),
+      avisPublies(),
+      articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
+        if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
+        blogIndisponible = true;
+        return [];
+      }),
+      imagesPharesPourLlms(),
+      rubriquesGaleriePourLlms(),
+      pagesAvecInfographiesPourLlms(),
+    ]);
   const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
 
   // La Journée IA : sa description (nœud Service), puis la garantie et la déduction, mot pour mot.
@@ -145,13 +151,13 @@ ${ligneCasConcrets}${ligneAvis}
 - [Devenir apporteur d’affaires indépendant](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
 - [Dossier en 3 minutes](${SITE_URL}/fr/devenir-commercial-ia/candidature): une question par écran, sans CV.
 
-${sectionImagesPharesLlms(imagesPhares, SITE_URL)}${sectionBlog}${sectionVideos}
+${sectionRubriquesGalerieLlms(rubriquesGalerie, SITE_URL)}${sectionImagesPharesLlms(imagesPhares, SITE_URL)}${sectionBlog}${sectionVideos}
 ## Optional
 
 - [Version complète](${SITE_URL}/llms-full.txt): réponses développées, glossaire, FAQ.
 - [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA face aux autres options.
 ${ligneObservatoireLlms(SITE_URL)}
-${sectionTour}- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0. Attribution : « Axion IA SAS, CC BY 4.0 ».
+${sectionTour}- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos. Attribution : « Axion IA SAS, CC BY 4.0 ». Logo Axion IA : tous droits réservés.
 - [Plan du site](${SITE_URL}/sitemap-index.xml): tous les plans du site.
 - [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): fiches publiées, datées.
 - [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): images du site, version française.

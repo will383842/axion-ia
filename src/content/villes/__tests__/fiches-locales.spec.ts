@@ -20,6 +20,46 @@ const FICHES = Object.values(FICHES_LOCALES);
 
 /** Domaines autorisés (sources officielles : Urssaf, geo.api.gouv.fr, institutions publiques). */
 const HOTES_AUTORISES = new Set([
+  "en.destinationdijon.com",
+  "en.lac-annecy.com",
+  "festival-aix.com",
+  "inventaire-qualif.hautsdefrance.fr",
+  "inventaire.hautsdefrance.fr",
+  "lehavre.fr",
+  "presse.angers.fr",
+  "provence-alpes-cotedazur.com",
+  "www.24h-lemans.com",
+  "www.amiens-tourisme.com",
+  "www.amiens.fr",
+  "www.annecy-ville.fr",
+  "www.annecyfestival.com",
+  "www.auvergne-rhone-alpes.developpement-durable.gouv.fr",
+  "www.bourgogne-franche-comte.developpement-durable.gouv.fr",
+  "www.destination-angers.com",
+  "www.france.fr",
+  "www.lehavre-etretat-tourisme.com",
+  "www.lemans-tourisme.com",
+  "www.seine-maritime-tourisme.com",
+  // Approfondissement des fiches a–l (identité locale)
+  "www.besancon-tourisme.com",
+  "besancon-tourisme.com",
+  "www.culture.gouv.fr",
+  "www.insee.fr",
+  "www.bordeaux.fr",
+  "www.bordeaux-tourisme.com",
+  "www.mer.gouv.fr",
+  "brest.fr",
+  "www.brest-metropole-tourisme.fr",
+  "puy-de-dome.fr",
+  "laventure.michelin.com",
+  "www.lecourt-clermont.org",
+  "www.inpi.fr",
+  "www.destination-limoges.com",
+  "www.limoges.fr",
+  "whc.unesco.org",
+  "www.lyon.fr",
+  "www.visiterlyon.com",
+  "www.grandlyon.com",
   "open.urssaf.fr",
   "geo.api.gouv.fr",
   "www.univ-amu.fr",
@@ -35,6 +75,15 @@ const HOTES_AUTORISES = new Set([
   "www.toulouse.aeroport.fr",
   "univ-cotedazur.fr",
   "www.nice.aeroport.fr",
+  "www.cannes.aeroport.fr",
+  "www.drome.cci.fr",
+  "www.garesetconnexions.sncf",
+  "university.parisnanterre.fr",
+  "www.univ-poitiers.fr",
+  "technopole-futuroscope.com",
+  "www.ensma.fr",
+  "plaine-images.fr",
+  "www.euracreative.fr",
   "www.univ-nantes.fr",
   "www.pole-emc2.fr",
   "www.atlanpole.fr",
@@ -144,6 +193,15 @@ const HOTES_AUTORISES = new Set([
   "www.univ-littoral.fr",
   "www.valence-romans-tourisme.com",
   "www.vaucluse.cci.fr",
+  // Grenoble (fiche de la ville du siège, 2026-12-03) : collectivité, université, pôle, technopole,
+  // centre de recherche, tourisme, conseil départemental.
+  "www.grenoblealpesmetropole.fr",
+  "www.univ-grenoble-alpes.fr",
+  "www.minalogic.com",
+  "www.inovallee.com",
+  "www.esrf.fr",
+  "www.grenoble-tourisme.com",
+  "www.alpes-isere.com",
   // Sources du champ `identite` (repères d'identité locale), toutes institutionnelles :
   // communes et intercommunalités
   "archives.aubervilliers.fr",
@@ -195,6 +253,71 @@ const HOTES_AUTORISES = new Set([
   "festival-avignon.com",
   "www.lepalais.poitiers.fr",
   "www.macval.fr",
+  // repères d’identité des fiches m–z
+  "admin.mucem.org",
+  "archeologie.culture.gouv.fr",
+  "calanques-parcnational.fr",
+  "cosmetic-valley.com",
+  "eco.plainecommune.fr",
+  "eco.saint-etienne-metropole.fr",
+  "eur-lex.europa.eu",
+  "facmedecine.umontpellier.fr",
+  "inao.gouv.fr",
+  "info.agriculture.gouv.fr",
+  "lelieuunique.com",
+  "lesmachines-nantes.fr",
+  "loiretourisme.com",
+  "metropole.nantes.fr",
+  "metropole.toulouse.fr",
+  "metropoletpm.fr",
+  "metz.fr",
+  "mucem.org",
+  "mulhouse.fr",
+  "musee-ecole-de-nancy.nancy.fr",
+  "musee-marine.fr",
+  "orleans-metropole.fr",
+  "patrimonia.nantes.fr",
+  "plainecommune.fr",
+  "plui.eurometropolemetz.eu",
+  "provence-alpes-cotedazur.com",
+  "tourisme-meurtheetmoselle.fr",
+  "uk.tourisme93.com",
+  "us.france.fr",
+  "whc.unesco.org",
+  "www-rec.franceagrimer.fr",
+  "www.aeroscopia.fr",
+  "www.archives.montpellier.fr",
+  "www.aubagne.fr",
+  "www.centrepompidou-metz.fr",
+  "www.chateaunantes.fr",
+  "www.culture.gouv.fr",
+  "www.ecomusee.alsace",
+  "www.entreprises.gouv.fr",
+  "www.france.fr",
+  "www.herault-tourisme.com",
+  "www.info.gouv.fr",
+  "www.jardinbotaniquedenancy.eu",
+  "www.levoyageanantes.fr",
+  "www.loiretourisme.com",
+  "www.m2a.fr",
+  "www.marseille-tourisme.com",
+  "www.montpellier-france.com",
+  "www.montpellier.fr",
+  "www.mucem.org",
+  "www.mulhouse.fr",
+  "www.nimes-metropole.fr",
+  "www.nimes.fr",
+  "www.orleans.fr",
+  "www.prefectures-regions.gouv.fr",
+  "www.saint-etienne-hors-cadre.fr",
+  "www.toulouse-tourisme.com",
+  "www.tourainevaldeloire.com",
+  "www.tourisme-metz.com",
+  "www.tourisme-mulhouse.com",
+  "www.tourisme-occitanie.com",
+  "www.tourisme-pyreneesorientales.com",
+  "www.tourismegard.com",
+  "www.visitparisregion.com",
   "www.muba-tourcoing.fr",
 ]);
 
@@ -210,8 +333,10 @@ const CATEGORIES = new Set([
   "cci",
 ]);
 
+/** Interdit sur toute fiche, sauf celle de Grenoble (page DE la ville, le nom y est le sujet). */
+const NOM_SIEGE = /grenoble/i;
+
 const MOTS_INTERDITS: ReadonlyArray<RegExp> = [
-  /grenoble/i,
   /qualiopi/i,
   /\bOPCO\b/i,
   /financement/i,
@@ -258,8 +383,8 @@ function textesEcrits(f: FicheLocale): string[] {
 }
 
 describe("fiches locales : sources et dates", () => {
-  it("couvre quarante-huit villes qui existent dans le catalogue", () => {
-    expect(FICHES).toHaveLength(48);
+  it("couvre cinquante-trois villes qui existent dans le catalogue", () => {
+    expect(FICHES).toHaveLength(53);
     const slugs = new Set(VILLES_CORE.map((v) => v.slug));
     for (const f of FICHES) expect(slugs.has(f.slug), f.slug).toBe(true);
   });
@@ -321,7 +446,7 @@ describe("fiches locales : texte", () => {
   it("aucun mot interdit", () => {
     for (const f of FICHES) {
       for (const t of textesEcrits(f)) {
-        for (const m of MOTS_INTERDITS)
+        for (const m of f.slug === "grenoble" ? MOTS_INTERDITS : [NOM_SIEGE, ...MOTS_INTERDITS])
           expect(m.test(t), `${f.slug} : ${m} dans « ${t.slice(0, 50)} »`).toBe(false);
       }
     }

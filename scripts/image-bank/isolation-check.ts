@@ -206,6 +206,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // test relit les gardes du module (promesses interdites, mention de production).
   "src/app/_llms/images-phares.ts",
   "src/app/_llms/images-phares.spec.ts",
+  // 2026-12-04 (rubriques de la galerie dans llms.txt) : même surface que les images phares. La
+  // section reprend la taxonomie du module (libellés français et validité des rubriques) pour
+  // n'annoncer que les rubriques `?module=` du hub. Lecture seule ; son test relit les libellés.
+  "src/app/_llms/rubriques-galerie.ts",
+  "src/app/_llms/rubriques-galerie.spec.ts",
   // 2026-12-03 (G5) : retire la carte de la ville réservée des « images liées »
   // des autres fiches ; reprend la fonction de détection du module. Lecture seule.
   "src/lib/galerie/sans-grenoble.ts",

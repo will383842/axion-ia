@@ -100,6 +100,8 @@ vi.mock("@/lib/prisma", () => {
     "emailManuelPieceJointe",
     // Envois Zoho écrits à la main : neutralisés par empreintes au rejeu.
     "emailZohoEnvoye",
+    // Corbeille d'envoi (39-3) : neutralisée au rejeu par identifiant journalisé.
+    "emailOutbox",
   ];
   const tx: Record<string, unknown> = Object.fromEntries(noms.map((n) => [n, modele(n)]));
   tx["$executeRawUnsafe"] = async () => 0;
@@ -107,19 +109,19 @@ vi.mock("@/lib/prisma", () => {
   tx["$queryRaw"] = async () => [{ ok: true }];
   // Ordre des écritures qui comptent : neutralisation Zoho, puis retrait des adresses.
   const zoho = tx["emailZohoEnvoye"] as ReturnType<typeof modele>;
-  const zohoUpdate = zoho.updateMany;
-  zoho.updateMany = async (args) => {
+  const zohoUpdate = zoho.findMany;
+  zoho.findMany = async (args) => {
     etat.ordre.push("zoho");
     etat.zohoHashes.push(
-      (args.where as { destinataireHash: { in: string[] } }).destinataireHash.in,
+      (args?.where as { destinataireHash: { in: string[] } }).destinataireHash.in,
     );
     return zohoUpdate(args);
   };
   const adresses = tx["clientContactAdresse"] as ReturnType<typeof modele>;
-  const adressesDelete = adresses.deleteMany;
-  adresses.deleteMany = async (args) => {
+  const adressesUpdate = adresses.updateMany;
+  adresses.updateMany = async (args) => {
     etat.ordre.push("retrait-adresses");
-    return adressesDelete(args);
+    return adressesUpdate(args);
   };
   return {
     prisma: {
@@ -205,8 +207,20 @@ function restaurer(): void {
       { id: "bob", nom: "Bob", fonction: null, telephone: null },
     ],
     clientContactAdresse: [
-      { id: "a1", contactId: "alice", emailHash: "h:alice" },
-      { id: "a2", contactId: "alice", emailHash: "h:alice-perso" },
+      {
+        id: "a1",
+        contactId: "alice",
+        email: "alice@x.invalid",
+        emailHash: "h:alice",
+        effaceLe: null,
+      },
+      {
+        id: "a2",
+        contactId: "alice",
+        email: "perso@x.invalid",
+        emailHash: "h:alice-perso",
+        effaceLe: null,
+      },
     ],
     questionnaireCadrage: [
       { id: "q-alice", contactDestinataireId: "alice" },
@@ -256,6 +270,42 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
     expect(etat.ordre.lastIndexOf("zoho")).toBeGreaterThan(etat.ordre.indexOf("retrait-adresses"));
   });
 
+  it("🔴 une ligne Zoho journalisée à l'origine est rejouée par son identifiant, jamais supprimée", async () => {
+    etat.tables["effacementJournal"] = [
+      ...(etat.tables["effacementJournal"] ?? []),
+      { tableCible: "emails_zoho_envoyes", ligneId: "z9", motif: "art17", le: new Date() },
+    ];
+    etat.tables["emailZohoEnvoye"] = [
+      { id: "z9", destinataireHash: "h:inconnu-du-contact", objet: "x", effaceLe: null },
+      { id: "z8", destinataireHash: "h:inconnu-du-contact", objet: "y", effaceLe: null },
+    ];
+    await rejouerEffacements({ appliquer: true });
+    const lignes = etat.tables["emailZohoEnvoye"]!;
+    expect(lignes).toHaveLength(2);
+    expect(lignes.find((l) => l["id"] === "z9")).toMatchObject({ objet: "" });
+    expect(lignes.find((l) => l["id"] === "z9")!["effaceLe"]).toBeInstanceOf(Date);
+    expect(lignes.find((l) => l["id"] === "z8")).toMatchObject({ objet: "y", effaceLe: null });
+  });
+
+  it("🔴 une ligne de la corbeille d'envoi journalisée est neutralisée au rejeu, jamais supprimée (39-3)", async () => {
+    etat.tables["effacementJournal"] = [
+      ...(etat.tables["effacementJournal"] ?? []),
+      { tableCible: "email_outbox", ligneId: "o9", motif: "art17", le: new Date() },
+    ];
+    etat.tables["emailOutbox"] = [
+      { id: "o9", recipient: "x@example.invalid", sujet: "s", statut: "a_valider", effaceLe: null },
+      { id: "o8", recipient: "y@example.invalid", sujet: "t", statut: "a_valider", effaceLe: null },
+    ];
+    await rejouerEffacements({ appliquer: true });
+    const lignes = etat.tables["emailOutbox"]!;
+    expect(lignes).toHaveLength(2);
+    expect(lignes.find((l) => l["id"] === "o9")).toMatchObject({
+      sujet: "[effacé]",
+      statut: "refuse",
+    });
+    expect(lignes.find((l) => l["id"] === "o8")).toMatchObject({ sujet: "t", statut: "a_valider" });
+  });
+
   it("🔑 CONTRE-TÉMOIN : à blanc, rien n'est écrit et les cibles revenues sont comptées", async () => {
     const r = await rejouerEffacements();
     expect(etat.ecritures).toBe(0);
@@ -287,7 +337,7 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
     expect(q.find((x) => x["id"] === "qq2")).toMatchObject({ texte: "Vos délais ?" });
   });
 
-  it("🔴 ses e-mails de suivi, ses rôles, ses adresses partent ; son nom est pseudonymisé", async () => {
+  it("🔴 ses e-mails de suivi, ses rôles partent, ses adresses sont neutralisées ; son nom est pseudonymisé", async () => {
     await rejouerEffacements({ appliquer: true });
     expect((etat.tables["emailSuivi"] ?? []).map((e) => e["id"])).toEqual(["e-bob"]);
     expect(etat.tables["preRemplissage"]?.[0]).toMatchObject({ valeurProposee: "" });
@@ -303,7 +353,13 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
       contactId: "bob",
       intitule: "Rappeler Bob",
     });
-    expect(etat.tables["clientContactAdresse"]).toEqual([]);
+    // Adresses (39-4) : neutralisées, jamais supprimées ; empreinte gardée.
+    const adr = etat.tables["clientContactAdresse"] ?? [];
+    expect(adr).toHaveLength(2);
+    for (const a of adr) {
+      expect(a["email"]).toBe(`erased:${a["emailHash"]}@erased.local`);
+      expect(a["effaceLe"]).toBeInstanceOf(Date);
+    }
     const p = etat.tables["rencontreParticipant"] ?? [];
     expect(p.filter((x) => x["contactId"] === "alice").map((x) => x["nomAffiche"])).toEqual([
       PERSONNE_EFFACEE,

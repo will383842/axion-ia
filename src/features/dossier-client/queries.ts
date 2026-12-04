@@ -175,7 +175,12 @@ export async function lirePersonnesDuClient(clientId: string): Promise<PersonneD
       statut: true,
       estContactFacturation: true,
       oppositionIaLe: true,
-      adresses: { select: { email: true, nature: true }, orderBy: { ajouteeLe: "asc" } },
+      // Plan 39-4 : une adresse neutralisée (effacement RGPD) n'est plus affichée comme contactable.
+      adresses: {
+        where: { effaceLe: null },
+        select: { email: true, nature: true },
+        orderBy: { ajouteeLe: "asc" },
+      },
     },
     orderBy: [{ estContactFacturation: "desc" }, { nom: "asc" }],
   });

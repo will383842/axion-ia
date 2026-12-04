@@ -230,9 +230,12 @@ vi.mock("@/lib/prisma", () => {
       ),
     },
     apporteurReseauRetrait: {
-      findUnique: vi.fn(
-        async (a: { where: { apporteurId: string } }) =>
-          db.retraits.find((r) => r.apporteurId === a.where.apporteurId) ?? null,
+      findFirst: vi.fn(
+        async (a: { where: { apporteurId: string; remisLe?: null } }) =>
+          db.retraits.find(
+            (r) =>
+              r.apporteurId === a.where.apporteurId && (a.where.remisLe !== null || !r.remisLe),
+          ) ?? null,
       ),
     },
     client: { findMany: vi.fn(async () => []) },
@@ -754,6 +757,17 @@ describe("commande signée pendant la réservation, sans rendez-vous", () => {
     await passerReseauApporteurs(j(RECUE, 33));
     expect(db.pres[0]).toMatchObject({ statut: "confirmee" });
     expect(envoyer).not.toHaveBeenCalled();
+  });
+
+  it("apporteur REMIS dans le réseau (remisLe daté) : l'annonce de validation part", async () => {
+    db.pres.push(pres());
+    db.res.push(reservation({ reserveeJusquAt: j(MAINT, 10) }));
+    db.devis.push(unDevis());
+    db.retraits.push({ apporteurId: "APP1", remisLe: new Date("2026-12-02") });
+    await passerReseauApporteurs(j(RECUE, 32));
+    await passerReseauApporteurs(j(RECUE, 33));
+    expect(db.pres[0]).toMatchObject({ statut: "confirmee" });
+    expect(envoyer).toHaveBeenCalled();
   });
 
   it("une commande signée APRÈS la validation (protection en cours) reçoit bien son annonce", async () => {

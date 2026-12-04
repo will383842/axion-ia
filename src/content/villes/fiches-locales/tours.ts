@@ -149,4 +149,35 @@ export const FICHE_TOURS: FicheLocale = {
       a: "L’Université de Tours, son école d’ingénieurs Polytech Tours et le Centre d’études supérieures de la Renaissance, qui lui est rattaché. Ces mentions reprennent leurs sites officiels, à la date de consultation. Elles ne valent ni partenariat ni conseil de notre part ; les liens en bas de page vous permettent de juger sur pièces.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "À Tours, le Vieux-Tours s’organise autour de la place Plumereau et de ses maisons à pans de bois, où l’on prolonge les soirées. Les Halles de la place Gaston Paillhou remontent à 1864 : la ville y a lancé les premières halles, charpente métallique dessinée par Gustave Guérin d’après celles de Paris, et le mercredi comme le samedi matin, une cinquantaine de producteurs s’installent sur le carreau devant le bâtiment.",
+        sources: [
+          "https://www.tourainevaldeloire.com/en/discover/towns-and-villages/tours/le-vieux-tours-place-plumereau-historic-districts-that-are-alive-and-kicking/",
+          "https://www.tourainevaldeloire.com/en/discover/beautiful-vineyards-beautiful-dishes/the-pleasures-of-the-table/les-halles-de-tours/",
+        ],
+      },
+      {
+        texte:
+          "Sur la table, les Rillettes de Tours sont une IGP, enregistrée dans l’annexe du règlement (UE) n° 1149/2013. Le nougat de Tours n’a rien d’une confiserie : c’est une pâtisserie sur fond sablé, garnie de compote de fruits, de fruits confits et d’amandes en macaronade, que promeut une Confrérie depuis 1998.",
+        sources: [
+          "https://www.inao.gouv.fr/node/4664/printable/pdf",
+          "https://eur-lex.europa.eu/eli/reg/2013/1149/oj",
+          "https://www.tourainevaldeloire.com/en/discover/beautiful-vineyards-beautiful-dishes/the-pleasures-of-the-table/top-local-flavours/nougat-from-tours/",
+        ],
+      },
+      {
+        texte:
+          "Dans les environs, Vouvray, commune voisine, donne une AOP produite exclusivement à partir de chenin blanc, sur la rive droite de la Loire, en vins secs, demi-secs, moelleux et effervescents. Aux alentours, Villandry, dont le domaine est inscrit au patrimoine mondial depuis 2000, déploie son jardin d’ornement, son potager et son jardin d’eau.",
+        sources: [
+          "https://www.inao.gouv.fr/en/90th-anniversary-aop-vouvray",
+          "https://www.tourainevaldeloire.com/en/offers/chateau-et-jardins-de-villandry-villandry-en-5153245/",
+          "https://www.tourainevaldeloire.com/en/activities/rendez-vous-in-the-gardens/a-garden-a-world/villandry-the-emblematic-gardens-of-the-loire-valley/",
+        ],
+      },
+    ],
+  },
 };

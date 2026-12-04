@@ -162,8 +162,8 @@ export const FICHE_VILLEURBANNE: FicheLocale = {
     tissu:
       "Villeurbanne totalise 3 904 établissements employeurs privés et 61 728 salariés, dont 14 508 dans les seules activités scientifiques et techniques (Urssaf, 31 décembre 2025). Le commerce arrive à 607 établissements, la part privée du bloc administration-enseignement-santé à 415, la construction à 414. Particularité utile : l’information et la communication n’y comptent que 242 établissements mais 6 823 salariés, signe de structures plus grandes que la moyenne locale.",
     ecosysteme:
-      "Ville universitaire et d’ingénieurs, Villeurbanne se lit à travers trois établissements : Lyon 1 Université Claude Bernard, l’INSA Lyon, école publique d’ingénieurs et de recherche, et CPE Lyon, école d’ingénieurs en chimie et en sciences du numérique. Ils sont cités comme repères publics, jamais comme partenaires. Aucune entreprise n’est nommée ici, afin qu’on ne confonde pas l’écosystème local avec une liste de références clients.",
-    zone: "La commune fait partie de la Métropole de Lyon, 58 communes pour 1 436 354 habitants. Nous venons à Villeurbanne ou dans une commune voisine comme Bron, Caluire-et-Cuire ou Albigny-sur-Saône, sans bureau permanent dans l’agglomération. Il suffit de réserver un Diagnostic IA gratuit de 45 minutes, qui précise le lieu et le jour retenus pour votre équipe.",
+      "Ville universitaire et d’ingénieurs, Villeurbanne se lit à travers trois établissements : Lyon 1 Université Claude Bernard, l’INSA Lyon, école publique d’ingénieurs et de recherche, et CPE Lyon, école d’ingénieurs en chimie et en sciences du numérique. Ils sont cités comme repères publics, jamais comme partenaires. Aucune entreprise n’est nommée ici, afin qu’on ne confonde pas l’écosystème local avec une liste de références clients. Ces trois établissements dessinent une commune tournée vers la recherche scientifique, l’ingénierie, la chimie et le numérique ; cela n’oriente pas le contenu d’une journée en entreprise, qui part toujours de vos propres dossiers, de vos propres outils et de la façon dont votre équipe travaille au quotidien.",
+    zone: "La commune fait partie de la Métropole de Lyon, 58 communes pour 1 436 354 habitants. Nous venons à Villeurbanne ou dans une autre commune de la Métropole, comme Bron, Caluire-et-Cuire ou Albigny-sur-Saône, sans bureau permanent dans l’agglomération. Il suffit de réserver un Diagnostic IA gratuit de 45 minutes, qui précise le lieu et le jour retenus pour votre équipe.",
   },
   faqLocale: [
     {
@@ -176,7 +176,7 @@ export const FICHE_VILLEURBANNE: FicheLocale = {
     },
     {
       q: "Quels établissements d’enseignement entourent Villeurbanne ?",
-      a: "Lyon 1 Université Claude Bernard, l’INSA Lyon et CPE Lyon sont cités sur cette page comme repères institutionnels, d’après leurs sites officiels. Nous n’avons aucun lien contractuel avec eux. Leurs formations et leurs recherches sont décrites sur leurs propres sites, dont les liens figurent en bas de page avec la date de consultation.",
+      a: "Lyon 1 Université Claude Bernard, l’INSA Lyon et CPE Lyon sont cités comme repères institutionnels de la métropole. Nous n’avons aucun lien contractuel avec eux. Ils situent le territoire scientifique et d’ingénieurs de Villeurbanne et de ses alentours, sans rapport avec le contenu de nos journées en entreprise.",
     },
   ],
 };

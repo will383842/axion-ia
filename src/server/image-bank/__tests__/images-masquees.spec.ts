@@ -53,6 +53,20 @@ describe("liste des images masquées", () => {
   });
 });
 
+describe("fiche galerie de Grenoble", () => {
+  it("l'image hero de Grenoble n'est plus masquée : sa fiche est indexable", () => {
+    const slug = "axion-ia-hero-ville-grenoble-consultant-ia-formation-pme";
+    expect(imageEstMasquee(slug)).toBe(false);
+    expect(
+      isGalleryPageIndexable(
+        "fr",
+        { slug, description: LONG },
+        { module: null, targetCity: "Grenoble", geoPlacename: null },
+      ),
+    ).toBe(true);
+  });
+});
+
 describe("images chiffrées (décision du propriétaire)", () => {
   it("aucune entrée ne porte le motif retiré chiffres-sans-source", () => {
     for (const i of IMAGES_MASQUEES) expect(i.motif as string).not.toBe("chiffres-sans-source");

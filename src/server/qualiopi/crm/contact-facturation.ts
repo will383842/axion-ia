@@ -150,7 +150,11 @@ export interface PersonneACreer {
 
 type TxPersonnes = Pick<Prisma.TransactionClient, "clientContact" | "clientContactAdresse">;
 
-/** La personne de CETTE fiche qui porte déjà cette adresse (empreinte), ou `null`. */
+/**
+ * La personne de CETTE fiche qui porte déjà cette adresse (empreinte), ou `null`.
+ * Plan 39-4 : une adresse neutralisée (`effaceLe`) n'identifie plus personne — une personne
+ * effacée qui revient avec le même e-mail est une NOUVELLE personne, jamais « Personne effacée ».
+ */
 async function personneParAdresse(
   tx: TxPersonnes,
   clientId: string,
@@ -158,7 +162,7 @@ async function personneParAdresse(
 ): Promise<PersonneTrouvee | null> {
   if (emailHash === null) return null;
   return tx.clientContact.findFirst({
-    where: { clientId, adresses: { some: { emailHash } } },
+    where: { clientId, adresses: { some: { emailHash, effaceLe: null } } },
     select: PERSONNE_CHOISIE,
   });
 }
@@ -247,9 +251,21 @@ export async function definirContactFacturation(
   // 1. La personne qui porte déjà cette adresse sur CETTE fiche.
   const parAdresse = await personneParAdresse(tx, entree.clientId, emailHash);
 
+  // Plan 39-4 : le contact actuel dont l'adresse (même empreinte) est neutralisée est une
+  // personne EFFACÉE : on ne lui repose pas l'adresse, la nouvelle personne est créée (autre
+  // `contactId`, donc aucune collision avec `@@unique([contactId, emailHash])`, rien n'est supprimé).
+  const actuelEfface =
+    actuel !== null &&
+    emailHash !== null &&
+    (await tx.clientContactAdresse.findFirst({
+      where: { contactId: actuel.id, emailHash, effaceLe: { not: null } },
+      select: { id: true },
+    })) !== null;
+
   // 2. Le contact actuel, si c'est la même personne (ou si le nom n'est pas transmis).
   const actuelConvient =
     actuel !== null &&
+    !actuelEfface &&
     (nom === undefined ||
       nom === null ||
       actuel.nom === NOM_A_COMPLETER ||
@@ -350,7 +366,9 @@ export async function definirContactFacturation(
   // L'adresse : ajoutée si elle manque, retirée si on l'efface.
   if (typeof email === "string" && emailHash !== null) {
     const connue = await tx.clientContactAdresse.findFirst({
-      where: { contactId: cible.id, emailHash },
+      // Une ligne neutralisée n'est pas « connue » (plan 39-4). `cible` n'est jamais la personne
+      // effacée de cette empreinte (cf. `actuelEfface`) : pas de collision d'unicité.
+      where: { contactId: cible.id, emailHash, effaceLe: null },
       select: { id: true },
     });
     if (connue === null) {

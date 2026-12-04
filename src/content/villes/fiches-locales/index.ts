@@ -1,4 +1,4 @@
-/** Fiches locales sourcées (lot 1 : dix villes ; lot 2 / S6-4 : sept villes de plus, puis dix autres ; lot 3 : six de plus ; lot 4 : neuf communes de plus ; onze autres fiches attendent dans `en-attente.ts`). Une ville sans fiche garde la page actuelle. */
+/** Fiches locales sourcées (lot 1 : dix villes ; lot 2 / S6-4 : sept villes de plus, puis dix autres ; lot 3 : six de plus ; lot 4 : neuf communes de plus ; lot 5 : quatre autres (Cannes, Montélimar, Poitiers, Saint-Chamond) ; Grenoble enregistrée le 2026-12-03 ; sept fiches (Créteil, Nanterre, Roubaix, Rueil-Malmaison, Saint-Marcellin, Versailles, Vitry-sur-Seine) attendent dans `en-attente.ts`). Une ville sans fiche garde la page actuelle. */
 import type { FicheLocale } from "./types";
 import { FICHE_MARSEILLE } from "./marseille";
 import { FICHE_LYON } from "./lyon";
@@ -49,6 +49,11 @@ import { FICHE_COURBEVOIE } from "./courbevoie";
 import { FICHE_DUNKERQUE } from "./dunkerque";
 import { FICHE_ROMANS_SUR_ISERE } from "./romans-sur-isere";
 import { FICHE_TOURCOING } from "./tourcoing";
+import { FICHE_CANNES } from "./cannes";
+import { FICHE_MONTELIMAR } from "./montelimar";
+import { FICHE_POITIERS } from "./poitiers";
+import { FICHE_SAINT_CHAMOND } from "./saint-chamond";
+import { FICHE_GRENOBLE } from "./grenoble";
 
 export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   marseille: FICHE_MARSEILLE,
@@ -99,6 +104,11 @@ export const FICHES_LOCALES: Readonly<Record<string, FicheLocale>> = {
   dunkerque: FICHE_DUNKERQUE,
   "romans-sur-isere": FICHE_ROMANS_SUR_ISERE,
   tourcoing: FICHE_TOURCOING,
+  cannes: FICHE_CANNES,
+  montelimar: FICHE_MONTELIMAR,
+  poitiers: FICHE_POITIERS,
+  "saint-chamond": FICHE_SAINT_CHAMOND,
+  grenoble: FICHE_GRENOBLE,
 };
 
 export function ficheLocale(slug: string): FicheLocale | undefined {

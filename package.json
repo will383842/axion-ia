@@ -24,6 +24,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "scripts": {
+    "contenu:plan-365": "node scripts/contenu/plan-365-vers-ts.mjs",
     "dev": "next dev",
     "dev:fresh": "kill-port 3000 3001 && rm -rf .next && next dev",
     "dev:kill": "kill-port 3000 3001 3002",

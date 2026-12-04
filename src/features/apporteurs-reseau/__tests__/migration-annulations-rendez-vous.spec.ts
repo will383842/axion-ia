@@ -49,7 +49,9 @@ describe("migration des annulations de rendez-vous", () => {
         !d.endsWith("_refus_reecriture") &&
         !d.endsWith("_regroupement_articles_choisir_formation_ia") &&
         !d.endsWith("_emails_zoho_envoyes") &&
-        !d.endsWith("_cible_effacement_zoho_envoyes"),
+        !d.endsWith("_cible_effacement_zoho_envoyes") &&
+        !d.endsWith("_neutralisation_sans_suppression") &&
+        !d.endsWith("_cible_effacement_email_outbox"),
     );
     expect(fautives).toEqual([]);
   });

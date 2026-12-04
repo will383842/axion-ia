@@ -173,4 +173,41 @@ export const FICHE_METZ: FicheLocale = {
       a: "L’Université de Lorraine, l’ENIM et CentraleSupélec, qui annoncent chacune un campus ou un site à Metz. Tout provient des pages officielles de chaque établissement, sans partenariat ni conseil de notre part. Leurs liens datés figurent en bas de page : lisez-y directement leurs formations avant de décider quoi que ce soit.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "La cathédrale Saint-Étienne, dont la construction a commencé en 1220, doit son surnom de « lanterne du bon Dieu » à ses 6 500 m² de vitraux, où des verrières médiévales voisinent avec celles de Jacques Villon et de Marc Chagall. Sur la place de la Cathédrale, le marché couvert occupe un édifice bâti d’après des plans de Blondel pour devenir un nouveau palais épiscopal ; le chantier, ouvert en 1785, fut interrompu par la Révolution.",
+        sources: [
+          "https://www.tourisme-metz.com/en/page/838145823-stained-glass-windows-in-saint-etienne-s-cathedral",
+          "https://metz.fr/lieux/lieu-42.php",
+          "https://www.tourisme-metz.com/en/page/838140117-covered-market",
+          "https://metz.fr/lieux/lieu-983.php",
+        ],
+      },
+      {
+        texte:
+          "Le Centre Pompidou-Metz, ouvert en mai 2010, s’abrite sous une toiture en charpente de bois à treillis hexagonal, sur un plan hexagonal traversé par trois galeries. Autour de la gare, le quartier impérial date de l’annexion allemande et, selon l’office de tourisme, mêle néo-roman, Art nouveau et Art déco ; la gare de Metz-Ville, de style néo-roman, a été inaugurée le 17 août 1908.",
+        sources: [
+          "https://www.centrepompidou-metz.fr/en/unique-architecture",
+          "https://www.centrepompidou-metz.fr/en/centre-pompidou-metz/architecture",
+          "https://metz.fr/lieux/lieu-33.php",
+          "https://www.tourisme-metz.com/en/page/838164115-quartier-imperial",
+        ],
+      },
+      {
+        texte:
+          "L’IGP Mirabelles de Lorraine couvre la Meuse, la Meurthe-et-Moselle, la Moselle et les Vosges, et Metz y consacre ses Fêtes de la Mirabelle depuis 1947. Le vignoble de l’AOC Moselle compte trois secteurs, dont celui de Metz. À Scy-Chazelles, commune de la métropole, Robert Schuman acquit au printemps 1926 la maison de campagne devenue musée, labellisée Maison des Illustres.",
+        sources: [
+          "https://info.agriculture.gouv.fr/boagri/document_administratif-7f5ea563-b7b3-489d-8e4f-5a12bca7d65b/telechargement",
+          "https://metz.fr/fichiers/2026/07/30/Fete_mirabelle_2026_programme_A5_WEB.pdf",
+          "https://extranet.inao.gouv.fr/fichier/PNOCDCAOCMoselle.pdf",
+          "https://www.inao.gouv.fr/node/5255/printable/pdf",
+          "https://www.culture.gouv.fr/content/download/315751/pdf_file/guide_maisons_illustres_Grand-Est_2022.pdf",
+          "https://plui.eurometropolemetz.eu/les-communes-de-leurometropole-de-metz",
+        ],
+      },
+    ],
+  },
 };

@@ -48,6 +48,7 @@ export async function compterApporteursNav(
           statut: "deposee",
           remplaceeAt: null,
           purgeeAt: null,
+          apporteur: { effaceLe: null },
           ...(retires.size > 0 ? { apporteurId: { notIn: [...retires] } } : {}),
         },
       })

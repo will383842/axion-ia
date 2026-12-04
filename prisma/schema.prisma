@@ -984,6 +984,8 @@ model EmailOutbox {
   refuseAt            DateTime?         @map("refuse_at")
   refuseMotif         String?           @map("refuse_motif") @db.Text
   envoyeAt            DateTime?         @map("envoye_at")
+  /// Plan 39 — date de neutralisation RGPD (champs personnels vidés, ligne gardée).
+  effaceLe            DateTime?         @map("efface_le") @db.Timestamptz(3)
   createdAt           DateTime          @default(now()) @map("created_at")
   updatedAt           DateTime          @updatedAt @map("updated_at")
 
@@ -14276,6 +14278,8 @@ model ClientContactAdresse {
   nature               NatureAdresse
   confirmeeParCalendly Boolean       @default(false) @map("confirmee_par_calendly")
   ajouteeLe            DateTime      @default(now()) @map("ajoutee_le")
+  /// Plan 39-4 — date de neutralisation RGPD (adresse remplacée par un pseudonyme, empreinte et ligne gardées).
+  effaceLe             DateTime?     @map("efface_le") @db.Timestamptz(3)
 
   @@unique([contactId, emailHash])
   @@index([emailHash])
@@ -15972,9 +15976,11 @@ enum CibleEffacement {
   documents_projet
   /// Lot I4, F1b — e-mail écrit à la main neutralisé (`emails_manuels.id`, ou `<id>:contenu`).
   emails_manuels
-  /// E-mail envoyé à la main depuis Zoho (`emails_zoho_envoyes`) neutralisé. Valeur déclarée seule : aucun
-  /// code ne l'écrit encore (déploiement en deux temps, l'écrivain et le rejeu viennent avec #2815).
+  /// E-mail envoyé à la main depuis Zoho (`emails_zoho_envoyes.id`) neutralisé. Écrite par
+  /// `rgpd-erase.ts` (effacement art. 17 et retrait) et rejouée après une restauration.
   emails_zoho_envoyes
+  /// Plan 39-3 — ligne de la corbeille d'envoi neutralisée (`email_outbox.id`).
+  email_outbox
 
   @@map("cible_effacement")
 }
@@ -16560,6 +16566,8 @@ model ApporteurReseau {
   refuseAt                      DateTime?             @map("refuse_at") @db.Timestamptz(3)
   resilieAt                     DateTime?             @map("resilie_at") @db.Timestamptz(3)
   noteInterne                   String?               @map("note_interne") @db.Text
+  /// Plan 39-2 : date de la neutralisation du dossier (données personnelles vidées, ligne gardée). Nul = dossier normal.
+  effaceLe                      DateTime?             @map("efface_le") @db.Timestamptz(3)
   creeAt                        DateTime              @default(now()) @map("cree_at") @db.Timestamptz(3)
   majAt                         DateTime              @updatedAt @map("maj_at") @db.Timestamptz(3)
 
@@ -16782,6 +16790,10 @@ model ApporteurReseauRetrait {
   retirePar   String?  @map("retire_par") @db.VarChar(64)
   /// Motif du classement (L2, 2026-11-25), 3 à 500 caractères. Nul pour les lignes d'avant.
   motif       String?  @db.Text
+  /// Plan 39-2 : date de la remise dans le réseau (la ligne est gardée, jamais supprimée). Nul = toujours classée.
+  remisLe     DateTime? @map("remis_le") @db.Timestamptz(3)
+  /// Plan 39-2 : administrateur qui a remis la fiche dans le réseau.
+  remisPar    String?  @map("remis_par") @db.VarChar(64)
 
   @@map("apporteur_reseau_retrait")
 }

@@ -10,6 +10,7 @@
 "use server";
 
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
+import { relectureExigeeParOrigine } from "@/server/content-gen/quality/relecture-obligatoire";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
 import * as Sentry from "@sentry/nextjs";
 
@@ -315,6 +316,8 @@ export async function bulkApproveReviews(
             existingArticle: false,
             reviewedBy: null,
           }) ||
+            // Plan 365 : jamais en lot, seule l'approbation unitaire lève la relecture (D1).
+            relectureExigeeParOrigine(r.job.inputPayload) ||
             exigeRelectureHumaine({
               output: r.job.outputJsonRaw,
               inputPayload: r.job.inputPayload,

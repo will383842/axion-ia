@@ -59,7 +59,8 @@ export async function compterApporteurs(): Promise<{
   const [g, dues] = await Promise.all([
     prisma.apporteurReseau.groupBy({
       by: ["statut"],
-      ...(retires.size > 0 ? { where: { id: { notIn: [...retires] } } } : {}),
+      // Plan 39-2 : un dossier effacé (effaceLe) n'est plus compté nulle part.
+      where: { effaceLe: null, ...(retires.size > 0 ? { id: { notIn: [...retires] } } : {}) },
       _count: { _all: true },
     }),
     prisma.commissionApporteur.aggregate({
@@ -70,7 +71,13 @@ export async function compterApporteurs(): Promise<{
   return {
     parStatut: Object.fromEntries(g.map((x) => [x.statut, x._count._all])),
     commissionsDuesCents: dues._sum.montantCents ?? 0,
-    retires: retires.size,
+    // Les dossiers effacés sont classés d'office mais ne se revoient pas : ils ne comptent pas.
+    retires:
+      retires.size > 0
+        ? await prisma.apporteurReseau.count({
+            where: { id: { in: [...retires] }, effaceLe: null },
+          })
+        : 0,
   };
 }
 
@@ -82,8 +89,9 @@ export async function listerApporteurs(
   // Les fiches retirées du réseau (2026-10-07) n'apparaissent QUE dans l'onglet « Retirés ».
   const retires = [...(await idsRetires())];
   const where = o.retires
-    ? { id: { in: retires } }
+    ? { id: { in: retires }, effaceLe: null }
     : {
+        effaceLe: null,
         ...(o.statuts ? { statut: { in: [...o.statuts] } } : {}),
         ...(retires.length > 0 ? { id: { notIn: retires } } : {}),
       };

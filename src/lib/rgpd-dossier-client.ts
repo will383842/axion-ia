@@ -473,7 +473,9 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
               oppositionIaLe: true,
               clientId: true,
               client: { select: { raisonSociale: true } },
-              adresses: { select: { email: true, nature: true, emailHash: true } },
+              // Export d'accès : les adresses neutralisées restent LUES (la personne voit que sa ligne existe),
+              // mais elles sont rendues « adresse effacée », jamais le pseudonyme (plan 39-4).
+              adresses: { select: { email: true, nature: true, emailHash: true, effaceLe: true } },
             },
           });
     const toutesEmpreintes = [
@@ -733,7 +735,10 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
         statut: c.statut,
         partiLe: c.partiLe,
         oppositionTraitementIaLe: c.oppositionIaLe,
-        adresses: c.adresses.map((a) => ({ email: a.email, nature: a.nature })),
+        adresses: c.adresses.map((a) => ({
+          email: a.effaceLe ? "(adresse effacée)" : a.email,
+          nature: a.nature,
+        })),
       })),
       projets: projets.flatMap((p) => {
         const fiche = fichesProjet.find((f) => f.id === p.projetId);

@@ -133,4 +133,39 @@ export const FICHE_TOULON: FicheLocale = {
       a: "Le Pôle Mer Méditerranée, qui soutient les projets maritimes et littoraux, est cité comme repère. Les statistiques de l’Urssaf, elles, ne forment pas de ligne maritime : on y voit 2 établissements de matériels de transport employant 2 230 salariés. Que vous soyez sur un quai ou dans un cabinet comptable, le contenu de la journée reste le même.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Le cours Lafayette aligne son marché provençal sur un kilomètre d’étals de fruits, de légumes, de fleurs et de textiles. La place Puget porte le nom du sculpteur toulonnais Pierre Puget et garde la fontaine des Trois-Dauphins, datée de 1782. L’Opéra de Toulon, ouvert au public, complète ce centre-ville.",
+        sources: [
+          "https://provence-alpes-cotedazur.com/decouvrir/villes/var/toulon/marches/",
+          "https://provence-alpes-cotedazur.com/en/things-to-do/events/all-events/provence-market-on-cours-lafayette-toulon-food-non-food-toulon-en-2873378/",
+          "https://provence-alpes-cotedazur.com/en/things-to-do/culture-and-heritage/places/place-puget-toulon-en-5003207/",
+          "https://provence-alpes-cotedazur.com/en/things-to-do/culture-and-heritage/places/fountain-of-the-three-dolphins-toulon-en-5018911",
+          "https://provence-alpes-cotedazur.com/que-faire/culture-et-patrimoine/lieux/opera-tpm-toulon-fr-2854548/",
+        ],
+      },
+      {
+        texte:
+          "Autour de la rade, la mer structure le décor. Le Musée national de la Marine, ouvert en 1814 sur le site de l’arsenal, fut le premier musée maritime de France. Le téléphérique du Faron, construit en 1958, mène à un sommet de 584 m qui domine la ville. Quant au Pôle Mer Méditerranée, labellisé par l’État en juillet 2005, il fédère autour du Technopôle de la Mer les acteurs de l’économie maritime et littorale.",
+        sources: [
+          "https://musee-marine.fr/fileadmin/user_upload/_Generique_/Ressources/plan_de_visite/marine-brochures-toulon.pdf",
+          "https://provence-alpes-cotedazur.com/que-faire/detente-et-loisirs/toutes-les-activites-detente-et-loisirs/telepherique-du-mont-faron-toulon-fr-2856538/",
+          "https://www.entreprises.gouv.fr/fr/innovation/poles-de-competitivite/pole-mer-mediterranee",
+        ],
+      },
+      {
+        texte:
+          "Hors de Toulon, deux repères du territoire. L’appellation Bandol (AOC) couvre huit communes varoises, dont Ollioules, et fait du mourvèdre son cépage phare, de 50 à 95 % de l’encépagement des rouges. À Hyères, commune de la métropole, les salins des Pesquiers appartiennent au Conservatoire du littoral depuis 2001 et sont gérés par la Métropole TPM, dont l’équipe récolte à la main la fleur de sel offerte lors de la Fête du sel.",
+        sources: [
+          "https://www.inao.gouv.fr/node/32983/printable/pdf",
+          "https://extranet.inao.gouv.fr/fichier/PNO2024AOPBandol.pdf",
+          "https://metropoletpm.fr/sites/default/files/depliant_mecenat_salins_des_pesquiers.pdf",
+          "https://metropoletpm.fr/sites/default/files/2026-08/programme-fete-du-sel-2026.pdf",
+        ],
+      },
+    ],
+  },
 };

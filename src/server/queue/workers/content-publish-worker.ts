@@ -51,6 +51,7 @@ import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options"
 import { logStep, logStepError } from "@/server/content-gen/shared/generation-log";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 import {
+  relectureExigeeParOrigine,
   relectureObligatoire,
   tierNaissancePublication,
   type PolitiquesRelecture,
@@ -467,6 +468,28 @@ async function executePublishPipeline(
       });
       return;
     }
+  }
+  // Plan 365 : garde indépendante de la politique (§ 8.3). Un contenu issu du plan sans
+  // approbation HUMAINE retourne en relecture, même si la case « sans relecture » est cochée.
+  if (!existingArticle && !review.reviewedBy && relectureExigeeParOrigine(cgJob.inputPayload)) {
+    await logStepError(
+      cgJob.id,
+      "validation",
+      "Publication refusée : contenu du plan 365, relecture humaine obligatoire",
+      { plan365: true },
+    );
+    await prisma.contentGenJob.update({
+      where: { id: cgJob.id },
+      data: { status: "needs_review", errorMessage: "relecture_humaine_plan_365" },
+    });
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: "[plan 365] relecture humaine obligatoire avant publication",
+      },
+    });
+    return;
   }
   // Offre « Journée IA » : filet de dernière minute pour tout chemin d'auto-approbation
   // (génération, boucle qualité, actualités). Sans approbation HUMAINE (`reviewedBy` posé

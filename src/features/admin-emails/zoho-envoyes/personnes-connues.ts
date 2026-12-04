@@ -40,7 +40,7 @@ const SOURCES: ReadonlyArray<{ nom: string; lire: Lecture }> = [
     lire: async (e) =>
       (
         await prisma.clientContactAdresse.findMany({
-          where: { emailHash: { in: e } },
+          where: { emailHash: { in: e }, effaceLe: null },
           select: { emailHash: true },
         })
       ).map((l) => l.emailHash),

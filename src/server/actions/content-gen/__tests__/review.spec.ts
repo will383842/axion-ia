@@ -349,6 +349,37 @@ describe("bulkApproveReviews", () => {
     expect(ids).toEqual(["rev-ok"]);
   });
 
+  it("Plan 365 : un job d'origine plan365 n'est jamais approuvé en lot (D1)", async () => {
+    reviewFindManyMock.mockResolvedValue([
+      {
+        id: "rev-plan",
+        job: {
+          id: "job-plan",
+          contentType: "blog_from_title",
+          outputJsonRaw: { title: "T", bodyHtml: "<p>Texte neutre.</p>" },
+          inputPayload: { plan365: { id: "E01" } },
+          campaign: null,
+        },
+      },
+      {
+        id: "rev-ok",
+        job: {
+          id: "job-ok",
+          contentType: "blog_article",
+          outputJsonRaw: { title: "T", bodyHtml: "<p>Audit IA pour PME.</p>" },
+          inputPayload: {},
+          campaign: null,
+        },
+      },
+    ]);
+    const result = await bulkApproveReviews(0);
+    expect(result.approved).toBe(1);
+    const ids = reviewUpdateManyMock.mock.calls.map(
+      (c) => (c[0] as { where: { id: string } }).where.id,
+    );
+    expect(ids).toEqual(["rev-ok"]);
+  });
+
   it("Journée IA : rattachée à une campagne Journée IA → pas approuvée en groupe", async () => {
     reviewFindManyMock.mockResolvedValue([
       {

@@ -198,6 +198,13 @@ export async function passerEnvoyesZoho(
     console.warn(
       `[zoho-envoyes] dossier Envoyés illisible (${nomErreurNeutre(e)}) — repris au suivant.`,
     );
+    // Alerte NEUTRE : seul le nom de l'erreur, jamais son message (il peut citer une adresse).
+    captureWorkerError(
+      "apporteur-crons",
+      "apporteur-crons",
+      undefined,
+      new Error(`[zoho-envoyes] dossier Envoyés illisible (${nomErreurNeutre(e)})`),
+    );
     return vide("zoho-injoignable", 1);
   }
 

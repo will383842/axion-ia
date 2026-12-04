@@ -128,8 +128,20 @@ function charger(tables: Record<string, Ligne[]>): void {
 beforeEach(() => {
   charger({
     clientContactAdresse: [
-      { id: "adr-1", contactId: "contact-alice", emailHash: "h:alice@exemple.fr" },
-      { id: "adr-2", contactId: "contact-alice", emailHash: "h:alice.perso@exemple.fr" },
+      {
+        id: "adr-1",
+        contactId: "contact-alice",
+        email: "alice@exemple.fr",
+        emailHash: "h:alice@exemple.fr",
+        effaceLe: null,
+      },
+      {
+        id: "adr-2",
+        contactId: "contact-alice",
+        email: "alice.perso@exemple.fr",
+        emailHash: "h:alice.perso@exemple.fr",
+        effaceLe: null,
+      },
     ],
     clientContact: [{ id: "contact-alice", nom: "Alice Martin", fonction: "DRH" }],
     rencontreParticipant: [
@@ -329,10 +341,16 @@ describe("un effacement ciblé ne laisse aucune phrase dans le compte rendu", ()
     expect(iDrapeau).toBeLessThan(iEcriture);
   });
 
-  it("son nom disparaît de la fiche et ses adresses partent en dernier", async () => {
+  it("son nom disparaît de la fiche et ses adresses sont neutralisées en dernier", async () => {
     await effacerCibleParAdresses(["alice@exemple.fr"]);
     expect(etat.tables["clientContact"]?.[0]?.["nom"]).toBe("Personne effacée");
-    expect(etat.tables["clientContactAdresse"]).toEqual([]);
+    // Plan 39-4 : neutralisées (adresse pseudonymisée, empreinte gardée), jamais supprimées.
+    const adr = etat.tables["clientContactAdresse"] ?? [];
+    expect(adr).toHaveLength(2);
+    for (const a of adr) {
+      expect(a["email"]).toBe(`erased:${a["emailHash"]}@erased.local`);
+      expect(a["effaceLe"]).toBeInstanceOf(Date);
+    }
     // (la neutralisation des envois Zoho est relancée après le retrait : idempotente)
     const derniere = etat.appels
       .filter((a) => a.op !== "findMany" && a.table !== "emailZohoEnvoye")
@@ -373,27 +391,27 @@ describe("un effacement ciblé ne laisse aucune phrase dans le compte rendu", ()
 describe("🔴 les envois Zoho écrits à la main (neutralisation, jamais suppression)", () => {
   type Appel = { table: string; op: string; args: unknown };
   const zoho = (): Appel[] =>
-    etat.appels.filter((a) => a.table === "emailZohoEnvoye" && a.op === "updateMany");
+    etat.appels.filter((a) => a.table === "emailZohoEnvoye" && a.op === "findMany");
   const hashes = (a: Appel): string[] =>
     (a.args as { where: { destinataireHash: { in: string[] } } }).where.destinataireHash.in;
 
   it("contact à deux adresses : la neutralisation reçoit les DEUX empreintes et passe AVANT le retrait des adresses", async () => {
     await effacerCibleParAdresses(["alice@exemple.fr"]);
     const iRetrait = etat.appels.findIndex(
-      (a) => a.table === "clientContactAdresse" && a.op === "deleteMany",
+      (a) => a.table === "clientContactAdresse" && a.op === "updateMany",
     );
     const complets = etat.appels
       .map((a, i) => ({ a, i }))
       .filter(
         ({ a }) =>
           a.table === "emailZohoEnvoye" &&
-          a.op === "updateMany" &&
+          a.op === "findMany" &&
           hashes(a).includes("h:alice@exemple.fr") &&
           hashes(a).includes("h:alice.perso@exemple.fr"),
       );
     expect(complets.length).toBeGreaterThan(0);
     expect(complets[0]!.i).toBeLessThan(iRetrait);
-    // Jamais de suppression sur cette table.
+    // Jamais de suppression sur cette table (la lecture par empreinte précède l'écriture par identifiant).
     expect(etat.appels.some((a) => a.table === "emailZohoEnvoye" && a.op === "deleteMany")).toBe(
       false,
     );
@@ -402,12 +420,42 @@ describe("🔴 les envois Zoho écrits à la main (neutralisation, jamais suppre
   it("neutralisation relancée APRÈS le retrait des adresses (fenêtre de concurrence)", async () => {
     await effacerCibleParAdresses(["alice@exemple.fr"]);
     const iRetrait = etat.appels.findIndex(
-      (a) => a.table === "clientContactAdresse" && a.op === "deleteMany",
+      (a) => a.table === "clientContactAdresse" && a.op === "updateMany",
     );
     const apres = etat.appels.findLastIndex(
-      (a) => a.table === "emailZohoEnvoye" && a.op === "updateMany",
+      (a) => a.table === "emailZohoEnvoye" && a.op === "findMany",
     );
     expect(apres).toBeGreaterThan(iRetrait);
+  });
+
+  it("🔴 un `updateMany` par identifiant SUIT le `findMany` qui a trouvé des lignes ; le journal porte le motif réel", async () => {
+    charger({
+      ...etat.tables,
+      emailZohoEnvoye: [
+        { id: "z1", destinataireHash: "h:alice@exemple.fr", effaceLe: null },
+        { id: "z2", destinataireHash: "h:alice.perso@exemple.fr", effaceLe: null },
+        { id: "z3", destinataireHash: "h:bruno@exemple.fr", effaceLe: null },
+      ],
+    });
+    await effacerCibleParAdresses(["alice@exemple.fr"]);
+    const z = etat.appels.filter((a) => a.table === "emailZohoEnvoye");
+    // Chaque lecture qui trouve des lignes est SUIVIE de l'écriture par identifiant (jamais l'inverse).
+    const maj = z.filter((a) => a.op === "updateMany");
+    expect(maj.length).toBeGreaterThan(0);
+    for (const m of maj) expect(z[z.indexOf(m) - 1]!.op).toBe("findMany");
+    const ids = maj.flatMap((m) => (m.args as { where: { id: { in: string[] } } }).where.id.in);
+    expect(ids.sort()).toEqual(["z1", "z2"]);
+    expect(z.findIndex((a) => a.op === "findMany")).toBeLessThan(z.indexOf(maj[0]!));
+    // Bruno n'est pas touché.
+    expect(etat.tables["emailZohoEnvoye"]!.find((l) => l["id"] === "z3")!["effaceLe"]).toBeNull();
+    const journal = etat.appels.find(
+      (a) =>
+        a.table === "effacementJournal" &&
+        a.op === "createMany" &&
+        JSON.stringify(a.args).includes("emails_zoho_envoyes"),
+    );
+    expect(JSON.stringify(journal!.args)).toContain('"motif":"art17_cible"');
+    expect(JSON.stringify(journal!.args)).not.toContain("alice@");
   });
 
   it("adresse inconnue du site (sortie à vide) : neutralisée quand même", async () => {

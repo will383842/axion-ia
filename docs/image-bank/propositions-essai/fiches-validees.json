@@ -5115,7 +5115,12 @@
       "embedTitle": "Cercle face à la baie de Cannes",
       "keywordsPrimary": "devis traiteur événementiel Cannes",
       "keywordsSecondary": ["menus à chiffrer", "réceptions et allergies", "coaching du gérant"],
-      "liens": ["/fr/un-a-un", "/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/un-a-un",
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/provence-alpes-cote-d-azur/cannes"
+      ],
       "faq": [
         {
           "question": "L'IA peut-elle gérer seule les allergies signalées par un hôte ?",
@@ -5805,7 +5810,12 @@
         "recrutement d'intervenants",
         "accueil d'un nouveau salarié"
       ],
-      "liens": ["/fr/formations", "/fr/contact", "/fr/journee-ia"],
+      "liens": [
+        "/fr/formations",
+        "/fr/contact",
+        "/fr/journee-ia",
+        "/fr/implantations/auvergne-rhone-alpes/montelimar"
+      ],
       "faq": [
         {
           "question": "Ma structure est petite : la formation est-elle pour moi ?",
@@ -6366,7 +6376,7 @@
         "courriers de patients",
         "comptes rendus de consultation"
       ],
-      "liens": ["/fr/journee-ia", "/fr/contact"],
+      "liens": ["/fr/journee-ia", "/fr/contact", "/fr/implantations/nouvelle-aquitaine/poitiers"],
       "faq": [
         {
           "question": "Les informations de mes patients sont-elles utilisées ?",
@@ -6674,7 +6684,11 @@
           "reponse": "Les modalités de justificatif de formation sont précisées avec vous avant la journée."
         }
       ],
-      "liens": ["/fr/journee-ia", "/fr/contact"],
+      "liens": [
+        "/fr/journee-ia",
+        "/fr/contact",
+        "/fr/implantations/auvergne-rhone-alpes/saint-chamond"
+      ],
       "angle": {
         "profil": "TPE",
         "situation": "planning d'interventions refait chaque lundi",

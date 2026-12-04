@@ -12,10 +12,15 @@ import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 const AVEC = Object.values({ ...FICHES_LOCALES, ...FICHES_EN_ATTENTE }).filter((f) => f.identite);
 /** Fiches enregistrées portant des repères : elles sont indexées et passent la porte. */
 const ENREGISTREES_AVEC = Object.values(FICHES_LOCALES).filter((f) => f.identite);
-const FICHES_NOUVELLES = Object.values(FICHES_EN_ATTENTE).length + ENREGISTREES_AVEC.length;
+/** Les vingt villes de l'intégration du 2026-12-03 ; Grenoble (ville du siège, fiche à part) en est exclue. */
+const FICHES_NOUVELLES =
+  Object.values(FICHES_EN_ATTENTE).length +
+  ENREGISTREES_AVEC.filter((f) => f.slug !== "grenoble").length;
+
+/** Interdit sur toute fiche sauf celle de Grenoble, dont c'est la page. */
+const NOM_SIEGE = /grenoble/i;
 
 const INTERDITS: ReadonlyArray<RegExp> = [
-  /grenoble/i,
   /garanti/i,
   /cabinet/i,
   /g[ée]n[ée]r[ée] par (l['’])?ia/i,
@@ -27,8 +32,8 @@ const INTERDITS: ReadonlyArray<RegExp> = [
 ];
 
 describe("identité locale des fiches", () => {
-  it("les vingt nouvelles villes portent des repères, au moins deux paragraphes chacune", () => {
-    expect(FICHES_NOUVELLES).toBe(20);
+  it("les nouvelles villes (vingt au moins) portent des repères, au moins deux paragraphes chacune", () => {
+    expect(FICHES_NOUVELLES).toBeGreaterThanOrEqual(20); // plancher : le nombre de fiches à repères croît avec les lots
     const slugs = AVEC.map((f) => f.slug);
     expect(slugs.length).toBeGreaterThanOrEqual(20);
     for (const f of AVEC) expect(f.identite!.paragraphes.length, f.slug).toBeGreaterThanOrEqual(2);
@@ -47,7 +52,8 @@ describe("identité locale des fiches", () => {
   it("aucun mot interdit, aucun milliers sans espace insécable", () => {
     for (const f of AVEC) {
       for (const { texte } of f.identite!.paragraphes) {
-        for (const re of INTERDITS) expect(re.test(texte), `${f.slug} : ${re}`).toBe(false);
+        for (const re of f.slug === "grenoble" ? INTERDITS : [NOM_SIEGE, ...INTERDITS])
+          expect(re.test(texte), `${f.slug} : ${re}`).toBe(false);
         expect(/\d \d{3}(?!\d)/.test(texte), `${f.slug} : espace simple dans un nombre`).toBe(
           false,
         );

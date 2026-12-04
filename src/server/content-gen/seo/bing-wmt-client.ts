@@ -22,7 +22,7 @@
  * `gsc-client.ts`).
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerMessage } from "@/lib/observability/sentry-capture";
 
 const BING_WMT_API = "https://ssl.bing.com/webmaster/api.svc/json";
 const DEFAULT_SITE_URL = "https://axion-ia.com";
@@ -73,7 +73,7 @@ export async function bingWmtGetCrawlStats(
     const res = await fetch(url, { method: "GET" });
     if (!res.ok) {
       console.error(`[bing-wmt-client] GetCrawlStats ${res.status}`);
-      Sentry.captureMessage(`Bing WMT GetCrawlStats ${res.status}`, {
+      capturerMessage(`Bing WMT GetCrawlStats ${res.status}`, {
         level: "warning",
         tags: { component: "bing-wmt-client", endpoint: "GetCrawlStats" },
       });

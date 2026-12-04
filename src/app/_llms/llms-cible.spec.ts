@@ -32,6 +32,12 @@ vi.mock("@/app/_llms/images-phares", async (importOriginal) => {
   return { ...actual, imagesPharesPourLlms: async () => actual.IMAGES_PHARES };
 });
 
+// Rubriques de la galerie : toutes les rubriques annoncées, la vraie section reste testée.
+vi.mock("@/app/_llms/rubriques-galerie", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/app/_llms/rubriques-galerie")>();
+  return { ...actual, rubriquesGaleriePourLlms: async () => actual.rubriquesAnnoncees() };
+});
+
 import { GET as getLlms } from "../llms.txt/route";
 import { GET as getLlmsFull } from "../llms-full.txt/route";
 import {
@@ -124,6 +130,7 @@ const SECTIONS_LLMS = [
   "Ressources de référence",
   "Qui sommes-nous, contact",
   "Réseau d'apporteurs d'affaires indépendants",
+  "Rubriques de la galerie",
   "Images phares de la galerie",
   "Blog",
   "Optional",
@@ -524,7 +531,7 @@ describe("8. Chaque lien mène à une page qui existe", () => {
     for (const a of new Set(adresses)) {
       if (/^https:\/\/www\.linkedin\.com\//.test(a)) continue;
       expect(a.startsWith(SITE), `adresse hors du site : ${a}`).toBe(true);
-      const chemin = a.slice(SITE.length);
+      const chemin = a.slice(SITE.length).replace(/\?.*$/, "");
       if (chemin === "/fr" || chemin.startsWith("/fr/")) {
         expect(routeFr(chemin.slice(3)), `aucune route pour ${a}`).toBe(true);
       } else {
