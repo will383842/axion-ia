@@ -292,6 +292,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    file d'e-mails est précisément le cas où l'alerte par e-mail ne partirait pas. Voie unique du
   //    domaine, rien d'autre n'en est importé. Nommé seul.
   "src/features/apporteurs-reseau/envoi-argent.ts",
+  // Même alerte console : ce test vérifie que les codes émis par `envoi-argent.ts` figurent au catalogue des
+  //    alertes (`ALERTE_CATALOGUE`) et que `cibleId` est un UUID écrivable ; recopier la liste des codes la
+  //    ferait diverger. N'importe que ce module du domaine. Nommé seul.
+  "src/features/apporteurs-reseau/__tests__/alerte-console-envoi-argent-uuid.spec.ts",
   // Producteur partners-sync des événements de devis, INT-T46-A (arbitrage de la coordination
   //    du 07/10) : il émet `devis.emis` et `devis.signe` vers Partners, et lit le prix public UNITAIRE
   //    d'une ligne par `resolveOffrePriceEur`, la source qui pré-remplit le PU HT du devis, et rien d'autre.
