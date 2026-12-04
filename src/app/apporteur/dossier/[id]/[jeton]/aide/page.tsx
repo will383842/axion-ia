@@ -19,6 +19,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { VueAide } from "../_vues/VueAide";
+import { FormulaireAide } from "./FormulaireAide";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,9 @@ export default async function AideApporteurPage({ params }: PageProps) {
   const contenu = (
     <VueAide
       ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
-      envoyerAction={envoyerDemandeAide.bind(null, dossier.id, jeton)}
+      formulaire={
+        <FormulaireAide envoyerAction={envoyerDemandeAide.bind(null, dossier.id, jeton)} />
+      }
     />
   );
 

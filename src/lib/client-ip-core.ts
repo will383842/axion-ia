@@ -138,6 +138,15 @@ export function estUnRelaisCloudflare(ip: string | null): boolean {
   return !!ip && CLOUDFLARE_RANGES.some((plage) => dansLaPlage(ip, plage));
 }
 
+/**
+ * La requête vient-elle VRAIMENT d'un relais Cloudflare ? À tester avant de croire un en-tête `cf-*`
+ * (`cf-ipcountry`, `cf-ipcity`) : un accès direct au VPS ne doit pas pouvoir les inventer.
+ * Même logique que `ipDepuisEntetes` (adresse de l'hôte qui parle à Traefik).
+ */
+export function requeteViaCloudflare(h: Pick<Headers, "get">): boolean {
+  return estUnRelaisCloudflare(h.get("x-real-ip")?.trim() || null);
+}
+
 function isTrustedSource(remoteAddr: string | null): boolean {
   if (!isProd) return true; // dev/staging : on fait confiance
   if (!remoteAddr) return false;

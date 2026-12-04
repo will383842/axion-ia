@@ -46,6 +46,7 @@ import {
 import type { Prisma } from "../../../prisma/generated/client";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 import { estCandidatureFormateurFreelance } from "@/lib/careers/formateur-freelance";
+import { CATEGORIE_TUNNEL } from "@/server/careers/reponse-poste-pourvu";
 import { estOffreIntervenant } from "@/lib/careers/etapes-intervenant";
 import {
   decisionsDuDepot,
@@ -634,6 +635,8 @@ export async function submitJobApplicationAction(
             }
           : {}),
         ...(lienSuppression ? { lienSuppression } : {}),
+        // Candidature au tunnel apporteur : seule cette charge explicite donne l'habillage apporteur.
+        ...(offer?.category === CATEGORIE_TUNNEL ? { apporteur: true } : {}),
       },
       { entityType: "JobApplication", entityId: app.id },
     );
@@ -663,7 +666,7 @@ async function accuseDejaEnvoyeRecemment(
   titrePoste: string,
 ): Promise<boolean> {
   try {
-    const ancien = await prisma.jobApplication.findFirst({
+    const anciens = await prisma.jobApplication.findMany({
       where: {
         id: { not: applicationId },
         emailHash: hashEmailForLookup(email),
@@ -676,7 +679,20 @@ async function accuseDejaEnvoyeRecemment(
       },
       select: { id: true },
     });
-    return ancien !== null;
+    if (anciens.length === 0) return false;
+    // Se fonder sur l'ENVOI réel, pas sur la seule existence d'une candidature plus ancienne : si le
+    // premier essai a échoué après l'écriture de la ligne (ou si son accusé a échoué), aucun accusé n'est
+    // parti et celui-ci doit partir. Même lecture que `admin-job-applications/accuse-reception.ts`.
+    const envoi = await prisma.emailLog.findFirst({
+      where: {
+        template: "candidature-recue",
+        entityType: "JobApplication",
+        entityId: { in: anciens.map((a) => a.id) },
+        status: { not: "failed" },
+      },
+      select: { id: true },
+    });
+    return envoi !== null;
   } catch {
     return false;
   }

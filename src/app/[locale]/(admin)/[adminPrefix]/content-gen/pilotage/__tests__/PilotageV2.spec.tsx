@@ -6,6 +6,14 @@ vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   refuserPropositionSeo: async () => {},
   annulerEnMesureSeo: async () => {},
 }));
+vi.mock("@/server/actions/content-gen/pilotage-lecture-mensuelle", () => ({
+  deposerLectureMensuelleSeo: async () => {},
+}));
+
+vi.mock("@/server/actions/content-gen/pilotage-maj-articles", () => ({
+  validerMajArticle: async () => {},
+  refuserMajArticle: async () => {},
+}));
 
 import type { ModeleActif } from "@/server/seo-pilotage/ecran/modele";
 import { PilotageV2 } from "../_v2/PilotageV2";
@@ -89,7 +97,7 @@ describe("PilotageV2", () => {
   });
 
   it("vue d'ensemble : date des données, types de page, évolution en mots simples", () => {
-    const html = rendre(base);
+    const html = rendre(base, "ensemble");
     expect(html).toContain("Données jusqu&#x27;au 25/11");
     expect(html).toContain("Articles");
     expect(html).toContain("+20");
@@ -151,8 +159,9 @@ describe("PilotageV2", () => {
     expect(html).toContain("quota");
   });
 
-  it("onglet inconnu : retombe sur la vue d'ensemble", () => {
-    expect(rendre(base, "n-importe-quoi")).toContain("Articles");
+  it("onglet inconnu : retombe sur « Aujourd'hui », l'onglet ouvert par défaut", () => {
+    expect(rendre(base, "n-importe-quoi")).toContain('aria-current="page"');
+    expect(rendre(base, "n-importe-quoi")).toContain("Le résumé du jour");
   });
 
   it("aucun « Grenoble » dans l'écran", () => {
@@ -160,7 +169,10 @@ describe("PilotageV2", () => {
   });
 
   it("fenêtre incomplète : l'écran le dit", () => {
-    const html = rendre({ ...base, fenetreCouranteComplete: false, comparaisonPossible: false });
+    const html = rendre(
+      { ...base, fenetreCouranteComplete: false, comparaisonPossible: false },
+      "ensemble",
+    );
     expect(html).toContain("Les chiffres sont partiels");
     expect(html).toContain("Évolution indisponible");
   });

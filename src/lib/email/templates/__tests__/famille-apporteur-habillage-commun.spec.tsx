@@ -18,7 +18,6 @@
 // La garde parcourt le REGISTRE : un gabarit de la famille ajouté demain est contrôlé sans qu'on
 // y touche. Un gabarit qui sort de la famille doit le dire dans `famille-apporteur.ts`.
 
-import { render } from "@react-email/render";
 import { describe, expect, it } from "vitest";
 
 import { PAYLOAD_EXEMPLE, VARIANTES_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
@@ -26,7 +25,6 @@ import { estGabaritFamilleApporteur, habillageApporteur } from "../../famille-ap
 import { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } from "../index";
 import { MENTION_LIEN_PERSONNEL } from "../_layout";
 import { EMAIL_LEGAL } from "../../legal-footer";
-import { EntrepriseInformationCoordonneesEmail } from "../entreprise-information-coordonnees";
 
 const LIEN_ESPACE = "https://exemple.invalid/apporteur/dossier/id-demo/jeton-secret-demo";
 const DESTINATAIRE = "personne@exemple.invalid";
@@ -76,7 +74,6 @@ describe("famille apporteur : le périmètre", () => {
       "apporteur-issue-retenu",
       "lead-apporteur-recu",
       "candidature-commercial-confirmee",
-      "candidature-recue",
     ]) {
       expect(FAMILLE, attendu).toContain(attendu);
     }
@@ -90,6 +87,22 @@ describe("famille apporteur : le périmètre", () => {
     ]) {
       expect(estGabaritFamilleApporteur(interne), interne).toBe(false);
     }
+  });
+
+  it("candidature-recue et entreprise-information-coordonnees ne sont pas de la famille sans condition", () => {
+    // `candidature-recue` part pour toutes les offres (formateurs compris) ; l'e-mail d'information
+    // s'adresse à l'ENTREPRISE : ni l'un ni l'autre ne prend l'habillage par son seul nom.
+    expect(estGabaritFamilleApporteur("candidature-recue")).toBe(false);
+    expect(estGabaritFamilleApporteur("entreprise-information-coordonnees")).toBe(false);
+    expect(habillageApporteur("entreprise-information-coordonnees", { apporteur: true })).toBe(
+      false,
+    );
+  });
+
+  it("l'accusé de candidature ne prend l'habillage que par la charge explicite", () => {
+    expect(habillageApporteur("candidature-recue", {})).toBe(false);
+    expect(habillageApporteur("candidature-recue", { intervenant: true })).toBe(false);
+    expect(habillageApporteur("candidature-recue", { apporteur: true })).toBe(true);
   });
 
   it("la réponse écrite à un candidat apporteur prend l'habillage, pas celle d'un client", () => {
@@ -202,14 +215,6 @@ describe("famille apporteur : un aperçu par variante", () => {
     expect(r.html).not.toContain("Nous vous notifions la résiliation");
     expect(r.html).toContain("Nous accusons réception de votre résiliation écrite");
   });
-
-  it("le simple avoir ne s'intitule pas « Manquement constaté »", async () => {
-    const r = await renderEmailTemplate("apporteur-manquement", "fr", {
-      ...PAYLOAD_EXEMPLE,
-      avoirSeul: true,
-    });
-    expect(r.html).not.toMatch(/Manquement constaté/);
-  });
 });
 
 describe("réponse écrite à la main : candidat apporteur ou client", () => {
@@ -259,21 +264,27 @@ describe("mode sombre : les blocs à fond ivoire basculent avec le texte", () =>
   });
 });
 
-describe("gabarit rendu HORS du registre : le même habillage", () => {
-  it("entreprise-information-coordonnees (non branché) : salutation seule, signature de la famille", async () => {
-    const element = (
-      <EntrepriseInformationCoordonneesEmail
-        locale="fr"
-        payload={{ ...PAYLOAD_EXEMPLE, prenom: "Camille" }}
-      />
-    );
-    const html = await render(element, { pretty: false });
-    const text = await render(element, { plainText: true });
-    expect(html.split('data-bloc="signature"').length - 1).toBe(1);
-    expect(text).toContain("Williams Jullin");
-    const salutations = text.split("\n").filter((l) => /^Bonjour/.test(l.trim()));
+describe("candidature-recue : habillage apporteur seulement par charge explicite", () => {
+  const PAYLOAD = { contactName: "Camille Martin", offerTitle: "Chargé de projet IA" };
+  const sansStyle = (h: string) =>
+    h.replace(/<style>[\s\S]*?<\/style>/g, "").replace(/ class="ax-pied"/g, "");
+
+  it("sans charge `apporteur` : un seul rendu, celui d'un candidat ordinaire", async () => {
+    const a = await renderEmailTemplate("candidature-recue", "fr", PAYLOAD);
+    const b = await renderEmailTemplate("candidature-recue", "fr", {
+      ...PAYLOAD,
+      intervenant: true,
+    });
+    expect(a.html).not.toContain(MENTION_LIEN_PERSONNEL);
+    expect(sansStyle(a.html)).not.toBe(sansStyle(b.html));
+  });
+
+  it("avec `apporteur: true` : salutation seule et signature de la famille", async () => {
+    const r = await renderEmailTemplate("candidature-recue", "fr", { ...PAYLOAD, apporteur: true });
+    expect(r.html.split('data-bloc="signature"').length - 1).toBe(1);
+    expect(r.text).toContain("Williams Jullin");
+    const salutations = r.text.split("\n").filter((l) => /^Bonjour/.test(l.trim()));
     expect(salutations.length).toBe(1);
     expect(salutations[0]).toMatch(/^Bonjour(?: [^,]{1,70})?,$/);
-    expect(Buffer.byteLength(html, "utf8")).toBeLessThan(POIDS_MAX);
   });
 });

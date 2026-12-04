@@ -50,18 +50,11 @@ const APP = path.resolve(process.cwd(), "src", "app");
 const DETTE: Readonly<Record<string, number>> = {
   "src/app/[locale]/interventions/coaching-decouverte/page.tsx": 233,
   "src/app/[locale]/stack-ia/page.tsx": 190,
-  "src/app/[locale]/secteurs/page.tsx": 205,
-  "src/app/[locale]/audit/demande/page.tsx": 197,
+  "src/app/[locale]/secteurs/page.tsx": 176,
+  "src/app/[locale]/audit/demande/page.tsx": 191,
   "src/app/[locale]/interventions/dirigeants/page.tsx": 182,
-  "src/app/[locale]/implementation/par-fonction/page.tsx": 173,
-  "src/app/[locale]/sous-processeurs/page.tsx": 172,
-  "src/app/[locale]/sites-web-augmentes/magento/page.tsx": 167,
-  "src/app/[locale]/sites-web-augmentes/woocommerce/page.tsx": 167,
-  "src/app/[locale]/sites-web-augmentes/recommandation/page.tsx": 165,
-  "src/app/[locale]/sites-web-augmentes/shopify/page.tsx": 165,
+  "src/app/[locale]/implementation/par-fonction/page.tsx": 165,
   "src/app/[locale]/implementation/par-techno/page.tsx": 164,
-  "src/app/[locale]/sites-web-augmentes/prestashop/page.tsx": 164,
-  "src/app/[locale]/carrieres/page.tsx": 163,
 
   // ── Amorçage du périmètre `src/content/**`, 2026-08-27 ───────────────────
   //

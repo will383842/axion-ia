@@ -38,6 +38,7 @@ vi.mock("../file-reecriture-cas-io", () => ({
   SECONDES_2_JOURS_FILE: 172_800,
 }));
 
+import { FactCheckClaudeError } from "../../clients/claude-search";
 import { CAMPAGNE_MAJ, executerFileMajArticles } from "../file-maj-articles";
 import {
   dependancesFileMaj,
@@ -196,6 +197,14 @@ describe("reecrire", () => {
   const appeler = () =>
     dependancesFileMaj(MAINTENANT).reecrire({ article: ARTICLE, intention: "local" });
 
+  it("dossier en échec payé : son coût est porté par l'erreur (compté dans le plafond)", async () => {
+    m.dossier.mockRejectedValue(
+      new FactCheckClaudeError("tronquée", "reponse_invalide", undefined, 0.31, "max_tokens"),
+    );
+    const err = await appeler().catch((e: unknown) => e);
+    expect((err as { coutUsd: number }).coutUsd).toBeCloseTo(0.31, 5);
+  });
+
   it("dossier d'abord, preuves dans la consigne, coûts additionnés, méta découpées", async () => {
     m.claude.mockResolvedValue({
       output: "TITRE_SEO: Titre\nDESCRIPTION_SEO: Description\n---HTML---\n<p>corps</p>",
@@ -311,5 +320,14 @@ describe("enregistrer", () => {
         clesCoutEnPlus: [`maj-articles:${CAMPAGNE_MAJ}:cout`],
       }),
     );
+  });
+});
+
+describe("plafond de sortie de la réécriture", () => {
+  it("proportionné à la longueur de l'article, borné", async () => {
+    const { plafondSortieReecriture } = await import("../file-maj-articles-io");
+    expect(plafondSortieReecriture("x".repeat(100))).toBe(12_000);
+    expect(plafondSortieReecriture("x".repeat(30_000))).toBeGreaterThan(12_000);
+    expect(plafondSortieReecriture("x".repeat(10_000_000))).toBe(24_000);
   });
 });

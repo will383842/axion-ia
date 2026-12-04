@@ -59,6 +59,8 @@ import {
   jugerAdmission,
   LIBELLE_PIECE,
   messagePiecesManquantes,
+  messagePiecesNonConformes,
+  PIECES_OBLIGATOIRES,
   MOTIFS_A_RETRANSMETTRE,
   piecesObligatoiresManquantes,
   sirenValide,
@@ -121,27 +123,42 @@ export async function jugerPiece(
     return { ok: false, message: "Choisissez un motif." };
   }
   const maintenant = new Date();
+  const data = {
+    statut: verdict,
+    motif: verdict === "a_retransmettre" ? motif : null,
+    verifieeAt: maintenant,
+  };
+  // Vrai seulement si CE jugement fait passer une pièce courante à « à retransmettre » : un double clic,
+  // un motif corrigé, une pièce déjà remplacée ou purgée n'annoncent rien une seconde fois.
+  let changeVersARetransmettre = false;
   await prisma.$transaction(
     async (tx) => {
-      await tx.pieceApporteur.update({
-        where: { id: pieceId },
-        data: {
-          statut: verdict,
-          motif: verdict === "a_retransmettre" ? motif : null,
-          verifieeAt: maintenant,
-        },
-      });
+      if (verdict === "a_retransmettre") {
+        const { count } = await tx.pieceApporteur.updateMany({
+          where: {
+            id: pieceId,
+            statut: { not: "a_retransmettre" },
+            remplaceeAt: null,
+            purgeeAt: null,
+          },
+          data,
+        });
+        changeVersARetransmettre = count === 1;
+        // Déjà « à retransmettre » (motif corrigé) : on met le verdict à jour, sans nouvel e-mail.
+        if (!changeVersARetransmettre) {
+          await tx.pieceApporteur.updateMany({
+            where: { id: pieceId, statut: "a_retransmettre", remplaceeAt: null, purgeeAt: null },
+            data,
+          });
+        }
+        return;
+      }
+      await tx.pieceApporteur.update({ where: { id: pieceId }, data });
     },
     { timeout: 15_000 },
   );
-  if (verdict === "a_retransmettre" && motif) {
-    await prevenirPieceRefuseeApresSignature(
-      p.apporteurId,
-      p.id,
-      p.type as TypePiece,
-      motif,
-      maintenant,
-    );
+  if (changeVersARetransmettre && motif) {
+    await prevenirPieceRefuseeApresSignature(p.apporteurId, p.id, p.type as TypePiece, motif);
   }
   return { ok: true };
 }
@@ -151,14 +168,13 @@ export async function jugerPiece(
  * dépôt. Avant la contresignature, la demande part par « Demander les pièces » (un seul e-mail groupé),
  * donc rien ici. Même gabarit que cette demande, avec une introduction qui ne parle pas de contresigner.
  * Un apporteur retiré ne reçoit rien (`envoyer` l'arrête). Le jugement est déjà écrit : une panne d'envoi
- * ne l'annule pas. Une clé par jugement : un second refus (après un nouveau dépôt) repart.
+ * ne l'annule pas. Une clé par pièce : un nouveau dépôt crée une nouvelle ligne (nouvelle clé), donc un second refus repart.
  */
 async function prevenirPieceRefuseeApresSignature(
   apporteurId: string | null | undefined,
   pieceId: string,
   type: TypePiece,
   motif: string,
-  jugeLe: Date,
 ): Promise<void> {
   if (!apporteurId) return;
   try {
@@ -177,13 +193,14 @@ async function prevenirPieceRefuseeApresSignature(
       destinataire: email,
       entityType: "ApporteurReseau",
       entityId: apporteurId,
-      jobId: `apporteur-piece-refusee-${pieceId}-${jugeLe.getTime()}`,
+      jobId: `apporteur-piece-refusee-${pieceId}`,
       payload: {
         contactName: decryptPii(a.prenom) ?? "",
         piecesARenvoyer: [ligne],
         piecesARetransmettre: [ligne],
         gabaritRepli: GABARIT_REPLI_PIECES,
         dossierUrl: urlDossier(apporteurId, a.versionLien) ?? "",
+        preview: "Une pièce de votre dossier est à remplacer : déposez la nouvelle version.",
         texteLibre:
           "Nous avons examiné une pièce de votre dossier : elle ne peut pas être retenue en l'état. Voici ce qu'il faut remplacer.\n\nLe bouton ci-dessous ouvre votre espace : déposez simplement la nouvelle pièce, sans rien resigner.",
       },
@@ -413,8 +430,18 @@ export async function preparerDecision(
   if (decision === "contresigner") {
     // Pièce OBLIGATOIRE absente (décision du 04/12/2026) : refus AVANT tout appel réseau et toute
     // écriture. Seule la liste `PIECES_OBLIGATOIRES` décide ; l'interface ne fait que l'afficher.
-    const manque = messagePiecesManquantes(piecesObligatoiresManquantes(d.pieces));
+    const manque = messagePiecesManquantes(
+      piecesObligatoiresManquantes(d.pieces, PIECES_OBLIGATOIRES),
+    );
     if (manque) return { ok: false, message: manque };
+    // Déposée n'est pas conforme : on nomme les pièces à marquer, avant le registre. Le justificatif
+    // d'immatriculation garde ses motifs propres (contrôle du registre, puis contrôle final).
+    const nonConformes = () =>
+      d.pieces.filter((p) => p.statut !== "conforme" && p.type !== "rc_pro");
+    const aMarquer = (liste: ReturnType<typeof nonConformes>) =>
+      messagePiecesNonConformes(liste.map((p) => p.type as TypePiece));
+    const avantRegistre = aMarquer(nonConformes().filter((p) => p.type !== "immatriculation"));
+    if (avantRegistre) return { ok: false, message: avantRegistre };
     const { blocage, registre, verdict, raison, preuve } = await controleRegistre(
       d.siren,
       d.siret ?? null,
@@ -432,14 +459,8 @@ export async function preparerDecision(
     const nom = verdictNomRegistre({ prenom: d.prenom, nom: d.nom }, registre);
     // Registre absent : aucune comparaison de nom possible, la case est exigée (comme NOM_A_CONFIRMER).
     const alerteSansRegistre = preuve ? NOM_A_CONFIRMER_SANS_REGISTRE : null;
-    const nonConformes = d.pieces.filter((p) => p.statut !== "conforme" && p.type !== "rc_pro");
-    if (nonConformes.length > 0) {
-      return {
-        ok: false,
-        message:
-          "Toutes les pièces obligatoires doivent être marquées conformes avant de contresigner.",
-      };
-    }
+    const apresRegistre = aMarquer(nonConformes());
+    if (apresRegistre) return { ok: false, message: apresRegistre };
     const gabarit: GabaritApporteur = "apporteur-contrat-signe";
     return {
       ok: true,

@@ -13,10 +13,10 @@ import type {
 import type { GscSitemap } from "@/server/content-gen/seo/gsc-client";
 
 const COUVERTURES: Readonly<Record<CleCouverture, string>> = {
-  indexe: "Indexées",
-  explore_non_indexe: "Explorées, non indexées",
-  detecte_non_indexe: "Détectées, non indexées",
-  exclu: "Exclues (doublon, noindex…)",
+  indexe: "Présentes dans Google",
+  explore_non_indexe: "Vues par Google mais pas retenues",
+  detecte_non_indexe: "Connues de Google mais pas encore visitées",
+  exclu: "Écartées (doublon, page masquée…)",
   autre: "Autres états",
 };
 const TYPES: Readonly<Record<string, string>> = {
@@ -46,12 +46,12 @@ function Indisponible({ quoi }: { readonly quoi: string }) {
 }
 
 export function Indexation({ donnees }: { readonly donnees: IndexationEcran | null }) {
-  if (donnees === null) return <Indisponible quoi="Les résultats de l'inspection" />;
+  if (donnees === null) return <Indisponible quoi="Les résultats du contrôle des pages" />;
   if (donnees.total === 0) {
     return (
       <AdminEmptyState
-        title="Aucune page inspectée"
-        description="L'inspection d'URL n'a encore rien enregistré."
+        title="Aucune page contrôlée"
+        description="Le contrôle des pages chez Google n'a encore rien enregistré."
       />
     );
   }
@@ -62,8 +62,8 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
   ];
   const colType: AdminTableColumn<GroupeType>[] = [
     { key: "t", header: "Type de page", cell: (g) => TYPES[g.type] ?? g.type },
-    { key: "n", header: "Pages inspectées", align: "right", cell: (g) => nombre(g.total) },
-    { key: "x", header: "Non indexées", align: "right", cell: (g) => nombre(g.nonIndexees) },
+    { key: "n", header: "Pages contrôlées", align: "right", cell: (g) => nombre(g.total) },
+    { key: "x", header: "Absentes de Google", align: "right", cell: (g) => nombre(g.nonIndexees) },
   ];
   return (
     <div className="space-y-6">
@@ -75,7 +75,7 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
           columns={colCouv}
           rows={donnees.parCouverture}
           getRowId={(g) => g.cle}
-          caption="Pages inspectées par état dans Google"
+          caption="Pages contrôlées, selon leur état dans Google"
         />
       </section>
       <section aria-labelledby="idx-type" className="space-y-2">
@@ -86,18 +86,18 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
           columns={colType}
           rows={donnees.parType}
           getRowId={(g) => g.type}
-          caption="Pages non indexées par type"
+          caption="Pages absentes de Google, par type"
         />
       </section>
       <section aria-labelledby="idx-canon" className="space-y-2">
         <h2 id="idx-canon" className="text-base font-semibold">
-          Page canonique choisie par Google différente de celle déclarée
+          Pages dont Google a retenu une autre adresse que celle du site
         </h2>
         <AdminTable
           columns={[
             { key: "p", header: "Page", cell: (l) => l.chemin },
-            { key: "g", header: "Choisie par Google", cell: (l) => l.canoniqueGoogle },
-            { key: "d", header: "Déclarée", cell: (l) => l.canoniqueDeclaree },
+            { key: "g", header: "Adresse retenue par Google", cell: (l) => l.canoniqueGoogle },
+            { key: "d", header: "Adresse indiquée par le site", cell: (l) => l.canoniqueDeclaree },
           ]}
           rows={donnees.canoniquesDivergentes}
           getRowId={(l) => l.chemin}
@@ -109,7 +109,7 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
           Résultats enrichis détectés
         </h2>
         {donnees.enrichis === null ? (
-          <Indisponible quoi="Les résultats enrichis" />
+          <Indisponible quoi="Les résultats spéciaux dans Google (étoiles, questions…)" />
         ) : (
           <AdminTable
             columns={[
@@ -125,7 +125,7 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
                         <AdminBadge tone="destructive">{r.erreurs} erreur(s)</AdminBadge>
                       ) : null}
                       {r.avertissements > 0 ? (
-                        <AdminBadge tone="warning">{r.avertissements} avert.</AdminBadge>
+                        <AdminBadge tone="warning">{r.avertissements} alerte(s)</AdminBadge>
                       ) : null}
                     </span>
                   )),
@@ -135,7 +135,7 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
             getRowId={(l) => l.chemin}
             emptyState={
               <AdminEmptyState
-                title="Aucun résultat enrichi"
+                title="Aucun résultat spécial"
                 description="Rien n'a encore été relevé."
               />
             }
@@ -150,13 +150,12 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
   if (donnees === null || donnees.etat === "eteint") {
     return (
       <p className="admin-meta-block">
-        Lecture des sitemaps éteinte (GSC_SITEMAPS_LECTURE_ENABLED) : rien n&apos;est demandé à
-        Google.
+        La lecture des plans du site est éteinte : rien n&apos;est demandé à Google.
       </p>
     );
   }
   if (donnees.etat === "indisponible")
-    return <Indisponible quoi="Les sitemaps déclarés à Google" />;
+    return <Indisponible quoi="Les plans du site envoyés à Google" />;
   const soumises = (s: GscSitemap) =>
     s.contenus.length ? s.contenus.reduce((a, c) => a + (c.soumises ?? 0), 0) : null;
   const indexees = (s: GscSitemap) =>
@@ -164,7 +163,7 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
       ? s.contenus.reduce((a, c) => a + (c.indexees ?? 0), 0)
       : null;
   const colonnes: AdminTableColumn<GscSitemap>[] = [
-    { key: "p", header: "Sitemap", cell: (s) => s.chemin },
+    { key: "p", header: "Plan du site", cell: (s) => s.chemin },
     {
       key: "e",
       header: "Erreurs",
@@ -183,20 +182,25 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
           nombre(s.avertissements)
         ),
     },
-    { key: "s", header: "URL soumises", align: "right", cell: (s) => nombre(soumises(s)) },
-    { key: "i", header: "URL indexées", align: "right", cell: (s) => nombre(indexees(s)) },
+    { key: "s", header: "Adresses envoyées", align: "right", cell: (s) => nombre(soumises(s)) },
+    {
+      key: "i",
+      header: "Adresses présentes dans Google",
+      align: "right",
+      cell: (s) => nombre(indexees(s)),
+    },
   ];
   return (
     <section aria-labelledby="sante-sitemaps" className="space-y-2">
       <h2 id="sante-sitemaps" className="text-base font-semibold">
-        Sitemaps déclarés à Google
+        Plans du site envoyés à Google
       </h2>
       <AdminTable
         columns={colonnes}
         rows={donnees.sitemaps}
         getRowId={(s) => s.chemin}
         emptyState={
-          <AdminEmptyState title="Aucun sitemap" description="Google n'en connaît pas." />
+          <AdminEmptyState title="Aucun plan du site" description="Google n'en connaît pas." />
         }
       />
     </section>

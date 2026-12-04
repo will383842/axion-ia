@@ -6,6 +6,7 @@ vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({
   piece: vi.fn(),
   update: vi.fn(),
+  updateMany: vi.fn(),
   apporteur: vi.fn(),
   transaction: vi.fn(),
   envoyer: vi.fn(),
@@ -31,9 +32,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   process.env["PII_ENCRYPTION_KEY"] = "a".repeat(64);
   m.transaction.mockImplementation(async (fn: (tx: unknown) => unknown) =>
-    fn({ pieceApporteur: { update: m.update } }),
+    fn({ pieceApporteur: { update: m.update, updateMany: m.updateMany } }),
   );
   m.piece.mockResolvedValue({ id: "p1", type: "rib", purgeeAt: null, apporteurId: APPORTEUR });
+  m.updateMany.mockResolvedValue({ count: 1 });
   m.envoyer.mockResolvedValue("envoye");
   m.apporteur.mockResolvedValue({
     statut: "signe",
@@ -55,7 +57,22 @@ describe("pièce refusée après la signature", () => {
     expect(e.payload.piecesARenvoyer).toHaveLength(1);
     expect(e.payload.piecesARenvoyer[0]).toMatch(/^RIB/i);
     expect(typeof e.payload.texteLibre).toBe("string");
-    expect(e.jobId).toMatch(/^apporteur-piece-refusee-p1-/);
+    expect(e.payload.preview).not.toMatch(/contresign/i);
+    expect(e.jobId).toBe("apporteur-piece-refusee-p1");
+  });
+
+  it("pièce déjà à retransmettre (double clic, motif corrigé) : aucun second e-mail", async () => {
+    m.updateMany.mockResolvedValueOnce({ count: 0 }).mockResolvedValueOnce({ count: 1 });
+    const r = await jugerPiece("p1", "a_retransmettre", "illisible");
+    expect(r.ok).toBe(true);
+    expect(m.envoyer).not.toHaveBeenCalled();
+    // Le premier essai exige un changement de statut ET une pièce ni remplacée ni purgée.
+    expect(m.updateMany.mock.calls[0]![0].where).toEqual({
+      id: "p1",
+      statut: { not: "a_retransmettre" },
+      remplaceeAt: null,
+      purgeeAt: null,
+    });
   });
 
   it("pièce conforme : aucun e-mail", async () => {

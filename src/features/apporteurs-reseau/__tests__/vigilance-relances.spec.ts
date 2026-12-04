@@ -158,7 +158,7 @@ describe("après la troisième relance : alerte à l'équipe, une seule fois", (
     expect(etat.alertes).toHaveLength(1);
     expect(etat.alertes[0]).toMatchObject({
       template: "qualiopi-alerte-interne",
-      jobId: "apporteur-vigilance-abandon-alerte-APP1",
+      jobId: `apporteur-vigilance-abandon-alerte-APP1-${apres(45).getTime()}`,
     });
     expect(etat.alertes[0]!.payload).toMatchObject({
       code: "apporteur_vigilance_relances_epuisees",
@@ -172,6 +172,15 @@ describe("après la troisième relance : alerte à l'équipe, une seule fois", (
     await relancerVigilance("APP1", apres(60));
     await relancerVigilance("APP1", apres(61));
     expect(etat.alertes).toHaveLength(1);
+  });
+  it("un blocage ultérieur (nouveaux envois, autre date) alerte de nouveau", async () => {
+    etat.envoisAt = QUATRE();
+    await relancerVigilance("APP1", apres(60));
+    etat.envoisAt = [...QUATRE(), apres(400)];
+    await relancerVigilance("APP1", apres(420));
+    const cles = etat.alertes.map((a) => a.jobId);
+    expect(cles).toHaveLength(2);
+    expect(new Set(cles).size).toBe(2);
   });
   it("trop tôt : pas d'alerte ; pièce déposée en attente : pas d'alerte", async () => {
     etat.envoisAt = QUATRE();
