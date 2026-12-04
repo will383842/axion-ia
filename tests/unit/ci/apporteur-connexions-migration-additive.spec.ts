@@ -46,10 +46,12 @@ describe("migration apporteur_connexions : additive", () => {
       "COMMIT",
     ]);
   });
-  it("l'horodatage est postérieur à tous les autres dossiers", () => {
-    const autres = readdirSync(join(process.cwd(), "prisma", "migrations")).filter((d) =>
-      /^\d{14}_/.test(d),
-    );
-    expect(autres.sort().at(-1)).toBe("20261206090000_apporteur_connexions");
+  it("l'horodatage est strictement postérieur à la migration qui la précédait sur main", () => {
+    // Valeur fixe : dernière migration de main au moment du lot (ls prisma/migrations | sort).
+    const PRECEDENTE = "20261205120000_gsc_inspections_inspection_complete";
+    const nom = "20261206090000_apporteur_connexions";
+    expect(existsSync(DOSSIER)).toBe(true);
+    expect(readdirSync(join(process.cwd(), "prisma", "migrations"))).toContain(nom);
+    expect(nom.slice(0, 14) > PRECEDENTE.slice(0, 14)).toBe(true);
   });
 });

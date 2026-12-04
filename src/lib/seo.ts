@@ -2180,7 +2180,7 @@ export function buildCourseJsonLd(input: CourseJsonLdInput) {
         ? {
             location: {
               "@type": "Place",
-              name: "Sur site client (France métropolitaine)",
+              name: "Sur site client, partout en France",
               address: {
                 "@type": "PostalAddress",
                 addressCountry: "FR",

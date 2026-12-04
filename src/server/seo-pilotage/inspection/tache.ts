@@ -7,7 +7,13 @@ import { gscInspecterUrlDetaille } from "@/server/content-gen/seo/gsc-client";
 import { sendTelegram } from "@/lib/telegram";
 
 import { CLE_ENRICHIS, resumerEnrichis } from "./enrichis";
-import { accesLignes, chargerCandidats, type RedisPassages } from "./donnees";
+import {
+  accesLignes,
+  chargerCandidats,
+  resumerResultatsEnrichis,
+  type RedisPassages,
+} from "./donnees";
+import { cheminsEnAttenteReexploration } from "./reexploration";
 import { magasinQuotaRedis } from "./quota";
 import { executerRotation, type BilanRotation, type ResultatInspection } from "./rotation";
 
@@ -38,6 +44,13 @@ export async function inspecterAvecEtat(url: string): Promise<ResultatInspection
       canoniqueGoogle: s?.googleCanonical?.slice(0, 1000) ?? null,
       canoniqueDeclaree: s?.userCanonical?.slice(0, 1000) ?? null,
       dernierPassageRobot: dateOuNull(s?.lastCrawlTime),
+      robotsTxtState: s?.robotsTxtState?.slice(0, 60) ?? null,
+      pageFetchState: s?.pageFetchState?.slice(0, 60) ?? null,
+      indexingState: s?.indexingState?.slice(0, 60) ?? null,
+      // Le type de gsc-client ne décrit pas `items[].issues` : lecture élargie ici.
+      resultatsEnrichis: resumerResultatsEnrichis(
+        r.resultat?.richResultsResult as Parameters<typeof resumerResultatsEnrichis>[0],
+      ),
     },
   };
 }
@@ -52,7 +65,23 @@ export async function tacheInspection(deps: {
     magasinQuota: magasinQuotaRedis(deps.redis),
     maintenant,
     attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-    chargerCandidats: () => chargerCandidats(deps.prisma, deps.redis, maintenant()),
+    chargerCandidats: async () => {
+      const candidats = await chargerCandidats(deps.prisma, deps.redis, maintenant());
+      // Lot 28 : les pages modifiées en attente de réexploration passent d'abord. Lecture
+      // indisponible : rotation inchangée.
+      try {
+        const attente = await cheminsEnAttenteReexploration(
+          deps.prisma as unknown as Parameters<typeof cheminsEnAttenteReexploration>[0],
+          maintenant(),
+        );
+        if (attente.size === 0) return candidats;
+        return candidats.map((c) =>
+          attente.has(c.chemin) ? { ...c, reexplorationAttendue: true } : c,
+        );
+      } catch {
+        return candidats;
+      }
+    },
     ...accesLignes(deps.prisma, deps.redis),
     inspecter: inspecterAvecEtat,
     noterEnrichis: async (chemin, r) => {

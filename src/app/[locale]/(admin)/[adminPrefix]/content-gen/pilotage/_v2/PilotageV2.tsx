@@ -23,8 +23,10 @@ import type { LigneRequeteEcran } from "@/server/seo-pilotage/ecran/requetes";
 import type { LigneVue } from "@/server/seo-pilotage/ecran/vue";
 import type { DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import { EnMesure } from "./EnMesure";
+import { MoteursIa } from "./MoteursIa";
 import { Propositions } from "./Propositions";
 import { Indexation, SitemapsSante } from "./Indexation";
+import { EquipeSeo } from "./EquipeSeo";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
 
 export const ONGLETS = [
@@ -35,7 +37,9 @@ export const ONGLETS = [
   { cle: "propositions", libelle: "Propositions" },
   { cle: "en_mesure", libelle: "En mesure" },
   { cle: "indexation", libelle: "Indexation" },
+  { cle: "moteurs_ia", libelle: "Moteurs IA" },
   { cle: "sante", libelle: "Santé des données" },
+  { cle: "equipe", libelle: "Équipe SEO" },
 ] as const;
 type CleOnglet = (typeof ONGLETS)[number]["cle"];
 
@@ -499,6 +503,8 @@ export function PilotageV2({
       {actif === "propositions" ? <Propositions lignes={decisions?.propositions ?? null} /> : null}
       {actif === "en_mesure" ? <EnMesure lignes={decisions?.enMesure ?? null} /> : null}
       {actif === "indexation" ? <Indexation donnees={indexation} /> : null}
+      {actif === "moteurs_ia" ? <MoteursIa /> : null}
+      {actif === "equipe" ? <EquipeSeo /> : null}
       {actif === "sante" ? <Sante modele={modele} sitemaps={sitemaps} /> : null}
     </AdminPageShell>
   );

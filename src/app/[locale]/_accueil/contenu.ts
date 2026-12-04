@@ -28,11 +28,11 @@ import { EFFECTIF_CIBLE, MICRO_TEXTE_RDV } from "@/content/offre";
 import { reponseReference } from "@/content/questions-reference";
 
 /** Titre de la page : porte la marque, donc rendu tel quel (`title.absolute`). */
-export const TITRE = "Axion-IA · Audit et formation IA pour PME et TPE";
+export const TITRE = "IA : par où commencer ? Une journée chez vous · Axion-IA";
 
 /** Meta description (le prix est un jeton ; ≤ `META_DESCRIPTION_MAX` une fois résolue). */
 export const DESCRIPTION_META =
-  "Par où commencer avec l’IA ? En une journée chez vous, partout en France : vos gros gains repérés, chiffrés dans le rapport, vos équipes formées. {{PRIX}}.";
+  "Par où commencer avec l’IA dans votre entreprise ? Une journée dans vos locaux, partout en France : vos gains chiffrés, vos équipes formées. {{PRIX}}.";
 
 /** Sous-ligne de la carte d'aperçu `/api/og`. */
 export const OG_EYEBROW = "Partenaire IA des PME et TPE";
@@ -60,7 +60,7 @@ export const CONTENU = {
     titrePartie1: "On vous parle d’IA partout. Vous ne savez plus par où commencer.",
     titreEm: "Nous, si.",
     titrePartie2: "",
-    sousTitre: `Commencez par la Journée IA, chez vous. Le matin, nous cartographions votre entreprise, faisons le point ensemble sur vos priorités et repérons vos plus gros gains, classés par priorité\u202f: ceux qui rapportent le plus et se mettent en place le plus vite. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, les chiffre en heures et en euros. L’après-midi, nous formons vos équipes.`,
+    sousTitre: `Commencez par la Journée IA, chez vous, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`,
     lienJournee: "Découvrir la Journée IA · {{PRIX}}",
     reassurance: MICRO_TEXTE_RDV,
   },

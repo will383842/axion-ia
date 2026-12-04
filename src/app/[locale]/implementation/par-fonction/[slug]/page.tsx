@@ -116,13 +116,13 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
           id: `q-${slug}-gain`,
           question: `Quel ROI pour l'IA dans la fonction ${cat.fr.pageTitle} ${cat.fr.pageTitleEm} ?`,
           answer:
-            "En général : 20-40 % de gain de productivité sur les tâches répétitives, réduction de 30-50 % des délais de traitement, et amélioration de la qualité via la détection d'erreurs automatique. Les résultats précis dépendent de votre volume de données et de l'adoption équipe.",
+            "Les gains dépendent de votre volume de données et de l'adoption par vos équipes : ils s'évaluent tâche par tâche, avec vous, sur vos propres processus.",
         },
         {
           id: `q-${slug}-delai`,
           question: "Combien de temps pour implémenter l'IA dans cette fonction ?",
           answer:
-            "De 2 semaines (automatisation simple via no-code) à 8 semaines (agent sur mesure intégré dans votre SI). Le premier résultat mesurable est visible dès la 1ère semaine pour les quick-wins. Devis ferme à partir de 24-48 h selon la complexité du projet.",
+            "De 2 semaines (automatisation simple via no-code) à 8 semaines (agent sur mesure intégré dans votre SI). Devis ferme à partir de 24-48 h selon la complexité du projet.",
         },
         {
           id: `q-${slug}-prerequis`,

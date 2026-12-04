@@ -228,6 +228,31 @@ async function main() {
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
         mesureEffets: async (d) =>
           (await import("@/server/seo-pilotage/actions/mesure-tache")).tacheMesureEffets(d),
+        // Lot 21 : liens branchés. Sources réelles (graphe interne borné, CSV GSC déposé, liens
+        // entrants Bing), importées paresseusement. Éteint par `LIENS_PILOTAGE_ENABLED`.
+        sourcesLiens: {
+          lireGrapheInterne: async () => {
+            const { prisma } = await import("@/lib/prisma");
+            return (await import("@/server/seo-pilotage/liens/sources")).lireGrapheInterneReel({
+              prisma,
+            });
+          },
+          lireCsv: async () => {
+            const { prisma } = await import("@/lib/prisma");
+            return (await import("@/server/seo-pilotage/liens/sources")).lireCsvDepose({ prisma });
+          },
+          lireLiensEntrantsBing: async () =>
+            (await import("@/server/seo-pilotage/liens/sources")).lireLiensEntrantsBingReel({
+              lire: async () =>
+                (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetLinkCounts(),
+            }),
+        },
+        // Lots 2 et 5 SEO-GSC : propositions (P14, Claude par la porte de coût P0) puis mode
+        // automatique borné (P16). Éteint par défaut : mode `observation`, rien n'est lu ni appelé.
+        propositions: async ({ prisma }) =>
+          (await import("@/server/seo-pilotage/actions/proposer-tache")).tachePropositions({
+            prisma,
+          }),
       },
     ),
     // Chaîne éditoriale (C12) — suivi des résultats. TOUJOURS démarré, ÉTEINT par défaut : sans

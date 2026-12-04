@@ -166,6 +166,14 @@ const ECRITURES_ATTENDUES: readonly EcritureCoordonnee[] = [
   { fichier: "src/features/apporteurs-reseau/donnees.ts", appel: "update", cles: ["telephone"] }, // enregistrerActivite (étape 2, avant signature)
   { fichier: "src/lib/rgpd-erase.ts", appel: "update", cles: ["telephone"] },
   { fichier: "src/lib/rgpd-erase.ts", appel: "update", cles: ["email", "emailHash", "telephone"] },
+  // Lot L8 (2026-12-04) : la console corrige l'e-mail et le téléphone. Le `update` d'adresse est dans la MÊME
+  // transaction que la fermeture des demandes d'IBAN ouvertes et la trace ; verrouillé par
+  // `corriger-les-coordonnees.spec.ts` (qui rougit si l'une de ces gardes disparaît).
+  {
+    fichier: "src/features/apporteurs-reseau/correction-coordonnees.ts",
+    appel: "update",
+    cles: ["email", "emailHash", "telephone"],
+  },
 ];
 
 const cle = (e: EcritureCoordonnee) => `${e.fichier} · ${e.appel} · ${e.cles.join("+")}`;
@@ -192,7 +200,7 @@ describe("les coordonnées de la fiche (e-mail, téléphone) ne changent que par
     expect(lues.sql).toEqual([]);
   });
 
-  it("l'adresse (email, emailHash) n'est écrite que par les créations et l'effacement : jamais un `update` de la fiche", () => {
+  it("l'adresse (email, emailHash) n'est écrite que par les créations, l'effacement et la correction de la console (L8)", () => {
     const adresses = lues.ecritures.filter((e) =>
       e.cles.some((k) => k === "email" || k === "emailHash"),
     );
@@ -200,7 +208,9 @@ describe("les coordonnées de la fiche (e-mail, téléphone) ne changent que par
       const permis =
         (e.appel === "create" && /(donnees|verification)\.ts$/.test(e.fichier)) ||
         (e.appel === "updateMany" && e.fichier === "src/features/apporteurs-reseau/retrait.ts") ||
-        (e.appel === "update" && e.fichier === "src/lib/rgpd-erase.ts");
+        (e.appel === "update" && e.fichier === "src/lib/rgpd-erase.ts") ||
+        (e.appel === "update" &&
+          e.fichier === "src/features/apporteurs-reseau/correction-coordonnees.ts");
       expect(permis, cle(e)).toBe(true);
     }
   });
