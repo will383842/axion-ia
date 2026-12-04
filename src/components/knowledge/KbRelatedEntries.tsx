@@ -15,8 +15,7 @@ import { SITE_URL } from "@/lib/seo";
 import type { RelatedKbCard } from "@/lib/knowledge/related-entries";
 
 const TYPE_LABEL: Readonly<Record<string, string>> = {
-  fact: "Donnée clé",
-  industry_use_case: "Cas d'usage",
+  industry_use_case: "Exemple concret",
   case_study: "Cas concret",
   guide: "Guide",
   comparison: "Comparatif",
@@ -56,7 +55,7 @@ export function KbRelatedEntries({ items }: KbRelatedEntriesProps) {
   };
 
   return (
-    <Section tone="sand" eyebrow="Cluster" title="Sur le même" titleEm="sujet">
+    <Section tone="sand" eyebrow="À lire ensuite" title="Sur le même" titleEm="sujet">
       <JsonLd data={itemListJsonLd} />
       <ul className="xs:grid-cols-2 -mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
         {items.map((card) => {

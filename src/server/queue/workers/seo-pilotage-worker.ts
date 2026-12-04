@@ -16,8 +16,12 @@
  * `purge` (dimanche), `recalcul` (P6a, 07 h 07 : champs existants depuis l'historique, sans appel
  * Google), `inspection` (07 h, rotation d'inspection d'URL sous quota partagé), `robots-ia` (P10 :
  * passages des robots d'IA, agrégats Cloudflare ; sans jeton Cloudflare la tâche saute, « indisponible »),
- * `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
+ * `opportunites` (lot 1 SEO-GSC, lundi 10 h 07 : analyse P7 des agrégats, écriture idempotente dans
+ * `seo_opportunites`), `propositions`, `mesure-effets` et `propositions-maj` (lot 22, lundi 10 h 47 : propositions de mise à jour d'articles à valider à l'écran ; éteinte par `MAJ_ARTICLES_OPPORTUNITES`) (branchés : `worker.ts` injecte leurs modules ;
+ * ils ne sautent « non branché » que si l'injection manque), `citabilite` (lot 9, lundi 11 h 37 : note P12 par page, éteinte par `CITABILITE_ENABLED`), `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
  * saute avec « clé Bing absente du worker » si `BING_WMT_API_KEY` n'est pas transmise au worker).
+ * `exploration` (lot 16, 07 h 37 : agrégats Cloudflare par robot et code HTTP, Caddy + DNS inverse en complément ;
+ * éteinte par `EXPLORATION_MAISON_ENABLED`, « indisponible » sans jeton Cloudflare).
  * Des NOMBRES seulement dans les journaux : jamais une requête de recherche,
  * jamais un nom.
  *
@@ -49,6 +53,33 @@ export const TACHES_SEO_PILOTAGE = [
   "robots-ia",
   "panel-geo",
   "bing-releve",
+  // Lot 1 SEO-GSC : posées d'un coup, À LA FIN (un ancien worker les ignore : tâche inconnue).
+  "opportunites",
+  "propositions",
+  "mesure-effets",
+  // Lot 9 : score de citabilité hebdomadaire, À LA FIN (un ancien worker l'ignore).
+  "citabilite",
+  // Lot 23 : registre des méta des pages statiques, À LA FIN (un ancien worker l'ignore).
+  "meta-statiques",
+  // Lot 16 : statistiques d'exploration maison (un ancien worker l'ignore : tâche inconnue).
+  "exploration",
+  // Lot 26 : exploration par dossier et budget gaspillé (un ancien worker l'ignore), À LA FIN.
+  "exploration-dossiers",
+  // Lot 15 : sondes hors API (CrUX, Safe Browsing, HTTPS, vidéo, exploration). À la FIN.
+  "sondes",
+  // Lot 21 : liens branchés (graphe interne, Bing, CSV GSC). Éteint par `LIENS_PILOTAGE_ENABLED`.
+  "liens",
+  // Lot 24 : Search Analytics complet (types de recherche, apparences), À LA FIN, éteintes par défaut.
+  "ingestion-gsc-types",
+  "apparences-gsc",
+  // Lot 25 : hôte, robots.txt, HTTPS, propriété, À LA FIN (un ancien worker l'ignore).
+  "hote",
+  // Lot 30 : contrôle des métadonnées des images (mesure seule), À LA FIN.
+  "controle-images",
+  // Lot 31 : sources du site (Plausible, Sentry, IndexNow), À LA FIN, éteinte par `SOURCES_SITE_ENABLED`.
+  "sources-site",
+  // Lot 22 : propositions de mise à jour d'articles, À LA FIN (un ancien worker l'ignore).
+  "propositions-maj",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -85,6 +116,23 @@ export type LirePagesBingInjectee = () => Promise<ReadonlyArray<{
   readonly position: number;
 }> | null>;
 
+/**
+ * Tâche d'un lot suivant (propositions, mesure d'effets), INJECTÉE par `worker.ts` comme le panel
+ * GEO. Absente : la tâche saute « non branché », sans erreur.
+ */
+export type TacheInjectee = (deps: {
+  readonly prisma: (typeof import("@/lib/prisma"))["prisma"];
+}) => Promise<{ readonly issue: "saute"; readonly motif: string } | { readonly issue: "fait" }>;
+
+export interface TachesInjectees {
+  readonly propositions?: TacheInjectee;
+  readonly mesureEffets?: TacheInjectee;
+  /** Lot 22 : source « opportunités » de la file maj-articles (propositions seulement). */
+  readonly propositionsMaj?: TacheInjectee;
+  /** Sources du lot 21 (graphe interne, CSV déposé, liens entrants Bing). Absentes : « non branché ». */
+  readonly sourcesLiens?: import("@/server/seo-pilotage/liens/tache").SourcesLiens;
+}
+
 function estTacheConnue(t: unknown): t is TacheSeoPilotage {
   return (TACHES_SEO_PILOTAGE as ReadonlyArray<unknown>).includes(t);
 }
@@ -93,6 +141,7 @@ export async function runSeoPilotageJob(
   job: Pick<Job<SeoPilotageJobData>, "data">,
   panelGeo?: TachePanelGeoInjectee,
   lirePagesBing?: LirePagesBingInjectee,
+  autres?: TachesInjectees,
 ): Promise<IssueJob> {
   const tache: unknown = job.data?.tache;
   if (!estTacheConnue(tache)) {
@@ -107,6 +156,17 @@ export async function runSeoPilotageJob(
   if (buildStub()) {
     console.log("[seo-pilotage-worker] build stub : saut.");
     return { issue: "saute", motif: "stub" };
+  }
+
+  // Non branchées : saut AVANT toute lecture de base (le lot qui les branche injecte son module).
+  if (
+    (tache === "propositions" && !autres?.propositions) ||
+    (tache === "mesure-effets" && !autres?.mesureEffets) ||
+    (tache === "propositions-maj" && !autres?.propositionsMaj) ||
+    (tache === "liens" && !autres?.sourcesLiens)
+  ) {
+    console.log(`[seo-pilotage-worker] ${tache} sauté : non branché.`);
+    return { issue: "saute", motif: "non_branche" };
   }
 
   try {
@@ -181,6 +241,179 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "opportunites") {
+      const { tacheOpportunites } = await import("@/server/seo-pilotage/opportunites/tache");
+      const b = await tacheOpportunites({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] opportunites sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une requête ni une URL.
+      console.log(
+        `[seo-pilotage-worker] opportunites (${mode}) : semaine ${b.semaine}, ${b.propositions} proposition(s), ` +
+          `${b.signalements} signalement(s), ${b.ecrites} ligne(s) écrite(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "citabilite") {
+      const { tacheCitabilite } = await import("@/server/seo-pilotage/citabilite/tache");
+      const b = await tacheCitabilite({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] citabilite sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais un chemin ni une URL.
+      console.log(
+        `[seo-pilotage-worker] citabilite (${mode}) : ${b.pages} page(s), ${b.notees} notée(s), ${b.echecs} illisible(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "meta-statiques") {
+      const { tacheMetaStatiques } = await import("@/server/seo-pilotage/mesure-meta/tache");
+      const b = await tacheMetaStatiques({ prisma });
+      // Des nombres seulement : jamais un chemin ni un texte de méta.
+      console.log(
+        `[seo-pilotage-worker] meta-statiques (${mode}) : ${b.creees} créée(s), ${b.dejaLa} déjà là, ${b.ignorees} ignorée(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "exploration") {
+      const { tacheExploration } = await import("@/server/seo-pilotage/exploration");
+      const b = await tacheExploration({ prisma });
+      if (b.issue === "saute") {
+        (b.anormal ? console.warn : console.log)(
+          `[seo-pilotage-worker] exploration sautée : ${b.motif}`,
+        );
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse, une URL ni un chemin.
+      console.log(
+        `[seo-pilotage-worker] exploration (${mode}) : ${b.lignes} ligne(s) d'agrégat, ${b.ecartes} imitateur(s) écarté(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "exploration-dossiers") {
+      const { tacheExplorationDossiers } = await import("@/server/seo-pilotage/exploration");
+      const b = await tacheExplorationDossiers({ prisma });
+      if (b.issue === "saute") {
+        (b.anormal ? console.warn : console.log)(
+          `[seo-pilotage-worker] exploration-dossiers sautée : ${b.motif}`,
+        );
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse, une URL ni un chemin.
+      console.log(
+        `[seo-pilotage-worker] exploration-dossiers (${mode}) : ${b.dossiers} dossier(s), ${b.propositions} proposition(s), ${b.ecartes} passage(s) écarté(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "sondes") {
+      // Interrupteur propre `SEO_SONDES_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { tacheSondes } = await import("@/server/seo-pilotage/sondes");
+      const b = await tacheSondes({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] sondes sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des statuts fixes seulement : jamais une URL, une clé ni un chemin.
+      console.log(
+        `[seo-pilotage-worker] sondes (${mode}) : ${Object.entries(b.statuts)
+          .map(([k, v]) => `${k}=${v}`)
+          .join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "liens") {
+      const { tacheLiens } = await import("@/server/seo-pilotage/liens/tache");
+      const b = await tacheLiens({ sources: autres!.sourcesLiens! });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] liens sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres et des statuts fixes seulement : jamais une URL ni un chemin.
+      console.log(
+        `[seo-pilotage-worker] liens (${mode}) : graphe ${b.graphe} (${b.pages} page(s), ${b.orphelines} orpheline(s) dans l'échantillon, ` +
+          `${b.inatteignables ?? "indisponible"} inatteignable(s), profondeur ${b.profondeurMax ?? "indisponible"}), csv ${b.csv} (${b.lignesCsv} ligne(s)), ` +
+          `bing ${b.bing} (${b.pagesBing} page(s))`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "ingestion-gsc-types") {
+      const b = await ingestion.tacheIngestionTypes({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] ingestion-gsc-types sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des noms de type et des états seulement : jamais une page ni une requête.
+      console.log(
+        `[seo-pilotage-worker] ingestion-gsc-types (${mode}) : ${b.types.map((t) => `${t.type}=${t.etat}`).join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "apparences-gsc") {
+      const b = await ingestion.tacheApparences({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] apparences-gsc sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] apparences-gsc (${mode}) : ${b.ok} type(s) lu(s), ${b.indisponibles} indisponible(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "hote") {
+      const { tacheHote } = await import("@/server/seo-pilotage/hote/tache");
+      const b = await tacheHote({ prisma });
+      if (b.issue === "saute") return { issue: "saute", motif: b.motif };
+      // Un état fixe seulement : jamais une URL, un chemin ni un contenu de robots.txt.
+      (b.etat === "ok" ? console.log : console.warn)(
+        `[seo-pilotage-worker] hote (${mode}) : ${b.etat}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "sources-site") {
+      const { tacheSourcesSite } = await import("@/server/seo-pilotage/sources-site");
+      const b = await tacheSourcesSite({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] sources-site sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des états et des nombres seulement : jamais une clé, une URL ni une requête.
+      console.log(
+        `[seo-pilotage-worker] sources-site (${mode}) : plausible ${b.plausible}, sentry ${b.sentry}, ` +
+          `${b.alertes} alerte(s), indexnow ${b.indexnow.issue === "fait" ? `${b.indexnow.envoyees} envoyée(s)` : b.indexnow.motif}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "controle-images") {
+      const { tacheControleImages } = await import("@/server/seo-pilotage/images/tache");
+      const b = await tacheControleImages({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] controle-images sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une URL, un chemin ni un texte alternatif.
+      (b.alertes > 0 ? console.warn : console.log)(
+        `[seo-pilotage-worker] controle-images (${mode}) : ${b.pages} page(s), ${b.images} image(s), ${b.echecs} illisible(s), ${b.alertes} type(s) en alerte`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "propositions" || tache === "mesure-effets" || tache === "propositions-maj") {
+      const injectee =
+        tache === "propositions"
+          ? autres?.propositions
+          : tache === "propositions-maj"
+            ? autres?.propositionsMaj
+            : autres?.mesureEffets;
+      if (!injectee) return { issue: "saute", motif: "non_branche" };
+      const b = await injectee({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] ${tache} sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(`[seo-pilotage-worker] ${tache} (${mode}) : fait`);
+      return { issue: "fait", tache };
+    }
     if (tache === "panel-geo") {
       if (!panelGeo) return { issue: "saute", motif: "panel_non_branche" };
       const b = await panelGeo({ prisma });
@@ -246,6 +479,7 @@ let workerInstance: Worker<SeoPilotageJobData> | null = null;
 export function startSeoPilotageWorker(
   panelGeo?: TachePanelGeoInjectee,
   lirePagesBing?: LirePagesBingInjectee,
+  autres?: TachesInjectees,
 ): Worker<SeoPilotageJobData> {
   if (workerInstance) return workerInstance;
   const redisUrl = process.env.REDIS_URL;
@@ -253,7 +487,7 @@ export function startSeoPilotageWorker(
 
   workerInstance = new Worker<SeoPilotageJobData>(
     SEO_PILOTAGE_QUEUE_NAME,
-    (j) => runSeoPilotageJob(j, panelGeo, lirePagesBing),
+    (j) => runSeoPilotageJob(j, panelGeo, lirePagesBing, autres),
     {
       connection: { url: redisUrl },
       // Un seul passage à la fois : l'ingestion et le rattrapage ne se chevauchent jamais.

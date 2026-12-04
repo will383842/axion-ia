@@ -110,6 +110,11 @@ Fermée en cas de doute : si la requête échoue, `n` est vide et le nettoyage e
   dans le tar chiffré `files/…` et exclut `.import-tmp` (fichiers transitoires de l'import en masse).
   Le montage lui-même se fait côté Coolify. Le script `backup-image-bank-r2.sh` (`files_image_bank`) reste
   un doublon séparé.
+- ✅ **Images éditoriales + guides (2026-12-04)** : `run-files-backup.sh` ajoute aussi, en lecture seule,
+  `/var/data/editorial-media` et `/var/data/guides-reseau`. Les volumes ne sont pas devinés : ils sont
+  retrouvés par `docker inspect` du conteneur de l'app (un chemin non monté est sauté avec un message).
+  Installation sur le VPS (copie du script + 3 lignes cron, idempotent) : workflow manuel
+  `vps-installer-sauvegarde-fichiers.yml`.
 
 ### Nouvelles entrées cron (2026-06-03)
 ```cron

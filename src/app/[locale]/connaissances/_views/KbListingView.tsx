@@ -56,9 +56,12 @@ export async function buildKbListingMetadata(locale: string, page: number): Prom
   return buildProductMetadata({
     locale,
     path: kbPagePath(page),
-    title: `Connaissances IA · Knowledge Base · Axion-IA${suffixe}`,
+    title:
+      page > 1
+        ? `Base de connaissances IA${suffixe} · Axion-IA`
+        : "Base de connaissances IA pour les décideurs · Axion-IA",
     description:
-      "Base de connaissances Axion-IA — articles, méthodologies, comparatifs, playbooks et études de cas IA opérationnels pour dirigeants de TPE, PME et ETI.",
+      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples, sans jargon.",
     alternates: { fr: kbPagePath(page), en: kbPagePath(page) },
   });
 }
@@ -123,11 +126,14 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
     // `@id` page-aware : deux pages du hub ne doivent pas revendiquer la même
     // entité — même règle que `/blog`.
     id: `${SITE_URL}/fr${cheminCourant}#collection`,
-    name: page > 1 ? `Connaissances IA — Axion-IA (page ${page})` : "Connaissances IA — Axion-IA",
+    name:
+      page > 1
+        ? `Base de connaissances IA — Axion-IA (page ${page})`
+        : "Base de connaissances IA — Axion-IA",
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
     description:
-      "Base de connaissances Axion-IA — articles, méthodologies, comparatifs, playbooks et études de cas IA opérationnels.",
+      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples, sans jargon.",
     speakable: { selectors: ["[data-aeo='kb-intro']"] },
     hasPart: items.slice(0, 12).map((item) => ({
       "@type": "Article",
@@ -172,21 +178,23 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
               aria-hidden="true"
               className="bg-terracotta inline-block h-1.5 w-1.5 rounded-full"
             />
-            Knowledge Base · IA opérationnelle
+            Base de connaissances
           </HeroBadge>
           <div className="max-w-3xl">
             <h1 className="display-editorial text-fg">
-              Connaissances{" "}
+              Base de connaissances IA :{" "}
               <em className="italic-editorial text-terracotta not-italic">
-                <span className="italic">IA opérationnelles</span>
+                <span className="italic">des réponses simples pour décideurs</span>
               </em>
             </h1>
             <p
               data-aeo="kb-intro"
               className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
             >
-              Articles, méthodologies, comparatifs, playbooks et études de cas pour dirigeants de
-              PME et ETI. Mise à jour continue par l&apos;équipe Axion-IA.
+              La base de connaissances d’Axion-IA rassemble des articles, des méthodes et des
+              comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand
+              groupe. Chaque fiche traite un sujet précis, en mots simples. Choisissez un sujet ou
+              parcourez les fiches les plus récentes.
             </p>
           </div>
 
@@ -253,7 +261,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
       <CtaBlock
         title="Besoin d'aller plus loin"
         titleEm="qu'un article"
-        description="Réservez un audit IA flash terrain ou une intervention sur mesure."
+        description="Commencez par un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone."
         cta={
           <Cta href="/appel" size="lg">
             Réserver un appel →

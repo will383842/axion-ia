@@ -162,6 +162,8 @@ describe("le catalogue décrit le code réel", () => {
     // `newsletter-confirm-optin` : dormant depuis le lot L2 (amendement de Will
     // du 24/09, plus aucun double opt-in pour une inscription neuve).
     expect([...DORMANTS].sort(), "la liste des gabarits dormants a changé").toEqual([
+      // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
+      "apporteur-invitation-relance",
       "cancellation-confirmed-by-user",
       "force-majeure-notice",
       "newsletter-confirm-optin",

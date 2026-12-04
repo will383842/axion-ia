@@ -474,7 +474,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
     comparableSlugs: ["vercel-ai-sdk", "claude-code"],
     fr: {
       summary:
-        "n8n est l'orchestrateur d'automatisations IA auto-hébergeable de référence en 2026. On le déploie chez nos clients pour câbler leurs IA à leur stack métier (CRM, mail, ERP, Slack, base interne) sans fuite de données vers Make ou Zapier.",
+        "n8n est l'orchestrateur d'automatisations IA auto-hébergeable de référence en 2026. Axion-IA peut le mettre en place pour câbler vos IA à votre stack métier (CRM, mail, ERP, Slack, base interne), sans passer par Make ou Zapier.",
       pros: [
         "Auto-hébergeable, souveraineté de la donnée garantie",
         "Bibliothèque de connecteurs riche (300+ apps)",
@@ -496,7 +496,7 @@ export const STACK_TOOL_DETAILS: ReadonlyArray<StackToolDetail> = [
     },
     en: {
       summary:
-        "n8n is the 2026 reference self-hostable AI automation orchestrator. We deploy it at clients to wire their AI into their business stack (CRM, mail, ERP, Slack, internal DB) without data leakage to Make or Zapier.",
+        "n8n is the 2026 reference self-hostable AI automation orchestrator. Axion-IA can set it up to wire your AI into your business stack (CRM, mail, ERP, Slack, internal DB), without going through Make or Zapier.",
       pros: [
         "Self-hostable, full data sovereignty",
         "Rich connector library (300+ apps)",

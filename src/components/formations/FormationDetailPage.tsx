@@ -9,6 +9,7 @@
 // AUCUN prix en dur (matrice pricing.ts). AUCUN avis/note fabriqué (E-E-A-T).
 // Financement gaté Phase B (jamais logo OPCO/FT, jamais CPF).
 
+import { altSecteur } from "@/content/secteurs/alt-secteurs";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import {
@@ -954,7 +955,7 @@ export function FormationDetailPage({
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
                     src={`/illustrations/secteurs/${s.slug}.avif`}
-                    alt={`Formation IA « ${f.titreFr} » pour ${s.fullFr} — Axion-IA`}
+                    alt={altSecteur(s.slug)}
                     fill
                     sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, (min-width: 479px) 50vw, 100vw"
                     loading="lazy"
@@ -1016,7 +1017,11 @@ export function FormationDetailPage({
                         ) : null}
                       </p>
                       <p className="text-fg-soft mt-4 text-base leading-relaxed">
-                        {formatDureeFr(f)}, dans vos locaux. {f.accrocheFr}
+                        {formatDureeFr(f)},{" "}
+                        {getFormationModalites(f).includes("distanciel")
+                          ? "sur site ou à distance"
+                          : "sur site"}
+                        . {f.accrocheFr}
                       </p>
                       <div className="mt-auto pt-6">
                         <Cta href="/appel" size="lg" className="w-full justify-center">

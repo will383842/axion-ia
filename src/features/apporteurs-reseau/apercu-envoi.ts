@@ -12,6 +12,7 @@ import { texteParDefaut } from "@/lib/email/templates/apporteur-demarrage";
 import type { ApercuRendu as ApercuRenduMonde } from "@/server/email/envoi-monde";
 
 import { apercuMasque } from "./apercu-masque";
+import { piecesDepuisJointes, type PiecesApercu } from "./pieces-apercu";
 import { appliquerModele, lireModele, modeleApplicable, texteDuModele } from "./modeles-emails";
 import { avecLienEspace, type EnvoiApporteur, type GabaritApporteur } from "./envois";
 
@@ -19,7 +20,11 @@ import { avecLienEspace, type EnvoiApporteur, type GabaritApporteur } from "./en
  * L'aperçu exact d'un e-mail, plus (si modifiable) son texte par défaut en texte brut.
  * 🔴 `html` et `apercu` sont MASQUÉS (aucun jeton ; liens personnels sans `href`) : ils quittent le serveur.
  */
-export type ApercuRendu = ApercuRenduMonde<GabaritApporteur> & { apercu: ApercuLecteur };
+export type ApercuRendu = ApercuRenduMonde<GabaritApporteur> & {
+  apercu: ApercuLecteur;
+  /** « Ce qui part avec cet e-mail » : noms, tailles, états ; jamais une clé de stockage. */
+  pieces: PiecesApercu;
+};
 
 /**
  * Rend avec le vrai destinataire et la charge EXACTE que `envoyer` met en file (lien d'espace
@@ -30,6 +35,8 @@ export async function apercu(
     EnvoiApporteur,
     "gabarit" | "destinataire" | "payload" | "entityType" | "entityId" | "attachments"
   >,
+  /** Liste des pièces calculée par la même règle que l'envoi (sinon : celle des pièces déjà en file). */
+  pieces?: PiecesApercu,
 ): Promise<ApercuRendu> {
   // L'aperçu part du MODÈLE de la console, exactement comme l'envoi (`envoyer`).
   const avecModele = await appliquerModele(e);
@@ -49,6 +56,7 @@ export async function apercu(
     html: rendu.html,
     destinataire: e.destinataire,
     apercu: rendu.apercu,
+    pieces: pieces ?? piecesDepuisJointes(e.attachments),
     ...(typeof texteDefaut === "string" ? { texteDefaut } : {}),
   };
 }

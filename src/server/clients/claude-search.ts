@@ -13,6 +13,12 @@
  * Sprint External Links Database 2026-05-22 — fallback Claude.
  */
 
+import { ProviderError } from "../content-gen/providers/IProvider";
+import {
+  appelerAnthropicAvecCles,
+  diagnosticClesAnthropic,
+} from "../content-gen/providers/anthropic-rotation-partagee";
+
 const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
 const DEFAULT_TIMEOUT_MS = 60_000;
@@ -107,11 +113,12 @@ export function extractUrlsFromText(text: string): string[] {
  * Appel unitaire Claude. Sans retry (orchestrateur batch gère).
  */
 export async function claudeSearch(opts: ClaudeSearchOptions): Promise<ClaudeSearchResult> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
+  // Rotation 1→2→3 (anthropic-keys.ts) : on ne dépend plus de la seule ANTHROPIC_API_KEY.
+  const diagnostic = diagnosticClesAnthropic();
+  if (diagnostic === "absente") {
     throw new ClaudeSearchError("ANTHROPIC_API_KEY not set", 401, false);
   }
-  if (apiKey.includes("stub.invalid")) {
+  if (diagnostic === "stub") {
     throw new ClaudeSearchError("ANTHROPIC_API_KEY is build-stub", 503, false);
   }
 
@@ -154,25 +161,46 @@ export async function claudeSearch(opts: ClaudeSearchOptions): Promise<ClaudeSea
   const timeoutHandle = setTimeout(() => controller.abort(), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
 
   try {
-    const res = await fetch(ANTHROPIC_API_URL, {
-      method: "POST",
-      headers: {
-        "x-api-key": apiKey,
-        "anthropic-version": ANTHROPIC_VERSION,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-
-    if (!res.ok) {
-      const txt = await res.text();
-      const retryable = res.status === 429 || res.status >= 500;
-      throw new ClaudeSearchError(
-        `Claude ${res.status}: ${txt.slice(0, 200)}`,
-        res.status,
-        retryable,
-      );
+    // La vérification du statut est DANS l'appel : la rotation voit l'erreur avec son statut
+    // HTTP d'origine (400 « credit balance is too low » -> clé suivante ; 429/5xx -> aucune rotation).
+    let res: Response;
+    try {
+      res = await appelerAnthropicAvecCles(async (apiKey) => {
+        const r = await fetch(ANTHROPIC_API_URL, {
+          method: "POST",
+          headers: {
+            "x-api-key": apiKey,
+            "anthropic-version": ANTHROPIC_VERSION,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
+        if (!r.ok) {
+          const txt = await r.text();
+          const retryable = r.status === 429 || r.status >= 500;
+          throw new ClaudeSearchError(
+            `Claude ${r.status}: ${txt.slice(0, 200)}`,
+            r.status,
+            retryable,
+          );
+        }
+        return r;
+      });
+    } catch (e) {
+      // Toutes les clés épuisées ou refusées : erreur propre au module, sans nouvel essai.
+      // 401 si toutes sont refusées (authentification), sinon 402 (crédit, ou mixte).
+      if (
+        e instanceof ProviderError &&
+        (e as { toutesEpuisees?: unknown }).toutesEpuisees === true
+      ) {
+        const statut =
+          (e as { motifIndisponibilite?: unknown }).motifIndisponibilite === "authentification"
+            ? 401
+            : 402;
+        throw new ClaudeSearchError(`Claude : ${e.message}`, statut, false);
+      }
+      throw e;
     }
 
     const data = (await res.json()) as AnthropicResponse;

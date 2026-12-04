@@ -20,6 +20,7 @@ import { prisma } from "@/lib/prisma";
 
 import {
   apercuDecision,
+  apercuRenvoiContratSigne,
   appliquerDecision,
   apercuDemandePieces,
   envoyerDemandePieces,
@@ -34,13 +35,16 @@ import {
 import { libererSiPiecesValides } from "./commissions";
 import { deposerPiece } from "./donnees";
 import { MESSAGES_DEPOT, TAILLE_MAX_PIECE_MOBILE } from "@/server/pieces/depot-controle";
+import { depotAutorise, MESSAGE_DOSSIER_FERME } from "./dossier-ferme";
 import { ajouterMois, VIGILANCE_VALIDITE_MOIS } from "./regles";
 import { apercu, type ApercuRendu } from "./apercu-envoi";
+import { piecesApercuLien, type PiecesApercu } from "./pieces-apercu";
 import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 
 import { refusRattachement, type IdentiteParrainage } from "./parrainage";
 import { chiffresTelephone } from "./telephone";
 import { erreurNeutre } from "./nom-erreur-neutre";
+import { signalerErreurReseau } from "./signaler";
 
 export type Retour = { ok: true; message: string } | { ok: false; message: string };
 export type RetourApercu =
@@ -52,17 +56,24 @@ export type RetourApercu =
       alerteNom?: string;
       /** Contresignature : registre muet et Kbis conforme, case « vérifié sur le Kbis » exigée. */
       kbisACocher?: string;
+      /** Contresignature sur justificatif récent : ligne « registre public pas encore à jour ». */
+      registrePasAJour?: string;
     }
   | { ok: false; message: string };
 
 // Relecture de a1 (08/10) : la règle « contresigner » des habilitations, pas une liste de rôles
 // écrite ici — un rôle ajouté ou retiré là-bas l'est aussi pour ces actions.
-async function exigerAdmin(): Promise<string | null> {
+async function exigerAdminAvecId(): Promise<{ refus: string | null; adminId: string | null }> {
   const session = await auth();
-  if (!session?.user?.id) return "Session expirée : reconnectez-vous.";
+  if (!session?.user?.id) return { refus: "Session expirée : reconnectez-vous.", adminId: null };
   const role = (session.user as { role?: string }).role ?? "";
-  if (!peutEngager(role, "contresigner")) return "Réservé aux administrateurs.";
-  return null;
+  if (!peutEngager(role, "contresigner"))
+    return { refus: "Réservé aux administrateurs.", adminId: null };
+  return { refus: null, adminId: session.user.id };
+}
+
+async function exigerAdmin(): Promise<string | null> {
+  return (await exigerAdminAvecId()).refus;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -120,9 +131,12 @@ export async function deposerPieceAdminAction(fd: FormData): Promise<Retour> {
     return { ok: false, message: "Réservé aux administrateurs." };
   const fiche = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { id: true },
+    select: { id: true, statut: true },
   });
   if (!fiche) return { ok: false, message: "Dossier inconnu." };
+  // Dossier fermé (décision de Williams, 04/12/2026) : pré-contrôle pour le message (la garde de `deposerPiece`, dans la transaction, fait foi), AVANT toute
+  // écriture de fichier ou de base. L'interface peut masquer le bouton, elle ne protège rien.
+  if (!depotAutorise(fiche.statut, type)) return { ok: false, message: MESSAGE_DOSSIER_FERME };
 
   const libelle = type === "autre" ? texteChamp(fd, "libelle", 120) : "";
   if (type === "autre" && libelle.length < 2)
@@ -210,7 +224,7 @@ export async function jugerPieceAction(input: {
   verdict: "conforme" | "a_retransmettre";
   motif: string | null;
 }): Promise<Retour> {
-  const refus = await exigerAdmin();
+  const { refus, adminId } = await exigerAdminAvecId();
   if (refus) return { ok: false, message: refus };
   if (!UUID.test(input.pieceId) || !UUID.test(input.apporteurId))
     return { ok: false, message: "Pièce inconnue." };
@@ -223,6 +237,27 @@ export async function jugerPieceAction(input: {
   if (piece.type === "photo") return { ok: false, message: "Une photo ne se vérifie pas." };
   const r = await jugerPiece(input.pieceId, input.verdict, input.motif);
   if (!r.ok) return r;
+  // Le jugement est déjà enregistré : une panne du journal ne l'annule ni ne l'annonce en échec.
+  // Jamais de nom de fichier ni de donnée personnelle ici : identifiants, type, verdict, motif
+  // (motif = code d'une liste fermée, posé seulement pour « à retransmettre »).
+  try {
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: adminId && UUID.test(adminId) ? adminId : null,
+        action: "apporteur_reseau.piece_jugee",
+        targetType: "apporteur_reseau",
+        targetId: input.apporteurId.toLowerCase(),
+        changes: {
+          pieceId: input.pieceId.toLowerCase(),
+          type: piece.type,
+          verdict: input.verdict,
+          motif: input.verdict === "a_retransmettre" ? input.motif : null,
+        },
+      },
+    });
+  } catch (err) {
+    signalerErreurReseau("apporteurs-piece:journal", err);
+  }
   // Pièces de vigilance conformes : les commissions en attente sont libérées TOUT DE SUITE,
   // pas au passage du lendemain.
   if (input.verdict === "conforme") {
@@ -385,7 +420,27 @@ export async function apercuLienAction(input: {
   if (!texte.ok) return texte;
   const prep = await preparerLien(input.apporteurId, input.mot, texte.texte);
   if (!prep.ok) return prep;
-  return { ok: true, email: await apercu(prep.envoi), dejaEnvoyeLe: prep.dejaEnvoyeLe };
+  // Le lien du dossier joint les annexes : leur liste vient de la règle de l'envoi, absentes comprises.
+  const pieces =
+    prep.envoi.gabarit === "apporteur-dossier-lien" ? await piecesApercuLien() : undefined;
+  return { ok: true, email: await apercu(prep.envoi, pieces), dejaEnvoyeLe: prep.dejaEnvoyeLe };
+}
+
+/** Aperçu des pièces du renvoi du contrat signé (rien n'est envoyé). Réservé aux administrateurs. */
+export async function apercuRenvoiContratSigneAction(input: {
+  apporteurId: string;
+}): Promise<{ ok: true; pieces: PiecesApercu } | { ok: false; message: string }> {
+  const refus = await exigerAdmin();
+  if (refus) return { ok: false, message: refus };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  try {
+    return await apercuRenvoiContratSigne(input.apporteurId);
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-decision", step: "apercu-renvoi-contrat" },
+    });
+    return { ok: false, message: "L'aperçu des pièces n'a pas pu être préparé." };
+  }
 }
 
 export async function envoyerLienAction(input: {

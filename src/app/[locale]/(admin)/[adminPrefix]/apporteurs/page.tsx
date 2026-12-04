@@ -3,7 +3,16 @@
 
 import Link from "next/link";
 
-import { AdminPageHeader, AdminStatCard } from "@/components/admin/ui";
+import {
+  AdminBadge,
+  AdminEmptyState,
+  AdminPageHeader,
+  AdminPageShell,
+  AdminStatCard,
+} from "@/components/admin/ui";
+import { AdminBlocRepliable } from "@/components/admin/ui/AdminBlocRepliable";
+import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
+import { AdminPagination } from "@/components/admin/ui/AdminPagination";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
@@ -29,6 +38,7 @@ interface PageProps {
 // arrive avec la PR 1353 (place réservée juste après « Dossier en cours »).
 const ONGLETS = [
   { cle: "actifs", libelle: "Actifs", statuts: ["signe"] },
+  { cle: "a_verifier", libelle: "À vérifier", statuts: ["a_verifier"] },
   {
     cle: "en_cours",
     libelle: "Dossier en cours",
@@ -46,6 +56,18 @@ const fr = (d: Date) =>
     year: "numeric",
     timeZone: "Europe/Paris",
   });
+
+// Ton du badge par statut : jamais `info` (bleu). Actif = succès, à vérifier ou à compléter =
+// avertissement, tout le reste (dossier en cours, refusé, terminé, retiré) = neutre.
+const TON_STATUT: Record<string, "success" | "warning" | "neutral"> = {
+  signe: "success",
+  a_verifier: "warning",
+  a_completer: "warning",
+};
+
+const cellule = "p-[var(--space-admin-3)]";
+const enTete =
+  "p-[var(--space-admin-3)] text-xs font-semibold text-[color:var(--color-admin-fg-muted)]";
 
 const LIBELLE_AVENANT: Record<string, string> = {
   propose: "Proposé",
@@ -77,146 +99,139 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   const avenants =
     onglet.cle === "actifs" ? await lireAvenantsDesApporteurs(lignes.map((l) => l.id)) : {};
 
+  const enCours = ["dossier_en_cours", "a_verifier", "a_completer"] as const;
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <AdminPageShell width="wide">
       <AdminPageHeader
         title="Apporteurs"
         description="Les apporteurs du réseau : leur dossier, leur contrat, les entreprises qu'ils présentent et leurs commissions."
         actions={<NouvelApporteurForm base={base} />}
       />
-      <p>
-        <Link href={`${base}/changements-de-compte`} className="underline">
-          Changements de compte bancaire
-        </Link>
-      </p>
-      {/* Retour d'une suppression définitive (2026-10-07) : la fiche n'existe plus. */}
-      {sp.retrait ? (
-        <p role="status" className="admin-alert admin-alert-success">
-          {sp.retrait.slice(0, 400)}
-        </p>
-      ) : null}
-      <div className="grid grid-cols-2 gap-[var(--space-admin-3)] md:grid-cols-4">
-        <AdminStatCard label="Actifs" value={compte(["signe"])} href={`${base}?onglet=actifs`} />
-        <AdminStatCard
-          label="À vérifier"
-          value={compte(["a_verifier"])}
-          href={`${base}?onglet=en_cours`}
-        />
-        <AdminStatCard
-          label="Dossier en cours"
-          value={compte(["dossier_en_cours", "a_verifier", "a_completer"])}
-          href={`${base}?onglet=en_cours`}
-        />
-        <AdminStatCard
-          label="Commissions à verser"
-          value={euros(commissionsDuesCents)}
-          href={`${base}/commissions`}
-        />
-      </div>
-      <nav aria-label="Filtrer" className="flex flex-wrap gap-[var(--space-admin-2)]">
-        {ONGLETS.map((o) => (
-          <Link
-            key={o.cle}
-            href={`${base}?onglet=${o.cle}`}
-            aria-current={o.cle === onglet.cle ? "page" : undefined}
-            className={o.cle === onglet.cle ? "admin-button" : "admin-button-secondary"}
-          >
-            {o.libelle} ({compte(o.statuts, o.cle)})
+      <div className="flex flex-col gap-[var(--space-admin-5)]">
+        {/* Retour d'une suppression définitive (2026-10-07) : la fiche n'existe plus. */}
+        {sp.retrait ? (
+          <p role="status" className="admin-alert admin-alert-success">
+            {sp.retrait.slice(0, 400)}
+          </p>
+        ) : null}
+        <div className="grid grid-cols-2 gap-[var(--space-admin-3)] md:grid-cols-4">
+          <AdminStatCard label="Actifs" value={compte(["signe"])} href={`${base}?onglet=actifs`} />
+          <AdminStatCard
+            label="À vérifier"
+            value={compte(["a_verifier"])}
+            tone="warning"
+            href={`${base}?onglet=a_verifier`}
+          />
+          <AdminStatCard
+            label="Dossier en cours"
+            value={compte(enCours)}
+            href={`${base}?onglet=en_cours`}
+          />
+          <AdminStatCard
+            label="Commissions à verser"
+            value={euros(commissionsDuesCents)}
+            href={`${base}/commissions`}
+          />
+        </div>
+        <p>
+          <Link href={`${base}/documents`} className="admin-button-secondary">
+            Documents envoyés aux apporteurs
           </Link>
-        ))}
-        <Link href={`${base}/entreprises`} className="admin-button-secondary">
-          Entreprises présentées
-        </Link>
-      </nav>
-      {onglet.cle === "actifs" ? (
-        <div className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]">
-          <h2 className="mb-[var(--space-admin-2)] font-semibold">Avenant 2.8</h2>
-          <ProposerAvenantATous />
-        </div>
-      ) : null}
-      {lignes.length === 0 ? (
-        <p className="text-[color:var(--color-admin-fg-muted)]">
-          Aucun apporteur ici pour l&apos;instant.
         </p>
-      ) : (
-        <div className="overflow-x-auto rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)]">
-          <table className="w-full text-left text-[length:var(--text-admin-sm)]">
-            <thead className="bg-[color:var(--color-admin-surface-sunken)]">
-              <tr>
-                <th className="p-[var(--space-admin-3)]">Apporteur</th>
-                <th className="p-[var(--space-admin-3)]">État</th>
-                <th className="p-[var(--space-admin-3)]">Entreprises</th>
-                <th className="p-[var(--space-admin-3)]">À verser</th>
-                <th className="p-[var(--space-admin-3)]">Versé</th>
-                <th className="p-[var(--space-admin-3)]">Entrée</th>
-                <th className="p-[var(--space-admin-3)]">Contrat depuis</th>
-                {onglet.cle === "actifs" ? (
-                  <th className="p-[var(--space-admin-3)]">Avenant</th>
-                ) : null}
-              </tr>
-            </thead>
-            <tbody>
-              {lignes.map((a) => (
-                <tr key={a.id} className="border-t border-[color:var(--color-admin-border)]">
-                  <td className="p-[var(--space-admin-3)]">
-                    <Link
-                      href={`${base}/${a.id}`}
-                      className="font-semibold underline-offset-2 hover:underline"
-                    >
-                      {a.nom}
-                    </Link>
-                    {a.denomination ? (
-                      <div className="text-[color:var(--color-admin-fg-muted)]">
-                        {a.denomination}
-                      </div>
-                    ) : null}
-                  </td>
-                  <td className="p-[var(--space-admin-3)]">{LIBELLE_STATUT_APPORTEUR[a.statut]}</td>
-                  <td className="p-[var(--space-admin-3)]">{a.entreprises}</td>
-                  <td className="p-[var(--space-admin-3)]">{euros(a.commissionsDuesCents)}</td>
-                  <td className="p-[var(--space-admin-3)]">{euros(a.commissionsVerseesCents)}</td>
-                  <td className="p-[var(--space-admin-3)]">{fr(a.creeAt)}</td>
-                  <td className="p-[var(--space-admin-3)]">
-                    {fr(a.signeParSocieteAt ?? a.creeAt)}
-                  </td>
-                  {onglet.cle === "actifs" ? (
-                    <td className="p-[var(--space-admin-3)]">
-                      {avenants[a.id]
-                        ? avenants[a.id]!.relancePossible
-                          ? "À relancer"
-                          : (LIBELLE_AVENANT[avenants[a.id]!.statut] ?? avenants[a.id]!.statut)
-                        : "—"}
-                    </td>
-                  ) : null}
+        <AdminFilterTabs
+          label="Filtrer"
+          current={onglet.cle}
+          options={ONGLETS.map((o) => ({
+            value: o.cle,
+            label: o.libelle,
+            href: `${base}?onglet=${o.cle}`,
+            count: compte(o.statuts, o.cle),
+          }))}
+        />
+        {lignes.length === 0 ? (
+          <AdminEmptyState
+            title="Aucun apporteur ici pour l'instant"
+            description="Changez d'onglet, ou ouvrez un dossier avec « Nouvel apporteur »."
+          />
+        ) : (
+          <div className="overflow-x-auto rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)]">
+            <table className="w-full text-left text-[length:var(--text-admin-sm)]">
+              <thead className="bg-[color:var(--color-admin-surface-sunken)]">
+                <tr>
+                  <th className={enTete}>Apporteur</th>
+                  <th className={enTete}>État</th>
+                  <th className={`${enTete} text-right`}>Pièces à juger</th>
+                  <th className={`${enTete} text-right`}>Entreprises</th>
+                  <th className={`${enTete} text-right`}>À verser</th>
+                  <th className={`${enTete} text-right`}>Versé</th>
+                  <th className={enTete}>Entrée</th>
+                  <th className={enTete}>Contrat depuis</th>
+                  {onglet.cle === "actifs" ? <th className={enTete}>Avenant</th> : null}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {pages > 1 ? (
-        <nav aria-label="Pages" className="flex items-center gap-[var(--space-admin-3)]">
-          {page > 1 ? (
-            <Link
-              href={`${base}?onglet=${onglet.cle}&page=${page - 1}`}
-              className="admin-button-secondary"
-            >
-              Précédent
-            </Link>
-          ) : null}
-          <span className="text-[color:var(--color-admin-fg-muted)]">
-            Page {page} sur {pages}
-          </span>
-          {page < pages ? (
-            <Link
-              href={`${base}?onglet=${onglet.cle}&page=${page + 1}`}
-              className="admin-button-secondary"
-            >
-              Suivant
-            </Link>
-          ) : null}
-        </nav>
-      ) : null}
-    </div>
+              </thead>
+              <tbody>
+                {lignes.map((a) => (
+                  <tr key={a.id} className="border-t border-[color:var(--color-admin-border)]">
+                    <td className={cellule}>
+                      <Link
+                        href={`${base}/${a.id}`}
+                        className="font-medium text-[color:var(--color-admin-accent)] underline-offset-2 hover:underline"
+                      >
+                        {a.nom}
+                      </Link>
+                      {a.denomination ? (
+                        <div className="text-[color:var(--color-admin-fg-muted)]">
+                          {a.denomination}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td className={cellule}>
+                      <AdminBadge
+                        plein
+                        tone={
+                          onglet.cle === "retires" ? "neutral" : (TON_STATUT[a.statut] ?? "neutral")
+                        }
+                      >
+                        {LIBELLE_STATUT_APPORTEUR[a.statut]}
+                      </AdminBadge>
+                    </td>
+                    <td className={`${cellule} text-right tabular-nums`}>{a.piecesAJuger}</td>
+                    <td className={`${cellule} text-right tabular-nums`}>{a.entreprises}</td>
+                    <td className={`${cellule} text-right tabular-nums`}>
+                      {euros(a.commissionsDuesCents)}
+                    </td>
+                    <td className={`${cellule} text-right tabular-nums`}>
+                      {euros(a.commissionsVerseesCents)}
+                    </td>
+                    <td className={cellule}>{fr(a.creeAt)}</td>
+                    <td className={cellule}>{fr(a.signeParSocieteAt ?? a.creeAt)}</td>
+                    {onglet.cle === "actifs" ? (
+                      <td className={cellule}>
+                        {avenants[a.id]
+                          ? avenants[a.id]!.relancePossible
+                            ? "À relancer"
+                            : (LIBELLE_AVENANT[avenants[a.id]!.statut] ?? avenants[a.id]!.statut)
+                          : "—"}
+                      </td>
+                    ) : null}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <AdminPagination
+          page={page}
+          totalPages={pages}
+          baseHref={base}
+          preservedParams={{ onglet: onglet.cle }}
+        />
+        {onglet.cle === "actifs" ? (
+          <AdminBlocRepliable titre="Avenant 2.8">
+            <ProposerAvenantATous />
+          </AdminBlocRepliable>
+        ) : null}
+      </div>
+    </AdminPageShell>
   );
 }

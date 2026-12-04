@@ -121,7 +121,10 @@ function dossier(over: Record<string, unknown> = {}) {
     prenom: "Claire",
     email: "claire@exemple.fr",
     siren: "732829320",
-    pieces: [{ type: "identite", statut: "conforme" }],
+    pieces: [
+      { type: "identite", statut: "conforme" },
+      { type: "rib", statut: "conforme" },
+    ],
     ...over,
   };
 }
