@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { AUDIT_DETAIL_CONFIGS } from "@/content/audit-detail-configs";
 import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
+import { FORMATION_DUREE_FACTS } from "@/content/formations/catalog-v2-facts";
 import { IMPLEMENTATIONS } from "@/content/implementation";
 
 /**
@@ -104,6 +105,20 @@ describe("SEO méta V3 / V5a : longueurs des pages touchées", () => {
       verifier(f.slugFr, "description", f.metaDescriptionFr, MAX_DESC);
       expect(f.metaDescriptionFr.length, f.slugFr).toBeGreaterThanOrEqual(140);
       expect(f.h1Fr, f.slugFr).not.toContain("· Axion-IA");
+    }
+  });
+
+  it("17 fiches : la durée écrite dans le titre et la description est celle du champ `duree`", () => {
+    const fiches = FORMATIONS_V2.filter(
+      (f) => f.categorie === "metier" || f.categorie === "secteur",
+    );
+    for (const f of fiches) {
+      const jours = FORMATION_DUREE_FACTS[f.duree].jours;
+      const duree = `${jours} jour${jours > 1 ? "s" : ""}`;
+      expect(f.metaDescriptionFr, `${f.slugFr} : durée de la description`).toContain(duree);
+      if (/\b\d+ jours?\b/.test(f.metaTitleFr)) {
+        expect(f.metaTitleFr, `${f.slugFr} : durée du titre`).toContain(duree);
+      }
     }
   });
 

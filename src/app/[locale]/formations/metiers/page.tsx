@@ -46,7 +46,7 @@ export async function generateMetadata({
         : "Role-specific AI trainings · Axion-IA",
     description:
       locale === "fr"
-        ? `${formations.length} formations IA par métier : RH, marketing, ventes, finance, juridique, production, achats, relation client, IT. Usages concrets. ${PRIX_PUBLICS_AFFICHES && typeof min === "number" ? `Dès ${formatMontantPublic(min, "fr")}.` : "Sur devis."}`
+        ? `${formations.length} formations IA par métier : RH, marketing, ventes, finance, juridique, production, achats, relation client, IT. Usages concrets. ${PRIX_PUBLICS_AFFICHES && typeof min === "number" ? `Par groupe, dès ${formatMontantPublic(min, "fr")}.` : "Sur devis."}`
         : `${formations.length} role-specific AI trainings — HR, marketing, sales, finance, legal, operations, procurement, customer service, IT. In-house, priced per group.`,
   });
 }
