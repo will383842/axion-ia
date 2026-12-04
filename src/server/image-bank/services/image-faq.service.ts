@@ -77,8 +77,20 @@ export function buildImageFaqItems(args: {
   licenseLabel: string;
   locale: ImageFaqLocale;
   faqFiche?: FaqFiche[] | null;
+  /** Logo d'Axion IA : aucune question de réutilisation libre, une seule phrase de droits. */
+  droitsReserves?: string | null;
 }): ImageFaqItem[] {
-  const { attribution, licenseLabel, locale, faqFiche } = args;
+  const { attribution, licenseLabel, locale, faqFiche, droitsReserves } = args;
+
+  if (droitsReserves) {
+    const base = (faqFiche ?? []).map((q) => ({ question: q.question, answer: q.reponse }));
+    return sansDoublons([
+      ...base,
+      locale === "en"
+        ? { question: "Can I reuse this logo?", answer: droitsReserves }
+        : { question: "Puis-je réutiliser ce logo ?", answer: droitsReserves },
+    ]);
+  }
 
   if (faqFiche && faqFiche.length > 0) {
     return sansDoublons([

@@ -265,20 +265,19 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   },
   logo: {
     h1: "Le logo Axion-IA, prêt à télécharger",
-    titre: "Télécharger le logo, licence CC BY",
-    meta: "Vous citez Axion-IA dans un article ou un programme ? Téléchargez ici le logo de l'entreprise, sous licence CC BY, avec le crédit à reprendre.",
+    titre: "Télécharger le logo Axion-IA, tous droits réservés",
+    meta: "Vous citez Axion-IA dans un article ou un programme ? Téléchargez ici le logo de l'entreprise, en plusieurs formats. Logo Axion IA : tous droits réservés.",
     intro:
-      "Vous préparez un article, une annonce ou un programme qui mentionne Axion-IA et il vous faut le bon logo ? Cette rubrique rassemble les logos de la marque. Axion IA SAS est une start-up française. Avec ses collaborateurs, elle aide les TPE et les PME à passer à l'IA. Prenez de préférence le fichier tel quel, sans l'étirer, pour que chacun le reconnaisse. Indiquez le crédit affiché sur la page du logo. Ajouter ce logo à votre support ne signifie pas qu'Axion-IA approuve son contenu. En cas de doute sur un usage, écrivez-nous avant de publier.",
+      "Vous préparez un article, une annonce ou un programme qui mentionne Axion-IA et il vous faut le bon logo ? Cette rubrique rassemble les logos de la marque. Axion IA SAS est une start-up française. Avec ses collaborateurs, elle aide les TPE et les PME à passer à l'IA. Prenez de préférence le fichier tel quel, sans l'étirer, pour que chacun le reconnaisse. Logo Axion IA : tous droits réservés. Ajouter ce logo à votre support ne signifie pas qu'Axion-IA approuve son contenu. En cas de doute sur un usage, écrivez-nous avant de publier.",
     faq: [
       {
-        question: "Quel crédit indiquer avec le logo ?",
-        answer:
-          "Celui affiché sur la page du logo, avec la mention Creative Commons CC BY et un lien vers cette page.",
+        question: "Puis-je réutiliser le logo ?",
+        answer: "Logo Axion IA : tous droits réservés.",
       },
       {
         question: "Afficher le logo vaut-il partenariat ?",
         answer:
-          "Non. Réutiliser le logo ne crée aucun partenariat et ne vaut pas approbation de votre contenu.",
+          "Non. Afficher le logo ne crée aucun partenariat et ne vaut pas approbation de votre contenu.",
       },
       {
         question: "Comment vous joindre pour un article ?",

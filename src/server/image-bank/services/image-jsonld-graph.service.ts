@@ -330,6 +330,8 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
               publishedAt: img.publishedAt ?? null,
               updatedAt: img.updatedAt ?? null,
               createdAt: img.createdAt ?? img.publishedAt ?? img.updatedAt ?? new Date(0),
+              slug: img.slug,
+              module: img.module ?? null,
             },
             locale: args.locale,
             pageUrl: url,
