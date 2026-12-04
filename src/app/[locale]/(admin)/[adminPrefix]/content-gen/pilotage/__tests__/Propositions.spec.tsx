@@ -6,6 +6,9 @@ vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   refuserPropositionSeo: async () => {},
   annulerEnMesureSeo: async () => {},
 }));
+vi.mock("@/server/actions/content-gen/pilotage-lecture-mensuelle", () => ({
+  deposerLectureMensuelleSeo: async () => {},
+}));
 
 import type { ModeleActif } from "@/server/seo-pilotage/ecran/modele";
 import { EnMesure } from "../_v2/EnMesure";
