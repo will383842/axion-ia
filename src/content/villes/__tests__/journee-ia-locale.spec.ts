@@ -33,6 +33,7 @@ import {
   enRegion,
   faqRegion,
   faqVille,
+  faitsRegion,
   h1Region,
   paragrapheHeroRegion,
   paragrapheHeroVille,
@@ -253,6 +254,9 @@ describe("V2b : gabarits ville et région (F-V2b §1)", () => {
       const premiere = d.split(/\.\s/)[0]!;
       if (t.length > TITRE_MAX || t.length < 50) fautes.push(`titre ${v.slug} ${t.length}`);
       if (d.length > DESCRIPTION_MAX) fautes.push(`description ${v.slug} ${d.length}`);
+      // Minimum mesuré par F-V2b : 142 pour le gabarit, 141 pour la surcharge d'Annecy.
+      const minimum = ["poitiers", "annecy", "besancon"].includes(v.slug) ? 141 : 142;
+      if (d.length < minimum) fautes.push(`description trop courte ${v.slug} ${d.length}`);
       if (premiere.length > 120) fautes.push(`1re phrase ${v.slug} ${premiere.length}`);
       if (mots(p) < 40 || mots(p) > 60) fautes.push(`1er § ${v.slug} ${mots(p)} mots`);
       if (!/formation IA/i.test(t)) fautes.push(`titre sans « formation IA » ${v.slug}`);
@@ -271,6 +275,10 @@ describe("V2b : gabarits ville et région (F-V2b §1)", () => {
       expect(descriptionRegion(r).length, r.slug).toBeLessThanOrEqual(DESCRIPTION_MAX);
       expect(mots(p), r.slug).toBeGreaterThanOrEqual(40);
       expect(mots(p), r.slug).toBeLessThanOrEqual(60);
+      if (faitsRegion(r).communes === 0) {
+        // Les 5 régions d'outre-mer portent le texte validé, avec « comment votre entreprise travaille vraiment ».
+        expect(p, r.slug).toContain("comment votre entreprise travaille vraiment et repérons");
+      }
       expect(`${titreRegion(r)} ${descriptionRegion(r)} ${h1Region(r)} ${p}`).not.toMatch(
         /audit et formation|outre-mer/i,
       );

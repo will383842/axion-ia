@@ -257,7 +257,8 @@ export function paragrapheHeroRegion(r: RegionLocale): string {
   const { communes, departements } = faitsRegion(r);
   const fin = `Le matin, nous repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
   if (communes === 0) {
-    return `La Journée IA se tient dans vos locaux ${enRegion(r)}, avec vos équipes, comme partout en France. ${fin}`;
+    // Texte validé (F-V2b §1.3 : E n° 1) : la même suite que le gabarit ville.
+    return `La Journée IA se tient dans vos locaux ${enRegion(r)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
   }
   const en = enRegion(r);
   const En = en.charAt(0).toUpperCase() + en.slice(1);
