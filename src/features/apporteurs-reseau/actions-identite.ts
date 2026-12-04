@@ -12,6 +12,7 @@ import * as Sentry from "@sentry/nextjs";
 import { auth } from "@/auth";
 import { peutEngager } from "@/server/auth/habilitations";
 
+import { corrigerCoordonnees } from "./correction-coordonnees";
 import { corrigerNomApporteur } from "./correction-nom";
 import { erreurNeutre } from "./nom-erreur-neutre";
 
@@ -43,6 +44,46 @@ export async function corrigerNomAction(input: {
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-corriger-nom" },
+    });
+    return { ok: false, message: "La correction n'a pas pu être enregistrée. Réessayez." };
+  }
+}
+
+/**
+ * « Corriger les coordonnées » (lot L8) : e-mail, téléphone, adresse. RÉSERVÉE au super_admin (droit
+ * « valider_changement_iban ») : la validation d'un IBAN s'appuie sur ces coordonnées. Refaite ICI côté serveur. Le détail des
+ * garde-fous (IBAN en cours fermé, double prévenance, trace) est dans `correction-coordonnees.ts`.
+ */
+export async function corrigerCoordonneesAction(input: {
+  apporteurId: string;
+  email?: string;
+  telephone?: string;
+  adresse?: string;
+}): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+  const session = await auth();
+  if (!session?.user?.id) return { ok: false, message: "Session expirée : reconnectez-vous." };
+  const role = (session.user as { role?: string }).role ?? "";
+  if (!peutEngager(role, "valider_changement_iban"))
+    return { ok: false, message: "Réservé au super administrateur." };
+  if (!UUID.test(String(input.apporteurId ?? "")))
+    return { ok: false, message: "Apporteur inconnu." };
+  const texte = (v: unknown) => (typeof v === "string" ? v : null);
+  try {
+    const r = await corrigerCoordonnees({
+      apporteurId: input.apporteurId,
+      email: texte(input.email),
+      telephone: texte(input.telephone),
+      adresse: texte(input.adresse),
+      acteurId: session.user.id,
+    });
+    if (r.ok) {
+      revalidatePath("/[locale]/[adminPrefix]/apporteurs", "page");
+      revalidatePath(`/[locale]/[adminPrefix]/apporteurs/${input.apporteurId}`, "page");
+    }
+    return r.ok ? { ok: true, message: r.message } : { ok: false, message: r.message };
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-corriger-coordonnees" },
     });
     return { ok: false, message: "La correction n'a pas pu être enregistrée. Réessayez." };
   }

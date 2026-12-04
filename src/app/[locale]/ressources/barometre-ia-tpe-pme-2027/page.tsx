@@ -20,7 +20,8 @@ import {
   AUTRES_ECARTS,
   BAROMETRE_DESCRIPTION,
   BAROMETRE_PATH,
-  BAROMETRE_TITRE,
+  BAROMETRE_TITRE_META,
+  BAROMETRE_REPONSE,
   BAROMETRE_DATE_CONSULTATION,
   CHIFFRES_CLES,
   ELEMENTS_FRANCAIS,
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: BAROMETRE_PATH,
-    title: `${BAROMETRE_TITRE} · Axion-IA`,
+    title: `${BAROMETRE_TITRE_META} · Axion-IA`,
     description: BAROMETRE_DESCRIPTION,
     ogType: "article",
   });
@@ -132,10 +133,10 @@ export default async function BarometrePage({ params }: Props) {
       <Section
         titleAs="h1"
         eyebrow="Baromètre 2027"
-        title="L'IA dans les"
+        title="Baromètre : l’IA dans les"
         titleEm="TPE et PME"
         titleTail="françaises"
-        description="Chiffres publics sourcés : adoption par taille et par secteur, usages, impact déclaré, comparaison avec l'Europe."
+        description={BAROMETRE_REPONSE}
       >
         <Container className="max-w-3xl">
           <article className="text-fg space-y-10 leading-relaxed">
