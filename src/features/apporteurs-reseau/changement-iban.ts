@@ -51,9 +51,10 @@ import {
 } from "./jeton-changement-iban";
 import { urlDossier } from "./jeton";
 import { chiffrerContenuPiece, lireContenuPiece } from "./pieces-chiffrement";
-import { masquerCoordonnees, retraitDe } from "./retrait";
+import { argentEnJeu, masquerCoordonnees, retraitDe } from "./retrait";
 import { envoyer } from "./envois";
 import { signalerErreurReseau } from "./signaler";
+import { lireIbanClair } from "./iban-purge";
 
 export type Refus = { readonly ok: false; readonly message: string };
 export type Succes<T = object> = { readonly ok: true } & T;
@@ -160,12 +161,38 @@ export interface EntreeDemande {
   readonly rib: { readonly nom: string; readonly octets: Uint8Array };
   readonly ip: string | null;
   readonly userAgent: string | null;
+  /**
+   * Lot 9 : `console` = la demande est ouverte par un administrateur au nom d'un apporteur retiré
+   * ou résilié avec de l'argent encore dû. Mêmes barrières ensuite (confirmation par e-mail à la fiche,
+   * 72 h, rappel, validation `super_admin`). Absent = `espace`.
+   */
+  readonly origine?: "espace" | "console";
+  readonly acteur?: ActeurConsole;
+}
+
+/** Une fiche retirée ou résiliée n'est ouverte à une demande que depuis la console, et seulement si de l'argent est dû. */
+async function ficheOuverteAuChangement(
+  fiche: { statut: string; resilieAt: Date | null; refuseAt: Date | null },
+  apporteurId: string,
+  origine: "espace" | "console",
+): Promise<boolean> {
+  if (fiche.refuseAt) return false;
+  if (origine === "console") {
+    if (fiche.statut !== "signe" && fiche.statut !== "resilie") return false;
+    return argentEnJeu(apporteurId);
+  }
+  if (fiche.statut !== "signe" || fiche.resilieAt) return false;
+  return !(await retraitDe(apporteurId));
 }
 
 export async function demanderChangementIban(
   e: EntreeDemande,
 ): Promise<Succes<{ demandeId: string; fin4: string }> | Refus> {
   if (!ouvert()) return FERME;
+  const origine = e.origine ?? "espace";
+  if (origine === "console" && !peutEngager(e.acteur?.role ?? null, "facturer")) {
+    return refus("Réservé aux administrateurs.");
+  }
   const maintenant = new Date();
   const ipH = empreinteIp(e.ip);
   if (
@@ -187,16 +214,13 @@ export async function demanderChangementIban(
       refuseAt: true,
     },
   });
-  if (!fiche || fiche.statut !== "signe" || fiche.resilieAt || fiche.refuseAt) {
-    return refus("Cette demande n'est pas possible pour ce dossier.");
-  }
-  if (await retraitDe(e.apporteurId)) {
+  if (!fiche || !(await ficheOuverteAuChangement(fiche, e.apporteurId, origine))) {
     return refus("Cette demande n'est pas possible pour ce dossier.");
   }
   if (!decryptPii(fiche.telephone)?.trim()) {
     return refus("Votre fiche n'a pas de numéro de téléphone. Écrivez-nous.");
   }
-  const ancien = decryptPii(fiche.iban);
+  const ancien = lireIbanClair(fiche.iban);
   const ancienEmpreinte = ancien ? empreinteIban(ancien) : null;
   if (!ancien || !ancienEmpreinte)
     return refus("Cette demande n'est pas possible pour ce dossier.");
@@ -232,7 +256,8 @@ export async function demanderChangementIban(
     return refus("Vous avez déjà fait trois demandes ce mois-ci. Écrivez-nous.");
   }
 
-  const controle = await controlerPiece(`rib.${extension(e.rib.nom)}`, e.rib.octets, {
+  const controle = await controlerPiece(extensionRib(e.rib.nom), e.rib.octets, {
+    photosMobile: true,
     alerterAntivirusIndisponible: () =>
       signalerErreurReseau(
         "antivirus muet (RIB d'un changement de compte)",
@@ -271,7 +296,7 @@ export async function demanderChangementIban(
           ibanFin4: fin4,
           ancienIbanEmpreinte: ancienEmpreinte,
           ancienIbanFin4: quatreDerniersCaracteres(ancien),
-          origine: "espace",
+          origine,
           demandeIpHash: hashIp(e.ip),
           demandeNavigateur: resumerNavigateur(e.userAgent),
         },
@@ -279,12 +304,12 @@ export async function demanderChangementIban(
       await tx.apporteurChangementIbanRib.create({
         data: {
           demandeId: id,
-          octets: chiffrerContenuPiece(e.rib.octets),
+          octets: chiffrerContenuPiece(controle.octets),
           sha256: controle.sha256,
           typeMime: controle.typeMime,
           taille: controle.taille,
           // Nom NEUTRE : celui d'origine peut contenir l'IBAN.
-          nomFichier: `rib.${extension(e.rib.nom)}`,
+          nomFichier: `rib.${controle.typeMime === "application/pdf" ? "pdf" : controle.typeMime === "image/png" ? "png" : "jpg"}`,
         },
       });
     });
@@ -318,9 +343,15 @@ export async function demanderChangementIban(
   return { ok: true, demandeId: id, fin4 };
 }
 
+/** « rib » sans extension si le nom n'en porte pas : le type vient des octets, pas du nom. */
+function extensionRib(nom: string): string {
+  const ext = extension(nom);
+  return ext ? `rib.${ext}` : "rib";
+}
+
 function extension(nom: string): string {
   const m = /\.([A-Za-z0-9]{2,5})$/.exec(nom);
-  return (m?.[1] ?? "pdf").toLowerCase();
+  return (m?.[1] ?? "").toLowerCase();
 }
 
 // ─────────────────────────────────────────────── confirmation
@@ -492,10 +523,14 @@ export async function validerDemande(e: {
     where: { id: d.apporteurId },
     select: { statut: true, iban: true, telephone: true, resilieAt: true, refuseAt: true },
   });
-  if (!fiche || fiche.statut !== "signe" || fiche.resilieAt || fiche.refuseAt) {
-    return refus("Le dossier n'est plus dans un état qui permet ce changement.");
-  }
-  if (await retraitDe(d.apporteurId)) {
+  if (
+    !fiche ||
+    !(await ficheOuverteAuChangement(
+      fiche,
+      d.apporteurId,
+      d.origine === "console" ? "console" : "espace",
+    ))
+  ) {
     return refus("Le dossier n'est plus dans un état qui permet ce changement.");
   }
   // Contrôle par saisie : l'empreinte seule parle.
@@ -507,7 +542,7 @@ export async function validerDemande(e: {
   if (!decryptPii(fiche.telephone)?.trim()) {
     return refus("La fiche n'a plus de numéro de téléphone : le compléter avant de valider.");
   }
-  const ancien = decryptPii(fiche.iban);
+  const ancien = lireIbanClair(fiche.iban);
   if (!ancien || !memeEmpreinte(empreinteIban(ancien), d.ancienIbanEmpreinte)) {
     return refus(
       "Le compte de la fiche a changé depuis la demande. Refusez-la et refaites-en une.",
@@ -515,7 +550,7 @@ export async function validerDemande(e: {
   }
 
   try {
-    const nouveau = decryptPii(d.iban, { aad: `changement-iban:${d.id}`, cleExigee: true });
+    const nouveau = lireIbanClair(d.iban, { aad: `changement-iban:${d.id}`, cleExigee: true });
     if (!nouveau) throw new RefusValidation("Le nouvel IBAN de la demande est illisible.");
     await prisma.$transaction(async (tx) => {
       const rib = await tx.apporteurChangementIbanRib.findUnique({ where: { demandeId: d.id } });
@@ -604,8 +639,10 @@ export async function validerDemande(e: {
       const maj = await tx.apporteurReseau.updateMany({
         where: {
           id: d.apporteurId,
-          statut: "signe",
-          resilieAt: null,
+          // Origine « console » (lot 9) : la fiche peut être retirée ou résiliée, jamais refusée.
+          ...(d.origine === "console"
+            ? { statut: { in: ["signe", "resilie"] } }
+            : { statut: "signe", resilieAt: null }),
           refuseAt: null,
           iban: fiche.iban,
         },

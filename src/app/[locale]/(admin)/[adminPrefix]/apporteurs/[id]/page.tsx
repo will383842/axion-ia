@@ -10,6 +10,12 @@ import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { EnvoiLienDossier, ParrainEtNote } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ChangerRegimeTva } from "@/components/admin/apporteurs/fiche/ChangerRegimeTva";
+import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
+import { BlocPageEquipe } from "@/components/admin/apporteurs/fiche/BlocPageEquipe";
+import { PhotoApporteur } from "@/components/admin/apporteurs/fiche/PhotoApporteur";
+import { lirePageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-console";
+import { BlocRendezVousCalendly } from "@/components/admin/apporteurs/fiche/BlocRendezVousCalendly";
+import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche";
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
@@ -20,9 +26,17 @@ import {
   NomEtEntreprise,
   NomEtEntrepriseEnCours,
 } from "@/components/admin/apporteurs/fiche/NomEtEntreprise";
+import { NomRegistre, NomRegistreEnCours } from "@/components/admin/apporteurs/fiche/NomRegistre";
 import { MessagesRecus } from "@/components/admin/apporteurs/fiche/MessagesRecus";
+import { LienArchive } from "@/components/admin/apporteurs/fiche/LienArchive";
+import { BlocAvenant } from "@/components/admin/apporteurs/fiche/BlocAvenant";
 import { RetraitDuReseau } from "@/components/admin/apporteurs/fiche/RetraitDuReseau";
-import { etatSuppression, refusSuppression, retraitDe } from "@/features/apporteurs-reseau/retrait";
+import {
+  argentEnJeu,
+  etatSuppression,
+  refusSuppression,
+  retraitDe,
+} from "@/features/apporteurs-reseau/retrait";
 import {
   CumulVigilance,
   FinDeVie,
@@ -31,22 +45,47 @@ import {
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { lireSoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
+import { preparerDemandePieces } from "@/features/apporteurs-reseau/verification";
+import {
+  lireSuiviDemandePieces,
+  lireSuiviEnvoiContrat,
+} from "@/features/apporteurs-reseau/suivi-envoi-contrat";
 import { siretDe } from "@/features/apporteurs-reseau/siret-apporteur";
 import {
   PiecesVerification,
+  type DemandePiecesAffichee,
   type PieceAffichee,
 } from "@/components/admin/apporteurs/fiche/PiecesVerification";
+import { HistoriquePieces } from "@/components/admin/apporteurs/fiche/HistoriquePieces";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
   LIBELLE_STATUT_APPORTEUR,
   lireChangementsRegimeTva,
   lireFicheApporteur,
-  lireHistoriqueEmailsApporteur,
+  lirePiecesHistorique,
+  lirePhotoCourante,
+  lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
-import { CLE_REGISTRE_INDISPONIBLE } from "@/features/apporteurs-reseau/signature-regles";
+import {
+  CLE_REGISTRE_INDISPONIBLE,
+  CLE_REGISTRE_RAISON,
+} from "@/features/apporteurs-reseau/signature-regles";
+import { etatPieceKbis } from "@/features/apporteurs-reseau/regles-kbis";
+import { EtatKbis } from "@/components/admin/apporteurs/fiche/EtatKbis";
+import { lireAvenantPourLaConsole } from "@/features/apporteurs-reseau/avenant/console";
+import { VERSION_AVENANT_CIBLE } from "@/features/apporteurs-reseau/avenant/console-texte";
+import { dateEffetAvenant } from "@/features/apporteurs-reseau/regle-attribution";
+import {
+  lireReservations,
+  suitLaRegleRendezVous,
+} from "@/features/apporteurs-reseau/reservation-presentation";
 import { gardePage } from "@/server/auth/garde-page";
-import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
+import {
+  peutEngager,
+  peutOuvrirDossierApporteur,
+  peutVoirPhotoApporteur,
+} from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 
@@ -109,16 +148,38 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   if (!fiche) notFound();
   const { dossier: d } = fiche;
   const base = `/fr/${adminPrefix}/apporteurs`;
+  const baseEmails = `/fr/${adminPrefix}/emails-envoyes`;
   const jourParisAujourdhui = jourParis(new Date());
   const aVerifier = d.statut === "a_verifier";
   // Retirer / supprimer (2026-10-07) : l'état se relit ici, les contrôles se refont au serveur.
-  const [retireAt, etatSuppr, solde, siret, changementsTva] = await Promise.all([
+  const [retireAt, etatSuppr, solde, siret, changementsTva, avenant] = await Promise.all([
     retraitDe(d.id),
     etatSuppression(d.id),
     lireSoldeNegatif(d.id),
     siretDe(d.id),
     lireChangementsRegimeTva(d.id),
+    lireAvenantPourLaConsole(d.id),
   ]);
+  // Version réellement signée, complétée par l'avenant 2.8 quand il est accepté ou enregistré.
+  // La date d'effet est lue comme partout ailleurs (`dateEffetAvenant`), en jour de Paris.
+  const versionSignee =
+    typeof fiche.signature?.["version"] === "string" ? fiche.signature["version"] : null;
+  const statutAvenant = avenant?.ligne?.statut ?? null;
+  const effetAvenant = dateEffetAvenant(avenant?.ligne ?? null);
+  const libelleVersionSignee =
+    versionSignee === null
+      ? null
+      : statutAvenant === "enregistre" && effetAvenant
+        ? `Contrat ${versionSignee} → ${VERSION_AVENANT_CIBLE} (avenant du ${jour(effetAvenant)})`
+        : statutAvenant === "accepte"
+          ? `Contrat ${versionSignee} (avenant ${VERSION_AVENANT_CIBLE} accepté, à enregistrer)`
+          : `Contrat ${versionSignee}`;
+  // Règle de chaque présentation : la ligne de réservation fait foi (règle calculée à la
+  // déclaration) ; sans ligne, la présentation est d'avant la règle du rendez-vous.
+  const reservations = await lireReservations(fiche.entreprises.map((e) => e.id));
+  // À la fin du contrat, le lien de l'espace est coupé : plus de bouton pour le copier.
+  // Seule exception, le mode restreint quand de l'argent est encore dû (attestations).
+  const lienPiecesOuvert = d.statut === "resilie" ? await argentEnJeu(d.id) : false;
   // Messages reçus (e-mails + demandes d'aide) : contenu personnel, réservé aux rôles autorisés.
   const messagesRecus = peutOuvrirDossierApporteur(acces.role)
     ? await lireMessagesRecus(d.id).catch(() => [])
@@ -127,21 +188,93 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // Un compte de consultation (`reader`) ne lit pas les données personnelles de l'apporteur.
   const voitPii = peutOuvrirDossierApporteur(acces.role);
   // Historique des e-mails : administrateurs seulement (les objets citent des montants, des noms).
-  const voitEmails = acces.role === "admin" || acces.role === "super_admin";
-  const emails = voitEmails ? await lireHistoriqueEmailsApporteur(d.id, d.email) : [];
+  const voitEmails = peutVoirEmailsDesFiches(acces.role);
+  // « Rendez-vous Calendly » : administrateurs seulement ; une panne de lecture est affichée.
+  const rendezVousCalendly = voitEmails
+    ? await lireRendezVousCalendlyDeLaFiche(fiche.submissionId)
+    : null;
+  const historiqueVide = { emails: [], tronque: false, adresses: [] as string[] };
+  // Une panne de lecture du journal ne doit pas casser la fiche : on l'affiche (« panne »).
+  let panneEmails = false;
+  const historique = voitEmails
+    ? await lireHistoriqueEmailsApporteurDetail(d.id, d.email).catch(() => {
+        panneEmails = true;
+        return historiqueVide;
+      })
+    : historiqueVide;
+  // « Contrat et documents » : le suivi d'envoi est lu dans le journal des e-mails — la MÊME
+  // source que « déjà envoyé le … » — et affiché en permanence dans le bloc, sans cliquer.
+  const lienEspace = d.statut === "a_verifier" || d.statut === "signe";
+  // Un dossier fermé (refusé, terminé) ou une fiche retirée du réseau n'envoie plus rien :
+  // `preparerLien` le refuse côté serveur, et le bloc le DIT au lieu de montrer un bouton
+  // qui échouerait. Les autres statuts envoient, toujours après aperçu et confirmation.
+  const raisonSansEnvoi = retireAt
+    ? "Cette fiche est retirée du réseau : remettez-la dans le réseau pour envoyer."
+    : d.statut === "refuse"
+      ? "Dossier refusé : plus rien ne peut être envoyé depuis cette fiche."
+      : d.statut === "resilie"
+        ? "Contrat terminé : plus rien ne peut être envoyé depuis cette fiche."
+        : null;
+  const suivi = await lireSuiviEnvoiContrat(d.id);
+  // « Demander les pièces » : dossier signé à vérifier seulement (liste lue côté serveur).
+  const demandePieces: DemandePiecesAffichee | undefined =
+    aVerifier && peutEngager(acces.role, "contresigner")
+      ? await (async () => {
+          const prep = await preparerDemandePieces(d.id).catch(() => null);
+          const dernier = await lireSuiviDemandePieces(d.id).catch(() => null);
+          return {
+            lignes: prep?.ok ? ((prep.envoi.payload.piecesARenvoyer as string[]) ?? []) : [],
+            suivi: dernier ? { etat: dernier.etat, le: jour(dernier.le) } : null,
+            dejaEnvoyee: prep?.ok ? prep.dejaEnvoyeLe !== null : false,
+          };
+        })()
+      : undefined;
+  // Page « Équipe » (lot 39) : une panne de lecture ne casse pas la fiche (le bloc dit « aucune page »).
+  const pageEquipe = await lirePageEquipeDeLApporteur(d.id).catch(() => null);
   // Relevés mensuels (lot 4b', lecture seule) : mêmes rôles que le dossier (montants par apporteur).
   const releves = voitPii ? await lireRelevesDeLApporteur(d.id) : [];
   const MASQUE = "Réservé aux rôles autorisés";
+  // Photo (console seulement) : lue et affichée pour qui voit les données personnelles, sinon rien.
+  const peutPhoto = peutVoirPhotoApporteur(acces.role);
+  // Règle : une photo que cet écran ne peut pas afficher n'a aucun lien (null), jamais un lien qui
+  // mène à un refus. Les autres pièces gardent leur lien.
+  const lienDe = (type: string, id: string): string | null =>
+    type === "photo" && !peutPhoto ? null : `${base}/${d.id}/pieces/${id}`;
   const purgees = new Set(fiche.piecesPurgeesIds);
+  const historiquePieces = voitPii
+    ? (
+        await lirePiecesHistorique(d.id).catch((err: unknown) => {
+          // Aucune donnée personnelle au journal : le nom de l'erreur seulement.
+          console.error(
+            "[apporteur-fiche] lecture de l'historique des pièces en échec :",
+            err instanceof Error ? err.name : "erreur inconnue",
+          );
+          return [];
+        })
+      ).map((h) => ({
+        id: h.id,
+        type: h.type,
+        libelle: h.libelle,
+        statut: h.statut,
+        nomFichier: h.nomFichier,
+        deposeeLe: jour(h.deposeeAt),
+        remplaceeLe: h.remplaceeAt ? jour(h.remplaceeAt) : null,
+        purgee: h.purgee,
+        deposeePar: h.deposeePar,
+        lienOuvrir: lienDe(h.type, h.id),
+      }))
+    : [];
+  const photo = peutPhoto ? await lirePhotoCourante(d.id).catch(() => null) : null;
   const pieces: PieceAffichee[] = d.pieces.map((p) => ({
     id: p.id,
     type: p.type,
+    libelle: p.libelle ?? null,
     statut: p.statut,
     motif: p.motif,
     nomFichier: p.nomFichier,
     deposeeLe: jour(p.deposeeAt),
     purgee: purgees.has(p.id),
-    lienOuvrir: `${base}/${d.id}/pieces/${p.id}`,
+    lienOuvrir: lienDe(p.type, p.id),
   }));
   const statut =
     STATUTS_JURIDIQUES.find((s) => s.valeur === d.statutJuridique)?.libelle ?? d.statutJuridique;
@@ -154,16 +287,29 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
-      <AdminPageHeader
-        title={`${d.prenom} ${d.nom}`.trim() || "Apporteur"}
-        {...(d.denomination ? { description: d.denomination } : {})}
-        meta={<span className="font-semibold">{LIBELLE_STATUT_APPORTEUR[d.statut]}</span>}
-        actions={
-          <Link href={base} className="admin-button-secondary">
-            Tous les apporteurs
-          </Link>
-        }
-      />
+      <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
+        {voitPii ? (
+          <PhotoApporteur
+            apporteurId={d.id}
+            prenom={d.prenom}
+            nom={d.nom}
+            lienPhoto={photo ? `${base}/${d.id}/pieces/${photo.id}` : null}
+            peutDeposer={peutPhoto}
+          />
+        ) : null}
+        <div className="min-w-0 flex-1">
+          <AdminPageHeader
+            title={`${d.prenom} ${d.nom}`.trim() || "Apporteur"}
+            {...(d.denomination ? { description: d.denomination } : {})}
+            meta={<span className="font-semibold">{LIBELLE_STATUT_APPORTEUR[d.statut]}</span>}
+            actions={
+              <Link href={base} className="admin-button-secondary">
+                Tous les apporteurs
+              </Link>
+            }
+          />
+        </div>
+      </div>
 
       <BlocDecision>
         {aVerifier ? (
@@ -199,7 +345,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           <Ligne libelle="Téléphone" valeur={voitPii ? d.telephone : MASQUE} />
           <Ligne libelle="SIREN" valeur={d.siren} />
           {siret ? <Ligne libelle="SIRET de l'établissement" valeur={siret} /> : null}
-          <Ligne libelle="Entreprise" valeur={d.denomination} />
+          <Ligne libelle="Entreprise" valeur={d.denomination ?? "— (non déclarée)"} />
+          {voitPii && (d.siren || siret) ? (
+            <Suspense fallback={<NomRegistreEnCours />}>
+              <NomRegistre siren={d.siren} siret={siret} />
+            </Suspense>
+          ) : null}
           <Ligne libelle="Adresse" valeur={voitPii ? d.adresse : MASQUE} />
           <Ligne libelle="Statut" valeur={statut} />
           <Ligne libelle="Code NAF" valeur={d.codeNaf} />
@@ -210,11 +361,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           ) : null}
           {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
             <Ligne
-              libelle="À contrôler"
+              libelle="Justificatif d'immatriculation"
               valeur={
-                <span className="rounded-[var(--radius-admin-md)] bg-[color:var(--color-admin-warning-soft)] px-[var(--space-admin-2)] font-semibold text-[color:var(--color-admin-warning-fg)]">
-                  Registre indisponible : vérifier le SIREN, l&apos;activité et le NAF à la main
-                </span>
+                <EtatKbis
+                  raison={d.declarations[CLE_REGISTRE_RAISON]}
+                  piece={etatPieceKbis(d.pieces)}
+                />
               }
             />
           ) : null}
@@ -273,6 +425,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               apporteurId={d.id}
               pieces={pieces}
               modifiable={aVerifier || d.statut === "signe"}
+              demande={demandePieces}
             />
           ) : (
             <p className="text-[color:var(--color-admin-fg-muted)]">
@@ -280,6 +433,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               autorisés.
             </p>
           )}
+          {voitPii ? <HistoriquePieces pieces={historiquePieces} /> : null}
         </AdminCard>
 
         <AdminCard as="section">
@@ -295,14 +449,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           />
           {/* Relecture de a1 (08/10) : la version du texte RÉELLEMENT signé par cet apporteur,
               lue dans sa signature archivée — pas la dernière version publiée. */}
-          <Ligne
-            libelle="Version signée"
-            valeur={
-              typeof fiche.signature?.["version"] === "string"
-                ? `Contrat ${fiche.signature["version"]}`
-                : null
-            }
-          />
+          <Ligne libelle="Version signée" valeur={libelleVersionSignee} />
           <div className="mt-[var(--space-admin-3)] flex flex-wrap gap-[var(--space-admin-2)]">
             {voitPii && fiche.aContratApporteur ? (
               <a
@@ -325,18 +472,49 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               </a>
             ) : null}
           </div>
-          {d.statut === "dossier_en_cours" ||
-          d.statut === "a_completer" ||
-          d.statut === "a_verifier" ||
-          d.statut === "signe" ? (
+          {/* Contrat et documents : le SUIVI est visible sur la fiche de tout apporteur — même
+              fermée, où il ne reste que la trace de ce qui est parti. Les boutons, eux, ne
+              s'affichent que si un envoi a un sens, et jamais sans aperçu ni confirmation. */}
+          <div className="mt-[var(--space-admin-4)]">
+            <EnvoiLienDossier
+              apporteurId={d.id}
+              contratSigne={d.statut === "signe" && fiche.aContratSigne}
+              lienEspace={lienEspace}
+              suivi={suivi}
+              raisonSansEnvoi={raisonSansEnvoi}
+              baseEmailsEnvoyes={voitEmails ? baseEmails : null}
+            />
+          </div>
+          {d.statut === "resilie" && lienPiecesOuvert ? (
             <div className="mt-[var(--space-admin-4)]">
-              <EnvoiLienDossier
-                apporteurId={d.id}
-                contratSigne={d.statut === "signe" && fiche.aContratSigne}
-                lienEspace={d.statut === "a_verifier" || d.statut === "signe"}
-              />
+              <LienArchive apporteurId={d.id} />
             </div>
           ) : null}
+          <div className="mt-[var(--space-admin-4)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)]">
+            <h3 className="mb-[var(--space-admin-2)] font-semibold">Avenant 2.8</h3>
+            <BlocAvenant
+              apporteurId={d.id}
+              eligibilite={avenant?.eligibilite ?? false}
+              versionSignee={avenant?.versionSignee ?? null}
+              ligne={
+                avenant?.ligne
+                  ? {
+                      statut: avenant.ligne.statut,
+                      proposeLe: jour(avenant.ligne.proposeAt),
+                      relanceLe: avenant.ligne.relanceAt ? jour(avenant.ligne.relanceAt) : null,
+                      accepteLe: avenant.ligne.accepteAt ? jour(avenant.ligne.accepteAt) : null,
+                      enregistreLe: avenant.ligne.enregistreAt
+                        ? jour(avenant.ligne.enregistreAt)
+                        : null,
+                      aPreuve: avenant.ligne.aPreuve,
+                      pdfHref: avenant.ligne.pdfCle ? `${base}/${d.id}/avenant/pdf` : null,
+                    }
+                  : null
+              }
+              relancePossible={avenant?.relancePossible ?? false}
+              enregistrable={avenant?.enregistrable ?? false}
+            />
+          </div>
         </AdminCard>
 
         <AdminCard as="section">
@@ -373,6 +551,13 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         </AdminCard>
       </div>
 
+      {rendezVousCalendly ? (
+        <BlocRendezVousCalendly
+          lecture={rendezVousCalendly}
+          hrefBase={`/fr/${adminPrefix}/contacts/appels`}
+        />
+      ) : null}
+
       {messagesRecus ? <MessagesRecus messages={messagesRecus} /> : null}
 
       <AdminCard as="section">
@@ -398,6 +583,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
                     Entreprise
                   </th>
                   <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">État</th>
+                  <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">Règle</th>
                   <th className="py-[var(--space-admin-2)]">Protégée jusqu&apos;au</th>
                 </tr>
               </thead>
@@ -415,6 +601,11 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
                       {LIBELLE_PRESENTATION[e.statut] ?? e.statut}
                       {e.prolongeeAt ? " (prolongée)" : ""}
                     </td>
+                    <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
+                      {suitLaRegleRendezVous(reservations.get(e.id))
+                        ? "règle du rendez-vous"
+                        : "règle 2.6 (silence)"}
+                    </td>
                     <td className="py-[var(--space-admin-2)]">
                       {e.protegeeJusquAt ? jour(e.protegeeJusquAt) : "—"}
                     </td>
@@ -431,9 +622,21 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           base={`/fr/${adminPrefix}`}
           releves={releves}
           peutVoirPdf={peutEngager(acces.role, "facturer")}
+          peutRectifier={peutEngager(acces.role, "facturer")}
         />
       ) : null}
-      {voitEmails ? <HistoriqueEmails emails={emails} base={`/fr/${adminPrefix}`} /> : null}
+      {pageEquipe ? (
+        <BlocPageEquipe page={pageEquipe} base={`/fr/${adminPrefix}`} peutOuvrir={voitEmails} />
+      ) : null}
+      {voitEmails ? (
+        <HistoriqueEmails
+          emails={historique.emails}
+          tronque={historique.tronque}
+          adresses={historique.adresses}
+          panne={panneEmails}
+          base={`/fr/${adminPrefix}`}
+        />
+      ) : null}
 
       <div className="grid gap-[var(--space-admin-4)] lg:grid-cols-2">
         <CumulVigilance v={fiche.vigilance} />
@@ -459,6 +662,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         nomComplet={`${d.prenom} ${d.nom}`.trim()}
         sousContrat={d.statut === "signe" || d.statut === "a_verifier"}
         retireLe={retireAt ? jour(retireAt) : null}
+        effaceLe={etatSuppr?.effaceLe ? jour(etatSuppr.effaceLe) : null}
         refusSuppression={refusSuppr}
         retour={
           retrait

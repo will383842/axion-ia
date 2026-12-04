@@ -121,6 +121,7 @@ const ficheDe = (id: string) => ({
   adresse: "1 rue des Lilas, 69000 Lyon",
   regimeTva: "assujetti",
   numeroTva: "FR00123456782",
+  signeParApporteurAt: new Date("2026-06-01T08:00:00Z"),
   signeParSocieteAt: new Date("2026-06-01T09:00:00Z"),
   versionLien: 1,
   ...etat.apporteurs[id],
@@ -132,6 +133,10 @@ const tableAbsente = () => {
 };
 
 export const prisma = {
+  // Lot 7 : tables du changement de compte, vides dans ces scénarios (aucune demande, aucun historique).
+  apporteurChangementIban: { findMany: async () => [] },
+  apporteurIbanHistorique: { findMany: async () => [] },
+  apporteurVirementCompte: { count: async () => 0, create: async () => ({}) },
   apporteurReseauSiret: { findUnique: async () => null },
   apporteurReseau: {
     findUnique: async (a: { where: { id: string } }) => ficheDe(a.where.id),

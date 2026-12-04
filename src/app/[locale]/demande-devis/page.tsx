@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? "Demande de devis · projets IA sur-mesure · Axion-IA"
       : "AI project quote request · Axion-IA",
     description: isFr
-      ? "Formulaire pour l'IA Custom, les packs annuels et les transformations multi-services."
+      ? "Formulaire de demande de devis pour l'IA Custom, les packs annuels et les transformations multi-services. Décrivez votre projet, Axion-IA vous répond."
       : "Form for custom AI, annual packs and multi-department transformations.",
     alternates: { fr: "/demande-devis", en: "/request-quote" },
   });

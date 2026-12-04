@@ -189,7 +189,14 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // fichier, cinq gabarits). Champs tous facultatifs.
     // RELEVÉ À 95 : `apporteur-releve-mensuel` (relevé mensuel, lot 2, gabarit dormant sans
     // émetteur). Champs tous facultatifs.
-    expect(tous.length).toBe(95);
+    // RELEVÉ À 96 : `apporteur-file-attente` (PR E #2464, sans émetteur avant la PR F). Ses trois
+    // champs sont déclarés dans `payloads-exemple.ts`.
+    // RELEVÉ À 97 : `apporteur-avenant` (lot S4 #2512, un fichier, trois gabarits, sans émetteur
+    // avant le lot S3). Champs déclarés dans `payloads-exemple.ts`.
+    // RELEVÉ À 98 : `apporteur-proposition-ecartee` (apporteurs, lot L4a) : un rendez-vous proposé
+    // a été écarté, le motif est transmis à l'apporteur. Champs tous facultatifs.
+    // RELEVÉ À 99 : `apporteur-photo` (lot 39, PR 6), « photo à refaire » ; champs `prenom` et `motif` facultatifs.
+    expect(tous.length).toBe(99);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

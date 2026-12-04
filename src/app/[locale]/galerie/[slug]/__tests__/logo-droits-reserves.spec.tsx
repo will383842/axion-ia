@@ -1,0 +1,156 @@
+// @vitest-environment node
+/**
+ * Logos d'Axion IA : tous droits réservés. Sur la fiche d'un logo, ni CC BY, ni « réutilisez
+ * librement », ni crédit, ni licence dans le JSON-LD ; les autres images gardent leur licence.
+ */
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const bd = vi.hoisted(() => ({ findFirst: vi.fn(), findMany: vi.fn() }));
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    imageAssetTranslation: { findFirst: bd.findFirst },
+    imageAsset: { findMany: bd.findMany },
+  },
+}));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("NEXT_HTTP_ERROR_FALLBACK;404");
+  },
+}));
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...reste }: { href: string; children?: ReactNode }) => (
+    <a href={href} {...reste}>
+      {children}
+    </a>
+  ),
+}));
+vi.mock("next/image", () => ({
+  getImageProps: () => ({ props: { srcSet: "/_next/image?url=x&w=640 640w", sizes: "100vw" } }),
+}));
+vi.mock("react-dom", () => ({ default: { preload: vi.fn() }, preload: vi.fn() }));
+vi.mock("@/components/galerie/GalleryGrid", () => ({ GalleryGrid: () => null }));
+vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({ isEnLocaleDisabled: () => true }));
+
+import ImageDetailPublicPage from "../page";
+import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+
+let SLUG = "axion-ia-logo-horizontal-fond-blanc";
+let PARAMS = Promise.resolve({ locale: "fr" as const, slug: SLUG });
+
+function traduction() {
+  return {
+    slug: SLUG,
+    languageCode: "fr",
+    isPublished: true,
+    title: "Audit IA pour PME | Axion-IA",
+    alt: "Audit IA pour une PME",
+    caption: null,
+    description: "x".repeat(120),
+    aiSummary: null,
+    embeddedText: null,
+    metaTitle: null,
+    metaDescription: null,
+    ogTitle: null,
+    ogDescription: null,
+    image: {
+      id: "img-g96",
+      filePath: "/images/audit-ia-pme.webp",
+      avifPath: null,
+      thumbnailPath: null,
+      fileHash: "abcdef1234567890",
+      width: 1280,
+      height: 720,
+      fileFormat: "webp",
+      fileSize: 123456,
+      module: "audits",
+      subModule: null,
+      copyrightHolder: "Axion-IA",
+      licenseType: "CC BY 4.0",
+      licenseUrl: null,
+      sourceType: "ai_generated",
+      aiModel: "Claude",
+      photographerName: null,
+      photographerUrl: null,
+      geoPlacename: null,
+      geoPosition: null,
+      geoRegion: null,
+      targetCountries: null,
+      targetCity: null,
+      keywordsPrimary: null,
+      keywordsSecondary: null,
+      subjectOfType: "Course",
+      subjectOfUrl: "https://axion-ia.com/fr/audit",
+      category: null,
+      tags: [],
+      publishedAt: new Date("2026-01-02T10:00:00Z"),
+      updatedAt: new Date("2026-01-03T10:00:00Z"),
+      createdAt: new Date("2026-01-01T10:00:00Z"),
+    },
+  };
+}
+
+async function rendre(slug: string, module: string): Promise<string> {
+  SLUG = slug;
+  PARAMS = Promise.resolve({ locale: "fr" as const, slug });
+  const base = traduction();
+  bd.findFirst.mockResolvedValue({ ...base, image: { ...base.image, module } });
+  return renderToStaticMarkup((await ImageDetailPublicPage({ params: PARAMS })) as ReactNode);
+}
+
+function noeudImage(html: string): Record<string, unknown> | undefined {
+  const m = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  const g = (JSON.parse(m?.[1] ?? "{}") as { "@graph": Array<Record<string, unknown>> })["@graph"];
+  return g.find((n) => n["@type"] === "ImageObject");
+}
+
+beforeEach(() => {
+  bd.findFirst.mockReset();
+  bd.findMany.mockReset().mockResolvedValue([]);
+});
+
+describe("fiche d'un logo : tous droits réservés", () => {
+  it("affiche la phrase et aucune mention de licence libre", async () => {
+    const html = await rendre("axion-ia-logo-horizontal-fond-blanc", "logo");
+    const visible = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+    expect(visible).toContain(MENTION_LOGO_DROITS_RESERVES);
+    expect(visible).not.toMatch(/CC BY/i);
+    expect(visible).not.toMatch(/librement/i);
+    expect(visible).not.toMatch(/creativecommons/i);
+    expect(visible).not.toContain("Licence et citation");
+    expect(visible).not.toContain("Source : ");
+  });
+
+  it("le JSON-LD ImageObject ne porte ni licence, ni page d'acquisition, ni crédit", async () => {
+    const html = await rendre("axion-ia-logo-horizontal-fond-blanc", "logo");
+    const image = noeudImage(html);
+    expect(image).toBeDefined();
+    expect(image).not.toHaveProperty("license");
+    expect(image).not.toHaveProperty("acquireLicensePage");
+    expect(image).not.toHaveProperty("creditText");
+    expect(String(image?.copyrightNotice)).toContain("tous droits réservés");
+    expect(JSON.stringify(image)).not.toMatch(/CC BY|creativecommons/i);
+  });
+
+  it("un slug du classement est reconnu même si le module en base n'est pas « logo »", async () => {
+    const html = await rendre("axion-ia-icone-app-transparent", "autre");
+    expect(noeudImage(html)).not.toHaveProperty("license");
+  });
+});
+
+describe("fiche d'une image qui n'est pas un logo : licence inchangée", () => {
+  it("garde CC BY 4.0, le crédit, la licence et acquireLicensePage", async () => {
+    const html = await rendre("audit-ia-pme", "audits");
+    const visible = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+    expect(visible).toContain("CC BY 4.0");
+    expect(visible).toContain("Réutilisez cette image librement");
+    expect(visible).not.toContain(MENTION_LOGO_DROITS_RESERVES);
+    const image = noeudImage(html);
+    expect(image?.license).toBeTruthy();
+    expect(image?.acquireLicensePage).toBe("https://axion-ia.com/fr/galerie/audit-ia-pme");
+    expect(image?.creditText).toBe("Axion IA SAS");
+    expect(image?.copyrightNotice).toBe("© 2026 Axion IA SAS — Licence CC BY 4.0");
+  });
+});

@@ -4,7 +4,8 @@
  * Trois envois portent une pièce :
  *   · l'accusé de signature (« dossier bien reçu ») : le contrat que l'apporteur vient de signer ;
  *   · l'e-mail « contrat signé » (contresignature) et son renvoi : le contrat des deux parties,
- *     plus les documents ANNEXES déclarés ici (fiche des commissions, livret).
+ *     plus les documents ANNEXES déclarés ici (quatre aujourd'hui : fiche des commissions, livret,
+ *     guide de démarrage, fiche Loi IA).
  *
  * 🔑 Le worker d'e-mails REFUSE d'envoyer quand une pièce EXIGÉE est introuvable sur R2
  * (`resoudrePiecesJointes`, fail-hard, puis nouvelles tentatives). On ne lui demande donc QUE ce
@@ -19,10 +20,11 @@
  * le journalise et le signale. Un worker plus ancien ignore ce champ et garde son comportement
  * d'avant (il exige toutes les pièces) : rien ne casse dans la fenêtre app/worker.
  *
- * 🔒 La fiche, le livret et le GUIDE DE DÉMARRAGE ne sont PAS dans le dépôt (public, ils portent
- * des montants) : ils sont déposés UNE fois sur R2 à la main (`deposer-document-joint.ts`), à
- * la clé déclarée ci-dessous. Absent de R2 : la pièce n'est pas jointe, l'e-mail part sans elle,
- * une alerte est journalisée (console + Sentry). Jamais de dépôt automatique.
+ * 🔒 La fiche, le livret, le GUIDE DE DÉMARRAGE et la FICHE LOI IA ne sont PAS dans le dépôt
+ * (public, ils portent des montants) : ils sont déposés UNE fois sur R2 à la main
+ * (`deposer-document-joint.ts`), à la clé déclarée ci-dessous. Absent de R2 : la pièce n'est pas
+ * jointe, l'e-mail part sans elle, une alerte est journalisée (console + Sentry). Jamais de dépôt
+ * automatique.
  *
  * ⚠️ Aucun `server-only` ici : le script de dépôt (tsx, hors Next) lit ces déclarations.
  * ⚠️ Journaux sans donnée personnelle : jamais la clé d'un contrat (elle porte l'identifiant du
@@ -31,12 +33,15 @@
 
 import { enteteObjetR2, isR2Configured } from "@/lib/r2-storage";
 
+import { lireCleVersionnee, versionCourante } from "./annexes-versions";
 import {
   CLE_R2_FICHE_COMMISSIONS,
+  CLE_R2_FICHE_LOI_IA,
   CLE_R2_GUIDE,
   CLE_R2_LIVRET,
   PREFIXE_DOCUMENTS_APPORTEURS,
 } from "./documents-prives";
+import { LIBELLES_ANNEXES } from "./documents-annexes-libelles";
 import { NOM_FICHIER_GUIDE } from "./guide-demarrage";
 import { signalerErreurReseau } from "./signaler";
 
@@ -59,6 +64,12 @@ export interface DocumentAnnexe {
   cleR2: string;
   /** Nom du document dans les messages de la CONSOLE (jamais montré à l'apporteur). */
   libelleConsole: string;
+  /**
+   * `false` quand le registre des versions (`documents_annexes_versions`) n'accepte pas encore cet
+   * identifiant : le document vit alors à sa SEULE clé fixe (déposé, joint, remplacé au même
+   * endroit), sans version enregistrée ni remise tracée. `true` : comportement d'origine.
+   */
+  versionnee: boolean;
 }
 
 export { PREFIXE_DOCUMENTS_APPORTEURS };
@@ -68,19 +79,31 @@ export const DOCUMENTS_ANNEXES = [
     id: "fiche-commissions",
     nomFichier: "Fiche-des-commissions-Axion-IA.pdf",
     cleR2: CLE_R2_FICHE_COMMISSIONS,
-    libelleConsole: "la fiche des commissions",
+    libelleConsole: LIBELLES_ANNEXES["fiche-commissions"],
+    versionnee: true,
   },
   {
     id: "livret",
     nomFichier: "Livret-apporteur-Axion-IA.pdf",
     cleR2: CLE_R2_LIVRET,
-    libelleConsole: "le livret",
+    libelleConsole: LIBELLES_ANNEXES.livret,
+    versionnee: true,
   },
   {
     id: "guide-demarrage",
     nomFichier: NOM_FICHIER_GUIDE,
     cleR2: CLE_R2_GUIDE,
-    libelleConsole: "le guide de démarrage",
+    libelleConsole: LIBELLES_ANNEXES["guide-demarrage"],
+    versionnee: true,
+  },
+  {
+    id: "fiche-loi-ia",
+    nomFichier: "Fiche-Loi-IA-Axion-IA.pdf",
+    cleR2: CLE_R2_FICHE_LOI_IA,
+    libelleConsole: LIBELLES_ANNEXES["fiche-loi-ia"],
+    // Le registre des versions n'accepte encore que les trois identifiants d'origine (CHECK figé
+    // de la migration `20261128110000_apporteurs_annexes_versionnees`) : clé fixe seule.
+    versionnee: false,
   },
 ] as const satisfies readonly DocumentAnnexe[];
 
@@ -164,7 +187,11 @@ export async function documentsAnnexesAJoindre(octetsDejaPris = 0): Promise<Piec
   let cumul = octetsDejaPris;
   for (const doc of DOCUMENTS_ANNEXES) {
     const libelle = `document « ${doc.id} »`;
-    const taille = await tailleSiJoignable(doc.cleR2, libelle, true);
+    // Point 11 : la version courante (clé immuable) ; à défaut, l'ancienne clé fixe. Un document
+    // que le registre n'accepte pas n'a QUE sa clé fixe : on n'interroge pas la table pour lui.
+    const cle =
+      doc.versionnee === false ? doc.cleR2 : ((await versionCourante(doc.id))?.cleR2 ?? doc.cleR2);
+    const taille = await tailleSiJoignable(cle, libelle, true);
     if (taille === null) continue;
     if (cumul + taille > TAILLE_MAX_PIECES_OCTETS) {
       console.warn(`[apporteurs-documents] ${libelle} : trop lourd pour cet e-mail, non joint`);
@@ -173,7 +200,7 @@ export async function documentsAnnexesAJoindre(octetsDejaPris = 0): Promise<Piec
     cumul += taille;
     pieces.push({
       filename: doc.nomFichier,
-      r2Key: doc.cleR2,
+      r2Key: cle,
       contentType: PDF,
       facultative: true,
     });
@@ -224,8 +251,14 @@ export async function annexesDeLEnvoiDuLien(): Promise<{
 
 /** Identifiants (dans l'ordre de `DOCUMENTS_ANNEXES`) des annexes présentes dans ces pièces. */
 export function idsAnnexesJointes(pieces: readonly PieceJointe[]): string[] {
-  const cles = new Set(pieces.map((p) => p.r2Key));
-  return DOCUMENTS_ANNEXES.filter((d) => cles.has(d.cleR2)).map((d) => d.id);
+  return DOCUMENTS_ANNEXES.filter((d) => pieces.some((p) => estPieceDe(d, p.r2Key))).map(
+    (d) => d.id,
+  );
+}
+
+/** Une pièce est celle d'une annexe si elle porte sa clé fixe OU l'une de ses clés versionnées. */
+function estPieceDe(doc: DocumentAnnexe, cle: string): boolean {
+  return cle === doc.cleR2 || lireCleVersionnee(cle)?.documentId === doc.id;
 }
 
 const enListe = (noms: readonly string[]): string =>
@@ -238,9 +271,9 @@ const enListe = (noms: readonly string[]): string =>
  * réellement parti se relit ensuite dans « E-mails envoyés » (noms et empreintes des pièces).
  */
 export function bilanDesPieces(pieces: readonly PieceJointe[]): string {
-  const cles = new Set(pieces.map((p) => p.r2Key));
-  const jointes = DOCUMENTS_ANNEXES.filter((d) => cles.has(d.cleR2)).map((d) => d.libelleConsole);
-  const absentes = DOCUMENTS_ANNEXES.filter((d) => !cles.has(d.cleR2)).map((d) => d.libelleConsole);
+  const jointe = (d: DocumentAnnexe) => pieces.some((p) => estPieceDe(d, p.r2Key));
+  const jointes = DOCUMENTS_ANNEXES.filter(jointe).map((d) => d.libelleConsole);
+  const absentes = DOCUMENTS_ANNEXES.filter((d) => !jointe(d)).map((d) => d.libelleConsole);
   const debut =
     jointes.length === 0
       ? "Pièce jointe : le contrat seul."

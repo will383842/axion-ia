@@ -46,6 +46,8 @@ import { DepotPiece, type PieceAffichee } from "./DepotPiece";
 import { ADRESSE_CONTACT, ETAPES, TEXTES } from "./textes";
 
 export interface DossierPublic {
+  /** Le registre public est resté muet : le Kbis se dépose (étape 3), faute de pouvoir être lu. */
+  kbisExige?: boolean;
   id: string;
   jeton: string;
   statut: "dossier_en_cours" | "a_completer";
@@ -740,7 +742,11 @@ export function DossierEnLigne({
             {ETAPES[2]}
           </h1>
           <ul className="grid gap-3">
-            {[...PIECES_POUR_SIGNER, ...PIECES_FACULTATIVES].map((t) => {
+            {[
+              ...PIECES_POUR_SIGNER,
+              ...PIECES_FACULTATIVES,
+              ...(dossier.kbisExige ? (["immatriculation"] as const) : []),
+            ].map((t) => {
               const p = pieceDe(t);
               return (
                 <DepotPiece
@@ -749,8 +755,11 @@ export function DossierEnLigne({
                   jeton={dossier.jeton}
                   type={t}
                   libelle={LIBELLE_PIECE[t]}
-                  aide={AIDE_PIECE[t]}
-                  facultatif={(PIECES_FACULTATIVES as readonly string[]).includes(t)}
+                  aide={t === "immatriculation" ? TEXTES.kbisAide : AIDE_PIECE[t]}
+                  facultatif={
+                    t === "immatriculation" ||
+                    (PIECES_FACULTATIVES as readonly string[]).includes(t)
+                  }
                   piece={p}
                   motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
                 />

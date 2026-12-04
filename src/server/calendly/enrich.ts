@@ -43,7 +43,7 @@ import {
   erreurRapprochement,
   proposerPourRendezVous,
 } from "@/features/apporteurs-reseau/rapprochement-rendez-vous";
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { prisma } from "@/lib/prisma";
 import { notifierSelonMode, type OptionsNotifier } from "@/server/notifications/mode-envoi";
 import { categorieAlerteCalendly } from "@/server/calendly/categorie-alerte";
@@ -202,7 +202,7 @@ export async function enrichCalendlyEvent(
         : null;
     }
   } catch (e) {
-    Sentry.captureException(e);
+    capturerException(e);
     return { ok: false, reason: "db_read_failed" };
   }
   // Distinct de `not_found` (qui signifie « Calendly ne connaît plus l'event ») :
@@ -411,7 +411,7 @@ export async function enrichCalendlyEvent(
       });
     }
   } catch (e) {
-    Sentry.captureException(e);
+    capturerException(e);
     return { ok: false, reason: "db_write_failed" };
   }
 
@@ -422,7 +422,7 @@ export async function enrichCalendlyEvent(
   try {
     await proposerPourRendezVous({ calendlyEventId: eventId, invitee: brutFrais?.invitee });
   } catch (e) {
-    Sentry.captureException(erreurRapprochement(e), {
+    capturerException(erreurRapprochement(e), {
       tags: { service: "apporteurs-rapprochement-rdv" },
     });
   }
@@ -480,7 +480,7 @@ export async function enrichCalendlyEvent(
           reponses: d.answersText ?? null,
         });
       } catch (e) {
-        Sentry.captureException(e, { tags: { service: "calendly-fiche-rendez-vous" } });
+        capturerException(e, { tags: { service: "calendly-fiche-rendez-vous" } });
       }
     }
     if (issueRattachement.rattache) {
@@ -493,11 +493,11 @@ export async function enrichCalendlyEvent(
           "Échange réservé (inscription depuis la page vidéo /apporteur-affaires/video) — téléphone et réponse donnés.",
         );
       } catch (e) {
-        Sentry.captureException(e, { tags: { service: "calendly-message-vsl" } });
+        capturerException(e, { tags: { service: "calendly-message-vsl" } });
       }
     }
   } catch (e) {
-    Sentry.captureException(e, { tags: { service: "calendly-rattachement-apporteur" } });
+    capturerException(e, { tags: { service: "calendly-rattachement-apporteur" } });
   }
   // ── Rattachement d'un échange FORMATEUR à sa candidature (lot F-CAL-2) ──────
   //
@@ -526,7 +526,7 @@ export async function enrichCalendlyEvent(
         );
       }
     } catch (e) {
-      Sentry.captureException(e, { tags: { service: "calendly-rattachement-formateur" } });
+      capturerException(e, { tags: { service: "calendly-rattachement-formateur" } });
     }
   }
   // ── La fiche rattachée, lue UNE fois (2026-10-10) ───────────────────────────
@@ -564,7 +564,7 @@ export async function enrichCalendlyEvent(
         }
       }
     } catch (e) {
-      Sentry.captureException(e, { tags: { service: "calendly-attribution-origine" } });
+      capturerException(e, { tags: { service: "calendly-attribution-origine" } });
     }
   }
 
@@ -581,7 +581,7 @@ export async function enrichCalendlyEvent(
         telephone: d.inviteePhone ?? row.inviteePhone,
       });
     } catch (e) {
-      Sentry.captureException(e, { tags: { service: "calendly-schedule-meta" } });
+      capturerException(e, { tags: { service: "calendly-schedule-meta" } });
     }
   }
 
@@ -608,7 +608,7 @@ export async function enrichCalendlyEvent(
         },
       });
     } catch (e) {
-      Sentry.captureException(e, { tags: { service: "calendly-call-booked-serveur" } });
+      capturerException(e, { tags: { service: "calendly-call-booked-serveur" } });
     }
   }
 
@@ -632,7 +632,7 @@ export async function enrichCalendlyEvent(
         "Envoi annulé : un échange apporteur a été réservé.",
       );
     } catch (e) {
-      Sentry.captureException(e, { tags: { service: "calendly-annuler-relances-apporteur" } });
+      capturerException(e, { tags: { service: "calendly-annuler-relances-apporteur" } });
     }
   }
   // Le nom et le type de RDV viennent de la ligne, complétés par ce que
@@ -679,7 +679,7 @@ export async function enrichCalendlyEvent(
         },
       });
     } catch (e) {
-      Sentry.captureException(e);
+      capturerException(e);
     }
   }
 
@@ -749,7 +749,7 @@ export async function enrichCalendlyEvent(
         );
       }
     } catch (e) {
-      Sentry.captureException(e);
+      capturerException(e);
     }
   }
 

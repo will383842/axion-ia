@@ -34,12 +34,14 @@ beforeEach(() => {
 });
 
 describe("annexesDeLEnvoiDuLien", () => {
-  it("joint les trois annexes présentes, facultatives, sans contrat signé", async () => {
+  it("joint les quatre annexes présentes, facultatives, sans contrat signé", async () => {
     h.entete.mockResolvedValue({ taille: 1000, etag: "e" });
     const { attachments, payload } = await annexesDeLEnvoiDuLien();
     expect(attachments.map((a) => a.r2Key)).toEqual(DOCUMENTS_ANNEXES.map((d) => d.cleR2));
     expect(attachments.every((a) => a.facultative === true)).toBe(true);
-    expect(payload).toEqual({ annexesJointes: ["fiche-commissions", "livret", "guide-demarrage"] });
+    expect(payload).toEqual({
+      annexesJointes: ["fiche-commissions", "livret", "guide-demarrage", "fiche-loi-ia"],
+    });
   });
 
   it("liste vide et payload sans champ si R2 est en panne, sans lever", async () => {
@@ -62,8 +64,10 @@ describe("annexesDeLEnvoiDuLien", () => {
 
 describe("phrase des pièces jointes", () => {
   it("construite à partir des pièces réellement jointes", () => {
-    expect(phrasePiecesJointes(["fiche-commissions", "livret", "guide-demarrage"])).toBe(
-      "Vous trouverez en pièces jointes la fiche des commissions, le livret et le guide de démarrage, pour en prendre connaissance avant de signer.",
+    expect(
+      phrasePiecesJointes(["fiche-commissions", "livret", "guide-demarrage", "fiche-loi-ia"]),
+    ).toBe(
+      "Vous trouverez en pièces jointes la fiche des commissions, le livret, le guide de démarrage et la fiche Loi IA, pour en prendre connaissance avant de signer.",
     );
     expect(phrasePiecesJointes(["livret"])).toContain("en pièce jointe le livret,");
   });
@@ -80,10 +84,10 @@ describe("phrase des pièces jointes", () => {
       const base = { contactName: "Claire Martin", dossierUrl: URL_DOSSIER };
       const avec = await renderEmailTemplate(g as never, "fr", {
         ...base,
-        annexesJointes: ["fiche-commissions", "livret", "guide-demarrage"],
+        annexesJointes: ["fiche-commissions", "livret", "guide-demarrage", "fiche-loi-ia"],
       });
       expect(avec.text.replace(/\s+/g, " ")).toContain(
-        "Vous trouverez en pièces jointes la fiche des commissions, le livret et le guide de démarrage, pour en prendre connaissance avant de signer.",
+        "Vous trouverez en pièces jointes la fiche des commissions, le livret, le guide de démarrage et la fiche Loi IA, pour en prendre connaissance avant de signer.",
       );
       const sans = await renderEmailTemplate(g as never, "fr", base);
       expect(sans.text).not.toContain("pièces jointes");

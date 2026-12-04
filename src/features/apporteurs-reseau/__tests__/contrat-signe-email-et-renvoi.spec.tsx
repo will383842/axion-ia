@@ -154,3 +154,16 @@ describe("Server Action « Renvoyer le contrat signé »", () => {
     expect(await renvoyerContratSigneAction({ apporteurId: ID })).toMatchObject({ ok: false });
   });
 });
+
+describe("e-mail « contrat signé » : phrase « Ma page sur le site » (PR 7)", () => {
+  const PHRASE =
+    "Vous pouvez demander votre page sur le site depuis votre espace, rubrique Ma page sur le site.";
+
+  it("présente seulement quand la fonction page équipe est allumée", async () => {
+    expect(await html({ contactName: "Claire", pageEquipeProposee: true })).toContain(PHRASE);
+  });
+
+  it("absente sinon : l'e-mail reste inchangé", async () => {
+    expect(await html({ contactName: "Claire" })).not.toContain(PHRASE);
+  });
+});

@@ -14,6 +14,10 @@ export interface TocItem {
   readonly anchor: string;
   readonly title: string;
   readonly level: 2 | 3;
+  /** Variante v2 seulement : ligne de détail sous le titre (ex. durée du chapitre). */
+  readonly detail?: string;
+  /** Variante v2 seulement : avancement 0-100 (`--p`), décor. */
+  readonly progression?: number;
 }
 
 interface ArticleTOCProps {
@@ -23,6 +27,23 @@ interface ArticleTOCProps {
   readonly locale: "fr" | "en";
   /** If true, renders in sticky left-rail mode (default). */
   readonly sticky?: boolean;
+  /**
+   * `v1` (défaut) : rendu historique, inchangé. `v2` : gabarits d'articles —
+   * un seul `<nav class="sommaire">` (`<details>` replié sur téléphone, ouvert et
+   * collant sur ordinateur par la feuille du socle),
+   * `<ol>` imbriqués pour les H3, pastilles `aria-hidden`.
+   */
+  readonly variante?: "v1" | "v2";
+  /** Cibles tactiles ≥ 44 px (WCAG 2.5.5). Faux par défaut (V1 inchangée). */
+  readonly cibleTactile?: boolean;
+  /** Niveau de titre le plus profond affiché (3 par défaut : H2 et H3). */
+  readonly niveauMax?: 2 | 3;
+  /** Libellé du sommaire déjà traduit (défaut : texte historique FR/EN). */
+  readonly libelle?: string;
+  /** Variante v2 : identifiant du `<nav>` (cible d'un lien « Revenir au sommaire »). */
+  readonly id?: string;
+  /** Variante v2 : total affiché à droite du libellé (ex. durée de lecture). */
+  readonly total?: string;
 }
 
 /** Extrait les headings h2/h3 depuis un body HTML ou markdown brut. */
@@ -61,11 +82,26 @@ export function extractTocItems(bodyHtml: string): TocItem[] {
   return items;
 }
 
-export function ArticleTOC({ items, pageUrl, locale, sticky = true }: ArticleTOCProps) {
+// Espace de tête portée par la constante : prettier-plugin-tailwindcss la retirerait d'un littéral.
+const MIN_H = " min-h-11";
+
+export function ArticleTOC({
+  items: tousLesItems,
+  pageUrl,
+  locale,
+  sticky = true,
+  variante = "v1",
+  cibleTactile = false,
+  niveauMax = 3,
+  libelle,
+  id,
+  total,
+}: ArticleTOCProps) {
+  const items = niveauMax === 3 ? tousLesItems : tousLesItems.filter((i) => i.level <= niveauMax);
   if (items.length < 2) return null;
 
   const isFr = locale === "fr";
-  const label = isFr ? "Sommaire" : "Table of contents";
+  const label = libelle ?? (isFr ? "Sommaire" : "Table of contents");
 
   const itemListJsonLd = {
     "@context": "https://schema.org",
@@ -80,6 +116,63 @@ export function ArticleTOC({ items, pageUrl, locale, sticky = true }: ArticleTOC
       url: `${pageUrl}#${item.anchor}`,
     })),
   };
+
+  if (variante === "v2") {
+    // `@id` réservé aux gabarits v2 : le JSON-LD de la V1 ne change pas.
+    const listeIdentifiee = { ...itemListJsonLd, "@id": `${pageUrl}#toc` };
+    // Numérotation des seuls H2 ; un H3 s'imbrique sous le H2 qui le précède.
+    const groupes: Array<{ item: TocItem; enfants: TocItem[] }> = [];
+    for (const item of items) {
+      const dernier = groupes[groupes.length - 1];
+      if (item.level === 3 && dernier) dernier.enfants.push(item);
+      else groupes.push({ item, enfants: [] });
+    }
+    const liste = (
+      <ol>
+        {groupes.map((g) => (
+          <li
+            key={g.item.anchor}
+            {...(g.item.progression !== undefined
+              ? { style: { "--p": `${g.item.progression}%` } as React.CSSProperties }
+              : {})}
+          >
+            <a href={`#${g.item.anchor}`}>
+              {g.item.title}
+              {g.item.detail ? (
+                <>
+                  {" "}
+                  <span className="sommaire__duree">{g.item.detail}</span>
+                </>
+              ) : null}
+            </a>
+            {g.enfants.length > 0 ? (
+              <ol>
+                {g.enfants.map((e) => (
+                  <li key={e.anchor}>
+                    <a href={`#${e.anchor}`}>{e.title}</a>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    );
+    return (
+      <>
+        <JsonLd data={listeIdentifiee} />
+        <nav aria-label={label} className="sommaire not-prose" {...(id ? { id } : {})}>
+          <details>
+            <summary>
+              {label}
+              {total ? <span className="sommaire__total">{total}</span> : null}
+            </summary>
+            {liste}
+          </details>
+        </nav>
+      </>
+    );
+  }
 
   // En-tête moderne : icône « liste » dans une pastille terracotta + label.
   const tocHeader = (
@@ -105,7 +198,7 @@ export function ArticleTOC({ items, pageUrl, locale, sticky = true }: ArticleTOC
             href={`#${item.anchor}`}
             className={`group/toc hover:bg-paper flex items-baseline gap-2.5 rounded-lg px-2 py-1.5 transition-colors ${
               item.level === 3 ? "pl-5" : ""
-            }`}
+            }${cibleTactile ? MIN_H : ""}`}
           >
             <span className="bg-terracotta-soft text-terracotta-deep inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold tabular-nums">
               {String(i + 1).padStart(2, "0")}

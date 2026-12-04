@@ -17,15 +17,22 @@ const h = vi.hoisted(() => ({
   deleteFromR2: vi.fn(),
   captureException: vi.fn(),
   messagesFindMany: vi.fn(),
+  fileUpdateMany: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     // SIRET de l'établissement (2026-10-08) : aucun dans ces scénarios.
     apporteurReseauSiret: { findUnique: async () => null },
+    // Primes de challenge (lot I, #2464) : aucune dans ces scénarios.
+    challengePrime: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurMessageRecu: {
       findMany: (...a: unknown[]) => h.messagesFindMany(...a),
       deleteMany: async () => ({ count: 0 }),
+    },
+    // File d'attente du réseau (2026-11-30) : les déclarations d'un apporteur effacé s'éteignent.
+    declarationEnAttente: {
+      updateMany: (...a: unknown[]) => h.fileUpdateMany(...a),
     },
     apporteurReseau: {
       findUnique: (...a: unknown[]) => h.appFindUnique(...a),
@@ -69,6 +76,37 @@ beforeEach(() => {
   h.presFindMany.mockResolvedValue([]);
   h.pieceFindMany.mockResolvedValue([]);
   h.commissionFindMany.mockResolvedValue([]);
+  h.fileUpdateMany.mockResolvedValue({ count: 0 });
+});
+
+describe("effacement : la file d'attente du réseau s'éteint", () => {
+  it("les déclarations en attente ou informées de l'apporteur passent à « eteinte », sans suppression", async () => {
+    h.appFindUnique.mockResolvedValue({
+      id: ID,
+      signeParSocieteAt: null,
+      contratCle: null,
+      contratSigneCle: null,
+      _count: { commissions: 0 },
+    });
+    await eraseReseauApporteurForEmail("claire@exemple.fr");
+    expect(h.fileUpdateMany).toHaveBeenCalledWith({
+      where: { apporteurId: ID, statut: { in: ["en_attente", "informee"] } },
+      data: { statut: "eteinte", clotureeAt: expect.any(Date) },
+    });
+  });
+
+  it("table de file absente (P2021) : l'effacement aboutit quand même", async () => {
+    h.appFindUnique.mockResolvedValue({
+      id: ID,
+      signeParSocieteAt: null,
+      contratCle: null,
+      contratSigneCle: null,
+      _count: { commissions: 0 },
+    });
+    h.fileUpdateMany.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
+    const r = await eraseReseauApporteurForEmail("claire@exemple.fr");
+    expect(r.apporteur).toBe("efface");
+  });
 });
 
 describe("effacement : les PDF signés quittent R2 si le dossier n'est pas conservé", () => {

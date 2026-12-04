@@ -18,6 +18,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { pingIndexNow } from "@/lib/indexnow";
 import { enqueueIndexingForUrls } from "@/server/content-gen/indexing/enqueue";
+import { controlerMiseAJourPorte } from "@/server/content-gen/porte-qualite-mise-a-jour-io";
 import type { Locale, PublishStatus } from "../../../prisma/generated/client";
 
 async function requireAdminWrite() {
@@ -288,14 +289,47 @@ export async function upsertArticleAction(
     // Audit indexation 2026-05-15 P0-5 — capturer les anciens slugs AVANT upsert
     // pour pouvoir détecter un rename et créer ArticleSlugHistory + ping IndexNow.
     const oldSlugs: { fr?: string; en?: string } = {};
+    let ancienCorpsFr: string | null = null;
+    let articleIsNews = false;
     if (parsed.data.id) {
-      const existing = await prisma.articleTranslation.findMany({
-        where: { articleId: parsed.data.id },
-        select: { locale: true, slug: true },
+      const existing = await prisma.article.findUnique({
+        where: { id: parsed.data.id },
+        select: {
+          isNews: true,
+          translations: { select: { locale: true, slug: true, body: true } },
+        },
       });
-      for (const e of existing) {
-        if (e.locale === "fr") oldSlugs.fr = e.slug;
-        if (e.locale === "en") oldSlugs.en = e.slug;
+      if (existing) {
+        articleIsNews = existing.isNews;
+        for (const e of existing.translations) {
+          if (e.locale === "fr") {
+            oldSlugs.fr = e.slug;
+            ancienCorpsFr = e.body;
+          }
+          if (e.locale === "en") oldSlugs.en = e.slug;
+        }
+      }
+    }
+
+    // Q15 : édition manuelle existante = porte en avertissement (un humain assume),
+    // B01 (doctrine) et B03 (faits canoniques) bloquants. Drapeau éteint : « inerte ».
+    if (parsed.data.id) {
+      const porte = await controlerMiseAJourPorte(
+        {
+          articleId: parsed.data.id,
+          contentType: articleIsNews ? "blog_from_rss" : "blog_article",
+          titre: parsed.data.fr.title,
+          metaDescription: parsed.data.fr.metaDescription ?? null,
+          corpsHtml: parsed.data.fr.body,
+          datePublished: parsed.data.publishedAt ?? null,
+          dateModified: null,
+          corpsDejaPublie: ancienCorpsFr,
+          miseAJourDeLaPageProprietaire: true,
+        },
+        "manuel",
+      );
+      if (porte.action === "retenir") {
+        return { ok: false, error: porte.raison };
       }
     }
     const article = await prisma.$transaction(async (tx) => {

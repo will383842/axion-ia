@@ -51,6 +51,11 @@ interface Props {
     readonly email: string;
     readonly telephone: string | null;
   } | null;
+  /**
+   * La personne connectée a le droit d'envoyer le contrat : « Créer seulement »
+   * devient alors un lien secondaire (le bouton principal est `CreerFicheEtContrat`).
+   */
+  readonly peutEnvoyer?: boolean;
 }
 
 export function CalendlyEventEditor({
@@ -58,6 +63,7 @@ export function CalendlyEventEditor({
   initial,
   fichesRattachables = [],
   creationFiche = null,
+  peutEnvoyer = false,
 }: Props): React.ReactElement {
   const router = useRouter();
   const [recherche, setRecherche] = useState("");
@@ -339,14 +345,16 @@ export function CalendlyEventEditor({
                   </div>
                 </div>
               ) : (
-                <button
-                  type="button"
-                  className="admin-button admin-button-secondary"
-                  onClick={() => setConfirmerCreation(true)}
-                  disabled={isPending}
-                >
-                  Créer la fiche apporteur depuis ce rendez-vous
-                </button>
+                <div className="flex flex-col items-start gap-2">
+                  <button
+                    type="button"
+                    className={peutEnvoyer ? "admin-link" : "admin-button admin-button-secondary"}
+                    onClick={() => setConfirmerCreation(true)}
+                    disabled={isPending}
+                  >
+                    Créer seulement, aucun e-mail
+                  </button>
+                </div>
               )}
             </div>
           ) : null}

@@ -33,6 +33,8 @@ const etat = vi.hoisted(() => ({
   lignes: [] as unknown[],
   stockage: "ok" as "ok" | "ko",
   pdfs: [] as string[],
+  pdfsTentative: [] as string[],
+  supprimes: [] as string[],
   envoyes: [] as Array<Record<string, unknown>>,
   confirmations: [] as Array<Record<string, unknown>>,
   alertes: [] as Array<{ jobId: string; payload: Record<string, unknown> }>,
@@ -55,6 +57,7 @@ const etat = vi.hoisted(() => ({
     siren: string,
   ) => unknown,
   sentry: [] as string[],
+  messagesSentry: [] as Array<{ message: string; level: string | undefined }>,
 }));
 
 vi.mock("../annuaire", () => ({
@@ -66,7 +69,12 @@ vi.mock("@/server/queue/lib/sentry-worker", () => ({
   }),
 }));
 
-vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("@sentry/nextjs", () => ({
+  captureException: vi.fn(),
+  captureMessage: vi.fn((m: string, o: { level?: string }) => {
+    etat.messagesSentry.push({ message: m, level: o.level });
+  }),
+}));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
 vi.mock("@/lib/destinataires-internes", () => ({
   destinataireAlertesInternes: () => "will@interne",
@@ -103,6 +111,12 @@ vi.mock("@/server/queue/queues", () => ({
     },
   ),
 }));
+// Suppression des PDF de tentative (#2464, point 14) : enregistrée.
+vi.mock("@/lib/r2-storage", () => ({
+  deleteFromR2: vi.fn(async (k: string) => {
+    etat.supprimes.push(k);
+  }),
+}));
 vi.mock("@/server/qualiopi/documents/organisme", () => ({
   getOrganismeIdentite: async () => ({ raisonSociale: "Axion IA" }),
 }));
@@ -110,7 +124,9 @@ vi.mock("@/server/qualiopi/documents/render", () => ({
   renderPdfToBuffer: async () => ({ buffer: Buffer.from("pdf") }),
   storeAndSignPdf: vi.fn(async (_b: Buffer, key: string) => {
     if (etat.stockage === "ko") return null;
-    etat.pdfs.push(key);
+    // Clé de TENTATIVE (`<numero>.<id>.pdf`) à part : seules les clés DÉFINITIVES sont des « PDF ».
+    if (/\.[0-9a-f]{8}\.pdf$/.test(key)) etat.pdfsTentative.push(key);
+    else etat.pdfs.push(key);
     return "https://signe";
   }),
 }));
@@ -141,7 +157,17 @@ const lignes = () => etat.lignes as Ligne[];
 
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    // Lot 7 : tables du changement de compte, vides dans ces scénarios (aucune demande, aucun historique).
+    apporteurChangementIban: { findMany: vi.fn(async () => []) },
+    apporteurIbanHistorique: { findMany: vi.fn(async () => []) },
+    apporteurVirementCompte: { count: vi.fn(async () => 0), create: vi.fn(async () => ({})) },
     // SIRET de l'établissement (2026-10-08) : aucun dans ces scénarios.
+    // Table des pièces figées présente (#2464, point 15 : son absence refuse l'émission).
+    pieceAutofactureApporteur: {
+      findFirst: vi.fn(async () => null),
+      findMany: vi.fn(async () => []),
+      createMany: vi.fn(async () => ({ count: 0 })),
+    },
     apporteurReseauSiret: { findUnique: vi.fn(async () => null) },
     apporteurReseau: {
       update: vi.fn(async () => ({})),
@@ -151,6 +177,9 @@ vi.mock("@/lib/prisma", () => {
         nom: "Martin",
         email: `${a.where.id.toLowerCase()}@m.fr`,
         statut: a.where.id === "APP3" ? "resilie" : "signe",
+        // Mandat d'autofacturation (annexe 2) : contrat signé par les deux parties (#2464, point 34).
+        signeParApporteurAt: new Date("2026-09-01T10:00:00Z"),
+        signeParSocieteAt: new Date("2026-09-01T11:00:00Z"),
         denomination: null,
         siren: "123456782",
         adresse: "1 rue des Lilas, 69000 Lyon",
@@ -252,7 +281,10 @@ import {
 } from "../facturation";
 import { annulerCommission, reduireCommission } from "../ajustement";
 import { grilleDeLaLigne } from "../commissions";
+import { prisma } from "@/lib/prisma";
+import { oublierPiecesFigeesDisponible } from "../tva-pieces";
 import { MESSAGE_GRILLE_INCONNUE } from "../regles";
+import { MESSAGE_GEL } from "../virement-compte";
 import { leverSuspension, oublierLitigeDisponible, suspendreCommission } from "../litige";
 import {
   annulerRealisation,
@@ -301,6 +333,8 @@ beforeEach(() => {
   etat.lignes = [];
   etat.stockage = "ok";
   etat.pdfs = [];
+  etat.pdfsTentative = [];
+  etat.supprimes = [];
   etat.envoyes = [];
   etat.confirmations = [];
   etat.alertes = [];
@@ -310,6 +344,7 @@ beforeEach(() => {
   etat.maintenant = MARDI;
   etat.apporteurs = {};
   etat.sentry = [];
+  etat.messagesSentry = [];
   etat.registre = (siren: string) => ({ ok: true, entreprise: { siren, active: true } });
   oublierCacheRegistre();
   oublierLitigeDisponible();
@@ -434,6 +469,43 @@ describe("autofacture dès que la commission est due", () => {
     expect((await facturerCommissionsDues(MARDI)).autofactures).toBe(1);
   });
 
+  it("#2464 point 14 : le PDF est d'abord déposé sous une clé de TENTATIVE, puis publié sous la clé définitive", async () => {
+    etat.lignes = [ligne("c1", "due", 40_000)];
+    await facturerCommissionsDues(MARDI);
+    expect(etat.pdfsTentative).toHaveLength(1);
+    expect(etat.pdfsTentative[0]).toMatch(/AXI-APP-2026-0001\.[0-9a-f]{8}\.pdf$/);
+    expect(etat.pdfs).toEqual(["apporteurs/autofactures/APP1/AXI-APP-2026-0001.pdf"]);
+    // Le PDF de tentative, devenu inutile, est supprimé après la publication.
+    expect(etat.supprimes).toEqual(etat.pdfsTentative);
+  });
+
+  it("#2464 point 15 : table des pièces figées illisible = émission REFUSÉE, rien d'émis", async () => {
+    etat.lignes = [ligne("c1", "due", 40_000)];
+    oublierPiecesFigeesDisponible();
+    vi.mocked(prisma.pieceAutofactureApporteur.findFirst).mockRejectedValue(new Error("illisible"));
+    const r = await facturerCommissionsDues(MARDI);
+    expect(r.autofactures).toBe(0);
+    expect(lignes()[0]!.autofactureNumero).toBeNull();
+    expect(etat.envoyes).toEqual([]);
+    // Le PDF de tentative (nom et adresse de l'apporteur) n'est pas laissé dans le stockage.
+    expect(etat.pdfsTentative).toHaveLength(1);
+    expect(etat.supprimes).toEqual(etat.pdfsTentative);
+    vi.mocked(prisma.pieceAutofactureApporteur.findFirst).mockResolvedValue(null);
+    oublierPiecesFigeesDisponible();
+  });
+
+  it("#2464 point 34 : sans mandat d'autofacturation signé, aucune autofacture (alerte console)", async () => {
+    etat.lignes = [ligne("c1", "due", 40_000)];
+    etat.apporteurs["APP1"] = { signeParSocieteAt: null };
+    const r = await facturerCommissionsDues(MARDI);
+    expect(r.autofactures).toBe(0);
+    expect(lignes()[0]!.autofactureNumero).toBeNull();
+    expect(etat.pdfs).toEqual([]);
+    expect(etat.alertes.map((a) => a.payload["code"])).toContain(
+      "apporteur_mandat_autofacture_non_signe",
+    );
+  });
+
   it("attestation périmée et cumul au-delà de 5 000 € : rien n'est facturé, les commissions repassent en attente", async () => {
     etat.lignes = [ligne("c1", "due", 40_000)];
     etat.cumulCents = 600_000;
@@ -547,6 +619,41 @@ describe("« Virement fait »", () => {
       dateVirement: "8 octobre 2026",
     });
     expect(String(etat.confirmations[0]!["montant"])).toContain("400");
+  });
+
+  it("une demande de changement de compte ouverte ENTRE le premier contrôle et l'écriture : refus, rien n'est écrit", async () => {
+    etat.lignes = [ligne("c1", "due", 40_000)];
+    await facturerCommissionsDues(MARDI);
+    const { prisma } = await import("@/lib/prisma");
+    const demande = {
+      id: "d1",
+      apporteurId: "APP1",
+      statut: "confirmee",
+      demandeeAt: new Date(),
+      confirmeeAt: new Date(),
+    };
+    // 1er appel (avant tout calcul) : pas de gel ; 2e appel (dans la transaction du versement) : gel.
+    vi.mocked(prisma.apporteurChangementIban.findMany)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([demande] as never);
+    const r = await marquerVerse("APP1", new Date("2026-10-08T14:00:00Z"), "AXI-APP-2026-0001");
+    expect(r).toEqual({ ok: false, message: MESSAGE_GEL });
+    expect(lignes()[0]!.statut).toBe("due");
+    expect(lignes()[0]!.verseeAt).toBeNull();
+    expect(etat.confirmations).toEqual([]);
+  });
+
+  it("IBAN_EMPREINTE_SECRET absent : le virement est gardé, mais signalé (Sentry, niveau warning)", async () => {
+    delete process.env["IBAN_EMPREINTE_SECRET"];
+    etat.apporteurs = { APP1: { iban: "FR7630006000011234567890189" } };
+    etat.lignes = [ligne("c1", "due", 40_000)];
+    await facturerCommissionsDues(MARDI);
+    const r = await marquerVerse("APP1", new Date("2026-10-08T14:00:00Z"), "AXI-APP-2026-0001");
+    expect(r).toMatchObject({ ok: true, totalCents: 40_000 });
+    expect(lignes()[0]!.statut).toBe("versee");
+    expect(etat.messagesSentry).toHaveLength(1);
+    expect(etat.messagesSentry[0]).toMatchObject({ level: "warning" });
+    expect(JSON.stringify(etat.messagesSentry)).not.toContain("FR7630006000011234567890189");
   });
 
   it("aucune confirmation quand il n'y a rien à confirmer", async () => {
@@ -826,10 +933,12 @@ describe("règle du 25/11 : la commission sort au paiement intégral, sans condi
 
   it("« Annuler » : possible tant que la commission n'est pas facturée, refusé ensuite", async () => {
     etat.lignes = [ligne("c1", "due", 40_000), ligne("c2", "due", 10_000)];
-    expect(await annulerRealisation("c2", "admin-1")).toEqual({ ok: true });
+    expect(await annulerRealisation("c2", "erreur de saisie", "admin-1")).toEqual({ ok: true });
     expect(lignes()[1]!.prestationRealiseeAt).toBeNull();
     await facturerCommissionsDues(MARDI);
-    expect(await annulerRealisation("c1", "admin-1")).toMatchObject({ ok: false });
+    expect(await annulerRealisation("c1", "erreur de saisie", "admin-1")).toMatchObject({
+      ok: false,
+    });
   });
 
   it("automatique : session de formation « réalisée » = prestation réalisée à la fin de la session", async () => {
@@ -960,7 +1069,7 @@ describe("relecture de la PR 1365 (a1) : l'automatisme ne marque jamais « réal
     etat.lignes = [enAttente("c1")];
     etat.factures = { "F-c1": { session: realisee } };
     expect(await marquerRealiseesDepuisSessions(MARDI)).toBe(1);
-    expect(await annulerRealisation("c1", "admin-1")).toEqual({ ok: true });
+    expect(await annulerRealisation("c1", "erreur de saisie", "admin-1")).toEqual({ ok: true });
     expect(await marquerRealiseesDepuisSessions(MARDI)).toBe(0);
     expect(lignes()[0]!.prestationRealiseeAt).toBeNull();
     // Règle du 25/11 : la réalisation ne conditionne plus la facturation.

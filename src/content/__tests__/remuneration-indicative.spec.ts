@@ -381,6 +381,12 @@ const GABARITS_APRES_SIGNATURE: readonly string[] = [
   // Relevé mensuel (lot 2, 2026-11-27) : récapitulatif à un apporteur SIGNÉ ; montants lus dans
   // le payload (relevé figé), aucun barème ni montant dans le gabarit.
   "apporteur-releve-mensuel.tsx",
+  // PR E #2464 : file d'attente (art. 3.5) — apporteur SIGNÉ ; aucun barème ni montant.
+  "apporteur-file-attente.tsx",
+  // Lot S4 #2512 : avenant 2.8 — apporteur SIGNÉ (version 2.6) ; aucun barème ni montant.
+  "apporteur-avenant.tsx",
+  "apporteur-proposition-ecartee.tsx", // proposition écartée avec motif : apporteur déjà signé
+  "apporteur-photo.tsx", // photo de la page équipe à refaire (lot 39) : apporteur déjà signé, aucun montant
 ];
 const CITE_UN_MONTANT =
   /commission\s*\(|€|\d\s?%|\}\s?%|COMMISSION_FORMATION|getCommissionById|COMMERCIAL_COMMISSIONS/;

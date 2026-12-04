@@ -17,7 +17,7 @@ describe("resolveLegacyRedirect — aplatissement des chaînes (audit indexation
     // (`axion-ia.com/facebook`) qui a pu circuler dans les publicités Meta :
     // sans cette entrée elle ferait 2 sauts au lieu d'un.
     expect(resolveLegacyRedirect("/facebook")).toBe("/apporteur-affaires");
-    expect(resolveLegacyRedirect("/facebook/merci")).toBe("/apporteur-affaires/merci");
+    expect(resolveLegacyRedirect("/facebook/merci")).toBe("/appel/apporteur");
     // La page SEO voisine partage le PRÉFIXE du nouveau slug : elle ne doit
     // surtout pas être happée par la redirection.
     expect(
@@ -58,5 +58,30 @@ describe("resolveLegacyRedirect — aplatissement des chaînes (audit indexation
     expect(resolveLegacyRedirect("/implantations/ile-de-france/paris")).toBeNull();
     expect(resolveLegacyRedirect("/blog/un-article")).toBeNull();
     expect(resolveLegacyRedirect("/")).toBeNull();
+  });
+});
+
+describe("blog sans préfixe locale : un seul saut vers la cible finale", () => {
+  it("chaque redirection /:locale/blog/<slug> de next.config est aplatie", async () => {
+    const { readFileSync } = await import("node:fs");
+    const cfg = readFileSync("next.config.ts", "utf8");
+    const paires = [
+      ...cfg.matchAll(
+        /source: "\/:locale\(fr\|en\)\/blog\/([a-z0-9/-]+)",\s*destination: "\/:locale\/blog\/([a-z0-9-]+)"/g,
+      ),
+    ];
+    expect(paires.length).toBeGreaterThanOrEqual(10);
+    for (const [, source, destination] of paires) {
+      expect(resolveLegacyRedirect(`/blog/${source}`)).toBe(`/blog/${destination}`);
+    }
+  });
+  it("un article courant sans redirection reste au 301 simple (préfixage /fr par le proxy)", () => {
+    expect(resolveLegacyRedirect("/blog/un-article")).toBeNull();
+  });
+});
+
+describe("fiche L5 : page merci du formulaire court", () => {
+  it("redirige vers la réservation de l'échange en visio", () => {
+    expect(resolveLegacyRedirect("/apporteur-affaires/merci")).toBe("/appel/apporteur");
   });
 });

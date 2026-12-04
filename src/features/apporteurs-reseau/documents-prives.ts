@@ -19,6 +19,7 @@
 
 import { getObjectBufferR2, isR2Configured } from "@/lib/r2-storage";
 
+import { versionCourante } from "./annexes-versions";
 import { signalerErreurReseau } from "./signaler";
 
 // ⚠️ Pas d'import de `./signature-regles` (même `import type`) : il importe `contrat-pdf`
@@ -34,6 +35,14 @@ export const NOM_FICHIER_FICHE_COMMISSIONS = "Fiche-des-commissions-Axion-IA.pdf
 export const CLE_R2_LIVRET = `${PREFIXE_DOCUMENTS_APPORTEURS}livret-apporteur.pdf`;
 export const NOM_FICHIER_LIVRET = "Livret-apporteur-Axion-IA.pdf";
 export const CLE_R2_GUIDE = `${PREFIXE_DOCUMENTS_APPORTEURS}guide-demarrage-apporteur.pdf`;
+/**
+ * La FICHE LOI IA : quatrième annexe des e-mails de l'apporteur, même famille que les trois
+ * autres (déposée à la main, jamais dans le dépôt public). Elle n'a PAS de route dans l'espace :
+ * elle ne sort que par l'e-mail. Elle vit à sa seule clé fixe, sans version enregistrée : le
+ * registre `documents_annexes_versions` n'accepte encore que les trois identifiants d'origine
+ * (CHECK figé de la migration `20261128110000_apporteurs_annexes_versionnees`).
+ */
+export const CLE_R2_FICHE_LOI_IA = `${PREFIXE_DOCUMENTS_APPORTEURS}fiche-loi-ia.pdf`;
 
 /**
  * Lit un PDF d'apporteur sur le stockage privé : `null` s'il est absent, vide, pas un PDF, ou si
@@ -63,13 +72,15 @@ export async function lirePdfPrive(cle: string, libelle: string): Promise<Buffer
 }
 
 /** Le PDF de la fiche des commissions, ou `null`. Ne lève jamais. */
-export function lireFicheCommissions(): Promise<Buffer | null> {
-  return lirePdfPrive(CLE_R2_FICHE_COMMISSIONS, "fiche des commissions");
+export async function lireFicheCommissions(): Promise<Buffer | null> {
+  const v = await versionCourante("fiche-commissions");
+  return lirePdfPrive(v?.cleR2 ?? CLE_R2_FICHE_COMMISSIONS, "fiche des commissions");
 }
 
 /** Le PDF du livret d'accueil, ou `null`. Ne lève jamais. */
-export function lireLivret(): Promise<Buffer | null> {
-  return lirePdfPrive(CLE_R2_LIVRET, "livret");
+export async function lireLivret(): Promise<Buffer | null> {
+  const v = await versionCourante("livret");
+  return lirePdfPrive(v?.cleR2 ?? CLE_R2_LIVRET, "livret");
 }
 
 /**

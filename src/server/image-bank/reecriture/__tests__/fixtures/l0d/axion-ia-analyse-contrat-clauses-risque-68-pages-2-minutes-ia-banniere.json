@@ -1,0 +1,43 @@
+{
+  "title": "Contrats épais : repérez plus vite les clauses à risque",
+  "alt": "Contrat épais balayé par un faisceau rouge qui fait ressortir des passages marqués d'un symbole d'alerte",
+  "caption": "Un contrat très épais où les passages sensibles sont mis en évidence : l'idée d'une relecture qui va droit aux points à vérifier.",
+  "description": "Vous relisez vos contrats ligne à ligne, le soir, pour trouver la clause qui pose problème ? Sur l'image, une pile de pages intitulée « Contrat » est balayée par un faisceau lumineux rouge. Plusieurs encadrés signalent des passages sensibles : responsabilité sans limite, résiliation sans indemnité et juridiction exclusive. Pour une petite structure, ces relectures longues pèsent sur les soirées, et le dossier suivant attend. Prenons l'exemple d'une juriste ou d'un avocat indépendant qui reçoit de gros contrats à examiner. Un assistant d'IA, réglé pour son métier, peut préparer un premier repérage des passages à regarder de près. Le professionnel relit, décide et conseille, comme d'habitude. Cette mise en place sur mesure suit votre façon de travailler. Elle part de vos vrais dossiers. Rien de technique n'est à préparer. Parlons-en : écrivez-nous. Pour commencer : la Journée IA, dans vos locaux, avec un audit le matin et la formation de l'après-midi.",
+  "aiSummary": "Un assistant d'IA peut préparer un premier repérage des clauses sensibles d'un long contrat, pour que vous gagniez du temps sur la relecture. Vous gardez la main : vous relisez, vous décidez et vous conseillez.",
+  "metaTitle": "Contrats épais : repérer plus vite les clauses à risque",
+  "metaDescription": "Un contrat très épais, un faisceau rouge et trois clauses signalées : voyez comment l'IA peut préparer votre relecture, sur mesure, pour une TPE du droit.",
+  "ogTitle": "Moins de soirées sur vos contrats épais",
+  "ogDescription": "Un premier repérage des clauses sensibles pour vous laisser le temps de relire, décider et conseiller.",
+  "embedTitle": "Relecture de contrat : repérer les clauses à risque avec l'IA",
+  "keywordsPrimary": "relecture de contrat",
+  "keywordsSecondary": [
+    "clauses à risque",
+    "contrat épais",
+    "mise en place sur mesure",
+    "IA pour le droit",
+    "TPE juridique",
+    "gagner du temps"
+  ],
+  "liens": ["/fr/implementation", "/fr/contact", "/fr/journee-ia"],
+  "faq": [
+    {
+      "question": "L'IA remplace-t-elle la relecture d'un juriste ?",
+      "reponse": "Non. L'assistant prépare un premier repérage des passages à regarder. Vous relisez, vous décidez et vous conseillez vos clients. Il sert à gagner du temps, pas à remplacer votre jugement."
+    },
+    {
+      "question": "Que faut-il préparer pour commencer ?",
+      "reponse": "Rien de technique. On part de vos vrais dossiers et de votre façon de travailler, dans vos locaux. Vous nous écrivez, et l'on commence par une journée."
+    },
+    {
+      "question": "Cela convient-il à une très petite structure ?",
+      "reponse": "Oui. La mise en place sur mesure s'adapte à votre taille et à vos habitudes. Vous choisissez ce qui vous fait gagner du temps, sans bouleverser votre manière de travailler."
+    }
+  ],
+  "angle": {
+    "profil": "TPE",
+    "situation": "Contrats épais relus ligne à ligne pour trouver la clause qui pose problème",
+    "secteur": "droit",
+    "processus": ["qualite", "paperasse-facturation"],
+    "offre": "implementation"
+  }
+}

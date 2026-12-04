@@ -14,7 +14,7 @@ import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteu
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
-import { Coquille } from "../../../Coquille";
+import { EspaceCadre } from "../../../EspaceCadre";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +49,14 @@ export default async function ReglementChallengePage({ params }: PageProps) {
   }
   if (!vue) notFound();
   return (
-    <Coquille titre={vue.titre}>
+    <EspaceCadre
+      actif="challenge"
+      base={`/apporteur/dossier/${dossier.id}/${jeton}`}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre={vue.titre}
+    >
       {vue.arreteLe ? (
         <p className="text-fg-soft mt-3 text-[17px]">Challenge arrêté le {jourFr(vue.arreteLe)}</p>
       ) : null}
@@ -57,11 +64,11 @@ export default async function ReglementChallengePage({ params }: PageProps) {
         {vue.reglement}
       </div>
       <a
-        href={`/apporteur/dossier/${id}/${jeton}`}
+        href={`/apporteur/dossier/${dossier.id}/${jeton}`}
         className="text-terracotta-deep mt-5 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
       >
         ← Retour à mon espace
       </a>
-    </Coquille>
+    </EspaceCadre>
   );
 }

@@ -2,6 +2,7 @@
 // Les valeurs d'options sont des slugs ASCII stables ; seuls les libellés sont lus par les personnes.
 
 import { STUDY_REGIONS } from "@/content/observatoire/study";
+import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 import {
   CONSERVATION_MOIS,
   DATE_DEBUT_COLLECTE,
@@ -27,8 +28,8 @@ const RETRAIT_FERME =
 
 export const FERME = {
   titre: "Le questionnaire n'est pas encore ouvert.",
-  texte: `La collecte n'est pas encore ouverte : elle ouvre le 1er décembre 2026, puis reste ouverte en continu. ${RETRAIT_FERME}`,
-  /** Une fois le 1er décembre 2026 passé, aucune date n'est affichée (l'interrupteur peut rester éteint). */
+  texte: `La collecte n'est pas encore ouverte : elle ouvre le 28 novembre 2026, puis reste ouverte en continu. ${RETRAIT_FERME}`,
+  /** Une fois le 28 novembre 2026 passé, aucune date n'est affichée (l'interrupteur peut rester éteint). */
   texteSansDate: `La collecte n'est pas ouverte pour le moment. ${RETRAIT_FERME}`,
 } as const;
 
@@ -43,8 +44,7 @@ export function texteFerme(now: Date): string {
 export const RGPD: ReadonlyArray<{ titre: string; texte: string }> = [
   {
     titre: "Responsable du traitement et contact",
-    texte:
-      "Axion-IA OÜ, éditeur du site axion-ia.com. Pour toute question ou pour exercer vos droits, utilisez la page contact du site : axion-ia.com/contact.",
+    texte: `${IDENTITE_LEGALE.legalName}, éditeur du site axion-ia.com. Pour toute question ou pour exercer vos droits, utilisez la page contact du site : axion-ia.com/contact.`,
   },
   {
     titre: "Finalité",

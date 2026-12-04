@@ -298,7 +298,7 @@ async function fichesDesEmpreintes(
   if (empreintes.length === 0) return m;
   try {
     const ls = await prisma.clientContactAdresse.findMany({
-      where: { emailHash: { in: [...empreintes] } },
+      where: { emailHash: { in: [...empreintes] }, effaceLe: null },
       select: { emailHash: true, contact: { select: { clientId: true } } },
     });
     for (const l of ls) {
