@@ -65,6 +65,13 @@ export const TACHES_SEO_PILOTAGE = [
   "exploration",
   // Lot 15 : sondes hors API (CrUX, Safe Browsing, HTTPS, vidéo, exploration). À la FIN.
   "sondes",
+  // Lot 21 : liens branchés (graphe interne, Bing, CSV GSC). Éteint par `LIENS_PILOTAGE_ENABLED`.
+  "liens",
+  // Lot 24 : Search Analytics complet (types de recherche, apparences), À LA FIN, éteintes par défaut.
+  "ingestion-gsc-types",
+  "apparences-gsc",
+  // Lot 25 : hôte, robots.txt, HTTPS, propriété, À LA FIN (un ancien worker l'ignore).
+  "hote",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -112,6 +119,8 @@ export type TacheInjectee = (deps: {
 export interface TachesInjectees {
   readonly propositions?: TacheInjectee;
   readonly mesureEffets?: TacheInjectee;
+  /** Sources du lot 21 (graphe interne, CSV déposé, liens entrants Bing). Absentes : « non branché ». */
+  readonly sourcesLiens?: import("@/server/seo-pilotage/liens/tache").SourcesLiens;
 }
 
 function estTacheConnue(t: unknown): t is TacheSeoPilotage {
@@ -142,7 +151,8 @@ export async function runSeoPilotageJob(
   // Non branchées : saut AVANT toute lecture de base (le lot qui les branche injecte son module).
   if (
     (tache === "propositions" && !autres?.propositions) ||
-    (tache === "mesure-effets" && !autres?.mesureEffets)
+    (tache === "mesure-effets" && !autres?.mesureEffets) ||
+    (tache === "liens" && !autres?.sourcesLiens)
   ) {
     console.log(`[seo-pilotage-worker] ${tache} sauté : non branché.`);
     return { issue: "saute", motif: "non_branche" };
@@ -284,6 +294,54 @@ export async function runSeoPilotageJob(
         `[seo-pilotage-worker] sondes (${mode}) : ${Object.entries(b.statuts)
           .map(([k, v]) => `${k}=${v}`)
           .join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "liens") {
+      const { tacheLiens } = await import("@/server/seo-pilotage/liens/tache");
+      const b = await tacheLiens({ sources: autres!.sourcesLiens! });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] liens sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres et des statuts fixes seulement : jamais une URL ni un chemin.
+      console.log(
+        `[seo-pilotage-worker] liens (${mode}) : graphe ${b.graphe} (${b.pages} page(s), ${b.orphelines} orpheline(s) dans l'échantillon, ` +
+          `${b.inatteignables ?? "indisponible"} inatteignable(s), profondeur ${b.profondeurMax ?? "indisponible"}), csv ${b.csv} (${b.lignesCsv} ligne(s)), ` +
+          `bing ${b.bing} (${b.pagesBing} page(s))`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "ingestion-gsc-types") {
+      const b = await ingestion.tacheIngestionTypes({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] ingestion-gsc-types sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des noms de type et des états seulement : jamais une page ni une requête.
+      console.log(
+        `[seo-pilotage-worker] ingestion-gsc-types (${mode}) : ${b.types.map((t) => `${t.type}=${t.etat}`).join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "apparences-gsc") {
+      const b = await ingestion.tacheApparences({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] apparences-gsc sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] apparences-gsc (${mode}) : ${b.ok} type(s) lu(s), ${b.indisponibles} indisponible(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "hote") {
+      const { tacheHote } = await import("@/server/seo-pilotage/hote/tache");
+      const b = await tacheHote({ prisma });
+      if (b.issue === "saute") return { issue: "saute", motif: b.motif };
+      // Un état fixe seulement : jamais une URL, un chemin ni un contenu de robots.txt.
+      (b.etat === "ok" ? console.log : console.warn)(
+        `[seo-pilotage-worker] hote (${mode}) : ${b.etat}`,
       );
       return { issue: "fait", tache };
     }
