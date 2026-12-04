@@ -224,7 +224,8 @@ export function DecisionDossier({
           <p className="font-semibold">
             Contresigner est impossible : il manque{" "}
             {piecesManquantes.length > 1 ? "des pièces" : "une pièce"} obligatoire
-            {piecesManquantes.length > 1 ? "s" : ""}.
+            {piecesManquantes.length > 1 ? "s" : ""}. Une pièce déposée doit encore être marquée
+            conforme.
           </p>
           <ul className="flex flex-col gap-[var(--space-admin-2)]">
             {piecesManquantes.map((t) => (
