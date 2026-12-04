@@ -57,11 +57,14 @@ describe("méta des pages légales (V7)", () => {
     expect(new Set(descs).size).toBe(descs.length);
   });
 
-  it.each(PAGES_GABARIT)("$dir : titre sans marque écrite, longueur 30-60 une fois suffixé", (p) => {
-    expect(p.brut).not.toMatch(/Axion-IA/);
-    expect(p.titre.length).toBeGreaterThanOrEqual(30);
-    expect(p.titre.length).toBeLessThanOrEqual(60);
-  });
+  it.each(PAGES_GABARIT)(
+    "$dir : titre sans marque écrite, longueur 30-60 une fois suffixé",
+    (p) => {
+      expect(p.brut).not.toMatch(/Axion-IA/);
+      expect(p.titre.length).toBeGreaterThanOrEqual(30);
+      expect(p.titre.length).toBeLessThanOrEqual(60);
+    },
+  );
 
   it.each(PAGES_GABARIT.filter((p) => p.desc))("$dir : description 70-160", (p) => {
     expect((p.desc as string).length).toBeGreaterThanOrEqual(70);
