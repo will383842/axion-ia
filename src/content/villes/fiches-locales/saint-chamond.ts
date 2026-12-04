@@ -181,8 +181,8 @@ export const FICHE_SAINT_CHAMOND: FicheLocale = {
     tissu:
       "L’Urssaf compte à Saint-Chamond, à fin 2025, 865 employeurs privés et 7 130 salariés. Par le nombre d’établissements, le commerce arrive premier (183), devant les services scientifiques et administratifs (146) et la construction (115). L’emploi dessine une autre carte : 52 établissements classés dans les autres industries rassemblent 1 391 salariés, davantage que les 183 commerces et leurs 1 254 salariés. Les transports pèsent 241 salariés pour 32 établissements, l’agroalimentaire 126 pour 21.",
     ecosysteme:
-      "Saint-Chamond ne figure pas parmi les communes où nous avons pu confirmer un établissement d’enseignement supérieur par un site officiel ; nous n’en citons donc aucun. Les repères voisins se trouvent tous à Saint-Étienne : l’Université Jean Monnet, l’école d’ingénieurs Mines Saint-Étienne, dont l’industrie et la santé du futur sont les deux piliers, et la Cité du design, au cœur du quartier créatif dont Saint-Étienne Métropole porte le renouvellement. Ces trois établissements, sans lien contractuel avec nous, ne sont cités que pour situer Saint-Chamond dans le bassin stéphanois.",
-    zone: "Selon Saint-Étienne Métropole, la zone Stelytec, à Saint-Chamond, est dédiée aux activités industrielles, dont la mécanique, la métallurgie et la transformation des matériaux. Saint-Chamond est l’une des 53 communes de cette intercommunalité (408 391 habitants), avec Firminy, Rive-de-Gier, L’Horme, La Grand-Croix et Le Chambon-Feugerolles pour voisines. Nous venons chez vous : 2 à 4 h d’audit, puis 4 h de formation pour 15 personnes au plus ; le lieu se choisit pendant un Diagnostic IA gratuit de 45 minutes.",
+      "Les repères d’enseignement et de création du bassin se trouvent à Saint-Étienne : l’Université Jean Monnet, l’école d’ingénieurs Mines Saint-Étienne, tournée vers l’industrie et la santé, et la Cité du design, lieu de création et de formation au design. Ces établissements sont cités comme repères du bassin, sans aucun lien avec nous.",
+    zone: "Saint-Chamond est l’une des 53 communes de Saint-Étienne Métropole (408 391 habitants) ; Rive-de-Gier, L’Horme et La Grand-Croix, dans la vallée du Gier, en font partie, et leurs entreprises peuvent réserver comme celles de la ville-centre. Dans cette vallée comme à Saint-Chamond même, la journée se tient dans l’entreprise, après un échange gratuit.",
   },
   faqLocale: [
     {
@@ -191,11 +191,11 @@ export const FICHE_SAINT_CHAMOND: FicheLocale = {
     },
     {
       q: "Une entreprise de Rive-de-Gier ou de Firminy peut-elle réserver ?",
-      a: "Oui. Rive-de-Gier et Firminy figurent parmi les 53 communes de la métropole stéphanoise, et rien ne limite la demande à Saint-Chamond. Personne de notre côté n’est installé dans la vallée du Gier : c’est l’équipe qui monte chez vous, avec une salle suffisante pour 15 personnes. Jour et adresse se calent ensemble pendant le Diagnostic IA gratuit, avant de réserver.",
+      a: "Oui. Rive-de-Gier et Firminy figurent parmi les 53 communes de la métropole stéphanoise, et les entreprises de ces communes sont accueillies comme celles de Saint-Chamond. Une salle suffisante pour 15 personnes convient. Jour et adresse se calent ensemble pendant le Diagnostic IA gratuit, avant de réserver.",
     },
     {
       q: "Que dit l’Urssaf des services aux entreprises à Saint-Chamond ?",
-      a: "Elles forment le deuxième secteur de la commune : 146 établissements et 1 141 salariés au 31 décembre 2025. Un tel total ne dit rien de vos manques propres. Le matin, nous observons comment circulent vos devis, vos relances et vos comptes rendus ; l’après-midi, quelques usages choisis ensemble sont essayés sur vos documents, sans présupposé sur la taille de la structure.",
+      a: "Ils forment le deuxième secteur de la commune : 146 établissements et 1 141 salariés au 31 décembre 2025. Un tel total ne dit rien de vos manques propres. L’audit regarde comment circulent vos devis, vos relances et vos comptes rendus ; l’après-midi, quelques usages choisis ensemble sont essayés sur vos documents, sans présupposé sur la taille de la structure.",
     },
   ],
   identite: {
