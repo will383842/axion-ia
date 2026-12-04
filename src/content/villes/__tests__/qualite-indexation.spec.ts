@@ -88,8 +88,9 @@ describe("porte de qualité · critères", () => {
     const N = 400;
     const texte = (debut: number, n: number) =>
       Array.from({ length: n }, (_, i) => mot(debut + i)).join(" ");
+    const { identite: _sansIdentite, ...baseSansIdentite } = base;
     const synth = (slug: string, nom: string, prose: string): FicheLocale => ({
-      ...base,
+      ...baseSansIdentite,
       slug,
       nomVille: nom,
       prose: { tissu: prose, ecosysteme: "", zone: "" },

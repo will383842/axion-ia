@@ -172,4 +172,32 @@ export const FICHE_AMIENS: FicheLocale = {
       a: "L’Urssaf dénombre 95 établissements de transports et 2 820 salariés sur la commune. Une entreprise de ce secteur peut venir avec ses courriels de clients, ses lettres de réclamation ou ses consignes aux conducteurs, une fois les noms retirés. Nous ne touchons pas à vos logiciels de tournée : la journée porte sur les écrits courants et sur la manière de les rédiger plus vite.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "La cathédrale Notre-Dame, bâtie pour l’essentiel entre 1220 et 1288 et inscrite au patrimoine mondial de l’UNESCO en 1981, domine la ville : l’inventaire du patrimoine des Hauts-de-France lui donne la voûte la plus haute de France après Beauvais.",
+        sources: [
+          "https://whc.unesco.org/document/217898",
+          "https://inventaire-qualif.hautsdefrance.fr/dossier/pdf/397b88aa-425b-4d37-a5bd-353d9cdffcbd/cathedrale-notre-dame-d-amiens-anciennes-basiliques-saint-firmin-et-sainte-marie.pdf",
+        ],
+      },
+      {
+        texte:
+          "Les hortillonnages, jardins et maraîchages gagnés sur les marais, étendent environ 300 hectares traversés par quelque 65 km de canaux, les rieux ; il n’y reste que quelques hortillons.",
+        sources: [
+          "https://www.amiens-tourisme.com/sites/amiens-tourisme.qualif.faire-savoir.com/files/atoms/files/livret-hortillonnages_refonte_08-23_v2_2.pdf",
+        ],
+      },
+      {
+        texte:
+          "Jules Verne a siégé au conseil municipal d’Amiens à partir de 1888. Dans le quartier Saint-Leu, la maison de négoce textile fondée en 1794 est devenue manufacture de velours : le tissage a longtemps fait vivre la ville.",
+        sources: [
+          "https://www.amiens.fr/content/download/61346/1180649/file/flyer-MDJV-EN.pdf",
+          "https://inventaire.hautsdefrance.fr/dossier/pdf/7139cb73-afc7-4087-a718-56f19741fa8a/ancien-tissage-de-toiles-et-de-velours-dit-manufacture-de-velours-cosserat.pdf",
+        ],
+      },
+    ],
+  },
 };
