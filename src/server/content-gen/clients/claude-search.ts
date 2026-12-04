@@ -65,6 +65,10 @@ export class FactCheckClaudeError extends Error {
     readonly code: "appel" | "reponse_invalide" | "plafond_ou_config" | "cle_absente",
     /** Statut HTTP d'origine (lu par la rotation de clés : 400/402 crédit, 401/403 clé). */
     readonly status?: number,
+    /** Coût déjà engagé quand l'échec survient (réponse reçue et payée, ou réservation maximale). */
+    readonly coutUsd?: number,
+    /** Sous-cause courte (`usage_absent`, `pause_turn`, `max_tokens`…) : lisible dans la trace. */
+    readonly detail?: string,
   ) {
     super(message);
     this.name = "FactCheckClaudeError";
@@ -78,6 +82,8 @@ interface BlocReponse {
   readonly text?: string;
   readonly content?: unknown;
   readonly citations?: ReadonlyArray<{ url?: string; title?: string }>;
+  /** Nom de l'outil, sur les blocs `server_tool_use`. */
+  readonly name?: string;
 }
 export interface ReponseMessages {
   readonly content: ReadonlyArray<BlocReponse>;
@@ -95,6 +101,18 @@ export interface ReponseMessages {
 }
 
 export type AppelMessages = (corps: Record<string, unknown>) => Promise<ReponseMessages>;
+
+/**
+ * Recherches facturées. L'API OMET `server_tool_use` quand le modèle n'a lancé aucune recherche
+ * (il répond alors de mémoire) : ce n'est pas une réponse invalide. Compteur absent ⇒ on compte
+ * les blocs `server_tool_use` de recherche réellement présents (0 s'il n'y en a pas).
+ */
+export function recherchesFacturees(reponse: ReponseMessages): number {
+  const n = reponse.usage?.server_tool_use?.web_search_requests;
+  if (typeof n === "number") return n;
+  return reponse.content.filter((b) => b.type === "server_tool_use" && b.name === "web_search")
+    .length;
+}
 
 /** Message d'erreur de l'API, borné et débarrassé de toute clé (jamais le corps brut). */
 async function messageErreurApi(rep: Response): Promise<string> {
@@ -347,18 +365,16 @@ export async function verifierAffirmationsAvecClaude(
 
   // 3. Solde au coût RÉEL (jetons + recherches). Usage absent = réservation maximale gardée.
   const usage = reponse.usage;
-  const recherches = usage?.server_tool_use?.web_search_requests;
-  if (
-    !usage ||
-    typeof usage.input_tokens !== "number" ||
-    typeof usage.output_tokens !== "number" ||
-    typeof recherches !== "number"
-  ) {
+  if (!usage || typeof usage.input_tokens !== "number" || typeof usage.output_tokens !== "number") {
     throw new FactCheckClaudeError(
       "Usage absent de la réponse : coût non établi, réservation maximale conservée",
       "reponse_invalide",
+      undefined,
+      fraisFixesMaxUsd(),
+      "usage_absent",
     );
   }
+  const recherches = recherchesFacturees(reponse);
   const lecture = usage.cache_read_input_tokens ?? 0;
   const ecriture = usage.cache_creation_input_tokens ?? 0;
   const coutUsd =
@@ -374,6 +390,9 @@ export async function verifierAffirmationsAvecClaude(
     throw new FactCheckClaudeError(
       `Réponse incomplète (${reponse.stop_reason}) : article non vérifié`,
       "reponse_invalide",
+      undefined,
+      coutUsd,
+      reponse.stop_reason,
     );
   }
   const { sources, erreurs } = sourcesDeLaRecherche(reponse);
