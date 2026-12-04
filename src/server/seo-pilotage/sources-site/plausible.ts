@@ -4,7 +4,7 @@
  * `src/server/analytics/visites-ia.ts` ; objectif de conversion facultatif : `PLAUSIBLE_GOAL_CONVERSION`.
  * Absente, injoignable ou en erreur : « indisponible », jamais zéro. La clé ne sort jamais d'ici.
  */
-import { REFERENTS_IA } from "@/lib/analytics/referents-ia";
+import { REFERENTS_IA } from "@/lib/analytics/referents-ia-pur";
 
 import { classerOrigine, cheminSeul } from "./referents";
 import type { LignePagePlausible, ResultatPlausible } from "./types";
