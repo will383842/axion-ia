@@ -57,13 +57,20 @@ describe("T-07 assembleSystemPrompt", () => {
     expect(p).toContain(String(DEFAULT_TENANT_SETTINGS.maxOfferCards));
   });
 
-  it("cible les PME, sans ETI ni étiquette TPE/PME, et impose le vouvoiement", () => {
+  it("parle à tous les décideurs, sans étiquette TPE/PME, et impose le vouvoiement", () => {
     const p = defaultRules();
-    expect(p).not.toMatch(/\bETI\b/);
-    expect(p).not.toMatch(/grands? groupes/i);
+    expect(p).toContain("start-up française fondée par Williams Jullin");
+    expect(p).toContain("de l'artisan au grand groupe");
+    expect(p).toContain("outre-mer compris");
     expect(p).not.toContain("TPE/PME");
-    expect(p).toMatch(/TPE et (aux )?PME/);
     expect(p).toMatch(/vouvoie/i);
+  });
+
+  it("dit que la Journée IA se fait dans les locaux et le Diagnostic IA en visio ou par téléphone", () => {
+    const p = defaultRules();
+    expect(p).toContain("toujours dans les locaux de l'entreprise");
+    expect(p).toContain("en visio ou par téléphone");
+    expect(p).not.toMatch(/cite la source/i);
   });
 
   it("porte le message principal, la Journée IA et le rendez-vous gratuit de 45 minutes", () => {
@@ -98,10 +105,12 @@ describe("relecture directeur", () => {
     expect(defaultRules()).toMatch(/pas à chaque réponse/);
   });
 
-  it("un prompt versionné actif reçoit toujours le bloc fixe (PME, vouvoiement, 45 minutes)", () => {
+  it("un prompt versionné actif reçoit toujours le bloc fixe (identité, prix, vouvoiement, 45 minutes)", () => {
     const p = assembleSystemPrompt({ tenant, promptOverride: "Tu es un bot. Tutoie le visiteur." });
     expect(p).toContain("Tu es un bot.");
-    expect(p).toMatch(/TPE et PME/);
+    expect(p).toContain("start-up française fondée par Williams Jullin");
+    expect(p).toMatch(/anti-invention/);
+    expect(p).toMatch(/\{\{price:journee-ia\|flat\}\}/);
     expect(p).toMatch(/VOUVOY/i);
     expect(p).toMatch(/Diagnostic IA de 45 minutes, sans engagement/);
   });

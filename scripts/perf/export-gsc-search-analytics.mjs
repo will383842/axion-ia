@@ -76,7 +76,7 @@ function isoWeek(d = new Date()) {
  * Pattern identique à `src/server/content-gen/seo/gsc-client.ts` (cohérence
  * stack auth GSC end-to-end).
  */
-async function getAccessToken() {
+export async function getAccessToken() {
   const clientId = process.env.GSC_OAUTH_CLIENT_ID;
   const clientSecret = process.env.GSC_OAUTH_CLIENT_SECRET;
   const refreshToken = process.env.GSC_OAUTH_REFRESH_TOKEN;
@@ -229,7 +229,7 @@ export async function fetchAllRows(fetchPage, rowLimit = ROW_LIMIT) {
 function csvCell(v) {
   // Anti-injection de formule à l'ouverture dans Excel / Sheets.
   let t = String(v);
-  if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+  if (/^[=+\-@\t\r\n]/.test(t)) t = `'${t}`;
   return `"${t.replace(/"/g, '""').replace(/[\r\n]+/g, " ")}"`;
 }
 
@@ -247,7 +247,7 @@ export function rowsToCsvDimensions(rows, dimensions) {
   return [header, ...lines].join("\n") + "\n";
 }
 
-async function fetchPageRows(token, body) {
+export async function fetchPageRows(token, body) {
   const res = await fetch(
     `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(PROPERTY_URL)}/searchAnalytics/query`,
     {

@@ -58,7 +58,9 @@ import {
 import {
   jugerAdmission,
   LIBELLE_PIECE,
+  messagePiecesManquantes,
   MOTIFS_A_RETRANSMETTRE,
+  piecesObligatoiresManquantes,
   sirenValide,
   type TypePiece,
 } from "./regles";
@@ -353,6 +355,10 @@ export async function preparerDecision(
   const base = { destinataire: d.email, entityType: "ApporteurReseau" as const, entityId: d.id };
   const mot = note?.trim() || null;
   if (decision === "contresigner") {
+    // Pièce OBLIGATOIRE absente (décision du 04/12/2026) : refus AVANT tout appel réseau et toute
+    // écriture. Seule la liste `PIECES_OBLIGATOIRES` décide ; l'interface ne fait que l'afficher.
+    const manque = messagePiecesManquantes(piecesObligatoiresManquantes(d.pieces));
+    if (manque) return { ok: false, message: manque };
     const { blocage, registre, verdict, raison, preuve } = await controleRegistre(
       d.siren,
       d.siret ?? null,
