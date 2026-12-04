@@ -131,8 +131,8 @@ export const NOMS_HOMONYMES: ReadonlySet<string> = (() => {
  * Trois villes à fiche ont un titre écrit à la main (`surcharges-meta.ts`).
  */
 export function titreVille(v: VilleLocale, homonyme = NOMS_HOMONYMES.has(v.nameFr)): string {
-  const surcharge = SURCHARGES_META[v.slug];
-  if (surcharge) return surcharge.titre;
+  const texteMain = SURCHARGES_META[v.slug];
+  if (texteMain) return texteMain.titre;
   const nom = homonyme ? `${v.nameFr} (${codeDepartement(v)})` : v.nameFr;
   const a = aVille(nom);
   return premierQuiTient(
@@ -150,8 +150,8 @@ export function titreVille(v: VilleLocale, homonyme = NOMS_HOMONYMES.has(v.nameF
 
 /** Meta description d'une page ville (≤ 155, le prix vient du jeton). */
 export function descriptionVille(v: VilleLocale): string {
-  const surcharge = SURCHARGES_META[v.slug];
-  if (surcharge) return remplacerJetons(surcharge.description);
+  const texteMain = SURCHARGES_META[v.slug];
+  if (texteMain) return remplacerJetons(texteMain.description);
   const a = aVille(v.nameFr);
   const dep = nomDepartement(v);
   const code = codeDepartement(v);
@@ -233,8 +233,8 @@ export function descriptionHub(): string {
 
 /** Le h1 d'une page ville. */
 export function h1Ville(v: Pick<VilleLocale, "nameFr"> & { readonly slug?: string }): string {
-  const surcharge = v.slug ? SURCHARGES_META[v.slug] : undefined;
-  if (surcharge) return surcharge.h1;
+  const texteMain = v.slug ? SURCHARGES_META[v.slug] : undefined;
+  if (texteMain) return texteMain.h1;
   return `Formation IA en entreprise ${aVille(v.nameFr)} : une journée dans vos locaux`;
 }
 
@@ -247,8 +247,8 @@ export function h1Region(r: RegionLocale): string {
 export function paragrapheHeroVille(
   v: Pick<VilleLocale, "nameFr"> & { readonly slug?: string },
 ): string {
-  const surcharge = v.slug ? SURCHARGES_META[v.slug] : undefined;
-  if (surcharge) return surcharge.paragrapheHero;
+  const texteMain = v.slug ? SURCHARGES_META[v.slug] : undefined;
+  if (texteMain) return texteMain.paragrapheHero;
   return `La Journée IA se tient dans vos locaux ${aVille(v.nameFr)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
 }
 
