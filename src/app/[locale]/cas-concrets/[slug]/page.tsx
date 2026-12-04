@@ -89,8 +89,6 @@ export default async function CaseStudyPage({ params }: Props) {
       articleSection: isFr ? cs.industry : cs.industryEn,
       keywords: [cs.industry, cs.industryEn, cs.size ?? ""].filter(Boolean),
     }),
-    aiGenerated: true,
-    additionalType: "https://schema.org/AIGeneratedContent",
   };
 
   // Audit E-E-A-T 2026-06-22 (P0) — Review JSON-LD RETIRÉ.

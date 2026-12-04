@@ -24,6 +24,7 @@ import {
   seuilGarantieEur,
 } from "@/content/journee-ia-commun";
 import { formatAmount } from "@/content/pricing";
+import { altSecteur } from "@/content/secteurs/alt-secteurs";
 import { EFFECTIF_CIBLE, MICRO_TEXTE_RDV } from "@/content/offre";
 import { reponseReference } from "@/content/questions-reference";
 
@@ -46,10 +47,6 @@ const POINT_DE_COUPURE = GARANTIE_PHRASE.indexOf(COUPURE_GARANTIE);
 if (POINT_DE_COUPURE < 0) {
   throw new Error("GARANTIE_PHRASE ne contient plus « vous êtes remboursé sur demande écrite ».");
 }
-
-/** Texte alternatif d'une tuile secteur : le même que celui du manifeste d'images (`page-images.ts`). */
-const ALT = (libelle: string) =>
-  `Illustration du secteur « ${libelle} », l'un des secteurs d'activité accompagnés par Axion-IA.`;
 
 export const CONTENU = {
   heros: {
@@ -173,7 +170,8 @@ export const CONTENU = {
       "« Dans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons, nous les chiffrons dans le rapport et nous les rendons à votre productivité, à votre rentabilité et à votre chiffre d’affaires. Nous en sommes sûrs au point de garantir la journée sur les gains identifiés. »",
     signature: "Williams Jullin, fondateur d’Axion-IA",
     lien: "Voir le parcours de Williams Jullin",
-    altPortrait: "Portrait de Williams Jullin, fondateur d’Axion-IA",
+    altPortrait:
+      "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
   },
 
   raisonsTitre: "Six raisons concrètes de nous choisir",
@@ -236,27 +234,31 @@ export const CONTENU = {
       "Chaque entreprise a ses propres problématiques. Nous partons des vôtres : ce qui prend du temps à vos équipes, ce qui vous coûte, ce qui bloque. Et nous parlons votre métier, avec vos mots et vos exemples.",
     // `slug` = clé de `SECTOR_PHOTO_CREDITS` (le fichier est `/illustrations/secteurs/<slug>.avif`).
     tuiles: [
-      { libelle: "BTP et artisans", slug: "artisanat_services", alt: ALT("BTP et artisans") },
+      {
+        libelle: "BTP et artisans",
+        slug: "artisanat_services",
+        alt: altSecteur("artisanat_services"),
+      },
       {
         libelle: "Industrie et logistique",
         slug: "industrie_logistique",
-        alt: ALT("Industrie et logistique"),
+        alt: altSecteur("industrie_logistique"),
       },
-      { libelle: "Commerce", slug: "commerce_retail", alt: ALT("Commerce") },
+      { libelle: "Commerce", slug: "commerce_retail", alt: altSecteur("commerce_retail") },
       {
         libelle: "Santé et médico-social",
         slug: "sante_medecine",
-        alt: ALT("Santé et médico-social"),
+        alt: altSecteur("sante_medecine"),
       },
       {
         libelle: "Cabinets comptables et juridiques",
         slug: "juridique",
-        alt: ALT("Cabinets comptables et juridiques"),
+        alt: altSecteur("juridique"),
       },
       {
         libelle: "Hôtellerie et restauration",
         slug: "restauration_hotellerie",
-        alt: ALT("Hôtellerie et restauration"),
+        alt: altSecteur("restauration_hotellerie"),
       },
     ],
     aussiDebut: "Aussi :",
