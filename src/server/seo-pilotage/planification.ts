@@ -37,6 +37,8 @@ export const PATTERN_SEO_META_STATIQUES = "47 10 * * *";
 export const PATTERN_SEO_EXPLORATION = "37 7 * * *";
 /** Exploration par dossier (lot 26) : le lundi, 07 h 57 à Paris, hebdomadaire ; jamais sur la minute 0. Éteinte par `EXPLORATION_DOSSIERS_ENABLED`. */
 export const PATTERN_SEO_EXPLORATION_DOSSIERS = "57 7 * * 1";
+/** Sources du site (lot 31) : tous les jours, 09 h 57 à Paris, après la collecte et le recalcul ; jamais sur la minute 0. Éteinte par `SOURCES_SITE_ENABLED`. */
+export const PATTERN_SEO_SOURCES_SITE = "57 9 * * *";
 
 /** Sondes hors API (lot 15) : le mardi, 09 h 07 à Paris (hors des créneaux du lundi). Éteintes par `SEO_SONDES_ENABLED`. */
 export const PATTERN_SEO_SONDES = "7 9 * * 2";

@@ -76,6 +76,8 @@ export const TACHES_SEO_PILOTAGE = [
   "hote",
   // Lot 30 : contrôle des métadonnées des images (mesure seule), À LA FIN.
   "controle-images",
+  // Lot 31 : sources du site (Plausible, Sentry, IndexNow), À LA FIN, éteinte par `SOURCES_SITE_ENABLED`.
+  "sources-site",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -361,6 +363,20 @@ export async function runSeoPilotageJob(
       // Un état fixe seulement : jamais une URL, un chemin ni un contenu de robots.txt.
       (b.etat === "ok" ? console.log : console.warn)(
         `[seo-pilotage-worker] hote (${mode}) : ${b.etat}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "sources-site") {
+      const { tacheSourcesSite } = await import("@/server/seo-pilotage/sources-site");
+      const b = await tacheSourcesSite({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] sources-site sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des états et des nombres seulement : jamais une clé, une URL ni une requête.
+      console.log(
+        `[seo-pilotage-worker] sources-site (${mode}) : plausible ${b.plausible}, sentry ${b.sentry}, ` +
+          `${b.alertes} alerte(s), indexnow ${b.indexnow.issue === "fait" ? `${b.indexnow.envoyees} envoyée(s)` : b.indexnow.motif}`,
       );
       return { issue: "fait", tache };
     }
