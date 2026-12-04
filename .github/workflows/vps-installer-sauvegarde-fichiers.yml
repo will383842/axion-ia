@@ -1,0 +1,109 @@
+name: VPS — installer la sauvegarde des fichiers (manuel)
+
+# Copie scripts/vps/run-files-backup.sh sur le VPS (/opt/axion-ia/), installe les 3 lignes
+# cron (quotidien, hebdomadaire, mensuel) sans doublon et sans toucher aux autres lignes du
+# crontab, puis, si demandé, lance une sauvegarde « daily » et affiche la fin du journal.
+# Le script retrouve lui-même les volumes /var/data/editorial-media et /var/data/guides-reseau
+# par `docker inspect` du conteneur de l'app. Aucun secret n'est affiché par ce workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      lancer_une_fois:
+        description: "Lancer une sauvegarde daily tout de suite après l'installation"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vps-installer-sauvegarde-fichiers
+  cancel-in-progress: false
+
+jobs:
+  installer:
+    name: Installer le script et le cron
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Préparer SSH
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HETZNER_SSH_KEY:-}" ]; then
+            echo "::error::secret HETZNER_SSH_KEY absent"
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -o BatchMode=yes root@178.105.55.15 'echo SSH_OK'
+
+      - name: Copier le script (ancienne copie gardée en .bak)
+        run: |
+          set -euo pipefail
+          bash -n scripts/vps/run-files-backup.sh
+          scp -o BatchMode=yes scripts/vps/run-files-backup.sh root@178.105.55.15:/tmp/run-files-backup.sh.new
+          ssh -o BatchMode=yes root@178.105.55.15 'bash -s' <<'REMOTE'
+          set -eu
+          mkdir -p /opt/axion-ia
+          DEST=/opt/axion-ia/run-files-backup.sh
+          if [ -f "$DEST" ]; then
+            cp -p "$DEST" "$DEST.bak.$(date -u +%Y%m%d-%H%M%S)"
+          fi
+          bash -n /tmp/run-files-backup.sh.new
+          install -m 750 /tmp/run-files-backup.sh.new "$DEST"
+          rm -f /tmp/run-files-backup.sh.new
+          bash -n "$DEST"
+          ls -l "$DEST"
+          REMOTE
+
+      - name: Installer le cron (idempotent)
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes root@178.105.55.15 'bash -s' <<'REMOTE'
+          set -eu
+          ACTUEL=$(crontab -l 2>/dev/null || true)
+          NOUVEAU=$(printf '%s\n' "$ACTUEL" | grep -v 'run-files-backup.sh' || true)
+          LIGNES='15 4 * * *   /opt/axion-ia/run-files-backup.sh daily >> /var/log/files-backup.log 2>&1
+          30 4 * * 0   /opt/axion-ia/run-files-backup.sh weekly >> /var/log/files-backup.log 2>&1
+          30 5 1 * *   /opt/axion-ia/run-files-backup.sh monthly >> /var/log/files-backup.log 2>&1'
+          LIGNES=$(printf '%s\n' "$LIGNES" | sed 's/^ *//')
+          if [ -n "$NOUVEAU" ]; then
+            printf '%s\n%s\n' "$NOUVEAU" "$LIGNES" | crontab -
+          else
+            printf '%s\n' "$LIGNES" | crontab -
+          fi
+          echo "── crontab (lignes files-backup) ──"
+          crontab -l | grep files-backup
+          REMOTE
+
+      - name: Volumes montés trouvés
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes root@178.105.55.15 'bash -s' <<'REMOTE'
+          set -eu
+          APP_CT=$(docker ps --filter "name=mqbmlz1bcwsdwi3t9fxsllqt" --format '{{.Names}}' | head -1)
+          echo "Conteneur app : $APP_CT"
+          docker inspect -f '{{range .Mounts}}{{.Type}}|{{.Name}}|{{.Source}}|{{.Destination}}{{"\n"}}{{end}}' "$APP_CT" \
+            | awk -F'|' '$4 == "/var/data/editorial-media" || $4 == "/var/data/guides-reseau" || $4 == "/var/data/image-bank" {print "monté : " $4 " (" $1 ") <- " ($1=="volume" ? $2 : $3)}'
+          REMOTE
+
+      - name: Lancer une sauvegarde daily
+        if: ${{ inputs.lancer_une_fois }}
+        run: |
+          set -euo pipefail
+          status=0
+          ssh -o BatchMode=yes root@178.105.55.15 '/opt/axion-ia/run-files-backup.sh daily' > "$RUNNER_TEMP/sauvegarde.log" 2>&1 || status=$?
+          echo "── 30 dernières lignes ──"
+          tail -n 30 "$RUNNER_TEMP/sauvegarde.log"
+          if [ "$status" -ne 0 ]; then
+            echo "::error::la sauvegarde a échoué (code $status)"
+            exit "$status"
+          fi
