@@ -51,7 +51,8 @@ export async function GET(
   const session = await auth();
   if (!session?.user?.id) return refus(401, "Session expirée : reconnectez-vous.");
   const role = (session.user as { role?: string }).role ?? "";
-  if (!peutLireContratEtPiecesApporteur(role)) return refus(403, "Réservé aux administrateurs.");
+  if (!peutLireContratEtPiecesApporteur(role))
+    return refus(403, "Accès réservé à l'administration, à la qualité et au secrétariat.");
   const { id, pieceId } = await params;
   if (!UUID.test(id) || !UUID.test(pieceId)) return refus(404, "Pièce introuvable.");
   const p = await lireOctetsPiece(id.toLowerCase(), pieceId.toLowerCase());

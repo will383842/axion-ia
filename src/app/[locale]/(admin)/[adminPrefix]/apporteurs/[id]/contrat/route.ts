@@ -6,8 +6,8 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
-import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { prisma } from "@/lib/prisma";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { lireContratPdf } from "@/features/apporteurs-reseau/verification";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import { peutLireContratEtPiecesApporteur } from "@/server/auth/habilitations";
@@ -33,13 +33,14 @@ export async function GET(
   const session = await auth();
   if (!session?.user?.id) return refus(401, "Session expirée : reconnectez-vous.");
   const role = (session.user as { role?: string }).role ?? "";
-  if (!peutLireContratEtPiecesApporteur(role)) return refus(403, "Réservé aux administrateurs.");
+  if (!peutLireContratEtPiecesApporteur(role))
+    return refus(403, "Accès réservé à l'administration, à la qualité et au secrétariat.");
   const { id } = await params;
   if (!UUID.test(id)) return refus(404, "Contrat introuvable.");
   const quel = new URL(req.url).searchParams.get("quel") === "signe" ? "signe" : "apporteur";
   const pdf = await lireContratPdf(id.toLowerCase(), quel);
   if (!pdf) return refus(404, "Contrat introuvable.");
-  // Trace de l'ouverture (qui, quand, quel document) : jamais bloquante, jamais le contenu du contrat.
+  // Trace de l'ouverture (qui, quel contrat) : jamais bloquante.
   try {
     await prisma.activityLog.create({
       data: {

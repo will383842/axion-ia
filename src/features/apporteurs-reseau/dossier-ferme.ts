@@ -8,3 +8,15 @@ const ETATS_FERMES: ReadonlyArray<string> = ["refuse", "resilie"];
 export function dossierFerme(statut: string | null | undefined): boolean {
   return statut != null && ETATS_FERMES.includes(statut);
 }
+
+/**
+ * Règle UNIQUE de dépôt (console, espace apporteur et `deposerPiece`) : `refuse` → aucun dépôt ;
+ * `resilie` → SEULE l'attestation de vigilance URSSAF reste possible (décision de Williams,
+ * 04/12/2026), car elle sert à payer les commissions encore dues après la résiliation.
+ */
+const PIECES_APRES_RESILIATION: ReadonlyArray<string> = ["vigilance"];
+
+export function depotAutorise(statut: string | null | undefined, typePiece: string): boolean {
+  if (statut === "resilie") return PIECES_APRES_RESILIATION.includes(typePiece);
+  return !dossierFerme(statut);
+}

@@ -34,7 +34,7 @@ import {
 import { libererSiPiecesValides } from "./commissions";
 import { deposerPiece } from "./donnees";
 import { MESSAGES_DEPOT, TAILLE_MAX_PIECE_MOBILE } from "@/server/pieces/depot-controle";
-import { dossierFerme, MESSAGE_DOSSIER_FERME } from "./dossier-ferme";
+import { depotAutorise, MESSAGE_DOSSIER_FERME } from "./dossier-ferme";
 import { ajouterMois, VIGILANCE_VALIDITE_MOIS } from "./regles";
 import { apercu, type ApercuRendu } from "./apercu-envoi";
 import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
@@ -132,9 +132,9 @@ export async function deposerPieceAdminAction(fd: FormData): Promise<Retour> {
     select: { id: true, statut: true },
   });
   if (!fiche) return { ok: false, message: "Dossier inconnu." };
-  // Dossier fermé (décision de Williams, 04/12/2026) : la garde serveur fait foi, AVANT toute
+  // Dossier fermé (décision de Williams, 04/12/2026) : pré-contrôle pour le message (la garde de `deposerPiece`, dans la transaction, fait foi), AVANT toute
   // écriture de fichier ou de base. L'interface peut masquer le bouton, elle ne protège rien.
-  if (dossierFerme(fiche.statut)) return { ok: false, message: MESSAGE_DOSSIER_FERME };
+  if (!depotAutorise(fiche.statut, type)) return { ok: false, message: MESSAGE_DOSSIER_FERME };
 
   const libelle = type === "autre" ? texteChamp(fd, "libelle", 120) : "";
   if (type === "autre" && libelle.length < 2)

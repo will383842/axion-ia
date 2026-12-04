@@ -52,6 +52,16 @@ describe("dépôt d'une pièce sur un dossier fermé", () => {
     expect(m.log).not.toHaveBeenCalled();
   });
 
+  it("dossier résilié + attestation de vigilance : accepté (commissions encore dues)", async () => {
+    m.fiche.mockResolvedValue({ id: APP, statut: "resilie" });
+    const fd = form();
+    fd.set("type", "vigilance");
+    fd.set("dateDelivrance", new Date().toISOString().slice(0, 10));
+    const r = await deposerPieceAdminAction(fd);
+    expect(r.ok).toBe(true);
+    expect(m.deposer).toHaveBeenCalledTimes(1);
+  });
+
   it.each(["dossier_en_cours", "a_verifier", "a_completer", "signe"])(
     "dossier %s (ouvert) : dépôt accepté",
     async (statut) => {

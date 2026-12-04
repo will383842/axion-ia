@@ -52,8 +52,7 @@ import {
   signerContrat,
 } from "@/features/apporteurs-reseau/signature";
 
-import { dossierFerme, MESSAGE_DOSSIER_FERME } from "@/features/apporteurs-reseau/dossier-ferme";
-
+import { depotAutorise, MESSAGE_DOSSIER_FERME } from "@/features/apporteurs-reseau/dossier-ferme";
 import { TEXTES } from "./textes";
 
 export type Resultat = { ok: true } | { ok: false; message: string };
@@ -276,16 +275,6 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
   const dossier = await lireDossierParLien(lien(fd.get("id")), lien(fd.get("jeton")));
   if (!dossier) return NEUTRE;
   const type = champ(fd, "type", 30) as TypePiece;
-  // Dossier fermé (décision de Williams, 04/12/2026), contrôle SERVEUR : refusé = aucune pièce ;
-  // résilié = seule l'attestation de vigilance URSSAF (pour toucher les commissions encore dues).
-  if (dossier.statut === "refuse") return { ok: false, message: MESSAGE_DOSSIER_FERME };
-  if (dossierFerme(dossier.statut) && type !== "vigilance") {
-    return {
-      ok: false,
-      message:
-        "Ce contrat est terminé : vous ne pouvez plus déposer que votre attestation de vigilance URSSAF.",
-    };
-  }
   // Mode restreint (retiré du réseau ou contrat résilié, argent en jeu) : SEULES les
   // attestations de vigilance.
   // À l'état « à vérifier », seules les pièces DEMANDÉES par la console se redéposent : la liste
@@ -297,6 +286,8 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
         demandees: piecesDemandees(dossier),
       });
   if (!(deposables as readonly string[]).includes(type)) return NEUTRE;
+  // Même règle que la console et que `deposerPiece` (qui fait foi, dans la transaction).
+  if (!depotAutorise(dossier.statut, type)) return { ok: false, message: MESSAGE_DOSSIER_FERME };
 
   const fichier = fd.get("fichier");
   if (!(fichier instanceof File) || fichier.size === 0)
