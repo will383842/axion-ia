@@ -621,6 +621,13 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    tout ce qui enfile un e-mail. Même plomberie d'alerte que `health.ts` ;
   //    au troisième emprunteur, sortir `creerOuDedup` vers une zone neutre.
   "src/server/email/suppression.ts",
+  // ── Adresses en erreur (PR #2969) : les alertes d'adresse retenue (`alerte-retenue-depart.ts`) et le
+  //    bilan d'essai du balayage visio (`balayage.ts` + son test) normalisent la cible d'alerte via
+  //    `cibleIdAlerteDepuisTexte` (`alertes/cible-id`), fonction pure sans accès base : la cible doit être
+  //    un UUID comme celle de `creerOuDedup`. Les recopier ferait diverger la dérivation. Nommés seuls.
+  "src/server/email/alerte-retenue-depart.ts",
+  "src/server/visio/balayage.ts",
+  "src/server/visio/__tests__/le-bilan-de-l-essai-des-demandes-devient-une-alerte.spec.ts",
   // ── Demande d'effacement → mise à l'écart (décision de Williams du 11/11/2026) :
   //    l'alerte « à traiter à la main » est une alerte de la cloche, créée par
   //    `creerOuDedup` (code `rgpd_effacement_a_traiter`, au catalogue). Import
