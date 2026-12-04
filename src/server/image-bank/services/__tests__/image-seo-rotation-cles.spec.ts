@@ -28,6 +28,7 @@ vi.mock("@/env", () => ({ env: { NEXT_PUBLIC_SITE_URL: "https://example.test" } 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     imageAsset: { findUnique: mocks.findUnique },
+    imageAssetTranslation: { findMany: vi.fn().mockResolvedValue([]) },
     $transaction: mocks.transaction,
   },
 }));
