@@ -22,6 +22,20 @@ export interface LigneInspection {
   readonly canoniqueGoogle: string | null;
   readonly canoniqueDeclaree: string | null;
   readonly dernierPassageRobot: Date | null;
+  // Lot 11 : optionnels (une ancienne ligne ou un résultat partiel n'en porte pas).
+  readonly robotsTxtState?: string | null;
+  readonly pageFetchState?: string | null;
+  readonly indexingState?: string | null;
+  readonly resultatsEnrichis?: ResultatsEnrichis | null;
+}
+
+/** Résumé des résultats enrichis d'une page (types détectés, erreurs, avertissements). */
+export interface ResultatsEnrichis {
+  readonly verdict: string | null;
+  readonly types: readonly string[];
+  readonly erreurs: readonly string[];
+  readonly avertissements: readonly string[];
+  readonly tronque?: boolean;
 }
 
 export type ResultatInspection =
@@ -68,7 +82,11 @@ export const ERREURS_DE_SUITE_MAX = 5;
 
 const instant = (d: Date | null | undefined): number | null => (d ? d.getTime() : null);
 
-/** Vrai si une ligne doit être écrite : première ligne, ou un des cinq champs a changé. */
+const norm = (v: string | null | undefined): string | null => v ?? null;
+const jsonEnrichis = (v: ResultatsEnrichis | null | undefined): string | null =>
+  v ? JSON.stringify(v) : null;
+
+/** Vrai si une ligne doit être écrite : première ligne, ou un des champs a changé. */
 export function champsDifferents(
   avant: Omit<LigneInspection, "chemin"> | null,
   apres: Omit<LigneInspection, "chemin">,
@@ -79,7 +97,11 @@ export function champsDifferents(
     avant.couverture !== apres.couverture ||
     avant.canoniqueGoogle !== apres.canoniqueGoogle ||
     avant.canoniqueDeclaree !== apres.canoniqueDeclaree ||
-    instant(avant.dernierPassageRobot) !== instant(apres.dernierPassageRobot)
+    instant(avant.dernierPassageRobot) !== instant(apres.dernierPassageRobot) ||
+    norm(avant.robotsTxtState) !== norm(apres.robotsTxtState) ||
+    norm(avant.pageFetchState) !== norm(apres.pageFetchState) ||
+    norm(avant.indexingState) !== norm(apres.indexingState) ||
+    jsonEnrichis(avant.resultatsEnrichis) !== jsonEnrichis(apres.resultatsEnrichis)
   );
 }
 
@@ -130,6 +152,10 @@ export async function executerRotation(deps: DepsRotation): Promise<BilanRotatio
       canoniqueGoogle: r.resultat.canoniqueGoogle ?? null,
       canoniqueDeclaree: r.resultat.canoniqueDeclaree ?? null,
       dernierPassageRobot: r.resultat.dernierPassageRobot ?? null,
+      robotsTxtState: r.resultat.robotsTxtState ?? null,
+      pageFetchState: r.resultat.pageFetchState ?? null,
+      indexingState: r.resultat.indexingState ?? null,
+      resultatsEnrichis: r.resultat.resultatsEnrichis ?? null,
     };
     const avant = await deps.derniereLigne(page.chemin);
     if (champsDifferents(avant, apres)) {

@@ -6,7 +6,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { normaliserChemin } from "../donnees/chemins";
 import type { CandidatInspection } from "./priorites";
-import type { DepsRotation, LigneInspection } from "./rotation";
+import type { DepsRotation, LigneInspection, ResultatsEnrichis } from "./rotation";
 
 export const CLE_DERNIER_PASSAGE = "gsc:inspection:derniere";
 const JOUR_MS = 86_400_000;
@@ -16,6 +16,66 @@ type PrismaInspection = Pick<PrismaClient, "siteRoute" | "gscPageJour" | "gscIns
 export interface RedisPassages {
   hgetall(cle: string): Promise<Record<string, string>>;
   hset(cle: string, champ: string, valeur: string): Promise<unknown>;
+}
+
+/** Taille maximale (octets) du JSON des résultats enrichis enregistré. */
+export const TAILLE_MAX_ENRICHIS = 8 * 1024;
+const MESSAGE_MAX = 200;
+
+interface EntreeEnrichie {
+  readonly richResultType?: string;
+  readonly items?: ReadonlyArray<{
+    readonly issues?: ReadonlyArray<{ readonly issueMessage?: string; readonly severity?: string }>;
+  }>;
+}
+
+const octets = (r: ResultatsEnrichis): number => Buffer.byteLength(JSON.stringify(r));
+
+/**
+ * Résumé BORNÉ (8 Ko) du `richResultsResult` de Google. Si le résumé dépasse, on retire des
+ * messages par la fin (listes toujours des JSON valides) et on pose `tronque: true`.
+ * Aucune URL ni donnée de requête : seulement des types et des messages de Google.
+ */
+export function resumerResultatsEnrichis(
+  brut:
+    | { readonly verdict?: string; readonly detectedItems?: ReadonlyArray<EntreeEnrichie> }
+    | null
+    | undefined,
+): ResultatsEnrichis | null {
+  if (!brut) return null;
+  const types: string[] = [];
+  const erreurs: string[] = [];
+  const avertissements: string[] = [];
+  for (const e of brut.detectedItems ?? []) {
+    const type = (e.richResultType ?? "inconnu").slice(0, 80);
+    if (!types.includes(type)) types.push(type);
+    for (const it of e.items ?? []) {
+      for (const p of it.issues ?? []) {
+        const ligne = `${type} : ${(p.issueMessage ?? "").slice(0, MESSAGE_MAX)}`;
+        const gravite = (p.severity ?? "").toUpperCase();
+        if (gravite === "ERROR") erreurs.push(ligne);
+        else if (gravite === "WARNING") avertissements.push(ligne);
+      }
+    }
+  }
+  const r: { -readonly [K in keyof ResultatsEnrichis]: ResultatsEnrichis[K] } = {
+    verdict: brut.verdict?.slice(0, 40) ?? null,
+    types: types.slice(0, 50),
+    erreurs,
+    avertissements,
+  };
+  if (octets(r) <= TAILLE_MAX_ENRICHIS) return r;
+  r.tronque = true;
+  const e = [...erreurs];
+  const a = [...avertissements];
+  r.erreurs = e;
+  r.avertissements = a;
+  while (octets(r) > TAILLE_MAX_ENRICHIS && (e.length > 0 || a.length > 0)) {
+    // Les avertissements partent avant les erreurs.
+    if (a.length > 0) a.pop();
+    else e.pop();
+  }
+  return r;
 }
 
 function maxDate(a: Date | null, b: Date | null): Date | null {
@@ -119,12 +179,29 @@ export function accesLignes(
           canoniqueGoogle: true,
           canoniqueDeclaree: true,
           dernierPassageRobot: true,
+          robotsTxtState: true,
+          pageFetchState: true,
+          indexingState: true,
+          richResultsResult: true,
         },
       });
-      return l;
+      if (!l) return null;
+      const { richResultsResult, ...reste } = l;
+      // Une ancienne ligne porte NULL partout : lisible, sans erreur.
+      return {
+        ...reste,
+        resultatsEnrichis: (richResultsResult as ResultatsEnrichis | null) ?? null,
+      };
     },
     ecrireLigne: async (l: LigneInspection) => {
-      await prisma.gscInspection.create({ data: { ...l } });
+      const { resultatsEnrichis, ...champs } = l;
+      await prisma.gscInspection.create({
+        data: {
+          ...champs,
+          // JSON Prisma : NULL SQL quand il n'y a rien (et non le JSON `null`).
+          ...(resultatsEnrichis ? { richResultsResult: { ...resultatsEnrichis } } : {}),
+        },
+      });
     },
     marquerVue: async (chemin, quand) => {
       await redis.hset(CLE_DERNIER_PASSAGE, chemin, String(quand.getTime()));
