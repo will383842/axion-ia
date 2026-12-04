@@ -70,3 +70,50 @@ export function sirenFictif(): string {
     if (luhn(c)) return c;
   }
 }
+
+export type RoleAdmin =
+  "super_admin" | "admin" | "responsable_qualite" | "secretaire" | "editor" | "reader";
+
+export interface CompteAdminFictif {
+  email: string;
+  motDePasse: string;
+  role: RoleAdmin;
+}
+
+/** Compte d'administration FICTIF du rôle demandé (base locale seulement, mot de passe connu, sans 2FA). */
+export const compteAdmin = (role: RoleAdmin): CompteAdminFictif =>
+  monde<CompteAdminFictif>("admin-role", { role });
+
+/** Lecture directe de la fiche en base locale : statut, coordonnées déchiffrées, pièces. */
+export interface EtatApporteur {
+  statut: string;
+  email: string | null;
+  telephone: string | null;
+  adresse: string | null;
+  nbPieces: number;
+  /** « type:statut » de chaque pièce. */
+  pieces: string[];
+  versionLien: number;
+  nbChangementsIbanOuverts: number;
+}
+export const etatApporteur = (apporteurId: string): EtatApporteur =>
+  monde<EtatApporteur>("etat", { apporteurId });
+
+/** Dépose un contrat signé fictif (PDF minimal) dans le faux R2 et référence-le sur la fiche. */
+export const contratFictif = (apporteurId: string): void => {
+  monde("contrat", { apporteurId });
+};
+
+/** Pièce fictive (octets chiffrés) posée en base ; rend son identifiant. */
+export const pieceFictive = (apporteurId: string, type: "identite" | "rib" = "identite"): string =>
+  monde<{ id: string }>("piece", { apporteurId, type }).id;
+
+/** Une commission « due » (argent encore dû) : ouvre le mode restreint d'un contrat résilié. */
+export const commissionDue = (apporteurId: string, denomination?: string): void => {
+  monde("commission-due", { apporteurId, ...(denomination ? { denomination } : {}) });
+};
+
+/** Une demande de changement de compte ouverte (« à confirmer ») sur la fiche. */
+export const changementIbanOuvert = (apporteurId: string): void => {
+  monde("changement-iban-ouvert", { apporteurId });
+};
