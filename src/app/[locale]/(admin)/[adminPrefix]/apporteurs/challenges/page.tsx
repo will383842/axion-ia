@@ -50,6 +50,12 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link
+        href={`/fr/${adminPrefix}/apporteurs`}
+        className="text-[length:var(--text-admin-sm)] underline"
+      >
+        ← Apporteurs
+      </Link>
       <AdminPageHeader
         title="Challenges des apporteurs"
         description="Une invitation libre, jamais un objectif."
@@ -68,12 +74,12 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
         </p>
       </AdminCard>
       {messageRetour(sp.retour) ? (
-        <p role="status" className="text-[color:var(--color-admin-success)]">
+        <p role="status" className="admin-alert admin-alert-success">
           {messageRetour(sp.retour)}
         </p>
       ) : null}
       {messageErreur(sp.erreur) ? (
-        <p role="alert" className="text-[color:var(--color-admin-danger)]">
+        <p role="alert" className="admin-alert admin-alert-error">
           {messageErreur(sp.erreur)}
         </p>
       ) : null}
