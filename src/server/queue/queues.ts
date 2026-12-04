@@ -14,6 +14,7 @@ import {
   FUSEAU_SEO_PILOTAGE,
   PATTERN_SEO_CITABILITE,
   PATTERN_SEO_EXPLORATION,
+  PATTERN_SEO_LIENS,
   PATTERN_SEO_MESURE_EFFETS,
   PATTERN_SEO_META_STATIQUES,
   PATTERN_SEO_OPPORTUNITES,
@@ -1955,6 +1956,7 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "exploration", pattern: PATTERN_SEO_EXPLORATION, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 15 : à la fin (un ancien worker ignore le nom). Éteinte par `SEO_SONDES_ENABLED`.
       { tache: "sondes", pattern: PATTERN_SEO_SONDES, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "liens", pattern: PATTERN_SEO_LIENS, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

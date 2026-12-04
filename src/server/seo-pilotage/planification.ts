@@ -38,3 +38,5 @@ export const PATTERN_SEO_EXPLORATION = "37 7 * * *";
 
 /** Sondes hors API (lot 15) : le mardi, 09 h 07 à Paris (hors des créneaux du lundi). Éteintes par `SEO_SONDES_ENABLED`. */
 export const PATTERN_SEO_SONDES = "7 9 * * 2";
+/** Liens branchés (lot 21) : le 1er du mois, 11 h 37 à Paris ; jamais sur la minute 0. Éteint par `LIENS_PILOTAGE_ENABLED`. */
+export const PATTERN_SEO_LIENS = "37 11 1 * *";
