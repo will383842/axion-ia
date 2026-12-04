@@ -1,7 +1,7 @@
 /**
  * Ouvrir une pièce d'apporteur depuis la console (réseau d'apporteurs, démarrage manuel).
  *
- * Administrateurs seulement : ce sont des pièces d'identité et des RIB. La photo demande en plus
+ * Lecture seule : administrateurs, responsable qualité et secrétariat (04/12/2026) ; pièces d'identité et RIB. La photo demande en plus
  * le même droit que la fiche (`peutVoirPhotoApporteur`) : sans lui, 403. Hors couple
  * (pièce, apporteur) : 404. Un fichier ne sort qu'avec un verdict antivirus « sain »
  * (409 infecté, 503 antivirus indisponible), comme les documents de projet. Servi
@@ -19,7 +19,10 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { prisma } from "@/lib/prisma";
 import { analyserOctets } from "@/server/careers/clamav";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
-import { peutVoirPhotoApporteur } from "@/server/auth/habilitations";
+import {
+  peutLireContratEtPiecesApporteur,
+  peutVoirPhotoApporteur,
+} from "@/server/auth/habilitations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,7 +51,7 @@ export async function GET(
   const session = await auth();
   if (!session?.user?.id) return refus(401, "Session expirée : reconnectez-vous.");
   const role = (session.user as { role?: string }).role ?? "";
-  if (role !== "super_admin" && role !== "admin") return refus(403, "Réservé aux administrateurs.");
+  if (!peutLireContratEtPiecesApporteur(role)) return refus(403, "Réservé aux administrateurs.");
   const { id, pieceId } = await params;
   if (!UUID.test(id) || !UUID.test(pieceId)) return refus(404, "Pièce introuvable.");
   const p = await lireOctetsPiece(id.toLowerCase(), pieceId.toLowerCase());
@@ -72,7 +75,7 @@ export async function GET(
         action: "apporteur_reseau.piece_ouverte",
         targetType: "apporteur_reseau",
         targetId: id.toLowerCase(),
-        changes: { pieceId: pieceId.toLowerCase(), type: p.type },
+        changes: { pieceId: pieceId.toLowerCase(), type: p.type, role },
       },
     });
   } catch (err) {

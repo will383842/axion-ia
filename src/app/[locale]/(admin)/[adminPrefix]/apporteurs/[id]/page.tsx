@@ -83,6 +83,7 @@ import {
 import { gardePage } from "@/server/auth/garde-page";
 import {
   peutEngager,
+  peutLireContratEtPiecesApporteur,
   peutOuvrirDossierApporteur,
   peutVoirPhotoApporteur,
 } from "@/server/auth/habilitations";
@@ -187,6 +188,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const refusSuppr = etatSuppr ? refusSuppression(etatSuppr) : "Dossier introuvable.";
   // Un compte de consultation (`reader`) ne lit pas les données personnelles de l'apporteur.
   const voitPii = peutOuvrirDossierApporteur(acces.role);
+  // Contrat signé et pièces : lecture seule ouverte à la qualité et au secrétariat (04/12/2026).
+  const voitContratEtPieces = peutLireContratEtPiecesApporteur(acces.role);
   // Historique des e-mails : administrateurs seulement (les objets citent des montants, des noms).
   const voitEmails = peutVoirEmailsDesFiches(acces.role);
   // « Rendez-vous Calendly » : administrateurs seulement ; une panne de lecture est affichée.
@@ -241,7 +244,9 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // Règle : une photo que cet écran ne peut pas afficher n'a aucun lien (null), jamais un lien qui
   // mène à un refus. Les autres pièces gardent leur lien.
   const lienDe = (type: string, id: string): string | null =>
-    type === "photo" && !peutPhoto ? null : `${base}/${d.id}/pieces/${id}`;
+    !voitContratEtPieces || (type === "photo" && !peutPhoto)
+      ? null
+      : `${base}/${d.id}/pieces/${id}`;
   const purgees = new Set(fiche.piecesPurgeesIds);
   const historiquePieces = voitPii
     ? (
@@ -454,7 +459,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               lue dans sa signature archivée — pas la dernière version publiée. */}
           <Ligne libelle="Version signée" valeur={libelleVersionSignee} />
           <div className="mt-[var(--space-admin-3)] flex flex-wrap gap-[var(--space-admin-2)]">
-            {voitPii && fiche.aContratApporteur ? (
+            {voitContratEtPieces && fiche.aContratApporteur ? (
               <a
                 className="admin-button-secondary"
                 href={`${base}/${d.id}/contrat?quel=apporteur`}
@@ -464,7 +469,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
                 Contrat signé par l&apos;apporteur
               </a>
             ) : null}
-            {voitPii && fiche.aContratSigne ? (
+            {voitContratEtPieces && fiche.aContratSigne ? (
               <a
                 className="admin-button-secondary"
                 href={`${base}/${d.id}/contrat?quel=signe`}

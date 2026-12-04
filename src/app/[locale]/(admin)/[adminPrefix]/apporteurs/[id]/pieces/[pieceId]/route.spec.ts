@@ -16,7 +16,10 @@ const d = vi.hoisted(() => ({
 
 vi.mock("@/auth", () => ({ auth: () => Promise.resolve(d.session) }));
 vi.mock("@/server/auth/garde-route-console", () => ({ refuserSiHorsConsole: async () => null }));
-vi.mock("@/server/auth/habilitations", () => ({ peutVoirPhotoApporteur: () => d.droitPhoto }));
+vi.mock("@/server/auth/habilitations", async (orig) => ({
+  ...(await orig<typeof import("@/server/auth/habilitations")>()),
+  peutVoirPhotoApporteur: () => d.droitPhoto,
+}));
 vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
   lireOctetsPiece: async () => d.piece,
 }));
@@ -78,7 +81,7 @@ describe("GET apporteurs/[id]/pieces/[pieceId]", () => {
       adminUserId: ID,
       action: "apporteur_reseau.piece_ouverte",
       targetId: ID,
-      changes: { pieceId: PIECE, type: "rib" },
+      changes: { pieceId: PIECE, type: "rib", role: "admin" },
     });
     expect(JSON.stringify(data)).not.toContain("fichier");
   });

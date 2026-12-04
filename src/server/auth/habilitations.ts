@@ -466,6 +466,17 @@ export function peutOuvrirDossierApporteur(
 }
 
 /**
+ * LECTURE SEULE du contrat signé et des pièces justificatives d'un apporteur (décision de
+ * Williams, 04/12/2026) : administrateurs, responsable qualité et secrétariat. Aucun droit
+ * d'écriture, de suppression, de contresignature ni de validation n'en découle : ceux-là restent
+ * sur `peutEngager(role, "contresigner")`. La photo garde son droit propre (`peutVoirPhotoApporteur`).
+ * Refus par défaut sur un rôle inconnu ou absent.
+ */
+export function peutLireContratEtPiecesApporteur(role: string | null | undefined): boolean {
+  return peutOuvrirDossierApporteur(role);
+}
+
+/**
  * Droit de voir et d'ouvrir la PHOTO d'un apporteur (console seulement).
  *
  * Règle unique, partagée par la fiche (`apporteurs/[id]/page.tsx`, qui donne ou non le lien)

@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { lireContratPdf } from "@/features/apporteurs-reseau/verification";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
+import { peutLireContratEtPiecesApporteur } from "@/server/auth/habilitations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export async function GET(
   const session = await auth();
   if (!session?.user?.id) return refus(401, "Session expirée : reconnectez-vous.");
   const role = (session.user as { role?: string }).role ?? "";
-  if (role !== "super_admin" && role !== "admin") return refus(403, "Réservé aux administrateurs.");
+  if (!peutLireContratEtPiecesApporteur(role)) return refus(403, "Réservé aux administrateurs.");
   const { id } = await params;
   if (!UUID.test(id)) return refus(404, "Contrat introuvable.");
   const quel = new URL(req.url).searchParams.get("quel") === "signe" ? "signe" : "apporteur";
