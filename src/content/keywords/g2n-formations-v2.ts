@@ -35,7 +35,7 @@ const catalogueSeeds: KeywordSeed[] = FORMATIONS_V2.map((f) => ({
   urlCible: `/fr/formations/${f.slugFr}`,
   injection: {
     h1: f.h1Fr,
-    metaTitle: `${f.metaTitleFr} | Axion-IA`,
+    metaTitle: f.metaTitleFr.includes("Axion-IA") ? f.metaTitleFr : `${f.metaTitleFr} | Axion-IA`,
     metaDescription: f.metaDescriptionFr,
   },
 }));
