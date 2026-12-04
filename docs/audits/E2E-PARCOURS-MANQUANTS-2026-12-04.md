@@ -5,7 +5,9 @@ Suite de la relecture de la PR #2928 (« Parcours NON couverts »). Trois specs 
 R2 / SIRENE / ClamAV, `pnpm dev`, base `axion_e2e`). **Données fictives seulement (`@exemple.invalid`),
 aucun e-mail réel : les tâches restent dans la file BullMQ locale, sans worker. Aucun service externe.**
 
-Les specs se sautent sans `APPORTEUR_BAC_A_SABLE=1` : la CI ne les joue pas (comme leurs voisines).
+Gate B pose `APPORTEUR_BAC_A_SABLE=1` (parcours 11) mais n'a ni R2, ni ClamAV, ni worker, ni file BullMQ allumée, ni
+`PII_ENCRYPTION_KEY` de 64 hexadécimaux : les scénarios qui en dépendent se sautent un par un (voir « Passage en CI » en bas), les autres
+tournent en CI.
 
 ## Ce qui est couvert
 
