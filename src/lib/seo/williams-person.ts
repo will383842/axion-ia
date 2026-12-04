@@ -120,7 +120,7 @@ export function buildPersonWilliamsJsonLd(_locale: string = "fr"): Record<string
     description: WILLIAMS_DESCRIPTION_PERSON,
     // Sert exactement à ce que son nom dit : séparer cette personne d'un
     // homonyme dans un index d'entités.
-    disambiguatingDescription: `${FOUNDER.jobTitleFr} — Spécialiste de l'intelligence artificielle en entreprise · transformations à gains rapides et mesurables`,
+    disambiguatingDescription: `${FOUNDER.jobTitleFr} — Spécialiste de l'intelligence artificielle en entreprise`,
     url: founderUrl(),
     mainEntityOfPage: { "@id": `${founderUrl()}#profilepage` },
     image: buildWilliamsImageObject(),

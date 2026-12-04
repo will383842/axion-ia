@@ -2,3 +2,8 @@ export * from "./robots";
 export * from "./cloudflare";
 export * from "./caddy";
 export * from "./tache";
+export * from "./dossiers";
+export * from "./dossiers-cloudflare";
+export * from "./gaspillage";
+export * from "./propositions";
+export * from "./tache-dossiers";

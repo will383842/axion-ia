@@ -27,6 +27,7 @@ describe("migration des annulations de rendez-vous", () => {
         !d.endsWith("_apporteurs_prise_en_charge_societe") &&
         !d.endsWith("_pilotage_seo_journal") &&
         !d.endsWith("_apporteurs_challenges_primes") &&
+        !d.endsWith("_apporteur_connexions") &&
         !d.endsWith("_apporteurs_file_attente") &&
         !d.endsWith("_apporteurs_rotation_rib") &&
         !d.endsWith("_bing_pages_semaine") &&
@@ -53,7 +54,8 @@ describe("migration des annulations de rendez-vous", () => {
         !d.endsWith("_neutralisation_sans_suppression") &&
         !d.endsWith("_cible_effacement_email_outbox") &&
         !d.endsWith("_gsc_inspections_inspection_complete") &&
-        !d.endsWith("_manon_sans_mention_ia"),
+        !d.endsWith("_manon_sans_mention_ia") &&
+        !d.endsWith("_seo_meta_v3_galerie_citation"),
     );
     expect(fautives).toEqual([]);
   });

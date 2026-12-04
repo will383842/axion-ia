@@ -56,9 +56,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = await buildProductMetadata({
     locale,
     path: "/actualites",
-    title: "Actualités IA · Veille opérationnelle · Axion-IA",
+    title: "Actualités IA pour dirigeants : l’essentiel · Axion-IA",
     description:
-      "Veille hebdomadaire sur l'IA opérationnelle pour dirigeants de TPE, PME et ETI : Search Console, sorties produits Anthropic/Mistral/OpenAI, retours terrain.",
+      "Les nouveautés de l’IA qui comptent pour un dirigeant de PME ou d’ETI, expliquées sans jargon. Chaque brève cite sa source. Pas d’effet de mode.",
     alternates: { fr: "/actualites", en: "/actualites" },
     // SEO news 2026 — autodiscovery du flux RSS de la section (Feedly/Apple News/
     // navigateurs) via <link rel="alternate" type="application/rss+xml">.
@@ -181,11 +181,12 @@ export default async function ActualitesHub({ params }: Props) {
     name: "Actualités IA — Axion-IA",
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
-    description: "Veille hebdomadaire sur l'IA opérationnelle pour dirigeants de TPE, PME et ETI.",
+    description:
+      "Les nouveautés de l’IA qui comptent pour un dirigeant de PME ou d’ETI, expliquées sans jargon.",
     // Résumé answer-ready (schema.org `abstract`, 40-60 mots) — excerptable par
     // Perplexity / Claude / AI Overviews (parité hub /blog, audit AEO 2026-07-03).
     abstract:
-      "Les Actualités IA d'Axion-IA proposent une veille hebdomadaire sur l'IA opérationnelle : sorties produits, mises à jour Search Console et décisions techniques qui changent les arbitrages des dirigeants de TPE, PME et ETI. Chaque brève cite sa source primaire — pas de hype, uniquement ce qui impacte vos décisions cette semaine.",
+      "Ces actualités expliquent, sans jargon, les nouveautés de l’IA qui changent les décisions d’un dirigeant de TPE, de PME ou d’ETI : nouveaux outils, évolutions des grands acteurs. Chaque brève cite sa source. Pas d’effet de mode : seulement ce qui compte pour votre entreprise.",
     speakable: true,
     mainEntity: { "@id": `${SITE_URL}/fr/actualites#itemlist` },
     hasPart: items.slice(0, 12).map((item) => ({
@@ -262,9 +263,10 @@ export default async function ActualitesHub({ params }: Props) {
               data-answer
               className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
             >
-              Veille hebdomadaire sur les sorties produits, mises à jour Search Console et décisions
-              techniques qui impactent l&apos;IA opérationnelle des PME et ETI. Pas de hype —
-              uniquement ce qui change vos arbitrages cette semaine.
+              Ces actualités expliquent, sans jargon, les nouveautés de l’IA qui changent les
+              décisions d’un dirigeant de TPE, de PME ou d’ETI : nouveaux outils, évolutions des
+              grands acteurs. Chaque brève cite sa source. Pas d’effet de mode : seulement ce qui
+              compte pour votre entreprise.
             </p>
 
             {items.length > 0 ? (

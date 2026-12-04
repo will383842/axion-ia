@@ -207,7 +207,7 @@ describe("données et refus", () => {
 });
 
 describe("source « depot »", () => {
-  it("les 235 fiches versionnées passent les contrôles, faq et liens écrits", async () => {
+  it("les 234 fiches versionnées passent les contrôles, faq et liens écrits", async () => {
     const { preparer } = await charger("controler.mjs");
     const fiches = JSON.parse(
       readFileSync(
@@ -218,7 +218,7 @@ describe("source « depot »", () => {
     const avertissements: string[] = [];
     const retenues = preparer(fiches, [], (m: string) => avertissements.push(m));
     expect(avertissements).toEqual([]);
-    expect(retenues).toHaveLength(235);
+    expect(retenues).toHaveLength(234);
   });
 
   it("une fiche qui rate les contrôles est écartée, jamais corrigée", async () => {

@@ -2233,49 +2233,6 @@
     }
   },
   {
-    "slug": "axion-ia-citation-intelligence-artificielle-valeur-impact-editorial",
-    "lot": "paquet-03",
-    "module": "interventions",
-    "villeSlug": null,
-    "texteImage": "non transcrit : lisez-le sur l'image",
-    "fiche": {
-      "title": "L'IA compte quand elle sert à votre équipe",
-      "alt": "Logo Axion-IA.com au-dessus d'une citation sur la valeur de l'intelligence artificielle, fond crème",
-      "caption": "Une citation pour recentrer la conversation sur les usages, loin des effets de mode.",
-      "description": "Un outil d'IA est installé chez vous, mais qui s'en sert vraiment ? La composition est très dépouillée, sur un fond crème. Le logo Axion-IA.com domine la phrase : « L'intelligence artificielle n'a de valeur que par l'impact qu'elle crée. » Les mots « l'impact qu'elle » apparaissent en orange, au-dessus d'un petit pictogramme. Prenons l'exemple d'une concession automobile. L'accueil rédige des messages aux conducteurs, l'atelier décrit les réparations, et chacun tâtonne de son côté. Une formation part de ces écrits du métier. Chacun apprend à formuler une demande, à relire la réponse et à repérer une erreur. On voit aussi quelles informations ne jamais saisir. Contactez-nous au sujet de vos équipes. La Journée IA peut ouvrir la démarche.",
-      "aiSummary": "Un outil d'IA n'apporte rien tant qu'il ne sert pas au travail réel. Les formations Axion-IA partent des messages et des documents de votre équipe.",
-      "metaTitle": "Formation IA : partir des usages de vos salariés",
-      "metaDescription": "Une phrase en noir et orange rappelle que l'IA vaut par son effet. Pensez à une formation bâtie sur les écrits de votre accueil et de votre atelier.",
-      "ogTitle": "La valeur de l'IA se voit à l'usage",
-      "ogDescription": "Une citation courte, utile pour lancer une réunion sur ce que vos salariés font de ces outils.",
-      "embedTitle": "Citation : l'effet avant l'outil",
-      "keywordsPrimary": "formation IA concession automobile",
-      "keywordsSecondary": [
-        "citation sur l'intelligence artificielle",
-        "messages aux conducteurs",
-        "apprendre à relire une réponse"
-      ],
-      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
-      "faq": [
-        {
-          "question": "Que faire si certains salariés refusent d'essayer ?",
-          "reponse": "Commencez par une tâche qu'ils jugent pénible. Un essai sur leur propre exemple, sans jugement, parle mieux qu'un long discours."
-        },
-        {
-          "question": "La formation porte-t-elle sur un seul outil ?",
-          "reponse": "Pas forcément. Les gestes utiles, comme préciser une demande et vérifier, servent avec ChatGPT, Claude ou un autre assistant."
-        }
-      ],
-      "angle": {
-        "profil": "PME",
-        "situation": "licences d'un assistant ouvertes mais peu utilisées à l'atelier et à l'accueil",
-        "secteur": "automobile",
-        "processus": ["relation-client", "qualite"],
-        "offre": "formations"
-      }
-    }
-  },
-  {
     "slug": "axion-ia-citation-investir-connaissance-liberte-demain-editorial",
     "lot": "paquet-03",
     "module": "interventions",
