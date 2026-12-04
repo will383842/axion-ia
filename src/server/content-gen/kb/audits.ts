@@ -426,13 +426,4 @@ export const KB_AUDITS: readonly KbFact[] = [
     verticales: ["audits"],
     confidence: 0.87,
   },
-  {
-    id: "audit-060",
-    text: "Le délai moyen entre la première discussion d'audit IA et la livraison du rapport final est de 8 à 12 semaines chez Axion-IA : 2 semaines de cadrage, 4-6 semaines d'instruction, 2-4 semaines de restitution et plan d'action.",
-    source: "Axion-IA — Délai moyen audits livrés 2026",
-    sourceUrl: "https://axion-ia.com/audits",
-    verifiedAt: "2026-05-22",
-    verticales: ["audits"],
-    confidence: 0.9,
-  },
 ];
