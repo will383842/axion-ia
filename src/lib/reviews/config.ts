@@ -32,3 +32,5 @@ export const REVIEWS_PAGE_SIZE = 12;
 
 /** Note maximale (échelle sur 5). */
 export const RATING_BEST = 5;
+
+export const BLOC_MIN_COUNT = 3;
