@@ -125,7 +125,12 @@ export async function EquipeSeo() {
           {CLES_LIGNES.map((cle) => (
             <fieldset key={cle} className="space-y-1">
               <legend className="text-sm font-medium">{LIBELLES_LIGNES[cle]}</legend>
-              <select name={`statut_${cle}`} defaultValue="non_lue" className={CHAMP}>
+              <select
+                name={`statut_${cle}`}
+                aria-label={`Statut : ${LIBELLES_LIGNES[cle]}`}
+                defaultValue="non_lue"
+                className={CHAMP}
+              >
                 <option value="non_lue">Non lue</option>
                 <option value="rien_a_signaler">Rien à signaler</option>
                 <option value="a_signaler">À signaler (note obligatoire)</option>
