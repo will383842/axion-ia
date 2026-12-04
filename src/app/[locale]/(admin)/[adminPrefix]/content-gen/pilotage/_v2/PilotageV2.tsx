@@ -407,6 +407,10 @@ const RESULTATS: Readonly<Record<string, string>> = {
   refuse: "Proposition refusée : rien n'a changé sur le site.",
   annule: "Modification annulée : l'ancien texte est remis.",
   introuvable: "Proposition introuvable.",
+  lecture_deposee: "Lecture mensuelle déposée.",
+  lecture_refusee:
+    "Lecture refusée, rien n'a été écrit : une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
+  lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
   deja_traitee: "Cette proposition a déjà été traitée.",
   eteint: "Le pilotage est éteint : rien n'a été écrit.",
   mode_non_proposition: "Le mode « proposition » n'est pas actif : rien n'a été écrit.",
