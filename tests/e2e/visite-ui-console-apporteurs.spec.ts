@@ -476,5 +476,5 @@ test("@visite console des apporteurs — visite à la souris", async ({ page, co
   // etats compte aussi les ABSENT : on compte les pages réellement visitées, et les trois points d'entrée.
   for (const cle of ["console-liste-apporteurs", "console-fiche-apporteur", "espace-accueil"])
     expect(visitees.has(cle), `la visite n'a pas ouvert « ${cle} »`).toBe(true);
-  expect(visitees.size, "la visite a ouvert trop peu de pages").toBeGreaterThanOrEqual(5);
+  expect(visitees.size, "la visite a ouvert trop peu de pages").toBeGreaterThanOrEqual(8);
 });
