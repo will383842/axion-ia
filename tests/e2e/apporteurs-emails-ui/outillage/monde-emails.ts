@@ -2,10 +2,11 @@
 //   rebond-dur '{"email":"…"}'   → une ligne de journal « rebond dur » : l'adresse est « en erreur » (rien ne part)
 //   opposition '{"email":"…"}'   → une opposition enregistrée (lien de désinscription cliqué)
 //   telephone '{"id":"…"}'     → pose un téléphone fictif sur un apporteur semé
+//   lire-telephone '{"email":"…"}' → rend le téléphone enregistré (clair)
 //   effacement '{"email":"…"}'   → une demande d'effacement (la personne est mise à l'écart)
 // Aucun e-mail n'est envoyé ; aucune base non locale n'est acceptée.
 import { prisma } from "@/lib/prisma";
-import { encryptPii } from "@/lib/pii-crypto";
+import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 if (process.env["APPORTEUR_BAC_A_SABLE"] !== "1") throw new Error("APPORTEUR_BAC_A_SABLE=1 requis");
@@ -53,6 +54,19 @@ switch (commande) {
       data: { telephone: encryptPii("0612345678")! },
     });
     break;
+  case "lire-telephone": {
+    // Lecture seule : le téléphone EN CLAIR (base locale), pour vérifier ce que l'écran a réellement enregistré.
+    const a = await prisma.apporteurReseau.findFirst({
+      where: { emailHash: hashEmailForLookup(email)! },
+      select: { telephone: true },
+    });
+    process.stdout.write(
+      `${JSON.stringify({ ok: true, telephone: decryptPii(a?.telephone ?? null) })}\n`,
+    );
+    await prisma.$disconnect();
+    process.exit(0);
+    break;
+  }
   default:
     throw new Error(`commande inconnue : ${commande}`);
 }

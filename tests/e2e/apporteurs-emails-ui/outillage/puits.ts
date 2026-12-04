@@ -173,11 +173,11 @@ export function monde<T = Record<string, unknown>>(
 
 /** Simulations de base locale propres à ces parcours (adresse en erreur, opposition, effacement). */
 export function mondeEmails(
-  commande: "rebond-dur" | "opposition" | "effacement" | "telephone",
+  commande: "rebond-dur" | "opposition" | "effacement" | "telephone" | "lire-telephone",
   email: string,
   id?: string,
-): void {
-  execFileSync(
+): string {
+  return execFileSync(
     "npx",
     [
       "tsx",
