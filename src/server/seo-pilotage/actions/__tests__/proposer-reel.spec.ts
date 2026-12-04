@@ -90,7 +90,7 @@ describe("produireTexte réel (lot 2)", () => {
 
   it("aucune clé (les 3 vides) : journal d'erreur + alerte, aucun appel, aucune réservation", async () => {
     const { d, reserver, appeler, journal, alerter } = deps({
-      env: { ANTHROPIC_API_KEY: "", ANTHROPIC_API_KEY_2: " ", ANTHROPIC_API_KEY_3: undefined },
+      env: { ANTHROPIC_API_KEY: "", ANTHROPIC_API_KEY_2: " ", ANTHROPIC_API_KEY_3: "" },
     });
     expect(await creerProduireTexte(d)(O, ACTUEL)).toBeNull();
     expect(reserver).not.toHaveBeenCalled();

@@ -98,7 +98,7 @@ export async function tacheAutoBornee(d: DepsAutoBornee): Promise<BilanAutoBorne
             champsAuto: e.champsAuto,
             quotaModifs: e.quotaModifs,
             conforme,
-            env: d.env,
+            ...(d.env ? { env: d.env } : {}),
           }),
         );
       } catch (err) {
@@ -107,6 +107,6 @@ export async function tacheAutoBornee(d: DepsAutoBornee): Promise<BilanAutoBorne
       }
     },
     maintenant: d.maintenant,
-    env: d.env,
+    ...(d.env ? { env: d.env } : {}),
   });
 }

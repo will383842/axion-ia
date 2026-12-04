@@ -133,7 +133,9 @@ export async function tachePropositions(d: DepsTachePropositions): Promise<Issue
     // Les propositions nouvelles exigent le mode `proposition` ; la file ouverte, elle, expire et se traite.
     const expirees = await expirerPropositions(prisma as never, maintenant);
     const b = await (
-      d.traiterAuto ?? ((x) => tacheAutoBornee({ prisma, maintenant: x.maintenant, env: d.env }))
+      d.traiterAuto ??
+      ((x) =>
+        tacheAutoBornee({ prisma, maintenant: x.maintenant, ...(d.env ? { env: d.env } : {}) }))
     )({
       maintenant,
     });
@@ -182,7 +184,7 @@ export async function tachePropositions(d: DepsTachePropositions): Promise<Issue
       produireTexte,
       conforme: d.conforme ?? conformeDefaut,
       lireMode: async () => config,
-      env: d.env,
+      ...(d.env ? { env: d.env } : {}),
     },
     candidats,
     maintenant,
