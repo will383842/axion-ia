@@ -3,10 +3,19 @@
  * Lecture du YAML et du script : on verrouille les garde-fous, pas le comportement de GitHub.
  */
 
-import { readFileSync } from "node:fs";
+import { execFile, execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 
 import { describe, expect, it } from "vitest";
+
+import { RE_SEMAINE } from "@/server/seo-pilotage/equipe/verrou";
+
+const execFileP = promisify(execFile);
 
 const racine = process.cwd();
 const YAML = readFileSync(path.join(racine, ".github", "workflows", "seo-equipe-api.yml"), "utf8");
@@ -53,7 +62,7 @@ describe("seo-equipe-api.yml : clés API, ordre A → B → C", () => {
   it("détecte « credit balance » et 401, au test comme pendant le passage", () => {
     expect(SCRIPT).toMatch(/credit balance/);
     expect(SCRIPT).toMatch(/"401"/);
-    expect(YAML).toMatch(/test\("credit balance"; "i"\)/);
+    expect(YAML).toMatch(/test\("credit balance\|usage limit\|spend limit"; "i"\)/);
     expect(YAML).toMatch(/bascule sur la clé suivante/);
   });
 
@@ -75,6 +84,148 @@ describe("seo-equipe-api.yml : clés API, ordre A → B → C", () => {
     // Les étapes de dépense ne tournent que si une clé est utilisable.
     const passage = YAML.slice(YAML.indexOf("id: passage"));
     expect(passage.slice(0, 400)).toMatch(/steps\.cles\.outputs\.etat == 'ok'/);
+  });
+});
+
+describe("seo-equipe-api.yml : contrat avec le lot 12 (verrou)", () => {
+  it("la semaine envoyée au verrou respecte RE_SEMAINE", () => {
+    const m = YAML.match(/semaine="\$\(date -u (\+[^)]+)\)"/);
+    expect(m).not.toBeNull();
+    const semaine = execFileSync("date", ["-u", m![1]!], { encoding: "utf8" }).trim();
+    expect(semaine).toMatch(RE_SEMAINE);
+  });
+
+  it("sans cumul_mois_usd numérique, le plafond mensuel échoue FERMÉ (pas de cumul 0 par défaut)", () => {
+    expect(YAML).not.toMatch(/cumul_mois_usd \/\/ 0/);
+    expect(YAML).not.toMatch(/\|\| cumul=0/);
+    const i = YAML.indexOf("id: verrou");
+    const bloc = YAML.slice(i, YAML.indexOf("- name: Alerte plafond mensuel", i));
+    expect(bloc).toMatch(/cumul_mois_usd[\s\S]*::error::[\s\S]*echoue[\s\S]*exit 1/);
+  });
+
+  it("le verrou « pris » est libéré (echoue) quand le plafond mensuel est atteint", () => {
+    const i = YAML.indexOf("- name: Bilan et libération du verrou");
+    const bloc = YAML.slice(i);
+    expect(bloc).not.toMatch(/plafond_mois != 'true'/);
+  });
+
+  it("alerte Telegram quand le 409 porte sur un verrou « pris »", () => {
+    const i = YAML.indexOf("409)");
+    const bloc = YAML.slice(i, i + 900);
+    expect(bloc).toMatch(/déjà prise/);
+    expect(bloc).toContain("alerte_verrou=true");
+    expect(YAML).toMatch(
+      /steps\.verrou\.outputs\.alerte_verrou == 'true'[\s\S]*verifier-cles\.sh alerte/,
+    );
+  });
+});
+
+describe("seo-equipe-api.yml : une seule clé exposée à la CLI", () => {
+  it("le processus claude ne reçoit que ANTHROPIC_API_KEY (les trois clés de comptes sont retirées)", () => {
+    const l = YAML.split("\n").find((x) => x.includes('ANTHROPIC_API_KEY="${!v}"')) ?? "";
+    for (const X of ["A", "B", "C"]) expect(l).toContain(`-u ANTHROPIC_API_KEY_COMPTE_${X}`);
+    expect(l).toContain("-u GITHUB_ENV");
+  });
+
+  it("la bascule détecte credit balance, usage limit et spend limit", () => {
+    expect(YAML).toMatch(/credit balance\|usage limit\|spend limit/);
+  });
+
+  it("garde un diagnostic d'échec borné au lieu de jeter stderr", () => {
+    expect(YAML).not.toMatch(/2> \/dev\/null \|\| true/);
+    expect(YAML).toMatch(/Diagnostic d'échec/);
+  });
+
+  it("la consigne demande de reprendre les branches existantes de la semaine", () => {
+    expect(YAML).toMatch(/Reprends les branches seo-equipe\/<semaine>-\* déjà poussées/);
+  });
+});
+
+describe("verifier-cles.sh : comportement réel contre un faux serveur", () => {
+  type Rep = [number, string];
+  async function lancer(reponses: Record<string, Rep>, cles: Record<string, string>) {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-cles-"));
+    const srv = createServer((req, res) => {
+      const cle = String(req.headers["x-api-key"] ?? "");
+      const [code, corps] = reponses[cle] ?? [500, "{}"];
+      res.writeHead(code, { "content-type": "application/json" }).end(corps);
+    });
+    await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+    const port = (srv.address() as AddressInfo).port;
+    const sortie = path.join(dossier, "out");
+    try {
+      const r = await execFileP(
+        "bash",
+        [path.join(racine, "scripts/seo-equipe/verifier-cles.sh")],
+        {
+          env: {
+            ...process.env,
+            ANTHROPIC_API_KEY_COMPTE_A: "",
+            ANTHROPIC_API_KEY_COMPTE_B: "",
+            ANTHROPIC_API_KEY_COMPTE_C: "",
+            ANTHROPIC_TEST_URL: `http://127.0.0.1:${port}/v1/messages`,
+            GITHUB_OUTPUT: sortie,
+            ...cles,
+          },
+        },
+      );
+      let out = "";
+      try {
+        out = readFileSync(sortie, "utf8");
+      } catch {
+        /* aucune sortie */
+      }
+      return { stdout: r.stdout + r.stderr, out };
+    } finally {
+      srv.close();
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  }
+  const CREDIT: Rep = [400, '{"error":{"message":"Your credit balance is too low"}}'];
+
+  it("A vide, B sans crédit, C ok → restants=C, etat=ok", async () => {
+    const r = await lancer(
+      { kB: CREDIT, kC: [200, "{}"] },
+      {
+        ANTHROPIC_API_KEY_COMPTE_A: "",
+        ANTHROPIC_API_KEY_COMPTE_B: "kB",
+        ANTHROPIC_API_KEY_COMPTE_C: "kC",
+      },
+    );
+    expect(r.out).toContain("restants=C");
+    expect(r.out).toContain("etat=ok");
+    expect(r.out).not.toContain("etat=vide");
+  });
+
+  it("toutes les clés vides → etat=vide", async () => {
+    const r = await lancer(
+      { kA: CREDIT, kB: [401, "{}"] },
+      { ANTHROPIC_API_KEY_COMPTE_A: "kA", ANTHROPIC_API_KEY_COMPTE_B: "kB" },
+    );
+    expect(r.out).toContain("etat=vide");
+    expect(r.out).toContain("restants=\n");
+  });
+
+  it("429 → clé gardée", async () => {
+    const r = await lancer({ kA: [429, "{}"] }, { ANTHROPIC_API_KEY_COMPTE_A: "kA" });
+    expect(r.out).toContain("restants=A");
+    expect(r.out).toContain("etat=ok");
+  });
+
+  it("aucune valeur de clé dans la sortie standard ni dans la sortie de l'étape", async () => {
+    const r = await lancer(
+      { "sk-secret-A": CREDIT, "sk-secret-B": [200, "{}"] },
+      { ANTHROPIC_API_KEY_COMPTE_A: "sk-secret-A", ANTHROPIC_API_KEY_COMPTE_B: "sk-secret-B" },
+    );
+    // Les commandes ::add-mask:: sont la façon dont GitHub MASQUE la valeur : on les écarte.
+    const visible = r.stdout
+      .split("\n")
+      .filter((l) => !l.startsWith("::add-mask::"))
+      .join("\n");
+    expect(visible).not.toContain("sk-secret-A");
+    expect(visible).not.toContain("sk-secret-B");
+    expect(r.stdout).toContain("::add-mask::sk-secret-A");
+    expect(r.out).not.toContain("sk-secret");
   });
 });
 
