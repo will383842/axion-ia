@@ -20,7 +20,6 @@ import {
   revoquerEtRenvoyerLienAction,
   type CandidatTrouve,
 } from "@/features/apporteurs-reseau/actions-apporteurs";
-import { LISTE_LIBELLES_ANNEXES } from "@/features/apporteurs-reseau/documents-annexes-libelles";
 
 import type { PiecesApercu } from "@/features/apporteurs-reseau/pieces-apercu";
 
@@ -31,6 +30,8 @@ export interface EnvoiSuivi {
   le: Date;
   /** Ligne du journal, pour « Voir l'e-mail envoyé » ; `null` juste après un envoi local. */
   emailLogId: string | null;
+  /** Pièces réellement jointes, nommées (« le livret »), lues au journal : `[]` = aucune ; absent = inconnu. */
+  pieces?: readonly string[];
 }
 
 /**
@@ -79,12 +80,18 @@ export function envoiMisEnAvant(
   return null;
 }
 
-/** « la fiche des commissions, le livret, le guide de démarrage et la fiche Loi IA ». */
-function listeDocumentsAnnexes(): string {
-  const libelles = LISTE_LIBELLES_ANNEXES;
+/** « la fiche des commissions, le livret et le guide » : les pièces réellement jointes. */
+function listePiecesJointes(libelles: readonly string[]): string {
   return libelles.length <= 1
     ? libelles.join("")
     : `${libelles.slice(0, -1).join(", ")} et ${libelles.at(-1)}`;
+}
+
+/** Ce qui a réellement quitté en pièce jointe, d'après le journal ; rien si on l'ignore. */
+function piecesDeLEnvoi(pieces: readonly string[] | undefined): string {
+  if (!pieces) return "";
+  if (pieces.length === 0) return ", sans pièce jointe";
+  return `, avec en pièces jointes : ${listePiecesJointes(pieces)}`;
 }
 
 /** La ligne d'état du bloc : « Pas encore envoyé », ou ce qui est parti et quand. */
@@ -94,7 +101,7 @@ export function libelleSuiviEnvoi(suivi: SuiviEnvoi, lienEspace: boolean): strin
   const quand = dateHeureCourte(envoi.le);
   return envoi.espace
     ? `Lien de son espace envoyé le ${quand}.`
-    : `Contrat et documents envoyés le ${quand} (${listeDocumentsAnnexes()}).`;
+    : `Lien du dossier et du contrat envoyé le ${quand}${piecesDeLEnvoi(envoi.pieces)}.`;
 }
 
 /** « Relance J+3 envoyée. » / « Relances J+3 et J+7 envoyées. » ; `null` s'il n'y en a aucune. */
