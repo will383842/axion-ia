@@ -26,10 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? c.pathFr : c.pathEn,
     title: isFr
-      ? "IA pour Magento : search à l'échelle, reco B2B · Axion-IA"
+      ? "IA pour boutique Magento : le bon produit trouvé · Axion-IA"
       : "AI for Magento: search at scale, B2B reco · Axion-IA",
     description: isFr
-      ? "IA pour Magento / Adobe Commerce : recherche sémantique sur gros catalogues, recommandations par compte B2B, enrichissement de fiches. Intégré ERP/PIM, hébergement UE."
+      ? "Vos clients trouvent le bon produit dans un gros catalogue Magento. Recherche qui comprend la demande, conseils par compte B2B, fiches enrichies."
       : "AI for Magento / Adobe Commerce: semantic search on large catalogues, per-account B2B recommendations, sheet enrichment. ERP/PIM integrated, EU hosting.",
     alternates: { fr: c.pathFr, en: c.pathEn },
   });

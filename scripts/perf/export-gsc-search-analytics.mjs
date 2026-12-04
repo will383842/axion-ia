@@ -229,7 +229,7 @@ export async function fetchAllRows(fetchPage, rowLimit = ROW_LIMIT) {
 function csvCell(v) {
   // Anti-injection de formule à l'ouverture dans Excel / Sheets.
   let t = String(v);
-  if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+  if (/^[=+\-@\t\r\n]/.test(t)) t = `'${t}`;
   return `"${t.replace(/"/g, '""').replace(/[\r\n]+/g, " ")}"`;
 }
 

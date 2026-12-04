@@ -141,10 +141,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "Brique IA · Chatbot RAG",
-      title: "Un chatbot qui répond",
-      titleEm: "sans inventer",
+      title: "Un assistant IA qui répond",
+      titleEm: "avec vos documents",
       answer:
-        "On greffe sur votre site un assistant conversationnel ancré sur vos vrais contenus : il répond aux visiteurs avec des réponses sourcées, sait dire « je ne sais pas » et passe la main à un humain hors de son périmètre. Hébergé en UE, vos données restent chez vous.",
+        "Cet assistant IA répond aux visiteurs de votre site avec vos propres documents : pages, fiches produit, FAQ. Chaque réponse indique sa source. Quand il ne sait pas, il le dit et passe la main à une personne. Vous choisissez avec nous, au démarrage, les contenus qu’il peut lire.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change pour vous",
@@ -408,10 +408,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "Brique IA · Recherche sémantique",
-      title: "Une recherche qui",
-      titleEm: "comprend vraiment",
+      title: "Une recherche intelligente",
+      titleEm: "qui comprend vraiment vos clients",
       answer:
-        "On remplace la recherche « mot-clé exact » de votre site ou e-commerce par une recherche sémantique : elle comprend l'intention du visiteur et trouve le bon contenu ou le bon produit, même formulé autrement. Résultat : moins d'abandons, plus de conversions.",
+        "Votre site remplace sa recherche par mots exacts par une recherche intelligente : elle comprend ce que le visiteur veut dire et trouve le bon produit ou le bon contenu, même s’il l’a formulé autrement. Nous l’ajoutons à votre site ou à votre boutique en ligne actuelle.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
@@ -661,10 +661,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "Augmentation · sans refonte",
-      title: "Ajoutez l'IA à votre site",
-      titleEm: "sans tout refaire",
+      title: "Ajouter l’IA à son site sans refonte :",
+      titleEm: "on garde votre site",
       answer:
-        "Pas besoin de refondre votre site pour profiter de l'IA. On greffe la brique utile (chatbot ancré, recherche sémantique, automatisation) sur votre site existant, quelle que soit votre technologie — en quelques semaines, sans casser ce qui marche déjà.",
+        "Pas besoin de refaire votre site pour profiter de l’IA. Nous greffons ce qui vous sert (un assistant qui répond à vos clients, une recherche qui les comprend, des tâches automatiques) sur votre site actuel, quelle que soit sa technologie, sans casser ce qui marche déjà.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
@@ -911,10 +911,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "Native · plateforme SaaS IA",
-      title: "Créez une plateforme",
-      titleEm: "IA-native",
+      title: "Une plateforme SaaS sur mesure",
+      titleEm: "avec l’IA intégrée dès le départ",
       answer:
-        "Quand l'IA est au cœur de votre produit, on ne la greffe pas : on construit une plateforme sur mesure pensée autour d'elle dès la conception. Branchée sur vos données métier, hébergée en UE, code et propriété intégralement à vous.",
+        "Quand l’IA est au cœur de votre produit, on ne la greffe pas : on construit la plateforme autour d’elle, sur mesure, dès la conception. Elle est branchée sur vos données métier. Cette page s’adresse à ceux qui créent un produit ; pour ajouter l’IA à un site existant, voyez le hub.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
@@ -1166,10 +1166,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "Brique IA · Recommandation produit",
-      title: "Des recommandations",
-      titleEm: "qui vendent",
+      title: "Recommandation de produits par l’IA :",
+      titleEm: "les bons articles, au bon moment",
       answer:
-        "On ajoute à votre site ou e-commerce un moteur de recommandation IA qui comprend l'intention de chaque visiteur et suggère les bons produits complémentaires — cross-sell et up-sell automatiques. Résultat : un panier moyen plus élevé, sans effort manuel.",
+        "Nous ajoutons à votre site ou à votre boutique en ligne un moteur de recommandation IA : il comprend ce que cherche chaque visiteur et lui suggère les produits qui vont avec. Vous n’avez plus à choisir à la main les produits à mettre en avant. Nous le branchons sur votre site actuel, sans cookie tiers.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
@@ -1406,10 +1406,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "Stack · WordPress",
-      title: "Un chatbot IA sur votre",
-      titleEm: "WordPress",
+      title: "Un assistant IA sur votre site WordPress,",
+      titleEm: "avec vos articles",
       answer:
-        "Votre site est sur WordPress ? On y greffe un chatbot IA ancré sur vos vrais contenus (articles, pages, FAQ), sans toucher à votre thème ni à vos extensions. Réponses sourcées, hébergement UE, en ligne en quelques semaines.",
+        "Votre site est sur WordPress ? Nous y ajoutons un assistant IA qui répond à vos visiteurs avec vos propres contenus : articles, pages, FAQ. Il cite ses sources. Nous ne touchons ni à votre thème ni à vos extensions : votre site reste tel qu’il est, avec un assistant en plus.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
@@ -1651,10 +1651,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "Native · créer un SaaS IA",
-      title: "Créez votre SaaS IA",
+      title: "Créer une plateforme en ligne avec l’IA,",
       titleEm: "sur mesure",
       answer:
-        "Vous avez une idée de produit où l'IA est centrale ? On conçoit et développe votre SaaS sur mesure, pensé autour de l'IA dès le départ, livré par jalons testables. Code et propriété intégralement à vous, hébergé en UE.",
+        "Vous avez une idée de produit où l’IA est centrale ? Nous concevons et développons votre plateforme en ligne sur mesure, avec l’IA pensée dès le départ. Elle est livrée par étapes que vous testez avant de passer à la suivante : vous voyez le produit avancer, sans attendre la fin.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
@@ -1898,10 +1898,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "Stack · Shopify",
-      title: "Boostez votre",
-      titleEm: "Shopify avec l'IA",
+      title: "IA pour votre boutique Shopify :",
+      titleEm: "un assistant qui répond à vos clients",
       answer:
-        "Votre boutique est sur Shopify ? On y greffe un assistant d'achat IA (ancré sur vos fiches produit) et des recommandations pertinentes, sans toucher à votre thème ni à vos apps. Moins de questions support, un panier moyen plus élevé.",
+        "Votre boutique est sur Shopify ? Nous y ajoutons un assistant d’achat IA qui répond aux questions de vos clients à partir de vos fiches produit, et qui leur propose les articles qui vont avec. Votre thème et vos apps ne sont pas touchés. Vous avez moins de questions à traiter.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
@@ -2140,10 +2140,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "Brique IA · Personnalisation",
-      title: "Un site qui s'adapte",
-      titleEm: "à chaque visiteur",
+      title: "Personnaliser son site avec l’IA :",
+      titleEm: "chaque visiteur voit le bon message",
       answer:
-        "On rend votre site capable d'adapter ses contenus et ses appels à l'action selon l'intention de chaque visiteur, comprise en temps réel — sans cookie tiers ni pistage publicitaire. Un message pertinent au bon moment, donc plus de conversions, conforme RGPD.",
+        "Personnaliser son site avec l’IA, c’est montrer à chaque visiteur les contenus et les boutons qui répondent à ce qu’il cherche, au moment où il le cherche. Nous l’ajoutons à votre site actuel, sans cookie tiers ni pistage publicitaire. Vos visiteurs voient un message pertinent, pas le même pour tous.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
@@ -2636,10 +2636,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "E-commerce · WooCommerce",
-      title: "Votre boutique WooCommerce,",
-      titleEm: "augmentée par l'IA",
+      title: "IA pour votre boutique WooCommerce :",
+      titleEm: "un assistant et des fiches produit",
       answer:
-        "On greffe l'IA sur votre boutique WooCommerce sans la refondre ni la migrer vers une plateforme louée : assistant d'achat ancré sur votre catalogue, recommandations cross-sell, génération de fiches produit, recherche sémantique, relance de panier. Tout reste auto-hébergé — vous gardez la propriété de votre boutique, de vos données et du code.",
+        "Nous ajoutons l’IA à votre boutique WooCommerce sans la refondre ni la migrer vers une plateforme louée : un assistant d’achat qui répond à vos clients depuis votre catalogue, des fiches produit préparées, une recherche qui comprend la demande. Votre boutique reste sur WooCommerce.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
@@ -2887,10 +2887,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "E-commerce · PrestaShop",
-      title: "Votre PrestaShop,",
-      titleEm: "augmenté par l'IA",
+      title: "IA pour votre boutique PrestaShop :",
+      titleEm: "des fiches générées et traduites",
       answer:
-        "On développe un module PrestaShop sur mesure pour greffer l'IA sur votre boutique open-source : recherche produit sémantique, recommandations, génération et traduction de fiches, assistant d'achat. Idéal pour les boutiques multi-langues et internationales, sans quitter l'écosystème PrestaShop ni perdre la maîtrise de votre code.",
+        "Nous développons pour votre boutique PrestaShop un module sur mesure qui ajoute l’IA : des fiches produit générées et traduites, une recherche qui comprend la demande du client, des recommandations et un assistant d’achat. Pensé pour les boutiques en plusieurs langues, sans quitter PrestaShop.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
@@ -3135,10 +3135,10 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
     },
     fr: {
       eyebrow: "E-commerce · Magento",
-      title: "Votre Magento,",
-      titleEm: "augmenté par l'IA",
+      title: "IA pour votre boutique Magento :",
+      titleEm: "vos clients trouvent le bon produit",
       answer:
-        "On greffe l'IA sur votre boutique Magento / Adobe Commerce à l'échelle des gros catalogues et du B2B : recherche sémantique sur des dizaines de milliers de références, recommandations par compte et segment, enrichissement de catalogue en masse, assistant d'achat. Intégré à votre API Magento, votre ERP et votre PIM — sans remettre en cause votre architecture.",
+        "Pour une boutique Magento ou Adobe Commerce avec un gros catalogue, nous ajoutons l’IA : une recherche qui comprend la demande du client, des conseils adaptés à chaque compte professionnel, des fiches produit enrichies. Elle se branche sur votre Magento, votre ERP et votre PIM, sans toucher à votre architecture.",
       ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",

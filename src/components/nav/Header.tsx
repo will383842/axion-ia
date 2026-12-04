@@ -104,6 +104,7 @@ export async function Header() {
     // `gate-a11y-cablage.spec.ts` ; `entete-terracotta.spec.tsx` vérifie qu'elle
     // concorde avec `bg-terracotta`.
     <header
+      data-chrome="entete-public"
       data-tone="terracotta"
       className="bg-terracotta border-terracotta-deep text-mocha-fg supports-[backdrop-filter]:bg-terracotta/95 sticky top-0 z-40 border-b backdrop-blur-md"
     >
@@ -267,7 +268,7 @@ export async function Header() {
             <span className="lg:hidden">{isFr ? "Réserver" : "Book"}</span>
             <span className="hidden lg:inline">{t("cta.bookCall")}</span>
           </Link>
-          <MobileNav>
+          <MobileNav nomMarque={BRAND.name}>
             <nav aria-label={t("nav.primaryLabel")} className="flex flex-col">
               <Link
                 href={{ pathname: ROUTES.appel, query: { depuis: "entete-mobile" } }}

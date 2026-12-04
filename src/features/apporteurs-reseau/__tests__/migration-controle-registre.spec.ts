@@ -28,6 +28,7 @@ describe("migration du contrôle du registre", () => {
         !d.endsWith("_apporteurs_rotation_rib") &&
         !d.endsWith("_apporteurs_numeros_pieces_uniques") &&
         !d.endsWith("_apporteurs_numeros_pieces_reservation") &&
+        !d.endsWith("_apporteur_connexions") &&
         !d.endsWith("_apporteurs_file_attente") &&
         !d.endsWith("_porte_qualite_content_intentions") &&
         !d.endsWith("_pilotage_seo_geo_panel") &&
@@ -52,7 +53,9 @@ describe("migration du contrôle du registre", () => {
         !d.endsWith("_cible_effacement_zoho_envoyes") &&
         !d.endsWith("_neutralisation_sans_suppression") &&
         !d.endsWith("_cible_effacement_email_outbox") &&
-        !d.endsWith("_documents_envoyes_versions_loi_ia"),
+        !d.endsWith("_documents_envoyes_versions_loi_ia") &&
+        !d.endsWith("_gsc_inspections_inspection_complete") &&
+        !d.endsWith("_seo_meta_v3_galerie_citation"),
     );
     expect((NOM ?? "").slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });

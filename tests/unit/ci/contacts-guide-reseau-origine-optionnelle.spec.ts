@@ -33,11 +33,14 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "_image_bank_faq_liens_fiche",
       "_piece_apporteur_type_autre",
       "_piece_apporteur_type_photo",
+      "_apporteur_connexions",
       "_emails_zoho_envoyes",
       "_cible_effacement_zoho_envoyes",
       "_neutralisation_sans_suppression",
       "_cible_effacement_email_outbox",
       "_documents_envoyes_versions_loi_ia",
+      "_gsc_inspections_inspection_complete",
+      "_seo_meta_v3_galerie_citation",
     ];
     expect(
       dossiers.slice(dossiers.indexOf(NOM) + 1).filter((d) => !tardives.some((s) => d.endsWith(s))),

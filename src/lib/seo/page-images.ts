@@ -887,9 +887,9 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Williams — Fondateur Axion-IA et coach IA 1-to-1",
         nameEn: "Williams — Axion-IA founder and 1-to-1 AI coach",
         altFr:
-          "Portrait de Williams, fondateur d'Axion-IA et coach IA individuel. Accompagne en tête-à-tête dirigeants et collaborateurs clés (secrétariat, comptabilité, achats…) pour gagner du temps avec l'IA, partout en France métropolitaine.",
+          "Portrait de Williams, fondateur d'Axion-IA et coach IA individuel. Accompagne en tête-à-tête dirigeants et collaborateurs clés (secrétariat, comptabilité, achats…) pour gagner du temps avec l'IA, partout en France.",
         altEn:
-          "Portrait of Williams, Axion-IA founder and individual AI coach. Coaches executives and key team members (admin, accounting, purchasing…) one-on-one to save time with AI, across metropolitan France.",
+          "Portrait of Williams, Axion-IA founder and individual AI coach. Coaches executives and key team members (admin, accounting, purchasing…) one-on-one to save time with AI, across France.",
         width: 800,
         height: 1000,
         representativeOfPage: true,
@@ -1195,9 +1195,9 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Équipe Axion-IA — coaching IA individuel sur-mesure",
         nameEn: "Axion-IA team — bespoke individual AI coaching",
         altFr:
-          "Équipe Axion-IA accompagne en 1-to-1 indépendants, freelances, managers et collaborateurs opérationnels — coaching IA construit sur leur métier précis, leurs vrais cas d'usage, amorti en quelques jours.",
+          "Équipe Axion-IA : coaching IA en 1-to-1 pour indépendants, managers et collaborateurs opérationnels, construit sur leur métier précis et leurs vraies tâches.",
         altEn:
-          "Axion-IA team supports independents, freelancers, managers and operational staff in 1-on-1 — AI coaching built on their exact role, real use cases, pays for itself in days.",
+          "Axion-IA team: 1-on-1 AI coaching for independents, managers and operational staff, built on their exact role and real tasks.",
         width: 1961,
         height: 802,
         representativeOfPage: true,

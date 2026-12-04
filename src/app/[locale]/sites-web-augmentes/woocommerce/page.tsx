@@ -26,10 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? c.pathFr : c.pathEn,
     title: isFr
-      ? "IA pour WooCommerce : assistant, reco, fiches produit · Axion-IA"
+      ? "IA pour WooCommerce : assistant et fiches produit · Axion-IA"
       : "AI for WooCommerce: assistant, reco, product sheets · Axion-IA",
     description: isFr
-      ? "Greffez l'IA sur votre boutique WooCommerce sans migrer : assistant d'achat, recommandations, génération de fiches, recherche sémantique. Auto-hébergé, hébergement UE."
+      ? "L’IA sur votre boutique WooCommerce, sans la migrer. Un assistant d’achat répond à vos clients, les fiches produit sont préparées, la recherche les comprend."
       : "Graft AI onto your WooCommerce store without migrating: buying assistant, recommendations, sheet generation, semantic search. Self-hosted, EU hosting.",
     alternates: { fr: c.pathFr, en: c.pathEn },
   });

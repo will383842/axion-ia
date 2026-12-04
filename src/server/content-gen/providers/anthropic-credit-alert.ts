@@ -15,7 +15,7 @@ import { redis } from "@/lib/redis";
 export const ALERTE_BLOG_CLAUDE_TTL_SEC = 6 * 60 * 60;
 
 export type TypeAlerteBlogClaude =
-  "credit_refuse" | "plafond_jour" | "plafond_mois" | "seuil_80" | "suspendu";
+  "credit_refuse" | "plafond_jour" | "plafond_mois" | "seuil_80" | "suspendu" | "cles_absentes";
 
 const TEXTES: Record<TypeAlerteBlogClaude, string> = {
   credit_refuse:
@@ -28,6 +28,10 @@ const TEXTES: Record<TypeAlerteBlogClaude, string> = {
     "Contenu via Claude : plafond du mois atteint, les appels sont refusés jusqu'au mois prochain.",
   seuil_80:
     "Contenu via Claude : 80 % d'un plafond (jour ou mois) est consommé. Rien n'est coupé pour l'instant.",
+  cles_absentes:
+    "Pilotage SEO : aucune clé Anthropic utilisable (ANTHROPIC_API_KEY, _2 et _3 sont vides sur le worker).\n" +
+    "À faire : renseigner au moins une clé dans les variables du conteneur worker.\n" +
+    "Ce que ça bloque : la rédaction des propositions de titres et de descriptions (rien n'est écrit).",
   suspendu:
     "Contenu via Claude : générateur SUSPENDU après des refus de crédit répétés.\n" +
     "Il ne repart que sur levée explicite par le fondateur.",

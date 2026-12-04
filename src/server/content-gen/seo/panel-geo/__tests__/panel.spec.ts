@@ -151,7 +151,12 @@ function prismaFactice(opts: { actif?: boolean; questions?: unknown; existantes?
         }),
       },
       geoPanelReponse: {
-        findMany: vi.fn(async () => (opts.existantes ?? []).map((questionId) => ({ questionId }))),
+        findMany: vi.fn(async () =>
+          (opts.existantes ?? []).map((questionId) => ({
+            questionId,
+            moteur: "claude-web-search",
+          })),
+        ),
         create,
       },
     } as never,

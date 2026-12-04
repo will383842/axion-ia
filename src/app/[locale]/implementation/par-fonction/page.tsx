@@ -38,11 +38,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: locale === "fr" ? "/implementation/par-fonction" : "/implementation/by-function",
     title:
       locale === "fr"
-        ? "Automatisation IA par fonction d'entreprise · Axion-IA"
+        ? "Automatisation IA : RH, ventes, service client · Axion-IA"
         : "AI automation by business function · Axion-IA",
     description:
       locale === "fr"
-        ? "Automatisations IA par fonction : service client, ventes & prospection, marketing, opérations, finance, RH… Ce que l'on installe chez vous, en forfait fixe, sans abonnement."
+        ? "Service client, ventes, marketing, administratif, RH, pilotage. Voici ce que l’IA peut faire à votre place, fonction par fonction. Sur devis écrit."
         : "AI automation by business function: customer service, sales & prospecting, marketing, operations, finance, HR… What we install for you, fixed price, no subscription.",
     alternates: {
       fr: "/implementation/par-fonction",
@@ -96,11 +96,11 @@ export default async function ImplementationByFunctionPage({ params }: Props) {
       <Section
         titleAs="h1"
         eyebrow={isFr ? "Module 3 · Par fonction métier" : "Module 3 · By business function"}
-        title={isFr ? "Automatisez par" : "Automate by"}
-        titleEm={isFr ? "fonction d'entreprise" : "business function"}
+        title={isFr ? "Automatisation IA par fonction :" : "Automate by"}
+        titleEm={isFr ? "choisissez la vôtre" : "business function"}
         description={
           isFr
-            ? "Vous raisonnez en métiers (service client, ventes, marketing, opérations…) ? Voici, fonction par fonction, ce que l'on installe chez vous — en forfait fixe, sans abonnement."
+            ? "Chaque fonction de l’entreprise a ses tâches qui se répètent. Cette page présente, fonction par fonction, ce que nous installons avec l’IA : service client, ventes et prospection, marketing, administratif, ressources humaines, pilotage des données, métiers de production, communication interne. Choisissez la vôtre, ou décrivez-nous votre besoin : nous vous orientons."
             : "You think in terms of business functions (customer service, sales, marketing, operations…)? Here is, function by function, what we install for you — fixed price, no subscription."
         }
       />

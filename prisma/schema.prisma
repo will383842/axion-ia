@@ -16610,6 +16610,40 @@ model ApporteurMessageRecu {
   @@map("apporteur_messages_recus")
 }
 
+/// Historique des connexions d'un apporteur à son espace (plan 2026-12-04, ACCES-ESPACE-…).
+/// Une ligne = une VISITE (pages à moins de 30 min d'écart, même appareil) ou un événement
+/// (échec, déconnexion, lien demandé). Sans clé étrangère (fenêtre app/worker, effacement RGPD).
+/// IP jamais en clair (`hashIp`), navigateur résumé sans version.
+/// Lignes effacées au bout de 12 mois (décision du 04/12), dossiers jamais touchés.
+/// rgpd: dossier-client
+model ApporteurConnexion {
+  id          String    @id @default(uuid()) @db.Uuid
+  apporteurId String    @map("apporteur_id") @db.Uuid
+  /// ouverture | echec_ancien_lien | echec_lien_invalide | echec_espace_ferme | deconnexion | lien_demande
+  evenement   String    @db.VarChar(30)
+  debutAt     DateTime  @default(now()) @map("debut_at") @db.Timestamptz(3)
+  /// Dernière page de la visite (ou dernière tentative regroupée). Nul = événement ponctuel.
+  finAt       DateTime? @map("fin_at") @db.Timestamptz(3)
+  /// Pages vues (ouverture) ou tentatives regroupées (échec).
+  nombre      Int       @default(1)
+  /// telephone | tablette | ordinateur | inconnu
+  appareil    String?   @db.VarChar(20)
+  systeme     String?   @db.VarChar(30)
+  navigateur  String?   @db.VarChar(30)
+  /// Logiciel de messagerie, robot, aperçu de lien : masqué par défaut dans la console.
+  automatique Boolean   @default(false)
+  pays        String?   @db.Char(2)
+  ville       String?   @db.VarChar(80)
+  ipHash      String?   @map("ip_hash") @db.VarChar(16)
+  versionLien Int?      @map("version_lien")
+  /// Allègement ou mise à l'écart (effacement RGPD) : date où les colonnes descriptives ont été vidées.
+  allegeeAt   DateTime? @map("allegee_at") @db.Timestamptz(3)
+
+  @@index([apporteurId, debutAt(sort: Desc)])
+  @@index([debutAt])
+  @@map("apporteur_connexions")
+}
+
 /// SIRET de l'établissement sous lequel l'apporteur apporte des affaires (2026-10-08) : plusieurs
 /// activités = un SIREN, plusieurs SIRET. Table séparée sans clé étrangère (fenêtre app/worker),
 /// comme `ApporteurReseauRetrait`. Absente = on ne connaît que le SIREN (comportement d'avant).
@@ -19567,6 +19601,12 @@ model GscInspection {
   canoniqueDeclaree   String?   @map("canonique_declaree") @db.VarChar(1000)
   dernierPassageRobot DateTime? @map("dernier_passage_robot") @db.Timestamptz(3)
   siteRouteId         String?   @map("site_route_id")
+  /// Lot 11 : états relevés par l'inspection complète. Tous NULLABLES (anciennes lignes = NULL).
+  robotsTxtState      String?   @map("robots_txt_state") @db.VarChar(60)
+  pageFetchState      String?   @map("page_fetch_state") @db.VarChar(60)
+  indexingState       String?   @map("indexing_state") @db.VarChar(60)
+  /// Résumé borné à 8 Ko : { verdict, types, erreurs, avertissements, tronque? }.
+  richResultsResult   Json?     @map("rich_results_result")
 
   @@index([chemin, inspecteLe], map: "gsc_inspections_chemin_inspecte_le_idx")
   @@index([inspecteLe], map: "gsc_inspections_inspecte_le_idx")

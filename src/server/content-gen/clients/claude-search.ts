@@ -39,6 +39,25 @@ export const MAX_AFFIRMATIONS = 12;
  */
 export const JETONS_ENTREE_PAR_RECHERCHE = 30_000;
 export const MAX_TOKENS_SORTIE = 4000;
+/**
+ * Plafond de sortie d'un appel « dossier de preuves » / « vérification finale ». La sortie compte
+ * les textes écrits entre les tours de recherche ET la réflexion : 4000 jetons ne suffisaient plus
+ * (stop_reason `max_tokens`, coût perdu). Appel non diffusé : on reste sous la limite au-delà de
+ * laquelle l'API exige le flux (streaming).
+ */
+export const MAX_TOKENS_SORTIE_BASE = 8000;
+export const MAX_TOKENS_SORTIE_PAR_ELEMENT = 300;
+/** Plafond dur, y compris à la reprise. Au-delà, le flux serait requis. */
+export const MAX_TOKENS_SORTIE_REPRISE = 16_000;
+
+/** Plafond de sortie proportionné au nombre d'éléments à rendre (preuves, phrases). */
+export function plafondSortie(elements: number): number {
+  const n = Number.isFinite(elements) && elements > 0 ? Math.floor(elements) : 0;
+  return Math.min(
+    MAX_TOKENS_SORTIE_REPRISE,
+    MAX_TOKENS_SORTIE_BASE + MAX_TOKENS_SORTIE_PAR_ELEMENT * n,
+  );
+}
 
 export type StatutAffirmation = "verifiee" | "refutee" | "non-verifiee";
 
@@ -65,6 +84,10 @@ export class FactCheckClaudeError extends Error {
     readonly code: "appel" | "reponse_invalide" | "plafond_ou_config" | "cle_absente",
     /** Statut HTTP d'origine (lu par la rotation de clés : 400/402 crédit, 401/403 clé). */
     readonly status?: number,
+    /** Coût déjà engagé quand l'échec survient (réponse reçue et payée, ou réservation maximale). */
+    readonly coutUsd?: number,
+    /** Sous-cause courte (`usage_absent`, `pause_turn`, `max_tokens`…) : lisible dans la trace. */
+    readonly detail?: string,
   ) {
     super(message);
     this.name = "FactCheckClaudeError";
@@ -78,6 +101,8 @@ interface BlocReponse {
   readonly text?: string;
   readonly content?: unknown;
   readonly citations?: ReadonlyArray<{ url?: string; title?: string }>;
+  /** Nom de l'outil, sur les blocs `server_tool_use`. */
+  readonly name?: string;
 }
 export interface ReponseMessages {
   readonly content: ReadonlyArray<BlocReponse>;
@@ -95,6 +120,18 @@ export interface ReponseMessages {
 }
 
 export type AppelMessages = (corps: Record<string, unknown>) => Promise<ReponseMessages>;
+
+/**
+ * Recherches facturées. L'API OMET `server_tool_use` quand le modèle n'a lancé aucune recherche
+ * (il répond alors de mémoire) : ce n'est pas une réponse invalide. Compteur absent ⇒ on compte
+ * les blocs `server_tool_use` de recherche réellement présents (0 s'il n'y en a pas).
+ */
+export function recherchesFacturees(reponse: ReponseMessages): number {
+  const n = reponse.usage?.server_tool_use?.web_search_requests;
+  if (typeof n === "number") return n;
+  return reponse.content.filter((b) => b.type === "server_tool_use" && b.name === "web_search")
+    .length;
+}
 
 /** Message d'erreur de l'API, borné et débarrassé de toute clé (jamais le corps brut). */
 async function messageErreurApi(rep: Response): Promise<string> {
@@ -183,6 +220,8 @@ export function fraisFixesMaxUsd(
   /** Lectures de page (`web_fetch`) : gratuites, mais leur texte compte en entrée. */
   lecturesPages = 0,
   jetonsParLecture = 0,
+  /** Plafond de sortie de l'appel : la réservation doit couvrir ce que l'appel peut produire. */
+  maxTokens: number = MAX_TOKENS_SORTIE,
 ): number {
   return (
     n * PRIX_RECHERCHE_USD +
@@ -190,7 +229,7 @@ export function fraisFixesMaxUsd(
       MODELES.court,
       JETONS_ENTREE_PAR_RECHERCHE * ((n * (n + 1)) / 2 + n * lecturesPages) +
         lecturesPages * jetonsParLecture * (n + lecturesPages + 1),
-      MAX_TOKENS_SORTIE * Math.max(1, n + lecturesPages),
+      maxTokens * Math.max(1, n + lecturesPages),
       0,
       0,
     )
@@ -347,18 +386,16 @@ export async function verifierAffirmationsAvecClaude(
 
   // 3. Solde au coût RÉEL (jetons + recherches). Usage absent = réservation maximale gardée.
   const usage = reponse.usage;
-  const recherches = usage?.server_tool_use?.web_search_requests;
-  if (
-    !usage ||
-    typeof usage.input_tokens !== "number" ||
-    typeof usage.output_tokens !== "number" ||
-    typeof recherches !== "number"
-  ) {
+  if (!usage || typeof usage.input_tokens !== "number" || typeof usage.output_tokens !== "number") {
     throw new FactCheckClaudeError(
       "Usage absent de la réponse : coût non établi, réservation maximale conservée",
       "reponse_invalide",
+      undefined,
+      fraisFixesMaxUsd(),
+      "usage_absent",
     );
   }
+  const recherches = recherchesFacturees(reponse);
   const lecture = usage.cache_read_input_tokens ?? 0;
   const ecriture = usage.cache_creation_input_tokens ?? 0;
   const coutUsd =
@@ -374,6 +411,9 @@ export async function verifierAffirmationsAvecClaude(
     throw new FactCheckClaudeError(
       `Réponse incomplète (${reponse.stop_reason}) : article non vérifié`,
       "reponse_invalide",
+      undefined,
+      coutUsd,
+      reponse.stop_reason,
     );
   }
   const { sources, erreurs } = sourcesDeLaRecherche(reponse);

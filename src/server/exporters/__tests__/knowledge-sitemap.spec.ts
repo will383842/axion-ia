@@ -51,7 +51,7 @@ const EN_TR = { locale: "en", slug: "ai-scoping", updatedAt: new Date("2026-06-1
 function entry(over: Record<string, unknown> = {}) {
   return {
     id: "e1",
-    type: "article",
+    type: "case_study",
     status: "published",
     publishedAt: new Date("2026-06-01T00:00:00Z"),
     updatedAt: new Date("2026-06-10T00:00:00Z"),
@@ -144,5 +144,23 @@ describe("buildKnowledgeSitemapChunk · EN-no-index", () => {
     expect(urls).toContain("https://axion-ia.com/en/r/ai-scoping");
     const langs = chunk[0]?.alternates?.languages ?? {};
     expect(langs).toHaveProperty("en");
+  });
+});
+
+describe("S2-3 · aucune page potentiellement noindex dans sitemap-knowledge", () => {
+  it.each(["article", "faq", "glossary_term"])(
+    "le type %s n'est jamais émis (sa page cible a sa propre règle et son propre plan)",
+    async (type) => {
+      findManyMock.mockResolvedValue([entry({ type }), entry({ id: "e2", type: "case_study" })]);
+      const out = await listKnowledgeSitemapEntries();
+      expect(out).toHaveLength(1);
+    },
+  );
+
+  it("la requête écarte ces types côté base (liste et compte alignés)", async () => {
+    findManyMock.mockResolvedValue([]);
+    await listKnowledgeSitemapEntries();
+    const where = findManyMock.mock.calls.at(-1)?.[0]?.where;
+    expect(where.type).toEqual({ notIn: ["article", "faq", "glossary_term"] });
   });
 });

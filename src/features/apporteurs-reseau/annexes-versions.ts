@@ -60,7 +60,7 @@ export interface LigneVersion {
 /**
  * Les documents dont l'identifiant n'est PAS accepté par le CHECK figé de `documents_annexes_versions` (migration
  * `20261128110000`) : leurs versions et leurs remises vivent dans les tables NEUVES `documents_envoyes_*`
- * (migration `20261205100000`, additive). Aujourd'hui : la fiche Loi IA. Les trois autres restent où ils sont.
+ * (migration `20261206100000`, additive). Aujourd'hui : la fiche Loi IA. Les trois autres restent où ils sont.
  */
 const DOCUMENTS_REGISTRE_ETENDU: ReadonlySet<string> = new Set(["fiche-loi-ia"]);
 export const estDuRegistreEtendu = (documentId: string): boolean =>
