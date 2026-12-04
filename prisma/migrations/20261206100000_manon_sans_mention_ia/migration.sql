@@ -45,4 +45,16 @@ WHERE "slug" = 'manon'
 UPDATE "author_profiles"
 SET "photoAlt" = 'Manon — portrait du personnage éditorial fictif d''Axion-IA'
 WHERE "slug" = 'manon'
-  AND "photoAlt" = 'Manon — portrait synthétique généré par IA, plume IA d''Axion-IA';
+  AND "photoAlt" IN (
+    'Manon — portrait synthétique généré par IA, plume IA d''Axion-IA',
+    'Manon — portrait synthétique généré par IA, plume éditoriale fictive d''Axion-IA'
+  );
+
+-- RETOUR ARRIÈRE (manuel, anciens textes conservés ici) :
+--   bioMd : « est la plume IA d'Axion-IA : une assistance d'IA générative, supervisée par l'équipe Axion-IA, sous le nom de laquelle sont signés nos contenus. »
+--           et, avant la suite, « Son portrait visuel est une illustration générée par IA. »
+--   personaDisclaimer : « Manon est la plume IA d'Axion-IA, pas une personne de l'équipe. » ;
+--           « Son portrait visuel est une illustration générée par IA. » ;
+--           « sont rédigés avec une IA générative, supervisée par l'équipe Axion-IA. »
+--   photoAlt (08/11) : « Manon — portrait synthétique généré par IA, plume IA d'Axion-IA »
+--   photoAlt (mai)   : « Manon — portrait synthétique généré par IA, plume éditoriale fictive d'Axion-IA »
