@@ -14,6 +14,7 @@ import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
 import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 import { FOUNDER } from "@/lib/brand";
+import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
@@ -342,7 +343,11 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     : [];
   const creditHolder = resolveCreditHolder(image.copyrightHolder);
   const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
-  const attribution = `© ${copyrightYear} ${creditHolder} — « ${pageTitle} ». Licence CC BY 4.0. Source : ${pageUrl}`;
+  // Logo d'Axion IA : tous droits réservés, ni licence ni crédit à reprendre.
+  const logo = imageEstUnLogo({ slug: tr.slug, module: image.module });
+  const attribution = logo
+    ? MENTION_LOGO_DROITS_RESERVES
+    : `© ${copyrightYear} ${creditHolder} — « ${pageTitle} ». Licence CC BY 4.0. Source : ${pageUrl}`;
 
   // G2 (D1) — FAQ courte (licence, citation). La liste est
   // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
@@ -353,6 +358,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     licenseLabel,
     locale,
     faqFiche: lireFaqFiche(tr.faq),
+    droitsReserves: logo ? MENTION_LOGO_DROITS_RESERVES : null,
   });
   const liensFiche = liensDeFiche(tr.liens, locale);
   const faqJsonLd = buildImageFaqJsonLd({ pageUrl, locale, items: faqItems });
@@ -490,10 +496,12 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                   className="h-auto w-full sm:rounded-xl"
                 />
               </picture>
-              {/* Badge CC BY 4.0 */}
-              <span className="bg-mocha text-mocha-fg absolute right-3 bottom-3 rounded px-2 py-1 text-base font-semibold sm:right-6 sm:bottom-6">
-                CC BY 4.0
-              </span>
+              {/* Badge CC BY 4.0 (jamais sur un logo : tous droits réservés) */}
+              {!logo && (
+                <span className="bg-mocha text-mocha-fg absolute right-3 bottom-3 rounded px-2 py-1 text-base font-semibold sm:right-6 sm:bottom-6">
+                  CC BY 4.0
+                </span>
+              )}
             </div>
             <figcaption className="mt-4 flex flex-wrap justify-between gap-x-6 gap-y-2 text-base">
               {tr.caption && (
@@ -514,9 +522,11 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               )}
               {/* Crédit : même valeur que le JSON-LD (copyrightHolder / creditText). */}
               <span className="text-fg-soft">
-                {isFr
-                  ? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
-                  : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`}
+                {logo
+                  ? MENTION_LOGO_DROITS_RESERVES
+                  : isFr
+                    ? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
+                    : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`}
               </span>
             </figcaption>
             {/* Texte lu DANS l'image (OCR), bloc visible rendu serveur : chiffres et
@@ -564,12 +574,14 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               <DownloadIcon className="h-4 w-4" />
               {isFr ? "Télécharger WebP" : "Download WebP"}
             </a>
-            <a
-              href="#licence"
-              className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
-            >
-              {isFr ? "Licence et citation" : "License and credit"}
-            </a>
+            {!logo && (
+              <a
+                href="#licence"
+                className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
+              >
+                {isFr ? "Licence et citation" : "License and credit"}
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -684,19 +696,31 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         {/* Licence, détails, sujets, attribution. */}
         <section id="licence" aria-labelledby="lic" className="mx-auto max-w-6xl px-4 py-10">
           <h2 id="lic" className={intituleBloc}>
-            {isFr ? "Licence et téléchargement" : "License and download"}
+            {logo
+              ? isFr
+                ? "Droits et téléchargement"
+                : "Rights and download"
+              : isFr
+                ? "Licence et téléchargement"
+                : "License and download"}
           </h2>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr_1fr] lg:gap-14">
             {/* Attribution CC BY 4.0 — utilité réelle pour la réutilisation. */}
             <div className="bg-paper border-fg-muted min-w-0 rounded-2xl border p-5">
-              <p className="mb-3">
-                {isFr
-                  ? "Réutilisez cette image librement en créditant :"
-                  : "Reuse this image freely with credit:"}
-              </p>
-              <code className="bg-sand border-fg-muted block rounded-lg border border-dashed p-3 font-mono text-base leading-relaxed [overflow-wrap:anywhere] select-all">
-                {attribution}
-              </code>
+              {logo ? (
+                <p>{MENTION_LOGO_DROITS_RESERVES}</p>
+              ) : (
+                <>
+                  <p className="mb-3">
+                    {isFr
+                      ? "Réutilisez cette image librement en créditant :"
+                      : "Reuse this image freely with credit:"}
+                  </p>
+                  <code className="bg-sand border-fg-muted block rounded-lg border border-dashed p-3 font-mono text-base leading-relaxed [overflow-wrap:anywhere] select-all">
+                    {attribution}
+                  </code>
+                </>
+              )}
             </div>
             <div className="min-w-0">
               <h3 className={etiquette}>{isFr ? "Détails" : "Details"}</h3>
@@ -707,19 +731,21 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 <DetailRow label="Orientation" value={orientation} />
                 <DetailRow label="Format" value={image.fileFormat?.toUpperCase() ?? "WebP"} />
                 <DetailRow label="Ratio" value={ratioStr} />
-                <DetailRow
-                  label={isFr ? "Licence" : "License"}
-                  value={
-                    <a
-                      href="https://creativecommons.org/licenses/by/4.0/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
-                    >
-                      {image.licenseType ?? "CC BY 4.0"}
-                    </a>
-                  }
-                />
+                {!logo && (
+                  <DetailRow
+                    label={isFr ? "Licence" : "License"}
+                    value={
+                      <a
+                        href="https://creativecommons.org/licenses/by/4.0/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
+                      >
+                        {image.licenseType ?? "CC BY 4.0"}
+                      </a>
+                    }
+                  />
+                )}
                 {image.copyrightHolder && <DetailRow label="© Copyright" value={creditHolder} />}
                 {image.photographerName && (
                   <DetailRow

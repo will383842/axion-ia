@@ -15,6 +15,7 @@
  *  - les largeurs annoncées dans `srcSet` sont les largeurs RÉELLES des variantes que le
  *    pipeline d'import produit (`withoutEnlargement`), pas celles du catalogue.
  */
+import { imageEstUnLogo } from "@/content/galerie/classement";
 import { SITE_URL } from "@/lib/site-url";
 
 export const MAX_INFOGRAPHIES_PAR_PAGE = 8;
@@ -112,12 +113,14 @@ export function nomParlantDe(slug: string, id: string): string | null {
   return /^[a-z0-9-]{3,80}$/.test(nom) ? nom : null;
 }
 
-function licenceDe(licenseType: string, personne: PersonneAffichee): LicenceAffichee {
+function licenceDe(licenseType: string, personne: PersonneAffichee, slug: string): LicenceAffichee {
   // Le tiers d'abord (même priorité que `licence.ts`) : une photo Unsplash où Williams apparaît
   // reste sous la licence d'Unsplash, crédit du photographe compris ; Axion n'en est jamais
   // déclaré détenteur. Le lien vers Williams passe par `personne` (`about` du JSON-LD).
   if (licenseType === "unsplash") return "unsplash";
   if (personne === "williams") return "all-rights-reserved";
+  // Un logo d'Axion IA reste tous droits réservés, quoi que dise la colonne `licenseType`.
+  if (imageEstUnLogo({ slug })) return "all-rights-reserved";
   if (licenseType === "cc-by-4.0") return "cc-by-4.0";
   return "all-rights-reserved";
 }
@@ -132,7 +135,7 @@ export function preparerInfographie(l: LigneEpingleLue): InfographieAffichee | n
   if (!(a.width > 0) || !(a.height > 0)) return null;
 
   const personne: PersonneAffichee = l.personne === "williams" ? "williams" : "aucune";
-  const licence = licenceDe(a.licenseType, personne);
+  const licence = licenceDe(a.licenseType, personne, a.slug);
 
   let photographe: string | null = null;
   let urlPhotographe: string | null = null;

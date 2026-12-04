@@ -10,6 +10,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { controlerDoublon as controlerDoublonTs } from "@/server/image-bank/reecriture/unicite";
 import {
   estFicheGrenoble,
   FORBIDDEN_CLAIMS,
@@ -26,6 +27,10 @@ const regles = createRequire(join(RACINE, "package.json"))("./scripts/regles-fic
   FORBIDDEN_CLAIMS_HORS_GRENOBLE: RegExp;
   FORBIDDEN_PRODUCTION_MENTION: RegExp;
   estFicheGrenoble: (contexte?: { slug?: string | null; ville?: string | null }) => boolean;
+  controlerDoublon: (
+    fiche: Record<string, unknown>,
+    autres: Array<Record<string, unknown>>,
+  ) => string | null;
   controlerFiche: (
     fiche: Record<string, unknown>,
     contexte: { slug?: string | null; ville?: string | null },
@@ -98,6 +103,45 @@ describe("contrôle d'une fiche avant écriture", () => {
     );
     expect(regles.controlerFiche({ ...propre, metaTitle: "" }, contexte)).toBe(
       "champ vide : metaTitle",
+    );
+  });
+});
+
+describe("anti-doublon : copie CJS identique au TypeScript", () => {
+  const autres = [
+    {
+      slug: "a",
+      title: "Toulouse : l'IA pour votre PME",
+      metaDescription: "Une image de la ville rose pour parler d'IA.",
+      faq: [{ question: "Où se tient la Journée IA ?" }],
+    },
+  ];
+  it.each([
+    [{ slug: "x", title: "toulouse, l’IA pour votre pme !" }, /^titre identique/],
+    [
+      { slug: "x", metaDescription: "Une image de la ville rose pour parler d'IA" },
+      /^description courte/,
+    ],
+    [{ slug: "x", faq: [{ question: "où se tient la journée IA" }] }, /^question de FAQ/],
+    [{ slug: "x", title: "Autre titre", metaDescription: "Autre", faq: [] }, null],
+    [{ slug: "a", title: "Toulouse : l'IA pour votre PME" }, null],
+  ])("%o", (fiche, attendu) => {
+    const cjs = regles.controlerDoublon(fiche, autres);
+    expect(cjs).toBe(controlerDoublonTs(fiche, autres));
+    if (attendu) expect(cjs).toMatch(attendu);
+    else expect(cjs).toBeNull();
+  });
+
+  it("les générateurs appellent le contrôle de doublon avant d'écrire", () => {
+    expect(lire("scripts/enrich-images.cjs")).toContain("controlerDoublon(");
+    expect(lire("scripts/enrich-images.cjs")).toContain("refusDoublon(img, enriched)");
+    // Pas de filtre SQL d'égalité : il ne verrait que la casse, jamais la ponctuation.
+    expect(lire("scripts/enrich-images.cjs")).not.toMatch(/mode: "insensitive"/);
+    expect(lire("src/server/image-bank/services/image-seo-enrichment.service.ts")).not.toMatch(
+      /mode: "insensitive"/,
+    );
+    expect(lire("src/server/image-bank/services/image-seo-enrichment.service.ts")).toContain(
+      "controlerDoublon(",
     );
   });
 });

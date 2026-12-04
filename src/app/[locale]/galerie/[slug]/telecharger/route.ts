@@ -26,6 +26,7 @@ import { imageWatermarkService } from "@/server/image-bank/services/image-waterm
 import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
+import { imageEstUnLogo } from "@/content/galerie/classement";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const RATE_LIMIT_MAX = 10;
@@ -130,6 +131,10 @@ export async function GET(
     outputBuffer = await imageWatermarkService.apply(buffer, {
       position: "bottom-right",
       opacity: 0.65,
+      // Logo : le filigrane ne doit pas annoncer une licence libre.
+      ...(imageEstUnLogo({ slug, module: image.module })
+        ? { text: `© ${new Date().getFullYear()} Axion IA SAS — tous droits réservés` }
+        : {}),
     });
   }
 

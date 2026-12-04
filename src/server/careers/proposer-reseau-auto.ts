@@ -25,7 +25,7 @@
  *    dans le tunnel (les offres `commercial` y entrent par `invitation-auto`).
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { creerFicheApporteurDepuisCandidature } from "@/features/admin-job-applications/fiche-apporteur-depuis-candidature";
@@ -126,7 +126,7 @@ export async function envoyerProposition(
       const r = await envoyerInvitationApporteur({ submissionId, calendlyUrl, adminId: null });
       issue = r.ok ? (r.enValidation ? "en-validation" : "envoyee") : "non-partie";
     } catch (err) {
-      Sentry.captureException(err, { tags: { action: "envoyerProposition" } });
+      capturerException(err, { tags: { action: "envoyerProposition" } });
     }
   }
   try {
@@ -144,7 +144,7 @@ export async function envoyerProposition(
       meta: { submissionId, issue },
     });
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "envoyerProposition", step: "journal" } });
+    capturerException(err, { tags: { action: "envoyerProposition", step: "journal" } });
   }
   return issue;
 }

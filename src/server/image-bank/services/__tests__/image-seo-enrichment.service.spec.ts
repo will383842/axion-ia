@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   transaction: vi.fn(),
   upsert: vi.fn(),
   update: vi.fn(),
+  findMany: vi.fn(),
 }));
 
 vi.mock("@anthropic-ai/sdk", () => ({
@@ -20,6 +21,7 @@ vi.mock("@/env", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     imageAsset: { findUnique: mocks.findUnique },
+    imageAssetTranslation: { findMany: mocks.findMany },
     $transaction: mocks.transaction,
   },
 }));
@@ -63,6 +65,7 @@ describe("ImageSeoEnrichmentService : promesses interdites", () => {
       translations: [],
       geoPosition: null,
     });
+    mocks.findMany.mockResolvedValue([]);
     mocks.transaction.mockImplementation(async (fn: (tx: unknown) => unknown) =>
       fn({
         imageAssetTranslation: { upsert: mocks.upsert },
@@ -198,6 +201,78 @@ describe("ImageSeoEnrichmentService : promesses interdites", () => {
       geoPosition: null,
       geoPlacename: "Grenoble",
     });
+    await new ImageSeoEnrichmentService().enrichAndSave(input);
+    expect(mocks.transaction).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("anti-doublon avant écriture (aucun appel API réel)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.findUnique.mockResolvedValue({
+      id: "img1",
+      filePath: "gallery/a.avif",
+      translations: [],
+      geoPosition: null,
+    });
+    mocks.findMany.mockResolvedValue([]);
+    mocks.transaction.mockImplementation(async (fn: (tx: unknown) => unknown) =>
+      fn({
+        imageAssetTranslation: { upsert: mocks.upsert },
+        imageAsset: { update: mocks.update },
+      }),
+    );
+  });
+
+  it("refuse un titre déjà porté par une autre fiche et n'écrit rien", async () => {
+    mocks.create.mockResolvedValue(reponse());
+    mocks.findMany.mockResolvedValue([
+      {
+        slug: "autre",
+        title: "TABLEAU DE BORD de suivi des ventes pour TPE !",
+        metaTitle: null,
+        metaDescription: null,
+      },
+    ]);
+    await expect(new ImageSeoEnrichmentService().enrichAndSave(input)).rejects.toThrow(
+      /Doublon : titre identique.*autre/,
+    );
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("refuse une description courte déjà portée par une autre fiche", async () => {
+    const r = reponse();
+    mocks.create.mockResolvedValue(r);
+    const meta = (JSON.parse(r.content[0]!.text) as { meta_description: string }).meta_description;
+    mocks.findMany.mockResolvedValue([
+      { slug: "autre", title: "Autre titre", metaTitle: null, metaDescription: meta },
+    ]);
+    await expect(new ImageSeoEnrichmentService().enrichAndSave(input)).rejects.toThrow(
+      /Doublon : description courte/,
+    );
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("refuse une variante de ponctuation/casse, et ne filtre pas en SQL par égalité", async () => {
+    mocks.create.mockResolvedValue(reponse());
+    mocks.findMany.mockResolvedValue([
+      {
+        slug: "autre",
+        title: "tableau de bord, de suivi des ventes pour tpe",
+        metaTitle: null,
+        metaDescription: null,
+      },
+    ]);
+    const err = await new ImageSeoEnrichmentService().enrichAndSave(input).catch((e) => e);
+    expect(err.name).toBe("UnrecoverableError");
+    expect(err.message).toMatch(/Doublon : titre identique/);
+    const arg = mocks.findMany.mock.calls.at(-1)![0];
+    expect(JSON.stringify(arg.where)).not.toMatch(/equals|OR/);
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("écrit quand aucune autre fiche ne porte le même texte", async () => {
+    mocks.create.mockResolvedValue(reponse());
     await new ImageSeoEnrichmentService().enrichAndSave(input);
     expect(mocks.transaction).toHaveBeenCalledTimes(1);
   });

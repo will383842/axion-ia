@@ -11,7 +11,7 @@
 
 import { type Module, getModuleLabel, isValidModule } from "@/server/image-bank/taxonomy";
 
-import { THEMES } from "@/content/galerie/classement";
+import { MENTION_LOGO_DROITS_RESERVES, THEMES } from "@/content/galerie/classement";
 import { estRegionConnue } from "@/lib/galerie/villes-par-region";
 
 import {
@@ -200,7 +200,11 @@ export function buildHubTitle(filters: Filters, pageNum: number, locale: "fr" | 
   const label = viewLabel(filters, locale);
   const suffix = pageSuffix(pageNum);
   if (locale === "fr") {
-    const titre = textesDeVue(filters)?.titre ?? `${label} : images libres CC BY`;
+    const titre =
+      textesDeVue(filters)?.titre ??
+      (filters.module === "logo"
+        ? `${label} : tous droits réservés`
+        : `${label} : images libres CC BY`);
     return `${titre}${suffix} · Axion-IA`;
   }
   return label
@@ -218,7 +222,7 @@ export function buildHubDescription(
   if (locale === "fr") {
     const textes = textesDeVue(filters);
     if (textes) return `${textes.meta}${suffix}`;
-    return `Visuels « ${label} » de la banque d'images Axion-IA${suffix}. Libres de droits sous licence CC BY 4.0, à créditer lors de la réutilisation.`;
+    return `Visuels « ${label} » de la banque d'images Axion-IA${suffix}. ${filters.module === "logo" ? MENTION_LOGO_DROITS_RESERVES : "Libres de droits sous licence CC BY 4.0, à créditer lors de la réutilisation."}`;
   }
   return label
     ? `"${label}" visuals from the Axion-IA image bank${suffix}. Free under the CC BY 4.0 license, credit required when reused.`
