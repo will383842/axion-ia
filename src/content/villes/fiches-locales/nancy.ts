@@ -160,4 +160,35 @@ export const FICHE_NANCY: FicheLocale = {
       a: "L’Université de Lorraine, Mines Nancy, Polytech Nancy et l’ENSAD, école d’art et de design. Ce sont des repères institutionnels, pas des partenaires : aucune adhésion, aucune entreprise privée citée. Les liens vers les sites officiels figurent en bas de page, chacun daté du jour où nous l’avons consulté. Aucune statistique de cette page n’est tirée d’une autre source que l’Urssaf et geo.api.gouv.fr.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "La place Stanislas, la place de la Carrière et la place d’Alliance forment un seul bien inscrit au patrimoine mondial de l’UNESCO depuis 1983. Dans la même ville, l’Art nouveau porte un nom propre : l’École de Nancy, association créée en 1901 dont Émile Gallé fut le premier président. Le musée qui reprend ce nom a ouvert ses portes au public le 26 juin 1964.",
+        sources: [
+          "https://whc.unesco.org/ES/list/229",
+          "https://musee-ecole-de-nancy.nancy.fr/en/art-nouveau/the-ecole-de-nancy",
+          "https://musee-ecole-de-nancy.nancy.fr/en/the-museum",
+        ],
+      },
+      {
+        texte:
+          "La Bergamote de Nancy (IGP) est un bonbon dur, carré et ambré, fait uniquement de sucre, de sirop de glucose et d’essence naturelle de bergamote ; l’INAO la présente comme la première confiserie française à avoir reçu l’IGP, en 1996. En décembre, la ville se tourne vers saint Nicolas, que René II fit patron de la Lorraine après la bataille de Nancy de 1477 : le ministère de la Culture consacre une fiche d’inventaire du patrimoine culturel immatériel à ces fêtes, que la Ville coordonne.",
+        sources: [
+          "https://www.inao.gouv.fr/node/5706/printable/pdf",
+          "https://extranet.inao.gouv.fr/fichier/3-CDCIGPBergamoteNancyQCOMUE042018.pdf",
+          "https://www.culture.gouv.fr/Media/Thematiques/Patrimoine-culturel-immateriel/Files/Fiches-inventaire-du-PCI/Les-fetes-de-Saint-Nicolas-a-Nancy",
+        ],
+      },
+      {
+        texte:
+          "Aux alentours, à Saint-Nicolas-de-Port, la basilique, chef-d’œuvre du gothique flamboyant du XVIᵉ siècle classé monument historique, doit son origine à René II, qui la fit bâtir après sa victoire sur Charles le Téméraire à la bataille de Nancy, le 5 janvier 1477. À Villers-lès-Nancy, le jardin botanique Jean-Marie Pelt est géré conjointement par la Métropole du Grand Nancy et l’Université de Lorraine.",
+        sources: [
+          "https://tourisme-meurtheetmoselle.fr/en/accueil/lessentiel/patrimoine/sites-monuments/798000174-basilique-de-saint-nicolas-de-port",
+          "https://www.jardinbotaniquedenancy.eu/en/jardin-botanique-jean-marie-pelt/explore/history",
+        ],
+      },
+    ],
+  },
 };

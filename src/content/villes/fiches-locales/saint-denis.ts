@@ -275,4 +275,30 @@ export const FICHE_SAINT_DENIS: FicheLocale = {
       a: "Le relevé arrêté à la Saint-Sylvestre 2025 leur attribue 220 établissements pour 4 921 salariés. C’est moins d’établissements que le commerce, mais un effectif notable. Que vous produisiez des contenus, du logiciel ou des services tout différents, nous ouvrons vos propres fichiers, isolons les corvées hebdomadaires puis trions les usages qui valent la peine d’être essayés.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "La basilique-cathédrale de Saint-Denis, ouverte au public par le Centre des monuments nationaux, est la nécropole des rois de France : l’abbaye accueille leurs sépultures dès la mort de Dagobert, en 639, et l’édifice a été élevé au rang de cathédrale en 1966. Chaque année en juin, le Festival de Saint-Denis y fait résonner de grands concerts, à la basilique et à la Maison d’éducation de la Légion d’honneur.",
+        sources: [
+          "https://www.culture.gouv.fr/espace-documentation/Repertoire-des-ressources-documentaires/Monuments-nationaux/Basilique-Cathedrale-de-Saint-Denis",
+          "https://www.culture.gouv.fr/en/rechercher-une-publication-du-ministere-de-la-culture/repertoire-des-informations-publiques/Monuments-nationaux/basilique-cathedrale-de-saint-denis",
+          "https://uk.tourisme93.com/saint-denis-festival.html",
+        ],
+      },
+      {
+        texte:
+          "Saint-Denis fut aussi une ville de foires : celle de la Saint-Denis, créée sous Clovis II au VIIᵉ siècle, et celle du Lendit, qui connut son apogée entre 1300 et 1360. La halle du marché occupe aujourd’hui la place du 8 Mai 1945. Côté création, Plaine Commune fait de l’audiovisuel un pilier de son économie, autour de la Cité du Cinéma, installée dans une ancienne centrale thermique d’EDF du quartier Pleyel, où l’on trouve aussi l’École nationale Louis-Lumière.",
+        sources: [
+          "https://archeologie.culture.gouv.fr/saint-denis/en/saint-deniss-markets-and-fairs",
+          "https://archeologie.culture.gouv.fr/saint-denis/en/lendit-fair",
+          "https://archeologie.culture.gouv.fr/saint-denis/en/saint-denis-fair",
+          "https://www.visitparisregion.com/fr/marche-de-saint-denis",
+          "https://plainecommune.fr/projets/plaine-commune-terre-de-creation/",
+          "https://eco.plainecommune.fr/index.php?L=1&id=675",
+        ],
+      },
+    ],
+  },
 };
