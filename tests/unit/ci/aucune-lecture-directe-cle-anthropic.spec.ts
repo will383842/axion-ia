@@ -29,10 +29,7 @@ const AUTORISES_PREFIXES = ["src/scripts/"];
  * fichier. Le test échoue si un fichier listé ne lit plus la clé en direct : il faut alors
  * le retirer d'ici.
  */
-const EXCEPTIONS_TEMPORAIRES: Record<string, string> = {
-  "src/server/content-gen/clients/claude-search.ts":
-    "04/12, PR fix/factcheck-rotation-cles de 1c, à retirer à sa fusion",
-};
+const EXCEPTIONS_TEMPORAIRES: Record<string, string> = {};
 
 const LECTURES = [
   /\bprocess\.env\s*\.\s*ANTHROPIC_API_KEY(?:_[23])?\b/,
