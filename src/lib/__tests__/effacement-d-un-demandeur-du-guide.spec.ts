@@ -23,18 +23,21 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 const base = vi.hoisted(() => ({ tables: {} as Record<string, unknown> }));
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: new Proxy(
+vi.mock("@/lib/prisma", () => {
+  const prisma: unknown = new Proxy(
     {},
     {
       get(_c, modele: string) {
+        // La neutralisation des envois Zoho ouvre sa propre transaction : le double la rejoue.
+        if (modele === "$transaction") return async (f: (t: unknown) => unknown) => f(prisma);
         const t = base.tables[modele];
         if (!t) throw new Error(`table inattendue : ${modele}`);
         return t;
       },
     },
-  ),
-}));
+  );
+  return { prisma };
+});
 
 import {
   eraseCrmOutboxForEmail,
