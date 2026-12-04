@@ -50,10 +50,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? PATH_FR : PATH_EN,
     title: isFr
-      ? "Sous-traitants & sous-processeurs RGPD"
+      ? "Sous-traitants et sous-processeurs RGPD"
       : "Subprocessors & GDPR data sub-processing",
     description: isFr
-      ? "Liste exhaustive et tenue à jour des sous-traitants ayant accès aux données traitées par Axion-IA : finalité, localisation, statut DPA et cadre de transfert (RGPD art. 28)."
+      ? "Qui accède aux données traitées par Axion-IA : la liste des sous-traitants, avec finalité, pays, statut de l’accord de traitement (DPA) et cadre de transfert."
       : "Exhaustive, up-to-date list of subprocessors with access to data handled by Axion-IA: purpose, location, DPA status and transfer framework (GDPR art. 28).",
     alternates: { fr: PATH_FR, en: PATH_EN },
   });

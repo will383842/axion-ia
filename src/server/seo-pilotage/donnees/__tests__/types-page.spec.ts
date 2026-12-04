@@ -18,7 +18,7 @@ describe("typePageDepuisChemin", () => {
     ["/fr/audit", "offre"],
     ["/fr/interventions/collectives/1-jour", "offre"],
     ["/fr/a-propos", "institutionnel"],
-    ["/fr/mentions-legales", "institutionnel"],
+    ["/fr/mentions-legales", "legal"],
     ["/fr/contact", "conversion"],
     ["/fr/demande-devis", "conversion"],
     ["/fr/galerie/une-image", "galerie"],
@@ -27,9 +27,9 @@ describe("typePageDepuisChemin", () => {
     expect(typePageDepuisChemin(chemin)).toBe(attendu);
   });
 
-  it("la home FR est une offre (vitrine), la racine aussi", () => {
-    expect(typePageDepuisChemin("/fr")).toBe("offre");
-    expect(typePageDepuisChemin("/")).toBe("offre");
+  it("la home FR et la racine ont leur type « accueil » (lot 27)", () => {
+    expect(typePageDepuisChemin("/fr")).toBe("accueil");
+    expect(typePageDepuisChemin("/")).toBe("accueil");
   });
 
   it("accepte un chemin sans préfixe de langue", () => {
@@ -50,15 +50,15 @@ describe("typePageDepuisChemin", () => {
 
 // Garde-fou : la table ne doit jamais diverger de categories.ts (SSOT section → catégorie).
 const COMPATIBLE: Record<RouteCategory, ReadonlyArray<TypePage>> = {
-  commercial: ["offre"],
+  commercial: ["offre", "journee_ia", "outil"],
   villes: ["ville"],
   contenu: ["article", "actualite", "guide"],
   aide: ["faq"],
-  legal: ["institutionnel"],
-  conversion: ["conversion"],
-  transversal: ["institutionnel"],
+  legal: ["institutionnel", "legal"],
+  conversion: ["conversion", "apporteur"],
+  transversal: ["institutionnel", "equipe", "legal"],
   galerie: ["galerie"],
-  autre: ["autre"],
+  autre: ["autre", "tour_france", "emploi", "avis", "video", "outil", "apporteur"],
 };
 
 // Toute la table de categories.ts, plus une section inconnue. `presse` est « contenu » côté
@@ -85,13 +85,13 @@ describe("sections réelles absentes de categories.ts", () => {
     ["catalogue", "offre"],
     ["secteurs", "offre"],
     ["certification-qualiopi", "offre"],
-    ["diagnostic", "offre"],
-    ["simulateur", "offre"],
+    ["diagnostic", "outil"],
+    ["simulateur", "outil"],
     ["prix-audit-ia", "offre"],
-    ["journee-ia", "offre"],
+    ["journee-ia", "journee_ia"],
     ["podcast", "article"],
-    ["avis", "institutionnel"],
-    ["carrieres", "institutionnel"],
+    ["avis", "avis"],
+    ["carrieres", "emploi"],
   ] as const)("%s → %s", (section, attendu) => {
     expect(typePageDepuisChemin(`/fr/${section}`)).toBe(attendu);
   });

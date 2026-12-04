@@ -59,7 +59,7 @@ export const COPY_RELANCE_INVITATION = {
         ? "Notre dernier message à ce sujet : l'échange de 15 minutes en visio reste ouvert."
         : "Votre candidature est retenue : il ne reste qu'à choisir le moment de notre échange de 15 minutes.",
     j3: (n: string) =>
-      `${n ? `Bonjour ${n}, votre` : "Bonjour, votre"} candidature au réseau d'apporteurs d'affaires d'Axion-IA est retenue, et il ne vous reste plus qu'à choisir le moment de notre échange de 15 minutes en visio. Réservez le vôtre en un clic avec le bouton ci-dessous.`,
+      `${n ? `Bonjour ${n}, votre` : "Bonjour, votre"} candidature au réseau d'apporteurs d'affaires d'Axion-IA est retenue, et il ne vous reste plus qu'à choisir le moment de notre échange de 15 minutes en visio. Réservez votre créneau en un clic avec le bouton ci-dessous.`,
     j7: (n: string) =>
       `${n ? `Bonjour ${n}, c'est` : "Bonjour, c'est"} notre dernier message à ce sujet : votre candidature est toujours retenue, et l'échange de 15 minutes en visio reste ouvert si vous souhaitez découvrir le réseau. Si ce n'est pas le bon moment, aucun souci : sans réservation de votre part, nous ne vous relancerons plus.`,
     kit: "Pour rappel, de quoi préparer l'échange :",

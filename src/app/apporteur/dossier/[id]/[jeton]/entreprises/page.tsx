@@ -16,6 +16,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { VueEntreprises } from "../_vues/VueEntreprises";
 import { Coquille, EcranEtat } from "../Coquille";
+import { DeclarationEntreprise } from "../DeclarationEntreprise";
 import { TEXTES } from "../textes";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +50,9 @@ export default async function EntreprisesPage({
   // Appelée comme une fonction (et non montée en JSX) : la page rend l'arbre déjà résolu.
   return await VueEntreprises({
     dossier,
+    declaration: (lignesComment) => (
+      <DeclarationEntreprise id={dossier.id} jeton={jeton} lignesComment={lignesComment} />
+    ),
     contexte: {
       mode: "apporteur",
       id: dossier.id,

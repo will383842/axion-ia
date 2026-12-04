@@ -142,9 +142,9 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         },
       ],
       metaSeo: {
-        title: "Mentions légales · Axion-IA",
+        title: "Mentions légales : éditeur et hébergeur · Axion-IA",
         description:
-          "Mentions légales d'Axion-IA SAS (LCEN art. 1-1) : éditeur, directeur de publication, hébergeur Hetzner UE, propriété intellectuelle, données personnelles, accessibilité.",
+          "Mentions légales du site axion-ia.com : éditeur, directeur de publication, hébergeur dans l’Union européenne, propriété intellectuelle, accessibilité.",
       },
     },
     en: {
@@ -726,7 +726,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
       metaSeo: {
         title: "Politique de confidentialité · Axion-IA",
         description:
-          "RGPD + AI Act, données personnelles, droits, CNIL. Hébergement UE Hetzner Frankfurt + sous-processeurs publiés.",
+          "Quelles données Axion-IA collecte, pourquoi, combien de temps, et comment exercer vos droits (RGPD). Hébergement dans l’Union européenne.",
       },
     },
     en: {
@@ -903,7 +903,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
       metaSeo: {
         title: "Politique de cookies · Axion-IA",
         description:
-          "Cookies Axion-IA : strictement nécessaires + Plausible anonyme. Aucun cookie publicitaire.",
+          "Les cookies d’axion-ia.com : ceux qui sont nécessaires, ceux qui demandent votre accord, et comment accepter, refuser ou changer votre choix.",
       },
     },
     en: {
@@ -990,9 +990,9 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         },
       ],
       metaSeo: {
-        title: "RGPD · droits utilisateurs · Axion-IA",
+        title: "Exercer vos droits sur vos données (RGPD) · Axion-IA",
         description:
-          "Vos 6 droits RGPD chez Axion-IA : accès, rectification, effacement, opposition, portabilité, limitation.",
+          "Accès, rectification, effacement, opposition, portabilité, limitation : comment exercer vos droits RGPD auprès d’Axion-IA, et saisir la CNIL.",
       },
     },
     en: {
@@ -1209,7 +1209,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
       metaSeo: {
         title: "Difficultés, réclamations et aléas · Axion-IA",
         description:
-          "Procédure Axion-IA de traitement des difficultés, réclamations et aléas : dépôt écrit sans délai opposable, accusé de réception sous 5 jours ouvrés, réponse sous 15 jours ouvrés, registre des incidents et voies de recours.",
+          "Difficultés, réclamations et aléas en cours de prestation : comment les signaler à Axion-IA, accusé de réception, réponse, registre des incidents.",
       },
     },
     // ⚠️ 2026-08-15 — DIVERGENCE FR/EN ASSUMÉE. Le bloc `en` ci-dessous n'a PAS

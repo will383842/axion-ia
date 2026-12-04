@@ -78,6 +78,10 @@ export const COPY_RESILIATION_NOTIFIEE = {
   subjectFin: "Fin de votre contrat d'apporteur",
   titleFin: "Fin de votre contrat d'apporteur d'affaires",
   preview: "Nous vous notifions la résiliation de votre contrat.",
+  // L'aperçu suit le fondement : « nous vous notifions » serait faux pour l'accusé de réception
+  // d'une résiliation écrite PAR l'apporteur, et pour une fin de plein droit.
+  previewApporteur: "Nous accusons réception de votre résiliation écrite.",
+  previewFin: "Votre contrat d'apporteur d'affaires a pris fin de plein droit.",
   societe: (effet: string) =>
     `Nous vous notifions la résiliation de votre contrat d'apporteur d'affaires, conformément à son article 11.1.${effetPrevu(effet)} Jusqu'à la veille de cette date au soir, vous pouvez continuer à nous présenter des entreprises.`,
   apporteur: (notifiee: string, effet: string) =>
@@ -136,7 +140,13 @@ export function ApporteurResiliationNotifieeEmail({
   return (
     <EmailLayout
       famille="B"
-      preview={COPY_RESILIATION_NOTIFIEE.preview}
+      preview={
+        f === "11.1-apporteur"
+          ? COPY_RESILIATION_NOTIFIEE.previewApporteur
+          : f === "12.5"
+            ? COPY_RESILIATION_NOTIFIEE.previewFin
+            : COPY_RESILIATION_NOTIFIEE.preview
+      }
       title={f === "12.5" ? COPY_RESILIATION_NOTIFIEE.titleFin : COPY_RESILIATION_NOTIFIEE.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux

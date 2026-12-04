@@ -123,6 +123,11 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
     // retirées avec — classer un gabarit n'est plus un cas particulier pour eux.)
     const EXEMPTIONS: Readonly<Record<string, ReadonlyArray<string>>> = {
       "src/server/newsletter/retention.ts": ["newsletter-confirm-optin"],
+      // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
+      // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
+      // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
+      "src/server/email/verdict-envoi.ts": ["apporteur-invitation-relance"],
+      "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
     };
     const exempte = (fichier: string, nom: string): boolean =>
       Object.entries(EXEMPTIONS).some(

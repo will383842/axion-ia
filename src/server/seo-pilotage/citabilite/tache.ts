@@ -83,6 +83,15 @@ export async function lireHtmlPublic(url: string): Promise<string | null> {
   }
 }
 
+/**
+ * Route publique citable : `/fr/…` mais aussi les sections hors locale (ex. `/tour-france-ia`).
+ * `/en` (redirigé en 301 vers le FR), `/api`, `/_next` et toute requête restent exclus.
+ */
+export function cheminCitable(chemin: string): boolean {
+  if (!/^\/[^?#\s]*$/.test(chemin)) return false;
+  return !/^\/(en|api|_next)(\/|$)/.test(chemin);
+}
+
 function lundiDe(jour: string): string {
   const d = new Date(`${jour}T00:00:00Z`);
   const decalage = (d.getUTCDay() + 6) % 7;
@@ -104,7 +113,6 @@ export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabi
       status: "live",
       visibility: "public",
       removedAt: null,
-      pathRendered: { startsWith: "/fr" },
     },
     select: { pathRendered: true },
     orderBy: { gscImpressions: { sort: "desc", nulls: "last" } },
@@ -114,7 +122,7 @@ export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabi
     ...new Set(
       routes
         .map((r) => r.pathRendered)
-        .filter((p): p is string => typeof p === "string" && /^\/fr(\/|$)/.test(p)),
+        .filter((p): p is string => typeof p === "string" && cheminCitable(p)),
     ),
   ];
   if (chemins.length === 0) return { issue: "saute", motif: "aucune_page" };

@@ -52,6 +52,7 @@ import {
   dateEnClair,
 } from "./attribution-annonce";
 import { alerteInterne } from "./alerte-interne";
+import { avertirDemandesExpirees } from "./changement-iban";
 import {
   alerterAnnulationsNonQualifiees,
   clesQuiNeRetiennentPlus,
@@ -380,7 +381,8 @@ type NomEtape =
   | "emails-notification-resiliation"
   | "emails-argent-a-renvoyer"
   | "pages-equipe-fin-contrat"
-  | "a-verifier-en-retard";
+  | "a-verifier-en-retard"
+  | "demandes-compte-expirees";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
   "commissions",
@@ -513,6 +515,8 @@ async function passer(
     ["controle-registre", async () => void (await controlerRegistreApporteurs(maintenant))],
     // Plan T2 PR3 : complète le registre des présentations anciennes (30 au plus par passage).
     ["registre-presentations", async () => void (await completerRegistresManquants(maintenant))],
+    // Changement de compte bancaire : la demande restée sans confirmation plus de 24 h est annoncée à l'apporteur, une fois.
+    ["demandes-compte-expirees", async () => void (await avertirDemandesExpirees(maintenant))],
   ];
   for (const [nom, etape] of etapes) {
     if (seulement && !seulement.includes(nom)) continue;

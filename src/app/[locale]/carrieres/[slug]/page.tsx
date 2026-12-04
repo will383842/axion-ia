@@ -117,7 +117,7 @@ export async function generateMetadata({
       ...(await buildProductMetadata({
         locale: locale as Locale,
         path: `/carrieres/${slug}`,
-        title: offer.metaTitle ?? `${offer.titleEn} · Axion-IA.com`,
+        title: offer.metaTitle ?? `${offer.titleEn} · Axion-IA`,
         description: (offer.metaDescription ?? offer.summaryEn).slice(0, 160),
       })),
       robots: { index: false, follow: true },
@@ -126,7 +126,7 @@ export async function generateMetadata({
   const base = await buildProductMetadata({
     locale: locale as Locale,
     path: `/carrieres/${slug}`,
-    title: offer.metaTitle ?? `${isFr ? offer.titleFr : offer.titleEn} · Axion-IA.com`,
+    title: offer.metaTitle ?? `${isFr ? offer.titleFr : offer.titleEn} · Axion-IA`,
     description: (offer.metaDescription ?? (isFr ? offer.summaryFr : offer.summaryEn)).slice(
       0,
       160,
@@ -508,7 +508,7 @@ export default async function JobOfferDetailPage({
 
               <div className="border-border rounded-2xl border p-5">
                 <h2 className="font-serif text-lg font-semibold">
-                  {isFr ? "Qui est Axion-IA.com ?" : "Who is Axion-IA.com?"}
+                  {isFr ? "Qui est Axion-IA ?" : "Who is Axion-IA?"}
                 </h2>
                 <p className="text-fg-muted mt-2 text-sm">
                   {isFr ? EMPLOYER_BRAND.shortAboutFr : EMPLOYER_BRAND.shortAboutEn}

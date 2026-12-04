@@ -115,7 +115,7 @@ export const FOUNDER = {
     "Stratégie IA en entreprise",
     "Direction et création d'entreprise",
     "Audit et implémentation IA",
-    "Transformation digitale des TPE et PME",
+    "Mise en place de l’IA dans les TPE et PME",
     "Conduite du changement",
   ] as const,
   /**
