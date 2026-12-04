@@ -78,8 +78,8 @@ describe("ordre de priorité de la rotation", () => {
     ).not.toBe(2);
   });
 
-  it("3 : les 15 pages stratégiques chaque semaine", () => {
-    expect(PAGES_STRATEGIQUES).toHaveLength(15);
+  it("3 : les pages stratégiques (12 routes réelles) chaque semaine", () => {
+    expect(PAGES_STRATEGIQUES).toHaveLength(12);
     const chemin = PAGES_STRATEGIQUES[0]!;
     expect(prioriteDe(page({ chemin, derniereInspection: jours(8) }), MAINTENANT)).toBe(3);
     expect(prioriteDe(page({ chemin, derniereInspection: jours(3) }), MAINTENANT)).toBeNull();
