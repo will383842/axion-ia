@@ -303,10 +303,17 @@ async function main(): Promise<void> {
       } as never;
       const { contenu } = calculerReleve(entree);
       const numero = `REL-${periode}-${u.slice(-4)}`;
-      const pdf = await rendreEtStockerPdfReleve(contenu, `e2e/releves/${numero}.pdf`, {
-        numero,
-        destinataire: "Apporteur Fictif",
-      });
+      // Sans faux R2 (CI : aucun service de stockage), le PDF n'est pas déposé : la ligne porte une
+      // clé et une empreinte fictives. Les écrans de la fiche n'ont besoin que de la ligne ; le
+      // téléchargement du PDF reste couvert là où le faux R2 existe (bac à sable local).
+      const r2Present =
+        Boolean(process.env["R2_ACCESS_KEY_ID"]) && Boolean(process.env["R2_SECRET_ACCESS_KEY"]);
+      const pdf = r2Present
+        ? await rendreEtStockerPdfReleve(contenu, `e2e/releves/${numero}.pdf`, {
+            numero,
+            destinataire: "Apporteur Fictif",
+          })
+        : { r2Key: `e2e/releves/${numero}.pdf`, sha256: "0".repeat(64) };
       const r = await prisma.releveMensuelApporteur.create({
         data: {
           numero,
