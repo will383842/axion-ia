@@ -27,9 +27,11 @@ const GABARIT_RETENU = "apporteur-issue-retenu";
  * Dernière « demande de pièces » (gabarit `apporteur-pieces-a-renvoyer`), lue au journal des
  * e-mails comme le reste du suivi : partie (en file ou envoyée), ou en échec (on peut réessayer).
  */
-export async function lireSuiviDemandePieces(
-  apporteurId: string,
-): Promise<{ etat: "envoyee" | "echec"; le: Date } | null> {
+export async function lireSuiviDemandePieces(apporteurId: string): Promise<{
+  etat: "envoyee" | "echec" | "en_attente";
+  le: Date;
+  emailLogId: string;
+} | null> {
   const l = await prisma.emailLog.findFirst({
     where: {
       template: "apporteur-pieces-a-renvoyer",
@@ -37,10 +39,12 @@ export async function lireSuiviDemandePieces(
       entityId: apporteurId,
     },
     orderBy: { createdAt: "desc" },
-    select: { status: true, createdAt: true },
+    select: { id: true, status: true, createdAt: true },
   });
   if (!l) return null;
-  return { etat: l.status === "failed" ? "echec" : "envoyee", le: l.createdAt };
+  // `sent` = partie ; `failed` = échec ; tout le reste (pending, queued…) = pas encore envoyée.
+  const etat = l.status === "sent" ? "envoyee" : l.status === "failed" ? "echec" : "en_attente";
+  return { etat, le: l.createdAt, emailLogId: l.id };
 }
 
 /** Un envoi retrouvé au journal, tel que la fiche l'affiche. */

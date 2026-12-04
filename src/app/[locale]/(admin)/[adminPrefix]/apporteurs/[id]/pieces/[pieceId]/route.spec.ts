@@ -10,6 +10,8 @@ const d = vi.hoisted(() => ({
   session: null as unknown,
   piece: null as unknown,
   droitPhoto: false,
+  log: vi.fn(),
+  signaler: vi.fn(),
 }));
 
 vi.mock("@/auth", () => ({ auth: () => Promise.resolve(d.session) }));
@@ -18,6 +20,8 @@ vi.mock("@/server/auth/habilitations", () => ({ peutVoirPhotoApporteur: () => d.
 vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
   lireOctetsPiece: async () => d.piece,
 }));
+vi.mock("@/lib/prisma", () => ({ prisma: { activityLog: { create: d.log } } }));
+vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: d.signaler }));
 vi.mock("@/server/careers/clamav", () => ({ analyserOctets: async () => ({ issue: "sain" }) }));
 
 import { GET } from "./route";
@@ -35,6 +39,9 @@ const pieceDe = (type: string, typeMime: string) => ({
 });
 
 beforeEach(() => {
+  d.log.mockReset();
+  d.log.mockResolvedValue({});
+  d.signaler.mockReset();
   d.session = { user: { id: "u1", role: "admin" } };
   d.droitPhoto = false;
   d.piece = null;
@@ -59,5 +66,34 @@ describe("GET apporteurs/[id]/pieces/[pieceId]", () => {
     d.piece = pieceDe("rib", "application/pdf");
     const r = await GET(new Request("https://exemple.test"), ctx());
     expect(r.status).toBe(200);
+  });
+
+  it("trace l'ouverture (pièce et type seulement, aucun nom de fichier)", async () => {
+    d.session = { user: { id: ID, role: "admin" } };
+    d.piece = pieceDe("rib", "application/pdf");
+    const r = await GET(new Request("https://exemple.test"), ctx());
+    expect(r.status).toBe(200);
+    const data = d.log.mock.calls[0]![0].data;
+    expect(data).toMatchObject({
+      adminUserId: ID,
+      action: "apporteur_reseau.piece_ouverte",
+      targetId: ID,
+      changes: { pieceId: PIECE, type: "rib" },
+    });
+    expect(JSON.stringify(data)).not.toContain("fichier");
+  });
+
+  it("l'échec du journal n'empêche pas l'ouverture", async () => {
+    d.log.mockRejectedValue(new Error("base indisponible"));
+    d.piece = pieceDe("rib", "application/pdf");
+    const r = await GET(new Request("https://exemple.test"), ctx());
+    expect(r.status).toBe(200);
+    expect(d.signaler).toHaveBeenCalled();
+  });
+
+  it("pièce refusée (403) : aucune trace", async () => {
+    d.piece = pieceDe("photo", "image/jpeg");
+    await GET(new Request("https://exemple.test"), ctx());
+    expect(d.log).not.toHaveBeenCalled();
   });
 });

@@ -41,6 +41,8 @@ export interface LigneApporteur {
   commissionsVerseesCents: number;
   creeAt: Date;
   signeParSocieteAt: Date | null;
+  /** Pièces déposées, non remplacées, hors photo : celles qu'il reste à juger. */
+  piecesAJuger: number;
 }
 
 /** Taille d'une page des listes de la console (pagination simple, précédent / suivant). */
@@ -112,6 +114,20 @@ export async function listerApporteurs(
       commissions: { select: { statut: true, montantCents: true } },
     },
   });
+  // UNE requête groupée pour toute la page (pas de lecture par apporteur).
+  const aJuger = lignes.length
+    ? await prisma.pieceApporteur.groupBy({
+        by: ["apporteurId"],
+        where: {
+          apporteurId: { in: lignes.map((l) => l.id) },
+          statut: "deposee",
+          remplaceeAt: null,
+          type: { not: "photo" },
+        },
+        _count: { _all: true },
+      })
+    : [];
+  const parApporteur = new Map(aJuger.map((g) => [g.apporteurId, g._count._all]));
   return lignes.map((a) => ({
     id: a.id,
     nom: `${decryptPii(a.prenom) ?? ""} ${decryptPii(a.nom) ?? ""}`.trim() || "(sans nom)",
@@ -126,6 +142,7 @@ export async function listerApporteurs(
       .reduce((s, c) => s + (c.montantCents ?? 0), 0),
     creeAt: a.creeAt,
     signeParSocieteAt: a.signeParSocieteAt,
+    piecesAJuger: parApporteur.get(a.id) ?? 0,
   }));
 }
 
