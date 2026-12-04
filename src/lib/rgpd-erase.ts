@@ -3438,6 +3438,26 @@ export async function eraseReseauApporteurForEmail(
   await prisma.apporteurMessageRecu.deleteMany({
     where: { OR: [{ apporteurId: a.id }, { fromEmailHash: empreinte }] },
   });
+  // Historique des connexions à l'espace (plan 2026-12-04, lot 7) : « on ne purge pas les personnes ».
+  // Aucune ligne n'est supprimée : on VIDE les colonnes descriptives (empreinte d'IP, appareil, système,
+  // navigateur, pays, ville) et on date la mise à l'écart ; restent la date et la nature de l'événement.
+  try {
+    await prisma.apporteurConnexion.updateMany({
+      where: { apporteurId: a.id, allegeeAt: null },
+      data: {
+        ipHash: null,
+        appareil: null,
+        systeme: null,
+        navigateur: null,
+        pays: null,
+        ville: null,
+        allegeeAt: new Date(),
+      },
+    });
+  } catch (err) {
+    // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   // Primes de challenge (lot I, #2464) : « on ne purge pas les personnes ». Une prime à valider ou refusée
   // sans commission est mise à l'écart (jamais supprimée) ; validée, à reprendre ou reprise : pièce comptable, gardée.
   try {
