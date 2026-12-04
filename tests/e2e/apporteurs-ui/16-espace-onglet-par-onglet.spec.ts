@@ -152,14 +152,13 @@ test.describe("@apporteur parcours 16 — espace, téléphone", () => {
 test.describe("@apporteur parcours 16 — entreprise au nom long (390 px)", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  // DÉFAUT 4 (docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md) : le nom d'une entreprise un peu long
+  // Ex-DÉFAUT 4 (docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md), corrigé par #2976 : le nom d'une entreprise un peu long
   // (« Société d'Exploitation des Établissements Martin et Fils ») élargit la page au-delà de l'écran,
   // sur l'accueil (`truncate` dans un `li` de grille sans `min-w-0`) et sur « Mes entreprises »
   // (pastille `shrink-0`, nom qui ne se replie pas) : l'apporteur doit faire défiler la page de côté.
   test("16.3 un nom d'entreprise long ne fait défiler ni l'accueil ni « Mes entreprises »", async ({
     page,
   }) => {
-    test.fail(true, "DÉFAUT 4 — débordement horizontal (audit E2E-PARCOURS-MANQUANTS)");
     const b = apporteurMonde("onglets-long");
     commissionDue(b.id, entrepriseLongue);
     for (const chemin of ["", "/entreprises"]) {

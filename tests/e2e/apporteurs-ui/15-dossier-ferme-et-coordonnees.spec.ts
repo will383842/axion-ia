@@ -181,12 +181,11 @@ test.describe("@apporteur parcours 15 — contrat résilié", () => {
     await capturer(page, "15-resilie-espace-restreint");
   });
 
-  // DÉFAUT 2 : le mode restreint offre aussi le dépôt du justificatif d'immatriculation ; la règle
+  // Ex-DÉFAUT 2, corrigé par #2976 : le mode restreint offre aussi le dépôt du justificatif d'immatriculation ; la règle
   // (`depotAutorise`) ne laisse passer que la vigilance — le serveur refuserait le Kbis.
   test("15.7 résilié avec argent dû : l'espace n'offre QUE le dépôt de la vigilance", async ({
     page,
   }) => {
-    test.fail(true, "DÉFAUT 2 — justificatif d'immatriculation offert en mode restreint");
     const a = apporteurMonde("resilie4", { statut: "resilie" });
     commissionDue(a.id);
     await page.goto(a.lien, { waitUntil: "domcontentloaded" });

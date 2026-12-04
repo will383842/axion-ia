@@ -44,7 +44,7 @@ serveurs refusent bien ce que l'écran offre à tort.
   tenir compte de `dossierFerme` / `depotAutorise`, `src/features/apporteurs-reseau/dossier-ferme.ts`).
 - **Gravité** : faible (promesse trompeuse, pas de fuite ni d'écriture).
 
-### Défaut 2 — le mode restreint d'un contrat résilié offre aussi le justificatif d'immatriculation
+### Défaut 2 (CORRIGÉ par #2976, `test.fail` retiré) — le mode restreint d'un contrat résilié offre aussi le justificatif d'immatriculation
 
 - **Reproduction** : apporteur `resilie` avec une commission `due` → son lien d'espace s'ouvre sur « Vos
   commissions restent dues » avec **deux** champs de dépôt : l'attestation de vigilance ET « Justificatif
@@ -66,7 +66,7 @@ serveurs refusent bien ce que l'écran offre à tort.
 - **Piste** : `apporteurs/[id]/page.tsx` ~l. 380 : la condition n'inclut pas le statut.
 - **Gravité** : faible.
 
-### Défaut 4 — un nom d'entreprise un peu long fait défiler l'espace de côté sur téléphone
+### Défaut 4 (CORRIGÉ par #2976, `test.fail` retiré) — un nom d'entreprise un peu long fait défiler l'espace de côté sur téléphone
 
 - **Reproduction** : apporteur avec une entreprise présentée nommée « Société d'Exploitation des
   Établissements Martin et Fils » (nom réaliste, avec des espaces), écran de 360 ou 390 px → **l'accueil**
