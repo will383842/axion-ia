@@ -454,3 +454,103 @@ describe("vocabulaire", () => {
     expect(contientMot("un avantage comparatif", "comparatif")).toBe(true);
   });
 });
+
+describe("vue administrateur (contexte console)", () => {
+  const BASE_CONSOLE = `/fr/gestion/apporteurs/${ID}/espace`;
+  const rendreConsole = (actif: Onglet = "accueil", sansLien: readonly Onglet[] = []): string =>
+    renderToStaticMarkup(
+      <EspaceCadre
+        actif={actif}
+        base={BASE_CONSOLE}
+        id={ID}
+        prenom="Ana"
+        titre="Bonjour Ana"
+        contexte={{ mode: "console", id: ID, base: BASE_CONSOLE }}
+        ongletsSansLien={sansLien}
+      >
+        <p>Contenu de la page</p>
+      </EspaceCadre>,
+    );
+
+  it("ne rend aucun formulaire, aucun bouton, aucun champ", () => {
+    const doc = analyser(rendreConsole());
+    expect(doc.querySelectorAll("form, button, input, select, textarea")).toHaveLength(0);
+    expect(rendreConsole()).not.toContain("<form");
+  });
+
+  it("ne rend ni jeton, ni chemin de l'espace de l'apporteur, ni déconnexion", () => {
+    const html = rendreConsole();
+    expect(html).not.toContain('name="jeton"');
+    expect(html).not.toContain(JETON);
+    expect(html).not.toContain("/apporteur/dossier/");
+    expect(html).not.toContain(TEXTES_ESPACE.quitter);
+    expect(html).not.toContain(TEXTES_ESPACE.quitterCourt);
+  });
+
+  it("même si un jeton est transmis par erreur, il n'est jamais rendu", () => {
+    const html = renderToStaticMarkup(
+      <EspaceCadre
+        actif="accueil"
+        base={BASE_CONSOLE}
+        id={ID}
+        jeton={JETON}
+        prenom="Ana"
+        titre="Bonjour Ana"
+        contexte={{ mode: "console", id: ID, base: BASE_CONSOLE }}
+      >
+        <p>x</p>
+      </EspaceCadre>,
+    );
+    expect(html).not.toContain(JETON);
+    expect(html).not.toContain("<form");
+  });
+
+  it("construit les liens des onglets depuis la base de la console", () => {
+    const doc = analyser(rendreConsole());
+    const hrefs = [...doc.querySelectorAll("aside nav a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toHaveLength(8);
+    expect(hrefs[0]).toBe(BASE_CONSOLE);
+    expect(hrefs.every((h) => h?.startsWith(BASE_CONSOLE))).toBe(true);
+  });
+
+  it("rend sans lien un onglet absent de la console", () => {
+    const doc = analyser(rendreConsole("accueil", ["challenge"]));
+    const textes = [...doc.querySelectorAll("aside nav a")].map((a) => a.textContent?.trim());
+    expect(textes).not.toContain(ONGLETS.challenge);
+    expect(doc.querySelector("aside nav")?.textContent).toContain(ONGLETS.challenge);
+  });
+
+  it("n'est ni collé à la hauteur de l'écran ni fixé : il reste dans la page console", () => {
+    const html = rendreConsole();
+    expect(html).toContain("h-auto min-h-[640px]");
+    expect(html).not.toContain("h-dvh");
+    expect(html).not.toContain("fixed");
+  });
+});
+
+describe("sans contexte : l'espace de l'apporteur reste inchangé", () => {
+  it("garde la déconnexion, les champs cachés et la barre fixe", () => {
+    const html = rendre();
+    expect(html).toContain("sticky top-0 hidden h-dvh");
+    expect(html).toContain("fixed");
+    expect(html).toContain(TEXTES_ESPACE.quitter);
+    expect(html).toContain(`name="jeton" value="${JETON}"`);
+  });
+
+  it("un contexte « apporteur » donne le même HTML que l'absence de contexte", () => {
+    const avec = renderToStaticMarkup(
+      <EspaceCadre
+        actif="accueil"
+        base={BASE}
+        id={ID}
+        jeton={JETON}
+        prenom="Ana"
+        titre="Bonjour Ana"
+        contexte={{ mode: "apporteur", id: ID, jeton: JETON, base: BASE }}
+      >
+        <p>Contenu de la page</p>
+      </EspaceCadre>,
+    );
+    expect(avec).toBe(rendre());
+  });
+});
