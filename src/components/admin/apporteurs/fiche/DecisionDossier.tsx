@@ -29,6 +29,10 @@ const LIBELLE: Record<Decision, { bouton: string; envoyer: string }> = {
   refuser: { bouton: "Non, définitif", envoyer: "Envoyer le refus" },
 };
 
+/** Case à cocher mise en évidence : encadrée, numérotée (le serveur revérifie). */
+const CLASSE_CASE =
+  "flex items-start gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border-2 border-[color:var(--color-admin-accent)] p-[var(--space-admin-2)] font-semibold";
+
 export function DecisionDossier({
   apporteurId,
   piecesManquantes = [],
@@ -54,6 +58,8 @@ export function DecisionDossier({
   // Registre pas à jour, justificatif récent jugé Conforme : ligne de contexte (décision du 04/12).
   const [registrePasAJour, setRegistrePasAJour] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
+  // Cases à cocher à montrer (nom hors registre, Kbis) : numérotées 1 et 2 dans l'ordre d'affichage.
+  const nbCases = (alerteNom ? 1 : 0) + (kbisACocher ? 1 : 0);
   const fermer = () => {
     setEmail(null);
     setChoix(null);
@@ -157,63 +163,74 @@ export function DecisionDossier({
           </button>
         </div>
       ) : (
-        <ApercuEmail
-          email={email}
-          libelleEnvoyer={choix ? LIBELLE[choix].envoyer : "Envoyer"}
-          occupe={enCours}
-          onEnvoyer={confirmer}
-          texte={texte}
-          onActualiserTexte={actualiser}
-          onAnnuler={fermer}
-          envoiBloque={
-            choix === "contresigner" &&
-            ((alerteNom !== null && !nomVerifie) || (kbisACocher !== null && !kbisVerifie))
-          }
-          avantEnvoi={
-            choix === "contresigner" && (alerteNom || kbisACocher || registrePasAJour) ? (
-              <div
-                role="alert"
-                className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
-              >
-                {registrePasAJour ? <p className="font-semibold">{registrePasAJour}</p> : null}
-                {alerteNom ? (
-                  <>
-                    <p className="font-semibold">⚠️ {alerteNom}</p>
-                    <label className="flex items-start gap-[var(--space-admin-2)]">
-                      <input
-                        type="checkbox"
-                        checked={nomVerifie}
-                        onChange={(e) => setNomVerifie(e.target.checked)}
-                        disabled={enCours}
-                      />
-                      <span>
-                        J&apos;ai vérifié : cette personne a bien le droit d&apos;engager cette
-                        entreprise
-                      </span>
-                    </label>
-                  </>
-                ) : null}
-                {kbisACocher ? (
-                  <>
-                    <p className="font-semibold">
-                      ⚠️ Le registre public ne confirme pas ce SIREN : seul le Kbis déposé, jugé
-                      conforme, permet de contresigner.
-                    </p>
-                    <label className="flex items-start gap-[var(--space-admin-2)]">
-                      <input
-                        type="checkbox"
-                        checked={kbisVerifie}
-                        onChange={(e) => setKbisVerifie(e.target.checked)}
-                        disabled={enCours}
-                      />
-                      <span>{kbisACocher}</span>
-                    </label>
-                  </>
-                ) : null}
-              </div>
-            ) : null
-          }
-        />
+        <>
+          {choix === "contresigner" ? (
+            <p className="font-semibold text-[color:var(--color-admin-fg)]">
+              {nbCases > 0
+                ? `Pour contresigner : cochez ${nbCases > 1 ? "les deux cases" : "la case"} ci-dessous, puis cliquez sur « ${LIBELLE.contresigner.envoyer} ».`
+                : `Pour contresigner : cliquez sur « ${LIBELLE.contresigner.envoyer} ».`}
+            </p>
+          ) : null}
+          <ApercuEmail
+            email={email}
+            libelleEnvoyer={choix ? LIBELLE[choix].envoyer : "Envoyer"}
+            occupe={enCours}
+            onEnvoyer={confirmer}
+            texte={texte}
+            onActualiserTexte={actualiser}
+            onAnnuler={fermer}
+            envoiBloque={
+              choix === "contresigner" &&
+              ((alerteNom !== null && !nomVerifie) || (kbisACocher !== null && !kbisVerifie))
+            }
+            avantEnvoi={
+              choix === "contresigner" && (alerteNom || kbisACocher || registrePasAJour) ? (
+                <div
+                  role="alert"
+                  className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
+                >
+                  {registrePasAJour ? <p className="font-semibold">{registrePasAJour}</p> : null}
+                  {alerteNom ? (
+                    <>
+                      <p className="font-semibold">⚠️ {alerteNom}</p>
+                      <label className={CLASSE_CASE}>
+                        <b aria-hidden="true">1.</b>
+                        <input
+                          type="checkbox"
+                          checked={nomVerifie}
+                          onChange={(e) => setNomVerifie(e.target.checked)}
+                          disabled={enCours}
+                        />
+                        <span>
+                          J&apos;ai vérifié : cette personne a bien le droit d&apos;engager cette
+                          entreprise
+                        </span>
+                      </label>
+                    </>
+                  ) : null}
+                  {kbisACocher ? (
+                    <>
+                      <p className="font-semibold">
+                        ⚠️ Le registre public ne confirme pas ce SIREN : seul le Kbis déposé, jugé
+                        conforme, permet de contresigner.
+                      </p>
+                      <label className={CLASSE_CASE}>
+                        <b aria-hidden="true">{alerteNom ? 2 : 1}.</b>
+                        <input
+                          type="checkbox"
+                          checked={kbisVerifie}
+                          onChange={(e) => setKbisVerifie(e.target.checked)}
+                          disabled={enCours}
+                        />
+                        <span>{kbisACocher}</span>
+                      </label>
+                    </>
+                  ) : null}
+                </div>
+              ) : null
+            }
+          />
+        </>
       )}
       {!email && piecesManquantes.length > 0 ? (
         <div

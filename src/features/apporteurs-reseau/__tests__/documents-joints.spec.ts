@@ -347,9 +347,14 @@ describe("🔴 les clés des annexes ne sont servies par aucune route", () => {
       // + `avenant/pieces` : il JOINT l'avenant, le contrat 2.8 et la preuve à l'e-mail d'enregistrement de
       //   l'avenant (plafond de poids partagé) ; les clés sont les siennes, il ne lit pas les annexes.
       "src/features/apporteurs-reseau/avenant/pieces.ts",
+      // + l'onglet « Documents envoyés aux apporteurs » (console) : l'état et le remplacement des annexes,
+      //   lus par une route ADMIN authentifiée (session + rôle, jamais publique, aucune clé au navigateur).
+      "src/features/apporteurs-reseau/documents-annexes-console.ts",
       "src/features/apporteurs-reseau/documents-joints.ts",
       "src/features/apporteurs-reseau/documents-prives.ts",
       "src/features/apporteurs-reseau/passage-quotidien.ts",
+      // + `pieces-apercu` : la liste « Ce qui part avec cet e-mail » de l'aperçu (noms, tailles, états ; aucune clé).
+      "src/features/apporteurs-reseau/pieces-apercu.ts",
       "src/features/apporteurs-reseau/signature.ts",
       "src/features/apporteurs-reseau/verification.ts",
     ]);

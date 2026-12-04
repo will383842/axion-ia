@@ -182,7 +182,7 @@ export default async function ComparisonsListPage({ params }: Props) {
               }
               alt={
                 isFr
-                  ? "Un intervenant trace un schéma au feutre sur un tableau blanc."
+                  ? "Un homme en polo bordeaux dessine un schéma au feutre rouge sur un tableau blanc, dans une pièce claire"
                   : "A consultant drawing a diagram in marker pen on a whiteboard."
               }
             />
