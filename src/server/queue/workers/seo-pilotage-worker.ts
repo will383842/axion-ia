@@ -17,8 +17,9 @@
  * Google), `inspection` (07 h, rotation d'inspection d'URL sous quota partagé), `robots-ia` (P10 :
  * passages des robots d'IA, agrégats Cloudflare ; sans jeton Cloudflare la tâche saute, « indisponible »),
  * `opportunites` (lot 1 SEO-GSC, lundi 10 h 07 : analyse P7 des agrégats, écriture idempotente dans
- * `seo_opportunites`), `propositions` et `mesure-effets` (noms posés au lot 1, sautent « non branché »
- * tant qu'un lot suivant n'injecte pas son module), `citabilite` (lot 9, lundi 11 h 37 : note P12 par page, éteinte par `CITABILITE_ENABLED`), `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
+ * `seo_opportunites`), `propositions`, `mesure-effets` et `propositions-maj` (lot 22 : propositions de mise à jour
+ * d'articles, à valider à l'écran ; éteinte par `MAJ_ARTICLES_OPPORTUNITES`) (injectées par `worker.ts` ; sautent « non branché »
+ * sans injection), `citabilite` (lot 9, lundi 11 h 37 : note P12 par page, éteinte par `CITABILITE_ENABLED`), `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
  * saute avec « clé Bing absente du worker » si `BING_WMT_API_KEY` n'est pas transmise au worker).
  * Des NOMBRES seulement dans les journaux : jamais une requête de recherche,
  * jamais un nom.
@@ -59,6 +60,8 @@ export const TACHES_SEO_PILOTAGE = [
   "citabilite",
   // Lot 23 : registre des méta des pages statiques, À LA FIN (un ancien worker l'ignore).
   "meta-statiques",
+  // Lot 22 : propositions de mise à jour d'articles, À LA FIN (un ancien worker l'ignore).
+  "propositions-maj",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -106,6 +109,8 @@ export type TacheInjectee = (deps: {
 export interface TachesInjectees {
   readonly propositions?: TacheInjectee;
   readonly mesureEffets?: TacheInjectee;
+  /** Lot 22 : source « opportunités » de la file maj-articles (propositions seulement). */
+  readonly propositionsMaj?: TacheInjectee;
 }
 
 function estTacheConnue(t: unknown): t is TacheSeoPilotage {
@@ -136,7 +141,8 @@ export async function runSeoPilotageJob(
   // Non branchées : saut AVANT toute lecture de base (le lot qui les branche injecte son module).
   if (
     (tache === "propositions" && !autres?.propositions) ||
-    (tache === "mesure-effets" && !autres?.mesureEffets)
+    (tache === "mesure-effets" && !autres?.mesureEffets) ||
+    (tache === "propositions-maj" && !autres?.propositionsMaj)
   ) {
     console.log(`[seo-pilotage-worker] ${tache} sauté : non branché.`);
     return { issue: "saute", motif: "non_branche" };
@@ -250,8 +256,13 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
-    if (tache === "propositions" || tache === "mesure-effets") {
-      const injectee = tache === "propositions" ? autres?.propositions : autres?.mesureEffets;
+    if (tache === "propositions" || tache === "mesure-effets" || tache === "propositions-maj") {
+      const injectee =
+        tache === "propositions"
+          ? autres?.propositions
+          : tache === "propositions-maj"
+            ? autres?.propositionsMaj
+            : autres?.mesureEffets;
       if (!injectee) return { issue: "saute", motif: "non_branche" };
       const b = await injectee({ prisma });
       if (b.issue === "saute") {
