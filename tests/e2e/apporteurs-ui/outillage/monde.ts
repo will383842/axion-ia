@@ -7,7 +7,11 @@
 // Garde : mêmes refus que `semer.ts` (APPORTEUR_BAC_A_SABLE=1, base locale, nom de base de test).
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { encryptPii } from "@/lib/pii-crypto";
+import { hashPassword } from "@/lib/auth-password";
+import { createHash } from "node:crypto";
+import { uploadToR2 } from "@/lib/r2-storage";
+import { chiffrerContenuPiece } from "@/features/apporteurs-reseau/pieces-chiffrement";
+import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { jetonDossier } from "@/features/apporteurs-reseau/jeton";
 import { calculerReleve } from "@/features/apporteurs-reseau/releve-mensuel/calcul";
@@ -74,20 +78,26 @@ async function apporteur(): Promise<unknown> {
   const version = String(a["version"] ?? "2.8");
   const email = `${court}.${uniq()}@exemple.invalid`;
   const maintenant = new Date();
+  const statutDemande =
+    (["dossier_en_cours", "a_verifier", "a_completer", "refuse", "resilie"] as const).find(
+      (x) => x === a["statut"],
+    ) ?? "signe";
   const r = await prisma.apporteurReseau.create({
     data: {
       prenom: encryptPii("Test")!,
       nom: encryptPii(court)!,
       email: encryptPii(email)!,
       emailHash: hashEmailForLookup(email)!,
-      statut: a["statut"] === "dossier_en_cours" ? "dossier_en_cours" : "signe",
+      statut: statutDemande,
+      ...(statutDemande === "refuse" ? { refuseAt: maintenant } : {}),
+      ...(statutDemande === "resilie" ? { resilieAt: maintenant } : {}),
       siren: String(a["siren"] ?? sirenFictif()),
       denomination: "Apporteur Fictif",
       statutJuridique: "micro_entrepreneur",
       regimeTva: (a["regime"] as "franchise_293b" | "assujetti" | undefined) ?? "franchise_293b",
-      adresse: encryptPii("12 rue de l'Exemple 69001 Lyon")!,
+      adresse: "12 rue de l'Exemple 69001 Lyon",
       iban: encryptPii(String(a["iban"] ?? "FR7630006000011234567890189"))!,
-      ...(a["statut"] === "dossier_en_cours"
+      ...(statutDemande === "dossier_en_cours"
         ? {}
         : {
             signeParApporteurAt: maintenant,
@@ -114,9 +124,10 @@ async function commande_(): Promise<unknown> {
   const journeeIa = a["journeeIa"] === true;
   const payee = a["payee"] !== false;
   const u = uniq();
+  const nom = a["denomination"] ? String(a["denomination"]) : `Client Fictif ${u}`;
   const maintenant = new Date();
   const client = await prisma.client.create({
-    data: { numero: `CLI-E2E-${u}`, raisonSociale: `Client Fictif ${u}`, siren, siret },
+    data: { numero: `CLI-E2E-${u}`, raisonSociale: nom, siren, siret },
   });
   let presentationId = a["presentationId"] ? String(a["presentationId"]) : null;
   if (!presentationId) {
@@ -124,7 +135,7 @@ async function commande_(): Promise<unknown> {
       data: {
         apporteurId,
         siren,
-        denomination: `Client Fictif ${u}`,
+        denomination: nom,
         personneNom: encryptPii("Dupont Fictif")!,
         personneEmail: encryptPii(`contact.${u}@exemple.invalid`)!,
         recueAt: new Date(maintenant.getTime() - 40 * JOUR),
@@ -231,6 +242,29 @@ async function main(): Promise<void> {
     case "commande":
       sortie = await commande_();
       break;
+    case "admin-role": {
+      // Compte d'administration FICTIF du rôle demandé (mot de passe connu, sans 2FA) : sert aux specs
+      // qui vérifient ce que chaque rôle voit et peut faire. Base locale seulement (gardes ci-dessus).
+      const role = String(a["role"]) as
+        "super_admin" | "admin" | "responsable_qualite" | "secretaire" | "editor" | "reader";
+      const email = `role-${role}-e2e@exemple.invalid`;
+      const motDePasse = "RoleE2e!2026-fictif";
+      const passwordHash = await hashPassword(motDePasse);
+      await prisma.adminUser.upsert({
+        where: { email },
+        update: { passwordHash, role, status: "active", twoFactorEnabled: false },
+        create: {
+          name: `Test ${role}`,
+          email,
+          passwordHash,
+          role,
+          status: "active",
+          twoFactorEnabled: false,
+        },
+      });
+      sortie = { email, motDePasse, role };
+      break;
+    }
     case "identite-of": {
       // Identité FICTIVE de l'organisme (SIRET + adresse du siège), requise pour émettre une facture/un avoir.
       const admin = await prisma.adminUser.findFirstOrThrow({ select: { id: true } });
@@ -357,6 +391,108 @@ async function main(): Promise<void> {
         select: { iban: true },
       });
       sortie = { brut: r.iban };
+      break;
+    }
+    case "commission-due": {
+      // Une commission « due » directement en base (de l'argent encore dû à l'apporteur) : sert à ouvrir le
+      // mode restreint de l'espace d'un apporteur dont le contrat est résilié.
+      const c = (await commande_()) as { presentationId: string; factureId: string };
+      const r = await prisma.commissionApporteur.create({
+        data: {
+          apporteurId: String(a["apporteurId"]),
+          presentationId: c.presentationId,
+          factureId: c.factureId,
+          activite: "formation",
+          factureHtCents: 149_000,
+          montantCents: 50_000,
+          statut: "due",
+        },
+        select: { id: true },
+      });
+      sortie = { id: r.id };
+      break;
+    }
+    case "changement-iban-ouvert": {
+      // Une demande de changement de compte OUVERTE (« a_confirmer »), IBAN fictif chiffré comme à la production.
+      const id = randomUUID();
+      const iban = "FR7630004000031234567890143";
+      const r = await prisma.apporteurChangementIban.create({
+        data: {
+          id,
+          apporteurId: String(a["apporteurId"]),
+          statut: "a_confirmer",
+          iban: encryptPii(iban, { aad: `changement-iban:${id}`, cleExigee: true })!,
+          ibanEmpreinte: createHash("sha256").update(`e2e-${id}`).digest("hex"),
+          ibanFin4: iban.slice(-4),
+          origine: "espace",
+        },
+        select: { id: true },
+      });
+      sortie = { id: r.id };
+      break;
+    }
+    case "contrat": {
+      // Contrat signé FICTIF (un PDF minimal) déposé dans le faux R2 du bac à sable, et ses références en base.
+      const id = String(a["apporteurId"]);
+      const octets = Buffer.from(`%PDF-1.4\n% contrat fictif e2e ${id}\n%%EOF\n`);
+      const cle = `e2e/contrats/${id}.pdf`;
+      await uploadToR2(cle, octets, "application/pdf");
+      await prisma.apporteurReseau.update({
+        where: { id },
+        data: {
+          contratCle: cle,
+          contratSigneCle: cle,
+          contratSigneSha256: createHash("sha256").update(octets).digest("hex"),
+        },
+      });
+      sortie = { ok: true, cle };
+      break;
+    }
+    case "piece": {
+      // Pièce FICTIVE déposée directement en base (octets chiffrés comme à la production).
+      const octets = Buffer.from("%PDF-1.4\n% piece fictive e2e\n%%EOF\n");
+      const p = await prisma.pieceApporteur.create({
+        data: {
+          apporteurId: String(a["apporteurId"]),
+          type: (a["type"] as "identite" | "rib") ?? "identite",
+          nomFichier: "piece-fictive.pdf",
+          typeMime: "application/pdf",
+          taille: octets.length,
+          sha256: createHash("sha256").update(octets).digest("hex"),
+          contenu: { create: { octets: chiffrerContenuPiece(octets) } },
+        },
+        select: { id: true },
+      });
+      sortie = { id: p.id };
+      break;
+    }
+    case "etat": {
+      const id = String(a["apporteurId"]);
+      const r = await prisma.apporteurReseau.findUniqueOrThrow({
+        where: { id },
+        select: {
+          statut: true,
+          email: true,
+          telephone: true,
+          adresse: true,
+          versionLien: true,
+          _count: { select: { pieces: true } },
+          pieces: { select: { type: true, statut: true, motif: true } },
+        },
+      });
+      const lire = (v: string | null): string | null => (v === null ? null : decryptPii(v));
+      sortie = {
+        statut: r.statut,
+        email: lire(r.email),
+        telephone: lire(r.telephone),
+        adresse: lire(r.adresse),
+        nbPieces: r._count.pieces,
+        pieces: r.pieces.map((p) => `${p.type}:${p.statut}`),
+        versionLien: r.versionLien,
+        nbChangementsIbanOuverts: await prisma.apporteurChangementIban.count({
+          where: { apporteurId: id, statut: { in: ["a_confirmer", "confirmee"] } },
+        }),
+      };
       break;
     }
     case "avoir":
