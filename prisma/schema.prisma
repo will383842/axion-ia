@@ -1429,6 +1429,26 @@ model CustomerReview {
   consentVersion  String? @map("consent_version") @db.VarChar(60)
   source          String  @default("form") @db.VarChar(20)
 
+  // Chantier « Avis » (L0) — colonnes ajoutées, toutes nullables ou avec défaut
+  /// Prestation notée (7 valeurs, CHECK SQL ; voir src/lib/reviews/offres.ts). Remplace la lecture de `serviceLine`.
+  offre                 String?           @map("offre") @db.VarChar(40)
+  /// Mois de l'expérience (1er du mois).
+  dateExperience        DateTime?         @map("date_experience") @db.Date
+  /// "spontane" | "invitation"
+  origine               String            @default("spontane") @map("origine") @db.VarChar(20)
+  invitationId          String?           @unique @map("invitation_id") @db.Uuid
+  /// Choix de l'auteur ; true pour les avis existants.
+  entrepriseAffichee    Boolean           @default(true) @map("entreprise_affichee")
+  motifRefus            String?           @map("motif_refus") @db.VarChar(40)
+  motifRefusNotifieAt   DateTime?         @map("motif_refus_notifie_at")
+  /// Posée une fois, jamais réécrite ; `publishedAt` devient la date de mise à jour de publication.
+  premierePublicationAt DateTime?         @map("premiere_publication_at")
+  /// Fonction (métier) de l'auteur, affichée avec son accord.
+  authorRole            String?           @map("author_role") @db.VarChar(80)
+  /// "1_9" | "10_49" | "50_249" | "250_plus" (CHECK SQL).
+  companySize           String?           @map("company_size") @db.VarChar(20)
+  invitation            ReviewInvitation? @relation("CustomerReviewInvitation", fields: [invitationId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -1441,7 +1461,99 @@ model CustomerReview {
   @@index([regionSlug])
   @@index([clientSector])
   @@index([serviceLine])
+  @@index([offre])
   @@map("customer_reviews")
+}
+
+/// Avis des collaborateurs — table STRICTEMENT séparée de `customer_reviews` (jamais de jointure,
+/// jamais dans la note ni dans le balisage d'étoiles des avis clients). Pas de tri éditorial.
+model CollaboratorReview {
+  id   String @id @default(uuid()) @db.Uuid
+  slug String @unique @db.VarChar(200)
+
+  auteurPrenom        String    @map("auteur_prenom") @db.VarChar(80)
+  auteurInitiale      String    @map("auteur_initiale") @db.VarChar(4)
+  /// "apporteur" | "formateur" (CHECK SQL ; voir src/lib/reviews/roles.ts)
+  role                String    @db.VarChar(30)
+  villeNom            String?   @map("ville_nom") @db.VarChar(120)
+  /// Mois de contresignature (1er du mois).
+  collaborateurDepuis DateTime? @map("collaborateur_depuis") @db.Date
+
+  note        Int // 1..5 (CHECK SQL)
+  titre       String? @db.VarChar(160)
+  commentaire String  @db.Text
+
+  // Photo facultative (C2) : stockage privé avant validation, URL publique après.
+  photoStoragePath String? @map("photo_storage_path") @db.VarChar(512)
+  photoUrl         String? @map("photo_url") @db.VarChar(512)
+  photoAlt         String? @map("photo_alt") @db.VarChar(255)
+
+  reponse    String?   @db.Text
+  reponduAt  DateTime? @map("repondu_at")
+  reponduPar String?   @map("repondu_par") @db.VarChar(120)
+
+  status                CustomerReviewStatus @default(pending)
+  moderePar             String?              @map("modere_par") @db.VarChar(120)
+  modereAt              DateTime?            @map("modere_at")
+  motifRefus            String?              @map("motif_refus") @db.VarChar(40)
+  motifRefusNotifieAt   DateTime?            @map("motif_refus_notifie_at")
+  premierePublicationAt DateTime?            @map("premiere_publication_at")
+  publishedAt           DateTime?            @map("published_at")
+
+  invitationId String           @unique @map("invitation_id") @db.Uuid
+  invitation   ReviewInvitation @relation("CollaboratorReviewInvitation", fields: [invitationId], references: [id])
+
+  // RGPD (jamais exposé publiquement)
+  contactEmailEnc String? @map("contact_email_enc") @db.Text
+  consentVersion  String? @map("consent_version") @db.VarChar(60)
+  ipHash          String? @map("ip_hash") @db.VarChar(64)
+  /// Rattachement pour l'effacement RGPD.
+  entiteType      String? @map("entite_type") @db.VarChar(40)
+  entiteId        String? @map("entite_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status, premierePublicationAt(sort: Desc)])
+  @@index([role, status])
+  @@map("collaborator_reviews")
+}
+
+/// Invitation à donner un avis (client ou collaborateur). Un lien signé (src/lib/reviews/jeton-invitation.ts)
+/// pointe vers une ligne ; un seul avis par invitation. Idempotence : une invitation par (public, motif, entité).
+model ReviewInvitation {
+  id          String  @id @default(uuid()) @db.Uuid
+  /// "client" | "collaborateur"
+  publicCible String  @map("public") @db.VarChar(20)
+  role        String? @db.VarChar(30)
+  /// "contresignature" | "prestation_livree" | "manuel"
+  motif       String  @db.VarChar(30)
+  entiteType  String? @map("entite_type") @db.VarChar(40)
+  entiteId    String? @map("entite_id") @db.Uuid
+  offre       String? @db.VarChar(40)
+
+  emailEnc       String    @map("email_enc") @db.Text
+  emailHash      String    @map("email_hash") @db.VarChar(64)
+  prenomEnc      String?   @map("prenom_enc") @db.Text
+  entreprise     String?   @db.VarChar(200)
+  dateExperience DateTime? @map("date_experience") @db.Date
+
+  creeAt       DateTime  @default(now()) @map("cree_at")
+  envoyeeAt    DateTime? @map("envoyee_at")
+  relanceAt    DateTime? @map("relance_at")
+  relanceCount Int       @default(0) @map("relance_count")
+  utiliseeAt   DateTime? @map("utilisee_at")
+  expireAt     DateTime  @map("expire_at")
+  revoqueeAt   DateTime? @map("revoquee_at")
+  creePar      String?   @map("cree_par") @db.VarChar(120)
+
+  avisClient        CustomerReview?     @relation("CustomerReviewInvitation")
+  avisCollaborateur CollaboratorReview? @relation("CollaboratorReviewInvitation")
+
+  @@unique([publicCible, motif, entiteType, entiteId], map: "review_invitations_public_motif_entite_key")
+  @@index([emailHash])
+  @@index([publicCible, utiliseeAt, revoqueeAt, expireAt], map: "review_invitations_balayage_idx")
+  @@map("review_invitations")
 }
 
 // ============================================================
