@@ -54,6 +54,7 @@ vi.mock("../facturation", () => ({
     erreurs: 0,
   })),
 }));
+vi.mock("../envoi-argent", () => ({ renvoyerEmailsArgentManques: vi.fn(async () => 0) }));
 vi.mock("../hors-grille", () => ({ alerterHorsGrille: vi.fn(async () => 0) }));
 vi.mock("../controle-registre", () => ({ controlerRegistreApporteurs: vi.fn(async () => 0) }));
 vi.mock("../manquement", () => ({ regenererAvoirsSansPiece: vi.fn(async () => 0) }));

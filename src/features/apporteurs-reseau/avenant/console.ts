@@ -15,8 +15,9 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { getObjectBufferR2 } from "@/lib/r2-storage";
 
-import { envoyer } from "../envois";
-import type { PieceJointe } from "../documents-joints";
+import { envoyer, type EnvoiApporteur } from "../envois";
+
+type PieceJointe = NonNullable<EnvoiApporteur["attachments"]>[number];
 import { urlDossier } from "../jeton";
 import { versionAuMoins, versionNormalisee } from "../regle-attribution";
 import {

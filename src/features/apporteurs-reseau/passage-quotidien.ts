@@ -68,6 +68,7 @@ import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { passerPrisesEnCharge } from "./prise-en-charge-societe";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
+import { renvoyerEmailsArgentManques } from "./envoi-argent";
 import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import {
@@ -377,6 +378,7 @@ type NomEtape =
   | "registre-presentations"
   | "emails-effet-resiliation"
   | "emails-notification-resiliation"
+  | "emails-argent-a-renvoyer"
   | "pages-equipe-fin-contrat"
   | "a-verifier-en-retard";
 
@@ -435,6 +437,8 @@ async function passer(
       "emails-notification-resiliation",
       async () => void (await renvoyerEmailsNotificationManques(maintenant)),
     ],
+    // Facture de commission dont l'e-mail n'a pas pu être mis en file : renvoi (même clé de journal, mêmes pièces).
+    ["emails-argent-a-renvoyer", async () => void (await renvoyerEmailsArgentManques(maintenant))],
     // Lot 39, PR 5 : rattrapage idempotent des pages « Équipe » (apporteur résilié ou retiré du réseau, laissée par un
     // ancien worker) + alerte à Will (rien n'est supprimé) quand l'échéance de 30 jours est passée.
     [
