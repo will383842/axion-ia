@@ -580,12 +580,12 @@ export default async function MethodologyPage({ params }: Props) {
               src="/illustrations/methodologie-demarche.avif"
               caption={
                 isFr
-                  ? "Un homme et une femme discutent devant un tableau blanc couvert de notes, dans un bureau lumineux"
+                  ? "Quatre temps séparés, un livrable à chaque étape"
                   : "Four separate phases, one deliverable at each step"
               }
               alt={
                 isFr
-                  ? "Une équipe travaille devant un tableau blanc couvert de notes de cadrage."
+                  ? "Un homme et une femme discutent devant un tableau blanc couvert de notes, dans un bureau lumineux"
                   : "A team working at a whiteboard covered with scoping notes."
               }
             />
@@ -676,12 +676,12 @@ export default async function MethodologyPage({ params }: Props) {
             src="/illustrations/methodologie-terrain.avif"
             caption={
               isFr
-                ? "Deux femmes assises côte à côte devant un grand écran d'ordinateur, l'une explique à l'autre"
+                ? "La méthode se joue chez vous, sur vos dossiers réels"
                 : "The method plays out on your site, on your real files"
             }
             alt={
               isFr
-                ? "Un intervenant échange avec deux salariés autour d'un poste de travail."
+                ? "Deux femmes assises côte à côte devant un grand écran d'ordinateur, l'une explique à l'autre"
                 : "A consultant talking with two employees around a workstation."
             }
           />

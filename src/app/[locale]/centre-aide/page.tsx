@@ -164,12 +164,12 @@ export default async function HelpCenter({ params }: Props) {
               src="/illustrations/centre-aide-hero.avif"
               caption={
                 isFr
-                  ? "Pièce aux étagères de bois garnies de livres et d'objets, avec une lampe allumée et un canapé en cuir rouge"
+                  ? "Bibliothèque éditoriale — réponses rangées comme dans un manuel"
                   : "Editorial library — answers organised like in a manual"
               }
               alt={
                 isFr
-                  ? "Rayonnages d'une bibliothèque garnie de livres, éclairés à la lumière du jour."
+                  ? "Pièce aux étagères de bois garnies de livres et d'objets, avec une lampe allumée et un canapé en cuir rouge"
                   : "Library shelves filled with books, lit by daylight."
               }
             />

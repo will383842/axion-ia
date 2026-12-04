@@ -177,12 +177,12 @@ export default async function ComparisonsListPage({ params }: Props) {
               src="/illustrations/comparaisons-mid-1.avif"
               caption={
                 isFr
-                  ? "Un homme en polo bordeaux dessine un schéma au feutre rouge sur un tableau blanc, dans une pièce claire"
+                  ? "Matrice de décision éditoriale — axes ROI / complexité"
                   : "Editorial decision matrix — ROI / complexity axes"
               }
               alt={
                 isFr
-                  ? "Un intervenant trace un schéma au feutre sur un tableau blanc."
+                  ? "Un homme en polo bordeaux dessine un schéma au feutre rouge sur un tableau blanc, dans une pièce claire"
                   : "A consultant drawing a diagram in marker pen on a whiteboard."
               }
             />

@@ -210,3 +210,63 @@ describe("V8 · le script de curation garde les alt français", () => {
     expect(script).toContain(String.raw`/"([a-z0-9-]+)":\s*\{[^}]*?altFr:\s*("(?:[^"\\]|\\.)*")/g`);
   });
 });
+
+// V8 : l'alt SERVI par la page égale l'alt du manifeste (JSON-LD, sitemap images).
+// Le test ne lit plus seulement le manifeste : il lit le texte écrit dans chaque page.
+describe("V8 · l'alt rendu par les pages = l'alt du manifeste", () => {
+  const lire = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
+  const altManifeste = (path: string, stem: string): string => {
+    const page = PAGE_IMAGES_MANIFEST.find((p) => p.path === path);
+    const img = page?.images.find((i) => SANS_EXTENSION(i.src) === stem);
+    if (!img) throw new Error(`absent du manifeste : ${path} ${stem}`);
+    return img.altFr;
+  };
+  // [fichier de la page, chemin du manifeste, image]
+  const CAS: ReadonlyArray<readonly [string, string, string]> = [
+    ["src/app/[locale]/a-propos/page.tsx", "/a-propos", "/illustrations/a-propos/valeurs"],
+    ["src/app/[locale]/a-propos/page.tsx", "/a-propos", "/illustrations/a-propos/closing"],
+    [
+      "src/app/[locale]/cas-concrets/page.tsx",
+      "/cas-concrets",
+      "/illustrations/cas-concrets-mid-1",
+    ],
+    ["src/app/[locale]/centre-aide/page.tsx", "/centre-aide", "/illustrations/centre-aide-hero"],
+    [
+      "src/app/[locale]/comparaisons/page.tsx",
+      "/comparaisons",
+      "/illustrations/comparaisons-mid-1",
+    ],
+    [
+      "src/app/[locale]/methodologie/page.tsx",
+      "/methodologie",
+      "/illustrations/methodologie-demarche",
+    ],
+    [
+      "src/app/[locale]/methodologie/page.tsx",
+      "/methodologie",
+      "/illustrations/methodologie-terrain",
+    ],
+    ["src/app/[locale]/stack-ia/page.tsx", "/stack-ia", "/illustrations/stack-ia-closing"],
+    ["src/app/[locale]/_accueil/contenu.ts", "/", "/illustrations/home-founder-william"],
+    ["src/app/[locale]/presse/page.tsx", "/presse", "/illustrations/home-founder-william"],
+    [
+      "src/components/services/sites-web/SitesWebLandingPage.tsx",
+      "/sites-web-augmentes",
+      "/illustrations/home-founder-william",
+    ],
+    [
+      "src/components/services/sites-web/SitesWebLandingPage.tsx",
+      "/sites-web-augmentes",
+      "/illustrations/home-bandeau-team",
+    ],
+  ];
+  it.each(CAS)("%s (%s %s) écrit l'alt du manifeste", (fichier, path, stem) => {
+    const alt = altManifeste(path, stem);
+    expect(lire(fichier)).toContain(JSON.stringify(alt).slice(1, -1).replace(/\\"/g, '"'));
+  });
+
+  it("a-propos : plus de « cabinet » dans le texte servi des deux images", () => {
+    const src = lire("src/app/[locale]/a-propos/page.tsx");
+    expect(src).not.toContain("un cabinet IA opérationnel en activité");
+  });
+});

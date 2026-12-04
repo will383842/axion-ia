@@ -810,12 +810,12 @@ export default async function StackIaPage({ params }: Props) {
             src="/illustrations/stack-ia-closing.avif"
             caption={
               isFr
-                ? "Mur d'atelier garni d'outils de menuisier : scies, rabots et ciseaux rangés sur des supports en bois"
+                ? "Atelier d'outils éditorial — stack en mouvement, prête à servir"
                 : "Editorial tool workshop — stack in motion, ready to serve"
             }
             alt={
               isFr
-                ? "Outils rangés sur un établi d'atelier."
+                ? "Mur d'atelier garni d'outils de menuisier : scies, rabots et ciseaux rangés sur des supports en bois"
                 : "Tools arranged on a workshop bench."
             }
           />

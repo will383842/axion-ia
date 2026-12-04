@@ -170,7 +170,8 @@ export const CONTENU = {
       "« Dans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons, nous les chiffrons dans le rapport et nous les rendons à votre productivité, à votre rentabilité et à votre chiffre d’affaires. Nous en sommes sûrs au point de garantir la journée sur les gains identifiés. »",
     signature: "Williams Jullin, fondateur d’Axion-IA",
     lien: "Voir le parcours de Williams Jullin",
-    altPortrait: "Portrait de Williams Jullin, fondateur d’Axion-IA",
+    altPortrait:
+      "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
   },
 
   raisonsTitre: "Six raisons concrètes de nous choisir",
