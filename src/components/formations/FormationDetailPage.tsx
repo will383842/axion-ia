@@ -1016,7 +1016,11 @@ export function FormationDetailPage({
                         ) : null}
                       </p>
                       <p className="text-fg-soft mt-4 text-base leading-relaxed">
-                        {formatDureeFr(f)}, dans vos locaux. {f.accrocheFr}
+                        {formatDureeFr(f)},{" "}
+                        {getFormationModalites(f).includes("distanciel")
+                          ? "sur site ou à distance"
+                          : "sur site"}
+                        . {f.accrocheFr}
                       </p>
                       <div className="mt-auto pt-6">
                         <Cta href="/appel" size="lg" className="w-full justify-center">
