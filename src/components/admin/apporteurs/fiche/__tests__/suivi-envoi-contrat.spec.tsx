@@ -210,12 +210,14 @@ describe("le bloc « Contrat et documents »", () => {
           {
             nom: "Contrat signé des deux parties",
             fichier: "c.pdf",
+            detail: "c.pdf",
             taille: 200_000,
             etat: "partira",
           },
           {
             nom: "Livret",
             fichier: "l.pdf",
+            detail: "l.pdf",
             taille: null,
             etat: "absente",
             precision: "absente du stockage : ne partira pas",

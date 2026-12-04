@@ -11,6 +11,7 @@
  * ⚠️ Aucun `server-only` : module pur (calculs et types), lu aussi par les tests.
  */
 
+import { tailleLisible } from "./taille-lisible";
 import {
   NOM_CONTRAT_SIGNE,
   etatDesAnnexes,
@@ -33,9 +34,19 @@ export interface PieceApercu {
   precision?: string;
 }
 
+/** Une ligne telle que la console l'affiche : `detail` = « fichier · taille », déjà mis en forme. */
+export type LigneApercu = PieceApercu & { detail: string };
+
 export interface PiecesApercu {
-  pieces: PieceApercu[];
+  pieces: LigneApercu[];
 }
+
+const enLignes = (pieces: PieceApercu[]): PiecesApercu => ({
+  pieces: pieces.map((p) => ({
+    ...p,
+    detail: p.taille === null ? p.fichier : `${p.fichier} · ${tailleLisible(p.taille)}`,
+  })),
+});
 
 /**
  * Place laissée au contrat, qui n'existe pas encore au moment de l'aperçu de la contresignature
@@ -73,18 +84,16 @@ export function pieceDepuisAnnexe(e: EtatAnnexe): PieceApercu {
 /** Contresignature : le contrat des deux parties (fabriqué à l'envoi), puis les annexes. */
 export async function piecesApercuContresignature(): Promise<PiecesApercu> {
   const annexes = await etatDesAnnexes(RESERVE_CONTRAT_OCTETS, false);
-  return {
-    pieces: [
-      {
-        nom: "Contrat signé des deux parties",
-        fichier: NOM_CONTRAT_SIGNE,
-        taille: null,
-        etat: "partira",
-        precision: "fabriqué au moment de l'envoi",
-      },
-      ...annexes.map(pieceDepuisAnnexe),
-    ],
-  };
+  return enLignes([
+    {
+      nom: "Contrat signé des deux parties",
+      fichier: NOM_CONTRAT_SIGNE,
+      taille: null,
+      etat: "partira",
+      precision: "fabriqué au moment de l'envoi",
+    },
+    ...annexes.map(pieceDepuisAnnexe),
+  ]);
 }
 
 /** Renvoi du contrat signé : le contrat déjà archivé, puis les annexes (mêmes règles que l'envoi). */
@@ -100,26 +109,26 @@ export async function piecesApercuRenvoiContrat(cleContrat: string): Promise<Pie
       : {}),
   };
   // Comme `piecesDuContratSigne` : contrat illisible = il part seul dans la liste, sans annexe.
-  if (taille === null) return { pieces: [contrat] };
+  if (taille === null) return enLignes([contrat]);
   const annexes = await etatDesAnnexes(taille, false);
-  return { pieces: [contrat, ...annexes.map(pieceDepuisAnnexe)] };
+  return enLignes([contrat, ...annexes.map(pieceDepuisAnnexe)]);
 }
 
 /** Lien du dossier : les annexes seules (pas encore de contrat signé). */
 export async function piecesApercuLien(): Promise<PiecesApercu> {
-  return { pieces: (await etatDesAnnexes(0, false)).map(pieceDepuisAnnexe) };
+  return enLignes((await etatDesAnnexes(0, false)).map(pieceDepuisAnnexe));
 }
 
 /** Par défaut : ce que la liste d'envoi porte déjà (noms seuls, jamais la clé). */
 export function piecesDepuisJointes(
   attachments: readonly Pick<PieceJointe, "filename">[] | undefined,
 ): PiecesApercu {
-  return {
-    pieces: (attachments ?? []).map((p) => ({
+  return enLignes(
+    (attachments ?? []).map((p) => ({
       nom: p.filename,
       fichier: p.filename,
       taille: null,
       etat: "partira" as const,
     })),
-  };
+  );
 }
