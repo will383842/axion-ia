@@ -14,13 +14,13 @@ export const HUB_DATE_MAJ = "2026-11-27";
 
 export const HUB_TITRE = "L'équipe d'Axion-IA";
 
-export const HUB_META_TITRE = "L'équipe d'Axion-IA · startup française, partout en France";
+export const HUB_META_TITRE = "L’équipe d’Axion-IA : le fondateur et les collaborateurs";
 
 export const HUB_META_DESCRIPTION =
-  "Qui travaille chez Axion-IA : Williams Jullin, fondateur, et l'équipe qui aide les TPE et PME à gagner en rentabilité, partout en France.";
+  "Qui travaille chez Axion-IA ? Williams Jullin, fondateur, et des collaborateurs. Vous parlez aux personnes qui réalisent la mission, partout en France.";
 
 /** Réponse auto-portante (AEO) : première phrase = nom + nature + cible + périmètre. */
-export const HUB_REPONSE = `Axion-IA est une startup française qui aide les TPE et PME, partout en France, à gagner en rentabilité avec l'équipe qu'elles ont déjà. Fondée par ${FOUNDER.fullName}, elle s'occupe de tout, de A à Z : le dirigeant n'a pas à toucher à la technique.`;
+export const HUB_REPONSE = `Axion-IA est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les entreprises à passer à l’IA, partout en France : vous parlez directement aux personnes qui réalisent la mission, de la première prise de contact jusqu’à la mise en place, sans intermédiaire inutile.`;
 
 export const HUB_TRAVAIL_TITRE = "Comment l'équipe travaille avec vous";
 
@@ -65,13 +65,13 @@ export const HUB_FAQ: ReadonlyArray<{ id: string; question: string; answer: stri
   {
     id: "qui-a-fonde",
     question: "Qui a fondé Axion-IA ?",
-    answer: `Axion-IA a été fondée par ${FOUNDER.fullName}, qui la dirige. C'est une startup française qui aide les TPE et PME à gagner en rentabilité avec l'équipe qu'elles ont déjà.`,
+    answer: `Axion-IA a été fondée par ${FOUNDER.fullName}, qui la dirige. C'est une start-up française qui aide les TPE et PME à gagner en rentabilité avec l'équipe qu'elles ont déjà.`,
   },
   {
     id: "partout-en-france",
     question: "Axion-IA intervient-elle partout en France ?",
     answer:
-      "Oui. L'équipe intervient auprès des TPE et PME partout en France, sur place ou à distance selon la mission.",
+      "Oui. L’équipe intervient auprès des TPE et PME partout en France. La Journée IA se passe toujours dans vos locaux ; les autres missions, sur place ou à distance selon le besoin.",
   },
   {
     id: "interlocuteurs",

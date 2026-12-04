@@ -756,10 +756,7 @@ export function DossierEnLigne({
                   type={t}
                   libelle={LIBELLE_PIECE[t]}
                   aide={t === "immatriculation" ? TEXTES.kbisAide : AIDE_PIECE[t]}
-                  facultatif={
-                    t === "immatriculation" ||
-                    (PIECES_FACULTATIVES as readonly string[]).includes(t)
-                  }
+                  facultatif={(PIECES_FACULTATIVES as readonly string[]).includes(t)}
                   piece={p}
                   motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
                 />

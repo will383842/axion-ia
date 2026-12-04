@@ -810,7 +810,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                     src="/illustrations/william-fondateur-formateur-ia-axion-ia.png"
                     alt={
                       isFr
-                        ? "Williams, fondateur Axion-IA et coach IA — portrait posé devant olivier, ambiance méditerranée. Accompagne dirigeants et collaborateurs clés en tête-à-tête, partout en France métropolitaine."
+                        ? "Williams Jullin, fondateur d'Axion-IA, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
                         : "Williams, Axion-IA founder and AI coach — portrait in front of olive tree, Mediterranean atmosphere. Coaches executives and key team members one-on-one, across metropolitan France."
                     }
                     width={800}

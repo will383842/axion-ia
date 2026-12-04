@@ -332,7 +332,12 @@ export interface GscUrlInspectionResult {
   };
   readonly richResultsResult?: {
     readonly verdict?: string;
-    readonly detectedItems?: ReadonlyArray<{ readonly richResultType?: string }>;
+    readonly detectedItems?: ReadonlyArray<{
+      readonly richResultType?: string;
+      readonly items?: ReadonlyArray<{
+        readonly issues?: ReadonlyArray<{ readonly severity?: string }>;
+      }>;
+    }>;
   };
 }
 
@@ -398,6 +403,9 @@ export async function gscInspectUrl(
 // ════════════════════════════════════════════════════════════════════════════
 
 export type GscDimension = "date" | "page" | "query" | "country" | "device" | "searchAppearance";
+/** Types de recherche de l'API Search Analytics (lot 24). `web` reste le défaut partout. */
+export const TYPES_RECHERCHE = ["web", "image", "video", "discover", "googleNews"] as const;
+export type GscTypeRecherche = (typeof TYPES_RECHERCHE)[number];
 export type GscDataState = "final" | "all";
 export type GscAggregationType = "auto" | "byPage" | "byProperty";
 
@@ -407,6 +415,8 @@ export interface GscSearchAnalyticsParams {
   readonly startDate: string;
   readonly endDate: string;
   readonly dimensions: ReadonlyArray<GscDimension>;
+  /** Type de recherche (défaut `web`). Discover et Actualités n'acceptent pas la dimension `query`. */
+  readonly type?: GscTypeRecherche;
   /** `byProperty` est incompatible avec la dimension ou le filtre `page` (400 de l'API). */
   readonly aggregationType?: GscAggregationType;
   readonly dataState?: GscDataState;
@@ -519,6 +529,10 @@ export async function gscSearchAnalytics(
   }
   const taillePage = entierOuDefaut(params.rowLimit, GSC_LIGNES_MAX, 1, GSC_LIGNES_MAX);
   let startRow = entierOuDefaut(params.startRow, 0, 0, Number.MAX_SAFE_INTEGER);
+  const type = params.type ?? "web";
+  if (!(TYPES_RECHERCHE as ReadonlyArray<string>).includes(type)) {
+    return resultatVide("erreur", "Type de recherche inconnu.");
+  }
   if (params.pageEquals !== undefined && params.pageEquals.trim() === "") {
     return resultatVide("erreur", "Filtre de page vide refusé.");
   }
@@ -556,7 +570,7 @@ export async function gscSearchAnalytics(
       startDate: params.startDate,
       endDate: params.endDate,
       dimensions: params.dimensions,
-      type: "web",
+      type,
       rowLimit: taillePage,
       startRow,
     };
@@ -825,4 +839,168 @@ export async function gscSoumettreSitemap(
     return { etat: "portee_insuffisante" };
   }
   return { etat: "erreur" };
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// Lecture des sitemaps (sitemaps.list / sitemaps.get) — lot 10, LECTURE SEULE
+// ════════════════════════════════════════════════════════════════════════════
+// GET webmasters/v3/sites/{site}/sitemaps[/{feedpath}] : la portée `webmasters.readonly` suffit.
+// Google rend les compteurs en CHAÎNES ; une valeur absente ou illisible reste `null` (jamais 0).
+
+export interface GscSitemapContenu {
+  readonly type: string;
+  readonly soumises: number | null;
+  readonly indexees: number | null;
+}
+
+export interface GscSitemap {
+  readonly chemin: string;
+  readonly erreurs: number | null;
+  readonly avertissements: number | null;
+  readonly enAttente: boolean;
+  readonly estIndex: boolean;
+  readonly derniereLecture: string | null;
+  readonly contenus: GscSitemapContenu[];
+}
+
+export type GscSitemapsEtat = "ok" | "identifiants_absents" | "quota" | "erreur";
+
+function entierOuNull(v: unknown): number | null {
+  const n = typeof v === "string" || typeof v === "number" ? Number(v) : NaN;
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+function normaliserSitemap(brut: unknown): GscSitemap | null {
+  const b = brut as {
+    path?: unknown;
+    errors?: unknown;
+    warnings?: unknown;
+    isPending?: unknown;
+    isSitemapsIndex?: unknown;
+    lastDownloaded?: unknown;
+    contents?: ReadonlyArray<{ type?: unknown; submitted?: unknown; indexed?: unknown }>;
+  } | null;
+  if (!b || typeof b.path !== "string") return null;
+  return {
+    chemin: b.path.slice(0, 500),
+    erreurs: entierOuNull(b.errors),
+    avertissements: entierOuNull(b.warnings),
+    enAttente: b.isPending === true,
+    estIndex: b.isSitemapsIndex === true,
+    derniereLecture: typeof b.lastDownloaded === "string" ? b.lastDownloaded : null,
+    contenus: (b.contents ?? []).map((c) => ({
+      type: typeof c.type === "string" ? c.type.slice(0, 40) : "inconnu",
+      soumises: entierOuNull(c.submitted),
+      indexees: entierOuNull(c.indexed),
+    })),
+  };
+}
+
+async function lireSitemapsApi(
+  feedpath: string | null,
+  deps: Pick<GscLotDeps, "fetchImpl">,
+): Promise<{ etat: GscSitemapsEtat; brut?: unknown }> {
+  if (!identifiantsPresents()) return { etat: "identifiants_absents" };
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  let accessToken: string;
+  try {
+    accessToken = await getAccessToken(fetchImpl);
+  } catch {
+    return { etat: "erreur" };
+  }
+  const site = process.env["GSC_PROPERTY_URL"] as string;
+  const base = `${WEBMASTERS_API}/sites/${encodeURIComponent(site)}/sitemaps`;
+  let res: Response;
+  try {
+    res = await fetchImpl(feedpath ? `${base}/${encodeURIComponent(feedpath)}` : base, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+  } catch {
+    return { etat: "erreur" };
+  }
+  if (res.status === 429) return { etat: "quota" };
+  if (!res.ok) {
+    if (res.status === 403) {
+      const raisons = await raisonsErreurGoogle(res);
+      if (raisons.some((r) => RAISONS_QUOTA.has(r))) return { etat: "quota" };
+    }
+    return { etat: "erreur" };
+  }
+  try {
+    return { etat: "ok", brut: await res.json() };
+  } catch {
+    return { etat: "erreur" };
+  }
+}
+
+export async function gscListerSitemaps(
+  deps: Pick<GscLotDeps, "fetchImpl"> = {},
+): Promise<{ etat: GscSitemapsEtat; sitemaps?: GscSitemap[] }> {
+  const r = await lireSitemapsApi(null, deps);
+  if (r.etat !== "ok") return { etat: r.etat };
+  const liste = (r.brut as { sitemap?: unknown[] } | null)?.sitemap ?? [];
+  return {
+    etat: "ok",
+    sitemaps: liste.map(normaliserSitemap).filter((x): x is GscSitemap => x !== null),
+  };
+}
+
+export async function gscLireSitemap(
+  chemin: string,
+  deps: Pick<GscLotDeps, "fetchImpl"> = {},
+): Promise<{ etat: GscSitemapsEtat; sitemap?: GscSitemap }> {
+  const r = await lireSitemapsApi(chemin, deps);
+  if (r.etat !== "ok") return { etat: r.etat };
+  const s = normaliserSitemap(r.brut);
+  return s ? { etat: "ok", sitemap: s } : { etat: "erreur" };
+}
+
+export interface GscPropriete {
+  readonly url: string;
+  readonly niveau: string;
+}
+
+/**
+ * Liste des propriétés visibles par le compte (`GET sites`), LECTURE SEULE : aucun ajout, aucune
+ * suppression. Ne garde que l'adresse et le niveau d'accès. Jamais de liste vide à la place d'un échec.
+ */
+export async function gscListerProprietes(
+  deps: Pick<GscLotDeps, "fetchImpl"> = {},
+): Promise<{ etat: GscSitemapsEtat; proprietes?: GscPropriete[] }> {
+  if (!identifiantsPresents()) return { etat: "identifiants_absents" };
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  let accessToken: string;
+  try {
+    accessToken = await getAccessToken(fetchImpl);
+  } catch {
+    return { etat: "erreur" };
+  }
+  let res: Response;
+  try {
+    res = await fetchImpl(`${WEBMASTERS_API}/sites`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+  } catch {
+    return { etat: "erreur" };
+  }
+  if (res.status === 429) return { etat: "quota" };
+  if (!res.ok) return { etat: "erreur" };
+  let brut: { siteEntry?: unknown } | null;
+  try {
+    brut = (await res.json()) as typeof brut;
+  } catch {
+    return { etat: "erreur" };
+  }
+  const liste = Array.isArray(brut?.siteEntry) ? (brut.siteEntry as unknown[]) : [];
+  const proprietes: GscPropriete[] = [];
+  for (const e of liste) {
+    const o = e as { siteUrl?: unknown; permissionLevel?: unknown } | null;
+    if (!o || typeof o.siteUrl !== "string") continue;
+    proprietes.push({
+      url: o.siteUrl.slice(0, 300),
+      niveau: typeof o.permissionLevel === "string" ? o.permissionLevel.slice(0, 40) : "inconnu",
+    });
+  }
+  return { etat: "ok", proprietes };
 }

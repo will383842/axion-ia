@@ -5,6 +5,22 @@ const chargerPilotageSeo = vi.fn();
 vi.mock("@/server/auth/garde-page", () => ({ gardePage: (...a: unknown[]) => gardePage(...a) }));
 vi.mock("@/server/actions/content-gen/pilotage", () => ({
   chargerPilotageSeo: () => chargerPilotageSeo(),
+  chargerDecisionsSeo: async () => null,
+  chargerMajArticlesAValider: async () => null,
+}));
+
+vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
+  validerPropositionSeo: async () => {},
+  refuserPropositionSeo: async () => {},
+  annulerEnMesureSeo: async () => {},
+}));
+vi.mock("@/server/actions/content-gen/pilotage-lecture-mensuelle", () => ({
+  deposerLectureMensuelleSeo: async () => {},
+}));
+
+vi.mock("@/server/actions/content-gen/pilotage-maj-articles", () => ({
+  validerMajArticle: async () => {},
+  refuserMajArticle: async () => {},
 }));
 
 import PilotageSeoPage from "../page";

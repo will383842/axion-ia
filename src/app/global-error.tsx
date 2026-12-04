@@ -6,6 +6,7 @@
 
 import * as React from "react";
 import { capturerErreurDeFrontiere } from "@/lib/observability/sentry-client-lazy";
+import { rechargerSiFichierManquant } from "@/lib/rechargement-fichier-manquant";
 import "./erreur-racine.css";
 
 interface GlobalErrorProps {
@@ -21,6 +22,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
     // entrée. `capturerErreurDeFrontiere` force le chargement du SDK au lieu
     // d'attendre l'inactivité — une erreur d'hydratation arrive AVANT.
     void capturerErreurDeFrontiere(error, "global-error");
+    rechargerSiFichierManquant(error);
   }, [error]);
 
   return (

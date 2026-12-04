@@ -495,14 +495,17 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   // rendus par [locale]/layout.tsx. Cette approche remplace l'ancienne lecture
   // headers() dans le root layout qui forçait TOUTES les pages en dynamic (no-store),
   // cassant le BF-cache et dégradant le score Lighthouse best-practices des pages SSG.
-  // bg-terracotta = classe racine unique du Header public.
-  // bg-mocha-rich  = classe racine unique du Footer public.
+  // 🔴 2026-12-04 (audit UI console apporteurs, L12) — on vise des ATTRIBUTS
+  // STABLES (`data-chrome`), posés sur le <header> et le <footer> publics, et non
+  // des classes de couleur : le pied public est passé de `bg-mocha-rich` à
+  // `bg-sand` et le sélecteur ne le trouvait plus, donc ses liens publics
+  // s'affichaient sous chaque page de la console.
   const adminHidePublicShellCss = `
-    body:has(.admin-layout-v2) header.bg-terracotta,
-    body:has(.admin-layout-v2) footer.bg-mocha-rich,
+    body:has(.admin-layout-v2) header[data-chrome="entete-public"],
+    body:has(.admin-layout-v2) footer[data-chrome="pied-public"],
     body:has(.admin-layout-v2) aside.bg-sage-soft,
-    body:has(.admin-layout) header.bg-terracotta,
-    body:has(.admin-layout) footer.bg-mocha-rich,
+    body:has(.admin-layout) header[data-chrome="entete-public"],
+    body:has(.admin-layout) footer[data-chrome="pied-public"],
     body:has(.admin-layout) aside.bg-sage-soft { display: none !important; }
     /* 🔴 2026-09-02 (audit certificateur) — LE QUATRIÈME ÉLÉMENT DU SHELL PUBLIC,
        oublié pendant que les trois autres étaient masqués : le BANDEAU DE

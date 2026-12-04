@@ -176,6 +176,52 @@ async function tailleSiJoignable(
   }
 }
 
+/** Ce que l'envoi ferait d'une annexe : la joindre, constater son absence, ou la laisser pour le poids. */
+export interface EtatAnnexe {
+  doc: DocumentAnnexe;
+  /** Clé R2 réellement lue (version courante ou clé fixe) : ne quitte JAMAIS le serveur. */
+  cleR2: string;
+  etat: "presente" | "absente" | "trop_lourde";
+  /** Taille en octets quand l'objet existe (présent ou trop lourd), sinon `null`. */
+  taille: number | null;
+}
+
+/**
+ * LA décision de l'envoi, annexe par annexe, dans l'ordre de `DOCUMENTS_ANNEXES` : présente (jointe),
+ * absente ou illisible (non jointe), trop lourde pour le poids restant (non jointe). Une seule
+ * source : l'envoi réel (`documentsAnnexesAJoindre`) ET l'aperçu de la console la lisent ici.
+ * `signalerAbsence: false` pour un aperçu (pas d'alerte Sentry pour une simple consultation).
+ *
+ * @param octetsDejaPris — poids des pièces déjà dans l'e-mail (le contrat).
+ */
+export async function etatDesAnnexes(
+  octetsDejaPris = 0,
+  signalerAbsence = true,
+): Promise<EtatAnnexe[]> {
+  const etats: EtatAnnexe[] = [];
+  let cumul = octetsDejaPris;
+  for (const doc of DOCUMENTS_ANNEXES) {
+    const libelle = `document « ${doc.id} »`;
+    // Point 11 : la version courante (clé immuable) ; à défaut, l'ancienne clé fixe. Un document
+    // que le registre n'accepte pas n'a QUE sa clé fixe : on n'interroge pas la table pour lui.
+    const cleR2 =
+      doc.versionnee === false ? doc.cleR2 : ((await versionCourante(doc.id))?.cleR2 ?? doc.cleR2);
+    const taille = await tailleSiJoignable(cleR2, libelle, signalerAbsence);
+    if (taille === null) {
+      etats.push({ doc, cleR2, etat: "absente", taille: null });
+      continue;
+    }
+    if (cumul + taille > TAILLE_MAX_PIECES_OCTETS) {
+      console.warn(`[apporteurs-documents] ${libelle} : trop lourd pour cet e-mail, non joint`);
+      etats.push({ doc, cleR2, etat: "trop_lourde", taille });
+      continue;
+    }
+    cumul += taille;
+    etats.push({ doc, cleR2, etat: "presente", taille });
+  }
+  return etats;
+}
+
 /**
  * Les documents annexes à joindre : seulement ceux qui existent sur R2 et tiennent dans le
  * poids restant. Absence ou panne : liste plus courte (ou vide), jamais d'erreur.
@@ -183,29 +229,19 @@ async function tailleSiJoignable(
  * @param octetsDejaPris — poids des pièces déjà dans l'e-mail (le contrat).
  */
 export async function documentsAnnexesAJoindre(octetsDejaPris = 0): Promise<PieceJointe[]> {
-  const pieces: PieceJointe[] = [];
-  let cumul = octetsDejaPris;
-  for (const doc of DOCUMENTS_ANNEXES) {
-    const libelle = `document « ${doc.id} »`;
-    // Point 11 : la version courante (clé immuable) ; à défaut, l'ancienne clé fixe. Un document
-    // que le registre n'accepte pas n'a QUE sa clé fixe : on n'interroge pas la table pour lui.
-    const cle =
-      doc.versionnee === false ? doc.cleR2 : ((await versionCourante(doc.id))?.cleR2 ?? doc.cleR2);
-    const taille = await tailleSiJoignable(cle, libelle, true);
-    if (taille === null) continue;
-    if (cumul + taille > TAILLE_MAX_PIECES_OCTETS) {
-      console.warn(`[apporteurs-documents] ${libelle} : trop lourd pour cet e-mail, non joint`);
-      continue;
-    }
-    cumul += taille;
-    pieces.push({
-      filename: doc.nomFichier,
-      r2Key: cle,
+  return (await etatDesAnnexes(octetsDejaPris))
+    .filter((e) => e.etat === "presente")
+    .map((e) => ({
+      filename: e.doc.nomFichier,
+      r2Key: e.cleR2,
       contentType: PDF,
-      facultative: true,
-    });
-  }
-  return pieces;
+      facultative: true as const,
+    }));
+}
+
+/** Taille du contrat signé s'il est lisible sur le stockage, sinon `null`. Ne lève jamais. */
+export function tailleDuContratSigne(cleContrat: string): Promise<number | null> {
+  return tailleSiJoignable(cleContrat, "contrat signé des deux parties");
 }
 
 /**

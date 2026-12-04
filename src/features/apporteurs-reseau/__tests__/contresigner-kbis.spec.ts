@@ -94,6 +94,7 @@ function dossier(statutKbis: string | null, declarations: Record<string, string>
     declarations,
     pieces: [
       { type: "identite", statut: "conforme" },
+      { type: "rib", statut: "conforme" },
       ...(statutKbis ? [{ type: "immatriculation", statut: statutKbis }] : []),
     ],
   };
@@ -218,7 +219,9 @@ describe("registre redevenu OK", () => {
     h.lireDossier.mockResolvedValue(dossier(null));
     const r = await appliquerDecision(ID, "contresigner", null, undefined, { acteurId: ADMIN });
     expect(r).toMatchObject({ ok: true });
-    expect(h.journal).not.toHaveBeenCalled();
+    expect(h.journal).not.toHaveBeenCalledWith({
+      data: expect.objectContaining({ action: "apporteur_reseau.contresignature_sur_kbis" }),
+    });
     expect(h.appUpdate).toHaveBeenCalledTimes(1);
     const data = h.appUpdate.mock.calls[0]![0].data.declarations as Record<string, string>;
     expect(data).not.toHaveProperty("_registre_indisponible");

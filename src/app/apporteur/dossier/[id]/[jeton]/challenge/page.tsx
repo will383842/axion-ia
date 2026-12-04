@@ -16,10 +16,11 @@ import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteu
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
-import { EncartChallenge, LienReglementsPasses, lireEncartPourEspace } from "./EncartChallenge";
+import { lireEncartPourEspace } from "./EncartChallenge";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
+import { VueChallenge } from "../_vues/VueChallenge";
 
 export const dynamic = "force-dynamic";
 
@@ -64,12 +65,7 @@ export default async function ChallengePage({
       prenom={dossier.prenom}
       titre={TITRE}
     >
-      {vue ? (
-        <EncartChallenge vue={vue} id={dossier.id} jeton={jeton} />
-      ) : (
-        <p className="text-fg-soft mt-4 text-[16px]">Aucun challenge en cours.</p>
-      )}
-      <LienReglementsPasses id={dossier.id} jeton={jeton} />
+      <VueChallenge ctx={{ mode: "apporteur", id: dossier.id, jeton, base }} vue={vue} />
     </EspaceCadre>
   );
 }

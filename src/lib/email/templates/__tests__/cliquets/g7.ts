@@ -41,6 +41,7 @@ export const GROUPE_G7 = {
     "apporteur-compte-change",
     "apporteur-compte-refuse",
     "apporteur-compte-expire",
+    "apporteur-coordonnees-corrigees",
     "apporteur-contrat-signe",
     "apporteur-presentation-recue",
     "apporteur-presentation-refusee",
@@ -95,6 +96,7 @@ export const GROUPE_G7 = {
       "apporteur-compte-change",
       "apporteur-compte-refuse",
       "apporteur-compte-expire",
+      "apporteur-coordonnees-corrigees",
       "apporteur-contrat-signe",
       "apporteur-presentation-recue",
       "apporteur-presentation-refusee",
@@ -147,6 +149,7 @@ export const GROUPE_G7 = {
       "apporteur-compte-change",
       "apporteur-compte-refuse",
       "apporteur-compte-expire",
+      "apporteur-coordonnees-corrigees",
       "apporteur-contrat-signe",
       "apporteur-presentation-recue",
       "apporteur-presentation-refusee",
@@ -168,11 +171,9 @@ export const GROUPE_G7 = {
       "apporteur-avenant-enregistre",
     ],
     salutationNomComplet: [],
-    signatureDansLeCorps: [
-      "apporteur-echange-confirme",
-      "apporteur-echange-rappel-j1",
-      "apporteur-echange-rappel",
-    ],
+    // Les trois e-mails d'échange ne signent plus dans le corps : formule de fin seule, la
+    // signature est celle de la famille (2026-12, habillage apporteur).
+    signatureDansLeCorps: [],
     repondezDansLeCorps: ["apporteur-commission-avoir-client"],
     // « apporteur-issue-retenu » retiré : sa règle 2.8 ne porte plus de délai « dans les 60 jours » (le cliquet se resserre).
     delaiEnDur: ["vivier-information"],

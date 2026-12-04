@@ -57,6 +57,7 @@ import {
   enRegion,
   faqVille,
   h1Ville,
+  paragrapheHeroVille,
   libelleDepartement,
   lienRendezVous,
   secteursLisibles,
@@ -258,7 +259,7 @@ export default async function VillePage({ params }: Props) {
                 {h1Ville(ville)}
               </h1>
               <p className="text-fg-soft mt-6 text-lg leading-relaxed sm:text-xl">
-                {`Une journée chez vous, ${aVille(ville.nameFr)}, comme partout en France : le matin, nous repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs propres dossiers.`}
+                {paragrapheHeroVille(ville)}
               </p>
               <div className="text-fg-muted mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                 <span className="inline-flex items-center gap-2">
@@ -503,7 +504,7 @@ function VilleStub({ ville, region, breadcrumbItems }: VilleStubProps) {
       titleAs="h1"
       eyebrow={`Implantations · ${region.nameFr}`}
       title={h1Ville(ville)}
-      description={`Nous menons la Journée IA dans les locaux de votre entreprise ${aVille(ville.nameFr)} (${libelleDepartement(ville)}), comme partout en France : audit le matin, formation de vos équipes l’après-midi, rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`}
+      description={`Nous menons la Journée IA dans les locaux de votre entreprise ${aVille(ville.nameFr)} (${libelleDepartement(ville)}), comme partout en France : le matin, nous repérons vos gains ; l’après-midi, nous formons vos équipes ; rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`}
     >
       <div className="mb-8">
         <Breadcrumbs items={breadcrumbItems} />

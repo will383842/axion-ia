@@ -52,8 +52,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Individual AI coaching · 1-on-1 · managers, independents · Axion-IA",
     description:
       loc === "fr"
-        ? "Coaching IA personnel 1-to-1 pour managers, indépendants, freelances. Format adapté à votre besoin, sur devis. Diagnostic IA de 45 min, devis sous 48 h."
-        : "Personal 1-on-1 AI coaching for managers, independents, freelancers. Format tailored to your need, on request. Framing by video, quote within 48 h.",
+        ? "Coaching IA personnel 1-to-1 pour managers et indépendants. Format adapté à votre besoin, sur devis. Diagnostic IA de 45 min, devis sous 48 h."
+        : "Personal 1-on-1 AI coaching for managers and independents. Format tailored to your need, on request. Framing by video, quote within 48 h.",
   });
   // V2-08 : une seule page de référence pour le coaching individuel.
   return metadataCanoniqueVersCoaching(meta, locale);
@@ -103,12 +103,12 @@ export default async function IndividuelFamilyPage({ params }: Props) {
     },
     {
       icon: Compass,
-      titleFr: "Indépendant·e ou freelance",
-      titleEn: "Independent or freelancer",
+      titleFr: "Indépendant·e",
+      titleEn: "Independent",
       bodyFr:
-        "Vous travaillez seul·e, chaque heure compte. On regarde votre stack (devis, agenda, prospection, contenus, livraisons clients) et on automatise tout ce qui est automatisable. Amorti en quelques jours.",
+        "Vous travaillez seul·e, chaque heure compte. On regarde votre stack (devis, agenda, prospection, contenus, livraisons clients) et on automatise tout ce qui est automatisable.",
       bodyEn:
-        "You work solo, every hour counts. We review your stack (quotes, calendar, outreach, content, client deliverables) and automate everything that can be. Pays back in days.",
+        "You work solo, every hour counts. We review your stack (quotes, calendar, outreach, content, client deliverables) and automate everything that can be.",
     },
     {
       icon: PenLine,
@@ -145,7 +145,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
                 className="text-terracotta mx-2 italic"
                 style={{ fontFamily: "var(--font-serif)" }}
               >
-                {isFr ? "amorti en quelques jours" : "pays for itself in days"}
+                {isFr ? "sur votre propre poste" : "on your own role"}
               </span>
             </h1>
 
@@ -157,11 +157,11 @@ export default async function IndividuelFamilyPage({ params }: Props) {
             <ul className="mt-6 flex flex-wrap gap-2">
               {(isFr
                 ? [
-                    "Amorti en quelques jours",
+                    "Sur vos vraies tâches",
                     "Heures gagnées chaque semaine",
                     "Format 1-to-1 sur mesure",
                   ]
-                : ["Pays for itself in days", "Hours saved every week", "Bespoke 1-on-1 format"]
+                : ["On your real tasks", "Hours saved every week", "Bespoke 1-on-1 format"]
               ).map((chip) => (
                 <li
                   key={chip}
@@ -325,7 +325,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
                       id: "a-qui",
                       question: "À qui s'adresse le coaching IA individuel ?",
                       answer:
-                        "Le coaching IA individuel s'adresse à n'importe quel poste opérationnel : secrétariat, comptabilité, commercial, RH, métier créatif ou spécialisé, indépendant ou freelance. Nous partons de vos vraies tâches répétitives, pas d'un programme générique, et la journée est menée à votre poste, sur vos propres outils, avec vos propres dossiers.",
+                        "Le coaching IA individuel s'adresse à n'importe quel poste opérationnel : secrétariat, comptabilité, commercial, RH, métier créatif ou spécialisé, indépendant. Nous partons de vos vraies tâches répétitives, pas d'un programme générique, et la journée est menée à votre poste, sur vos propres outils, avec vos propres dossiers.",
                     },
                     {
                       id: "format",
@@ -356,7 +356,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
                       id: "a-qui",
                       question: "Who is individual AI coaching for?",
                       answer:
-                        "Any operational role — admin, accounting, sales, HR, creative or specialised work, independent or freelancer. We start from your real repetitive tasks, not a generic programme.",
+                        "Any operational role — admin, accounting, sales, HR, creative or specialised work, independent. We start from your real repetitive tasks, not a generic programme.",
                     },
                     {
                       id: "format",

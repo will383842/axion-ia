@@ -16,6 +16,16 @@ export const TYPES_PAGE = [
   "institutionnel",
   "conversion",
   "galerie",
+  "tour_france",
+  "apporteur",
+  "emploi",
+  "avis",
+  "equipe",
+  "legal",
+  "accueil",
+  "journee_ia",
+  "video",
+  "outil",
   "autre",
 ] as const;
 
@@ -46,7 +56,6 @@ const PAR_SEGMENT: Readonly<Record<string, TypePage>> = {
   "sites-web-augmentes": "offre",
   // Institutionnel (catégories « transversal » et « legal »)
   "a-propos": "institutionnel",
-  equipe: "institutionnel",
   methodologie: "institutionnel",
   "stack-ia": "institutionnel",
   "guide-ia": "institutionnel",
@@ -57,17 +66,6 @@ const PAR_SEGMENT: Readonly<Record<string, TypePage>> = {
   corrections: "institutionnel",
   "sous-processeurs": "institutionnel",
   recherche: "institutionnel",
-  "mentions-legales": "institutionnel",
-  "conditions-generales": "institutionnel",
-  "politique-confidentialite": "institutionnel",
-  "politique-deplacement": "institutionnel",
-  cookies: "institutionnel",
-  "preferences-cookies": "institutionnel",
-  rgpd: "institutionnel",
-  accessibilite: "institutionnel",
-  "mes-donnees": "institutionnel",
-  desabonnement: "institutionnel",
-  confirmation: "institutionnel",
   // Conversion
   contact: "conversion",
   "demande-devis": "conversion",
@@ -81,24 +79,52 @@ const PAR_SEGMENT: Readonly<Record<string, TypePage>> = {
   catalogue: "offre",
   secteurs: "offre",
   "certification-qualiopi": "offre",
-  diagnostic: "offre",
-  simulateur: "offre",
   "prix-audit-ia": "offre",
-  "journee-ia": "offre",
   // Contenu et institutionnel
   podcast: "article",
   livres: "article",
   "observatoire-ia": "article",
-  avis: "institutionnel",
-  carrieres: "institutionnel",
+  // Lot 27 : types propres (mesurés à part au lieu de « autre » ou « institutionnel »).
+  "tour-france-ia": "tour_france",
+  "apporteur-affaires": "apporteur",
+  "apporteur-affaires-independant-formation-ia-entreprise": "apporteur",
+  "devenir-commercial-ia": "apporteur",
+  carrieres: "emploi",
+  candidature: "emploi",
+  indeed: "emploi",
+  leboncoin: "emploi",
+  avis: "avis",
+  equipe: "equipe",
+  "journee-ia": "journee_ia",
+  videos: "video",
+  simulateur: "outil",
+  diagnostic: "outil",
+  cartographie: "outil",
+  "visibilite-entreprise": "outil",
+  "verifier-attestation": "outil",
+  "memo-isere": "institutionnel",
+  // Légal
+  "mentions-legales": "legal",
+  "conditions-generales": "legal",
+  "politique-confidentialite": "legal",
+  "politique-deplacement": "legal",
+  cookies: "legal",
+  "preferences-cookies": "legal",
+  rgpd: "legal",
+  accessibilite: "legal",
+  "mes-donnees": "legal",
+  desabonnement: "legal",
+  confirmation: "legal",
+  reclamations: "legal",
+  "reglement-interieur": "legal",
 };
 
 /** Chemin déjà normalisé (voir `normaliserChemin`). Sans langue : le chemin est lu tel quel. */
 export function typePageDepuisChemin(chemin: string): TypePage {
   const segments = chemin.toLowerCase().split("/").filter(Boolean);
   if (segments[0] === "fr" || segments[0] === "en") segments.shift();
-  // Home (`/`, `/fr`) : vitrine de l'offre, comme `categorizeRoute`.
-  if (segments.length === 0) return "offre";
+  // Home (`/`, `/fr`) : type propre « accueil » (lot 27).
+  if (segments.length === 0) return "accueil";
   // Pages ville × service, rangées en « villes » par categories.ts.
   const type = PAR_SEGMENT[segments[0]!] ?? "autre";
   if (type === "offre" && segments.includes("par-ville")) return "ville";

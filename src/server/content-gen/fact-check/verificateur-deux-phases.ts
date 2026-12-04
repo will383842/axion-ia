@@ -20,10 +20,12 @@ import { solderReservation } from "../providers/blog-claude-ledger";
 import type { GenerationRequest } from "../providers/IProvider";
 import {
   FactCheckClaudeError,
-  MAX_TOKENS_SORTIE,
+  MAX_TOKENS_SORTIE_REPRISE,
+  plafondSortie,
   PRIX_RECHERCHE_USD,
   appelerMessagesApi,
   fraisFixesMaxUsd,
+  recherchesFacturees,
   sourcesDeLaRecherche,
   urlValide,
   type AppelMessages,
@@ -96,7 +98,7 @@ export interface DependancesDeuxPhases {
 
 // ── Appel avec réservation (même porte que le fact-check existant) ──────────
 
-async function appelerAvecReservation(
+async function appelUnique(
   a: {
     readonly jobId: string;
     readonly contentType: string;
@@ -104,6 +106,8 @@ async function appelerAvecReservation(
     readonly user: string;
     readonly recherchesMax: number;
     readonly lecturesMax: number;
+    /** Plafond de sortie de ce passage (proportionné au travail demandé). */
+    readonly maxTokens: number;
   },
   deps: DependancesDeuxPhases,
   maintenant: Date,
@@ -127,11 +131,11 @@ async function appelerAvecReservation(
         role: "text",
         systemPrompt: a.system,
         userPrompt: a.user,
-        maxTokens: MAX_TOKENS_SORTIE,
+        maxTokens: a.maxTokens,
       } as GenerationRequest,
       "court",
       maintenant,
-      fraisFixesMaxUsd(a.recherchesMax, a.lecturesMax, JETONS_PAR_LECTURE),
+      fraisFixesMaxUsd(a.recherchesMax, a.lecturesMax, JETONS_PAR_LECTURE, a.maxTokens),
     );
   } catch (err) {
     throw new FactCheckClaudeError(
@@ -157,7 +161,9 @@ async function appelerAvecReservation(
   try {
     reponse = await appeler({
       model,
-      max_tokens: MAX_TOKENS_SORTIE,
+      max_tokens: a.maxTokens,
+      // Effort bas : la réflexion adaptative compte dans max_tokens (même réglage que le blog).
+      output_config: { effort: "low" },
       system: a.system,
       messages: [{ role: "user", content: a.user }],
       tools,
@@ -176,20 +182,17 @@ async function appelerAvecReservation(
   }
 
   const usage = reponse.usage;
-  const recherches =
-    usage?.server_tool_use?.web_search_requests ?? (a.recherchesMax === 0 ? 0 : undefined);
   const lectures = usage?.server_tool_use?.web_fetch_requests ?? 0;
-  if (
-    !usage ||
-    typeof usage.input_tokens !== "number" ||
-    typeof usage.output_tokens !== "number" ||
-    typeof recherches !== "number"
-  ) {
+  if (!usage || typeof usage.input_tokens !== "number" || typeof usage.output_tokens !== "number") {
     throw new FactCheckClaudeError(
       "Usage absent de la réponse : coût non établi, réservation maximale conservée",
       "reponse_invalide",
+      undefined,
+      fraisFixesMaxUsd(a.recherchesMax, a.lecturesMax, JETONS_PAR_LECTURE, a.maxTokens),
+      "usage_absent",
     );
   }
+  const recherches = recherchesFacturees(reponse);
   const lecture = usage.cache_read_input_tokens ?? 0;
   const ecriture = usage.cache_creation_input_tokens ?? 0;
   const coutUsd =
@@ -204,15 +207,64 @@ async function appelerAvecReservation(
     throw new FactCheckClaudeError(
       `Réponse incomplète (${reponse.stop_reason}) : article non vérifié`,
       "reponse_invalide",
+      undefined,
+      coutUsd,
+      reponse.stop_reason,
     );
   }
   if (recherches > a.recherchesMax) {
     throw new FactCheckClaudeError(
       `Plafond de recherches dépassé (${recherches} > ${a.recherchesMax}) : article non vérifié`,
       "plafond_ou_config",
+      undefined,
+      coutUsd,
     );
   }
   return { reponse, recherches, lectures, coutUsd };
+}
+
+type ResultatAppel = Awaited<ReturnType<typeof appelUnique>>;
+
+/**
+ * Un appel, puis UNE seule reprise si la réponse est coupée (`max_tokens`) : plafond relevé au
+ * maximum sans flux, nouvelle réservation par la même porte (plafonds jour/mois/job toujours
+ * appliqués). Le coût de l'appel coupé est compté dans le total, réussite ou échec.
+ */
+async function appelerAvecReservation(
+  a: Parameters<typeof appelUnique>[0],
+  deps: DependancesDeuxPhases,
+  maintenant: Date,
+): Promise<ResultatAppel> {
+  let cumul = 0;
+  let essai = 0;
+  let plafond = a.maxTokens;
+  for (;;) {
+    try {
+      const r = await appelUnique({ ...a, maxTokens: plafond }, deps, maintenant);
+      return { ...r, coutUsd: r.coutUsd + cumul };
+    } catch (e) {
+      const coupee =
+        e instanceof FactCheckClaudeError &&
+        e.code === "reponse_invalide" &&
+        e.detail === "max_tokens";
+      if (coupee && essai === 0 && MAX_TOKENS_SORTIE_REPRISE > plafond) {
+        cumul += e.coutUsd ?? 0;
+        essai = 1;
+        plafond = MAX_TOKENS_SORTIE_REPRISE;
+        continue;
+      }
+      if (cumul > 0 && e instanceof FactCheckClaudeError) {
+        throw new FactCheckClaudeError(
+          e.message,
+          e.code,
+          e.status,
+          (e.coutUsd ?? 0) + cumul,
+          e.detail,
+        );
+      }
+      throw e;
+    }
+  }
 }
 
 function texteDe(reponse: ReponseMessages): string {
@@ -297,6 +349,7 @@ export async function constituerDossierPreuves(
       user: `Sujet de l'article : « ${args.sujet.slice(0, 500)} »`,
       recherchesMax: PLAFOND_RECHERCHES_PHASE_A,
       lecturesMax: 0,
+      maxTokens: plafondSortie(MAX_PREUVES),
     },
     deps,
     maintenant,
@@ -396,6 +449,7 @@ export async function verifierTexteFinal(
       user,
       recherchesMax: restant,
       lecturesMax: MAX_LECTURES_PAGE,
+      maxTokens: plafondSortie(aVerifier.length),
     },
     deps,
     maintenant,

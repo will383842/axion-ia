@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  CLES_LIGNES,
+  DELAI_NON_LU_JOURS,
+  QUESTIONS_COPILOT,
+  etatLectureMensuelle,
+  libelleEtat,
+  validerDepotFiche,
+  type FicheMensuelle,
+} from "../lecture-manuelle";
+
+const AUJOURDHUI = "2026-12-04";
+
+function ficheComplete(lueLe: string, surcharge: Record<string, unknown> = {}): unknown {
+  const lignes: Record<string, unknown> = {};
+  for (const cle of CLES_LIGNES) lignes[cle] = { statut: "rien_a_signaler" };
+  return {
+    lueLe,
+    lignes: { ...lignes, ...surcharge },
+    copilot: QUESTIONS_COPILOT.map((q) => ({ question: q, reponse: "ok" })),
+  };
+}
+
+function fiche(lueLe: string, surcharge: Record<string, unknown> = {}): FicheMensuelle {
+  const r = validerDepotFiche(ficheComplete(lueLe, surcharge));
+  if (!r.ok) throw new Error(r.erreurs.join(";"));
+  return r.fiche;
+}
+
+describe("contenu fixe de la fiche", () => {
+  it("7 lignes fixes et 10 questions Copilot", () => {
+    expect([...CLES_LIGNES]).toEqual([
+      "actions_manuelles",
+      "securite",
+      "suppressions",
+      "videos",
+      "exploration",
+      "liens_csv",
+      "utilisateurs",
+    ]);
+    expect(QUESTIONS_COPILOT).toHaveLength(10);
+  });
+});
+
+describe("etatLectureMensuelle", () => {
+  it("aucune fiche : tout « non lu », jamais « aucun problème »", () => {
+    const e = etatLectureMensuelle(null, AUJOURDHUI);
+    expect(e.global).toBe("non_lu");
+    for (const l of e.lignes) expect(l.etat).toBe("non_lu");
+    expect(JSON.stringify(e).toLowerCase()).not.toContain("aucun problème");
+  });
+  it("fiche vieille de 35 jours : « non lu »", () => {
+    const e = etatLectureMensuelle(fiche("2026-10-30"), AUJOURDHUI);
+    expect(DELAI_NON_LU_JOURS).toBe(35);
+    expect(e.global).toBe("non_lu");
+    expect(e.lignes.every((l) => l.etat === "non_lu")).toBe(true);
+  });
+  it("fiche de 34 jours : encore lue", () => {
+    const e = etatLectureMensuelle(fiche("2026-10-31"), AUJOURDHUI);
+    expect(e.global).toBe("rien_a_signaler");
+  });
+  it("fiche datée du futur : non lu (date incohérente)", () => {
+    expect(etatLectureMensuelle(fiche("2026-12-10"), AUJOURDHUI).global).toBe("non_lu");
+  });
+  it("une ligne à signaler rend l'alerte globale", () => {
+    const e = etatLectureMensuelle(
+      fiche("2026-12-01", { actions_manuelles: { statut: "a_signaler", note: "Action reçue" } }),
+      AUJOURDHUI,
+    );
+    expect(e.global).toBe("alerte");
+    expect(e.lignes.find((l) => l.cle === "actions_manuelles")?.etat).toBe("alerte");
+  });
+  it("une ligne non lue ce mois-ci reste « non lu », même si les autres vont bien", () => {
+    const e = etatLectureMensuelle(
+      fiche("2026-12-01", { videos: { statut: "non_lue" } }),
+      AUJOURDHUI,
+    );
+    expect(e.lignes.find((l) => l.cle === "videos")?.etat).toBe("non_lu");
+    expect(e.global).toBe("non_lu");
+  });
+  it("alerte l'emporte sur non lu", () => {
+    const e = etatLectureMensuelle(
+      fiche("2026-12-01", {
+        videos: { statut: "non_lue" },
+        securite: { statut: "a_signaler", note: "x" },
+      }),
+      AUJOURDHUI,
+    );
+    expect(e.global).toBe("alerte");
+  });
+});
+
+describe("validerDepotFiche", () => {
+  it("accepte une fiche complète", () => {
+    expect(validerDepotFiche(ficheComplete("2026-12-01")).ok).toBe(true);
+  });
+  it("refuse une ligne manquante : jamais d'« aucun problème » par omission", () => {
+    const brut = ficheComplete("2026-12-01") as { lignes: Record<string, unknown> };
+    delete brut.lignes["securite"];
+    const r = validerDepotFiche(brut);
+    expect(r.ok).toBe(false);
+  });
+  it("refuse « à signaler » sans note", () => {
+    expect(
+      validerDepotFiche(ficheComplete("2026-12-01", { securite: { statut: "a_signaler" } })).ok,
+    ).toBe(false);
+  });
+  it("refuse une date invalide, un statut inconnu, un non-objet", () => {
+    expect(validerDepotFiche(ficheComplete("01/12/2026")).ok).toBe(false);
+    expect(
+      validerDepotFiche(ficheComplete("2026-12-01", { videos: { statut: "tout_va_bien" } })).ok,
+    ).toBe(false);
+    expect(validerDepotFiche(null).ok).toBe(false);
+    expect(validerDepotFiche("x").ok).toBe(false);
+  });
+  it("refuse un dépôt sans les 10 questions Copilot", () => {
+    const brut = ficheComplete("2026-12-01") as { copilot: unknown[] };
+    brut.copilot = brut.copilot.slice(0, 9);
+    expect(validerDepotFiche(brut).ok).toBe(false);
+  });
+  it("refuse le mot interdit dans une note", () => {
+    const r = validerDepotFiche(
+      ficheComplete("2026-12-01", { securite: { statut: "a_signaler", note: "page Grenoble" } }),
+    );
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe("jamais le mot interdit dans les textes produits", () => {
+  it("libellés, questions, états", () => {
+    const e = etatLectureMensuelle(null, AUJOURDHUI);
+    const tout = JSON.stringify([e, QUESTIONS_COPILOT, libelleEtat("alerte")]);
+    expect(tout).not.toMatch(/grenoble/i);
+  });
+});

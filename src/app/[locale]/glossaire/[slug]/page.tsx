@@ -35,6 +35,8 @@ import {
   GLOSSARY_OFFERS,
   GLOSSARY_UPDATED_ISO,
   getGlossaryTermBySlug,
+  glossaryMetaDescription,
+  glossaryMetaTitle,
   getRelatedGlossaryTerms,
   isGlossaryTermIndexable,
   listGlossaryTermSlugs,
@@ -69,13 +71,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const term = getGlossaryTermBySlug(slug);
   if (!term) return {};
 
-  const description =
-    term.definition.length > 160 ? `${term.definition.slice(0, 157).trim()}…` : term.definition;
+  const description = glossaryMetaDescription(slug, term.definition);
 
   const meta = await buildProductMetadata({
     locale,
     path: `/glossaire/${slug}`,
-    title: `${term.term} : définition simple et exemple · Axion-IA`,
+    title: glossaryMetaTitle(term.term),
     description,
     alternates: { fr: `/glossaire/${slug}`, en: `/glossary/${slug}` },
   });
