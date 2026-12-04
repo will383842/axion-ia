@@ -47,7 +47,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   },
   {
     id: "ua-004",
-    text: "Chaque accompagnement 1-to-1 débute par un appel de cadrage gratuit (réservable en ligne) : cartographie des tâches du poste, identification des cas d'usage IA à ROI rapide et calibrage de la journée sur le poste réel de la personne accompagnée.",
+    text: "Chaque accompagnement 1-to-1 débute par un Diagnostic IA gratuit : cartographie des tâches du poste, identification des cas d'usage IA à ROI rapide et calibrage de la journée sur le poste réel de la personne accompagnée.",
     source: "Axion-IA — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/appel",
     verifiedAt: "2026-08-11",
@@ -183,7 +183,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   // ── Formats de livraison ──────────────────────────────────────────────────
   {
     id: "ua-018",
-    text: "Le coaching 1-to-1 Axion-IA est disponible en 3 formats : présentiel (Paris et 10 métropoles), visioconférence (Zoom/Teams, enregistrement optionnel), ou hybride selon la semaine.",
+    text: "Le coaching 1-to-1 Axion-IA est disponible en 3 formats : dans vos locaux, partout en France, outre-mer compris, visioconférence (Zoom/Teams, enregistrement optionnel), ou hybride selon la semaine.",
     source: "Axion-IA — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
@@ -235,15 +235,6 @@ export const KB_UN_A_UN: readonly KbFact[] = [
     confidence: 0.9,
   },
   // ── Chiffres et études ────────────────────────────────────────────────────
-  {
-    id: "ua-025",
-    text: "Le ROI du coaching exécutif IA est estimé à 5,7x l'investissement sur 12 mois par ICF (International Coaching Federation, 2024), grâce à la réduction du temps de prise de décision et à l'accélération des projets IA.",
-    source: "ICF — 2024 Global Coaching Study",
-    sourceUrl: "https://coachingfederation.org/research/global-coaching-study",
-    verifiedAt: "2026-05-01",
-    verticales: ["un_a_un"],
-    confidence: 0.75,
-  },
   {
     id: "ua-027",
     text: "Chaque programme 1-to-1 Axion-IA se clôt par une « Feuille de route IA 12 mois » personnalisée : liste priorisée des projets IA à lancer, KPIs associés, budget indicatif et plan de montée en compétences des équipes.",
@@ -318,7 +309,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   // ── Coaching et gestion du changement ────────────────────────────────────
   {
     id: "ua-049",
-    text: "Les sessions de coaching 1-to-1 Axion-IA n'utilisent aucun outil IA pour traiter les informations confidentielles partagées par le coaché — les conversations sont enregistrées uniquement avec consentement écrit et les données stockées sur serveurs souverains français.",
+    text: "Les sessions de coaching 1-to-1 Axion-IA n'utilisent aucun outil IA pour traiter les informations confidentielles partagées par le coaché — rien de confidentiel ne part sans votre accord.",
     source: "Axion-IA — Politique confidentialité coaching IA 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-22",

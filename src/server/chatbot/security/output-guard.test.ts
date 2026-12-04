@@ -132,4 +132,17 @@ describe("doctrine des interdits en sortie (lot R3)", () => {
   it("laisse passer une réponse propre", () => {
     expect(verifyOutput("Réservons un rendez-vous gratuit de 45 minutes.").ok).toBe(true);
   });
+
+  it("bloque Journée IA à distance, freelance, « métropolitaine »", () => {
+    const codes = (t: string) => verifyOutput(t).violations.map((v) => v.value);
+    expect(codes("La Journée IA se fait en visio.")).toContain("journee-ia-a-distance");
+    expect(codes("Un consultant freelance vous répond.")).toContain("freelance");
+    expect(codes("Nous couvrons la France métropolitaine.")).toContain("france-metropolitaine");
+  });
+
+  it("laisse passer le Diagnostic IA en visio", () => {
+    expect(verifyOutput("Le Diagnostic IA gratuit se fait en visio ou par téléphone.").ok).toBe(
+      true,
+    );
+  });
 });
