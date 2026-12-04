@@ -18,8 +18,8 @@ name: Coolify — copier les clés Anthropic 2 et 3 du worker vers le site (manu
 #      « clé N : OK / crédit épuisé / invalide / indéterminé » : JAMAIS une valeur ;
 #   c. si `appliquer` = true : copie ANTHROPIC_API_KEY_2 et _3 du worker sur l'APPLICATION
 #      WEB (mêmes valeurs, is_literal, portée exécution : pas de build). Seules les clés
-#      NON VIDES dont le test rend OK ou indéterminé sont écrites : une valeur vide, épuisée
-#      ou invalide n'écrase jamais rien. Pas de relecture de la valeur (l'API la masque) :
+#      NON VIDES dont le test rend OK sont écrites : une valeur vide, épuisée, invalide ou
+#      indéterminée (HTTP 000, 404, 429, 5xx) n'écrase jamais rien et est signalée au résumé. Pas de relecture de la valeur (l'API la masque) :
 #      la preuve est la présence du NOM côté application + un code HTTP 2xx.
 #
 # CE QU'IL NE FAIT PAS
@@ -120,16 +120,17 @@ jobs:
               echo "::error::lecture SSH impossible : secret HETZNER_SSH_KEY absent (et l'API masque les valeurs : jeton sans read:sensitive)."
               exit 1
             fi
-            mkdir -p ~/.ssh
-            printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
-            chmod 600 ~/.ssh/id_rsa
-            ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null
-            # Conteneur repéré par l'étiquette Coolify (coolify.applicationId = identifiant
-            # de l'application) ou, à défaut, par le préfixe de nom = UUID de l'application
-            # worker (Coolify nomme ses conteneurs <uuid>-<horodatage>). Jamais un nom figé.
-            # Il doit y en avoir EXACTEMENT UN en état running.
-            lignes=$(ssh -o BatchMode=yes root@178.105.55.15 \
-              "docker ps --filter status=running --format '{{.Names}} {{.Label \"coolify.applicationId\"}}'") \
+            # La clé SSH vit dans $TMP (umask 077), effacé par le `trap` : rien dans ~/.ssh.
+            printf '%s\n' "$HETZNER_SSH_KEY" > "$TMP/id_ssh"
+            chmod 600 "$TMP/id_ssh"
+            ssh-keyscan -H -T 8 178.105.55.15 > "$TMP/known_hosts" 2>/dev/null
+            # Conteneur repéré par DEUX filtres docker cumulés, comparés côté VPS : l'étiquette
+            # coolify.managed=true ET le nom commençant par <uuid>- (regex ancrée ; Coolify nomme
+            # ses conteneurs <uuid>-<horodatage>). Jamais un nom figé. Il doit y en avoir
+            # EXACTEMENT UN en état running, sinon échec sans rien lire. Le nom est ensuite
+            # revérifié ici (préfixe + caractères autorisés).
+            lignes=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes root@178.105.55.15 \
+              "docker ps --filter status=running --filter label=coolify.managed=true --filter name=^${COOLIFY_WORKER_APP_UUID}- --format '{{.Names}}'") \
               || { echo "::error::SSH impossible (docker ps a échoué) : aucune valeur lisible."; exit 1; }
             candidats=$(printf '%s\n' "$lignes" | awk -v u="$COOLIFY_WORKER_APP_UUID" 'index($1, u "-") == 1 {print $1}')
             nb=$(printf '%s' "$candidats" | grep -c . || true)
@@ -145,9 +146,9 @@ jobs:
             lire_ssh() { # $1 = suffixe de clé (1, 2 ou 3) ; la valeur n'est JAMAIS affichée
               local v=""
               case "$1" in
-                1) v=$(ssh -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY" 2>/dev/null | tr -d '\r\n') || v="" ;;
-                2) v=$(ssh -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY_2" 2>/dev/null | tr -d '\r\n') || v="" ;;
-                3) v=$(ssh -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY_3" 2>/dev/null | tr -d '\r\n') || v="" ;;
+                1) v=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY" 2>/dev/null | tr -d '\r\n') || v="" ;;
+                2) v=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY_2" 2>/dev/null | tr -d '\r\n') || v="" ;;
+                3) v=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY_3" 2>/dev/null | tr -d '\r\n') || v="" ;;
               esac
               if [ -n "$v" ]; then echo "::add-mask::$v"; fi
               CLE[$1]="$v"
@@ -164,6 +165,7 @@ jobs:
 
           # --- b. test de chaque clé : on n'affiche que le verdict -------------------
           eligibles=()
+          indeterminees=()
           declare -A VERDICT
           for n in 1 2 3; do
             if [ -z "${CLE[$n]}" ]; then
@@ -193,7 +195,8 @@ jobs:
             VERDICT[$n]="$verdict"
             echo "clé $n : $verdict"
             case "$verdict" in
-              OK | indéterminé*) eligibles+=("$n") ;;
+              OK) eligibles+=("$n") ;;
+              indéterminé*) indeterminees+=("$n") ;;
             esac
           done
 
@@ -201,12 +204,16 @@ jobs:
             echo "::warning::aucune clé du worker ne répond OK (recharger un compte d'abord)."
           fi
 
+          if [ "${#indeterminees[@]}" -gt 0 ]; then
+            echo "::warning::clé(s) ${indeterminees[*]} : test indéterminé, JAMAIS écrite(s) (relancer quand l'API Anthropic répond)."
+          fi
+
           if [ "$APPLIQUER" != "true" ]; then
             echo "SIMULATION : rien n'est écrit. Relancer avec appliquer=true."
             exit 0
           fi
           if [ "${#eligibles[@]}" -eq 0 ]; then
-            echo "::error::appliquer=true refusé : aucune clé OK ou indéterminée."
+            echo "::error::appliquer=true refusé : aucune clé OK (seules les clés testées OK sont écrites)."
             exit 1
           fi
 
@@ -251,7 +258,7 @@ jobs:
           for n in 2 3; do
             case " ${eligibles[*]} " in
               *" $n "*) ;;
-              *) echo "clé $n : sautée (absente, épuisée ou invalide) : la valeur côté application est inchangée." ;;
+              *) echo "clé $n : sautée (absente, épuisée, invalide ou indéterminée) : la valeur côté application est inchangée." ;;
             esac
           done
 

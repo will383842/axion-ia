@@ -84,4 +84,30 @@ describe("coolify-cles-anthropic : lecture SSH du worker", () => {
     expect(SRC).toMatch(/exactement 1|EXACTEMENT UN/i);
     expect(SRC).not.toMatch(/\[ "\$\(valeur_de "\$envs" "\$nom"\)" = /);
   });
+
+  it("repère le conteneur par l'étiquette ET le nom, filtrés par docker", () => {
+    expect(CODE.join("\n")).toMatch(
+      /docker ps [^\n]*--filter label=coolify\.managed=true[^\n]*--filter name=\^\$\{COOLIFY_WORKER_APP_UUID\}-/,
+    );
+    expect(CODE.join("\n")).toMatch(/index\(\$1, u "-"\) == 1/);
+    expect(SRC).not.toMatch(/coolify\.applicationId/);
+  });
+
+  it("n'écrit que les clés OK : une clé indéterminée n'est jamais éligible", () => {
+    const txt = CODE.join("\n");
+    expect(txt).toMatch(/\n\s*OK\) eligibles\+=\("\$n"\) ;;/);
+    expect(txt).not.toMatch(/OK \| indéterminé\*\) eligibles/);
+    expect(txt).toMatch(/indéterminé\*\) indeterminees\+=\("\$n"\) ;;/);
+    expect(txt).toMatch(/::warning::clé\(s\) \$\{indeterminees\[\*\]\} : test indéterminé, JAMAIS/);
+  });
+
+  it("garde la clé SSH dans $TMP (nettoyé par trap), jamais dans ~/.ssh", () => {
+    const txt = CODE.join("\n");
+    expect(txt).toMatch(/trap 'rm -rf "\$TMP"' EXIT/);
+    expect(txt).toMatch(/> "\$TMP\/id_ssh"/);
+    expect(txt).not.toMatch(/~\/\.ssh|id_rsa/);
+    const ssh = CODE.filter((l) => /\bssh\b[^#]*root@/.test(l));
+    expect(ssh.length).toBeGreaterThanOrEqual(4);
+    for (const l of ssh) expect(l).toMatch(/ssh -i "\$TMP\/id_ssh"/);
+  });
 });
