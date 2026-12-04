@@ -18,7 +18,12 @@ import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
 import { SANS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
-import { THEMES, THEME_DES_IMAGES, VITRINES } from "@/content/galerie/classement";
+import {
+  MENTION_LOGO_DROITS_RESERVES,
+  THEMES,
+  THEME_DES_IMAGES,
+  VITRINES,
+} from "@/content/galerie/classement";
 import { SectionTheme } from "@/components/galerie/SectionTheme";
 import { SommaireThemes } from "@/components/galerie/SommaireThemes";
 import {
@@ -279,9 +284,11 @@ export default async function GalleryIndexPage({
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
         <p className="text-base text-gray-500">
-          {locale === "fr"
-            ? `${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0`
-            : `${total} royalty-free image${total > 1 ? "s" : ""} · CC BY 4.0`}
+          {filters.module === "logo"
+            ? MENTION_LOGO_DROITS_RESERVES
+            : locale === "fr"
+              ? `${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0`
+              : `${total} royalty-free image${total > 1 ? "s" : ""} · CC BY 4.0`}
         </p>
       </header>
 
@@ -466,6 +473,7 @@ function versHubImage(i: ImageLue) {
     licenseUrl: i.licenseUrl,
     publishedAt: i.publishedAt,
     createdAt: i.createdAt,
+    module: i.module,
   };
 }
 
@@ -532,6 +540,8 @@ async function pageHubEnSections(locale: "fr" | "en") {
     (parModule ?? []).map((g) => [g.module ?? "", g._count._all] as const),
   );
   const total = [...nbParModule.values()].reduce((a, b) => a + b, 0);
+  // Les logos d'Axion IA sont tous droits réservés : ils ne comptent pas parmi les images libres.
+  const totalLibres = total - (nbParModule.get("logo") ?? 0);
   const nbParTheme = new Map<string, number>();
   for (const img of miseEnPlace ?? []) {
     const cle = THEME_DES_IMAGES[img.translations[0]?.slug ?? ""];
@@ -774,7 +784,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
         <p className="text-base text-gray-600">
-          {`${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0`}
+          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} libres de droits (hors logos) · CC BY 4.0`}
         </p>
       </header>
 

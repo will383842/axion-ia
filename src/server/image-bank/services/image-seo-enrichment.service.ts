@@ -4,6 +4,7 @@
 // centralisés (validations, regex pléonasme, model name).
 
 import Anthropic from "@anthropic-ai/sdk";
+import { UnrecoverableError } from "bullmq";
 import { revalidateTag } from "next/cache";
 
 import { env } from "@/env";
@@ -37,6 +38,7 @@ import {
   type ForbiddenClaimsContext,
 } from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
+import { controlerDoublon } from "../reecriture/unicite";
 
 /** Le client Anthropic est créé PAR APPEL, avec la clé retenue par la rotation 1→2→3. */
 function creerMessage(
@@ -153,6 +155,8 @@ export class ImageSeoEnrichmentService {
       ville: image.geoPlacename ?? result.geoPlacename ?? null,
     });
 
+    await this.refuserDoublon(input, existing?.slug ?? null, result);
+
     if (result.geoPlacename && !image.geoPosition) {
       const geoPosition = await this.geocode(result.geoPlacename);
       if (geoPosition) result.geoPosition = geoPosition;
@@ -215,6 +219,30 @@ export class ImageSeoEnrichmentService {
     await detector.detectAndSave(input.imageId);
 
     revalidateTag(CACHE_TAGS.enrich(input.imageId), "default");
+  }
+
+  /** Anti-doublon : titre ou description courte déjà portés par une autre fiche de la langue. */
+  private async refuserDoublon(
+    input: EnrichInput,
+    slug: string | null,
+    r: EnrichResult,
+  ): Promise<void> {
+    // Aucun filtre d'égalité côté SQL : il ne verrait que la casse. On lit les textes de toutes
+    // les autres fiches de la langue et `controlerDoublon` compare (ponctuation, espaces, apostrophes).
+    const memes = await prisma.imageAssetTranslation.findMany({
+      where: { languageCode: input.lang, imageId: { not: input.imageId } },
+      select: { slug: true, title: true, metaTitle: true, metaDescription: true },
+    });
+    const autres = memes.flatMap((m) => [
+      { slug: m.slug, title: m.title, metaDescription: m.metaDescription },
+      { slug: m.slug, title: m.metaTitle },
+    ]);
+    const motif = controlerDoublon(
+      { slug, title: r.metaTitle, metaDescription: r.metaDescription },
+      autres,
+    );
+    // Non relançable : un doublon qui persiste ne doit pas coûter 3 appels Claude ni du bruit Sentry.
+    if (motif) throw new UnrecoverableError(`[image-seo-enrichment] Doublon : ${motif}`);
   }
 
   private validate(r: EnrichResult, contexte: ForbiddenClaimsContext): void {

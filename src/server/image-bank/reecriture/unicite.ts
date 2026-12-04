@@ -153,3 +153,40 @@ export function controlerUnicite(
 
   return manquements;
 }
+
+/** Ce que le générateur compare : titre, description courte, questions de FAQ. */
+export interface ChampsDoublon {
+  slug?: string | null;
+  title?: string | null;
+  metaDescription?: string | null;
+  faq?: ReadonlyArray<{ question: string }> | null;
+}
+
+/**
+ * Refus d'écrire un titre, une description courte ou une question de FAQ strictement identique
+ * (à la casse, la ponctuation et l'espacement près) à celui d'une autre fiche. Rend le motif,
+ * ou `null`. Même normalisation que `controlerUnicite` ; copie CJS : `controlerDoublon` dans
+ * `scripts/regles-fiche-images.cjs` (test de synchro).
+ */
+export function controlerDoublon(
+  fiche: ChampsDoublon,
+  autres: ReadonlyArray<ChampsDoublon>,
+): string | null {
+  const titre = fiche.title ? suite(fiche.title) : null;
+  const courte = fiche.metaDescription ? suite(fiche.metaDescription) : null;
+  const questions = new Set((fiche.faq ?? []).map((q) => suite(q.question)));
+  for (const autre of autres) {
+    if (fiche.slug && autre.slug === fiche.slug) continue;
+    const ou = autre.slug ?? "?";
+    if (titre && autre.title && suite(autre.title) === titre) {
+      return `titre identique à celui de la fiche ${ou}`;
+    }
+    if (courte && autre.metaDescription && suite(autre.metaDescription) === courte) {
+      return `description courte identique à celle de la fiche ${ou}`;
+    }
+    if ((autre.faq ?? []).some((q) => questions.has(suite(q.question)))) {
+      return `question de FAQ identique à celle de la fiche ${ou}`;
+    }
+  }
+  return null;
+}

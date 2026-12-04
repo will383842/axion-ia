@@ -122,14 +122,14 @@ export const LIEN_VILLES = { href: LIENS.implantations, nom: "Voir nos implantat
 export const HUB_GENERAL_FR: ContenuHub = {
   h1: "Banque d'images Axion-IA : l'IA au travail, simplement",
   titre: "Banque d'images sur l'IA pour TPE et PME, licence CC BY",
-  meta: "Des visuels à réutiliser pour expliquer l'IA à votre équipe : Journée IA, audit, formations, mise en place et coaching. Licence CC BY, auteur à citer.",
+  meta: "Des visuels pour expliquer l'IA à votre équipe : audit, formations, mise en place, coaching. CC BY, auteur à citer, sauf logos Axion IA (droits réservés)",
   intro:
-    "Vous entendez parler de l'IA partout, sans savoir par où commencer dans votre entreprise ? Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, start-up française. Avec ses collaborateurs, elle accompagne les TPE et les PME partout en France. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Chaque image est réutilisable sous licence Creative Commons CC BY. Téléchargez-la pour une réunion, un article ou votre site, puis citez le crédit affiché sur sa page.",
+    "Vous entendez parler de l'IA partout, sans savoir par où commencer dans votre entreprise ? Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, start-up française. Avec ses collaborateurs, elle accompagne les TPE et les PME partout en France. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Chaque image est réutilisable sous licence Creative Commons CC BY, sauf les logos d'Axion IA, tous droits réservés. Téléchargez-la pour une réunion, un article ou votre site, puis citez le crédit affiché sur sa page.",
   faq: [
     {
       question: "Puis-je utiliser ces images pour mon entreprise ?",
       answer:
-        "Oui, y compris pour un usage commercial. La licence Creative Commons CC BY demande de citer l'auteur. Reprenez le crédit affiché sur la page de l'image et ajoutez un lien vers cette page.",
+        "Oui, y compris pour un usage commercial, sauf les logos d'Axion IA, tous droits réservés. Pour les autres images, la licence CC BY demande de citer l'auteur : reprenez le crédit de la page de l'image avec un lien vers elle.",
     },
     {
       question: "Par où commencer quand on découvre l'IA ?",
@@ -265,20 +265,19 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   },
   logo: {
     h1: "Le logo Axion-IA, prêt à télécharger",
-    titre: "Télécharger le logo, licence CC BY",
-    meta: "Vous citez Axion-IA dans un article ou un programme ? Téléchargez ici le logo de l'entreprise, sous licence CC BY, avec le crédit à reprendre.",
+    titre: "Télécharger le logo Axion-IA, tous droits réservés",
+    meta: "Vous citez Axion-IA dans un article ou un programme ? Téléchargez ici le logo de l'entreprise, en plusieurs formats. Logo Axion IA : tous droits réservés.",
     intro:
-      "Vous préparez un article, une annonce ou un programme qui mentionne Axion-IA et il vous faut le bon logo ? Cette rubrique rassemble les logos de la marque. Axion IA SAS est une start-up française. Avec ses collaborateurs, elle aide les TPE et les PME à passer à l'IA. Prenez de préférence le fichier tel quel, sans l'étirer, pour que chacun le reconnaisse. Indiquez le crédit affiché sur la page du logo. Ajouter ce logo à votre support ne signifie pas qu'Axion-IA approuve son contenu. En cas de doute sur un usage, écrivez-nous avant de publier.",
+      "Vous préparez un article, une annonce ou un programme qui mentionne Axion-IA et il vous faut le bon logo ? Cette rubrique rassemble les logos de la marque. Axion IA SAS est une start-up française. Avec ses collaborateurs, elle aide les TPE et les PME à passer à l'IA. Prenez de préférence le fichier tel quel, sans l'étirer, pour que chacun le reconnaisse. Logo Axion IA : tous droits réservés. Ajouter ce logo à votre support ne signifie pas qu'Axion-IA approuve son contenu. En cas de doute sur un usage, écrivez-nous avant de publier.",
     faq: [
       {
-        question: "Quel crédit indiquer avec le logo ?",
-        answer:
-          "Celui affiché sur la page du logo, avec la mention Creative Commons CC BY et un lien vers cette page.",
+        question: "Puis-je réutiliser le logo ?",
+        answer: "Logo Axion IA : tous droits réservés.",
       },
       {
         question: "Afficher le logo vaut-il partenariat ?",
         answer:
-          "Non. Réutiliser le logo ne crée aucun partenariat et ne vaut pas approbation de votre contenu.",
+          "Non. Afficher le logo ne crée aucun partenariat et ne vaut pas approbation de votre contenu.",
       },
       {
         question: "Comment vous joindre pour un article ?",

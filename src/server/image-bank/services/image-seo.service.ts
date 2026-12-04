@@ -31,6 +31,7 @@ import type { SeoScoreBreakdown } from "../types";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { cleanImageTitle } from "../utils/title";
+import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 
 /**
  * Titulaire des droits tel qu'affiché PARTOUT (JSON-LD, mention FR, ligne
@@ -62,6 +63,9 @@ export type SourceLicence = {
   publishedAt: Date | null;
   updatedAt: Date | null;
   createdAt: Date;
+  /** Sert à reconnaître un logo (classement de la galerie) : jamais de licence libre pour lui. */
+  slug?: string | null;
+  module?: string | null;
 };
 
 function buildCopyrightNotice(image: SourceLicence, date: Date, lang: ImageBankLocale): string {
@@ -89,6 +93,8 @@ export function proprietesLicence(args: {
   const { image } = args;
   const creditHolder = resolveCreditHolder(image.copyrightHolder);
   const referenceDate = image.publishedAt ?? image.updatedAt ?? image.createdAt;
+  // Logo d'Axion IA : tous droits réservés. Ni licence, ni page d'acquisition, ni crédit à reprendre.
+  const logo = imageEstUnLogo(image);
   return {
     // Créateur : la Person « Williams Jullin » seulement si l'image porte son
     // portrait ; sinon l'Organization (même @id que le graphe).
@@ -109,10 +115,16 @@ export function proprietesLicence(args: {
       name: creditHolder,
     },
     copyrightYear: referenceDate.getFullYear(),
-    copyrightNotice: buildCopyrightNotice(image, referenceDate, args.locale),
-    license: image.licenseUrl || DEFAULT_LICENSE_URL,
-    acquireLicensePage: args.pageUrl,
-    creditText: creditHolder,
+    copyrightNotice: logo
+      ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
+      : buildCopyrightNotice(image, referenceDate, args.locale),
+    ...(logo
+      ? {}
+      : {
+          license: image.licenseUrl || DEFAULT_LICENSE_URL,
+          acquireLicensePage: args.pageUrl,
+          creditText: creditHolder,
+        }),
   };
 }
 
@@ -175,7 +187,7 @@ export class ImageSeoService {
       // Créateur : la Person « Williams Jullin » seulement si l'image porte son
       // portrait ; sinon l'Organization (même @id que le graphe).
       ...proprietesLicence({
-        image,
+        image: { ...image, slug: translation.slug },
         locale: lang,
         pageUrl,
         organizationId: this.config.organizationId,
