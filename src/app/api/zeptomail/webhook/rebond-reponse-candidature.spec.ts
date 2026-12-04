@@ -289,7 +289,7 @@ describe("non-régression — le reste du webhook est strictement identique", ()
         "Aucun envoi n'a pu être rattaché — le rebond est consigné ici. " +
         "Tant que l'adresse n'est pas corrigée, cette personne ne recevra ni convocation, ni attestation.",
       cibleType: "EmailLog",
-      cibleId: "prospect@societe.fr",
+      cibleId: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/),
     });
   });
 

@@ -79,6 +79,7 @@ import {
   type EtatBattement,
 } from "./battement";
 import { estRendezVousDuDossier } from "./liste-blanche-types";
+import { cibleIdAlerteDepuisTexte } from "@/server/qualiopi/alertes/cible-id";
 
 /** Un compte rendu à valider depuis plus longtemps est rappelé. */
 export const JOURS_COMPTE_RENDU_A_VALIDER = 3;
@@ -316,7 +317,7 @@ export async function signalerBilanEssaiDemande(
         `douterait ${b.doutes}, planterait ${b.plantees} ; colonne absente ${oui(b.colonneAbsente)} ; ` +
         `date d'activation manquante ${oui(b.dateManquante)}`,
       cibleType: "jour",
-      cibleId: dayKeyInParis(maintenant),
+      cibleId: cibleIdAlerteDepuisTexte(`jour:${dayKeyInParis(maintenant)}`),
       metadata: {
         creeraient: b.creeraient,
         lieraient: b.lieraient,

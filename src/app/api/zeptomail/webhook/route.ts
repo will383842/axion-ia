@@ -26,6 +26,8 @@ import { hashIp } from "@/lib/security/ip-hash";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { notify } from "@/server/notifications";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
+import { cibleIdAlerteDepuisTexte } from "@/server/qualiopi/alertes/cible-id";
+import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 import { verifierSignatureZeptomail } from "@/server/email/zeptomail-webhook-signature";
 import {
   lireRebonds,
@@ -221,6 +223,12 @@ export async function POST(req: NextRequest): Promise<Response> {
   });
 }
 
+/** `alertes_systeme.cible_id` est un UUID : dérivé de l'empreinte de l'adresse (rien en clair). */
+function cibleIdPourAdresse(adresse: string | null | undefined): string {
+  const empreinte = adresse ? hashEmailForLookup(adresse) : null;
+  return empreinte ? cibleIdAlerteDepuisEmpreinte(empreinte) : cibleIdAlerteDepuisTexte("inconnu");
+}
+
 /**
  * Alerte « webhook reçu mais illisible » — SANS donnée personnelle : seul le nom d'événement, borné
  * et réduit à des caractères sûrs (cf. `nomEvenementPourJournal`), part dans le message.
@@ -234,7 +242,7 @@ async function alerterMessageNonReconnu(nom: string): Promise<void> {
       `ZeptoMail a envoyé un message signé (événement « ${nom || "sans nom"} ») dont la forme n'est pas reconnue. ` +
       "Si c'est un rebond, l'adresse n'a pas été bloquée : à vérifier dans ZeptoMail (Webhooks, journal des appels).",
     cibleType: "ZeptoMailWebhook",
-    cibleId: nom || "sans-nom",
+    cibleId: cibleIdAlerteDepuisTexte(nom || "sans-nom"),
   }).catch(() => {});
 }
 
@@ -388,7 +396,7 @@ async function traiterRebond(
       // Dédoublonnage par ADRESSE : dix envois à une boîte morte produisent dix
       // rebonds, et une alerte par envoi rendrait la liste illisible pour un
       // seul geste à poser.
-      cibleId: rebond.destinataire ?? "inconnu",
+      cibleId: cibleIdPourAdresse(rebond.destinataire),
     }).catch(() => {});
   }
 
@@ -420,7 +428,7 @@ async function traiterPlainte(destinataire: string | null): Promise<Response> {
         : "L'enregistrement de l'opposition a échoué : à faire à la main depuis la console."),
     cibleType: "EmailOpposition",
     // Empreinte, pas l'adresse : aucune adresse lisible dans l'alerte.
-    cibleId: hashEmailForLookup(destinataire) ?? "inconnu",
+    cibleId: cibleIdPourAdresse(destinataire),
   }).catch(() => {});
   return Response.json({ ok: true, type: "plainte", opposee });
 }

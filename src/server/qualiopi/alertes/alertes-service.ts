@@ -17,6 +17,7 @@ import { prisma } from "@/lib/prisma";
 import type { AlerteNiveau, AlerteSysteme } from "../../../../prisma/generated/client";
 import { evaluerAlertesDetaille } from "./evaluateur";
 import { ALERTE_CATALOGUE } from "./catalogue";
+import { estUuid, normaliserCibleId } from "./cible-id";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -49,6 +50,21 @@ function isStub(): boolean {
   return process.env["DATABASE_URL"]?.includes("stub.invalid") === true;
 }
 
+/**
+ * 🔴 `cible_id` est un UUID. Une cible qui n'en est pas un (adresse, nom, empreinte) faisait
+ * échouer le `findFirst` puis le `create`, et l'alerte n'était jamais écrite (erreur avalée par
+ * les appelants). La cible est convertie en UUID déterministe (même valeur = même alerte, donc
+ * même dédup) ; la valeur d'origine est conservée dans `metadata.cibleIdOrigine`.
+ */
+function avecCibleUuid(input: AlerteInput): AlerteInput {
+  if (input.cibleId === undefined || estUuid(input.cibleId)) return input;
+  return {
+    ...input,
+    cibleId: normaliserCibleId(input.cibleId),
+    metadata: { ...(input.metadata ?? {}), cibleIdOrigine: input.cibleId },
+  };
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // creerOuDedup
 // ─────────────────────────────────────────────────────────────────────────────
@@ -68,8 +84,9 @@ function isStub(): boolean {
  * produirait un **rejet non traité** — c'est-à-dire, en pratique, un plantage de
  * requête pour un doublon dont la réponse correcte est « ne rien faire ».
  */
-export async function creerOuDedup(input: AlerteInput): Promise<AlerteSysteme | null> {
+export async function creerOuDedup(rawInput: AlerteInput): Promise<AlerteSysteme | null> {
   if (isStub()) return null;
+  const input = avecCibleUuid(rawInput);
 
   const cible = input.cibleId !== undefined ? { cibleId: input.cibleId } : { cibleId: null };
 
@@ -165,8 +182,9 @@ export async function creerOuDedup(input: AlerteInput): Promise<AlerteSysteme | 
  * `createdAt` n'est PAS touché — « depuis quand » doit rester le début de
  * l'incident, pas l'heure du dernier passage du cron.
  */
-export async function creerOuActualiser(input: AlerteInput): Promise<AlerteSysteme | null> {
+export async function creerOuActualiser(rawInput: AlerteInput): Promise<AlerteSysteme | null> {
   if (isStub()) return null;
+  const input = avecCibleUuid(rawInput);
 
   const existante = await prisma.alerteSysteme.findFirst({
     where: {

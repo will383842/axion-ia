@@ -117,7 +117,7 @@ describe("défaut 2 — alerte qui nomme le document retenu au départ", () => {
     expect(d.alerteCreate).toHaveBeenCalledTimes(1);
     expect(d.alerteCreate.mock.calls[0]![0].data).toMatchObject({
       code: "email_retenu_rebond_dur",
-      cibleId: "jean@domaine-inexistant.fr",
+      cibleId: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/),
     });
     expect(d.alerteCreate.mock.calls[0]![0].data.message).toContain("facture-envoyee");
   });

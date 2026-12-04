@@ -221,7 +221,7 @@ describe("signalerRetenue", () => {
     expect(creerOuDedup).toHaveBeenCalledTimes(1);
     const alerte = creerOuDedup.mock.calls[0]![0] as Record<string, unknown>;
     expect(alerte["code"]).toBe("email_retenu_rebond_dur");
-    expect(alerte["cibleId"]).toBe("mort@client.fr");
+    expect(alerte["cibleId"]).toEqual(expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/));
     expect(alerte["niveau"]).toBe("important");
     expect(String(alerte["message"])).toContain("qualiopi-convocation");
     expect(String(alerte["message"])).toContain("2026-09-01");

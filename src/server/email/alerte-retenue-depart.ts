@@ -4,10 +4,13 @@
  * `signalerRetenue` (suppression.ts) ne peut pas être appelée par le worker d'e-mails : elle
  * importe `alertes-service`, qui tire `next-auth` / `next/headers` (garde de graphe
  * `email-worker.opposition.graphe-worker.spec.ts`). Ce module ne tire que la base, et écrit la
- * MÊME alerte (`email_retenu_rebond_dur`, cible = l'adresse) : dédoublonnée par adresse, donc une
+ * MÊME alerte (`email_retenu_rebond_dur`, cible = UUID dérivé de l'empreinte de l'adresse, la colonne est un UUID) : dédoublonnée par adresse, donc une
  * seule alerte même pour plusieurs envois. Ne lève jamais.
  */
 import { prisma } from "@/lib/prisma";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { cibleIdAlerteDepuisTexte } from "@/server/qualiopi/alertes/cible-id";
+import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 
 export async function signalerRetenueRebondAuDepart(
   adresse: string,
@@ -17,8 +20,12 @@ export async function signalerRetenueRebondAuDepart(
   if (process.env["DATABASE_URL"]?.includes("stub.invalid") === true) return;
   try {
     const code = "email_retenu_rebond_dur";
+    const empreinte = hashEmailForLookup(adresse);
+    const cibleId = empreinte
+      ? cibleIdAlerteDepuisEmpreinte(empreinte)
+      : cibleIdAlerteDepuisTexte(adresse.trim().toLowerCase());
     const existante = await prisma.alerteSysteme.findFirst({
-      where: { code, resolue: false, cibleId: adresse },
+      where: { code, resolue: false, cibleId },
       select: { id: true },
     });
     if (existante) return;
@@ -34,7 +41,7 @@ export async function signalerRetenueRebondAuDepart(
           `lever le blocage depuis « E-mails envoyés ». Tant que rien n'est fait, cette personne ne ` +
           `recevra ni convocation, ni attestation, ni facture.`,
         cibleType: "EmailLog",
-        cibleId: adresse,
+        cibleId,
         metadata: {} as never,
       },
     });

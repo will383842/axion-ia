@@ -42,6 +42,7 @@
 import { redactEmail } from "@/lib/pii-redaction";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
+import { cibleIdAlerteDepuisTexte } from "@/server/qualiopi/alertes/cible-id";
 import type { VerdictEnvoi } from "./verdict-envoi";
 
 export {
@@ -123,7 +124,7 @@ export async function signalerRetenue(
       titre,
       message,
       cibleType: "EmailLog",
-      cibleId: ecarte ? (cibleIdAlerteDepuisAdresse(destinataire) ?? destinataire) : destinataire,
+      cibleId: cibleIdAlerteDepuisAdresse(destinataire) ?? cibleIdAlerteDepuisTexte(destinataire),
     });
   } catch (e) {
     console.error(
