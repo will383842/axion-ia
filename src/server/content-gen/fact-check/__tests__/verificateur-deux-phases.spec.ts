@@ -217,6 +217,86 @@ describe("phase A — réponse sans recherche ou tronquée", () => {
     expect((err as { coutUsd: number }).coutUsd).toBeGreaterThan(0);
   });
 
+  it("réponse coupée : plafond de sortie suffisant dès le premier appel, effort bas", async () => {
+    const appeler = vi.fn(async () => reponse(preuveJson()));
+    await constituerDossierPreuves(
+      { jobId: "j", contentType: "blog_article", sujet: "taux" },
+      deps(appeler),
+      MAINTENANT,
+    );
+    const corps = appeler.mock.calls[0]![0] as {
+      max_tokens: number;
+      output_config: { effort: string };
+    };
+    expect(corps.max_tokens).toBeGreaterThanOrEqual(8000);
+    expect(corps.max_tokens).toBeLessThanOrEqual(16_000);
+    expect(corps.output_config).toEqual({ effort: "low" });
+  });
+
+  it("réponse coupée puis complète : UNE reprise, coût des deux appels compté, deux réservations", async () => {
+    const coupee = { ...reponse("[{"), stop_reason: "max_tokens" };
+    const appeler = vi
+      .fn()
+      .mockResolvedValueOnce(coupee)
+      .mockResolvedValueOnce(reponse(preuveJson()));
+    const d = deps(appeler);
+    const dossier = await constituerDossierPreuves(
+      { jobId: "j", contentType: "blog_article", sujet: "taux" },
+      d,
+      MAINTENANT,
+    );
+    expect(appeler).toHaveBeenCalledTimes(2);
+    expect(d.reserver).toHaveBeenCalledTimes(2);
+    expect(d.solder).toHaveBeenCalledTimes(2);
+    const [premier, second] = appeler.mock.calls.map(
+      (c) => (c[0] as { max_tokens: number }).max_tokens,
+    );
+    expect(second).toBe(16_000);
+    expect(second).toBeGreaterThan(premier!);
+    const coutSolde = d.solder.mock.calls.reduce((t, c) => t + (c[1] as number), 0);
+    expect(dossier.coutUsd).toBeCloseTo(coutSolde, 10);
+    expect(dossier.coutUsd).toBeGreaterThan(0);
+    expect(dossier.preuves).toHaveLength(1);
+  });
+
+  it("deux réponses coupées : pas de troisième appel, l'erreur porte le coût des deux", async () => {
+    const appeler = vi.fn(async () => ({ ...reponse("[{"), stop_reason: "max_tokens" }));
+    const d = deps(appeler);
+    const err = await constituerDossierPreuves(
+      { jobId: "j", contentType: "blog_article", sujet: "taux" },
+      d,
+      MAINTENANT,
+    ).catch((e: unknown) => e);
+    expect(appeler).toHaveBeenCalledTimes(2);
+    expect(err).toMatchObject({ code: "reponse_invalide", detail: "max_tokens" });
+    const coutSolde = d.solder.mock.calls.reduce((t, c) => t + (c[1] as number), 0);
+    expect((err as { coutUsd: number }).coutUsd).toBeCloseTo(coutSolde, 10);
+    expect(coutSolde).toBeGreaterThan(0);
+  });
+
+  it("plafond de coût : la réservation de la reprise est refusée, le coût du 1er appel reste compté", async () => {
+    const appeler = vi.fn(async () => ({ ...reponse("[{"), stop_reason: "max_tokens" }));
+    const d = deps(appeler);
+    d.reserver
+      .mockResolvedValueOnce({
+        model: "claude-sonnet-5-5",
+        reservation: { id: "L1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
+      })
+      .mockRejectedValueOnce(new Error("plafond_jour"));
+    const err = await constituerDossierPreuves(
+      { jobId: "j", contentType: "blog_article", sujet: "taux" },
+      d,
+      MAINTENANT,
+    ).catch((e: unknown) => e);
+    expect(appeler).toHaveBeenCalledTimes(1);
+    expect(err).toMatchObject({ code: "plafond_ou_config" });
+    expect((err as { coutUsd: number }).coutUsd).toBeGreaterThan(0);
+  });
+
+  it("la réservation couvre le plafond de sortie demandé", async () => {
+    expect(fraisFixesMaxUsd(4, 0, 0, 16_000)).toBeGreaterThan(fraisFixesMaxUsd(4, 0, 0, 4000));
+  });
+
   it("usage absent : l'erreur porte la réservation maximale (on compte trop, jamais trop peu)", async () => {
     const appeler = vi.fn(async () => ({ content: [], stop_reason: "end_turn" }));
     const err = await constituerDossierPreuves(
