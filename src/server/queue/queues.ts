@@ -14,6 +14,7 @@ import {
   FUSEAU_SEO_PILOTAGE,
   PATTERN_SEO_CITABILITE,
   PATTERN_SEO_EXPLORATION,
+  PATTERN_SEO_EXPLORATION_DOSSIERS,
   PATTERN_SEO_LIENS,
   PATTERN_SEO_CONTROLE_IMAGES,
   PATTERN_SEO_MESURE_EFFETS,
@@ -1958,6 +1959,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "meta-statiques", pattern: PATTERN_SEO_META_STATIQUES, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 16 : à la fin.
       { tache: "exploration", pattern: PATTERN_SEO_EXPLORATION, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 26 : à la fin, éteinte par `EXPLORATION_DOSSIERS_ENABLED`.
+      {
+        tache: "exploration-dossiers",
+        pattern: PATTERN_SEO_EXPLORATION_DOSSIERS,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
       // Lot 15 : à la fin (un ancien worker ignore le nom). Éteinte par `SEO_SONDES_ENABLED`.
       { tache: "sondes", pattern: PATTERN_SEO_SONDES, tz: FUSEAU_SEO_PILOTAGE },
       { tache: "liens", pattern: PATTERN_SEO_LIENS, tz: FUSEAU_SEO_PILOTAGE },
