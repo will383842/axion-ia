@@ -33,3 +33,5 @@ export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
 export const PATTERN_SEO_CITABILITE = "37 11 * * 1";
 /** Méta des pages statiques (lot 23) : tous les jours, 10 h 47 à Paris, AVANT la mesure d'effets de 11 h 07 qui la lit ; jamais sur la minute 0. */
 export const PATTERN_SEO_META_STATIQUES = "47 10 * * *";
+/** Exploration maison (lot 16) : tous les jours, 07 h 37 à Paris, après les robots d'IA de 07 h 07 ; jamais sur la minute 0. */
+export const PATTERN_SEO_EXPLORATION = "37 7 * * *";
