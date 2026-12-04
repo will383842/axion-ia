@@ -78,10 +78,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ogImageWidth: 1200,
     ogImageHeight: 628,
     // V8 : l'alt recopie ce que la carte écrit (« PDF · 40 pages »).
-    ogImageAlt:
-      locale === "fr"
-        ? "Guide IA 2026 gratuit : couverture du guide PDF de 40 pages pour les dirigeants"
-        : undefined,
+    ...(locale === "fr"
+      ? {
+          ogImageAlt:
+            "Guide IA 2026 gratuit : couverture du guide PDF de 40 pages pour les dirigeants",
+        }
+      : {}),
   });
 }
 

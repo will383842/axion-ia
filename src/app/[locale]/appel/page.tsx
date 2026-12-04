@@ -149,9 +149,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       ogImageWidth: 1200,
       ogImageHeight: 628,
       // V8 : l'alt recopie ce que la carte écrit (« PARLONS DE VOTRE PROJET IA · 45 MIN · GRATUIT »).
-      ogImageAlt: isFr
-        ? "Williams Jullin, fondateur d'Axion-IA, et l'invitation : Parlons de votre projet IA, 45 minutes, gratuit"
-        : undefined,
+      ...(isFr
+        ? {
+            ogImageAlt:
+              "Williams Jullin, fondateur d'Axion-IA, et l'invitation : Parlons de votre projet IA, 45 minutes, gratuit",
+          }
+        : {}),
     })),
     title: { absolute: titleStr },
   };
