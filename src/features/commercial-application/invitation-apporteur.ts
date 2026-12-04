@@ -35,7 +35,7 @@
 // Ce module n'est PAS `"use server"` : c'est de la logique serveur appelée par
 // deux actions, pas une action exposée au navigateur.
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -286,7 +286,7 @@ export async function envoyerInvitationApporteur(input: {
     email = decryptPii(ligne.contactEmail);
     nom = decryptPii(ligne.contactName);
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "envoyerInvitationApporteur", step: "pii" } });
+    capturerException(err, { tags: { action: "envoyerInvitationApporteur", step: "pii" } });
   }
   // Une fiche effacée (art. 17) porte une adresse synthétique : lui écrire
   // ferait rebondir un message au nom d'une personne qui a demandé l'oubli.
@@ -352,7 +352,7 @@ export async function envoyerInvitationApporteur(input: {
       }
     }
   } catch (err) {
-    Sentry.captureException(err, {
+    capturerException(err, {
       tags: { action: "envoyerInvitationApporteur", step: "historique" },
     });
     return {
@@ -433,7 +433,7 @@ export async function envoyerInvitationApporteur(input: {
       "Envoi annulé : une invitation à l'échange a été envoyée depuis la console.",
     );
   } catch (err) {
-    Sentry.captureException(err, {
+    capturerException(err, {
       tags: { action: "envoyerInvitationApporteur", step: "annuler-relances" },
     });
   }
@@ -452,7 +452,7 @@ export async function envoyerInvitationApporteur(input: {
       data: { status: "processed", needsAttention: false },
     });
   } catch (err) {
-    Sentry.captureException(err, {
+    capturerException(err, {
       tags: { action: "envoyerInvitationApporteur", step: "ranger-la-fiche" },
     });
   }
@@ -485,7 +485,7 @@ async function journaliser(
       },
     });
   } catch (err) {
-    Sentry.captureException(err, {
+    capturerException(err, {
       tags: { action: "envoyerInvitationApporteur", step: "journal" },
     });
   }
@@ -508,7 +508,7 @@ export async function lireInvitationsDeLaPersonne(
     const lignes = await lignesDeLaPersonne(submissionId, ligne?.contactEmailHash ?? null);
     return await invitationsDesLignes(lignes.map((l) => l.id));
   } catch (err) {
-    Sentry.captureException(err, { tags: { lecture: "invitations-apporteur" } });
+    capturerException(err, { tags: { lecture: "invitations-apporteur" } });
     return [];
   }
 }
@@ -583,7 +583,7 @@ export async function lireSuiviInvitationListe(
         select: { submissionId: true, receivedAt: true },
       })
       .catch((err: unknown) => {
-        Sentry.captureException(err, { tags: { lecture: "reponses-entrantes-liste" } });
+        capturerException(err, { tags: { lecture: "reponses-entrantes-liste" } });
         return [] as Array<{ submissionId: string; receivedAt: Date }>;
       }),
   ]);

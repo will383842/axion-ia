@@ -1,0 +1,46 @@
+{
+  "title": "Voir où vos frais coincent, grâce à un audit IA",
+  "alt": "Infographie orange signée Axion-IA : titre, colonnes d'icônes (horloge, euro, cible, pièces) et bandeau au trophée",
+  "caption": "Un support simple pour lancer la discussion en équipe : où passe le temps, où partent les frais, et par quoi commencer.",
+  "description": "Vos frais grimpent et personne, dans l'équipe, ne sait dire d'où ça vient ? En haut de ce visuel, un grand titre en noir et orange. Dessous, chaque colonne porte une icône : une horloge, le signe euro, des barres avec une flèche montante. Suivent une cible piquée d'une flèche et une pile de pièces. Sous les colonnes, de petits encarts reprennent des icônes, dont un sac d'argent. Un bandeau final montre un trophée et une coche verte, puis la signature Axion-IA. Le visuel contient du texte et des slogans : nous n'en reprenons ni les formules ni les promesses. Prenons l'exemple d'une PME industrielle. Les achats de matière montent, des commandes sont ressaisies, du stock dort sur les étagères. Le dirigeant voit la facture, mais pas la cause. Un audit sert d'abord à y voir clair. On vient dans vos locaux et on regarde comment votre équipe travaille, tâche par tâche. Puis on classe avec vous les pistes, par priorité. L'IA vient ensuite, seulement là où elle vous sert vraiment. Rien de technique à préparer : on part de vos vrais dossiers. Pour découvrir l'audit en détail, voyez la page dédiée (/fr/audit). Pour commencer : la Journée IA (/fr/journee-ia), avec l'audit le matin et la formation des équipes l'après-midi. Parlons-en : écrivez-nous (/fr/contact).",
+  "aiSummary": "Pour comprendre où partent votre temps et vos frais, l'audit d'Axion-IA observe votre équipe au travail, puis classe les pistes par priorité. Il se prend seul ou dans la Journée IA, dans vos locaux.",
+  "metaTitle": "Voir où partent vos frais : l'audit IA pour votre PME",
+  "metaDescription": "Une horloge, une cible, un sac d'argent : ce visuel ouvre la question de vos frais. L'audit repère avec vous où ça coince, tâche par tâche. Parlons-en.",
+  "ogTitle": "Où partent vos frais ? Un audit pour y voir clair",
+  "ogDescription": "Un visuel aux icônes orange pour ouvrir la discussion. Un audit regarde votre façon de travailler et classe les pistes avec vous.",
+  "embedTitle": "Infographie Axion-IA sur l'audit IA, en colonnes d'icônes",
+  "keywordsPrimary": "audit IA PME",
+  "keywordsSecondary": [
+    "audit intelligence artificielle",
+    "frais d'entreprise",
+    "organisation du travail",
+    "Journée IA",
+    "infographie Axion-IA"
+  ],
+  "liens": ["/fr/audit", "/fr/journee-ia", "/fr/contact"],
+  "faq": [
+    {
+      "question": "À qui s'adresse l'audit IA d'Axion-IA ?",
+      "reponse": "Aux TPE et PME, partout en France, outre-mer compris. L'audit se fait dans vos locaux et part de vos vrais dossiers. Il peut se prendre seul ou dans la Journée IA."
+    },
+    {
+      "question": "Que donne l'audit concrètement ?",
+      "reponse": "Une cartographie de votre entreprise, un échange avec le dirigeant sur ses priorités, puis les pistes classées par priorité. Le rapport estime ce que chaque piste peut apporter, sans rien promettre à l'avance."
+    },
+    {
+      "question": "Faut-il préparer quelque chose ?",
+      "reponse": "Rien de technique. On commence par une journée et on s'appuie sur vos dossiers du quotidien : commandes, factures, plannings, achats."
+    },
+    {
+      "question": "Puis-je réutiliser cette image ?",
+      "reponse": "Oui, elle est sous licence CC BY 4.0. Vous pouvez la réutiliser en citant le crédit « AXION IA SAS »."
+    }
+  ],
+  "angle": {
+    "profil": "PME",
+    "situation": "des frais qui montent sans savoir où ça coince",
+    "secteur": "industrie",
+    "processus": ["pilotage-chiffres", "achats-stocks"],
+    "offre": "audit"
+  }
+}

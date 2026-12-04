@@ -176,8 +176,7 @@ export async function creerFicheDepuisRendezVous(e: {
           consentement:
             "réservation de l'échange apporteur (aucun formulaire rempli) — fiche créée automatiquement",
           saisiPar: e.manuel ? "console" : "automatique",
-          message:
-            "Échange réservé — fiche créée automatiquement à la réservation (aucun formulaire rempli).",
+          message: "Fiche créée à la réservation de l'échange",
         } as object,
       },
       select: { id: true },
@@ -196,7 +195,7 @@ export async function creerFicheDepuisRendezVous(e: {
 }
 
 /** Un champ de l'invité que l'API Calendly a CONFIRMÉ (charge brute rafraîchie), ou `null`. */
-function champConfirme(rawPayload: unknown, champ: string): string | null {
+export function champConfirme(rawPayload: unknown, champ: string): string | null {
   if (!rawPayload || typeof rawPayload !== "object" || Array.isArray(rawPayload)) return null;
   const invitee = (rawPayload as Record<string, unknown>)["invitee"];
   if (!invitee || typeof invitee !== "object" || Array.isArray(invitee)) return null;

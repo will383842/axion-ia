@@ -9,14 +9,14 @@ import { SITE_URL } from "@/lib/seo";
 
 import {
   CACHE_TAGS,
-  DEFAULT_LICENSE_URL,
   GALLERY_SEGMENT,
   LOCALE_BCP47,
   SITEMAP_CACHE_HEADER,
   SITEMAP_CHUNK_SIZE,
 } from "@/server/image-bank/constants";
-import { escapeXml } from "@/lib/xml";
-import { absoluteUrl, pageUrlFor } from "@/server/image-bank/utils/paths";
+import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
+import { pageUrlFor, versionedImageUrl } from "@/server/image-bank/utils/paths";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const LANG = "en" as const;
 const OTHER_LANG = "fr" as const;
@@ -51,17 +51,20 @@ function emptySitemapResponse(): Response {
 
 interface ImageRow {
   filePath: string;
-  geoPlacename: string | null;
-  licenseUrl: string | null;
+  fileHash: string | null;
   updatedAt: Date;
   publishedAt: Date | null;
   createdAt: Date;
+  module: string | null;
+  targetCity: string | null;
+  geoPlacename: string | null;
   translations: Array<{
     languageCode: string;
     slug: string;
     title: string;
     alt: string;
-    caption: string | null;
+    description: string | null;
+    aiSummary: string | null;
   }>;
 }
 
@@ -79,6 +82,7 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
         deletedAt: null,
         publishedAt: { not: null },
         translations: { some: { languageCode: LANG, isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
       },
       include: {
         translations: {
@@ -88,7 +92,8 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
             slug: true,
             title: true,
             alt: true,
-            caption: true,
+            description: true,
+            aiSummary: true,
           },
         },
       },
@@ -108,8 +113,10 @@ export async function GET(): Promise<Response> {
 
   const urlBlocks: string[] = [];
 
-  const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}/`;
-  const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}/`;
+  // Sans barre finale : `/en/gallery/` répond 308 vers `/en/gallery`, et un
+  // sitemap ne doit déclarer que l'URL finale (200), pas une redirection.
+  const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}`;
+  const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}`;
   urlBlocks.push(
     `  <url>
     <loc>${indexUrl}</loc>
@@ -124,9 +131,12 @@ export async function GET(): Promise<Response> {
   for (const image of rows) {
     const langTr = image.translations.find((t) => t.languageCode === LANG);
     if (!langTr) continue;
+    // S2-1 : même règle que la page `/galerie/[slug]` (noindex ⇒ hors plan du site).
+    if (!isGalleryPageIndexable(LANG, langTr, image)) continue;
 
     const pageUrl = pageUrlFor(SITE_URL, LANG, langTr.slug);
-    const imageUrl = absoluteUrl(SITE_URL, image.filePath);
+    // D3 — même URL verrouillée par l'empreinte que le DOM et le JSON-LD.
+    const imageUrl = versionedImageUrl(SITE_URL, image.filePath, image);
     const lastmod = (image.updatedAt ?? image.publishedAt ?? image.createdAt).toISOString();
 
     const hreflang: string[] = [];
@@ -142,11 +152,6 @@ export async function GET(): Promise<Response> {
       );
     }
 
-    const captionXml = escapeXml(langTr.caption ?? langTr.alt);
-    const geoXml = image.geoPlacename
-      ? `<image:geo_location>${escapeXml(image.geoPlacename)}</image:geo_location>`
-      : "";
-
     urlBlocks.push(
       `  <url>
     <loc>${pageUrl}</loc>
@@ -155,10 +160,6 @@ export async function GET(): Promise<Response> {
     <priority>0.7</priority>
     <image:image>
       <image:loc>${imageUrl}</image:loc>
-      <image:title>${escapeXml(langTr.title)}</image:title>
-      <image:caption>${captionXml}</image:caption>
-      ${geoXml}
-      <image:license>${image.licenseUrl ?? DEFAULT_LICENSE_URL}</image:license>
     </image:image>
     ${hreflang.join("\n    ")}
   </url>`,

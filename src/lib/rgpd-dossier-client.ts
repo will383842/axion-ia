@@ -39,6 +39,7 @@ import {
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { dechiffrerParole, dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { prisma } from "@/lib/prisma";
+import { lireExtraitChiffre } from "@/features/admin-emails/zoho-envoyes/extrait";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 /**
@@ -51,6 +52,46 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   readonly modele: string;
   readonly motif: string;
 }> = [
+  {
+    modele: "TeamMember",
+    motif:
+      "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
+  },
+  {
+    modele: "TeamQuestionnaireInvite",
+    motif:
+      "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
+  },
+  {
+    modele: "TeamQuestionnaireSubmission",
+    motif:
+      "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
+  },
+  {
+    modele: "ApporteurChangementIban",
+    motif:
+      "vos demandes de changement de compte bancaire déposées depuis votre espace d'apporteur : leur date, leur état et les quatre derniers caractères du compte demandé vous sont rendus sur demande écrite sous un mois (contact@axion-ia.com) ; l'IBAN d'une demande refusée ou contestée n'est pas rendu, car il peut être celui d'un tiers.",
+  },
+  {
+    modele: "ApporteurChangementIbanRib",
+    motif:
+      "le RIB joint à une demande de changement de compte : il peut porter les coordonnées d'un tiers ; sa copie vous est rendue sur demande écrite sous un mois (contact@axion-ia.com), tiers occultés.",
+  },
+  {
+    modele: "ApporteurAvenant",
+    motif:
+      "avenant au contrat proposé à l'apporteur (#2512, lot S1) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec la page d'acceptation et le bloc « Mes documents » (lots S2 et S6).",
+  },
+  {
+    modele: "ApporteurIbanHistorique",
+    motif:
+      "l'historique de vos comptes bancaires successifs : les comptes validés vous sont rendus sur demande écrite sous un mois (contact@axion-ia.com).",
+  },
+  {
+    modele: "ApporteurVirementCompte",
+    motif:
+      "le compte (empreinte et quatre derniers caractères, jamais l'IBAN) sur lequel chaque virement vous a été déclaré, par autofacture : rendu sur demande écrite sous un mois (contact@axion-ia.com).",
+  },
   {
     modele: "ConsoleCommande",
     motif:
@@ -211,10 +252,23 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   },
 ];
 
+/**
+ * Modèles du changement d'IBAN : déclarés ci-dessus pour la garde de concordance, mais NON annoncés dans la
+ * notice de l'export tant que la fonction n'est pas en service (lot 8 du chantier : durées arrêtées, allumage).
+ * Une notice ne promet pas un droit d'accès sur des données que personne ne collecte encore.
+ * Au lot 8 : vider cette liste.
+ */
+export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
+  "ApporteurChangementIban",
+  "ApporteurChangementIbanRib",
+  "ApporteurIbanHistorique",
+  "ApporteurVirementCompte",
+];
+
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
-export const NOTICE_EXCLUSIONS_DOSSIER = EXCLUSIONS_EXPORT_DOSSIER.map(
-  (e) => `dossier client — ${e.modele} (${e.motif})`,
-);
+export const NOTICE_EXCLUSIONS_DOSSIER = EXCLUSIONS_EXPORT_DOSSIER.filter(
+  (e) => !MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8.includes(e.modele),
+).map((e) => `dossier client — ${e.modele} (${e.motif})`);
 
 export interface ExportDossierClient {
   readonly personnes: ReadonlyArray<{
@@ -269,6 +323,17 @@ export interface ExportDossierClient {
   }>;
   readonly emailsSuiviPrepares: ReadonlyArray<{ readonly preparesLe: Date }>;
   /** E-mails écrits à la main à cette personne (fiche F1b) : jamais l'adresse du destinataire. */
+  /**
+   * E-mails écrits à la main dans Zoho Mail (dossier « Envoyés ») à cette personne (2026-12) :
+   * date, expéditeur d'Axion, objet, court extrait — jamais le corps, jamais l'adresse du
+   * destinataire. Une ligne effacée (art. 17) rend un objet et un extrait `null`.
+   */
+  readonly emailsZohoEcritsALaMain: ReadonlyArray<{
+    readonly envoyeLe: Date;
+    readonly expediteur: string;
+    readonly objet: string | null;
+    readonly extrait: string | null;
+  }>;
   readonly emailsEcritsALaMain: ReadonlyArray<{
     readonly creeLe: Date;
     readonly envoyeLe: Date | null;
@@ -344,6 +409,7 @@ const VIDE: ExportDossierClient = {
   questionnairesRecus: [],
   emailsSuiviPrepares: [],
   emailsEcritsALaMain: [],
+  emailsZohoEcritsALaMain: [],
   tachesVousConcernant: [],
   questionnairesPreauditEnvoyes: [],
   questionnairesPreaudit: [],
@@ -407,7 +473,9 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
               oppositionIaLe: true,
               clientId: true,
               client: { select: { raisonSociale: true } },
-              adresses: { select: { email: true, nature: true, emailHash: true } },
+              // Export d'accès : les adresses neutralisées restent LUES (la personne voit que sa ligne existe),
+              // mais elles sont rendues « adresse effacée », jamais le pseudonyme (plan 39-4).
+              adresses: { select: { email: true, nature: true, emailHash: true, effaceLe: true } },
             },
           });
     const toutesEmpreintes = [
@@ -565,6 +633,30 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
       },
       orderBy: { creeLe: "asc" },
     });
+    // E-mails écrits à la main dans Zoho (2026-12) : par l'empreinte de l'une de SES adresses.
+    // Table absente (fenêtre app/worker) : rien, jamais d'échec de l'export pour si peu.
+    let envoisZoho: Array<{
+      envoyeLe: Date;
+      expediteur: string;
+      objet: string;
+      extraitChiffre: string | null;
+      effaceLe: Date | null;
+    }> = [];
+    try {
+      envoisZoho = await prisma.emailZohoEnvoye.findMany({
+        where: { destinataireHash: { in: toutesEmpreintes } },
+        select: {
+          envoyeLe: true,
+          expediteur: true,
+          objet: true,
+          extraitChiffre: true,
+          effaceLe: true,
+        },
+        orderBy: { envoyeLe: "asc" },
+      });
+    } catch (e) {
+      if ((e as { code?: unknown } | null)?.code !== "P2021") throw e;
+    }
     const piecesManuelles =
       emailsManuels.length === 0
         ? []
@@ -643,7 +735,10 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
         statut: c.statut,
         partiLe: c.partiLe,
         oppositionTraitementIaLe: c.oppositionIaLe,
-        adresses: c.adresses.map((a) => ({ email: a.email, nature: a.nature })),
+        adresses: c.adresses.map((a) => ({
+          email: a.effaceLe ? "(adresse effacée)" : a.email,
+          nature: a.nature,
+        })),
       })),
       projets: projets.flatMap((p) => {
         const fiche = fichesProjet.find((f) => f.id === p.projetId);
@@ -703,6 +798,23 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
           })),
       })),
       emailsSuiviPrepares: emails.map((e) => ({ preparesLe: e.creeLe })),
+      emailsZohoEcritsALaMain: envoisZoho.map((e) => {
+        const lu = e.effaceLe
+          ? { extrait: null, illisible: false }
+          : lireExtraitChiffre(e.extraitChiffre);
+        if (lu.illisible) {
+          avertir(
+            "emailsZohoEcritsALaMain : un extrait n'a pas pu être déchiffré au moment de l'export.",
+          );
+        }
+        const extrait = lu.extrait;
+        return {
+          envoyeLe: e.envoyeLe,
+          expediteur: e.expediteur,
+          objet: e.effaceLe ? null : e.objet,
+          extrait,
+        };
+      }),
       emailsEcritsALaMain: emailsManuels.map((e) => {
         // Le texte écrit par le fondateur (`corpsSource`, NOT NULL) quand il n'y a pas de rendu texte ;
         // une ligne neutralisée (vide) rend `null`.

@@ -12,6 +12,7 @@ import {
 } from "@/features/apporteurs-reseau/actions-apporteurs";
 import type { Decision } from "@/features/apporteurs-reseau/verification";
 
+import { useSignalerReussite } from "./BlocDecision";
 import { ApercuEmail, MessageRetour, type EmailApercu } from "./ApercuEmail";
 
 const LIBELLE: Record<Decision, { bouton: string; envoyer: string }> = {
@@ -21,6 +22,7 @@ const LIBELLE: Record<Decision, { bouton: string; envoyer: string }> = {
 };
 
 export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
+  const onReussite = useSignalerReussite();
   const [note, setNote] = useState("");
   const [choix, setChoix] = useState<Decision | null>(null);
   const [email, setEmail] = useState<EmailApercu | null>(null);
@@ -30,6 +32,9 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
   // Contresignature (10/10) : nom absent du registre → alerte + case à cocher, jamais un blocage.
   const [alerteNom, setAlerteNom] = useState<string | null>(null);
   const [nomVerifie, setNomVerifie] = useState(false);
+  // Registre muet et Kbis conforme (lot 39) : case « vérifié sur le Kbis », jamais cochée d'avance.
+  const [kbisACocher, setKbisACocher] = useState<string | null>(null);
+  const [kbisVerifie, setKbisVerifie] = useState(false);
   const [enCours, demarrer] = useTransition();
   const fermer = () => {
     setEmail(null);
@@ -37,6 +42,8 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
     setTexte(null);
     setAlerteNom(null);
     setNomVerifie(false);
+    setKbisACocher(null);
+    setKbisVerifie(false);
   };
 
   const preparer = (d: Decision) =>
@@ -49,6 +56,8 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
         setEmail(r.email);
         setAlerteNom(r.alerteNom ?? null);
         setNomVerifie(false);
+        setKbisACocher(r.kbisACocher ?? null);
+        setKbisVerifie(false);
       } else {
         setRetour(r);
       }
@@ -62,6 +71,7 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
         setTexte(t);
         setEmail(r.email);
         setAlerteNom(r.alerteNom ?? null);
+        setKbisACocher(r.kbisACocher ?? null);
       } else {
         setRetour(r);
       }
@@ -75,8 +85,10 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
         note,
         texte,
         nomVerifie,
+        kbisVerifie,
       });
-      setRetour(r);
+      if (r.ok) onReussite(r.message);
+      else setRetour(r);
       if (r.ok) fermer();
     });
 
@@ -131,26 +143,50 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
           texte={texte}
           onActualiserTexte={actualiser}
           onAnnuler={fermer}
-          envoiBloque={choix === "contresigner" && alerteNom !== null && !nomVerifie}
+          envoiBloque={
+            choix === "contresigner" &&
+            ((alerteNom !== null && !nomVerifie) || (kbisACocher !== null && !kbisVerifie))
+          }
           avantEnvoi={
-            choix === "contresigner" && alerteNom ? (
+            choix === "contresigner" && (alerteNom || kbisACocher) ? (
               <div
                 role="alert"
                 className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
               >
-                <p className="font-semibold">⚠️ {alerteNom}</p>
-                <label className="flex items-start gap-[var(--space-admin-2)]">
-                  <input
-                    type="checkbox"
-                    checked={nomVerifie}
-                    onChange={(e) => setNomVerifie(e.target.checked)}
-                    disabled={enCours}
-                  />
-                  <span>
-                    J&apos;ai vérifié : cette personne a bien le droit d&apos;engager cette
-                    entreprise
-                  </span>
-                </label>
+                {alerteNom ? (
+                  <>
+                    <p className="font-semibold">⚠️ {alerteNom}</p>
+                    <label className="flex items-start gap-[var(--space-admin-2)]">
+                      <input
+                        type="checkbox"
+                        checked={nomVerifie}
+                        onChange={(e) => setNomVerifie(e.target.checked)}
+                        disabled={enCours}
+                      />
+                      <span>
+                        J&apos;ai vérifié : cette personne a bien le droit d&apos;engager cette
+                        entreprise
+                      </span>
+                    </label>
+                  </>
+                ) : null}
+                {kbisACocher ? (
+                  <>
+                    <p className="font-semibold">
+                      ⚠️ Le registre public ne confirme pas ce SIREN : seul le Kbis déposé, jugé
+                      conforme, permet de contresigner.
+                    </p>
+                    <label className="flex items-start gap-[var(--space-admin-2)]">
+                      <input
+                        type="checkbox"
+                        checked={kbisVerifie}
+                        onChange={(e) => setKbisVerifie(e.target.checked)}
+                        disabled={enCours}
+                      />
+                      <span>{kbisACocher}</span>
+                    </label>
+                  </>
+                ) : null}
               </div>
             ) : null
           }

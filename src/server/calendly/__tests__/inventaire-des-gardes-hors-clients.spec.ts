@@ -67,6 +67,8 @@ const BASCULES = [
 /** Les lecteurs d'`estAppelApporteur` qui SÉLECTIONNENT des apporteurs. */
 const SELECTION_APPORTEUR_PAR_NOM = [
   "src/app/[locale]/(admin)/[adminPrefix]/contacts/appels/[id]/page.tsx",
+  // Bouton « Trame d'échange » : affiché seulement pour un échange apporteur.
+  "src/components/admin/contacts/BoutonTrameEchange.tsx",
   "src/features/admin-rendezvous/issue-apporteur-envoi.ts",
   "src/features/commercial-application/archivage-auto-apporteurs.ts",
   "src/features/commercial-application/invitation-apporteur.ts",
@@ -81,9 +83,11 @@ const SELECTION_APPORTEUR_PAR_NOM = [
 const SELECTION_APPORTEUR = [
   "src/features/admin-calendly/actions.ts",
   "src/features/admin-rendezvous/issue-apporteur-actions.ts",
+  "src/features/apporteurs-reseau/rattrapage-rendez-vous.ts",
   "src/server/calendly/enrich.ts",
   "src/server/calendly/fiche-rendez-vous-apporteur.ts",
   "src/server/calendly/rattachement-apporteur.ts",
+  "src/server/calendly/rattachement-orphelins.ts",
   "src/server/calendly/type-effectif.ts",
 ].sort();
 
@@ -107,6 +111,7 @@ describe("⛔ inventaire des gardes hors clients", () => {
 
   it("SEULS_APPELS_APPORTEUR ne sert qu'aux passages apporteur des rappels", () => {
     expect(porteurs(/\bSEULS_APPELS_APPORTEUR(_PAR_NOM)?\b/)).toEqual([
+      "src/features/apporteurs-reseau/rattrapage-rendez-vous.ts",
       "src/server/calendly/rappels-appel.ts",
     ]);
   });

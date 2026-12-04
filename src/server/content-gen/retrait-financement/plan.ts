@@ -42,11 +42,18 @@ export const ACTION_RESTAURATION = "retrait-financement-2026-11-restauration";
 export const ACTION_OVERRIDE = "retrait-financement-2026-11-override";
 export const ACTION_RESTAURATION_OVERRIDE = "retrait-financement-2026-11-override-restauration";
 
-/** Offres consacrées au financement : poste qu'Axion-IA ne propose pas → archivées (arbitrage 1). */
+/**
+ * Offres retirées du catalogue → statut « archived » (les lignes et les candidatures
+ * reçues restent en base). Elles sont sautées par le semis et retirées du site.
+ */
 export const SLUGS_OFFRES_ARCHIVEES: readonly string[] = [
+  // Financement : poste qu'Axion-IA ne propose pas (arbitrage 1).
   "assistant-financements",
   "assistant-dossiers-financement-clients",
   "charge-subventions",
+  // Commercial·e terrain B2B (décision de Will, 2026-11-29) : remplacé par l'offre
+  // d'apporteur d'affaires, vers laquelle son adresse publique est redirigée.
+  "business-developer-ia",
 ];
 
 export type Table = "article_translation" | "article" | "faq" | "job_offer";

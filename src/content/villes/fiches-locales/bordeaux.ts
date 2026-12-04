@@ -1,11 +1,11 @@
-// Fiche locale Bordeaux : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18.
+// Fiche locale Bordeaux : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18 ; institutions et textes revus le 2026-12-02.
 // Aucun chiffre sans source (voir les champs url*) ; la prose ne reprend que ces champs.
 import type { FicheLocale } from "./types";
 
 export const FICHE_BORDEAUX: FicheLocale = {
   slug: "bordeaux",
   nomVille: "Bordeaux",
-  dateFiche: "2026-11-18",
+  dateFiche: "2026-12-02",
   population: {
     valeur: 267991,
     source: "INSEE, population municipale, via geo.api.gouv.fr",
@@ -110,50 +110,75 @@ export const FICHE_BORDEAUX: FicheLocale = {
       nom: "Université de Bordeaux",
       categorie: "universite",
       url: "https://www.u-bordeaux.fr/",
-      role: "université bordelaise",
-      consulteLe: "2026-11-18",
+      role: "grande université de recherche pluridisciplinaire",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aerospace Valley",
       categorie: "pole",
       url: "https://www.aerospace-valley.com/",
       role: "pôle de compétitivité de l’aéronautique, de l’espace et des drones",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Alpha-RLH",
       categorie: "pole",
       url: "https://www.alpha-rlh.com/",
       role: "pôle de compétitivité deeptech de Nouvelle-Aquitaine : photonique, matériaux, électronique",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aéroport Bordeaux-Mérignac",
       categorie: "aeroport",
       url: "https://www.bordeaux.aeroport.fr/",
       role: "aéroport de la métropole",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
   ],
   prose: {
     tissu:
-      "L’Urssaf recense 12 402 établissements employeurs privés à Bordeaux, pour 130 124 salariés (31 décembre 2025). Le premier secteur regroupe les activités scientifiques, techniques et administratives (2 940), suivi du commerce (2 205), de l’hébergement-restauration (1 626) et des autres services (1 321). 672 établissements d’information et de communication emploient 11 159 salariés.",
+      "Sur le territoire communal de Bordeaux, l’Urssaf dénombre au 31 décembre 2025 un total de 12 402 établissements employeurs privés, pour 130 124 salariés. Le podium se joue entre trois familles : les activités scientifiques, techniques et administratives, en tête avec 2 940 établissements et 23 303 salariés ; le commerce, 2 205 établissements et 16 717 salariés ; l’hébergement-restauration, dont les 1 626 établissements emploient 13 080 personnes. Les autres services comptent 1 321 établissements. À l’écart, 672 établissements d’information et de communication occupent 11 159 salariés, et 194 établissements agroalimentaires, 1 598.",
     ecosysteme:
-      "Bordeaux s’appuie sur l’Université de Bordeaux, sur Aerospace Valley (pôle de compétitivité de l’aéronautique, de l’espace et des drones) et sur Alpha-RLH, pôle deeptech de Nouvelle-Aquitaine spécialisé en photonique, matériaux et électronique. L’aéroport Bordeaux-Mérignac est la porte d’entrée aérienne. Aucun lien commercial n’existe avec ces institutions.",
-    zone: "Bordeaux Métropole compte 28 communes et 843 738 habitants. Nous venons dans vos locaux, à Bordeaux ou dans une autre commune de la métropole, sans bureau local. La politique de déplacement donne le cadre. Parmi les communes de l’intercommunalité : Ambarès-et-Lagrave, Ambès, Artigues-près-Bordeaux, Bassens, Bègles. Le matin : audit (2 à 4 h selon l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes.",
+      "L’Université de Bordeaux se présente comme une grande université de recherche pluridisciplinaire, ancrée dans ses territoires et rayonnant à l’international. Deux pôles de compétitivité s’y ajoutent : Aerospace Valley, pour l’aéronautique, l’espace et les drones, et Alpha-RLH, pôle deeptech de Nouvelle-Aquitaine qui travaille sur la photonique, les matériaux et l’électronique. L’aéroport Bordeaux-Mérignac est la porte d’entrée aérienne de la métropole. Cette palette dit la variété des spécialités locales ; elle ne dit rien d’un lien commercial, il n’en existe aucun, et aucune entreprise privée n’est citée.",
+    zone: "Bordeaux Métropole rassemble 28 communes et 843 738 habitants : Mérignac, Pessac, Talence, Bègles, Lormont, Blanquefort, Cenon, Floirac, Gradignan, Eysines et Saint-Médard-en-Jalles, entre autres. Axion-IA n’a pas de bureau bordelais ; la journée se passe dans vos locaux, à l’adresse que vous aurez indiquée lors du premier échange gratuit de 45 minutes. Matinée consacrée à l’audit (de 2 à 4 h), après-midi à la formation (4 h, 15 personnes au plus).",
   },
   faqLocale: [
     {
-      q: "Quelle est la taille du tissu économique bordelais ?",
-      a: "Selon l’Urssaf, Bordeaux compte 12 402 établissements employeurs privés au 31 décembre 2025, pour 130 124 salariés. Les activités scientifiques, techniques et administratives en regroupent 2 940, le commerce 2 205. Ces chiffres situent le territoire ; ils ne préjugent pas de votre besoin. Les chiffres viennent du jeu de données Urssaf par commune et APE, consultable en ligne par le lien de la fiche.",
+      q: "Les chiffres bordelais montrent-ils une filière dominante ?",
+      a: "Aucune. La première branche, celle des activités scientifiques, techniques et administratives, ne rassemble que 2 940 établissements sur 12 402 ; le commerce en compte 2 205, l’hébergement-restauration 1 626, les autres services 1 321. Cette variété convient à une journée construite sur vos propres documents, courriels et devis, plutôt que sur un cas d’école venu d’ailleurs ou sur le vocabulaire d’une filière précise.",
     },
     {
-      q: "La Journée IA dessert-elle les communes de Bordeaux Métropole ?",
-      a: "Oui, les 28 communes de la métropole. Nous n’avons pas de bureau à Bordeaux : l’audit et la formation ont lieu chez vous. L’adresse et la date se fixent pendant le Diagnostic IA gratuit de 45 minutes. Exemples de communes concernées : Saint-Médard-en-Jalles, Saint-Vincent-de-Paul, Talence, Villenave-d'Ornon.",
+      q: "La journée a-t-elle lieu à Mérignac, Pessac ou Talence ?",
+      a: "Oui. Les 28 communes de la métropole sont concernées, de Mérignac à Villenave-d'Ornon, en passant par Gradignan, Eysines, Le Bouscat ou Bruges. L’audit du matin et la formation de l’après-midi, limitée à 15 personnes, se déroulent chez vous. Pour fixer le jour, l’adresse et les participants, réservez le premier échange gratuit de 45 minutes ; rien n’est engagé avant.",
     },
     {
-      q: "Quels acteurs institutionnels existent autour de Bordeaux ?",
-      a: "Aerospace Valley pour l’aéronautique et l’espace, Alpha-RLH pour la photonique et les matériaux, et l’Université de Bordeaux. Ce sont des repères institutionnels : nous ne sommes ni membres ni partenaires, et nous ne citons aucune entreprise privée. Les liens vers chaque site officiel figurent en bas de page, avec la date de consultation.",
+      q: "Alpha-RLH et Aerospace Valley travaillent-ils avec vous ?",
+      a: "Non : nous n’en sommes ni membre ni partenaire. Alpha-RLH, pôle deeptech de Nouvelle-Aquitaine, et Aerospace Valley, pôle de l’aéronautique et de l’espace, figurent ici comme repères publics, au côté de l’Université de Bordeaux et de l’aéroport de Mérignac. Aucune entreprise privée n’est citée. Les adresses officielles, relues avant publication, sont en pied de page : consultez-les directement pour juger de leurs activités.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Le centre de Bordeaux, « Port de la Lune », est inscrit au patrimoine mondial de l’UNESCO depuis le 28 juin 2007, au titre des critères (ii) et (iv) ; la courbe de la Garonne qui lui donne son nom reste le fil des déambulations en ville.",
+        sources: [
+          "https://www.bordeaux.fr/bordeaux-port-de-la-lune-patrimoine-mondial-de-lunesco",
+          "https://www.culture.gouv.fr/regions/drac-nouvelle-aquitaine/patrimoines-et-architecture-a-la-drac-nouvelle-aquitaine/bordeaux-port-de-la-lune-deux-mille-ans-d-histoire-inscrits-dans-la-ville",
+        ],
+      },
+      {
+        texte:
+          "Face à la place de la Bourse, du XVIIIᵉ siècle, le Miroir d’eau, achevé en 2006 sur les quais.",
+        sources: [
+          "https://www.bordeaux-tourisme.com/sites/bordeaux_tourisme/files/parcours/pdf/2022-03/W_BDX_PLAN2022_NET%20%28003%29.pdf",
+        ],
+      },
+      {
+        texte:
+          "La Cité du Vin, quai de Bacalan, a été inaugurée le 31 mai 2016 et ouverte au public le 1ᵉʳ juin ; ce vaisseau d’architecture a donné à l’ancien quartier portuaire de Bacalan une nouvelle adresse pour recevoir ses invités.",
+        sources: ["https://www.france.fr/en/article/visit-cite-vin-bordeaux/"],
+      },
+    ],
+  },
 };

@@ -1,11 +1,11 @@
-// Fiche locale Toulouse : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18.
+// Fiche locale Toulouse : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18 ; institutions et textes revus le 2026-12-02.
 // Aucun chiffre sans source (voir les champs url*) ; la prose ne reprend que ces champs.
 import type { FicheLocale } from "./types";
 
 export const FICHE_TOULOUSE: FicheLocale = {
   slug: "toulouse",
   nomVille: "Toulouse",
-  dateFiche: "2026-11-18",
+  dateFiche: "2026-12-02",
   population: {
     valeur: 514819,
     source: "INSEE, population municipale, via geo.api.gouv.fr",
@@ -120,42 +120,74 @@ export const FICHE_TOULOUSE: FicheLocale = {
       categorie: "universite",
       url: "https://www.univ-toulouse.fr/",
       role: "communauté d’universités et d’établissements de Toulouse",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aerospace Valley",
       categorie: "pole",
       url: "https://www.aerospace-valley.com/",
       role: "pôle de compétitivité de l’aéronautique, de l’espace et des drones, en Occitanie et en Nouvelle-Aquitaine",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aéroport Toulouse-Blagnac",
       categorie: "aeroport",
       url: "https://www.toulouse.aeroport.fr/",
       role: "aéroport de la métropole",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
   ],
   prose: {
     tissu:
-      "À Toulouse, l’Urssaf recense 16 880 établissements employeurs privés et 247 636 salariés au 31 décembre 2025. Les activités scientifiques et techniques en comptent 3 913, le commerce 3 011, les autres services 1 918 et l’hébergement-restauration 1 851. Dans la fabrication de matériels de transport, 28 établissements emploient 30 964 salariés.",
+      "Toulouse pèse 16 880 établissements employeurs privés et 247 636 salariés au 31 décembre 2025 (Urssaf). Un chiffre détonne : 28 établissements de fabrication de matériels de transport rassemblent 30 964 salariés, soit peu d’établissements pour de très gros effectifs, à l’opposé du reste du tissu. Les activités scientifiques et techniques réunissent 57 104 salariés dans 3 913 établissements ; le commerce compte 3 011 établissements, l’hébergement-restauration 14 533 salariés, les autres services 12 787. L’information et la communication comptent 922 établissements et 18 944 salariés ; l’agroalimentaire, 221 établissements.",
     ecosysteme:
-      "Aerospace Valley est le pôle de compétitivité de l’aéronautique, de l’espace et des drones, actif en Occitanie et en Nouvelle-Aquitaine. L’Université de Toulouse est une communauté d’universités et d’établissements, utile pour situer l’offre de formation locale. L’aéroport Toulouse-Blagnac complète ces repères institutionnels. Nous ne nommons aucune entreprise : cela éviterait de laisser croire à des références que nous n’avons pas.",
-    zone: "Toulouse Métropole réunit 37 communes et 832 348 habitants. Nous venons dans vos locaux, à Toulouse ou dans l’une de ces communes, sans bureau sur place. L’aéroport Toulouse-Blagnac est celui de l’agglomération ; les conditions de déplacement sont détaillées dans notre politique de déplacement. Parmi les communes de l’intercommunalité : Aigrefeuille, Aucamville, Aussonne, Balma, Beaupuy. Le matin : audit (2 à 4 h selon l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes.",
+      "Aerospace Valley, dont le site met en avant les filières aéronautique, espace et drones en Occitanie et en Nouvelle-Aquitaine, est un pôle de compétitivité. L’Université de Toulouse réunit les universités et établissements de la ville, ce qui aide à situer l’offre de formation locale. Le site de l’aéroport Toulouse-Blagnac invite à découvrir les destinations, suivre les vols et réserver son parking. Aucune société privée n’est nommée ici : un nom d’entreprise placé près de notre offre ressemblerait à une référence client que nous n’avons pas.",
+    zone: "Toulouse Métropole regroupe 37 communes et 832 348 habitants, de Blagnac à Tournefeuille en passant par Colomiers, Balma, Cugnaux, Saint-Orens-de-Gameville, Quint-Fonsegrives et L'Union. Pas de bureau toulousain : la journée se tient dans vos locaux. Le Diagnostic IA offert, 45 minutes, fixe l’adresse comme la date. L’audit du matin dure de 2 à 4 h selon l’entreprise, la formation de l’après-midi 4 h, pour 15 personnes au plus.",
   },
   faqLocale: [
     {
-      q: "Pourquoi l’aéronautique compte-t-elle à Toulouse ?",
-      a: "Dans les données Urssaf de 2025, 28 établissements de fabrication de matériels de transport regroupent 30 964 salariés à Toulouse. Le pôle Aerospace Valley, actif en Occitanie, illustre cette filière. La Journée IA ne vise pas l’industrie en général : elle part de vos propres dossiers. Les chiffres viennent du jeu de données Urssaf par commune et APE, consultable en ligne par le lien de la fiche.",
+      q: "Que disent les chiffres de l’aéronautique à Toulouse ?",
+      a: "L’Urssaf recense dans la commune 28 établissements de fabrication de matériels de transport, qui emploient 30 964 salariés. L’écart entre ces deux nombres montre des sites très grands, au milieu de 16 880 établissements employeurs en tout. Le reste du tissu, fait d’établissements bien plus modestes, est celui auquel s’adresse la journée, bâtie sur vos dossiers plutôt que sur ceux de la filière aérienne.",
     },
     {
-      q: "Les autres communes de Toulouse Métropole sont-elles couvertes ?",
-      a: "Oui : Toulouse Métropole compte 37 communes, et la journée a lieu chez vous, où que vous soyez dans cette zone. Il n’y a pas de bureau à Toulouse, donc pas de lieu à rejoindre. La date et l’adresse se calent pendant le Diagnostic IA gratuit de 45 minutes. Exemples de communes concernées : Saint-Orens-de-Gameville, Seilh, Tournefeuille, Villeneuve-Tolosane.",
+      q: "Venez-vous à Colomiers, Blagnac ou Saint-Jory ?",
+      a: "Oui, dans les 37 communes de Toulouse Métropole, dont Colomiers, Blagnac, Balma, Cugnaux et Saint-Jory. Nous n’avons pas de bureau à Toulouse : audit et formation se déroulent chez vous, dans la salle que vous choisissez, quel que soit le quartier ou la zone d’activités. Le Diagnostic IA offert de 45 minutes sert à convenir de la date, de l’adresse et du nombre de participants, sans réservation préalable.",
     },
     {
-      q: "Quels secteurs de bureau sont les plus présents à Toulouse ?",
-      a: "Au 31 décembre 2025, l’Urssaf compte à Toulouse 3 913 établissements d’activités scientifiques, techniques et administratives, 3 011 commerces et 1 918 établissements d’autres services. L’information et la communication en réunissent 922. C’est là que les gains de temps de l’IA sont souvent les plus faciles à chiffrer. Les liens vers chaque site officiel figurent en bas de page, avec la date de consultation.",
+      q: "Quel poids pour le travail de bureau à Toulouse ?",
+      a: "Les activités scientifiques, techniques et administratives rassemblent 3 913 établissements et 57 104 salariés, plus que toute autre branche chiffrée, devant le commerce (3 011 établissements, 24 385 salariés). Les autres services comptent 1 918 établissements, l’hébergement-restauration 1 851. Ce sont des métiers de dossiers, de courriels et de devis, où un assistant IA a une prise concrète : rédiger, résumer, trier, comparer.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Le Capitole, bâtiment du XVIIIᵉ siècle, abrite l’hôtel de ville et le Théâtre du Capitole. La basilique Saint-Sernin, bâtie pour l’essentiel entre 1080 et 1120, est inscrite à l’UNESCO au titre des chemins de Compostelle. Le canal du Midi, inscrit lui aussi au patrimoine mondial, relie Toulouse à la Méditerranée.",
+        sources: [
+          "https://www.toulouse-tourisme.com/en/unmissables/",
+          "https://www.toulouse-tourisme.com/?p=5907",
+          "https://us.france.fr/en/occitanie-south-of-france/article/visit-toulouse-0",
+        ],
+      },
+      {
+        texte:
+          "Le marché couvert Victor Hugo, que l’office de tourisme présente comme le plus grand de la ville, réserve les produits du terroir au rez-de-chaussée et des restaurants à l’étage. Côté table, le cassoulet tient son nom de la cassole en terre cuite, et la saucisse de Toulouse en est la vedette. En février, la Fête de la violette occupe la place du Capitole, avec rempotage, expositions et marché de producteurs et d’artisans, entrée libre.",
+        sources: [
+          "https://www.toulouse-tourisme.com/commerce/marche-couvert-victor-hugo/",
+          "https://metropole.toulouse.fr/annuaire/marche-couvert-victor-hugo",
+          "https://www.toulouse-tourisme.com/manger-boire-un-verre/les-specialites-culinaires-de-toulouse/",
+          "https://www.toulouse-tourisme.com/en/agenda/fete-de-la-violette",
+        ],
+      },
+      {
+        texte:
+          "L’aéronautique et l’espace ont leur pôle : Aerospace Valley, créé en 2005, couvre l’Occitanie et la Nouvelle-Aquitaine. À Blagnac, commune voisine, le musée Aeroscopia conserve le premier prototype d’A320 et l’A380 MSN002.",
+        sources: [
+          "https://www.entreprises.gouv.fr/fr/innovation/poles-de-competitivite/aerospace-valley",
+          "https://www.aeroscopia.fr/en/infospratiques",
+        ],
+      },
+    ],
+  },
 };

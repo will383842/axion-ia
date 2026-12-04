@@ -12,7 +12,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { FinancingBadges } from "@/components/qualiopi/FinancingBadges";
 import { isQualiopiPublicDisclosureEnabled } from "@/server/qualiopi/config/flag";
-import { CLIENT_SECTORS, getClientSector } from "@/content/sectors";
+import { getClientSector } from "@/content/sectors";
 import { SERVICE_DEFS, getServiceDef } from "@/content/knowledge/services";
 import {
   getObjectionFaq,
@@ -42,14 +42,11 @@ interface Props {
   params: Promise<{ locale: string; secteur: string; activite: string }>;
 }
 
+// 2026-12-02 : ces 50 pages sont en 301 vers le pilier (next.config.ts). Plus aucune
+// pré-génération : la route reste en place pour un retour arrière (rétablir la boucle
+// secteurs × SERVICE_DEFS et retirer la règle de redirection).
 export function generateStaticParams(): Array<{ secteur: string; activite: string }> {
-  const out: Array<{ secteur: string; activite: string }> = [];
-  for (const sector of CLIENT_SECTORS) {
-    for (const svc of SERVICE_DEFS) {
-      out.push({ secteur: sector.slug, activite: svc.slug });
-    }
-  }
-  return out;
+  return [];
 }
 
 function resolve(secteur: string, activite: string) {
