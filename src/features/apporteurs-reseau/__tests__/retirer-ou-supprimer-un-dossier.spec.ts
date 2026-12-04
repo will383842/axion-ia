@@ -7,7 +7,11 @@
 //     présentation ni filleul ; les contrôles sont refaits dans la transaction ; la fiche
 //     candidat reste ; le journal garde une ligne ;
 //   · avant la migration, la table absente se lit comme « personne n'est retiré ».
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 
 const p = vi.hoisted(() => ({
   retraitFindMany: vi.fn(),
@@ -19,6 +23,13 @@ const p = vi.hoisted(() => ({
   apporteurDelete: vi.fn(),
   apporteurDeleteMany: vi.fn(),
   pieceDeleteMany: vi.fn(),
+  pieceUpdateMany: vi.fn(),
+  contenuUpdateMany: vi.fn(),
+  contenuDeleteMany: vi.fn(),
+  retraitUpdateMany: vi.fn(),
+  retraitUpsert: vi.fn(),
+  retraitUpdate: vi.fn(),
+  apporteurUpdateMany: vi.fn(),
   submissionFindFirst: vi.fn(),
   submissionEcriture: vi.fn(),
   verrou: vi.fn(),
@@ -34,6 +45,9 @@ vi.mock("@/lib/prisma", () => {
       findUnique: p.retraitFindUnique,
       create: p.retraitCreate,
       deleteMany: p.retraitDeleteMany,
+      updateMany: p.retraitUpdateMany,
+      upsert: p.retraitUpsert,
+      update: p.retraitUpdate,
     },
     apporteurReseau: {
       findUnique: (...a: unknown[]) => {
@@ -43,8 +57,10 @@ vi.mock("@/lib/prisma", () => {
       update: p.apporteurUpdate,
       delete: p.apporteurDelete,
       deleteMany: p.apporteurDeleteMany,
+      updateMany: p.apporteurUpdateMany,
     },
-    pieceApporteur: { deleteMany: p.pieceDeleteMany },
+    pieceApporteur: { deleteMany: p.pieceDeleteMany, updateMany: p.pieceUpdateMany },
+    pieceApporteurContenu: { deleteMany: p.contenuDeleteMany, updateMany: p.contenuUpdateMany },
     // 🔴 La fiche CANDIDAT ne doit JAMAIS être écrite : toute écriture lève dans ce test.
     submission: {
       findFirst: p.submissionFindFirst,
@@ -108,6 +124,9 @@ beforeEach(() => {
   p.ordre.length = 0;
   p.apporteurUpdate.mockResolvedValue({ id: ID });
   p.apporteurDeleteMany.mockResolvedValue({ count: 1 });
+  p.apporteurUpdateMany.mockResolvedValue({ count: 1 });
+  p.retraitUpdateMany.mockResolvedValue({ count: 1 });
+  p.pieceUpdateMany.mockResolvedValue({ count: 2 });
   p.submissionFindFirst.mockResolvedValue({ id: "sub-1" });
   p.submissionEcriture.mockRejectedValue(new Error("ÉCRITURE INTERDITE sur la fiche candidat"));
   p.verrou.mockResolvedValue([]);
@@ -161,40 +180,141 @@ describe("retirer du réseau", () => {
 });
 
 describe("remettre dans le réseau", () => {
-  it("retire la ligne et crée un NOUVEAU lien (versionLien + 1), sans envoi", async () => {
-    p.retraitDeleteMany.mockResolvedValue({ count: 1 });
+  it("date la remise (aucune suppression) et crée un NOUVEAU lien (versionLien + 1), sans envoi", async () => {
     const r = await remettreDansLeReseau(ID, "adm-1");
     expect(r).toMatchObject({ ok: true });
     expect(r.message).toMatch(/n'a pas été envoyé/);
+    expect(p.retraitDeleteMany).not.toHaveBeenCalled();
+    const u = p.retraitUpdateMany.mock.calls[0]![0];
+    expect(u.where).toEqual({ apporteurId: ID, remisLe: null });
+    expect(u.data).toMatchObject({ remisPar: "adm-1" });
+    expect(u.data.remisLe).toBeInstanceOf(Date);
     expect(p.apporteurUpdate.mock.calls[0]![0].data).toEqual({ versionLien: { increment: 1 } });
     expect(p.journal.mock.calls[0]![0].data.action).toBe("apporteur.remis_dans_le_reseau");
   });
 
   it("fiche non retirée : refus", async () => {
-    p.retraitDeleteMany.mockResolvedValue({ count: 0 });
+    p.retraitUpdateMany.mockResolvedValue({ count: 0 });
     expect((await remettreDansLeReseau(ID, "adm-1")).ok).toBe(false);
     expect(p.apporteurUpdate).not.toHaveBeenCalled();
   });
 });
 
-describe("supprimer définitivement", () => {
-  it("dossier vierge, nom retapé : dossier et pièces supprimés, fiche candidat INTACTE, journal", async () => {
+describe("remettre puis retirer (plan 39-2 : une seule ligne, jamais supprimée)", () => {
+  it("retirer → remettre → retirer : la ligne est mise à jour, aucune suppression, idsRetires juste à chaque étape", async () => {
+    // Une seule ligne de classement, comme la clé primaire `apporteurId`.
+    let ligne: { apporteurId: string; remisLe: Date | null } | null = null;
+    p.apporteurFindUnique.mockResolvedValue({ id: ID, statut: "dossier_en_cours", effaceLe: null });
+    p.retraitFindUnique.mockImplementation(async () => ligne);
+    p.retraitCreate.mockImplementation(async () => {
+      ligne = { apporteurId: ID, remisLe: null };
+    });
+    p.retraitUpdate.mockImplementation(async (a: { data: { remisLe?: null } }) => {
+      if (ligne && a.data.remisLe === null) ligne.remisLe = null;
+    });
+    p.retraitUpdateMany.mockImplementation(async (a: { data: { remisLe: Date } }) => {
+      if (!ligne || ligne.remisLe) return { count: 0 };
+      ligne.remisLe = a.data.remisLe;
+      return { count: 1 };
+    });
+    p.retraitFindMany.mockImplementation(async (a: { where: { remisLe: null } }) =>
+      ligne && (a.where.remisLe !== null || !ligne.remisLe) && !ligne.remisLe
+        ? [{ apporteurId: ID }]
+        : [],
+    );
+
+    expect((await idsRetires()).size).toBe(0);
+    expect((await retirerDuReseau(ID, "adm-1", "Sans suite.")).ok).toBe(true);
+    expect([...(await idsRetires())]).toEqual([ID]);
+    expect((await remettreDansLeReseau(ID, "adm-1")).ok).toBe(true);
+    expect((await idsRetires()).size).toBe(0);
+    expect((await retirerDuReseau(ID, "adm-1", "Sans suite, encore.")).ok).toBe(true);
+    expect([...(await idsRetires())]).toEqual([ID]);
+
+    expect(p.retraitDeleteMany).not.toHaveBeenCalled();
+    expect(p.apporteurDelete).not.toHaveBeenCalled();
+    expect(p.apporteurDeleteMany).not.toHaveBeenCalled();
+    expect(p.retraitUpdate.mock.calls[0]![0].data).toMatchObject({ remisLe: null, remisPar: null });
+  });
+});
+
+describe("dossier effacé (plan 39-2, §3.3 c point 4)", () => {
+  const LE = new Date("2026-12-03T10:00:00Z");
+
+  it("remettreDansLeReseau refuse un dossier effacé, avec un message clair, sans rien écrire", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ effaceLe: LE });
+    const r = await remettreDansLeReseau(ID, "adm-1");
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/effacé le .*03\/12\/2026.*ne peut pas être remis/);
+    expect(p.retraitUpdateMany).not.toHaveBeenCalled();
+    expect(p.apporteurUpdate).not.toHaveBeenCalled();
+    expect(p.journal).not.toHaveBeenCalled();
+  });
+
+  it("refusSuppression : un dossier effacé ne s'efface pas deux fois", () => {
+    expect(refusSuppression({ ...VIERGE, effaceLe: LE })).toMatch(/déjà effacé le 03\/12\/2026/);
+  });
+});
+
+describe("effacer le dossier (neutralisation, aucune suppression)", () => {
+  it("dossier vierge, nom retapé : données vidées, pièces neutralisées, classement upserté, journal", async () => {
     p.apporteurFindUnique.mockResolvedValue(dossier());
     const r = await supprimerDefinitivement(ID, "adm-1", "  claire DURAND ");
     expect(r.ok).toBe(true);
-    expect(p.pieceDeleteMany).toHaveBeenCalledWith({ where: { apporteurId: ID } });
-    // La suppression est CONDITIONNÉE à l'absence de signature.
-    expect(p.apporteurDeleteMany.mock.calls[0]![0].where).toMatchObject({
+    expect(r.message).not.toMatch(/définitiv/i);
+    expect(p.pieceDeleteMany).not.toHaveBeenCalled();
+    expect(p.apporteurDeleteMany).not.toHaveBeenCalled();
+    expect(p.retraitDeleteMany).not.toHaveBeenCalled();
+    expect(p.contenuDeleteMany).not.toHaveBeenCalled();
+    // octets vidés, pièces marquées purgées
+    const c = p.contenuUpdateMany.mock.calls[0]![0];
+    expect(c.where).toEqual({ piece: { apporteurId: ID } });
+    expect(Buffer.isBuffer(c.data.octets) && c.data.octets.length === 0).toBe(true);
+    const pi = p.pieceUpdateMany.mock.calls[0]![0];
+    expect(pi.where).toEqual({ apporteurId: ID, purgeeAt: null });
+    expect(pi.data).toMatchObject({ nomFichier: ERASED_PLACEHOLDER, libelle: null });
+    expect(pi.data.purgeeAt).toBeInstanceOf(Date);
+    // dossier neutralisé, sous les mêmes conditions que l'ancienne suppression
+    const d = p.apporteurUpdateMany.mock.calls[0]![0];
+    expect(d.where).toMatchObject({
       id: ID,
+      effaceLe: null,
       signeParApporteurAt: null,
       signeParSocieteAt: null,
     });
-    // Toute écriture sur la fiche candidat aurait levé (voir le mock) : r.ok le prouve.
+    expect(d.data).toMatchObject({
+      prenom: ERASED_PLACEHOLDER,
+      nom: ERASED_PLACEHOLDER,
+      email: ERASED_PLACEHOLDER,
+      emailHash: `erased:${ID}`,
+      submissionId: null,
+      telephone: null,
+      adresse: null,
+      iban: null,
+      siren: null,
+      parrainId: null,
+      dernierMessage: null,
+      noteInterne: null,
+      statut: "refuse",
+      versionLien: { increment: 1 },
+    });
+    expect(d.data.effaceLe).toBeInstanceOf(Date);
+    expect(d.data.refuseAt).toBeInstanceOf(Date);
+    // marque de classement : upsert, remisLe remis à nul
+    const up = p.retraitUpsert.mock.calls[0]![0];
+    expect(up.where).toEqual({ apporteurId: ID });
+    expect(up.update).toMatchObject({
+      remisLe: null,
+      remisPar: null,
+      motif: "Dossier effacé (jamais engagé)",
+    });
+    expect(up.create).toMatchObject({ apporteurId: ID, motif: "Dossier effacé (jamais engagé)" });
+    // fiche candidat intacte (toute écriture aurait levé)
     expect(p.submissionEcriture).not.toHaveBeenCalled();
     const j = p.journal.mock.calls[0]![0].data;
-    expect(j).toMatchObject({ action: "apporteur.dossier_supprime_definitivement", targetId: ID });
+    expect(j).toMatchObject({ action: "apporteur.dossier_efface", targetId: ID });
     expect(JSON.stringify(j.changes)).not.toMatch(/Claire|Durand/);
-    expect(j.changes).toMatchObject({ submissionId: "sub-1", piecesSupprimees: 2 });
+    expect(j.changes).toMatchObject({ submissionId: "sub-1", piecesNeutralisees: 2 });
   });
 
   it("🔴 la ligne est VERROUILLÉE (FOR UPDATE) AVANT d'être relue et contrôlée", async () => {
@@ -204,22 +324,22 @@ describe("supprimer définitivement", () => {
     expect(String((p.verrou.mock.calls[0]![0] as string[]).join("?"))).toMatch(/FOR UPDATE/);
   });
 
-  it("🔴 signé ENTRE le contrôle et l'effacement : la suppression conditionnée ne touche rien → refus, pas de journal", async () => {
+  it("🔴 signé ENTRE le contrôle et l'effacement : count = 0 → refus, pas de journal", async () => {
     p.apporteurFindUnique.mockResolvedValue(dossier());
-    p.apporteurDeleteMany.mockResolvedValue({ count: 0 });
+    p.apporteurUpdateMany.mockResolvedValue({ count: 0 });
     const r = await supprimerDefinitivement(ID, "adm-1", "Claire Durand");
     expect(r).toMatchObject({ ok: false });
     expect(r.message).toMatch(/vient de changer/);
     expect(p.journal).not.toHaveBeenCalled();
   });
 
-  it("🔴 SANS fiche candidat (dossier créé par « Nouvel apporteur ») : refus, rien n'est effacé", async () => {
+  it("🔴 SANS fiche candidat : refus, rien n'est écrit", async () => {
     p.apporteurFindUnique.mockResolvedValue({ ...dossier(), submissionId: null });
     const r = await supprimerDefinitivement(ID, "adm-1", "Claire Durand");
     expect(r).toMatchObject({ ok: false });
     expect(r.message).toMatch(/perdre/);
-    expect(p.pieceDeleteMany).not.toHaveBeenCalled();
-    expect(p.apporteurDeleteMany).not.toHaveBeenCalled();
+    expect(p.apporteurUpdateMany).not.toHaveBeenCalled();
+    expect(p.pieceUpdateMany).not.toHaveBeenCalled();
   });
 
   it("fiche candidat EFFACÉE (art. 17) : traitée comme absente, refus", async () => {
@@ -227,7 +347,7 @@ describe("supprimer définitivement", () => {
     p.submissionFindFirst.mockResolvedValue(null);
     expect((await supprimerDefinitivement(ID, "adm-1", "Claire Durand")).ok).toBe(false);
     expect(p.submissionFindFirst.mock.calls[0]![0].where).toEqual({ id: "sub-1", deletedAt: null });
-    expect(p.apporteurDeleteMany).not.toHaveBeenCalled();
+    expect(p.apporteurUpdateMany).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -235,18 +355,28 @@ describe("supprimer définitivement", () => {
     { presentations: 1 },
     { filleuls: 1 },
     { signeParApporteurAt: new Date() },
-  ])("%o : refusé, rien n'est supprimé", async (over) => {
+  ])("%o : refusé, rien n'est écrit", async (over) => {
     p.apporteurFindUnique.mockResolvedValue(dossier(over));
     expect((await supprimerDefinitivement(ID, "adm-1", "Claire Durand")).ok).toBe(false);
-    expect(p.apporteurDeleteMany).not.toHaveBeenCalled();
-    expect(p.pieceDeleteMany).not.toHaveBeenCalled();
+    expect(p.apporteurUpdateMany).not.toHaveBeenCalled();
+    expect(p.pieceUpdateMany).not.toHaveBeenCalled();
   });
 
-  it("nom mal retapé : rien n'est supprimé", async () => {
+  it("nom mal retapé : rien n'est écrit", async () => {
     p.apporteurFindUnique.mockResolvedValue(dossier());
     const r = await supprimerDefinitivement(ID, "adm-1", "Claire");
     expect(r).toMatchObject({ ok: false });
-    expect(p.apporteurDeleteMany).not.toHaveBeenCalled();
+    expect(p.apporteurUpdateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("garde statique", () => {
+  it("retrait.ts ne contient aucun delete / deleteMany", () => {
+    const src = readFileSync(join(__dirname, "..", "retrait.ts"), "utf8")
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("//") && !l.trim().startsWith("*"))
+      .join("\n");
+    expect(src).not.toMatch(/\.(deleteMany|delete)\(/);
   });
 });
 

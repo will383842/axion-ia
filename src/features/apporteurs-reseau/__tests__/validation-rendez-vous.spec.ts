@@ -70,8 +70,10 @@ const { bd, tx } = vi.hoisted(() => {
       },
     },
     apporteurReseauRetrait: {
-      findUnique: async ({ where }: any) =>
-        bd.retraits.find((r) => r.apporteurId === where.apporteurId) ?? null,
+      findFirst: async ({ where }: any) =>
+        bd.retraits.find(
+          (r) => r.apporteurId === where.apporteurId && (where.remisLe !== null || !r.remisLe),
+        ) ?? null,
     },
     apporteurAvenant: {
       findMany: async ({ where }: any) => bd.avenants.filter((a) => correspond(a, where)),
@@ -390,6 +392,18 @@ describe("validerParRendezVous", () => {
     }
     // L'annonce d'attribution n'est pas un e-mail « argent » : elle n'est pas tentée pour un retiré.
     expect(bd.annonces).toHaveLength(0);
+    expect(bd.presentations[0]!["statut"]).toBe("confirmee");
+  });
+
+  it("apporteur REMIS dans le réseau (remisLe daté) : pas d'avertissement « retiré », annonce envoyée", async () => {
+    entreprise("p1", A1);
+    bd.retraits.push({ apporteurId: A1, remisLe: new Date("2026-12-02") });
+    const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.avertissements.join(" ")).not.toMatch(/retiré/);
+      expect(r.message).not.toMatch(/retiré/);
+    }
     expect(bd.presentations[0]!["statut"]).toBe("confirmee");
   });
 
