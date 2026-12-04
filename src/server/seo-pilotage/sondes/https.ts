@@ -56,7 +56,11 @@ const RESSOURCE_MIXTE =
 
 export async function sondeHttps(deps: DepsHttps): Promise<SondeHttpsResultat> {
   const cert = await (deps.lireCertificat ?? lireCertificatTls)(deps.hote).catch(() => null);
-  const jours = cert ? Math.floor((cert.finLe.getTime() - (deps.maintenant ?? (() => new Date()))().getTime()) / 86_400_000) : null;
+  const jours = cert
+    ? Math.floor(
+        (cert.finLe.getTime() - (deps.maintenant ?? (() => new Date()))().getTime()) / 86_400_000,
+      )
+    : null;
   let hstsOk: boolean | null = null;
   let mixte = 0;
   let enErreur = 0;
