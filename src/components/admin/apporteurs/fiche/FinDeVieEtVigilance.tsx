@@ -7,6 +7,7 @@ import {
   enregistrerRepriseAction,
   resilierApporteurAction,
 } from "@/features/apporteurs-reseau/actions-commissions";
+import { RenvoiNotificationResiliation } from "./RenvoiNotificationResiliation";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import type { SoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
 
@@ -62,7 +63,8 @@ export function FinDeVie({
   apporteurId: string;
   signe: boolean;
   /** Résiliation déjà notifiée (dates formatées) : remplace le formulaire. */
-  resiliationNotifiee?: { notifieeLe: string; effetLe: string } | null | undefined;
+  resiliationNotifiee?:
+    { notifieeLe: string; effetLe: string; emailNotifEnvoye?: boolean } | null | undefined;
   versees: readonly CommissionVerseeFiche[];
   retour?: string | undefined;
   erreur?: string | undefined;
@@ -144,10 +146,13 @@ export function FinDeVie({
       ) : null}
 
       {signe && resiliationNotifiee ? (
-        <p id="resiliation">
+        <div id="resiliation">
           Résiliation notifiée le {resiliationNotifiee.notifieeLe}, effet le{" "}
           {resiliationNotifiee.effetLe}. Le contrat reste signé jusqu&apos;à la veille au soir.
-        </p>
+          {resiliationNotifiee.emailNotifEnvoye === false ? (
+            <RenvoiNotificationResiliation apporteurId={apporteurId} />
+          ) : null}
+        </div>
       ) : signe ? (
         <details id="resiliation">
           <summary className="cursor-pointer font-medium">Résilier le contrat</summary>

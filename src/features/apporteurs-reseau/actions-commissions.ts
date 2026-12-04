@@ -21,7 +21,12 @@ import { marquerVerse } from "./facturation";
 import { ouvrirRibAVirer } from "./rib-a-virer";
 import { leverSuspension, suspendreCommission } from "./litige";
 import { annulerRealisation, marquerPrestationRealisee } from "./realisation";
-import { enregistrerReprise, montantEnCentimes, notifierResiliation } from "./resiliation";
+import {
+  enregistrerReprise,
+  montantEnCentimes,
+  notifierResiliation,
+  renvoyerEmailNotification,
+} from "./resiliation";
 import { euros } from "./regles";
 import { erreurNeutre } from "./nom-erreur-neutre";
 
@@ -173,6 +178,25 @@ export async function resilierApporteurAction(fd: FormData): Promise<void> {
     return versFiche(apporteurId, "erreur", "Résiliation impossible. Réessayez.");
   }
   revalidatePath(adminPath("fr", "apporteurs"));
+  versFiche(apporteurId, r.ok ? "retour" : "erreur", r.message);
+}
+
+/** Bouton « Renvoyer l'e-mail de notification » : même clé de journal que l'envoi d'origine, jamais de doublon. */
+export async function renvoyerNotificationResiliationAction(fd: FormData): Promise<void> {
+  const apporteurId = texte(fd, "apporteurId");
+  if (!UUID.test(apporteurId)) redirect(adminPath("fr", "apporteurs"));
+  const refus = await sessionArgent();
+  if (refus) versFiche(apporteurId, "erreur", refus);
+  let r: Awaited<ReturnType<typeof renvoyerEmailNotification>>;
+  try {
+    r = await renvoyerEmailNotification(apporteurId);
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-resiliation-renvoi" },
+    });
+    return versFiche(apporteurId, "erreur", "Renvoi impossible. Réessayez.");
+  }
+  revalidatePath(adminPath("fr", `apporteurs/${apporteurId}`));
   versFiche(apporteurId, r.ok ? "retour" : "erreur", r.message);
 }
 

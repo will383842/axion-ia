@@ -114,7 +114,11 @@ import { idsPriseDeContactRebondie } from "./rebonds";
 import { verifierIntegriteContrats } from "./passage-integrite-contrats";
 import { urlDossier } from "./jeton";
 import { rattraperPagesEquipeApporteurs } from "./page-equipe-retrait";
-import { executerResiliationsEchues, renvoyerEmailsEffetManques } from "./resiliation";
+import {
+  executerResiliationsEchues,
+  renvoyerEmailsEffetManques,
+  renvoyerEmailsNotificationManques,
+} from "./resiliation";
 import { alerteSurveillance } from "./surveillance-passages";
 import { signalerErreurReseau } from "./signaler";
 import {
@@ -372,6 +376,7 @@ type NomEtape =
   | "controle-registre"
   | "registre-presentations"
   | "emails-effet-resiliation"
+  | "emails-notification-resiliation"
   | "pages-equipe-fin-contrat"
   | "a-verifier-en-retard";
 
@@ -425,6 +430,11 @@ async function passer(
     ["resiliations-echues", async () => void (await executerResiliationsEchues(maintenant))],
     // pt 9 : l'e-mail de prise d'effet qui n'est pas parti est renvoyé (idempotent, clé de journal).
     ["emails-effet-resiliation", async () => void (await renvoyerEmailsEffetManques(maintenant))],
+    // L'e-mail de NOTIFICATION d'une résiliation qui n'est pas parti est renvoyé (même clé de journal : aucun doublon).
+    [
+      "emails-notification-resiliation",
+      async () => void (await renvoyerEmailsNotificationManques(maintenant)),
+    ],
     // Lot 39, PR 5 : rattrapage idempotent des pages « Équipe » (apporteur résilié ou retiré du réseau, laissée par un
     // ancien worker) + alerte à Will (rien n'est supprimé) quand l'échéance de 30 jours est passée.
     [
