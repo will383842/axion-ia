@@ -52,8 +52,7 @@ export const dynamicParams = true;
 // Libellés FR propres pour le type d'entrée KB (au lieu du slug brut
 // "industry_use_case" → "industry use case"). Défaut sobre « Ressource ».
 const TYPE_LABEL: Readonly<Record<string, string>> = {
-  fact: "Donnée clé",
-  industry_use_case: "Cas d'usage",
+  industry_use_case: "Exemple concret",
   case_study: "Cas concret",
   guide: "Guide",
   comparison: "Comparatif",
@@ -82,7 +81,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/connaissances/${slug}`,
-    title: entry.metaTitle ?? `${entry.title} · Axion-IA`,
+    title: entry.metaTitle ?? entry.title,
     description:
       entry.metaDescription ??
       entry.excerpt ??
@@ -328,7 +327,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
         eyebrow="Un sujet IA à creuser ?"
         title="Parlons de votre projet IA,"
         titleEm="concrètement"
-        description="Un échange pour comprendre votre besoin et vous dire ce qui est réalisable — du quick-win à l'agent connecté à vos outils. Sans engagement."
+        description="Un échange pour comprendre votre besoin et vous dire ce qui est réalisable, des gains rapides aux tâches qui se font seules, reliées à vos logiciels. Sans engagement."
         track="-connaissances"
       />
 

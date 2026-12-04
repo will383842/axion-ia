@@ -330,3 +330,54 @@ describe("S2-4 · la page et le plan du site appellent le même prédicat d'inde
     expect(brut("src/app/[locale]/presse/[slug]/page.tsx")).not.toContain("body < 250 mots");
   });
 });
+
+describe("S2-4 — noindex ⇒ hors plan du site : même prédicat que la page", () => {
+  const FAMILLES: ReadonlyArray<{
+    nom: string;
+    plan: string;
+    page: string;
+    predicat: string;
+  }> = [
+    {
+      nom: "galerie (FR)",
+      plan: "src/app/sitemaps/images-fr.xml/route.ts",
+      page: "src/app/[locale]/galerie/[slug]/page.tsx",
+      predicat: "isGalleryPageIndexable",
+    },
+    {
+      nom: "galerie (EN)",
+      plan: "src/app/sitemaps/images-en.xml/route.ts",
+      page: "src/app/[locale]/galerie/[slug]/page.tsx",
+      predicat: "isGalleryPageIndexable",
+    },
+    {
+      nom: "presse",
+      plan: "src/app/sitemap.ts",
+      page: "src/app/[locale]/presse/[slug]/page.tsx",
+      predicat: "communiqueIndexable",
+    },
+    {
+      nom: "glossaire",
+      plan: "src/app/sitemap.ts",
+      page: "src/app/[locale]/glossaire/[slug]/page.tsx",
+      predicat: "isGlossaryTermIndexable",
+    },
+    {
+      nom: "FAQ",
+      plan: "src/app/sitemap.ts",
+      page: "src/app/[locale]/faq/[slug]/page.tsx",
+      predicat: "isFaqItemIndexable",
+    },
+  ];
+
+  it.each(FAMILLES)("$nom : le plan du site et la page utilisent $predicat", (f) => {
+    expect(sansCommentaires(source(f.plan)), f.plan).toContain(f.predicat);
+    expect(sansCommentaires(source(f.page)), f.page).toContain(f.predicat);
+  });
+
+  it("sitemap-knowledge n'émet aucun type dont la page peut être noindex", () => {
+    const src = sansCommentaires(source("src/server/exporters/knowledge-sitemap.ts"));
+    for (const t of ["article", "faq", "glossary_term"]) expect(src).toContain(`"${t}"`);
+    expect(src).toContain("notIn");
+  });
+});

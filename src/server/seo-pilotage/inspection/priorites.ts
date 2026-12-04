@@ -3,7 +3,7 @@
  *
  *  1. pages publiées ou modifiées depuis moins de 48 h (et pas revues depuis la modification) ;
  *  2. impressions qui chutent, ou nulles depuis 14 jours (repassage au plus une fois par semaine) ;
- *  3. les 15 pages stratégiques (budget Web Vitals), chaque semaine ;
+ *  3. les pages stratégiques réelles (budget Web Vitals), chaque semaine ;
  *  4. jamais inspectées, puis les plus anciennes ;
  *  5. pages en noindex, une fois par mois.
  *
@@ -21,20 +21,23 @@ export interface CandidatInspection {
   readonly noindex: boolean;
 }
 
-/** Les 15 pages stratégiques du budget Web Vitals (AGENTS.md), chemins FR normalisés. */
+/**
+ * Pages stratégiques : celles du budget Web Vitals (`_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`,
+ * `lighthouserc.json`) qui existent réellement comme `page.tsx`. Chemins FR normalisés.
+ * Écartés : `/fr/reserver` (tunnel retiré), `/fr/interventions` (redirigé vers `/fr/formations`),
+ * `/fr/interventions/essentielle` et `/fr/audit/flash` (aucune route). `/fr/blog` (lighthouserc) les remplace en partie.
+ * Verrouillé par `__tests__/pages-strategiques-reelles.spec.ts`.
+ */
 export const PAGES_STRATEGIQUES: ReadonlyArray<string> = [
   "/fr",
-  "/fr/interventions",
-  "/fr/interventions/essentielle",
   "/fr/audit",
-  "/fr/audit/flash",
   "/fr/implementation",
   "/fr/cas-concrets",
   "/fr/methodologie",
   "/fr/comparaisons",
   "/fr/stack-ia",
   "/fr/implantations",
-  "/fr/reserver",
+  "/fr/blog",
   "/fr/contact",
   "/fr/appel",
   "/fr/galerie",
