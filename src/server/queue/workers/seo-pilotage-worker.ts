@@ -20,6 +20,8 @@
  * `seo_opportunites`), `propositions` et `mesure-effets` (noms posés au lot 1, sautent « non branché »
  * tant qu'un lot suivant n'injecte pas son module), `citabilite` (lot 9, lundi 11 h 37 : note P12 par page, éteinte par `CITABILITE_ENABLED`), `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
  * saute avec « clé Bing absente du worker » si `BING_WMT_API_KEY` n'est pas transmise au worker).
+ * `exploration` (lot 16, 07 h 37 : agrégats Cloudflare par robot et code HTTP, Caddy + DNS inverse en complément ;
+ * éteinte par `EXPLORATION_MAISON_ENABLED`, « indisponible » sans jeton Cloudflare).
  * Des NOMBRES seulement dans les journaux : jamais une requête de recherche,
  * jamais un nom.
  *
@@ -57,6 +59,8 @@ export const TACHES_SEO_PILOTAGE = [
   "mesure-effets",
   // Lot 9 : score de citabilité hebdomadaire, À LA FIN (un ancien worker l'ignore).
   "citabilite",
+  // Lot 16 : statistiques d'exploration maison (un ancien worker l'ignore : tâche inconnue).
+  "exploration",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -236,6 +240,21 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais un chemin ni une URL.
       console.log(
         `[seo-pilotage-worker] citabilite (${mode}) : ${b.pages} page(s), ${b.notees} notée(s), ${b.echecs} illisible(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "exploration") {
+      const { tacheExploration } = await import("@/server/seo-pilotage/exploration");
+      const b = await tacheExploration({ prisma });
+      if (b.issue === "saute") {
+        (b.anormal ? console.warn : console.log)(
+          `[seo-pilotage-worker] exploration sautée : ${b.motif}`,
+        );
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse, une URL ni un chemin.
+      console.log(
+        `[seo-pilotage-worker] exploration (${mode}) : ${b.lignes} ligne(s) d'agrégat, ${b.ecartes} imitateur(s) écarté(s)`,
       );
       return { issue: "fait", tache };
     }

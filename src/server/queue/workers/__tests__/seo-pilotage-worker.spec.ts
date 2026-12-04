@@ -257,6 +257,15 @@ describe("worker seo-pilotage", () => {
     }
   });
 
+  it("exploration : éteinte par défaut (même allumé le pilotage), saute sans appel réseau", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    delete process.env.EXPLORATION_MAISON_ENABLED;
+    expect(await runSeoPilotageJob(job("exploration"))).toEqual({
+      issue: "saute",
+      motif: "exploration_eteinte",
+    });
+  });
+
   it("bing-releve : allumé sans réglage Bing ni clé, saute sans appel ni écriture", async () => {
     process.env.CONTENT_PILOTAGE_SEO = "true";
     delete process.env.BING_RELEVE_ENABLED;
