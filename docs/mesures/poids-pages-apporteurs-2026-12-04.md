@@ -4,7 +4,7 @@ Date : 2026-12-04 · prod mesurée : https://axion-ia.com (commit servi à l'heu
 
 ## Méthode
 
-Script : `docs/mesures/mesure-first-load-par-route.mjs`, mode `--html` : on récupère le HTML, on relève chaque `<script src=".../_next/static/chunks/...">`, on télécharge le fichier et on additionne la taille gzip (niveau 9, recompressée localement, donc proche mais pas identique à Brotli/gzip du serveur). Cela mesure le JS réellement référencé par la page, sans exécuter le navigateur : il peut inclure des scripts `async` non bloquants ou des polyfills `nomodule`, d'où un léger surcomptage possible.
+Script : `docs/mesures/mesure-first-load-par-route.mjs`, mode `--html` : on récupère le HTML, on relève chaque `<script src=".../_next/static/chunks/...">`, on télécharge le fichier et on additionne la taille gzip (niveau 9, recompressée localement, donc proche mais pas identique à Brotli/gzip du serveur). Cela mesure le JS référencé par la page, sans exécuter le navigateur. Les `<script nomodule>` sont exclus du total ; les scripts `async`/`defer` restent comptés mais sont affichés à part (ils ne bloquent pas le rendu). Toute réponse HTTP non 2xx (page ou chunk) interrompt la mesure avec une erreur explicite, et le statut HTTP de la page est affiché.
 
 Correction du mode manifeste (`propres()`) : pour les dossiers parents, seuls `layout|template|error|loading` sont comptés ; `page` seulement au dernier niveau (avant : le `page-*` de chaque niveau était compté).
 
@@ -21,7 +21,7 @@ Commande : `node docs/mesures/mesure-first-load-par-route.mjs --html <url>...`
 | /fr                                                        | 284.5         | 25      | 200  |
 | /fr/contact                                                | 323.9         | 30      | 200  |
 
-Budget de référence : 75 Ko gz First Load par route (AGENTS.md). Toutes ces pages le dépassent largement avec cette définition (tous scripts référencés) ; la colonne « après » sera ajoutée une fois les changements en ligne.
+Budget de référence : 75 Ko gz First Load par route (AGENTS.md). Toutes ces pages le dépassent nettement avec cette définition (tous scripts référencés). Attention : la mesure HTML n'est pas strictement équivalente au First Load JS du manifeste (recompression locale gzip niveau 9, scripts async/defer inclus, chunks hors manifeste éventuels) : le dépassement est indicatif, pas une valeur directement comparable au budget de 75 Ko ; la colonne « après » sera ajoutée une fois les changements en ligne.
 
 ## Mode manifeste, avant/après (build local)
 
