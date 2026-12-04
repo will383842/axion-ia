@@ -25,11 +25,8 @@
  *    une bannière sur les pages qui n'en ont pas.
  */
 
-import {
-  FUNNEL_EVENT_NAMES,
-  type FunnelEventInput,
-  type FunnelKey,
-} from "@/lib/schemas/funnel-event-schema";
+import { FUNNEL_EVENT_NAMES, type FunnelKey } from "@/lib/schemas/funnel-event-noms";
+import type { FunnelEventInput } from "@/lib/schemas/funnel-event-schema";
 import type { FunnelEvent, FunnelProps } from "@/lib/tracking";
 
 const STORAGE_KEY = "axion-funnel-session";

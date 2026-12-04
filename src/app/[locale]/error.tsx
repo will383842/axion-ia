@@ -4,10 +4,6 @@
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, RefreshCcw } from "lucide-react";
-import { Section } from "@/components/layout/Section";
-import { Cta } from "@/components/marketing/Cta";
-import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { capturerErreurDeFrontiere } from "@/lib/observability/sentry-client-lazy";
 
@@ -16,7 +12,10 @@ interface ErrorProps {
   reset: () => void;
 }
 
-// 500 locale-scoped — doctrine v3 (halo-warm + eyebrow dot + titleEm italique).
+// 500 locale-scoped — doctrine v3 (eyebrow + titleEm italique).
+// ALLÉGÉ (perf) : cette frontière est dans le First Load JS de TOUTES les routes
+// localisées. Ni `Section` (anneaux + HeroBadge), ni `Button`/`Cta` (Radix Slot + cva),
+// ni lucide : balisage et classes en dur, flèches en texte.
 export default function LocaleError({ error, reset }: ErrorProps) {
   const t = useTranslations("errors");
 
@@ -27,23 +26,37 @@ export default function LocaleError({ error, reset }: ErrorProps) {
     void capturerErreurDeFrontiere(error, "locale-error");
   }, [error]);
 
+  const lienBase =
+    "inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
   return (
-    <Section
-      titleAs="h1"
-      eyebrow={t("internalEyebrow")}
-      title={t("internalTitle")}
-      titleEm={t("internalTitleEm")}
-      description={t("internalBody")}
-    >
-      <div className="flex flex-wrap items-center gap-4">
-        <Button onClick={reset} type="button" size="lg" shape="pill">
-          <RefreshCcw aria-hidden="true" className="h-4 w-4" />
+    <section className="mx-auto w-full max-w-[1366px] px-4 py-16 sm:px-6 sm:py-24 lg:px-10 xl:px-16">
+      <p className="text-terracotta-deep mb-4 text-[12px] font-semibold tracking-[0.16em] uppercase">
+        {t("internalEyebrow")}
+      </p>
+      <h1
+        className="text-fg max-w-3xl text-4xl leading-tight font-medium tracking-tight sm:text-5xl"
+        style={{ fontFamily: "var(--font-serif)" }}
+      >
+        {t("internalTitle")} <em className="text-terracotta italic">{t("internalTitleEm")}</em>
+      </h1>
+      <p className="text-fg-muted mt-6 max-w-2xl text-lg">{t("internalBody")}</p>
+
+      <div className="mt-8 flex flex-wrap items-center gap-4">
+        <button
+          onClick={reset}
+          type="button"
+          className={`${lienBase} bg-terracotta-deep text-mocha-fg hover:bg-terracotta focus-visible:ring-terracotta-deep`}
+        >
+          <span aria-hidden="true">↻</span>
           {t("retry")}
-        </Button>
-        <Cta href="/" variant="outline" size="lg">
+        </button>
+        <Link
+          href="/"
+          className={`${lienBase} border-fg text-fg hover:bg-fg/5 focus-visible:ring-fg border`}
+        >
           {t("backHome")}
-          <ArrowRight aria-hidden="true" className="h-4 w-4" />
-        </Cta>
+          <span aria-hidden="true">→</span>
+        </Link>
       </div>
 
       {error.digest ? (
@@ -69,15 +82,17 @@ export default function LocaleError({ error, reset }: ErrorProps) {
                 className="bg-paper border-border hover:border-terracotta hover:shadow-card group flex items-center justify-between rounded-xl border px-5 py-4 text-sm font-semibold transition-all"
               >
                 <span className="text-fg">{s.label}</span>
-                <ArrowRight
+                <span
                   aria-hidden="true"
-                  className="text-terracotta-deep h-4 w-4 transition-transform group-hover:translate-x-1"
-                />
+                  className="text-terracotta-deep transition-transform group-hover:translate-x-1"
+                >
+                  →
+                </span>
               </Link>
             </li>
           ))}
         </ul>
       </div>
-    </Section>
+    </section>
   );
 }
