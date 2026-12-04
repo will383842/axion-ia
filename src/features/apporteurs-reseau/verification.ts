@@ -877,7 +877,10 @@ export async function envoyerDemandePieces(
     await marquerKbisDemande(apporteurId);
   if (r === "envoye") return { ok: true, message: "Demande de pièces envoyée." };
   if (r === "en-validation" || r === "retenu")
-    return { ok: true, message: `Demande préparée (e-mail : ${r}).` };
+    return {
+      ok: true,
+      message: "Demande enregistrée : en attente de validation dans la file des e-mails.",
+    };
   return {
     ok: false,
     message: "L'e-mail n'a pas pu être mis en file : rien n'est parti, réessayez.",

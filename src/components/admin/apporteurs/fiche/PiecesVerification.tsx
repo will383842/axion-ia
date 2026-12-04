@@ -207,7 +207,11 @@ export interface DemandePiecesAffichee {
   /** Lignes de l'e-mail unique (pièces à retransmettre + Kbis si le registre est muet). */
   lignes: string[];
   /** Dernier envoi lu au journal des e-mails : « Demande envoyée le … » ou « Échec ». */
-  suivi: { etat: "envoyee" | "echec"; le: string } | null;
+  suivi: {
+    etat: "envoyee" | "echec" | "rejetee" | "annulee" | "en_attente";
+    le: string;
+    emailLogId?: string | null;
+  } | null;
   /** La MÊME liste est déjà partie : un nouvel envoi demande confirmation. */
   dejaEnvoyee: boolean;
 }
@@ -215,9 +219,11 @@ export interface DemandePiecesAffichee {
 function DemandePieces({
   apporteurId,
   demande,
+  baseEmailsEnvoyes = null,
 }: {
   apporteurId: string;
   demande: DemandePiecesAffichee;
+  baseEmailsEnvoyes?: string | null;
 }) {
   const onReussite = useSignalerReussite();
   const [email, setEmail] = useState<EmailApercu | null>(null);
@@ -283,14 +289,31 @@ function DemandePieces({
           {demande.suivi ? (
             <p
               className={
-                demande.suivi.etat === "echec"
+                demande.suivi.etat === "echec" || demande.suivi.etat === "rejetee"
                   ? "font-semibold text-[color:var(--color-admin-destructive-fg)]"
                   : "text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]"
               }
             >
               {demande.suivi.etat === "echec"
                 ? "Échec : réessayer."
-                : `Demande envoyée le ${demande.suivi.le}.`}
+                : demande.suivi.etat === "rejetee"
+                  ? "Demande rejetée par la messagerie du destinataire : réessayer."
+                  : demande.suivi.etat === "annulee"
+                    ? `Envoi annulé (enregistré le ${demande.suivi.le}).`
+                    : demande.suivi.etat === "en_attente"
+                      ? `Demande en attente d'envoi (enregistrée le ${demande.suivi.le}).`
+                      : `Demande envoyée le ${demande.suivi.le}.`}
+              {demande.suivi.emailLogId && baseEmailsEnvoyes ? (
+                <>
+                  {" "}
+                  <a
+                    className="underline"
+                    href={`${baseEmailsEnvoyes}/${demande.suivi.emailLogId}`}
+                  >
+                    {demande.suivi.etat === "envoyee" ? "Voir l'e-mail envoyé" : "Voir l'e-mail"}
+                  </a>
+                </>
+              ) : null}
             </p>
           ) : null}
           {!email ? (
@@ -341,12 +364,15 @@ export function PiecesVerification({
   pieces,
   modifiable,
   demande,
+  baseEmailsEnvoyes = null,
 }: {
   apporteurId: string;
   pieces: PieceAffichee[];
   modifiable: boolean;
   /** Dossier « à vérifier » seulement : bloc « Demander les pièces à l'apporteur ». */
   demande?: DemandePiecesAffichee | undefined;
+  /** Base du journal des e-mails envoyés (rôles autorisés) : lien « Voir l'e-mail envoyé ». */
+  baseEmailsEnvoyes?: string | null;
 }) {
   const [cible, setCible] = useState<CibleDepot | null>(null);
   return (
@@ -373,7 +399,13 @@ export function PiecesVerification({
         apporteurId={apporteurId}
         cible={cible}
       />
-      {demande ? <DemandePieces apporteurId={apporteurId} demande={demande} /> : null}
+      {demande ? (
+        <DemandePieces
+          apporteurId={apporteurId}
+          demande={demande}
+          baseEmailsEnvoyes={baseEmailsEnvoyes}
+        />
+      ) : null}
     </div>
   );
 }
