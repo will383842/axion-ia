@@ -48,7 +48,8 @@ test("L5.2 le bloc de fin de contrat est une zone sensible, champs en classes ad
 });
 
 test("L5.3 « Effacer le dossier » est un bouton danger, replié par défaut", async ({ page }) => {
-  const a = semer("lot5-retrait");
+  // Un dossier signé ne s'efface pas (« Effacement impossible ») : on sème un dossier en cours.
+  const a = semer("lot5-retrait", "dossier_en_cours");
   await loginAsAdmin(page);
   await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${a.id}?onglet=fin`, {
     waitUntil: "domcontentloaded",
