@@ -109,8 +109,13 @@ interface LigneJournal {
   readonly decidePar: string | null;
   readonly appliqueeLe: Date | null;
   readonly annuleeLe: Date | null;
-  /** Relevé de P15 (`mesure_apres`) : jour du relevé et verdict. */
-  readonly mesure?: { readonly releve: number; readonly verdict: string } | null;
+  /** `mesure_apres` tel que l'écrit le lot 4 (forme réelle : relevés, verdict, final). */
+  readonly mesure?: {
+    readonly releves: ReadonlyArray<{ readonly jour: number }>;
+    readonly verdict: string;
+    readonly final: boolean;
+    readonly retour?: string;
+  } | null;
 }
 
 const ligne = (over: Partial<LigneJournal> = {}): LigneJournal => ({
@@ -123,12 +128,18 @@ const ligne = (over: Partial<LigneJournal> = {}): LigneJournal => ({
   ...over,
 });
 
+const mesureFinale = (verdict: string, final = true): NonNullable<LigneJournal["mesure"]> => ({
+  releves: [{ jour: 21 }, { jour: JOUR_RELEVE_PREUVE }],
+  verdict,
+  final,
+});
+
 /** Une proposition appliquée il y a plus de 28 jours et mesurée à J+28 sans baisse de clics. */
 const preuve = (i: number, over: Partial<LigneJournal> = {}): LigneJournal =>
   ligne({
     etat: "mesuree",
     decidePar: i % 2 === 0 ? DECIDE_PAR_AUTO : `admin-${i}`,
-    mesure: { releve: JOUR_RELEVE_PREUVE, verdict: i % 3 === 0 ? "amelioration" : "neutre" },
+    mesure: mesureFinale(i % 3 === 0 ? "amelioration" : "neutre"),
     ...over,
   });
 const preuves = (n: number): LigneJournal[] => Array.from({ length: n }, (_, i) => preuve(i));
@@ -270,7 +281,7 @@ describe("clauses des compteurs du journal", () => {
       etat: { in: ["appliquee", "mesuree"] },
       appliqueeLe: { lte: new Date(NOW.getTime() - JOUR_RELEVE_PREUVE * MS_JOUR) },
       AND: [
-        { mesureApres: { path: ["releve"], equals: JOUR_RELEVE_PREUVE } },
+        { mesureApres: { path: ["final"], equals: true } },
         {
           OR: [
             { mesureApres: { path: ["verdict"], equals: "neutre" } },
@@ -288,9 +299,9 @@ describe("clauses des compteurs du journal", () => {
   it("un verdict de baisse, un relevé J+21 ou une application récente ne comptent pas", async () => {
     const { prisma } = fauxJournal([
       ...preuves(9),
-      preuve(11, { mesure: { releve: 28, verdict: "degradation_unique" } }),
-      preuve(13, { mesure: { releve: 28, verdict: "non_concluant" } }),
-      preuve(15, { mesure: { releve: 21, verdict: "neutre" } }),
+      preuve(11, { mesure: mesureFinale("degradation_unique") }),
+      preuve(13, { mesure: mesureFinale("non_concluant") }),
+      preuve(15, { mesure: mesureFinale("neutre", false) }),
       preuve(17, { appliqueeLe: new Date(NOW.getTime() - 5 * MS_JOUR) }),
       preuve(19, { mesure: null }),
     ]);

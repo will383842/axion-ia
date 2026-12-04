@@ -7,8 +7,9 @@
  * - mode `proposition` : lit les opportunités ouvertes `titre_meta` des articles du blog, appelle
  *   `proposerModifications` (plafond 10 ouvertes, chiffre inventé refusé, verrou 28 jours) avec le
  *   générateur réel ; le coût est réservé avant chaque appel (porte P0) ; panne : aucune écriture ;
- * - mode `auto_borne` : ne propose plus (le mode `proposition` est exigé), fait expirer les
- *   anciennes, puis traite la file par `tacheAutoBornee`.
+ * - mode `auto_borne` : propose aussi (metaDescription seulement, même chemin et même porte de
+ *   coût), fait expirer les anciennes, puis traite la file par `tacheAutoBornee` ; si la production
+ *   saute (Claude éteint, porte de coût), la file déjà ouverte est traitée quand même.
  *
  * Champ proposé : `metaDescription` seulement (le seul que P16 sait écrire seul). Une proposition
  * de titre reste une décision du dirigeant (hors de ce lot).
@@ -129,23 +130,29 @@ export async function tachePropositions(d: DepsTachePropositions): Promise<Issue
   const mode = modeDepuisValeur(config);
   if (mode === "observation") return { issue: "saute", motif: "mode_observation" };
 
-  if (mode === "auto_borne") {
-    // Les propositions nouvelles exigent le mode `proposition` ; la file ouverte, elle, expire et se traite.
-    const expirees = await expirerPropositions(prisma as never, maintenant);
-    const b = await (
-      d.traiterAuto ??
-      ((x) =>
-        tacheAutoBornee({ prisma, maintenant: x.maintenant, ...(d.env ? { env: d.env } : {}) }))
-    )({
-      maintenant,
-    });
-    console.warn(
-      `[seo-pilotage-worker] auto-borne : ${b.appliquees} appliquée(s), ${b.restees.length} laissée(s) en file, ${expirees} expirée(s)`,
-    );
-    return { issue: "fait" };
-  }
+  // Modes `proposition` et `auto_borne` : on propose (metaDescription seulement en `auto_borne`).
+  const issue = await proposer(d, config, maintenant);
+  if (mode !== "auto_borne") return issue;
 
-  // Mode `proposition`.
+  // Mode `auto_borne` : la file ouverte expire et se traite, même si la production a sauté.
+  const expirees = await expirerPropositions(prisma as never, maintenant);
+  const b = await (
+    d.traiterAuto ??
+    ((x) => tacheAutoBornee({ prisma, maintenant: x.maintenant, ...(d.env ? { env: d.env } : {}) }))
+  )({ maintenant });
+  console.warn(
+    `[seo-pilotage-worker] auto-borne : ${b.appliquees} appliquée(s), ${b.restees.length} laissée(s) en file, ${expirees} expirée(s)` +
+      (issue.issue === "saute" ? ` (production sautée : ${issue.motif})` : ""),
+  );
+  return { issue: "fait" };
+}
+
+async function proposer(
+  d: DepsTachePropositions,
+  config: unknown,
+  maintenant: Date,
+): Promise<IssuePropositions> {
+  const { prisma } = d;
   const candidats = await lireCandidats(prisma);
   if (candidats.length === 0) {
     await expirerPropositions(prisma as never, maintenant);

@@ -170,14 +170,27 @@ describe("tâche `propositions` (lot 2) et `auto-borne` (lot 5)", () => {
     expect(produire.mock.calls.length).toBeLessThanOrEqual(5);
   });
 
-  it("mode auto_borne : expire les anciennes, ne propose rien, appelle P16", async () => {
+  it("mode auto_borne : propose metaDescription PUIS appelle P16 (la file se remplit)", async () => {
     const f = faux({
       mode: { mode: "auto_borne", auto_champs: ["metaDescription"] },
       opportunites: [opp("a")],
     });
-    const { d, creerPorteur, auto } = deps(f);
+    const { d, creerPorteur, auto, produire } = deps(f);
     expect((await tachePropositions(d)).issue).toBe("fait");
     expect(f.prisma.seoModification.updateMany).toHaveBeenCalled(); // expiration
+    expect(creerPorteur).toHaveBeenCalledTimes(1);
+    expect(produire).toHaveBeenCalledTimes(1);
+    expect(f.create).toHaveBeenCalledTimes(1);
+    expect(auto).toHaveBeenCalledTimes(1);
+  });
+
+  it("mode auto_borne, Claude éteint : aucune proposition, mais la file existante est traitée", async () => {
+    const f = faux({
+      mode: { mode: "auto_borne", auto_champs: ["metaDescription"] },
+      opportunites: [opp("a")],
+    });
+    const { d, creerPorteur, auto } = deps(f, { blogClaudeActif: () => false });
+    expect((await tachePropositions(d)).issue).toBe("fait");
     expect(creerPorteur).not.toHaveBeenCalled();
     expect(f.create).not.toHaveBeenCalled();
     expect(auto).toHaveBeenCalledTimes(1);

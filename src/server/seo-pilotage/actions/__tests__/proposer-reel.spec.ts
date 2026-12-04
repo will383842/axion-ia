@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/lib/redis", () => ({ redis: {} }));
 
+import { FactCheckClaudeError } from "@/server/content-gen/clients/claude-search";
 import { BlogClaudeRefusError } from "@/server/content-gen/providers/blog-claude-ledger";
 import { creerProduireTexte, MAX_TOKENS_PROPOSITION, type DepsProduction } from "../proposer-reel";
 import type { OpportuniteEntree } from "../proposer";
@@ -127,6 +128,49 @@ describe("produireTexte réel (lot 2)", () => {
     const lignes = journal.mock.calls.map((c) => String(c[0])).join("\n");
     expect(lignes).toMatch(/épuis/i);
     expect(lignes).not.toContain("sk-ant");
+  });
+
+  it("une seule clé, 400 « credit balance » : alerte de crédit et passe arrêtée (un seul appel sur deux candidats)", async () => {
+    const { d, appeler, journal, alerter } = deps({ env: { ANTHROPIC_API_KEY: "sk-ant-aaa" } });
+    appeler.mockRejectedValue(
+      new FactCheckClaudeError("Your credit balance is too low sk-ant-aaa", "appel", 400),
+    );
+    const produire = creerProduireTexte(d);
+    expect(await produire(O, ACTUEL)).toBeNull();
+    expect(await produire(O, ACTUEL)).toBeNull();
+    expect(appeler).toHaveBeenCalledTimes(1);
+    expect(alerter).toHaveBeenCalledWith("credit_refuse", expect.any(String));
+    const lignes = journal.mock.calls.map((c) => String(c[0])).join("\n");
+    expect(lignes).not.toContain("sk-ant");
+  });
+
+  it("une seule clé révoquée (401) : alerte et passe arrêtée", async () => {
+    const { d, appeler, alerter } = deps({ env: { ANTHROPIC_API_KEY: "sk-ant-aaa" } });
+    appeler.mockRejectedValue(new FactCheckClaudeError("invalid x-api-key", "appel", 401));
+    const produire = creerProduireTexte(d);
+    expect(await produire(O, ACTUEL)).toBeNull();
+    expect(await produire(O, ACTUEL)).toBeNull();
+    expect(appeler).toHaveBeenCalledTimes(1);
+    expect(alerter).toHaveBeenCalledWith("credit_refuse", expect.any(String));
+  });
+
+  it("toutes les clés épuisées : la passe s'arrête aussi (un seul appel sur deux candidats)", async () => {
+    const { d, appeler } = deps();
+    appeler.mockRejectedValue(Object.assign(new Error("épuisé"), { toutesEpuisees: true }));
+    const produire = creerProduireTexte(d);
+    await produire(O, ACTUEL);
+    await produire(O, ACTUEL);
+    expect(appeler).toHaveBeenCalledTimes(1);
+  });
+
+  it("une panne passagère (529) n'arrête pas la passe", async () => {
+    const { d, appeler, alerter } = deps();
+    appeler.mockRejectedValue(new FactCheckClaudeError("HTTP 529", "appel", 529));
+    const produire = creerProduireTexte(d);
+    await produire(O, ACTUEL);
+    await produire(O, ACTUEL);
+    expect(appeler).toHaveBeenCalledTimes(2);
+    expect(alerter).not.toHaveBeenCalled();
   });
 
   it("panne de Claude : null et aucune exception (le proposeur n'écrit rien)", async () => {

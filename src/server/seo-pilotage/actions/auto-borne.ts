@@ -14,7 +14,7 @@
  * 4. PREUVE AUTOMATIQUE (décision du dirigeant, 2026-12-04, qui REMPLACE les « 20 validations
  *    humaines ») : le champ compte au moins SEUIL_PREUVES_AUTO (10) propositions appliquées depuis
  *    plus de 28 jours ET mesurées à J+28 par P15 sans baisse de clics (verdict `neutre` ou
- *    `amelioration`, relevé `releve = 28` dans `mesure_apres`), et AUCUNE annulation humaine sur
+ *    `amelioration`, relevé final `final = true` dans `mesure_apres`), et AUCUNE annulation humaine sur
  *    ce champ. Qui a décidé (humain ou auto) importe peu : c'est l'effet mesuré qui compte ;
  * 5. aucune écriture `auto_borne` de ce champ n'a été annulée dans les JOURS_ANTI_ANNULATION_AUTO
  *    derniers jours (arrêt du mode auto pour ce champ) ;
@@ -25,7 +25,7 @@
  * Seul `metaDescription` des articles est automatique (CHAMPS_AUTO_AUTORISES), même si
  * `auto_champs` en liste d'autres. Aucune cible hors `article`.
  *
- * Contrat avec la tâche `mesure-effets` (lot 4) : elle écrit `mesure_apres = { releve: 28,
+ * Contrat avec la tâche `mesure-effets` (lot 4) : elle écrit `mesure_apres = { releves: [...], final: true,
  * verdict }` au relevé J+28. Sans ce relevé, la preuve manque et le mode reste fermé (échec fermé).
  */
 import {
@@ -85,7 +85,7 @@ export function compterPreuvesMesurees(
       etat: { in: ["appliquee", "mesuree"] },
       appliqueeLe: { lte: new Date(maintenant.getTime() - JOUR_RELEVE_PREUVE * MS_JOUR) },
       AND: [
-        { mesureApres: { path: ["releve"], equals: JOUR_RELEVE_PREUVE } },
+        { mesureApres: { path: ["final"], equals: true } },
         {
           OR: VERDICTS_SANS_BAISSE.map((v) => ({
             mesureApres: { path: ["verdict"], equals: v },

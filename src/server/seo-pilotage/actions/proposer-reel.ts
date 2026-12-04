@@ -21,7 +21,12 @@ import {
   alerterBlogClaude,
   type TypeAlerteBlogClaude,
 } from "../../content-gen/providers/anthropic-credit-alert";
-import { listerCles, type EnvCles } from "../../content-gen/providers/anthropic-keys";
+import {
+  estRefusAuthentification,
+  estRefusFacturation,
+  listerCles,
+  type EnvCles,
+} from "../../content-gen/providers/anthropic-keys";
 import { computeCost } from "../../content-gen/providers/anthropic";
 import { assertPlafondsClaude, MODELES } from "../../content-gen/providers/blog-claude";
 import {
@@ -143,13 +148,21 @@ export function creerProduireTexte(d: DepsProduction): DependancesProposer["prod
         await solder(accord.reservation.id, 0, { input: 0, output: 0 }).catch(() => undefined);
         journal("[seo-pilotage] propositions : clé Anthropic absente à l'appel");
         alerte("cles_absentes", "Aucune clé Anthropic utilisable à l'appel.");
-      } else if (e?.toutesEpuisees === true) {
+      } else if (
+        e?.toutesEpuisees === true ||
+        estRefusFacturation(err) ||
+        estRefusAuthentification(err)
+      ) {
+        // Crédit ou clé refusés (y compris avec UNE seule clé, sans rotation) : inutile de réserver
+        // et d'essayer les candidats suivants, la passe s'arrête et l'alerte est posée.
+        arretPorte = true;
         journal(
-          "[seo-pilotage] propositions : toutes les clés Anthropic sont épuisées ou refusées",
+          "[seo-pilotage] propositions : clés Anthropic épuisées ou refusées, passe arrêtée " +
+            "(la réservation maximale reste comptée : le cumul du jour peut surestimer la dépense réelle)",
         );
         alerte(
           "credit_refuse",
-          "Toutes les clés Anthropic sont épuisées ou refusées (pilotage SEO).",
+          "Clés Anthropic épuisées ou refusées (pilotage SEO). Le cumul du jour compte la réservation maximale de l'appel refusé : il peut surestimer la dépense réelle.",
         );
       } else {
         journal(
