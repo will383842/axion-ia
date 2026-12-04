@@ -87,8 +87,11 @@ export const PIECES_POUR_SIGNER = PIECES_OBLIGATOIRES;
  * Pièces obligatoires qui n'ont aucune version courante au dossier (fonction pure). Une pièce
  * déposée mais pas encore jugée « conforme » n'est PAS manquante : c'est un autre contrôle.
  */
-export function piecesObligatoiresManquantes(pieces: readonly { type: string }[]): TypePiece[] {
-  return PIECES_OBLIGATOIRES.filter((t) => !pieces.some((p) => p.type === t));
+export function piecesObligatoiresManquantes(
+  pieces: readonly { type: string }[],
+  obligatoires: readonly TypePiece[] = PIECES_OBLIGATOIRES,
+): TypePiece[] {
+  return obligatoires.filter((t) => !pieces.some((p) => p.type === t));
 }
 
 /** Message de refus en français simple, qui NOMME chaque pièce manquante ; `null` si rien ne manque. */
@@ -98,7 +101,15 @@ export function messagePiecesManquantes(manquantes: readonly TypePiece[]): strin
   const liste = noms.length === 1 ? noms[0] : `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}`;
   return `${
     noms.length === 1 ? "Il manque une pièce obligatoire" : "Il manque des pièces obligatoires"
-  } : ${liste}. Ajoutez-${noms.length === 1 ? "la" : "les"} dans la fiche, puis contresignez.`;
+  } : ${liste}. Ajoutez-${noms.length === 1 ? "la" : "les"} dans la fiche : une pièce déposée doit encore être marquée conforme avant de contresigner.`;
+}
+
+/** Refus quand des pièces sont déposées mais pas conformes ; `null` si rien à marquer. */
+export function messagePiecesNonConformes(nonConformes: readonly TypePiece[]): string | null {
+  if (nonConformes.length === 0) return null;
+  const noms = nonConformes.map((t) => LIBELLE_PIECE[t]);
+  const liste = noms.length === 1 ? noms[0] : `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}`;
+  return `Pièce déposée, mais pas encore conforme : ${liste} à marquer conforme avant de contresigner.`;
 }
 
 /** Pièces facultatives : l'assurance. */
