@@ -95,7 +95,8 @@ on:
           # ── Pilotage SEO & IA ───────────────────────────────────────────────
           # Zone Cloudflare des robots d'IA (worker), clés des trois moteurs du panel GEO
           # (worker), jeton de l'API de l'équipe SEO (site). Chacun est porté par le secret
-          # GitHub du même nom ; le worker n'en reçoit que si la variable y existe déjà.
+          # GitHub du même nom ; le worker n'en reçoit que si la variable y existe déjà, sauf les trois clés du panel
+          # GEO, posées sur le worker SEULEMENT (créées si absentes, jamais sur le site).
           - CLOUDFLARE_ZONE_ID
           - PANEL_GEO_OPENAI_API_KEY
           - PANEL_GEO_PERPLEXITY_API_KEY
@@ -189,14 +190,19 @@ jobs:
           # Secret du lien signé de la page guide, même valeur que côté Studio.
           GUIDES_RESEAU_LIEN_SECRET: ${{ secrets.GUIDES_RESEAU_LIEN_SECRET }}
           CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
-          PANEL_GEO_OPENAI_API_KEY: ${{ secrets.PANEL_GEO_OPENAI_API_KEY }}
-          PANEL_GEO_PERPLEXITY_API_KEY: ${{ secrets.PANEL_GEO_PERPLEXITY_API_KEY }}
-          PANEL_GEO_GEMINI_API_KEY: ${{ secrets.PANEL_GEO_GEMINI_API_KEY }}
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           CIBLE: ${{ inputs.variable }}
           CONFIRMER: ${{ inputs.confirmer }}
         run: |
           set -euo pipefail
+          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo`, importé seulement par le worker) :
+          #    jamais écrites sur l'application web (surface d'exposition sans usage).
+          #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
+          case "$CIBLE" in
+            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY)
+              echo "Clé réservée au worker : rien n'est écrit sur l'application web."
+              exit 0 ;;
+          esac
 
           # La valeur vient d'un secret GitHub portant le MÊME nom que la
           # variable Coolify. Aucune saisie libre n'entre ici.
@@ -273,6 +279,15 @@ jobs:
           CIBLE: ${{ inputs.variable }}
         run: |
           set -euo pipefail
+          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo`, importé seulement par le worker) :
+          #    jamais écrites sur l'application web (surface d'exposition sans usage).
+          #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
+          case "$CIBLE" in
+            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY)
+              echo "Clé réservée au worker : rien à vérifier sur l'application web."
+              exit 0 ;;
+          esac
+
           # ⚠️ Relire depuis l'API, pas depuis le fichier d'avant : une écriture
           #    qui rend 200 sans rien persister est un cas réel.
           corps=$(curl -sS -m 20 \
@@ -290,7 +305,8 @@ jobs:
       # 2026-09-26 — le worker (BullMQ) lit la plupart des mêmes secrets. Ne poser
       # que sur l'application web laisserait l'ancienne valeur, publique, active
       # côté worker. On ne CRÉE rien sur le worker : on ne met à jour que si la
-      # variable y existe déjà.
+      # variable y existe déjà — sauf les trois clés du panel GEO, réservées au worker,
+      # qui y sont créées si elles sont absentes.
       - name: Poser sur le worker (si la variable y existe)
         if: ${{ inputs.variable != 'lister-seulement' && inputs.confirmer == 'OUI' }}
         env:
@@ -324,9 +340,15 @@ jobs:
           existe=$(printf '%s' "$envs" | jq --arg k "$CIBLE" \
             '[.[] | select(.key == $k and .is_preview == false)] | length')
           echo "Présente sur le worker : $existe"
+          # Clés réservées au worker : POST si absentes, PATCH sinon (liste fermée).
+          methode=PATCH
           if [ "$existe" -eq 0 ]; then
-            echo "Absente du worker : rien à faire."
-            exit 0
+            case "$CIBLE" in
+              PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY) methode=POST ;;
+              *)
+                echo "Absente du worker : rien à faire."
+                exit 0 ;;
+            esac
           fi
           valeur="${!CIBLE:-}"
           valeur="${valeur%%[$'\r\n']*}"
@@ -334,7 +356,7 @@ jobs:
           [ -n "$valeur" ] || { echo "::error::secret GitHub « $CIBLE » vide"; exit 1; }
           jq -n --arg k "$CIBLE" --arg v "$valeur" \
             '{key: $k, value: $v, is_preview: false, is_literal: true}' > /tmp/corps.json
-          code=$(curl -sS -m 20 -o /tmp/rep.json -w '%{http_code}' -X PATCH \
+          code=$(curl -sS -m 20 -o /tmp/rep.json -w '%{http_code}' -X "$methode" \
             -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
             -H "Content-Type: application/json" --data @/tmp/corps.json \
             "${COOLIFY_URL}/api/v1/applications/${COOLIFY_WORKER_APP_UUID}/envs")
