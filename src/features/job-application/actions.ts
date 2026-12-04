@@ -46,6 +46,7 @@ import {
 import type { Prisma } from "../../../prisma/generated/client";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 import { estCandidatureFormateurFreelance } from "@/lib/careers/formateur-freelance";
+import { CATEGORIE_TUNNEL } from "@/server/careers/reponse-poste-pourvu";
 import { estOffreIntervenant } from "@/lib/careers/etapes-intervenant";
 import {
   decisionsDuDepot,
@@ -634,6 +635,8 @@ export async function submitJobApplicationAction(
             }
           : {}),
         ...(lienSuppression ? { lienSuppression } : {}),
+        // Candidature au tunnel apporteur : seule cette charge explicite donne l'habillage apporteur.
+        ...(offer?.category === CATEGORIE_TUNNEL ? { apporteur: true } : {}),
       },
       { entityType: "JobApplication", entityId: app.id },
     );
