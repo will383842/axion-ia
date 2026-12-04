@@ -45,7 +45,7 @@ function buildFrFaqs(): ReadonlyArray<AuditFaqItem> {
       id: "remote-onsite",
       question: "Un audit IA se fait-il à distance ou sur site ?",
       answer:
-        "Un audit IA peut se faire à distance ou sur site, selon votre besoin. À distance : visio sécurisée, entretiens et analyse de données. Sur site : observation directe du travail et ateliers métier avec les équipes concernées. La Journée IA, elle, se déroule dans vos locaux, partout en France métropolitaine, pour voir les tâches là où elles se font.",
+        "Un audit IA peut se faire à distance ou sur site, selon votre besoin. À distance : visio sécurisée, entretiens et analyse de données. Sur site : observation directe du travail et ateliers métier avec les équipes concernées. La Journée IA, elle, se déroule dans vos locaux, partout en France, pour voir les tâches là où elles se font.",
     },
     {
       id: "data",

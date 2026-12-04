@@ -84,21 +84,22 @@ test.describe.serial("@apporteur parcours 7 — RIB et masquage de l'IBAN", () =
     await anonyme.close();
   });
 
-  test("7.3 ÉTAT ACTUEL : aucun écran de demande de nouveau RIB dans l'espace ni de validation dans la console (lots 5 et 6 non livrés)", async ({
+  test("7.3 ÉTAT ACTUEL : l'espace propose « Mon compte bancaire » et « Changer de compte » ; la console a son écran des changements de compte", async ({
     page,
   }) => {
+    // Les lots 5 et 6 sont livrés : l'ancien constat « aucun écran » (lots non livrés) est périmé.
+    // Le parcours complet (demande → e-mail → validation → refus) est joué par
+    // `tests/e2e/apporteur-changement-rib.spec.ts`.
     await page.goto(a.lien, { waitUntil: "domcontentloaded" });
     await refuserCookies(page);
-    const motif = /nouveau (RIB|compte)|changer (mon|de) (RIB|IBAN|compte)|changement d'IBAN/i;
-    await expect(page.getByRole("link", { name: motif })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: motif })).toHaveCount(0);
-    await expect(page.locator("body")).not.toContainText(motif);
+    await expect(page.getByRole("heading", { name: "Mon compte bancaire" })).toBeVisible();
+    await expect(page.getByText("Changer de compte").first()).toBeVisible();
     await loginAsAdmin(page);
-    await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${a.id}`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("main")).not.toContainText(
-      /demande de (changement|nouveau)|valider le (RIB|nouvel IBAN)/i,
-    );
-    await capturer(page, "p7-05-console-sans-ecran-rib");
+    await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/changements-de-compte`, {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(page.locator("main")).not.toContainText(/erreur serveur|introuvable/i);
+    await capturer(page, "p7-05-console-changements-de-compte");
   });
 
   test.fixme("7.4 demande de nouveau RIB dans l'espace, validation dans la console, refus, masquage sur l'écran de validation (à jouer quand les lots 5 et 6 seront livrés)", async () => {

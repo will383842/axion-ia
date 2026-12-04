@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/videos/besoin/${b.def.slug}`,
-    title: `Vidéos : ${b.def.libelle}`,
+    title: b.def.titreSeo,
     description: b.def.description,
     alternates: { fr: `/videos/besoin/${b.def.slug}`, en: `/videos/besoin/${b.def.slug}` },
   });
@@ -60,7 +60,7 @@ export default async function PageBesoin({ params }: Props) {
   setRequestLocale(locale);
   const b = await charger(besoin);
   if (!b) notFound();
-  const titre = `Vidéos : ${b.def.libelle}`;
+  const titre = b.def.titreSeo;
 
   return (
     <>

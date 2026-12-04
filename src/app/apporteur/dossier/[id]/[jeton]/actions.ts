@@ -52,6 +52,7 @@ import {
   signerContrat,
 } from "@/features/apporteurs-reseau/signature";
 
+import { depotAutorise, MESSAGE_DOSSIER_FERME } from "@/features/apporteurs-reseau/dossier-ferme";
 import { TEXTES } from "./textes";
 
 export type Resultat = { ok: true } | { ok: false; message: string };
@@ -285,6 +286,8 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
         demandees: piecesDemandees(dossier),
       });
   if (!(deposables as readonly string[]).includes(type)) return NEUTRE;
+  // Même règle que la console et que `deposerPiece` (qui fait foi, dans la transaction).
+  if (!depotAutorise(dossier.statut, type)) return { ok: false, message: MESSAGE_DOSSIER_FERME };
 
   const fichier = fd.get("fichier");
   if (!(fichier instanceof File) || fichier.size === 0)

@@ -38,6 +38,7 @@ vi.mock("../file-reecriture-cas-io", () => ({
   SECONDES_2_JOURS_FILE: 172_800,
 }));
 
+import { FactCheckClaudeError } from "../../clients/claude-search";
 import { CAMPAGNE_MAJ, executerFileMajArticles } from "../file-maj-articles";
 import {
   dependancesFileMaj,
@@ -195,6 +196,14 @@ describe("clés par campagne", () => {
 describe("reecrire", () => {
   const appeler = () =>
     dependancesFileMaj(MAINTENANT).reecrire({ article: ARTICLE, intention: "local" });
+
+  it("dossier en échec payé : son coût est porté par l'erreur (compté dans le plafond)", async () => {
+    m.dossier.mockRejectedValue(
+      new FactCheckClaudeError("tronquée", "reponse_invalide", undefined, 0.31, "max_tokens"),
+    );
+    const err = await appeler().catch((e: unknown) => e);
+    expect((err as { coutUsd: number }).coutUsd).toBeCloseTo(0.31, 5);
+  });
 
   it("dossier d'abord, preuves dans la consigne, coûts additionnés, méta découpées", async () => {
     m.claude.mockResolvedValue({
