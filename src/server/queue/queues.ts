@@ -12,6 +12,9 @@ import { redactEmail } from "@/lib/pii-redaction";
 import { Queue } from "bullmq";
 import {
   FUSEAU_SEO_PILOTAGE,
+  PATTERN_SEO_MESURE_EFFETS,
+  PATTERN_SEO_OPPORTUNITES,
+  PATTERN_SEO_PROPOSITIONS,
   PATTERN_CHAINE_ANALYSE,
   PATTERN_CHAINE_SUIVI,
   PATTERN_PORTE_COHORTES,
@@ -290,7 +293,8 @@ export const PATTERN_RESEAU_QUOTIDIEN = "0 7 * * *";
 /**
  * 2026-10-06 — FACTURATION des commissions : TOUTES LES HEURES, à la minute 10 (UTC), hors de
  * l'heure ronde déjà chargée. Une commission est due dès que le client a payé à 100 % ; l'apporteur
- * reçoit son autofacture dans l'heure (objectif de virement : deux jours ouvrés). N'exécute que les
+ * reçoit son autofacture dans l'heure (contrat 5.1 ; objectif de virement : deux jours ouvrés). Récapitulatif
+ * mensuel d'information : voir `releve-mensuel/` (il ne remplace pas l'autofacture). N'exécute que les
  * étapes « commissions » et « autofacturation » (`passerFacturationApporteurs`), idempotentes ;
  * le quotidien garde tout le reste.
  */
@@ -1934,6 +1938,11 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "recalcul", pattern: PATTERN_SEO_RECALCUL, tz: FUSEAU_SEO_PILOTAGE },
       { tache: "panel-geo", pattern: PATTERN_SEO_PANEL_GEO, tz: FUSEAU_SEO_PILOTAGE },
       { tache: "bing-releve", pattern: PATTERN_SEO_BING_RELEVE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 1 SEO-GSC : les trois noms d'un coup. `propositions` et `mesure-effets` sautent
+      // « non branché » tant qu'un lot suivant n'injecte pas son module dans le worker.
+      { tache: "opportunites", pattern: PATTERN_SEO_OPPORTUNITES, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "propositions", pattern: PATTERN_SEO_PROPOSITIONS, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "mesure-effets", pattern: PATTERN_SEO_MESURE_EFFETS, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(
