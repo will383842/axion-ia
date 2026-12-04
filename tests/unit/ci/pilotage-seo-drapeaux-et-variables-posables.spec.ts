@@ -35,11 +35,11 @@ describe("variables du pilotage SEO dans coolify-poser-variable.yml", () => {
     expect(variable).toContain(`${cle}: \${{ secrets.${cle} }}`);
   });
   it.each(VARIABLES_WORKER)("%s est transmise au worker", (cle) => {
-    const worker = variable.slice(variable.indexOf("Poser sur le worker"));
+    const worker = variable.slice(variable.indexOf("- name: Poser sur le worker"));
     expect(worker).toContain(`${cle}: \${{ secrets.${cle} }}`);
   });
   it("SEO_EQUIPE_JETON reste côté site seulement", () => {
-    const worker = variable.slice(variable.indexOf("Poser sur le worker"));
+    const worker = variable.slice(variable.indexOf("- name: Poser sur le worker"));
     expect(worker).not.toContain("SEO_EQUIPE_JETON");
   });
   it("aucune valeur n'est imprimée", () => {
