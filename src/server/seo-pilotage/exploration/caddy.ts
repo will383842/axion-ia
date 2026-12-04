@@ -36,12 +36,27 @@ export const DNS_SYSTEME: Dns = {
   },
 };
 
-/** DNS inverse, domaine officiel, puis aller-retour. Toute panne : faux. */
+/** Délai propre de la vérification d'une adresse (file unique du worker). */
+export const DELAI_DNS_MS = 3000;
+
+/** DNS inverse, domaine officiel, puis aller-retour. Toute panne ou dépassement de délai : faux. */
 export async function verifierRobotParDnsInverse(
   robot: RobotMoteur,
   ip: string,
   dnsImpl: Dns = DNS_SYSTEME,
 ): Promise<boolean> {
+  let minuteur: ReturnType<typeof setTimeout> | undefined;
+  const delai = new Promise<boolean>((resolve) => {
+    minuteur = setTimeout(() => resolve(false), DELAI_DNS_MS);
+  });
+  try {
+    return await Promise.race([verifierSansDelai(robot, ip, dnsImpl), delai]);
+  } finally {
+    clearTimeout(minuteur);
+  }
+}
+
+async function verifierSansDelai(robot: RobotMoteur, ip: string, dnsImpl: Dns): Promise<boolean> {
   try {
     const noms = await dnsImpl.reverse(ip);
     for (const nom of noms) {
