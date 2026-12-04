@@ -177,7 +177,7 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
                     <>
                       <p className="font-semibold">⚠️ {alerteNom}</p>
                       <label className={CLASSE_CASE}>
-                        <b>1.</b>
+                        <b aria-hidden="true">1.</b>
                         <input
                           type="checkbox"
                           checked={nomVerifie}
@@ -198,7 +198,7 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
                         conforme, permet de contresigner.
                       </p>
                       <label className={CLASSE_CASE}>
-                        <b>{alerteNom ? 2 : 1}.</b>
+                        <b aria-hidden="true">{alerteNom ? 2 : 1}.</b>
                         <input
                           type="checkbox"
                           checked={kbisVerifie}
