@@ -101,6 +101,22 @@ describe("effacement : l'historique de connexions est mis à l'écart, jamais su
     const src = readFileSync("src/lib/rgpd-erase.ts", "utf8");
     expect(src).not.toMatch(/apporteurConnexion\s*\.\s*(delete|deleteMany)\b/);
   });
+
+  it("la table est mise à l'écart (updateMany) avec ipHash null et allegeeAt, jamais supprimée", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/lib/rgpd-erase.ts", "utf8");
+    expect(src).not.toMatch(/apporteurConnexion\s*\.\s*delete/);
+    const bloc = src.slice(src.indexOf("prisma.apporteurConnexion.updateMany"));
+    expect(bloc.slice(0, 700)).toMatch(/ipHash:\s*null/);
+    expect(bloc.slice(0, 700)).toMatch(/allegeeAt:\s*new Date\(\)/);
+  });
+
+  it("le code tolère la table absente (P2021)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/lib/rgpd-erase.ts", "utf8");
+    const debut = src.indexOf("prisma.apporteurConnexion.updateMany");
+    expect(src.slice(debut, debut + 900)).toContain('"P2021"');
+  });
 });
 
 describe("export art. 15 : l'historique de connexions", () => {
@@ -123,6 +139,7 @@ describe("export art. 15 : l'historique de connexions", () => {
     expect(JSON.stringify(e)).not.toMatch(/ip_?hash/i);
     const select = h.connFindMany.mock.calls[0]?.[0]?.select as Record<string, boolean>;
     expect(select.ipHash).toBeUndefined();
+    expect(h.connFindMany.mock.calls[0]![0].select).not.toHaveProperty("ipHash");
   });
 
   it("table absente (P2021) : liste vide, l'export aboutit", async () => {
