@@ -274,18 +274,17 @@ const OUTILS_EN: ReadonlyArray<readonly [string, number]> = [
 
 const FR: TextesPageGuide = {
   meta: {
-    title: `Guide IA entreprise 2026 · PDF gratuit de ${GUIDE_IA_PAGES} pages`,
-    description:
-      "Le guide gratuit pour décider avant de déployer l'IA : usages qui marchent, coûts réels, données, AI Act, retour sur investissement, et 13 outils à recopier. Envoyé par e-mail.",
+    title: "Guide IA gratuit : décider avant de déployer",
+    description: `Guide IA gratuit : ${GUIDE_IA_PAGES} pages pour décider avant de déployer l’IA. Usages, coûts réels, données, 13 outils à recopier. Reçu par e-mail en quelques minutes.`,
   },
   filAriane: NOM_GUIDE.fr,
   hero: {
     surtitre: "Guide gratuit · édition septembre 2026",
     surtitreCourt: "Guide gratuit",
     titre: `Guide IA entreprise · ${GUIDE_IA_PAGES} pages`,
-    promesse:
-      "Ce qu'un dirigeant doit savoir avant de déployer l'IA : usages, coûts réels, données, AI Act, retour sur investissement.",
-    envoi: "Envoyé par e-mail dans les minutes qui suivent, gratuitement.",
+    promesse: `Le Guide IA entreprise est un PDF gratuit de ${GUIDE_IA_PAGES} pages, édition de septembre 2026, qui dit à un dirigeant ce qu’il doit savoir avant de déployer l’IA : les usages, les coûts réels, la protection des données et le retour attendu.`,
+    envoi:
+      "Il arrive par e-mail dans les minutes qui suivent et se lit en commençant par la page 5.",
     reperes: ["13 outils à recopier", "Sources publiques citées", "PME, ETI, grands groupes"],
     altCouverture:
       "Couverture du Guide IA entreprise d'Axion-IA, édition septembre 2026 : tout ce qu'un dirigeant doit savoir avant de déployer l'intelligence artificielle, pour les TPE, PME, ETI et grands groupes.",
