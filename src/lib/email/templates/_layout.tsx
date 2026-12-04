@@ -145,6 +145,11 @@ export interface DonneesRenduEmail {
    * n'a rien à passer. Absent = faux : aperçus de gabarit seul et tests directs inchangés.
    */
   readonly habillageApporteur?: boolean;
+  /**
+   * Reconstitution d'une invitation partie AVANT l'ajout de la signature (`payload.sansSignature`,
+   * `reconstitution-invitation.ts`) : l'aperçu doit montrer ce qui est réellement parti.
+   */
+  readonly sansSignature?: boolean;
 }
 
 /** Mention posée sous chaque bouton dont le lien est personnel (famille apporteur). */
@@ -931,7 +936,7 @@ export function EmailLayout({
   // 🔑 Famille apporteur : UNE règle de signature, quelle que soit la famille d'e-mail du gabarit
   // (A, B ou C) et ce que le gabarit demande : Williams Jullin, nom et rôle (bloc court).
   const signatureVisible = habillage
-    ? true
+    ? donneesRendu?.sansSignature !== true
     : (signature === true ||
         signature === "fondateur" ||
         signature === "fondateur-court" ||

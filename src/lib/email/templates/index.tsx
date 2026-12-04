@@ -987,6 +987,7 @@ export async function renderEmailTemplate(
         : null,
     // Habillage commun de la famille apporteur : salutation, signature, mention des liens perso.
     habillageApporteur: habillageApporteur(name, payload),
+    sansSignature: payload.sansSignature === true,
     // « Lien perdu ? » dans le pied : seulement pour un e-mail adressé à un apporteur, c'est-à-dire
     // un gabarit `apporteur-*` dont `envoyer()` a posé le lien de l'espace (2026-11-25).
     espaceApporteur:
