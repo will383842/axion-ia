@@ -104,6 +104,7 @@ export async function Header() {
     // `gate-a11y-cablage.spec.ts` ; `entete-terracotta.spec.tsx` vérifie qu'elle
     // concorde avec `bg-terracotta`.
     <header
+      data-chrome="entete-public"
       data-tone="terracotta"
       className="bg-terracotta border-terracotta-deep text-mocha-fg supports-[backdrop-filter]:bg-terracotta/95 sticky top-0 z-40 border-b backdrop-blur-md"
     >
