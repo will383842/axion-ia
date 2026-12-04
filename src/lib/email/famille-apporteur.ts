@@ -21,10 +21,7 @@ const INTERNES: ReadonlySet<string> = new Set([
 ]);
 
 /** Noms hors préfixe qui appartiennent à la famille. */
-const NOMS: ReadonlySet<string> = new Set([
-  "candidature-recue",
-  "entreprise-information-coordonnees",
-]);
+const NOMS: ReadonlySet<string> = new Set<string>([]);
 
 const PREFIXES = ["apporteur-", "lead-apporteur-", "candidature-commercial-"] as const;
 
@@ -37,9 +34,13 @@ export function estGabaritFamilleApporteur(name: string): boolean {
 
 /**
  * Vrai pour un rendu qui prend l'habillage apporteur : un gabarit de la famille, ou une réponse
- * écrite à la main (`submission-reply`) adressée à un candidat apporteur (`payload.apporteur`).
+ * écrite à la main (`submission-reply`) ou l'accusé de candidature (`candidature-recue`, envoyé à
+ * toutes les offres, formateurs compris) adressés à un candidat apporteur (`payload.apporteur`).
  */
 export function habillageApporteur(name: string, payload: Record<string, unknown>): boolean {
-  if (name === "submission-reply") return payload["apporteur"] === true;
+  // Gabarits partagés avec d'autres publics : l'habillage n'est posé que par une charge EXPLICITE
+  // (`apporteur: true`) de l'appelant. Sans elle (job ancien, candidature non apporteur) : rendu d'avant.
+  if (name === "submission-reply" || name === "candidature-recue")
+    return payload["apporteur"] === true;
   return estGabaritFamilleApporteur(name);
 }
