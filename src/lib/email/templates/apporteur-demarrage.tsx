@@ -1523,9 +1523,8 @@ function decouperAutourDuBouton(
   return { avant: net(paragraphes.slice(0, pos)), apres: net(paragraphes.slice(pos + 1)) };
 }
 
-/** La salutation rejoint le premier paragraphe (ou reste seule s'il n'y a rien avant le bouton). */
-const avecSalutation = (salut: string, paragraphes: string[]): string[] =>
-  paragraphes.length > 0 ? [`${salut} ${paragraphes[0]}`, ...paragraphes.slice(1)] : [salut];
+/** La salutation ouvre le message, SEULE sur sa ligne : une seule forme pour toute la famille apporteur. */
+const avecSalutation = (salut: string, paragraphes: string[]): string[] => [salut, ...paragraphes];
 
 export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
   const p = payload as Payload;
@@ -1549,7 +1548,6 @@ export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
       {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
       {...(apres.length > 0 ? { apresCta: <TexteLibre paragraphes={apres} /> } : {})}
     >
-      {/* Salutation et première phrase sur la MÊME ligne (résumés de boîte de réception). */}
       <TexteLibre paragraphes={avecSalutation(bonjour(prenom), avant)} />
     </EmailLayout>
   );

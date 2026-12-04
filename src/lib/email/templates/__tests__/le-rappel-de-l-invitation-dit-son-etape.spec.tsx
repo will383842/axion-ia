@@ -44,7 +44,7 @@ describe("rappel J+3", () => {
     const t = texte(r.html);
     expect(t).toContain("Votre créneau vous attend");
     expect(t).toContain(
-      "Bonjour Camille, votre candidature au réseau d'apporteurs d'affaires d'Axion-IA est retenue, et il ne vous reste plus qu'à choisir le moment de notre échange de 15 minutes en visio.",
+      "Bonjour Camille, Votre candidature au réseau d'apporteurs d'affaires d'Axion-IA est retenue, et il ne vous reste plus qu'à choisir le moment de notre échange de 15 minutes en visio.",
     );
     expect(t).toContain(
       "de 15 minutes en visio. Réservez votre créneau en un clic avec le bouton ci-dessous.",
@@ -56,7 +56,7 @@ describe("rappel J+3", () => {
   it("anglais", async () => {
     const r = await rendu("en", "j3");
     expect(r.subject).toBe("Your business introducer call awaits");
-    expect(texte(r.html)).toContain("Hello Camille, your application");
+    expect(texte(r.html)).toContain("Hello Camille, Your application");
   });
 });
 
@@ -66,7 +66,7 @@ describe("rappel J+7", () => {
     expect(r.subject).toBe("Dernier rappel : votre candidature apporteur");
     const t = texte(r.html);
     expect(t).toContain("Dernier rappel");
-    expect(t).toContain("Bonjour Camille, c'est notre dernier message à ce sujet");
+    expect(t).toContain("Bonjour Camille, C'est notre dernier message à ce sujet");
     expect(t).toContain("sans réservation de votre part, nous ne vous relancerons plus.");
   });
 
@@ -157,7 +157,7 @@ describe("les deux étapes, les deux langues", () => {
       calendlyUrl: CALENDLY,
       etape: "j3",
     });
-    expect(texte(r.html)).toContain("Bonjour, votre candidature");
+    expect(texte(r.html)).toContain("Bonjour, Votre candidature");
   });
 
   it("une étape inattendue rend le premier rappel, pas le dernier", async () => {

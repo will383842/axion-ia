@@ -659,7 +659,7 @@ const DARK_MODE_STYLE = `
     .ax-card a.ax-cta, .ax-card a.ax-cta span { color: #ffffff !important; }
     .ax-card hr { border-color: #3a3025 !important; }
     /* Blocs à fond ivoire POSÉ EN LIGNE (récapitulatif « Votre rendez-vous », bloc de
-       partage, récapitulatif de candidature) : le texte de la carte passe en clair en mode
+       partage) : le texte de la carte passe en clair en mode
        sombre, le fond ivoire restait ivoire — crème sur crème, illisible. Le fond bascule
        avec le texte. Sélecteur à deux classes + !important : il prime sur le style en ligne. */
     .ax-card .ax-recap { background-color: #2c241a !important; border-color: #4a3d2e !important; }

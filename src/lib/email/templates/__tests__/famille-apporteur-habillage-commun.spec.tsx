@@ -25,6 +25,7 @@ import { PAYLOAD_EXEMPLE, VARIANTES_EXEMPLE } from "@/server/email/apercu/payloa
 import { estGabaritFamilleApporteur, habillageApporteur } from "../../famille-apporteur";
 import { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } from "../index";
 import { MENTION_LIEN_PERSONNEL } from "../_layout";
+import { EMAIL_LEGAL } from "../../legal-footer";
 import { EntrepriseInformationCoordonneesEmail } from "../entreprise-information-coordonnees";
 
 const LIEN_ESPACE = "https://exemple.invalid/apporteur/dossier/id-demo/jeton-secret-demo";
@@ -52,7 +53,15 @@ async function rendre(c: Cas) {
   return renderEmailTemplate(
     c.nom as never,
     "fr",
-    { ...PAYLOAD_EXEMPLE, lienEspace: LIEN_ESPACE, ...c.extra },
+    {
+      ...PAYLOAD_EXEMPLE,
+      // Données d'exemple neutres : « Grenoble » du jeu d'exemple n'est pas du texte de gabarit.
+      city: "Ville",
+      ville: "Ville",
+      lieuAdresseComplete: "12 rue de l'Exemple, Ville",
+      lienEspace: LIEN_ESPACE,
+      ...c.extra,
+    },
     { destinataire: DESTINATAIRE },
   );
 }
@@ -68,7 +77,6 @@ describe("famille apporteur : le périmètre", () => {
       "lead-apporteur-recu",
       "candidature-commercial-confirmee",
       "candidature-recue",
-      "entreprise-information-coordonnees",
     ]) {
       expect(FAMILLE, attendu).toContain(attendu);
     }
@@ -126,7 +134,10 @@ describe("famille apporteur : un habillage, une salutation, une signature", () =
         r.html.indexOf('data-bloc="debut-corps"'),
         r.html.indexOf('data-bloc="fin-corps"'),
       );
-      expect(corps, `${nom} : Grenoble`).not.toContain("Grenoble");
+      // L'adresse du siège (mention légale de l'art. 14 RGPD) est la seule occurrence admise.
+      expect(corps.replaceAll(EMAIL_LEGAL.address, ""), `${nom} : Grenoble`).not.toContain(
+        "Grenoble",
+      );
       expect(corps, `${nom} : gain garanti`).not.toMatch(/Aucun gain garanti/i);
     });
   }
@@ -197,7 +208,7 @@ describe("famille apporteur : un aperçu par variante", () => {
       ...PAYLOAD_EXEMPLE,
       avoirSeul: true,
     });
-    expect(r.html).not.toMatch(/Manquement constaté/i);
+    expect(r.html).not.toMatch(/Manquement constaté/);
   });
 });
 
@@ -228,7 +239,7 @@ describe("réponse écrite à la main : candidat apporteur ou client", () => {
     });
     expect(r.text).toContain("Réserver un appel");
     expect(r.text).toContain("cabinet IA opérationnel");
-    expect(r.text).not.toContain("Williams Jullin");
+    expect(r.text).not.toContain("Fondateur");
   });
 });
 

@@ -331,7 +331,6 @@ export const VARIANTES_EXEMPLE: Readonly<
   },
   "apporteur-resiliation-notifiee": {
     "11.1-apporteur": { fondement: "11.1-apporteur" },
-    "11.2": { fondement: "11.2" },
     "12.5": { fondement: "12.5" },
   },
   "apporteur-manquement": {
