@@ -135,7 +135,7 @@ Un type unique, transmis à chaque vue :
 // src/app/apporteur/dossier/[id]/[jeton]/_vues/contexte.ts  (dossier privé « _ » : non routé)
 export type ContexteEspace =
   | { mode: "apporteur"; id: string; jeton: string; base: string } // base = /apporteur/dossier/<id>/<jeton>
-  | { mode: "console"; id: string; base: string };                // base = /fr/<adminPrefix>/apporteurs/<id>/espace
+  | { mode: "console"; id: string; base: string }; // base = /fr/<adminPrefix>/apporteurs/<id>/espace
 ```
 
 **Règles du mode console**, toutes vérifiées par des tests :
@@ -186,14 +186,14 @@ noierait Williams. Une ligne de l'historique représente donc une **visite** :
 
 Les autres événements de l'historique :
 
-| `evenement`           | Quand                                                                                   | Libellé pour Williams                                       |
-| --------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `ouverture`           | lien valide, l'espace s'affiche (y compris en mode restreint)                           | « S'est connecté »                                          |
-| `echec_ancien_lien`   | le jeton correspond à une **ancienne** `versionLien` (de 1 à 20 versions en arrière)    | « A essayé un ancien lien (remplacé depuis) »               |
-| `echec_lien_invalide` | identifiant d'apporteur existant, mais jeton qui ne correspond à aucune version récente | « Lien incorrect (mal copié ?) »                            |
-| `echec_espace_ferme`  | lien valide, mais l'espace est fermé (refusé, résilié ou retiré sans argent en jeu)     | « A essayé d'ouvrir son espace, qui est fermé »             |
-| `deconnexion`         | bouton « Se déconnecter »                                                               | « S'est déconnecté »                                        |
-| `lien_demande`        | « Retrouver mon espace » a **envoyé** un lien à cette fiche                             | « A demandé un nouveau lien par e-mail »                    |
+| `evenement`           | Quand                                                                                   | Libellé pour Williams                           |
+| --------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `ouverture`           | lien valide, l'espace s'affiche (y compris en mode restreint)                           | « S'est connecté »                              |
+| `echec_ancien_lien`   | le jeton correspond à une **ancienne** `versionLien` (de 1 à 20 versions en arrière)    | « A essayé un ancien lien (remplacé depuis) »   |
+| `echec_lien_invalide` | identifiant d'apporteur existant, mais jeton qui ne correspond à aucune version récente | « Lien incorrect (mal copié ?) »                |
+| `echec_espace_ferme`  | lien valide, mais l'espace est fermé (refusé, résilié ou retiré sans argent en jeu)     | « A essayé d'ouvrir son espace, qui est fermé » |
+| `deconnexion`         | bouton « Se déconnecter »                                                               | « S'est déconnecté »                            |
+| `lien_demande`        | « Retrouver mon espace » a **envoyé** un lien à cette fiche                             | « A demandé un nouveau lien par e-mail »        |
 
 Règles :
 
@@ -236,13 +236,13 @@ d'un coup, mais aucune `route.ts` (PDF), ce qui est voulu.
 
 ### 2.6 Données enregistrées (minimisation)
 
-| Donnée                      | Stockage                                                                                     | Pourquoi                                                                |
-| --------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| IP                          | **jamais en clair** : `ip_hash` = `hashIp(ip)` (SHA-256 salé, 16 hex)                       | regrouper les visites et repérer « nouvel endroit », sans pouvoir remonter à l'IP |
-| Navigateur                  | **jamais la chaîne brute** : un résumé `appareil` / `systeme` / `navigateur`, sans version | lisible par Williams, peu identifiant                                   |
-| Pays                        | `cf-ipcountry` (2 lettres)                                                                   | toujours fourni par Cloudflare                                          |
-| Ville approximative         | `cf-ipcity`, **seulement si** Cloudflare l'envoie                                            | voir ci-dessous                                                         |
-| Version du lien             | `version_lien`                                                                               | expliquer « ancien lien »                                               |
+| Donnée              | Stockage                                                                                   | Pourquoi                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| IP                  | **jamais en clair** : `ip_hash` = `hashIp(ip)` (SHA-256 salé, 16 hex)                      | regrouper les visites et repérer « nouvel endroit », sans pouvoir remonter à l'IP |
+| Navigateur          | **jamais la chaîne brute** : un résumé `appareil` / `systeme` / `navigateur`, sans version | lisible par Williams, peu identifiant                                             |
+| Pays                | `cf-ipcountry` (2 lettres)                                                                 | toujours fourni par Cloudflare                                                    |
+| Ville approximative | `cf-ipcity`, **seulement si** Cloudflare l'envoie                                          | voir ci-dessous                                                                   |
+| Version du lien     | `version_lien`                                                                             | expliquer « ancien lien »                                                         |
 
 **Ville** : Cloudflare n'envoie `cf-ipcity` que si la règle **« Add visitor location headers »**
 (Managed Transforms) est activée dans le tableau de bord Cloudflare. C'est une action manuelle
@@ -451,8 +451,8 @@ jeton**, avec **exactement** la logique de `lireDossierParLien`. Aucun changemen
     ```ts
     type EspaceConsole =
       | { etat: "absent" }
-      | { etat: "ferme"; prenom: string }                 // lien → page neutre pour l'apporteur
-      | { etat: "ouvert"; dossier: DossierVue };         // dossier.restreint possible
+      | { etat: "ferme"; prenom: string } // lien → page neutre pour l'apporteur
+      | { etat: "ouvert"; dossier: DossierVue }; // dossier.restreint possible
     ```
     Elle renvoie `absent` si `DATABASE_URL` contient `stub.invalid` (contrat ADR 0026) ou si l'id
     n'est pas un UUID. Sinon, elle lit `statut` et utilise `dossierSelonStatut`. `ferme` correspond
@@ -948,19 +948,19 @@ ce lot vient **dans un créneau postérieur** au lot 7, et tolère `P2021`.
 ## 5. Table de propriété des fichiers (aucun chevauchement)
 
 | Lot | Fichiers (abréviations : `E` = `src/app/apporteur/dossier/[id]/[jeton]`, `P` = `src/app/[locale]/(admin)/[adminPrefix]/apporteurs`, `C` = `src/components/admin/apporteurs`, `F` = `src/features/apporteurs-reseau`) |
-| --- | --- |
-| 1   | `F/donnees.ts` (extraction), `src/server/auth/habilitations.ts`, `E/_vues/contexte.ts`, tests associés |
-| 2   | `E/EspaceCadre.tsx`, `E/EspaceCadre.spec.tsx`, `E/textes-espace.ts`, `E/_vues/{ActionReservee,LienInerte}.tsx`, `C/espace/BandeauLectureSeule.tsx` |
-| 3   | `E/page.tsx`, `E/entreprises/page.tsx`, `E/_vues/{VueAccueil,VueEntreprises}.tsx` |
-| 4   | `E/{mes-commissions,stats,factures}/page.tsx`, `E/_vues/{VueMesCommissions,VueStats,VueFactures}.tsx` |
-| 5   | `E/{documents,challenge,aide}/page.tsx`, `E/_vues/{VueDocuments,VueChallenge,VueAide}.tsx` |
-| 6   | `P/[id]/espace/**`, `C/espace/LienVoirEspace.tsx`, garde `tests/unit/apporteurs/la-vue-console-ne-fabrique-aucun-jeton.spec.ts`, e2e 17 |
-| 7   | `prisma/schema.prisma`, `prisma/migrations/<horodatage>_apporteur_connexions/**`, `F/journal-connexions{,-regles}.ts`, `src/lib/rgpd-reseau-apporteur.ts`, `src/lib/rgpd-erase.ts`, garde de migration |
-| 8   | `src/content/legal.ts` (paragraphe), `src/content/__tests__/la-notice-dit-vrai-sur-les-apporteurs.spec.ts` |
-| 9   | `F/donnees.ts` (`cache` seulement, **après** le lot 1), `E/layout.tsx`, `F/deconnexion.ts`, `E/actions-deconnexion.ts`, `src/app/apporteur/dossier/retrouver/actions.ts`, e2e 18 |
-| 10  | `F/journal-connexions-lecture.ts`, `C/fiche/{ConnexionsEspace,DerniereConnexion}.tsx`, `C/fiche/textes-connexions.ts` |
-| 11  | `P/[id]/page.tsx` et `P/[id]/__tests__/onglets-fiche.spec.tsx` (**après** le lot 2 de la refonte) |
-| 12  | `F/journal-connexions-allegement.ts`, `F/passage-quotidien.ts`, `src/content/legal.ts` (durée) |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `F/donnees.ts` (extraction), `src/server/auth/habilitations.ts`, `E/_vues/contexte.ts`, tests associés                                                                                                               |
+| 2   | `E/EspaceCadre.tsx`, `E/EspaceCadre.spec.tsx`, `E/textes-espace.ts`, `E/_vues/{ActionReservee,LienInerte}.tsx`, `C/espace/BandeauLectureSeule.tsx`                                                                   |
+| 3   | `E/page.tsx`, `E/entreprises/page.tsx`, `E/_vues/{VueAccueil,VueEntreprises}.tsx`                                                                                                                                    |
+| 4   | `E/{mes-commissions,stats,factures}/page.tsx`, `E/_vues/{VueMesCommissions,VueStats,VueFactures}.tsx`                                                                                                                |
+| 5   | `E/{documents,challenge,aide}/page.tsx`, `E/_vues/{VueDocuments,VueChallenge,VueAide}.tsx`                                                                                                                           |
+| 6   | `P/[id]/espace/**`, `C/espace/LienVoirEspace.tsx`, garde `tests/unit/apporteurs/la-vue-console-ne-fabrique-aucun-jeton.spec.ts`, e2e 17                                                                              |
+| 7   | `prisma/schema.prisma`, `prisma/migrations/<horodatage>_apporteur_connexions/**`, `F/journal-connexions{,-regles}.ts`, `src/lib/rgpd-reseau-apporteur.ts`, `src/lib/rgpd-erase.ts`, garde de migration               |
+| 8   | `src/content/legal.ts` (paragraphe), `src/content/__tests__/la-notice-dit-vrai-sur-les-apporteurs.spec.ts`                                                                                                           |
+| 9   | `F/donnees.ts` (`cache` seulement, **après** le lot 1), `E/layout.tsx`, `F/deconnexion.ts`, `E/actions-deconnexion.ts`, `src/app/apporteur/dossier/retrouver/actions.ts`, e2e 18                                     |
+| 10  | `F/journal-connexions-lecture.ts`, `C/fiche/{ConnexionsEspace,DerniereConnexion}.tsx`, `C/fiche/textes-connexions.ts`                                                                                                |
+| 11  | `P/[id]/page.tsx` et `P/[id]/__tests__/onglets-fiche.spec.tsx` (**après** le lot 2 de la refonte)                                                                                                                    |
+| 12  | `F/journal-connexions-allegement.ts`, `F/passage-quotidien.ts`, `src/content/legal.ts` (durée)                                                                                                                       |
 
 - `F/donnees.ts` est touché par les lots 1 et 9, **en séquence** (le lot 9 dépend du lot 1).
 - `src/content/legal.ts` est touché par les lots 8 et 12, **en séquence**.
