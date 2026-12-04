@@ -19,10 +19,9 @@ export { CONSENT_VERSION, TEXTE_CONSENTEMENT };
 export const NOM_PUBLIC = "Score IA TPE-PME";
 export const NB_QUESTIONS = 15;
 
-export const TITRE_PAGE = `${NOM_PUBLIC} : votre maturité IA en 4 minutes · Axion-IA`;
+export const TITRE_PAGE = `${NOM_PUBLIC} : test de maturité IA gratuit · Axion-IA`;
 export const H1 = `${NOM_PUBLIC} : où en est votre entreprise avec l'IA ?`;
-export const DESCRIPTION_PAGE =
-  "Un questionnaire gratuit pour situer la maturité IA de votre entreprise. Calcul dans votre navigateur, sans e-mail, sans compte.";
+export const DESCRIPTION_PAGE = `Où en est votre entreprise avec l’IA ? Un test gratuit de ${NB_QUESTIONS} questions : un score sur 100 et votre niveau, calculés dans votre navigateur, sans e-mail.`;
 
 export const DEFINITION = `Le ${NOM_PUBLIC} est un questionnaire gratuit de ${NB_QUESTIONS} questions qui situe la maturité d'une entreprise face à l'IA, sur une échelle de zéro à cent, à partir de sept critères : niveau d'avancement, stratégie, usages, équipe formée, temps gagné, budget et outils. Le calcul se fait dans votre navigateur, sans e-mail.`;
 

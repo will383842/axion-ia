@@ -12,7 +12,7 @@
  * - 11 slugs statiques générés par `getAllStackToolSlugs()` (cf. STACK_TOOLS).
  * - ISR `revalidate=3600` (les fiches outils bougent peu).
  * - Bilingue FR canonique + EN miroir.
- * - JSON-LD : Product (offers via pricingTier) + BreadcrumbList +
+ * - JSON-LD : WebPage (jamais Product) + BreadcrumbList +
  *   FAQ Speakable (questions canoniques dérivées de l'usage Axion-IA).
  * - Anti-doorway HCU 2024 : wordCount serveur ≥ 200 mots min → si seuil non
  *   atteint, page noindex (la donnée est riche par construction mais on
@@ -38,12 +38,7 @@ import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ToolLogo } from "@/components/sections/ToolLogo";
 import { Badge } from "@/components/ui/badge";
-import {
-  buildProductMetadata,
-  buildProductJsonLd,
-  buildFaqSpeakableJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { buildProductMetadata, buildWebPageJsonLd, buildFaqSpeakableJsonLd } from "@/lib/seo";
 import { STACK_CATEGORIES, type StackTool } from "@/content/stack-ia";
 import {
   getAllStackToolSlugs,
@@ -182,55 +177,15 @@ export default async function StackToolPage({ params }: Props) {
     },
   ];
 
-  // ----- JSON-LD Product -----
-  const productJsonLd = buildProductJsonLd({
+  // ----- JSON-LD WebPage -----
+  // Jamais `Product` : Axion-IA ne vend pas ces outils (audit SEO, V0-43).
+  // Le fil d'Ariane est émis par <Breadcrumbs />.
+  const webPageJsonLd = buildWebPageJsonLd({
     locale: loc,
     path: isFr ? `/stack-ia/${toolSlug}` : `/ai-stack/${toolSlug}`,
-    name: tool.name,
+    name: `${tool.name} — fiche Axion-IA`,
     description: detail[loc].summary,
-    brand: tool.vendor,
-    category: category ? category[loc].title : isFr ? "Outil IA" : "AI tool",
-    offer: {
-      availability: "InStock",
-      url: tool.url,
-    },
   });
-
-  // Enrich avec `additionalProperty` (Type SaaS + Hébergement) + `subjectOf`
-  // (lie l'item au WebPage parent pour AEO 2026) — étend l'objet retourné
-  // par la factory sans modifier la factory (qui sert d'autres pages).
-  const productJsonLdEnriched: Record<string, unknown> = {
-    ...productJsonLd,
-    subjectOf: {
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/${loc}${isFr ? "/stack-ia" : "/ai-stack"}/${toolSlug}#webpage`,
-      url: `${SITE_URL}/${loc}${isFr ? "/stack-ia" : "/ai-stack"}/${toolSlug}`,
-      name: `${tool.name} — fiche Axion-IA`,
-      inLanguage: loc,
-    },
-    additionalProperty: [
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Type" : "Type",
-        value: "SaaS",
-      },
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Tier pricing" : "Pricing tier",
-        value: pricingTierLabel[detail.pricingTier][loc],
-      },
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Hébergement" : "Hosting",
-        value: detail.hostingRegions.map((r) => hostingRegionLabel[r]).join(", "),
-      },
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Maturité d'adoption" : "Adoption maturity",
-        value: tool.maturity,
-      },
-    ],
-  };
 
   // ----- JSON-LD FAQ Speakable -----
   // Questions canoniques dérivées de l'usage Axion-IA — 4 Q/R par outil.
@@ -286,7 +241,7 @@ export default async function StackToolPage({ params }: Props) {
   return (
     <>
       {/* JSON-LD rendu dans le HTML servi (audit SEO 2026-11-11, I1) : visible des robots sans JS. */}
-      <JsonLd data={productJsonLdEnriched} />
+      <JsonLd data={webPageJsonLd} />
       <JsonLd data={faqJsonLd} scriptId="jsonld-stack-ia-tool-faq" />
 
       <Container className="border-border border-b py-3">

@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/transparence" : "/transparency",
     title: isFr
-      ? "Transparence IA — AI Act EU art. 50 · Axion-IA"
+      ? "Transparence sur l’usage de l’IA"
       : "AI transparency — EU AI Act art. 50 · Axion-IA",
     description: isFr
       ? "Contenus éditoriaux IA-assistés Axion-IA : politique de transparence conforme AI Act EU 2024/1689, persona Manon, sous-processeurs IA, droits RGPD."

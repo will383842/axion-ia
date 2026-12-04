@@ -43,27 +43,14 @@ const HORS_PERIMETRE: ReadonlyArray<RegExp> = [
   /src\/app\/tour-france-ia\//, // autre rendez-vous (visio de 30 min)
   /src\/server\/calendly\/type-rendez-vous\.ts$/,
   /src\/server\/calendly\/(?:rappels-appel|choix-rendez-vous|urls-par-defaut)\.ts$/,
-  // EXCEPTIONS PERMANENTES : « appel de cadrage » y désigne une AUTRE étape que l'appel gratuit de
-  // 45 min, l'échange que l'équipe a avec le client APRÈS une demande de devis qualifiée.
-  /src\/app\/\[locale\]\/demande-devis\/page\.tsx$/,
-  /src\/app\/\[locale\]\/demande-devis\/confirmation\/page\.tsx$/,
-  /src\/lib\/email\/templates\/quote-request-received\.tsx$/,
   // EN ATTENTE (même appel de 45 min, à passer en « Diagnostic IA ») : 1979 modifie _accueil/contenu.ts ;
-  // les kb et category-hub-content, par d'autres lots. transversal.ts n'est PLUS exclu en entier :
-  // seule une phrase est tolérée (voir TOLERES_EN_ATTENTE). À VIDER une fois ces PR fusionnées.
+  // le kb interventions-formations, par la PR 2900 (V0-37). À VIDER une fois ces PR fusionnées.
   /src\/app\/\[locale\]\/_accueil\/contenu\.ts$/,
-  /src\/server\/content[-]gen\/kb\/(?:un-a-un|interventions-formations|sites-web-augmentes)\.ts$/,
-  /src\/server\/content[-]gen\/lib\/category-hub-content\.ts$/,
+  /src\/server\/content[-]gen\/kb\/interventions-formations\.ts$/,
 ];
 
 /** Phrases précises tolérées en attente d'une autre PR (le reste du fichier reste gardé). */
-const TOLERES_EN_ATTENTE: ReadonlyArray<[RegExp, string]> = [
-  // PR 1861 (CGV) réécrit cette FAQ « facturation » : à retirer une fois 1861 fusionnée.
-  [
-    /src\/content\/transversal\.ts$/,
-    "établi sous 48 h ouvrées après l'appel de cadrage. Et si un imprévu",
-  ],
-];
+const TOLERES_EN_ATTENTE: ReadonlyArray<[RegExp, string]> = [];
 
 function estTolere(chemin: string, ligne: string): boolean {
   return TOLERES_EN_ATTENTE.some(([re, phrase]) => re.test(chemin) && ligne.includes(phrase));
@@ -127,11 +114,10 @@ describe("V1-19 — un seul nom pour l'appel : « Diagnostic IA, 45 min »", () 
     expect(fautes, fautes.join("\n")).toEqual([]);
   });
 
-  it("témoin : l'exception de transversal.ts vaut exactement 1 ligne (rougit quand la PR 1861 la retire)", () => {
+  it("témoin : transversal.ts n'a plus aucune exception, ni l'ancien nom", () => {
     const chemin = "src/content/transversal.ts";
-    const n = readFileSync(chemin, "utf8")
-      .split("\n")
-      .filter((l) => estTolere(chemin, l)).length;
-    expect(n).toBe(1);
+    const lignes = readFileSync(chemin, "utf8").split("\n");
+    expect(lignes.filter((l) => estTolere(chemin, l))).toEqual([]);
+    expect(lignes.filter((l) => ANCIENS_NOMS.test(l))).toEqual([]);
   });
 });

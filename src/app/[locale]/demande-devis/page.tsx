@@ -27,14 +27,14 @@ const COPY = {
     title: "Demande de devis qualifiée",
     titleEm: "pour projets sur-mesure",
     description:
-      "Pour l'IA Custom, les packs annuels ou les transformations multi-services : remplissez ce formulaire qualifié. Williams vous recontactera pour un appel de cadrage personnalisé.",
+      "Pour l'IA Custom, les packs annuels ou les transformations multi-services : remplissez ce formulaire qualifié. Williams vous recontactera pour échanger sur votre besoin.",
     breadcrumb: "Demande de devis",
   },
   en: {
     title: "Qualified quote request",
     titleEm: "for custom projects",
     description:
-      "For custom AI, annual packs, or multi-department transformations: fill in this qualified form. Williams will get back to you for a personalized scoping call.",
+      "For custom AI, annual packs, or multi-department transformations: fill in this qualified form. Williams will get back to you to discuss your need.",
     breadcrumb: "Quote request",
   },
 } as const;
