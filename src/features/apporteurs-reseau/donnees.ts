@@ -53,6 +53,7 @@ import { argentEnJeu, retraitDe } from "./retrait";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { regleDe, versionAuMoins, type RegleAttribution } from "./regle-attribution";
 import { lireIbanClair } from "./iban-purge";
+import { depotAutorise, MESSAGE_DOSSIER_FERME } from "./dossier-ferme";
 
 // Antivirus muet : une alerte Sentry par 15 minutes au plus (garde en mémoire), sans donnée
 // personnelle — la garde est celle du dépôt commun (FAC-6), le canal celui du réseau.
@@ -561,8 +562,19 @@ export async function deposerPiece(
   let pieceId = "";
   let remplacees = 0;
   let introuvable = false;
+  let dossierFermeRefuse = false;
   await prisma.$transaction(
     async (tx) => {
+      // Garde « dossier fermé » au plus près de l'écriture : le statut est relu ICI, dans la
+      // transaction, avant toute écriture (les appelants ne sont qu'un pré-contrôle).
+      const dossier = await tx.apporteurReseau.findUnique({
+        where: { id: apporteurId },
+        select: { statut: true },
+      });
+      if (dossier && !depotAutorise(dossier.statut, type)) {
+        dossierFermeRefuse = true;
+        return;
+      }
       if (type === "autre") {
         // Plusieurs pièces « autre » coexistent : seule la pièce visée est remplacée.
         if (origine?.remplaceId) {
@@ -610,6 +622,7 @@ export async function deposerPiece(
     },
     { timeout: 15_000 },
   );
+  if (dossierFermeRefuse) return { ok: false, message: MESSAGE_DOSSIER_FERME };
   if (introuvable) return { ok: false, message: "Pièce à remplacer introuvable." };
   // Attestation URSSAF ou immatriculation : Williams est alerté tout de suite (une seule fois par
   // pièce). Une panne d'envoi ne doit jamais faire échouer le dépôt de l'apporteur.
