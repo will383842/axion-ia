@@ -30,6 +30,7 @@ import {
   type IssueRenvoi,
   type LigneEmail,
 } from "@/features/admin-emails/query";
+import { AdresseEnErreur } from "@/components/admin/contacts/AdresseEnErreur";
 import { depuisCombienDeTemps } from "@/server/email/serie-echecs";
 import {
   renvoyerEchecsEnLotFormulaire,
@@ -107,11 +108,14 @@ function CarteEmail({
   base,
   adminPrefix,
   lien,
+  adresseEnErreur,
 }: {
   r: LigneEmail;
   base: string;
   adminPrefix: string;
   lien: (modif: Partial<FiltresEmails>) => string;
+  /** L'adresse du destinataire est en rebond dur (lu par la page, jamais ici). */
+  adresseEnErreur: boolean;
 }): React.ReactElement {
   const ton = tonDeLigne(r);
   const numero = r.objet?.match(NUMERO_DEVIS)?.[0] ?? null;
@@ -141,7 +145,9 @@ function CarteEmail({
             {r.objet ?? r.template}
           </Link>
           {r.objet ? <span className="admin-meta-small">{r.template}</span> : null}
-          <span className="admin-meta-small break-all">{r.recipient}</span>
+          <span className="admin-meta-small break-all">
+            {r.recipient} <AdresseEnErreur actif={adresseEnErreur} />
+          </span>
           {r.client ? (
             <span className="admin-meta-small">
               <Link
@@ -366,6 +372,7 @@ export function VueEmails({
   filtres,
   adminPrefix,
   nbGabaritsDeclares,
+  adressesEnErreur,
 }: {
   donnees: ChargementEmails;
   /** Ce qui est resté à quai, INDÉPENDAMMENT des filtres de l'écran. */
@@ -376,6 +383,8 @@ export function VueEmails({
   adminPrefix: string;
   /** Taille du registre des gabarits, DÉRIVÉE par la page — jamais un chiffre écrit ici (lot 3). */
   nbGabaritsDeclares: number;
+  /** Adresses (minuscules) du lot affiché revenues en erreur définitive — lues par la page. */
+  adressesEnErreur?: ReadonlySet<string>;
 }): React.ReactElement {
   const base = `/fr/${adminPrefix}/emails-envoyes`;
 
@@ -752,6 +761,7 @@ export function VueEmails({
                       base={base}
                       adminPrefix={adminPrefix}
                       lien={lien}
+                      adresseEnErreur={adressesEnErreur?.has(r.recipient.toLowerCase()) ?? false}
                     />
                   ))}
                 </ul>
