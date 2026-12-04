@@ -10,8 +10,10 @@ const etat = vi.hoisted(() => ({
   origines: [] as Ligne[],
 }));
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma: Record<string, unknown> = {
+    // La neutralisation des envois Zoho ouvre sa propre transaction : le double la rejoue.
+    $transaction: async (f: (t: unknown) => unknown) => f(prisma),
     contactGuideReseau: {
       findMany: async (args: unknown) => {
         etat.appels.push({ op: "findMany", args });
@@ -44,10 +46,15 @@ vi.mock("@/lib/prisma", () => ({
         return {};
       },
     },
+    // Envois Zoho écrits à la main : neutralisés par l'empreinte, même sans fiche personne.
+    emailZohoEnvoye: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    // `SELECT to_regclass(...)` : la table des envois Zoho existe.
+    $queryRaw: async () => [{ ok: true }],
     clientContactAdresse: { findMany: async () => [] },
     rencontreParticipant: { findMany: async () => [] },
-  },
-}));
+  };
+  return { prisma };
+});
 vi.mock("@/lib/security/email-hash", () => ({
   hashEmailForLookup: (e: string) => `h:${e.trim().toLowerCase()}`,
 }));

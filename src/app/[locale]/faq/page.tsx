@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "AI FAQ · Frequently asked questions · Axion-IA",
     description:
       locale === "fr"
-        ? "Questions fréquentes sur les interventions IA, l'audit, l'implémentation, la souveraineté des données, la facturation."
+        ? "Questions fréquentes sur les interventions IA, l'audit, l'implémentation, la souveraineté des données et la facturation. Des réponses directes, sans jargon."
         : "Frequently asked questions on AI sessions, audit, implementation, data sovereignty, billing.",
   });
   return {

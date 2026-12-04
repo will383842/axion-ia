@@ -1,11 +1,11 @@
-// Fiche locale Lille : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18.
+// Fiche locale Lille : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18 ; institutions et textes revus le 2026-12-02.
 // Aucun chiffre sans source (voir les champs url*) ; la prose ne reprend que ces champs.
 import type { FicheLocale } from "./types";
 
 export const FICHE_LILLE: FicheLocale = {
   slug: "lille",
   nomVille: "Lille",
-  dateFiche: "2026-11-18",
+  dateFiche: "2026-12-02",
   population: {
     valeur: 238246,
     source: "INSEE, population municipale, via geo.api.gouv.fr",
@@ -178,42 +178,42 @@ export const FICHE_LILLE: FicheLocale = {
       categorie: "universite",
       url: "https://www.univ-lille.fr/",
       role: "université lilloise",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "EuraTechnologies",
       categorie: "technopole",
       url: "https://www.euratechnologies.com/",
-      role: "site d’innovation lillois qui réunit entreprises tech, startups, laboratoires et écoles",
-      consulteLe: "2026-11-18",
+      role: "site d’excellence et d’innovation qui réunit entreprises tech, startups, laboratoires, écoles, fablabs et investisseurs",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aéroport de Lille",
       categorie: "aeroport",
       url: "https://www.lille.aeroport.fr/",
       role: "aéroport de la métropole",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
   ],
   prose: {
     tissu:
-      "Lille compte 9 176 établissements employeurs privés et 117 695 salariés au 31 décembre 2025 (Urssaf). Les activités scientifiques, techniques et administratives en regroupent 1 894 et le commerce 1 707. Suivent l’hébergement-restauration (1 389) et les autres services (1 045). L’information et la communication regroupent 584 établissements et 10 031 salariés.",
+      "À Lille, le fichier de l’Urssaf établit au 31 décembre 2025 le nombre d’établissements employeurs privés à 9 176, pour 117 695 salariés. Deux familles se détachent : les activités scientifiques, techniques et administratives (1 894 établissements, 20 684 salariés) et le commerce (1 707 établissements, 15 065 salariés). L’hébergement-restauration emploie 10 764 personnes dans 1 389 établissements, les autres services 6 441 dans 1 045. Moins nombreux mais bien employeurs, 584 établissements d’information et de communication rassemblent 10 031 salariés ; les 115 établissements de l’agroalimentaire en emploient 1 234.",
     ecosysteme:
-      "L’Université de Lille est le repère de la formation supérieure. EuraTechnologies, site d’innovation lillois, réunit entreprises tech, startups, laboratoires et écoles. L’aéroport de Lille est celui de la métropole. Nous ne citons aucune entreprise : même une marque installée dans un lieu d’innovation pourrait passer pour notre client.",
-    zone: "La Métropole Européenne de Lille rassemble 95 communes et 1 194 040 habitants. La Journée IA a lieu dans vos locaux, à Lille ou dans l’une de ces communes, sans bureau sur place. La politique de déplacement précise le cadre. Parmi les communes de l’intercommunalité : Allennes-les-Marais, Annœullin, Anstaing, Armentières, Aubers. Le matin : audit (2 à 4 h selon l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes.",
+      "L’Université de Lille ouvre la liste des repères. EuraTechnologies suit : son site la présente comme un lieu d’excellence et d’innovation où cohabitent entreprises tech, startups, laboratoires, écoles, fablabs et investisseurs. L’aéroport de Lille ferme la marche. Parmi toutes les entreprises installées sur le site d’innovation, nous n’en citons aucune, car une marque placée près de notre offre passerait pour un client, ce qu’elle n’est pas. Les adresses de ces trois organismes ont été relues avant publication.",
+    zone: "La Métropole Européenne de Lille s’étend sur 95 communes et 1 194 040 habitants. Roubaix, Tourcoing, Villeneuve-d’Ascq, Armentières, Marcq-en-Barœul, Seclin, Wasquehal, Haubourdin ou Lambersart en sont. Sans bureau à Lille, nous organisons la journée chez vous ; un premier échange gratuit de 45 minutes en fixe la date et l’adresse. Au programme : audit de 2 à 4 h le matin, formation de 4 h l’après-midi, 15 personnes au plus.",
   },
   faqLocale: [
     {
-      q: "À quoi ressemble le tissu d’entreprises de Lille ?",
-      a: "L’Urssaf compte 9 176 établissements employeurs privés à Lille en 2025. Les services scientifiques, techniques et administratifs sont en tête (1 894), devant le commerce (1 707) et l’hébergement-restauration (1 389). Les activités de service dominent donc nettement. Les chiffres viennent du jeu de données Urssaf par commune et APE, consultable en ligne par le lien de la fiche.",
+      q: "Le numérique domine-t-il à Lille ?",
+      a: "Non. L’information et la communication regroupent 584 établissements sur 9 176 et 10 031 salariés sur 117 695 : c’est visible, pas dominant. Le commerce (1 707 établissements) et les autres services (1 045) sont plus nombreux en établissements. La journée ne suppose aucun profil technique, seulement des dossiers réels, des courriels et des devis à traiter avec un assistant IA.",
     },
     {
-      q: "Quelles communes autour de Lille sont couvertes ?",
-      a: "Les 95 communes de la Métropole Européenne de Lille, en venant chez vous : nous n’avons pas de bureau sur place. Le Diagnostic IA gratuit de 45 minutes permet de fixer la date et l’adresse de la journée. Exemples de communes concernées : Wavrin, Wervicq-Sud, Wicres, Willems.",
+      q: "La journée peut-elle se tenir à Roubaix, Tourcoing ou Villeneuve-d’Ascq ?",
+      a: "Oui, partout dans les 95 communes, de Roubaix à Wattrelos et de Lambersart à Seclin. Aucun bureau lillois : l’audit du matin comme l’atelier de l’après-midi se tiennent dans vos locaux. Le premier échange gratuit, 45 minutes, sert à choisir le jour, l’adresse et le nombre de participants, avant toute réservation de la journée elle-même.",
     },
     {
-      q: "EuraTechnologies est-elle votre partenaire ?",
-      a: "Non. EuraTechnologies, qui réunit entreprises tech, startups, laboratoires et écoles, est citée comme repère institutionnel de l’écosystème lillois, comme l’Université de Lille. Nous n’avons aucun partenariat avec elles et nous ne nommons aucune entreprise. Les liens vers chaque site officiel figurent en bas de page, avec la date de consultation.",
+      q: "Citez-vous des startups d’EuraTechnologies ?",
+      a: "Non. EuraTechnologies n’est mentionnée que comme repère de l’écosystème lillois, comme l’Université de Lille et l’aéroport. Aucune startup, aucune entreprise hébergée sur le site n’est nommée, et aucun partenariat ne nous lie à ces organismes. Ils ne sont cités que pour situer la métropole, sans lien avec nos journées de travail.",
     },
   ],
 };

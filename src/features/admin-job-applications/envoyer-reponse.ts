@@ -36,7 +36,7 @@
 
 import { createHash } from "node:crypto";
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { renderEmailTemplate } from "@/lib/email/templates";
@@ -208,7 +208,7 @@ export async function ecrireEtEnfilerReponse(
       ...(lienSuppression ? { lienSuppression } : {}),
     });
   } catch (e) {
-    Sentry.captureException(e);
+    capturerException(e);
     return { ecrit: false, error: "render_failed" };
   }
 
@@ -278,7 +278,7 @@ export async function ecrireEtEnfilerReponse(
       return { replyId: reponse.id };
     })
     .catch((e: unknown) => {
-      Sentry.captureException(e);
+      capturerException(e);
       return null;
     });
 
@@ -299,7 +299,7 @@ export async function ecrireEtEnfilerReponse(
     });
     misEnFile = r.enqueued;
   } catch (e) {
-    Sentry.captureException(e);
+    capturerException(e);
   }
 
   if (!misEnFile) {
@@ -312,7 +312,7 @@ export async function ecrireEtEnfilerReponse(
           errorMsg: "enqueue_failed (file d'envoi indisponible)",
         },
       })
-      .catch((e: unknown) => Sentry.captureException(e));
+      .catch((e: unknown) => capturerException(e));
     return { ecrit: true, enfile: false, replyId, error: "enqueue_failed" };
   }
 

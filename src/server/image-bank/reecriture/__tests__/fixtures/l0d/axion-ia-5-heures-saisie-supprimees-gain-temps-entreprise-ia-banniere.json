@@ -1,0 +1,43 @@
+{
+  "title": "Moins de saisie le soir : l'IA au service de votre équipe",
+  "alt": "Sphère lumineuse orange aspirant des factures et papiers éparpillés dans un grand entrepôt sombre, un homme debout en face",
+  "caption": "Une façon d'imaginer la paperasse qui s'efface pour laisser du temps à votre équipe.",
+  "description": "Bons de livraison ressaisis à la main chaque soir, votre équipe s'y reconnaît ? Sur l'image, un homme se tient debout dans un vaste entrepôt sombre. Face à lui, une sphère lumineuse orange aspire un nuage de factures et de feuilles. D'autres papiers jonchent le sol. Prenons l'exemple d'une PME de transport : les bons arrivent par dizaines, quelqu'un doit tout retaper, et les soirées s'allongent. Il existe une réponse simple : un assistant lit les documents et prépare la saisie ; votre équipe relit et valide. C'est la mise en place sur mesure (l'outil s'installe chez vous, avec vos logiciels et votre façon de travailler). Rien de technique à préparer de votre côté. Parlons-en : écrivez-nous. Pour commencer : la Journée IA, dans vos locaux, à partir de vos vrais dossiers.",
+  "aiSummary": "Axion-IA aide les PME à passer moins de temps à ressaisir leurs documents, grâce à une mise en place sur mesure qui s'adapte à leur façon de travailler. On commence par une journée, dans vos locaux.",
+  "metaTitle": "Moins de ressaisie, plus de temps pour votre équipe",
+  "metaDescription": "Une sphère lumineuse aspire des factures dans un entrepôt : Axion-IA aide les PME à passer moins de soirées sur la saisie. Parlons-en, écrivez-nous.",
+  "ogTitle": "Moins de saisie le soir pour votre équipe",
+  "ogDescription": "Des factures aspirées par une sphère lumineuse : une image pour penser à la paperasse qui s'allège dans votre PME.",
+  "embedTitle": "Axion-IA : alléger la saisie des documents en PME",
+  "keywordsPrimary": "moins de saisie manuelle en PME",
+  "keywordsSecondary": [
+    "gagner du temps sur la paperasse",
+    "bons de livraison transport",
+    "mise en place sur mesure",
+    "équipe moins sous pression",
+    "Journée IA PME",
+    "assistant de saisie de documents"
+  ],
+  "liens": ["/fr/implementation", "/fr/journee-ia", "/fr/contact", "/fr/implantations"],
+  "faq": [
+    {
+      "question": "À quoi sert concrètement cette mise en place ?",
+      "reponse": "Un assistant lit vos documents, comme les bons de livraison ou les factures, et prépare la saisie. Votre équipe relit et valide. Le but : passer moins de temps sur les mêmes gestes et alléger les fins de journée."
+    },
+    {
+      "question": "Faut-il des compétences techniques pour commencer ?",
+      "reponse": "Non, rien de technique à préparer. On part de vos vrais dossiers et de votre façon de travailler, dans vos locaux. On commence par une journée pour repérer où l'IA peut vous aider en premier."
+    },
+    {
+      "question": "Cela convient-il à une PME de transport ?",
+      "reponse": "Oui, c'est un bon exemple : bons de livraison, factures, justificatifs reviennent chaque jour. On regarde comment votre équipe travaille, tâche par tâche, puis on met en place ce qui allège le plus."
+    }
+  ],
+  "angle": {
+    "profil": "PME",
+    "situation": "Bons de livraison ressaisis à la main chaque soir",
+    "secteur": "transport",
+    "processus": ["paperasse-facturation"],
+    "offre": "implementation"
+  }
+}

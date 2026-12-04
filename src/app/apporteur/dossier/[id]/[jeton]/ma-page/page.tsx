@@ -1,0 +1,156 @@
+// MA PAGE SUR LE SITE — l'écran de l'apporteur signé (lot 39, PR 4).
+//
+// `/apporteur/dossier/<apporteurId>/<jeton>/ma-page` : rappel du RIB (lecture seule), photo, réponses, case
+// d'accord (texte complet de la clause), état de la page. Composants serveur, sauf le formulaire. Lien faux,
+// dossier non signé, mode restreint, résilié, retiré, clause non en vigueur : la page neutre (jamais un 404).
+// Aucun nom de famille n'est affiché ni envoyé.
+
+import type { Metadata } from "next";
+
+import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { lireVuePageEquipe } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import {
+  CLAUSE_PAGE_EQUIPE,
+  CRITERES_PHOTO,
+} from "@/features/apporteurs-reseau/page-equipe-regles";
+import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { QUESTIONNAIRES, QUESTIONS_COMMUNES_V1 } from "@/lib/equipe/donnees";
+
+import { Coquille, EcranInvalide } from "../Coquille";
+import { EspaceCadre } from "../EspaceCadre";
+
+import { FormulairePage } from "./FormulairePage";
+import { TEXTES_PAGE as T } from "./textes";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: "Ma page sur le site — Axion-IA" },
+  robots: { index: false, follow: false, nocache: true },
+  referrer: "same-origin",
+};
+
+interface PageProps {
+  params: Promise<{ id: string; jeton: string }>;
+}
+
+const LIEN =
+  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+
+export default async function MaPageApporteur({ params }: PageProps) {
+  const { id, jeton } = await params;
+  const dossier =
+    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
+  if (!dossier || etatDeLaPage(dossier.statut) !== "signe" || dossier.restreint) {
+    return (
+      <Coquille>
+        <EcranInvalide />
+      </Coquille>
+    );
+  }
+  const vue = await lireVuePageEquipe(dossier);
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  if (!vue.eligible) {
+    return (
+      <EspaceCadre
+        actif="accueil"
+        base={base}
+        id={dossier.id}
+        jeton={jeton}
+        prenom={dossier.prenom}
+        titre={T.titre}
+      >
+        <p className="bg-paper border-border mt-5 rounded-2xl border p-4 text-[16px]">
+          {T.indispo}
+        </p>
+        <a href={base} className={`${LIEN} mt-6`}>
+          {T.retour}
+        </a>
+      </EspaceCadre>
+    );
+  }
+
+  const questions = QUESTIONNAIRES.apporteur.v1!.questions.map((q) => ({
+    id: q.id,
+    libelle: q.libelle,
+    obligatoire: q.obligatoire,
+    max: q.max,
+  }));
+  const peutEnvoyer =
+    vue.etat === "aucune" || vue.etat === "retiree" || vue.etat === "photo_a_refaire";
+  const phrase = vue.etat === "aucune" ? null : T.etats[vue.etat];
+
+  return (
+    <EspaceCadre
+      actif="accueil"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre={T.titre}
+    >
+      <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
+
+      {phrase ? (
+        <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
+          <p className="text-[17px] font-bold">{phrase}</p>
+          {vue.etat === "photo_a_refaire" ? (
+            <p className="mt-1 text-[16px]">
+              {(vue.motifPhoto ? T.motifs[vue.motifPhoto] : null) ?? T.motifs.autre}
+            </p>
+          ) : null}
+          {vue.etat === "en_ligne" && vue.slug ? (
+            <a href={`/fr/equipe/${vue.slug}`} className={`${LIEN} mt-1`}>
+              {T.voirLaPage}
+            </a>
+          ) : null}
+        </section>
+      ) : null}
+
+      <section
+        className="bg-paper border-border mt-5 rounded-2xl border p-4"
+        aria-labelledby="rib-page"
+      >
+        <h2 id="rib-page" className="font-serif text-[20px] font-medium">
+          {T.ribTitre}
+        </h2>
+        <p className="mt-1 text-[16px]">
+          {dossier.ibanMasque ? T.ribOk(dossier.ibanMasque) : T.ribOkSansMasque}
+        </p>
+        <a href={base} className={`${LIEN} mt-1`}>
+          {T.ribLien}
+        </a>
+      </section>
+
+      {peutEnvoyer ? (
+        <FormulairePage
+          id={dossier.id}
+          jeton={jeton}
+          prenom={dossier.prenom}
+          questions={questions}
+          aDejaUnePhoto={vue.aUnePhoto && vue.etat !== "retiree" && vue.etat !== "photo_a_refaire"}
+          presentationMin={QUESTIONS_COMMUNES_V1.presentationMin}
+          criteres={CRITERES_PHOTO}
+          clause={{ titre: CLAUSE_PAGE_EQUIPE.titre, texte: CLAUSE_PAGE_EQUIPE.texte }}
+        />
+      ) : null}
+
+      {vue.etat !== "aucune" && vue.etat !== "retiree" ? (
+        <section className="mt-8" aria-labelledby="retrait-page">
+          <h2 id="retrait-page" className="font-serif text-[20px] font-medium">
+            {T.retraitTitre}
+          </h2>
+          <p className="text-fg-soft mt-1 text-[16px] leading-relaxed">{T.retraitLigne}</p>
+          <a href={`${base}/aide`} className={`${LIEN} mt-1`}>
+            {T.retraitLien}
+          </a>
+        </section>
+      ) : null}
+
+      <a href={base} className={`${LIEN} mt-8`}>
+        {T.retour}
+      </a>
+    </EspaceCadre>
+  );
+}

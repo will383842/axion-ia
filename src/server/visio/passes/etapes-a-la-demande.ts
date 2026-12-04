@@ -589,7 +589,8 @@ export async function lireDonneesEmailSuivi(
       origine: true,
       statut: true,
       clientId: true,
-      adresses: { select: { email: true, nature: true } },
+      // Plan 39-4 : une adresse neutralisée n'est jamais l'adresse d'envoi.
+      adresses: { where: { effaceLe: null }, select: { email: true, nature: true } },
     },
   });
   if (!contact || contact.clientId !== r.clientId) {

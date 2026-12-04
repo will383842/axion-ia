@@ -91,7 +91,7 @@ describe("déclaration d'entreprise — règles pures (art. 3.2)", () => {
         { ...base, statut: "confirmee", contactEnvoyeAt: le, protegeeJusquAt: fin },
         le,
       ),
-    ).toEqual({ etat: "reservee", jusquAu: fin });
+    ).toEqual({ etat: "confirmee", jusquAu: fin });
     // Échue : expirée, avec sa date de fin.
     expect(
       etatPourApporteur(
@@ -120,8 +120,11 @@ describe("déclaration d'entreprise — règles pures (art. 3.2)", () => {
       a_l_etude: "À l'étude",
       sans_reponse: "En attente d'une réponse — nous revenons vers vous",
       reservee: "Réservée",
+      confirmee: "Confirmée",
       non_disponible: "Non disponible",
       expiree: "Expirée",
+      // Art. 3.5 (file d'attente) : ni rang, ni occupant, ni date.
+      en_attente: "En attente (l'entreprise n'est pas disponible pour le moment)",
     });
   });
 });

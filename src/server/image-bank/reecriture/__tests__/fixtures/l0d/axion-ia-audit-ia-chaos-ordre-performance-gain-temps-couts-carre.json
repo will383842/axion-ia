@@ -1,0 +1,43 @@
+{
+  "title": "Audit IA : mettre de l'ordre dans vos mails et papiers",
+  "alt": "Loupe sur une puce IA orange, entre un amas de fils, de papiers et de points d'interrogation et quatre pastilles à droite",
+  "caption": "Du fouillis de papiers et de rappels aux quatre pastilles bien rangées : un schéma pour se demander par où commencer, ce que l'audit aide à voir.",
+  "description": "Mails, papiers et rappels s'emmêlent, et vous ne savez plus quoi traiter d'abord ? À gauche de l'image, des fils enchevêtrés portent des points d'interrogation, des documents, une enveloppe et des horloges. Au centre, une loupe grossit une puce orange marquée IA. À droite, des flèches orange partent vers quatre pastilles : performance, gain de temps, réduction des coûts et décisions éclairées. Prenons l'exemple d'un artisan seul à tout gérer : devis à rédiger, factures à envoyer, clients à rappeler, et tout cela le soir. L'audit commence par regarder comment vous travaillez, tâche par tâche. Il repère ce qui vous fait perdre du temps et classe les pistes par priorité, pour que l'IA (des outils comme ChatGPT ou Claude, réglés pour votre métier) arrive là où elle vous sert vraiment. Rien de technique à préparer : on part de vos vrais dossiers. Parlons-en : écrivez-nous. Pour commencer : la Journée IA, avec l'audit le matin et la formation l'après-midi.",
+  "aiSummary": "Un audit IA regarde comment vous travaillez et repère ce qui vous prend du temps, puis classe les pistes par priorité. Axion-IA le propose partout en France, seul ou avec la Journée IA.",
+  "metaTitle": "Audit IA : remettre de l'ordre dans vos mails et papiers",
+  "metaDescription": "Mails et papiers s'emmêlent comme les fils de l'image ? L'audit Axion-IA part de vos dossiers, pour repérer où gagner du temps. Écrivez-nous pour en parler.",
+  "ogTitle": "Audit IA : de l'amas de papiers à des priorités claires",
+  "ogDescription": "Une loupe sur la puce IA, des fils enchevêtrés à gauche, des repères clairs à droite : l'audit pour savoir quoi traiter d'abord.",
+  "embedTitle": "Audit IA Axion-IA : du désordre aux priorités",
+  "keywordsPrimary": "audit IA pour TPE",
+  "keywordsSecondary": [
+    "audit IA artisan",
+    "gagner du temps sur les papiers",
+    "mails et rappels",
+    "priorités de l'entreprise",
+    "Journée IA",
+    "partout en France"
+  ],
+  "liens": ["/fr/audit", "/fr/journee-ia", "/fr/contact", "/fr/implantations"],
+  "faq": [
+    {
+      "question": "Que regarde l'audit dans ma petite entreprise ?",
+      "reponse": "On regarde comment vous travaillez, tâche par tâche : mails, devis, papiers, rappels. Puis on repère les plus gros gains et on les classe par priorité, avec vous."
+    },
+    {
+      "question": "Dois-je préparer quelque chose avant l'audit ?",
+      "reponse": "Rien de technique. On part de vos vrais dossiers, tels qu'ils sont. Vous nous expliquez vos priorités et ce qui vous pèse le plus au quotidien."
+    },
+    {
+      "question": "L'audit peut-il se faire seul ?",
+      "reponse": "Oui. Chaque prestation peut être prise seule ou s'inscrire dans un plan d'ensemble. La Journée IA associe l'audit le matin et la formation des équipes l'après-midi."
+    }
+  ],
+  "angle": {
+    "profil": "TPE",
+    "situation": "Mails, papiers et rappels s'emmêlent sans savoir quoi traiter d'abord",
+    "secteur": "artisan",
+    "processus": ["paperasse-facturation", "devis-relances"],
+    "offre": "audit"
+  }
+}

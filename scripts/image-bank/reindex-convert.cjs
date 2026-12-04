@@ -20,10 +20,7 @@ const path = require("path");
 const sharp = require("sharp");
 
 const WT_ROOT = path.join(__dirname, "..", "..");
-const MANIFEST = path.join(
-  WT_ROOT,
-  "_AUDIT/image-bank-reindex-2026-07/00-rename-manifest.json"
-);
+const MANIFEST = path.join(WT_ROOT, "_AUDIT/image-bank-reindex-2026-07/00-rename-manifest.json");
 const SOURCE_ROOT = "C:/Users/willi/Documents/Projets/Axion-IA/Images Axion-IA";
 const OUTPUT_DIR = path.join(WT_ROOT, "public/images");
 

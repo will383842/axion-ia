@@ -35,6 +35,7 @@
 import { idsPiecesDevisAContresigner } from "@/server/qualiopi/documents/signature/pieces-en-attente";
 import * as E from "@/components/admin/dossier-client/fiche/emplacements";
 import { FilDesEchanges } from "@/components/admin/dossier-client/FilDesEchanges";
+import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import {
   demandesEnEchanges,
   lireDemandesDeLaFiche,
@@ -254,6 +255,12 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
   // Le rôle est consulté AVANT toute lecture du dossier (régime A2, voir plus bas).
   const voitEchanges = peutVoirLesEchanges(acces.role);
 
+  // Décision de Will (30/11/2026) : l'adresse du destinataire d'un e-mail du fil n'est lisible
+  // que par les administrateurs. Le prédicat est celui des fiches (`peutVoirEmailsDesFiches`),
+  // jamais une liste recopiée ici. Faux pour tout autre rôle : l'adresse n'est alors ni lue, ni
+  // portée par les données du fil.
+  const voitAdressesEmails = peutVoirEmailsDesFiches(acces.role);
+
   const client = await E.lireClient360Cache(id);
   if (!client) notFound();
 
@@ -349,7 +356,9 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
     const [rendezVous, questionnairesBandeau, filBandeau, prestationsBandeau] = await Promise.all([
       lire("rendez_vous", lireRencontresDuClient(id)),
       lire("questionnaire", lireQuestionnairesDeLaFiche(id)),
-      lire("email", lireFilDesEchanges(id, adminPrefix)),
+      // Même drapeau que l'onglet E-mails : `lireFilDesEchanges` est mémoïsé PAR ARGUMENTS, deux
+      // valeurs différentes feraient lire le journal deux fois pour la même page.
+      lire("email", lireFilDesEchanges(id, adminPrefix, voitAdressesEmails)),
       lire("prestations", lireProjetsDuClient(id)),
     ]);
     rendezVousLus = rendezVous;
@@ -428,7 +437,8 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
     );
   } else if (voitEchanges && onglet === "emails") {
     const [fil, demandesFil] = await Promise.all([
-      lireFilDesEchanges(id, adminPrefix),
+      // `voitAdressesEmails` : l'adresse du destinataire, et pour les administrateurs seulement.
+      lireFilDesEchanges(id, adminPrefix, voitAdressesEmails),
       lireDemandesDeLaFiche(id, acces.role).catch(() => null),
     ]);
     const panneDemandes =

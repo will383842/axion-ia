@@ -14,7 +14,7 @@
 // consentement. Les y ajouter ferait disparaître la bannière tout en laissant
 // le pixel se charger — un manquement, pas une optimisation.
 //
-// `MetaPixel`, `CookieConsent` (texte de la bannière) et `MerciLeadMeta`
+// `MetaPixel` et `CookieConsent` (texte de la bannière)
 // lisent tous cette fonction : on ne peut pas en changer un sans voir les autres.
 
 /**
@@ -23,7 +23,7 @@
  * Avant, le préfixe `/apporteur-affaires` couvrait tout ce qui commençait par lui. La grille
  * de référence des commissions (`/apporteur-affaires/commissions`), un document pour les
  * apporteurs et non une page de campagne, aurait chargé le pixel — et rendu fausse la
- * politique cookies, qui ne le nomme que sur ces quatre pages. Toute nouvelle page du tunnel
+ * politique cookies, qui ne le nomme que sur ces pages. Toute nouvelle page du tunnel
  * s'ajoute ICI, explicitement, avec la phrase de `preferences-cookies`.
  *
  * ⚠️ 2026-09-04 : `/facebook` n'est PLUS servi (301 vers `/apporteur-affaires`, `next.config.ts`
@@ -31,12 +31,11 @@
  */
 const TUNNEL_FACEBOOK_PAGES: ReadonlySet<string> = new Set([
   "/apporteur-affaires",
-  "/apporteur-affaires/merci",
   "/apporteur-affaires/video",
   "/apporteur-affaires/video/merci",
 ]);
 
-/** True si le chemin est une page du tunnel Facebook (landing ou page merci). */
+/** True si le chemin est une page du tunnel Facebook (landing ou page vidéo). */
 export function isRouteTunnelFacebook(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
   const sansLocale = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "").replace(/\/+$/, "");

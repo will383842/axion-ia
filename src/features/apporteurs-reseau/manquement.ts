@@ -27,7 +27,8 @@ import { prisma } from "@/lib/prisma";
 import { existsInR2 } from "@/lib/r2-storage";
 import { enqueueEmail } from "@/server/queue/queues";
 
-import { dateFr } from "./autofacture-donnees";
+import { dateFr, jourParis, totalTtcPieceCents } from "./autofacture-donnees";
+import { figerPiece, piecesFigees, piecesFigeesDisponible, regimeApplicableAu } from "./tva-pieces";
 import {
   ACTIVITE_NEUTRALISATION,
   allouerNumerosAutofacture,
@@ -61,6 +62,9 @@ export interface LigneAffaire {
   autofactureNumero: string | null;
   autofactureEmiseAt: Date | null;
   parrainage: boolean;
+  /** Relevé mensuel : repris tels quels sur la ligne de neutralisation (jamais recalculés). */
+  regleAppliquee?: string | null;
+  versionContrat?: string | null;
 }
 
 export type Piece = { r2Key: string; filename: string };
@@ -103,6 +107,26 @@ export async function retenir(
   periodeLibelle = `annulation pour manquement au ${dateFr(maintenant)} (art. 4.5 bis)`,
 ): Promise<{ ok: boolean; avoir?: Piece; avertissement?: string; numero?: string }> {
   const montant = l.montantCents ?? 0;
+  // L'avoir de neutralisation prend le régime de l'AUTOFACTURE qu'il rectifie (figé sur sa pièce),
+  // jamais celui de la fiche : un apporteur passé en franchise depuis garde un avoir AVEC TVA.
+  // #2464 point 15 : table des pièces illisible = refus, jamais un avoir non figé.
+  if (!(await piecesFigeesDisponible())) {
+    signalerErreurReseau(
+      "manquement : table des pièces figées illisible, avoir refusé",
+      new Error("table des pièces figées illisible"),
+    );
+    return {
+      ok: false,
+      avertissement:
+        "La table des pièces figées est illisible : l'avoir n'est pas émis, réessayez plus tard.",
+    };
+  }
+  const pieceOrigine = l.autofactureNumero
+    ? (await piecesFigees([l.autofactureNumero])).get(l.autofactureNumero)
+    : undefined;
+  const regimeAvoir = pieceOrigine
+    ? { regimeTva: pieceOrigine.regimeTva, numeroTva: pieceOrigine.numeroTva }
+    : await regimeApplicableAu(l.apporteurId, jourParis(maintenant));
   // Relecture de a1 (09/10) : le numéro de l'avoir est pris DANS la transaction gagnante, après le
   // verrou de la série et la prise de la ligne — un passage concurrent perdant n'en réserve aucun.
   let numeroAvoir: string | undefined;
@@ -130,11 +154,28 @@ export async function retenir(
         autofactureNumero: l.autofactureNumero,
         autofactureEmiseAt: maintenant,
         avoirNumero: numeroAvoir!,
+        regleAppliquee: l.regleAppliquee ?? null,
+        versionContrat: l.versionContrat ?? null,
         // Soldée d'office : elle neutralise la ligne retenue, elle n'est déduite de rien d'autre.
         verseeAt: maintenant,
       },
       select: { id: true },
     });
+    if (regimeAvoir.regimeTva) {
+      const ttc = totalTtcPieceCents(regimeAvoir.regimeTva, [Math.abs(montant)]);
+      await figerPiece(tx, {
+        numero: numeroAvoir!,
+        apporteurId: l.apporteurId,
+        genre: "avoir",
+        regimeTva: regimeAvoir.regimeTva,
+        numeroTva: regimeAvoir.numeroTva,
+        totalHtCents: Math.abs(montant),
+        totalTvaCents: ttc - Math.abs(montant),
+        totalTtcCents: ttc,
+        factureRectifiee: l.autofactureNumero,
+        emiseAt: maintenant,
+      });
+    }
     return rep.id;
   });
   if (!repriseId) return { ok: false };
@@ -146,6 +187,7 @@ export async function retenir(
     commissionIds: [repriseId],
     totalCents: montant,
     maintenant,
+    regime: regimeAvoir,
     avoir: {
       factureInitiale: l.autofactureNumero ?? "non retrouvée",
       dateFactureInitiale: l.autofactureEmiseAt ? dateFr(l.autofactureEmiseAt) : null,
@@ -227,7 +269,7 @@ async function reprendre(l: LigneAffaire, motif: string, maintenant: Date): Prom
   return r.ok;
 }
 
-async function prevenir(
+export async function prevenir(
   apporteurId: string,
   presentationId: string,
   payload: Record<string, unknown>,
@@ -258,8 +300,9 @@ async function prevenir(
           }
         : {}),
     });
-  } catch {
-    // Prévenir ne doit jamais faire échouer le geste.
+  } catch (err) {
+    // Prévenir ne doit jamais faire échouer le geste : on signale, sans donnée personnelle.
+    signalerErreurReseau("manquement : e-mail non envoyé", err);
   }
 }
 
@@ -313,6 +356,8 @@ export async function constaterManquement(e: {
             autofactureNumero: true,
             autofactureEmiseAt: true,
             parrainage: true,
+            regleAppliquee: true,
+            versionContrat: true,
           },
         })
       ).map((l) => ({ ...l }))

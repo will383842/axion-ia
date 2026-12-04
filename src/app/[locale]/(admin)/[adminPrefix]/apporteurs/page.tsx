@@ -6,12 +6,14 @@ import Link from "next/link";
 import { AdminPageHeader, AdminStatCard } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFiche";
+import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
 import {
   LIBELLE_STATUT_APPORTEUR,
   PAR_PAGE,
   compterApporteurs,
   listerApporteurs,
 } from "@/features/apporteurs-reseau/requetes-console";
+import { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { gardePage } from "@/server/auth/garde-page";
 
@@ -45,6 +47,12 @@ const fr = (d: Date) =>
     timeZone: "Europe/Paris",
   });
 
+const LIBELLE_AVENANT: Record<string, string> = {
+  propose: "Proposé",
+  accepte: "Accepté",
+  enregistre: "Enregistré",
+};
+
 export default async function ApporteursPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
@@ -66,6 +74,8 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
     onglet.cle === "retires"
       ? await listerApporteurs({ retires: true, page })
       : await listerApporteurs({ statuts: onglet.statuts, page });
+  const avenants =
+    onglet.cle === "actifs" ? await lireAvenantsDesApporteurs(lignes.map((l) => l.id)) : {};
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -74,6 +84,11 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
         description="Les apporteurs du réseau : leur dossier, leur contrat, les entreprises qu'ils présentent et leurs commissions."
         actions={<NouvelApporteurForm base={base} />}
       />
+      <p>
+        <Link href={`${base}/changements-de-compte`} className="underline">
+          Changements de compte bancaire
+        </Link>
+      </p>
       {/* Retour d'une suppression définitive (2026-10-07) : la fiche n'existe plus. */}
       {sp.retrait ? (
         <p role="status" className="admin-alert admin-alert-success">
@@ -113,6 +128,12 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
           Entreprises présentées
         </Link>
       </nav>
+      {onglet.cle === "actifs" ? (
+        <div className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]">
+          <h2 className="mb-[var(--space-admin-2)] font-semibold">Avenant 2.8</h2>
+          <ProposerAvenantATous />
+        </div>
+      ) : null}
       {lignes.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">
           Aucun apporteur ici pour l&apos;instant.
@@ -127,7 +148,11 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
                 <th className="p-[var(--space-admin-3)]">Entreprises</th>
                 <th className="p-[var(--space-admin-3)]">À verser</th>
                 <th className="p-[var(--space-admin-3)]">Versé</th>
-                <th className="p-[var(--space-admin-3)]">Depuis</th>
+                <th className="p-[var(--space-admin-3)]">Entrée</th>
+                <th className="p-[var(--space-admin-3)]">Contrat depuis</th>
+                {onglet.cle === "actifs" ? (
+                  <th className="p-[var(--space-admin-3)]">Avenant</th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -150,9 +175,19 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
                   <td className="p-[var(--space-admin-3)]">{a.entreprises}</td>
                   <td className="p-[var(--space-admin-3)]">{euros(a.commissionsDuesCents)}</td>
                   <td className="p-[var(--space-admin-3)]">{euros(a.commissionsVerseesCents)}</td>
+                  <td className="p-[var(--space-admin-3)]">{fr(a.creeAt)}</td>
                   <td className="p-[var(--space-admin-3)]">
                     {fr(a.signeParSocieteAt ?? a.creeAt)}
                   </td>
+                  {onglet.cle === "actifs" ? (
+                    <td className="p-[var(--space-admin-3)]">
+                      {avenants[a.id]
+                        ? avenants[a.id]!.relancePossible
+                          ? "À relancer"
+                          : (LIBELLE_AVENANT[avenants[a.id]!.statut] ?? avenants[a.id]!.statut)
+                        : "—"}
+                    </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>

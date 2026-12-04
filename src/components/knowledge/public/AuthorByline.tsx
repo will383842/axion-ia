@@ -6,6 +6,7 @@
 import Image from "next/image";
 
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { dateLisible } from "@/lib/date-lisible";
 import { SITE_URL } from "@/lib/seo";
 import { LIBELLE_PLUME_IA, SLUG_PLUME_IA, idNoeudPlumeIa } from "@/lib/seo/plume-ia";
 
@@ -126,7 +127,7 @@ export function AuthorByline(props: AuthorBylineProps) {
             <span>
               {isFr ? "Publié le " : "Published "}
               <time dateTime={publishedAt.toISOString()} className="tabular-nums">
-                {publishedAt.toISOString().slice(0, 10)}
+                {dateLisible(publishedAt.toISOString(), locale)}
               </time>
             </span>
           ) : null}
@@ -136,7 +137,7 @@ export function AuthorByline(props: AuthorBylineProps) {
               <span>
                 {isFr ? "Mis à jour le " : "Updated "}
                 <time dateTime={lastReviewedAt.toISOString()} className="tabular-nums">
-                  {lastReviewedAt.toISOString().slice(0, 10)}
+                  {dateLisible(lastReviewedAt.toISOString(), locale)}
                 </time>
               </span>
             </>

@@ -1,29 +1,14 @@
-// Le tunnel apporteurs, DE BOUT EN BOUT — du formulaire à la ligne en base.
+// Le tunnel apporteurs, DE BOUT EN BOUT — de la landing à la réservation de la visio (fiche L5 :
+// le formulaire court et sa ligne en base ne sont plus rendus).
 //
-// Ce que ce fichier prouve et qu'aucun test unitaire ne peut prouver :
-//   · la page publique s'affiche et le formulaire est réellement utilisable ;
-//   · la soumission écrit une ligne, et le visiteur atterrit sur « merci » ;
-//   · cette ligne porte `contactEmailHash` — la clé sans laquelle l'export
-//     art. 15 et l'effacement art. 17 « renvoyaient VIDE en répondant succès ».
-//     Deux formulaires sur six l'oubliaient jusqu'au 2026-09-04.
-//   · l'ancienne URL `/facebook` redirige au lieu de rendre une page.
-//
-// 🔑 Le troisième point est le seul qui compte vraiment : une garde de code
-// prouve que la LIGNE EST ÉCRITE dans le fichier source. Elle ne prouve pas que
-// la colonne est REMPLIE une fois la chaîne complète traversée — encryptage,
-// Prisma, Postgres. C'est ce que ce test regarde, et rien d'autre ne le regarde.
+// Ce que ce fichier prouve :
+//   · la page publique s'affiche, sans formulaire, avec le bouton de réservation de la visio ;
+//   · les anciennes URL (`/facebook`, `/apporteur-affaires/merci`) redirigent au lieu de rendre
+//     une page.
 //
 // Pré-requis : serveur de dev sur une base réelle SEMÉE, `E2E_BASE_URL` posé.
 
 import { expect, test } from "@playwright/test";
-import { PrismaClient } from "../../../prisma/generated/client/index.js";
-import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
-
-const prisma = new PrismaClient();
-
-test.afterAll(async () => {
-  await prisma.$disconnect();
-});
 
 test.describe("@tunnel-apporteur parcours public", () => {
   // Sous `next dev`, chaque route se compile au premier appel.
@@ -37,7 +22,12 @@ test.describe("@tunnel-apporteur parcours public", () => {
     await expect(page).toHaveURL(/\/fr\/apporteur-affaires$/);
   });
 
-  test("la page annonce la commission sans montant, le formulaire, et ne nomme aucun statut de mandataire", async ({
+  test("l'ancienne page merci redirige vers la réservation de la visio", async ({ page }) => {
+    await page.goto("/fr/apporteur-affaires/merci");
+    await expect(page).toHaveURL(/\/fr\/appel\/apporteur/);
+  });
+
+  test("la page annonce la commission, réserve la visio sans formulaire, et ne nomme aucun statut de mandataire", async ({
     page,
   }) => {
     await page.goto("/fr/apporteur-affaires");
@@ -82,63 +72,13 @@ test.describe("@tunnel-apporteur parcours public", () => {
     // casserait à la rencontre des deux — chacune étant pourtant verte contre
     // `main`. Une assertion qui dépend d'une PR sœur est une bombe à retardement
     // qu'aucune CI ne voit.
-    for (const champ of ["prenom", "email", "telephone"]) {
-      await expect(page.locator(`[name="${champ}"]`), `champ ${champ}`).toBeVisible();
-    }
-    // ⛔ Et la case de consentement : sans elle, la preuve d'opt-in n'existe pas.
-    await expect(page.locator('[name="consent"]')).toBeVisible();
-  });
-
-  test("une candidature envoyée arrive en base AVEC sa clé de personne", async ({ page }) => {
-    const email = `recette-${Date.now()}@exemple-test.invalid`;
-
-    await page.goto("/fr/apporteur-affaires");
-    await page.locator('[name="prenom"]').fill("Recette");
-    await page.locator('[name="email"]').fill(email);
-    await page.locator('[name="telephone"]').fill("0612345678");
-    // 🔑 `ville` est OBLIGATOIRE aujourd'hui et DISPARAÎT de la capture avec la
-    // PR sœur #987. Ce test-ci ne porte pas sur l'inventaire des champs : son
-    // sujet est la clé de personne écrite en base. Il remplit donc la ville
-    // quand elle est là, et se tait quand elle ne l'est plus — sinon il rougit
-    // sur l'ORDRE DE FUSION et pas sur une régression (120 s de vide en CI, le
-    // 2026-09-04). L'absence du champ est gardée, elle, par le test dédié
-    // `capture-sans-ville.spec.ts` qui arrive avec #987.
-    const ville = page.locator('[name="ville"]');
-    if ((await ville.count()) > 0) await ville.fill("Lyon");
-    // 🔑 La case de consentement est OBLIGATOIRE. Ma première version du test
-    // l'oubliait et la soumission ne partait pas — le formulaire avait raison,
-    // c'est le test qui était faux. Sans opt-in, aucune preuve de consentement
-    // n'est enregistrée, et la candidature ne doit pas exister.
-    await page.locator('[name="consent"]').check();
-    await page.locator('[data-cta="facebook-lead-submit"]').click();
-
-    // Le visiteur atterrit sur la page « merci ».
-    await page.waitForURL(/\/apporteur-affaires\/merci/, { timeout: 120_000 });
-
-    // ── Ce que la base a réellement écrit.
-    const empreinte = hashEmailForLookup(email);
-    expect(empreinte, "IP_HASH_SALT absent : l'empreinte ne peut pas être calculée").not.toBeNull();
-
-    const ligne = await prisma.submission.findFirst({
-      where: { contactEmailHash: empreinte },
-      select: { id: true, contactEmailHash: true, details: true },
-      orderBy: { submittedAt: "desc" },
-    });
-
-    // 🔑 C'est L'ASSERTION QUI COMPTE. Avant le correctif du 2026-09-04, cette
-    // recherche par empreinte ne rendait RIEN — la ligne existait, mais était
-    // introuvable par son adresse. L'effacement RGPD répondait « succès » en
-    // n'effaçant rien.
-    expect(
-      ligne,
-      "candidature introuvable par son empreinte d'e-mail — `contactEmailHash` n'a pas été écrit, " +
-        "donc l'export art. 15 et l'effacement art. 17 la rateront en silence",
-    ).not.toBeNull();
-    expect(ligne?.contactEmailHash).toBe(empreinte);
-
-    // Et elle est bien rangée dans la file console du tunnel.
-    const details = ligne?.details as unknown as { unifiedType?: string; etape?: string };
-    expect(details?.unifiedType).toBe("recrutement");
-    expect(details?.etape).toBe("premier-contact");
+    // ⛔ Fiche L5 : plus AUCUN formulaire court sur la landing. Le seul geste est la
+    // réservation de l'échange en visio.
+    await expect(page.locator("form")).toHaveCount(0);
+    await expect(page.locator('[name="consent"]')).toHaveCount(0);
+    await expect(
+      page.locator('a[href^="/fr/appel/apporteur"]').first(),
+      "bouton de réservation en visio",
+    ).toBeVisible();
   });
 });

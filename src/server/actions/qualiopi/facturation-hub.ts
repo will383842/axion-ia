@@ -40,6 +40,10 @@ import {
   dateDepartDansLePasse,
   planifierFacturationDevis,
 } from "@/server/qualiopi/financements/facture-libre-pur";
+import {
+  factureCommissionneeParApporteur,
+  MESSAGE_AVOIR_COMMISSION,
+} from "@/server/qualiopi/financements/avoir-commission-apporteur";
 import { lirePalierSuivant } from "@/server/qualiopi/devis/palier-suivant";
 import { exigerIdccConfirme } from "@/server/qualiopi/financements/blocage-idcc";
 // SSOT du plafond légal (art. L6353-6) : la même constante que `calculerAcompte`
@@ -445,11 +449,20 @@ const GenererAvoirSchema = z.object({
   /** Absent = avoir TOTAL. Sinon montant HT partiel en centimes. */
   montantPartielHtCents: z.number().int().positive().optional(),
   motif: z.string().min(5).max(500),
+  /** Case cochée : vrai remboursement sur une facture commissionnée (la commission sera reprise). */
+  confirmerReprise: z.boolean().optional(),
+  /**
+   * Geste commercial : bon d'achat offert à titre exceptionnel, hors délai. Marqueur posé sur la pièce
+   * d'avoir ; la commission de l'apporteur est GARDÉE (aucune reprise). Exclusif de `confirmerReprise`.
+   */
+  gesteCommercial: z.boolean().optional(),
 });
 
 export async function genererAvoirAction(
   rawInput: unknown,
-): Promise<{ data: { avoirId: string; numero: string } } | { error: string }> {
+): Promise<
+  { data: { avoirId: string; numero: string } } | { error: string; confirmationRequise?: true }
+> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
   }
@@ -459,12 +472,25 @@ export async function genererAvoirAction(
   if (!parsed.success) return { error: "Entrée invalide (motif : 5 caractères minimum)." };
 
   try {
+    if (parsed.data.gesteCommercial === true && parsed.data.confirmerReprise === true) {
+      return {
+        error: "Un geste commercial ne reprend pas la commission : ne cochez pas les deux.",
+      };
+    }
+    if (
+      parsed.data.gesteCommercial !== true &&
+      parsed.data.confirmerReprise !== true &&
+      (await factureCommissionneeParApporteur(parsed.data.factureId))
+    ) {
+      return { error: MESSAGE_AVOIR_COMMISSION, confirmationRequise: true };
+    }
     const result = await genererAvoirFacture({
       factureId: parsed.data.factureId,
       motif: parsed.data.motif,
       ...(parsed.data.montantPartielHtCents !== undefined
         ? { montantPartielHtCents: parsed.data.montantPartielHtCents }
         : {}),
+      ...(parsed.data.gesteCommercial === true ? { gesteCommercial: true } : {}),
     });
     await logQualiopiActivity({
       action: "facturation.avoir.emettre",
@@ -474,6 +500,8 @@ export async function genererAvoirAction(
         avoirNumero: result.numero,
         motif: parsed.data.motif,
         montantPartielHtCents: parsed.data.montantPartielHtCents ?? null,
+        confirmerReprise: parsed.data.confirmerReprise === true,
+        gesteCommercial: parsed.data.gesteCommercial === true,
       },
       session,
     });
