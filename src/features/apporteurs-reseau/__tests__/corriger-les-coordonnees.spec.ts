@@ -278,12 +278,12 @@ describe("(d) chaque correction est tracée : qui, quand, ancienne → nouvelle 
           avant: {
             email: "ENC(ancienne@exemple.fr)",
             telephone: "ENC(06 11 22 33 44)",
-            adresse: "1 rue des Lilas 69001 Lyon",
+            adresse: "ENC(1 rue des Lilas 69001 Lyon)",
           },
           apres: {
             email: "ENC(nouvelle@exemple.fr)",
             telephone: "ENC(04 78 00 00 00)",
-            adresse: "2 place Bellecour 69002 Lyon",
+            adresse: "ENC(2 place Bellecour 69002 Lyon)",
           },
           demandesIbanFermees: 1,
         },

@@ -131,8 +131,9 @@ export async function corrigerCoordonnees(e: CorrectionCoordonnees): Promise<Res
     apres.telephone = telChiffre;
   }
   if (adrChange && adrSaisie !== null) {
-    avant.adresse = fiche.adresse;
-    apres.adresse = adrSaisie;
+    // Journal : l'adresse postale y est chiffrée aussi (jamais de coordonnée en clair).
+    avant.adresse = fiche.adresse ? encryptPii(fiche.adresse) : null;
+    apres.adresse = encryptPii(adrSaisie);
   }
 
   // (b) + (d) : écriture, fermeture des demandes d'IBAN et trace dans UNE transaction.
@@ -242,7 +243,8 @@ export async function corrigerCoordonnees(e: CorrectionCoordonnees): Promise<Res
     envois = [await envoyerA(ancienEmail, "telephone", "")];
   }
 
-  const partis = (r: ResultatEnvoi) => r === "envoye" || r === "en-validation" || r === "retenu";
+  // « retenu » (liste de suppression) et « en-validation » ne sont PAS partis : jamais de prévenance promise à tort.
+  const partis = (r: ResultatEnvoi) => r === "envoye";
   const libelle: Record<string, string> = {
     email: "e-mail",
     telephone: "téléphone",
