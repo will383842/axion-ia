@@ -204,6 +204,16 @@ async function cliquer(page: Page, lien: Locator, cle: string): Promise<number> 
         }
       })
       .catch(() => undefined);
+    // Menu latéral en accordéon : tous les groupes sont FERMÉS par défaut (bouton aria-expanded="false"),
+    // sauf celui de la page courante. Comme une personne, on clique l'intitulé du groupe pour l'ouvrir.
+    const entete = lien.locator(
+      'xpath=ancestor::div[./button[@aria-expanded]][1]/button[@aria-expanded="false"]',
+    );
+    if ((await entete.count()) > 0)
+      await entete
+        .first()
+        .click()
+        .catch(() => undefined);
   }
   if (!(await lien.isVisible().catch(() => false))) {
     absentes.push(`${cle} : lien présent mais invisible (menu replié ?)`);
