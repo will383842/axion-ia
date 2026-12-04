@@ -70,10 +70,10 @@ export function ListeDeclarations({
           {declarations.map((d) => (
             <li
               key={d.id}
-              className="bg-paper border-border flex items-start justify-between gap-3 rounded-2xl border p-4"
+              className="bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4"
             >
               <div className="min-w-0">
-                <p className="truncate text-[17px] font-bold">{d.denomination}</p>
+                <p className="text-[17px] font-bold break-words">{d.denomination}</p>
                 <p className="text-fg-soft text-[15px]">{date(d.recueAt)}</p>
                 {d.prestation && !contratDepuis2_8 ? (
                   <p className="text-fg-soft text-[15px]">

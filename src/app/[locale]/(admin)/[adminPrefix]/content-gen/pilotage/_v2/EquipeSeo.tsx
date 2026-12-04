@@ -4,6 +4,15 @@
 import { AdminBadge, AdminCard, AdminEmptyState, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
+import { redis } from "@/lib/redis";
+import { deposerLectureMensuelleSeo } from "@/server/actions/content-gen/pilotage-lecture-mensuelle";
+import {
+  CLES_LIGNES,
+  LIBELLES_LIGNES,
+  QUESTIONS_COPILOT,
+  libelleEtat,
+  type EtatLecture,
+} from "@/server/seo-pilotage/ecran/lecture-manuelle";
 import {
   lireEquipe,
   type ApiGsc,
@@ -22,12 +31,19 @@ const MODES: Readonly<Record<string, string>> = {
   cloud: "Routine habituelle",
   actions: "Secours",
 };
+const TONS_ETAT: Readonly<Record<EtatLecture, "success" | "warning" | "destructive">> = {
+  rien_a_signaler: "success",
+  alerte: "destructive",
+  non_lu: "warning",
+};
+const CHAMP = "rounded border border-[color:var(--color-admin-border)] px-2 py-1 text-sm w-full";
 const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 const euros = (n: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n);
 
 export async function EquipeSeo() {
-  const equipe = await lireEquipe(prisma);
+  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const equipe = await lireEquipe(prisma, { redis, aujourdhui });
   if (equipe === null) {
     return (
       <AdminCard>
@@ -69,8 +85,79 @@ export async function EquipeSeo() {
       cell: (l) => (l.coutEur === null ? "non indiqué" : euros(l.coutEur)),
     },
   ];
+  const lecture = equipe.lectureMensuelle;
   return (
     <div className="space-y-6">
+      <section aria-labelledby="eq-lecture" className="space-y-2">
+        <h2 id="eq-lecture" className="text-base font-semibold">
+          Lecture mensuelle à la main
+        </h2>
+        {lecture === null ? (
+          <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
+            La lecture mensuelle : <strong>indisponible</strong> pour l&apos;instant. Ce n&apos;est
+            pas un « rien à signaler ».
+          </p>
+        ) : (
+          <>
+            <p className="admin-meta-block">
+              <AdminBadge tone={TONS_ETAT[lecture.global]}>
+                {libelleEtat(lecture.global)}
+              </AdminBadge>{" "}
+              {lecture.lueLe === null
+                ? "Aucune lecture valable (absente ou vieille de 35 jours ou plus) : tout est « non lu »."
+                : `Dernière lecture le ${jourFr(lecture.lueLe)}.`}
+            </p>
+            <ul className="text-sm">
+              {lecture.lignes.map((l) => (
+                <li key={l.cle}>
+                  {l.libelle} : <strong>{libelleEtat(l.etat)}</strong>
+                  {l.note === null ? "" : ` — ${l.note}`}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <form action={deposerLectureMensuelleSeo} className="space-y-3">
+          <label className="block text-sm">
+            Date de la lecture (AAAA-MM-JJ)
+            <input name="lueLe" required defaultValue={aujourdhui} className={CHAMP} />
+          </label>
+          {CLES_LIGNES.map((cle) => (
+            <fieldset key={cle} className="space-y-1">
+              <legend className="text-sm font-medium">{LIBELLES_LIGNES[cle]}</legend>
+              <select
+                name={`statut_${cle}`}
+                aria-label={`Statut : ${LIBELLES_LIGNES[cle]}`}
+                defaultValue="non_lue"
+                className={CHAMP}
+              >
+                <option value="non_lue">Non lue</option>
+                <option value="rien_a_signaler">Rien à signaler</option>
+                <option value="a_signaler">À signaler (note obligatoire)</option>
+              </select>
+              <input
+                name={`note_${cle}`}
+                maxLength={1000}
+                placeholder="Note"
+                aria-label={`Note : ${LIBELLES_LIGNES[cle]}`}
+                className={CHAMP}
+              />
+            </fieldset>
+          ))}
+          {QUESTIONS_COPILOT.map((q, i) => (
+            <label key={q} className="block text-sm">
+              {q}
+              <input name={`copilot_${i}`} required maxLength={1000} className={CHAMP} />
+            </label>
+          ))}
+          <button
+            type="submit"
+            className="rounded bg-[color:var(--color-admin-accent)] px-3 py-1 text-sm font-semibold text-white"
+          >
+            Déposer la lecture
+          </button>
+        </form>
+      </section>
       <section aria-labelledby="eq-onglets" className="space-y-2">
         <h2 id="eq-onglets" className="text-base font-semibold">
           Les 15 onglets de la Search Console

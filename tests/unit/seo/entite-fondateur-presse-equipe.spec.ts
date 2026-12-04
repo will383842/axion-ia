@@ -47,10 +47,11 @@ describe("/equipe/williams — meta description", () => {
   const source = lire("src/app/[locale]/equipe/[slug]/page.tsx");
   const description = WILLIAMS_META_DESCRIPTION;
 
-  it("reprend la description d'entité (Axion-IA, TPE et PME), sans ville ni « agence »", () => {
+  it("reprend la description d'entité (Axion-IA, partout en France), sans ville ni « agence »", () => {
     expect(source).toContain("contenu.metaDescription");
-    expect(description).toMatch(/^Williams Jullin dirige Axion-IA/);
-    expect(description).toContain("TPE et PME");
+    expect(description).toMatch(/^Williams Jullin est le fondateur/);
+    expect(description).toContain("Axion-IA");
+    expect(description).toContain("partout en France");
     expect(description).not.toMatch(/Grenoble|agence/i);
     expect(sansCommentaires(source)).not.toMatch(/Grenoble|agence IA/i);
   });

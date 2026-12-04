@@ -31,7 +31,7 @@ export const HUB_H1_FR = "L’IA expliquée aux dirigeants de PME et de TPE";
  * dans `CollectionPage.abstract` et ciblé par `speakable`.
  */
 export const HUB_INTRO_FR =
-  "Le blog d’Axion-IA publie des guides, des analyses et des définitions pour aider les dirigeants de TPE et de PME, partout en France, à comprendre l’intelligence artificielle et à décider quoi en faire dans leur entreprise. Les articles sont classés selon les cinq prestations d’Axion-IA : audit, formation, implémentation, coaching et sites web. Chaque article indique son auteur, son temps de lecture et sa date de mise à jour.";
+  "Le blog d’Axion-IA publie des guides, des analyses et des définitions pour aider les dirigeants de TPE et de PME, partout en France, à comprendre l’IA et à décider quoi en faire dans leur entreprise. Chaque article indique son auteur, son temps de lecture et sa date de mise à jour.";
 
 const HUB_H1_EN = "AI explained for SME and small-business leaders";
 const HUB_INTRO_EN =

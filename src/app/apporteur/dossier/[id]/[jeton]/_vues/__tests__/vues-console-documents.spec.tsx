@@ -130,20 +130,21 @@ describe("Challenge en console", () => {
 
 describe("Aide en console", () => {
   it("remplace le formulaire par l'encart « action réservée »", () => {
-    const page = html(<VueAide ctx={CONSOLE} envoyerAction={h.envoyer} />);
+    const page = html(<VueAide ctx={CONSOLE} formulaire={<form data-formulaire-aide />} />);
     estLectureSeule(page);
     expect(page).toContain("data-action-reservee");
+    expect(page).not.toContain("data-formulaire-aide");
     expect(page).toContain("Envoyer une demande d&#x27;aide");
     expect(page).not.toContain("<a ");
   });
 
   it("n'appelle jamais l'action serveur en console", () => {
-    html(<VueAide ctx={CONSOLE} envoyerAction={h.envoyer} />);
+    html(<VueAide ctx={CONSOLE} formulaire={<form />} />);
     expect(h.envoyer).not.toHaveBeenCalled();
   });
 
   it("côté apporteur, le formulaire est là (garde inverse)", () => {
-    const page = html(<VueAide ctx={APPORTEUR} envoyerAction={h.envoyer} />);
+    const page = html(<VueAide ctx={APPORTEUR} formulaire={<form />} />);
     expect(page).toContain("<form");
     expect(page).toContain(`href="${APPORTEUR.base}"`);
   });
