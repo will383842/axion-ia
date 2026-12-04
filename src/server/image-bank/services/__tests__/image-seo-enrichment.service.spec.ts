@@ -58,6 +58,7 @@ const input = { imageId: "img1", lang: "fr", mode: "regenerate" } as never;
 describe("ImageSeoEnrichmentService : promesses interdites", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("ANTHROPIC_API_KEY", "test");
     mocks.findUnique.mockResolvedValue({
       id: "img1",
       filePath: "gallery/a.avif",

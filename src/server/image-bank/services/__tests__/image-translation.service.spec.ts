@@ -57,6 +57,7 @@ const input = {
 describe("ImageTranslationService : promesses interdites", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("ANTHROPIC_API_KEY", "test");
     mocks.findUnique.mockResolvedValue({
       id: "img1",
       filePath: "gallery/a.avif",

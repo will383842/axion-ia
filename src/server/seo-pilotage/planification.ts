@@ -23,3 +23,9 @@ export const PATTERN_SEO_PANEL_GEO = "17 8 * * 1-5";
 export const PATTERN_SEO_BING_RELEVE = "37 8 * * 1";
 /** Cohortes de la porte qualité (Q12) : le lundi, 08 h 47 à Paris, après le suivi de 08 h 17. */
 export const PATTERN_PORTE_COHORTES = "47 8 * * 1";
+/** Opportunités (lot 1 SEO-GSC, P7) : le lundi, 10 h 07 à Paris, après la collecte, le recalcul et les relevés du lundi matin. */
+export const PATTERN_SEO_OPPORTUNITES = "7 10 * * 1";
+/** Propositions de titres et descriptions (lot 2) : le lundi, 10 h 27 à Paris, après les opportunités. Non branchée au lot 1. */
+export const PATTERN_SEO_PROPOSITIONS = "27 10 * * 1";
+/** Mesure d'effet (lot 4) : tous les jours, 11 h 07 à Paris (relevés J+21 et J+28). Non branchée au lot 1. */
+export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
