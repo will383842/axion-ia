@@ -94,6 +94,40 @@ async function assurer(
   return await taille(cle);
 }
 
+class ContratAccepteIntrouvable extends Error {
+  constructor() {
+    super("contrat 2.8 accepté absent et texte déployé différent");
+  }
+}
+
+/** Clé déterministe du PDF du contrat 2.8 accepté (l'empreinte est dans le nom). */
+export function cleContratAvenant(apporteurId: string, texteContratSha256: string): string {
+  return `apporteurs/${apporteurId}/contrat-2.8-${texteContratSha256.slice(0, 16)}.pdf`;
+}
+
+/**
+ * Au clic d'acceptation : pose le PDF du contrat 2.8 dont l'empreinte vient d'être vérifiée égale
+ * à celle du texte déployé. Au mieux : un échec ne bloque pas l'acceptation (l'enregistrement
+ * retentera tant que le texte déployé porte encore la même empreinte). Ne lève jamais.
+ */
+export async function poserContratAccepte(
+  apporteurId: string,
+  texteContratSha256: string,
+  versionCible: string,
+): Promise<void> {
+  try {
+    if (!isR2Configured() || texteContratSha256 !== empreinte(CONTRAT_V2_MARKDOWN)) return;
+    await assurer(
+      cleContratAvenant(apporteurId, texteContratSha256),
+      () => rendreContratAvenantPdf({ texte: CONTRAT_V2_MARKDOWN, version: versionCible }),
+      texteContratSha256,
+      apporteurId,
+    );
+  } catch (err) {
+    signalerErreurReseau("avenant : contrat 2.8 non conservé au clic", err);
+  }
+}
+
 export async function piecesDeLAvenantEnregistre(
   apporteurId: string,
   ligne: LigneAvenantPourPieces,
@@ -110,20 +144,24 @@ export async function piecesDeLAvenantEnregistre(
     return refus("PDF de l'avenant d'une autre version");
   if (preuve.texteRempliSha256 !== sha256Texte(preuve.texteRempli))
     return refus("texte de l'avenant altéré");
-  if (
-    preuve.texteContratSha256 !== ligne.texteContratSha256 ||
-    ligne.texteContratSha256 !== empreinte(CONTRAT_V2_MARKDOWN)
-  )
-    return refus("le contrat 2.8 déployé n'est plus celui qui a été accepté");
+  if (preuve.texteContratSha256 !== ligne.texteContratSha256)
+    return refus("empreinte du contrat 2.8 différente de celle de la preuve");
 
   try {
     const tailleAvenant = await taille(ligne.pdfCle);
     if (tailleAvenant === null) return refus("PDF de l'avenant introuvable ou vide");
 
-    const cleContrat = `apporteurs/${apporteurId}/contrat-2.8-${ligne.texteContratSha256.slice(0, 16)}.pdf`;
+    // Le PDF du contrat accepté est posé AU CLIC d'acceptation (`poserContratAccepte`) : un
+    // contrat corrigé et déployé ensuite ne bloque plus l'enregistrement. Le texte déployé ne sert
+    // à le rendre qu'à défaut, et seulement s'il porte encore l'empreinte acceptée.
+    const cleContrat = cleContratAvenant(apporteurId, ligne.texteContratSha256);
     const tailleContrat = await assurer(
       cleContrat,
-      () => rendreContratAvenantPdf({ texte: CONTRAT_V2_MARKDOWN, version: ligne.versionCible }),
+      async () => {
+        if (ligne.texteContratSha256 !== empreinte(CONTRAT_V2_MARKDOWN))
+          throw new ContratAccepteIntrouvable();
+        return rendreContratAvenantPdf({ texte: CONTRAT_V2_MARKDOWN, version: ligne.versionCible });
+      },
       ligne.texteContratSha256,
       apporteurId,
     );
@@ -155,6 +193,14 @@ export async function piecesDeLAvenantEnregistre(
       ],
     };
   } catch (err) {
+    if (err instanceof ContratAccepteIntrouvable) {
+      signalerErreurReseau("avenant : pièces de l'e-mail d'enregistrement", err);
+      return {
+        ok: false,
+        message:
+          "Acceptation NON enregistrée : le contrat 2.8 a été corrigé depuis l'acceptation et le PDF du texte accepté n'avait pas été conservé. Rien n'est parti ; l'équipe technique est alertée et doit rétablir ce texte exact avant l'enregistrement (ne retentez pas avant).",
+      };
+    }
     signalerErreurReseau("avenant : pièces de l'e-mail d'enregistrement", err);
     return {
       ok: false,

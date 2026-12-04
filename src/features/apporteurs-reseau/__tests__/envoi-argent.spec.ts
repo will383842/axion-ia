@@ -6,6 +6,11 @@ const d = vi.hoisted(() => ({
   alertes: [] as Array<Record<string, unknown>>,
   journal: [] as Array<{ action: string; targetId: string; changes: Record<string, unknown> }>,
   dejaParti: new Set<string>(),
+  console: [] as Array<Record<string, unknown>>,
+  alerteRend: true,
+}));
+vi.mock("@/server/qualiopi/alertes/alertes-service", () => ({
+  creerOuDedup: vi.fn(async (a: Record<string, unknown>) => void d.console.push(a)),
 }));
 
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
@@ -17,7 +22,10 @@ vi.mock("../envois", () => ({
   }),
 }));
 vi.mock("../alerte-interne", () => ({
-  alerteInterne: vi.fn(async (a: Record<string, unknown>) => void d.alertes.push(a)),
+  alerteInterne: vi.fn(async (a: Record<string, unknown>) => {
+    d.alertes.push(a);
+    return d.alerteRend;
+  }),
 }));
 vi.mock("../commissions", () => ({ dejaEnvoye: vi.fn(async (j: string) => d.dejaParti.has(j)) }));
 vi.mock("@/lib/prisma", () => ({
@@ -27,8 +35,23 @@ vi.mock("@/lib/prisma", () => ({
     },
     activityLog: {
       create: vi.fn(async (a: { data: (typeof d.journal)[number] }) => void d.journal.push(a.data)),
-      findMany: vi.fn(async (a: { where: { action: string } }) =>
-        d.journal.filter((j) => j.action === a.where.action),
+      findMany: vi.fn(
+        async (a: {
+          where: { action: string; createdAt?: { gte?: Date; lt?: Date } };
+          skip?: number;
+          take?: number;
+        }) => {
+          const c = a.where.createdAt;
+          const lignes = d.journal.filter((j) => {
+            const t = (j as { createdAt?: Date }).createdAt;
+            return (
+              j.action === a.where.action &&
+              (!c || !t || ((!c.gte || t >= c.gte) && (!c.lt || t < c.lt)))
+            );
+          });
+          const debut = a.skip ?? 0;
+          return lignes.slice(debut, a.take ? debut + a.take : undefined);
+        },
       ),
     },
   },
@@ -53,6 +76,8 @@ beforeEach(() => {
   d.alertes.length = 0;
   d.journal.length = 0;
   d.dejaParti.clear();
+  d.console.length = 0;
+  d.alerteRend = true;
 });
 
 describe("envoyerEmailArgent", () => {
@@ -153,5 +178,63 @@ describe("renvoyerEmailsArgentManques", () => {
     expect(await renvoyerEmailsArgentManques(MAINT)).toBe(0);
     expect(d.envois).toHaveLength(0);
     expect(d.journal.some((j) => j.action === "apporteur.email_argent_renvoye")).toBe(true);
+  });
+});
+
+describe("l'alerte ne dépend pas de la file d'e-mails (défaut 1)", () => {
+  it("file en panne : l'alerte est tout de même enregistrée dans la console (Postgres)", async () => {
+    d.resultat = "indisponible";
+    d.alerteRend = false; // l'alerte par e-mail échoue de la même façon
+    await envoyerEmailArgent(envoi, { libelle: "Autofacture", maintenant: MAINT });
+    expect(d.console).toHaveLength(1);
+    expect(d.console[0]).toMatchObject({
+      code: "apporteur_email_argent_non_parti",
+      cibleId: "alerte-envoi-non-parti-apporteur-releve-2026-0042",
+    });
+  });
+});
+
+describe("l'alerte désigne l'apporteur (défaut 5)", () => {
+  it("entité « présentation » : la cible est l'apporteur donné, avec le lien de sa fiche", async () => {
+    d.resultat = "indisponible";
+    await envoyerEmailArgent(
+      { ...envoi, entityType: "PresentationEntreprise", entityId: "PRES1" },
+      { libelle: "Manquement", maintenant: MAINT, apporteurId: "APP9" },
+    );
+    expect(d.alertes[0]).toMatchObject({ cibleId: "APP9", chemin: "apporteurs/APP9" });
+  });
+});
+
+describe("renvoi abandonné et famine (défauts 6 et 7)", () => {
+  const garde = (jobId: string, createdAt: Date) => ({
+    action: "apporteur.email_argent_a_renvoyer",
+    targetId: "APP1",
+    createdAt,
+    changes: { gabarit: "apporteur-releve", jobId, payload: {}, attachments: [] },
+  });
+
+  it("au-delà de 30 jours sans être parti : une alerte finale « à faire à la main »", async () => {
+    d.journal.push(garde("vieux", new Date("2026-10-20T08:00:00Z")) as never);
+    await renvoyerEmailsArgentManques(MAINT);
+    expect(d.envois).toHaveLength(0);
+    expect(d.alertes).toHaveLength(1);
+    expect(d.alertes[0]).toMatchObject({
+      jobId: "alerte-renvoi-abandonne-vieux",
+      titre: expect.stringMatching(/abandonn/i),
+    });
+  });
+
+  it("les gardes closes ne prennent pas la place des suivantes", async () => {
+    for (let i = 0; i < 100; i++) {
+      d.journal.push(garde(`clos-${i}`, new Date("2026-11-20T08:00:00Z")) as never);
+      d.journal.push({
+        action: "apporteur.email_argent_renvoye",
+        targetId: "APP1",
+        changes: { jobId: `clos-${i}` },
+      } as never);
+    }
+    d.journal.push(garde("recent", new Date("2026-12-03T08:00:00Z")) as never);
+    expect(await renvoyerEmailsArgentManques(MAINT)).toBe(1);
+    expect(d.envois[0]).toMatchObject({ jobId: "recent" });
   });
 });

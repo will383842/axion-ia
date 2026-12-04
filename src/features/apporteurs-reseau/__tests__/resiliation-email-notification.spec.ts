@@ -11,6 +11,8 @@ const d = vi.hoisted(() => ({
   maj: [] as Array<Record<string, unknown>>,
   lignes: [] as Array<Record<string, unknown>>,
   cree: false,
+  logParti: false,
+  outbox: null as boolean | null,
 }));
 
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
@@ -20,6 +22,8 @@ vi.mock("../reservation-presentation", () => ({
   tableAbsente: () => false,
 }));
 vi.mock("../page-equipe-retrait", () => ({ retirerPageEquipeDeLApporteur: vi.fn() }));
+vi.mock("../commissions", () => ({ dejaEnvoye: vi.fn(async () => d.logParti) }));
+vi.mock("@/server/email/outbox-service", () => ({ jobIdDejaGare: vi.fn(async () => d.outbox) }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("../envois", () => ({
   envoyer: vi.fn(async (e: Record<string, unknown>) => {
@@ -41,7 +45,13 @@ vi.mock("@/lib/prisma", () => {
       findUnique: vi.fn(async (a: { where: { apporteurId: string } }) =>
         d.cree ? null : (d.lignes.find((l) => l.apporteurId === a.where.apporteurId) ?? null),
       ),
-      findMany: vi.fn(async () => d.lignes.filter((l) => l.emailNotifEnvoyeAt == null)),
+      findMany: vi.fn(async (a: { where?: { emailEffetEnvoyeAt?: null } }) =>
+        d.lignes.filter(
+          (l) =>
+            l.emailNotifEnvoyeAt == null &&
+            (a.where?.emailEffetEnvoyeAt !== null || l.emailEffetEnvoyeAt == null),
+        ),
+      ),
       create: vi.fn(async () => undefined),
       updateMany: vi.fn(async (a: { data: Record<string, unknown> }) => {
         d.maj.push(a.data);
@@ -89,6 +99,8 @@ beforeEach(() => {
   d.maj.length = 0;
   d.lignes.length = 0;
   d.cree = false;
+  d.logParti = false;
+  d.outbox = null;
 });
 
 describe("notifierResiliation : message honnête selon le résultat de l'e-mail", () => {
@@ -158,6 +170,40 @@ describe("renvoi manuel", () => {
   it("aucune résiliation, ou e-mail déjà parti : rien n'est envoyé", async () => {
     expect((await renvoyerEmailNotification("APP1", MAINT)).ok).toBe(false);
     d.lignes.push({ ...LIGNE, emailNotifEnvoyeAt: MAINT });
+    expect((await renvoyerEmailNotification("APP1", MAINT)).ok).toBe(false);
+    expect(d.envois).toHaveLength(0);
+  });
+});
+
+describe("garé « à valider » : pris en charge, jamais regaré", () => {
+  it("à la notification : message « en attente de validation », pas « PAS parti »", async () => {
+    d.envoi = "en-validation";
+    const r = await notifierResiliation(saisie);
+    expect(r.message).not.toMatch(/PAS parti/);
+    expect(r.message).toMatch(/validation/i);
+  });
+
+  it("déjà garé dans la corbeille : le passage quotidien et le bouton n'envoient rien de plus", async () => {
+    d.lignes.push({ ...LIGNE });
+    d.outbox = true;
+    expect(await renvoyerEmailsNotificationManques(MAINT)).toBe(0);
+    expect((await renvoyerEmailNotification("APP1", MAINT)).ok).toBe(false);
+    expect(d.envois).toHaveLength(0);
+  });
+
+  it("déjà parti au journal mais horodatage raté : on le pose, on ne renvoie pas", async () => {
+    d.lignes.push({ ...LIGNE });
+    d.logParti = true;
+    await renvoyerEmailsNotificationManques(MAINT);
+    expect(d.envois).toHaveLength(0);
+    expect(d.maj).toContainEqual({ emailNotifEnvoyeAt: MAINT });
+  });
+});
+
+describe("résiliation exécutée : la notification ne repart pas après l'e-mail d'effet", () => {
+  it("e-mail d'effet déjà parti : aucun renvoi, ni quotidien ni manuel", async () => {
+    d.lignes.push({ ...LIGNE, executeeAt: MAINT, emailEffetEnvoyeAt: MAINT });
+    expect(await renvoyerEmailsNotificationManques(MAINT)).toBe(0);
     expect((await renvoyerEmailNotification("APP1", MAINT)).ok).toBe(false);
     expect(d.envois).toHaveLength(0);
   });
