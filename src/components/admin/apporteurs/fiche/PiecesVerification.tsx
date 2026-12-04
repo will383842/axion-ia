@@ -199,7 +199,7 @@ export interface DemandePiecesAffichee {
   lignes: string[];
   /** Dernier envoi lu au journal des e-mails : « Demande envoyée le … » ou « Échec ». */
   suivi: {
-    etat: "envoyee" | "echec" | "en_attente";
+    etat: "envoyee" | "echec" | "rejetee" | "annulee" | "en_attente";
     le: string;
     emailLogId?: string | null;
   } | null;
@@ -280,16 +280,20 @@ function DemandePieces({
           {demande.suivi ? (
             <p
               className={
-                demande.suivi.etat === "echec"
+                demande.suivi.etat === "echec" || demande.suivi.etat === "rejetee"
                   ? "font-semibold text-[color:var(--color-admin-destructive-fg)]"
                   : "text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]"
               }
             >
               {demande.suivi.etat === "echec"
                 ? "Échec : réessayer."
-                : demande.suivi.etat === "en_attente"
-                  ? `Demande en attente d'envoi (enregistrée le ${demande.suivi.le}).`
-                  : `Demande envoyée le ${demande.suivi.le}.`}
+                : demande.suivi.etat === "rejetee"
+                  ? "Demande rejetée par la messagerie du destinataire : réessayer."
+                  : demande.suivi.etat === "annulee"
+                    ? `Envoi annulé (enregistré le ${demande.suivi.le}).`
+                    : demande.suivi.etat === "en_attente"
+                      ? `Demande en attente d'envoi (enregistrée le ${demande.suivi.le}).`
+                      : `Demande envoyée le ${demande.suivi.le}.`}
               {demande.suivi.emailLogId && baseEmailsEnvoyes ? (
                 <>
                   {" "}
@@ -297,7 +301,7 @@ function DemandePieces({
                     className="underline"
                     href={`${baseEmailsEnvoyes}/${demande.suivi.emailLogId}`}
                   >
-                    Voir l&apos;e-mail envoyé
+                    {demande.suivi.etat === "envoyee" ? "Voir l'e-mail envoyé" : "Voir l'e-mail"}
                   </a>
                 </>
               ) : null}

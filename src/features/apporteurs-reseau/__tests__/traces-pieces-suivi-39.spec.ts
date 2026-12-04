@@ -108,7 +108,8 @@ describe("C12 : suivi de la demande de pièces", () => {
     ["sent", "envoyee"],
     ["failed", "echec"],
     ["pending", "en_attente"],
-    ["queued", "en_attente"],
+    ["bounced", "rejetee"],
+    ["cancelled", "annulee"],
   ])("statut %s -> %s, avec l'identifiant du journal", async (status, etat) => {
     m.emailFirst.mockResolvedValue(ligne(status));
     expect(await lireSuiviDemandePieces(APP)).toMatchObject({ etat, emailLogId: "log1" });

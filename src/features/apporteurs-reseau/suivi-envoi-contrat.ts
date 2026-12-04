@@ -12,6 +12,8 @@
 
 import "server-only";
 
+import type { EmailLogStatus } from "../../../prisma/generated/client";
+
 import { prisma } from "@/lib/prisma";
 
 import { PREFIXE_JOB_RAPPEL_DOSSIER } from "./passage-quotidien";
@@ -27,8 +29,30 @@ const GABARIT_RETENU = "apporteur-issue-retenu";
  * Dernière « demande de pièces » (gabarit `apporteur-pieces-a-renvoyer`), lue au journal des
  * e-mails comme le reste du suivi : partie (en file ou envoyée), ou en échec (on peut réessayer).
  */
+export type EtatDemandePieces = "envoyee" | "echec" | "rejetee" | "annulee" | "en_attente";
+
+/** Table exhaustive : un nouveau statut du journal ne compile plus sans être rangé ici. */
+export function etatDemandePieces(statut: EmailLogStatus): EtatDemandePieces {
+  switch (statut) {
+    case "sent":
+      return "envoyee";
+    case "failed":
+      return "echec";
+    case "bounced":
+      return "rejetee";
+    case "cancelled":
+      return "annulee";
+    case "pending":
+      return "en_attente";
+    default: {
+      const inattendu: never = statut;
+      return inattendu;
+    }
+  }
+}
+
 export async function lireSuiviDemandePieces(apporteurId: string): Promise<{
-  etat: "envoyee" | "echec" | "en_attente";
+  etat: EtatDemandePieces;
   le: Date;
   emailLogId: string;
 } | null> {
@@ -42,9 +66,7 @@ export async function lireSuiviDemandePieces(apporteurId: string): Promise<{
     select: { id: true, status: true, createdAt: true },
   });
   if (!l) return null;
-  // `sent` = partie ; `failed` = échec ; tout le reste (pending, queued…) = pas encore envoyée.
-  const etat = l.status === "sent" ? "envoyee" : l.status === "failed" ? "echec" : "en_attente";
-  return { etat, le: l.createdAt, emailLogId: l.id };
+  return { etat: etatDemandePieces(l.status), le: l.createdAt, emailLogId: l.id };
 }
 
 /** Un envoi retrouvé au journal, tel que la fiche l'affiche. */

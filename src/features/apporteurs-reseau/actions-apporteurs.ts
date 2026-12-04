@@ -240,7 +240,7 @@ export async function jugerPieceAction(input: {
         targetType: "apporteur_reseau",
         targetId: input.apporteurId.toLowerCase(),
         changes: {
-          pieceId: input.pieceId,
+          pieceId: input.pieceId.toLowerCase(),
           type: piece.type,
           verdict: input.verdict,
           motif: input.verdict === "a_retransmettre" ? input.motif : null,
