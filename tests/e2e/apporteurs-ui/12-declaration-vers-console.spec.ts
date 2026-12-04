@@ -135,10 +135,13 @@ test.describe.serial("@apporteur parcours 12 — déclaration → console", () =
   });
 
   test("12.2 le message d'alerte interne est en file, SANS aucune donnée sur la personne présentée", async () => {
-    // La CI pose BULLMQ_DISABLED=true : aucune file, donc aucun e-mail à lire. Vérifié en bac à sable.
+    // Dans la CI, `BULLMQ_DISABLED=true` : `enqueueEmail` ne met rien en file (retour `enqueued: false`),
+    // il n'y a donc aucun message à lire dans Redis. La confidentialité de la charge de l'alerte reste
+    // verrouillée par `declaration-entreprise.spec.ts` (charge sans nom, e-mail ni téléphone). Ici on ne
+    // lit la file que lorsqu'elle existe vraiment (bac à sable local avec file allumée).
     test.skip(
       process.env["BULLMQ_DISABLED"] === "true",
-      "file d'e-mails désactivée (BULLMQ_DISABLED)",
+      "file BullMQ éteinte (BULLMQ_DISABLED=true) : aucune alerte à lire ; charge couverte par le test unitaire",
     );
     const jobs = await emailsCaptures(NOM);
     const alerte = jobs.filter(
