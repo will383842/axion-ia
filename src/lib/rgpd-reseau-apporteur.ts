@@ -82,6 +82,17 @@ export interface ExportReseauApporteur {
       readonly objet: string;
       readonly extrait: string | null;
     }>;
+    /** Historique des connexions à son espace (date, événement, appareil…). Jamais l'empreinte d'IP. */
+    readonly connexions?: ReadonlyArray<{
+      readonly le: Date;
+      readonly evenement: string;
+      readonly nombre: number;
+      readonly appareil: string | null;
+      readonly systeme: string | null;
+      readonly navigateur: string | null;
+      readonly pays: string | null;
+      readonly ville: string | null;
+    }>;
   };
   readonly presenteePar: ReadonlyArray<{
     readonly entreprise: string;
@@ -188,6 +199,28 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Historique des connexions (plan 2026-12-04, lot 7), SANS `ip_hash`. Table pas encore migrée : liste vide.
+  const connexions = a
+    ? await Promise.resolve(
+        prisma.apporteurConnexion.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { debutAt: "desc" },
+          select: {
+            debutAt: true,
+            evenement: true,
+            nombre: true,
+            appareil: true,
+            systeme: true,
+            navigateur: true,
+            pays: true,
+            ville: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return []; // table pas encore migrée (fenêtre app/worker)
+        throw e;
+      })
+    : [];
   // Primes de challenge (lot I, #2464) : table pas encore migrée (fenêtre app/worker) : liste vide.
   const primes = a
     ? await Promise.resolve(
@@ -250,6 +283,16 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             source: m.source,
             objet: m.subject,
             extrait: decryptPii(m.excerpt),
+          })),
+          connexions: connexions.map((c) => ({
+            le: c.debutAt,
+            evenement: c.evenement,
+            nombre: c.nombre,
+            appareil: c.appareil,
+            systeme: c.systeme,
+            navigateur: c.navigateur,
+            pays: c.pays,
+            ville: c.ville,
           })),
           entreprisesPresentees: siennes.map((p) => ({
             entreprise: p.denomination,

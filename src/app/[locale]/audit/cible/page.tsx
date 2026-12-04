@@ -37,9 +37,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/audit/cible" : "/audit/targeted",
     title: isFr
-      ? `Audit IA Ciblé · 1 département · sur devis · Axion-IA`
+      ? `Audit IA d’un service : un plan chiffré en main · Axion-IA`
       : `Targeted AI audit · 1 department · on request · Axion-IA`,
-    description: isFr ? c.promiseFr : c.promiseEn,
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     alternates: { fr: "/audit/cible", en: "/audit/targeted" },
   });
 }
@@ -62,9 +62,9 @@ export default async function AuditCiblePage({ params }: Props) {
     locale: loc,
     path,
     name: isFr
-      ? "Audit IA Ciblé · 1 département · Axion-IA"
+      ? "Audit IA d’un service : un plan chiffré en main"
       : "Targeted AI audit · 1 department · Axion-IA",
-    description: isFr ? c.promiseFr : c.promiseEn,
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     speakable: true,
     ...(buildPrimaryImageOfPage("/audit/cible")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/audit/cible") } }

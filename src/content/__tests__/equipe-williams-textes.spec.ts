@@ -55,11 +55,11 @@ describe("fiche Williams — vocabulaire interdit", () => {
     expect(texte).not.toMatch(/PME et (les )?TPE|TPE\s?\/\s?PME/);
   });
 
-  it("« startup » est employé aux trois endroits clés : réponse de tête, fiche, FAQ 1", () => {
+  it("« start-up » est employé aux trois endroits clés : réponse de tête, fiche, FAQ 1", () => {
     const { fiche, contenu } = ficheDepuisWilliams();
-    expect(fiche.reponseQui).toMatch(/startup/);
-    expect(contenu.identite.find((l) => l.terme === "Entreprise")?.valeur).toMatch(/startup/);
-    expect(contenu.faq[0]?.answer).toMatch(/startup/);
+    expect(fiche.reponseQui).toMatch(/start-up/);
+    expect(contenu.identite.find((l) => l.terme === "Entreprise")?.valeur).toMatch(/start-up/);
+    expect(contenu.faq[0]?.answer).toMatch(/start-up/);
   });
 
   it("aucune ville, aucun point sur la carte", () => {
@@ -74,11 +74,11 @@ describe("fiche Williams — contenu v4", () => {
   const { contenu } = ficheDepuisWilliams();
 
   it("titre SEO court (version de main), meta description de 150 à 160", () => {
-    expect(contenu.titreSeo).toBe("Williams Jullin, fondateur d'Axion IA");
+    expect(contenu.titreSeo).toBe("Williams Jullin, fondateur et CEO d’Axion-IA");
     expect(contenu.titreSeo.length).toBeLessThanOrEqual(60);
     expect(contenu.metaDescription.length).toBeGreaterThanOrEqual(150);
     expect(contenu.metaDescription.length).toBeLessThanOrEqual(160);
-    expect(contenu.metaDescription).toMatch(/^Williams Jullin dirige Axion-IA/);
+    expect(contenu.metaDescription).toMatch(/^Williams Jullin est le fondateur/);
   });
 
   it("le délai du rapport, la garantie et sa condition sont injectés, jamais retapés", () => {
