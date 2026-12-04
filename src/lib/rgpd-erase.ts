@@ -509,6 +509,29 @@ async function compterEnvoisZohoANeutraliser(
 }
 
 /**
+ * Rejeu (39-3) : neutralise les lignes `email_outbox` inscrites au journal. L'adresse d'origine
+ * n'est plus lue : l'identifiant de la ligne tient lieu de pseudonyme. Ce qui n'était pas parti
+ * est refusé. Idempotent (`effaceLe: null`). Jamais de suppression.
+ */
+async function rejouerNeutralisationCorbeille(
+  tx: Pick<Prisma.TransactionClient, "emailOutbox">,
+  ids: readonly string[],
+): Promise<void> {
+  if (ids.length === 0) return;
+  const maintenant = new Date();
+  for (const id of ids) {
+    await tx.emailOutbox.updateMany({
+      where: { id, effaceLe: null },
+      data: donneesOutboxNeutralisees(`erased:${id}@erased.local`, maintenant),
+    });
+  }
+  await tx.emailOutbox.updateMany({
+    where: { id: { in: [...ids] }, statut: { in: ["a_valider", "approuve"] } },
+    data: { statut: "refuse", refuseAt: maintenant },
+  });
+}
+
+/**
  * Plan 39-3 — `email_outbox` : NEUTRALISATION par l'adresse. Adresse, objet, charge, message libre
  * et pièces jointes sont vidés, la ligne est datée (`effaceLe`) et inscrite au journal des
  * effacements (cible `email_outbox`) dans la même transaction. `jobId` est gardé : la clé
@@ -3268,21 +3291,8 @@ export async function rejouerEffacements(
         data: { ...DONNEES_ZOHO_NEUTRALISEES, effaceLe: new Date() },
       });
     }
-    // Corbeille d'envoi (39-3) : lignes journalisées rejouées (pseudonyme par ligne : l'adresse
-    // d'origine n'est plus lue ; l'identifiant en tient lieu), ce qui n'était pas parti est refusé.
-    if (outboxJournalises.length > 0) {
-      const maintenant = new Date();
-      for (const id of outboxJournalises) {
-        await tx.emailOutbox.updateMany({
-          where: { id, effaceLe: null },
-          data: donneesOutboxNeutralisees(`erased:${id}@erased.local`, maintenant),
-        });
-      }
-      await tx.emailOutbox.updateMany({
-        where: { id: { in: outboxJournalises }, statut: { in: ["a_valider", "approuve"] } },
-        data: { statut: "refuse", refuseAt: maintenant },
-      });
-    }
+    // Corbeille d'envoi (39-3) : lignes journalisées rejouées (fonction hors section conservation).
+    await rejouerNeutralisationCorbeille(tx, outboxJournalises);
     await tx.clientContactAdresse.deleteMany({ where: { contactId: { in: contactsEffaces } } });
     // Relancée après le retrait (même raison que dans `effacerCibleParAdresses`) ; idempotente.
     await neutraliserEnvoisZohoParEmpreintes(
