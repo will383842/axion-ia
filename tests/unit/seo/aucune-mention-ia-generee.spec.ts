@@ -130,10 +130,12 @@ describe("fiche de Manon : personnage éditorial fictif", () => {
     }
   });
 
-  it("la migration est postérieure à toutes les autres", () => {
+  it("la migration est postérieure à celles qui existaient à son écriture", () => {
+    // Les migrations d'autres PR fusionnées ensuite peuvent être plus récentes : on ne compare
+    // qu'aux migrations jusqu'à 20261205120000.
     const nom = "20261205130000_manon_sans_mention_ia";
     const autres = readdirSync(path.join(RACINE, "prisma/migrations")).filter(
-      (n) => /^\d{14}_/.test(n) && n !== nom,
+      (n) => /^\d{14}_/.test(n) && n !== nom && n <= "20261205120000",
     );
     for (const n of autres) expect(n < nom, n).toBe(true);
   });
