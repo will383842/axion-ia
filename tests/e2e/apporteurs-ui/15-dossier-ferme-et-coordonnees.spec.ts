@@ -11,7 +11,13 @@
 // que le défaut sera corrigé (il faudra alors retirer `test.fail`).
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
-import { emailsCaptures, refuserCookies } from "./outillage/aides";
+import {
+  clePiiValide,
+  emailsCaptures,
+  fileEmailsDisponible,
+  r2Disponible,
+  refuserCookies,
+} from "./outillage/aides";
 import {
   apporteurMonde,
   capturer,
@@ -110,20 +116,32 @@ test.describe("@apporteur parcours 15 — dossier refusé", () => {
     // Pas d'attente réseau : le témoin a déjà chargé le morceau de la zone de dépôt (même session,
     // mis en cache), donc son absence ici ne tient pas à un chargement en cours. On attend l'élément
     // précis qui dit que la fiche est rendue (ci-dessus), pas « le réseau est calme ».
+    // 🔑 Mais « rendue » n'est pas « hydratée » : la zone de dépôt est un morceau chargé à la demande
+    // (`dynamic`) et apparaît APRÈS le texte de la fiche. Mesuré en CI (Gate B, 1re passe à froid) :
+    // l'absence était vue avant son arrivée, et le test réussissait pour la mauvaise raison (« Expected
+    // to fail, but passed »). On laisse donc passer le temps qu'elle mettrait, puis on exige son absence.
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(4_000);
     await expect(page.getByText("Déposer ou remplacer une pièce")).toHaveCount(0);
   });
 });
 
 test.describe("@apporteur parcours 15 — contrat résilié", () => {
-  test("15.4 résilié : une pièce d'identité est refusée, l'attestation de vigilance est acceptée", async ({
-    page,
-  }) => {
+  test("15.4 résilié : une pièce d'identité est refusée, rien n'est ajouté", async ({ page }) => {
     const a = apporteurMonde("resilie", { statut: "resilie" });
     await ouvrir(page, a);
-    // Identité : refusée, rien en base.
     await deposer(page);
     await expect(page.getByText(FERME)).toBeVisible();
     expect(etatApporteur(a.id).nbPieces).toBe(0);
+  });
+
+  test("15.4b résilié : l'attestation de vigilance est acceptée", async ({ page }) => {
+    test.skip(
+      !r2Disponible(),
+      "R2_* absent (Gate B n'a pas de stockage R2) : l'acceptation d'une pièce écrit dans R2",
+    );
+    const a = apporteurMonde("resilie-vigilance", { statut: "resilie" });
+    await ouvrir(page, a);
     // Vigilance : la seule pièce encore admise — la date de délivrance est exigée.
     await page
       .getByLabel("Type de pièce")
@@ -249,6 +267,14 @@ test.describe.serial("@apporteur parcours 15 — correction des coordonnées (su
   test("15.12 e-mail changé : demande d'IBAN fermée, anciens liens coupés, ancienne ET nouvelle adresse prévenues", async ({
     page,
   }) => {
+    test.skip(
+      !clePiiValide(),
+      "PII_ENCRYPTION_KEY factice en Gate B : l'IBAN fictif ne peut pas être chiffré",
+    );
+    test.skip(
+      !fileEmailsDisponible(),
+      "file BullMQ éteinte en Gate B (BULLMQ_DISABLED=true) : les deux avis ne peuvent pas être mis en file",
+    );
     changementIbanOuvert(a.id);
     const avant = etatApporteur(a.id);
     expect(avant.nbChangementsIbanOuverts).toBe(1);

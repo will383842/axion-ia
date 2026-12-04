@@ -20,7 +20,7 @@ import {
   type ApporteurMonde,
   type RoleAdmin,
 } from "./outillage/campagne";
-import { emailsCaptures } from "./outillage/aides";
+import { emailsCaptures, r2Disponible } from "./outillage/aides";
 
 test.describe.configure({ timeout: 300_000 });
 test.skip(
@@ -28,6 +28,12 @@ test.skip(
   "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
 );
 test.use({ viewport: { width: 1280, height: 900 } });
+// Le contrat signé et les pièces vivent dans le stockage R2 : sans lui (Gate B), le décor ne peut pas être
+// posé et les routes PDF ne peuvent rien servir. Le parcours entier en dépend, il est sauté en bloc.
+test.skip(
+  !r2Disponible(),
+  "R2_* absent (Gate B n'a pas de stockage R2) : contrat et pièces impossibles à déposer et à relire",
+);
 
 const MASQUE = "Réservé aux rôles autorisés";
 const REFUS_ENGAGER = "Réservé aux administrateurs.";

@@ -8,7 +8,7 @@
 // docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md : l'assertion reste entière.
 import { deflateSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
-import { emailsCaptures, refuserCookies } from "./outillage/aides";
+import { emailsCaptures, fileEmailsDisponible, refuserCookies } from "./outillage/aides";
 import {
   apporteurMonde,
   capturer,
@@ -176,9 +176,7 @@ test.describe("@apporteur parcours 16 — entreprise au nom long (390 px)", () =
 test.describe("@apporteur parcours 16 — « Besoin d'aide ? » (390 px)", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("16.5 un message trop court est refusé, un message correct part dans la file (jamais envoyé)", async ({
-    page,
-  }) => {
+  test("16.5 un message trop court est refusé, rien ne part", async ({ page }) => {
     const marqueur = `question-e2e-${Date.now()}`;
     await ouvrir(page, "/aide");
     const message = page.getByLabel("Votre message");
@@ -189,7 +187,17 @@ test.describe("@apporteur parcours 16 — « Besoin d'aide ? » (390 px)", () =>
     expect(await message.evaluate((e: HTMLTextAreaElement) => e.validity.tooShort)).toBe(true);
     await expect(page.getByText("Votre message est bien parti")).toHaveCount(0);
     expect(await emailsCaptures(marqueur)).toHaveLength(0);
-    // Correct : confirmation à l'écran et message en file.
+  });
+
+  test("16.5b un message correct part dans la file (jamais envoyé)", async ({ page }) => {
+    test.skip(
+      !fileEmailsDisponible(),
+      "file BullMQ éteinte en Gate B (BULLMQ_DISABLED=true) : le message ne peut pas être mis en file, l'écran répond « échec »",
+    );
+    const marqueur = `question-e2e-${Date.now()}`;
+    await ouvrir(page, "/aide");
+    const message = page.getByLabel("Votre message");
+    await page.getByLabel("Votre question porte sur").selectOption({ label: "Mon dossier" });
     await message.fill(`Bonjour, ceci est une question de test : ${marqueur}`);
     await page.getByRole("button", { name: "Envoyer mon message" }).click();
     await expect(page.getByText("Votre message est bien parti")).toBeVisible({ timeout: 60_000 });

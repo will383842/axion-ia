@@ -93,3 +93,21 @@ serveurs refusent bien ce que l'écran offre à tort.
 - Stats, Factures, Challenge : lus pour leur contenu, pas encore avec des factures émises ni un challenge actif.
 - Les rôles ne sont testés que sur la fiche : pas sur les écrans « Commissions », « Relevés » ou « Comptes
   bancaires » de la console.
+
+## Passage en CI (Gate B, 04/12/2026) — aucun défaut du produit, quatre causes d'environnement
+
+Les parcours 14, 15 et 16, écrits en bac à sable local, ont rougi en Gate B (run de la PR #2970). Gate B n'a
+ni stockage R2, ni antivirus, ni worker, ni file BullMQ allumée (`BULLMQ_DISABLED=true` au niveau du job),
+ni clé PII valide. Aucune assertion n'a été retirée ni affaiblie ; ce qui ne peut pas tourner sans un
+service absent est sauté avec la raison écrite (`r2Disponible`, `fileEmailsDisponible`, `clePiiValide`
+dans `outillage/aides.ts`).
+
+| Test                         | Cause                                                                                                                                                                                      | Traitement                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| 14.* (six rôles)             | `R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY missing` : le décor (contrat signé, pièces) s'écrit dans R2                                                                                       | parcours sauté en bloc si R2 absent                                                          |
+| 15.4                         | la moitié « vigilance acceptée » écrit dans R2 (pièce jamais déposée)                                                                                                                      | scindé : 15.4 (identité refusée, tourne en CI) + 15.4b (vigilance, sauté sans R2)            |
+| 15.12                        | `PII_ENCRYPTION_KEY` factice : l'IBAN fictif ne se chiffre pas ; et file d'e-mails éteinte                                                                                                 | sauté sans clé valide ou sans file                                                           |
+| 16.5                         | file BullMQ éteinte : `enqueueEmail` ne met rien en file, l'écran répond « échec »                                                                                                         | scindé : 16.5 (message trop court refusé, tourne) + 16.5b (envoi, sauté sans file)           |
+| 15.3 (`test.fail`, DÉFAUT 1) | **test faux, pas le produit** : la zone de dépôt est un `dynamic`, absente un instant après le rendu de la fiche ; l'absence était vue trop tôt (« Expected to fail, but passed » à froid) | attente du chargement + 4 s avant l'assertion d'absence ; `test.fail` et assertion inchangés |
+
+Les parcours 14, 15.4b, 15.12 et 16.5b gardent leur couverture en bac à sable local.
