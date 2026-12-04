@@ -128,6 +128,9 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
         <Link href={`${base}/entreprises`} className="admin-button-secondary">
           Entreprises présentées
         </Link>
+        <Link href={`${base}/documents`} className="admin-button-secondary">
+          Documents envoyés aux apporteurs
+        </Link>
       </nav>
       {onglet.cle === "actifs" ? (
         <div className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]">

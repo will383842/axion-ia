@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
   envoyer: vi.fn(),
   refresh: vi.fn(),
   renvoyer: vi.fn(),
+  apercuRenvoi: vi.fn(),
   revoquer: vi.fn(),
 }));
 
@@ -41,6 +42,7 @@ vi.mock("@/features/apporteurs-reseau/actions-apporteurs", () => ({
   ouvrirDossierManuelAction: vi.fn(),
   rattacherParrainAction: vi.fn(),
   rechercherCandidatsApporteursAction: vi.fn(),
+  apercuRenvoiContratSigneAction: (i: unknown) => h.apercuRenvoi(i),
   renvoyerContratSigneAction: (i: unknown) => h.renvoyer(i),
   revoquerEtRenvoyerLienAction: (i: unknown) => h.revoquer(i),
 }));
@@ -200,10 +202,34 @@ describe("le bloc « Contrat et documents »", () => {
     expect(h.envoyer).not.toHaveBeenCalled();
   });
 
-  it("contrat signé : le bouton rejoue son e-mail", async () => {
+  it("contrat signé : la liste « Ce qui part » s'affiche, puis la confirmation rejoue l'e-mail", async () => {
+    h.apercuRenvoi.mockResolvedValue({
+      ok: true,
+      pieces: {
+        pieces: [
+          {
+            nom: "Contrat signé des deux parties",
+            fichier: "c.pdf",
+            taille: 200_000,
+            etat: "partira",
+          },
+          {
+            nom: "Livret",
+            fichier: "l.pdf",
+            taille: null,
+            etat: "absente",
+            precision: "absente du stockage : ne partira pas",
+          },
+        ],
+      },
+    });
     const u = userEvent.setup();
     render(<EnvoiLienDossier apporteurId={ID} contratSigne />);
     await u.click(screen.getByRole("button", { name: "Renvoyer le contrat signé" }));
+    expect(await screen.findByText("Ce qui part avec cet e-mail")).toBeInTheDocument();
+    expect(screen.getByText("absente du stockage : ne partira pas")).toBeInTheDocument();
+    expect(h.renvoyer).not.toHaveBeenCalled();
+    await u.click(screen.getByRole("button", { name: "Confirmer le renvoi du contrat signé" }));
     expect(await screen.findByText("Contrat signé renvoyé.")).toBeInTheDocument();
     expect(h.renvoyer).toHaveBeenCalledWith({ apporteurId: ID });
   });

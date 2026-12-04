@@ -31,6 +31,7 @@ import { lireChallengeDuMois } from "./challenge-donnees";
 import { lireDossier } from "./donnees";
 import { alerterContresignature } from "./alerte-telegram";
 import { apercu } from "./apercu-envoi";
+import { piecesApercuContresignature, piecesApercuRenvoiContrat } from "./pieces-apercu";
 import { alerterContratAltere, empreinteConforme } from "./integrite-contrat";
 import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } from "./envois";
 import { urlDossier } from "./jeton";
@@ -459,7 +460,11 @@ export async function apercuDecision(
   if (!prep.ok) return prep;
   return {
     ok: true as const,
-    email: await apercu(prep.envoi),
+    // Contresignature : « Ce qui part » = le contrat + les annexes, par la règle de l'envoi réel.
+    email: await apercu(
+      prep.envoi,
+      decision === "contresigner" ? await piecesApercuContresignature() : undefined,
+    ),
     ...(prep.alerteNom ? { alerteNom: prep.alerteNom } : {}),
     ...(prep.kbisACocher ? { kbisACocher: prep.kbisACocher } : {}),
     ...(prep.preuve ? { registrePasAJour: libelleRegistrePasAJour(prep.preuve.valideeLe) } : {}),
@@ -810,6 +815,28 @@ export async function renvoyerContratSigne(
         ? `Contrat signé renvoyé. ${bilanDesPieces(pieces)}`
         : `Renvoi préparé (e-mail : ${r}).`,
   };
+}
+
+/**
+ * Aperçu du renvoi du contrat signé : rien n'est envoyé ni écrit. Même contrôle d'état que
+ * `renvoyerContratSigne`, puis la liste des pièces calculée par les mêmes fonctions que l'envoi.
+ */
+export async function apercuRenvoiContratSigne(
+  apporteurId: string,
+): Promise<
+  | { ok: true; pieces: Awaited<ReturnType<typeof piecesApercuRenvoiContrat>> }
+  | { ok: false; message: string }
+> {
+  const d = await lireDossier(apporteurId);
+  if (!d) return { ok: false, message: "Apporteur introuvable." };
+  if (d.statut !== "signe")
+    return { ok: false, message: "Ce contrat n'est pas encore contresigné." };
+  const a = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { contratSigneCle: true },
+  });
+  if (!a?.contratSigneCle) return { ok: false, message: "Le contrat signé est introuvable." };
+  return { ok: true, pieces: await piecesApercuRenvoiContrat(a.contratSigneCle) };
 }
 
 // ── Demande de pièces (dossier signé, à vérifier) ────────────────────────
