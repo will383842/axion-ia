@@ -1,20 +1,24 @@
-// Généré par code/generer.mjs à partir de la maquette validée « pub-facebook / annonce » (09/11/2026).
-// Ne pas éditer à la main : modifier la maquette, puis régénérer.
+// Issu de la maquette validée « pub-facebook / annonce » (09/11/2026), d'abord généré par
+// code/generer.mjs (générateur absent du dépôt). Ce fichier est désormais ÉDITÉ À LA MAIN (depuis L5, 03/12/2026).
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { LienReservationApporteur } from "./LienReservationApporteur";
+import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import type { Chiffres } from "./chiffres";
+
+/** Page de réservation de l'échange apporteur (la même que `/devenir-commercial-ia`). */
+const RESERVATION_HAUT = "/fr/appel/apporteur?depuis=landing-haut";
+const RESERVATION_MILIEU = "/fr/appel/apporteur?depuis=landing-milieu";
+const RESERVATION_BAS = "/fr/appel/apporteur?depuis=landing-bas";
 
 export function SectionsPub({
   p,
   annonce,
   canal,
-  formulaire,
 }: {
   p: Chiffres;
   annonce?: boolean;
   canal?: string;
-  formulaire?: ReactNode;
 }) {
   return (
     <>
@@ -108,14 +112,21 @@ export function SectionsPub({
             {!annonce && (
               <div className="form-carte v-pub" id="contact" aria-labelledby="f-titre">
                 <span className="canal">
-                  <span className="pt" aria-hidden="true"></span>Réponse par e-mail, à tous
+                  <span className="pt" aria-hidden="true"></span>15 minutes en visio, sans
+                  engagement
                 </span>
-                <h2 id="f-titre">Recevez la Journée IA en une page</h2>
+                <h2 id="f-titre">Réservez votre échange en visio</h2>
                 <p className="sous">
-                  La fiche à transmettre et la phrase à dire. Puis, si vous le souhaitez, votre
-                  dossier de 3 minutes.
+                  Un échange avec Williams pour comprendre la Journée IA et votre rôle d’apporteur.
+                  À l’issue de la visio, Williams vous dit si l’on continue ensemble, puis le
+                  contrat.
                 </p>
-                {formulaire}
+                <LienReservationApporteur className="btn btn-p" href={RESERVATION_HAUT}>
+                  <svg className="ico" aria-hidden="true" focusable="false">
+                    <use href="#i-main" />
+                  </svg>
+                  Réserver un rendez-vous en visio
+                </LienReservationApporteur>
                 <p className="micro">
                   Indépendant (micro-entreprise ou société). Sans SIREN&nbsp;? Nous expliquons
                   comment en créer un.
@@ -199,7 +210,10 @@ export function SectionsPub({
               <div>
                 <h3>Vous présentez</h3>
                 <p>
-                  Vous en parlez à un dirigeant que vous connaissez. Il est enregistré à votre nom.
+                  Vous en parlez à un dirigeant que vous connaissez. L&rsquo;entreprise vous est
+                  réservée 60 jours. Elle est validée à votre nom dès qu&rsquo;un premier
+                  rendez-vous avec nous est tenu, ou qu&rsquo;une commande est signée, pendant ces
+                  60 jours.
                 </p>
                 <span className="qui">Vous · 5 minutes</span>
               </div>
@@ -264,7 +278,7 @@ export function SectionsPub({
               <div className="corps">
                 <div className="ruban-j" aria-label="Déroulé de la journée">
                   <span className="matin">
-                    9 h – 12 h<i>Audit&nbsp;: leurs gains, chiffrés</i>
+                    2 à 4 h<i>Audit&nbsp;: leurs gains repérés et classés</i>
                   </span>
                   <span className="aprem">
                     13 h 30 – 17 h 30<i>Formation des équipes sur leurs dossiers</i>
@@ -289,8 +303,9 @@ export function SectionsPub({
                       </svg>
                     </span>
                     <span className="t">
-                      <b>Le risque est chez nous</b> : si les gains identifiés ne dépassent pas 3
-                      fois le prix de la journée, nous remboursons, sans discussion, sous 30 jours.
+                      <b>Le risque est chez nous</b>&nbsp;: si le rapport n’identifie pas au moins 3
+                      fois le prix de la journée en gains, l’entreprise peut demander à être
+                      remboursée (conditions dans nos CGV).
                     </span>
                   </li>
                   <li>
@@ -301,7 +316,7 @@ export function SectionsPub({
                     </span>
                     <span className="t">
                       <b>Dans leurs locaux, partout en France.</b> Rapport et plan d’action sur 90
-                      jours sous 3 jours ouvrés.
+                      jours sous {DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.
                     </span>
                   </li>
                 </ul>
@@ -312,7 +327,7 @@ export function SectionsPub({
                 La seule phrase à retenir
               </p>
               <blockquote>
-                Je connais un organisme qui, en une journée dans votre entreprise, chiffre ce que
+                Je connais un organisme qui, en une journée dans votre entreprise, repère ce que
                 l’IA peut vous faire gagner et forme votre équipe. Je vous mets en relation&nbsp;?
               </blockquote>
               <p className="note">
@@ -430,12 +445,12 @@ export function SectionsPub({
           </div>
           <div className="com-cta prix-cta">
             {!annonce && (
-              <a className="btn btn-o v-pub" href="#contact">
+              <LienReservationApporteur className="btn btn-o v-pub" href={RESERVATION_MILIEU}>
                 <svg className="ico" aria-hidden="true" focusable="false">
                   <use href="#i-main" />
                 </svg>
-                Devenir apporteur
-              </a>
+                Réserver un rendez-vous en visio
+              </LienReservationApporteur>
             )}
             {annonce && (
               <Link
@@ -460,34 +475,40 @@ export function SectionsPub({
             </span>
             Prochaine étape
           </p>
-          <h2 id="h-final">Trois minutes, sans CV</h2>
+          <h2 id="h-final">{annonce ? "Trois minutes, sans CV" : "Une visio, puis le contrat"}</h2>
           <ol className="etapes-v2">
             <li>
               <span className="n" aria-hidden="true">
                 1
               </span>
-              Vos coordonnées, la fiche arrive par e-mail
+              {annonce
+                ? "Vos coordonnées, la fiche arrive par e-mail"
+                : "Vous réservez un échange en visio"}
             </li>
             <li>
               <span className="n" aria-hidden="true">
                 2
               </span>
-              Un dossier de 3 minutes, une question par écran
+              {annonce
+                ? "Un dossier de 3 minutes, une question par écran"
+                : "Williams vous présente la Journée IA et répond à vos questions"}
             </li>
             <li>
               <span className="n" aria-hidden="true">
                 3
               </span>
-              Votre lien personnel pour présenter vos premières entreprises
+              {annonce
+                ? "Votre lien personnel pour présenter vos premières entreprises"
+                : "Après la visio, Williams vous dit si l’on continue ensemble, puis le contrat"}
             </li>
           </ol>
           {!annonce && (
-            <a className="btn btn-blanc v-pub" href="#contact">
+            <LienReservationApporteur className="btn btn-blanc v-pub" href={RESERVATION_BAS}>
               <svg className="ico" aria-hidden="true" focusable="false">
                 <use href="#i-main" />
               </svg>
-              Recevoir la fiche et devenir apporteur
-            </a>
+              Réserver un rendez-vous en visio
+            </LienReservationApporteur>
           )}
           {annonce && (
             <Link

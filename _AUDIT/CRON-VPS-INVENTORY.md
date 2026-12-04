@@ -104,9 +104,12 @@ Fermée en cas de doute : si la requête échoue, `n` est vide et le nettoyage e
 - ⏳ **Reste (non fait)** : redis/plausible (reconstructibles, non-critiques) ; pgBackRest (downtime
   Postgres) ; buckets R2 + Object Lock (tokens sans droit) ; clé age asymétrique (AES utilisé en
   attendant) ; Healthchecks.io (pas de compte) ; mirror Git (pas de 2e provider).
-- ⚠️ **image-bank** : l'app n'a AUCUN volume local + pas de `HETZNER_STORAGE_*` en env Coolify →
-  stockage image non configuré en prod (probablement inutilisé). Si l'image-bank devient actif,
-  configurer le stockage + son backup off-Hetzner.
+- ✅ **image-bank (2026-12-03)** : la racine `/var/data/image-bank` est un volume Docker nommé
+  `mqbmlz1bcwsdwi3t9fxsllqt-image-bank`, commun à l'app et au worker (uid 1001 ; dossier créé et
+  `chown` dans `Dockerfile` et `Dockerfile.worker`). `run-files-backup.sh` le monte en lecture seule
+  dans le tar chiffré `files/…` et exclut `.import-tmp` (fichiers transitoires de l'import en masse).
+  Le montage lui-même se fait côté Coolify. Le script `backup-image-bank-r2.sh` (`files_image_bank`) reste
+  un doublon séparé.
 
 ### Nouvelles entrées cron (2026-06-03)
 ```cron

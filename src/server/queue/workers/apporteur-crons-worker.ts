@@ -18,11 +18,16 @@
  *     (`features/commercial-application/archivage-auto-apporteurs.ts`) ; les
  *     fiches plus anciennes relèvent du rattrapage manuel
  *     (`pnpm rattrapage:archivage-apporteurs`).
+ *   · `emails-zoho-envoyes` (toutes les 15 minutes, décalé, 2026-12) — relève le dossier « Envoyés »
+ *     de Zoho : un e-mail écrit à la main à une personne connue apparaît dans l'historique de sa
+ *     fiche (`features/admin-emails/zoho-envoyes/passage.ts`). ÉTEINT par défaut (`ZOHO_ENVOYES_SYNC`).
  *   · `reseau-quotidien` (07:00 UTC, 2026-10-05) — démarrage manuel du réseau :
  *     confirmations réputées acquises, fins de protection, commissions,
  *     vigilance, « commande signée » (`features/apporteurs-reseau/passage-quotidien.ts`).
  *   · `reseau-facturation` (toutes les heures, minute 10 UTC, 2026-10-06) — seulement
  *     « commissions » et « autofacturation » : l'apporteur est facturé dès que sa commission est due.
+ *     Même passage horaire (#39, PR 4) : demande de Kbis automatique + relance J+7, interrupteur
+ *     `APPORTEURS_KBIS_AUTO` éteint par défaut (`features/apporteurs-reseau/kbis-auto.ts`).
  *
  * Doctrine de log : on ne journalise que ce qui s'est passé. Un passage qui ne
  * trouve rien à faire se tait ; un passage suspendu (lien de réservation absent)
@@ -31,6 +36,7 @@
 
 import { Worker, type Job } from "bullmq";
 
+import { erreurNeutre, nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import type { ApporteurCronJobData, ApporteurCronJobType } from "@/server/queue/types";
 
@@ -38,18 +44,48 @@ export const APPORTEUR_CRONS_QUEUE_NAME = "apporteur-crons";
 
 export type { ApporteurCronJobData, ApporteurCronJobType };
 
+// Lié au type : ajouter un `ApporteurCronJobType` sans l'ajouter ici casse `pnpm typecheck`
+// (le Record est exhaustif), au lieu de laisser le NOUVEAU worker ignorer son propre job.
+const NOMS_PAR_TYPE: Record<ApporteurCronJobType, true> = {
+  "relance-invitation": true,
+  "reponses-entrantes": true,
+  "invitation-auto": true,
+  "reseau-quotidien": true,
+  "reseau-facturation": true,
+  "releve-mensuel": true,
+  "emails-zoho-envoyes": true,
+};
+export const NOMS_CONNUS = Object.keys(NOMS_PAR_TYPE) as readonly ApporteurCronJobType[];
+
 async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
   // 🔑 Aiguillage par le NOM du job (celui que `bootRepeatableJobs` pose),
-  // repli sur `data.type`. Un job sans nom connu reste un passage des rappels :
-  // c'est ce que faisait ce processeur avant qu'il ait deux passages.
-  const type =
-    job.name === "invitation-auto" || job.data?.type === "invitation-auto"
-      ? "invitation-auto"
-      : job.name === "reponses-entrantes" || job.data?.type === "reponses-entrantes"
-        ? "reponses-entrantes"
-        : "relance-invitation";
+  // repli sur `data.type`. Un job sans nom connu est journalisé et ignoré (voir plus bas) :
+  // il ne retombe plus sur les rappels d'invitation.
+  const est = (nom: string): boolean => job.name === nom || job.data?.type === nom;
+  // Un nom inconnu est journalisé et IGNORÉ : il retombait sur les rappels d'invitation,
+  // arrêtés le 26/10 (lot 0 du relevé mensuel : un ancien worker ne doit rien lancer
+  // d'un nom qu'il ne connaît pas).
+  if (!NOMS_CONNUS.some(est)) {
+    console.warn(`[apporteur-crons] job au nom inconnu ignoré : « ${String(job.name)} »`);
+    return;
+  }
+  // 🔑 AVANT le calcul de `type` : sinon un nom connu mais non traité retombe sur
+  // `relance-invitation` (repli du ternaire ci-dessous).
+  if (est("emails-zoho-envoyes")) {
+    await passerEnvoyes();
+    return;
+  }
+  const type = est("invitation-auto")
+    ? "invitation-auto"
+    : est("reponses-entrantes")
+      ? "reponses-entrantes"
+      : "relance-invitation";
   if (job.name === "reseau-facturation" || job.data?.type === "reseau-facturation") {
     await passerFacturation();
+    return;
+  }
+  if (est("releve-mensuel")) {
+    await passerReleves();
     return;
   }
   if (job.name === "reseau-quotidien" || job.data?.type === "reseau-quotidien") {
@@ -59,6 +95,7 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
   if (type === "invitation-auto") {
     await passerInvitations();
     await passerArchivage(job);
+    await passerSurveillance(job);
     return;
   }
   if (type === "reponses-entrantes") {
@@ -125,8 +162,46 @@ async function passerArchivage(job: Job<ApporteurCronJobData>): Promise<void> {
       );
     }
   } catch (err) {
-    console.error("[apporteur-crons] archivage automatique en échec :", err);
-    captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, err);
+    console.error("[apporteur-crons] archivage automatique en échec :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
+  }
+}
+
+async function noterReussite(nom: "reseau-quotidien" | "reseau-facturation"): Promise<void> {
+  try {
+    const { noterPassageReussi } =
+      await import("@/features/apporteurs-reseau/surveillance-passages");
+    await noterPassageReussi(nom);
+  } catch (err) {
+    console.error("[apporteur-crons] horodatage du passage en échec :", nomErreurNeutre(err));
+  }
+}
+
+/**
+ * Contrôle de fraîcheur des passages d'argent (#2464 pt 5), au rythme de `invitation-auto`
+ * (5 min). Se tait si tout est à jour ; sinon alerte INTERNE, une fois par jour. Ne fait jamais
+ * échouer le passage des invitations.
+ */
+async function passerSurveillance(job: Job<ApporteurCronJobData>): Promise<void> {
+  try {
+    const { verifierPassages } = await import("@/features/apporteurs-reseau/surveillance-passages");
+    const signales = await verifierPassages();
+    if (signales.length > 0) {
+      console.warn(`[apporteur-crons] passage(s) en retard signalé(s) : ${signales.join(", ")}`);
+    }
+  } catch (err) {
+    console.error("[apporteur-crons] surveillance des passages en échec :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
   }
 }
 
@@ -134,6 +209,8 @@ async function passerReseau(): Promise<void> {
   const { passerReseauApporteurs } = await import("@/features/apporteurs-reseau/passage-quotidien");
   const r = await passerReseauApporteurs();
   const { erreurs, ...faits } = r;
+  // #2464 pt 5 : seul un passage SANS étape en erreur compte comme réussi.
+  if (erreurs === 0) await noterReussite("reseau-quotidien");
   if (Object.values(faits).some((n) => n > 0) || erreurs > 0) {
     console.warn(`[apporteur-crons] réseau quotidien : ${JSON.stringify(r)}`);
   }
@@ -144,8 +221,65 @@ async function passerFacturation(): Promise<void> {
     await import("@/features/apporteurs-reseau/passage-quotidien");
   const r = await passerFacturationApporteurs();
   const { erreurs, ...faits } = r;
+  if (erreurs === 0) await noterReussite("reseau-facturation");
   if (Object.values(faits).some((n) => n > 0) || erreurs > 0) {
     console.warn(`[apporteur-crons] réseau facturation : ${JSON.stringify(r)}`);
+  }
+  await passerKbisAutomatique();
+}
+
+/**
+ * Demande de Kbis automatique et relance J+7 (#39, PR 4), au rythme horaire. Isolée : une panne ici
+ * ne fait jamais échouer la facturation, et la charge d'erreur ne porte ni adresse ni lien.
+ * Interrupteur `APPORTEURS_KBIS_AUTO` (éteint par défaut) lu par le passage lui-même.
+ */
+async function passerKbisAutomatique(): Promise<void> {
+  try {
+    const { passerKbisAuto } = await import("@/features/apporteurs-reseau/kbis-auto");
+    const r = await passerKbisAuto();
+    if (r.suspendu) return;
+    if (r.demandes + r.relances + r.registreRevenu + r.erreurs > 0) {
+      console.warn(`[apporteur-crons] kbis automatique : ${JSON.stringify(r)}`);
+    }
+  } catch (err) {
+    console.error(
+      "[apporteur-crons] kbis automatique en échec :",
+      (err as Error)?.name ?? "Erreur",
+    );
+    // Nom de l'erreur seulement : son message peut citer une adresse ou un lien.
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      undefined,
+      erreurNeutre(err, "kbis-auto"),
+    );
+  }
+}
+
+/** Relevé mensuel : PRÉPARE les relevés du mois précédent et alerte en interne ; n'envoie rien. */
+async function passerReleves(): Promise<void> {
+  const { passerReleveMensuel } =
+    await import("@/features/apporteurs-reseau/releve-mensuel/passage-mensuel");
+  const r = await passerReleveMensuel();
+  if (r.statut === "ok" && (r.crees > 0 || r.echecs > 0 || r.alerte)) {
+    console.warn(`[apporteur-crons] relevé mensuel : ${JSON.stringify(r)}`);
+  }
+}
+
+/**
+ * E-mails écrits à la main dans Zoho (2026-12) : relevé du dossier « Envoyés », rangé dans
+ * l'historique des fiches. Éteint par `ZOHO_ENVOYES_SYNC` (le passage se tait alors, sans appel
+ * réseau). Le compte rendu ne porte ni adresse, ni objet, ni extrait.
+ */
+async function passerEnvoyes(): Promise<void> {
+  const { passerEnvoyesZoho } = await import("@/features/admin-emails/zoho-envoyes/passage");
+  const r = await passerEnvoyesZoho();
+  if (r.suspendu) return; // déjà dit par le passage lui-même
+  if (r.enregistres > 0 || r.erreurs > 0) {
+    console.warn(
+      `[zoho-envoyes] ${r.enregistres} e-mail(s) manuel(s) rattaché(s) sur ${r.lus} lu(s)` +
+        (r.erreurs > 0 ? ` — ${r.erreurs} erreur(s), reprises au passage suivant` : ""),
+    );
   }
 }
 
@@ -188,8 +322,13 @@ export function startApporteurCronsWorker(): Worker<ApporteurCronJobData> {
   });
 
   workerInstance.on("failed", (job, err) => {
-    console.error(`[apporteur-crons-worker] job ${job?.id} failed:`, err);
-    captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, err);
+    console.error(`[apporteur-crons-worker] job ${job?.id} failed:`, nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
   });
 
   return workerInstance;

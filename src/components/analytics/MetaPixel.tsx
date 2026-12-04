@@ -15,7 +15,7 @@
 //
 // ── GATES, DANS L'ORDRE ───────────────────────────────────────────────────
 //  1. Pas de `NEXT_PUBLIC_META_PIXEL_ID` → null. Zéro requête, zéro cookie.
-//  2. Hors du tunnel Facebook (`/apporteur-affaires`, `/apporteur-affaires/merci`) → null. Le
+//  2. Hors du tunnel Facebook (`/apporteur-affaires`, `/apporteur-affaires/video`…) → null. Le
 //     consentement recueilli porte sur la mesure d'une campagne, pas sur le
 //     reste du site (cf. `lib/analytics/tunnel-facebook-routes.ts`).
 //  3. Consentement != "accepted" → null. Le pixel dépose `_fbp` (90 jours) et
@@ -28,9 +28,9 @@
 // pixel SANS JavaScript, donc sans passer par la porte du consentement. Il est
 // omis, comme pour LinkedIn : il rendrait le gate décoratif.
 //
-// L'événement `Lead` n'est PAS tiré ici : il l'est sur `/apporteur-affaires/merci` par
-// `MerciLeadMeta`, avec l'identifiant de la Submission en `eventID`, pour être
-// dédoublonné avec l'envoi serveur (`server/meta/conversions-api.ts`).
+// L'événement `Lead` n'est PAS tiré ici : il l'est au clic de réservation par
+// `LienReservationApporteur` (la page merci est supprimée, L5), avec un UUID propre au clic en `eventID`.
+// Pas d'envoi serveur pour ce `Lead` : aucune fiche ne garde le consentement (sans formulaire).
 //
 // Sous-traitant déclaré dans `src/content/subprocessors.ts` (Meta Platforms
 // Ireland) ; origines `connect.facebook.net` (script-src) et `www.facebook.com`
@@ -38,13 +38,12 @@
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { env } from "@/env";
 import { urlPorteUnSecret } from "@/lib/analytics/routes-privees";
 import { isRouteTunnelFacebook } from "@/lib/analytics/tunnel-facebook-routes";
 import { useAnalyticsConsent } from "./CookieConsent";
 
 export function MetaPixel() {
-  const pixelId = env.NEXT_PUBLIC_META_PIXEL_ID;
+  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || undefined;
   const consent = useAnalyticsConsent();
   const pathname = usePathname();
   if (!pixelId) return null;

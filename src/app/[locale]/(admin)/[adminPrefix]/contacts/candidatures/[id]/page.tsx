@@ -52,6 +52,9 @@ import {
 } from "@/lib/careers/fiche-formateur";
 import { peutEngager } from "@/server/auth/habilitations";
 import { ficheApporteurDeLaCandidature } from "@/features/admin-job-applications/proposer-reseau";
+import { lireEmailsEnvoyesCandidature } from "@/features/admin-job-applications/emails-envoyes-candidature";
+import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
+import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import { estLienCalendlyValide } from "@/lib/commercial-application/kit-apporteur";
 import { adminPath } from "@/lib/admin-path";
 // Date affichée en FR (audit UX : ISO brut "2026-07-31" illisible pour Will).
@@ -122,6 +125,21 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
     // déjà née de cette candidature, pour afficher le lien plutôt que le bouton.
     ficheApporteurDeLaCandidature(a.id),
   ]);
+  // E4 — « E-mails envoyés » : ce qui est réellement SORTI vers cette personne.
+  // La frise raconte les faits du dossier ; le journal, lui, dit l'objet parti,
+  // le destinataire et le statut d'envoi — deux mémoires différentes, et un
+  // rebond ne se voit que dans la seconde.
+  //
+  // Réservé aux administrateurs (`peutVoirEmailsDesFiches`) : les objets citent
+  // des décisions et des noms de tiers. `a.email` est DÉJÀ déchiffré par
+  // `getApplicationDetailAction` — lire la colonne brute ne trouverait rien.
+  // La lecture ne lève jamais : un journal illisible se dit à l'écran.
+  const emailsEnvoyes = peutVoirEmailsDesFiches(acteur.role)
+    ? await lireEmailsEnvoyesCandidature({
+        email: a.email,
+        ficheApporteurId: ficheApporteur?.id ?? null,
+      })
+    : null;
   const questions = parseScreeningQuestions(offer?.screeningQuestions);
   const qParId = new Map(questions.map((q) => [q.id, q]));
   const qLabels: Record<string, string> = {};
@@ -534,6 +552,22 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
         <ReponsesRecuesCandidat applicationId={a.id} role={acteur.role} />
         <FriseCandidature entrees={frise} accuse={accuse} />
       </AdminCard>
+
+      {/* E4 — les e-mails partis vers cette personne, dans le tableau que
+          partagent toutes ses fiches. Ici les lignes rattachées à SA
+          candidature sont voulues (accusé de réception, réponses du composeur,
+          invitation à l'échange) : c'est le seul écran qui les demande, et il
+          est déjà réservé aux administrateurs. */}
+      {emailsEnvoyes ? (
+        <EmailsEnvoyesDeLaFiche
+          titre="E-mails envoyés"
+          emails={emailsEnvoyes.emails}
+          base={`/fr/${adminPrefix}`}
+          tronque={emailsEnvoyes.tronque}
+          adresses={emailsEnvoyes.adresses}
+          panne={emailsEnvoyes.panne}
+        />
+      ) : null}
 
       {/* 2026-09-28 (Will) — proposer AUSSI le réseau d'apporteurs d'affaires
           indépendants à une personne qui a postulé à une offre salariée. La

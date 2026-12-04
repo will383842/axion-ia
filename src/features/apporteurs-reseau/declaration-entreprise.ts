@@ -8,7 +8,9 @@
  *     réception, via `creerPresentation` (même validation que la saisie de la console) ;
  *   · n'envoie RIEN à l'entreprise : Williams répond ensuite d'un clic « Bien reçu »
  *     (`appliquerReponse`), seul chemin qui contacte l'entreprise ;
- *   · prévient Williams par un e-mail INTERNE sans aucune donnée sur la personne.
+ *   · prévient Williams par un e-mail INTERNE sans aucune donnée sur la personne,
+ *     et par un message Telegram dans le salon DÉDIÉ « Entreprise présentée par
+ *     apporteur » (prénom + initiale seulement, jamais le nom complet).
  *
  * Doublons : une entreprise que l'apporteur a DÉJÀ déclarée et qui occupe encore son
  * SIREN (`presentationOccupe`) n'est pas redéclarée. Une entreprise déjà attribuée à un
@@ -28,9 +30,14 @@ import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { enqueueEmail } from "@/server/queue/queues";
 
+import { alerterEntreprisePresentee } from "./alerte-telegram";
 import { etatPourApporteur, validerDeclaration, type EtatDeclaration } from "./declaration-regles";
+import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { creerPresentation, nomComplet, presentationOccupe } from "./presentations";
+import { MESSAGE_CONFLIT_SERIALISATION } from "./serialisation";
+import { versReservationProvisoire } from "./regle-attribution";
+import { lireReservations } from "./reservation-presentation";
 import {
   etatPrestation,
   horsGrilleEnCours,
@@ -39,6 +46,12 @@ import {
 } from "./prestation-presentation";
 
 export type ResultatDeclaration = { ok: true } | { ok: false; message: string };
+
+/**
+ * Un établissement fermé au registre : false = accepter et signaler dans l'alerte ; true = refuser.
+ * La saisie console (`creerPresentationAction`) ne passe jamais cette option : jamais bloquée.
+ */
+export const REFUSER_SI_FERME = false;
 
 export const MESSAGE_NEUTRE = "Cette déclaration n'a pas pu être enregistrée.";
 export const MESSAGE_DEJA = "Vous avez déjà déclaré cet établissement.";
@@ -76,9 +89,12 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
     },
   });
   const commissions = await lireCommissionsDesPresentations(l.map((p) => p.id));
+  const enAttente = await lireIdsEnAttente(l.map((p) => p.id));
   const out: DeclarationVue[] = [];
   for (const p of l) {
-    const e = etatPourApporteur(p);
+    const e = enAttente.has(p.id)
+      ? ({ etat: "en_attente", jusquAu: null } as const)
+      : etatPourApporteur(p);
     if (e)
       out.push({
         id: p.id,
@@ -114,20 +130,35 @@ export async function declarerEntreprise(
   // Doublon de l'apporteur lui-même : il a déjà déclaré CET établissement (contrat 2.6), ou une
   // déclaration couvre toute l'entreprise. Un autre établissement de l'entreprise se déclare.
   const siennes = await prisma.presentationEntreprise.findMany({
-    where: { apporteurId, siren: d.siret.slice(0, 9), statut: { in: ["reservee", "confirmee"] } },
-    select: { id: true, statut: true, protegeeJusquAt: true },
+    where: {
+      apporteurId,
+      siren: d.siret.slice(0, 9),
+      // Contrat 2.8, art. 3.2 et 3.4 bis : les 30 jours après la fin d'une réservation ne bloquent
+      // que les AUTRES ; l'apporteur peut redéclarer, sans délai d'attente.
+      statut: { in: ["reservee", "confirmee"] },
+    },
+    select: { id: true, statut: true, protegeeJusquAt: true, recueAt: true },
   });
   const etabs = await lireEtablissements(siennes.map((p) => p.id));
+  const reservations = await lireReservations(siennes.map((p) => p.id));
   if (
     siennes.some(
       (p) =>
-        presentationOccupe(p, maintenant) &&
-        memePerimetre({ siret: d.siret, entreprise: false, exclus: [] }, etabs.get(p.id)!),
+        presentationOccupe(
+          p,
+          maintenant,
+          versReservationProvisoire(p.recueAt, reservations.get(p.id)),
+        ) && memePerimetre({ siret: d.siret, entreprise: false, exclus: [] }, etabs.get(p.id)!),
     )
   ) {
     return { ok: false, message: MESSAGE_DEJA };
   }
 
+  // Art. 3.5 : la déclaration est toujours enregistrée, aucun indice sur l'occupant. Si la Société a déjà
+  // pris l'entreprise en charge à la date de réception, `creerPresentation` l'écarte (`deja_connue`) et
+  // la met en file d'attente d'emblée (2 au plus ; au-delà elle n'est pas conservée) ; si c'est un
+  // autre apporteur qui la retient, elle reste « réservée » et la console répond « Pas disponible »
+  // (`refusBienRecu`), ce qui la met en file.
   const r = await creerPresentation(
     {
       apporteurId,
@@ -142,11 +173,53 @@ export async function declarerEntreprise(
       recueAt: maintenant,
     },
     maintenant,
+    { refuserSiFerme: REFUSER_SI_FERME },
   );
-  if (!r.ok) return { ok: false, message: MESSAGE_NEUTRE };
+  if (!r.ok)
+    return {
+      ok: false,
+      message:
+        r.etatRegistre === "fermee" || r.message === MESSAGE_CONFLIT_SERIALISATION
+          ? r.message
+          : MESSAGE_NEUTRE,
+    };
 
+  // Art. 3.5 : si le déclarant était informé au premier rang, sa nouvelle déclaration consomme son délai.
+  await consommerSiRedeclaration({
+    id: r.id,
+    apporteurId,
+    siren: d.siret.slice(0, 9),
+    siret: d.siret,
+    recueAt: maintenant,
+  });
   await prevenirWilliams(r.id, d.denomination, nomComplet(apporteur.prenom, apporteur.nom));
+  try {
+    await alerterEntreprisePresentee({
+      presentationId: r.id,
+      denomination: d.denomination,
+      ville: villeAlerte(r.ville, r.etatRegistre),
+      recueAt: maintenant,
+      prenom: apporteur.prenom,
+      nom: apporteur.nom,
+      lienConsole: lienConsoleEntreprises(),
+    });
+  } catch {
+    // Le fail-soft de `alerterEntreprisePresentee` est déjà total ; cette garde couvre
+    // une panne inattendue : une déclaration déjà écrite ne doit pas échouer pour Telegram.
+  }
   return { ok: true };
+}
+
+/** Ville pour l'alerte : null (« ville inconnue ») si le registre n'en donne pas ; signale un établissement fermé. */
+function villeAlerte(ville: string | null, etat: string): string | null {
+  const v = ville && ville.trim() ? ville.trim() : null;
+  if (etat !== "fermee") return v;
+  return `${v ?? "ville inconnue"} (établissement fermé au registre)`;
+}
+
+/** La console des entreprises présentées — même lien que l'e-mail interne. */
+function lienConsoleEntreprises(): string {
+  return `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", "apporteurs/entreprises?onglet=a-traiter")}`;
 }
 
 /**
@@ -159,7 +232,7 @@ async function prevenirWilliams(
   apporteur: string,
 ): Promise<void> {
   try {
-    const consoleUrl = `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", "apporteurs/entreprises?onglet=a-traiter")}`;
+    const consoleUrl = lienConsoleEntreprises();
     await enqueueEmail(
       "apporteur-declaration-recue",
       destinataireAlertesInternes(),

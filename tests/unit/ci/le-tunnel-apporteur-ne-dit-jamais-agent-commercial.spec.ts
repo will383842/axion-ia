@@ -58,7 +58,6 @@ const SURFACES = [
   "src/lib/email/templates/_kit-apporteur.tsx",
   "src/lib/email/templates/candidature-commercial-confirmee.tsx",
   "src/lib/email/templates/apporteur-invitation-appel.tsx",
-  "src/app/[locale]/apporteur-affaires/merci/page.tsx",
   // 2026-09-19 (B5, P4) — les pages publiques qui recrutent des apporteurs
   // HORS du tunnel Facebook. Elles disaient toutes « agent commercial » ou
   // « VRP » : dans la FAQ statut de /memo-isere, dans la bande de réassurance

@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/interventions/individuel",
     title:
       loc === "fr"
-        ? "Coaching IA individuel · 1-to-1 · managers, indépendants · Axion-IA"
+        ? "Coaching IA 1-to-1 · managers, indépendants · Axion-IA"
         : "Individual AI coaching · 1-on-1 · managers, independents · Axion-IA",
     description:
       loc === "fr"

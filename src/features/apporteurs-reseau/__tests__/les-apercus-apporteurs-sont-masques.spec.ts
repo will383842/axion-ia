@@ -31,6 +31,7 @@ vi.mock("@/lib/prisma", () => ({
     presentationEntreprise: { findUnique: (...a: unknown[]) => h.presentation(...a) },
     apporteurReseau: { findUnique: (...a: unknown[]) => h.apporteur(...a) },
     emailLog: { findFirst: async () => null },
+    presentationReservation: { findMany: async () => [] },
   },
 }));
 vi.mock("../donnees", () => ({
@@ -169,7 +170,11 @@ describe.each(CAS)("$nom", ({ lire }) => {
     const { email } = await lire();
     const lecteur = (email as unknown as { apercu: EmailLu }).apercu;
     expect(lecteur.html).toContain("[masqué]");
-    expect(lecteur.html).not.toMatch(/href=/i);
+    // Liens personnels (dossier, opposition) : sans `href`. Les liens publics, eux, s'ouvrent.
+    expect(lecteur.html).not.toMatch(
+      /href="[^"]*(opposition|unsubscribe|apporteur\/dossier|\[masqué\])/i,
+    );
+    expect(lecteur.html).not.toMatch(/href="mailto:/i);
     expect(typeof lecteur.texte).toBe("string");
     expect((lecteur.texte ?? "").length).toBeGreaterThan(10);
     expect(lecteur.texte).not.toContain(MARQUEUR);

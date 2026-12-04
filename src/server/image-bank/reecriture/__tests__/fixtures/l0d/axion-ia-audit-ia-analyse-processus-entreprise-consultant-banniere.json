@@ -1,0 +1,46 @@
+{
+  "title": "Audit IA : savoir par où commencer dans votre PME",
+  "alt": "Bannière Audit IA : une question sur la préparation de l'entreprise et quatre points listés à droite, sur fond crème",
+  "caption": "Un aperçu de ce que l'audit apporte : une question claire, quatre points à découvrir et la décision qui reste la vôtre.",
+  "description": "Envie de savoir par où commencer avec l'IA, sans acheter d'outil au hasard ? La bannière porte le badge « Audit IA ». Son titre demande si votre entreprise est prête pour l'IA. À droite, quatre points sont listés, dont une feuille de route personnalisée. Une courte phrase conclut : « Vous décidez ». Prenons l'exemple d'une usine de pièces métalliques. Les commandes passent de main en main. Les devis attendent une réponse. L'atelier réclame des informations. Le dirigeant ne sait pas quoi changer en premier. L'audit commence par observer le travail quotidien, poste par poste. Il classe ensuite les pistes par priorité. Pour chacune, il estime ce qu'elle peut apporter à votre entreprise, à partir de vos propres dossiers. L'IA vient après, au service de vos besoins. Rien de technique à préparer. On commence par une journée. L'audit peut se prendre seul ou dans un plan d'ensemble. Parlons-en : écrivez-nous. Pour commencer : la Journée IA.",
+  "aiSummary": "L'audit d'Axion-IA aide les dirigeants de PME à voir où l'IA peut leur faire gagner du temps, avant tout achat d'outil. Il repère les pistes, les classe par priorité et débouche sur une feuille de route personnalisée.",
+  "metaTitle": "Audit IA pour PME : par où commencer",
+  "metaDescription": "Votre entreprise est-elle prête pour l'IA ? L'audit Axion-IA repère vos pistes, propose une feuille de route personnalisée et vous laisse décider de la suite.",
+  "ogTitle": "Audit IA : par où commencer dans votre PME ?",
+  "ogDescription": "Un audit pour repérer vos priorités et repartir avec une feuille de route personnalisée. Vous décidez de la suite.",
+  "embedTitle": "Audit IA Axion-IA : bannière de présentation",
+  "keywordsPrimary": "audit IA PME",
+  "keywordsSecondary": [
+    "par où commencer avec l'IA",
+    "feuille de route IA",
+    "audit IA industrie",
+    "diagnostic IA entreprise",
+    "pistes de gain de temps"
+  ],
+  "liens": ["/fr/audit", "/fr/journee-ia", "/fr/contact"],
+  "faq": [
+    {
+      "question": "Que regarde l'audit dans mon entreprise ?",
+      "reponse": "On observe votre quotidien, poste par poste, et on fait le point avec vous sur vos priorités. Les pistes de gain de temps repérées sont classées pour savoir laquelle lancer en premier."
+    },
+    {
+      "question": "Dois-je préparer quelque chose avant l'audit ?",
+      "reponse": "Rien de technique. On part de vos vrais dossiers, dans vos locaux. Il suffit de nous dire ce qui vous prend du temps au quotidien."
+    },
+    {
+      "question": "Puis-je prendre l'audit sans la Journée IA ?",
+      "reponse": "Oui. L'audit se prend seul ou dans un plan d'ensemble. Dans la Journée IA, il occupe le matin, et l'après-midi forme vos équipes, avec une attestation par participant."
+    },
+    {
+      "question": "Comment démarrer ?",
+      "reponse": "Écrivez-nous via le formulaire de contact. Nous échangeons sur votre situation, puis on commence par une journée."
+    }
+  ],
+  "angle": {
+    "profil": "PME",
+    "situation": "Un dirigeant de PME industrielle veut savoir par où commencer avec l'IA sans acheter d'outil au hasard.",
+    "secteur": "industrie",
+    "processus": ["pilotage-chiffres", "production-chantier"],
+    "offre": "audit"
+  }
+}

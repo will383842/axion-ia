@@ -1,0 +1,220 @@
+/* Gabarit « guide » (M-G2). Règles bornées à [data-gabarit="guide"] ; jetons de couleur
+   uniquement ; mobile first (que des min-width). La marque est terracotta : pastilles et
+   jauges des étapes, en accent seulement ; fond ivoire, texte mocha, contrastes AA. */
+
+/* Temps estimé : annoncé dans le contenu, jamais inventé */
+[data-gabarit="guide"] .guide-temps {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--color-fg-soft);
+}
+[data-gabarit="guide"] .guide-temps strong {
+  color: var(--color-terracotta-deep);
+  font-weight: 600;
+}
+
+/* « Avant de commencer » : check-list à cases VIDES (ce qu'il faut avoir) */
+[data-gabarit="guide"] .avant {
+  margin: 0 0 2.5rem;
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  border-radius: var(--radius-xl);
+  background: var(--color-sage-soft);
+  border: 2px solid var(--color-sage);
+}
+[data-gabarit="guide"] .avant .encadre__titre {
+  --accent: var(--color-sage);
+  --libelle: var(--color-ink);
+  margin-bottom: 0.35rem;
+}
+[data-gabarit="guide"] .avant__intro {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+  color: var(--color-fg-soft);
+}
+[data-gabarit="guide"] .cases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  [data-gabarit="guide"] .cases {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+[data-gabarit="guide"] .cases li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+[data-gabarit="guide"] .cases li::before {
+  content: "";
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.05rem;
+  border: 2.5px solid var(--color-sage);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+}
+[data-gabarit="guide"] .cases b,
+[data-gabarit="guide"] .cases strong {
+  display: block;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* ÉTAPES : pastille géante terracotta + « Étape n sur N » + jauge à segments + rail */
+[data-gabarit="guide"] .etape {
+  position: relative;
+  margin: 3.5rem 0 0;
+}
+[data-gabarit="guide"] .etape__tete {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+[data-gabarit="guide"] .etape__num {
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 4.75rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-xl);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font: 600 3.25rem/1 var(--font-serif);
+  letter-spacing: -0.04em;
+  box-shadow: 6px 6px 0 var(--color-mocha);
+}
+[data-gabarit="guide"] .etape--derniere .etape__num {
+  background: var(--color-mocha);
+  box-shadow: 6px 6px 0 var(--color-terracotta);
+}
+[data-gabarit="guide"] .etape__rang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin: 0;
+  font: 600 0.8125rem/1.2 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-terracotta-deep);
+}
+[data-gabarit="guide"] .etape__duree {
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--color-sand);
+  font: 600 0.8125rem/1.4 var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-fg-soft);
+}
+[data-gabarit="guide"] .etape h2 {
+  margin: 0;
+  font: 600 clamp(1.4375rem, 1.15rem + 1.2vw, 2rem) / 1.15 var(--font-serif);
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+[data-gabarit="guide"] .etape__jauge {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(100% / var(--total) - 4px),
+      var(--color-bg) calc(100% / var(--total) - 4px) calc(100% / var(--total))
+    ),
+    linear-gradient(
+      90deg,
+      var(--color-terracotta) calc(var(--n) / var(--total) * 100%),
+      var(--color-sand-deep) 0
+    );
+}
+[data-gabarit="guide"] .etape__corps > :first-child {
+  margin-top: 0;
+}
+@media (min-width: 640px) {
+  [data-gabarit="guide"] .etape {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+  [data-gabarit="guide"] .etape__tete {
+    display: contents;
+  }
+  [data-gabarit="guide"] .etape__num {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: start;
+    width: 5.5rem;
+    font-size: 3.75rem;
+  }
+  [data-gabarit="guide"] .etape__rang,
+  [data-gabarit="guide"] .etape h2,
+  [data-gabarit="guide"] .etape__jauge,
+  [data-gabarit="guide"] .etape__corps {
+    grid-column: 2;
+  }
+  [data-gabarit="guide"] .etape__rang {
+    grid-row: 1;
+  }
+  [data-gabarit="guide"] .etape h2 {
+    grid-row: 2;
+    margin: 0.35rem 0 0.75rem;
+  }
+  [data-gabarit="guide"] .etape__jauge {
+    grid-row: 3;
+    margin-bottom: 1.5rem;
+  }
+  [data-gabarit="guide"] .etape__corps {
+    grid-row: 4;
+  }
+  /* rail de la frise : relie une pastille à la suivante */
+  [data-gabarit="guide"] .etape::before {
+    content: "";
+    position: absolute;
+    left: calc(2.75rem - 2px);
+    top: 6.75rem;
+    bottom: -3rem;
+    width: 4px;
+    background: repeating-linear-gradient(var(--color-terracotta) 0 8px, transparent 8px 16px);
+  }
+  [data-gabarit="guide"] .etape--derniere::before {
+    display: none;
+  }
+}
+
+/* Récapitulatif final : check-list cochée dans le résumé sable du socle */
+[data-gabarit="guide"] .resume .checklist {
+  margin: 0;
+}
+
+@media (forced-colors: active) {
+  [data-gabarit="guide"] .avant,
+  [data-gabarit="guide"] .etape__num,
+  [data-gabarit="guide"] .cases li::before {
+    border: 2px solid CanvasText;
+  }
+  [data-gabarit="guide"] .etape__jauge {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+  [data-gabarit="guide"] .etape::before {
+    display: none;
+  }
+}

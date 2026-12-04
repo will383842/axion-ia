@@ -262,7 +262,10 @@ const CHAMPS_FICHE_CONNUE = {
   adresseVille: true,
   adresseCodePostal: true,
   contactEmail: true,
-  contacts: { select: { adresses: { select: { email: true, emailHash: true } } } },
+  // Plan 39-4 : une adresse neutralisée (`effaceLe`) ne compte ni comme signal ni comme domaine.
+  contacts: {
+    select: { adresses: { where: { effaceLe: null }, select: { email: true, emailHash: true } } },
+  },
   fusionsAbsorbee: { where: { defaiteLe: null }, select: { id: true } },
 } satisfies Prisma.ClientSelect;
 
@@ -277,7 +280,9 @@ export async function chargerFichesCandidates(
   if (c.emails.length > 0) forts.push({ contactEmail: { in: [...c.emails] } });
   if (c.emailHashes.length > 0) {
     forts.push({
-      contacts: { some: { adresses: { some: { emailHash: { in: [...c.emailHashes] } } } } },
+      contacts: {
+        some: { adresses: { some: { emailHash: { in: [...c.emailHashes] }, effaceLe: null } } },
+      },
     });
   }
   // Propositions : domaine pro, ville, code postal — larges, donc plafonnées,
@@ -287,7 +292,11 @@ export async function chargerFichesCandidates(
     larges.push({ contactEmail: { endsWith: `@${d}`, mode: "insensitive" } });
     larges.push({
       contacts: {
-        some: { adresses: { some: { email: { endsWith: `@${d}`, mode: "insensitive" } } } },
+        some: {
+          adresses: {
+            some: { email: { endsWith: `@${d}`, mode: "insensitive" }, effaceLe: null },
+          },
+        },
       },
     });
   }

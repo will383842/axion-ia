@@ -18,10 +18,12 @@ import { annulerCommission, reduireCommission } from "./ajustement";
 import { constaterNonCommissionne, marquerHorsGrille } from "./hors-grille";
 import { classerActiviteCommission, qualifierCommission } from "./commissions";
 import { marquerVerse } from "./facturation";
+import { ouvrirRibAVirer } from "./rib-a-virer";
 import { leverSuspension, suspendreCommission } from "./litige";
 import { annulerRealisation, marquerPrestationRealisee } from "./realisation";
-import { enregistrerReprise, montantEnCentimes, resilierApporteur } from "./resiliation";
+import { enregistrerReprise, montantEnCentimes, notifierResiliation } from "./resiliation";
 import { euros } from "./regles";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 export type EtatActionCommission =
   { etat: "initial" } | { etat: "ok"; message: string } | { etat: "erreur"; message: string };
@@ -58,7 +60,9 @@ export async function qualifierCommissionAction(
     revalidatePath(adminPath("fr", "apporteurs/commissions"));
     return { etat: "ok", message: `Qualifiée : ${euros(r.montantCents)}.` };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-commission-qualifier" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-commission-qualifier" },
+    });
     return { etat: "erreur", message: "Qualification impossible. Réessayez." };
   }
 }
@@ -76,8 +80,13 @@ export async function marquerVerseAction(
   const numero = texte(fd, "numero");
   if (numero && !/^AXI-APP-\d{4}-\d{4,}$/.test(numero))
     return { etat: "erreur", message: "Numéro d'autofacture inconnu." };
+  const compte = texte(fd, "compte");
   try {
-    const r = await marquerVerse(apporteurId, new Date(), numero || undefined);
+    const r = await marquerVerse(apporteurId, new Date(), numero || undefined, {
+      fin4Lue: texte(fd, "fin4"),
+      compte: compte === "actuel" || compte === "precedent" ? compte : null,
+      acteurId: (await auth())?.user?.id,
+    });
     if (!r.ok) return { etat: "erreur", message: r.message };
     revalidatePath(adminPath("fr", "apporteurs/commissions"));
     return {
@@ -85,12 +94,33 @@ export async function marquerVerseAction(
       message: `Virement de ${euros(r.totalCents)} confirmé (${r.numeros.join(", ")}).`,
     };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-commission-verser" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-commission-verser" },
+    });
     return {
       etat: "erreur",
-      message: err instanceof Error ? err.message : "Confirmation impossible. Réessayez.",
+      message: "Confirmation impossible. Réessayez.",
     };
   }
+}
+
+/**
+ * « Ouvrir le RIB à virer » (lot 7, D-6 option A). Formulaire sans JavaScript client : ouvre la pièce
+ * RIB COURANTE par la route d'administration des pièces (antivirus compris) ; refus : retour à la fiche.
+ * Aucun IBAN n'est rendu ; l'ouverture est journalisée.
+ */
+export async function ouvrirRibAVirerAction(fd: FormData): Promise<void> {
+  const apporteurId = texte(fd, "apporteurId");
+  if (!UUID.test(apporteurId)) redirect(adminPath("fr", "apporteurs/commissions"));
+  const refus = await sessionArgent();
+  if (refus) versFiche(apporteurId, "erreur", refus);
+  const session = await auth();
+  const r = await ouvrirRibAVirer({
+    apporteurId,
+    acteur: { id: session!.user!.id!, role: (session!.user as { role?: string }).role },
+  });
+  if (!r.ok) versFiche(apporteurId, "erreur", r.message);
+  redirect(adminPath("fr", `apporteurs/${apporteurId}/pieces/${r.pieceId}`));
 }
 
 // ── Fin de vie : résilier, enregistrer une reprise ───────────────────────
@@ -108,11 +138,38 @@ export async function resilierApporteurAction(fd: FormData): Promise<void> {
   if (refus) versFiche(apporteurId, "erreur", refus);
   if (texte(fd, "confirmer") !== "oui")
     versFiche(apporteurId, "erreur", "Cochez la confirmation avant de résilier.");
-  let r: Awaited<ReturnType<typeof resilierApporteur>>;
+  const adminId = (await auth())?.user?.id;
+  if (!adminId) versFiche(apporteurId, "erreur", "Session expirée : reconnectez-vous.");
+  const initiative = texte(fd, "initiative");
+  const fondement = texte(fd, "fondement");
+  if (initiative !== "societe" && initiative !== "apporteur")
+    versFiche(apporteurId, "erreur", "Indiquez qui résilie.");
+  if (fondement !== "11.1" && fondement !== "11.2" && fondement !== "12.5")
+    versFiche(apporteurId, "erreur", "Choisissez le fondement de la résiliation.");
+  const jour = (cle: string): Date | null => {
+    const v = texte(fd, cle);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+    const d = new Date(`${v}T12:00:00Z`);
+    // Aller-retour : « 2026-02-31 » n'est pas une date.
+    return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v ? null : d;
+  };
+  const notifieeLe = jour("notifieeLe");
+  if (!notifieeLe) versFiche(apporteurId, "erreur", "Indiquez la date de la notification écrite.");
+  let r: Awaited<ReturnType<typeof notifierResiliation>>;
   try {
-    r = await resilierApporteur(apporteurId);
+    r = await notifierResiliation({
+      apporteurId,
+      adminId: adminId!,
+      initiative: initiative as "societe" | "apporteur",
+      fondement: fondement as "11.1" | "11.2" | "12.5",
+      notifieeLe: notifieeLe!,
+      miseEnDemeureLe: jour("miseEnDemeureLe"),
+      motif: texte(fd, "motif"),
+    });
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-resilier" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-resilier" },
+    });
     return versFiche(apporteurId, "erreur", "Résiliation impossible. Réessayez.");
   }
   revalidatePath(adminPath("fr", "apporteurs"));
@@ -147,7 +204,9 @@ export async function enregistrerRepriseAction(fd: FormData): Promise<void> {
       annulationLe,
     });
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-reprise" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-reprise" },
+    });
     return versFiche(apporteurId, "erreur", "Enregistrement impossible. Réessayez.");
   }
   revalidatePath(adminPath("fr", "apporteurs/commissions"));
@@ -160,13 +219,18 @@ export async function classerActiviteAction(fd: FormData): Promise<void> {
   const refus = await sessionArgent();
   const id = texte(fd, "id");
   if (refus || !UUID.test(id)) redirect(retour);
+  let r: Awaited<ReturnType<typeof classerActiviteCommission>> | null = null;
   try {
-    await classerActiviteCommission(id, texte(fd, "activite"));
+    r = await classerActiviteCommission(id, texte(fd, "activite"));
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-commission-classer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-commission-classer" },
+    });
   }
   revalidatePath(retour);
-  redirect(retour);
+  // Le motif renvoyé (ex. « Commande antérieure au contrat 2.8 ») arrive à l'écran.
+  if (r) versCommissions(r.ok ? "retour" : "erreur", r.message);
+  versCommissions("erreur", "Classement impossible. Réessayez.");
 }
 
 // ── Contestation écrite du client (contrat 2.3, art. 4.2 bis) ────────────
@@ -190,7 +254,9 @@ export async function suspendreCommissionAction(fd: FormData): Promise<void> {
   try {
     r = await suspendreCommission(id, texte(fd, "motif"), new Date(), await acteur());
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-commission-suspendre" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-commission-suspendre" },
+    });
     r = { ok: false, message: "La suspension n'a pas pu être enregistrée. Réessayez." };
   }
   revalidatePath(adminPath("fr", "apporteurs/commissions"));
@@ -207,7 +273,9 @@ export async function leverSuspensionAction(fd: FormData): Promise<void> {
   try {
     r = await leverSuspension(id, await acteur());
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-commission-lever" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-commission-lever" },
+    });
     r = { ok: false, message: "La levée n'a pas pu être enregistrée. Réessayez." };
   }
   revalidatePath(adminPath("fr", "apporteurs/commissions"));
@@ -230,7 +298,9 @@ export async function marquerRealiseeAction(fd: FormData): Promise<void> {
   try {
     r = await marquerPrestationRealisee(id, realiseeLe, new Date(), await acteur());
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-commission-realisee" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-commission-realisee" },
+    });
     r = { ok: false, message: "La réalisation n'a pas pu être enregistrée. Réessayez." };
   }
   revalidatePath(adminPath("fr", "apporteurs/commissions"));
@@ -244,11 +314,14 @@ export async function annulerRealisationAction(fd: FormData): Promise<void> {
   if (refus) versCommissions("erreur", refus);
   const id = texte(fd, "id");
   if (!UUID.test(id)) versCommissions("erreur", "Commission inconnue.");
+  const motif = texte(fd, "motif");
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await annulerRealisation(id, await acteur());
+    r = await annulerRealisation(id, motif, await acteur());
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-commission-realisation-annulee" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-commission-realisation-annulee" },
+    });
     r = { ok: false, message: "L'annulation n'a pas pu être enregistrée. Réessayez." };
   }
   revalidatePath(adminPath("fr", "apporteurs/commissions"));
@@ -281,7 +354,9 @@ export async function ajusterCommissionAction(fd: FormData): Promise<void> {
           : await reduireCommission(id, prix, motif, await acteur());
     }
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-commission-ajuster" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-commission-ajuster" },
+    });
     r = { ok: false, message: "La modification n'a pas pu être enregistrée. Réessayez." };
   }
   revalidatePath(adminPath("fr", "apporteurs/commissions"));
@@ -326,7 +401,9 @@ export async function constaterNonCommissionneAction(fd: FormData): Promise<void
   try {
     r = await constaterNonCommissionne(id, texte(fd, "motif"), await acteur());
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-non-commissionne" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-non-commissionne" },
+    });
     r = { ok: false, message: "La décision n'a pas pu être enregistrée. Réessayez." };
   }
   revalidatePath(adminPath("fr", "apporteurs/commissions"));

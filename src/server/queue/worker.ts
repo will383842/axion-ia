@@ -34,6 +34,7 @@ import { startNewsLifecycleWorker } from "./workers/content-news-lifecycle-worke
 import { startPublishWorker } from "./workers/content-publish-worker";
 import { startIndexNowWorker } from "./workers/content-indexnow-worker";
 import { startGoogleIndexingWorker } from "./workers/content-google-indexing-worker";
+import { startSitemapSubmitWorker } from "./workers/content-sitemap-submit-worker";
 import { startContentQaExtractWorker } from "./workers/content-qa-extract-worker";
 import { startTierLifecycleWorker } from "./workers/content-tier-lifecycle-worker";
 import { startFactCheckWorker } from "./workers/content-fact-check-worker";
@@ -78,6 +79,14 @@ import { startQualiopiDocumentsWorker } from "./workers/qualiopi-documents-worke
 import { startChatbotIngestWorker } from "./workers/chatbot-ingest-worker";
 // Chantier visio (PR 4) — balayage du dossier client (sous DOSSIER_BALAYAGE_ENABLED) et de l'enregistreur (toujours).
 import { startVisioBalayageWorker } from "./workers/visio-balayage-worker";
+import { startSeoPilotageWorker } from "./workers/seo-pilotage-worker";
+import { startChaineSuiviWorker } from "./workers/content-suivi-worker";
+import { startChaineAnalyseWorker } from "./workers/content-chaine-analyse-worker";
+// Porte qualité — cohortes (Q12) : instantané hebdomadaire, éteint par défaut.
+import { startContentCohortesWorker } from "./workers/content-cohortes-worker";
+// Réécriture des articles « cas » : une tâche répétable par jour, éteinte par défaut.
+import { startFileReecritureCasWorker } from "@/server/content-gen/quality/file-reecriture-cas-worker";
+import { startFileMajArticlesWorker } from "@/server/content-gen/quality/file-maj-articles-worker";
 // Chantier visio (PR 6) — transcription et compte rendu par l'API OpenAI, file `visio`.
 import { startVisioWorker } from "./workers/visio-worker";
 // INT-T60-A — import mensuel de la table IDCC → OPCO (SIRO), le 20 à 06:00 Paris.
@@ -143,6 +152,7 @@ async function main() {
     startPublishWorker(),
     startIndexNowWorker(),
     startGoogleIndexingWorker(),
+    startSitemapSubmitWorker(), // indexation rapide : sitemaps.submit GSC (éteint par défaut)
     startContentQaExtractWorker(), // Pass B fix P0-7 — Q/R post-process § 29
     startTierLifecycleWorker(), // Sprint 10 V2 — mensuel 15 06:00 UTC
     startFactCheckWorker(), // Sprint 12.5 V2 — post-publish Perplexity claims
@@ -203,6 +213,33 @@ async function main() {
     // `DOSSIER_BALAYAGE_ENABLED` (allumé après la reprise de l'historique
     // Calendly) : le test est dans le worker, pas ici.
     startVisioBalayageWorker(),
+    // Pilotage SEO (P4) — TOUJOURS démarré, ÉTEINT par défaut : sans `CONTENT_PILOTAGE_SEO="true"`
+    // chaque tâche sort sans rien lire ni appeler ; une table absente (fenêtre app/worker) fait sauter.
+    // Panel GEO (P11) injecté ici (zone du contenu automatisé) : éteint par défaut, trois verrous.
+    startSeoPilotageWorker(
+      async (d) => (await import("@/server/content-gen/seo/panel-geo/panel")).tachePanelGeo(d),
+      async () => {
+        const l = await (
+          await import("@/server/content-gen/seo/bing-wmt-client")
+        ).bingWmtGetPageStats();
+        return l === null ? null : l.map(({ cle, ...r }) => ({ page: cle, ...r }));
+      },
+    ),
+    // Chaîne éditoriale (C12) — suivi des résultats. TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `CONTENT_CHAINE_SUIVI="true"` la tâche sort sans rien lire ; table absente = tâche sautée.
+    startChaineSuiviWorker(),
+    // Chaîne éditoriale (C15) — analyse hebdomadaire. TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `CONTENT_CHAINE_EDITORIALE="true"` la tâche sort sans lire la base ni appeler de modèle.
+    startChaineAnalyseWorker(),
+    // Porte qualité (Q12) — cohortes. TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `CONTENT_PORTE_COHORTES="true"` la tâche sort sans rien lire ; table absente = saut.
+    startContentCohortesWorker(),
+    // Réécriture des articles « cas » — TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `CAS_REECRITURE_ACTIVE="true"` exact, la tâche sort avant tout accès base, Redis ou Claude.
+    startFileReecritureCasWorker(),
+    // Mise à jour ciblée d'articles publiés — TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `MAJ_ARTICLES_ACTIVE="true"` exact, la tâche sort avant tout accès base, Redis ou Claude.
+    startFileMajArticlesWorker(),
     // Chantier visio (PR 6) — le circuit du compte rendu (concurrence 1). Inerte
     // tant qu'aucun enregistrement n'est déposé : le balayage ne trouve rien et
     // aucun appel à OpenAI n'est émis. Charges de job : identifiants seulement.

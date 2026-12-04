@@ -3,7 +3,7 @@
  *
  * Décision du 2026-10-05 :
  * - chaque pièce est jugée « conforme » ou « à retransmettre » avec un motif ; la pièce
- *   d'identité est SUPPRIMÉE dès qu'elle est conforme (seule la date de vérification reste) ;
+ *   est GARDÉE après le verdict (décision du 2026-12-03) : seule la purge RGPD l'efface ;
  * - trois issues :
  *   · oui : contresignature, puis envoi du contrat signé des deux parties ;
  *   · à compléter : e-mail prérempli avec les pièces à retransmettre et la note ;
@@ -25,18 +25,50 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { deleteFromR2, getObjectBufferR2, isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 
 import { empreinte, rendreContratPdf, texteDuContrat, type ValeursContrat } from "./contrat-pdf";
-import { lireDossier, purgerContenuPieces } from "./donnees";
+import { noterDocumentsRemis } from "./annexes-versions";
+import { annexesDeLEnvoiDuLien, bilanDesPieces, piecesDuContratSigne } from "./documents-joints";
+import { lireChallengeDuMois } from "./challenge-donnees";
+import { lireDossier } from "./donnees";
+import { alerterContresignature } from "./alerte-telegram";
 import { apercu } from "./apercu-envoi";
+import { alerterContratAltere, empreinteConforme } from "./integrite-contrat";
 import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } from "./envois";
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
-import { lireEntrepriseParSiren, lireRegistre, type ResultatRegistre } from "./annuaire";
+import { type ResultatRegistre } from "./annuaire";
+import { lireRegistreUneFois } from "./registre-une-fois";
 import { verdictNomRegistre } from "./nom-registre";
+import {
+  etatPieceKbis,
+  LIBELLE_CASE_KBIS,
+  libelleMotifKbis,
+  verdictRegistreKbis,
+  type EtatPieceKbis,
+  type VerdictKbis,
+} from "./regles-kbis";
+import {
+  CLE_KBIS_DEMANDE_AT,
+  CLE_REGISTRE_INDISPONIBLE,
+  CLE_REGISTRE_RAISON,
+  kbisExige,
+  piecesARenvoyer,
+  sansRibMauvaisNom,
+  type RaisonRegistre,
+} from "./signature-regles";
 import { LIBELLE_PIECE, MOTIFS_A_RETRANSMETTRE, sirenValide, type TypePiece } from "./regles";
 import { retraitDe } from "./retrait";
+import { CLAUSE_PAGE_EQUIPE_EN_VIGUEUR } from "./page-equipe-regles";
 
 const dossierUrlSi = (url: string | null): { dossierUrl?: string } =>
   url ? { dossierUrl: url } : {};
+
+/**
+ * E-mail « contrat signé » : la règle par rendez-vous n'est annoncée que si elle s'applique
+ * vraiment à cet apporteur (`regleDe` : contrat 2.8 ET drapeau APPORTEURS_VALIDATION_RDV allumé).
+ * Absent : le gabarit garde l'ancien texte (tolère la fenêtre app/worker dans les deux sens).
+ */
+const regleRendezVousSi = (regle: string | null | undefined): { regleRendezVous?: true } =>
+  regle === "rendez_vous" ? { regleRendezVous: true } : {};
 
 export type Decision = "contresigner" | "a_completer" | "refuser";
 
@@ -68,6 +100,8 @@ export async function jugerPiece(
     select: { id: true, type: true, purgeeAt: true },
   });
   if (!p) return { ok: false, message: "Pièce introuvable." };
+  // La photo n'est pas une pièce du dossier : elle ne se juge jamais.
+  if (p.type === "photo") return { ok: false, message: "Une photo ne se vérifie pas." };
   if (verdict === "a_retransmettre" && !MOTIFS_A_RETRANSMETTRE.some((m) => m.valeur === motif)) {
     return { ok: false, message: "Choisissez un motif." };
   }
@@ -80,13 +114,8 @@ export async function jugerPiece(
           statut: verdict,
           motif: verdict === "a_retransmettre" ? motif : null,
           verifieeAt: maintenant,
-          // La pièce d'identité n'est gardée que le temps de la vérifier (REQ-JUR-029 de Partners).
-          ...(verdict === "conforme" && p.type === "identite" ? { purgeeAt: maintenant } : {}),
         },
       });
-      if (verdict === "conforme" && p.type === "identite") {
-        await tx.pieceApporteurContenu.deleteMany({ where: { pieceId } });
-      }
     },
     { timeout: 15_000 },
   );
@@ -99,11 +128,14 @@ export async function piecesARetransmettre(apporteurId: string): Promise<string[
     where: { apporteurId, remplaceeAt: null, statut: "a_retransmettre" },
     select: { type: true, motif: true },
   });
-  return pieces.map((p) => {
-    const motif =
-      MOTIFS_A_RETRANSMETTRE.find((m) => m.valeur === p.motif)?.libelle ?? "à remplacer";
-    return `${LIBELLE_PIECE[p.type as TypePiece]} : ${motif}`;
-  });
+  // Filtrée après la requête (la valeur « photo » n'est pas envoyée à une base pas encore migrée).
+  return pieces
+    .filter((p) => p.type !== "photo")
+    .map((p) => {
+      const motif =
+        MOTIFS_A_RETRANSMETTRE.find((m) => m.valeur === p.motif)?.libelle ?? "à remplacer";
+      return `${LIBELLE_PIECE[p.type as TypePiece]} : ${motif}`;
+    });
 }
 
 // ── Décisions ────────────────────────────────────────────────────────────
@@ -169,36 +201,44 @@ export async function sirenAContresigner(
   return (await controleRegistre(siren, siret)).blocage;
 }
 
-/** Le contrôle ci-dessus, avec la réponse du registre (relue pour comparer le nom, 10/10). */
+/**
+ * Le contrôle ci-dessus, avec la réponse du registre (relue pour comparer le nom, 10/10) et le
+ * verdict Kbis (lot 39) : registre muet → seule une contresignature SUR Kbis conforme + case
+ * cochée passe, jamais devant une société cessée, un SIREN invalide ou d'Axion, un NAF exclu.
+ */
 async function controleRegistre(
   siren: string | null,
   siret: string | null,
-): Promise<{ blocage: string | null; registre: ResultatRegistre | null }> {
-  const bloque = (blocage: string) => ({ blocage, registre: null });
-  if (!siren || !sirenValide(siren))
-    return bloque(
-      "SIREN à vérifier : absent ou invalide. Cliquez d'abord « À compléter » (avec une note qui demande le bon numéro) : l'apporteur le corrige à l'étape 2 de son dossier, puis signe à nouveau.",
-    );
-  if (siren === IDENTITE_LEGALE.siren)
-    return bloque(
-      "SIREN à vérifier : c'est celui d'Axion-IA. Un contrat d'apporteur ne se contresigne pas avec la Société elle-même : cliquez « À compléter » pour demander le numéro de l'apporteur.",
-    );
+  kbis: { etat: EtatPieceKbis; verifie: boolean; demandeLe?: Date | null; exige?: boolean } = {
+    etat: "aucune",
+    verifie: false,
+  },
+): Promise<{
+  blocage: string | null;
+  registre: ResultatRegistre | null;
+  verdict: VerdictKbis;
+  raison: RaisonRegistre | null;
+}> {
+  const base = {
+    siren,
+    siret,
+    kbis: kbis.etat,
+    kbisVerifie: kbis.verifie,
+    demandeLe: kbis.demandeLe,
+    kbisExige: kbis.exige === true,
+  };
+  // SIREN absent, invalide ou d'Axion : refus sans appel réseau.
+  const avant = verdictRegistreKbis({ ...base, registre: null });
+  if (!siren || !sirenValide(siren) || siren === IDENTITE_LEGALE.siren)
+    return { blocage: avant.blocage, registre: null, verdict: avant, raison: null };
   // Avec un SIRET (plusieurs activités) : c'est l'ÉTABLISSEMENT qui doit être actif.
-  const r = siret ? await lireRegistre(siret) : await lireEntrepriseParSiren(siren);
-  if (!r.ok) {
-    return bloque(
-      r.raison === "indisponible"
-        ? "SIREN à vérifier : le registre public ne répond pas pour l'instant. Réessayez dans quelques minutes."
-        : "SIREN à vérifier : introuvable au registre public, le contrat ne peut pas être contresigné. Une micro-entreprise toute neuve peut ne pas encore y être publiée : réessayez dans quelques jours.",
-    );
-  }
-  if (!r.entreprise.active)
-    return bloque(
-      siret
-        ? "SIRET à vérifier : l'entreprise ou cet établissement est fermé au registre public. Le contrat ne peut pas être contresigné."
-        : "SIREN à vérifier : l'entreprise est cessée au registre public. Le contrat ne peut pas être contresigné.",
-    );
-  return { blocage: null, registre: r };
+  const r = await lireRegistreUneFois(siren, siret);
+  const verdict = verdictRegistreKbis({ ...base, registre: r });
+  // Refus « registre muet » historiques (aucun Kbis exigé jusqu'ici) : message d'origine si le
+  // dossier n'a aucun Kbis en jeu ; sinon le motif Kbis.
+  const raison: RaisonRegistre | null =
+    !r.ok && (r.raison === "introuvable" || r.raison === "indisponible") ? r.raison : null;
+  return { blocage: verdict.blocage, registre: r.ok ? r : null, verdict, raison };
 }
 
 /** Message de refus quand l'écart de nom n'a pas été confirmé (case non cochée). */
@@ -211,12 +251,19 @@ export async function preparerDecision(
   decision: Decision,
   note: string | null,
   texte?: string,
+  confirmation: { kbisVerifie?: boolean } = {},
 ): Promise<
   | {
       ok: true;
       envoi: EnvoiApporteur;
       /** Contresignature : le nom du contrat ne correspond à personne au registre (10/10). */
       alerteNom?: string;
+      /** Contresignature : registre muet et Kbis conforme, la case n'est pas (encore) cochée. */
+      kbisACocher?: string;
+      /** Contresignature autorisée SUR Kbis (registre muet) : raison du registre, pour la trace. */
+      surKbis?: RaisonRegistre | "inconnue";
+      /** Registre redevenu OK : le marqueur « registre muet » et sa raison sont à retirer. */
+      marqueurALever?: true;
     }
   | { ok: false; message: string }
 > {
@@ -227,8 +274,18 @@ export async function preparerDecision(
   const base = { destinataire: d.email, entityType: "ApporteurReseau" as const, entityId: d.id };
   const mot = note?.trim() || null;
   if (decision === "contresigner") {
-    const { blocage, registre } = await controleRegistre(d.siren, d.siret ?? null);
-    if (blocage) return { ok: false, message: blocage };
+    const { blocage, registre, verdict, raison } = await controleRegistre(
+      d.siren,
+      d.siret ?? null,
+      {
+        etat: etatPieceKbis(d.pieces),
+        verifie: confirmation.kbisVerifie === true,
+        exige: kbisExige(d.declarations),
+      },
+    );
+    // La case seule ne bloque pas l'aperçu : elle se coche dans l'aperçu, puis le serveur revérifie.
+    const caseACocher = verdict.motifKbis === "case_a_cocher";
+    if (blocage && !caseACocher) return { ok: false, message: blocage };
     // Le nom appartient-il à l'entreprise ? Une ALERTE, jamais un blocage (décision de Will, 10/10).
     const nom = verdictNomRegistre({ prenom: d.prenom, nom: d.nom }, registre);
     const nonConformes = d.pieces.filter((p) => p.statut !== "conforme" && p.type !== "rc_pro");
@@ -243,12 +300,23 @@ export async function preparerDecision(
     return {
       ok: true,
       ...(nom.niveau === "alerte" ? { alerteNom: nom.message } : {}),
+      ...(caseACocher ? { kbisACocher: LIBELLE_CASE_KBIS } : {}),
+      ...(verdict.surKbis ? { surKbis: raison ?? ("inconnue" as const) } : {}),
+      ...(verdict.leverMarqueur && kbisExige(d.declarations)
+        ? { marqueurALever: true as const }
+        : {}),
       envoi: {
         ...base,
         gabarit,
         // Le lien du dossier porte le formulaire « Déclarer une entreprise » (bouton de l'e-mail).
         payload: avecTexteLibre(
-          { contactName: d.prenom, ...dossierUrlSi(urlDossier(d.id, d.versionLien)) },
+          {
+            contactName: d.prenom,
+            ...dossierUrlSi(urlDossier(d.id, d.versionLien)),
+            ...regleRendezVousSi(d.regleAttribution),
+            // Un seul chemin : plus d'invitation au questionnaire, une phrase vers l'espace (drapeau allumé seulement).
+            ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR ? { pageEquipeProposee: true } : {}),
+          },
           texte,
         ),
       },
@@ -298,13 +366,15 @@ export async function apercuDecision(
   decision: Decision,
   note: string | null,
   texte?: string,
+  confirmation: { kbisVerifie?: boolean } = {},
 ) {
-  const prep = await preparerDecision(apporteurId, decision, note, texte);
+  const prep = await preparerDecision(apporteurId, decision, note, texte, confirmation);
   if (!prep.ok) return prep;
   return {
     ok: true as const,
     email: await apercu(prep.envoi),
     ...(prep.alerteNom ? { alerteNom: prep.alerteNom } : {}),
+    ...(prep.kbisACocher ? { kbisACocher: prep.kbisACocher } : {}),
   };
 }
 
@@ -321,13 +391,17 @@ export async function appliquerDecision(
   decision: Decision,
   note: string | null,
   texte?: string,
-  confirmation: { nomVerifie?: boolean; acteurId?: string | null } = {},
+  confirmation: { nomVerifie?: boolean; kbisVerifie?: boolean; acteurId?: string | null } = {},
 ): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
-  const prep = await preparerDecision(apporteurId, decision, note, texte);
+  const prep = await preparerDecision(apporteurId, decision, note, texte, {
+    kbisVerifie: confirmation.kbisVerifie === true,
+  });
   if (!prep.ok) return prep;
   const maintenant = new Date();
 
   if (decision === "contresigner") {
+    // Registre muet + Kbis conforme : la case est exigée, revérifiée ICI (jamais l'UI seule).
+    if (prep.kbisACocher) return { ok: false, message: libelleMotifKbis("case_a_cocher") };
     if (prep.alerteNom && confirmation.nomVerifie !== true)
       return { ok: false, message: NOM_A_CONFIRMER };
     const a = await prisma.apporteurReseau.findUnique({
@@ -342,7 +416,7 @@ export async function appliquerDecision(
       };
     // Texte archivé à la signature (empreinte revérifiée) ; sinon, ancien dossier : on
     // reconstruit depuis le contrat courant et on compare.
-    const texte = sig.texte ?? texteDuContrat(sig.valeurs);
+    const texte = sig.texte ?? texteDuContrat(sig.valeurs, sig.version);
     if (empreinte(texte) !== sig.texteSha256) {
       return {
         ok: false,
@@ -406,7 +480,7 @@ export async function appliquerDecision(
     const sha = createHash("sha256").update(pdf).digest("hex");
     // Clé PROPRE à cette tentative (suffixée par sa réservation) : une tentative n'efface
     // jamais le PDF d'une autre.
-    const cle = `apporteurs/${apporteurId}/contrat-v2-signe-${sig.texteSha256.slice(0, 8)}-${jusqua.getTime()}-${randomBytes(4).toString("hex")}.pdf`;
+    const cle = `${PREFIXE_CONTRATS_SIGNES}/${apporteurId}/contrat-v2-signe-${sig.texteSha256.slice(0, 8)}-${jusqua.getTime()}-${randomBytes(4).toString("hex")}.pdf`;
     try {
       await uploadToR2(cle, pdf, "application/pdf");
     } catch (err) {
@@ -482,17 +556,65 @@ export async function appliquerDecision(
         signalerErreurReseau("contresignature : trace de la vérification du nom", err);
       }
     }
+    if (prep.surKbis) {
+      try {
+        await prisma.activityLog.create({
+          data: {
+            adminUserId: confirmation.acteurId ?? null,
+            action: "apporteur_reseau.contresignature_sur_kbis",
+            targetType: "apporteur_reseau",
+            targetId: apporteurId,
+            // Ni SIREN ni nom ni fichier : la raison du registre et la case cochée suffisent.
+            changes: { registre: prep.surKbis, kbisVerifie: true },
+          },
+        });
+      } catch (err) {
+        signalerErreurReseau("contresignature : trace de la contresignature sur Kbis", err);
+      }
+    }
+    if (prep.marqueurALever) {
+      // Le registre répond de nouveau et admet : plus de Kbis exigé, le marqueur et sa raison partent.
+      try {
+        const lu = await prisma.apporteurReseau.findUnique({
+          where: { id: apporteurId },
+          select: { declarations: true },
+        });
+        const declarations = { ...((lu?.declarations as Record<string, string> | null) ?? {}) };
+        delete declarations[CLE_KBIS_DEMANDE_AT];
+        delete declarations[CLE_REGISTRE_INDISPONIBLE];
+        delete declarations[CLE_REGISTRE_RAISON];
+        await prisma.apporteurReseau.update({ where: { id: apporteurId }, data: { declarations } });
+      } catch (err) {
+        signalerErreurReseau("contresignature : marqueur du registre non retiré", err);
+      }
+    }
+    // Le contrat, toujours ; la fiche des commissions, le livret et le guide de démarrage s'ils sont sur R2 (le guide y est déposé tout seul s'il manque).
+    const pieces = await piecesDuContratSigne(cle);
+    const jobIdContrat = `apporteur-contrat-signe-${apporteurId}`;
     const r = await envoyer({
       ...prep.envoi,
-      jobId: `apporteur-contrat-signe-${apporteurId}`,
-      attachments: [
-        { filename: "Contrat-apporteur-Axion-IA.pdf", r2Key: cle, contentType: "application/pdf" },
-      ],
+      jobId: jobIdContrat,
+      attachments: pieces,
     });
+    if (r === "envoye") await tracerRemise(apporteurId, pieces, "contrat_signe", jobIdContrat);
+    // Salon Telegram « Apporteurs » : jamais bloquant, la contresignature est actée.
+    try {
+      const qui = await lireDossier(apporteurId);
+      await alerterContresignature({
+        apporteurId,
+        prenom: qui?.prenom ?? "",
+        nom: qui?.nom ?? "",
+        envoi: r,
+      });
+    } catch (err) {
+      signalerErreurReseau("contresignature : alerte Telegram", err);
+    }
     return {
       ok: true,
       message:
-        r === "envoye" ? "Contrat contresigné et envoyé." : `Contrat contresigné (e-mail : ${r}).`,
+        r === "envoye"
+          ? `Contrat contresigné et envoyé. ${bilanDesPieces(pieces)}`
+          : `Contrat contresigné (e-mail : ${r}).`,
     };
   }
 
@@ -521,12 +643,10 @@ export async function appliquerDecision(
           refuseAt: maintenant,
           dernierMessage: note?.trim() || null,
           versionLien: { increment: 1 },
-          // Refus définitif : l'IBAN (chiffré) n'a plus de raison d'être gardé non plus.
-          iban: null,
         },
       });
-      // Refus définitif : plus aucune raison de garder la pièce d'identité ni le RIB.
-      await purgerContenuPieces(tx, { apporteurId, types: ["identite", "rib"] });
+      // Refus : aucune pièce ni IBAN n'est effacé ici. La durée de 6 mois après refus
+      // s'applique par la purge RGPD (purge-rgpd.ts), quand elle est allumée.
     },
     { timeout: 15_000 },
   );
@@ -538,7 +658,8 @@ export async function appliquerDecision(
 }
 
 /**
- * Rejoue l'e-mail « contrat signé » (avec le contrat des deux parties en pièce jointe),
+ * Rejoue l'e-mail « contrat signé » (avec le contrat des deux parties en pièce jointe, et les
+ * documents annexes présents sur R2 : `documents-joints.ts`),
  * SANS refaire la signature : pour le cas où le premier envoi n'est jamais arrivé
  * (file en panne, adresse retenue, pièce introuvable). La clé d'idempotence est distincte
  * à chaque renvoi.
@@ -556,24 +677,210 @@ export async function renvoyerContratSigne(
     select: { contratSigneCle: true },
   });
   if (!a?.contratSigneCle) return { ok: false, message: "Le contrat signé est introuvable." };
+  const pieces = await piecesDuContratSigne(a.contratSigneCle);
+  const jobIdRenvoi = `apporteur-contrat-signe-${apporteurId}-renvoi-${maintenant.getTime()}`;
   const r = await envoyer({
     destinataire: d.email,
     entityType: "ApporteurReseau",
     entityId: d.id,
     gabarit: "apporteur-contrat-signe",
-    payload: { contactName: d.prenom, ...dossierUrlSi(urlDossier(d.id, d.versionLien)) },
-    jobId: `apporteur-contrat-signe-${apporteurId}-renvoi-${maintenant.getTime()}`,
-    attachments: [
-      {
-        filename: "Contrat-apporteur-Axion-IA.pdf",
-        r2Key: a.contratSigneCle,
-        contentType: "application/pdf",
-      },
-    ],
+    payload: {
+      contactName: d.prenom,
+      ...dossierUrlSi(urlDossier(d.id, d.versionLien)),
+      ...regleRendezVousSi(d.regleAttribution),
+      ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR ? { pageEquipeProposee: true } : {}),
+    },
+    jobId: jobIdRenvoi,
+    attachments: pieces,
+  });
+  if (r === "envoye") await tracerRemise(apporteurId, pieces, "renvoi_contrat", jobIdRenvoi);
+  return {
+    ok: true,
+    message:
+      r === "envoye"
+        ? `Contrat signé renvoyé. ${bilanDesPieces(pieces)}`
+        : `Renvoi préparé (e-mail : ${r}).`,
+  };
+}
+
+// ── Demande de pièces (dossier signé, à vérifier) ────────────────────────
+
+const GABARIT_PIECES = "apporteur-pieces-a-renvoyer" as const;
+/** Gabarit ancien et sûr (déjà en ligne sur tous les workers) rendu si le worker ne connaît pas le nouveau. */
+export const GABARIT_REPLI_PIECES = "apporteur-dossier-a-completer" as const;
+
+/** Ligne du Kbis demandé quand le registre public n'a pas répondu. */
+export const LIGNE_KBIS_DEMANDE =
+  "Justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle.";
+
+/**
+ * L'e-mail UNIQUE qui redemande ensemble les pièces à retransmettre et, si le registre n'a pas
+ * répondu, le Kbis. Un RIB « pas au bon nom » n'est pas redemandé ici : le nom du titulaire se
+ * corrige par « À compléter » (IBAN, SIREN et nom ne se redéposent pas). Rien n'est écrit.
+ */
+export async function preparerDemandePieces(
+  apporteurId: string,
+  mot?: string | null,
+  texte?: string,
+): Promise<
+  | {
+      ok: true;
+      envoi: EnvoiApporteur;
+      jobIdBase: string;
+      dejaEnvoyeLe: string | null;
+      avecKbis: boolean;
+    }
+  | { ok: false; message: string }
+> {
+  const d = await lireDossier(apporteurId);
+  if (!d) return { ok: false, message: "Apporteur introuvable." };
+  if (d.statut !== "a_verifier")
+    return { ok: false, message: "Ce dossier n'attend pas de vérification." };
+  if (await retraitDe(d.id))
+    return {
+      ok: false,
+      message: "Cette fiche est retirée du réseau : remettez-la dans le réseau d'abord.",
+    };
+  // Une pièce déjà redemandée sous un autre motif est lue telle qu'elle est jugée aujourd'hui.
+  const utiles = sansRibMauvaisNom(d.pieces);
+  // Le Kbis n'est redemandé QUE si le marqueur est posé ET que le registre est TOUJOURS muet
+  // (« indisponible »). Introuvable, SIREN invalide, cessée, SIREN d'Axion, panne de lecture :
+  // jamais de ligne Kbis (règle de fer de `regles-kbis.ts`).
+  const marqueur = kbisExige(d.declarations);
+  const registreMuet = marqueur
+    ? await controleRegistre(d.siren, d.siret ?? null)
+        .then((c) => c.raison === "indisponible")
+        .catch(() => false)
+    : false;
+  const types = piecesARenvoyer({
+    pieces: utiles.map((p) => ({ type: p.type, statut: p.statut })),
+    registreIndisponible: registreMuet,
+  });
+  const lignes: string[] = [];
+  const cles: string[] = [];
+  let kbisAjoute = false;
+  for (const type of types) {
+    // Registre redevenu lisible (ou introuvable) : aucune ligne Kbis, même « à retransmettre ».
+    if (type === "immatriculation" && !registreMuet) continue;
+    const piece = utiles.find((p) => p.type === type && p.statut === "a_retransmettre");
+    if (!piece) {
+      kbisAjoute = true;
+      lignes.push(LIGNE_KBIS_DEMANDE);
+      continue;
+    }
+    const motif =
+      MOTIFS_A_RETRANSMETTRE.find((m) => m.valeur === piece.motif)?.libelle ?? "à remplacer";
+    lignes.push(`${LIBELLE_PIECE[type]} : ${motif}`);
+    cles.push(`${piece.id}:${piece.motif ?? ""}`);
+  }
+  if (lignes.length === 0)
+    return { ok: false, message: "Aucune pièce à demander : jugez d'abord une pièce." };
+  cles.sort();
+  if (kbisAjoute) cles.push("kbis");
+  const empreinteListe = createHash("sha256").update(cles.join("|")).digest("hex").slice(0, 16);
+  const jobIdBase = `${GABARIT_PIECES}-${d.id}-${empreinteListe}`;
+  const url = urlDossier(d.id, d.versionLien);
+  const dejaEnvoye = await prisma.emailLog.findFirst({
+    where: {
+      template: GABARIT_PIECES,
+      entityType: "ApporteurReseau",
+      entityId: d.id,
+      jobId: jobIdBase,
+      status: { in: ["pending", "sent"] },
+    },
+    select: { createdAt: true },
+    orderBy: { createdAt: "desc" },
   });
   return {
     ok: true,
-    message: r === "envoye" ? "Contrat signé renvoyé." : `Renvoi préparé (e-mail : ${r}).`,
+    jobIdBase,
+    avecKbis: kbisAjoute,
+    dejaEnvoyeLe: dejaEnvoye ? dateHeureParis(dejaEnvoye.createdAt) : null,
+    envoi: {
+      destinataire: d.email,
+      entityType: "ApporteurReseau",
+      entityId: d.id,
+      gabarit: GABARIT_PIECES,
+      payload: avecTexteLibre(
+        {
+          contactName: d.prenom,
+          piecesARenvoyer: lignes,
+          // Un worker encore ancien (mise en ligne en deux temps) ne connaît pas ce gabarit : il
+          // rend alors « dossier à compléter », qui liste les mêmes lignes. Ces lignes ne portent
+          // que des libellés de pièces et de motifs : aucune donnée personnelle hors le prénom.
+          piecesARetransmettre: lignes,
+          gabaritRepli: GABARIT_REPLI_PIECES,
+          // Jamais le lien dans les journaux : il ne vit que dans la charge de l'e-mail.
+          dossierUrl: url ?? "",
+          ...(mot?.trim() ? { motPersonnel: mot.trim() } : {}),
+        },
+        texte,
+      ),
+    },
+  };
+}
+
+export async function apercuDemandePieces(
+  apporteurId: string,
+  mot?: string | null,
+  texte?: string,
+) {
+  const prep = await preparerDemandePieces(apporteurId, mot, texte);
+  if (!prep.ok) return prep;
+  return {
+    ok: true as const,
+    email: await apercu(prep.envoi),
+    dejaEnvoyeLe: prep.dejaEnvoyeLe,
+    pieces: (prep.envoi.payload.piecesARenvoyer as string[]) ?? [],
+  };
+}
+
+/** Pose la date de demande de Kbis dans la fiche (sans migration : clé `_` de `declarations`). */
+async function marquerKbisDemande(apporteurId: string): Promise<void> {
+  try {
+    const lu = await prisma.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { declarations: true },
+    });
+    const declarations = { ...((lu?.declarations as Record<string, string> | null) ?? {}) };
+    declarations[CLE_KBIS_DEMANDE_AT] = new Date().toISOString();
+    await prisma.apporteurReseau.update({ where: { id: apporteurId }, data: { declarations } });
+  } catch (err) {
+    // L'e-mail est parti : une date non posée n'est pas bloquante (au pire une relance auto).
+    signalerErreurReseau("demande de pièces : date de demande de Kbis non posée", err);
+  }
+}
+
+/**
+ * Envoie la demande, après aperçu. Même liste déjà partie : « Déjà envoyé le … », rien ne
+ * repart sauf renvoi confirmé (clé suffixée). Un envoi en échec n'est pas « parti » : la même
+ * clé peut repartir.
+ */
+export async function envoyerDemandePieces(
+  apporteurId: string,
+  confirmerRenvoi: boolean,
+  mot?: string | null,
+  texte?: string,
+): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+  const prep = await preparerDemandePieces(apporteurId, mot, texte);
+  if (!prep.ok) return prep;
+  if (prep.dejaEnvoyeLe && !confirmerRenvoi) {
+    return {
+      ok: false,
+      message: `Déjà envoyé le ${prep.dejaEnvoyeLe} : ouvrez l'aperçu et confirmez pour le renvoyer.`,
+    };
+  }
+  const jobId = prep.dejaEnvoyeLe ? `${prep.jobIdBase}-renvoi-${Date.now()}` : prep.jobIdBase;
+  const r = await envoyer({ ...prep.envoi, jobId });
+  // Cet e-mail porte la ligne Kbis : il vaut demande, la routine automatique ne redemande rien.
+  if (prep.avecKbis && (r === "envoye" || r === "en-validation" || r === "retenu"))
+    await marquerKbisDemande(apporteurId);
+  if (r === "envoye") return { ok: true, message: "Demande de pièces envoyée." };
+  if (r === "en-validation" || r === "retenu")
+    return { ok: true, message: `Demande préparée (e-mail : ${r}).` };
+  return {
+    ok: false,
+    message: "L'e-mail n'a pas pu être mis en file : rien n'est parti, réessayez.",
   };
 }
 
@@ -584,12 +891,6 @@ export async function preparerLien(apporteurId: string, mot: string | null, text
   if (!d) return { ok: false as const, message: "Apporteur introuvable." };
   if (d.statut === "refuse" || d.statut === "resilie")
     return { ok: false as const, message: "Ce dossier est fermé." };
-  // Un dossier signé (à vérifier ou contresigné) n'a plus de lien à compléter (07/10).
-  if (d.statut === "a_verifier" || d.statut === "signe")
-    return {
-      ok: false as const,
-      message: "Ce dossier est déjà signé : il n'y a plus de lien à lui envoyer.",
-    };
   // Retiré du réseau (2026-10-07) : pas de lien de dossier (aperçu comme envoi).
   if (await retraitDe(d.id))
     return {
@@ -600,6 +901,29 @@ export async function preparerLien(apporteurId: string, mot: string | null, text
   const url = urlDossier(d.id, d.versionLien);
   if (!url)
     return { ok: false as const, message: "Impossible de fabriquer le lien (secret absent)." };
+  // Dossier signé (à vérifier ou contresigné) : il n'y a plus rien à compléter, mais l'apporteur
+  // peut avoir perdu le lien de son ESPACE (25/11). On envoie le gabarit de « Retrouver mon
+  // espace » : prénom et lien, ni mot personnel ni texte réécrit (il n'en a pas). `origine`
+  // (champ FACULTATIF, relecture de la PR #2255, I1) dit que l'envoi vient de la console : le
+  // gabarit n'écrit alors ni « comme vous l'avez demandé » ni « si vous n'êtes pas à l'origine ».
+  // Un worker plus ancien ignore ce champ et rend le texte d'avant.
+  if (d.statut === "a_verifier" || d.statut === "signe") {
+    const envoi: EnvoiApporteur = {
+      gabarit: "apporteur-lien-espace",
+      destinataire: d.email,
+      payload: { prenom: d.prenom, lien: url, origine: "console" },
+      entityType: "ApporteurReseau",
+      entityId: d.id,
+    };
+    const dejaEnvoyeLe = await dernierLienEnvoyeLe(d.id, "apporteur-lien-espace");
+    return { ok: true as const, envoi, url, dejaEnvoyeLe };
+  }
+  // Fiche des commissions, livret, guide : joints dès ce premier e-mail (pas de contrat signé
+  // ici, il n'existe pas encore). Facultatifs : une panne de R2 ne retient pas le lien.
+  const annexes = await annexesDeLEnvoiDuLien();
+  // Challenge du mois (2026-11-29) : lu en base au moment de l'envoi. Aucun challenge publié en
+  // cours, ou texte refusé par le filtre des formules de pression : l'e-mail part sans le bloc.
+  const challenge = await lireChallengeDuMois();
   const envoi: EnvoiApporteur = {
     gabarit: "apporteur-dossier-lien",
     destinataire: d.email,
@@ -608,11 +932,14 @@ export async function preparerLien(apporteurId: string, mot: string | null, text
         contactName: d.prenom,
         dossierUrl: url,
         ...(mot?.trim() ? { motPersonnel: mot.trim() } : {}),
+        ...annexes.payload,
+        ...(challenge ? { challengeDuMois: challenge } : {}),
       },
       texte,
     ),
     entityType: "ApporteurReseau",
     entityId: d.id,
+    ...(annexes.attachments.length > 0 ? { attachments: annexes.attachments } : {}),
   };
   const dejaEnvoyeLe = await dernierLienEnvoyeLe(d.id);
   return { ok: true as const, envoi, url, dejaEnvoyeLe };
@@ -637,17 +964,25 @@ export async function etatDuDossier(
  * Date du dernier lien envoyé (lien, rappel, ou « Retenu » qui porte le lien), « 6 octobre »,
  * ou `null`. Sert à « déjà envoyé le … » (fiche) et à « Nouvel apporteur ».
  */
-export async function dernierLienEnvoyeLe(apporteurId: string): Promise<string | null> {
-  const lie = await prisma.apporteurReseau.findUnique({
-    where: { id: apporteurId },
-    select: { submissionId: true },
-  });
+export async function dernierLienEnvoyeLe(
+  apporteurId: string,
+  gabarit: "apporteur-dossier-lien" | "apporteur-lien-espace" = "apporteur-dossier-lien",
+): Promise<string | null> {
+  // Le lien de l'ESPACE (dossier signé) ne se compare qu'aux liens d'espace déjà partis : le
+  // lien du dossier ou le « Retenu » d'avant la signature ne sont pas le même e-mail.
+  const lie =
+    gabarit === "apporteur-dossier-lien"
+      ? await prisma.apporteurReseau.findUnique({
+          where: { id: apporteurId },
+          select: { submissionId: true },
+        })
+      : null;
   const dernier = await prisma.emailLog.findFirst({
     where: {
       status: { in: ["pending", "sent"] },
       OR: [
         {
-          template: "apporteur-dossier-lien",
+          template: gabarit,
           entityType: "ApporteurReseau",
           entityId: apporteurId,
         },
@@ -674,11 +1009,27 @@ export async function dernierLienEnvoyeLe(apporteurId: string): Promise<string |
     : null;
 }
 
+/** Note les annexes remises (point 11). Jamais bloquant : l'e-mail est déjà en file. */
+async function tracerRemise<P extends { r2Key: string }>(
+  apporteurId: string,
+  pieces: readonly P[],
+  contexte: "contrat_signe" | "renvoi_contrat" | "lien_dossier",
+  jobId: string,
+): Promise<void> {
+  try {
+    await noterDocumentsRemis(apporteurId, pieces, contexte, jobId);
+  } catch (err) {
+    signalerErreurReseau("annexes remises : trace", err);
+  }
+}
+
 export async function envoyerLien(
   apporteurId: string,
   mot: string | null,
   texte?: string,
   confirmerRenvoi = false,
+  /** Identifiant de job FIXE (anti-doublon) ; par défaut horodaté, comportement historique. */
+  jobId?: string,
 ) {
   const prep = await preparerLien(apporteurId, mot, texte);
   if (!prep.ok) return prep;
@@ -688,15 +1039,18 @@ export async function envoyerLien(
       message: `Lien déjà envoyé le ${prep.dejaEnvoyeLe} : ouvrez l'aperçu et confirmez pour le renvoyer.`,
     };
   }
-  const r = await envoyer({
-    ...prep.envoi,
-    jobId: `apporteur-dossier-lien-${apporteurId}-${Date.now()}`,
-  });
+  const jobIdLien = jobId ?? `${prep.envoi.gabarit}-${apporteurId}-${Date.now()}`;
+  const r = await envoyer({ ...prep.envoi, jobId: jobIdLien });
+  if (r === "envoye" && prep.envoi.attachments)
+    await tracerRemise(apporteurId, prep.envoi.attachments, "lien_dossier", jobIdLien);
   return {
     ok: true as const,
-    message: r === "envoye" ? "Lien envoyé." : `Lien préparé (e-mail : ${r}).`,
+    message: r === "envoye" ? "Contrat et documents envoyés." : `Lien préparé (e-mail : ${r}).`,
   };
 }
+
+/** Préfixe R2 des contrats contresignés à venir : permet une règle de verrou par préfixe (10 ans). */
+export const PREFIXE_CONTRATS_SIGNES = "contrats-signes/apporteurs";
 
 // ── Documents pour la console ────────────────────────────────────────────
 
@@ -706,11 +1060,29 @@ export async function lireContratPdf(
 ): Promise<Buffer | null> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { contratCle: true, contratSigneCle: true },
+    select: {
+      contratCle: true,
+      contratSigneCle: true,
+      contratSigneSha256: true,
+    },
   });
   const cle = quel === "signe" ? a?.contratSigneCle : a?.contratCle;
   if (!cle) return null;
-  return getObjectBufferR2(cle);
+  const octets = await getObjectBufferR2(cle);
+  if (octets === null) return null;
+  // Point 12 : l'empreinte du PDF contresigné est REVÉRIFIÉE ; un fichier altéré n'est jamais servi.
+  // ⚠️ `contratSha256` est l'empreinte du TEXTE du contrat (signature.ts), pas celle du PDF : le
+  // PDF signé par l'apporteur n'a aucune empreinte d'octets en base, il est servi tel quel.
+  if (quel === "signe") {
+    const etat = empreinteConforme(octets, a?.contratSigneSha256 ?? null);
+    if (etat === "alteree") {
+      await alerterContratAltere(apporteurId, quel, new Date());
+      return null;
+    }
+    if (etat === "sans_reference")
+      console.warn("[apporteurs] contrat servi sans empreinte de référence");
+  }
+  return octets;
 }
 
 /** Nom affiché d'un apporteur (console). */

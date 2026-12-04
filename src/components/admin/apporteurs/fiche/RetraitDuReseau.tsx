@@ -1,4 +1,4 @@
-// Retirer du réseau / Remettre / Supprimer définitivement (2026-10-07).
+// Classer le dossier (non signé) / Remettre / Effacer le dossier (2026-10-07).
 //
 // Composant SERVEUR, sans JavaScript côté navigateur : des formulaires HTML qui appellent
 // les actions serveur (`actions-retrait.ts`), puis reviennent sur la fiche avec le message.
@@ -18,9 +18,12 @@ interface Props {
   readonly apporteurId: string;
   /** « Prénom Nom », à retaper pour supprimer. */
   readonly nomComplet: string;
-  readonly signe: boolean;
+  /** Dossier sous contrat (`signe` ou `a_verifier`) : le classement n'est pas proposé. */
+  readonly sousContrat: boolean;
   /** Date de retrait déjà formatée, ou `null` si la fiche est dans le réseau. */
   readonly retireLe: string | null;
+  /** Date d'effacement déjà formatée, ou `null` : le dossier n'est pas effacé (plan 39-2). */
+  readonly effaceLe?: string | null;
   /** `null` : suppression permise ; sinon la raison pour laquelle elle ne l'est pas. */
   readonly refusSuppression: string | null;
   /** Message de retour d'une action (`?retrait=` / `?retraitErreur=`). */
@@ -32,8 +35,9 @@ const PETIT = "text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-
 export function RetraitDuReseau({
   apporteurId,
   nomComplet,
-  signe,
+  sousContrat,
   retireLe,
+  effaceLe = null,
   refusSuppression,
   retour,
 }: Props) {
@@ -50,15 +54,20 @@ export function RetraitDuReseau({
         </p>
       ) : null}
 
-      {retireLe ? (
+      {effaceLe ? (
+        <p>
+          Dossier <strong>effacé</strong> le {effaceLe}. Les données personnelles et le contenu des
+          pièces ont été effacés ; la ligne est gardée. Il ne peut pas être remis dans le réseau.
+        </p>
+      ) : retireLe ? (
         <form
           action={remettreDansLeReseauFormAction}
           className="flex flex-col gap-[var(--space-admin-2)]"
         >
           <input type="hidden" name="apporteurId" value={apporteurId} />
           <p>
-            Fiche <strong>retirée du réseau</strong> le {retireLe}. Le lien du dossier ne fonctionne
-            plus. Rien n&apos;a été effacé.
+            Dossier <strong>classé</strong> le {retireLe}. Le lien du dossier ne fonctionne plus.
+            Rien n&apos;a été effacé.
           </p>
           <div>
             <button type="submit" className="admin-button-secondary">
@@ -67,32 +76,44 @@ export function RetraitDuReseau({
           </div>
           <p className={PETIT}>Un nouveau lien de dossier est créé ; il n&apos;est pas envoyé.</p>
         </form>
+      ) : sousContrat ? (
+        <p className="admin-alert" role="note">
+          Contrat en cours : un dossier sous contrat ne peut pas être classé. Pour y mettre fin,
+          utilisez{" "}
+          <a href="#resiliation" className="underline">
+            « Résilier le contrat »
+          </a>{" "}
+          (préavis de 30 jours, art. 11.1). Les commissions dues restent dues.
+        </p>
       ) : (
         <details>
-          <summary className="cursor-pointer font-medium">Retirer du réseau</summary>
+          <summary className="cursor-pointer font-medium">Classer le dossier (non signé)</summary>
           <form
             action={retirerDuReseauFormAction}
             className="mt-[var(--space-admin-2)] flex flex-col gap-[var(--space-admin-2)]"
           >
             <input type="hidden" name="apporteurId" value={apporteurId} />
             <p>
-              La fiche sortira des listes (onglet « Retirés » pour la revoir) et le lien du dossier
-              sera désactivé. Rien n&apos;est effacé : contrat, pièces, commissions et autofactures
-              restent.
+              Le dossier sortira des listes (onglet « Retirés » pour le revoir) et son lien sera
+              désactivé. Rien n&apos;est effacé : pièces, commissions et autofactures restent.
             </p>
-            {signe ? (
-              <p className="admin-alert" role="note">
-                Le contrat prévoit une fin avec 30 jours de préavis (art. 11.1) ; retirer la fiche
-                ne résilie pas le contrat. Pour y mettre fin, utilisez{" "}
-                <a href="#resiliation" className="underline">
-                  « Résilier le contrat »
-                </a>
-                . Les commissions dues restent dues.
-              </p>
-            ) : null}
+            <label className="flex flex-col gap-1">
+              <span>Motif du classement (obligatoire)</span>
+              <span className="text-fg-muted">
+                Sans nom, adresse, téléphone ni coordonnées bancaires
+              </span>
+              <textarea
+                name="motif"
+                className="admin-input"
+                required
+                minLength={3}
+                maxLength={500}
+                rows={3}
+              />
+            </label>
             <div>
               <button type="submit" className="admin-button">
-                Confirmer le retrait
+                Classer le dossier
               </button>
             </div>
           </form>
@@ -100,21 +121,22 @@ export function RetraitDuReseau({
       )}
 
       <div className="mt-[var(--space-admin-4)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)]">
-        {refusSuppression ? (
-          <p className={PETIT}>Suppression définitive impossible — {refusSuppression}</p>
+        {effaceLe ? (
+          <p className={PETIT}>Dossier effacé le {effaceLe}.</p>
+        ) : refusSuppression ? (
+          <p className={PETIT}>Effacement du dossier impossible — {refusSuppression}</p>
         ) : (
           <details>
-            <summary className="cursor-pointer font-medium">
-              Supprimer définitivement le dossier
-            </summary>
+            <summary className="cursor-pointer font-medium">Effacer le dossier</summary>
             <form
               action={supprimerDefinitivementFormAction}
               className="mt-[var(--space-admin-2)] flex flex-col gap-[var(--space-admin-2)]"
             >
               <input type="hidden" name="apporteurId" value={apporteurId} />
               <p>
-                Le dossier d&apos;apporteur et ses pièces seront supprimés. La fiche candidat est
-                conservée. Cette action ne peut pas être annulée.
+                Les données personnelles du dossier et le contenu des pièces seront effacés. La
+                ligne est gardée, datée, et la fiche candidat est conservée. Cette action ne peut
+                pas être annulée.
               </p>
               <label className="flex flex-col gap-1">
                 <span>
@@ -130,11 +152,11 @@ export function RetraitDuReseau({
               </label>
               <label className="flex items-center gap-[var(--space-admin-2)]">
                 <input type="checkbox" name="compris" value="oui" required />
-                Je comprends que la suppression est définitive.
+                Je comprends que l&apos;effacement ne peut pas être annulé.
               </label>
               <div>
                 <button type="submit" className="admin-button">
-                  Supprimer définitivement
+                  Effacer le dossier
                 </button>
               </div>
             </form>

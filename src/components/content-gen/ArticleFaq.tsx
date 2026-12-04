@@ -1,7 +1,9 @@
+import { Fragment, type ReactNode } from "react";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildFaqJsonLd } from "@/lib/seo";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { sanitizeFaqAnswer } from "@/server/content-gen/shared/faq-sanitizer";
 import type { Locale } from "@/i18n/routing";
 
@@ -15,6 +17,59 @@ interface ArticleFaqProps {
   readonly locale: Locale;
   /** Date de dernière révision → dateModified du FAQPage (fraîcheur AEO). */
   readonly dateModified?: string | null;
+  /** `v1` (défaut) : rendu historique, inchangé. `v2` : gabarits d'articles. */
+  readonly variante?: "v1" | "v2";
+  /** Ouvre la première question (V2 : FAQ qui est le corps de l'article). */
+  readonly premiereOuverte?: boolean;
+  /** Niveau du titre de la section (2 par défaut ; jamais de titre dans un `<summary>`). */
+  readonly niveauTitre?: 2 | 3;
+  /** Titre déjà traduit (défaut : texte historique FR/EN). */
+  readonly titre?: string;
+  /** V2 : pose `id="q-N"` sur chaque question (N = rang parmi les questions rendues). */
+  readonly ancres?: boolean;
+  /** La page émet déjà UN SEUL `FAQPage` (corps + questions restantes) : pas de second ici. */
+  readonly sansJsonLd?: boolean;
+  /** Gabarits v2 : `@id` et `about` de la `FAQPage` (absent : nœud inchangé). */
+  readonly ancrage?:
+    { readonly "@id": string; readonly about: { readonly "@id": string } } | undefined;
+  /** V2 : insère un encart après la question de rang `apres` (1 = après la première). */
+  readonly inserer?: { readonly apres: number; readonly contenu: ReactNode };
+}
+
+interface QuestionPreparee {
+  readonly question: string;
+  readonly answerHtml: string;
+  readonly answerText: string;
+}
+
+/** Questions réellement rendues (réponses vides ou placeholder écartées), dans l'ordre. */
+function preparer(items: ReadonlyArray<ArticleFaqItem> | null | undefined): QuestionPreparee[] {
+  return (items ?? [])
+    .map((it) => {
+      const sanitized = sanitizeFaqAnswer(it.answer);
+      const question = it.question.trim();
+      if (sanitized.skip || question.length === 0) return null;
+      const answerText = it.answer
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      return { question, answerHtml: sanitized.html, answerText };
+    })
+    .filter((x): x is QuestionPreparee => x !== null);
+}
+
+/** Intitulés des questions que `ArticleFaq` rendra (même filtre) : pour une grille ou un sommaire. */
+export function questionsRendues(
+  items: ReadonlyArray<ArticleFaqItem> | null | undefined,
+): string[] {
+  return preparer(items).map((p) => p.question);
+}
+
+/** Questions rendues, avec réponse en texte brut : la matière d'un `FAQPage` émis par la page. */
+export function itemsPourJsonLd(
+  items: ReadonlyArray<ArticleFaqItem> | null | undefined,
+): ArticleFaqItem[] {
+  return preparer(items).map((p) => ({ question: p.question, answer: p.answerText }));
 }
 
 /**
@@ -31,32 +86,64 @@ interface ArticleFaqProps {
  *
  * Sélecteurs `data-faq-q` / `data-faq-a` = cibles Speakable de `buildFaqJsonLd`.
  */
-export function ArticleFaq({ items, locale, dateModified }: ArticleFaqProps) {
+export function ArticleFaq({
+  items,
+  locale,
+  dateModified,
+  variante = "v1",
+  premiereOuverte = false,
+  niveauTitre = 2,
+  titre,
+  ancres = false,
+  inserer,
+  sansJsonLd = false,
+  ancrage,
+}: ArticleFaqProps) {
   if (!items || items.length === 0) return null;
   const isFr = locale === "fr";
 
   // Sanitize chaque réponse (défense en profondeur — même si déjà sanitizé à
   // l'insert) + dérive le texte plain pour le JSON-LD. On skippe les réponses
   // vides / placeholder (sanitizeFaqAnswer.skip).
-  const prepared = items
-    .map((it) => {
-      const sanitized = sanitizeFaqAnswer(it.answer);
-      const question = it.question.trim();
-      if (sanitized.skip || question.length === 0) return null;
-      const answerText = it.answer
-        .replace(/<[^>]+>/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-      return { question, answerHtml: sanitized.html, answerText };
-    })
-    .filter((x): x is { question: string; answerHtml: string; answerText: string } => x !== null);
+  const prepared = preparer(items);
 
   if (prepared.length === 0) return null;
 
-  const faqJsonLd = buildFaqJsonLd({
-    items: prepared.map((p) => ({ question: p.question, answer: p.answerText })),
-    ...(dateModified ? { dateModified } : {}),
-  });
+  const faqJsonLd = {
+    ...buildFaqJsonLd({
+      items: prepared.map((p) => ({ question: p.question, answer: p.answerText })),
+      ...(dateModified ? { dateModified } : {}),
+      authorId: FOUNDER_PERSON_ID,
+    }),
+    ...ancrage,
+  };
+
+  if (variante === "v2") {
+    // Gabarits d'articles : un seul niveau de conteneur, `<details>` natifs,
+    // padding porté par le `<summary>` (≥ 44 px), pas de titre dans le `<summary>`.
+    const Titre = niveauTitre === 3 ? "h3" : "h2";
+    return (
+      <section className="faq" aria-labelledby="art-faq-titre" data-aeo="people-also-ask">
+        <Titre id="art-faq-titre" className="bloc-titre">
+          {titre ?? (isFr ? "Questions fréquentes" : "Frequently asked questions")}
+        </Titre>
+        {prepared.map((p, i) => (
+          <Fragment key={i}>
+            <details {...(ancres ? { id: `q-${i + 1}` } : {})} open={premiereOuverte && i === 0}>
+              <summary data-faq-q>{p.question}</summary>
+              <div
+                data-faq-a
+                className="faq-answer"
+                dangerouslySetInnerHTML={{ __html: p.answerHtml }}
+              />
+            </details>
+            {inserer && inserer.apres === i + 1 ? inserer.contenu : null}
+          </Fragment>
+        ))}
+        {sansJsonLd ? null : <JsonLd data={faqJsonLd} />}
+      </section>
+    );
+  }
 
   return (
     <Section spacing="compact">
@@ -98,7 +185,7 @@ export function ArticleFaq({ items, locale, dateModified }: ArticleFaqProps) {
           ))}
         </div>
       </Container>
-      <JsonLd data={faqJsonLd} />
+      {sansJsonLd ? null : <JsonLd data={faqJsonLd} />}
     </Section>
   );
 }

@@ -23,7 +23,7 @@ import { prisma } from "@/lib/prisma";
 import { routing, type Locale } from "@/i18n/routing";
 import { hasLocale } from "next-intl";
 import { SITE_URL } from "@/lib/seo";
-import { BRAND } from "@/lib/brand";
+import { FOUNDER } from "@/lib/brand";
 
 // Force dynamic : DB-driven, jamais figé sur le build stub (CDN cache
 // 5min derrière Cloudflare via Cache-Control).
@@ -103,8 +103,8 @@ export async function GET(_req: Request, { params }: RouteContext) {
       const pub = row.publishedAt.toUTCString();
       const iso = row.publishedAt.toISOString();
       const desc = t.excerpt ?? "";
-      // dc:creator = auteur réel si chargé, sinon nom éditorial de la marque.
-      const creator = row.author?.name ?? BRAND.name;
+      // dc:creator = le fondateur, comme l'auteur du JSON-LD et de la signature visible.
+      const creator = FOUNDER.fullName;
       const categoryLine = row.newsCategory
         ? `\n      <category>${escapeXml(row.newsCategory)}</category>`
         : "";

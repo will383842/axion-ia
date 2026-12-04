@@ -191,7 +191,7 @@ describe("interrupteur et signature", () => {
     expect(r.status).toBe(503);
     expect((await json(r)).erreur).toBe("reception_non_configuree");
   });
-  it("64 Ko + 1 = 413 ; text/plain = 415 ; JSON illisible = 400", async () => {
+  it("64 Ko + 1 = 413 (interrupteur éteint) ; text/plain = 415 ; JSON illisible = 400", async () => {
     expect((await envoyer(null, { brut: "a".repeat(64 * 1024 + 1) })).status).toBe(413);
     expect((await envoyer(corps(contenu()), { type: "text/plain" })).status).toBe(415);
     expect((await envoyer(null, { brut: "{pas du json" })).status).toBe(400);
