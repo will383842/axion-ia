@@ -8,6 +8,7 @@ import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-
 
 import { seDeconnecterAction } from "./actions-deconnexion";
 import { icone } from "./Coquille";
+import { estConsole, lienOnglet, type ContexteEspace } from "./_vues/contexte";
 import { ONGLETS, TEXTES_ESPACE, type Onglet } from "./textes-espace";
 
 /** Les tracés SVG de chaque onglet (24 × 24). */
@@ -24,18 +25,24 @@ const ICONES: Record<Onglet, string> = {
 
 const QUITTER = "M15 3h5v18h-5M10 17l5-5-5-5M15 12H3";
 
-/** Les adresses de chaque onglet, sous l'espace personnel (id + jeton). */
-function chemins(base: string): Record<Onglet, string> {
-  return {
-    accueil: base,
-    entreprises: `${base}/entreprises`,
-    commissions: `${base}/mes-commissions`,
-    stats: `${base}/stats`,
-    challenge: `${base}/challenge`,
-    documents: `${base}/documents`,
-    factures: `${base}/factures`,
-    aide: `${base}/aide`,
-  };
+/** La fin de l'adresse de chaque onglet, sous l'espace (le début est `base`). */
+const SUFFIXES: Record<Onglet, string> = {
+  accueil: "",
+  entreprises: "/entreprises",
+  commissions: "/mes-commissions",
+  stats: "/stats",
+  challenge: "/challenge",
+  documents: "/documents",
+  factures: "/factures",
+  aide: "/aide",
+};
+
+/** Les adresses de chaque onglet, sous l'espace personnel (id + jeton) ou sous la console. */
+function chemins(base: string, contexte?: ContexteEspace): Record<Onglet, string> {
+  const ctx: ContexteEspace = contexte ?? { mode: "apporteur", id: "", jeton: "", base };
+  const sortie = {} as Record<Onglet, string>;
+  for (const o of Object.keys(SUFFIXES) as Onglet[]) sortie[o] = lienOnglet(ctx, SUFFIXES[o]);
+  return sortie;
 }
 
 /**
@@ -66,7 +73,23 @@ function Marque() {
 }
 
 /** Un lien de la colonne d'ordinateur. */
-function LienAside({ onglet, actif, href }: { onglet: Onglet; actif: boolean; href: string }) {
+function LienAside({
+  onglet,
+  actif,
+  href,
+}: {
+  onglet: Onglet;
+  actif: boolean;
+  href: string | null;
+}) {
+  if (href === null) {
+    return (
+      <span className="text-mocha-fg-muted flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold opacity-60">
+        {icone(ICONES[onglet], "h-6 w-6")}
+        <span>{ONGLETS[onglet]}</span>
+      </span>
+    );
+  }
   return (
     <a
       href={href}
@@ -82,7 +105,23 @@ function LienAside({ onglet, actif, href }: { onglet: Onglet; actif: boolean; hr
 }
 
 /** Un onglet de la barre du bas, sur téléphone. */
-function LienOnglet({ onglet, actif, href }: { onglet: Onglet; actif: boolean; href: string }) {
+function LienOnglet({
+  onglet,
+  actif,
+  href,
+}: {
+  onglet: Onglet;
+  actif: boolean;
+  href: string | null;
+}) {
+  if (href === null) {
+    return (
+      <span className="text-mocha-fg-muted flex flex-col items-center justify-center gap-1 text-[11px] opacity-60">
+        {icone(ICONES[onglet], "h-6 w-6")}
+        <span>{ONGLETS[onglet]}</span>
+      </span>
+    );
+  }
   return (
     <a
       href={href}
@@ -131,35 +170,57 @@ export function EspaceCadre(p: {
   actif: Onglet;
   base: string;
   id: string;
-  jeton: string;
+  /** Le jeton de l'apporteur. Absent en vue administrateur : il n'existe alors nulle part. */
+  jeton?: string;
   prenom: string;
   titre: string;
+  /**
+   * Absent : l'espace de l'apporteur, rendu exactement comme avant. `console` : la vue
+   * administrateur en lecture seule : aucun formulaire, aucune déconnexion, liens sous
+   * `contexte.base`.
+   */
+  contexte?: ContexteEspace;
+  /** Vue administrateur seulement : les onglets sans page console, rendus sans lien. */
+  ongletsSansLien?: readonly Onglet[];
   children: React.ReactNode;
 }): React.JSX.Element {
-  const { actif, base, id, jeton, prenom, titre, children } = p;
-  const CHEMIN: Record<Onglet, string> = chemins(base);
+  const { actif, id, prenom, titre, contexte, ongletsSansLien = [], children } = p;
+  const base = contexte?.base ?? p.base;
+  const enConsole = contexte !== undefined && estConsole(contexte);
+  // Hors console, `jeton` vient de l'apporteur ; en console, on n'en lit jamais.
+  const jeton = enConsole ? "" : (p.jeton ?? "");
+  const CHEMIN: Record<Onglet, string> = chemins(base, contexte);
+  const lien = (o: Onglet): string | null =>
+    enConsole && ongletsSansLien.includes(o) ? null : CHEMIN[o];
   const visibles = ongletsVisibles();
   // Les onglets du bas : tout sauf factures et aide (six au plus, toujours).
   const dansLeBas = visibles.filter((o) => o !== "factures" && o !== "aide");
   const initiale = prenom.trim().charAt(0).toUpperCase() || "·";
 
   return (
-    <div className="bg-bg text-fg min-h-dvh min-[900px]:grid min-[900px]:grid-cols-[260px_1fr]">
+    <div
+      className={
+        enConsole
+          ? "bg-bg text-fg min-h-[640px] min-[900px]:grid min-[900px]:grid-cols-[260px_1fr]"
+          : "bg-bg text-fg min-h-dvh min-[900px]:grid min-[900px]:grid-cols-[260px_1fr]"
+      }
+    >
       <a href="#contenu" className="sr-only focus:not-sr-only">
         Aller au contenu
       </a>
 
       {/* Ordinateur : la colonne de navigation, fixe. */}
-      <aside className="bg-mocha text-mocha-fg sticky top-0 hidden h-dvh flex-col p-5 min-[900px]:flex">
+      <aside
+        className={
+          enConsole
+            ? "bg-mocha text-mocha-fg hidden h-auto min-h-[640px] flex-col p-5 min-[900px]:flex"
+            : "bg-mocha text-mocha-fg sticky top-0 hidden h-dvh flex-col p-5 min-[900px]:flex"
+        }
+      >
         <Marque />
         <nav aria-label={TEXTES_ESPACE.menu} className="mt-8 flex flex-col gap-1">
           {visibles.map((onglet) => (
-            <LienAside
-              key={onglet}
-              onglet={onglet}
-              actif={onglet === actif}
-              href={CHEMIN[onglet]}
-            />
+            <LienAside key={onglet} onglet={onglet} actif={onglet === actif} href={lien(onglet)} />
           ))}
         </nav>
         <div className="mt-auto flex flex-col gap-3 pt-6">
@@ -172,31 +233,39 @@ export function EspaceCadre(p: {
             </span>
             <span className="text-[15px] font-semibold">{prenom}</span>
           </div>
-          <FormDeconnexion id={id} jeton={jeton} />
+          {enConsole ? null : <FormDeconnexion id={id} jeton={jeton} />}
         </div>
       </aside>
 
       {/* Téléphone : la barre du haut, de hauteur fixe. */}
-      <header className="bg-mocha text-mocha-fg sticky top-0 z-20 flex h-14 items-center justify-between px-4 min-[900px]:hidden">
+      <header
+        className={
+          enConsole
+            ? "bg-mocha text-mocha-fg relative flex h-14 items-center justify-between px-4 min-[900px]:hidden"
+            : "bg-mocha text-mocha-fg sticky top-0 z-20 flex h-14 items-center justify-between px-4 min-[900px]:hidden"
+        }
+      >
         <Marque />
         <div className="flex items-center gap-1">
-          {visibles.includes("factures") ? (
+          {visibles.includes("factures") && lien("factures") !== null ? (
             <a
-              href={CHEMIN.factures}
+              href={lien("factures") ?? undefined}
               aria-label={ONGLETS.factures}
               className="flex h-11 w-11 items-center justify-center"
             >
               {icone(ICONES.factures, "h-6 w-6")}
             </a>
           ) : null}
-          <a
-            href={CHEMIN.aide}
-            aria-label={ONGLETS.aide}
-            className="flex h-11 w-11 items-center justify-center"
-          >
-            {icone(ICONES.aide, "h-6 w-6")}
-          </a>
-          <FormDeconnexion id={id} jeton={jeton} court />
+          {lien("aide") !== null ? (
+            <a
+              href={lien("aide") ?? undefined}
+              aria-label={ONGLETS.aide}
+              className="flex h-11 w-11 items-center justify-center"
+            >
+              {icone(ICONES.aide, "h-6 w-6")}
+            </a>
+          ) : null}
+          {enConsole ? null : <FormDeconnexion id={id} jeton={jeton} court />}
         </div>
       </header>
 
@@ -211,10 +280,14 @@ export function EspaceCadre(p: {
       {/* Téléphone : les onglets du bas, sans factures ni aide. */}
       <nav
         aria-label={TEXTES_ESPACE.menu}
-        className="bg-mocha fixed inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden"
+        className={
+          enConsole
+            ? "bg-mocha sticky inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden"
+            : "bg-mocha fixed inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden"
+        }
       >
         {dansLeBas.map((onglet) => (
-          <LienOnglet key={onglet} onglet={onglet} actif={onglet === actif} href={CHEMIN[onglet]} />
+          <LienOnglet key={onglet} onglet={onglet} actif={onglet === actif} href={lien(onglet)} />
         ))}
       </nav>
     </div>
