@@ -18,6 +18,7 @@ export interface DepsHttps {
   readonly hote: string;
   readonly pages: ReadonlyArray<string>;
   readonly lireCertificat?: LireCertificat;
+  readonly maintenant?: () => Date;
   readonly delaiMs?: number;
 }
 
@@ -55,7 +56,7 @@ const RESSOURCE_MIXTE =
 
 export async function sondeHttps(deps: DepsHttps): Promise<SondeHttpsResultat> {
   const cert = await (deps.lireCertificat ?? lireCertificatTls)(deps.hote).catch(() => null);
-  const jours = cert ? Math.floor((cert.finLe.getTime() - Date.now()) / 86_400_000) : null;
+  const jours = cert ? Math.floor((cert.finLe.getTime() - (deps.maintenant ?? (() => new Date()))().getTime()) / 86_400_000) : null;
   let hstsOk: boolean | null = null;
   let mixte = 0;
   let enErreur = 0;
@@ -70,7 +71,8 @@ export async function sondeHttps(deps: DepsHttps): Promise<SondeHttpsResultat> {
     if (RESSOURCE_MIXTE.test(await texteBorne(r.res))) mixte += 1;
   }
   const signale =
-    (jours !== null && jours < CERTIFICAT_JOURS_MIN) ||
+    jours === null || // certificat illisible : l'inconnu n'est jamais « ok »
+    jours < CERTIFICAT_JOURS_MIN ||
     hstsOk === false ||
     mixte > 0 ||
     enErreur > 0;

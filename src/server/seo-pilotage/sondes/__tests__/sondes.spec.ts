@@ -71,6 +71,12 @@ describe("Safe Browsing", () => {
     });
     expect(r.statut).toBe("indisponible");
   });
+  it("aucune URL à contrôler (sitemap illisible) : indisponible, jamais « ok »", async () => {
+    const f = vi.fn();
+    const r = await sondeSafeBrowsing({ cle: "k", fetcher: f as never, urls: [] });
+    expect(r.statut).toBe("indisponible");
+    expect(f).not.toHaveBeenCalled();
+  });
   it("découpe en lots de 500 et signale une menace ; un lot en erreur n'est pas fatal", async () => {
     const urls = Array.from({ length: 1100 }, (_, i) => `https://axion-ia.com/fr/p${i}`);
     let n = 0;
@@ -124,6 +130,31 @@ describe("HTTPS", () => {
     });
     expect(r.certificatJoursRestants).toBeNull();
   });
+  it("certificat illisible, HSTS bon, rien de mixte : signalé, jamais « ok »", async () => {
+    const r = await sondeHttps({
+      fetcher: (async () =>
+        rep("<p>ok</p>", {
+          status: 200,
+          headers: { "strict-transport-security": "max-age=31536000" },
+        })) as never,
+      hote: "axion-ia.com",
+      pages: ["/fr"],
+      lireCertificat: async () => null,
+    });
+    expect(r.hstsOk).toBe(true);
+    expect(r.contenuMixte).toBe(0);
+    expect(r.statut).toBe("signale");
+  });
+  it("utilise l'horloge injectée pour l'échéance du certificat", async () => {
+    const r = await sondeHttps({
+      fetcher: (async () => html("<p>ok</p>")) as never,
+      hote: "axion-ia.com",
+      pages: ["/fr"],
+      maintenant: () => new Date("2026-01-01T00:00:00Z"),
+      lireCertificat: async () => ({ finLe: new Date("2026-01-11T00:00:00Z") }),
+    });
+    expect(r.certificatJoursRestants).toBe(10);
+  });
 });
 
 describe("contrôle vidéo", () => {
@@ -133,6 +164,24 @@ describe("contrôle vidéo", () => {
       hote: "axion-ia.com",
     });
     expect(r.statut).toBe("indisponible");
+  });
+  it("sitemap vidéo lisible mais sans ressource : indisponible, jamais « ok »", async () => {
+    const r = await sondeVideo({
+      fetcher: (async () => rep("<urlset></urlset>")) as never,
+      hote: "axion-ia.com",
+    });
+    expect(r.statut).toBe("indisponible");
+  });
+  it("un HEAD refusé en 405 est recontrôlé en GET, pas compté cassé", async () => {
+    const xml =
+      "<urlset><url><video:video><video:content_loc>https://axion-ia.com/v/a.mp4</video:content_loc></video:video></url></urlset>";
+    const f = vi.fn(async (u: string, init?: RequestInit) => {
+      if (init?.method === "HEAD") return rep("", { status: 405 });
+      return u.endsWith(".mp4") ? rep("", { status: 200 }) : rep(xml);
+    });
+    const r = await sondeVideo({ fetcher: f as never, hote: "axion-ia.com" });
+    if (r.statut === "indisponible") throw new Error("attendu");
+    expect(r.casses).toBe(0);
   });
   it("une vidéo en 404 est signalée", async () => {
     const xml =

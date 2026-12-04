@@ -40,6 +40,9 @@ export async function sondeSafeBrowsing(
 ): Promise<SondeSafeBrowsingResultat> {
   if (!deps.cle) return { statut: "indisponible", motif: "clé Safe Browsing absente du worker" };
   const urls = deps.urls.slice(0, TAILLE_LOT * LOTS_MAX);
+  if (urls.length === 0) {
+    return { statut: "indisponible", motif: "aucune URL à contrôler (sitemap illisible)" };
+  }
   let menaces = 0;
   let lotsEnErreur = 0;
   const chemins: string[] = [];

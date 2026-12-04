@@ -116,6 +116,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       fetcher,
       hote,
       pages: PAGES_STRATEGIQUES,
+      maintenant: () => maintenant,
       ...(deps.lireCertificat ? { lireCertificat: deps.lireCertificat } : {}),
     }),
   );
@@ -130,7 +131,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
   );
 
   const valeur = {
-    leLe: maintenant.toISOString(),
+    releveLe: maintenant.toISOString(),
     crux,
     safeBrowsing,
     https,

@@ -36,9 +36,16 @@ export async function sondeVideo(deps: DepsVideo): Promise<SondeVideoResultat> {
   );
   if (!s.ok || !s.res.ok) return { statut: "indisponible", motif: "sitemap vidéo injoignable" };
   const ressources = ressourcesVideo(await texteBorne(s.res)).slice(0, RESSOURCES_MAX);
+  if (ressources.length === 0) {
+    return { statut: "indisponible", motif: "aucune ressource vidéo à contrôler" };
+  }
   let casses = 0;
   for (const url of ressources) {
-    const r = await requeteBornee(deps.fetcher, url, { method: "HEAD" }, deps.delaiMs);
+    let r = await requeteBornee(deps.fetcher, url, { method: "HEAD" }, deps.delaiMs);
+    // Certains serveurs refusent HEAD (405/501) : un GET tranche, sans compter un faux cassé.
+    if (r.ok && (r.res.status === 405 || r.res.status === 501)) {
+      r = await requeteBornee(deps.fetcher, url, { method: "GET" }, deps.delaiMs);
+    }
     if (!r.ok || r.res.status < 200 || r.res.status >= 300) casses += 1;
   }
   return { statut: casses > 0 ? "signale" : "ok", controlees: ressources.length, casses };
