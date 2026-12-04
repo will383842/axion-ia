@@ -59,9 +59,13 @@ describe("registre des méta des pages statiques", () => {
     }
   });
 
-  it("le registre versionné est un tableau vide au départ", async () => {
-    const { REGISTRE_META } = await import("../registre");
-    expect(REGISTRE_META).toEqual([]);
+  it("chaque entrée du registre versionné est valide, sans doublon url+champ+pr", async () => {
+    const { REGISTRE_META, EntreeMetaSchema } = await import("../registre");
+    for (const entree of REGISTRE_META) {
+      expect(EntreeMetaSchema.safeParse(entree).success, JSON.stringify(entree)).toBe(true);
+    }
+    const cles = REGISTRE_META.map((e) => `${e.url}|${e.champ}|${e.pr}`);
+    expect(new Set(cles).size).toBe(cles.length);
   });
 });
 
