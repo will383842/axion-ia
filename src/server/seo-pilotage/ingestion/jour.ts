@@ -20,6 +20,7 @@ import {
   type GscLotDeps,
   type GscLotResultat,
   type GscSearchAnalyticsParams,
+  type GscTypeRecherche,
   type GscSearchRow,
 } from "@/server/content-gen/seo/gsc-client";
 import {
@@ -65,7 +66,12 @@ export interface DepsIngestion {
     deps?: GscLotDeps,
   ) => Promise<GscLotResultat>;
   readonly maintenant?: () => Date;
+  /** Type de recherche importé (défaut `web`). */
+  readonly type?: GscTypeRecherche;
 }
+
+/** Discover et Actualités n'exposent pas la dimension `query` : jamais demandée pour eux. */
+export const TYPES_SANS_REQUETE: ReadonlyArray<GscTypeRecherche> = ["discover", "googleNews"];
 
 export type IssueJour =
   | {
@@ -130,8 +136,9 @@ async function reserverJour(
   prisma: BaseIngestion,
   jour: string,
   maintenant: Date,
+  type: string,
 ): Promise<{ id: string; tentativesAvant: number } | "deja" | "occupe" | "abandonne"> {
-  const cle = { jour: enDate(jour), typeRecherche: TYPE_RECHERCHE };
+  const cle = { jour: enDate(jour), typeRecherche: type };
   const existant = await prisma.gscImportRun.findUnique({
     where: { jour_typeRecherche: cle },
   });
@@ -186,20 +193,29 @@ export async function ingererJour(jour: string, deps: DepsIngestion): Promise<Is
   const recherche = deps.recherche ?? gscSearchAnalytics;
   const maintenant = (deps.maintenant ?? (() => new Date()))();
 
-  const prise = await reserverJour(prisma, jour, maintenant);
+  const type = deps.type ?? TYPE_RECHERCHE;
+  const avecRequete = !TYPES_SANS_REQUETE.includes(type as GscTypeRecherche);
+  const prise = await reserverJour(prisma, jour, maintenant, type);
   if (prise === "deja") return { issue: "deja", jour };
   if (prise === "occupe") return { issue: "occupe", jour };
   if (prise === "abandonne") return { issue: "abandonne", jour };
   const { id: idRun, tentativesAvant } = prise;
 
   try {
-    const base = { startDate: jour, endDate: jour, dataState: "final" as const };
+    const base = {
+      startDate: jour,
+      endDate: jour,
+      dataState: "final" as const,
+      ...(type === TYPE_RECHERCHE ? {} : { type: type as GscTypeRecherche }),
+    };
     const a = await recherche({ ...base, dimensions: ["date", "page"], aggregationType: "byPage" });
     if (a.etat !== "ok" || !a.complet) {
       await noterEchec(prisma, idRun, codeErreurCoherent(a), tentativesAvant, maintenant);
       return { issue: "echec", jour, code: codeErreurCoherent(a) };
     }
-    const b = await recherche({ ...base, dimensions: ["date", "page", "query"] });
+    const b: GscLotResultat = avecRequete
+      ? await recherche({ ...base, dimensions: ["date", "page", "query"] })
+      : { etat: "ok", rows: [], complet: true };
     if (b.etat !== "ok" || !b.complet) {
       await noterEchec(prisma, idRun, codeErreurCoherent(b), tentativesAvant, maintenant);
       return { issue: "echec", jour, code: codeErreurCoherent(b) };
@@ -333,7 +349,7 @@ export async function ingererJour(jour: string, deps: DepsIngestion): Promise<Is
       const route = parChemin.get(chemin);
       return {
         date,
-        typeRecherche: TYPE_RECHERCHE,
+        typeRecherche: type,
         chemin,
         clics: Math.round(p.clics),
         impressions: Math.round(p.impressions),
@@ -352,7 +368,7 @@ export async function ingererJour(jour: string, deps: DepsIngestion): Promise<Is
         : [
             {
               date,
-              typeRecherche: TYPE_RECHERCHE,
+              typeRecherche: type,
               chemin: d.chemin,
               requeteId,
               clics: Math.round(d.clics),
@@ -365,8 +381,8 @@ export async function ingererJour(jour: string, deps: DepsIngestion): Promise<Is
     // ── Écriture : le jour est REMPLACÉ, en une transaction ──
     await prisma.$transaction(
       async (tx) => {
-        await tx.gscPageJour.deleteMany({ where: { date, typeRecherche: TYPE_RECHERCHE } });
-        await tx.gscPageRequeteJour.deleteMany({ where: { date, typeRecherche: TYPE_RECHERCHE } });
+        await tx.gscPageJour.deleteMany({ where: { date, typeRecherche: type } });
+        await tx.gscPageRequeteJour.deleteMany({ where: { date, typeRecherche: type } });
         for (const lot of lots(lignesPages, LOT_ECRITURE)) {
           await tx.gscPageJour.createMany({ data: lot });
         }

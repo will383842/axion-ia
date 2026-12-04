@@ -67,6 +67,9 @@ export const TACHES_SEO_PILOTAGE = [
   "sondes",
   // Lot 21 : liens branchés (graphe interne, Bing, CSV GSC). Éteint par `LIENS_PILOTAGE_ENABLED`.
   "liens",
+  // Lot 24 : Search Analytics complet (types de recherche, apparences), À LA FIN, éteintes par défaut.
+  "ingestion-gsc-types",
+  "apparences-gsc",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -304,6 +307,29 @@ export async function runSeoPilotageJob(
         `[seo-pilotage-worker] liens (${mode}) : graphe ${b.graphe} (${b.pages} page(s), ${b.orphelines} orpheline(s) dans l'échantillon, ` +
           `${b.inatteignables ?? "indisponible"} inatteignable(s), profondeur ${b.profondeurMax ?? "indisponible"}), csv ${b.csv} (${b.lignesCsv} ligne(s)), ` +
           `bing ${b.bing} (${b.pagesBing} page(s))`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "ingestion-gsc-types") {
+      const b = await ingestion.tacheIngestionTypes({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] ingestion-gsc-types sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des noms de type et des états seulement : jamais une page ni une requête.
+      console.log(
+        `[seo-pilotage-worker] ingestion-gsc-types (${mode}) : ${b.types.map((t) => `${t.type}=${t.etat}`).join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "apparences-gsc") {
+      const b = await ingestion.tacheApparences({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] apparences-gsc sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] apparences-gsc (${mode}) : ${b.ok} type(s) lu(s), ${b.indisponibles} indisponible(s)`,
       );
       return { issue: "fait", tache };
     }

@@ -40,3 +40,7 @@ export const PATTERN_SEO_EXPLORATION = "37 7 * * *";
 export const PATTERN_SEO_SONDES = "7 9 * * 2";
 /** Liens branchés (lot 21) : le 1er du mois, 11 h 37 à Paris ; jamais sur la minute 0. Éteint par `LIENS_PILOTAGE_ENABLED`. */
 export const PATTERN_SEO_LIENS = "37 11 1 * *";
+/** Types de recherche image/vidéo/Discover/Actualités (lot 24) : tous les jours, 07 h 17 à Paris, après l'ingestion web de 06 h 37. Éteinte par `GSC_TYPES_ENABLED`. */
+export const PATTERN_SEO_GSC_TYPES = "17 7 * * *";
+/** Apparences dans les résultats (lot 24) : le mardi, 07 h 27 à Paris. Éteinte par `GSC_APPARENCES_ENABLED`. */
+export const PATTERN_SEO_APPARENCES = "27 7 * * 2";
