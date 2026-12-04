@@ -17,8 +17,8 @@
  * Google), `inspection` (07 h, rotation d'inspection d'URL sous quota partagé), `robots-ia` (P10 :
  * passages des robots d'IA, agrégats Cloudflare ; sans jeton Cloudflare la tâche saute, « indisponible »),
  * `opportunites` (lot 1 SEO-GSC, lundi 10 h 07 : analyse P7 des agrégats, écriture idempotente dans
- * `seo_opportunites`), `propositions` et `mesure-effets` (noms posés au lot 1, sautent « non branché »
- * tant qu'un lot suivant n'injecte pas son module), `citabilite` (lot 9, lundi 11 h 37 : note P12 par page, éteinte par `CITABILITE_ENABLED`), `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
+ * `seo_opportunites`), `propositions` et `mesure-effets` (branchés : `worker.ts` injecte leurs modules ;
+ * ils ne sautent « non branché » que si l'injection manque), `citabilite` (lot 9, lundi 11 h 37 : note P12 par page, éteinte par `CITABILITE_ENABLED`), `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
  * saute avec « clé Bing absente du worker » si `BING_WMT_API_KEY` n'est pas transmise au worker).
  * Des NOMBRES seulement dans les journaux : jamais une requête de recherche,
  * jamais un nom.
