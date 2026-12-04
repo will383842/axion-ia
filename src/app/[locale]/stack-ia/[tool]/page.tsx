@@ -131,8 +131,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isFr = loc === "fr";
 
   const title = isFr
-    ? `${tool.name} (${tool.vendor}) — fiche outil IA · cabinet Axion-IA`
-    : `${tool.name} (${tool.vendor}) — AI tool sheet · Axion-IA consultancy`;
+    ? `${tool.name} (${tool.vendor}) — fiche outil IA · Axion-IA`
+    : `${tool.name} (${tool.vendor}) — AI tool sheet · Axion-IA`;
   const description = detail[loc].summary.slice(0, 158);
 
   const meta = await buildProductMetadata({

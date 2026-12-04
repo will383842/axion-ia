@@ -448,7 +448,10 @@ export async function buildProductMetadata({
   // par ` · Axion-IA` contient « Axion-IA », donc le comportement existant est
   // conservé au bit près. Aucun titre ne perd sa marque : on cesse seulement de
   // l'écrire deux fois.
-  const BRAND = "Axion-IA";
+  // Vérification en ligne du 04/12/2026 : « … · Axion IA » (sans trait d'union) ne portait pas
+  // « Axion-IA » aux yeux du test, donc le gabarit rajoutait « · Axion-IA ». On reconnaît
+  // les deux écritures (trait d'union, espace, espace insécable).
+  const porteLaMarque = (t: string): boolean => /Axion[-\s\u00a0\u202f]IA/i.test(t);
   // P0 qualité 2026-06-25 — filet de sécurité longueur titre pour les ARTICLES
   // uniquement (ogType="article"). Si le titre fourni est court (< 45 car), on le
   // suffixe «  · Axion-IA » sans dépasser 60 car. Déterministe, ne touche que les
@@ -459,9 +462,7 @@ export async function buildProductMetadata({
   const suffixeDeborde =
     ogType === "article" && effectiveTitle.length + TITLE_BRAND_SUFFIX.length > META_TITLE_MAX;
   const resolvedTitle: NonNullable<Metadata["title"]> =
-    effectiveTitle.includes(BRAND) || suffixeDeborde
-      ? { absolute: effectiveTitle }
-      : effectiveTitle;
+    porteLaMarque(effectiveTitle) || suffixeDeborde ? { absolute: effectiveTitle } : effectiveTitle;
   // Sprint Web Vitals fix 2026-05-17 — normalize canonical (strip trailing
   // slash sauf root pour éviter Lighthouse `canonical` audit fail).
   // Next.js 16 defaults trailingSlash=false : `/fr/` doit pointer canonical
