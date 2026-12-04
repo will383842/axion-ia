@@ -1,10 +1,29 @@
 #!/usr/bin/env bash
-# Backup fichiers utilisateurs (CV + console-docs + reviews-media + image-bank) chiffré -> R2. ADR 0032.
+# Backup fichiers utilisateurs (CV + console-docs + reviews-media + image-bank
+# + images de la console éditoriale + PDF des guides) chiffré -> R2. ADR 0032.
+# Les stockages /var/data/editorial-media et /var/data/guides-reseau sont retrouvés par
+# `docker inspect` du conteneur de l'app (volume nommé ou dossier de l'hôte) et montés :ro ;
+# un chemin non monté est sauté avec un message, sans échec.
 # tar crash-consistent des volumes montés :ro. Copie OFF-SITE (complète le snapshot Hetzner).
 # Modèle : run-docuseal-backup.sh. Ajouté 2026-07-11.
 set -e
 TYPE="${1:-daily}"
 APP_CT=$(docker ps --filter "name=mqbmlz1bcwsdwi3t9fxsllqt" --format '{{.Names}}' | head -1)
+# Stockages montés dans l'app : chemin du conteneur -> /data/<nom> dans le conteneur de sauvegarde.
+EXTRA_MOUNTS=()
+MOUNTS_INFO=$(docker inspect -f '{{range .Mounts}}{{.Type}}|{{.Name}}|{{.Source}}|{{.Destination}}{{"\n"}}{{end}}' "$APP_CT" 2>/dev/null || true)
+for PAIR in /var/data/editorial-media:editorial-media /var/data/guides-reseau:guides-reseau; do
+  DEST_PATH="${PAIR%%:*}"; DEST_NAME="${PAIR##*:}"
+  LINE=$(printf '%s\n' "$MOUNTS_INFO" | awk -F'|' -v d="$DEST_PATH" '$4 == d {print; exit}')
+  if [ -z "$LINE" ]; then
+    echo "⚠️  $DEST_PATH n'est pas monté dans $APP_CT : sauté (rien à sauvegarder pour $DEST_NAME)."
+    continue
+  fi
+  M_TYPE=$(echo "$LINE" | cut -d'|' -f1); M_NAME=$(echo "$LINE" | cut -d'|' -f2); M_SRC=$(echo "$LINE" | cut -d'|' -f3)
+  if [ "$M_TYPE" = "volume" ] && [ -n "$M_NAME" ]; then SRC="$M_NAME"; else SRC="$M_SRC"; fi
+  echo "✔ $DEST_PATH ($M_TYPE) -> $SRC : inclus (lecture seule)"
+  EXTRA_MOUNTS+=(-v "$SRC:/data/$DEST_NAME:ro")
+done
 docker run --rm \
   -v /var/lib/axion-backup:/state \
   -e FAIL_COUNT_DIR=/state \
@@ -24,6 +43,7 @@ docker run --rm \
   -v mqbmlz1bcwsdwi3t9fxsllqt-console-docs:/data/console-docs:ro \
   -v /var/data/reviews-media:/data/reviews-media:ro \
   -v mqbmlz1bcwsdwi3t9fxsllqt-image-bank:/data/image-bank:ro \
+  "${EXTRA_MOUNTS[@]}" \
   postgres:16-alpine \
   bash -c '
     set -e

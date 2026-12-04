@@ -226,8 +226,8 @@ export const FONDATEUR = {
   alt: "Williams Jullin, fondateur d’Axion-IA",
   citation:
     "On vient chez vous, on regarde comment vous travaillez, et on vous montre ce que l’IA peut faire dès demain.",
-  /** Sous la citation : qui la dit, en vrai (le fondateur OU un membre de son équipe). */
-  legende: "Williams Jullin, fondateur d’Axion-IA, ou un membre de son équipe",
+  /** Sous la citation : qui la dit, en vrai (le fondateur OU l’un de ses collaborateurs). */
+  legende: "Williams Jullin, fondateur d’Axion-IA, ou l’un de ses collaborateurs",
   /** La fiche d'équipe d'Axion (`FOUNDER.pagePath`, servie en FR). */
   lien: { libelle: "Découvrir Williams", chemin: "/fr/equipe/williams" },
 } as const;

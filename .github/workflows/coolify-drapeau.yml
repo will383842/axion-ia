@@ -134,6 +134,11 @@ on:
           - "MAJ_ARTICLES_ACTIVE"
           - "MAJ_ARTICLES_PAR_JOUR"
           - "CAS_REECRITURES_PAR_JOUR"
+          # Pilotage SEO : note de citabilité, relevé Bing, source d'opportunités de maj-articles.
+          # Lus par le worker (et la console pour le premier) : cible les-deux. Valeurs : true | false. ÉTEINT par défaut.
+          - "CITABILITE_ENABLED"
+          - "BING_RELEVE_ENABLED"
+          - "MAJ_ARTICLES_OPPORTUNITES"
           # Porte de qualité des pages de villes (liste générée). Valeurs : true | false. ÉTEINT par défaut.
           - "VILLES_PORTE_QUALITE_ACTIVE"
       valeur:
@@ -248,6 +253,9 @@ jobs:
           # le worker agit, la console affiche le même état (sinon elle dirait « éteintes » à tort).
           # Synchro CRM v3 : site ET worker redéployés ensemble (le worker rattrape et lirait l'ancien format).
           if [[ "$CLE" =~ ^SYNCHRO_CRM_V3(_NEWSLETTER_OPTIN|_ORIGINES_SUIVANTES)?$ ]] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          if [[ "$CLE" =~ ^(CITABILITE_ENABLED|BING_RELEVE_ENABLED|MAJ_ARTICLES_OPPORTUNITES)$ ]] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           if [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ] && [ "$CIBLE" != "les-deux" ]; then

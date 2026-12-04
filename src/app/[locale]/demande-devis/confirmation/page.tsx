@@ -53,8 +53,8 @@ export default async function ConfirmationPage({ params }: Props) {
             </h1>
             <p className="text-fg-soft mt-5 text-lg leading-relaxed">
               {isFr
-                ? "Merci, votre demande de devis qualifiée est entre nos mains. Williams vous recontactera pour un appel de cadrage personnalisé."
-                : "Thank you, your qualified quote request is in our hands. Williams will get back to you for a personalized scoping call."}
+                ? "Merci, votre demande de devis qualifiée est entre nos mains. Williams vous recontactera pour échanger sur votre besoin."
+                : "Thank you, your qualified quote request is in our hands. Williams will get back to you to discuss your need."}
             </p>
             <p className="text-fg-muted mt-4 text-sm">
               {isFr

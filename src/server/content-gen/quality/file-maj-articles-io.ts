@@ -20,6 +20,7 @@ import { genererTexteBlogClaude } from "../providers/blog-claude";
 import { creerJobPorteur, type JobPorteur } from "../providers/job-porteur";
 import { checkDoctrine } from "./doctrine-check";
 import { indexerFaq, questionsAEviter, type QuestionPrise } from "./faq-doublons";
+import { borneMotifRefus, consigneMotifPrecedent, SECONDES_MOTIF_REFUS } from "./motif-refus";
 import { articlesAvecRefus, consignerRefusReecriture } from "./refus-reecriture-io";
 import {
   ecrireTexteSurPorteSure,
@@ -48,6 +49,17 @@ import {
 
 /** Plafond de coût d'UNE réécriture (job porteur). Le plafond du jour est réglé par l'env. */
 export const PLAFOND_PORTEUR_MAJ_USD = 3;
+
+/**
+ * Plafond de sortie d'une réécriture, proportionné à l'article : ~3 caractères de HTML par jeton,
+ * marge de 40 % (la réécriture peut s'allonger jusqu'à 1800 mots) et 6000 jetons pour la réflexion
+ * et les métadonnées. Appel diffusé (flux) : 24 000 reste permis. Le plafond de coût par article
+ * (porteur) et par jour reste appliqué par la réservation, calée sur ce même plafond.
+ */
+export function plafondSortieReecriture(html: string): number {
+  const estime = Math.ceil((html.length / 3) * 1.4) + 6000;
+  return Math.min(24_000, Math.max(12_000, estime));
+}
 const PREFIXE = "maj-articles";
 const TYPE_ARTICLE_BLOG = "blog_article";
 
@@ -130,6 +142,7 @@ const cleJour = (suffixe: string, maintenant: Date) =>
   `${PREFIXE}:${suffixe}:${maintenant.toISOString().slice(0, 10)}`;
 // Par campagne, sans expiration : une nouvelle campagne repart de zéro.
 const cleEssais = (id: string) => `${PREFIXE}:${CAMPAGNE_MAJ}:essais:${id}`;
+const cleMotif = (id: string) => `${PREFIXE}:${CAMPAGNE_MAJ}:motif:${id}`;
 const cleFait = (id: string) => `${PREFIXE}:${CAMPAGNE_MAJ}:fait:${id}`;
 const CLE_COUT_CAMPAGNE = `${PREFIXE}:${CAMPAGNE_MAJ}:cout`;
 
@@ -205,6 +218,7 @@ export function dependancesFileMaj(
         const t = a.translations[0];
         if (!t || refuses.has(a.id)) continue;
         const fait = (await redis.get(cleFait(a.id))) !== null;
+        const motif = borneMotifRefus(await redis.get(cleMotif(a.id)));
         // Verrou des 28 jours vérifié AVANT toute dépense : l'écriture serait refusée.
         const lecteur = prisma as unknown as LecteurVerrou;
         if (!fait && (await cibleVerrouillee(lecteur, a.id, maintenant))) {
@@ -220,6 +234,7 @@ export function dependancesFileMaj(
           intention: a.searchIntent,
           essais: Number(await redis.get(cleEssais(a.id))) || 0,
           fait,
+          ...(motif ? { motifPrecedent: motif } : {}),
         });
       }
       return lignes;
@@ -273,13 +288,13 @@ export function dependancesFileMaj(
             role: "text",
             systemPrompt: `${systemeMajArticle(intention)}${consignePreuvesMaj(dossier)}${consigneQuestionsPrises(
               questionsPrises ? questionsAEviter(article.titre, article.html, questionsPrises) : [],
-            )}`,
+            )}${consigneMotifPrecedent(article.motifPrecedent)}`,
             userPrompt: JSON.stringify({
               titre: article.titre,
               intentionDeRecherche: intention,
               texteActuel: article.html,
             }),
-            maxTokens: 12000,
+            maxTokens: plafondSortieReecriture(article.html),
           },
           "ecriture",
         );
@@ -294,7 +309,10 @@ export function dependancesFileMaj(
           dossier,
         };
       } catch (e) {
-        throw avecCout(e, coutUsd);
+        // Un appel de vérification en échec a pu être payé : son coût entre dans le plafond.
+        const brut = e instanceof Error ? (e as { coutUsd?: unknown }).coutUsd : undefined;
+        const propre = typeof brut === "number" && Number.isFinite(brut) && brut > 0 ? brut : 0;
+        throw avecCout(e, coutUsd + propre);
       }
     },
     controlerDoctrine: async (html) => {
@@ -315,8 +333,10 @@ export function dependancesFileMaj(
         // Conformité et vérification comptent aussi dans le plafond de la campagne.
         clesCoutEnPlus: [CLE_COUT_CAMPAGNE],
       }),
-    consignerRefus: async ({ article, html, raison }) =>
-      consignerRefusReecriture({
+    consignerRefus: async ({ article, html, raison }) => {
+      // Gardé pour l'essai suivant, avant l'écriture en base : sa panne ne doit pas le perdre.
+      await redis.set(cleMotif(article.id), borneMotifRefus(raison), "EX", SECONDES_MOTIF_REFUS);
+      await consignerRefusReecriture({
         source: "maj_articles",
         articleId: article.id,
         slug: article.slug,
@@ -324,7 +344,8 @@ export function dependancesFileMaj(
         texteAvant: article.html,
         texteApres: html,
         raison: `[${CAMPAGNE_MAJ}] ${raison}`,
-      }),
+      });
+    },
     marquerFait: async (articleId) => {
       await redis.set(cleFait(articleId), maintenant.toISOString());
     },

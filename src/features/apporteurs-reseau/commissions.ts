@@ -48,6 +48,8 @@ import { envoyer, type ResultatEnvoi } from "./envois";
 import { urlDossier } from "./jeton";
 import { MESSAGE_JOURNEE_IA_GRILLE_V2 } from "./journee-ia-grille";
 import { signalerErreurReseau } from "./signaler";
+import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
+import { enqueueEmail } from "@/server/queue/queues";
 import { dateEffetAvenant } from "./regle-attribution";
 import { lireAvenantEnregistre } from "./avenant/depot";
 import {
@@ -154,13 +156,72 @@ async function envoisDemandeVigilance(apporteurId: string): Promise<Date[]> {
   return l.map((x) => x.sentAt).filter((d): d is Date => d instanceof Date);
 }
 
+/** Clé « une fois » de l'alerte quand les trois relances sont faites et que rien n'est revenu. */
+export function jobIdAlerteRelancesEpuisees(apporteurId: string, dernierEnvoiAt: number): string {
+  return `apporteur-vigilance-abandon-alerte-${apporteurId}-${dernierEnvoiAt}`;
+}
+
+/**
+ * Les trois relances sont parties et, 15 jours après la dernière, aucune pièce n'est arrivée : plus rien
+ * ne part et les commissions restent bloquées. L'équipe est alertée, UNE fois (clé = apporteur + date du dernier envoi : un blocage ultérieur, après de nouveaux envois, alerte à nouveau). Interne :
+ * jamais l'apporteur, ni adresse ni nom. Ne lève pas.
+ */
+async function alerterRelancesEpuisees(
+  apporteurId: string,
+  envoisAt: readonly Date[],
+  maintenant: Date,
+): Promise<void> {
+  try {
+    if (envoisAt.length <= RELANCES_VIGILANCE_MAX) return;
+    const dernier = Math.max(...envoisAt.map((d) => d.getTime()));
+    if (maintenant.getTime() < dernier + RELANCE_VIGILANCE_JOURS * 86_400_000) return;
+    // Une pièce déposée attend la vérification de Williams : il est déjà alerté (alerte-vigilance).
+    const enAttente = await prisma.pieceApporteur.count({
+      where: {
+        apporteurId,
+        type: { in: ["vigilance", "immatriculation"] },
+        statut: "deposee",
+        remplaceeAt: null,
+        purgeeAt: null,
+      },
+    });
+    if (enAttente > 0) return;
+    const jobId = jobIdAlerteRelancesEpuisees(apporteurId, dernier);
+    if (await dejaEnvoye(jobId)) return;
+    await enqueueEmail(
+      "qualiopi-alerte-interne",
+      destinataireAlertesInternes(),
+      "fr",
+      {
+        niveau: "important",
+        code: "apporteur_vigilance_relances_epuisees",
+        titre: "Pièces de vigilance : trois relances sans réponse, commissions bloquées",
+        message:
+          "Un apporteur n'a pas répondu aux trois relances de ses pièces (attestation de vigilance, justificatif d'immatriculation). Plus aucune relance ne part et ses commissions restent en attente. Le contacter directement.",
+        cibleType: "ApporteurReseau",
+        cibleId: apporteurId,
+        rubrique: "apporteurs",
+        chemin: `apporteurs/${apporteurId}`,
+        createdAt: maintenant.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }),
+      },
+      { jobId, entityType: "ApporteurReseau", entityId: apporteurId },
+    );
+  } catch (err) {
+    signalerErreurReseau("alerte : relances de vigilance épuisées", err);
+  }
+}
+
 /**
  * Relance la demande de pièces si elle est due (et qu'aucune pièce n'attend déjà la vérification
  * de Williams). Même gabarit que la demande initiale. Rend vrai si une relance est partie.
  */
 export async function relancerVigilance(apporteurId: string, maintenant: Date): Promise<boolean> {
-  const numero = relanceVigilanceDue(await envoisDemandeVigilance(apporteurId), maintenant);
-  if (numero === null) return false;
+  const envois = await envoisDemandeVigilance(apporteurId);
+  const numero = relanceVigilanceDue(envois, maintenant);
+  if (numero === null) {
+    await alerterRelancesEpuisees(apporteurId, envois, maintenant);
+    return false;
+  }
   const enAttente = await prisma.pieceApporteur.count({
     where: {
       apporteurId,

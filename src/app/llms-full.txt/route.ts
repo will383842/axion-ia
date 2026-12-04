@@ -13,7 +13,12 @@ import {
   ACCESSIBILITE_LLMS,
   auFormatNorme,
   enteteLlms,
+  FACTURATION_LLMS,
   ficheFondateurLlms,
+  ligneConditionsLlms,
+  ligneGarantieLlms,
+  ligneMentionsLegalesLlms,
+  ligneTarifsLlms,
   parOuCommencerLlms,
   propreLlms,
 } from "@/app/_llms/faits-communs";
@@ -26,9 +31,11 @@ import {
 } from "@/app/_llms/reference";
 import { CASE_STUDIES } from "@/content/case-studies";
 import {
-  CONDITION_GARANTIE,
   DEDUCTION_JOURNEE_IA,
-  GARANTIE_PHRASE,
+  DELAI_DEMANDE_REMBOURSEMENT_JOURS,
+  DELAI_REPONSE_REMBOURSEMENT_JOURS,
+  DELAI_VIREMENT_REMBOURSEMENT_JOURS,
+  MENTION_DECLARATION_OF,
   RAPPORT_COMPLET,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
@@ -47,6 +54,11 @@ import { SITE_URL } from "@/lib/seo";
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
 import { BlogLlmsIndisponibleError, articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
+import {
+  rubriquesGaleriePourLlms,
+  sectionRubriquesGalerieLlms,
+} from "@/app/_llms/rubriques-galerie";
+import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -82,6 +94,10 @@ export async function GET() {
   const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL);
   const ligneInfographies = ligneInfographiesLlms(await pagesAvecInfographiesPourLlms(), SITE_URL);
   const sectionInfographies = ligneInfographies ? `\n## Infographies\n\n${ligneInfographies}` : "";
+  const [rubriquesGalerie, imagesPhares] = await Promise.all([
+    rubriquesGaleriePourLlms(),
+    imagesPharesPourLlms(),
+  ]);
   const sectionVideos = auFormatNorme(sectionVideosLlms(await videosPubliees(), SITE_URL, true));
 
   // `FAQ_GLOBAL` et `CASE_STUDIES` sont de la PROSE STOCKÉE : leurs montants sont écrits en
@@ -124,11 +140,16 @@ export async function GET() {
           "",
           RAPPORT_COMPLET,
           "",
-          `Garantie : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`,
+          ligneGarantieLlms(),
+          "",
+          `Demande écrite sous ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours après la remise du rapport ; réponse écrite sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours ; virement sous ${DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours après l’acceptation. Une seule fois par entreprise ou par groupe. Conditions complètes : ${SITE_URL}/fr/conditions-generales (article 47.10).`,
           "",
           remplacerJetons(DEDUCTION_JOURNEE_IA),
           "",
           `Page : ${journee.url}`,
+          "",
+          ligneConditionsLlms(SITE_URL),
+          ligneTarifsLlms(SITE_URL),
         ]
       : []),
     ...autourDeLaJournee.flatMap((o) => [
@@ -155,29 +176,34 @@ ${sectionGlossaireLlms(SITE_URL)}
 
 ## FAQ
 
-Les questions fréquentes des dirigeants de PME, chacune sur sa page. Toutes les questions : ${SITE_URL}/fr/faq
+Les questions fréquentes des dirigeants et de leurs équipes, chacune sur sa page. Toutes les questions : ${SITE_URL}/fr/faq
 
 ${faqBlock}
 
 ${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}## Qui sommes-nous, contact
 
-${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.
+Axion-IA est une start-up française fondée en 2026 par ${FOUNDER.fullName}, son dirigeant ; ses collaborateurs interviennent dans les locaux des entreprises.
 
 - [À propos](${SITE_URL}/fr/a-propos): Axion-IA, sa fondation et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
+${ligneMentionsLegalesLlms(SITE_URL)}
 - [Contact](${SITE_URL}/fr/contact): ${COORDONNEES_PUBLIQUES.contactEmail}.
 - [Presse](${SITE_URL}/fr/presse): dossier de presse et contact dédié.
 - [Accessibilité](${SITE_URL}/fr/accessibilite): ${ACCESSIBILITE_LLMS}
 
+${FACTURATION_LLMS}
+
+Organisme de formation : ${MENTION_DECLARATION_OF}
+
 ## Actualités IA
 
-Axion-IA publie une veille sur l’IA pour les dirigeants de PME : chaque article est daté, et sa date fait foi. Aucune cadence de publication n’est promise.
+Axion-IA publie une veille sur l’IA pour les dirigeants : chaque article est daté, et sa date fait foi. Aucune cadence de publication n’est promise.
 
 - [Actualités IA](${SITE_URL}/fr/actualites): tous les articles.
 - [Flux RSS des actualités](${SITE_URL}/fr/actualites/feed.xml): les derniers articles.
 - Version texte de chaque article : ${SITE_URL}/api/markdown/actualites/{slug}
 
-## Réseau d'apporteurs d'affaires indépendants
+${sectionRubriquesGalerieLlms(rubriquesGalerie, SITE_URL)}${sectionImagesPharesLlms(imagesPhares, SITE_URL)}## Réseau d'apporteurs d'affaires indépendants
 
 ${EN_BREF_APPORTEURS}
 

@@ -324,11 +324,11 @@ describe("🔴 ouvert : le sitemap, l'index et llms.txt citent la route", () => 
   });
 
   it("llms.txt cite le Tour derrière l'interrupteur, et robots.ts ne le cite pas", async () => {
-    const llms = sansCommentaires(lire("src/app/llms.txt/route.ts"));
+    const llms = sansCommentaires(lire("src/app/_llms/llms-txt-court.ts"));
     expect(llms).toMatch(/const sectionTour = TOUR_PUBLIC\s*\?/);
     expect(lire("src/app/robots.ts")).not.toMatch(/tour-?(de-?)?france/);
     // Depuis la refonte du 20/11/2026, le Tour est une ligne de la section « Optional ».
-    expect(lire("src/app/llms.txt/route.ts")).toContain("- [Tour France IA](");
+    expect(lire("src/app/_llms/llms-txt-court.ts")).toContain("- [Tour France IA](");
   });
 });
 
@@ -444,7 +444,7 @@ describe("🔴 la page n'embarque rien de la coquille d'Axion", () => {
 
 /** La ligne « Tour France IA » de llms.txt, seule : le reste du fichier parle d'autres offres. */
 function sectionTourLlms(): string {
-  const llms = lire("src/app/llms.txt/route.ts");
+  const llms = lire("src/app/_llms/llms-txt-court.ts");
   const debut = llms.indexOf("- [Tour France IA](");
   expect(debut).toBeGreaterThan(-1);
   return llms.slice(debut, llms.indexOf("`", debut));
@@ -533,7 +533,7 @@ describe("🔴 le contenu : mots interdits, typographie, SEO", () => {
   });
 
   it("🔴 le dîner du vendredi : facultatif, NON compris, jamais dans la frise ni dans l'offre", () => {
-    const tout = `${texte}\n${JSON.stringify(jsonLdDuTour())}\n${lire("src/app/llms.txt/route.ts")}`;
+    const tout = `${texte}\n${JSON.stringify(jsonLdDuTour())}\n${lire("src/app/_llms/llms-txt-court.ts")}`;
     expect(tout).not.toMatch(
       /chacun r[èe]gle|[àa] la charge de chacun|sa part|frais partag[ée]s|paie|payant|addition/i,
     );
@@ -550,7 +550,7 @@ describe("🔴 le contenu : mots interdits, typographie, SEO", () => {
   });
 
   it("🔴 ce n'est pas un événement auquel on s'inscrit : aucun vocabulaire d'événement ni de billetterie", () => {
-    const tout = `${texte}\n${lire("src/app/llms.txt/route.ts")}`;
+    const tout = `${texte}\n${lire("src/app/_llms/llms-txt-court.ts")}`;
     expect(tout).not.toMatch(
       /participer|[ée]v[ée]nement|inscri(re|ption|vez|t)|ticket|billet|places? restantes?|derni[èe]res places/i,
     );

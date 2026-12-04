@@ -53,7 +53,7 @@ const { p, tx } = vi.hoisted(() => {
       create: p.pieceCreate,
     },
     pieceApporteurContenu: { deleteMany: p.contenuDeleteMany, create: p.contenuCreate },
-    apporteurReseau: { update: p.apporteurUpdate },
+    apporteurReseau: { findUnique: async () => ({ statut: "signe" }), update: p.apporteurUpdate },
   };
   return { p, tx };
 });
@@ -460,5 +460,38 @@ describe("redépôt à l'état « à vérifier » : Williams est prévenu", () =
     p.apporteurFindUnique.mockResolvedValue({ statut: "a_verifier", prenom: "x", nom: "y" });
     alerteInterne.mockRejectedValueOnce(new Error("file"));
     expect(await deposerPiece(ID, "rib", "p.pdf", PDF)).toEqual({ ok: true });
+  });
+});
+
+describe("changement de SIREN : le justificatif Conforme ne vaut plus", () => {
+  const saisie = {
+    siren: "732829320",
+    denomination: "Ma société",
+    adresse: "1 rue des Alpes",
+    codeNaf: null,
+    statutJuridique: "micro_entrepreneur",
+    regimeTva: "franchise_293b" as const,
+    numeroTva: null,
+    iban: null,
+  };
+
+  it("SIREN modifié : la pièce immatriculation conforme repasse « deposee », verifieeAt null", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ declarations: {}, siren: "552100554" });
+    await enregistrerActivite(ID, saisie);
+    expect(p.pieceUpdateMany).toHaveBeenCalledWith({
+      where: expect.objectContaining({
+        apporteurId: ID,
+        type: "immatriculation",
+        statut: "conforme",
+        remplaceeAt: null,
+      }),
+      data: { statut: "deposee", verifieeAt: null },
+    });
+  });
+
+  it("même SIREN : la pièce n'est pas touchée", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ declarations: {}, siren: "732829320" });
+    await enregistrerActivite(ID, saisie);
+    expect(p.pieceUpdateMany).not.toHaveBeenCalled();
   });
 });

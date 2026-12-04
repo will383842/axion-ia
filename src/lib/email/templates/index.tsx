@@ -5,6 +5,7 @@
 
 import { render } from "@react-email/render";
 import { avecDonneesRendu, type FamilleEmail } from "./_layout";
+import { habillageApporteur } from "../famille-apporteur";
 import { urlOpposition } from "@/server/email/opposition-jeton";
 import type { ReactElement } from "react";
 import type { EmailJobName } from "@/server/queue/types";
@@ -246,6 +247,10 @@ import {
   apporteurCompteExpireSubject,
   apporteurCompteRefuseSubject,
 } from "./apporteur-compte";
+import {
+  ApporteurCoordonneesCorrigeesEmail,
+  apporteurCoordonneesSubject,
+} from "./apporteur-coordonnees";
 import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
 import {
   ApporteurResiliationEffectiveEmail,
@@ -739,6 +744,10 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurCompteExpireSubject,
     component: ApporteurCompteExpireEmail,
   },
+  "apporteur-coordonnees-corrigees": {
+    subject: apporteurCoordonneesSubject,
+    component: ApporteurCoordonneesCorrigeesEmail,
+  },
   "apporteur-photo-a-refaire": {
     subject: apporteurPhotoARefaireSubject,
     component: ApporteurPhotoARefaireEmail,
@@ -919,6 +928,7 @@ export const GABARITS_SANS_LIEN_ESPACE: ReadonlySet<string> = new Set([
   "apporteur-compte-change",
   "apporteur-compte-refuse",
   "apporteur-compte-expire",
+  "apporteur-coordonnees-corrigees",
 ]);
 
 export function estGabaritConnu(name: string): name is EmailJobName {
@@ -984,6 +994,9 @@ export async function renderEmailTemplate(
       typeof payload.lienEspace === "string"
         ? payload.lienEspace
         : null,
+    // Habillage commun de la famille apporteur : salutation, signature, mention des liens perso.
+    habillageApporteur: habillageApporteur(name, payload),
+    sansSignature: payload.sansSignature === true,
     // « Lien perdu ? » dans le pied : seulement pour un e-mail adressé à un apporteur, c'est-à-dire
     // un gabarit `apporteur-*` dont `envoyer()` a posé le lien de l'espace (2026-11-25).
     espaceApporteur:
