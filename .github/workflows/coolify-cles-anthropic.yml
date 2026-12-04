@@ -72,13 +72,34 @@ jobs:
           # Valeur d'une variable de production (sans fin de ligne ni BOM) ; vide si absente.
           valeur_de() {
             printf '%s' "$1" | jq -r --arg k "$2" \
-              '[.[] | select(.key == $k and .is_preview == false)][0].value // empty' \
+              '[.[] | select(.key == $k and ((.is_preview // false) == false))][0]
+               | ([.real_value, .value] | map(select(. != null and . != "")) | .[0]) // empty' \
               | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//'
           }
 
           worker=$(lire "$COOLIFY_WORKER_APP_UUID")
           printf '%s' "$worker" | jq -e 'type == "array"' > /dev/null \
             || { echo "::error::réponse inattendue de l'API (worker)"; exit 1; }
+
+          # Diagnostic SANS AUCUNE VALEUR : nombre de variables, présence et longueurs seulement.
+          echo "Diagnostic worker : $(printf '%s' "$worker" | jq 'length') variable(s) renvoyée(s) par l'API."
+          noms_presents=0
+          valeurs_lisibles=0
+          for nom in ANTHROPIC_API_KEY ANTHROPIC_API_KEY_2 ANTHROPIC_API_KEY_3; do
+            printf '%s' "$worker" | jq -r --arg k "$nom" '
+              [.[] | select(.key == $k)] as $l
+              | if ($l | length) == 0 then "  \($k) : présent=non"
+                else $l[] | "  \($k) : présent=oui, is_preview=\(.is_preview), longueur value=\((.value // "") | length), longueur real_value=\((.real_value // "") | length)"
+                end'
+            if [ "$(printf '%s' "$worker" | jq --arg k "$nom" '[.[] | select(.key == $k)] | length')" -gt 0 ]; then
+              noms_presents=$((noms_presents + 1))
+            fi
+            if [ -n "$(valeur_de "$worker" "$nom")" ]; then valeurs_lisibles=$((valeurs_lisibles + 1)); fi
+          done
+          if [ "$noms_presents" -gt 0 ] && [ "$valeurs_lisibles" -eq 0 ]; then
+            echo "::error::le jeton Coolify n'a pas le droit read:sensitive : créer un jeton avec ce droit (les noms ANTHROPIC_API_KEY* sont présents mais leurs valeurs sont vides)."
+            exit 1
+          fi
 
           declare -A CLE
           CLE[1]=$(valeur_de "$worker" ANTHROPIC_API_KEY)
@@ -144,7 +165,7 @@ jobs:
               echo "$nom (${uuid:0:4}…) : déjà à jour."
               return 0
             fi
-            if [ -n "$(printf '%s' "$envs" | jq -r --arg k "$nom" '[.[] | select(.key == $k and .is_preview == false)][0].key // empty')" ]; then
+            if [ -n "$(printf '%s' "$envs" | jq -r --arg k "$nom" '[.[] | select(.key == $k and ((.is_preview // false) == false))][0].key // empty')" ]; then
               methode=PATCH
             else
               methode=POST
