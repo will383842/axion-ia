@@ -62,7 +62,7 @@ describe("pilotage-decider : accès", () => {
     killSwitch.mockResolvedValue(null);
     appliquer.mockResolvedValue({ ok: true, cheminsARevalider: ["/fr/blog/x"] });
     refuser.mockResolvedValue({ ok: true });
-    annuler.mockResolvedValue({ ok: true });
+    annuler.mockResolvedValue({ ok: true, cheminsARevalider: [] });
   });
 
   it.each([
@@ -96,8 +96,9 @@ describe("pilotage-decider : décisions", () => {
     killSwitch.mockResolvedValue(null);
     appliquer.mockResolvedValue({ ok: true, cheminsARevalider: ["/fr/blog/x"] });
     refuser.mockResolvedValue({ ok: true });
-    annuler.mockResolvedValue({ ok: true });
+    annuler.mockResolvedValue({ ok: true, cheminsARevalider: [] });
     admin();
+    process.env.CONTENT_PILOTAGE_SEO = "true";
   });
 
   it("Valider appelle appliquerProposition avec l'administrateur, et revalide la page", async () => {
@@ -162,6 +163,22 @@ describe("pilotage-decider : décisions", () => {
     const r = await aller(() => annulerEnMesureSeo(form("m3")));
     expect(annuler).toHaveBeenCalledWith("m3");
     expect(r).toContain("resultat=annule");
+  });
+
+  it("Annuler : revalide la page publique comme Valider", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    annuler.mockResolvedValue({ ok: true, cheminsARevalider: ["/fr/blog/x"] });
+    const r = await aller(() => annulerEnMesureSeo(form("m3")));
+    expect(revalidatePath).toHaveBeenCalledWith("/fr/blog/x");
+    expect(r).toContain("resultat=annule");
+  });
+
+  it("Annuler : pilotage éteint = refus « eteint », rien n'est écrit ni revalidé", async () => {
+    delete process.env.CONTENT_PILOTAGE_SEO;
+    const r = await aller(() => annulerEnMesureSeo(form("m3")));
+    expect(annuler).not.toHaveBeenCalled();
+    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(r).toContain("resultat=eteint");
   });
 
   it("Annuler : conflit rendu avec son motif", async () => {

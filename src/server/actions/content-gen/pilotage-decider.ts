@@ -14,6 +14,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { detecterInterdits } from "@/lib/contenu/interdits-publication";
 import { prisma } from "@/lib/prisma";
+import { pilotageSeoActif } from "@/server/seo-pilotage/interrupteur";
 import {
   appliquerProposition,
   refuserProposition,
@@ -52,6 +53,13 @@ async function arretUrgenceActif(): Promise<boolean> {
 const conforme = async (texte: string): Promise<boolean> =>
   detecterInterdits(texte, { actualite: false, financementPublicAutorise: false }).length === 0;
 
+/** Les mêmes chemins pour Valider et Annuler : la page publique (ISR 1 h) ne garde pas l'ancien texte. */
+function revaliderChemins(chemins: ReadonlyArray<string>): void {
+  for (const chemin of chemins) {
+    if (chemin.startsWith("/")) revalidatePath(chemin);
+  }
+}
+
 export async function validerPropositionSeo(formData: FormData): Promise<void> {
   const session = await requireAdminWriteRateLimited("seo-decider");
   const id = lireId(formData);
@@ -68,9 +76,7 @@ export async function validerPropositionSeo(formData: FormData): Promise<void> {
       }),
     );
     if (r.ok) {
-      for (const chemin of r.cheminsARevalider) {
-        if (chemin.startsWith("/")) revalidatePath(chemin);
-      }
+      revaliderChemins(r.cheminsARevalider);
       resultat = "valide";
     } else {
       resultat = r.motif;
@@ -100,6 +106,9 @@ export async function annulerEnMesureSeo(formData: FormData): Promise<void> {
   await requireAdminWriteRateLimited("seo-decider");
   const id = lireId(formData);
   if (!id) return retour("en_mesure", "introuvable");
+  // Comme Valider : pilotage éteint = aucune écriture sur le site, même pour un retour arrière.
+  if (!pilotageSeoActif()) return retour("en_mesure", "eteint");
   const r = await annulerModificationSeo(id);
+  if (r.ok) revaliderChemins(r.cheminsARevalider);
   return retour("en_mesure", r.ok ? "annule" : r.motif);
 }
