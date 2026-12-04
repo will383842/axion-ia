@@ -95,10 +95,10 @@ export default async function MethodologyPage({ params }: Props) {
     locale: loc,
     path: "/methodologie",
     name: isFr
-      ? "Méthodologie Axion-IA · 4 étapes vers le ROI"
+      ? "Passer à l’IA avec un vrai plan, en 4 étapes · Axion-IA"
       : "Axion-IA methodology · 4 steps to ROI",
     description: isFr
-      ? "La méthode Axion-IA en 4 étapes : cartographie terrain, audit en 5 jours, implémentation en 6-8 semaines, ROI mesuré. Découplée du contrat long. Demandez un audit."
+      ? "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique."
       : "Our methodology: field audit, applied demos, costed plan, piloted implementation.",
     speakable: true,
   });
@@ -110,10 +110,10 @@ export default async function MethodologyPage({ params }: Props) {
     locale: loc,
     path: loc === "fr" ? "/methodologie" : "/methodology",
     headline: isFr
-      ? "Méthodologie Axion-IA · 4 étapes vers le ROI"
+      ? "Passer à l’IA avec un vrai plan, en 4 étapes · Axion-IA"
       : "Axion-IA methodology · 4 steps to ROI",
     description: isFr
-      ? "Notre méthode propriétaire en 4 étapes : identifier sur le terrain, auditer en 5 jours, implémenter en 6-8 semaines, mesurer le ROI réel."
+      ? "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique."
       : "Our proprietary 4-step method: identify in the field, audit in 5 days, implement in 6-8 weeks, measure real ROI.",
     datePublished: "2025-12-01",
     dateModified: dateRoute("/methodologie"),
@@ -134,10 +134,10 @@ export default async function MethodologyPage({ params }: Props) {
     locale: loc,
     path: "/methodologie",
     name: isFr
-      ? "Méthodologie Axion-IA · 4 étapes vers le ROI"
+      ? "Passer à l’IA avec un vrai plan, en 4 étapes · Axion-IA"
       : "Axion-IA methodology · 4 steps to ROI",
     description: isFr
-      ? "Notre méthode propriétaire en 4 étapes : identifier sur le terrain, auditer en 5 jours, implémenter en 6-8 semaines, mesurer le ROI réel."
+      ? "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique."
       : "Our proprietary 4-step method: identify in the field, audit in 5 days, implement in 6-8 weeks, measure real ROI.",
     totalTime: "P12W",
     // Prix d'entrée de la méthode = tarif SSOT du format collectif (1 journée)
