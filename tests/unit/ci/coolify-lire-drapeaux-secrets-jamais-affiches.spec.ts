@@ -1,0 +1,72 @@
+// `coolify-lire-drapeaux.yml` : nouveaux drapeaux (apporteurs, e-mail) ajoutés à la liste fermée, et
+// GARANTIE qu'aucune valeur secrète ne s'affiche. On exécute le vrai programme `jq` du workflow sur
+// des valeurs sentinelles : si l'une d'elles ressort, le test échoue.
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const lire = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
+
+function programmeJq(): string {
+  const m = lire.match(/jq -r --argjson cles "\$cles" '\n([\s\S]*?)'\n\s+done/);
+  if (!m) throw new Error("programme jq introuvable");
+  return m[1]!;
+}
+function cles(): string[] {
+  const m = lire.match(/cles='(\[[^\n]*\])'/);
+  if (!m) throw new Error("liste fermée introuvable");
+  return JSON.parse(m[1]!) as string[];
+}
+function afficher(envs: Array<{ key: string; value: string | null }>): string {
+  return execFileSync("jq", ["-r", "--argjson", "cles", JSON.stringify(cles()), programmeJq()], {
+    input: JSON.stringify(envs.map((e) => ({ ...e, is_preview: false }))),
+    encoding: "utf8",
+  });
+}
+
+const NOUVEAUX = [
+  "APPORTEURS_VALIDATION_RDV",
+  "APPORTEURS_EMAIL_REFUS",
+  "APPORTEURS_KBIS_AUTO",
+  "PARTNERS_SYNC_ENABLED",
+  "EMAIL_PROVIDER",
+  "ZEPTOMAIL_WEBHOOK_KEY",
+  "CALENDLY_APPORTEUR_URL",
+];
+
+describe("coolify-lire-drapeaux : nouveaux drapeaux", () => {
+  it("sont dans la liste fermée", () => {
+    for (const k of NOUVEAUX) expect(cles()).toContain(k);
+  });
+
+  it("🔴 la clé du webhook et l'URL Calendly ne s'affichent JAMAIS : présent / absent seulement", () => {
+    const sortie = afficher([
+      { key: "ZEPTOMAIL_WEBHOOK_KEY", value: "SENTINELLE-CLE-WEBHOOK-1234" },
+      { key: "CALENDLY_APPORTEUR_URL", value: "https://calendly.com/SENTINELLE-URL" },
+    ]);
+    expect(sortie).not.toContain("SENTINELLE");
+    expect(sortie).not.toContain("calendly.com");
+    expect(sortie).toMatch(/ZEPTOMAIL_WEBHOOK_KEY = présent/);
+    expect(sortie).toMatch(/CALENDLY_APPORTEUR_URL = présent/);
+  });
+
+  it("absentes : « absent »", () => {
+    const sortie = afficher([]);
+    expect(sortie).toMatch(/ZEPTOMAIL_WEBHOOK_KEY = absent/);
+    expect(sortie).toMatch(/CALENDLY_APPORTEUR_URL = absent/);
+  });
+
+  it("EMAIL_PROVIDER et les drapeaux non booléens : jamais la valeur, true/false seulement", () => {
+    const sortie = afficher([
+      { key: "EMAIL_PROVIDER", value: "SENTINELLE-FOURNISSEUR" },
+      { key: "APPORTEURS_KBIS_AUTO", value: "true" },
+      { key: "APPORTEURS_EMAIL_REFUS", value: "SENTINELLE-AUTRE" },
+    ]);
+    expect(sortie).not.toContain("SENTINELLE");
+    expect(sortie).toMatch(/APPORTEURS_KBIS_AUTO = true/);
+  });
+
+  it("reste en lecture seule", () => {
+    expect(lire).not.toMatch(/\b(PATCH|POST|PUT|DELETE)\b/);
+  });
+});

@@ -117,8 +117,11 @@ describe("garde du guide : le journal d'envoi fait foi quand `sent_at` manque", 
     expect(d.annuler.mock.calls[0]?.[0]).toBe("job-J1");
     expect(d.noter).not.toHaveBeenCalled();
     // La requête borne bien : cette demande, statut sent, depuis la création du job, un AUTRE job.
-    const arg = d.journal.mock.calls[0]?.[0] as { where: Record<string, unknown> };
-    const w = JSON.stringify(arg.where);
+    // (Le journal est aussi lu au départ pour le rebond dur : on isole la requête du guide.)
+    const arg = d.journal.mock.calls
+      .map((c) => c[0] as { where: Record<string, unknown> })
+      .find((a) => JSON.stringify(a.where).includes("GuideRequest"));
+    const w = JSON.stringify(arg?.where);
     expect(w).toContain("GuideRequest");
     expect(w).toContain("demande-1");
     expect(w).toContain("sent");

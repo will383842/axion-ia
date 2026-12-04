@@ -30,6 +30,7 @@ import {
   reconstituerInvitation,
   type ApercuReconstitue,
 } from "@/features/admin-emails/reconstitution-invitation";
+import { adressesEnRebondDur } from "@/server/email/rebond-dur";
 import { VueDetailEmail } from "../_components/VueDetailEmail";
 
 // Jamais pré-rendue : au build la base est un stub (`stub.invalid`), et le
@@ -81,6 +82,9 @@ export default async function EmailEnvoyeDetailPage({
         apercu={apercu}
         base={base}
         adminPrefix={adminPrefix}
+        adresseEnErreur={(await adressesEnRebondDur([email.recipient])).has(
+          email.recipient.toLowerCase(),
+        )}
       />
     </AdminPageShell>
   );

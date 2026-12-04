@@ -55,22 +55,30 @@ function objet(v: unknown): Record<string, unknown> | null {
     : null;
 }
 
+/** Premier élément d'un tableau, ou la valeur elle-même : ZeptoMail envoie l'une ou l'autre forme. */
+function enListe(v: unknown): unknown[] {
+  return Array.isArray(v) ? v : v === undefined || v === null ? [] : [v];
+}
+
+function premierObjet(v: unknown): Record<string, unknown> {
+  for (const e of enListe(v)) {
+    const o = objet(e);
+    if (o !== null) return o;
+  }
+  return {};
+}
+
 /**
  * Extrait le destinataire de la structure imbriquée du payload.
  *
- * ⚠️ `to` est un TABLEAU d'objets dont chacun porte un tableau `email_address`.
- * Cette double imbrication n'est pas une coquette : un e-mail peut avoir
- * plusieurs destinataires. On retient le PREMIER — le seul que nos envois
- * transactionnels utilisent — plutôt que de supposer qu'il n'y en a qu'un.
+ * ⚠️ `to` est un TABLEAU d'objets ; `email_address` y est un tableau OU un objet selon la version
+ * du contrat. On retient le PREMIER destinataire lisible — le seul que nos envois transactionnels
+ * utilisent.
  */
 function extraireDestinataire(emailInfo: Record<string, unknown>): string | null {
-  const to = emailInfo["to"];
-  if (!Array.isArray(to)) return null;
-  for (const entree of to) {
+  for (const entree of enListe(emailInfo["to"])) {
     const e = objet(entree);
-    const adresses = e?.["email_address"];
-    if (!Array.isArray(adresses)) continue;
-    for (const a of adresses) {
+    for (const a of enListe(e?.["email_address"])) {
       const adresse = texte(objet(a)?.["address"]);
       if (adresse !== null) return adresse.toLowerCase();
     }
@@ -79,42 +87,66 @@ function extraireDestinataire(emailInfo: Record<string, unknown>): string | null
 }
 
 /**
- * Lit un payload de webhook ZeptoMail.
+ * Lit TOUS les rebonds d'un payload de webhook ZeptoMail.
  *
- * Rend `null` si l'événement n'est PAS un rebond — l'agent peut être configuré
- * pour d'autres événements, et traiter un « ouvert » comme un rebond marquerait
- * un envoi réussi comme échoué.
+ * 🔴 La charge réelle est faite de TABLEAUX (`event_name`, `event_message`, `event_data`,
+ * `details`) et peut porter plusieurs événements. L'ancien lecteur n'acceptait que des objets : il
+ * rendait `null` sur toute vraie charge, aucun rebond n'était écrit et l'adresse morte restait
+ * sollicitée. La forme objet reste lue.
  *
- * Ne lève jamais : un payload inattendu doit produire un refus lisible, pas une
- * erreur 500 sur un endpoint public.
+ * Ne retient que `hardbounce` / `softbounce` : traiter un « ouvert » comme un rebond marquerait un
+ * envoi réussi comme échoué. Ne lève jamais.
  */
-export function lireRebond(payload: unknown): RebondZeptomail | null {
+export function lireRebonds(payload: unknown): RebondZeptomail[] {
   const racine = objet(payload);
-  if (racine === null) return null;
+  if (racine === null) return [];
+  const noms = nomsEvenement(payload);
+  const brutMessages = enListe(racine["event_message"]);
+  // Un événement sans message reste un rebond (type connu, rien d'autre).
+  const messages = brutMessages.length > 0 ? brutMessages : [{}];
+  const rebonds: RebondZeptomail[] = [];
+  messages.forEach((m, i) => {
+    const nom = noms.length === 1 ? noms[0] : noms[i];
+    if (nom !== "hardbounce" && nom !== "softbounce") return;
+    const message = objet(m) ?? {};
+    const emailInfo = objet(message["email_info"]) ?? {};
+    const details = premierObjet(premierObjet(message["event_data"])["details"]);
 
-  const nom = texte(racine["event_name"])?.toLowerCase();
-  if (nom !== "hardbounce" && nom !== "softbounce") return null;
+    const brutTemps = texte(details["time"]);
+    const survenuLe = brutTemps !== null ? new Date(brutTemps) : null;
+    const rebondi = texte(details["bounced_recipient"])?.toLowerCase() ?? null;
 
-  const message = objet(racine["event_message"]) ?? {};
-  const emailInfo = objet(message["email_info"]) ?? {};
-  const eventData = objet(message["event_data"]) ?? {};
-  const details = objet(eventData["details"]) ?? {};
+    rebonds.push({
+      type: nom === "hardbounce" ? "hard" : "soft",
+      destinataire: extraireDestinataire(emailInfo) ?? rebondi,
+      sujet: texte(emailInfo["subject"]),
+      motif: texte(details["reason"]),
+      diagnostic: texte(details["diagnostic_message"]),
+      // Un horodatage illisible ne doit pas produire une `Invalid Date` qui partirait en base :
+      // Prisma la refuserait, et l'échec masquerait le rebond.
+      survenuLe: survenuLe !== null && !Number.isNaN(survenuLe.getTime()) ? survenuLe : null,
+      requestId: texte(message["request_id"]),
+      clientReference: texte(emailInfo["client_reference"]),
+    });
+  });
+  return rebonds;
+}
 
-  const brutTemps = texte(details["time"]);
-  const survenuLe = brutTemps !== null ? new Date(brutTemps) : null;
+/** Le premier rebond du payload, ou `null` si l'événement n'en est pas un. Ne lève jamais. */
+export function lireRebond(payload: unknown): RebondZeptomail | null {
+  return lireRebonds(payload)[0] ?? null;
+}
 
-  return {
-    type: nom === "hardbounce" ? "hard" : "soft",
-    destinataire: extraireDestinataire(emailInfo),
-    sujet: texte(emailInfo["subject"]),
-    motif: texte(details["reason"]),
-    diagnostic: texte(details["diagnostic_message"]),
-    // Un horodatage illisible ne doit pas produire une `Invalid Date` qui
-    // partirait en base : Prisma la refuserait, et l'échec masquerait le rebond.
-    survenuLe: survenuLe !== null && !Number.isNaN(survenuLe.getTime()) ? survenuLe : null,
-    requestId: texte(message["request_id"]),
-    clientReference: texte(emailInfo["client_reference"]),
-  };
+/**
+ * Le message est AUTHENTIFIÉ mais on n'y lit aucun rebond alors qu'il devrait en contenir un : le
+ * nom dit « bounce », ou il n'y a aucun nom d'événement lisible. Un « ouvert » ou un clic n'est
+ * pas illisible — c'est un événement dont on n'a rien à faire.
+ */
+export function estEvenementDeRebondIllisible(payload: unknown): boolean {
+  const noms = nomsEvenement(payload);
+  if (noms.length === 0) return true;
+  if (!noms.some((n) => n.includes("bounce"))) return false;
+  return lireRebonds(payload).length === 0;
 }
 
 /** Une plainte pour spam (« feedback loop ») : le destinataire a signalé le message comme indésirable. */
@@ -165,7 +197,7 @@ export function lirePlainte(payload: unknown): PlainteZeptomail | null {
   const racine = objet(payload);
   if (racine === null) return null;
   if (!nomsEvenement(payload).some((n) => NOMS_PLAINTE.has(n))) return null;
-  const message = objet(racine["event_message"]) ?? {};
+  const message = premierObjet(racine["event_message"]);
   const emailInfo = objet(message["email_info"]) ?? {};
   return {
     destinataire: extraireDestinataire(emailInfo),

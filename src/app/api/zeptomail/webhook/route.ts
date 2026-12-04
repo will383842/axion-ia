@@ -28,11 +28,14 @@ import { notify } from "@/server/notifications";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
 import { verifierSignatureZeptomail } from "@/server/email/zeptomail-webhook-signature";
 import {
-  lireRebond,
+  lireRebonds,
+  estEvenementDeRebondIllisible,
+  type RebondZeptomail,
   lirePlainte,
   nomEvenementPourJournal,
   FENETRE_RATTACHEMENT_HEURES,
 } from "@/server/email/bounce-service";
+import { consignerRebondDur } from "@/server/email/rebond-dur";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { redactEmail } from "@/lib/pii-redaction";
 import { noterRebondSurAbonne } from "@/server/newsletter/rebonds";
@@ -187,21 +190,61 @@ export async function POST(req: NextRequest): Promise<Response> {
     return new Response("invalid_json", { status: 400 });
   }
 
-  const rebond = lireRebond(payload);
+  // 🔴 La charge réelle est faite de TABLEAUX et peut porter plusieurs événements : on les lit tous.
+  const rebonds = lireRebonds(payload);
   // Pas un rebond (l'agent peut être abonné à d'autres événements) : on accuse
   // réception. Répondre en erreur ferait retenter puis désabonner.
-  if (rebond === null) {
+  if (rebonds.length === 0) {
     // Plainte pour spam : l'adresse sort des sollicitations (opposition), sans e-mail au plaignant.
     // L'opposition ne vise que les sollicitations : factures et pièces partent toujours.
     const plainte = lirePlainte(payload);
     if (plainte !== null) return traiterPlainte(plainte.destinataire);
     // Événement inconnu : on garde le seul NOM (borné), pour découvrir le vrai nom de l'événement.
     console.warn(`[zeptomail-webhook] événement ignoré : ${nomEvenementPourJournal(payload)}`);
+    // 🔴 Message AUTHENTIFIÉ qu'on ne sait pas lire alors qu'il ressemble à un rebond (ou sans nom
+    // d'événement) : trace VISIBLE. Sans elle, une adresse morte restait sollicitée en silence.
+    if (estEvenementDeRebondIllisible(payload)) {
+      void alerterMessageNonReconnu(nomEvenementPourJournal(payload));
+    }
     return Response.json({ ok: true, ignored: "not_a_bounce" });
   }
 
+  const resultats: Array<{ type: "hard" | "soft"; rattache: boolean }> = [];
+  for (const rebond of rebonds) resultats.push(await traiterRebond(rebond));
+  const premier = resultats[0]!;
+  return Response.json({
+    ok: true,
+    type: premier.type,
+    rattache: premier.rattache,
+    ...(resultats.length > 1 ? { nombre: resultats.length } : {}),
+  });
+}
+
+/**
+ * Alerte « webhook reçu mais illisible » — SANS donnée personnelle : seul le nom d'événement, borné
+ * et réduit à des caractères sûrs (cf. `nomEvenementPourJournal`), part dans le message.
+ */
+async function alerterMessageNonReconnu(nom: string): Promise<void> {
+  await creerOuDedup({
+    code: "webhook_zeptomail_non_reconnu",
+    niveau: "important",
+    titre: "Un message ZeptoMail authentifié n'a pas pu être lu",
+    message:
+      `ZeptoMail a envoyé un message signé (événement « ${nom || "sans nom"} ») dont la forme n'est pas reconnue. ` +
+      "Si c'est un rebond, l'adresse n'a pas été bloquée : à vérifier dans ZeptoMail (Webhooks, journal des appels).",
+    cibleType: "ZeptoMailWebhook",
+    cibleId: nom || "sans-nom",
+  }).catch(() => {});
+}
+
+/** Traite UN rebond : rattachement à l'envoi, blocage de l'adresse, alerte. Ne lève jamais. */
+async function traiterRebond(
+  rebond: RebondZeptomail,
+): Promise<{ type: "hard" | "soft"; rattache: boolean }> {
   const survenuLe = rebond.survenuLe ?? new Date();
   let rattache = false;
+  // `true` si l'adresse est bloquée par une ligne consignée faute d'envoi rattaché.
+  let bloquee = false;
   // Lot L2 — `true` si une réponse à un candidat a été marquée « rejetée ».
   // Distinct de `rattache` (qui ne parle que du journal des envois) pour que la
   // réponse rendue à ZeptoMail et le texte de l'alerte restent identiques
@@ -300,6 +343,24 @@ export async function POST(req: NextRequest): Promise<Response> {
     // posé par aucun code. Fail-soft, hors du bloc ci-dessus : un échec du
     // rattachement à l'envoi ne doit pas empêcher celui-ci, ni l'inverse.
     await noterRebondSurAbonne(rebond.destinataire, rebond.type, survenuLe);
+
+    // 🔴 Rebond DUR sans envoi rattaché : l'adresse doit être bloquée quand même. `verdictAvantEnvoi`
+    // ne lit que le journal : sans ligne « bounced / hard », les rappels J-1 / H-1 partaient vers
+    // une adresse morte. On consigne une ligne dédiée (sans migration).
+    if (rebond.type === "hard" && !rattache) {
+      try {
+        bloquee = await consignerRebondDur({
+          destinataire: rebond.destinataire,
+          motif: rebond.motif ?? rebond.diagnostic,
+          survenuLe,
+        });
+      } catch {
+        // Base muette : l'alerte part quand même.
+      }
+    }
+  } else if (rebond.type === "hard") {
+    // Rebond dur lu mais sans adresse : impossible à bloquer, donc visible.
+    void alerterMessageNonReconnu("hardbounce-sans-adresse");
   }
 
   // ── Alerte ────────────────────────────────────────────────────────────────
@@ -317,7 +378,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         `L'adresse « ${rebond.destinataire ?? "inconnue"} » a refusé définitivement un envoi` +
         `${rebond.sujet !== null ? ` (« ${rebond.sujet} »)` : ""}. ` +
         `Motif du serveur : ${rebond.motif ?? rebond.diagnostic ?? "non communiqué"}. ` +
-        `${rattache ? "L'envoi correspondant est marqué « rebond »." : "Aucun envoi n'a pu être rattaché — le rebond est consigné ici."} ` +
+        `${rattache ? "L'envoi correspondant est marqué « rebond »." : bloquee ? "Aucun envoi n'a pu être rattaché — l'adresse est bloquée quand même (plus aucun envoi)." : "Aucun envoi n'a pu être rattaché — le rebond est consigné ici."} ` +
         `Tant que l'adresse n'est pas corrigée, cette personne ne recevra ni convocation, ni attestation.` +
         (reponseCandidatRejetee
           ? ` La dernière réponse envoyée à ce candidat est marquée « rejetée » sur sa candidature.`
@@ -330,7 +391,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     }).catch(() => {});
   }
 
-  return Response.json({ ok: true, type: rebond.type, rattache });
+  return { type: rebond.type, rattache };
 }
 
 /**

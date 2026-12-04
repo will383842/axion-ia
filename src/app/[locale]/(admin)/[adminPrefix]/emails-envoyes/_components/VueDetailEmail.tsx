@@ -14,6 +14,7 @@
 // `?vue=texte` choisit la version cochée au départ du lecteur (bascule en CSS seul) :
 // zéro JavaScript client, donc rien à peser dans le budget de la console.
 
+import { AdresseEnErreur } from "@/components/admin/contacts/AdresseEnErreur";
 import Link from "next/link";
 import { AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
@@ -101,6 +102,7 @@ export function VueDetailEmail({
   apercu,
   base,
   adminPrefix,
+  adresseEnErreur = false,
 }: {
   email: DetailEmail;
   vue: "html" | "texte";
@@ -111,6 +113,8 @@ export function VueDetailEmail({
   /** `/fr/<prefixe>/emails-envoyes` */
   base: string;
   adminPrefix: string;
+  /** L'adresse du destinataire est en rebond dur (lu par la page). */
+  adresseEnErreur?: boolean;
 }): React.ReactElement {
   return (
     <>
@@ -218,7 +222,9 @@ export function VueDetailEmail({
             L&apos;envoi
           </h2>
           <dl className="flex flex-col gap-[var(--space-admin-2)]">
-            <Ligne label="Destinataire">{email.recipient}</Ligne>
+            <Ligne label="Destinataire">
+              {email.recipient} <AdresseEnErreur actif={adresseEnErreur} />
+            </Ligne>
             <Ligne label="Statut">
               {libelleStatutLigne(email)}
               {email.attempts > 1 ? ` (${email.attempts} essais)` : ""}

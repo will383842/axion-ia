@@ -101,6 +101,12 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
   // aussi. L'invitation (clic de Will) et la confirmation de réception restent des messages
   // de service, hors de cette liste.
   "questionnaire-avant-audit-relance",
+  // 2026-12-04 — le PREMIER message à l'entreprise présentée par un apporteur : c'est une
+  // sollicitation adressée à un tiers qui n'a rien demandé. L'opposition de la personne le retient
+  // à l'enfilage (retenue signalée par `signalerRetenue`) ET au départ du worker. Le gabarit
+  // lui-même est écrit ailleurs : l'inscrire ici avant son arrivée est sans effet, et le jour où il
+  // part, il ne peut pas partir sans cette garde.
+  "entreprise-information-coordonnees",
 ]);
 
 /**
