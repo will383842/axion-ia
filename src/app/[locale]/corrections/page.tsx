@@ -47,10 +47,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: "/corrections",
     title: isFr
-      ? "Corrections & signalement d'erreur — Axion-IA"
+      ? "Corrections et signalement d’erreur"
       : "Corrections & error reporting — Axion-IA",
     description: isFr
-      ? "Comment signaler une erreur factuelle, un chiffre obsolète ou un lien cassé sur axion-ia.com. Engagement 48 h ouvrées. Email dédié corrections@axion-ia.com."
+      ? "Une erreur, un chiffre dépassé ou un lien cassé sur axion-ia.com ? Voici comment le signaler à Axion-IA et comment la correction est traitée."
       : "How to flag a factual error, outdated figure, or broken link on axion-ia.com. 48-business-hour commitment. Dedicated email corrections@axion-ia.com.",
     alternates: { fr: "/corrections", en: "/corrections" },
   });

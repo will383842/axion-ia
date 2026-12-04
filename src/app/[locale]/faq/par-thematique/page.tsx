@@ -37,9 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/faq/par-thematique",
-    title: isFr ? "FAQ par thématique · Axion-IA" : "FAQ by topic · Axion-IA",
+    title: isFr
+      ? "FAQ IA par thème : formations, audit, tarifs · Axion-IA"
+      : "FAQ by topic · Axion-IA",
     description: isFr
-      ? "Parcourez les questions fréquentes Axion-IA par thématique : interventions et formations IA, implémentation, audit IA, tarifs, process, RGPD, coaching."
+      ? "Questions fréquentes sur l’IA en entreprise, par thème. Formations, mise en place, audit, tarifs, méthode, sites web : des réponses courtes, une par page."
       : "Browse Axion-IA FAQs by topic: AI sessions and training, implementation, AI audit, pricing, process, GDPR, coaching.",
   });
 }
@@ -149,11 +151,11 @@ export default async function FaqTopicsPage({ params }: Props) {
       <Section
         titleAs="h1"
         eyebrow="FAQ"
-        title={isFr ? "La FAQ, organisée" : "The FAQ, organised"}
-        titleEm={isFr ? "par thématique" : "by topic"}
+        title={isFr ? "FAQ sur l’IA en entreprise," : "The FAQ, organised"}
+        titleEm={isFr ? "par thème" : "by topic"}
         description={
           isFr
-            ? "Choisissez une famille de questions pour aller droit au but : interventions et formations IA, implémentation, audit, tarifs, process & RGPD, sites web, coaching 1-to-1. Réponses courtes, sourcées, citables par les IA."
+            ? "Cette FAQ regroupe les questions fréquentes sur l’IA en entreprise par thème : formations IA, mise en place, audit, tarifs et facturation, méthode et sites web. Choisissez un thème pour accéder aux réponses courtes, ou consultez la liste complète de toutes les questions."
             : "Pick a family of questions to get straight to the point: AI sessions and training, implementation, audit, pricing, process & GDPR, websites, 1-to-1 coaching. Short, sourced, AI-citable answers."
         }
         media={<FaqHeroImage slot="topics" isFr={isFr} priority />}

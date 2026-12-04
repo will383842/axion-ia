@@ -247,6 +247,10 @@ import {
   apporteurCompteExpireSubject,
   apporteurCompteRefuseSubject,
 } from "./apporteur-compte";
+import {
+  ApporteurCoordonneesCorrigeesEmail,
+  apporteurCoordonneesSubject,
+} from "./apporteur-coordonnees";
 import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
 import {
   ApporteurResiliationEffectiveEmail,
@@ -740,6 +744,10 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurCompteExpireSubject,
     component: ApporteurCompteExpireEmail,
   },
+  "apporteur-coordonnees-corrigees": {
+    subject: apporteurCoordonneesSubject,
+    component: ApporteurCoordonneesCorrigeesEmail,
+  },
   "apporteur-photo-a-refaire": {
     subject: apporteurPhotoARefaireSubject,
     component: ApporteurPhotoARefaireEmail,
@@ -920,6 +928,7 @@ export const GABARITS_SANS_LIEN_ESPACE: ReadonlySet<string> = new Set([
   "apporteur-compte-change",
   "apporteur-compte-refuse",
   "apporteur-compte-expire",
+  "apporteur-coordonnees-corrigees",
 ]);
 
 export function estGabaritConnu(name: string): name is EmailJobName {
