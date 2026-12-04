@@ -9,7 +9,7 @@
 // du Redis local, sans worker.
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
-import { refuserCookies } from "./outillage/aides";
+import { refuserCookies, RAISON_SANDBOX_COMPLET, SANDBOX_COMPLET } from "./outillage/aides";
 import {
   apporteurMonde,
   capturer,
@@ -23,10 +23,7 @@ import {
 import { emailsCaptures } from "./outillage/aides";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+test.skip(!SANDBOX_COMPLET, RAISON_SANDBOX_COMPLET);
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const MASQUE = "Réservé aux rôles autorisés";

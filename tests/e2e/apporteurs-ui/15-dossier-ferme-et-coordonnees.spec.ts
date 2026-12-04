@@ -11,7 +11,12 @@
 // que le défaut sera corrigé (il faudra alors retirer `test.fail`).
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
-import { emailsCaptures, refuserCookies } from "./outillage/aides";
+import {
+  emailsCaptures,
+  refuserCookies,
+  RAISON_SANDBOX_COMPLET,
+  SANDBOX_COMPLET,
+} from "./outillage/aides";
 import {
   apporteurMonde,
   capturer,
@@ -22,10 +27,7 @@ import {
 } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+test.skip(!SANDBOX_COMPLET, RAISON_SANDBOX_COMPLET);
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const FERME = "Ce dossier est fermé : on ne peut plus y ajouter de pièce.";

@@ -5,7 +5,9 @@ Suite de la relecture de la PR #2928 (« Parcours NON couverts »). Trois specs 
 R2 / SIRENE / ClamAV, `pnpm dev`, base `axion_e2e`). **Données fictives seulement (`@exemple.invalid`),
 aucun e-mail réel : les tâches restent dans la file BullMQ locale, sans worker. Aucun service externe.**
 
-Les specs se sautent sans `APPORTEUR_BAC_A_SABLE=1` : la CI ne les joue pas (comme leurs voisines).
+Les specs 14 à 16 se sautent sans `APPORTEUR_BAC_A_SABLE=1` **et en CI** (`SANDBOX_COMPLET` dans `outillage/aides.ts`) : Gate B pose bien
+`APPORTEUR_BAC_A_SABLE=1` (pour le parcours 11) mais n'a ni faux R2, ni faux ClamAV, ni `PII_ENCRYPTION_KEY` de 64 hexadécimaux (premier
+essai en CI : `R2_ACCESS_KEY_ID missing`, `enc:v2 refusé`). Aucune assertion n'est retirée : elles se rejouent dans le bac à sable complet.
 
 ## Ce qui est couvert
 

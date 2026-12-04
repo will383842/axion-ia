@@ -87,3 +87,12 @@ export function siretDe(siren: string): string {
   }
   throw new Error("aucun SIRET de test");
 }
+
+/**
+ * Bac à sable COMPLET : les faux services (R2, ClamAV, SIRENE), la clé de chiffrement `enc:v2` et le Redis
+ * local de `outillage/LISEZ-MOI.md`. La CI (Gate B) pose `APPORTEUR_BAC_A_SABLE=1` pour le parcours 11 mais
+ * n'a aucun de ces services : les specs 14 à 16 s'y sautent, sans rien perdre de leurs assertions.
+ */
+export const SANDBOX_COMPLET = process.env["APPORTEUR_BAC_A_SABLE"] === "1" && !process.env["CI"];
+export const RAISON_SANDBOX_COMPLET =
+  "bac à sable complet seulement (faux R2/ClamAV, PII_ENCRYPTION_KEY de 64 hexadécimaux) : poser APPORTEUR_BAC_A_SABLE=1 hors CI";
