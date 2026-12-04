@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CLIENT_SECTORS } from "@/content/sectors";
+import { SECTEURS_SEO } from "@/content/sectors-seo";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
 import { COMPARISONS } from "@/content/comparaisons";
 import {
@@ -69,7 +70,8 @@ describe("V5b — sites web augmentés (pages en dur)", () => {
 
 describe("V5b — gabarits à champs additifs", () => {
   for (const s of CLIENT_SECTORS) {
-    it(`secteur ${s.slug}`, () => controler(s.slug, s.titreMeta, s.descriptionMeta));
+    it(`secteur ${s.slug}`, () =>
+      controler(s.slug, SECTEURS_SEO[s.slug]?.titreMeta, SECTEURS_SEO[s.slug]?.descriptionMeta));
   }
   for (const c of FAQ_CATEGORIES.filter((x) => x.titreMeta)) {
     it(`FAQ ${c.slug}`, () => controler(c.slug, c.titreMeta, c.descriptionMeta));
