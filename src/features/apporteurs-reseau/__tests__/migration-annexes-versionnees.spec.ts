@@ -55,8 +55,7 @@ describe("migration apporteurs_annexes_versionnees", () => {
         !d.endsWith("_cible_effacement_zoho_envoyes") &&
         !d.endsWith("_neutralisation_sans_suppression") &&
         !d.endsWith("_cible_effacement_email_outbox") &&
-        !d.endsWith("_gsc_inspections_inspection_complete") &&
-        !d.endsWith("_apporteur_connexions"),
+        !d.endsWith("_gsc_inspections_inspection_complete"),
     );
     expect(DOSSIER.slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });
