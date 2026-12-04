@@ -25,6 +25,7 @@
 import type { FormationCategorie, FormationDuree, FormationGamme } from "../pricing";
 import { getFormationBrackets, getFormationEntryPrice, getFormationPrice } from "../pricing";
 import type { FormationBracket } from "../pricing";
+import { dureeJoursFr } from "./duree-jours";
 import { EFFECTIF_SEMINAIRE_FR } from "./effectif";
 import { MATERIEL_SMARTPHONE_OU_ORDINATEUR, MATERIEL_TABLEUR } from "./materiel";
 import type { ModalitePedagogique } from "./modalites";
@@ -1328,10 +1329,9 @@ const IA_POUR_LES_RH: FormationV2 = {
   titreFr: "IA pour les RH",
   accrocheFr:
     "Rendez du temps à vos RH pour ce qui compte vraiment : l'humain — simplifier le quotidien de toute la fonction",
-  h1Fr: "Formation IA pour les RH : simplifier le quotidien de toute la fonction",
-  metaTitleFr: "Formation IA pour les RH — 1 jour",
-  metaDescriptionFr:
-    "Formation IA pour les RH (1 jour, intra) : offres et fiches de poste, tri des candidatures, communication interne, réflexes RGPD. Sur devis, par groupe.",
+  h1Fr: "Formation IA RH : moins de tâches répétitives",
+  metaTitleFr: "Formation IA RH : moins de tâches répétitives · Axion-IA",
+  metaDescriptionFr: `Formation IA RH (${dureeJoursFr("1j")}) : offres d’emploi, tri des candidatures, communication interne. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA RH",
     "IA recrutement",
@@ -1625,10 +1625,9 @@ const IA_POUR_LE_MARKETING: FormationV2 = {
   titreFr: "IA pour le marketing",
   accrocheFr:
     "Produisez plus de contenu, sans épuiser vos équipes — gagner en efficacité sur l'ensemble des missions",
-  h1Fr: "Formation IA pour le marketing : gagner en efficacité sur l'ensemble des missions",
-  metaTitleFr: "Formation IA pour le marketing — 1 jour",
-  metaDescriptionFr:
-    "Formation IA marketing (1 jour, intra) : génération de contenus, déclinaison multi-formats, analyse de campagnes, veille concurrentielle. Sur devis, par groupe.",
+  h1Fr: "Formation IA marketing : des contenus plus vite",
+  metaTitleFr: "Formation IA marketing : des contenus plus vite · Axion-IA",
+  metaDescriptionFr: `Formation IA marketing (${dureeJoursFr("1j")}) : contenus, déclinaisons, analyse de campagnes. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA marketing",
     "génération de contenu IA",
@@ -1928,10 +1927,9 @@ const IA_POUR_LES_COMMERCIAUX: FormationV2 = {
   titreFr: "IA pour les commerciaux",
   accrocheFr:
     "Plus de temps pour vendre, moins pour l'administratif — vendre plus, sur tous les fronts",
-  h1Fr: "Formation IA pour les commerciaux : vendre plus, sur tous les fronts",
-  metaTitleFr: "Formation IA pour les commerciaux — 1 jour",
-  metaDescriptionFr:
-    "Formation IA commerciale (1 jour, intra) : préparation de rendez-vous, propositions percutantes, relances, qualification de prospects. Sur devis, par groupe.",
+  h1Fr: "Formation IA commerciaux : relancer mieux",
+  metaTitleFr: "Formation IA commerciaux : relancer mieux · Axion-IA",
+  metaDescriptionFr: `Formation IA commerciaux (${dureeJoursFr("1j")}) : rendez-vous, propositions, relances de prospects. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA commerciaux",
     "IA vente",
@@ -2223,10 +2221,9 @@ const IA_POUR_LA_FINANCE: FormationV2 = {
   titreFr: "IA pour la finance",
   accrocheFr:
     "Des chiffres plus fiables, produits plus vite — fiabiliser et accélérer le quotidien",
-  h1Fr: "Formation IA pour la finance : fiabiliser et accélérer le quotidien",
-  metaTitleFr: "Formation IA pour la finance — 1 jour",
-  metaDescriptionFr:
-    "Formation IA finance, 1 jour : analyse de documents financiers, rapprochements simples, rapports et tableaux de bord assistés par l'IA. Sur devis, par groupe.",
+  h1Fr: "Formation IA finance : des rapports plus vite",
+  metaTitleFr: "Formation IA finance : des rapports plus vite · Axion-IA",
+  metaDescriptionFr: `Formation IA finance (${dureeJoursFr("1j")}) : documents financiers, rapports, tableaux de bord. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA finance",
     "IA comptabilité",
@@ -2525,10 +2522,9 @@ const IA_POUR_LE_JURIDIQUE: FormationV2 = {
   titreFr: "IA pour le juridique",
   accrocheFr:
     "Traitez vos dossiers plus vite, sans rien laisser passer — sécuriser et accélérer le traitement des dossiers",
-  h1Fr: "Formation IA pour le juridique : sécuriser et accélérer le traitement des dossiers",
-  metaTitleFr: "Formation IA pour le juridique — 1 jour",
-  metaDescriptionFr:
-    "Formation IA juridique (1 jour, intra) : synthèse de contrats, repérage de clauses à risque, documents types, veille réglementaire. Sur devis, par groupe.",
+  h1Fr: "Formation IA juridique : dossiers plus rapides",
+  metaTitleFr: "Formation IA juridique : dossiers plus rapides · Axion-IA",
+  metaDescriptionFr: `Formation IA juridique (${dureeJoursFr("1j")}) : synthèse de contrats, clauses à risque, veille. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA juridique",
     "analyse contrat IA",
@@ -2840,10 +2836,9 @@ const IA_POUR_LA_PRODUCTION: FormationV2 = {
   titreFr: "IA pour la production",
   accrocheFr:
     "Un suivi de production plus fiable, moins de paperasse — optimiser l'ensemble des opérations",
-  h1Fr: "Formation IA pour la production : optimiser l'ensemble des opérations (2 jours)",
-  metaTitleFr: "Formation IA pour la production — 2 jours",
-  metaDescriptionFr:
-    "Formation IA production, 2 jours scindables : suivi et reporting, documentation qualité, fiches de non-conformité, automatisations. Sur devis, par groupe.",
+  h1Fr: "Formation IA production : moins de paperasse",
+  metaTitleFr: "Formation IA production : moins de paperasse · Axion-IA",
+  metaDescriptionFr: `Formation IA production (${dureeJoursFr("2j")}), tous secteurs : fiches de non-conformité, reporting. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA production",
     "IA opérations",
@@ -3229,10 +3224,9 @@ const IA_POUR_LES_ACHATS: FormationV2 = {
   duree: "1j",
   titreFr: "IA pour les achats",
   accrocheFr: "Décidez plus vite, achetez mieux — optimiser achats et logistique au quotidien",
-  h1Fr: "Formation IA pour les achats : optimiser achats et logistique au quotidien",
-  metaTitleFr: "Formation IA pour les achats — 1 jour",
-  metaDescriptionFr:
-    "Formation IA achats et logistique (1 jour, intra) : comparer des offres, cahiers des charges, suivi de commandes, relances fournisseurs. Sur devis, par groupe.",
+  h1Fr: "Formation IA achats : acheter mieux, plus vite",
+  metaTitleFr: "Formation IA achats : acheter mieux, plus vite · Axion-IA",
+  metaDescriptionFr: `Formation IA achats (${dureeJoursFr("1j")}) : comparaison d’offres, cahiers des charges, relances. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA achats",
     "IA logistique",
@@ -3538,10 +3532,9 @@ const IA_POUR_LA_RELATION_CLIENT: FormationV2 = {
   titreFr: "IA pour la relation client",
   accrocheFr:
     "Répondez plus vite, sans jamais baisser en qualité — gagner en réactivité et en qualité",
-  h1Fr: "Formation IA pour la relation client : gagner en réactivité et en qualité",
-  metaTitleFr: "Formation IA relation client — 1 jour",
-  metaDescriptionFr:
-    "Formation IA relation client, 1 jour : réponses personnalisées, réclamations, synthèse des échanges, base de connaissances. Sur devis, par groupe.",
+  h1Fr: "Formation IA relation client : répondre plus vite",
+  metaTitleFr: "Formation IA relation client : répondre plus vite · Axion-IA",
+  metaDescriptionFr: `Formation IA relation client (${dureeJoursFr("1j")}) : réponses, réclamations, synthèse des échanges. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA relation client",
     "IA service client",
@@ -3814,10 +3807,9 @@ const IA_POUR_L_IT: FormationV2 = {
   scindable: true,
   titreFr: "IA pour l'IT",
   accrocheFr: "Livrez plus vite, documentez enfin sans y penser — accélérer l'ensemble des projets",
-  h1Fr: "Formation IA pour l'IT : accélérer l'ensemble des projets (2 jours)",
-  metaTitleFr: "Formation IA pour l'IT — 2 jours",
-  metaDescriptionFr:
-    "Formation IA pour l'IT, 2 jours scindables : assistance au code, documentation, débogage, spécifications, automatisation de tâches IT. Sur devis, par groupe.",
+  h1Fr: "Formation IA IT : livrer plus vite",
+  metaTitleFr: "Formation IA IT : livrer plus vite · Axion-IA",
+  metaDescriptionFr: `Formation IA IT (${dureeJoursFr("2j")}) : assistance au code, documentation, débogage. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA développeurs",
     "IA assistance code",
@@ -4152,10 +4144,9 @@ const IA_POUR_LA_SANTE: FormationV2 = {
   titreFr: "IA pour la santé",
   accrocheFr:
     "Rendez du temps aux soignants en allégeant l'administratif — gagner en efficacité sur l'ensemble de l'activité",
-  h1Fr: "Formation IA pour la santé : gagner en efficacité sur l'ensemble de l'activité",
-  metaTitleFr: "Formation IA pour la santé — 1 jour",
-  metaDescriptionFr:
-    "Formation IA santé, 1 jour : comptes-rendus, courriers, gestion administrative et confidentialité stricte des données de santé. Sur devis, par groupe.",
+  h1Fr: "Formation IA santé : moins d’administratif",
+  metaTitleFr: "Formation IA santé : moins d’administratif · Axion-IA",
+  metaDescriptionFr: `Formation IA santé (${dureeJoursFr("1j")}) : comptes rendus, courriers, administratif. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA santé",
     "IA établissement de santé",
@@ -4477,10 +4468,9 @@ const IA_POUR_LE_BTP: FormationV2 = {
   titreFr: "IA pour le BTP",
   accrocheFr:
     "Devis, chantiers, comptes-rendus : reprenez la main sur l'administratif — optimiser l'ensemble de son activité",
-  h1Fr: "Formation IA pour le BTP : optimiser l'ensemble de son activité",
-  metaTitleFr: "Formation IA pour le BTP — 1 jour",
-  metaDescriptionFr:
-    "Formation IA BTP (1 jour, intra) : interroger un CCTP, rédiger un mémoire technique, comptes-rendus de chantier, vérifier ses sources. Sur devis, par groupe.",
+  h1Fr: "Formation IA BTP : comptes rendus de chantier",
+  metaTitleFr: "Formation IA BTP : comptes rendus de chantier · Axion-IA",
+  metaDescriptionFr: `Formation IA BTP (${dureeJoursFr("1j")}) : CCTP, mémoire technique, comptes rendus de chantier. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA BTP",
     "IA construction",
@@ -4777,10 +4767,9 @@ const IA_POUR_L_IMMOBILIER: FormationV2 = {
   titreFr: "IA pour l'immobilier",
   accrocheFr:
     "Des annonces qui sortent plus vite, des prospects mieux suivis — gagner en efficacité sur l'ensemble de l'activité",
-  h1Fr: "Formation IA pour l'immobilier : gagner en efficacité sur l'ensemble de l'activité",
-  metaTitleFr: "Formation IA pour l'immobilier — 1 jour",
-  metaDescriptionFr:
-    "Formation IA immobilier, 1 jour : annonces et descriptifs de biens, estimations, réponses aux prospects, suivi des dossiers. Sur devis, par groupe.",
+  h1Fr: "Formation IA immobilier : des annonces plus vite",
+  metaTitleFr: "Formation IA immobilier : des annonces plus vite · Axion-IA",
+  metaDescriptionFr: `Formation IA immobilier (${dureeJoursFr("1j")}) : annonces, estimations, réponses aux prospects. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA immobilier",
     "annonce immobilière IA",
@@ -5076,10 +5065,9 @@ const IA_POUR_LE_COMMERCE: FormationV2 = {
   titreFr: "IA pour le commerce",
   accrocheFr:
     "Fiches produits, avis clients, ventes : gagnez sur tous les tableaux — optimiser l'ensemble de son activité",
-  h1Fr: "Formation IA pour le commerce : optimiser l'ensemble de son activité",
-  metaTitleFr: "Formation IA pour le commerce — 1 jour",
-  metaDescriptionFr:
-    "Formation IA commerce et retail, 1 jour : fiches produits, réponses aux avis clients, analyse des ventes, supports en point de vente. Sur devis, par groupe.",
+  h1Fr: "Formation IA commerce : fiches produits et avis",
+  metaTitleFr: "Formation IA commerce : fiches produits et avis · Axion-IA",
+  metaDescriptionFr: `Formation IA commerce (${dureeJoursFr("1j")}) : fiches produits, avis clients, analyse des ventes. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA commerce",
     "IA retail",
@@ -5375,10 +5363,9 @@ const IA_POUR_L_HOTELLERIE_RESTAURATION: FormationV2 = {
   titreFr: "IA pour l'hôtellerie-restauration",
   accrocheFr:
     "Répondez à chaque client, sans y passer vos soirées — gagner en efficacité au quotidien",
-  h1Fr: "Formation IA pour l'hôtellerie-restauration : gagner en efficacité au quotidien",
-  metaTitleFr: "Formation IA hôtellerie-restauration — 1 jour",
-  metaDescriptionFr:
-    "Formation IA hôtellerie-restauration (1 jour, intra) : réponses aux avis, échanges clients, descriptifs de carte, allergènes. Sur devis, par groupe.",
+  h1Fr: "Formation IA hôtellerie-restauration : vos équipes sur leurs vrais dossiers",
+  metaTitleFr: `Formation IA hôtellerie-restauration, ${dureeJoursFr("1j")} · Axion-IA`,
+  metaDescriptionFr: `Formation IA hôtellerie-restauration (${dureeJoursFr("1j")}) : avis clients, carte, allergènes. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA hôtellerie",
     "IA restauration",
@@ -5646,10 +5633,9 @@ const IA_POUR_L_INDUSTRIE: FormationV2 = {
   titreFr: "IA pour l'industrie",
   accrocheFr:
     "Qualité, maintenance, production : un pilotage plus net — optimiser l'ensemble de la production",
-  h1Fr: "Formation IA pour l'industrie : optimiser l'ensemble de la production (2 jours)",
-  metaTitleFr: "Formation IA pour l'industrie — 2 jours",
-  metaDescriptionFr:
-    "Formation IA industrie, 2 jours scindables : suivi qualité, reporting, documentation de maintenance, automatisation du suivi. Sur devis, par groupe.",
+  h1Fr: "Formation IA industrie : un pilotage plus net",
+  metaTitleFr: "Formation IA industrie : un pilotage plus net · Axion-IA",
+  metaDescriptionFr: `Formation IA industrie (${dureeJoursFr("2j")}) : suivi qualité, reporting, maintenance. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA industrie",
     "IA usine",
@@ -6070,10 +6056,9 @@ const IA_POUR_LE_TRANSPORT_LOGISTIQUE: FormationV2 = {
   titreFr: "IA pour le transport et la logistique",
   accrocheFr:
     "Des tournées mieux préparées, des documents produits en un instant — optimiser l'ensemble de l'activité",
-  h1Fr: "Formation IA pour le transport et la logistique : optimiser l'ensemble de l'activité",
-  metaTitleFr: "Formation IA transport et logistique — 1 jour",
-  metaDescriptionFr:
-    "Formation IA transport et logistique, 1 jour : écrits d'une tournée, réserves et réclamations, reporting d'exploitation. Sur devis, par groupe.",
+  h1Fr: "Formation IA transport et logistique : vos équipes sur leurs vrais dossiers",
+  metaTitleFr: `Formation IA transport et logistique, ${dureeJoursFr("1j")} · Axion-IA`,
+  metaDescriptionFr: `Formation IA transport et logistique (${dureeJoursFr("1j")}) : écrits de tournée, réclamations. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA transport",
     "IA logistique",
@@ -6362,10 +6347,9 @@ const IA_POUR_LA_BANQUE_ASSURANCE: FormationV2 = {
   titreFr: "IA pour la banque et l'assurance",
   accrocheFr:
     "Traitez chaque dossier plus vite, répondez à chaque client plus tôt — sécuriser et accélérer le quotidien",
-  h1Fr: "Formation IA pour la banque et l'assurance : sécuriser et accélérer le quotidien",
-  metaTitleFr: "Formation IA banque et assurance — 1 jour",
-  metaDescriptionFr:
-    "Formation IA banque et assurance, 1 jour : synthèse de dossiers clients, courriers et propositions, confidentialité stricte des données. Sur devis, par groupe.",
+  h1Fr: "Formation IA banque et assurance : vos équipes sur leurs vrais dossiers",
+  metaTitleFr: `Formation IA banque et assurance, ${dureeJoursFr("1j")} · Axion-IA`,
+  metaDescriptionFr: `Formation IA banque et assurance (${dureeJoursFr("1j")}) : synthèse de dossiers, courriers. Vos équipes repartent avec des usages concrets. Sur devis par groupe.`,
   termesSemantiquesFr: [
     "formation IA banque",
     "IA assurance",

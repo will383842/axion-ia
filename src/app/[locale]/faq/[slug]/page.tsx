@@ -92,13 +92,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!entry) return SOFT_404_META;
   const isFr = locale === "fr";
   const copy = getCopy(entry, locale as Locale);
-  // Intention de recherche / CTR (perfection FAQ 2026-05-31) : la question EST la
-  // requête (H1 = title). On évite la troncature SERP (~60 car.) : on n'ajoute le
-  // suffixe marque que si la question est courte, sinon on la laisse intacte.
-  const brand = isFr ? "FAQ Axion-IA" : "Axion-IA FAQ";
-  const titreParDefaut = copy.question.length > 50 ? copy.question : `${copy.question} · ${brand}`;
-  // Titre et description propres à l'entrée (français seul) : sinon repli ci-dessus.
-  const title = isFr && entry.metaTitleFr ? entry.metaTitleFr : titreParDefaut;
+  // Intention de recherche / CTR : la question EST la requête (H1 = title). La marque
+  // « · Axion-IA » est ajoutée UNE fois par le gabarit du layout (jamais à la main ici) ;
+  // une question qui contient déjà « Axion-IA » sort en absolu (cf. seo.ts).
+  // Titre propre à l'entrée (français seul) : sinon la question.
+  const title = isFr && entry.metaTitleFr ? entry.metaTitleFr : copy.question;
   const meta = await buildProductMetadata({
     locale,
     path: `/faq/${slug}`,
@@ -341,7 +339,7 @@ export default async function FaqEntryPage({ params }: Props) {
         titleEm={t.em}
         description={
           isFr
-            ? "Réponse directe Axion-IA — courte, sourcée, pensée pour être citée par les moteurs de recherche et les IA."
+            ? "Réponse directe d’Axion-IA, pensée pour être citée par les moteurs de recherche et les IA."
             : "Direct Axion-IA answer — short, sourced, built to be cited by search engines and AI assistants."
         }
         media={<FaqHeroImage slot={entry.category} isFr={isFr} priority />}

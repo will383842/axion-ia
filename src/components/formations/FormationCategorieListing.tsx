@@ -23,6 +23,7 @@ import {
   getFormationsV2ByCategorie,
   getFormationV2EntryPrice,
 } from "@/content/formations/catalog-v2";
+import { EFFECTIF_VALEUR_FR } from "@/content/formations/effectif";
 import { getFormationCourseModes } from "@/content/formations/catalog-v2-facts";
 import { formationDureeIso, getCategorieMeta } from "@/content/formations/catalog-v2-meta";
 import {
@@ -160,6 +161,14 @@ export function FormationCategorieListing({ categorie, locale }: Props): ReactNo
     .filter((p): p is number => typeof p === "number");
   const minPrix = prixEntree.length ? Math.min(...prixEntree) : undefined;
 
+  // Paragraphe de tête (V5a) : réponse directe, nombre calculé, branche de prix inchangée.
+  const prixAffiche = PRIX_PUBLICS_AFFICHES && typeof minPrix === "number";
+  const prixFr = prixAffiche ? `dès ${formatMontantPublic(minPrix, "fr")}` : "sur devis";
+  const paragrapheTeteFr =
+    categorie === "metier"
+      ? `Chaque fonction a ses propres tâches, et la formation IA part d’elles. ${formations.length} formations couvrent les RH, le marketing, les commerciaux, la finance, le juridique, la production, les achats, la relation client et l’IT : vos équipes s’exercent sur leurs vrais dossiers et repartent avec des usages concrets. ${EFFECTIF_VALEUR_FR}, ${prixFr}.`
+      : `Chaque secteur a ses propres documents et ses propres contraintes. ${formations.length} formations couvrent la santé, le BTP, l’immobilier, le commerce, l’hôtellerie-restauration, l’industrie, le transport et la logistique, la banque et l’assurance : vos équipes s’exercent sur leurs vrais dossiers et repartent avec des usages concrets. ${prixAffiche ? "Dès " + formatMontantPublic(minPrix, "fr") : "Sur devis"}, par groupe.`;
+
   return (
     <>
       <Container className="border-border border-b py-3">
@@ -173,18 +182,18 @@ export function FormationCategorieListing({ categorie, locale }: Props): ReactNo
         title={
           categorie === "metier"
             ? isFr
-              ? "Formations IA"
+              ? "Formation IA par métier :"
               : "AI trainings"
             : isFr
-              ? "Formations IA"
+              ? "Formation IA par secteur :"
               : "AI trainings"
         }
-        titleEm={categorie === "metier" ? "par métier" : "par secteur d'activité"}
-        description={`${meta.taglineFr}${
-          PRIX_PUBLICS_AFFICHES && typeof minPrix === "number"
-            ? ` Prix par groupe (2 à 15 participants), dès ${formatMontantPublic(minPrix, "fr")}.`
-            : " Prix par groupe (2 à 15 participants), sur devis."
-        }`}
+        titleEm={
+          categorie === "metier"
+            ? "vos équipes sur leurs vraies tâches"
+            : "vos équipes sur leurs vrais dossiers"
+        }
+        description={paragrapheTeteFr}
         contentClassName={TIGHT_X}
       >
         <h2 className="sr-only">

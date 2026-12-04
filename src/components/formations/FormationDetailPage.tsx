@@ -94,6 +94,16 @@ import { RenvoiJourneeIa } from "@/components/sections/RenvoiJourneeIa";
  * ponctuation forte — deux-points, tiret cadratin, parenthèse — qui sépare
  * l'intitulé de son développement.
  */
+/** Modalité en une courte incise (« sur site ou à distance ») : lue sur la fiche, jamais écrite en dur. */
+function modaliteCourteFr(m: ReadonlyArray<"presentiel" | "distanciel" | "hybride">): string {
+  if (m.includes("hybride")) return "en format hybride";
+  const p = m.includes("presentiel");
+  const d = m.includes("distanciel");
+  if (p && d) return "sur site ou à distance";
+  if (d) return "à distance";
+  return "sur site";
+}
+
 function nomCourtSequence(titre: string): string {
   const coupe = titre.split(/\s(?:—|:|\()/)[0]!.trim();
   return coupe.length >= 12 ? coupe : titre.slice(0, 90).trim();
@@ -1016,7 +1026,8 @@ export function FormationDetailPage({
                         ) : null}
                       </p>
                       <p className="text-fg-soft mt-4 text-base leading-relaxed">
-                        {formatDureeFr(f)}, dans vos locaux. {f.accrocheFr}
+                        {formatDureeFr(f)}, {modaliteCourteFr(getFormationModalites(f))}.{" "}
+                        {f.accrocheFr}
                       </p>
                       <div className="mt-auto pt-6">
                         <Cta href="/appel" size="lg" className="w-full justify-center">

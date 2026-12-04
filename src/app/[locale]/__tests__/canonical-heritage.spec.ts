@@ -117,6 +117,16 @@ describe("buildProductMetadata — la marque n'est jamais écrite deux fois (GEO
     });
   }
 
+  it("une question de FAQ sans marque reste une string nue (V3 : le gabarit ajoute la marque une fois)", async () => {
+    const meta = await buildProductMetadata({
+      locale: "fr",
+      path: "/faq/implementation-ia-sur-mesure",
+      title: "Qu'est-ce qu'une implémentation IA sur mesure ?",
+      description: "Description de test.",
+    });
+    expect(meta.title).toBe("Qu'est-ce qu'une implémentation IA sur mesure ?");
+  });
+
   it("un titre SANS la marque reste une string nue — c'est le template qui l'appose", async () => {
     const meta = await buildProductMetadata({
       locale: "fr",

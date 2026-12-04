@@ -117,6 +117,13 @@ export interface AuditDetailConfig {
   titleEn: string;
   titleEmFr: string;
   titleEmEn: string;
+  /** H1 de la page (FR), si différent de `titleFr` / `titleEmFr` (lus ailleurs : fil d'Ariane, maillage). */
+  h1Fr?: string;
+  h1EmFr?: string;
+  /** Méta-description FR (sinon `promiseFr`). */
+  metaDescriptionFr?: string;
+  /** Paragraphe de tête FR, réponse directe (sinon `promiseFr`). */
+  reponseDirecteFr?: string;
   /** Promesse hero. */
   promiseFr: string;
   promiseEn: string;
@@ -789,6 +796,12 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     titleEn: "Targeted audit",
     titleEmFr: "1 département · 3 semaines",
     titleEmEn: "1 department · 3 weeks",
+    h1Fr: "Audit IA d’un service :",
+    h1EmFr: "un plan chiffré en main",
+    metaDescriptionFr:
+      "Un service perd des heures ? L’audit IA repère les tâches que l’IA peut prendre, les compare et chiffre le plan pour votre budget. Sur devis écrit.",
+    reponseDirecteFr:
+      "L’audit IA ciblé passe un seul service de votre entreprise au crible : marketing, RH, finance, juridique, opérations ou support. Nos collaborateurs cartographient ses tâches, repèrent celles que l’IA peut prendre en charge et les comparent. Vous recevez un rapport avec un plan chiffré, remis lors d’un atelier de restitution. Sur devis écrit.",
     infoCard: {
       scopeFr: "1 département ciblé",
       scopeEn: "1 targeted department",
@@ -868,6 +881,12 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     titleEn: "SME Strategic audit",
     titleEmFr: "multi-départements · roadmap 12-24 mois",
     titleEmEn: "multi-department · 12-24 month roadmap",
+    h1Fr: "Audit stratégique IA pour PME :",
+    h1EmFr: "décider avec un plan chiffré",
+    metaDescriptionFr:
+      "Plusieurs services pourraient gagner du temps avec l’IA : par où commencer ? Nous les auditons et chiffrons un plan d’action pour votre direction. Sur devis.",
+    reponseDirecteFr:
+      "L’audit stratégique IA s’adresse aux PME dont plusieurs services peuvent gagner du temps avec l’IA. Nos collaborateurs auditent ces services, repèrent les opportunités et remettent un plan d’action chiffré, phase par phase, présenté à votre comité de direction. Sur devis écrit.",
     infoCard: {
       scopeFr: "Multi-départements (2 à 4 services)",
       scopeEn: "Multi-department (2 to 4 services)",
@@ -950,6 +969,12 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     titleEn: "Mid-cap Strategic audit",
     titleEmFr: "transverse · gouvernance · board-ready",
     titleEmEn: "transverse · governance · board-ready",
+    h1Fr: "Audit IA ETI et grand groupe :",
+    h1EmFr: "décider avec un plan chiffré",
+    metaDescriptionFr:
+      "Plusieurs métiers, plusieurs sites : où lancer l’IA ? Un audit chiffré par activité, un plan d’investissement et une charte d’usage. Sur devis écrit.",
+    reponseDirecteFr:
+      "L’audit IA ETI et grand groupe aide votre direction à arbitrer : où engager l’IA, dans quel ordre, avec quel budget. Nos collaborateurs auditent plusieurs activités et remettent une cartographie chiffrée, un dossier par opportunité, un plan d’investissement et une charte d’usage. Sur devis, selon le nombre d’activités.",
     infoCard: {
       scopeFr: "Transverse multi-BU · gouvernance",
       scopeEn: "Transverse multi-BU · governance",
