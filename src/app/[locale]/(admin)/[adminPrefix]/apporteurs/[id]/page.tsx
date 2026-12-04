@@ -254,7 +254,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         voitPii,
         voitEmails,
         peutAgir,
-        peutCorrigerCoordonnees: peutEngager(acces.role, "valider_changement_iban"),
+        role: acces.role,
         lienDe,
       });
       break;
@@ -374,7 +374,7 @@ async function OngletDossier({
   voitPii,
   voitEmails,
   peutAgir,
-  peutCorrigerCoordonnees,
+  role,
   lienDe,
 }: {
   fiche: Fiche;
@@ -383,7 +383,7 @@ async function OngletDossier({
   voitPii: boolean;
   voitEmails: boolean;
   peutAgir: boolean;
-  peutCorrigerCoordonnees: boolean;
+  role: string | undefined;
   lienDe: (type: string, pieceId: string) => string | null;
 }) {
   const { dossier: d } = fiche;
@@ -508,9 +508,9 @@ async function OngletDossier({
                 peutModifier={peutAgir}
               />
             ) : null}
-            {/* Correction de l'e-mail, du téléphone et de l'adresse (#2926) : droit
+            {/* Correction de l'e-mail, du téléphone et de l'adresse (PR 2926) : droit
                 « valider_changement_iban » (super_admin seul), revérifié côté serveur. */}
-            {voitPii && peutCorrigerCoordonnees ? (
+            {voitPii && peutEngager(role, "valider_changement_iban") ? (
               <CorrigerCoordonnees
                 apporteurId={d.id}
                 email={d.email}
