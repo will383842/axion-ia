@@ -108,6 +108,8 @@ export interface ArticleAMettreAJour {
   readonly essais: number;
   /** Déjà mis à jour par cette file. */
   readonly fait: boolean;
+  /** Motif (borné) du refus de l'essai précédent, retransmis dans la consigne de rédaction. */
+  readonly motifPrecedent?: string;
 }
 
 /** À traiter : dans la liste, pas déjà fait, encore des essais ; ordre de la liste. */
