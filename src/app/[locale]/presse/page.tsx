@@ -490,7 +490,7 @@ export default async function PressePage({ params, searchParams }: Props) {
       <Section
         id="observatoire"
         tone="sand"
-        eyebrow={isFr ? "Étude indépendante" : "Independent study"}
+        eyebrow={isFr ? "Étude Axion-IA" : "Axion-IA study"}
         title={tObs("press.sectionTitle")}
         description={
           isFr
