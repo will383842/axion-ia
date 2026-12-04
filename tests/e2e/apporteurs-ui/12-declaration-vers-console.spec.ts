@@ -135,6 +135,11 @@ test.describe.serial("@apporteur parcours 12 — déclaration → console", () =
   });
 
   test("12.2 le message d'alerte interne est en file, SANS aucune donnée sur la personne présentée", async () => {
+    // La CI pose BULLMQ_DISABLED=true : aucune file, donc aucun e-mail à lire. Vérifié en bac à sable.
+    test.skip(
+      process.env["BULLMQ_DISABLED"] === "true",
+      "file d'e-mails désactivée (BULLMQ_DISABLED)",
+    );
     const jobs = await emailsCaptures(NOM);
     const alerte = jobs.filter(
       (j) =>
