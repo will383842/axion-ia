@@ -1,5 +1,7 @@
 // Contrat 2.8, art. 3.5 — « File d'attente » : les déclarations conservées en attente, par entreprise.
-// Lecture seule. Deux rangs au plus, triés par date d'horodatage de la déclaration.
+// Deux rangs au plus, triés par date d'horodatage de la déclaration.
+
+import Link from "next/link";
 
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
@@ -29,7 +31,13 @@ export default async function FileAttentePage({ params }: PageProps) {
     lirePrisesEnChargeEnCours(maintenant),
   ]);
   return (
-    <div className="flex flex-col gap-[var(--space-admin-4)]">
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link
+        href={`/fr/${adminPrefix}/apporteurs/entreprises`}
+        className="text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-accent)] underline"
+      >
+        ← Entreprises présentées
+      </Link>
       <AdminPageHeader
         title="File d'attente (article 3.5)"
         description="Les déclarations conservées en attente, deux au plus par entreprise. Seul le premier rang reçoit un e-mail, puis dispose de quinze jours."
@@ -40,7 +48,9 @@ export default async function FileAttentePage({ params }: PageProps) {
         </AdminCard>
       ) : null}
       <AdminCard as="section">
-        <h2>Prises en charge par Axion IA (en cours)</h2>
+        <h2 className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-lg)] font-semibold">
+          Prises en charge par Axion IA (en cours)
+        </h2>
         {prises.length === 0 ? (
           <p>Aucune prise en charge en cours.</p>
         ) : (
@@ -81,7 +91,7 @@ export default async function FileAttentePage({ params }: PageProps) {
       ) : null}
       {files.map((f) => (
         <AdminCard key={f.cleFile}>
-          <h2>
+          <h2 className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-lg)] font-semibold">
             {f.denomination} <small>({f.cleFile})</small>
           </h2>
           <ul className="flex flex-col gap-[var(--space-admin-2)]">
