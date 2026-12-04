@@ -30,7 +30,7 @@ const NOMS_CLES = ["ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY_2", "ANTHROPIC_API_KE
 function sansStub(env: EnvCles): EnvCles {
   const copie: EnvCles = { ...env };
   for (const nom of NOMS_CLES) {
-    if (copie[nom]?.includes(MARQUE_STUB)) copie[nom] = undefined;
+    if (copie[nom]?.includes(MARQUE_STUB)) delete copie[nom];
   }
   return copie;
 }
