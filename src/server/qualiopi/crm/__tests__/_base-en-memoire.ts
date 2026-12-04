@@ -46,6 +46,8 @@ export interface LigneAdresse {
   email: string;
   emailHash: string;
   nature: string;
+  /** Plan 39-4 : adresse neutralisée (e-mail pseudonyme, empreinte gardée). */
+  effaceLe?: Date | null;
 }
 
 export interface Etat {
@@ -183,6 +185,15 @@ export function baseEnMemoire(initial?: Partial<Etat>) {
         if (a.contactId !== v) return false;
         continue;
       }
+      if (cle === "effaceLe") {
+        const efface = (a.effaceLe ?? null) !== null;
+        if (v === null) {
+          if (efface) return false;
+        } else if ((v as { not?: null }).not === null) {
+          if (!efface) return false;
+        } else inconnue("adresse.effaceLe", v);
+        continue;
+      }
       inconnue(`adresse.${cle}`, v);
     }
     return true;
@@ -208,12 +219,14 @@ export function baseEnMemoire(initial?: Partial<Etat>) {
     return true;
   }
 
-  function vueClient(c: LigneClient) {
+  function vueClient(c: LigneClient, filtreAdresses?: Condition) {
     return {
       ...c,
       contacts: contactsDe(c.id).map((p) => ({
         ...p,
-        adresses: adressesDe(p.id).map((a) => ({ email: a.email, emailHash: a.emailHash })),
+        adresses: adressesDe(p.id)
+          .filter((a) => (filtreAdresses ? adresseSatisfait(a, filtreAdresses) : true))
+          .map((a) => ({ email: a.email, emailHash: a.emailHash })),
       })),
       fusionsAbsorbee: etat.fusionsVivantes.has(c.id) ? [{ id: "fusion" }] : [],
     };
@@ -228,11 +241,17 @@ export function baseEnMemoire(initial?: Partial<Etat>) {
       const c = etat.clients.find((x) => x.id === args.where.id);
       return c ? { ...c } : null;
     },
-    async findMany(args: { where?: Condition; take?: number }) {
+    async findMany(args: {
+      where?: Condition;
+      take?: number;
+      select?: { contacts?: { select?: { adresses?: { where?: Condition } } } };
+    }) {
+      // Le `where` posé sur la relation `adresses` du select est honoré (plan 39-4).
+      const filtreAdresses = args.select?.contacts?.select?.adresses?.where;
       const lignes = etat.clients
         .filter((c) => (args.where ? clientSatisfait(c, args.where) : true))
         .sort((a, b) => a.numero.localeCompare(b.numero))
-        .map(vueClient);
+        .map((c) => vueClient(c, filtreAdresses));
       return args.take !== undefined ? lignes.slice(0, args.take) : lignes;
     },
     async create(args: { data: Partial<LigneClient> & { numero: string; raisonSociale: string } }) {

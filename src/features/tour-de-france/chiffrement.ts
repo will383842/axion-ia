@@ -3,11 +3,11 @@
  * (PR-2a).
  *
  * 1. Nom, e-mail et téléphone sont chiffrés (`encryptPii`, IV aléatoire) avec la clé EXIGÉE (aucun
- *    repli en clair : sans `PII_ENCRYPTION_KEY`, l'écriture échoue au lieu de stocker en clair) et
+ *    repli en clair : sans la clé de chiffrement PII, l'écriture échoue au lieu de stocker en clair) et
  *    une donnée authentifiée propre au champ (`tour_demandes:<champ>`) : un chiffré recopié d'une
  *    colonne dans une autre ne se déchiffre plus.
  * 2. Les clés de comptage (une demande par personne, par entreprise, par téléphone) ne contiennent
- *    plus rien de lisible : ce sont des HMAC. La clé du HMAC est dérivée de `PII_ENCRYPTION_KEY`
+ *    plus rien de lisible : ce sont des HMAC. La clé du HMAC est dérivée de la clé de chiffrement PII
  *    comme celle de `hashEmailForLookup` (aucun nouveau secret à poser), avec un libellé de domaine
  *    DIFFÉRENT par type de clé : l'empreinte d'un téléphone ne peut pas être confondue avec celle
  *    d'une adresse. Sans la clé du serveur, une copie de la base ne permet pas de retrouver un
@@ -17,6 +17,7 @@
 import { createHmac } from "node:crypto";
 
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
+import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 
 export type ChampChiffre = "nom" | "email" | "telephone";
 
@@ -55,14 +56,13 @@ const CLE_DE_DEVELOPPEMENT = "axion-ia-dev-only-do-not-use-in-prod";
 
 /**
  * HMAC-SHA256 (64 caractères hexadécimaux) de `valeur`, sous le libellé de domaine `libelle`.
- * LÈVE en production si `PII_ENCRYPTION_KEY` manque (une empreinte calculée avec la clé de
+ * LÈVE en production si la clé de chiffrement PII manque (une empreinte calculée avec la clé de
  * développement serait incompatible avec toutes les lignes existantes).
  */
 export function empreinteTour(libelle: string, valeur: string): string {
-  const configuree = process.env["PII_ENCRYPTION_KEY"]?.trim();
-  const cle = configuree && configuree.length > 0 ? configuree : CLE_DE_DEVELOPPEMENT;
+  const cle = secretEmpreinte() ?? CLE_DE_DEVELOPPEMENT;
   if (cle === CLE_DE_DEVELOPPEMENT && process.env["NODE_ENV"] === "production") {
-    throw new Error("PII_ENCRYPTION_KEY manquant en production (clés de comptage du Tour).");
+    throw new Error("Clé de chiffrement PII manquante en production (clés de comptage du Tour).");
   }
   return createHmac("sha256", cle).update(`${libelle}:${valeur}`).digest("hex");
 }

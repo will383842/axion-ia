@@ -9,6 +9,12 @@ const h = vi.hoisted(() => ({
   entete: vi.fn(),
   apporteurs: vi.fn(),
   logsLien: vi.fn(),
+  noter: vi.fn(),
+}));
+vi.mock("../annexes-versions", async (orig) => ({
+  ...(await orig<typeof import("../annexes-versions")>()),
+  versionCourante: async () => null,
+  noterDocumentsRemis: (...a: unknown[]) => h.noter(...a),
 }));
 
 vi.mock("../etablissement-presentation", async (orig) => {
@@ -61,6 +67,17 @@ vi.mock("@/lib/prisma", () => ({
     pieceApporteur: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) },
     devis: { findMany: vi.fn(async () => []) },
     apporteurReseau: { findMany: (...a: unknown[]) => h.apporteurs(...a) },
+    // Challenge du mois publié en cours : il ne doit PAS partir avec la relance (garde
+    // challenges-invitation-libre) — ce mock sert à prouver qu'il est bien écarté.
+    challengeApporteur: {
+      findFirst: async () => ({
+        titre: "Prime exceptionnelle de décembre",
+        reglement:
+          "Une prime est versée à tout apporteur pour qui deux Journées IA ont été facturées dans la période. Rien n'est attendu de vous.",
+        debutLe: new Date("2026-12-01T00:00:00.000Z"),
+        finLe: new Date("2026-12-31T00:00:00.000Z"),
+      }),
+    },
     emailLog: {
       count: vi.fn(async () => 0),
       findMany: (...a: unknown[]) => h.logsLien(...a),
@@ -101,7 +118,7 @@ function rappelEnvoye(): Record<string, unknown> | undefined {
 }
 
 describe("rappel du dossier : pièces jointes du lien du contrat", () => {
-  it("le rappel porte les trois annexes facultatives ; le jobId de rappel est INCHANGÉ", async () => {
+  it("le rappel porte les quatre annexes facultatives ; le jobId de rappel est INCHANGÉ", async () => {
     const bilan = await passerReseauApporteurs(MAINTENANT);
     const e = rappelEnvoye();
     expect(e).toBeDefined();
@@ -114,8 +131,10 @@ describe("rappel du dossier : pièces jointes du lien du contrat", () => {
     );
     expect(e?.["payload"]).toMatchObject({
       rappel: 1,
-      annexesJointes: ["fiche-commissions", "livret", "guide-demarrage"],
+      annexesJointes: ["fiche-commissions", "livret", "guide-demarrage", "fiche-loi-ia"],
     });
+    // Le challenge du mois ne part QUE dans le lien initial : jamais dans une relance.
+    expect(e?.["payload"]).not.toHaveProperty("challengeDuMois");
     expect(bilan.rappelsDossier).toBe(1);
   });
 
@@ -129,5 +148,26 @@ describe("rappel du dossier : pièces jointes du lien du contrat", () => {
     expect(e?.["payload"]).not.toHaveProperty("annexesJointes");
     expect(e?.["payload"]).toMatchObject({ rappel: 1 });
     expect(bilan.rappelsDossier).toBe(1);
+  });
+
+  it("🔴 rappel envoyé : la remise des annexes est tracée (contexte lien_dossier, même jobId)", async () => {
+    await passerReseauApporteurs(MAINTENANT);
+    expect(h.noter).toHaveBeenCalledTimes(1);
+    const [id, pieces, contexte, jobId] = h.noter.mock.calls[0] as [
+      string,
+      { r2Key: string }[],
+      string,
+      string,
+    ];
+    expect(id).toBe("A1");
+    expect(pieces.map((p) => p.r2Key)).toEqual(DOCUMENTS_ANNEXES.map((d) => d.cleR2));
+    expect(contexte).toBe("lien_dossier");
+    expect(jobId).toBe("apporteur-dossier-rappel-A1-L1-j3");
+  });
+
+  it("🔴 rappel non mis en file (retenu, déjà parti…) : aucune trace", async () => {
+    h.envoyer.mockResolvedValue("retenu");
+    await passerReseauApporteurs(MAINTENANT);
+    expect(h.noter).not.toHaveBeenCalled();
   });
 });

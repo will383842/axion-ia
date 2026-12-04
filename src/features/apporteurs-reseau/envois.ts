@@ -19,6 +19,7 @@ import {
 import { enqueueEmail } from "@/server/queue/queues";
 import type { EmailJobName } from "@/server/queue/types";
 
+import { appliquerModele } from "./modeles-emails";
 import { signalerErreurReseau } from "./signaler";
 import { prisma } from "@/lib/prisma";
 import { urlDossier } from "./jeton";
@@ -27,9 +28,12 @@ import { GABARITS_ARGENT, argentEnJeu, retraitDe } from "./retrait";
 export type GabaritApporteur =
   | "apporteur-dossier-lien"
   | "apporteur-dossier-a-completer"
+  | "apporteur-pieces-a-renvoyer"
   | "apporteur-dossier-refuse"
   | "apporteur-dossier-a-verifier"
   | "apporteur-dossier-recu"
+  | "apporteur-kbis-a-deposer"
+  | "apporteur-photo-a-refaire"
   | "apporteur-commission-suspension"
   | "apporteur-regime-tva"
   | "apporteur-manquement"
@@ -42,22 +46,52 @@ export type GabaritApporteur =
   | "apporteur-presentation-recue-rendez-vous"
   | "apporteur-presentation-refusee"
   | "apporteur-presentation-non-retenue"
+  | "apporteur-proposition-ecartee"
   | "entreprise-prise-de-contact-apporteur"
   | "apporteur-vigilance"
   | "apporteur-commande-signee"
   | "apporteur-commande-non-attribuee"
   | "apporteur-attribution-confirmee"
   | "apporteur-releve"
+  | "apporteur-releve-mensuel"
+  | "apporteur-file-attente-premier-rang"
   | "apporteur-virement-fait"
-  | "apporteur-lien-espace";
+  | "apporteur-lien-espace"
+  | "apporteur-avenant-propose"
+  | "apporteur-avenant-relance"
+  | "apporteur-avenant-enregistre"
+  | "apporteur-compte-a-confirmer"
+  | "apporteur-compte-demande-bloquee"
+  | "apporteur-compte-change"
+  | "apporteur-compte-refuse"
+  | "apporteur-compte-expire";
+
+function GABARITS_COMPTE_BANCAIRE_LISTE(): GabaritApporteur[] {
+  return [
+    "apporteur-compte-a-confirmer",
+    "apporteur-compte-demande-bloquee",
+    "apporteur-compte-change",
+    "apporteur-compte-refuse",
+    "apporteur-compte-expire",
+  ];
+}
+
+/**
+ * E-mails de SÉCURITÉ du compte bancaire : exclus d'`avecLienEspace` (plan §6.1). Aucun ne porte le
+ * lien personnel de l'espace ; le lien neuf part dans un e-mail séparé (`apporteur-lien-espace`).
+ */
+const GABARITS_SANS_LIEN_ESPACE: ReadonlySet<string> = new Set(GABARITS_COMPTE_BANCAIRE_LISTE());
 
 export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-dossier-lien",
   "apporteur-dossier-a-completer",
+  "apporteur-pieces-a-renvoyer",
   "apporteur-dossier-refuse",
   // « apporteur-dossier-a-verifier » n'y est PAS (relecture de a1, 08/10) : c'est l'alerte
   // INTERNE envoyée à Williams, pas un e-mail à l'apporteur — elle ne se coupe jamais.
   "apporteur-dossier-recu",
+  "apporteur-kbis-a-deposer",
+  "apporteur-photo-a-refaire",
   "apporteur-commission-suspension",
   "apporteur-regime-tva",
   "apporteur-manquement",
@@ -70,14 +104,23 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-presentation-recue-rendez-vous",
   "apporteur-presentation-refusee",
   "apporteur-presentation-non-retenue",
+  "apporteur-proposition-ecartee",
   "entreprise-prise-de-contact-apporteur",
   "apporteur-vigilance",
   "apporteur-commande-signee",
   "apporteur-commande-non-attribuee",
   "apporteur-attribution-confirmee",
   "apporteur-releve",
+  "apporteur-releve-mensuel",
+  "apporteur-file-attente-premier-rang",
   "apporteur-virement-fait",
+  // Avenant 2.8 (lot S4, #2512) : gabarits livrés au worker AVANT leur émetteur (lot S3).
+  "apporteur-avenant-propose",
+  "apporteur-avenant-relance",
+  "apporteur-avenant-enregistre",
   "apporteur-lien-espace",
+  // Changement de compte bancaire (lot 4 du plan changement d'IBAN) : jamais de repli (`gabaritRepli`), voir §6.1.
+  ...GABARITS_COMPTE_BANCAIRE_LISTE(),
 ];
 
 export interface EnvoiApporteur {
@@ -108,10 +151,13 @@ export type { ResultatEnvoi };
 const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-dossier-lien",
   "apporteur-dossier-a-completer",
+  "apporteur-pieces-a-renvoyer",
   "apporteur-dossier-refuse",
   // « apporteur-dossier-a-verifier » n'y est PAS (relecture de a1, 08/10) : c'est l'alerte
   // INTERNE envoyée à Williams, pas un e-mail à l'apporteur — elle ne se coupe jamais.
   "apporteur-dossier-recu",
+  "apporteur-kbis-a-deposer",
+  "apporteur-photo-a-refaire",
   "apporteur-commission-suspension",
   "apporteur-regime-tva",
   "apporteur-manquement",
@@ -124,12 +170,19 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-presentation-recue-rendez-vous",
   "apporteur-presentation-refusee",
   "apporteur-presentation-non-retenue",
+  "apporteur-proposition-ecartee",
   "apporteur-vigilance",
   "apporteur-commande-signee",
   "apporteur-commande-non-attribuee",
   "apporteur-attribution-confirmee",
   "apporteur-releve",
+  "apporteur-releve-mensuel",
+  "apporteur-file-attente-premier-rang",
   "apporteur-virement-fait",
+  // Avenant 2.8 (lot S4, #2512) : gabarits livrés au worker AVANT leur émetteur (lot S3).
+  "apporteur-avenant-propose",
+  "apporteur-avenant-relance",
+  "apporteur-avenant-enregistre",
   // « apporteur-lien-espace » n'y est PAS (2026-10-09) : envoyé à SA demande depuis
   // « Retrouver mon espace », qui décide lui-même qui le reçoit (fiche retirée comprise,
   // pour qu'elle puisse encore déposer ses attestations).
@@ -157,6 +210,7 @@ async function apporteurDeLEnvoi(e: EnvoiApporteur): Promise<string | null> {
  */
 export async function avecLienEspace(e: EnvoiApporteur): Promise<Record<string, unknown>> {
   return avecLienEspaceRecalcule(e.payload, async () => {
+    if (GABARITS_SANS_LIEN_ESPACE.has(e.gabarit)) return null;
     if (!GABARITS_VERS_L_APPORTEUR.has(e.gabarit) || e.gabarit === "apporteur-dossier-refuse") {
       return null;
     }
@@ -189,7 +243,9 @@ export async function envoyer(e: EnvoiApporteur): Promise<ResultatEnvoi> {
     }
     const jobId = jobIdSansDeuxPoints(e.jobId);
     if (jobId) await retirerEnvoiEchoue(jobId);
-    const payload = await avecLienEspace(e);
+    // Modèle modifié en console (objet + texte) : s'applique aux envois automatiques comme aux
+    // manuels ; un texte ou un objet posé à la main l'emporte. Sans modèle : charge inchangée.
+    const payload = await avecLienEspace({ ...e, payload: await appliquerModele(e) });
     const r = await enqueueEmail(e.gabarit as EmailJobName, e.destinataire, "fr", payload, {
       entityType: e.entityType,
       entityId: e.entityId,
@@ -198,7 +254,12 @@ export async function envoyer(e: EnvoiApporteur): Promise<ResultatEnvoi> {
     });
     return resultatDeLEnfilage(r);
   } catch (err) {
-    signalerErreurReseau(`envoi ${e.gabarit}`, err);
+    // Nom de l'erreur seulement : le message d'un relais ou d'une file peut citer l'adresse du
+    // destinataire ou le lien personnel du dossier, qui ne doivent jamais partir vers Sentry.
+    signalerErreurReseau(
+      `envoi ${e.gabarit}`,
+      new Error(err instanceof Error ? err.name : "Erreur"),
+    );
     return "indisponible";
   }
 }
@@ -222,6 +283,8 @@ export async function envoyerConfirmationVirement(e: {
   montant: string;
   numeros: readonly string[];
   dateVirement: string;
+  /** Lot 7 : les 4 derniers caractères du compte payé (facultatif : un ancien worker l'ignore). */
+  compteFin?: string;
 }): Promise<ResultatEnvoi> {
   const numeros =
     e.numeros.length === 0
@@ -240,6 +303,29 @@ export async function envoyerConfirmationVirement(e: {
       montant: e.montant,
       ...(numeros ? { numeros } : {}),
       dateVirement: e.dateVirement,
+      ...(e.compteFin ? { compteFin: e.compteFin } : {}),
     },
+  });
+}
+
+/**
+ * « Votre photo est à refaire » (lot 39, PR 6) — envoyé à l'apporteur quand un administrateur refuse la photo
+ * de sa page « Équipe ». Le motif est une phrase de la liste fermée (`CRITERES_PHOTO`), déjà rédigée ; la clé
+ * d'idempotence porte la date du refus, pour qu'un second refus (après une nouvelle photo) reparte.
+ */
+export async function envoyerPhotoARefaire(e: {
+  apporteurId: string;
+  destinataire: string;
+  prenom: string;
+  motif: string;
+  refuseLe: Date;
+}): Promise<ResultatEnvoi> {
+  return envoyer({
+    gabarit: "apporteur-photo-a-refaire",
+    destinataire: e.destinataire,
+    entityType: "ApporteurReseau",
+    entityId: e.apporteurId,
+    jobId: `apporteur-photo-a-refaire-${e.apporteurId}-${e.refuseLe.getTime()}`,
+    payload: { prenom: e.prenom, motif: e.motif },
   });
 }

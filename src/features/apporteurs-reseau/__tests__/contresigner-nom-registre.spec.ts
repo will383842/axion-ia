@@ -69,7 +69,13 @@ const ADMIN = "11111111-2222-4333-8444-555566667777";
 
 const entreprise = (personnes: unknown[]) => ({
   ok: true,
-  entreprise: { siren: "732829320", active: true, personnes, dirigeantsSocietes: 0 },
+  entreprise: {
+    siren: "732829320",
+    active: true,
+    francaise: true,
+    personnes,
+    dirigeantsSocietes: 0,
+  },
 });
 
 beforeEach(() => {

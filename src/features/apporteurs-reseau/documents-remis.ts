@@ -16,6 +16,9 @@
 //     l'appelant, côté serveur, qui le constate (`lireLivret() !== null`) et le dit par
 //     `livretDisponible`.
 
+import { dateFrancaise } from "./signature-regles";
+import { dateEffetAvenant } from "./regle-attribution";
+
 /** Ce qu'il faut savoir du dossier pour décider des lignes à montrer. */
 export interface ContexteDocuments {
   /** Adresse de l'espace personnel, sans barre finale : `/apporteur/dossier/<id>/<jeton>`. */
@@ -26,6 +29,11 @@ export interface ContexteDocuments {
   readonly contratSigneDisponible: boolean;
   /** Le fichier du livret d'accueil existe et est lisible (constaté côté serveur). */
   readonly livretDisponible: boolean;
+  /**
+   * Version du contrat signé d'origine, quand un avenant l'a remplacée. La ligne du contrat
+   * signé reste listée et dit alors « contrat signé, version <x> ».
+   */
+  readonly versionSignee?: string | null;
 }
 
 export type CleDocument =
@@ -126,12 +134,19 @@ export interface DocumentAffiche {
   readonly nouvelOnglet: boolean;
 }
 
+/** La phrase du contrat signé d'origine, version citée quand un avenant l'a remplacée. */
+export function descriptionContratSigne(versionSignee?: string | null): string {
+  const base = "Votre contrat d'apporteur d'affaires, signé par vous et par Axion-IA.";
+  const version = versionSignee?.trim();
+  return version ? `${base} Contrat signé, version ${version}.` : base;
+}
+
 /** Les documents à montrer à CET apporteur, dans l'ordre du registre. */
 export function documentsRemis(c: ContexteDocuments): DocumentAffiche[] {
   return DOCUMENTS_REMIS.filter((d) => d.visible(c)).map((d) => ({
     cle: d.cle,
     titre: d.titre,
-    description: d.description,
+    description: d.cle === "contrat" ? descriptionContratSigne(c.versionSignee) : d.description,
     action: d.action,
     href: d.chemin(c.espace),
     ...(d.telechargement && d.actionTelechargement
@@ -157,3 +172,116 @@ export const DOCUMENTS_RESERVES = {
   titre: "Vos documents sont dans votre espace",
   texte: "Ouvrez cette page depuis votre lien personnel pour retrouver vos documents.",
 } as const;
+
+// ── Avenant 2.8 ─────────────────────────────────────────────────────────
+
+/** La ligne d'avenant lue en base, réduite aux colonnes dont la page a besoin. */
+export interface VueAvenant28 {
+  readonly statut: string;
+  readonly accepteAt: Date | null;
+  readonly enregistreAt: Date | null;
+  readonly versionDepart: string;
+  readonly versionCible: string;
+  readonly preuve: unknown;
+}
+
+/** Date d'acceptation et empreinte courte du texte rempli, telles qu'affichées. */
+export interface PreuveAvenantAffichee {
+  /** Jour de l'acceptation, à l'heure de Paris. */
+  readonly date: Date;
+  /** Les 12 premiers caractères de l'empreinte, suivis de « … ». */
+  readonly empreinteTexteRempli: string;
+}
+
+export interface Avenant28Affiche {
+  readonly statut: "propose" | "accepte" | "enregistre";
+  readonly titre: string;
+  readonly description: string;
+  /** Texte du lien ; `null` quand le PDF n'est pas disponible. */
+  readonly action: string | null;
+  /** Page d'acceptation (proposé) ou PDF (accepté, enregistré). */
+  readonly href: string | null;
+  readonly nouvelOnglet: boolean;
+  readonly preuve: PreuveAvenantAffichee | null;
+  /** Contrat 2.8 en vigueur à partir de la date d'effet (avenant enregistré). */
+  readonly contratEnVigueur: { readonly date: Date; readonly version: string } | null;
+}
+
+/** L'encart d'un avenant encore à accepter. */
+export const AVENANT_ATTENTE = {
+  titre: "Un avenant vous attend",
+  description:
+    "Une mise à jour de votre contrat vous est proposée. Vous pouvez l'accepter, ou garder votre version actuelle : cela n'a aucune conséquence.",
+  action: "Lire et accepter l'avenant",
+} as const;
+
+/** Page d'acceptation de l'avenant, dans l'espace personnel. */
+export const CHEMIN_AVENANT = (espace: string): string => `${espace}/avenant`;
+
+/** Les 12 premiers caractères hexadécimaux d'une empreinte, suivis de « … ». */
+export function empreinteCourte(valeur: unknown): string | null {
+  if (typeof valeur !== "string") return null;
+  const propre = valeur.trim().toLowerCase();
+  if (!/^[0-9a-f]{12}/.test(propre)) return null;
+  return `${propre.slice(0, 12)}…`;
+}
+
+/**
+ * La preuve d'acceptation telle que la page la montre : le jour de l'acceptation et
+ * l'empreinte courte du texte rempli. Aucune autre donnée (ni IP, ni navigateur, ni nom).
+ */
+export function preuveAvenant(
+  preuve: unknown,
+  accepteAt: Date | null,
+): PreuveAvenantAffichee | null {
+  if (typeof preuve !== "object" || preuve === null || Array.isArray(preuve)) return null;
+  const p = preuve as Record<string, unknown>;
+  const lue = accepteAt instanceof Date && Number.isFinite(accepteAt.getTime()) ? accepteAt : null;
+  const date = lue ?? dateIso(p["accepteAt"]);
+  const empreinte = empreinteCourte(p["texteRempliSha256"]);
+  if (!date || !empreinte) return null;
+  return { date, empreinteTexteRempli: empreinte };
+}
+
+function dateIso(valeur: unknown): Date | null {
+  if (typeof valeur !== "string") return null;
+  const d = new Date(valeur);
+  return Number.isFinite(d.getTime()) ? d : null;
+}
+
+/**
+ * Ce que « Mes documents » montre de l'avenant : rien pour `decline`/`retire`, l'encart
+ * d'attente pour `propose`, et la ligne avec preuve (et date d'effet quand il est enregistré)
+ * pour `accepte`/`enregistre`.
+ */
+export function avenant28Affiche(
+  avenant: VueAvenant28,
+  e: { readonly espace: string; readonly lienPdf: string | null },
+): Avenant28Affiche | null {
+  if (avenant.statut === "propose") {
+    return {
+      statut: "propose",
+      titre: AVENANT_ATTENTE.titre,
+      description: AVENANT_ATTENTE.description,
+      action: AVENANT_ATTENTE.action,
+      href: CHEMIN_AVENANT(e.espace),
+      nouvelOnglet: false,
+      preuve: null,
+      contratEnVigueur: null,
+    };
+  }
+  if (avenant.statut !== "accepte" && avenant.statut !== "enregistre") return null;
+  if (!avenant.accepteAt || !Number.isFinite(avenant.accepteAt.getTime())) return null;
+
+  const effet = avenant.statut === "enregistre" ? dateEffetAvenant(avenant) : null;
+  return {
+    statut: avenant.statut,
+    titre: `Avenant 2.8 (accepté le ${dateFrancaise(avenant.accepteAt)})`,
+    description: "La version 2.8 de votre contrat, avec la preuve de votre acceptation.",
+    action: e.lienPdf ? "Ouvrir l'avenant (PDF)" : null,
+    href: e.lienPdf,
+    nouvelOnglet: true,
+    preuve: preuveAvenant(avenant.preuve, avenant.accepteAt),
+    contratEnVigueur: effet ? { date: effet, version: avenant.versionCible } : null,
+  };
+}

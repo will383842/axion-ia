@@ -33,10 +33,12 @@ import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer"
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
+import { FOUNDER } from "@/lib/brand";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { resoudreImagePartageArticle } from "@/lib/seo/og-image-article";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd, getManonByline } from "@/lib/seo/manon-person";
+import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
+import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 import { SuggestedContent } from "@/components/suggested/SuggestedContent";
 import {
   findRelatedArticles,
@@ -62,6 +64,7 @@ import { buildToc } from "@/lib/knowledge/article-enrich";
 import { ArticleShareBar } from "@/components/content-gen/ArticleShareBar";
 import { ArticleTransparencyBlock } from "@/components/content-gen/ArticleTransparencyBlock";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
+import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
 
 // ISR pure : revalidate toutes les heures + on-demand generation au premier
 // hit pour les nouveaux slugs. Ni `force-static` (incompatible avec dynamic
@@ -190,7 +193,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: `/actualites/${slug}`,
-    title: t.metaTitle ?? `${t.title} · Axion-IA`,
+    title: t.metaTitle ?? t.title,
     description: t.metaDescription ?? t.excerpt ?? t.title,
     ogType: "article", // VIS-05/SEO-05
     // 🔴 Recensement OG 2026-08-17 — les 49 actualités servaient TOUTES la carte
@@ -212,7 +215,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     article: {
       ...(t.article.publishedAt ? { publishedTime: t.article.publishedAt.toISOString() } : {}),
       ...(t.article.updatedAt ? { modifiedTime: t.article.updatedAt.toISOString() } : {}),
-      ...(t.article.author?.name ? { authors: [t.article.author.name] } : {}),
+      authors: [FOUNDER.fullName],
       ...(t.article.newsCategory ? { section: t.article.newsCategory } : {}),
     },
   });
@@ -245,8 +248,8 @@ export default async function NewsArticlePage({ params }: Props) {
     // Fix 2026-07-31 — `redirect()` émettait un 307 Temporary (Google ne
     // consolide pas) ; `permanentRedirect()` émet le 308 attendu.
     const redirectInfo = await findArticleSlugRedirect(slug, "fr");
-    if (redirectInfo && redirectInfo.isNews) {
-      permanentRedirect(`/fr/actualites/${redirectInfo.newSlug}`);
+    if (redirectInfo && !(redirectInfo.section === "actualites" && redirectInfo.newSlug === slug)) {
+      permanentRedirect(`/fr/${redirectInfo.section}/${redirectInfo.newSlug}`);
     }
 
     // Audit indexation 2026-05-15 P0-7 — soft-410 si l'article est archived ou
@@ -275,9 +278,6 @@ export default async function NewsArticlePage({ params }: Props) {
   // NewsArticle JSON-LD ne s'émet que si la source RSS est tracée (compliance
   // § 28.3 — citation source obligatoire).
   const imageUrl = t.ogImage ?? article.featuredImage ?? undefined;
-  const authorIdRef = article.author?.slug
-    ? `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com"}/fr/equipe/${article.author.slug}#person`
-    : undefined;
   const section = article.newsCategory ?? article.category?.id ?? undefined;
 
   // P1-18 — Article.citation[] array depuis les ContentCitation persistées.
@@ -317,16 +317,15 @@ export default async function NewsArticlePage({ params }: Props) {
     ...(sourceUrl ? { sourceUrl } : {}),
     ...(sourceName ? { sourceName } : {}),
     ...(imageUrl ? { imageUrl } : {}),
-    ...(authorIdRef ? { authorIdRef } : {}),
+    auteur: auteurArticleJsonLd(),
     ...(section ? { section } : {}),
     ...(article.publishedAtDateline ? { dateline: article.publishedAtDateline } : {}),
     ...(citations.length > 0 ? { citations } : {}),
   });
 
-  // VIS-05 — co-émet le nœud Person Manon pour résoudre l'author @id du
-  // NewsArticle (sinon @id orphelin → warning Rich Results + perte E-E-A-T).
-  const personJsonLd = await getManonPersonJsonLd();
-  const manonByline = await getManonByline();
+  // 02/12/2026 — décision de Williams : les actualités sont signées par lui (Person complet
+  // dans le NewsArticle ; la byline visible n'émet pas de second Person).
+  const byline = bylineAuteurArticle("fr");
 
   // VIS-10 — articles connexes (anti dead-end de maillage : la page news n'en
   // avait aucun). Tier-1 only (anti-doorway).
@@ -403,6 +402,87 @@ export default async function NewsArticlePage({ params }: Props) {
   // Un seul « Mis à jour le » visible : celui de l'en-tête (près du titre).
   // Pas de bannière ni de date dans AuthorByline (doublons retirés).
 
+  // Gabarits v2 (PR M-A1) : habillage de la page derrière l'interrupteur BLOG_GABARITS_V2,
+  // éteint par défaut. Insertion unique : tout le calcul ci-dessus est conservé, le JSON-LD
+  // et les metadata restent ceux de la V1. Import dynamique : le JavaScript du gabarit n'est
+  // exécuté que derrière la garde ; en revanche webpack rattache sa feuille de style à la
+  // route même interrupteur coupé (mesuré : ≈ +11 Ko gz de CSS, bornée à [data-gabarit]).
+  if (gabaritsV2Actifs()) {
+    const { GabaritActualite } = await import("@/components/article-v2/gabarits/GabaritActualite");
+    return (
+      <GabaritActualite
+        locale="fr"
+        slug={slug}
+        // `splitTitleEm` coupe « X : Y » avant les deux-points : le gabarit v2 le garde (le titre se lit en entier).
+        titre={{
+          lead: t.title.indexOf(" : ") > 0 ? `${titleParts.lead.trimEnd()} :` : titleParts.lead,
+          em: titleParts.em,
+        }}
+        titreComplet={t.title}
+        chapo={t.excerpt ?? null}
+        categorie={article.newsCategory ?? "Actualité IA"}
+        publieLe={
+          article.publishedAt
+            ? {
+                iso: article.publishedAt.toISOString(),
+                lisible: article.publishedAt.toLocaleDateString("fr-FR", {
+                  timeZone: "UTC",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                }),
+                jour: String(article.publishedAt.getUTCDate()),
+              }
+            : null
+        }
+        misAJourLe={
+          showUpdated && article.updatedAt
+            ? {
+                iso: article.updatedAt.toISOString(),
+                lisible: article.updatedAt.toLocaleDateString("fr-FR", {
+                  timeZone: "UTC",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                }),
+              }
+            : null
+        }
+        minutesLecture={wordCount > 0 ? Math.max(1, Math.round(wordCount / 220)) : null}
+        source={sourceName ? { nom: sourceName, url: sourceUrl ?? null } : null}
+        photo={{
+          src: article.featuredImage ?? null,
+          alt: article.featuredImageAltFr ?? null,
+          photographerName: article.featuredImagePhotographerName ?? null,
+          photographerUrl: article.featuredImagePhotographerUrl ?? null,
+        }}
+        tldr={tldrText}
+        pointCle={keyTakeaway}
+        html={bodyHtmlFallback}
+        paragraphes={paragraphs}
+        tocItems={tocItems}
+        pageUrl={pageUrl}
+        filAriane={breadcrumbItems}
+        faqItems={faqItems}
+        citations={citations.map((c) => ({ name: c.title, url: c.url }))}
+        expertQuote={expertQuote}
+        dateMiseAJourIso={updatedIso}
+        bylineAuteur={byline}
+        questionsAssociees={peopleAlsoAsk}
+        suggestions={related.map((r) => ({
+          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
+          title: r.title,
+          excerpt: r.excerpt,
+          publishedAt: r.publishedAt,
+          readingTime: r.readingTime,
+          ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+        }))}
+        precedentSuivant={{ prev: adjacentNews.prev, next: adjacentNews.next }}
+        jsonLd={newsJsonLd ? [newsJsonLd] : []}
+      />
+    );
+  }
+
   return (
     <>
       {/* Refonte templates 2026-06-22 — barre de progression de lecture (CSS, 0 JS). */}
@@ -452,14 +532,12 @@ export default async function NewsArticlePage({ params }: Props) {
       >
         <Container className="text-fg-muted mt-8 flex flex-wrap items-center gap-3 text-sm">
           <Badge variant="neutral">{tierBadge}</Badge>
-          {article.author ? (
-            <Link
-              href={`/equipe/${article.author.slug}` as never}
-              className="hover:text-terracotta-deep focus-visible:ring-terracotta rounded-sm font-medium transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-            >
-              Par {article.author.name}
-            </Link>
-          ) : null}
+          <Link
+            href={byline.href as never}
+            className="hover:text-terracotta-deep focus-visible:ring-terracotta rounded-sm font-medium transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            Par {byline.nom}
+          </Link>
           {article.publishedAt ? (
             <>
               <span aria-hidden="true">·</span>
@@ -551,11 +629,11 @@ export default async function NewsArticlePage({ params }: Props) {
           <Section spacing="compact">
             <Container className="max-w-[52rem]">
               <AuthorByline
-                authorName={article.author?.name ?? "Manon"}
-                authorSlug={article.author?.slug ?? "manon"}
-                {...(manonByline
-                  ? { authorAvatarUrl: manonByline.avatarUrl, authorBio: manonByline.bio }
-                  : {})}
+                authorName={byline.nom}
+                authorSlug={byline.slug}
+                authorLinkedinUrl={byline.linkedinUrl}
+                authorAvatarUrl={byline.avatarUrl}
+                authorBio={byline.bio}
                 publishedAt={article.publishedAt ?? null}
                 emitJsonLd={false}
                 locale="fr"
@@ -651,7 +729,6 @@ export default async function NewsArticlePage({ params }: Props) {
       {/* AEO/GEO 2026 — BreadcrumbList émis par le composant <Breadcrumbs> ci-dessus
           (chaîne complète avec Accueil, standard site). L'ancien script explicite
           dupliquait le nœud (et omettait l'Accueil) → retiré 2026-07-03. */}
-      {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
     </>
   );
 }

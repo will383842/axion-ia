@@ -16,6 +16,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { gardeLectureAppels } from "@/features/admin-calendly/acces";
 import { ExternalLink } from "lucide-react";
 import { CalendlyEventEditor } from "@/components/admin/contacts/CalendlyEventEditor";
+import { CreerFicheEtContrat } from "@/components/admin/contacts/CreerFicheEtContrat";
 import { EnrichCalendlyEventButton } from "@/components/admin/contacts/EnrichCalendlyEventButton";
 import { RejoindreVisioBouton } from "@/components/admin/contacts/RejoindreVisioBouton";
 import { enregistrementPropose } from "@/components/admin/contacts/enregistrement-propose";
@@ -155,6 +156,11 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
     emailConfirme
       ? { nom: event.inviteeName, email: emailConfirme, telephone: event.inviteePhone }
       : null;
+
+  const peutEnvoyer = peutEngager(
+    (session?.user as { role?: string } | undefined)?.role,
+    "contresigner",
+  );
 
   return (
     <>
@@ -303,6 +309,12 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
 
         <div className="admin-card admin-card-wide">
           <h2 className="admin-h2">Édition</h2>
+          {/* Hors de l'éditeur (remonté à chaque écriture) : le parcours reste affiché. */}
+          <CreerFicheEtContrat
+            calendlyEventId={event.id}
+            creationPossible={creationFiche !== null}
+            peutEnvoyer={peutEnvoyer}
+          />
           {/* `key` indexée sur la dernière écriture : `CalendlyEventEditor` est un
               composant client dont les champs sont initialisés par `useState`
               depuis `initial`. Un `router.refresh()` re-rend bien l'arbre serveur,
@@ -326,6 +338,7 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
             }}
             fichesRattachables={fichesRattachables}
             creationFiche={creationFiche}
+            peutEnvoyer={peutEnvoyer}
           />
         </div>
 

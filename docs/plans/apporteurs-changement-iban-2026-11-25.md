@@ -67,7 +67,7 @@ version.
 | Retrouver son lien            | Formulaire public : l'adresse saisie reçoit le lien si elle est celle d'une fiche. Limite par IP et par adresse, **fermé si la limite est indisponible**. Qui lit la boîte e-mail de l'apporteur obtient donc le lien.                                                                                                                                                                                                                                                                                                                                                                            | `src/app/apporteur/dossier/retrouver/actions.ts`                                                   |
 | Adresse e-mail et téléphone   | Plus modifiables par l'apporteur après la signature. **Aucune action de console ne modifie l'adresse e-mail d'une fiche** (vérifié : les seules écritures de `email` sont `ouvrirDossierDepuisCandidature` (`donnees.ts:68`, écriture en `:168`), `ouvrirDossierManuel` (`verification.ts:727`, écriture en `:789`) et l'effacement RGPD (`rgpd-erase.ts:3105`) ; `actions-apporteurs.ts` appelle la création mais ne l'écrit pas ; `correction-nom.ts` et `actions-identite.ts` n'y touchent pas). Le **téléphone** (`telephone String?`, facultatif) n'a **aucun écrivain après la signature**. | `donnees.ts`, `actions-apporteurs.ts`, `actions-identite.ts`, `correction-nom.ts`, `rgpd-erase.ts` |
 | Espace « signé »              | Contrat à télécharger, déclaration d'entreprise, grille, outils, pièces de vigilance. Rien sur le compte bancaire.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `page.tsx` de l'espace                                                                             |
-| RIB                           | Pièce `rib` exigée pour signer. Un nouveau dépôt du même type par `deposerPiece` **purge les octets de l'ancien** (`purgerContenuPieces`, `courantesSeulement`). Contrôle commun : `controlerPiece` (format, `TAILLE_MAX_PIECE` = 10 Mo, antivirus obligatoire), chiffrement `chiffrerContenuPiece`.                                                                                                                                                                                                                                                                                              | `donnees.ts:435`, `src/server/pieces/depot-controle.ts`, `pieces-chiffrement.ts`                   |
+| RIB                           | Pièce `rib` exigée pour signer. Un nouveau dépôt du même type par `deposerPiece` **conserve l'ancienne version** (décision du 03/12/2026 : plus de purge au remplacement). Contrôle commun : `controlerPiece` (format, `TAILLE_MAX_PIECE` = 10 Mo, antivirus obligatoire), chiffrement `chiffrerContenuPiece`.                                                                                                                                                                                                                                                                                    | `donnees.ts:435`, `src/server/pieces/depot-controle.ts`, `pieces-chiffrement.ts`                   |
 | Autofacture                   | Aucun IBAN dans les données ni dans le PDF de l'autofacture.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `autofacture-donnees.ts`, `commissions.ts`, `facturation.ts`                                       |
 | Virement                      | Fait à la main, hors du site. « Virement fait » (`marquerVerse`, `facturation.ts:787`) passe les commissions à `versee`. **Rien n'enregistre sur quel compte le virement est parti.**                                                                                                                                                                                                                                                                                                                                                                                                             | `facturation.ts`, `actions-commissions.ts`                                                         |
 | Vue commune                   | `lireVirementsSortants` met côte à côte apporteurs et formateurs, en lecture seule.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `src/server/paiements-sortants/virements.ts`                                                       |
@@ -110,7 +110,7 @@ contrôle humain (RIB, rappel au numéro connu) arrête l'attaque.
    premiers octets, plafond `TAILLE_MAX_PIECE` de 10 Mo, antivirus obligatoire, refus si
    l'antivirus ne répond pas) et la **même enveloppe** de chiffrement
    (`chiffrerContenuPiece`). Aucune nouvelle dépendance. Il est rangé avec la demande et
-   n'emprunte pas `deposerPiece`, qui purgerait l'ancien RIB. Il ne devient la pièce `rib`
+   n'emprunte pas `deposerPiece`. Il ne devient la pièce `rib`
    courante qu'à la validation (point 7).
 3. **Confirmation par e-mail à l'adresse connue de la fiche.** L'adresse n'est **jamais** lue
    dans le formulaire (test). Le lien de confirmation est signé par une fabrique
@@ -367,6 +367,25 @@ comparaison « compte déjà connu » couvre tout le réseau dès le premier jou
 propose un script manuel, rejouable sans risque, avec essai à blanc, qui inscrit le compte
 courant de chaque fiche signée dans l'historique (copie du chiffré, calcul de l'empreinte).
 Il ne modifie aucune fiche.
+
+**Exécution en production : depuis la console, pas par le script.** L'image Docker est en mode
+standalone (ni `scripts/` ni `tsx`) et la base de production n'est pas joignable depuis GitHub
+(on n'y met pas `DATABASE_URL`). La reprise se lance donc dans la console, page « Apporteurs ›
+Reprise des empreintes IBAN » (lien depuis « Changements de compte bancaire »), réservée au
+`super_admin` (contrôlé côté serveur dans l'action ; `admin` refusé). Chaque lancement est tracé au
+journal d'audit (qui, essai ou application, comptes ; jamais d'IBAN).
+
+**Ne jamais changer ni perdre `IBAN_EMPREINTE_SECRET` (même valeur site + worker, posée une fois par l'outil `coolify-poser-secret-empreinte-iban.yml`) : le changer rendrait toutes les empreintes fausses.**
+
+Procédure :
+
+1. Vérifier que le secret est posé (la page « Changements de compte bancaire » alerte s'il manque ; sans
+   secret, la reprise refuse et n'écrit rien).
+2. Cliquer « Essai à blanc » : la page affiche des comptes (fiches lues, déjà à jour, à calculer,
+   ignorées par motif). Rien n'est écrit.
+3. Si les comptes sont cohérents, cocher la confirmation puis cliquer « Appliquer ».
+4. Rejouable : un second passage ne crée rien (« déjà à jour »). Une écriture échouée est comptée
+   « ignorée : écriture échouée » ; relancer « Appliquer » la reprend.
 
 ### 3.4 Retour arrière
 

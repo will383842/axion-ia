@@ -24,7 +24,7 @@ import { THEME_GENERIQUE_VILLES } from "@/server/videos/encarts";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowRight, ArrowUpRight, MapPin, Building2 } from "lucide-react";
 
 import { routing, type Locale } from "@/i18n/routing";
@@ -32,6 +32,7 @@ import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
 import { Cta } from "@/components/marketing/Cta";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { ArticleCard } from "@/components/marketing/ArticleCard";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { Illustration } from "@/components/visual/Illustration";
@@ -69,6 +70,7 @@ import type { VilleContext } from "@/components/services/types";
 import { VilleCommunesProches } from "@/components/ville/VilleCommunesProches";
 import { VilleFaqGeolocalisee } from "@/components/ville/VilleFaqGeolocalisee";
 import { VilleFicheLocale } from "@/components/ville/VilleFicheLocale";
+import { LienImageVille } from "@/components/galerie/LienImageVille";
 import { ficheLocale } from "@/content/villes/fiches-locales";
 
 interface Props {
@@ -149,6 +151,11 @@ export default async function VillePage({ params }: Props) {
   const { locale, region: regionSlug, ville: villeSlug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const ville = await resolveVilleWithCopy(villeSlug);
+  // S1 (404) : ville connue mais dans une autre région (ancien découpage, lien mal tapé) →
+  // 308 vers la bonne adresse plutôt qu'un 404. Ville inconnue : 404 inchangé.
+  if (ville && ville.region !== regionSlug && getRegion(ville.region)) {
+    permanentRedirect(`/${locale}/implantations/${ville.region}/${ville.slug}`);
+  }
   if (!ville || ville.region !== regionSlug) notFound();
   const region = getRegion(regionSlug);
   if (!region) notFound();
@@ -409,8 +416,13 @@ export default async function VillePage({ params }: Props) {
       {/* ── FAQ courte, cohérente avec le texte visible (FAQPage en ligne) ── */}
       <VilleFaqGeolocalisee villeContext={villeContext} faqs={faq} isFr />
 
-      {/* ── Communes voisines (liens vers des pages indexables seulement) ── */}
+      {/* ── Communes voisines (liens vers des pages indexées seulement : `villes-indexees.ts`) ── */}
       <VilleCommunesProches ville={ville} isFr />
+
+      {/* G3 : fiche galerie de l'image de cette ville, seulement si la ville est indexée et la fiche indexable. */}
+      {ville.copy && isVilleIndexable(ville.slug) ? (
+        <LienImageVille villeSlug={ville.slug} villeNom={ville.nameFr} />
+      ) : null}
 
       {/* Encart « En vidéo » (ADR 0070) : lecture mise en cache par processus (jamais une requête
           par page), rien tant qu'aucune vidéo n'est publiée. */}
@@ -436,6 +448,11 @@ export default async function VillePage({ params }: Props) {
           </Container>
         </Section>
       ) : null}
+
+      <InfographiesDeLaPage
+        chemin={`/fr/implantations/${region.slug}/${ville.slug}`}
+        locale={loc}
+      />
 
       {/* ── CTA final ── */}
       <section

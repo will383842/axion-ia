@@ -8,6 +8,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { libellePublic } from "@/app/[locale]/galerie/filtres";
+import { isValidModule } from "@/server/image-bank/taxonomy";
+import { cleanImageTitle } from "@/server/image-bank/utils/title";
+import { imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
 import type { ImageAsset, ImageAssetTranslation } from "../../../prisma/generated/client";
 
 type ImageWithTranslation = ImageAsset & {
@@ -30,8 +34,9 @@ type Props = {
    * `compact` = teaser dense (vignettes plus petites, jusqu'à 6 col) — utilisé
    * dans l'espace presse où la galerie n'est qu'un aperçu. `sizes` réduit en
    * conséquence (perf : on ne sert pas une image surdimensionnée).
+   * `section` = vignettes d'une section du hub (2 colonnes au mobile, 6 au plus large).
    */
-  variant?: "default" | "compact";
+  variant?: "default" | "compact" | "section";
 };
 
 /** Résout l'URL d'affichage en fonction du type de stockage.
@@ -40,13 +45,22 @@ type Props = {
  *  pour éviter les rendus flous sur la grille publique.
  */
 function resolveImgSrc(img: ImageWithTranslation, baseUrl: string): string {
+  // D3 — l'adresse d'affichage porte l'empreinte de contenu (`?v=…`), la même
+  // que le JSON-LD et le sitemap : cache long possible, invalidation par l'URL.
+  const version = imageVersionFor(img);
   // Slug-based : image principale depuis public/ (Next.js optimise la taille)
-  if (img.filePath && !img.filePath.startsWith("/image-bank")) {
+  if (!img.filePath.startsWith("/image-bank")) {
     const p = img.filePath.startsWith("/") ? img.filePath : `/${img.filePath}`;
-    return p;
+    return withImageVersion(p, version);
   }
-  // UUID-based (admin upload via Docker volume) — medium variant
-  return `${baseUrl}/image-bank/${img.id}/image-md.webp`;
+  // UUID-based (admin upload) — `filePath` est la source de vérité (G0), plus un
+  // variant deviné : l'URL servie est exactement celle déclarée.
+  return withImageVersion(`${baseUrl}${img.filePath}`, version);
+}
+
+/** Badge public : libellé de dirigeant, jamais le nom technique du module. */
+function badgeModule(module: string, locale: "fr" | "en"): string | null {
+  return isValidModule(module) ? libellePublic(module, locale) : null;
 }
 
 export function GalleryGrid({
@@ -59,18 +73,21 @@ export function GalleryGrid({
   const baseUrl = cdnUrl ?? process.env.IMAGE_BANK_CDN_URL ?? "";
   const segment = locale === "fr" ? "galerie" : "gallery";
   const isCompact = variant === "compact";
+  const isSection = variant === "section";
   const gridClassName = isCompact
     ? "grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-    : "grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
+    : isSection
+      ? "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+      : "grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6";
   // `sizes` aligné sur la largeur réelle d'une colonne pour ne pas servir une
   // image trop lourde (budget Web Vitals). Compact = colonnes plus étroites.
-  const imgSizes = isCompact
-    ? "(min-width: 1280px) 16vw, (min-width: 1024px) 20vw, (min-width: 640px) 25vw, 33vw"
+  const imgSizes = isSection
+    ? "(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw"
     : "(min-width: 1280px) 16vw, (min-width: 1024px) 20vw, (min-width: 640px) 25vw, 33vw";
 
   if (images.length === 0) {
     return (
-      <p className="py-12 text-center text-gray-500">
+      <p className="text-fg-soft py-12 text-center">
         {locale === "fr"
           ? "Aucune image pour les filtres sélectionnés."
           : "No images for the selected filters."}
@@ -98,9 +115,10 @@ export function GalleryGrid({
               className="group focus-visible:ring-terracotta block rounded focus:outline-none focus-visible:ring-2"
               aria-label={t.alt ?? t.title ?? "Image"}
             >
-              <article className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm transition-shadow hover:shadow-md">
-                {/* Image + badge CC BY — aspect-[4/3] fixe pour uniformité des cartes */}
-                <figure className="bg-bg relative aspect-[4/3] overflow-hidden">
+              <article className="border-sand-deep overflow-hidden rounded-xl border bg-white shadow-sm transition-shadow hover:shadow-md">
+                {/* Image + badge CC BY — cadre carré fixe ; le visuel s'y loge ENTIER
+                    (object-contain) : aucune tête ni aucun titre coupé. */}
+                <figure className="bg-sand-deep relative aspect-square overflow-hidden">
                   <Image
                     src={imgSrc}
                     alt={t.alt ?? t.title ?? "Visuel Axion-IA"}
@@ -111,22 +129,29 @@ export function GalleryGrid({
                     {...(lqipDataUrl ? { blurDataURL: lqipDataUrl } : {})}
                     priority={idx === 0 && firstImagePriority}
                     {...(idx === 0 && firstImagePriority ? { fetchPriority: "high" as const } : {})}
-                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                   />
-                  {/* Badge CC BY 4.0 */}
-                  <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                    CC BY 4.0
-                  </span>
+                  {/* Badge CC BY 4.0 : teaser presse seulement. Le hub dit la licence en
+                      tête de page ; un badge de moins de 16 px n'y est pas toléré. */}
+                  {isCompact && (
+                    <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      CC BY 4.0
+                    </span>
+                  )}
                 </figure>
 
                 {/* Texte */}
                 <div className="p-2.5">
-                  <p className="line-clamp-2 text-xs leading-snug font-semibold text-gray-900">
-                    {t.title}
+                  <p
+                    className={`text-fg line-clamp-2 leading-snug font-semibold ${isCompact ? "text-xs" : "text-base"}`}
+                  >
+                    {cleanImageTitle(t.title)}
                   </p>
-                  {img.module && (
-                    <span className="bg-bg mt-1 inline-block rounded-full border border-gray-100 px-2 py-0.5 text-[10px] text-gray-500">
-                      {img.module}
+                  {!isSection && img.module && badgeModule(img.module, locale) && (
+                    <span
+                      className={`bg-bg border-sand-deep text-fg-soft mt-1 inline-block rounded-full border px-2 py-0.5 ${isCompact ? "text-[10px]" : "text-base"}`}
+                    >
+                      {badgeModule(img.module, locale)}
                     </span>
                   )}
                 </div>

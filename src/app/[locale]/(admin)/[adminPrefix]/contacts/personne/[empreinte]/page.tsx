@@ -29,8 +29,13 @@ import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { AdminEmptyState } from "@/components/admin/ui/AdminEmptyState";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
+import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
 import { formatDateFr } from "@/lib/format-date-fr";
 import { adminPath } from "@/lib/admin-path";
+import {
+  lireEmailsAdressesA,
+  peutVoirEmailsDesFiches,
+} from "@/features/admin-emails/emails-de-la-personne";
 import { lireFichePersonne, type MondeTrace } from "@/features/personne/fiche-personne";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +62,22 @@ export default async function FichePersonnePage({ params }: PageProps) {
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
   const fiche = await lireFichePersonne(empreinte);
+  const base = `/fr/${adminPrefix}`;
+
+  // Les e-mails envoyés à cette personne, relus PAR ADRESSE (les siennes, que la
+  // fiche vient de déchiffrer) — le journal les rattache à des entités
+  // différentes selon le formulaire par lequel elle est passée, et une lecture
+  // par entité en manquerait la moitié.
+  //
+  // Réservé aux administrateurs : les objets citent des montants et des noms de
+  // tiers (`peutVoirEmailsDesFiches`, le prédicat partagé — jamais une liste de
+  // rôles réécrite ici).
+  const voitEmails = peutVoirEmailsDesFiches(session.user.role);
+  // 🔴 Une panne de lecture du journal se DIT, elle ne fait pas tomber la fiche :
+  // les traces ci-dessus sont déjà lues et restent affichables. `null` = panne.
+  const historique = voitEmails
+    ? await lireEmailsAdressesA(fiche.adresses).catch(() => null)
+    : null;
 
   return (
     <AdminPageShell>
@@ -126,6 +147,22 @@ export default async function FichePersonnePage({ params }: PageProps) {
           </div>
         )}
       </AdminCard>
+
+      {/* Le tableau est celui de TOUTES les fiches d'une personne
+          (`EmailsEnvoyesDeLaFiche`) : ici on ne fait que lui donner ses lignes et
+          ses adresses. Aucun `libelleGabarit` : cette fiche traverse les deux
+          mondes, et lui imposer la façon de nommer les gabarits d'un seul
+          couplerait l'écran à ce monde-là. */}
+      {voitEmails ? (
+        <EmailsEnvoyesDeLaFiche
+          titre="E-mails envoyés"
+          emails={historique?.emails ?? []}
+          base={base}
+          tronque={historique?.tronque ?? false}
+          adresses={fiche.adresses}
+          panne={historique === null}
+        />
+      ) : null}
     </AdminPageShell>
   );
 }

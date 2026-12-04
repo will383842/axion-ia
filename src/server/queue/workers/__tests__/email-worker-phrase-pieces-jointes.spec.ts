@@ -2,8 +2,8 @@
 //
 // La phrase est décidée à la mise en file, mais une annexe facultative peut être omise à l'envoi
 // (GET R2 en échec, objet retiré, trop lourd). Le worker résout donc les pièces AVANT le rendu et
-// retire de `annexesJointes` les annexes omises : trois en file, une omise → la phrase cite les
-// deux restantes ; trois omises → aucune phrase.
+// retire de `annexesJointes` les annexes omises : quatre en file, deux omises → la phrase cite
+// les deux restantes ; toutes omises → aucune phrase.
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -68,6 +68,7 @@ const CLES = {
   fiche: "documents-apporteurs/fiche-des-commissions.pdf",
   livret: "documents-apporteurs/livret-apporteur.pdf",
   guide: "documents-apporteurs/guide-demarrage-apporteur.pdf",
+  loiIa: "documents-apporteurs/fiche-loi-ia.pdf",
 };
 const FICHE = {
   filename: "Fiche-des-commissions-Axion-IA.pdf",
@@ -80,7 +81,12 @@ const GUIDE = {
   r2Key: CLES.guide,
   facultative: true,
 };
-const TOUTES = ["fiche-commissions", "livret", "guide-demarrage"];
+const LOI_IA = {
+  filename: "Fiche-Loi-IA-Axion-IA.pdf",
+  r2Key: CLES.loiIa,
+  facultative: true,
+};
+const TOUTES = ["fiche-commissions", "livret", "guide-demarrage", "fiche-loi-ia"];
 
 /** R2 simulé : seules les clés listées existent ; « panne » lève. */
 function r2(objets: Record<string, Buffer | "panne">) {
@@ -100,7 +106,7 @@ function job(template: string, payload: Record<string, unknown>): Record<string,
       to: "a@b.fr",
       locale: "fr",
       payload,
-      attachments: [FICHE, LIVRET, GUIDE],
+      attachments: [FICHE, LIVRET, GUIDE, LOI_IA],
     },
     attemptsMade: 0,
     opts: { attempts: 5 },
@@ -128,7 +134,7 @@ beforeEach(() => {
 });
 
 describe.each(["apporteur-dossier-lien", "apporteur-issue-retenu"])("%s", (gabarit) => {
-  it("🔴 trois annexes en file, une omise au GET : la phrase ne cite que les deux restantes", async () => {
+  it("🔴 quatre annexes en file, deux omises au GET : la phrase ne cite que les deux restantes", async () => {
     r2({ [CLES.fiche]: Buffer.from("%PDF f"), [CLES.livret]: Buffer.from("%PDF l") });
     await processeur()(job(gabarit, { annexesJointes: TOUTES }));
     expect(payloadRendu()["annexesJointes"]).toEqual(["fiche-commissions", "livret"]);
@@ -140,8 +146,13 @@ describe.each(["apporteur-dossier-lien", "apporteur-issue-retenu"])("%s", (gabar
     expect(envoi.attachments.map((a) => a.filename)).toEqual([FICHE.filename, LIVRET.filename]);
   });
 
-  it("🔴 trois omises (R2 en panne) : aucune phrase, l'e-mail part quand même", async () => {
-    r2({ [CLES.fiche]: "panne", [CLES.livret]: "panne", [CLES.guide]: "panne" });
+  it("🔴 toutes omises (R2 en panne) : aucune phrase, l'e-mail part quand même", async () => {
+    r2({
+      [CLES.fiche]: "panne",
+      [CLES.livret]: "panne",
+      [CLES.guide]: "panne",
+      [CLES.loiIa]: "panne",
+    });
     await expect(
       processeur()(job(gabarit, { contactName: "Claire", annexesJointes: TOUTES })),
     ).resolves.toBeUndefined();
@@ -153,11 +164,12 @@ describe.each(["apporteur-dossier-lien", "apporteur-issue-retenu"])("%s", (gabar
     expect(d.sendEmail.mock.calls[0]?.[0]).not.toHaveProperty("attachments");
   });
 
-  it("toutes présentes : la phrase cite les trois, rien n'est retiré", async () => {
+  it("toutes présentes : la phrase cite les quatre, rien n'est retiré", async () => {
     r2({
       [CLES.fiche]: Buffer.from("%PDF f"),
       [CLES.livret]: Buffer.from("%PDF l"),
       [CLES.guide]: Buffer.from("%PDF g"),
+      [CLES.loiIa]: Buffer.from("%PDF i"),
     });
     await processeur()(job(gabarit, { annexesJointes: TOUTES }));
     expect(payloadRendu()["annexesJointes"]).toEqual(TOUTES);

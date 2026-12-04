@@ -23,6 +23,11 @@ import { imageImportService } from "@/server/image-bank/services/image-import.se
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import { enqueueImageBankEnrich } from "@/server/queue/queues";
 import { slugify } from "@/lib/slug";
+import { SITE_URL } from "@/lib/site-url";
+import { DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
+import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
+import { pageUrlFor } from "@/server/image-bank/utils/paths";
+import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
 
 // Dossiers sources Axion-IA → module DB auto-détecté
 const SOURCE_FOLDERS = [
@@ -97,10 +102,21 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
   try {
     // 3) Sharp pipeline (variants + LQIP)
     const buffer = Buffer.from(await file.arrayBuffer());
+    // L7 — crédit et licence écrits DANS chaque variante servie, une seule fois, à l'import.
+    // Mêmes valeurs que le JSON-LD de la fiche (`creditText`, `copyrightNotice`, `license`) ;
+    // l'année est celle de la création, donc celle de `copyrightYear` (publishedAt ?? createdAt).
+    const slugFiche = slugifyAscii(meta.title);
+    const titulaire = resolveCreditHolder(undefined);
     const imported = await imageImportService.importImage({
       buffer,
       mimetype: file.type,
       originalFilename: file.name,
+      xmp: xmpBanque({
+        creditText: titulaire,
+        copyrightNotice: copyrightNoticeBanque(titulaire, new Date().getFullYear()),
+        licenseUrl: DEFAULT_LICENSE_URL,
+        ficheUrl: pageUrlFor(SITE_URL, "fr", slugFiche),
+      }),
     });
 
     // 4) Dedup check via fileHash

@@ -14,6 +14,8 @@
  * (`interrupteur-rendez-vous.ts`) et se passe en argument (`regleDe(signature, actif)`).
  */
 
+import { EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE } from "./avenant/console-texte";
+import { CONTRAT_VERSION } from "./contrat-v2";
 import { PROTECTION_MOIS, ajouterMois, finDuNiemeJourParis } from "./regles";
 
 /** Durée de la réservation provisoire, à compter de la saisie (`recueAt`). */
@@ -37,28 +39,132 @@ function composantes(version: unknown): number[] | null {
 }
 
 /**
- * La signature de l'apporteur (`signatureApporteur`, champ `version`) porte-t-elle une version du
- * contrat au moins égale à `min` ? Comparaison composante par composante, en NOMBRES
- * (« 2.10 » > « 2.8 ») ; une composante manquante vaut 0 (« 3 » = « 3.0 »). Version absente,
- * vide, illisible, non canonique ou héritée d'un prototype : faux.
+ * Version canonique d'une valeur lue en base, sous forme normalisée (« 2.6.0 » → « 2.6 »,
+ * « 3 » → « 3.0 » : au moins deux composantes, zéros finals en trop retirés) ; `null` si elle
+ * n'est pas canonique. Même lecture que `versionAuMoins`.
  */
-export function versionAuMoins(signature: unknown, min: string): boolean {
-  if (typeof signature !== "object" || signature === null || Array.isArray(signature)) return false;
-  if (!Object.hasOwn(signature, "version")) return false;
-  const version = composantes((signature as { version?: unknown }).version);
+export function versionNormalisee(version: unknown): string | null {
+  const c = composantes(version);
+  if (!c) return null;
+  while (c.length < 2) c.push(0);
+  while (c.length > 2 && c[c.length - 1] === 0) c.pop();
+  return c.join(".");
+}
+
+/**
+ * 00:00, heure de Paris (heure d'été/hiver comprise), du jour calendaire de `d` à Paris.
+ * `finDuNiemeJourParis(d, 0)` rend 23:59:59.999 du jour PRÉCÉDENT : une milliseconde plus tard
+ * est le début du jour de `d`, sans jamais supposer un décalage fixe avec UTC.
+ */
+function debutDuJourParis(d: Date): Date {
+  return new Date(finDuNiemeJourParis(d, 0).getTime() + 1);
+}
+
+/**
+ * Un avenant ENREGISTRÉ (statut `enregistre`, `enregistreAt` lisible) : sa date d'effet.
+ * L'article 6 de l'avenant la fixe au JOUR de la notification, et non à l'instant : c'est
+ * 00:00, heure de Paris, du jour de `enregistreAt` (heure d'été/hiver comprise). Une déclaration
+ * du même jour, mais antérieure à l'heure d'enregistrement, est donc bien couverte.
+ * `null` pour tout le reste (absent, autre statut, date absente ou illisible).
+ */
+export function dateEffetAvenant(avenant: unknown): Date | null {
+  if (typeof avenant !== "object" || avenant === null || Array.isArray(avenant)) return null;
+  if (!Object.hasOwn(avenant, "statut")) return null;
+  if ((avenant as { statut?: unknown }).statut !== "enregistre") return null;
+  if (!Object.hasOwn(avenant, "enregistreAt")) return null;
+  const at = (avenant as { enregistreAt?: unknown }).enregistreAt;
+  return at instanceof Date && Number.isFinite(at.getTime()) ? debutDuJourParis(at) : null;
+}
+
+/** `versionCible` d'un avenant enregistré (propriété propre) ; `undefined` sinon. */
+function versionCibleAvenant(avenant: unknown): unknown {
+  if (dateEffetAvenant(avenant) === null) return undefined;
+  if (!Object.hasOwn(avenant as object, "versionCible")) return undefined;
+  return (avenant as { versionCible?: unknown }).versionCible;
+}
+
+/**
+ * `texteContratSha256` d'un avenant enregistré (propriété propre, chaîne) ; `undefined` sinon.
+ * C'est l'empreinte du CONTRAT 2.8 joint, seul témoin de la clause transitoire : le texte de
+ * l'avenant lui-même ne la porte pas.
+ */
+function empreinteContratAvenant(avenant: unknown): string | undefined {
+  if (dateEffetAvenant(avenant) === null) return undefined;
+  if (!Object.hasOwn(avenant as object, "texteContratSha256")) return undefined;
+  const h = (avenant as { texteContratSha256?: unknown }).texteContratSha256;
+  return typeof h === "string" ? h : undefined;
+}
+
+/** Compare une version (déjà extraite) à `min` : composante par composante, en NOMBRES. */
+function versionAtteint(version: unknown, min: string): boolean {
+  const c = composantes(version);
   const seuil = composantes(min);
-  if (!version || !seuil) return false;
-  for (let i = 0; i < Math.max(version.length, seuil.length); i++) {
-    const a = version[i] ?? 0;
+  if (!c || !seuil) return false;
+  for (let i = 0; i < Math.max(c.length, seuil.length); i++) {
+    const a = c[i] ?? 0;
     const b = seuil[i] ?? 0;
     if (a !== b) return a > b;
   }
   return true;
 }
 
-/** La règle d'un apporteur : par rendez-vous seulement si l'interrupteur est allumé ET son contrat ≥ 2.8. */
-export function regleDe(signature: unknown, actif: boolean): RegleAttribution {
-  return actif === true && versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)
+/** La `version` de la signature, lue en propriété propre (jamais héritée) ; `undefined` sinon. */
+function versionDeLaSignature(signature: unknown): unknown {
+  if (typeof signature !== "object" || signature === null || Array.isArray(signature))
+    return undefined;
+  if (!Object.hasOwn(signature, "version")) return undefined;
+  return (signature as { version?: unknown }).version;
+}
+
+/** Le `texte` signé de la signature (propriété propre, chaîne) ; `""` sinon. */
+function texteDeLaSignature(signature: unknown): string {
+  if (typeof signature !== "object" || signature === null || Array.isArray(signature)) return "";
+  if (!Object.hasOwn(signature, "texte")) return "";
+  const texte = (signature as { texte?: unknown }).texte;
+  return typeof texte === "string" ? texte : "";
+}
+
+/**
+ * La signature de l'apporteur (`signatureApporteur`, champ `version`) porte-t-elle une version du
+ * contrat au moins égale à `min` ? Comparaison composante par composante, en NOMBRES
+ * (« 2.10 » > « 2.8 ») ; une composante manquante vaut 0 (« 3 » = « 3.0 »). Version absente,
+ * vide, illisible, non canonique ou héritée d'un prototype : faux.
+ *
+ * Avenant 2.8 : un avenant ENREGISTRÉ compte AUSSI, par sa `versionCible` (un apporteur signé en
+ * 2.6 dont l'avenant est enregistré est lu comme en 2.8 pour les règles qui suivent la date d'effet).
+ */
+export function versionAuMoins(signature: unknown, min: string, avenant?: unknown): boolean {
+  if (versionAtteint(versionDeLaSignature(signature), min)) return true;
+  return versionAtteint(versionCibleAvenant(avenant), min);
+}
+
+/**
+ * La règle d'un apporteur : par rendez-vous seulement si l'interrupteur est allumé ET son contrat
+ * ≥ 2.8. Un avenant 2.8 enregistré y mène aussi, mais seulement pour une déclaration reçue à sa
+ * date d'effet (`recueAt`) ou après (art. 13.5) : avant, l'ancienne règle demeure. Sur le chemin
+ * de l'avenant enregistré, `recueAt` est donc OBLIGATOIRE : sans lui, lève une erreur (on ne peut
+ * pas situer la déclaration par rapport à la date d'effet).
+ */
+export function regleDe(
+  signature: unknown,
+  actif: boolean,
+  avenant?: unknown,
+  recueAt?: Date,
+): RegleAttribution {
+  if (actif !== true) return null;
+  // Verrou : la règle ne s'applique jamais à un contrat qui ne la contient pas. Si le contrat en
+  // service (`CONTRAT_VERSION`) est antérieur à la première version qui porte la règle, on revient
+  // à la confirmation par le silence plutôt que d'appliquer une règle sans base contractuelle.
+  if (!versionAtteint(CONTRAT_VERSION, VERSION_REGLE_RENDEZ_VOUS)) return null;
+  if (versionAuMoins(signature, VERSION_REGLE_RENDEZ_VOUS)) return "rendez_vous";
+  const effet = dateEffetAvenant(avenant);
+  if (effet === null) return null;
+  if (!(recueAt instanceof Date) || !Number.isFinite(recueAt.getTime()))
+    throw new Error(
+      "regleDe : `recueAt` est obligatoire pour un avenant enregistré (la règle se situe par rapport à sa date d'effet).",
+    );
+  if (recueAt.getTime() < effet.getTime()) return null;
+  return versionAtteint(versionCibleAvenant(avenant), VERSION_REGLE_RENDEZ_VOUS)
     ? "rendez_vous"
     : null;
 }
@@ -85,16 +191,28 @@ export const DELAI_MINIMAL_BASCULE_JOURS = 30;
  * Marqueur de la clause transitoire de l'article 13.5 dans le TEXTE SIGNÉ archivé. La bascule ne
  * vaut que pour un apporteur dont le texte signé contient cette clause : une 2.8 signée avant
  * son ajout (même numéro de version, autre texte) n'a pas accepté cette exception.
+ *
+ * Un avenant, lui, ne range dans `texteAvenant` que le texte de l'AVENANT (sans ce marqueur) :
+ * sa clause se décide par l'empreinte du contrat joint (`texteContratSha256`).
  */
 export const MARQUEUR_CLAUSE_BASCULE =
   "Par exception, les présentations encore en attente d'attribution";
 
-/** Le texte signé archivé porte-t-il la clause transitoire ? Sans texte archivé : non. */
-export function texteSigneContientClauseBascule(signature: unknown): boolean {
-  if (typeof signature !== "object" || signature === null || Array.isArray(signature)) return false;
-  if (!Object.hasOwn(signature, "texte")) return false;
-  const texte = (signature as { texte?: unknown }).texte;
-  return typeof texte === "string" && texte.includes(MARQUEUR_CLAUSE_BASCULE);
+/**
+ * Le texte signé archivé porte-t-il la clause transitoire ? Sans texte archivé : non.
+ *
+ * Pour un avenant 2.8 ENREGISTRÉ, la clause est présente si et seulement si l'empreinte du
+ * contrat joint (`texteContratSha256`) figure parmi les contrats 2.8 qui la portent. Sinon, c'est
+ * le texte de la signature qui fait foi (contrat signé directement en 2.8).
+ */
+export function texteSigneContientClauseBascule(signature: unknown, avenant?: unknown): boolean {
+  if (dateEffetAvenant(avenant) !== null) {
+    const empreinte = empreinteContratAvenant(avenant);
+    return (
+      empreinte !== undefined && EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE.includes(empreinte)
+    );
+  }
+  return texteDeLaSignature(signature).includes(MARQUEUR_CLAUSE_BASCULE);
 }
 
 /**
@@ -120,17 +238,20 @@ export type MotifBasculeRefusee =
 /**
  * Cette présentation EN ATTENTE (`reservee`, sans ligne de réservation) passe-t-elle de l'ancienne
  * règle (silence) à la règle du rendez-vous ? Oui si l'interrupteur est allumé, l'apporteur est
- * `signe` à la version 2.8 ou plus, la date du silence n'est pas déjà atteinte (la présentation est alors
- * acquise, la confirmation tacite la traite) et le terme (`finReservation`) n'est pas déjà dépassé. Une prise de contact revenue en
+ * `signe` à la version 2.8 ou plus (ou porte un avenant 2.8 enregistré : `apporteur.avenant`), la
+ * date du silence n'est pas déjà atteinte (la présentation est alors acquise, la confirmation tacite
+ * la traite) et le terme (`finReservation`) n'est pas déjà dépassé. Une prise de contact revenue en
  * erreur suspend l'ancienne règle sans limite : la présentation peut avoir plus de 60 jours, elle
  * n'est pas basculée (l'appelant la signale). Ne modifie rien, rend le terme à enregistrer
  * (`termeApresBascule` : au moins 30 jours à compter de la bascule). Le texte signé archivé doit
- * contenir la clause transitoire (`MARQUEUR_CLAUSE_BASCULE`), sinon motif « version ».
+ * contenir la clause transitoire (`MARQUEUR_CLAUSE_BASCULE`) ; pour un avenant enregistré, c'est
+ * l'empreinte de son contrat joint (`texteContratSha256`) qui en décide. Sinon motif « version ». Pour un avenant, l'appelant passe
+ * `maintenant` = date d'effet de l'avenant (le terme vaut alors max(saisie + 60 j, effet + 30 j)).
  */
 export function basculeVersRendezVous(e: {
   statut: string;
   recueAt: Date;
-  apporteur: { statut: string; signature: unknown };
+  apporteur: { statut: string; signature: unknown; avenant?: unknown };
   /** La date de confirmation par le silence est atteinte : la présentation est déjà acquise (art. 3.2). */
   silenceAtteint: boolean;
   aUneLigne: boolean;
@@ -141,9 +262,9 @@ export function basculeVersRendezVous(e: {
   if (e.actif !== true) return { bascule: false, motif: "interrupteur" };
   if (e.statut !== "reservee" || e.aUneLigne) return { bascule: false, motif: "deja_reglee" };
   if (e.apporteur.statut !== "signe") return { bascule: false, motif: "statut_apporteur" };
-  if (!versionAuMoins(e.apporteur.signature, VERSION_REGLE_RENDEZ_VOUS))
+  if (!versionAuMoins(e.apporteur.signature, VERSION_REGLE_RENDEZ_VOUS, e.apporteur.avenant))
     return { bascule: false, motif: "version" };
-  if (!texteSigneContientClauseBascule(e.apporteur.signature))
+  if (!texteSigneContientClauseBascule(e.apporteur.signature, e.apporteur.avenant))
     return { bascule: false, motif: "version" };
   if (e.rebond) return { bascule: false, motif: "rebond" };
   if (e.silenceAtteint) return { bascule: false, motif: "silence_acquis" };

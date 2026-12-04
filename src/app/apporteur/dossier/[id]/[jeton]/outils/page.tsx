@@ -17,6 +17,7 @@ import { OUTILS_RESERVES } from "@/features/apporteurs-reseau/outils-communicati
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranEtat } from "../Coquille";
+import { EspaceCadre } from "../EspaceCadre";
 
 import { OutilsCommunication } from "./OutilsCommunication";
 
@@ -48,24 +49,29 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
     );
   }
   const nomComplet = `${dossier.prenom} ${dossier.nom}`.trim();
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
 
   return (
-    <Coquille titre="Mes outils de communication">
+    <EspaceCadre
+      actif="documents"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre="Mes outils de communication"
+    >
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">
         Des pièces prêtes à l&apos;emploi, conformes à la charte de marque : téléchargez-les ou
         copiez-les, sans rien retoucher. La mention « apporteur d&apos;affaires indépendant » y
         figure déjà.
       </p>
-      <OutilsCommunication
-        nomComplet={nomComplet}
-        lienCharte={`/apporteur/dossier/${dossier.id}/${jeton}/charte`}
-      />
+      <OutilsCommunication nomComplet={nomComplet} lienCharte={`${base}/charte`} />
       <a
-        href={`/apporteur/dossier/${dossier.id}/${jeton}`}
+        href={base}
         className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4"
       >
         ← Retour à mon espace
       </a>
-    </Coquille>
+    </EspaceCadre>
   );
 }

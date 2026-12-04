@@ -11,6 +11,8 @@
 
 import { prisma } from "@/lib/prisma";
 
+import { signalerErreurReseau } from "./signaler";
+
 /**
  * Le paiement intégral de CHAQUE facture demandée : par facture, le paiement le plus tardif de sa
  * commande (un devis ; sinon la facture seule). Sert à dater la prestation sur l'autofacture
@@ -20,8 +22,25 @@ import { prisma } from "@/lib/prisma";
 export async function paiementsIntegrauxParFacture(
   factureIds: readonly string[],
 ): Promise<Map<string, Date | null>> {
-  const out = new Map<string, Date | null>();
   try {
+    return await lirePaiementsIntegrauxParFacture(factureIds);
+  } catch (err) {
+    // Comportement inchangé (carte vide) ; on signale seulement.
+    signalerErreurReseau("paiement intégral : lecture échouée", err);
+    return new Map();
+  }
+}
+
+/**
+ * Même lecture, mais une requête échouée LÈVE : pour les appelants qui décident d'un fait à partir
+ * de la carte (constat des challenges) et ne doivent jamais confondre « lecture échouée » avec
+ * « pas de paiement ».
+ */
+export async function lirePaiementsIntegrauxParFacture(
+  factureIds: readonly string[],
+): Promise<Map<string, Date | null>> {
+  const out = new Map<string, Date | null>();
+  {
     const ids = [...new Set(factureIds)];
     if (ids.length === 0) return out;
     const cles = await prisma.factureFormation.findMany({
@@ -51,8 +70,6 @@ export async function paiementsIntegrauxParFacture(
       out.set(f.id, t ? new Date(Math.max(...t)) : null);
     }
     return out;
-  } catch {
-    return new Map();
   }
 }
 

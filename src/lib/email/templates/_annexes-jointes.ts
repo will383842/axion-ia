@@ -8,8 +8,9 @@ const LIBELLES: Readonly<Record<string, string>> = {
   "fiche-commissions": "la fiche des commissions",
   livret: "le livret",
   "guide-demarrage": "le guide de démarrage",
+  "fiche-loi-ia": "la fiche Loi IA",
 };
-const ORDRE = ["fiche-commissions", "livret", "guide-demarrage"] as const;
+const ORDRE = ["fiche-commissions", "livret", "guide-demarrage", "fiche-loi-ia"] as const;
 
 /** « la fiche des commissions, le livret et le guide de démarrage » */
 const enListe = (noms: readonly string[]): string =>
@@ -29,6 +30,7 @@ export const ID_ANNEXE_PAR_NOM_FICHIER: Readonly<Record<string, string>> = {
   "Fiche-des-commissions-Axion-IA.pdf": "fiche-commissions",
   "Livret-apporteur-Axion-IA.pdf": "livret",
   "Guide-de-demarrage-apporteur-Axion-IA.pdf": "guide-demarrage",
+  "Fiche-Loi-IA-Axion-IA.pdf": "fiche-loi-ia",
 };
 
 /** Gabarits dont la phrase « pièces jointes » doit refléter ce qui part RÉELLEMENT. */

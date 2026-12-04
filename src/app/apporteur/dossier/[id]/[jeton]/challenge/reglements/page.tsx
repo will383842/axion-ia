@@ -15,7 +15,7 @@ import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteu
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
-import { Coquille } from "../../Coquille";
+import { EspaceCadre } from "../../EspaceCadre";
 
 export const dynamic = "force-dynamic";
 
@@ -45,8 +45,17 @@ export default async function ReglementsPassesPage({ params }: PageProps) {
   } catch {
     notFound();
   }
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+
   return (
-    <Coquille titre="Règlements des challenges passés">
+    <EspaceCadre
+      actif="challenge"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre="Règlements des challenges passés"
+    >
       {lignes.length === 0 ? (
         <p className="text-fg-soft mt-5 text-[17px]">Aucun règlement de challenge passé.</p>
       ) : (
@@ -54,7 +63,7 @@ export default async function ReglementsPassesPage({ params }: PageProps) {
           {lignes.map((l) => (
             <li key={l.id}>
               <a
-                href={`/apporteur/dossier/${id}/${jeton}/challenge/reglement/${l.id}`}
+                href={`${base}/challenge/reglement/${l.id}`}
                 className="border-border bg-paper text-terracotta-deep block min-h-[48px] rounded-2xl border p-4 text-[17px] font-bold underline underline-offset-4"
               >
                 {l.titre}
@@ -67,11 +76,11 @@ export default async function ReglementsPassesPage({ params }: PageProps) {
         </ul>
       )}
       <a
-        href={`/apporteur/dossier/${id}/${jeton}`}
+        href={base}
         className="text-terracotta-deep mt-5 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
       >
         ← Retour à mon espace
       </a>
-    </Coquille>
+    </EspaceCadre>
   );
 }

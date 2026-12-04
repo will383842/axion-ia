@@ -21,7 +21,16 @@ const findMany = vi.fn();
 const creerPresentation = vi.fn();
 const enqueueEmail = vi.fn();
 const envoyer = vi.fn();
+const alerterEntreprisePresentee = vi.fn();
+const priseEnChargeSocieteOccupe = vi.fn();
 
+vi.mock("../occupation", () => ({
+  priseEnChargeSocieteOccupe: (...a: unknown[]) => priseEnChargeSocieteOccupe(...a),
+}));
+vi.mock("../file-attente", () => ({
+  consommerSiRedeclaration: vi.fn(async () => false),
+  lireIdsEnAttente: vi.fn(async () => new Set()),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: { findUnique: (...a: unknown[]) => findUnique(...a) },
@@ -42,6 +51,9 @@ vi.mock("../reservation-presentation", () => ({
   lireIdsEnGrace: async () => [],
 }));
 vi.mock("../envois", () => ({ envoyer: (...a: unknown[]) => envoyer(...a) }));
+vi.mock("../alerte-telegram", () => ({
+  alerterEntreprisePresentee: (...a: unknown[]) => alerterEntreprisePresentee(...a),
+}));
 vi.mock("@/server/queue/queues", () => ({
   enqueueEmail: (...a: unknown[]) => enqueueEmail(...a),
 }));
@@ -68,6 +80,8 @@ beforeEach(() => {
   findMany.mockResolvedValue([]);
   creerPresentation.mockResolvedValue({ ok: true, id: "p1" });
   enqueueEmail.mockResolvedValue({ garePourValidation: false });
+  alerterEntreprisePresentee.mockResolvedValue("envoye");
+  priseEnChargeSocieteOccupe.mockResolvedValue(false);
 });
 
 describe("declarerEntreprise", () => {
@@ -90,6 +104,58 @@ describe("declarerEntreprise", () => {
     expect(JSON.stringify(payload)).not.toContain("claire@exemple.fr");
     expect(JSON.stringify(payload)).not.toContain("Durand");
     expect(envoyer).not.toHaveBeenCalled();
+    // Telegram : salon DÉDIÉ, prénom + initiale seulement, ville encore inconnue.
+    expect(alerterEntreprisePresentee).toHaveBeenCalledWith({
+      presentationId: "p1",
+      denomination: "Boulangerie Martin",
+      ville: null,
+      recueAt: MAINTENANT,
+      prenom: "x",
+      nom: "y",
+      lienConsole: expect.stringContaining("/apporteurs/entreprises?onglet=a-traiter"),
+    });
+  });
+
+  it("T2 : Telegram reçoit la ville lue au registre", async () => {
+    creerPresentation.mockResolvedValue({
+      ok: true,
+      id: "p1",
+      ville: "LYON 6EME",
+      etatRegistre: "active",
+    });
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
+    expect(alerterEntreprisePresentee.mock.calls[0]![0].ville).toBe("LYON 6EME");
+  });
+
+  it("T2 : registre indisponible = déclaration acceptée, ville inconnue", async () => {
+    creerPresentation.mockResolvedValue({
+      ok: true,
+      id: "p1",
+      ville: null,
+      etatRegistre: "indisponible",
+    });
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
+    expect(alerterEntreprisePresentee.mock.calls[0]![0].ville).toBeNull();
+  });
+
+  it("T2 : établissement fermé = acceptée, signalée dans la ville de l'alerte", async () => {
+    creerPresentation.mockResolvedValue({
+      ok: true,
+      id: "p1",
+      ville: "LYON 6EME",
+      etatRegistre: "fermee",
+    });
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
+    expect(alerterEntreprisePresentee.mock.calls[0]![0].ville).toBe(
+      "LYON 6EME (établissement fermé au registre)",
+    );
+    // REFUSER_SI_FERME = false : l'option transmise ne refuse pas.
+    expect(creerPresentation.mock.calls[0]![2]).toEqual({ refuserSiFerme: false });
+  });
+
+  it("une panne de l'alerte Telegram n'annule pas la déclaration", async () => {
+    alerterEntreprisePresentee.mockRejectedValue(new Error("telegram"));
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: true });
   });
 
   it("refuse un apporteur dont le contrat n'est pas signé", async () => {
@@ -127,6 +193,15 @@ describe("declarerEntreprise", () => {
       message: MESSAGE_DEJA,
     });
     expect(creerPresentation).not.toHaveBeenCalled();
+  });
+
+  it("art. 3.5 : une entreprise prise en charge par la Société est REÇUE comme derrière un apporteur", async () => {
+    priseEnChargeSocieteOccupe.mockResolvedValue(true);
+    expect((await declarerEntreprise(ID, BONNE, MAINTENANT)).ok).toBe(true);
+    expect(creerPresentation).toHaveBeenCalledTimes(1);
+    // La règle vit DANS `creerPresentation`, sous le verrou par SIREN : le formulaire lui délègue
+    // tout (ici simulé) et n'ajoute aucun refus ni aucun message propre à la Société.
+    expect(creerPresentation.mock.calls[0]![0]).toMatchObject({ siret: BONNE.siret });
   });
 
   it("🔑 point 1 : la fenêtre de 30 jours d'une réservation échue ne bloque pas l'apporteur lui-même (art. 3.2, 3.4 bis)", async () => {

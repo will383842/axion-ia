@@ -7,10 +7,14 @@
 //     statut 404 (`not-found.tsx`) : rien ne dit lequel ;
 //   · dossier en cours ou à compléter → le parcours en 4 étapes (`DossierEnLigne`) ;
 //   · à vérifier → « Dossier reçu », plus rien ne se modifie ;
-//   · signé → « Votre contrat est signé », la déclaration d'entreprise (art. 3.2 du
-//     contrat) avec la liste de SES déclarations, et le dépôt des pièces de vigilance
-//     (attestation URSSAF, extrait d'immatriculation), demandées à 5 000 € puis tous
-//     les 6 mois.
+//   · signé → l'ACCUEIL de l'espace (`EspaceCadre`, onglet « Accueil ») : les alertes en
+//     haut (préavis de résiliation, attestations de vigilance — URSSAF, extrait
+//     d'immatriculation — demandées à 5 000 € puis tous les 6 mois, avec leur dépôt), le
+//     héros « Déclarer une entreprise », les vignettes, le mini-graphique des versements,
+//     les dernières nouvelles, le challenge, le compte bancaire et le contrat signé. La
+//     déclaration d'entreprise (art. 3.2), SES déclarations, les documents, la grille et
+//     les outils vivent sur leurs propres onglets : l'accueil ne porte plus ces liens, la
+//     navigation les remplace.
 //
 // Rendu à la demande (`force-dynamic`), jamais au build : `lireDossierParLien` refuse
 // lui-même la base factice (contrat `stub.invalid`, `AGENTS.md`).
@@ -20,39 +24,110 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
+import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
+import { LIBELLE_ETAT_DECLARATION } from "@/features/apporteurs-reseau/declaration-regles";
 import { lireDossierParLien, vigilanceDemandeeA } from "@/features/apporteurs-reseau/donnees";
-import {
-  AIDE_PIECE,
-  LIBELLE_PIECE,
-  PIECES_VIGILANCE,
-  PROTECTION_MOIS,
-} from "@/features/apporteurs-reseau/regles";
+import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
+import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
+import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import {
   etatDeLaPage,
+  registreIndisponibleMarque,
   libelleMotif,
   manquesDuDossier,
+  piecesDemandees,
+  piecesDeposables,
   valeursDuContrat,
 } from "@/features/apporteurs-reseau/signature";
+import {
+  lireProchainRendezVous,
+  lireStatsEspace,
+} from "@/features/apporteurs-reseau/stats-espace-lecture";
 
-import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
-import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
+import { BarresMois } from "./BarresMois";
 import {
+  AnnonceChallenge,
   EncartChallenge,
   LienReglementsPasses,
+  lireAnnoncePourEspace,
   lireEncartPourEspace,
 } from "./challenge/EncartChallenge";
 import { ContratLisible } from "./ContratLisible";
+import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { TEXTES_PAGE } from "./ma-page/textes";
 import { Coquille, EcranEtat } from "./Coquille";
-import { DeclarationEntreprise } from "./DeclarationEntreprise";
-import { lignesComment } from "./textes-comment";
 import { DepotPiece } from "./DepotPiece";
 import { DossierEnLigne, type DossierPublic } from "./DossierEnLigne";
-import { ListeDeclarations } from "./ListeDeclarations";
+import { EspaceCadre } from "./EspaceCadre";
 import { TEXTES } from "./textes";
+import { TEXTES_ESPACE } from "./textes-espace";
+import { MonCompteBancaire, type VueCompte } from "./MonCompteBancaire";
+import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
+import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
 
 export const dynamic = "force-dynamic";
+
+const jourParis = (d: Date) =>
+  d.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  });
+
+const euros = (cents: number) =>
+  `${(cents / 100).toLocaleString("fr-FR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} €`;
+
+const LIEN =
+  "text-terracotta-deep inline-flex min-h-[44px] items-center gap-2 text-[17px] font-bold underline underline-offset-4";
+
+/** Une vignette de l'accueil : un libellé, une valeur (ou un tiret, jamais un « 0 € »). */
+function Vignette({
+  libelle,
+  fond,
+  children,
+}: {
+  libelle: string;
+  fond: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={`rounded-2xl p-4 ${fond}`}>
+      <p className="text-[14px] font-semibold">{libelle}</p>
+      <div className="mt-1 text-[20px] font-bold">{children}</div>
+    </div>
+  );
+}
+
+/** « Mon compte bancaire » : jamais une erreur de lecture ne casse l'espace (la section disparaît). */
+async function vueSectionCompte(apporteurId: string): Promise<VueCompte | null> {
+  try {
+    const s = await lireSectionCompte(apporteurId, false);
+    const base = { fin4: s.fin4, demandeId: s.demandeId };
+    switch (s.etat.etat) {
+      case "absente":
+        return null;
+      case "confirmee":
+        return {
+          ...base,
+          etat: "confirmee",
+          demandee: jourParis(s.demandeeAt ?? new Date()),
+          reponse: jourParis(dateReponseAuPlusTot(s.confirmeeAt ?? new Date())),
+        };
+      case "refusee":
+        return { ...base, etat: "refusee", motif: s.etat.motif };
+      default:
+        return { ...base, etat: s.etat.etat };
+    }
+  } catch {
+    return null;
+  }
+}
 
 export const metadata: Metadata = {
   title: "Votre dossier d'apporteur — Axion-IA",
@@ -80,9 +155,10 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   }
   const dossier = await lireDossierParLien(id, jeton);
   if (!dossier) notFound();
-  // MODE RESTREINT (2026-10-07) : retiré du réseau, avec de l'argent encore en jeu. Seul le
-  // dépôt des attestations de vigilance reste ouvert — ni signature, ni déclaration, ni
-  // dossier (les actions le refusent aussi).
+  // MODE RESTREINT (2026-10-07) : retiré du réseau ou contrat résilié, avec de l'argent
+  // encore en jeu. Seul le dépôt des attestations de vigilance reste ouvert — ni signature,
+  // ni déclaration, ni dossier (les actions le refusent aussi). Sans argent en jeu, la
+  // lecture a déjà rendu `null` : le lien de l'espace est coupé.
   if (dossier.restreint) {
     return (
       <Coquille titre={TEXTES.bonjour(dossier.prenom)}>
@@ -117,6 +193,13 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const titre = TEXTES.bonjour(dossier.prenom);
 
   if (etat === "a_verifier") {
+    // Pièces à déposer : celles demandées par la console ET, registre muet, le Kbis (même calcul
+    // serveur que le dépôt) : un dépôt par type.
+    const demandees = piecesDeposables("a_verifier", {
+      kbisExige: registreIndisponibleMarque(dossier.declarations),
+      demandees: piecesDemandees(dossier),
+    });
+    const seulKbis = demandees.length === 1 && demandees[0] === "immatriculation";
     return (
       <Coquille titre={titre}>
         <EcranEtat
@@ -124,94 +207,274 @@ export default async function DossierApporteurPage({ params }: PageProps) {
           titre={TEXTES.recuTitre}
           ligne={TEXTES.recuLigne}
         />
+        {demandees.length > 0 ? (
+          <section
+            aria-label={seulKbis ? TEXTES.kbisTitre : TEXTES.piecesDemandeesTitre}
+            className="mt-5"
+          >
+            <h2 className="font-serif text-[22px] font-medium">
+              {seulKbis ? TEXTES.kbisTitre : TEXTES.piecesDemandeesTitre}
+            </h2>
+            <p className="text-fg-soft mt-1 mb-3 text-[16px]">
+              {seulKbis ? TEXTES.kbisLigne : TEXTES.piecesDemandeesLigne}
+            </p>
+            <ul className="grid gap-3">
+              {demandees.map((t) => {
+                const p = dossier.pieces.find((x) => x.type === t) ?? null;
+                return (
+                  <DepotPiece
+                    key={t}
+                    id={dossier.id}
+                    jeton={jeton}
+                    type={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    aide={t === "immatriculation" ? TEXTES.kbisAide : AIDE_PIECE[t]}
+                    piece={
+                      p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null
+                    }
+                    motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
+                    avecDate={false}
+                  />
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
       </Coquille>
     );
   }
 
   if (etat === "signe") {
-    const declarations = await lireDeclarationsDe(dossier.id);
-    // Les attestations ne sont « demandées » qu'à l'approche du seuil : avant, pas de dépôt proposé.
-    const vigilance = await vigilanceDemandeeA(dossier.id);
-    // Préavis de résiliation en cours (lot L1b) : une ligne d'information, rien à faire.
-    const fin = await lireResiliationEnCours(dossier.id);
-    const encartChallenge = await lireEncartPourEspace();
+    const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+    const maintenant = new Date();
+    // Interrupteur « Mes commissions » : éteint, ni l'état de compte ni les statistiques ne sont lus.
+    const commissions = mesCommissionsActive();
+    // Toutes les lectures en parallèle : l'accueil ne fait attendre personne.
+    const [
+      vigilance,
+      fin,
+      encartChallenge,
+      annonceChallenge,
+      sectionCompte,
+      declarations,
+      espaceCommissions,
+      stats,
+      prochainRdv,
+      pagePossible,
+    ] = await Promise.all([
+      // Les attestations ne sont « demandées » qu'à l'approche du seuil : avant, pas de dépôt proposé.
+      vigilanceDemandeeA(dossier.id),
+      // Préavis de résiliation en cours (lot L1b) : une ligne d'information, rien à faire.
+      lireResiliationEnCours(dossier.id),
+      lireEncartPourEspace(),
+      // Dès le 20, l'annonce du mois suivant s'AJOUTE à l'encart en cours (elle ne le remplace pas).
+      lireAnnoncePourEspace(),
+      vueSectionCompte(dossier.id),
+      lireDeclarationsDe(dossier.id),
+      commissions
+        ? lireEspaceCommissions({ id: dossier.id, regimeTva: dossier.regimeTva }, maintenant)
+        : Promise.resolve(null),
+      commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
+      lireProchainRendezVous(dossier.id, maintenant),
+      // « Ma page sur le site » : proposée seulement si la clause est en vigueur pour ce contrat.
+      pageEquipeDemandable(dossier),
+    ]);
+
+    // Le virement annoncé le plus proche : celui dont l'échéance vient en premier.
+    const virements = espaceCommissions
+      ? [...espaceCommissions.virements].sort(
+          (a, b) => a.echeanceLe.getTime() - b.echeanceLe.getTime(),
+        )
+      : [];
+    const prochainVirement = virements[0] ?? null;
+    // « Entreprises suivies » : tout ce qui n'est pas terminé (expiré ou non disponible).
+    const enCours = declarations.filter(
+      (d) => d.etat !== "expiree" && d.etat !== "non_disponible",
+    ).length;
+    // Les six derniers mois de la période lue (12 mois), du plus ancien au plus récent.
+    const mois6 = stats ? stats.mois.slice(-6) : [];
+    const maxVerse = Math.max(0, ...mois6.map((m) => m.verseCents));
+
     return (
-      <Coquille titre={titre}>
-        <EcranEtat
-          pastilleTexte={TEXTES.signePastille}
-          titre={TEXTES.signeTitre}
-          ligne={`${vigilance ? TEXTES.signeLigneVigilance : TEXTES.signeLigne}${fin ? ` ${TEXTES.preavisLigne(fin.dernierJourLe)}` : ""}`}
-          succes
-        >
-          {dossier.aContratSigne ? (
-            <a
-              href={`/apporteur/dossier/${dossier.id}/${jeton}/contrat?dl=1`}
-              target="_blank"
-              rel="noopener"
-              className="text-terracotta-deep mt-4 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4"
-            >
-              ↓ {TEXTES.telechargerSigne}
-            </a>
-          ) : null}
-        </EcranEtat>
-        {/* Challenge publié : la règle seulement (invitation libre). */}
-        <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={jeton} />
-        <LienReglementsPasses id={dossier.id} jeton={jeton} />
-        <DeclarationEntreprise
-          id={dossier.id}
-          jeton={jeton}
-          lignesComment={lignesComment(
-            dossier.regleAttribution ?? null,
-            PROTECTION_MOIS,
-            RESERVATION_PROVISOIRE_JOURS,
-          )}
-        />
-        <ListeDeclarations
-          declarations={declarations}
-          contratDepuis2_8={dossier.contratDepuis2_8 === true}
-        />
-        {/* Tout ce qui lui a été remis, au même endroit (2026-11-25). */}
-        <a
-          href={`/apporteur/dossier/${dossier.id}/${jeton}/documents`}
-          className="border-terracotta-deep text-terracotta-deep mt-5 flex min-h-[48px] items-center gap-2 rounded-2xl border-2 px-5 py-3 text-[17px] font-bold"
-        >
-          Mes documents : contrat, fiche des commissions, charte →
-        </a>
-        {/* La grille de référence des commissions, réservée aux apporteurs (2026-10-09). */}
-        <a
-          href={`/apporteur/dossier/${dossier.id}/${jeton}/commissions`}
-          className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4"
-        >
-          Voir la grille de référence des commissions →
-        </a>
-        {/* Les pièces prêtes à l'emploi pour parler d'Axion-IA (art. 22 bis, 2026-10-09). */}
-        <a
-          href={`/apporteur/dossier/${dossier.id}/${jeton}/outils`}
-          className="text-terracotta-deep mt-1 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4"
-        >
-          Mes outils de communication : bannière, visuels, textes, logo →
-        </a>
-        {vigilance ? (
-          <ul className="mt-5 grid gap-3">
-            {PIECES_VIGILANCE.map((t) => {
-              const p = dossier.pieces.find((x) => x.type === t) ?? null;
-              return (
-                <DepotPiece
-                  key={t}
-                  id={dossier.id}
-                  jeton={jeton}
-                  type={t}
-                  libelle={LIBELLE_PIECE[t]}
-                  aide={AIDE_PIECE[t]}
-                  piece={p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null}
-                  motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
-                  avecDate={t === "vigilance"}
-                />
-              );
-            })}
-          </ul>
+      <EspaceCadre
+        actif="accueil"
+        base={base}
+        id={dossier.id}
+        jeton={jeton}
+        prenom={dossier.prenom}
+        titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
+      >
+        {/* 1. Les alertes, en haut, là où elles étaient déjà : préavis, vigilance et dépôt. */}
+        {vigilance || fin ? (
+          <section className="mt-4 grid gap-3">
+            {fin ? (
+              <p className="bg-paper border-border rounded-2xl border p-4 text-[16px]">
+                {TEXTES.preavisLigne(fin.dernierJourLe)}
+              </p>
+            ) : null}
+            {vigilance ? (
+              <>
+                <p className="bg-paper border-border rounded-2xl border p-4 text-[16px]">
+                  {TEXTES.signeLigneVigilance}
+                </p>
+                <ul className="grid gap-3">
+                  {PIECES_VIGILANCE.map((t) => {
+                    const p = dossier.pieces.find((x) => x.type === t) ?? null;
+                    return (
+                      <DepotPiece
+                        key={t}
+                        id={dossier.id}
+                        jeton={jeton}
+                        type={t}
+                        libelle={LIBELLE_PIECE[t]}
+                        aide={AIDE_PIECE[t]}
+                        piece={
+                          p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null
+                        }
+                        motifLibelle={
+                          p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null
+                        }
+                        avecDate={t === "vigilance"}
+                      />
+                    );
+                  })}
+                </ul>
+              </>
+            ) : null}
+          </section>
         ) : null}
-      </Coquille>
+
+        {/* 2. Le héros : la seule action de l'accueil. */}
+        <section className="bg-terracotta mt-5 rounded-3xl p-6 text-white">
+          <h2 className="font-serif text-[22px] font-medium">Une entreprise à nous présenter ?</h2>
+          <p className="mt-2 text-[16px] leading-relaxed">
+            Déclarez-la en quelques champs : elle rejoint ensuite « Mes entreprises ».
+          </p>
+          <a
+            href={`${base}/entreprises#declarer`}
+            className="text-terracotta-deep mt-4 inline-flex min-h-[48px] items-center rounded-full bg-white px-5 font-bold"
+          >
+            + Déclarer une entreprise
+          </a>
+        </section>
+
+        {/* 3. Les vignettes : deux par ligne sur téléphone, quatre sur ordinateur. */}
+        <section
+          className="mt-5 grid grid-cols-2 gap-3 min-[900px]:grid-cols-4"
+          aria-label="En un coup d'oeil"
+        >
+          {commissions ? (
+            <Vignette libelle="Prochain virement" fond="bg-mocha text-mocha-fg">
+              {prochainVirement ? (
+                <>
+                  <p>
+                    {prochainVirement.montants === null
+                      ? "En vérification"
+                      : `${euros(prochainVirement.montants.htCents)} HT`}
+                  </p>
+                  <p className="text-[14px] font-semibold">
+                    {jourParis(prochainVirement.echeanceLe)}
+                  </p>
+                </>
+              ) : (
+                "—"
+              )}
+            </Vignette>
+          ) : null}
+          <Vignette libelle="Entreprises suivies" fond="bg-paper border-border border">
+            {enCours}
+          </Vignette>
+          {stats ? (
+            <Vignette libelle="Versé sur 12 mois" fond="bg-sage-soft text-fg">
+              {stats.verseCentsPeriode > 0 ? euros(stats.verseCentsPeriode) : "—"}
+            </Vignette>
+          ) : null}
+          <Vignette libelle="Prochain rendez-vous" fond="bg-sand text-fg">
+            {prochainRdv ? (
+              <>
+                <p className="truncate">{prochainRdv.denomination}</p>
+                <p className="text-[14px] font-semibold">{jourParis(prochainRdv.le)}</p>
+              </>
+            ) : (
+              "—"
+            )}
+          </Vignette>
+        </section>
+
+        {/* 4. Les versements des six derniers mois, et le détail dans l'onglet « Stats ». */}
+        {stats ? (
+          <section className="mt-6" aria-labelledby="verse-6-mois">
+            <h2 id="verse-6-mois" className="font-serif text-[22px] font-medium">
+              Versé ces 6 derniers mois
+            </h2>
+            <BarresMois mois={mois6} valeur="verseCents" max={maxVerse} couleur="bg-terracotta" />
+            <a href={`${base}/stats`} className={`${LIEN} mt-2`}>
+              Voir mes statistiques →
+            </a>
+          </section>
+        ) : null}
+
+        {/* 5. Les trois dernières déclarations, et le reste dans l'onglet « Entreprises ». */}
+        <section className="mt-6" aria-labelledby="dernieres-nouvelles">
+          <h2 id="dernieres-nouvelles" className="font-serif text-[22px] font-medium">
+            Dernières nouvelles
+          </h2>
+          {declarations.length === 0 ? (
+            <p className="text-fg-soft mt-2 text-[16px]">
+              Aucune entreprise déclarée pour le moment.
+            </p>
+          ) : (
+            <ul className="mt-2 grid gap-2">
+              {declarations.slice(0, 3).map((d) => (
+                <li
+                  key={d.id}
+                  className="bg-paper border-border flex items-start justify-between gap-3 rounded-2xl border p-4"
+                >
+                  <p className="min-w-0 truncate text-[17px] font-bold">{d.denomination}</p>
+                  <span className="text-fg-soft shrink-0 text-[14px] font-semibold">
+                    {LIBELLE_ETAT_DECLARATION[d.etat]}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <a href={`${base}/entreprises`} className={`${LIEN} mt-2`}>
+            Toutes mes entreprises →
+          </a>
+        </section>
+
+        {/* 6. Challenge publié : la règle seulement (invitation libre). */}
+        <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={jeton} />
+        {/* 6 bis. L'annonce du mois suivant s'ajoute à l'encart, jamais à sa place. */}
+        <AnnonceChallenge vue={annonceChallenge} id={dossier.id} jeton={jeton} />
+        <LienReglementsPasses id={dossier.id} jeton={jeton} />
+
+        {/* 6 ter. Ma page sur le site (lot 39) : un seul bloc, vers l'écran dédié. */}
+        {pagePossible ? (
+          <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
+            <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>
+            <p className="text-fg-soft mt-1 text-[16px]">{TEXTES_PAGE.accueilLigne}</p>
+            <a href={`${base}/ma-page`} className={`${LIEN} mt-2`}>
+              {TEXTES_PAGE.accueilBouton}
+            </a>
+          </section>
+        ) : null}
+
+        {/* 7. Le compte bancaire, puis le contrat signé. */}
+        {sectionCompte ? (
+          <MonCompteBancaire id={dossier.id} jeton={jeton} vue={sectionCompte} />
+        ) : null}
+        {dossier.aContratSigne ? (
+          <a
+            href={`${base}/contrat?dl=1`}
+            target="_blank"
+            rel="noopener"
+            className="text-terracotta-deep mt-5 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4"
+          >
+            ↓ {TEXTES.telechargerSigne}
+          </a>
+        ) : null}
+      </EspaceCadre>
     );
   }
 
@@ -219,6 +482,7 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   const publicDossier: DossierPublic = {
     id: dossier.id,
     jeton,
+    kbisExige: registreIndisponibleMarque(dossier.declarations),
     statut: dossier.statut === "a_completer" ? "a_completer" : "dossier_en_cours",
     prenom: dossier.prenom,
     nom: dossier.nom,

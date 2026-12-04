@@ -31,6 +31,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import {
+  lireChallengeDuMois,
   lireEncartChallenge,
   lireReglementChallenge,
   listerReglementsPasses,
@@ -373,5 +374,23 @@ describe("archivage et lectures", () => {
     expect(w.statut).toBe("publie");
     expect(w.debutLe).toEqual({ lte: j("2026-12-10") });
     expect(w.finLe).toEqual({ gte: j("2026-12-10") });
+  });
+  // Les bornes valent EXACTEMENT `deJour(aujourdhui)` : une mutation qui ignore le paramètre
+  // (new Date()) est tuée par ces trois dates, dont les deux bornes inclusives.
+  it.each([
+    ["le premier jour (borne incluse)", "2026-12-01"],
+    ["un jour courant", "2026-12-10"],
+    ["le dernier jour (borne incluse)", "2026-12-31"],
+  ])("challenge du mois : %s, bornes exactes de l'argument", async (_n, aujourdhui) => {
+    h.findFirst.mockResolvedValueOnce(ligne({}));
+    expect(await lireChallengeDuMois(aujourdhui)).toEqual({
+      titre: "T",
+      periode: "entre le 1er et le 31 décembre 2026",
+      reglement: "R",
+    });
+    const w = h.findFirst.mock.calls[0]![0].where;
+    expect(w.statut).toBe("publie");
+    expect(w.debutLe).toEqual({ lte: j(aujourdhui) });
+    expect(w.finLe).toEqual({ gte: j(aujourdhui) });
   });
 });

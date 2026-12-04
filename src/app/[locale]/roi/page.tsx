@@ -42,11 +42,13 @@
 // hypothèses réutilise `FaqAccordion`, qui est en `<details>/<summary>` pur :
 // zéro octet ajouté au First Load JS.
 
+import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { ArrowRight, Clock, ListChecks, Route, ShieldCheck } from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
@@ -75,6 +77,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import { getPageImages } from "@/lib/seo/page-images";
+import { dateRoute } from "@/lib/seo/fraicheur";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -83,8 +86,11 @@ interface Props {
 
 const PATH = "/roi";
 
-/** Date de dernière révision éditoriale du modèle — alimente `dateModified`. */
-const MODEL_REVISED_AT = "2026-08-12T00:00:00.000Z";
+/**
+ * Date de dernière révision du modèle — alimente `dateModified` et la date affichée.
+ * Même source que le `<lastmod>` du sitemap (`dateRoute`) : les deux ne peuvent plus diverger.
+ */
+const MODEL_REVISED_AT = dateRoute(PATH);
 
 export const revalidate = 3600;
 
@@ -417,8 +423,9 @@ export default async function RoiPage({ params, searchParams }: Props) {
       <JsonLd data={buildFaqSpeakableJsonLd({ items: faqItems, dateModified: MODEL_REVISED_AT })} />
 
       <div className="bg-halo-warm">
-        <Container className="pt-6">
+        <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 pt-6">
           <Breadcrumbs items={breadcrumbItems} />
+          <DateMiseAJour iso={MODEL_REVISED_AT} locale={locale} />
         </Container>
       </div>
 
@@ -744,6 +751,9 @@ export default async function RoiPage({ params, searchParams }: Props) {
           </ul>
         </details>
       </Section>
+
+      {/* Infographies reçues pour cette page — avant le CTA final. */}
+      <InfographiesDeLaPage chemin="/fr/roi" locale={loc} />
 
       {/* ── CTA FINAL ────────────────────────────────────────────────────── */}
       <CtaBlock

@@ -37,7 +37,8 @@
 // `admin-job-applications/reads.ts`.
 
 import { prisma } from "@/lib/prisma";
-import { decryptPii } from "@/lib/pii-crypto";
+import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
+import { normaliserAdresses } from "@/features/admin-emails/emails-de-la-personne";
 import { estApporteur as estDetailsApporteur } from "@/lib/commercial-application/est-apporteur";
 
 /** Les deux mondes, tenus séparés jusque dans le type. */
@@ -64,6 +65,31 @@ export interface FichePersonne {
   compte: Record<MondeTrace, number>;
   /** Vrai si la personne existe des DEUX côtés : le cas qui justifie la fiche. */
   desDeuxCotes: boolean;
+  /**
+   * TOUTES les adresses connues de la personne, déchiffrées et normalisées.
+   *
+   * 🔑 C'est par ADRESSE que se relit son journal d'e-mails (`EmailLog.recipient`
+   * est en clair, `citext`) — et pas par entité : l'e-mail « apporteur-issue-retenu »
+   * part sur la clé de sa candidature, pas sur celle de son dossier. Les colonnes
+   * d'identité, elles, sont chiffrées à IV aléatoire : il faut donc les DÉCHIFFRER
+   * avant de bâtir la liste, sans quoi la comparaison ne rendrait jamais rien et la
+   * fiche paraîtrait simplement muette.
+   *
+   * Une personne peut en avoir plusieurs, et elles restent toutes vivantes : le
+   * tunnel a enregistré `Submission.contactEmail`, puis le dossier a pris
+   * `JobApplication.email` ; un changement d'adresse en cours de route laisse les
+   * deux. N'en garder qu'une reproduirait le défaut d'origine — un écran qui dit
+   * « 0 » alors que le courrier est parti.
+   *
+   * Liste VIDE quand aucune adresse n'est relisible : l'appelant ne doit alors
+   * rien interroger, surtout pas le journal entier.
+   *
+   * ⚠️ Bornée aux traces que cette fiche lit (50 par monde, les plus récentes) :
+   * une adresse abandonnée au-delà de cette fenêtre n'y est pas. C'est la limite
+   * de l'écran, pas un choix de lecture — et elle est dite ici plutôt que de
+   * laisser croire à une exhaustivité qu'aucune requête ne peut tenir.
+   */
+  adresses: string[];
 }
 
 function dechiffrer(v: string | null | undefined): string | null {
@@ -74,6 +100,20 @@ function dechiffrer(v: string | null | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Une adresse relue — et REJETÉE si ce n'en est pas une.
+ *
+ * ⚠️ `decryptPii` ne lève pas quand la clé manque : il rend
+ * `PII_DECRYPT_PLACEHOLDER`, « [encrypted — key missing] ». Sans ce filtre, ce
+ * texte entrerait dans la liste des adresses : il s'afficherait comme si c'était
+ * celle de la personne, et partirait dans un `recipient IN (…)` qui ne peut rien
+ * trouver. Une adresse qu'on ne sait pas relire est une adresse qu'on n'a pas.
+ */
+function adresseDechiffree(v: string | null | undefined): string | null {
+  const clair = dechiffrer(v);
+  return clair !== null && isDecryptedEmailUsable(clair) ? clair : null;
 }
 
 /**
@@ -91,13 +131,22 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
     traces: [],
     compte: { apporteur: 0, emploi: 0, autre: 0 },
     desDeuxCotes: false,
+    adresses: [],
   };
   if (!empreinte || !/^[0-9a-f]{64}$/i.test(empreinte)) return vide;
 
   const [submissions, candidatures, participations] = await Promise.all([
     prisma.submission.findMany({
       where: { contactEmailHash: empreinte },
-      select: { id: true, type: true, details: true, submittedAt: true, contactName: true },
+      select: {
+        id: true,
+        type: true,
+        details: true,
+        submittedAt: true,
+        contactName: true,
+        // CHIFFRÉE (`encryptPii`) : lue ici pour être déchiffrée, jamais comparée.
+        contactEmail: true,
+      },
       orderBy: { submittedAt: "desc" },
       take: 50,
     }),
@@ -110,6 +159,8 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
         firstName: true,
         lastName: true,
         offerTitleSnap: true,
+        // CHIFFRÉE elle aussi (IV aléatoire) — même raison.
+        email: true,
       },
       orderBy: { submittedAt: "desc" },
       take: 50,
@@ -205,11 +256,22 @@ export async function lireFichePersonne(empreinte: string): Promise<FichePersonn
   const compte: Record<MondeTrace, number> = { apporteur: 0, emploi: 0, autre: 0 };
   for (const t of traces) compte[t.monde] += 1;
 
+  // Les adresses de la personne : celles de ses messages reçus, puis celles de
+  // ses candidatures à une offre. Les rendez-vous n'en portent aucune (seule
+  // leur empreinte est enregistrée) : il n'y a rien de plus à lire de ce côté.
+  // `normaliserAdresses` (le SSOT) met en minuscules, dédoublonne et écarte les
+  // vides — sans lui, deux écritures de la même adresse feraient deux adresses.
+  const adresses = normaliserAdresses([
+    ...submissions.map((s) => adresseDechiffree(s.contactEmail)),
+    ...candidatures.map((c) => adresseDechiffree(c.email)),
+  ]);
+
   return {
     empreinte,
     nom,
     traces,
     compte,
     desDeuxCotes: compte.apporteur > 0 && compte.emploi > 0,
+    adresses,
   };
 }

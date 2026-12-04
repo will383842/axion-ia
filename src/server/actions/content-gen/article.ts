@@ -24,6 +24,7 @@ import {
   type IndexingLifecycleEvent,
 } from "@/server/content-gen/indexing/enqueue";
 import { buildArticleUrl } from "@/server/content-gen/indexing/url-builder";
+import { controlerMiseAJourPorte } from "@/server/content-gen/porte-qualite-mise-a-jour-io";
 // Note : audit indexation 2026-05-15 P0-5 — `recordArticleSlugChange` helper
 // existe (slug-history.ts) pour les callers qui n'ont pas accès à une tx
 // Prisma (futur admin-case-studies/admin-help). Ici on utilise directement
@@ -195,6 +196,27 @@ export async function updateArticle(input: UpdateArticleInput): Promise<void> {
     if (!article) throw new Error("article_not_found");
     const t = article.translations[0];
     if (!t) throw new Error("translation_fr_not_found");
+
+    // Q15 : édition manuelle = porte en avertissement (un humain assume), B01 et B03 bloquants.
+    // Drapeau éteint : « inerte », aucun accès base. Le verdict (mode « maj ») reste visible
+    // en console ; une erreur de la porte refuse l'écriture (aucun chemin sans verdict).
+    const porte = await controlerMiseAJourPorte(
+      {
+        articleId: input.articleId,
+        contentType: article.isNews ? "blog_from_rss" : "blog_article",
+        titre: input.title,
+        metaDescription: input.metaDescription ?? null,
+        corpsHtml: cleanBody,
+        datePublished: article.publishedAt?.toISOString() ?? null,
+        dateModified: null,
+        corpsDejaPublie: t.body,
+        miseAJourDeLaPageProprietaire: true,
+      },
+      "manuel",
+    );
+    if (porte.action === "retenir") {
+      throw new Error(`porte_qualite: ${porte.raison}`);
+    }
 
     const newSlug = input.slug && input.slug.length > 0 ? input.slug : t.slug;
     const slugChanged = newSlug !== t.slug;
@@ -390,6 +412,30 @@ export async function unarchiveArticle(articleId: string): Promise<void> {
     if (!article) throw new Error("article_not_found");
     if (article.status !== "archived") throw new Error("article_not_archived");
 
+    const t = article.translations[0];
+
+    // Q15 : le désarchivage remet le contenu en ligne. Même porte manuelle que l'édition :
+    // B01 (doctrine) et B03 (faits canoniques) bloquent, le reste est un avertissement.
+    if (t) {
+      const porte = await controlerMiseAJourPorte(
+        {
+          articleId,
+          contentType: article.isNews ? "blog_from_rss" : "blog_article",
+          titre: t.title,
+          metaDescription: t.metaDescription,
+          corpsHtml: t.body,
+          datePublished: article.publishedAt?.toISOString() ?? null,
+          dateModified: null,
+          corpsDejaPublie: t.body,
+          miseAJourDeLaPageProprietaire: true,
+        },
+        "manuel",
+      );
+      if (porte.action === "retenir") {
+        throw new Error(`porte_qualite: ${porte.raison}`);
+      }
+    }
+
     await prisma.article.update({
       where: { id: articleId },
       data: {
@@ -397,8 +443,6 @@ export async function unarchiveArticle(articleId: string): Promise<void> {
         indexationTier: "tier_2_noindex_follow", // restore en tier-2 par sécurité
       },
     });
-
-    const t = article.translations[0];
     if (t) {
       revalidatePath(`/fr/blog/${t.slug}`);
       if (article.isNews) revalidatePath(`/fr/actualites/${t.slug}`);

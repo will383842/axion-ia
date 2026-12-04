@@ -1,9 +1,10 @@
 "use client";
 // use-client: formulaires de la fiche (état local, useTransition + Server Actions)
 
-// Fiche apporteur : envoyer le lien du dossier, rattacher un parrain, note interne,
+// Fiche apporteur : envoyer le contrat et les documents, rattacher un parrain, note interne,
 // et ouvrir un dossier à la main.
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
@@ -15,10 +16,91 @@ import {
   rattacherParrainAction,
   rechercherCandidatsApporteursAction,
   renvoyerContratSigneAction,
+  revoquerEtRenvoyerLienAction,
   type CandidatTrouve,
 } from "@/features/apporteurs-reseau/actions-apporteurs";
+import { LISTE_LIBELLES_ANNEXES } from "@/features/apporteurs-reseau/documents-annexes-libelles";
 
 import { ApercuEmail, MessageRetour, type EmailApercu } from "./ApercuEmail";
+
+/** Un envoi du suivi, tel que la page le passe (dates déjà lues au journal des e-mails). */
+export interface EnvoiSuivi {
+  le: Date;
+  /** Ligne du journal, pour « Voir l'e-mail envoyé » ; `null` juste après un envoi local. */
+  emailLogId: string | null;
+}
+
+/**
+ * Le suivi d'envoi affiché EN PERMANENCE dans le bloc « Contrat et documents » : ce qui est
+ * parti, quand, et les relances déjà envoyées (voir `lireSuiviEnvoiContrat`).
+ */
+export interface SuiviEnvoi {
+  /** Dernier envoi du contrat ET des documents annexes. */
+  envoiDossier: EnvoiSuivi | null;
+  /** Dernier envoi du lien de son espace (dossier signé). */
+  envoiEspace: EnvoiSuivi | null;
+  /** Relances déjà parties, en jours (3 et/ou 7). */
+  relances: readonly number[];
+}
+
+export const SUIVI_VIDE: SuiviEnvoi = { envoiDossier: null, envoiEspace: null, relances: [] };
+
+/** « 02/10/2026 à 11:30 », heure de Paris — le fuseau de toute la fiche. */
+export function dateHeureCourte(d: Date): string {
+  const jour = d.toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  });
+  const heure = d.toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Paris",
+  });
+  return `${jour} à ${heure}`;
+}
+
+/**
+ * L'envoi que le bloc met en avant : celui de l'espace quand c'est lui qui part, sinon le
+ * contrat et ses documents. Un dossier signé garde donc la trace de son envoi de contrat
+ * tant qu'aucun lien d'espace n'est parti.
+ */
+export function envoiMisEnAvant(
+  suivi: SuiviEnvoi,
+  lienEspace: boolean,
+): (EnvoiSuivi & { espace: boolean }) | null {
+  if (lienEspace && suivi.envoiEspace) return { ...suivi.envoiEspace, espace: true };
+  if (suivi.envoiDossier) return { ...suivi.envoiDossier, espace: false };
+  if (suivi.envoiEspace) return { ...suivi.envoiEspace, espace: true };
+  return null;
+}
+
+/** « la fiche des commissions, le livret, le guide de démarrage et la fiche Loi IA ». */
+function listeDocumentsAnnexes(): string {
+  const libelles = LISTE_LIBELLES_ANNEXES;
+  return libelles.length <= 1
+    ? libelles.join("")
+    : `${libelles.slice(0, -1).join(", ")} et ${libelles.at(-1)}`;
+}
+
+/** La ligne d'état du bloc : « Pas encore envoyé », ou ce qui est parti et quand. */
+export function libelleSuiviEnvoi(suivi: SuiviEnvoi, lienEspace: boolean): string {
+  const envoi = envoiMisEnAvant(suivi, lienEspace);
+  if (!envoi) return "Pas encore envoyé.";
+  const quand = dateHeureCourte(envoi.le);
+  return envoi.espace
+    ? `Lien de son espace envoyé le ${quand}.`
+    : `Contrat et documents envoyés le ${quand} (${listeDocumentsAnnexes()}).`;
+}
+
+/** « Relance J+3 envoyée. » / « Relances J+3 et J+7 envoyées. » ; `null` s'il n'y en a aucune. */
+export function libelleRelances(relances: readonly number[]): string | null {
+  const jours = [...new Set(relances)].sort((x, y) => x - y);
+  if (jours.length === 0) return null;
+  const liste = jours.map((j) => `J+${j}`).join(" et ");
+  return jours.length === 1 ? `Relance ${liste} envoyée.` : `Relances ${liste} envoyées.`;
+}
 
 export function EnvoiLienDossier({
   apporteurId,
@@ -26,6 +108,9 @@ export function EnvoiLienDossier({
   lienEspace = false,
   apercuDirect = false,
   apresEnvoi,
+  suivi = SUIVI_VIDE,
+  raisonSansEnvoi = null,
+  baseEmailsEnvoyes = null,
 }: {
   apporteurId: string;
   /** Vrai quand le contrat contresigné existe : propose de rejouer son e-mail. */
@@ -39,7 +124,17 @@ export function EnvoiLienDossier({
   apercuDirect?: boolean;
   /** Après un envoi réussi (ex. ouvrir la fiche). */
   apresEnvoi?: () => void;
+  /** Le suivi d'envoi lu par la page : affiché sans cliquer. */
+  suivi?: SuiviEnvoi;
+  /**
+   * Pourquoi plus rien ne peut partir (dossier refusé ou terminé, fiche retirée du réseau).
+   * `null` = l'envoi est possible, toujours après aperçu et confirmation.
+   */
+  raisonSansEnvoi?: string | null;
+  /** `/fr/<adminPrefix>/emails-envoyes` : « Voir l'e-mail envoyé », si le rôle y a droit. */
+  baseEmailsEnvoyes?: string | null;
 }) {
+  const router = useRouter();
   const [mot, setMot] = useState("");
   const [email, setEmail] = useState<EmailApercu | null>(null);
   // « Déjà envoyé le … » : affiché dans l'aperçu, et le bouton devient « Renvoyer quand même ».
@@ -47,8 +142,29 @@ export function EnvoiLienDossier({
   // Texte principal réécrit (null = texte d'origine) ; appliqué à l'aperçu ET à l'envoi.
   const [texte, setTexte] = useState<string | null>(null);
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
+  // Envoi qui vient d'aboutir : le suivi se met à jour tout de suite, sans attendre la relecture.
+  const [envoiFaitEtat, setEnvoiFait] = useState<{ pour: typeof suivi; le: Date } | null>(null);
+  // Valable seulement tant que la fiche n'a pas été relue : un `suivi` neuf l'efface sans effet.
+  const envoiFait = envoiFaitEtat && envoiFaitEtat.pour === suivi ? envoiFaitEtat.le : null;
   const [enCours, demarrer] = useTransition();
   const apercuDemande = useRef(false);
+  const suiviAffiche: SuiviEnvoi = envoiFait
+    ? lienEspace
+      ? { ...suivi, envoiEspace: { le: envoiFait, emailLogId: null } }
+      : { ...suivi, envoiDossier: { le: envoiFait, emailLogId: null } }
+    : suivi;
+  const envoi = envoiMisEnAvant(suiviAffiche, lienEspace);
+  const relances = libelleRelances(suiviAffiche.relances);
+  const lienJournal =
+    envoi?.emailLogId && baseEmailsEnvoyes ? `${baseEmailsEnvoyes}/${envoi.emailLogId}` : null;
+  const libelleBouton = lienEspace
+    ? "Envoyer le lien de son espace"
+    : "Envoyer le contrat et les documents";
+  const libelleEnvoi = dejaEnvoyeLe
+    ? "Renvoyer quand même"
+    : lienEspace
+      ? "Envoyer le lien"
+      : "Envoyer le contrat et les documents";
   useEffect(() => {
     if (!apercuDirect || apercuDemande.current) return;
     apercuDemande.current = true;
@@ -60,99 +176,151 @@ export function EnvoiLienDossier({
       } else setRetour(r);
     });
   }, [apercuDirect, apporteurId]);
+  // La fiche relue (`router.refresh`) rend un suivi neuf : c'est LUI qui fait foi, avec la ligne
+  // du journal — donc « Voir l'e-mail envoyé ». L'affichage local ne sert qu'entre les deux.
   return (
     <div className="flex flex-col gap-[var(--space-admin-2)]">
-      {!email ? (
-        <>
-          {lienEspace ? null : (
-            <input
-              className="admin-input"
-              aria-label="Un mot personnel (facultatif)"
-              placeholder="Un mot personnel (facultatif)"
-              value={mot}
-              maxLength={500}
-              onChange={(e) => setMot(e.target.value)}
-            />
-          )}
-          <div>
-            <button
-              type="button"
-              className="admin-button-secondary"
-              disabled={enCours}
-              onClick={() =>
-                demarrer(async () => {
-                  const r = await apercuLienAction({ apporteurId, mot });
-                  if (r.ok) {
-                    setTexte(null);
-                    setDejaEnvoyeLe(r.dejaEnvoyeLe ?? null);
-                    setEmail(r.email);
-                  } else setRetour(r);
-                })
-              }
-            >
-              {lienEspace ? "Envoyer le lien de son espace" : "Envoyer le lien du dossier"}
-            </button>
-          </div>
-        </>
+      <h3 className="font-semibold">Contrat et documents</h3>
+      {/* Le suivi est affiché en permanence, sans cliquer : ce qui est parti, et quand. */}
+      <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+        {libelleSuiviEnvoi(suiviAffiche, lienEspace)}
+      </p>
+      {relances ? (
+        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+          {relances}
+        </p>
+      ) : null}
+      {lienJournal ? (
+        <p className="text-[length:var(--text-admin-sm)]">
+          <Link href={lienJournal} className="underline">
+            Voir l&apos;e-mail envoyé
+          </Link>
+        </p>
+      ) : null}
+      {raisonSansEnvoi ? (
+        <p className="text-[color:var(--color-admin-fg-muted)]">{raisonSansEnvoi}</p>
       ) : (
         <>
-          {dejaEnvoyeLe ? (
-            <p role="alert" className="text-[color:var(--color-admin-warning)]">
-              ⚠️ Lien déjà envoyé le {dejaEnvoyeLe}. Confirmez seulement si vous voulez le renvoyer.
-            </p>
-          ) : null}
-          <ApercuEmail
-            email={email}
-            libelleEnvoyer={dejaEnvoyeLe ? "Renvoyer quand même" : "Envoyer le lien"}
-            occupe={enCours}
-            onAnnuler={() => {
-              setEmail(null);
-              setTexte(null);
-            }}
-            texte={texte}
-            onActualiserTexte={(t) =>
-              demarrer(async () => {
-                const r = await apercuLienAction({ apporteurId, mot, texte: t });
-                if (r.ok) {
-                  setTexte(t);
-                  setEmail(r.email);
-                } else setRetour(r);
-              })
-            }
-            onEnvoyer={() =>
-              demarrer(async () => {
-                const r = await envoyerLienAction({
-                  apporteurId,
-                  mot,
-                  texte,
-                  confirmerRenvoi: dejaEnvoyeLe !== null,
-                });
-                setRetour(r);
-                if (r.ok) {
+          {!email ? (
+            <>
+              {lienEspace ? null : (
+                <input
+                  className="admin-input"
+                  aria-label="Un mot personnel (facultatif)"
+                  placeholder="Un mot personnel (facultatif)"
+                  value={mot}
+                  maxLength={500}
+                  onChange={(e) => setMot(e.target.value)}
+                />
+              )}
+              <div>
+                <button
+                  type="button"
+                  className="admin-button-secondary"
+                  disabled={enCours}
+                  onClick={() =>
+                    demarrer(async () => {
+                      const r = await apercuLienAction({ apporteurId, mot });
+                      if (r.ok) {
+                        setTexte(null);
+                        setDejaEnvoyeLe(r.dejaEnvoyeLe ?? null);
+                        setEmail(r.email);
+                      } else setRetour(r);
+                    })
+                  }
+                >
+                  {libelleBouton}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {dejaEnvoyeLe ? (
+                <p role="alert" className="text-[color:var(--color-admin-warning)]">
+                  ⚠️ Contrat et documents déjà envoyés le {dejaEnvoyeLe}. Confirmez seulement si
+                  vous voulez les renvoyer.
+                </p>
+              ) : null}
+              <ApercuEmail
+                email={email}
+                libelleEnvoyer={libelleEnvoi}
+                occupe={enCours}
+                onAnnuler={() => {
                   setEmail(null);
                   setTexte(null);
-                  setDejaEnvoyeLe(null);
-                  apresEnvoi?.();
+                }}
+                texte={texte}
+                onActualiserTexte={(t) =>
+                  demarrer(async () => {
+                    const r = await apercuLienAction({ apporteurId, mot, texte: t });
+                    if (r.ok) {
+                      setTexte(t);
+                      setEmail(r.email);
+                    } else setRetour(r);
+                  })
                 }
-              })
-            }
-          />
+                onEnvoyer={() =>
+                  demarrer(async () => {
+                    const r = await envoyerLienAction({
+                      apporteurId,
+                      mot,
+                      texte,
+                      confirmerRenvoi: dejaEnvoyeLe !== null,
+                    });
+                    setRetour(r);
+                    if (r.ok) {
+                      setEmail(null);
+                      setTexte(null);
+                      setDejaEnvoyeLe(null);
+                      // Le suivi se met à jour tout de suite, puis la fiche se relit (le
+                      // journal des e-mails fait foi : « Voir l'e-mail envoyé » y renvoie).
+                      setEnvoiFait({ pour: suivi, le: new Date() });
+                      router.refresh();
+                      apresEnvoi?.();
+                    }
+                  })
+                }
+              />
+            </>
+          )}
+          {contratSigne && !email ? (
+            <div>
+              <button
+                type="button"
+                className="admin-button-secondary"
+                disabled={enCours}
+                onClick={() =>
+                  demarrer(async () => setRetour(await renvoyerContratSigneAction({ apporteurId })))
+                }
+              >
+                Renvoyer le contrat signé
+              </button>
+            </div>
+          ) : null}
+          {lienEspace ? (
+            <div>
+              <button
+                type="button"
+                className="admin-button-secondary"
+                disabled={enCours}
+                onClick={() => {
+                  if (
+                    !window.confirm(
+                      "L'ancien lien cessera de fonctionner immédiatement et un nouveau lien sera envoyé à l'apporteur. Continuer ?",
+                    )
+                  )
+                    return;
+                  demarrer(async () => {
+                    setRetour(await revoquerEtRenvoyerLienAction({ apporteurId }));
+                  });
+                }}
+              >
+                Révoquer et renvoyer le lien
+              </button>
+            </div>
+          ) : null}
         </>
       )}
-      {contratSigne && !email ? (
-        <div>
-          <button
-            type="button"
-            className="admin-button-secondary"
-            disabled={enCours}
-            onClick={() =>
-              demarrer(async () => setRetour(await renvoyerContratSigneAction({ apporteurId })))
-            }
-          >
-            Renvoyer le contrat signé
-          </button>
-        </div>
-      ) : null}
       <MessageRetour retour={retour} />
     </div>
   );

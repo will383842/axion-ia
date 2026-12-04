@@ -11,6 +11,9 @@
  * peut indexer un article en DB qui était en FS, sans casser le routing.
  */
 
+import { villeDeLArticle } from "./ville-de-article";
+import { AUTEUR_ARTICLE } from "@/lib/blog/auteur-article";
+import type { ContentType } from "../../../../prisma/generated/client";
 import type { Locale } from "@/i18n/routing";
 import { BLOG_POSTS, getBlogPost } from "@/content/transversal";
 import type { BlogPost } from "@/content/blog";
@@ -19,6 +22,7 @@ import { findArticleBySlug, listPublishedArticles } from "@/lib/knowledge/reader
 import { prisma } from "@/lib/prisma";
 import { EDITORIAL_BASELINE_ISO } from "@/lib/seo/fraicheur";
 import { slugify } from "@/lib/slug";
+import { choisirQuestionsLiees } from "@/server/content-gen/blog/questions-liees";
 import { isRoutableArticleSlug } from "@/server/content-gen/blog/resolve-article-route";
 import { parseFaqItems } from "@/server/content-gen/shared/faq-items";
 
@@ -103,6 +107,12 @@ export interface BlogArticleView {
   readonly keyTakeaway: string | null;
   /** Citation d'expert nommé (Article.expertQuote*). null si non renseignée. */
   readonly expertQuote: { name: string; title: string | null; text: string } | null;
+  /**
+   * Job de génération d'origine (`Article.generatedByJobId`, simple chaîne sans
+   * relation Prisma). Sert à retrouver le type de contenu pour l'aiguillage des
+   * gabarits (`chargerTypeContenu`). Absent / null : article saisi en console ou FS.
+   */
+  readonly generatedByJobId?: string | null;
   /** Référence brute FS — utilisée pour les `related` qui restent FS V1. */
   readonly fsPost: BlogPost | null;
 }
@@ -236,6 +246,8 @@ export async function loadBlogArticleForView(
             // Séparation Actualités (2026-07-01) — discriminant pour le redirect
             // 308 /blog/<slug> → /actualites/<slug> côté route.
             isNews: true,
+            // Gabarits d'articles (PR S1) — job d'origine, pour retrouver le type de contenu.
+            generatedByJobId: true,
           },
         })
         .catch(() => null),
@@ -250,11 +262,16 @@ export async function loadBlogArticleForView(
       publishedAt: isoDate(dbArticle.publishedAt),
       updatedAt: dbArticle.updatedAt ? isoDate(dbArticle.updatedAt) : null,
       readingTime: estimateReadingTimeFromBody(dbArticle.body ?? dbArticle.bodyText ?? ""),
-      author: "Manon",
+      author: AUTEUR_ARTICLE.nom,
       // Catégorisation 2026-06-16 — catégorie réelle (dérivée du serviceSector) + tags persistés.
       category: catTags?.category?.nameFr ?? "Cas d'usage",
       categorySlug: catTags?.category?.slug ?? null,
-      villeSlug: dbArticle.mentionedCities?.[0] ?? null,
+      // La ville se lit dans le titre/slug, pas dans `mentionedCities[0]` (toute ville citée).
+      villeSlug: villeDeLArticle({
+        slug: dbArticle.slug,
+        title: dbArticle.title,
+        mentionedCities: dbArticle.mentionedCities ?? [],
+      }),
       tags: catTags?.tags.map((t) => t.tag.nameFr) ?? [],
       // VIS-02 (audit visibilité 2026-06-05) — dérive le tier RÉEL de l'Article
       // (avant : hardcodé tier-2 → un article promu tier-1 restait noindex alors
@@ -265,6 +282,7 @@ export async function loadBlogArticleForView(
       // Séparation Actualités (2026-07-01) — `catTags` (findUnique Article) porte
       // `isNews`. KnowledgeEntry unifié → catTags null → false (éditorial).
       isNews: catTags?.isNews ?? false,
+      generatedByJobId: catTags?.generatedByJobId ?? null,
       // P2-3 — Image hero DB article (Article.featuredImage String?).
       featuredImage: dbArticle.featuredImage ?? null,
       // Recensement OG 2026-08-17 — la surcharge d'image de partage saisie en
@@ -313,6 +331,31 @@ export async function loadBlogArticleForView(
 }
 
 /**
+ * Type de contenu d'un article (gabarits d'articles, PR S1) : lit
+ * `ContentGenJob.contentType` via `Article.generatedByJobId` (pas de relation
+ * Prisma). `null` si l'article n'a pas de job (console, FS), si le job est
+ * introuvable, ou si la lecture échoue (dont le Proxy `stub.invalid` du build).
+ *
+ * À n'appeler QUE si `gabaritsV2Actifs()` : interrupteur coupé = aucune requête.
+ */
+export async function chargerTypeContenu(
+  view: Pick<BlogArticleView, "generatedByJobId">,
+): Promise<ContentType | null> {
+  const jobId = view.generatedByJobId;
+  if (!jobId) return null;
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return null;
+  try {
+    const job = await prisma.contentGenJob.findUnique({
+      where: { id: jobId },
+      select: { contentType: true },
+    });
+    return job?.contentType ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Liste les articles publiés, fusion DB + FS, dédupliqués par slug
  * (DB prioritaire si conflit). Tri par publishedAt DESC.
  */
@@ -333,9 +376,11 @@ export async function loadBlogIndexForView(
     excerpt: a.excerpt ?? "",
     body: "",
     publishedAt: isoDate(a.publishedAt),
-    updatedAt: null,
+    // Même date que la page article (`updatedAt ?? publishedAt`) : la carte du
+    // hub et le `CollectionPage` n'ont pas à afficher une autre fraîcheur.
+    updatedAt: a.updatedAt ? isoDate(a.updatedAt) : null,
     readingTime: a.readingTime ? `${a.readingTime} min` : "5 min",
-    author: a.author?.name ?? "Manon",
+    author: AUTEUR_ARTICLE.nom,
     category: a.category?.name ?? "Cas d'usage",
     categorySlug: a.category?.slug ?? null,
     villeSlug: null,
@@ -475,14 +520,21 @@ export async function loadAdjacentArticlesByType(
  * Refonte templates 2026-06-22 — « People Also Ask » (`<ArticlePeopleAlsoAsk>`).
  * Distinct de la FAQ inline ET des « articles connexes » : ce sont de VRAIES
  * questions issues des FAQ d'AUTRES articles publiés (indexables), chaque
- * question pointant vers la page où elle est répondue. Renforce le maillage
- * interne thématique. Vide si aucune FAQ exploitable (composant non rendu).
+ * question pointant vers la page où elle est répondue. Limitées au même thème
+ * que l'article courant (`choisirQuestionsLiees`). Vide sinon (composant non rendu).
  */
 export async function loadPeopleAlsoAsk(
   currentSlug: string,
   locale: Locale,
   limit = 5,
 ): Promise<ReadonlyArray<{ question: string; href: string }>> {
+  const courant = await prisma.articleTranslation
+    .findFirst({
+      where: { slug: currentSlug, locale },
+      select: { title: true, article: { select: { categoryId: true } } },
+    })
+    .catch(() => null);
+  if (!courant) return [];
   const rows = await prisma.articleTranslation
     .findMany({
       where: {
@@ -493,24 +545,45 @@ export async function loadPeopleAlsoAsk(
       // Refonte 2026-06-22 — sélectionne le discriminant de type pour router le
       // href vers le bon segment (le href était hardcodé /blog/<slug> → 404 pour
       // les items actualites/guides). News = isNews ; guide = slug `guide-*`.
-      select: { slug: true, article: { select: { faqJson: true, isNews: true } } },
+      select: {
+        slug: true,
+        title: true,
+        article: {
+          select: {
+            faqJson: true,
+            isNews: true,
+            categoryId: true,
+            publishedAt: true,
+          },
+        },
+      },
       orderBy: { article: { publishedAt: "desc" } },
-      take: 24,
+      take: 200,
     })
     .catch(() => []);
-  const out: Array<{ question: string; href: string }> = [];
-  const seen = new Set<string>();
-  for (const r of rows) {
-    const faq = parseFaqItems(r.article?.faqJson);
-    const first = faq[0];
-    if (!first) continue;
-    const key = first.question.trim().toLowerCase();
-    if (key.length === 0 || seen.has(key)) continue;
-    seen.add(key);
-    out.push({ question: first.question.trim(), href: hrefForArticle(r.slug, r.article?.isNews) });
-    if (out.length >= limit) break;
-  }
-  return out;
+  const candidats = rows.flatMap((r) => {
+    const question = parseFaqItems(r.article?.faqJson)[0]?.question.trim();
+    if (!question) return [];
+    return [
+      {
+        slug: r.slug,
+        titre: r.title,
+        categorieId: r.article.categoryId,
+        isNews: r.article.isNews,
+        question,
+        publieLe: r.article.publishedAt,
+      },
+    ];
+  });
+  return choisirQuestionsLiees(
+    {
+      slug: currentSlug,
+      titre: courant.title,
+      categorieId: courant.article.categoryId,
+    },
+    candidats,
+    { limite: limit },
+  ).map((c) => ({ question: c.question, href: hrefForArticle(c.slug, c.isNews) }));
 }
 
 /**

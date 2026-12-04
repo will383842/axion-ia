@@ -5,7 +5,6 @@
  * dans `mise-a-jour.ts`. Appelé seulement quand `CONTENT_EQUIPE_EDITORIALE=true`.
  */
 
-import { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { findNearestArticles } from "../dedup/nearest-articles";
@@ -18,11 +17,17 @@ import {
 import { genererTexteBlogClaude } from "../providers/blog-claude";
 import { creerJobPorteur, type JobPorteur } from "../providers/job-porteur";
 import { readContentGenConfigDirect } from "../config-store";
+import { controlerMiseAJourPorte } from "../porte-qualite-mise-a-jour-io";
 import { CLE_MAJ_MAX_JOUR, resoudreRythmeEquipe } from "../scheduler/anti-burst";
 import type { CarteRequetes } from "../strategie/carte-requetes";
 import { controlerConformite, type ResultatConformite } from "./conformite";
 import { decider as deciderGardien } from "./gardien";
 import { redacteurEnChef } from "./redacteur-en-chef";
+import {
+  cibleVerrouillee,
+  ecrireCorpsJournalise,
+  type TxJournal,
+} from "../../seo-pilotage/actions/journal";
 import { sansBalises, type DependancesMiseAJour } from "./mise-a-jour";
 
 /**
@@ -63,6 +68,10 @@ export interface ContexteReel {
   readonly articleId: string;
   readonly titre: string;
   readonly motCle: string;
+  /** Type de contenu de l'article, pour la doctrine de la porte (actualité ou article). */
+  readonly contentType: string;
+  /** Date de première publication, pour B14 en mode « mise à jour ». */
+  readonly datePublication: string | null;
   readonly carte: CarteRequetes;
   /** Url publique de chaque article (voisins du gardien). */
   readonly urlDe: (articleId: string) => Promise<string | undefined>;
@@ -179,14 +188,39 @@ export async function dependancesReelles(
       });
       return { decision: s.decision, coutUsd: s.coutJugeUsd };
     },
+    // Q15 : porte qualité en mode « mise à jour », sur le texte final, avant d'écraser le corps.
+    porte: async ({ articleId, ancienHtml, nouveauHtml }) => {
+      const issue = await controlerMiseAJourPorte(
+        {
+          articleId,
+          contentType: c.contentType,
+          titre: c.titre,
+          corpsHtml: nouveauHtml,
+          datePublished: c.datePublication,
+          dateModified: c.maintenant.toISOString(),
+          corpsDejaPublie: ancienHtml,
+          miseAJourDeLaPageProprietaire: true,
+        },
+        "mise_a_jour",
+      );
+      return issue.action === "retenir"
+        ? { autorise: false, raison: issue.raison }
+        : { autorise: true };
+    },
+    // Pré-contrôle du verrou du journal (28 jours / proposition ouverte), avant toute dépense.
+    verrouActif: (articleId) => cibleVerrouillee(prisma, articleId, c.maintenant),
     enregistrer: async ({ articleId, html, dateModifiee }) => {
-      await prisma.$transaction([
-        prisma.articleTranslation.updateMany({
-          where: { articleId, locale: "fr" },
-          data: { body: html, bodyText: texteBrut(html), bodyJson: Prisma.DbNull },
-        }),
-        prisma.article.update({ where: { id: articleId }, data: { updatedAt: dateModifiee } }),
-      ]);
+      // Journal (« avant » et « après ») écrit dans la même transaction que le corps ; la date est posée
+      // sur ArticleTranslation.updatedAt, celle que le blog publie, et sur Article.updatedAt.
+      await prisma.$transaction(async (tx) => {
+        await ecrireCorpsJournalise(tx as unknown as TxJournal, {
+          articleId,
+          html,
+          texteBrut: texteBrut(html),
+          dateModifiee,
+          origine: "equipe_maj",
+        });
+      });
     },
   };
 }

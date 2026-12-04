@@ -806,6 +806,13 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       group: "apporteurs",
       navLevel: 0,
     },
+    {
+      href: `${base}/apporteurs/releves`,
+      label: "Relevés mensuels",
+      icon: "FileText",
+      group: "apporteurs",
+      navLevel: 0,
+    },
     // Challenges (invitation libre : jamais un objectif imposé). Écran éteint par interrupteur.
     {
       href: `${base}/apporteurs/challenges`,
@@ -902,6 +909,13 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       label: "Tunnel apporteurs",
       icon: "Handshake",
       group: "tunnels",
+    },
+    // Fiches publiques de l'équipe (réservé aux administrateurs).
+    {
+      href: `${base}/collaborateurs`,
+      label: "Collaborateurs",
+      icon: "Users",
+      group: "content",
     },
     // ── contenu ──────────────────────────────────────────────────────────
     {
@@ -1135,6 +1149,22 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       tier: "advanced",
     },
     {
+      href: `${base}/content-gen/chaine-editoriale`,
+      label: "Chaîne éditoriale (lecture seule)",
+      icon: "Funnel",
+      group: "content_gen",
+      subGroup: "qualite",
+      tier: "advanced",
+    },
+    {
+      href: `${base}/content-gen/porte-qualite`,
+      label: "Porte qualité (observation)",
+      icon: "ShieldCheck",
+      group: "content_gen",
+      subGroup: "qualite",
+      tier: "advanced",
+    },
+    {
       href: `${base}/content-gen/costs`,
       label: "Coûts",
       icon: "Coins",
@@ -1211,6 +1241,14 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       href: `${base}/content-gen/templates`,
       label: "Instructions IA (prompts)",
       icon: "ClipboardList",
+      group: "content_gen",
+      subGroup: "reglages",
+      tier: "advanced",
+    },
+    {
+      href: `${base}/content-gen/pilotage`,
+      label: "Pilotage SEO & IA",
+      icon: "Radar",
       group: "content_gen",
       subGroup: "reglages",
       tier: "advanced",

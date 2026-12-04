@@ -195,7 +195,7 @@ export async function creerFicheDepuisRendezVous(e: {
 }
 
 /** Un champ de l'invité que l'API Calendly a CONFIRMÉ (charge brute rafraîchie), ou `null`. */
-function champConfirme(rawPayload: unknown, champ: string): string | null {
+export function champConfirme(rawPayload: unknown, champ: string): string | null {
   if (!rawPayload || typeof rawPayload !== "object" || Array.isArray(rawPayload)) return null;
   const invitee = (rawPayload as Record<string, unknown>)["invitee"];
   if (!invitee || typeof invitee !== "object" || Array.isArray(invitee)) return null;

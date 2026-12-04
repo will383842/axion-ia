@@ -10,6 +10,10 @@
  * PAS supprimés par cet upsert — voir _AUDIT/image-bank-reindex-2026-07/orphan-slugs.txt.
  */
 import { PrismaClient } from "../../generated/client";
+import {
+  REDIRECTIONS_DOUBLONS,
+  cibleSlugGalerie,
+} from "../../../src/lib/galerie/redirections-g9-3";
 
 const prisma = new PrismaClient();
 
@@ -2229,6 +2233,8 @@ async function main() {
   let errors = 0;
 
   for (const entry of IMAGE_ENTRIES) {
+    // G9-3 : doublon ou ancien slug renommé -> ne jamais le réinsérer ni le republier.
+    if (cibleSlugGalerie(entry.slug)) continue;
     const imageType = detectType(entry.slug);
     const fallback = DIMENSIONS[imageType];
     const dims = {
@@ -2323,7 +2329,11 @@ async function main() {
   // Par défaut on RAPPORTE seulement. Passer REINDEX_DEACTIVATE_ORPHANS=true pour
   // les soft-désactiver (isActive=false + deletedAt) — réversible, les sort de la
   // galerie + sitemap + JSON-LD. Aucune suppression dure ni de fichier disque.
-  const keep = new Set(IMAGE_ENTRIES.map((e) => e.slug));
+  // G9-3 : les cibles des doublons ne sont jamais des orphelins à désactiver.
+  const keep = new Set([
+    ...IMAGE_ENTRIES.map((e) => e.slug),
+    ...Object.values(REDIRECTIONS_DOUBLONS),
+  ]);
   const orphans = await prisma.imageAsset.findMany({
     where: { deletedAt: null, slug: { notIn: [...keep] } },
     select: { id: true, slug: true },

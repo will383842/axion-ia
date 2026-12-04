@@ -7,7 +7,7 @@
  *   - WebPage (mainEntity = image)
  *   - BreadcrumbList
  *   - ImageObject (la pièce maîtresse, §6 prompt v1.1)
- *   - Subject (Service | Course | Event | Article — selon module métier)
+ *   - Subject (Service | Article — simple référence @id/@type/url)
  *
  * Émet UN SEUL <script type="application/ld+json"> avec @graph racine.
  * Pas de scripts JSON-LD isolés multiples.
@@ -16,7 +16,9 @@
  */
 
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
-import { buildImageObjectJsonLd } from "./image-seo.service";
+import { buildImageObjectJsonLd, proprietesLicence, type SourceLicence } from "./image-seo.service";
+import { versionedImageUrl } from "../utils/paths";
+import { cleanImageTitle } from "../utils/title";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { BRAND } from "@/lib/brand";
 import { ORGANIZATION_SAME_AS } from "@/lib/seo";
@@ -31,7 +33,7 @@ const WEBSITE_ID = `${SITE_URL}/#website`;
 // Types
 // ──────────────────────────────────────────────────────────
 
-type SchemaOrgNode = Record<string, unknown> & { "@type": string; "@id"?: string };
+type SchemaOrgNode = Record<string, unknown> & { "@type": string | string[]; "@id"?: string };
 
 export type ImageDetailGraphArgs = {
   image: ImageAsset;
@@ -44,12 +46,24 @@ export type ImageDetailGraphArgs = {
   wikidataQid?: string;
 };
 
+export type HubImage = Pick<ImageAsset, "id" | "slug" | "filePath" | "width" | "height"> &
+  Partial<Omit<SourceLicence, "id">> & {
+    fileHash?: string | null;
+    updatedAt?: Date | null;
+  };
+
 export type GalleryHubGraphArgs = {
+  /** Nom et description réellement affichés ; à défaut, libellés génériques. */
+  pageName?: string;
+  pageDescription?: string;
   locale: "fr" | "en";
   pageUrl: string;
   hubModule?: "interventions" | "audits" | "implementations" | null;
   totalImages: number;
-  images: Pick<ImageAsset, "id" | "slug" | "width" | "height">[];
+  /** Images de la vue ; sert de section unique si `sections` est absent. */
+  images: HubImage[];
+  /** Sections affichées : un `ItemList` par section, `url` = page « voir tout ». */
+  sections?: Array<{ name: string; url: string; images: HubImage[] }>;
   breadcrumb: { name: string; url: string }[];
 };
 
@@ -177,74 +191,32 @@ function buildBreadcrumb(args: {
   };
 }
 
+/**
+ * G9-6 — Nœud « sujet » : simple RÉFÉRENCE vers l'entité décrite sur sa propre
+ * page (offre, article). On n'y met ni nom, ni description, ni prix : un même
+ * `@id` ne doit jamais porter deux noms différents d'une page à l'autre, et un
+ * `Course` sans offre ou un `Event` sans date seraient invalides. Les types
+ * `Course` et `Event` sont donc ramenés à `Service`.
+ */
+/** @id du nœud sujet : porté par CETTE page (aucune hypothèse sur la page cible). */
+function subjectNodeId(pageUrl: string): string {
+  return `${pageUrl}#subject`;
+}
+
 function buildSubjectEntity(args: {
   image: ImageAsset;
   translation: ImageAssetTranslation;
   pageUrl: string;
   inLanguage: string;
 }): SchemaOrgNode | null {
-  const subjectType = args.image.subjectOfType ?? "Service";
   const subjectUrl = args.image.subjectOfUrl;
   if (!subjectUrl) return null;
-
-  const baseEntity = {
-    "@id": `${subjectUrl}#${subjectType.toLowerCase()}`,
-    name: args.translation.title ?? "",
-    description: args.translation.aiSummary ?? args.translation.caption ?? "",
+  const type = args.image.subjectOfType === "Article" ? "Article" : "Service";
+  return {
+    "@id": subjectNodeId(args.pageUrl),
+    "@type": type,
     url: subjectUrl,
-    inLanguage: args.inLanguage,
-    image: { "@id": `${args.pageUrl}#image` },
   };
-
-  switch (subjectType) {
-    case "Service":
-      return {
-        "@type": "Service",
-        ...baseEntity,
-        serviceType:
-          args.image.module === "audits"
-            ? "AI audit"
-            : args.image.module === "implementations"
-              ? "AI implementation"
-              : "AI intervention",
-        provider: { "@id": ORG_ID },
-        areaServed: args.image.targetCity
-          ? { "@type": "City", name: args.image.targetCity }
-          : { "@type": "Country", name: "France" },
-      };
-
-    case "Course":
-      return {
-        "@type": "Course",
-        ...baseEntity,
-        provider: { "@id": ORG_ID },
-        offers: {
-          "@type": "Offer",
-          priceCurrency: "EUR",
-          availability: "https://schema.org/InStock",
-        },
-      };
-
-    case "Event":
-      return {
-        "@type": "Event",
-        ...baseEntity,
-        organizer: { "@id": ORG_ID },
-        location: args.image.targetCity
-          ? { "@type": "Place", name: args.image.targetCity }
-          : { "@type": "VirtualLocation", name: "Online" },
-        eventAttendanceMode: "https://schema.org/MixedEventAttendanceMode",
-      };
-
-    case "Article":
-    default:
-      return {
-        "@type": "Article",
-        ...baseEntity,
-        author: { "@id": ORG_ID },
-        publisher: { "@id": ORG_ID },
-      };
-  }
 }
 
 // ──────────────────────────────────────────────────────────
@@ -268,6 +240,14 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
     pageUrl: args.pageUrl,
   });
 
+  // Un @id = un seul sens : le nœud Organization du graphe porte le nom ;
+  // le créateur n'en est ici que la référence (pas de `name` concurrent).
+  const creator = (imageObject as Record<string, unknown>).creator as
+    Record<string, unknown> | undefined;
+  if (creator && creator["@id"] === ORG_ID) {
+    (imageObject as Record<string, unknown>).creator = { "@id": ORG_ID };
+  }
+
   const nodes: SchemaOrgNode[] = [
     buildOrganization({
       ...(args.wikidataQid ? { wikidataQid: args.wikidataQid } : {}),
@@ -276,7 +256,7 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
     buildWebSite({ inLanguage }),
     buildWebPage({
       pageUrl: args.pageUrl,
-      pageName: args.translation.metaTitle ?? args.translation.title ?? "",
+      pageName: cleanImageTitle(args.translation.metaTitle ?? args.translation.title ?? ""),
       pageDescription: args.translation.metaDescription ?? args.translation.caption ?? "",
       inLanguage,
       imageId: `${args.pageUrl}#image`,
@@ -287,6 +267,10 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
     buildBreadcrumb({ pageUrl: args.pageUrl, items: args.breadcrumb }),
     imageObject as unknown as SchemaOrgNode,
   ];
+  // Le nœud sujet est relié à l'image (`about`) : sinon il resterait isolé.
+  if (args.image.subjectOfUrl) {
+    (imageObject as Record<string, unknown>).about = { "@id": subjectNodeId(args.pageUrl) };
+  }
 
   const subject = buildSubjectEntity({
     image: args.image,
@@ -311,21 +295,49 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
 } {
   const inLanguage = args.locale === "fr" ? "fr-FR" : "en-US";
 
-  const itemListElement = args.images.slice(0, 24).map((img, idx) => ({
-    "@type": "ListItem",
-    position: idx + 1,
-    item: {
-      "@type": "ImageObject",
-      "@id": `${SITE_URL}/${args.locale}/galerie/${img.slug}#image`,
-      url: `${SITE_URL}/${args.locale}/galerie/${img.slug}`,
-      // P0 2026-06-14 — Fix : l'ancien `/image-bank/{id}/image-md.webp` renvoyait
-      // 404 (variant non servie) → Google Images recevait des contentUrl mortes.
-      // On aligne sur l'URL publique servie en 200 (idem détail + sitemap-images).
-      contentUrl: `${SITE_URL}/images/${img.slug}.webp`,
-      width: img.width,
-      height: img.height,
-    },
-  }));
+  const dejaDecrites = new Set<string>();
+  const itemListElementDe = (images: HubImage[]) =>
+    images.slice(0, 24).map((img, idx) => {
+      const url = `${SITE_URL}/${args.locale}/galerie/${img.slug}`;
+      const id = `${url}#image`;
+      // Un @id = un seul nœud complet dans le graphe : une image déjà décrite
+      // dans une section précédente n'y revient que par référence.
+      if (dejaDecrites.has(id)) {
+        return { "@type": "ListItem", position: idx + 1, item: { "@id": id } };
+      }
+      dejaDecrites.add(id);
+      return {
+        "@type": "ListItem",
+        position: idx + 1,
+        item: {
+          "@type": "ImageObject",
+          "@id": id,
+          url,
+          // P0 2026-06-14 — l'ancien `/image-bank/{id}/image-md.webp` renvoyait 404.
+          // G0 2026-11-29 — `filePath` est la SEULE source de vérité du fichier servi
+          // (même URL que le détail et le sitemap). D3 — `?v=<empreinte>` comme eux.
+          contentUrl: versionedImageUrl(SITE_URL, img.filePath, img),
+          width: img.width,
+          height: img.height,
+          // Crédit et licence à chaque usage de l'image, calculés par la MÊME
+          // fonction que la fiche ; `acquireLicensePage` = la fiche, pas le hub.
+          ...proprietesLicence({
+            image: {
+              id: img.id,
+              copyrightHolder: img.copyrightHolder ?? null,
+              licenseType: img.licenseType ?? null,
+              licenseUrl: img.licenseUrl ?? null,
+              publishedAt: img.publishedAt ?? null,
+              updatedAt: img.updatedAt ?? null,
+              createdAt: img.createdAt ?? img.publishedAt ?? img.updatedAt ?? new Date(0),
+            },
+            locale: args.locale,
+            pageUrl: url,
+            organizationId: ORG_ID,
+          }),
+        },
+      };
+    });
 
   const moduleLabel =
     args.hubModule === "audits"
@@ -334,7 +346,7 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
         : "AI Audits"
       : args.hubModule === "implementations"
         ? args.locale === "fr"
-          ? "Implémentations IA"
+          ? "Mise en place sur mesure"
           : "AI Implementations"
         : args.hubModule === "interventions"
           ? args.locale === "fr"
@@ -344,29 +356,45 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
             ? "Banque d'images"
             : "Image bank";
 
+  const pageName = args.pageName ?? moduleLabel;
+  const pageDescription =
+    args.pageDescription ??
+    (args.locale === "fr"
+      ? `Banque d'images ${moduleLabel} d'Axion-IA — ${args.totalImages} images sous licence CC BY 4.0.`
+      : `${moduleLabel} image bank by Axion-IA — ${args.totalImages} CC BY 4.0 licensed images.`);
+
+  const sections = args.sections ?? [{ name: pageName, url: args.pageUrl, images: args.images }];
+  const listes = sections.map((section, i) => {
+    const itemListElement = itemListElementDe(section.images);
+    return {
+      "@type": "ItemList",
+      "@id": `${args.pageUrl}#itemlist${i === 0 ? "" : `-${i + 1}`}`,
+      name: section.name,
+      url: section.url,
+      numberOfItems: itemListElement.length,
+      itemListElement,
+    };
+  });
+  const premiere = sections.flatMap((section) => section.images)[0];
+  const premiereId = premiere ? `${SITE_URL}/${args.locale}/galerie/${premiere.slug}#image` : null;
+
   return {
     "@context": "https://schema.org",
     "@graph": [
       buildOrganization({ inLanguage }),
       buildWebSite({ inLanguage }),
-      buildWebPage({
-        pageUrl: args.pageUrl,
-        pageName: moduleLabel,
-        pageDescription:
-          args.locale === "fr"
-            ? `Banque d'images ${moduleLabel} d'Axion-IA — ${args.totalImages} images sous licence CC BY 4.0.`
-            : `${moduleLabel} image bank by Axion-IA — ${args.totalImages} CC BY 4.0 licensed images.`,
-        inLanguage,
-        imageId: `${args.pageUrl}#collection`,
-        breadcrumbId: `${args.pageUrl}#breadcrumb`,
-      }),
       buildBreadcrumb({ pageUrl: args.pageUrl, items: args.breadcrumb }),
+      // Un seul nœud de page : `CollectionPage` est déjà un `WebPage`.
       {
-        "@type": "CollectionPage",
+        "@type": ["CollectionPage", "ImageGallery"],
         "@id": `${args.pageUrl}#collection`,
         url: args.pageUrl,
-        name: moduleLabel,
+        name: pageName,
+        description: pageDescription,
         inLanguage,
+        isPartOf: { "@id": WEBSITE_ID },
+        breadcrumb: { "@id": `${args.pageUrl}#breadcrumb` },
+        ...(premiereId ? { primaryImageOfPage: { "@id": premiereId } } : {}),
         about: args.hubModule
           ? {
               "@type": "Service",
@@ -375,14 +403,9 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
               provider: { "@id": ORG_ID },
             }
           : { "@id": ORG_ID },
-        mainEntity: { "@id": `${args.pageUrl}#itemlist` },
+        mainEntity: listes.map((l) => ({ "@id": l["@id"] })),
       },
-      {
-        "@type": "ItemList",
-        "@id": `${args.pageUrl}#itemlist`,
-        numberOfItems: args.totalImages,
-        itemListElement,
-      },
+      ...listes,
     ],
   };
 }

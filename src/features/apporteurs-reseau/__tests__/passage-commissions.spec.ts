@@ -71,9 +71,13 @@ vi.mock("@/lib/prisma", () => ({
       }),
     },
     presentationReservation: { findMany: vi.fn(async () => []) },
+    apporteurAvenant: { findMany: vi.fn(async () => []) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     devis: { findMany: vi.fn(async () => []) },
-    apporteurReseau: { findMany: vi.fn(async () => []) },
+    apporteurReseau: {
+      findMany: vi.fn(async () => []),
+      findUnique: vi.fn(async () => ({ signatureApporteur: { version: "2.6" } })),
+    },
   },
 }));
 
@@ -88,8 +92,20 @@ const protegee = {
   recueAt: new Date("2026-08-01T00:00:00Z"),
   confirmeeAt: new Date("2026-08-05T00:00:00Z"),
   protegeeJusquAt: new Date("2027-02-05T00:00:00Z"),
-  apporteur: { prenom: "A", nom: "B", email: "a@b.fr", parrainId: null, signeParSocieteAt: null },
+  apporteur: {
+    prenom: "A",
+    nom: "B",
+    email: "a@b.fr",
+    parrainId: null,
+    signeParSocieteAt: null,
+    // Contrat 2.8 : grille v3 (décision du 27/11, la version signée choisit la grille).
+    signatureApporteur: { version: "2.8" } as unknown,
+  },
 };
+const UNE_CONF = [
+  { designation: "Conférence plénière", quantite: 1, prixUnitaireHtCents: 300_000 },
+];
+
 const fac = (o: Record<string, unknown>) => ({
   id: "F",
   devisId: "D1",
@@ -378,14 +394,18 @@ describe("passage quotidien : commission par commande soldée", () => {
   });
 
   it("conférence signée AVANT le 26/11/2026 : forfait de l'ancien contrat ; APRÈS : aucune commission", async () => {
-    unePayee({ activite: "conference", montantHtCents: 300_000 });
+    unePayee({
+      activite: "conference",
+      montantHtCents: 300_000,
+      devis: { acceptedAt: new Date("2026-08-20T00:00:00Z"), lignes: UNE_CONF },
+    });
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees[0]).toMatchObject({ montantCents: 50_000 });
     etat.crees = [];
     unePayee({
       activite: "conference",
       montantHtCents: 300_000,
-      devis: { acceptedAt: new Date("2026-11-26T09:00:00Z") },
+      devis: { acceptedAt: new Date("2026-11-26T09:00:00Z"), lignes: UNE_CONF },
     });
     await passerReseauApporteurs(MAINTENANT);
     expect(etat.crees).toEqual([]);
@@ -489,6 +509,8 @@ describe("passage quotidien : commission par commande soldée", () => {
         await passerReseauApporteurs(MAINTENANT);
         expect(etat.crees).toHaveLength(1);
         expect(etat.crees[0]).toMatchObject({ factureHtCents: 400_000, montantCents: 60_000 });
+        // Le plafond a réduit la base (taux_ht) : la règle posée est plafond_base.
+        expect(etat.crees[0]).toMatchObject({ regleAppliquee: "plafond_base" });
       });
 
       it("devis 4 000 € + 150 €, facture refaite en ligne unique 4 150 € → 600 €", async () => {
@@ -645,6 +667,56 @@ describe("passage quotidien : commission par commande soldée", () => {
     expect(etat.crees[0]).not.toHaveProperty("montantCents");
   });
 
+  describe("Journée IA : la grille signée décide (point 17, #2464)", () => {
+    const LJ = [{ designation: "Journée IA", quantite: 1, prixUnitaireHtCents: 149_000 }];
+    const journeeIa = (version: string | null) => {
+      etat.presentations = [
+        {
+          ...protegee,
+          apporteur: {
+            ...protegee.apporteur,
+            signatureApporteur: version === null ? null : { version },
+          },
+        },
+      ];
+      unePayee({
+        activite: "formation",
+        montantHtCents: 149_000,
+        lignes: LJ,
+        devis: {
+          acceptedAt: new Date("2026-12-01T00:00:00Z"),
+          montantTotalHtCents: 149_000,
+          journeeIa: true,
+          lignes: LJ,
+        },
+      });
+    };
+
+    it("apporteur 2.6 : une seule ligne « à qualifier », palier hors-grille, ni montant ni règle", async () => {
+      journeeIa("2.6");
+      await passerReseauApporteurs(MAINTENANT);
+      expect(etat.crees).toHaveLength(1);
+      expect(etat.crees[0]).toMatchObject({ statut: "a_qualifier", palier: "hors-grille" });
+      expect(etat.crees[0]).not.toHaveProperty("montantCents");
+      expect(etat.crees[0]).not.toHaveProperty("regleAppliquee");
+    });
+
+    it("apporteur 2.8 : 500 € et règle journee_ia, inchangés", async () => {
+      journeeIa("2.8");
+      await passerReseauApporteurs(MAINTENANT);
+      expect(etat.crees).toHaveLength(1);
+      expect(etat.crees[0]).toMatchObject({ montantCents: 50_000, regleAppliquee: "journee_ia" });
+    });
+
+    it("grille inconnue : « à qualifier » sans palier, jamais 500 € (escalade inchangée)", async () => {
+      journeeIa(null);
+      await passerReseauApporteurs(MAINTENANT);
+      expect(etat.crees).toHaveLength(1);
+      expect(etat.crees[0]).toMatchObject({ statut: "a_qualifier", palier: null });
+      expect(etat.crees[0]).not.toHaveProperty("montantCents");
+    });
+  });
+
   it("parrain : 10 % de la commission du filleul quand la commande tombe dans les 6 mois", async () => {
     etat.presentations = [
       {
@@ -664,6 +736,8 @@ describe("passage quotidien : commission par commande soldée", () => {
       apporteurId: "PAR1",
       parrainage: true,
       montantCents: 6_000,
+      regleAppliquee: "parrainage_10",
+      versionContrat: "2.6",
     });
     expect(bilan.partsParrainage).toBe(1);
   });
@@ -684,4 +758,162 @@ describe("passage quotidien : commission par commande soldée", () => {
     expect(etat.crees).toHaveLength(1);
     expect(bilan.partsParrainage).toBe(0);
   });
+});
+
+describe("décision du 27/11 : grille du contrat SIGNÉ au passage quotidien", () => {
+  const signataire = (version: unknown) => {
+    etat.presentations = [
+      { ...protegee, apporteur: { ...protegee.apporteur, signatureApporteur: { version } } },
+    ];
+  };
+  const unePayee = (o: Record<string, unknown> = {}) => {
+    etat.payees = [{ id: "A", devisId: "D1" }];
+    etat.lignes = [fac({ id: "A", devis: { acceptedAt: new Date("2026-12-10T00:00:00Z") }, ...o })];
+  };
+
+  it("signataire 2.6, coaching 1 390 € HT signé après le 26/11 : 417 €", async () => {
+    signataire("2.6");
+    unePayee({ activite: "un_a_un", montantHtCents: 139_000 });
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees[0]).toMatchObject({ montantCents: 41_700, statut: "due" });
+  });
+  it("signataire 2.6, conférence 2 400 € HT signée après le 26/11 : 500 €", async () => {
+    signataire("2.6");
+    unePayee({
+      activite: "conference",
+      montantHtCents: 240_000,
+      devis: { acceptedAt: new Date("2026-12-10T00:00:00Z"), lignes: UNE_CONF },
+    });
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees[0]).toMatchObject({ montantCents: 50_000, palier: "conference" });
+  });
+  describe("plusieurs conférences (grille 2.6, 500 € chacune)", () => {
+    const apres = new Date("2026-12-10T00:00:00Z");
+    const conf = (quantite: unknown, ht: number) => ({
+      acceptedAt: apres,
+      lignes: [{ designation: "Conférence plénière", quantite, prixUnitaireHtCents: ht }],
+    });
+    it("3 × 2 400 € HT : 1 500 €", async () => {
+      signataire("2.6");
+      unePayee({
+        activite: "conference",
+        montantHtCents: 720_000,
+        devis: { ...conf(3, 240_000), montantTotalHtCents: 720_000 },
+      });
+      await passerReseauApporteurs(MAINTENANT);
+      expect(etat.crees[0]).toMatchObject({ montantCents: 150_000, palier: "conference" });
+    });
+    it("3 conférences + une ligne de frais « pour la conférence » : 1 500 €, pas 2 000 €", async () => {
+      signataire("2.6");
+      unePayee({
+        activite: "conference",
+        montantHtCents: 730_000,
+        devis: {
+          acceptedAt: apres,
+          montantTotalHtCents: 730_000,
+          lignes: [
+            {
+              designation: "Conférence plénière",
+              offreCode: "intervention-conference",
+              quantite: 3,
+              prixUnitaireHtCents: 240_000,
+            },
+            {
+              designation: "Frais de déplacement pour la conférence",
+              quantite: 1,
+              prixUnitaireHtCents: 10_000,
+            },
+          ],
+        },
+      });
+      await passerReseauApporteurs(MAINTENANT);
+      expect(etat.crees[0]).toMatchObject({ montantCents: 150_000 });
+    });
+    it("sans code catalogue, une ligne de frais ne compte pas non plus", async () => {
+      signataire("2.6");
+      unePayee({
+        activite: "conference",
+        montantHtCents: 730_000,
+        devis: {
+          acceptedAt: apres,
+          montantTotalHtCents: 730_000,
+          lignes: [
+            { designation: "Conférence plénière", quantite: 3, prixUnitaireHtCents: 240_000 },
+            {
+              designation: "Frais de déplacement pour la conférence",
+              quantite: 1,
+              prixUnitaireHtCents: 10_000,
+            },
+          ],
+        },
+      });
+      await passerReseauApporteurs(MAINTENANT);
+      expect(etat.crees[0]).toMatchObject({ montantCents: 150_000 });
+    });
+    it("3 conférences à 1 000 € HT au total : 1 000 € (plafonné au HT)", async () => {
+      signataire("2.6");
+      unePayee({
+        activite: "conference",
+        montantHtCents: 100_000,
+        devis: { ...conf(3, 33_333), montantTotalHtCents: 100_000 },
+      });
+      await passerReseauApporteurs(MAINTENANT);
+      expect(etat.crees[0]).toMatchObject({ montantCents: 100_000 });
+    });
+    it("1 conférence : 500 €", async () => {
+      signataire("2.6");
+      unePayee({ activite: "conference", montantHtCents: 240_000, devis: conf(1, 240_000) });
+      await passerReseauApporteurs(MAINTENANT);
+      expect(etat.crees[0]).toMatchObject({ montantCents: 50_000 });
+    });
+    it.each([[1.5], ["3"], [0], [undefined]])(
+      "quantité illisible (%s) : à qualifier, ni 500 € ni 0 €",
+      async (q) => {
+        signataire("2.6");
+        unePayee({ activite: "conference", montantHtCents: 720_000, devis: conf(q, 240_000) });
+        await passerReseauApporteurs(MAINTENANT);
+        expect(etat.crees).toHaveLength(1);
+        expect(etat.crees[0]).toMatchObject({ statut: "a_qualifier" });
+        expect(etat.crees[0]).not.toHaveProperty("montantCents");
+      },
+    );
+    it("aucune ligne de conférence lisible : à qualifier", async () => {
+      signataire("2.6");
+      unePayee({ activite: "conference", montantHtCents: 240_000, devis: { acceptedAt: apres } });
+      await passerReseauApporteurs(MAINTENANT);
+      expect(etat.crees[0]).toMatchObject({ statut: "a_qualifier" });
+    });
+    it("grille v3 (2.8), signée après le 26/11 : 0 €, aucune ligne, même pour 3 conférences", async () => {
+      signataire("2.8");
+      unePayee({ activite: "conference", montantHtCents: 720_000, devis: conf(3, 240_000) });
+      await passerReseauApporteurs(MAINTENANT);
+      expect(etat.crees).toEqual([]);
+    });
+  });
+  it("signataire 2.6, développement web : aucune commission", async () => {
+    signataire("2.6");
+    unePayee({ activite: "site_web", montantHtCents: 600_000 });
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+  });
+  it("signataire 2.8 : coaching et conférence sans commission, site web 15 %", async () => {
+    signataire("2.8");
+    unePayee({ activite: "un_a_un", montantHtCents: 139_000 });
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees).toEqual([]);
+    unePayee({ activite: "site_web", montantHtCents: 600_000 });
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees[0]).toMatchObject({ montantCents: 90_000 });
+  });
+  it.each([["2.7"], ["2.2"], [undefined]])(
+    "version %j inconnue : ligne « à qualifier » (escalade), même pour un coaching",
+    async (v) => {
+      signataire(v);
+      unePayee({ activite: "un_a_un", montantHtCents: 139_000 });
+      await passerReseauApporteurs(MAINTENANT);
+      expect(etat.crees).toHaveLength(1);
+      expect(etat.crees[0]).toMatchObject({ statut: "a_qualifier" });
+      expect(etat.crees[0]).not.toHaveProperty("montantCents");
+    },
+  );
 });

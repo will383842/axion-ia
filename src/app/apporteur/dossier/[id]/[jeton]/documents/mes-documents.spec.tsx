@@ -6,12 +6,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   dossier: null as Record<string, unknown> | null,
+  avenant: null as Record<string, unknown> | null,
   livret: false,
   appelsLivret: 0,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: vi.fn(async () => h.dossier),
+}));
+vi.mock("@/features/apporteurs-reseau/avenant/depot", () => ({
+  avenantActif: vi.fn(async () => h.avenant),
+}));
+vi.mock("@/lib/r2-storage", () => ({
+  isR2Configured: () => true,
+  getSignedUrlR2: vi.fn(async () => "https://r2.test/avenant.pdf"),
 }));
 vi.mock("@/features/apporteurs-reseau/documents-prives", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/apporteurs-reseau/documents-prives")>()),
@@ -50,6 +58,7 @@ const signe = {
 
 beforeEach(() => {
   h.dossier = { ...signe };
+  h.avenant = null;
   h.livret = false;
   h.appelsLivret = 0;
 });

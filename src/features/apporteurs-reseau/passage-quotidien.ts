@@ -52,12 +52,28 @@ import {
   dateEnClair,
 } from "./attribution-annonce";
 import { alerteInterne } from "./alerte-interne";
+import {
+  alerterAnnulationsNonQualifiees,
+  clesQuiNeRetiennentPlus,
+  constaterAnnulations,
+  validerAnnulationsAxion,
+} from "./annulations-rendez-vous";
+import { horsGesteCommercial } from "./geste-commercial";
+import { etapeConstatPrimes } from "./constat-primes-etape";
+import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
+import { passerFileAttente } from "./file-attente";
+import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
+import { passerPrisesEnCharge } from "./prise-en-charge-societe";
+import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
 import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
+import { lireAvenantsEnregistres } from "./avenant/depot";
 import {
   basculeVersRendezVous,
+  dateEffetAvenant,
+  DELAI_MINIMAL_BASCULE_JOURS,
   finDeProtectionRendezVous,
   reservationOccupe,
 } from "./regle-attribution";
@@ -65,6 +81,7 @@ import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { facturerCommissionsDues } from "./facturation";
 import { basculerRegimesDuJour } from "./regime-tva";
 import { figerPiecesManquantes } from "./tva-pieces";
+import { alerterRealisationsEnAttente } from "./alerte-realisation";
 import { alerterPiecesVigilanceDeposees } from "./alerte-vigilance";
 import {
   AVANT_2_6,
@@ -81,6 +98,9 @@ import {
 import { reprendreApresAvoirsClients } from "./avoir-client";
 import { regenererAvoirsSansPiece } from "./manquement";
 import { alerterHorsGrille } from "./hors-grille";
+import { controlerRegistreApporteurs } from "./controle-registre";
+import { completerRegistresManquants } from "./registre-presentation";
+import { commissionJourneeIaSelonGrille } from "./journee-ia-grille";
 import { chiffrerPiecesEnClair } from "./pieces-chiffrement";
 import {
   commandeRenduePourLaLigne,
@@ -91,17 +111,27 @@ import {
 } from "./commandes";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { idsPriseDeContactRebondie } from "./rebonds";
+import { verifierIntegriteContrats } from "./passage-integrite-contrats";
 import { urlDossier } from "./jeton";
-import { executerResiliationsEchues } from "./resiliation";
+import { rattraperPagesEquipeApporteurs } from "./page-equipe-retrait";
+import { executerResiliationsEchues, renvoyerEmailsEffetManques } from "./resiliation";
+import { alerteSurveillance } from "./surveillance-passages";
 import { signalerErreurReseau } from "./signaler";
 import {
   ajouterJours,
   ajouterMois,
+  finDuNiemeJourParis,
   htLignesRecurrentesRestantesCents,
   plafondBaseCommissionnableCents,
-  calculerCommission,
+  calculerCommissionSelonGrilleAvecRegle,
+  analyserLignesConference,
+  regleApresPlafond,
+  grilleDeLaCommande,
+  MESSAGE_GRILLE_INCONNUE,
   DEVELOPPEMENT_WEB_COMMISSIONNE_DEPUIS,
-  calculerCommissionJourneeIa,
+  versionContratSignee,
+  type CalculCommission,
+  type RegleAppliquee,
   commandeCouverte,
   CONFIRMATION_TACITE_JOURS,
   dateConfirmationTaciteAvecContact,
@@ -115,6 +145,7 @@ import {
   PROLONGATION_MOIS,
   type ActiviteCommission,
 } from "./regles";
+import { nomErreurNeutre } from "./nom-erreur-neutre";
 
 /** Renouvellement de l'attestation de vigilance : tant de jours avant son échéance. */
 export const RENOUVELLEMENT_VIGILANCE_JOURS = 15;
@@ -197,6 +228,14 @@ export interface BilanPassageReseau {
   rappelsDossier: number;
   /** Règle par rendez-vous : réservations arrivées à échéance sans rendez-vous (lot 4). */
   reservationsEchues: number;
+  /** File d'attente (art. 3.5) : premiers rangs informés, déclarations effacées, éteintes (12 mois) à ce passage. */
+  fileAttenteInformes?: number;
+  fileAttenteEffacees?: number;
+  fileAttenteEteintes?: number;
+  /** Prise en charge Société (art. 3.5) : échues (60 jours sans rendez-vous), prolongées (une fois) et terminées (protection non prolongée). */
+  prisesEnChargeEchues?: number;
+  prisesEnChargeProlongees?: number;
+  prisesEnChargeTerminees?: number;
   /** Alertes internes « réservation sans rendez-vous, terme proche » parties à ce passage. */
   reservationsBientotEchues: number;
   /** E5 : alertes internes « proposition en attente depuis plus de 5 jours ouvrés » parties. */
@@ -309,20 +348,32 @@ type NomEtape =
   | "confirmation-tacite"
   | "terme"
   | "commissions"
+  | "constat-primes"
   | "avoirs-clients"
   | "autofacturation"
   | "vigilance"
   | "alerte-pieces-vigilance"
   | "commande-signee"
+  | "annulations-rendez-vous"
   | "reservations-sans-rendez-vous"
   | "reservations-echues"
+  | "prises-en-charge"
+  | "file-attente"
   | "rappels-dossier"
   | "chiffrement-pieces"
   | "avoirs-sans-piece"
   | "hors-grille"
+  | "realisations-en-attente"
   | "declarations-sans-reponse"
+  | "purge-rgpd"
   | "commandes-a-attribuer"
-  | "resiliations-echues";
+  | "resiliations-echues"
+  | "integrite-contrats"
+  | "controle-registre"
+  | "registre-presentations"
+  | "emails-effet-resiliation"
+  | "pages-equipe-fin-contrat"
+  | "a-verifier-en-retard";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
   "commissions",
@@ -348,6 +399,12 @@ function bilanVide(): BilanPassageReseau {
     commandesSigneesAnnoncees: 0,
     rappelsDossier: 0,
     reservationsEchues: 0,
+    fileAttenteInformes: 0,
+    fileAttenteEffacees: 0,
+    fileAttenteEteintes: 0,
+    prisesEnChargeEchues: 0,
+    prisesEnChargeProlongees: 0,
+    prisesEnChargeTerminees: 0,
     reservationsBientotEchues: 0,
     propositionsEnAttente: 0,
     echeancesSuspendues: 0,
@@ -366,12 +423,24 @@ async function passer(
   const etapes: Array<[NomEtape, () => Promise<void>]> = [
     // Lot L1b (en PREMIER : les étapes suivantes ne traitent plus l'apporteur comme « signe » le jour de l'effet) : la résiliation notifiée prend effet à sa date (préavis de 30 jours en 11.1).
     ["resiliations-echues", async () => void (await executerResiliationsEchues(maintenant))],
+    // pt 9 : l'e-mail de prise d'effet qui n'est pas parti est renvoyé (idempotent, clé de journal).
+    ["emails-effet-resiliation", async () => void (await renvoyerEmailsEffetManques(maintenant))],
+    // Lot 39, PR 5 : rattrapage idempotent des pages « Équipe » (apporteur résilié ou retiré du réseau, laissée par un
+    // ancien worker) + alerte à Will (rien n'est supprimé) quand l'échéance de 30 jours est passée.
+    [
+      "pages-equipe-fin-contrat",
+      async () => void (await rattraperPagesEquipeApporteurs(maintenant)),
+    ],
+    // pt 10 : contrat signé par l'apporteur, pas contresigné depuis plus de 2 jours ouvrés.
+    ["a-verifier-en-retard", async () => void (await alerterAVerifierEnRetard(maintenant))],
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas
     // être confirmée par le silence dans le même passage.
     ["bascule-regle-rendez-vous", () => etapeBasculeRegleRendezVous(maintenant, bilan)],
     ["confirmation-tacite", () => etapeConfirmationTacite(maintenant, bilan)],
     ["terme", () => etapeTerme(maintenant, bilan)],
     ["commissions", () => etapeCommissions(maintenant, bilan)],
+    // Lot I : constat des primes, APRÈS les commissions (source unique des Journées).
+    ["constat-primes", async () => void (await etapeConstatPrimes(maintenant))],
     // Les commissions devenues dues (ci-dessus) sont facturées dans la foulée, puis celles que la
     // vigilance libère (ci-dessous) le sont au passage horaire suivant.
     // Art. 4.5 (essai réel du 09/10) : une facture client annulée ou réduite par un avoir réduit,
@@ -387,8 +456,22 @@ async function passer(
     ["commande-signee", () => etapeCommandeSignee(maintenant, bilan)],
     // Règle par rendez-vous : APRÈS « commande-signee » (une commande signée pendant la réservation
     // la valide avant que l'échéance ne puisse la clore).
+    // Contrat 2.8, art. 3.2 : constate les rendez-vous annulés (AVANT les échéances, qui les lisent),
+    // alerte en interne, et valide « annulé par Axion IA = tenu ». Aucun e-mail à l'apporteur.
+    ["annulations-rendez-vous", () => etapeAnnulationsRendezVous(maintenant)],
     ["reservations-sans-rendez-vous", () => etapeReservationsSansRendezVous(maintenant, bilan)],
     ["reservations-echues", () => etapeReservationsEchues(maintenant, bilan)],
+    // Art. 3.5 : la prise en charge Société (PR G), AVANT la file d'attente : une prise en charge
+    // échue ce matin ouvre ses 30 jours de repos, et une protection terminée libère l'entreprise.
+    [
+      "prises-en-charge",
+      () =>
+        passerPrisesEnCharge(maintenant, bilan, prisma as never, (siren, terme) =>
+          faitsDeLaSociete(siren, terme, null),
+        ),
+    ],
+    // Art. 3.5 : la file d'attente (PR F), APRÈS les échéances : une réservation échue ce matin ouvre ses 30 jours de repos.
+    ["file-attente", () => passerFileAttente(maintenant, bilan)],
     ["rappels-dossier", () => etapeRappelsDossier(maintenant, bilan)],
     // Rattrapage (07/10) : les pièces déposées avant le chiffrement au repos sont chiffrées.
     ["chiffrement-pieces", async () => void (await chiffrerPiecesEnClair())],
@@ -397,6 +480,9 @@ async function passer(
     // Annexe 1, A1.7 : une commission « à qualifier » se règle sous soixante jours ; Williams
     // est alerté dix jours avant, puis le jour du dépassement.
     ["hors-grille", async () => void (await alerterHorsGrille(maintenant))],
+    // Diligence INTERNE (non contractuelle) : une commission payée à 100 % depuis plus de
+    // soixante jours dont la prestation n'est pas marquée réalisée. Aucun e-mail à l'apporteur.
+    ["realisations-en-attente", async () => void (await alerterRealisationsEnAttente(maintenant))],
     // Rappel INTERNE (non contractuel) : une déclaration sans réponse depuis 15 jours.
     [
       "declarations-sans-reponse",
@@ -405,6 +491,14 @@ async function passer(
     // Contrat 2.6 (art. 3.1, relecture de a1) : une commande à attribuer est relancée à J+10,
     // puis à J+15 (délai dépassé).
     ["commandes-a-attribuer", async () => void (await relancerAAttribuer(maintenant))],
+    // Point 12 : le lundi, l'empreinte des contrats contresignés est revérifiée sur R2.
+    ["integrite-contrats", async () => void (await verifierIntegriteContrats(maintenant))],
+    // PR N : purge RGPD, le 1er du mois, ÉTEINTE par défaut (APPORTEURS_PURGE_RGPD).
+    ["purge-rgpd", async () => void (await etapePurgeRgpd(maintenant))],
+    // Point 20 : relecture du registre public pour les apporteurs sous contrat (alerte interne seule).
+    ["controle-registre", async () => void (await controlerRegistreApporteurs(maintenant))],
+    // Plan T2 PR3 : complète le registre des présentations anciennes (30 au plus par passage).
+    ["registre-presentations", async () => void (await completerRegistresManquants(maintenant))],
   ];
   for (const [nom, etape] of etapes) {
     if (seulement && !seulement.includes(nom)) continue;
@@ -412,8 +506,19 @@ async function passer(
       await etape();
     } catch (err) {
       bilan.erreurs += 1;
-      console.error(`[reseau-apporteurs] étape « ${nom} » en échec :`, err);
+      console.error(`[reseau-apporteurs] étape « ${nom} » en échec :`, nomErreurNeutre(err));
       signalerErreurReseau(`passage quotidien : ${nom}`, err);
+      // pt 5 : le job finit « vert » quoi qu'il arrive ; l'étape en erreur prévient donc
+      // Williams, une fois par jour et par étape (jamais l'apporteur). Fail-soft.
+      await alerteSurveillance({
+        code: "apporteur_etape_en_erreur",
+        cle: `etape-${nom}`,
+        titre: `Réseau d'apporteurs : l'étape « ${nom} » du passage est en erreur`,
+        message: `L'étape « ${nom} » a levé une erreur ; les autres étapes ont continué. Détail dans Sentry (service apporteur-crons). Elle sera rejouée au prochain passage.`,
+        cibleId: nom,
+        maintenant,
+        niveau: "important",
+      });
     }
   }
   return bilan;
@@ -639,6 +744,7 @@ async function basculerParPages(
       denomination: string;
       recueAt: Date;
       contactEnvoyeAt: Date | null;
+      apporteurId: string;
       apporteur: { statut: string; signatureApporteur: unknown };
     }> = await prisma.presentationEntreprise.findMany({
       where: {
@@ -657,6 +763,7 @@ async function basculerParPages(
         denomination: true,
         recueAt: true,
         contactEnvoyeAt: true,
+        apporteurId: true,
         apporteur: { select: { statut: true, signatureApporteur: true } },
       },
       orderBy: [{ recueAt: "asc" }, { id: "asc" }],
@@ -670,31 +777,43 @@ async function basculerParPages(
       if (tableAbsente(err)) return;
       throw err;
     }
+    const avenants = await lireAvenantsEnregistres(lignes.map((l) => l.apporteurId));
     const sansLigne = lignes.filter((l) => !reservees.has(l.id));
     const rebonds =
       sansLigne.length > 0
         ? await idsPriseDeContactRebondie(sansLigne.map((l) => l.id))
         : new Set<string>();
     for (const p of sansLigne) {
+      const avenant = avenants.get(p.apporteurId);
+      // Avenant enregistré : la bascule est datée de sa date d'effet (art. 13.5), pas du passage.
+      const reference = dateEffetAvenant(avenant) ?? maintenant;
       const d = basculeVersRendezVous({
         statut: "reservee",
         recueAt: p.recueAt,
         apporteur: {
           statut: p.apporteur.statut,
           signature: p.apporteur.signatureApporteur,
+          avenant,
         },
-        // Même date que l'étape (a) : atteinte, la présentation est déjà acquise.
+        // Même date que l'étape (a), lue à la date de référence : atteinte, la présentation est déjà acquise.
         silenceAtteint:
           (p.contactEnvoyeAt
             ? dateConfirmationTaciteAvecContact(p.contactEnvoyeAt, p.recueAt)
             : dateConfirmationTaciteSansContact(p.recueAt)
-          ).getTime() <= maintenant.getTime(),
+          ).getTime() <= reference.getTime(),
         aUneLigne: false,
         rebond: rebonds.has(p.id),
         actif: validationParRendezVousActive(),
-        maintenant,
+        maintenant: reference,
       });
       if (d.bascule) {
+        // Terme calculé à la date d'effet de l'avenant (art. 13.5). Si le passage survient
+        // longtemps après, max(saisie + 60 j, effet + 30 j) est déjà passé : on ne date jamais
+        // une réservation dans le passé, elle court alors jusqu'à la fin (heure de Paris) du 30e jour suivant, comme termeApresBascule.
+        const terme =
+          d.reserveeJusquAt.getTime() < maintenant.getTime()
+            ? finDuNiemeJourParis(maintenant, DELAI_MINIMAL_BASCULE_JOURS + 1)
+            : d.reserveeJusquAt;
         try {
           const ok = await prisma.$transaction(async (tx) => {
             // Garde RELUE dans la transaction : une confirmation ou une ligne née depuis la lecture l'emporte.
@@ -705,20 +824,24 @@ async function basculerParPages(
             if (cur?.statut !== "reservee") return false;
             if (await tx.presentationReservation.findUnique({ where: { presentationId: p.id } }))
               return false;
-            await enregistrerReservation(p.id, d.reserveeJusquAt, tx);
+            await enregistrerReservation(p.id, terme, tx);
             await tx.activityLog.create({
               data: {
                 action: "apporteur.presentation_basculee_rendez_vous",
                 targetType: "presentation_entreprise",
                 targetId: p.id,
-                changes: { reserveeJusquAt: d.reserveeJusquAt.toISOString() } as object,
+                changes: {
+                  reserveeJusquAt: terme.toISOString(),
+                  // Date d'effet qui a servi à décider la bascule (art. 13.5) : utile en cas de litige.
+                  dateEffet: reference.toISOString(),
+                } as object,
               },
             });
             return true;
           });
           if (ok) {
             bilan.basculees += 1;
-            basculees.push({ id: p.id, denomination: p.denomination, terme: d.reserveeJusquAt });
+            basculees.push({ id: p.id, denomination: p.denomination, terme });
           }
         } catch (err) {
           // Table absente (migration pas encore passée) : on s'arrête, sans erreur.
@@ -948,7 +1071,15 @@ const SELECT_PRESENTATION_PROTEGEE = {
   confirmeeAt: true,
   protegeeJusquAt: true,
   apporteur: {
-    select: { prenom: true, nom: true, email: true, parrainId: true, signeParSocieteAt: true },
+    select: {
+      prenom: true,
+      nom: true,
+      email: true,
+      parrainId: true,
+      signeParSocieteAt: true,
+      // La version signée décide de la grille (décision du 27/11).
+      signatureApporteur: true,
+    },
   },
 } as const;
 
@@ -1006,6 +1137,8 @@ type ProtegeeLue = {
     email: string;
     parrainId: string | null;
     signeParSocieteAt: Date | null;
+    /** Lue seulement pour poser `versionContrat` à la création (relevé mensuel, lot R). */
+    signatureApporteur?: unknown;
   };
 };
 
@@ -1041,6 +1174,10 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
   const presentations = await lirePresentationsProtegees();
   if (presentations.length === 0) return;
   const index = parSiren(presentations);
+  // Avenant 2.8 ENREGISTRÉ de chaque apporteur : sa date d'effet bascule la grille (art. 13.5).
+  const avenants = await lireAvenantsEnregistres([
+    ...new Set(presentations.map((p) => p.apporteurId)),
+  ]);
   const etablissements = await lireEtablissements(presentations.map((p) => p.id));
   const payees = await prisma.factureFormation.findMany({
     where: {
@@ -1082,7 +1219,7 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
     },
   });
   const avoirsLignes = await prisma.factureFormation.findMany({
-    where: { avoirDeId: { in: lignes.map((f) => f.id) } },
+    where: { avoirDeId: { in: lignes.map((f) => f.id) }, ...(await horsGesteCommercial()) },
     select: {
       id: true,
       devisId: true,
@@ -1188,8 +1325,6 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
     const signeeAt = dateDeCommande(f);
     const siren = f.client?.siren;
     if (!signeeAt || !siren) continue;
-    // Développement web : jamais de commission rétroactive sur une commande signée avant la date d'effet.
-    if (f.activite === "site_web" && signeeAt < DEVELOPPEMENT_WEB_COMMISSIONNE_DEPUIS) continue;
     const siret = siretDeLaCommande({
       devisSiret: f.devisId ? siretsDevis.get(f.devisId) : null,
       clientSiret: f.client?.siret,
@@ -1258,20 +1393,79 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
       Math.max(0, commande.baseApresAvoirsCents - recurrentCents),
       plafondBase,
     );
+    // Grille de la version signée par l'apporteur (décision du 27/11) ; un avenant 2.8
+    // ENREGISTRÉ bascule à sa date d'effet (art. 13.5), pas avant.
+    const grille = grilleDeLaCommande({
+      signature: p.apporteur.signatureApporteur,
+      declareeAt: p.recueAt,
+      commandeSigneeAt: signeeAt,
+      avenant28EffetAt: dateEffetAvenant(avenants.get(p.apporteurId)),
+    });
+    // Développement web (grille v3) : jamais de commission rétroactive avant la date d'effet.
+    if (
+      grille === "v3" &&
+      f.activite === "site_web" &&
+      signeeAt < DEVELOPPEMENT_WEB_COMMISSIONNE_DEPUIS
+    )
+      continue;
+    if (grille === null)
+      // ESCALADE, jamais un 0 € silencieux : la ligne naît « à qualifier » (ci-dessous) et Williams
+      // est prévenu une fois.
+      await alerteInterne({
+        jobId: `apporteur-grille-inconnue-${commande.factureCleId}-${p.apporteurId}`,
+        code: "apporteur_grille_inconnue",
+        titre: "Commission à calculer à la main : version du contrat signé inconnue",
+        message: `Une commande payée de l'entreprise SIREN ${siren} revient à un apporteur dont la version de contrat signée n'a pas de grille connue. La commission est « à qualifier » : ${MESSAGE_GRILLE_INCONNUE} (Apporteurs › Commissions).`,
+        cibleType: "FactureFormation",
+        cibleId: commande.factureCleId,
+        niveau: "critique",
+        maintenant,
+      });
     // Journée IA : repérée par `devis.journee_ia` (aucune valeur d'énumération nouvelle).
-    const calc =
-      f.devis?.journeeIa === true
-        ? calculerCommissionJourneeIa({
-            activite: (f.activite ?? null) as ActiviteCommission | null,
-            lignes: f.devis.lignes,
-            netHtCents: commande.baseApresAvoirsCents,
-          })
-        : calculerCommission({
-            activite: (f.activite ?? null) as ActiviteCommission | null,
-            factureHtCents: baseCommissionnable,
-            palier: null,
-            signeeAt,
-          });
+    // La règle appliquée est posée à la création (relevé mensuel, lot R) : le calcul est celui
+    // d'avant, seul un code est ajouté. Jamais rétroactif.
+    const baseAvantPlafond = Math.max(0, commande.baseApresAvoirsCents - recurrentCents);
+    let regle: RegleAppliquee | null = null;
+    let calc: CalculCommission;
+    let palierAQualifier: string | null = null;
+    if (grille === null) {
+      calc = { statut: "a_qualifier" };
+    } else if (f.devis?.journeeIa === true) {
+      // Point 17 : la grille signée décide. En v2 la Journée IA est hors grille (A1.7) : « à
+      // qualifier », palier « hors-grille », circuit A1.7 (60 jours, alertes), jamais 500 € ni 0 €.
+      const ji = commissionJourneeIaSelonGrille({
+        grille,
+        activite: (f.activite ?? null) as ActiviteCommission | null,
+        lignes: f.devis.lignes,
+        netHtCents: commande.baseApresAvoirsCents,
+      });
+      calc = ji.calcul;
+      palierAQualifier = ji.palierAQualifier;
+      regle = ji.palierAQualifier === null ? "journee_ia" : null;
+    } else {
+      // Conférences (A1.4 bis, 500 € chacune) : le nombre vient des lignes du devis. Illisible →
+      // « à qualifier », jamais 500 € ni 0 € en silence (si la grille ne paie rien, le nombre est sans objet).
+      const activiteCommission = (f.activite ?? null) as ActiviteCommission | null;
+      const conference = activiteCommission === "conference";
+      const quantiteConf = conference
+        ? analyserLignesConference(f.devis ? f.devis.lignes : f.lignes).quantite
+        : null;
+      const r = calculerCommissionSelonGrilleAvecRegle({
+        activite: activiteCommission,
+        factureHtCents: baseCommissionnable,
+        palier: null,
+        ...(quantiteConf !== null ? { quantite: quantiteConf } : {}),
+        signeeAt,
+        grille,
+      });
+      if (conference && quantiteConf === null && r.calcul.statut === "calculee") {
+        calc = { statut: "a_qualifier" };
+      } else {
+        calc = r.calcul;
+        regle = regleApresPlafond(r.regle, baseAvantPlafond, plafondBase);
+      }
+    }
+    const versionContrat = versionContratSignee(p.apporteur.signatureApporteur);
     if (calc.statut === "aucune") continue;
     // JAMAIS deux apporteurs commissionnés pour une même entreprise : si une autre personne a déjà
     // une commission (hors part de parrain) sur cette commande, rien n'est créé et Williams tranche.
@@ -1327,6 +1521,8 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
               prixPublicHtCents: calc.prixPublicCents,
               montantCents: calc.montantCents,
               statut: v.statut,
+              regleAppliquee: regle,
+              versionContrat,
             },
             select: { id: true },
           });
@@ -1335,7 +1531,12 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
           }
         } else {
           await prisma.commissionApporteur.create({
-            data: { ...base, apporteurId: p.apporteurId, statut: "a_qualifier" },
+            data: {
+              ...base,
+              apporteurId: p.apporteurId,
+              statut: "a_qualifier",
+              palier: palierAQualifier,
+            },
             select: { id: true },
           });
         }
@@ -1367,6 +1568,11 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
           commandeSigneeAt: signeeAt,
         });
         const v = await statutApresVigilance(parrainId, part, maintenant);
+        // Version signée par le PARRAIN (un apporteur signé), pas celle du filleul.
+        const parrain = await prisma.apporteurReseau.findUnique({
+          where: { id: parrainId },
+          select: { signatureApporteur: true },
+        });
         await prisma.commissionApporteur.create({
           data: {
             ...base,
@@ -1374,6 +1580,8 @@ async function etapeCommissions(maintenant: Date, bilan: BilanPassageReseau): Pr
             parrainage: true,
             montantCents: part,
             statut: v.statut,
+            regleAppliquee: "parrainage_10",
+            versionContrat: versionContratSignee(parrain?.signatureApporteur),
           },
           select: { id: true },
         });
@@ -1493,10 +1701,25 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
       // entre la saisie et le terme (la couverture de `presentationPourEtablissement` l'a déjà vérifié).
       const rattrapable =
         p.statut === "terminee" && p.confirmeeAt === null && !!p.reservation?.echueAt;
+      const issue = { societePremiere: false };
       const validee =
         dejaValidee ||
         ((p.statut === "reservee" || rattrapable) &&
-          (await validerParCommande(p.id, d.acceptedAt!, maintenant)));
+          (await validerParCommande(p.id, d.acceptedAt!, maintenant, issue)));
+      if (issue.societePremiere) {
+        // La Société était là avant : rien n'est validé, rien n'est annoncé à l'apporteur, et
+        // surtout aucune « commission due ». Williams répond « Pas disponible ».
+        await alerteInterne({
+          jobId: `apporteur-commande-societe-premiere-${d.id}`,
+          code: "apporteur_commande_societe_premiere",
+          titre: `Société première, répondre « Pas disponible » : ${p.denomination}`,
+          message: `${p.denomination} a signé une commande le ${dateEnClair(d.acceptedAt!)}, mais la déclaration de l'apporteur a été reçue pendant une prise en charge de la Société (art. 3.5). Société première : aucune validation n'est enregistrée et l'apporteur n'est pas prévenu. Répondre « Pas disponible » à la déclaration en console.`,
+          cibleType: "PresentationEntreprise",
+          cibleId: p.id,
+          maintenant,
+        });
+        continue;
+      }
       if (validee && !dejaValidee) {
         bilan.validationsParCommande += 1;
         p.statut = "confirmee";
@@ -1567,6 +1790,7 @@ async function validerParCommande(
   presentationId: string,
   signeeAt: Date,
   maintenant: Date,
+  issue: { societePremiere: boolean } = { societePremiere: false },
 ): Promise<boolean> {
   let conflit = false;
   try {
@@ -1580,9 +1804,30 @@ async function validerParCommande(
       if (ligne.echueAt && !(signeeAt.getTime() <= ligne.reserveeJusquAt.getTime())) return false;
       const p = await tx.presentationEntreprise.findUnique({
         where: { id: presentationId },
-        select: { id: true, siren: true, apporteurId: true, statut: true, confirmeeAt: true },
+        select: {
+          id: true,
+          siren: true,
+          apporteurId: true,
+          statut: true,
+          confirmeeAt: true,
+          recueAt: true,
+        },
       });
       if (!p || p.confirmeeAt) return false;
+      // Art. 3.5 : même contrôle que `validation-rendez-vous.ts`. Une déclaration reçue pendant une
+      // prise en charge de la Société est postérieure : elle ne se valide jamais contre elle, pas
+      // non plus par un devis signé. Évalué à la date de réception, avant toute écriture.
+      const perim = (await lireEtablissements([p.id], tx)).get(p.id)!;
+      if (
+        await priseEnChargeSocieteOccupe(
+          { siren: p.siren, siret: perim.siret, entreprise: perim.entreprise },
+          p.recueAt,
+          tx as unknown as DbSociete,
+        )
+      ) {
+        issue.societePremiere = true;
+        return false;
+      }
       const rattrapage = p.statut === "terminee";
       if (rattrapage && !ligne.echueAt) return false; // terminée par résiliation : rien à rattraper
       if (p.statut !== "reservee" && !rattrapage) return false;
@@ -1626,8 +1871,9 @@ async function validerParCommande(
  */
 async function annoncerValidation(presentationId: string, apporteurId: string): Promise<void> {
   try {
-    const retrait = await prisma.apporteurReseauRetrait.findUnique({
-      where: { apporteurId },
+    const retrait = await prisma.apporteurReseauRetrait.findFirst({
+      // Plan 39-2 : une fiche remise dans le réseau (remisLe daté) n'est plus classée.
+      where: { apporteurId, remisLe: null },
       select: { apporteurId: true },
     });
     if (retrait) return;
@@ -1678,13 +1924,15 @@ async function valideeParCommandeLe(presentationId: string): Promise<Date | null
 }
 
 /** Les propositions de rendez-vous non écartées d'une présentation (table absente : aucune). */
-async function lirePropositionsOuvertes(presentationId: string): Promise<Date[]> {
+async function lirePropositionsOuvertes(presentationId: string, maintenant: Date): Promise<Date[]> {
   try {
     const ls = await prisma.propositionRendezVousPresentation.findMany({
       where: { presentationId, ecarteeAt: null },
-      select: { prisAt: true },
+      select: { prisAt: true, rendezVousCle: true },
     });
-    return ls.map((l) => l.prisAt);
+    // Annulée par l'entreprise, sans report, 15 jours passés : ne retient plus (art. 3.2).
+    const nePlusRetenir = await clesQuiNeRetiennentPlus(presentationId, maintenant);
+    return ls.filter((l) => !nePlusRetenir.has(l.rendezVousCle)).map((l) => l.prisAt);
   } catch (err) {
     if (!tableAbsente(err)) throw err;
     return [];
@@ -1712,6 +1960,7 @@ type ReservationEchue = {
   reserveeJusquAt: Date;
   rendezVousPrisAt: Date | null;
   rendezVousAt: Date | null;
+  rendezVousCle: string | null;
 };
 
 /**
@@ -1761,7 +2010,7 @@ async function etapeReservationsSansRendezVous(
       for (const l of lignes) {
         const p = parId.get(l.presentationId);
         if (!p) continue;
-        if ((await lirePropositionsOuvertes(p.id)).length > 0) continue;
+        if ((await lirePropositionsOuvertes(p.id, maintenant)).length > 0) continue;
         const parti = await alerteInterne({
           jobId: `apporteur-reservation-sans-rdv-${p.id}-${l.reserveeJusquAt.toISOString()}`,
           code: "apporteur_reservation_sans_rdv",
@@ -1838,6 +2087,13 @@ async function alerterPropositionsEnAttente(
   }
 }
 
+/** Étape « annulations-rendez-vous » (contrat 2.8, art. 3.2) : voir `annulations-rendez-vous.ts`. */
+async function etapeAnnulationsRendezVous(maintenant: Date): Promise<void> {
+  await constaterAnnulations(maintenant);
+  await alerterAnnulationsNonQualifiees(maintenant);
+  await validerAnnulationsAxion(maintenant);
+}
+
 async function etapeReservationsEchues(maintenant: Date, bilan: BilanPassageReseau): Promise<void> {
   try {
     await echeancesDesReservations(maintenant, bilan);
@@ -1880,6 +2136,7 @@ async function echeancesDesReservations(
           reserveeJusquAt: true,
           rendezVousPrisAt: true,
           rendezVousAt: true,
+          rendezVousCle: true,
         },
         orderBy: [{ reserveeJusquAt: "asc" }, { presentationId: "asc" }],
         take: PAGE_ECHEANCES,
@@ -1909,56 +2166,78 @@ async function traiterReservationsEchues(
   for (const l of lignes) {
     const p = parId.get(l.presentationId);
     if (!p) continue;
-    // Rendez-vous pris et pas encore tenu (ligne), puis propositions non écartées : chacun garde
-    // l'entreprise s'il a été PRIS pendant la réservation.
-    const propositions = await lirePropositionsOuvertes(p.id);
-    const enAttente = l.rendezVousPrisAt && !l.rendezVousAt ? [l.rendezVousPrisAt] : [];
-    const retient = (prisAt: Date) =>
-      reservationOccupe(
-        {
-          recueAt: p.recueAt,
-          reserveeJusquAt: l.reserveeJusquAt,
-          rendezVousEnAttentePrisAt: prisAt,
-        },
-        maintenant,
-      );
-    const parProposition = propositions.some(retient);
-    if (parProposition || enAttente.some(retient)) {
-      bilan.echeancesSuspendues += 1;
-      if (parProposition) {
-        await alerteInterne({
-          jobId: `apporteur-echeance-suspendue-${p.id}`,
-          code: "apporteur_echeance_suspendue",
-          titre: `Réservation arrivée à échéance, rendez-vous à trancher : ${p.denomination}`,
-          message: `La réservation de ${p.denomination} s'est achevée le ${dateEnClair(l.reserveeJusquAt)}, mais un rendez-vous pris pendant ces 60 jours vous est proposé. Tant que vous ne l'avez ni retenu ni écarté, l'entreprise reste réservée à son apporteur. À traiter dans la console (Apporteurs › Entreprises présentées).`,
-          cibleType: "PresentationEntreprise",
-          cibleId: p.id,
-          maintenant,
-        });
-      }
-      continue;
-    }
+    // Une erreur sur UNE ligne n'arrête plus la page (critique, point 22) : Sentry, compteur,
+    // et la ligne revient au passage suivant (rien n'a été écrit pour elle).
     try {
-      const echue = await prisma.$transaction(async (tx) => {
-        const r = await tx.presentationReservation.updateMany({
-          where: { presentationId: p.id, echueAt: null, valideeAt: null },
-          data: { echueAt: maintenant },
-        });
-        if (r.count !== 1) return false;
-        const q = await tx.presentationEntreprise.updateMany({
-          where: { id: p.id, statut: "reservee" },
-          data: { statut: "terminee" },
-        });
-        if (q.count !== 1) throw new Annule();
-        return true;
-      });
-      if (echue) {
-        bilan.reservationsEchues += 1;
-        await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
-      }
+      await traiterUneReservationEchue(l, p, maintenant, bilan);
     } catch (err) {
-      if (!(err instanceof Annule)) throw err;
+      bilan.erreurs += 1;
+      signalerErreurReseau("passage quotidien : réservation échue (une ligne)", err);
     }
+  }
+}
+
+async function traiterUneReservationEchue(
+  l: ReservationEchue,
+  p: { id: string; denomination: string; recueAt: Date },
+  maintenant: Date,
+  bilan: BilanPassageReseau,
+): Promise<void> {
+  // Rendez-vous pris et pas encore tenu (ligne), puis propositions non écartées : chacun garde
+  // l'entreprise s'il a été PRIS pendant la réservation.
+  const propositions = await lirePropositionsOuvertes(p.id, maintenant);
+  const nePlusRetenir = await clesQuiNeRetiennentPlus(p.id, maintenant);
+  const enAttente =
+    l.rendezVousPrisAt &&
+    !l.rendezVousAt &&
+    !(l.rendezVousCle && nePlusRetenir.has(l.rendezVousCle))
+      ? [l.rendezVousPrisAt]
+      : [];
+  const retient = (prisAt: Date) =>
+    reservationOccupe(
+      {
+        recueAt: p.recueAt,
+        reserveeJusquAt: l.reserveeJusquAt,
+        rendezVousEnAttentePrisAt: prisAt,
+      },
+      maintenant,
+    );
+  const parProposition = propositions.some(retient);
+  if (parProposition || enAttente.some(retient)) {
+    bilan.echeancesSuspendues += 1;
+    if (parProposition) {
+      await alerteInterne({
+        jobId: `apporteur-echeance-suspendue-${p.id}`,
+        code: "apporteur_echeance_suspendue",
+        titre: `Réservation arrivée à échéance, rendez-vous à trancher : ${p.denomination}`,
+        message: `La réservation de ${p.denomination} s'est achevée le ${dateEnClair(l.reserveeJusquAt)}, mais un rendez-vous pris pendant ces 60 jours vous est proposé. Tant que vous ne l'avez ni retenu ni écarté, l'entreprise reste réservée à son apporteur. À traiter dans la console (Apporteurs › Entreprises présentées).`,
+        cibleType: "PresentationEntreprise",
+        cibleId: p.id,
+        maintenant,
+      });
+    }
+    return;
+  }
+  try {
+    const echue = await prisma.$transaction(async (tx) => {
+      const r = await tx.presentationReservation.updateMany({
+        where: { presentationId: p.id, echueAt: null, valideeAt: null },
+        data: { echueAt: maintenant },
+      });
+      if (r.count !== 1) return false;
+      const q = await tx.presentationEntreprise.updateMany({
+        where: { id: p.id, statut: "reservee" },
+        data: { statut: "terminee" },
+      });
+      if (q.count !== 1) throw new Annule();
+      return true;
+    });
+    if (echue) {
+      bilan.reservationsEchues += 1;
+      await alerterReservationEchue(p.id, p.denomination, l.reserveeJusquAt, maintenant);
+    }
+  } catch (err) {
+    if (!(err instanceof Annule)) throw err;
   }
 }
 
@@ -2060,8 +2339,9 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
     const url = urlDossier(a.id, a.versionLien);
     const destinataire = decryptPii(a.email);
     if (!url || !destinataire) continue;
-    // Les relances portent aussi la fiche, le livret et le guide (facultatifs, jamais d'erreur).
-    // Lus une seule fois par passage, et seulement s'il y a au moins une relance à envoyer.
+    // Les relances portent aussi les annexes (fiche des commissions, livret, guide de démarrage,
+    // fiche Loi IA : facultatives, jamais d'erreur). Lus
+    // une seule fois par passage, et seulement s'il y a au moins une relance à envoyer.
     annexesDuPassage ??= annexesDeLEnvoiDuLien();
     const annexes = await annexesDuPassage;
     const r = await envoyer({
@@ -2078,6 +2358,43 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
       jobId,
       ...(annexes.attachments.length > 0 ? { attachments: annexes.attachments } : {}),
     });
-    if (r === "envoye") bilan.rappelsDossier += 1;
+    if (r === "envoye") {
+      bilan.rappelsDossier += 1;
+      await noterDocumentsRemis(a.id, annexes.attachments, "lien_dossier", jobId);
+    }
   }
+}
+
+// ── pt 10 : contrat signé, jamais contresigné ──────────────────────
+
+/** Délai (jours ouvrés) après la signature de l'apporteur avant la relance INTERNE. */
+export const A_VERIFIER_JOURS_OUVRES = 2;
+
+/**
+ * Un apporteur « à vérifier » depuis plus de 2 jours ouvrés : alerte INTERNE (pas d'e-mail à
+ * l'apporteur), une fois par jour et par apporteur tant que ce n'est pas traité. Se tait sinon.
+ */
+async function alerterAVerifierEnRetard(maintenant: Date): Promise<number> {
+  const lignes = await prisma.apporteurReseau.findMany({
+    where: { statut: "a_verifier", signeParApporteurAt: { not: null, lte: maintenant } },
+    select: { id: true, signeParApporteurAt: true },
+    take: 200,
+  });
+  let n = 0;
+  for (const l of lignes) {
+    const signe = l.signeParApporteurAt!;
+    if (maintenant.getTime() <= ajouterJoursOuvres(signe, A_VERIFIER_JOURS_OUVRES).getTime())
+      continue;
+    const partie = await alerteSurveillance({
+      code: "apporteur_a_verifier_en_retard",
+      cle: `a-verifier-${l.id}`,
+      titre: "Apporteur à vérifier depuis plus de 2 jours ouvrés",
+      message: `Un apporteur a signé le ${dateEnClair(signe)} et attend toujours la vérification des pièces et la contresignature (console › Apporteurs › fiche ${l.id}). Rien n'est envoyé à l'apporteur.`,
+      cibleId: l.id,
+      maintenant,
+      niveau: "important",
+    });
+    if (partie) n += 1;
+  }
+  return n;
 }
