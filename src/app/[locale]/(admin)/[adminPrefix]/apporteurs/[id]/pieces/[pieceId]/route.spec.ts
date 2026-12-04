@@ -83,6 +83,22 @@ describe("GET apporteurs/[id]/pieces/[pieceId]", () => {
     expect(JSON.stringify(data)).not.toContain("fichier");
   });
 
+  it("identifiants en MAJUSCULES : la trace les enregistre en minuscules", async () => {
+    d.piece = pieceDe("rib", "application/pdf");
+    const r = await GET(new Request("https://exemple.test"), {
+      params: Promise.resolve({
+        locale: "fr",
+        adminPrefix: "gestion",
+        id: ID.toUpperCase(),
+        pieceId: PIECE.toUpperCase(),
+      }),
+    });
+    expect(r.status).toBe(200);
+    const data = d.log.mock.calls[0]![0].data;
+    expect(data.targetId).toBe(ID);
+    expect(data.changes.pieceId).toBe(PIECE);
+  });
+
   it("l'échec du journal n'empêche pas l'ouverture", async () => {
     d.log.mockRejectedValue(new Error("base indisponible"));
     d.piece = pieceDe("rib", "application/pdf");

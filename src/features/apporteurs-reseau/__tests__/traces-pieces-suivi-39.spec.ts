@@ -73,6 +73,22 @@ describe("C4 : trace du jugement", () => {
     expect(JSON.stringify(arg)).not.toMatch(/dupont|\.jpg|nomFichier/i);
   });
 
+  it("identifiants en MAJUSCULES : la trace les enregistre en minuscules", async () => {
+    // Des chiffres seuls ne changent pas en majuscules : ces identifiants portent des lettres a-f.
+    const appMin = "abcdef12-3456-4789-8abc-def123456789";
+    const pieceMin = "fedcba98-7654-4321-8fed-cba987654321";
+    m.piece.mockResolvedValue({ id: pieceMin, type: "identite", nomFichier: "dupont-cni.jpg" });
+    await jugerPieceAction({
+      apporteurId: appMin.toUpperCase(),
+      pieceId: pieceMin.toUpperCase(),
+      verdict: "conforme",
+      motif: null,
+    });
+    const arg = m.log.mock.calls[0]![0].data;
+    expect(arg.targetId).toBe(appMin);
+    expect(arg.changes.pieceId).toBe(pieceMin);
+  });
+
   it("conforme : motif nul", async () => {
     await jugerPieceAction({ apporteurId: APP, pieceId: PIECE, verdict: "conforme", motif: "x" });
     expect(m.log.mock.calls[0]![0].data.changes.motif).toBeNull();
