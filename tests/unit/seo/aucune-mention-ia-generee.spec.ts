@@ -101,7 +101,7 @@ describe("fiche de Manon : personnage éditorial fictif", () => {
     "utf8",
   );
   const sql = readFileSync(
-    path.join(RACINE, "prisma/migrations/20261205130000_manon_sans_mention_ia/migration.sql"),
+    path.join(RACINE, "prisma/migrations/20261206100000_manon_sans_mention_ia/migration.sql"),
     "utf8",
   );
   const code = (s: string) =>
@@ -126,17 +126,29 @@ describe("fiche de Manon : personnage éditorial fictif", () => {
   it("la migration est idempotente : chaque UPDATE se garde sur l'ancienne phrase", () => {
     const c = code(sql);
     for (const bloc of c.split("UPDATE ").slice(1)) {
-      expect(bloc).toMatch(/AND \(?"(bioMd|personaDisclaimer|photoAlt)"( LIKE| =)/);
+      expect(bloc).toMatch(/AND \(?"(bioMd|personaDisclaimer|photoAlt)"( LIKE| ILIKE| =)/);
     }
   });
 
-  it("la migration est postérieure à celles qui existaient à son écriture", () => {
-    // Les migrations d'autres PR fusionnées ensuite peuvent être plus récentes : on ne compare
-    // qu'aux migrations jusqu'à 20261205120000.
-    const nom = "20261205130000_manon_sans_mention_ia";
+  it("la migration est postérieure à toutes les migrations présentes lors de son écriture", () => {
+    // 20261206090000_apporteur_connexions est la plus récente de main à ce moment ; aucune exclusion.
+    const nom = "20261206100000_manon_sans_mention_ia";
     const autres = readdirSync(path.join(RACINE, "prisma/migrations")).filter(
-      (n) => /^\d{14}_/.test(n) && n !== nom && n <= "20261205120000",
+      (n) => /^\d{14}_/.test(n) && n !== nom && n <= "20261206090000",
     );
+    expect(autres.length).toBeGreaterThan(100);
+    expect(autres.some((n) => n.startsWith("20261205130000_"))).toBe(true);
     for (const n of autres) expect(n < nom, n).toBe(true);
+  });
+
+  it("le texte alternatif est corrigé quelle que soit la version historique (mai ou 08/11)", () => {
+    const c = code(sql);
+    expect(c).toMatch(/"photoAlt" ILIKE '%généré par IA%'/);
+    for (const ancien of [
+      "Manon — portrait synthétique généré par IA, plume éditoriale fictive d'Axion-IA",
+      "Manon — portrait synthétique généré par IA, plume IA d'Axion-IA",
+    ]) {
+      expect(ancien).toMatch(/généré par IA/i);
+    }
   });
 });

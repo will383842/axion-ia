@@ -41,8 +41,13 @@ WHERE "slug" = 'manon'
        OR "personaDisclaimer" LIKE '%illustration générée par IA%'
        OR "personaDisclaimer" LIKE '%rédigés avec une IA générative, supervisée par l''équipe Axion-IA.%');
 
--- 3) Texte alternatif du portrait.
+-- 3) Texte alternatif du portrait. Deux versions historiques existent en base (mai : « plume éditoriale
+-- fictive » ; 08/11 : « plume IA ») : on remplace toute valeur qui porte encore la mention.
+-- Anciens textes (pas de rollback, conservés ici) :
+--   « Manon — portrait synthétique généré par IA, plume éditoriale fictive d'Axion-IA »
+--   « Manon — portrait synthétique généré par IA, plume IA d'Axion-IA »
+-- Anciennes phrases de la bio et du disclaimer : voir l'historique git du seed author-profile.ts.
 UPDATE "author_profiles"
 SET "photoAlt" = 'Manon — portrait du personnage éditorial fictif d''Axion-IA'
 WHERE "slug" = 'manon'
-  AND "photoAlt" = 'Manon — portrait synthétique généré par IA, plume IA d''Axion-IA';
+  AND "photoAlt" ILIKE '%généré par IA%';
