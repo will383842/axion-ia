@@ -1,0 +1,250 @@
+# Équipe SEO/GEO — MODE SECOURS payé par les crédits de l'API Claude (lot 14, plan C.3/C.4/C.6).
+# Calqué sur claude-credit-api.yml : CLI lancée directement, bac à sable, consigne lue dans un fichier,
+# aucun texte de réponse dans le journal, aucun artefact. Le runner ne peut pas ouvrir de PR (GITHUB_TOKEN) :
+# il pousse des branches seo-equipe/<semaine>-<chantier> et écrit le corps dans .pr/<branche>.md.
+#
+# ÉTEINT PAR DÉFAUT : le créneau du mardi saute tant que la variable de dépôt SEO_EQUIPE_SECOURS n'est pas
+# exactement « true ». Il saute aussi si le verrou de la semaine est déjà pris (la routine du lundi a passé).
+# Secrets : ANTHROPIC_API_KEY_COMPTE_A, _B, _C (optionnel), SEO_EQUIPE_JETON, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+# DÉPÔT PUBLIC : aucune clé en argument, jamais de mode debug, aucun artefact, aucune réponse du modèle journalisée.
+
+name: Équipe SEO (secours crédits API)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 7 * * 2" # mardi, 24 h après la routine du lundi
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-equipe-api
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "24"
+  PNPM_VERSION: 10.33.4
+  SITE_URL: https://axion-ia.com
+  PLAFOND_PASSAGE_USD: "30" # plafond dur par passage (lu dans total_cost_usd)
+  PLAFOND_MENSUEL_USD: "80" # plafond du mois (cumul tenu côté serveur par le verrou)
+  TOURS_CHEF: "60"
+  TOURS_SPECIALISTE: "80"
+  TOURS_RELECTEUR: "40"
+
+jobs:
+  secours:
+    # Éteint par défaut : « true » exactement.
+    if: vars.SEO_EQUIPE_SECOURS == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - name: Jeton de l'équipe présent ?
+        id: jeton
+        env:
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+        run: |
+          if [ -z "$SEO_EQUIPE_JETON" ]; then
+            echo "::notice::Secret SEO_EQUIPE_JETON absent : le secours s'arrête proprement (aucune dépense). Créer le secret le jour de l'allumage."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v6
+        if: steps.jeton.outputs.present == 'true'
+        with:
+          fetch-depth: 0
+
+      - name: Verrou de la semaine (prise atomique côté serveur)
+        id: verrou
+        if: steps.jeton.outputs.present == 'true'
+        env:
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+        run: |
+          echo "::add-mask::$SEO_EQUIPE_JETON"
+          semaine="$(date -u +%G-S%V)"
+          echo "semaine=$semaine" >> "$GITHUB_OUTPUT"
+          code="$(printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
+            curl -sS -o "$RUNNER_TEMP/verrou.json" -w '%{http_code}' --max-time 30 -K - \
+              -H "content-type: application/json" \
+              --data "{\"semaine\":\"$semaine\",\"mode\":\"secours\",\"etat\":\"pris\"}" \
+              "$SITE_URL/api/admin/seo-equipe/verrou" 2>/dev/null)" || code=000
+          case "$code" in
+            200|201)
+              cumul="$(jq -r '.cumul_mois_usd | if type == "number" then . else "" end' "$RUNNER_TEMP/verrou.json" 2>/dev/null || true)"
+              echo "pris=true" >> "$GITHUB_OUTPUT"
+              if ! [[ "$cumul" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+                # Le serveur (lot 12) ne fournit pas encore le cumul : la garde n'existe pas, on échoue FERMÉ.
+                echo "::error::Verrou : la réponse n'a pas de cumul_mois_usd numérique, le plafond mensuel de $PLAFOND_MENSUEL_USD \$ ne peut pas être vérifié. Aucune dépense."
+                printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
+                  curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
+                    --data "{\"semaine\":\"$semaine\",\"mode\":\"secours\",\"etat\":\"echoue\"}" \
+                    "$SITE_URL/api/admin/seo-equipe/verrou" || true
+                rm -f "$RUNNER_TEMP/verrou.json"
+                exit 1
+              fi
+              if awk -v c="$cumul" -v m="$PLAFOND_MENSUEL_USD" 'BEGIN{exit !(c>=m)}'; then
+                echo "::warning::Plafond mensuel de $PLAFOND_MENSUEL_USD \$ atteint (cumul : $cumul \$) : le créneau saute."
+                echo "plafond_mois=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "Verrou pris pour la semaine $semaine (cumul du mois : $cumul \$)."
+              fi ;;
+            409)
+              if jq -e '(.message // "") | test("déjà prise")' "$RUNNER_TEMP/verrou.json" >/dev/null 2>&1; then
+                echo "::warning::Verrou de la semaine $semaine resté « pris » (routine du lundi morte sans libérer ?) : le créneau saute, aucune dépense."
+                echo "alerte_verrou=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "::notice::Verrou de la semaine $semaine déjà traité (routine ou passage fini) : le créneau saute, aucune dépense."
+              fi ;;
+            404) echo "::error::Verrou : jeton refusé ou route absente (404). Vérifier SEO_EQUIPE_JETON et le déploiement du lot 12."; exit 1 ;;
+            *)   echo "::error::Verrou : réponse inattendue (HTTP $code)."; exit 1 ;;
+          esac
+          rm -f "$RUNNER_TEMP/verrou.json"
+
+      - name: Alerte verrou resté pris
+        if: steps.verrou.outputs.alerte_verrou == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : verrou SEO de la semaine resté « pris » (routine du lundi morte ?), secours sauté. À libérer à la main."
+
+      - name: Alerte plafond mensuel
+        if: steps.verrou.outputs.plafond_mois == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : plafond mensuel de $PLAFOND_MENSUEL_USD \$ atteint, secours SEO sauté."
+
+      - name: Tester les clés API avant toute dépense (A, puis B, puis C)
+        id: cles
+        if: steps.verrou.outputs.pris == 'true' && steps.verrou.outputs.plafond_mois != 'true'
+        env:
+          ANTHROPIC_API_KEY_COMPTE_A: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
+          ANTHROPIC_API_KEY_COMPTE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
+          ANTHROPIC_API_KEY_COMPTE_C: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: bash scripts/seo-equipe/verifier-cles.sh
+
+      # Toutes les clés vides : aucune dépense, verrou « echoue » (libère la semaine), ÉCHEC visible.
+      - name: Toutes les clés vides, échec visible
+        id: toutvide
+        if: steps.cles.outputs.etat == 'vide'
+        env:
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          SEMAINE: ${{ steps.verrou.outputs.semaine }}
+        run: |
+          echo "::add-mask::$SEO_EQUIPE_JETON"
+          printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
+            curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
+              --data "{\"semaine\":\"$SEMAINE\",\"mode\":\"secours\",\"etat\":\"echoue\",\"cout_usd\":0}" \
+              "$SITE_URL/api/admin/seo-equipe/verrou" || true
+          echo "::error::Toutes les clés API sont vides : aucune dépense, la routine forfait Max reprend."
+          exit 1
+
+      - uses: pnpm/action-setup@v5
+        if: steps.cles.outputs.etat == 'ok'
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v7
+        if: steps.cles.outputs.etat == 'ok'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Installer les dépendances (hors bac à sable)
+        if: steps.cles.outputs.etat == 'ok'
+        env:
+          SKIP_ENV_VALIDATION: "true"
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm prisma:generate
+
+      - name: Installer Claude Code, le bac à sable et l'identité git
+        if: steps.cles.outputs.etat == 'ok'
+        run: |
+          sudo apt-get update -qq >/dev/null 2>&1 || true
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq bubblewrap socat >/dev/null
+          command -v socat >/dev/null || { echo "socat manquant"; exit 1; }
+          command -v bwrap >/dev/null || { echo "bubblewrap manquant"; exit 1; }
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 >/dev/null 2>&1 || true
+          npm i -g --no-audit --no-fund @anthropic-ai/claude-code >/dev/null 2>&1
+          claude --version >/dev/null
+          git config user.name "robot-seo-equipe"
+          git config user.email "robot-seo-equipe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}@users.noreply.github.com"
+
+      # La consigne est un fichier VERSIONNÉ du dépôt (lot 13) : le texte ne passe jamais par `env:`
+      # ni par une expression, donc jamais en clair dans le journal public.
+      - name: Passage de l'équipe (bascule A, B, C si le crédit s'épuise)
+        id: passage
+        if: steps.cles.outputs.etat == 'ok'
+        env:
+          ANTHROPIC_API_KEY_COMPTE_A: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
+          ANTHROPIC_API_KEY_COMPTE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
+          ANTHROPIC_API_KEY_COMPTE_C: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
+          COMPTES: ${{ steps.cles.outputs.restants }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+        run: |
+          for X in A B C; do v="ANTHROPIC_API_KEY_COMPTE_$X"; [ -n "${!v}" ] && echo "::add-mask::${!v}"; done
+          test -f docs/equipe-seo-geo/CONSIGNE.md || { echo "::error::docs/equipe-seo-geo/CONSIGNE.md absent (lot 13 pas fusionné)."; exit 1; }
+          depense=0; reussi=non
+          for X in $COMPTES; do
+            v="ANTHROPIC_API_KEY_COMPTE_$X"
+            reste="$(awk -v p="$PLAFOND_PASSAGE_USD" -v d="$depense" 'BEGIN{r=p-d; if(r<0)r=0; printf "%.2f", r}')"
+            if awk -v r="$reste" 'BEGIN{exit !(r<=0)}'; then echo "::warning::Plafond de $PLAFOND_PASSAGE_USD \$ atteint."; break; fi
+            f="$RUNNER_TEMP/execution-$X.json"
+            echo "Passage sur le compte $X (budget restant : $reste \$)."
+            ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT \
+              timeout 6000 claude -p "Ta consigne est dans le fichier docs/equipe-seo-geo/CONSIGNE.md (garde-fous : docs/equipe-seo-geo/GARDE-FOUS.md). Lis-la et exécute-la en mode secours. Tu ne peux pas ouvrir de PR : pousse des branches seo-equipe/<semaine>-<chantier> et écris chaque corps de PR dans .pr/<branche>.md. Reprends les branches seo-equipe/<semaine>-* déjà poussées cette semaine (un autre compte a pu commencer) au lieu de les refaire ou de les écraser. Arrête-toi proprement à 80 % du budget. Les dépendances sont DÉJÀ installées : ne relance pas pnpm install." \
+              --model claude-opus-5-5 --max-turns "$TOURS_CHEF" --max-budget-usd "$reste" \
+              --allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite \
+              --output-format json > "$RUNNER_TEMP/brut.json" 2> "$RUNNER_TEMP/err.txt" || true
+            jq -s '.' "$RUNNER_TEMP/brut.json" > "$f" 2>/dev/null || echo '[]' > "$f"
+            rm -f "$RUNNER_TEMP/brut.json"
+            cout="$(jq -r '[.[] | select(.type=="result") | .total_cost_usd // 0] | add // 0' "$f" 2>/dev/null || echo 0)"
+            [[ "$cout" =~ ^[0-9]+(\.[0-9]+)?$ ]] || cout=0
+            depense="$(awk -v a="$depense" -v b="$cout" 'BEGIN{printf "%.4f", a+b}')"
+            # Nombres seulement : le texte de la réponse n'est JAMAIS affiché.
+            jq -r '.[] | select(.type=="result") | "Résumé : \(.subtype // "?" | tostring | .[0:40]), erreur=\(.is_error), tours=\(.num_turns // 0), coût=\(.total_cost_usd // 0) $"' "$f" 2>/dev/null || true
+            if jq -e 'any(.[]; .type == "result" and .is_error == false)' "$f" >/dev/null 2>&1; then reussi=oui; break; fi
+            if jq -e 'any(.[]; .type == "result" and .is_error == true and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$f" >/dev/null 2>&1; then
+              echo "Erreur « credit balance » sur le compte $X : bascule sur la clé suivante."
+              continue
+            fi
+            # Diagnostic borné : une ligne, 200 caractères, clés déjà masquées par add-mask.
+            echo "Diagnostic d'échec (compte $X) : $(head -c 200 "$RUNNER_TEMP/err.txt" 2>/dev/null | tr '\n\r' '  ')"
+            break
+          done
+          rm -f "$RUNNER_TEMP/err.txt"
+          echo "cout=$depense" >> "$GITHUB_OUTPUT"
+          echo "### Coût du passage : $depense \$ US (plafond $PLAFOND_PASSAGE_USD \$)" >> "$GITHUB_STEP_SUMMARY"
+          [ "$reussi" = "oui" ] || { echo "::error::Aucune exécution n'a réussi."; exit 1; }
+
+      - name: Bilan et libération du verrou (fini ou echoue)
+        if: always() && steps.verrou.outputs.pris == 'true' && steps.toutvide.outcome != 'failure'
+        env:
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          SEMAINE: ${{ steps.verrou.outputs.semaine }}
+          COUT: ${{ steps.passage.outputs.cout }}
+          STATUT: ${{ job.status }}
+          ABSENTS: ${{ steps.cles.outputs.absents }}
+          VIDES: ${{ steps.cles.outputs.vides }}
+        run: |
+          echo "::add-mask::$SEO_EQUIPE_JETON"
+          [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
+          etat=echoue; [ "$STATUT" = "success" ] && etat=fini
+          printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
+            curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
+              --data "{\"semaine\":\"$SEMAINE\",\"mode\":\"secours\",\"etat\":\"$etat\",\"cout_usd\":$COUT}" \
+              "$SITE_URL/api/admin/seo-equipe/verrou" || echo "::warning::Verrou non mis à jour."
+          {
+            echo "- Verrou : $etat ; coût : $COUT \$ US"
+            echo "- Comptes vides : ${VIDES:-aucun} ; secrets absents : ${ABSENTS:-aucun} (le compte C est optionnel)"
+          } >> "$GITHUB_STEP_SUMMARY"
