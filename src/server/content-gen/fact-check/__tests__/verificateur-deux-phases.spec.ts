@@ -170,6 +170,65 @@ const dossier: DossierPreuves = {
 };
 const phrases = ["Le taux est de 12 %.", "Le marché pèse 40 milliards d'euros."];
 
+describe("phase A — réponse sans recherche ou tronquée", () => {
+  it("le modèle répond sans rechercher : compteur absent = 0 recherche, pas reponse_invalide", async () => {
+    const appeler = vi.fn(async () => ({
+      content: [{ type: "text", text: preuveJson() }],
+      stop_reason: "end_turn",
+      usage: { input_tokens: 800, output_tokens: 200 },
+    }));
+    const d = deps(appeler);
+    const dossier = await constituerDossierPreuves(
+      { jobId: "j", contentType: "blog_article", sujet: "taux" },
+      d,
+      MAINTENANT,
+    );
+    expect(dossier.recherches).toBe(0);
+    expect(dossier.coutUsd).toBeGreaterThan(0);
+    expect(d.solder).toHaveBeenCalledTimes(1);
+  });
+
+  it("compteur absent mais blocs de recherche présents : ils sont comptés", async () => {
+    const appeler = vi.fn(async () => ({
+      content: [
+        { type: "server_tool_use", name: "web_search" },
+        { type: "server_tool_use", name: "web_search" },
+        { type: "text", text: "[]" },
+      ],
+      stop_reason: "end_turn",
+      usage: { input_tokens: 800, output_tokens: 200 },
+    }));
+    const dossier = await constituerDossierPreuves(
+      { jobId: "j", contentType: "blog_article", sujet: "taux" },
+      deps(appeler),
+      MAINTENANT,
+    );
+    expect(dossier.recherches).toBe(2);
+  });
+
+  it("réponse tronquée : l'erreur porte le coût payé et la sous-cause", async () => {
+    const appeler = vi.fn(async () => ({ ...reponse("[{"), stop_reason: "max_tokens" }));
+    const err = await constituerDossierPreuves(
+      { jobId: "j", contentType: "blog_article", sujet: "taux" },
+      deps(appeler),
+      MAINTENANT,
+    ).catch((e: unknown) => e);
+    expect(err).toMatchObject({ code: "reponse_invalide", detail: "max_tokens" });
+    expect((err as { coutUsd: number }).coutUsd).toBeGreaterThan(0);
+  });
+
+  it("usage absent : l'erreur porte la réservation maximale (on compte trop, jamais trop peu)", async () => {
+    const appeler = vi.fn(async () => ({ content: [], stop_reason: "end_turn" }));
+    const err = await constituerDossierPreuves(
+      { jobId: "j", contentType: "blog_article", sujet: "taux" },
+      deps(appeler),
+      MAINTENANT,
+    ).catch((e: unknown) => e);
+    expect(err).toMatchObject({ code: "reponse_invalide", detail: "usage_absent" });
+    expect((err as { coutUsd: number }).coutUsd).toBeGreaterThan(0);
+  });
+});
+
 describe("phase B — vérification finale", () => {
   it("confirme par le dossier, lit la page sinon, marque à retirer le reste", async () => {
     const appeler = vi.fn(async () =>

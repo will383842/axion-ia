@@ -371,6 +371,18 @@ export interface TraceMajArticle {
   /** NOM de l'erreur d'appel (jamais son message : il peut contenir une clé ou une réponse d'API). */
   readonly erreur?: string;
   readonly nbProblemes?: number;
+  /** Libellés des problèmes d'un refus (bornés, sans texte d'article ni clé). */
+  readonly problemes?: ReadonlyArray<string>;
+}
+
+/** Libellés de refus bornés pour la trace : le texte cité entre « » est masqué. */
+export function libellesPourTrace(problemes: ReadonlyArray<string>): string[] {
+  return problemes.slice(0, 8).map((p) =>
+    p
+      .replace(/«[^»]*»/g, "« … »")
+      .replace(/sk-ant-[A-Za-z0-9_-]+/g, "[clé masquée]")
+      .slice(0, 160),
+  );
 }
 
 /**
@@ -381,7 +393,11 @@ export function nomErreur(e: unknown): string {
   const n = e instanceof Error ? e.name : "";
   const nom = /^[A-Za-z][A-Za-z0-9_.-]{0,79}$/.test(n) ? n : "ErreurInconnue";
   const c = e instanceof Error ? (e as { code?: unknown }).code : undefined;
-  return typeof c === "string" && /^[A-Za-z0-9_.-]{1,60}$/.test(c) ? `${nom}:${c}` : nom;
+  const base = typeof c === "string" && /^[A-Za-z0-9_.-]{1,60}$/.test(c) ? `${nom}:${c}` : nom;
+  const detail = e instanceof Error ? (e as { detail?: unknown }).detail : undefined;
+  return base !== nom && typeof detail === "string" && /^[A-Za-z0-9_.-]{1,40}$/.test(detail)
+    ? `${base}:${detail}`
+    : base;
 }
 
 export interface ResultatMajArticle {
@@ -429,7 +445,9 @@ async function traiter(
       statut: res.statut,
       etape: res.etape,
       ...(res.erreur ? { erreur: res.erreur } : {}),
-      ...(res.problemes ? { nbProblemes: res.problemes.length } : {}),
+      ...(res.problemes
+        ? { nbProblemes: res.problemes.length, problemes: libellesPourTrace(res.problemes) }
+        : {}),
     });
   } catch {
     // La trace est une aide : sa panne ne doit pas faire échouer la file.

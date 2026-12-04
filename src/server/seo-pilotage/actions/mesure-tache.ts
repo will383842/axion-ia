@@ -20,6 +20,12 @@ import { normaliserChemin } from "../donnees";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { annulerModification, type TxAnnulation } from "./annuler";
 import {
+  estAnnulable,
+  JOURS_ATTENTE_REEXPLORATION,
+  NON_REEXPLOREE,
+  TYPES_MESURES,
+} from "./types-mesures";
+import {
   retourAutomatique,
   tirerGroupe,
   verdict,
@@ -31,7 +37,7 @@ import {
 
 export type BaseMesure = Pick<
   PrismaClient,
-  "seoModification" | "gscPageJour" | "contentGenConfig" | "$transaction"
+  "seoModification" | "gscPageJour" | "gscInspection" | "contentGenConfig" | "$transaction"
 >;
 
 export type ResultatRetour = { readonly ok: true } | { readonly ok: false; readonly motif: string };
@@ -48,10 +54,11 @@ export interface DepsMesure {
   readonly alerter?: (a: { readonly chemin: string; readonly champ: string }) => Promise<void>;
   /** Chemins du registre des pages statiques (par défaut : le registre versionné). */
   readonly cheminsRegistre?: ReadonlyArray<string>;
+  /** Premier passage du robot de Google sur `chemin` à partir de `depuis` (par défaut : `gsc_inspections`). */
+  readonly reexploration?: (chemin: string, depuis: Date) => Promise<Date | null>;
 }
 
-/** Types de cible mesurés. Les pages statiques ne sont JAMAIS annulées par la mesure. */
-const TYPES_MESURES = ["article", "page_statique"] as const;
+/** Seul l'article est annulable (cf. `types-mesures.ts`) ; tout autre type est mesuré seulement. */
 export const TYPE_PAGE_STATIQUE_MESURE = "page_statique";
 export const RAISON_A_REVENIR = "a_revenir";
 
@@ -107,9 +114,11 @@ interface ReleveStocke {
 }
 export interface MesureApresStockee {
   readonly releves: ReadonlyArray<ReleveStocke>;
-  readonly verdict: Verdict;
+  readonly verdict: Verdict | typeof NON_REEXPLOREE;
   readonly final: boolean;
   readonly retour?: string;
+  /** Lot 28 : premier passage du robot à partir de la mise en ligne (ISO). Absent des anciennes lignes. */
+  readonly reexploreeLe?: string | null;
   /** Page statique : l'alerte de perte est-elle partie ? */
   readonly alerte?: boolean;
 }
@@ -165,11 +174,42 @@ async function annulerParDefaut(
   );
 }
 
+async function reexplorationParDefaut(
+  prisma: BaseMesure,
+  chemin: string,
+  depuis: Date,
+): Promise<Date | null> {
+  const l = await prisma.gscInspection.findFirst({
+    where: { chemin, dernierPassageRobot: { gte: depuis } },
+    orderBy: { dernierPassageRobot: "asc" },
+    select: { dernierPassageRobot: true },
+  });
+  return l?.dernierPassageRobot ?? null;
+}
+
+/**
+ * Fenêtre « après » du relevé `jourK` : elle démarre 3 jours après la réexploration (retard de
+ * publication de la Search Console), jamais avant ; sa fin est J+k, repoussée pour garder au moins
+ * 7 jours de données. Sans réexploration connue (ancienne ligne) : départ à J+3 comme avant.
+ */
+export function fenetreApres(
+  jourModif: string,
+  jourK: number,
+  reexploreeJour: string | null,
+): { readonly debut: string; readonly fin: string } {
+  const debut = ajouterJours(reexploreeJour ?? jourModif, DELAI_DONNEES_JOURS);
+  const finNominale = ajouterJours(jourModif, jourK);
+  const finMin = ajouterJours(debut, 6);
+  return { debut, fin: finNominale >= finMin ? finNominale : finMin };
+}
+
 export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> {
   const { prisma } = deps;
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const annuler = deps.annuler ?? ((id: string) => annulerParDefaut(prisma, id));
   const alerter = deps.alerter ?? alerterParDefaut;
+  const reexploration =
+    deps.reexploration ?? ((c: string, d: Date) => reexplorationParDefaut(prisma, c, d));
 
   const config = await prisma.contentGenConfig.findUnique({ where: { key: CLE_RETOUR_AUTO } });
   const retourAuto = retourAutoDepuisValeur(config?.value);
@@ -220,6 +260,7 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
   let traitees = 0;
   let retours = 0;
   let pertesStatiques = 0;
+  let nonReexplorees = 0;
   for (const m of mods) {
     if (traitees >= MODIFICATIONS_MAX) break;
     const chemin = m.url ? normaliserChemin(m.url) : null;
@@ -227,17 +268,52 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
     const deja = lireApres(m.mesureApres);
     if (deja?.final) continue;
     const faits = new Set((deja?.releves ?? []).map((r) => r.jour));
+    const jourModif = enJour(m.appliqueeLe);
+
+    // Lot 28 : le point de départ est la réexploration, pas la mise en ligne. Une ligne déjà
+    // entamée avant ce lot (relevés sans `reexploreeLe`) garde l'ancien départ (J+3).
+    const ancienne = (deja?.releves.length ?? 0) > 0 && deja?.reexploreeLe === undefined;
+    let reexploreeLe: Date | null = null;
+    if (!ancienne) {
+      if (typeof deja?.reexploreeLe === "string") {
+        reexploreeLe = new Date(deja.reexploreeLe);
+      } else {
+        try {
+          reexploreeLe = await reexploration(chemin, m.appliqueeLe);
+        } catch {
+          continue; // lecture indisponible : on réessaie au prochain passage, jamais « neutre »
+        }
+      }
+      if (!reexploreeLe) {
+        if (maintenant.getTime() >= m.appliqueeLe.getTime() + JOURS_ATTENTE_REEXPLORATION * 864e5) {
+          nonReexplorees += 1;
+          traitees += 1;
+          const stocke: MesureApresStockee = {
+            releves: [],
+            verdict: NON_REEXPLOREE,
+            final: true,
+            reexploreeLe: null,
+          };
+          await prisma.seoModification.update({
+            where: { id: m.id },
+            data: { mesureApres: stocke as never },
+          });
+        }
+        continue;
+      }
+    }
+    const reexploreeJour = reexploreeLe ? enJour(reexploreeLe) : null;
+    const fin = (k: number) => fenetreApres(jourModif, k, reexploreeJour).fin;
     // Tous les relevés échus, dans l'ordre : une tâche en retard rattrape J+21 puis J+28.
     const dus = RELEVES_JOURS.filter(
       (k) =>
         !faits.has(k) &&
-        maintenant.getTime() >= m.appliqueeLe!.getTime() + (k + DELAI_DONNEES_JOURS) * 864e5,
+        maintenant.getTime() >= enDate(ajouterJours(fin(k), DELAI_DONNEES_JOURS)).getTime(),
     );
     if (dus.length === 0) continue;
     // Le relevé J+28 ne se fait jamais sans J+21 (deux relevés consécutifs exigés).
     if (dus[0] !== RELEVES_JOURS.find((k) => !faits.has(k))) continue;
     traitees += 1;
-    const jourModif = enJour(m.appliqueeLe);
 
     // Fenêtre « avant » et témoins : figés au premier relevé.
     let avantStocke = lireAvant(m.mesureAvant);
@@ -264,10 +340,10 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
     const vide: Fenetre = { clics: 0, impressions: 0, positionSum: 0 };
     const stockeAvant = avantStocke;
     const chemins = [chemin, ...stockeAvant.temoins.map((t) => t.chemin)];
-    const debutApres = ajouterJours(jourModif, 3);
     let releves: ReleveStocke[] = [...(deja?.releves ?? [])];
     for (const jourK of dus) {
-      const apres = await sommer(prisma, debutApres, ajouterJours(jourModif, jourK), chemins);
+      const f = fenetreApres(jourModif, jourK, reexploreeJour);
+      const apres = await sommer(prisma, f.debut, f.fin, chemins);
       releves.push({
         jour: jourK,
         apres: apres.get(chemin) ?? vide,
@@ -292,10 +368,10 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
 
     let retour: string | undefined;
     let alerte: boolean | undefined;
-    const statique = m.cibleType === TYPE_PAGE_STATIQUE_MESURE;
-    if (statique) {
-      // Page statique : JAMAIS de retour arrière (le texte vit dans le code). Une perte confirmée
-      // est marquée « à revenir » et signalée ; un humain reprend la méta dans le code.
+    const nonAnnulable = !estAnnulable(m.cibleType);
+    if (nonAnnulable) {
+      // Type non annulable : JAMAIS de retour arrière (le texte vit dans le code). Une perte
+      // confirmée est marquée « à revenir » et signalée ; un humain la reprend dans le code.
       if (final && v === "degradation_confirmee") {
         retour = RAISON_A_REVENIR;
         pertesStatiques += 1;
@@ -322,12 +398,13 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
       final,
       ...(retour ? { retour } : {}),
       ...(alerte !== undefined ? { alerte } : {}),
+      ...(reexploreeLe ? { reexploreeLe: reexploreeLe.toISOString() } : {}),
     };
     await prisma.seoModification.update({
       where: { id: m.id },
       data: {
         mesureApres: stocke as never,
-        ...(statique && retour === RAISON_A_REVENIR ? { raison: RAISON_A_REVENIR } : {}),
+        ...(nonAnnulable && retour === RAISON_A_REVENIR ? { raison: RAISON_A_REVENIR } : {}),
       },
     });
   }
@@ -335,7 +412,7 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
   // eslint-disable-next-line no-console -- des nombres seulement, aucun texte ni URL
   console.log(
     `[seo-pilotage] mesure-effets : ${traitees} modification(s) mesurée(s), ${retours} retour(s) arrière, ` +
-      `${pertesStatiques} perte(s) de page statique signalée(s)` +
+      `${pertesStatiques} perte(s) signalée(s) (types non annulables), ${nonReexplorees} non réexplorée(s)` +
       (retourAuto ? "" : " (retour_auto éteint)"),
   );
   return { issue: "fait" };

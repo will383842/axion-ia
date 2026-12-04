@@ -274,9 +274,8 @@ const OUTILS_EN: ReadonlyArray<readonly [string, number]> = [
 
 const FR: TextesPageGuide = {
   meta: {
-    title: `Guide IA entreprise 2026 · PDF gratuit de ${GUIDE_IA_PAGES} pages`,
-    description:
-      "Le guide gratuit pour décider avant de déployer l'IA : usages qui marchent, coûts réels, données, AI Act, retour sur investissement, et 13 outils à recopier. Envoyé par e-mail.",
+    title: "Guide IA gratuit : décider avant de déployer",
+    description: `Guide IA gratuit : ${GUIDE_IA_PAGES} pages pour décider avant de déployer l’IA. Usages, coûts réels, données, 13 outils à recopier. Reçu par e-mail en quelques minutes.`,
   },
   filAriane: NOM_GUIDE.fr,
   hero: {

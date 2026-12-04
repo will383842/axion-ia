@@ -27,6 +27,8 @@ export const PATTERN_PORTE_COHORTES = "47 8 * * 1";
 export const PATTERN_SEO_OPPORTUNITES = "7 10 * * 1";
 /** Propositions de titres et descriptions (lot 2) : le lundi, 10 h 27 à Paris, après les opportunités. Non branchée au lot 1. */
 export const PATTERN_SEO_PROPOSITIONS = "27 10 * * 1";
+/** Propositions de mise à jour d'articles (lot 22) : le lundi, 10 h 47 à Paris, après les opportunités (10 h 07). Éteinte par `MAJ_ARTICLES_OPPORTUNITES`. */
+export const PATTERN_SEO_PROPOSITIONS_MAJ = "47 10 * * 1";
 /** Mesure d'effet (lot 4) : tous les jours, 11 h 07 à Paris (relevés J+21 et J+28). Non branchée au lot 1. */
 export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
 /** Citabilité (lot 9, P12) : le lundi, 11 h 37 à Paris, après les opportunités ; jamais sur la minute 0. Éteinte par `CITABILITE_ENABLED`. */
@@ -35,6 +37,20 @@ export const PATTERN_SEO_CITABILITE = "37 11 * * 1";
 export const PATTERN_SEO_META_STATIQUES = "47 10 * * *";
 /** Exploration maison (lot 16) : tous les jours, 07 h 37 à Paris, après les robots d'IA de 07 h 07 ; jamais sur la minute 0. */
 export const PATTERN_SEO_EXPLORATION = "37 7 * * *";
+/** Exploration par dossier (lot 26) : le lundi, 07 h 57 à Paris, hebdomadaire ; jamais sur la minute 0. Éteinte par `EXPLORATION_DOSSIERS_ENABLED`. */
+export const PATTERN_SEO_EXPLORATION_DOSSIERS = "57 7 * * 1";
+/** Sources du site (lot 31) : tous les jours, 09 h 57 à Paris, après la collecte et le recalcul ; jamais sur la minute 0. Éteinte par `SOURCES_SITE_ENABLED`. */
+export const PATTERN_SEO_SOURCES_SITE = "57 9 * * *";
 
 /** Sondes hors API (lot 15) : le mardi, 09 h 07 à Paris (hors des créneaux du lundi). Éteintes par `SEO_SONDES_ENABLED`. */
 export const PATTERN_SEO_SONDES = "7 9 * * 2";
+/** Liens branchés (lot 21) : le 1er du mois, 11 h 37 à Paris ; jamais sur la minute 0. Éteint par `LIENS_PILOTAGE_ENABLED`. */
+export const PATTERN_SEO_LIENS = "37 11 1 * *";
+/** Types de recherche image/vidéo/Discover/Actualités (lot 24) : tous les jours, 07 h 17 à Paris, après l'ingestion web de 06 h 37. Éteinte par `GSC_TYPES_ENABLED`. */
+export const PATTERN_SEO_GSC_TYPES = "17 7 * * *";
+/** Apparences dans les résultats (lot 24) : le mardi, 07 h 27 à Paris. Éteinte par `GSC_APPARENCES_ENABLED`. */
+export const PATTERN_SEO_APPARENCES = "27 7 * * 2";
+/** Hôte (lot 25) : tous les jours, 07 h 27 à Paris ; jamais sur la minute 0. Éteinte par `HOTE_ENABLED`. */
+export const PATTERN_SEO_HOTE = "27 7 * * *";
+/** Contrôle des images (lot 30) : le lundi, 12 h 07 à Paris, après la citabilité de 11 h 37 ; jamais sur la minute 0. Éteint par `CONTROLE_IMAGES_ENABLED`. */
+export const PATTERN_SEO_CONTROLE_IMAGES = "7 12 * * 1";

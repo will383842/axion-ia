@@ -14,8 +14,16 @@ import {
   FUSEAU_SEO_PILOTAGE,
   PATTERN_SEO_CITABILITE,
   PATTERN_SEO_EXPLORATION,
+  PATTERN_SEO_EXPLORATION_DOSSIERS,
+  PATTERN_SEO_SOURCES_SITE,
+  PATTERN_SEO_PROPOSITIONS_MAJ,
+  PATTERN_SEO_LIENS,
+  PATTERN_SEO_CONTROLE_IMAGES,
   PATTERN_SEO_MESURE_EFFETS,
   PATTERN_SEO_META_STATIQUES,
+  PATTERN_SEO_GSC_TYPES,
+  PATTERN_SEO_APPARENCES,
+  PATTERN_SEO_HOTE,
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
   PATTERN_SEO_SONDES,
@@ -1953,8 +1961,26 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "meta-statiques", pattern: PATTERN_SEO_META_STATIQUES, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 16 : à la fin.
       { tache: "exploration", pattern: PATTERN_SEO_EXPLORATION, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 26 : à la fin, éteinte par `EXPLORATION_DOSSIERS_ENABLED`.
+      {
+        tache: "exploration-dossiers",
+        pattern: PATTERN_SEO_EXPLORATION_DOSSIERS,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
       // Lot 15 : à la fin (un ancien worker ignore le nom). Éteinte par `SEO_SONDES_ENABLED`.
       { tache: "sondes", pattern: PATTERN_SEO_SONDES, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "liens", pattern: PATTERN_SEO_LIENS, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 24 : à la FIN (un ancien worker ignore les noms). Éteintes par défaut.
+      { tache: "ingestion-gsc-types", pattern: PATTERN_SEO_GSC_TYPES, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "apparences-gsc", pattern: PATTERN_SEO_APPARENCES, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 25 : à la FIN (un ancien worker ignore le nom). Éteinte par `HOTE_ENABLED`.
+      { tache: "hote", pattern: PATTERN_SEO_HOTE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 30 : à la FIN (un ancien worker ignore le nom). Éteinte par `CONTROLE_IMAGES_ENABLED`.
+      { tache: "controle-images", pattern: PATTERN_SEO_CONTROLE_IMAGES, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 31 : à la FIN (un ancien worker ignore le nom).
+      { tache: "sources-site", pattern: PATTERN_SEO_SOURCES_SITE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 22 : à la FIN (un ancien worker ignore le nom). Éteinte par `MAJ_ARTICLES_OPPORTUNITES`.
+      { tache: "propositions-maj", pattern: PATTERN_SEO_PROPOSITIONS_MAJ, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

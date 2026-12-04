@@ -120,6 +120,13 @@ export interface AuditDetailConfig {
   /** Promesse hero. */
   promiseFr: string;
   promiseEn: string;
+  /** SEO méta V3-V5a : méta-description FR propre (sinon `promiseFr`). */
+  metaDescriptionFr?: string;
+  /** SEO méta V3-V5a : 1er paragraphe FR sous le H1 (sinon `promiseFr`). */
+  reponseDirecteFr?: string;
+  /** SEO méta V3-V5a : H1 FR (sinon `titleFr` + `titleEmFr`) ; `titleFr` reste le nom court du fil d'Ariane. */
+  h1Fr?: string;
+  h1EmFr?: string;
   chipsFr: ReadonlyArray<string>;
   chipsEn: ReadonlyArray<string>;
   benefits: ReadonlyArray<AuditBenefit>;
@@ -803,6 +810,12 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       deliverableEn:
         "10-40 page report: process map, opportunity sheets, scoring table, costed 3-12 month plan — handed over in a 2 h restitution workshop",
     },
+    h1Fr: "Audit IA d’un service :",
+    h1EmFr: "un plan chiffré en main",
+    metaDescriptionFr:
+      "Un service perd des heures ? L’audit IA repère les tâches que l’IA peut prendre, les compare et chiffre le plan pour votre budget. Sur devis écrit.",
+    reponseDirecteFr:
+      "L’audit IA ciblé passe un seul service de votre entreprise au crible : marketing, RH, finance, juridique, opérations ou support. Nos collaborateurs cartographient ses tâches, repèrent celles que l’IA peut prendre en charge et les comparent. Vous recevez un rapport avec un plan chiffré, remis lors d’un atelier de restitution. Sur devis écrit.",
     promiseFr: `Audit IA focalisé sur 1 département précis (marketing, RH, opérations, finance, juridique, support). Vous repartez avec la carte de ses processus, une fiche par opportunité IA, le tableau de scoring qui les compare et un plan d'exécution 3-12 mois chiffré — remis en atelier de restitution, prêt à défendre en budget. 3 niveaux Solo · Standard · Avancé selon la complexité, sur devis.`,
     promiseEn: `AI audit focused on 1 specific department (marketing, HR, ops, finance, legal, support). You leave with the map of its processes, one sheet per AI opportunity, the scoring table comparing them and a costed 3-12 month execution plan — handed over in a restitution workshop, ready to defend in budget. 3 levels: Solo · Standard · Advanced depending on complexity, on request.`,
     chipsFr: [
@@ -882,6 +895,12 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       deliverableEn:
         "25-60 page plan: mapping, opportunity sheets, costed 12-24 month roadmap, quick-wins within 30 days — handed over in a 3 h EXCOM restitution",
     },
+    h1Fr: "Audit stratégique IA pour PME :",
+    h1EmFr: "décider avec un plan chiffré",
+    metaDescriptionFr:
+      "Plusieurs services pourraient gagner du temps avec l’IA : par où commencer ? Nous les auditons et chiffrons un plan d’action pour votre direction. Sur devis.",
+    reponseDirecteFr:
+      "L’audit stratégique IA s’adresse aux PME dont plusieurs services peuvent gagner du temps avec l’IA. Nos collaborateurs auditent ces services, repèrent les opportunités et remettent un plan d’action chiffré, phase par phase, présenté à votre comité de direction. Sur devis écrit.",
     promiseFr: `Audit IA complet multi-départements pour PME ambitieuses (20 à 250 salariés). Cartographie de 2 à 4 services majeurs, une fiche par opportunité IA, roadmap 12-24 mois chiffrée phase par phase et 3 à 5 quick-wins activables sous 30 jours — le tout remis et déroulé en restitution COMEX, prêt à servir de dossier d'arbitrage. 2 niveaux : 20-50 salariés · 50-250 salariés, sur devis.`,
     promiseEn: `Full multi-department AI audit for ambitious SMEs (20 to 250 staff). Mapping of 2 to 4 major departments, one sheet per AI opportunity, a 12-24 month roadmap costed phase by phase and 3 to 5 quick-wins activable within 30 days — all handed over and walked through in an EXCOM restitution, ready to serve as an arbitration file. 2 levels: 20-50 staff · 50-250 staff, on request.`,
     chipsFr: ["2-4 services cartographiés", "Roadmap chiffrée 12-24 mois", "Restitution COMEX 3 h"],
@@ -964,6 +983,12 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       deliverableEn:
         "60-80 page plan + framing note, arbitration table, business cases, investment plan, governance kit — EXCOM + board restitution",
     },
+    h1Fr: "Audit IA ETI et grand groupe :",
+    h1EmFr: "décider avec un plan chiffré",
+    metaDescriptionFr:
+      "Plusieurs métiers, plusieurs sites : où lancer l’IA ? Un audit chiffré par activité, un plan d’investissement et une charte d’usage. Sur devis écrit.",
+    reponseDirecteFr:
+      "L’audit IA ETI et grand groupe aide votre direction à arbitrer : où engager l’IA, dans quel ordre, avec quel budget. Nos collaborateurs auditent plusieurs activités et remettent une cartographie chiffrée, un dossier par opportunité, un plan d’investissement et une charte d’usage. Sur devis, selon le nombre d’activités.",
     promiseFr: `Audit IA transverse pour ETI (250-5000 salariés) et grandes entreprises. Cartographie multi-BU chiffrée, note de cadrage stratégique, tableau d'arbitrage, business case par opportunité, plan d'investissement 18-36 mois et kit de gouvernance rédigé (charte, RACI, comité) : quatre pièces qui passent en séance sans être reformatées. Conformité AI Act 2026 + RGPD + sectoriel. Sur devis, selon le nombre de BU.`,
     promiseEn: `Transverse AI audit for mid-cap (250-5000 staff) and large enterprises. Costed multi-BU mapping, strategic framing note, arbitration table, business case per opportunity, 18-36 month investment plan and a written governance kit (charter, RACI, committee): four pieces that go to the meeting without reformatting. 2026 AI Act + GDPR + sector compliance. On request, depending on the number of BUs.`,
     chipsFr: [
