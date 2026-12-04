@@ -38,6 +38,7 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "_neutralisation_sans_suppression",
       "_cible_effacement_email_outbox",
       "_gsc_inspections_inspection_complete",
+      "_seo_meta_v3_galerie_citation",
     ];
     expect(
       dossiers.slice(dossiers.indexOf(NOM) + 1).filter((d) => !tardives.some((s) => d.endsWith(s))),

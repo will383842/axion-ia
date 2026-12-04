@@ -91,8 +91,14 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     fr: makeFr({
       ...IMPL_FR_OVERRIDES["ia-custom"],
       eyebrow: "Service premium · Module 3",
-      title: "IA custom d'entreprise (sur devis)",
-      answer: `Implémentation IA sur mesure pour grands comptes : modèles ajustés à vos données, intégration profonde dans vos systèmes, équipe dédiée. Vous repartez avec la solution en production, son code, ses pipelines et sa documentation d'exploitation, hébergés dans votre périmètre. Tarif sur devis, livraison ${IA_CUSTOM_TIER.durationFr}.`,
+      title: "IA sur mesure pour entreprise : conçue pour votre métier",
+      answer:
+        "Une IA sur mesure est construite pour votre entreprise : elle s’appuie sur vos données et se branche sur vos systèmes. Des collaborateurs dédiés la mettent en production, puis vous remettent son code et sa documentation d’exploitation pour la faire évoluer. Sur devis écrit, selon votre projet.",
+      metaSeo: {
+        title: "IA sur mesure pour entreprise : votre métier · Axion-IA",
+        description:
+          "Une IA conçue pour votre métier et reliée à vos systèmes, par des collaborateurs dédiés. Vous gardez le code et sa documentation. Sur devis écrit.",
+      },
     }),
     en: makeEn({
       eyebrow: "Premium service · Module 3",
@@ -107,9 +113,14 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     fr: makeFr({
       ...IMPL_FR_OVERRIDES["chatbot"],
       eyebrow: "Implémentation IA · Module 3",
-      title: "Chatbots IA pour entreprise",
+      title: "Chatbot IA pour l’entreprise : moins d’attente",
       answer:
-        "Déploiement de chatbots IA d'entreprise : SAV, support interne, qualification de leads. À la livraison : l'assistant branché sur vos canaux (Slack, Teams, site web), une base de connaissances RAG que vos équipes mettent à jour elles-mêmes, des règles d'escalade écrites et le suivi des conversations.",
+        "Un chatbot IA d’entreprise répond à vos clients ou à vos équipes à partir de vos propres documents. Nous le branchons sur votre site, Slack ou Teams, et nous écrivons avec vous les cas où il passe la main à un humain. Vos équipes mettent sa base à jour elles-mêmes, et vous suivez les conversations. Sur devis écrit.",
+      metaSeo: {
+        title: "Chatbot IA pour l’entreprise : moins d’attente · Axion-IA",
+        description:
+          "Les mêmes questions reviennent chaque jour ? Un chatbot IA y répond avec vos documents, sur votre site, Slack ou Teams. Vous suivez tout. Sur devis.",
+      },
     }),
     en: makeEn({
       eyebrow: "AI implementation · Module 3",
@@ -125,9 +136,14 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     fr: makeFr({
       ...IMPL_FR_OVERRIDES["processus"],
       eyebrow: "Implémentation IA · Module 3",
-      title: "Automatiser vos processus métier",
+      title: "Automatiser vos processus métier, validations comprises",
       answer:
-        "Automatisation IA de processus métier : ordres de mission, validations, reporting, workflows conditionnels. Le flux tourne en production, branché sur vos outils (CRM, ERP, mail, calendrier) ; vous gardez le code, la documentation, les seuils de validation et le journal des exécutions.",
+        "Nous automatisons vos processus métier : ordres de mission, validations, reporting, étapes qui dépendent d’une condition. Le flux tourne en production, branché sur vos outils (CRM, ERP, mail, agenda). Vous fixez les seuils de validation, suivez chaque exécution dans un journal et gardez le code et la documentation. Sur devis écrit.",
+      metaSeo: {
+        title: "Automatiser vos processus métier, vous validez · Axion-IA",
+        description:
+          "Ordres de mission, validations, reporting ? Un processus qui se répète devient un flux automatique, branché sur vos outils. Vous fixez les seuils. Sur devis.",
+      },
     }),
     en: makeEn({
       eyebrow: "AI implementation · Module 3",
@@ -143,9 +159,14 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     fr: makeFr({
       ...IMPL_FR_OVERRIDES["structuration"],
       eyebrow: "Implémentation IA · Module 3",
-      title: "Structurer vos données métier",
+      title: "Extraire les données des factures et PDF avec l’IA",
       answer:
-        "Mise en forme de données non structurées (e-mails, PDF, contrats, factures) en JSON exploitable. Vous récupérez le pipeline de parsing, le schéma de données validé champ par champ, les règles de contrôle qualité et la file de relecture des cas douteux, poussés vers vos systèmes.",
+        "Nous mettons en place une IA qui lit vos factures, contrats, PDF et e-mails, en extrait les données et les envoie vers vos logiciels. Chaque champ est contrôlé, et les cas douteux arrivent dans une file de relecture : vous gardez la main. Vos équipes arrêtent de ressaisir. Sur devis écrit.",
+      metaSeo: {
+        title: "Extraire les données des factures et PDF · Axion-IA",
+        description:
+          "Factures, contrats, e-mails, PDF : l’IA en extrait les données et les envoie dans vos outils. Un doute ? Relecture par vous. Sur devis écrit.",
+      },
     }),
     en: makeEn({
       eyebrow: "AI implementation · Module 3",
@@ -161,9 +182,14 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     fr: makeFr({
       ...IMPL_FR_OVERRIDES["crm-erp"],
       eyebrow: "Implémentation IA · Module 3",
-      title: "IA pour CRM et ERP",
+      title: "IA reliée au CRM et à l’ERP : sans migration, dans vos propres champs",
       answer:
-        "Greffer de l'IA sur votre CRM/ERP : enrichissement de fiches, scoring de leads, prévisions de ventes, génération de comptes-rendus. Sans migration : les scores et les synthèses s'écrivent dans vos propres champs, et les connecteurs vous restent documentés. Compatible Salesforce, HubSpot, Sage, Cegid, Microsoft Dynamics.",
+        "Nous relions l’IA à votre CRM et à votre ERP, sans rien migrer. Elle enrichit vos fiches, classe vos prospects, prépare vos prévisions de ventes et rédige vos comptes rendus. Les résultats s’écrivent dans vos propres champs, et les connecteurs vous sont documentés. Compatible Salesforce, HubSpot, Sage, Cegid et Microsoft Dynamics. Sur devis écrit.",
+      metaSeo: {
+        title: "IA reliée au CRM et à l’ERP, sans migration · Axion-IA",
+        description:
+          "Votre CRM et votre ERP restent en place : nous y relions l’IA. Fiches enrichies, prospects classés, prévisions, comptes rendus rédigés. Sur devis écrit.",
+      },
     }),
     en: makeEn({
       eyebrow: "AI implementation · Module 3",
@@ -179,9 +205,14 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     fr: makeFr({
       ...IMPL_FR_OVERRIDES["documents"],
       eyebrow: "Implémentation IA · Module 3",
-      title: "Génération et analyse documentaire IA",
+      title: "Automatiser vos devis et documents avec l’IA",
       answer:
-        "Production assistée de documents (devis, contrats, comptes-rendus) à partir de vos modèles et de vos données métier. Lecture IA des pièces entrantes pour extraction, classement et rattachement au bon dossier ; corpus indexé et recherche par le sens, chaque réponse citant son document source.",
+        "L’IA prépare vos devis, contrats et comptes rendus à partir de vos modèles et de vos données ; vous relisez et vous envoyez. Elle lit aussi les documents que vous recevez, les range dans le bon dossier et retrouve une information en citant le document d’origine. Nous la mettons en place pour vous. Sur devis écrit.",
+      metaSeo: {
+        title: "Automatiser vos devis et documents avec l’IA · Axion-IA",
+        description:
+          "La paperasse ne mange plus vos soirées. L’IA prépare vos devis et documents depuis vos modèles et range les pièces reçues ; vous relisez. Sur devis écrit.",
+      },
     }),
     en: makeEn({
       eyebrow: "AI implementation · Module 3",
@@ -197,9 +228,14 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     fr: makeFr({
       ...IMPL_FR_OVERRIDES["agents"],
       eyebrow: "Implémentation IA · Module 3",
-      title: "Agents IA autonomes",
+      title: "L’IA enchaîne vos tâches, vous gardez la main",
       answer:
-        "Déploiement d'agents IA capables d'enchaîner plusieurs étapes : recherche, synthèse, action sur vos systèmes. Cas d'usage : prospection, support, veille concurrentielle, opérations. L'agent démarre en mode suggestion, passe en autonomie une fois son comportement vérifié, et journalise chaque décision ; son code et ses prompts vous sont livrés.",
+        "Une IA peut enchaîner plusieurs étapes à votre place : chercher, résumer, puis agir sur vos outils. Elle démarre en mode suggestion : elle propose, vous validez, et elle ne passe en autonomie qu’une fois son comportement vérifié. Chaque décision est notée dans un journal, et son code et ses consignes vous sont livrés. Sur devis écrit.",
+      metaSeo: {
+        title: "L’IA enchaîne vos tâches, vous gardez la main · Axion-IA",
+        description:
+          "Une IA qui enchaîne des étapes à votre place : recherche, synthèse, action sur vos outils. Elle propose, vous validez, chaque décision est notée. Sur devis.",
+      },
     }),
     en: makeEn({
       eyebrow: "AI implementation · Module 3",
@@ -215,9 +251,14 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     fr: makeFr({
       ...IMPL_FR_OVERRIDES["integrations"],
       eyebrow: "Implémentation IA · Module 3",
-      title: "Intégrations IA + outils existants",
+      title: "Intégrer l’IA à vos outils existants, sans tout refaire",
       answer:
-        "Connecteurs IA vers vos outils : Slack, Teams, Notion, Airtable, Google Workspace, mail. APIs documentées, authentification à portée limitée, reprise sur erreur, plafonds de coûts par flux et tableau de suivi de la dépense — un outil de plus se relie sans tout refaire.",
+        "Nous relions l’IA aux outils que vos équipes utilisent déjà : Slack, Teams, Notion, Airtable, Google Workspace et vos mails. Chaque connexion est documentée, n’accède qu’à ce qui est nécessaire, reprend après une erreur et plafonne sa dépense. Un outil de plus se relie ensuite sans tout refaire. Sur devis écrit.",
+      metaSeo: {
+        title: "Intégrer l’IA à vos outils, sans tout refaire · Axion-IA",
+        description:
+          "Slack, Teams, Notion, Airtable, Google Workspace, mail : nous y relions l’IA. Reprise sur erreur, plafond de coût par flux, accès limité. Sur devis écrit.",
+      },
     }),
     en: makeEn({
       eyebrow: "AI implementation · Module 3",
@@ -233,9 +274,14 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     fr: makeFr({
       ...IMPL_FR_OVERRIDES["no-code"],
       eyebrow: "Implémentation IA · Module 3 · Sur demande",
-      title: "IA dans vos outils no-code existants",
+      title: "Ajouter l’IA à vos automatisations Make, Zapier ou n8n",
       answer:
-        "Sur demande client uniquement : si votre équipe utilise déjà n8n, Make, Zapier, Bubble ou Airtable, nous y intégrons l'IA proprement. Vous récupérez des scénarios documentés, un nommage clair et la main sur vos automatisations. Notre approche par défaut reste le code custom (souveraineté des données, zéro lock-in éditeur, coûts maîtrisés à l'échelle). Voir notre position sur le sujet en FAQ globale.",
+        "Si votre équipe automatise déjà avec Make, Zapier, n8n, Bubble ou Airtable, nous y ajoutons l’IA proprement, sans tout reconstruire. Vous récupérez des scénarios documentés, des noms clairs et la main sur vos automatisations. C’est une prestation sur demande : par défaut, nous construisons sur mesure. Sur devis écrit.",
+      metaSeo: {
+        title: "Ajouter l’IA à vos scénarios Make ou Zapier · Axion-IA",
+        description:
+          "Votre équipe automatise déjà avec Make, Zapier ou n8n ? Nous y ajoutons l’IA proprement : scénarios documentés, vous gardez la main. Sur devis.",
+      },
     }),
     en: makeEn({
       eyebrow: "Implémentation IA · Module 3 · Sur demande",
@@ -289,6 +335,10 @@ function makeFr(args: {
   eyebrow: string;
   title: string;
   answer: string;
+  // SEO méta V5a : titre et description rendus propres à la page. La description n'est
+  // PAS repassée par clampMeta (buildProductMetadata borne déjà à 158). Sans `metaSeo`,
+  // comportement historique inchangé.
+  metaSeo?: { title: string; description: string };
   // Overrides FR par sous-page (dé-duplication 2026-06-02). Si absents, on
   // retombe sur les valeurs partagées ci-dessous. EN garde les défauts
   // (non live, 301→FR ; traduction prévue dans plusieurs mois).
@@ -390,7 +440,7 @@ function makeFr(args: {
       ],
     },
     ...(args.why ? { why: args.why } : {}),
-    metaSeo: {
+    metaSeo: args.metaSeo ?? {
       title: `${args.title} · Implémentation IA · Axion-IA`,
       description: clampMeta(args.answer, 155),
     },

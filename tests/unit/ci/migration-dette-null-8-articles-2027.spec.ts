@@ -41,7 +41,8 @@ describe("migration de données dette_null_8_articles_2027", () => {
         !d.endsWith("_cible_effacement_zoho_envoyes") &&
         !d.endsWith("_neutralisation_sans_suppression") &&
         !d.endsWith("_cible_effacement_email_outbox") &&
-        !d.endsWith("_gsc_inspections_inspection_complete"),
+        !d.endsWith("_gsc_inspections_inspection_complete") &&
+        !d.endsWith("_seo_meta_v3_galerie_citation"),
     );
     expect(toutes).toContain(path.basename(DOSSIER));
     expect(path.basename(DOSSIER).slice(0, 14)).toBe(
