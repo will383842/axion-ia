@@ -79,13 +79,13 @@ export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName} est le fondateur e
  * périmètre, puis la porte d'entrée. Aucune référence à « cette page » : une
  * citation extraite du contexte doit rester vraie.
  */
-export const WILLIAMS_LEAD = `${FOUNDER.fullName} dirige Axion-IA, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs chiffrent d’abord ce que chaque tâche coûte, puis installe tout, de A à Z, partout en France.`;
+export const WILLIAMS_LEAD = `${FOUNDER.fullName} dirige Axion-IA, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
 
 /**
  * Description de l'entité Person (JSON-LD) : même sens que la réponse de tête, mais à la 3e
  * personne et sans « nous », pour rester vraie hors contexte.
  */
-export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs d’Axion-IA chiffrent d’abord ce que chaque tâche coûte, puis installe tout, de A à Z, partout en France.`;
+export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs d’Axion-IA chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
 
 /**
  * Doctrine en une phrase — reprise en `abstract` du `ProfilePage`.
