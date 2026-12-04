@@ -16,7 +16,9 @@ import { ImageResponse } from "@vercel/og";
 import { resolveVilleWithCopy } from "@/content/villes/resolve-with-copy";
 
 export const runtime = "edge";
-export const alt = "La Journée IA d’Axion-IA : audit et formation IA dans vos locaux";
+// Repli statique retenu (V8) : un alt dynamique par ville demanderait `generateImageMetadata`,
+// qui change l'adresse de l'image — interdit. Le texte décrit ce que la carte écrit.
+export const alt = "La Journée IA d’Axion-IA, dans vos locaux";
 export const size = { width: 1200, height: 675 };
 export const contentType = "image/png";
 

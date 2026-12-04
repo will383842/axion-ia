@@ -177,7 +177,7 @@ export default async function ComparisonsListPage({ params }: Props) {
               src="/illustrations/comparaisons-mid-1.avif"
               caption={
                 isFr
-                  ? "Matrice de décision éditoriale — axes ROI / complexité"
+                  ? "Un homme en polo bordeaux dessine un schéma au feutre rouge sur un tableau blanc, dans une pièce claire"
                   : "Editorial decision matrix — ROI / complexity axes"
               }
               alt={

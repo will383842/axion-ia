@@ -601,7 +601,7 @@ export default async function About({ params }: Props) {
                 filenameTarget="public/illustrations/a-propos/valeurs.avif"
                 caption={
                   isFr
-                    ? "La précision opérationnelle d'Axion-IA."
+                    ? "Un homme casque audio sur les oreilles, penché sur une table, dessine un schéma au stylo sur une grande feuille"
                     : "Axion-IA's operational precision."
                 }
                 alt={
@@ -662,7 +662,7 @@ export default async function About({ params }: Props) {
               filenameTarget="public/illustrations/a-propos/closing.avif"
               caption={
                 isFr
-                  ? "Un cabinet IA opérationnel en activité."
+                  ? "Plusieurs collègues penchés ensemble sur un ordinateur portable dans un bureau lumineux, l'air détendu"
                   : "An operational AI consultancy at work."
               }
               alt={

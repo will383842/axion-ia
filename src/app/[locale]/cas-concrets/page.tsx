@@ -343,7 +343,7 @@ export default async function CaseStudiesListing({ params }: Props) {
             src="/illustrations/cas-concrets-mid-1.avif"
             caption={
               isFr
-                ? "Collection éditoriale d'objets opérationnels — chaque cas, sa preuve"
+                ? "Courbe de progression tracée à la main sur du papier quadrillé, avec une règle, un stylo et un carnet jaune"
                 : "Editorial collection of operational objects — each case, its proof"
             }
             alt={

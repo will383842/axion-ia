@@ -744,19 +744,19 @@ export default async function FormationsHub({ params }: Props) {
                 {
                   src: "/illustrations/formations/salle-formation-ia-entreprise-sur-site.avif",
                   alt: isFr
-                    ? "Salle de formation IA en entreprise, animée sur site par un formateur expert"
+                    ? "Dans une salle lumineuse, une intervenante présente un schéma sur un écran mural à une équipe équipée d'ordinateurs portables"
                     : "AI training room on the company's premises, led on site by an expert trainer",
                 },
                 {
                   src: "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique.avif",
                   alt: isFr
-                    ? "Équipe en atelier pratique pendant une formation IA sur ses propres cas d'usage"
+                    ? "Une dizaine de participants autour de tables avec ordinateurs portables, face à un formateur et à un grand écran"
                     : "Team in a hands-on workshop during AI training on their own use cases",
                 },
                 {
                   src: "/illustrations/formations/bilan-formation-ia-equipe-autonome.avif",
                   alt: isFr
-                    ? "Bilan de formation IA — équipe désormais autonome sur ses nouveaux réflexes"
+                    ? "Une présentatrice debout devant un écran géant, face à un public installé sur des canapés dans un loft aménagé"
                     : "AI training review — team now autonomous with its new reflexes",
                 },
               ].map((img, i) => (
@@ -1157,7 +1157,7 @@ export default async function FormationsHub({ params }: Props) {
                     src="/illustrations/william-fondateur-formateur-ia-axion-ia.png"
                     alt={
                       isFr
-                        ? "Williams, fondateur Axion-IA et formateur IA — portrait posé devant olivier, ambiance méditerranée. Forme les équipes des TPE, PME, ETI et grands groupes français avec une équipe de formateurs experts dédiés."
+                        ? "Williams Jullin, fondateur d'Axion-IA, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
                         : "Williams, Axion-IA founder and AI trainer — portrait in front of olive tree, Mediterranean atmosphere. Trains French SME, mid-cap and large enterprise teams with a dedicated team of expert trainers."
                     }
                     width={800}
@@ -1369,7 +1369,7 @@ export default async function FormationsHub({ params }: Props) {
           src="/illustrations/formation-claude-team-quadriptyque.png"
           alt={
             isFr
-              ? "Séquence formation IA Axion-IA en entreprise : présentation au tableau, démo écran Claude, équipe collaborative en atelier pratique, salle de formation sur site avec formateur IA expert."
+              ? "Quatre scènes de formation en entreprise : présentation à l'écran, démonstration sur portable, travail en groupe"
               : "Axion-IA corporate AI training sequence: tableau presentation, Claude screen demo, collaborative team in hands-on workshop, on-site training room with expert AI trainer."
           }
           width={2400}

@@ -164,7 +164,7 @@ export default async function HelpCenter({ params }: Props) {
               src="/illustrations/centre-aide-hero.avif"
               caption={
                 isFr
-                  ? "Bibliothèque éditoriale — réponses rangées comme dans un manuel"
+                  ? "Pièce aux étagères de bois garnies de livres et d'objets, avec une lampe allumée et un canapé en cuir rouge"
                   : "Editorial library — answers organised like in a manual"
               }
               alt={

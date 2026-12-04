@@ -9,6 +9,7 @@
 // AUCUN prix en dur (matrice pricing.ts). AUCUN avis/note fabriqué (E-E-A-T).
 // Financement gaté Phase B (jamais logo OPCO/FT, jamais CPF).
 
+import { altSecteur } from "@/content/secteurs/alt-secteurs";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import {
@@ -954,7 +955,7 @@ export function FormationDetailPage({
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
                     src={`/illustrations/secteurs/${s.slug}.avif`}
-                    alt={`Formation IA « ${f.titreFr} » pour ${s.fullFr} — Axion-IA`}
+                    alt={altSecteur(s.slug)}
                     fill
                     sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, (min-width: 479px) 50vw, 100vw"
                     loading="lazy"

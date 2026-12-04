@@ -580,7 +580,7 @@ export default async function MethodologyPage({ params }: Props) {
               src="/illustrations/methodologie-demarche.avif"
               caption={
                 isFr
-                  ? "Quatre temps séparés, un livrable à chaque étape"
+                  ? "Un homme et une femme discutent devant un tableau blanc couvert de notes, dans un bureau lumineux"
                   : "Four separate phases, one deliverable at each step"
               }
               alt={
@@ -676,7 +676,7 @@ export default async function MethodologyPage({ params }: Props) {
             src="/illustrations/methodologie-terrain.avif"
             caption={
               isFr
-                ? "La méthode se joue chez vous, sur vos dossiers réels"
+                ? "Deux femmes assises côte à côte devant un grand écran d'ordinateur, l'une explique à l'autre"
                 : "The method plays out on your site, on your real files"
             }
             alt={
