@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { lireGrapheInterneReel } from "../sources";
 import { analyserGraphe, tacheLiens, type SourcesLiens } from "../tache";
 
 const CSV_PAGES_CIBLES = "Page cible,Liens entrants\nhttps://axion-ia.com/fr/a,12\n";
@@ -100,7 +101,34 @@ describe("analyserGraphe", () => {
 
   it("graphe vide ou sans racine : pas d'erreur", () => {
     expect(analyserGraphe([]).pages).toBe(0);
-    expect(analyserGraphe([{ chemin: "/x", liens: [] }]).inatteignables).toBe(1);
+    const g = analyserGraphe([{ chemin: "/x", liens: [] }]);
+    expect(g.inatteignables).toBeNull();
+    expect(g.profondeurMax).toBeNull();
+  });
+
+  it("graphe réel enraciné à /fr : sortie de lireGrapheInterneReel → analyserGraphe", async () => {
+    const html: Record<string, string> = {
+      "/fr": '<a href="/fr/a">a</a>',
+      "/fr/a": '<a href="/fr/b">b</a>',
+      "/fr/b": "",
+    };
+    const pages = await lireGrapheInterneReel({
+      prisma: {
+        siteRoute: {
+          findMany: async () => [
+            { pathRendered: "/fr" },
+            { pathRendered: "/fr/a" },
+            { pathRendered: "/fr/b" },
+          ],
+        },
+      } as never,
+      lireHtml: async (u) => html[new URL(u).pathname] ?? null,
+      attendre: async () => {},
+    });
+    const g = analyserGraphe(pages ?? []);
+    expect(g.inatteignables).toBe(0);
+    expect(g.profondeurMax).toBe(2);
+    expect(g.orphelines).toBe(0);
   });
 });
 

@@ -38,8 +38,8 @@ export type IssueLiens =
       readonly graphe: StatutSource;
       readonly pages: number;
       readonly orphelines: number;
-      readonly inatteignables: number;
-      readonly profondeurMax: number;
+      readonly inatteignables: number | null;
+      readonly profondeurMax: number | null;
       readonly csv: StatutSource;
       readonly lignesCsv: number;
       readonly bing: StatutSource;
@@ -65,16 +65,20 @@ function cheminInterne(v: string): string | null {
 export interface ResumeGraphe {
   readonly pages: number;
   readonly orphelines: number;
-  readonly inatteignables: number;
-  readonly profondeurMax: number;
+  /** `null` = racine absente du graphe lu : « indisponible », jamais toutes les pages comptées. */
+  readonly inatteignables: number | null;
+  readonly profondeurMax: number | null;
 }
 
 /**
  * Orpheline : aucune autre page ne la lie (auto-lien ignoré), racine exceptée.
- * Inatteignable : hors de portée depuis « / ». Profondeur : parcours en largeur (chaque page
+ * Inatteignable : hors de portée depuis la racine (« /fr » puis « / »). Profondeur : parcours en largeur (chaque page
  * visitée une seule fois, donc les boucles ne bouclent pas).
  */
-export function analyserGraphe(pages: ReadonlyArray<PageInterne>): ResumeGraphe {
+export function analyserGraphe(
+  pages: ReadonlyArray<PageInterne>,
+  racines: ReadonlyArray<string> = ["/fr", "/"],
+): ResumeGraphe {
   const sortants = new Map<string, Set<string>>();
   for (const p of pages.slice(0, PAGES_MAX)) {
     const c = cheminInterne(p.chemin);
@@ -89,13 +93,16 @@ export function analyserGraphe(pages: ReadonlyArray<PageInterne>): ResumeGraphe 
   const entrants = new Set<string>();
   for (const s of sortants.values()) for (const t of s) entrants.add(t);
 
+  // Racine = première candidate présente dans le graphe lu (le réel est enraciné à « /fr »).
+  const racine = racines.find((r) => sortants.has(r)) ?? null;
+
   let orphelines = 0;
-  for (const c of sortants.keys()) if (c !== "/" && !entrants.has(c)) orphelines++;
+  for (const c of sortants.keys()) if (c !== racine && !entrants.has(c)) orphelines++;
 
   const profondeur = new Map<string, number>();
-  if (sortants.has("/")) {
-    profondeur.set("/", 0);
-    let file: string[] = ["/"];
+  if (racine !== null) {
+    profondeur.set(racine, 0);
+    let file: string[] = [racine];
     while (file.length > 0) {
       const suite: string[] = [];
       for (const c of file) {
@@ -111,8 +118,8 @@ export function analyserGraphe(pages: ReadonlyArray<PageInterne>): ResumeGraphe 
   return {
     pages: sortants.size,
     orphelines,
-    inatteignables: sortants.size - profondeur.size,
-    profondeurMax: Math.max(0, ...profondeur.values()),
+    inatteignables: racine === null ? null : sortants.size - profondeur.size,
+    profondeurMax: racine === null ? null : Math.max(0, ...profondeur.values()),
   };
 }
 
@@ -149,8 +156,8 @@ export async function tacheLiens(deps: {
     graphe: g ? "lu" : "indisponible",
     pages: g?.pages ?? 0,
     orphelines: g?.orphelines ?? 0,
-    inatteignables: g?.inatteignables ?? 0,
-    profondeurMax: g?.profondeurMax ?? 0,
+    inatteignables: g?.inatteignables ?? null,
+    profondeurMax: g?.profondeurMax ?? null,
     csv: csvLu ? "lu" : "indisponible",
     lignesCsv: csvLu ? csv.lignes.length : 0,
     bing: bing ? "lu" : "indisponible",

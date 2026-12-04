@@ -253,8 +253,8 @@ export async function runSeoPilotageJob(
       }
       // Des nombres et des statuts fixes seulement : jamais une URL ni un chemin.
       console.log(
-        `[seo-pilotage-worker] liens (${mode}) : graphe ${b.graphe} (${b.pages} page(s), ${b.orphelines} orpheline(s), ` +
-          `${b.inatteignables} inatteignable(s), profondeur ${b.profondeurMax}), csv ${b.csv} (${b.lignesCsv} ligne(s)), ` +
+        `[seo-pilotage-worker] liens (${mode}) : graphe ${b.graphe} (${b.pages} page(s), ${b.orphelines} orpheline(s) dans l'échantillon, ` +
+          `${b.inatteignables ?? "indisponible"} inatteignable(s), profondeur ${b.profondeurMax ?? "indisponible"}), csv ${b.csv} (${b.lignesCsv} ligne(s)), ` +
           `bing ${b.bing} (${b.pagesBing} page(s))`,
       );
       return { issue: "fait", tache };
