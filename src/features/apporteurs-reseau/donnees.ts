@@ -441,12 +441,15 @@ export async function enregistrerActivite(
     return { ok: false, message: "Cet IBAN n'est pas valide : vérifiez-le." };
   }
   let declarations: Record<string, string> | undefined;
+  // SIREN actuel, lu avant l'écriture : s'il CHANGE, le justificatif jugé Conforme ne vaut plus.
+  const avant = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { declarations: true, siren: true },
+  });
+  const sirenChange = typeof avant?.siren === "string" && avant.siren !== s.siren;
   if (s.registreIndisponible !== undefined) {
     // Sans migration : le marqueur vit dans le JSON `declarations`, à côté des cases cochées.
-    const lu = await prisma.apporteurReseau.findUnique({
-      where: { id: apporteurId },
-      select: { declarations: true },
-    });
+    const lu = avant;
     declarations = { ...((lu?.declarations as Record<string, string> | null) ?? {}) };
     // Une ancienne date de demande Kbis ne doit pas bloquer une nouvelle demande, mais elle
     // survit quand le registre reste muet (marqueur déjà présent et reposé).
@@ -488,6 +491,21 @@ export async function enregistrerActivite(
     // SIRET de l'établissement : posé, remplacé, ou retiré si l'apporteur revient au seul SIREN.
     // `undefined` (ancien appelant) : rien n'y touche.
     if (s.siret !== undefined) await enregistrerSiret(apporteurId, s.siret, tx);
+    // Le SIREN a changé : la pièce « immatriculation » jugée Conforme portait l'ANCIEN numéro.
+    // Elle redevient « déposée » (à rejuger), sans date de jugement : elle ne peut plus servir de
+    // preuve d'immatriculation récente. Rien n'est supprimé ni remplacé.
+    if (sirenChange) {
+      await tx.pieceApporteur.updateMany({
+        where: {
+          apporteurId,
+          type: "immatriculation",
+          statut: "conforme",
+          remplaceeAt: null,
+          purgeeAt: null,
+        },
+        data: { statut: "deposee", verifieeAt: null },
+      });
+    }
   });
   return { ok: true };
 }

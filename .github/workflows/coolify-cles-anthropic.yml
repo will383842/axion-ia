@@ -1,0 +1,177 @@
+name: Coolify — copier les clés Anthropic 2 et 3 du worker vers le site (manuel)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  POURQUOI CE WORKFLOW
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# Le worker porte ANTHROPIC_API_KEY, ANTHROPIC_API_KEY_2 et ANTHROPIC_API_KEY_3 ;
+# l'application web n'a que la 1. Or la rotation 1 -> 2 -> 3 (src/server/content-gen/
+# providers/anthropic-keys.ts) lit ces trois variables dans le processus qui appelle
+# Anthropic : si la 1 est sans crédit, l'application web échoue alors que la 2 marche.
+#
+# CE QUE FAIT LE WORKFLOW
+#   a. lit les variables du WORKER (valeurs masquées dès la lecture) ;
+#   b. teste chaque clé du worker (appel messages, max_tokens 1) et n'affiche que
+#      « clé N : OK / crédit épuisé / invalide / indéterminé » : JAMAIS une valeur ;
+#   c. si `appliquer` = true : copie ANTHROPIC_API_KEY_2 et _3 du worker sur l'APPLICATION
+#      WEB (mêmes valeurs, is_literal, portée exécution : pas de build), avec relecture.
+#
+# CE QU'IL NE FAIT PAS
+#   - il n'écrit PAS ANTHROPIC_KEY_ORDER_CONTENT_GEN : le marquage « épuisée 6 h » de la
+#     rotation suffit, et un ordre figé poserait problème après la recharge mensuelle ;
+#   - aucun redémarrage, aucun déploiement (prise d'effet au prochain déploiement normal :
+#     un second producteur dans la file Coolify ralentit tout, cf. coolify-poser-variable.yml) ;
+#   - aucune autre variable écrite, aucune variable supprimée ;
+#   - par défaut (appliquer = false) : SIMULATION, rien n'est écrit.
+
+on:
+  workflow_dispatch:
+    inputs:
+      appliquer:
+        description: "Écrire réellement dans Coolify (false = simulation : test des clés seulement)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+# Un seul passage à la fois : deux écritures simultanées dans Coolify se marcheraient dessus.
+concurrency:
+  group: coolify-cles-anthropic
+  cancel-in-progress: false
+
+jobs:
+  aligner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Tester les clés du worker et aligner (jamais une valeur dans le journal)
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+          APPLIQUER: ${{ inputs.appliquer }}
+        run: |
+          set -euo pipefail
+          # Pas de `set -x` : il afficherait les valeurs.
+          umask 077
+
+          manque=0
+          for nom in COOLIFY_API_TOKEN COOLIFY_URL COOLIFY_APP_UUID COOLIFY_WORKER_APP_UUID; do
+            if [ -z "${!nom:-}" ]; then echo "::error::secret $nom absent"; manque=1; fi
+          done
+          [ "$manque" -eq 0 ] || exit 1
+          echo "::add-mask::${COOLIFY_API_TOKEN}"
+
+          lire() {
+            curl -sS -m 20 -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+              "${COOLIFY_URL}/api/v1/applications/$1/envs"
+          }
+          # Valeur d'une variable de production (sans fin de ligne ni BOM) ; vide si absente.
+          valeur_de() {
+            printf '%s' "$1" | jq -r --arg k "$2" \
+              '[.[] | select(.key == $k and .is_preview == false)][0].value // empty' \
+              | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//'
+          }
+
+          worker=$(lire "$COOLIFY_WORKER_APP_UUID")
+          printf '%s' "$worker" | jq -e 'type == "array"' > /dev/null \
+            || { echo "::error::réponse inattendue de l'API (worker)"; exit 1; }
+
+          declare -A CLE
+          CLE[1]=$(valeur_de "$worker" ANTHROPIC_API_KEY)
+          CLE[2]=$(valeur_de "$worker" ANTHROPIC_API_KEY_2)
+          CLE[3]=$(valeur_de "$worker" ANTHROPIC_API_KEY_3)
+          # Masquer AVANT toute autre commande.
+          for n in 1 2 3; do
+            if [ -n "${CLE[$n]}" ]; then echo "::add-mask::${CLE[$n]}"; fi
+          done
+
+          # --- b. test de chaque clé : on n'affiche que le verdict -------------------
+          ok=()
+          for n in 1 2 3; do
+            if [ -z "${CLE[$n]}" ]; then
+              echo "clé $n : absente du worker"
+              continue
+            fi
+            printf 'x-api-key: %s\n' "${CLE[$n]}" > /tmp/entete.txt
+            code=$(curl -sS -m 30 -o /tmp/rep.json -w '%{http_code}' \
+              -X POST https://api.anthropic.com/v1/messages \
+              -H @/tmp/entete.txt \
+              -H 'anthropic-version: 2023-06-01' \
+              -H 'content-type: application/json' \
+              --data '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}') \
+              || { code=000; echo "::error::appel Anthropic impossible pour la clé $n (réseau ou délai)"; }
+            rm -f /tmp/entete.txt
+            verdict="indéterminé (HTTP $code)"
+            case "$code" in
+              200) verdict="OK" ;;
+              401 | 403) verdict="invalide" ;;
+              400 | 402)
+                if grep -qi 'credit balance is too low' /tmp/rep.json; then
+                  verdict="crédit épuisé"
+                else
+                  verdict="indéterminé (HTTP $code)"
+                fi ;;
+            esac
+            rm -f /tmp/rep.json
+            echo "clé $n : $verdict"
+            if [ "$verdict" = "OK" ]; then ok+=("$n"); fi
+          done
+
+          if [ "${#ok[@]}" -eq 0 ]; then
+            echo "::warning::aucune clé du worker ne répond OK (recharger un compte d'abord)."
+          fi
+
+          if [ "$APPLIQUER" != "true" ]; then
+            echo "SIMULATION : rien n'est écrit. Relancer avec appliquer=true."
+            exit 0
+          fi
+          if [ "${#ok[@]}" -eq 0 ]; then
+            echo "::error::appliquer=true refusé : aucune clé OK."
+            exit 1
+          fi
+
+          # --- c. écriture : POST si la variable n'existe pas, PATCH si elle diffère ---
+          poser() { # $1 uuid, $2 nom, $3 valeur
+            local uuid="$1" nom="$2" val="$3" actuel methode code
+            local envs
+            envs=$(lire "$uuid")
+            actuel=$(valeur_de "$envs" "$nom")
+            if [ "$actuel" = "$val" ] && [ -n "$actuel" ]; then
+              echo "$nom (${uuid:0:4}…) : déjà à jour."
+              return 0
+            fi
+            if [ -n "$(printf '%s' "$envs" | jq -r --arg k "$nom" '[.[] | select(.key == $k and .is_preview == false)][0].key // empty')" ]; then
+              methode=PATCH
+            else
+              methode=POST
+            fi
+            # Corps construit par jq : la valeur ne passe ni par la ligne de commande ni par un journal.
+            # Pas de `is_build_time` (l'API le refuse en 422) : portée exécution par défaut.
+            jq -n --arg k "$nom" --arg v "$val" \
+              '{key: $k, value: $v, is_preview: false, is_literal: true}' > /tmp/corps.json
+            code=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' -X "$methode" \
+              -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+              -H "Content-Type: application/json" --data @/tmp/corps.json \
+              "${COOLIFY_URL}/api/v1/applications/${uuid}/envs") \
+              || { code=000; echo "::error::appel Coolify impossible pour $nom (réseau ou délai)"; }
+            rm -f /tmp/corps.json
+            case "$code" in
+              200 | 201) ;;
+              *) echo "::error::écriture de $nom refusée (HTTP $code)"; exit 1 ;;
+            esac
+            # Preuve par relecture, pas par le code HTTP.
+            envs=$(lire "$uuid")
+            [ "$(valeur_de "$envs" "$nom")" = "$val" ] \
+              || { echo "::error::relecture de $nom : valeur absente ou différente"; exit 1; }
+            echo "$nom (${uuid:0:4}…) : posée ($methode), relue."
+          }
+
+          [ -z "${CLE[2]}" ] || poser "$COOLIFY_APP_UUID" ANTHROPIC_API_KEY_2 "${CLE[2]}"
+          [ -z "${CLE[3]}" ] || poser "$COOLIFY_APP_UUID" ANTHROPIC_API_KEY_3 "${CLE[3]}"
+
+          echo ""
+          echo "Terminé. Aucun redémarrage, aucun déploiement : prise d'effet au prochain déploiement normal."

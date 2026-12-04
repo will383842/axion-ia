@@ -9,6 +9,7 @@ import { revalidateTag } from "next/cache";
 
 import { env } from "@/env";
 import { prisma } from "@/lib/prisma";
+import { appelerAnthropicAvecCles } from "@/server/content-gen/providers/anthropic-rotation-partagee";
 
 import {
   ALT_LENGTH_MAX,
@@ -39,7 +40,12 @@ import {
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
 import { controlerDoublon } from "../reecriture/unicite";
 
-const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+/** Le client Anthropic est créé PAR APPEL, avec la clé retenue par la rotation 1→2→3. */
+function creerMessage(
+  params: Anthropic.MessageCreateParamsNonStreaming,
+): Promise<Anthropic.Message> {
+  return appelerAnthropicAvecCles((apiKey) => new Anthropic({ apiKey }).messages.create(params));
+}
 const detector = new ImageCountryDetectorService();
 
 const SYSTEM_PROMPT = `Tu es un expert SEO/AEO/GEO 2026 pour la banque d'images d'Axion-IA (Axion IA SAS), start-up française avec des collaborateurs.
@@ -86,7 +92,7 @@ export class ImageSeoEnrichmentService {
     const mdPath = variantPathFor(image.filePath, "md");
     const imageUrl = input.imageUrl ?? absoluteUrl(env.NEXT_PUBLIC_SITE_URL, mdPath);
 
-    const response = await client.messages.create({
+    const response = await creerMessage({
       model: CLAUDE_VISION_MODEL,
       max_tokens: CLAUDE_MAX_TOKENS_ENRICH,
       system: SYSTEM_PROMPT,

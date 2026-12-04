@@ -21,7 +21,14 @@ const LIBELLE: Record<Decision, { bouton: string; envoyer: string }> = {
   refuser: { bouton: "Non, définitif", envoyer: "Envoyer le refus" },
 };
 
-export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
+export function DecisionDossier({
+  apporteurId,
+  peutJuger = true,
+}: {
+  apporteurId: string;
+  /** Droit de décider (même garde que le serveur) : faux = aucun bouton de décision. */
+  peutJuger?: boolean;
+}) {
   const onReussite = useSignalerReussite();
   const [note, setNote] = useState("");
   const [choix, setChoix] = useState<Decision | null>(null);
@@ -35,6 +42,8 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
   // Registre muet et Kbis conforme (lot 39) : case « vérifié sur le Kbis », jamais cochée d'avance.
   const [kbisACocher, setKbisACocher] = useState<string | null>(null);
   const [kbisVerifie, setKbisVerifie] = useState(false);
+  // Registre pas à jour, justificatif récent jugé Conforme : ligne de contexte (décision du 04/12).
+  const [registrePasAJour, setRegistrePasAJour] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   const fermer = () => {
     setEmail(null);
@@ -44,6 +53,7 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
     setNomVerifie(false);
     setKbisACocher(null);
     setKbisVerifie(false);
+    setRegistrePasAJour(null);
   };
 
   const preparer = (d: Decision) =>
@@ -58,6 +68,7 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
         setNomVerifie(false);
         setKbisACocher(r.kbisACocher ?? null);
         setKbisVerifie(false);
+        setRegistrePasAJour(r.registrePasAJour ?? null);
       } else {
         setRetour(r);
       }
@@ -72,6 +83,7 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
         setEmail(r.email);
         setAlerteNom(r.alerteNom ?? null);
         setKbisACocher(r.kbisACocher ?? null);
+        setRegistrePasAJour(r.registrePasAJour ?? null);
       } else {
         setRetour(r);
       }
@@ -92,6 +104,7 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
       if (r.ok) fermer();
     });
 
+  if (!peutJuger) return null;
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
       <label className="flex flex-col gap-[var(--space-admin-1)]">
@@ -107,6 +120,12 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
           disabled={enCours}
         />
       </label>
+      {!email ? (
+        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+          « À compléter » passe le dossier en « à compléter » et envoie votre demande (pièces et
+          note). Pour ne relancer que des pièces, utilisez « Demander les pièces ».
+        </p>
+      ) : null}
       {!email ? (
         <div className="flex flex-wrap gap-[var(--space-admin-2)]">
           <button
@@ -148,11 +167,12 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
             ((alerteNom !== null && !nomVerifie) || (kbisACocher !== null && !kbisVerifie))
           }
           avantEnvoi={
-            choix === "contresigner" && (alerteNom || kbisACocher) ? (
+            choix === "contresigner" && (alerteNom || kbisACocher || registrePasAJour) ? (
               <div
                 role="alert"
                 className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
               >
+                {registrePasAJour ? <p className="font-semibold">{registrePasAJour}</p> : null}
                 {alerteNom ? (
                   <>
                     <p className="font-semibold">⚠️ {alerteNom}</p>

@@ -21,12 +21,17 @@ import type {
 } from "@/server/seo-pilotage/ecran/modele";
 import type { LigneRequeteEcran } from "@/server/seo-pilotage/ecran/requetes";
 import type { LigneVue } from "@/server/seo-pilotage/ecran/vue";
+import type { DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
+import { EnMesure } from "./EnMesure";
+import { Propositions } from "./Propositions";
 
 export const ONGLETS = [
   { cle: "ensemble", libelle: "Vue d'ensemble" },
   { cle: "pages", libelle: "Pages" },
   { cle: "requetes", libelle: "Requêtes" },
   { cle: "opportunites", libelle: "Opportunités" },
+  { cle: "propositions", libelle: "Propositions" },
+  { cle: "en_mesure", libelle: "En mesure" },
   { cle: "sante", libelle: "Santé des données" },
 ] as const;
 type CleOnglet = (typeof ONGLETS)[number]["cle"];
@@ -382,13 +387,37 @@ const ETATS_SOURCE = {
   indisponible: { tone: "destructive", texte: "indisponible" },
 } as const;
 
+/** Messages de retour après un clic. Une valeur inconnue de l'adresse n'affiche rien. */
+const RESULTATS: Readonly<Record<string, string>> = {
+  valide: "Proposition validée : le texte est publié.",
+  refuse: "Proposition refusée : rien n'a changé sur le site.",
+  annule: "Modification annulée : l'ancien texte est remis.",
+  introuvable: "Proposition introuvable.",
+  deja_traitee: "Cette proposition a déjà été traitée.",
+  eteint: "Le pilotage est éteint : rien n'a été écrit.",
+  mode_non_proposition: "Le mode « proposition » n'est pas actif : rien n'a été écrit.",
+  arret_urgence: "L'arrêt d'urgence est actif : rien n'a été écrit.",
+  expiree: "Cette proposition a expiré.",
+  champ_non_autorise: "Ce champ ne peut pas être modifié depuis cet écran.",
+  texte_refuse: "Le texte proposé ne passe pas les contrôles : rien n'a été écrit.",
+  conflit: "Le texte de la page a changé depuis : rien n'a été écrit.",
+  verrou: "Cette page a déjà été modifiée ou annulée récemment (28 jours) : rien n'a été écrit.",
+  quota_atteint: "Le quota du jour est atteint.",
+  slug_modifie: "L'adresse de la page a changé : rien n'a été écrit.",
+  champ_non_gere: "Ce type de modification ne peut pas être annulé ici.",
+  avant_absent: "L'ancien texte n'est pas conservé : annulation impossible.",
+};
+
 interface Props {
   readonly modele: ModelePilotage;
+  /** Chargé seulement pour les onglets « Propositions » et « En mesure » (`null` = indisponible). */
+  readonly decisions?: DecisionsEcran | null | undefined;
+  readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
 }
 
-export function PilotageV2({ modele, adminPrefix, onglet }: Props) {
+export function PilotageV2({ modele, decisions = null, resultat, adminPrefix, onglet }: Props) {
   const base = `/fr/${adminPrefix}/content-gen/pilotage`;
   if (modele.etat === "eteint") {
     return (
@@ -409,7 +438,7 @@ export function PilotageV2({ modele, adminPrefix, onglet }: Props) {
     <AdminPageShell>
       <AdminPageHeader
         title="Pilotage SEO & IA"
-        description="Comment le site se comporte dans Google. Lecture seule : cet écran ne modifie rien."
+        description="Comment le site se comporte dans Google. Seuls les onglets « Propositions » et « En mesure » permettent d'agir, et chaque action demande un clic."
         meta={
           <span className="flex flex-wrap items-center gap-2">
             <AdminBadge tone="info">{MODES[modele.mode]}</AdminBadge>
@@ -438,10 +467,17 @@ export function PilotageV2({ modele, adminPrefix, onglet }: Props) {
           </Link>
         ))}
       </nav>
+      {resultat && RESULTATS[resultat] ? (
+        <p role="status" className="mb-3 text-sm font-semibold">
+          {RESULTATS[resultat]}
+        </p>
+      ) : null}
       {actif === "ensemble" ? <VueEnsemble modele={modele} /> : null}
       {actif === "pages" ? <Pages lignes={modele.pages} base={base} /> : null}
       {actif === "requetes" ? <Requetes lignes={modele.requetes} /> : null}
       {actif === "opportunites" ? <Opportunites lignes={modele.opportunites} /> : null}
+      {actif === "propositions" ? <Propositions lignes={decisions?.propositions ?? null} /> : null}
+      {actif === "en_mesure" ? <EnMesure lignes={decisions?.enMesure ?? null} /> : null}
       {actif === "sante" ? <Sante modele={modele} /> : null}
     </AdminPageShell>
   );

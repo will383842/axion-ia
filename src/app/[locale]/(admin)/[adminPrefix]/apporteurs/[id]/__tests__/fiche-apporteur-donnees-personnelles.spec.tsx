@@ -212,12 +212,14 @@ describe("fiche apporteur : données personnelles selon le rôle", () => {
     expect(html).toContain("Camille Durand");
   });
 
-  it("une pièce purgée affiche « Purgée après vérification », sans lien ni bouton Ouvrir", async () => {
+  it("une pièce purgée affiche « Fichier effacé après vérification », sans lien ni bouton Ouvrir", async () => {
     const html = await rendre("admin");
-    expect(html).toContain("Purgée après vérification");
+    expect(html).toContain("Fichier effacé après vérification");
     expect(html).not.toContain('aaaaaaaa-1111-4222-8333-444455556666"');
-    expect(html).toContain("/pieces/bbbbbbbb-1111-4222-8333-444455556666");
-    expect(html.match(/>Ouvrir</g)).toHaveLength(1);
+    // Une seule façon d'ouvrir une pièce : « Agrandir » (la visionneuse porte le lien). La pièce
+    // effacée n'en a pas, et le bouton « Ouvrir » de la ligne n'existe plus.
+    expect(html.match(/>Agrandir</g)).toHaveLength(1);
+    expect(html).not.toContain(">Ouvrir<");
   });
 
   it("un administrateur voit l'historique des e-mails, la date d'entrée et le lien vers la fiche contact", async () => {
