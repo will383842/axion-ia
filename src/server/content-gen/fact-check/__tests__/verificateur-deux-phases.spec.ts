@@ -62,11 +62,11 @@ function reponse(
 }
 
 function deps(appeler: ReturnType<typeof vi.fn>) {
-  const reserver = vi.fn(async () => ({
+  const reserver = vi.fn(async (..._args: unknown[]) => ({
     model: "claude-sonnet-5-5",
     reservation: { id: "L1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
   }));
-  const solder = vi.fn(async () => undefined);
+  const solder = vi.fn(async (..._args: unknown[]) => undefined);
   return { appeler, reserver, solder };
 }
 
@@ -218,7 +218,7 @@ describe("phase A — réponse sans recherche ou tronquée", () => {
   });
 
   it("réponse coupée : plafond de sortie suffisant dès le premier appel, effort bas", async () => {
-    const appeler = vi.fn(async () => reponse(preuveJson()));
+    const appeler = vi.fn(async (..._a: unknown[]) => reponse(preuveJson()));
     await constituerDossierPreuves(
       { jobId: "j", contentType: "blog_article", sujet: "taux" },
       deps(appeler),
@@ -260,7 +260,10 @@ describe("phase A — réponse sans recherche ou tronquée", () => {
   });
 
   it("deux réponses coupées : pas de troisième appel, l'erreur porte le coût des deux", async () => {
-    const appeler = vi.fn(async () => ({ ...reponse("[{"), stop_reason: "max_tokens" }));
+    const appeler = vi.fn(async (..._a: unknown[]) => ({
+      ...reponse("[{"),
+      stop_reason: "max_tokens",
+    }));
     const d = deps(appeler);
     const err = await constituerDossierPreuves(
       { jobId: "j", contentType: "blog_article", sujet: "taux" },
@@ -275,7 +278,10 @@ describe("phase A — réponse sans recherche ou tronquée", () => {
   });
 
   it("plafond de coût : la réservation de la reprise est refusée, le coût du 1er appel reste compté", async () => {
-    const appeler = vi.fn(async () => ({ ...reponse("[{"), stop_reason: "max_tokens" }));
+    const appeler = vi.fn(async (..._a: unknown[]) => ({
+      ...reponse("[{"),
+      stop_reason: "max_tokens",
+    }));
     const d = deps(appeler);
     d.reserver
       .mockResolvedValueOnce({
