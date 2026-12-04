@@ -64,7 +64,9 @@ describe("registre des méta des pages statiques", () => {
     for (const entree of REGISTRE_META) {
       expect(EntreeMetaSchema.safeParse(entree).success, JSON.stringify(entree)).toBe(true);
     }
-    const cles = REGISTRE_META.map((x) => EntreeMetaSchema.parse(x)).map((e) => `${e.url}|${e.champ}|${e.pr}`);
+    const cles = REGISTRE_META.map((x) => EntreeMetaSchema.parse(x)).map(
+      (e) => `${e.url}|${e.champ}|${e.pr}`,
+    );
     expect(new Set(cles).size).toBe(cles.length);
   });
 });
