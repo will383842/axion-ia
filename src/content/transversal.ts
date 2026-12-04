@@ -103,12 +103,12 @@ export const ABOUT_TEAM = [
     fr: {
       name: "Manon",
       role: "Plume éditoriale IA · supervision humaine",
-      bio: "Persona éditoriale IA d'Axion-IA. Rédige les contenus éditoriaux avec assistance d'IA générative (OpenAI, Anthropic, Perplexity), supervisée par l'équipe Axion-IA avant publication. Transparence AI Act EU art. 50.",
+      bio: "Manon est un personnage éditorial fictif d'Axion-IA. Contenus rédigés avec l'aide de l'IA.",
     },
     en: {
       name: "Manon",
       role: "AI editorial author · human supervision",
-      bio: "Axion-IA's AI editorial persona. Drafts editorial content with generative AI assistance (OpenAI, Anthropic, Perplexity), supervised by the Axion-IA team before publication. EU AI Act art. 50 transparency.",
+      bio: "Manon is a fictional editorial character of Axion-IA. Content written with the help of AI.",
     },
   },
 ] as const;
