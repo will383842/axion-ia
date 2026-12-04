@@ -149,6 +149,40 @@ export const TAILLE_MAX_DOCUMENT_OCTETS = TAILLE_MAX_PIECES_OCTETS - RESERVE_CON
 
 const mo = (n: number): string => `${(n / 1_048_576).toFixed(1).replace(".", ",")} Mo`;
 
+const RIEN_CHANGE = "Rien n'a été changé.";
+
+/**
+ * Archive l'ancien contenu de la clé fixe avant qu'elle soit réécrite. Lève si le stockage ne répond
+ * pas (hors 404) : l'appelant répond alors « rien n'a été changé ».
+ */
+async function archiverAvantEcrasement(
+  doc: { id: string; cleR2: string; versionnee: boolean },
+  nouveau: Buffer,
+): Promise<ResultatRemplacement> {
+  const entete = await enteteObjetR2(doc.cleR2);
+  if (!entete || entete.taille === 0) return { ok: true, message: "" };
+  const ancien = await getObjectBufferR2(doc.cleR2);
+  if (!ancien || ancien.byteLength !== entete.taille)
+    return {
+      ok: false,
+      message: `L'ancien fichier n'a pas pu être relu pour être gardé. ${RIEN_CHANGE}`,
+    };
+  const shaAncien = createHash("sha256").update(ancien).digest("hex");
+  if (shaAncien === createHash("sha256").update(nouveau).digest("hex"))
+    return { ok: true, message: "" };
+  if (doc.versionnee && (await versionsDe(doc.id)).some((v) => v.sha256 === shaAncien))
+    return { ok: true, message: "" };
+  const cleArchive = `${PREFIXE_DOCUMENTS_APPORTEURS}archives/${doc.id}-${new Date().toISOString().replace(/[:.]/g, "-")}-${shaAncien.slice(0, 16)}.pdf`;
+  await uploadToR2(cleArchive, ancien, "application/pdf", { sha256: shaAncien });
+  const relu = await enteteObjetR2(cleArchive);
+  if (!relu || relu.taille !== ancien.byteLength)
+    return {
+      ok: false,
+      message: `L'archive de l'ancien fichier n'a pas pu être vérifiée. ${RIEN_CHANGE}`,
+    };
+  return { ok: true, message: "" };
+}
+
 /**
  * Remplace un document par un nouveau PDF (contrôle du type et de la taille, puis le mécanisme de
  * dépôt existant). La garde d'accès est faite par l'appelant (action serveur).
@@ -188,17 +222,10 @@ export async function remplacerDocumentAnnexe(input: {
         message: `Avec les autres documents, ce fichier ferait un e-mail trop lourd (${mo(autres + pdf.byteLength)} de documents, au plus ${mo(TAILLE_MAX_DOCUMENT_OCTETS)}). Allégez le PDF.`,
       };
 
-    // Document à clé fixe seule : l'ancien fichier est gardé avant d'être remplacé.
-    if (!doc.versionnee) {
-      const ancien = await getObjectBufferR2(doc.cleR2);
-      if (ancien && ancien.byteLength > 0) {
-        const shaAncien = createHash("sha256").update(ancien).digest("hex");
-        if (shaAncien !== createHash("sha256").update(pdf).digest("hex")) {
-          const cleArchive = `${PREFIXE_DOCUMENTS_APPORTEURS}archives/${doc.id}-${new Date().toISOString().replace(/[:.]/g, "-")}-${shaAncien.slice(0, 16)}.pdf`;
-          await uploadToR2(cleArchive, ancien, "application/pdf", { sha256: shaAncien });
-        }
-      }
-    }
+    // Jamais de fichier perdu : le contenu actuel de la clé fixe est archivé, relu et vérifié AVANT
+    // d'être réécrit, sauf s'il est déjà conservé (version connue) ou identique au nouveau fichier.
+    const garde = await archiverAvantEcrasement(doc, pdf);
+    if (!garde.ok) return garde;
     const depot = await deposerVersionAnnexe(doc, pdf, { deposePar: input.deposePar });
     if (depot.dejaDeposee)
       return {

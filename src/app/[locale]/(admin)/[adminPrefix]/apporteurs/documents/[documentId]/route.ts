@@ -37,6 +37,8 @@ export async function GET(
       "X-Content-Type-Options": "nosniff",
       "Content-Disposition": `inline; filename="${cible.nomFichier}"`,
       "Cache-Control": "private, no-store",
+      "Content-Security-Policy": "sandbox",
+      "X-Robots-Tag": "noindex",
     },
   });
 }
