@@ -1871,8 +1871,9 @@ async function validerParCommande(
  */
 async function annoncerValidation(presentationId: string, apporteurId: string): Promise<void> {
   try {
-    const retrait = await prisma.apporteurReseauRetrait.findUnique({
-      where: { apporteurId },
+    const retrait = await prisma.apporteurReseauRetrait.findFirst({
+      // Plan 39-2 : une fiche remise dans le réseau (remisLe daté) n'est plus classée.
+      where: { apporteurId, remisLe: null },
       select: { apporteurId: true },
     });
     if (retrait) return;

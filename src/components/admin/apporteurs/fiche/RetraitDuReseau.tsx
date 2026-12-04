@@ -22,6 +22,8 @@ interface Props {
   readonly sousContrat: boolean;
   /** Date de retrait déjà formatée, ou `null` si la fiche est dans le réseau. */
   readonly retireLe: string | null;
+  /** Date d'effacement déjà formatée, ou `null` : le dossier n'est pas effacé (plan 39-2). */
+  readonly effaceLe?: string | null;
   /** `null` : suppression permise ; sinon la raison pour laquelle elle ne l'est pas. */
   readonly refusSuppression: string | null;
   /** Message de retour d'une action (`?retrait=` / `?retraitErreur=`). */
@@ -35,6 +37,7 @@ export function RetraitDuReseau({
   nomComplet,
   sousContrat,
   retireLe,
+  effaceLe = null,
   refusSuppression,
   retour,
 }: Props) {
@@ -51,7 +54,12 @@ export function RetraitDuReseau({
         </p>
       ) : null}
 
-      {retireLe ? (
+      {effaceLe ? (
+        <p>
+          Dossier <strong>effacé</strong> le {effaceLe}. Les données personnelles et le contenu des
+          pièces ont été effacés ; la ligne est gardée. Il ne peut pas être remis dans le réseau.
+        </p>
+      ) : retireLe ? (
         <form
           action={remettreDansLeReseauFormAction}
           className="flex flex-col gap-[var(--space-admin-2)]"
@@ -113,7 +121,9 @@ export function RetraitDuReseau({
       )}
 
       <div className="mt-[var(--space-admin-4)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)]">
-        {refusSuppression ? (
+        {effaceLe ? (
+          <p className={PETIT}>Dossier effacé le {effaceLe}.</p>
+        ) : refusSuppression ? (
           <p className={PETIT}>Effacement du dossier impossible — {refusSuppression}</p>
         ) : (
           <details>

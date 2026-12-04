@@ -173,6 +173,17 @@ async function classerDossier(apporteurId: string, adminId: string, motif: strin
 
 export async function remettreDansLeReseau(apporteurId: string, adminId: string): Promise<Issue> {
   return prisma.$transaction(async (tx) => {
+    // Plan 39-2 (§3.3 c, point 4) : un dossier EFFACÉ n'est jamais remis : il réapparaîtrait vide.
+    const cible = await tx.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { effaceLe: true },
+    });
+    if (cible?.effaceLe) {
+      return {
+        ok: false,
+        message: `Ce dossier a été effacé le ${jourFr(cible.effaceLe)} : il ne peut pas être remis dans le réseau.`,
+      };
+    }
     // Plan 39-2 : la remise est DATÉE, la ligne (et son motif) est gardée.
     const { count } = await tx.apporteurReseauRetrait.updateMany({
       where: { apporteurId, remisLe: null },
@@ -201,6 +212,10 @@ export async function remettreDansLeReseau(apporteurId: string, adminId: string)
   });
 }
 
+function jourFr(d: Date): string {
+  return d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+}
+
 /** Ce qui décide si un dossier peut être supprimé définitivement. Pure. */
 export interface EtatSuppression {
   readonly statut: string;
@@ -215,10 +230,13 @@ export interface EtatSuppression {
    * l'adresse et le téléphone : le supprimer perdrait le contact (règle de Will).
    */
   readonly ficheCandidat: boolean;
+  /** Date d'effacement du dossier (plan 39-2), ou `null`. Un dossier effacé ne s'efface pas deux fois. */
+  readonly effaceLe?: Date | null;
 }
 
 /** `null` si la suppression est permise ; sinon la phrase qui dit pourquoi elle ne l'est pas. */
 export function refusSuppression(e: EtatSuppression): string | null {
+  if (e.effaceLe) return `Dossier déjà effacé le ${jourFr(e.effaceLe)}.`;
   if (e.signeParApporteurAt || e.signeParSocieteAt || STATUTS_ENGAGES.has(e.statut)) {
     return e.statut === "signe" || e.statut === "a_verifier"
       ? "Contrat signé : conservation légale. Pour y mettre fin, utilisez « Résilier le contrat »."
@@ -267,6 +285,7 @@ async function lireEtat(
       nom: true,
       emailHash: true,
       submissionId: true,
+      effaceLe: true,
       signeParApporteurAt: true,
       signeParSocieteAt: true,
       _count: { select: { commissions: true, presentations: true, filleuls: true, pieces: true } },
@@ -291,6 +310,7 @@ async function lireEtat(
     nom: a.nom,
     emailHash: a.emailHash,
     submissionId: a.submissionId,
+    effaceLe: a.effaceLe,
     pieces: a._count.pieces,
   };
 }

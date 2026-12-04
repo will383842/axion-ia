@@ -662,6 +662,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         nomComplet={`${d.prenom} ${d.nom}`.trim()}
         sousContrat={d.statut === "signe" || d.statut === "a_verifier"}
         retireLe={retireAt ? jour(retireAt) : null}
+        effaceLe={etatSuppr?.effaceLe ? jour(etatSuppr.effaceLe) : null}
         refusSuppression={refusSuppr}
         retour={
           retrait

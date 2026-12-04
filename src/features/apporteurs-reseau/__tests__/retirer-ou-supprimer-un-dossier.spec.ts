@@ -200,6 +200,62 @@ describe("remettre dans le réseau", () => {
   });
 });
 
+describe("remettre puis retirer (plan 39-2 : une seule ligne, jamais supprimée)", () => {
+  it("retirer → remettre → retirer : la ligne est mise à jour, aucune suppression, idsRetires juste à chaque étape", async () => {
+    // Une seule ligne de classement, comme la clé primaire `apporteurId`.
+    let ligne: { apporteurId: string; remisLe: Date | null } | null = null;
+    p.apporteurFindUnique.mockResolvedValue({ id: ID, statut: "dossier_en_cours", effaceLe: null });
+    p.retraitFindUnique.mockImplementation(async () => ligne);
+    p.retraitCreate.mockImplementation(async () => {
+      ligne = { apporteurId: ID, remisLe: null };
+    });
+    p.retraitUpdate.mockImplementation(async (a: { data: { remisLe?: null } }) => {
+      if (ligne && a.data.remisLe === null) ligne.remisLe = null;
+    });
+    p.retraitUpdateMany.mockImplementation(async (a: { data: { remisLe: Date } }) => {
+      if (!ligne || ligne.remisLe) return { count: 0 };
+      ligne.remisLe = a.data.remisLe;
+      return { count: 1 };
+    });
+    p.retraitFindMany.mockImplementation(async (a: { where: { remisLe: null } }) =>
+      ligne && (a.where.remisLe !== null || !ligne.remisLe) && !ligne.remisLe
+        ? [{ apporteurId: ID }]
+        : [],
+    );
+
+    expect((await idsRetires()).size).toBe(0);
+    expect((await retirerDuReseau(ID, "adm-1", "Sans suite.")).ok).toBe(true);
+    expect([...(await idsRetires())]).toEqual([ID]);
+    expect((await remettreDansLeReseau(ID, "adm-1")).ok).toBe(true);
+    expect((await idsRetires()).size).toBe(0);
+    expect((await retirerDuReseau(ID, "adm-1", "Sans suite, encore.")).ok).toBe(true);
+    expect([...(await idsRetires())]).toEqual([ID]);
+
+    expect(p.retraitDeleteMany).not.toHaveBeenCalled();
+    expect(p.apporteurDelete).not.toHaveBeenCalled();
+    expect(p.apporteurDeleteMany).not.toHaveBeenCalled();
+    expect(p.retraitUpdate.mock.calls[0]![0].data).toMatchObject({ remisLe: null, remisPar: null });
+  });
+});
+
+describe("dossier effacé (plan 39-2, §3.3 c point 4)", () => {
+  const LE = new Date("2026-12-03T10:00:00Z");
+
+  it("remettreDansLeReseau refuse un dossier effacé, avec un message clair, sans rien écrire", async () => {
+    p.apporteurFindUnique.mockResolvedValue({ effaceLe: LE });
+    const r = await remettreDansLeReseau(ID, "adm-1");
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/effacé le .*03\/12\/2026.*ne peut pas être remis/);
+    expect(p.retraitUpdateMany).not.toHaveBeenCalled();
+    expect(p.apporteurUpdate).not.toHaveBeenCalled();
+    expect(p.journal).not.toHaveBeenCalled();
+  });
+
+  it("refusSuppression : un dossier effacé ne s'efface pas deux fois", () => {
+    expect(refusSuppression({ ...VIERGE, effaceLe: LE })).toMatch(/déjà effacé le 03\/12\/2026/);
+  });
+});
+
 describe("effacer le dossier (neutralisation, aucune suppression)", () => {
   it("dossier vierge, nom retapé : données vidées, pièces neutralisées, classement upserté, journal", async () => {
     p.apporteurFindUnique.mockResolvedValue(dossier());

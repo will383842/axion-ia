@@ -320,7 +320,11 @@ export async function rattraperPagesEquipeApporteurs(
         where: { statut: "resilie", resilieAt: { lte: maintenant } },
         select: { id: true, resilieAt: true },
       }),
-      prisma.apporteurReseauRetrait.findMany({ select: { apporteurId: true } }),
+      prisma.apporteurReseauRetrait.findMany({
+        // Plan 39-2 : une fiche REMISE dans le réseau n'est plus classée.
+        where: { remisLe: null },
+        select: { apporteurId: true },
+      }),
     ]);
     const parId = new Map<string, { motif: MotifRetraitPage; dateEffet: Date | null }>();
     for (const r of resilies) parId.set(r.id, { motif: "fin_contrat", dateEffet: r.resilieAt });
