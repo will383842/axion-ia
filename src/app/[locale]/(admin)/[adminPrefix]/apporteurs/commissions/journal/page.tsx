@@ -1,6 +1,8 @@
 // Réseau d'apporteurs (point 25) — le JOURNAL des autofactures, pour l'expert-comptable.
 // Lecture seule : période « du / au », tableau, totaux, trous de numérotation, exports CSV et FEC.
 
+import Link from "next/link";
+
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
@@ -49,6 +51,12 @@ export default async function JournalAutofacturesPage({ params, searchParams }: 
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link
+        href={`/fr/${adminPrefix}/apporteurs/commissions`}
+        className="text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-accent-strong)] underline"
+      >
+        ← Commissions
+      </Link>
       <AdminPageHeader
         title="Journal des autofactures"
         description="Les pièces de la série AXI-APP émises sur la période, pour l'expert-comptable."
@@ -103,58 +111,61 @@ export default async function JournalAutofacturesPage({ params, searchParams }: 
       ) : null}
 
       <AdminCard as="section">
-        <table className="w-full text-[length:var(--text-admin-sm)]">
-          <thead>
-            <tr className="text-left">
-              <th>Date</th>
-              <th>Numéro</th>
-              <th>Genre</th>
-              <th>Apporteur</th>
-              <th>Régime</th>
-              <th className="text-right">HT</th>
-              <th className="text-right">TVA</th>
-              <th className="text-right">TTC</th>
-              <th>Virée le</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lignes.map((l) => {
-              const absent = totauxAbsents(l);
-              return (
-                <tr key={l.numero}>
-                  <td>{jourFr(l.emiseAt)}</td>
-                  <td>{l.numero}</td>
-                  <td>
-                    {l.genre === "avoir"
-                      ? `Avoir (de ${l.factureRectifiee ?? "?"})`
-                      : "Autofacture"}
-                  </td>
-                  <td>
-                    {l.denomination ?? "—"} {l.siren ?? ""}
-                  </td>
-                  <td>{l.regimeTva === "assujetti" ? "Assujetti" : "Franchise 293 B"}</td>
-                  {absent ? (
-                    <td colSpan={3}>{LIBELLE_TOTAUX_ABSENTS}</td>
-                  ) : (
-                    <>
-                      <td className="text-right">{montantFr(l.totalHtCents!)}</td>
-                      <td className="text-right">{montantFr(l.totalTvaCents!)}</td>
-                      <td className="text-right">{montantFr(l.totalTtcCents!)}</td>
-                    </>
-                  )}
-                  <td>{l.viree.map(jourFr).join(" / ")}</td>
-                </tr>
-              );
-            })}
-            {lignes.length === 0 ? (
-              <tr>
-                <td colSpan={9}>Aucune pièce sur la période.</td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-[length:var(--text-admin-sm)] [&_tbody_tr]:border-t [&_tbody_tr]:border-[color:var(--color-admin-border)] [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2 [&_th]:font-semibold">
+            <thead>
+              <tr className="text-left">
+                <th>Date</th>
+                <th>Numéro</th>
+                <th>Genre</th>
+                <th>Apporteur</th>
+                <th>Régime</th>
+                <th className="text-right">HT</th>
+                <th className="text-right">TVA</th>
+                <th className="text-right">TTC</th>
+                <th>Virée le</th>
               </tr>
-            ) : null}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {lignes.map((l) => {
+                const absent = totauxAbsents(l);
+                return (
+                  <tr key={l.numero}>
+                    <td>{jourFr(l.emiseAt)}</td>
+                    <td>{l.numero}</td>
+                    <td>
+                      {l.genre === "avoir"
+                        ? `Avoir (de ${l.factureRectifiee ?? "?"})`
+                        : "Autofacture"}
+                    </td>
+                    <td>
+                      {l.denomination ?? "—"} {l.siren ?? ""}
+                    </td>
+                    <td>{l.regimeTva === "assujetti" ? "Assujetti" : "Franchise 293 B"}</td>
+                    {absent ? (
+                      <td colSpan={3}>{LIBELLE_TOTAUX_ABSENTS}</td>
+                    ) : (
+                      <>
+                        <td className="text-right">{montantFr(l.totalHtCents!)}</td>
+                        <td className="text-right">{montantFr(l.totalTvaCents!)}</td>
+                        <td className="text-right">{montantFr(l.totalTtcCents!)}</td>
+                      </>
+                    )}
+                    <td>{l.viree.map(jourFr).join(" / ")}</td>
+                  </tr>
+                );
+              })}
+              {lignes.length === 0 ? (
+                <tr>
+                  <td colSpan={9}>Aucune pièce sur la période.</td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
         <p className="mt-[var(--space-admin-3)] font-semibold">
-          Total net des avoirs : HT {signe(ht)} · TVA {signe(tva)} · TTC {signe(ttc)}
+          Total net (autofactures moins avoirs) : HT {signe(ht)} · TVA {signe(tva)} · TTC{" "}
+          {signe(ttc)}
         </p>
       </AdminCard>
     </div>
