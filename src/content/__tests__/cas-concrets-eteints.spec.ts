@@ -43,7 +43,7 @@ describe("cas concrets éteints", () => {
     // l'interrupteur.
     "src/components/nav/Footer.tsx",
     "src/app/sitemap.ts",
-    "src/app/llms.txt/route.ts",
+    "src/app/_llms/llms-txt-court.ts",
     "src/app/llms-full.txt/route.ts",
     "src/app/api/markdown/[type]/[slug]/route.ts",
     "src/content/press.ts",

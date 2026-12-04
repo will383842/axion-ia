@@ -18,8 +18,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
-
-import { FormulaireAide } from "./FormulaireAide";
+import { VueAide } from "../_vues/VueAide";
 
 export const dynamic = "force-dynamic";
 
@@ -51,16 +50,10 @@ export default async function AideApporteurPage({ params }: PageProps) {
   const sousContrat = !dossier.restreint && etatDeLaPage(dossier.statut) === "signe";
 
   const contenu = (
-    <>
-      <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{TEXTES_AIDE.intro}</p>
-      <FormulaireAide envoyerAction={envoyerDemandeAide.bind(null, dossier.id, jeton)} />
-      <a
-        href={base}
-        className="text-terracotta-deep focus-visible:outline-terracotta mt-8 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
-      >
-        {TEXTES_AIDE.retour}
-      </a>
-    </>
+    <VueAide
+      ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
+      envoyerAction={envoyerDemandeAide.bind(null, dossier.id, jeton)}
+    />
   );
 
   return sousContrat ? (
