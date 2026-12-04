@@ -85,6 +85,8 @@ export interface Dossier {
   /** Lot 29 : panel GEO, robots d'IA, citabilité, Bing. Chaque source est « indisponible » seule. */
   geo: unknown;
   lectureManuelle: unknown;
+  /** Lot 31 : visites par page venues des moteurs et des IA (instantané `seo:sources-site`). */
+  visitesIa: unknown;
   tronque: boolean;
 }
 
@@ -154,6 +156,7 @@ export async function construireDossier(
     liens: "indisponible",
     geo: "indisponible",
     lectureManuelle: "indisponible",
+    visitesIa: "indisponible",
     tronque: false,
   };
   if (buildStub()) return { ...base, fenetre: null };
@@ -174,6 +177,7 @@ export async function construireDossier(
     hote,
     geo,
     fiche,
+    visitesIa,
   ] = await Promise.all([
     lire(async () => {
       const l = await prisma.gscImportRun.groupBy({
@@ -416,6 +420,16 @@ export async function construireDossier(
       return { panel, robotsIa, citabilite, bing };
     })(),
     lire(() => lireFiche(redis)),
+    lire(async () => {
+      const ligne = await prisma.contentGenConfig.findUnique({
+        where: { key: "seo:sources-site" },
+      });
+      const v = ligne?.value as { plausible?: { statut?: string; pages?: unknown } } | null;
+      // Source absente ou indisponible : « indisponible », jamais zéro.
+      if (v?.plausible?.statut !== "ok" || !Array.isArray(v.plausible.pages))
+        throw new Error("indisponible");
+      return v.plausible.pages.slice(0, NB_PAGES_MAX);
+    }),
   ]);
 
   const d: Dossier = {
@@ -437,6 +451,7 @@ export async function construireDossier(
       fiche === "indisponible" ? null : fiche,
       enJour(maintenant),
     ),
+    visitesIa,
   };
   d.sources = Object.fromEntries(
     (
@@ -455,6 +470,7 @@ export async function construireDossier(
         "liens",
         "geo",
         "lectureManuelle",
+        "visitesIa",
       ] as const
     ).map((k) => [k, d[k] === "indisponible" ? "indisponible" : "ok"]),
   );
