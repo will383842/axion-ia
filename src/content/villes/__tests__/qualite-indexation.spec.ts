@@ -216,13 +216,12 @@ describe("porte de qualité · villes indexées et cliquet", () => {
     }
   });
 
-  it("cliquet par nombre : jamais plus de 13 sans fiche, plus la seule ville du siège", () => {
+  it("cliquet par nombre : jamais plus de 13 sans fiche ; la ville du siège a désormais la sienne", () => {
     expect(VILLES_HORS_MAILLAGE.size).toBe(1);
     expect(VILLES_INDEXEES_SANS_FICHE.length).toBeLessThanOrEqual(13);
     const sansFiche = VILLES_INDEXEES_SLUGS.filter((s) => !FICHES_LOCALES[s]);
-    expect(sansFiche.sort()).toEqual(
-      [...VILLES_INDEXEES_SANS_FICHE, ...VILLES_HORS_MAILLAGE].sort(),
-    );
+    expect(sansFiche.sort()).toEqual([...VILLES_INDEXEES_SANS_FICHE].sort());
+    for (const s of VILLES_HORS_MAILLAGE) expect(FICHES_LOCALES[s], s).toBeDefined();
   });
 
   it("cliquet par contenu : tout slug de la liste figurait dans la liste du 27/11/2026", () => {

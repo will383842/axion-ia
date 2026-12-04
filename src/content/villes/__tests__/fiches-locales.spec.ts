@@ -193,6 +193,15 @@ const HOTES_AUTORISES = new Set([
   "www.univ-littoral.fr",
   "www.valence-romans-tourisme.com",
   "www.vaucluse.cci.fr",
+  // Grenoble (fiche de la ville du siège, 2026-12-03) : collectivité, université, pôle, technopole,
+  // centre de recherche, tourisme, conseil départemental.
+  "www.grenoblealpesmetropole.fr",
+  "www.univ-grenoble-alpes.fr",
+  "www.minalogic.com",
+  "www.inovallee.com",
+  "www.esrf.fr",
+  "www.grenoble-tourisme.com",
+  "www.alpes-isere.com",
   // Sources du champ `identite` (repères d'identité locale), toutes institutionnelles :
   // communes et intercommunalités
   "archives.aubervilliers.fr",
@@ -324,8 +333,10 @@ const CATEGORIES = new Set([
   "cci",
 ]);
 
+/** Interdit sur toute fiche, sauf celle de Grenoble (page DE la ville, le nom y est le sujet). */
+const NOM_SIEGE = /grenoble/i;
+
 const MOTS_INTERDITS: ReadonlyArray<RegExp> = [
-  /grenoble/i,
   /qualiopi/i,
   /\bOPCO\b/i,
   /financement/i,
@@ -372,8 +383,8 @@ function textesEcrits(f: FicheLocale): string[] {
 }
 
 describe("fiches locales : sources et dates", () => {
-  it("couvre cinquante-deux villes qui existent dans le catalogue", () => {
-    expect(FICHES).toHaveLength(52);
+  it("couvre cinquante-trois villes qui existent dans le catalogue", () => {
+    expect(FICHES).toHaveLength(53);
     const slugs = new Set(VILLES_CORE.map((v) => v.slug));
     for (const f of FICHES) expect(slugs.has(f.slug), f.slug).toBe(true);
   });
@@ -435,7 +446,7 @@ describe("fiches locales : texte", () => {
   it("aucun mot interdit", () => {
     for (const f of FICHES) {
       for (const t of textesEcrits(f)) {
-        for (const m of MOTS_INTERDITS)
+        for (const m of f.slug === "grenoble" ? MOTS_INTERDITS : [NOM_SIEGE, ...MOTS_INTERDITS])
           expect(m.test(t), `${f.slug} : ${m} dans « ${t.slice(0, 50)} »`).toBe(false);
       }
     }

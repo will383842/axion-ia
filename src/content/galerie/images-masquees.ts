@@ -66,11 +66,10 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     motif: "promesse-garantie",
     detail: "« 100 % gagnant »",
   },
-  {
-    slug: `${A}hero-ville-grenoble-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: "« 100 % gagnant »",
-  },
+  // Grenoble : entrée retirée le 2026-12-03. Image ouverte et relue : ses seuls textes sont
+  // « Gagnez du temps », « Réduisez vos coûts », « Maximisez vos résultats » et « Moins de
+  // complexité, plus de performance » (slogans, ni garantie ni « 100 % gagnant »). La fiche
+  // galerie de Grenoble redevient indexable ; le hub /galerie garde son exclusion.
   {
     slug: `${A}hero-ville-le-havre-consultant-ia-formation-pme`,
     motif: "promesse-garantie",
