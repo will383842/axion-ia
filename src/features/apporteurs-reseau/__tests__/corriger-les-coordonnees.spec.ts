@@ -31,6 +31,9 @@ vi.mock("@/lib/security/email-hash", () => ({
   hashEmailForLookup: (v: string) => `H(${v.trim().toLowerCase()})`,
 }));
 vi.mock("../retrait", () => ({ retraitDe: vi.fn(async () => etat.retire) }));
+vi.mock("../jeton", () => ({
+  urlDossier: (id: string, v: number) => `https://exemple.test/apporteur/dossier/${id}/v${v}`,
+}));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("../envois", () => ({
   envoyer: vi.fn(async (e: Record<string, unknown>) => {
@@ -53,7 +56,7 @@ const { client } = vi.hoisted(() => {
       update: vi.fn(async (a: Record<string, unknown>) => {
         enregistrer("fiche.update", a);
         if (etat.echecUnicite) throw Object.assign(new Error("unique"), { code: "P2002" });
-        return {};
+        return { versionLien: 5 };
       }),
     },
     apporteurChangementIban: {
@@ -95,7 +98,7 @@ const ecriture = (nom: string) => etat.ecritures.find((e) => e.nom === nom);
 
 beforeEach(() => {
   vi.clearAllMocks();
-  etat.session = { user: { id: "admin-1", role: "admin" } };
+  etat.session = { user: { id: "admin-1", role: "super_admin" } };
   etat.fiche = {
     prenom: "ENC(Delphine)",
     email: "ENC(ancienne@exemple.fr)",
@@ -113,7 +116,7 @@ beforeEach(() => {
   etat.echecUnicite = false;
 });
 
-describe("(a) rôle : même garde que les autres écritures de la fiche", () => {
+describe("(a) rôle : RÉSERVÉ au super_admin (la validation d'IBAN s'appuie sur ces coordonnées)", () => {
   it("sans session : refus, rien n'est écrit ni envoyé", async () => {
     etat.session = null;
     expect(
@@ -123,21 +126,34 @@ describe("(a) rôle : même garde que les autres écritures de la fiche", () => 
     expect(etat.envois).toEqual([]);
   });
 
-  it.each(["editor", "viewer", "support", ""])(
+  it.each(["admin", "editor", "viewer", "support", ""])(
     "rôle « %s » : refus, rien n'est écrit",
     async (role) => {
       etat.session = { user: { id: "u", role } };
       const r = await corrigerCoordonneesAction({ apporteurId: ID, email: "n@exemple.fr" });
-      expect(r).toMatchObject({ ok: false, message: "Réservé aux administrateurs." });
+      expect(r).toMatchObject({ ok: false, message: "Réservé au super administrateur." });
       expect(etat.ecritures).toEqual([]);
       expect(etat.envois).toEqual([]);
     },
   );
 
-  it("administrateur : accepté", async () => {
+  it("super administrateur : accepté", async () => {
     expect(
       await corrigerCoordonneesAction({ apporteurId: ID, email: "nouvelle@exemple.fr" }),
     ).toMatchObject({ ok: true });
+  });
+});
+
+describe("(a bis) l'écran ne propose le bouton qu'au super_admin", () => {
+  it("la page fiche conditionne CorrigerCoordonnees à `valider_changement_iban`", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(
+      "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page.tsx",
+      "utf8",
+    );
+    expect(src).toMatch(
+      /peutEngager\(acces\.role, "valider_changement_iban"\)\s*\?\s*\(\s*<CorrigerCoordonnees/,
+    );
   });
 });
 
@@ -155,8 +171,17 @@ describe("(b) changement d'e-mail : demandes d'IBAN ouvertes FERMÉES dans la m�
     expect(r.ok && r.message).toMatch(/demande de changement de compte bancaire/);
   });
 
-  it("téléphone ou adresse seuls : les demandes d'IBAN ne sont pas touchées", async () => {
-    await corriger({ telephone: "04 78 00 00 00" });
+  it("téléphone SEUL : les demandes `a_confirmer` et `confirmee` sont aussi fermées, dans la transaction", async () => {
+    const r = await corriger({ telephone: "04 78 00 00 00" });
+    expect(r).toMatchObject({ ok: true });
+    expect(ecriture("iban.updateMany")?.args).toMatchObject({
+      where: { apporteurId: ID, statut: { in: ["a_confirmer", "confirmee"] } },
+      data: { statut: "annulee" },
+    });
+    expect(etat.ecrituresHorsTransaction).toEqual([]);
+  });
+
+  it("adresse postale seule : les demandes d'IBAN ne sont pas touchées", async () => {
     await corriger({ adresse: "2 place Bellecour 69002 Lyon" });
     expect(ecriture("iban.updateMany")).toBeUndefined();
   });
@@ -165,21 +190,73 @@ describe("(b) changement d'e-mail : demandes d'IBAN ouvertes FERMÉES dans la m�
 describe("(c) l'apporteur est prévenu sur l'ancienne ET la nouvelle adresse", () => {
   it("deux e-mails, un par adresse, gabarit existant de la file, adresse de l'autre boîte masquée", async () => {
     await corriger({ email: "nouvelle@exemple.fr" });
-    expect(etat.envois).toHaveLength(2);
-    expect(etat.envois.map((e) => e["destinataire"]).sort()).toEqual([
+    const coordonnees = etat.envois.filter(
+      (e) => e["gabarit"] === "apporteur-coordonnees-corrigees",
+    );
+    expect(coordonnees).toHaveLength(2);
+    expect(coordonnees.map((e) => e["destinataire"]).sort()).toEqual([
       "ancienne@exemple.fr",
       "nouvelle@exemple.fr",
     ]);
-    for (const e of etat.envois) expect(e["gabarit"]).toBe("apporteur-coordonnees-corrigees");
-    const payloads = etat.envois.map((e) => e["payload"] as Record<string, unknown>);
+    const payloads = coordonnees.map((e) => e["payload"] as Record<string, unknown>);
     expect(payloads.map((p) => p["pourAdresse"]).sort()).toEqual(["ancienne", "nouvelle"]);
     expect(JSON.stringify(payloads)).not.toMatch(/ancienne@exemple|nouvelle@exemple/);
-    expect(new Set(etat.envois.map((e) => e["jobId"])).size).toBe(2);
+    expect(new Set(coordonnees.map((e) => e["jobId"])).size).toBe(2);
   });
 
-  it("téléphone ou adresse seuls : aucun e-mail", async () => {
+  it("téléphone seul : UN e-mail de prévenance à l'adresse de la fiche, sans lien d'espace", async () => {
     await corriger({ telephone: "04 78 00 00 00" });
+    expect(etat.envois).toHaveLength(1);
+    expect(etat.envois[0]).toMatchObject({
+      gabarit: "apporteur-coordonnees-corrigees",
+      destinataire: "ancienne@exemple.fr",
+      payload: { pourAdresse: "telephone", demandeCompteAnnulee: true },
+    });
+  });
+
+  it("adresse postale seule : aucun e-mail", async () => {
+    await corriger({ adresse: "2 place Bellecour 69002 Lyon" });
     expect(etat.envois).toEqual([]);
+  });
+});
+
+describe("(b bis) changement d'e-mail : les anciens liens d'accès meurent", () => {
+  it("`versionLien` avance dans la même transaction que l'écriture de l'e-mail", async () => {
+    await corriger({ email: "nouvelle@exemple.fr" });
+    expect(ecriture("fiche.update")?.args).toMatchObject({
+      data: { versionLien: { increment: 1 } },
+    });
+    expect(etat.ecrituresHorsTransaction).toEqual([]);
+  });
+
+  it("le lien neuf part à la NOUVELLE adresse seulement", async () => {
+    await corriger({ email: "nouvelle@exemple.fr" });
+    const liens = etat.envois.filter((e) => e["gabarit"] === "apporteur-lien-espace");
+    expect(liens).toHaveLength(1);
+    expect(liens[0]?.["destinataire"]).toBe("nouvelle@exemple.fr");
+    expect(
+      JSON.stringify(etat.envois.filter((e) => e["gabarit"] !== "apporteur-lien-espace")),
+    ).not.toMatch(/apporteur\/dossier/);
+  });
+
+  it("téléphone ou adresse seuls : `versionLien` n'avance pas, aucun lien n'est envoyé", async () => {
+    await corriger({ telephone: "04 78 00 00 00" });
+    expect(JSON.stringify(ecriture("fiche.update")?.args["data"])).not.toMatch(/versionLien/);
+    expect(etat.envois.some((e) => e["gabarit"] === "apporteur-lien-espace")).toBe(false);
+  });
+});
+
+describe('champ vide ("") = inchangé', () => {
+  it("corriger l'e-mail seul sur une fiche sans téléphone ni adresse", async () => {
+    etat.fiche = { ...etat.fiche, telephone: null, adresse: null };
+    const r = await corrigerCoordonneesAction({
+      apporteurId: ID,
+      email: "nouvelle@exemple.fr",
+      telephone: "",
+      adresse: "",
+    });
+    expect(r).toMatchObject({ ok: true });
+    expect(JSON.stringify(ecriture("fiche.update")?.args)).not.toMatch(/telephone|adresse/);
   });
 });
 

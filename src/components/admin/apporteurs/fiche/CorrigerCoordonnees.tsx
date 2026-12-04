@@ -2,9 +2,9 @@
 // use-client: formulaire à état local (saisie, étape de confirmation, envoi en cours, message de retour).
 
 // Fiche apporteur : bouton « Corriger les coordonnées » (e-mail, téléphone, adresse).
-// Le droit « contresigner », le format, le doublon d'e-mail, la fermeture des demandes d'IBAN et
+// Le droit « valider_changement_iban » (super_admin), le format, le doublon d'e-mail, la fermeture des demandes d'IBAN et
 // l'envoi des deux e-mails sont refaits côté serveur (`corrigerCoordonneesAction`).
-// Quand l'e-mail change, un second clic « Oui, corriger » est demandé : il dit ce qui va se passer.
+// Quand l'e-mail ou le téléphone change, un second clic « Oui, corriger » est demandé : il dit ce qui va se passer.
 
 import { useState, useTransition } from "react";
 
@@ -49,7 +49,9 @@ export function CorrigerCoordonnees({
             adresse: String(fd.get("adresse") ?? "").trim(),
           };
           setRetour(null);
-          if (s.email.toLowerCase() !== (email ?? "").trim().toLowerCase()) setAConfirmer(s);
+          const emailChange = s.email.toLowerCase() !== (email ?? "").trim().toLowerCase();
+          const telChange = s.telephone !== "" && s.telephone !== (telephone ?? "").trim();
+          if (emailChange || telChange) setAConfirmer(s);
           else envoyer(s);
         }}
       >
@@ -89,19 +91,23 @@ export function CorrigerCoordonnees({
         {aConfirmer ? (
           <div
             role="alertdialog"
-            aria-label="Confirmer le changement d'adresse e-mail"
+            aria-label="Confirmer le changement de coordonnées"
             className="rounded border border-[color:var(--color-admin-border)] p-[var(--space-admin-2)]"
           >
             <p className="font-semibold">
-              Vous changez l&apos;adresse e-mail. Ce qui va se passer :
+              Vous changez l&apos;e-mail ou le téléphone. Ce qui va se passer :
             </p>
             <ul className="ml-4 list-disc">
               <li>
                 toute demande de changement d&apos;IBAN en cours est <strong>fermée</strong> ;
               </li>
               <li>
-                l&apos;apporteur est <strong>prévenu</strong> par e-mail sur l&apos;ancienne ET sur
-                la nouvelle adresse ;
+                l&apos;apporteur est <strong>prévenu</strong> par e-mail (e-mail changé : sur
+                l&apos;ancienne ET la nouvelle adresse) ;
+              </li>
+              <li>
+                e-mail changé : les anciens liens d&apos;accès à son espace sont coupés, le nouveau
+                part à la nouvelle adresse ;
               </li>
               <li>le changement est noté dans l&apos;historique de la fiche.</li>
             </ul>

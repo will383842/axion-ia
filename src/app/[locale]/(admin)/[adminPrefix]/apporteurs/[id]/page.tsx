@@ -369,9 +369,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           {voitPii && !d.signeParApporteurAt ? (
             <CorrigerNom apporteurId={d.id} prenom={d.prenom} nom={d.nom} />
           ) : null}
-          {/* Correction de l'e-mail, du téléphone et de l'adresse (lot L8) : droit « contresigner »
-              revérifié côté serveur ; IBAN en cours fermé et apporteur prévenu au changement d'e-mail. */}
-          {voitPii && peutEngager(acces.role, "contresigner") ? (
+          {/* Correction de l'e-mail, du téléphone et de l'adresse (lot L8) : droit
+              « valider_changement_iban » (super_admin seul), revérifié côté serveur ; IBAN en cours fermé et
+              apporteur prévenu au changement d'e-mail ou de téléphone. */}
+          {voitPii && peutEngager(acces.role, "valider_changement_iban") ? (
             <CorrigerCoordonnees
               apporteurId={d.id}
               email={d.email}

@@ -50,8 +50,8 @@ export async function corrigerNomAction(input: {
 }
 
 /**
- * « Corriger les coordonnées » (lot L8) : e-mail, téléphone, adresse. MÊME garde que les autres
- * écritures de la fiche (droit « contresigner »), refaite ICI côté serveur. Le détail des
+ * « Corriger les coordonnées » (lot L8) : e-mail, téléphone, adresse. RÉSERVÉE au super_admin (droit
+ * « valider_changement_iban ») : la validation d'un IBAN s'appuie sur ces coordonnées. Refaite ICI côté serveur. Le détail des
  * garde-fous (IBAN en cours fermé, double prévenance, trace) est dans `correction-coordonnees.ts`.
  */
 export async function corrigerCoordonneesAction(input: {
@@ -63,8 +63,8 @@ export async function corrigerCoordonneesAction(input: {
   const session = await auth();
   if (!session?.user?.id) return { ok: false, message: "Session expirée : reconnectez-vous." };
   const role = (session.user as { role?: string }).role ?? "";
-  if (!peutEngager(role, "contresigner"))
-    return { ok: false, message: "Réservé aux administrateurs." };
+  if (!peutEngager(role, "valider_changement_iban"))
+    return { ok: false, message: "Réservé au super administrateur." };
   if (!UUID.test(String(input.apporteurId ?? "")))
     return { ok: false, message: "Apporteur inconnu." };
   const texte = (v: unknown) => (typeof v === "string" ? v : null);
