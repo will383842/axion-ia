@@ -17,9 +17,11 @@ test.use({ viewport: { width: 1280, height: 900 } });
 const estActionServeur = (r: Request): boolean =>
   r.method() === "POST" && r.headers()["next-action"] !== undefined;
 
-async function ouvrirFiche(page: Page, a: ApporteurMonde): Promise<void> {
+async function ouvrirFiche(page: Page, a: ApporteurMonde, onglet = "contrat"): Promise<void> {
   await loginAsAdmin(page);
-  await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${a.id}`, { waitUntil: "domcontentloaded" });
+  await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${a.id}?onglet=${onglet}`, {
+    waitUntil: "domcontentloaded",
+  });
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
 
@@ -31,7 +33,8 @@ test.describe.serial("@apporteur lot 4 — fiche, onglet Contrat", () => {
   });
 
   test("13.1 « Enregistrer la note » appelle l'action serveur et confirme", async ({ page }) => {
-    await ouvrirFiche(page, signe);
+    // Refonte lot 2 : la note est dans l'onglet « Réseau », le reste du lot 4 dans « Contrat ».
+    await ouvrirFiche(page, signe, "reseau");
     await page.getByLabel("Note interne").fill("Note de test du lot 4");
     const appel = page.waitForRequest(estActionServeur);
     await page.getByRole("button", { name: "Enregistrer la note" }).click();
