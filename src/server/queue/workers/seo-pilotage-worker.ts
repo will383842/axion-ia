@@ -59,6 +59,9 @@ export const TACHES_SEO_PILOTAGE = [
   "citabilite",
   // Lot 23 : registre des méta des pages statiques, À LA FIN (un ancien worker l'ignore).
   "meta-statiques",
+  // Lot 24 : Search Analytics complet (types de recherche, apparences), À LA FIN, éteintes par défaut.
+  "ingestion-gsc-types",
+  "apparences-gsc",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -247,6 +250,29 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais un chemin ni un texte de méta.
       console.log(
         `[seo-pilotage-worker] meta-statiques (${mode}) : ${b.creees} créée(s), ${b.dejaLa} déjà là, ${b.ignorees} ignorée(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "ingestion-gsc-types") {
+      const b = await ingestion.tacheIngestionTypes({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] ingestion-gsc-types sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des noms de type et des états seulement : jamais une page ni une requête.
+      console.log(
+        `[seo-pilotage-worker] ingestion-gsc-types (${mode}) : ${b.types.map((t) => `${t.type}=${t.etat}`).join(", ")}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "apparences-gsc") {
+      const b = await ingestion.tacheApparences({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] apparences-gsc sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] apparences-gsc (${mode}) : ${b.ok} type(s) lu(s), ${b.indisponibles} indisponible(s)`,
       );
       return { issue: "fait", tache };
     }
