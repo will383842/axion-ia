@@ -19,6 +19,7 @@ import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/re
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
+import { CorrigerCoordonnees } from "@/components/admin/apporteurs/fiche/CorrigerCoordonnees";
 import { CorrigerNom } from "@/components/admin/apporteurs/fiche/CorrigerNom";
 import { BlocDecision } from "@/components/admin/apporteurs/fiche/BlocDecision";
 import { DecisionDossier } from "@/components/admin/apporteurs/fiche/DecisionDossier";
@@ -87,6 +88,7 @@ import {
 import { gardePage } from "@/server/auth/garde-page";
 import {
   peutEngager,
+  peutLireContratEtPiecesApporteur,
   peutOuvrirDossierApporteur,
   peutVoirPhotoApporteur,
 } from "@/server/auth/habilitations";
@@ -191,6 +193,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const refusSuppr = etatSuppr ? refusSuppression(etatSuppr) : "Dossier introuvable.";
   // Un compte de consultation (`reader`) ne lit pas les données personnelles de l'apporteur.
   const voitPii = peutOuvrirDossierApporteur(acces.role);
+  // Contrat signé et pièces : lecture seule ouverte à la qualité et au secrétariat (04/12/2026).
+  const voitContratEtPieces = peutLireContratEtPiecesApporteur(acces.role);
   // Historique des e-mails : administrateurs seulement (les objets citent des montants, des noms).
   const voitEmails = peutVoirEmailsDesFiches(acces.role);
   // « Rendez-vous Calendly » : administrateurs seulement ; une panne de lecture est affichée.
@@ -245,7 +249,9 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // Règle : une photo que cet écran ne peut pas afficher n'a aucun lien (null), jamais un lien qui
   // mène à un refus. Les autres pièces gardent leur lien.
   const lienDe = (type: string, id: string): string | null =>
-    type === "photo" && !peutPhoto ? null : `${base}/${d.id}/pieces/${id}`;
+    !voitContratEtPieces || (type === "photo" && !peutPhoto)
+      ? null
+      : `${base}/${d.id}/pieces/${id}`;
   const purgees = new Set(fiche.piecesPurgeesIds);
   const historiquePieces = voitPii
     ? (
@@ -368,6 +374,17 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           {voitPii && !d.signeParApporteurAt ? (
             <CorrigerNom apporteurId={d.id} prenom={d.prenom} nom={d.nom} />
           ) : null}
+          {/* Correction de l'e-mail, du téléphone et de l'adresse (lot L8) : droit
+              « valider_changement_iban » (super_admin seul), revérifié côté serveur ; IBAN en cours fermé et
+              apporteur prévenu au changement d'e-mail ou de téléphone. */}
+          {voitPii && peutEngager(acces.role, "valider_changement_iban") ? (
+            <CorrigerCoordonnees
+              apporteurId={d.id}
+              email={d.email}
+              telephone={d.telephone}
+              adresse={d.adresse}
+            />
+          ) : null}
           {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
             <Ligne
               libelle="Justificatif d'immatriculation"
@@ -461,7 +478,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               lue dans sa signature archivée — pas la dernière version publiée. */}
           <Ligne libelle="Version signée" valeur={libelleVersionSignee} />
           <div className="mt-[var(--space-admin-3)] flex flex-wrap gap-[var(--space-admin-2)]">
-            {voitPii && fiche.aContratApporteur ? (
+            {voitContratEtPieces && fiche.aContratApporteur ? (
               <a
                 className="admin-button-secondary"
                 href={`${base}/${d.id}/contrat?quel=apporteur`}
@@ -471,7 +488,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
                 Contrat signé par l&apos;apporteur
               </a>
             ) : null}
-            {voitPii && fiche.aContratSigne ? (
+            {voitContratEtPieces && fiche.aContratSigne ? (
               <a
                 className="admin-button-secondary"
                 href={`${base}/${d.id}/contrat?quel=signe`}

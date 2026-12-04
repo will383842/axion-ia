@@ -1,1 +1,154 @@
-[]
+[
+  {
+    "url": "/fr",
+    "champ": "title",
+    "avant": "Axion-IA · Audit et formation IA pour PME et TPE",
+    "apres": "IA : par où commencer ? Une journée chez vous · Axion-IA",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2925
+  },
+  {
+    "url": "/fr",
+    "champ": "description",
+    "avant": "Par où commencer avec l’IA ? En une journée chez vous, partout en France : vos gros gains repérés, chiffrés dans le rapport, vos équipes formées. 1 490 € HT.",
+    "apres": "Par où commencer avec l’IA dans votre entreprise ? Une journée dans vos locaux, partout en France : vos gains chiffrés, vos équipes formées. 1 490 € HT.",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2925
+  },
+  {
+    "url": "/fr/journee-ia",
+    "champ": "title",
+    "avant": "Audit et formation IA en une journée pour PME · Axion-IA",
+    "apres": "Journée IA : vos gains chiffrés, dans vos locaux · Axion-IA",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2925
+  },
+  {
+    "url": "/fr/journee-ia",
+    "champ": "description",
+    "avant": "Audit IA le matin, formation de vos équipes l’après-midi : la Journée IA, dans vos locaux partout en France. Attestation par personne. 1 490 € HT.",
+    "apres": "Une journée dans vos locaux pour voir ce que l’IA change chez vous, service par service. Gains chiffrés dans un rapport sous 10 jours ouvrés. 1 490 € HT.",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2925
+  },
+  {
+    "url": "/fr/appel",
+    "champ": "title",
+    "avant": "Réserver un appel · votre projet IA · Axion-IA",
+    "apres": "Diagnostic IA gratuit : savoir par où commencer · Axion-IA",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/appel",
+    "champ": "description",
+    "avant": "Diagnostic IA, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA.",
+    "apres": "Vous ne savez plus par où commencer avec l’IA ? Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone : vous repartez avec des pistes concrètes.",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/audit",
+    "champ": "title",
+    "avant": "Audit IA PME et entreprise, plan d'action chiffré · Axion-IA",
+    "apres": "Audit IA PME : où l’IA vous fait gagner du temps · Axion-IA",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/audit",
+    "champ": "description",
+    "avant": "Audit IA de votre PME ou entreprise : où l'IA vous fait gagner du temps, par quoi commencer, à quel coût. Point de départ : la Journée IA, partout en France.",
+    "apres": "Audit IA de votre PME : où l’IA vous fait gagner du temps, par quoi commencer, à quel coût. Le point de départ : la Journée IA, dans vos locaux.",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/comparaisons",
+    "champ": "title",
+    "avant": "Comparaisons IA · cabinet vs alternatives · Axion-IA",
+    "apres": "IA : prestataire, logiciel ou équipe interne ? · Axion-IA",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/comparaisons",
+    "champ": "description",
+    "avant": "Comparaisons honnêtes pour choisir : cabinet IA vs SaaS générique, fine-tuning vs RAG, internalisation vs externalisation. Critères, coûts et limites.",
+    "apres": "Faut-il un logiciel IA, un prestataire ou une équipe interne ? Des comparatifs pour décider : à quel moment chaque option se justifie, et ses limites.",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/contact",
+    "champ": "title",
+    "avant": "Contact · Axion-IA",
+    "apres": "Contacter Axion-IA : devis, projet, question · Axion-IA",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/contact",
+    "champ": "description",
+    "avant": "Contactez Axion-IA : un formulaire unique pour un devis, un audit, une implémentation, une formation, un coaching 1-à-1 ou un partenariat. Réponse rapide.",
+    "apres": "Parlez-nous de votre projet IA : un seul formulaire pour un devis, un audit ou une formation. Vous préférez parler ? Réservez un Diagnostic IA gratuit.",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/formations",
+    "champ": "title",
+    "avant": "Formation IA en entreprise : former vos équipes · Axion-IA",
+    "apres": "Formation IA en entreprise, sur vos vrais outils · Axion-IA",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/implementation",
+    "champ": "title",
+    "avant": "Automatisation et agents IA sur mesure pour PME · Axion-IA",
+    "apres": "Automatiser votre entreprise avec l’IA · Axion-IA",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/implementation",
+    "champ": "description",
+    "avant": "Nous intégrons l'IA dans votre entreprise : agents IA, chatbots, automatisations, lien avec votre CRM ou ERP. Le code livré vous appartient. Sur devis.",
+    "apres": "Moins de ressaisies, des devis et des relances qui partent à la bonne date. Nous automatisons vos tâches avec l’IA, reliée à vos outils. Sur devis écrit.",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/methodologie",
+    "champ": "title",
+    "avant": "Méthodologie Axion-IA · 4 étapes vers le ROI",
+    "apres": "Passer à l’IA avec un vrai plan, en 4 étapes · Axion-IA",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/methodologie",
+    "champ": "description",
+    "avant": "La méthode Axion-IA en 4 étapes : cartographie terrain, audit en 5 jours, implémentation en 6-8 semaines, ROI mesuré. Découplée du contrat long. Demandez un audit.",
+    "apres": "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique.",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/stack-ia",
+    "champ": "title",
+    "avant": "Stack IA opérationnelle 2026 · cabinet Axion-IA",
+    "apres": "Outils IA pour l’entreprise : lesquels choisir ? · Axion-IA",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  },
+  {
+    "url": "/fr/stack-ia",
+    "champ": "description",
+    "avant": "Pas un catalogue. Une sélection des IA les plus déterminantes en 2026 pour transformer votre entreprise, par fonction métier — penser, produire, capter, construire, orchestrer. Choix assumés, aucun partenariat commercial.",
+    "apres": "Quels outils IA choisir pour votre entreprise ? Une sélection par métier et, pour chaque outil, une fiche : ce qu’il fait, ses limites, quand s’en servir.",
+    "misEnLigneLe": "2026-12-04",
+    "pr": 2929
+  }
+]
