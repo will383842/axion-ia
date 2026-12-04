@@ -107,7 +107,7 @@ test.describe("@apporteur parcours 15 — dossier refusé", () => {
     await expect(page.locator("main")).toContainText("Fin de contrat et reprise", {
       timeout: 120_000,
     });
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("networkidle", { timeout: 60_000 });
     await expect(page.getByText("Déposer ou remplacer une pièce")).toHaveCount(0);
   });
 });
