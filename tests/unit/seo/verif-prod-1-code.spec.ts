@@ -20,7 +20,7 @@ vi.mock("@/server/reviews/presence", () => ({
 }));
 
 import sitemap from "@/app/sitemap";
-import { buildProductMetadata } from "@/lib/seo";
+import { buildProductMetadata, ensureArticleMetaTitle } from "@/lib/seo";
 
 const RACINE = path.resolve(__dirname, "../../..");
 const lire = (p: string) => readFileSync(path.join(RACINE, p), "utf8");
@@ -61,6 +61,21 @@ describe("la marque n'est jamais écrite deux fois dans un titre", () => {
       description: "Une description.",
     });
     expect(meta.title).toEqual({ absolute: title });
+  });
+
+  it("articles : un titre court « … · Axion IA » ne reçoit pas une seconde marque", async () => {
+    const titre = "Apporteur d'affaires IA · Axion IA";
+    expect(titre.length).toBeGreaterThanOrEqual(30);
+    expect(titre.length).toBeLessThan(45);
+    expect(ensureArticleMetaTitle(titre, titre)).toBe(titre);
+    const meta = await buildProductMetadata({
+      locale: "fr",
+      path: "/blog/x",
+      title: titre,
+      description: "Une description.",
+      ogType: "article",
+    });
+    expect(meta.title).toEqual({ absolute: titre });
   });
 
   it("un titre sans marque reçoit le gabarit du layout (une seule fois)", async () => {

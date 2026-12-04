@@ -278,6 +278,14 @@ export function truncateMetaDescription(d: string, max = META_DESCRIPTION_MAX): 
 // artificiellement avec du remplissage creux — on s'appuie sur des données déjà
 // présentes (title de l'article, suffixe de marque, excerpt/directAnswer).
 
+/**
+ * La marque est-elle déjà dans le titre ? Reconnaît « Axion-IA » et « Axion IA » (espace,
+ * espace insécable) : vérification en ligne du 04/12/2026, point 6 (marque doublée).
+ */
+function porteLaMarque(t: string): boolean {
+  return /Axion[-\s\u00a0\u202f]IA/i.test(t);
+}
+
 const TITLE_BRAND_SUFFIX = " · Axion-IA";
 /** En dessous, le metaTitle est considéré absent/cassé → fallback sur le title. */
 const META_TITLE_MISSING_BELOW = 30;
@@ -304,7 +312,7 @@ export function ensureArticleMetaTitle(
   // GEO-057 — `endsWith` laissait passer « … Axion-IA … » et fabriquait un
   // deuxième « · Axion-IA ». La marque ne doit apparaître qu'UNE fois, où
   // qu'elle soit déjà.
-  if (base.includes("Axion-IA")) return base;
+  if (porteLaMarque(base)) return base;
   const suffixed = `${base}${TITLE_BRAND_SUFFIX}`;
   return suffixed.length <= META_TITLE_MAX ? suffixed : base;
 }
@@ -448,10 +456,6 @@ export async function buildProductMetadata({
   // par ` · Axion-IA` contient « Axion-IA », donc le comportement existant est
   // conservé au bit près. Aucun titre ne perd sa marque : on cesse seulement de
   // l'écrire deux fois.
-  // Vérification en ligne du 04/12/2026 : « … · Axion IA » (sans trait d'union) ne portait pas
-  // « Axion-IA » aux yeux du test, donc le gabarit rajoutait « · Axion-IA ». On reconnaît
-  // les deux écritures (trait d'union, espace, espace insécable).
-  const porteLaMarque = (t: string): boolean => /Axion[-\s\u00a0\u202f]IA/i.test(t);
   // P0 qualité 2026-06-25 — filet de sécurité longueur titre pour les ARTICLES
   // uniquement (ogType="article"). Si le titre fourni est court (< 45 car), on le
   // suffixe «  · Axion-IA » sans dépasser 60 car. Déterministe, ne touche que les
