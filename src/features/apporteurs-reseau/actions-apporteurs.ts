@@ -52,6 +52,8 @@ export type RetourApercu =
       alerteNom?: string;
       /** Contresignature : registre muet et Kbis conforme, case « vérifié sur le Kbis » exigée. */
       kbisACocher?: string;
+      /** Contresignature sur justificatif récent : ligne « registre public pas encore à jour ». */
+      registrePasAJour?: string;
     }
   | { ok: false; message: string };
 

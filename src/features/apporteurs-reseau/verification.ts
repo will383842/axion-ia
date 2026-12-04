@@ -55,7 +55,20 @@ import {
   sansRibMauvaisNom,
   type RaisonRegistre,
 } from "./signature-regles";
-import { LIBELLE_PIECE, MOTIFS_A_RETRANSMETTRE, sirenValide, type TypePiece } from "./regles";
+import {
+  jugerAdmission,
+  LIBELLE_PIECE,
+  MOTIFS_A_RETRANSMETTRE,
+  sirenValide,
+  type TypePiece,
+} from "./regles";
+import {
+  CONSEIL_JUSTIFICATIF,
+  libelleRegistrePasAJour,
+  NOM_A_CONFIRMER_SANS_REGISTRE,
+  preuveRecenteDe,
+  type PreuveImmatriculation,
+} from "./preuve-immatriculation";
 import { retraitDe } from "./retrait";
 import { CLAUSE_PAGE_EQUIPE_EN_VIGUEUR } from "./page-equipe-regles";
 
@@ -185,6 +198,33 @@ function lireSignature(json: unknown): SignatureLue | null {
   };
 }
 
+/**
+ * La preuve d'immatriculation récente de l'apporteur (décision de Will, 04/12) : sa pièce
+ * « immatriculation » courante, jugée « Conforme » par un humain il y a 90 jours au plus.
+ * Toute erreur de lecture rend `null` : sans preuve, le refus du registre s'applique.
+ */
+export async function preuveImmatriculationRecente(
+  apporteurId: string,
+): Promise<PreuveImmatriculation | null> {
+  try {
+    const pieces = await prisma.pieceApporteur.findMany({
+      where: {
+        apporteurId,
+        type: "immatriculation",
+        statut: "conforme",
+        remplaceeAt: null,
+        purgeeAt: null,
+        verifieeAt: { not: null },
+      },
+      select: { id: true, type: true, statut: true, verifieeAt: true },
+    });
+    return preuveRecenteDe(pieces, new Date());
+  } catch (err) {
+    signalerErreurReseau("contresignature : lecture du justificatif d'immatriculation", err);
+    return null;
+  }
+}
+
 /** Durée d'une réservation de contresignature : au-delà, un nouveau clic la reprend. */
 const RESERVATION_CONTRESIGNATURE_MS = 10 * 60 * 1000;
 
@@ -213,11 +253,13 @@ async function controleRegistre(
     etat: "aucune",
     verifie: false,
   },
+  lirePreuve?: () => Promise<PreuveImmatriculation | null>,
 ): Promise<{
   blocage: string | null;
   registre: ResultatRegistre | null;
   verdict: VerdictKbis;
   raison: RaisonRegistre | null;
+  preuve?: PreuveImmatriculation;
 }> {
   const base = {
     siren,
@@ -238,6 +280,39 @@ async function controleRegistre(
   // dossier n'a aucun Kbis en jeu ; sinon le motif Kbis.
   const raison: RaisonRegistre | null =
     !r.ok && (r.raison === "introuvable" || r.raison === "indisponible") ? r.raison : null;
+  // Registre introuvable, indisponible ou entreprise cessée/fermée : un justificatif
+  // d'immatriculation récent, jugé Conforme, tient lieu de registre (décision de Will, 04/12).
+  // Un refus d'admission (étranger, NAF exclu) reste bloquant ; SIREN absent/invalide/Axion
+  // sont déjà refusés plus haut.
+  const registreSansReponse = !r.ok && (r.raison === "introuvable" || r.raison === "indisponible");
+  const cesse = r.ok && !r.entreprise.active;
+  if (lirePreuve && (registreSansReponse || cesse)) {
+    if (cesse && r.ok && !jugerAdmission({ ...r.entreprise, active: true }).ok)
+      return { blocage: verdict.blocage, registre: r, verdict, raison };
+    const preuve = await lirePreuve();
+    if (preuve) {
+      return {
+        blocage: null,
+        registre: null,
+        verdict: {
+          blocage: null,
+          leverMarqueur: false,
+          registreMuet: false,
+          motifKbis: null,
+          surKbis: false,
+        },
+        raison,
+        preuve,
+      };
+    }
+    if (verdict.blocage && (cesse || (!r.ok && r.raison === "introuvable")))
+      return {
+        blocage: verdict.blocage + CONSEIL_JUSTIFICATIF,
+        registre: r.ok ? r : null,
+        verdict,
+        raison,
+      };
+  }
   return { blocage: verdict.blocage, registre: r.ok ? r : null, verdict, raison };
 }
 
@@ -264,6 +339,8 @@ export async function preparerDecision(
       surKbis?: RaisonRegistre | "inconnue";
       /** Registre redevenu OK : le marqueur « registre muet » et sa raison sont à retirer. */
       marqueurALever?: true;
+      /** Contresignature sur le justificatif d'immatriculation récent (registre pas à jour). */
+      preuve?: PreuveImmatriculation;
     }
   | { ok: false; message: string }
 > {
@@ -274,7 +351,7 @@ export async function preparerDecision(
   const base = { destinataire: d.email, entityType: "ApporteurReseau" as const, entityId: d.id };
   const mot = note?.trim() || null;
   if (decision === "contresigner") {
-    const { blocage, registre, verdict, raison } = await controleRegistre(
+    const { blocage, registre, verdict, raison, preuve } = await controleRegistre(
       d.siren,
       d.siret ?? null,
       {
@@ -282,12 +359,15 @@ export async function preparerDecision(
         verifie: confirmation.kbisVerifie === true,
         exige: kbisExige(d.declarations),
       },
+      () => preuveImmatriculationRecente(apporteurId),
     );
     // La case seule ne bloque pas l'aperçu : elle se coche dans l'aperçu, puis le serveur revérifie.
     const caseACocher = verdict.motifKbis === "case_a_cocher";
     if (blocage && !caseACocher) return { ok: false, message: blocage };
     // Le nom appartient-il à l'entreprise ? Une ALERTE, jamais un blocage (décision de Will, 10/10).
     const nom = verdictNomRegistre({ prenom: d.prenom, nom: d.nom }, registre);
+    // Registre absent : aucune comparaison de nom possible, la case est exigée (comme NOM_A_CONFIRMER).
+    const alerteSansRegistre = preuve ? NOM_A_CONFIRMER_SANS_REGISTRE : null;
     const nonConformes = d.pieces.filter((p) => p.statut !== "conforme" && p.type !== "rc_pro");
     if (nonConformes.length > 0) {
       return {
@@ -299,7 +379,12 @@ export async function preparerDecision(
     const gabarit: GabaritApporteur = "apporteur-contrat-signe";
     return {
       ok: true,
-      ...(nom.niveau === "alerte" ? { alerteNom: nom.message } : {}),
+      ...(preuve ? { preuve } : {}),
+      ...(alerteSansRegistre
+        ? { alerteNom: alerteSansRegistre }
+        : nom.niveau === "alerte"
+          ? { alerteNom: nom.message }
+          : {}),
       ...(caseACocher ? { kbisACocher: LIBELLE_CASE_KBIS } : {}),
       ...(verdict.surKbis ? { surKbis: raison ?? ("inconnue" as const) } : {}),
       ...(verdict.leverMarqueur && kbisExige(d.declarations)
@@ -375,6 +460,7 @@ export async function apercuDecision(
     email: await apercu(prep.envoi),
     ...(prep.alerteNom ? { alerteNom: prep.alerteNom } : {}),
     ...(prep.kbisACocher ? { kbisACocher: prep.kbisACocher } : {}),
+    ...(prep.preuve ? { registrePasAJour: libelleRegistrePasAJour(prep.preuve.valideeLe) } : {}),
   };
 }
 
@@ -555,6 +641,22 @@ export async function appliquerDecision(
         // La trace ne fait jamais échouer une contresignature déjà enregistrée.
         signalerErreurReseau("contresignature : trace de la vérification du nom", err);
       }
+    }
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: confirmation.acteurId ?? null,
+          action: "apporteur_reseau.contresignature_preuve",
+          targetType: "apporteur_reseau",
+          targetId: apporteurId,
+          // Ni SIREN ni nom : la nature de la preuve et l'identifiant de la pièce suffisent.
+          changes: prep.preuve
+            ? { preuveActivite: "justificatif", pieceId: prep.preuve.pieceId.toLowerCase() }
+            : { preuveActivite: "registre" },
+        },
+      });
+    } catch (err) {
+      signalerErreurReseau("contresignature : trace de la preuve d'activité", err);
     }
     if (prep.surKbis) {
       try {
