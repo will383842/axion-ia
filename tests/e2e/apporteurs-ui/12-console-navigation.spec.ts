@@ -50,6 +50,8 @@ function sousNav(page: Page) {
 
 test.describe("12 · console des apporteurs : sous-navigation", () => {
   test.beforeEach(async ({ page }) => {
+    // `describe.configure` ne vaut que pour les tests : le crochet garde sinon le budget par défaut.
+    test.setTimeout(300_000);
     await loginAsAdmin(page);
     await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs`, { waitUntil: "domcontentloaded" });
     await expect(sousNav(page)).toBeVisible();
