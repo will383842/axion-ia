@@ -31,3 +31,5 @@ export const PATTERN_SEO_PROPOSITIONS = "27 10 * * 1";
 export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
 /** Citabilité (lot 9, P12) : le lundi, 11 h 37 à Paris, après les opportunités ; jamais sur la minute 0. Éteinte par `CITABILITE_ENABLED`. */
 export const PATTERN_SEO_CITABILITE = "37 11 * * 1";
+/** Liens branchés (lot 21) : le 1er du mois, 11 h 37 à Paris ; jamais sur la minute 0. Éteint par `LIENS_PILOTAGE_ENABLED`. */
+export const PATTERN_SEO_LIENS = "37 11 1 * *";

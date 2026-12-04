@@ -42,8 +42,8 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
     );
     const liste = w.slice(w.indexOf("TACHES_SEO_PILOTAGE = ["), w.indexOf("] as const"));
     const noms = [...liste.matchAll(/"([a-z-]+)"/g)].map((m) => m[1]);
-    expect(noms.slice(-4, -1)).toEqual(["opportunites", "propositions", "mesure-effets"]);
-    expect(noms.at(-1)).toBe("citabilite");
+    expect(noms.slice(-5, -2)).toEqual(["opportunites", "propositions", "mesure-effets"]);
+    expect(noms.slice(-2)).toEqual(["citabilite", "liens"]);
     expect(noms.slice(0, 8)).toEqual([
       "ingestion-gsc",
       "rattrapage-gsc",

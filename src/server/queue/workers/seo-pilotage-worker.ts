@@ -57,6 +57,8 @@ export const TACHES_SEO_PILOTAGE = [
   "mesure-effets",
   // Lot 9 : score de citabilité hebdomadaire, À LA FIN (un ancien worker l'ignore).
   "citabilite",
+  // Lot 21 : liens branchés (graphe interne, Bing, CSV GSC). Éteint par `LIENS_PILOTAGE_ENABLED`.
+  "liens",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -104,6 +106,8 @@ export type TacheInjectee = (deps: {
 export interface TachesInjectees {
   readonly propositions?: TacheInjectee;
   readonly mesureEffets?: TacheInjectee;
+  /** Sources du lot 21 (graphe interne, CSV déposé, liens entrants Bing). Absentes : « non branché ». */
+  readonly sourcesLiens?: import("@/server/seo-pilotage/liens/tache").SourcesLiens;
 }
 
 function estTacheConnue(t: unknown): t is TacheSeoPilotage {
@@ -134,7 +138,8 @@ export async function runSeoPilotageJob(
   // Non branchées : saut AVANT toute lecture de base (le lot qui les branche injecte son module).
   if (
     (tache === "propositions" && !autres?.propositions) ||
-    (tache === "mesure-effets" && !autres?.mesureEffets)
+    (tache === "mesure-effets" && !autres?.mesureEffets) ||
+    (tache === "liens" && !autres?.sourcesLiens)
   ) {
     console.log(`[seo-pilotage-worker] ${tache} sauté : non branché.`);
     return { issue: "saute", motif: "non_branche" };
@@ -236,6 +241,21 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais un chemin ni une URL.
       console.log(
         `[seo-pilotage-worker] citabilite (${mode}) : ${b.pages} page(s), ${b.notees} notée(s), ${b.echecs} illisible(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "liens") {
+      const { tacheLiens } = await import("@/server/seo-pilotage/liens/tache");
+      const b = await tacheLiens({ sources: autres!.sourcesLiens! });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] liens sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres et des statuts fixes seulement : jamais une URL ni un chemin.
+      console.log(
+        `[seo-pilotage-worker] liens (${mode}) : graphe ${b.graphe} (${b.pages} page(s), ${b.orphelines} orpheline(s), ` +
+          `${b.inatteignables} inatteignable(s), profondeur ${b.profondeurMax}), csv ${b.csv} (${b.lignesCsv} ligne(s)), ` +
+          `bing ${b.bing} (${b.pagesBing} page(s))`,
       );
       return { issue: "fait", tache };
     }
