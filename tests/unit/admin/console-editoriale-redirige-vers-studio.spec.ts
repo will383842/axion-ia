@@ -44,7 +44,7 @@ describe("console éditoriale → Studio (AX-2)", () => {
   });
 
   it("aucun fichier prisma/** n'a changé dans la PR", () => {
-    let base = "origin/main";
+    const base = "origin/main";
     try {
       execFileSync("git", ["rev-parse", "--verify", base], { stdio: "ignore" });
     } catch {
