@@ -38,12 +38,12 @@ export function ImplementationHero({ isFr, villeContext }: ImplementationHeroPro
         { label: "Com' interne", benefit: "Équipes alignées", accent: "sage" as const },
       ]
     : [
-        { label: "Sales", benefit: "+ revenue, − cost", accent: "primary" as const },
-        { label: "Customer service", benefit: "24/7 answers", accent: "terracotta" as const },
+        { label: "Sales", benefit: "More sales", accent: "primary" as const },
+        { label: "Customer service", benefit: "Faster answers", accent: "terracotta" as const },
         { label: "Marketing", benefit: "More visibility", accent: "terracotta" as const },
         { label: "Data", benefit: "Clear decisions", accent: "primary" as const },
-        { label: "Operations", benefit: "Quote in 30 s", accent: "terracotta" as const },
-        { label: "Back-office", benefit: "Zero data entry", accent: "sage" as const },
+        { label: "Operations", benefit: "Faster quotes", accent: "terracotta" as const },
+        { label: "Back-office", benefit: "Less data entry", accent: "sage" as const },
         { label: "HR", benefit: "Easier hiring", accent: "mocha" as const },
         { label: "Internal comms", benefit: "Aligned teams", accent: "sage" as const },
       ];

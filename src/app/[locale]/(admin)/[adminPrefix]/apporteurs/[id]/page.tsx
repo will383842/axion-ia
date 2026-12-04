@@ -90,6 +90,7 @@ import {
 import { gardePage } from "@/server/auth/garde-page";
 import {
   peutEngager,
+  peutLireContratEtPiecesApporteur,
   peutOuvrirDossierApporteur,
   peutVoirPhotoApporteur,
 } from "@/server/auth/habilitations";
@@ -227,13 +228,18 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // n'est jamais masquée ici (décision du 2026-12-04 : responsable qualité et secrétaire gardent
   // l'accès en lecture) : seul `voitPii` la gouverne.
   const peutAgir = peutEngager(acces.role, "contresigner");
+  // Contrat signé et pièces : lecture seule ouverte à la qualité et au secrétariat (04/12/2026).
+  const voitContratEtPieces = peutLireContratEtPiecesApporteur(acces.role);
+  // Historique des e-mails : administrateurs seulement (les objets citent des montants, des noms).
   const voitEmails = peutVoirEmailsDesFiches(acces.role);
   // Photo (console seulement) : lue et affichée pour qui voit les données personnelles, sinon rien.
   const peutPhoto = peutVoirPhotoApporteur(acces.role);
   // Règle : une photo que cet écran ne peut pas afficher n'a aucun lien (null), jamais un lien qui
   // mène à un refus. Les autres pièces gardent leur lien.
   const lienDe = (type: string, pieceId: string): string | null =>
-    type === "photo" && !peutPhoto ? null : `${base}/${d.id}/pieces/${pieceId}`;
+    !voitContratEtPieces || (type === "photo" && !peutPhoto)
+      ? null
+      : `${base}/${d.id}/pieces/${pieceId}`;
 
   // En-tête (toujours lu) : SIREN, retrait, photo.
   const [retireAt, siret, photo] = await Promise.all([
@@ -265,6 +271,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         baseEmails,
         retireAt,
         voitPii,
+        voitContratEtPieces,
         voitEmails,
         peutAgir,
       });
@@ -564,6 +571,7 @@ async function OngletContrat({
   baseEmails,
   retireAt,
   voitPii,
+  voitContratEtPieces,
   voitEmails,
   peutAgir,
 }: {
@@ -572,6 +580,7 @@ async function OngletContrat({
   baseEmails: string;
   retireAt: Date | null;
   voitPii: boolean;
+  voitContratEtPieces: boolean;
   voitEmails: boolean;
   peutAgir: boolean;
 }) {
@@ -627,7 +636,7 @@ async function OngletContrat({
             lue dans sa signature archivée — pas la dernière version publiée. */}
         <Ligne libelle="Version signée" valeur={libelleVersionSignee} />
         <div className="mt-[var(--space-admin-3)] flex flex-wrap gap-[var(--space-admin-2)]">
-          {voitPii && fiche.aContratApporteur ? (
+          {voitContratEtPieces && fiche.aContratApporteur ? (
             <a
               className="admin-button-secondary"
               href={`${base}/${d.id}/contrat?quel=apporteur`}
@@ -637,7 +646,7 @@ async function OngletContrat({
               Contrat signé par l&apos;apporteur
             </a>
           ) : null}
-          {voitPii && fiche.aContratSigne ? (
+          {voitContratEtPieces && fiche.aContratSigne ? (
             <a
               className="admin-button-secondary"
               href={`${base}/${d.id}/contrat?quel=signe`}
