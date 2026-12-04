@@ -82,7 +82,12 @@ export interface OutputViolation {
  * ne les couvre pas toutes. Le code sert de valeur de violation.
  */
 const MOTIFS_CHATBOT: ReadonlyArray<{ readonly code: string; readonly re: RegExp }> = [
-  { code: "journee-ia-a-distance", re: /journ[ée]e ia[^.]{0,60}(visio|à distance|distanciel)/i },
+  {
+    code: "journee-ia-a-distance",
+    // Une négation (« jamais à distance », « pas en visio ») ou un changement de proposition
+    // (. ; :) entre « Journée IA » et le mot visé ne déclenche pas : la phrase nie le distanciel.
+    re: /journ[ée]e ia(?:(?!\b(?:jamais|pas|ni|non|aucun|aucune)\b)[^.;:]){0,80}?(?:visio|à distance|distanciel)/i,
+  },
   { code: "freelance", re: /\bfreelance\b/i },
   { code: "france-metropolitaine", re: /m[ée]tropolitaine/i },
 ];

@@ -183,7 +183,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   // ── Formats de livraison ──────────────────────────────────────────────────
   {
     id: "ua-018",
-    text: "Le coaching 1-to-1 Axion-IA est disponible en 3 formats : dans vos locaux, partout en France, outre-mer compris, visioconférence (Zoom/Teams, enregistrement optionnel), ou hybride selon la semaine.",
+    text: "Le coaching 1-to-1 Axion-IA est disponible en 3 formats : dans vos locaux (partout en France, outre-mer compris), en visioconférence (Zoom/Teams, enregistrement optionnel), ou hybride selon la semaine.",
     source: "Axion-IA — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
