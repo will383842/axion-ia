@@ -502,7 +502,7 @@ test.describe("a11y console admin WCAG 2.2 AA @a11y-admin", () => {
     // premier de son worker. Le piège n'a donc pas disparu : il est devenu
     // INTERMITTENT, et dépend de l'ordre des tests. C'est pire qu'un rouge franc.
     //
-    // `console-editoriale.spec.ts` porte déjà ce remède, et sa raison écrite.
+    // `a11y-admin-mesure.spec.ts` porte le même remède, et sa raison écrite.
     test.setTimeout(300_000);
 
     contextePartage = await browser.newContext({ baseURL: urlDeBase() });
