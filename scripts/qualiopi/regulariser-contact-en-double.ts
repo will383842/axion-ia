@@ -67,7 +67,11 @@ export interface BaseRegularisation {
         clientId: true;
         nom: true;
         fonction: true;
-        adresses: { select: { email: true }; orderBy: { ajouteeLe: "asc" } };
+        adresses: {
+          where: { effaceLe: null };
+          select: { email: true };
+          orderBy: { ajouteeLe: "asc" };
+        };
       };
     }): Promise<PersonneLue | null>;
   };
@@ -107,7 +111,12 @@ export async function regulariserContactEnDouble(
         clientId: true,
         nom: true,
         fonction: true,
-        adresses: { select: { email: true }, orderBy: { ajouteeLe: "asc" } },
+        // Plan 39-4 : une adresse neutralisée (effacement RGPD) ne se rattache jamais.
+        adresses: {
+          where: { effaceLe: null },
+          select: { email: true },
+          orderBy: { ajouteeLe: "asc" },
+        },
       },
     });
   const [gardee, doublon] = await Promise.all([lire(args.garder), lire(args.doublon)]);
