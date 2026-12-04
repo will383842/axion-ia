@@ -39,10 +39,19 @@ jobs:
             echo "::error::secret HETZNER_SSH_KEY absent"
             exit 1
           fi
+          # Clé créée directement en 600 (umask), jamais affichée ; retirée par l'étape finale
+          # « Retirer la clé SSH » (if: always()). Pas de `set -x` dans ce job.
+          umask 077
           mkdir -p ~/.ssh
-          echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
+          # Clé d'hôte relevée au lancement (même pratique que deploy-coolify.yml et
+          # admin-emergency-migrate.yml ; aucune empreinte épinglée n'existe dans le dépôt).
+          # Risque borné : l'authentification par clé publique ne livre jamais la clé privée à un
+          # hôte usurpé, et ce job ne lui envoie aucun secret (les secrets R2 sont lus SUR le VPS).
+          # StrictHostKeyChecking reste au défaut : toute clé d'hôte différente en cours de job échoue.
           ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null
+          test -s ~/.ssh/known_hosts
           ssh -o BatchMode=yes root@178.105.55.15 'echo SSH_OK'
 
       - name: Copier le script (ancienne copie gardée en .bak)
@@ -107,3 +116,7 @@ jobs:
             echo "::error::la sauvegarde a échoué (code $status)"
             exit "$status"
           fi
+
+      - name: Retirer la clé SSH
+        if: ${{ always() }}
+        run: rm -f ~/.ssh/id_rsa
