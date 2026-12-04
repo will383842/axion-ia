@@ -1109,8 +1109,9 @@ async function signalerCorbeilleIndisponible(template: EmailJobName, to: string)
         `pu l'y écrire. Il n'a été ni envoyé, ni gardé : le renvoyer depuis son écran d'origine une ` +
         `fois Postgres rétabli. Tant que cette alerte est ouverte, aucun devis, convention ou facture ` +
         `n'est parti sans relecture — c'est voulu.`,
+      // `cible_id` est un UUID : pas de clé texte ici (elle est dans le message et metadata).
       cibleType: "EmailOutbox",
-      cibleId: `${template}:${to}`,
+      metadata: { template, destinataire: to },
     });
   } catch (e) {
     console.error(

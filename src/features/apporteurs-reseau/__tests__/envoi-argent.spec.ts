@@ -189,8 +189,10 @@ describe("l'alerte ne dépend pas de la file d'e-mails (défaut 1)", () => {
     expect(d.console).toHaveLength(1);
     expect(d.console[0]).toMatchObject({
       code: "apporteur_email_argent_non_parti",
-      cibleId: "alerte-envoi-non-parti-apporteur-releve-2026-0042",
+      metadata: { cleEnvoi: "alerte-envoi-non-parti-apporteur-releve-2026-0042" },
     });
+    // `cible_id` est un UUID : « APP1 » n'en est pas un, donc pas de cibleId.
+    expect(d.console[0]).not.toHaveProperty("cibleId");
   });
 });
 

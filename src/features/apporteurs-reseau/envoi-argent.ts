@@ -54,6 +54,8 @@ export interface OptionsEnvoiArgent {
   };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
  * Une alerte équipe : par e-mail (clé unique) ET dans la console par Postgres. Quand la file
  * d'e-mails est en panne, la seconde est la seule qui tienne. Ne lève jamais.
@@ -83,10 +85,12 @@ async function alerteEquipe(a: {
       code: a.code,
       niveau: "important",
       titre: a.titre,
-      message: a.message,
+      message: `${a.message} (clé d'envoi : ${a.jobId.slice(0, 190)})`,
       cibleType: "ApporteurEmailArgent",
-      cibleId: a.jobId.slice(0, 190),
-      metadata: { apporteurId: a.apporteurId },
+      // `cible_id` est un UUID : l'apporteur, ou rien. La clé d'envoi va dans `metadata` et le
+      // message (stable par clé : une alerte résolue n'est pas recréée).
+      ...(a.apporteurId && UUID.test(a.apporteurId) ? { cibleId: a.apporteurId } : {}),
+      metadata: { apporteurId: a.apporteurId, cleEnvoi: a.jobId.slice(0, 190) },
     });
   } catch (err) {
     signalerErreurReseau("envoi argent : alerte console", err);
