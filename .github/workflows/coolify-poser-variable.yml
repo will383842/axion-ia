@@ -92,6 +92,15 @@ on:
           # Secret du lien signé de la page guide (`/guide-reseau?j=…`), même valeur
           # que côté Studio, lu au démarrage du conteneur. Web seulement.
           - GUIDES_RESEAU_LIEN_SECRET
+          # ── Pilotage SEO & IA ───────────────────────────────────────────────
+          # Zone Cloudflare des robots d'IA (worker), clés des trois moteurs du panel GEO
+          # (worker), jeton de l'API de l'équipe SEO (site). Chacun est porté par le secret
+          # GitHub du même nom ; le worker n'en reçoit que si la variable y existe déjà.
+          - CLOUDFLARE_ZONE_ID
+          - PANEL_GEO_OPENAI_API_KEY
+          - PANEL_GEO_PERPLEXITY_API_KEY
+          - PANEL_GEO_GEMINI_API_KEY
+          - SEO_EQUIPE_JETON
           - lister-seulement
       confirmer:
         description: "Taper OUI pour écrire réellement. Toute autre valeur = simulation."
@@ -179,6 +188,11 @@ jobs:
           PARTNERS_RELECTURE_SECRET: ${{ secrets.PARTNERS_RELECTURE_SECRET }}
           # Secret du lien signé de la page guide, même valeur que côté Studio.
           GUIDES_RESEAU_LIEN_SECRET: ${{ secrets.GUIDES_RESEAU_LIEN_SECRET }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          PANEL_GEO_OPENAI_API_KEY: ${{ secrets.PANEL_GEO_OPENAI_API_KEY }}
+          PANEL_GEO_PERPLEXITY_API_KEY: ${{ secrets.PANEL_GEO_PERPLEXITY_API_KEY }}
+          PANEL_GEO_GEMINI_API_KEY: ${{ secrets.PANEL_GEO_GEMINI_API_KEY }}
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           CIBLE: ${{ inputs.variable }}
           CONFIRMER: ${{ inputs.confirmer }}
         run: |
@@ -295,6 +309,10 @@ jobs:
           DOCUSEAL_WEBHOOK_SECRET: ${{ secrets.DOCUSEAL_WEBHOOK_SECRET }}
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           PARTNERS_SYNC_SECRET: ${{ secrets.PARTNERS_SYNC_SECRET }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          PANEL_GEO_OPENAI_API_KEY: ${{ secrets.PANEL_GEO_OPENAI_API_KEY }}
+          PANEL_GEO_PERPLEXITY_API_KEY: ${{ secrets.PANEL_GEO_PERPLEXITY_API_KEY }}
+          PANEL_GEO_GEMINI_API_KEY: ${{ secrets.PANEL_GEO_GEMINI_API_KEY }}
           CIBLE: ${{ inputs.variable }}
         run: |
           set -euo pipefail
