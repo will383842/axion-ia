@@ -39,7 +39,7 @@ function buildFrFaqs(): ReadonlyArray<AuditFaqItem> {
     {
       id: "duree-reservation",
       question: "Comment démarre un audit IA avec Axion-IA ?",
-      answer: `Un audit IA avec Axion-IA démarre par un rendez-vous de cadrage gratuit de 45 minutes, en visio ou par téléphone. Pour la plupart des entreprises, nous planifions ensuite La Journée IA dans vos locaux, avec un rapport complet remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Pour un audit plus approfondi, vous recevez d'abord un devis écrit sous 48 h ouvrées.`,
+      answer: `Un audit IA avec Axion-IA démarre par un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone. Pour la plupart des entreprises, nous planifions ensuite La Journée IA dans vos locaux, avec un rapport complet remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Pour un audit plus approfondi, vous recevez d'abord un devis écrit sous 48 h ouvrées.`,
     },
     {
       id: "remote-onsite",
