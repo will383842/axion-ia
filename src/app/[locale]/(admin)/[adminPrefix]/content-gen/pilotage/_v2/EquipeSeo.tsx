@@ -55,7 +55,11 @@ export async function EquipeSeo() {
     );
   }
   const colonnesOnglets: AdminTableColumn<OngletGscLu>[] = [
-    { key: "o", header: "Onglet de la Search Console", cell: (l) => <strong>{l.libelle}</strong> },
+    {
+      key: "o",
+      header: "Rubrique de Google Search Console",
+      cell: (l) => <strong>{l.libelle}</strong>,
+    },
     {
       key: "s",
       header: "Lu par le système ?",
@@ -160,17 +164,17 @@ export async function EquipeSeo() {
       </section>
       <section aria-labelledby="eq-onglets" className="space-y-2">
         <h2 id="eq-onglets" className="text-base font-semibold">
-          Les 15 onglets de la Search Console
+          Les 15 rubriques de Google Search Console
         </h2>
         <p className="admin-meta-block">
-          « Indisponible » veut dire que Google ne fournit pas cet onglet au système : on le suit
-          autrement ou à la main. Ce n&apos;est pas un « tout va bien ».
+          « Indisponible » veut dire que Google ne fournit pas cette rubrique au système : on le
+          suit autrement ou à la main. Ce n&apos;est pas un « tout va bien ».
         </p>
         <AdminTable
           columns={colonnesOnglets}
           rows={equipe.onglets}
           getRowId={(l) => l.cle}
-          caption="État de chaque onglet de la Search Console"
+          caption="État de chaque rubrique de Google Search Console"
         />
       </section>
       <section aria-labelledby="eq-passages" className="space-y-2">

@@ -20,6 +20,16 @@ import {
   type SitemapsEcran,
 } from "@/server/seo-pilotage/ecran/indexation";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
+import {
+  construireAujourdhui,
+  type EntreeAujourdhui,
+  type VueAujourdhui,
+} from "@/server/seo-pilotage/ecran/aujourdhui";
+import {
+  lireChangementsRecents,
+  lireDepenses,
+  lireTaches,
+} from "@/server/seo-pilotage/ecran/aujourdhui-lecture";
 
 export async function chargerPilotageSeo(
   options: { type?: string | undefined } = {},
@@ -68,4 +78,48 @@ export async function chargerSitemapsSeo(): Promise<SitemapsEcran> {
   await requireAdmin();
   const { gscListerSitemaps } = await import("@/server/content-gen/seo/gsc-client");
   return lireSitemapsEcran({ lister: () => gscListerSitemaps() });
+}
+
+/**
+ * Onglet « Aujourd'hui » : lit chaque source séparément (une panne = `null` pour elle seule) puis
+ * construit la vue par la fonction pure. Lecture seule.
+ */
+export async function chargerAujourdhui(
+  source: EntreeAujourdhui["source"],
+): Promise<VueAujourdhui> {
+  await requireAdmin();
+  const maintenant = new Date();
+  const [decisions, indexation, maj, changements, depenses, taches] = await Promise.all([
+    lireDecisions(prisma),
+    chargerIndexationSeo().catch(() => null),
+    chargerMajArticlesAValider().catch(() => null),
+    lireChangementsRecents(prisma, maintenant),
+    lireDepenses(prisma),
+    lireTaches(async () => {
+      const { Queue } = await import("bullmq");
+      const { getBullConnection } = await import("@/server/queue/connection");
+      const connexion = getBullConnection();
+      if (!connexion) throw new Error("file indisponible");
+      const file = new Queue("seo-pilotage", { connection: connexion });
+      try {
+        const [reussis, echoues] = await Promise.all([
+          file.getJobs(["completed"], 0, 199, false),
+          file.getJobs(["failed"], 0, 199, false),
+        ]);
+        return { reussis, echoues };
+      } finally {
+        await file.close().catch(() => undefined);
+      }
+    }),
+  ]);
+  return construireAujourdhui({
+    maintenant: maintenant.toISOString(),
+    source,
+    changements,
+    propositions: decisions === null ? null : decisions.propositions.length,
+    majArticles: maj === null ? null : maj.actif ? maj.lignes.length : "eteint",
+    taches,
+    indexation,
+    depenses,
+  });
 }
