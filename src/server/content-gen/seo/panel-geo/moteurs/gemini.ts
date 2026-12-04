@@ -17,7 +17,8 @@ export const MODELE_GEMINI_DEFAUT = "gemini-2.5-flash";
 const ENTREE_PAR_M = 0.3;
 const SORTIE_PAR_M = 2.5;
 const PAR_ANCRAGE = 0.035;
-const ENTREE_MAX = 8_000;
+// Borne haute : prompt + contexte injecté par l'outil d'ancrage (toolUsePromptTokenCount).
+const ENTREE_MAX = 12_000;
 const HOTE_REDIRECTION = "vertexaisearch.cloud.google.com";
 
 interface SortieGemini {
@@ -27,7 +28,13 @@ interface SortieGemini {
       groundingChunks?: Array<{ web?: { uri?: unknown; title?: unknown } }>;
     };
   }>;
-  usageMetadata?: { promptTokenCount?: unknown; candidatesTokenCount?: unknown };
+  usageMetadata?: {
+    promptTokenCount?: unknown;
+    candidatesTokenCount?: unknown;
+    // Facturés mais rendus à part : réflexion (tarif de sortie) et contexte injecté par l'ancrage (entrée).
+    thoughtsTokenCount?: unknown;
+    toolUsePromptTokenCount?: unknown;
+  };
 }
 
 function urlDuChunk(web: { uri?: unknown; title?: unknown } | undefined): string | null {
@@ -61,7 +68,11 @@ export function moteurGemini(
           systemInstruction: { parts: [{ text: SYSTEME_PANEL }] },
           contents: [{ role: "user", parts: [{ text: question }] }],
           tools: [{ google_search: {} }],
-          generationConfig: { maxOutputTokens: MAX_TOKENS_MOTEUR },
+          // Réflexion coupée : inutile au panel, et facturée au tarif de sortie.
+          generationConfig: {
+            maxOutputTokens: MAX_TOKENS_MOTEUR,
+            thinkingConfig: { thinkingBudget: 0 },
+          },
         },
       )) as SortieGemini;
       const meta = rep.candidates?.[0]?.groundingMetadata;
@@ -72,8 +83,18 @@ export function moteurGemini(
       }
       const nbRecherches =
         Array.isArray(meta?.webSearchQueries) && meta.webSearchQueries.length > 0 ? 1 : 0;
-      const e = rep.usageMetadata?.promptTokenCount;
-      const s = rep.usageMetadata?.candidatesTokenCount;
+      const u = rep.usageMetadata;
+      const p = u?.promptTokenCount;
+      const c = u?.candidatesTokenCount;
+      // Absents = 0 (jamais facturés alors) ; présents mais non numériques = usage illisible.
+      const outil = u?.toolUsePromptTokenCount === undefined ? 0 : u.toolUsePromptTokenCount;
+      const pensees = u?.thoughtsTokenCount === undefined ? 0 : u.thoughtsTokenCount;
+      if (!estNombre(outil) || !estNombre(pensees))
+        throw new Error(
+          "Usage illisible dans la réponse : coût non établi, réservation maximale conservée",
+        );
+      const e = estNombre(p) ? p + outil : p;
+      const s = estNombre(c) ? c + pensees : c;
       if (!estNombre(e) || !estNombre(s))
         throw new Error(
           "Usage absent de la réponse : coût non établi, réservation maximale conservée",

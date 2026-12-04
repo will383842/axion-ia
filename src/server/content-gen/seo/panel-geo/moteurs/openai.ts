@@ -14,7 +14,7 @@ const MAX_RECHERCHES = 2;
 const ENTREE_PAR_M = 0.4;
 const SORTIE_PAR_M = 1.6;
 const PAR_RECHERCHE = 0.03;
-const ENTREE_MAX = 12_000; // contexte de recherche ajouté par appel d'outil, borne haute
+const ENTREE_MAX = 30_000; // contexte de recherche ajouté par appel d'outil, borne haute
 
 interface SortieOpenai {
   output?: Array<{

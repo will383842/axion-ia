@@ -114,6 +114,31 @@ describe("adaptateur Gemini (ancrage Recherche Google)", () => {
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).not.toContain("g-secret");
     expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe("g-secret");
+    const corps = JSON.parse(String(init.body)) as {
+      generationConfig: { thinkingConfig: { thinkingBudget: number } };
+    };
+    expect(corps.generationConfig.thinkingConfig.thinkingBudget).toBe(0);
+  });
+
+  it("compte les jetons de réflexion et d'outil d'ancrage, sans dépasser la réservation", async () => {
+    const usage = (extra: Record<string, number>) =>
+      vi.fn(async () =>
+        json({
+          candidates: [{ groundingMetadata: { webSearchQueries: ["a"], groundingChunks: [] } }],
+          usageMetadata: { promptTokenCount: 400, candidatesTokenCount: 250, ...extra },
+        }),
+      );
+    const m = moteurGemini("g-secret", usage({}) as never);
+    const base = await m.interroger(Q);
+    const m2 = moteurGemini(
+      "g-secret",
+      usage({ thoughtsTokenCount: 500, toolUsePromptTokenCount: 3000 }) as never,
+    );
+    const r = await m2.interroger(Q);
+    // 3000 jetons d'entrée (0,3 $/M) + 500 jetons de sortie (2,5 $/M)
+    expect(r.coutUsd - base.coutUsd).toBeCloseTo((3000 * 0.3 + 500 * 2.5) / 1e6, 9);
+    expect(r.tokens).toEqual({ input: 3400, output: 750 });
+    expect(r.coutUsd).toBeLessThanOrEqual(m2.coutMaxUsd());
   });
 });
 
