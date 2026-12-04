@@ -4,7 +4,7 @@
  * reconnues (« ChatGPT », « Perplexity »…) sont ajoutés pour les visites sans référent lisible.
  * `utm_source=chatgpt.com` arrive dans `visit:source` : même classement que le référent.
  */
-import { classerReferentIA } from "@/lib/analytics/referents-ia";
+import { classerReferentIA } from "@/lib/analytics/referents-ia-pur";
 
 import type { OrigineVisite } from "./types";
 
