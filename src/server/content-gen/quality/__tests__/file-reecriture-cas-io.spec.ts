@@ -13,9 +13,14 @@ const m = vi.hoisted(() => {
       $transaction: vi.fn(async (fn: (t: unknown) => Promise<unknown>) => fn(tx)),
       contentGenJob: { findMany: vi.fn() },
       article: { findMany: vi.fn() },
+      refusReecriture: {
+        findFirst: vi.fn(async () => null),
+        create: vi.fn(async () => ({})),
+      },
     },
     redis: {
       get: vi.fn(),
+      set: vi.fn(),
       incr: vi.fn(),
       expire: vi.fn(),
       incrbyfloat: vi.fn(),
@@ -129,6 +134,36 @@ describe("dependancesFileCas", () => {
     const r = await dependancesFileCas(MAINTENANT).reecrire({ cas: CAS, problemes: ["x"] });
     expect(r.html).toBe("<p>corps</p>");
     expect(r.coutUsd).toBe(0.2);
+  });
+
+  it("le motif d'un refus est gardé (borné) pour l'essai suivant", async () => {
+    await dependancesFileCas(MAINTENANT).consignerRefus?.({
+      cas: CAS,
+      html: "<p>n</p>",
+      raison: "Contrôle des démarches concrètes : étapes absentes ".repeat(100),
+    });
+    const appel = m.redis.set.mock.calls.find((c) => String(c[0]).includes(":motif:"));
+    expect(appel?.[0]).toBe("cas-reecriture:motif:a1");
+    expect(String(appel?.[1]).length).toBeLessThanOrEqual(600);
+    expect(appel?.[2]).toBe("EX");
+  });
+
+  it("reecrire : le motif de l'essai précédent est dans la consigne de rédaction", async () => {
+    m.claude.mockResolvedValue({ output: "<p>corps</p>", costUsd: 0.2 });
+    await dependancesFileCas(MAINTENANT).reecrire({
+      cas: { ...CAS, essais: 1, motifPrecedent: "étapes absentes" },
+      problemes: [],
+    });
+    const s = (m.claude.mock.calls.at(-1)![0] as { systemPrompt: string }).systemPrompt;
+    expect(s).toContain("étapes absentes");
+    expect(s).toMatch(/refusé/i);
+  });
+
+  it("reecrire : sans motif, aucune section de motif", async () => {
+    m.claude.mockResolvedValue({ output: "<p>corps</p>", costUsd: 0.2 });
+    await dependancesFileCas(MAINTENANT).reecrire({ cas: CAS, problemes: [] });
+    const s = (m.claude.mock.calls.at(-1)![0] as { systemPrompt: string }).systemPrompt;
+    expect(s).not.toMatch(/essai précédent/i);
   });
 
   it("un porteur de coût DISTINCT par article, réutilisé pour le même article", async () => {

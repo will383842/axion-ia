@@ -28,6 +28,7 @@ import { creerJobPorteur, type JobPorteur } from "../providers/job-porteur";
 import { ecrireCorpsJournalise, type TxJournal } from "../../seo-pilotage/actions/journal";
 import { checkDoctrine } from "./doctrine-check";
 import { TYPE_CAS } from "./controle-cas";
+import { borneMotifRefus, consigneMotifPrecedent, SECONDES_MOTIF_REFUS } from "./motif-refus";
 import { articlesAvecRefus, consignerRefusReecriture } from "./refus-reecriture-io";
 import {
   executerFileReecritureCas,
@@ -77,6 +78,7 @@ export function preparerHtmlReecrit(brut: string): string {
 const cleJour = (prefixe: string, maintenant: Date) =>
   `cas-reecriture:${prefixe}:${maintenant.toISOString().slice(0, 10)}`;
 const cleEssais = (id: string) => `cas-reecriture:essais:${id}`;
+const cleMotif = (id: string) => `cas-reecriture:motif:${id}`;
 
 const texteBrut = (h: string) =>
   h
@@ -134,7 +136,15 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
         const t = a.translations[0];
         if (!t || refuses.has(a.id)) continue;
         const essais = Number(await redis.get(cleEssais(a.id))) || 0;
-        lignes.push({ id: a.id, slug: t.slug, titre: t.title, html: t.body, essais });
+        const motif = borneMotifRefus(await redis.get(cleMotif(a.id)));
+        lignes.push({
+          id: a.id,
+          slug: t.slug,
+          titre: t.title,
+          html: t.body,
+          essais,
+          ...(motif ? { motifPrecedent: motif } : {}),
+        });
       }
       return lignes;
     },
@@ -150,7 +160,7 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
           jobId,
           contentType,
           role: "text",
-          systemPrompt: systemeReecritureCas(cas),
+          systemPrompt: `${systemeReecritureCas(cas)}${consigneMotifPrecedent(cas.motifPrecedent)}`,
           userPrompt: JSON.stringify({
             titre: cas.titre,
             problemesAEviter: problemes,
@@ -176,8 +186,10 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
         obtenirPorteur: () => obtenirPorteur(cas.id),
         prefixeCle: "cas-reecriture",
       }),
-    consignerRefus: async ({ cas, html, raison }) =>
-      consignerRefusReecriture({
+    consignerRefus: async ({ cas, html, raison }) => {
+      // Gardé pour l'essai suivant, avant l'écriture en base : sa panne ne doit pas le perdre.
+      await redis.set(cleMotif(cas.id), borneMotifRefus(raison), "EX", SECONDES_MOTIF_REFUS);
+      await consignerRefusReecriture({
         source: "cas",
         articleId: cas.id,
         slug: cas.slug,
@@ -185,7 +197,8 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
         texteAvant: cas.html,
         texteApres: html,
         raison,
-      }),
+      });
+    },
   };
 }
 
