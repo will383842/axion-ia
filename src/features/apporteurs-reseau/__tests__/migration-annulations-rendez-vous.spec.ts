@@ -27,6 +27,7 @@ describe("migration des annulations de rendez-vous", () => {
         !d.endsWith("_apporteurs_prise_en_charge_societe") &&
         !d.endsWith("_pilotage_seo_journal") &&
         !d.endsWith("_apporteurs_challenges_primes") &&
+        !d.endsWith("_apporteur_connexions") &&
         !d.endsWith("_apporteurs_file_attente") &&
         !d.endsWith("_apporteurs_rotation_rib") &&
         !d.endsWith("_bing_pages_semaine") &&

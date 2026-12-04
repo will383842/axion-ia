@@ -29,17 +29,21 @@ export function SitesWebHero({ isFr, villeContext }: SitesWebHeroProps): ReactNo
       ? `Un assistant IA sur votre site web à ${villeContext.name}`
       : `Your website in ${villeContext.name} that`
     : isFr
-      ? "Un assistant IA sur votre site web"
+      ? "Un chatbot IA sur votre site web,"
       : "Your website that";
 
-  const titleEm = isFr ? "qui comprend et répond." : "understands and responds.";
+  const titleEm = isFr
+    ? villeContext
+      ? "qui comprend et répond."
+      : "qui répond avec vos contenus"
+    : "understands and responds.";
 
   const description = villeContext
     ? isFr
       ? `On intègre l'intelligence artificielle dans votre site web ou plateforme SaaS — équipes à ${villeContext.name} (${villeContext.region}) ou à distance. Chatbot RAG, search sémantique, agents, personnalisation. On greffe sur votre existant ou on construit IA-native. Toute stack, hébergement UE, vos données.`
       : `We integrate AI into your website or SaaS platform — teams in ${villeContext.name} (${villeContext.region}) or remote. RAG chatbot, semantic search, agents, personalisation. We graft onto your existing stack or build AI-native. Any stack, EU hosting, your data.`
     : isFr
-      ? "On intègre l'intelligence artificielle dans votre site web ou plateforme SaaS existant — ou on conçoit une expérience IA-native. Chatbot RAG, search sémantique, agents, personnalisation. Toute stack, on s'adapte. Hébergement UE, vos données."
+      ? "Un chatbot IA pour site web répond à vos visiteurs à partir de vos propres contenus : pages, documents, fiches produit. Il cite ses sources, dit qu’il ne sait pas quand c’est le cas et passe la main à une personne. Il s’ajoute à votre site actuel, sans refonte."
       : "We integrate AI into your existing website or SaaS platform — or design an AI-native experience. RAG chatbot, semantic search, agents, personalisation. Any stack, we adapt. EU hosting, your data.";
 
   const primaryCtaLabel = villeContext
