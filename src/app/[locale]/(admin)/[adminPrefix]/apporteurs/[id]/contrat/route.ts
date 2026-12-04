@@ -6,6 +6,8 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
+import { prisma } from "@/lib/prisma";
 import { lireContratPdf } from "@/features/apporteurs-reseau/verification";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import { peutLireContratEtPiecesApporteur } from "@/server/auth/habilitations";
@@ -37,6 +39,20 @@ export async function GET(
   const quel = new URL(req.url).searchParams.get("quel") === "signe" ? "signe" : "apporteur";
   const pdf = await lireContratPdf(id.toLowerCase(), quel);
   if (!pdf) return refus(404, "Contrat introuvable.");
+  // Trace de l'ouverture (qui, quand, quel document) : jamais bloquante, jamais le contenu du contrat.
+  try {
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: UUID.test(session.user.id) ? session.user.id : null,
+        action: "apporteur_reseau.contrat_ouvert",
+        targetType: "apporteur_reseau",
+        targetId: id.toLowerCase(),
+        changes: { quel, role },
+      },
+    });
+  } catch (err) {
+    signalerErreurReseau("apporteurs-contrat:ouverture-journal", err);
+  }
   return new NextResponse(pdf as unknown as BodyInit, {
     status: 200,
     headers: {

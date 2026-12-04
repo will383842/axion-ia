@@ -51,6 +51,20 @@ beforeEach(() => {
 });
 
 describe("GET apporteurs/[id]/pieces/[pieceId]", () => {
+  it.each(["responsable_qualite", "secretaire"])(
+    "%s ouvre une pièce : servie et tracée avec son rôle",
+    async (role) => {
+      d.session = { user: { id: ID, role } };
+      d.piece = pieceDe("rib", "application/pdf");
+      const r = await GET(new Request("https://exemple.test"), ctx());
+      expect(r.status).toBe(200);
+      expect(d.log.mock.calls[0]![0].data).toMatchObject({
+        action: "apporteur_reseau.piece_ouverte",
+        changes: { type: "rib", role },
+      });
+    },
+  );
+
   it("photo sans le droit photo : 403", async () => {
     d.piece = pieceDe("photo", "image/jpeg");
     const r = await GET(new Request("https://exemple.test"), ctx());
