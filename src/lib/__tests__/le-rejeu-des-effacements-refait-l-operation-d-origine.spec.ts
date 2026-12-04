@@ -100,6 +100,8 @@ vi.mock("@/lib/prisma", () => {
     "emailManuelPieceJointe",
     // Envois Zoho écrits à la main : neutralisés par empreintes au rejeu.
     "emailZohoEnvoye",
+    // Corbeille d'envoi (39-3) : neutralisée au rejeu par identifiant journalisé.
+    "emailOutbox",
   ];
   const tx: Record<string, unknown> = Object.fromEntries(noms.map((n) => [n, modele(n)]));
   tx["$executeRawUnsafe"] = async () => 0;
@@ -271,6 +273,25 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
     expect(lignes.find((l) => l["id"] === "z9")).toMatchObject({ objet: "" });
     expect(lignes.find((l) => l["id"] === "z9")!["effaceLe"]).toBeInstanceOf(Date);
     expect(lignes.find((l) => l["id"] === "z8")).toMatchObject({ objet: "y", effaceLe: null });
+  });
+
+  it("🔴 une ligne de la corbeille d'envoi journalisée est neutralisée au rejeu, jamais supprimée (39-3)", async () => {
+    etat.tables["effacementJournal"] = [
+      ...(etat.tables["effacementJournal"] ?? []),
+      { tableCible: "email_outbox", ligneId: "o9", motif: "art17", le: new Date() },
+    ];
+    etat.tables["emailOutbox"] = [
+      { id: "o9", recipient: "x@example.invalid", sujet: "s", statut: "a_valider", effaceLe: null },
+      { id: "o8", recipient: "y@example.invalid", sujet: "t", statut: "a_valider", effaceLe: null },
+    ];
+    await rejouerEffacements({ appliquer: true });
+    const lignes = etat.tables["emailOutbox"]!;
+    expect(lignes).toHaveLength(2);
+    expect(lignes.find((l) => l["id"] === "o9")).toMatchObject({
+      sujet: "[effacé]",
+      statut: "refuse",
+    });
+    expect(lignes.find((l) => l["id"] === "o8")).toMatchObject({ sujet: "t", statut: "a_valider" });
   });
 
   it("🔑 CONTRE-TÉMOIN : à blanc, rien n'est écrit et les cibles revenues sont comptées", async () => {

@@ -984,6 +984,8 @@ model EmailOutbox {
   refuseAt            DateTime?         @map("refuse_at")
   refuseMotif         String?           @map("refuse_motif") @db.Text
   envoyeAt            DateTime?         @map("envoye_at")
+  /// Plan 39 — date de neutralisation RGPD (champs personnels vidés, ligne gardée).
+  effaceLe            DateTime?         @map("efface_le") @db.Timestamptz(3)
   createdAt           DateTime          @default(now()) @map("created_at")
   updatedAt           DateTime          @updatedAt @map("updated_at")
 
@@ -15975,6 +15977,8 @@ enum CibleEffacement {
   /// E-mail envoyé à la main depuis Zoho (`emails_zoho_envoyes.id`) neutralisé. Écrite par
   /// `rgpd-erase.ts` (effacement art. 17 et retrait) et rejouée après une restauration.
   emails_zoho_envoyes
+  /// Plan 39-3 — ligne de la corbeille d'envoi neutralisée (`email_outbox.id`).
+  email_outbox
 
   @@map("cible_effacement")
 }
