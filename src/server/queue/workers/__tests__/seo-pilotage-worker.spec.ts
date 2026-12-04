@@ -102,6 +102,8 @@ describe("worker seo-pilotage", () => {
       "ingestion-gsc-types",
       "apparences-gsc",
       "hote",
+      "controle-images",
+      "sources-site",
     ]) {
       expect(await runSeoPilotageJob(job(t))).toEqual({
         issue: "saute",
@@ -268,6 +270,15 @@ describe("worker seo-pilotage", () => {
     expect(await runSeoPilotageJob(job("exploration"))).toEqual({
       issue: "saute",
       motif: "exploration_eteinte",
+    });
+  });
+
+  it("exploration-dossiers : éteinte par défaut, saute sans appel réseau", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    delete process.env.EXPLORATION_DOSSIERS_ENABLED;
+    expect(await runSeoPilotageJob(job("exploration-dossiers"))).toEqual({
+      issue: "saute",
+      motif: "exploration_dossiers_eteinte",
     });
   });
 
