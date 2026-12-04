@@ -16,7 +16,7 @@ import { ImageResponse } from "@vercel/og";
 import { resolveVilleWithCopy } from "@/content/villes/resolve-with-copy";
 
 export const runtime = "edge";
-export const alt = "La Journée IA d’Axion-IA : audit et formation IA dans vos locaux";
+export const alt = "La Journée IA d’Axion-IA dans vos locaux, partout en France";
 export const size = { width: 1200, height: 675 };
 export const contentType = "image/png";
 
@@ -151,7 +151,9 @@ export default async function VilleOpengraphImage({ params }: Params) {
       >
         <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ fontWeight: 600 }}>
-            {isFr ? "Audit · Formation · Rapport chiffré" : "Audit · Formation · Rapport chiffré"}
+            {isFr
+              ? "Dans vos locaux · Gains chiffrés · Équipes formées"
+              : "Dans vos locaux · Gains chiffrés · Équipes formées"}
           </span>
           {seoHook && (
             <span style={{ fontSize: 18, opacity: 0.85, fontStyle: "italic" }}>{seoHook}</span>

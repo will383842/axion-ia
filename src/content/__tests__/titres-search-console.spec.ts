@@ -19,10 +19,11 @@ describe("titres Search Console", () => {
     expect(WILLIAMS_META_DESCRIPTION.length).toBeLessThanOrEqual(155);
   });
 
-  it("Auvergne-Rhône-Alpes : le titre annonce le bénéfice, pas seulement « La Journée IA »", () => {
+  it("Auvergne-Rhône-Alpes : le titre porte « Formation IA » et « chez vous »", () => {
     const r = REGIONS.find((x) => x.slug === "auvergne-rhone-alpes")!;
     const t = titreRegion(r);
-    expect(t).toMatch(/audit et formation/i);
+    expect(t).toContain("Formation IA");
+    expect(t).toContain("chez vous");
     expect(t.length).toBeLessThanOrEqual(60);
   });
 

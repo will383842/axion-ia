@@ -10,6 +10,7 @@
  *   - des emplacements `depuis=` que la page `/appel` accepte.
  */
 
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { VILLES_CORE } from "@/content/villes/core";
@@ -33,6 +34,8 @@ import {
   faqRegion,
   faqVille,
   h1Region,
+  paragrapheHeroRegion,
+  paragrapheHeroVille,
   h1Ville,
   paragrapheRegion,
   secteursLisibles,
@@ -109,11 +112,11 @@ describe("titles et descriptions des villes", () => {
 
   it("Brest : title, description et h1 attendus", () => {
     const brest = VILLES_CORE.find((v) => v.slug === "brest")!;
-    expect(titreVille(brest)).toBe("Journée IA à Brest : audit et formation IA · Axion-IA");
+    expect(titreVille(brest)).toBe("Formation IA à Brest : gains chiffrés, chez vous · Axion-IA");
     expect(descriptionVille(brest)).toMatch(
-      /^La Journée IA à Brest \(Finistère\) : audit dans vos locaux/,
+      /^Formation IA en entreprise à Brest \(Finistère\) : une journée dans vos locaux, comme partout en France\./,
     );
-    expect(h1Ville(brest)).toBe("La Journée IA à Brest : audit et formation IA dans vos locaux");
+    expect(h1Ville(brest)).toBe("Formation IA en entreprise à Brest : une journée dans vos locaux");
   });
 
   it("Sarcelles (ancien title de 95 caractères) tient sous 60", () => {
@@ -147,6 +150,7 @@ describe("textes visibles d'une ville", () => {
         titreVille(v),
         descriptionVille(v),
         h1Ville(v),
+        paragrapheHeroVille(v),
         ...enBrefVille(v, region, []),
         ...faqVille(v).flatMap((f) => [f.q, f.a]),
       ].join(" ");
@@ -229,10 +233,69 @@ describe("régions et hub", () => {
       const p = paragrapheRegion(r, { communes: 120, departements: 4, principales: ["A", "B"] });
       expect(p).toContain(`Journée IA ${enRegion(r)}`);
       expect(p).toContain("Nous n’avons pas de bureau dans chaque ville");
-      const textes = [titreRegion(r), descriptionRegion(r), h1Region(r), p]
+      const textes = [titreRegion(r), descriptionRegion(r), h1Region(r), paragrapheHeroRegion(r), p]
         .concat(faqRegion(r).flatMap((f) => [f.question, f.answer]))
         .join(" ");
       expect(sansMotInterdit(textes), r.slug).toEqual([]);
     }
+  });
+});
+
+const mots = (t: string) => t.split(/\s+/).filter(Boolean).length;
+
+describe("V2b : gabarits ville et région (F-V2b §1)", () => {
+  it("toutes les villes : titre 50-60, description 142-155, 1re phrase ≤ 120, 1er § 40-60 mots", () => {
+    const fautes: string[] = [];
+    for (const v of VILLES_CORE) {
+      const t = titreVille(v);
+      const d = descriptionVille(v);
+      const p = paragrapheHeroVille(v);
+      const premiere = d.split(/\.\s/)[0]!;
+      if (t.length > TITRE_MAX || t.length < 50) fautes.push(`titre ${v.slug} ${t.length}`);
+      if (d.length > DESCRIPTION_MAX) fautes.push(`description ${v.slug} ${d.length}`);
+      if (premiere.length > 120) fautes.push(`1re phrase ${v.slug} ${premiere.length}`);
+      if (mots(p) < 40 || mots(p) > 60) fautes.push(`1er § ${v.slug} ${mots(p)} mots`);
+      if (!/formation IA/i.test(t)) fautes.push(`titre sans « formation IA » ${v.slug}`);
+      if (/audit et formation/i.test(`${t} ${d} ${h1Ville(v)} ${p}`)) {
+        fautes.push(`« audit et formation » ${v.slug}`);
+      }
+    }
+    expect(fautes).toEqual([]);
+  });
+
+  it("toutes les régions : titre, description, H1 et 1er § dans les bornes", () => {
+    for (const r of REGIONS) {
+      const p = paragrapheHeroRegion(r);
+      expect(titreRegion(r).length, r.slug).toBeLessThanOrEqual(TITRE_MAX);
+      expect(titreRegion(r), r.slug).toMatch(/^Formation IA /);
+      expect(descriptionRegion(r).length, r.slug).toBeLessThanOrEqual(DESCRIPTION_MAX);
+      expect(mots(p), r.slug).toBeGreaterThanOrEqual(40);
+      expect(mots(p), r.slug).toBeLessThanOrEqual(60);
+      expect(`${titreRegion(r)} ${descriptionRegion(r)} ${h1Region(r)} ${p}`).not.toMatch(
+        /audit et formation|outre-mer/i,
+      );
+    }
+  });
+
+  it("les surcharges Poitiers, Annecy, Besançon : bornes, prix et délai par la constante", () => {
+    for (const slug of ["poitiers", "annecy", "besancon"]) {
+      const v = VILLES_CORE.find((x) => x.slug === slug)!;
+      const d = descriptionVille(v);
+      expect(d.length, slug).toBeGreaterThanOrEqual(140);
+      expect(d.length, slug).toBeLessThanOrEqual(DESCRIPTION_MAX);
+      expect(d, slug).toContain(PRIX);
+      expect(titreVille(v).length, slug).toBeLessThanOrEqual(TITRE_MAX);
+      expect(mots(paragrapheHeroVille(v)), slug).toBeLessThanOrEqual(60);
+      expect(h1Ville(v), slug).not.toMatch(/audit et formation/i);
+    }
+    expect(titreVille(VILLES_CORE.find((x) => x.slug === "annecy")!)).toContain("Annecy-le-Vieux");
+  });
+
+  it("aucune phrase ne lit epci.nom (Grenoble ne s'invite pas chez les voisines)", () => {
+    const src = readFileSync("src/content/villes/journee-ia-locale.ts", "utf8");
+    const surcharges = readFileSync("src/content/villes/surcharges-meta.ts", "utf8");
+    expect(src).not.toMatch(/epci/i);
+    expect(surcharges.replace(/\/\/.*$/gm, "")).not.toMatch(/epci/i);
+    expect(surcharges).not.toMatch(/from "@\/content\/villes"/);
   });
 });
