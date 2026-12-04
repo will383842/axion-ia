@@ -147,17 +147,17 @@ export const FORMATION_GAMME_IMAGE: Record<FormationGamme, { src: string; altFr:
   "ia-standard": {
     src: "/illustrations/formations/salle-formation-ia-entreprise-sur-site.avif",
     altFr:
-      "Formation IA en entreprise Axion-IA sur site — salle de formation avec un formateur IA expert et une équipe en atelier pratique.",
+      "Dans une salle lumineuse, une intervenante présente un schéma sur un écran mural à une équipe équipée d'ordinateurs portables",
   },
   "agents-automatisations": {
     src: "/illustrations/formations/formateur-ia-claude-atelier-pme.avif",
     altFr:
-      "Formation IA agents & automatisations Axion-IA — formateur expert accompagnant une équipe sur la mise en place de workflows automatisés.",
+      "Séance de formation en salle : l'intervenant au fond, un public nombreux assis, ordinateurs portables ouverts",
   },
   claude: {
     src: "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique.avif",
     altFr:
-      "Formation Claude d'Anthropic en entreprise Axion-IA — équipe en atelier pratique sur leurs propres cas d'usage.",
+      "Une dizaine de participants autour de tables avec ordinateurs portables, face à un formateur et à un grand écran",
   },
 };
 
@@ -193,22 +193,22 @@ const FORMATION_SCENE_PHOTOS: ReadonlyArray<{ src: string; altFr: string }> = [
   {
     src: "/illustrations/formations/salle-formation-ia-entreprise-sur-site.avif",
     altFr:
-      "Formation IA en entreprise Axion-IA — salle de formation sur site, dans les locaux du client, animée par un formateur IA expert.",
+      "Dans une salle lumineuse, une intervenante présente un schéma sur un écran mural à une équipe équipée d'ordinateurs portables",
   },
   {
     src: "/illustrations/formations/equipe-pme-formation-ia-atelier-pratique.avif",
     altFr:
-      "Équipe en atelier pratique pendant une formation IA Axion-IA — mise en application sur les vrais outils et cas d'usage de l'entreprise.",
+      "Une dizaine de participants autour de tables avec ordinateurs portables, face à un formateur et à un grand écran",
   },
   {
     src: "/illustrations/formations/formateur-ia-claude-atelier-pme.avif",
     altFr:
-      "Formateur IA expert Axion-IA accompagnant une équipe pendant un atelier de formation en entreprise.",
+      "Séance de formation en salle : l'intervenant au fond, un public nombreux assis, ordinateurs portables ouverts",
   },
   {
     src: "/illustrations/formations/bilan-formation-ia-equipe-autonome.avif",
     altFr:
-      "Bilan de fin de formation IA Axion-IA — équipe désormais autonome sur ses nouveaux réflexes IA.",
+      "Une présentatrice debout devant un écran géant, face à un public installé sur des canapés dans un loft aménagé",
   },
 ];
 

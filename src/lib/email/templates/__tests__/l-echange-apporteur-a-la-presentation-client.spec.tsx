@@ -51,14 +51,15 @@ function texte(html: string): string {
 }
 
 describe("échange apporteur — la présentation des clients", () => {
-  it("confirmation : le récapitulatif (quand, durée, format) vient AVANT « Bonjour »", async () => {
+  it("confirmation : la salutation ouvre, puis le récapitulatif (quand, durée, format) vient avant le corps", async () => {
     const t = texte((await rendre("confirmation", { lieu: LIEN_VISIO })).html);
     const recap = t.indexOf("Votre rendez-vous");
     expect(recap).toBeGreaterThan(-1);
     expect(t).toContain("vendredi 9 octobre à 11:30");
     expect(t).toContain("15 minutes");
     expect(t).toContain("Visioconférence");
-    expect(recap).toBeLessThan(t.indexOf("Bonjour Léa"));
+    expect(t.indexOf("Bonjour Léa")).toBeLessThan(recap);
+    expect(recap).toBeLessThan(t.indexOf("Ce qui se passe maintenant"));
     expect(t).toContain("Ce qui se passe maintenant");
   });
 

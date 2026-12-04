@@ -1,3 +1,5 @@
+import { altSecteur } from "@/content/secteurs/alt-secteurs";
+
 /**
  * Illustrations « Exemples types, par secteur » de /journee-ia — source commune de la page
  * (alt) et du manifeste d'images du sitemap (`lib/seo/page-images.ts`). Un test garde
@@ -11,5 +13,8 @@ export const ILLUSTRATIONS_JOURNEE_IA: ReadonlyArray<{ secteur: string; image: s
   { secteur: "Services et conseil", image: "comptabilite_finance" },
 ];
 
-export const altIllustrationSecteur = (secteur: string): string =>
-  `Illustration du secteur « ${secteur} » : un exemple d’usage de l’IA en une journée.`;
+/** Alt = ce que montre la photo du secteur (V8) ; repli sur le libellé si le secteur est inconnu. */
+export const altIllustrationSecteur = (secteur: string): string => {
+  const entree = ILLUSTRATIONS_JOURNEE_IA.find((e) => e.secteur === secteur);
+  return entree ? altSecteur(entree.image) : `Illustration du secteur « ${secteur} »`;
+};
