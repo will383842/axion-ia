@@ -242,7 +242,7 @@ export const FICHE_PARIS: FicheLocale = {
       "Paris compte 164 575 établissements employeurs privés et 1 607 723 salariés au 31 décembre 2025 (Urssaf, sur les vingt arrondissements). À cette échelle, les activités scientifiques, techniques et les services administratifs pèsent 54 135 établissements, plus du double du commerce (23 884). Viennent ensuite l’hébergement-restauration (18 322) et les autres services (15 090). L’information et la communication, avec 15 457 établissements, emploie 210 525 salariés. Ces volumes dépassent largement ceux de toutes les autres villes de ce site.",
     ecosysteme:
       "La capitale réunit Sorbonne Université et Université Paris Cité, deux universités de recherche. Cap Digital se présente comme le pôle européen de la transition numérique et écologique, et la CCI Paris Île-de-France accompagne la création et le développement des entreprises. Ces quatre institutions publiques ou consulaires situent le territoire, sans lien contractuel avec nous. Leur liste n’est pas exhaustive : elle s’arrête à ce que nous avons pu lire sur leurs sites officiels.",
-    zone: "Paris appartient à la Métropole du Grand Paris, qui regroupe 130 communes et 7 142 540 habitants. Nous intervenons chez le client, dans Paris intra-muros comme dans la petite couronne, sans local ni bureau à Paris. Les communes voisines, d’Antony à Argenteuil en passant par Alfortville et Arcueil, relèvent du même cadre. Chaque Journée IA se prépare lors d’un Diagnostic IA gratuit de 45 minutes.",
+    zone: "Paris appartient à la Métropole du Grand Paris, qui regroupe 130 communes et 7 142 540 habitants. Nous intervenons chez le client, dans Paris intra-muros comme dans la petite couronne, sans local ni bureau à Paris. Les autres communes de la Métropole, d’Antony à Argenteuil en passant par Alfortville et Arcueil, relèvent du même cadre. Chaque Journée IA se prépare lors d’un Diagnostic IA gratuit de 45 minutes.",
   },
   faqLocale: [
     {
@@ -255,7 +255,7 @@ export const FICHE_PARIS: FicheLocale = {
     },
     {
       q: "Le numérique parisien change-t-il quelque chose à la Journée IA ?",
-      a: "L’Urssaf recense 15 457 établissements d’information et de communication à Paris, avec 210 525 salariés ; Cap Digital et les universités citées plus haut montrent un écosystème dense. Cela ne modifie pas la méthode : nous partons de vos tâches répétitives et vous repartez avec des cas d’usage priorisés. Les liens officiels figurent en bas de page.",
+      a: "L’Urssaf recense 15 457 établissements d’information et de communication à Paris, avec 210 525 salariés ; Cap Digital et les universités montrent un écosystème dense. Cela ne modifie pas la méthode : nous partons de vos tâches répétitives, de vos dossiers et de vos outils, et vous repartez avec des cas d’usage priorisés.",
     },
   ],
 };

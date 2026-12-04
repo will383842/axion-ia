@@ -107,11 +107,11 @@ vi.mock("@/lib/prisma", () => {
   tx["$queryRaw"] = async () => [{ ok: true }];
   // Ordre des écritures qui comptent : neutralisation Zoho, puis retrait des adresses.
   const zoho = tx["emailZohoEnvoye"] as ReturnType<typeof modele>;
-  const zohoUpdate = zoho.updateMany;
-  zoho.updateMany = async (args) => {
+  const zohoUpdate = zoho.findMany;
+  zoho.findMany = async (args) => {
     etat.ordre.push("zoho");
     etat.zohoHashes.push(
-      (args.where as { destinataireHash: { in: string[] } }).destinataireHash.in,
+      (args?.where as { destinataireHash: { in: string[] } }).destinataireHash.in,
     );
     return zohoUpdate(args);
   };
@@ -254,6 +254,23 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
     expect(etat.ordre.indexOf("zoho")).toBeLessThan(etat.ordre.indexOf("retrait-adresses"));
     // Relancée après le retrait (fenêtre de concurrence), idempotente.
     expect(etat.ordre.lastIndexOf("zoho")).toBeGreaterThan(etat.ordre.indexOf("retrait-adresses"));
+  });
+
+  it("🔴 une ligne Zoho journalisée à l'origine est rejouée par son identifiant, jamais supprimée", async () => {
+    etat.tables["effacementJournal"] = [
+      ...(etat.tables["effacementJournal"] ?? []),
+      { tableCible: "emails_zoho_envoyes", ligneId: "z9", motif: "art17", le: new Date() },
+    ];
+    etat.tables["emailZohoEnvoye"] = [
+      { id: "z9", destinataireHash: "h:inconnu-du-contact", objet: "x", effaceLe: null },
+      { id: "z8", destinataireHash: "h:inconnu-du-contact", objet: "y", effaceLe: null },
+    ];
+    await rejouerEffacements({ appliquer: true });
+    const lignes = etat.tables["emailZohoEnvoye"]!;
+    expect(lignes).toHaveLength(2);
+    expect(lignes.find((l) => l["id"] === "z9")).toMatchObject({ objet: "" });
+    expect(lignes.find((l) => l["id"] === "z9")!["effaceLe"]).toBeInstanceOf(Date);
+    expect(lignes.find((l) => l["id"] === "z8")).toMatchObject({ objet: "y", effaceLe: null });
   });
 
   it("🔑 CONTRE-TÉMOIN : à blanc, rien n'est écrit et les cibles revenues sont comptées", async () => {

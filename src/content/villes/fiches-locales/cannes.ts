@@ -91,10 +91,10 @@ export const FICHE_CANNES: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Selon l’Urssaf, Cannes comptait fin 2025 4 026 employeurs privés pour 27 521 salariés. Le commerce a le plus d’établissements (986), mais l’hébergement et la restauration emploient davantage : 7 095 salariés dans 631 établissements, contre 5 590 pour le commerce. Les activités immobilières (312 établissements) en comptent presque autant que l’administration, l’enseignement et la santé privés (316). Seuls quatre établissements de fabrication de matériels de transport emploient 1 744 personnes.",
+      "Selon l’Urssaf, Cannes comptait fin 2025 4 026 employeurs privés pour 27 521 salariés. Le commerce a le plus d’établissements (986), mais l’hébergement et la restauration emploient davantage : 7 095 salariés pour 631 établissements, contre 5 590 pour le commerce. Les activités immobilières (312 établissements) en comptent presque autant que l’administration, l’enseignement et la santé privés (316). Seuls 4 établissements de fabrication de matériels de transport emploient 1 744 personnes.",
     ecosysteme:
-      "Université Côte d’Azur a reçu en 2020 les clés de son campus cannois de Bastide Rouge, consacré aux industries culturelles et créatives, et dispose aussi d’un site à SophiaTech, dans le technopôle de Sophia Antipolis. L’aéroport de Cannes-Mandelieu, géré par Aéroports de la Côte d’Azur, se positionne sur l’aviation générale et d’affaires. La CCI Nice Côte d’Azur accompagne les entreprises des Alpes-Maritimes. Aucun lien ne nous unit à ces trois organismes : ils dessinent le paysage cannois, sans plus.",
-    zone: "À la tête de l’agglomération Cannes Pays de Lérins (159 187 habitants, cinq communes), Cannes côtoie Le Cannet, Mandelieu-la-Napoule, Mougins et Théoule-sur-Mer. Pas de local ici : nous nous installons chez vous dès le matin, le temps d’un audit (2 à 4 h), avant une formation de quatre heures réservée à 15 personnes au plus. Quarante-cinq minutes d’échange offertes en amont, le Diagnostic IA, fixent le lieu et dégagent les tâches qui se répètent.",
+      "Côté enseignement supérieur, Université Côte d’Azur dispose d’un campus cannois à Bastide Rouge, consacré aux industries culturelles et créatives, et d’un site à SophiaTech. L’aéroport de Cannes-Mandelieu accueille l’aviation générale et d’affaires ; la CCI Nice Côte d’Azur accompagne les entreprises des Alpes-Maritimes. Le Palais des Festivals, au bout de la Croisette, donne à la ville son calendrier d’événements.",
+    zone: "L’agglomération Cannes Pays de Lérins (159 187 habitants) réunit 5 communes : Cannes, Le Cannet, Mandelieu-la-Napoule, Mougins et Théoule-sur-Mer. Une entreprise de n’importe laquelle de ces 5 communes peut réserver au même titre qu’une entreprise cannoise. Du Cannet à Théoule-sur-Mer, la journée se déroule chez le client ; un échange préalable gratuit en fixe le lieu.",
   },
   faqLocale: [
     {
@@ -103,7 +103,7 @@ export const FICHE_CANNES: FicheLocale = {
     },
     {
       q: "Une entreprise du Cannet ou de Mougins peut-elle réserver ?",
-      a: "Oui : Le Cannet, Mougins, Mandelieu-la-Napoule et Théoule-sur-Mer forment avec Cannes l’agglomération Cannes Pays de Lérins, et leurs entreprises peuvent réserver comme celles de la ville centre. Nous n’avons pas de bureau dans les Alpes-Maritimes ; audit et formation se tiennent chez vous, 15 personnes au maximum. Le Diagnostic IA offert règle le lieu et la date.",
+      a: "Oui : Le Cannet, Mougins, Mandelieu-la-Napoule et Théoule-sur-Mer forment avec Cannes l’agglomération Cannes Pays de Lérins, et leurs entreprises peuvent réserver au même titre que celles de la ville centre. Le groupe compte 15 personnes au maximum. On arrête le lieu et la date au premier échange gratuit.",
     },
     {
       q: "Que montrent les chiffres de l’immobilier à Cannes ?",

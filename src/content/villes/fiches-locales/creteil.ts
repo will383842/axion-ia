@@ -218,10 +218,10 @@ export const FICHE_CRETEIL: FicheLocale = {
   ],
   prose: {
     tissu:
-      "À Créteil, l’Urssaf recensait fin 2025 2 073 établissements employeurs privés et 33 553 salariés. Le commerce est premier par les établissements (449), devant les services scientifiques, techniques et administratifs (389), mais ces derniers emploient davantage : 8 820 salariés contre 6 214. L’enseignement, la santé et l’action sociale privés comptent 4 713 salariés dans 208 établissements, l’hébergement et la restauration 3 072 salariés dans 208. Les transports regroupent 119 établissements et 2 207 salariés. Les activités immobilières tiennent peu de place en établissements (49) mais comptent 1 273 salariés, et les autres industries 21 établissements pour 1 458 salariés : ce sont des employeurs rares et sensiblement plus grands que la moyenne communale.",
+      "À Créteil, l’Urssaf recensait fin 2025 2 073 établissements employeurs privés et 33 553 salariés. Le commerce est premier par les établissements (449), devant les services scientifiques, techniques et administratifs (389), mais ces derniers emploient davantage : 8 820 salariés contre 6 214. L’enseignement, la santé et l’action sociale privés comptent 4 713 salariés pour 208 établissements, l’hébergement et la restauration 3 072 salariés dans 208. Les transports regroupent 119 établissements et 2 207 salariés. Les activités immobilières tiennent peu de place en établissements (49) mais comptent 1 273 salariés, et les autres industries 21 établissements pour 1 458 salariés : ce sont des employeurs rares et sensiblement plus grands que la moyenne communale. La construction aligne 211 établissements et 2 344 salariés, les autres services 210 établissements et 1 465 salariés, l’information et la communication 88 établissements et 464 salariés.",
     ecosysteme:
-      "Créteil accueille le siège et le campus Centre de l’Université Paris-Est Créteil (UPEC), avenue du Général-de-Gaulle, selon l’annuaire du ministère de l’Enseignement supérieur. Au-delà, trois noms régionaux : Cap Digital, pôle de compétitivité francilien du numérique et de l’écologie ; Systematic Paris-Region, réseau d’innovation qui mise sur les Deep Tech ; la CCI Paris Île-de-France, à qui les entreprises s’adressent pour un conseil ou une formation. Aucun de ces organismes n’est notre partenaire ; nous les nommons pour situer le paysage, pas pour revendiquer une proximité.",
-    zone: "Alfortville, Maisons-Alfort, Saint-Maur-des-Fossés, Bonneuil-sur-Marne et Choisy-le-Roi appartiennent, comme Créteil, à la Métropole du Grand Paris, forte de 130 communes et de 7 142 540 habitants. Une équipe de l’une d’elles suit le même chemin : un premier échange gratuit fixe le lieu, puis la journée enchaîne un audit le matin et, l’après-midi, une formation ouverte à 15 personnes au plus.",
+      "Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France donnent la lecture régionale de l’innovation et de l’entreprise. Ils sont cités comme repères publics, sans partenariat avec nous : la Journée IA ne dépend d’aucun d’eux et part des devis, des plannings et des courriels que chaque équipe traite à Créteil même.",
+    zone: "À Créteil, le centre ancien, autour de l’église Saint-Christophe et de son clocher-donjon, côtoie le lac artificiel qui structure la ville nouvelle, et le bassin se prolonge le long de la Marne et de la Seine : Alfortville, Maisons-Alfort, Saint-Maur-des-Fossés, Bonneuil-sur-Marne et Choisy-le-Roi appartiennent, comme Créteil, à la Métropole du Grand Paris, forte de 130 communes et de 7 142 540 habitants. Le programme s’installe chez le client, à Créteil ou dans les communes voisines ; le lieu et la date sont convenus lors d’un premier entretien gratuit.",
   },
   faqLocale: [
     {
@@ -234,7 +234,7 @@ export const FICHE_CRETEIL: FicheLocale = {
     },
     {
       q: "Une entreprise d’Alfortville ou de Maisons-Alfort peut-elle réserver ?",
-      a: "Oui : ces deux communes appartiennent, comme Créteil, aux 130 communes de la Métropole du Grand Paris. Observation et formation ont lieu dans vos locaux, à raison de 15 participants au plus. La date et l’adresse se choisissent à l’occasion du premier échange, qui précède toute réservation.",
+      a: "Oui : ces deux communes appartiennent, comme Créteil, aux 130 communes de la Métropole du Grand Paris, et leurs entreprises peuvent aussi réserver. La formation accueille 15 participants au plus. La date et l’adresse se choisissent à l’occasion du premier échange gratuit.",
     },
   ],
   identite: {
