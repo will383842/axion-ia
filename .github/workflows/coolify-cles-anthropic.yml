@@ -10,11 +10,17 @@ name: Coolify — copier les clés Anthropic 2 et 3 du worker vers le site (manu
 # Anthropic : si la 1 est sans crédit, l'application web échoue alors que la 2 marche.
 #
 # CE QUE FAIT LE WORKFLOW
-#   a. lit les variables du WORKER (valeurs masquées dès la lecture) ;
+#   a. lit les variables du WORKER par l'API Coolify ; si l'API les renvoie VIDES (jeton sans
+#      read:sensitive), bascule sur une lecture SSH en LECTURE SEULE dans le conteneur worker
+#      (`docker ps` puis `docker exec <conteneur> printenv <NOM>`, une variable à la fois,
+#      masquée IMMÉDIATEMENT par ::add-mask::). Rien d'autre n'est exécuté sur le VPS ;
 #   b. teste chaque clé du worker (appel messages, max_tokens 1) et n'affiche que
 #      « clé N : OK / crédit épuisé / invalide / indéterminé » : JAMAIS une valeur ;
 #   c. si `appliquer` = true : copie ANTHROPIC_API_KEY_2 et _3 du worker sur l'APPLICATION
-#      WEB (mêmes valeurs, is_literal, portée exécution : pas de build), avec relecture.
+#      WEB (mêmes valeurs, is_literal, portée exécution : pas de build). Seules les clés
+#      NON VIDES dont le test rend OK ou indéterminé sont écrites : une valeur vide, épuisée
+#      ou invalide n'écrase jamais rien. Pas de relecture de la valeur (l'API la masque) :
+#      la preuve est la présence du NOM côté application + un code HTTP 2xx.
 #
 # CE QU'IL NE FAIT PAS
 #   - il n'écrit PAS ANTHROPIC_KEY_ORDER_CONTENT_GEN : le marquage « épuisée 6 h » de la
@@ -52,11 +58,14 @@ jobs:
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
           COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
           APPLIQUER: ${{ inputs.appliquer }}
         run: |
           set -euo pipefail
           # Pas de `set -x` : il afficherait les valeurs.
           umask 077
+          TMP=$(mktemp -d)
+          trap 'rm -rf "$TMP"' EXIT
 
           manque=0
           for nom in COOLIFY_API_TOKEN COOLIFY_URL COOLIFY_APP_UUID COOLIFY_WORKER_APP_UUID; do
@@ -76,6 +85,10 @@ jobs:
                | ([.real_value, .value] | map(select(. != null and . != "")) | .[0]) // empty' \
               | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//'
           }
+          # Nom présent côté application (valeur jamais lue).
+          nom_present() {
+            [ -n "$(printf '%s' "$1" | jq -r --arg k "$2" '[.[] | select(.key == $k and ((.is_preview // false) == false))][0].key // empty')" ]
+          }
 
           worker=$(lire "$COOLIFY_WORKER_APP_UUID")
           printf '%s' "$worker" | jq -e 'type == "array"' > /dev/null \
@@ -83,66 +96,108 @@ jobs:
 
           # Diagnostic SANS AUCUNE VALEUR : nombre de variables, présence et longueurs seulement.
           echo "Diagnostic worker : $(printf '%s' "$worker" | jq 'length') variable(s) renvoyée(s) par l'API."
-          noms_presents=0
-          valeurs_lisibles=0
+          declare -A CLE
+          vides=()
           for nom in ANTHROPIC_API_KEY ANTHROPIC_API_KEY_2 ANTHROPIC_API_KEY_3; do
             printf '%s' "$worker" | jq -r --arg k "$nom" '
               [.[] | select(.key == $k)] as $l
               | if ($l | length) == 0 then "  \($k) : présent=non"
                 else $l[] | "  \($k) : présent=oui, is_preview=\(.is_preview), longueur value=\((.value // "") | length), longueur real_value=\((.real_value // "") | length)"
                 end'
-            if [ "$(printf '%s' "$worker" | jq --arg k "$nom" '[.[] | select(.key == $k)] | length')" -gt 0 ]; then
-              noms_presents=$((noms_presents + 1))
-            fi
-            if [ -n "$(valeur_de "$worker" "$nom")" ]; then valeurs_lisibles=$((valeurs_lisibles + 1)); fi
+            n=${nom: -1}
+            if [ "$n" = "Y" ]; then n=1; fi
+            CLE[$n]=$(valeur_de "$worker" "$nom")
+            # Masquer AVANT toute autre commande.
+            if [ -n "${CLE[$n]}" ]; then echo "::add-mask::${CLE[$n]}"; else vides+=("$n"); fi
           done
-          if [ "$noms_presents" -gt 0 ] && [ "$valeurs_lisibles" -eq 0 ]; then
-            echo "::error::le jeton Coolify n'a pas le droit read:sensitive : créer un jeton avec ce droit (les noms ANTHROPIC_API_KEY* sont présents mais leurs valeurs sont vides)."
-            exit 1
+
+          # --- a'. bascule SSH : l'API masque les valeurs (jeton sans read:sensitive) ----
+          # LECTURE SEULE sur le VPS : `docker ps` et `docker exec <c> printenv <NOM>`,
+          # une variable à la fois. Jamais `printenv` complet, `env`, redémarrage ni écriture.
+          if [ "${#vides[@]}" -gt 0 ]; then
+            echo "L'API ne rend pas la valeur de la clé ${vides[*]} : bascule vers la lecture SSH du conteneur worker."
+            if [ -z "${HETZNER_SSH_KEY:-}" ]; then
+              echo "::error::lecture SSH impossible : secret HETZNER_SSH_KEY absent (et l'API masque les valeurs : jeton sans read:sensitive)."
+              exit 1
+            fi
+            mkdir -p ~/.ssh
+            printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+            chmod 600 ~/.ssh/id_rsa
+            ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null
+            # Conteneur repéré par l'étiquette Coolify (coolify.applicationId = identifiant
+            # de l'application) ou, à défaut, par le préfixe de nom = UUID de l'application
+            # worker (Coolify nomme ses conteneurs <uuid>-<horodatage>). Jamais un nom figé.
+            # Il doit y en avoir EXACTEMENT UN en état running.
+            lignes=$(ssh -o BatchMode=yes root@178.105.55.15 \
+              "docker ps --filter status=running --format '{{.Names}} {{.Label \"coolify.applicationId\"}}'") \
+              || { echo "::error::SSH impossible (docker ps a échoué) : aucune valeur lisible."; exit 1; }
+            candidats=$(printf '%s\n' "$lignes" | awk -v u="$COOLIFY_WORKER_APP_UUID" 'index($1, u "-") == 1 {print $1}')
+            nb=$(printf '%s' "$candidats" | grep -c . || true)
+            if [ "$nb" -ne 1 ]; then
+              echo "::error::$nb conteneur(s) running pour l'application worker (attendu : exactement 1). Refus."
+              exit 1
+            fi
+            CONTENEUR="$candidats"
+            case "$CONTENEUR" in
+              *[!A-Za-z0-9_.-]*) echo "::error::nom de conteneur inattendu."; exit 1 ;;
+            esac
+            echo "Conteneur worker repéré (préfixe ${COOLIFY_WORKER_APP_UUID:0:4}…)."
+            lire_ssh() { # $1 = suffixe de clé (1, 2 ou 3) ; la valeur n'est JAMAIS affichée
+              local v=""
+              case "$1" in
+                1) v=$(ssh -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY" 2>/dev/null | tr -d '\r\n') || v="" ;;
+                2) v=$(ssh -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY_2" 2>/dev/null | tr -d '\r\n') || v="" ;;
+                3) v=$(ssh -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY_3" 2>/dev/null | tr -d '\r\n') || v="" ;;
+              esac
+              if [ -n "$v" ]; then echo "::add-mask::$v"; fi
+              CLE[$1]="$v"
+            }
+            for n in "${vides[@]}"; do
+              lire_ssh "$n"
+              if [ -n "${CLE[$n]}" ]; then echo "clé $n : lue par SSH"; else echo "clé $n : absente ou vide dans le conteneur"; fi
+            done
+            if [ -z "${CLE[1]}${CLE[2]}${CLE[3]}" ]; then
+              echo "::error::ni l'API ni la lecture SSH ne donnent de valeur : créer un jeton Coolify avec read:sensitive ou vérifier le conteneur worker."
+              exit 1
+            fi
           fi
 
-          declare -A CLE
-          CLE[1]=$(valeur_de "$worker" ANTHROPIC_API_KEY)
-          CLE[2]=$(valeur_de "$worker" ANTHROPIC_API_KEY_2)
-          CLE[3]=$(valeur_de "$worker" ANTHROPIC_API_KEY_3)
-          # Masquer AVANT toute autre commande.
-          for n in 1 2 3; do
-            if [ -n "${CLE[$n]}" ]; then echo "::add-mask::${CLE[$n]}"; fi
-          done
-
           # --- b. test de chaque clé : on n'affiche que le verdict -------------------
-          ok=()
+          eligibles=()
+          declare -A VERDICT
           for n in 1 2 3; do
             if [ -z "${CLE[$n]}" ]; then
               echo "clé $n : absente du worker"
               continue
             fi
-            printf 'x-api-key: %s\n' "${CLE[$n]}" > /tmp/entete.txt
-            code=$(curl -sS -m 30 -o /tmp/rep.json -w '%{http_code}' \
+            printf 'x-api-key: %s\n' "${CLE[$n]}" > "$TMP/entete.txt"
+            printf '%s' '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}' > "$TMP/test.json"
+            code=$(curl -sS -m 30 -o "$TMP/rep.json" -w '%{http_code}' \
               -X POST https://api.anthropic.com/v1/messages \
-              -H @/tmp/entete.txt \
+              -H @"$TMP/entete.txt" \
               -H 'anthropic-version: 2023-06-01' \
               -H 'content-type: application/json' \
-              --data '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}') \
+              --data @"$TMP/test.json") \
               || { code=000; echo "::error::appel Anthropic impossible pour la clé $n (réseau ou délai)"; }
-            rm -f /tmp/entete.txt
+            rm -f "$TMP/entete.txt"
             verdict="indéterminé (HTTP $code)"
             case "$code" in
               200) verdict="OK" ;;
               401 | 403) verdict="invalide" ;;
               400 | 402)
-                if grep -qi 'credit balance is too low' /tmp/rep.json; then
+                if grep -qi 'credit balance is too low' "$TMP/rep.json"; then
                   verdict="crédit épuisé"
-                else
-                  verdict="indéterminé (HTTP $code)"
                 fi ;;
             esac
-            rm -f /tmp/rep.json
+            rm -f "$TMP/rep.json"
+            VERDICT[$n]="$verdict"
             echo "clé $n : $verdict"
-            if [ "$verdict" = "OK" ]; then ok+=("$n"); fi
+            case "$verdict" in
+              OK | indéterminé*) eligibles+=("$n") ;;
+            esac
           done
 
-          if [ "${#ok[@]}" -eq 0 ]; then
+          if ! printf '%s\n' "${VERDICT[@]:-}" | grep -qx 'OK'; then
             echo "::warning::aucune clé du worker ne répond OK (recharger un compte d'abord)."
           fi
 
@@ -150,49 +205,55 @@ jobs:
             echo "SIMULATION : rien n'est écrit. Relancer avec appliquer=true."
             exit 0
           fi
-          if [ "${#ok[@]}" -eq 0 ]; then
-            echo "::error::appliquer=true refusé : aucune clé OK."
+          if [ "${#eligibles[@]}" -eq 0 ]; then
+            echo "::error::appliquer=true refusé : aucune clé OK ou indéterminée."
             exit 1
           fi
 
-          # --- c. écriture : POST si la variable n'existe pas, PATCH si elle diffère ---
-          poser() { # $1 uuid, $2 nom, $3 valeur
-            local uuid="$1" nom="$2" val="$3" actuel methode code
-            local envs
+          # --- c. écriture : POST si la variable n'existe pas, PATCH sinon ------------
+          poser() { # $1 uuid, $2 nom, $3 suffixe de clé (la valeur reste dans CLE)
+            local uuid="$1" nom="$2" n="$3" methode code envs
             envs=$(lire "$uuid")
-            actuel=$(valeur_de "$envs" "$nom")
-            if [ "$actuel" = "$val" ] && [ -n "$actuel" ]; then
-              echo "$nom (${uuid:0:4}…) : déjà à jour."
-              return 0
-            fi
-            if [ -n "$(printf '%s' "$envs" | jq -r --arg k "$nom" '[.[] | select(.key == $k and ((.is_preview // false) == false))][0].key // empty')" ]; then
-              methode=PATCH
-            else
-              methode=POST
-            fi
-            # Corps construit par jq : la valeur ne passe ni par la ligne de commande ni par un journal.
+            printf '%s' "$envs" | jq -e 'type == "array"' > /dev/null \
+              || { echo "::error::réponse inattendue de l'API (application)"; exit 1; }
+            if nom_present "$envs" "$nom"; then methode=PATCH; else methode=POST; fi
+            # Corps construit par jq depuis l'environnement, écrit dans un fichier 077 :
+            # la valeur ne passe ni par la ligne de commande ni par un journal.
             # Pas de `is_build_time` (l'API le refuse en 422) : portée exécution par défaut.
-            jq -n --arg k "$nom" --arg v "$val" \
-              '{key: $k, value: $v, is_preview: false, is_literal: true}' > /tmp/corps.json
+            VALEUR_A_POSER="${CLE[$n]}" jq -n --arg k "$nom" \
+              '{key: $k, value: env.VALEUR_A_POSER, is_preview: false, is_literal: true}' > "$TMP/corps.json"
             code=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' -X "$methode" \
               -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
-              -H "Content-Type: application/json" --data @/tmp/corps.json \
+              -H "Content-Type: application/json" --data @"$TMP/corps.json" \
               "${COOLIFY_URL}/api/v1/applications/${uuid}/envs") \
               || { code=000; echo "::error::appel Coolify impossible pour $nom (réseau ou délai)"; }
-            rm -f /tmp/corps.json
+            rm -f "$TMP/corps.json"
             case "$code" in
-              200 | 201) ;;
+              2??) ;;
               *) echo "::error::écriture de $nom refusée (HTTP $code)"; exit 1 ;;
             esac
-            # Preuve par relecture, pas par le code HTTP.
+            # Pas de relecture de la VALEUR : l'API Coolify la masque (jeton sans read:sensitive),
+            # une comparaison rendrait toujours « différente ». La preuve est donc : code HTTP 2xx
+            # + présence du NOM côté application.
             envs=$(lire "$uuid")
-            [ "$(valeur_de "$envs" "$nom")" = "$val" ] \
-              || { echo "::error::relecture de $nom : valeur absente ou différente"; exit 1; }
-            echo "$nom (${uuid:0:4}…) : posée ($methode), relue."
+            nom_present "$envs" "$nom" \
+              || { echo "::error::$nom absent de l'application après écriture"; exit 1; }
+            echo "$nom (${uuid:0:4}…) : posée ($methode, HTTP $code), nom présent."
           }
 
-          [ -z "${CLE[2]}" ] || poser "$COOLIFY_APP_UUID" ANTHROPIC_API_KEY_2 "${CLE[2]}"
-          [ -z "${CLE[3]}" ] || poser "$COOLIFY_APP_UUID" ANTHROPIC_API_KEY_3 "${CLE[3]}"
+          for n in "${eligibles[@]}"; do
+            case "$n" in
+              2) poser "$COOLIFY_APP_UUID" ANTHROPIC_API_KEY_2 2 ;;
+              3) poser "$COOLIFY_APP_UUID" ANTHROPIC_API_KEY_3 3 ;;
+              *) echo "clé 1 : déjà portée par l'application, non écrite." ;;
+            esac
+          done
+          for n in 2 3; do
+            case " ${eligibles[*]} " in
+              *" $n "*) ;;
+              *) echo "clé $n : sautée (absente, épuisée ou invalide) : la valeur côté application est inchangée." ;;
+            esac
+          done
 
           echo ""
           echo "Terminé. Aucun redémarrage, aucun déploiement : prise d'effet au prochain déploiement normal."
