@@ -1,0 +1,101 @@
+name: GSC export des requêtes (chiffré, à la demande)
+
+# Export Search Console (lecture seule) des 16 derniers mois, fin = J-3, en
+# page × query puis page × query × device, searchType web, paginé (25 000 lignes).
+#
+# 🔐 DÉPÔT PUBLIC, JOURNAUX PUBLICS : les requêtes de recherche ne doivent jamais
+# apparaître en clair, ni dans les logs ni dans un artefact. Seuls des comptes de
+# lignes sont affichés. Le CSV est compressé puis chiffré (AES-256-CBC, clé
+# aléatoire elle-même chiffrée RSA-OAEP avec la clé PUBLIQUE du dépôt). Seuls
+# les fichiers chiffrés sont publiés (1 jour). Le déchiffrement se fait hors
+# ligne avec la clé privée, qui n'est jamais dans le dépôt.
+#
+# Déclenchement : workflow_dispatch uniquement. Auth : mêmes secrets / variable
+# que gsc-search-analytics-weekly.yml.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    name: GSC export requêtes → artefact chiffré
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Export, compression, chiffrement
+        env:
+          GSC_OAUTH_CLIENT_ID: ${{ secrets.GSC_OAUTH_CLIENT_ID }}
+          GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
+          GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
+          GSC_PROPERTY_URL: ${{ vars.GSC_PROPERTY_URL }}
+        run: |
+          set -euo pipefail
+          # Jamais de `set -x` : il afficherait des chemins et des données.
+          if [ -z "${GSC_OAUTH_REFRESH_TOKEN:-}" ] || [ -z "${GSC_OAUTH_CLIENT_ID:-}" ] || [ -z "${GSC_OAUTH_CLIENT_SECRET:-}" ]; then
+            echo "::error::Secrets GSC_OAUTH_* absents — export impossible"
+            exit 1
+          fi
+
+          mkdir -p work upload
+          # Une seule clé symétrique pour les deux fichiers, chiffrée une fois.
+          openssl rand -out work/k.bin 32
+
+          exporter() {
+            nom="$1"; dims="$2"
+            node scripts/perf/export-gsc-search-analytics.mjs \
+              --dimensions "$dims" --out "work/$nom.csv" --paginate
+            gzip -f "work/$nom.csv"
+            openssl enc -aes-256-cbc -pbkdf2 -salt \
+              -in "work/$nom.csv.gz" -out "upload/$nom.csv.gz.enc" \
+              -pass file:work/k.bin
+            shred -u "work/$nom.csv.gz"
+          }
+
+          exporter export-page-query page,query
+          exporter export-page-query-device page,query,device
+
+          openssl pkeyutl -encrypt -pubin -inkey scripts/perf/gsc-export-public-key.pem \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
+            -in work/k.bin -out upload/k.bin.enc
+          shred -u work/k.bin
+
+          # Comptes de fichiers uniquement.
+          echo "Fichiers chiffrés produits : $(ls -1 upload | wc -l)"
+
+      - name: Garde — rien de non chiffré dans le dossier d'upload
+        run: |
+          set -euo pipefail
+          # Tout fichier qui n'est pas un .enc, ou tout .csv/.gz en clair, fait échouer.
+          intrus=$(find upload -type f ! -name '*.enc' -o -type f \( -name '*.csv' -o -name '*.gz' \) ! -name '*.enc' | wc -l)
+          if [ "$intrus" -ne 0 ]; then
+            echo "::error::$intrus fichier(s) non chiffré(s) dans upload/ — publication refusée"
+            exit 1
+          fi
+          test -s upload/k.bin.enc
+          test -s upload/export-page-query.csv.gz.enc
+
+      - name: Publier l'artefact chiffré
+        uses: actions/upload-artifact@v7
+        with:
+          name: gsc-export-requetes
+          path: upload/
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Nettoyage
+        if: ${{ always() }}
+        run: |
+          rm -rf work
