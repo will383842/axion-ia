@@ -55,6 +55,8 @@ interface Defaut {
 }
 const defauts: Defaut[] = [];
 const etats = new Map<string, string>();
+/** Pages réellement OUVERTES et contrôlées (etats compte aussi les ABSENT et les sections). */
+const visitees = new Set<string>();
 /** Pages que la visite n'a pas pu atteindre en cliquant (ou qui n'existent pas). */
 const absentes: string[] = [];
 
@@ -74,11 +76,22 @@ function surveiller(page: Page): void {
 // Mots d'anglais qui ne s'écrivent pas en français (liste volontairement courte : pas de faux positif).
 const ANGLAIS =
   /\b(the|with|your|please|loading|submit|cancel|delete|welcome|click here|back to|sign in|log ?out|no results|not found|something went wrong|dashboard|settings|upload|download|next|previous|learn more|read more)\b/i;
-const MORTS_EXCLUS = /deconnexion|logout|signout|quitter|supprimer|retrait|resili|\/api\/auth/i;
+// Liens GET que le contrôle des liens morts ne SUIT PAS, car la route écrit en base ou touche une donnée
+// sensible : /pieces/<id> écrit une ligne d'ActivityLog « piece_ouverte » (et décompresse la pièce
+// d'identité, antivirus compris) ; /changements-de-compte/<id>/rib écrit une ligne de journal
+// « rib_ouvert » sur un RIB. Ce sont des journalisations voulues (qui a ouvert quoi), mais une visite
+// automatique ne doit pas en fabriquer. Les autres routes GET du périmètre (contrat, avenant, relevés,
+// autofacture, exports, PDF de l'espace) ont été relues : lecture seule.
+const MORTS_EXCLUS =
+  /deconnexion|logout|signout|quitter|supprimer|retrait|resili|\/api\/auth|\/pieces\/|\/rib(\/|\?|$)/i;
 const liensVerifies = new Map<string, number | string>();
 
+/** Le jeton d'accès de l'espace apporteur (`/apporteur/dossier/<id>/<jeton>`) ne s'écrit jamais au rapport. */
+const masquerJeton = (t: string): string =>
+  t.replace(/(\/apporteur\/dossier\/[^/\s?#]+\/)[^/\s?#]+/g, "$1<jeton>");
+
 function defaut(page: string, largeur: number, regle: string, detail: string): void {
-  defauts.push({ page, largeur, regle, detail });
+  defauts.push({ page, largeur, regle, detail: masquerJeton(detail) });
 }
 
 async function liensMorts(page: Page, cle: string, largeur: number): Promise<void> {
@@ -94,15 +107,21 @@ async function liensMorts(page: Page, cle: string, largeur: number): Promise<voi
         .filter((h) => !MORTS_EXCLUS.test(h) && !h.includes("_rsc=")),
     ),
   ].slice(0, 80);
+  // Par lots de 6 : la spec approche le délai de Gate B, les liens à vérifier se vérifient ensemble.
+  const aVerifier = internes.filter((u) => !liensVerifies.has(u));
+  for (let i = 0; i < aVerifier.length; i += 6) {
+    await Promise.all(
+      aVerifier.slice(i, i + 6).map(async (url) => {
+        try {
+          const r = await page.request.get(url, { timeout: 25_000 });
+          liensVerifies.set(url, r.status());
+        } catch (e) {
+          liensVerifies.set(url, `injoignable (${String(e).slice(0, 80)})`);
+        }
+      }),
+    );
+  }
   for (const url of internes) {
-    if (!liensVerifies.has(url)) {
-      try {
-        const r = await page.request.get(url, { timeout: 25_000 });
-        liensVerifies.set(url, r.status());
-      } catch (e) {
-        liensVerifies.set(url, `injoignable (${String(e).slice(0, 80)})`);
-      }
-    }
     const s = liensVerifies.get(url)!;
     if (typeof s === "string" || s >= 400)
       defaut(cle, largeur, "lien mort", `${url.replace(origine, "")} → ${s}`);
@@ -137,7 +156,6 @@ async function controles(page: Page, cle: string, largeur: number): Promise<void
       `« ${corps.slice(Math.max(0, i - 25), i + 40).replace(/\s+/g, " ")} »`,
     );
   }
-  for (const e of erreursCourantes) defaut(cle, largeur, "erreur console ou 5xx", e);
 }
 
 /** Visite une page déjà atteinte : captures + contrôles à 1280 puis 390 px. */
@@ -160,7 +178,10 @@ async function visiter(page: Page, testInfo: TestInfo, cle: string, statut = 200
     if (largeur === 1280) await liensMorts(page, cle, largeur);
   }
   await page.setViewportSize(BUREAU);
+  // Les erreurs de la page sont relevées UNE fois (pas une par largeur d'écran), puis remises à zéro.
+  for (const e of new Set(erreursCourantes)) defaut(cle, 1280, "erreur console ou 5xx", e);
   erreursCourantes = [];
+  visitees.add(cle);
   const n = defauts.length - avant;
   etats.set(cle, n === 0 ? "OK" : `${n} défaut(s)`);
 }
@@ -313,6 +334,11 @@ test("@visite console des apporteurs — visite à la souris", async ({ page, co
     ]);
     if (popup) {
       await popup.waitForLoadState("domcontentloaded").catch(() => undefined);
+      // Une pièce (/pieces/) écrit au journal à chaque ouverture : le clic l'a ouverte une fois, on ne la redemande pas.
+      if (MORTS_EXCLUS.test(popup.url())) {
+        await popup.close();
+        continue;
+      }
       const r = await popup.request.get(popup.url()).catch(() => null);
       if (!r || r.status() >= 400)
         defaut(
@@ -431,5 +457,8 @@ test("@visite console des apporteurs — visite à la souris", async ({ page, co
     });
 
   // Garde-fou d'outillage : une visite qui n'a rien ouvert ne prouve rien.
-  expect(etats.size, "la visite n'a ouvert aucune page").toBeGreaterThan(3);
+  // etats compte aussi les ABSENT : on compte les pages réellement visitées, et les trois points d'entrée.
+  for (const cle of ["console-liste-apporteurs", "console-fiche-apporteur", "espace-accueil"])
+    expect(visitees.has(cle), `la visite n'a pas ouvert « ${cle} »`).toBe(true);
+  expect(visitees.size, "la visite a ouvert trop peu de pages").toBeGreaterThanOrEqual(8);
 });

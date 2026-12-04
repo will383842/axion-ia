@@ -69,3 +69,26 @@ Après le premier run de Gate B, ouvrir le rapport Playwright, test « @visite c
 pièces `defauts.md` (tableaux) et captures `*-1280` / `*-390`. Pour chaque défaut, le fichier probable
 est celui de la page de la colonne ci-dessus ; une page de la console est à chercher sous
 `src/app/[locale]/(admin)/[adminPrefix]/apporteurs/`.
+
+## Suivi de la relecture de la PR #2937 (2026-12-04)
+
+Ajustements du test seulement ; aucun code produit touché.
+
+- **Garde de fin** : `etats.size > 3` ne pouvait jamais rougir (les pages « ABSENT » et les sections de
+  la fiche y comptent). Elle exige désormais que la liste des apporteurs, la fiche et l'accueil de
+  l'espace aient été réellement ouverts, et au moins 8 pages visitées.
+- **Erreurs console / 5xx** : relevées une fois par page (dédoublonnées), plus une par largeur d'écran.
+- **Jeton d'accès** : le jeton de `/apporteur/dossier/<id>/<jeton>` est remplacé par `<jeton>` dans tout
+  ce que le rapport écrit (liens morts compris).
+- **Liens GET à effet de bord** : toutes les routes `route.ts` GET du périmètre ont été relues. Deux
+  écrivent au journal à chaque ouverture, par conception (« qui a ouvert quoi »), et ne sont plus
+  suivies par le contrôle des liens morts ni rouvertes après un clic :
+  - `apporteurs/[id]/pieces/[pieceId]` : crée une ligne `ActivityLog` (`apporteur_reseau.piece_ouverte`) ;
+  - `apporteurs/changements-de-compte/[demandeId]/rib` : écrit au journal `apporteur.changement_iban.rib_ouvert`.
+
+  Ce n'est pas un défaut à corriger (la trace est voulue) ; c'est un effet de bord qu'une visite
+  automatique ne doit pas déclencher à la chaîne. Les autres routes (contrat, avenant, relevés,
+  autofacture, exports, PDF de l'espace) sont en lecture seule.
+
+- **Durée** : les liens uniques de chaque page se vérifient par lots de 6 en parallèle (cache inchangé).
+  Le délai propre du test reste 900 s ; la durée réelle se lira au premier run de Gate B.
