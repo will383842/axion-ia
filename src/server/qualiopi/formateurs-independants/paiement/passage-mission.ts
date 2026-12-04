@@ -22,7 +22,7 @@
  * dit ce qui s'est passé. `maintenant` est un paramètre (aucune horloge truquée).
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import type { TvaRegimeHonoraires } from "@/server/qualiopi/remuneration/calcul";
 import {
@@ -423,7 +423,7 @@ export async function passerPaiementsMission(
 /** Observabilité : jamais bloquante, identifiants techniques seulement. */
 function signaler(err: unknown, action: string, extra: Record<string, string>): void {
   try {
-    Sentry.captureException(err, { tags: { action }, extra });
+    capturerException(err, { tags: { action }, extra });
   } catch {
     // Jamais bloquant.
   }

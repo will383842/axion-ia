@@ -18,7 +18,7 @@
  * Sans `server-only` : sûr pour le worker.
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import sharp from "sharp";
 
 export type TypePieceDetecte = "pdf" | "jpeg" | "png" | "webp" | "heic";
@@ -213,7 +213,7 @@ export async function normaliserPiece(
     // Rien de personnel : ni octets, ni nom de fichier, ni message d'erreur (il peut citer des données).
     // Une erreur neuve : on ne transmet ni l'originale ni sa pile.
     const nomErreur = err instanceof Error ? err.name : typeof err;
-    Sentry.captureException(new Error(`conversion de photo échouée (${type})`), {
+    capturerException(new Error(`conversion de photo échouée (${type})`), {
       tags: { module: "photo-mobile", typePiece: type, nomErreur },
       extra: { typePiece: type, nomErreur },
     });

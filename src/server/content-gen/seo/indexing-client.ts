@@ -21,7 +21,7 @@
  * Doc : <https://developers.google.com/search/apis/indexing-api/v3/quickstart>
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerMessage } from "@/lib/observability/sentry-capture";
 
 interface CachedAccessToken {
   readonly token: string;
@@ -122,7 +122,7 @@ export async function indexingPublishUrl(
     // JobPosting + BroadcastEvent ; usage articles toléré mais non garanti).
     // 5xx ignoré (transient, retry inutile). 401 = OAuth issue → géré séparément.
     if (res.status === 400 || res.status === 403 || res.status === 410) {
-      Sentry.captureMessage(`Google Indexing API ${res.status} for ${type}`, {
+      capturerMessage(`Google Indexing API ${res.status} for ${type}`, {
         level: "warning",
         tags: { component: "indexing-client", status: String(res.status) },
         extra: { url, type, responseBody: text.slice(0, 500) },
