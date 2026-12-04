@@ -309,6 +309,13 @@ test.describe.serial("@apporteur parcours 12 — déclaration → console", () =
   test("12.9 la console répond « Bien reçu » : aperçu puis envoi, l'espace n'est plus « À l'étude », l'e-mail à l'entreprise est en file", async ({
     page,
   }) => {
+    // Il faut une vraie clé PII (la console relit l'e-mail de la personne : sans elle « pas d'adresse
+    // e-mail lisible ») et une file d'e-mails active. La CI n'a ni l'une ni l'autre : jouée en bac à sable.
+    test.skip(
+      !/^[0-9a-f]{64}$/i.test(process.env["PII_ENCRYPTION_KEY"] ?? "") ||
+        process.env["BULLMQ_DISABLED"] === "true",
+      "clé PII factice ou file d'e-mails éteinte (CI) : parcours joué en bac à sable",
+    );
     await loginAsAdmin(page);
     await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/entreprises?onglet=a-traiter`, {
       waitUntil: "domcontentloaded",
