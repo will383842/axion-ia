@@ -499,9 +499,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-invitation-relance": {
     categorie: "recrutement",
     quand:
-      "J+3 puis J+7 après l'invitation à l'échange, si la personne n'a ni réservé, ni reçu de réponse, ni été archivée — passage quotidien à 10 h (Paris), deux rappels au plus",
+      "DORMANT depuis l'arrêt des rappels d'invitation du 26/10/2026 : plus aucun passage ne le programme (l'entrée répétable est retirée au démarrage du worker), donc rien ne part. Le code des rappels (J+3 puis J+7) est gardé tel quel ; le rallumer demande de reprogrammer le passage.",
     destinataire: "la personne invitée à l'échange apporteur",
-    source: "features/commercial-application/relances-invitation-apporteur.ts",
+    source: null,
   },
   "apporteur-issue-absent": {
     categorie: "recrutement",

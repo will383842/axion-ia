@@ -29,19 +29,22 @@ import { Propositions } from "./Propositions";
 import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
 import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
+import { Aujourdhui } from "./Aujourdhui";
+import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
 
 export const ONGLETS = [
-  { cle: "ensemble", libelle: "Vue d'ensemble" },
-  { cle: "pages", libelle: "Pages" },
-  { cle: "requetes", libelle: "Requêtes" },
-  { cle: "opportunites", libelle: "Opportunités" },
-  { cle: "propositions", libelle: "Propositions" },
-  { cle: "en_mesure", libelle: "En mesure" },
-  { cle: "indexation", libelle: "Indexation" },
-  { cle: "moteurs_ia", libelle: "Moteurs IA" },
-  { cle: "sante", libelle: "Santé des données" },
-  { cle: "equipe", libelle: "Équipe SEO" },
+  { cle: "aujourdhui", libelle: "Aujourd'hui" },
+  { cle: "ensemble", libelle: "Résultats par type de page" },
+  { cle: "pages", libelle: "Pages du site" },
+  { cle: "requetes", libelle: "Recherches des internautes" },
+  { cle: "opportunites", libelle: "Pistes d'amélioration" },
+  { cle: "propositions", libelle: "À valider" },
+  { cle: "en_mesure", libelle: "Changements publiés" },
+  { cle: "indexation", libelle: "Pages présentes dans Google" },
+  { cle: "moteurs_ia", libelle: "Citations par les IA" },
+  { cle: "sante", libelle: "Fiabilité des chiffres" },
+  { cle: "equipe", libelle: "Rapports de l'équipe" },
 ] as const;
 type CleOnglet = (typeof ONGLETS)[number]["cle"];
 
@@ -358,9 +361,10 @@ function Sante({
   readonly modele: ModeleActif;
   readonly sitemaps: SitemapsEcran | null;
 }) {
-  if (modele.imports === null) return <Indisponible quoi="L'historique des imports" />;
+  if (modele.imports === null)
+    return <Indisponible quoi="L'historique des chargements de chiffres" />;
   const colonnes: AdminTableColumn<ImportEcran>[] = [
-    { key: "jour", header: "Jour importé", cell: (l) => jourFr(l.jour) },
+    { key: "jour", header: "Jour des chiffres", cell: (l) => jourFr(l.jour) },
     {
       key: "statut",
       header: "Résultat",
@@ -377,13 +381,13 @@ function Sante({
     },
     {
       key: "p",
-      header: "Lignes de pages",
+      header: "Pages reçues",
       align: "right",
       cell: (l) => (comptesMesures(l.statut) ? nombre(l.nbLignesPage) : "—"),
     },
     {
       key: "r",
-      header: "Lignes de requêtes",
+      header: "Recherches reçues",
       align: "right",
       cell: (l) => (comptesMesures(l.statut) ? nombre(l.nbLignesRequete) : "—"),
     },
@@ -397,9 +401,9 @@ function Sante({
         columns={colonnes}
         rows={modele.imports}
         getRowId={(l) => l.jour}
-        caption="Derniers imports depuis Google Search Console"
+        caption="Derniers chargements des chiffres de Google"
         emptyState={
-          <AdminEmptyState title="Aucun import" description="Rien n'a encore été reçu." />
+          <AdminEmptyState title="Aucun chargement" description="Rien n'a encore été reçu." />
         }
       />
       <SitemapsSante donnees={sitemaps} />
@@ -453,6 +457,8 @@ interface Props {
   readonly majArticles?:
     { readonly actif: boolean; readonly lignes: ReadonlyArray<PropositionMaj> } | null | undefined;
   readonly sitemaps?: SitemapsEcran | null | undefined;
+  /** Onglet « Aujourd'hui » : vue déjà construite (`null` = illisible). */
+  readonly aujourdhui?: VueAujourdhui | null | undefined;
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
@@ -464,6 +470,7 @@ export function PilotageV2({
   majArticles = null,
   indexation = null,
   sitemaps = null,
+  aujourdhui = null,
   resultat,
   adminPrefix,
   onglet,
@@ -482,18 +489,18 @@ export function PilotageV2({
   }
   const actif: CleOnglet = ONGLETS.some((o) => o.cle === onglet)
     ? (onglet as CleOnglet)
-    : "ensemble";
+    : "aujourdhui";
   const etat = ETATS_SOURCE[modele.source.etat];
   return (
     <AdminPageShell>
       <AdminPageHeader
         title="Pilotage SEO & IA"
-        description="Comment le site se comporte dans Google. Seuls les onglets « Propositions » et « En mesure » permettent d'agir, et chaque action demande un clic."
+        description="Comment le site se comporte dans Google. Seuls les onglets « À valider » et « Changements publiés » permettent d'agir, et chaque action demande un clic."
         meta={
           <span className="flex flex-wrap items-center gap-2">
             <AdminBadge tone="info">{MODES[modele.mode]}</AdminBadge>
             <span>
-              Google Search Console : <AdminBadge tone={etat.tone}>{etat.texte}</AdminBadge>
+              Chiffres de Google : <AdminBadge tone={etat.tone}>{etat.texte}</AdminBadge>
             </span>
             {modele.donneesJusquAu ? (
               <span>Données jusqu&apos;au {jourCourt(modele.donneesJusquAu)}</span>
@@ -521,6 +528,13 @@ export function PilotageV2({
         <p role="status" className="mb-3 text-sm font-semibold">
           {RESULTATS[resultat]}
         </p>
+      ) : null}
+      {actif === "aujourdhui" ? (
+        aujourdhui === null ? (
+          <Indisponible quoi="Le résumé du jour" />
+        ) : (
+          <Aujourdhui vue={aujourdhui} base={base} />
+        )
       ) : null}
       {actif === "ensemble" ? <VueEnsemble modele={modele} /> : null}
       {actif === "pages" ? <Pages lignes={modele.pages} base={base} /> : null}

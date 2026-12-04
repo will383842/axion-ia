@@ -35,6 +35,7 @@
 import { Button, Section, Text } from "@react-email/components";
 import type { ReactElement } from "react";
 
+import { salutation } from "../salutation";
 import { EmailLayout, emailStyles } from "./_layout";
 import {
   ActionsSecondaires,
@@ -206,6 +207,15 @@ const puceTexte: React.CSSProperties = {
   margin: "0 0 8px 0",
 };
 
+/**
+ * La formule de fin seule (« À demain, ») : la signature, elle, est celle de toute la famille
+ * apporteur, posée par le châssis. « L'équipe Axion-IA » sous une formule et « Williams Jullin »
+ * dessous signaient deux fois, sous deux noms.
+ */
+function formuleFinale(signature: string): string {
+  return signature.split("\n")[0] ?? signature;
+}
+
 export function ApporteurEchangeEmail({
   locale,
   payload,
@@ -238,16 +248,14 @@ export function ApporteurEchangeEmail({
         title={t.title}
         preview={t.preview}
       >
-        {/* Le récapitulatif EN PREMIER : c'est ce que le destinataire cherche, et
-            ce que les résumés des boîtes de réception affichent (§3.6). */}
+        {/* La salutation d'abord, seule sur sa ligne (règle de la famille apporteur) ; puis le
+            récapitulatif : c'est ce que le destinataire cherche, et ce que les résumés des
+            boîtes de réception affichent (§3.6). */}
+        <Text style={emailStyles.paragraphStyle}>{salutation({ prenom }, l)}</Text>
         <RecapRendezVous locale={l} p={pc} format={format} c={commun} />
         <BoutonRejoindre lien={lien} label={c.rejoindre} />
 
-        <Text style={emailStyles.paragraphStyle}>
-          {commun.intro(prenom)}
-          <br />
-          {t.deroule}
-        </Text>
+        <Text style={emailStyles.paragraphStyle}>{t.deroule}</Text>
 
         <Section style={{ margin: "26px 0 0 0" }}>
           <Text style={titreBloc}>{commun.maintenantTitre}</Text>
@@ -261,7 +269,7 @@ export function ApporteurEchangeEmail({
 
         <ActionsSecondaires p={pc} c={commun} encadre />
         <Text style={emailStyles.paragraphStyle}>{c.question}</Text>
-        <Text style={emailStyles.paragraphStyle}>{t.signature}</Text>
+        <Text style={emailStyles.paragraphStyle}>{formuleFinale(t.signature)}</Text>
       </EmailLayout>
     );
   }
@@ -271,19 +279,16 @@ export function ApporteurEchangeEmail({
   const heure = texteOuNull(p.heure) ?? c.heureDefaut;
   return (
     <EmailLayout famille="C" locale={l} title={t.title} preview={t.preview}>
+      <Text style={emailStyles.paragraphStyle}>{salutation({ prenom }, l)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.quand(heure)}</Text>
       {lien && estUnLienDeReunion(lien) ? (
         <BoutonRejoindre lien={lien} label={c.rejoindre} />
       ) : (
         <LigneLieu lieu={p.lieu} format={format} c={commun} />
       )}
-      <Text style={emailStyles.paragraphStyle}>
-        {commun.intro(prenom)}
-        <br />
-        {c.rienAPreparer}
-      </Text>
+      <Text style={emailStyles.paragraphStyle}>{c.rienAPreparer}</Text>
       <ActionsSecondaires p={pc} c={commun} encadre={false} />
-      <Text style={emailStyles.paragraphStyle}>{t.signature}</Text>
+      <Text style={emailStyles.paragraphStyle}>{formuleFinale(t.signature)}</Text>
     </EmailLayout>
   );
 }
