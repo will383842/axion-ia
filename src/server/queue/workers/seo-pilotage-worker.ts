@@ -57,6 +57,8 @@ export const TACHES_SEO_PILOTAGE = [
   "mesure-effets",
   // Lot 9 : score de citabilité hebdomadaire, À LA FIN (un ancien worker l'ignore).
   "citabilite",
+  // Lot 23 : registre des méta des pages statiques, À LA FIN (un ancien worker l'ignore).
+  "meta-statiques",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -236,6 +238,15 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais un chemin ni une URL.
       console.log(
         `[seo-pilotage-worker] citabilite (${mode}) : ${b.pages} page(s), ${b.notees} notée(s), ${b.echecs} illisible(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "meta-statiques") {
+      const { tacheMetaStatiques } = await import("@/server/seo-pilotage/mesure-meta/tache");
+      const b = await tacheMetaStatiques({ prisma });
+      // Des nombres seulement : jamais un chemin ni un texte de méta.
+      console.log(
+        `[seo-pilotage-worker] meta-statiques (${mode}) : ${b.creees} créée(s), ${b.dejaLa} déjà là, ${b.ignorees} ignorée(s)`,
       );
       return { issue: "fait", tache };
     }
