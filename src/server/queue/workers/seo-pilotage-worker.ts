@@ -59,6 +59,8 @@ export const TACHES_SEO_PILOTAGE = [
   "citabilite",
   // Lot 23 : registre des méta des pages statiques, À LA FIN (un ancien worker l'ignore).
   "meta-statiques",
+  // Lot 31 : sources du site (Plausible, Sentry, IndexNow), À LA FIN, éteinte par `SOURCES_SITE_ENABLED`.
+  "sources-site",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -247,6 +249,20 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais un chemin ni un texte de méta.
       console.log(
         `[seo-pilotage-worker] meta-statiques (${mode}) : ${b.creees} créée(s), ${b.dejaLa} déjà là, ${b.ignorees} ignorée(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "sources-site") {
+      const { tacheSourcesSite } = await import("@/server/seo-pilotage/sources-site");
+      const b = await tacheSourcesSite({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] sources-site sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des états et des nombres seulement : jamais une clé, une URL ni une requête.
+      console.log(
+        `[seo-pilotage-worker] sources-site (${mode}) : plausible ${b.plausible}, sentry ${b.sentry}, ` +
+          `${b.alertes} alerte(s), indexnow ${b.indexnow.issue === "fait" ? `${b.indexnow.envoyees} envoyée(s)` : b.indexnow.motif}`,
       );
       return { issue: "fait", tache };
     }
