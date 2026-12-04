@@ -97,10 +97,21 @@ export async function replyToSubmissionAction(
   // 1. Pre-render template HTML + plain text via @react-email/render.
   let rendered: { subject: string; html: string; text: string };
   try {
-    rendered = await renderEmailTemplate("submission-reply", submission.locale, {
-      subject: data.subject,
-      bodyMarkdown: data.bodyMarkdown,
-    });
+    // 🔑 Un candidat APPORTEUR reçoit l'habillage apporteur (sans bouton d'appel client ni
+    // signature de cabinet) et le lien d'opposition : l'adresse déchiffrée au pré-vol sert au
+    // jeton du lien. Pour toute autre réponse, le rendu est celui d'avant, à l'octet près.
+    const aUnApporteur = estApporteur(submission.details);
+    rendered = aUnApporteur
+      ? await renderEmailTemplate(
+          "submission-reply",
+          submission.locale,
+          { subject: data.subject, bodyMarkdown: data.bodyMarkdown, apporteur: true },
+          { destinataire: decryptPii(submission.contactEmail) },
+        )
+      : await renderEmailTemplate("submission-reply", submission.locale, {
+          subject: data.subject,
+          bodyMarkdown: data.bodyMarkdown,
+        });
   } catch (e) {
     Sentry.captureException(e);
     return { ok: false, error: "render_failed" };

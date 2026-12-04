@@ -24,7 +24,7 @@ describe("apporteur-lien-espace", () => {
     expect(subject).toBe("Le lien de votre espace d'apporteur");
     expect(html.split(LIEN).length - 1).toBe(1);
     expect(html).toContain("Bonjour Claire,");
-    expect(text).toContain("ne transférez pas cet e-mail");
+    expect(text).toContain("ne le transférez pas");
     expect(text).not.toMatch(/\btu\b|\bton\b/i);
   });
 
@@ -43,7 +43,7 @@ describe("apporteur-lien-espace", () => {
       "Voici le lien de votre espace d'apporteur Axion-IA, comme vous l'avez demandé.",
     );
     expect(text).toContain(
-      "Ce lien vous est personnel : ne transférez pas cet e-mail. Si vous n'êtes pas à l'origine de cette demande, ignorez-le simplement.",
+      "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail.",
     );
   });
 
@@ -55,7 +55,7 @@ describe("apporteur-lien-espace", () => {
     });
     expect(subject).toBe("Le lien de votre espace d'apporteur");
     expect(text).toContain("Voici le lien de votre espace d'apporteur Axion-IA.");
-    expect(text).toContain("Ce lien vous est personnel : ne transférez pas cet e-mail.");
+    expect(text).toContain("Ce lien vous est personnel : ne le transférez pas.");
     // Le CORPS seul : le pied commun de la famille A (« Vous n'êtes pas à l'origine de cette
     // demande ? Écrivez-nous ») appartient au gabarit de base, partagé par tous ses e-mails.
     const corps = html.slice(

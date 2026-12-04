@@ -53,15 +53,15 @@ export const COPY_COMPTE = {
     preview: "Confirmez votre demande de changement de compte.",
     demande: "Vous avez demandé à changer le compte sur lequel nous versons vos commissions.",
     nouveau: (fin: string) => `Nouveau compte : il se termine par ${fin}.`,
-    pourConfirmer: "Pour confirmer, cliquez ici :",
+    pourConfirmer: "Pour confirmer, utilisez le bouton « Je confirme » ci-dessous.",
     confirmer: "Je confirme",
-    duree: "Ce bouton fonctionne pendant 24 heures.",
+    duree: "Il fonctionne pendant 24 heures.",
     ensuite:
       "Ensuite, nous vérifions votre RIB et nous vous appelons. Cela prend au moins 3 jours.",
     attente:
       "En attendant, vos virements sont en attente de la décision ; vos commissions continuent d'être enregistrées.",
     pasVous: "Ce n'est pas vous ?",
-    bloquerIntro: "Cliquez ici :",
+    bloquerIntro: "Bloquez la demande avec ce lien :",
     bloquer: "Bloquer cette demande",
     inchange: "Votre compte ne changera pas.",
     jamais: "Nous ne vous demanderons jamais votre IBAN par e-mail ou par téléphone.",
@@ -86,7 +86,7 @@ export const COPY_COMPTE = {
     ancien: (fin: string) => `L'ancien compte (qui se termine par ${fin}) ne sera plus utilisé.`,
     lien: "Par sécurité, l'ancien lien de votre espace ne fonctionne plus. Nous vous envoyons le nouveau dans un e-mail séparé.",
     pasAccord: "Vous n'êtes pas d'accord ?",
-    repondez: "Répondez tout de suite à cet e-mail ou appelez-nous.",
+    repondez: "Répondez tout de suite à cet e-mail.",
   },
   refuse: {
     subject: "Votre demande de changement de compte n'est pas acceptée",
@@ -176,12 +176,13 @@ export function ApporteurCompteAConfirmerEmail({ locale, payload }: Props) {
       title={c.title}
       locale={locale === "fr" ? "fr" : "en"}
       cta={{ label: c.confirmer, href: confirmer }}
+      ctaSecret
       sansReseauxSociaux
       signature="fondateur-court"
     >
       <Text style={para}>{`${salutation({ prenom: prenomDe(p) }, locale)} ${c.demande}`}</Text>
       <Text style={para}>{c.nouveau(fin4(p.nouveauFin))}</Text>
-      <Text style={para}>{`${c.pourConfirmer} ${c.confirmer}. ${c.duree}`}</Text>
+      <Text style={para}>{`${c.pourConfirmer} ${c.duree}`}</Text>
       <Text style={para}>{`${c.ensuite} ${c.attente}`}</Text>
       <Text style={para}>
         <strong>{c.pasVous}</strong>
