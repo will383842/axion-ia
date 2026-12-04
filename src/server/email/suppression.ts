@@ -42,7 +42,7 @@
 import { redactEmail } from "@/lib/pii-redaction";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
-import { cibleIdAlerteDepuisTexte } from "@/server/qualiopi/alertes/cible-id";
+import { cibleIdAlerteDepuisTexte } from "@/lib/alertes/cible-id";
 import type { VerdictEnvoi } from "./verdict-envoi";
 
 export {

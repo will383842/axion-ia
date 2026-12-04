@@ -79,7 +79,7 @@ import {
   type EtatBattement,
 } from "./battement";
 import { estRendezVousDuDossier } from "./liste-blanche-types";
-import { cibleIdAlerteDepuisTexte } from "@/server/qualiopi/alertes/cible-id";
+import { cibleIdAlerteDepuisTexte } from "@/lib/alertes/cible-id";
 
 /** Un compte rendu à valider depuis plus longtemps est rappelé. */
 export const JOURS_COMPTE_RENDU_A_VALIDER = 3;

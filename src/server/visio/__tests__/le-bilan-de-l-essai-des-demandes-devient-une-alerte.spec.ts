@@ -6,7 +6,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { cibleIdAlerteDepuisTexte } from "@/server/qualiopi/alertes/cible-id";
+import { cibleIdAlerteDepuisTexte } from "@/lib/alertes/cible-id";
 import { dossierEnMemoire } from "@/features/dossier-client/__tests__/_dossier-en-memoire";
 import type { BilanFichesDemande } from "@/features/dossier-client/fiche-demande";
 

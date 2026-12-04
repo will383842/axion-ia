@@ -9,7 +9,7 @@
  */
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { cibleIdAlerteDepuisTexte } from "@/server/qualiopi/alertes/cible-id";
+import { cibleIdAlerteDepuisTexte } from "@/lib/alertes/cible-id";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 
 export async function signalerRetenueRebondAuDepart(

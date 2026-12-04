@@ -26,7 +26,7 @@ import { hashIp } from "@/lib/security/ip-hash";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { notify } from "@/server/notifications";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
-import { cibleIdAlerteDepuisTexte } from "@/server/qualiopi/alertes/cible-id";
+import { cibleIdAlerteDepuisTexte } from "@/lib/alertes/cible-id";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 import { verifierSignatureZeptomail } from "@/server/email/zeptomail-webhook-signature";
 import {

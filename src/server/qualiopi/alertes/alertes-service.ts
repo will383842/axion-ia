@@ -17,7 +17,7 @@ import { prisma } from "@/lib/prisma";
 import type { AlerteNiveau, AlerteSysteme } from "../../../../prisma/generated/client";
 import { evaluerAlertesDetaille } from "./evaluateur";
 import { ALERTE_CATALOGUE } from "./catalogue";
-import { estUuid, normaliserCibleId } from "./cible-id";
+import { estUuid, normaliserCibleId } from "@/lib/alertes/cible-id";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
