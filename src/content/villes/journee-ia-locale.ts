@@ -188,7 +188,7 @@ export function descriptionRegion(r: RegionLocale): string {
 }
 
 /** Title du hub `/fr/implantations`, tel que servi. */
-export const TITRE_HUB = `La Journée IA partout en France${MARQUE}`;
+export const TITRE_HUB = `La Journée IA partout en France, dans vos locaux${MARQUE}`;
 
 /** Meta description du hub. */
 export function descriptionHub(): string {

@@ -28,12 +28,12 @@ export function ImplementationHero({ isFr, villeContext }: ImplementationHeroPro
   // 8 nœuds satellites — 1 par fonction métier (ordre = disposition horaire SVG).
   const heroNodes = isFr
     ? [
-        { label: "Ventes", benefit: "+ CA, − coût", accent: "primary" as const },
-        { label: "Service client", benefit: "Réponse 24/7", accent: "terracotta" as const },
+        { label: "Ventes", benefit: "Plus de ventes", accent: "primary" as const },
+        { label: "Service client", benefit: "Réponses rapides", accent: "terracotta" as const },
         { label: "Marketing", benefit: "Plus de visibilité", accent: "terracotta" as const },
         { label: "Données", benefit: "Décisions claires", accent: "primary" as const },
-        { label: "Métier", benefit: "Chiffrer en 30 s", accent: "terracotta" as const },
-        { label: "Admin", benefit: "Zéro saisie", accent: "sage" as const },
+        { label: "Métier", benefit: "Des devis plus vite", accent: "terracotta" as const },
+        { label: "Admin", benefit: "Moins de saisie", accent: "sage" as const },
         { label: "RH", benefit: "Recrutement facilité", accent: "mocha" as const },
         { label: "Com' interne", benefit: "Équipes alignées", accent: "sage" as const },
       ]
@@ -54,7 +54,7 @@ export function ImplementationHero({ isFr, villeContext }: ImplementationHeroPro
       ? `Implémentation IA à ${villeContext.name}`
       : `AI implementation in ${villeContext.name}`
     : isFr
-      ? "Agents IA et automatisations"
+      ? "Automatiser votre entreprise avec l’IA,"
       : "We implement AI across your company,";
 
   const titleEm = villeContext
@@ -62,7 +62,7 @@ export function ImplementationHero({ isFr, villeContext }: ImplementationHeroPro
       ? `& région ${villeContext.region}`
       : `& ${villeContext.region} region`
     : isFr
-      ? "sur mesure pour votre entreprise."
+      ? "sur mesure"
       : "whatever you need.";
 
   const description = villeContext
@@ -70,7 +70,7 @@ export function ImplementationHero({ isFr, villeContext }: ImplementationHeroPro
       ? `Cabinet IA & automatisation au service des entreprises de ${villeContext.name} et sa région. Forfait fixe sur devis, livraison en 2 à 6 semaines. Vous payez une fois, c'est à vous — pas d'abonnement mensuel.`
       : `AI & automation consultancy serving ${villeContext.name}-area companies. Fixed fee on quote, delivery in 2 to 6 weeks. You pay once, it's yours — no monthly subscription.`
     : isFr
-      ? `Chatbots, agents IA, automatisations, intégrations à vos outils… on conçoit et on livre la solution adaptée à votre métier. Du vrai code sur-mesure, robuste — pas du no-code fragile (Zapier, Make, n8n).`
+      ? `Vos équipes passent des heures sur des tâches qui se répètent : ressaisies, relances, comptes rendus. Nous automatisons ces tâches avec l’IA, reliée à vos outils actuels, et nous la mettons en place pour vous. Vous validez chaque étape du projet. Sur devis écrit.`
       : `Chatbots, AI agents, automations, integrations with your tools… we design and ship the solution that fits your business. Real custom code, robust — not brittle no-code (Zapier, Make, n8n).`;
 
   // Speakable AEO 2026 — h1 + sous-titre.
