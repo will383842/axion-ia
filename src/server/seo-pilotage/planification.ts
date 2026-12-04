@@ -33,3 +33,5 @@ export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
 export const PATTERN_SEO_CITABILITE = "37 11 * * 1";
 /** Méta des pages statiques (lot 23) : tous les jours, 10 h 47 à Paris, AVANT la mesure d'effets de 11 h 07 qui la lit ; jamais sur la minute 0. */
 export const PATTERN_SEO_META_STATIQUES = "47 10 * * *";
+/** Contrôle des images (lot 30) : le lundi, 12 h 07 à Paris, après la citabilité de 11 h 37 ; jamais sur la minute 0. Éteint par `CONTROLE_IMAGES_ENABLED`. */
+export const PATTERN_SEO_CONTROLE_IMAGES = "7 12 * * 1";

@@ -59,6 +59,8 @@ export const TACHES_SEO_PILOTAGE = [
   "citabilite",
   // Lot 23 : registre des méta des pages statiques, À LA FIN (un ancien worker l'ignore).
   "meta-statiques",
+  // Lot 30 : contrôle des métadonnées des images (mesure seule), À LA FIN.
+  "controle-images",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -247,6 +249,19 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais un chemin ni un texte de méta.
       console.log(
         `[seo-pilotage-worker] meta-statiques (${mode}) : ${b.creees} créée(s), ${b.dejaLa} déjà là, ${b.ignorees} ignorée(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "controle-images") {
+      const { tacheControleImages } = await import("@/server/seo-pilotage/images/tache");
+      const b = await tacheControleImages({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] controle-images sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une URL, un chemin ni un texte alternatif.
+      (b.alertes > 0 ? console.warn : console.log)(
+        `[seo-pilotage-worker] controle-images (${mode}) : ${b.pages} page(s), ${b.images} image(s), ${b.echecs} illisible(s), ${b.alertes} type(s) en alerte`,
       );
       return { issue: "fait", tache };
     }
