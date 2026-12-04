@@ -64,7 +64,8 @@ export type GabaritApporteur =
   | "apporteur-compte-demande-bloquee"
   | "apporteur-compte-change"
   | "apporteur-compte-refuse"
-  | "apporteur-compte-expire";
+  | "apporteur-compte-expire"
+  | "apporteur-coordonnees-corrigees";
 
 function GABARITS_COMPTE_BANCAIRE_LISTE(): GabaritApporteur[] {
   return [
@@ -80,7 +81,11 @@ function GABARITS_COMPTE_BANCAIRE_LISTE(): GabaritApporteur[] {
  * E-mails de SÉCURITÉ du compte bancaire : exclus d'`avecLienEspace` (plan §6.1). Aucun ne porte le
  * lien personnel de l'espace ; le lien neuf part dans un e-mail séparé (`apporteur-lien-espace`).
  */
-const GABARITS_SANS_LIEN_ESPACE: ReadonlySet<string> = new Set(GABARITS_COMPTE_BANCAIRE_LISTE());
+const GABARITS_SANS_LIEN_ESPACE: ReadonlySet<string> = new Set([
+  ...GABARITS_COMPTE_BANCAIRE_LISTE(),
+  // Correction de l'adresse e-mail depuis la console : aucun lien personnel non plus.
+  "apporteur-coordonnees-corrigees",
+]);
 
 export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-dossier-lien",
@@ -121,6 +126,8 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-lien-espace",
   // Changement de compte bancaire (lot 4 du plan changement d'IBAN) : jamais de repli (`gabaritRepli`), voir §6.1.
   ...GABARITS_COMPTE_BANCAIRE_LISTE(),
+  // Correction des coordonnées depuis la console : jamais de repli non plus (un repli dirait faux).
+  "apporteur-coordonnees-corrigees",
 ];
 
 export interface EnvoiApporteur {
