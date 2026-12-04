@@ -21,3 +21,9 @@ export async function domaineEmailInexistant(email: string): Promise<boolean> {
     clearTimeout(minuteur);
   }
 }
+
+/** Les deux adresses ont-elles le même domaine ? (écarte une réponse arrivée après une nouvelle frappe) */
+export function memeDomaineEmail(a: string, b: string): boolean {
+  const d = (x: string) => x.trim().toLowerCase().split("@")[1] ?? "";
+  return d(a) === d(b);
+}

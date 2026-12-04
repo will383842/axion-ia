@@ -118,7 +118,8 @@ export function lireRebonds(payload: unknown): RebondZeptomail[] {
 
     rebonds.push({
       type: nom === "hardbounce" ? "hard" : "soft",
-      destinataire: extraireDestinataire(emailInfo) ?? rebondi,
+      // `bounced_recipient` d'abord : avec plusieurs `to`, `to[0]` peut être l'adresse VALIDE.
+      destinataire: rebondi ?? extraireDestinataire(emailInfo),
       sujet: texte(emailInfo["subject"]),
       motif: texte(details["reason"]),
       diagnostic: texte(details["diagnostic_message"]),

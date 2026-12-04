@@ -24,7 +24,7 @@ import { Check, FileUp, ImageUp, X } from "lucide-react";
 import { submitJobApplicationAction } from "@/features/job-application/actions";
 import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { HoneypotField } from "@/components/forms/HoneypotField";
-import { domaineEmailInexistant } from "@/lib/forms/domaine-email-inexistant";
+import { domaineEmailInexistant, memeDomaineEmail } from "@/lib/forms/domaine-email-inexistant";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 
 // 16 px sous `sm` : en dessous, Safari iOS zoome sur le champ dès qu'on le
@@ -373,7 +373,12 @@ export function JobApplicationForm({
               disabled={submitting}
               onChange={() => setDomaineSuspect(false)}
               onBlur={(e) => {
-                void domaineEmailInexistant(e.currentTarget.value).then(setDomaineSuspect);
+                const champ = e.currentTarget;
+                const saisi = champ.value;
+                void domaineEmailInexistant(saisi).then((inexistant) => {
+                  // Réponse tardive : le champ a changé de domaine entre-temps.
+                  if (memeDomaineEmail(champ.value, saisi)) setDomaineSuspect(inexistant);
+                });
               }}
             />
             {domaineSuspect ? (

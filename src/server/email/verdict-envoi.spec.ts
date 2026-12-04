@@ -348,7 +348,11 @@ describe("module pur — seuls la base et l'empreinte", () => {
       ...sansCommentaires.matchAll(/\bimport\s+["']([^"']+)["']/g),
       ...sansCommentaires.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g),
     ].map((m) => m[1]);
-    expect([...new Set(specs)].sort()).toEqual(["@/lib/prisma", "@/lib/security/email-hash"]);
+    expect([...new Set(specs)].sort()).toEqual([
+      "./domaine-d-envoi", // feuille pure, sans aucun import
+      "@/lib/prisma",
+      "@/lib/security/email-hash",
+    ]);
   });
 });
 

@@ -10,6 +10,12 @@
  * On consigne donc une ligne de journal dédiée, sans migration : même table, même lecture.
  */
 import { prisma } from "@/lib/prisma";
+import {
+  BOUNCE_TYPE_LEVE,
+  estAdresseDuDomaineDEnvoi,
+  motifDitAdresseInexistante,
+} from "./domaine-d-envoi";
+import { lireRebondDur } from "./verdict-envoi";
 
 /**
  * Date du rebond dur de cette adresse, ou `null` (aucun rebond, ou base muette : repli OUVERT,
@@ -22,12 +28,9 @@ export async function rebondDurDepuis(adresse: string): Promise<Date | null> {
   const a = adresse.trim();
   if (a === "" || process.env["DATABASE_URL"]?.includes("stub.invalid") === true) return null;
   try {
-    const ligne = await prisma.emailLog.findFirst({
-      where: { recipient: a, status: "bounced", bounceType: "hard", bouncedAt: { not: null } },
-      orderBy: { bouncedAt: "desc" },
-      select: { bouncedAt: true },
-    });
-    return ligne?.bouncedAt ?? null;
+    const rebond = await lireRebondDur(a);
+    // Même lecture que l'enfilage : une ligne « hard » sans date retient aussi (date inconnue → maintenant).
+    return rebond === null ? null : (rebond.depuis ?? new Date());
   } catch {
     return null;
   }
@@ -38,13 +41,16 @@ export const GABARIT_REBOND_CONSIGNE = "rebond-consigne";
 
 /**
  * Pose, si elle manque, la ligne qui bloque l'adresse. Idempotent (ZeptoMail retente un webhook).
- * Rend `true` si l'adresse est bloquée à l'issue de l'appel. Peut lever : l'appelant a son filet.
+ * Rend `true` si l'adresse est bloquée à l'issue de l'appel (`false` : rien consigné). Peut lever : l'appelant a son filet.
  */
 export async function consignerRebondDur(input: {
   readonly destinataire: string;
   readonly motif: string | null;
   readonly survenuLe: Date;
 }): Promise<boolean> {
+  // Jamais pour le domaine d'envoi (alerte seule), ni sans motif « adresse ou domaine inexistant ».
+  if (estAdresseDuDomaineDEnvoi(input.destinataire)) return false;
+  if (!motifDitAdresseInexistante(input.motif)) return false;
   const deja = await prisma.emailLog.findFirst({
     where: { recipient: input.destinataire, status: "bounced", bounceType: "hard" },
     select: { id: true },
@@ -74,10 +80,11 @@ export async function adressesEnRebondDur(
   const liste = [
     ...new Set(adresses.flatMap((a) => (a && a.trim() !== "" ? [a.trim().toLowerCase()] : []))),
   ];
-  if (liste.length === 0) return new Set();
+  const liste2 = liste.filter((a) => !estAdresseDuDomaineDEnvoi(a));
+  if (liste2.length === 0) return new Set();
   try {
     const lignes = await prisma.emailLog.findMany({
-      where: { recipient: { in: liste }, status: "bounced", bounceType: "hard" },
+      where: { recipient: { in: liste2 }, status: "bounced", bounceType: "hard" },
       select: { recipient: true },
       distinct: ["recipient"],
     });
@@ -85,4 +92,24 @@ export async function adressesEnRebondDur(
   } catch {
     return new Set();
   }
+}
+
+/**
+ * Lève le blocage d'une adresse : ses lignes « bounced / hard » passent à « hard_leve », avec la
+ * trace de qui et quand dans `error`. Sans migration, sans suppression : l'historique reste.
+ * Rend le nombre de lignes levées.
+ */
+export async function leverBlocageAdresse(input: {
+  readonly adresse: string;
+  readonly parUserId: string;
+  readonly le?: Date;
+}): Promise<number> {
+  const adresse = input.adresse.trim();
+  if (adresse === "") return 0;
+  const le = (input.le ?? new Date()).toISOString();
+  const r = await prisma.emailLog.updateMany({
+    where: { recipient: adresse, status: "bounced", bounceType: "hard" },
+    data: { bounceType: BOUNCE_TYPE_LEVE, error: `Blocage levé par ${input.parUserId} le ${le}` },
+  });
+  return r.count;
 }

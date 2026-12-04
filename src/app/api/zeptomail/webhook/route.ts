@@ -35,6 +35,7 @@ import {
   nomEvenementPourJournal,
   FENETRE_RATTACHEMENT_HEURES,
 } from "@/server/email/bounce-service";
+import { estAdresseDuDomaineDEnvoi } from "@/server/email/domaine-d-envoi";
 import { consignerRebondDur } from "@/server/email/rebond-dur";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { redactEmail } from "@/lib/pii-redaction";
@@ -351,7 +352,7 @@ async function traiterRebond(
       try {
         bloquee = await consignerRebondDur({
           destinataire: rebond.destinataire,
-          motif: rebond.motif ?? rebond.diagnostic,
+          motif: [rebond.motif, rebond.diagnostic].filter(Boolean).join(" — ") || null,
           survenuLe,
         });
       } catch {
@@ -378,7 +379,7 @@ async function traiterRebond(
         `L'adresse « ${rebond.destinataire ?? "inconnue"} » a refusé définitivement un envoi` +
         `${rebond.sujet !== null ? ` (« ${rebond.sujet} »)` : ""}. ` +
         `Motif du serveur : ${rebond.motif ?? rebond.diagnostic ?? "non communiqué"}. ` +
-        `${rattache ? "L'envoi correspondant est marqué « rebond »." : bloquee ? "Aucun envoi n'a pu être rattaché — l'adresse est bloquée quand même (plus aucun envoi)." : "Aucun envoi n'a pu être rattaché — le rebond est consigné ici."} ` +
+        `${rattache ? "L'envoi correspondant est marqué « rebond »." : bloquee ? "Aucun envoi n'a pu être rattaché — l'adresse est bloquée quand même (plus aucun envoi). Si elle est correcte, lever le blocage depuis « E-mails envoyés »." : estAdresseDuDomaineDEnvoi(rebond.destinataire ?? "") ? "Adresse du domaine d'envoi : jamais bloquée, alerte seule — vérifier la boîte et les MX." : "Aucun envoi n'a pu être rattaché — le rebond est consigné ici."} ` +
         `Tant que l'adresse n'est pas corrigée, cette personne ne recevra ni convocation, ni attestation.` +
         (reponseCandidatRejetee
           ? ` La dernière réponse envoyée à ce candidat est marquée « rejetée » sur sa candidature.`

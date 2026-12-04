@@ -60,6 +60,18 @@ describe("lireRebond — forme en tableaux", () => {
     expect(lireRebond(c)?.destinataire).toBe("jean.dupont@domaine-inexistant.fr");
   });
 
+  it("défaut 3 : plusieurs `to` — c'est `bounced_recipient` qui est bloqué, pas `to[0]`", () => {
+    const c = chargeTableaux() as { event_message: Array<Record<string, unknown>> };
+    c.event_message[0]!["email_info"] = {
+      subject: "x",
+      to: [
+        { email_address: { address: "valide@exemple.fr" } },
+        { email_address: { address: "jean.dupont@domaine-inexistant.fr" } },
+      ],
+    };
+    expect(lireRebond(c)?.destinataire).toBe("jean.dupont@domaine-inexistant.fr");
+  });
+
   it("lit plusieurs événements dans un même message", () => {
     const un = (chargeTableaux() as { event_message: unknown[] }).event_message[0];
     const deux = JSON.parse(JSON.stringify(un)) as {

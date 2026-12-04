@@ -34,6 +34,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { estAdresseDuDomaineDEnvoi } from "./domaine-d-envoi";
 
 export type MotifRetenue = "rebond_dur" | "desabonne" | "oppose" | "ecarte_effacement";
 
@@ -248,6 +249,25 @@ export async function dateDeMiseAEcart(adresse: string, template: string): Promi
   }
 }
 
+/**
+ * LA lecture du blocage « rebond dur » — une seule requête, partagée par l'enfilage
+ * (`verdictAvantEnvoi`) et le départ du worker (`rebondDurDepuis`), pour qu'elles retiennent
+ * exactement les mêmes lignes (une ligne « hard » sans date compte pour les deux).
+ *
+ * Jamais pour une adresse du domaine d'envoi. Une ligne levée à la main porte
+ * `bounceType = "hard_leve"` : elle n'est plus lue. Peut lever (l'appelant a son repli).
+ */
+export async function lireRebondDur(adresse: string): Promise<{ depuis: Date | null } | null> {
+  if (estAdresseDuDomaineDEnvoi(adresse)) return null;
+  // `recipient` est en citext : l'égalité est insensible à la casse.
+  const ligne = await prisma.emailLog.findFirst({
+    where: { recipient: adresse, status: "bounced", bounceType: "hard" },
+    orderBy: { bouncedAt: "desc" },
+    select: { bouncedAt: true },
+  });
+  return ligne === null ? null : { depuis: ligne.bouncedAt };
+}
+
 export async function verdictAvantEnvoi(
   destinataire: string,
   contexte: ContexteEnvoi,
@@ -282,14 +302,9 @@ export async function verdictAvantEnvoi(
   }
 
   try {
-    // `recipient` est en citext : l'égalité est insensible à la casse.
-    const rebond = await prisma.emailLog.findFirst({
-      where: { recipient: adresse, status: "bounced", bounceType: "hard" },
-      orderBy: { bouncedAt: "desc" },
-      select: { bouncedAt: true },
-    });
+    const rebond = await lireRebondDur(adresse);
     if (rebond !== null) {
-      return { retenu: true, motif: "rebond_dur", depuis: rebond.bouncedAt };
+      return { retenu: true, motif: "rebond_dur", depuis: rebond.depuis };
     }
   } catch (e) {
     console.error(

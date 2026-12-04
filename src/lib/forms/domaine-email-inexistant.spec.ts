@@ -36,3 +36,13 @@ describe("domaineEmailInexistant", () => {
     expect(f).not.toHaveBeenCalled();
   });
 });
+
+import { memeDomaineEmail } from "./domaine-email-inexistant";
+describe("memeDomaineEmail (défaut 5 : réponse tardive)", () => {
+  it("même domaine : oui, casse et espaces ignorés", () => {
+    expect(memeDomaineEmail("a@Exemple.fr", " b@exemple.fr ")).toBe(true);
+  });
+  it("domaine changé depuis : non", () => {
+    expect(memeDomaineEmail("a@autre.fr", "a@exemple.fr")).toBe(false);
+  });
+});

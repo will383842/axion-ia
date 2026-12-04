@@ -110,7 +110,10 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("garde du guide : le journal d'envoi fait foi quand `sent_at` manque", () => {
   it("doublon J1 après J2 dont `sent_at` a échoué (sentAt null, log `sent` postérieur d'un autre job) : retenu", async () => {
-    d.journal.mockResolvedValue({ id: "log-J2" });
+    // Seule la requête du guide trouve une ligne : la lecture du rebond dur ne doit rien voir.
+    d.journal.mockImplementation(async (a: { where: Record<string, unknown> }) =>
+      JSON.stringify(a.where).includes("GuideRequest") ? { id: "log-J2" } : null,
+    );
     await expect(processeur()(jobGuide())).resolves.toBeUndefined();
     expect(d.sendEmail).not.toHaveBeenCalled();
     expect(d.annuler).toHaveBeenCalledTimes(1);
@@ -137,12 +140,16 @@ describe("garde du guide : le journal d'envoi fait foi quand `sent_at` manque", 
   });
 
   it("ligne `sent` du même jobId, sentAt vide : la requête ne l'exclut pas (retenu)", async () => {
-    d.journal.mockResolvedValue({ id: "log-J1-meme-job" });
+    d.journal.mockImplementation(async (a: { where: Record<string, unknown> }) =>
+      JSON.stringify(a.where).includes("GuideRequest") ? { id: "log-J1-meme-job" } : null,
+    );
     await expect(processeur()(jobGuide())).resolves.toBeUndefined();
     expect(d.sendEmail).not.toHaveBeenCalled();
-    const arg = d.journal.mock.calls[0]?.[0] as { where: Record<string, unknown> };
-    expect(JSON.stringify(arg.where)).not.toContain("job-J1");
-    expect(JSON.stringify(arg.where)).not.toContain("jobId");
+    const arg = d.journal.mock.calls
+      .map((c) => c[0] as { where: Record<string, unknown> })
+      .find((a) => JSON.stringify(a.where).includes("GuideRequest"));
+    expect(JSON.stringify(arg?.where)).not.toContain("job-J1");
+    expect(JSON.stringify(arg?.where)).not.toContain("jobId");
   });
 
   it("lecture du journal en panne : rien ne part, tentative notée, erreur relancée", async () => {

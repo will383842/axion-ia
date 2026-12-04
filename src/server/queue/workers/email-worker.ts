@@ -150,6 +150,7 @@ async function motifDeRetenueAuDepart(data: EmailJobData): Promise<string | null
 }
 
 import { rebondDurDepuis } from "@/server/email/rebond-dur";
+import { signalerRetenueRebondAuDepart } from "@/server/email/alerte-retenue-depart";
 import { notePiecesFacultatives, resoudrePiecesJointes } from "@/server/email/pieces-jointes";
 // Pièces jointes : extraites dans `@/server/email/pieces-jointes` (partagées avec l'aperçu de la console).
 export {
@@ -384,6 +385,11 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
           // programmé ou non (les sollicitations passent déjà par `verdictAvantEnvoi` plus haut).
           // Clos en « annulé », jamais en échec : l'alarme des échecs n'est pas une panne.
           const trace = "Retenu à l'envoi : adresse en rebond définitif";
+          // Alerte qui NOMME le document manquant (dédoublonnée par adresse), sauf pour les
+          // sollicitations, déjà muettes par choix.
+          if (!estSollicitationSoumiseAOpposition(template, payload)) {
+            await signalerRetenueRebondAuDepart(to, template);
+          }
           if (job.id) {
             await marquerAnnule(job.id, trace);
           } else {

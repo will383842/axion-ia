@@ -37,7 +37,7 @@ import { useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { submitLeadApporteurAction } from "@/features/commercial-application/lead-actions";
 import { trackFunnel } from "@/lib/tracking";
-import { domaineEmailInexistant } from "@/lib/forms/domaine-email-inexistant";
+import { domaineEmailInexistant, memeDomaineEmail } from "@/lib/forms/domaine-email-inexistant";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 import { lireCookieFbp } from "@/lib/analytics/meta-pixel";
 import { readAnalyticsConsent } from "@/components/analytics/CookieConsent";
@@ -128,8 +128,11 @@ export function LeadApporteurForm() {
    */
   // Avertissement (jamais bloquant) : le domaine de l'e-mail n'existe pas.
   const [domaineSuspect, setDomaineSuspect] = React.useState(false);
+  const emailCourant = React.useRef(c.email);
   const verifierDomaine = async (email: string) => {
-    setDomaineSuspect(await domaineEmailInexistant(email));
+    const inexistant = await domaineEmailInexistant(email);
+    // Réponse tardive : le champ a changé de domaine entre-temps, l'avertissement serait périmé.
+    if (memeDomaineEmail(emailCourant.current, email)) setDomaineSuspect(inexistant);
   };
 
   const validerAuBlur = (cle: keyof Champs) => {
@@ -251,6 +254,7 @@ export function LeadApporteurForm() {
             requiredField
             value={c.email}
             onChange={(e) => {
+              emailCourant.current = e.target.value;
               set({ email: e.target.value });
               setDomaineSuspect(false);
             }}

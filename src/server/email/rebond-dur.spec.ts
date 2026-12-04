@@ -5,9 +5,18 @@ const { findFirst, create, findMany } = vi.hoisted(() => ({
   create: vi.fn(),
   findMany: vi.fn(),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: { emailLog: { findFirst, create, findMany } } }));
+const { updateMany } = vi.hoisted(() => ({ updateMany: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { emailLog: { findFirst, create, findMany, updateMany } },
+}));
 
-import { consignerRebondDur, adressesEnRebondDur, GABARIT_REBOND_CONSIGNE } from "./rebond-dur";
+import {
+  consignerRebondDur,
+  adressesEnRebondDur,
+  leverBlocageAdresse,
+  rebondDurDepuis,
+  GABARIT_REBOND_CONSIGNE,
+} from "./rebond-dur";
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -52,5 +61,80 @@ describe("adressesEnRebondDur", () => {
   it("ne lit rien sans adresse", async () => {
     expect((await adressesEnRebondDur([null, ""])).size).toBe(0);
     expect(findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("défaut 1a — jamais le domaine d'envoi", () => {
+  it("ne consigne rien pour contact@axion-ia.com (alerte seule)", async () => {
+    const r = await consignerRebondDur({
+      destinataire: "contact@axion-ia.com",
+      motif: "550 5.1.1 User unknown",
+      survenuLe: new Date(),
+    });
+    expect(r).toBe(false);
+    expect(create).not.toHaveBeenCalled();
+  });
+  it("ne retient pas, au départ, une adresse du domaine d'envoi", async () => {
+    findFirst.mockResolvedValue({ bouncedAt: new Date() });
+    expect(await rebondDurDepuis("contact@axion-ia.com")).toBeNull();
+    expect(findFirst).not.toHaveBeenCalled();
+  });
+  it("pas de pastille ni de lecture pour le domaine d'envoi", async () => {
+    expect((await adressesEnRebondDur(["contact@axion-ia.com"])).size).toBe(0);
+    expect(findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("défaut 1c — une ligne non rattachée seulement si l'adresse est inexistante", () => {
+  it("rejet de politique 5.7.x : rien consigné", async () => {
+    findFirst.mockResolvedValue(null);
+    const r = await consignerRebondDur({
+      destinataire: "ok@exemple.fr",
+      motif: "550 5.7.1 rejected for policy reasons",
+      survenuLe: new Date(),
+    });
+    expect(r).toBe(false);
+    expect(create).not.toHaveBeenCalled();
+  });
+  it("motif absent : rien consigné", async () => {
+    findFirst.mockResolvedValue(null);
+    expect(
+      await consignerRebondDur({
+        destinataire: "ok@exemple.fr",
+        motif: null,
+        survenuLe: new Date(),
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("défaut 4 — mêmes lignes à l'enfilage et au départ", () => {
+  it("une ligne « hard » sans date retient aussi au départ", async () => {
+    findFirst.mockResolvedValue({ bouncedAt: null });
+    expect(await rebondDurDepuis("a@mort.fr")).toBeInstanceOf(Date);
+    expect(findFirst.mock.calls[0]![0].where).toEqual({
+      recipient: "a@mort.fr",
+      status: "bounced",
+      bounceType: "hard",
+    });
+  });
+});
+
+describe("défaut 1b — lever le blocage", () => {
+  it("passe les lignes hard à hard_leve avec la trace de qui et quand, sans rien supprimer", async () => {
+    updateMany.mockResolvedValue({ count: 2 });
+    const n = await leverBlocageAdresse({
+      adresse: "ok@exemple.fr",
+      parUserId: "u-1",
+      le: new Date("2026-12-04T10:00:00Z"),
+    });
+    expect(n).toBe(2);
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { recipient: "ok@exemple.fr", status: "bounced", bounceType: "hard" },
+      data: {
+        bounceType: "hard_leve",
+        error: "Blocage levé par u-1 le 2026-12-04T10:00:00.000Z",
+      },
+    });
   });
 });

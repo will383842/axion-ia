@@ -60,6 +60,7 @@ export default async function EmailEnvoyeDetailPage({
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={base} />;
 
+  const peutLeverBlocage = acces.role === "admin" || acces.role === "super_admin";
   const sp = await searchParams;
   const vue = sp.vue === "texte" ? "texte" : "html";
 
@@ -82,6 +83,7 @@ export default async function EmailEnvoyeDetailPage({
         apercu={apercu}
         base={base}
         adminPrefix={adminPrefix}
+        peutLeverBlocage={peutLeverBlocage}
         adresseEnErreur={(await adressesEnRebondDur([email.recipient])).has(
           email.recipient.toLowerCase(),
         )}

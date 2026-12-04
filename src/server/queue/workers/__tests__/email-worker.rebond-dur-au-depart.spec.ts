@@ -10,6 +10,8 @@ const d = vi.hoisted(() => ({
   annuler: vi.fn(),
   logFind: vi.fn(),
   ecarte: vi.fn(),
+  alerteFind: vi.fn(),
+  alerteCreate: vi.fn(),
 }));
 
 vi.mock("bullmq", () => ({
@@ -35,6 +37,10 @@ vi.mock("@/lib/email/templates", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     emailLog: { findFirst: (...a: unknown[]) => d.logFind(...a) },
+    alerteSysteme: {
+      findFirst: (...a: unknown[]) => d.alerteFind(...a),
+      create: (...a: unknown[]) => d.alerteCreate(...a),
+    },
     emailOpposition: {
       findFirst: (...a: unknown[]) => d.ecarte(...a),
       findUnique: vi.fn().mockResolvedValue(null),
@@ -73,6 +79,8 @@ beforeEach(() => {
   d.sendEmail.mockResolvedValue({ messageId: "<m1>" });
   d.annuler.mockResolvedValue(1);
   d.ecarte.mockResolvedValue(null);
+  d.alerteFind.mockResolvedValue(null);
+  d.alerteCreate.mockResolvedValue({});
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -98,5 +106,32 @@ describe("🔴 rebond dur relu au départ, tout gabarit", () => {
     d.logFind.mockRejectedValue(new Error("down"));
     await processeur()(job("session-convocation"));
     expect(d.sendEmail).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("défaut 2 — alerte qui nomme le document retenu au départ", () => {
+  it("annule ET alerte (sans lever) pour un gabarit obligatoire", async () => {
+    d.logFind.mockResolvedValue({ bouncedAt: new Date("2026-12-03T09:00:00Z") });
+    await processeur()(job("facture-envoyee"));
+    expect(d.annuler).toHaveBeenCalled();
+    expect(d.alerteCreate).toHaveBeenCalledTimes(1);
+    expect(d.alerteCreate.mock.calls[0]![0].data).toMatchObject({
+      code: "email_retenu_rebond_dur",
+      cibleId: "jean@domaine-inexistant.fr",
+    });
+    expect(d.alerteCreate.mock.calls[0]![0].data.message).toContain("facture-envoyee");
+  });
+  it("une alerte déjà ouverte pour l'adresse : pas de doublon", async () => {
+    d.logFind.mockResolvedValue({ bouncedAt: new Date() });
+    d.alerteFind.mockResolvedValue({ id: "a1" });
+    await processeur()(job("facture-envoyee"));
+    expect(d.alerteCreate).not.toHaveBeenCalled();
+  });
+  it("adresse du domaine d'envoi : le gabarit part", async () => {
+    d.logFind.mockResolvedValue({ bouncedAt: new Date() });
+    const j = { ...job("doublon-client"), data: { ...job("x").data, to: "contact@axion-ia.com" } };
+    await processeur()(j);
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+    expect(d.alerteCreate).not.toHaveBeenCalled();
   });
 });
