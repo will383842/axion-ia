@@ -97,10 +97,10 @@ export const revalidate = 3600;
 function metaFor(isFr: boolean) {
   return {
     title: isFr
-      ? "Simulateur de gains IA · le rapport que votre entreprise peut récupérer · Axion-IA"
+      ? "Quelles tâches automatiser en premier ? Gratuit · Axion-IA"
       : "AI gains simulator · what your company can recover · Axion-IA",
     description: isFr
-      ? "Répondez à une dizaine de questions sur vos volumes réels et recevez un rapport nominatif : les premières tâches à automatiser, le temps et l'argent récupérables, la feuille de route à 30 jours, 3 mois et 6 mois. Gratuit, sans inscription."
+      ? "Quelles tâches automatiser en premier ? Une dizaine de questions sur vos volumes réels, un rapport gratuit sans inscription, avec feuille de route."
       : "Answer a dozen questions about your real volumes and get a tailored report: the first tasks to automate, the time and money you can recover, and a roadmap at 30 days, 3 months and 6 months. Free, no sign-up.",
   };
 }
@@ -149,7 +149,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
       icon: ListChecks,
       label: isFr ? "Vos premières tâches à automatiser" : "Your first tasks to automate",
     },
-    { icon: Clock, label: isFr ? "Temps et argent récupérables" : "Time and money recoverable" },
+    { icon: Clock, label: isFr ? "Temps et argent estimés" : "Time and money recoverable" },
     {
       icon: Route,
       label: isFr ? "Feuille de route 30 j / 3 mois / 6 mois" : "Roadmap 30 d / 3 mo / 6 mo",
@@ -367,7 +367,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
     offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
     provider: { "@id": `${SITE_URL}/#organization` },
     description: isFr
-      ? "Établit un diagnostic à partir des volumes réels d'une entreprise et produit un rapport nominatif : premières tâches à automatiser classées par rapport gain/effort, temps et argent récupérables avec fourchette, feuille de route à 30 jours, 3 mois et 6 mois, et limites assumées."
+      ? "Établit un diagnostic à partir des volumes réels d'une entreprise et produit un rapport nominatif : premières tâches à automatiser classées par rapport gain/effort, temps et argent estimés avec fourchette, feuille de route à 30 jours, 3 mois et 6 mois, et limites assumées."
       : "Builds a diagnostic from a company's real volumes and produces a tailored report: first tasks to automate ranked by gain against effort, time and money recoverable with a range, roadmap at 30 days, 3 months and 6 months, and stated limits.",
     featureList: isFr
       ? [

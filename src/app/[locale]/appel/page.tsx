@@ -119,7 +119,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   // Le titre reprend l'ancre nav/footer « Réserver un appel » pour aligner le
   // label sitelink sur l'intention de recherche (audit sitelinks 2026-07-06).
   const titleStr = isFr
-    ? "Réserver un appel · votre projet IA · Axion-IA"
+    ? "Diagnostic IA gratuit : savoir par où commencer · Axion-IA"
     : "Book a call · your AI project · Axion-IA";
   return {
     ...(await buildProductMetadata({
@@ -138,7 +138,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       // retirée en même temps que ce raccourcissement — le cliquet exige que le
       // chiffre reste exact, il rougit donc si l'un bouge sans l'autre.
       description: isFr
-        ? "Diagnostic IA, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA."
+        ? "Vous ne savez plus par où commencer avec l’IA ? Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone : vous repartez avec des pistes concrètes."
         : "Diagnostic IA, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA.",
       alternates: { fr: "/appel", en: "/book-a-call" },
       // Image de partage dédiée (2026-09-27) : ce lien est épinglé dans la
@@ -148,6 +148,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       ogImage: `${SITE_URL}/og/pages/appel-45-min-gratuit.png`,
       ogImageWidth: 1200,
       ogImageHeight: 628,
+      // V8 : l'alt recopie ce que la carte écrit (« PARLONS DE VOTRE PROJET IA · 45 MIN · GRATUIT »).
+      ...(isFr
+        ? {
+            ogImageAlt:
+              "Williams Jullin, fondateur d'Axion-IA, et l'invitation : Parlons de votre projet IA, 45 minutes, gratuit",
+          }
+        : {}),
     })),
     title: { absolute: titleStr },
   };
@@ -233,7 +240,7 @@ export default async function AppelPage({ params, searchParams }: Props) {
     path: "/appel",
     name: isFr ? "Diagnostic IA · Axion-IA" : "Diagnostic IA · Axion-IA",
     description: isFr
-      ? "Diagnostic IA de 45 minutes, en visioconférence Google Meet ou par téléphone, avec l’équipe d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement."
+      ? "Diagnostic IA gratuit de 45 minutes, en visioconférence Google Meet ou par téléphone, avec un collaborateur d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement."
       : "Diagnostic IA de 45 minutes, en visioconférence Google Meet ou par téléphone, avec l’équipe d’Axion-IA : on fait le point sur votre besoin — audit, formation, intégration et automatisation, coaching. Sans engagement.",
   });
 
@@ -397,7 +404,7 @@ function ChoixDuRendezVous({
             className="text-fg text-[clamp(1.625rem,4vw,2.5rem)] leading-tight font-semibold tracking-tight"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            Réservez votre rendez-vous gratuit
+            Diagnostic IA gratuit : 45 minutes pour savoir par où commencer
           </h1>
         </div>
 
@@ -419,11 +426,13 @@ function ChoixDuRendezVous({
               Gratuit · 45 minutes · Sans engagement
             </p>
             <p className="text-fg mt-4 text-base font-medium">
-              Vous ne savez pas par où commencer, ou vous savez déjà ce que vous voulez : on fait le
-              point ensemble.
+              Le Diagnostic IA est un échange gratuit de 45 minutes, en visio ou par téléphone, avec
+              un collaborateur d’Axion-IA.
             </p>
             <p className="text-fg-soft mt-1 text-[15px] leading-relaxed">
-              Quelques questions sur votre activité, et vous repartez avec des pistes concrètes.
+              Vous décrivez votre activité et ce qui vous prend du temps ; vous repartez avec des
+              pistes concrètes pour savoir par où commencer. Sans engagement : vous décidez ensuite
+              de la suite.
             </p>
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Sujets possibles">
               {["Audit", "Formation", "Intégration et automatisation", "Coaching"].map((sujet) => (

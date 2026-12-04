@@ -481,7 +481,7 @@ function CarteRendezVous({
                   : format === "telephone"
                     ? "Par téléphone — nous vous appelons"
                     : format === "sur_place"
-                      ? "Sur place, en personne"
+                      ? "Sur place"
                       : "Le format vous sera précisé par e-mail"}
               </p>
               {format === "sur_place" && adresse ? (

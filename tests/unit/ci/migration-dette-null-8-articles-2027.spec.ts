@@ -37,11 +37,13 @@ describe("migration de données dette_null_8_articles_2027", () => {
         !d.endsWith("_image_bank_faq_liens_fiche") &&
         !d.endsWith("_piece_apporteur_type_autre") &&
         !d.endsWith("_piece_apporteur_type_photo") &&
+        !d.endsWith("_apporteur_connexions") &&
         !d.endsWith("_emails_zoho_envoyes") &&
         !d.endsWith("_cible_effacement_zoho_envoyes") &&
         !d.endsWith("_neutralisation_sans_suppression") &&
         !d.endsWith("_cible_effacement_email_outbox") &&
-        !d.endsWith("_apporteur_connexions"),
+        !d.endsWith("_gsc_inspections_inspection_complete") &&
+        !d.endsWith("_seo_meta_v3_galerie_citation"),
     );
     expect(toutes).toContain(path.basename(DOSSIER));
     expect(path.basename(DOSSIER).slice(0, 14)).toBe(

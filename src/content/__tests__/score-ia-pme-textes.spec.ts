@@ -88,7 +88,7 @@ describe("T-7 — mots interdits", () => {
   it("le nom public est « Score IA TPE-PME » (H1, titre, définition)", () => {
     expect(textes.NOM_PUBLIC).toBe("Score IA TPE-PME");
     expect(textes.H1).toBe("Score IA TPE-PME : où en est votre entreprise avec l'IA ?");
-    expect(textes.TITRE_PAGE).toBe("Score IA TPE-PME : votre maturité IA en 4 minutes · Axion-IA");
+    expect(textes.TITRE_PAGE).toBe("Score IA TPE-PME : test de maturité IA gratuit · Axion-IA");
     expect(textes.DEFINITION.startsWith("Le Score IA TPE-PME est")).toBe(true);
   });
 
@@ -100,9 +100,9 @@ describe("T-7 — mots interdits", () => {
 });
 
 describe("T-7 — aucun nombre en dur dans les textes", () => {
-  // 4 (minutes), 15 (questions), 5 (plancher et durée), 30 (seuil), 45 (appel). Les autres
+  // 100 (échelle du score), 15 (questions), 5 (plancher et durée), 30 (seuil), 45 (appel). Les autres
   // chiffres (poids, durée, seuils) viennent des constantes ou de `formule.ts`, jamais écrits.
-  const AUTORISES = new Set(["4", "15", "5", "30", "45"]);
+  const AUTORISES = new Set(["100", "4", "15", "5", "30", "45"]);
 
   for (const f of ["src/content/score-ia-pme/textes.ts", "src/content/score-ia-pme/pistes.ts"]) {
     it(`${f} ne contient que des nombres autorisés`, () => {

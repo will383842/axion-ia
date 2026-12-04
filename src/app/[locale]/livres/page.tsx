@@ -19,6 +19,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { FOUNDER } from "@/lib/brand";
 import { buildProductMetadata } from "@/lib/seo";
 import { LIVRES, estPublie, livresPublies } from "@/content/livres";
 
@@ -28,9 +29,10 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-const TITRE = "Livres · Axion-IA";
-const DESCRIPTION =
-  "Les ouvrages publiés par Axion-IA sur l'intelligence artificielle appliquée au travail des dirigeants de TPE, PME, ETI et grands groupes.";
+const TITRE = "Livres sur l’IA pour dirigeants d’entreprise · Axion-IA";
+const DESCRIPTION = `Les livres d’Axion-IA sur l’IA au travail : guides pratiques pour dirigeants de TPE, PME, ETI et grands groupes. Aperçu, extraits, auteur : ${FOUNDER.fullName}.`;
+const H1 = "Livres sur l’IA pour dirigeants";
+const REPONSE = `Les livres d’Axion-IA parlent de l’IA au travail, pour les dirigeants de TPE, PME, ETI et grands groupes. Chaque fiche présente le contenu, des extraits et l’auteur, ${FOUNDER.fullName}, fondateur d’Axion-IA. Un livre n’est présenté comme disponible qu’une fois en vente ; les autres sont annoncés « à paraître ».`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -61,8 +63,8 @@ export default async function HubLivresPage({ params }: Props) {
       <Section>
         <Container>
           <header className="mb-10">
-            <h1>Livres</h1>
-            <p>{DESCRIPTION}</p>
+            <h1>{H1}</h1>
+            <p>{REPONSE}</p>
           </header>
 
           <ul className="grid list-none gap-8 p-0 sm:grid-cols-2 lg:grid-cols-3">

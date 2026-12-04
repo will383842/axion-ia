@@ -103,7 +103,7 @@ export function ProposerAvenantATous() {
             <div>
               <button
                 type="submit"
-                className="admin-button"
+                className="admin-button-danger"
                 disabled={enCours || !confirmeListe || !confirmeEnvoi}
               >
                 Proposer l&apos;avenant à tous

@@ -24,6 +24,7 @@ import { assertPlafondsClaude, interrupteurBlogClaude, MODELES } from "../../pro
 import { BlogClaudeRefusError, solderReservation } from "../../providers/blog-claude-ledger";
 import { creerJobPorteur, type JobPorteur } from "../../providers/job-porteur";
 import type { GenerationRequest } from "../../providers/IProvider";
+import { moteursExternes, type MoteurExterne } from "./moteurs";
 import { listeValidee, type QuestionPanel } from "./panel-questions";
 
 export const CLE_CONFIG_PANEL = "geo_panel";
@@ -148,6 +149,10 @@ export interface DepsPanel {
   readonly creerPorteur?: typeof creerJobPorteur;
   readonly maintenant?: () => Date;
   readonly blogClaudeActif?: () => boolean;
+  /** Moteurs externes (lot 18). Absent : lus dans l'environnement (clés dédiées) ; sans clé, aucun. */
+  readonly moteurs?: ReadonlyArray<MoteurExterne>;
+  /** Moteurs sans clé, signalés dans l'issue (« indisponible »). */
+  readonly moteursIndisponibles?: ReadonlyArray<string>;
 }
 
 export interface ReponsePanel extends AnalysePanel {
@@ -232,6 +237,36 @@ export async function poserQuestion(
   return { ...analyserSources(urlsCitees(rep)), nbRecherches, coutUsd };
 }
 
+/**
+ * Question posée à un moteur externe : MÊME porte de coût que Claude. Le coût maximal du moteur est
+ * RÉSERVÉ avant l'appel (frais fixes de la porte) ; sur erreur la réservation reste, au solde le coût réel.
+ */
+export async function poserQuestionExterne(
+  moteur: MoteurExterne,
+  question: QuestionPanel,
+  porteur: JobPorteur,
+  deps: DepsPanel,
+): Promise<ReponsePanel> {
+  const reserver = deps.reserver ?? assertPlafondsClaude;
+  const solder = deps.solder ?? solderReservation;
+  const accord = await reserver(
+    {
+      jobId: porteur.jobId,
+      contentType: porteur.contentType,
+      role: "text",
+      systemPrompt: SYSTEME,
+      userPrompt: question.texte,
+      maxTokens: MAX_TOKENS_PANEL,
+    } as GenerationRequest,
+    "court",
+    (deps.maintenant ?? (() => new Date()))(),
+    moteur.coutMaxUsd(),
+  );
+  const rep = await moteur.interroger(question.texte);
+  await solder(accord.reservation.id, rep.coutUsd, rep.tokens);
+  return { ...analyserSources(rep.urls), nbRecherches: rep.nbRecherches, coutUsd: rep.coutUsd };
+}
+
 // ── Tâche `panel-geo` ─────────────────────────────────────────────────────────
 
 export type IssuePanelGeo =
@@ -247,6 +282,8 @@ export type IssuePanelGeo =
       readonly posees: number;
       readonly dejaFaites: number;
       readonly arret: string | null;
+      /** Moteurs externes sans clé : « indisponible » (jamais 0). */
+      readonly indisponibles: ReadonlyArray<string>;
     };
 
 type PrismaPanel = Pick<PrismaClient, "contentGenConfig" | "geoPanelReponse">;
@@ -277,15 +314,35 @@ export async function tachePanelGeo(
   const du_jour = questionsDuJour(liste.questions, jour);
   if (du_jour.length === 0) return saute("jour_non_ouvre");
 
+  const externes = deps.moteurs
+    ? { actifs: deps.moteurs, indisponibles: deps.moteursIndisponibles ?? [] }
+    : moteursExternes(process.env);
+  const indisponibles = deps.moteursIndisponibles ?? externes.indisponibles;
+  const moteurs: ReadonlyArray<{
+    readonly id: string;
+    readonly poser: (q: QuestionPanel, p: JobPorteur) => Promise<ReponsePanel>;
+  }> = [
+    { id: MOTEUR_PANEL, poser: (q, p) => poserQuestion(q, p, deps) },
+    ...externes.actifs.map((m) => ({
+      id: m.id,
+      poser: (q: QuestionPanel, p: JobPorteur) => poserQuestionExterne(m, q, p, deps),
+    })),
+  ];
+
   const date = new Date(`${jour}T00:00:00Z`);
   const existantes = await prisma.geoPanelReponse.findMany({
-    where: { date, version: liste.version, moteur: MOTEUR_PANEL },
-    select: { questionId: true },
+    where: { date, version: liste.version, moteur: { in: moteurs.map((m) => m.id) } },
+    select: { questionId: true, moteur: true },
   });
-  const faites = new Set(existantes.map((e) => e.questionId));
-  const restantes = du_jour.filter((q) => !faites.has(q.id));
-  if (restantes.length === 0)
-    return { tache: "panel-geo", issue: "fait", posees: 0, dejaFaites: faites.size, arret: null };
+  const faitesPar = (id: string) =>
+    new Set(existantes.filter((e) => e.moteur === id).map((e) => e.questionId));
+  const aFaire = moteurs.map((m) => ({
+    moteur: m,
+    restantes: du_jour.filter((q) => !faitesPar(m.id).has(q.id)),
+  }));
+  const dejaFaites = faitesPar(MOTEUR_PANEL).size;
+  if (aFaire.every((x) => x.restantes.length === 0))
+    return { tache: "panel-geo", issue: "fait", posees: 0, dejaFaites, arret: null, indisponibles };
 
   if (!(deps.blogClaudeActif ?? interrupteurBlogClaude)()) return saute("claude_eteint");
 
@@ -302,30 +359,43 @@ export async function tachePanelGeo(
 
   let posees = 0;
   let arret: string | null = null;
-  for (const q of restantes) {
-    try {
-      const r = await poserQuestion(q, porteur, deps);
-      await prisma.geoPanelReponse.create({
-        data: {
-          date,
-          questionId: q.id,
-          version: liste.version,
-          moteur: MOTEUR_PANEL,
-          question: q.texte,
-          urlsCitees: [...r.urls],
-          domainesCites: [...r.domaines],
-          presente: r.presente,
-          rang: r.rang,
-          nbRecherches: r.nbRecherches,
-          coutUsd: r.coutUsd,
-        },
-      });
-      posees += 1;
-    } catch (err) {
-      // Refus de la porte (plafond, suspension…) ou panne : on s'arrête, jamais de repli.
-      arret = err instanceof BlogClaudeRefusError ? `porte_de_cout:${err.code}` : "appel_en_echec";
-      break;
+  for (const { moteur, restantes } of aFaire) {
+    for (const q of restantes) {
+      try {
+        const r = await moteur.poser(q, porteur);
+        await prisma.geoPanelReponse.create({
+          data: {
+            date,
+            questionId: q.id,
+            version: liste.version,
+            moteur: moteur.id,
+            question: q.texte,
+            urlsCitees: [...r.urls],
+            domainesCites: [...r.domaines],
+            presente: r.presente,
+            rang: r.rang,
+            nbRecherches: r.nbRecherches,
+            coutUsd: r.coutUsd,
+          },
+        });
+        posees += 1;
+      } catch (err) {
+        if (err instanceof BlogClaudeRefusError) {
+          // La porte de coût est commune : un refus arrête TOUTE la passe, jamais de repli.
+          return {
+            tache: "panel-geo",
+            issue: "fait",
+            posees,
+            dejaFaites,
+            arret: `porte_de_cout:${err.code}`,
+            indisponibles,
+          };
+        }
+        // Une panne n'arrête que CE moteur : les autres continuent.
+        arret ??= "appel_en_echec";
+        break;
+      }
     }
   }
-  return { tache: "panel-geo", issue: "fait", posees, dejaFaites: faites.size, arret };
+  return { tache: "panel-geo", issue: "fait", posees, dejaFaites, arret, indisponibles };
 }

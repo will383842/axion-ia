@@ -6,13 +6,15 @@
 import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
+  chargerAujourdhui,
   chargerDecisionsSeo,
+  chargerMajArticlesAValider,
   chargerIndexationSeo,
   chargerPilotageSeo,
   chargerSitemapsSeo,
 } from "@/server/actions/content-gen/pilotage";
 import { gardePage } from "@/server/auth/garde-page";
-import { PilotageV2 } from "./_v2/PilotageV2";
+import { ONGLETS, PilotageV2 } from "./_v2/PilotageV2";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -45,14 +47,23 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   const modele = await chargerPilotageSeo({ type: sp.onglet === "pages" ? sp.type : undefined });
   const decisions =
     sp.onglet === "propositions" || sp.onglet === "en_mesure" ? await chargerDecisionsSeo() : null;
+  const majArticles = sp.onglet === "propositions" ? await chargerMajArticlesAValider() : null;
   const indexation = sp.onglet === "indexation" ? await chargerIndexationSeo() : null;
   const sitemaps = sp.onglet === "sante" ? await chargerSitemapsSeo() : null;
+  // Onglet absent ou inconnu : l'écran retombe sur « Aujourd'hui » (même règle que PilotageV2).
+  const surAujourdhui = !ONGLETS.some((o) => o.cle === sp.onglet) || sp.onglet === "aujourdhui";
+  const aujourdhui =
+    surAujourdhui && modele.etat === "actif"
+      ? await chargerAujourdhui(modele.source).catch(() => null)
+      : null;
   return (
     <PilotageV2
       modele={modele}
+      aujourdhui={aujourdhui}
       indexation={indexation}
       sitemaps={sitemaps}
       decisions={decisions}
+      majArticles={majArticles}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
       onglet={sp.onglet}

@@ -53,7 +53,7 @@ const { p, tx } = vi.hoisted(() => {
       create: p.pieceCreate,
     },
     pieceApporteurContenu: { deleteMany: p.contenuDeleteMany, create: p.contenuCreate },
-    apporteurReseau: { update: p.apporteurUpdate },
+    apporteurReseau: { findUnique: async () => ({ statut: "signe" }), update: p.apporteurUpdate },
   };
   return { p, tx };
 });

@@ -22,13 +22,13 @@ export const PATH = "/cartographie";
 
 export { DATE_MISE_A_JOUR_CARTOGRAPHIE };
 
-export const TITRE = "Cartographie de l’entreprise pour l’IA · Axion-IA";
+export const TITRE = "Cartographie IA de l’entreprise, sur place · Axion-IA";
 
 /** Définition en une phrase : première ligne de la page, de la meta description et de l'extrait. */
 export const DEFINITION = DEFINITION_CARTOGRAPHIE;
 
 export const DESCRIPTION_META =
-  "La cartographie de l’entreprise, c’est le matin de la Journée IA : votre entreprise passée en revue service par service, vos gains repérés et classés par priorité, puis chiffrés en heures et en euros dans le rapport.";
+  "La cartographie IA passe votre entreprise en revue service par service, dans vos locaux, et repère vos gains. Le rapport les chiffre en heures et en euros.";
 
 export const OG_IMAGE_ALT =
   "La cartographie de l’entreprise d’Axion-IA : service par service, gains classés par priorité";
@@ -45,7 +45,7 @@ const HEURES_MATIN = JOURNEE.deroule.etapes[1].jalons[0].moment;
 export const TEXTES = {
   filAriane: "Cartographie de l’entreprise",
   surtitre: "Le matin de la Journée IA",
-  h1: "La cartographie de l’entreprise",
+  h1: "Cartographie IA de l’entreprise : service par service",
   principe: "Par vos tâches, pas par un outil.",
   pourQui: {
     titre: "Pour qui",

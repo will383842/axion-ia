@@ -200,13 +200,13 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title: {
       default: isFr
-        ? "Axion-IA — Cabinet IA opérationnel"
-        : "Axion-IA — Operational AI consultancy",
+        ? "Axion-IA — L’IA chez vous, partout en France"
+        : "Axion-IA — AI at your company, across France",
       template: "%s · Axion-IA",
     },
     description: isFr
-      ? "Cabinet IA opérationnel · interventions, audit et implémentation IA pour entreprises."
-      : "Operational AI consultancy · on-site AI sessions, audits and implementation for companies.",
+      ? "Axion-IA, start-up française : une journée dans vos locaux pour repérer vos gains avec l’IA, puis la mise en place. Partout en France."
+      : "Axion-IA, a French start-up: a day in your premises to spot your AI gains, then the rollout. Across France.",
     // GEO-138 (audit GEO/AEO 2026-08-15) — PAS d'`alternates` ici.
     //
     // Next Metadata fait hériter aux pages tout champ top-level qu'elles ne
