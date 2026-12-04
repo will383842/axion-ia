@@ -7,6 +7,7 @@ vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   annulerEnMesureSeo: async () => {},
 }));
 
+import type { ModeleActif } from "@/server/seo-pilotage/ecran/modele";
 import { EnMesure } from "../_v2/EnMesure";
 import { Propositions } from "../_v2/Propositions";
 import { ONGLETS } from "../_v2/PilotageV2";
@@ -87,7 +88,7 @@ describe("onglets Propositions et En mesure", () => {
 describe("PilotageV2 : onglets de décision", () => {
   it("onglet Propositions : état vide et message de résultat connu", async () => {
     const { PilotageV2 } = await import("../_v2/PilotageV2");
-    const modele = {
+    const modele: ModeleActif = {
       etat: "actif",
       mode: "proposition",
       source: { etat: "disponible", donneesJusquAu: null, explication: "" },
@@ -99,7 +100,7 @@ describe("PilotageV2 : onglets de décision", () => {
       requetes: [],
       opportunites: [],
       imports: [],
-    } as const;
+    };
     const h = renderToStaticMarkup(
       <PilotageV2
         modele={modele}
