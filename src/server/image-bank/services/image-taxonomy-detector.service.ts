@@ -16,7 +16,7 @@
  */
 
 import Anthropic from "@anthropic-ai/sdk";
-import { env } from "@/env";
+import { appelerAnthropicAvecCles } from "@/server/content-gen/providers/anthropic-rotation-partagee";
 import { SUB_MODULES_BY_MODULE, type Module } from "@/server/image-bank/taxonomy";
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
 
@@ -222,7 +222,6 @@ async function detectViaClaudeVision(args: {
   translations: ImageAssetTranslation[];
   cdnUrl: string;
 }): Promise<Partial<TaxonomyDetectionResult>> {
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
   const imageUrl = `${args.cdnUrl}/image-bank/${args.image.id}/image-md.webp`;
 
   const translationContext = args.translations
@@ -232,22 +231,24 @@ async function detectViaClaudeVision(args: {
     )
     .join("\n");
 
-  const response = await client.messages.create({
-    model: "claude-sonnet-4-6",
-    max_tokens: 600,
-    messages: [
-      {
-        role: "user",
-        content: [
-          { type: "image", source: { type: "url", url: imageUrl } },
-          {
-            type: "text",
-            text: `${CLAUDE_TAXONOMY_PROMPT}\n\nTranslations:\n${translationContext}`,
-          },
-        ],
-      },
-    ],
-  });
+  const response = await appelerAnthropicAvecCles((apiKey) =>
+    new Anthropic({ apiKey }).messages.create({
+      model: "claude-sonnet-4-6",
+      max_tokens: 600,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "image", source: { type: "url", url: imageUrl } },
+            {
+              type: "text",
+              text: `${CLAUDE_TAXONOMY_PROMPT}\n\nTranslations:\n${translationContext}`,
+            },
+          ],
+        },
+      ],
+    }),
+  );
 
   const textBlock = response.content.find((b) => b.type === "text");
   if (!textBlock || textBlock.type !== "text") {
