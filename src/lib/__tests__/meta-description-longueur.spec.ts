@@ -54,7 +54,6 @@ const DETTE: Readonly<Record<string, number>> = {
   "src/app/[locale]/audit/demande/page.tsx": 191,
   "src/app/[locale]/interventions/dirigeants/page.tsx": 182,
   "src/app/[locale]/implementation/par-fonction/page.tsx": 173,
-  "src/app/[locale]/sous-processeurs/page.tsx": 172,
   "src/app/[locale]/implementation/par-techno/page.tsx": 164,
   "src/app/[locale]/carrieres/page.tsx": 163,
 
