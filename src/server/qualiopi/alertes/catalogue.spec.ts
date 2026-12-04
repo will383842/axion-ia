@@ -41,6 +41,7 @@ const CODES_ATTENDUS: string[] = [
   "cloture_trace_presence_incomplete",
   "email_rebond_dur",
   "email_plainte_spam",
+  "webhook_zeptomail_non_reconnu",
   "report_accord_financement_a_refaire",
   // Ajoutés 2026-08-19 (audit E2E, `D5-4-01`). Ces quatre codes étaient ÉMIS par
   // le balayage depuis leur écriture et ABSENTS de ce catalogue — donc sans
