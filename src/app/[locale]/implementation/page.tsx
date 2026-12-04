@@ -68,11 +68,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/implementation",
     title:
       loc === "fr"
-        ? "Automatisation et agents IA sur mesure pour PME · Axion-IA"
+        ? "Automatiser votre entreprise avec l’IA · Axion-IA"
         : "Custom AI implementation & AI agents · Axion-IA",
     description:
       loc === "fr"
-        ? "Nous intégrons l'IA dans votre entreprise : agents IA, chatbots, automatisations, lien avec votre CRM ou ERP. Le code livré vous appartient. Sur devis."
+        ? "Moins de ressaisies, des devis et des relances qui partent à la bonne date. Nous automatisons vos tâches avec l’IA, reliée à vos outils. Sur devis écrit."
         : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours, no subscription.",
   });
 }
@@ -200,7 +200,7 @@ export default async function ImplementationListing({ params }: Props) {
     locale: loc,
     path: "/implementation",
     name: isFr
-      ? "Automatisation et agents IA sur mesure pour PME · Axion-IA"
+      ? "Automatiser votre entreprise avec l’IA · Axion-IA"
       : "Custom AI implementation & AI agents · Axion-IA",
     description: isFr
       ? "Implémentation IA sur-mesure pour TPE, PME, ETI et grands groupes : agents IA, chatbots, automatisations, intégrations CRM/ERP. Du vrai code, à vous, sans abonnement."

@@ -56,11 +56,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/methodologie",
     title:
       locale === "fr"
-        ? "Méthodologie Axion-IA · 4 étapes vers le ROI"
+        ? "Passer à l’IA avec un vrai plan, en 4 étapes · Axion-IA"
         : "Axion-IA methodology · 4 steps to ROI",
     description:
       locale === "fr"
-        ? "La méthode Axion-IA en 4 étapes : cartographie terrain, audit en 5 jours, implémentation en 6-8 semaines, ROI mesuré. Découplée du contrat long. Demandez un audit."
+        ? "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique."
         : "Our methodology: field audit, applied demos, costed plan, piloted implementation.",
     alternates: { fr: "/methodologie", en: "/methodology" },
     // og:type "article" et non "website" (défaut) : la page émet déjà un nœud
@@ -389,7 +389,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "par-ou-commencer",
           question: "Par où commencer si on n'a jamais fait d'IA ?",
           answer:
-            "Par l'étape 1, la journée d'intervention sur site. Aucun pré-requis technique : on part de vos process actuels et de vos vrais documents. À la fin de la journée, vous avez 3 à 5 pistes chiffrées et vous savez si la suite vaut le coup. Beaucoup d'entreprises s'arrêtent là et déploient les quick-wins en interne.",
+            "Par l'étape 1, la journée d'intervention sur site. Aucun pré-requis technique : on part de vos process actuels et de vos vrais documents. À la fin de la journée, vous avez 3 à 5 pistes chiffrées et vous savez si la suite vaut le coup.",
         },
         {
           id: "donnees-propres",
@@ -517,17 +517,17 @@ export default async function MethodologyPage({ params }: Props) {
             {/* Colonne gauche — eyebrow + titre + description + CTA */}
             <div className="max-w-xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? "4 étapes vers le " : "4 steps to "}
+                {isFr ? "Passer à l’IA avec un vrai plan : " : "4 steps to "}
                 <span
                   className="text-terracotta mx-2 italic"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? "ROI mesurable" : "measurable ROI"}
+                  {isFr ? "notre méthode en 4 étapes" : "measurable ROI"}
                 </span>
               </h1>
               <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
                 {isFr
-                  ? "Méthodologie Axion-IA, éprouvée sur 50+ entreprises de la PME au grand groupe. On démontre sur vos données, pas sur des démos vendeur."
+                  ? "Notre méthode passe en 4 étapes : identifier ce qui se passe chez vous, auditer, mettre l’IA en place, puis mesurer. Elle commence par une journée sur place, dans vos locaux, avec vos équipes. On travaille sur vos données et sur votre façon de travailler, pas sur des démonstrations de vendeur."
                   : "Axion-IA methodology, proven on 50+ companies from small business to mid-market. We demonstrate on your data, not vendor demos."}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
