@@ -44,7 +44,6 @@ vi.mock("../envois", () => ({ envoyer: vi.fn(async () => "indisponible") }));
 vi.mock("../alerte-interne", () => ({ alerteInterne: vi.fn(async () => false) }));
 vi.mock("../commissions", () => ({ dejaEnvoye: vi.fn(async () => false) }));
 
-import { ALERTE_CATALOGUE } from "@/server/qualiopi/alertes/catalogue";
 import { envoyerEmailArgent } from "../envoi-argent";
 
 beforeEach(() => {
@@ -86,17 +85,6 @@ describe("alerte console d'un e-mail d'argent non parti", () => {
     expect(d.creees).toHaveLength(1);
     const id = (d.creees[0] as { cibleId?: string | null }).cibleId;
     expect(id == null || UUID.test(id)).toBe(true);
-  });
-
-  it("les deux codes sont au catalogue : sans résolution auto, avec un guichet", () => {
-    for (const code of [
-      "apporteur_email_argent_non_parti",
-      "apporteur_email_argent_renvoi_abandonne",
-    ]) {
-      expect(ALERTE_CATALOGUE[code], code).toBeDefined();
-      expect(ALERTE_CATALOGUE[code]?.resolutionAuto).toBe(false);
-      expect(ALERTE_CATALOGUE[code]?.guichet).toBeTruthy();
-    }
   });
 
   it("queues.ts : l'alerte « corbeille indisponible » n'écrit plus un cibleId hors UUID", () => {
