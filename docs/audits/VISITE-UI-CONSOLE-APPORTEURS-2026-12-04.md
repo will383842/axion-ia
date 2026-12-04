@@ -76,7 +76,7 @@ Ajustements du test seulement ; aucun code produit touché.
 
 - **Garde de fin** : `etats.size > 3` ne pouvait jamais rougir (les pages « ABSENT » et les sections de
   la fiche y comptent). Elle exige désormais que la liste des apporteurs, la fiche et l'accueil de
-  l'espace aient été réellement ouverts, et au moins 8 pages visitées.
+  l'espace aient été réellement ouverts, et au moins 5 pages visitées (la liste, absente du menu au premier run de Gate B, est ouverte par l'adresse et signalée).
 - **Erreurs console / 5xx** : relevées une fois par page (dédoublonnées), plus une par largeur d'écran.
 - **Jeton d'accès** : le jeton de `/apporteur/dossier/<id>/<jeton>` est remplacé par `<jeton>` dans tout
   ce que le rapport écrit (liens morts compris).
