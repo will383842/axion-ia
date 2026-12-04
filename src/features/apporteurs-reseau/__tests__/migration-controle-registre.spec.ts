@@ -51,7 +51,8 @@ describe("migration du contrôle du registre", () => {
         !d.endsWith("_emails_zoho_envoyes") &&
         !d.endsWith("_cible_effacement_zoho_envoyes") &&
         !d.endsWith("_neutralisation_sans_suppression") &&
-        !d.endsWith("_cible_effacement_email_outbox"),
+        !d.endsWith("_cible_effacement_email_outbox") &&
+        !d.endsWith("_gsc_inspections_inspection_complete"),
     );
     expect((NOM ?? "").slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });

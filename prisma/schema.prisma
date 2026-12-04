@@ -19528,6 +19528,12 @@ model GscInspection {
   canoniqueDeclaree   String?   @map("canonique_declaree") @db.VarChar(1000)
   dernierPassageRobot DateTime? @map("dernier_passage_robot") @db.Timestamptz(3)
   siteRouteId         String?   @map("site_route_id")
+  /// Lot 11 : états relevés par l'inspection complète. Tous NULLABLES (anciennes lignes = NULL).
+  robotsTxtState      String?   @map("robots_txt_state") @db.VarChar(60)
+  pageFetchState      String?   @map("page_fetch_state") @db.VarChar(60)
+  indexingState       String?   @map("indexing_state") @db.VarChar(60)
+  /// Résumé borné à 8 Ko : { verdict, types, erreurs, avertissements, tronque? }.
+  richResultsResult   Json?     @map("rich_results_result")
 
   @@index([chemin, inspecteLe], map: "gsc_inspections_chemin_inspecte_le_idx")
   @@index([inspecteLe], map: "gsc_inspections_inspecte_le_idx")

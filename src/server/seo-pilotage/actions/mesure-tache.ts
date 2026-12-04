@@ -41,6 +41,32 @@ export interface DepsMesure {
   readonly maintenant?: () => Date;
   /** Retour arrière d'une modification (par défaut : `annulerModification` en transaction). */
   readonly annuler?: (modificationId: string) => Promise<ResultatRetour>;
+  /**
+   * Alerte d'une perte confirmée sur une page statique (lot 23). Par défaut : Telegram, sans
+   * URL complète ni requête (chemin relatif et champ seulement).
+   */
+  readonly alerter?: (a: { readonly chemin: string; readonly champ: string }) => Promise<void>;
+  /** Chemins du registre des pages statiques (par défaut : le registre versionné). */
+  readonly cheminsRegistre?: ReadonlyArray<string>;
+}
+
+/** Types de cible mesurés. Les pages statiques ne sont JAMAIS annulées par la mesure. */
+const TYPES_MESURES = ["article", "page_statique"] as const;
+export const TYPE_PAGE_STATIQUE_MESURE = "page_statique";
+export const RAISON_A_REVENIR = "a_revenir";
+
+async function alerterParDefaut(a: {
+  readonly chemin: string;
+  readonly champ: string;
+}): Promise<void> {
+  const { sendTelegram } = await import("@/lib/telegram");
+  await sendTelegram({
+    tag: "MONITORING",
+    silent: false,
+    body:
+      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (J+21 / J+28) après la réécriture du champ ` +
+      `${a.champ} de \`${a.chemin}\`. Aucun retour arrière automatique : à reprendre à la main.`,
+  });
 }
 
 export type IssueMesure =
@@ -84,6 +110,8 @@ export interface MesureApresStockee {
   readonly verdict: Verdict;
   readonly final: boolean;
   readonly retour?: string;
+  /** Page statique : l'alerte de perte est-elle partie ? */
+  readonly alerte?: boolean;
 }
 
 const estObjet = (v: unknown): v is Record<string, unknown> =>
@@ -141,6 +169,7 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
   const { prisma } = deps;
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const annuler = deps.annuler ?? ((id: string) => annulerParDefaut(prisma, id));
+  const alerter = deps.alerter ?? alerterParDefaut;
 
   const config = await prisma.contentGenConfig.findUnique({ where: { key: CLE_RETOUR_AUTO } });
   const retourAuto = retourAutoDepuisValeur(config?.value);
@@ -148,7 +177,7 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
   const plusTot = new Date(maintenant.getTime() - HISTORIQUE_JOURS * 24 * 3600 * 1000);
   const mods = await prisma.seoModification.findMany({
     where: {
-      cibleType: "article",
+      cibleType: { in: [...TYPES_MESURES] },
       etat: { in: ["appliquee", "mesuree"] },
       appliqueeLe: { not: null, gte: plusTot },
     },
@@ -156,6 +185,8 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
     take: MODIFICATIONS_MAX * 4,
     select: {
       id: true,
+      cibleType: true,
+      champ: true,
       url: true,
       appliqueeLe: true,
       mesureAvant: true,
@@ -166,7 +197,7 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
   // Pages modifiées récemment (toutes causes) : jamais des témoins.
   const recentes = await prisma.seoModification.findMany({
     where: {
-      cibleType: "article",
+      cibleType: { in: [...TYPES_MESURES] },
       proposeeLe: {
         gte: new Date(maintenant.getTime() - EXCLUSION_TEMOIN_JOURS * 24 * 3600 * 1000),
       },
@@ -182,9 +213,13 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
     const c = m.url ? normaliserChemin(m.url) : null;
     if (c) exclus.add(c);
   }
+  // Les pages statiques du registre ne servent jamais de témoins, quel que soit l'âge de la ligne.
+  const { cheminsDuRegistre } = await import("../mesure-meta/registre");
+  for (const c of deps.cheminsRegistre ?? cheminsDuRegistre()) exclus.add(c);
 
   let traitees = 0;
   let retours = 0;
+  let pertesStatiques = 0;
   for (const m of mods) {
     if (traitees >= MODIFICATIONS_MAX) break;
     const chemin = m.url ? normaliserChemin(m.url) : null;
@@ -256,7 +291,22 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
     const final = releves.length >= RELEVES_JOURS.length;
 
     let retour: string | undefined;
-    if (final && retourAutomatique(v, retourAuto)) {
+    let alerte: boolean | undefined;
+    const statique = m.cibleType === TYPE_PAGE_STATIQUE_MESURE;
+    if (statique) {
+      // Page statique : JAMAIS de retour arrière (le texte vit dans le code). Une perte confirmée
+      // est marquée « à revenir » et signalée ; un humain reprend la méta dans le code.
+      if (final && v === "degradation_confirmee") {
+        retour = RAISON_A_REVENIR;
+        pertesStatiques += 1;
+        try {
+          await alerter({ chemin, champ: m.champ });
+          alerte = true;
+        } catch {
+          alerte = false;
+        }
+      }
+    } else if (final && retourAutomatique(v, retourAuto)) {
       try {
         const r = await annuler(m.id);
         retour = r.ok ? "annulee" : r.motif;
@@ -271,16 +321,21 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
       verdict: v,
       final,
       ...(retour ? { retour } : {}),
+      ...(alerte !== undefined ? { alerte } : {}),
     };
     await prisma.seoModification.update({
       where: { id: m.id },
-      data: { mesureApres: stocke as never },
+      data: {
+        mesureApres: stocke as never,
+        ...(statique && retour === RAISON_A_REVENIR ? { raison: RAISON_A_REVENIR } : {}),
+      },
     });
   }
 
   // eslint-disable-next-line no-console -- des nombres seulement, aucun texte ni URL
   console.log(
-    `[seo-pilotage] mesure-effets : ${traitees} modification(s) mesurée(s), ${retours} retour(s) arrière` +
+    `[seo-pilotage] mesure-effets : ${traitees} modification(s) mesurée(s), ${retours} retour(s) arrière, ` +
+      `${pertesStatiques} perte(s) de page statique signalée(s)` +
       (retourAuto ? "" : " (retour_auto éteint)"),
   );
   return { issue: "fait" };
