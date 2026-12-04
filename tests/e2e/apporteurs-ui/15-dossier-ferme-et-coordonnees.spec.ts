@@ -107,7 +107,9 @@ test.describe("@apporteur parcours 15 — dossier refusé", () => {
     await expect(page.locator("main")).toContainText("Fin de contrat et reprise", {
       timeout: 120_000,
     });
-    await page.waitForLoadState("networkidle", { timeout: 60_000 });
+    // Pas d'attente réseau : le témoin a déjà chargé le morceau de la zone de dépôt (même session,
+    // mis en cache), donc son absence ici ne tient pas à un chargement en cours. On attend l'élément
+    // précis qui dit que la fiche est rendue (ci-dessus), pas « le réseau est calme ».
     await expect(page.getByText("Déposer ou remplacer une pièce")).toHaveCount(0);
   });
 });
