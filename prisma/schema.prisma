@@ -16614,7 +16614,7 @@ model ApporteurMessageRecu {
 /// Une ligne = une VISITE (pages à moins de 30 min d'écart, même appareil) ou un événement
 /// (échec, déconnexion, lien demandé). Sans clé étrangère (fenêtre app/worker, effacement RGPD).
 /// IP jamais en clair (`hashIp`), navigateur résumé sans version.
-/// Jamais purgée : l'effacement RGPD et l'allègement vident les colonnes descriptives, sans supprimer la ligne.
+/// Effacée à 12 mois (lot 12, worker de rétention) ; l'effacement RGPD à la demande vide les colonnes descriptives sans supprimer la ligne.
 /// rgpd: dossier-client
 model ApporteurConnexion {
   id          String    @id @default(uuid()) @db.Uuid
