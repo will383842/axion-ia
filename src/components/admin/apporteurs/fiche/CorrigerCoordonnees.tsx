@@ -37,7 +37,7 @@ export function CorrigerCoordonnees({
 
   return (
     <details className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
-      <summary className="admin-button-secondary">Corriger les coordonnées</summary>
+      <summary className="admin-button-secondary cursor-pointer">Corriger les coordonnées</summary>
       <form
         className="mt-[var(--space-admin-2)] grid max-w-xl gap-[var(--space-admin-2)]"
         onSubmit={(ev) => {

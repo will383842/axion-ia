@@ -386,10 +386,8 @@ const GABARITS_APRES_SIGNATURE: readonly string[] = [
   // Lot S4 #2512 : avenant 2.8 — apporteur SIGNÉ (version 2.6) ; aucun barème ni montant.
   "apporteur-avenant.tsx",
   "apporteur-proposition-ecartee.tsx", // proposition écartée avec motif : apporteur déjà signé
-  // Lot L8 : prévenance ancienne/nouvelle adresse après correction des coordonnées depuis la fiche
-  // console — apporteur déjà dans la console ; aucun barème ni montant dans le gabarit.
-  "apporteur-coordonnees.tsx",
   "apporteur-photo.tsx", // photo de la page équipe à refaire (lot 39) : apporteur déjà signé, aucun montant
+  "apporteur-coordonnees.tsx", // adresse e-mail corrigée depuis la console (lot L8) : apporteur déjà inscrit, aucun montant
 ];
 const CITE_UN_MONTANT =
   /commission\s*\(|€|\d\s?%|\}\s?%|COMMISSION_FORMATION|getCommissionById|COMMERCIAL_COMMISSIONS/;
