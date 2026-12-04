@@ -32,12 +32,14 @@
 ## 1. Cartographie de l'existant
 
 Abréviations utilisées :
+
 - `P` = `src/app/[locale]/(admin)/[adminPrefix]/apporteurs` ;
 - `C` = `src/components/admin/apporteurs` ;
 - `F` = `src/features/apporteurs-reseau` ;
 - `AA` = `F/actions-apporteurs.ts`.
 
 Vérifications faites sur l'ensemble :
+
 - les **25 actions serveur** appelées par les sous-pages et toutes celles de la fiche existent,
   sont exportées et sont placées dans des fichiers `"use server"` ;
 - **toutes les cibles `href` existent** ;
@@ -56,14 +58,14 @@ messages qui se perdent, doublons, et rangement incohérent.
 - **Pages qu'aucun lien n'atteint** (vérifié par `grep` : seuls des `revalidatePath` ou des
   redirections internes y mènent) :
 
-| Route | Conséquence |
-|---|---|
-| `/apporteurs/entreprises/file-attente` | prise en charge par la Société invisible |
-| `/apporteurs/entreprises/annulations` | qualifier une annulation : invisible |
-| `/apporteurs/commissions/journal` | journal des autofactures, exports CSV et FEC introuvables |
-| `/apporteurs/registre` | contrôle du registre introuvable, alors qu'un message Telegram en parle (`F/controle-registre.ts:62`) |
-| `/apporteurs/modeles-emails` | modèles d'e-mails introuvables |
-| `/apporteurs/challenges/[id]/primes` | la fiche d'un challenge n'a aucun lien vers ses primes |
+| Route                                        | Conséquence                                                                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `/apporteurs/entreprises/file-attente`       | prise en charge par la Société invisible                                                                                  |
+| `/apporteurs/entreprises/annulations`        | qualifier une annulation : invisible                                                                                      |
+| `/apporteurs/commissions/journal`            | journal des autofactures, exports CSV et FEC introuvables                                                                 |
+| `/apporteurs/registre`                       | contrôle du registre introuvable, alors qu'un message Telegram en parle (`F/controle-registre.ts:62`)                     |
+| `/apporteurs/modeles-emails`                 | modèles d'e-mails introuvables                                                                                            |
+| `/apporteurs/challenges/[id]/primes`         | la fiche d'un challenge n'a aucun lien vers ses primes                                                                    |
 | `/apporteurs/changements-de-compte/nouvelle` | la page dit « ouvrez-la depuis la fiche de l'apporteur », mais la fiche n'a **aucun** lien vers elle : **parcours cassé** |
 
 - `changements-de-compte` n'est atteint que par un lien souligné isolé (`P/page.tsx:88`), et
@@ -72,6 +74,7 @@ messages qui se perdent, doublons, et rangement incohérent.
 ### 1.2 Liste `/apporteurs` (`P/page.tsx`, 222 lignes)
 
 Ordre d'affichage :
+
 1. en-tête, avec « Nouvel apporteur » (formulaire en ligne `NouvelApporteurForm`, dans
    `C/fiche/BlocsFiche.tsx:441`) ;
 2. lien isolé « Changements de compte bancaire » ;
@@ -83,13 +86,14 @@ Ordre d'affichage :
 7. tableau ;
 8. pagination.
 
-| Bouton ou lien | Appelle |
-|---|---|
-| Nouvel apporteur → recherche de candidat → Envoyer ou « Ouvrir sa fiche sans envoyer » | `rechercherCandidatsApporteursAction`, `ouvrirDossierManuelAction` (AA) |
-| Aperçu des éligibles / Proposer l'avenant à tous | `apercuTousEligiblesAction`, `proposerAvenantATousAction` (`F/avenant/console-actions.ts`) |
-| Cartes, onglets, nom, Précédent / Suivant | `?onglet=`, `/apporteurs/{id}`, `/commissions` |
+| Bouton ou lien                                                                         | Appelle                                                                                    |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Nouvel apporteur → recherche de candidat → Envoyer ou « Ouvrir sa fiche sans envoyer » | `rechercherCandidatsApporteursAction`, `ouvrirDossierManuelAction` (AA)                    |
+| Aperçu des éligibles / Proposer l'avenant à tous                                       | `apercuTousEligiblesAction`, `proposerAvenantATousAction` (`F/avenant/console-actions.ts`) |
+| Cartes, onglets, nom, Précédent / Suivant                                              | `?onglet=`, `/apporteurs/{id}`, `/commissions`                                             |
 
 Défauts :
+
 - la carte « À vérifier » mène au même filtre que « Dossier en cours » (#2867 corrige ce point en
   ajoutant l'onglet `a_verifier`) ;
 - les onglets ne sont pas `AdminFilterTabs`, alors que les autres pages l'utilisent ;
@@ -102,6 +106,7 @@ Défauts :
 ### 1.3 Fiche `/apporteurs/[id]` (`P/[id]/page.tsx`, 714 lignes, 15 blocs empilés)
 
 Les blocs s'empilent dans cet ordre :
+
 1. photo ;
 2. en-tête avec un seul bouton, « Tous les apporteurs » ;
 3. décision « Dossier signé : à vérifier » ;
@@ -125,28 +130,28 @@ Les blocs s'empilent dans cet ordre :
 
 **Tous les boutons de la fiche, et ce qu'ils appellent :**
 
-| Bouton | Composant | Action ou route |
-|---|---|---|
-| Ajouter / Remplacer la photo | `PhotoApporteur` → `DeposerPieceAdmin` | `deposerPieceAdminAction` (AA:104) |
-| Oui, contresigner / À compléter / Non, définitif → aperçu → Envoyer | `DecisionDossier` → `ApercuEmail` | `apercuDecisionAction` (AA:307), `appliquerDecisionAction` (AA:335) |
-| Corriger le nom → Enregistrer | `CorrigerNom` | `corrigerNomAction` (`actions-identite.ts:20`) |
-| Changer le régime de TVA → Enregistrer / Annuler ce changement | `ChangerRegimeTva` | `changerRegimeTvaAction`, `piecesEmisesDepuisAction`, `annulerChangementRegimeTvaAction` |
-| Ouvrir / Agrandir / Nouvel onglet (pièce) | `PiecesVerification`, `VisionneusePiece`, `HistoriquePieces` | route `[id]/pieces/[pieceId]` |
-| Conforme / Motif / À retransmettre | `PiecesVerification` | `jugerPieceAction` (AA:207) |
-| Remplacer, déposer une pièce | `DeposerPieceAdmin` | `deposerPieceAdminAction` |
-| Demander les pièces → aperçu → Envoyer | `PiecesVerification` (`DemandePieces`) | `apercuDemandePiecesAction`, `envoyerDemandePiecesAction` |
-| Contrat signé par l'apporteur / par les deux parties | page:455,465 | route `[id]/contrat?quel=…` |
-| Envoyer le contrat et les documents / le lien de l'espace → aperçu → Envoyer ; Renvoyer le contrat signé ; Révoquer et renvoyer | `BlocsFiche` (`EnvoiLienDossier`) | `apercuLienAction`, `envoyerLienAction`, `renvoyerContratSigneAction`, `revoquerEtRenvoyerLienAction` |
-| Copier le lien d'accès aux pièces | `LienArchive` | `lienArchiveAction` |
-| Proposer / Relancer / Retirer / Enregistrer l'acceptation de l'avenant ; PDF | `BlocAvenant` | `avenant/console-actions.ts`, route `[id]/avenant/pdf` |
-| Parrain → Enregistrer ; Note → Enregistrer | `BlocsFiche` (`ParrainEtNote`) | `rattacherParrainAction`, `enregistrerNoteAction` |
-| Voir le rendez-vous | `BlocRendezVousCalendly` | `/contacts/appels/[id]` |
-| Ajouter une entreprise présentée | page:566 | `/apporteurs/entreprises` (l'apporteur n'est **pas** pré-rempli) |
-| Mois / PDF ; Établir un relevé rectificatif | `RelevesMensuels`, `BoutonRectificatif` | `/releves/[periode]`, `etablirRectificatifAction` |
-| Fiche collaborateur / « À valider » | `BlocPageEquipe` | `/collaborateurs/…` |
-| Enregistrer une reprise ; Résilier le contrat → Notifier | `FinDeVieEtVigilance` | `enregistrerRepriseAction`, `resilierApporteurAction` (`actions-commissions.ts`) |
-| Classer / Effacer / Remettre dans le réseau | `RetraitDuReseau` | `retirerDuReseauFormAction`, `supprimerDefinitivementFormAction`, `remettreDansLeReseauFormAction` (`actions-retrait.ts`) |
-| Toutes les commissions | page:681 | `/apporteurs/commissions` |
+| Bouton                                                                                                                          | Composant                                                    | Action ou route                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Ajouter / Remplacer la photo                                                                                                    | `PhotoApporteur` → `DeposerPieceAdmin`                       | `deposerPieceAdminAction` (AA:104)                                                                                        |
+| Oui, contresigner / À compléter / Non, définitif → aperçu → Envoyer                                                             | `DecisionDossier` → `ApercuEmail`                            | `apercuDecisionAction` (AA:307), `appliquerDecisionAction` (AA:335)                                                       |
+| Corriger le nom → Enregistrer                                                                                                   | `CorrigerNom`                                                | `corrigerNomAction` (`actions-identite.ts:20`)                                                                            |
+| Changer le régime de TVA → Enregistrer / Annuler ce changement                                                                  | `ChangerRegimeTva`                                           | `changerRegimeTvaAction`, `piecesEmisesDepuisAction`, `annulerChangementRegimeTvaAction`                                  |
+| Ouvrir / Agrandir / Nouvel onglet (pièce)                                                                                       | `PiecesVerification`, `VisionneusePiece`, `HistoriquePieces` | route `[id]/pieces/[pieceId]`                                                                                             |
+| Conforme / Motif / À retransmettre                                                                                              | `PiecesVerification`                                         | `jugerPieceAction` (AA:207)                                                                                               |
+| Remplacer, déposer une pièce                                                                                                    | `DeposerPieceAdmin`                                          | `deposerPieceAdminAction`                                                                                                 |
+| Demander les pièces → aperçu → Envoyer                                                                                          | `PiecesVerification` (`DemandePieces`)                       | `apercuDemandePiecesAction`, `envoyerDemandePiecesAction`                                                                 |
+| Contrat signé par l'apporteur / par les deux parties                                                                            | page:455,465                                                 | route `[id]/contrat?quel=…`                                                                                               |
+| Envoyer le contrat et les documents / le lien de l'espace → aperçu → Envoyer ; Renvoyer le contrat signé ; Révoquer et renvoyer | `BlocsFiche` (`EnvoiLienDossier`)                            | `apercuLienAction`, `envoyerLienAction`, `renvoyerContratSigneAction`, `revoquerEtRenvoyerLienAction`                     |
+| Copier le lien d'accès aux pièces                                                                                               | `LienArchive`                                                | `lienArchiveAction`                                                                                                       |
+| Proposer / Relancer / Retirer / Enregistrer l'acceptation de l'avenant ; PDF                                                    | `BlocAvenant`                                                | `avenant/console-actions.ts`, route `[id]/avenant/pdf`                                                                    |
+| Parrain → Enregistrer ; Note → Enregistrer                                                                                      | `BlocsFiche` (`ParrainEtNote`)                               | `rattacherParrainAction`, `enregistrerNoteAction`                                                                         |
+| Voir le rendez-vous                                                                                                             | `BlocRendezVousCalendly`                                     | `/contacts/appels/[id]`                                                                                                   |
+| Ajouter une entreprise présentée                                                                                                | page:566                                                     | `/apporteurs/entreprises` (l'apporteur n'est **pas** pré-rempli)                                                          |
+| Mois / PDF ; Établir un relevé rectificatif                                                                                     | `RelevesMensuels`, `BoutonRectificatif`                      | `/releves/[periode]`, `etablirRectificatifAction`                                                                         |
+| Fiche collaborateur / « À valider »                                                                                             | `BlocPageEquipe`                                             | `/collaborateurs/…`                                                                                                       |
+| Enregistrer une reprise ; Résilier le contrat → Notifier                                                                        | `FinDeVieEtVigilance`                                        | `enregistrerRepriseAction`, `resilierApporteurAction` (`actions-commissions.ts`)                                          |
+| Classer / Effacer / Remettre dans le réseau                                                                                     | `RetraitDuReseau`                                            | `retirerDuReseauFormAction`, `supprimerDefinitivementFormAction`, `remettreDansLeReseauFormAction` (`actions-retrait.ts`) |
+| Toutes les commissions                                                                                                          | page:681                                                     | `/apporteurs/commissions`                                                                                                 |
 
 **Défauts relevés sur la fiche.** Les numéros D1 à D6 sont repris dans les lots.
 
@@ -196,6 +201,7 @@ Les blocs s'empilent dans cet ordre :
   - `opacity-50` (`DeposerPieceAdmin.tsx:90`).
 
 **Ce que les PR en cours changent sur la fiche** (le plan part de cet état) :
+
 - **#2867** :
   - la page passe `suivi.emailLogId` et `baseEmailsEnvoyes` à `PiecesVerification` ;
   - nouveaux états de la demande (rejetée, annulée, en attente) et lien « Voir l'e-mail envoyé » ;
@@ -217,6 +223,7 @@ Les blocs s'empilent dans cet ordre :
 **`/entreprises`** (`P/entreprises/page.tsx`, 498 lignes)
 
 Ordre d'affichage :
+
 1. en-tête **sans action** ;
 2. `<details>` « ➕ Rattrapage d'une déclaration » ;
 3. rendez-vous proposés ;
@@ -224,6 +231,7 @@ Ordre d'affichage :
 5. cartes.
 
 Boutons et actions :
+
 - `NouvellePresentationForm` : `verifierSirenAction`, `creerPresentationAction` ;
 - `ValidationRendezVous` : `validerPropositionAction`, `ecarterPropositionAction`,
   `saisirRendezVousAction` ;
@@ -239,12 +247,14 @@ Boutons et actions :
 `ActionsPresentation`, page:383). Ils appellent **deux actions différentes**.
 
 **`/entreprises/file-attente`** (orpheline)
+
 - Actions : `prendreEnChargeAction`, `rendezVousPrisPriseEnChargeAction`,
   `rendezVousTenuPriseEnChargeAction`, `rendezVousAnnulePriseEnChargeAction`.
 - Le commentaire de tête dit « Lecture seule », ce qui est faux.
 - Les `<h2>` n'ont aucun style.
 
 **`/entreprises/annulations`** (orpheline)
+
 - Actions : `qualifierAnnulationAction`, `lierReportAction`.
 
 **Bleu** : le badge `info` « En attente de l'entreprise » (`entreprises/page.tsx:77`).
@@ -254,6 +264,7 @@ Boutons et actions :
 **`/commissions`** (`P/commissions/page.tsx`, 741 lignes)
 
 Ordre d'affichage :
+
 1. en-tête avec 2 exports DAS2 ;
 2. 4 cartes, qui doublent 4 des 7 onglets ;
 3. « Commandes à attribuer » (`CommandeAAttribuer` → `deciderAttributionAction`) ;
@@ -265,6 +276,7 @@ Ordre d'affichage :
 Toutes ces actions sont dans `F/actions-commissions.ts`.
 
 Défauts :
+
 - **Liens qui aboutissent à un 403** : les exports DAS2 (page:192) et les PDF d'autofacture
   (page:283, 377, 388) sont montrés à tous les rôles. Les routes exigent `peutEngager(role, "facturer")`.
   La page journal, elle, cache bien ses exports.
@@ -279,6 +291,7 @@ Défauts :
 - **Pas de lien vers le journal.**
 
 **`/commissions/journal`** (orpheline)
+
 - Exports CSV et FEC, filtre par dates.
 - Les cellules du tableau n'ont aucun espacement.
 
@@ -288,6 +301,7 @@ Défauts :
 `SerieDouzeMois.tsx:25`), liste des périodes.
 
 **`/releves/[periode]`** :
+
 - actions : `preparerRelevesAction`, `envoyerATousAction`, `renvoyerEchecsAction`,
   `retablirReleveAction`, `recalculerReleveAction`, `envoyerRectificatifAction`,
   `ecarterReleveAction` ;
@@ -295,19 +309,20 @@ Défauts :
 - le commentaire de tête est périmé.
 
 **`/challenges`, `/nouveau`, `/[id]`** :
+
 - actions `enregistrerBrouillonAction`, `publierChallengeAction`, `archiverChallengeAction` ;
 - `/[id]/primes` (`validerPrimeAction`, `refuserPrimeAction`) est orpheline et interroge `prisma`
   directement.
 
 **`/changements-de-compte`, `/[demandeId]`, `/nouvelle`, `/reprise-empreintes-iban`** :
 
-| Page | Défaut |
-|---|---|
-| `[demandeId]` | statut brut affiché (`confirmee`, page:87) |
-| `[demandeId]` | une demande introuvable donne un `<p>` nu au lieu de `notFound()` |
-| `[demandeId]` | aucun retour vers la liste |
-| `[demandeId]` | « Refuser » a le même style plein que « Valider » |
-| `reprise-empreintes-iban` | « Essai à blanc » et « Appliquer » sont tous les deux pleins |
+| Page                      | Défaut                                                            |
+| ------------------------- | ----------------------------------------------------------------- |
+| `[demandeId]`             | statut brut affiché (`confirmee`, page:87)                        |
+| `[demandeId]`             | une demande introuvable donne un `<p>` nu au lieu de `notFound()` |
+| `[demandeId]`             | aucun retour vers la liste                                        |
+| `[demandeId]`             | « Refuser » a le même style plein que « Valider »                 |
+| `reprise-empreintes-iban` | « Essai à blanc » et « Appliquer » sont tous les deux pleins      |
 
 **`/registre`** (orpheline) : l'apporteur est désigné par un identifiant tronqué, sans son nom.
 
@@ -316,6 +331,7 @@ Défauts :
 
 **Câblage douteux** : `revalidatePath("/[locale]/[adminPrefix]/apporteurs/…")`, écrit **sans** le
 groupe `(admin)`, dans :
+
 - `F/actions-changement-iban.ts:56,66,102` ;
 - `F/actions-reprise-empreintes-iban.ts:55` ;
 - `F/actions-modeles-emails.ts:39` ;
@@ -326,35 +342,36 @@ Le motif ne correspond probablement à aucune page. L'effet est faible, car tout
 
 ### 1.7 Incohérences transversales
 
-| Élément | Variantes rencontrées |
-|---|---|
-| Lien de retour | bouton secondaire, lien souligné dans l'en-tête, lien nu sous l'en-tête, ou absent (6 pages) |
-| Action principale | dans l'en-tête, sous l'en-tête, dans un `<details>`, ou absente |
-| Message de retour | `admin-alert`, `<p>` coloré, `<p>` sans style |
-| Onglets | `Link` faits à la main, ou `AdminFilterTabs` |
-| Espacement | `gap-4` ou `gap-5` |
-| Peau visuelle | aucune page apporteurs ne porte la « peau dossier » (`.admin-ton-dossier`) du modèle |
+| Élément           | Variantes rencontrées                                                                        |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| Lien de retour    | bouton secondaire, lien souligné dans l'en-tête, lien nu sous l'en-tête, ou absent (6 pages) |
+| Action principale | dans l'en-tête, sous l'en-tête, dans un `<details>`, ou absente                              |
+| Message de retour | `admin-alert`, `<p>` coloré, `<p>` sans style                                                |
+| Onglets           | `Link` faits à la main, ou `AdminFilterTabs`                                                 |
+| Espacement        | `gap-4` ou `gap-5`                                                                           |
+| Peau visuelle     | aucune page apporteurs ne porte la « peau dossier » (`.admin-ton-dossier`) du modèle         |
 
 ---
 
 ## 2. Le modèle à reprendre (`qualiopi/clients`)
 
-| Élément | Ce que fait le modèle | Fichier |
-|---|---|---|
-| Peau | `layout.tsx` de 3 lignes, `<div className="admin-ton-dossier">` : bordures lisibles, textes plus foncés, contrôles de 44 px, titres de 30 px | `qualiopi/clients/layout.tsx`, `src/app/admin.css:3032-3290` |
-| Chargement | `loading.tsx` → `AdminLoadingState variant="table"` (CLS 0) | `qualiopi/clients/loading.tsx` |
-| Cadre | `AdminPageShell width="wide"` | `src/components/admin/ui/AdminPageShell.tsx` |
-| En-tête | `AdminPageHeader {title, description, meta, actions}` ; actions à droite ; **un seul bouton plein par écran** | `AdminPageHeader.tsx`, `AdminButton.tsx` |
-| Recherche | `AdminBloc` + `<form method="get">`, sans JS client | `AdminBloc.tsx` |
-| Filtres et onglets | liens pilotés par `searchParams` (`AdminFilterTabs {options, current}`) ; **seul l'onglet actif est lu** | `AdminFilterTabs.tsx` |
-| Chiffres | `AdminStatCard {label, value, tone, href}` | `AdminStatCard.tsx` |
-| Tableau | enveloppe `overflow-x-auto rounded border bg-paper`, en-têtes `text-xs font-semibold fg-muted`, nom en lien accent | `qualiopi/clients/page.tsx:444-565` |
-| Fiche | lien « ← Clients » au-dessus ; en-tête (titre, badges `meta`, actions) ; onglets `?onglet=` avec anciens noms redirigés ; cartes `admin-carte` ; bloc « Lecture impossible » si une lecture échoue | `qualiopi/clients/[id]/page.tsx:203-245, 637-751` |
-| Vides | `AdminEmptyState {title, description, primaryAction}` | `AdminEmptyState.tsx` |
-| Statuts | `AdminBadge {tone, plein, dot}` | `AdminBadge.tsx` |
-| Tests | `renderToStaticMarkup(await Page({params, searchParams}))` avec `vi.mock` de `gardePage` et des chargeurs | `qualiopi/clients/__tests__/page-filtre-statut.spec.tsx`, `[id]/__tests__/_fiche-client-rendu.tsx` |
+| Élément            | Ce que fait le modèle                                                                                                                                                                              | Fichier                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Peau               | `layout.tsx` de 3 lignes, `<div className="admin-ton-dossier">` : bordures lisibles, textes plus foncés, contrôles de 44 px, titres de 30 px                                                       | `qualiopi/clients/layout.tsx`, `src/app/admin.css:3032-3290`                                       |
+| Chargement         | `loading.tsx` → `AdminLoadingState variant="table"` (CLS 0)                                                                                                                                        | `qualiopi/clients/loading.tsx`                                                                     |
+| Cadre              | `AdminPageShell width="wide"`                                                                                                                                                                      | `src/components/admin/ui/AdminPageShell.tsx`                                                       |
+| En-tête            | `AdminPageHeader {title, description, meta, actions}` ; actions à droite ; **un seul bouton plein par écran**                                                                                      | `AdminPageHeader.tsx`, `AdminButton.tsx`                                                           |
+| Recherche          | `AdminBloc` + `<form method="get">`, sans JS client                                                                                                                                                | `AdminBloc.tsx`                                                                                    |
+| Filtres et onglets | liens pilotés par `searchParams` (`AdminFilterTabs {options, current}`) ; **seul l'onglet actif est lu**                                                                                           | `AdminFilterTabs.tsx`                                                                              |
+| Chiffres           | `AdminStatCard {label, value, tone, href}`                                                                                                                                                         | `AdminStatCard.tsx`                                                                                |
+| Tableau            | enveloppe `overflow-x-auto rounded border bg-paper`, en-têtes `text-xs font-semibold fg-muted`, nom en lien accent                                                                                 | `qualiopi/clients/page.tsx:444-565`                                                                |
+| Fiche              | lien « ← Clients » au-dessus ; en-tête (titre, badges `meta`, actions) ; onglets `?onglet=` avec anciens noms redirigés ; cartes `admin-carte` ; bloc « Lecture impossible » si une lecture échoue | `qualiopi/clients/[id]/page.tsx:203-245, 637-751`                                                  |
+| Vides              | `AdminEmptyState {title, description, primaryAction}`                                                                                                                                              | `AdminEmptyState.tsx`                                                                              |
+| Statuts            | `AdminBadge {tone, plein, dot}`                                                                                                                                                                    | `AdminBadge.tsx`                                                                                   |
+| Tests              | `renderToStaticMarkup(await Page({params, searchParams}))` avec `vi.mock` de `gardePage` et des chargeurs                                                                                          | `qualiopi/clients/__tests__/page-filtre-statut.spec.tsx`, `[id]/__tests__/_fiche-client-rendu.tsx` |
 
 **⚠️ Le modèle contient du bleu**, et il faut l'éteindre chez les apporteurs :
+
 - `.admin-ton-dossier` pose `--color-admin-ring: #1a4dd9` (anneau de focus) ;
 - il peint `.admin-stat-card` en « bloc bleu » (`admin.css:3166-3170`) ;
 - `--color-admin-info` vaut `#1a4dd9` (badges `info`, barres du graphique des relevés).
@@ -367,6 +384,7 @@ neutre, **sans toucher** à la peau des clients.
 Chaque lot les applique : c'est ce qui donne « les boutons toujours au même endroit ».
 
 **1. Ordre fixe de toute page :**
+
 1. lien de retour « ← … » (sauf sur les pages racines de section) ;
 2. `AdminPageHeader` (titre, badges en `meta`, **actions à droite**) ;
 3. sous-navigation de la section (posée une fois par le layout) ;
@@ -391,6 +409,7 @@ exactement la garde de la route ou de l'action. Exemples : `peutEngager(role, "f
 PDF d'autofacture et le DAS2, `admin` ou `super_admin` pour les routes `contrat` et `pieces`.
 
 **6. Couleurs** :
+
 - aucune classe `blue-`, `sky-` ou `indigo-` ;
 - aucun ton `info` ;
 - aucune `teinte="bleu"` ;
@@ -426,6 +445,7 @@ la même chose sur toutes les pages : « Fiche de l'apporteur », « Contrat »,
 ## 5. Plan par lots
 
 **Règles générales des lots :**
+
 - un lot = une PR Sonnet, ouverte en brouillon ;
 - **aucun fichier n'appartient à deux lots** (table de propriété au § 6) ;
 - les tests existants restent verts : quand un test vérifie un **texte ou un emplacement** déplacé,
@@ -433,6 +453,7 @@ la même chose sur toutes les pages : « Fiche de l'apporteur », « Contrat »,
 - chaque lot passe `pnpm typecheck`, `pnpm lint` et `pnpm test`, ainsi que `pnpm bundle:check`.
 
 **Budget de poids, commun à tous les lots :**
+
 - le cliquet « SOMME console admin » est à **639 KB** ;
 - **aucun lot ne le relève** ; s'il faut le relever, c'est STOP & ASK Will ;
 - chaque lot mesure, **avant et après**, le poids des `page-*.js` de ses routes :
@@ -444,6 +465,7 @@ la même chose sur toutes les pages : « Fiche de l'apporteur », « Contrat »,
 - **aucun nouveau composant client** sauf s'il est nommé dans le lot.
 
 **Test e2e de chaque lot :**
+
 - il se place dans `tests/e2e/apporteurs-ui/` (bac à sable `APPORTEUR_BAC_A_SABLE=1`, outillage
   `outillage/aides.ts` : `semer`, `capture`, `loginAsAdmin`) ;
 - il clique **chaque bouton non destructif** et vérifie l'effet : appel réseau de l'action serveur
@@ -459,6 +481,7 @@ la même chose sur toutes les pages : « Fiche de l'apporteur », « Contrat »,
 squelette de chargement. Ce lot ne touche aucune page.
 
 **Fichiers :**
+
 - `P/layout.tsx` (nouveau) : `<div className="admin-ton-dossier admin-ton-apporteurs">`, puis
   `<SousNavApporteurs />`, puis `{children}` ;
 - `P/loading.tsx` (nouveau) : `AdminLoadingState variant="table"` ;
@@ -480,6 +503,7 @@ squelette de chargement. Ce lot ne touche aucune page.
 
 **Alternative**, si le layout ne peut pas connaître la page active (Next 16 : lire
 `node_modules/next/dist/docs/` sur les layouts et `useSelectedLayoutSegment`) :
+
 - `SousNavApporteurs` devient une petite île client qui n'utilise que
   `useSelectedLayoutSegments`, sans autre dépendance ;
 - son poids est mesuré et doit rester **< 1 KB gz**.
@@ -488,6 +512,7 @@ squelette de chargement. Ce lot ne touche aucune page.
 même classe `.admin-filter-tabs`).
 
 **Critères d'acceptation :**
+
 - les 7 pages orphelines du § 1.1 sont atteignables en un clic depuis n'importe quelle page
   apporteurs ;
 - l'onglet actif porte `aria-current="page"` ;
@@ -497,6 +522,7 @@ même classe `.admin-filter-tabs`).
   le remplace pas.
 
 **Tests :**
+
 - un test qui, **pour chaque lien de la sous-navigation**, vérifie qu'un `page.tsx` existe au
   chemin visé (lecture du système de fichiers, sur le modèle de
   `tests/unit/ci/size-limit-buckets.spec.ts`) ;
@@ -513,11 +539,13 @@ même classe `.admin-filter-tabs`).
 Dépend de : lot 0 et #2867 fusionnée.
 
 **Fichiers :**
+
 - `P/page.tsx` ;
 - `C/fiche/ProposerAvenantATous.tsx` ;
 - `P/__tests__/liste-apporteurs.spec.tsx` (nouveau).
 
 **Changements :**
+
 - `AdminPageShell` et `AdminPageHeader`, avec **une seule** action pleine, « + Nouvel apporteur ».
   Le formulaire `NouvelApporteurForm` est réutilisé tel quel, son fichier n'est pas modifié ;
 - le lien isolé « Changements de compte bancaire » et le lien « Entreprises présentées » mêlé aux
@@ -539,12 +567,14 @@ Dépend de : lot 0 et #2867 fusionnée.
 veut.
 
 **Critères d'acceptation :**
+
 - aucune action serveur n'est modifiée ;
 - les mêmes données sont affichées ;
 - tous les liens de la page mènent à une page existante ;
 - aucun ton `info`.
 
 **Tests :**
+
 - rendu serveur (modèle `page-filtre-statut.spec.tsx`) : chaque onglet, chaque carte, la
   pagination ;
 - un test de composant `ProposerAvenantATous` : clic sur « Aperçu » puis sur « Proposer », et
@@ -560,6 +590,7 @@ Dépend de : lots 0, 3, 4 et 5 fusionnés. Ces lots ajoutent seulement des props
 lot-ci les branche.
 
 **Fichiers :**
+
 - `P/[id]/page.tsx` ;
 - `P/[id]/__tests__/*.spec.tsx` (les 3 existants, attentes d'emplacement seulement) ;
 - `P/[id]/__tests__/onglets-fiche.spec.tsx` (nouveau) ;
@@ -568,6 +599,7 @@ lot-ci les branche.
 **Changements :**
 
 En-tête fixe :
+
 - lien « ← Apporteurs » ;
 - `AdminPageHeader` :
   - `title` = prénom et nom ;
@@ -582,16 +614,17 @@ En-tête fixe :
 Six onglets pilotés par `?onglet=`, sur le modèle `ONGLETS_DOSSIER` et `AdminFilterTabs`. Seul
 l'onglet actif est lu.
 
-| Onglet | Ce qu'il contient |
-|---|---|
-| `dossier` (par défaut sauf si signé) | décision (si `a_verifier`), « Le nom correspond-il à l'entreprise ? », complément demandé, identité, pièces, historique des pièces |
-| `contrat` | contrat (PDF), envoi du lien et des documents, avenant, régime de TVA, lien d'archive |
-| `activite` (par défaut si signé) | entreprises présentées (bouton « Ajouter une entreprise présentée » qui **pré-remplit** l'apporteur si le formulaire de rattrapage le permet, sinon lien simple), commissions (déplacées du bas de page), relevés, page équipe |
-| `echanges` | messages reçus, rendez-vous Calendly, historique des e-mails |
-| `reseau` | parrainage et note, cumul et solde négatif |
-| `fin` | « Zone sensible » : fin de contrat et reprise, résiliation, classer, effacer, remettre dans le réseau |
+| Onglet                               | Ce qu'il contient                                                                                                                                                                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dossier` (par défaut sauf si signé) | décision (si `a_verifier`), « Le nom correspond-il à l'entreprise ? », complément demandé, identité, pièces, historique des pièces                                                                                             |
+| `contrat`                            | contrat (PDF), envoi du lien et des documents, avenant, régime de TVA, lien d'archive                                                                                                                                          |
+| `activite` (par défaut si signé)     | entreprises présentées (bouton « Ajouter une entreprise présentée » qui **pré-remplit** l'apporteur si le formulaire de rattrapage le permet, sinon lien simple), commissions (déplacées du bas de page), relevés, page équipe |
+| `echanges`                           | messages reçus, rendez-vous Calendly, historique des e-mails                                                                                                                                                                   |
+| `reseau`                             | parrainage et note, cumul et solde négatif                                                                                                                                                                                     |
+| `fin`                                | « Zone sensible » : fin de contrat et reprise, résiliation, classer, effacer, remettre dans le réseau                                                                                                                          |
 
 Défauts corrigés dans ce lot :
+
 - **D1** : le fournisseur `<BlocDecision>` enveloppe **tout** l'onglet `dossier`, et non plus la
   seule carte de décision. Le message de « Demander les pièces » s'affiche alors.
 - **D2** : `RetraitDuReseau` reçoit `resiliationHref` (prop du lot 5), qui vaut
@@ -612,6 +645,7 @@ Défauts corrigés dans ce lot :
 `ANCIENS_ONGLETS` dans le modèle.
 
 **Critères d'acceptation :**
+
 - aucun bouton de la fiche actuelle (table du § 1.3) ne disparaît : chacun est trouvé dans **un**
   onglet, et un seul ;
 - aucune action serveur n'est modifiée ;
@@ -619,6 +653,7 @@ Défauts corrigés dans ce lot :
 - le rôle `secretaire` ne voit plus aucun lien qui aboutit à un 403.
 
 **Tests :**
+
 - `onglets-fiche.spec.tsx` : pour chaque onglet et chaque statut (`dossier_en_cours`,
   `a_verifier`, `signe`, `resilie`, retiré), la liste des boutons rendus est égale à la liste
   attendue, tirée de la table du § 1.3 ;
@@ -636,6 +671,7 @@ Défauts corrigés dans ce lot :
 Dépend de : lot 0, #2867 et #2869 fusionnées.
 
 **Fichiers :**
+
 - `C/fiche/PiecesVerification.tsx`, `HistoriquePieces.tsx`, `DeposerPieceAdmin.tsx`,
   `VisionneusePiece.tsx`, `EtatKbis.tsx`, `NomEtEntreprise.tsx`, `NomRegistre.tsx`,
   `CorrigerNom.tsx`, `DecisionDossier.tsx`, `BlocDecision.tsx`, `ApercuEmail.tsx`,
@@ -643,6 +679,7 @@ Dépend de : lot 0, #2867 et #2869 fusionnées.
 - leurs tests dans `C/fiche/__tests__/`.
 
 **Changements :**
+
 - **une seule façon d'ouvrir une pièce** : la vignette et « Agrandir » ouvrent la visionneuse, qui
   garde « Ouvrir dans un nouvel onglet ». Le bouton « Ouvrir » redondant de la ligne est retiré ;
 - l'historique ne répète plus les versions courantes (filtrage **à l'affichage** de ce que
@@ -663,11 +700,13 @@ Dépend de : lot 0, #2867 et #2869 fusionnées.
   sous-titre qui dit la différence. Le texte des e-mails n'est **pas** modifié.
 
 **Critères d'acceptation :**
+
 - toutes les actions déjà appelées le sont encore, avec les mêmes arguments ;
 - les `aria-label` de #2869 sont conservés ;
 - aucun bleu.
 
 **Tests :**
+
 - composant `PiecesVerification` : clic Conforme, puis motif et « Demander de renvoyer », puis
   « Demander les pièces », aperçu et Envoyer. On vérifie les appels à `jugerPieceAction`,
   `apercuDemandePiecesAction` et `envoyerDemandePiecesAction` ;
@@ -684,11 +723,13 @@ Dépend de : lot 0, #2867 et #2869 fusionnées.
 Dépend de : lot 0.
 
 **Fichiers :**
+
 - `C/fiche/BlocsFiche.tsx` (`EnvoiLienDossier`, `ParrainEtNote`, `NouvelApporteurForm`) ;
 - `C/fiche/BlocAvenant.tsx`, `ChangerRegimeTva.tsx`, `LienArchive.tsx` ;
 - `C/fiche/__tests__/suivi-envoi-contrat.spec.tsx` et de nouveaux tests.
 
 **Changements :**
+
 - **D3** : le libellé dépend de ce qui est parti (« Lien de l'espace envoyé le … » ou « Contrat et
   documents envoyés le … ») ;
 - **D6** : le lien d'archive est affiché en lecture seule (`<input readonly>` sélectionnable) à côté
@@ -702,6 +743,7 @@ Dépend de : lot 0.
 - `NouvelApporteurForm` reste fonctionnellement identique : boutons alignés, un seul bouton plein.
 
 **Critères d'acceptation :**
+
 - les mêmes actions sont appelées : `apercuLienAction`, `envoyerLienAction`,
   `renvoyerContratSigneAction`, `revoquerEtRenvoyerLienAction`, `lienArchiveAction`, les 4 actions
   de l'avenant, `changerRegimeTvaAction`, `annulerChangementRegimeTvaAction`,
@@ -718,6 +760,7 @@ dialogue est annulé.
 Dépend de : lot 0.
 
 **Fichiers :**
+
 - `C/fiche/RelevesMensuels.tsx`, `BoutonRectificatif.tsx`, `BlocPageEquipe.tsx`,
   `HistoriqueEmails.tsx`, `MessagesRecus.tsx`, `BlocRendezVousCalendly.tsx`,
   `FinDeVieEtVigilance.tsx`, `RetraitDuReseau.tsx` ;
@@ -726,6 +769,7 @@ Dépend de : lot 0.
 - tests associés.
 
 **Changements :**
+
 - « Préparé » ne passe plus par le ton `info` : on utilise `neutral` ;
 - `FinDeVieEtVigilance` :
   - classes `admin-input`, `admin-select` et `admin-textarea` sur tous les champs de la
@@ -739,6 +783,7 @@ Dépend de : lot 0.
   - « Effacer le dossier » passe en `danger`.
 
 **Tests :**
+
 - composants : `etablirRectificatifAction`, `enregistrerRepriseAction`, `resilierApporteurAction`,
   `retirerDuReseauFormAction`, `supprimerDefinitivementFormAction`,
   `remettreDansLeReseauFormAction` (clic puis appel mocké) ;
@@ -751,18 +796,20 @@ Dépend de : lot 0.
 Dépend de : lot 0.
 
 **Fichiers :**
+
 - `P/commissions/page.tsx`, `P/commissions/journal/page.tsx` ;
 - `C/commissions/FormulairesCommission.tsx`, `C/CommandeAAttribuer.tsx` ;
 - tests associés (nouveau `P/commissions/__tests__/page-commissions.spec.tsx`).
 
 **Changements :**
+
 - l'en-tête du modèle porte les exports DAS2 **seulement si** `peutEngager(role, "facturer")`. Les
   PDF d'autofacture sont rendus en lien sous la même condition, sinon en numéro seul. Cela corrige
   les 403 ;
 - 4 cartes, qui ne doublent plus les onglets : chaque carte = un onglet, et les 3 autres onglets
   restent dans `AdminFilterTabs` ;
 - les sections « Commandes à attribuer » et « Virements à faire » passent en `AdminBloc
-  teinte="terracotta"`, avec un compteur dans le titre ;
+teinte="terracotta"`, avec un compteur dans le titre ;
 - chaque carte de commission a ses boutons en pied de carte, dans un ordre fixe :
   1. action principale de l'état (Qualifier, Marquer réalisée, Virement fait) ;
   2. secondaires (Suspendre / Lever, Ajuster) ;
@@ -777,6 +824,7 @@ Dépend de : lot 0.
   devient « Total net (autofactures moins avoirs) ». Le libellé seul change, pas le calcul.
 
 **Tests :**
+
 - rendu en rôle `secretaire` : aucun `href` vers `/export` ni `/autofacture` ;
 - composants : chaque formulaire de `FormulairesCommission` (11 actions du § 1.5) et
   `deciderAttributionAction` ;
@@ -790,12 +838,14 @@ Dépend de : lot 0.
 Dépend de : lot 0.
 
 **Fichiers :**
+
 - `P/entreprises/page.tsx`, `P/entreprises/file-attente/page.tsx`,
   `P/entreprises/annulations/page.tsx` ;
 - `C/entreprises/*.tsx` (12 fichiers) ;
 - tests associés.
 
 **Changements :**
+
 - en-tête : l'action pleine est « Rattraper une déclaration », qui ouvre le formulaire (il était
   caché dans un `<details>` à émoji) ;
 - les onglets restent ;
@@ -810,6 +860,7 @@ Dépend de : lot 0.
 - le badge « En attente de l'entreprise » n'est plus en `info`.
 
 **Tests :**
+
 - composants : les 17 actions du § 1.4 (clic puis appel mocké) ;
 - les specs existantes (`NouvellePresentationForm.spec.tsx`, `ValidationRendezVous.spec.tsx`,
   `emails-des-entreprises-presentees.spec.tsx`) restent vertes ;
@@ -824,6 +875,7 @@ Dépend de : lot 0.
 Dépend de : lot 0.
 
 **Fichiers :**
+
 - `P/releves/**` (pages seulement, pas la route PDF) ;
 - `C/releves/*` ;
 - `P/challenges/**` ;
@@ -831,6 +883,7 @@ Dépend de : lot 0.
 - tests associés.
 
 **Changements :**
+
 - les barres de `SerieDouzeMois` passent en terracotta (`--color-admin-accent`) ;
 - le bouton désactivé qui sert de message (`BoutonEnvoyerATous:59`) devient un vrai message
   `role="status"` ;
@@ -842,6 +895,7 @@ Dépend de : lot 0.
 - « Publier » est l'action pleine et « Archiver » passe en `danger` dans une zone sensible.
 
 **Tests :**
+
 - composants : `preparerRelevesAction`, `envoyerATousAction`, `renvoyerEchecsAction`, les 4
   actions de `ActionsPreparation`, `enregistrerBrouillonAction`, `publierChallengeAction`,
   `archiverChallengeAction`, `validerPrimeAction`, `refuserPrimeAction` ;
@@ -856,6 +910,7 @@ Dépend de : lot 0.
 Dépend de : lot 0.
 
 **Fichiers :**
+
 - `P/changements-de-compte/**` (pages, pas la route `rib`) ;
 - `P/reprise-empreintes-iban/page.tsx`, `P/registre/page.tsx`, `P/modeles-emails/page.tsx` ;
 - `C/modeles/ModelesEmails.tsx` ;
@@ -864,6 +919,7 @@ Dépend de : lot 0.
 - tests associés.
 
 **Changements :**
+
 - `[demandeId]` :
   - libellé de statut identique à la liste (`LIBELLE`) ;
   - `notFound()` si la demande est introuvable ;
@@ -882,6 +938,7 @@ Dépend de : lot 0.
     fichier, et noté dans la PR.
 
 **Tests :**
+
 - composants et pages : `validerChangementCompteAction`, `refuserChangementCompteAction`,
   `ouvrirDemandeConsoleAction`, `repriseEmpreintesIbanAction` (essai et appliquer), et les 3
   actions des modèles ;
@@ -898,6 +955,7 @@ Dépend de : lot 0.
 Dépend de : tous les lots.
 
 **Fichiers (nouveaux seulement) :**
+
 - `tests/unit/ci/console-apporteurs-sans-bleu.spec.ts` ;
 - `tests/unit/ci/console-apporteurs-liens-existent.spec.ts` ;
 - `tests/e2e/apporteurs-ui/17-console-toutes-les-pages.spec.ts` ;
@@ -906,6 +964,7 @@ Dépend de : tous les lots.
   `C/` (nouveau fichier `C/LISEZ-MOI.md`).
 
 **Contenu :**
+
 - **sans bleu** : sous `P/**` et `C/**`, refuse `blue-`, `sky-`, `indigo-`, `#1a4dd9`,
   `tone="info"`, `teinte="bleu"`, `ton: "info"` et `opacity-` sur du texte ;
 - **liens qui existent** : pour chaque `href` littéral construit sur `apporteurs/…` dans `P/**` et
@@ -919,21 +978,22 @@ Dépend de : tous les lots.
 
 ## 6. Table de propriété des fichiers (aucun chevauchement)
 
-| Lot | Possède |
-|---|---|
-| 0 | `P/layout.tsx`, `P/loading.tsx`, `C/SousNavApporteurs.tsx`, fin de `src/app/admin.css` (bloc `.admin-ton-apporteurs`) |
-| 1 | `P/page.tsx`, `C/fiche/ProposerAvenantATous.tsx` |
-| 2 | `P/[id]/page.tsx`, `P/[id]/loading.tsx`, `P/[id]/__tests__/**` |
-| 3 | `C/fiche/{PiecesVerification, HistoriquePieces, DeposerPieceAdmin, VisionneusePiece, EtatKbis, NomEtEntreprise, NomRegistre, CorrigerNom, DecisionDossier, BlocDecision, ApercuEmail, PhotoApporteur, PhotoAgrandissable}.tsx` |
-| 4 | `C/fiche/{BlocsFiche, BlocAvenant, ChangerRegimeTva, LienArchive}.tsx` |
-| 5 | `C/fiche/{RelevesMensuels, BoutonRectificatif, BlocPageEquipe, HistoriqueEmails, MessagesRecus, BlocRendezVousCalendly, FinDeVieEtVigilance, RetraitDuReseau, DocumentsRemis}.tsx` |
-| 6 | `P/commissions/{page, journal/page}.tsx`, `C/commissions/*`, `C/CommandeAAttribuer.tsx` |
-| 7 | `P/entreprises/**/page.tsx`, `C/entreprises/*` |
-| 8 | `P/releves/**/page.tsx`, `C/releves/*`, `P/challenges/**`, `C/challenges/*` |
-| 9 | `P/changements-de-compte/**/page.tsx`, `P/reprise-empreintes-iban/page.tsx`, `P/registre/page.tsx`, `P/modeles-emails/page.tsx`, `C/modeles/*`, `revalidatePath` de 3 fichiers `F/actions-*` |
-| 10 | nouveaux tests, `C/LISEZ-MOI.md`, ajout dans `tests/e2e/a11y-admin.spec.ts` |
+| Lot | Possède                                                                                                                                                                                                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0   | `P/layout.tsx`, `P/loading.tsx`, `C/SousNavApporteurs.tsx`, fin de `src/app/admin.css` (bloc `.admin-ton-apporteurs`)                                                                                                          |
+| 1   | `P/page.tsx`, `C/fiche/ProposerAvenantATous.tsx`                                                                                                                                                                               |
+| 2   | `P/[id]/page.tsx`, `P/[id]/loading.tsx`, `P/[id]/__tests__/**`                                                                                                                                                                 |
+| 3   | `C/fiche/{PiecesVerification, HistoriquePieces, DeposerPieceAdmin, VisionneusePiece, EtatKbis, NomEtEntreprise, NomRegistre, CorrigerNom, DecisionDossier, BlocDecision, ApercuEmail, PhotoApporteur, PhotoAgrandissable}.tsx` |
+| 4   | `C/fiche/{BlocsFiche, BlocAvenant, ChangerRegimeTva, LienArchive}.tsx`                                                                                                                                                         |
+| 5   | `C/fiche/{RelevesMensuels, BoutonRectificatif, BlocPageEquipe, HistoriqueEmails, MessagesRecus, BlocRendezVousCalendly, FinDeVieEtVigilance, RetraitDuReseau, DocumentsRemis}.tsx`                                             |
+| 6   | `P/commissions/{page, journal/page}.tsx`, `C/commissions/*`, `C/CommandeAAttribuer.tsx`                                                                                                                                        |
+| 7   | `P/entreprises/**/page.tsx`, `C/entreprises/*`                                                                                                                                                                                 |
+| 8   | `P/releves/**/page.tsx`, `C/releves/*`, `P/challenges/**`, `C/challenges/*`                                                                                                                                                    |
+| 9   | `P/changements-de-compte/**/page.tsx`, `P/reprise-empreintes-iban/page.tsx`, `P/registre/page.tsx`, `P/modeles-emails/page.tsx`, `C/modeles/*`, `revalidatePath` de 3 fichiers `F/actions-*`                                   |
+| 10  | nouveaux tests, `C/LISEZ-MOI.md`, ajout dans `tests/e2e/a11y-admin.spec.ts`                                                                                                                                                    |
 
 **Fichiers qu'aucun lot ne touche :**
+
 - les routes (`route.ts`) ;
 - `F/**`, hormis les 3 chemins du lot 9 ;
 - `prisma/**` ;
@@ -941,6 +1001,7 @@ Dépend de : tous les lots.
 - `AA` (touché par #2867).
 
 **Ordre conseillé :**
+
 1. lot 0 ;
 2. en parallèle : lots 1 et 3 (après #2867 et #2869), puis lots 4, 5, 6, 7, 8 et 9 ;
 3. lot 2 ;
@@ -954,6 +1015,7 @@ Dépend de : tous les lots.
   - mesurer le poids actuel des `page-*.js` apporteurs.
 
   Les lots 0, 2 et 9 commencent par ces lectures et ces mesures.
+
 - **Paramètre d'URL de `changements-de-compte/nouvelle`** : le nom exact du paramètre qui
   pré-remplit l'apporteur n'a pas été lu ligne à ligne (lot 2).
 - **Rendu réel** : aucune capture n'a été faite de l'état actuel. Le lot 10 produit les captures
