@@ -118,10 +118,10 @@ vi.mock("@/lib/prisma", () => {
     return zohoUpdate(args);
   };
   const adresses = tx["clientContactAdresse"] as ReturnType<typeof modele>;
-  const adressesDelete = adresses.deleteMany;
-  adresses.deleteMany = async (args) => {
+  const adressesUpdate = adresses.updateMany;
+  adresses.updateMany = async (args) => {
     etat.ordre.push("retrait-adresses");
-    return adressesDelete(args);
+    return adressesUpdate(args);
   };
   return {
     prisma: {
@@ -207,8 +207,20 @@ function restaurer(): void {
       { id: "bob", nom: "Bob", fonction: null, telephone: null },
     ],
     clientContactAdresse: [
-      { id: "a1", contactId: "alice", emailHash: "h:alice" },
-      { id: "a2", contactId: "alice", emailHash: "h:alice-perso" },
+      {
+        id: "a1",
+        contactId: "alice",
+        email: "alice@x.invalid",
+        emailHash: "h:alice",
+        effaceLe: null,
+      },
+      {
+        id: "a2",
+        contactId: "alice",
+        email: "perso@x.invalid",
+        emailHash: "h:alice-perso",
+        effaceLe: null,
+      },
     ],
     questionnaireCadrage: [
       { id: "q-alice", contactDestinataireId: "alice" },
@@ -325,7 +337,7 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
     expect(q.find((x) => x["id"] === "qq2")).toMatchObject({ texte: "Vos délais ?" });
   });
 
-  it("🔴 ses e-mails de suivi, ses rôles, ses adresses partent ; son nom est pseudonymisé", async () => {
+  it("🔴 ses e-mails de suivi, ses rôles partent, ses adresses sont neutralisées ; son nom est pseudonymisé", async () => {
     await rejouerEffacements({ appliquer: true });
     expect((etat.tables["emailSuivi"] ?? []).map((e) => e["id"])).toEqual(["e-bob"]);
     expect(etat.tables["preRemplissage"]?.[0]).toMatchObject({ valeurProposee: "" });
@@ -341,7 +353,13 @@ describe("le rejeu des effacements refait l'opération d'origine", () => {
       contactId: "bob",
       intitule: "Rappeler Bob",
     });
-    expect(etat.tables["clientContactAdresse"]).toEqual([]);
+    // Adresses (39-4) : neutralisées, jamais supprimées ; empreinte gardée.
+    const adr = etat.tables["clientContactAdresse"] ?? [];
+    expect(adr).toHaveLength(2);
+    for (const a of adr) {
+      expect(a["email"]).toBe(`erased:${a["emailHash"]}@erased.local`);
+      expect(a["effaceLe"]).toBeInstanceOf(Date);
+    }
     const p = etat.tables["rencontreParticipant"] ?? [];
     expect(p.filter((x) => x["contactId"] === "alice").map((x) => x["nomAffiche"])).toEqual([
       PERSONNE_EFFACEE,

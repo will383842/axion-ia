@@ -310,6 +310,10 @@ export async function lireEntreeDossier(
           partiLe: true,
           updatedAt: true,
           adresses: {
+            // Plan 39-4 : une adresse neutralisée (`erased:<empreinte>@erased.local`) ne part
+            // JAMAIS au CRM (ni l'e-mail pseudonyme, ni l'empreinte), ne choisit pas d'adresse
+            // et ne sert pas à l'opposition.
+            where: { effaceLe: null },
             select: { email: true, nature: true, ajouteeLe: true },
             orderBy: { ajouteeLe: "asc" },
           },

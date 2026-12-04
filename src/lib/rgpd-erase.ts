@@ -532,6 +532,33 @@ async function rejouerNeutralisationCorbeille(
 }
 
 /**
+ * Plan 39-4 — `client_contact_adresses` : NEUTRALISATION (jamais de suppression). L'adresse est
+ * remplacée par `erased:<empreinte>@erased.local`, la ligne est datée (`effaceLe`). L'empreinte est
+ * GARDÉE : elle permet de retrouver une personne déjà effacée (idempotence, Zoho, rejeu) et
+ * d'honorer l'opposition. La personne elle-même est inscrite au journal des effacements par sa
+ * cible `client_contacts` ; une base restaurée la ramène, et le rejeu rappelle cette fonction.
+ * Partagée par l'effacement et le rejeu. Idempotente (`effaceLe: null`).
+ */
+async function neutraliserAdressesDe(
+  tx: Pick<Prisma.TransactionClient, "clientContactAdresse">,
+  contactIds: readonly string[],
+): Promise<number> {
+  if (contactIds.length === 0) return 0;
+  const lignes = await tx.clientContactAdresse.findMany({
+    where: { contactId: { in: [...contactIds] }, effaceLe: null },
+    select: { id: true, emailHash: true },
+  });
+  const maintenant = new Date();
+  for (const l of lignes) {
+    await tx.clientContactAdresse.updateMany({
+      where: { id: l.id, effaceLe: null },
+      data: { email: `erased:${l.emailHash}@erased.local`, effaceLe: maintenant },
+    });
+  }
+  return lignes.length;
+}
+
+/**
  * Plan 39-3 — `email_outbox` : NEUTRALISATION par l'adresse. Adresse, objet, charge, message libre
  * et pièces jointes sont vidés, la ligne est datée (`effaceLe`) et inscrite au journal des
  * effacements (cible `email_outbox`) dans la même transaction. `jobId` est gardé : la clé
@@ -2096,8 +2123,8 @@ export async function effacerCibleParAdresses(
   // E-mails écrits à la main dans Zoho : TOUTES les adresses de la personne (neutralisés, jamais
   // supprimés), avant que ses adresses ne soient retirées.
   await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
-  await prisma.clientContactAdresse.deleteMany({ where: { contactId: { in: contactIds } } });
-  // Relancée APRÈS le retrait : un passage Zoho concurrent a pu enregistrer une ligne entre les deux
+  await prisma.$transaction((tx) => neutraliserAdressesDe(tx, contactIds));
+  // Relancée APRÈS la neutralisation : un passage Zoho concurrent a pu enregistrer une ligne entre les deux
   // (adresse encore connue). Idempotent : les lignes déjà neutralisées ne sont pas touchées.
   await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
 
@@ -3221,6 +3248,10 @@ export async function rejouerEffacements(
       }),
       db.rencontre.count({ where: { id: { in: rencontresEchues } } }),
       db.emailOutbox.count({ where: { id: { in: outboxJournalises }, effaceLe: null } }),
+      // Adresses des personnes effacées (39-4) : revenues avec la sauvegarde, `effaceLe` nul.
+      db.clientContactAdresse.count({
+        where: { contactId: { in: contactsEffaces }, effaceLe: null },
+      }),
     ]);
     return (
       nombres.reduce((a, b) => a + b, 0) +
@@ -3293,8 +3324,8 @@ export async function rejouerEffacements(
     }
     // Corbeille d'envoi (39-3) : lignes journalisées rejouées (fonction hors section conservation).
     await rejouerNeutralisationCorbeille(tx, outboxJournalises);
-    await tx.clientContactAdresse.deleteMany({ where: { contactId: { in: contactsEffaces } } });
-    // Relancée après le retrait (même raison que dans `effacerCibleParAdresses`) ; idempotente.
+    await neutraliserAdressesDe(tx, contactsEffaces);
+    // Relancée après la neutralisation (même raison que dans `effacerCibleParAdresses`) ; idempotente.
     await neutraliserEnvoisZohoParEmpreintes(
       adressesEffacees.map((a) => a.emailHash),
       tx,
