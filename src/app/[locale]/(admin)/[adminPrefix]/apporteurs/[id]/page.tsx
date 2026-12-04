@@ -21,6 +21,7 @@ import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/re
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
+import { CorrigerCoordonnees } from "@/components/admin/apporteurs/fiche/CorrigerCoordonnees";
 import { CorrigerNom } from "@/components/admin/apporteurs/fiche/CorrigerNom";
 import { BlocDecision } from "@/components/admin/apporteurs/fiche/BlocDecision";
 import { DecisionDossier } from "@/components/admin/apporteurs/fiche/DecisionDossier";
@@ -253,6 +254,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         voitPii,
         voitEmails,
         peutAgir,
+        peutCorrigerCoordonnees: peutEngager(acces.role, "valider_changement_iban"),
         lienDe,
       });
       break;
@@ -372,6 +374,7 @@ async function OngletDossier({
   voitPii,
   voitEmails,
   peutAgir,
+  peutCorrigerCoordonnees,
   lienDe,
 }: {
   fiche: Fiche;
@@ -380,6 +383,7 @@ async function OngletDossier({
   voitPii: boolean;
   voitEmails: boolean;
   peutAgir: boolean;
+  peutCorrigerCoordonnees: boolean;
   lienDe: (type: string, pieceId: string) => string | null;
 }) {
   const { dossier: d } = fiche;
@@ -502,6 +506,16 @@ async function OngletDossier({
                 prenom={d.prenom}
                 nom={d.nom}
                 peutModifier={peutAgir}
+              />
+            ) : null}
+            {/* Correction de l'e-mail, du téléphone et de l'adresse (#2926) : droit
+                « valider_changement_iban » (super_admin seul), revérifié côté serveur. */}
+            {voitPii && peutCorrigerCoordonnees ? (
+              <CorrigerCoordonnees
+                apporteurId={d.id}
+                email={d.email}
+                telephone={d.telephone}
+                adresse={d.adresse}
               />
             ) : null}
             {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (

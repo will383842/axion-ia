@@ -239,6 +239,50 @@ describe("reecrire", () => {
     );
   });
 
+  it("le motif d'un refus est gardé (borné) pour l'essai suivant, sous la campagne", async () => {
+    await dependancesFileMaj(MAINTENANT).consignerRefus?.({
+      article: ARTICLE,
+      html: "<p>n</p>",
+      raison: "Contrôle de contenu : FAQ absente ".repeat(100),
+    });
+    const appel = m.redis.set.mock.calls.find((c) => String(c[0]).includes(":motif:"));
+    expect(appel?.[0]).toBe(`maj-articles:${CAMPAGNE_MAJ}:motif:a1`);
+    expect(String(appel?.[1]).length).toBeLessThanOrEqual(600);
+    expect(appel?.[2]).toBe("EX");
+  });
+
+  it("candidats : le motif gardé revient sur l'article", async () => {
+    m.redis.get.mockImplementation(async (k: string) =>
+      k.includes(":motif:") ? "FAQ absente" : null,
+    );
+    const l = await dependancesFileMaj(MAINTENANT).candidats([ARTICLE.slug]);
+    expect(l[0]?.motifPrecedent).toBe("FAQ absente");
+  });
+
+  it("reecrire : le motif de l'essai précédent est dans la consigne de rédaction", async () => {
+    m.claude.mockResolvedValue({
+      output: "TITRE_SEO: T\nDESCRIPTION_SEO: D\n---HTML---\n<p>c</p>",
+      costUsd: 0.1,
+    });
+    await dependancesFileMaj(MAINTENANT).reecrire({
+      article: { ...ARTICLE, essais: 1, motifPrecedent: "FAQ absente" },
+      intention: "local",
+    });
+    const s = (m.claude.mock.calls[0]![0] as { systemPrompt: string }).systemPrompt;
+    expect(s).toContain("FAQ absente");
+    expect(s).toMatch(/refusé/i);
+  });
+
+  it("reecrire : sans motif, aucune section de motif", async () => {
+    m.claude.mockResolvedValue({
+      output: "TITRE_SEO: T\nDESCRIPTION_SEO: D\n---HTML---\n<p>c</p>",
+      costUsd: 0.1,
+    });
+    await dependancesFileMaj(MAINTENANT).reecrire({ article: ARTICLE, intention: "local" });
+    const s = (m.claude.mock.calls[0]![0] as { systemPrompt: string }).systemPrompt;
+    expect(s).not.toMatch(/essai précédent/i);
+  });
+
   it("la consigne système annonce le rédacteur, la FAQ, le tableau et le format", () => {
     const s = systemeMajArticle("informational");
     expect(s).toContain("Tu es rédacteur pour Axion-IA");
