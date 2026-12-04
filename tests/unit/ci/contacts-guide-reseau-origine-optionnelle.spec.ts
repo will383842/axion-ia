@@ -33,6 +33,7 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "_image_bank_faq_liens_fiche",
       "_piece_apporteur_type_autre",
       "_piece_apporteur_type_photo",
+      "_apporteur_connexions",
       "_emails_zoho_envoyes",
       "_cible_effacement_zoho_envoyes",
       "_neutralisation_sans_suppression",
