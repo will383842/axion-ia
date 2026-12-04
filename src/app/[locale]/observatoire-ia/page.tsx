@@ -390,7 +390,7 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
         </Container>
       ) : null}
 
-      {/* DÉCRYPTAGE — synthèse rédigée par IA, ancrée sur les chiffres vérifiés */}
+      {/* DÉCRYPTAGE — synthèse automatique, ancrée sur les chiffres vérifiés */}
       {analysis ? (
         <Section
           id="decryptage"
@@ -432,8 +432,8 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
 
             <p className="text-fg-muted text-xs leading-relaxed">
               {isFr
-                ? "Synthèse générée par IA à partir des seules données vérifiées de l'observatoire (aucun chiffre n'est inventé). Mise à jour automatique au fil des réponses."
-                : "AI-generated summary based solely on the observatory's verified data (no figure is fabricated). Updated automatically as responses come in."}
+                ? "Synthèse automatique établie à partir des seules données vérifiées de l'observatoire (aucun chiffre n'est inventé). Mise à jour automatique au fil des réponses."
+                : "Automatic summary established solely from the observatory's verified data (no figure is fabricated). Updated automatically as responses come in."}
             </p>
           </div>
         </Section>
