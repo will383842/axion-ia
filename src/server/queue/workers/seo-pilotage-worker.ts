@@ -18,7 +18,7 @@
  * passages des robots d'IA, agrégats Cloudflare ; sans jeton Cloudflare la tâche saute, « indisponible »),
  * `opportunites` (lot 1 SEO-GSC, lundi 10 h 07 : analyse P7 des agrégats, écriture idempotente dans
  * `seo_opportunites`), `propositions` et `mesure-effets` (noms posés au lot 1, sautent « non branché »
- * tant qu'un lot suivant n'injecte pas son module), `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
+ * tant qu'un lot suivant n'injecte pas son module), `citabilite` (lot 9, lundi 11 h 37 : note P12 par page, éteinte par `CITABILITE_ENABLED`), `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
  * saute avec « clé Bing absente du worker » si `BING_WMT_API_KEY` n'est pas transmise au worker).
  * Des NOMBRES seulement dans les journaux : jamais une requête de recherche,
  * jamais un nom.
@@ -55,6 +55,8 @@ export const TACHES_SEO_PILOTAGE = [
   "opportunites",
   "propositions",
   "mesure-effets",
+  // Lot 9 : score de citabilité hebdomadaire, À LA FIN (un ancien worker l'ignore).
+  "citabilite",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -221,6 +223,19 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] opportunites (${mode}) : semaine ${b.semaine}, ${b.propositions} proposition(s), ` +
           `${b.signalements} signalement(s), ${b.ecrites} ligne(s) écrite(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "citabilite") {
+      const { tacheCitabilite } = await import("@/server/seo-pilotage/citabilite/tache");
+      const b = await tacheCitabilite({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] citabilite sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais un chemin ni une URL.
+      console.log(
+        `[seo-pilotage-worker] citabilite (${mode}) : ${b.pages} page(s), ${b.notees} notée(s), ${b.echecs} illisible(s)`,
       );
       return { issue: "fait", tache };
     }
