@@ -267,7 +267,7 @@ export async function Header() {
             <span className="lg:hidden">{isFr ? "Réserver" : "Book"}</span>
             <span className="hidden lg:inline">{t("cta.bookCall")}</span>
           </Link>
-          <MobileNav>
+          <MobileNav nomMarque={BRAND.name}>
             <nav aria-label={t("nav.primaryLabel")} className="flex flex-col">
               <Link
                 href={{ pathname: ROUTES.appel, query: { depuis: "entete-mobile" } }}
