@@ -364,6 +364,8 @@ describe("villes · ni frais de déplacement, ni fausse présence, ni Grenoble",
     vide(fautesPages(/Grenoble/u)));
 
   it("« Grenoble » n'apparaît que sur la page de Grenoble", () => {
-    expect(fautes(/Grenoble/u, (f) => f === "copy/grenoble.ts")).toEqual([]);
+    expect(
+      fautes(/Grenoble/u, (f) => f === "copy/grenoble.ts" || f === "fiches-locales/grenoble.ts"),
+    ).toEqual([]);
   });
 });

@@ -106,3 +106,12 @@ Galicière, DREAL/Levées, CETI et sites Eura (Tourcoing, version PR), Seine-Arc
 | Communes de la Métropole citées dans les zones                                        | toutes                                                                                                    | liste `epci.communes` (geo.api.gouv.fr)                            |
 
 Les commentaires de `villes-indexees.ts` (72 pages) et du test de maillage (14 villes d'Île-de-France) sont à jour.
+
+## Grenoble (2026-12-03, `villes/grenoble-et-restantes`, relecture de la PR 2849)
+
+- Fiche `fiches-locales/grenoble.ts` enregistrée dans `FICHES_LOCALES` (la page était déjà dans `villes-indexees.ts`). Le nom
+  « Grenoble » reste interdit dans les autres fiches : le test `fiches-locales` ne l'autorise que pour `grenoble`.
+- Ganterie retirée (sources : association et magazine non municipal, doute = fait écarté). Formule « plus de cinquante mille
+  étudiants » retirée (la source n'emploie pas ces mots). Chartreuse : « au pied de la Chartreuse, à Voiron ».
+- `zone` propre à Grenoble (communes et populations de `donnees-grenoble.json`, Inovallée), sans phrase de déroulé reprise d'une autre ville.
+- Rueil-Malmaison et Saint-Marcellin : versions de la PR 2818 conservées (en attente, `noindex`), aucune phrase retirée n'est réintroduite.
