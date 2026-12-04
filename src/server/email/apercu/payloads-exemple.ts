@@ -305,6 +305,39 @@ export const VARIANTES_EXEMPLE: Readonly<
     annulee: { variante: "annulee", avant: euros(60_000), annulationLe: "12 novembre 2026" },
     reprise: { variante: "reprise", repris: euros(30_000), annulationLe: "12 novembre 2026" },
   },
+  // Variantes de l'issue de l'échange et de la fin de contrat : chacune a son aperçu, pour que
+  // le pré-en-tête et le corps relus soient ceux de la variante, pas ceux de la variante par défaut.
+  "lead-apporteur-recu": {
+    "dossier-commence": { variante: "dossier-commence" },
+    "vsl-abandon": { variante: "vsl-abandon" },
+    "vsl-etape2": { variante: "vsl-etape2" },
+  },
+  "lead-apporteur-relance": {
+    j7: { etape: "j7" },
+    vsl: { variante: "vsl" },
+  },
+  "apporteur-invitation-relance": {
+    j7: { etape: "j7" },
+    offre: { offreEmploi: "Chargé de projet IA" },
+  },
+  "apporteur-invitation-appel": {
+    offre: { offreEmploi: "Chargé de projet IA" },
+  },
+  "apporteur-attribution-confirmee": {
+    prolongee: { variante: "prolongee" },
+  },
+  "apporteur-issue-retenu": {
+    signe: { dossierSigne: true },
+  },
+  "apporteur-resiliation-notifiee": {
+    "11.1-apporteur": { fondement: "11.1-apporteur" },
+    "11.2": { fondement: "11.2" },
+    "12.5": { fondement: "12.5" },
+  },
+  "apporteur-manquement": {
+    parrain: { parrain: true },
+    "avoir-seul": { avoirSeul: true },
+  },
   // Lot G1 — F40 à l'approche du seuil de vigilance (étape 4), validée à part.
   "formateur-vigilance": {
     "approche-seuil": { etape: 4, valeurs: { montant: SEUIL_VIGILANCE_LIBELLE } },
