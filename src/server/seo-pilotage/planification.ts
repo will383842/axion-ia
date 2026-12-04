@@ -54,3 +54,6 @@ export const PATTERN_SEO_APPARENCES = "27 7 * * 2";
 export const PATTERN_SEO_HOTE = "27 7 * * *";
 /** Contrôle des images (lot 30) : le lundi, 12 h 07 à Paris, après la citabilité de 11 h 37 ; jamais sur la minute 0. Éteint par `CONTROLE_IMAGES_ENABLED`. */
 export const PATTERN_SEO_CONTROLE_IMAGES = "7 12 * * 1";
+
+/** Tendances d'indexation (lot 29) : le lundi à 08 h 17 à Paris. Éteinte par `TENDANCES_INDEXATION_ENABLED`. */
+export const PATTERN_SEO_TENDANCES = "17 8 * * 1";

@@ -273,8 +273,8 @@ export default async function CharteEditorialePage({ params }: Props) {
         <Container className="text-fg max-w-3xl space-y-5 text-lg leading-relaxed">
           <p>
             {isFr
-              ? "Nos contenus éditoriaux sont rédigés par une IA générative (OpenAI GPT-4o pour la rédaction, Perplexity Sonar pour la vérification factuelle) sous le nom de plume « Manon » — persona éditoriale d'Axion-IA. Chaque article passe par des contrôles automatisés avant publication. Nous ne relisons pas chaque article avant sa mise en ligne : la relecture humaine intervient lorsque les contrôles bloquent un article (il attend alors dans une file de relecture), puis sur signalement d'une erreur."
-              : 'Our editorial content is written by generative AI (OpenAI GPT-4o for drafting, Perplexity Sonar for fact-checking) under the pen-name "Manon" — Axion-IA\'s editorial persona. Every article goes through automated checks before publication. We do not read every article before it goes live: human review applies when the checks block an article (it then waits in a review queue), and when an error is reported.'}
+              ? "Nos contenus éditoriaux sont rédigés avec l'aide de l'IA (OpenAI GPT-4o pour la rédaction, Perplexity Sonar pour la vérification factuelle) sous le nom de plume « Manon » — personnage éditorial fictif d'Axion-IA. Chaque article passe par des contrôles automatisés avant publication. Nous ne relisons pas chaque article avant sa mise en ligne : la relecture humaine intervient lorsque les contrôles bloquent un article (il attend alors dans une file de relecture), puis sur signalement d'une erreur."
+              : 'Our editorial content is written with the help of AI (OpenAI GPT-4o for drafting, Perplexity Sonar for fact-checking) under the pen-name "Manon" — a fictional editorial character of Axion-IA. Every article goes through automated checks before publication. We do not read every article before it goes live: human review applies when the checks block an article (it then waits in a review queue), and when an error is reported.'}
           </p>
           <p>
             {isFr
