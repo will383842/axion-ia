@@ -157,6 +157,11 @@ const ECRITURES_ATTENDUES: readonly EcritureCoordonnee[] = [
     appel: "create",
     cles: ["email", "emailHash", "telephone"],
   },
+  {
+    fichier: "src/features/apporteurs-reseau/retrait.ts",
+    appel: "updateMany",
+    cles: ["email", "emailHash", "telephone"],
+  }, // neutralisation du dossier (plan 39-2) : l'adresse est vidée, jamais changée
   { fichier: "src/features/apporteurs-reseau/donnees.ts", appel: "update", cles: ["telephone"] }, // enregistrerCoordonnees (étape 1)
   { fichier: "src/features/apporteurs-reseau/donnees.ts", appel: "update", cles: ["telephone"] }, // enregistrerActivite (étape 2, avant signature)
   { fichier: "src/lib/rgpd-erase.ts", appel: "update", cles: ["telephone"] },
@@ -194,6 +199,7 @@ describe("les coordonnées de la fiche (e-mail, téléphone) ne changent que par
     for (const e of adresses) {
       const permis =
         (e.appel === "create" && /(donnees|verification)\.ts$/.test(e.fichier)) ||
+        (e.appel === "updateMany" && e.fichier === "src/features/apporteurs-reseau/retrait.ts") ||
         (e.appel === "update" && e.fichier === "src/lib/rgpd-erase.ts");
       expect(permis, cle(e)).toBe(true);
     }

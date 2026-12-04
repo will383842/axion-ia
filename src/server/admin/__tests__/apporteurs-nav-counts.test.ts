@@ -28,7 +28,7 @@ vi.mock("@/lib/prisma", () => ({
         return etat.presentations;
       }),
     },
-    pieceApporteur: { count: vi.fn(async () => etat.pieces) },
+    pieceApporteur: { count: vi.fn(async (_a?: unknown) => etat.pieces) },
     apporteurReseauRetrait: { findMany: vi.fn(async () => etat.retires) },
     commissionApporteur: { groupBy: vi.fn(async () => etat.autofactures) },
   },
@@ -113,5 +113,13 @@ describe("pastille « rendez-vous proposés » : les lignes de la liste, annulé
   it("interrupteur éteint : 0", async () => {
     etat.propositions = [proposition];
     expect((await compterApporteursNav()).propositions).toBe(0);
+  });
+
+  it("plan 39-2 : les pièces d'un dossier EFFACÉ ne comptent pas dans la pastille", async () => {
+    await compterApporteursNav(OCTOBRE);
+    const appel = vi.mocked(prisma.pieceApporteur.count).mock.calls.at(-1)![0] as {
+      where: { apporteur: { effaceLe: null } };
+    };
+    expect(appel.where.apporteur).toEqual({ effaceLe: null });
   });
 });

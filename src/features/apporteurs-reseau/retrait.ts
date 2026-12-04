@@ -24,8 +24,10 @@
 // l'app tournent le nouveau code jusqu'à ~50 min avant elle —, la LECTURE rend « personne
 // n'est retiré » au lieu de lever : une liste ne doit pas tomber pour un état accessoire.
 
+import { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
+import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
 
@@ -40,7 +42,10 @@ function tableAbsente(err: unknown): boolean {
 /** Les identifiants des apporteurs retirés. Vide si la table n'existe pas encore. */
 export async function idsRetires(): Promise<Set<string>> {
   try {
-    const lignes = await prisma.apporteurReseauRetrait.findMany({ select: { apporteurId: true } });
+    const lignes = await prisma.apporteurReseauRetrait.findMany({
+      where: { remisLe: null },
+      select: { apporteurId: true },
+    });
     return new Set(lignes.map((l) => l.apporteurId));
   } catch (err) {
     if (tableAbsente(err)) return new Set();
@@ -53,9 +58,9 @@ export async function retraitDe(apporteurId: string): Promise<Date | null> {
   try {
     const l = await prisma.apporteurReseauRetrait.findUnique({
       where: { apporteurId },
-      select: { retireAt: true },
+      select: { retireAt: true, remisLe: true },
     });
-    return l?.retireAt ?? null;
+    return l && !l.remisLe ? l.retireAt : null;
   } catch (err) {
     if (tableAbsente(err)) return null;
     throw err;
@@ -126,10 +131,25 @@ async function classerDossier(apporteurId: string, adminId: string, motif: strin
       };
     }
     const deja = await tx.apporteurReseauRetrait.findUnique({ where: { apporteurId } });
-    if (deja) return { ok: false, message: "Ce dossier est déjà classé." };
-    await tx.apporteurReseauRetrait.create({
-      data: { apporteurId, retirePar: adminId, motif: masquerCoordonnees(motif) },
-    });
+    if (deja && !deja.remisLe) return { ok: false, message: "Ce dossier est déjà classé." };
+    const motifMasque = masquerCoordonnees(motif);
+    if (deja) {
+      // Plan 39-2 : une fiche remise puis reclassée garde sa ligne (aucune suppression).
+      await tx.apporteurReseauRetrait.update({
+        where: { apporteurId },
+        data: {
+          retireAt: new Date(),
+          retirePar: adminId,
+          motif: motifMasque,
+          remisLe: null,
+          remisPar: null,
+        },
+      });
+    } else {
+      await tx.apporteurReseauRetrait.create({
+        data: { apporteurId, retirePar: adminId, motif: motifMasque },
+      });
+    }
     await tx.apporteurReseau.update({
       where: { id: apporteurId },
       data: { versionLien: { increment: 1 } },
@@ -153,7 +173,22 @@ async function classerDossier(apporteurId: string, adminId: string, motif: strin
 
 export async function remettreDansLeReseau(apporteurId: string, adminId: string): Promise<Issue> {
   return prisma.$transaction(async (tx) => {
-    const { count } = await tx.apporteurReseauRetrait.deleteMany({ where: { apporteurId } });
+    // Plan 39-2 (§3.3 c, point 4) : un dossier EFFACÉ n'est jamais remis : il réapparaîtrait vide.
+    const cible = await tx.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { effaceLe: true },
+    });
+    if (cible?.effaceLe) {
+      return {
+        ok: false,
+        message: `Ce dossier a été effacé le ${jourFr(cible.effaceLe)} : il ne peut pas être remis dans le réseau.`,
+      };
+    }
+    // Plan 39-2 : la remise est DATÉE, la ligne (et son motif) est gardée.
+    const { count } = await tx.apporteurReseauRetrait.updateMany({
+      where: { apporteurId, remisLe: null },
+      data: { remisLe: new Date(), remisPar: adminId },
+    });
     if (count === 0) return { ok: false, message: "Cette fiche n'est pas retirée du réseau." };
     await tx.apporteurReseau.update({
       where: { id: apporteurId },
@@ -177,6 +212,10 @@ export async function remettreDansLeReseau(apporteurId: string, adminId: string)
   });
 }
 
+function jourFr(d: Date): string {
+  return d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+}
+
 /** Ce qui décide si un dossier peut être supprimé définitivement. Pure. */
 export interface EtatSuppression {
   readonly statut: string;
@@ -191,10 +230,13 @@ export interface EtatSuppression {
    * l'adresse et le téléphone : le supprimer perdrait le contact (règle de Will).
    */
   readonly ficheCandidat: boolean;
+  /** Date d'effacement du dossier (plan 39-2), ou `null`. Un dossier effacé ne s'efface pas deux fois. */
+  readonly effaceLe?: Date | null;
 }
 
 /** `null` si la suppression est permise ; sinon la phrase qui dit pourquoi elle ne l'est pas. */
 export function refusSuppression(e: EtatSuppression): string | null {
+  if (e.effaceLe) return `Dossier déjà effacé le ${jourFr(e.effaceLe)}.`;
   if (e.signeParApporteurAt || e.signeParSocieteAt || STATUTS_ENGAGES.has(e.statut)) {
     return e.statut === "signe" || e.statut === "a_verifier"
       ? "Contrat signé : conservation légale. Pour y mettre fin, utilisez « Résilier le contrat »."
@@ -243,6 +285,7 @@ async function lireEtat(
       nom: true,
       emailHash: true,
       submissionId: true,
+      effaceLe: true,
       signeParApporteurAt: true,
       signeParSocieteAt: true,
       _count: { select: { commissions: true, presentations: true, filleuls: true, pieces: true } },
@@ -267,6 +310,7 @@ async function lireEtat(
     nom: a.nom,
     emailHash: a.emailHash,
     submissionId: a.submissionId,
+    effaceLe: a.effaceLe,
     pieces: a._count.pieces,
   };
 }
@@ -309,25 +353,71 @@ async function supprimerLeDossier(
       if (refus) return { ok: false, message: refus };
       const attendu = nomAConfirmer(`${decryptPii(a.prenom) ?? ""} ${decryptPii(a.nom) ?? ""}`);
       if (!attendu || nomAConfirmer(nomTape) !== attendu) {
-        return { ok: false, message: "Le nom tapé ne correspond pas : rien n'a été supprimé." };
+        return { ok: false, message: "Le nom tapé ne correspond pas : rien n'a été effacé." };
       }
-      // Le contenu des pièces suit en cascade ; la fiche candidat (`submissionId`) reste.
-      await tx.pieceApporteur.deleteMany({ where: { apporteurId } });
-      await tx.apporteurReseauRetrait.deleteMany({ where: { apporteurId } });
-      // Second filet : la suppression elle-même est CONDITIONNÉE à l'absence de signature.
-      const { count } = await tx.apporteurReseau.deleteMany({
+      const maintenant = new Date();
+      // Plan 39-2 : AUCUNE suppression. Octets des pièces vidés, pièces marquées purgées ; les objets
+      // de stockage éventuels sont CONSERVÉS (décision du 03/12/2026).
+      await tx.pieceApporteurContenu.updateMany({
+        where: { piece: { apporteurId } },
+        data: { octets: Buffer.alloc(0) },
+      });
+      await tx.pieceApporteur.updateMany({
+        where: { apporteurId, purgeeAt: null },
+        data: { nomFichier: ERASED_PLACEHOLDER, libelle: null, purgeeAt: maintenant },
+      });
+      // Second filet : la neutralisation elle-même est CONDITIONNÉE à l'absence de signature.
+      const { count } = await tx.apporteurReseau.updateMany({
         where: {
           id: apporteurId,
+          effaceLe: null,
           signeParApporteurAt: null,
           signeParSocieteAt: null,
           statut: { notIn: ["a_verifier", "signe", "resilie"] },
         },
+        data: {
+          prenom: ERASED_PLACEHOLDER,
+          nom: ERASED_PLACEHOLDER,
+          email: ERASED_PLACEHOLDER,
+          emailHash: `erased:${apporteurId}`, // libère l'unicité : la personne peut recandidater
+          submissionId: null, // libère l'unicité : la fiche candidat reste, réutilisable
+          telephone: null,
+          adresse: null,
+          iban: null,
+          siren: null,
+          denomination: null,
+          numeroTva: null,
+          codeNaf: null,
+          statutJuridique: null,
+          regimeTva: null,
+          declarations: Prisma.DbNull,
+          dernierMessage: null,
+          noteInterne: null,
+          parrainId: null,
+          statut: "refuse",
+          refuseAt: maintenant,
+          versionLien: { increment: 1 },
+          effaceLe: maintenant,
+        },
       });
       if (count !== 1) throw new DossierModifie();
+      // Marque de classement : upsert (jamais de suppression) ; le dossier sort des listes par défaut.
+      const MOTIF = "Dossier effacé (jamais engagé)";
+      await tx.apporteurReseauRetrait.upsert({
+        where: { apporteurId },
+        create: { apporteurId, retirePar: adminId, motif: MOTIF },
+        update: {
+          retireAt: maintenant,
+          retirePar: adminId,
+          motif: MOTIF,
+          remisLe: null,
+          remisPar: null,
+        },
+      });
       await tx.activityLog.create({
         data: {
           adminUserId: adminId,
-          action: "apporteur.dossier_supprime_definitivement",
+          action: "apporteur.dossier_efface",
           targetType: "apporteur_reseau",
           targetId: apporteurId,
           // Aucune donnée personnelle en clair : l'empreinte et le lien vers la fiche candidat.
@@ -335,14 +425,14 @@ async function supprimerLeDossier(
             statut: a.statut,
             emailHash: a.emailHash,
             submissionId: a.submissionId,
-            piecesSupprimees: a.pieces,
+            piecesNeutralisees: a.pieces,
           },
         },
       });
       return {
         ok: true,
         message:
-          "Dossier d'apporteur et pièces supprimés définitivement. La fiche candidat est conservée.",
+          "Données personnelles du dossier et contenu des pièces effacés. La ligne est gardée, datée, et la fiche candidat est conservée.",
       };
     });
   } catch (err) {
@@ -350,7 +440,7 @@ async function supprimerLeDossier(
       return {
         ok: false,
         message:
-          "Le dossier vient de changer (signature ?) : rien n'a été supprimé. Rechargez la page.",
+          "Le dossier vient de changer (signature ?) : rien n'a été effacé. Rechargez la page.",
       };
     }
     throw err;
