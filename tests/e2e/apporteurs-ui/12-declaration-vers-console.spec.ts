@@ -34,6 +34,8 @@ function sql(requete: string): string[][] {
     !/e2e|test|bac/i.test(url.pathname)
   )
     throw new Error("base hors bac à sable : refus");
+  // `?schema=public` est un paramètre Prisma : psql le refuse.
+  url.search = "";
   const sortie = execSync(`psql "${url.toString()}" -At -F '|' -c "${requete}"`, {
     encoding: "utf8",
   });
