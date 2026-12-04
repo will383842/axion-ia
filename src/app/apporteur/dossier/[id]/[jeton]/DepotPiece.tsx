@@ -14,5 +14,5 @@ export type { PieceAffichee };
 export function DepotPiece(
   props: Omit<React.ComponentProps<typeof DepotPieceCommun>, "action" | "textes">,
 ) {
-  return <DepotPieceCommun action={deposerPieceAction} textes={TEXTES} {...props} />;
+  return <DepotPieceCommun action={deposerPieceAction} textes={TEXTES} photosMobile {...props} />;
 }

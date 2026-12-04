@@ -43,10 +43,17 @@ vi.mock("@/components/admin/apporteurs/fiche/FinDeVieEtVigilance", () => ({
   SoldeNegatifFiche: () => null,
 }));
 // Solde négatif (art. 12.4) : hors du sujet de ce test, simulé.
+vi.mock("@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche", () => ({
+  lireRendezVousCalendlyDeLaFiche: async () => ({ etat: "sans_dossier" }),
+}));
 vi.mock("@/features/apporteurs-reseau/solde-negatif", () => ({
   lireSoldeNegatif: async () => null,
 }));
 vi.mock("@/features/apporteurs-reseau/siret-apporteur", () => ({ siretDe: async () => null }));
+// Relevés mensuels (lot 4b'), lecture : hors du sujet de ce test, simulés.
+vi.mock("@/features/apporteurs-reseau/releve-mensuel/statistiques", () => ({
+  lireRelevesDeLApporteur: async () => [],
+}));
 vi.mock("@/components/admin/apporteurs/fiche/ChangerRegimeTva", () => ({
   ChangerRegimeTva: () => null,
 }));
@@ -56,6 +63,13 @@ vi.mock("@/features/apporteurs-reseau/resiliation", () => ({
 // Retirer / supprimer (2026-10-07) : hors du sujet de ce test, simulés.
 vi.mock("@/components/admin/apporteurs/fiche/RetraitDuReseau", () => ({
   RetraitDuReseau: () => null,
+}));
+// Avenant 2.8 (lot S3) : hors du sujet de ce test, simulés.
+vi.mock("@/components/admin/apporteurs/fiche/BlocAvenant", () => ({
+  BlocAvenant: () => null,
+}));
+vi.mock("@/features/apporteurs-reseau/avenant/console", () => ({
+  lireAvenantPourLaConsole: async () => null,
 }));
 vi.mock("@/features/apporteurs-reseau/retrait", () => ({
   retraitDe: async () => null,
@@ -118,6 +132,8 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", async () => {
   return {
     LIBELLE_STATUT_APPORTEUR: { a_verifier: "À vérifier" },
     lireFicheApporteur: () => Promise.resolve(fiche),
+    lirePiecesHistorique: () => Promise.resolve([]),
+    lirePhotoCourante: () => Promise.resolve(null),
     lireChangementsRegimeTva: async () => [],
     lireHistoriqueEmailsApporteur: async () => [
       {
@@ -129,8 +145,28 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", async () => {
         error: null,
       },
     ],
+    lireHistoriqueEmailsApporteurDetail: async () => ({
+      emails: [
+        {
+          id: "eeeeeeee-1111-4222-8333-444455556666",
+          template: "apporteur-lien-espace",
+          objet: "Votre espace apporteur",
+          status: "sent",
+          date: new Date("2026-10-02T09:30:00Z"),
+          error: null,
+        },
+      ],
+      tronque: false,
+      adresses: [],
+    }),
   };
 });
+
+// Suivi d'envoi du bloc « Contrat et documents » : lu au journal des e-mails, hors du sujet.
+vi.mock("@/features/apporteurs-reseau/suivi-envoi-contrat", () => ({
+  lireSuiviDemandePieces: async () => null,
+  lireSuiviEnvoiContrat: async () => ({ envoiDossier: null, envoiEspace: null, relances: [] }),
+}));
 
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page";
 

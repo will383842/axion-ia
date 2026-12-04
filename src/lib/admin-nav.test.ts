@@ -213,8 +213,13 @@ describe("buildAdminNav SSOT", () => {
     // +1 Audit de l'existant du blog (lot L10, 2026-10-24, pôle content_gen/qualite) : 177 + 1 = 178.
     // +1 lien externe Usine à contenu (Studio) (2026-11-20, groupe content) : 178 + 1 = 179.
     // +1 Garantie Journée IA (suivi des remboursements, 2026-11-25, groupe finances) : 179 + 1 = 180.
-    // +1 Questionnaire Baromètre 2027 (état de la collecte, groupe content_gen) : 180 + 1 = 181.
-    expect(items.length).toBe(181);
+    // +1 Challenges apporteurs (2026-11-27, groupe apporteurs) et +1 Questionnaire Baromètre 2027 (groupe content_gen) : 180 + 2 = 182.
+    // +1 Relevés mensuels apporteurs (2026-11-27, groupe apporteurs, lot 3e).
+    // +1 Collaborateurs (fiches publiques de l'équipe, 2026-11-27, groupe content) : 183 + 1 = 184.
+    // +1 Pilotage SEO & IA (P8, 2026-11-27, groupe content_gen) : 184 + 1 = 185.
+    // +1 Porte qualité (observation, 2026-11-28, groupe content_gen).
+    // Deux ajouts fusionnés : 184 + 2 = 186 ; + « Chaîne éditoriale » (C14) = 187.
+    expect(items.length).toBe(187);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -865,6 +870,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/content-gen/jobs",
   "/content-gen/observatoire",
   "/barometre-questionnaire",
+  "/collaborateurs",
   "/content-gen/review-queue",
   "/content-gen/publications",
   "/content-gen/publications-status",
@@ -878,6 +884,8 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/content-gen/geo",
   "/content-gen/geo/coverage-table",
   "/content-gen/quality",
+  "/content-gen/chaine-editoriale",
+  "/content-gen/porte-qualite",
   "/content-gen/costs",
   "/content-gen/similarity-monitor",
   "/content-gen/brand-voice-drift",
@@ -886,6 +894,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/content-gen/settings",
   "/content-gen/rss",
   "/content-gen/templates",
+  "/content-gen/pilotage",
   "/content-gen/keyword-tracking",
   "/content-gen/landing-variants",
   "/content-gen/author/manon",
@@ -985,6 +994,8 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/apporteurs",
   "/apporteurs/entreprises",
   "/apporteurs/commissions",
+  "/apporteurs/releves",
+  "/apporteurs/challenges",
   "/annonces",
   "/annonces/liens",
   "/synchro-crm",
@@ -1111,6 +1122,8 @@ describe("menu rangé par fréquence d'usage (2026-09-28)", () => {
       `${BASE}/apporteurs`,
       `${BASE}/apporteurs/entreprises`,
       `${BASE}/apporteurs/commissions`,
+      `${BASE}/apporteurs/releves`,
+      `${BASE}/apporteurs/challenges`,
       `${BASE}/annonces`,
       `${BASE}/annonces/liens`,
     ];

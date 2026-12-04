@@ -5,6 +5,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing, STATIC_LOCALES } from "@/i18n/routing";
 import { SkipToContent } from "@/components/a11y/SkipToContent";
+import { ScrollToTop } from "@/components/nav/ScrollToTop";
 import { Header } from "@/components/nav/Header";
 import { Footer } from "@/components/nav/Footer";
 import { QualiopiReassuranceBand } from "@/components/qualiopi/QualiopiReassuranceBand";
@@ -389,6 +390,9 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           <link rel="preconnect" href="https://challenges.cloudflare.com" crossOrigin="anonymous" />
         ) : null}
         <SkipToContent />
+        {/* Remonter en haut à chaque changement de page (hors ancre #… et
+            bouton Précédent/Suivant). Composant client sans rendu, < 1 KB. */}
+        <ScrollToTop />
         <NextIntlClientProvider messages={messagesClient(messages)} locale={locale}>
           {/* Header/Footer publics toujours rendus — masqués sur les routes admin
               via CSS :has() injecté dans le layout admin (force-dynamic).

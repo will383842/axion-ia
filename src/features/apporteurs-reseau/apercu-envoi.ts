@@ -12,11 +12,12 @@ import { texteParDefaut } from "@/lib/email/templates/apporteur-demarrage";
 import type { ApercuRendu as ApercuRenduMonde } from "@/server/email/envoi-monde";
 
 import { apercuMasque } from "./apercu-masque";
+import { appliquerModele, lireModele, modeleApplicable, texteDuModele } from "./modeles-emails";
 import { avecLienEspace, type EnvoiApporteur, type GabaritApporteur } from "./envois";
 
 /**
  * L'aperçu exact d'un e-mail, plus (si modifiable) son texte par défaut en texte brut.
- * 🔴 `html` et `apercu` sont MASQUÉS et INERTES (aucun jeton, aucun `href`) : ils quittent le serveur.
+ * 🔴 `html` et `apercu` sont MASQUÉS (aucun jeton ; liens personnels sans `href`) : ils quittent le serveur.
  */
 export type ApercuRendu = ApercuRenduMonde<GabaritApporteur> & { apercu: ApercuLecteur };
 
@@ -25,13 +26,23 @@ export type ApercuRendu = ApercuRenduMonde<GabaritApporteur> & { apercu: ApercuL
  * recalculé compris), par `renderEmailTemplate` comme le worker ; puis masque et rend inerte.
  */
 export async function apercu(
-  e: Pick<EnvoiApporteur, "gabarit" | "destinataire" | "payload" | "entityType" | "entityId">,
+  e: Pick<
+    EnvoiApporteur,
+    "gabarit" | "destinataire" | "payload" | "entityType" | "entityId" | "attachments"
+  >,
 ): Promise<ApercuRendu> {
-  const payload = await avecLienEspace(e as EnvoiApporteur);
-  const rendu = await apercuMasque(e.gabarit, "fr", payload, e.destinataire);
+  // L'aperçu part du MODÈLE de la console, exactement comme l'envoi (`envoyer`).
+  const avecModele = await appliquerModele(e);
+  const payload = await avecLienEspace({ ...e, payload: avecModele } as EnvoiApporteur);
+  const rendu = await apercuMasque(e.gabarit, "fr", payload, e.destinataire, e.attachments);
   // Le texte par défaut se calcule SANS le texte réécrit : « Texte d'origine » reste possible.
-  const { texteLibre: _ignore, ...sansTexte } = e.payload;
-  const texteDefaut = texteParDefaut(e.gabarit, sansTexte);
+  // Le « défaut » proposé à l'édition est le modèle enregistré s'il existe, sinon le code.
+  const { texteLibre: _ignore, objetLibre: _o, ...sansTexte } = e.payload;
+  // Variante de relance : le modèle ne s'applique pas, le texte de la variante est le défaut.
+  const modele = modeleApplicable(e.gabarit, e.payload) ? await lireModele(e.gabarit) : null;
+  const texteDefaut = modele
+    ? texteDuModele(modele, e.payload)
+    : texteParDefaut(e.gabarit, sansTexte);
   return {
     gabarit: e.gabarit,
     sujet: rendu.sujet,

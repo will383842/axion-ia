@@ -175,8 +175,11 @@ describe("7) « Envoyer le lien du dossier »", () => {
     expect(h.envoyer).toHaveBeenCalledTimes(1);
   });
 
-  it("jamais envoyé : part sans confirmation", async () => {
-    expect(await envoyerLien(ID, null)).toMatchObject({ ok: true });
+  it("jamais envoyé : part sans confirmation, et le message nomme le contrat et les documents", async () => {
+    expect(await envoyerLien(ID, null)).toMatchObject({
+      ok: true,
+      message: "Contrat et documents envoyés.",
+    });
   });
 });
 

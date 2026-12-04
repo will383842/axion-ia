@@ -1,3 +1,5 @@
+import { VILLES_PUBLIABLES_CAP } from "@/generated/villes-publiables";
+import { porteQualiteVilleActive, villeIndexableParPorte } from "@/lib/villes-porte-qualite";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
@@ -41,6 +43,9 @@ import {
 import { listFaqs, isFaqItemIndexable } from "@/lib/knowledge/readers";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
 import { prisma } from "@/lib/prisma";
+import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-io";
+import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
 // Sprint S+4-A 2026-05-18 — glossary extension (60 termes /glossaire/[slug]).
 import {
@@ -71,8 +76,9 @@ import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
 // Phase 3 SEO secteurs (2026-06-21) — hub /secteurs + 10 piliers + 50 croisées.
 // Contenu unique par combo (pain-matrix 50/50) → indexable, anti-doorway.
 import { CLIENT_SECTORS } from "@/content/sectors";
-import { SERVICE_DEFS } from "@/content/knowledge/services";
-import { BAROMETRE_PUBLIC } from "@/content/barometre-2027/donnees";
+import { barometreEstPublic } from "@/content/barometre-2027/donnees";
+import { communiqueIndexable } from "@/server/press/indexabilite";
+import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
 import { hubGuidesEstIndexable } from "@/server/content-gen/guides/hub-indexable";
 
 // Next.js 16 sitemap-index pattern via `generateSitemaps()`.
@@ -84,7 +90,7 @@ import { hubGuidesEstIndexable } from "@/server/content-gen/guides/hub-indexable
 //   /sitemap/cas-concrets.xml       = case studies + industry filters
 //   /sitemap/comparaisons.xml       = comparison pages
 //   /sitemap/implementation.xml     = /par-fonction/[slug] programmatic
-//   /sitemap/implantations.xml      = hub + 12 régions indexable (Corse noindex)
+//   /sitemap/implantations.xml      = hub + 18 régions indexables (`getIndexableRegions()`)
 //
 // Dynamic sub-sitemaps (auto-paginés à 1 000 URLs max — best practice 2026) :
 //   /sitemap/villes-<region>.xml         = villes indexables de la région (≤ 1 000 URLs)
@@ -250,7 +256,7 @@ const EXCLUDED_FROM_INDEX: ReadonlyArray<PathnameKey> = [
   // R5a (08/11/2026) — « Audit sur place · 1 journée » retiré : la page renvoie en 308 vers
   // /journee-ia. Une URL redirigée n'a pas sa place dans pages.xml (crawl-budget, GSC).
   "/audit/tpe-1-jour",
-  // Questionnaire du Baromètre 2027 : diffusé par lien, `noindex`, collecte temporaire.
+  // Questionnaire du Baromètre 2027 : diffusé par lien, `noindex`, collecte permanente, sans date de fin.
   "/questionnaire-barometre-ia-2027",
 ];
 
@@ -361,7 +367,7 @@ function buildDynamic(entries: ReadonlyArray<DynamicSlug>, now: Date): MetadataR
 function getVillesSitemapIds(): string[] {
   const ids: string[] = [];
   // 18/11/2026 : les IDs dérivent UNIQUEMENT des villes de `villes-indexees.ts`
-  // (40 villes, 12 régions, jamais plus de 10 villes par région → aucun découpage).
+  // (40 villes dans 12 régions, jamais plus de 10 villes par région → aucun découpage).
   // Une région sans ville gardée (Corse, DROM) n'a PAS de sub-sitemap : l'index
   // refuse les sitemaps vides (`sitemap-index.xml/route.ts`). Test de garde :
   // `src/app/__tests__/sitemap-villes.spec.ts`.
@@ -447,8 +453,9 @@ export async function generateSitemaps(): Promise<Array<{ id: string }>> {
     // etc.) sont RETIRÉES du sitemap. Elles sont orphelines (0 lien interne,
     // sitemap-only) et diluaient le crawl-budget d'un domaine jeune. On concentre
     // le crawl sur les ~1776 villes-hub (sub-sitemaps villes, inchangés).
-    // Les pages restent LIVE + indexables (pas de noindex) — simplement plus
-    // annoncées. Réintroduire ces ids une fois l'autorité installée (+ backlinks).
+    // Depuis la décision du 18/11/2026 ces pages sont en `noindex, follow` (page + en-tête
+    // Edge) : hors plan du site ET hors index (certaines, sans contenu, redirigent vers
+    // une ville-hub). Ne réintroduire ces ids que si la page repasse indexable.
     //   "services-villes-audit", "services-villes-interventions",
     //   "services-villes-implementation", "services-villes-un-a-un",
     //   "services-villes-sites-web-augmentes",
@@ -466,6 +473,19 @@ export async function generateSitemaps(): Promise<Array<{ id: string }>> {
   // déclaré. Les pages sont des pages marketing publiques (ZÉRO mention Qualiopi
   // côté public) ; la divulgation Qualiopi légale reste une couche DB séparée.
   staticIds.push("formations");
+
+  // Porte de qualité des villes (28/11/2026) : drapeau ÉTEINT par défaut ⇒ aucun id ajouté,
+  // plan du site inchangé. Allumé ET au moins une ville publiable (jamais de sous-plan vide), les 5 sous-plans service × ville reparaissent, mais
+  // `buildServicesVillesSitemap` n'y émet que les villes qui ont passé la porte.
+  if (porteQualiteVilleActive(process.env) && VILLES_PUBLIABLES_CAP.length > 0) {
+    staticIds.push(
+      "services-villes-audit",
+      "services-villes-interventions",
+      "services-villes-implementation",
+      "services-villes-un-a-un",
+      "services-villes-sites-web-augmentes",
+    );
+  }
 
   // KB : plus de chunks `knowledge-N` ici. Le compte se faisait au build via
   // `countKnowledgePublicEntries()` qui retourne TOUJOURS 0 sous le build stub
@@ -606,7 +626,12 @@ export default async function sitemap(props: {
   switch (id) {
     case "pages":
       return filterEnIfDisabled(
-        buildPagesSitemap(editorialFor("pages"), await hubGuidesEstIndexable()),
+        buildPagesSitemap(
+          editorialFor("pages"),
+          await hubGuidesEstIndexable(),
+          await fichesEquipeSitemap(),
+          await dateDernierArticleBlog(),
+        ),
       );
     case "blog":
       // Les articles portent leur `publishedAt` réel via `lastModFor` ; cette
@@ -748,15 +773,64 @@ export function buildExcludeSlugsByType(): ReadonlyMap<string, ReadonlySet<strin
 
 // Static routes — declared in `routing.pathnames` minus excluded + slug templates.
 // Priority 1.0 (home) > 0.8 (depth 2) > 0.6 (depth ≥ 3). changefreq weekly.
-function buildPagesSitemap(now: Date, hubGuidesIndexable = true): MetadataRoute.Sitemap {
+/**
+ * Fiches équipe indexables. Une lecture en échec ne doit pas faire tomber tout `pages.xml` :
+ * sans ces fiches le plan reste valide (elles reviennent à la régénération suivante).
+ */
+async function fichesEquipeSitemap(): Promise<Array<{ slug: string; lastModified: Date }>> {
+  try {
+    return fichesSitemapEquipe(await listPublishedMembers());
+  } catch (e) {
+    console.warn("[sitemap] fiches équipe indisponibles :", e instanceof Error ? e.message : e);
+    return [];
+  }
+}
+
+/**
+ * Date du dernier article du blog publié (ou modifié). Sert au `lastmod` de l'accueil du blog
+ * (`/fr/blog`) : la liste change à chaque article publié, et Google se sert du lastmod pour
+ * décider de revenir (Search Console 28/11/2026 : pas de retour sur /fr/blog depuis le 11/09).
+ * `null` si la base ne répond pas (build stub, panne) : l'accueil du blog garde sa date éditoriale.
+ */
+async function dateDernierArticleBlog(): Promise<Date | null> {
+  const fs = getIndexableBlogPosts()
+    .map((p) => new Date(p.publishedAt).getTime())
+    .filter((t) => Number.isFinite(t) && t <= Date.now());
+  let db: Date | null = null;
+  try {
+    const row = await prisma.article.findFirst({
+      where: {
+        status: "published",
+        indexationTier: "tier_1_indexable",
+        isNews: false,
+        qualityScore: { gte: BLOG_SITEMAP_MIN_QUALITY_SCORE },
+        publishedAt: { not: null, lte: new Date() },
+      },
+      orderBy: { publishedAt: "desc" },
+      select: { publishedAt: true, updatedAt: true },
+    });
+    db = row?.publishedAt ?? row?.updatedAt ?? null;
+  } catch {
+    db = null;
+  }
+  const tous = [...fs, ...(db ? [db.getTime()] : [])];
+  return tous.length > 0 ? new Date(Math.max(...tous)) : null;
+}
+
+function buildPagesSitemap(
+  now: Date,
+  hubGuidesIndexable = true,
+  fichesEquipe: ReadonlyArray<{ slug: string; lastModified: Date }> = [],
+  dernierArticleBlog: Date | null = null,
+): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
   for (const key of Object.keys(routing.pathnames) as PathnameKey[]) {
     if (EXCLUDED_FROM_INDEX.includes(key)) continue;
     if (isSlugTemplate(key)) continue;
     // V1-17 : hub /guides vide = noindex, donc hors pages.xml (revient seul avec le 1er guide).
     if (key === "/guides" && !hubGuidesIndexable) continue;
-    // Baromètre 2027 : noindex donc hors pages.xml tant que BAROMETRE_PUBLIC vaut false.
-    if (key === "/ressources/barometre-ia-tpe-pme-2027" && !BAROMETRE_PUBLIC) continue;
+    // Baromètre 2027 (horloge réelle, `now` ici est une date éditoriale) : noindex donc hors pages.xml avant BAROMETRE_DATE_OUVERTURE (1er décembre 2026).
+    if (key === "/ressources/barometre-ia-tpe-pme-2027" && !barometreEstPublic()) continue;
     // Cas concrets éteints (2026-11-08) : la page répond 404, donc hors pages.xml.
     if (key === "/cas-concrets" && !CAS_CONCRETS_AFFICHES) continue;
     // Page de réassurance Qualiopi : Phase-B uniquement (la page `notFound()` en
@@ -778,7 +852,12 @@ function buildPagesSitemap(now: Date, hubGuidesIndexable = true): MetadataRoute.
     // lit aussi le `dateModified` JSON-LD de la page (`buildWebPageJsonLd`) ;
     // elle retombe sur la famille `pages` — donc sur `now` — si la route est
     // absente du manifeste.
-    const lastModified = new Date(dateRoute(key));
+    let lastModified = new Date(dateRoute(key));
+    // Accueil du blog : lastmod = dernier article publié (jamais « maintenant », jamais dans le futur).
+    if (key === "/blog" && dernierArticleBlog && dernierArticleBlog > lastModified) {
+      // (`now` est ici une date éditoriale figée : le garde-fou du futur lit l'horloge réelle.)
+      if (dernierArticleBlog.getTime() <= Date.now()) lastModified = dernierArticleBlog;
+    }
     for (const locale of effectiveLocales) {
       // Baromètre 2027 : FR seul, pas d'URL EN dans le sitemap.
       if (key === "/ressources/barometre-ia-tpe-pme-2027" && locale === "en") continue;
@@ -804,7 +883,9 @@ function buildPagesSitemap(now: Date, hubGuidesIndexable = true): MetadataRoute.
   // rattachée à l'entité de marque dans le Knowledge Graph.
   entries.push({
     url: `${SITE_URL}/fr/equipe/williams`,
-    lastModified: now,
+    // Date de révision éditoriale (celle de la fiche et du JSON-LD), pas « maintenant » : un
+    // `lastModified` qui avance à chaque génération n'est plus un signal de fraîcheur.
+    lastModified: new Date(WILLIAMS_REVISION_DATE),
     changeFrequency: "monthly",
     priority: 0.8,
   });
@@ -823,6 +904,16 @@ function buildPagesSitemap(now: Date, hubGuidesIndexable = true): MetadataRoute.
     changeFrequency: "monthly",
     priority: 0.6,
   });
+  // Fiches des collaborateurs publiés : SEULES les indexables (`evaluerIndexabilite`).
+  // Une fiche `noindex` reste visible sur le hub mais n'entre jamais ici. Base stub : liste vide.
+  for (const f of fichesEquipe) {
+    entries.push({
+      url: `${SITE_URL}/fr/equipe/${f.slug}`,
+      lastModified: f.lastModified,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    });
+  }
   /**
    * Catalogue des livres (2026-08-17) — SEULS les ouvrages réellement en vente.
    *
@@ -943,6 +1034,11 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
     if (strict) throw new SitemapDbIndisponibleError("blog");
     dbArticles = [];
   }
+
+  // P-CAS : les études de cas qui ne passent pas le contrôle d'honnêteté sont hors sitemap
+  // (noindex posé aussi sur la page). Filet temporaire, réversible, rien n'est supprimé.
+  const casMasques = await slugsCasNonConformes();
+  if (casMasques.size > 0) dbArticles = dbArticles.filter((a) => !casMasques.has(a.slug));
 
   // Inject DB slugs not already in FS
   for (const a of dbArticles) {
@@ -1184,12 +1280,12 @@ function buildComparaisonsSitemap(now: Date): MetadataRoute.Sitemap {
  * TODO Vague 2 : passer à `max(publishedAt)` DB des guides (signal de fraîcheur
  * réel quand un nouveau guide est publié) — nécessite de rendre ce builder async.
  */
-// Sub-sitemap `secteurs` — Phase 3 SEO (2026-06-21). 61 URLs : hub /secteurs +
-// 10 piliers /secteurs/[secteur] + 50 croisées /secteurs/[secteur]/[activite].
+// Sub-sitemap `secteurs` — Phase 3 SEO (2026-06-21). 11 URLs : hub /secteurs +
+// 10 piliers /secteurs/[secteur] (les 50 croisées sont retirées : 301 vers le pilier).
 // Anti-doorway HCU : chaque page porte du contenu pain-matrix UNIQUE par combo
 // (hand-authored 50/50), pas un gabarit ville-swap. `lastModified = BUILD/EDITORIAL`
 // (contenu éditorial stable). Priorité hub 0.8 > pilier 0.7 > croisée 0.6.
-function buildSecteursSitemap(now: Date): MetadataRoute.Sitemap {
+function buildSecteursSitemap(_now: Date): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
   const push = (path: string, priority: number) => {
     for (const locale of effectiveLocales) {
@@ -1197,7 +1293,8 @@ function buildSecteursSitemap(now: Date): MetadataRoute.Sitemap {
       const url = `${SITE_URL}/${locale}${path}`;
       entries.push({
         url,
-        lastModified: now,
+        // Même clé que la date affichée par la page : `dateRoute(path)`.
+        lastModified: new Date(dateRoute(path)),
         changeFrequency: "monthly",
         priority,
         alternates: { languages: { fr: frUrl, "x-default": frUrl } },
@@ -1209,9 +1306,8 @@ function buildSecteursSitemap(now: Date): MetadataRoute.Sitemap {
   // 10 piliers + 50 croisées
   for (const sector of CLIENT_SECTORS) {
     push(`/secteurs/${sector.slug}`, 0.7);
-    for (const svc of SERVICE_DEFS) {
-      push(`/secteurs/${sector.slug}/${svc.slug}`, 0.6);
-    }
+    // 2026-12-02 : les 50 croisées /secteurs/<secteur>/<prestation> sont retirées (301 vers le
+    // pilier, cf. next.config.ts) : une URL qui redirige n'a rien à faire dans un sitemap.
   }
   return entries;
 }
@@ -1256,7 +1352,7 @@ function buildGlossarySitemap(_now: Date): MetadataRoute.Sitemap {
   // Slugs identiques en FR et EN (les termes IA sont des sigles anglo-saxons
   // ou des concepts internationaux — pas de translation des slugs).
   // Audit indexation 2026-06-17 : n'inclure QUE les termes réellement indexables
-  // (définition ≥ 80 mots cumulés). Les termes thin rendent `noindex` côté page
+  // (prose FR ≥ 120 mots cumulés). Les termes thin rendent `noindex` côté page
   // (`glossaire/[slug]/page.tsx`) → les sitemapper créait une incohérence
   // sitemap↔page (Google perd confiance dans le sitemap). SSOT = isGlossaryTermIndexable.
   const slugs = listGlossaryTermSlugs().filter((slug) => isGlossaryTermIndexable(slug));
@@ -1319,7 +1415,8 @@ async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
   let rows: Array<{
     publishedAt: Date | null;
     createdAt: Date;
-    translations: Array<{ locale: string; slug: string }>;
+    pdfStoragePath: string | null;
+    translations: Array<{ locale: string; slug: string; body: string | null }>;
   }> = [];
   try {
     rows = await prisma.pressRelease.findMany({
@@ -1328,7 +1425,8 @@ async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
       select: {
         publishedAt: true,
         createdAt: true,
-        translations: { select: { locale: true, slug: true } },
+        pdfStoragePath: true,
+        translations: { select: { locale: true, slug: true, body: true } },
       },
     });
   } catch {
@@ -1339,7 +1437,13 @@ async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
   for (const row of rows) {
     const fr = row.translations.find((t) => t.locale === "fr");
     if (!fr) continue; // FR canonique requis (doctrine content-gen)
-    const en = row.translations.find((t) => t.locale === "en");
+    // S2-2 : même règle que la page `/presse/[slug]` (`communiqueIndexable`).
+    // Un communiqué court sans PDF est `noindex` → hors plan du site. La page
+    // teste `pdfUrl`, dérivé de `pdfStoragePath` (src/server/press/queries.ts).
+    const pdfUrl = row.pdfStoragePath;
+    if (!communiqueIndexable({ pdfUrl, body: fr.body })) continue;
+    const enRaw = row.translations.find((t) => t.locale === "en");
+    const en = enRaw && communiqueIndexable({ pdfUrl, body: enRaw.body }) ? enRaw : undefined;
     // `publishedAt` peut être null (brouillon promu) → fallback createdAt.
     const lastMod = (row.publishedAt ?? row.createdAt).toISOString().slice(0, 10);
     const frUrl = `${SITE_URL}/fr/presse/${fr.slug}`;
@@ -1630,7 +1734,7 @@ const SERVICE_VILLES_PATHS: Record<ServiceVillesKey, { pathFr: string; pathEn: s
 
 function buildServicesVillesSitemap(
   now: Date,
-  dripNow: Date,
+  _dripNow: Date,
   service: ServiceVillesKey,
 ): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
@@ -1646,9 +1750,10 @@ function buildServicesVillesSitemap(
           ? !!ville.copy?.services?.sitesWeb
           : !!ville.copy?.services?.[service];
     if (!hasCopy) continue;
-    // Drip indexation — n'émettre que si la ville est dans la cohorte du jour
-    // (`dripNow` = build time). `now` = lastmod éditorial figé (découplé 2026-06-08).
-    if (!isVilleIndexable(ville.slug, dripNow)) continue;
+    // Porte de qualité (28/11/2026) : seule une ville publiable entre au plan du site. Ce
+    // constructeur n'est appelé que drapeau allumé (ids déclarés ci-dessus) ; la garde reste
+    // pour qu'un appel direct éteint n'émette rien.
+    if (!villeIndexableParPorte(ville.slug)) continue;
     const frUrl = `${SITE_URL}/fr${pathFr}/${ville.slug}`;
     const enUrl = `${SITE_URL}/en${pathEn}/${ville.slug}`;
     const langs = { fr: frUrl, en: enUrl, "x-default": frUrl };

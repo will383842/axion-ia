@@ -1,0 +1,245 @@
+/**
+ * Réseau d'apporteurs — l'assemblage PUR des statistiques de l'espace apporteur (lecture seule).
+ *
+ * Aucune écriture, aucun `prisma`, aucun `server-only` : ce module reçoit des lignes DÉJÀ lues.
+ * Les clés de mois sont calculées à l'heure de Paris (« Europe/Paris »), pas dans le fuseau du
+ * serveur. Rien ne vient d'un autre apporteur (cloisonnement ci-dessous), et la vue ne produit
+ * ni moyenne, ni rang, ni pourcentage d'évolution.
+ */
+
+import { PALIER_CONFERENCE, PALIER_JOURNEE_IA, libellePalierFormation } from "./regles";
+
+export type PeriodeMois = 3 | 6 | 12;
+
+/** Période lue depuis un paramètre d'adresse : seul « 3 » et « 12 » sont retenus, sinon 6. */
+export const periodeDepuis = (brut: unknown): PeriodeMois =>
+  brut === "3" ? 3 : brut === "12" ? 12 : 6;
+
+/** Découpe une clé « AAAA-MM » (les valeurs par défaut couvrent une clé mal formée). */
+function decouperCle(cle: string): { annee: number; mois: number } {
+  const [annee = 0, mois = 1] = cle.split("-").map(Number);
+  return { annee, mois };
+}
+
+/** Clé « AAAA-MM » du mois civil à Paris. */
+export function moisParis(d: Date): string {
+  const parties = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(d);
+  const annee = parties.find((p) => p.type === "year")?.value ?? "";
+  const mois = parties.find((p) => p.type === "month")?.value ?? "";
+  return `${annee}-${mois}`;
+}
+
+/** Les `n` clés de mois de la période, du plus ancien au plus récent (dernière = mois courant). */
+export function moisDeLaPeriode(maintenant: Date, n: PeriodeMois): string[] {
+  const { annee, mois } = decouperCle(moisParis(maintenant));
+  const cles: string[] = [];
+  for (let i = n - 1; i >= 0; i -= 1) {
+    const d = new Date(Date.UTC(annee, mois - 1 - i, 15));
+    cles.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`);
+  }
+  return cles;
+}
+
+/** Libellé court d'un mois (« 2026-11 » → « nov. »), au 15 pour ignorer tout fuseau. */
+export function libelleMois(cle: string): string {
+  const { annee, mois } = decouperCle(cle);
+  return new Date(Date.UTC(annee, mois - 1, 15)).toLocaleDateString("fr-FR", {
+    month: "short",
+  });
+}
+
+/**
+ * Début de lecture en base : premier jour du plus ancien mois de la période, moins deux jours de
+ * marge de fuseau. Le filtre exact se fait ensuite par clé `moisParis`.
+ */
+export function debutDeRequete(maintenant: Date, n: PeriodeMois): Date {
+  const { annee, mois } = decouperCle(moisParis(maintenant));
+  const premierJour = Date.UTC(annee, mois - (n - 1) - 1, 1);
+  return new Date(premierJour - 2 * 86_400_000);
+}
+
+/** Libellé d'affichage d'une commission versée, d'après son type métier. */
+export function libelleType(c: {
+  parrainage: boolean;
+  activite: string;
+  palier: string | null;
+}): string {
+  if (c.parrainage) return "Parrainage";
+  if (c.activite === "prime_challenge") return "Prime";
+  if (c.palier === PALIER_JOURNEE_IA) return "Journée IA";
+  if (c.palier === PALIER_CONFERENCE || c.activite === "conference") return "Conférence";
+  if (libellePalierFormation(c.palier)) return "Formation";
+  if (c.activite === "formation") return "Formation";
+  if (c.activite === "audit") return "Audit";
+  if (c.activite === "implementation") return "Mise en service";
+  if (c.activite === "un_a_un") return "Accompagnement individuel";
+  if (c.activite === "site_web") return "Site web";
+  return "Autre";
+}
+
+export interface PresentationStat {
+  id: string;
+  recueAt: Date;
+  statut: string;
+  confirmeeAt: Date | null;
+}
+
+export interface ReservationStat {
+  presentationId: string;
+  valideeAt: Date | null;
+}
+
+export interface CommissionStat {
+  presentationId: string | null;
+  presentationApporteurId: string | null;
+  parrainage: boolean;
+  activite: string;
+  palier: string | null;
+  montantCents: number | null;
+  statut: string;
+  verseeAt: Date | null;
+}
+
+export interface MoisStats {
+  cle: string;
+  libelle: string;
+  verseCents: number;
+  declarees: number;
+}
+
+export interface StatsEspaceVue {
+  periode: PeriodeMois;
+  mois: MoisStats[];
+  entonnoir: { declarees: number; validees: number; reglees: number; versees: number };
+  parType: { libelle: string; cents: number; nombre: number }[];
+  verseCentsPeriode: number;
+  maxVerseCents: number;
+  maxDeclarees: number;
+  tronque: boolean;
+  vide: boolean;
+}
+
+/**
+ * Assemble la vue de statistiques de CET apporteur.
+ *
+ * L'entonnoir est en COHORTE : il ne porte que sur les présentations déclarées pendant la période.
+ * Une commission n'existe que si le client a soldé, d'où « réglées ». Le parrainage et la prime
+ * de challenge sont des gains hors entonnoir : ils comptent dans les sommes, jamais dans le
+ * parcours d'une présentation.
+ */
+export function assemblerStats(
+  apporteurId: string,
+  maintenant: Date,
+  periode: PeriodeMois,
+  p: PresentationStat[],
+  r: ReservationStat[],
+  c: CommissionStat[],
+  tronque: boolean,
+): StatsEspaceVue {
+  const ordre = moisDeLaPeriode(maintenant, periode);
+  const cles = new Set(ordre);
+
+  // Garde de cloisonnement (défense en profondeur, comme `espace-commissions-assemblage.ts`) :
+  // une commission rattachée à la présentation d'un AUTRE apporteur est jetée.
+  const commissions = c.filter(
+    (x) => x.presentationId === null || x.presentationApporteurId === apporteurId,
+  );
+
+  const verseParMois = new Map<string, number>();
+  const parTypeBrut = new Map<string, { cents: number; nombre: number }>();
+  let verseCentsPeriode = 0;
+
+  for (const x of commissions) {
+    const montant = x.montantCents;
+    const verseeAt = x.verseeAt;
+    if (x.statut !== "versee" || verseeAt === null || montant === null || montant <= 0) continue;
+    const cle = moisParis(verseeAt);
+    if (!cles.has(cle)) continue;
+
+    verseCentsPeriode += montant;
+    verseParMois.set(cle, (verseParMois.get(cle) ?? 0) + montant);
+
+    const libelle = libelleType(x);
+    const type = parTypeBrut.get(libelle) ?? { cents: 0, nombre: 0 };
+    type.cents += montant;
+    type.nombre += 1;
+    parTypeBrut.set(libelle, type);
+  }
+
+  const parType = [...parTypeBrut.entries()]
+    .map(([libelle, t]) => ({ libelle, cents: t.cents, nombre: t.nombre }))
+    .sort((a, b) => b.cents - a.cents);
+
+  const enPeriode = p.filter((x) => cles.has(moisParis(x.recueAt)));
+  const declareesParMois = new Map<string, number>();
+  for (const x of enPeriode) {
+    const cle = moisParis(x.recueAt);
+    declareesParMois.set(cle, (declareesParMois.get(cle) ?? 0) + 1);
+  }
+
+  const resa = new Map(r.map((x) => [x.presentationId, x]));
+
+  let validees = 0;
+  for (const presentation of enPeriode) {
+    const reservation = resa.get(presentation.id);
+    if (reservation) {
+      if (reservation.valideeAt !== null) validees += 1;
+    } else if (
+      (presentation.statut === "confirmee" || presentation.statut === "terminee") &&
+      presentation.confirmeeAt !== null
+    ) {
+      validees += 1;
+    }
+  }
+
+  const regleesIds = new Set<string>();
+  const verseesIds = new Set<string>();
+  for (const x of commissions) {
+    if (x.presentationId === null) continue;
+    // Parrainage et prime de challenge sont hors parcours : même rattachés à une présentation,
+    // ils ne la rendent ni réglée ni versée.
+    if (x.parrainage || x.activite === "prime_challenge") continue;
+    if (x.statut === "versee") verseesIds.add(x.presentationId);
+    if (x.statut !== "annulee") regleesIds.add(x.presentationId);
+  }
+
+  const declarees = enPeriode.length;
+  let reglees = enPeriode.filter((x) => regleesIds.has(x.id)).length;
+  let versees = enPeriode.filter((x) => verseesIds.has(x.id)).length;
+
+  // Garantie monotone : l'entonnoir ne remonte jamais.
+  validees = Math.min(validees, declarees);
+  reglees = Math.min(reglees, declarees);
+  versees = Math.min(versees, reglees);
+
+  const mois: MoisStats[] = ordre.map((cle) => ({
+    cle,
+    libelle: libelleMois(cle),
+    verseCents: verseParMois.get(cle) ?? 0,
+    declarees: declareesParMois.get(cle) ?? 0,
+  }));
+
+  let maxVerseCents = 0;
+  let maxDeclarees = 0;
+  for (const m of mois) {
+    if (m.verseCents > maxVerseCents) maxVerseCents = m.verseCents;
+    if (m.declarees > maxDeclarees) maxDeclarees = m.declarees;
+  }
+
+  return {
+    periode,
+    mois,
+    entonnoir: { declarees, validees, reglees, versees },
+    parType,
+    verseCentsPeriode,
+    maxVerseCents,
+    maxDeclarees,
+    tronque,
+    // « vide » se juge sur toute la période, pas mois par mois.
+    vide: declarees === 0 && verseCentsPeriode === 0,
+  };
+}

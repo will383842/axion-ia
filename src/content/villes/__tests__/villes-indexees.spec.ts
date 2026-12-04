@@ -1,6 +1,6 @@
 /**
  * Garde de la liste unique des villes indexées (`villes-indexees.ts`, 18/11/2026).
- * 59 pages locales indexées = 1 hub + 18 régions + 40 villes (≥ 100 000 habitants).
+ * 72 pages locales indexées = 1 hub + 18 régions + 53 villes (fiche qui passe la porte, ou ≥ 100 000 habitants).
  */
 import { describe, it, expect } from "vitest";
 
@@ -11,6 +11,7 @@ import {
 } from "../villes-indexees";
 import { VILLES_CORE, isVilleIndexable, getIndexableVillesCore } from "../core";
 import { getIndexableRegions } from "@/content/regions";
+import { villePasseLaPorte } from "../qualite-indexation";
 
 const ATTENDUES = [
   "paris",
@@ -18,16 +19,24 @@ const ATTENDUES = [
   "boulogne-billancourt",
   "montreuil",
   "argenteuil",
+  "asnieres-sur-seine",
+  "aubervilliers",
+  "aulnay-sous-bois",
+  "colombes",
+  "courbevoie",
   "marseille",
   "nice",
+  "cannes",
   "toulon",
   "aix-en-provence",
+  "avignon",
   "lyon",
   "saint-etienne",
   "villeurbanne",
   "grenoble",
   "clermont-ferrand",
   "annecy",
+  "romans-sur-isere",
   "toulouse",
   "montpellier",
   "nimes",
@@ -44,6 +53,8 @@ const ATTENDUES = [
   "limoges",
   "lille",
   "amiens",
+  "dunkerque",
+  "tourcoing",
   "rennes",
   "brest",
   "le-havre",
@@ -52,32 +63,36 @@ const ATTENDUES = [
   "dijon",
   "besancon",
   "tours",
+  "saint-chamond",
+  "montelimar",
+  "poitiers",
   "orleans",
 ];
 
 describe("villes-indexees · la liste contient exactement les pages prévues", () => {
-  it("40 villes, sans doublon, exactement celles attendues", () => {
-    expect(VILLES_INDEXEES_SLUGS).toHaveLength(40);
-    expect(new Set(VILLES_INDEXEES_SLUGS).size).toBe(40);
+  it("53 villes, sans doublon, exactement celles attendues", () => {
+    expect(VILLES_INDEXEES_SLUGS).toHaveLength(53);
+    expect(new Set(VILLES_INDEXEES_SLUGS).size).toBe(53);
     expect([...VILLES_INDEXEES_SLUGS].sort()).toEqual([...ATTENDUES].sort());
   });
 
-  it("59 pages locales : hub + 18 régions + 40 villes", () => {
+  it("72 pages locales : hub + 18 régions + 53 villes", () => {
     expect(getIndexableRegions()).toHaveLength(18);
-    expect(1 + getIndexableRegions().length + VILLES_INDEXEES_SLUGS.length).toBe(59);
+    expect(1 + getIndexableRegions().length + VILLES_INDEXEES_SLUGS.length).toBe(72);
   });
 
-  it("chaque ville existe, a 100 000 habitants ou plus", () => {
+  it("chaque ville existe, a 100 000 habitants ou plus ou une fiche qui passe la porte", () => {
     for (const slug of VILLES_INDEXEES_SLUGS) {
       const v = VILLES_CORE.find((x) => x.slug === slug);
       expect(v, `ville inconnue : ${slug}`).toBeDefined();
-      expect(v!.population, slug).toBeGreaterThanOrEqual(100_000);
+      expect(v!.population >= 100_000 || villePasseLaPorte(slug), slug).toBe(true);
     }
   });
 
   it("toutes les communes de 100 000 habitants ou plus sont dans la liste (pas d'Ajaccio)", () => {
     const grandes = VILLES_CORE.filter((v) => v.population >= 100_000).map((v) => v.slug);
-    expect([...grandes].sort()).toEqual([...VILLES_INDEXEES_SLUGS].sort());
+    // La liste peut compter des communes plus petites dont la fiche passe la porte (test ci-dessus).
+    for (const slug of grandes) expect(VILLES_INDEXEES.has(slug), slug).toBe(true);
     expect(VILLES_INDEXEES.has("ajaccio")).toBe(false);
   });
 
@@ -85,7 +100,7 @@ describe("villes-indexees · la liste contient exactement les pages prévues", (
     for (const v of VILLES_CORE) {
       expect(isVilleIndexable(v.slug), v.slug).toBe(VILLES_INDEXEES.has(v.slug));
     }
-    for (const slug of ["acheres", "poitiers", "ajaccio", "versailles"]) {
+    for (const slug of ["acheres", "versailles", "ajaccio", "rueil-malmaison"]) {
       expect(isVilleIndexable(slug), slug).toBe(false);
     }
     for (const slug of ["paris", "lyon", "brest", "le-havre", "montreuil", "grenoble"]) {

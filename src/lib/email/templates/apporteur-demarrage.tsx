@@ -25,14 +25,17 @@
 // Qui occupe une entreprise « pas disponible » (contrat, art. 3.5). Le motif dit
 // la catégorie, jamais l'occupant.
 
+import { phrasePiecesJointes } from "./_annexes-jointes";
 import { Text } from "@react-email/components";
 import type { ReactElement } from "react";
 
 import { EmailLayout, emailStyles } from "./_layout";
 import { assemblerParagraphes, listeTexte } from "../texte-par-defaut";
 import { paragraphesLibres } from "./texte-libre-reseau";
+import { objetLibreOuNull, remplirModele, type ValeursModele } from "./objet-libre-reseau";
 import { ligneAPreparer } from "./_bareme-apporteur";
 import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/regles";
+import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 import { FENETRE_ATTRIBUTION_APPORTEUR_MOIS } from "@/lib/commercial-application/kit-apporteur";
 import { IDENTITE_LEGALE, adresseSiegeUneLigne } from "@/lib/identite-legale-ssot";
 import { SITE_URL as SITE_URL_BRUT } from "@/lib/site-url";
@@ -56,6 +59,8 @@ export type MotifRefus = "deja-connue" | "pas-disponible" | "hors-champ";
 interface Payload {
   /** « Contrat signé » : `true` seulement si la règle par rendez-vous s'applique (`regleDe`). Absent : ancien texte. */
   regleRendezVous?: boolean;
+  /** « Contrat signé » : `true` seulement si la fonction « page équipe » est allumée (phrase vers l'espace). */
+  pageEquipeProposee?: boolean;
   /** Manquement (art. 4.5 bis) : les faits, tels que saisis dans la console. */
   faits?: string;
   /** Manquement : avis au PARRAIN dont la part est retirée (sans les faits). */
@@ -64,6 +69,14 @@ interface Payload {
   avoirSeul?: boolean;
   /** Suspension d'une commission (art. 4.2 bis) : « suspendue » puis « levee ». */
   etat?: string;
+  /** Lien du dossier et rappels : annexes réellement jointes (facultatif, ignoré s'il est absent). */
+  annexesJointes?: string[];
+  /**
+   * Challenge du mois (facultatif) : lu en base au moment de l'envoi. Titre, période et règlement
+   * publiés. Absent, incomplet, ou refusé par le filtre des formules de pression : aucun bloc —
+   * l'e-mail ne porte jamais d'objectif imposé, de classement ni de pression.
+   */
+  challengeDuMois?: { titre: string; periode: string; reglement: string };
   /** Nom de l'apporteur (ou de la personne présentée) : seul le premier mot est dit, sauf `civilite`. */
   contactName?: string;
   /** Entreprise présentée, telle que saisie. */
@@ -74,6 +87,8 @@ interface Payload {
   personnePresentee?: string;
   /** Refus seulement. */
   motif?: MotifRefus;
+  /** Refus « pas-disponible » seulement (art. 3.5) : facultatif, un gabarit plus ancien l'ignore. */
+  attente?: "conservee" | "file_complete";
   /** A1.7 : motif de la constatation « produit non commissionné ». */
   motifNonCommissionne?: string;
   /** Lien du dossier seulement : 1 = rappel J+3, 2 = rappel J+7 (absent = premier envoi). */
@@ -89,8 +104,18 @@ interface Payload {
   dossierUrl?: string;
   /** « À compléter » : les pièces à retransmettre, déjà formulées (« RIB : illisible »). */
   piecesARetransmettre?: string[];
+  /** Lignes de la demande de pièces (gabarit « pièces à renvoyer »). */
+  piecesARenvoyer?: string[];
   /** Vigilance : `premiere` (approche de 5 000 €) ou `renouvellement` (6 mois). */
   variante?: string;
+  /**
+   * Commission touchée par l'avoir du client (art. 4.5) : montants déjà formatés (jamais de centimes
+   * bruts) et date de l'avoir en clair. Variante : `retenue` (défaut), `reduite`, `annulee`, `reprise`.
+   */
+  avant?: string;
+  apres?: string;
+  repris?: string;
+  annulationLe?: string;
   /** Commission facturée : montant formaté, numéro d'autofacture, échéance de paiement (J+30). */
   montant?: string;
   echeance?: string;
@@ -110,6 +135,8 @@ interface Payload {
   /** Virement fait : « n° AXI-APP-2026-0003 » (ou « n° A, n° B ») et « 7 octobre 2026 ». */
   numeros?: string;
   dateVirement?: string;
+  /** Lot 7 : 4 derniers caractères du compte payé (facultatif). */
+  compteFin?: string;
   /** Interne : lien de la fiche de l'apporteur dans la console. */
   lienConsole?: string;
   /**
@@ -119,6 +146,8 @@ interface Payload {
    * signature sont conservés. Rendu comme du texte (échappé), jamais en HTML.
    */
   texteLibre?: string;
+  /** « Kbis à déposer » : 1 = la relance unique (J+7). */
+  relance?: number;
 }
 
 interface Props {
@@ -189,6 +218,8 @@ export const COPY_DEMARRAGE = {
     fiche:
       "Votre contrat signé des deux parties est en pièce jointe. Vos documents à jour (fiche des commissions, livret d'accueil, guide de démarrage) sont dans votre espace : ",
     ficheLien: "Mes documents",
+    pageEquipe:
+      "Vous pouvez demander votre page sur le site depuis votre espace, rubrique Ma page sur le site.",
   },
   presentationRecue: {
     subject: (e: string) =>
@@ -222,6 +253,12 @@ export const COPY_DEMARRAGE = {
     } satisfies Record<MotifRefus, string>,
     contester: (j: number) =>
       `Si vous pensez qu'il y a une erreur, dites-le-nous en répondant à cet e-mail : nous vous répondrons dans les ${j} jours.`,
+    // Art. 3.5 (file d'attente) : phrase de plus, seulement si la charge porte `attente` (« pas-disponible »).
+    attente: {
+      conservee:
+        "Nous gardons votre déclaration en attente pendant douze mois. Si l'entreprise redevient disponible et que votre déclaration est la première en attente, nous vous écrirons.",
+      file_complete: "Nous ne pouvons pas garder votre déclaration en attente.",
+    },
     sansConsequence:
       "Cela n'a aucune conséquence pour vous, et vous pouvez nous présenter d'autres entreprises quand vous le souhaitez.",
   },
@@ -290,6 +327,16 @@ export const COPY_DEMARRAGE = {
       "Votre lien personnel ouvre de nouveau votre dossier : corrigez ce qui est indiqué, puis signez à nouveau votre contrat.",
     cta: "Reprendre mon dossier",
   },
+  piecesARenvoyer: {
+    subject: "Votre dossier : des pièces à nous renvoyer",
+    title: "Il nous manque des pièces",
+    preview: "Quelques documents à déposer pour que nous puissions contresigner votre contrat.",
+    intro: "Merci pour votre contrat signé. Avant de le contresigner, il nous manque :",
+    note: "Notre message :",
+    suite:
+      "Votre lien personnel ouvre votre dossier : déposez simplement les documents indiqués, sans rien resigner.",
+    cta: "Déposer mes documents",
+  },
   refuse: {
     subject: "Votre dossier d'apporteur d'affaires",
     title: "Merci pour votre intérêt",
@@ -309,7 +356,7 @@ export const COPY_DEMARRAGE = {
       "Votre attestation URSSAF de vigilance arrive à échéance : elle se renouvelle tous les six mois. Merci de nous transmettre la nouvelle :",
     documents: [
       "votre attestation URSSAF de vigilance, de moins de 6 mois (gratuite, dans votre espace URSSAF) ;",
-      "un extrait de votre immatriculation : Kbis ou extrait RNE (gratuit sur data.inpi.fr).",
+      "un justificatif d'immatriculation de moins de 3 mois : extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle (micro-entreprise).",
     ],
     documentsRenouvellement: [
       "votre attestation URSSAF de vigilance, de moins de 6 mois (gratuite, dans votre espace URSSAF).",
@@ -441,6 +488,39 @@ export const COPY_DEMARRAGE = {
       "La facture d'une commande sur laquelle vous étiez commissionné a été annulée par un avoir. Comme le prévoit votre contrat (article 4.5), la somme correspondante, déjà facturée mais pas encore versée, est annulée : vous trouverez ci-joint l'avoir d'autofacture qui la neutralise.",
     suite:
       "Cela ne change rien à vos autres commissions. Si vous avez une question, répondez simplement à cet e-mail.",
+    // Variantes SANS pièce jointe (lot « annonces de l'avoir client ») : aucune somme n'est demandée.
+    // ⛔ Les montants viennent du payload (chaînes déjà formatées) : jamais écrits ici. Pas de délai
+    // en jours : des dates. Un payload sans variante, ou de variante inconnue, garde le texte ci-dessus.
+    variantes: {
+      // EN (non câblé) : Subject « Your commission is reduced » / title « Commission reduced » / body « The client received a credit note on ${annulationLe} for an order on which you earned a commission. As provided by your contract (article 4.5), your commission is recalculated on the price actually paid, rounded to the nearest cent: it goes from ${avant} to ${apres} excluding VAT. It had not yet been invoiced: nothing is asked of you. Your other commissions are unchanged. »
+      reduite: {
+        subject: "Votre commission est réduite",
+        title: "Commission réduite",
+        preview: "Votre commission est recalculée sur le prix réellement payé.",
+        texte: (avant: string, apres: string, le: string) =>
+          `Le client a reçu un avoir${le ? ` le ${le}` : ""} sur une commande pour laquelle vous étiez commissionné. Comme le prévoit votre contrat (article 4.5), votre commission est recalculée sur le prix réellement payé, arrondie au centime le plus proche : elle passe de ${avant} à ${apres} hors taxes. Elle n'avait pas encore été facturée : aucune somme ne vous est demandée.`,
+      },
+      // EN (non câblé) : Subject « Your commission is cancelled » / title « Commission cancelled » / body « The client received a credit note on ${annulationLe} cancelling an order on which you earned a commission. As provided by your contract (article 4.5), the related commission (${avant} excluding VAT) is cancelled. It had not yet been invoiced: nothing is asked of you. »
+      annulee: {
+        subject: "Votre commission est annulée",
+        title: "Commission annulée",
+        preview: "Le client a reçu un avoir qui annule la commande.",
+        texte: (avant: string, _apres: string, le: string) =>
+          `Le client a reçu un avoir${le ? ` le ${le}` : ""} qui annule une commande pour laquelle vous étiez commissionné. Comme le prévoit votre contrat (article 4.5), la commission correspondante (${avant} hors taxes) est annulée. Elle n'avait pas encore été facturée : aucune somme ne vous est demandée.`,
+      },
+      // EN (non câblé) : Subject « Deduction from a commission already paid » / title « Commission taken back » / body « The client received a credit note on ${annulationLe} for an order whose commission has already been paid to you. As provided by your contract (article 4.5), ${repris} excluding VAT are taken back, rounded to the nearest cent. This amount will be deducted from your next commissions, and the matching self-billing credit note will be sent to you then (articles 4.5 and 12.4). »
+      reprise: {
+        subject: "Reprise sur une commission déjà versée",
+        title: "Commission reprise",
+        preview: "Une somme sera déduite de vos prochaines commissions.",
+        texte: (repris: string, _apres: string, le: string) =>
+          `Le client a reçu un avoir${le ? ` le ${le}` : ""} sur une commande pour laquelle votre commission vous a déjà été versée. Comme le prévoit votre contrat (article 4.5), ${repris} hors taxes sont repris, arrondis au centime le plus proche. Cette somme sera déduite de vos prochaines commissions, et l'avoir d'autofacture correspondant vous sera envoyé à ce moment-là (articles 4.5 et 12.4).`,
+      },
+    },
+    suiteVariante:
+      "Cela ne change rien à vos autres commissions. Si vous avez une question, écrivez-nous depuis votre espace.",
+    // La reprise est justement déduite de vos autres commissions : jamais « ne change rien ».
+    suiteReprise: "Si vous avez une question sur cette reprise, écrivez-nous depuis votre espace.",
   },
   dossierRecu: {
     // ⛔ Aucun délai promis : la vérification dépend des pièces reçues.
@@ -458,8 +538,9 @@ export const COPY_DEMARRAGE = {
     subject: "Votre commission est virée",
     title: "Votre commission est virée",
     preview: "Le virement de votre commission vient de partir.",
-    texte: (montant: string, numeros: string, date: string) =>
-      `Le virement${montant ? ` de ${montant}` : " de votre commission"}${numeros ? ` correspondant à votre facture ${numeros}` : ""} est parti${date ? ` le ${date}` : ""}.`,
+    // `compteFin` (lot 7) : facultatif, les 4 derniers caractères seulement ; absent = phrase d'avant.
+    texte: (montant: string, numeros: string, date: string, compteFin = "") =>
+      `Le virement${montant ? ` de ${montant}` : " de votre commission"}${numeros ? ` correspondant à votre facture ${numeros}` : ""} est parti${date ? ` le ${date}` : ""}${/^[A-Z0-9]{4}$/.test(compteFin) ? ` sur votre compte qui se termine par ${compteFin}` : ""}.`,
     suite:
       "Selon les délais de votre banque, il apparaîtra sur votre compte dans les prochains jours. Si vous ne le voyez pas d'ici une semaine, répondez simplement à ce message.",
     merci: "Merci pour votre confiance.",
@@ -472,6 +553,32 @@ export const COPY_DEMARRAGE = {
     texte: (n: string) =>
       `${n || "Un apporteur"} a complété son dossier et signé son contrat. Il reste à vérifier ses pièces, puis à contresigner, demander un complément ou refuser.`,
     cta: "Ouvrir sa fiche",
+  },
+  // Chantier Kbis (#39, PR 1) : demande d'un extrait Kbis / RNE quand le registre public ne
+  // confirme pas l'entreprise. Ton courtois et chaleureux, vouvoiement. ⛔ Aucun montant, aucune
+  // mention de pays ; `{lien}` = le bouton (jamais une URL dans le texte, l'adresse porte un jeton).
+  kbisADeposer: {
+    subject: "Votre dossier : un justificatif et on repart",
+    subjectRelance: "Petit rappel : votre justificatif",
+    title: "Un justificatif d'immatriculation et on repart",
+    titleRelance: "Petit rappel : votre justificatif d'immatriculation",
+    preview: "Un justificatif d'immatriculation suffit pour finaliser votre dossier.",
+    previewRelance:
+      "Votre justificatif d'immatriculation est la seule pièce qui nous manque pour avancer.",
+    paragraphes: [
+      "Merci pour votre dossier ! Pour le finaliser, il nous manque simplement un justificatif d'immatriculation de moins de 3 mois. Rien d'inquiétant : c'est une simple formalité.",
+      "Vous pouvez nous envoyer un extrait Kbis, un extrait du Registre national des entreprises (RNE) ou un avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle (micro-entreprise). Un PDF ou une photo bien lisible convient.",
+      "{lien}",
+      "Il arrive directement dans votre dossier, et nous reprenons dès réception. Merci !",
+    ],
+    paragraphesRelance: [
+      "Petit rappel amical : votre dossier d'apporteur attend encore un justificatif d'immatriculation de moins de 3 mois (extrait Kbis, extrait du Registre national des entreprises ou avis de situation SIRENE). C'est la seule pièce qui nous manque pour avancer de notre côté.",
+      "{lien}",
+      "Si vous avez une question, répondez simplement à ce message.",
+    ],
+    cta: "Déposer mon justificatif",
+    ceBouton: "le bouton ci-dessous",
+    sansBouton: "votre lien personnel",
   },
 } as const;
 
@@ -572,6 +679,9 @@ export function ApporteurContratSigneEmail({ locale, payload }: Props) {
         )}
         .
       </Text>
+      {p.pageEquipeProposee === true ? (
+        <Text style={emailStyles.paragraphStyle}>{t.pageEquipe}</Text>
+      ) : null}
     </EmailLayout>
   );
 }
@@ -659,6 +769,9 @@ export function ApporteurPresentationRefuseeEmail({ locale, payload }: Props) {
             {t.merci(texteOuNull(p.entreprise) ?? "", texteOuNull(p.datePresentation))}
           </Text>
           <Text style={emailStyles.paragraphStyle}>{t.motif[lireMotif(p.motif)]}</Text>
+          {lireMotif(p.motif) === "pas-disponible" && p.attente && t.attente[p.attente] ? (
+            <Text style={emailStyles.paragraphStyle}>{t.attente[p.attente]}</Text>
+          ) : null}
           <Text style={emailStyles.paragraphStyle}>{t.contester(REPONSE_CONTESTATION_JOURS)}</Text>
           <Text style={emailStyles.paragraphStyle}>{t.sansConsequence}</Text>
         </>
@@ -731,6 +844,28 @@ export function EntrepriseConfirmationApporteurEmail({ locale, payload }: Props)
 export const apporteurDossierLienSubject = (_locale: Locale): string =>
   COPY_DEMARRAGE.dossierLien.subject;
 
+/**
+ * Le bloc « Le challenge du mois », ou `null` : titre, période et règlement non vides ET sans
+ * formule de pression (même filtre que la console et l'espace). Pure : le gabarit ne fait jamais
+ * confiance au payload pour un texte qui engage la maison.
+ */
+function blocChallengeDuMois(
+  v: unknown,
+): { titre: string; periode: string; reglement: string } | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  const texte = (x: unknown): string | null => {
+    const s = typeof x === "string" ? x.trim() : "";
+    return s === "" ? null : s;
+  };
+  const titre = texte(o["titre"]);
+  const periode = texte(o["periode"]);
+  const reglement = texte(o["reglement"]);
+  if (!titre || !periode || !reglement) return null;
+  if ([titre, periode, reglement].some((t) => formulesInterdites(t).length > 0)) return null;
+  return { titre, periode, reglement };
+}
+
 export function ApporteurDossierLienEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const t = COPY_DEMARRAGE.dossierLien;
@@ -739,6 +874,8 @@ export function ApporteurDossierLienEmail({ locale, payload }: Props) {
   const rappel = p.rappel === 1 || p.rappel === 2 ? p.rappel : null;
   const r = COPY_DEMARRAGE.dossierRappel;
   const libres = paragraphesLibres(p.texteLibre);
+  const piecesJointes = phrasePiecesJointes(p.annexesJointes);
+  const challenge = blocChallengeDuMois(p.challengeDuMois);
   return (
     <EmailLayout
       famille="B"
@@ -766,7 +903,16 @@ export function ApporteurDossierLienEmail({ locale, payload }: Props) {
           <Text style={emailStyles.paragraphStyle}>{t.ensuite}</Text>
         </>
       )}
+      {piecesJointes ? <Text style={emailStyles.paragraphStyle}>{piecesJointes}</Text> : null}
       <Text style={puce}>{ligneAPreparer()}</Text>
+      {challenge ? (
+        <>
+          <Text style={intertitre}>Le challenge du mois</Text>
+          <Text style={emailStyles.paragraphStyle}>{challenge.titre}</Text>
+          <Text style={emailStyles.paragraphStyle}>{challenge.periode}</Text>
+          <Text style={emailStyles.paragraphStyle}>{challenge.reglement}</Text>
+        </>
+      ) : null}
     </EmailLayout>
   );
 }
@@ -808,6 +954,62 @@ export function ApporteurDossierACompleterEmail({ locale, payload }: Props) {
       ) : (
         <>
           <Text style={emailStyles.paragraphStyle}>{t.intro}</Text>
+          {pieces.map((x) => (
+            <Text key={x} style={puce}>
+              • {x}
+            </Text>
+          ))}
+          {texteOuNull(p.motPersonnel) ? (
+            <>
+              <Text style={intertitre}>{t.note}</Text>
+              <MotPersonnel p={p} />
+            </>
+          ) : null}
+          <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
+        </>
+      )}
+    </EmailLayout>
+  );
+}
+
+// ── Pièces à renvoyer (dossier signé, en attente de vérification) ────────
+
+export const apporteurPiecesARenvoyerSubject = (_locale: Locale): string =>
+  COPY_DEMARRAGE.piecesARenvoyer.subject;
+
+export function ApporteurPiecesARenvoyerEmail({ locale, payload }: Props) {
+  const p = payload as Payload;
+  const t = COPY_DEMARRAGE.piecesARenvoyer;
+  const url = texteOuNull(p.dossierUrl);
+  const pieces = Array.isArray(p.piecesARenvoyer)
+    ? p.piecesARenvoyer.filter((x): x is string => typeof x === "string" && x.trim() !== "")
+    : [];
+  const libres = paragraphesLibres(p.texteLibre);
+  return (
+    <EmailLayout
+      famille="B"
+      preview={t.preview}
+      title={t.title}
+      locale={locale === "fr" ? "fr" : "en"}
+      sansReseauxSociaux
+      signature="fondateur-court"
+      {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
+    >
+      {libres ? (
+        <>
+          <Text style={emailStyles.paragraphStyle}>{bonjour(prenomDe(p))}</Text>
+          <TexteLibre paragraphes={libres} />
+          {/* Les pièces demandées restent listées sous le texte réécrit. */}
+          {pieces.map((x) => (
+            <Text key={x} style={puce}>
+              • {x}
+            </Text>
+          ))}
+        </>
+      ) : (
+        <>
+          {/* Salutation et information sur la MÊME ligne (résumés de la boîte de réception). */}
+          <Text style={emailStyles.paragraphStyle}>{`${bonjour(prenomDe(p))} ${t.intro}`}</Text>
           {pieces.map((x) => (
             <Text key={x} style={puce}>
               • {x}
@@ -1147,26 +1349,50 @@ export function ApporteurRegimeTvaEmail({ locale, payload }: Props) {
 
 // ── Commission annulée après l'avoir du client (art. 4.5) ───────────────
 
+type VarianteAvoirClient = "reduite" | "annulee" | "reprise";
+
+/** Variante demandée par le payload ; toute autre valeur (ou aucune) = le texte « retenue » actuel. */
+function varianteAvoirClient(p: Payload | undefined): VarianteAvoirClient | null {
+  const v = p?.variante;
+  return v === "reduite" || v === "annulee" || v === "reprise" ? v : null;
+}
+
 export const apporteurCommissionAvoirClientSubject = (
   _locale: Locale,
-  _payload?: Record<string, unknown>,
-): string => COPY_DEMARRAGE.commissionAvoirClient.subject;
+  payload?: Record<string, unknown>,
+): string => {
+  const v = varianteAvoirClient(payload as Payload | undefined);
+  return v
+    ? COPY_DEMARRAGE.commissionAvoirClient.variantes[v].subject
+    : COPY_DEMARRAGE.commissionAvoirClient.subject;
+};
 
 export function ApporteurCommissionAvoirClientEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const t = COPY_DEMARRAGE.commissionAvoirClient;
+  const v = varianteAvoirClient(p);
+  const variante = v ? t.variantes[v] : null;
+  const corps = variante
+    ? variante.texte(
+        texteOuNull(v === "reprise" ? p.repris : p.avant) ?? "la somme concernée",
+        texteOuNull(p.apres) ?? "",
+        texteOuNull(p.annulationLe) ?? "",
+      )
+    : t.texte;
   return (
     <EmailLayout
       famille="B"
-      preview={t.preview}
-      title={t.title}
+      preview={variante ? variante.preview : t.preview}
+      title={variante ? variante.title : t.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"
     >
       <Text style={emailStyles.paragraphStyle}>{bonjour(prenomDe(p))}</Text>
-      <Text style={emailStyles.paragraphStyle}>{t.texte}</Text>
-      <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
+      <Text style={emailStyles.paragraphStyle}>{corps}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {v === "reprise" ? t.suiteReprise : variante ? t.suiteVariante : t.suite}
+      </Text>
     </EmailLayout>
   );
 }
@@ -1225,6 +1451,7 @@ export function ApporteurVirementFaitEmail({ locale, payload }: Props) {
           texteOuNull(p.montant) ?? "",
           texteOuNull(p.numeros) ?? "",
           texteOuNull(p.dateVirement) ?? "",
+          texteOuNull(p.compteFin) ?? "",
         )}
       </Text>
       <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
@@ -1260,17 +1487,120 @@ export function ApporteurDossierAVerifierEmail({ locale, payload }: Props) {
   );
 }
 
+// ── Kbis à déposer (chantier #39, PR 1) ──────────────────────────────────
+
+export const apporteurKbisADeposerSubject = (
+  _locale: Locale,
+  payload?: Record<string, unknown>,
+): string =>
+  (payload as Payload | undefined)?.relance === 1
+    ? COPY_DEMARRAGE.kbisADeposer.subjectRelance
+    : COPY_DEMARRAGE.kbisADeposer.subject;
+
+const textePrincipalKbis = (p: Payload): string =>
+  (p.relance === 1
+    ? COPY_DEMARRAGE.kbisADeposer.paragraphesRelance
+    : COPY_DEMARRAGE.kbisADeposer.paragraphes
+  ).join("\n\n");
+
+/**
+ * Le texte (par défaut ou réécrit) découpé autour du bouton. `{lien}` seul dans un paragraphe
+ * place le bouton À CET ENDROIT (ce qui précède, puis le bouton, puis `apres`) ; `{lien}` au
+ * milieu d'une phrase devient « le bouton ci-dessous ». Aucune URL n'entre jamais dans le texte.
+ */
+function decouperAutourDuBouton(
+  paragraphes: string[],
+  avecBouton: boolean,
+): { avant: string[]; apres: string[] } {
+  const t = COPY_DEMARRAGE.kbisADeposer;
+  const mot = avecBouton ? t.ceBouton : t.sansBouton;
+  const seul = (x: string) => x.trim() === "{lien}";
+  const pos = avecBouton ? paragraphes.findIndex(seul) : -1;
+  const net = (xs: string[]) => xs.filter((x) => !seul(x)).map((x) => x.replace(/\{lien\}/g, mot));
+  if (pos < 0) return { avant: net(paragraphes), apres: [] };
+  return { avant: net(paragraphes.slice(0, pos)), apres: net(paragraphes.slice(pos + 1)) };
+}
+
+/** La salutation rejoint le premier paragraphe (ou reste seule s'il n'y a rien avant le bouton). */
+const avecSalutation = (salut: string, paragraphes: string[]): string[] =>
+  paragraphes.length > 0 ? [`${salut} ${paragraphes[0]}`, ...paragraphes.slice(1)] : [salut];
+
+export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
+  const p = payload as Payload;
+  const t = COPY_DEMARRAGE.kbisADeposer;
+  const relance = p.relance === 1;
+  const url = texteOuNull(p.dossierUrl);
+  const prenom = prenomDe(p);
+  const brut = paragraphesLibres(p.texteLibre) ?? paragraphesLibres(textePrincipalKbis(p)) ?? [];
+  const { avant, apres } = decouperAutourDuBouton(
+    brut.map((x) => remplirModele(x, { prenom })),
+    url !== null,
+  );
+  return (
+    <EmailLayout
+      famille="B"
+      preview={relance ? t.previewRelance : t.preview}
+      title={relance ? t.titleRelance : t.title}
+      locale={locale === "fr" ? "fr" : "en"}
+      sansReseauxSociaux
+      signature="fondateur-court"
+      {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
+      {...(apres.length > 0 ? { apresCta: <TexteLibre paragraphes={apres} /> } : {})}
+    >
+      {/* Salutation et première phrase sur la MÊME ligne (résumés de boîte de réception). */}
+      <TexteLibre paragraphes={avecSalutation(bonjour(prenom), avant)} />
+    </EmailLayout>
+  );
+}
+
+/**
+ * Les valeurs des variables d'un modèle, lues dans la charge d'un envoi : `{prenom}` (premier mot),
+ * `{entreprise}`, `{date}`, `{motif}` (la phrase du motif de refus, avec l'attente s'il y en a une),
+ * `{personne}`, `{apporteur}`. Une valeur absente est une chaîne vide (le repli du texte par défaut
+ * s'applique). Pur.
+ */
+export function valeursModele(payload: Record<string, unknown>): ValeursModele {
+  const p = payload as Payload;
+  const t = COPY_DEMARRAGE.presentationRefusee;
+  const m = lireMotif(p.motif);
+  const attente = m === "pas-disponible" && p.attente ? t.attente[p.attente] : undefined;
+  return {
+    prenom: prenomDe(p),
+    entreprise: texteOuNull(p.entreprise) ?? "",
+    date: texteOuNull(p.datePresentation) ?? "",
+    motif: [t.motif[m], attente].filter(Boolean).join(" "),
+    personne: texteOuNull(p.personnePresentee) ?? "",
+    apporteur: texteOuNull(p.nomApporteur) ?? "",
+  };
+}
+
+/**
+ * L'objet réécrit d'un gabarit MODIFIABLE (`objetLibre`), variables remplies ; `null` pour tout
+ * autre gabarit ou un objet vide (l'objet par défaut s'applique). Pur.
+ */
+export function objetLibrePourGabarit(
+  gabarit: string,
+  payload: Record<string, unknown>,
+): string | null {
+  if (!estTexteModifiable(gabarit)) return null;
+  const objet = objetLibreOuNull(payload.objetLibre);
+  if (objet === null) return null;
+  return objetLibreOuNull(remplirModele(objet, valeursModele(payload)));
+}
+
 // ── Texte par défaut (pré-remplit la zone « Modifier le texte » de la console) ──
 
 /** Gabarits dont Will peut réécrire le texte principal avant l'envoi. */
 export const GABARITS_TEXTE_MODIFIABLE = [
   "apporteur-dossier-lien",
   "apporteur-dossier-a-completer",
+  "apporteur-pieces-a-renvoyer",
   "apporteur-dossier-refuse",
   "apporteur-contrat-signe",
   "apporteur-presentation-recue",
   "apporteur-presentation-refusee",
   "entreprise-prise-de-contact-apporteur",
+  "apporteur-kbis-a-deposer",
 ] as const;
 
 export type GabaritTexteModifiable = (typeof GABARITS_TEXTE_MODIFIABLE)[number];
@@ -1302,6 +1632,11 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
     case "apporteur-dossier-a-completer": {
       // Les pièces à retransmettre restent listées par le gabarit, sous ce texte.
       const t = COPY_DEMARRAGE.aCompleter;
+      return avecMot([t.intro, mot ? `${t.note} ${mot}` : null, t.suite]);
+    }
+    case "apporteur-pieces-a-renvoyer": {
+      // Les pièces demandées restent listées par le gabarit, sous ce texte.
+      const t = COPY_DEMARRAGE.piecesARenvoyer;
       return avecMot([t.intro, mot ? `${t.note} ${mot}` : null, t.suite]);
     }
     case "apporteur-dossier-refuse": {
@@ -1338,6 +1673,9 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
         mot,
         t.merci(texteOuNull(p.entreprise) ?? "", texteOuNull(p.datePresentation)),
         t.motif[lireMotif(p.motif)],
+        ...(lireMotif(p.motif) === "pas-disponible" && p.attente && t.attente[p.attente]
+          ? [t.attente[p.attente]]
+          : []),
         t.contester(REPONSE_CONTESTATION_JOURS),
         t.sansConsequence,
       ]);
@@ -1350,5 +1688,46 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
         t.proposition,
       ]);
     }
+    case "apporteur-kbis-a-deposer":
+      // `{lien}` = le bouton (le gabarit le place) ; jamais d'URL dans le texte.
+      return textePrincipalKbis(p);
   }
 }
+
+/**
+ * Le texte par défaut ÉCRIT EN VARIABLES (`{entreprise}`, `{date}`, `{motif}`, `{personne}`,
+ * `{apporteur}`) : ce que la console propose à l'édition d'un modèle. Aucune valeur d'exemple n'y
+ * entre jamais. Pur. `null` pour un gabarit dont le texte n'est pas modifiable.
+ */
+export function texteParDefautEnVariables(gabarit: string): string | null {
+  if (!estTexteModifiable(gabarit)) return null;
+  if (gabarit === "apporteur-presentation-refusee") {
+    const t = COPY_DEMARRAGE.presentationRefusee;
+    return assemblerParagraphes([
+      t.merci("{entreprise}", "{date}"),
+      "{motif}",
+      t.contester(REPONSE_CONTESTATION_JOURS),
+      t.sansConsequence,
+    ]);
+  }
+  return texteParDefaut(gabarit, {
+    entreprise: "{entreprise}",
+    datePresentation: "{date}",
+    personnePresentee: "{personne}",
+    nomApporteur: "{apporteur}",
+    regleRendezVous: true,
+  });
+}
+
+/** Les variables que chaque gabarit sait remplir (en plus de `{prenom}`, et de `{lien}` pour le Kbis). */
+export const VARIABLES_DU_GABARIT: Record<GabaritTexteModifiable, readonly string[]> = {
+  "apporteur-dossier-lien": ["{prenom}"],
+  "apporteur-dossier-a-completer": ["{prenom}"],
+  "apporteur-pieces-a-renvoyer": ["{prenom}"],
+  "apporteur-dossier-refuse": ["{prenom}"],
+  "apporteur-contrat-signe": ["{prenom}"],
+  "apporteur-presentation-recue": ["{prenom}", "{entreprise}", "{date}", "{personne}"],
+  "apporteur-presentation-refusee": ["{prenom}", "{entreprise}", "{date}", "{motif}"],
+  "entreprise-prise-de-contact-apporteur": ["{prenom}", "{entreprise}", "{apporteur}"],
+  "apporteur-kbis-a-deposer": ["{prenom}", "{lien}"],
+};

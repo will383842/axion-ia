@@ -24,6 +24,7 @@ import { Worker } from "bullmq";
 import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { SHARP_LIMITS, AUTO_CONVERT_QUEUE_NAME } from "@/server/image-bank/constants";
+import { AUTEUR_FICHIERS } from "@/server/image-bank/utils/finitions";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -166,8 +167,8 @@ async function runConvert(data: ImageBankAutoConvertJobData): Promise<ImageBankA
     // est exactement ce qui laisserait repasser les tags de la source.
     pipe = pipe.withExif({
       IFD0: {
-        Copyright: "© 2026 Axion-IA — CC BY 4.0",
-        Artist: "Axion-IA",
+        Copyright: `© ${new Date().getFullYear()} ${AUTEUR_FICHIERS} — CC BY 4.0`,
+        Artist: AUTEUR_FICHIERS,
         ImageDescription: targetSlug,
         Software: "Axion-IA image pipeline (Sharp)",
         ...(data.geoLat && data.geoLon

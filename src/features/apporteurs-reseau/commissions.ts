@@ -4,7 +4,7 @@
  * Elles naissent dans le passage (`passage-quotidien.ts`) ; la console les qualifie
  * (formation : choix du palier). Dès qu'une commission est DUE, `facturation.ts` établit
  * l'autofacture et l'envoie ; « Virement fait » la marque versée. Montants en centimes,
- * arrondis au centime inférieur (`regles.ts`).
+ * arrondis au centime le plus proche (`regles.ts`, contrat 4.5).
  *
  * Autofacture : numéro de série `AXI-APP-AAAA-NNNN`, UN numéro par apporteur et par passe
  * (toutes les lignes facturées ensemble le partagent). Le PDF est généré par
@@ -14,6 +14,14 @@
 // ⚠️ Atteint par le WORKER (passage quotidien, tsx hors Next) : aucun `server-only` ici.
 
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
+import {
+  ACTIVITE_PRIME_CHALLENGE,
+  LIBELLE_PRIME_PAR_DEFAUT,
+  challengeIdDuPalier,
+  estPrimeChallenge,
+  facturesClientDesLignes,
+  titresDesPrimes,
+} from "./prime-challenge";
 import {
   piecesFigees,
   piecesFigeesDisponible,
@@ -38,10 +46,20 @@ import { regimeFactureDepuisHonoraires } from "@/server/qualiopi/remuneration/au
 import { siretDe, siretsDe } from "./siret-apporteur";
 import { envoyer, type ResultatEnvoi } from "./envois";
 import { urlDossier } from "./jeton";
+import { MESSAGE_JOURNEE_IA_GRILLE_V2 } from "./journee-ia-grille";
 import { signalerErreurReseau } from "./signaler";
+import { dateEffetAvenant } from "./regle-attribution";
+import { lireAvenantEnregistre } from "./avenant/depot";
 import {
-  calculerCommission,
+  calculerCommissionSelonGrilleAvecRegle,
+  analyserLignesConference,
+  versionContratSignee,
+  type RegleAppliquee,
   DEVELOPPEMENT_WEB_COMMISSIONNE_DEPUIS,
+  estPalierFormation,
+  grilleDeLaCommande,
+  MESSAGE_GRILLE_INCONNUE,
+  type GrilleCommission,
   commissionJourneeIaCents,
   PALIER_JOURNEE_IA,
   PRIX_REFERENCE_JOURNEE_IA_CENTS,
@@ -50,9 +68,9 @@ import {
   etatVigilance,
   euros,
   PALIER_CONFERENCE,
-  PALIERS_FORMATION,
   PARRAINAGE_BPS,
 } from "./regles";
+import { nomErreurNeutre } from "./nom-erreur-neutre";
 
 type RegimeApporteur = ApporteurPourAutofacture["regimeTva"];
 
@@ -303,7 +321,59 @@ export async function statutApresVigilance(
   return { statut: v.attendre ? "en_attente_vigilance" : "due", demander: v.demander };
 }
 
+// ── Grille de la ligne (décision du 27/11) ───────────────────────────────
+
+/**
+ * La grille d'une ligne de commission et la date de signature de sa commande : version signée par
+ * l'apporteur de la présentation, date de déclaration, date de signature de la commande (devis
+ * accepté, sinon émission de la facture). Une donnée manquante → grille `null` (ESCALADE).
+ */
+export async function grilleDeLaLigne(c: {
+  presentationId: string | null;
+  factureId: string;
+}): Promise<{ grille: GrilleCommission | null; signeeAt: Date | null }> {
+  const [fac, pres] = await Promise.all([
+    prisma.factureFormation.findUnique({
+      where: { id: c.factureId },
+      select: { emiseAt: true, devis: { select: { acceptedAt: true } } },
+    }),
+    c.presentationId
+      ? prisma.presentationEntreprise.findUnique({
+          where: { id: c.presentationId },
+          select: {
+            recueAt: true,
+            apporteurId: true,
+            apporteur: { select: { signatureApporteur: true } },
+          },
+        })
+      : null,
+  ]);
+  const signeeAt = fac?.devis?.acceptedAt ?? fac?.emiseAt ?? null;
+  if (!pres || !signeeAt) return { grille: null, signeeAt };
+  // Avenant 2.8 ENREGISTRÉ : sa date d'effet bascule la grille (art. 13.5), pas celle d'une
+  // simple acceptation ni d'un refus.
+  const avenant = await lireAvenantEnregistre(pres.apporteurId);
+  return {
+    grille: grilleDeLaCommande({
+      signature: pres.apporteur?.signatureApporteur,
+      declareeAt: pres.recueAt,
+      commandeSigneeAt: signeeAt,
+      avenant28EffetAt: dateEffetAvenant(avenant),
+    }),
+    signeeAt,
+  };
+}
+
 // ── Qualifier une formation ──────────────────────────────────────────────
+
+/** Version du contrat signée par cet apporteur (`null` si illisible : rien n'est inventé). */
+async function versionSignee(apporteurId: string): Promise<string | null> {
+  const a = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { signatureApporteur: true },
+  });
+  return versionContratSignee(a?.signatureApporteur);
+}
 
 export async function qualifierCommission(
   id: string,
@@ -311,17 +381,14 @@ export async function qualifierCommission(
   quantite: number = 1,
   maintenant: Date = new Date(),
 ): Promise<{ ok: true; montantCents: number } | { ok: false; message: string }> {
-  if (
-    palier !== PALIER_CONFERENCE &&
-    palier !== PALIER_JOURNEE_IA &&
-    !PALIERS_FORMATION.some((p) => p.id === palier)
-  )
+  if (palier !== PALIER_CONFERENCE && palier !== PALIER_JOURNEE_IA && !estPalierFormation(palier))
     return { ok: false, message: "Palier inconnu." };
   const c = await prisma.commissionApporteur.findUnique({
     where: { id },
     select: {
       id: true,
       apporteurId: true,
+      presentationId: true,
       factureId: true,
       parrainage: true,
       activite: true,
@@ -339,36 +406,43 @@ export async function qualifierCommission(
   if (!journeeIa && c.activite !== "formation" && c.activite !== "conference")
     return { ok: false, message: "Seule une formation se qualifie par palier." };
   const q = quantiteSessions(quantite);
-  // Conférence : la date de signature de la commande décide du forfait (avant le 26/11/2026) ou de 0 €.
-  let signeeAt: Date | null = null;
-  if (palier === PALIER_CONFERENCE) {
-    const fac = await prisma.factureFormation.findUnique({
-      where: { id: c.factureId },
-      select: { emiseAt: true, devis: { select: { acceptedAt: true } } },
+  // Grille de la version signée (27/11) ; conférence en grille v3 : la date de signature de la
+  // commande décide du forfait (avant le 26/11/2026) ou de 0 €.
+  const { grille, signeeAt } = await grilleDeLaLigne(c);
+  if (grille === null) return { ok: false, message: MESSAGE_GRILLE_INCONNUE };
+  // Point 17 : la Journée IA n'est pas dans la grille v2 (A1.5, A1.7) ; ni 500 € ni 0 € ici.
+  if (journeeIa && grille === "v2") return { ok: false, message: MESSAGE_JOURNEE_IA_GRILLE_V2 };
+  let regle: RegleAppliquee | null = null;
+  let calc: CalculCommission;
+  if (journeeIa) {
+    calc = {
+      statut: "calculee",
+      montantCents: commissionJourneeIaCents(c.factureHtCents, q),
+      palier: PALIER_JOURNEE_IA,
+      prixPublicCents: PRIX_REFERENCE_JOURNEE_IA_CENTS * q,
+    };
+    regle = "journee_ia";
+  } else {
+    const r = calculerCommissionSelonGrilleAvecRegle({
+      activite: palier === PALIER_CONFERENCE ? "conference" : "formation",
+      factureHtCents: c.factureHtCents,
+      palier,
+      quantite,
+      signeeAt,
+      grille,
     });
-    signeeAt = fac?.devis?.acceptedAt ?? fac?.emiseAt ?? null;
+    calc = r.calcul;
+    regle = r.regle;
   }
-  const calc: CalculCommission = journeeIa
-    ? {
-        statut: "calculee",
-        montantCents: commissionJourneeIaCents(c.factureHtCents, q),
-        palier: PALIER_JOURNEE_IA,
-        prixPublicCents: PRIX_REFERENCE_JOURNEE_IA_CENTS * q,
-      }
-    : calculerCommission({
-        activite: palier === PALIER_CONFERENCE ? "conference" : "formation",
-        factureHtCents: c.factureHtCents,
-        palier,
-        quantite,
-        signeeAt,
-      });
   if (calc.statut !== "calculee")
     return {
       ok: false,
       message:
         palier === PALIER_CONFERENCE
           ? "Conférence signée à partir du 26/11/2026 : aucune commission (contrat 2.8)."
-          : "Calcul impossible pour ce palier.",
+          : estPalierFormation(palier) && palier.endsWith("-3j-plus")
+            ? "Formation de 3 jours ou plus : indiquez le nombre de journées (3 au moins) en quantité."
+            : "Calcul impossible pour ce palier.",
     };
   const v = await statutApresVigilance(c.apporteurId, calc.montantCents, maintenant, c.id);
   const r = await prisma.commissionApporteur.updateMany({
@@ -380,6 +454,9 @@ export async function qualifierCommission(
       prixPublicHtCents: calc.prixPublicCents,
       montantCents: calc.montantCents,
       statut: v.statut,
+      // Règle et version posées au calcul, sous la garde `a_qualifier` : jamais rétroactif.
+      regleAppliquee: regle,
+      versionContrat: await versionSignee(c.apporteurId),
     },
   });
   if (r.count !== 1) return { ok: false, message: "Cette commission vient d'être qualifiée." };
@@ -417,6 +494,7 @@ export async function classerActiviteCommission(
     select: {
       id: true,
       apporteurId: true,
+      presentationId: true,
       factureId: true,
       parrainage: true,
       activite: true,
@@ -425,7 +503,12 @@ export async function classerActiviteCommission(
     },
   });
   if (!c) return { ok: false, message: "Commission introuvable." };
-  if (c.statut !== "a_qualifier" || c.parrainage || c.activite === "formation")
+  if (
+    c.statut !== "a_qualifier" ||
+    c.parrainage ||
+    c.activite === "formation" ||
+    c.activite === ACTIVITE_PRIME_CHALLENGE
+  )
     return { ok: false, message: "Cette commission n'est pas à classer." };
   const choisie = activite as ActiviteClassable;
   if (choisie === "formation") {
@@ -437,23 +520,52 @@ export async function classerActiviteCommission(
       ? { ok: true, message: "Classée en formation : choisissez maintenant son palier." }
       : { ok: false, message: "Cette commission vient d'être modifiée." };
   }
-  // Développement web : jamais de commission rétroactive (4.1) — une commande signée avant la date
-  // d'effet est close à 0 €, comme au passage quotidien. Date illisible : close aussi (prudence).
-  let venteAnterieure = false;
-  // Conférence : une commande signée avant la date d'effet garde le forfait de l'ancien contrat.
-  let signeeAt: Date | null = null;
-  if (choisie === "site_web" || choisie === "conference") {
+  // Grille de la version signée (27/11) : inconnue → ESCALADE, rien n'est clos ni calculé.
+  const { grille, signeeAt } = await grilleDeLaLigne(c);
+  if (grille === null) return { ok: false, message: MESSAGE_GRILLE_INCONNUE };
+  // Développement web (grille v3) : jamais de commission rétroactive (4.1) — une commande signée
+  // avant la date d'effet est close à 0 €, comme au passage quotidien.
+  const venteAnterieure =
+    grille === "v3" &&
+    choisie === "site_web" &&
+    (!signeeAt || signeeAt < DEVELOPPEMENT_WEB_COMMISSIONNE_DEPUIS);
+  // Conférences (A1.4 bis, 500 € chacune) : le nombre se lit sur les lignes du devis, jamais 1 par défaut.
+  let quantiteConf: number | null = null;
+  if (choisie === "conference") {
     const fac = await prisma.factureFormation.findUnique({
       where: { id: c.factureId },
-      select: { emiseAt: true, devis: { select: { acceptedAt: true } } },
+      select: { lignes: true, devis: { select: { lignes: true } } },
     });
-    signeeAt = fac?.devis?.acceptedAt ?? fac?.emiseAt ?? null;
-    if (choisie === "site_web")
-      venteAnterieure = !signeeAt || signeeAt < DEVELOPPEMENT_WEB_COMMISSIONNE_DEPUIS;
+    quantiteConf = analyserLignesConference(fac?.devis ? fac.devis.lignes : fac?.lignes).quantite;
   }
-  const calc: CalculCommission = venteAnterieure
-    ? { statut: "aucune" }
-    : calculerCommission({ activite: choisie, factureHtCents: c.factureHtCents, signeeAt });
+  const avecRegle = venteAnterieure
+    ? null
+    : calculerCommissionSelonGrilleAvecRegle({
+        activite: choisie,
+        factureHtCents: c.factureHtCents,
+        ...(quantiteConf !== null ? { quantite: quantiteConf } : {}),
+        signeeAt,
+        grille,
+      });
+  const calc: CalculCommission = avecRegle ? avecRegle.calcul : { statut: "aucune" };
+  // Quantité illisible : même règle que le passage quotidien (PR 2521) — refus dès que le calcul
+  // tomberait sur 1 conférence = 500 € par défaut, quelle que soit la grille. Si la grille ne paie
+  // rien (« aucune »), le nombre est sans objet et la ligne se clôt à 0 € comme avant.
+  if (choisie === "conference" && quantiteConf === null && calc.statut === "calculee") {
+    // Rien n'est calculé, mais l'activité est posée : la console ne propose le palier « Conférence »
+    // que sur une ligne d'activité conférence. La ligne reste « à qualifier », sans montant, pour que
+    // la quantité puisse être saisie ensuite.
+    const r = await prisma.commissionApporteur.updateMany({
+      where: { id, statut: "a_qualifier" },
+      data: { activite: "conference" },
+    });
+    if (r.count !== 1) return { ok: false, message: "Cette commission vient d'être modifiée." };
+    return {
+      ok: false,
+      message:
+        "Nombre de conférences illisible sur le devis : qualifiez la ligne avec le palier « Conférence » et la quantité.",
+    };
+  }
   if (calc.statut === "aucune") {
     // La vraie raison, jamais un message générique : une commande de développement web signée avant
     // la date d'effet n'est pas « sans commission », elle est antérieure au contrat 2.8.
@@ -487,6 +599,8 @@ export async function classerActiviteCommission(
       ...(calc.palier ? { palier: calc.palier } : {}),
       montantCents: calc.montantCents,
       statut: v.statut,
+      regleAppliquee: avecRegle?.regle ?? null,
+      versionContrat: await versionSignee(c.apporteurId),
     },
   });
   if (r.count !== 1) return { ok: false, message: "Cette commission vient d'être modifiée." };
@@ -540,7 +654,12 @@ async function qualifierPartParrainage(
   const v = await statutApresVigilance(part.apporteurId, montant, maintenant, part.id);
   await prisma.commissionApporteur.updateMany({
     where: { id: part.id, statut: "a_qualifier" },
-    data: { montantCents: montant, statut: v.statut },
+    data: {
+      montantCents: montant,
+      statut: v.statut,
+      regleAppliquee: "parrainage_10",
+      versionContrat: await versionSignee(part.apporteurId),
+    },
   });
   if (v.demander) await demanderVigilance(part.apporteurId, "premiere");
 }
@@ -603,8 +722,9 @@ export async function lireCommissions(
       presentation: { select: { denomination: true } },
     },
   });
+  // Une prime de challenge n'a pas de facture client : sa jointure est absente, jamais une erreur.
   const factures = await prisma.factureFormation.findMany({
-    where: { id: { in: [...new Set(lignes.map((l) => l.factureId))] } },
+    where: { id: { in: [...new Set(facturesClientDesLignes(lignes))] } },
     select: { id: true, numero: true, paidAt: true },
   });
   const numero = new Map(factures.map((f) => [f.id, f.numero]));
@@ -612,6 +732,7 @@ export async function lireCommissions(
   // Une seule source pour l'échéance de 30 jours : le paiement intégral de la commande.
   const integral = new Map<string, Date | null>();
   for (const l of lignes) {
+    if (estPrimeChallenge(l)) continue;
     if (l.statut !== "due" || !l.autofactureNumero || integral.has(l.factureId)) continue;
     integral.set(l.factureId, await paiementIntegralLe([l.factureId]));
   }
@@ -621,7 +742,9 @@ export async function lireCommissions(
     apporteur: [decryptPii(l.apporteur.prenom), decryptPii(l.apporteur.nom)]
       .filter(Boolean)
       .join(" "),
-    entreprise: l.presentation?.denomination ?? null,
+    entreprise: estPrimeChallenge(l)
+      ? LIBELLE_PRIME_PAR_DEFAUT
+      : (l.presentation?.denomination ?? null),
     factureNumero: numero.get(l.factureId) ?? null,
     parrainage: l.parrainage,
     activite: l.activite,
@@ -829,8 +952,19 @@ export async function genererPdfAutofacture(e: {
    * d'émission (changement daté ou fiche).
    */
   regime?: RegimeFige;
+  /**
+   * Identifiant de TENTATIVE (émission : `facturation.ts`). Présent, le PDF est déposé sous une clé
+   * PROPRE à la tentative (`…/<numero>.<tentative>.pdf`) et `cleDefinitive` dit où le publier une
+   * fois la transaction validée : un job relancé pendant qu'un premier tourne n'écrase jamais le
+   * PDF du vainqueur (#2464, point 14). Absent : dépôt direct sous la clé définitive (régénération).
+   */
+  tentative?: string;
 }): Promise<{
   r2Key: string;
+  /** Clé définitive (celle que lisent la console et l'espace). Égale à `r2Key` sans `tentative`. */
+  cleDefinitive: string;
+  /** Le PDF, pour le publier après le commit. */
+  buffer: Buffer;
   filename: string;
   totalTtcCents: number;
   /** Ce que le PDF a imprimé : à FIGER sur la pièce (régime, n° de TVA, totaux). */
@@ -873,7 +1007,9 @@ export async function genererPdfAutofacture(e: {
     if (!apporteur) throw new Error("apporteur introuvable");
     const regime = e.regime ?? (await regimeDeLaPiece(e));
     const origines = await originesDesReprises(commissions);
-    const paiements = await paiementsIntegrauxParFacture(commissions.map((l) => l.factureId));
+    // Une prime de challenge n'a pas de facture client : ni date de paiement, ni échéance à en tirer.
+    const paiements = await paiementsIntegrauxParFacture(facturesClientDesLignes(commissions));
+    const titres = await titresDesPrimes(commissions);
     const dates = [...paiements.values()].filter((d): d is Date => d !== null);
     const [
       { getOrganismeIdentite },
@@ -904,7 +1040,10 @@ export async function genererPdfAutofacture(e: {
       },
       commissions: commissions.map((l) => ({
         ...l,
-        paiementIntegralAt: paiements.get(l.factureId) ?? null,
+        ...(estPrimeChallenge(l)
+          ? { titrePrime: titres.get(challengeIdDuPalier(l.palier) ?? "") ?? null }
+          : {}),
+        paiementIntegralAt: estPrimeChallenge(l) ? null : (paiements.get(l.factureId) ?? null),
         origineNumero: origines.get(l.id)?.numero ?? null,
         origineMois: origines.get(l.id)?.mois ?? null,
       })),
@@ -916,7 +1055,10 @@ export async function genererPdfAutofacture(e: {
     const { buffer } = await renderPdfToBuffer(
       React.createElement(AutofactureHonorairesPdf, { data: construit.data }),
     );
-    const r2Key = `apporteurs/autofactures/${e.apporteurId}/${e.numero}.pdf`;
+    const cleDefinitive = `apporteurs/autofactures/${e.apporteurId}/${e.numero}.pdf`;
+    const r2Key = e.tentative
+      ? `apporteurs/autofactures/${e.apporteurId}/${e.numero}.${e.tentative}.pdf`
+      : cleDefinitive;
     if ((await storeAndSignPdf(buffer, r2Key)) === null) throw new Error("R2 non configuré");
     // Totaux : la MÊME fonction que le gabarit, pour que la pièce figée retombe sur le PDF.
     const honoraires = regimeHonorairesApporteur(regime.regimeTva)!;
@@ -927,6 +1069,8 @@ export async function genererPdfAutofacture(e: {
     );
     return {
       r2Key,
+      cleDefinitive,
+      buffer,
       filename: `${e.numero}.pdf`,
       totalTtcCents: totaux.totalTtcCents,
       regimeTva: regime.regimeTva as "assujetti" | "franchise_293b",
@@ -935,10 +1079,63 @@ export async function genererPdfAutofacture(e: {
       totalTvaCents: totaux.totalTtcCents - totaux.totalHtCents,
     };
   } catch (err) {
-    console.error(`[reseau-apporteurs] autofacture ${e.numero} : PDF non généré :`, err);
+    console.error(
+      `[reseau-apporteurs] autofacture ${e.numero} : PDF non généré :`,
+      nomErreurNeutre(err),
+    );
     signalerErreurReseau("autofacture pdf", err);
     return null;
   }
+}
+
+/**
+ * Publie, sous leur clé définitive, les PDF déposés sous une clé de tentative (APRÈS le commit).
+ * Un échec (deux essais) est signalé à Sentry : la pièce est émise, son PDF reste sous la clé de
+ * tentative (rendue ici pour la pièce jointe de l'e-mail). ⚠️ Les routes de la console et de l'espace
+ * ne lisent QUE la clé définitive et ne régénèrent rien : tant que le PDF n'est pas republié à la
+ * main sous la clé définitive (l'alerte Sentry porte les deux clés), ces routes répondent 404 pour
+ * cette pièce. Rend, par clé définitive, la clé à utiliser.
+ */
+export async function publierPdfApresCommit(
+  pdfs: ReadonlyArray<{ r2Key: string; cleDefinitive: string; buffer: Buffer }>,
+  numero: string,
+): Promise<Map<string, string>> {
+  const cles = new Map<string, string>();
+  const [{ storeAndSignPdf }, { deleteFromR2 }] = await Promise.all([
+    import("@/server/qualiopi/documents/render"),
+    import("@/lib/r2-storage"),
+  ]);
+  for (const x of pdfs) {
+    if (x.r2Key === x.cleDefinitive) continue;
+    let ok = false;
+    for (let essai = 0; essai < 2 && !ok; essai++) {
+      try {
+        ok = (await storeAndSignPdf(x.buffer, x.cleDefinitive)) !== null;
+      } catch (err) {
+        if (essai === 1) signalerErreurReseau("autofacture : PDF non publié après commit", err);
+      }
+    }
+    if (ok) {
+      cles.set(x.cleDefinitive, x.cleDefinitive);
+      await deleteFromR2(x.r2Key).catch(() => undefined);
+    } else {
+      cles.set(x.cleDefinitive, x.r2Key);
+      signalerErreurReseau(
+        "autofacture : PDF non publié après commit",
+        new Error(`autofacture ${numero} émise, PDF à republier`),
+      );
+    }
+  }
+  return cles;
+}
+
+/** Supprime les PDF de TENTATIVE qui ne seront pas publiés (refus, échec, job perdant). */
+export async function supprimerPdfTentatives(
+  pdfs: ReadonlyArray<{ r2Key: string; cleDefinitive: string } | null>,
+): Promise<void> {
+  const { deleteFromR2 } = await import("@/lib/r2-storage");
+  for (const x of pdfs)
+    if (x && x.r2Key !== x.cleDefinitive) await deleteFromR2(x.r2Key).catch(() => undefined);
 }
 
 // ── Export annuel (DAS2) ─────────────────────────────────────────────────

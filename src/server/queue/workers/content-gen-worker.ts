@@ -66,6 +66,7 @@ import {
 } from "@/server/content-gen/fact-check/fact-check-claude";
 import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
 import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
+import { equipeEnMarche } from "@/server/content-gen/equipe/pilotage";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import {
   decider as deciderGardien,
@@ -102,6 +103,7 @@ import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 // erreur DB transitoire « dé-gelait » silencieusement un arrêt d'urgence
 // (readContentGenConfig avale l'erreur et rend {active:false}).
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
+import { observerJobPorte } from "@/server/content-gen/porte-qualite-io";
 // Fix 2026-08-15 (audit e2e, C2) — politique de retries partagée pour les files
 // créées à la volée (sans elle : attempts=1, un throw kill-switch tuait le job).
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
@@ -160,6 +162,10 @@ import {
   type Verticale,
 } from "@/server/content-gen/kb/sector-pain-matrix";
 import { getVilleCore, getRegionByDepartement } from "@/content/villes/core";
+import {
+  autoPublicationBlogActive,
+  autoPublicationNewsActive,
+} from "@/server/content-gen/quality/relecture-obligatoire";
 
 interface PoliciesConfig {
   readonly plagiarismJaccardInternal?: number;
@@ -187,9 +193,14 @@ interface PoliciesConfig {
   readonly plagiarismCorpusSize?: number;
   /**
    * 2026-07-01 — Interrupteur dédié « auto-publier les news en Actualités ».
-   * Default true (undefined traité comme ON). false → news → review queue.
+   * C2 : n'agit que si publicationSansRelectureAutorisee=true ; sinon → review queue.
    */
   readonly newsAutoPublish?: boolean;
+  /**
+   * C2 (2026-11) — sans ce réglage à `true`, AUCUNE auto-publication (blog, pages, actualités),
+   * quelles que soient les deux cases ci-dessus. Absent = relecture obligatoire.
+   */
+  readonly publicationSansRelectureAutorisee?: boolean;
 }
 
 interface QualityLoopConfig {
@@ -718,8 +729,12 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
 
     // PR 12 — équipe éditoriale (`CONTENT_EQUIPE_EDITORIALE` = « true », types Claude seulement).
     // Éteint : aucune de ces variables n'est utilisée et le chemin d'avant est inchangé.
+    // PR 17 : la console peut aussi l'arrêter (`equipe_marche`) ; arrêt console = pas d'équipe.
     const equipeOrchestree =
-      equipeEditorialeActive() && interrupteurBlogClaude() && typeClaudeAutorise(contentType);
+      equipeEditorialeActive() &&
+      interrupteurBlogClaude() &&
+      typeClaudeAutorise(contentType) &&
+      (await equipeEnMarche());
     const reprise = improvementFeedback !== undefined;
     // La carte des requêtes est lue ICI, dans un try : une erreur de lecture = repli sur le chemin
     // d'avant (équipe non construite), jamais un job planté.
@@ -1193,7 +1208,7 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
           liensRapport = r.liens;
           return r;
         },
-        editeurSeo: (o) => editerSeoSortie(contentGenJobId, o, briefFin),
+        editeurSeo: (o) => editerSeoSortie(contentGenJobId, o, briefFin, { contentType }),
         conformite: (o) =>
           conformiteSortie(contentGenJobId, contentType, o, depsFidelite, {
             financementPublicAutorise: financementPublicCitable(),
@@ -1884,7 +1899,9 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
     //   newsAutoPublish=false → news → review queue (modération humaine).
     const rssAutoPublishMinScore =
       policies.rssAutoPublishMinScore ?? RSS_AUTOPUBLISH_MIN_SCORE_DEFAULT;
-    const newsAutoPublishEnabled = policies.newsAutoPublish !== false; // défaut ON
+    // C2 (2026-11) : relecture d'abord. L'actualité RSS n'est plus publiée sur sa seule note ;
+    // il faut l'autorisation explicite (relecture-obligatoire.ts). Sinon → file de relecture.
+    const newsAutoPublishEnabled = autoPublicationNewsActive(policies);
     const rssAutoPublishRequested =
       isRss && newsAutoPublishEnabled && !blockingFail && score >= rssAutoPublishMinScore;
 
@@ -1915,7 +1932,8 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
     // 2026-07-01 — Les NEWS (`blog_from_rss`) sont EXCLUES du full-auto global :
     // elles ont leur gate dédié `rssAutoPublishRequested` (toggle newsAutoPublish).
     // Sinon une news se publierait via le full-auto même toggle news désactivé.
-    const fullAutoPublishEnabled = policies.factoryAutoPublishAllBlogTypes !== false;
+    // C2 (2026-11) : idem pour tous les autres types (blog, pages gabaritées…).
+    const fullAutoPublishEnabled = autoPublicationBlogActive(policies);
     const fullAutoPublishRequested =
       !isRss && fullAutoPublishEnabled && !blockingFail && score >= qualityThreshold;
 
@@ -1972,6 +1990,11 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
       quality_loop_eligible: eligibleQualityLoop,
       rss_auto_publish: rssAutoPublishRequested,
     });
+
+    // Porte qualité EN OBSERVATION (Q7) : note la sortie persistée, écrit son verdict dans
+    // `content_quality_verdicts` et ne décide de rien (statut, revue, publication inchangés).
+    // Interrupteur CONTENT_PORTE_OBSERVATION, éteint par défaut ; ne lève jamais.
+    await observerJobPorte(contentGenJobId, contentType, persistedOutput);
 
     // Fix 2026-08-15 (audit e2e, C5) — si cette exécution est une RE-génération
     // demandée par la boucle qualité (feedback juge injecté), son coût LLM EST
@@ -2042,6 +2065,18 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
       if (process.env.NODE_ENV !== "production") {
         console.warn(`[content-gen-worker] reviewQueue create skipped (likely retry):`, err);
       }
+    }
+
+    if (nextStatus === "needs_review") {
+      // C2 : après « Demander des modifications » (fiche `needs_edits`) puis régénération, la
+      // création ci-dessus échoue (la ligne existe) : sans cette remise la fiche resterait en
+      // `needs_edits`, état que ni approuver ni refuser n'acceptent.
+      await prisma.reviewQueue
+        .updateMany({
+          where: { jobId: contentGenJobId, status: "needs_edits" },
+          data: { status: "pending", reviewedBy: null, reviewedAt: null },
+        })
+        .catch(() => undefined);
     }
 
     if (nextStatus === "approved") {

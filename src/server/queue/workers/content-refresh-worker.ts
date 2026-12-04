@@ -31,8 +31,10 @@ import {
   resolveArticleRoute,
 } from "@/server/content-gen/blog/resolve-article-route";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
+import { magasinQuotaRedis, reserverSuivi } from "@/server/seo-pilotage/inspection/quota";
 import { gscInspectUrl, gscPageMetricsForUrl } from "@/server/content-gen/seo/gsc-client";
 import { equipeEditorialeActive } from "@/server/content-gen/equipe/maillage";
+import { equipeEnMarche } from "@/server/content-gen/equipe/pilotage";
 import {
   choisirCandidatsMiseAJour,
   estCannibalise,
@@ -97,19 +99,11 @@ const TTL_S = 200 * 24 * 3600;
 
 /** Mémoire des jalons faits, du quota du jour et des relevés : Redis, TTL borné. */
 function magasinRedis(maintenant: Date): MagasinSuivi {
-  const jour = maintenant.toISOString().slice(0, 10);
   return {
     dejaFait: async (c) => (await redis.exists(`suivi-pub:fait:${c}`)) === 1,
     marquer: async (c) => void (await redis.set(`suivi-pub:fait:${c}`, "1", "EX", TTL_S)),
-    reserverQuota: async (n, max) => {
-      const cle = `suivi-pub:quota:${jour}`;
-      const total = await redis.incrby(cle, n);
-      await redis.expire(cle, 2 * 24 * 3600);
-      if (total <= max) return n;
-      const accorde = Math.max(0, n - (total - max));
-      await redis.decrby(cle, n - accorde);
-      return accorde;
-    },
+    // Quota PARTAGÉ avec la rotation d'inspection (P5) : un seul compteur par jour du Pacifique.
+    reserverQuota: (n, max) => reserverSuivi(magasinQuotaRedis(redis), n, max, maintenant),
     compterEchec: async (c) => {
       const cle = `suivi-pub:essais:${c}`;
       const n = await redis.incr(cle);
@@ -249,6 +243,7 @@ interface Retenu {
   readonly id: string;
   readonly isNews: boolean;
   readonly templateVariant: string | null;
+  readonly publishedAt: Date | null;
   readonly translations: ReadonlyArray<{ slug: string; title?: string; body?: string }>;
 }
 
@@ -273,6 +268,8 @@ async function miseAJourRetenus(
         articleId: a.id,
         titre: t.title ?? motCle,
         motCle,
+        contentType: a.isNews ? "blog_from_rss" : "blog_article",
+        datePublication: a.publishedAt?.toISOString() ?? null,
         carte,
         urlDe: async (id) => {
           const x = await prisma.article.findUnique({
@@ -330,7 +327,9 @@ async function runRefreshJob(job: Job<RefreshJobData>): Promise<ContentRefreshRe
     return { scannedCount: 0, flaggedCount: 0, refreshedCount: 0, checkedAt };
   }
 
-  if (job.data.tache && job.data.tache !== "mise-a-jour" && equipeEditorialeActive()) {
+  // PR 17 : variable allumée ET console sur marche (arrêt console : la tâche d'équipe et la mise à jour ne tournent pas ; le balayage d'avant reste).
+  const equipeMarche = equipeEditorialeActive() && (await equipeEnMarche());
+  if (job.data.tache && job.data.tache !== "mise-a-jour" && equipeMarche) {
     return runTacheEquipe(job.data.tache, checkedAt);
   }
 
@@ -342,7 +341,7 @@ async function runRefreshJob(job: Job<RefreshJobData>): Promise<ContentRefreshRe
 
   // Scan : articles tier-1 publiés non rafraîchis depuis > olderThanDays, du
   // plus ancien au plus récent (les plus décayés d'abord). Best-effort.
-  const equipe = equipeEditorialeActive();
+  const equipe = equipeMarche;
   // Le corps (Text) n'est lu que pour la mise à jour : la requête d'avant reste inchangée sinon.
   const avecCorps = equipe && job.data.tache === "mise-a-jour";
   const stale = await prisma.article
@@ -358,6 +357,7 @@ async function runRefreshJob(job: Job<RefreshJobData>): Promise<ContentRefreshRe
       select: {
         id: true,
         updatedAt: true,
+        publishedAt: true,
         isNews: true,
         templateVariant: true,
         translations: {

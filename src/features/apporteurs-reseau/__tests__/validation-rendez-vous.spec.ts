@@ -17,6 +17,10 @@ const { bd, tx } = vi.hoisted(() => {
     rencontres: [] as Ligne[],
     journal: [] as Ligne[],
     annonces: [] as string[],
+    ecartements: [] as Ligne[],
+    alertes: [] as Ligne[],
+    prises: [] as Ligne[],
+    avenants: [] as Ligne[],
     conflit: false,
     /** Appelée au début de la première écriture conditionnelle : simule une écriture concurrente. */
     avantEcriture: null as null | (() => void),
@@ -28,10 +32,12 @@ const { bd, tx } = vi.hoisted(() => {
   };
   function correspond(l: Ligne, where: Ligne): boolean {
     return Object.entries(where).every(([k, v]) => {
+      if (k === "OR") return (v as Ligne[]).some((w) => correspond(l, w));
       if (v === null) return l[k] == null;
       if (v && typeof v === "object" && !(v instanceof Date)) {
         if ("in" in v) return v.in.includes(l[k]);
         if ("not" in v) return v.not === null ? l[k] != null : l[k] !== v.not;
+        if ("gt" in v) return l[k] instanceof Date && l[k].getTime() > v.gt.getTime();
         return true;
       }
       return l[k] === v;
@@ -64,11 +70,30 @@ const { bd, tx } = vi.hoisted(() => {
       },
     },
     apporteurReseauRetrait: {
-      findUnique: async ({ where }: any) =>
-        bd.retraits.find((r) => r.apporteurId === where.apporteurId) ?? null,
+      findFirst: async ({ where }: any) =>
+        bd.retraits.find(
+          (r) => r.apporteurId === where.apporteurId && (where.remisLe !== null || !r.remisLe),
+        ) ?? null,
+    },
+    apporteurAvenant: {
+      findMany: async ({ where }: any) => bd.avenants.filter((a) => correspond(a, where)),
     },
     presentationEtablissement: { findMany: async () => bd.etablissements },
-    activityLog: { create: async ({ data }: any) => void bd.journal.push(data) },
+    priseEnChargeSociete: { findMany: async () => bd.prises },
+    activityLog: {
+      // Comme Postgres : `admin_user_id` est un UUID, une autre chaîne est refusée.
+      create: async ({ data }: any) => {
+        const id = data.adminUserId;
+        if (
+          id !== null &&
+          id !== undefined &&
+          data.action === "presentation.validee_par_rendez_vous" &&
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+        )
+          throw new Error(`invalid input syntax for type uuid: "${id}"`);
+        bd.journal.push(data);
+      },
+    },
     calendlyEvent: {
       findUnique: async ({ where }: any) => bd.events.find((x) => x.id === where.id) ?? null,
     },
@@ -95,6 +120,20 @@ vi.mock("../attribution-annonce", () => ({
   annoncerAttribution: async (id: string) => {
     if (bd.annonces.includes(id)) return false; // « une fois par jobId »
     bd.annonces.push(id);
+    return true;
+  },
+}));
+
+vi.mock("../ecart-annonce", () => ({
+  annoncerPropositionEcarte: async (presentationId: string, motif: string) => {
+    bd.ecartements.push({ presentationId, motif });
+    return true;
+  },
+}));
+
+vi.mock("../alerte-interne", () => ({
+  alerteInterne: async (a: Ligne) => {
+    bd.alertes.push(a);
     return true;
   },
 }));
@@ -137,6 +176,7 @@ vi.mock("@/lib/prisma", () => ({
 import {
   ecarterProposition,
   MESSAGE_AUTRE_APPORTEUR,
+  messageMotifRefuse,
   validerParRendezVous,
 } from "../validation-rendez-vous";
 
@@ -224,6 +264,10 @@ beforeEach(() => {
     "rencontres",
     "journal",
     "annonces",
+    "ecartements",
+    "alertes",
+    "avenants",
+    "prises",
   ] as const)
     bd[k].length = 0;
   bd.conflit = false;
@@ -285,6 +329,40 @@ describe("validerParRendezVous", () => {
     expect(bd.annonces).toHaveLength(0);
   });
 
+  it("art. 3.5 : une déclaration reçue pendant une prise en charge de la Société n'est jamais validée", async () => {
+    entreprise("p1", A1, { recueAt: new Date("2026-11-15T10:00:00Z") });
+    bd.prises.push({
+      siret: null,
+      enregistreeAt: new Date("2026-11-01T10:00:00Z"),
+      reserveeJusquAt: new Date("2026-12-31T10:00:00Z"),
+      protegeeJusquAt: null,
+      echueAt: null,
+      rendezVousPrisAt: null,
+    });
+    const r = await validerParRendezVous(
+      saisie("p1", { prisAt: new Date("2026-11-16T10:00:00Z") }),
+      MAINTENANT,
+    );
+    expect(r.ok).toBe(false);
+    expect(bd.presentations[0]!["statut"]).toBe("reservee");
+    expect(bd.annonces).toHaveLength(0);
+  });
+
+  it("art. 3.5 : une prise en charge enregistrée APRÈS la réception de la déclaration ne la bloque pas (la Société n'est pas comptée)", async () => {
+    entreprise("p1", A1); // reçue à SAISIE, avant la prise en charge
+    bd.prises.push({
+      siret: null,
+      enregistreeAt: new Date("2026-11-12T10:00:00Z"),
+      reserveeJusquAt: new Date("2027-01-19T10:00:00Z"),
+      protegeeJusquAt: null,
+      echueAt: null,
+      rendezVousPrisAt: null,
+    });
+    const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(r.ok).toBe(true);
+    expect(bd.presentations[0]!["statut"]).toBe("confirmee");
+  });
+
   it("une déclaration plus ancienne d'un autre apporteur, encore en cours, passe en premier", async () => {
     entreprise("p1", A1, { recueAt: new Date("2026-11-03T10:00:00Z") });
     entreprise("p2", A2); // saisie le 1er : plus ancienne
@@ -317,6 +395,18 @@ describe("validerParRendezVous", () => {
     expect(bd.presentations[0]!["statut"]).toBe("confirmee");
   });
 
+  it("apporteur REMIS dans le réseau (remisLe daté) : pas d'avertissement « retiré », annonce envoyée", async () => {
+    entreprise("p1", A1);
+    bd.retraits.push({ apporteurId: A1, remisLe: new Date("2026-12-02") });
+    const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.avertissements.join(" ")).not.toMatch(/retiré/);
+      expect(r.message).not.toMatch(/retiré/);
+    }
+    expect(bd.presentations[0]!["statut"]).toBe("confirmee");
+  });
+
   it("déclaration plus récente d'un autre apporteur en attente : avertissement, rien d'automatique", async () => {
     entreprise("p1", A1);
     entreprise("p2", A2, { recueAt: new Date("2026-11-03T10:00:00Z") });
@@ -337,6 +427,36 @@ describe("validerParRendezVous", () => {
       apporteur: { statut: "signe", signatureApporteur: { version: "2.6" } },
     });
     expect((await validerParRendezVous(saisie("p1"), MAINTENANT)).ok).toBe(false);
+  });
+
+  it("signataire 2.6 + avenant enregistré + ligne « rendez_vous » : validé", async () => {
+    entreprise("p1", A1, {
+      apporteur: { statut: "signe", signatureApporteur: { version: "2.6" } },
+    });
+    bd.avenants.push({
+      apporteurId: A1,
+      statut: "enregistre",
+      enregistreAt: new Date("2026-11-05T10:00:00Z"),
+      versionCible: "2.8",
+    });
+    const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(r.ok).toBe(true);
+    expect(bd.presentations[0]!["statut"]).toBe("confirmee");
+  });
+
+  it("présentation basculée (recueAt antérieur à la date d'effet de l'avenant) : validée", async () => {
+    entreprise("p1", A1, {
+      apporteur: { statut: "signe", signatureApporteur: { version: "2.6" } },
+    });
+    bd.avenants.push({
+      apporteurId: A1,
+      statut: "enregistre",
+      enregistreAt: new Date("2026-11-15T10:00:00Z"), // après la saisie (01/11)
+      versionCible: "2.8",
+    });
+    const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(r.ok).toBe(true);
+    expect(bd.presentations[0]!["statut"]).toBe("confirmee");
   });
 
   // La date de TENUE vient de la source ; la date de PRISE, de la proposition.
@@ -375,6 +495,7 @@ describe("validerParRendezVous", () => {
         rendezVousCle: null,
         source: "saisie",
         canal: "annule_par_axion",
+        motif: "Annulé par Axion IA",
         prisAt: PRIS,
         tenuAt: new Date("2026-12-01T10:00:00Z"),
       }),
@@ -396,11 +517,144 @@ describe("validerParRendezVous", () => {
   it("saisie manuelle (téléphone ou sur place) : sans clé de rendez-vous, source « saisie »", async () => {
     entreprise("p1", A1);
     const r = await validerParRendezVous(
-      saisie("p1", { rendezVousCle: null, source: "saisie", prisAt: TENU }),
+      saisie("p1", {
+        rendezVousCle: null,
+        source: "saisie",
+        motif: "Appel saisi à la main",
+        prisAt: TENU,
+      }),
       MAINTENANT,
     );
     expect(r.ok).toBe(true);
     expect(bd.reservations[0]).toMatchObject({ validationSource: "saisie", rendezVousCle: null });
+  });
+
+  describe("date de prise saisie (L9) : seulement pour une rencontre", () => {
+    const PRIS_SAISI = new Date("2026-11-03T10:00:00Z");
+    function rencontre() {
+      bd.rencontres.push({
+        id: "r1",
+        statut: "tenue",
+        debutReel: TENU,
+        debutPrevu: TENU,
+        createdAt: PRIS,
+      });
+      bd.propositions.push({
+        id: "pr-r1",
+        presentationId: "p1",
+        rendezVousCle: "rencontre:r1",
+        prisAt: PRIS,
+        rendezVousAt: TENU,
+        ecarteeAt: null,
+        retenueAt: null,
+      });
+    }
+
+    it("rencontre : le prisAt fourni est écrit dans rendezVousPrisAt et journalisé (prisAtSaisi)", async () => {
+      entreprise("p1", A1);
+      rencontre();
+      const r = await validerParRendezVous(
+        saisie("p1", {
+          rendezVousCle: "rencontre:r1",
+          source: "rencontre",
+          propositionId: "pr-r1",
+          prisAt: PRIS_SAISI,
+        }),
+        MAINTENANT,
+      );
+      expect(r.ok).toBe(true);
+      expect(bd.reservations[0]!["rendezVousPrisAt"]).toEqual(PRIS_SAISI);
+      expect(bd.journal[0]!["changes"]).toMatchObject({
+        prisAtSaisi: true,
+        prisAt: PRIS_SAISI.toISOString(),
+      });
+    });
+
+    it("rencontre sans prisAt fourni : la date de la proposition, prisAtSaisi faux", async () => {
+      entreprise("p1", A1);
+      rencontre();
+      const base = saisie("p1", {
+        rendezVousCle: "rencontre:r1",
+        source: "rencontre",
+        propositionId: "pr-r1",
+      });
+      const { prisAt: _ignore, ...sansPris } = base;
+      const r = await validerParRendezVous(sansPris as typeof base, MAINTENANT);
+      expect(r.ok).toBe(true);
+      expect(bd.reservations[0]!["rendezVousPrisAt"]).toEqual(PRIS);
+      expect(bd.journal[0]!["changes"]).toMatchObject({ prisAtSaisi: false });
+    });
+
+    it("rencontre : prisAt fourni avant la saisie de l'entreprise : refus (pris_avant_saisie)", async () => {
+      entreprise("p1", A1);
+      rencontre();
+      const r = await validerParRendezVous(
+        saisie("p1", {
+          rendezVousCle: "rencontre:r1",
+          source: "rencontre",
+          propositionId: "pr-r1",
+          prisAt: new Date("2026-10-30T10:00:00Z"),
+        }),
+        MAINTENANT,
+      );
+      expect(r).toMatchObject({ ok: false });
+      if (!r.ok) expect(r.message).toMatch(/AVANT la saisie/);
+      expect(bd.presentations[0]!["statut"]).toBe("reservee");
+    });
+
+    it("rencontre : prisAt fourni après la réservation : refus (pris_apres_reservation)", async () => {
+      entreprise("p1", A1);
+      rencontre();
+      const r = await validerParRendezVous(
+        saisie("p1", {
+          rendezVousCle: "rencontre:r1",
+          source: "rencontre",
+          propositionId: "pr-r1",
+          prisAt: new Date("2027-02-01T10:00:00Z"),
+        }),
+        MAINTENANT,
+      );
+      expect(r).toMatchObject({ ok: false });
+      if (!r.ok) expect(r.message).toMatch(/plus de 60 jours/);
+    });
+
+    it("calendly avec un prisAt fourni différent : rendezVousPrisAt reste celui de la proposition", async () => {
+      entreprise("p1", A1);
+      const e = saisie("p1");
+      const r = await validerParRendezVous({ ...e, prisAt: PRIS_SAISI }, MAINTENANT);
+      expect(r.ok).toBe(true);
+      expect(bd.reservations[0]!["rendezVousPrisAt"]).toEqual(PRIS);
+    });
+  });
+
+  it("saisie manuelle : le motif est écrit dans validationMotif", async () => {
+    entreprise("p1", A1);
+    const r = await validerParRendezVous(
+      {
+        ...saisie("p1", { rendezVousCle: null, source: "saisie", prisAt: TENU }),
+        motif: "Appel du 10 novembre, noté dans le carnet",
+      },
+      MAINTENANT,
+    );
+    expect(r.ok).toBe(true);
+    expect(bd.reservations[0]!["validationMotif"]).toBe(
+      "Appel du 10 novembre, noté dans le carnet",
+    );
+  });
+
+  it("saisie manuelle sans motif : refus, rien d'écrit", async () => {
+    entreprise("p1", A1);
+    const r = await validerParRendezVous(
+      saisie("p1", { rendezVousCle: null, source: "saisie", canal: "telephone", prisAt: TENU }),
+      MAINTENANT,
+    );
+    expect(r).toEqual({
+      ok: false,
+      message: "Indiquez le motif de cette saisie (en quelques mots).",
+    });
+    expect(bd.presentations.find((p) => p["id"] === "p1")!["statut"]).toBe("reservee");
+    expect(bd.journal).toHaveLength(0);
+    expect(bd.annonces).toHaveLength(0);
   });
 
   it("interrupteur éteint : rien n'est écrit", async () => {
@@ -505,7 +759,7 @@ describe("écarter et valider en même temps (retenueAt dans la transaction)", (
     const s = saisie("p1");
     const [v, e] = await Promise.all([
       validerParRendezVous(s, MAINTENANT),
-      ecarterProposition("pr-p1", "admin-1", MAINTENANT),
+      ecarterProposition("pr-p1", "admin-1", "Ce n'est pas lui", MAINTENANT),
     ]);
     expect([v.ok, e.ok].filter(Boolean)).toHaveLength(1);
     const pr = bd.propositions.find((p) => p["id"] === "pr-p1")!;
@@ -515,7 +769,7 @@ describe("écarter et valider en même temps (retenueAt dans la transaction)", (
   it("l'isolation Serializable est demandée (validation et écartement)", async () => {
     entreprise("p1", A1);
     await validerParRendezVous(saisie("p1"), MAINTENANT);
-    await ecarterProposition("pr-p1", "admin-1", MAINTENANT);
+    await ecarterProposition("pr-p1", "admin-1", "Ce n'est pas lui", MAINTENANT);
     expect(bd.optionsTx).toHaveLength(2);
     for (const o of bd.optionsTx) expect(o).toMatchObject({ isolationLevel: "Serializable" });
   });
@@ -597,7 +851,13 @@ describe("premier rendez-vous tenu", () => {
     evenement("ev0", { startTime: new Date("2026-11-08T10:00:00Z") });
     bd.propositions.push({ presentationId: "p1", rendezVousCle: "calendly:ev0", ecarteeAt: null });
     const r = await validerParRendezVous(
-      saisie("p1", { rendezVousCle: null, source: "saisie", canal: "telephone", prisAt: TENU }),
+      saisie("p1", {
+        rendezVousCle: null,
+        source: "saisie",
+        canal: "telephone",
+        motif: "Appel saisi à la main",
+        prisAt: TENU,
+      }),
       MAINTENANT,
     );
     expect(r.ok).toBe(false);
@@ -625,6 +885,7 @@ describe("canal de la saisie manuelle", () => {
         rendezVousCle: null,
         source: "saisie",
         canal: "sur_place",
+        motif: "Rendez-vous sur place",
         prisAt: TENU,
       }),
       MAINTENANT,
@@ -634,19 +895,85 @@ describe("canal de la saisie manuelle", () => {
   });
 });
 
+describe("acteur système : le journal n'a que des UUID d'administrateurs", () => {
+  it("« systeme:annulation-axion » valide sans erreur, adminUserId vide, acteur gardé en trace", async () => {
+    entreprise("p1", A1);
+    const r = await validerParRendezVous(
+      saisie("p1", {
+        rendezVousCle: null,
+        source: "saisie",
+        canal: "annule_par_axion",
+        motif: "Annulé par Axion IA",
+        acteurId: "systeme:annulation-axion",
+        prisAt: TENU,
+      }),
+      MAINTENANT,
+    );
+    expect(r.ok).toBe(true);
+    expect(bd.journal[0]!["adminUserId"]).toBeNull();
+    expect(bd.journal[0]!["changes"]).toMatchObject({
+      canal: "annule_par_axion",
+      acteurId: "systeme:annulation-axion",
+    });
+    expect(bd.reservations[0]!["valideeParId"]).toBe("systeme:annulation-axion");
+    expect(bd.presentations[0]!["statut"]).toBe("confirmee");
+  });
+
+  it("un administrateur (UUID) reste inscrit au journal", async () => {
+    entreprise("p1", A1);
+    const u = "0b9f6d1e-4c1a-4f3e-9a52-6f1a2b3c4d5e";
+    const r = await validerParRendezVous(saisie("p1", { acteurId: u }), MAINTENANT);
+    expect(r.ok).toBe(true);
+    expect(bd.journal[0]!["adminUserId"]).toBe(u);
+  });
+});
+
 describe("ecarterProposition", () => {
   it("écarte sans jamais supprimer, une seule fois", async () => {
     bd.propositions.push({ id: "x", ecarteeAt: null, retenueAt: null });
-    expect((await ecarterProposition("x", "admin-1", MAINTENANT)).ok).toBe(true);
-    expect((await ecarterProposition("x", "admin-1", MAINTENANT)).ok).toBe(false);
+    expect((await ecarterProposition("x", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      true,
+    );
+    expect((await ecarterProposition("x", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      false,
+    );
     expect(bd.propositions).toHaveLength(1);
     expect(bd.propositions[0]).toMatchObject({ ecarteeAt: MAINTENANT, ecarteeParId: "admin-1" });
   });
 
   it("une proposition retenue ne peut plus être écartée", async () => {
     bd.propositions.push({ id: "y", ecarteeAt: null, retenueAt: MAINTENANT });
-    expect((await ecarterProposition("y", "admin-1", MAINTENANT)).ok).toBe(false);
+    expect((await ecarterProposition("y", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      false,
+    );
     expect(bd.propositions[0]!["ecarteeAt"] ?? null).toBeNull();
+  });
+
+  it("refuse un écartement sans motif (rien d'écrit)", async () => {
+    bd.propositions.push({ id: "z", presentationId: "p1", ecarteeAt: null, retenueAt: null });
+    const r = await ecarterProposition("z", "admin-1", "   ");
+    expect(r).toEqual({
+      ok: false,
+      message: "Indiquez le motif de l'écartement (en quelques mots).",
+    });
+    expect(bd.propositions[0]!["ecarteeAt"] ?? null).toBeNull();
+    expect(bd.journal).toHaveLength(0);
+    expect(bd.ecartements).toHaveLength(0);
+  });
+
+  it("avec motif : motif écrit, journal, e-mail enfilé, notification horodatée", async () => {
+    bd.propositions.push({ id: "w", presentationId: "p1", ecarteeAt: null, retenueAt: null });
+    const r = await ecarterProposition("w", "admin-1", "Ce n'est pas lui", MAINTENANT);
+    expect(r).toEqual({ ok: true });
+    expect(bd.propositions[0]).toMatchObject({
+      ecarteeAt: MAINTENANT,
+      ecarteeParId: "admin-1",
+      ecarteeMotif: "Ce n'est pas lui",
+      ecarteeNotifieeAt: MAINTENANT,
+    });
+    expect(bd.journal).toHaveLength(1);
+    expect(bd.journal[0]!["changes"]).toMatchObject({ motif: "Ce n'est pas lui" });
+    expect(bd.ecartements).toEqual([{ presentationId: "p1", motif: "Ce n'est pas lui" }]);
   });
 });
 
@@ -809,7 +1136,12 @@ describe("revue de sécurité du lot 6", () => {
   it("« Annulé par Axion IA » : réputé tenu, le canal est inscrit au journal", async () => {
     entreprise("p1", A1);
     const r = await validerParRendezVous(
-      saisie("p1", { rendezVousCle: null, source: "saisie", canal: "annule_par_axion" }),
+      saisie("p1", {
+        rendezVousCle: null,
+        source: "saisie",
+        canal: "annule_par_axion",
+        motif: "Annulé par Axion IA",
+      }),
       MAINTENANT,
     );
     expect(r.ok).toBe(true);
@@ -925,7 +1257,9 @@ describe("journal et messages (tour d'audit)", () => {
 
   it("« Ce n'est pas lui » est inscrit au journal (identifiants seuls)", async () => {
     bd.propositions.push({ id: "pr9", presentationId: "p1", ecarteeAt: null, retenueAt: null });
-    expect((await ecarterProposition("pr9", "admin-1", MAINTENANT)).ok).toBe(true);
+    expect((await ecarterProposition("pr9", "admin-1", "Ce n'est pas lui", MAINTENANT)).ok).toBe(
+      true,
+    );
     expect(bd.journal).toHaveLength(1);
     expect(bd.journal[0]).toMatchObject({
       adminUserId: "admin-1",
@@ -941,5 +1275,156 @@ describe("journal et messages (tour d'audit)", () => {
     const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.message).toMatch(/écartez-le d.abord/);
+  });
+});
+
+describe("L3c · rattrapage : une réservation échue se valide encore si le rendez-vous a été PRIS avant le terme", () => {
+  const MAINT = new Date("2027-01-05T10:00:00Z"); // terme : 2026-12-31
+  const ECHUE = new Date("2027-01-01T04:00:00Z");
+
+  /** Une entreprise dont la réservation a pris fin sans validation (présentation `terminee`). */
+  function echue(id: string, apporteurId: string, o: Ligne = {}, statutApporteur = "signe") {
+    entreprise(id, apporteurId, { statut: "terminee", confirmeeAt: null, ...o }, statutApporteur);
+    const l = bd.reservations.find((r) => r["presentationId"] === id)!;
+    l["echueAt"] = ECHUE;
+  }
+
+  it("rendez-vous pris avant le terme : validée, annonce, six mois à compter de la tenue, journal « rattrapage »", async () => {
+    echue("p1", A1);
+    const r = await validerParRendezVous(saisie("p1"), MAINT);
+    expect(r.ok).toBe(true);
+    const p = bd.presentations[0]!;
+    expect(p["statut"]).toBe("confirmee");
+    expect(p["confirmeeAt"]).toEqual(TENU);
+    expect(p["protegeeJusquAt"]).toEqual(new Date("2027-05-10T10:00:00Z"));
+    expect(bd.reservations[0]!["valideeAt"]).toEqual(MAINT);
+    expect(bd.reservations[0]!["echueAt"]).toEqual(ECHUE); // la trace de l'échéance est gardée
+    expect(bd.journal[0]!["changes"]).toMatchObject({ rattrapage: true });
+    expect(bd.annonces).toEqual(["p1"]);
+  });
+
+  it("une validation ordinaire n'est pas marquée « rattrapage »", async () => {
+    entreprise("p1", A1);
+    await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(bd.journal[0]!["changes"]).toMatchObject({ rattrapage: false });
+  });
+
+  it("rendez-vous pris APRÈS le terme : refusé (pris_apres_reservation), rien d'écrit", async () => {
+    echue("p1", A1);
+    const prisApres = new Date("2027-01-02T10:00:00Z");
+    const r = await validerParRendezVous(
+      saisie("p1", { prisAt: prisApres, tenuAt: new Date("2027-01-03T10:00:00Z") }),
+      MAINT,
+    );
+    expect(r).toEqual({ ok: false, message: messageMotifRefuse("pris_apres_reservation") });
+    expect(bd.presentations[0]!["statut"]).toBe("terminee");
+    expect(bd.reservations[0]!["valideeAt"]).toBeNull();
+    expect(bd.annonces).toHaveLength(0);
+  });
+
+  it("déjà confirmée (par une autre voie) : refusée, rien d'écrit", async () => {
+    echue("p1", A1, {
+      statut: "confirmee",
+      confirmeeAt: TENU,
+      protegeeJusquAt: new Date("2027-05-10T10:00:00Z"),
+    });
+    bd.reservations[0]!["valideeAt"] = TENU;
+    const r = await validerParRendezVous(saisie("p1"), MAINT);
+    expect(r.ok).toBe(false);
+    expect(bd.annonces).toHaveLength(0);
+    expect(bd.journal).toHaveLength(0);
+  });
+
+  it("présentation `terminee` AVEC confirmeeAt (protection finie) : jamais revalidée", async () => {
+    echue("p1", A1, { confirmeeAt: TENU });
+    const r = await validerParRendezVous(saisie("p1"), MAINT);
+    expect(r.ok).toBe(false);
+    expect(bd.presentations[0]!["statut"]).toBe("terminee");
+  });
+
+  it("`terminee` sans échéance (ramenée par une résiliation) : toujours refusée", async () => {
+    entreprise("p1", A1, { statut: "terminee", confirmeeAt: null });
+    const r = await validerParRendezVous(saisie("p1"), MAINT);
+    expect(r.ok).toBe(false);
+  });
+
+  it("double appel : une seule écriture, une seule annonce", async () => {
+    echue("p1", A1);
+    const [a, b] = await Promise.all([
+      validerParRendezVous(saisie("p1"), MAINT),
+      validerParRendezVous(saisie("p1"), MAINT),
+    ]);
+    expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
+    expect(bd.journal).toHaveLength(1);
+    expect(bd.annonces).toEqual(["p1"]);
+  });
+
+  it("apporteur résilié : refusé", async () => {
+    echue("p1", A1, {}, "resilie");
+    const r = await validerParRendezVous(saisie("p1"), MAINT);
+    expect(r.ok).toBe(false);
+    expect(bd.presentations[0]!["statut"]).toBe("terminee");
+    expect(bd.annonces).toHaveLength(0);
+  });
+
+  it("conflit : une autre déclaration RÉSERVÉE (non échue) d'un autre apporteur → refus + alerte critique pour Will", async () => {
+    echue("p1", A1);
+    entreprise("p2", A2, { recueAt: new Date("2027-01-02T10:00:00Z") });
+    const r = await validerParRendezVous(saisie("p1"), MAINT);
+    expect(r.ok).toBe(false);
+    expect(bd.presentations.find((p) => p["id"] === "p1")!["statut"]).toBe("terminee");
+    expect(bd.annonces).toHaveLength(0);
+    expect(bd.alertes).toHaveLength(1);
+    expect(bd.alertes[0]).toMatchObject({
+      niveau: "critique",
+      cibleId: "p1",
+      jobId: "apporteur-rattrapage-conflit-p1",
+    });
+  });
+
+  it("conflit : une autre entreprise CONFIRMÉE avec protection en cours → refus + alerte", async () => {
+    echue("p1", A1);
+    entreprise("p2", A2, {
+      statut: "confirmee",
+      recueAt: new Date("2026-11-20T10:00:00Z"),
+      protegeeJusquAt: new Date("2027-06-01T00:00:00Z"),
+    });
+    const r = await validerParRendezVous(saisie("p1"), MAINT);
+    expect(r.ok).toBe(false);
+    expect(bd.alertes).toHaveLength(1);
+  });
+
+  it("conflit : une autre déclaration dans ses 30 jours (E1) → refus + alerte", async () => {
+    echue("p1", A1);
+    echue("p2", A2, { recueAt: new Date("2026-11-20T10:00:00Z") });
+    const r = await validerParRendezVous(saisie("p1"), MAINT);
+    expect(r.ok).toBe(false);
+    expect(bd.alertes).toHaveLength(1);
+  });
+
+  it("pas de conflit : l'autre déclaration est échue depuis plus de 30 jours → validée", async () => {
+    echue("p1", A1);
+    echue("p2", A2, { recueAt: new Date("2026-09-01T10:00:00Z") });
+    bd.reservations.find((r) => r["presentationId"] === "p2")!["echueAt"] = new Date(
+      "2026-11-01T00:00:00Z",
+    );
+    const r = await validerParRendezVous(saisie("p1"), MAINT);
+    expect(r.ok).toBe(true);
+    expect(bd.alertes).toHaveLength(0);
+  });
+
+  it("E1 · une validation ordinaire est refusée tant qu'une autre déclaration échue est dans ses 30 jours", async () => {
+    entreprise("p1", A1, { recueAt: new Date("2026-12-30T10:00:00Z") });
+    bd.reservations[0]!["reserveeJusquAt"] = new Date("2027-02-28T10:00:00Z");
+    echue("p2", A2);
+    bd.events[0]!["startTime"] = new Date("2027-01-03T10:00:00Z");
+    const r = await validerParRendezVous(
+      saisie("p1", {
+        prisAt: new Date("2027-01-02T10:00:00Z"),
+        tenuAt: new Date("2027-01-03T10:00:00Z"),
+      }),
+      MAINT,
+    );
+    expect(r).toEqual({ ok: false, message: MESSAGE_AUTRE_APPORTEUR });
   });
 });

@@ -5,6 +5,7 @@
 import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
+import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
 import { ActionsPresentation } from "@/components/admin/apporteurs/entreprises/ActionsPresentation";
 import { ConfirmerAttribution } from "@/components/admin/apporteurs/entreprises/ConfirmerAttribution";
 import {
@@ -19,6 +20,12 @@ import {
   lireCommissionsDesPresentations,
   type CommissionDeLaPresentation,
 } from "@/features/apporteurs-reseau/prestation-presentation";
+import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
+import {
+  lireEmailsDesEntites,
+  type EmailsDEntite,
+} from "@/features/admin-emails/emails-des-entites";
+import { libelleGabaritApporteur } from "@/features/apporteurs-reseau/libelle-gabarit";
 import {
   compterParOnglet,
   dateCourte,
@@ -34,12 +41,17 @@ import { LIBELLE_PROLONGATION, type MotifProlongation } from "@/features/apporte
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
 import {
+  LIBELLE_RESERVATION_ECHUE,
   LIMITE_PROPOSITIONS,
   lirePropositionsATraiter,
   lireReservationsOuvertes,
   type PropositionVue,
   type ReservationOuverteVue,
 } from "@/features/apporteurs-reseau/requetes-console";
+import {
+  lireReservations,
+  suitLaRegleRendezVous,
+} from "@/features/apporteurs-reseau/reservation-presentation";
 import { dayKeyInParis, toParisLocalInput } from "@/lib/calendar-grid";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
@@ -80,6 +92,8 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   const sp = await searchParams;
   const onglet = ONGLETS.find((o) => o.cle === sp.onglet)?.cle ?? "a-traiter";
   const base = `/fr/${adminPrefix}/apporteurs/entreprises`;
+  /** Préfixe de la console : c'est lui qui porte le journal (`/emails-envoyes`). */
+  const baseAdmin = `/fr/${adminPrefix}`;
   const maintenant = new Date();
   const voitPii = peutOuvrirDossierApporteur(acces.role);
 
@@ -94,6 +108,22 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
     validationActive && administrateur ? lireReservationsOuvertes() : Promise.resolve([]),
   ]);
   const commissions = await lireCommissionsDesPresentations(lignes.map((p) => p.id));
+  // Règle par rendez-vous : la ligne de réservation fait foi (pas de « Confirmer maintenant »).
+  const parRendezVous = new Set(
+    [...(await lireReservations(lignes.map((p) => p.id))).entries()]
+      .filter(([, r]) => suitLaRegleRendezVous(r))
+      .map(([id]) => id),
+  );
+  // E-mails envoyés à l'entreprise présentée : rattachés à SA présentation, et
+  // adressés au contact de l'entreprise (adresse déchiffrée par `lirePresentations`).
+  // Réservé aux administrateurs — les objets citent des montants et des tiers — et
+  // jamais fatal : une panne du journal se dit dans le bloc, elle ne casse pas la page.
+  const emailsDesPresentations = peutVoirEmailsDesFiches(acces.role)
+    ? await lireEmailsDesEntites(
+        "PresentationEntreprise",
+        lignes.map((p) => ({ id: p.id, adresse: p.personneEmail })),
+      )
+    : null;
   const peutMarquer = peutEngager(acces.role, "facturer");
   const retourPrestation =
     typeof sp.prestation === "string"
@@ -184,6 +214,9 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
               commissions={commissions.get(p.id) ?? []}
               peutMarquer={peutMarquer}
               onglet={onglet}
+              parRendezVous={parRendezVous.has(p.id)}
+              emails={emailsDesPresentations?.get(p.id) ?? null}
+              baseAdmin={baseAdmin}
             />
           ))}
         </div>
@@ -201,6 +234,9 @@ function Carte({
   commissions,
   peutMarquer,
   onglet,
+  parRendezVous,
+  emails,
+  baseAdmin,
 }: {
   p: PresentationVue;
   signalements: string[];
@@ -211,6 +247,12 @@ function Carte({
   commissions: ReadonlyArray<CommissionDeLaPresentation>;
   peutMarquer: boolean;
   onglet: string;
+  /** La présentation suit la règle par rendez-vous : pas de confirmation manuelle. */
+  parRendezVous: boolean;
+  /** Les e-mails envoyés à cette entreprise ; `null` quand le rôle n'y a pas droit. */
+  emails: EmailsDEntite | null;
+  /** `/fr/<adminPrefix>` — préfixe du journal, que la carte ne connaît pas. */
+  baseAdmin: string;
 }) {
   const statut = p.aTraiter
     ? { libelle: "À traiter", ton: "warning" as const }
@@ -323,7 +365,14 @@ function Carte({
               Actions
             </summary>
             <div className="flex flex-col gap-[var(--space-admin-3)] pt-[var(--space-admin-3)]">
-              {p.statut === "reservee" ? <ConfirmerAttribution id={p.id} /> : null}
+              {p.statut === "reservee" && !parRendezVous ? (
+                <ConfirmerAttribution id={p.id} />
+              ) : null}
+              {p.statut === "reservee" && parRendezVous ? (
+                <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                  Validation par rendez-vous ou par commande signée
+                </p>
+              ) : null}
               {(p.statut === "reservee" || p.statut === "confirmee") &&
               p.etablissement.siret !== null &&
               !p.etablissement.entreprise ? (
@@ -331,7 +380,7 @@ function Carte({
               ) : null}
               <ActionsPresentation
                 id={p.id}
-                peutConfirmer={p.statut === "reservee"}
+                peutConfirmer={p.statut === "reservee" && !parRendezVous}
                 peutDementir={p.statut === "reservee" || p.statut === "confirmee"}
                 note={p.note}
                 aujourdhui={aujourdhui}
@@ -341,6 +390,20 @@ function Carte({
         ) : null}
         {!peutEcrire && p.note ? (
           <p className="text-[length:var(--text-admin-sm)]">📝 {p.note}</p>
+        ) : null}
+
+        {/* Les courriers partis à l'entreprise : même tableau que les fiches d'une
+            personne, et même contrat de panne (le journal illisible se dit). */}
+        {emails ? (
+          <EmailsEnvoyesDeLaFiche
+            titre="E-mails envoyés"
+            emails={emails.emails}
+            base={baseAdmin}
+            adresses={emails.adresses}
+            tronque={emails.tronque}
+            panne={emails.panne}
+            libelleGabarit={libelleGabaritApporteur}
+          />
         ) : null}
       </div>
     </AdminCard>
@@ -402,6 +465,8 @@ function SectionRendezVous({
                     id={r.id}
                     dateTenueConnue={!!r.rendezVousAt}
                     nonTenu={r.nonTenu}
+                    rencontre={r.rendezVousCle.startsWith("rencontre:")}
+                    prisLocal={toParisLocalInput(r.prisAt)}
                     aujourdhuiLocal={aujourdhuiLocal}
                   />
                 ) : null}
@@ -419,7 +484,9 @@ function SectionRendezVous({
                 aujourdhuiLocal={aujourdhuiLocal}
                 entreprises={reservations.map((e) => ({
                   id: e.presentationId,
-                  libelle: `${e.denomination} (${e.apporteur}, saisie du ${dateCourte(e.recueAt)})`,
+                  libelle: `${e.denomination} (${e.apporteur}, saisie du ${dateCourte(e.recueAt)})${
+                    e.echueAt ? ` — ${LIBELLE_RESERVATION_ECHUE(dateCourte(e.echueAt))}` : ""
+                  }`,
                 }))}
               />
             </div>

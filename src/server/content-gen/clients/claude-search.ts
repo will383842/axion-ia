@@ -17,7 +17,8 @@
  * Aucun appel réseau dans les tests : l'appel HTTP et le registre sont injectables.
  */
 
-import { computeCost } from "../providers/anthropic";
+import { appelerAvecCles, computeCost } from "../providers/anthropic";
+import { listerCles, type EnvCles } from "../providers/anthropic-keys";
 import { assertPlafondsClaude, MODELES, type AccordBlogClaude } from "../providers/blog-claude";
 import { solderReservation } from "../providers/blog-claude-ledger";
 import type { GenerationRequest } from "../providers/IProvider";
@@ -62,6 +63,8 @@ export class FactCheckClaudeError extends Error {
   constructor(
     message: string,
     readonly code: "appel" | "reponse_invalide" | "plafond_ou_config" | "cle_absente",
+    /** Statut HTTP d'origine (lu par la rotation de clés : 400/402 crédit, 401/403 clé). */
+    readonly status?: number,
   ) {
     super(message);
     this.name = "FactCheckClaudeError";
@@ -93,26 +96,54 @@ export interface ReponseMessages {
 
 export type AppelMessages = (corps: Record<string, unknown>) => Promise<ReponseMessages>;
 
-/** Appel HTTP réel (jamais utilisé par les tests). */
+/** Message d'erreur de l'API, borné et débarrassé de toute clé (jamais le corps brut). */
+async function messageErreurApi(rep: Response): Promise<string> {
+  try {
+    const corps = (await rep.json()) as { error?: { message?: unknown } };
+    const m = corps?.error?.message;
+    if (typeof m === "string")
+      return m.replace(/sk-ant-[A-Za-z0-9_-]+/g, "[clé masquée]").slice(0, 300);
+  } catch {
+    // corps illisible : le statut suffit
+  }
+  return "";
+}
+
+/**
+ * Appel HTTP réel (jamais utilisé par les tests). Mêmes clés, même ordre, même état partagé
+ * de mise à l'écart et mêmes alertes que la génération de texte (`appelerAvecCles`) : une clé
+ * sans crédit (400/402) ou refusée (401/403) laisse la place à la suivante.
+ */
 export const appelerMessagesApi: AppelMessages = async (corps) => {
-  const cle = process.env["ANTHROPIC_API_KEY"];
-  if (!cle || cle.includes("stub.invalid")) {
+  const env = process.env as EnvCles;
+  const utilisables = listerCles(env, "content_gen").filter((c) => !c.cle.includes("stub.invalid"));
+  if (utilisables.length === 0) {
     throw new FactCheckClaudeError("Clé Anthropic absente", "cle_absente");
   }
-  const rep = await fetch(URL_API, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": cle,
-      "anthropic-version": VERSION_API,
-    },
-    body: JSON.stringify(corps),
-    signal: AbortSignal.timeout(DELAI_MS),
+  return appelerAvecCles(async (cle) => {
+    if (!cle || cle.includes("stub.invalid")) {
+      throw new FactCheckClaudeError("Clé Anthropic absente", "cle_absente");
+    }
+    const rep = await fetch(URL_API, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": cle,
+        "anthropic-version": VERSION_API,
+      },
+      body: JSON.stringify(corps),
+      signal: AbortSignal.timeout(DELAI_MS),
+    });
+    if (!rep.ok) {
+      const detail = await messageErreurApi(rep);
+      throw new FactCheckClaudeError(
+        `API Anthropic : HTTP ${rep.status}${detail ? ` : ${detail}` : ""}`,
+        "appel",
+        rep.status,
+      );
+    }
+    return (await rep.json()) as ReponseMessages;
   });
-  if (!rep.ok) {
-    throw new FactCheckClaudeError(`API Anthropic : HTTP ${rep.status}`, "appel");
-  }
-  return (await rep.json()) as ReponseMessages;
 };
 
 export interface DependancesFactCheck {

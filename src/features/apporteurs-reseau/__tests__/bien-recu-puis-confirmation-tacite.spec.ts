@@ -71,8 +71,13 @@ vi.mock("../envois", () => ({
     return "envoye";
   }),
 }));
+vi.mock("../file-attente", () => ({
+  mettreEnAttente: vi.fn(async () => "en_attente"),
+  fenetreOuverteParUnAutre: vi.fn(async () => false),
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    $executeRaw: vi.fn(async () => 0),
     $transaction: async (f: (t: unknown) => unknown) => f(prisma),
     presentationEntreprise: {
       findUnique: vi.fn(async (a: { include?: unknown }) =>

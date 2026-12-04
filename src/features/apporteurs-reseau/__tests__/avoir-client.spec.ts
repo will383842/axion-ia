@@ -12,6 +12,8 @@ interface F {
   avoirDeId: string | null;
   emiseAt: Date | null;
   createdAt: Date | null;
+  /** Avoir émis à titre de geste commercial (bon d'achat offert) : marqueur de la pièce. */
+  gesteCommercial?: boolean;
   /** Le devis de la commande (base de signature), lu par `findUnique`. */
   devis?: { montantTotalHtCents: number } | null;
 }
@@ -44,6 +46,7 @@ const correspond = (f: F, w: Where): boolean => {
   const a = w.avoirDeId as { not?: null; in?: string[] } | undefined;
   if (a && typeof a === "object" && "not" in a && f.avoirDeId === null) return false;
   if (a && typeof a === "object" && a.in && !a.in.includes(f.avoirDeId ?? "")) return false;
+  if (w.gesteCommercial === false && f.gesteCommercial === true) return false;
   const dv = w.devisId as string | { in: string[] } | undefined;
   if (typeof dv === "string" && f.devisId !== dv) return false;
   if (dv && typeof dv === "object" && !dv.in.includes(f.devisId ?? "")) return false;
@@ -85,10 +88,16 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 vi.mock("../litige", () => ({ litigeDisponible: async () => d.litige }));
+// #2464 pt 18 : la colonne du marqueur « geste commercial » est présente.
+vi.mock("../geste-commercial", () => ({
+  horsGesteCommercial: async () => ({ gesteCommercial: false }),
+}));
 // Tour 2/2 (défaut 7) : le complément passe par la vigilance comme toute commission neuve.
 vi.mock("../commissions", () => ({
   statutApresVigilance: vi.fn(async () => ({ statut: "due", demander: false })),
   dejaEnvoye: vi.fn(async () => false),
+  // Les cas de ce fichier sont calibrés sur la grille v3 ; la grille v2 est couverte par avoir-grille-contrat-signe.spec.ts.
+  grilleDeLaLigne: vi.fn(async () => ({ grille: "v3", signeeAt: null })),
 }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: vi.fn(async () => ({ enqueued: true })) }));
 vi.mock("../envois", () => ({ envoyer: (...a: unknown[]) => d.envoyer(...(a as [])) }));
@@ -109,6 +118,9 @@ vi.mock("../ajustement", async (orig) => {
 });
 
 import { dateDeLAnnulation, reprendreApresAvoirsClients } from "../avoir-client";
+import { grilleDeLaLigne } from "../commissions";
+import { MESSAGE_GRILLE_INCONNUE } from "../regles";
+import { enqueueEmail } from "@/server/queue/queues";
 
 const LE = new Date("2026-10-09T11:10:00Z");
 const DATE_AVOIR = new Date("2026-03-02T08:00:00Z");
@@ -157,6 +169,7 @@ beforeEach(() => {
   d.reprisesDeja = [];
   d.filleulHorsGroupe = null;
   d.litige = true;
+  vi.mocked(grilleDeLaLigne).mockImplementation(async () => ({ grille: "v3", signeeAt: null }));
 });
 
 describe("règle unique de l'avoir : la commission suit l'argent gardé, pour TOUS les produits", () => {
@@ -179,7 +192,13 @@ describe("tour 2", () => {
     d.factures = [facture, avoir(-100)];
     d.lignes = [ligne({ activite: "un_a_un", montantCents: 100 })];
     await reprendreApresAvoirsClients(LE);
-    expect(d.reduire).toHaveBeenCalledWith("c1", 234, expect.any(String));
+    expect(d.reduire).toHaveBeenCalledWith(
+      "c1",
+      234,
+      expect.any(String),
+      null,
+      expect.any(Function),
+    );
     d.lignes = [ligne({ activite: "un_a_un", statut: "versee", verseeAt: LE, montantCents: 100 })];
     await reprendreApresAvoirsClients(LE);
     expect(d.reprise).toHaveBeenCalledTimes(1);
@@ -196,14 +215,25 @@ describe("tour 2", () => {
 describe("pas encore facturée : réduite ou annulée", () => {
   it("avoir total → annulée", async () => {
     const b = await reprendreApresAvoirsClients(LE);
-    expect(d.annuler).toHaveBeenCalledWith("c1", expect.stringContaining("Art. 4.5"));
+    expect(d.annuler).toHaveBeenCalledWith(
+      "c1",
+      expect.stringContaining("Art. 4.5"),
+      null,
+      expect.any(Function),
+    );
     expect(b).toMatchObject({ annulees: 1 });
   });
 
   it("avoir partiel → réduite au prix net ; déjà au prix net → rien", async () => {
     d.factures = [facture, avoir(-100)];
     await reprendreApresAvoirsClients(LE);
-    expect(d.reduire).toHaveBeenCalledWith("c1", 234, expect.any(String));
+    expect(d.reduire).toHaveBeenCalledWith(
+      "c1",
+      234,
+      expect.any(String),
+      null,
+      expect.any(Function),
+    );
     d.reduire.mockClear();
     d.lignes = [ligne({ factureHtCents: 234, montantCents: 70 })];
     await reprendreApresAvoirsClients(LE);
@@ -313,7 +343,13 @@ describe("défaut 2 (a1) : la part du parrain n'est jamais reprise deux fois", (
       ligne({ id: "filleul" }),
     ];
     await reprendreApresAvoirsClients(LE);
-    expect(d.reduire).toHaveBeenCalledWith("filleul", 234, expect.any(String));
+    expect(d.reduire).toHaveBeenCalledWith(
+      "filleul",
+      234,
+      expect.any(String),
+      null,
+      expect.any(Function),
+    );
     expect(d.reprise).not.toHaveBeenCalled();
   });
 
@@ -350,6 +386,63 @@ describe("sans avoir", () => {
     expect(d.reduire).not.toHaveBeenCalled();
     expect(d.retenir).not.toHaveBeenCalled();
     expect(d.reprise).not.toHaveBeenCalled();
+  });
+});
+
+describe("#2464 point 18 : bon d'achat (geste commercial hors délai) ≠ avoir qui reprend", () => {
+  const versee = { statut: "versee", autofactureNumero: "AXI-APP-2026-0001", verseeAt: LE };
+
+  it("DÉLAI de l'art. 4.5 (ce n'est PAS le cas du bon d'achat) : un avoir de plus de 24 mois ne reprend rien, commission INTACTE même versée", async () => {
+    const geste = avoir(-334, { id: "A0", emiseAt: new Date("2024-01-01T00:00:00Z") });
+    d.factures = [facture, geste];
+    d.lignes = [ligne({ ...versee, creeAt: new Date("2023-06-01T00:00:00Z") })];
+    const b = await reprendreApresAvoirsClients(LE);
+    expect(b).toMatchObject({ reduites: 0, annulees: 0, retenues: 0, reprises: 0 });
+    expect(d.reprise).not.toHaveBeenCalled();
+    expect(d.annuler).not.toHaveBeenCalled();
+    expect(d.reduire).not.toHaveBeenCalled();
+    expect(d.retenir).not.toHaveBeenCalled();
+  });
+
+  it("BON D'ACHAT offert à titre exceptionnel (pièce marquée geste commercial), DANS les 24 mois : commission GARDÉE, même versée", async () => {
+    d.factures = [facture, avoir(-334, { id: "AG", gesteCommercial: true })];
+    d.lignes = [ligne(versee)];
+    const b = await reprendreApresAvoirsClients(LE);
+    expect(b).toMatchObject({ reduites: 0, annulees: 0, retenues: 0, reprises: 0 });
+    expect(d.reprise).not.toHaveBeenCalled();
+    expect(d.annuler).not.toHaveBeenCalled();
+    expect(d.reduire).not.toHaveBeenCalled();
+    expect(d.retenir).not.toHaveBeenCalled();
+  });
+
+  it("MÊME avoir total, SANS marqueur (avoir normal) : la commission est reprise", async () => {
+    d.factures = [facture, avoir(-334, { id: "AN", gesteCommercial: false })];
+    d.lignes = [ligne(versee)];
+    await reprendreApresAvoirsClients(LE);
+    expect(d.reprise).toHaveBeenCalled();
+  });
+
+  it("un geste commercial à côté d'un vrai avoir partiel : seul le vrai avoir réduit (prorata)", async () => {
+    // Avoir normal de 0,99 € (reprise 29, cf. ci-dessous) + geste de 2 € : le geste n'ajoute rien.
+    d.factures = [facture, avoir(-99), avoir(-200, { id: "AG", gesteCommercial: true })];
+    d.lignes = [ligne(versee)];
+    await reprendreApresAvoirsClients(LE);
+    expect(d.reprise).toHaveBeenCalledWith(expect.objectContaining({ demandeeCents: 29 }));
+  });
+
+  it("avoir normal TOTAL dans le délai : commission reprise en entier", async () => {
+    d.factures = [facture, avoir(-334)];
+    d.lignes = [ligne(versee)];
+    await reprendreApresAvoirsClients(LE);
+    expect(d.reprise).toHaveBeenCalledWith(expect.objectContaining({ demandeeCents: 100 }));
+  });
+
+  it("avoir normal, dans le délai : reprise au prorata, ARRONDIE AU CENTIME LE PLUS PROCHE", async () => {
+    // Net 2,35 € (avoir de 0,99 €) : 30 % = 70,5 centimes → 71 (le plus proche, pas 70) ; reprise = 100 − 71.
+    d.factures = [facture, avoir(-99)];
+    d.lignes = [ligne(versee)];
+    await reprendreApresAvoirsClients(LE);
+    expect(d.reprise).toHaveBeenCalledWith(expect.objectContaining({ demandeeCents: 29 }));
   });
 });
 
@@ -743,7 +836,13 @@ describe("défaut A : facture refaite émise mais IMPAYÉE → ni autofacture ni
     ];
     const b = await reprendreApresAvoirsClients(LE);
     expect(b.suspensionsLevees).toBe(1);
-    expect(d.reduire).toHaveBeenCalledWith("c1", 60_000, expect.any(String));
+    expect(d.reduire).toHaveBeenCalledWith(
+      "c1",
+      60_000,
+      expect.any(String),
+      null,
+      expect.any(Function),
+    );
   });
 });
 
@@ -801,7 +900,13 @@ describe("commande mixte : mise en service + maintenance", () => {
     d.factures = [fm, avm("payee", 10_000)];
     d.lignes = [lm()];
     await reprendreApresAvoirsClients(LE);
-    expect(d.reduire).toHaveBeenCalledWith("c1", 390_000, expect.any(String));
+    expect(d.reduire).toHaveBeenCalledWith(
+      "c1",
+      390_000,
+      expect.any(String),
+      null,
+      expect.any(Function),
+    );
     expect(ecritures()).not.toContainEqual(expect.objectContaining({ montantCents: 60_750 }));
   });
 
@@ -974,5 +1079,131 @@ describe("commande mixte : mise en service + maintenance", () => {
         expect.objectContaining({ montantCents: expect.any(Number) }),
       );
     });
+  });
+});
+
+describe("grille du contrat signé câblée dans le passage des avoirs (relecture du 27/11, A et B)", () => {
+  const formation3j = (over: Record<string, unknown> = {}) =>
+    ligne({
+      activite: "formation",
+      palier: "formation-generale-3j-plus",
+      prixPublicHtCents: 570_000,
+      factureHtCents: 570_000,
+      montantCents: 150_000,
+      ...over,
+    });
+  const avoirPartiel = () => {
+    d.factures = [
+      { ...facture, montantHtCents: 570_000 },
+      avoir(-114_000), // net 4 560 €
+    ];
+  };
+
+  it("v2 · 3 j · ligne versée · avoir partiel (net 4 560 €) : la cible est 1 200 €, reprise de 300 € (et non 800 € / 700 €)", async () => {
+    vi.mocked(grilleDeLaLigne).mockImplementation(async () => ({ grille: "v2", signeeAt: null }));
+    avoirPartiel();
+    d.lignes = [formation3j({ statut: "versee", verseeAt: LE })];
+    await reprendreApresAvoirsClients(LE);
+    expect(d.reprise).toHaveBeenCalledWith(
+      expect.objectContaining({ commissionId: "c1", demandeeCents: 30_000 }),
+    );
+  });
+
+  it("v2 · part de parrain (filleul facturé) : 10 % de 1 200 € = 120 € (12 000), jamais 80 €", async () => {
+    vi.mocked(grilleDeLaLigne).mockImplementation(async () => ({ grille: "v2", signeeAt: null }));
+    avoirPartiel();
+    d.lignes = [
+      formation3j({ id: "filleul", autofactureNumero: "AXI-APP-2026-0001" }),
+      formation3j({
+        id: "parrain",
+        parrainage: true,
+        apporteurId: "p1",
+        montantCents: 15_000,
+      }),
+    ];
+    await reprendreApresAvoirsClients(LE);
+    expect(d.maj).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: "parrain" }),
+        data: { montantCents: 12_000 },
+      }),
+    );
+  });
+
+  it("v3 (contrôle) : la même ligne versée est ramenée à 800 € (reprise de 700 €)", async () => {
+    avoirPartiel();
+    d.lignes = [formation3j({ statut: "versee", verseeAt: LE })];
+    await reprendreApresAvoirsClients(LE);
+    expect(d.reprise).toHaveBeenCalledWith(
+      expect.objectContaining({ commissionId: "c1", demandeeCents: 70_000 }),
+    );
+  });
+
+  it("grille inconnue + avoir actif : aucun montant inventé, UNE alerte critique par ligne", async () => {
+    vi.mocked(grilleDeLaLigne).mockImplementation(async () => ({ grille: null, signeeAt: null }));
+    avoirPartiel();
+    d.lignes = [formation3j({ statut: "versee", verseeAt: LE })];
+    await reprendreApresAvoirsClients(LE);
+    expect(d.reprise).not.toHaveBeenCalled();
+    expect(d.maj).not.toHaveBeenCalled();
+    const alertes = vi
+      .mocked(enqueueEmail)
+      .mock.calls.filter(
+        (c) => (c[3] as { code?: string }).code === "apporteur_grille_inconnue_avoir",
+      );
+    expect(alertes).toHaveLength(1);
+    expect(alertes[0]![3]).toMatchObject({
+      niveau: "critique",
+      cibleId: "c1",
+      message: expect.stringContaining(MESSAGE_GRILLE_INCONNUE),
+    });
+    expect(alertes[0]![4]).toMatchObject({ jobId: "apporteur-grille-inconnue-avoir-c1" });
+  });
+
+  it("grille inconnue, part de parrain non facturée, filleul facturé : le passage ne réduit rien et alerte", async () => {
+    vi.mocked(grilleDeLaLigne).mockImplementation(async () => ({ grille: null, signeeAt: null }));
+    avoirPartiel();
+    d.lignes = [
+      formation3j({ id: "filleul", autofactureNumero: "AXI-APP-2026-0001" }),
+      formation3j({ id: "parrain", parrainage: true, apporteurId: "p1", montantCents: 15_000 }),
+    ];
+    await reprendreApresAvoirsClients(LE);
+    expect(d.maj).not.toHaveBeenCalled();
+    expect(
+      vi
+        .mocked(enqueueEmail)
+        .mock.calls.some(
+          (c) =>
+            (c[3] as { code?: string; cibleId?: string }).code ===
+              "apporteur_grille_inconnue_avoir" &&
+            (c[3] as { cibleId?: string }).cibleId === "parrain",
+        ),
+    ).toBe(true);
+  });
+
+  it("grille inconnue, ligne due non facturée (non parrain), avoir partiel : exactement 1 alerte", async () => {
+    vi.mocked(grilleDeLaLigne).mockImplementation(async () => ({ grille: null, signeeAt: null }));
+    d.reduire.mockResolvedValueOnce({ ok: false, message: MESSAGE_GRILLE_INCONNUE } as never);
+    avoirPartiel();
+    d.lignes = [formation3j({ id: "ligne1" })];
+    await reprendreApresAvoirsClients(LE);
+    expect(d.reduire).toHaveBeenCalledTimes(1);
+    expect(d.maj).not.toHaveBeenCalled();
+    const alertes = vi
+      .mocked(enqueueEmail)
+      .mock.calls.filter(
+        (c) => (c[3] as { code?: string }).code === "apporteur_grille_inconnue_avoir",
+      );
+    expect(alertes).toHaveLength(1);
+    expect(alertes[0]![3]).toMatchObject({ niveau: "critique", cibleId: "ligne1" });
+    expect(alertes[0]![4]).toMatchObject({ jobId: "apporteur-grille-inconnue-avoir-ligne1" });
+  });
+
+  it("sans avoir actif : grille inconnue n'alerte pas", async () => {
+    vi.mocked(grilleDeLaLigne).mockImplementation(async () => ({ grille: null, signeeAt: null }));
+    d.factures = [{ ...facture, montantHtCents: 570_000 }];
+    d.lignes = [formation3j({ statut: "versee", verseeAt: LE })];
+    await reprendreApresAvoirsClients(LE);
+    expect(vi.mocked(enqueueEmail)).not.toHaveBeenCalled();
   });
 });

@@ -52,7 +52,17 @@ vi.mock("@/content/blog", () => ({
   resolveTier: vi.fn(() => "tier-2-noindex-follow"),
 }));
 
-import { loadBlogArticleForView, loadBlogIndexForView } from "../loader";
+// Sans base : chaque lecture Prisma du loader est simulée vide.
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    contentCitation: { findMany: vi.fn(async () => []) },
+    article: { findUnique: vi.fn(async () => null) },
+    articleTranslation: { findFirst: vi.fn(async () => null), findMany: vi.fn(async () => []) },
+  },
+}));
+
+import { loadBlogArticleForView, loadBlogIndexForView, loadPeopleAlsoAsk } from "../loader";
+import { prisma } from "@/lib/prisma";
 import { findArticleBySlug, listPublishedArticles } from "@/lib/knowledge/readers";
 
 const mockFindArticleBySlug = vi.mocked(findArticleBySlug);
@@ -226,6 +236,8 @@ describe("loadBlogIndexForView", () => {
     expect(list).toHaveLength(2);
     expect(list[0]?.source).toBe("db");
     expect(list[0]?.slug).toBe("db-only-post");
+    // 02/12/2026 — la ligne en base porte encore la persona, la carte affiche Williams Jullin.
+    expect(list[0]?.author).toBe("Williams Jullin");
     // Miniatures (audit 2026-06-24) — la hero remonte jusqu'à la vue liste.
     expect(list[0]?.featuredImage).toBe("https://images.unsplash.com/photo-db-only");
     expect(list[0]?.featuredImageAlt).toBe("Illustration DB only");
@@ -347,5 +359,46 @@ describe("loadBlogIndexForView", () => {
     expect(list[0]?.slug).toBe("newer-db");
     expect(list[1]?.slug).toBe("fixture-fs-post");
     expect(list[2]?.slug).toBe("older-db");
+  });
+});
+
+describe("loadPeopleAlsoAsk", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("article courant introuvable → [] sans lire les candidats", async () => {
+    expect(await loadPeopleAlsoAsk("inconnu", "fr")).toEqual([]);
+    expect(prisma.articleTranslation.findFirst).toHaveBeenCalledTimes(1);
+    expect(prisma.articleTranslation.findMany).not.toHaveBeenCalled();
+  });
+
+  it("transmet titre, catégorie et href ; ignore les villes citées dans le corps", async () => {
+    const ligne = (slug: string, question: string, categoryId: string, isNews = false) => ({
+      slug,
+      title: "Facturation : retour d'expérience",
+      article: {
+        faqJson: [{ question, answer: "Réponse." }],
+        isNews,
+        categoryId,
+        publishedAt: new Date("2026-06-01"),
+        mentionedCities: ["grenoble"],
+      },
+    });
+    vi.mocked(prisma.articleTranslation.findFirst).mockResolvedValueOnce({
+      title: "IA à Angers : la facturation",
+      article: { categoryId: "cat-1", mentionedCities: ["grenoble", "angers"] },
+    } as never);
+    vi.mocked(prisma.articleTranslation.findMany).mockResolvedValueOnce([
+      ligne("actu-facturation", "Quoi de neuf ?", "cat-1", true),
+      ligne("guide-facturation", "Par où commencer ?", "cat-1"),
+      ligne("autre-categorie", "Pour qui ?", "cat-2"),
+      ligne("facturation-grenoble", "Qui appeler à Grenoble ?", "cat-1"),
+    ] as never);
+
+    expect(await loadPeopleAlsoAsk("ia-angers", "fr")).toEqual([
+      { question: "Quoi de neuf ?", href: "/actualites/actu-facturation" },
+      { question: "Par où commencer ?", href: "/guides/guide-facturation" },
+    ]);
   });
 });

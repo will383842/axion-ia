@@ -4,7 +4,17 @@
 // la date est celle de l'enregistrement, quelle que soit la date transmise.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ create: vi.fn(), apporteur: vi.fn(), siennes: vi.fn() }));
+const h = vi.hoisted(() => ({
+  create: vi.fn(),
+  apporteur: vi.fn(),
+  siennes: vi.fn(),
+  priseEnChargeSocieteOccupe: vi.fn(),
+  mettreEnAttente: vi.fn(async (..._a: unknown[]) => "en_attente"),
+  enregistrerReservation: vi.fn(async (..._a: unknown[]) => undefined),
+  ordre: [] as string[],
+  /** 3e argument (client) reçu par chaque lecture de la prise en charge Société. */
+  clients: [] as unknown[],
+}));
 // Contrat 2.6 : présentations existantes d'avant la 2.6 (toute l'entreprise) ; écriture du SIRET simulée.
 vi.mock("../etablissement-presentation", async (orig) => {
   const vrai = await orig<typeof import("../etablissement-presentation")>();
@@ -26,7 +36,25 @@ vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(),
   lireEtablissementParSiret: vi.fn(),
 }));
+vi.mock("../file-attente", async (orig) => ({
+  ...(await orig<typeof import("../file-attente")>()),
+  mettreEnAttente: (...a: unknown[]) => {
+    h.ordre.push("mise-en-file");
+    return h.mettreEnAttente(...a);
+  },
+}));
+vi.mock("../reservation-presentation", async (orig) => ({
+  ...(await orig<typeof import("../reservation-presentation")>()),
+  enregistrerReservation: (...a: unknown[]) => h.enregistrerReservation(...a),
+}));
 vi.mock("../rebonds", () => ({ idsPriseDeContactRebondie: vi.fn(async () => new Set()) }));
+vi.mock("../occupation", () => ({
+  priseEnChargeSocieteOccupe: (...a: unknown[]) => {
+    h.ordre.push("lecture-societe");
+    h.clients.push(a[2]);
+    return h.priseEnChargeSocieteOccupe(...a);
+  },
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: { findUnique: (...a: unknown[]) => h.apporteur(...a) },
@@ -35,8 +63,20 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (...a: unknown[]) => h.siennes(...a),
     },
     presentationReservation: { findMany: async () => [], create: vi.fn() },
+    apporteurAvenant: { findFirst: async () => null },
     $transaction: async (f: (t: unknown) => unknown) =>
-      f({ presentationEntreprise: { create: (...a: unknown[]) => h.create(...a) } }),
+      f({
+        $executeRaw: async (chaines: TemplateStringsArray, ...valeurs: unknown[]) => {
+          h.ordre.push(`verrou:${chaines.join("?")}:${valeurs.join(",")}`);
+          return 0;
+        },
+        presentationEntreprise: {
+          create: (...a: unknown[]) => {
+            h.ordre.push("create");
+            return h.create(...a);
+          },
+        },
+      }),
   },
 }));
 
@@ -57,9 +97,12 @@ const SAISIE = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.ordre.length = 0;
+  h.clients.length = 0;
   h.apporteur.mockResolvedValue({ statut: "signe" });
   h.create.mockResolvedValue({ id: "p1" });
   h.siennes.mockResolvedValue([]);
+  h.priseEnChargeSocieteOccupe.mockResolvedValue(false);
 });
 
 describe("saisie console d'une déclaration", () => {
@@ -90,6 +133,14 @@ describe("saisie console — doublon (même contrôle que le formulaire)", () =>
     });
   });
 
+  it("🔑 point 1 : la fenêtre de 30 jours d'une réservation échue ne bloque pas le même apporteur (art. 3.2, 3.4 bis)", async () => {
+    await creerPresentation({ ...SAISIE } as never, MAINTENANT);
+    const where = h.siennes.mock.calls[0]![0].where;
+    expect(where.statut).toEqual({ in: ["reservee", "confirmee"] });
+    expect(where.OR).toBeUndefined();
+    expect(h.create).toHaveBeenCalled();
+  });
+
   it("protégée et NON échue : refusée", async () => {
     h.siennes.mockResolvedValue([
       { statut: "confirmee", protegeeJusquAt: new Date("2027-01-01T00:00:00Z") },
@@ -103,5 +154,67 @@ describe("saisie console — doublon (même contrôle que le formulaire)", () =>
     ]);
     expect((await creerPresentation({ ...SAISIE } as never, MAINTENANT)).ok).toBe(true);
     expect(h.create).toHaveBeenCalledOnce();
+  });
+
+  it("art. 3.5 : une entreprise prise en charge par la Société : la saisie est enregistrée (en file)", async () => {
+    h.priseEnChargeSocieteOccupe.mockResolvedValue(true);
+    const r = await creerPresentation({ ...SAISIE } as never, MAINTENANT);
+    expect(r.ok).toBe(true);
+    expect(h.create).toHaveBeenCalledOnce();
+  });
+});
+
+describe("saisie console — verrou par SIREN (même verrou que la prise en charge Société)", () => {
+  it("🔴 la création prend pg_advisory_xact_lock(hashtext('apporteurs-siren:' || siren)) AVANT toute lecture sous verrou et AVANT d'écrire", async () => {
+    await creerPresentation({ ...SAISIE } as never, MAINTENANT);
+    // Le verrou d'abord ; la lecture de la prise en charge Société est SOUS ce verrou, avant d'écrire.
+    expect(h.ordre).toHaveLength(3);
+    expect(h.ordre[0]).toMatch(
+      /pg_advisory_xact_lock\(hashtext\(\?\)\):apporteurs-siren:732829320$/,
+    );
+    expect(h.ordre[1]).toBe("lecture-societe");
+    expect(h.ordre[2]).toBe("create");
+  });
+
+  it("🔴 art. 3.5 : prise en charge Société à la réception → née `deja_connue`, mise en file, AUCUNE réservation", async () => {
+    process.env.APPORTEURS_VALIDATION_RDV = "true";
+    h.apporteur.mockResolvedValue({
+      statut: "signe",
+      signatureApporteur: { version: "2.8" },
+    });
+    h.priseEnChargeSocieteOccupe.mockResolvedValue(true);
+    try {
+      const r = await creerPresentation({ ...SAISIE } as never, MAINTENANT);
+      expect(r).toMatchObject({ ok: true, id: "p1" });
+      expect(h.create.mock.calls[0]![0].data.statut).toBe("deja_connue");
+      expect(h.mettreEnAttente).toHaveBeenCalledWith(expect.anything(), "p1", MAINTENANT);
+      expect(h.enregistrerReservation).not.toHaveBeenCalled();
+      // Lue À LA DATE DE RÉCEPTION, sous le verrou.
+      expect(h.priseEnChargeSocieteOccupe.mock.calls[0]![1]).toEqual(MAINTENANT);
+      expect(h.ordre).toEqual([
+        expect.stringContaining("pg_advisory"),
+        "lecture-societe",
+        "create",
+        "mise-en-file",
+      ]);
+    } finally {
+      delete process.env.APPORTEURS_VALIDATION_RDV;
+    }
+  });
+
+  it("sans prise en charge Société : `reservee` (défaut), réservation enregistrée en 2.8, jamais de file", async () => {
+    process.env.APPORTEURS_VALIDATION_RDV = "true";
+    h.apporteur.mockResolvedValue({
+      statut: "signe",
+      signatureApporteur: { version: "2.8" },
+    });
+    try {
+      await creerPresentation({ ...SAISIE } as never, MAINTENANT);
+      expect(h.create.mock.calls[0]![0].data.statut).toBeUndefined();
+      expect(h.mettreEnAttente).not.toHaveBeenCalled();
+      expect(h.enregistrerReservation).toHaveBeenCalledOnce();
+    } finally {
+      delete process.env.APPORTEURS_VALIDATION_RDV;
+    }
   });
 });

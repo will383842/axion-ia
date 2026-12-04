@@ -23,6 +23,7 @@ import { GRILLE_RESERVEE } from "@/features/apporteurs-reseau/grille-reservee";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
 import { Coquille, EcranEtat } from "../Coquille";
+import { EspaceCadre } from "../EspaceCadre";
 
 export const dynamic = "force-dynamic";
 
@@ -60,9 +61,13 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
     );
   }
   const grille = grilleDeReference();
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  // Le CADRE (menu de l'espace) n'ouvre que la branche SIGNÉE hors mode restreint ; les autres
+  // branches gardent la coquille, qui porte alors le titre de la page.
+  const sousContrat = !dossier.restreint && dossier.statut === "signe";
 
-  return (
-    <Coquille titre="Grille de référence des commissions">
+  const contenu = (
+    <>
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">
         Produits créés après la signature de votre contrat : annexe 1, A1.7. Les produits de votre
         contrat gardent la commission qui y figure.
@@ -75,7 +80,11 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
 
       <div className="mt-6 grid gap-8">
         {grille.map((t) => (
-          <section key={t.cle} aria-labelledby={`grille-${t.cle.replace(/\s/g, "-")}`}>
+          <section
+            key={t.cle}
+            className="min-w-0"
+            aria-labelledby={`grille-${t.cle.replace(/\s/g, "-")}`}
+          >
             <h2
               id={`grille-${t.cle.replace(/\s/g, "-")}`}
               className="font-serif text-[22px] font-medium"
@@ -128,11 +137,26 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
       </div>
 
       <a
-        href={`/apporteur/dossier/${dossier.id}/${jeton}`}
+        href={base}
         className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4"
       >
         ← Retour à mon espace
       </a>
-    </Coquille>
+    </>
+  );
+
+  return sousContrat ? (
+    <EspaceCadre
+      actif="documents"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre="Grille de référence des commissions"
+    >
+      {contenu}
+    </EspaceCadre>
+  ) : (
+    <Coquille titre="Grille de référence des commissions">{contenu}</Coquille>
   );
 }

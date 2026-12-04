@@ -421,15 +421,16 @@ describe("effet immédiat (11.2, 12.5) et B1 bis", () => {
     ]);
   });
 
-  it("B1 bis : argent en jeu, le lien n'est pas révoqué et l'e-mail porte le lien", async () => {
+  it("B1 bis : argent en jeu, le lien EST révoqué (27/11) et l'e-mail ne porte aucun lien", async () => {
     etat.argent = true;
     await executerResiliation("APP1", J("2026-12-31"), J("2026-12-31"));
-    expect(etat.majApporteur[0]).not.toHaveProperty("versionLien");
+    // Le paiement ne dépend pas du lien : argentEnJeu reste tracé, mais aucun lien ne part.
+    expect(etat.majApporteur[0]).toMatchObject({ versionLien: { increment: 1 } });
     expect(etat.envois[0]!.payload).toMatchObject({ argentEnJeu: true });
-    expect(String(etat.envois[0]!.payload.lien)).toContain("APP1".toLowerCase());
+    expect(etat.envois[0]!.payload).not.toHaveProperty("lien");
   });
 
-  it("sans argent en jeu : lien révoqué (version +1), pas de lien dans l'e-mail", async () => {
+  it("sans argent en jeu : lien révoqué pareil (décision du 27/11), pas de lien dans l'e-mail", async () => {
     await executerResiliation("APP1", J("2026-12-31"), J("2026-12-31"));
     expect(etat.majApporteur[0]).toMatchObject({ versionLien: { increment: 1 } });
     expect(etat.envois[0]!.payload).not.toHaveProperty("lien");

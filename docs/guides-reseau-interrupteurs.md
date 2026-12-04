@@ -351,3 +351,45 @@ jamais un `DELETE`. Les colonnes ne se suppriment pas (elles portent des dates d
 4. Poser `GUIDES_RESEAU_STOCKAGE=volume` avec `coolify-drapeau.yml` (cible site, `redeploy=false` : inutile de redéployer pour ce seul réglage).
 5. Poser `GUIDES_RESEAU_FABRIQUE_ENABLED=true` avec `coolify-drapeau.yml` (cible site, `redeploy=true` : le site redémarre tout de suite et prend les trois réglages).
 6. Vérifier : un `POST` non signé sur `/api/interne/guides-reseau/contenu` répond 404 tant que c'est éteint, 401 une fois allumé.
+
+## `GUIDES_FORMAT_LIVRE_ENABLED` — fabrique du PDF au format « livre » (lot L2)
+
+🔴 **Éteint par défaut** (vrai seulement si la valeur est exactement `true`), lu au runtime, conteneur **app**. Il ne sert que si `GUIDES_RESEAU_FABRIQUE_ENABLED` est déjà allumé.
+
+- **Éteint** : un corps v2 (`schema: 2`) est refusé en 422 `format_livre_desactive`, rien n'est lu ni écrit ; le corps v1 marche exactement comme avant.
+- **Allumé** : le corps v2 `{ schema: 2, code, version, sha256Texte, contenu }` est validé (schéma strict de `contenu-livre.ts`, total ≤ 60 000 caractères sinon 400, empreinte, mots interdits sur tous les textes sauf `chiffres[].valeur`) puis rendu par `guide-livre-pdf`. Corps limité à 160 Ko.
+- **Retour arrière** : éteindre l'interrupteur. À déclarer dans `coolify-drapeau.yml` avant l'allumage (fichier hors périmètre du lot L2).
+
+## `APPORTEURS_KBIS_AUTO` — demande de Kbis automatique + relance J+7 (chantier #39, PR 4)
+
+⚠️ Contrairement aux interrupteurs ci-dessus, celui-ci se lit dans le **worker** (conteneur worker,
+scope RUN), pas dans l'app. Éteint si absent ; allumé seulement si la valeur est exactement `true`.
+
+**Ce qu'il fait.** À chaque passage horaire (`apporteur-crons`, branche `reseau-facturation`,
+minute 10 UTC), pour les dossiers `dossier_en_cours` / `a_completer` / `a_verifier` portant le
+marqueur « registre muet » (`_registre_indisponible`) :
+
+1. fiche retirée du réseau, refusée, résiliée, signée, ou **Kbis déjà déposé** → rien ;
+2. le registre est relu : s'il répond (admission acceptée ou refusée), **rien ne part** et le
+   marqueur est retiré (un refus reste décidé par Williams dans la fiche) ;
+3. sinon une **demande** (gabarit `apporteur-kbis-a-deposer`, « Votre dossier : un Kbis et on
+   repart »), puis **une seule relance à J+7** (« Petit rappel : votre Kbis »). Jamais de J+14.
+
+**Rattrapage.** Les dossiers `a_verifier` déjà en attente sont servis. Un dossier `dossier_en_cours`
+ou `a_completer` marqué depuis plus de 60 jours n'est pas relancé.
+
+**Garde-fous.** 50 actions au plus par passage (envois ou marqueurs retirés ; le reste au suivant). Idempotent : clés d'envoi
+`apporteur-kbis-<id>` et `apporteur-kbis-relance-<id>` lues dans `EmailLog`, deux passages =
+un seul e-mail. Journaux et Sentry : identifiants et compteurs seulement (aucune adresse, URL ni
+jeton). Aucune migration. Chaque e-mail apparaît dans « Historique des e-mails » de la fiche.
+
+**Mise en route.**
+
+1. Le gabarit `apporteur-kbis-a-deposer` (PR 1) doit être en ligne **sur le worker** avant
+   d'allumer ; sinon un worker antérieur reporte le job puis rend le repli
+   « dossier à compléter ».
+2. Compter les dossiers concernés (lecture seule) avant l'allumage : tous les dossiers marqués
+   recevront leur demande dans l'heure.
+3. Poser `APPORTEURS_KBIS_AUTO=true` sur le conteneur **worker** (Coolify), redéployer le worker.
+4. Éteindre : retirer la variable ou la passer à autre chose que `true` ; les relances en vol
+   n'ont pas d'autre effet.

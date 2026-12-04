@@ -310,6 +310,16 @@ export function ensureArticleMetaTitle(
 }
 
 /**
+ * Titre d'un guide : « <titre> · Guide Axion-IA » seulement si le total reste ≤ 60
+ * caractères ; sinon le titre seul (`buildProductMetadata` applique ensuite la règle des
+ * articles : marque ajoutée par le gabarit, ou titre seul si elle ferait déborder).
+ */
+export function titreGuideAvecLibelle(titre: string): string {
+  const avecLibelle = `${titre} · Guide Axion-IA`;
+  return avecLibelle.length <= META_TITLE_MAX ? avecLibelle : titre;
+}
+
+/**
  * Garde-fou metaDescription au rendu (articles). Pur/déterministe.
  * - metaDescription absente ou < 80 car → fallback sur le 1er candidat non vide
  *   ≥ 80 car parmi (excerpt, directAnswer), tronqué proprement par
@@ -444,9 +454,14 @@ export async function buildProductMetadata({
   // suffixe «  · Axion-IA » sans dépasser 60 car. Déterministe, ne touche que les
   // titres courts ; les pages services (ogType="website") restent inchangées.
   const effectiveTitle = ogType === "article" ? ensureArticleMetaTitle(title, title) : title;
-  const resolvedTitle: NonNullable<Metadata["title"]> = effectiveTitle.includes(BRAND)
-    ? { absolute: effectiveTitle }
-    : effectiveTitle;
+  // Titre affiché des ARTICLES : si le suffixe du gabarit le ferait dépasser
+  // 60 caractères, on rend le titre seul (sans la marque).
+  const suffixeDeborde =
+    ogType === "article" && effectiveTitle.length + TITLE_BRAND_SUFFIX.length > META_TITLE_MAX;
+  const resolvedTitle: NonNullable<Metadata["title"]> =
+    effectiveTitle.includes(BRAND) || suffixeDeborde
+      ? { absolute: effectiveTitle }
+      : effectiveTitle;
   // Sprint Web Vitals fix 2026-05-17 — normalize canonical (strip trailing
   // slash sauf root pour éviter Lighthouse `canonical` audit fail).
   // Next.js 16 defaults trailingSlash=false : `/fr/` doit pointer canonical
@@ -1341,7 +1356,10 @@ export function buildWebsiteJsonLd({ locale }: WebsiteJsonLdInput) {
     "@context": "https://schema.org",
     "@id": `${SITE_URL}/#website`,
     "@type": "WebSite",
-    name: "Axion-IA",
+    name: BRAND.name,
+    // Nom de site Google : « Axion IA », « AxionIA » et le domaine sont reliés au même site
+    // (Search Console 28/11/2026 : « axion-ia.com » en position 32,7).
+    alternateName: [...BRAND.alternateName],
     url: `${SITE_URL}/${locale}`,
     inLanguage: locale,
     description: isFr ? DESCRIPTION_SITE_FR : DESCRIPTION_SITE_EN,

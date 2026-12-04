@@ -22,17 +22,28 @@ vi.mock("../attribution-annonce", () => ({}));
 vi.mock("../rebonds", () => ({}));
 vi.mock("../annuaire", () => ({}));
 
+import {
+  EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE,
+  TEXTE_AVENANT_2_8,
+  TEXTE_CONTRAT_SHA256,
+} from "../avenant/console-texte";
+import { CONTRAT_V2_MARKDOWN, CONTRAT_VERSION } from "../contrat-v2";
 import { etatPourApporteur } from "../declaration-regles";
 import { validationParRendezVousActive } from "../interrupteur-rendez-vous";
 import { presentationOccupe } from "../presentations";
 import {
   RESERVATION_PROVISOIRE_JOURS,
   VERSION_REGLE_RENDEZ_VOUS,
+  MARQUEUR_CLAUSE_BASCULE,
+  basculeVersRendezVous,
+  dateEffetAvenant,
   finDeProtectionRendezVous,
   finReservation,
   regleDe,
   rendezVousRecevable,
   reservationOccupe,
+  texteSigneContientClauseBascule,
+  versReservationProvisoire,
   versionAuMoins,
 } from "../regle-attribution";
 import {
@@ -42,6 +53,7 @@ import {
   ajouterMois,
   commandeCouverte,
   finDeProtection,
+  grilleDeLaCommande,
 } from "../regles";
 
 const SAISIE = new Date("2026-03-10T09:30:00.000Z");
@@ -52,6 +64,12 @@ describe("constantes et dates de la règle par rendez-vous", () => {
   it("réserve 60 jours et vise le contrat 2.8", () => {
     expect(RESERVATION_PROVISOIRE_JOURS).toBe(60);
     expect(VERSION_REGLE_RENDEZ_VOUS).toBe("2.8");
+  });
+
+  it("verrou : le contrat en service porte la règle (jamais un seuil au-delà du contrat)", () => {
+    // Si VERSION_REGLE_RENDEZ_VOUS dépasse CONTRAT_VERSION, `regleDe` rend null partout
+    // (voir regle-de-contrat.spec.ts) : la règle n'a plus de base contractuelle.
+    expect(versionAuMoins({ version: CONTRAT_VERSION }, VERSION_REGLE_RENDEZ_VOUS)).toBe(true);
   });
 
   it("finReservation : fin du 60e jour calendaire à Paris (N1)", () => {
@@ -154,6 +172,236 @@ describe("regleDe", () => {
     expect(regleDe({ version: "2.8" }, false)).toBeNull();
     expect(regleDe({ version: "2.10" }, false)).toBeNull();
     expect(regleDe({ version: "2.6" }, false)).toBeNull();
+  });
+});
+
+describe("avenant 2.8 enregistré : lecture de l'avenant (lot S5)", () => {
+  const AVENANT = {
+    statut: "enregistre",
+    enregistreAt: new Date("2026-11-01T09:00:00Z"),
+    versionCible: "2.8",
+    texteAvenant: TEXTE_AVENANT_2_8,
+    texteContratSha256: TEXTE_CONTRAT_SHA256,
+  };
+
+  it("le contrat 2.8 canonique porte la clause et son empreinte est déclarée", () => {
+    expect(CONTRAT_V2_MARKDOWN).toContain(MARQUEUR_CLAUSE_BASCULE);
+    expect(EMPREINTES_CONTRAT_2_8_AVEC_CLAUSE_TRANSITOIRE).toContain(TEXTE_CONTRAT_SHA256);
+  });
+
+  it("dateEffetAvenant : enregistré et lisible → 00:00 heure de Paris du jour ; sinon null", () => {
+    // 1er novembre 2026, 09:00Z = 10:00 à Paris (CET) : l'effet est le début du jour Paris.
+    expect(dateEffetAvenant(AVENANT)).toEqual(new Date("2026-10-31T23:00:00.000Z"));
+    for (const a of [
+      null,
+      undefined,
+      {},
+      [],
+      "x",
+      { statut: "accepte", enregistreAt: new Date(), versionCible: "2.8", texteAvenant: "x" },
+      { statut: "enregistre", enregistreAt: null, versionCible: "2.8" },
+      { statut: "enregistre", enregistreAt: "2026-11-01", versionCible: "2.8" },
+      { statut: "enregistre", enregistreAt: new Date(NaN), versionCible: "2.8" },
+    ]) {
+      expect(dateEffetAvenant(a), JSON.stringify(a)).toBeNull();
+    }
+  });
+
+  it("versionAuMoins lit la versionCible d'un avenant enregistré", () => {
+    expect(versionAuMoins({ version: "2.6" }, "2.8", AVENANT)).toBe(true);
+    expect(versionAuMoins(null, "2.8", AVENANT)).toBe(true);
+    expect(versionAuMoins({ version: "2.6" }, "2.8", { ...AVENANT, versionCible: "2.6" })).toBe(
+      false,
+    );
+    expect(versionAuMoins({ version: "2.6" }, "2.8", { ...AVENANT, statut: "accepte" })).toBe(
+      false,
+    );
+    // Sans avenant : comportement inchangé.
+    expect(versionAuMoins({ version: "2.6" }, "2.8")).toBe(false);
+    expect(versionAuMoins({ version: "2.8" }, "2.8")).toBe(true);
+  });
+
+  it("texteSigneContientClauseBascule lit l'empreinte du contrat joint d'un avenant enregistré", () => {
+    expect(texteSigneContientClauseBascule({ version: "2.6" }, AVENANT)).toBe(true);
+    // Une empreinte inconnue : le contrat joint ne porte pas la clause.
+    expect(
+      texteSigneContientClauseBascule(
+        { version: "2.6" },
+        { ...AVENANT, texteContratSha256: "0".repeat(64) },
+      ),
+    ).toBe(false);
+    expect(
+      texteSigneContientClauseBascule({ version: "2.6" }, { ...AVENANT, statut: "accepte" }),
+    ).toBe(false);
+    // L'avenant enregistré fait foi, même si la signature portait le marqueur.
+    expect(
+      texteSigneContientClauseBascule(
+        { texte: `… ${MARQUEUR_CLAUSE_BASCULE} …` },
+        { ...AVENANT, texteContratSha256: "0".repeat(64) },
+      ),
+    ).toBe(false);
+    // Le texte de l'AVENANT ne fait plus foi (il ne contient pas le marqueur).
+    expect(TEXTE_AVENANT_2_8).not.toContain(MARQUEUR_CLAUSE_BASCULE);
+    // Sans avenant : la signature seule fait foi.
+    expect(texteSigneContientClauseBascule({ texte: `… ${MARQUEUR_CLAUSE_BASCULE} …` })).toBe(true);
+    expect(texteSigneContientClauseBascule({ texte: "autre" })).toBe(false);
+  });
+
+  it("regleDe lit l'avenant seulement à partir de sa date d'effet (00:00 Paris)", () => {
+    const effet = new Date("2026-10-31T23:00:00.000Z"); // 1er nov. 2026, 00:00 à Paris
+    expect(regleDe({ version: "2.6" }, true, AVENANT, new Date("2026-11-02T00:00:00Z"))).toBe(
+      "rendez_vous",
+    );
+    expect(regleDe({ version: "2.6" }, true, AVENANT, effet)).toBe("rendez_vous");
+    expect(
+      regleDe({ version: "2.6" }, true, AVENANT, new Date("2026-10-31T22:59:59.999Z")),
+    ).toBeNull();
+    expect(regleDe({ version: "2.6" }, true, undefined)).toBeNull();
+    expect(regleDe({ version: "2.6" }, false, AVENANT, effet)).toBeNull();
+  });
+
+  it("regleDe : un avenant enregistré sans recueAt lève une erreur claire", () => {
+    expect(() => regleDe({ version: "2.6" }, true, AVENANT)).toThrow(/recueAt/);
+  });
+});
+
+describe("date d'effet de l'avenant : début du jour de Paris (S5-E1)", () => {
+  const avenantEnregistreLe = (enregistreAt: Date) => ({
+    statut: "enregistre",
+    enregistreAt,
+    versionCible: "2.8",
+    texteAvenant: TEXTE_AVENANT_2_8,
+    texteContratSha256: TEXTE_CONTRAT_SHA256,
+  });
+
+  // 15/12/2026, 15:00 heure de Paris (CET, UTC+1) = 14:00Z.
+  const ENREGISTRE = new Date("2026-12-15T14:00:00.000Z");
+  // L'effet est le début du jour de Paris : 15/12/2026, 00:00 = 14/12/2026, 23:00Z.
+  const EFFET = new Date("2026-12-14T23:00:00.000Z");
+
+  it("l'effet est 00:00 heure de Paris du jour, pas l'instant d'enregistrement", () => {
+    expect(dateEffetAvenant(avenantEnregistreLe(ENREGISTRE))).toEqual(EFFET);
+  });
+
+  it("déclaration le 14/12 à 23:59 (Paris) → règle 2.6 et grille v2", () => {
+    const avenant = avenantEnregistreLe(ENREGISTRE);
+    const recueAt = new Date("2026-12-14T22:59:59.999Z"); // 14/12, 23:59:59.999 à Paris
+    expect(regleDe({ version: "2.6" }, true, avenant, recueAt)).toBeNull();
+    expect(
+      grilleDeLaCommande({
+        signature: { version: "2.6" },
+        declareeAt: recueAt,
+        commandeSigneeAt: recueAt,
+        avenant28EffetAt: dateEffetAvenant(avenant),
+      }),
+    ).toBe("v2");
+  });
+
+  it("déclaration le 15/12 à 00:00, avant l'enregistrement de 15:00 → rendez-vous et grille v3", () => {
+    const avenant = avenantEnregistreLe(ENREGISTRE);
+    const recueAt = new Date("2026-12-14T23:00:00.000Z"); // 15/12, 00:00 à Paris
+    expect(regleDe({ version: "2.6" }, true, avenant, recueAt)).toBe("rendez_vous");
+    expect(
+      grilleDeLaCommande({
+        signature: { version: "2.6" },
+        declareeAt: recueAt,
+        commandeSigneeAt: recueAt,
+        avenant28EffetAt: dateEffetAvenant(avenant),
+      }),
+    ).toBe("v3");
+  });
+
+  it("même borne pour la commande : 14/12 23:59 Paris → v2, 15/12 00:00 Paris → v3", () => {
+    const avenant = avenantEnregistreLe(ENREGISTRE);
+    const effet = dateEffetAvenant(avenant);
+    const veille = new Date("2026-12-14T22:59:59.999Z");
+    const apres = new Date("2026-12-20T10:00:00.000Z");
+    expect(
+      grilleDeLaCommande({
+        signature: { version: "2.6" },
+        declareeAt: apres,
+        commandeSigneeAt: veille,
+        avenant28EffetAt: effet,
+      }),
+    ).toBe("v2");
+    expect(
+      grilleDeLaCommande({
+        signature: { version: "2.6" },
+        declareeAt: effet!,
+        commandeSigneeAt: effet!,
+        avenant28EffetAt: effet,
+      }),
+    ).toBe("v3");
+  });
+
+  it("heure d'été : enregistrement le 29/03/2027 à 10:00 Paris → effet le 28/03/2027 à 22:00Z", () => {
+    // 29/03/2027, 10:00 heure de Paris (CEST, UTC+2) = 08:00Z.
+    const avenant = avenantEnregistreLe(new Date("2027-03-29T08:00:00.000Z"));
+    expect(dateEffetAvenant(avenant)).toEqual(new Date("2027-03-28T22:00:00.000Z"));
+  });
+});
+
+describe("basculeVersRendezVous avec avenant enregistré (art. 13.5)", () => {
+  const J = new Date("2026-09-01T09:00:00Z");
+  const jours = (n: number) => ajouterJours(J, n);
+  const avenant = (enregistreAt: Date) => ({
+    statut: "enregistre",
+    enregistreAt,
+    versionCible: "2.8",
+    texteAvenant: TEXTE_AVENANT_2_8,
+    texteContratSha256: TEXTE_CONTRAT_SHA256,
+  });
+  const base = (enregistreAt: Date) => ({
+    statut: "reservee",
+    recueAt: J,
+    apporteur: {
+      statut: "signe",
+      signature: { version: "2.6" },
+      avenant: avenant(enregistreAt),
+    },
+    silenceAtteint: false,
+    aUneLigne: false,
+    rebond: false,
+    actif: true,
+    maintenant: enregistreAt,
+  });
+
+  it("saisie J, enregistrement J+50 → terme J+80 (max(J+60, effet + 30 j))", () => {
+    expect(basculeVersRendezVous(base(jours(50)))).toEqual({
+      bascule: true,
+      reserveeJusquAt: new Date("2026-11-20T22:59:59.999Z"),
+    });
+  });
+
+  it("saisie J, enregistrement J+5 → terme J+60 (le terme normal prime)", () => {
+    expect(basculeVersRendezVous(base(jours(5)))).toEqual({
+      bascule: true,
+      reserveeJusquAt: new Date("2026-10-30T22:59:59.999Z"),
+    });
+  });
+
+  it("avenant enregistré à empreinte inconnue → pas de bascule (motif version)", () => {
+    const enr = jours(5);
+    const a = { ...avenant(enr), texteContratSha256: "0".repeat(64) };
+    expect(
+      basculeVersRendezVous({ ...base(enr), apporteur: { ...base(enr).apporteur, avenant: a } }),
+    ).toEqual({ bascule: false, motif: "version" });
+  });
+
+  it("avenant enregistré à empreinte connue, texte d'avenant réel → bascule", () => {
+    const enr = jours(5);
+    expect(basculeVersRendezVous(base(enr))).toEqual({
+      bascule: true,
+      reserveeJusquAt: new Date("2026-10-30T22:59:59.999Z"),
+    });
+  });
+
+  it("avenant non enregistré → pas de bascule", () => {
+    const enr = jours(5);
+    const a = { ...avenant(enr), statut: "accepte" };
+    expect(
+      basculeVersRendezVous({ ...base(enr), apporteur: { ...base(enr).apporteur, avenant: a } }),
+    ).toEqual({ bascule: false, motif: "version" });
   });
 });
 
@@ -458,12 +706,14 @@ describe("durcissements mineurs (relecture du 25/11)", () => {
 describe("verrous du lot 2 : module pur, aucun branchement", () => {
   const DOSSIER = join(process.cwd(), "src/features/apporteurs-reseau");
 
-  it("regle-attribution.ts n'importe que ./regles", () => {
+  it("regle-attribution.ts n'importe que le contrat 2.8 (empreinte et version) et ./regles", () => {
     const source = readFileSync(join(DOSSIER, "regle-attribution.ts"), "utf8");
     const imports = [...source.matchAll(/\bfrom\s+"([^"]+)"|\bimport\s+"([^"]+)"|import\(/g)].map(
       (m) => m[1] ?? m[2] ?? "import()",
     );
-    expect(imports).toEqual(["./regles"]);
+    // L'empreinte du contrat joint (art. 13.5) vient de `console-texte.ts` : la liste est figée là-bas.
+    // `CONTRAT_VERSION` sert au verrou « la règle ne s'applique jamais à un contrat qui ne la contient pas ».
+    expect(imports).toEqual(["./avenant/console-texte", "./contrat-v2", "./regles"]);
     expect(source).not.toMatch(/process\.env|require\(/);
   });
 });
@@ -769,5 +1019,67 @@ describe("l'interrupteur APPORTEURS_VALIDATION_RDV", () => {
     expect(validationParRendezVousActive()).toBe(false);
     vi.stubEnv("APPORTEURS_VALIDATION_RDV", undefined);
     expect(validationParRendezVousActive()).toBe(false);
+  });
+});
+
+describe("E1 · contrat 2.8 : 30 jours sans nouvelle déclaration après la fin d'une réservation non validée", () => {
+  // Le passage quotidien (7 h UTC) pose echueAt le lendemain du terme, vers 8 h/9 h Paris.
+  const ECHUE = new Date(ajouterJours(FIN, 1).getTime() + 8 * 3_600_000);
+  const terminee = { statut: "terminee" as const, protegeeJusquAt: null };
+  const ligne = (o: Record<string, unknown> = {}) =>
+    versReservationProvisoire(SAISIE, {
+      reserveeJusquAt: FIN,
+      echueAt: ECHUE,
+      valideeAt: null,
+      rendezVousPrisAt: null,
+      ...o,
+    });
+
+  it("une présentation échue occupe encore l'entreprise pendant 30 jours après echueAt", () => {
+    expect(presentationOccupe(terminee, ECHUE, ligne())).toBe(true);
+    expect(presentationOccupe(terminee, ajouterJours(ECHUE, 28), ligne())).toBe(true);
+    expect(presentationOccupe(terminee, ajouterJours(ECHUE, 31), ligne())).toBe(false);
+    expect(presentationOccupe(terminee, ajouterJours(ECHUE, 31), ligne())).toBe(false);
+  });
+
+  it("sans ligne, ou ligne validée, une présentation `terminee` n'occupe rien (comme avant)", () => {
+    expect(presentationOccupe(terminee, ECHUE, null)).toBe(false);
+    expect(presentationOccupe(terminee, ECHUE)).toBe(false);
+    expect(presentationOccupe(terminee, ECHUE, ligne({ valideeAt: ECHUE }))).toBe(false);
+  });
+
+  it("une ligne ramenée par une résiliation (sans echueAt) n'ouvre pas de fenêtre de 30 jours", () => {
+    expect(presentationOccupe(terminee, j(70), ligne({ echueAt: null }))).toBe(false);
+  });
+
+  it("un autre statut (dementie…) n'occupe jamais, ligne échue ou non", () => {
+    expect(presentationOccupe({ statut: "dementie", protegeeJusquAt: null }, ECHUE, ligne())).toBe(
+      false,
+    );
+  });
+
+  it("🔑 point 2 : la fenêtre de 30 jours finit à minuit Paris (jour d'échéance = jour 1), pas 30 × 24 h après l'heure du passage", () => {
+    // Terme le 8 mai ; le passage de 7 h UTC pose echueAt le 9 mai à 9 h Paris.
+    const echue = new Date("2026-05-09T07:00:00.000Z");
+    const l = ligne({ echueAt: echue })!;
+    // Jour 30 = 7 juin : occupée à 23 h 59 Paris, libre le 8 juin à 0 h Paris.
+    expect(reservationOccupe(l, new Date("2026-06-07T21:59:00.000Z"))).toBe(true);
+    expect(reservationOccupe(l, new Date("2026-06-07T22:00:00.000Z"))).toBe(false);
+    // L'ancien calcul (echueAt + 30 × 24 h) gardait l'entreprise jusqu'au 8 juin 9 h Paris.
+    expect(reservationOccupe(l, new Date("2026-06-08T05:00:00.000Z"))).toBe(false);
+    expect(presentationOccupe(terminee, new Date("2026-06-07T21:59:00.000Z"), l)).toBe(true);
+    expect(presentationOccupe(terminee, new Date("2026-06-07T22:00:00.000Z"), l)).toBe(false);
+  });
+
+  it("🔑 point 2 : le passage à l'heure d'été (fin mars) ne décale pas la fin", () => {
+    // Échue le 20 mars à 8 h Paris (UTC+1) → jour 30 = 18 avril ; libre le 19 avril à 0 h Paris (UTC+2).
+    const l = ligne({ echueAt: new Date("2026-03-20T07:00:00.000Z") })!;
+    expect(reservationOccupe(l, new Date("2026-04-18T21:59:00.000Z"))).toBe(true);
+    expect(reservationOccupe(l, new Date("2026-04-18T22:00:00.000Z"))).toBe(false);
+  });
+
+  it("reservationOccupe lit la même fenêtre", () => {
+    expect(reservationOccupe(ligne()!, ajouterJours(ECHUE, 10))).toBe(true);
+    expect(reservationOccupe(ligne()!, ajouterJours(ECHUE, 40))).toBe(false);
   });
 });

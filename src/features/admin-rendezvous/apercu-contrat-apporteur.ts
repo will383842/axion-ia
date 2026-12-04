@@ -20,6 +20,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { peutEngager } from "@/server/auth/habilitations";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { apercuMasque } from "@/features/apporteurs-reseau/apercu-masque";
+import { lireChallengeDuMois } from "@/features/apporteurs-reseau/challenge-donnees";
 import { ouvrirDossierDepuisCandidature } from "@/features/apporteurs-reseau/donnees";
 import { urlDossierExemple } from "@/features/apporteurs-reseau/jeton";
 import type { ApercuLecteur } from "@/lib/email/apercu-lecteur";
@@ -88,10 +89,17 @@ export async function apercuContratApporteurAction(input: {
       };
     }
     const nom = decryptPii(fiche.contactName) ?? "";
+    // Challenge du mois : lu en base comme à l'envoi réel, pour que l'aperçu montre exactement
+    // l'e-mail qui partira (bloc absent s'il n'y a aucun challenge publié en cours).
+    const challenge = await lireChallengeDuMois();
     const rendu = await apercuMasque(
       "apporteur-dossier-lien",
       "fr", // l'envoi réel part toujours en fr (apporteurs-reseau/envois.ts)
-      { contactName: nom.split(" ")[0] ?? nom, dossierUrl: urlDossierExemple() },
+      {
+        contactName: nom.split(" ")[0] ?? nom,
+        dossierUrl: urlDossierExemple(),
+        ...(challenge ? { challengeDuMois: challenge } : {}),
+      },
       email,
     );
     return {

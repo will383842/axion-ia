@@ -1,0 +1,145 @@
+"use server";
+
+/**
+ * Avenant 2.8 (lot S3) — les actions de la CONSOLE. Même garde que la contresignature
+ * existante : droit « contresigner » (`peutEngager`), jamais une liste de rôles écrite ici.
+ * Les règles (éligibilité, J+14, une seule relance, transition `accepte` → `enregistre`) sont
+ * refaites côté serveur dans `console.ts` : l'écran ne fait que proposer.
+ */
+
+import { revalidatePath } from "next/cache";
+import * as Sentry from "@sentry/nextjs";
+
+import { auth } from "@/auth";
+import { peutEngager } from "@/server/auth/habilitations";
+
+import {
+  enregistrerAcceptationAvenant,
+  lireEligiblesAvenant,
+  proposerAvenant,
+  proposerAvenantATous,
+  relancerAvenant,
+  retirerPropositionAvenant,
+  type RetourAvenant,
+} from "./console";
+import { erreurNeutre } from "../nom-erreur-neutre";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function acteur(): Promise<{ id: string } | { erreur: string }> {
+  const session = await auth();
+  if (!session?.user?.id) return { erreur: "Session expirée : reconnectez-vous." };
+  const role = (session.user as { role?: string }).role ?? "";
+  if (!peutEngager(role, "contresigner")) return { erreur: "Réservé aux administrateurs." };
+  return { id: session.user.id };
+}
+
+function rafraichir(apporteurId?: string): void {
+  revalidatePath("/[locale]/[adminPrefix]/apporteurs", "page");
+  if (apporteurId) revalidatePath(`/[locale]/[adminPrefix]/apporteurs/${apporteurId}`, "page");
+}
+
+export async function proposerAvenantAction(input: {
+  apporteurId: string;
+}): Promise<RetourAvenant> {
+  const a = await acteur();
+  if ("erreur" in a) return { ok: false, message: a.erreur };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  try {
+    const r = await proposerAvenant(input.apporteurId.toLowerCase());
+    if (r.ok) rafraichir(input.apporteurId.toLowerCase());
+    return r;
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-proposer" },
+    });
+    return { ok: false, message: "La proposition n'a pas pu être enregistrée." };
+  }
+}
+
+export async function apercuTousEligiblesAction(): Promise<
+  | { ok: true; eligibles: Array<{ id: string; nom: string; versionSignee: string }> }
+  | { ok: false; message: string }
+> {
+  const a = await acteur();
+  if ("erreur" in a) return { ok: false, message: a.erreur };
+  try {
+    return { ok: true, eligibles: await lireEligiblesAvenant() };
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-apercu" },
+    });
+    return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
+  }
+}
+
+export async function proposerAvenantATousAction(): Promise<
+  { ok: true; proposes: number; enEchec: number; message: string } | { ok: false; message: string }
+> {
+  const a = await acteur();
+  if ("erreur" in a) return { ok: false, message: a.erreur };
+  try {
+    const r = await proposerAvenantATous();
+    if (r.ok) rafraichir();
+    return r;
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-proposer-tous" },
+    });
+    return { ok: false, message: "La proposition n'a pas pu être enregistrée." };
+  }
+}
+
+export async function relancerAvenantAction(input: {
+  apporteurId: string;
+}): Promise<RetourAvenant> {
+  const a = await acteur();
+  if ("erreur" in a) return { ok: false, message: a.erreur };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  try {
+    const r = await relancerAvenant(input.apporteurId.toLowerCase());
+    if (r.ok) rafraichir(input.apporteurId.toLowerCase());
+    return r;
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-relancer" },
+    });
+    return { ok: false, message: "La relance n'a pas pu être enregistrée." };
+  }
+}
+
+export async function retirerPropositionAvenantAction(input: {
+  apporteurId: string;
+}): Promise<RetourAvenant> {
+  const a = await acteur();
+  if ("erreur" in a) return { ok: false, message: a.erreur };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  try {
+    const r = await retirerPropositionAvenant(input.apporteurId.toLowerCase());
+    if (r.ok) rafraichir(input.apporteurId.toLowerCase());
+    return r;
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-retirer" },
+    });
+    return { ok: false, message: "La proposition n'a pas pu être retirée." };
+  }
+}
+
+export async function enregistrerAcceptationAvenantAction(input: {
+  apporteurId: string;
+}): Promise<RetourAvenant> {
+  const a = await acteur();
+  if ("erreur" in a) return { ok: false, message: a.erreur };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  try {
+    const r = await enregistrerAcceptationAvenant(input.apporteurId.toLowerCase());
+    if (r.ok) rafraichir(input.apporteurId.toLowerCase());
+    return r;
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-enregistrer" },
+    });
+    return { ok: false, message: "L'acceptation n'a pas pu être enregistrée." };
+  }
+}

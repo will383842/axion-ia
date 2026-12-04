@@ -26,6 +26,8 @@ import {
   type SourceType,
 } from "../constants";
 import { ensureAsciiSlug } from "../utils/slug";
+import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 export interface CreateImageInput {
   /**
@@ -268,6 +270,7 @@ export class ImageBankService {
       deletedAt: null,
       publishedAt: { not: null },
       translations: { some: { languageCode: lang, isPublished: true } },
+      AND: [SANS_IMAGES_RETIREES],
     };
     const orderBy: Prisma.ImageAssetOrderByWithRelationInput[] = [
       { isFeatured: "desc" },
@@ -284,7 +287,7 @@ export class ImageBankService {
         })
       : [];
 
-    if (sameModule.length >= limit) return sameModule;
+    if (sameModule.length >= limit) return visuelsSansPrix(sameModule);
 
     const excludeIds = [imageId, ...sameModule.map((i) => i.id)];
     const filler = await prisma.imageAsset.findMany({
@@ -294,7 +297,7 @@ export class ImageBankService {
       take: limit - sameModule.length,
     });
 
-    return [...sameModule, ...filler];
+    return visuelsSansPrix([...sameModule, ...filler]);
   }
 
   async listGallery(opts: {
@@ -313,6 +316,7 @@ export class ImageBankService {
       deletedAt: null,
       publishedAt: { not: null },
       translations: { some: { languageCode: lang, isPublished: true } },
+      AND: [SANS_IMAGES_RETIREES],
       ...(categorySlug && {
         category: {
           translations: { some: { languageCode: lang, slug: categorySlug } },

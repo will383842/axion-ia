@@ -33,6 +33,13 @@ import { RendezVousApporteur } from "@/components/admin/contacts/RendezVousAppor
 import { ReponsesRecuesApporteur } from "@/components/admin/contacts/ReponsesRecuesApporteur";
 import { PiecesJointesMessage } from "@/components/admin/contacts/PiecesJointesMessage";
 import { BandeauProchaineEtape } from "@/components/admin/contacts/BandeauProchaineEtape";
+import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
+import {
+  lireEmailsAdressesA,
+  peutVoirEmailsDesFiches,
+  type EmailDeLaFiche,
+} from "@/features/admin-emails/emails-de-la-personne";
+import { adressesConnuesDeLaCandidature } from "@/features/apporteurs-reseau/adresses-de-la-personne";
 
 interface Props {
   adminPrefix: string;
@@ -158,6 +165,39 @@ export async function SubmissionDetailContent({
       ? submission.companyName
       : submission.contactName;
   const role = (session.user as { role?: string | null }).role;
+
+  // ── LES E-MAILS ENVOYÉS À CETTE PERSONNE (2026-11-30) ────────────────────
+  // La fiche ne montrait qu'un lien vers le journal, filtré sur la seule
+  // adresse de la candidature. Or `email_logs` rattache chaque ligne à une
+  // entité, et ce rattachement ne couvre pas tous les courriers d'une même
+  // personne : l'e-mail « apporteur-issue-retenu » part sur la clé de sa
+  // CANDIDATURE, un courrier de dossier sur celle de son `ApporteurReseau`.
+  // On lit donc par ADRESSE, avec les DEUX adresses connues de la personne :
+  // celle de la candidature (déjà déchiffrée par `getSubmissionDetailAction`)
+  // et celle de son dossier apporteur, quand elle existe
+  // (`adressesConnuesDeLaCandidature` déchiffre la sienne — les deux champs
+  // sont chiffrés en base, aucune comparaison SQL n'y est possible).
+  //
+  // Réservé aux administrateurs (`peutVoirEmailsDesFiches`) : les objets citent
+  // des montants et des noms de tiers. Et comme l'accusé de réception, ce bloc
+  // est ACCESSOIRE : si le journal ne répond pas, on l'écrit (« illisible ») et
+  // la fiche s'affiche quand même — elle ne tombe jamais pour lui.
+  const voitEmails = peutVoirEmailsDesFiches(role);
+  let adressesEmails: string[] = [];
+  let emailsEnvoyes: EmailDeLaFiche[] = [];
+  let emailsTronques = false;
+  let emailsIllisibles = false;
+  if (voitEmails) {
+    try {
+      adressesEmails = await adressesConnuesDeLaCandidature(submission.id, submission.contactEmail);
+      const lus = await lireEmailsAdressesA(adressesEmails);
+      emailsEnvoyes = lus.emails;
+      emailsTronques = lus.tronque;
+    } catch (err) {
+      emailsIllisibles = true;
+      Sentry.captureException(err, { tags: { ecran: "fiche-message", etape: "emails-envoyes" } });
+    }
+  }
 
   return (
     <AdminPageShell>
@@ -382,6 +422,21 @@ export async function SubmissionDetailContent({
             <ReplyHistory submissionId={submission.id} />
           </>
         )}
+        {/* Le tableau est large (sept colonnes) : il occupe toute la grille.
+            Le composant est partagé par toutes les fiches d'une personne ; ici
+            il ne fait que MONTRER ce que la fiche a lu, et à quelles adresses. */}
+        {voitEmails ? (
+          <div className="admin-card-wide">
+            <EmailsEnvoyesDeLaFiche
+              titre="E-mails envoyés"
+              emails={emailsEnvoyes}
+              base={`/fr/${adminPrefix}`}
+              tronque={emailsTronques}
+              adresses={adressesEmails}
+              panne={emailsIllisibles}
+            />
+          </div>
+        ) : null}
         <details className="admin-card admin-card-wide">
           <summary className="cursor-pointer text-[length:var(--text-admin-sm)] font-semibold text-[color:var(--color-admin-fg-muted)] select-none">
             Informations techniques (données brutes, IP, navigateur)

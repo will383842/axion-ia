@@ -22,6 +22,7 @@ import { prisma } from "@/lib/prisma";
 
 import { lireEtablissementParSiret } from "./annuaire";
 import { siretValide } from "./etablissement-presentation";
+import { ATTENTE_MAX_PAR_ENTREPRISE } from "./file-attente-regles";
 import { constaterManquement } from "./manquement";
 import type { ApercuRendu } from "./apercu-envoi";
 import type { GabaritApporteur } from "./envois";
@@ -45,6 +46,7 @@ import {
   type SourceValidation,
 } from "./validation-rendez-vous";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { erreurNeutre } from "./nom-erreur-neutre";
 
 export type EtatAction =
   { etat: "initial" } | { etat: "ok"; message: string } | { etat: "erreur"; message: string };
@@ -119,9 +121,22 @@ export async function creerPresentationAction(
     });
     if (!r.ok) return { etat: "erreur", message: r.message };
     rafraichir();
+    if (r.attente === "file_complete")
+      return {
+        etat: "ok",
+        message: `Enregistrée, mais l'entreprise est déjà prise en charge et sa file d'attente est complète (${ATTENTE_MAX_PAR_ENTREPRISE} déclarations) : celle-ci n'entre pas dans la file d'attente ; elle reste enregistrée mais écartée.`,
+      };
+    if (r.attente === "en_attente")
+      return {
+        etat: "ok",
+        message:
+          "Enregistrée : l'entreprise est déjà prise en charge, la déclaration est en file d'attente.",
+      };
     return { etat: "ok", message: "Enregistrée : elle est dans « À traiter »." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-presentation-creer" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-presentation-creer" },
+    });
     return { etat: "erreur", message: "Enregistrement impossible. Réessayez." };
   }
 }
@@ -184,7 +199,9 @@ export async function apercuReponseAction(s: SaisieReponse): Promise<ApercuRepon
     const r = await apercuReponse(l.id, l.reponse, l);
     return r.ok ? { etat: "apercu", emails: r.emails } : { etat: "erreur", message: r.message };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-presentation-apercu" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-presentation-apercu" },
+    });
     return { etat: "erreur", message: "Aperçu impossible. Réessayez." };
   }
 }
@@ -203,7 +220,9 @@ export async function repondreAction(
     rafraichir();
     return r.ok ? { etat: "ok", message: r.message } : { etat: "erreur", message: r.message };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-presentation-repondre" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-presentation-repondre" },
+    });
     return { etat: "erreur", message: "Réponse impossible. Réessayez." };
   }
 }
@@ -269,7 +288,9 @@ export async function constaterManquementAction(
     revalidatePath(adminPath("fr", "apporteurs/commissions"));
     return { etat: "ok", message: r.message };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-manquement" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-manquement" },
+    });
     return { etat: "erreur", message: "Le manquement n'a pas pu être enregistré. Réessayez." };
   }
 }
@@ -345,6 +366,23 @@ export async function validerPropositionAction(
         etat: "erreur",
         message: "Indiquez la date et l'heure où le rendez-vous a eu lieu.",
       };
+    // Rencontre : « Pris (convenu) le » obligatoire, jamais postérieur à la création de la
+    // proposition ni à maintenant (les bornes de la règle sont refaites dans la transaction).
+    let prisAt: Date | undefined;
+    if (pr.rendezVousCle.startsWith("rencontre:")) {
+      const brut = texte(fd, "prisLe");
+      if (!brut)
+        return { etat: "erreur", message: "Indiquez le jour où ce rendez-vous a été convenu." };
+      const saisi = instantSaisi(brut);
+      if (!saisi) return { etat: "erreur", message: "Date de prise du rendez-vous illisible." };
+      if (saisi.getTime() > pr.creeAt.getTime() || saisi.getTime() > Date.now())
+        return {
+          etat: "erreur",
+          message:
+            "La date de prise ne peut pas être postérieure à la création de la proposition ni à aujourd'hui.",
+        };
+      prisAt = saisi;
+    }
     const r = await validerParRendezVous({
       presentationId: pr.presentationId,
       rendezVousCle: pr.rendezVousCle,
@@ -352,11 +390,14 @@ export async function validerPropositionAction(
       source: sourceDeLaCle(pr.rendezVousCle),
       propositionId: pr.id,
       acteurId: acteur.id,
+      ...(prisAt ? { prisAt } : {}),
     });
     if (r.ok) rafraichir();
     return messageValidation(r);
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-validation-rdv" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-validation-rdv" },
+    });
     return { etat: "erreur", message: "La validation a échoué. Réessayez dans un instant." };
   }
 }
@@ -374,13 +415,18 @@ export async function ecarterPropositionAction(
   if (!UUID.test(id)) return { etat: "erreur", message: "Proposition inconnue." };
   // Écarter peut libérer l'entreprise pour un autre apporteur : confirmation vérifiée ici.
   if (texte(fd, "confirmer") !== "oui") return { etat: "erreur", message: MESSAGE_CONFIRMER };
+  const motif = texte(fd, "motif").slice(0, 200);
+  if (!motif)
+    return { etat: "erreur", message: "Indiquez le motif de l'écartement (en quelques mots)." };
   try {
-    const r = await ecarterProposition(id, acteur.id);
+    const r = await ecarterProposition(id, acteur.id, motif);
     if (!r.ok) return { etat: "erreur", message: r.message };
     rafraichir();
     return { etat: "ok", message: "Proposition écartée (elle reste conservée)." };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-ecarter-proposition" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-ecarter-proposition" },
+    });
     return { etat: "erreur", message: "Impossible d'écarter. Réessayez." };
   }
 }
@@ -411,10 +457,14 @@ export async function saisirRendezVousAction(_prev: EtatAction, fd: FormData): P
     return { etat: "erreur", message: "Indiquez le jour où ce rendez-vous a été convenu." };
   const prisAt = instantSaisi(prisBrut);
   if (!prisAt) return { etat: "erreur", message: "Date de prise du rendez-vous illisible." };
+  const motif = texte(fd, "motif").slice(0, 200);
+  if (!motif)
+    return { etat: "erreur", message: "Indiquez le motif de cette saisie (en quelques mots)." };
   if (texte(fd, "confirmer") !== "oui") return { etat: "erreur", message: MESSAGE_CONFIRMER };
   try {
     const r = await validerParRendezVous({
       presentationId,
+      motif,
       rendezVousCle: null,
       prisAt,
       tenuAt,
@@ -425,7 +475,9 @@ export async function saisirRendezVousAction(_prev: EtatAction, fd: FormData): P
     if (r.ok) rafraichir();
     return messageValidation(r);
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "apporteurs-saisie-rdv" } });
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-saisie-rdv" },
+    });
     return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
   }
 }

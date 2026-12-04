@@ -144,9 +144,11 @@ async function collectImageBankUrls(siteUrl: string): Promise<string[]> {
   }
   try {
     const { prisma } = await import("../src/lib/prisma");
+    const { TRADUCTION_SANS_RETIREES } = await import("../src/lib/galerie/images-retirees");
     const translations = await prisma.imageAssetTranslation.findMany({
       where: {
         isPublished: true,
+        AND: [TRADUCTION_SANS_RETIREES],
         image: {
           deletedAt: null,
           isActive: true,

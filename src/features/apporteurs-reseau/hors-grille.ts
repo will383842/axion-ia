@@ -17,6 +17,7 @@
 // fois dix jours avant et une fois le jour du dépassement, et porte ses deux gestes.
 // Aucun `server-only` : le passage quotidien (worker) l'appelle.
 
+import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
@@ -27,7 +28,7 @@ import { dateFr } from "./autofacture-donnees";
 import { dejaEnvoye } from "./commissions";
 import { envoyer } from "./envois";
 import { litigeDisponible } from "./litige";
-import { ajouterJours, PALIERS_FORMATION } from "./regles";
+import { ajouterJours, estPalierFormation } from "./regles";
 
 export const DELAI_HORS_GRILLE_JOURS = 60;
 export const ALERTE_AVANT_ECHEANCE_JOURS = 10;
@@ -43,8 +44,7 @@ export const LIBELLE_ACTIVITE_A_CLASSER = "Activité à classer";
 /** Le repère de la ligne « à qualifier ». */
 export function libelleAQualifier(l: { activite: string | null; palier: string | null }): string {
   if (l.palier === PALIER_HORS_GRILLE) return LIBELLE_HORS_GRILLE;
-  if (l.activite === "formation" && !PALIERS_FORMATION.some((p) => p.id === l.palier))
-    return LIBELLE_PALIER_A_CHOISIR;
+  if (l.activite === "formation" && !estPalierFormation(l.palier)) return LIBELLE_PALIER_A_CHOISIR;
   return LIBELLE_ACTIVITE_A_CLASSER;
 }
 
@@ -81,6 +81,8 @@ export async function alerterHorsGrille(maintenant: Date = new Date()): Promise<
     where: {
       statut: "a_qualifier",
       parrainage: false,
+      // Une prime de challenge n'a ni commande ni palier à choisir.
+      activite: { not: ACTIVITE_PRIME_CHALLENGE },
       // Une ligne suspendue (contestation écrite du client, art. 4.2 bis) attend l'issue.
       ...((await litigeDisponible()) ? { litigeDepuis: null } : {}),
     },

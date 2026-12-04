@@ -74,7 +74,7 @@
 // ⚠️ Tourne dans le worker (tsx, hors Next) : aucun `server-only` ici ni dans
 // ce que ce module importe.
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -318,7 +318,7 @@ export async function passerInvitationsAuto(
       else compter(issue);
     } catch (err) {
       aReessayer++;
-      Sentry.captureException(err, { tags: { action: "invitation-auto", step: "fiche" } });
+      capturerException(err, { tags: { action: "invitation-auto", step: "fiche" } });
     }
   }
 
@@ -362,7 +362,7 @@ export async function passerInvitationsAuto(
       else compter(issue);
     } catch (err) {
       aReessayer++;
-      Sentry.captureException(err, { tags: { action: "invitation-auto", step: "filet-vsl" } });
+      capturerException(err, { tags: { action: "invitation-auto", step: "filet-vsl" } });
     }
   }
 

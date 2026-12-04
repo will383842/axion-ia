@@ -75,22 +75,29 @@ export function texteAcceptation(cle: string, version: string): string | undefin
 export const PIECES_POUR_SIGNER = ["identite", "rib"] as const;
 export const PIECES_FACULTATIVES = ["rc_pro"] as const;
 export const PIECES_VIGILANCE = ["vigilance", "immatriculation"] as const;
-export type TypePiece = "identite" | "rib" | "rc_pro" | "vigilance" | "immatriculation";
+export type TypePiece =
+  "identite" | "rib" | "rc_pro" | "vigilance" | "immatriculation" | "autre" | "photo";
 
 export const LIBELLE_PIECE: Readonly<Record<TypePiece, string>> = {
   identite: "Pièce d'identité",
   rib: "RIB",
   rc_pro: "Attestation d'assurance RC pro",
   vigilance: "Attestation URSSAF de vigilance",
-  immatriculation: "Extrait d'immatriculation (Kbis ou extrait RNE)",
+  immatriculation: "Justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE)",
+  autre: "Autre pièce",
+  photo: "Photo",
 };
 
 export const AIDE_PIECE: Readonly<Record<TypePiece, string>> = {
-  identite: "Carte d'identité ou passeport. Supprimée dès qu'elle est vérifiée.",
+  identite: "Carte d'identité ou passeport. Gardée pendant la durée du contrat, puis 5 ans.",
   rib: "À votre nom ou à celui de votre société.",
   rc_pro: "Facultatif : seulement si vous en avez une.",
   vigilance: "Gratuite, à télécharger dans votre espace URSSAF. Moins de 6 mois.",
-  immatriculation: "Gratuit sur data.inpi.fr.",
+  immatriculation:
+    "Extrait Kbis, extrait du Registre national des entreprises (RNE) ou avis de situation SIRENE, téléchargeable en quelques minutes sur annuaire-entreprises.data.gouv.fr. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle (micro-entreprise).",
+  autre: "Déposée par l'équipe, jamais demandée à l'apporteur.",
+  photo:
+    "Photo de la personne, pour la console seulement : jamais demandée ni montrée à l'apporteur.",
 };
 
 export const MOTIFS_A_RETRANSMETTRE = [

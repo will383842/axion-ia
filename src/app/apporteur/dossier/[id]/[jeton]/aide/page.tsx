@@ -17,6 +17,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranInvalide } from "../Coquille";
+import { EspaceCadre } from "../EspaceCadre";
 
 import { FormulaireAide } from "./FormulaireAide";
 
@@ -44,16 +45,38 @@ export default async function AideApporteurPage({ params }: PageProps) {
     );
   }
 
-  return (
-    <Coquille titre={TEXTES_AIDE.titre} sansAide>
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  // Le CADRE (menu de l'espace) n'ouvre que la branche SIGNÉE hors mode restreint. L'aide reste
+  // ouverte en mode restreint (et avant la signature) : là, la coquille simple, sans menu.
+  const sousContrat = !dossier.restreint && etatDeLaPage(dossier.statut) === "signe";
+
+  const contenu = (
+    <>
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{TEXTES_AIDE.intro}</p>
       <FormulaireAide envoyerAction={envoyerDemandeAide.bind(null, dossier.id, jeton)} />
       <a
-        href={`/apporteur/dossier/${dossier.id}/${jeton}`}
+        href={base}
         className="text-terracotta-deep focus-visible:outline-terracotta mt-8 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
       >
         {TEXTES_AIDE.retour}
       </a>
+    </>
+  );
+
+  return sousContrat ? (
+    <EspaceCadre
+      actif="aide"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre={TEXTES_AIDE.titre}
+    >
+      {contenu}
+    </EspaceCadre>
+  ) : (
+    <Coquille titre={TEXTES_AIDE.titre} sansAide>
+      {contenu}
     </Coquille>
   );
 }

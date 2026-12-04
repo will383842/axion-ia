@@ -7,8 +7,9 @@
  */
 
 import { ajouterJoursOuvres, estJourFerieFrance } from "@/lib/jours-ouvres";
-import { PALIERS_FORMATION } from "./regles";
+import { PALIERS_FORMATION, PALIERS_FORMATION_LONGUE } from "./regles";
 import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
+import { designationPrime, estPrimeChallenge } from "./prime-challenge";
 import { sirenValide } from "./regles-dossier";
 import type { AutofactureData } from "@/server/qualiopi/documents/templates/autofacture-honoraires";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
@@ -31,6 +32,8 @@ export interface CommissionPourAutofacture {
   readonly palier: string | null;
   readonly parrainage: boolean;
   readonly montantCents: number | null;
+  /** Prime d'un challenge : titre du challenge, lu par l'appelant (absent : « Prime exceptionnelle »). */
+  readonly titrePrime?: string | null;
   /** Art. 4.1 bis : prix public de la formation et prix réellement facturé (HT), s'ils sont connus. */
   readonly prixPublicHtCents?: number | null;
   readonly factureHtCents?: number | null;
@@ -123,6 +126,8 @@ export function designationCommission(c: CommissionPourAutofacture): string {
   // Art. 4.6 : aucun montant par filleul. Ni prix facturé, ni prix public, ni palier du filleul.
   // Art. 4.6 : une ligne unique, sans identité du filleul, sans commande, prix ni commission.
   if (c.parrainage) return LIBELLE_PARRAINAGE;
+  // Prime exceptionnelle d'un challenge : aucune commande, aucun palier ni prix à rappeler.
+  if (estPrimeChallenge(c)) return designationPrime(c.titrePrime);
   // Complément : le client a de nouveau payé la commande après une reprise ou une réduction.
   if (c.palier?.startsWith(PREFIXE_PALIER_COMPLEMENT))
     return `Commission d'apport (${c.activite}) — complément : le client a de nouveau payé la commande (art. 4.5)`;
@@ -141,8 +146,16 @@ export function designationCommission(c: CommissionPourAutofacture): string {
     paliers && c.prixPublicHtCents != null
       ? Math.round(c.prixPublicHtCents / paliers.prixCents)
       : 1;
+  // 3 jours ou plus : le prix public porté est celui de toutes les journées.
+  const longue = PALIERS_FORMATION_LONGUE.find((p) => p.id === c.palier);
+  const journees =
+    longue && c.prixPublicHtCents != null
+      ? Math.round(c.prixPublicHtCents / longue.prixJourCents)
+      : 0;
   const palier = c.palier
-    ? ` — palier ${c.palier}${sessions > 1 ? ` × ${sessions} sessions` : ""}`
+    ? ` — palier ${c.palier}${
+        journees > 0 ? ` × ${journees} journées` : sessions > 1 ? ` × ${sessions} sessions` : ""
+      }`
     : "";
   const prix =
     c.prixPublicHtCents != null && c.factureHtCents != null
@@ -430,7 +443,8 @@ export function echeancePaiement(emission: Date, paiementIntegral?: Date | null)
   return new Date(Date.UTC(a!, m! - 1, j! + ECHEANCE_JOURS, 12));
 }
 
-function estOuvre(d: Date): boolean {
+/** Jour OUVRÉ de Paris : ni samedi, ni dimanche, ni férié. Partagé avec le relevé mensuel. */
+export function estJourOuvreParis(d: Date): boolean {
   const jour = new Intl.DateTimeFormat("en-US", {
     timeZone: "Europe/Paris",
     weekday: "short",
@@ -444,7 +458,7 @@ function estOuvre(d: Date): boolean {
  */
 export function dateEncaissementRetenue(constateLe: Date): Date {
   const d = new Date(constateLe.getTime());
-  while (!estOuvre(d)) d.setTime(d.getTime() + 86_400_000);
+  while (!estJourOuvreParis(d)) d.setTime(d.getTime() + 86_400_000);
   return d;
 }
 
