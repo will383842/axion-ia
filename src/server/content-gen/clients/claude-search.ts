@@ -39,6 +39,25 @@ export const MAX_AFFIRMATIONS = 12;
  */
 export const JETONS_ENTREE_PAR_RECHERCHE = 30_000;
 export const MAX_TOKENS_SORTIE = 4000;
+/**
+ * Plafond de sortie d'un appel « dossier de preuves » / « vérification finale ». La sortie compte
+ * les textes écrits entre les tours de recherche ET la réflexion : 4000 jetons ne suffisaient plus
+ * (stop_reason `max_tokens`, coût perdu). Appel non diffusé : on reste sous la limite au-delà de
+ * laquelle l'API exige le flux (streaming).
+ */
+export const MAX_TOKENS_SORTIE_BASE = 8000;
+export const MAX_TOKENS_SORTIE_PAR_ELEMENT = 300;
+/** Plafond dur, y compris à la reprise. Au-delà, le flux serait requis. */
+export const MAX_TOKENS_SORTIE_REPRISE = 16_000;
+
+/** Plafond de sortie proportionné au nombre d'éléments à rendre (preuves, phrases). */
+export function plafondSortie(elements: number): number {
+  const n = Number.isFinite(elements) && elements > 0 ? Math.floor(elements) : 0;
+  return Math.min(
+    MAX_TOKENS_SORTIE_REPRISE,
+    MAX_TOKENS_SORTIE_BASE + MAX_TOKENS_SORTIE_PAR_ELEMENT * n,
+  );
+}
 
 export type StatutAffirmation = "verifiee" | "refutee" | "non-verifiee";
 
@@ -201,6 +220,8 @@ export function fraisFixesMaxUsd(
   /** Lectures de page (`web_fetch`) : gratuites, mais leur texte compte en entrée. */
   lecturesPages = 0,
   jetonsParLecture = 0,
+  /** Plafond de sortie de l'appel : la réservation doit couvrir ce que l'appel peut produire. */
+  maxTokens: number = MAX_TOKENS_SORTIE,
 ): number {
   return (
     n * PRIX_RECHERCHE_USD +
@@ -208,7 +229,7 @@ export function fraisFixesMaxUsd(
       MODELES.court,
       JETONS_ENTREE_PAR_RECHERCHE * ((n * (n + 1)) / 2 + n * lecturesPages) +
         lecturesPages * jetonsParLecture * (n + lecturesPages + 1),
-      MAX_TOKENS_SORTIE * Math.max(1, n + lecturesPages),
+      maxTokens * Math.max(1, n + lecturesPages),
       0,
       0,
     )

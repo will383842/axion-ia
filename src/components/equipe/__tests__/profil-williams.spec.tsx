@@ -98,7 +98,7 @@ describe("fiche Williams rendue — accessibilité et contenu", () => {
     const { container } = rendre();
     const r = container.querySelector(".speakable[data-answer]");
     expect(r?.getAttribute("itemprop")).toBe("text");
-    expect(r?.textContent).toMatch(/^Williams Jullin dirige Axion-IA, la startup française/);
+    expect(r?.textContent).toMatch(/^Williams Jullin dirige Axion-IA, la start-up française/);
   });
 
   it("date visible dans une balise <time> égale à la date de révision", () => {
@@ -120,7 +120,7 @@ describe("fiche Williams rendue — accessibilité et contenu", () => {
     const d = container.querySelectorAll("details");
     expect(d).toHaveLength(10);
     expect(d[0]?.querySelector("summary h3")).not.toBeNull();
-    expect(d[0]?.textContent).toMatch(/startup française/);
+    expect(d[0]?.textContent).toMatch(/start-up française/);
   });
 
   it("aucun mot interdit dans le HTML", () => {

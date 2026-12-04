@@ -79,10 +79,26 @@ export function lundiDe(jour: string): string {
   return ajouterJours(jour, -decalage);
 }
 
-/** `galerie` n'existe pas côté moteur : traité comme `autre` (aucune règle propre). */
+/**
+ * Le moteur garde son vocabulaire d'avant le lot 27 : les nouveaux types de mesure sont
+ * ramenés à leur ancien rang pour que les règles du moteur ne changent pas.
+ */
+const TYPE_MOTEUR: Readonly<Record<string, TypePage>> = {
+  galerie: "autre",
+  tour_france: "autre",
+  apporteur: "autre",
+  video: "autre",
+  accueil: "offre",
+  journee_ia: "offre",
+  outil: "offre",
+  emploi: "institutionnel",
+  avis: "institutionnel",
+  equipe: "institutionnel",
+  legal: "institutionnel",
+};
 function typeMoteur(chemin: string): TypePage {
   const t = typePageDepuisChemin(chemin);
-  return t === "galerie" ? "autre" : t;
+  return TYPE_MOTEUR[t] ?? (t as TypePage);
 }
 
 interface Cumul {

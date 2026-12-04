@@ -246,13 +246,13 @@
     "ariaLabel": "Fil d'Ariane"
   },
   "press": {
-    "metaTitle": "Espace presse Axion-IA · kit média & communiqués",
-    "metaDescription": "Espace presse Axion-IA — boilerplate, kit médias, communiqués, porte-parole et contact dédié journalistes, FR + EN.",
+    "metaTitle": "Espace presse Axion-IA : faits clés, kit média, communiqués",
+    "metaDescription": "Journalistes : la présentation d’Axion-IA en 60 mots, les faits clés, les communiqués datés. Visuels libres de droits (CC BY 4.0), logos, contact presse.",
     "heroEyebrow": "Espace presse",
-    "heroTitle": "Ressources",
+    "heroTitle": "Espace",
     "heroTitleEm": "presse",
-    "heroTitleTail": " Axion-IA",
-    "heroDescription": "Tout pour parler d'Axion-IA en confiance : boilerplate vérifié, faits clés, communiqués datés, logos et visuels libres de droits, et un contact presse qui répond en français comme en anglais.",
+    "heroTitleTail": " Axion-IA : présentation, faits clés, visuels",
+    "heroDescription": "L’espace presse d’Axion-IA, start-up française de l’IA en entreprise, rassemble ce qu’un journaliste peut reprendre : une présentation en soixante mots, les faits clés, les communiqués datés, des visuels libres de droits (licence CC BY 4.0), les logos et un contact presse.",
     "heroCtaPrimary": "Télécharger le kit presse",
     "heroCtaSecondary": "Contacter le service presse",
     "pitchEyebrow": "Pitch presse",
