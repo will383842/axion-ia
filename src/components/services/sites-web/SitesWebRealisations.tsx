@@ -24,8 +24,8 @@ interface Realisation {
   readonly sectorEn: string;
   readonly titleFr: string;
   readonly titleEn: string;
-  readonly metricFr: string;
-  readonly metricEn: string;
+  readonly metricFr?: string;
+  readonly metricEn?: string;
   readonly outcomeFr: string;
   readonly outcomeEn: string;
   readonly image: string;
@@ -63,8 +63,6 @@ const REALISATIONS: ReadonlyArray<Realisation> = [
     sectorEn: "Showcase site & customer service",
     titleFr: "Chatbot RAG greffé sur l'existant",
     titleEn: "RAG chatbot grafted on existing site",
-    metricFr: "80 % de questions auto",
-    metricEn: "80% questions auto-resolved",
     outcomeFr: "Assistant ancré sur le contenu du site, réponses fondées sur le contenu, 24h/7j.",
     outcomeEn: "Assistant grounded in the site content, answers based on the content, 24/7.",
     image: "/images/axion-ia-traitement-reclamations-312-semaine-4-minutes-ia-banniere.webp",
@@ -77,8 +75,6 @@ const REALISATIONS: ReadonlyArray<Realisation> = [
     sectorEn: "E-commerce",
     titleFr: "Personnalisation temps réel",
     titleEn: "Real-time personalisation",
-    metricFr: "+18 % d'engagement",
-    metricEn: "+18% engagement",
     outcomeFr:
       "Contenu, CTAs et offres adaptés au profil de chaque visiteur — sans cookie tiers, RGPD strict.",
     outcomeEn:
@@ -94,8 +90,6 @@ const REALISATIONS: ReadonlyArray<Realisation> = [
     sectorEn: "Media & content publisher",
     titleFr: "Génération éditoriale assistée",
     titleEn: "Assisted editorial generation",
-    metricFr: "6 formats en 4 min",
-    metricEn: "6 formats in 4 min",
     outcomeFr:
       "Pipeline conforme HCU 2024 + AI Act : brief unique décliné en blog, fiches, FAQ et réseaux.",
     outcomeEn:
@@ -110,8 +104,6 @@ const REALISATIONS: ReadonlyArray<Realisation> = [
     sectorEn: "Client portal / member area",
     titleFr: "Self-care augmenté par l'IA",
     titleEn: "AI-augmented self-care",
-    metricFr: "−60 % de charge support",
-    metricEn: "−60% support load",
     outcomeFr:
       "Chatbot RAG sur vos contenus, relances automatiques, personnalisation par profil client.",
     outcomeEn:
@@ -127,8 +119,6 @@ const REALISATIONS: ReadonlyArray<Realisation> = [
     sectorEn: "Existing web application",
     titleFr: "Search sémantique sans refonte",
     titleEn: "Semantic search without rebuild",
-    metricFr: "−40 % tickets niveau 1",
-    metricEn: "−40% level-1 tickets",
     outcomeFr: "Recherche par le sens dans la doc et l'interface, greffée via API — zéro downtime.",
     outcomeEn: "Meaning-based search across docs and UI, grafted via API — zero downtime.",
     image: "/images/axion-ia-accueil-client-vip-automatique-onboarding-crm-banniere.webp",
@@ -141,8 +131,6 @@ const REALISATIONS: ReadonlyArray<Realisation> = [
     sectorEn: "B2B platform & CRM",
     titleFr: "Suggestions & scoring intelligents",
     titleEn: "Smart suggestions & scoring",
-    metricFr: "+40 % de RDV qualifiés",
-    metricEn: "+40% qualified meetings",
     outcomeFr: "Recommandations et relances au bon moment, branchées sur vos données métier.",
     outcomeEn: "Recommendations and follow-ups at the right time, wired to your business data.",
     image: "/images/axion-ia-crm-scoring-contacts-action-automatique-bon-moment-banniere.webp",
@@ -155,8 +143,6 @@ const REALISATIONS: ReadonlyArray<Realisation> = [
     sectorEn: "Back-office & web operations",
     titleFr: "Automatisations métier intégrées",
     titleEn: "Integrated business automations",
-    metricFr: "−30 % de tâches manuelles",
-    metricEn: "−30% manual tasks",
     outcomeFr:
       "Workflows déclenchés par l'IA dans la plateforme — bénéfices concrets, mesurables, durables.",
     outcomeEn:
@@ -193,12 +179,14 @@ function RealisationCard({ item, isFr }: { item: Realisation; isFr: boolean }): 
         <h3 className="text-fg mt-2 text-[17px] leading-snug font-semibold tracking-tight">
           {isFr ? item.titleFr : item.titleEn}
         </h3>
-        <p
-          className="text-terracotta mt-3 text-2xl leading-none font-semibold tracking-tight"
-          style={{ fontFamily: "var(--font-serif)" }}
-        >
-          {isFr ? item.metricFr : item.metricEn}
-        </p>
+        {(isFr ? item.metricFr : item.metricEn) ? (
+          <p
+            className="text-terracotta mt-3 text-2xl leading-none font-semibold tracking-tight"
+            style={{ fontFamily: "var(--font-serif)" }}
+          >
+            {isFr ? item.metricFr : item.metricEn}
+          </p>
+        ) : null}
         <p className="text-fg-soft mt-2 text-[13.5px] leading-relaxed">
           {isFr ? item.outcomeFr : item.outcomeEn}
         </p>
@@ -233,13 +221,13 @@ export function SitesWebRealisations({ isFr }: { isFr: boolean }): ReactNode {
               className="text-terracotta mx-2 italic"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              {isFr ? "livrés et mesurés" : "delivered and measured"}
+              {isFr ? "pensés pour votre métier" : "designed for your business"}
             </span>
           </h2>
           <p className="text-fg-soft max-w-2xl text-lg leading-relaxed sm:text-xl">
             {isFr
-              ? "Nouvelle plateforme ou augmentation de l'existant — du site vitrine au SaaS B2B, chaque mission part d'un besoin et se termine par un résultat mesurable."
-              : "New platform or augmentation of an existing one — from showcase site to B2B SaaS, every engagement starts from a need and ends with a measurable result."}
+              ? "Nouvelle plateforme ou augmentation de l'existant — du site vitrine au SaaS B2B, chaque mission part d'un besoin réel."
+              : "New platform or augmentation of an existing one — from showcase site to B2B SaaS, every engagement starts from a real need."}
           </p>
         </header>
       </Container>

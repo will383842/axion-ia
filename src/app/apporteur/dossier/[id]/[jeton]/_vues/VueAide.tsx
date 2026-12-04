@@ -7,29 +7,29 @@
 
 import { TEXTES_AIDE } from "@/features/apporteurs-reseau/demande-aide-textes";
 
-import { FormulaireAide } from "../aide/FormulaireAide";
-
 import { ActionReservee } from "./ActionReservee";
 import { estConsole, type ContexteEspace } from "./contexte";
 
-type Envoyer = React.ComponentProps<typeof FormulaireAide>["envoyerAction"];
-
 export function VueAide({
   ctx,
-  envoyerAction,
+  formulaire,
 }: {
   ctx: ContexteEspace;
-  /** Action serveur de l'apporteur (déjà liée à son id et à son jeton). Ignorée en console. */
-  envoyerAction?: Envoyer;
+  /**
+   * Le formulaire réel (composant client), construit par la PAGE de l'apporteur et passé en
+   * propriété : cette vue n'importe aucun composant client, donc la page console (lecture
+   * seule) n'en embarque aucun. Ignoré en console.
+   */
+  formulaire?: React.ReactNode;
 }): React.JSX.Element {
   const enConsole = estConsole(ctx);
   return (
     <>
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{TEXTES_AIDE.intro}</p>
-      {enConsole || !envoyerAction ? (
+      {enConsole || !formulaire ? (
         <ActionReservee libelle="Envoyer une demande d'aide" />
       ) : (
-        <FormulaireAide envoyerAction={envoyerAction} />
+        formulaire
       )}
       {enConsole ? null : (
         <a
