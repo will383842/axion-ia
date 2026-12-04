@@ -71,17 +71,18 @@ describe("migration neutralisation_sans_suppression (colonnes)", () => {
     expect(sansCommentaires(lire(COLONNES, "rollback.sql")).trim()).toBe("");
   });
 
-  it("schema.prisma déclare désormais toutes ces colonnes (39-2, 39-3 et 39-4 faits)", () => {
+  it("schema.prisma déclare désormais ces colonnes (39-2, 39-3 et 39-4 faits)", () => {
     const schema = readFileSync(join(process.cwd(), "prisma", "schema.prisma"), "utf8");
-    for (const [nom, col] of [
-      ["EmailOutbox", "efface_le"],
-      ["ClientContactAdresse", "efface_le"],
-      ["ApporteurReseau", "efface_le"],
-      ["ApporteurReseauRetrait", "remis_le"],
-      ["ApporteurReseauRetrait", "remis_par"],
-    ]) {
+    const attendues: Array<[string, RegExp]> = [
+      ["EmailOutbox", /"efface_le"/],
+      ["ClientContactAdresse", /"efface_le"/],
+      ["ApporteurReseau", /"efface_le"/],
+      ["ApporteurReseauRetrait", /"remis_le"/],
+      ["ApporteurReseauRetrait", /"remis_par"/],
+    ];
+    for (const [nom, motif] of attendues) {
       const bloc = schema.match(new RegExp(`model ${nom} \\{[\\s\\S]*?\\n\\}`))?.[0] ?? "";
-      expect(bloc, nom).toContain(`"${col}"`);
+      expect(bloc, nom).toMatch(motif);
     }
   });
 
