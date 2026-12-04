@@ -131,6 +131,33 @@ describe("pièces de « Votre acceptation est enregistrée »", () => {
     );
   });
 
+  it("contrat 2.8 retouché APRÈS l'acceptation : l'enregistrement passe si le PDF accepté est déjà posé", async () => {
+    const autre = "a".repeat(64);
+    const p = ligne().preuve;
+    const cle = `apporteurs/${ID}/contrat-2.8-${autre.slice(0, 16)}.pdf`;
+    h.objets.set(cle, 11); // posé au clic d'acceptation
+    const r = await piecesDeLAvenantEnregistre(
+      ID,
+      ligne({ texteContratSha256: autre, preuve: { ...p, texteContratSha256: autre } }),
+    );
+    expect(r.ok).toBe(true);
+    expect(h.rendus).not.toContain("contrat");
+  });
+
+  it("contrat retouché et PDF jamais posé : refus qui dit la marche à suivre, sans promettre une reprise", async () => {
+    const autre = "b".repeat(64);
+    const p = ligne().preuve;
+    const r = await piecesDeLAvenantEnregistre(
+      ID,
+      ligne({ texteContratSha256: autre, preuve: { ...p, texteContratSha256: autre } }),
+    );
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.message).toMatch(/équipe technique/i);
+      expect(r.message).not.toMatch(/Réessayez ensuite/);
+    }
+  });
+
   it("le contrat joint est bien celui dont l'empreinte est celle de la preuve", () => {
     expect(TEXTE_CONTRAT_SHA256).toBe(sha256Texte(CONTRAT_V2_MARKDOWN));
   });

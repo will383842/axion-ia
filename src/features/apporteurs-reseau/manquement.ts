@@ -301,7 +301,7 @@ export async function prevenir(
             }
           : {}),
       },
-      { libelle: "Manquement constaté (art. 4.5 bis), avec les faits" },
+      { libelle: "Manquement constaté (art. 4.5 bis), avec les faits", apporteurId },
     );
   } catch (err) {
     // Prévenir ne doit jamais faire échouer le geste : on signale, sans donnée personnelle.

@@ -27,7 +27,10 @@ import { randomUUID } from "node:crypto";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
+import { jobIdDejaGare } from "@/server/email/outbox-service";
+
 import { jourParis } from "./autofacture-donnees";
+import { dejaEnvoye } from "./commissions";
 import { envoyer } from "./envois";
 import { euros, ajouterMois } from "./regles";
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
@@ -202,6 +205,8 @@ export async function lireResiliationEnCours(apporteurId: string): Promise<{
   dernierJourLe: string;
   /** `false` : l'e-mail de notification n'est pas parti (la fiche le dit et propose le renvoi). */
   emailNotifEnvoye: boolean;
+  /** `true` : l'e-mail attend une relecture dans la corbeille (pas une panne, rien à renvoyer). */
+  emailNotifEnAttente: boolean;
 } | null> {
   try {
     const r = await prisma.apporteurResiliation.findUnique({
@@ -214,11 +219,16 @@ export async function lireResiliationEnCours(apporteurId: string): Promise<{
         emailNotifEnvoyeAt: true,
       },
     });
+    const enAttente =
+      r && !r.executeeAt && r.emailNotifEnvoyeAt == null
+        ? (await jobIdDejaGare(`resiliation-notif-${apporteurId}`)) === true
+        : false;
     return r && !r.executeeAt
       ? {
           notifieeLe: jourLong(r.notifieeLe),
           effetLe: jourLong(r.effetLe),
           emailNotifEnvoye: r.emailNotifEnvoyeAt != null,
+          emailNotifEnAttente: enAttente,
           // Effet déjà atteint (11.2 / 12.5 dont la prise d'effet a échoué) : le contrat a pris fin ce jour-là.
           dernierJourLe: jourLong(
             r.fondement !== "11.1" && r.effetLe.getTime() <= Date.now()
@@ -476,8 +486,19 @@ interface DonneesNotification {
 async function envoyerEmailNotification(
   r: DonneesNotification,
   maintenant: Date,
-): Promise<{ parti: boolean; resultat: string }> {
+): Promise<{ parti: boolean; enAttente?: boolean; resultat: string }> {
   try {
+    const jobId = `resiliation-notif-${r.apporteurId}`;
+    // Déjà parti au journal mais horodatage raté (ou tâche purgée) : on pose l'horodatage, on ne
+    // renvoie JAMAIS (l'apporteur recevrait la notification deux fois).
+    if (await dejaEnvoye(jobId)) {
+      await poserHorodatage(r.apporteurId, { emailNotifEnvoyeAt: maintenant });
+      return { parti: true, resultat: "deja-parti" };
+    }
+    // Déjà garé dans la corbeille « à valider » : pris en charge par un humain, pas une panne.
+    // `EmailOutbox.jobId` n'est pas unique : renvoyer ajouterait une ligne à chaque passage.
+    if ((await jobIdDejaGare(jobId)) === true)
+      return { parti: false, enAttente: true, resultat: "en-validation" };
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: r.apporteurId },
       select: { prenom: true, email: true },
@@ -505,13 +526,13 @@ async function envoyerEmailNotification(
       },
       entityType: "ApporteurReseau",
       entityId: r.apporteurId,
-      jobId: `resiliation-notif-${r.apporteurId}`,
+      jobId,
     });
     if (res === "envoye") {
       await poserHorodatage(r.apporteurId, { emailNotifEnvoyeAt: maintenant });
       return { parti: true, resultat: res };
     }
-    return { parti: false, resultat: res };
+    return { parti: false, enAttente: res === "en-validation", resultat: res };
   } catch (err) {
     signalerErreurReseau("résiliation : e-mail de notification", err);
     return { parti: false, resultat: "indisponible" };
@@ -539,6 +560,9 @@ export async function renvoyerEmailsNotificationManques(maintenant: Date): Promi
     lignes = await prisma.apporteurResiliation.findMany({
       where: {
         emailNotifEnvoyeAt: null,
+        // Une fois l'e-mail d'effet parti, l'apporteur est prévenu par écrit : la notification
+        // ne repart plus (elle arriverait APRÈS « résiliation effective »).
+        emailEffetEnvoyeAt: null,
         creeAt: { gte: new Date(maintenant.getTime() - REPRISE_EMAIL_EFFET_JOURS * 86_400_000) },
       },
       select: SELECTION_NOTIFICATION,
@@ -560,11 +584,13 @@ export async function renvoyerEmailNotification(
   apporteurId: string,
   maintenant: Date = new Date(),
 ): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
-  let ligne: (DonneesNotification & { emailNotifEnvoyeAt: Date | null }) | null = null;
+  let ligne:
+    | (DonneesNotification & { emailNotifEnvoyeAt: Date | null; emailEffetEnvoyeAt: Date | null })
+    | null = null;
   try {
     ligne = await prisma.apporteurResiliation.findUnique({
       where: { apporteurId },
-      select: { ...SELECTION_NOTIFICATION, emailNotifEnvoyeAt: true },
+      select: { ...SELECTION_NOTIFICATION, emailNotifEnvoyeAt: true, emailEffetEnvoyeAt: true },
     });
   } catch (err) {
     if (!tableAbsente(err)) throw err;
@@ -572,7 +598,19 @@ export async function renvoyerEmailNotification(
   if (!ligne) return { ok: false, message: "Aucune résiliation notifiée pour cet apporteur." };
   if (ligne.emailNotifEnvoyeAt)
     return { ok: false, message: "L'e-mail de notification est déjà parti : rien à renvoyer." };
+  if (ligne.emailEffetEnvoyeAt)
+    return {
+      ok: false,
+      message:
+        "L'e-mail de prise d'effet est déjà parti : l'apporteur est prévenu par écrit, la notification ne sera pas renvoyée après coup.",
+    };
   const r = await envoyerEmailNotification(ligne, maintenant);
+  if (r.enAttente)
+    return {
+      ok: false,
+      message:
+        "L'e-mail de notification attend une validation dans la corbeille des e-mails : rien à renvoyer, approuvez-le ou rejetez-le là-bas.",
+    };
   return r.parti
     ? { ok: true, message: "E-mail de notification renvoyé." }
     : {
@@ -645,23 +683,24 @@ export async function notifierResiliation(e: {
 
   // Le résultat est gardé : la fiche ne doit JAMAIS laisser croire que l'apporteur est prévenu
   // quand l'e-mail n'est pas parti (adresse vide, relais en panne, adresse bloquée).
-  const emailParti = (
-    await envoyerEmailNotification(
-      {
-        apporteurId: e.apporteurId,
-        initiative: e.initiative,
-        fondement: e.fondement,
-        notifieeLe: e.notifieeLe,
-        effetLe: plan.effetLe,
-        miseEnDemeureLe,
-        motif,
-      },
-      maintenant,
-    )
-  ).parti;
+  const envoiNotif = await envoyerEmailNotification(
+    {
+      apporteurId: e.apporteurId,
+      initiative: e.initiative,
+      fondement: e.fondement,
+      notifieeLe: e.notifieeLe,
+      effetLe: plan.effetLe,
+      miseEnDemeureLe,
+      motif,
+    },
+    maintenant,
+  );
+  const emailParti = envoiNotif.parti;
   const avisEmail = emailParti
     ? ""
-    : " ⚠️ L'e-mail de notification n'est PAS parti : l'apporteur n'est pas encore prévenu par e-mail. Il est renvoyé automatiquement chaque jour ; vous pouvez aussi le renvoyer à la main depuis la fiche.";
+    : envoiNotif.enAttente
+      ? " L'e-mail de notification attend une validation dans la corbeille des e-mails : l'apporteur n'est pas encore prévenu tant qu'elle n'est pas approuvée."
+      : " ⚠️ L'e-mail de notification n'est PAS parti : l'apporteur n'est pas encore prévenu par e-mail. Il est renvoyé automatiquement chaque jour ; vous pouvez aussi le renvoyer à la main depuis la fiche.";
 
   if (plan.immediat) {
     try {

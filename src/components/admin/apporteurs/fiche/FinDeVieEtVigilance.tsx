@@ -64,7 +64,14 @@ export function FinDeVie({
   signe: boolean;
   /** Résiliation déjà notifiée (dates formatées) : remplace le formulaire. */
   resiliationNotifiee?:
-    { notifieeLe: string; effetLe: string; emailNotifEnvoye?: boolean } | null | undefined;
+    | {
+        notifieeLe: string;
+        effetLe: string;
+        emailNotifEnvoye?: boolean;
+        emailNotifEnAttente?: boolean;
+      }
+    | null
+    | undefined;
   versees: readonly CommissionVerseeFiche[];
   retour?: string | undefined;
   erreur?: string | undefined;
@@ -150,7 +157,15 @@ export function FinDeVie({
           Résiliation notifiée le {resiliationNotifiee.notifieeLe}, effet le{" "}
           {resiliationNotifiee.effetLe}. Le contrat reste signé jusqu&apos;à la veille au soir.
           {resiliationNotifiee.emailNotifEnvoye === false ? (
-            <RenvoiNotificationResiliation apporteurId={apporteurId} />
+            resiliationNotifiee.emailNotifEnAttente ? (
+              <span className="mt-[var(--space-admin-2)] block">
+                <strong>L&apos;e-mail de notification attend une validation</strong> dans la
+                corbeille des e-mails : l&apos;apporteur n&apos;est pas encore prévenu par e-mail
+                tant qu&apos;elle n&apos;est pas approuvée. Rien à renvoyer.
+              </span>
+            ) : (
+              <RenvoiNotificationResiliation apporteurId={apporteurId} />
+            )
           ) : null}
         </div>
       ) : signe ? (

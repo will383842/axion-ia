@@ -13,8 +13,14 @@
  *     JOUR avec la même clé de journal et les mêmes pièces : jamais de seconde facture, jamais de
  *     second numéro (rien n'est recalculé, rien n'est régénéré).
  *
- * Jamais d'e-mail, de nom ni de montant dans l'alerte ou dans le journal : le nom est relu sur la
- * fiche au moment du renvoi. Ne lève jamais.
+ * Jamais d'e-mail ni de nom dans l'alerte ou dans le journal : le nom est relu sur la fiche au
+ * moment du renvoi. ⚠️ Le journal garde pourtant la charge du message (`changes.payload` : montant,
+ * somme du virement, échéance, avoirs, numéro de pièce) : c'est ce qui permet de renvoyer le même
+ * texte sans rien recalculer. L'alerte, elle, ne porte aucun montant.
+ *
+ * L'alerte ne dépend PAS de la file d'e-mails (c'est elle qui peut être en panne) : elle est
+ * aussi écrite dans la console par Postgres (`AlerteSysteme`). Au-delà de 30 jours sans envoi,
+ * le renvoi s'arrête et une dernière alerte dit « à faire à la main ».
  */
 
 import { decryptPii } from "@/lib/pii-crypto";
@@ -30,16 +36,67 @@ export const ACTION_RENVOYE = "apporteur.email_argent_renvoye";
 
 /** Au-delà, l'e-mail n'a plus de sens : l'alerte reste, le renvoi s'arrête. */
 export const RENVOI_ARGENT_JOURS = 30;
+/** On relit un peu plus loin que le renvoi, pour signaler UNE fois l'abandon d'un renvoi. */
+const RELECTURE_ARGENT_JOURS = 90;
+const PAGE = 100;
+const PAGES_MAX = 20;
 
 export interface OptionsEnvoiArgent {
   /** Ce que l'équipe lit : « autofacture n° 2026-0042 », « avoir client »… Sans donnée personnelle. */
   libelle: string;
   maintenant?: Date;
+  /** L'apporteur concerné : cible de l'alerte quand l'entité de l'envoi n'est pas l'apporteur. */
+  apporteurId?: string;
   /** Garder le message pour le renvoyer chaque jour tant qu'il n'est pas parti. */
   rejouable?: {
     /** Le champ `contactName` est relu sur la fiche au renvoi (prénom + nom). */
     contactName: "prenom-nom";
   };
+}
+
+/**
+ * Une alerte équipe : par e-mail (clé unique) ET dans la console par Postgres. Quand la file
+ * d'e-mails est en panne, la seconde est la seule qui tienne. Ne lève jamais.
+ */
+async function alerteEquipe(a: {
+  jobId: string;
+  code: string;
+  titre: string;
+  message: string;
+  apporteurId: string | null;
+  maintenant: Date;
+}): Promise<void> {
+  const emailParti = await alerteInterne({
+    jobId: a.jobId.slice(0, 190),
+    code: a.code,
+    titre: a.titre,
+    message: a.message,
+    cibleType: "apporteur_reseau",
+    cibleId: a.apporteurId ?? "inconnue",
+    niveau: "important",
+    chemin: a.apporteurId ? `apporteurs/${a.apporteurId}` : "apporteurs",
+    maintenant: a.maintenant,
+  });
+  try {
+    const { creerOuDedup } = await import("@/server/qualiopi/alertes/alertes-service");
+    await creerOuDedup({
+      code: a.code,
+      niveau: "important",
+      titre: a.titre,
+      message: a.message,
+      cibleType: "ApporteurEmailArgent",
+      cibleId: a.jobId.slice(0, 190),
+      metadata: { apporteurId: a.apporteurId },
+    });
+  } catch (err) {
+    signalerErreurReseau("envoi argent : alerte console", err);
+  }
+  if (!emailParti) {
+    signalerErreurReseau(
+      "envoi argent : alerte équipe non partie par e-mail (la console la porte)",
+      new Error(a.code),
+    );
+  }
 }
 
 /** Une alerte équipe par clé d'envoi. */
@@ -49,24 +106,22 @@ async function alerter(
   libelle: string,
   maintenant: Date,
   rejoue: boolean,
+  apporteurId?: string,
 ): Promise<void> {
   const motif =
     resultat === "retenu"
       ? "adresse bloquée (rebond ou opposition)"
       : "mise en file impossible (file d'e-mails en panne)";
-  await alerteInterne({
-    jobId: `alerte-envoi-non-parti-${e.jobId ?? `${e.gabarit}-${e.entityId}`}`.slice(0, 190),
+  await alerteEquipe({
+    jobId: `alerte-envoi-non-parti-${e.jobId ?? `${e.gabarit}-${e.entityId}`}`,
     code: "apporteur_email_argent_non_parti",
     titre: "E-mail à l'apporteur non parti : à prévenir à la main",
     message: `${libelle} : l'e-mail n'est pas parti, ${motif}. ${
       rejoue
-        ? "Il sera renvoyé automatiquement chaque jour ; si l'apporteur doit l'apprendre avant, prévenez-le à la main. Ne refaites rien d'autre : la pièce est déjà établie."
+        ? "Il sera renvoyé automatiquement chaque jour pendant 30 jours ; si l'apporteur doit l'apprendre avant, prévenez-le à la main. Ne refaites rien d'autre : la pièce est déjà établie."
         : "Prévenez l'apporteur à la main (téléphone ou e-mail depuis la fiche) : rien ne sera renvoyé tout seul."
     }`,
-    cibleType: "apporteur_reseau",
-    cibleId: e.entityType === "ApporteurReseau" ? e.entityId : "inconnue",
-    niveau: "important",
-    chemin: e.entityType === "ApporteurReseau" ? `apporteurs/${e.entityId}` : "apporteurs",
+    apporteurId: e.entityType === "ApporteurReseau" ? e.entityId : (apporteurId ?? null),
     maintenant,
   });
 }
@@ -119,7 +174,7 @@ export async function envoyerEmailArgent(
       r === "indisponible" && o.rejouable
         ? await garderPourRenvoi(e, o.rejouable, maintenant)
         : false;
-    await alerter(e, r, o.libelle, maintenant, rejoue);
+    await alerter(e, r, o.libelle, maintenant, rejoue, o.apporteurId);
   } catch (err) {
     signalerErreurReseau("envoi argent : alerte équipe", err);
   }
@@ -146,24 +201,44 @@ function lireMessage(changes: unknown): MessageGarde | null {
   };
 }
 
+/** Relit TOUTES les lignes d'une action (par pages) : les closes ne doivent pas masquer les suivantes. */
+async function lireTout<T>(lire: (skip: number) => Promise<T[]>): Promise<T[]> {
+  const tout: T[] = [];
+  for (let page = 0; page < PAGES_MAX; page += 1) {
+    const lot = await lire(page * PAGE);
+    tout.push(...lot);
+    if (lot.length < PAGE) break;
+  }
+  return tout;
+}
+
 /**
  * Passage quotidien : renvoie les e-mails d'argent gardés dont l'envoi n'est jamais parti. Même clé
  * de journal, mêmes pièces, même texte : le renvoi ne crée rien. Rend le nombre d'e-mails partis.
  */
 export async function renvoyerEmailsArgentManques(maintenant: Date): Promise<number> {
-  const depuis = new Date(maintenant.getTime() - RENVOI_ARGENT_JOURS * 86_400_000);
+  const jour = 86_400_000;
+  const depuis = new Date(maintenant.getTime() - RENVOI_ARGENT_JOURS * jour);
+  const depuisLoin = new Date(maintenant.getTime() - RELECTURE_ARGENT_JOURS * jour);
   const [gardes, fermes] = await Promise.all([
-    prisma.activityLog.findMany({
-      where: { action: ACTION_A_RENVOYER, createdAt: { gte: depuis } },
-      select: { targetId: true, changes: true },
-      orderBy: { createdAt: "asc" },
-      take: 100,
-    }),
-    prisma.activityLog.findMany({
-      where: { action: ACTION_RENVOYE, createdAt: { gte: depuis } },
-      select: { changes: true },
-      take: 500,
-    }),
+    lireTout((skip) =>
+      prisma.activityLog.findMany({
+        where: { action: ACTION_A_RENVOYER, createdAt: { gte: depuisLoin } },
+        select: { targetId: true, changes: true, createdAt: true },
+        orderBy: { createdAt: "asc" },
+        skip,
+        take: PAGE,
+      }),
+    ),
+    lireTout((skip) =>
+      prisma.activityLog.findMany({
+        where: { action: ACTION_RENVOYE, createdAt: { gte: depuisLoin } },
+        select: { changes: true },
+        orderBy: { createdAt: "asc" },
+        skip,
+        take: PAGE,
+      }),
+    ),
   ]);
   const clos = new Set(
     fermes.map((f) => (f.changes as { jobId?: unknown } | null)?.jobId).filter(Boolean),
@@ -188,6 +263,18 @@ export async function renvoyerEmailsArgentManques(maintenant: Date): Promise<num
       // Déjà parti entre-temps (renvoi à la main, autre passage) : on referme, rien n'est renvoyé.
       if (await dejaEnvoye(m.jobId)) {
         await fermer();
+        continue;
+      }
+      // Hors fenêtre : le renvoi s'arrête, et l'équipe le sait (une seule alerte par clé).
+      if (g.createdAt && g.createdAt < depuis) {
+        await alerteEquipe({
+          jobId: `alerte-renvoi-abandonne-${m.jobId}`,
+          code: "apporteur_email_argent_renvoi_abandonne",
+          titre: "E-mail à l'apporteur : renvoi abandonné, à faire à la main",
+          message: `Un e-mail d'argent (${m.gabarit}) n'est jamais parti en ${RENVOI_ARGENT_JOURS} jours : le renvoi automatique est abandonné. Prévenez l'apporteur à la main depuis sa fiche ; la pièce est déjà établie, ne refaites rien d'autre.`,
+          apporteurId: g.targetId,
+          maintenant,
+        });
         continue;
       }
       const a = await prisma.apporteurReseau.findUnique({
