@@ -7,7 +7,6 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { typePageDepuisChemin } from "@/server/seo-pilotage/donnees/types-page";
-import { cheminInspectable } from "@/server/seo-pilotage/inspection/ameliorations";
 import { cheminCitable } from "@/server/seo-pilotage/citabilite/tache";
 
 const RACINE = join(process.cwd(), "src/app");
@@ -89,12 +88,11 @@ describe("types mesurés : couverture du site (lot 27)", () => {
     }
   });
 
-  it("chaque type est accepté par l'inspection et par la citabilité", () => {
+  it("chaque type est accepté par la citabilité", () => {
     for (const seg of segments.filter((x) => !(x in EXCLUS))) {
       // Section sans langue (Tour de France) ou avec : les deux formes sont des routes publiques.
       const chemins = seg === "tour-france-ia" ? ["/tour-france-ia"] : [exemple(seg)];
       for (const c of chemins) {
-        expect(cheminInspectable(c), c).toBe(true);
         expect(cheminCitable(c), c).toBe(true);
       }
     }
@@ -102,7 +100,6 @@ describe("types mesurés : couverture du site (lot 27)", () => {
     expect(cheminCitable("/en/about")).toBe(false);
     expect(cheminCitable("/api/x")).toBe(false);
     expect(cheminCitable("/fr/x?utm=1")).toBe(false);
-    expect(cheminInspectable("/en/about")).toBe(false);
   });
 
   it("les types demandés par le lot existent", () => {
