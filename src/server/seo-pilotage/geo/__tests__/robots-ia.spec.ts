@@ -53,7 +53,7 @@ describe("famille de chemin", () => {
     ["/robots.txt", "technique"],
     ["/sitemap-index.xml", "technique"],
     ["/llms.txt", "technique"],
-    ["/", "offre"],
+    ["/", "accueil"],
     ["", "autre"],
     ["/fr/inconnu-total", "autre"],
   ])("%s → %s", (chemin, famille) => {

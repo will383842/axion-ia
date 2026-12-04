@@ -850,7 +850,7 @@ export function RecapRendezVous({
   if (lignes.length === 0) return null;
 
   return (
-    <Section style={carteRecap}>
+    <Section style={carteRecap} className="ax-recap">
       <Text style={surtitreRecap}>{c.recapTitre}</Text>
       {lignes.map((ligne, i) => (
         // Filet de séparation plutôt qu'un simple espace : à trois entrées,

@@ -41,7 +41,7 @@ describe("le bouton « Ouvrir mon espace »", () => {
     });
     expect(compte(html, BOUTON)).toBe(1);
     expect(html).toContain(`href="${LIEN}"`);
-    expect(html).toContain("Ce lien vous est personnel : ne transférez pas cet e-mail.");
+    expect(html).toContain("Ce lien vous est personnel : ne le transférez pas.");
   });
 
   it("e-mail d'apporteur sans lienEspace : absent", async () => {

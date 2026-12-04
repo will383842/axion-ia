@@ -106,7 +106,7 @@ export function ImplementationFounderBand({ isFr }: ImplementationFounderBandPro
                   src="/illustrations/william-fondateur-axion-ia.webp"
                   alt={
                     isFr
-                      ? "Portrait de Williams, fondateur et CEO d'Axion-IA — pilote les implémentations IA avec une exigence technique et une relation directe et humaine."
+                      ? "Williams Jullin, fondateur d'Axion-IA, en chemise bleu clair, accoudé à un muret de pierre devant des arbustes fleuris"
                       : "Portrait of Williams, Axion-IA founder and CEO — drives AI implementations with technical rigour and a direct, human relationship."
                   }
                   width={1000}

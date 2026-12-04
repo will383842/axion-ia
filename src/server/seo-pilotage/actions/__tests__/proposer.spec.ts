@@ -58,6 +58,9 @@ describe("matrice PLAN § 5.1", () => {
   it("offre et légal : interdit", () => {
     expect(traitementPourPage("offre", "titre_meta")).toBe("interdit");
     expect(traitementPourPage("legal", "faq")).toBe("interdit");
+    for (const t of ["accueil", "journee_ia", "outil"]) {
+      expect(traitementPourPage(t, "titre_meta")).toBe("interdit");
+    }
   });
   it("ville et institutionnelle : recommandation, jamais d'écriture", () => {
     expect(traitementPourPage("ville", "titre_meta")).toBe("recommandation");
@@ -110,6 +113,23 @@ describe("proposerModifications", () => {
   it("mode observation : aucune proposition", async () => {
     const { d, create } = deps({ lireMode: vi.fn().mockResolvedValue({ mode: "observation" }) });
     expect((await proposerModifications(d, [opp("1")], NOW)).arret).toBe("observation");
+    expect(create).not.toHaveBeenCalled();
+  });
+  it("mode auto_borne : propose metaDescription (la file automatique doit se remplir)", async () => {
+    const { d, create } = deps({
+      lireMode: vi.fn().mockResolvedValue({ mode: "auto_borne", auto_champs: ["metaDescription"] }),
+    });
+    const b = await proposerModifications(d, [opp("1")], NOW);
+    expect(b.crees).toBe(1);
+    expect(create.mock.calls[0]![0].data).toMatchObject({ champ: "metaDescription" });
+  });
+  it("mode auto_borne : jamais de proposition de titre (reste une décision humaine)", async () => {
+    const { d, create } = deps({
+      lireMode: vi.fn().mockResolvedValue({ mode: "auto_borne", auto_champs: ["metaDescription"] }),
+    });
+    const b = await proposerModifications(d, [{ ...opp("1"), champ: "metaTitle" }], NOW);
+    expect(b.crees).toBe(0);
+    expect(b.refus).toEqual([{ id: "1", motif: "champ_non_autorise" }]);
     expect(create).not.toHaveBeenCalled();
   });
   it("mode absent : retombe sur observation", async () => {

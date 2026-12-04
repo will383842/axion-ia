@@ -42,6 +42,7 @@ import {
   type Etablissement,
 } from "./etablissement-presentation";
 import { apercu, type ApercuRendu } from "./apercu-envoi";
+import { signalerErreurReseau } from "./signaler";
 import {
   avecTexteLibre,
   envoyer,
@@ -459,6 +460,9 @@ export async function creerPresentation(
   if (cree === "conflit") return { ok: false, message: MESSAGE_CONFLIT_SERIALISATION };
   // Ne lève jamais : la présentation est déjà écrite.
   await enregistrerConstat(cree.id, constat, maintenant);
+  // Art. 3.5 : déclaration née écartée sur une entreprise prise en charge par la Société : l'apporteur
+  // est informé que l'entreprise n'est pas disponible (sans dire qui l'occupe). Fail-soft.
+  if ("attente" in cree && cree.attente) await repondreEntrepriseDejaPrise(cree.id, cree.attente);
   return {
     ok: true,
     id: cree.id,
@@ -1086,6 +1090,32 @@ export async function appliquerReponse(
       ? "Réponse envoyée à l'apporteur."
       : `Statut enregistré, mais l'e-mail n'est pas parti (${r}).`,
   };
+}
+
+/**
+ * « Pas disponible » écrit tout de suite à l'apporteur dont la déclaration tombe sur une entreprise déjà
+ * prise en charge par la Société : la ligne naît écartée (`deja_connue`) et n'attend donc aucune réponse
+ * à la main dans « À traiter ». Même e-mail que « Pas disponible » (motif neutre, jamais l'occupant),
+ * même clé d'idempotence : jamais deux fois. Ne lève pas : la déclaration est déjà écrite.
+ */
+async function repondreEntrepriseDejaPrise(
+  id: string,
+  attente: "en_attente" | "file_complete",
+): Promise<void> {
+  try {
+    const d = await chargerDonneesEnvoi(id);
+    if (!d) return;
+    const premier = construireEnvoisReponse(d, "pas_disponible", {
+      civilite: "",
+      nomFamille: "",
+    })[0]!;
+    await envoyer({
+      ...premier,
+      payload: { ...premier.payload, attente: ATTENTE_PAYLOAD[attente] },
+    });
+  } catch (err) {
+    signalerErreurReseau("réponse « pas disponible » (entreprise déjà prise en charge)", err);
+  }
 }
 
 // ── Actions manuelles ────────────────────────────────────────────────────

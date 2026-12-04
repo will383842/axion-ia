@@ -57,8 +57,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/glossaire",
-    title: `Glossaire de l'IA en entreprise : ${NB_TERMES} termes expliqués simplement · Axion-IA`,
-    description: `Le vocabulaire de l'IA en entreprise défini en clair : agent IA, RAG, MCP, AI Act, GEO… ${NB_TERMES} termes avec des exemples de PME françaises.`,
+    title: `Glossaire de l’IA en entreprise : ${NB_TERMES} termes · Axion-IA`,
+    description: `Un mot d’IA vous échappe ? Sa définition simple, un exemple en entreprise et ses limites. ${NB_TERMES} termes, de l’agent IA à l’AI Act, expliqués sans jargon.`,
     alternates: { fr: "/glossaire", en: "/glossary" },
   });
 }
@@ -111,11 +111,11 @@ export default async function GlossaryPage({ params }: Props) {
       <Section
         titleAs="h1"
         eyebrow="Glossaire"
-        title="Le vocabulaire de l'IA en entreprise,"
+        title="Glossaire de l’IA en entreprise : le vocabulaire,"
         titleEm="expliqué simplement"
         description={
           <span data-aeo="glossary-intro">
-            {`${NB_TERMES} termes pour parler d'IA sans jargon : chaque fiche donne une définition claire, explique comment ça marche, montre un exemple dans une PME française et rappelle les limites.`}
+            {`Ce glossaire explique le vocabulaire de l’IA en entreprise en mots simples. Chaque fiche donne une définition claire, explique comment ça marche, montre un exemple concret en entreprise et rappelle les limites. Vous y trouvez ${NB_TERMES} termes, de l’agent IA à l’AI Act, pour parler d’IA sans jargon.`}
           </span>
         }
       >
