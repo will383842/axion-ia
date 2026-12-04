@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Section } from "@/components/layout/Section";
 import { Link } from "@/i18n/navigation";
 import { capturerErreurDeFrontiere } from "@/lib/observability/sentry-client-lazy";
+import { rechargerSiFichierManquant } from "@/lib/rechargement-fichier-manquant";
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -28,6 +29,7 @@ export default function LocaleError({ error, reset }: ErrorProps) {
     // Une frontière qui ne loge que dans la console du visiteur ne rapporte
     // rien à personne.
     void capturerErreurDeFrontiere(error, "locale-error");
+    rechargerSiFichierManquant(error);
   }, [error]);
 
   const lienBase =

@@ -36,6 +36,11 @@ const LIBELLE: Record<PassageSurveille, string> = {
   "reseau-facturation": "passage horaire de la facturation (autofactures)",
 };
 
+const ACCROCHE: Record<PassageSurveille, string> = {
+  "reseau-quotidien": "Quotidien",
+  "reseau-facturation": "Horaire",
+};
+
 function stub(): boolean {
   return process.env.REDIS_URL?.includes("stub.invalid") === true;
 }
@@ -138,7 +143,9 @@ export async function verifierPassages(maintenant: Date = new Date()): Promise<P
       await alerteSurveillance({
         code: "apporteur_passage_absent",
         cle: `passage-${nom}`,
-        titre: `Réseau d'apporteurs : le ${LIBELLE[nom]} n'a pas réussi depuis plus de ${SEUIL_HEURES[nom]} h`,
+        // La différence EN TÊTE : l'objet de l'e-mail est borné à 45 caractères et le préfixe fixe en
+        // consomme 30 ; les deux alertes (quotidien / horaire) ne doivent pas se ressembler avant la coupure.
+        titre: `${ACCROCHE[nom]} : passage absent depuis plus de ${SEUIL_HEURES[nom]} h (${LIBELLE[nom]})`,
         message: dernier
           ? `Dernier passage réussi : ${dernier.toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}. Au-delà de ${SEUIL_HEURES[nom]} h, plus aucun apporteur n'est facturé ni payé : vérifier le worker, Redis et Sentry.`
           : `Aucun passage réussi enregistré (premier jour, Redis vidé ou worker arrêté). Vérifier le worker, Redis et Sentry : tant qu'il ne tourne pas, plus aucun apporteur n'est facturé ni payé.`,

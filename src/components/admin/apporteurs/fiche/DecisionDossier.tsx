@@ -29,20 +29,9 @@ const LIBELLE: Record<Decision, { bouton: string; envoyer: string }> = {
   refuser: { bouton: "Non, définitif", envoyer: "Envoyer le refus" },
 };
 
-/** Case à cocher mise en évidence : encadrée, numérotée (le serveur revérifie, rien ne change côté logique). */
+/** Case à cocher mise en évidence : encadrée, numérotée (le serveur revérifie). */
 const CLASSE_CASE =
-  "flex items-start gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border-2 border-[color:var(--color-admin-accent)] bg-[color:var(--color-admin-bg)] p-[var(--space-admin-2)] font-semibold";
-
-function NumeroCase({ n }: { n: number }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-admin-accent)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-bg)]"
-    >
-      {n}
-    </span>
-  );
-}
+  "flex items-start gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border-2 border-[color:var(--color-admin-accent)] p-[var(--space-admin-2)] font-semibold";
 
 export function DecisionDossier({
   apporteurId,
@@ -205,7 +194,7 @@ export function DecisionDossier({
                     <>
                       <p className="font-semibold">⚠️ {alerteNom}</p>
                       <label className={CLASSE_CASE}>
-                        <NumeroCase n={1} />
+                        <b aria-hidden="true">1.</b>
                         <input
                           type="checkbox"
                           checked={nomVerifie}
@@ -226,7 +215,7 @@ export function DecisionDossier({
                         conforme, permet de contresigner.
                       </p>
                       <label className={CLASSE_CASE}>
-                        <NumeroCase n={alerteNom ? 2 : 1} />
+                        <b aria-hidden="true">{alerteNom ? 2 : 1}.</b>
                         <input
                           type="checkbox"
                           checked={kbisVerifie}

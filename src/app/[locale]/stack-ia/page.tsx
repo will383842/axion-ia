@@ -815,7 +815,7 @@ export default async function StackIaPage({ params }: Props) {
             }
             alt={
               isFr
-                ? "Outils rangés sur un établi d'atelier."
+                ? "Mur d'atelier garni d'outils de menuisier : scies, rabots et ciseaux rangés sur des supports en bois"
                 : "Tools arranged on a workshop bench."
             }
           />

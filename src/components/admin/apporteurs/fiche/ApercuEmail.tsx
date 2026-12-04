@@ -6,12 +6,17 @@
 // avec le rendu exact, et l'envoi utilise ce texte.
 
 import type { ApercuLecteur } from "@/lib/email/apercu-lecteur";
+import dynamic from "next/dynamic";
+
 import type { PiecesApercu } from "@/features/apporteurs-reseau/pieces-apercu";
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
 import { useState, type ReactNode } from "react";
 
 /** Même borne que le serveur (`TEXTE_LIBRE_MAX`, `lib/email/templates/texte-libre-reseau`). */
 const TEXTE_MAX = 4000;
+
+/** La liste « Ce qui part avec cet e-mail », chargée à la demande (pas dans le poids de la fiche). */
+export const PiecesQuiPartent = dynamic(() => import("./PiecesQuiPartent"));
 
 export interface EmailApercu {
   gabarit?: string;
@@ -24,51 +29,6 @@ export interface EmailApercu {
   texteDefaut?: string;
   /** « Ce qui part avec cet e-mail » : calculé côté serveur, par la règle de l'envoi réel. */
   pieces?: PiecesApercu;
-}
-
-/** « 1,3 Mo », « 240 Ko » : taille lisible d'une pièce. */
-export function tailleLisible(octets: number): string {
-  if (octets >= 1_048_576) return `${(octets / 1_048_576).toFixed(1).replace(".", ",")} Mo`;
-  return `${Math.max(1, Math.round(octets / 1024))} Ko`;
-}
-
-/** La liste « Ce qui part avec cet e-mail » : chaque pièce, sa taille, et un repère rouge si elle manque. */
-export function PiecesQuiPartent({ pieces }: { pieces: PiecesApercu }) {
-  return (
-    <section
-      aria-label="Ce qui part avec cet e-mail"
-      className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
-    >
-      <h3 className="font-semibold">Ce qui part avec cet e-mail</h3>
-      {pieces.pieces.length === 0 ? (
-        <p className="text-[color:var(--color-admin-fg-muted)]">Aucune pièce jointe.</p>
-      ) : (
-        <ul className="flex flex-col gap-[var(--space-admin-1)]">
-          {pieces.pieces.map((p) => (
-            <li
-              key={p.fichier}
-              data-etat={p.etat}
-              className={
-                p.etat === "partira"
-                  ? "flex flex-wrap items-baseline gap-x-[var(--space-admin-2)]"
-                  : "flex flex-wrap items-baseline gap-x-[var(--space-admin-2)] font-semibold text-[color:var(--color-admin-destructive)]"
-              }
-            >
-              <span aria-hidden="true">{p.etat === "partira" ? "✓" : "✗"}</span>
-              <span>{p.nom}</span>
-              <span className="text-[length:var(--text-admin-sm)] font-normal text-[color:var(--color-admin-fg-muted)]">
-                {p.fichier}
-                {p.taille !== null ? ` · ${tailleLisible(p.taille)}` : ""}
-              </span>
-              {p.precision ? (
-                <span className="text-[length:var(--text-admin-sm)]">{p.precision}</span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
 }
 
 /**

@@ -606,7 +606,7 @@ export default async function About({ params }: Props) {
                 }
                 alt={
                   isFr
-                    ? "Concepteur au travail, casque sur les oreilles, esquissant un schéma — la précision opérationnelle d'Axion-IA."
+                    ? "Un homme casque audio sur les oreilles, penché sur une table, dessine un schéma au stylo sur une grande feuille"
                     : "A maker at work, headphones on, sketching a diagram — Axion-IA's operational precision."
                 }
               />
@@ -662,12 +662,12 @@ export default async function About({ params }: Props) {
               filenameTarget="public/illustrations/a-propos/closing.avif"
               caption={
                 isFr
-                  ? "Un cabinet IA opérationnel en activité."
+                  ? "Une équipe réunie autour d'un ordinateur portable, au travail."
                   : "An operational AI consultancy at work."
               }
               alt={
                 isFr
-                  ? "Une équipe réunie autour d'ordinateurs portables dans un bureau lumineux — un cabinet IA opérationnel en activité."
+                  ? "Plusieurs collègues penchés ensemble sur un ordinateur portable dans un bureau lumineux, l'air détendu"
                   : "A team gathered around laptops in a bright office — an operational AI consultancy at work."
               }
             />

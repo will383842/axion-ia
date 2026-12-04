@@ -41,7 +41,7 @@ describe("e-mail apporteur-releve-mensuel", () => {
 
   it("corps : total, nombre, report, délais lus dans le payload", async () => {
     const t = norm((await rendre()).text);
-    expect(t).toContain("Bonjour Claire, voici le récapitulatif");
+    expect(t).toContain("Bonjour Claire, Voici le récapitulatif");
     expect(t).toContain("TOTAL-FICTIF");
     expect(t).toContain("3 commissions");
     expect(t).toContain("REPORT-FICTIF");

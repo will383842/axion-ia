@@ -1,4 +1,4 @@
--- Rollback de 20261206100000_documents_envoyes_versions_loi_ia.
+-- Rollback de 20261206110000_documents_envoyes_versions_loi_ia.
 -- Seulement sur décision du fondateur. Sauvegarder d'abord :
 --   COPY "documents_envoyes_versions" TO '/chemin/sauvegarde-documents_envoyes_versions.csv' CSV HEADER;
 --   COPY "documents_envoyes_remis"    TO '/chemin/sauvegarde-documents_envoyes_remis.csv' CSV HEADER;
