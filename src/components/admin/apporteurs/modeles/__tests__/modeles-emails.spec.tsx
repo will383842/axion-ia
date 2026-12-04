@@ -73,4 +73,10 @@ describe("Modèles d'e-mails (console)", () => {
     await u.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect((await screen.findByRole("alert")).textContent).toContain("{prénom}");
   });
+  it("boutons toujours dans le même ordre (action, puis secondaires) et badge « Modèle modifié »", () => {
+    render(<ModelesEmails modeles={[{ ...M, objet: "Autre", texte: "Autre texte" }]} />);
+    const noms = screen.getAllByRole("button").map((b) => b.textContent);
+    expect(noms).toEqual(["Enregistrer", "Voir l'aperçu", "Revenir au modèle d'origine"]);
+    expect(screen.getByText("Modèle modifié")).toBeTruthy();
+  });
 });

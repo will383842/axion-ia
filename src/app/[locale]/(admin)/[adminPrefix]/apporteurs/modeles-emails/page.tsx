@@ -2,7 +2,7 @@
 // Objet + texte de 8 e-mails (jamais ceux du compte bancaire). L'écriture est revérifiée
 // côté serveur dans les Server Actions : cette garde ne fait qu'éviter un écran inutile.
 
-import { AdminPageHeader } from "@/components/admin/ui";
+import { AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
   ModelesEmails,
@@ -51,12 +51,12 @@ export default async function ModelesEmailsPage({
     }),
   );
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <AdminPageShell width="wide">
       <AdminPageHeader
         title="E-mails envoyés aux apporteurs et aux entreprises présentées"
         description="Réécrivez l'objet et le texte des e-mails envoyés aux apporteurs. Variables selon l'e-mail : {prenom}, {entreprise}, {date}, {motif}, {personne}, {apporteur}, et {lien} (le bouton, Kbis seulement). Elles sont remplacées à l'envoi par les vraies valeurs ; les relances (rappels du dossier, relance Kbis) gardent leur texte d'origine, et le mot personnel saisi à l'envoi s'ajoute après le texte. Le « Bonjour », la signature et le pied de page restent en place."
       />
       <ModelesEmails modeles={modeles} />
-    </div>
+    </AdminPageShell>
   );
 }
