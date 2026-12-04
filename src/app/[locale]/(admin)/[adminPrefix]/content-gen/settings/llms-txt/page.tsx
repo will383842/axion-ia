@@ -1,14 +1,13 @@
 /**
- * Content Generator — Settings llms.txt (§ 9bis indexation perfection 2026).
+ * Console — llms.txt, en lecture seule (04/12/2026).
  *
- * Édition manuelle du fichier servi à `/llms.txt`. La route Next 16
- * (`src/app/llms.txt/route.ts`) lit ContentGenConfig.key="llms_txt" et fallback
- * sur le default codé. Sprint 5 ajoute génération auto (`enrichi`).
+ * /llms.txt est produit automatiquement par `src/app/_llms/llms-txt-court.ts` à partir du contenu
+ * du site. Cet écran n'affiche que ce texte : rien à modifier ici.
  */
 
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { getLlmsTxt } from "@/server/actions/content-gen/policies";
+import { construireLlmsTxt } from "@/app/_llms/llms-txt-court";
 import { LlmsTxtV2 } from "./_v2/LlmsTxtV2";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +21,12 @@ export default async function LlmsTxtPage({ params }: PageProps) {
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
-  const content = await getLlmsTxt();
+  let content: string | null = null;
+  try {
+    content = (await construireLlmsTxt()).texte;
+  } catch {
+    content = null;
+  }
 
   return <LlmsTxtV2 content={content} />;
 }
