@@ -528,7 +528,7 @@ export default async function MethodologyPage({ params }: Props) {
               <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
                 {isFr
                   ? "Notre méthode passe en 4 étapes : identifier ce qui se passe chez vous, auditer, mettre l’IA en place, puis mesurer. Elle commence par une journée sur place, dans vos locaux, avec vos équipes. On travaille sur vos données et sur votre façon de travailler, pas sur des démonstrations de vendeur."
-                  : "Axion-IA methodology, proven on 50+ companies from small business to mid-market. We demonstrate on your data, not vendor demos."}
+                  : "Axion-IA methodology: we work on your data and on the way you actually work, not on vendor demos."}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Cta href="/audit" size="lg">

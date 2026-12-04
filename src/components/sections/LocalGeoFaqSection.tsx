@@ -94,11 +94,11 @@ const FAQS_BY_SERVICE: Record<
     {
       id: "interventions-region",
       fr: {
-        q: "Intervenez-vous dans toute la France métropolitaine ?",
+        q: "Intervenez-vous partout en France ?",
         a: "Oui, partout en France, dans vos locaux : Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, etc.",
       },
       en: {
-        q: "Do you cover all metropolitan France?",
+        q: "Do you operate across France?",
         a: "Yes, anywhere in France, at your premises: Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, etc.",
       },
     },
@@ -187,7 +187,7 @@ const FAQS_BY_SERVICE: Record<
       id: "codage-regions",
       fr: {
         q: "Travaillez-vous avec des entreprises hors d'Île-de-France ?",
-        a: "Oui, partout en France métropolitaine. Le développement se fait principalement à distance (code, revues, démos en visio), avec des déplacements sur site pour le kick-off et la livraison.",
+        a: "Oui, partout en France. Le développement se fait principalement à distance (code, revues, démos en visio), avec des déplacements sur site pour le kick-off et la livraison.",
       },
       en: {
         q: "Do you work with companies outside Greater Paris?",
@@ -233,7 +233,7 @@ const FAQS_BY_SERVICE: Record<
       id: "unauun-regions",
       fr: {
         q: "L'accompagnement 1-to-1 est-il disponible en régions ?",
-        a: "Oui, partout en France métropolitaine. Les séances régulières sont conduites à distance ; des séances intensives sur site sont possibles dans toutes les régions, sur devis.",
+        a: "Oui, partout en France. Les séances régulières sont conduites à distance ; des séances intensives sur site sont possibles dans toutes les régions, sur devis.",
       },
       en: {
         q: "Is 1-to-1 coaching available in regional areas?",
