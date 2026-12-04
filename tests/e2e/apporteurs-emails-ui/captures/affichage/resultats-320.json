@@ -1,0 +1,333 @@
+[
+  {
+    "largeur": 320,
+    "nom": "espace-accueil",
+    "scrollH": 0,
+    "depassent": ["span « Documents »"],
+    "coupes": [
+      "a.sr-only « Aller au contenu »",
+      "span.sr-only « juil. : — »",
+      "span.sr-only « août : — »",
+      "span.sr-only « sept. : — »",
+      "span.sr-only « oct. : — »",
+      "span.sr-only « nov. : — »",
+      "span.sr-only « déc. : — »"
+    ],
+    "petits": ["a.sr-only « Aller au contenu » 1×1"]
+  },
+  {
+    "largeur": 320,
+    "nom": "espace-entreprises",
+    "scrollH": 0,
+    "depassent": ["span « Documents »"],
+    "coupes": ["a.sr-only « Aller au contenu »"],
+    "petits": ["a.sr-only « Aller au contenu » 1×1"]
+  },
+  {
+    "largeur": 320,
+    "nom": "espace-commissions",
+    "scrollH": 0,
+    "depassent": ["span « Documents »"],
+    "coupes": ["a.sr-only « Aller au contenu »"],
+    "petits": ["a.sr-only « Aller au contenu » 1×1"]
+  },
+  {
+    "largeur": 320,
+    "nom": "espace-mes-commissions",
+    "scrollH": 0,
+    "depassent": ["span « Documents »"],
+    "coupes": ["a.sr-only « Aller au contenu »"],
+    "petits": ["a.sr-only « Aller au contenu » 1×1"]
+  },
+  {
+    "largeur": 320,
+    "nom": "espace-documents",
+    "scrollH": 0,
+    "depassent": ["span « Documents »"],
+    "coupes": ["a.sr-only « Aller au contenu »"],
+    "petits": ["a.sr-only « Aller au contenu » 1×1"]
+  },
+  {
+    "largeur": 320,
+    "nom": "espace-ma-page",
+    "scrollH": 0,
+    "depassent": ["span « Documents »"],
+    "coupes": ["a.sr-only « Aller au contenu »"],
+    "petits": ["a.sr-only « Aller au contenu » 1×1"]
+  },
+  {
+    "largeur": 320,
+    "nom": "espace-aide",
+    "scrollH": 0,
+    "depassent": ["span « Documents »"],
+    "coupes": ["a.sr-only « Aller au contenu »"],
+    "petits": ["a.sr-only « Aller au contenu » 1×1"]
+  },
+  {
+    "largeur": 320,
+    "nom": "espace-factures",
+    "scrollH": 0,
+    "depassent": ["span « Documents »"],
+    "coupes": ["a.sr-only « Aller au contenu »"],
+    "petits": ["a.sr-only « Aller au contenu » 1×1"]
+  },
+  {
+    "largeur": 320,
+    "nom": "espace-stats",
+    "scrollH": 0,
+    "depassent": ["span « Documents »"],
+    "coupes": [
+      "a.sr-only « Aller au contenu »",
+      "span.sr-only « juil. : — »",
+      "span.sr-only « août : — »",
+      "span.sr-only « sept. : — »",
+      "span.sr-only « oct. : — »",
+      "span.sr-only « nov. : — »",
+      "span.sr-only « déc. : — »",
+      "span.sr-only « juil. : 0 déclarée »"
+    ],
+    "petits": ["a.sr-only « Aller au contenu » 1×1"]
+  },
+  {
+    "largeur": 320,
+    "nom": "espace-outils",
+    "scrollH": 0,
+    "depassent": ["span « Documents »"],
+    "coupes": ["a.sr-only « Aller au contenu »"],
+    "petits": ["a.sr-only « Aller au contenu » 1×1"]
+  },
+  {
+    "largeur": 320,
+    "nom": "espace-challenge",
+    "scrollH": 0,
+    "depassent": ["span « Documents »"],
+    "coupes": ["a.sr-only « Aller au contenu »"],
+    "petits": ["a.sr-only « Aller au contenu » 1×1"]
+  },
+  {
+    "largeur": 320,
+    "nom": "espace-avenant",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": [],
+    "petits": []
+  },
+  {
+    "largeur": 320,
+    "nom": "dossier-etape1",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": [
+      "p.sr-only « Étape 1 sur 4 : Vous »",
+      "span.sr-only « 1. Vous »",
+      "span.sr-only « 2. Votre activité »",
+      "span.sr-only « 3. Vos pièces »",
+      "span.sr-only « 4. Votre contrat »"
+    ],
+    "petits": []
+  },
+  {
+    "largeur": 320,
+    "nom": "dossier-etape2",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": [
+      "p.sr-only « Étape 2 sur 4 : Votre activité »",
+      "span.sr-only « 1. Vous »",
+      "span.sr-only « 2. Votre activité »",
+      "span.sr-only « 3. Vos pièces »",
+      "span.sr-only « 4. Votre contrat »"
+    ],
+    "petits": []
+  },
+  {
+    "largeur": 320,
+    "nom": "dossier-etape2-recherche",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": [
+      "p.sr-only « Étape 2 sur 4 : Votre activité »",
+      "span.sr-only « 1. Vous »",
+      "span.sr-only « 2. Votre activité »",
+      "span.sr-only « 3. Vos pièces »",
+      "span.sr-only « 4. Votre contrat »"
+    ],
+    "petits": []
+  },
+  {
+    "largeur": 320,
+    "nom": "public-apporteur-affaires",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": ["a.bg-fg « Aller au contenu » 32×16"]
+  },
+  {
+    "largeur": 320,
+    "nom": "public-apporteur-independant",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": ["a.bg-fg « Aller au contenu » 32×16"]
+  },
+  {
+    "largeur": 320,
+    "nom": "public-candidature-commercial",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": ["a.bg-fg « Aller au contenu » 32×16", "input «  » 215×28"]
+  },
+  {
+    "largeur": 320,
+    "nom": "public-commissions",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": ["a.bg-fg « Aller au contenu » 32×16"]
+  },
+  {
+    "largeur": 320,
+    "nom": "public-candidature-spontanee",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": ["a.bg-fg « Aller au contenu » 32×16", "input «  » 195×24"]
+  },
+  {
+    "largeur": 320,
+    "nom": "console-apporteurs",
+    "scrollH": 0,
+    "depassent": ["button.admin-button-secondary « Aperçu des éligibles à l'avenant 2.8 »"],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": [
+      "a.bg-fg « Aller au contenu » 32×16",
+      "button.admin-cmdk-trigger « Ctrl K » 55×30",
+      "a.admin-link « Voir toutes → » 83×16",
+      "button.ml-auto «  » 24×24",
+      "button.flex «  » 24×24"
+    ]
+  },
+  {
+    "largeur": 320,
+    "nom": "console-fiche-apporteur",
+    "scrollH": 905,
+    "depassent": [
+      "section.admin-card-v2 « Identité et activitéE-mailcon320.1796426 »",
+      "h2.mb-[var(--space-admin-2)] « Identité et activité »",
+      "div.flex « E-mailcon320.1796426589922376@exemple.in »",
+      "span.text-right « con320.1796426589922376@exemple.invalid »",
+      "div.flex « Téléphone— »",
+      "span.text-right « — »",
+      "div.flex « SIREN908145170 »",
+      "span.text-right « 908145170 »"
+    ],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": [
+      "a.bg-fg « Aller au contenu » 32×16",
+      "button.admin-cmdk-trigger « Ctrl K » 55×30",
+      "a.admin-link « Voir toutes → » 83×16",
+      "button.ml-auto «  » 24×24",
+      "button.flex «  » 24×24"
+    ]
+  },
+  {
+    "largeur": 320,
+    "nom": "console-entreprises",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": [
+      "a.bg-fg « Aller au contenu » 32×16",
+      "button.admin-cmdk-trigger « Ctrl K » 55×30",
+      "a.admin-link « Voir toutes → » 83×16",
+      "button.ml-auto «  » 24×24",
+      "button.flex «  » 24×24"
+    ]
+  },
+  {
+    "largeur": 320,
+    "nom": "console-commissions",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": [
+      "a.bg-fg « Aller au contenu » 32×16",
+      "button.admin-cmdk-trigger « Ctrl K » 55×30",
+      "a.admin-link « Voir toutes → » 83×16",
+      "button.ml-auto «  » 24×24",
+      "button.flex «  » 24×24"
+    ]
+  },
+  {
+    "largeur": 320,
+    "nom": "console-releves",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": [
+      "a.bg-fg « Aller au contenu » 32×16",
+      "button.admin-cmdk-trigger « Ctrl K » 55×30",
+      "a.admin-link « Voir toutes → » 83×16",
+      "button.ml-auto «  » 24×24",
+      "button.flex «  » 24×24"
+    ]
+  },
+  {
+    "largeur": 320,
+    "nom": "console-changements-compte",
+    "scrollH": 0,
+    "depassent": [],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": [
+      "a.bg-fg « Aller au contenu » 32×16",
+      "button.admin-cmdk-trigger « Ctrl K » 55×30",
+      "a.admin-link « Voir toutes → » 83×16",
+      "button.ml-auto «  » 24×24",
+      "button.flex «  » 24×24"
+    ]
+  },
+  {
+    "largeur": 320,
+    "nom": "console-emails-envoyes",
+    "scrollH": 86,
+    "depassent": [
+      "div.flex « Dernier appel reçu4 décembre 2026 à 23:1 »",
+      "dd.admin-dd « 4 décembre 2026 à 23:17 »",
+      "div.flex « Dernier appel authentifié4 décembre 2026 »",
+      "dt.admin-dt « Dernier appel authentifié »",
+      "dd.admin-dd « 4 décembre 2026 à 23:17 »"
+    ],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": [
+      "a.bg-fg « Aller au contenu » 32×16",
+      "button.admin-cmdk-trigger « Ctrl K » 55×30",
+      "a.admin-link « Voir toutes → » 83×16",
+      "button.ml-auto «  » 24×24",
+      "button.flex «  » 24×24"
+    ]
+  },
+  {
+    "largeur": 320,
+    "nom": "console-rendez-vous",
+    "scrollH": 522,
+    "depassent": [
+      "div.admin-filter-tabs « VueÀ venir (0)À faire le point (0)Passés »",
+      "p.mb-[var(--space-admin-3)] « Vue »",
+      "div.inline-flex « À venir (0)À faire le point (0)PassésÀ c »",
+      "a.inline-flex « Passés »",
+      "a.inline-flex « À classer (0) »",
+      "a.inline-flex « État du circuit »",
+      "a.inline-flex « Questionnaires sans rendez-vous »",
+      "div.admin-filter-tabs « TypeTousDiagnostic IAÉchange projetAppor »"
+    ],
+    "coupes": ["a.bg-fg « Aller au contenu »"],
+    "petits": [
+      "a.bg-fg « Aller au contenu » 32×16",
+      "button.admin-cmdk-trigger « Ctrl K » 55×30",
+      "a.admin-link « Voir toutes → » 83×16",
+      "button.ml-auto «  » 24×24",
+      "button.flex «  » 24×24"
+    ]
+  }
+]

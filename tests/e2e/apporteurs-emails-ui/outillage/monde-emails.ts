@@ -67,6 +67,106 @@ switch (commande) {
     process.exit(0);
     break;
   }
+  case "reculer-avenant": {
+    // Horloge simulée : l'avenant a été proposé il y a `jours` jours (la relance n'est possible qu'à J+14).
+    const jours = Number(a["jours"] ?? 15);
+    const ap = await prisma.apporteurReseau.findFirstOrThrow({
+      where: { emailHash: hashEmailForLookup(email)! },
+      select: { id: true },
+    });
+    const av = await prisma.apporteurAvenant.findFirstOrThrow({
+      where: { apporteurId: ap.id },
+      orderBy: { proposeAt: "desc" },
+    });
+    await prisma.apporteurAvenant.update({
+      where: { id: av.id },
+      data: { proposeAt: new Date(av.proposeAt.getTime() - jours * 86_400_000) },
+    });
+    process.stdout.write(`${JSON.stringify({ ok: true })}\n`);
+    await prisma.$disconnect();
+    process.exit(0);
+    break;
+  }
+  case "marqueur-registre": {
+    // Le registre a été muet quand l'apporteur a saisi son SIREN : le marqueur est posé comme le fait l'étape 2.
+    const ap = await prisma.apporteurReseau.findFirstOrThrow({
+      where: { emailHash: hashEmailForLookup(email)! },
+      select: { id: true, declarations: true },
+    });
+    const d = { ...((ap.declarations as Record<string, string> | null) ?? {}) };
+    d["_registre_indisponible"] = new Date().toISOString();
+    d["_registre_raison"] = "indisponible";
+    await prisma.apporteurReseau.update({ where: { id: ap.id }, data: { declarations: d } });
+    process.stdout.write(`${JSON.stringify({ ok: true })}\n`);
+    await prisma.$disconnect();
+    process.exit(0);
+    break;
+  }
+  case "vigilance-demande": {
+    const ap = await prisma.apporteurReseau.findFirstOrThrow({
+      where: { emailHash: hashEmailForLookup(email)! },
+      select: { id: true },
+    });
+    const { demanderVigilance } = await import("@/features/apporteurs-reseau/commissions");
+    const r = await demanderVigilance(ap.id, "premiere");
+    process.stdout.write(`${JSON.stringify({ ok: true, r })}\n`);
+    await prisma.$disconnect();
+    process.exit(0);
+    break;
+  }
+  case "vieillir-emails": {
+    // Horloge simulée : tous les e-mails journalisés de cet apporteur datent d'il y a `jours` jours.
+    const jours = Number(a["jours"] ?? 16);
+    const ap = await prisma.apporteurReseau.findFirstOrThrow({
+      where: { emailHash: hashEmailForLookup(email)! },
+      select: { id: true },
+    });
+    const logs = await prisma.emailLog.findMany({
+      where: { entityId: ap.id },
+      select: { id: true, createdAt: true, sentAt: true },
+    });
+    for (const l of logs)
+      await prisma.emailLog.update({
+        where: { id: l.id },
+        data: {
+          createdAt: new Date(l.createdAt.getTime() - jours * 86_400_000),
+          ...(l.sentAt ? { sentAt: new Date(l.sentAt.getTime() - jours * 86_400_000) } : {}),
+        },
+      });
+    process.stdout.write(`${JSON.stringify({ ok: true, n: logs.length })}\n`);
+    await prisma.$disconnect();
+    process.exit(0);
+    break;
+  }
+  case "commission-en-attente": {
+    // État simulé : la commission (≥ 5 000 €) attend les pièces de vigilance (les montants de grille réels ne
+    // dépassent pas le seuil avec une seule commande).
+    const ap = await prisma.apporteurReseau.findFirstOrThrow({
+      where: { emailHash: hashEmailForLookup(email)! },
+      select: { id: true },
+    });
+    const n = await prisma.commissionApporteur.updateMany({
+      where: { apporteurId: ap.id },
+      data: {
+        statut: "en_attente_vigilance",
+        montantCents: 600_000,
+        autofactureNumero: null,
+        autofactureEmiseAt: null,
+      },
+    });
+    process.stdout.write(`${JSON.stringify({ ok: true, n })}\n`);
+    await prisma.$disconnect();
+    process.exit(0);
+    break;
+  }
+  case "kbis-passage": {
+    const { passerKbisAuto } = await import("@/features/apporteurs-reseau/kbis-auto");
+    const bilan = await passerKbisAuto(new Date(Date.now() + Number(a["jours"] ?? 0) * 86_400_000));
+    process.stdout.write(`${JSON.stringify({ ok: true, bilan })}\n`);
+    await prisma.$disconnect();
+    process.exit(0);
+    break;
+  }
   default:
     throw new Error(`commande inconnue : ${commande}`);
 }

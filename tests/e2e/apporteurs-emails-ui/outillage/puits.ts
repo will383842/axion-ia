@@ -173,9 +173,22 @@ export function monde<T = Record<string, unknown>>(
 
 /** Simulations de base locale propres à ces parcours (adresse en erreur, opposition, effacement). */
 export function mondeEmails(
-  commande: "rebond-dur" | "opposition" | "effacement" | "telephone" | "lire-telephone",
+  commande:
+    | "rebond-dur"
+    | "opposition"
+    | "effacement"
+    | "telephone"
+    | "lire-telephone"
+    | "reculer-avenant"
+    | "marqueur-registre"
+    | "vigilance-demande"
+    | "vieillir-emails"
+    | "commission-en-attente"
+    | "kbis-passage",
   email: string,
   id?: string,
+  extra: Record<string, unknown> = {},
+  env: Record<string, string | undefined> = {},
 ): string {
   return execFileSync(
     "npx",
@@ -183,9 +196,9 @@ export function mondeEmails(
       "tsx",
       "tests/e2e/apporteurs-emails-ui/outillage/monde-emails.ts",
       commande,
-      JSON.stringify({ email, id }),
+      JSON.stringify({ email, id, ...extra }),
     ],
-    { encoding: "utf8", timeout: 120_000 },
+    { encoding: "utf8", timeout: 120_000, env: { ...process.env, ...env } },
   );
 }
 

@@ -55,7 +55,9 @@ for (const [nom, hydrate] of [
       path: `${CAPTURES_EMAILS}/b-telephone-${hydrate ? "apres" : "avant"}.png`,
       fullPage: true,
     });
-    console.log(`RESULTAT ${nom} :: champ="${vu}" base=${JSON.stringify(enBase)} fiche="${texte}"`);
+    console.warn(
+      `RESULTAT ${nom} :: champ="${vu}" base=${JSON.stringify(enBase)} fiche="${texte}"`,
+    );
     expect(vu).toBe("0612345678");
   });
 }
@@ -66,7 +68,7 @@ test("B3 parcours complet jusqu'à la signature, puis fiche console", async ({ p
   const enBase = lire(d.email);
   await page.waitForTimeout(20_000);
   const enBaseApres20s = lire(d.email);
-  console.log(`RESULTAT B3 base+20s=${JSON.stringify(enBaseApres20s)}`);
+  console.warn(`RESULTAT B3 base+20s=${JSON.stringify(enBaseApres20s)}`);
   await loginAsAdmin(page);
   await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${d.id}`, { waitUntil: "domcontentloaded" });
   const texte = (
@@ -76,7 +78,7 @@ test("B3 parcours complet jusqu'à la signature, puis fiche console", async ({ p
       .innerText()
   ).replace(/\s+/g, " ");
   await page.screenshot({ path: `${CAPTURES_EMAILS}/b-telephone-signe.png`, fullPage: true });
-  console.log(`RESULTAT B3 :: base=${JSON.stringify(enBase)} fiche="${texte}"`);
+  console.warn(`RESULTAT B3 :: base=${JSON.stringify(enBase)} fiche="${texte}"`);
 });
 
 test("B4 téléphone relevé en base à chaque étape (étape 2 enregistrée, pièces, signature)", async ({
@@ -94,7 +96,7 @@ test("B4 téléphone relevé en base à chaque étape (étape 2 enregistrée, pi
     timeout: 120_000,
   });
   const apresSignature = lire(d.email);
-  console.log(
+  console.warn(
     `RESULTAT B4 :: apresActivite=${JSON.stringify(apresActivite)} avantSignature=${JSON.stringify(avantSignature)} apresSignature=${JSON.stringify(apresSignature)}`,
   );
 });
@@ -123,7 +125,7 @@ test("B5 saisie pendant que le JavaScript n'est pas encore chargé (réseau lent
   await expect(page.getByRole("heading", { name: "Votre activité" })).toBeVisible({
     timeout: 60_000,
   });
-  console.log(
+  console.warn(
     `RESULTAT B5 :: champ avant JS=${JSON.stringify(avant)} après hydratation=${JSON.stringify(apres)} base=${JSON.stringify(lire(d.email))}`,
   );
 });
