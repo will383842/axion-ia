@@ -53,7 +53,8 @@ describe("migration apporteurs_annexes_versionnees", () => {
         !d.endsWith("_emails_zoho_envoyes") &&
         !d.endsWith("_cible_effacement_zoho_envoyes") &&
         !d.endsWith("_neutralisation_sans_suppression") &&
-        !d.endsWith("_cible_effacement_email_outbox"),
+        !d.endsWith("_cible_effacement_email_outbox") &&
+        !d.endsWith("_documents_envoyes_versions_loi_ia"),
     );
     expect(DOSSIER.slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });

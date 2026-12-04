@@ -91,6 +91,7 @@ describe("la migration du relevé mensuel est additive", () => {
             "_cible_effacement_zoho_envoyes",
             "_neutralisation_sans_suppression",
             "_cible_effacement_email_outbox",
+            "_documents_envoyes_versions_loi_ia",
             "_contenu_rendez_vous_origines",
             "_porte_qualite_content_intentions",
             "_pilotage_seo_geo_panel",

@@ -17,7 +17,12 @@ import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { enteteObjetR2, getObjectBufferR2, isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 
-import { deposerVersionAnnexe } from "./annexes-versions";
+import {
+  deposerVersionAnnexe,
+  estDuRegistreEtendu,
+  listerVersions,
+  type LigneVersion,
+} from "./annexes-versions";
 import {
   DOCUMENTS_ANNEXES,
   PREFIXE_DOCUMENTS_APPORTEURS,
@@ -35,6 +40,19 @@ export interface VersionAffichee {
   deposeLe: Date;
   retiree: boolean;
   courante: boolean;
+  /** D'où vient le dépôt : la console, le script de dépôt, ou la reprise de l'ancien fichier. */
+  origine: "console" | "script" | "reprise";
+  /** Les apporteurs à qui cette version a été jointe (un envoi mis en file), du plus récent au plus ancien. */
+  recus: RemiseAffichee[];
+}
+
+export interface RemiseAffichee {
+  apporteurId: string;
+  /** « Prénom Nom », pour la console (jamais montré hors console). */
+  nom: string;
+  dernierEnvoi: Date;
+  /** Texte clair : « Contrat signé », « Renvoi du contrat », « Lien du dossier ». */
+  quand: string;
 }
 
 export interface DocumentAnnexeAffiche {
@@ -65,17 +83,72 @@ export function nomDuDocument(libelleConsole: string): string {
 const tableAbsente = (err: unknown): boolean =>
   !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2021";
 
-async function versionsDe(documentId: string) {
+async function versionsDe(documentId: string): Promise<LigneVersion[]> {
   try {
-    return await prisma.documentAnnexeVersion.findMany({
-      where: { documentId },
-      orderBy: { deposeAt: "asc" },
-      select: { sha256: true, cleR2: true, taille: true, deposeAt: true, retireeAt: true },
-    });
+    return await listerVersions(documentId);
   } catch (err) {
     if (!tableAbsente(err)) signalerErreurReseau("documents annexes : lecture des versions", err);
     return [];
   }
+}
+
+const QUAND: Record<string, string> = {
+  contrat_signe: "Contrat signé",
+  renvoi_contrat: "Renvoi du contrat",
+  lien_dossier: "Lien du dossier",
+};
+
+const origineDuDepot = (deposePar: string | null): VersionAffichee["origine"] =>
+  deposePar?.startsWith("console:")
+    ? "console"
+    : deposePar === DEPOSE_PAR_REPRISE
+      ? "reprise"
+      : "script";
+
+/** Marque du dépôt qui reprend l'ancien fichier à clé fixe comme première version. */
+export const DEPOSE_PAR_REPRISE = "reprise-ancien-fichier";
+
+/**
+ * Qui a reçu quelle version : empreinte de version → apporteurs (un par apporteur, son envoi le plus récent).
+ * Ne lève jamais : table absente ou base en panne, personne n'est listé.
+ */
+async function remisParVersion(documentId: string): Promise<Map<string, RemiseAffichee[]>> {
+  const parVersion = new Map<string, RemiseAffichee[]>();
+  try {
+    const requete = {
+      where: { documentId },
+      orderBy: { remisAt: "desc" as const },
+      take: 2000,
+      select: { apporteurId: true, versionSha256: true, contexte: true, remisAt: true },
+    };
+    const lignes = estDuRegistreEtendu(documentId)
+      ? await prisma.documentEnvoyeRemis.findMany(requete)
+      : await prisma.apporteurDocumentRemis.findMany(requete);
+    if (lignes.length === 0) return parVersion;
+    const ids = [...new Set(lignes.map((l) => l.apporteurId))];
+    const gens = await prisma.apporteurReseau.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, prenom: true, nom: true },
+    });
+    const noms = new Map(gens.map((g) => [g.id, `${g.prenom} ${g.nom}`.trim()]));
+    const vus = new Set<string>();
+    for (const l of lignes) {
+      const cle = `${l.versionSha256}:${l.apporteurId}`;
+      if (vus.has(cle)) continue;
+      vus.add(cle);
+      const liste = parVersion.get(l.versionSha256) ?? [];
+      liste.push({
+        apporteurId: l.apporteurId,
+        nom: noms.get(l.apporteurId) ?? "Apporteur supprimé",
+        dernierEnvoi: l.remisAt,
+        quand: QUAND[l.contexte] ?? l.contexte,
+      });
+      parVersion.set(l.versionSha256, liste);
+    }
+  } catch (err) {
+    if (!tableAbsente(err)) signalerErreurReseau("documents annexes : lecture des remises", err);
+  }
+  return parVersion;
 }
 
 /** L'état des quatre documents, tel que la page le montre. Ne lève jamais. */
@@ -84,6 +157,9 @@ export async function lireDocumentsAnnexes(): Promise<DocumentAnnexeAffiche[]> {
   return Promise.all(
     DOCUMENTS_ANNEXES.map(async (doc): Promise<DocumentAnnexeAffiche> => {
       const versions = doc.versionnee ? await versionsDe(doc.id) : [];
+      const recus = doc.versionnee
+        ? await remisParVersion(doc.id)
+        : new Map<string, RemiseAffichee[]>();
       const courante = [...versions].reverse().find((v) => v.retireeAt === null) ?? null;
       const cle = courante?.cleR2 ?? doc.cleR2;
       let taille: number | null = null;
@@ -114,6 +190,8 @@ export async function lireDocumentsAnnexes(): Promise<DocumentAnnexeAffiche[]> {
             deposeLe: v.deposeAt,
             retiree: v.retireeAt !== null,
             courante: v === courante,
+            origine: origineDuDepot(v.deposePar),
+            recus: recus.get(v.sha256) ?? [],
           }))
           .reverse(),
       };
@@ -188,14 +266,20 @@ export async function remplacerDocumentAnnexe(input: {
         message: `Avec les autres documents, ce fichier ferait un e-mail trop lourd (${mo(autres + pdf.byteLength)} de documents, au plus ${mo(TAILLE_MAX_DOCUMENT_OCTETS)}). Allégez le PDF.`,
       };
 
-    // Document à clé fixe seule : l'ancien fichier est gardé avant d'être remplacé.
-    if (!doc.versionnee) {
+    const shaNouveau = createHash("sha256").update(pdf).digest("hex");
+    // Le fichier déjà joint aux e-mails, sans version enregistrée (document à clé fixe seule, ou premier
+    // remplacement d'un document versionné) : il est GARDÉ avant d'être remplacé — copie dans `archives/`, et pour
+    // un document versionné, reprise comme première version (il reste téléchargeable et daté dans l'historique).
+    const dejaVersions = doc.versionnee ? (await listerVersions(doc.id)).length > 0 : false;
+    if (!dejaVersions) {
       const ancien = await getObjectBufferR2(doc.cleR2);
       if (ancien && ancien.byteLength > 0) {
         const shaAncien = createHash("sha256").update(ancien).digest("hex");
-        if (shaAncien !== createHash("sha256").update(pdf).digest("hex")) {
+        if (shaAncien !== shaNouveau) {
           const cleArchive = `${PREFIXE_DOCUMENTS_APPORTEURS}archives/${doc.id}-${new Date().toISOString().replace(/[:.]/g, "-")}-${shaAncien.slice(0, 16)}.pdf`;
           await uploadToR2(cleArchive, ancien, "application/pdf", { sha256: shaAncien });
+          if (doc.versionnee && ancien.subarray(0, 5).toString("latin1") === "%PDF-")
+            await deposerVersionAnnexe(doc, ancien, { deposePar: DEPOSE_PAR_REPRISE });
         }
       }
     }
@@ -213,6 +297,12 @@ export async function remplacerDocumentAnnexe(input: {
         : `${nomDuDocument(doc.libelleConsole)} : fichier remplacé. Il partira avec les prochains e-mails.`,
     };
   } catch (err) {
+    if (tableAbsente(err))
+      return {
+        ok: false,
+        message:
+          "Cette fonction est en cours de mise en service (mise à jour du site) : réessayez dans quelques minutes. Rien n'a été changé.",
+      };
     signalerErreurReseau(`documents annexes : remplacement de « ${doc.id} »`, err);
     return {
       ok: false,

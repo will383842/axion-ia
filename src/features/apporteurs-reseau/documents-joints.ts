@@ -101,9 +101,11 @@ export const DOCUMENTS_ANNEXES = [
     nomFichier: "Fiche-Loi-IA-Axion-IA.pdf",
     cleR2: CLE_R2_FICHE_LOI_IA,
     libelleConsole: LIBELLES_ANNEXES["fiche-loi-ia"],
-    // Le registre des versions n'accepte encore que les trois identifiants d'origine (CHECK figé
-    // de la migration `20261128110000_apporteurs_annexes_versionnees`) : clé fixe seule.
-    versionnee: false,
+    // Versionnée dans les tables `documents_envoyes_*` (migration `20261205100000`), le CHECK figé des
+    // tables d'origine ne l'acceptant pas. Tant que la migration n'est pas passée, ou qu'aucune version
+    // n'est déposée, l'envoi retombe sur la clé fixe ci-dessus (voir `annexes-versions.ts`).
+    // `as boolean` : le type reste large, les lecteurs gardent leur branche « clé fixe seule ».
+    versionnee: true as boolean,
   },
 ] as const satisfies readonly DocumentAnnexe[];
 

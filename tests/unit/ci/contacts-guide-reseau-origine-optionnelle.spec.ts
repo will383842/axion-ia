@@ -37,6 +37,7 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "_cible_effacement_zoho_envoyes",
       "_neutralisation_sans_suppression",
       "_cible_effacement_email_outbox",
+      "_documents_envoyes_versions_loi_ia",
     ];
     expect(
       dossiers.slice(dossiers.indexOf(NOM) + 1).filter((d) => !tardives.some((s) => d.endsWith(s))),

@@ -15,6 +15,7 @@ const LIBELLE_DOCUMENT: Record<string, string> = {
   "fiche-commissions": "Fiche des commissions",
   livret: "Livret",
   "guide-demarrage": "Guide de démarrage",
+  "fiche-loi-ia": "Fiche Loi IA",
 };
 const LIBELLE_CONTEXTE: Record<string, string> = {
   contrat_signe: "Contrat signé",
