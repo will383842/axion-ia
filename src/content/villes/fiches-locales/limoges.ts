@@ -147,4 +147,34 @@ export const FICHE_LIMOGES: FicheLocale = {
       a: "L’Université de Limoges, l’ENSIL-ENSCI, école publique d’ingénierie, et ESTER Technopole, qui se décrit comme un écosystème d’innovation. Ces formules viennent de leurs sites officiels. Nous ne touchons rien d’eux et ne les recommandons pas : leurs liens sont en bas de page, pour que vous lisiez vous-même leurs offres.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "La porcelaine de Limoges est une indication géographique protégée dont la zone couvre la Haute-Vienne : homologuée par l’INPI en 2017, elle a été reconnue au niveau européen en mai 2026. Pour un dirigeant qui soigne l’accueil d’un visiteur, savoir que l’origine de la table s’inscrit dans un cahier des charges est un argument que l’on peut montrer.",
+        sources: [
+          "https://www.inpi.fr/espace-presse/la-porcelaine-de-limoges",
+          "https://www.banquedesterritoires.fr/la-porcelaine-de-limoges-devient-la-premiere-indication-geographique-artisanale-au-niveau-europeen",
+        ],
+      },
+      {
+        texte:
+          "Dans le quartier de la Boucherie, les maisons de la rue ont été bâties pour le seul métier de boucher, avec des caves creusées dans le tuf et des galeries pour sécher les peaux. Place de la Motte, les Halles centrales, inscrites monument historique en 1976 et rouvertes rénovées le 16 novembre 2019, rassemblent les commerçants du centre.",
+        sources: [
+          "https://pop.culture.gouv.fr/notice/merimee/PA00125513",
+          "https://pop.culture.gouv.fr/notice/merimee/PA00100350",
+          "https://www.limoges.fr/sites/default/files/espace_presse/2019/ouverture%20halles%20centrales%2016%2011%202019.pdf",
+        ],
+      },
+      {
+        texte:
+          "La gare des Bénédictins, bâtie de 1925 à 1929 par l’architecte Roger Gonthier avec un vitrail de Francis Chigot, est inscrite monument historique ; son dôme de 31 mètres accueille les voyageurs d’affaires. Au-delà de la ville, la Pomme du Limousin, seule pomme française sous AOP, vient de 101 communes de Corrèze, de Creuse, de Dordogne et de Haute-Vienne : elle appartient à tout le territoire, pas à Limoges seule.",
+        sources: [
+          "https://pop.culture.gouv.fr/notice/merimee/PA00100349",
+          "https://www.inao.gouv.fr/produit/pomme-du-limousin-17483",
+        ],
+      },
+    ],
+  },
 };

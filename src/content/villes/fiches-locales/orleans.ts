@@ -155,4 +155,33 @@ export const FICHE_ORLEANS: FicheLocale = {
       a: "Au 31 décembre 2025, l’Urssaf y comptait 203 établissements de finance et d’assurance employant 3 170 salariés. La confidentialité passe avant tout : aucune donnée de client réel n’est copiée dans un outil pendant la journée. Les exercices portent sur des courriers fictifs, des résumés de textes publics et des modèles de réponses que votre responsable conformité peut ensuite relire.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Chaque année, Orléans commémore la libération de la ville le 8 mai 1429, après la prise du fort des Tourelles par les troupes de Jeanne d’Arc le 7 mai. L’édition 2026 des Fêtes de Jeanne d’Arc s’est tenue du 29 avril au 10 mai, sur le thème de l’eau, et la remise de l’épée à la jeune Jeanne de l’année a eu lieu dans la cathédrale Sainte-Croix.",
+        sources: [
+          "https://www.orleans.fr/fileadmin/fete-jeanne-arc/MEDIA/document/fetes_jeanne_arc/2026/FDJA-2026-Programme.pdf",
+          "https://www.orleans.fr/fileadmin/orleans/MEDIA/presse/15560-MAIRIE-ORLEANS-FDJA-DossierPresse2026-A4-HD.pdf",
+        ],
+      },
+      {
+        texte:
+          "Au Parc floral de la Source, jardin remarquable appartenant à la Ville, l’on découvre au cœur des allées la source du Loiret, résurgence de la Loire.",
+        sources: [
+          "https://www.orleans.fr/fileadmin/news/document/environnement/parcs-jardins/Plaquette_parc_floral_saison_2026.pdf",
+          "https://www.culture.gouv.fr/regions/drac-centre-val-de-loire/Nos-secteurs-d-activite/Jardins-Paysages/Jardins-remarquables-en-Centre-Val-de-Loire/Loiret",
+        ],
+      },
+      {
+        texte:
+          "Orléans Métropole et la communauté de communes de la Beauce-Loirétaine forment ensemble un territoire retenu au programme Territoires d’industrie 2023-2027. Les 20 et 21 mai 2026, le CO’Met a accueilli le congrès Cosm’Innov de Cosmetic Valley, organisé avec la Région et Orléans Métropole : près de 250 chercheurs, industriels et experts de la cosmétique y ont participé.",
+        sources: [
+          "https://www.prefectures-regions.gouv.fr/centre-val-de-loire/Actualites/Principales/Le-point-sur-le-programme-territoires-d-industrie-en-region-Centre-Val-de-Loire",
+          "https://cosmetic-valley.com/en/actualite/thats-wrap-cosminnov-2026",
+        ],
+      },
+    ],
+  },
 };

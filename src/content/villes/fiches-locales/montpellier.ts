@@ -152,4 +152,40 @@ export const FICHE_MONTPELLIER: FicheLocale = {
       a: "Les activités scientifiques, techniques et administratives arrivent devant : 2 160 établissements, 22 346 salariés. Viennent le commerce (1 641), l’hébergement-restauration (1 289) et les autres services (1 242), puis 574 établissements d’information et de communication. Le tissu est donc dominé par le travail de bureau, où courriels, comptes rendus, devis et réponses aux clients reviennent chaque jour : l’IA générative y trouve sa matière.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Les statuts de l’universitas medicorum de Montpellier datent de 1220, et l’Université présente sa faculté de médecine comme la plus ancienne école de médecine encore en activité dans le monde. Le Jardin des plantes, fondé en 1593 sous Henri IV pour former les futurs médecins, passe pour le plus ancien jardin botanique de France.",
+        sources: [
+          "https://facmedecine.umontpellier.fr/en/patrimoine-historique/son-histoire/",
+          "https://www.umontpellier.fr/en/agenda/800-ans-de-la-plus-ancienne-faculte-de-medecine-au-monde",
+          "https://www.umontpellier.fr/en/universite/patrimoine/jardin-des-plantes",
+          "https://facmedecine.umontpellier.fr/en/jardin-des-plantes/histoire-et-patrimoine-du-jardin/",
+        ],
+      },
+      {
+        texte:
+          "La place de la Comédie, surnommée l’Œuf pour sa forme, est dominée par l’Opéra Comédie, inauguré le 1ᵉʳ octobre 1888. Au Peyrou, le château d’eau reçoit l’eau de l’aqueduc Saint-Clément, dit des Arceaux, et la statue équestre de Louis XIV occupe le centre de la promenade. Le quartier Antigone, dessiné par Ricardo Bofill, est né d’un projet lancé par la Ville en 1979.",
+        sources: [
+          "https://www.montpellier-france.com/offers/place-de-la-comedie-montpellier-en-3835122",
+          "https://www.archives.montpellier.fr/sites/default/files/2023-10/Fiche%20territoire%20-%20Opera%20Comedie%20Montpellier.pdf",
+          "https://www.herault-tourisme.com/fr/fiche/patrimoine-culturel/aqueduc-saint-clement-dit-des-arceaux-montpellier_TFOPCULAR034V50LMT4/",
+          "https://www.herault-tourisme.com/fr/fiche/patrimoine-culturel/place-du-peyrou-montpellier_TFOPCULAR034V50VDYM/",
+          "https://www.culture.gouv.fr/Regions/Drac-Occitanie/Actualites/Actualite-a-la-une/Hommage-a-Ricardo-Bofill-architecte-du-quartier-Antigone-a-Montpellier",
+        ],
+      },
+      {
+        texte:
+          "D’après la brochure municipale de 2024, la Ville compte quatre halles couvertes et vingt-trois marchés, dont les halles Laissac et Jacques Cœur. Hérault Tourisme présente la grisette comme l’unique spécialité historique et authentique de Montpellier, vendue à la boutique de l’office de tourisme. Au nord-est de l’Hérault, autour du massif, dix-sept communes produisent le Pic Saint-Loup, AOP au niveau européen depuis juillet 2023.",
+        sources: [
+          "https://www.montpellier.fr/sites/default/files/2025-02/Halles-et-marches-2024.pdf",
+          "https://www.herault-tourisme.com/fr/fiche/commerces-et-services/les-grisettes-de-montpellier-montpellier_TFOL6613LAR034V5199D1",
+          "https://inao.gouv.fr/en/aop-pic-saint-loup",
+          "https://inao.gouv.fr/sites/default/files/2024-10/CP%20INAO_Viticulture_Pic%20Saint-Loup_reconnu_AOP.pdf",
+        ],
+      },
+    ],
+  },
 };

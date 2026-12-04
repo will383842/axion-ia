@@ -1,0 +1,214 @@
+/**
+ * Plan 365 — garde de publication indépendante de la politique (PROD-365-BRANCHEMENT.md § 8.3, tests 27-28).
+ */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Job } from "bullmq";
+
+// ─── Hoisted mocks ────────────────────────────────────────────────────────────
+
+const {
+  articleCountMock,
+  reviewFindMock,
+  readConfigMock,
+  logStepMock,
+  logStepErrorMock,
+  sendTelegramMock,
+  captureWorkerErrorMock,
+  workerCtorMock,
+  queueCtorMock,
+  capturedProcessor,
+  redisIncrMock,
+  redisDecrMock,
+  redisExpireMock,
+  cgUpdateMock,
+  rqUpdateMock,
+} = vi.hoisted(() => {
+  const captured: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
+  return {
+    articleCountMock: vi.fn(),
+    reviewFindMock: vi.fn(),
+    readConfigMock: vi.fn().mockResolvedValue({ active: false }),
+    logStepMock: vi.fn().mockResolvedValue(undefined),
+    logStepErrorMock: vi.fn().mockResolvedValue(undefined),
+    sendTelegramMock: vi.fn().mockResolvedValue(undefined),
+    captureWorkerErrorMock: vi.fn(),
+    workerCtorMock: vi.fn((_name: string, fn: (job: Job) => Promise<void>) => {
+      captured.fn = fn;
+      return { on: vi.fn(), close: vi.fn().mockResolvedValue(undefined) };
+    }),
+    queueCtorMock: vi.fn(() => ({ add: vi.fn().mockResolvedValue(undefined) })),
+    capturedProcessor: captured,
+    redisIncrMock: vi.fn().mockResolvedValue(1),
+    redisDecrMock: vi.fn().mockResolvedValue(0),
+    redisExpireMock: vi.fn().mockResolvedValue(1),
+    cgUpdateMock: vi.fn().mockResolvedValue(undefined),
+    rqUpdateMock: vi.fn().mockResolvedValue(undefined),
+  };
+});
+
+// Fix 2026-08-15 (D3) — le worker importe désormais DelayedError de bullmq :
+// le mock doit l'exposer (classe fidèle : name + message par défaut, comme
+// bullmq/dist/esm/classes/errors/delayed-error.js). Déclarée via vi.hoisted
+// pour être visible depuis la factory vi.mock (hoistée en tête de fichier).
+const { MockDelayedError } = vi.hoisted(() => {
+  class MockDelayedErrorInner extends Error {
+    constructor(message = "bullmq:movedToDelayed") {
+      super(message);
+      this.name = "DelayedError";
+    }
+  }
+  return { MockDelayedError: MockDelayedErrorInner };
+});
+
+vi.mock("bullmq", () => ({
+  Worker: workerCtorMock,
+  Queue: queueCtorMock,
+  DelayedError: MockDelayedError,
+}));
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    article: { count: articleCountMock, findFirst: vi.fn().mockResolvedValue(null) },
+    reviewQueue: { findUnique: reviewFindMock, update: rqUpdateMock },
+    contentGenJob: { update: cgUpdateMock },
+    reviewQueue2: {},
+    $transaction: vi.fn(),
+  },
+}));
+
+vi.mock("@/server/actions/content-gen/_settings", () => ({
+  readContentGenConfig: readConfigMock,
+}));
+
+vi.mock("@/server/content-gen/shared/generation-log", () => ({
+  logStep: logStepMock,
+  logStepError: logStepErrorMock,
+}));
+
+vi.mock("@/lib/telegram", () => ({
+  sendTelegram: sendTelegramMock,
+}));
+
+vi.mock("@/server/queue/lib/sentry-worker", () => ({
+  captureWorkerError: captureWorkerErrorMock,
+}));
+
+// Fix 2026-08-15 (D6) — le worker lit désormais les booléens du résultat.
+vi.mock("@/server/content-gen/indexing/enqueue", () => ({
+  enqueueIndexingForTier1: vi
+    .fn()
+    .mockResolvedValue({ url: "x", indexnowEnqueued: true, googleEnqueued: false }),
+}));
+
+// Fix 2026-08-15 (D1) — revalidateContent retourne désormais { ok, reason }.
+vi.mock("@/server/content-gen/shared/revalidate-content", () => ({
+  revalidateContent: vi.fn().mockResolvedValue({ ok: true }),
+}));
+
+vi.mock("@/server/content-gen/generators/blog-from-rss", () => ({
+  enrichOutputWithNewsArticleJsonLd: vi.fn().mockReturnValue({}),
+}));
+
+vi.mock("@/lib/redis", () => ({
+  redis: {
+    incr: redisIncrMock,
+    decr: redisDecrMock,
+    expire: redisExpireMock,
+  },
+}));
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+type PublishJobData = { reviewQueueId: string; promoteToTier1: boolean };
+
+async function getProcessor(): Promise<(job: Job<PublishJobData>) => Promise<void>> {
+  vi.resetModules();
+  capturedProcessor.fn = null;
+  process.env.REDIS_URL = "redis://test:6379";
+  const mod = await import("../content-publish-worker");
+  (mod as { startPublishWorker: () => unknown }).startPublishWorker();
+  return capturedProcessor.fn as unknown as (job: Job<PublishJobData>) => Promise<void>;
+}
+
+const JOB = {
+  data: { reviewQueueId: "rq-1", promoteToTier1: false },
+  id: "pub-1",
+  token: "t",
+  moveToDelayed: vi.fn(),
+} as unknown as Job<PublishJobData>;
+
+const POLITIQUE_LIBRE = {
+  publicationSansRelectureAutorisee: true,
+  factoryAutoPublishAllBlogTypes: true,
+};
+
+function review(reviewedBy: string | null) {
+  return {
+    id: "rq-1",
+    status: "approved",
+    reviewedBy,
+    job: {
+      id: "cg-1",
+      contentType: "blog_from_title",
+      factCheckScore: null,
+      outputJsonRaw: { title: "Titre", slug: "titre", body: "x" },
+      inputPayload: { title: "Titre", plan365: { id: "E01", n: 1 } },
+    },
+  };
+}
+
+describe("content-publish-worker — garde plan 365", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z")); // 10h Paris, dans la fenêtre
+    reviewFindMock.mockReset();
+    cgUpdateMock.mockClear();
+    rqUpdateMock.mockClear();
+    readConfigMock.mockReset();
+    readConfigMock.mockImplementation(async (key: string, def: unknown) =>
+      key === "policies" ? POLITIQUE_LIBRE : def,
+    );
+    redisIncrMock.mockResolvedValue(1);
+    process.env.MAX_PUBLISH_PER_DAY = "30";
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("27 : plan365 sans reviewedBy, même avec la politique « sans relecture » → needs_review, rien d'inséré", async () => {
+    reviewFindMock.mockResolvedValue(review(null));
+    await (
+      await getProcessor()
+    )(JOB);
+    expect(cgUpdateMock).toHaveBeenCalledWith({
+      where: { id: "cg-1" },
+      data: { status: "needs_review", errorMessage: "relecture_humaine_plan_365" },
+    });
+    expect(rqUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "rq-1" },
+        data: expect.objectContaining({ status: "pending" }),
+      }),
+    );
+  });
+
+  it("28 : avec reviewedBy, la garde ne s'applique pas", async () => {
+    reviewFindMock.mockResolvedValue(review("will"));
+    // Le reste du pipeline n'est pas simulé : il peut lever, ce n'est pas le sujet.
+    await (await getProcessor())(JOB).catch(() => undefined);
+    const messages = cgUpdateMock.mock.calls.map(
+      (c) => (c[0] as { data: { errorMessage?: string } }).data.errorMessage,
+    );
+    expect(messages).not.toContain("relecture_humaine_plan_365");
+  });
+
+  it("un job sans plan365, politique libre, sans reviewedBy : la garde du plan ne s'applique pas", async () => {
+    const r = review(null);
+    r.job.inputPayload = { title: "Titre" } as never;
+    reviewFindMock.mockResolvedValue(r);
+    await (await getProcessor())(JOB).catch(() => undefined);
+    const messages = cgUpdateMock.mock.calls.map(
+      (c) => (c[0] as { data: { errorMessage?: string } }).data.errorMessage,
+    );
+    expect(messages).not.toContain("relecture_humaine_plan_365");
+  });
+});
