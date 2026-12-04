@@ -358,3 +358,19 @@ export const MODULE_DES_VITRINES_HORS_GRAINE: Readonly<Record<string, string>> =
   [`${A}logo-horizontal-fond-blanc`]: "logo",
   [`${A}logo-horizontal-fond-blanc-bordure-orange`]: "logo",
 };
+
+/** Phrase affichée à la place de toute licence sur un logo d'Axion IA (décision du propriétaire). */
+export const MENTION_LOGO_DROITS_RESERVES = "Logo Axion IA : tous droits réservés.";
+
+/**
+ * Vrai si l'image est un logo d'Axion IA : classée dans un thème dont le module est `logo`
+ * (`THEMES` + `VITRINES`), ou listée « logo » hors graine, ou de module `logo` en base.
+ * Même source que le classement : aucune liste en dur de plus.
+ */
+export function imageEstUnLogo(image: { slug?: string | null; module?: string | null }): boolean {
+  if (image.module === "logo") return true;
+  const slug = image.slug;
+  if (!slug) return false;
+  if (MODULE_DES_VITRINES_HORS_GRAINE[slug] === "logo") return true;
+  return THEMES.some((t) => t.module === "logo" && (VITRINES[t.cle] ?? []).includes(slug));
+}
