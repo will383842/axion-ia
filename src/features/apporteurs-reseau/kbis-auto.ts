@@ -56,7 +56,7 @@ export const ANCIENNETE_MAX_MARQUEUR_JOURS = 60;
 
 const JOUR_MS = 86_400_000;
 export const PIECE_REDEMANDEE =
-  "Justificatif d'immatriculation de moins de 3 mois (Kbis, RNE ou avis SIRENE). Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle.";
+  "Justificatif d'immatriculation de moins de 3 mois (Kbis, extrait RNE ou avis de situation SIRENE). Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle.";
 
 export const jobIdKbis = (apporteurId: string): string => `apporteur-kbis-${apporteurId}`;
 export const jobIdKbisRelance = (apporteurId: string): string =>

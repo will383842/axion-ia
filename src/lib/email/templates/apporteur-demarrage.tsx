@@ -191,7 +191,7 @@ export const COPY_DEMARRAGE = {
       "Ouvrez votre lien personnel, celui de votre dossier : le formulaire « Déclarer une entreprise » vous y attend. Il demande :",
     cta: "Déclarer une entreprise",
     champs: [
-      "le nom de l'entreprise et son numéro SIREN ;",
+      "le nom de l'entreprise et le numéro SIRET de l'établissement visité ;",
       "la personne rencontrée : son nom, sa fonction, son e-mail et son téléphone ;",
       "la date de votre échange.",
     ],
@@ -349,7 +349,7 @@ export const COPY_DEMARRAGE = {
     subject: "Deux documents pour vos commissions",
     title: "Deux documents à nous transmettre",
     preview:
-      "Votre attestation URSSAF et votre extrait d'immatriculation, à déposer avec votre lien personnel.",
+      "Votre attestation URSSAF et votre justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE), à déposer avec votre lien personnel.",
     premiere:
       "Bonne nouvelle : vos commissions approchent 5 000 €. À partir de ce montant, la loi nous demande deux documents (articles L.8222-1 et D.8222-5 du code du travail) :",
     renouvellement:
@@ -395,7 +395,7 @@ export const COPY_DEMARRAGE = {
     title: "Votre commission est facturée",
     preview: "Votre facture, établie par nos soins, est jointe à ce message.",
     texte: (montant: string) =>
-      `Votre commission de ${montant || "la somme indiquée en pièce jointe"} hors taxes est facturée en votre nom et pour votre compte : la facture est jointe à ce message. Nous nous efforçons de vous verser cette commission sous deux jours ouvrés.`,
+      `Votre commission de ${montant || "la somme indiquée en pièce jointe"} hors taxes est facturée en votre nom et pour votre compte : la facture est jointe à ce message.`,
     echeance: (d: string) => (d ? `Échéance de paiement : ${d}.` : ""),
     // Régime de TVA de la pièce (champ facultatif : absent = texte d'avant).
     somme: (s: string, regime?: string) =>

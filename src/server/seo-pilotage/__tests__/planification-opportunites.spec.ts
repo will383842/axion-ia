@@ -1,0 +1,57 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import {
+  PATTERN_SEO_INGESTION,
+  PATTERN_SEO_MESURE_EFFETS,
+  PATTERN_SEO_OPPORTUNITES,
+  PATTERN_SEO_PROPOSITIONS,
+  PATTERN_SEO_PURGE,
+  PATTERN_SEO_RATTRAPAGE,
+  PATTERN_SEO_RECALCUL,
+} from "../planification";
+
+describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'effets)", () => {
+  it("opportunités : hebdomadaire, le lundi, jamais sur la minute 0 ni sur une cadence existante", () => {
+    expect(PATTERN_SEO_OPPORTUNITES).toBe("7 10 * * 1");
+    const prises = new Set([
+      PATTERN_SEO_INGESTION,
+      PATTERN_SEO_RATTRAPAGE,
+      PATTERN_SEO_PURGE,
+      PATTERN_SEO_RECALCUL,
+    ]);
+    for (const p of [
+      PATTERN_SEO_OPPORTUNITES,
+      PATTERN_SEO_PROPOSITIONS,
+      PATTERN_SEO_MESURE_EFFETS,
+    ]) {
+      expect(prises.has(p)).toBe(false);
+      expect(p.split(" ")[0]).not.toBe("0");
+    }
+  });
+
+  it("queues.ts programme les trois noms, et les nouveaux noms sont à la FIN de la liste", () => {
+    const src = readFileSync(join(process.cwd(), "src/server/queue/queues.ts"), "utf8");
+    for (const t of ["opportunites", "propositions", "mesure-effets"]) {
+      expect(src).toMatch(new RegExp(`tache: "${t}", pattern: PATTERN_SEO_`));
+    }
+    const w = readFileSync(
+      join(process.cwd(), "src/server/queue/workers/seo-pilotage-worker.ts"),
+      "utf8",
+    );
+    const liste = w.slice(w.indexOf("TACHES_SEO_PILOTAGE = ["), w.indexOf("] as const"));
+    const noms = [...liste.matchAll(/"([a-z-]+)"/g)].map((m) => m[1]);
+    expect(noms.slice(-3)).toEqual(["opportunites", "propositions", "mesure-effets"]);
+    expect(noms.slice(0, 8)).toEqual([
+      "ingestion-gsc",
+      "rattrapage-gsc",
+      "purge",
+      "recalcul",
+      "inspection",
+      "robots-ia",
+      "panel-geo",
+      "bing-releve",
+    ]);
+  });
+});
