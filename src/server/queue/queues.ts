@@ -13,6 +13,7 @@ import { Queue } from "bullmq";
 import {
   FUSEAU_SEO_PILOTAGE,
   PATTERN_SEO_CITABILITE,
+  PATTERN_SEO_EXPLORATION,
   PATTERN_SEO_MESURE_EFFETS,
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
@@ -1946,6 +1947,8 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "mesure-effets", pattern: PATTERN_SEO_MESURE_EFFETS, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 9 : à la FIN (un ancien worker ignore le nom). Éteinte par `CITABILITE_ENABLED`.
       { tache: "citabilite", pattern: PATTERN_SEO_CITABILITE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 16 : à la fin.
+      { tache: "exploration", pattern: PATTERN_SEO_EXPLORATION, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

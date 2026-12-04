@@ -31,3 +31,5 @@ export const PATTERN_SEO_PROPOSITIONS = "27 10 * * 1";
 export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
 /** Citabilité (lot 9, P12) : le lundi, 11 h 37 à Paris, après les opportunités ; jamais sur la minute 0. Éteinte par `CITABILITE_ENABLED`. */
 export const PATTERN_SEO_CITABILITE = "37 11 * * 1";
+/** Exploration maison (lot 16) : tous les jours, 07 h 37 à Paris, après les robots d'IA de 07 h 07 ; jamais sur la minute 0. */
+export const PATTERN_SEO_EXPLORATION = "37 7 * * *";
