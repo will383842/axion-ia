@@ -26,6 +26,8 @@ import {
   type TxApplication,
 } from "../appliquer";
 import { hashTexte, MS_JOUR } from "../journal";
+import type { MesureApresStockee } from "../mesure-tache";
+import type { Verdict } from "../mesure";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ALLUME = { CONTENT_PILOTAGE_SEO: "true" };
@@ -110,12 +112,11 @@ interface LigneJournal {
   readonly appliqueeLe: Date | null;
   readonly annuleeLe: Date | null;
   /** `mesure_apres` tel que l'écrit le lot 4 (forme réelle : relevés, verdict, final). */
-  readonly mesure?: {
-    readonly releves: ReadonlyArray<{ readonly jour: number }>;
-    readonly verdict: string;
-    readonly final: boolean;
-    readonly retour?: string;
-  } | null;
+  readonly mesure?:
+    | (Pick<MesureApresStockee, "verdict" | "final" | "retour"> & {
+        readonly releves: ReadonlyArray<{ readonly jour: number }>;
+      })
+    | null;
 }
 
 const ligne = (over: Partial<LigneJournal> = {}): LigneJournal => ({
@@ -128,7 +129,7 @@ const ligne = (over: Partial<LigneJournal> = {}): LigneJournal => ({
   ...over,
 });
 
-const mesureFinale = (verdict: string, final = true): NonNullable<LigneJournal["mesure"]> => ({
+const mesureFinale = (verdict: Verdict, final = true): NonNullable<LigneJournal["mesure"]> => ({
   releves: [{ jour: 21 }, { jour: JOUR_RELEVE_PREUVE }],
   verdict,
   final,

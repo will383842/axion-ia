@@ -39,6 +39,8 @@ import {
   type ResultatApplication,
 } from "./appliquer";
 import { MS_JOUR } from "./journal";
+import type { MesureApresStockee } from "./mesure-tache";
+import type { Verdict } from "./mesure";
 import { autoChampsDepuisValeur, modeDepuisValeur, pilotageSeoActif } from "../interrupteur";
 
 export {
@@ -56,7 +58,16 @@ export const SEUIL_PREUVES_AUTO = 10;
 /** Jour du relevé de P15 qui fait preuve (J+28). */
 export const JOUR_RELEVE_PREUVE = 28;
 /** Verdicts de P15 « sans baisse de clics ». `non_concluant` et toute dégradation ne comptent pas. */
-export const VERDICTS_SANS_BAISSE = ["neutre", "amelioration"] as const;
+export const VERDICTS_SANS_BAISSE = [
+  "neutre",
+  "amelioration",
+] as const satisfies ReadonlyArray<Verdict>;
+/**
+ * Clés de `mesure_apres` lues par la preuve, typées sur ce que le lot 4 écrit : si sa forme change,
+ * la vérification des types échoue ici au lieu de laisser le compteur à 0 en silence.
+ */
+const CLE_FINAL = "final" satisfies keyof MesureApresStockee;
+const CLE_VERDICT = "verdict" satisfies keyof MesureApresStockee;
 /** Seul champ écrit sans validation humaine. */
 export const CHAMPS_AUTO_AUTORISES: ReadonlyArray<string> = ["metaDescription"];
 /** Délai pendant lequel une annulation d'écriture auto ferme le mode pour ce champ. */
@@ -85,10 +96,10 @@ export function compterPreuvesMesurees(
       etat: { in: ["appliquee", "mesuree"] },
       appliqueeLe: { lte: new Date(maintenant.getTime() - JOUR_RELEVE_PREUVE * MS_JOUR) },
       AND: [
-        { mesureApres: { path: ["final"], equals: true } },
+        { mesureApres: { path: [CLE_FINAL], equals: true } },
         {
           OR: VERDICTS_SANS_BAISSE.map((v) => ({
-            mesureApres: { path: ["verdict"], equals: v },
+            mesureApres: { path: [CLE_VERDICT], equals: v },
           })),
         },
       ],

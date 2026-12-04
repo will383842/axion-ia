@@ -79,7 +79,7 @@ interface ReleveStocke {
   readonly apres: Fenetre;
   readonly temoins: ReadonlyArray<{ readonly chemin: string; readonly apres: Fenetre }>;
 }
-interface MesureApresStockee {
+export interface MesureApresStockee {
   readonly releves: ReadonlyArray<ReleveStocke>;
   readonly verdict: Verdict;
   readonly final: boolean;
