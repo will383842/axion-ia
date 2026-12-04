@@ -21,7 +21,9 @@ describe("drapeaux du pilotage SEO dans coolify-drapeau.yml", () => {
     expect(drapeau.match(new RegExp(`^\\s+- "${cle}"$`, "gm"))?.length).toBe(1);
   });
   it("la validation reste true/false pour ces clés (aucune branche libre)", () => {
-    expect(drapeau).toContain('[[ "$VALEUR" =~ ^(true|false)$ ]] || { echo "::error::true ou false"');
+    expect(drapeau).toContain(
+      '[[ "$VALEUR" =~ ^(true|false)$ ]] || { echo "::error::true ou false"',
+    );
   });
 });
 
