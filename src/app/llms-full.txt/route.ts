@@ -13,8 +13,14 @@ import {
   ACCESSIBILITE_LLMS,
   auFormatNorme,
   enteteLlms,
+  FACTURATION_LLMS,
+  SIREN_LLMS,
   ficheFondateurLlms,
+  ligneConditionsLlms,
+  ligneGarantieLlms,
+  ligneTarifsLlms,
   parOuCommencerLlms,
+  procedureGarantieLlms,
   propreLlms,
 } from "@/app/_llms/faits-communs";
 import {
@@ -26,9 +32,7 @@ import {
 } from "@/app/_llms/reference";
 import { CASE_STUDIES } from "@/content/case-studies";
 import {
-  CONDITION_GARANTIE,
   DEDUCTION_JOURNEE_IA,
-  GARANTIE_PHRASE,
   RAPPORT_COMPLET,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
@@ -41,12 +45,17 @@ import {
 } from "@/content/recrutement/en-bref-apporteurs";
 import { FAQ_GLOBAL } from "@/content/transversal";
 import { FOUNDER } from "@/lib/brand";
-import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { COORDONNEES_PUBLIQUES, IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 import { SITE_URL } from "@/lib/seo";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
 import { BlogLlmsIndisponibleError, articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
+import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
+import {
+  rubriquesGaleriePourLlms,
+  sectionRubriquesGalerieLlms,
+} from "@/app/_llms/rubriques-galerie";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -66,7 +75,7 @@ export const dynamic = "force-dynamic";
  * les intervenants. Aucun n'est prouvé par le code.
  */
 const FAQ_HORS_CANAL =
-  /%|\d\s?×|×\s?\d|\bROI\b|senior|constaté|\d+\s?h(?:eures)?\s(?:ouvrées|par (?:jour|semaine))|sous \d+\s?(?:h|heures|jours)\b|en \d+ (?:jours|semaines|mois)|\bParis\b|Lyon|Marseille|garanti|international|étranger/i;
+  /%|\d\s?×|×\s?\d|\bROI\b|senior|constaté|\d+\s?h(?:eures)?\s(?:ouvrées|par (?:jour|semaine))|sous \d+\s?(?:h|heures|jours)\b|en \d+ (?:jours|semaines|mois)|\bParis\b|Lyon|Marseille|garanti|international|étranger|généré(?:e)? par (?:une )?IA/i;
 
 /** Compare deux questions sans tenir compte de la casse ni du dessin de l'apostrophe. */
 const cleQuestion = (q: string) =>
@@ -82,6 +91,10 @@ export async function GET() {
   const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL);
   const ligneInfographies = ligneInfographiesLlms(await pagesAvecInfographiesPourLlms(), SITE_URL);
   const sectionInfographies = ligneInfographies ? `\n## Infographies\n\n${ligneInfographies}` : "";
+  const [imagesPhares, rubriquesGalerie] = await Promise.all([
+    imagesPharesPourLlms(),
+    rubriquesGaleriePourLlms(),
+  ]);
   const sectionVideos = auFormatNorme(sectionVideosLlms(await videosPubliees(), SITE_URL, true));
 
   // `FAQ_GLOBAL` et `CASE_STUDIES` sont de la PROSE STOCKÉE : leurs montants sont écrits en
@@ -124,11 +137,16 @@ export async function GET() {
           "",
           RAPPORT_COMPLET,
           "",
-          `Garantie : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`,
+          ligneGarantieLlms(),
+          "",
+          procedureGarantieLlms(SITE_URL),
           "",
           remplacerJetons(DEDUCTION_JOURNEE_IA),
           "",
           `Page : ${journee.url}`,
+          "",
+          ligneConditionsLlms(SITE_URL),
+          ligneTarifsLlms(SITE_URL),
         ]
       : []),
     ...autourDeLaJournee.flatMap((o) => [
@@ -155,23 +173,24 @@ ${sectionGlossaireLlms(SITE_URL)}
 
 ## FAQ
 
-Les questions fréquentes des dirigeants de PME, chacune sur sa page. Toutes les questions : ${SITE_URL}/fr/faq
+Les questions fréquentes des dirigeants et de leurs équipes, chacune sur sa page. Toutes les questions : ${SITE_URL}/fr/faq
 
 ${faqBlock}
 
 ${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}## Qui sommes-nous, contact
 
-${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.
+Axion-IA est une start-up française fondée en 2026 par ${FOUNDER.fullName}, son dirigeant ; ses collaborateurs interviennent dans les locaux des entreprises. Raison sociale : ${IDENTITE_LEGALE.legalName}, SIREN ${SIREN_LLMS}. ${FACTURATION_LLMS}
 
-- [À propos](${SITE_URL}/fr/a-propos): Axion-IA, sa fondation et sa façon de travailler.
+- [À propos](${SITE_URL}/fr/a-propos): Axion-IA, start-up française, sa fondation et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
+- [Mentions légales](${SITE_URL}/fr/mentions-legales): éditeur du site, ${IDENTITE_LEGALE.legalName}, SIREN ${SIREN_LLMS}.
 - [Contact](${SITE_URL}/fr/contact): ${COORDONNEES_PUBLIQUES.contactEmail}.
 - [Presse](${SITE_URL}/fr/presse): dossier de presse et contact dédié.
 - [Accessibilité](${SITE_URL}/fr/accessibilite): ${ACCESSIBILITE_LLMS}
 
 ## Actualités IA
 
-Axion-IA publie une veille sur l’IA pour les dirigeants de PME : chaque article est daté, et sa date fait foi. Aucune cadence de publication n’est promise.
+Axion-IA publie une veille sur l’IA pour les dirigeants : chaque article est daté, et sa date fait foi. Aucune cadence de publication n’est promise.
 
 - [Actualités IA](${SITE_URL}/fr/actualites): tous les articles.
 - [Flux RSS des actualités](${SITE_URL}/fr/actualites/feed.xml): les derniers articles.
@@ -185,6 +204,11 @@ ${APPORTEURS_QUESTIONS_LLMS.map((q) => `**${q.question}** ${q.reponse}`).join("\
 
 Pages : ${SITE_URL}/fr/devenir-commercial-ia · dossier de 3 minutes : ${SITE_URL}/fr/devenir-commercial-ia/candidature
 ${sectionBlog}${sectionVideos}
+## Galerie
+
+- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos. Attribution : « Axion IA SAS, CC BY 4.0 ». Logo Axion-IA : tous droits réservés.
+
+${sectionRubriquesGalerieLlms(rubriquesGalerie, SITE_URL)}${sectionImagesPharesLlms(imagesPhares, SITE_URL)}
 ## Observatoire
 
 ${ligneObservatoireLlms(SITE_URL)}

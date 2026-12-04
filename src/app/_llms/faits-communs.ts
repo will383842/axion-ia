@@ -21,18 +21,26 @@
 
 import { CONTENU as ACCUEIL } from "@/app/[locale]/_accueil/contenu";
 import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
-import { DESCRIPTION_ENTITE_FR, remplacerJetons } from "@/content/journee-ia-commun";
+import {
+  CONDITION_GARANTIE,
+  DELAI_DEMANDE_REMBOURSEMENT_JOURS,
+  DELAI_REPONSE_REMBOURSEMENT_JOURS,
+  DELAI_VIREMENT_REMBOURSEMENT_JOURS,
+  DESCRIPTION_ENTITE_FR,
+  GARANTIE_PHRASE,
+  remplacerJetons,
+} from "@/content/journee-ia-commun";
 import { EFFECTIF_CIBLE, OFFRE_JOURNEE_IA } from "@/content/offre";
 import { FOUNDER } from "@/lib/brand";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
-import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { COORDONNEES_PUBLIQUES, IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 
 /**
  * Date de la dernière mise à jour des deux fichiers (`AAAA-MM-JJ`). À régler À LA MAIN dans
  * toute PR qui change un texte servi par `llms.txt` ou `llms-full.txt`. Volontairement sans
  * test « moins de N jours » : il rougirait tout seul un jour, sans faute de personne.
  */
-export const DATE_MISE_A_JOUR_LLMS = "2026-11-20";
+export const DATE_MISE_A_JOUR_LLMS = "2026-12-04";
 
 /** « 20/11/2026 » */
 export function dateFr(iso: string): string {
@@ -64,6 +72,44 @@ export const HEBERGEMENT_LLMS = "Hetzner, dans l’Union européenne";
 export const FACTURATION_LLMS =
   "Facturation en euros, régime de TVA de l’Union européenne, virement SEPA ou SWIFT.";
 
+/** SIREN groupé par trois : « 108 018 631 ». */
+export const SIREN_LLMS = IDENTITE_LEGALE.siren.replace(/(\d{3})(?=\d)/g, "$1 ");
+
+/**
+ * « Ce qui change » : trois changements visibles, lus dans l'accueil (jamais recopiés), puis
+ * la phrase « L'IA prépare, vous validez ».
+ */
+export function ceQuiChangeLlms(): string {
+  const titres = ACCUEIL.miseEnPlace.cartes.map((c) => c.titre.toLowerCase());
+  const phraseValidation = ACCUEIL.miseEnPlace.chapeau
+    .split(/(?<=\.)\s+/)
+    .find((p) => p.startsWith("L’IA prépare"));
+  return `Ce qui change, exemples types : ${titres.join(" ; ")}.${phraseValidation ? ` ${phraseValidation}` : ""}`;
+}
+
+/**
+ * La garantie de la Journée IA, annoncée avec ses conditions : la phrase et la condition mot
+ * pour mot, et le renvoi aux conditions générales (art. 47.10). Une seule source pour les deux fichiers.
+ */
+export function ligneGarantieLlms(): string {
+  return `Garantie, sous conditions : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`;
+}
+
+/** Procédure de remboursement, lue dans les constantes des CGV (`llms-full.txt`). */
+export function procedureGarantieLlms(siteUrl: string): string {
+  return `Procédure : demande écrite dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport ; réponse écrite sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours ; si la demande est acceptée, remboursement par virement sous ${DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours. Une seule fois par entreprise ou par groupe. Conditions complètes : ${siteUrl}/fr/conditions-generales (article 47.10).`;
+}
+
+/** Ligne « Conditions générales de vente » (renvoi de la garantie). */
+export function ligneConditionsLlms(siteUrl: string): string {
+  return `- [Conditions générales de vente](${siteUrl}/fr/conditions-generales): les conditions exactes de la garantie de la Journée IA (article 47.10 : calcul des gains, délais de demande, de réponse et de remboursement) et du rapport (article 47.1).`;
+}
+
+/** Ligne « Tarifs » : le seul prix publié, le reste sur devis écrit. */
+export function ligneTarifsLlms(siteUrl: string): string {
+  return `- [Tarifs](${siteUrl}/fr/tarifs): la Journée IA à ${remplacerJetons("{{PRIX}}")}, prix unique ; formations, audit approfondi et projets IA sur devis écrit.`;
+}
+
 /** Langues servies, lues au rendu (même prédicat que le proxy des 301). */
 export function languesLlms(): string {
   return isEnLocaleDisabled() ? "français" : "français (version de référence) et anglais";
@@ -92,15 +138,15 @@ export function ficheFondateurLlms(siteUrl: string): string {
 export function faitsClesLlms(siteUrl: string): string[] {
   const rdv = OFFRE_JOURNEE_IA.rendezVous;
   return [
-    `Nom : Axion-IA. Site officiel : ${siteUrl}. À ne pas confondre avec axionai.fr, site distinct, sans lien avec Axion-IA.`,
-    `Fondateur et dirigeant : ${FOUNDER.fullName}.`,
+    `Nom : Axion-IA (raison sociale : ${IDENTITE_LEGALE.legalName}, SIREN ${SIREN_LLMS}). Site officiel : ${siteUrl}. À ne pas confondre avec axionai.fr, site distinct, sans lien avec Axion-IA.`,
+    `Qui : une start-up française, société par actions simplifiée fondée en 2026 par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
     `Pour qui : les TPE et les PME. L’audit vaut pour les entreprises ${EFFECTIF_CIBLE} ; seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.`,
     "Où : partout en France, outre-mer compris, dans les locaux de l’entreprise.",
+    ceQuiChangeLlms(),
     "Prestations : audit, formation, implémentation, intégration aux logiciels existants, automatisation.",
     `Premier pas : le ${rdv.nom}, ${rendezVousLlms()}.`,
     `Prix : la Journée IA coûte ${remplacerJetons("{{PRIX}}")}, prix unique. C’est le seul prix publié ; les autres prestations sont sur devis écrit, fixé avant de commencer.`,
-    FACTURATION_LLMS,
-    `Langue : ${languesLlms()}. Hébergement : ${HEBERGEMENT_LLMS}.`,
+    `Langue : ${languesLlms()}. Site hébergé chez ${HEBERGEMENT_LLMS}.`,
     `Contact : ${COORDONNEES_PUBLIQUES.contactEmail}.`,
   ];
 }

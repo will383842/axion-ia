@@ -125,13 +125,10 @@ const phrases = (t: string) =>
 const SECTIONS_LLMS = [
   "Par où commencer",
   "La Journée IA, offre phare",
-  "Formation, mise en place, intégration (sur devis)",
+  "Mise en place, intégration, formation (sur devis)",
   "Questions de dirigeants : réponses courtes",
   "Ressources de référence",
   "Qui sommes-nous, contact",
-  "Réseau d'apporteurs d'affaires indépendants",
-  "Rubriques de la galerie",
-  "Images phares de la galerie",
   "Blog",
   "Optional",
 ] as const;
@@ -261,7 +258,10 @@ describe("2. Format de la norme llms.txt", () => {
     // Relevé à 19 500 (03/12/2026, G9-10c) pour les images phares de la galerie, section bornée
     // elle aussi (3 fiches au plus par thème).
     expect(corps.length).toBeLessThan(19500);
-    expect(section(corps, "Images phares de la galerie").length).toBeLessThan(2000);
+    // Galerie : rubriques et images phares ne sont plus dans llms.txt (audit M-LLMS, G2-6).
+    expect(titresH2(corps)).not.toContain("Images phares de la galerie");
+    expect(titresH2(await lireFull())).toContain("Galerie");
+    expect(section(await lireFull(), "Images phares de la galerie").length).toBeLessThan(2000);
     expect(section(corps, "Blog").length).toBeLessThan(3200);
   });
 
@@ -621,5 +621,79 @@ describe("9. Les outils de la refonte", () => {
     expect(titres.length).toBeGreaterThanOrEqual(14);
     expect(titres).toEqual([...new Set(titres)]);
     expect(bloc.match(/^Page : https:\/\/axion-ia\.com\/fr/gm)?.length).toBe(titres.length);
+  });
+});
+
+/**
+ * Audit M-LLMS du 04/12/2026 (phase 1) : structure des deux fichiers et règles de communication
+ * du chantier SEO-META (identité, garantie sous conditions, liens absolus, mots refusés).
+ */
+describe("7. Structure et règles de communication (audit M-LLMS)", () => {
+  // Interdits du chantier. `Grenoble` : seulement dans les mentions légales (non servies ici).
+  const INTERDITS_CHANTIER =
+    /Grenoble|freelance|générée? par (?:une )?IA|Aucun gain garanti|intervient lui-même|en personne|accompagnement individuel|appel de cadrage|réservez en ligne|payez en ligne|1 900|7 450|5 fois|métropolitaine/i;
+
+  it.each([
+    ["llms.txt", lireLlms],
+    ["llms-full.txt", lireFull],
+  ])("%s : un seul H1, un résumé en citation, des sections H2", async (_nom, lire) => {
+    const corps = await lire();
+    const lignes = corps.split("\n");
+    expect(lignes[0]).toBe("# Axion-IA");
+    expect(lignes.filter((l) => /^# /.test(l))).toHaveLength(1);
+    expect(lignes[2]).toMatch(/^> \S/);
+    expect(titresH2(corps).length).toBeGreaterThanOrEqual(5);
+  });
+
+  it.each([
+    ["llms.txt", lireLlms],
+    ["llms-full.txt", lireFull],
+  ])("%s : tous les liens Markdown sont absolus sur https://axion-ia.com", async (_nom, lire) => {
+    const corps = await lire();
+    const liens = [...corps.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1] ?? "");
+    expect(liens.length).toBeGreaterThan(20);
+    for (const lien of liens) expect(lien, lien).toMatch(/^https:\/\/axion-ia\.com(\/|$)/);
+  });
+
+  it.each([
+    ["llms.txt", lireLlms],
+    ["llms-full.txt", lireFull],
+  ])("%s : aucun mot interdit, ligne du Tour France IA comprise", async (_nom, lire) => {
+    const corps = await lire();
+    expect(corps).not.toMatch(INTERDITS_CHANTIER);
+    expect(sansTour(corps)).not.toMatch(/\bfreelance\b/i);
+  });
+
+  it("l'en-tête dit start-up française, collaborateurs et SIREN (identique dans les deux fichiers)", async () => {
+    const [court, complet] = await Promise.all([lireLlms(), lireFull()]);
+    expect(entete(court)).toBe(entete(complet));
+    expect(entete(court)).toContain("start-up française");
+    expect(entete(court)).toContain("collaborateurs");
+    expect(entete(court)).toContain("SIREN 108 018 631");
+    expect(entete(court)).toContain("Ce qui change");
+    expect(entete(court)).not.toContain("Facturation en euros");
+  });
+
+  it("la garantie ne paraît jamais sans « sous conditions » ni lien vers les CGV", async () => {
+    for (const corps of await Promise.all([lireLlms(), lireFull()])) {
+      expect(corps).toContain(`Garantie, sous conditions : ${GARANTIE_PHRASE}`);
+      expect(corps).toContain(CONDITION_GARANTIE);
+      expect(corps).toContain(`${SITE}/fr/conditions-generales`);
+      expect(corps).toContain(`${SITE}/fr/tarifs`);
+      expect(corps).toContain(`${SITE}/fr/mentions-legales`);
+    }
+    expect(await lireFull()).toMatch(/Procédure : demande écrite dans les 30 jours/);
+  });
+
+  it("llms.txt : le recrutement est en « Optional », la galerie détaillée est dans llms-full.txt", async () => {
+    const court = await lireLlms();
+    const optional = court.split("\n## Optional")[1] ?? "";
+    expect(optional).toContain("/fr/devenir-commercial-ia");
+    expect(titresH2(court)).not.toContain("Rubriques de la galerie");
+    expect(titresH2(await lireFull())).toContain("Rubriques de la galerie");
+  });
+
+  it("la date de mise à jour est celle de la révision de l'audit", () => {
+    expect(DATE_MISE_A_JOUR_LLMS >= "2026-12-04").toBe(true);
   });
 });

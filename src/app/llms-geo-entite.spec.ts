@@ -155,13 +155,15 @@ describe("7. Faits communs, identiques dans les deux fichiers", () => {
     expect(full.startsWith(`${entete}\n\n## `)).toBe(true);
     expect(languesLlms()).toBe(en ? "français (version de référence) et anglais" : "français");
     for (const fait of [
-      `- Langue : ${languesLlms()}. Hébergement : ${HEBERGEMENT_LLMS}.`,
-      `- ${FACTURATION_LLMS}`,
+      `- Langue : ${languesLlms()}. Site hébergé chez ${HEBERGEMENT_LLMS}.`,
       `- [Accessibilité](${SITE}/fr/accessibilite): ${ACCESSIBILITE_LLMS}`,
     ]) {
       expect(llms, fait).toContain(fait);
       expect(full, fait).toContain(fait);
     }
+    // La facturation n'est plus dans les faits clés : seulement dans `llms-full.txt`.
+    expect(llms).not.toContain(FACTURATION_LLMS);
+    expect(full).toContain(FACTURATION_LLMS);
     expect(llms.includes("/sitemaps/images-en.xml")).toBe(en);
   });
 

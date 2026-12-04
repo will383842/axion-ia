@@ -75,14 +75,6 @@ const OFFRES: readonly OffreLlms[] = [
     definition: () => DEFINITION_CARTOGRAPHIE,
   },
   {
-    cle: "/formations",
-    nom: "Formations IA",
-    section: "prestations",
-    definition: () =>
-      `Formations IA pour les équipes d’une entreprise, sur site ou à distance, de 4 heures à 2 jours, en groupe (${EFFECTIF_PLAGE_FR}) : elles changent les pratiques des équipes sur leurs propres dossiers.`,
-    questionId: "ref-formation-prix",
-  },
-  {
     cle: "/implementation",
     nom: "Automatisations et mise en place",
     section: "prestations",
@@ -103,6 +95,14 @@ const OFFRES: readonly OffreLlms[] = [
     section: "prestations",
     definition: () => `${accrocheNav("audit")} ${phrase("ref-audit-contenu", 0)}`,
     questionId: "ref-audit-contenu",
+  },
+  {
+    cle: "/formations",
+    nom: "Formations IA",
+    section: "prestations",
+    definition: () =>
+      `Formations IA pour les équipes d’une entreprise, sur site ou à distance, de 4 heures à 2 jours, en groupe (${EFFECTIF_PLAGE_FR}) : elles changent les pratiques des équipes sur leurs propres dossiers.`,
+    questionId: "ref-formation-prix",
   },
   {
     cle: "/un-a-un",
@@ -205,7 +205,7 @@ export function questionsCourtesLlms(siteUrl: string) {
 }
 
 /** Section « offres sur devis », identique de titre dans les deux fichiers. */
-export const TITRE_PRESTATIONS_LLMS = "## Formation, mise en place, intégration (sur devis)";
+export const TITRE_PRESTATIONS_LLMS = "## Mise en place, intégration, formation (sur devis)";
 
 /** `llms.txt` : une ligne par prestation, au format de la norme. */
 export function sectionPrestationsLlms(siteUrl: string): string {
