@@ -43,7 +43,7 @@ export function EtatKbis({
   }
   const detail =
     piece === "conforme"
-      ? "Kbis conforme : cochez la case « vérifié sur le Kbis » au moment de contresigner."
+      ? "Justificatif d'immatriculation conforme : cochez la case « J'ai vérifié sur le justificatif d'immatriculation » au moment de contresigner."
       : libelleMotifKbis(MOTIF_DE_L_ETAT[piece]);
   return (
     <span
