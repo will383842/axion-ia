@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-// @ts-expect-error module .mjs sans types
 import * as c from "../../../scripts/seo/controle-metadonnees.mjs";
 
 const T = "Formation IA pour dirigeants de PME : par où commencer"; // 30-60
