@@ -38,10 +38,10 @@ const COMPLET = [
 
 describe("bloc référence de llms*.txt", () => {
   it("couvre les offres sur devis, les questions de dirigeants et le glossaire", () => {
-    expect(COURT).toContain("## Formation, mise en place, intégration (sur devis)");
+    expect(COURT).toContain("## Mise en place, intégration, formation (sur devis)");
     expect(COURT).toContain("## Questions de dirigeants : réponses courtes");
     for (const titre of [
-      "## Formation, mise en place, intégration (sur devis)",
+      "## Mise en place, intégration, formation (sur devis)",
       "## Questions de dirigeants : réponses complètes",
       "## Glossaire de l’IA en entreprise",
     ]) {
@@ -122,7 +122,7 @@ describe("routes llms.txt et llms-full.txt", () => {
       expect(res.headers.get("Cache-Control")).toMatch(/max-age=\d+/);
       const corps = await res.text();
       expect(corps.length).toBeGreaterThan(2000);
-      expect(corps).toContain("## Formation, mise en place, intégration (sur devis)");
+      expect(corps).toContain("## Mise en place, intégration, formation (sur devis)");
       expect(corps).toContain("https://axion-ia.com/fr/un-a-un");
       expect(corps).not.toMatch(INTERDITS);
       expect(corps).not.toMatch(/https:\/\/axion-ia\.com\/en(\/|\b)/);

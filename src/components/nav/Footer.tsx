@@ -126,6 +126,7 @@ export async function Footer() {
 
   return (
     <footer
+      data-chrome="pied-public"
       className="bg-sand text-fg border-border relative isolate border-t text-sm"
       style={{
         // V-04 P0h (Sprint Correctif 2026-05-22) — CSS containment : isole les

@@ -11,15 +11,22 @@
  * 2. le mode est relu : `auto_borne` seulement (un retour à `observation` fige tout) ;
  * 3. le champ est dans `auto_champs` (défaut []) — sinon la proposition RESTE dans la file de
  *    validation humaine (comportement de P14 inchangé) ;
- * 4. le champ compte au moins SEUIL_VALIDATIONS_AUTO propositions validées par un humain, et
- *    AUCUNE annulation humaine sur ce champ (compteur calculé depuis le journal existant) ;
+ * 4. PREUVE AUTOMATIQUE (décision du dirigeant, 2026-12-04, qui REMPLACE les « 20 validations
+ *    humaines ») : le champ compte au moins SEUIL_PREUVES_AUTO (10) propositions appliquées depuis
+ *    plus de 28 jours ET mesurées à J+28 par P15 sans baisse de clics (verdict `neutre` ou
+ *    `amelioration`, relevé final `final = true` dans `mesure_apres`), et AUCUNE annulation humaine sur
+ *    ce champ. Qui a décidé (humain ou auto) importe peu : c'est l'effet mesuré qui compte ;
  * 5. aucune écriture `auto_borne` de ce champ n'a été annulée dans les JOURS_ANTI_ANNULATION_AUTO
  *    derniers jours (arrêt du mode auto pour ce champ) ;
  * 6. le quota `pilotage_modifs_max_jour` (défaut 3) n'est pas atteint — il compte TOUTES les
  *    écritures automatiques du jour (marque `decidePar = "auto_borne"`), tous champs confondus.
  *    Le quota est revérifié ATOMIQUEMENT dans la transaction d'application, sous verrou.
  *
- * On commence par `metaDescription` des articles (PLAN § 11). Aucune cible hors `article`.
+ * Seul `metaDescription` des articles est automatique (CHAMPS_AUTO_AUTORISES), même si
+ * `auto_champs` en liste d'autres. Aucune cible hors `article`.
+ *
+ * Contrat avec la tâche `mesure-effets` (lot 4) : elle écrit `mesure_apres = { releves: [...], final: true,
+ * verdict }` au relevé J+28. Sans ce relevé, la preuve manque et le mode reste fermé (échec fermé).
  */
 import {
   appliquerProposition,
@@ -32,6 +39,8 @@ import {
   type ResultatApplication,
 } from "./appliquer";
 import { MS_JOUR } from "./journal";
+import type { MesureApresStockee } from "./mesure-tache";
+import type { Verdict } from "./mesure";
 import { autoChampsDepuisValeur, modeDepuisValeur, pilotageSeoActif } from "../interrupteur";
 
 export {
@@ -44,7 +53,23 @@ export {
   QUOTA_MODIFS_MAX_JOUR_DEFAUT,
 };
 
-export const SEUIL_VALIDATIONS_AUTO = 20;
+/** Propositions appliquées ET mesurées à J+28 sans baisse de clics avant d'ouvrir le mode auto. */
+export const SEUIL_PREUVES_AUTO = 10;
+/** Jour du relevé de P15 qui fait preuve (J+28). */
+export const JOUR_RELEVE_PREUVE = 28;
+/** Verdicts de P15 « sans baisse de clics ». `non_concluant` et toute dégradation ne comptent pas. */
+export const VERDICTS_SANS_BAISSE = [
+  "neutre",
+  "amelioration",
+] as const satisfies ReadonlyArray<Verdict>;
+/**
+ * Clés de `mesure_apres` lues par la preuve, typées sur ce que le lot 4 écrit : si sa forme change,
+ * la vérification des types échoue ici au lieu de laisser le compteur à 0 en silence.
+ */
+const CLE_FINAL = "final" satisfies keyof MesureApresStockee;
+const CLE_VERDICT = "verdict" satisfies keyof MesureApresStockee;
+/** Seul champ écrit sans validation humaine. */
+export const CHAMPS_AUTO_AUTORISES: ReadonlyArray<string> = ["metaDescription"];
 /** Délai pendant lequel une annulation d'écriture auto ferme le mode pour ce champ. */
 export const JOURS_ANTI_ANNULATION_AUTO = 30;
 
@@ -56,20 +81,28 @@ export interface LecteurAutoBorne {
 }
 
 /**
- * Propositions validées PAR UN HUMAIN sur ce champ, jamais annulées (une annulation passe l'état
- * à `annulee`, qui sort du compteur). Les écritures automatiques (`decidePar = auto_borne`) ne
- * comptent pas : elles ne peuvent pas amorcer leur propre condition.
+ * Propositions appliquées sur ce champ depuis plus de 28 jours et mesurées à J+28 sans baisse de
+ * clics. Une ligne passée à `annulee` sort du compteur (état hors liste).
  */
-export function compterValidationsHumaines(
+export function compterPreuvesMesurees(
   prisma: LecteurAutoBorne,
   champ: string,
+  maintenant: Date,
 ): Promise<number> {
   return prisma.seoModification.count({
     where: {
       cibleType: "article",
       champ,
       etat: { in: ["appliquee", "mesuree"] },
-      decidePar: { not: null, notIn: [DECIDE_PAR_AUTO] },
+      appliqueeLe: { lte: new Date(maintenant.getTime() - JOUR_RELEVE_PREUVE * MS_JOUR) },
+      AND: [
+        { mesureApres: { path: [CLE_FINAL], equals: true } },
+        {
+          OR: VERDICTS_SANS_BAISSE.map((v) => ({
+            mesureApres: { path: [CLE_VERDICT], equals: v },
+          })),
+        },
+      ],
     },
   });
 }
@@ -143,7 +176,7 @@ export type MotifRestant =
   | "mode_non_auto"
   | "arret_urgence"
   | "champ_hors_liste"
-  | "validations_insuffisantes"
+  | "preuves_insuffisantes"
   | "annulation_passee"
   | "annulation_auto_recente"
   | MotifApplication;
@@ -201,13 +234,17 @@ export async function traiterPropositionsAutoBornees(
     }
     // 3 : liste blanche du mode, et jamais hors articles en V1.
     const champsAuto = autoChampsDepuisValeur(config);
-    if (p.cibleType !== "article" || !champsAuto.includes(p.champ)) {
+    if (
+      p.cibleType !== "article" ||
+      !CHAMPS_AUTO_AUTORISES.includes(p.champ) ||
+      !champsAuto.includes(p.champ)
+    ) {
       reste("champ_hors_liste");
       continue;
     }
-    // 4 : 20 validations humaines, et AUCUNE annulation humaine sur ce champ.
-    if ((await compterValidationsHumaines(d.prisma, p.champ)) < SEUIL_VALIDATIONS_AUTO) {
-      reste("validations_insuffisantes");
+    // 4 : 10 propositions mesurées à J+28 sans baisse, et AUCUNE annulation humaine sur ce champ.
+    if ((await compterPreuvesMesurees(d.prisma, p.champ, d.maintenant)) < SEUIL_PREUVES_AUTO) {
+      reste("preuves_insuffisantes");
       continue;
     }
     if ((await compterAnnulationsHumaines(d.prisma, p.champ)) > 0) {
