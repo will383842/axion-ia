@@ -291,7 +291,44 @@ function controlerFiche(fiche, contexte) {
   return null;
 }
 
+/** Mots tels qu'on les lit, entourés d'espaces (copie de `suite` dans reecriture/unicite.ts). */
+function suiteDeMots(texte) {
+  const mots = String(texte)
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .split(/[^\p{L}\p{N}'-]+/u)
+    .filter((m) => /[\p{L}\p{N}]/u.test(m));
+  return ` ${mots.join(" ")} `;
+}
+
+/**
+ * Refuse un titre, une description courte ou une question de FAQ identique à celui d'une autre
+ * fiche. `fiche` : { slug, title, metaDescription, faq }, `autres` : même forme. Rend le motif
+ * ou `null`. Copie de `controlerDoublon` (reecriture/unicite.ts) : test de synchro.
+ */
+function controlerDoublon(fiche, autres) {
+  const titre = fiche.title ? suiteDeMots(fiche.title) : null;
+  const courte = fiche.metaDescription ? suiteDeMots(fiche.metaDescription) : null;
+  const questions = new Set((fiche.faq || []).map((q) => suiteDeMots(q.question)));
+  for (const autre of autres) {
+    if (fiche.slug && autre.slug === fiche.slug) continue;
+    const ou = autre.slug || "?";
+    if (titre && autre.title && suiteDeMots(autre.title) === titre) {
+      return `titre identique à celui de la fiche ${ou}`;
+    }
+    if (courte && autre.metaDescription && suiteDeMots(autre.metaDescription) === courte) {
+      return `description courte identique à celle de la fiche ${ou}`;
+    }
+    if ((autre.faq || []).some((q) => questions.has(suiteDeMots(q.question)))) {
+      return `question de FAQ identique à celle de la fiche ${ou}`;
+    }
+  }
+  return null;
+}
+
 module.exports = {
+  controlerDoublon,
   MODELE,
   MODULE_LABELS,
   CONSIGNE,
