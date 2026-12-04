@@ -15,6 +15,10 @@ export const CLES_LIGNES = [
   "exploration",
   "liens_csv",
   "utilisateurs",
+  // Lot 29 : lues dans le navigateur faute d'API.
+  "bing_ai_performance",
+  "associations",
+  "emails_google",
 ] as const;
 export type CleLigne = (typeof CLES_LIGNES)[number];
 
@@ -26,7 +30,13 @@ export const LIBELLES_LIGNES: Readonly<Record<CleLigne, string>> = {
   exploration: "Statistiques d'exploration",
   liens_csv: "Liens (export CSV)",
   utilisateurs: "Utilisateurs",
+  bing_ai_performance: "Bing Webmaster : AI Performance",
+  associations: "Associations (Search Console)",
+  emails_google: "E-mails de Google (Search Console)",
 };
+
+/** Clé `ContentGenConfig` où la fiche déposée est rangée (lue par le dossier de l'équipe). */
+export const CLE_FICHE_MENSUELLE = "seo:lecture-mensuelle";
 
 export const QUESTIONS_COPILOT = [
   "Quelles pages ont perdu le plus de clics ce mois-ci ?",

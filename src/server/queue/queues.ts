@@ -20,6 +20,7 @@ import {
   PATTERN_SEO_GSC_TYPES,
   PATTERN_SEO_APPARENCES,
   PATTERN_SEO_HOTE,
+  PATTERN_SEO_TENDANCES,
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
   PATTERN_SEO_SONDES,
@@ -1965,6 +1966,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "apparences-gsc", pattern: PATTERN_SEO_APPARENCES, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 25 : à la FIN (un ancien worker ignore le nom). Éteinte par `HOTE_ENABLED`.
       { tache: "hote", pattern: PATTERN_SEO_HOTE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 29 : à la FIN (un ancien worker ignore le nom). Éteinte par `TENDANCES_INDEXATION_ENABLED`.
+      {
+        tache: "tendances-indexation",
+        pattern: PATTERN_SEO_TENDANCES,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

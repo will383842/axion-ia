@@ -46,3 +46,6 @@ export const PATTERN_SEO_GSC_TYPES = "17 7 * * *";
 export const PATTERN_SEO_APPARENCES = "27 7 * * 2";
 /** Hôte (lot 25) : tous les jours, 07 h 27 à Paris ; jamais sur la minute 0. Éteinte par `HOTE_ENABLED`. */
 export const PATTERN_SEO_HOTE = "27 7 * * *";
+
+/** Tendances d'indexation (lot 29) : le lundi à 08 h 17 à Paris. Éteinte par `TENDANCES_INDEXATION_ENABLED`. */
+export const PATTERN_SEO_TENDANCES = "17 8 * * 1";

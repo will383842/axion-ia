@@ -1,0 +1,175 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { construireDossier, TAILLE_MAX_DOSSIER } from "../dossier";
+
+const SECTIONS = [
+  "sitemaps",
+  "ameliorations",
+  "sondes",
+  "exploration",
+  "hote",
+  "liens",
+  "geo",
+  "lectureManuelle",
+] as const;
+
+function prismaVide(surcharges: Record<string, unknown> = {}) {
+  const vide = {
+    findMany: vi.fn().mockResolvedValue([]),
+    findUnique: vi.fn().mockResolvedValue(null),
+    groupBy: vi.fn().mockResolvedValue([]),
+    count: vi.fn().mockResolvedValue(0),
+  };
+  return {
+    gscImportRun: vide,
+    gscPageJour: vide,
+    gscRequete: vide,
+    gscPageRequeteJour: vide,
+    gscInspection: vide,
+    seoOpportunite: vide,
+    seoModification: vide,
+    contentGenConfig: vide,
+    geoPanelReponse: vide,
+    robotIaJour: vide,
+    bingPageSemaine: vide,
+    ...surcharges,
+  };
+}
+const NOW = new Date("2026-12-07T10:00:00Z");
+const panne = {
+  findMany: vi.fn().mockRejectedValue(new Error("x")),
+  findUnique: vi.fn().mockRejectedValue(new Error("x")),
+  groupBy: vi.fn().mockRejectedValue(new Error("x")),
+  count: vi.fn().mockRejectedValue(new Error("x")),
+};
+
+describe("dossier complet (lot 29)", () => {
+  it("porte les nouvelles sections et les déclare dans `sources`", async () => {
+    const d = (await construireDossier(
+      prismaVide() as never,
+      "2026-S50",
+      NOW,
+    )) as unknown as Record<string, unknown> & { sources: Record<string, string> };
+    for (const s of SECTIONS) expect(d).toHaveProperty(s);
+    for (const s of [...SECTIONS]) expect(d.sources).toHaveProperty(s);
+  });
+
+  it("une source absente rend « indisponible », jamais zéro", async () => {
+    const d = (await construireDossier(
+      prismaVide() as never,
+      "2026-S50",
+      NOW,
+    )) as unknown as Record<string, unknown>;
+    for (const s of ["sitemaps", "sondes", "exploration", "hote", "liens"])
+      expect(d[s]).toBe("indisponible");
+    const geo = d["geo"] as Record<string, unknown>;
+    for (const s of ["panel", "robotsIa", "citabilite", "bing"])
+      expect(geo[s]).toBe("indisponible");
+  });
+
+  it("une panne de base rend « indisponible » pour chaque section", async () => {
+    const d = (await construireDossier(
+      prismaVide({
+        contentGenConfig: panne,
+        geoPanelReponse: panne,
+        robotIaJour: panne,
+        bingPageSemaine: panne,
+      }) as never,
+      "2026-S50",
+      NOW,
+    )) as unknown as Record<string, unknown>;
+    expect(d["hote"]).toBe("indisponible");
+    expect((d["geo"] as Record<string, unknown>)["panel"]).toBe("indisponible");
+    expect((d["geo"] as Record<string, unknown>)["bing"]).toBe("indisponible");
+  });
+
+  it("geo : URL citées par type de page, robots d'IA et Bing agrégés", async () => {
+    const p = prismaVide({
+      geoPanelReponse: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            moteur: "claude",
+            presente: true,
+            rang: 2,
+            urlsCitees: ["https://axion-ia.com/fr/tarifs", "https://x.com/a"],
+            domainesCites: [],
+          },
+          {
+            moteur: "claude",
+            presente: false,
+            rang: null,
+            urlsCitees: ["https://axion-ia.com/fr/tarifs"],
+            domainesCites: [],
+          },
+        ]),
+      },
+      robotIaJour: {
+        groupBy: vi
+          .fn()
+          .mockResolvedValue([{ robot: "GPTBot", famille: "ia", _sum: { nombre: 12 } }]),
+      },
+      bingPageSemaine: {
+        groupBy: vi
+          .fn()
+          .mockResolvedValue([
+            { page: "/fr/tarifs", _sum: { clics: 3, impressions: 40, positionSum: 80 } },
+          ]),
+      },
+    });
+    const d = (await construireDossier(p as never, "2026-S50", NOW)) as unknown as {
+      geo: {
+        panel: { parMoteur: object[]; urlsParType: unknown[] };
+        robotsIa: object[];
+        bing: { principales: object[] };
+      };
+    };
+    expect(d.geo.panel.parMoteur[0]).toMatchObject({ moteur: "claude", reponses: 2, presentes: 1 });
+    expect(d.geo.panel.urlsParType.length).toBeGreaterThan(0);
+    expect(d.geo.robotsIa[0]).toMatchObject({ robot: "GPTBot", passages: 12 });
+    expect(d.geo.bing.principales[0]).toMatchObject({
+      page: "/fr/tarifs",
+      clics: 3,
+      impressions: 40,
+    });
+  });
+
+  it("lecture manuelle : sans fiche, toutes les lignes (dont Bing AI) sont « non lues »", async () => {
+    const d = (await construireDossier(prismaVide() as never, "2026-S50", NOW)) as unknown as {
+      lectureManuelle: { global: string; lignes: { cle: string; etat: string }[] };
+    };
+    expect(d.lectureManuelle.global).toBe("non_lu");
+    const cles = d.lectureManuelle.lignes.map((l) => l.cle);
+    for (const c of ["bing_ai_performance", "associations", "emails_google"])
+      expect(cles).toContain(c);
+    expect(d.lectureManuelle.lignes.every((l) => l.etat === "non_lu")).toBe(true);
+  });
+
+  it("reste sous 1,5 Mo, sans adresse e-mail ni téléphone", async () => {
+    const urls = Array.from(
+      { length: 3000 },
+      (_, i) => `https://axion-ia.com/fr/blog/jean.dupont@x.fr-${i}`,
+    );
+    const p = prismaVide({
+      geoPanelReponse: {
+        findMany: vi
+          .fn()
+          .mockResolvedValue([
+            { moteur: "claude", presente: true, rang: 1, urlsCitees: urls, domainesCites: [] },
+          ]),
+      },
+      bingPageSemaine: {
+        groupBy: vi.fn().mockResolvedValue(
+          Array.from({ length: 5000 }, (_, i) => ({
+            page: `/fr/p${i}/06 12 34 56 78`,
+            _sum: { clics: 1, impressions: 2, positionSum: 3 },
+          })),
+        ),
+      },
+    });
+    const d = await construireDossier(p as never, "2026-S50", NOW);
+    const json = JSON.stringify(d);
+    expect(Buffer.byteLength(json)).toBeLessThanOrEqual(TAILLE_MAX_DOSSIER);
+    expect(json).not.toMatch(/@/);
+    expect(json).not.toMatch(/06 12 34 56 78/);
+  });
+});

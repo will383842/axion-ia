@@ -72,6 +72,8 @@ export const TACHES_SEO_PILOTAGE = [
   "apparences-gsc",
   // Lot 25 : hôte, robots.txt, HTTPS, propriété, À LA FIN (un ancien worker l'ignore).
   "hote",
+  // Lot 29 : tendances d'indexation (sitemaps, motifs d'exclusion), À LA FIN, éteinte par défaut.
+  "tendances-indexation",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -343,6 +345,15 @@ export async function runSeoPilotageJob(
       (b.etat === "ok" ? console.log : console.warn)(
         `[seo-pilotage-worker] hote (${mode}) : ${b.etat}`,
       );
+      return { issue: "fait", tache };
+    }
+    if (tache === "tendances-indexation") {
+      const { tacheTendancesIndexation } =
+        await import("@/server/seo-pilotage/ecran/tendances-indexation");
+      const { gscListerSitemaps } = await import("@/server/content-gen/seo/gsc-client");
+      const b = await tacheTendancesIndexation({ prisma, lister: () => gscListerSitemaps() });
+      if (b.issue === "saute") return { issue: "saute", motif: b.motif };
+      console.log(`[seo-pilotage-worker] tendances-indexation (${mode}) : ${b.alertes} alerte(s)`);
       return { issue: "fait", tache };
     }
     if (tache === "propositions" || tache === "mesure-effets") {
