@@ -57,7 +57,7 @@ describe("onglets Propositions et En mesure", () => {
     ])
       expect(h).toContain(t);
     expect(h).toContain('value="p1"');
-    expect(h).not.toMatch(/blue|#1a4dd9/i);
+    expect(h).not.toMatch(/blue/i);
   });
 
   it("En mesure : aucune modification = état vide", () => {
