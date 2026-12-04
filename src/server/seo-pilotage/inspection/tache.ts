@@ -7,7 +7,12 @@ import { gscInspecterUrlDetaille } from "@/server/content-gen/seo/gsc-client";
 import { sendTelegram } from "@/lib/telegram";
 
 import { CLE_ENRICHIS, resumerEnrichis } from "./enrichis";
-import { accesLignes, chargerCandidats, type RedisPassages } from "./donnees";
+import {
+  accesLignes,
+  chargerCandidats,
+  resumerResultatsEnrichis,
+  type RedisPassages,
+} from "./donnees";
 import { magasinQuotaRedis } from "./quota";
 import { executerRotation, type BilanRotation, type ResultatInspection } from "./rotation";
 
@@ -38,6 +43,13 @@ export async function inspecterAvecEtat(url: string): Promise<ResultatInspection
       canoniqueGoogle: s?.googleCanonical?.slice(0, 1000) ?? null,
       canoniqueDeclaree: s?.userCanonical?.slice(0, 1000) ?? null,
       dernierPassageRobot: dateOuNull(s?.lastCrawlTime),
+      robotsTxtState: s?.robotsTxtState?.slice(0, 60) ?? null,
+      pageFetchState: s?.pageFetchState?.slice(0, 60) ?? null,
+      indexingState: s?.indexingState?.slice(0, 60) ?? null,
+      // Le type de gsc-client ne décrit pas `items[].issues` : lecture élargie ici.
+      resultatsEnrichis: resumerResultatsEnrichis(
+        r.resultat?.richResultsResult as Parameters<typeof resumerResultatsEnrichis>[0],
+      ),
     },
   };
 }
