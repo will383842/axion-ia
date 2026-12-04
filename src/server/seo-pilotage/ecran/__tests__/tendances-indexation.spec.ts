@@ -38,15 +38,13 @@ describe("tacheTendancesIndexation", () => {
         ),
       },
       gscInspection: {
-        findMany: vi
-          .fn()
-          .mockResolvedValue([
-            {
-              chemin: "/fr/a",
-              verdict: "NEUTRAL",
-              couverture: "Explorée, actuellement non indexée",
-            },
-          ]),
+        findMany: vi.fn().mockResolvedValue([
+          {
+            chemin: "/fr/a",
+            verdict: "NEUTRAL",
+            couverture: "Explorée, actuellement non indexée",
+          },
+        ]),
       },
     };
   }
