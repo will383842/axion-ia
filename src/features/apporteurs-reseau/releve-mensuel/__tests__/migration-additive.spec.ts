@@ -92,6 +92,7 @@ describe("la migration du relevé mensuel est additive", () => {
             "_neutralisation_sans_suppression",
             "_cible_effacement_email_outbox",
             "_gsc_inspections_inspection_complete",
+            "_seo_meta_v3_galerie_citation",
             "_contenu_rendez_vous_origines",
             "_porte_qualite_content_intentions",
             "_pilotage_seo_geo_panel",
