@@ -35,8 +35,11 @@ export const LIBELLES_LIGNES: Readonly<Record<CleLigne, string>> = {
   emails_google: "E-mails de Google (Search Console)",
 };
 
-/** Clé `ContentGenConfig` où la fiche déposée est rangée (lue par le dossier de l'équipe). */
-export const CLE_FICHE_MENSUELLE = "seo:lecture-mensuelle";
+/**
+ * Clé Redis où la fiche déposée est rangée (écrite par le formulaire de dépôt, #2955, qui doit
+ * IMPORTER cette constante ; lue par le dossier de l'équipe). Une seule déclaration.
+ */
+export const CLE_FICHE_MENSUELLE = "seo:lecture-mensuelle:fiche";
 
 export const QUESTIONS_COPILOT = [
   "Quelles pages ont perdu le plus de clics ce mois-ci ?",

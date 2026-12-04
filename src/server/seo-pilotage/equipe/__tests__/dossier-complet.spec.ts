@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { existsSync, readFileSync } from "node:fs";
+
+import {
+  CLES_LIGNES,
+  CLE_FICHE_MENSUELLE,
+  QUESTIONS_COPILOT,
+  validerDepotFiche,
+} from "../../ecran/lecture-manuelle";
 import { construireDossier, TAILLE_MAX_DOSSIER } from "../dossier";
 
 const SECTIONS = [
@@ -142,6 +150,37 @@ describe("dossier complet (lot 29)", () => {
     for (const c of ["bing_ai_performance", "associations", "emails_google"])
       expect(cles).toContain(c);
     expect(d.lectureManuelle.lignes.every((l) => l.etat === "non_lu")).toBe(true);
+  });
+
+  it("lecture manuelle : une fiche déposée sous la clé de l'écrivain est lue (écrivain ↔ lecteur)", async () => {
+    const lignes: Record<string, unknown> = {};
+    for (const c of CLES_LIGNES) lignes[c] = { statut: "rien_a_signaler" };
+    const r = validerDepotFiche({
+      lueLe: "2026-12-03",
+      lignes,
+      copilot: QUESTIONS_COPILOT.map((question) => ({ question, reponse: "ok" })),
+    });
+    if (!r.ok) throw new Error(r.erreurs.join(";"));
+    const magasin = new Map<string, string>([[CLE_FICHE_MENSUELLE, JSON.stringify(r.fiche)]]);
+    const redis = { get: async (k: string) => magasin.get(k) ?? null };
+    const d = (await construireDossier(
+      prismaVide() as never,
+      "2026-S50",
+      NOW,
+      redis,
+    )) as unknown as {
+      lectureManuelle: { lignes: { etat: string }[] };
+    };
+    expect(d.lectureManuelle.lignes.every((l) => l.etat === "rien_a_signaler")).toBe(true);
+  });
+
+  it("la clé de la fiche est celle du formulaire de dépôt, déclarée une seule fois", () => {
+    expect(CLE_FICHE_MENSUELLE).toBe("seo:lecture-mensuelle:fiche");
+    const stockage = "src/server/seo-pilotage/ecran/lecture-manuelle-stockage.ts";
+    if (!existsSync(stockage)) return; // le formulaire (#2955) n'est pas encore dans cette branche
+    const src = readFileSync(stockage, "utf8");
+    expect(src).not.toMatch(/const CLE_FICHE_MENSUELLE\s*=/); // importée, jamais redéclarée
+    expect(src).toContain("CLE_FICHE_MENSUELLE");
   });
 
   it("reste sous 1,5 Mo, sans adresse e-mail ni téléphone", async () => {

@@ -5,13 +5,14 @@
  */
 import { NextResponse } from "next/server";
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { construireDossier } from "./dossier";
+import { construireDossier, type RedisLecture } from "./dossier";
 import { jetonAttendu, jetonValide } from "./jeton";
 import { enregistrerRapport, estModeEquipe } from "./rapport";
 import { ETATS_VERROU, poserVerrou, RE_SEMAINE, type EtatVerrou } from "./verrou";
 
 export interface DepsRoute {
   prisma: PrismaClient;
+  redis?: RedisLecture | undefined;
   jeton?: string | undefined;
 }
 
@@ -37,7 +38,7 @@ export async function traiterDossier(req: Request, d: DepsRoute): Promise<NextRe
   if (!autorise(req, d)) return introuvable();
   const semaine = new URL(req.url).searchParams.get("semaine") ?? "";
   if (!RE_SEMAINE.test(semaine)) return json({ erreur: "semaine invalide (AAAA-Sss)" }, 400);
-  return json(await construireDossier(d.prisma, semaine));
+  return json(await construireDossier(d.prisma, semaine, undefined, d.redis));
 }
 
 export async function traiterVerrou(req: Request, d: DepsRoute): Promise<NextResponse> {

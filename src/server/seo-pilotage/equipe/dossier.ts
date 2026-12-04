@@ -13,8 +13,24 @@ import { typePageDepuisChemin } from "../donnees/types-page";
 import {
   CLE_FICHE_MENSUELLE,
   etatLectureMensuelle,
+  validerDepotFiche,
   type FicheMensuelle,
 } from "../ecran/lecture-manuelle";
+
+/** Lecture seule de Redis, où le formulaire de dépôt range la fiche mensuelle. */
+export interface RedisLecture {
+  get(cle: string): Promise<string | null>;
+}
+
+/** Fiche valable, ou exception ⇒ « indisponible » (Redis absent, muet, vide ou fiche invalide). */
+async function lireFiche(redis: RedisLecture | undefined): Promise<FicheMensuelle> {
+  if (!redis) throw new Error("redis absent");
+  const brut = await redis.get(CLE_FICHE_MENSUELLE);
+  if (brut === null) throw new Error("absente");
+  const r = validerDepotFiche(JSON.parse(brut) as unknown);
+  if (!r.ok) throw new Error("fiche invalide");
+  return r.fiche;
+}
 import { CLE_TENDANCES_INDEXATION } from "../ecran/tendances-indexation";
 import { CLE_CONFIG_HOTE } from "../hote/tache";
 import { CLE_CONFIG_SONDES } from "../sondes/tache";
@@ -115,6 +131,7 @@ export async function construireDossier(
   prisma: Deps,
   semaine: string,
   maintenant: Date = new Date(),
+  redis?: RedisLecture,
 ): Promise<Dossier> {
   const fin = enJour(maintenant);
   const debut = ajouterJours(fin, -(FENETRE_JOURS - 1));
@@ -398,7 +415,7 @@ export async function construireDossier(
       ]);
       return { panel, robotsIa, citabilite, bing };
     })(),
-    lire(async () => (await lireConfig(prisma, CLE_FICHE_MENSUELLE)) as FicheMensuelle),
+    lire(() => lireFiche(redis)),
   ]);
 
   const d: Dossier = {
