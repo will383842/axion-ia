@@ -447,10 +447,10 @@ export async function construireDossier(
     hote,
     geo,
     // Sans fiche (ou fiche vieille de 35 jours) : toutes les lignes sont « non lu », jamais « rien à signaler ».
-    lectureManuelle: etatLectureMensuelle(
-      fiche === "indisponible" ? null : fiche,
-      enJour(maintenant),
-    ),
+    // Les notes libres de la fiche peuvent citer un utilisateur : dernier contrôle e-mail/téléphone.
+    lectureManuelle: assainir(
+      etatLectureMensuelle(fiche === "indisponible" ? null : fiche, enJour(maintenant)),
+    ) as ReturnType<typeof etatLectureMensuelle>,
     visitesIa,
   };
   d.sources = Object.fromEntries(

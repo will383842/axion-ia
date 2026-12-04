@@ -174,6 +174,25 @@ describe("dossier complet (lot 29)", () => {
     expect(d.lectureManuelle.lignes.every((l) => l.etat === "rien_a_signaler")).toBe(true);
   });
 
+  it("lecture manuelle : une note citant un e-mail ou un téléphone ne sort pas dans le dossier", async () => {
+    const lignes: Record<string, unknown> = {};
+    for (const c of CLES_LIGNES) lignes[c] = { statut: "rien_a_signaler" };
+    lignes["utilisateurs"] = { statut: "a_signaler", note: "x@y.fr 06 12 34 56 78" };
+    const r = validerDepotFiche({
+      lueLe: "2026-12-03",
+      lignes,
+      copilot: QUESTIONS_COPILOT.map((question) => ({ question, reponse: "ok" })),
+    });
+    if (!r.ok) throw new Error(r.erreurs.join(";"));
+    const magasin = new Map<string, string>([[CLE_FICHE_MENSUELLE, JSON.stringify(r.fiche)]]);
+    const redis = { get: async (k: string) => magasin.get(k) ?? null };
+    const d = await construireDossier(prismaVide() as never, "2026-S50", NOW, redis);
+    const json = JSON.stringify(d);
+    expect(json).not.toContain("@");
+    expect(json).not.toContain("06 12 34 56 78");
+    expect(json).toContain("[retiré]");
+  });
+
   it("la clé de la fiche est celle du formulaire de dépôt, déclarée une seule fois", () => {
     expect(CLE_FICHE_MENSUELLE).toBe("seo:lecture-mensuelle:fiche");
     const stockage = "src/server/seo-pilotage/ecran/lecture-manuelle-stockage.ts";
