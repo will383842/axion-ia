@@ -10,18 +10,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
-import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
-import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
+import { VueEntreprises } from "../_vues/VueEntreprises";
 import { Coquille, EcranEtat } from "../Coquille";
-import { DeclarationEntreprise } from "../DeclarationEntreprise";
-import { EspaceCadre } from "../EspaceCadre";
-import { ListeDeclarations } from "../ListeDeclarations";
-import { lignesComment } from "../textes-comment";
 import { TEXTES } from "../textes";
 
 export const dynamic = "force-dynamic";
@@ -31,8 +25,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
-
-const TITRE = "Mes entreprises";
 
 export default async function EntreprisesPage({
   params,
@@ -54,34 +46,14 @@ export default async function EntreprisesPage({
   const dossier = await lireDossierParLien(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
-  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
-  const declarations = await lireDeclarationsDe(dossier.id);
-
-  return (
-    <EspaceCadre
-      actif="entreprises"
-      base={base}
-      id={dossier.id}
-      jeton={jeton}
-      prenom={dossier.prenom}
-      titre={TITRE}
-    >
-      <section id="declarer" className="mt-4">
-        <DeclarationEntreprise
-          id={dossier.id}
-          jeton={jeton}
-          lignesComment={lignesComment(
-            dossier.regleAttribution ?? null,
-            PROTECTION_MOIS,
-            RESERVATION_PROVISOIRE_JOURS,
-          )}
-        />
-      </section>
-
-      <ListeDeclarations
-        declarations={declarations}
-        contratDepuis2_8={dossier.contratDepuis2_8 ?? false}
-      />
-    </EspaceCadre>
-  );
+  // Appelée comme une fonction (et non montée en JSX) : la page rend l'arbre déjà résolu.
+  return await VueEntreprises({
+    dossier,
+    contexte: {
+      mode: "apporteur",
+      id: dossier.id,
+      jeton,
+      base: `/apporteur/dossier/${dossier.id}/${jeton}`,
+    },
+  });
 }

@@ -45,6 +45,8 @@ export interface CasPublie {
   readonly html: string;
   /** Nombre d'essais de réécriture déjà faits sur cet article. */
   readonly essais: number;
+  /** Motif (borné) du refus de l'essai précédent, retransmis dans la consigne de rédaction. */
+  readonly motifPrecedent?: string;
 }
 
 /** Cas qui ne passent pas le contrôle et ont encore des essais, dans l'ordre reçu (le plus ancien d'abord). */

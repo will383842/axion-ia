@@ -179,6 +179,24 @@ describe("contresignature : pièces obligatoires", () => {
   });
 });
 
+describe("contresignature : pièce déposée mais pas conforme", () => {
+  it("nomme la pièce non conforme, la dit « à marquer conforme », et n'appelle pas le registre", async () => {
+    h.lireDossier.mockResolvedValue(dossier([piece("identite"), piece("rib", "a_verifier")]));
+    const r = await apercuDecision(ID, "contresigner", null);
+    expect(r.ok).toBe(false);
+    const message = (r as { message: string }).message;
+    expect(message).toContain(LIBELLE_PIECE.rib);
+    expect(message).not.toContain(LIBELLE_PIECE.identite);
+    expect(message).toContain("à marquer conforme");
+    expect(h.registre).not.toHaveBeenCalled();
+    rienEcrit();
+  });
+
+  it("le refus d'une pièce manquante rappelle qu'une pièce déposée doit être marquée conforme", () => {
+    expect(messagePiecesManquantes(["rib"])).toContain("marquée conforme");
+  });
+});
+
 describe("source unique de la liste", () => {
   it("la fonction pure suit la constante : une pièce retirée de la liste n'est plus exigée", () => {
     expect(piecesObligatoiresManquantes([])).toEqual([...PIECES_OBLIGATOIRES]);
@@ -200,12 +218,8 @@ describe("source unique de la liste", () => {
     vi.doMock("../regles-dossier", async (orig) => {
       const vrai = await orig<typeof import("../regles-dossier")>();
       const liste = [...vrai.PIECES_OBLIGATOIRES, "vigilance"] as const;
-      return {
-        ...vrai,
-        PIECES_OBLIGATOIRES: liste,
-        piecesObligatoiresManquantes: (p: readonly { type: string }[]) =>
-          liste.filter((t) => !p.some((x) => x.type === t)),
-      };
+      // On ne remplace QUE la constante : la fonction réelle doit la suivre.
+      return { ...vrai, PIECES_OBLIGATOIRES: liste };
     });
     const v = await import("../verification");
     h.lireDossier.mockResolvedValue(dossier(["identite", "rib"].map((t) => piece(t))));
