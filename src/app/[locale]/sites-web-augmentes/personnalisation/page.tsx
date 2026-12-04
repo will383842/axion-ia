@@ -26,10 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? c.pathFr : c.pathEn,
     title: isFr
-      ? "Personnalisation de site par l'IA, sans cookie · Axion-IA"
+      ? "Personnaliser son site avec l’IA, pour chacun · Axion-IA"
       : "AI site personalisation, no cookie · Axion-IA",
     description: isFr
-      ? "Votre site adapte ses contenus et CTA à l'intention de chaque visiteur, en temps réel et sans cookie tiers. Plus de conversions, conforme RGPD."
+      ? "Votre site montre à chaque visiteur le message qui lui correspond. Personnaliser son site avec l’IA, sans cookie tiers : parlez-nous de votre projet."
       : "Your site adapts its content and CTAs to each visitor's intent, in real time and without third-party cookies. More conversions, GDPR-compliant.",
     alternates: { fr: c.pathFr, en: c.pathEn },
   });

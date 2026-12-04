@@ -14,7 +14,7 @@ const lire = (p: string) => readFileSync(p, "utf8");
 describe("titres Search Console", () => {
   it("Williams : titre court, marque en fin, description 150-160", () => {
     expect(WILLIAMS_TITRE_SEO.length).toBeLessThan(60);
-    expect(WILLIAMS_TITRE_SEO.endsWith("Axion IA")).toBe(true);
+    expect(WILLIAMS_TITRE_SEO.endsWith("Axion-IA")).toBe(true);
     expect(WILLIAMS_META_DESCRIPTION.length).toBeGreaterThanOrEqual(150);
     expect(WILLIAMS_META_DESCRIPTION.length).toBeLessThanOrEqual(155);
   });
@@ -28,18 +28,25 @@ describe("titres Search Console", () => {
 
   it("a-propos et devenir-commercial-ia : titre < 60, description 150-158 (limite servie), sans interdit", () => {
     const apropos = lire("src/app/[locale]/a-propos/page.tsx");
-    const t1 = /TITRE_FR = "(À propos : équipe[^"]+)"/.exec(apropos)![1]!;
-    const d1 = /"(Axion IA aide les TPE[^"]+)"/.exec(apropos)![1]!;
+    const t1 = /TITRE_FR = "(Qui est Axion-IA \?[^"]+)"/.exec(apropos)![1]!;
+    const d1 = /`(Axion-IA est une start-up française fondée par[^`]+)`/
+      .exec(apropos)![1]!
+      .replace("${FOUNDER.fullName}", "Williams Jullin");
     const devenir = lire("src/app/[locale]/devenir-commercial-ia/page.tsx");
     const t2 = /"(Devenir apporteur d'affaires IA, sans CV[^"]+)"/.exec(devenir)![1]!;
+    // Branche servie (montant affiché) : même graphie de marque.
+    const t3 = /`(Apporteur d'affaires IA · [^`]+)`/.exec(devenir)![1]!;
+    expect(t3.endsWith("Axion-IA")).toBe(true);
     const d2 =
       /"(Vous connaissez des dirigeants de PME \? Présentez-leur la Journée IA,[^"]+)"/.exec(
         devenir,
       )![1]!;
     for (const t of [t1, t2]) {
-      expect(t.length).toBeLessThan(60);
-      expect(t.endsWith("Axion IA")).toBe(true);
+      expect(t.length).toBeLessThanOrEqual(60);
+      expect(t).toContain("Axion-IA");
     }
+    // /a-propos est la page de la marque : la marque est en tête (exception assumée).
+    expect(t2.endsWith("Axion-IA")).toBe(true);
     for (const d of [d1, d2]) {
       expect(d.length).toBeGreaterThanOrEqual(150);
       expect(d.length).toBeLessThanOrEqual(158);

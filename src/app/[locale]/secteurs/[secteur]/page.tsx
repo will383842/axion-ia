@@ -88,7 +88,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!sector) return {};
   const isFr = locale === "fr";
   const title = isFr
-    ? `IA pour ${sector.labelFr} · cas d'usage & ROI · Axion-IA`
+    ? (sector.titreMeta ?? `IA pour ${sector.labelFr} · cas d'usage & ROI · Axion-IA`)
     : `AI for ${sector.labelFr} · use cases & ROI · Axion-IA`;
   return {
     ...(await buildProductMetadata({
@@ -96,7 +96,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       path: `/secteurs/${sector.slug}`,
       title,
       description: isFr
-        ? `Intelligence artificielle pour ${sector.fullFr} : audit, formation, implémentation, accompagnement 1-to-1 et sites web augmentés. Cas d'usage concrets, bénéfices chiffrés et feuille de route adaptée au secteur.`
+        ? (sector.descriptionMeta ??
+          `Intelligence artificielle pour ${sector.fullFr} : audit, formation, implémentation, accompagnement 1-to-1 et sites web augmentés. Cas d'usage concrets, bénéfices chiffrés et feuille de route adaptée au secteur.`)
         : `Artificial intelligence for ${sector.fullFr}: audit, training, implementation, 1-to-1 support and AI-augmented websites. Concrete use cases, quantified benefits and a sector roadmap.`,
     })),
     title: { absolute: title },
@@ -157,10 +158,12 @@ export default async function SecteurPilier({ params }: Props) {
     locale: loc,
     path: `/secteurs/${sector.slug}`,
     name: isFr
-      ? `Intelligence artificielle pour ${sector.labelFr}`
+      ? (sector.titreMeta?.replace(/ · Axion-IA$/, "") ??
+        `Intelligence artificielle pour ${sector.labelFr}`)
       : `Artificial intelligence for ${sector.labelFr}`,
     description: isFr
-      ? `Solutions IA pour ${sector.fullFr} : audit, formation, implémentation, 1-to-1, sites web augmentés.`
+      ? (sector.descriptionMeta ??
+        `Solutions IA pour ${sector.fullFr} : audit, formation, implémentation, 1-to-1, sites web augmentés.`)
       : `AI solutions for ${sector.fullFr}: audit, training, implementation, 1-to-1, AI-augmented websites.`,
     serviceType: `AI consulting for ${sector.labelFr}`,
   });
@@ -230,12 +233,13 @@ export default async function SecteurPilier({ params }: Props) {
         eyebrow={`${sector.emoji} ${isFr ? "Secteur" : "Sector"} · ${sector.labelFr}`}
         title={
           isFr
-            ? `L'IA pour ${sector.labelFr}, sans jargon ni promesses creuses.`
+            ? (sector.h1 ?? `L'IA pour ${sector.labelFr}, sans jargon ni promesses creuses.`)
             : `AI for ${sector.labelFr}, without jargon or empty promises.`
         }
         description={
           isFr
-            ? `Pour ${sector.fullFr}, on part de vos contraintes réelles et de votre vocabulaire métier. Voici les 5 façons dont Axion-IA vous fait gagner du temps et de l'argent — chacune avec un gain concret et chiffré.`
+            ? (sector.reponseDirecte ??
+              `Pour ${sector.fullFr}, on part de vos contraintes réelles et de votre vocabulaire métier. Voici les 5 façons dont Axion-IA vous fait gagner du temps et de l'argent — chacune avec un gain concret et chiffré.`)
             : `For ${sector.fullFr}, we start from your real constraints and trade vocabulary. Here are the 5 ways Axion-IA saves you time and money — each with a concrete, quantified gain.`
         }
         media={
