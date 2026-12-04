@@ -72,6 +72,8 @@ export const TACHES_SEO_PILOTAGE = [
   "apparences-gsc",
   // Lot 25 : hôte, robots.txt, HTTPS, propriété, À LA FIN (un ancien worker l'ignore).
   "hote",
+  // Lot 30 : contrôle des métadonnées des images (mesure seule), À LA FIN.
+  "controle-images",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -342,6 +344,19 @@ export async function runSeoPilotageJob(
       // Un état fixe seulement : jamais une URL, un chemin ni un contenu de robots.txt.
       (b.etat === "ok" ? console.log : console.warn)(
         `[seo-pilotage-worker] hote (${mode}) : ${b.etat}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "controle-images") {
+      const { tacheControleImages } = await import("@/server/seo-pilotage/images/tache");
+      const b = await tacheControleImages({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] controle-images sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une URL, un chemin ni un texte alternatif.
+      (b.alertes > 0 ? console.warn : console.log)(
+        `[seo-pilotage-worker] controle-images (${mode}) : ${b.pages} page(s), ${b.images} image(s), ${b.echecs} illisible(s), ${b.alertes} type(s) en alerte`,
       );
       return { issue: "fait", tache };
     }
