@@ -170,8 +170,7 @@ export function getFormationImage(f: FormationV2): { src: string; altFr: string 
   if (photo) {
     return {
       src: photo.src,
-      altFr:
-        f.imageAltFr ?? `Formation « ${f.titreFr} » — Axion-IA, intra-entreprise (${photo.alt})`,
+      altFr: f.imageAltFr ?? photo.altFr,
     };
   }
   return FORMATION_GAMME_IMAGE[f.gamme];
