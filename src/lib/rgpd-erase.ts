@@ -516,6 +516,18 @@ async function compterEnvoisZohoANeutraliser(
  * (`a_valider`, `approuve`) passe `refuse` et ne partira jamais. Les clés R2 des pièces jointes ne
  * sont PAS supprimées (décision du 03/12). `effaceLe: null` : second passage sans effet.
  */
+function donneesOutboxNeutralisees(pseudonyme: string, maintenant: Date) {
+  return {
+    recipient: pseudonyme,
+    sujet: "[effacé]",
+    payload: {},
+    messagePersonnalise: null,
+    attachments: PrismaRuntime.DbNull,
+    refuseMotif: "Effacement RGPD (art. 17)",
+    effaceLe: maintenant,
+  };
+}
+
 async function neutraliserCorbeilleEnvoi(email: string, pseudonyme: string): Promise<number> {
   return prisma.$transaction(async (tx) => {
     const lues = await tx.emailOutbox.findMany({
@@ -528,15 +540,7 @@ async function neutraliserCorbeilleEnvoi(email: string, pseudonyme: string): Pro
     const maintenant = new Date();
     const r = await tx.emailOutbox.updateMany({
       where: { id: { in: ids }, effaceLe: null },
-      data: {
-        recipient: pseudonyme,
-        sujet: "[effacé]",
-        payload: {},
-        messagePersonnalise: null,
-        attachments: PrismaRuntime.DbNull,
-        refuseMotif: "Effacement RGPD (art. 17)",
-        effaceLe: maintenant,
-      },
+      data: donneesOutboxNeutralisees(pseudonyme, maintenant),
     });
     // Ce qui n'est pas parti ne partira jamais.
     await tx.emailOutbox.updateMany({
@@ -3021,6 +3025,8 @@ export async function rejouerEffacements(
     .map((i) => i.slice(0, -":contenu".length));
   // Envois Zoho écrits à la main : lignes neutralisées, retrouvées par leur identifiant au journal.
   const envoisZohoJournalises = ids("emails_zoho_envoyes");
+  // Corbeille d'envoi (plan 39-3) : lignes neutralisées, retrouvées par leur identifiant au journal.
+  const outboxJournalises = ids("email_outbox");
   const unePurgePiloteAEuLieu =
     rencontresPilote.length + projetsPilote.length + contactsPilote.length > 0;
 
@@ -3045,6 +3051,7 @@ export async function rejouerEffacements(
     | "emailManuelPieceJointe"
     | "clientContactAdresse"
     | "emailZohoEnvoye"
+    | "emailOutbox"
     | "effacementJournal"
     | "$queryRaw"
   >;
@@ -3190,6 +3197,7 @@ export async function rejouerEffacements(
         where: { id: { in: p.contactIds.filter((id) => !gardees.has(id)) } },
       }),
       db.rencontre.count({ where: { id: { in: rencontresEchues } } }),
+      db.emailOutbox.count({ where: { id: { in: outboxJournalises }, effaceLe: null } }),
     ]);
     return (
       nombres.reduce((a, b) => a + b, 0) +
@@ -3258,6 +3266,21 @@ export async function rejouerEffacements(
       await tx.emailZohoEnvoye.updateMany({
         where: { id: { in: envoisZohoJournalises }, effaceLe: null },
         data: { ...DONNEES_ZOHO_NEUTRALISEES, effaceLe: new Date() },
+      });
+    }
+    // Corbeille d'envoi (39-3) : lignes journalisées rejouées (pseudonyme par ligne : l'adresse
+    // d'origine n'est plus lue ; l'identifiant en tient lieu), ce qui n'était pas parti est refusé.
+    if (outboxJournalises.length > 0) {
+      const maintenant = new Date();
+      for (const id of outboxJournalises) {
+        await tx.emailOutbox.updateMany({
+          where: { id, effaceLe: null },
+          data: donneesOutboxNeutralisees(`erased:${id}@erased.local`, maintenant),
+        });
+      }
+      await tx.emailOutbox.updateMany({
+        where: { id: { in: outboxJournalises }, statut: { in: ["a_valider", "approuve"] } },
+        data: { statut: "refuse", refuseAt: maintenant },
       });
     }
     await tx.clientContactAdresse.deleteMany({ where: { contactId: { in: contactsEffaces } } });
