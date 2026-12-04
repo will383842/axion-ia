@@ -27,6 +27,8 @@ export const PATTERN_PORTE_COHORTES = "47 8 * * 1";
 export const PATTERN_SEO_OPPORTUNITES = "7 10 * * 1";
 /** Propositions de titres et descriptions (lot 2) : le lundi, 10 h 27 à Paris, après les opportunités. Non branchée au lot 1. */
 export const PATTERN_SEO_PROPOSITIONS = "27 10 * * 1";
+/** Propositions de mise à jour d'articles (lot 22) : le lundi, 10 h 47 à Paris, après les opportunités (10 h 07). Éteinte par `MAJ_ARTICLES_OPPORTUNITES`. */
+export const PATTERN_SEO_PROPOSITIONS_MAJ = "47 10 * * 1";
 /** Mesure d'effet (lot 4) : tous les jours, 11 h 07 à Paris (relevés J+21 et J+28). Non branchée au lot 1. */
 export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
 /** Citabilité (lot 9, P12) : le lundi, 11 h 37 à Paris, après les opportunités ; jamais sur la minute 0. Éteinte par `CITABILITE_ENABLED`. */

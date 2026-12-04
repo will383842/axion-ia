@@ -6,6 +6,11 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "./_auth";
+import {
+  sourceOpportunitesActive,
+  type PropositionMaj,
+} from "@/server/content-gen/quality/source-opportunites";
+import { lireAValider, semainesRecentes } from "@/server/seo-pilotage/maj-propositions/stockage";
 import type { ModelePilotage } from "@/server/seo-pilotage/ecran/modele";
 import { lireModelePilotage } from "@/server/seo-pilotage/ecran/lecture";
 import {
@@ -31,6 +36,24 @@ export async function chargerPilotageSeo(
 export async function chargerDecisionsSeo(): Promise<DecisionsEcran | null> {
   await requireAdmin();
   return lireDecisions(prisma);
+}
+
+/** Lot 22 : propositions de mise à jour d'articles à valider. `null` = indisponible ; éteint = liste vide. */
+export async function chargerMajArticlesAValider(): Promise<{
+  readonly actif: boolean;
+  readonly lignes: ReadonlyArray<PropositionMaj>;
+} | null> {
+  await requireAdmin();
+  if (!sourceOpportunitesActive()) return { actif: false, lignes: [] };
+  try {
+    const { redis } = await import("@/lib/redis");
+    return {
+      actif: true,
+      lignes: await lireAValider(redis, semainesRecentes(new Date(), 4)),
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** Onglet « Indexation » (lot 6). `null` = indisponible. */
