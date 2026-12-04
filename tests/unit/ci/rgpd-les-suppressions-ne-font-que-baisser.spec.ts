@@ -48,9 +48,12 @@ export function compterSuppressions(source: string): number {
 }
 
 function fichiersSource(): string[] {
-  return execFileSync("git", ["ls-files", "src"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
-    .trim()
-    .split(/\r?\n/)
+  return execFileSync("git", ["ls-files", "-z", "src"], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  })
+    .split("\0")
+    .filter((f) => f !== "")
     .filter((f) => /\.(ts|tsx|mts|cts|mjs|js|sql)$/.test(f))
     .filter((f) => !EST_TEST.test(f) && !EST_MIGRATION.test(f));
 }
@@ -93,16 +96,20 @@ describe("cliquet 39-5 : les suppressions ne font que baisser", () => {
   it("aucun fichier ne dépasse son plafond (fichier absent de la liste = plafond 0)", () => {
     const depasse = Object.entries(mesure.parFichier)
       .filter(([f, n]) => n > (plafond.parFichier[f] ?? 0))
-      .map(([f, n]) => `${f}: ${n} > ${plafond.parFichier[f] ?? 0}`);
+      .map(([f, n]) =>
+        f in plafond.parFichier
+          ? `${f}: ${n} > ${plafond.parFichier[f]}`
+          : `${f}: ${n} > 0 (fichier absent du plafond : nouveau, ou déplacé/renommé ? Un fichier renommé garde son compte sous son ancien nom dans ${PLAFOND} : recale-le avec RGPD_PLAFOND_ECRIRE=1 sans augmenter le total)`,
+      );
     expect(depasse).toEqual([]);
   });
 
   it("le plafond est exactement la mesure : s'il a baissé, mets le plafond à jour", () => {
     expect(
       mesure,
-      "Le nombre de suppressions a baissé : mets à jour " +
+      "La mesure diffère du plafond (suppressions en baisse, ou fichier renommé/déplacé) : mets à jour " +
         PLAFOND +
-        " (RGPD_PLAFOND_ECRIRE=1 pnpm vitest run <ce test>) dans le même commit.",
+        " (RGPD_PLAFOND_ECRIRE=1 pnpm vitest run <ce test>) dans le même commit. Le total ne doit pas monter.",
     ).toEqual(plafond);
   });
 });
