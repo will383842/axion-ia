@@ -540,6 +540,8 @@ async function pageHubEnSections(locale: "fr" | "en") {
     (parModule ?? []).map((g) => [g.module ?? "", g._count._all] as const),
   );
   const total = [...nbParModule.values()].reduce((a, b) => a + b, 0);
+  // Les logos d'Axion IA sont tous droits réservés : ils ne comptent pas parmi les images libres.
+  const totalLibres = total - (nbParModule.get("logo") ?? 0);
   const nbParTheme = new Map<string, number>();
   for (const img of miseEnPlace ?? []) {
     const cle = THEME_DES_IMAGES[img.translations[0]?.slug ?? ""];
@@ -782,7 +784,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
         <p className="text-base text-gray-600">
-          {`${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0`}
+          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} libres de droits (hors logos) · CC BY 4.0`}
         </p>
       </header>
 

@@ -21,3 +21,19 @@ describe("logos : tous droits réservés", () => {
     expect(logo).toContain(MENTION_LOGO_DROITS_RESERVES);
   });
 });
+
+describe("hub général : aucun texte CC BY ne couvre les logos", () => {
+  it("texte, méta et FAQ disent « hors logos / tous droits réservés »", async () => {
+    const { HUB_GENERAL_FR } = await import("@/app/[locale]/galerie/hub-contenu");
+    for (const t of [HUB_GENERAL_FR.intro, HUB_GENERAL_FR.meta, HUB_GENERAL_FR.faq[0]!.answer])
+      expect(t).toMatch(/logos?/i);
+    expect(HUB_GENERAL_FR.faq[0]!.answer).toMatch(/tous droits réservés/);
+  });
+  it("titre et description de repli de ?module=logo", async () => {
+    const { buildHubTitle, buildHubDescription } = await import("@/app/[locale]/galerie/filtres");
+    const t = buildHubTitle({ module: "logo", page: "2" } as never, 2, "fr");
+    const d = buildHubDescription({ module: "logo", page: "2" } as never, 2, "fr");
+    expect(t + d).not.toMatch(/CC BY|libres/i);
+    expect(d).toContain(MENTION_LOGO_DROITS_RESERVES);
+  });
+});

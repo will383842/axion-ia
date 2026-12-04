@@ -122,14 +122,14 @@ export const LIEN_VILLES = { href: LIENS.implantations, nom: "Voir nos implantat
 export const HUB_GENERAL_FR: ContenuHub = {
   h1: "Banque d'images Axion-IA : l'IA au travail, simplement",
   titre: "Banque d'images sur l'IA pour TPE et PME, licence CC BY",
-  meta: "Des visuels à réutiliser pour expliquer l'IA à votre équipe : Journée IA, audit, formations, mise en place et coaching. Licence CC BY, auteur à citer.",
+  meta: "Des visuels pour expliquer l'IA à votre équipe : audit, formations, mise en place, coaching. CC BY, auteur à citer, sauf logos Axion IA (droits réservés)",
   intro:
-    "Vous entendez parler de l'IA partout, sans savoir par où commencer dans votre entreprise ? Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, start-up française. Avec ses collaborateurs, elle accompagne les TPE et les PME partout en France. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Chaque image est réutilisable sous licence Creative Commons CC BY. Téléchargez-la pour une réunion, un article ou votre site, puis citez le crédit affiché sur sa page.",
+    "Vous entendez parler de l'IA partout, sans savoir par où commencer dans votre entreprise ? Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, start-up française. Avec ses collaborateurs, elle accompagne les TPE et les PME partout en France. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Chaque image est réutilisable sous licence Creative Commons CC BY, sauf les logos d'Axion IA, tous droits réservés. Téléchargez-la pour une réunion, un article ou votre site, puis citez le crédit affiché sur sa page.",
   faq: [
     {
       question: "Puis-je utiliser ces images pour mon entreprise ?",
       answer:
-        "Oui, y compris pour un usage commercial. La licence Creative Commons CC BY demande de citer l'auteur. Reprenez le crédit affiché sur la page de l'image et ajoutez un lien vers cette page.",
+        "Oui, y compris pour un usage commercial, sauf les logos d'Axion IA, tous droits réservés. Pour les autres images, la licence CC BY demande de citer l'auteur : reprenez le crédit de la page de l'image avec un lien vers elle.",
     },
     {
       question: "Par où commencer quand on découvre l'IA ?",
