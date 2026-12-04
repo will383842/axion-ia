@@ -34,12 +34,14 @@ describe("export GSC — pagination et options", () => {
   });
 
   it("valide les options", () => {
-    expect(parseArgs(["--dimensions", "page,query", "--out", "x.csv", "--paginate"])).toMatchObject({
-      dimensions: ["page", "query"],
-      paginate: true,
-      months: 16,
-      endOffsetDays: 3,
-    });
+    expect(parseArgs(["--dimensions", "page,query", "--out", "x.csv", "--paginate"])).toMatchObject(
+      {
+        dimensions: ["page", "query"],
+        paginate: true,
+        months: 16,
+        endOffsetDays: 3,
+      },
+    );
     expect(() => parseArgs(["--dimensions", "page"])).toThrow();
     expect(() => parseArgs(["--dimensions", "x", "--out", "o"])).toThrow();
     expect(() => parseArgs(["--bidon"])).toThrow();
@@ -57,6 +59,8 @@ describe("export GSC — pagination et options", () => {
       [{ keys: ["/p", 'a "b"'], clicks: 1, impressions: 2, ctr: 0.5, position: 3 }],
       ["page", "query"],
     );
-    expect(csv).toBe('page,query,clicks,impressions,ctr,position\n"/p","a ""b""",1,2,0.5000,3.00\n');
+    expect(csv).toBe(
+      'page,query,clicks,impressions,ctr,position\n"/p","a ""b""",1,2,0.5000,3.00\n',
+    );
   });
 });

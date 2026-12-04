@@ -227,7 +227,9 @@ export async function fetchAllRows(fetchPage, rowLimit = ROW_LIMIT) {
 }
 
 function csvCell(v) {
-  return `"${String(v).replace(/"/g, '""').replace(/[\r\n]+/g, " ")}"`;
+  return `"${String(v)
+    .replace(/"/g, '""')
+    .replace(/[\r\n]+/g, " ")}"`;
 }
 
 export function rowsToCsvDimensions(rows, dimensions) {
