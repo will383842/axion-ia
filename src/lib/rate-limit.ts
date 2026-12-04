@@ -35,7 +35,7 @@
 //   const ok = await checkRateLimit(`funnel:${ip}`, { limit: 5, windowSec: 900 });
 //   if (!ok.allowed) throw new Error("too many attempts");
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { redis } from "./redis";
 
 /** Conduite a tenir quand Redis est indisponible. */
@@ -144,7 +144,7 @@ export async function enregistrerTentative(key: string, config: RateLimitConfig)
     await pipe.exec();
   } catch (err) {
     // Meme signalement que les verdicts : un compteur aveugle doit etre datable.
-    Sentry.captureException(err, {
+    capturerException(err, {
       level: "error",
       tags: { service: "enregistrerTentative" },
       extra: { clePrefixe: key.split(":").slice(0, 2).join(":") },
@@ -205,7 +205,7 @@ function surPanne(
   // 🔴 Signale TOUJOURS, quelle que soit la conduite. C'etait le pire du
   // constat : les compteurs s'ouvraient en silence, donc la fenetre
   // d'exposition n'etait meme pas datable apres coup.
-  Sentry.captureException(err, {
+  capturerException(err, {
     level: conduite === "refuser" ? "error" : "warning",
     tags: { service: "checkRateLimit", conduite },
     // ⚠️ Le prefixe SEUL : la cle complete porte une IP ou une adresse
