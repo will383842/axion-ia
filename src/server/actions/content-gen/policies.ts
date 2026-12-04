@@ -309,6 +309,10 @@ const LLMS_TXT_DEFAULT = `# Axion-IA — Cabinet IA opérationnel français
 - /fr/methodologie — méthodologie 5 étapes
 `;
 
+/**
+ * @deprecated Texte jamais servi publiquement ; l'écran est en lecture seule depuis le 04/12/2026.
+ * La clé « llms_txt » reste en base (aucune donnée supprimée).
+ */
 export async function getLlmsTxt(): Promise<string> {
   // Fix 2026-08-15 (audit e2e, E5) — endpoint POST public sans garde sinon.
   // La route publique /llms.txt ne passe pas par ici (vérifié par grep : seuls
@@ -317,6 +321,10 @@ export async function getLlmsTxt(): Promise<string> {
   return readContentGenConfig<string>("llms_txt", LLMS_TXT_DEFAULT);
 }
 
+/**
+ * @deprecated Texte jamais servi publiquement ; l'écran est en lecture seule depuis le 04/12/2026.
+ * Plus aucun appelant : conservée sans suppression de données.
+ */
 export async function updateLlmsTxt(content: string): Promise<void> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
