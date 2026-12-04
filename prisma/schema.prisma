@@ -16564,6 +16564,8 @@ model ApporteurReseau {
   refuseAt                      DateTime?             @map("refuse_at") @db.Timestamptz(3)
   resilieAt                     DateTime?             @map("resilie_at") @db.Timestamptz(3)
   noteInterne                   String?               @map("note_interne") @db.Text
+  /// Plan 39-2 : date de la neutralisation du dossier (données personnelles vidées, ligne gardée). Nul = dossier normal.
+  effaceLe                      DateTime?             @map("efface_le") @db.Timestamptz(3)
   creeAt                        DateTime              @default(now()) @map("cree_at") @db.Timestamptz(3)
   majAt                         DateTime              @updatedAt @map("maj_at") @db.Timestamptz(3)
 
@@ -16786,6 +16788,10 @@ model ApporteurReseauRetrait {
   retirePar   String?  @map("retire_par") @db.VarChar(64)
   /// Motif du classement (L2, 2026-11-25), 3 à 500 caractères. Nul pour les lignes d'avant.
   motif       String?  @db.Text
+  /// Plan 39-2 : date de la remise dans le réseau (la ligne est gardée, jamais supprimée). Nul = toujours classée.
+  remisLe     DateTime? @map("remis_le") @db.Timestamptz(3)
+  /// Plan 39-2 : administrateur qui a remis la fiche dans le réseau.
+  remisPar    String?  @map("remis_par") @db.VarChar(64)
 
   @@map("apporteur_reseau_retrait")
 }

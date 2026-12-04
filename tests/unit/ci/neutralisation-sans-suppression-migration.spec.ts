@@ -71,9 +71,10 @@ describe("migration neutralisation_sans_suppression (colonnes)", () => {
     expect(sansCommentaires(lire(COLONNES, "rollback.sql")).trim()).toBe("");
   });
 
-  it("schema.prisma ne déclare pas encore ces colonnes (retourné par 39-2/39-4 ; email_outbox : 39-3 fait)", () => {
+  it("schema.prisma ne déclare pas encore ces colonnes (retourné par 39-4 ; 39-2 et 39-3 faits)", () => {
     const schema = readFileSync(join(process.cwd(), "prisma", "schema.prisma"), "utf8");
-    for (const nom of ["ClientContactAdresse", "ApporteurReseau", "ApporteurReseauRetrait"]) {
+    // 39-2 (ApporteurReseau, ApporteurReseauRetrait) et 39-3 (EmailOutbox) ont déclaré leurs colonnes ; 39-4 retournera le reste.
+    for (const nom of ["ClientContactAdresse"]) {
       const bloc = schema.match(new RegExp(`model ${nom} \\{[\\s\\S]*?\\n\\}`))?.[0] ?? "";
       expect(bloc, nom).not.toMatch(/"efface_le"|"remis_le"|"remis_par"/);
     }

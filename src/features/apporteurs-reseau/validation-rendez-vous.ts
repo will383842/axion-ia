@@ -274,8 +274,9 @@ export async function validerParRendezVous(
           );
         // Retiré du réseau : permis (le retrait ne résilie rien), mais le dirigeant le sait.
         try {
-          const retrait = await tx.apporteurReseauRetrait.findUnique({
-            where: { apporteurId: p.apporteurId },
+          const retrait = await tx.apporteurReseauRetrait.findFirst({
+            // Plan 39-2 : une fiche remise dans le réseau (remisLe daté) n'est plus classée.
+            where: { apporteurId: p.apporteurId, remisLe: null },
             select: { apporteurId: true },
           });
           if (retrait) {

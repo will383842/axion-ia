@@ -120,7 +120,11 @@ vi.mock("@/lib/prisma", () => {
         ),
       ),
     },
-    apporteurReseauRetrait: { findMany: vi.fn(async () => db.retraits) },
+    apporteurReseauRetrait: {
+      findMany: vi.fn(async (a?: { where?: { remisLe?: null } }) =>
+        db.retraits.filter((r) => a?.where?.remisLe !== null || !r.remisLe),
+      ),
+    },
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(fake)),
   };
   return { prisma: fake };
@@ -421,6 +425,15 @@ describe("rattraperPagesEquipeApporteurs", () => {
     expect(db.membres.find((m) => m.id === "M3")?.status).toBe("publie");
     const b2 = await rattraperPagesEquipeApporteurs(MAINT);
     expect(b2).toMatchObject({ retirees: 0, alertees: 0, erreurs: 0 });
+  });
+
+  it("fiche REMISE dans le réseau puis signée : sa page Équipe n'est pas retirée (motif retrait_reseau)", async () => {
+    db.membres.push(fiche({ id: "M1", slug: "a", apporteurReseauId: "C1" }));
+    db.apporteurs.push({ id: "C1", statut: "signe", resilieAt: null });
+    db.retraits.push({ apporteurId: "C1", remisLe: new Date("2026-12-02") });
+    const b = await rattraperPagesEquipeApporteurs(MAINT);
+    expect(b).toMatchObject({ retirees: 0, alertees: 0, erreurs: 0 });
+    expect(db.membres.find((m) => m.id === "M1")?.status).toBe("publie");
   });
 
   it("alerte à l'échéance, jamais avant, UNE seule fois, et ne supprime RIEN", async () => {

@@ -1,5 +1,5 @@
 {
-  "total": 233,
+  "total": 229,
   "parFichier": {
     "src/app/[locale]/(admin)/[adminPrefix]/blog/BlogForm.tsx": 1,
     "src/app/[locale]/(admin)/[adminPrefix]/case-studies/CaseStudyForm.tsx": 1,
@@ -35,7 +35,6 @@
     "src/features/apporteurs-reseau/facturation.ts": 1,
     "src/features/apporteurs-reseau/modeles-emails.ts": 1,
     "src/features/apporteurs-reseau/purge-rgpd.ts": 1,
-    "src/features/apporteurs-reseau/retrait.ts": 4,
     "src/features/apporteurs-reseau/siret-apporteur.ts": 1,
     "src/features/dossier-client/fiche/etiquettes.ts": 1,
     "src/features/dossier-client/retrait-personne.ts": 2,
