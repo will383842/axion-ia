@@ -23,7 +23,10 @@ import type { LigneRequeteEcran } from "@/server/seo-pilotage/ecran/requetes";
 import type { LigneVue } from "@/server/seo-pilotage/ecran/vue";
 import type { DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import { EnMesure } from "./EnMesure";
+import { MoteursIa } from "./MoteursIa";
 import { Propositions } from "./Propositions";
+import { Indexation, SitemapsSante } from "./Indexation";
+import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
 
 export const ONGLETS = [
   { cle: "ensemble", libelle: "Vue d'ensemble" },
@@ -32,6 +35,8 @@ export const ONGLETS = [
   { cle: "opportunites", libelle: "Opportunités" },
   { cle: "propositions", libelle: "Propositions" },
   { cle: "en_mesure", libelle: "En mesure" },
+  { cle: "indexation", libelle: "Indexation" },
+  { cle: "moteurs_ia", libelle: "Moteurs IA" },
   { cle: "sante", libelle: "Santé des données" },
 ] as const;
 type CleOnglet = (typeof ONGLETS)[number]["cle"];
@@ -332,7 +337,13 @@ function comptesMesures(statut: string): boolean {
   return statut === "reussi" || statut === "partiel";
 }
 
-function Sante({ modele }: { readonly modele: ModeleActif }) {
+function Sante({
+  modele,
+  sitemaps,
+}: {
+  readonly modele: ModeleActif;
+  readonly sitemaps: SitemapsEcran | null;
+}) {
   if (modele.imports === null) return <Indisponible quoi="L'historique des imports" />;
   const colonnes: AdminTableColumn<ImportEcran>[] = [
     { key: "jour", header: "Jour importé", cell: (l) => jourFr(l.jour) },
@@ -377,6 +388,7 @@ function Sante({ modele }: { readonly modele: ModeleActif }) {
           <AdminEmptyState title="Aucun import" description="Rien n'a encore été reçu." />
         }
       />
+      <SitemapsSante donnees={sitemaps} />
     </div>
   );
 }
@@ -412,12 +424,22 @@ interface Props {
   readonly modele: ModelePilotage;
   /** Chargé seulement pour les onglets « Propositions » et « En mesure » (`null` = indisponible). */
   readonly decisions?: DecisionsEcran | null | undefined;
+  readonly indexation?: IndexationEcran | null | undefined;
+  readonly sitemaps?: SitemapsEcran | null | undefined;
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
 }
 
-export function PilotageV2({ modele, decisions = null, resultat, adminPrefix, onglet }: Props) {
+export function PilotageV2({
+  modele,
+  decisions = null,
+  indexation = null,
+  sitemaps = null,
+  resultat,
+  adminPrefix,
+  onglet,
+}: Props) {
   const base = `/fr/${adminPrefix}/content-gen/pilotage`;
   if (modele.etat === "eteint") {
     return (
@@ -478,7 +500,9 @@ export function PilotageV2({ modele, decisions = null, resultat, adminPrefix, on
       {actif === "opportunites" ? <Opportunites lignes={modele.opportunites} /> : null}
       {actif === "propositions" ? <Propositions lignes={decisions?.propositions ?? null} /> : null}
       {actif === "en_mesure" ? <EnMesure lignes={decisions?.enMesure ?? null} /> : null}
-      {actif === "sante" ? <Sante modele={modele} /> : null}
+      {actif === "indexation" ? <Indexation donnees={indexation} /> : null}
+      {actif === "moteurs_ia" ? <MoteursIa /> : null}
+      {actif === "sante" ? <Sante modele={modele} sitemaps={sitemaps} /> : null}
     </AdminPageShell>
   );
 }

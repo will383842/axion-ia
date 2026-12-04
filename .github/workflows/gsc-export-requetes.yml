@@ -81,8 +81,8 @@ jobs:
       - name: Garde — rien de non chiffré dans le dossier d'upload
         run: |
           set -euo pipefail
-          # Tout fichier qui n'est pas un .enc, ou tout .csv/.gz en clair, fait échouer.
-          intrus=$(find upload ! -type d ! -name '*.enc' | wc -l)
+          # Tout ce qui n'est pas un fichier ordinaire .enc (dont lien symbolique, sous-dossier) fait échouer.
+          intrus=$(find upload -mindepth 1 \( ! -type f -o ! -name '*.enc' \) | wc -l)
           if [ "$intrus" -ne 0 ]; then
             echo "::error::$intrus fichier(s) non chiffré(s) dans upload/ — publication refusée"
             exit 1

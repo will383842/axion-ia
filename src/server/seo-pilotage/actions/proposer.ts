@@ -153,8 +153,12 @@ export async function proposerModifications(
 ): Promise<BilanProposer> {
   const vide = { crees: 0, recommandations: [], refus: [] } as const;
   if (!pilotageSeoActif(d.env)) return { ...vide, arret: "eteint" };
-  if (modeDepuisValeur(await d.lireMode()) !== "proposition")
-    return { ...vide, arret: "observation" };
+  const mode = modeDepuisValeur(await d.lireMode());
+  // `auto_borne` propose aussi (sinon la file automatique se vide) : metaDescription seulement,
+  // le titre reste une décision du dirigeant.
+  if (mode !== "proposition" && mode !== "auto_borne") return { ...vide, arret: "observation" };
+  const champsPermis: ReadonlyArray<string> =
+    mode === "auto_borne" ? ["metaDescription"] : CHAMPS_PROPOSABLES;
 
   await expirerPropositions(d.prisma, maintenant);
   let ouvertes = await d.prisma.seoModification.count({ where: { etat: "proposee" } });
@@ -178,7 +182,7 @@ export async function proposerModifications(
       continue;
     }
     const champ = o.champ ?? "";
-    if (!o.articleId || !(CHAMPS_PROPOSABLES as ReadonlyArray<string>).includes(champ)) {
+    if (!o.articleId || !champsPermis.includes(champ)) {
       refus.push({ id: o.id, motif: "champ_non_autorise" });
       continue;
     }

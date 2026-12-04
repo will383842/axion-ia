@@ -291,7 +291,7 @@ export async function handleTurn(
       return {
         ...base,
         intent,
-        text: "Je suis l'assistant d'Axion-IA, spécialisé dans l'IA pour les entreprises : audits, formations, accompagnements et développement. Comment puis-je vous aider sur l'un de ces sujets ?",
+        text: "Je suis l'assistant d'Axion-IA : nous aidons les entreprises à passer à l'IA avec un vrai plan, à commencer par la Journée IA dans vos locaux. Comment puis-je vous aider ?",
         cards: [],
         sendLinks: false,
         linkFlow: INITIAL_FLOW,

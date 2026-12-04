@@ -38,7 +38,7 @@ export interface ViolationFiche {
 }
 
 export const RAISON_ETI =
-  "Cible ETI / grands groupes : Axion-IA s'adresse aux dirigeants de PME. Reformuler pour une PME.";
+  "Cible ETI / grands groupes : Axion-IA s'adresse à toutes les tailles d'entreprise.";
 
 // Texte normalisé (minuscules, sans accents) : bornes de mot explicites.
 const ETI_RE = /(?<![a-z0-9])(?:etis?|entreprises? de taille intermediaire)(?![a-z0-9])/;

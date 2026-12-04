@@ -17,6 +17,10 @@ import {
   auFormatNorme,
   enteteLlms,
   ficheFondateurLlms,
+  ligneConditionsLlms,
+  ligneGarantieLlms,
+  ligneMentionsLegalesLlms,
+  ligneTarifsLlms,
   parOuCommencerLlms,
 } from "@/app/_llms/faits-communs";
 import {
@@ -28,12 +32,7 @@ import {
 } from "@/app/_llms/reference";
 import { AI_ACT_NAV } from "@/components/nav/prestations-nav";
 import { GUIDE_IA_PAGES } from "@/content/guide-ia";
-import {
-  CONDITION_GARANTIE,
-  DEDUCTION_JOURNEE_IA,
-  GARANTIE_PHRASE,
-  remplacerJetons,
-} from "@/content/journee-ia-commun";
+import { DEDUCTION_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { TOUR_PREFIX, TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
 import { FOUNDER } from "@/lib/brand";
@@ -44,11 +43,6 @@ import { SITE_URL } from "@/lib/seo";
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { avisPublies } from "@/server/reviews/presence";
 import { BlogLlmsIndisponibleError, articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
-import {
-  rubriquesGaleriePourLlms,
-  sectionRubriquesGalerieLlms,
-} from "@/app/_llms/rubriques-galerie";
-import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
 import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
@@ -66,19 +60,16 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   let blogIndisponible = false;
-  const [videos, avisEnLigne, articlesBlog, imagesPhares, rubriquesGalerie, pagesInfographies] =
-    await Promise.all([
-      videosPubliees(),
-      avisPublies(),
-      articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
-        if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
-        blogIndisponible = true;
-        return [];
-      }),
-      imagesPharesPourLlms(),
-      rubriquesGaleriePourLlms(),
-      pagesAvecInfographiesPourLlms(),
-    ]);
+  const [videos, avisEnLigne, articlesBlog, pagesInfographies] = await Promise.all([
+    videosPubliees(),
+    avisPublies(),
+    articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
+      if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
+      blogIndisponible = true;
+      return [];
+    }),
+    pagesAvecInfographiesPourLlms(),
+  ]);
   const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
 
   // La Journée IA : sa description (nœud Service), puis la garantie et la déduction, mot pour mot.
@@ -86,7 +77,10 @@ export async function GET() {
   const lignesJournee = [
     ...(journee
       ? [
-          `- [${journee.nom}](${journee.url}): ${journee.definition} Garantie : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} ${remplacerJetons(DEDUCTION_JOURNEE_IA)}`,
+          `- [${journee.nom}](${journee.url}): ${journee.definition} ${ligneGarantieLlms()} ${remplacerJetons(DEDUCTION_JOURNEE_IA)}`,
+          // Les conditions exactes de la garantie, puis la page des tarifs.
+          ligneConditionsLlms(SITE_URL),
+          ligneTarifsLlms(SITE_URL),
         ]
       : []),
     ...autourDeLaJournee.map((o) => `- [${o.nom}](${o.url}): ${o.definition}`),
@@ -113,8 +107,8 @@ export async function GET() {
   // (`TOUR_PUBLIC`). Refermée, elle répond 404 : la citer ici l'exposerait. Son texte est celui
   // de `main`, inchangé, en attente de la décision du dirigeant ; elle est rangée en « Optional ».
   const sectionTour = TOUR_PUBLIC
-    ? `- [Tour France IA](${SITE_URL}${TOUR_PREFIX}) — organisé par Axion-IA, fondé par Williams Jullin. Une journée offerte dans l'entreprise, de la TPE à l'ETI, tous secteurs : un audit de son activité, qui chiffre ce que l'IA peut lui apporter, puis une formation de 4 h de son équipe, en intra-entreprise et en présentiel, qui est l'une des mesures possibles au titre de l'article 4 de l'AI Act. Le Tour va de ville en ville : une ville s'ouvre dès 5 demandes, puis une semaine, une entreprise par jour. La journée est offerte aux 5 entreprises retenues par ville, en échange d'un podcast tourné chez elles ; la sélection se fait sur une visio de 30 minutes, sans engagement, puis un court questionnaire. Sinon, la même journée est proposée à un tarif Tour. Le vendredi soir, un dîner des dirigeants, facultatif et non compris dans la journée offerte. Conditions générales : ${SITE_URL}${TOUR_PREFIX}/conditions-generales. Aucun lien avec le Tour de France cycliste.
-`
+    ? auFormatNorme(`- [Tour France IA](${SITE_URL}${TOUR_PREFIX}) — organisé par Axion-IA, fondé par Williams Jullin. Une journée offerte dans l'entreprise, de la TPE à l'ETI, tous secteurs : un audit de son activité, qui chiffre ce que l'IA peut lui apporter, puis une formation de 4 h de son équipe, en intra-entreprise et en présentiel, qui est l'une des mesures possibles au titre de l'article 4 de l'AI Act. Le Tour va de ville en ville : une ville s'ouvre dès 5 demandes, puis une semaine, une entreprise par jour. La journée est offerte aux 5 entreprises retenues par ville, en échange d'un podcast tourné chez elles ; la sélection se fait sur une visio de 30 minutes, sans engagement, puis un court questionnaire. Sinon, la même journée est proposée à un tarif Tour. Le vendredi soir, un dîner des dirigeants, facultatif et non compris dans la journée offerte. Conditions générales : ${SITE_URL}${TOUR_PREFIX}/conditions-generales. Aucun lien avec le Tour de France cycliste.
+`)
     : "";
 
   const body = `${enteteLlms(SITE_URL)}
@@ -133,31 +127,28 @@ ${sectionQuestionsCourtesLlms(SITE_URL)}
 
 ${ligneGlossaireLlms(SITE_URL)}
 - [${AI_ACT_NAV.labelFr}](${SITE_URL}/fr${AI_ACT_NAV.href}): ${AI_ACT_NAV.descriptionFr}
-- [FAQ](${SITE_URL}/fr/faq): questions fréquentes des dirigeants de PME.
+- [FAQ](${SITE_URL}/fr/faq): questions fréquentes des dirigeants et de leurs équipes.
 - [Base de connaissances](${SITE_URL}/fr/connaissances): fiches sourcées.
 - [Guide IA entreprise 2026](${SITE_URL}/fr/guide-ia): guide PDF gratuit de ${GUIDE_IA_PAGES} pages : usages, coûts, données, AI Act, retour sur investissement.
-- [Actualités IA](${SITE_URL}/fr/actualites): veille pour dirigeants de PME. Version texte : ${SITE_URL}/api/markdown/actualites/{slug}.
+- [Actualités IA](${SITE_URL}/fr/actualites): veille pour les dirigeants. Version texte : ${SITE_URL}/api/markdown/actualites/{slug}.
 ${ligneCasConcrets}${ligneAvis}
 ## Qui sommes-nous, contact
 
-- [À propos](${SITE_URL}/fr/a-propos): Axion-IA et sa façon de travailler.
+- [À propos](${SITE_URL}/fr/a-propos): Axion-IA, start-up française, et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
+${ligneMentionsLegalesLlms(SITE_URL)}
 - [Contact](${SITE_URL}/fr/contact): ${COORDONNEES_PUBLIQUES.contactEmail}.
 - [Presse](${SITE_URL}/fr/presse): dossier de presse.
 - [Accessibilité](${SITE_URL}/fr/accessibilite): ${ACCESSIBILITE_LLMS}
 
-## Réseau d'apporteurs d'affaires indépendants
-
-- [Devenir apporteur d’affaires indépendant](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
-- [Dossier en 3 minutes](${SITE_URL}/fr/devenir-commercial-ia/candidature): une question par écran, sans CV.
-
-${sectionRubriquesGalerieLlms(rubriquesGalerie, SITE_URL)}${sectionImagesPharesLlms(imagesPhares, SITE_URL)}${sectionBlog}${sectionVideos}
+${sectionBlog}${sectionVideos}
 ## Optional
 
-- [Version complète](${SITE_URL}/llms-full.txt): réponses développées, glossaire, FAQ.
+- [Version complète](${SITE_URL}/llms-full.txt): réponses développées, conditions de la garantie, glossaire, FAQ, galerie.
 - [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA face aux autres options.
 ${ligneObservatoireLlms(SITE_URL)}
-${sectionTour}- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos. Attribution : « Axion IA SAS, CC BY 4.0 ». Logo Axion IA : tous droits réservés.
+${sectionTour}- [Devenir apporteur d’affaires indépendant](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
+- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos. Attribution : « Axion IA SAS, CC BY 4.0 ». Logo Axion-IA : tous droits réservés.
 - [Plan du site](${SITE_URL}/sitemap-index.xml): tous les plans du site.
 - [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): fiches publiées, datées.
 - [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): images du site, version française.

@@ -1,0 +1,68 @@
+# Équipe SEO/GEO — garde-fous
+
+> Ces règles s'appliquent à **tous les rôles**, dans **les deux modes**. Elles priment sur chaque fichier `.claude/agents/seo-*.md`.
+> Une règle enfreinte = arrêt du chantier, verrou `echoue` si le passage ne peut pas continuer, et question au dirigeant.
+> Vérifié en partie par `tests/unit/seo/equipe-consignes.spec.ts`.
+
+## 1. Deux modes, un seul jeu de consignes
+
+- **Routine cloud, forfait Max** : mode **normal**, le **lundi**.
+- **Workflow, crédits API** : mode **secours**, le **mardi**, éteint tant que `SEO_EQUIPE_SECOURS` ne vaut pas exactement `true`.
+- Les deux lisent les **mêmes fichiers**. Une règle se change à un seul endroit. Le verrou de semaine empêche que les deux passent la même semaine.
+
+## 2. Crédits API : vérifier les clés avant de dépenser, jamais d'échec silencieux
+
+- **Avant toute dépense**, vérifier chaque clé Anthropic disponible, dans l'ordre : **compte A**, puis **compte B**, puis un **3e compte s'il existe**.
+- **Clé vide** ou **erreur 400 « credit balance »** ⇒ **bascule sur la clé suivante** + **alerte Telegram**.
+- **Toutes les clés vides** ⇒ **aucune dépense**, alerte Telegram **« toutes les clés API sont vides »**, verrou mis à **`echoue`** pour que la **routine forfait Max reprenne**.
+- **JAMAIS d'échec silencieux** : un passage qui n'a pas tourné finit en rouge, avec une alerte, et le dit dans le rapport.
+- Une clé n'apparaît jamais dans un journal, un message ou un fichier.
+- Plafonds : 30 $ par passage (arrêt propre à 24 $), 80 $ par mois.
+
+## 3. Aucune fusion par l'équipe
+
+- L'équipe **ne fusionne jamais**, ni par `gh`, ni par l'API, ni par la fusion automatique.
+- Le dernier mot de l'équipe est un commentaire « bon pour fusion » du relecteur Opus (R8), donné **après CI verte**.
+- La fusion revient à la session qui tient la file, ou au dirigeant. **Aucune fusion sans CI verte.**
+- L'équipe n'approuve pas de PR par l'API de revue.
+
+## 4. Rien de public ne cite une requête de recherche ni un chiffre de trafic
+
+Le dépôt est **public**. Sont publics : titres et corps de PR, commits, commentaires, noms de branches, journaux de GitHub Actions, fichiers du dépôt.
+
+- **Jamais** une requête de recherche, un chiffre de trafic (clics, impressions, position, taux de clic, taux de citation), ni une URL de console, dans un de ces endroits.
+- Le dossier de passage n'est **jamais** écrit dans le dépôt ni affiché dans un journal.
+- Les chiffres vont **seulement** dans le rapport privé (`POST /api/admin/seo-equipe/rapport`).
+- La notification ne porte qu'un résumé sans requête ni chiffre de trafic.
+
+## 5. Fichiers interdits et budget de performance
+
+L'équipe ne touche **jamais** :
+
+- `.github/` (workflows, actions, réglages) ;
+- un `Dockerfile` (dont `Dockerfile.coolify-pull`) ;
+- `package.json` ;
+- le fichier de verrouillage (`pnpm-lock.yaml`) ;
+- un fichier `.env*` ;
+- la chaîne magique `stub.invalid` du contrat de build (ADR 0026), ni les vérifications qui l'utilisent.
+
+L'équipe ne retire, ne saute et n'affaiblit **aucun test**.
+
+**Budget Web Vitals d'`AGENTS.md`**, à respecter sur les 15 pages stratégiques : LCP ≤ 1 800 ms, INP ≤ 100 ms, CLS = 0, TBT ≤ 150 ms, First Load JS ≤ 75 KB gz par route (`/appel` : INP ≤ 150 ms, ≤ 110 KB gz). Les cliquets de `pnpm bundle:check` ne sont jamais relevés par l'équipe.
+
+**Tout recul = arrêt et question au dirigeant.** Pas de « petit » recul accepté en passant.
+
+## 6. Pas de ville : « partout en France »
+
+- Dans tout texte produit (page, titre, description, JSON-LD, brief, PR), la zone d'intervention s'écrit **« partout en France »**.
+- **Jamais** le nom de la ville du siège social (préfecture de l'Isère) comme lieu d'activité, ni le nom d'une ville qui n'est pas une implantation réelle. Le mot exact est interdit dans ces consignes elles-mêmes ; le test `equipe-consignes.spec.ts` le contrôle.
+
+## 7. Autres règles communes
+
+- **Tout est éteint par défaut.**
+- **Correction automatique du site = champs sûrs seulement** : `metaDescription`, puis `metaTitle`, des articles en base, bornés (3 par jour), journalisés, annulables, mesurés. Tout le reste passe par une PR relue.
+- PR en **brouillon** pendant le travail, passée en « prête » une seule fois.
+- Une PR qui change un contrat app↔worker tolère les deux versions dans les deux sens (règle D8b d'`AGENTS.md`).
+- Aucun prix, fait, avis ou note inventé : `pricing.ts` et `citabilite/faits.ts` font foi.
+- Jamais de geste humain dans la Search Console : réexamen, suppression, « Valider la correction », utilisateurs. L'équipe alerte et, au plus, rédige un projet.
+- Aucun Haiku n'écrit de code ni de texte publié.

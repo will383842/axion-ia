@@ -1,0 +1,196 @@
+/**
+ * Tâche hebdomadaire « citabilite » (lot 9 SEO-GSC, P12 planifié).
+ *
+ * Lit le HTML PUBLIC de chaque page indexable (`SiteRoute`, vue par un visiteur : aucun JS exécuté),
+ * applique le calcul P12 existant (`calculerCitabilite`, pur) et enregistre une note par page.
+ *
+ * ÉTEINTE PAR DÉFAUT : sans `CITABILITE_ENABLED="true"` exact, la tâche saute AVANT toute lecture
+ * de base et tout appel réseau (en plus de l'interrupteur `CONTENT_PILOTAGE_SEO`, vérifié par le
+ * worker). Elle n'agit sur rien : aucune page n'est modifiée, la note sert à prioriser.
+ *
+ * Stockage : AUCUNE migration. Un seul JSON dans `ContentGenConfig`, clé `seo_citabilite`,
+ * REMPLACÉ à chaque passage réussi. Une page illisible n'obtient jamais 0 : elle est comptée en
+ * échec et absente des notes ; si aucune page n'a pu être lue, les notes précédentes sont gardées.
+ *
+ * Confidentialité : seuls des chemins publics, des notes et des codes de pénalité sont écrits.
+ */
+import type { PrismaClient } from "../../../../prisma/generated/client";
+
+import { enJour } from "../ingestion/dates";
+import { calculerCitabilite, HOTE_SITE, TAILLE_HTML_MAX } from "./score";
+
+export const CLE_CONFIG_CITABILITE = "seo_citabilite";
+/** Plafond de pages lues par passage (les plus affichées d'abord). */
+export const PAGES_MAX = 500;
+const TIMEOUT_MS = 10_000;
+const PAUSE_MS = 250;
+/** Pages « fortes » visées par le critère de liens internes (grille P12). */
+const PAGES_FORTES = ["/fr/journee-ia", "/fr/tarifs", "/fr/a-propos"] as const;
+
+export interface NoteCitabilite {
+  readonly chemin: string;
+  readonly score: number;
+  readonly penalites: readonly string[];
+}
+
+export interface NotesCitabilite {
+  /** Lundi de la semaine du calcul, `AAAA-MM-JJ`. */
+  readonly semaine: string;
+  readonly calculeLe: string;
+  readonly pages: readonly NoteCitabilite[];
+  /** Moyenne arrondie des notes ; `null` s'il n'y a aucune note. */
+  readonly moyenne: number | null;
+}
+
+export type IssueCitabilite =
+  | { readonly issue: "saute"; readonly motif: string }
+  | {
+      readonly issue: "fait";
+      readonly pages: number;
+      readonly notees: number;
+      readonly echecs: number;
+    };
+
+export interface DepsCitabilite {
+  readonly prisma: Pick<PrismaClient, "siteRoute" | "contentGenConfig">;
+  /** HTML public d'une URL, ou `null` si illisible. Défaut : lecture réelle du site. */
+  readonly lireHtml?: (url: string) => Promise<string | null>;
+  readonly maintenant?: () => Date;
+  readonly env?: Readonly<Record<string, string | undefined>>;
+  readonly attendre?: (ms: number) => Promise<void>;
+}
+
+export function citabiliteActive(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["CITABILITE_ENABLED"] === "true";
+}
+
+/** Lecture réelle : 200 en HTML seulement, sans suivre de redirection, taille bornée. */
+export async function lireHtmlPublic(url: string): Promise<string | null> {
+  try {
+    const r = await fetch(url, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { "user-agent": "AxionIA-Citabilite/1.0", accept: "text/html" },
+    });
+    if (r.status !== 200) return null;
+    if (!(r.headers.get("content-type") ?? "").toLowerCase().includes("text/html")) return null;
+    const html = await r.text();
+    return html.length > TAILLE_HTML_MAX ? html.slice(0, TAILLE_HTML_MAX) : html;
+  } catch {
+    return null;
+  }
+}
+
+function lundiDe(jour: string): string {
+  const d = new Date(`${jour}T00:00:00Z`);
+  const decalage = (d.getUTCDay() + 6) % 7;
+  return new Date(d.getTime() - decalage * 86_400_000).toISOString().slice(0, 10);
+}
+
+export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabilite> {
+  if (!citabiliteActive(deps.env ?? process.env)) {
+    return { issue: "saute", motif: "citabilite_eteinte" };
+  }
+  const { prisma } = deps;
+  const lireHtml = deps.lireHtml ?? lireHtmlPublic;
+  const attendre = deps.attendre ?? ((ms) => new Promise<void>((r) => setTimeout(r, ms)));
+  const maintenant = (deps.maintenant ?? (() => new Date()))();
+
+  const routes = await prisma.siteRoute.findMany({
+    where: {
+      isIndexable: true,
+      status: "live",
+      visibility: "public",
+      removedAt: null,
+      pathRendered: { startsWith: "/fr" },
+    },
+    select: { pathRendered: true },
+    orderBy: { gscImpressions: { sort: "desc", nulls: "last" } },
+    take: PAGES_MAX,
+  });
+  const chemins = [
+    ...new Set(
+      routes
+        .map((r) => r.pathRendered)
+        .filter((p): p is string => typeof p === "string" && /^\/fr(\/|$)/.test(p)),
+    ),
+  ];
+  if (chemins.length === 0) return { issue: "saute", motif: "aucune_page" };
+
+  const notes: NoteCitabilite[] = [];
+  let echecs = 0;
+  for (const chemin of chemins) {
+    const url = `https://${HOTE_SITE}${chemin}`;
+    const html = await lireHtml(url);
+    if (html === null) {
+      echecs += 1;
+    } else {
+      // Les routes sont déjà « indexables » côté code (`SiteRoute.isIndexable`) : donc au sitemap.
+      const r = calculerCitabilite({
+        html,
+        url,
+        dansSitemap: true,
+        pagesFortes: PAGES_FORTES,
+        maintenant,
+      });
+      notes.push({ chemin, score: r.score, penalites: r.penalites.map((p) => p.code) });
+    }
+    await attendre(PAUSE_MS);
+  }
+  if (notes.length === 0) return { issue: "saute", motif: "aucune_page_lue" };
+
+  const moyenne = Math.round(notes.reduce((s, n) => s + n.score, 0) / notes.length);
+  const valeur: NotesCitabilite = {
+    semaine: lundiDe(enJour(maintenant)),
+    calculeLe: maintenant.toISOString(),
+    pages: notes,
+    moyenne,
+  };
+  const json = JSON.parse(JSON.stringify(valeur)) as object;
+  await prisma.contentGenConfig.upsert({
+    where: { key: CLE_CONFIG_CITABILITE },
+    update: { value: json },
+    create: {
+      key: CLE_CONFIG_CITABILITE,
+      value: json,
+      description: "Notes de citabilité par page (lot 9, recalculées chaque semaine)",
+    },
+  });
+  return { issue: "fait", pages: chemins.length, notees: notes.length, echecs };
+}
+
+/** Lecture tolérante pour l'écran : toute valeur illisible rend `null` (jamais un zéro). */
+export async function lireNotesCitabilite(
+  prisma: Pick<PrismaClient, "contentGenConfig">,
+): Promise<NotesCitabilite | null> {
+  const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_CITABILITE } });
+  const v = ligne?.value;
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return null;
+  const o = v as Record<string, unknown>;
+  if (!Array.isArray(o["pages"]) || typeof o["semaine"] !== "string") return null;
+  const pages: NoteCitabilite[] = [];
+  for (const p of o["pages"] as unknown[]) {
+    if (typeof p !== "object" || p === null) continue;
+    const q = p as Record<string, unknown>;
+    if (typeof q["chemin"] !== "string" || typeof q["score"] !== "number") continue;
+    if (!Number.isFinite(q["score"])) continue;
+    pages.push({
+      chemin: q["chemin"],
+      score: q["score"],
+      penalites: Array.isArray(q["penalites"])
+        ? q["penalites"].filter((x): x is string => typeof x === "string")
+        : [],
+    });
+  }
+  const moyenne = pages.length
+    ? Math.round(pages.reduce((s, n) => s + n.score, 0) / pages.length)
+    : null;
+  return {
+    semaine: o["semaine"],
+    calculeLe: typeof o["calculeLe"] === "string" ? o["calculeLe"] : "",
+    pages,
+    moyenne,
+  };
+}

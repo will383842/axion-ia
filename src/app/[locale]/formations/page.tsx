@@ -94,13 +94,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
-  // Claim Qualiopi/OPCO gaté Phase B — il fuyait en SERP alors que tout le reste
-  // de la page est gaté (purge du flag 2026-07-14). ISR 1h le réinjecte au flip.
-  // Audit F13 (2026-07-25) : ce drapeau gate une AFFIRMATION de certification,
-  // pas la visibilité de la page. Il exige donc la certification réelle.
-  const qualiopiSerp = isQualiopiCertificationObtenue()
-    ? "certifié Qualiopi, finançables OPCO"
-    : "générales, par métier ou par secteur";
+  // Méta-description sans mention Qualiopi/OPCO (V2a, 2026-12-04) : la
+  // certification reste gatée dans le corps de la page (`ofPublicHero`).
   return buildProductMetadata({
     locale,
     path: "/formations",
@@ -109,11 +104,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // description. Finit par « · Axion-IA » (bypass template).
     title:
       loc === "fr"
-        ? "Formation IA en entreprise : former vos équipes · Axion-IA"
+        ? "Formation IA en entreprise, sur vos vrais outils · Axion-IA"
         : "On-site corporate AI training · Axion-IA",
     description:
       loc === "fr"
-        ? `Formations IA pour vos équipes, sur site ou à distance : ${qualiopiSerp}. Prix par groupe (${EFFECTIF_PLAGE_FR}), sur devis.`
+        ? "Vos équipes repartent avec des usages concrets de l’IA, travaillés sur leurs tâches et outils. Formations sur site ou à distance, prix par groupe, sur devis."
         : `Corporate AI training on site: general offers plus role-specific and industry-specific programmes, priced per group (${EFFECTIF_PLAGE_EN}). Practical use cases for your teams.`,
   });
 }
@@ -354,9 +349,7 @@ export default async function FormationsHub({ params }: Props) {
       <ServiceHero
         eyebrow={isFr ? "Module 1 · Formations équipe" : "Module 1 · Team trainings"}
         title={isFr ? "Formation IA en entreprise :" : "Boost your teams' productivity"}
-        titleEm={
-          isFr ? "vos équipes formées sur leurs propres tâches" : "with high-impact trainings"
-        }
+        titleEm={isFr ? "vos équipes formées sur leurs vrais outils" : "with high-impact trainings"}
         description={
           // ⚠️ « 100 % clients satisfaits » a été RETIRÉ des quatre variantes le
           // 2026-08-12 (décision Will). C'était une statistique invérifiable,
@@ -370,7 +363,7 @@ export default async function FormationsHub({ params }: Props) {
           isFr
             ? ofPublicHero
               ? "Certifié Qualiopi · jusqu'à 100 % finançable OPCO · prix par groupe, sur devis."
-              : "100 % pratique, sur vos propres outils et cas d'usage · prix par groupe, sur devis."
+              : `Nous formons vos équipes à l’IA sur leurs vraies tâches et leurs propres outils, sur site ou à distance, ${EFFECTIF_PLAGE_FR}. Générales, par métier ou par secteur : chaque formation est pratique, et vos équipes repartent avec des usages concrets. Le prix est par groupe, sur devis.`
             : ofPublicHero
               ? "Qualiopi-certified · up to 100% OPCO-fundable · priced per group, on quote."
               : "100% hands-on, on your own tools and use cases · priced per group, on quote."
@@ -1126,7 +1119,7 @@ export default async function FormationsHub({ params }: Props) {
               </h2>
               <p className="text-fg-soft mt-7 text-lg leading-relaxed">
                 {isFr
-                  ? "Williams, fondateur d'Axion-IA, intervient souvent durant les formations, ou un formateur de son équipe — dédié à votre entreprise, qui adapte la formation à votre métier, votre stack et vos enjeux."
+                  ? "Un collaborateur d’Axion-IA, dédié à votre entreprise, adapte la formation à votre métier, vos outils et vos enjeux."
                   : "Williams, founder of Axion-IA, often delivers the trainings himself, or a trainer from his team — dedicated to your business, who adapts the training to your work, your stack and your stakes."}
               </p>
               <p className="text-fg-soft mt-5 text-lg leading-relaxed">
