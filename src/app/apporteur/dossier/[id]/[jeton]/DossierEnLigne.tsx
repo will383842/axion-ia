@@ -46,6 +46,8 @@ import { DepotPiece, type PieceAffichee } from "./DepotPiece";
 import { ADRESSE_CONTACT, ETAPES, TEXTES } from "./textes";
 
 export interface DossierPublic {
+  /** Le registre public est resté muet : le Kbis se dépose (étape 3), faute de pouvoir être lu. */
+  kbisExige?: boolean;
   id: string;
   jeton: string;
   statut: "dossier_en_cours" | "a_completer";
@@ -351,6 +353,20 @@ export function DossierEnLigne({
             {TEXTES.merciTitre}
           </h1>
           <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">{TEXTES.merciLigne}</p>
+          <div className="mt-6 text-left">
+            <h2 className="font-serif text-[22px] font-medium">{TEXTES.ensuiteTitre}</h2>
+            <ol className="text-fg mt-2 list-decimal space-y-1 pl-6 text-[17px] leading-relaxed">
+              {TEXTES.ensuite.map((ligne) => (
+                <li key={ligne}>{ligne}</li>
+              ))}
+            </ol>
+          </div>
+          <a
+            href={`/apporteur/dossier/${dossier.id}/${dossier.jeton}/documents`}
+            className={`${boutonPrincipal} mt-6 inline-flex items-center justify-center`}
+          >
+            {TEXTES.mesDocuments}
+          </a>
           <p className="text-fg-soft mt-5 text-[16px]">{TEXTES.fermer}</p>
         </section>
       </div>
@@ -681,8 +697,12 @@ export function DossierEnLigne({
                   placeholder={dossier.ibanSaisi ? TEXTES.ibanRemplacer : "FR76 …"}
                   value={iban}
                   onChange={(e) => setIban(e.target.value)}
+                  aria-describedby={`${uid}-iban-aide`}
                   className={champ}
                 />
+                <p id={`${uid}-iban-aide`} className="text-fg-soft mt-1 text-[15px]">
+                  {TEXTES.ibanAide}
+                </p>
                 {ibanNet.length >= 15 && !ibanValide(ibanNet) ? (
                   <p className="text-error mt-1 text-[15px] font-semibold">{TEXTES.ibanInvalide}</p>
                 ) : null}
@@ -722,7 +742,11 @@ export function DossierEnLigne({
             {ETAPES[2]}
           </h1>
           <ul className="grid gap-3">
-            {[...PIECES_POUR_SIGNER, ...PIECES_FACULTATIVES].map((t) => {
+            {[
+              ...PIECES_POUR_SIGNER,
+              ...PIECES_FACULTATIVES,
+              ...(dossier.kbisExige ? (["immatriculation"] as const) : []),
+            ].map((t) => {
               const p = pieceDe(t);
               return (
                 <DepotPiece
@@ -731,8 +755,11 @@ export function DossierEnLigne({
                   jeton={dossier.jeton}
                   type={t}
                   libelle={LIBELLE_PIECE[t]}
-                  aide={AIDE_PIECE[t]}
-                  facultatif={(PIECES_FACULTATIVES as readonly string[]).includes(t)}
+                  aide={t === "immatriculation" ? TEXTES.kbisAide : AIDE_PIECE[t]}
+                  facultatif={
+                    t === "immatriculation" ||
+                    (PIECES_FACULTATIVES as readonly string[]).includes(t)
+                  }
                   piece={p}
                   motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
                 />

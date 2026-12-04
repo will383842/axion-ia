@@ -143,13 +143,13 @@ const INVENTAIRE: ReadonlyArray<{ modele: string; statut: Statut; note: string }
   { modele: "EmailOutbox", statut: "traite", note: "SUPPRIMÉ, charge utile comprise — `D5-5-02`." },
   {
     // Chantier visio (2026-09-29) — les adresses d'une personne du dossier
-    // client. Elles sont supprimées EN DERNIER par `effacerCibleParAdresses`,
+    // client. Plan 39-4 : NEUTRALISÉES (jamais supprimées) EN DERNIER par `effacerCibleParAdresses`,
     // après que ses paroles, ses faits et son nom ont été effacés : si
     // l'effacement échouait en cours de route, une nouvelle demande la
     // retrouverait encore par elles.
     modele: "ClientContactAdresse",
     statut: "traite",
-    note: "SUPPRIMÉES (`effacerCibleParAdresses`), après le reste du dossier de la personne.",
+    note: "NEUTRALISÉES (`effacerCibleParAdresses`, plan 39-4), après le reste du dossier de la personne.",
   },
   {
     // Réseau d'apporteurs (2026-10-05) — l'adresse est CHIFFRÉE (`encryptPii`) et porte une

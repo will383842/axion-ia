@@ -123,7 +123,7 @@ describe("D8 : une coupure réseau ne vide rien", () => {
     );
     const date = screen.getByLabelText(TEXTES.dateDelivrance) as HTMLInputElement;
     fireEvent.change(date, { target: { value: "2026-10-01" } });
-    const fichier = screen.getByLabelText("Attestation : choisir un fichier");
+    const fichier = screen.getByLabelText("Attestation : prendre une photo ou choisir un fichier");
     fireEvent.change(fichier, {
       target: { files: [new File(["%PDF"], "a.pdf", { type: "application/pdf" })] },
     });
@@ -179,7 +179,7 @@ describe("D19 : changement d'étape annoncé et focalisé", () => {
     rendre(dossier(), 3);
     const annonce = screen.getByRole("status");
     expect(annonce.getAttribute("aria-live")).toBe("polite");
-    expect(annonce.textContent).toBe(TEXTES.etapeAnnonce(3, "Vos documents"));
+    expect(annonce.textContent).toBe(TEXTES.etapeAnnonce(3, "Vos pièces"));
     fireEvent.click(screen.getByRole("button", { name: TEXTES.continuer }));
     const titre = await screen.findByRole("heading", { level: 1, name: TEXTES.contratTitre });
     expect(titre.getAttribute("tabindex")).toBe("-1");
@@ -263,9 +263,12 @@ describe("aperçu du fichier envoyé", () => {
         />
       </ul>,
     );
-    fireEvent.change(screen.getByLabelText("Pièce d'identité : choisir un fichier"), {
-      target: { files: [new File(["x"], "cni.png", { type: "image/png" })] },
-    });
+    fireEvent.change(
+      screen.getByLabelText("Pièce d'identité : prendre une photo ou choisir un fichier"),
+      {
+        target: { files: [new File(["x"], "cni.png", { type: "image/png" })] },
+      },
+    );
     await waitFor(() => expect(h.refresh).toHaveBeenCalled());
     rerender(
       <ul>
@@ -283,12 +286,79 @@ describe("aperçu du fichier envoyé", () => {
     const img = screen.getByAltText(TEXTES.apercuDe("Pièce d'identité")) as HTMLImageElement;
     expect(img.getAttribute("src")).toBe("blob:apercu");
 
-    fireEvent.change(screen.getByLabelText("Pièce d'identité : choisir un fichier"), {
-      target: { files: [new File(["%PDF"], "cni.pdf", { type: "application/pdf" })] },
-    });
+    fireEvent.change(
+      screen.getByLabelText("Pièce d'identité : prendre une photo ou choisir un fichier"),
+      {
+        target: { files: [new File(["%PDF"], "cni.pdf", { type: "application/pdf" })] },
+      },
+    );
     const lien = await screen.findByRole("link", { name: TEXTES.voirLePdf });
     expect(lien.getAttribute("target")).toBe("_blank");
     // Le nettoyage de l'effet (qui libère l'ancien aperçu) passe après l'affichage : on l'attend.
     await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalled());
+  });
+});
+
+describe("après la signature : « Et ensuite ? » et le lien « Mes documents »", () => {
+  it("affiche les trois points et un vrai lien vers les documents de l'espace", async () => {
+    h.signerAction.mockResolvedValue({ ok: true });
+    rendre(dossier(), 4);
+    const cases = screen.getAllByRole("checkbox");
+    fireEvent.click(cases[0]!);
+    fireEvent.click(cases[1]!);
+    fireEvent.click(screen.getByRole("button", { name: TEXTES.signer }));
+    await screen.findByRole("heading", { name: TEXTES.ensuiteTitre });
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      ...TEXTES.ensuite,
+    ]);
+    const lien = screen.getByRole("link", { name: TEXTES.mesDocuments });
+    expect(lien.getAttribute("href")).toBe(`/apporteur/dossier/${ID}/${"j".repeat(43)}/documents`);
+  });
+
+  it("l'étape 2 explique à quoi sert le RIB, sous le champ IBAN", () => {
+    rendre(dossier(), 2);
+    expect(screen.getByText(TEXTES.ibanAide)).toBeTruthy();
+  });
+
+  it("le surtitre de la coquille est celui de l'espace apporteur", () => {
+    expect(TEXTES.surtitre).toBe("Votre espace apporteur Axion IA");
+  });
+});
+
+describe("lot 39 : dépôt sur téléphone", () => {
+  function monter() {
+    render(
+      <ul>
+        <DepotPiece
+          id={ID}
+          jeton={"j".repeat(43)}
+          type="identite"
+          libelle="Pièce d'identité"
+          aide=""
+          piece={null}
+          motifLibelle={null}
+        />
+      </ul>,
+    );
+    return screen.getByLabelText(
+      "Pièce d'identité : prendre une photo ou choisir un fichier",
+    ) as HTMLInputElement;
+  }
+  it("un seul champ : appareil photo ET fichiers, HEIC compris, sans `capture` forcé", () => {
+    const champ = monter();
+    expect(champ.hasAttribute("capture")).toBe(false);
+    for (const t of ["image/*", ".heic", ".heif", ".webp", "application/pdf"]) {
+      expect(champ.accept).toContain(t);
+    }
+  });
+  it("un fichier de plus de 25 Mo est refusé tout de suite, en français simple", async () => {
+    const champ = monter();
+    const gros = new File(["x"], "gros.jpg", { type: "image/jpeg" });
+    Object.defineProperty(gros, "size", { value: 25 * 1024 * 1024 + 1 });
+    fireEvent.change(champ, { target: { files: [gros] } });
+    expect(await screen.findByRole("alert")).toHaveProperty(
+      "textContent",
+      expect.stringContaining("25 Mo"),
+    );
   });
 });

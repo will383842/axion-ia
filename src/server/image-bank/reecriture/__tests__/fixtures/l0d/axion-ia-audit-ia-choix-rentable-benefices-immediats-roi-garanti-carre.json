@@ -1,0 +1,43 @@
+{
+  "title": "Audit IA : voir clair sur ce qui coûte et rapporte",
+  "alt": "Infographie orange sur l'audit IA : cinq colonnes avec horloge, signe euro, graphique, cible et pièces",
+  "caption": "Un tour d'horizon visuel de ce qu'un audit peut apporter à une entreprise : temps, coûts, résultats, décisions et marge.",
+  "description": "Besoin de voir clair sur ce qui coûte et ce qui rapporte avant de décider ? L'image présente cinq colonnes avec des icônes : une horloge, un signe euro, un graphique en hausse, une cible et des pièces. Chacune évoque un bénéfice attendu d'un audit : du temps, des coûts mieux suivis, de meilleurs résultats, des décisions plus sûres. Le texte de l'image contient des promesses que nous ne reprenons pas. Prenons l'exemple d'une PME comptable. Les dossiers s'accumulent et les saisies se répètent. Il est difficile de dire quelles tâches pèsent le plus sur l'équipe. L'audit regarde comment votre équipe travaille, tâche par tâche. Il repère où l'IA peut vous aider, avec un outil comme ChatGPT ou Claude, réglé pour votre métier. Puis il classe les pistes par priorité avec vous. Rien de technique à préparer. Parlons-en : écrivez-nous. Pour commencer : la Journée IA, un audit le matin et une formation des équipes l'après-midi, dans vos locaux.",
+  "aiSummary": "L'audit d'Axion-IA aide le dirigeant d'une PME à voir où l'IA peut lui faire gagner du temps et mieux tenir ses frais. Il classe les pistes par priorité, à partir du travail réel de l'équipe.",
+  "metaTitle": "Audit IA en PME : repérez ce qui coûte et ce qui rapporte",
+  "metaDescription": "Cinq colonnes, une horloge, un signe euro, une cible : l'infographie montre ce qu'un audit IA peut apporter à votre PME pour décider plus sereinement.",
+  "ogTitle": "Audit IA : décidez en voyant clair sur vos coûts",
+  "ogDescription": "Une infographie pour comprendre ce qu'un audit peut apporter à votre PME : du temps, des frais mieux suivis, des décisions plus sûres.",
+  "embedTitle": "Infographie Axion-IA : les bénéfices d'un audit IA pour une PME",
+  "keywordsPrimary": "audit IA PME",
+  "keywordsSecondary": [
+    "audit IA pour dirigeant",
+    "gagner du temps en PME",
+    "mieux suivre ses coûts",
+    "décider avec l'IA",
+    "audit en comptabilité",
+    "Axion-IA"
+  ],
+  "liens": ["/fr/audit", "/fr/journee-ia", "/fr/contact"],
+  "faq": [
+    {
+      "question": "Que regarde l'audit dans mon entreprise ?",
+      "reponse": "On observe comment votre équipe travaille, tâche par tâche, et on fait le point avec vous sur vos priorités. Le rapport classe ensuite les pistes où l'IA peut vous aider, de la plus utile à la moins urgente."
+    },
+    {
+      "question": "Dois-je préparer quelque chose avant l'audit ?",
+      "reponse": "Rien de technique. On part de vos vrais dossiers et de votre façon de travailler. Il suffit de nous dire ce qui vous prend le plus de temps."
+    },
+    {
+      "question": "L'audit peut-il se faire seul ?",
+      "reponse": "Oui, l'audit peut être pris seul ou s'inscrire dans un plan plus large. La Journée IA est un bon point de départ : audit le matin, formation des équipes l'après-midi."
+    }
+  ],
+  "angle": {
+    "profil": "PME",
+    "situation": "Besoin de voir clair sur ce qui coûte et ce qui rapporte avant de décider",
+    "secteur": "comptabilité",
+    "processus": ["pilotage-chiffres"],
+    "offre": "audit"
+  }
+}

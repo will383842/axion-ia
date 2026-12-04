@@ -520,7 +520,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-dossier-lien": {
     categorie: "recrutement",
     quand:
-      "Bouton « Envoyer le lien du dossier » de la fiche apporteur, après aperçu (le lien part aussi dans l'e-mail « Retenu »)",
+      "Bouton « Envoyer le contrat et les documents » de la fiche apporteur, après aperçu (le lien part aussi dans l'e-mail « Retenu »)",
     destinataire: "l'apporteur retenu qui doit compléter son dossier",
     source: "features/apporteurs-reseau/envois.ts",
   },
@@ -529,6 +529,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Bouton « À compléter » de la vérification d'un dossier signé : pièces à retransmettre et note de Williams",
     destinataire: "l'apporteur dont le dossier est incomplet",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-pieces-a-renvoyer": {
+    categorie: "recrutement",
+    quand:
+      "Bouton « Envoyer » du bloc « Demander les pièces à l'apporteur » de la fiche, après aperçu : pièces à retransmettre et, si le registre est indisponible, justificatif d'immatriculation",
+    destinataire: "l'apporteur dont le dossier signé attend des pièces",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-dossier-refuse": {
@@ -546,7 +553,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-commission-avoir-client": {
     categorie: "recrutement",
     quand:
-      "Passage horaire : la facture du client est annulée par un avoir alors que la commission était facturée et pas versée (art. 4.5)",
+      "Passage horaire : un avoir du client réduit ou annule la commission (pas encore facturée), la retient (facturée, pas versée) ou en reprend une part (déjà versée) (art. 4.5)",
     destinataire: "l'apporteur (et le parrain dont la part est annulée)",
     source: "features/apporteurs-reseau/envois.ts",
   },
@@ -555,6 +562,58 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Fiche de l'entreprise présentée : « Manquement ou fraude » avec les faits (contrat, art. 4.5 bis)",
     destinataire: "l'apporteur qui a déclaré l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-resiliation-notifiee": {
+    categorie: "recrutement",
+    quand:
+      "Fiche de l'apporteur : « Notifier la résiliation » (article 11.1 avec préavis de 30 jours, 11.2 ou 12.5)",
+    destinataire: "l'apporteur dont le contrat est résilié",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-resiliation-effective": {
+    categorie: "recrutement",
+    quand:
+      "Le jour de la prise d'effet de la résiliation (passage quotidien, ou aussitôt en 11.2 et 12.5)",
+    destinataire: "l'apporteur dont le contrat prend fin",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-compte-a-confirmer": {
+    categorie: "recrutement",
+    quand:
+      "À la demande de changement de compte bancaire (lien « Je confirme », valable 24 heures)",
+    destinataire: "l'apporteur qui a demandé le changement",
+    source: "features/apporteurs-reseau/changement-iban.ts",
+  },
+  "apporteur-compte-demande-bloquee": {
+    categorie: "recrutement",
+    quand: "Après une opposition (« Bloquer cette demande »)",
+    destinataire: "l'apporteur qui a demandé le changement",
+    source: "features/apporteurs-reseau/changement-iban.ts",
+  },
+  "apporteur-compte-change": {
+    categorie: "recrutement",
+    quand: "Après la validation du nouveau compte par le super administrateur",
+    destinataire: "l'apporteur qui a demandé le changement",
+    source: "features/apporteurs-reseau/changement-iban.ts",
+  },
+  "apporteur-compte-refuse": {
+    categorie: "recrutement",
+    quand: "Après le refus de la demande, avec le motif de l'administrateur",
+    destinataire: "l'apporteur qui a demandé le changement",
+    source: "features/apporteurs-reseau/changement-iban.ts",
+  },
+  "apporteur-compte-expire": {
+    categorie: "recrutement",
+    quand: "Demande non confirmée dans les 24 heures, au retour sur l'espace",
+    destinataire: "l'apporteur qui a demandé le changement",
+    source: "features/apporteurs-reseau/changement-iban.ts",
+  },
+  "apporteur-photo-a-refaire": {
+    categorie: "recrutement",
+    quand:
+      "Console, écran « À valider » : « Photo à refaire » sur la photo d'une page Équipe d'apporteur",
+    destinataire: "l'apporteur dont la photo est refusée",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-non-commissionne": {
@@ -569,6 +628,20 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Console Commissions : « suspendre » (contestation écrite du client) puis « Lever la suspension »",
     destinataire: "l'apporteur dont la commission est suspendue, puis libérée",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-regime-tva": {
+    categorie: "recrutement",
+    quand:
+      "Console, fiche apporteur : « Changer le régime de TVA » enregistré (ou annulé avant sa date d'effet)",
+    destinataire: "l'apporteur dont le régime de TVA change",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-kbis-a-deposer": {
+    categorie: "recrutement",
+    quand:
+      "Registre public muet sur le SIREN d'un dossier signé : demande d'un justificatif d'immatriculation (envoi automatique, une fois, relance à 7 jours — pas encore branché)",
+    destinataire: "l'apporteur dont le registre ne confirme pas l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-dossier-recu": {
@@ -589,9 +662,30 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-presentation-recue-rendez-vous": {
+    categorie: "recrutement",
+    quand:
+      "Bouton « Bien reçu » d'une entreprise présentée par un apporteur sous la validation par rendez-vous (interrupteur allumé ET contrat signé ≥ 2.8), après aperçu",
+    destinataire: "l'apporteur qui a présenté l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-presentation-refusee": {
     categorie: "recrutement",
     quand: "Bouton « Déjà connue » ou « Hors champ » d'une entreprise présentée, après aperçu",
+    destinataire: "l'apporteur qui a présenté l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-presentation-non-retenue": {
+    categorie: "recrutement",
+    quand:
+      "Le dirigeant écarte une entreprise présentée (démentie, déjà connue, hors champ) ; envoi éteint tant que APPORTEURS_EMAIL_REFUS n'est pas « true »",
+    destinataire: "l'apporteur qui a présenté l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-proposition-ecartee": {
+    categorie: "recrutement",
+    quand:
+      "Le dirigeant écarte une proposition de rendez-vous (« Ce n'est pas lui ») ; le motif saisi est transmis à l'apporteur",
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
@@ -624,7 +718,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-attribution-confirmee": {
     categorie: "recrutement",
     quand:
-      "Quand une attribution devient définitive (console, ou confirmation réputée acquise au passage quotidien) et quand la protection est prolongée de trois mois",
+      "Quand une attribution devient définitive (rendez-vous tenu ou commande signée validé en console, ou confirmation réputée acquise au passage quotidien), avec la date de la validation et la fin de la protection ; et quand la protection est prolongée de trois mois",
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/attribution-annonce.ts",
   },
@@ -633,6 +727,41 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Tâche horaire : dès qu'une commission devient due (client payé à 100 %), avec l'autofacture en pièce jointe",
     destinataire: "l'apporteur dont la commission vient d'être facturée",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-releve-mensuel": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit en attente) : à terme, bouton console « Envoyer les relevés à tout le monde », une fois par mois, pour le mois précédent",
+    destinataire: "l'apporteur dont le relevé du mois a été préparé et vérifié",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-file-attente-premier-rang": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, quand une entreprise déclarée par l'apporteur redevient disponible et qu'il est au premier rang de la file d'attente",
+    destinataire: "l'apporteur au premier rang de la file d'attente de l'article 3.5",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-avenant-propose": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, console « Proposer l'avenant » (avenant 2.8)",
+    destinataire: "l'apporteur dont le contrat signé peut recevoir l'avenant",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-avenant-relance": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, console « Relancer », une seule fois, 14 jours après la proposition",
+    destinataire: "l'apporteur qui n'a pas encore répondu à l'avenant",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-avenant-enregistre": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, à l'enregistrement de l'acceptation de l'avenant (date d'effet)",
+    destinataire: "l'apporteur qui a accepté l'avenant",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-virement-fait": {

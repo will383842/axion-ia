@@ -30,6 +30,11 @@ import { seedRssSources } from "./rss-sources";
 import { seedCaseStudies } from "./case-studies";
 import { seedKeywords } from "./seed-keywords";
 import { seedKbFacts } from "./seed-kb-facts";
+import {
+  seedGeoPanelQuestions,
+  seedGeoPanelActif,
+  seedPilotageSeoMode,
+} from "./seed-geo-panel-questions";
 
 const prisma = new PrismaClient();
 
@@ -84,6 +89,20 @@ async function main() {
   const kbFactsCount = await seedKbFacts(prisma);
   console.log(
     `  ✓ KbFacts (audits) : ${kbFactsCount} entries upserted (KnowledgeEntry + Translation FR)`,
+  );
+
+  // Panel GEO (P11) : liste validée par Will le 29/11/2026, création seulement si absente.
+  const panelCree = await seedGeoPanelQuestions(prisma);
+  console.log(
+    `  ✓ geo_panel_questions : ${panelCree ? "créée" : "déjà présente, laissée intacte"}`,
+  );
+
+  const panelActif = await seedGeoPanelActif(prisma);
+  console.log(`  ✓ geo_panel : ${panelActif ? "créée (actif)" : "déjà présente, laissée intacte"}`);
+
+  const pilotageSeo = await seedPilotageSeoMode(prisma);
+  console.log(
+    `  ✓ pilotage_seo : ${pilotageSeo ? "créée (proposition)" : "déjà présente, laissée intacte"}`,
   );
 
   console.log("[content-gen seed] done.");

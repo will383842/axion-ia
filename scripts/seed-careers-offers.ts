@@ -52,9 +52,8 @@ interface Poste {
   /** Pays d'où l'on accepte les candidatures (ISO2). Absent = France seule. */
   applicantCountries?: string[];
   /**
-   * Offre d'indépendant payé à la commission, sans fixe (décision de Will,
-   * 2026-10-11 : le « Commercial·e terrain B2B » est un apporteur d'affaires,
-   * pas un CDI). Absent = on ne touche PAS au réglage saisi en console.
+   * Offre d'indépendant payé à la commission, sans fixe. Absent = on ne touche
+   * PAS au réglage saisi en console.
    */
   commission?: boolean;
   /** Libellé de contrat affiché (« Indépendant · commission »). Absent = inchangé. */
@@ -113,6 +112,19 @@ async function main() {
   // 40 villes pour les postes itinérants : les 40 hubs (Grenoble — siège — inclus).
   const ALL_CITIES = [...input.cities];
 
+  // Offres retirées : la ligne reste en base (aucune suppression, les candidatures
+  // reçues restent) ; seul le statut la passe hors ligne (404, hors sitemap).
+  // Appliqué même quand le slug a disparu de `careers_seed_input.json`.
+  const retraits = await prisma.jobOffer.updateMany({
+    where: { slug: { in: [...SLUGS_OFFRES_ARCHIVEES] }, status: { not: "archived" } },
+    data: { status: "archived" },
+  });
+  if (retraits.count > 0) {
+    console.log(
+      `⏹  ${retraits.count} offre(s) retirée(s) passée(s) hors ligne (données conservées).`,
+    );
+  }
+
   let created = 0;
   let updated = 0;
   const missing: string[] = [];
@@ -123,10 +135,9 @@ async function main() {
       skipped++;
       continue;
     }
-    // Offres consacrées au financement : archivées (retrait des mentions de financement, 2026-11).
-    // Un seed ne doit JAMAIS les remettre en ligne.
+    // Offres retirées : un seed ne doit JAMAIS les remettre en ligne.
     if (SLUGS_OFFRES_ARCHIVEES.includes(p.slug)) {
-      console.log(`⏭  ${p.slug} : offre archivée (retrait du financement), ignorée.`);
+      console.log(`⏭  ${p.slug} : offre archivée, ignorée.`);
       skipped++;
       continue;
     }

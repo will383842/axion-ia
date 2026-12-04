@@ -18,8 +18,8 @@ import { createHash } from "node:crypto";
 import React from "react";
 import { Document, Page, StyleSheet, Text, View, pdf } from "@react-pdf/renderer";
 
-import { CONTRAT_V2_MARKDOWN, CONTRAT_VERSION } from "./contrat-v2";
-import { ACCEPTATIONS, DECLARATIONS, STATUTS_JURIDIQUES } from "./regles";
+import { CONTRAT_VERSION_EN_SERVICE, gabaritDuContrat } from "./contrat-v2-9";
+import { DECLARATIONS, STATUTS_JURIDIQUES, texteAcceptation } from "./regles";
 
 export interface ValeursContrat {
   identite: string;
@@ -61,7 +61,10 @@ export function qualiteDuStatut(valeur: string): string {
 }
 
 /** Le texte rempli : c'est lui qui est signé, et dont on garde l'empreinte. */
-export function texteDuContrat(v: ValeursContrat): string {
+export function texteDuContrat(
+  v: ValeursContrat,
+  version: string = CONTRAT_VERSION_EN_SERVICE,
+): string {
   const table: Record<string, string> = {
     APPORTEUR_IDENTITE: v.identite,
     // Contrat 2.5 : une société signe par la personne physique qui la représente (identite).
@@ -83,7 +86,7 @@ export function texteDuContrat(v: ValeursContrat): string {
     APPORTEUR_QUALITE: v.qualite,
     GRILLE_DATE: v.grilleDate,
   };
-  return CONTRAT_V2_MARKDOWN.replace(/\{\{([A-Z_]+)\}\}/g, (m, k: string) => table[k] ?? m);
+  return gabaritDuContrat(version).replace(/\{\{([A-Z_]+)\}\}/g, (m, k: string) => table[k] ?? m);
 }
 
 export function empreinte(texte: string): string {
@@ -280,9 +283,7 @@ function Certificat({
   societe: SignatureSociete | null;
 }) {
   const libelle = (cle: string) =>
-    ACCEPTATIONS.find((a) => a.cle === cle)?.texte ??
-    DECLARATIONS.find((d) => d.cle === cle)?.texte ??
-    cle;
+    texteAcceptation(cle, version) ?? DECLARATIONS.find((d) => d.cle === cle)?.texte ?? cle;
   return (
     <View break>
       <Text style={s.certifTitre}>Certificat de signature électronique</Text>
@@ -381,7 +382,7 @@ export async function rendreContratPdf(entree: {
         {blocs(texte)}
         <Certificat
           sha={sha}
-          version={entree.version ?? CONTRAT_VERSION}
+          version={entree.version ?? CONTRAT_VERSION_EN_SERVICE}
           apporteur={apporteur}
           societe={societe}
         />

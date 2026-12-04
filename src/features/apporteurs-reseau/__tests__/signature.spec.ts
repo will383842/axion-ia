@@ -16,6 +16,12 @@ vi.mock("../annuaire", () => ({
   lireRegistre: (...a: unknown[]) => lireEntrepriseParSiren(...a),
 }));
 
+const alerterSignatureApporteur = vi.fn();
+vi.mock("../alerte-telegram", () => ({
+  alerterSignatureApporteur: (...a: unknown[]) => alerterSignatureApporteur(...a),
+  alerterContresignature: vi.fn(),
+}));
+
 const captureMessage = vi.fn();
 vi.mock("@sentry/nextjs", () => ({
   captureMessage: (...a: unknown[]) => captureMessage(...a),
@@ -49,7 +55,7 @@ vi.mock("../contrat-pdf", async () => {
 });
 
 import { empreinte, texteDuContrat } from "../contrat-pdf";
-import { CONTRAT_VERSION } from "../contrat-v2";
+import { CONTRAT_VERSION_EN_SERVICE } from "../contrat-v2-9";
 import { APPROCHE_VIGILANCE_CENTS } from "../regles";
 import {
   CLES_ACCEPTATIONS,
@@ -413,7 +419,7 @@ describe("dossier en ligne — signerContrat", () => {
     expect(arg.data.contratSha256).toBe(sha);
     const s = arg.data.signatureApporteur;
     // Contrat 2.4 : la signature porte la version COURANTE (celle du texte affiché et du PDF).
-    expect(s.version).toBe(CONTRAT_VERSION);
+    expect(s.version).toBe(CONTRAT_VERSION_EN_SERVICE);
     expect(rendreContratPdf.mock.calls[0]![0]).not.toHaveProperty("version");
     expect(s.texteSha256).toBe(sha);
     // B3 : le texte exact signé est archivé (sa SHA-256 = l'empreinte signée).
@@ -424,7 +430,9 @@ describe("dossier en ligne — signerContrat", () => {
     expect(s.declarations).toEqual([...CLES_DECLARATIONS]);
     expect(s.acceptations).toEqual([...CLES_ACCEPTATIONS]);
 
-    expect(enregistrerDeclarations).toHaveBeenCalledWith(ID, [...CLES_DECLARATIONS]);
+    expect(enregistrerDeclarations).toHaveBeenCalledWith(ID, [...CLES_DECLARATIONS], {
+      registreConfirme: false,
+    });
     expect(envoyer.mock.calls[0]![0]).toMatchObject({
       gabarit: "apporteur-dossier-a-verifier",
       destinataire: "contact@axion-ia.com",
@@ -441,6 +449,16 @@ describe("dossier en ligne — signerContrat", () => {
     const r = await signerContrat(entree);
     expect(r.ok).toBe(true);
     expect(envoyer.mock.calls[0]![0]).toMatchObject({ gabarit: "apporteur-dossier-a-verifier" });
+  });
+
+  it("Telegram : une alerte vers le salon Apporteurs, même clé que l'e-mail ; la signature reste actée si elle échoue", async () => {
+    lireDossierParLien.mockResolvedValue(dossierComplet());
+    alerterSignatureApporteur.mockResolvedValue("echec");
+    const r = await signerContrat(entree);
+    expect(r.ok).toBe(true);
+    expect(alerterSignatureApporteur).toHaveBeenCalledTimes(1);
+    const arg = alerterSignatureApporteur.mock.calls[0]![0] as { cleSignature: string };
+    expect(arg.cleSignature).toBe((envoyer.mock.calls[0]![0] as { jobId: string }).jobId);
   });
 
   it("D3 : l'alerte suit le destinataire d'alertes internes configuré", async () => {
@@ -571,12 +589,15 @@ describe("SIREN à la signature (contrat 2.3, art. 5.4 et 6.1)", () => {
     findUnique.mockResolvedValue({ declarations: { _registre_indisponible: "2026-10-07" } });
     lireEntrepriseParSiren.mockResolvedValue(entreprise(true));
     expect(await signerContrat(entree)).toMatchObject({ ok: true });
+    // Le registre a répondu : le Kbis n'est plus exigé, le marqueur est retiré à l'écriture.
+    expect(enregistrerDeclarations.mock.calls[0]![2]).toEqual({ registreConfirme: true });
   });
 
   it("registre ENCORE muet : signé (la contresignature restera bloquée)", async () => {
     findUnique.mockResolvedValue({ declarations: { _registre_indisponible: "2026-10-07" } });
     lireEntrepriseParSiren.mockResolvedValue({ ok: false, raison: "indisponible" });
     expect(await signerContrat(entree)).toMatchObject({ ok: true });
+    expect(enregistrerDeclarations.mock.calls[0]![2]).toEqual({ registreConfirme: false });
   });
 
   it("registre qui avait répondu à l'étape 2 : pas relu", async () => {

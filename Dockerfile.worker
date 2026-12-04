@@ -86,6 +86,11 @@ COPY --from=builder --chown=worker:nodejs /app/tsconfig.json ./
 # et copier tout `public` alourdirait l'image de tous les visuels du site.
 COPY --from=builder --chown=worker:nodejs /app/public/fonts ./public/fonts
 
+# Banque d'images : même racine que l'app (getStorageBasePath), sur le volume nommé commun.
+# Les deux conteneurs tournent en uid 1001 ; le worker y écrit les variants et lit/supprime
+# les fichiers de l'import en masse (`.import-tmp`).
+RUN mkdir -p /var/data/image-bank && chown worker:nodejs /var/data/image-bank
+
 USER worker
 
 # Tini = init process pour graceful SIGTERM (Coolify SIGKILL @ 30s,

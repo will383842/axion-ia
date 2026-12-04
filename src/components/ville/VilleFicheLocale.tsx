@@ -177,6 +177,28 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
                 </li>
               ))}
             </ul>
+            {fiche.identite ? (
+              <div className="mt-8">
+                <h3 className="text-fg text-lg font-semibold">{`Les repères de ${v}`}</h3>
+                {fiche.identite.paragraphes.map((p, n) => (
+                  <div key={n} className="mt-4">
+                    <p className="text-fg-soft text-base leading-relaxed">{p.texte}</p>
+                    <p className="text-fg-muted mt-1 text-sm break-words">
+                      {"Sources : "}
+                      {p.sources.map((u, i) => (
+                        <span key={u}>
+                          {i > 0 ? " · " : null}
+                          <LienExterne href={u}>
+                            {new URL(u).hostname.replace(/^www\./, "")}
+                          </LienExterne>
+                        </span>
+                      ))}
+                      {` (consultées le ${dateEnFrancais(fiche.identite!.consulteLe)}).`}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </div>
         </Container>
       </section>
@@ -197,14 +219,6 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
               </summary>
               <p className="text-fg-soft mt-3 leading-relaxed">{fiche.epci.communes.join(", ")}.</p>
             </details>
-            <p className="mt-4 text-base">
-              <Link
-                href={"/politique-deplacement" as never}
-                className="text-terracotta font-semibold underline-offset-4 hover:underline"
-              >
-                Notre politique de déplacement
-              </Link>
-            </p>
           </div>
         </Container>
       </section>
@@ -219,7 +233,7 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
               {`Nos accompagnements à ${v}`}
             </h2>
             <p className="text-fg-soft mt-5 text-base leading-relaxed">
-              {`Le matin : audit (entreprises de 2 à 250 salariés, 2 à 4 h selon l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes. ${prix} la journée.`}
+              {`Le matin : audit (entreprises de 2 à 250 salariés, 2 à 4 h selon la structuration de l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes. ${prix} la journée.`}
             </p>
             <ul className="mt-4 space-y-2 text-[15px]">
               <li>

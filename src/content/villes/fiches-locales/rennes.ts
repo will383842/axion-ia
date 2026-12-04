@@ -1,11 +1,11 @@
-// Fiche locale Rennes : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18.
+// Fiche locale Rennes : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18 ; institutions et textes revus le 2026-12-02.
 // Aucun chiffre sans source (voir les champs url*) ; la prose ne reprend que ces champs.
 import type { FicheLocale } from "./types";
 
 export const FICHE_RENNES: FicheLocale = {
   slug: "rennes",
   nomVille: "Rennes",
-  dateFiche: "2026-11-18",
+  dateFiche: "2026-12-02",
   population: {
     valeur: 230890,
     source: "INSEE, population municipale, via geo.api.gouv.fr",
@@ -126,35 +126,42 @@ export const FICHE_RENNES: FicheLocale = {
       categorie: "pole",
       url: "https://www.pole-valorial.fr/",
       role: "pôle de compétitivité de l’agriculture et de l’agroalimentaire",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aéroport de Rennes",
       categorie: "aeroport",
       url: "https://www.rennes.aeroport.fr/",
       role: "aéroport de la métropole",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
+    },
+    {
+      nom: "INSA Rennes",
+      categorie: "ecole",
+      url: "https://www.insa-rennes.fr/",
+      role: "école publique d’ingénieurs, en Bretagne",
+      consulteLe: "2026-12-02",
     },
   ],
   prose: {
     tissu:
-      "Rennes recense 7 352 établissements employeurs privés et 84 956 salariés (Urssaf, 31 décembre 2025). Les activités scientifiques, techniques et administratives passent en tête (1 786), devant le commerce (1 255), les autres services (1 074) et l’hébergement-restauration (823). L’information et la communication regroupent 408 établissements et 8 737 salariés.",
+      "À Rennes, l’Urssaf compte 7 352 établissements employeurs privés et 84 956 salariés au 31 décembre 2025. Les activités scientifiques, techniques et administratives dominent avec 1 786 établissements et 15 726 salariés ; le commerce emploie 9 883 personnes dans 1 255 établissements. Les autres services en totalisent 1 074, l’hébergement-restauration 823 pour 6 218 salariés. L’information et la communication, 408 établissements, emploient 8 737 salariés, davantage que l’hébergement-restauration. L’agroalimentaire, 97 établissements, réunit 1 489 salariés.",
     ecosysteme:
-      "Valorial est le pôle de compétitivité de l’agriculture et de l’agroalimentaire dont le site évoque Rennes et la Bretagne. L’aéroport de Rennes dessert la métropole. Nous ne citons que des institutions vérifiées sur leur site officiel, sans nom d’entreprise : une marque citée près de notre offre pourrait passer pour une référence client, ce qui serait faux.",
-    zone: "Rennes Métropole compte 43 communes et 473 973 habitants. Nous venons dans vos locaux, à Rennes ou dans l’une de ces communes, sans bureau sur place. Voir la politique de déplacement. Parmi les communes de l’intercommunalité : Acigné, Bécherel, Betton, Bourgbarré, Brécé. Le matin : audit (2 à 4 h selon l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes.",
+      "Deux institutions rennaises et un pôle de compétitivité. Valorial, qui met en avant l’innovation durable en agriculture et en agroalimentaire. L’INSA Rennes, école publique d’ingénieurs située en Bretagne. L’aéroport de Rennes, celui de la métropole. Aucun partenariat, aucune entreprise citée : ces trois organismes ne servent qu’à situer la métropole, sans lien avec nos journées de travail. Ces repères relèvent de trois domaines distincts : l’agroalimentaire, la formation d’ingénieurs et le transport aérien. Aucun ne préjuge de votre manière de travailler, ni de ce qu’une journée d’audit et de formation peut vous apporter dans votre propre activité.",
+    zone: "Rennes Métropole compte 43 communes et 473 973 habitants : Cesson-Sévigné, Saint-Grégoire, Bruz, Chantepie, Pacé, Betton, Mordelles, Thorigné-Fouillard et Le Rheu figurent parmi elles. Pas de bureau rennais ; la journée se déroule dans vos locaux, au jour et à l’adresse arrêtés pendant le Diagnostic IA, une conversation gratuite de 45 minutes. L’audit occupe de 2 à 4 h, la formation 4 h, pour 15 personnes au plus.",
   },
   faqLocale: [
     {
-      q: "Quelle est la taille du tissu rennais ?",
-      a: "Au 31 décembre 2025, l’Urssaf recense 7 352 établissements employeurs privés à Rennes. Activités scientifiques, techniques et administratives : 1 786 ; commerce : 1 255 ; autres services : 1 074 ; hébergement-restauration : 823. Des PME de tous métiers cohabitent, sans filière dominante unique. Les chiffres viennent du jeu de données Urssaf par commune et APE, consultable en ligne par le lien de la fiche.",
+      q: "Quel poids pour l’agroalimentaire à Rennes ?",
+      a: "L’Urssaf recense 97 établissements agroalimentaires, pour 1 489 salariés, sur 7 352 établissements employeurs privés. La filière est donc présente sans dominer : les activités scientifiques et techniques en comptent 1 786. Valorial est cité comme repère public ; une exploitation, une coopérative ou un bureau d’études suivent la même journée, bâtie sur leurs propres dossiers et non sur un exemple venu d’une autre branche.",
     },
     {
-      q: "Intervenez-vous dans toute la métropole rennaise ?",
-      a: "Oui, dans les 43 communes de Rennes Métropole. Nous venons dans vos locaux, sans bureau sur place. Le Diagnostic IA gratuit de 45 minutes fixe la date et l’adresse ; le déroulé est identique à celui d’ailleurs en France. Exemples de communes concernées : Saint-Sulpice-la-Forêt, Thorigné-Fouillard, Vern-sur-Seiche, Vezin-le-Coquet.",
+      q: "Le déroulé change-t-il à Cesson-Sévigné ou à Saint-Grégoire ?",
+      a: "Non. Dans chacune des 43 communes de Rennes Métropole, de Bruz à Pacé, la journée suit le même programme : audit le matin, formation de 4 h l’après-midi, jusqu’à 15 personnes. Aucun bureau rennais ; l’équipe vient chez vous. Le Diagnostic IA gratuit fixe la date et l’adresse en 45 minutes.",
     },
     {
-      q: "L’agroalimentaire est-il concerné par la Journée IA à Rennes ?",
-      a: "Il l’est comme tout autre secteur. Valorial, pôle de compétitivité de l’agriculture et de l’agroalimentaire, est cité comme repère institutionnel. L’Urssaf compte 97 établissements agroalimentaires à Rennes, pour 1 489 salariés ; la journée part de vos dossiers, quelle que soit l’activité. Les liens vers chaque site officiel figurent en bas de page, avec la date de consultation.",
+      q: "Quels organismes rennais sont cités, et sont-ils vos partenaires ?",
+      a: "Valorial, l’INSA Rennes et l’aéroport de Rennes, sans partenariat avec nous. Aucune entreprise n’est nommée. Ces trois organismes ne servent qu’à situer la métropole : ils n’ont aucun lien avec la journée que nous proposons, et vous pouvez les ignorer avant de réserver quoi que ce soit.",
     },
   ],
 };

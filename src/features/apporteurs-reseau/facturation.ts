@@ -32,6 +32,8 @@
 
 import { randomUUID } from "node:crypto";
 
+import * as Sentry from "@sentry/nextjs";
+
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
@@ -47,9 +49,13 @@ import {
   moisParis,
   originesDesReprises,
   piecesVigilanceValides,
+  publierPdfApresCommit,
+  supprimerPdfTentatives,
 } from "./commissions";
 import {
   aVirerPartielCents,
+  compensationDeclenchee,
+  jourParis,
   planCompensation,
   totalTtcPieceCents,
   dateFr,
@@ -62,8 +68,26 @@ import { lireEntrepriseParSiren, type ResultatRegistre } from "./annuaire";
 import { envoyer, envoyerConfirmationVirement, type ResultatEnvoi } from "./envois";
 import { etatVigilance, euros } from "./regles";
 import { horsLitige, litigeDisponible } from "./litige";
-import { MESSAGE_EN_ATTENTE_DE_REALISATION, realisationDisponible } from "./realisation";
+import { paiementIntegralLe } from "./paiement-integral";
+import { facturesClientDesLignes } from "./prime-challenge";
+import {
+  figerPiece,
+  piecesFigees,
+  piecesFigeesDisponible,
+  regimeApplicableAu,
+  regimesDesPieces,
+} from "./tva-pieces";
 import { signalerErreurReseau } from "./signaler";
+import { changementIbanActif } from "./interrupteur-changement-iban";
+import {
+  demandesQuiGelent,
+  ecrirePreuveDeCompte,
+  lireComptesVirement,
+  MESSAGE_GEL,
+  tablePreuveDisponible,
+  trancherCompte,
+  type SaisieCompte,
+} from "./virement-compte";
 
 export function jobIdEmailAutofacture(numero: string): string {
   return `apporteur-releve-${numero}`;
@@ -102,6 +126,8 @@ async function scinderReprise(s: {
         releveMois: true,
         montantCents: true,
         creeAt: true,
+        regleAppliquee: true,
+        versionContrat: true,
       },
     });
     if (
@@ -129,6 +155,9 @@ async function scinderReprise(s: {
         statut: "reprise",
         // Date d'ORIGINE de la reprise : les délais de l'art. 12.4 ne repartent pas à zéro.
         creeAt: o.creeAt,
+        // Relevé mensuel : le reste de la reprise garde la règle de la ligne scindée (aucun calcul).
+        regleAppliquee: o.regleAppliquee,
+        versionContrat: o.versionContrat,
       },
       select: { id: true },
     });
@@ -151,6 +180,8 @@ function lireAFacturer(db: Db, apporteurId: string, hors: Record<string, unknown
     },
     select: {
       id: true,
+      factureId: true,
+      activite: true,
       statut: true,
       montantCents: true,
       palier: true,
@@ -216,50 +247,81 @@ export async function facturerApporteur(
 ): Promise<ResultatFacturation> {
   const apporteur = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { id: true, prenom: true, nom: true, email: true },
+    select: {
+      id: true,
+      prenom: true,
+      nom: true,
+      email: true,
+      signeParApporteurAt: true,
+      signeParSocieteAt: true,
+    },
   });
   if (!apporteur) return { ok: false, message: "Apporteur introuvable." };
+  // #2464 point 34 : le mandat d'autofacturation (annexe 2) fait partie du contrat signé par les
+  // DEUX parties. Pas de signature complète = aucune autofacture, une alerte console à la place.
+  if (!apporteur.signeParApporteurAt || !apporteur.signeParSocieteAt) {
+    await signalerMandatNonSigne(apporteurId, apporteur, maintenant);
+    return {
+      ok: false,
+      message:
+        "Le mandat d'autofacturation (annexe 2 du contrat) n'est pas signé par les deux parties : aucune autofacture n'est émise.",
+    };
+  }
   const annee = Number(moisParis(maintenant).slice(0, 4));
 
-  // Règle ferme (contrat 2.3, art. 4.2) : rien n'est facturé avant que la prestation soit
-  // réalisée. Sans la colonne (worker avant la migration), on ne sait pas : rien n'est facturé.
-  if (!(await realisationDisponible())) {
-    return { ok: false, message: MESSAGE_EN_ATTENTE_DE_REALISATION };
-  }
-  const hors = { ...(await horsLitige()), prestationRealiseeAt: { not: null } };
+  // Règle du 25/11 : la commission est due dès le paiement intégral du client, même si la
+  // prestation n'est pas livrée. Aucune condition « réalisée » (la colonne n'est plus lue).
+  const hors = await horsLitige();
   let avant = await lireAFacturer(prisma, apporteurId, hors);
   let dues = avant.filter((c) => c.statut === "due");
   if (dues.length === 0) return { ok: false, message: "Aucune commission due à facturer." };
-  const total = avant.reduce((s, c) => s + (c.montantCents ?? 0), 0);
+  // Une prime de challenge n'a pas de facture client : son échéance part de l'émission (art. 5.3).
+  const paiementIntegral = await paiementIntegralLe(facturesClientDesLignes(dues));
+  // Régime de l'autofacture à ÉMETTRE : celui applicable aujourd'hui (changement daté, sinon fiche).
+  const regimeEmission = (await regimeApplicableAu(apporteurId, jourParis(maintenant))).regimeTva;
   // Art. 12.4 : les reprises dépassent les dues → COMPENSATION avec pièces. Les dues sont
   // facturées, les reprises imputées à hauteur exacte (la dernière scindée), le reste attend.
+  // Chaque reprise porte le régime de SA pièce d'avoir, donc de l'autofacture d'origine (figé).
+  const reprisesEnAttente = avant.filter((c) => c.statut === "reprise");
+  const originesCompensation = reprisesEnAttente.length
+    ? await originesDesReprises(reprisesEnAttente.filter((c) => !c.avoirNumero))
+    : new Map();
+  const regimesReprises = reprisesEnAttente.length
+    ? await regimesDesPieces(
+        reprisesEnAttente.map((c) =>
+          c.avoirNumero ? c.avoirNumero : (originesCompensation.get(c.id)?.numero ?? ""),
+        ),
+      )
+    : new Map();
+  const reprisesAvecRegime = [
+    // Un avoir déjà émis (reprise libérée) n'est jamais scindé, et passe en premier ; les autres
+    // sont regroupés comme leurs pièces (une par autofacture d'origine).
+    ...reprisesEnAttente.filter((c) => !!c.avoirNumero),
+    ...reprisesEnAttente.filter((c) => !c.avoirNumero),
+  ].map((c) => {
+    const numeroPiece = c.avoirNumero
+      ? c.avoirNumero
+      : (originesCompensation.get(c.id)?.numero ?? "");
+    const regime = regimesReprises.get(numeroPiece);
+    return {
+      ...c,
+      scindable: !c.avoirNumero,
+      piece: c.avoirNumero ? `avoir:${c.avoirNumero}` : numeroPiece || `?${c.id}`,
+      ...(regime !== undefined ? { regime } : {}),
+    };
+  });
   let compensation = false;
-  if (total <= 0) {
-    const regime =
-      (
-        await prisma.apporteurReseau.findUnique({
-          where: { id: apporteurId },
-          select: { regimeTva: true },
-        })
-      )?.regimeTva ?? null;
-    const originesCompensation = await originesDesReprises(
-      avant.filter((c) => c.statut === "reprise" && !c.avoirNumero),
-    );
-    const plan = planCompensation(
-      regime,
+  if (
+    compensationDeclenchee(
+      regimeEmission,
       dues.map((d) => d.montantCents ?? 0),
-      // Un avoir déjà émis (reprise libérée) n'est jamais scindé, et passe en premier ; les autres
-      // sont regroupés comme leurs pièces (une par autofacture d'origine).
-      [
-        ...avant.filter((c) => c.statut === "reprise" && !!c.avoirNumero),
-        ...avant.filter((c) => c.statut === "reprise" && !c.avoirNumero),
-      ].map((c) => ({
-        ...c,
-        scindable: !c.avoirNumero,
-        piece: c.avoirNumero
-          ? `avoir:${c.avoirNumero}`
-          : (originesCompensation.get(c.id)?.numero ?? `?${c.id}`),
-      })),
+      reprisesAvecRegime,
+    )
+  ) {
+    const plan = planCompensation(
+      regimeEmission,
+      dues.map((d) => d.montantCents ?? 0),
+      reprisesAvecRegime,
     );
     if (plan && "bloque" in plan) {
       await signalerSoldeNegatif(apporteurId, dues, avant, maintenant);
@@ -326,7 +388,11 @@ export async function facturerApporteur(
   const numeros = await allouerNumerosAutofacture(annee, 1 + groupes.length);
   const numero = numeros[0]!;
   const brut = dues.reduce((s, c) => s + (c.montantCents ?? 0), 0);
+  // Identifiant propre à CETTE tentative : les PDF sont déposés sous une clé de tentative, puis
+  // publiés sous la clé définitive APRÈS le commit (un job concurrent ne l'écrase jamais).
+  const tentative = randomUUID().slice(0, 8);
   const pdf = await genererPdfAutofacture({
+    tentative,
     apporteurId,
     numero,
     periodeLibelle: `commissions exigibles au ${dateFr(maintenant)}`,
@@ -346,6 +412,7 @@ export async function facturerApporteur(
     const montant = -g.lignes.reduce((s, c) => s + (c.montantCents ?? 0), 0);
     const a = pdf
       ? await genererPdfAutofacture({
+          tentative,
           apporteurId,
           numero: numeroAvoir,
           periodeLibelle: `reprise de commissions au ${dateFr(maintenant)}`,
@@ -361,7 +428,13 @@ export async function facturerApporteur(
       : null;
     avoirsPdf.push({ ...g, numero: numeroAvoir, montant, pdf: a });
   }
+  // Un PDF de TENTATIVE qui ne sera pas publié (refus, échec, job perdant) est supprimé du stockage :
+  // il porte le nom et l'adresse de l'apporteur et ne doit pas y rester (#2464, point 14).
+  const nettoyerTentatives = async (): Promise<void> => {
+    await supprimerPdfTentatives([pdf, ...avoirsPdf.map((g) => g.pdf)]);
+  };
   if (!pdf || avoirsPdf.some((a) => !a.pdf)) {
+    await nettoyerTentatives();
     return {
       ok: false,
       message:
@@ -377,16 +450,13 @@ export async function facturerApporteur(
       ...(parAvoir.get(c.avoirNumero!) ?? []),
       Math.abs(c.montantCents ?? 0),
     ]);
-  const regimeTva =
-    dejaEmises.length > 0
-      ? ((
-          await prisma.apporteurReseau.findUnique({
-            where: { id: apporteurId },
-            select: { regimeTva: true },
-          })
-        )?.regimeTva ?? null)
-      : null;
-  const dejaTtc = [...parAvoir.values()].reduce((s, m) => s + totalTtcPieceCents(regimeTva, m), 0);
+  // Chaque avoir déjà émis compte à SON régime (figé sur sa pièce) ; sans pièce lue, celui d'émission.
+  const regimesDejaEmis = await regimesDesPieces([...parAvoir.keys()]);
+  const dejaTtc = [...parAvoir].reduce(
+    (s, [n, m]) =>
+      s + totalTtcPieceCents(regimesDejaEmis.has(n) ? regimesDejaEmis.get(n)! : regimeEmission, m),
+    0,
+  );
   const aVirer =
     pdf.totalTtcCents - avoirsPdf.reduce((s, a) => s + (a.pdf?.totalTtcCents ?? 0), 0) - dejaTtc;
   // Jamais de net négatif (il ferait perdre de l'argent) : la compensation l'empêche ; s'il
@@ -394,7 +464,7 @@ export async function facturerApporteur(
   if (aVirer < 0) {
     signalerErreurReseau(
       "autofacture : net négatif après arrondi",
-      new Error(`apporteur ${apporteurId} : ${aVirer} centimes`),
+      new Error("net négatif après arrondi"),
     );
     return {
       ok: false,
@@ -406,63 +476,114 @@ export async function facturerApporteur(
   // nul restée « due ») ; le relevé le dit (autofacture, avoir, net).
   const compense = compensation && aVirer === 0;
   const solde = compense ? { verseeAt: maintenant } : {};
+  // Si la table des pièces existe, le régime et les totaux de CHAQUE pièce sont figés dans la même
+  // transaction que l'émission : jamais de PDF sans pièce figée (une écriture en échec = rien d'émis).
+  // #2464 point 15 : table illisible = REFUS (jamais une pièce émise sans être figée, sur le régime
+  // courant de la fiche). Rien n'est écrit, nouvel essai au prochain passage.
+  if (!(await piecesFigeesDisponible())) {
+    signalerErreurReseau(
+      "autofacture : table des pièces figées illisible, émission refusée",
+      new Error(`autofacture ${numero}`),
+    );
+    await nettoyerTentatives();
+    return {
+      ok: false,
+      message:
+        "La table des pièces figées est illisible : rien n'est émis (une pièce non figée n'est jamais émise), nouvel essai au prochain passage.",
+    };
+  }
 
-  await prisma.$transaction(
-    async (tx) => {
-      // Numéros contrôlés SOUS VERROU dans la transaction qui les écrit (jamais deux fois le même).
-      await verrouillerSerieAutofacture(tx, numeros);
-      // Seules les lignes retenues plus haut (une compensation n'impute pas tout) ; une ligne
-      // apparue entre-temps attend le passage suivant.
-      const lues = (await lireAFacturer(tx, apporteurId, hors)).filter((c) => idsAvant.has(c.id));
-      const memes =
-        lues.length === avant.length &&
-        lues.every((c, i) => c.id === avant[i]!.id && c.montantCents === avant[i]!.montantCents);
-      if (!memes) throw new Error("Les commissions ont changé pendant la facturation : réessai.");
-      // Le mois ne sert qu'à marquer la ligne comme imputée (une reprise imputée n'est plus à déduire).
-      const commun = {
-        releveMois: moisParis(maintenant),
-        autofactureNumero: numero,
-        autofactureEmiseAt: maintenant,
-        autofactureAttenteMotif: null,
-        autofactureAttenteDepuis: null,
-      };
-      // Ligne par ligne, au MONTANT lu : une réduction, une suspension ou une annulation faite
-      // pendant la facturation fait échouer l'écriture (réessai), jamais une autofacture à
-      // l'ancien montant. Réalisée et non suspendue revérifiées dans l'écriture même.
-      const dues2 = { count: 0 };
-      for (const c of dues) {
-        const r = await tx.commissionApporteur.updateMany({
-          where: {
-            id: c.id,
-            statut: "due",
-            autofactureNumero: null,
-            montantCents: c.montantCents,
-            ...hors,
-          },
-          data: compense ? { ...commun, statut: "versee", ...solde } : commun,
-        });
-        dues2.count += r.count;
-      }
-      let reprises = 0;
-      for (const a of avoirsPdf) {
-        const r = await tx.commissionApporteur.updateMany({
-          where: { id: { in: a.lignes.map((c) => c.id) }, statut: "reprise", releveMois: null },
-          data: { ...commun, avoirNumero: a.numero, ...solde },
-        });
-        reprises += r.count;
-      }
-      for (const c of dejaEmises) {
-        const r = await tx.commissionApporteur.updateMany({
-          where: { id: c.id, statut: "reprise", releveMois: null, avoirNumero: c.avoirNumero },
-          data: { ...commun, ...solde },
-        });
-        reprises += r.count;
-      }
-      if (dues2.count + reprises !== avant.length)
-        throw new Error("Les commissions ont changé pendant la facturation : réessai.");
-    },
-    { timeout: 15_000 },
-  );
+  try {
+    await prisma.$transaction(
+      async (tx) => {
+        // Numéros contrôlés SOUS VERROU dans la transaction qui les écrit (jamais deux fois le même).
+        await verrouillerSerieAutofacture(tx, numeros);
+        // Seules les lignes retenues plus haut (une compensation n'impute pas tout) ; une ligne
+        // apparue entre-temps attend le passage suivant.
+        const lues = (await lireAFacturer(tx, apporteurId, hors)).filter((c) => idsAvant.has(c.id));
+        const memes =
+          lues.length === avant.length &&
+          lues.every((c, i) => c.id === avant[i]!.id && c.montantCents === avant[i]!.montantCents);
+        if (!memes) throw new Error("Les commissions ont changé pendant la facturation : réessai.");
+        // Le mois ne sert qu'à marquer la ligne comme imputée (une reprise imputée n'est plus à déduire).
+        const commun = {
+          releveMois: moisParis(maintenant),
+          autofactureNumero: numero,
+          autofactureEmiseAt: maintenant,
+          autofactureAttenteMotif: null,
+          autofactureAttenteDepuis: null,
+        };
+        // Ligne par ligne, au MONTANT lu : une réduction, une suspension ou une annulation faite
+        // pendant la facturation fait échouer l'écriture (réessai), jamais une autofacture à
+        // l'ancien montant. Réalisée et non suspendue revérifiées dans l'écriture même.
+        const dues2 = { count: 0 };
+        for (const c of dues) {
+          const r = await tx.commissionApporteur.updateMany({
+            where: {
+              id: c.id,
+              statut: "due",
+              autofactureNumero: null,
+              montantCents: c.montantCents,
+              ...hors,
+            },
+            data: compense ? { ...commun, statut: "versee", ...solde } : commun,
+          });
+          dues2.count += r.count;
+        }
+        let reprises = 0;
+        for (const a of avoirsPdf) {
+          const r = await tx.commissionApporteur.updateMany({
+            where: { id: { in: a.lignes.map((c) => c.id) }, statut: "reprise", releveMois: null },
+            data: { ...commun, avoirNumero: a.numero, ...solde },
+          });
+          reprises += r.count;
+        }
+        for (const c of dejaEmises) {
+          const r = await tx.commissionApporteur.updateMany({
+            where: { id: c.id, statut: "reprise", releveMois: null, avoirNumero: c.avoirNumero },
+            data: { ...commun, ...solde },
+          });
+          reprises += r.count;
+        }
+        if (dues2.count + reprises !== avant.length)
+          throw new Error("Les commissions ont changé pendant la facturation : réessai.");
+        {
+          await figerPiece(tx, {
+            numero,
+            apporteurId,
+            genre: "facture",
+            regimeTva: pdf.regimeTva,
+            numeroTva: pdf.numeroTva,
+            totalHtCents: pdf.totalHtCents,
+            totalTvaCents: pdf.totalTvaCents,
+            totalTtcCents: pdf.totalTtcCents,
+            emiseAt: maintenant,
+          });
+          for (const a of avoirsPdf)
+            await figerPiece(tx, {
+              numero: a.numero,
+              apporteurId,
+              genre: "avoir",
+              regimeTva: a.pdf!.regimeTva,
+              numeroTva: a.pdf!.numeroTva,
+              totalHtCents: a.pdf!.totalHtCents,
+              totalTvaCents: a.pdf!.totalTvaCents,
+              totalTtcCents: a.pdf!.totalTtcCents,
+              factureRectifiee: a.origine || null,
+              emiseAt: maintenant,
+            });
+        }
+      },
+      { timeout: 15_000 },
+    );
+  } catch (err) {
+    // Job perdant ou transaction en échec : son PDF de tentative n'est jamais publié.
+    await nettoyerTentatives();
+    throw err;
+  }
+
+  // Transaction validée : cette tentative est la gagnante, ses PDF prennent la clé définitive.
+  const cles = await publierPdfApresCommit([pdf, ...avoirsPdf.map((a) => a.pdf!)], numero);
 
   const nom = [decryptPii(apporteur.prenom), decryptPii(apporteur.nom)].filter(Boolean).join(" ");
   // Chaque reprise est un AVOIR numéroté, joint à l'e-mail, qui renvoie à l'autofacture rectifiée.
@@ -489,9 +610,10 @@ export async function facturerApporteur(
         contactName: nom,
         montant: euros(brut),
         numeroAutofacture: numero,
-        ...(compense ? {} : { echeance: dateFr(echeancePaiement(maintenant)) }),
+        ...(compense ? {} : { echeance: dateFr(echeancePaiement(maintenant, paiementIntegral)) }),
         ...(avoirs.length > 0 ? { avoirs } : {}),
         ...(montrerSomme ? { sommeVirement: euros(aVirer) } : {}),
+        regimeTva: pdf.regimeTva,
         ...(compense ? { compense: true } : {}),
       },
       entityType: "ApporteurReseau",
@@ -499,7 +621,7 @@ export async function facturerApporteur(
       jobId: jobIdEmailAutofacture(numero),
       attachments: [pdf, ...avoirsPdf.map((a) => a.pdf!)].map((x) => ({
         filename: x.filename,
-        r2Key: x.r2Key,
+        r2Key: cles.get(x.cleDefinitive) ?? x.r2Key,
         contentType: "application/pdf",
       })),
     });
@@ -514,7 +636,15 @@ export async function facturerApporteur(
   }
   try {
     if (!compense)
-      await alerterAVirer({ apporteurId, nom, numero, totalCents: aVirer, emission: maintenant });
+      await alerterAVirer({
+        apporteurId,
+        nom,
+        numero,
+        totalCents: aVirer,
+        emission: maintenant,
+        paiementIntegral,
+        regimeTva: pdf.regimeTva,
+      });
   } catch (err) {
     signalerErreurReseau("autofacture : alerte interne", err);
   }
@@ -545,11 +675,39 @@ async function etatAuRegistre(siren: string, maintenant: Date): Promise<Resultat
   return r;
 }
 
-/**
- * Fiche de l'apporteur incomplète pour l'autofacture : marque les commissions dues « en attente »
- * (motif + date du PREMIER blocage, jamais réécrite) et alerte une seule fois. Renvoie le message
- * à afficher, ou `null` quand rien ne manque.
- */
+/** Alerte interne UNE fois par apporteur : autofacture demandée sans mandat signé. */
+async function signalerMandatNonSigne(
+  apporteurId: string,
+  fiche: { prenom: string | null; nom: string | null },
+  maintenant: Date,
+): Promise<void> {
+  try {
+    const jobId = `apporteur-mandat-non-signe-${apporteurId}`;
+    if (await dejaEnvoye(jobId)) return;
+    const nom =
+      [decryptPii(fiche.prenom), decryptPii(fiche.nom)].filter(Boolean).join(" ") || "un apporteur";
+    await enqueueEmail(
+      "qualiopi-alerte-interne",
+      destinataireAlertesInternes(),
+      "fr",
+      {
+        niveau: "important",
+        code: "apporteur_mandat_autofacture_non_signe",
+        titre: `Mandat d'autofacturation non signé : ${nom}`,
+        message: `Des commissions de ${nom} sont à facturer, mais le mandat d'autofacturation (annexe 2) n'est pas signé par les deux parties : aucune autofacture n'est émise. À vérifier dans la console avant tout versement.`,
+        cibleType: "ApporteurReseau",
+        cibleId: apporteurId,
+        createdAt: maintenant.toLocaleDateString("fr-FR"),
+        rubrique: "apporteurs",
+        chemin: `apporteurs/${apporteurId}`,
+      },
+      { jobId, entityType: "ApporteurReseau", entityId: apporteurId },
+    );
+  } catch (err) {
+    signalerErreurReseau("autofacture : mandat non signé, alerte", err);
+  }
+}
+
 /** Motif posé sur les dues bloquées par un avoir déjà émis trop gros (art. 12.4). */
 export const PREFIXE_MOTIF_SOLDE_NEGATIF = "solde négatif :";
 
@@ -616,6 +774,11 @@ async function signalerSoldeNegatif(
   }
 }
 
+/**
+ * Fiche de l'apporteur incomplète pour l'autofacture : marque les commissions dues « en attente »
+ * (motif + date du PREMIER blocage, jamais réécrite) et alerte une seule fois. Renvoie le message
+ * à afficher, ou `null` quand rien ne manque.
+ */
 async function mettreEnAttenteSiIncomplet(
   apporteurId: string,
   dues: ReadonlyArray<{ id: string; autofactureAttenteMotif: string | null }>,
@@ -702,11 +865,15 @@ export async function alerterAVirer(e: {
   numero: string;
   totalCents: number;
   emission: Date;
+  /** Date du paiement intégral du client (le délai de 30 jours court de là). */
+  paiementIntegral?: Date | null;
+  /** Régime de TVA de la pièce : dit si la somme est « TVA comprise » ou « sans TVA ». */
+  regimeTva?: "assujetti" | "franchise_293b" | null;
 }): Promise<boolean> {
   const jobId = jobIdAlerteAutofacture(e.numero);
   if (await dejaEnvoye(jobId)) return false;
   const objectif = dateFr(objectifVirement(e.emission));
-  const echeance = dateFr(echeancePaiement(e.emission));
+  const echeance = dateFr(echeancePaiement(e.emission, e.paiementIntegral));
   const nom = e.nom || "un apporteur";
   const r = await enqueueEmail(
     "qualiopi-alerte-interne",
@@ -716,7 +883,7 @@ export async function alerterAVirer(e: {
       niveau: "important",
       code: "apporteur_autofacture_a_virer",
       titre: `À virer : ${euros(e.totalCents)} à ${nom}`,
-      message: `À virer : ${euros(e.totalCents)} à ${nom} (TVA comprise si l'apporteur la facture) avant le ${objectif} (objectif de virement). Échéance de paiement : ${echeance}. Autofacture ${e.numero} envoyée à l'apporteur ; une fois le virement fait, cliquez « Virement fait » dans les commissions.`,
+      message: `À virer : ${euros(e.totalCents)} à ${nom} (${e.regimeTva === "assujetti" ? "TVA comprise" : e.regimeTva === "franchise_293b" ? "sans TVA, franchise 293 B" : "TVA comprise si l'apporteur la facture"}) avant le ${objectif} (objectif de virement). Échéance de paiement : ${echeance}. Autofacture ${e.numero} envoyée à l'apporteur ; une fois le virement fait, cliquez « Virement fait » dans les commissions.`,
       cibleType: "ApporteurReseau",
       cibleId: e.apporteurId,
       createdAt: e.emission.toLocaleDateString("fr-FR"),
@@ -743,12 +910,9 @@ export async function facturerCommissionsDues(
   maintenant: Date = new Date(),
 ): Promise<BilanFacturation> {
   const bilan: BilanFacturation = { autofactures: 0, commissions: 0, ecartees: 0, erreurs: 0 };
-  // Sans la colonne « prestation réalisée », on ne facture rien (contrat 2.3, art. 4.2).
-  if (!(await realisationDisponible())) return bilan;
   const g = await prisma.commissionApporteur.groupBy({
     by: ["apporteurId"],
     where: {
-      prestationRealiseeAt: { not: null },
       statut: "due",
       autofactureNumero: null,
       montantCents: { not: null },
@@ -774,6 +938,35 @@ export async function facturerCommissionsDues(
 
 // ── « Virement fait » ────────────────────────────────────────────────────
 
+const avoirsDe = (lignes: ReadonlyArray<{ avoirNumero: string | null }>): string[] => [
+  ...new Set(lignes.map((l) => l.avoirNumero).filter((n): n is string => !!n)),
+];
+
+/**
+ * Ce que dit le PDF : TTC de l'autofacture moins TTC de chaque avoir imputé, lus sur les pièces
+ * FIGÉES. `null` quand une pièce n'a pas de total figé (reprise à la migration, rattrapage) ou
+ * qu'une reprise sans avoir est comptée dans l'autofacture : la garde ne s'applique pas.
+ */
+function montantDesPdf(
+  numero: string,
+  lignes: ReadonlyArray<{ statut: string; avoirNumero: string | null }>,
+  figeesFactures: Awaited<ReturnType<typeof piecesFigees>>,
+  figeesAvoirs: Awaited<ReturnType<typeof piecesFigees>>,
+): number | null {
+  const f = figeesFactures.get(numero);
+  if (!f || f.totalTtcCents === null) return null;
+  let total = f.totalTtcCents;
+  for (const l of lignes) {
+    if (l.statut === "reprise" && !l.avoirNumero) return null;
+  }
+  for (const n of avoirsDe(lignes)) {
+    const a = figeesAvoirs.get(n);
+    if (!a || a.totalTtcCents === null) return null;
+    total -= a.totalTtcCents;
+  }
+  return total;
+}
+
 /**
  * « Virement fait » : confirme que le virement est parti. Les commissions facturées (statut `due`,
  * `autofactureNumero` posé) passent `versee`, `verseeAt` = maintenant ; les reprises imputées à ces
@@ -783,17 +976,36 @@ export async function facturerCommissionsDues(
  * `numero` : une seule autofacture ; sans lui, toutes celles de l'apporteur. RATTRAPAGE : sans
  * `numero`, une commission `due` qui n'a jamais été facturée est d'abord facturée (ancien
  * comportement), pour qu'il n'y ait jamais de versement sans pièce.
+ *
+ * LOT 7 (changement de compte) :
+ *  - REFUSÉ tant qu'une demande de changement de compte de cet apporteur est ouverte (gel calculé à
+ *    la lecture, plan §4.2) ; table absente = comportement d'avant ;
+ *  - le compte réellement payé est enregistré (empreinte + 4 derniers caractères, jamais l'IBAN) ;
+ *    les 4 derniers caractères lus sur le RIB ouvert sont contrôlés (obligatoires interrupteur allumé,
+ *    et pendant les 10 jours qui suivent une validation, avec le choix du compte).
  */
+/** Un gel apparu pendant la transaction du versement : elle est annulée, rien n'est écrit. */
+class GelPendantVersement extends Error {}
+
 export async function marquerVerse(
   apporteurId: string,
   maintenant: Date = new Date(),
   numero?: string,
+  compteSaisi: SaisieCompte & { acteurId?: string | undefined } = {},
 ): Promise<{ ok: true; numeros: string[]; totalCents: number } | { ok: false; message: string }> {
   const apporteur = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { id: true, prenom: true, nom: true, email: true, regimeTva: true },
+    select: { id: true, prenom: true, nom: true, email: true, regimeTva: true, iban: true },
   });
   if (!apporteur) return { ok: false, message: "Apporteur introuvable." };
+
+  // Gel (lot 7) : AVANT toute lecture de commission et avant le rattrapage de facturation ci-dessous.
+  if ((await demandesQuiGelent([apporteurId], maintenant)).has(apporteurId)) {
+    return { ok: false, message: MESSAGE_GEL };
+  }
+  const comptes = await lireComptesVirement(apporteurId, apporteur.iban, maintenant);
+  const compte = trancherCompte(comptes, compteSaisi, changementIbanActif());
+  if (!compte.ok) return compte;
 
   if (!numero) {
     const sansPiece = await prisma.commissionApporteur.count({
@@ -803,7 +1015,6 @@ export async function marquerVerse(
         autofactureNumero: null,
         montantCents: { not: null },
         ...(await horsLitige()),
-        prestationRealiseeAt: { not: null },
       },
     });
     if (sansPiece > 0) {
@@ -836,21 +1047,6 @@ export async function marquerVerse(
       orderBy: { creeAt: "asc" },
     });
 
-  // Prestation pas encore réalisée sur une commission de ce virement : rien n'est versé (4.2).
-  if (!(await realisationDisponible())) {
-    return { ok: false, message: MESSAGE_EN_ATTENTE_DE_REALISATION };
-  }
-  const nonRealisees = await prisma.commissionApporteur.count({
-    where: {
-      apporteurId,
-      statut: "due",
-      autofactureNumero: numero ? numero : { not: null },
-      prestationRealiseeAt: null,
-      ...hors,
-    },
-  });
-  if (nonRealisees > 0) return { ok: false, message: MESSAGE_EN_ATTENTE_DE_REALISATION };
-
   const avant = await lireAVerser(prisma);
   const dues = avant.filter((c) => c.statut === "due");
   if (dues.length === 0) {
@@ -880,14 +1076,47 @@ export async function marquerVerse(
     const k = c.autofactureNumero ?? "";
     parFacture.set(k, [...(parFacture.get(k) ?? []), c]);
   }
+  // Le régime de CHAQUE PIÈCE (figé à son émission) : le virement suit le PDF, jamais la fiche.
+  // Sans pièce lue (table absente, pièce d'avant), repli sur la fiche : le comportement d'avant.
+  const regimes = await regimesDesPieces(
+    avant.flatMap((c) => [c.autofactureNumero, c.avoirNumero]).filter((n): n is string => !!n),
+  );
+  const figees = await piecesFigees([...parFacture.keys()].filter((k) => k !== ""));
   let total = 0;
   for (const [k, lignes] of parFacture) {
-    const p = aVirerPartielCents(apporteur.regimeTva, lignes, suspendues.get(k) ?? []);
+    const regimeFacture = regimes.has(k) ? regimes.get(k)! : apporteur.regimeTva;
+    const p = aVirerPartielCents(
+      {
+        facture: regimeFacture,
+        avoir: (n) => (regimes.has(n) ? regimes.get(n)! : regimeFacture),
+      },
+      lignes,
+      suspendues.get(k) ?? [],
+    );
     if (!p.partielPossible) {
       return {
         ok: false,
         message:
           "Levez d'abord la suspension : les reprises dépassent les lignes à verser de cette autofacture.",
+      };
+    }
+    // Garde « le virement suit le PDF » : sans ligne suspendue, le montant recalculé DOIT être celui
+    // des pièces figées (autofacture moins avoirs). Jamais un virement différent du PDF.
+    // Seulement si TOUTES les lignes de la pièce sont à verser ici : après un versement partiel
+    // (une ligne suspendue puis levée), les lignes restantes ne valent plus le PDF entier.
+    const autres = await prisma.commissionApporteur.count({
+      where: { autofactureNumero: k, id: { notIn: lignes.map((l) => l.id) } },
+    });
+    const attendu =
+      autres === 0 ? montantDesPdf(k, lignes, figees, await piecesFigees(avoirsDe(lignes))) : null;
+    if ((suspendues.get(k) ?? []).length === 0 && attendu !== null && attendu !== p.totalCents) {
+      signalerErreurReseau(
+        "virement : le montant recalculé ne correspond pas au PDF",
+        new Error(`autofacture ${k} : montant recalculé différent du PDF`),
+      );
+      return {
+        ok: false,
+        message: `Le montant recalculé ne correspond pas à l'autofacture N° ${k} : signalé, rien n'est confirmé.`,
       };
     }
     total += p.totalCents;
@@ -897,35 +1126,72 @@ export async function marquerVerse(
     return { ok: false, message: "Rien à virer : le total de ce virement n'est pas positif." };
   }
   const aVerser = avant;
-
-  await prisma.$transaction(
-    async (tx) => {
-      const lues = await lireAVerser(tx);
-      const memes =
-        lues.length === avant.length &&
-        lues.every((c, i) => c.id === avant[i]!.id && c.montantCents === avant[i]!.montantCents);
-      if (!memes)
-        throw new Error("Les commissions ont changé pendant la confirmation : recommence.");
-      const v = await tx.commissionApporteur.updateMany({
-        where: { id: { in: dues.map((c) => c.id) }, statut: "due" },
-        data: { statut: "versee", verseeAt: maintenant },
-      });
-      const r = await tx.commissionApporteur.updateMany({
-        where: {
-          id: { in: aVerser.filter((c) => c.statut === "reprise").map((c) => c.id) },
-          statut: "reprise",
-          verseeAt: null,
-        },
-        data: { verseeAt: maintenant },
-      });
-      if (v.count + r.count !== aVerser.length)
-        throw new Error("Les commissions ont changé pendant la confirmation : recommence.");
-    },
-    { timeout: 15_000 },
-  );
-  const numeros = [
+  const numerosVerses = [
     ...new Set(aVerser.map((c) => c.autofactureNumero).filter((n): n is string => !!n)),
   ];
+  // Preuve du compte payé : sondée AVANT la transaction (une table absente la ferait échouer).
+  const preuve = compte.compte?.empreinte && (await tablePreuveDisponible()) ? compte.compte : null;
+  // Compte lu mais aucune empreinte : `IBAN_EMPREINTE_SECRET` manque. Le virement est gardé, mais la
+  // preuve du compte payé n'est pas écrite : on le signale (Sentry + journal), sans donnée personnelle.
+  if (compte.compte && !compte.compte.empreinte) {
+    console.warn(
+      "[apporteurs] IBAN_EMPREINTE_SECRET absent : virement gardé, preuve du compte payé non écrite",
+    );
+    try {
+      Sentry.captureMessage(
+        "apporteurs : IBAN_EMPREINTE_SECRET absent, preuve du compte non écrite",
+        { level: "warning", tags: { service: "apporteurs", etape: "virement-fait" } },
+      );
+    } catch {
+      // Sentry muet : rien d'autre à faire.
+    }
+  }
+
+  try {
+    await prisma.$transaction(
+      async (tx) => {
+        // Seconde lecture du gel, DANS la transaction du versement : une demande ouverte entre le premier
+        // contrôle et l'écriture est vue ici, et rien n'est écrit.
+        if ((await demandesQuiGelent([apporteurId], new Date(), tx)).has(apporteurId)) {
+          throw new GelPendantVersement();
+        }
+        const lues = await lireAVerser(tx);
+        const memes =
+          lues.length === avant.length &&
+          lues.every((c, i) => c.id === avant[i]!.id && c.montantCents === avant[i]!.montantCents);
+        if (!memes)
+          throw new Error("Les commissions ont changé pendant la confirmation : recommence.");
+        const v = await tx.commissionApporteur.updateMany({
+          where: { id: { in: dues.map((c) => c.id) }, statut: "due" },
+          data: { statut: "versee", verseeAt: maintenant },
+        });
+        const r = await tx.commissionApporteur.updateMany({
+          where: {
+            id: { in: aVerser.filter((c) => c.statut === "reprise").map((c) => c.id) },
+            statut: "reprise",
+            verseeAt: null,
+          },
+          data: { verseeAt: maintenant },
+        });
+        if (v.count + r.count !== aVerser.length)
+          throw new Error("Les commissions ont changé pendant la confirmation : recommence.");
+        if (preuve) {
+          await ecrirePreuveDeCompte(tx, {
+            apporteurId,
+            numeros: numerosVerses,
+            verseAt: maintenant,
+            compte: { fin4: preuve.fin4, empreinte: preuve.empreinte! },
+            declarePar: compteSaisi.acteurId ?? "console",
+          });
+        }
+      },
+      { timeout: 15_000 },
+    );
+  } catch (err) {
+    if (err instanceof GelPendantVersement) return { ok: false, message: MESSAGE_GEL };
+    throw err;
+  }
+  const numeros = numerosVerses;
   // E-mail de confirmation à l'apporteur, une seule fois par virement : jamais bloquant.
   try {
     const destinataire = decryptPii(apporteur.email) ?? "";
@@ -939,6 +1205,7 @@ export async function marquerVerse(
         montant: euros(total),
         numeros,
         dateVirement: dateFr(maintenant),
+        ...(compte.compte ? { compteFin: compte.compte.fin4 } : {}),
       });
     }
   } catch (err) {
@@ -958,6 +1225,8 @@ export interface VirementAFaire {
   lignes: number;
   /** Date d'émission de l'autofacture (`autofactureEmiseAt`, repli `majAt`). */
   emissionAt: Date;
+  /** Paiement intégral du client (le délai de 30 jours court de là), s'il est connu. */
+  paiementIntegralAt: Date | null;
 }
 
 /**
@@ -1005,6 +1274,8 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
     },
     select: {
       apporteurId: true,
+      factureId: true,
+      activite: true,
       autofactureNumero: true,
       avoirNumero: true,
       montantCents: true,
@@ -1032,6 +1303,7 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
         totalCents: 0,
         lignes: 1,
         emissionAt: emission,
+        paiementIntegralAt: null,
       });
     } else {
       cur.lignes += 1;
@@ -1039,8 +1311,23 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
     }
   }
   const suspendues = await suspenduesParNumero();
+  // Le régime de chaque PIÈCE (figé) ; sans pièce lue, celui de la fiche (comportement d'avant).
+  const regimes = await regimesDesPieces(
+    lignes.flatMap((l) => [l.autofactureNumero, l.avoirNumero]).filter((n): n is string => !!n),
+  );
   for (const [numero, ls] of parNumero) {
-    const p = aVirerPartielCents(ls[0]!.apporteur.regimeTva, ls, suspendues.get(numero) ?? []);
+    const v = m.get(numero);
+    if (v) v.paiementIntegralAt = await paiementIntegralLe(facturesClientDesLignes(ls));
+    const fiche = ls[0]!.apporteur.regimeTva;
+    const regimeFacture = regimes.has(numero) ? regimes.get(numero)! : fiche;
+    const p = aVirerPartielCents(
+      {
+        facture: regimeFacture,
+        avoir: (n) => (regimes.has(n) ? regimes.get(n)! : regimeFacture),
+      },
+      ls,
+      suspendues.get(numero) ?? [],
+    );
     // Rien à virer tant que la suspension dure (partiel refusé), ou total nul : pas affiché.
     if (!p.partielPossible || p.totalCents <= 0) m.delete(numero);
     else m.get(numero)!.totalCents = p.totalCents;
