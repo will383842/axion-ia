@@ -23,7 +23,6 @@ import { SITE_URL, buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo
 import { buildSiteNavigationJsonLd } from "@/lib/seo/extended-schemas";
 import { SERVICES, serviceOfficial } from "@/content/services";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
-import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import { env } from "@/env";
 import type { Locale } from "@/i18n/routing";
 import "../globals.css";
@@ -201,13 +200,13 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title: {
       default: isFr
-        ? "Axion-IA — La Journée IA dans vos locaux"
-        : "Axion-IA — The AI Day in your offices",
+        ? "Axion-IA — L’IA chez vous, partout en France"
+        : "Axion-IA — AI at your company, across France",
       template: "%s · Axion-IA",
     },
     description: isFr
-      ? `Une journée dans vos locaux : vos équipes formées à l’IA, vos gains chiffrés sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`
-      : `One day in your offices: your teams trained in AI, your gains quantified within ${DELAI_RAPPORT_JOURS_OUVRES} working days.`,
+      ? "Axion-IA, start-up française : une journée dans vos locaux pour repérer vos gains avec l’IA, puis la mise en place. Partout en France."
+      : "Axion-IA, a French start-up: a day in your premises to spot your AI gains, then the rollout. Across France.",
     // GEO-138 (audit GEO/AEO 2026-08-15) — PAS d'`alternates` ici.
     //
     // Next Metadata fait hériter aux pages tout champ top-level qu'elles ne
