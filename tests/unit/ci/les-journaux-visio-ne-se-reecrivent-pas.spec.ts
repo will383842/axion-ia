@@ -107,11 +107,7 @@ describe("le journal d'effacement ne nomme que des cibles connues", () => {
 
   it("chaque valeur de CibleEffacement a un écrivain", () => {
     const ecrites = new Set(ciblesEcrites(sansCommentaires(lire(ECRIVAIN))));
-    // Valeurs déclarées d'avance (déploiement en deux temps) : l'écrivain et le rejeu viennent avec #2815.
-    const enAttenteDEcrivain = new Set(["emails_zoho_envoyes"]);
-    const orphelines = valeursDeCibleEffacement().filter(
-      (v) => !ecrites.has(v) && !enAttenteDEcrivain.has(v),
-    );
+    const orphelines = valeursDeCibleEffacement().filter((v) => !ecrites.has(v));
     expect(orphelines, "valeurs de CibleEffacement que rien n'écrit :").toEqual([]);
   });
 

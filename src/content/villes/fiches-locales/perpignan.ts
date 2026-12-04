@@ -177,4 +177,33 @@ export const FICHE_PERPIGNAN: FicheLocale = {
       a: "Rien à la méthode, tout au contenu. L’Urssaf compte 170 établissements de transports pour 4 472 salariés, et 65 établissements agroalimentaires pour 1 420 salariés. Ce sont des équipes qui jonglent avec plannings, lots, bons de livraison ou fiches de traçabilité. Nous partons de ces tâches concrètes, puis nous classons des cas d’usage réalistes à votre échelle.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "En 1276, Jacques II de Majorque fit de Perpignan sa capitale continentale, et le palais qu’il y bâtit sur la colline du Puig del Rei porte encore le nom des rois de Majorque. Plus bas, le Castillet, ancienne porte de l’enceinte, abrite le musée Casa Pairal, consacré aux arts et traditions populaires catalans. Chaque Vendredi saint, les pénitents de la Sanch partent de l’église Saint-Jacques pour traverser le centre historique ; ces processions figurent à l’inventaire national du patrimoine culturel immatériel.",
+        sources: [
+          "https://www.tourisme-pyreneesorientales.com/en/destination/not-to-be-missed/palace-of-the-kings-of-majorca/",
+          "https://www.tourisme-pyreneesorientales.com/en/destination/le-musee-casa-pairal-castillet-perpignan-en-5743244/",
+          "https://www.tourisme-occitanie.com/fr/fiche/patrimoine-culturel/le-musee-casa-pairal-castillet-perpignan_TFOPCULAR066FS0004T/",
+          "https://www.culture.gouv.fr/Media/La-Sanch-processions-des-penitents-du-Vendredi-saint-en-Roussillon-Pyrenees-Orientales",
+          "https://www.tourisme-pyreneesorientales.com/en/blog/procession-of-the-sanch/",
+        ],
+      },
+      {
+        texte:
+          "À la fin de l’été, Visa pour l’image, né en 1989, installe le photojournalisme dans les lieux de la ville pendant une quinzaine de jours. La plateforme Saint-Charles International réunit commercialisation, transport et logistique des fruits et légumes. Le terroir se lit aussi dans les appellations : l’AOP Muscat de Rivesaltes, reconnue en 1956, s’étend sur 89 communes des Pyrénées-Orientales et 9 de l’Aude, et les Abricots rouges du Roussillon bénéficient de l’AOP depuis 2016.",
+        sources: [
+          "https://www.tourisme-pyreneesorientales.com/en/agenda-en/major-events/visa-pour-limage-festival/",
+          "https://www.tourisme-occitanie.com/agenda/temps-forts/visa-pour-l-image/",
+          "https://www-rec.franceagrimer.fr/content/download/34332/312430/file/2014+10+CP+FranceAgriMer-Saint+Charles+International.pdf",
+          "https://www.info.gouv.fr/jean-castex-relance-le-train-des-primeurs",
+          "https://www.inao.gouv.fr/produit/muscat-de-rivesaltes-7767",
+          "https://eur-lex.europa.eu/eli/reg_impl/2016/198/oj/eng/pdf",
+          "https://www.inao.gouv.fr/node/1593/printable/pdf",
+        ],
+      },
+    ],
+  },
 };

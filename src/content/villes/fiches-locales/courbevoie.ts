@@ -226,23 +226,23 @@ export const FICHE_COURBEVOIE: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Courbevoie compte, selon l’Urssaf, 3 307 employeurs privés pour 131 010 salariés à fin 2025. Les services scientifiques, techniques et administratifs en rassemblent 47 323, dans 989 établissements, soit plus du tiers de l’emploi privé recensé. L’information et la communication emploie 25 455 salariés dans 410 établissements, les activités financières et d’assurance 13 303 dans 251. L’énergie, l’eau et les industries extractives pèsent 7 891 salariés pour seulement 30 établissements. L’emploi privé y est donc très concentré dans quelques grands secteurs de services, loin devant l’industrie. Le commerce compte 448 établissements et 9 730 salariés.",
+      "Courbevoie compte, selon l’Urssaf, 3 307 employeurs privés pour 131 010 salariés à fin 2025. Les services scientifiques, techniques et administratifs en rassemblent 47 323, dans 989 établissements, soit plus du tiers de l’emploi privé recensé. L’information et la communication emploie 25 455 salariés, les activités financières et d’assurance 13 303.",
     ecosysteme:
-      "Trois organismes régionaux peuvent être cités. Systematic Paris-Region, pôle de compétitivité des Deep Tech, parle aux équipes qui travaillent sur le numérique et les données ; Cap Digital, pôle de la transition numérique et écologique, s’adresse aux acteurs de l’innovation ; la CCI Paris Île-de-France informe et forme les entreprises. Nous n’avons pas de lien avec ces organismes.",
-    zone: "Avec une partie de La Défense sur son territoire, Courbevoie fait partie des 130 communes de la Métropole du Grand Paris (7 142 540 habitants), avec Puteaux, Levallois-Perret, Neuilly-sur-Seine, Nanterre et La Garenne-Colombes. La Journée IA se tient dans vos locaux, avec une demi-journée d’observation puis une séance de formation. Avant cela, 45 minutes d’échange gratuit permettent de trier les tâches candidates et de repérer celles qu’il vaut mieux laisser de côté.",
+      "Le quartier d’affaires de La Défense s’étend sur Courbevoie, Puteaux et Nanterre. La Grande Arche, dessinée par Johan Otto von Spreckelsen, se dresse côté Puteaux. À l’échelle régionale, Systematic Paris-Region, pôle des Deep Tech, parle aux équipes qui travaillent sur les données ; Cap Digital, pôle de la transition numérique et écologique, s’adresse aux acteurs de l’innovation ; la CCI Paris Île-de-France informe et forme les entreprises.",
+    zone: "Courbevoie touche Puteaux, Levallois-Perret, Neuilly-sur-Seine, Nanterre et La Garenne-Colombes, et une partie de La Défense lui appartient. La commune fait partie des 130 de la Métropole du Grand Paris (7 142 540 habitants). Son histoire commence au bord de la Seine : un bac, un pont de bois, puis le pont de Neuilly, rebâti en pierre. Le quartier de La Défense doit son nom à un monument du XIXᵉ siècle signé Louis-Ernest Barrias, déplacé pendant les travaux puis remis en place. Sur place, dans l’entreprise : une demi-journée d’observation, puis une séance de formation. Un échange gratuit au préalable sert à trier les tâches candidates.",
   },
   faqLocale: [
     {
       q: "Que dit l’Urssaf des services scientifiques et administratifs à Courbevoie ?",
-      a: "Ils pèsent 47 323 salariés dans 989 établissements au 31 décembre 2025, soit le premier poste de la commune par l’emploi comme par le nombre d’établissements. Cela décrit un secteur de services, sans dire quelles tâches y sont les plus lourdes. L’audit de la Journée IA le détermine équipe par équipe : notes de synthèse, courriers, suivi de dossiers, comptes rendus.",
+      a: "Ils pèsent 47 323 salariés pour 989 établissements au 31 décembre 2025, soit le premier poste de la commune par l’emploi comme par le nombre d’établissements. Ces chiffres décrivent un secteur de services, sans dire quelles tâches y sont les plus lourdes : l’audit de la Journée IA le détermine équipe par équipe.",
     },
     {
       q: "Les équipes d’une grande structure financière peuvent-elles suivre la formation ?",
-      a: "La séance de formation accueille 15 personnes au plus : elle vise une équipe ou une direction, pas l’ensemble d’une grande structure. À Courbevoie, l’Urssaf recense 251 établissements financiers et d’assurance, pour 13 303 salariés, donc des besoins très divers. L’échange gratuit qui précède la réservation aide à désigner l’équipe concernée.",
+      a: "La séance de formation accueille 15 personnes au plus : elle vise une équipe ou une direction, pas l’ensemble d’une grande structure. À Courbevoie, l’Urssaf recense 251 établissements financiers et d’assurance, pour 13 303 salariés : les besoins y sont très divers. L’échange gratuit qui précède la réservation aide à désigner l’équipe concernée.",
     },
     {
       q: "Quelles communes relèvent du même ensemble que Courbevoie ?",
-      a: "Courbevoie appartient à la Métropole du Grand Paris, forte de 130 communes, dont Puteaux, Levallois-Perret, Neuilly-sur-Seine, Nanterre, Asnières-sur-Seine et La Garenne-Colombes. Une entreprise de l’une d’elles peut réserver la même journée, avec le même déroulé. La date et l’organisation se règlent lors de l’échange préalable gratuit.",
+      a: "Courbevoie appartient à la Métropole du Grand Paris, forte de 130 communes, dont Puteaux et Nanterre, avec lesquelles elle partage La Défense, ainsi que Levallois-Perret, Neuilly-sur-Seine, Asnières-sur-Seine et La Garenne-Colombes. Une entreprise de l’une d’elles peut réserver la même journée, avec le même déroulé. La date et l’organisation se règlent lors de l’échange préalable gratuit.",
     },
   ],
   identite: {

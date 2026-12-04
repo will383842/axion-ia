@@ -27,7 +27,7 @@ const INTERDITS: ReadonlyArray<RegExp> = [
 ];
 
 describe("identité locale des fiches", () => {
-  it("les vingt nouvelles villes portent des repères, au moins deux paragraphes chacune", () => {
+  it("les nouvelles villes (vingt au moins) portent des repères, au moins deux paragraphes chacune", () => {
     expect(FICHES_NOUVELLES).toBeGreaterThanOrEqual(20); // plancher : le nombre de fiches à repères croît avec les lots
     const slugs = AVEC.map((f) => f.slug);
     expect(slugs.length).toBeGreaterThanOrEqual(20);

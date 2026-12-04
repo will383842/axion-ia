@@ -151,10 +151,10 @@ export const FICHE_SAINT_MARCELLIN: FicheLocale = {
   institutions: [],
   prose: {
     tissu:
-      "L’Urssaf recense à Saint-Marcellin, fin 2025, 272 employeurs privés et 2 257 salariés. Le commerce arrive premier (66 établissements, 331 salariés), suivi des services scientifiques et administratifs (53 et 498). L’industrie pèse lourd pour une petite ville : 14 établissements des autres industries emploient 429 salariés, soit plus que les 66 commerces. L’information et la communication compte 6 établissements.",
+      "L’Urssaf recense à Saint-Marcellin, fin 2025, 272 employeurs privés et 2 257 salariés. Le commerce arrive premier (66 établissements, 331 salariés), suivi des services scientifiques et administratifs (53 et 498). L’industrie pèse lourd pour une petite ville : 14 établissements des autres industries emploient 429 salariés, soit plus que les 66 commerces. L’information et la communication ne comptent que 6 établissements.",
     ecosysteme:
-      "Ni établissement d’enseignement supérieur, ni pôle, ni chambre consulaire n’est cité : aucun site officiel lu ne les situe à Saint-Marcellin. Le seul repère public retenu est un label d’État : selon une lettre d’information de Bièvre Isère, la communauté de communes forme avec Bièvre Isère le Territoire d’industrie Saint-Marcellin Vercors – Bièvre Isère, renouvelé en 2025. Aucun lien ne nous unit aux acteurs de ce dispositif.",
-    zone: "Saint-Marcellin est l’une des 47 communes de Saint-Marcellin Vercors Isère Communauté (45 296 habitants), avec Vinay, Chatte, Saint-Lattier, Pont-en-Royans et Saint-Antoine-l’Abbaye. Selon un dossier publié par la DREAL en 2025, la communauté porte à Vinay le projet de zone d’activités des Levées. Nous nous rendons chez vous pour 2 à 4 h d’audit, puis 4 h de formation, 15 personnes au plus, avec un échange gratuit de 45 minutes en préambule.",
+      "Aucune institution du territoire n’est présentée ici : seuls les chiffres de l’Urssaf et la liste des communes de la communauté servent de repères publics.",
+    zone: "Entre le Vercors et la vallée de l’Isère, Saint-Marcellin est l’une des 47 communes de Saint-Marcellin Vercors Isère Communauté (45 296 habitants), avec Vinay, Chatte, Saint-Lattier, Pont-en-Royans et Saint-Antoine-l’Abbaye. Dans vos locaux, la journée suit un premier échange gratuit de 45 minutes, qui précède toute réservation.",
   },
   faqLocale: [
     {
@@ -163,7 +163,7 @@ export const FICHE_SAINT_MARCELLIN: FicheLocale = {
     },
     {
       q: "Une entreprise de Vinay ou de Chatte peut-elle réserver ?",
-      a: "Oui : la demande vaut pour les 47 communes de la communauté, de Pont-en-Royans à Chatte. Aucune implantation ici de notre part ; nous nous rendons dans votre entreprise avec une formation plafonnée à 15 participants. Le Diagnostic IA gratuit, quarante-cinq minutes de discussion, tranche la date et l’adresse avant tout engagement.",
+      a: "Oui : la demande vaut pour les 47 communes de la communauté, de Pont-en-Royans à Chatte, Vinay comprise. La formation est plafonnée à 15 participants. Le Diagnostic IA gratuit, 45 minutes de discussion, tranche la date et l’adresse avant tout engagement.",
     },
     {
       q: "Que signifie le Territoire d’industrie pour une petite structure ?",

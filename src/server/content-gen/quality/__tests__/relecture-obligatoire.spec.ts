@@ -11,6 +11,7 @@ import {
   autoPublicationNewsActive,
   plafondGenerationEffectif,
   plafondActualitesEffectif,
+  relectureExigeeParOrigine,
   relectureObligatoire,
   tierNaissancePublication,
   statutPageVilleApresGeneration,
@@ -162,5 +163,27 @@ describe("plafond des actualités RSS", () => {
     expect(plafondActualitesEffectif(undefined, { publicationSansRelectureAutorisee: true })).toBe(
       5,
     );
+  });
+});
+
+describe("relectureExigeeParOrigine (plan 365, § 8.3)", () => {
+  it("vrai quand inputPayload.plan365 est un objet", () => {
+    expect(relectureExigeeParOrigine({ plan365: { id: "E01" } })).toBe(true);
+    expect(relectureExigeeParOrigine({ title: "x", plan365: {} })).toBe(true);
+  });
+  it("faux sinon", () => {
+    for (const v of [
+      {},
+      null,
+      undefined,
+      "plan365",
+      3,
+      [],
+      { plan365: null },
+      { plan365: "x" },
+      { plan365: [] },
+    ]) {
+      expect(relectureExigeeParOrigine(v), JSON.stringify(v)).toBe(false);
+    }
   });
 });
