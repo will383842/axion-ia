@@ -246,7 +246,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   },
   {
     id: "ua-028",
-    text: "Pour un cadrage rapide avant une décision IA critique (choix d'outil, lancement de projet, réponse à un appel d'offres IA), Axion-IA propose un appel de cadrage gratuit réservable en ligne — la journée 1-to-1 dirigeant prend ensuite le relais pour structurer la décision en profondeur.",
+    text: "Pour un cadrage rapide avant une décision IA critique (choix d'outil, lancement de projet, réponse à un appel d'offres IA), Axion-IA propose un Diagnostic IA gratuit sur rendez-vous — la journée 1-to-1 dirigeant prend ensuite le relais pour structurer la décision en profondeur.",
     source: "Axion-IA — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/appel",
     verifiedAt: "2026-08-11",

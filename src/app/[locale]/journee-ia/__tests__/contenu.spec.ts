@@ -46,9 +46,9 @@ const toutLeTexte = [...textes(CONTENU), ...textes(TEXTES_ANNEXES), TITRE, DESCR
 const tout = toutLeTexte.join("\n");
 
 /** Mots visibles de CONTENU hors FAQ, re-mesurés le 09/11/2026 après la nouvelle carte des gains (était 872). */
-const MOTS_MESURES = 1067; // re-mesuré le 04/12/2026 (méta V1 : nouvelle accroche ; était 1013) · re-mesuré le 25/11/2026 (déduction détaillée, légende du seuil de garantie ; était 948)
+const MOTS_MESURES = 1067; // +9 dus à l'accroche V1, le reste est un recalage sur la valeur mesurée
 /** Mots du premier écran (l'accroche, sans le titre mis en couleur), mesurés de même. */
-const MOTS_PREMIER_ECRAN = 233; // re-mesuré le 04/12/2026 (méta V1 : accroche « sur place, dans vos locaux » ; était 218) · re-mesuré le 26/11/2026 (diagnostic « gratuit et facultatif », priorités dans le rapport détaillé ; était 204)
+const MOTS_PREMIER_ECRAN = 233; // +9 dus à l'accroche V1, le reste est un recalage sur la valeur mesurée
 
 describe("Journée IA — contenu.ts", () => {
   it("les gains sont chiffrés dans le rapport, jamais « le jour même » ; l'audit dure de 2 à 4 h", () => {
@@ -65,7 +65,7 @@ describe("Journée IA — contenu.ts", () => {
     expect(n).toBeLessThanOrEqual(Math.ceil(MOTS_MESURES * 1.05));
   });
 
-  it("porte 208 à 228 mots au premier écran (accroche sans le titre accentué)", () => {
+  it("porte 223 à 243 mots au premier écran (accroche sans le titre accentué)", () => {
     const n = compte(textes(CONTENU.accroche));
     expect(n).toBeGreaterThanOrEqual(MOTS_PREMIER_ECRAN - 10);
     expect(n).toBeLessThanOrEqual(MOTS_PREMIER_ECRAN + 10);

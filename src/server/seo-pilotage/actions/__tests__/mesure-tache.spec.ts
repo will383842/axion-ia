@@ -47,6 +47,12 @@ function faux(opts: { mods: Mod[]; taux: Taux; retourAuto?: unknown }) {
         return m;
       },
     },
+    // Lot 28 : le robot repasse le jour même de la mise en ligne (départ de la fenêtre inchangé).
+    gscInspection: {
+      findFirst: async (a: { where: { dernierPassageRobot: { gte: Date } } }) => ({
+        dernierPassageRobot: a.where.dernierPassageRobot.gte,
+      }),
+    },
     gscPageJour: {
       groupBy: async (a: {
         where: {

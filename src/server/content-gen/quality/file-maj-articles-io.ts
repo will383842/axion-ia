@@ -298,7 +298,10 @@ export function dependancesFileMaj(
           dossier,
         };
       } catch (e) {
-        throw avecCout(e, coutUsd);
+        // Un appel de vérification en échec a pu être payé : son coût entre dans le plafond.
+        const brut = e instanceof Error ? (e as { coutUsd?: unknown }).coutUsd : undefined;
+        const propre = typeof brut === "number" && Number.isFinite(brut) && brut > 0 ? brut : 0;
+        throw avecCout(e, coutUsd + propre);
       }
     },
     controlerDoctrine: async (html) => {

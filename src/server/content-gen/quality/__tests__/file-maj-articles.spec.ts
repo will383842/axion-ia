@@ -7,6 +7,7 @@ import {
   articlesAMettreAJour,
   executerFileMajArticles,
   intentionDe,
+  libellesPourTrace,
   nomErreur,
   majArticlesActive,
   majArticlesParJour,
@@ -17,6 +18,7 @@ import {
   SLUGS_MAJ_ARTICLES,
   type ArticleAMettreAJour,
   type DependancesFileMaj,
+  type TraceMajArticle,
   RAISON_NON_ENREGISTRE,
   avecCout,
   lireSortieMaj,
@@ -844,6 +846,40 @@ describe("trace par article (M7-10)", () => {
       expect.objectContaining({ slug: "ai-act-impact-eti-france-2026", etape: "redaction" }),
     );
     expect(JSON.stringify(tracer.mock.calls)).not.toContain("SECRET");
+  });
+
+  it("le nom d'erreur porte la sous-cause sûre (reponse_invalide:max_tokens)", () => {
+    const e = Object.assign(new Error("x"), {
+      name: "FactCheckClaudeError",
+      code: "reponse_invalide",
+      detail: "max_tokens",
+    });
+    expect(nomErreur(e)).toBe("FactCheckClaudeError:reponse_invalide:max_tokens");
+    expect(nomErreur(Object.assign(e, { detail: "a b; SECRET" }))).toBe(
+      "FactCheckClaudeError:reponse_invalide",
+    );
+  });
+
+  it("un refus par contrôle garde les libellés des problèmes dans la trace, texte masqué", async () => {
+    const tracer = vi.fn(async (_t: TraceMajArticle) => {});
+    await executerFileMajArticles(
+      deps({
+        tracer,
+        reecrire: async () => ({
+          html: "<p>court</p>",
+          metaTitre: "t",
+          metaDescription: "d",
+          coutUsd: 0.1,
+        }),
+      }),
+    );
+    const t = tracer.mock.calls[0]![0];
+    expect(t.statut).toBe("refuse-par-controle");
+    expect(t.problemes?.length).toBe(t.nbProblemes);
+    expect(t.problemes?.every((p) => p.length <= 160)).toBe(true);
+    expect(libellesPourTrace(["question « Texte privé ? » en double sk-ant-SECRET"])).toEqual([
+      "question « … » en double [clé masquée]",
+    ]);
   });
 
   it("une erreur sans nom exploitable donne un nom neutre", async () => {
