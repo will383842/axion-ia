@@ -202,16 +202,16 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
             <div className="max-w-2xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? config.titleFr : config.titleEn}{" "}
+                {isFr ? (config.h1Fr ?? config.titleFr) : config.titleEn}{" "}
                 <span
                   className="text-terracotta-deep mx-2 italic"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? config.titleEmFr : config.titleEmEn}
+                  {isFr ? (config.h1EmFr ?? config.titleEmFr) : config.titleEmEn}
                 </span>
               </h1>
               <p className="text-fg-soft mt-6 text-lg leading-relaxed md:text-xl" data-speakable>
-                {isFr ? config.promiseFr : config.promiseEn}
+                {isFr ? (config.reponseDirecteFr ?? config.promiseFr) : config.promiseEn}
               </p>
               <ul className="mt-6 flex flex-wrap gap-2">
                 {(isFr ? config.chipsFr : config.chipsEn).map((chip) => (
