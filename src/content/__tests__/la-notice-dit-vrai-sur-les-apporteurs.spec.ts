@@ -99,6 +99,35 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     expect(en).not.toMatch(/five years after the later/);
   });
 
+  it("🔴 la notice décrit l'historique de connexion à l'espace, en FR et en EN (plan 2026-12-04, lot 8)", () => {
+    const fr = FR() ?? "";
+    const en = EN() ?? "";
+    expect(fr).toMatch(/Historique de connexion à votre espace/);
+    expect(fr).toMatch(
+      /Votre adresse IP n'est jamais conservée en clair, seulement une empreinte irréversible/,
+    );
+    expect(fr).toMatch(/ville approximative, fournie par Cloudflare/);
+    expect(fr).toMatch(/intérêt légitime \(RGPD art\. 6\.1\.f\)/);
+    expect(en).toMatch(/Connection history for your space/);
+    expect(en).toMatch(/Your IP address is never kept in clear, only an irreversible fingerprint/);
+    expect(en).toMatch(/approximate city, provided by Cloudflare/);
+    expect(en).toMatch(/legitimate interest \(GDPR art\. 6\.1\.f\)/);
+  });
+
+  it("🔴 la durée de l'historique de connexion (12 mois) est la même en FR et en EN, et rien n'y est supprimé", () => {
+    const fr = FR() ?? "";
+    const en = EN() ?? "";
+    expect(fr).toMatch(
+      /Durée : 12 mois ; au-delà, l'empreinte d'IP, l'appareil, le système, le navigateur, le pays et la ville sont retirés, et seules la date et la nature de la visite sont gardées/,
+    );
+    expect(en).toMatch(
+      /Retention: 12 months; after that, the IP fingerprint, device, system, browser, country and city are removed, and only the date and the nature of the visit are kept/,
+    );
+    // La notice ne promet pas la suppression de la ligne : le modèle ne la supprime jamais.
+    expect(fr).not.toMatch(/historique[^.]*supprimé/i);
+    expect(en).not.toMatch(/history[^.]*deleted/i);
+  });
+
   it("🔴 les cases de consentement ne promettent plus de durée de suppression", () => {
     // Le texte coché est une promesse faite à la personne : il dit la même
     // chose que la notice (formulaire court et page vidéo).
