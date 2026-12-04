@@ -516,8 +516,9 @@ async function OngletDossier({
               />
             ) : null}
             {/* Correction de l'e-mail, du téléphone et de l'adresse (PR 2926) : droit
-                « valider_changement_iban » (super_admin seul), revérifié côté serveur. */}
-            {voitPii && peutEngager(role, "valider_changement_iban") ? (
+                « valider_changement_iban » (super_admin seul), revérifié côté serveur. Un dossier refusé ne se
+                corrige plus (règle du propriétaire) : le serveur le refuse, l'écran ne l'offre pas. */}
+            {voitPii && d.statut !== "refuse" && peutEngager(role, "valider_changement_iban") ? (
               <CorrigerCoordonnees
                 apporteurId={d.id}
                 email={d.email}
@@ -548,7 +549,7 @@ async function OngletDossier({
                 demande={demandePieces}
                 baseEmailsEnvoyes={voitEmails ? baseEmails : null}
                 peutJuger={peutAgir}
-                peutDeposer={peutAgir}
+                peutDeposer={peutAgir && d.statut !== "refuse"}
               />
             ) : (
               <p className="text-[color:var(--color-admin-fg-muted)]">

@@ -412,6 +412,15 @@ async function main(): Promise<void> {
       sortie = { id: r.id };
       break;
     }
+    case "statut": {
+      // Change le statut d'un apporteur (écran déjà ouvert devenu périmé : le serveur doit refuser seul).
+      await prisma.apporteurReseau.update({
+        where: { id: String(a["apporteurId"]) },
+        data: { statut: String(a["statut"]) as never },
+      });
+      sortie = { ok: true };
+      break;
+    }
     case "changement-iban-ouvert": {
       // Une demande de changement de compte OUVERTE (« a_confirmer »), IBAN fictif chiffré comme à la production.
       const id = randomUUID();
