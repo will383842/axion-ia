@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { collecterExplorationCloudflare } from "../cloudflare";
 import { analyserJournalCaddy, verifierRobotParDnsInverse } from "../caddy";
 import { classerRobotExploration } from "../robots";
-import { tacheExploration } from "../tache";
+import { instantaneEstPerime, tacheExploration } from "../tache";
 
 const ENV_OK = { CLOUDFLARE_API_TOKEN: "jeton-test", CLOUDFLARE_ZONE_ID: "zone-test" };
 const NOW = () => new Date("2026-12-04T06:00:00Z");
@@ -173,5 +173,54 @@ describe("tâche : éteinte par défaut, aucune IP ni URL dans les journaux", ()
     });
     expect(r.issue).toBe("fait");
     expect(p.contentGenConfig.upsert).toHaveBeenCalledTimes(1);
+  });
+  it("journal Caddy configuré mais illisible : « indisponible » (null), jamais « 0 vérifié »", async () => {
+    const p = prisma();
+    const r = await tacheExploration({
+      prisma: p as never,
+      env: {
+        ...ENV_OK,
+        EXPLORATION_MAISON_ENABLED: "true",
+        EXPLORATION_CADDY_LOG: "/chemin/inexistant/caddy.log",
+      },
+      maintenant: NOW,
+      fetchFn: (async (_u: string, init: RequestInit) => {
+        const jour = (JSON.parse(String(init.body)) as { variables: { jour: string } }).variables
+          .jour;
+        return repGraphql(groupes(jour));
+      }) as never,
+    });
+    expect(r.issue).toBe("fait");
+    const valeur = (
+      p.contentGenConfig.upsert.mock.calls[0] as unknown as [
+        { create: { value: Record<string, unknown> } },
+      ]
+    )[0].create.value;
+    expect(valeur["caddyVerifie"]).toBeNull();
+    expect(valeur["caddyEcartes"]).toBeNull();
+  });
+
+  it("DNS inverse qui ne répond jamais : borné par un délai, adresse non vérifiée", async () => {
+    vi.useFakeTimers();
+    try {
+      const dnsMuet = {
+        reverse: () => new Promise<string[]>(() => {}),
+        resolve: () => new Promise<string[]>(() => {}),
+      };
+      const p = verifierRobotParDnsInverse("googlebot", "203.0.113.9", dnsMuet);
+      await vi.advanceTimersByTimeAsync(3500);
+      await expect(p).resolves.toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("péremption de l'instantané", () => {
+  it("périmé au-delà de 4 jours ou si la date est illisible", () => {
+    const now = new Date("2026-12-10T00:00:00Z");
+    expect(instantaneEstPerime("2026-12-07T00:00:00Z", now)).toBe(false);
+    expect(instantaneEstPerime("2026-12-05T23:00:00Z", now)).toBe(true);
+    expect(instantaneEstPerime("n'importe quoi", now)).toBe(true);
   });
 });

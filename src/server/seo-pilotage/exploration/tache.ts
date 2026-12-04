@@ -17,6 +17,14 @@ import { analyserJournalCaddy, type ResultatCaddy } from "./caddy";
 import { collecterExplorationCloudflare, type DepsExplorationCloudflare } from "./cloudflare";
 
 export const CLE_EXPLORATION = "exploration_maison";
+/** Au-delà, l'écran doit déclarer l'instantané périmé (la tâche saute sans rien écrire si Cloudflare est indisponible). */
+export const PEREMPTION_JOURS = 4;
+
+export function instantaneEstPerime(mesureLe: string, maintenant: Date): boolean {
+  const t = Date.parse(mesureLe);
+  return !Number.isFinite(t) || maintenant.getTime() - t > PEREMPTION_JOURS * 86_400_000;
+}
+
 const OCTETS_MAX = 5 * 1024 * 1024;
 
 export type IssueExploration =
@@ -33,7 +41,8 @@ export type IssueExploration =
       readonly ecartes: number;
     };
 
-async function lireFinJournal(chemin: string): Promise<string[]> {
+/** `null` = journal configuré mais illisible (≠ journal vide : « 0 vérifié » serait un faux chiffre). */
+async function lireFinJournal(chemin: string): Promise<string[] | null> {
   try {
     const f = await open(chemin, "r");
     try {
@@ -47,7 +56,7 @@ async function lireFinJournal(chemin: string): Promise<string[]> {
       await f.close();
     }
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -70,9 +79,9 @@ export async function tacheExploration(
     };
   }
   const chemin = env["EXPLORATION_CADDY_LOG"];
-  const caddy: ResultatCaddy | null = chemin
-    ? await analyserJournalCaddy(await lireFinJournal(chemin))
-    : null;
+  const lignesCaddy = chemin ? await lireFinJournal(chemin) : null;
+  const caddy: ResultatCaddy | null =
+    lignesCaddy === null ? null : await analyserJournalCaddy(lignesCaddy);
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const valeur = {
     mesureLe: maintenant.toISOString(),
