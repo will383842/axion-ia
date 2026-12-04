@@ -3492,3 +3492,25 @@ a.admin-card-inline {
     display: block;
   }
 }
+
+/* =============================================================
+ * « PEAU APPORTEURS » — `.admin-ton-apporteurs` (refonte console des apporteurs, lot 0)
+ *
+ * Posée avec `admin-ton-dossier` par le layout de /apporteurs. Elle ne fait QUE retirer
+ * le bleu de la peau dossier : la couleur de la marque est le terracotta, jamais le bleu.
+ * La peau des clients n'est pas touchée (aucune règle ne la cible).
+ * Doit rester EN FIN DE FICHIER : même spécificité que `.admin-ton-dossier`, elle gagne
+ * par l'ordre.
+ * =============================================================*/
+@layer admin-tokens {
+  .admin-ton-apporteurs {
+    --color-admin-ring: var(--color-admin-accent);
+    --color-admin-info: var(--color-admin-solid-neutral);
+    --color-admin-info-soft: var(--color-admin-neutral-soft);
+    /* Les cartes de chiffres de la peau dossier lisent ces trois jetons « bloc bleu » :
+       on les remet en terracotta ici, plutôt que de réécrire la règle (hors couche). */
+    --color-admin-bloc-bleu-bg: var(--color-admin-bloc-terracotta-bg);
+    --color-admin-bloc-bleu-border: var(--color-admin-bloc-terracotta-border);
+    --color-admin-bloc-bleu-accent: var(--color-admin-bloc-terracotta-accent);
+  }
+}
