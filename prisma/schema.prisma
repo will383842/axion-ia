@@ -14278,6 +14278,8 @@ model ClientContactAdresse {
   nature               NatureAdresse
   confirmeeParCalendly Boolean       @default(false) @map("confirmee_par_calendly")
   ajouteeLe            DateTime      @default(now()) @map("ajoutee_le")
+  /// Plan 39-4 — date de neutralisation RGPD (adresse remplacée par un pseudonyme, empreinte et ligne gardées).
+  effaceLe             DateTime?     @map("efface_le") @db.Timestamptz(3)
 
   @@unique([contactId, emailHash])
   @@index([emailHash])

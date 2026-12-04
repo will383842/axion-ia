@@ -128,8 +128,20 @@ function charger(tables: Record<string, Ligne[]>): void {
 beforeEach(() => {
   charger({
     clientContactAdresse: [
-      { id: "adr-1", contactId: "contact-alice", emailHash: "h:alice@exemple.fr" },
-      { id: "adr-2", contactId: "contact-alice", emailHash: "h:alice.perso@exemple.fr" },
+      {
+        id: "adr-1",
+        contactId: "contact-alice",
+        email: "alice@exemple.fr",
+        emailHash: "h:alice@exemple.fr",
+        effaceLe: null,
+      },
+      {
+        id: "adr-2",
+        contactId: "contact-alice",
+        email: "alice.perso@exemple.fr",
+        emailHash: "h:alice.perso@exemple.fr",
+        effaceLe: null,
+      },
     ],
     clientContact: [{ id: "contact-alice", nom: "Alice Martin", fonction: "DRH" }],
     rencontreParticipant: [
@@ -329,10 +341,16 @@ describe("un effacement ciblé ne laisse aucune phrase dans le compte rendu", ()
     expect(iDrapeau).toBeLessThan(iEcriture);
   });
 
-  it("son nom disparaît de la fiche et ses adresses partent en dernier", async () => {
+  it("son nom disparaît de la fiche et ses adresses sont neutralisées en dernier", async () => {
     await effacerCibleParAdresses(["alice@exemple.fr"]);
     expect(etat.tables["clientContact"]?.[0]?.["nom"]).toBe("Personne effacée");
-    expect(etat.tables["clientContactAdresse"]).toEqual([]);
+    // Plan 39-4 : neutralisées (adresse pseudonymisée, empreinte gardée), jamais supprimées.
+    const adr = etat.tables["clientContactAdresse"] ?? [];
+    expect(adr).toHaveLength(2);
+    for (const a of adr) {
+      expect(a["email"]).toBe(`erased:${a["emailHash"]}@erased.local`);
+      expect(a["effaceLe"]).toBeInstanceOf(Date);
+    }
     // (la neutralisation des envois Zoho est relancée après le retrait : idempotente)
     const derniere = etat.appels
       .filter((a) => a.op !== "findMany" && a.table !== "emailZohoEnvoye")
@@ -380,7 +398,7 @@ describe("🔴 les envois Zoho écrits à la main (neutralisation, jamais suppre
   it("contact à deux adresses : la neutralisation reçoit les DEUX empreintes et passe AVANT le retrait des adresses", async () => {
     await effacerCibleParAdresses(["alice@exemple.fr"]);
     const iRetrait = etat.appels.findIndex(
-      (a) => a.table === "clientContactAdresse" && a.op === "deleteMany",
+      (a) => a.table === "clientContactAdresse" && a.op === "updateMany",
     );
     const complets = etat.appels
       .map((a, i) => ({ a, i }))
@@ -402,7 +420,7 @@ describe("🔴 les envois Zoho écrits à la main (neutralisation, jamais suppre
   it("neutralisation relancée APRÈS le retrait des adresses (fenêtre de concurrence)", async () => {
     await effacerCibleParAdresses(["alice@exemple.fr"]);
     const iRetrait = etat.appels.findIndex(
-      (a) => a.table === "clientContactAdresse" && a.op === "deleteMany",
+      (a) => a.table === "clientContactAdresse" && a.op === "updateMany",
     );
     const apres = etat.appels.findLastIndex(
       (a) => a.table === "emailZohoEnvoye" && a.op === "findMany",

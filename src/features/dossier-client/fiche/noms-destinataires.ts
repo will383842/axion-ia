@@ -26,7 +26,7 @@ export async function nomsDesDestinataires(
           select: { id: true, recipient: true },
         }),
     prisma.clientContactAdresse.findMany({
-      where: { contact: { clientId } },
+      where: { contact: { clientId }, effaceLe: null },
       select: { email: true, contact: { select: { nom: true } } },
     }),
   ]);
