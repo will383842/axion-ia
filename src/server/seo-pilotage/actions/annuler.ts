@@ -7,11 +7,11 @@ import { Prisma } from "../../../../prisma/generated/client";
 import { CHAMP_CORPS, ConflitEcritureError, hashTexte, type AvantCorps } from "./journal";
 
 export type ResultatAnnulation =
-  | { readonly ok: true }
+  | { readonly ok: true; readonly cheminsARevalider?: ReadonlyArray<string> }
   | {
       readonly ok: false;
       readonly motif:
-        "introuvable" | "deja_traitee" | "champ_non_gere" | "conflit" | "avant_absent";
+        "introuvable" | "deja_traitee" | "champ_non_gere" | "conflit" | "avant_absent" | "eteint";
     };
 
 export interface TxAnnulation {
@@ -26,6 +26,7 @@ export interface TxAnnulation {
       apres: unknown;
       hashApres: string | null;
       dateAvant: Date | null;
+      url?: string | null;
     } | null>;
     updateMany(a: unknown): Promise<{ count: number }>;
   };
@@ -110,7 +111,7 @@ export async function annulerModification(
       data: { updatedAt: new Date(avant.articleUpdatedAt) },
     });
   }
-  return { ok: true };
+  return m.url ? { ok: true, cheminsARevalider: [m.url] } : { ok: true };
 }
 
 /** Retour arrière d'une méta (P14) : refusé si le champ a été retouché depuis l'application. */
@@ -123,6 +124,7 @@ async function annulerMeta(
     avant: unknown;
     hashApres: string | null;
     dateAvant: Date | null;
+    url?: string | null;
   },
   decidePar: string,
 ): Promise<ResultatAnnulation> {
@@ -151,5 +153,5 @@ async function annulerMeta(
     },
   });
   if (rendu.count !== 1) throw new ConflitEcritureError(m.cibleId);
-  return { ok: true };
+  return m.url ? { ok: true, cheminsARevalider: [m.url] } : { ok: true };
 }

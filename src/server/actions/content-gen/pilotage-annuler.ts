@@ -1,10 +1,12 @@
 /**
  * Pilotage SEO — bouton « Annuler » (P13). Réservé à super_admin, admin et editor (`requireAdmin`).
- * Ne dépend pas du kill switch : un retour arrière est toujours permis.
+ * Ne dépend pas du kill switch : un retour arrière est toujours permis. Mais comme `appliquer`,
+ * il n'écrit rien sur le site si `CONTENT_PILOTAGE_SEO` est éteint.
  */
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { pilotageSeoActif } from "@/server/seo-pilotage/interrupteur";
 import { requireAdmin } from "./_auth";
 import { ConflitEcritureError } from "@/server/seo-pilotage/actions/journal";
 import {
@@ -15,6 +17,7 @@ import {
 
 export async function annulerModificationSeo(modificationId: string): Promise<ResultatAnnulation> {
   const session = await requireAdmin();
+  if (!pilotageSeoActif()) return { ok: false, motif: "eteint" };
   if (
     typeof modificationId !== "string" ||
     modificationId.length === 0 ||

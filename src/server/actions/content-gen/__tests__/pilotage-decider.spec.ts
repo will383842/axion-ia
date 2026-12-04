@@ -164,6 +164,19 @@ describe("pilotage-decider : décisions", () => {
     expect(r).toContain("resultat=annule");
   });
 
+  it("Annuler réussie : revalide la page publique de l'article et la page de pilotage", async () => {
+    annuler.mockResolvedValue({ ok: true, cheminsARevalider: ["/fr/blog/x"] });
+    await aller(() => annulerEnMesureSeo(form("m3")));
+    expect(revalidatePath).toHaveBeenCalledWith("/fr/blog/x");
+    expect(revalidatePath).toHaveBeenCalledWith(expect.stringContaining("/content-gen/pilotage"));
+  });
+
+  it("Annuler refusée : rien n'est revalidé", async () => {
+    annuler.mockResolvedValue({ ok: false, motif: "conflit" });
+    await aller(() => annulerEnMesureSeo(form("m3")));
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
   it("Annuler : conflit rendu avec son motif", async () => {
     annuler.mockResolvedValue({ ok: false, motif: "conflit" });
     expect(await aller(() => annulerEnMesureSeo(form("m3")))).toContain("resultat=conflit");

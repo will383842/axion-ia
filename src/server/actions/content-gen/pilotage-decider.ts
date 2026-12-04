@@ -101,5 +101,12 @@ export async function annulerEnMesureSeo(formData: FormData): Promise<void> {
   const id = lireId(formData);
   if (!id) return retour("en_mesure", "introuvable");
   const r = await annulerModificationSeo(id);
+  if (r.ok) {
+    // Comme Valider : la page publique (revalidate 3600) ne garde pas le texte annulé.
+    for (const chemin of r.cheminsARevalider ?? []) {
+      if (chemin.startsWith("/")) revalidatePath(chemin);
+    }
+    revalidatePath(base());
+  }
   return retour("en_mesure", r.ok ? "annule" : r.motif);
 }
