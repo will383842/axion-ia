@@ -7,6 +7,7 @@
  */
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -52,4 +53,18 @@ export async function remplacerDocumentAnnexeAction(
     revalidatePath("/[locale]/[adminPrefix]/apporteurs/documents", "page");
   }
   return r;
+}
+
+/** Seule destination de retour acceptée : la page elle-même (jamais une adresse libre). */
+const RETOUR_VALIDE = /^\/fr\/[A-Za-z0-9_-]+\/apporteurs\/documents$/;
+
+/**
+ * Même remplacement, appelé par un FORMULAIRE de la page (sans JavaScript client) : le résultat
+ * revient dans l'adresse de la page (`ok`, `m`), que la page relit. Rôle revérifié par l'action.
+ */
+export async function remplacerDocumentFormulaireAction(formData: FormData): Promise<void> {
+  const retour = formData.get("retour");
+  if (typeof retour !== "string" || !RETOUR_VALIDE.test(retour)) return;
+  const r = await remplacerDocumentAnnexeAction(formData);
+  redirect(`${retour}?ok=${r.ok ? "1" : "0"}&m=${encodeURIComponent(r.message.slice(0, 300))}`);
 }

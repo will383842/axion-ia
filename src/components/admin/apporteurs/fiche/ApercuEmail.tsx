@@ -7,6 +7,7 @@
 
 import type { ApercuLecteur } from "@/lib/email/apercu-lecteur";
 import type { PiecesApercu } from "@/features/apporteurs-reseau/pieces-apercu";
+import { tailleLisible } from "@/features/apporteurs-reseau/taille-lisible";
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
 import { useState, type ReactNode } from "react";
 
@@ -24,12 +25,6 @@ export interface EmailApercu {
   texteDefaut?: string;
   /** « Ce qui part avec cet e-mail » : calculé côté serveur, par la règle de l'envoi réel. */
   pieces?: PiecesApercu;
-}
-
-/** « 1,3 Mo », « 240 Ko » : taille lisible d'une pièce. */
-export function tailleLisible(octets: number): string {
-  if (octets >= 1_048_576) return `${(octets / 1_048_576).toFixed(1).replace(".", ",")} Mo`;
-  return `${Math.max(1, Math.round(octets / 1024))} Ko`;
 }
 
 /** La liste « Ce qui part avec cet e-mail » : chaque pièce, sa taille, et un repère rouge si elle manque. */

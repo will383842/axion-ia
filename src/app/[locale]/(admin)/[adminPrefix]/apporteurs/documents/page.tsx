@@ -8,8 +8,8 @@ import { AdminBloc } from "@/components/admin/ui/AdminBloc";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
-import { RemplacerDocument } from "@/components/admin/apporteurs/documents/RemplacerDocument";
-import { tailleLisible } from "@/components/admin/apporteurs/fiche/ApercuEmail";
+import { remplacerDocumentFormulaireAction } from "@/features/apporteurs-reseau/actions-documents-annexes";
+import { tailleLisible } from "@/features/apporteurs-reseau/taille-lisible";
 import { lireDocumentsAnnexes } from "@/features/apporteurs-reseau/documents-annexes-console";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
@@ -24,10 +24,13 @@ const DATE = new Intl.DateTimeFormat("fr-FR", {
 
 export default async function DocumentsApporteursPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ adminPrefix: string }>;
+  searchParams: Promise<{ ok?: string; m?: string }>;
 }) {
   const { adminPrefix } = await params;
+  const retour = await searchParams;
   const acces = await gardePage("ecriture", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!peutEngager(acces.role, "contresigner")) {
@@ -41,6 +44,11 @@ export default async function DocumentsApporteursPage({
         title="Documents envoyés aux apporteurs"
         description="Ces quatre documents partent en pièce jointe avec les e-mails aux apporteurs. Un document absent du stockage ne part pas : l'e-mail part sans lui. Remplacer un document crée une nouvelle version ; les e-mails suivants joignent la nouvelle."
       />
+      {retour.m ? (
+        <p role={retour.ok === "1" ? "status" : "alert"} className="font-semibold">
+          {retour.m.slice(0, 300)}
+        </p>
+      ) : null}
       <div className="flex flex-col gap-[var(--space-admin-4)]">
         {documents.map((d) => (
           <AdminBloc key={d.id} teinte="terracotta" titre={d.nom}>
@@ -77,7 +85,23 @@ export default async function DocumentsApporteursPage({
                     Voir / télécharger
                   </a>
                 ) : null}
-                <RemplacerDocument documentId={d.id} nom={d.nom} />
+                <form
+                  action={remplacerDocumentFormulaireAction}
+                  className="flex flex-wrap items-center gap-[var(--space-admin-2)]"
+                >
+                  <input type="hidden" name="documentId" value={d.id} />
+                  <input type="hidden" name="retour" value={base} />
+                  <input
+                    type="file"
+                    name="fichier"
+                    accept="application/pdf,.pdf"
+                    required
+                    aria-label={`Choisir le nouveau PDF pour ${d.nom}`}
+                  />
+                  <button type="submit" className="admin-button-secondary">
+                    Remplacer
+                  </button>
+                </form>
               </div>
               {d.historique.length > 0 ? (
                 <details>
