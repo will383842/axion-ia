@@ -127,27 +127,21 @@ test.describe("@apporteur parcours complet", () => {
     let lien = "";
     let idApporteur = "";
 
-    await test.step("1. page de recrutement + formulaire court", async () => {
+    await test.step("1. page de recrutement : réservation d'un rendez-vous en visio", async () => {
+      // Le formulaire court (prénom, téléphone, e-mail) n'existe plus : la page propose la réservation
+      // d'un échange en visio. L'apporteur n'a donc pas de fiche « candidat » à retrouver à l'étape 2 :
+      // la console crée l'apporteur à la main (Nouvel apporteur).
       await page.goto("/fr/apporteur-affaires", { waitUntil: "domcontentloaded" });
       await refuserCookies(page);
+      await expect(page.getByText(/Réserver un rendez-vous en visio/).first()).toBeVisible();
       await capture(page, "recrutement-page");
-      await page.getByLabel("Prénom").first().fill(PRENOM);
-      await page.getByLabel("Téléphone").first().fill(TELEPHONE);
-      await page.getByLabel("E-mail").first().fill(EMAIL);
-      await page.locator('input[name="consent"]').first().check();
-      await capture(page, "recrutement-formulaire-rempli");
-      await page.locator('[data-cta="facebook-lead-submit"]').first().click();
-      await page.waitForURL(/\/apporteur-affaires\/merci/, { timeout: 60_000 });
-      await capture(page, "recrutement-merci");
     });
 
-    await test.step("2. console : nouvel apporteur relié à la fiche, envoi du lien", async () => {
+    await test.step("2. console : nouvel apporteur créé à la main, envoi du lien", async () => {
       await loginAsAdmin(page);
       await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs`, { waitUntil: "domcontentloaded" });
       await capture(page, "console-liste-apporteurs");
       await page.getByRole("button", { name: "Nouvel apporteur" }).click();
-      await page.getByLabel("Rechercher une fiche de candidat apporteur").fill(EMAIL);
-      await page.getByLabel("Fiches de candidats trouvées").getByRole("button").first().click();
       await page.getByLabel("Prénom", { exact: true }).fill(PRENOM);
       await page.getByLabel("Nom", { exact: true }).fill(NOM);
       await page.getByLabel("E-mail", { exact: true }).fill(EMAIL);
@@ -155,7 +149,9 @@ test.describe("@apporteur parcours complet", () => {
       await page.getByRole("button", { name: /Ouvrir son dossier/ }).click();
       await expect(page.getByRole("status").filter({ hasText: "Dossier ouvert" })).toBeVisible();
       await capture(page, "console-apercu-email-lien");
-      await page.getByRole("button", { name: /Envoyer le lien/ }).click();
+      await page
+        .getByRole("button", { name: /Envoyer le (lien|contrat et les documents)/ })
+        .click();
       await page.waitForURL(/\/apporteurs\/[0-9a-f-]{36}$/, { timeout: 60_000 });
       await capture(page, "console-fiche-apres-envoi");
       idApporteur = page.url().match(/apporteurs\/([0-9a-f-]{36})/)![1]!;
@@ -187,13 +183,15 @@ test.describe("@apporteur parcours complet", () => {
     await test.step("5. dossier en ligne : pièce d'identité (PNG fictif) et RIB", async () => {
       await expect(page.getByRole("heading", { name: "Vos pièces" })).toBeVisible();
       const png = await imageFictive();
-      await page.getByLabel(/Pièce d'identité : choisir un fichier/).setInputFiles({
-        name: "identite-fictive.png",
-        mimeType: "image/png",
-        buffer: png,
-      });
+      await page
+        .getByLabel(/Pièce d'identité : (prendre une photo ou )?choisir un fichier/i)
+        .setInputFiles({
+          name: "identite-fictive.png",
+          mimeType: "image/png",
+          buffer: png,
+        });
       await expect(page.getByText(/identite-fictive\.png/).first()).toBeVisible();
-      await page.getByLabel(/RIB : choisir un fichier/).setInputFiles({
+      await page.getByLabel(/RIB : (prendre une photo ou )?choisir un fichier/i).setInputFiles({
         name: "rib-fictif.png",
         mimeType: "image/png",
         buffer: png,
@@ -223,9 +221,10 @@ test.describe("@apporteur parcours complet", () => {
         waitUntil: "domcontentloaded",
       });
       await capture(page, "console-fiche-a-verifier");
-      const conformes = page.getByRole("button", { name: "Conforme", exact: true });
+      const conformes = page.getByRole("button", { name: /^Marquer conforme/ });
+      // `count()` ne patiente pas : on attend d'abord la liste des pièces (pièce d'identité + RIB).
+      await expect(conformes).toHaveCount(2, { timeout: 60_000 });
       const nbPieces = await conformes.count();
-      expect(nbPieces).toBe(2); // pièce d'identité + RIB
       for (let i = 0; i < nbPieces; i++) {
         await conformes.nth(i).click();
         await expect(page.getByText("Pièce conforme.")).toHaveCount(i + 1, { timeout: 60_000 });

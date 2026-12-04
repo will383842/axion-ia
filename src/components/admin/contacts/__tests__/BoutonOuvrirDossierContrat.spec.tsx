@@ -60,8 +60,9 @@ describe("BoutonOuvrirDossierContrat", () => {
 
   it("« Annuler » n'envoie rien et ramène le bouton initial", async () => {
     await cliquerSurLeBouton();
+    // L'aperçu s'affiche avant la fin de la transition : « Annuler » reste désactivé
+    // jusque-là, et un clic sur un bouton désactivé est ignoré.
     const annuler = await screen.findByRole("button", { name: "Annuler" });
-    // « Annuler » est désactivé tant que la transition de l'aperçu n'est pas terminée (CI chargée).
     await waitFor(() => expect((annuler as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(annuler);
     expect(envoyer).not.toHaveBeenCalled();

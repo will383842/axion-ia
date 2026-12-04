@@ -4,7 +4,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "../..",
-  testMatch: "apporteur-parcours-complet.spec.ts",
+  // Les deux grands parcours (inscription → signature ; changement de RIB). Les attentes sont portées à
+  // 30 s : la première page compilée à froid par `pnpm dev` dépasse les 5 s par défaut.
+  testMatch: /apporteur-(parcours-complet|changement-rib)\.spec\.ts/,
+  expect: { timeout: 30_000 },
   timeout: 900_000,
   workers: 1,
   retries: 0,

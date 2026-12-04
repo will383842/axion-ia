@@ -10,3 +10,20 @@ Redis, `prisma migrate deploy`, `pnpm db:seed`, faux R2/SIRENE/ClamAV, `pnpm dev
 
 `semer.ts` crée des apporteurs fictifs directement en base. Il refuse tout si `APPORTEUR_BAC_A_SABLE` n'est pas exactement `1`, si l'hôte de `DATABASE_URL` n'est pas local, ou si le nom de la base ne contient pas `e2e`, `test` ou `bac` (ex. `axion_e2e`). Les specs exigent aussi exactement `=1`.
 Captures : `tests/e2e/apporteurs-ui/captures/` (ignorées par git).
+
+## Variables du serveur à poser (constaté le 2026-12-04)
+
+Sans elles, des parcours échouent pour une raison qui n'est pas un défaut du produit (menu de l'espace
+réduit à Accueil / Entreprises / Documents / Aide, écrans de challenge ou de relevé absents) :
+
+    APPORTEUR_MES_COMMISSIONS_ENABLED=true   # Commissions, Stats, Factures dans le menu de l'espace
+    APPORTEUR_CHALLENGES_ESPACE_ENABLED=true # Challenge dans l'espace
+    APPORTEUR_CHALLENGES_CONSOLE_ENABLED=true
+    APPORTEURS_VALIDATION_RDV=true
+    APPORTEUR_CHANGEMENT_IBAN_ENABLED=true   # + IBAN_EMPREINTE_SECRET (changement de RIB)
+    R2_* / CLAMAV_HOST / NODE_EXTRA_CA_CERTS # faux services (relevés PDF, pièces)
+
+Deux pièges du bac à sable : la limite de débit des déclarations (20 par 15 min et par IP hachée) et celle
+du dossier se partagent entre tous les tests (vider les clés Redis hors `bull:*` entre deux campagnes), et un
+serveur `pnpm dev` redémarré à chaud peut répondre 404 sur des routes d'admin imbriquées (supprimer `.next`).
+Le parcours 12 (`12-declaration-vers-console.spec.ts`) vide lui-même ses clés de débit de déclaration.

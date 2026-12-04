@@ -1120,7 +1120,7 @@ export default async function FormationsHub({ params }: Props) {
               <p className="text-fg-soft mt-7 text-lg leading-relaxed">
                 {isFr
                   ? "Un collaborateur d’Axion-IA, dédié à votre entreprise, adapte la formation à votre métier, vos outils et vos enjeux."
-                  : "Williams, founder of Axion-IA, often delivers the trainings himself, or a trainer from his team — dedicated to your business, who adapts the training to your work, your stack and your stakes."}
+                  : "An Axion-IA team member, dedicated to your business, adapts the training to your work, your tools and your stakes."}
               </p>
               <p className="text-fg-soft mt-5 text-lg leading-relaxed">
                 {isFr

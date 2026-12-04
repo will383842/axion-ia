@@ -466,6 +466,17 @@ export function peutOuvrirDossierApporteur(
 }
 
 /**
+ * LECTURE SEULE du contrat signé et des pièces justificatives d'un apporteur (décision de
+ * Williams, 04/12/2026) : administrateurs, responsable qualité et secrétariat. Aucun droit
+ * d'écriture, de suppression, de contresignature ni de validation n'en découle : ceux-là restent
+ * sur `peutEngager(role, "contresigner")`. La photo garde son droit propre (`peutVoirPhotoApporteur`).
+ * Refus par défaut sur un rôle inconnu ou absent.
+ */
+export function peutLireContratEtPiecesApporteur(role: string | null | undefined): boolean {
+  return peutOuvrirDossierApporteur(role);
+}
+
+/**
  * Droit de « Voir son espace » : afficher dans la console l'espace d'un apporteur tel qu'il le
  * voit, en LECTURE SEULE (plan `docs/plans/ACCES-ESPACE-APPORTEUR-ET-HISTORIQUE-CONNEXIONS-2026-12-04.md`,
  * § 2.3). Décision de Williams : `responsable_qualite` et `secretaire` y ont droit, comme pour
