@@ -227,9 +227,10 @@ export async function fetchAllRows(fetchPage, rowLimit = ROW_LIMIT) {
 }
 
 function csvCell(v) {
-  return `"${String(v)
-    .replace(/"/g, '""')
-    .replace(/[\r\n]+/g, " ")}"`;
+  // Anti-injection de formule à l'ouverture dans Excel / Sheets.
+  let t = String(v);
+  if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+  return `"${t.replace(/"/g, '""').replace(/[\r\n]+/g, " ")}"`;
 }
 
 export function rowsToCsvDimensions(rows, dimensions) {

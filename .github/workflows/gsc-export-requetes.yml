@@ -44,6 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           # Jamais de `set -x` : il afficherait des chemins et des données.
+          test -s scripts/perf/gsc-export-public-key.pem
           if [ -z "${GSC_OAUTH_REFRESH_TOKEN:-}" ] || [ -z "${GSC_OAUTH_CLIENT_ID:-}" ] || [ -z "${GSC_OAUTH_CLIENT_SECRET:-}" ]; then
             echo "::error::Secrets GSC_OAUTH_* absents — export impossible"
             exit 1
@@ -51,7 +52,9 @@ jobs:
 
           mkdir -p work upload
           # Une seule clé symétrique pour les deux fichiers, chiffrée une fois.
-          openssl rand -out work/k.bin 32
+          # Hexadécimale : `-pass file:` coupe au premier octet 0x00 ou 0x0A, une
+          # clé binaire pourrait donc devenir vide ou très courte.
+          openssl rand -hex 32 > work/k.txt
 
           exporter() {
             nom="$1"; dims="$2"
@@ -60,7 +63,7 @@ jobs:
             gzip -f "work/$nom.csv"
             openssl enc -aes-256-cbc -pbkdf2 -salt \
               -in "work/$nom.csv.gz" -out "upload/$nom.csv.gz.enc" \
-              -pass file:work/k.bin
+              -pass file:work/k.txt
             shred -u "work/$nom.csv.gz"
           }
 
@@ -69,8 +72,8 @@ jobs:
 
           openssl pkeyutl -encrypt -pubin -inkey scripts/perf/gsc-export-public-key.pem \
             -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
-            -in work/k.bin -out upload/k.bin.enc
-          shred -u work/k.bin
+            -in work/k.txt -out upload/k.bin.enc
+          shred -u work/k.txt
 
           # Comptes de fichiers uniquement.
           echo "Fichiers chiffrés produits : $(ls -1 upload | wc -l)"
@@ -79,13 +82,14 @@ jobs:
         run: |
           set -euo pipefail
           # Tout fichier qui n'est pas un .enc, ou tout .csv/.gz en clair, fait échouer.
-          intrus=$(find upload -type f ! -name '*.enc' -o -type f \( -name '*.csv' -o -name '*.gz' \) ! -name '*.enc' | wc -l)
+          intrus=$(find upload ! -type d ! -name '*.enc' | wc -l)
           if [ "$intrus" -ne 0 ]; then
             echo "::error::$intrus fichier(s) non chiffré(s) dans upload/ — publication refusée"
             exit 1
           fi
           test -s upload/k.bin.enc
           test -s upload/export-page-query.csv.gz.enc
+          test -s upload/export-page-query-device.csv.gz.enc
 
       - name: Publier l'artefact chiffré
         uses: actions/upload-artifact@v7

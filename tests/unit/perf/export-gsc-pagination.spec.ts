@@ -63,4 +63,24 @@ describe("export GSC — pagination et options", () => {
       'page,query,clicks,impressions,ctr,position\n"/p","a ""b""",1,2,0.5000,3.00\n',
     );
   });
+
+  it("CSV : préfixe d'une apostrophe les valeurs qui ressemblent à une formule", () => {
+    const csv = rowsToCsvDimensions(
+      [
+        { keys: ["=SUM(A1)"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
+        { keys: ["+1"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
+        { keys: ["-1"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
+        { keys: ["@x"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
+        { keys: ["\tx"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
+        { keys: ["normal"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
+      ],
+      ["query"],
+    );
+    expect(csv).toContain('"\'=SUM(A1)"');
+    expect(csv).toContain('"\'+1"');
+    expect(csv).toContain('"\'-1"');
+    expect(csv).toContain('"\'@x"');
+    expect(csv).toContain('"\'\tx"');
+    expect(csv).toContain('"normal"');
+  });
 });
