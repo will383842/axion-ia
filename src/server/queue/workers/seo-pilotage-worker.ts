@@ -17,7 +17,7 @@
  * Google), `inspection` (07 h, rotation d'inspection d'URL sous quota partagé), `robots-ia` (P10 :
  * passages des robots d'IA, agrégats Cloudflare ; sans jeton Cloudflare la tâche saute, « indisponible »),
  * `opportunites` (lot 1 SEO-GSC, lundi 10 h 07 : analyse P7 des agrégats, écriture idempotente dans
- * `seo_opportunites`), `propositions` et `mesure-effets` (branchés : `worker.ts` injecte leurs modules ;
+ * `seo_opportunites`), `propositions`, `mesure-effets` et `propositions-maj` (lot 22, lundi 10 h 47 : propositions de mise à jour d'articles à valider à l'écran ; éteinte par `MAJ_ARTICLES_OPPORTUNITES`) (branchés : `worker.ts` injecte leurs modules ;
  * ils ne sautent « non branché » que si l'injection manque), `citabilite` (lot 9, lundi 11 h 37 : note P12 par page, éteinte par `CITABILITE_ENABLED`), `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
  * saute avec « clé Bing absente du worker » si `BING_WMT_API_KEY` n'est pas transmise au worker).
  * `exploration` (lot 16, 07 h 37 : agrégats Cloudflare par robot et code HTTP, Caddy + DNS inverse en complément ;
@@ -78,6 +78,8 @@ export const TACHES_SEO_PILOTAGE = [
   "controle-images",
   // Lot 31 : sources du site (Plausible, Sentry, IndexNow), À LA FIN, éteinte par `SOURCES_SITE_ENABLED`.
   "sources-site",
+  // Lot 22 : propositions de mise à jour d'articles, À LA FIN (un ancien worker l'ignore).
+  "propositions-maj",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -125,6 +127,8 @@ export type TacheInjectee = (deps: {
 export interface TachesInjectees {
   readonly propositions?: TacheInjectee;
   readonly mesureEffets?: TacheInjectee;
+  /** Lot 22 : source « opportunités » de la file maj-articles (propositions seulement). */
+  readonly propositionsMaj?: TacheInjectee;
   /** Sources du lot 21 (graphe interne, CSV déposé, liens entrants Bing). Absentes : « non branché ». */
   readonly sourcesLiens?: import("@/server/seo-pilotage/liens/tache").SourcesLiens;
 }
@@ -158,6 +162,7 @@ export async function runSeoPilotageJob(
   if (
     (tache === "propositions" && !autres?.propositions) ||
     (tache === "mesure-effets" && !autres?.mesureEffets) ||
+    (tache === "propositions-maj" && !autres?.propositionsMaj) ||
     (tache === "liens" && !autres?.sourcesLiens)
   ) {
     console.log(`[seo-pilotage-worker] ${tache} sauté : non branché.`);
@@ -393,8 +398,13 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
-    if (tache === "propositions" || tache === "mesure-effets") {
-      const injectee = tache === "propositions" ? autres?.propositions : autres?.mesureEffets;
+    if (tache === "propositions" || tache === "mesure-effets" || tache === "propositions-maj") {
+      const injectee =
+        tache === "propositions"
+          ? autres?.propositions
+          : tache === "propositions-maj"
+            ? autres?.propositionsMaj
+            : autres?.mesureEffets;
       if (!injectee) return { issue: "saute", motif: "non_branche" };
       const b = await injectee({ prisma });
       if (b.issue === "saute") {

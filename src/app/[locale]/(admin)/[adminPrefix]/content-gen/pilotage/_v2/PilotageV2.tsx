@@ -24,7 +24,9 @@ import type { LigneVue } from "@/server/seo-pilotage/ecran/vue";
 import type { DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import { EnMesure } from "./EnMesure";
 import { MoteursIa } from "./MoteursIa";
+import { MajArticles } from "./MajArticles";
 import { Propositions } from "./Propositions";
+import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
 import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
@@ -424,6 +426,12 @@ const RESULTATS: Readonly<Record<string, string>> = {
   slug_modifie: "L'adresse de la page a changé : rien n'a été écrit.",
   champ_non_gere: "Ce type de modification ne peut pas être annulé ici.",
   avant_absent: "L'ancien texte n'est pas conservé : annulation impossible.",
+  maj_validee: "Mise à jour programmée : l'article passera les contrôles avant toute publication.",
+  maj_refusee: "Mise à jour refusée : rien ne sera réécrit.",
+  maj_introuvable: "Mise à jour introuvable.",
+  maj_deja_traitee: "Cette mise à jour a déjà été traitée.",
+  maj_eteint: "La source « opportunités » est éteinte : rien n'a été écrit.",
+  maj_file_indisponible: "La file de mise à jour est indisponible : rien n'a été écrit.",
 };
 
 interface Props {
@@ -431,6 +439,9 @@ interface Props {
   /** Chargé seulement pour les onglets « Propositions » et « En mesure » (`null` = indisponible). */
   readonly decisions?: DecisionsEcran | null | undefined;
   readonly indexation?: IndexationEcran | null | undefined;
+  /** Lot 22 : mises à jour d'articles à valider (onglet Propositions). */
+  readonly majArticles?:
+    { readonly actif: boolean; readonly lignes: ReadonlyArray<PropositionMaj> } | null | undefined;
   readonly sitemaps?: SitemapsEcran | null | undefined;
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
@@ -440,6 +451,7 @@ interface Props {
 export function PilotageV2({
   modele,
   decisions = null,
+  majArticles = null,
   indexation = null,
   sitemaps = null,
   resultat,
@@ -505,6 +517,7 @@ export function PilotageV2({
       {actif === "requetes" ? <Requetes lignes={modele.requetes} /> : null}
       {actif === "opportunites" ? <Opportunites lignes={modele.opportunites} /> : null}
       {actif === "propositions" ? <Propositions lignes={decisions?.propositions ?? null} /> : null}
+      {actif === "propositions" ? <MajArticles donnees={majArticles} /> : null}
       {actif === "en_mesure" ? <EnMesure lignes={decisions?.enMesure ?? null} /> : null}
       {actif === "indexation" ? <Indexation donnees={indexation} /> : null}
       {actif === "moteurs_ia" ? <MoteursIa /> : null}

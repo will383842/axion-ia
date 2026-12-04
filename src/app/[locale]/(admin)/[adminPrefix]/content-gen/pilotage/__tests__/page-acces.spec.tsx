@@ -6,6 +6,7 @@ vi.mock("@/server/auth/garde-page", () => ({ gardePage: (...a: unknown[]) => gar
 vi.mock("@/server/actions/content-gen/pilotage", () => ({
   chargerPilotageSeo: () => chargerPilotageSeo(),
   chargerDecisionsSeo: async () => null,
+  chargerMajArticlesAValider: async () => null,
 }));
 
 vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
@@ -15,6 +16,11 @@ vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
 }));
 vi.mock("@/server/actions/content-gen/pilotage-lecture-mensuelle", () => ({
   deposerLectureMensuelleSeo: async () => {},
+}));
+
+vi.mock("@/server/actions/content-gen/pilotage-maj-articles", () => ({
+  validerMajArticle: async () => {},
+  refuserMajArticle: async () => {},
 }));
 
 import PilotageSeoPage from "../page";

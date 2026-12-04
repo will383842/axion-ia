@@ -10,6 +10,11 @@ vi.mock("@/server/actions/content-gen/pilotage-lecture-mensuelle", () => ({
   deposerLectureMensuelleSeo: async () => {},
 }));
 
+vi.mock("@/server/actions/content-gen/pilotage-maj-articles", () => ({
+  validerMajArticle: async () => {},
+  refuserMajArticle: async () => {},
+}));
+
 import type { ModeleActif } from "@/server/seo-pilotage/ecran/modele";
 import { PilotageV2 } from "../_v2/PilotageV2";
 

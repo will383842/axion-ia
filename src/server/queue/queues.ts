@@ -16,6 +16,7 @@ import {
   PATTERN_SEO_EXPLORATION,
   PATTERN_SEO_EXPLORATION_DOSSIERS,
   PATTERN_SEO_SOURCES_SITE,
+  PATTERN_SEO_PROPOSITIONS_MAJ,
   PATTERN_SEO_LIENS,
   PATTERN_SEO_CONTROLE_IMAGES,
   PATTERN_SEO_MESURE_EFFETS,
@@ -1978,6 +1979,8 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "controle-images", pattern: PATTERN_SEO_CONTROLE_IMAGES, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 31 : à la FIN (un ancien worker ignore le nom).
       { tache: "sources-site", pattern: PATTERN_SEO_SOURCES_SITE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 22 : à la FIN (un ancien worker ignore le nom). Éteinte par `MAJ_ARTICLES_OPPORTUNITES`.
+      { tache: "propositions-maj", pattern: PATTERN_SEO_PROPOSITIONS_MAJ, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

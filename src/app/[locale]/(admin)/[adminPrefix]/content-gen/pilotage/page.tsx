@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
   chargerDecisionsSeo,
+  chargerMajArticlesAValider,
   chargerIndexationSeo,
   chargerPilotageSeo,
   chargerSitemapsSeo,
@@ -45,6 +46,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   const modele = await chargerPilotageSeo({ type: sp.onglet === "pages" ? sp.type : undefined });
   const decisions =
     sp.onglet === "propositions" || sp.onglet === "en_mesure" ? await chargerDecisionsSeo() : null;
+  const majArticles = sp.onglet === "propositions" ? await chargerMajArticlesAValider() : null;
   const indexation = sp.onglet === "indexation" ? await chargerIndexationSeo() : null;
   const sitemaps = sp.onglet === "sante" ? await chargerSitemapsSeo() : null;
   return (
@@ -53,6 +55,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       indexation={indexation}
       sitemaps={sitemaps}
       decisions={decisions}
+      majArticles={majArticles}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
       onglet={sp.onglet}
