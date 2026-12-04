@@ -1,16 +1,23 @@
 /**
- * Lot 12 : effacement automatique, à 12 mois, des SEULES lignes de `apporteur_connexions`.
+ * Lot 12 : allègement automatique, à 12 mois, des SEULES lignes de `apporteur_connexions`.
  *
- * Décision : seules les lignes de l'historique de connexion de plus de 12 mois sont effacées.
- * Aucune autre donnée (dossier, contact, pièce, autre table) n'est touchée, et une ligne de
- * moins de 12 mois reste intacte.
+ * Décision du propriétaire : au-delà de 12 mois, les champs sensibles sont VIDÉS (updateMany) ;
+ * aucune ligne n'est supprimée, aucune autre table touchée, une ligne récente reste intacte.
  */
+import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-type Ligne = { id: string; debutAt: Date };
+type Ligne = {
+  id: string;
+  debutAt: Date;
+  ipHash: string | null;
+  ville: string | null;
+  allegeeAt: Date | null;
+};
 
 const etat = vi.hoisted(() => ({
-  connexions: [] as { id: string; debutAt: Date }[],
+  connexions: [] as Ligne[],
+  suppressions: 0,
   autresAppels: [] as string[],
   erreur: null as unknown,
 }));
@@ -22,12 +29,30 @@ vi.mock("@/lib/prisma", () => ({
       get(_c, modele: string) {
         if (modele === "apporteurConnexion") {
           return {
-            deleteMany: vi.fn(async (arg: { where: { debutAt: { lt: Date } } }) => {
-              if (etat.erreur) throw etat.erreur;
-              const avant = etat.connexions.length;
-              etat.connexions = etat.connexions.filter((l) => !(l.debutAt < arg.where.debutAt.lt));
-              return { count: avant - etat.connexions.length };
+            deleteMany: vi.fn(async () => {
+              etat.suppressions++;
+              return { count: 0 };
             }),
+            delete: vi.fn(async () => {
+              etat.suppressions++;
+              return {};
+            }),
+            updateMany: vi.fn(
+              async (arg: {
+                where: { debutAt: { lt: Date }; allegeeAt: null };
+                data: Record<string, unknown>;
+              }) => {
+                if (etat.erreur) throw etat.erreur;
+                let n = 0;
+                for (const l of etat.connexions) {
+                  if (l.debutAt < arg.where.debutAt.lt && l.allegeeAt === null) {
+                    Object.assign(l, arg.data);
+                    n++;
+                  }
+                }
+                return { count: n };
+              },
+            ),
           };
         }
         // Toute autre table touchée par le module fait rougir le test.
@@ -45,11 +70,18 @@ import {
 } from "../journal-connexions-effacement";
 
 const MAINTENANT = new Date("2026-12-04T03:00:00.000Z");
-const ligne = (id: string, iso: string): Ligne => ({ id, debutAt: new Date(iso) });
+const ligne = (id: string, iso: string): Ligne => ({
+  id,
+  debutAt: new Date(iso),
+  ipHash: "abcd1234abcd1234",
+  ville: "Lyon",
+  allegeeAt: null,
+});
 
 beforeEach(() => {
   etat.connexions = [];
   etat.autresAppels = [];
+  etat.suppressions = 0;
   etat.erreur = null;
 });
 
@@ -63,14 +95,19 @@ describe("limite de 12 mois", () => {
 });
 
 describe("effacerConnexionsEchues", () => {
-  it("efface les lignes de plus de 12 mois", async () => {
+  it("vide les champs sensibles des lignes de plus de 12 mois et garde les lignes", async () => {
     etat.connexions = [
       ligne("vieille", "2025-12-04T02:59:59.000Z"),
       ligne("tres-vieille", "2024-01-01T00:00:00.000Z"),
     ];
     const n = await effacerConnexionsEchues(MAINTENANT);
     expect(n).toBe(2);
-    expect(etat.connexions).toEqual([]);
+    expect(etat.connexions).toHaveLength(2);
+    for (const l of etat.connexions) {
+      expect(l.ipHash).toBeNull();
+      expect(l.ville).toBeNull();
+      expect(l.allegeeAt).toEqual(MAINTENANT);
+    }
   });
 
   it("🛑 une ligne de moins de 12 mois n'est JAMAIS touchée (pile à la limite comprise)", async () => {
@@ -82,7 +119,31 @@ describe("effacerConnexionsEchues", () => {
     ];
     const n = await effacerConnexionsEchues(MAINTENANT);
     expect(n).toBe(1);
-    expect(etat.connexions.map((l) => l.id).sort()).toEqual(["11-mois", "hier", "pile-12-mois"]);
+    for (const l of etat.connexions.filter((x) => x.id !== "vieille")) {
+      expect(l.ipHash, l.id).toBe("abcd1234abcd1234");
+      expect(l.ville, l.id).toBe("Lyon");
+      expect(l.allegeeAt, l.id).toBeNull();
+    }
+  });
+
+  it("🛑 aucune ligne n'est supprimée (ni delete ni deleteMany)", async () => {
+    etat.connexions = [ligne("vieille", "2024-01-01T00:00:00.000Z")];
+    await effacerConnexionsEchues(MAINTENANT);
+    expect(etat.suppressions).toBe(0);
+    expect(etat.connexions).toHaveLength(1);
+    const src = readFileSync(
+      "src/features/apporteurs-reseau/journal-connexions-effacement.ts",
+      "utf8",
+    );
+    expect(src).not.toMatch(/apporteurConnexion\s*\.\s*delete/);
+  });
+
+  it("une ligne déjà allégée n'est pas retouchée (date conservée)", async () => {
+    const deja = { ...ligne("deja", "2024-01-01T00:00:00.000Z"), ipHash: null, ville: null };
+    deja.allegeeAt = new Date("2025-06-01T00:00:00.000Z");
+    etat.connexions = [deja];
+    expect(await effacerConnexionsEchues(MAINTENANT)).toBe(0);
+    expect(etat.connexions[0]!.allegeeAt).toEqual(new Date("2025-06-01T00:00:00.000Z"));
   });
 
   it("🛑 aucune autre table n'est touchée", async () => {
@@ -91,7 +152,7 @@ describe("effacerConnexionsEchues", () => {
     expect(etat.autresAppels).toEqual([]);
   });
 
-  it("table absente (P2021, worker plus récent que la migration) : rien à faire, sans erreur", async () => {
+  it("table absente (P2021) : rien à faire, sans erreur", async () => {
     etat.erreur = Object.assign(new Error("table absente"), { code: "P2021" });
     await expect(effacerConnexionsEchues(MAINTENANT)).resolves.toBe(0);
   });

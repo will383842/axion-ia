@@ -114,13 +114,6 @@ const EXCEPTION_CANDIDATURES = ["jobApplication"] as const;
  */
 const EXCEPTION_QUESTIONNAIRE_BAROMETRE = ["barometreQuestionnaireReponse"] as const;
 
-/**
- * Troisième exception, décision de l'éditeur (2026-12-04) : l'historique de connexion des
- * apporteurs, effacé 12 mois après `debutAt`. Listée À PART, nommée : elle ne s'allonge pas.
- * Gardée, avec ses bornes, par `purge-connexions-apporteurs.spec.ts`.
- */
-const EXCEPTION_CONNEXIONS_APPORTEURS = ["apporteurConnexion"] as const;
-
 /** Les seules tables que la passe a le droit de purger. */
 const PURGES_TECHNIQUES_AUTORISEES = [
   "generationLog",
@@ -259,7 +252,6 @@ describe("🛑 aucun effacement automatique de données de personnes", () => {
         ...PURGES_TECHNIQUES_AUTORISEES,
         ...EXCEPTION_CANDIDATURES,
         ...EXCEPTION_QUESTIONNAIRE_BAROMETRE,
-        ...EXCEPTION_CONNEXIONS_APPORTEURS,
       ]);
       const horsListe = [...suppressions.keys()].filter((m) => !autorisees.has(m));
       expect(

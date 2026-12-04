@@ -1,10 +1,10 @@
 /**
- * Effacement automatique de l'historique de connexion des apporteurs, à 12 mois (plan 2026-12-04,
+ * Allègement automatique de l'historique de connexion des apporteurs, à 12 mois (plan 2026-12-04,
  * lot 12).
  *
- * 🛑 Décision : SEULES les lignes de `apporteur_connexions` de plus de 12 mois sont effacées.
- * AUCUNE autre donnée : ni dossier, ni contact, ni pièce, ni aucune autre table. Une ligne de
- * moins de 12 mois n'est jamais touchée. Verrouillé par `journal-connexions-effacement.spec.ts`.
+ * 🛑 Décision du propriétaire : au-delà de 12 mois, les champs SENSIBLES des lignes de
+ * `apporteur_connexions` sont VIDÉS (updateMany) ; AUCUNE ligne n'est supprimée. Aucune autre
+ * table n'est touchée. Une ligne de moins de 12 mois n'est jamais touchée. Verrouillé par `journal-connexions-effacement.spec.ts`.
  *
  * La durée est écrite en dur (aucune variable d'environnement) : elle est annoncée à la
  * personne par la notice, et une variable permettrait de la faire mentir.
@@ -14,8 +14,18 @@
 
 import { prisma } from "@/lib/prisma";
 
-/** Durée de conservation de l'historique de connexion, en mois. */
+/** Durée de conservation des champs sensibles de l'historique de connexion, en mois. */
 export const CONNEXIONS_MOIS = 12;
+
+/** Champs vidés (mêmes que l'effacement RGPD à la demande). Date, événement et nombre restent. */
+export const CHAMPS_VIDES_CONNEXION = {
+  ipHash: null,
+  appareil: null,
+  systeme: null,
+  navigateur: null,
+  pays: null,
+  ville: null,
+} as const;
 
 /** Les lignes dont `debutAt` est antérieur à cette date sont échues. */
 export function limiteEffacementConnexions(maintenant: Date = new Date()): Date {
@@ -25,13 +35,15 @@ export function limiteEffacementConnexions(maintenant: Date = new Date()): Date 
 }
 
 /**
- * Efface les connexions échues et rend leur nombre. Table absente (P2021 : worker plus récent que
- * la migration, fenêtre app/worker) : rien à faire. Toute autre erreur remonte.
+ * Vide les champs sensibles des connexions échues et rend le nombre de lignes allégées. Les
+ * lignes déjà allégées (`allegeeAt` renseigné) ne sont pas retouchées. Table absente (P2021 :
+ * fenêtre app/worker) : rien à faire. Toute autre erreur remonte.
  */
 export async function effacerConnexionsEchues(maintenant: Date = new Date()): Promise<number> {
   try {
-    const res = await prisma.apporteurConnexion.deleteMany({
-      where: { debutAt: { lt: limiteEffacementConnexions(maintenant) } },
+    const res = await prisma.apporteurConnexion.updateMany({
+      where: { debutAt: { lt: limiteEffacementConnexions(maintenant) }, allegeeAt: null },
+      data: { ...CHAMPS_VIDES_CONNEXION, allegeeAt: maintenant },
     });
     return res.count;
   } catch (err) {

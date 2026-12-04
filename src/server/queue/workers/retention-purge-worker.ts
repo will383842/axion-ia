@@ -12,9 +12,9 @@
 // les RÉPONSES AU QUESTIONNAIRE DU BAROMÈTRE 2027 (`barometreQuestionnaireReponse`, non
 // nominatives), effacées 24 mois après LEUR date d'envoi (collecte sans date de fin). Voir le bloc 7 du handler.
 //
-// Troisième exception, décision de l'éditeur (2026-12-04) : l'HISTORIQUE DE CONNEXION des apporteurs
-// (`apporteurConnexion`, lot 12 du plan accès-espace), effacé 12 mois après `debutAt`. SEULES ces lignes ;
-// aucun dossier, contact ni pièce. Voir le bloc 8 du handler.
+// Allègement, décision du propriétaire (2026-12-04) : l'HISTORIQUE DE CONNEXION des apporteurs
+// (`apporteurConnexion`, lot 12), champs sensibles VIDÉS 12 mois après `debutAt`, aucune ligne supprimée.
+// SEULES ces lignes ; aucun dossier, contact ni pièce. Voir le bloc 8 du handler.
 //
 // Pour le reste, il ne garde que des purges purement TECHNIQUES, où ne figure
 // ni personne ni échange :
@@ -338,9 +338,8 @@ export async function executerPurgeRetention(): Promise<void> {
   }
 
   // ── 8. Historique de connexion des apporteurs ──────────────────────────────────
-  // 🛑 Troisième exception à « aucun effacement automatique de données de personnes » : décision de
-  // l'éditeur du 2026-12-04, 12 mois après `debutAt`. Borné à `apporteur_connexions`, aucune autre
-  // table. Table absente (fenêtre app/worker) : rien à faire, sans alerte.
+  // 🛑 Allègement (updateMany, jamais de suppression) : décision du propriétaire du 2026-12-04,
+  // 12 mois après `debutAt`. Borné à `apporteur_connexions`, aucune autre table. Table absente (fenêtre app/worker) : rien à faire, sans alerte.
   try {
     counts.connexionsApporteurs = await effacerConnexionsEchues(new Date());
   } catch (err) {

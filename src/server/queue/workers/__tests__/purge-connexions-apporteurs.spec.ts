@@ -1,7 +1,9 @@
-/** Bloc 8 du worker de purge : connexions des apporteurs de plus de 12 mois, et rien d'autre. */
+/** Bloc 8 du worker de purge : champs sensibles des connexions de plus de 12 mois vidés, rien supprimé. */
+import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-const { deleteMany, autres } = vi.hoisted(() => ({
+const { updateMany, deleteMany, autres } = vi.hoisted(() => ({
+  updateMany: vi.fn(),
   deleteMany: vi.fn(),
   autres: new Set<string>(),
 }));
@@ -13,7 +15,7 @@ vi.mock("@/lib/prisma", () => {
       {},
       {
         get(_c, nom: string) {
-          if (nom === "apporteurConnexion") return { deleteMany };
+          if (nom === "apporteurConnexion") return { updateMany, deleteMany, delete: deleteMany };
           if (!cache.has(nom)) {
             cache.set(nom, {
               deleteMany: vi.fn(async () => (autres.add(nom), { count: 0 })),
@@ -40,8 +42,9 @@ import { executerPurgeRetention } from "../retention-purge-worker";
 
 describe("purge des connexions des apporteurs", () => {
   beforeEach(() => {
+    updateMany.mockReset();
     deleteMany.mockReset();
-    deleteMany.mockResolvedValue({ count: 4 });
+    updateMany.mockResolvedValue({ count: 4 });
     autres.clear();
     captureWorkerError.mockClear();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
@@ -53,12 +56,32 @@ describe("purge des connexions des apporteurs", () => {
     vi.restoreAllMocks();
   });
 
-  it("efface les lignes dont `debutAt` est antérieur à maintenant − 12 mois, sans autre filtre", async () => {
+  it("🛑 le passage périodique appelle l'allègement : champs vidés pour debutAt < maintenant − 12 mois", async () => {
     await executerPurgeRetention();
-    expect(deleteMany).toHaveBeenCalledTimes(1);
-    expect(deleteMany).toHaveBeenCalledWith({
-      where: { debutAt: { lt: new Date("2025-12-04T03:00:00.000Z") } },
+    expect(updateMany).toHaveBeenCalledTimes(1);
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { debutAt: { lt: new Date("2025-12-04T03:00:00.000Z") }, allegeeAt: null },
+      data: {
+        ipHash: null,
+        appareil: null,
+        systeme: null,
+        navigateur: null,
+        pays: null,
+        ville: null,
+        allegeeAt: new Date("2026-12-04T03:00:00.000Z"),
+      },
     });
+  });
+
+  it("🛑 aucune ligne n'est supprimée", async () => {
+    await executerPurgeRetention();
+    expect(deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("le branchement existe dans le worker (import et appel du module d'allègement)", () => {
+    const src = readFileSync("src/server/queue/workers/retention-purge-worker.ts", "utf8");
+    expect(src).toContain("effacerConnexionsEchues");
+    expect(src).toMatch(/await effacerConnexionsEchues\(/);
   });
 
   it("🛑 aucune autre table de personnes n'est supprimée par ce bloc", async () => {
@@ -74,13 +97,13 @@ describe("purge des connexions des apporteurs", () => {
   });
 
   it("une panne est signalée sans interrompre la passe", async () => {
-    deleteMany.mockRejectedValue(new Error("down"));
+    updateMany.mockRejectedValue(new Error("down"));
     await expect(executerPurgeRetention()).resolves.toBeUndefined();
     expect(captureWorkerError).toHaveBeenCalled();
   });
 
   it("table absente : aucune alerte", async () => {
-    deleteMany.mockRejectedValue(Object.assign(new Error("x"), { code: "P2021" }));
+    updateMany.mockRejectedValue(Object.assign(new Error("x"), { code: "P2021" }));
     await executerPurgeRetention();
     expect(captureWorkerError).not.toHaveBeenCalled();
   });
