@@ -33,3 +33,5 @@ export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
 export const PATTERN_SEO_CITABILITE = "37 11 * * 1";
 /** Exploration maison (lot 16) : tous les jours, 07 h 37 à Paris, après les robots d'IA de 07 h 07 ; jamais sur la minute 0. */
 export const PATTERN_SEO_EXPLORATION = "37 7 * * *";
+/** Exploration par dossier (lot 26) : le lundi, 07 h 57 à Paris, hebdomadaire ; jamais sur la minute 0. Éteinte par `EXPLORATION_DOSSIERS_ENABLED`. */
+export const PATTERN_SEO_EXPLORATION_DOSSIERS = "57 7 * * 1";

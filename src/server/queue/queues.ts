@@ -14,6 +14,7 @@ import {
   FUSEAU_SEO_PILOTAGE,
   PATTERN_SEO_CITABILITE,
   PATTERN_SEO_EXPLORATION,
+  PATTERN_SEO_EXPLORATION_DOSSIERS,
   PATTERN_SEO_MESURE_EFFETS,
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
@@ -1949,6 +1950,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "citabilite", pattern: PATTERN_SEO_CITABILITE, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 16 : à la fin.
       { tache: "exploration", pattern: PATTERN_SEO_EXPLORATION, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 26 : à la fin, éteinte par `EXPLORATION_DOSSIERS_ENABLED`.
+      {
+        tache: "exploration-dossiers",
+        pattern: PATTERN_SEO_EXPLORATION_DOSSIERS,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(
