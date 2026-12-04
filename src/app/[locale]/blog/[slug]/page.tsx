@@ -514,8 +514,6 @@ export default async function BlogArticle({ params }: Props) {
           wordCount,
           ...(view.citations.length > 0 ? { isBasedOn: view.citations } : {}),
         }),
-        aiGenerated: true,
-        additionalType: "https://schema.org/AIGeneratedContent",
         speakable: buildSpeakableSpecification({
           selectors: [".tldr-answer", '[data-aeo="tldr"]', ".faq-answer", '[data-aeo="answer"]'],
         }),

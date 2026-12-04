@@ -51,7 +51,7 @@ export function buildPersonManonJsonLd(
   const caption = profile.photoAlt ?? `${profile.displayName} — portrait éditorial Axion-IA`;
   const description =
     profile.personaDisclaimer ??
-    `${profile.displayName} est la plume éditoriale d'Axion-IA. Persona éditoriale transparente — portrait IA disclosed.`;
+    `${profile.displayName} est la plume éditoriale d'Axion-IA. Personnage éditorial fictif.`;
   return {
     "@context": "https://schema.org",
     // V1-18 : auteur IA = Organization, jamais Person. L'@id garde son ancre `#person`
@@ -74,16 +74,11 @@ export function buildPersonManonJsonLd(
     // `disambiguatingDescription` est lu par les crawlers AEO/GEO 2026 +
     // sert de bandeau Speakable potentiel.
     disambiguatingDescription:
-      "Persona éditoriale Axion-IA. Portrait généré par IA, contenus IA-assistés supervisés par l'équipe Axion-IA (AI Act EU art. 50).",
-    // City Domination 2026-05-18 P0-5 — flag machine-readable cohérent avec
-    // celui émis sur tous les Article créés par Manon. Forward-compat
-    // Schema.org draft 2026 (AIGeneratedContent).
-    aiGenerated: true,
-    additionalType: "https://schema.org/AIGeneratedContent",
+      "Personnage éditorial fictif d'Axion-IA ; contenus rédigés avec l'aide de l'IA.",
     knowsAbout: profile.knowsAbout,
     knowsLanguage: ["fr-FR"],
     parentOrganization: { "@id": `${SITE_URL}/#organization` },
-    // GARDE-FOU v2.1 : pas de sameAs réseau social (Manon est une persona IA-générée).
+    // GARDE-FOU v2.1 : pas de sameAs réseau social (Manon est un personnage éditorial fictif).
     // Sprint v7 Phase 10 — Wikidata Q-number autorisé exclusivement (Knowledge Graph,
     // pas réseau social). Helper retourne array vide si WIKIDATA_QNUMBER_MANON
     // absent → key sameAs absente du JSON-LD émis (signal propre).
@@ -155,9 +150,9 @@ export interface ArticleJsonLdInput {
  * confidentialité section IA générative pour traçabilité réglementaire.
  */
 const AI_DISCLAIMER_FR =
-  "Contenu éditorial rédigé avec assistance d'IA générative (OpenAI / Anthropic / Perplexity) puis contrôlé automatiquement avant publication. Voir /transparence pour la transparence IA complète (AI Act EU art. 50).";
+  "Contenu éditorial rédigé avec l'aide de l'IA puis contrôlé automatiquement avant publication. Voir /transparence.";
 const AI_DISCLAIMER_EN =
-  "Editorial content drafted with generative AI assistance (OpenAI / Anthropic / Perplexity) then automatically checked before publication. See /transparence for full AI transparency (EU AI Act art. 50).";
+  "Editorial content written with the help of AI, then automatically checked before publication. See /transparence.";
 
 /**
  * VIS-13 — Borne un `headline` à 110 caractères (recommandation Google Rich
@@ -215,15 +210,7 @@ function buildArticleBase(
     },
     // Audit B5 P1-3 — AI Act art. 50 machine-readable disclosure.
     ...(input.auteur ? {} : { creator: { "@id": `${SITE_URL}/fr/equipe/manon#person` } }),
-    // City Domination 2026-05-18 P0-5 — AI Act art. 50 (applicable 2026-08-02) :
-    // ajout du flag machine-readable `aiGenerated: true` + `additionalType`
-    // forward-compat Schema.org draft 2026 (AIGeneratedContent), au-delà du
-    // `disambiguatingDescription` humain-readable déjà émis depuis Pass B P1-3.
-    // Google AI Overviews, Perplexity et Anthropic Claude consomment ce flag
-    // pour catégoriser le contenu IA-assisté (sans pénalité ranking — c'est
-    // un signal de transparence, pas un signal qualité).
-    aiGenerated: true,
-    additionalType: "https://schema.org/AIGeneratedContent",
+    // Décision du 04/12/2026 : aucun drapeau « généré par IA » dans le JSON-LD.
     disambiguatingDescription: aiDisclaimer,
     usageInfo: transparencyUrl,
     publisher: { "@id": `${SITE_URL}/#organization` },
@@ -441,8 +428,6 @@ export function buildQAPageJsonLd(input: QAPageJsonLdInput): Record<string, unkn
   // ajouté seulement pour les Q/R générées (Track B). Aligné `buildArticleBase`.
   const aiActFields = input.aiGenerated
     ? {
-        aiGenerated: true,
-        additionalType: "https://schema.org/AIGeneratedContent",
         disambiguatingDescription: input.locale === "fr" ? AI_DISCLAIMER_FR : AI_DISCLAIMER_EN,
         usageInfo: `${SITE_URL}/${input.locale}/equipe/manon`,
         creator: { "@id": `${SITE_URL}/fr/equipe/manon#person` },

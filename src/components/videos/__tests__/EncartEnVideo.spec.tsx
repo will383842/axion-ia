@@ -52,7 +52,7 @@ describe("EncartEnVideo — serveur, zéro JS (W4.1)", () => {
 
   it("mention IA courte quand la vidéo en porte une, rien sinon", async () => {
     h.videos = [uneVideo({ theme: "audit-ia", iaVoixGeneree: true })];
-    expect(await rendre({ theme: "audit-ia" })).toContain("Voix de synthèse générée par IA.");
+    expect(await rendre({ theme: "audit-ia" })).toContain("Voix de synthèse.");
     h.videos = [uneVideo({ theme: "audit-ia" })];
     expect(await rendre({ theme: "audit-ia" })).not.toContain("générée par IA");
   });
