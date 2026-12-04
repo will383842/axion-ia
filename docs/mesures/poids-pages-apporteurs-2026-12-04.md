@@ -12,14 +12,14 @@ Commande : `node docs/mesures/mesure-first-load-par-route.mjs --html <url>...`
 
 ## Colonne « avant » (prod actuelle)
 
-| URL | Ko gz (avant) | scripts | HTTP |
-| --- | --- | --- | --- |
-| /fr/apporteur-affaires | 286.7 | 26 | 200 |
-| /fr/apporteur-affaires/commissions | 289.0 | 27 | 200 |
-| /fr/apporteur-affaires/video | 291.4 | 26 | 200 |
-| /fr/apporteur-affaires-independant-formation-ia-entreprise | 288.8 | 26 | 200 |
-| /fr | 284.5 | 25 | 200 |
-| /fr/contact | 323.9 | 30 | 200 |
+| URL                                                        | Ko gz (avant) | scripts | HTTP |
+| ---------------------------------------------------------- | ------------- | ------- | ---- |
+| /fr/apporteur-affaires                                     | 286.7         | 26      | 200  |
+| /fr/apporteur-affaires/commissions                         | 289.0         | 27      | 200  |
+| /fr/apporteur-affaires/video                               | 291.4         | 26      | 200  |
+| /fr/apporteur-affaires-independant-formation-ia-entreprise | 288.8         | 26      | 200  |
+| /fr                                                        | 284.5         | 25      | 200  |
+| /fr/contact                                                | 323.9         | 30      | 200  |
 
 Budget de référence : 75 Ko gz First Load par route (AGENTS.md). Toutes ces pages le dépassent largement avec cette définition (tous scripts référencés) ; la colonne « après » sera ajoutée une fois les changements en ligne.
 
