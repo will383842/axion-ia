@@ -86,6 +86,7 @@ function LignePiece({
       );
     });
   const p = PASTILLE[piece.statut];
+  const nomPiece = `${LIBELLE_PIECE[piece.type]}${piece.type === "autre" && piece.libelle ? ` : ${piece.libelle}` : ""}`;
   return (
     <li className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]">
       <div className="flex flex-wrap items-center justify-between gap-[var(--space-admin-2)]">
@@ -110,7 +111,7 @@ function LignePiece({
       <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
         {piece.purgee ? (
           <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-            Purgée après vérification
+            Fichier effacé après vérification
           </span>
         ) : piece.lienOuvrir ? (
           <>
@@ -130,13 +131,14 @@ function LignePiece({
           </>
         ) : (
           <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-            Fichier supprimé après vérification
+            Fichier effacé après vérification
           </span>
         )}
         {onRemplacer ? (
           <button
             type="button"
             className="admin-button-secondary"
+            aria-label={`Remplacer : ${nomPiece}`}
             onClick={() =>
               onRemplacer({
                 type: piece.type,
@@ -148,29 +150,35 @@ function LignePiece({
             Remplacer
           </button>
         ) : null}
-        {modifiable ? (
+        {modifiable && !piece.purgee ? (
           <>
-            <button
-              type="button"
-              className="admin-button"
-              disabled={enCours}
-              onClick={() => juger("conforme")}
-            >
-              Conforme
-            </button>
-            <select
-              aria-label="Motif"
-              className="admin-select"
-              value={motif}
-              onChange={(e) => setMotif(e.target.value)}
-              disabled={enCours}
-            >
-              {MOTIFS_A_RETRANSMETTRE.map((m) => (
-                <option key={m.valeur} value={m.valeur}>
-                  {m.libelle}
-                </option>
-              ))}
-            </select>
+            {piece.statut !== "conforme" ? (
+              <button
+                type="button"
+                className="admin-button"
+                disabled={enCours}
+                aria-label={`Marquer conforme : ${nomPiece}`}
+                onClick={() => juger("conforme")}
+              >
+                {enCours ? "Enregistrement…" : "Conforme"}
+              </button>
+            ) : null}
+            <label className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+              Motif du renvoi{" "}
+              <select
+                aria-label={`Motif du renvoi : ${nomPiece}`}
+                className="admin-select"
+                value={motif}
+                onChange={(e) => setMotif(e.target.value)}
+                disabled={enCours}
+              >
+                {MOTIFS_A_RETRANSMETTRE.map((m) => (
+                  <option key={m.valeur} value={m.valeur}>
+                    {m.libelle}
+                  </option>
+                ))}
+              </select>
+            </label>
             {piece.type === "rib" && motif === "mauvais_nom" ? (
               <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
                 Un RIB au mauvais nom se corrige par « À compléter » : il n&apos;est pas redemandé
@@ -181,6 +189,7 @@ function LignePiece({
               type="button"
               className="admin-button-secondary"
               disabled={enCours}
+              aria-label={`Demander de renvoyer : ${nomPiece}`}
               onClick={() => juger("a_retransmettre")}
             >
               À retransmettre
