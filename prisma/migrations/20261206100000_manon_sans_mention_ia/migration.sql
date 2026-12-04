@@ -41,20 +41,13 @@ WHERE "slug" = 'manon'
        OR "personaDisclaimer" LIKE '%illustration générée par IA%'
        OR "personaDisclaimer" LIKE '%rédigés avec une IA générative, supervisée par l''équipe Axion-IA.%');
 
--- 3) Texte alternatif du portrait.
+-- 3) Texte alternatif du portrait. Deux versions historiques existent en base (mai : « plume éditoriale
+-- fictive » ; 08/11 : « plume IA ») : on remplace toute valeur qui porte encore la mention.
+-- Anciens textes (pas de rollback, conservés ici) :
+--   « Manon — portrait synthétique généré par IA, plume éditoriale fictive d'Axion-IA »
+--   « Manon — portrait synthétique généré par IA, plume IA d'Axion-IA »
+-- Anciennes phrases de la bio et du disclaimer : voir l'historique git du seed author-profile.ts.
 UPDATE "author_profiles"
 SET "photoAlt" = 'Manon — portrait du personnage éditorial fictif d''Axion-IA'
 WHERE "slug" = 'manon'
-  AND "photoAlt" IN (
-    'Manon — portrait synthétique généré par IA, plume IA d''Axion-IA',
-    'Manon — portrait synthétique généré par IA, plume éditoriale fictive d''Axion-IA'
-  );
-
--- RETOUR ARRIÈRE (manuel, anciens textes conservés ici) :
---   bioMd : « est la plume IA d'Axion-IA : une assistance d'IA générative, supervisée par l'équipe Axion-IA, sous le nom de laquelle sont signés nos contenus. »
---           et, avant la suite, « Son portrait visuel est une illustration générée par IA. »
---   personaDisclaimer : « Manon est la plume IA d'Axion-IA, pas une personne de l'équipe. » ;
---           « Son portrait visuel est une illustration générée par IA. » ;
---           « sont rédigés avec une IA générative, supervisée par l'équipe Axion-IA. »
---   photoAlt (08/11) : « Manon — portrait synthétique généré par IA, plume IA d'Axion-IA »
---   photoAlt (mai)   : « Manon — portrait synthétique généré par IA, plume éditoriale fictive d'Axion-IA »
+  AND "photoAlt" ILIKE '%généré par IA%';
