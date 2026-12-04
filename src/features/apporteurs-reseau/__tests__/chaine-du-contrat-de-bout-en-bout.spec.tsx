@@ -7,7 +7,7 @@
 // `documents-joints`, le guide de démarrage embarqué, les gabarits d'e-mail.
 //
 // a) invitation (annexes jointes, #2392)  b) signature en ligne  c) accusé « dossier bien reçu »
-// d) e-mail « contrat signé »  e) fiche / livret / guide absents de R2  f) version 2.8
+// d) e-mail « contrat signé »  e) fiche / livret / guide absents de R2  f) version 2.8 / 2.9
 // g) CAS DE REFUS (portés de #2251, base unique des tests de bout en bout du contrat)
 import { render } from "@react-email/render";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -62,6 +62,7 @@ vi.mock("../annuaire", () => {
     entreprise: {
       siren: "123456782",
       active: true,
+      francaise: true,
       personnes: [{ nom: "EXEMPLAIRE", prenoms: "CAMILLE", qualite: "Gérant" }],
       dirigeantsSocietes: 0,
     },
@@ -118,7 +119,8 @@ import { appliquerDecision, envoyerLien, renvoyerContratSigne } from "../verific
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const MAINTENANT = new Date("2026-11-27T10:00:00Z");
-const [FICHE, LIVRET, GUIDE] = DOCUMENTS_ANNEXES;
+const [FICHE, LIVRET, GUIDE, LOI_IA] = DOCUMENTS_ANNEXES;
+const NOM_LOI_IA = "Fiche-Loi-IA-Axion-IA.pdf";
 const PDF = Buffer.from("%PDF-1.4 fictif");
 
 const dossierEnCours = () => ({
@@ -189,7 +191,7 @@ async function apporteurSigne() {
 describe("a) l'e-mail d'invitation part avec le lien du dossier", () => {
   it("envoyerLien : gabarit « apporteur-dossier-lien », vers l'adresse du dossier, lien personnel valide", async () => {
     const r = await envoyerLien(ID, null);
-    expect(r).toEqual({ ok: true, message: "Lien envoyé." });
+    expect(r).toEqual({ ok: true, message: "Contrat et documents envoyés." });
     const e = dernier("apporteur-dossier-lien");
     expect(e["destinataire"]).toBe("camille.exemplaire@exemple.invalid");
     const url = (e["payload"] as { dossierUrl: string }).dossierUrl;
@@ -336,6 +338,7 @@ describe("d) l'e-mail « contrat signé » (contresignature)", () => {
     deposer(FICHE.cleR2);
     deposer(LIVRET.cleR2);
     deposer(GUIDE.cleR2);
+    deposer(LOI_IA.cleR2);
     const r = await contresigne();
     const e = dernier("apporteur-contrat-signe");
     expect(noms(e)).toEqual([
@@ -343,6 +346,7 @@ describe("d) l'e-mail « contrat signé » (contresignature)", () => {
       "Fiche-des-commissions-Axion-IA.pdf",
       "Livret-apporteur-Axion-IA.pdf",
       GUIDE.nomFichier,
+      NOM_LOI_IA,
     ]);
     // Le contrat est EXIGÉ (le texte de l'e-mail dit « en pièce jointe »), les annexes sont facultatives.
     expect(pieces(e)[0]).not.toHaveProperty("facultative");
@@ -355,7 +359,7 @@ describe("d) l'e-mail « contrat signé » (contresignature)", () => {
     expect(pieces(e)[0]!.r2Key).toBe(h.ligne["contratSigneCle"]);
     expect(pieces(e)[0]!.r2Key).not.toBe(h.ligne["contratCle"]);
     expect(r.message).toBe(
-      "Contrat contresigné et envoyé. Pièces jointes : le contrat, la fiche des commissions, le livret et le guide de démarrage.",
+      "Contrat contresigné et envoyé. Pièces jointes : le contrat, la fiche des commissions, le livret, le guide de démarrage et la fiche Loi IA.",
     );
     expect(h.ligne["statut"]).toBe("signe");
   });
@@ -371,6 +375,7 @@ describe("d) l'e-mail « contrat signé » (contresignature)", () => {
     deposer(FICHE.cleR2);
     deposer(LIVRET.cleR2);
     deposer(GUIDE.cleR2);
+    deposer(LOI_IA.cleR2);
     await contresigne();
     h.dossier = { ...dossierEnCours(), statut: "signe" };
     h.envois.length = 0;
@@ -381,6 +386,7 @@ describe("d) l'e-mail « contrat signé » (contresignature)", () => {
       "Fiche-des-commissions-Axion-IA.pdf",
       "Livret-apporteur-Axion-IA.pdf",
       GUIDE.nomFichier,
+      NOM_LOI_IA,
     ]);
   });
 });
@@ -396,20 +402,22 @@ describe("e) fiche ou livret manquent sur R2", () => {
     const r = await contresigne();
     expect(noms(dernier("apporteur-contrat-signe"))).toEqual([NOM_CONTRAT_SIGNE]);
     expect(r.message).toBe(
-      "Contrat contresigné et envoyé. Pièce jointe : le contrat seul. Non joints (absents ou illisibles sur le stockage) : la fiche des commissions, le livret et le guide de démarrage.",
+      "Contrat contresigné et envoyé. Pièce jointe : le contrat seul. Non joints (absents ou illisibles sur le stockage) : la fiche des commissions, le livret, le guide de démarrage et la fiche Loi IA.",
     );
     // Aucune annexe n'est jamais fabriquée à l'envoi : elles sont déposées à la main sur R2.
-    for (const a of [FICHE, LIVRET, GUIDE]) expect(h.r2.has(a.cleR2)).toBe(false);
+    for (const a of [FICHE, LIVRET, GUIDE, LOI_IA]) expect(h.r2.has(a.cleR2)).toBe(false);
   });
 
   it("le livret seul manque : contrat + fiche + guide", async () => {
     deposer(FICHE.cleR2);
     deposer(GUIDE.cleR2);
+    deposer(LOI_IA.cleR2);
     const r = await contresigne();
     expect(noms(dernier("apporteur-contrat-signe"))).toEqual([
       NOM_CONTRAT_SIGNE,
       "Fiche-des-commissions-Axion-IA.pdf",
       GUIDE.nomFichier,
+      NOM_LOI_IA,
     ]);
     expect(r.message).toContain("Non joint (absent ou illisible sur le stockage) : le livret.");
   });
@@ -443,7 +451,7 @@ describe("e) fiche ou livret manquent sur R2", () => {
   });
 });
 
-describe("f) la version du contrat présentée est la 2.8", () => {
+describe("f) la version du contrat : 2.8 déclarée, 2.9 en service", () => {
   it("la version déclarée est « 2.8 » et le texte présenté à la signature la nomme", () => {
     expect(CONTRAT_VERSION).toBe("2.8");
     const texte = texteDuContrat(valeursDuContrat(dossierEnCours() as never, MAINTENANT));
@@ -453,16 +461,17 @@ describe("f) la version du contrat présentée est la 2.8", () => {
     expect(texte).toContain("2.8 — Période de démarrage");
   });
 
-  it("la signature garde « version : 2.8 » avec le texte exact signé", async () => {
+  it("un NOUVEAU contrat se signe en 2.9 (2.8 + article 22 ter), avec le texte exact signé", async () => {
     await apporteurSigne();
     const sig = h.ligne["signatureApporteur"] as {
       version: string;
       texte: string;
       texteSha256: string;
     };
-    expect(sig.version).toBe("2.8");
+    expect(sig.version).toBe("2.9");
     expect(empreinte(sig.texte)).toBe(sig.texteSha256);
     expect(sig.texte).toContain("2.8 — Période de démarrage");
+    expect(sig.texte).toContain("Article 22 ter");
   });
 
   it("le PDF se rend, et la contresignature le fait avec la version signée (2.8)", async () => {
