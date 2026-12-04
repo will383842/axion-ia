@@ -11,6 +11,7 @@
  *
  * Aucune requête de recherche ni donnée personnelle ici : des chemins de pages publiques.
  */
+import { canoniqueDivergente, type ResumeEnrichi } from "./enrichis";
 import { choisirPages, type CandidatInspection } from "./priorites";
 import { INTERVALLE_MIN_MS, reserverInspections, type MagasinQuota } from "./quota";
 
@@ -24,7 +25,12 @@ export interface LigneInspection {
 }
 
 export type ResultatInspection =
-  | { readonly etat: "ok"; readonly resultat: Partial<Omit<LigneInspection, "chemin">> }
+  | {
+      readonly etat: "ok";
+      readonly resultat: Partial<Omit<LigneInspection, "chemin">>;
+      /** Résultats enrichis lus dans la réponse (`null` = Google n'en a pas rendu). */
+      readonly enrichis?: ReadonlyArray<ResumeEnrichi> | null;
+    }
   | { readonly etat: "quota" | "identifiants_absents" | "erreur" };
 
 export type ArretRotation =
@@ -47,6 +53,14 @@ export interface DepsRotation {
   readonly ecrireLigne: (ligne: LigneInspection) => Promise<void>;
   readonly marquerVue: (chemin: string, quand: Date) => Promise<void>;
   readonly inspecter: (url: string) => Promise<ResultatInspection>;
+  /** Lot 6 : mémorise les résultats enrichis d'une page (hors base, sans migration). Optionnel. */
+  readonly noterEnrichis?: (chemin: string, r: ReadonlyArray<ResumeEnrichi>) => Promise<void>;
+  /** Lot 6 : alerte « canonique choisie par Google ≠ canonique déclarée ». Optionnel, éteint. */
+  readonly alerterCanonique?: (a: {
+    readonly chemin: string;
+    readonly canoniqueGoogle: string;
+    readonly canoniqueDeclaree: string;
+  }) => Promise<void>;
 }
 
 export const URL_SITE = "https://axion-ia.com";
@@ -121,8 +135,32 @@ export async function executerRotation(deps: DepsRotation): Promise<BilanRotatio
     if (champsDifferents(avant, apres)) {
       await deps.ecrireLigne({ chemin: page.chemin, ...apres });
       bilan.ecrites++;
+      // Alerte seulement quand la ligne change : une divergence stable n'est pas répétée.
+      if (
+        deps.alerterCanonique &&
+        apres.canoniqueGoogle &&
+        apres.canoniqueDeclaree &&
+        canoniqueDivergente(apres.canoniqueGoogle, apres.canoniqueDeclaree)
+      ) {
+        try {
+          await deps.alerterCanonique({
+            chemin: page.chemin,
+            canoniqueGoogle: apres.canoniqueGoogle,
+            canoniqueDeclaree: apres.canoniqueDeclaree,
+          });
+        } catch {
+          // best-effort : une alerte ne casse jamais la rotation
+        }
+      }
     } else {
       bilan.inchangees++;
+    }
+    if (deps.noterEnrichis && r.enrichis) {
+      try {
+        await deps.noterEnrichis(page.chemin, r.enrichis);
+      } catch {
+        // best-effort
+      }
     }
     await deps.marquerVue(page.chemin, deps.maintenant());
     bilan.inspectees++;
