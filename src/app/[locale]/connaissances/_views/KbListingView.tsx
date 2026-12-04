@@ -56,9 +56,12 @@ export async function buildKbListingMetadata(locale: string, page: number): Prom
   return buildProductMetadata({
     locale,
     path: kbPagePath(page),
-    title: `Connaissances IA${suffixe} · Axion-IA`,
+    title:
+      page > 1
+        ? `Base de connaissances IA${suffixe} · Axion-IA`
+        : "Base de connaissances IA pour les décideurs · Axion-IA",
     description:
-      "Base de connaissances Axion-IA. Ce que l'IA change dans votre entreprise : exemples concrets, méthodes et repères, pour tous les décideurs.",
+      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples, sans jargon.",
     alternates: { fr: kbPagePath(page), en: kbPagePath(page) },
   });
 }
@@ -123,11 +126,14 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
     // `@id` page-aware : deux pages du hub ne doivent pas revendiquer la même
     // entité — même règle que `/blog`.
     id: `${SITE_URL}/fr${cheminCourant}#collection`,
-    name: page > 1 ? `Connaissances IA — Axion-IA (page ${page})` : "Connaissances IA — Axion-IA",
+    name:
+      page > 1
+        ? `Base de connaissances IA — Axion-IA (page ${page})`
+        : "Base de connaissances IA — Axion-IA",
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
     description:
-      "Base de connaissances Axion-IA. Ce que l'IA change dans votre entreprise : exemples concrets, méthodes et repères, pour tous les décideurs.",
+      "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples, sans jargon.",
     speakable: { selectors: ["[data-aeo='kb-intro']"] },
     hasPart: items.slice(0, 12).map((item) => ({
       "@type": "Article",
@@ -176,18 +182,19 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
           </HeroBadge>
           <div className="max-w-3xl">
             <h1 className="display-editorial text-fg">
-              Connaissances{" "}
+              Base de connaissances IA :{" "}
               <em className="italic-editorial text-terracotta not-italic">
-                <span className="italic">IA opérationnelles</span>
+                <span className="italic">des réponses simples pour décideurs</span>
               </em>
             </h1>
             <p
               data-aeo="kb-intro"
               className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
             >
-              Ce que l&apos;IA change dans votre entreprise : exemples concrets, méthodes et
-              repères, pour tous les décideurs, de l&apos;artisan au grand groupe. Mis à jour en
-              continu.
+              La base de connaissances d’Axion-IA rassemble des articles, des méthodes et des
+              comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand
+              groupe. Chaque fiche traite un sujet précis, en mots simples. Choisissez un sujet ou
+              parcourez les fiches les plus récentes.
             </p>
           </div>
 

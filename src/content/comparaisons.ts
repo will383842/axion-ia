@@ -25,6 +25,10 @@ export interface ComparisonFaqItem {
 
 export interface Comparison {
   slug: string;
+  /** SEO (V5b, FR) — optionnels : la page retombe sur son gabarit sans eux. */
+  titreMeta?: string;
+  descriptionMeta?: string;
+  reponseDirecte?: string;
   fr: { title: string; excerpt: string; body: string };
   en: { title: string; excerpt: string; body: string };
   // Refonte templates 2026-06-22 — champs structurés (rendu « parfait » :
@@ -42,8 +46,13 @@ export interface Comparison {
 export const COMPARISONS: ReadonlyArray<Comparison> = [
   {
     slug: "cabinet-ia-vs-saas-generique",
+    titreMeta: "IA toute prête ou IA sur mesure : que choisir ? · Axion-IA",
+    descriptionMeta:
+      "Un outil IA tout prêt couvre les besoins courants : rédiger, résumer, traduire. Une IA sur mesure se justifie pour vos documents et vos outils.",
+    reponseDirecte:
+      "Commencez par un outil IA tout prêt (ChatGPT, Copilot, Gemini) : il couvre l’essentiel des besoins courants, comme rédiger, résumer ou traduire. Passez à une IA sur mesure seulement quand un besoin propre à votre métier le justifie : travailler avec vos documents, vos outils et vos façons de faire.",
     fr: {
-      title: "Cabinet IA vs SaaS générique : quand choisir quoi ?",
+      title: "IA toute prête ou IA sur mesure : que choisir ?",
       excerpt:
         "Le SaaS IA générique couvre l'essentiel des besoins standards. Le cabinet adresse les besoins spécifiques au métier.",
       body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Le cabinet IA opérationnel comme Axion-IA adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Coût ponctuel 5-50 k€ par projet, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, escaladez au cabinet quand un besoin spécifique justifie un projet > 5 k€.",
@@ -57,8 +66,13 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
   },
   {
     slug: "fine-tuning-vs-rag",
+    titreMeta: "IA qui lit vos documents ou IA réentraînée ? · Axion-IA",
+    descriptionMeta:
+      "Pour qu’une IA réponde avec vos documents, le plus courant est de la leur faire lire (le « RAG »). Réentraîner un modèle est rarement nécessaire.",
+    reponseDirecte:
+      "Pour qu’une IA réponde avec vos propres documents, la solution la plus courante est de la faire les lire au moment de répondre (le « RAG ») : c’est plus rapide à mettre en place et facile à mettre à jour. Réentraîner un modèle sur vos données ne se justifie que dans des cas précis, détaillés plus bas.",
     fr: {
-      title: "Fine-tuning vs RAG : la décision technique en 2026",
+      title: "IA qui lit vos documents ou IA réentraînée : que choisir ?",
       excerpt:
         "Le RAG couvre la plupart des cas. Le fine-tuning n'est justifié qu'au-delà de 10 k exemples métier.",
       body: "Le RAG (Retrieval-Augmented Generation) ancre les réponses IA sur vos documents via recherche vectorielle. Avantages : déploiement en 2-4 semaines, ~3-5 k€, mises à jour instantanées. Couvre la plupart des besoins B2B. Le fine-tuning spécialise un modèle sur vos données. Avantages : latence ultra-faible, style propriétaire, fonctionne offline. Inconvénients : 8-50 k€, 6-12 semaines, drift de qualité au fil des évolutions du modèle de base, mises à jour douloureuses. Règle : choisir le fine-tuning UNIQUEMENT si (1) volume de données métier > 10 k exemples, (2) latence sub-100 ms requise, (3) contraintes de souveraineté empêchant l'usage d'API externe.",
@@ -71,8 +85,13 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
   },
   {
     slug: "internalisation-vs-externalisation",
+    titreMeta: "Internaliser ou externaliser l’IA : que choisir ? · Axion-IA",
+    descriptionMeta:
+      "Confier vos projets IA à un prestataire ou recruter une équipe interne ? Cela dépend de la régularité de vos projets et de la clarté de votre plan.",
+    reponseDirecte:
+      "Pour faire de l’IA dans votre entreprise, deux voies : confier vos projets à un prestataire ou recruter une équipe interne. Le prestataire convient tant que vos projets sont occasionnels ; une équipe interne devient rentable quand vos besoins sont réguliers et planifiés sur la durée. Sans plan clair, la souplesse d’un prestataire l’emporte.",
     fr: {
-      title: "Internalisation vs externalisation IA : seuils de rentabilité",
+      title: "Internaliser ou externaliser l’IA : que choisir ?",
       excerpt:
         "Externaliser sous 200 k€ de projets/an. Recruter au-dessus de 500 k€/an avec roadmap claire.",
       body: "Sous 200 k€ de projets IA/an, externaliser via cabinet est plus rentable : pas de coût fixe RH (data scientist 80-150 k€/an chargés), accès à plusieurs spécialisations (LLM, vision, RAG, agents), démarrage rapide. Entre 200-500 k€/an, mixer : 1 lead IA en interne pilotant cabinets externes au cas par cas. Au-dessus de 500 k€/an avec roadmap > 12 mois, recruter une équipe interne (2-4 personnes) devient rentable. Critère décisif : la prédictibilité du backlog. Sans roadmap claire à 6 mois, la flexibilité du cabinet bat l'équipe interne, même au-dessus du seuil.",
