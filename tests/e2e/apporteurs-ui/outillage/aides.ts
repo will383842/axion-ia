@@ -87,3 +87,23 @@ export function siretDe(siren: string): string {
   }
   throw new Error("aucun SIRET de test");
 }
+
+// ── Services absents de Gate B (CI) ────────────────────────────────────────────────────────────────
+// Gate B n'a ni stockage R2, ni antivirus, ni worker, ni file BullMQ allumée (`BULLMQ_DISABLED=true`
+// au niveau du job), ni clé PII valide (valeur factice). Un scénario qui en dépend se SAUTE avec la
+// raison écrite ; il tourne tel quel en bac à sable local, où ces services sont posés.
+
+/** Stockage R2 (réel ou faux) configuré : sans lui, aucune pièce ni aucun contrat ne peut être déposé ou relu. */
+export const r2Disponible = (): boolean =>
+  ["R2_ACCOUNT_ID", "R2_BUCKET_NAME", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"].every((k) =>
+    Boolean(process.env[k]),
+  );
+
+/** File d'e-mails BullMQ allumée sur un Redis non factice : sans elle, aucun message n'est mis en file. */
+export const fileEmailsDisponible = (): boolean =>
+  process.env["BULLMQ_DISABLED"] !== "true" &&
+  !(process.env["REDIS_URL"] ?? "").includes("stub.invalid");
+
+/** Clé de chiffrement des données personnelles valide (64 hexadécimaux), exigée pour poser un IBAN fictif. */
+export const clePiiValide = (): boolean =>
+  /^[0-9a-fA-F]{64}$/.test(process.env["PII_ENCRYPTION_KEY"] ?? "");

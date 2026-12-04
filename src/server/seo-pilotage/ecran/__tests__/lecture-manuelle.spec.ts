@@ -29,7 +29,7 @@ function fiche(lueLe: string, surcharge: Record<string, unknown> = {}): FicheMen
 }
 
 describe("contenu fixe de la fiche", () => {
-  it("7 lignes fixes et 10 questions Copilot", () => {
+  it("10 lignes fixes (dont Bing AI, associations, e-mails Google) et 10 questions Copilot", () => {
     expect([...CLES_LIGNES]).toEqual([
       "actions_manuelles",
       "securite",
@@ -38,8 +38,33 @@ describe("contenu fixe de la fiche", () => {
       "exploration",
       "liens_csv",
       "utilisateurs",
+      "bing_ai_performance",
+      "associations",
+      "emails_google",
     ]);
     expect(QUESTIONS_COPILOT).toHaveLength(10);
+  });
+});
+
+describe("nouvelles lignes du lot 29", () => {
+  it("une fiche sans les nouvelles lignes est refusée", () => {
+    const brut = ficheComplete("2026-12-01") as { lignes: Record<string, unknown> };
+    for (const c of ["bing_ai_performance", "associations", "emails_google"]) delete brut.lignes[c];
+    const r = validerDepotFiche(brut);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erreurs.length).toBe(3);
+  });
+  it("une ligne marquée non lue, ou une fiche de 35 jours, rend « non lu »", () => {
+    const e = etatLectureMensuelle(
+      fiche("2026-12-01", { bing_ai_performance: { statut: "non_lue" } }),
+      AUJOURDHUI,
+    );
+    expect(e.lignes.find((l) => l.cle === "bing_ai_performance")?.etat).toBe("non_lu");
+    expect(
+      etatLectureMensuelle(fiche("2026-10-30"), AUJOURDHUI).lignes.every(
+        (l) => l.etat === "non_lu",
+      ),
+    ).toBe(true);
   });
 });
 

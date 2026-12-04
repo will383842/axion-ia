@@ -169,7 +169,7 @@ export default async function HelpCenter({ params }: Props) {
               }
               alt={
                 isFr
-                  ? "Rayonnages d'une bibliothèque garnie de livres, éclairés à la lumière du jour."
+                  ? "Pièce aux étagères de bois garnies de livres et d'objets, avec une lampe allumée et un canapé en cuir rouge"
                   : "Library shelves filled with books, lit by daylight."
               }
             />

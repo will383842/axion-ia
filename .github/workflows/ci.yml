@@ -653,6 +653,10 @@ jobs:
     env:
       SKIP_ENV_VALIDATION: "true"
       BULLMQ_DISABLED: "true"
+      # `pnpm start` tourne en NODE_ENV=production : sans ces deux racines, la photo de « Ma page sur le site »
+      # s'écrit sous /var/data/... (absent et non inscriptible sur le runner) et le dépôt échoue (parcours 16.7).
+      TEAM_PHOTO_PUBLIC_PATH: "/tmp/e2e-equipe-photos/public"
+      TEAM_PHOTO_PRIVATE_PATH: "/tmp/e2e-equipe-photos/prive"
       DATABASE_URL: "postgresql://stub:stub@stub.invalid:5432/stub"
       REDIS_URL: "redis://stub.invalid:6379"
       AUTH_SECRET: "ci-dummy-auth-secret-not-used-in-build-32chars-min"

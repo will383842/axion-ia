@@ -54,7 +54,7 @@ describe("gabarits de changement de compte (lot 2)", () => {
       "Vous avez demandé à changer le compte sur lequel nous versons vos commissions.",
     );
     expect(r.t).toContain("Nouveau compte : il se termine par 5678.");
-    expect(r.t).toContain("Ce bouton fonctionne pendant 24 heures.");
+    expect(r.t).toContain("Il fonctionne pendant 24 heures.");
     expect(r.t).toContain("Cela prend au moins 3 jours.");
     expect(r.t).toContain("Ce n'est pas vous ?");
     expect(r.t).toContain(
