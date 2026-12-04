@@ -55,11 +55,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/faq",
     title:
       locale === "fr"
-        ? "FAQ IA entreprise · Questions fréquentes · Axion-IA"
+        ? "Questions fréquentes sur l’IA en entreprise · Axion-IA"
         : "AI FAQ · Frequently asked questions · Axion-IA",
     description:
       locale === "fr"
-        ? "Questions fréquentes sur les interventions IA, l'audit, l'implémentation, la souveraineté des données et la facturation. Des réponses directes, sans jargon."
+        ? "Combien ça coûte, où vont mes données, par où commencer ? Les réponses aux questions fréquentes sur l’IA en entreprise, courtes et sans jargon."
         : "Frequently asked questions on AI sessions, audit, implementation, data sovereignty, billing.",
   });
   return {
@@ -164,10 +164,10 @@ export default async function FaqPage({ params }: Props) {
     locale: loc,
     path: "/faq",
     name: isFr
-      ? "FAQ Axion-IA — questions fréquentes sur l'IA en entreprise"
+      ? "Questions fréquentes sur l’IA en entreprise"
       : "Axion-IA FAQ — frequently asked questions about AI for business",
     description: isFr
-      ? "Toutes les réponses Axion-IA : interventions et formations IA, audit, implémentation, tarifs, RGPD, coaching. Réponses courtes, sourcées, citables par les IA."
+      ? "Combien ça coûte, où vont mes données, par où commencer ? Les réponses aux questions fréquentes sur l’IA en entreprise, courtes et sans jargon."
       : "All Axion-IA answers: AI sessions and training, audit, implementation, pricing, GDPR, coaching. Short, sourced, AI-citable answers.",
     speakable: true,
     extra: {
@@ -271,13 +271,14 @@ export default async function FaqPage({ params }: Props) {
                 >
                   {isFr ? "fréquentes" : "questions"}
                 </span>
+                {isFr ? " sur l’IA en entreprise" : ""}
               </h1>
               <p
                 data-aeo="faq-intro"
                 className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
               >
                 {isFr
-                  ? "Tout savoir sur les interventions et formations IA, l'audit, l'implémentation, la souveraineté des données et la facturation. Réponses courtes, sourcées, citables par les moteurs de recherche et les IA."
+                  ? "Cette page répond aux questions les plus fréquentes sur l’IA en entreprise : combien ça coûte, où vont vos données, comment se passent un audit, une mise en place ou une formation. Les réponses sont courtes et sans jargon. Vous ne trouvez pas la vôtre ? Posez-nous votre question."
                   : "Everything about AI sessions and training, audit, implementation, data sovereignty and billing. Short, sourced answers, citable by search engines and AI assistants."}
               </p>
               {/* Pills réassurance */}
@@ -287,8 +288,7 @@ export default async function FaqPage({ params }: Props) {
                     icon: HelpCircle,
                     label: isFr ? `${items.length} questions` : `${items.length} questions`,
                   },
-                  { icon: Mic, label: isFr ? "AEO speakable" : "AEO speakable" },
-                  { icon: Rss, label: "RSS feed" },
+                  { icon: Rss, label: isFr ? "Abonnement RSS" : "RSS feed" },
                   { icon: RefreshCw, label: isFr ? "MAJ trimestrielle" : "Quarterly updates" },
                 ].map((pill) => {
                   const Icon = pill.icon;

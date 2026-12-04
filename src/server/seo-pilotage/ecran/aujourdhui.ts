@@ -1,0 +1,489 @@
+/**
+ * Onglet « Aujourd'hui » du pilotage : construction PURE de la vue (aucune lecture, aucune écriture).
+ * Entrée = ce que les lectures ont rendu ; `null` = source illisible. Une source illisible produit
+ * une phrase qui le dit, JAMAIS un zéro ni un « tout va bien ».
+ */
+import { typePageDepuisChemin } from "../donnees/types-page";
+import type { IndexationEcran } from "./indexation";
+import type { SourceEtat } from "./sources";
+
+const MS_JOUR = 86_400_000;
+export const JOURS_FAITS = 7;
+export const JOURS_ARRET = 2;
+/** À partir de cette part du plafond mensuel, la dépense est signalée. */
+export const SEUIL_DEPENSE = 0.8;
+/** Types de pages dont l'absence de Google compte. */
+export const TYPES_IMPORTANTS: ReadonlyArray<string> = [
+  "article",
+  "guide",
+  "ville",
+  "offre",
+  "conversion",
+  "institutionnel",
+  "faq",
+];
+
+export interface TacheCatalogue {
+  readonly cle: string;
+  readonly libelle: string;
+  readonly cadence: string;
+  /** Repasse chaque jour : un arrêt de plus de 2 jours est alors anormal. */
+  readonly quotidienne: boolean;
+}
+
+/** Une ligne par tâche de la file `seo-pilotage` (un test vérifie qu'aucune ne manque). */
+export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
+  {
+    cle: "ingestion-gsc",
+    libelle: "Récupération des chiffres de Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "rattrapage-gsc",
+    libelle: "Rattrapage de l'historique Google",
+    cadence: "toutes les 20 minutes",
+    quotidienne: true,
+  },
+  {
+    cle: "inspection",
+    libelle: "Contrôle des pages une par une chez Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "purge",
+    libelle: "Nettoyage des vieux chiffres",
+    cadence: "chaque dimanche",
+    quotidienne: false,
+  },
+  {
+    cle: "robots-ia",
+    libelle: "Visites des robots d'IA",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "recalcul",
+    libelle: "Mise à jour des pages suivies",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "panel-geo",
+    libelle: "Questions posées aux IA",
+    cadence: "du lundi au vendredi",
+    quotidienne: false,
+  },
+  { cle: "bing-releve", libelle: "Relevé Bing", cadence: "chaque lundi", quotidienne: false },
+  {
+    cle: "opportunites",
+    libelle: "Recherche de pistes d'amélioration",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "propositions",
+    libelle: "Propositions de titres et de descriptions",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "mesure-effets",
+    libelle: "Suivi de l'effet des changements",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "citabilite",
+    libelle: "Note « citable par une IA »",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "meta-statiques",
+    libelle: "Titres des pages fixes",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "exploration",
+    libelle: "Passage de Google sur le site",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "exploration-dossiers",
+    libelle: "Passage de Google par rubrique",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "sondes",
+    libelle: "Contrôles techniques du site",
+    cadence: "chaque mardi",
+    quotidienne: false,
+  },
+  { cle: "liens", libelle: "Liens entre les pages", cadence: "chaque mois", quotidienne: false },
+  {
+    cle: "ingestion-gsc-types",
+    libelle: "Chiffres images, vidéos et Discover",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "apparences-gsc",
+    libelle: "Aspects des résultats dans Google",
+    cadence: "chaque mardi",
+    quotidienne: false,
+  },
+  {
+    cle: "hote",
+    libelle: "Contrôle du serveur et du certificat",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "controle-images",
+    libelle: "Contrôle des images",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "sources-site",
+    libelle: "Statistiques de visite et erreurs",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "propositions-maj",
+    libelle: "Propositions de mise à jour d'articles",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+];
+
+/** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */
+export interface PassageLu {
+  readonly quand: string;
+  readonly issue: "fait" | "saute" | "echec";
+  /** Motif du saut (« interrupteur_eteint », « non_branche »…). */
+  readonly motif: string | null;
+}
+export interface TacheLue {
+  readonly cle: string;
+  /** `null` = aucune trace retrouvée (historique conservé court). */
+  readonly dernier: PassageLu | null;
+}
+export interface ChangementLu {
+  readonly id: string;
+  readonly page: string;
+  readonly champ: string;
+  readonly etat: string;
+  readonly appliqueeLe: string;
+}
+export interface DepenseLue {
+  readonly fournisseur: string;
+  readonly plafondUsd: number;
+  readonly depenseUsd: number;
+}
+
+export interface EntreeAujourdhui {
+  /** ISO complet. */
+  readonly maintenant: string;
+  readonly source: SourceEtat | null;
+  readonly changements: ReadonlyArray<ChangementLu> | null;
+  /** Textes proposés à valider. */
+  readonly propositions: number | null;
+  /** Mises à jour d'articles à valider ; `null` = illisible, `"eteint"` = fonction non activée. */
+  readonly majArticles: number | "eteint" | null;
+  readonly taches: ReadonlyArray<TacheLue> | null;
+  readonly indexation: IndexationEcran | null;
+  readonly depenses: ReadonlyArray<DepenseLue> | null;
+}
+
+export interface Probleme {
+  readonly id: string;
+  readonly titre: string;
+  readonly quoiFaire: string;
+  readonly lien: { readonly onglet: string; readonly texte: string } | null;
+}
+export interface FaitAujourdhui {
+  readonly id: string;
+  readonly page: string;
+  readonly champ: string;
+  readonly le: string;
+  /** Présent seulement si l'annulation existe et reste possible. */
+  readonly annulation: { readonly onglet: string; readonly texte: string } | null;
+}
+export interface AValider {
+  readonly id: string;
+  readonly phrase: string;
+  readonly lien: { readonly onglet: string; readonly texte: string };
+}
+export type EtatTache = "fait" | "echec" | "eteinte" | "non_branchee" | "saute" | "inconnu";
+export interface LigneTache {
+  readonly cle: string;
+  readonly libelle: string;
+  readonly cadence: string;
+  readonly etat: EtatTache;
+  readonly quand: string | null;
+  readonly phrase: string;
+}
+export type Section<T> =
+  | { readonly etat: "ok"; readonly lignes: ReadonlyArray<T> }
+  | { readonly etat: "indisponible"; readonly phrase: string };
+
+export interface VueAujourdhui {
+  /** « probleme » dès qu'un problème est listé ; « verification_incomplete » si rien n'est listé mais une source manque. */
+  readonly bilan: "probleme" | "verification_incomplete" | "calme";
+  readonly phraseBilan: string;
+  readonly faits: Section<FaitAujourdhui>;
+  readonly aValider: Section<AValider>;
+  readonly problemes: ReadonlyArray<Probleme>;
+  /** Ce qui n'a pas pu être vérifié (jamais présenté comme « rien à signaler »). */
+  readonly nonVerifie: ReadonlyArray<string>;
+  readonly taches: Section<LigneTache>;
+}
+
+const CHAMPS: Readonly<Record<string, string>> = {
+  metaTitle: "Titre dans Google",
+  metaDescription: "Description dans Google",
+  body: "Texte de l'article",
+};
+const FOURNISSEURS: Readonly<Record<string, string>> = {
+  openai: "OpenAI",
+  anthropic: "Claude (Anthropic)",
+  perplexity: "Perplexity",
+  unsplash: "Unsplash",
+  gpt_image: "Images OpenAI",
+};
+
+const ms = (iso: string): number => Date.parse(iso);
+const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+const pluriel = (n: number, un: string, plusieurs: string): string => (n > 1 ? plusieurs : un);
+
+function etatDeTache(dernier: PassageLu | null): EtatTache {
+  if (dernier === null) return "inconnu";
+  if (dernier.issue === "echec") return "echec";
+  if (dernier.issue === "fait") return "fait";
+  const motif = dernier.motif ?? "";
+  if (motif.includes("eteint")) return "eteinte";
+  if (motif.includes("non_branche")) return "non_branchee";
+  return "saute";
+}
+
+function phraseTache(etat: EtatTache, quand: string | null): string {
+  const le = quand === null ? "" : ` le ${jourFr(quand)}`;
+  switch (etat) {
+    case "fait":
+      return `Dernier passage${le}.`;
+    case "echec":
+      return `A échoué${le}.`;
+    case "eteinte":
+      return "Éteinte : elle ne tourne pas.";
+    case "non_branchee":
+      return "Pas encore branchée : elle ne tourne pas.";
+    case "saute":
+      return `Passée${le} sans rien faire (conditions non réunies).`;
+    case "inconnu":
+      return "Aucun passage retrouvé dans l'historique conservé : on ne sait pas.";
+  }
+}
+
+export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
+  const maintenant = ms(e.maintenant);
+  const nonVerifie: string[] = [];
+  const problemes: Probleme[] = [];
+
+  // 1) Ce qui a été fait.
+  let faits: Section<FaitAujourdhui>;
+  if (e.changements === null) {
+    faits = {
+      etat: "indisponible",
+      phrase: "La liste des changements des 7 derniers jours est indisponible pour l'instant.",
+    };
+    nonVerifie.push("les changements des 7 derniers jours");
+  } else {
+    const debut = maintenant - JOURS_FAITS * MS_JOUR;
+    const lignes = e.changements
+      .filter((c) => ms(c.appliqueeLe) >= debut)
+      .sort((a, b) => ms(b.appliqueeLe) - ms(a.appliqueeLe))
+      .map<FaitAujourdhui>((c) => ({
+        id: c.id,
+        page: c.page,
+        champ: CHAMPS[c.champ] ?? c.champ,
+        le: c.appliqueeLe,
+        // Le retour arrière existe (bouton « Annuler » de l'onglet des changements publiés) : on
+        // n'y renvoie que pour un changement encore appliqué ou en suivi.
+        annulation:
+          c.etat === "appliquee" || c.etat === "mesuree"
+            ? { onglet: "en_mesure", texte: "Annuler ce changement" }
+            : null,
+      }));
+    faits = { etat: "ok", lignes };
+  }
+
+  // 2) Ce qui attend une validation.
+  const aValiderLignes: AValider[] = [];
+  let aValiderIndispo = false;
+  if (e.propositions === null) {
+    aValiderIndispo = true;
+    nonVerifie.push("les textes proposés à valider");
+  } else if (e.propositions > 0) {
+    aValiderLignes.push({
+      id: "propositions",
+      phrase: `${e.propositions} ${pluriel(e.propositions, "texte proposé attend", "textes proposés attendent")} votre accord (titres et descriptions dans Google).`,
+      lien: { onglet: "propositions", texte: "Voir et décider" },
+    });
+  }
+  if (e.majArticles === null) {
+    nonVerifie.push("les mises à jour d'articles proposées");
+  } else if (e.majArticles !== "eteint" && e.majArticles > 0) {
+    aValiderLignes.push({
+      id: "maj-articles",
+      phrase: `${e.majArticles} ${pluriel(e.majArticles, "mise à jour d'article attend", "mises à jour d'articles attendent")} votre accord.`,
+      lien: { onglet: "propositions", texte: "Voir et décider" },
+    });
+  }
+  const aValider: Section<AValider> =
+    aValiderIndispo && aValiderLignes.length === 0
+      ? {
+          etat: "indisponible",
+          phrase: "La liste des propositions à valider est indisponible pour l'instant.",
+        }
+      : { etat: "ok", lignes: aValiderLignes };
+
+  // 3) Problèmes.
+  if (e.source === null) {
+    nonVerifie.push("l'arrivée des chiffres de Google");
+  } else if (e.source.etat === "en_retard") {
+    problemes.push({
+      id: "donnees-en-retard",
+      titre: `Les chiffres de Google sont en retard : ${e.source.explication}`,
+      quoiFaire:
+        "Ouvrez « Fiabilité des chiffres » pour voir les derniers imports. Si le retard continue demain, prévenez votre développeur.",
+      lien: { onglet: "sante", texte: "Voir les imports" },
+    });
+  } else if (e.source.etat === "indisponible") {
+    problemes.push({
+      id: "donnees-absentes",
+      titre: `Aucun chiffre de Google reçu : ${e.source.explication}`,
+      quoiFaire:
+        "Ouvrez « Fiabilité des chiffres » pour voir l'erreur. Prévenez votre développeur si elle revient.",
+      lien: { onglet: "sante", texte: "Voir les imports" },
+    });
+  }
+
+  let lignesTaches: Section<LigneTache>;
+  if (e.taches === null) {
+    lignesTaches = {
+      etat: "indisponible",
+      phrase:
+        "L'état des tâches est indisponible pour l'instant (la file de travail n'a pas répondu).",
+    };
+    nonVerifie.push("l'état des tâches automatiques");
+  } else {
+    const parCle = new Map(e.taches.map((t) => [t.cle, t.dernier]));
+    const lignes = CATALOGUE_TACHES.map<LigneTache>((t) => {
+      const dernier = parCle.get(t.cle) ?? null;
+      const etat = etatDeTache(dernier);
+      return {
+        cle: t.cle,
+        libelle: t.libelle,
+        cadence: t.cadence,
+        etat,
+        quand: dernier?.quand ?? null,
+        phrase: phraseTache(etat, dernier?.quand ?? null),
+      };
+    });
+    lignesTaches = { etat: "ok", lignes };
+    for (const t of CATALOGUE_TACHES) {
+      const l = lignes.find((x) => x.cle === t.cle)!;
+      if (
+        l.etat === "echec" &&
+        l.quand !== null &&
+        maintenant - ms(l.quand) <= JOURS_FAITS * MS_JOUR
+      ) {
+        problemes.push({
+          id: `echec-${t.cle}`,
+          titre: `La tâche « ${t.libelle} » a échoué le ${jourFr(l.quand)}.`,
+          quoiFaire:
+            "Elle repart d'elle-même à son prochain passage. Si elle échoue encore, prévenez votre développeur en citant son nom.",
+          lien: null,
+        });
+      } else if (
+        t.quotidienne &&
+        l.etat === "fait" &&
+        l.quand !== null &&
+        maintenant - ms(l.quand) > JOURS_ARRET * MS_JOUR
+      ) {
+        problemes.push({
+          id: `arret-${t.cle}`,
+          titre: `La tâche « ${t.libelle} » ne s'est pas exécutée depuis plus de ${JOURS_ARRET} jours (dernier passage le ${jourFr(l.quand)}).`,
+          quoiFaire: "Prévenez votre développeur : elle devrait tourner chaque jour.",
+          lien: null,
+        });
+      }
+    }
+  }
+
+  // Pages importantes absentes de Google.
+  if (e.indexation === null) {
+    nonVerifie.push("les pages absentes de Google");
+  } else {
+    const importantes = e.indexation.parType.filter(
+      (t) => TYPES_IMPORTANTS.includes(t.type) && t.nonIndexees > 0,
+    );
+    const total = importantes.reduce((s, t) => s + t.nonIndexees, 0);
+    if (total > 0) {
+      const exemples = e.indexation.parCouverture
+        .filter((g) => g.cle === "explore_non_indexe" || g.cle === "detecte_non_indexe")
+        .flatMap((g) => g.exemples)
+        .filter((c) => TYPES_IMPORTANTS.includes(typePageDepuisChemin(c)))
+        .slice(0, 3);
+      problemes.push({
+        id: "pages-non-indexees",
+        titre: `${total} ${pluriel(total, "page importante est", "pages importantes sont")} absente${total > 1 ? "s" : ""} de Google (parmi les pages contrôlées)${exemples.length ? ` — par exemple ${exemples.join(", ")}` : ""}.`,
+        quoiFaire:
+          "Ouvrez « Pages présentes dans Google » pour voir lesquelles. Si ça dure, demandez à votre développeur de vérifier ces pages.",
+        lien: { onglet: "indexation", texte: "Voir les pages concernées" },
+      });
+    }
+  }
+
+  // Dépense proche du plafond.
+  if (e.depenses === null) {
+    nonVerifie.push("la dépense des IA ce mois-ci");
+  } else {
+    for (const d of e.depenses) {
+      if (d.plafondUsd <= 0) continue;
+      const part = d.depenseUsd / d.plafondUsd;
+      if (part >= SEUIL_DEPENSE) {
+        const nom = FOURNISSEURS[d.fournisseur] ?? d.fournisseur;
+        const pct = Math.round(part * 100);
+        problemes.push({
+          id: `depense-${d.fournisseur}`,
+          titre:
+            part >= 1
+              ? `${nom} : le plafond du mois est atteint (${pct} %). La génération s'arrête.`
+              : `${nom} : ${pct} % du plafond du mois est déjà dépensé.`,
+          quoiFaire:
+            "Décidez si vous relevez le plafond dans les réglages des fournisseurs d'IA, ou si vous laissez l'outil s'arrêter jusqu'au mois prochain.",
+          lien: null,
+        });
+      }
+    }
+  }
+
+  const bilan: VueAujourdhui["bilan"] =
+    problemes.length > 0 ? "probleme" : nonVerifie.length > 0 ? "verification_incomplete" : "calme";
+  const phraseBilan =
+    bilan === "probleme"
+      ? `${problemes.length} ${pluriel(problemes.length, "point demande", "points demandent")} votre attention.`
+      : bilan === "verification_incomplete"
+        ? "Aucun problème repéré, mais certaines vérifications n'ont pas pu être faites (voir plus bas)."
+        : "Tout va bien : aucun problème repéré.";
+
+  return { bilan, phraseBilan, faits, aValider, problemes, nonVerifie, taches: lignesTaches };
+}

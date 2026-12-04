@@ -7,6 +7,8 @@
  * `null` = non lu (jamais 0). Aucune donnée personnelle.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { etatLectureMensuelle, type EtatLectureMensuelle } from "./lecture-manuelle";
+import { lireFiche, type RedisFiche } from "./lecture-manuelle-stockage";
 
 export type ApiGsc = "couvert" | "partiel" | "indisponible";
 
@@ -32,6 +34,8 @@ export interface PassageEquipe {
 export interface EquipeEcran {
   readonly onglets: OngletGscLu[];
   readonly rapports: PassageEquipe[];
+  /** Lecture mensuelle (lot 20). `null` = illisible (indisponible), jamais « rien à signaler ». */
+  readonly lectureMensuelle: EtatLectureMensuelle | null;
 }
 
 export const ONGLETS_GSC: readonly OngletGsc[] = [
@@ -148,7 +152,16 @@ export function resumerRapport(l: { key: string; value: unknown }): PassageEquip
 
 export async function lireEquipe(
   prisma: Pick<PrismaClient, "contentGenConfig">,
+  lecture?: { readonly redis: Pick<RedisFiche, "get">; readonly aujourdhui: string },
 ): Promise<EquipeEcran | null> {
+  let lectureMensuelle: EtatLectureMensuelle | null = null;
+  if (lecture) {
+    try {
+      lectureMensuelle = etatLectureMensuelle(await lireFiche(lecture.redis), lecture.aujourdhui);
+    } catch {
+      lectureMensuelle = null;
+    }
+  }
   try {
     const [brutsRapports, brutsLectures] = await Promise.all([
       prisma.contentGenConfig.findMany({
@@ -174,6 +187,7 @@ export async function lireEquipe(
     return {
       onglets: ONGLETS_GSC.map((o) => ({ ...o, luLe: lectures.get(o.cle) ?? null })),
       rapports,
+      lectureMensuelle,
     };
   } catch {
     return null;

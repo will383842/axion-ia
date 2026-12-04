@@ -205,3 +205,54 @@ export const GLOSSARY_FAQ_LINKS: Readonly<Record<string, readonly string[]>> = {
   "gemini-google": ["chatgpt-copilot-gemini-choisir"],
   "claude-anthropic": ["chatgpt-copilot-gemini-choisir"],
 };
+
+/** Longueur max d'un titre de fiche, marque comprise (V5b). */
+const TITRE_FICHE_MAX = 60;
+/** Longueur max d'une méta-description de fiche tirée de la définition (V5b). */
+const DESCRIPTION_FICHE_MAX = 155;
+
+/**
+ * Titre de fiche (V5b) : première forme qui tient en 60 caractères, marque comprise.
+ * Aucune fiche au-dessus de 60 ; le terme n'est jamais écrit en dur.
+ */
+export function glossaryMetaTitle(termLabel: string): string {
+  const formes = [
+    `${termLabel} : définition simple et exemple · Axion-IA`,
+    `${termLabel} : définition simple · Axion-IA`,
+    `${termLabel} : définition · Axion-IA`,
+    `${termLabel} · Axion-IA`,
+  ];
+  return formes.find((f) => f.length <= TITRE_FICHE_MAX) ?? formes[formes.length - 1]!;
+}
+
+/** Descriptions écrites à la main (termes à impressions), par `slug`. */
+const META_DESCRIPTIONS_MAIN: Readonly<Record<string, string>> = {
+  automatisation:
+    "L’automatisation confie à un logiciel les tâches répétitives, comme recopier une information ou envoyer un message. Définition simple et exemple.",
+  workflow:
+    "Un workflow (flux de travail) est la suite d’étapes par laquelle passe une tâche, de son déclenchement à son résultat. Définition simple, exemple et limites.",
+  "base-de-connaissances":
+    "Une base de connaissances rassemble les documents de référence d’une entreprise : procédures, fiches, réponses types. Définition simple, exemple et limites.",
+};
+
+/**
+ * Méta-description de fiche (V5b) : texte écrit à la main si présent ; sinon la
+ * définition si elle tient en 155 caractères ; sinon coupée à la dernière frontière
+ * de proposition (« : », « ; », « — ») entre le 100e et le 154e caractère, terminée
+ * par un point ; sinon coupée au dernier mot, avec « … ».
+ */
+export function glossaryMetaDescription(slug: string, definition: string): string {
+  const main = META_DESCRIPTIONS_MAIN[slug];
+  if (main) return main;
+  if (definition.length <= DESCRIPTION_FICHE_MAX) return definition;
+  const fenetre = definition.slice(0, DESCRIPTION_FICHE_MAX);
+  const frontiere = Math.max(
+    fenetre.lastIndexOf(":"),
+    fenetre.lastIndexOf(";"),
+    fenetre.lastIndexOf("—"),
+  );
+  if (frontiere >= 100) return `${definition.slice(0, frontiere).trim()}.`;
+  const coupe = definition.slice(0, DESCRIPTION_FICHE_MAX - 1);
+  const dernierEspace = coupe.lastIndexOf(" ");
+  return `${coupe.slice(0, dernierEspace > 0 ? dernierEspace : coupe.length).trim()}…`;
+}

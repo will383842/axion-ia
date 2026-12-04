@@ -58,6 +58,9 @@ describe("matrice PLAN § 5.1", () => {
   it("offre et légal : interdit", () => {
     expect(traitementPourPage("offre", "titre_meta")).toBe("interdit");
     expect(traitementPourPage("legal", "faq")).toBe("interdit");
+    for (const t of ["accueil", "journee_ia", "outil"]) {
+      expect(traitementPourPage(t, "titre_meta")).toBe("interdit");
+    }
   });
   it("ville et institutionnelle : recommandation, jamais d'écriture", () => {
     expect(traitementPourPage("ville", "titre_meta")).toBe("recommandation");

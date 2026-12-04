@@ -106,8 +106,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Communiqué déjà résolu dans la locale (plat) — plus de release.fr/.en.
   const copy = release;
 
-  // Description ≤ 160 chars (cap SERP Google).
-  const desc = copy.dek.length > 160 ? `${copy.dek.slice(0, 157).trim()}…` : copy.dek;
+  // Description ≤ 155 caractères : au-delà, coupée à la dernière fin de phrase ≤ 155, sinon au
+  // dernier mot entier, sans « … » (règle V5b/V6a).
+  const desc = (() => {
+    const dek = copy.dek;
+    if (dek.length <= 155) return dek;
+    const fenetre = dek.slice(0, 155);
+    const finPhrase = Math.max(
+      fenetre.lastIndexOf(". "),
+      fenetre.lastIndexOf("! "),
+      fenetre.lastIndexOf("? "),
+      fenetre.endsWith(".") ? fenetre.length - 1 : -1,
+    );
+    if (finPhrase > 0) return fenetre.slice(0, finPhrase + 1).trim();
+    const dernierEspace = fenetre.lastIndexOf(" ");
+    return fenetre.slice(0, dernierEspace > 0 ? dernierEspace : 155).trim();
+  })();
 
   const meta = await buildProductMetadata({
     locale: loc,

@@ -253,6 +253,15 @@ async function main() {
           (await import("@/server/seo-pilotage/actions/proposer-tache")).tachePropositions({
             prisma,
           }),
+        // Lot 22 : source « opportunités » de maj-articles. Propositions stockées dans Redis, à
+        // valider à l'écran ; éteinte sans `MAJ_ARTICLES_ACTIVE` ET `MAJ_ARTICLES_OPPORTUNITES`.
+        propositionsMaj: async ({ prisma }) => {
+          const [{ redis }, { tacheProposerMaj }] = await Promise.all([
+            import("@/lib/redis"),
+            import("@/server/seo-pilotage/maj-propositions/tache"),
+          ]);
+          return tacheProposerMaj({ prisma, redis });
+        },
       },
     ),
     // Chaîne éditoriale (C12) — suivi des résultats. TOUJOURS démarré, ÉTEINT par défaut : sans

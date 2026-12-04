@@ -49,6 +49,17 @@ import {
 
 /** Plafond de coût d'UNE réécriture (job porteur). Le plafond du jour est réglé par l'env. */
 export const PLAFOND_PORTEUR_MAJ_USD = 3;
+
+/**
+ * Plafond de sortie d'une réécriture, proportionné à l'article : ~3 caractères de HTML par jeton,
+ * marge de 40 % (la réécriture peut s'allonger jusqu'à 1800 mots) et 6000 jetons pour la réflexion
+ * et les métadonnées. Appel diffusé (flux) : 24 000 reste permis. Le plafond de coût par article
+ * (porteur) et par jour reste appliqué par la réservation, calée sur ce même plafond.
+ */
+export function plafondSortieReecriture(html: string): number {
+  const estime = Math.ceil((html.length / 3) * 1.4) + 6000;
+  return Math.min(24_000, Math.max(12_000, estime));
+}
 const PREFIXE = "maj-articles";
 const TYPE_ARTICLE_BLOG = "blog_article";
 
@@ -283,7 +294,7 @@ export function dependancesFileMaj(
               intentionDeRecherche: intention,
               texteActuel: article.html,
             }),
-            maxTokens: 12000,
+            maxTokens: plafondSortieReecriture(article.html),
           },
           "ecriture",
         );

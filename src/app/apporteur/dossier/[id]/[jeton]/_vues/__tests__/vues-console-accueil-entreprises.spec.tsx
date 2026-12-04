@@ -179,7 +179,9 @@ const ETATS: Record<string, Dossier> = {
 const accueil = async (d: Dossier, c: ContexteEspace) =>
   renderToStaticMarkup((await VueAccueil({ dossier: d, contexte: c })) ?? <></>);
 const entreprises = async (d: Dossier, c: ContexteEspace) =>
-  renderToStaticMarkup(await VueEntreprises({ dossier: d, contexte: c }));
+  renderToStaticMarkup(
+    await VueEntreprises({ dossier: d, contexte: c, declaration: () => sentinelle() }),
+  );
 
 const texte = (x: string) =>
   x
