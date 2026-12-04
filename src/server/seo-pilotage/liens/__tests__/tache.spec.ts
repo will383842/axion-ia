@@ -103,3 +103,19 @@ describe("analyserGraphe", () => {
     expect(analyserGraphe([{ chemin: "/x", liens: [] }]).inatteignables).toBe(1);
   });
 });
+
+describe("liens/tache — nits relecture 1c", () => {
+  it("graphe vide → « indisponible » ; clé Bing lue via deps.env", async () => {
+    const bing = vi.fn(async () => [{ page: "/a", liens: 1 }]);
+    const r = await tacheLiens({
+      sources: { ...sources(), lireGrapheInterne: async () => [], lireLiensEntrantsBing: bing },
+      env: { LIENS_PILOTAGE_ENABLED: "true", BING_WMT_API_KEY: "k" },
+    });
+    expect(r.issue).toBe("fait");
+    if (r.issue === "fait") {
+      expect(r.graphe).toBe("indisponible");
+      expect(r.bing).toBe("lu");
+    }
+    expect(bing).toHaveBeenCalled();
+  });
+});

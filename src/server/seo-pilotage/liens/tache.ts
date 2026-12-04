@@ -124,19 +124,24 @@ async function sans<T>(f: () => Promise<T | null>): Promise<T | null> {
   }
 }
 
-export async function tacheLiens(deps: { readonly sources: SourcesLiens }): Promise<IssueLiens> {
-  if (!liensActif()) return { issue: "saute", motif: "liens_eteint" };
+export async function tacheLiens(deps: {
+  readonly sources: SourcesLiens;
+  readonly env?: Readonly<Record<string, string | undefined>>;
+}): Promise<IssueLiens> {
+  const env = deps.env ?? process.env;
+  if (!liensActif(env)) return { issue: "saute", motif: "liens_eteint" };
   const { sources } = deps;
 
   const pages = await sans(sources.lireGrapheInterne);
-  const g = pages ? analyserGraphe(pages) : null;
+  // Un graphe vide n'est pas une lecture : « indisponible ».
+  const g = pages && pages.length > 0 ? analyserGraphe(pages) : null;
 
   const brut = await sans(sources.lireCsv);
   const csv = brut ? lireExportGsc(brut) : null;
   const csvLu = csv !== null && csv.ok;
 
   // Clé absente : « indisponible » AVANT tout appel.
-  const bingPrets = Boolean(process.env["BING_WMT_API_KEY"]);
+  const bingPrets = Boolean(env["BING_WMT_API_KEY"]);
   const bing = bingPrets ? await sans(sources.lireLiensEntrantsBing) : null;
 
   return {

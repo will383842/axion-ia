@@ -225,3 +225,50 @@ export function bingWmtGetPageStats() {
 export function bingWmtGetQueryStats() {
   return lireStats("GetQueryStats");
 }
+
+// ─── Lot 21 : liens ENTRANTS par page ────────────────────────────────────────
+// Méthode `GetLinkCounts` (paginée par `page`, 0 = première). Comme pour P17, la documentation
+// officielle n'a pas pu être relue d'ici : noms et champs (`Links`/`Details` → `Url`, `Count`,
+// `TotalPages`) à confirmer au premier relevé réel ; toute forme inattendue rend `null`.
+
+export interface BingWmtLienEntrant {
+  /** URL de la page du site qui reçoit les liens. */
+  readonly url: string;
+  /** Nombre de liens entrants. */
+  readonly liens: number;
+}
+
+const PAGES_LIENS_MAX = 5;
+
+/** Liens entrants par page (bornés à 5 pages de réponse). `null` si clé absente, erreur ou forme inconnue. */
+export async function bingWmtGetLinkCounts(): Promise<ReadonlyArray<BingWmtLienEntrant> | null> {
+  const apiKey = process.env["BING_WMT_API_KEY"];
+  if (!apiKey) return null;
+  const siteUrl = process.env["NEXT_PUBLIC_SITE_URL"] ?? DEFAULT_SITE_URL;
+  const out: BingWmtLienEntrant[] = [];
+  try {
+    for (let page = 0; page < PAGES_LIENS_MAX; page++) {
+      const url = `${BING_WMT_API}/GetLinkCounts?apikey=${encodeURIComponent(apiKey)}&siteUrl=${encodeURIComponent(siteUrl)}&page=${page}`;
+      const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(15_000) });
+      if (!res.ok) {
+        console.error(`[bing-wmt-client] GetLinkCounts ${res.status}`);
+        return null;
+      }
+      const data = (await res.json()) as { d?: Record<string, unknown> };
+      const d = data.d;
+      const lignes = d && (Array.isArray(d["Links"]) ? d["Links"] : d["Details"]);
+      if (!Array.isArray(lignes)) return null;
+      for (const l of lignes as Array<Record<string, unknown>>) {
+        if (typeof l["Url"] === "string" && typeof l["Count"] === "number") {
+          out.push({ url: l["Url"], liens: l["Count"] });
+        }
+      }
+      const total = typeof d?.["TotalPages"] === "number" ? d["TotalPages"] : 1;
+      if (page + 1 >= total) break;
+    }
+    return out;
+  } catch (err) {
+    console.error(`[bing-wmt-client] GetLinkCounts error: ${errName(err)}`);
+    return null;
+  }
+}
