@@ -134,3 +134,22 @@ describe("tâche meta-statiques", () => {
     expect(r).toMatchObject({ creees: 0, dejaLa: 1 });
   });
 });
+
+describe("champ alt (lot 28)", () => {
+  it("le registre accepte `alt`, mesuré comme page_statique", async () => {
+    const { CHAMPS_META, lireRegistre } = await import("../registre");
+    expect([...CHAMPS_META]).toContain("alt");
+    const r = lireRegistre([
+      {
+        url: "/fr/galerie",
+        champ: "alt",
+        avant: "",
+        apres: "Atelier IA",
+        misEnLigneLe: "2026-12-01",
+        pr: 7,
+      },
+    ]);
+    expect(r.entrees).toHaveLength(1);
+    expect(r.ignorees).toBe(0);
+  });
+});
