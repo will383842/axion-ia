@@ -77,6 +77,21 @@ export interface OutputViolation {
   readonly reason: string;
 }
 
+/**
+ * Formules que le chatbot ne doit jamais dire (règles de communication) : la garde générale
+ * ne les couvre pas toutes. Le code sert de valeur de violation.
+ */
+const MOTIFS_CHATBOT: ReadonlyArray<{ readonly code: string; readonly re: RegExp }> = [
+  {
+    code: "journee-ia-a-distance",
+    // Une négation (« jamais à distance », « pas en visio ») ou un changement de proposition
+    // (. ; :) entre « Journée IA » et le mot visé ne déclenche pas : la phrase nie le distanciel.
+    re: /journ[ée]e ia(?:(?!\b(?:jamais|pas|ni|non|aucun|aucune)\b)[^.;:]){0,80}?(?:visio|à distance|distanciel)/i,
+  },
+  { code: "freelance", re: /\bfreelance\b/i },
+  { code: "france-metropolitaine", re: /m[ée]tropolitaine/i },
+];
+
 export interface OutputGuardResult {
   readonly ok: boolean;
   readonly violations: ReadonlyArray<OutputViolation>;
@@ -202,6 +217,17 @@ export function verifyOutput(text: string, opts: VerifyOutputOptions = {}): Outp
       value: i.code,
       reason: `interdit de publication (${i.code}) : « ${i.extrait} »`,
     });
+  }
+
+  for (const { code, re } of MOTIFS_CHATBOT) {
+    const m = re.exec(text);
+    if (m) {
+      violations.push({
+        type: "interdit",
+        value: code,
+        reason: `interdit de publication (${code}) : « ${m[0]} »`,
+      });
+    }
   }
 
   return { ok: violations.length === 0, violations };

@@ -29,6 +29,7 @@ interface PageProps {
 // arrive avec la PR 1353 (place réservée juste après « Dossier en cours »).
 const ONGLETS = [
   { cle: "actifs", libelle: "Actifs", statuts: ["signe"] },
+  { cle: "a_verifier", libelle: "À vérifier", statuts: ["a_verifier"] },
   {
     cle: "en_cours",
     libelle: "Dossier en cours",
@@ -100,7 +101,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
         <AdminStatCard
           label="À vérifier"
           value={compte(["a_verifier"])}
-          href={`${base}?onglet=en_cours`}
+          href={`${base}?onglet=a_verifier`}
         />
         <AdminStatCard
           label="Dossier en cours"
@@ -145,6 +146,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
               <tr>
                 <th className="p-[var(--space-admin-3)]">Apporteur</th>
                 <th className="p-[var(--space-admin-3)]">État</th>
+                <th className="p-[var(--space-admin-3)]">Pièces à juger</th>
                 <th className="p-[var(--space-admin-3)]">Entreprises</th>
                 <th className="p-[var(--space-admin-3)]">À verser</th>
                 <th className="p-[var(--space-admin-3)]">Versé</th>
@@ -172,6 +174,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
                     ) : null}
                   </td>
                   <td className="p-[var(--space-admin-3)]">{LIBELLE_STATUT_APPORTEUR[a.statut]}</td>
+                  <td className="p-[var(--space-admin-3)]">{a.piecesAJuger}</td>
                   <td className="p-[var(--space-admin-3)]">{a.entreprises}</td>
                   <td className="p-[var(--space-admin-3)]">{euros(a.commissionsDuesCents)}</td>
                   <td className="p-[var(--space-admin-3)]">{euros(a.commissionsVerseesCents)}</td>

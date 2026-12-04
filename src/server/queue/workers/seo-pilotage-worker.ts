@@ -16,7 +16,9 @@
  * `purge` (dimanche), `recalcul` (P6a, 07 h 07 : champs existants depuis l'historique, sans appel
  * Google), `inspection` (07 h, rotation d'inspection d'URL sous quota partagé), `robots-ia` (P10 :
  * passages des robots d'IA, agrégats Cloudflare ; sans jeton Cloudflare la tâche saute, « indisponible »),
- * `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
+ * `opportunites` (lot 1 SEO-GSC, lundi 10 h 07 : analyse P7 des agrégats, écriture idempotente dans
+ * `seo_opportunites`), `propositions` et `mesure-effets` (noms posés au lot 1, sautent « non branché »
+ * tant qu'un lot suivant n'injecte pas son module), `citabilite` (lot 9, lundi 11 h 37 : note P12 par page, éteinte par `CITABILITE_ENABLED`), `bing-releve` (P17, lundi 08 h 37 : relevé Bing par page et par semaine ; éteint par `BING_RELEVE_ENABLED`,
  * saute avec « clé Bing absente du worker » si `BING_WMT_API_KEY` n'est pas transmise au worker).
  * Des NOMBRES seulement dans les journaux : jamais une requête de recherche,
  * jamais un nom.
@@ -49,6 +51,12 @@ export const TACHES_SEO_PILOTAGE = [
   "robots-ia",
   "panel-geo",
   "bing-releve",
+  // Lot 1 SEO-GSC : posées d'un coup, À LA FIN (un ancien worker les ignore : tâche inconnue).
+  "opportunites",
+  "propositions",
+  "mesure-effets",
+  // Lot 9 : score de citabilité hebdomadaire, À LA FIN (un ancien worker l'ignore).
+  "citabilite",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -85,6 +93,19 @@ export type LirePagesBingInjectee = () => Promise<ReadonlyArray<{
   readonly position: number;
 }> | null>;
 
+/**
+ * Tâche d'un lot suivant (propositions, mesure d'effets), INJECTÉE par `worker.ts` comme le panel
+ * GEO. Absente : la tâche saute « non branché », sans erreur.
+ */
+export type TacheInjectee = (deps: {
+  readonly prisma: (typeof import("@/lib/prisma"))["prisma"];
+}) => Promise<{ readonly issue: "saute"; readonly motif: string } | { readonly issue: "fait" }>;
+
+export interface TachesInjectees {
+  readonly propositions?: TacheInjectee;
+  readonly mesureEffets?: TacheInjectee;
+}
+
 function estTacheConnue(t: unknown): t is TacheSeoPilotage {
   return (TACHES_SEO_PILOTAGE as ReadonlyArray<unknown>).includes(t);
 }
@@ -93,6 +114,7 @@ export async function runSeoPilotageJob(
   job: Pick<Job<SeoPilotageJobData>, "data">,
   panelGeo?: TachePanelGeoInjectee,
   lirePagesBing?: LirePagesBingInjectee,
+  autres?: TachesInjectees,
 ): Promise<IssueJob> {
   const tache: unknown = job.data?.tache;
   if (!estTacheConnue(tache)) {
@@ -107,6 +129,15 @@ export async function runSeoPilotageJob(
   if (buildStub()) {
     console.log("[seo-pilotage-worker] build stub : saut.");
     return { issue: "saute", motif: "stub" };
+  }
+
+  // Non branchées : saut AVANT toute lecture de base (le lot qui les branche injecte son module).
+  if (
+    (tache === "propositions" && !autres?.propositions) ||
+    (tache === "mesure-effets" && !autres?.mesureEffets)
+  ) {
+    console.log(`[seo-pilotage-worker] ${tache} sauté : non branché.`);
+    return { issue: "saute", motif: "non_branche" };
   }
 
   try {
@@ -181,6 +212,44 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "opportunites") {
+      const { tacheOpportunites } = await import("@/server/seo-pilotage/opportunites/tache");
+      const b = await tacheOpportunites({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] opportunites sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une requête ni une URL.
+      console.log(
+        `[seo-pilotage-worker] opportunites (${mode}) : semaine ${b.semaine}, ${b.propositions} proposition(s), ` +
+          `${b.signalements} signalement(s), ${b.ecrites} ligne(s) écrite(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "citabilite") {
+      const { tacheCitabilite } = await import("@/server/seo-pilotage/citabilite/tache");
+      const b = await tacheCitabilite({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] citabilite sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais un chemin ni une URL.
+      console.log(
+        `[seo-pilotage-worker] citabilite (${mode}) : ${b.pages} page(s), ${b.notees} notée(s), ${b.echecs} illisible(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "propositions" || tache === "mesure-effets") {
+      const injectee = tache === "propositions" ? autres?.propositions : autres?.mesureEffets;
+      if (!injectee) return { issue: "saute", motif: "non_branche" };
+      const b = await injectee({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] ${tache} sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(`[seo-pilotage-worker] ${tache} (${mode}) : fait`);
+      return { issue: "fait", tache };
+    }
     if (tache === "panel-geo") {
       if (!panelGeo) return { issue: "saute", motif: "panel_non_branche" };
       const b = await panelGeo({ prisma });
@@ -246,6 +315,7 @@ let workerInstance: Worker<SeoPilotageJobData> | null = null;
 export function startSeoPilotageWorker(
   panelGeo?: TachePanelGeoInjectee,
   lirePagesBing?: LirePagesBingInjectee,
+  autres?: TachesInjectees,
 ): Worker<SeoPilotageJobData> {
   if (workerInstance) return workerInstance;
   const redisUrl = process.env.REDIS_URL;
@@ -253,7 +323,7 @@ export function startSeoPilotageWorker(
 
   workerInstance = new Worker<SeoPilotageJobData>(
     SEO_PILOTAGE_QUEUE_NAME,
-    (j) => runSeoPilotageJob(j, panelGeo, lirePagesBing),
+    (j) => runSeoPilotageJob(j, panelGeo, lirePagesBing, autres),
     {
       connection: { url: redisUrl },
       // Un seul passage à la fois : l'ingestion et le rattrapage ne se chevauchent jamais.

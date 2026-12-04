@@ -66,7 +66,11 @@ import {
   lirePhotoCourante,
   lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
-import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
+import {
+  STATUTS_JURIDIQUES,
+  euros,
+  piecesObligatoiresManquantes,
+} from "@/features/apporteurs-reseau/regles";
 import {
   CLE_REGISTRE_INDISPONIBLE,
   CLE_REGISTRE_RAISON,
@@ -224,7 +228,9 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           const dernier = await lireSuiviDemandePieces(d.id).catch(() => null);
           return {
             lignes: prep?.ok ? ((prep.envoi.payload.piecesARenvoyer as string[]) ?? []) : [],
-            suivi: dernier ? { etat: dernier.etat, le: jour(dernier.le) } : null,
+            suivi: dernier
+              ? { etat: dernier.etat, le: jour(dernier.le), emailLogId: dernier.emailLogId }
+              : null,
             dejaEnvoyee: prep?.ok ? prep.dejaEnvoyeLe !== null : false,
           };
         })()
@@ -320,7 +326,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
             <p className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
               Vérifiez chaque pièce, relisez le contrat signé, puis choisissez.
             </p>
-            <DecisionDossier apporteurId={d.id} />
+            <DecisionDossier
+              apporteurId={d.id}
+              piecesManquantes={piecesObligatoiresManquantes(d.pieces)}
+            />
           </AdminCard>
         ) : null}
       </BlocDecision>
@@ -426,6 +435,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               pieces={pieces}
               modifiable={aVerifier || d.statut === "signe"}
               demande={demandePieces}
+              baseEmailsEnvoyes={voitEmails ? baseEmails : null}
             />
           ) : (
             <p className="text-[color:var(--color-admin-fg-muted)]">

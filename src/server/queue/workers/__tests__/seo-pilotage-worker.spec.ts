@@ -23,6 +23,8 @@ const tacheRecalcul = vi.fn();
 vi.mock("@/server/seo-pilotage/recalcul", () => ({ tacheRecalcul }));
 const tacheInspection = vi.fn();
 vi.mock("@/server/seo-pilotage/inspection/tache", () => ({ tacheInspection }));
+const tacheOpportunites = vi.fn();
+vi.mock("@/server/seo-pilotage/opportunites/tache", () => ({ tacheOpportunites }));
 vi.mock("@/lib/redis", () => ({ redis: {} }));
 const lireMode = vi.fn(async () => "observation");
 vi.mock("@/server/seo-pilotage/interrupteur", async (orig) => ({
@@ -58,6 +60,13 @@ describe("worker seo-pilotage", () => {
       arret: null,
     });
     tacheRecalcul.mockResolvedValue({ issue: "fait", routesMisesAJour: 0, motsCles: 0 });
+    tacheOpportunites.mockResolvedValue({
+      issue: "fait",
+      semaine: "2026-11-30",
+      propositions: 2,
+      signalements: 1,
+      ecrites: 3,
+    });
     tacheInspection.mockResolvedValue({
       inspectees: 0,
       ecrites: 0,
@@ -84,6 +93,10 @@ describe("worker seo-pilotage", () => {
       "robots-ia",
       "panel-geo",
       "bing-releve",
+      "opportunites",
+      "propositions",
+      "mesure-effets",
+      "citabilite",
     ]) {
       expect(await runSeoPilotageJob(job(t))).toEqual({
         issue: "saute",
@@ -100,6 +113,7 @@ describe("worker seo-pilotage", () => {
     expect(tachePurge).not.toHaveBeenCalled();
     expect(tacheRecalcul).not.toHaveBeenCalled();
     expect(tacheInspection).not.toHaveBeenCalled();
+    expect(tacheOpportunites).not.toHaveBeenCalled();
   });
 
   it("build stub : saut, base non touchée", async () => {
@@ -121,7 +135,9 @@ describe("worker seo-pilotage", () => {
       tacheInspection.mockRejectedValueOnce(err);
       tacheRobotsIa.mockRejectedValueOnce(err);
       tachePanelGeo.mockRejectedValueOnce(err);
+      tacheOpportunites.mockRejectedValueOnce(err);
       for (const t of [
+        "opportunites",
         "ingestion-gsc",
         "rattrapage-gsc",
         "purge",
@@ -282,10 +298,59 @@ describe("worker seo-pilotage", () => {
     expect(await lancer(job("panel-geo"))).toEqual({ issue: "saute", motif: "panel_non_branche" });
   });
 
+  it("opportunites : allumé, aiguillée vers la tâche P7 ; historique incomplet = saut sans échec", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    expect(await runSeoPilotageJob(job("opportunites"))).toEqual({
+      issue: "fait",
+      tache: "opportunites",
+    });
+    tacheOpportunites.mockResolvedValueOnce({ issue: "saute", motif: "historique_incomplet" });
+    expect(await runSeoPilotageJob(job("opportunites"))).toEqual({
+      issue: "saute",
+      motif: "historique_incomplet",
+    });
+    expect(tacheOpportunites).toHaveBeenCalledTimes(2);
+  });
+
+  it("propositions et mesure-effets : « non branché », saut journalisé, sans erreur ni accès base", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    for (const t of ["propositions", "mesure-effets"]) {
+      expect(await runSeoPilotageJob(job(t))).toEqual({ issue: "saute", motif: "non_branche" });
+    }
+    const lignes = [...log.mock.calls, ...warn.mock.calls].map((c) => String(c[0]));
+    expect(lignes.some((l) => l.includes("propositions") && l.includes("non branché"))).toBe(true);
+    expect(lignes.some((l) => l.includes("mesure-effets") && l.includes("non branché"))).toBe(true);
+    expect(err).not.toHaveBeenCalled();
+    expect(accesBase).not.toHaveBeenCalled();
+    log.mockRestore();
+    warn.mockRestore();
+    err.mockRestore();
+  });
+
+  it("propositions et mesure-effets : un module injecté par un lot suivant est appelé", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    const propositions = vi.fn(async () => ({ issue: "fait" as const }));
+    const mesureEffets = vi.fn(async () => ({ issue: "saute" as const, motif: "pas_de_mesure" }));
+    const autres = { propositions, mesureEffets } as never;
+    expect(await lancer(job("propositions"), undefined, undefined, autres)).toEqual({
+      issue: "fait",
+      tache: "propositions",
+    });
+    expect(await lancer(job("mesure-effets"), undefined, undefined, autres)).toEqual({
+      issue: "saute",
+      motif: "pas_de_mesure",
+    });
+    expect(propositions).toHaveBeenCalledTimes(1);
+    expect(mesureEffets).toHaveBeenCalledTimes(1);
+  });
+
   it("une tâche inconnue est journalisée et IGNORÉE, même allumé, sans rien lancer", async () => {
     process.env.CONTENT_PILOTAGE_SEO = "true";
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    for (const t of ["opportunites", "", undefined, 42, "ingestion-gsc\nINJECTE"]) {
+    for (const t of ["tache-future", "", undefined, 42, "ingestion-gsc\nINJECTE"]) {
       expect(await runSeoPilotageJob(job(t))).toEqual({ issue: "ignoree" });
     }
     expect(warn).toHaveBeenCalledTimes(5);

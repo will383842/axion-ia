@@ -86,6 +86,7 @@ function LignePiece({
       );
     });
   const p = PASTILLE[piece.statut];
+  const nomPiece = `${LIBELLE_PIECE[piece.type]}${piece.type === "autre" && piece.libelle ? ` : ${piece.libelle}` : ""}`;
   return (
     <li className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]">
       <div className="flex flex-wrap items-center justify-between gap-[var(--space-admin-2)]">
@@ -110,7 +111,7 @@ function LignePiece({
       <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
         {piece.purgee ? (
           <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-            Purgée après vérification
+            Fichier effacé après vérification
           </span>
         ) : piece.lienOuvrir ? (
           <>
@@ -130,13 +131,14 @@ function LignePiece({
           </>
         ) : (
           <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-            Fichier supprimé après vérification
+            Fichier effacé après vérification
           </span>
         )}
         {onRemplacer ? (
           <button
             type="button"
             className="admin-button-secondary"
+            aria-label={`Remplacer : ${nomPiece}`}
             onClick={() =>
               onRemplacer({
                 type: piece.type,
@@ -148,29 +150,35 @@ function LignePiece({
             Remplacer
           </button>
         ) : null}
-        {modifiable ? (
+        {modifiable && !piece.purgee ? (
           <>
-            <button
-              type="button"
-              className="admin-button"
-              disabled={enCours}
-              onClick={() => juger("conforme")}
-            >
-              Conforme
-            </button>
-            <select
-              aria-label="Motif"
-              className="admin-select"
-              value={motif}
-              onChange={(e) => setMotif(e.target.value)}
-              disabled={enCours}
-            >
-              {MOTIFS_A_RETRANSMETTRE.map((m) => (
-                <option key={m.valeur} value={m.valeur}>
-                  {m.libelle}
-                </option>
-              ))}
-            </select>
+            {piece.statut !== "conforme" ? (
+              <button
+                type="button"
+                className="admin-button"
+                disabled={enCours}
+                aria-label={`Marquer conforme : ${nomPiece}`}
+                onClick={() => juger("conforme")}
+              >
+                {enCours ? "Enregistrement…" : "Conforme"}
+              </button>
+            ) : null}
+            <label className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+              Motif du renvoi{" "}
+              <select
+                aria-label={`Motif du renvoi : ${nomPiece}`}
+                className="admin-select"
+                value={motif}
+                onChange={(e) => setMotif(e.target.value)}
+                disabled={enCours}
+              >
+                {MOTIFS_A_RETRANSMETTRE.map((m) => (
+                  <option key={m.valeur} value={m.valeur}>
+                    {m.libelle}
+                  </option>
+                ))}
+              </select>
+            </label>
             {piece.type === "rib" && motif === "mauvais_nom" ? (
               <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
                 Un RIB au mauvais nom se corrige par « À compléter » : il n&apos;est pas redemandé
@@ -181,6 +189,7 @@ function LignePiece({
               type="button"
               className="admin-button-secondary"
               disabled={enCours}
+              aria-label={`Demander de renvoyer : ${nomPiece}`}
               onClick={() => juger("a_retransmettre")}
             >
               À retransmettre
@@ -198,7 +207,11 @@ export interface DemandePiecesAffichee {
   /** Lignes de l'e-mail unique (pièces à retransmettre + Kbis si le registre est muet). */
   lignes: string[];
   /** Dernier envoi lu au journal des e-mails : « Demande envoyée le … » ou « Échec ». */
-  suivi: { etat: "envoyee" | "echec"; le: string } | null;
+  suivi: {
+    etat: "envoyee" | "echec" | "rejetee" | "annulee" | "en_attente";
+    le: string;
+    emailLogId?: string | null;
+  } | null;
   /** La MÊME liste est déjà partie : un nouvel envoi demande confirmation. */
   dejaEnvoyee: boolean;
 }
@@ -206,9 +219,11 @@ export interface DemandePiecesAffichee {
 function DemandePieces({
   apporteurId,
   demande,
+  baseEmailsEnvoyes = null,
 }: {
   apporteurId: string;
   demande: DemandePiecesAffichee;
+  baseEmailsEnvoyes?: string | null;
 }) {
   const onReussite = useSignalerReussite();
   const [email, setEmail] = useState<EmailApercu | null>(null);
@@ -274,14 +289,31 @@ function DemandePieces({
           {demande.suivi ? (
             <p
               className={
-                demande.suivi.etat === "echec"
+                demande.suivi.etat === "echec" || demande.suivi.etat === "rejetee"
                   ? "font-semibold text-[color:var(--color-admin-destructive-fg)]"
                   : "text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]"
               }
             >
               {demande.suivi.etat === "echec"
                 ? "Échec : réessayer."
-                : `Demande envoyée le ${demande.suivi.le}.`}
+                : demande.suivi.etat === "rejetee"
+                  ? "Demande rejetée par la messagerie du destinataire : réessayer."
+                  : demande.suivi.etat === "annulee"
+                    ? `Envoi annulé (enregistré le ${demande.suivi.le}).`
+                    : demande.suivi.etat === "en_attente"
+                      ? `Demande en attente d'envoi (enregistrée le ${demande.suivi.le}).`
+                      : `Demande envoyée le ${demande.suivi.le}.`}
+              {demande.suivi.emailLogId && baseEmailsEnvoyes ? (
+                <>
+                  {" "}
+                  <a
+                    className="underline"
+                    href={`${baseEmailsEnvoyes}/${demande.suivi.emailLogId}`}
+                  >
+                    {demande.suivi.etat === "envoyee" ? "Voir l'e-mail envoyé" : "Voir l'e-mail"}
+                  </a>
+                </>
+              ) : null}
             </p>
           ) : null}
           {!email ? (
@@ -332,12 +364,15 @@ export function PiecesVerification({
   pieces,
   modifiable,
   demande,
+  baseEmailsEnvoyes = null,
 }: {
   apporteurId: string;
   pieces: PieceAffichee[];
   modifiable: boolean;
   /** Dossier « à vérifier » seulement : bloc « Demander les pièces à l'apporteur ». */
   demande?: DemandePiecesAffichee | undefined;
+  /** Base du journal des e-mails envoyés (rôles autorisés) : lien « Voir l'e-mail envoyé ». */
+  baseEmailsEnvoyes?: string | null;
 }) {
   const [cible, setCible] = useState<CibleDepot | null>(null);
   return (
@@ -364,7 +399,13 @@ export function PiecesVerification({
         apporteurId={apporteurId}
         cible={cible}
       />
-      {demande ? <DemandePieces apporteurId={apporteurId} demande={demande} /> : null}
+      {demande ? (
+        <DemandePieces
+          apporteurId={apporteurId}
+          demande={demande}
+          baseEmailsEnvoyes={baseEmailsEnvoyes}
+        />
+      ) : null}
     </div>
   );
 }

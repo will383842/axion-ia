@@ -638,6 +638,9 @@ export const env = createEnv({
     // Cf. _AUDIT/PROMPT-CONTENT-GENERATOR-MASTER-2026.md § 24.1 + Annexe A.
     OPENAI_API_KEY: z.string().optional(),
     ANTHROPIC_API_KEY: z.string().optional(),
+    ANTHROPIC_API_KEY_2: z.string().optional(),
+    ANTHROPIC_API_KEY_3: z.string().optional(),
+    ANTHROPIC_KEY_ORDER_CONTENT_GEN: z.string().optional(),
     // Types de contenu autorisés via Claude (interrupteur général : CONTENT_GEN_BLOG_CLAUDE).
     // Absent/vide/`blog` = les 4 types blog ; `tous` ; ou liste de types séparés par des
     // virgules (type inconnu ignoré + avertissement). Cf. providers/types-claude.ts.
@@ -989,6 +992,9 @@ export const env = createEnv({
     // Content Generator V1 (Sprint 1 Day 1 AGT-B)
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    ANTHROPIC_API_KEY_2: process.env.ANTHROPIC_API_KEY_2,
+    ANTHROPIC_API_KEY_3: process.env.ANTHROPIC_API_KEY_3,
+    ANTHROPIC_KEY_ORDER_CONTENT_GEN: process.env.ANTHROPIC_KEY_ORDER_CONTENT_GEN,
     CONTENT_GEN_CLAUDE_TYPES: process.env.CONTENT_GEN_CLAUDE_TYPES,
     CONTENT_GEN_FACTCHECK_CLAUDE: process.env.CONTENT_GEN_FACTCHECK_CLAUDE,
     CONTENT_FIDELITY_CHECK: process.env.CONTENT_FIDELITY_CHECK,

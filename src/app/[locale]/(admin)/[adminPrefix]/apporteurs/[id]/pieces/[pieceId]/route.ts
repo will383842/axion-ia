@@ -15,6 +15,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { entetesPiece } from "@/features/apporteurs-reseau/entetes-piece";
 import { lireOctetsPiece } from "@/features/apporteurs-reseau/requetes-console";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
+import { prisma } from "@/lib/prisma";
 import { analyserOctets } from "@/server/careers/clamav";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import { peutVoirPhotoApporteur } from "@/server/auth/habilitations";
@@ -61,6 +63,20 @@ export async function GET(
       503,
       "La vérification antivirus est momentanément indisponible. Réessayez dans quelques minutes.",
     );
+  }
+  // Trace de l'ouverture (qui, quelle pièce, quel type) : jamais bloquante, jamais de nom de fichier.
+  try {
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: UUID.test(session.user.id) ? session.user.id : null,
+        action: "apporteur_reseau.piece_ouverte",
+        targetType: "apporteur_reseau",
+        targetId: id.toLowerCase(),
+        changes: { pieceId: pieceId.toLowerCase(), type: p.type },
+      },
+    });
+  } catch (err) {
+    signalerErreurReseau("apporteurs-piece:ouverture-journal", err);
   }
   return new NextResponse(p.octets as unknown as BodyInit, {
     status: 200,
