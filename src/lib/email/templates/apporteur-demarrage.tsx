@@ -349,7 +349,7 @@ export const COPY_DEMARRAGE = {
     subject: "Deux documents pour vos commissions",
     title: "Deux documents à nous transmettre",
     preview:
-      "Votre attestation URSSAF et votre extrait d'immatriculation, à déposer avec votre lien personnel.",
+      "Votre attestation URSSAF et votre justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE), à déposer avec votre lien personnel.",
     premiere:
       "Bonne nouvelle : vos commissions approchent 5 000 €. À partir de ce montant, la loi nous demande deux documents (articles L.8222-1 et D.8222-5 du code du travail) :",
     renouvellement:

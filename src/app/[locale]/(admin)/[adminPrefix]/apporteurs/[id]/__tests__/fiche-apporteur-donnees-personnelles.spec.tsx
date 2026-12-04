@@ -212,9 +212,9 @@ describe("fiche apporteur : données personnelles selon le rôle", () => {
     expect(html).toContain("Camille Durand");
   });
 
-  it("une pièce purgée affiche « Purgée après vérification », sans lien ni bouton Ouvrir", async () => {
+  it("une pièce purgée affiche « Fichier effacé après vérification », sans lien ni bouton Ouvrir", async () => {
     const html = await rendre("admin");
-    expect(html).toContain("Purgée après vérification");
+    expect(html).toContain("Fichier effacé après vérification");
     expect(html).not.toContain('aaaaaaaa-1111-4222-8333-444455556666"');
     expect(html).toContain("/pieces/bbbbbbbb-1111-4222-8333-444455556666");
     expect(html.match(/>Ouvrir</g)).toHaveLength(1);

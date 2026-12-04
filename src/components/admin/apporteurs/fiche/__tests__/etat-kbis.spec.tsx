@@ -37,6 +37,8 @@ describe("EtatKbis : la raison du registre est branchée sur la fiche", () => {
     rerender(<EtatKbis raison="indisponible" piece="a_retransmettre" />);
     expect(screen.getByTestId("etat-kbis")).toHaveTextContent("à retransmettre");
     rerender(<EtatKbis raison="indisponible" piece="conforme" />);
-    expect(screen.getByTestId("etat-kbis")).toHaveTextContent("Kbis conforme");
+    expect(screen.getByTestId("etat-kbis")).toHaveTextContent(
+      "Justificatif d'immatriculation conforme",
+    );
   });
 });
