@@ -8,6 +8,7 @@ import type { RateLimitConfig, RateLimitResult } from "@/lib/rate-limit";
 const m = vi.hoisted(() => ({
   creer: vi.fn(),
   chercher: vi.fn(),
+  journal: vi.fn(),
   enqueue: vi.fn(async (..._a: unknown[]) => undefined),
 }));
 
@@ -25,7 +26,8 @@ vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     jobOffer: { findUnique: vi.fn(async () => null) },
-    jobApplication: { create: m.creer, findFirst: m.chercher },
+    jobApplication: { create: m.creer, findMany: m.chercher },
+    emailLog: { findFirst: m.journal },
   },
 }));
 vi.mock("@/server/careers/cv-storage", () => ({
@@ -75,7 +77,8 @@ const accuses = () => m.enqueue.mock.calls.filter((c) => c[0] === "candidature-r
 beforeEach(() => {
   vi.clearAllMocks();
   m.creer.mockResolvedValue({ id: "app-2", submittedAt: new Date("2026-12-04T10:00:00Z") });
-  m.chercher.mockResolvedValue(null);
+  m.chercher.mockResolvedValue([]);
+  m.journal.mockResolvedValue(null);
 });
 
 describe("double envoi du formulaire", () => {
@@ -86,7 +89,8 @@ describe("double envoi du formulaire", () => {
   });
 
   it("même adresse, même poste, dépôt plus ancien dans l'heure : candidature enregistrée, pas de second accusé", async () => {
-    m.chercher.mockResolvedValue({ id: "app-1" });
+    m.chercher.mockResolvedValue([{ id: "app-1" }]);
+    m.journal.mockResolvedValue({ id: "log-1" });
     const r = await submitJobApplicationAction({ ok: false, error: "" }, formulaire());
     expect(r).toEqual({ ok: true, applicationId: "app-2" });
     expect(m.creer).toHaveBeenCalledTimes(1);
@@ -97,6 +101,21 @@ describe("double envoi du formulaire", () => {
     expect(w.offerTitleSnap).toBe("Monteur vidéo");
     expect(w.submittedAt.lt).toEqual(new Date("2026-12-04T10:00:00Z"));
     expect(w.submittedAt.gte).toEqual(new Date("2026-12-04T09:00:00Z"));
+  });
+
+  it("dépôt plus ancien SANS accusé envoyé (premier essai en erreur, ou accusé en échec) : l'accusé part", async () => {
+    m.chercher.mockResolvedValue([{ id: "app-1" }]);
+    m.journal.mockResolvedValue(null);
+    const r = await submitJobApplicationAction({ ok: false, error: "" }, formulaire());
+    expect(r.ok).toBe(true);
+    expect(accuses()).toHaveLength(1);
+    const w = m.journal.mock.calls[0]![0].where;
+    expect(w).toMatchObject({
+      template: "candidature-recue",
+      entityType: "JobApplication",
+      entityId: { in: ["app-1"] },
+      status: { not: "failed" },
+    });
   });
 
   it("la vérification en panne : l'accusé part quand même", async () => {

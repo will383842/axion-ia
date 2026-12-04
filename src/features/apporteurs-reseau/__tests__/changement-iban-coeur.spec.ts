@@ -866,6 +866,38 @@ describe("expiration annoncée au passage du matin", () => {
     ]);
   });
 
+  it("sur le worker (ni drapeau ni secret) : l'annonce part quand même", async () => {
+    const drapeau = process.env["APPORTEUR_CHANGEMENT_IBAN_ENABLED"];
+    const secret = process.env["IBAN_EMPREINTE_SECRET"];
+    delete process.env["APPORTEUR_CHANGEMENT_IBAN_ENABLED"];
+    delete process.env["IBAN_EMPREINTE_SECRET"];
+    try {
+      m.prisma.apporteurChangementIban.findMany.mockImplementation(
+        async (q: { distinct?: string[] }) =>
+          q.distinct ? [{ apporteurId: APPORTEUR }] : [{ id: "d1", ancienIbanFin4: "2606" }],
+      );
+      m.prisma.apporteurReseau.findUnique.mockResolvedValue(ficheSignee());
+      expect(await avertirDemandesExpirees(new Date())).toBe(1);
+      expect(m.envoyer.mock.calls[0]?.[0].jobId).toBe("apporteur-compte-expire-d1");
+    } finally {
+      process.env["APPORTEUR_CHANGEMENT_IBAN_ENABLED"] = drapeau;
+      process.env["IBAN_EMPREINTE_SECRET"] = secret;
+    }
+  });
+
+  it("les demandes de plus de 72 h passent à expirée sans e-mail, hors de l'annonce", async () => {
+    const now = new Date();
+    m.prisma.apporteurChangementIban.findMany.mockResolvedValue([]);
+    await avertirDemandesExpirees(now);
+    const maj = m.prisma.apporteurChangementIban.updateMany.mock.calls[0]?.[0];
+    expect(maj.data).toEqual({ statut: "expiree" });
+    expect(maj.where.demandeeAt.lt.getTime()).toBe(now.getTime() - 72 * 3600_000);
+    expect(
+      m.prisma.apporteurChangementIban.findMany.mock.calls[0]?.[0].where.demandeeAt.gte.getTime(),
+    ).toBe(now.getTime() - 72 * 3600_000);
+    expect(m.envoyer).not.toHaveBeenCalled();
+  });
+
   it("rien à annoncer : aucun envoi", async () => {
     m.prisma.apporteurChangementIban.findMany.mockResolvedValue([]);
     expect(await avertirDemandesExpirees(new Date())).toBe(0);

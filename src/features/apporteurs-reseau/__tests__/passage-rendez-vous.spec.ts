@@ -220,6 +220,10 @@ vi.mock("@/lib/prisma", () => {
     },
     activityLog: { create: vi.fn(async () => ({})) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
+    apporteurChangementIban: {
+      updateMany: vi.fn(async () => ({ count: 0 })),
+      findMany: vi.fn(async () => []),
+    },
     devis: {
       findMany: vi.fn(async (a: { where?: Ligne }) =>
         (db.devis as Ligne[]).filter((d) => !a.where || ok(d, { acceptedAt: a.where.acceptedAt })),

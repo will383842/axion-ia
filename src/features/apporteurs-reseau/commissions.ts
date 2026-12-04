@@ -157,13 +157,13 @@ async function envoisDemandeVigilance(apporteurId: string): Promise<Date[]> {
 }
 
 /** Clé « une fois » de l'alerte quand les trois relances sont faites et que rien n'est revenu. */
-export function jobIdAlerteRelancesEpuisees(apporteurId: string): string {
-  return `apporteur-vigilance-abandon-alerte-${apporteurId}`;
+export function jobIdAlerteRelancesEpuisees(apporteurId: string, dernierEnvoiAt: number): string {
+  return `apporteur-vigilance-abandon-alerte-${apporteurId}-${dernierEnvoiAt}`;
 }
 
 /**
  * Les trois relances sont parties et, 15 jours après la dernière, aucune pièce n'est arrivée : plus rien
- * ne part et les commissions restent bloquées. L'équipe est alertée, UNE fois (clé fixe). Interne :
+ * ne part et les commissions restent bloquées. L'équipe est alertée, UNE fois (clé = apporteur + date du dernier envoi : un blocage ultérieur, après de nouveaux envois, alerte à nouveau). Interne :
  * jamais l'apporteur, ni adresse ni nom. Ne lève pas.
  */
 async function alerterRelancesEpuisees(
@@ -186,7 +186,7 @@ async function alerterRelancesEpuisees(
       },
     });
     if (enAttente > 0) return;
-    const jobId = jobIdAlerteRelancesEpuisees(apporteurId);
+    const jobId = jobIdAlerteRelancesEpuisees(apporteurId, dernier);
     if (await dejaEnvoye(jobId)) return;
     await enqueueEmail(
       "qualiopi-alerte-interne",

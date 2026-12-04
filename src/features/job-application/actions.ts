@@ -663,7 +663,7 @@ async function accuseDejaEnvoyeRecemment(
   titrePoste: string,
 ): Promise<boolean> {
   try {
-    const ancien = await prisma.jobApplication.findFirst({
+    const anciens = await prisma.jobApplication.findMany({
       where: {
         id: { not: applicationId },
         emailHash: hashEmailForLookup(email),
@@ -676,7 +676,20 @@ async function accuseDejaEnvoyeRecemment(
       },
       select: { id: true },
     });
-    return ancien !== null;
+    if (anciens.length === 0) return false;
+    // Se fonder sur l'ENVOI réel, pas sur la seule existence d'une candidature plus ancienne : si le
+    // premier essai a échoué après l'écriture de la ligne (ou si son accusé a échoué), aucun accusé n'est
+    // parti et celui-ci doit partir. Même lecture que `admin-job-applications/accuse-reception.ts`.
+    const envoi = await prisma.emailLog.findFirst({
+      where: {
+        template: "candidature-recue",
+        entityType: "JobApplication",
+        entityId: { in: anciens.map((a) => a.id) },
+        status: { not: "failed" },
+      },
+      select: { id: true },
+    });
+    return envoi !== null;
   } catch {
     return false;
   }

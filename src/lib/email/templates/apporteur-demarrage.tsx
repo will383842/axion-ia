@@ -146,6 +146,8 @@ interface Payload {
    * signature sont conservés. Rendu comme du texte (échappé), jamais en HTML.
    */
   texteLibre?: string;
+  /** Préheader facultatif (gabarit « pièces à renvoyer ») ; un ancien worker l'ignore et garde le sien. */
+  preview?: string;
   /** « Kbis à déposer » : 1 = la relance unique (J+7). */
   relance?: number;
 }
@@ -988,7 +990,7 @@ export function ApporteurPiecesARenvoyerEmail({ locale, payload }: Props) {
   return (
     <EmailLayout
       famille="B"
-      preview={t.preview}
+      preview={typeof p.preview === "string" && p.preview.trim() !== "" ? p.preview : t.preview}
       title={t.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
