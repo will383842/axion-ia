@@ -8,6 +8,13 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "./_auth";
 import type { ModelePilotage } from "@/server/seo-pilotage/ecran/modele";
 import { lireModelePilotage } from "@/server/seo-pilotage/ecran/lecture";
+import {
+  lireIndexation,
+  lireSitemapsEcran,
+  type IndexationEcran,
+  type SitemapsEcran,
+} from "@/server/seo-pilotage/ecran/indexation";
+import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 
 export async function chargerPilotageSeo(
   options: { type?: string | undefined } = {},
@@ -18,4 +25,24 @@ export async function chargerPilotageSeo(
     type: typeof options.type === "string" ? options.type.slice(0, 40) : undefined,
     aujourdhui: new Date().toISOString().slice(0, 10),
   });
+}
+
+/** Propositions en attente et modifications en mesure. `null` = indisponible. */
+export async function chargerDecisionsSeo(): Promise<DecisionsEcran | null> {
+  await requireAdmin();
+  return lireDecisions(prisma);
+}
+
+/** Onglet « Indexation » (lot 6). `null` = indisponible. */
+export async function chargerIndexationSeo(): Promise<IndexationEcran | null> {
+  await requireAdmin();
+  const { redis } = await import("@/lib/redis");
+  return lireIndexation({ prisma, redis });
+}
+
+/** Sitemaps lus chez Google (lot 10), éteint par défaut. */
+export async function chargerSitemapsSeo(): Promise<SitemapsEcran> {
+  await requireAdmin();
+  const { gscListerSitemaps } = await import("@/server/content-gen/seo/gsc-client");
+  return lireSitemapsEcran({ lister: () => gscListerSitemaps() });
 }

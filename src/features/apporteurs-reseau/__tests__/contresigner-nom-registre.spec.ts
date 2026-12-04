@@ -161,7 +161,10 @@ describe("pas d'alerte : aucune case exigée, rien de tracé", () => {
     expect(a.ok && a.alerteNom).toBeFalsy();
     const r = await appliquerDecision(ID, "contresigner", null);
     expect(r).toMatchObject({ ok: true });
-    expect(h.journal).not.toHaveBeenCalled();
+    // Seule la trace de la preuve d'activité (« registre ») est écrite ; rien sur le nom.
+    expect(h.journal).not.toHaveBeenCalledWith({
+      data: expect.objectContaining({ action: "apporteur_reseau.nom_registre_confirme" }),
+    });
   });
 });
 

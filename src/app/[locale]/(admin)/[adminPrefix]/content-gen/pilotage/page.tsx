@@ -1,11 +1,16 @@
 /**
- * Console — « Pilotage SEO & IA » (P8). Lecture seule, mode observation.
+ * Console — « Pilotage SEO & IA » (P8). Lecture seule, sauf les onglets « Propositions » et « En mesure » (actions réservées aux admins).
  * Server Component, force-dynamic, noindex. Éteint sauf `CONTENT_PILOTAGE_SEO=true`.
  */
 
 import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
-import { chargerPilotageSeo } from "@/server/actions/content-gen/pilotage";
+import {
+  chargerDecisionsSeo,
+  chargerIndexationSeo,
+  chargerPilotageSeo,
+  chargerSitemapsSeo,
+} from "@/server/actions/content-gen/pilotage";
 import { gardePage } from "@/server/auth/garde-page";
 import { PilotageV2 } from "./_v2/PilotageV2";
 
@@ -17,7 +22,7 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ locale: string; adminPrefix: string }>;
-  searchParams: Promise<{ onglet?: string; type?: string }>;
+  searchParams: Promise<{ onglet?: string; type?: string; resultat?: string }>;
 }
 
 export default async function PilotageSeoPage({ params, searchParams }: PageProps) {
@@ -38,5 +43,19 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     );
   }
   const modele = await chargerPilotageSeo({ type: sp.onglet === "pages" ? sp.type : undefined });
-  return <PilotageV2 modele={modele} adminPrefix={adminPrefix} onglet={sp.onglet} />;
+  const decisions =
+    sp.onglet === "propositions" || sp.onglet === "en_mesure" ? await chargerDecisionsSeo() : null;
+  const indexation = sp.onglet === "indexation" ? await chargerIndexationSeo() : null;
+  const sitemaps = sp.onglet === "sante" ? await chargerSitemapsSeo() : null;
+  return (
+    <PilotageV2
+      modele={modele}
+      indexation={indexation}
+      sitemaps={sitemaps}
+      decisions={decisions}
+      resultat={sp.resultat}
+      adminPrefix={adminPrefix}
+      onglet={sp.onglet}
+    />
+  );
 }

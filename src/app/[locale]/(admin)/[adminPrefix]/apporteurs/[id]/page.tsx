@@ -224,7 +224,9 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           const dernier = await lireSuiviDemandePieces(d.id).catch(() => null);
           return {
             lignes: prep?.ok ? ((prep.envoi.payload.piecesARenvoyer as string[]) ?? []) : [],
-            suivi: dernier ? { etat: dernier.etat, le: jour(dernier.le) } : null,
+            suivi: dernier
+              ? { etat: dernier.etat, le: jour(dernier.le), emailLogId: dernier.emailLogId }
+              : null,
             dejaEnvoyee: prep?.ok ? prep.dejaEnvoyeLe !== null : false,
           };
         })()
@@ -426,6 +428,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               pieces={pieces}
               modifiable={aVerifier || d.statut === "signe"}
               demande={demandePieces}
+              baseEmailsEnvoyes={voitEmails ? baseEmails : null}
             />
           ) : (
             <p className="text-[color:var(--color-admin-fg-muted)]">
