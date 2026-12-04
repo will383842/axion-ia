@@ -23,18 +23,21 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 const base = vi.hoisted(() => ({ tables: {} as Record<string, unknown> }));
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: new Proxy(
+vi.mock("@/lib/prisma", () => {
+  const prisma: unknown = new Proxy(
     {},
     {
       get(_c, modele: string) {
+        // La neutralisation des envois Zoho ouvre sa propre transaction : le double la rejoue.
+        if (modele === "$transaction") return async (f: (t: unknown) => unknown) => f(prisma);
         const t = base.tables[modele];
         if (!t) throw new Error(`table inattendue : ${modele}`);
         return t;
       },
     },
-  ),
-}));
+  );
+  return { prisma };
+});
 
 import {
   eraseCrmOutboxForEmail,
@@ -53,7 +56,8 @@ let tables: Record<string, Table>;
 
 function toutesLesValeurs(): string[] {
   const out: string[] = [];
-  for (const t of Object.values(tables)) {
+  for (const [nom, t] of Object.entries(tables)) {
+    if (nom.startsWith("$")) continue; // méthode brute, pas une table
     for (const l of t.lignes) out.push(JSON.stringify(l).toLowerCase());
   }
   return out;
@@ -84,8 +88,21 @@ beforeEach(() => {
       { emailLogId: "l1", subject: "Votre guide", html: `<p>${DEMANDEUR}</p>`, text: DEMANDEUR },
       { emailLogId: "l2", subject: "Votre guide", html: `<p>${AUTRE}</p>`, text: AUTRE },
     ]),
+    emailZohoEnvoye: table([]),
+    effacementJournal: {
+      lignes: [],
+      createMany: async (a: { data: unknown[] }) => ({ count: a.data.length }),
+    } as unknown as Table,
+    // `SELECT to_regclass(...)` : la table des envois Zoho existe.
+    $queryRaw: (async () => [{ ok: true }]) as unknown as Table,
     emailOutbox: table([
-      { id: "o1", recipient: DEMANDEUR, payload: { email: DEMANDEUR } },
+      {
+        id: "o1",
+        recipient: DEMANDEUR,
+        payload: { email: DEMANDEUR },
+        statut: "a_valider",
+        effaceLe: null,
+      },
       { id: "o2", recipient: AUTRE, payload: { email: AUTRE } },
     ]),
     consentEvent: table([
@@ -146,7 +163,7 @@ describe("effacement d'un demandeur du guide", () => {
     // de formation, et l'interrupteur du lot L11 est éteint (clé absente).
     expect(traces).toEqual({
       logsPseudonymises: 1,
-      outboxSupprimes: 1,
+      outboxNeutralises: 1,
       copiesSupprimees: 1,
       copiesConserveesFormation: 0,
     });
@@ -188,7 +205,9 @@ describe("effacement d'un demandeur du guide", () => {
     expect(tables["newsletterSubscriber"]!.lignes.map((l) => l["id"])).toEqual(["a2"]);
     expect(tables["guideRequest"]!.lignes.map((l) => l["id"])).toEqual(["g3"]);
     expect(tables["emailLog"]!.lignes.find((l) => l["id"] === "l2")?.["recipient"]).toBe(AUTRE);
-    expect(tables["emailOutbox"]!.lignes.map((l) => l["id"])).toEqual(["o2"]);
+    // Plan 39-3 : la ligne de la personne est NEUTRALISÉE (gardée, adresse retirée).
+    expect(tables["emailOutbox"]!.lignes.map((l) => l["id"])).toEqual(["o1", "o2"]);
+    expect(tables["emailOutbox"]!.lignes.find((l) => l["id"] === "o1")?.["payload"]).toEqual({});
     expect(tables["emailLogContent"]!.lignes.map((l) => l["emailLogId"])).toEqual(["l2"]);
     expect(tables["consentEvent"]!.lignes).toHaveLength(2);
   });

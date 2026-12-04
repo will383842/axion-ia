@@ -21,6 +21,7 @@ import { routing, STATIC_LOCALES } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
@@ -274,6 +275,8 @@ export default async function GlossaryTermPage({ params }: Props) {
           </div>
         </Container>
       </Section>
+
+      <InfographiesDeLaPage chemin={`/fr/glossaire/${slug}`} locale={locale} />
 
       <JsonLd data={definedTermJsonLd} />
     </>

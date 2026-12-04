@@ -48,6 +48,7 @@ import {
 
 import type { SiteRouteType } from "../../../prisma/generated/client";
 import type { ArticleIndexationTier } from "./indexability";
+import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 
 const LOCALE = "fr";
 
@@ -210,7 +211,7 @@ async function enumCaseStudiesDb(): Promise<EnumeratedRoute[]> {
 
 async function enumGallery(): Promise<EnumeratedRoute[]> {
   const items = await prisma.imageAssetTranslation.findMany({
-    where: { languageCode: "fr", isPublished: true },
+    where: { languageCode: "fr", isPublished: true, AND: [TRADUCTION_SANS_RETIREES] },
     select: { slug: true, imageId: true },
   });
   const out: EnumeratedRoute[] = [];

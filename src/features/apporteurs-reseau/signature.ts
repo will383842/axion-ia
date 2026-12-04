@@ -34,9 +34,11 @@ import type { Prisma } from "../../../prisma/generated/client";
 
 import { empreinte, rendreContratPdf, texteDuContrat, type ValeursContrat } from "./contrat-pdf";
 import { lireRegistre } from "./annuaire";
+import { pieceContratDeLAccuse } from "./documents-joints";
 import { enregistrerDeclarations, lireDossierParLien } from "./donnees";
 import { jugerAdmission, LIBELLE_REFUS_ADMISSION } from "./regles";
-import { CONTRAT_VERSION } from "./contrat-v2";
+import { CONTRAT_VERSION_EN_SERVICE } from "./contrat-v2-9";
+import { alerterSignatureApporteur } from "./alerte-telegram";
 import { envoyer } from "./envois";
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
@@ -53,6 +55,7 @@ import {
   valeursDuContrat,
   verifierAvantSignature,
 } from "./signature-regles";
+import { nomErreurNeutre } from "./nom-erreur-neutre";
 
 export * from "./signature-regles";
 
@@ -134,6 +137,7 @@ export async function signerContrat(e: {
   // répondu à l'étape 2, il est RELU ici : une entreprise cessée (ou hors champ) ne signe pas.
   // Encore muet : on signe, et la contresignature reste bloquée tant que le registre ne confirme
   // pas (`sirenAContresigner`). Rien de la saisie n'est réécrit : le texte signé reste celui lu.
+  let registreConfirme = false;
   if (dossier.siren) {
     const lu = await prisma.apporteurReseau.findUnique({
       where: { id: dossier.id },
@@ -148,6 +152,8 @@ export async function signerContrat(e: {
         const admission = jugerAdmission(r.entreprise);
         if (!admission.ok)
           return { ok: false, raison: "refus", message: LIBELLE_REFUS_ADMISSION[admission.motif] };
+        // Le registre répond et admet : le Kbis n'est plus exigé (marqueur retiré à l'écriture).
+        registreConfirme = true;
       }
     }
   }
@@ -190,7 +196,7 @@ export async function signerContrat(e: {
     acceptations,
     declarations,
     texteSha256: sha256,
-    version: CONTRAT_VERSION,
+    version: CONTRAT_VERSION_EN_SERVICE,
     valeurs,
     texte,
   };
@@ -212,22 +218,23 @@ export async function signerContrat(e: {
   // La signature est actée et le dossier est « à vérifier » : un échec de l'enregistrement des
   // déclarations ne doit ni faire voir une erreur à l'apporteur ni retarder l'alerte à Williams.
   try {
-    await enregistrerDeclarations(dossier.id, declarations);
+    await enregistrerDeclarations(dossier.id, declarations, { registreConfirme });
   } catch (err) {
-    console.error("[apporteur-dossier] déclarations non enregistrées :", err);
+    console.error("[apporteur-dossier] déclarations non enregistrées :", nomErreurNeutre(err));
     signalerErreurReseau("signature : déclarations non enregistrées", err);
   }
 
   const lienConsole = `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${dossier.id}`)}`;
   // Clé d'idempotence PAR SIGNATURE (horodatage inclus) : une re-signature après
   // « à compléter » alerte de nouveau, même si le texte du contrat n'a pas changé.
+  const jobIdAlerte = `apporteur-dossier-a-verifier-${dossier.id}-${maintenant.getTime()}`;
   const alerte = await envoyer({
     gabarit: "apporteur-dossier-a-verifier",
     destinataire: destinataireAlertesInternes(),
     payload: { contactName: `${dossier.prenom} ${dossier.nom}`.trim(), lienConsole },
     entityType: "ApporteurReseau",
     entityId: dossier.id,
-    jobId: `apporteur-dossier-a-verifier-${dossier.id}-${maintenant.getTime()}`,
+    jobId: jobIdAlerte,
   });
   if (alerte !== "envoye") {
     // La signature est actée : on ne la défait pas. Mais on ne perd pas l'alerte en silence
@@ -238,10 +245,19 @@ export async function signerContrat(e: {
       tags: { service: "apporteur-dossier", etape: "alerte-a-verifier", resultat: alerte },
     });
   }
+  // Même fait, salon Telegram « Apporteurs » : mêmes clé et jamais bloquant (le module ne lève pas).
+  await alerterSignatureApporteur({
+    cleSignature: jobIdAlerte,
+    prenom: dossier.prenom,
+    nom: dossier.nom,
+    lienConsole,
+  });
   // « Dossier bien reçu » à l'apporteur, une fois par signature (même horodatage que l'alerte) :
-  // jamais bloquant, la signature est actée.
+  // jamais bloquant, la signature est actée. Il porte le contrat qu'il vient de signer (déposé
+  // sur R2 plus haut) ; si R2 ne répond plus, l'accusé part sans pièce, comme avant.
   try {
     const url = urlDossier(dossier.id, dossier.versionLien);
+    const pieces = await pieceContratDeLAccuse(cle);
     const accuse = await envoyer({
       gabarit: "apporteur-dossier-recu",
       destinataire: dossier.email,
@@ -249,6 +265,7 @@ export async function signerContrat(e: {
       entityType: "ApporteurReseau",
       entityId: dossier.id,
       jobId: `apporteur-dossier-recu-${dossier.id}-${maintenant.getTime()}`,
+      ...(pieces.length > 0 ? { attachments: pieces } : {}),
     });
     if (accuse !== "envoye") {
       console.warn(`[apporteur-dossier] « dossier bien reçu » non parti (${accuse})`);

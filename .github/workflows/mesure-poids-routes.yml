@@ -1,0 +1,102 @@
+# Mesure informative du First Load JS gzippé des routes /apporteur/** (avant/après).
+# Ne bloque rien, aucun secret, lecture seule. Dépôt public : CI gratuite.
+name: Mesure poids routes (apporteur)
+
+on:
+  workflow_dispatch:
+    inputs:
+      avant:
+        description: "Ref ou sha de base (défaut : parent du premier commit de la refonte, #2631)"
+        default: "09b21505c"
+        required: false
+      apres:
+        description: "Ref à comparer"
+        default: "main"
+        required: false
+      prefixe:
+        description: "Préfixe de route à retenir"
+        default: "/apporteur"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mesure-poids-routes
+  cancel-in-progress: false
+
+env:
+  PNPM_VERSION: 10.33.4
+  NODE_VERSION: "24"
+
+jobs:
+  mesure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: postgresql://stub:stub@stub.invalid:5432/stub
+      REDIS_URL: redis://stub.invalid:6379
+      SKIP_ENV_VALIDATION: "true"
+      BULLMQ_DISABLED: "true"
+      SKIP_NEXT_TYPECHECK: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: outil
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Worktrees avant/après (un seul clone complet)
+        env:
+          REF_AVANT: ${{ inputs.avant }}
+          REF_APRES: ${{ inputs.apres }}
+        run: |
+          set -e
+          cd outil
+          for r in "$REF_AVANT" "$REF_APRES"; do
+            git rev-parse --verify --quiet "$r^{commit}" >/dev/null               || git rev-parse --verify --quiet "origin/$r^{commit}" >/dev/null               || { echo "Ref introuvable : $r"; exit 1; }
+          done
+          res() { git rev-parse --verify --quiet "$1^{commit}" || git rev-parse "origin/$1^{commit}"; }
+          git worktree add --detach "$GITHUB_WORKSPACE/avant" "$(res "$REF_AVANT")"
+          git worktree add --detach "$GITHUB_WORKSPACE/apres" "$(res "$REF_APRES")"
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: apres/pnpm-lock.yaml
+
+      - name: Build et mesure (avant)
+        working-directory: avant
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm prisma:generate
+          pnpm exec next build --webpack --experimental-build-mode compile
+          node ../outil/scripts/ci/mesure-poids-routes.mjs . ../avant.json "${{ inputs.prefixe }}"
+      - name: Nettoyage disque
+        run: rm -rf avant/.next avant/node_modules
+      - name: Build et mesure (après)
+        working-directory: apres
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm prisma:generate
+          pnpm exec next build --webpack --experimental-build-mode compile
+          node ../outil/scripts/ci/mesure-poids-routes.mjs . ../apres.json "${{ inputs.prefixe }}"
+      - name: Tableau avant/après
+        run: |
+          {
+            echo "## First Load JS gzippé par route (${{ inputs.prefixe }}/**)"
+            echo "Avant : \`${{ inputs.avant }}\` · Après : \`${{ inputs.apres }}\` · informatif, ne bloque rien."
+            echo "Méthode : chunks de la page + layouts + racine, dédupliqués, gzip niveau 9, build \`--experimental-build-mode compile\`."
+            echo
+            node outil/scripts/ci/mesure-poids-tableau.mjs avant.json apres.json 75
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poids-routes
+          path: |
+            avant.json
+            apres.json

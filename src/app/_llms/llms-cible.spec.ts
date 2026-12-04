@@ -17,9 +17,26 @@ vi.mock("@/lib/seo", async (importOriginal) => {
   return { ...actual, SITE_URL: "https://axion-ia.com" };
 });
 
-const h = vi.hoisted(() => ({ videos: [] as unknown[] }));
+const h = vi.hoisted(() => ({ videos: [] as unknown[], articles: [] as unknown[] }));
 vi.mock("@/server/videos/lecture", () => ({ videosPubliees: async () => h.videos }));
+// Blog : ni Prisma ni le vrai builder du sitemap. 30 articles réalistes, avec résumés, sont
+// servis ; la vraie `sectionBlogLlms` (bornes, format, filtre) reste celle testée.
+vi.mock("@/app/_llms/blog", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/app/_llms/blog")>();
+  return { ...actual, articlesBlogPourLlms: async () => h.articles };
+});
 vi.mock("@/server/reviews/presence", () => ({ avisPublies: async () => false }));
+// Images phares : toute la liste servie (cas le plus long), la vraie section reste testée.
+vi.mock("@/app/_llms/images-phares", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/app/_llms/images-phares")>();
+  return { ...actual, imagesPharesPourLlms: async () => actual.IMAGES_PHARES };
+});
+
+// Rubriques de la galerie : toutes les rubriques annoncées, la vraie section reste testée.
+vi.mock("@/app/_llms/rubriques-galerie", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/app/_llms/rubriques-galerie")>();
+  return { ...actual, rubriquesGaleriePourLlms: async () => actual.rubriquesAnnoncees() };
+});
 
 import { GET as getLlms } from "../llms.txt/route";
 import { GET as getLlmsFull } from "../llms-full.txt/route";
@@ -52,8 +69,27 @@ const SITE = "https://axion-ia.com";
 const lireLlms = async () => (await getLlms()).text();
 const lireFull = async () => (await getLlmsFull()).text();
 
+const SUJETS_BLOG = [
+  "Automatiser la facturation d'une PME de services",
+  "Rédiger un cahier des charges pour un assistant IA interne",
+  "Trois tâches de bureau que l'IA prend en charge dès cette semaine",
+  "Comment chiffrer le temps gagné grâce à un outil d'IA",
+  "Former une équipe de dix personnes à l'IA en une journée",
+  "Les questions à poser avant de confier ses données à un outil d'IA",
+];
+const ARTICLES_BLOG = Array.from({ length: 30 }, (_, i) => {
+  const sujet = SUJETS_BLOG[i % SUJETS_BLOG.length] ?? "";
+  return {
+    titre: `${sujet} (${i + 1})`,
+    url: `https://axion-ia.com/fr/blog/article-realiste-${i + 1}`,
+    resume:
+      "Un exemple concret, étape par étape, pour un dirigeant de PME qui veut gagner du temps sans changer ses outils ni recruter, avec le coût de chaque tâche chiffré d'abord.",
+  };
+});
+
 beforeEach(() => {
   h.videos = [];
+  h.articles = ARTICLES_BLOG;
 });
 
 /** La ligne du Tour France IA reste celle de `main` (décision en attente) : hors contrôle. */
@@ -93,6 +129,10 @@ const SECTIONS_LLMS = [
   "Questions de dirigeants : réponses courtes",
   "Ressources de référence",
   "Qui sommes-nous, contact",
+  "Réseau d'apporteurs d'affaires indépendants",
+  "Rubriques de la galerie",
+  "Images phares de la galerie",
+  "Blog",
   "Optional",
 ] as const;
 
@@ -122,7 +162,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     );
   });
 
-  it("llms.txt : sept sections, dans cet ordre, « Optional » en dernier", async () => {
+  it("llms.txt : les sections, dans cet ordre, « Optional » en dernier", async () => {
     expect(titresH2(await lireLlms())).toEqual([...SECTIONS_LLMS]);
   });
 
@@ -130,6 +170,36 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     h.videos = [uneVideo({})];
     const titres = titresH2(await lireLlms());
     expect(titres).toEqual([...SECTIONS_LLMS.slice(0, -1), "Vidéos", "Optional"]);
+  });
+
+  it("blog : llms.txt = 12 articles, résumés ≤ 80 caractères, renvois ; llms-full.txt = tous", async () => {
+    const court = section(await lireLlms(), "Blog")
+      .split("\n")
+      .filter((l) => l.startsWith("- ["));
+    const articles = court.filter((l) => l.includes("/fr/blog/article-realiste-"));
+    expect(articles).toHaveLength(12);
+    for (const l of articles) expect(l.split("): ")[1]?.length ?? 0).toBeLessThanOrEqual(80);
+    expect(court.join("\n")).toContain("(https://axion-ia.com/fr/blog):");
+    expect(court.join("\n")).toContain("(https://axion-ia.com/fr/blog/feed.xml):");
+    expect(court.join("\n")).toContain("(https://axion-ia.com/sitemap-blog.xml):");
+    const long = section(await lireFull(), "Blog");
+    expect(long.match(/\/fr\/blog\/article-realiste-/g)).toHaveLength(30);
+  });
+
+  it("blog : un article au texte hors canal est écarté, sans article la section disparaît", async () => {
+    h.articles = [
+      {
+        titre: "Une formation certifiée Qualiopi",
+        url: "https://axion-ia.com/fr/blog/x",
+        resume: "",
+      },
+      ...ARTICLES_BLOG.slice(0, 2),
+    ];
+    const corps = await lireLlms();
+    expect(corps).not.toContain("/fr/blog/x)");
+    expect(corps).toContain("article-realiste-1)");
+    h.articles = [];
+    expect(titresH2(await lireLlms())).not.toContain("Blog");
   });
 
   it("llms-full.txt : titre en français, mêmes premières sections, aucune réponse en anglais", async () => {
@@ -184,7 +254,15 @@ describe("2. Format de la norme llms.txt", () => {
   it("taille : un index, pas un dossier", async () => {
     const corps = await lireLlms();
     expect(corps.length).toBeGreaterThan(6000);
-    expect(corps.length).toBeLessThan(14000);
+    // Plafond relevé de 14 000 à 17 500 (02/12/2026) : le fichier SANS blog pesait déjà
+    // 13 963 caractères (mesuré), donc aucune section Blog, même minimale, ne tenait sous 14 000.
+    // La section est bornée (12 articles, résumés de 80 caractères : ~2 700) ; le plafond ne
+    // laisse que ~800 caractères de marge, pas de quoi réintroduire une longue liste.
+    // Relevé à 19 500 (03/12/2026, G9-10c) pour les images phares de la galerie, section bornée
+    // elle aussi (3 fiches au plus par thème).
+    expect(corps.length).toBeLessThan(19500);
+    expect(section(corps, "Images phares de la galerie").length).toBeLessThan(2000);
+    expect(section(corps, "Blog").length).toBeLessThan(3200);
   });
 
   it("les deux fichiers sont servis en texte, hors des résultats de recherche", async () => {
@@ -391,7 +469,6 @@ describe("6. Mots et sujets interdits", () => {
   it("aucun paragraphe périmé : blog, carrières, méthodologie, implantations, exclusions", async () => {
     const corps = await lireLlms();
     for (const absent of [
-      "/fr/blog",
       "/fr/carrieres",
       "/fr/methodologie",
       "/fr/implantations",
@@ -435,6 +512,7 @@ describe("8. Chaque lien mène à une page qui existe", () => {
     /^\/sitemap-index\.xml$/,
     /^\/sitemap-knowledge\.xml$/,
     /^\/sitemap-videos\.xml$/,
+    /^\/sitemap-blog\.xml$/,
     /^\/sitemaps\/images-(?:fr|en)\.xml$/,
     /^\/tour-france-ia(?:\/conditions-generales)?$/,
     /^\/api\/markdown\/(?:glossaire|actualites)\/\{slug\}$/,
@@ -453,7 +531,7 @@ describe("8. Chaque lien mène à une page qui existe", () => {
     for (const a of new Set(adresses)) {
       if (/^https:\/\/www\.linkedin\.com\//.test(a)) continue;
       expect(a.startsWith(SITE), `adresse hors du site : ${a}`).toBe(true);
-      const chemin = a.slice(SITE.length);
+      const chemin = a.slice(SITE.length).replace(/\?.*$/, "");
       if (chemin === "/fr" || chemin.startsWith("/fr/")) {
         expect(routeFr(chemin.slice(3)), `aucune route pour ${a}`).toBe(true);
       } else {

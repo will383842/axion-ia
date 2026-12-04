@@ -1,11 +1,11 @@
-// Fiche locale Marseille : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18.
+// Fiche locale Marseille : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18 ; institutions et textes revus le 2026-12-02.
 // Aucun chiffre sans source (voir les champs url*) ; la prose ne reprend que ces champs.
 import type { FicheLocale } from "./types";
 
 export const FICHE_MARSEILLE: FicheLocale = {
   slug: "marseille",
   nomVille: "Marseille",
-  dateFiche: "2026-11-18",
+  dateFiche: "2026-12-02",
   population: {
     valeur: 886040,
     source: "INSEE, population municipale, via geo.api.gouv.fr",
@@ -175,49 +175,86 @@ export const FICHE_MARSEILLE: FicheLocale = {
       categorie: "universite",
       url: "https://www.univ-amu.fr/",
       role: "université pluridisciplinaire présente sur plusieurs campus",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Pôle Mer Méditerranée",
       categorie: "pole",
       url: "https://polemermediterranee.com/",
       role: "pôle qui accompagne les acteurs du maritime dans leurs projets innovants",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aktantis (ex-pôle SCS)",
       categorie: "pole",
       url: "https://www.aktantis.com/",
       role: "réseau deeptech : micro-électronique, cybersécurité, objets connectés, IA, photonique",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aéroport Marseille Provence",
       categorie: "aeroport",
       url: "https://www.marseille.aeroport.fr/",
       role: "aéroport de la métropole",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
   ],
   prose: {
     tissu:
-      "Marseille compte 26 897 établissements employeurs du secteur privé, pour 269 307 salariés (Urssaf, 31 décembre 2025). Le commerce arrive en tête avec 5 463 établissements, devant les activités scientifiques, techniques et services administratifs (5 063). L’enseignement, la santé et l’action sociale, dans leur part privée, en réunissent 3 100, et l’hébergement-restauration 2 969. L’information et la communication comptent 886 établissements et 9 094 salariés.",
+      "Au 31 décembre 2025, l’Urssaf recense sur les seize arrondissements de Marseille 26 897 établissements employeurs privés et 269 307 salariés. Le commerce est le plus nombreux (5 463 établissements) mais pas le plus gros employeur : la part privée de l’administration, de l’enseignement, de la santé et de l’action sociale emploie 58 543 personnes dans 3 100 établissements, les activités scientifiques et techniques 49 599, le commerce 36 399. L’hébergement-restauration compte 2 969 établissements et 20 878 salariés. S’y ajoutent 517 établissements agroalimentaires (4 591 salariés) et 886 d’information et de communication.",
     ecosysteme:
-      "Trois repères institutionnels structurent l’innovation marseillaise. Aix-Marseille Université, qui se présente comme une université pluridisciplinaire répartie sur plusieurs campus. Le Pôle Mer Méditerranée, qui accompagne les acteurs du maritime dans des projets d’économie bleue. Aktantis, ex-pôle SCS, qui fédère micro-électronique, cybersécurité, objets connectés, IA et photonique. Nous ne citons aucune entreprise privée : ces institutions servent seulement à situer le territoire où une journée d’audit et de formation à l’IA peut s’organiser.",
-    zone: "La ville appartient à la Métropole d’Aix-Marseille-Provence (92 communes, 1 922 626 habitants). Nous venons dans vos locaux, dans la ville ou dans l’une de ces communes, sans bureau à proximité. L’aéroport Marseille Provence dessert la métropole ; les modalités de déplacement figurent sur la page dédiée. Parmi les communes de l’intercommunalité : Aix-en-Provence, Allauch, Alleins, Aubagne, Auriol. Le matin : audit (2 à 4 h selon l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes.",
+      "Quatre institutions publiques situent Marseille. Aix-Marseille Université, répartie sur plusieurs campus. Le Pôle Mer Méditerranée, tourné vers les projets innovants du maritime et de l’économie bleue. Aktantis, ex-pôle SCS, réseau deeptech qui réunit micro-électronique, cybersécurité, objets connectés, IA et photonique. L’aéroport Marseille Provence, celui de la métropole. Aucune de ces structures n’est notre partenaire et aucune entreprise privée n’est citée : seuls comptent leurs sites officiels, relus avant publication, dont les adresses sont réunies en bas de page. Leur point commun avec la Journée IA se limite à la géographie : ce sont des repères de territoire, et c’est vous, avec vos propres dossiers, qui faites le contenu de la journée.",
+    zone: "La Métropole d’Aix-Marseille-Provence est vaste : 92 communes et 1 922 626 habitants, d’Aubagne à Salon-de-Provence, de La Ciotat à Vitrolles, de Martigues à Istres, de Cassis à Gardanne. Aucun bureau marseillais n’existe : la journée a lieu dans vos locaux, à l’adresse arrêtée lors d’un premier échange gratuit de 45 minutes. L’audit occupe le matin (2 à 4 h), la formation l’après-midi (4 h, 15 personnes au plus).",
   },
   faqLocale: [
     {
-      q: "Quels types d’entreprises trouve-t-on à Marseille ?",
-      a: "Selon l’Urssaf (31 décembre 2025), Marseille compte 26 897 établissements employeurs privés. Le commerce en réunit 5 463, les activités scientifiques, techniques et administratives 5 063, l’enseignement, la santé et l’action sociale 3 100, l’hébergement-restauration 2 969. Une TPE ou une PME y trouve donc des voisins de tous métiers, pas un seul secteur dominant. Les chiffres viennent du jeu de données Urssaf par commune et APE, consultable en ligne par le lien de la fiche.",
+      q: "Le commerce est-il le premier employeur marseillais ?",
+      a: "Il est le premier par le nombre d’établissements (5 463), pas par les salariés : le bloc privé de l’administration, de l’enseignement, de la santé et de l’action sociale emploie 58 543 personnes dans 3 100 établissements, et les activités scientifiques, techniques et administratives 49 599. L’hébergement-restauration compte 2 969 établissements. Ces secteurs brassent des dossiers, des plannings, des courriers et des réponses aux clients.",
     },
     {
-      q: "La Journée IA couvre-t-elle toute la Métropole d’Aix-Marseille-Provence ?",
-      a: "Oui, la journée se déroule chez vous, dans n’importe laquelle des 92 communes de la métropole. Nous n’avons pas de bureau sur place : vous nous indiquez votre adresse et nous organisons la date pendant le Diagnostic IA gratuit de 45 minutes. Le déroulé est identique partout : audit le matin, formation de 4 h l’après-midi. Exemples de communes concernées : Venelles, Ventabren, Vernègues, Vitrolles.",
+      q: "Faut-il se trouver à Marseille même pour organiser la journée ?",
+      a: "Non : la métropole compte 92 communes, d’Aubagne à Martigues, d’Istres à Cassis, de Vitrolles à La Ciotat. Aucun bureau à Marseille ne vous attend ; la journée se tient dans vos locaux, à l’adresse que vous indiquez. Au préalable, un échange gratuit de 45 minutes arrête la date et le nombre de participants. La formation de l’après-midi accueille jusqu’à 15 personnes.",
     },
     {
-      q: "Quels acteurs institutionnels de l’innovation existent autour de Marseille ?",
-      a: "On peut citer Aix-Marseille Université, le Pôle Mer Méditerranée pour le maritime et Aktantis pour le numérique deeptech. Ils ne sont pas nos partenaires : ce sont des repères institutionnels pour situer le territoire. Pour un déplacement, l’aéroport Marseille Provence est celui de la métropole. Les liens vers chaque site officiel figurent en bas de page, avec la date de consultation.",
+      q: "Les institutions marseillaises citées sont-elles vos partenaires ?",
+      a: "Non. Aix-Marseille Université, le Pôle Mer Méditerranée, Aktantis et l’aéroport Marseille Provence sont des repères publics, relus sur leurs sites officiels avant publication. Aucun accord ne nous lie à eux et nous ne citons aucune entreprise privée, pour qu’aucun nom ne passe pour une référence client. Les adresses web et les dates de consultation sont rassemblées en bas de page.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Marseille se dit la doyenne des villes françaises : en 600 avant J.-C., selon l’office de tourisme, des Grecs venus de Phocée ont débarqué dans la calanque du Lacydon, l’actuel Vieux-Port. Sur le quai de la Fraternité, l’ancien quai des Belges, un petit marché permet encore d’acheter le poisson directement aux pêcheurs. Plus haut, Notre-Dame de la Garde, la Bonne Mère, domine la ville depuis une colline de 154 mètres et offre une vue à 360°.",
+        sources: [
+          "https://www.marseille-tourisme.com/decouvrez-marseille/culture-et-patrimoine/le-vieux-port-marseille-1er-fr-2799545/",
+          "https://www.marseille-tourisme.com/decouvrez-marseille/traditions/marche-aux-poissons-marseille/",
+          "https://www.marseille-tourisme.com/en/discover-marseille/highlights/the-essentials/notre-dame-de-la-garde/",
+          "https://www.marseille-tourisme.com/decouvrez-marseille/culture-et-patrimoine/sites-et-monuments/la-basilique-notre-dame-de-la-garde/",
+        ],
+      },
+      {
+        texte:
+          "Le château d’eau du palais Longchamp, élevé entre 1862 et 1869, célèbre l’arrivée à Marseille des eaux de la Durance par le canal de Marseille. Le Mucem, qui occupe le J4 et le fort Saint-Jean, a ouvert en 2013, l’année où la ville était capitale européenne de la culture. Côté savoir-faire, l’office de tourisme fait remonter les premiers savonniers connus à la fin du XIVᵉ siècle.",
+        sources: [
+          "https://www.marseille-tourisme.com/decouvrez-marseille/culture-et-patrimoine/palais-longchamp-marseille-fr-2799643/",
+          "https://www.mucem.org/en/the-mucem",
+          "https://mucem.org/en/mucem-can-be-visited-on-three-unique-sites/j4/",
+          "https://admin.mucem.org/wp-content/uploads/2025/06/mucem_ra_2013.pdf",
+          "https://www.marseille-tourisme.com/en/discover-marseille/traditions/marseille-soap/",
+        ],
+      },
+      {
+        texte:
+          "Chaque 2 février, une procession de la Chandeleur part du Vieux-Port vers l’abbaye Saint-Victor, où l’archevêque bénit les navettes. Dans la métropole, Aubagne, commune voisine, s’est imposée comme la capitale du santon ; à Marseille, la première foire aux santons s’est tenue en 1803. À Cassis, autre voisine, l’appellation Cassis est reconnue en AOC depuis le 15 mai 1936.",
+        sources: [
+          "https://www.marseille-tourisme.com/offres/le-four-des-navettes-marseille-2eme-fr-3951094/",
+          "https://www.marseille-tourisme.com/decouvrez-marseille/traditions/la-chandeleur-a-marseille/",
+          "https://www.culture.gouv.fr/fr/Media/Medias-creation-rapide/Les-savoir-faire-des-santonniers-de-Provence-Bouches-du-Rhone-VD.pdf",
+          "https://www.aubagne.fr/app/uploads/2024/06/livret-expo-santonniers-inspires.pdf",
+          "https://calanques-parcnational.fr/fr/terroir-de-cassis",
+        ],
+      },
+    ],
+  },
 };

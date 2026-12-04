@@ -71,7 +71,12 @@ export async function VueEmailSuivi({ locale, adminPrefix, rencontreId, message,
   const [contacts, faitsValides, emails, etape] = await Promise.all([
     prisma.clientContact.findMany({
       where: { id: { in: ids }, statut: "actif" },
-      select: { id: true, nom: true, fonction: true, adresses: { select: { nature: true } } },
+      select: {
+        id: true,
+        nom: true,
+        fonction: true,
+        adresses: { where: { effaceLe: null }, select: { nature: true } },
+      },
     }),
     prisma.fait.count({ where: { rencontreId, statut: "valide" } }),
     lireEmailsDeSuivi(rencontreId),

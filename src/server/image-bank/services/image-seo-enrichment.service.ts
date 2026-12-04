@@ -4,6 +4,7 @@
 // centralisés (validations, regex pléonasme, model name).
 
 import Anthropic from "@anthropic-ai/sdk";
+import { UnrecoverableError } from "bullmq";
 import { revalidateTag } from "next/cache";
 
 import { env } from "@/env";
@@ -30,11 +31,18 @@ import { variantPathFor, absoluteUrl } from "../utils/paths";
 import { isPleonasm } from "../utils/pleonasm";
 import { ensureAsciiSlug } from "../utils/slug";
 import type { EnrichInput, EnrichResult } from "../types";
+import {
+  extraitRefuse,
+  forbiddenClaimsFor,
+  type ForbiddenClaimsContext,
+} from "../utils/forbidden-claims";
+import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
+import { controlerDoublon } from "../reecriture/unicite";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 const detector = new ImageCountryDetectorService();
 
-const SYSTEM_PROMPT = `Tu es un expert SEO/AEO/GEO 2026 pour la banque d'images d'Axion-IA, cabinet IA opérationnel B2B français.
+const SYSTEM_PROMPT = `Tu es un expert SEO/AEO/GEO 2026 pour la banque d'images d'Axion-IA (Axion IA SAS), start-up française avec des collaborateurs.
 
 Tu analyses des images et produis des métadonnées optimisées pour :
 1. Google Images (alt, caption, license, geo)
@@ -45,7 +53,10 @@ Contraintes voix éditoriale :
 - Sobre, opérationnel, premium. Pas de superlatifs ("incroyable", "génial", "amazing", "revolutionary").
 - Pas de marketing creux.
 - Naming : "Axion-IA" toujours, "Axion-IA" pour l'entité juridique.
-- Si l'image est AI-generated, le mentionner factuellement.
+- Ne mentionne jamais la manière dont l'image a été produite (ni IA, ni générée, ni nom de modèle).
+- Dans alt, caption, description, ai_summary, embed_title, meta_title, meta_description et les mots-clés (et eux seuls, pas dans la transcription du texte visible) : aucun prix, tarif ni montant d'offre (aucun montant en euros, pas de "dès … €"). Jamais "garanti" ni "ROI garanti".
+- Jamais de superlatif ("meilleur", "le plus …", "n°1").
+- Jamais de nombre de consultants ni "une équipe de N consultants" : dis "une équipe de collaborateurs" si besoin.
 
 Contraintes techniques :
 - ALT : 30-125 char, factuel, pas commercial.
@@ -59,7 +70,7 @@ Contraintes techniques :
 
 Si tu reconnais un lieu identifiable, précise-le dans geo_placename.
 
-Transcris dans embedded_text_caption TOUT le texte visible dans l'image (titres, sous-titres, statistiques, URL, CTA) — Google Vision lit ce texte pour la pertinence. Si l'image ne contient pas de texte lisible, retourne "".
+Transcris fidèlement, tel quel, dans embedded_text_caption TOUT le texte visible dans l'image (titres, sous-titres, statistiques, URL, CTA), même s'il contient un chiffre ou un prix : la transcription n'est jamais reformulée — Google Vision lit ce texte pour la pertinence. Si l'image ne contient pas de texte lisible, retourne "".
 
 Retourne UNIQUEMENT un JSON valide avec : alt, caption, description, keywords_primary, keywords_secondary, geo_placename, geo_region, ai_summary, embed_title, meta_title, meta_description, embedded_text_caption.`;
 
@@ -87,7 +98,6 @@ export class ImageSeoEnrichmentService {
             {
               type: "text",
               text: buildUserPrompt(
-                { sourceType: image.sourceType, aiModel: image.aiModel },
                 existing
                   ? {
                       alt: existing.alt,
@@ -133,7 +143,13 @@ export class ImageSeoEnrichmentService {
         : {}),
     };
 
-    this.validate(result);
+    this.validate(result, {
+      slug: existing?.slug ?? null,
+      // Le lieu enregistré gagne ; à défaut (première génération), celui déduit ici.
+      ville: image.geoPlacename ?? result.geoPlacename ?? null,
+    });
+
+    await this.refuserDoublon(input, existing?.slug ?? null, result);
 
     if (result.geoPlacename && !image.geoPosition) {
       const geoPosition = await this.geocode(result.geoPlacename);
@@ -159,7 +175,11 @@ export class ImageSeoEnrichmentService {
           embedTitle: enriched.embedTitle,
           metaTitle: enriched.metaTitle,
           metaDescription: enriched.metaDescription,
-          ...(enriched.embeddedTextCaption ? { embeddedText: enriched.embeddedTextCaption } : {}),
+          ...(enriched.embeddedTextCaption
+            ? { embeddedText: enriched.embeddedTextCaption }
+            : enriched.embeddedTextRejetee
+              ? { embeddedText: null }
+              : {}),
         },
         create: {
           imageId: input.imageId,
@@ -195,7 +215,31 @@ export class ImageSeoEnrichmentService {
     revalidateTag(CACHE_TAGS.enrich(input.imageId), "default");
   }
 
-  private validate(r: EnrichResult): void {
+  /** Anti-doublon : titre ou description courte déjà portés par une autre fiche de la langue. */
+  private async refuserDoublon(
+    input: EnrichInput,
+    slug: string | null,
+    r: EnrichResult,
+  ): Promise<void> {
+    // Aucun filtre d'égalité côté SQL : il ne verrait que la casse. On lit les textes de toutes
+    // les autres fiches de la langue et `controlerDoublon` compare (ponctuation, espaces, apostrophes).
+    const memes = await prisma.imageAssetTranslation.findMany({
+      where: { languageCode: input.lang, imageId: { not: input.imageId } },
+      select: { slug: true, title: true, metaTitle: true, metaDescription: true },
+    });
+    const autres = memes.flatMap((m) => [
+      { slug: m.slug, title: m.title, metaDescription: m.metaDescription },
+      { slug: m.slug, title: m.metaTitle },
+    ]);
+    const motif = controlerDoublon(
+      { slug, title: r.metaTitle, metaDescription: r.metaDescription },
+      autres,
+    );
+    // Non relançable : un doublon qui persiste ne doit pas coûter 3 appels Claude ni du bruit Sentry.
+    if (motif) throw new UnrecoverableError(`[image-seo-enrichment] Doublon : ${motif}`);
+  }
+
+  private validate(r: EnrichResult, contexte: ForbiddenClaimsContext): void {
     if (r.alt.length < ALT_LENGTH_MIN || r.alt.length > ALT_LENGTH_MAX) {
       throw new Error(`[image-seo-enrichment] alt length: ${r.alt.length}`);
     }
@@ -228,6 +272,45 @@ export class ImageSeoEnrichmentService {
     if (isPleonasm(r.alt)) {
       throw new Error("[image-seo-enrichment] Pleonasm in alt");
     }
+    // Transcription du texte visible : fidèle à l'image, donc jamais bloquante. Si elle contient
+    // une promesse interdite ou une mention de production, on la vide (le reste continue).
+    if (r.embeddedTextCaption) {
+      const t = r.embeddedTextCaption;
+      const extrait =
+        extraitRefuse(FORBIDDEN_PRODUCTION_MENTION, t) ??
+        extraitRefuse(forbiddenClaimsFor("embeddedTextCaption", contexte), t);
+      if (extrait !== null) {
+        console.warn(
+          `[image-seo-enrichment] embeddedTextCaption écarté : promesse interdite ou mention de production dans le texte visible : « ${extrait} »`,
+        );
+        delete r.embeddedTextCaption;
+        r.embeddedTextRejetee = true;
+      }
+    }
+    // Règle de fer : aucune mention du procédé de création dans les textes publics.
+    const champs: Array<[string, string]> = [
+      ["alt", r.alt],
+      ["caption", r.caption],
+      ["description", r.description],
+      ["aiSummary", r.aiSummary],
+      ["metaTitle", r.metaTitle],
+      ["metaDescription", r.metaDescription],
+      ["embedTitle", r.embedTitle],
+      ["keywordsPrimary", r.keywordsPrimary],
+      ["keywordsSecondary", r.keywordsSecondary.join(" | ")],
+    ];
+    for (const [nom, valeur] of champs) {
+      if (FORBIDDEN_PRODUCTION_MENTION.test(valeur)) {
+        throw new Error(`[image-seo-enrichment] Mention du procédé de création dans ${nom}`);
+      }
+      // Règle de fer : ni prix d'offre, ni « garanti », ni superlatif, ni nombre de consultants.
+      const extrait = extraitRefuse(forbiddenClaimsFor(nom, contexte), valeur);
+      if (extrait !== null) {
+        throw new Error(
+          `[image-seo-enrichment] Promesse interdite (prix, garanti, superlatif) dans ${nom} : « ${extrait} »`,
+        );
+      }
+    }
   }
 
   /** Geocoding via Nominatim (gratuit, rate-limit 1 req/s). Cache aggressif côté caller. */
@@ -250,25 +333,18 @@ export class ImageSeoEnrichmentService {
 }
 
 function buildUserPrompt(
-  image: { sourceType: string; aiModel: string | null },
   existing:
     | { alt: string; caption: string | null; description: string | null; keywordsPrimary: unknown }
     | undefined,
   input: EnrichInput,
 ): string {
-  const aiNote =
-    image.sourceType === "ai_generated"
-      ? `\nCette image a été générée par ${image.aiModel ?? "un modèle IA"} — mentionne-le.`
-      : "";
-
   if (input.mode === "regenerate" || !existing) {
-    return `Mode : ${input.mode}\nLangue cible : ${input.lang}${aiNote}\n\nAnalyse l'image et produis toutes les métadonnées optimisées.`;
+    return `Mode : ${input.mode}\nLangue cible : ${input.lang}\n\nAnalyse l'image et produis toutes les métadonnées optimisées.`;
   }
 
   return [
     `Mode : ${input.mode} (améliorer si qualité < seuil, sinon conserver)`,
     `Langue cible : ${input.lang}`,
-    aiNote,
     ``,
     `Champs actuels :`,
     `- alt: "${existing.alt}"`,

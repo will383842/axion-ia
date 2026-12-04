@@ -25,7 +25,11 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { presentationEntreprise: { findUnique: (...a: unknown[]) => h.presentation(...a) } },
 }));
 vi.mock("@/lib/email/templates", () => ({ renderEmailTemplate: vi.fn() }));
-vi.mock("@/lib/email/templates/apporteur-demarrage", () => ({ texteParDefaut: () => undefined }));
+vi.mock("@/lib/email/templates/apporteur-demarrage", () => ({
+  texteParDefaut: () => undefined,
+  GABARITS_TEXTE_MODIFIABLE: [],
+  estTexteModifiable: () => false,
+}));
 
 import { envoyer, type EnvoiApporteur } from "../envois";
 

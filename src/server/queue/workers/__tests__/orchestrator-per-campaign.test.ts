@@ -197,6 +197,9 @@ beforeEach(() => {
     // fichier testent le RYTHME propre à la campagne. Le plafond global a son
     // propre scénario (P0ter), où il est ramené à sa valeur réelle.
     if (key === "daily_generation_cap") return { maxPerDay: 100_000 };
+    // C2 : relecture obligatoire plafonne la génération à 3/jour ; ces scénarios testent le
+    // rythme de la campagne, donc on lève le plafond C2 (retour arrière explicite).
+    if (key === "policies") return { publicationSansRelectureAutorisee: true };
     return {};
   });
   campaignUpdateMock.mockResolvedValue({ id: "campaign-1" });
@@ -271,6 +274,7 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
       if (key === "kill_switch") return { active: false };
       if (key === "batches") return { workersConcurrency: 3 };
       if (key === "daily_generation_cap") return { maxPerDay: 20 };
+      if (key === "policies") return { publicationSansRelectureAutorisee: true };
       return {};
     });
     // 20 jobs déjà consommés aujourd'hui = le plafond global entier. Le rythme
@@ -376,6 +380,29 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
       customVilleSlugs: [],
       anchorVilleSlugs: [],
       scope: "ville",
+      dailyArticles: 96,
+    });
+    campaignFindManyMock.mockResolvedValue([campaign]);
+    cityGenerationOrderFindManyMock.mockResolvedValue([
+      { villeSlug: "marseille" },
+      { villeSlug: "toulouse" },
+    ]);
+
+    const fn = getProcessor();
+    await fn(MOCK_JOB);
+
+    expect(cityGenerationOrderFindManyMock).toHaveBeenCalled();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const createArg: any = contentGenJobCreateMock.mock.calls[0]?.[0];
+    expect(["marseille", "toulouse"]).toContain(createArg?.data?.anchorVilleSlug);
+  });
+
+  it("national sans ancres → file globale des villes (« partout en France »)", async () => {
+    const campaign = makeCampaign({
+      villeScopeMode: "global_queue",
+      customVilleSlugs: [],
+      anchorVilleSlugs: [],
+      scope: "national",
       dailyArticles: 96,
     });
     campaignFindManyMock.mockResolvedValue([campaign]);

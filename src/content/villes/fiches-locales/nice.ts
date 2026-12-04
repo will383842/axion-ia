@@ -1,11 +1,11 @@
-// Fiche locale Nice : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18.
+// Fiche locale Nice : chiffres Urssaf (open.urssaf.fr) et geo.api.gouv.fr relevés le 2026-11-18 ; institutions et textes revus le 2026-12-02.
 // Aucun chiffre sans source (voir les champs url*) ; la prose ne reprend que ces champs.
 import type { FicheLocale } from "./types";
 
 export const FICHE_NICE: FicheLocale = {
   slug: "nice",
   nomVille: "Nice",
-  dateFiche: "2026-11-18",
+  dateFiche: "2026-12-02",
   population: {
     valeur: 357737,
     source: "INSEE, population municipale, via geo.api.gouv.fr",
@@ -134,35 +134,42 @@ export const FICHE_NICE: FicheLocale = {
       categorie: "universite",
       url: "https://univ-cotedazur.fr/",
       role: "université implantée à Nice, Sophia-Antipolis, Cannes, Grasse et Menton",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
     },
     {
       nom: "Aéroport Nice Côte d’Azur",
       categorie: "aeroport",
       url: "https://www.nice.aeroport.fr/",
       role: "aéroport de la métropole",
-      consulteLe: "2026-11-18",
+      consulteLe: "2026-12-02",
+    },
+    {
+      nom: "CCI Nice Côte d’Azur",
+      categorie: "cci",
+      url: "https://www.cote-azur.cci.fr/",
+      role: "chambre de commerce et d’industrie : conseil, création, cession et reprise d’entreprise",
+      consulteLe: "2026-12-02",
     },
   ],
   prose: {
     tissu:
-      "Nice compte 13 953 établissements employeurs privés, qui emploient 111 608 salariés (Urssaf, 31 décembre 2025). Les activités scientifiques, techniques et administratives en regroupent 2 924 et le commerce 2 695, soit presque le même ordre de grandeur. Viennent ensuite l’hébergement-restauration (1 782) et la construction (1 449).",
+      "Nice aligne 13 953 établissements employeurs privés et 111 608 salariés au 31 décembre 2025 (Urssaf). Les activités scientifiques, techniques et administratives (2 924 établissements) talonnent le commerce (2 695), mais c’est le commerce qui emploie le plus de salariés des deux : 19 178 contre 18 789. L’hébergement-restauration compte 14 840 salariés dans 1 782 établissements ; la construction, quatrième secteur chiffré, 1 449 établissements et 7 441 salariés. L’information et la communication, 363 établissements ; l’agroalimentaire, 225.",
     ecosysteme:
-      "L’Université Côte d’Azur, implantée à Nice, Sophia-Antipolis, Cannes, Grasse et Menton, est le principal repère institutionnel de la formation supérieure et de la recherche. L’aéroport Nice Côte d’Azur est celui de la métropole. Nous n’indiquons ici ni technopôle ni entreprise que nous n’aurions pas vérifié sur une source officielle.",
-    zone: "La Métropole Nice Côte d’Azur rassemble 51 communes et 568 596 habitants. La Journée IA se tient dans vos locaux, à Nice ou dans l’une d’elles. Nous n’avons pas de bureau sur place. Pour les modalités de déplacement, consultez la politique de déplacement. Parmi les communes de l’intercommunalité : Aspremont, Bairols, Beaulieu-sur-Mer, Belvédère, Bonson. Le matin : audit (2 à 4 h selon l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes.",
+      "Trois repères publics situent Nice. L’Université Côte d’Azur, qui se présente comme une université intensive en recherche, aux formations d’excellence dans les secteurs innovants, implantée à Nice, Sophia-Antipolis, Cannes, Grasse et Menton. La CCI Nice Côte d’Azur, dont le site annonce conseil, aide à la création d’entreprise, cession et reprise. L’aéroport Nice Côte d’Azur, pour le suivi des vols. Aucun n’est partenaire, aucune entreprise n’est citée. Ces trois repères relèvent de domaines distincts : enseignement supérieur et recherche, accompagnement des entreprises, transport aérien. Aucun ne dit quoi que ce soit de votre manière de travailler.",
+    zone: "La Métropole Nice Côte d’Azur rassemble 51 communes et 568 596 habitants, de Villefranche-sur-Mer, Cagnes-sur-Mer et Saint-Laurent-du-Var à Saint-Martin-Vésubie, Valdeblore et Saint-Étienne-de-Tinée, en passant par Vence, Èze, Carros et La Trinité. La journée se tient dans vos locaux, sans bureau niçois ; le Diagnostic IA gratuit de 45 minutes fixe l’adresse et la date. L’audit prend de 2 à 4 h, la formation 4 h, pour 15 personnes au plus.",
   },
   faqLocale: [
     {
-      q: "Les petites structures niçoises ont-elles leur place dans la Journée IA ?",
-      a: "Oui. À Nice, l’Urssaf compte 1 782 établissements d’hébergement-restauration et 1 449 de construction parmi 13 953 établissements employeurs privés. La journée part de vos dossiers réels : l’audit du matin convient aux entreprises de 2 à 250 salariés, et la formation de l’après-midi accueille jusqu’à 15 personnes. Les chiffres viennent du jeu de données Urssaf par commune et APE, consultable en ligne par le lien de la fiche.",
+      q: "Le commerce ou les bureaux : qui emploie le plus à Nice ?",
+      a: "Les deux se touchent. Les activités scientifiques, techniques et administratives comptent 2 924 établissements et 18 789 salariés ; le commerce, 2 695 établissements mais 19 178 salariés. L’hébergement-restauration emploie 14 840 personnes. Pour une TPE niçoise, cela veut dire que les tâches répétitives de vente ou de gestion se retrouvent partout, et que la journée n’exige aucune filière particulière ni aucun vocabulaire technique.",
     },
     {
-      q: "Intervenez-vous hors de Nice, dans la métropole ?",
-      a: "Oui, dans les 51 communes de la Métropole Nice Côte d’Azur. Nous venons chez vous, sans bureau local. Le Diagnostic IA gratuit de 45 minutes sert à fixer la date et l’adresse ; le déroulé reste le même qu’ailleurs en France. Exemples de communes concernées : Valdeblore, Venanson, Vence, Villefranche-sur-Mer.",
+      q: "La journée peut-elle se tenir à Cagnes-sur-Mer, à Vence ou dans la vallée de la Vésubie ?",
+      a: "Oui, les 51 communes de la métropole sont concernées, de Cagnes-sur-Mer et Vence à Saint-Martin-Vésubie, Roquebillière ou Utelle. Nous n’avons pas de bureau à Nice : tout se passe dans vos locaux. Le Diagnostic IA offert de 45 minutes arrête la date, l’adresse et le nombre de participants ; la formation de l’après-midi accueille jusqu’à 15 personnes.",
     },
     {
-      q: "Quels repères institutionnels pour l’innovation à Nice ?",
-      a: "L’Université Côte d’Azur, présente à Nice et à Sophia-Antipolis, est le repère principal, et l’aéroport Nice Côte d’Azur la porte d’entrée de la métropole. Nous ne citons pas d’entreprise privée. Aucun partenariat n’existe avec ces institutions. Les liens vers chaque site officiel figurent en bas de page, avec la date de consultation.",
+      q: "Quelles institutions niçoises citez-vous, et pourquoi ?",
+      a: "L’Université Côte d’Azur, la CCI Nice Côte d’Azur et l’aéroport, rien d’autre. Elles servent à situer le territoire, pas à faire croire à une collaboration : nous n’avons aucun accord avec elles et ne nommons aucune entreprise, même quand une marque est connue de tous.",
     },
   ],
 };

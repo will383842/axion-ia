@@ -264,7 +264,11 @@ export async function clientsParEmail(
             ? [
                 {
                   contacts: {
-                    some: { adresses: { some: { emailHash: { in: [...empreintes.keys()] } } } },
+                    some: {
+                      adresses: {
+                        some: { emailHash: { in: [...empreintes.keys()] }, effaceLe: null },
+                      },
+                    },
                   },
                 },
               ]
@@ -277,7 +281,9 @@ export async function clientsParEmail(
         numero: true,
         raisonSociale: true,
         contactEmail: true,
-        contacts: { select: { adresses: { select: { emailHash: true } } } },
+        contacts: {
+          select: { adresses: { where: { effaceLe: null }, select: { emailHash: true } } },
+        },
       },
       orderBy: { createdAt: "asc" },
     });

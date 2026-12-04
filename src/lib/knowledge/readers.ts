@@ -407,6 +407,13 @@ export interface ArticleSummary {
   readonly title: string;
   readonly excerpt: string | null;
   readonly publishedAt: Date | null;
+  /**
+   * Date de dernière modification connue. Sert à la ligne de méta des cartes
+   * du hub (`Mis à jour le …`, même libellé que la page article) et au
+   * `dateModified` du `CollectionPage`. Optionnelle : certaines sources (et
+   * les mocks de test) n'en exposent pas — on retombe alors sur `publishedAt`.
+   */
+  readonly updatedAt?: Date | null;
   readonly readingTime: number | null;
   readonly author: { readonly slug: string; readonly name: string } | null;
   readonly category: { readonly slug: string; readonly name: string } | null;
@@ -450,6 +457,7 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
         title: t?.title ?? "(sans titre)",
         excerpt: t?.excerpt ?? null,
         publishedAt: a.publishedAt,
+        updatedAt: a.updatedAt,
         readingTime: a.readingTime,
         author: a.author,
         category: a.category
@@ -487,6 +495,7 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
       title: t?.title ?? "(sans titre)",
       excerpt: t?.excerpt ?? null,
       publishedAt: e.publishedAt,
+      updatedAt: e.updatedAt,
       readingTime: null, // V1 : pas dans KnowledgeEntry direct, à enrichir KB-16 readingTime helper
       author: e.assignedAuthor,
       category: null, // V1 : tags KB → category mapping KB-7+

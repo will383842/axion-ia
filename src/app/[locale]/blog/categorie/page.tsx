@@ -2,38 +2,24 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
-import {
-  ArrowRight,
-  GraduationCap,
-  MessagesSquare,
-  ClipboardCheck,
-  Workflow,
-  Globe,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
-import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
-import { ServiceHero } from "@/components/sections/ServiceHero";
 import { FaqBlock } from "@/components/sections/FaqBlock";
-import { CtaBlock } from "@/components/sections/CtaBlock";
 import { Cta } from "@/components/marketing/Cta";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { MisAJourLe } from "@/components/marketing/MisAJourLe";
 import { BLOG_CATEGORY_SLUGS, blogCategoryLabel } from "@/server/content-gen/lib/category-mapper";
 import {
   getBlogCategoryCounts,
   getBlogLatestArticleDate,
 } from "@/server/content-gen/blog/category-loader";
 import { CATEGORY_DESCRIPTIONS } from "@/server/content-gen/lib/category-descriptions";
-import { getBlogHubHero, getBlogHubFaq } from "@/server/content-gen/lib/category-hub-content";
-import {
-  buildProductMetadata,
-  buildCollectionPageJsonLd,
-  buildItemListJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { getBlogHubFaq } from "@/server/content-gen/lib/category-hub-content";
+import { buildCategoryHubJsonLd } from "@/server/content-gen/blog/category-jsonld";
+import { buildProductMetadata } from "@/lib/seo";
 
 // Hub des catégories de blog (2026-06-24). Liste STABLE des 5 catégories
 // content-gen (depuis BLOG_CATEGORY_SLUGS, pas dérivée de la DB) → toujours
@@ -53,8 +39,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/blog/categorie",
     title: isFr ? "Catégories du blog · Axion-IA" : "Blog categories · Axion-IA",
     description: isFr
-      ? "Toutes les thématiques du blog Axion-IA : formations, coaching, audits, implémentation et sites web augmentés par l'IA."
+      ? "Toutes les thématiques du blog Axion-IA : formations, coaching, audits, implémentation et sites web augmentés par l'IA. Choisissez une catégorie."
       : "All Axion-IA blog topics: training, coaching, audits, implementation and AI-enhanced websites.",
+    // NOTE-SEO-GEO-HUB §4 : flux RSS déclaré en autodiscovery sur les pages du blog.
+    rssFeed: `/${locale}/blog/feed.xml`,
   });
   // Anti-thin (audit SEO 2026-06-24) — parité avec la page catégorie : si AUCUN
   // article (toutes catégories vides) en runtime réel (hors build stub, où la DB
@@ -69,51 +57,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return base;
 }
 
-// Visuel par catégorie : icône thématique + pastille de couleur (rend la grille
-// moins textuelle / plus moderne). Server-rendered, zéro image à charger.
-// `bar` = barre colorée en haut de carte (identité couleur par catégorie → contraste).
-const CATEGORY_VISUAL: Record<
-  string,
-  { Icon: LucideIcon; tile: string; icon: string; bar: string }
-> = {
-  "blog-formations-ia": {
-    Icon: GraduationCap,
-    tile: "bg-terracotta-soft",
-    icon: "text-terracotta",
-    bar: "border-t-terracotta",
-  },
-  "blog-coaching-1-to-1": {
-    Icon: MessagesSquare,
-    tile: "bg-primary-soft",
-    icon: "text-primary",
-    bar: "border-t-primary",
-  },
-  "blog-audits-ia": {
-    Icon: ClipboardCheck,
-    tile: "bg-sage-soft",
-    icon: "text-sage",
-    bar: "border-t-sage",
-  },
-  "blog-implementations-ia": {
-    Icon: Workflow,
-    tile: "bg-sand",
-    icon: "text-mocha",
-    bar: "border-t-mocha",
-  },
-  "blog-sites-web-augmentes": {
-    Icon: Globe,
-    tile: "bg-terracotta-soft",
-    icon: "text-terracotta",
-    bar: "border-t-terracotta",
-  },
-};
-const FALLBACK_VISUAL = {
-  Icon: Sparkles,
-  tile: "bg-sand",
-  icon: "text-mocha",
-  bar: "border-t-mocha",
-} as const;
-
 export default async function BlogCategoriesHub({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -125,14 +68,6 @@ export default async function BlogCategoriesHub({ params }: Props) {
     getBlogCategoryCounts(),
     getBlogLatestArticleDate(),
   ]);
-  const categoryBase = isFr ? "/blog/categorie" : "/blog/category";
-  // Date de dernière mise à jour, formatée pour l'affichage (« 24 juin 2026 »).
-  // Stub-safe : latestDate null (build stub / DB vide) → pas de mention visible.
-  const latestDateLabel = latestDate
-    ? new Intl.DateTimeFormat(isFr ? "fr-FR" : "en-GB", { dateStyle: "long" }).format(
-        new Date(`${latestDate}T00:00:00Z`),
-      )
-    : null;
 
   const categories = BLOG_CATEGORY_SLUGS.map((slug) => ({
     slug,
@@ -141,20 +76,20 @@ export default async function BlogCategoriesHub({ params }: Props) {
     count: counts[slug] ?? 0,
   }));
   const totalArticles = categories.reduce((acc, c) => acc + c.count, 0);
-  const hubHero = getBlogHubHero(loc);
 
-  // ItemList AEO/GEO (audit SEO 2026-06-24) — énumération ordonnée des 5 hubs de
-  // catégorie (manquait sur le hub : seul hasPart était émis).
-  const itemListJsonLd = buildItemListJsonLd({
+  // Intro citable (NOTE-SEO-GEO-HUB §2) : le MÊME texte part en `abstract`
+  // JSON-LD et sous `#axion-direct-answer` (speakable).
+  const title = isFr ? "Toutes les thématiques" : "All topics";
+  const intro = isFr
+    ? `Le blog Axion-IA réunit ${totalArticles} article${totalArticles > 1 ? "s" : ""} répartis en ${categories.length} catégories : formations, audit, implémentation, coaching et sites web augmentés par l'IA. Chaque catégorie rassemble une méthode et des cas d'usage concrets pour les dirigeants de TPE et PME, partout en France.`
+    : `The Axion-IA blog gathers ${totalArticles} article${totalArticles > 1 ? "s" : ""} across ${categories.length} categories: training, audit, implementation, coaching and AI-enhanced websites. Each category bundles a method and concrete use cases for small and mid-sized business leaders across France.`;
+
+  const { collection: collectionJsonLd, itemList: itemListJsonLd } = buildCategoryHubJsonLd({
     locale: loc,
-    path: "/blog/categorie",
-    name: isFr ? "Catégories du blog Axion-IA" : "Axion-IA blog categories",
-    items: categories.map((c, i) => ({
-      position: i + 1,
-      name: c.label,
-      url: `${SITE_URL}/${locale}${categoryBase}/${c.slug}`,
-      ...(c.description ? { description: c.description } : {}),
-    })),
+    name: title,
+    intro,
+    dateModified: latestDate,
+    categories,
   });
 
   const breadcrumbItems = [
@@ -162,122 +97,108 @@ export default async function BlogCategoriesHub({ params }: Props) {
     { href: "/blog/categorie", label: isFr ? "Catégories" : "Categories" },
   ];
 
-  const collectionJsonLd = buildCollectionPageJsonLd({
-    locale: loc,
-    path: "/blog/categorie",
-    name: isFr ? "Catégories du blog Axion-IA" : "Axion-IA blog categories",
-    // Résumé answer-ready (schema.org `abstract`) — excerptable par Perplexity /
-    // Claude / AI Overviews (audit AEO 2026-06-25).
-    abstract: isFr
-      ? "Le blog Axion-IA en 5 thématiques (formations, coaching 1-to-1, audits, implémentation, sites web augmentés) : méthodologie et cas d'usage IA testés auprès des TPE, PME, ETI et grands groupes français."
-      : "The Axion-IA blog across 5 topics (training, 1-to-1 coaching, audits, implementation, AI-enhanced websites): AI methodology and use cases tested with French SMBs.",
-    // Fraîcheur (audit SEO 2026-06-25) — date du dernier article mis à jour.
-    // Stub-safe : latestDate null → champs omis par la factory.
-    ...(latestDate ? { dateModified: latestDate } : {}),
-    // V2-17 : AUCUNE relecture déclarée (`reviewedBy`/`lastReviewed`) : aucune donnée n'atteste une relecture humaine de ce hub.
-    // isPartOf omis → la factory référence le nœud canonique `#website`
-    // (évite de créer un second WebSite inline plus faible — audit SEO 2026-06-24).
-    // Speakable : l'intro answer-ready (#axion-direct-answer) devient citable voix/AI-Overview.
-    speakable: true,
-    hasPart: categories.map((c) => ({
-      "@type": "CollectionPage",
-      "@id": `${SITE_URL}/${locale}${categoryBase}/${c.slug}#collectionpage`,
-      name: c.label,
-      url: `${SITE_URL}/${locale}${categoryBase}/${c.slug}`,
-      description: c.description,
-    })),
-  });
-
   return (
     <>
       <Container className="border-border border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
       </Container>
-      {/* Héro 2 colonnes avec schéma orbital (parité /audit, /un-a-un). */}
-      <ServiceHero
-        eyebrow={isFr ? "Blog" : "Blog"}
-        title={isFr ? "Toutes les" : "All"}
-        titleEm={isFr ? "thématiques" : "topics"}
-        description={
-          isFr
-            ? `${categories.length} catégories, ${totalArticles} article${totalArticles > 1 ? "s" : ""} au total. Choisissez une thématique pour explorer la méthodologie & les cas d'usage IA correspondants.`
-            : `${categories.length} categories, ${totalArticles} article${totalArticles > 1 ? "s" : ""} total. Pick a topic to explore the matching AI methodology & use cases.`
-        }
-        ctas={
-          <>
-            <Cta href="/blog" size="lg">
-              {isFr ? "Voir tous les articles" : "See all articles"}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Cta>
-            <Cta href="/appel" variant="outline" size="lg">
-              {isFr ? "Réserver un appel" : "Book a call"}
-            </Cta>
-          </>
-        }
-        schemaCenterLabel={hubHero.centerLabel}
-        schemaNodes={hubHero.nodes}
-        schemaAriaLabel={hubHero.schemaAriaLabel}
-      />
-      {/* h2 d'introduction → hiérarchie propre h1→h2 (cartes = liens, pas headings). */}
-      <Section
-        eyebrow={isFr ? "Thématiques" : "Topics"}
-        title={isFr ? "Les 5 catégories" : "The 5 categories"}
-      >
+
+      <div className="bg-bg">
         <Container>
-          {/* Cartes catégorie modernisées : accent couleur + compteur + flèche. */}
-          <ul className="xs:grid-cols-2 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {categories.map((cat) => {
-              const visual = CATEGORY_VISUAL[cat.slug] ?? FALLBACK_VISUAL;
-              const { Icon } = visual;
-              return (
-                <li key={cat.slug}>
-                  <a
-                    href={`/${locale}${categoryBase}/${cat.slug}`}
-                    className={`group border-border bg-paper hover:border-border-strong focus-visible:ring-primary shadow-subtle hover:shadow-card flex h-full flex-col gap-3 rounded-xl border border-t-4 p-6 transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${visual.bar}`}
+          {/* Haut de page — calme, sur fond de page (maquette v4). */}
+          <header className="max-w-[820px] pt-8 pb-2 lg:pt-12 lg:pb-4">
+            <p className="text-terracotta mb-3 text-[13px] font-semibold tracking-[0.02em]">
+              {isFr ? "Catégories du blog" : "Blog categories"}
+            </p>
+            <h1
+              className="text-fg max-w-[28ch] text-[clamp(2.25rem,1.6rem+2.6vw,3.5rem)] leading-[1.1] font-medium tracking-[-0.015em] text-balance"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              {title}
+            </h1>
+            <p
+              id="axion-direct-answer"
+              data-answer="true"
+              className="text-fg-soft mt-5 max-w-[66ch] text-lg leading-relaxed lg:text-xl lg:leading-[1.6]"
+            >
+              {intro}
+            </p>
+            <MisAJourLe locale={loc} date={latestDate} contenu={false} />
+
+            <nav
+              aria-label={isFr ? "Filtrer par prestation" : "Filter by service"}
+              className="mt-4"
+            >
+              <ul className="flex flex-wrap gap-2">
+                <li>
+                  <Link
+                    href="/blog"
+                    className="border-border-strong bg-paper text-fg hover:border-terracotta hover:text-terracotta-deep inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-semibold no-underline transition"
                   >
-                    {/* Pastille-icône thématique + compteur (visuel, moins textuel). */}
+                    {isFr ? "Tous les articles" : "All articles"}
+                  </Link>
+                </li>
+              </ul>
+            </nav>
+          </header>
+
+          <section className="mt-16 lg:mt-24" aria-labelledby="categories-t">
+            <h2
+              id="categories-t"
+              className="text-fg mb-7 text-2xl leading-tight font-semibold tracking-[-0.01em] lg:text-4xl lg:leading-[1.17]"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              {isFr ? "Les 5 catégories" : "The 5 categories"}
+            </h2>
+            <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((category) => (
+                <li key={category.slug}>
+                  <Link
+                    href={{
+                      pathname: "/blog/categorie/[slug]",
+                      params: { slug: category.slug },
+                    }}
+                    className="group border-border bg-paper shadow-subtle hover:shadow-card focus-visible:outline-terracotta flex h-full flex-col gap-3 rounded-xl border p-6 no-underline transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  >
                     <span className="flex items-start justify-between gap-3">
-                      <span
-                        aria-hidden="true"
-                        className={`inline-flex h-12 w-12 items-center justify-center rounded-xl transition group-hover:scale-105 ${visual.tile}`}
+                      <h3
+                        className="text-fg group-hover:text-terracotta-deep text-xl leading-snug font-semibold transition"
+                        style={{ fontFamily: "var(--font-serif)" }}
                       >
-                        <Icon className={`h-6 w-6 ${visual.icon}`} strokeWidth={1.75} />
-                      </span>
-                      <span className="border-border text-fg-muted rounded-full border px-2.5 py-1 text-xs tabular-nums">
-                        {cat.count}{" "}
-                        {isFr
-                          ? `article${cat.count > 1 ? "s" : ""}`
-                          : `article${cat.count > 1 ? "s" : ""}`}
+                        {category.label}
+                      </h3>
+                      <span className="border-border text-fg-muted shrink-0 rounded-full border px-2.5 py-1 text-xs tabular-nums">
+                        {category.count}{" "}
+                        {isFr ? `article${category.count > 1 ? "s" : ""}` : "articles"}
                       </span>
                     </span>
-                    <span
-                      className="text-fg group-hover:text-terracotta-deep mt-1 text-lg font-semibold transition"
-                      style={{ fontFamily: "var(--font-serif)" }}
-                    >
-                      {cat.label}
-                    </span>
-                    {cat.description ? (
-                      <span className="text-fg-soft line-clamp-2 text-sm leading-relaxed">
-                        {cat.description}
-                      </span>
+                    {category.description ? (
+                      <p className="text-fg-soft m-0 line-clamp-2 text-base leading-relaxed">
+                        {category.description}
+                      </p>
                     ) : null}
-                    <span className="text-terracotta-deep mt-auto inline-flex items-center gap-1.5 text-sm font-medium">
+                    <span className="text-terracotta-deep mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold">
                       {isFr ? "Voir les articles" : "See articles"}
                       <ArrowRight
-                        className="h-4 w-4 transition group-hover:translate-x-0.5"
+                        className="h-4 w-4 transition group-hover:translate-x-0.5 motion-reduce:transition-none"
                         aria-hidden="true"
                       />
                     </span>
-                  </a>
+                  </Link>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          </section>
         </Container>
-      </Section>
+      </div>
+
       {/* FAQ visible + FAQPage JSON-LD (AEO / featured snippets / AI Overviews). */}
       <FaqBlock
-        tone="paper"
+        tone="canvas"
+        // NOTE-SEO-GEO-HUB §3 : pas de FAQPage tant que les réponses ne sont
+        // pas définitives. La FAQ reste visible, sans balisage FAQPage.
+        emitJsonLd={false}
+        className="py-16 lg:py-24"
         title={isFr ? "Questions" : "Questions"}
         titleEm={isFr ? "fréquentes" : "& answers"}
         items={getBlogHubFaq(loc).map((f, i) => ({
@@ -286,53 +207,46 @@ export default async function BlogCategoriesHub({ params }: Props) {
           answer: f.answer,
         }))}
       />
-      {/* Synthèse answer-ready (#axion-direct-answer) + byline E-E-A-T en BAS de
-          page (audit AEO 2026-06-25) : remplit le contrat speakable de la
-          CollectionPage — position-indépendant, donc citable position 0 / AI
-          Overview / vocal sans alourdir le haut de page. */}
-      <Container className="pb-2">
-        <div className="border-border bg-paper shadow-subtle border-l-terracotta max-w-3xl rounded-xl border border-l-4 p-6">
-          <p
-            id="axion-direct-answer"
-            data-answer="true"
-            className="text-fg text-base leading-relaxed md:text-lg"
+
+      {/* Fin de page — bande sable, actions centrées (maquette v4). */}
+      <section className="bg-sand py-14 text-center lg:py-20" aria-labelledby="fin-t">
+        <Container>
+          <h2
+            id="fin-t"
+            className="text-fg text-2xl leading-tight font-semibold tracking-[-0.01em] lg:text-4xl lg:leading-[1.17]"
+            style={{ fontFamily: "var(--font-serif)" }}
           >
             {isFr
-              ? `Le blog Axion-IA réunit ${totalArticles} article${totalArticles > 1 ? "s" : ""} répartis en ${categories.length} thématiques IA — formations, coaching 1-to-1, audits, implémentation et sites web augmentés. Chaque thématique regroupe une méthodologie éprouvée et des cas d'usage concrets testés en mission auprès des TPE, PME, ETI et grands groupes français. Choisissez un thème pour accéder directement aux articles correspondants.`
-              : `The Axion-IA blog gathers ${totalArticles} article${totalArticles > 1 ? "s" : ""} across ${categories.length} AI topics — training, 1-to-1 coaching, audits, implementation and AI-enhanced websites. Each topic bundles a proven methodology and concrete use cases field-tested with French SMBs. Pick a topic to jump straight to the matching articles.`}
+              ? "Prêt à activer l'IA dans votre organisation"
+              : "Ready to bring AI to your organisation"}
+          </h2>
+          <p className="text-fg-soft mx-auto mt-4 max-w-[56ch]">
+            {isFr
+              ? "Formation, coaching, audit, implémentation ou site augmenté : on vous oriente vers la bonne approche pour votre situation."
+              : "Training, coaching, audit, implementation or augmented site: we point you to the right approach for your situation."}
           </p>
-          <p className="text-fg-muted mt-4 text-sm">
-            {latestDateLabel
-              ? isFr
-                ? `Mis à jour le ${latestDateLabel}.`
-                : `Updated ${latestDateLabel}.`
-              : ""}
-          </p>
-        </div>
-      </Container>
-      {/* CTA de conversion en fin de hub (couvre les 5 activités). */}
-      <CtaBlock
-        eyebrow={isFr ? "Passer à l'action" : "Take action"}
-        title={isFr ? "Prêt à activer l'IA dans" : "Ready to bring AI to"}
-        titleEm={isFr ? "votre organisation" : "your organization"}
-        description={
-          isFr
-            ? "Formation, coaching, audit, implémentation ou site augmenté : on vous oriente vers la bonne approche pour votre situation."
-            : "Training, coaching, audit, implementation or augmented site: we point you to the right approach for your situation."
-        }
-        cta={
-          <>
-            <Cta href="/appel" size="lg">
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Cta
+              href="/appel"
+              variant="terracotta"
+              size="lg"
+              className="focus-visible:ring-terracotta"
+            >
               {isFr ? "Réserver un appel" : "Book a call"}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Cta>
-            <Cta href="/tarifs" variant="outline" size="lg">
-              {isFr ? "Voir nos offres" : "See our offers"}
+            <Cta
+              href="/contact"
+              variant="outline"
+              size="lg"
+              className="focus-visible:ring-terracotta"
+            >
+              {isFr ? "Nous écrire" : "Write to us"}
             </Cta>
-          </>
-        }
-        tone="mocha"
-      />
+          </div>
+        </Container>
+      </section>
+
       <JsonLd data={collectionJsonLd} />
       <JsonLd data={itemListJsonLd} />
     </>
