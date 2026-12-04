@@ -326,21 +326,15 @@ async function lireDossierPourApporteur(id: string): Promise<DossierVue | null> 
   return vue ? { ...vue, pieces: vue.pieces.filter((p) => p.type !== "autre") } : null;
 }
 
-/** Le dossier, si le lien est valide. `null` pour tout lien faux, révoqué ou inconnu. */
-export async function lireDossierParLien(
-  apporteurId: string,
-  jeton: string,
+/**
+ * Ce que l'espace montre selon le statut : dossier complet, dossier RESTREINT (retiré ou
+ * résilié avec de l'argent en jeu), ou `null` (page neutre). Partagé par `lireDossierParLien`
+ * (après contrôle du jeton) et `lireEspacePourConsole` (sans jeton) : une seule règle.
+ */
+async function dossierSelonStatut(
+  id: string,
+  statut: ApporteurReseauStatut,
 ): Promise<DossierVue | null> {
-  if (process.env.DATABASE_URL?.includes("stub.invalid")) return null;
-  // Lien tronqué ou mal formé : page neutre, SANS requête (un id non UUID ferait lever
-  // Prisma sur la colonne `@db.Uuid`).
-  if (!lienDossierBienForme(apporteurId, jeton)) return null;
-  const id = apporteurId.toLowerCase();
-  const a = await prisma.apporteurReseau.findUnique({
-    where: { id },
-    select: { versionLien: true, statut: true },
-  });
-  if (!a || !jetonDossierValide(id, a.versionLien, jeton)) return null;
   // Retiré du réseau (2026-10-07) : page neutre, QUEL QUE SOIT le lien — même un lien
   // recalculé sur la version courante n'ouvre pas un dossier retiré… sauf s'il reste de
   // l'ARGENT en jeu : la page s'ouvre alors en MODE RESTREINT (dépôt des attestations de
@@ -356,12 +350,58 @@ export async function lireDossierParLien(
   // révoqué à la prise d'effet (décision écrite du dirigeant, 27/11) : l'ancien jeton ne valide
   // déjà plus — cette branche n'est qu'une garde. Sans argent en jeu, page neutre. Rien n'est
   // effacé : tout reste en base, lisible en console.
-  if (a.statut === "resilie") {
+  if (statut === "resilie") {
     if (!(await argentEnJeu(id))) return null;
     const vue = await lireDossierPourApporteur(id);
     return vue ? { ...vue, restreint: true } : null;
   }
   return lireDossierPourApporteur(id);
+}
+
+/** Le dossier, si le lien est valide. `null` pour tout lien faux, révoqué ou inconnu. */
+export async function lireDossierParLien(
+  apporteurId: string,
+  jeton: string,
+): Promise<DossierVue | null> {
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return null;
+  // Lien tronqué ou mal formé : page neutre, SANS requête (un id non UUID ferait lever
+  // Prisma sur la colonne `@db.Uuid`).
+  if (!lienDossierBienForme(apporteurId, jeton)) return null;
+  const id = apporteurId.toLowerCase();
+  const a = await prisma.apporteurReseau.findUnique({
+    where: { id },
+    select: { versionLien: true, statut: true },
+  });
+  if (!a || !jetonDossierValide(id, a.versionLien, jeton)) return null;
+  return dossierSelonStatut(id, a.statut);
+}
+
+export type EspaceConsole =
+  | { etat: "absent" }
+  | { etat: "ferme"; prenom: string } // le lien de l'apporteur mène à une page neutre
+  | { etat: "ouvert"; dossier: DossierVue }; // `dossier.restreint` possible
+
+const UUID_CONSOLE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/**
+ * L'espace tel que l'apporteur le voit, lu PAR IDENTIFIANT, sans jeton (vue console, lecture
+ * seule : plan ACCES-ESPACE-APPORTEUR §2.1). Aucun jeton n'est fabriqué ni lu ici, et rien
+ * n'est écrit. L'appelant DOIT avoir contrôlé le rôle (`peutVoirEspaceApporteur`) avant.
+ * Même logique que `lireDossierParLien` : `dossierSelonStatut`.
+ */
+export async function lireEspacePourConsole(apporteurId: string): Promise<EspaceConsole> {
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return { etat: "absent" };
+  const id = apporteurId.toLowerCase();
+  if (!UUID_CONSOLE.test(id)) return { etat: "absent" };
+  const a = await prisma.apporteurReseau.findUnique({ where: { id }, select: { statut: true } });
+  if (!a) return { etat: "absent" };
+  const vue = await dossierSelonStatut(id, a.statut);
+  if (vue && (vue.restreint || etatDeLaPage(a.statut) !== "neutre")) {
+    return { etat: "ouvert", dossier: vue };
+  }
+  const complet = vue ?? (await lireDossier(id));
+  if (!complet) return { etat: "absent" };
+  return { etat: "ferme", prenom: complet.prenom };
 }
 
 /** Faut-il demander les pièces de vigilance à cet apporteur (page « signé ») ? */
