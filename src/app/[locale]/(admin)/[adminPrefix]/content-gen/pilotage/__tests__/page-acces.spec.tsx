@@ -13,6 +13,9 @@ vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   refuserPropositionSeo: async () => {},
   annulerEnMesureSeo: async () => {},
 }));
+vi.mock("@/server/actions/content-gen/pilotage-lecture-mensuelle", () => ({
+  deposerLectureMensuelleSeo: async () => {},
+}));
 
 import PilotageSeoPage from "../page";
 
