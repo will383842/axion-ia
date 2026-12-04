@@ -19,6 +19,7 @@ import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/re
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
+import { CorrigerCoordonnees } from "@/components/admin/apporteurs/fiche/CorrigerCoordonnees";
 import { CorrigerNom } from "@/components/admin/apporteurs/fiche/CorrigerNom";
 import { BlocDecision } from "@/components/admin/apporteurs/fiche/BlocDecision";
 import { DecisionDossier } from "@/components/admin/apporteurs/fiche/DecisionDossier";
@@ -367,6 +368,17 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               « contresigner » et contrat signé revérifiés côté serveur. */}
           {voitPii && !d.signeParApporteurAt ? (
             <CorrigerNom apporteurId={d.id} prenom={d.prenom} nom={d.nom} />
+          ) : null}
+          {/* Correction de l'e-mail, du téléphone et de l'adresse (lot L8) : droit
+              « valider_changement_iban » (super_admin seul), revérifié côté serveur ; IBAN en cours fermé et
+              apporteur prévenu au changement d'e-mail ou de téléphone. */}
+          {voitPii && peutEngager(acces.role, "valider_changement_iban") ? (
+            <CorrigerCoordonnees
+              apporteurId={d.id}
+              email={d.email}
+              telephone={d.telephone}
+              adresse={d.adresse}
+            />
           ) : null}
           {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
             <Ligne
