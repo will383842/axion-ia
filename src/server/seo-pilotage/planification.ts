@@ -33,3 +33,6 @@ export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
 export const PATTERN_SEO_CITABILITE = "37 11 * * 1";
 /** Méta des pages statiques (lot 23) : tous les jours, 10 h 47 à Paris, AVANT la mesure d'effets de 11 h 07 qui la lit ; jamais sur la minute 0. */
 export const PATTERN_SEO_META_STATIQUES = "47 10 * * *";
+
+/** Sondes hors API (lot 15) : le mardi, 09 h 07 à Paris (hors des créneaux du lundi). Éteintes par `SEO_SONDES_ENABLED`. */
+export const PATTERN_SEO_SONDES = "7 9 * * 2";

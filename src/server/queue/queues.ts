@@ -17,6 +17,7 @@ import {
   PATTERN_SEO_META_STATIQUES,
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
+  PATTERN_SEO_SONDES,
   PATTERN_CHAINE_ANALYSE,
   PATTERN_CHAINE_SUIVI,
   PATTERN_PORTE_COHORTES,
@@ -1949,6 +1950,8 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "citabilite", pattern: PATTERN_SEO_CITABILITE, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 23 : à la FIN (un ancien worker ignore le nom).
       { tache: "meta-statiques", pattern: PATTERN_SEO_META_STATIQUES, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 15 : à la fin (un ancien worker ignore le nom). Éteinte par `SEO_SONDES_ENABLED`.
+      { tache: "sondes", pattern: PATTERN_SEO_SONDES, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

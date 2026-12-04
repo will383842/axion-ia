@@ -59,6 +59,8 @@ export const TACHES_SEO_PILOTAGE = [
   "citabilite",
   // Lot 23 : registre des méta des pages statiques, À LA FIN (un ancien worker l'ignore).
   "meta-statiques",
+  // Lot 15 : sondes hors API (CrUX, Safe Browsing, HTTPS, vidéo, exploration). À la FIN.
+  "sondes",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -247,6 +249,22 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais un chemin ni un texte de méta.
       console.log(
         `[seo-pilotage-worker] meta-statiques (${mode}) : ${b.creees} créée(s), ${b.dejaLa} déjà là, ${b.ignorees} ignorée(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "sondes") {
+      // Interrupteur propre `SEO_SONDES_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { tacheSondes } = await import("@/server/seo-pilotage/sondes");
+      const b = await tacheSondes({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] sondes sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des statuts fixes seulement : jamais une URL, une clé ni un chemin.
+      console.log(
+        `[seo-pilotage-worker] sondes (${mode}) : ${Object.entries(b.statuts)
+          .map(([k, v]) => `${k}=${v}`)
+          .join(", ")}`,
       );
       return { issue: "fait", tache };
     }
