@@ -18,7 +18,7 @@ export const EMPLOYER_BRAND = {
 
   /** Intro hero (sous le H1) — accroche candidat, énergique. */
   heroIntroFr:
-    "Start-up française de l’IA à taille humaine — nous intervenons partout en France et les pays francophones. Nous recrutons dans de nombreux métiers (tech & IA, data, design, vidéo, marketing, commercial, RH, administratif, support…) : quel que soit le vôtre, il y a une place pour vous. 👋",
+    "Start-up française de l’IA à taille humaine — nous intervenons partout en France et dans les pays francophones. Nous recrutons dans de nombreux métiers (tech & IA, data, design, vidéo, marketing, commercial, RH, administratif, support…) : quel que soit le vôtre, il y a une place pour vous. 👋",
   heroIntroEn:
     "Human-sized French AI start-up — we work across France and French-speaking countries. We're hiring across many roles (tech & AI, data, design, video, marketing, sales, HR, admin, support…): whatever yours is, there's a place for you. 👋",
 
