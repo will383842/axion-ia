@@ -70,6 +70,8 @@ export const TACHES_SEO_PILOTAGE = [
   // Lot 24 : Search Analytics complet (types de recherche, apparences), À LA FIN, éteintes par défaut.
   "ingestion-gsc-types",
   "apparences-gsc",
+  // Lot 25 : hôte, robots.txt, HTTPS, propriété, À LA FIN (un ancien worker l'ignore).
+  "hote",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -330,6 +332,16 @@ export async function runSeoPilotageJob(
       }
       console.log(
         `[seo-pilotage-worker] apparences-gsc (${mode}) : ${b.ok} type(s) lu(s), ${b.indisponibles} indisponible(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "hote") {
+      const { tacheHote } = await import("@/server/seo-pilotage/hote/tache");
+      const b = await tacheHote({ prisma });
+      if (b.issue === "saute") return { issue: "saute", motif: b.motif };
+      // Un état fixe seulement : jamais une URL, un chemin ni un contenu de robots.txt.
+      (b.etat === "ok" ? console.log : console.warn)(
+        `[seo-pilotage-worker] hote (${mode}) : ${b.etat}`,
       );
       return { issue: "fait", tache };
     }

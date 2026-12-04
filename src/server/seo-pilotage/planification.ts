@@ -44,3 +44,5 @@ export const PATTERN_SEO_LIENS = "37 11 1 * *";
 export const PATTERN_SEO_GSC_TYPES = "17 7 * * *";
 /** Apparences dans les résultats (lot 24) : le mardi, 07 h 27 à Paris. Éteinte par `GSC_APPARENCES_ENABLED`. */
 export const PATTERN_SEO_APPARENCES = "27 7 * * 2";
+/** Hôte (lot 25) : tous les jours, 07 h 27 à Paris ; jamais sur la minute 0. Éteinte par `HOTE_ENABLED`. */
+export const PATTERN_SEO_HOTE = "27 7 * * *";
