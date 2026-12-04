@@ -15,7 +15,9 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { getObjectBufferR2 } from "@/lib/r2-storage";
 
-import { envoyer } from "../envois";
+import { envoyer, type EnvoiApporteur } from "../envois";
+
+type PieceJointe = NonNullable<EnvoiApporteur["attachments"]>[number];
 import { urlDossier } from "../jeton";
 import { versionAuMoins, versionNormalisee } from "../regle-attribution";
 import {
@@ -31,6 +33,7 @@ import {
   TEXTE_CONTRAT_SHA256,
   VERSION_AVENANT_CIBLE,
 } from "./console-texte";
+import { piecesDeLAvenantEnregistre } from "./pieces";
 
 // ── Éligibilité ──────────────────────────────────────────────────────────
 
@@ -262,6 +265,7 @@ async function envoyerEmailAvenant(
   gabarit: GabaritAvenant,
   extra: Record<string, unknown> = {},
   jobId?: string,
+  attachments?: PieceJointe[],
 ) {
   const lien = urlDossier(a.id, a.versionLien);
   const version = versionSignee(a.signatureApporteur);
@@ -281,6 +285,7 @@ async function envoyerEmailAvenant(
     entityType: "ApporteurReseau",
     entityId: a.id,
     ...(jobId ? { jobId } : {}),
+    ...(attachments ? { attachments } : {}),
     payload,
   });
 }
@@ -412,6 +417,12 @@ export async function enregistrerAcceptationAvenant(
     return { ok: false, message: "Aucune acceptation à enregistrer." };
   }
 
+  // L'e-mail annonce « ci-joint l'avenant, le contrat 2.8 et la preuve » : les trois pièces sont
+  // assemblées (et vérifiées) AVANT toute réservation. Une pièce manquante : rien n'est écrit,
+  // rien ne part, échec visible et alerte (`piecesDeLAvenantEnregistre`).
+  const pieces = await piecesDeLAvenantEnregistre(a.id, ligne);
+  if (!pieces.ok) return { ok: false, message: pieces.message };
+
   // Réservation AVANT l'envoi : un seul clic peut passer, et la ligne est marquée
   // `enregistre` le temps de la notification. Un second clic (autre onglet, double clic)
   // trouve `count === 0` et n'envoie rien.
@@ -430,6 +441,7 @@ export async function enregistrerAcceptationAvenant(
     "apporteur-avenant-enregistre",
     { dateEffet: dateEffetEnToutesLettres(maintenant) },
     `apporteur-avenant-enregistre-${ligne.id}`,
+    pieces.pieces,
   );
   if (r !== "envoye" && r !== "en-validation") {
     await prisma.apporteurAvenant.updateMany({

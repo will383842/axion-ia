@@ -50,9 +50,9 @@ async function prevenir(
   etat: "suspendue" | "levee",
 ): Promise<void> {
   try {
-    const [{ decryptPii }, { envoyer }] = await Promise.all([
+    const [{ decryptPii }, { envoyerEmailArgent }] = await Promise.all([
       import("@/lib/pii-crypto"),
-      import("./envois"),
+      import("./envoi-argent"),
     ]);
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
@@ -60,14 +60,17 @@ async function prevenir(
     });
     const destinataire = a ? (decryptPii(a.email) ?? "") : "";
     if (!destinataire) return;
-    await envoyer({
-      gabarit: "apporteur-commission-suspension",
-      destinataire,
-      payload: { contactName: decryptPii(a!.prenom) ?? "", etat },
-      entityType: "ApporteurReseau",
-      entityId: apporteurId,
-      jobId: `apporteur-commission-suspension-${commissionId}-${etat}-${Date.now()}`,
-    });
+    await envoyerEmailArgent(
+      {
+        gabarit: "apporteur-commission-suspension",
+        destinataire,
+        payload: { contactName: decryptPii(a!.prenom) ?? "", etat },
+        entityType: "ApporteurReseau",
+        entityId: apporteurId,
+        jobId: `apporteur-commission-suspension-${commissionId}-${etat}-${Date.now()}`,
+      },
+      { libelle: etat === "suspendue" ? "Commission suspendue" : "Suspension de commission levée" },
+    );
   } catch (err) {
     signalerErreurReseau("litige : alerte de suspension non envoyée", err);
     // Prévenir ne doit jamais faire échouer le geste.
