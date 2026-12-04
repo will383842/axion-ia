@@ -112,7 +112,7 @@ export async function jugerPiece(
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   const p = await prisma.pieceApporteur.findUnique({
     where: { id: pieceId },
-    select: { id: true, type: true, purgeeAt: true },
+    select: { id: true, type: true, purgeeAt: true, apporteurId: true },
   });
   if (!p) return { ok: false, message: "Pièce introuvable." };
   // La photo n'est pas une pièce du dossier : elle ne se juge jamais.
@@ -134,7 +134,63 @@ export async function jugerPiece(
     },
     { timeout: 15_000 },
   );
+  if (verdict === "a_retransmettre" && motif) {
+    await prevenirPieceRefuseeApresSignature(
+      p.apporteurId,
+      p.id,
+      p.type as TypePiece,
+      motif,
+      maintenant,
+    );
+  }
   return { ok: true };
+}
+
+/**
+ * Pièce refusée APRÈS la signature (dossier contresigné) : l'apporteur reçoit le motif et le lien de
+ * dépôt. Avant la contresignature, la demande part par « Demander les pièces » (un seul e-mail groupé),
+ * donc rien ici. Même gabarit que cette demande, avec une introduction qui ne parle pas de contresigner.
+ * Un apporteur retiré ne reçoit rien (`envoyer` l'arrête). Le jugement est déjà écrit : une panne d'envoi
+ * ne l'annule pas. Une clé par jugement : un second refus (après un nouveau dépôt) repart.
+ */
+async function prevenirPieceRefuseeApresSignature(
+  apporteurId: string | null | undefined,
+  pieceId: string,
+  type: TypePiece,
+  motif: string,
+  jugeLe: Date,
+): Promise<void> {
+  if (!apporteurId) return;
+  try {
+    const a = await prisma.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { statut: true, versionLien: true, prenom: true, email: true },
+    });
+    if (!a || a.statut !== "signe") return;
+    const email = decryptPii(a.email);
+    if (!email) return;
+    const ligne = `${LIBELLE_PIECE[type]} : ${
+      MOTIFS_A_RETRANSMETTRE.find((m) => m.valeur === motif)?.libelle ?? "à remplacer"
+    }`;
+    await envoyer({
+      gabarit: GABARIT_PIECES,
+      destinataire: email,
+      entityType: "ApporteurReseau",
+      entityId: apporteurId,
+      jobId: `apporteur-piece-refusee-${pieceId}-${jugeLe.getTime()}`,
+      payload: {
+        contactName: decryptPii(a.prenom) ?? "",
+        piecesARenvoyer: [ligne],
+        piecesARetransmettre: [ligne],
+        gabaritRepli: GABARIT_REPLI_PIECES,
+        dossierUrl: urlDossier(apporteurId, a.versionLien) ?? "",
+        texteLibre:
+          "Nous avons examiné une pièce de votre dossier : elle ne peut pas être retenue en l'état. Voici ce qu'il faut remplacer.\n\nLe bouton ci-dessous ouvre votre espace : déposez simplement la nouvelle pièce, sans rien resigner.",
+      },
+    });
+  } catch (err) {
+    signalerErreurReseau("pièce refusée après la signature : e-mail non parti", err);
+  }
 }
 
 /** « RIB : illisible » pour chaque pièce courante à retransmettre. */

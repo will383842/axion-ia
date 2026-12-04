@@ -383,6 +383,35 @@ export async function confirmerDemande(e: {
   });
   if (r.count !== 1) return NEUTRE;
   await journalSansIban("confirmee", d.apporteurId, { demandeId: d.id }, null);
+  // Alerte interne : la demande attend la validation d'un super administrateur (délai d'opposition de
+  // 72 h) et les virements de l'apporteur sont gelés d'ici là. Ni IBAN, ni adresse, ni nom. Fail-soft :
+  // la confirmation est écrite, l'alerte ne la défait pas. Une seule fois par demande (clé d'idempotence).
+  try {
+    await enqueueEmail(
+      "qualiopi-alerte-interne",
+      destinataireAlertesInternes(),
+      "fr",
+      {
+        niveau: "important",
+        code: "apporteur_changement_iban_confirme",
+        titre: "Nouveau compte bancaire confirmé par l'apporteur : à valider",
+        message:
+          "Un apporteur a confirmé son nouveau compte bancaire. Ses virements sont gelés jusqu'à la décision. À valider (ou refuser) dans la console, après le délai d'opposition de 72 heures.",
+        cibleType: "ApporteurReseau",
+        cibleId: d.apporteurId,
+        createdAt: maintenant.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }),
+        rubrique: "apporteurs",
+        chemin: `apporteurs/${d.apporteurId}`,
+      },
+      {
+        jobId: `apporteur-compte-confirme-alerte-${d.id}`,
+        entityType: "ApporteurReseau",
+        entityId: d.apporteurId,
+      },
+    );
+  } catch (err) {
+    signalerErreurReseau("alerte interne : compte bancaire confirmé", err);
+  }
   return { ok: true };
 }
 
@@ -765,4 +794,33 @@ export async function expirerEtAvertir(apporteurId: string): Promise<number> {
     if (tableAbsente(err)) return 0;
     throw err;
   }
+}
+
+/**
+ * Passage du matin : annonce, une seule fois, les demandes de changement de compte devenues périmées
+ * (plus de 24 h sans confirmation), sans attendre que la personne en refasse une. Rend le nombre de
+ * demandes annoncées. Un apporteur en échec ne bloque pas les autres.
+ */
+export async function avertirDemandesExpirees(maintenant: Date): Promise<number> {
+  if (!ouvert()) return 0;
+  let apporteurs: Array<{ apporteurId: string }>;
+  try {
+    apporteurs = await prisma.apporteurChangementIban.findMany({
+      where: { statut: "a_confirmer", demandeeAt: { lt: seuilExpiration(maintenant) } },
+      select: { apporteurId: true },
+      distinct: ["apporteurId"],
+    });
+  } catch (err) {
+    if (tableAbsente(err)) return 0;
+    throw err;
+  }
+  let total = 0;
+  for (const { apporteurId } of apporteurs) {
+    try {
+      total += await expirerEtAvertir(apporteurId);
+    } catch (err) {
+      signalerErreurReseau("expiration des demandes de changement de compte", err);
+    }
+  }
+  return total;
 }

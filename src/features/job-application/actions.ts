@@ -598,6 +598,22 @@ export async function submitJobApplicationAction(
     // « Supprimer ma candidature » (2026-10-11) : le candidat efface son
     // dossier seul, depuis le pied de l'accusé.
     const lienSuppression = await lienSuppressionCandidature(app.id);
+    // Double envoi du formulaire (double clic, retour arrière, deux onglets) : la candidature reste
+    // enregistrée mais le candidat ne reçoit pas un second accusé pour la même adresse et la même offre
+    // dans l'heure. Seul un dépôt PLUS ANCIEN compte : deux envois simultanés gardent chacun l'un l'autre
+    // hors de la comparaison, donc au moins un accusé part. Fail-soft : en cas de doute, l'accusé part.
+    if (
+      await accuseDejaEnvoyeRecemment(
+        app.id,
+        app.submittedAt,
+        d.email,
+        offer?.id ?? null,
+        titrePoste,
+      )
+    ) {
+      revalidatePath(adminPath("fr", "contacts/candidatures"));
+      return { ok: true, applicationId: app.id };
+    }
     await enqueueEmail(
       "candidature-recue",
       d.email,
@@ -629,5 +645,39 @@ export async function submitJobApplicationAction(
       tags: { action: "submitJobApplicationAction", locale },
     });
     return { ok: false, error: "Une erreur est survenue. Réessayez." };
+  }
+}
+
+/** Fenêtre pendant laquelle un second dépôt identique ne redonne pas d'accusé. */
+const FENETRE_DOUBLE_ENVOI_MS = 60 * 60 * 1000;
+
+/**
+ * Un dépôt plus ancien, de la même adresse pour la même offre (ou le même poste visé, pour une spontanée),
+ * a-t-il déjà donné lieu à un accusé dans l'heure ? Ne lève jamais : sans réponse de la base, faux.
+ */
+async function accuseDejaEnvoyeRecemment(
+  applicationId: string,
+  deposeLe: Date,
+  email: string,
+  offerId: string | null,
+  titrePoste: string,
+): Promise<boolean> {
+  try {
+    const ancien = await prisma.jobApplication.findFirst({
+      where: {
+        id: { not: applicationId },
+        emailHash: hashEmailForLookup(email),
+        offerId,
+        offerTitleSnap: titrePoste,
+        submittedAt: {
+          gte: new Date(deposeLe.getTime() - FENETRE_DOUBLE_ENVOI_MS),
+          lt: deposeLe,
+        },
+      },
+      select: { id: true },
+    });
+    return ancien !== null;
+  } catch {
+    return false;
   }
 }
