@@ -166,7 +166,7 @@ export default async function StackIaPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: isFr
-      ? "Sélection IA opérationnelle 2026 · cabinet Axion-IA"
+      ? "Outils IA pour l'entreprise : lesquels choisir ? · Axion-IA"
       : "Operational AI selection 2026 · Axion-IA consultancy",
     numberOfItems: STACK_TOOLS.length,
     itemListElement: STACK_TOOLS.map((tool, idx) => ({
@@ -190,7 +190,7 @@ export default async function StackIaPage({ params }: Props) {
     locale: loc,
     path: isFr ? "/stack-ia" : "/ai-stack",
     name: isFr
-      ? "Stack IA opérationnelle 2026 · cabinet Axion-IA"
+      ? "Outils IA pour l'entreprise : lesquels choisir ? · Axion-IA"
       : "Operational AI stack 2026 · Axion-IA consultancy",
     isPartOf: { "@type": "WebSite", url: SITE_URL, name: "Axion-IA" },
   });

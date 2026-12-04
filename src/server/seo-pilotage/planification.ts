@@ -33,5 +33,11 @@ export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
 export const PATTERN_SEO_CITABILITE = "37 11 * * 1";
 /** Méta des pages statiques (lot 23) : tous les jours, 10 h 47 à Paris, AVANT la mesure d'effets de 11 h 07 qui la lit ; jamais sur la minute 0. */
 export const PATTERN_SEO_META_STATIQUES = "47 10 * * *";
+/** Exploration maison (lot 16) : tous les jours, 07 h 37 à Paris, après les robots d'IA de 07 h 07 ; jamais sur la minute 0. */
+export const PATTERN_SEO_EXPLORATION = "37 7 * * *";
+
+/** Sondes hors API (lot 15) : le mardi, 09 h 07 à Paris (hors des créneaux du lundi). Éteintes par `SEO_SONDES_ENABLED`. */
+export const PATTERN_SEO_SONDES = "7 9 * * 2";
+
 /** Sources du site (lot 31) : tous les jours, 09 h 57 à Paris, après la collecte et le recalcul ; jamais sur la minute 0. Éteinte par `SOURCES_SITE_ENABLED`. */
 export const PATTERN_SEO_SOURCES_SITE = "57 9 * * *";
