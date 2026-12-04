@@ -30,11 +30,19 @@ export const LONGUEUR_MAX: Readonly<Record<ChampProposable, number>> = LONGUEUR_
 
 export type Traitement = "proposition" | "recommandation" | "interdit";
 
+const TYPES_INTERDITS: ReadonlySet<string> = new Set([
+  "offre",
+  "legal",
+  "accueil",
+  "journee_ia",
+  "outil",
+]);
 const TYPES_EN_BASE = new Set(["article", "actualite", "guide"]);
 
 /** Matrice PLAN § 5.1, colonne « Titre / méta » : seuls les articles en base se proposent. */
 export function traitementPourPage(typePage: string, action: string): Traitement {
-  if (typePage === "offre" || typePage === "legal") return "interdit";
+  // Lot 27 : accueil, Journée IA et outils étaient des « offres » avant leur type propre.
+  if (TYPES_INTERDITS.has(typePage)) return "interdit";
   if (action === "titre_meta" && TYPES_EN_BASE.has(typePage)) return "proposition";
   return "recommandation";
 }
