@@ -112,6 +112,23 @@ describe("proposerModifications", () => {
     expect((await proposerModifications(d, [opp("1")], NOW)).arret).toBe("observation");
     expect(create).not.toHaveBeenCalled();
   });
+  it("mode auto_borne : propose metaDescription (la file automatique doit se remplir)", async () => {
+    const { d, create } = deps({
+      lireMode: vi.fn().mockResolvedValue({ mode: "auto_borne", auto_champs: ["metaDescription"] }),
+    });
+    const b = await proposerModifications(d, [opp("1")], NOW);
+    expect(b.crees).toBe(1);
+    expect(create.mock.calls[0]![0].data).toMatchObject({ champ: "metaDescription" });
+  });
+  it("mode auto_borne : jamais de proposition de titre (reste une décision humaine)", async () => {
+    const { d, create } = deps({
+      lireMode: vi.fn().mockResolvedValue({ mode: "auto_borne", auto_champs: ["metaDescription"] }),
+    });
+    const b = await proposerModifications(d, [{ ...opp("1"), champ: "metaTitle" }], NOW);
+    expect(b.crees).toBe(0);
+    expect(b.refus).toEqual([{ id: "1", motif: "champ_non_autorise" }]);
+    expect(create).not.toHaveBeenCalled();
+  });
   it("mode absent : retombe sur observation", async () => {
     const { d, create } = deps({ lireMode: vi.fn().mockResolvedValue(null) });
     await proposerModifications(d, [opp("1")], NOW);
