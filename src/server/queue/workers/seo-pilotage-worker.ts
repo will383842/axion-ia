@@ -59,6 +59,8 @@ export const TACHES_SEO_PILOTAGE = [
   "citabilite",
   // Lot 23 : registre des méta des pages statiques, À LA FIN (un ancien worker l'ignore).
   "meta-statiques",
+  // Lot 25 : hôte, robots.txt, HTTPS, propriété, À LA FIN (un ancien worker l'ignore).
+  "hote",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -247,6 +249,16 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais un chemin ni un texte de méta.
       console.log(
         `[seo-pilotage-worker] meta-statiques (${mode}) : ${b.creees} créée(s), ${b.dejaLa} déjà là, ${b.ignorees} ignorée(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "hote") {
+      const { tacheHote } = await import("@/server/seo-pilotage/hote/tache");
+      const b = await tacheHote({ prisma });
+      if (b.issue === "saute") return { issue: "saute", motif: b.motif };
+      // Un état fixe seulement : jamais une URL, un chemin ni un contenu de robots.txt.
+      (b.etat === "ok" ? console.log : console.warn)(
+        `[seo-pilotage-worker] hote (${mode}) : ${b.etat}`,
       );
       return { issue: "fait", tache };
     }
