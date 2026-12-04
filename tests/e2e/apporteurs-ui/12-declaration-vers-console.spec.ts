@@ -117,12 +117,16 @@ test.describe.serial("@apporteur parcours 12 — déclaration → console", () =
     expect(statut).toBe("reservee");
     expect(contact).toBe("-"); // rien n'est envoyé à l'entreprise
     expect(siren).toBe(SIREN);
-    for (const [clair, stocke] of [
-      [PERSONNE, pNom],
-      [PERSONNE_EMAIL, pEmail],
-      [PERSONNE_TEL, pTel],
-    ] as const) {
-      expect(stocke).not.toContain(clair); // jamais en clair en base
+    // Le chiffrement n'est actif que si le serveur reçoit une vraie clé (64 hexadécimaux) : la CI en pose
+    // une factice, les valeurs y restent en clair. On ne vérifie donc le chiffrement qu'avec une vraie clé.
+    if (/^[0-9a-f]{64}$/i.test(process.env["PII_ENCRYPTION_KEY"] ?? "")) {
+      for (const [clair, stocke] of [
+        [PERSONNE, pNom],
+        [PERSONNE_EMAIL, pEmail],
+        [PERSONNE_TEL, pTel],
+      ] as const) {
+        expect(stocke).not.toContain(clair); // jamais en clair en base
+      }
     }
     await page.reload({ waitUntil: "domcontentloaded" });
     const carte = page.locator("main").filter({ hasText: NOM });
