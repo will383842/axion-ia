@@ -29,10 +29,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/centre-aide",
-    title: locale === "fr" ? "Centre d'aide · Axion-IA" : "Help center · Axion-IA",
+    title:
+      locale === "fr"
+        ? "Centre d’aide : préparer un audit, une formation · Axion-IA"
+        : "Help center · Axion-IA",
     description:
       locale === "fr"
-        ? "Centre d'aide Axion-IA : guides pratiques, tutoriels et réponses concrètes pour préparer un audit IA, cadrer une intervention et bien utiliser nos services."
+        ? "Réponses pratiques : préparer une intervention, comprendre un audit IA. Facturation et TVA, sécurité des données, livraison : une page par question."
         : "Axion-IA help center: practical guides, tutorials, user support.",
     alternates: { fr: "/centre-aide", en: "/help" },
   });
@@ -120,7 +123,7 @@ export default async function HelpCenter({ params }: Props) {
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             <div className="max-w-xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? "Trouver une réponse " : "Find a quick "}
+                {isFr ? "Centre d’aide : trouver une réponse " : "Find a quick "}
                 <span
                   className="text-terracotta mx-2 italic"
                   style={{ fontFamily: "var(--font-serif)" }}
@@ -133,7 +136,7 @@ export default async function HelpCenter({ params }: Props) {
                 className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
               >
                 {isFr
-                  ? "Articles groupés par thématique. Chaque question ouvre sur sa propre page indexable. 6 grandes familles couvrent l'essentiel."
+                  ? "Le centre d’aide d’Axion-IA répond aux questions pratiques sur un projet IA : préparer une intervention, comprendre un audit, la mise en place, la facturation et la TVA, la sécurité des données et la livraison. Chaque question a sa propre page, rangée dans une famille de thèmes."
                   : "Articles grouped by topic. Each question opens on its own indexable page. 6 main families cover the essentials."}
               </p>
             </div>
