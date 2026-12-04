@@ -47,12 +47,12 @@ function cleUtilisee(appel: unknown[]): string {
 
 describe("claudeSearch : bascule de clé", () => {
   const fetchMock = vi.fn();
-  const journal = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  let journal: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     etat.marques.clear();
     fetchMock.mockReset();
-    journal.mockClear();
+    journal = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("ANTHROPIC_API_KEY", CLE_1);
     vi.stubEnv("ANTHROPIC_API_KEY_2", CLE_2);
@@ -60,6 +60,7 @@ describe("claudeSearch : bascule de clé", () => {
     vi.stubEnv("ANTHROPIC_KEY_ORDER_CONTENT_GEN", "");
   });
   afterEach(() => {
+    journal.mockRestore();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
@@ -101,6 +102,17 @@ describe("claudeSearch : bascule de clé", () => {
 
     expect(erreur).toBeInstanceOf(ClaudeSearchError);
     expect((erreur as ClaudeSearchError).status).toBe(402);
+    expect((erreur as ClaudeSearchError).retryable).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("toutes les clés refusées (401) : ClaudeSearchError 401, non rejouable", async () => {
+    fetchMock.mockImplementation(async () => reponseErreur(401, "invalid x-api-key"));
+
+    const erreur = await claudeSearch({ query: "q" }).catch((e: unknown) => e);
+
+    expect(erreur).toBeInstanceOf(ClaudeSearchError);
+    expect((erreur as ClaudeSearchError).status).toBe(401);
     expect((erreur as ClaudeSearchError).retryable).toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });

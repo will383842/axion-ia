@@ -3,9 +3,10 @@
  * `src/server/content-gen/providers/anthropic-keys.ts` serait contournée, et un compte
  * vide ferait échouer l'appel alors qu'une autre clé fonctionne).
  *
- * Interdit dans src/** (hors tests) : process.env.ANTHROPIC_API_KEY, process.env["ANTHROPIC_API_KEY"]
- * et env.ANTHROPIC_API_KEY (idem _2 et _3). À la place : `appelerAnthropicAvecCles`
- * (providers/anthropic-rotation-partagee.ts) ou le fournisseur `anthropic.ts`.
+ * Interdit dans src/** (hors tests) : process.env.ANTHROPIC_API_KEY, process.env["ANTHROPIC_API_KEY"],
+ * env.ANTHROPIC_API_KEY (idem _2 et _3), la déstructuration `{ ANTHROPIC_API_KEY } = process.env`
+ * et `new Anthropic(` sans `apiKey` (le SDK lirait lui-même la variable). À la place :
+ * `appelerAnthropicAvecCles` (providers/anthropic-rotation-partagee.ts) ou le fournisseur `anthropic.ts`.
  * Une mention dans un commentaire ou dans une chaîne n'est pas une lecture.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -40,10 +41,15 @@ const LECTURES = [
   /(?<![\w.])env\s*\[\s*(["'`])ANTHROPIC_API_KEY(?:_[23])?\1\s*\]/,
 ];
 
+/** Déstructuration : `const { ANTHROPIC_API_KEY } = process.env`. */
+const DESTRUCTURATION = /\{[^}]*\bANTHROPIC_API_KEY(?:_[23])?\b[^}]*\}\s*=\s*process\.env\b/;
+
 /**
  * Passe sur le source : renvoie `sansCommentaires` (chaînes gardées) et `masque` (chaînes
  * et commentaires remplacés par des espaces, même longueur). Une lecture n'en est une que
  * si son premier caractère est du CODE dans `masque`.
+ * Dans un gabarit `...`, le texte est masqué MAIS le code entre `${` et l'accolade fermante
+ * correspondante (accolades comptées) reste du code, donc visible.
  */
 export function analyser(source: string): { sansCommentaires: string; masque: string } {
   const n = source.length;
@@ -52,47 +58,103 @@ export function analyser(source: string): { sansCommentaires: string; masque: st
   const blanchir = (tab: string[], de: number, a: number) => {
     for (let k = de; k < a; k++) if (tab[k] !== "\n") tab[k] = " ";
   };
-  let i = 0;
-  while (i < n) {
-    const c = source[i]!;
-    const suivant = source[i + 1];
-    if (c === "/" && suivant === "/") {
-      let j = i;
-      while (j < n && source[j] !== "\n") j++;
-      blanchir(sc, i, j);
-      blanchir(mq, i, j);
-      i = j;
-    } else if (c === "/" && suivant === "*") {
-      let j = source.indexOf("*/", i + 2);
-      j = j === -1 ? n : j + 2;
-      blanchir(sc, i, j);
-      blanchir(mq, i, j);
-      i = j;
-    } else if (c === '"' || c === "'" || c === "`") {
-      let j = i + 1;
-      while (j < n && source[j] !== c) {
-        if (source[j] === "\\") j++;
-        else if (c !== "`" && source[j] === "\n") break;
+
+  /** Parcourt du code ; s'arrête sur l'accolade fermante de niveau 0 si `dansInterpolation`. */
+  const code = (debut: number, dansInterpolation: boolean): number => {
+    let i = debut;
+    let profondeur = 0;
+    while (i < n) {
+      const c = source[i]!;
+      const suivant = source[i + 1];
+      if (c === "/" && suivant === "/") {
+        let j = i;
+        while (j < n && source[j] !== "\n") j++;
+        blanchir(sc, i, j);
+        blanchir(mq, i, j);
+        i = j;
+      } else if (c === "/" && suivant === "*") {
+        let j = source.indexOf("*/", i + 2);
+        j = j === -1 ? n : j + 2;
+        blanchir(sc, i, j);
+        blanchir(mq, i, j);
+        i = j;
+      } else if (c === "`") {
+        i = gabarit(i);
+      } else if (c === '"' || c === "'") {
+        let j = i + 1;
+        while (j < n && source[j] !== c) {
+          if (source[j] === "\\") j++;
+          else if (source[j] === "\n") break;
+          j++;
+        }
+        blanchir(mq, i + 1, Math.min(j, n));
+        i = j + 1;
+      } else if (c === "{") {
+        profondeur++;
+        i++;
+      } else if (c === "}") {
+        if (dansInterpolation && profondeur === 0) return i + 1;
+        profondeur--;
+        i++;
+      } else {
+        i++;
+      }
+    }
+    return i;
+  };
+
+  /** Lit un gabarit dont l'ouvrant ` est en `debut` ; renvoie l'indice APRÈS le ` fermant. */
+  const gabarit = (debut: number): number => {
+    let j = debut + 1;
+    let texteDe = j;
+    while (j < n && source[j] !== "`") {
+      if (source[j] === "\\") {
+        j += 2;
+      } else if (source[j] === "$" && source[j + 1] === "{") {
+        blanchir(mq, texteDe, j + 2);
+        j = code(j + 2, true);
+        texteDe = j;
+      } else {
         j++;
       }
-      blanchir(mq, i + 1, Math.min(j, n));
-      i = j + 1;
-    } else {
-      i++;
     }
-  }
+    blanchir(mq, texteDe, Math.min(j, n));
+    return j + 1;
+  };
+
+  code(0, false);
   return { sansCommentaires: sc.join(""), masque: mq.join("") };
+}
+
+/** `new Anthropic(` dont l'argument ne contient pas `apiKey` (le SDK lirait la variable d'environnement). */
+function clientSansCleExplicite(sansCommentaires: string, masque: string): boolean {
+  for (const m of masque.matchAll(/\bnew\s+Anthropic\s*\(/g)) {
+    let profondeur = 1;
+    let k = m.index! + m[0].length;
+    const debut = k;
+    while (k < masque.length && profondeur > 0) {
+      const c = masque[k];
+      if (c === "(") profondeur++;
+      else if (c === ")") profondeur--;
+      k++;
+    }
+    if (!/\bapiKey\b/.test(sansCommentaires.slice(debut, k))) return true;
+  }
+  return false;
 }
 
 export function litLaCleEnDirect(source: string): boolean {
   const { sansCommentaires, masque } = analyser(source);
-  return LECTURES.some((re) => {
+  const lecture = LECTURES.some((re) => {
     const global = new RegExp(re.source, "g");
     for (const m of sansCommentaires.matchAll(global)) {
       if (masque[m.index!] !== " " && masque[m.index!] === sansCommentaires[m.index!]) return true;
     }
     return false;
   });
+  return (
+    lecture || DESTRUCTURATION.test(masque) || clientSansCleExplicite(sansCommentaires, masque)
+  );
 }
 
 function fichiersSource(dossier: string, sortie: string[] = []): string[] {
@@ -142,5 +204,25 @@ describe("clé Anthropic : aucune lecture directe hors rotation", () => {
     expect(litLaCleEnDirect("/* env.ANTHROPIC_API_KEY */ const a = 1;")).toBe(false);
     expect(litLaCleEnDirect('console.warn("process.env.ANTHROPIC_API_KEY absent");')).toBe(false);
     expect(litLaCleEnDirect("const t = `env.ANTHROPIC_API_KEY manquante`;")).toBe(false);
+  });
+
+  it("a. gabarit : le code entre ${ et l'accolade fermante correspondante reste visible", () => {
+    expect(litLaCleEnDirect("const t = `cle: ${process.env.ANTHROPIC_API_KEY}`;")).toBe(true);
+    expect(litLaCleEnDirect("const t = `x ${ f({ a: 1 }) + env.ANTHROPIC_API_KEY_2 } y`;")).toBe(
+      true,
+    );
+    expect(litLaCleEnDirect("const t = `x ${ f({ a: 1 }) } env.ANTHROPIC_API_KEY y`;")).toBe(false);
+  });
+
+  it("b. déstructuration de process.env", () => {
+    expect(litLaCleEnDirect("const { ANTHROPIC_API_KEY } = process.env;")).toBe(true);
+    expect(litLaCleEnDirect("const { A, ANTHROPIC_API_KEY_3: k } = process.env;")).toBe(true);
+    expect(litLaCleEnDirect("const { AUTRE } = process.env;")).toBe(false);
+  });
+
+  it("c. new Anthropic( sans apiKey explicite", () => {
+    expect(litLaCleEnDirect("const c = new Anthropic();")).toBe(true);
+    expect(litLaCleEnDirect("const c = new Anthropic({ timeout: 5 });")).toBe(true);
+    expect(litLaCleEnDirect("const c = new Anthropic({ apiKey });")).toBe(false);
   });
 });

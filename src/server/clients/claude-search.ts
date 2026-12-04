@@ -188,12 +188,17 @@ export async function claudeSearch(opts: ClaudeSearchOptions): Promise<ClaudeSea
         return r;
       });
     } catch (e) {
-      // Toutes les clés épuisées ou refusées : erreur propre au module (402, sans nouvel essai).
+      // Toutes les clés épuisées ou refusées : erreur propre au module, sans nouvel essai.
+      // 401 si toutes sont refusées (authentification), sinon 402 (crédit, ou mixte).
       if (
         e instanceof ProviderError &&
         (e as { toutesEpuisees?: unknown }).toutesEpuisees === true
       ) {
-        throw new ClaudeSearchError(`Claude : ${e.message}`, 402, false);
+        const statut =
+          (e as { motifIndisponibilite?: unknown }).motifIndisponibilite === "authentification"
+            ? 401
+            : 402;
+        throw new ClaudeSearchError(`Claude : ${e.message}`, statut, false);
       }
       throw e;
     }

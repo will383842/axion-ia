@@ -2,7 +2,7 @@
  * Banque d'images : bascule de clé Anthropic 1 -> 2 -> 3 (service de traduction).
  * Clé 1 sans crédit (400) -> succès avec la clé 2 ; un 429 ne fait PAS tourner.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
@@ -79,10 +79,16 @@ const input = {
 } as never;
 
 describe("banque d'images : bascule de clé Anthropic", () => {
-  const journal = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  let journal: ReturnType<typeof vi.spyOn>;
+
+  afterEach(() => {
+    journal.mockRestore();
+    vi.unstubAllEnvs();
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
+    journal = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     mocks.cles.length = 0;
     mocks.marques.clear();
     vi.stubEnv("ANTHROPIC_API_KEY", CLE_1);
