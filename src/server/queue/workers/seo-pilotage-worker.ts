@@ -61,6 +61,8 @@ export const TACHES_SEO_PILOTAGE = [
   "citabilite",
   // Lot 16 : statistiques d'exploration maison (un ancien worker l'ignore : tâche inconnue).
   "exploration",
+  // Lot 26 : exploration par dossier et budget gaspillé (un ancien worker l'ignore), À LA FIN.
+  "exploration-dossiers",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -255,6 +257,21 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une adresse, une URL ni un chemin.
       console.log(
         `[seo-pilotage-worker] exploration (${mode}) : ${b.lignes} ligne(s) d'agrégat, ${b.ecartes} imitateur(s) écarté(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "exploration-dossiers") {
+      const { tacheExplorationDossiers } = await import("@/server/seo-pilotage/exploration");
+      const b = await tacheExplorationDossiers({ prisma });
+      if (b.issue === "saute") {
+        (b.anormal ? console.warn : console.log)(
+          `[seo-pilotage-worker] exploration-dossiers sautée : ${b.motif}`,
+        );
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse, une URL ni un chemin.
+      console.log(
+        `[seo-pilotage-worker] exploration-dossiers (${mode}) : ${b.dossiers} dossier(s), ${b.propositions} proposition(s), ${b.ecartes} passage(s) écarté(s)`,
       );
       return { issue: "fait", tache };
     }
