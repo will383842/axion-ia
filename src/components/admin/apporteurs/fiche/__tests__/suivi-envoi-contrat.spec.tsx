@@ -8,7 +8,7 @@
  * relecture de la fiche (qui est demandée quand même : le journal des e-mails fait foi).
  */
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -75,6 +75,13 @@ const EMAIL_APERCU = {
 };
 
 beforeEach(() => {
+  // jsdom n'implémente pas <dialog>.showModal / close (AdminConfirmDialog).
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    this.removeAttribute("open");
+  };
   vi.clearAllMocks();
   h.apercu.mockResolvedValue({ ok: true, dejaEnvoyeLe: null, email: EMAIL_APERCU });
   h.envoyer.mockResolvedValue({ ok: true, message: "Contrat et documents envoyés." });
@@ -208,15 +215,40 @@ describe("le bloc « Contrat et documents »", () => {
     expect(h.renvoyer).toHaveBeenCalledWith({ apporteurId: ID });
   });
 
-  it("révoquer le lien : la confirmation est demandée avant d'agir", async () => {
+  it("révoquer le lien : l'action n'est PAS appelée si le dialogue est annulé", async () => {
     const u = userEvent.setup();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     render(<EnvoiLienDossier apporteurId={ID} lienEspace />);
     await u.click(screen.getByRole("button", { name: "Révoquer et renvoyer le lien" }));
+    const dialogue = await screen.findByRole("dialog", { hidden: true });
+    expect(dialogue).toHaveTextContent(
+      "L'ancien lien cessera de fonctionner immédiatement et un nouveau lien sera envoyé à l'apporteur. Continuer ?",
+    );
+    await u.click(within(dialogue).getByRole("button", { name: "Annuler", hidden: true }));
     expect(h.revoquer).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
-    await u.click(screen.getByRole("button", { name: "Révoquer et renvoyer le lien" }));
+    expect(screen.queryByText("Lien révoqué et renvoyé.")).toBeNull();
+  });
+
+  it("révoquer le lien : confirmé, l'action part avec l'apporteur", async () => {
+    const u = userEvent.setup();
+    render(<EnvoiLienDossier apporteurId={ID} lienEspace />);
+    const bouton = screen.getByRole("button", { name: "Révoquer et renvoyer le lien" });
+    expect(bouton.className).toContain("admin-button-danger");
+    await u.click(bouton);
+    const dialogue = await screen.findByRole("dialog", { hidden: true });
+    await u.click(
+      within(dialogue).getByRole("button", { name: "Révoquer et renvoyer", hidden: true }),
+    );
     expect(await screen.findByText("Lien révoqué et renvoyé.")).toBeInTheDocument();
     expect(h.revoquer).toHaveBeenCalledWith({ apporteurId: ID });
+  });
+
+  it("D3 : l'alerte de renvoi nomme ce qui est parti (lien de l'espace)", async () => {
+    const u = userEvent.setup();
+    h.apercu.mockResolvedValueOnce({ ok: true, dejaEnvoyeLe: "6 octobre", email: EMAIL_APERCU });
+    render(<EnvoiLienDossier apporteurId={ID} lienEspace />);
+    await u.click(screen.getByRole("button", { name: "Envoyer le lien de son espace" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Lien de son espace déjà envoyé le 6 octobre.",
+    );
   });
 });
