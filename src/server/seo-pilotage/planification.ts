@@ -29,3 +29,7 @@ export const PATTERN_SEO_OPPORTUNITES = "7 10 * * 1";
 export const PATTERN_SEO_PROPOSITIONS = "27 10 * * 1";
 /** Mesure d'effet (lot 4) : tous les jours, 11 h 07 à Paris (relevés J+21 et J+28). Non branchée au lot 1. */
 export const PATTERN_SEO_MESURE_EFFETS = "7 11 * * *";
+/** Citabilité (lot 9, P12) : le lundi, 11 h 37 à Paris, après les opportunités ; jamais sur la minute 0. Éteinte par `CITABILITE_ENABLED`. */
+export const PATTERN_SEO_CITABILITE = "37 11 * * 1";
+/** Méta des pages statiques (lot 23) : tous les jours, 10 h 47 à Paris, AVANT la mesure d'effets de 11 h 07 qui la lit ; jamais sur la minute 0. */
+export const PATTERN_SEO_META_STATIQUES = "47 10 * * *";

@@ -22,3 +22,19 @@ export const TEXTES_ESPACE = {
   menu: "Navigation de l'espace",
   bonjour: (p: string) => `Bonjour ${p}`,
 } as const;
+
+/**
+ * Textes de la vue « administrateur » (plan ACCES-ESPACE-APPORTEUR, lot 2) : l'équipe voit
+ * l'espace d'un apporteur en lecture seule. Français très simple, un seul endroit.
+ */
+export const TEXTES_CONSOLE = {
+  /** L'encart qui remplace un bouton ou un formulaire de l'apporteur. */
+  actionReservee: (libelle: string) =>
+    `Ici, l'apporteur voit le bouton « ${libelle} ». Il ne fonctionne pas dans la vue administrateur.`,
+  /** Ce qui suit un lien qui ne s'ouvre pas en vue administrateur. */
+  lienInerte: "(lien actif pour l'apporteur)",
+  bandeauTitre: "Vue administrateur — lecture seule",
+  bandeauTexte: (nomComplet: string) =>
+    `Vous voyez l'espace de ${nomComplet}, tel qu'il s'affiche pour l'apporteur. Rien ne fonctionne ici : aucun bouton n'agit à sa place, rien n'est modifié.`,
+  bandeauRetour: "← Revenir à la fiche",
+} as const;

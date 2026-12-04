@@ -112,6 +112,7 @@ function dossier(statutKbis: string | null, declarations: Record<string, string>
     declarations,
     pieces: [
       { type: "identite", statut: "conforme" },
+      { type: "rib", statut: "conforme" },
       ...(statutKbis ? [{ type: "immatriculation", statut: statutKbis }] : []),
     ],
   };
