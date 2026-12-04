@@ -66,7 +66,11 @@ import {
   lirePhotoCourante,
   lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
-import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
+import {
+  STATUTS_JURIDIQUES,
+  euros,
+  piecesObligatoiresManquantes,
+} from "@/features/apporteurs-reseau/regles";
 import {
   CLE_REGISTRE_INDISPONIBLE,
   CLE_REGISTRE_RAISON,
@@ -322,7 +326,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
             <p className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
               Vérifiez chaque pièce, relisez le contrat signé, puis choisissez.
             </p>
-            <DecisionDossier apporteurId={d.id} />
+            <DecisionDossier
+              apporteurId={d.id}
+              piecesManquantes={piecesObligatoiresManquantes(d.pieces)}
+            />
           </AdminCard>
         ) : null}
       </BlocDecision>
