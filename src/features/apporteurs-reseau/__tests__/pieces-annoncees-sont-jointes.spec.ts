@@ -122,7 +122,9 @@ describe("les pièces annoncées par un e-mail apporteur sont jointes", () => {
       const at = src.indexOf(e.ancre);
       expect(at, `${e.fichier} : ancre introuvable`).toBeGreaterThan(-1);
       const fenetre = src.slice(Math.max(0, at - 1200), at + 1500);
-      expect(fenetre, `${e.fichier} : ${e.gabarit} sans attachments`).toMatch(/attachments|pieces\.pieces/);
+      expect(fenetre, `${e.fichier} : ${e.gabarit} sans attachments`).toMatch(
+        /attachments|pieces\.pieces/,
+      );
     });
   }
 
