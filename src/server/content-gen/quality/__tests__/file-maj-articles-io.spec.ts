@@ -322,3 +322,12 @@ describe("enregistrer", () => {
     );
   });
 });
+
+describe("plafond de sortie de la réécriture", () => {
+  it("proportionné à la longueur de l'article, borné", async () => {
+    const { plafondSortieReecriture } = await import("../file-maj-articles-io");
+    expect(plafondSortieReecriture("x".repeat(100))).toBe(12_000);
+    expect(plafondSortieReecriture("x".repeat(30_000))).toBeGreaterThan(12_000);
+    expect(plafondSortieReecriture("x".repeat(10_000_000))).toBe(24_000);
+  });
+});

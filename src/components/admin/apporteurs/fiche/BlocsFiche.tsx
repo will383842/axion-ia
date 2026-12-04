@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import {
   apercuLienAction,
+  apercuRenvoiContratSigneAction,
   enregistrerNoteAction,
   envoyerLienAction,
   ouvrirDossierManuelAction,
@@ -22,8 +23,9 @@ import {
 import { LISTE_LIBELLES_ANNEXES } from "@/features/apporteurs-reseau/documents-annexes-libelles";
 
 import { useConfirmation } from "@/components/admin/ui/useConfirmation";
+import type { PiecesApercu } from "@/features/apporteurs-reseau/pieces-apercu";
 
-import { ApercuEmail, MessageRetour, type EmailApercu } from "./ApercuEmail";
+import { ApercuEmail, MessageRetour, PiecesQuiPartent, type EmailApercu } from "./ApercuEmail";
 
 /** Un envoi du suivi, tel que la page le passe (dates déjà lues au journal des e-mails). */
 export interface EnvoiSuivi {
@@ -150,6 +152,8 @@ export function EnvoiLienDossier({
   const envoiFait = envoiFaitEtat && envoiFaitEtat.pour === suivi ? envoiFaitEtat.le : null;
   const [enCours, demarrer] = useTransition();
   const { demander, dialogue } = useConfirmation();
+  // Renvoi du contrat signé : la liste « Ce qui part » est montrée AVANT le clic d'envoi.
+  const [piecesRenvoi, setPiecesRenvoi] = useState<PiecesApercu | null>(null);
   const apercuDemande = useRef(false);
   const suiviAffiche: SuiviEnvoi = envoiFait
     ? lienEspace
@@ -288,17 +292,42 @@ export function EnvoiLienDossier({
             </>
           )}
           {contratSigne && !email ? (
-            <div>
-              <button
-                type="button"
-                className="admin-button-secondary"
-                disabled={enCours}
-                onClick={() =>
-                  demarrer(async () => setRetour(await renvoyerContratSigneAction({ apporteurId })))
-                }
-              >
-                Renvoyer le contrat signé
-              </button>
+            <div className="flex flex-col gap-[var(--space-admin-2)]">
+              {piecesRenvoi ? <PiecesQuiPartent pieces={piecesRenvoi} /> : null}
+              <div className="flex flex-wrap gap-[var(--space-admin-2)]">
+                <button
+                  type="button"
+                  className="admin-button-secondary"
+                  disabled={enCours}
+                  onClick={() =>
+                    demarrer(async () => {
+                      if (!piecesRenvoi) {
+                        setRetour(null);
+                        const r = await apercuRenvoiContratSigneAction({ apporteurId });
+                        if (r.ok) setPiecesRenvoi(r.pieces);
+                        else setRetour(r);
+                        return;
+                      }
+                      setPiecesRenvoi(null);
+                      setRetour(await renvoyerContratSigneAction({ apporteurId }));
+                    })
+                  }
+                >
+                  {piecesRenvoi
+                    ? "Confirmer le renvoi du contrat signé"
+                    : "Renvoyer le contrat signé"}
+                </button>
+                {piecesRenvoi ? (
+                  <button
+                    type="button"
+                    className="admin-button-secondary"
+                    disabled={enCours}
+                    onClick={() => setPiecesRenvoi(null)}
+                  >
+                    Annuler
+                  </button>
+                ) : null}
+              </div>
             </div>
           ) : null}
           {lienEspace ? (

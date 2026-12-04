@@ -241,6 +241,10 @@ vi.mock("@/lib/prisma", () => {
       ),
     },
     pieceApporteur: { findMany: vi.fn(async () => []) },
+    apporteurChangementIban: {
+      updateMany: vi.fn(async () => ({ count: 0 })),
+      findMany: vi.fn(async () => []),
+    },
     devis: { findMany: vi.fn(async () => db.devis) },
     client: { findMany: vi.fn(async () => []) },
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => {

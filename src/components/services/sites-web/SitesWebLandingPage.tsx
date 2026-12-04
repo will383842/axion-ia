@@ -87,7 +87,7 @@ export function SitesWebLandingPage({
           ? `Équipe Axion-IA — ${label} pour sites web et SaaS`
           : `Axion-IA team — ${label} for websites and SaaS`,
         alt: isFr
-          ? `Équipe Axion-IA en conception de site web augmenté IA : ${copy.answer}`
+          ? "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel"
           : `Axion-IA team designing an AI-augmented website: ${copy.answer}`,
         width: 1961,
         height: 802,
@@ -99,7 +99,7 @@ export function SitesWebLandingPage({
           ? "Williams — Fondateur Axion-IA, architecte sites web IA"
           : "Williams — Axion-IA founder, AI website architect",
         alt: isFr
-          ? "Portrait de Williams, fondateur d'Axion-IA, qui pilote l'intégration IA des sites web et SaaS pour TPE, PME, ETI et grands groupes français."
+          ? "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan"
           : "Portrait of Williams, Axion-IA founder, driving AI integration of websites and SaaS for French SMEs and mid-caps.",
         width: 800,
         height: 1000,

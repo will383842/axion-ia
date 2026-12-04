@@ -32,9 +32,8 @@ export const COPY_LIEN_ESPACE = {
   texteConsole: "Voici le lien de votre espace d'apporteur Axion-IA.",
   favoris:
     "Ajoutez la page à vos favoris, ou à l'écran d'accueil de votre téléphone, pour la retrouver en un geste.",
-  prudence:
-    "Ce lien vous est personnel : ne transférez pas cet e-mail. Si vous n'êtes pas à l'origine de cette demande, ignorez-le simplement.",
-  prudenceConsole: "Ce lien vous est personnel : ne transférez pas cet e-mail.",
+  // « Ce lien vous est personnel : ne le transférez pas. » est posé sous le bouton par le châssis.
+  prudence: "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail.",
   cta: "Ouvrir mon espace",
 } as const;
 
@@ -66,15 +65,17 @@ export function ApporteurLienEspaceEmail({
         {depuisConsole ? COPY_LIEN_ESPACE.texteConsole : COPY_LIEN_ESPACE.texte}
       </Text>
       <Text style={emailStyles.paragraphStyle}>{COPY_LIEN_ESPACE.favoris}</Text>
-      <Text
-        style={{
-          ...emailStyles.paragraphStyle,
-          fontSize: "13px",
-          color: emailStyles.COLORS.textMuted,
-        }}
-      >
-        {depuisConsole ? COPY_LIEN_ESPACE.prudenceConsole : COPY_LIEN_ESPACE.prudence}
-      </Text>
+      {depuisConsole ? null : (
+        <Text
+          style={{
+            ...emailStyles.paragraphStyle,
+            fontSize: "13px",
+            color: emailStyles.COLORS.textMuted,
+          }}
+        >
+          {COPY_LIEN_ESPACE.prudence}
+        </Text>
+      )}
     </EmailLayout>
   );
 }
