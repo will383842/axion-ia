@@ -282,9 +282,9 @@ const FR: TextesPageGuide = {
     surtitre: "Guide gratuit · édition septembre 2026",
     surtitreCourt: "Guide gratuit",
     titre: `Guide IA entreprise · ${GUIDE_IA_PAGES} pages`,
-    promesse: `Le Guide IA entreprise est un PDF gratuit de ${GUIDE_IA_PAGES} pages, édition de septembre 2026, qui dit à un dirigeant ce qu’il doit savoir avant de déployer l’IA : les usages, les coûts réels, la protection des données et le retour attendu.`,
-    envoi:
-      "Il arrive par e-mail dans les minutes qui suivent et se lit en commençant par la page 5.",
+    promesse:
+      "Ce qu'un dirigeant doit savoir avant de déployer l'IA : usages, coûts réels, données, AI Act, retour sur investissement.",
+    envoi: "Envoyé par e-mail dans les minutes qui suivent, gratuitement.",
     reperes: ["13 outils à recopier", "Sources publiques citées", "PME, ETI, grands groupes"],
     altCouverture:
       "Couverture du Guide IA entreprise d'Axion-IA, édition septembre 2026 : tout ce qu'un dirigeant doit savoir avant de déployer l'intelligence artificielle, pour les TPE, PME, ETI et grands groupes.",
