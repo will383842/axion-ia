@@ -52,6 +52,8 @@ export interface EntreeConformite {
   readonly kbEntryIds?: ReadonlyArray<string> | null | undefined;
   /** Défaut : faux (le plus strict), comme les autres appelants hors worker de publication. */
   readonly financementPublicAutorise?: boolean;
+  /** Les montants de sanctions légales (amende de l'AI Act…) ne sont pas des prix : voir `price-gate`. Faux par défaut. */
+  readonly sanctionsLegalesTolerees?: boolean;
   readonly env?: EnvEquipeEditoriale;
 }
 
@@ -119,7 +121,9 @@ function barrieresDeCode(
       libelle: `Interdit de publication « ${d.code} » dans le texte public : ${d.extrait}`,
     });
   }
-  for (const p of findNonSsotPrices(decoderEntites(texte.replace(/<[^>]*>/g, " ")))) {
+  for (const p of findNonSsotPrices(decoderEntites(texte.replace(/<[^>]*>/g, " ")), {
+    sanctionsLegalesTolerees: entree.sanctionsLegalesTolerees === true,
+  })) {
     constats.push({
       code: "prix-hors-ssot",
       libelle: `Montant hors source unique des tarifs : ${p.amount}`,

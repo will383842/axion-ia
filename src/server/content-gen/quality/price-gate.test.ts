@@ -38,3 +38,68 @@ describe("price-gate — findNonSsotPrices", () => {
     expect(passesPriceGate("offre spéciale 1 234 € HT")).toBe(false);
   });
 });
+
+const TOLERE = { sanctionsLegalesTolerees: true } as const;
+
+describe("price-gate — sanctions légales tolérées, prix de prestation refusés", () => {
+  const tolere = [
+    "L'AI Act prévoit des amendes pouvant atteindre 35 M€ ou 7 % du chiffre d'affaires mondial.",
+    "Le non-respect des pratiques interdites expose à une amende de 35 000 000 € (règlement européen 2024/1689).",
+    "Pour les autres manquements, la sanction peut aller jusqu'à 15 M€ ou 3 % du chiffre d'affaires annuel.",
+    "<p>Le RGPD plafonne l'amende à 20 M€ ou 4 % du chiffre d'affaires.</p>",
+    "Jusqu'à 7,5 M€ ou 1 % du chiffre d'affaires pour des informations inexactes.",
+  ];
+  for (const t of tolere) {
+    it(`tolère : ${t.slice(0, 50)}`, () => {
+      expect(findNonSsotPrices(t, TOLERE)).toEqual([]);
+    });
+  }
+
+  const refuse = [
+    "Notre audit à 3 500 € HT.",
+    "Une amende est un risque réel. Notre formation coûte 3 500 €.",
+    "Un budget de 35 M€ pour votre projet.",
+    "Tarif de la formation : 4 900 € par personne.",
+    // Pièges : sanction et prix dans la même phrase ou la même ligne.
+    "L'amende peut atteindre 35 M€ ; notre audit coûte 3 500 €.",
+    "L'AI Act prévoit une amende de 35 M€, notre formation à 3 500 € HT vous en protège.",
+    "Pour éviter une amende, nos tarifs démarrent à 800 €.",
+    "Évitez la sanction : audit de conformité à 2 900 €.",
+    "Sanction jusqu'à 35 M€ : l'accompagnement Axion à 3 500 € l'évite.",
+    "<li>Amende AI Act : 35 M€</li><li>Prestation Axion : 3 500 €</li>",
+  ];
+  for (const t of refuse) {
+    it(`refuse le prix : ${t.slice(0, 50)}`, () => {
+      const v = findNonSsotPrices(t);
+      expect(
+        v.some(
+          (x) =>
+            x.value === 3500 ||
+            x.value === 4900 ||
+            x.value === 800 ||
+            x.value === 2900 ||
+            x.value === 35,
+        ),
+      ).toBe(true);
+    });
+  }
+
+  it("piège : le prix de prestation reste refusé même à côté d'une amende, la sanction seule passe", () => {
+    const v = findNonSsotPrices(
+      "Une amende de 35 M€ est possible. Notre audit coûte 3 500 € et évite ce risque.",
+      TOLERE,
+    );
+    expect(v.map((x) => x.value)).toEqual([3500]);
+  });
+
+  it("un montant sans aucun contexte de sanction reste refusé", () => {
+    expect(findNonSsotPrices("Le règlement impose 35 M€ de capital.", TOLERE)).toHaveLength(1);
+  });
+
+  it("par défaut (contrôle de conformité prudent), aucune sanction n'est tolérée", () => {
+    expect(findNonSsotPrices("Amende de 35 M€ (AI Act).")).toHaveLength(1);
+    expect(
+      findNonSsotPrices("Amende de 35 M€ (AI Act).", { sanctionsLegalesTolerees: false }),
+    ).toHaveLength(1);
+  });
+});
