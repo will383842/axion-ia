@@ -4,6 +4,7 @@
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { Section } from "@/components/layout/Section";
 import { Link } from "@/i18n/navigation";
 import { capturerErreurDeFrontiere } from "@/lib/observability/sentry-client-lazy";
 
@@ -14,8 +15,11 @@ interface ErrorProps {
 
 // 500 locale-scoped — doctrine v3 (eyebrow + titleEm italique).
 // ALLÉGÉ (perf) : cette frontière est dans le First Load JS de TOUTES les routes
-// localisées. Ni `Section` (anneaux + HeroBadge), ni `Button`/`Cta` (Radix Slot + cva),
-// ni lucide : balisage et classes en dur, flèches en texte.
+// localisées. Ni `Button`/`Cta` (Radix Slot + cva), ni lucide : classes en dur, flèches
+// en texte. `Section` RESTE importée exprès : les composants client de plusieurs pages
+// (cas-concrets, roi, faq, candidature…) l'utilisent aussi ; tant que cette frontière la
+// partage, webpack la sert depuis un chunk COMMUN. La retirer la recopiait dans chaque
+// page-*.js (+4 kB brotli sur le cliquet « pages publiques », mesuré le 2026-12-04).
 export default function LocaleError({ error, reset }: ErrorProps) {
   const t = useTranslations("errors");
 
@@ -29,18 +33,13 @@ export default function LocaleError({ error, reset }: ErrorProps) {
   const lienBase =
     "inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none";
   return (
-    <section className="mx-auto w-full max-w-[1366px] px-4 py-16 sm:px-6 sm:py-24 lg:px-10 xl:px-16">
-      <p className="text-terracotta-deep mb-4 text-[12px] font-semibold tracking-[0.16em] uppercase">
-        {t("internalEyebrow")}
-      </p>
-      <h1
-        className="text-fg max-w-3xl text-4xl leading-tight font-medium tracking-tight sm:text-5xl"
-        style={{ fontFamily: "var(--font-serif)" }}
-      >
-        {t("internalTitle")} <em className="text-terracotta italic">{t("internalTitleEm")}</em>
-      </h1>
-      <p className="text-fg-muted mt-6 max-w-2xl text-lg">{t("internalBody")}</p>
-
+    <Section
+      titleAs="h1"
+      eyebrow={t("internalEyebrow")}
+      title={t("internalTitle")}
+      titleEm={t("internalTitleEm")}
+      description={t("internalBody")}
+    >
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <button
           onClick={reset}
@@ -93,6 +92,6 @@ export default function LocaleError({ error, reset }: ErrorProps) {
           ))}
         </ul>
       </div>
-    </section>
+    </Section>
   );
 }
