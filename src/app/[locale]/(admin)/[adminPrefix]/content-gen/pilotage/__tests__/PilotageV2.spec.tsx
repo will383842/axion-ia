@@ -1,5 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
+  validerPropositionSeo: async () => {},
+  refuserPropositionSeo: async () => {},
+  annulerEnMesureSeo: async () => {},
+}));
 
 import type { ModeleActif } from "@/server/seo-pilotage/ecran/modele";
 import { PilotageV2 } from "../_v2/PilotageV2";

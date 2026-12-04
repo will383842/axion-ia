@@ -1,0 +1,120 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
+  validerPropositionSeo: async () => {},
+  refuserPropositionSeo: async () => {},
+  annulerEnMesureSeo: async () => {},
+}));
+
+import { EnMesure } from "../_v2/EnMesure";
+import { Propositions } from "../_v2/Propositions";
+import { ONGLETS } from "../_v2/PilotageV2";
+
+describe("onglets Propositions et En mesure", () => {
+  it("les deux onglets sont déclarés", () => {
+    const cles = ONGLETS.map((o) => o.cle);
+    expect(cles).toContain("propositions");
+    expect(cles).toContain("en_mesure");
+  });
+
+  it("aucune proposition : état vide clair", () => {
+    expect(renderToStaticMarkup(<Propositions lignes={[]} />)).toContain(
+      "Aucune proposition pour l&#x27;instant",
+    );
+  });
+
+  it("données illisibles : « indisponible », pas un état vide", () => {
+    const h = renderToStaticMarkup(<Propositions lignes={null} />);
+    expect(h).toContain("indisponible");
+    expect(h).not.toContain("Aucune proposition");
+  });
+
+  it("une proposition : ancien texte, texte proposé, raison, boutons Valider et Refuser", () => {
+    const h = renderToStaticMarkup(
+      <Propositions
+        lignes={[
+          {
+            id: "p1",
+            page: "/fr/blog/x",
+            champ: "metaTitle",
+            ancien: "Ancien titre",
+            propose: "Titre proposé",
+            raison: "Peu de clics",
+            proposeeLe: "2026-12-01",
+          },
+        ]}
+      />,
+    );
+    for (const t of [
+      "/fr/blog/x",
+      "Ancien titre",
+      "Titre proposé",
+      "Peu de clics",
+      "Valider",
+      "Refuser",
+    ])
+      expect(h).toContain(t);
+    expect(h).toContain('value="p1"');
+    expect(h).not.toMatch(/blue|#1a4dd9/i);
+  });
+
+  it("En mesure : aucune modification = état vide", () => {
+    expect(renderToStaticMarkup(<EnMesure lignes={[]} />)).toContain(
+      "Aucune modification en mesure",
+    );
+  });
+
+  it("En mesure : date, échéance et bouton Annuler", () => {
+    const h = renderToStaticMarkup(
+      <EnMesure
+        lignes={[
+          {
+            id: "m1",
+            page: "/fr/blog/x",
+            champ: "metaDescription",
+            etat: "appliquee",
+            appliqueeLe: "2026-12-01",
+            echeance: "2026-12-29",
+          },
+        ]}
+      />,
+    );
+    for (const t of ["01/12/2026", "29/12/2026", "Annuler"]) expect(h).toContain(t);
+  });
+});
+
+describe("PilotageV2 : onglets de décision", () => {
+  it("onglet Propositions : état vide et message de résultat connu", async () => {
+    const { PilotageV2 } = await import("../_v2/PilotageV2");
+    const modele = {
+      etat: "actif",
+      mode: "proposition",
+      source: { etat: "disponible", donneesJusquAu: null, explication: "" },
+      donneesJusquAu: null,
+      fenetreCouranteComplete: true,
+      comparaisonPossible: true,
+      vue: [],
+      pages: [],
+      requetes: [],
+      opportunites: [],
+      imports: [],
+    } as const;
+    const h = renderToStaticMarkup(
+      <PilotageV2
+        modele={modele}
+        decisions={{ propositions: [], enMesure: [] }}
+        resultat="verrou"
+        adminPrefix="admin"
+        onglet="propositions"
+      />,
+    );
+    expect(h).toContain("Aucune proposition pour l&#x27;instant");
+    expect(h).toContain("déjà été modifiée");
+    const inconnu = renderToStaticMarkup(
+      <PilotageV2 modele={modele} resultat="<script>" adminPrefix="admin" onglet="en_mesure" />,
+    );
+    expect(inconnu).not.toContain("script");
+    expect(inconnu).toContain("indisponible");
+  });
+});
