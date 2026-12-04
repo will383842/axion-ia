@@ -298,7 +298,9 @@ async function controleRegistre(
           blocage: null,
           leverMarqueur: false,
           registreMuet: false,
-          motifKbis: null,
+          // La pièce n'est pas liée au SIREN : la case Kbis (même SIREN, dénomination, activité,
+          // < 3 mois, signataire) reste exigée, comme sur le chemin Kbis.
+          motifKbis: kbis.verifie ? null : ("case_a_cocher" as const),
           surKbis: false,
         },
         raison,
@@ -489,7 +491,10 @@ export async function appliquerDecision(
     // Registre muet + Kbis conforme : la case est exigée, revérifiée ICI (jamais l'UI seule).
     if (prep.kbisACocher) return { ok: false, message: libelleMotifKbis("case_a_cocher") };
     if (prep.alerteNom && confirmation.nomVerifie !== true)
-      return { ok: false, message: NOM_A_CONFIRMER };
+      return {
+        ok: false,
+        message: prep.preuve ? NOM_A_CONFIRMER_SANS_REGISTRE : NOM_A_CONFIRMER,
+      };
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
       select: { signatureApporteur: true, contratSha256: true },
@@ -625,7 +630,9 @@ export async function appliquerDecision(
           "La contresignature n'a pas pu être enregistrée : rien n'est parti. Réessayez dans un instant.",
       };
     }
-    if (prep.alerteNom) {
+    // Voie preuve : aucune comparaison de nom n'a eu lieu, pas de trace « ne_correspond_pas »
+    // (la trace contresignature_preuve ci-dessous porte la voie).
+    if (prep.alerteNom && !prep.preuve) {
       try {
         await prisma.activityLog.create({
           data: {
@@ -658,7 +665,7 @@ export async function appliquerDecision(
     } catch (err) {
       signalerErreurReseau("contresignature : trace de la preuve d'activité", err);
     }
-    if (prep.surKbis) {
+    if (prep.surKbis && !prep.preuve) {
       try {
         await prisma.activityLog.create({
           data: {

@@ -62,6 +62,8 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { apercuDecision, appliquerDecision } from "../verification";
+import { libelleMotifKbis } from "../regles-kbis";
+import { NOM_A_CONFIRMER_SANS_REGISTRE } from "../preuve-immatriculation";
 import { JUSTIFICATIF_RECENT_JOURS, preuveRecenteDe } from "../preuve-immatriculation";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -138,7 +140,7 @@ const refusSansEcriture = () => {
   expect(h.appUpdateMany).not.toHaveBeenCalled();
   expect(h.envoyer).not.toHaveBeenCalled();
 };
-const CASE = { nomVerifie: true, acteurId: ADMIN };
+const CASE = { nomVerifie: true, kbisVerifie: true, acteurId: ADMIN };
 
 describe("preuve d'immatriculation récente", () => {
   it("pièce Conforme de 10 jours + registre cessé : contresigné, tracé « justificatif »", async () => {
@@ -166,10 +168,56 @@ describe("preuve d'immatriculation récente", () => {
   });
 
   it("la case du nom est exigée : sans elle, refus, rien d'écrit", async () => {
-    const r = await appliquerDecision(ID, "contresigner", null, undefined, { acteurId: ADMIN });
-    expect(r).toMatchObject({ ok: false });
-    expect((r as { message: string }).message).toContain("J'ai vérifié : cette personne");
+    const r = await appliquerDecision(ID, "contresigner", null, undefined, {
+      kbisVerifie: true,
+      acteurId: ADMIN,
+    });
+    expect(r).toEqual({ ok: false, message: NOM_A_CONFIRMER_SANS_REGISTRE });
     refusSansEcriture();
+  });
+
+  it("(1) sans la case Kbis : refus, rien d'écrit", async () => {
+    const r = await appliquerDecision(ID, "contresigner", null, undefined, {
+      nomVerifie: true,
+      acteurId: ADMIN,
+    });
+    expect(r).toEqual({ ok: false, message: libelleMotifKbis("case_a_cocher") });
+    refusSansEcriture();
+  });
+
+  it("(2) nomVerifie + kbisVerifie : contresigné, sans trace de nom ni « sur Kbis »", async () => {
+    const r = await appliquerDecision(ID, "contresigner", null, undefined, CASE);
+    expect(r).toMatchObject({ ok: true });
+    const actions = h.journal.mock.calls.map(
+      (c) => (c[0] as { data: { action: string } }).data.action,
+    );
+    expect(actions).toContain("apporteur_reseau.contresignature_preuve");
+    expect(actions).not.toContain("apporteur_reseau.nom_registre_confirme");
+    expect(actions).not.toContain("apporteur_reseau.contresignature_sur_kbis");
+  });
+
+  it("(3) SIREN changé après le jugement : la pièce n'est plus Conforme, plus de preuve → refus", async () => {
+    // Après enregistrerActivite, la pièce est redevenue « déposée » : la requête ne la rend plus.
+    h.pieces.mockResolvedValue([]);
+    const r = await appliquerDecision(ID, "contresigner", null, undefined, CASE);
+    expect(r).toMatchObject({ ok: false });
+    refusSansEcriture();
+  });
+
+  it("(4) la requête ne demande que les pièces de CET apporteur, conformes, courantes", async () => {
+    await appliquerDecision(ID, "contresigner", null, undefined, CASE);
+    expect(h.pieces).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          apporteurId: ID,
+          type: "immatriculation",
+          statut: "conforme",
+          remplaceeAt: null,
+          purgeeAt: null,
+          verifieeAt: { not: null },
+        }),
+      }),
+    );
   });
 
   it("l'aperçu porte la ligne « registre public pas encore à jour » et la case du nom", async () => {
