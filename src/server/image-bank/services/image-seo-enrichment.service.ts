@@ -36,6 +36,7 @@ import {
   type ForbiddenClaimsContext,
 } from "../utils/forbidden-claims";
 import { FORBIDDEN_PRODUCTION_MENTION } from "../utils/production-mention";
+import { controlerDoublon } from "../reecriture/unicite";
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 const detector = new ImageCountryDetectorService();
@@ -147,6 +148,8 @@ export class ImageSeoEnrichmentService {
       ville: image.geoPlacename ?? result.geoPlacename ?? null,
     });
 
+    await this.refuserDoublon(input, existing?.slug ?? null, result);
+
     if (result.geoPlacename && !image.geoPosition) {
       const geoPosition = await this.geocode(result.geoPlacename);
       if (geoPosition) result.geoPosition = geoPosition;
@@ -209,6 +212,37 @@ export class ImageSeoEnrichmentService {
     await detector.detectAndSave(input.imageId);
 
     revalidateTag(CACHE_TAGS.enrich(input.imageId), "default");
+  }
+
+  /** Anti-doublon : titre ou description courte déjà portés par une autre fiche de la langue. */
+  private async refuserDoublon(
+    input: EnrichInput,
+    slug: string | null,
+    r: EnrichResult,
+  ): Promise<void> {
+    const egal = (valeur: string) => ({ equals: valeur, mode: "insensitive" as const });
+    const memes = await prisma.imageAssetTranslation.findMany({
+      where: {
+        languageCode: input.lang,
+        imageId: { not: input.imageId },
+        OR: [
+          { title: egal(r.metaTitle) },
+          { metaTitle: egal(r.metaTitle) },
+          { metaDescription: egal(r.metaDescription) },
+        ],
+      },
+      select: { slug: true, title: true, metaTitle: true, metaDescription: true },
+      take: 20,
+    });
+    const autres = memes.flatMap((m) => [
+      { slug: m.slug, title: m.title, metaDescription: m.metaDescription },
+      { slug: m.slug, title: m.metaTitle },
+    ]);
+    const motif = controlerDoublon(
+      { slug, title: r.metaTitle, metaDescription: r.metaDescription },
+      autres,
+    );
+    if (motif) throw new Error(`[image-seo-enrichment] Doublon : ${motif}`);
   }
 
   private validate(r: EnrichResult, contexte: ForbiddenClaimsContext): void {

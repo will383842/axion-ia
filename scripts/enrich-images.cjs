@@ -9,7 +9,13 @@
 "use strict";
 
 const { PrismaClient } = require("/app/prisma/generated/client");
-const { MODELE, MODULE_LABELS, CONSIGNE, controlerFiche } = require("./regles-fiche-images.cjs");
+const {
+  MODELE,
+  MODULE_LABELS,
+  CONSIGNE,
+  controlerFiche,
+  controlerDoublon,
+} = require("./regles-fiche-images.cjs");
 const prisma = new PrismaClient();
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://axion-ia.com").replace(/\/$/, "");
@@ -196,6 +202,32 @@ async function saveEnriched(imageId, slug, e) {
   });
 }
 
+/** Titre ou description courte déjà portés par une autre fiche FR : refus, rien n'est écrit. */
+async function refusDoublon(img, e) {
+  const egal = (valeur) => ({ equals: valeur, mode: "insensitive" });
+  const memes = await prisma.imageAssetTranslation.findMany({
+    where: {
+      languageCode: "fr",
+      imageId: { not: img.id },
+      OR: [
+        { title: egal(e.metaTitle) },
+        { metaTitle: egal(e.metaTitle) },
+        { metaDescription: egal(e.metaDescription) },
+      ],
+    },
+    select: { slug: true, title: true, metaTitle: true, metaDescription: true },
+    take: 20,
+  });
+  const autres = memes.flatMap((m) => [
+    { slug: m.slug, title: m.title, metaDescription: m.metaDescription },
+    { slug: m.slug, title: m.metaTitle },
+  ]);
+  return controlerDoublon(
+    { slug: img.slug, title: e.metaTitle, metaDescription: e.metaDescription },
+    autres,
+  );
+}
+
 async function main() {
   if (!API_KEY) {
     console.error("❌  ANTHROPIC_API_KEY manquante");
@@ -262,10 +294,11 @@ async function main() {
         img.subModule,
         img.keywordsPrimary,
       );
-      const refus = controlerFiche(enriched, {
-        slug: img.slug,
-        ville: img.geoPlacename,
-      });
+      const refus =
+        controlerFiche(enriched, {
+          slug: img.slug,
+          ville: img.geoPlacename,
+        }) ?? (await refusDoublon(img, enriched));
       if (refus) {
         console.log(`⊘  refusée, non écrite (${refus})`);
         refusees++;
