@@ -203,25 +203,23 @@ async function saveEnriched(imageId, slug, e) {
 }
 
 /** Titre ou description courte déjà portés par une autre fiche FR : refus, rien n'est écrit. */
+let fichesFr = null;
 async function refusDoublon(img, e) {
-  const egal = (valeur) => ({ equals: valeur, mode: "insensitive" });
-  const memes = await prisma.imageAssetTranslation.findMany({
-    where: {
-      languageCode: "fr",
-      imageId: { not: img.id },
-      OR: [
-        { title: egal(e.metaTitle) },
-        { metaTitle: egal(e.metaTitle) },
-        { metaDescription: egal(e.metaDescription) },
-      ],
-    },
-    select: { slug: true, title: true, metaTitle: true, metaDescription: true },
-    take: 20,
-  });
-  const autres = memes.flatMap((m) => [
-    { slug: m.slug, title: m.title, metaDescription: m.metaDescription },
-    { slug: m.slug, title: m.metaTitle },
-  ]);
+  // Pas de filtre d'égalité SQL (il ne verrait que la casse) : toutes les fiches FR, une fois
+  // par lot, comparées en JS par controlerDoublon.
+  if (!fichesFr) {
+    const lignes = await prisma.imageAssetTranslation.findMany({
+      where: { languageCode: "fr" },
+      select: { imageId: true, slug: true, title: true, metaTitle: true, metaDescription: true },
+    });
+    fichesFr = lignes.map((m) => ({ ...m }));
+  }
+  const autres = fichesFr
+    .filter((m) => m.imageId !== img.id)
+    .flatMap((m) => [
+      { slug: m.slug, title: m.title, metaDescription: m.metaDescription },
+      { slug: m.slug, title: m.metaTitle },
+    ]);
   return controlerDoublon(
     { slug: img.slug, title: e.metaTitle, metaDescription: e.metaDescription },
     autres,
@@ -306,6 +304,15 @@ async function main() {
         await ecrireRefusees(refuseesConnues);
       } else {
         await saveEnriched(img.id, img.slug, enriched);
+        if (fichesFr) {
+          fichesFr.push({
+            imageId: img.id,
+            slug: img.slug,
+            title: enriched.metaTitle,
+            metaTitle: enriched.metaTitle,
+            metaDescription: enriched.metaDescription,
+          });
+        }
         console.log("✓");
         ok++;
       }

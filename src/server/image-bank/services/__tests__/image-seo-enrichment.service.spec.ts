@@ -252,6 +252,24 @@ describe("anti-doublon avant écriture (aucun appel API réel)", () => {
     expect(mocks.transaction).not.toHaveBeenCalled();
   });
 
+  it("refuse une variante de ponctuation/casse, et ne filtre pas en SQL par égalité", async () => {
+    mocks.create.mockResolvedValue(reponse());
+    mocks.findMany.mockResolvedValue([
+      {
+        slug: "autre",
+        title: "tableau de bord, de suivi des ventes pour tpe",
+        metaTitle: null,
+        metaDescription: null,
+      },
+    ]);
+    const err = await new ImageSeoEnrichmentService().enrichAndSave(input).catch((e) => e);
+    expect(err.name).toBe("UnrecoverableError");
+    expect(err.message).toMatch(/Doublon : titre identique/);
+    const arg = mocks.findMany.mock.calls.at(-1)![0];
+    expect(JSON.stringify(arg.where)).not.toMatch(/equals|OR/);
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
   it("écrit quand aucune autre fiche ne porte le même texte", async () => {
     mocks.create.mockResolvedValue(reponse());
     await new ImageSeoEnrichmentService().enrichAndSave(input);

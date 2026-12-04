@@ -135,6 +135,11 @@ describe("anti-doublon : copie CJS identique au TypeScript", () => {
   it("les générateurs appellent le contrôle de doublon avant d'écrire", () => {
     expect(lire("scripts/enrich-images.cjs")).toContain("controlerDoublon(");
     expect(lire("scripts/enrich-images.cjs")).toContain("refusDoublon(img, enriched)");
+    // Pas de filtre SQL d'égalité : il ne verrait que la casse, jamais la ponctuation.
+    expect(lire("scripts/enrich-images.cjs")).not.toMatch(/mode: "insensitive"/);
+    expect(
+      lire("src/server/image-bank/services/image-seo-enrichment.service.ts"),
+    ).not.toMatch(/mode: "insensitive"/);
     expect(lire("src/server/image-bank/services/image-seo-enrichment.service.ts")).toContain(
       "controlerDoublon(",
     );

@@ -4,6 +4,7 @@
 // centralisés (validations, regex pléonasme, model name).
 
 import Anthropic from "@anthropic-ai/sdk";
+import { UnrecoverableError } from "bullmq";
 import { revalidateTag } from "next/cache";
 
 import { env } from "@/env";
@@ -220,19 +221,11 @@ export class ImageSeoEnrichmentService {
     slug: string | null,
     r: EnrichResult,
   ): Promise<void> {
-    const egal = (valeur: string) => ({ equals: valeur, mode: "insensitive" as const });
+    // Aucun filtre d'égalité côté SQL : il ne verrait que la casse. On lit les textes de toutes
+    // les autres fiches de la langue et `controlerDoublon` compare (ponctuation, espaces, apostrophes).
     const memes = await prisma.imageAssetTranslation.findMany({
-      where: {
-        languageCode: input.lang,
-        imageId: { not: input.imageId },
-        OR: [
-          { title: egal(r.metaTitle) },
-          { metaTitle: egal(r.metaTitle) },
-          { metaDescription: egal(r.metaDescription) },
-        ],
-      },
+      where: { languageCode: input.lang, imageId: { not: input.imageId } },
       select: { slug: true, title: true, metaTitle: true, metaDescription: true },
-      take: 20,
     });
     const autres = memes.flatMap((m) => [
       { slug: m.slug, title: m.title, metaDescription: m.metaDescription },
@@ -242,7 +235,8 @@ export class ImageSeoEnrichmentService {
       { slug, title: r.metaTitle, metaDescription: r.metaDescription },
       autres,
     );
-    if (motif) throw new Error(`[image-seo-enrichment] Doublon : ${motif}`);
+    // Non relançable : un doublon qui persiste ne doit pas coûter 3 appels Claude ni du bruit Sentry.
+    if (motif) throw new UnrecoverableError(`[image-seo-enrichment] Doublon : ${motif}`);
   }
 
   private validate(r: EnrichResult, contexte: ForbiddenClaimsContext): void {
