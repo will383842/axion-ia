@@ -24,6 +24,7 @@ import {
   PRIX_RECHERCHE_USD,
   appelerMessagesApi,
   fraisFixesMaxUsd,
+  recherchesFacturees,
   sourcesDeLaRecherche,
   urlValide,
   type AppelMessages,
@@ -176,20 +177,17 @@ async function appelerAvecReservation(
   }
 
   const usage = reponse.usage;
-  const recherches =
-    usage?.server_tool_use?.web_search_requests ?? (a.recherchesMax === 0 ? 0 : undefined);
   const lectures = usage?.server_tool_use?.web_fetch_requests ?? 0;
-  if (
-    !usage ||
-    typeof usage.input_tokens !== "number" ||
-    typeof usage.output_tokens !== "number" ||
-    typeof recherches !== "number"
-  ) {
+  if (!usage || typeof usage.input_tokens !== "number" || typeof usage.output_tokens !== "number") {
     throw new FactCheckClaudeError(
       "Usage absent de la réponse : coût non établi, réservation maximale conservée",
       "reponse_invalide",
+      undefined,
+      fraisFixesMaxUsd(a.recherchesMax, a.lecturesMax, JETONS_PAR_LECTURE),
+      "usage_absent",
     );
   }
+  const recherches = recherchesFacturees(reponse);
   const lecture = usage.cache_read_input_tokens ?? 0;
   const ecriture = usage.cache_creation_input_tokens ?? 0;
   const coutUsd =
@@ -204,12 +202,17 @@ async function appelerAvecReservation(
     throw new FactCheckClaudeError(
       `Réponse incomplète (${reponse.stop_reason}) : article non vérifié`,
       "reponse_invalide",
+      undefined,
+      coutUsd,
+      reponse.stop_reason,
     );
   }
   if (recherches > a.recherchesMax) {
     throw new FactCheckClaudeError(
       `Plafond de recherches dépassé (${recherches} > ${a.recherchesMax}) : article non vérifié`,
       "plafond_ou_config",
+      undefined,
+      coutUsd,
     );
   }
   return { reponse, recherches, lectures, coutUsd };

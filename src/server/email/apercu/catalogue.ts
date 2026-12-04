@@ -609,6 +609,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a demandé le changement",
     source: "features/apporteurs-reseau/changement-iban.ts",
   },
+  "apporteur-coordonnees-corrigees": {
+    categorie: "recrutement",
+    quand:
+      "Console, fiche apporteur : « Corriger les coordonnées » avec une nouvelle adresse e-mail (deux envois : l'ancienne et la nouvelle adresse)",
+    destinataire: "l'apporteur, sur son ancienne ET sur sa nouvelle adresse",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-photo-a-refaire": {
     categorie: "recrutement",
     quand:
