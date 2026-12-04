@@ -68,12 +68,15 @@ export function resumerResultatsEnrichis(
   r.tronque = true;
   const e = [...erreurs];
   const a = [...avertissements];
+  const t = [...r.types];
   r.erreurs = e;
   r.avertissements = a;
-  while (octets(r) > TAILLE_MAX_ENRICHIS && (e.length > 0 || a.length > 0)) {
-    // Les avertissements partent avant les erreurs.
+  r.types = t;
+  while (octets(r) > TAILLE_MAX_ENRICHIS && (e.length > 0 || a.length > 0 || t.length > 0)) {
+    // Les avertissements partent avant les erreurs, puis les types (borne garantie en octets).
     if (a.length > 0) a.pop();
-    else e.pop();
+    else if (e.length > 0) e.pop();
+    else t.pop();
   }
   return r;
 }

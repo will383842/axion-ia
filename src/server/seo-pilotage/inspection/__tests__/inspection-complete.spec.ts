@@ -103,6 +103,36 @@ describe("compatibilité des anciennes lignes", () => {
     expect(champsDifferents(a, a)).toBe(false);
     expect(champsDifferents(a, b)).toBe(true);
   });
+  it("la relecture jsonb (clés réordonnées par Postgres) n'est pas vue comme un changement", () => {
+    const calcule = {
+      ...base,
+      resultatsEnrichis: {
+        verdict: "PASS",
+        types: ["FAQ"],
+        erreurs: ["e"],
+        avertissements: ["a"],
+        tronque: true,
+      },
+    };
+    // Ordre renvoyé par jsonb : clés les plus courtes d'abord, puis ordre des octets.
+    const relu = {
+      ...base,
+      resultatsEnrichis: {
+        types: ["FAQ"],
+        erreurs: ["e"],
+        verdict: "PASS",
+        tronque: true,
+        avertissements: ["a"],
+      },
+    };
+    expect(champsDifferents(relu, calcule)).toBe(false);
+    expect(
+      champsDifferents(relu, {
+        ...calcule,
+        resultatsEnrichis: { ...calcule.resultatsEnrichis, avertissements: [] },
+      }),
+    ).toBe(true);
+  });
   it("la lecture ramène les nouvelles colonnes (null sur une ancienne ligne) et l'écriture les pose", async () => {
     const findFirst = vi.fn().mockResolvedValue({
       ...base,

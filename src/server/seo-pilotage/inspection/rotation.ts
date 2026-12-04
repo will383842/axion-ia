@@ -83,8 +83,15 @@ export const ERREURS_DE_SUITE_MAX = 5;
 const instant = (d: Date | null | undefined): number | null => (d ? d.getTime() : null);
 
 const norm = (v: string | null | undefined): string | null => v ?? null;
+/**
+ * Clé de comparaison des résultats enrichis, INDÉPENDANTE de l'ordre des clés : Postgres `jsonb`
+ * réordonne les clés (courtes d'abord, puis octets), donc `JSON.stringify` de la ligne relue
+ * ne serait jamais égal à celui du résumé calculé.
+ */
 const jsonEnrichis = (v: ResultatsEnrichis | null | undefined): string | null =>
-  v ? JSON.stringify(v) : null;
+  v
+    ? JSON.stringify([v.verdict ?? null, v.types, v.erreurs, v.avertissements, v.tronque === true])
+    : null;
 
 /** Vrai si une ligne doit être écrite : première ligne, ou un des champs a changé. */
 export function champsDifferents(
