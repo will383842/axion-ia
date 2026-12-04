@@ -360,8 +360,8 @@ export async function renderVilleServicePage({
                 ? `Axion-IA délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}) et dans tout le secteur. La page de référence la plus proche est ${hub.nameFr} : vous y trouverez le détail complet de la prestation, applicable à l'identique pour ${ville.nameFr}.`
                 : `Axion-IA delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}) and across the area. The nearest reference page is ${hub.nameFr}: it details the full offer, applicable identically to ${ville.nameFr}.`
               : isFr
-                ? `Axion-IA délivre ${meta.nameFr.toLowerCase()} dans toute la France métropolitaine, y compris à ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Réservation directe via la page régionale ou contact.`
-                : `Axion-IA delivers ${meta.nameEn.toLowerCase()} across metropolitan France, including ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Direct booking via the regional page or contact.`
+                ? `Axion-IA délivre ${meta.nameFr.toLowerCase()} partout en France, y compris à ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Réservation directe via la page régionale ou contact.`
+                : `Axion-IA delivers ${meta.nameEn.toLowerCase()} across France, including ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Direct booking via the regional page or contact.`
           }
         >
           <div className="flex flex-wrap items-center gap-3">

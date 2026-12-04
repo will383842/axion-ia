@@ -59,6 +59,8 @@ import {
   jugerAdmission,
   LIBELLE_PIECE,
   messagePiecesManquantes,
+  messagePiecesNonConformes,
+  PIECES_OBLIGATOIRES,
   MOTIFS_A_RETRANSMETTRE,
   piecesObligatoiresManquantes,
   sirenValide,
@@ -357,8 +359,18 @@ export async function preparerDecision(
   if (decision === "contresigner") {
     // Pièce OBLIGATOIRE absente (décision du 04/12/2026) : refus AVANT tout appel réseau et toute
     // écriture. Seule la liste `PIECES_OBLIGATOIRES` décide ; l'interface ne fait que l'afficher.
-    const manque = messagePiecesManquantes(piecesObligatoiresManquantes(d.pieces));
+    const manque = messagePiecesManquantes(
+      piecesObligatoiresManquantes(d.pieces, PIECES_OBLIGATOIRES),
+    );
     if (manque) return { ok: false, message: manque };
+    // Déposée n'est pas conforme : on nomme les pièces à marquer, avant le registre. Le justificatif
+    // d'immatriculation garde ses motifs propres (contrôle du registre, puis contrôle final).
+    const nonConformes = () =>
+      d.pieces.filter((p) => p.statut !== "conforme" && p.type !== "rc_pro");
+    const aMarquer = (liste: ReturnType<typeof nonConformes>) =>
+      messagePiecesNonConformes(liste.map((p) => p.type as TypePiece));
+    const avantRegistre = aMarquer(nonConformes().filter((p) => p.type !== "immatriculation"));
+    if (avantRegistre) return { ok: false, message: avantRegistre };
     const { blocage, registre, verdict, raison, preuve } = await controleRegistre(
       d.siren,
       d.siret ?? null,
@@ -376,14 +388,8 @@ export async function preparerDecision(
     const nom = verdictNomRegistre({ prenom: d.prenom, nom: d.nom }, registre);
     // Registre absent : aucune comparaison de nom possible, la case est exigée (comme NOM_A_CONFIRMER).
     const alerteSansRegistre = preuve ? NOM_A_CONFIRMER_SANS_REGISTRE : null;
-    const nonConformes = d.pieces.filter((p) => p.statut !== "conforme" && p.type !== "rc_pro");
-    if (nonConformes.length > 0) {
-      return {
-        ok: false,
-        message:
-          "Toutes les pièces obligatoires doivent être marquées conformes avant de contresigner.",
-      };
-    }
+    const apresRegistre = aMarquer(nonConformes());
+    if (apresRegistre) return { ok: false, message: apresRegistre };
     const gabarit: GabaritApporteur = "apporteur-contrat-signe";
     return {
       ok: true,

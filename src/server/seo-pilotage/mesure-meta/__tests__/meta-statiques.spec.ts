@@ -59,9 +59,15 @@ describe("registre des méta des pages statiques", () => {
     }
   });
 
-  it("le registre versionné est un tableau vide au départ", async () => {
-    const { REGISTRE_META } = await import("../registre");
-    expect(REGISTRE_META).toEqual([]);
+  it("chaque entrée du registre versionné est valide, sans doublon url+champ+pr", async () => {
+    const { REGISTRE_META, EntreeMetaSchema } = await import("../registre");
+    for (const entree of REGISTRE_META) {
+      expect(EntreeMetaSchema.safeParse(entree).success, JSON.stringify(entree)).toBe(true);
+    }
+    const cles = REGISTRE_META.map((x) => EntreeMetaSchema.parse(x)).map(
+      (e) => `${e.url}|${e.champ}|${e.pr}`,
+    );
+    expect(new Set(cles).size).toBe(cles.length);
   });
 });
 
@@ -132,5 +138,24 @@ describe("tâche meta-statiques", () => {
       .mockRejectedValue(Object.assign(new Error("dup"), { code: "P2002" }));
     const r = await tacheMetaStatiques({ prisma, registre: [VALIDE] });
     expect(r).toMatchObject({ creees: 0, dejaLa: 1 });
+  });
+});
+
+describe("champ alt (lot 28)", () => {
+  it("le registre accepte `alt`, mesuré comme page_statique", async () => {
+    const { CHAMPS_META, lireRegistre } = await import("../registre");
+    expect([...CHAMPS_META]).toContain("alt");
+    const r = lireRegistre([
+      {
+        url: "/fr/galerie",
+        champ: "alt",
+        avant: "",
+        apres: "Atelier IA",
+        misEnLigneLe: "2026-12-01",
+        pr: 7,
+      },
+    ]);
+    expect(r.entrees).toHaveLength(1);
+    expect(r.ignorees).toBe(0);
   });
 });

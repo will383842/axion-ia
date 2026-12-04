@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => {
   const tx = {
+    apporteurReseau: { findUnique: async () => ({ statut: "signe" }) },
     pieceApporteur: {
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       create: vi.fn().mockResolvedValue({ id: "nouvelle" }),
