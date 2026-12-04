@@ -60,10 +60,13 @@ describe("BoutonOuvrirDossierContrat", () => {
 
   it("« Annuler » n'envoie rien et ramène le bouton initial", async () => {
     await cliquerSurLeBouton();
-    fireEvent.click(await screen.findByRole("button", { name: "Annuler" }));
+    const annuler = await screen.findByRole("button", { name: "Annuler" });
+    // « Annuler » est désactivé tant que la transition de l'aperçu n'est pas terminée (CI chargée).
+    await waitFor(() => expect((annuler as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(annuler);
     expect(envoyer).not.toHaveBeenCalled();
     expect(
-      screen.getByRole("button", { name: /Ouvrir le dossier et envoyer le contrat/ }),
+      await screen.findByRole("button", { name: /Ouvrir le dossier et envoyer le contrat/ }),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Confirmer/ })).toBeNull();
   });
