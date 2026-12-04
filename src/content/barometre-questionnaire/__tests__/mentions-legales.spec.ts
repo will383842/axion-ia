@@ -51,6 +51,14 @@ describe("mentions légales du questionnaire", () => {
     expect(body).toContain("withdrawal code");
   });
 
+  it("nomme l'éditeur depuis la SSOT, jamais une entité estonienne", () => {
+    // La phrase exacte exigée : « AXION IA SAS, éditeur du site axion-ia.com ».
+    // Axion IA est une SAS française — « OÜ » et le droit estonien sont des
+    // restes de la bascule de juin, interdits dans un texte public.
+    expect(RGPD[0]!.texte).toContain(`${IDENTITE_LEGALE.legalName}, éditeur du site axion-ia.com`);
+    expect(RGPD[0]!.texte).not.toMatch(/OÜ|estonie|estonia|tallinn/i);
+  });
+
   it("la mention affichée sur la page dit la même durée et le même hébergeur", () => {
     const tout = RGPD.map((r) => `${r.titre} ${r.texte}`).join("\n");
     expect(tout).toContain("24 mois");

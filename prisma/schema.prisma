@@ -662,6 +662,41 @@ enum SubmissionReplyStatus {
   @@map("submission_reply_status")
 }
 
+/// E-mail écrit À LA MAIN dans la boîte Zoho Mail (dossier « Envoyés ») à une personne connue du
+/// site (2026-12). Une ligne par (message Zoho, destinataire connu). Relevé par le worker
+/// (`features/admin-emails/zoho-envoyes/passage.ts`), lu par l'historique des fiches.
+/// N'est JAMAIS lu par les plafonds, relances, statistiques ni la santé d'envoi : c'est la
+/// raison d'être de cette table à part (ne pas fusionner dans `EmailLog`).
+/// rgpd: dossier-client
+model EmailZohoEnvoye {
+  id                String    @id @default(uuid()) @db.Uuid
+  /// Identifiant du message DANS Zoho — clé d'idempotence, avec `destinataireHash`.
+  zohoMessageId     String    @map("zoho_message_id") @db.VarChar(64)
+  zohoFolderId      String?   @map("zoho_folder_id") @db.VarChar(64)
+  zohoAccountId     String?   @map("zoho_account_id") @db.VarChar(64)
+  /// `hashEmailForLookup` du destinataire. Jamais l'adresse en clair.
+  destinataireHash  String    @map("destinataire_hash") @db.VarChar(64)
+  /// `to` ou `cc` (la liste Zoho ne donne pas les copies cachées).
+  champ             String    @default("to") @db.VarChar(4)
+  /// Adresse d'Axion qui a envoyé (contact@ ou un alias) — boîte de l'entreprise.
+  expediteur        String    @db.VarChar(320)
+  /// Heure d'envoi donnée par Zoho.
+  envoyeLe          DateTime  @map("envoye_le") @db.Timestamptz(3)
+  /// Objet, ≤ 500 caractères (`objetEnregistre`).
+  objet             String    @db.VarChar(500)
+  /// Extrait du résumé Zoho (≤ 300 caractères, `extraitCourt`), chiffré par `encryptPii`.
+  extraitChiffre    String?   @map("extrait_chiffre") @db.Text
+  /// En-tête `Message-ID`, s'il a été lu.
+  internetMessageId String?   @map("internet_message_id") @db.VarChar(500)
+  /// Effacement RGPD : la ligne est NEUTRALISÉE (objet et extrait vidés), jamais supprimée.
+  effaceLe          DateTime? @map("efface_le") @db.Timestamptz(3)
+  creeLe            DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([zohoMessageId, destinataireHash], map: "emails_zoho_envoyes_message_destinataire_key")
+  @@index([destinataireHash, envoyeLe(sort: Desc)], map: "emails_zoho_envoyes_destinataire_idx")
+  @@map("emails_zoho_envoyes")
+}
+
 // ============================================================
 // 1c. submission_inbound_replies (2026-09-27, décision Will)
 // ============================================================
@@ -949,6 +984,8 @@ model EmailOutbox {
   refuseAt            DateTime?         @map("refuse_at")
   refuseMotif         String?           @map("refuse_motif") @db.Text
   envoyeAt            DateTime?         @map("envoye_at")
+  /// Plan 39 — date de neutralisation RGPD (champs personnels vidés, ligne gardée).
+  effaceLe            DateTime?         @map("efface_le") @db.Timestamptz(3)
   createdAt           DateTime          @default(now()) @map("created_at")
   updatedAt           DateTime          @updatedAt @map("updated_at")
 
@@ -2764,6 +2801,81 @@ model ContentGenConfig {
   @@map("content_gen_config")
 }
 
+/// Porte qualité (CONCEPTION-PORTE-QUALITE.md § 13, PR Q1) — un verdict par évaluation
+/// d'un contenu. Table NOUVELLE, aucune lecture ni écriture branchée en Q1.
+/// Pas de clé étrangère volontaire : le verdict survit à la suppression du contenu (audit),
+/// et aucune table existante n'est touchée (fenêtre app/worker). `verdict` : publiable |
+/// a_corriger | bloque | reporte ; `mode` : ombre | reel | maj. Colonnes en texte libre,
+/// pas d'énumération (règle 6 du § 3).
+/// rgpd: technique — verdict de qualité d'un contenu éditorial ; aucune donnée sur une personne
+model ContentQualityVerdict {
+  id                String   @id @default(cuid())
+  jobId             String?  @map("job_id")
+  articleId         String?  @map("article_id") @db.Uuid
+  contentKind       String   @map("content_kind") @db.VarChar(40)
+  versionPorte      String   @map("version_porte") @db.VarChar(40)
+  mode              String   @db.VarChar(20)
+  verdict           String   @db.VarChar(20)
+  note              Int?
+  criteres          Json?
+  seuilsFiges       Json?    @map("seuils_figes")
+  embeddingVoisinId String?  @map("embedding_voisin_id")
+  cosinusMax        Float?   @map("cosinus_max")
+  decidePar         String?  @map("decide_par")
+  motifDerogation   String?  @map("motif_derogation")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([jobId])
+  @@index([articleId])
+  @@index([verdict, createdAt])
+  @@index([createdAt])
+  @@map("content_quality_verdicts")
+}
+
+/// Porte qualité (§ 13, PR Q1) — instantané hebdomadaire d'une cohorte (contenus publiés la
+/// même semaine). Écrit plus tard par le worker, lu par l'écran. Un nombre absent est NULL
+/// (« indisponible »), jamais 0.
+/// rgpd: technique — compteurs agrégés par semaine ; aucune donnée sur une personne
+model PorteCohorte {
+  id           String   @id @default(cuid())
+  semaine      DateTime @unique @db.Date
+  publies      Int?
+  indexes7j    Int?     @map("indexes_7j")
+  indexes14j   Int?     @map("indexes_14j")
+  indexes28j   Int?     @map("indexes_28j")
+  impressions  Int?
+  noteMoyenne  Float?   @map("note_moyenne")
+  derogations  Int?
+  versionPorte String?  @map("version_porte") @db.VarChar(40)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("porte_cohortes")
+}
+
+/// Porte qualité (CONCEPTION-PORTE-QUALITE.md § 7.1 et § 13, PR Q5a) — registre des intentions :
+/// « une intention = une page ». Table NOUVELLE, aucune lecture ni écriture branchée en Q5a
+/// (le remplissage et le critère B05 arrivent en Q5). Aucune clé étrangère, aucune énumération :
+/// `etat` (libre | reservee | couverte | a_fusionner) et `intention` sont du texte libre (règle 6 du § 3).
+/// rgpd: technique — requête de recherche normalisée et page du site ; aucune donnée sur une personne
+model ContentIntention {
+  id                String   @id @default(cuid())
+  requeteNormalisee String   @unique @map("requete_normalisee") @db.VarChar(300)
+  intention         String?  @db.VarChar(40)
+  persona           String?  @db.VarChar(200)
+  sousQuestions     Json?    @map("sous_questions")
+  pageType          String?  @map("page_type") @db.VarChar(60)
+  pageProprietaire  String?  @map("page_proprietaire") @db.VarChar(500)
+  etat              String   @default("libre") @db.VarChar(20)
+  source            String?  @db.VarChar(60)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@index([etat])
+  @@index([pageProprietaire])
+  @@map("content_intentions")
+}
+
 /// City Domination 2026-05-18 P1-9 (audit A10) — Audit trail SOC2 immuable
 /// pour toute modification de ContentGenConfig + autres settings admin
 /// content-gen. Append-only : pas d'UPDATE/DELETE exposés via le helper
@@ -3424,6 +3536,8 @@ model CostLedger {
   tokensOutput Int         @default(0)
   costUsd      Decimal     @db.Decimal(10, 4)
   timestamp    DateTime    @default(now())
+  /// Chaîne éditoriale (C3) : rôle R1…R8 qui a dépensé. Nullable, texte libre (aucune énumération).
+  role         String?     @db.VarChar(40)
 
   @@index([provider, timestamp])
   @@index([jobId])
@@ -3721,6 +3835,7 @@ model ImageAsset {
   tags         ImageAssetTag[]
   usageLogs    ImageUsageLog[]
   downloadLogs ImageDownloadLog[]
+  epinglesSurPage EpingleSurPage[]
 
   @@index([isActive, categoryId, sortOrder])
   @@index([isActive, publishedAt])
@@ -3761,6 +3876,12 @@ model ImageAssetTranslation {
   // répare ce bug latent ET alimente la propriété schema.org `text` de
   // l'ImageObject (citabilité IA / Google Vision — AEO).
   embeddedText String? @map("embedded_text") @db.Text
+
+  // G9-14b — questions/réponses et liens de la fiche réécrite. Colonnes posées par
+  // la migration 20261203120000 (G9-14a) ; la lecture est validée par
+  // `lireFaqFiche` et `liensDeFiche`, jamais prise telle quelle.
+  faq   Json?
+  liens Json?
 
   isPublished Boolean   @default(false) @map("is_published")
   publishedAt DateTime? @map("published_at")
@@ -8661,6 +8782,8 @@ model FactureFormation {
   /// Avoir : facture d'origine rectifiée (montants de CETTE facture négatifs).
   avoirDeId                     String?                      @map("avoir_de_id") @db.Uuid
   avoirDe                       FactureFormation?            @relation("FactureFormationAvoir", fields: [avoirDeId], references: [id], onDelete: Restrict)
+  /// Avoir émis à titre de GESTE COMMERCIAL (bon d'achat offert, hors délai) : la commission de l'apporteur est GARDÉE (contrat 2.8, art. 4.5 ; #2464 pt 18). Faux pour un avoir normal.
+  gesteCommercial               Boolean                      @default(false) @map("geste_commercial")
   avoirs                        FactureFormation[]           @relation("FactureFormationAvoir")
   /// DocumentGenere (PDF) associé.
   documentId                    String?                      @map("document_id") @db.Uuid
@@ -14155,6 +14278,8 @@ model ClientContactAdresse {
   nature               NatureAdresse
   confirmeeParCalendly Boolean       @default(false) @map("confirmee_par_calendly")
   ajouteeLe            DateTime      @default(now()) @map("ajoutee_le")
+  /// Plan 39-4 — date de neutralisation RGPD (adresse remplacée par un pseudonyme, empreinte et ligne gardées).
+  effaceLe             DateTime?     @map("efface_le") @db.Timestamptz(3)
 
   @@unique([contactId, emailHash])
   @@index([emailHash])
@@ -15851,6 +15976,11 @@ enum CibleEffacement {
   documents_projet
   /// Lot I4, F1b — e-mail écrit à la main neutralisé (`emails_manuels.id`, ou `<id>:contenu`).
   emails_manuels
+  /// E-mail envoyé à la main depuis Zoho (`emails_zoho_envoyes.id`) neutralisé. Écrite par
+  /// `rgpd-erase.ts` (effacement art. 17 et retrait) et rejouée après une restauration.
+  emails_zoho_envoyes
+  /// Plan 39-3 — ligne de la corbeille d'envoi neutralisée (`email_outbox.id`).
+  email_outbox
 
   @@map("cible_effacement")
 }
@@ -16436,6 +16566,8 @@ model ApporteurReseau {
   refuseAt                      DateTime?             @map("refuse_at") @db.Timestamptz(3)
   resilieAt                     DateTime?             @map("resilie_at") @db.Timestamptz(3)
   noteInterne                   String?               @map("note_interne") @db.Text
+  /// Plan 39-2 : date de la neutralisation du dossier (données personnelles vidées, ligne gardée). Nul = dossier normal.
+  effaceLe                      DateTime?             @map("efface_le") @db.Timestamptz(3)
   creeAt                        DateTime              @default(now()) @map("cree_at") @db.Timestamptz(3)
   majAt                         DateTime              @updatedAt @map("maj_at") @db.Timestamptz(3)
 
@@ -16488,6 +16620,52 @@ model ApporteurReseauSiret {
   majAt       DateTime @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
 
   @@map("apporteur_reseau_siret")
+}
+
+/// Avenant 2.8 proposé à un apporteur déjà signé en 2.6 (#2512, lot S1). Table séparée SANS clé étrangère,
+/// comme `ApporteurReseauSiret` (fenêtre app/worker). Une seule ligne active par apporteur : index unique
+/// partiel SQL (statut IN propose, accepte, enregistre), non exprimable dans ce schéma.
+/// `statut` : chaîne contrôlée par CHECK (propose | accepte | enregistre | decline | retire), pas d'enum Postgres.
+/// `enregistreAt` = date d'effet de l'avenant, fixée une seule fois.
+/// rgpd: dossier-client
+model ApporteurAvenant {
+  id                 String    @id @default(uuid()) @db.Uuid
+  apporteurId        String    @map("apporteur_id") @db.Uuid
+  numero             Int
+  versionCible       String    @map("version_cible") @db.VarChar(16)
+  versionDepart      String    @map("version_depart") @db.VarChar(16)
+  texteAvenant       String    @map("texte_avenant")
+  texteAvenantSha256 String    @map("texte_avenant_sha256") @db.Char(64)
+  texteContratSha256 String    @map("texte_contrat_sha256") @db.Char(64)
+  statut             String    @default("propose") @db.VarChar(16)
+  proposeAt          DateTime  @default(now()) @map("propose_at") @db.Timestamptz(3)
+  relanceAt          DateTime? @map("relance_at") @db.Timestamptz(3)
+  accepteAt          DateTime? @map("accepte_at") @db.Timestamptz(3)
+  /// IP hachée, navigateur, cases cochées.
+  preuve             Json?
+  enregistreAt       DateTime? @map("enregistre_at") @db.Timestamptz(3)
+  pdfCle             String?   @map("pdf_cle")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([apporteurId])
+  @@map("apporteur_avenants")
+}
+
+/// Dernier contrôle du registre public pour un apporteur sous contrat. Sans clé étrangère.
+/// rgpd: technique — état au registre public d'une entreprise, dates ; aucun nom, e-mail ni téléphone
+model ApporteurControleRegistre {
+  apporteurId       String    @id @map("apporteur_id") @db.Uuid
+  dernierControleAt DateTime  @map("dernier_controle_at") @db.Timestamptz(3)
+  /// active | fermee | introuvable (CHECK) — « indisponible » ne s'écrit jamais
+  etat              String    @db.VarChar(16)
+  etatDepuis        DateTime  @map("etat_depuis") @db.Timestamptz(3)
+  /// Nombre de contrôles consécutifs dans l'état courant.
+  consecutifs       Int       @default(1)
+  alerteeAt         DateTime? @map("alertee_at") @db.Timestamptz(3)
+
+  @@index([dernierControleAt])
+  @@map("apporteur_controles_registre")
 }
 
 /// Contrat 2.6 (2026-10-09) : l'ÉTABLISSEMENT déclaré d'une présentation (SIRET), et son extension
@@ -16612,6 +16790,10 @@ model ApporteurReseauRetrait {
   retirePar   String?  @map("retire_par") @db.VarChar(64)
   /// Motif du classement (L2, 2026-11-25), 3 à 500 caractères. Nul pour les lignes d'avant.
   motif       String?  @db.Text
+  /// Plan 39-2 : date de la remise dans le réseau (la ligne est gardée, jamais supprimée). Nul = toujours classée.
+  remisLe     DateTime? @map("remis_le") @db.Timestamptz(3)
+  /// Plan 39-2 : administrateur qui a remis la fiche dans le réseau.
+  remisPar    String?  @map("remis_par") @db.VarChar(64)
 
   @@map("apporteur_reseau_retrait")
 }
@@ -16676,6 +16858,8 @@ model ApporteurChangementIban {
   motifRefus             String?   @map("motif_refus") @db.Text
   /// Les trois cases cochées et les alertes affichées. Jamais d'IBAN.
   controles              Json?
+  /// Posée par la purge RGPD avec `iban = 'purge'` (PR N, #2464 pt 6).
+  ibanPurgeAt            DateTime? @map("iban_purge_at") @db.Timestamptz(3)
 
   @@index([apporteurId, demandeeAt], map: "apporteur_changements_iban_apporteur_idx")
   @@index([statut, confirmeeAt], map: "apporteur_changements_iban_statut_idx")
@@ -16717,6 +16901,8 @@ model ApporteurIbanHistorique {
   demandeId       String?   @map("demande_id") @db.Uuid
   pieceRibId      String?   @map("piece_rib_id") @db.Uuid
   creeAt          DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  /// Posée par la purge RGPD avec `iban = 'purge'` (PR N, #2464 pt 6) ; empreinte et quatre derniers caractères gardés.
+  ibanPurgeAt     DateTime? @map("iban_purge_at") @db.Timestamptz(3)
 
   @@index([apporteurId, creeAt], map: "apporteur_iban_historique_apporteur_idx")
   @@index([ibanEmpreinte], map: "apporteur_iban_historique_empreinte_idx")
@@ -16742,12 +16928,82 @@ model ApporteurVirementCompte {
   @@map("apporteur_virements_compte")
 }
 
+/// Réservation d'un numéro d'autofacture ou d'avoir : un numéro n'appartient qu'à UN apporteur, y compris en
+/// concurrence (clé primaire sur le numéro, remplie par le déclencheur de `commissions_apporteur`). Sans clé étrangère.
+/// rgpd: technique — numéro de pièce et identifiant d'apporteur ; aucun nom, e-mail ni téléphone
+model ApporteurNumeroReserve {
+  numero      String   @id @db.VarChar(40)
+  apporteurId String   @map("apporteur_id") @db.Uuid
+  reserveAt   DateTime @default(now()) @map("reserve_at") @db.Timestamptz(3)
+
+  @@index([apporteurId], map: "apporteur_numeros_reserves_apporteur_idx")
+  @@map("apporteur_numeros_reserves")
+}
+
+/// Ce que la purge RGPD a effacé, quand et selon quelle règle. Ajout seul (déclencheurs). La fiche de l'apporteur reste.
+/// Sans clé étrangère (fenêtre app/worker). `regle` et `elements` sont contraints par CHECK (migration.sql).
+/// rgpd: technique — identifiant d'apporteur, éléments effacés, règle et dates ; aucun nom, e-mail ni téléphone
+model ApporteurPurgeRgpd {
+  id          String   @id @default(uuid()) @db.Uuid
+  apporteurId String   @map("apporteur_id") @db.Uuid
+  /// contrat_termine_5ans | refuse_6mois | inactif_24mois | piece_6mois
+  regle       String   @db.VarChar(40)
+  /// pieces_identite | rib | iban_fiche | iban_historique | iban_demandes | rib_demandes
+  elements    String[]
+  echeanceAt  DateTime @map("echeance_at") @db.Timestamptz(3)
+  purgeeAt    DateTime @default(now()) @map("purgee_at") @db.Timestamptz(3)
+
+  @@index([apporteurId])
+  @@map("apporteur_purges_rgpd")
+}
+
+/// Une VERSION d'un document annexe (fiche des commissions, livret, guide), déposée UNE fois à une clé IMMUABLE dérivée
+/// de son empreinte. Jamais réécrite ; seule `retireeAt` passe de NULL à une date (déclencheurs : ni DELETE ni TRUNCATE).
+/// rgpd: technique — identifiant de document, empreinte, clé de stockage, taille, dates ; aucune donnée personnelle
+model DocumentAnnexeVersion {
+  id         String    @id @default(uuid()) @db.Uuid
+  /// fiche-commissions | livret | guide-demarrage (CHECK)
+  documentId String    @map("document_id") @db.VarChar(40)
+  sha256     String    @db.Char(64)
+  cleR2      String    @unique(map: "documents_annexes_versions_cle_r2_key") @map("cle_r2") @db.VarChar(300)
+  taille     Int
+  deposeAt   DateTime  @default(now()) @map("depose_at") @db.Timestamptz(3)
+  deposePar  String?   @map("depose_par") @db.VarChar(64)
+  retireeAt  DateTime? @map("retiree_at") @db.Timestamptz(3)
+
+  @@unique([documentId, sha256], map: "documents_annexes_versions_document_id_sha256_key")
+  @@index([documentId, deposeAt], map: "documents_annexes_versions_document_id_depose_at_idx")
+  @@map("documents_annexes_versions")
+}
+
+/// Ce qui a été REMIS à un apporteur : quelle version de quelle annexe, dans quel envoi. Ajout seul (déclencheurs).
+/// rgpd: technique — identifiant d'apporteur, de document, empreinte, contexte et dates ; aucun nom, e-mail ni téléphone
+model ApporteurDocumentRemis {
+  id            String   @id @default(uuid()) @db.Uuid
+  apporteurId   String   @map("apporteur_id") @db.Uuid
+  documentId    String   @map("document_id") @db.VarChar(40)
+  versionSha256 String   @map("version_sha256") @db.Char(64)
+  cleR2         String   @map("cle_r2") @db.VarChar(300)
+  /// contrat_signe | renvoi_contrat | lien_dossier (CHECK)
+  contexte      String   @db.VarChar(30)
+  emailJobId    String?  @map("email_job_id") @db.VarChar(120)
+  remisAt       DateTime @default(now()) @map("remis_at") @db.Timestamptz(3)
+
+  @@unique([apporteurId, documentId, versionSha256, contexte, emailJobId], map: "apporteur_documents_remis_apporteur_id_document_id_version__key")
+  @@index([apporteurId, remisAt], map: "apporteur_documents_remis_apporteur_id_remis_at_idx")
+  @@map("apporteur_documents_remis")
+}
+
 enum TypePieceApporteur {
   identite
   rib
   rc_pro
   vigilance
   immatriculation
+  /// Pièce libre déposée par l'admin depuis la console (libellé obligatoire, jamais visible de l'apporteur).
+  autre
+  /// Photo de l'apporteur (usage interne console, jamais publique) : n'est PAS une pièce du dossier.
+  photo
 
   @@map("type_piece_apporteur")
 }
@@ -16761,8 +17017,9 @@ enum StatutPieceApporteur {
 }
 
 /// Une pièce déposée par l'apporteur. Les octets vivent à part (`PieceApporteurContenu`) ;
-/// ceux de la pièce d'identité sont SUPPRIMÉS dès qu'elle est jugée conforme
-/// (seule la date de vérification reste).
+/// toutes les pièces sont GARDÉES après vérification, remplacement ou refus (décision du
+/// 03/12/2026) : seule la purge RGPD (5 ans après la fin du contrat ou le dernier virement,
+/// 6 mois après un refus, 24 mois pour un dossier jamais signé) ou le droit à l'effacement les efface.
 /// rgpd: dossier-client
 model PieceApporteur {
   id          String               @id @default(uuid()) @db.Uuid
@@ -16783,6 +17040,10 @@ model PieceApporteur {
   purgeeAt    DateTime?            @map("purgee_at") @db.Timestamptz(3)
   /// Remplacée par un nouveau dépôt du même type.
   remplaceeAt DateTime?            @map("remplacee_at") @db.Timestamptz(3)
+  /// Libellé libre, pour le type `autre` (validé côté serveur, 2 à 120 caractères).
+  libelle     String?              @db.VarChar(120)
+  /// Admin qui a déposé la pièce ; `null` = déposée par l'apporteur. Sans clé étrangère (jamais bloquant).
+  deposeeParAdminId String?        @map("deposee_par_admin_id") @db.Uuid
 
   contenu PieceApporteurContenu?
 
@@ -19097,6 +19358,32 @@ model ChallengeApporteur {
   @@map("challenges_apporteur")
 }
 
+/// La prime d'un challenge pour UN apporteur qui a atteint le seuil. Créée par le passage APRÈS la fin de la
+/// période, jamais pour un apporteur sous le seuil (aucun décompte n'est conservé pour les autres). Sans clé étrangère.
+/// rgpd: dossier-client
+model ChallengePrime {
+  id           String    @id @default(uuid()) @db.Uuid
+  challengeId  String    @map("challenge_id") @db.Uuid
+  apporteurId  String    @map("apporteur_id") @db.Uuid
+  /// a_valider | validee | refusee | a_reprendre | reprise (CHECK)
+  statut       String    @default("a_valider") @db.VarChar(20)
+  /// Jour de Paris de la facture de la Journée qui a fait atteindre le seuil.
+  atteintLe    DateTime  @map("atteint_le") @db.Date
+  nbJournees   Int       @map("nb_journees")
+  /// [{ factureId, numero, jourFacture, journees, payeeIntegralementLe }] — aucun nom.
+  preuves      Json
+  decideePar   String?   @map("decidee_par") @db.VarChar(64)
+  decideeAt    DateTime? @map("decidee_at") @db.Timestamptz(3)
+  motif        String?   @db.VarChar(300)
+  commissionId String?   @map("commission_id") @db.Uuid
+  creeAt       DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt        DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@unique([challengeId, apporteurId])
+  @@index([statut])
+  @@map("challenges_primes")
+}
+
 /// Questionnaire du Baromètre 2027 : une ligne par réponse, non nominative. Ni IP, ni e-mail, ni
 /// agent navigateur, ni horodatage précis (`jour` est tronqué au jour UTC). Effacement automatique
 /// 24 mois après le jour d'envoi de chaque réponse (exception déclarée dans le worker de purge).
@@ -19270,6 +19557,44 @@ model SeoOpportunite {
   @@map("seo_opportunites")
 }
 
+/// Journal des modifications du pilotage SEO (P13) : l'« avant » et l'« après » de chaque écriture,
+/// pour le retour arrière. `etat` : proposee | appliquee | annulee | refusee | expiree | mesuree
+/// (chaîne, pas d'énumération Postgres : deux versions du code coexistent). `cibleId` sans clé
+/// étrangère. Index unique PARTIEL hors schéma (migration.sql) :
+/// seo_modifications_une_en_cours_key (cible_type, cible_id) WHERE etat IN ('proposee','appliquee').
+/// rgpd: technique — texte public d'un article et mesures ; `decidePar` = identifiant admin seulement
+model SeoModification {
+  id          String    @id @default(cuid())
+  cibleType   String    @map("cible_type") @db.VarChar(40)
+  cibleId     String    @map("cible_id") @db.VarChar(120)
+  url         String?   @db.VarChar(1000)
+  champ       String    @db.VarChar(60)
+  avant       Json?
+  apres       Json?
+  hashAvant   String?   @map("hash_avant") @db.VarChar(64)
+  hashApres   String?   @map("hash_apres") @db.VarChar(64)
+  etat        String    @default("proposee") @db.VarChar(20)
+  origine     String    @db.VarChar(40)
+  raison      String?   @db.VarChar(500)
+  coutUsd     Float     @default(0) @map("cout_usd")
+  proposeeLe  DateTime  @default(now()) @map("proposee_le") @db.Timestamptz(3)
+  appliqueeLe DateTime? @map("appliquee_le") @db.Timestamptz(3)
+  /// Date réellement publiée avant l'écriture (ArticleTranslation.updatedAt), à restaurer à l'annulation.
+  dateAvant   DateTime? @map("date_avant") @db.Timestamptz(3)
+  decidePar   String?   @map("decide_par") @db.VarChar(80)
+  /// Administrateur qui a annulé (distinct de `decidePar`, qui garde celui qui a appliqué).
+  annulePar   String?   @map("annule_par") @db.VarChar(80)
+  annuleeLe   DateTime? @map("annulee_le") @db.Timestamptz(3)
+  mesureAvant Json?     @map("mesure_avant")
+  mesureApres Json?     @map("mesure_apres")
+  /// traite | temoin
+  groupe      String?   @db.VarChar(20)
+
+  @@index([cibleType, cibleId, appliqueeLe], map: "seo_modifications_cible_appliquee_idx")
+  @@index([etat, proposeeLe], map: "seo_modifications_etat_proposee_idx")
+  @@map("seo_modifications")
+}
+
 /// Collaborateur affiché sur /fr/equipe/{slug} (personnes réelles uniquement). La plume IA reste dans
 /// AuthorProfile ; le fondateur reste servi en statique. Identité publique : PRÉNOM seul, aucun nom
 /// de famille, aucune adresse. Catégorie et statut sont des chaînes validées côté TypeScript
@@ -19352,6 +19677,28 @@ model TeamMember {
   /// Lien facultatif vers ApporteurReseau : simple colonne, SANS relation ni clé étrangère, pour ne pas
   /// toucher ce modèle (coordonnées bancaires). La page publique ne le lit jamais.
   apporteurReseauId  String?   @unique @map("apporteur_reseau_id") @db.Uuid
+
+  // Page « Équipe » d'un apporteur (lot 39, PR 2). Colonnes ADDITIVES : nullables ou avec défaut ; aucune
+  // n'est lue par le worker. La photo n'a pas de LinkedIn : aucune colonne pour cela, volontairement.
+  /// Date d'accord de la clause « ma page dans l'équipe » du contrat (case OBLIGATOIRE à la demande de page).
+  pageClauseAccordAt      DateTime? @map("page_clause_accord_at") @db.Timestamptz(3)
+  /// Version du texte de la clause acceptée.
+  pageClauseAccordVersion String?   @map("page_clause_accord_version") @db.VarChar(64)
+  /// État de la photo : aucune | a_valider | validee | a_refaire (chaîne validée côté TypeScript).
+  photoEtat               String    @default("aucune") @map("photo_etat") @db.VarChar(20)
+  /// Date de validation de la photo ACTUELLE par un admin ; remise à null à chaque nouvelle photo.
+  photoValideeAt          DateTime? @map("photo_validee_at") @db.Timestamptz(3)
+  /// Identifiant de l'admin qui a validé la photo (jamais un nom).
+  photoValideeParAdminId  String?   @map("photo_validee_par_admin_id") @db.VarChar(64)
+  /// Motif fermé d'un refus de photo : floue | cadrage | pas_professionnelle | pas_la_personne | autre.
+  photoRefusMotif         String?   @map("photo_refus_motif") @db.VarChar(40)
+  /// Ville affichée seulement si l'apporteur le choisit ; sinon le département.
+  afficherVille           Boolean   @default(false) @map("afficher_ville")
+  /// Date d'effacement de la photo à la fin du contrat (immédiat).
+  photoEffaceeAt          DateTime? @map("photo_effacee_at") @db.Timestamptz(3)
+  /// Date à laquelle la fiche cachée sera effacée (retrait + 30 jours) ; null = aucune échéance.
+  effacementPrevuAt       DateTime? @map("effacement_prevu_at") @db.Timestamptz(3)
+
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -19384,6 +19731,12 @@ model TeamQuestionnaireInvite {
   revokedAt            DateTime?   @map("revoked_at") @db.Timestamptz(3)
   failedAttempts       Int         @default(0) @map("failed_attempts")
   createdByAdminId     String      @map("created_by_admin_id") @db.VarChar(64)
+  /// Adresse chiffrée (`encryptPii`) : sert à « Renvoyer ». Jamais affichée en clair hors de l'envoi.
+  contactEmailEnc      String?     @map("contact_email_enc") @db.Text
+  firstName            String?     @map("first_name") @db.VarChar(80)
+  /// console | contrat_apporteur | …
+  source               String?     @db.VarChar(30)
+  sentAt               DateTime?   @map("sent_at") @db.Timestamptz(3)
   createdAt            DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
 
   submissions TeamQuestionnaireSubmission[]
@@ -19438,4 +19791,452 @@ model TeamMemberEvent {
   @@index([memberId, createdAt])
   @@index([action, createdAt])
   @@map("team_member_events")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PILOTAGE SEO & GEO — PR P10 (robots d'IA, agrégats Cloudflare)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// Passages d'un robot d'IA sur le site, pour un jour : agrégat `{jour, robot, famille de chemins,
+/// nombre}` issu de l'API GraphQL Analytics de Cloudflare. Ni IP ni user-agent brut : `robot` est un
+/// identifiant d'une liste fermée (ex. `gptbot`), `famille` vaut recherche | entrainement | utilisateur
+/// (chaîne, pas d'énumération Postgres). Un passage de robot n'est pas une citation.
+/// rgpd: technique — compteurs de robots par jour et famille de pages ; aucune donnée sur une personne
+model RobotIaJour {
+  id            Int      @id @default(autoincrement())
+  date          DateTime @db.Date
+  robot         String   @db.VarChar(40)
+  famille       String   @db.VarChar(20)
+  familleChemin String   @map("famille_chemin") @db.VarChar(40)
+  nombre        Int      @default(0)
+  creeLe        DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([date, robot, familleChemin], map: "robot_ia_jours_cle_key")
+  @@index([robot, date], map: "robot_ia_jours_robot_date_idx")
+  @@map("robot_ia_jours")
+}
+
+/// Panel GEO (P11) : une question posée à Claude + `web_search`, un jour donné. On garde les URL et
+/// domaines cités, la présence et le rang d'axion-ia.com ; JAMAIS le texte intégral de la réponse.
+/// `question_id` + `version` désignent la question de la liste validée par Will.
+/// rgpd: technique — questions génériques de dirigeants et URL publiques citées ; aucune donnée sur une personne
+model GeoPanelReponse {
+  id             Int      @id @default(autoincrement())
+  date           DateTime @db.Date
+  questionId     String   @map("question_id") @db.VarChar(20)
+  version        String   @db.VarChar(20)
+  moteur         String   @db.VarChar(40)
+  question       String   @db.VarChar(300)
+  urlsCitees     Json     @default("[]") @map("urls_citees")
+  domainesCites  Json     @default("[]") @map("domaines_cites")
+  presente       Boolean  @default(false)
+  rang           Int?
+  nbRecherches   Int      @default(0) @map("nb_recherches")
+  coutUsd        Float    @default(0) @map("cout_usd")
+  creeLe         DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([date, questionId, version, moteur], map: "geo_panel_reponses_cle_key")
+  @@index([date], map: "geo_panel_reponses_date_idx")
+  @@map("geo_panel_reponses")
+}
+
+/// Bing Webmaster Tools (P17) : clics, impressions et position cumulée (somme position × impressions)
+/// par page et par semaine (lundi). Table ADDITIVE, sans clé étrangère ; relevé éteint par défaut.
+/// rgpd: technique — statistiques de pages publiques ; aucune donnée sur une personne
+model BingPageSemaine {
+  id          Int      @id @default(autoincrement())
+  semaine     DateTime @db.Date
+  page        String   @db.VarChar(500)
+  clics       Int      @default(0)
+  impressions Int      @default(0)
+  positionSum Float    @default(0) @map("position_sum")
+  creeLe      DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([semaine, page], map: "bing_pages_semaine_cle_key")
+  @@index([semaine], map: "bing_pages_semaine_semaine_idx")
+  @@map("bing_pages_semaine")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Chaîne éditoriale IA (C3) : tables NOUVELLES, additives, non branchées.
+// Aucune énumération Postgres : statuts, intentions, rôles et codes de raison sont du TEXTE
+// (listes fermées côté code : equipe/brief.ts, puis le module de codes de C4). Un worker plus
+// ancien ne lit ni n'écrit ces tables. Voir docs/pilotage-seo-geo/CONCEPTION-CHAINE-EDITORIALE-IA.md.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Réserve de besoins réels (R1). Une requête déjà couverte par une URL est refusée côté code.
+/// rgpd: technique — questions génériques de lecteurs et références de source ; aucune identité ni coordonnée d'une personne (à passer en dossier-client si une source nominative était un jour ingérée)
+model ContenuBesoin {
+  id           String    @id @default(cuid())
+  question     String    @db.VarChar(300)
+  /// information | comparaison | decision (INTENTIONS de equipe/brief.ts)
+  intention    String?   @db.VarChar(20)
+  /// search-console | demandes-agregees | page-lue | dirigeant-pme | manuel
+  source       String    @db.VarChar(40)
+  sourceRef    String?   @db.VarChar(500)
+  /// Force du signal (échelle définie par R1) ; null = inconnue, jamais 0.
+  forceSignal  Float?
+  /// nouveau | en_brief | couvert | ecarte (STATUTS_BESOIN)
+  statut       String    @default("nouveau") @db.VarChar(20)
+  urlCouverte  String?   @db.VarChar(500)
+  raisonEcarte String?   @db.VarChar(40)
+  observeLe    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  briefs ContenuBrief[]
+
+  @@index([statut, createdAt])
+  @@map("contenu_besoins")
+}
+
+/// Brief (R2) : le contrat de tout le reste. Étend le schéma de equipe/brief.ts (champ `brief`
+/// = briefSchema validé en JSON) ; les colonnes dédiées servent aux requêtes et à la console.
+/// rgpd: technique — briefs éditoriaux (plan, intention, longueur) et questions génériques de lecteurs reprises de la réserve de besoins ; aucune colonne ne nomme une personne
+model ContenuBrief {
+  id                 String   @id @default(cuid())
+  besoinId           String?
+  /// Job de génération porteur, si le contenu en a un (pas de clé étrangère : table existante).
+  jobId              String?
+  /// brouillon | valide | pas_d_angle | pas_de_matiere | abandonne (STATUTS_BRIEF)
+  statut             String   @default("brouillon") @db.VarChar(20)
+  motCle             String?  @db.VarChar(200)
+  /// Intention de recherche = `intention` du brief (INTENTIONS), recopiée pour les requêtes.
+  intentionRecherche String?  @db.VarChar(20)
+  angleUnique        String?  @db.VarChar(500)
+  /// Plan de titres H1/H2/H3 : [{ niveau: 1|2|3, titre }] (planTitresSchema).
+  planTitres         Json?
+  longueurMinMots    Int?
+  longueurMaxMots    Int?
+  /// Brief complet validé par briefSchema.
+  brief              Json?
+  /// Version du prompt du stratège employé (traçabilité des refus).
+  versionPrompt      String?  @db.VarChar(60)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  besoin    ContenuBesoin?    @relation(fields: [besoinId], references: [id], onDelete: SetNull)
+  faits     ContenuFait[]
+  refus     ContenuRefus[]
+  resultats ContenuResultat[]
+
+  @@index([besoinId])
+  @@index([jobId])
+  @@index([statut, createdAt])
+  @@map("contenu_briefs")
+}
+
+/// Dossier de preuves (R3) et faits vérifiés gouvernés (lus par C5 pour CHIFFRES_VERIFIES).
+/// rgpd: technique — données publiques sourcées (énoncé, extrait, URL, éditeur) ; une personnalité publique peut y être citée dans son rôle public, aucune donnée privée ni coordonnée ; seul nom interne : `verifiePar` (membre de l'équipe)
+model ContenuFait {
+  id              String    @id @default(cuid())
+  briefId         String?
+  enonce          String    @db.VarChar(1000)
+  /// Extrait EXACT de la source : sans lui, pas de fait.
+  extrait         String
+  url             String    @db.VarChar(1000)
+  editeur         String?   @db.VarChar(200)
+  datePublication DateTime?
+  dateLecture     DateTime
+  /// haute | moyenne | basse
+  confiance       String?   @db.VarChar(10)
+  /// Valeur chiffrée telle qu'affichée (« 12 % »), lue par C5 pour CHIFFRES_VERIFIES.
+  valeur          String?   @db.VarChar(100)
+  verifiePar      String?   @db.VarChar(120)
+  /// propose | verifie | retire : « verifie » seulement après relecture humaine.
+  statut          String    @default("propose") @db.VarChar(20)
+  verifieLe       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  brief ContenuBrief? @relation(fields: [briefId], references: [id], onDelete: SetNull)
+
+  @@index([briefId])
+  @@index([statut])
+  @@map("contenu_faits")
+}
+
+/// Refus enregistré (machine ou humain), un seul mécanisme (§ 7.1 et § 8 de la conception).
+/// rgpd: technique — codes et motifs de refus d'un contenu ; aucune donnée sur une personne, seul le nom de l'auteur (membre de l'équipe) d'un refus humain figure
+model ContenuRefus {
+  id             String   @id @default(cuid())
+  briefId        String?
+  jobId          String?
+  tentative      Int      @default(1)
+  /// R1…R8 ou « humain ».
+  role           String   @db.VarChar(40)
+  /// Liste fermée de codes de raison (module partagé, C4) ; texte ici.
+  code           String   @db.VarChar(40)
+  /// Critère exact de la porte (B01…B17, W01…W10) quand il existe.
+  critere        String?  @db.VarChar(10)
+  detail         String?
+  sectionEnCause String?  @db.VarChar(300)
+  /// Preuve du refus (§ 8 : critère, raison, preuve, tentative, version de la porte).
+  preuve         String?
+  /// Auteur d'un refus humain.
+  saisiPar       String?  @db.VarChar(120)
+  coutDepenseUsd Decimal? @db.Decimal(10, 4)
+  versionPrompt  String?  @db.VarChar(60)
+  versionBrief   String?  @db.VarChar(60)
+  versionPorte   String?  @db.VarChar(60)
+  createdAt      DateTime @default(now())
+
+  brief ContenuBrief? @relation(fields: [briefId], references: [id], onDelete: SetNull)
+
+  @@index([briefId])
+  @@index([jobId])
+  @@index([code, createdAt])
+  @@index([role, createdAt])
+  @@map("contenu_refus")
+}
+
+/// Suivi d'un contenu publié : une ligne par contenu et par date de mesure.
+/// Toute mesure absente reste NULL (jamais 0) ; l'écran dit « indisponible ».
+/// rgpd: technique — mesures d'audience agrégées d'une URL publiée ; aucune donnée sur une personne
+model ContenuResultat {
+  id           String   @id @default(cuid())
+  /// URL canonique du contenu publié (pas de clé étrangère : le contenu vit dans plusieurs tables).
+  url          String   @db.VarChar(1000)
+  briefId      String?
+  jobId        String?
+  /// j3 | j7 | j28 | j90
+  echeance     String   @db.VarChar(10)
+  mesureLe     DateTime @db.Date
+  indexe       Boolean?
+  affichages   Int?
+  clics        Int?
+  position     Float?
+  affichagesIa Int?
+  citationsIa  Int?
+  visitesIa    Int?
+  rendezVous   Int?
+  /// Échantillon et intervalle des citations IA, source par mesure.
+  details      Json?
+  createdAt    DateTime @default(now())
+
+  brief ContenuBrief? @relation(fields: [briefId], references: [id], onDelete: SetNull)
+
+  @@unique([url, echeance, mesureLe])
+  @@index([briefId])
+  @@index([mesureLe])
+  @@map("contenu_resultats")
+}
+
+/// Page d'origine (article lu avant la réservation) d'une réservation directe du Diagnostic IA :
+/// attribution « au dernier article lu », jamais « causé par » (conception § 7.2). Écrite par
+/// l'action de réservation seulement quand le suivi est allumé ; une ligne par rendez-vous.
+/// rgpd: technique — chemin d'un article public et URI d'événement Calendly ; aucune donnée sur une personne (ni nom, ni e-mail)
+model ContenuRendezVousOrigine {
+  id          String   @id @default(cuid())
+  /// URI de l'événement Calendly réservé (clé d'unicité : un rendez-vous, une origine).
+  eventUri    String   @unique @map("event_uri") @db.VarChar(255)
+  /// Chemin d'article normalisé (`/fr/blog/<slug>`), jamais une URL complète.
+  pageOrigine String   @map("page_origine") @db.VarChar(300)
+  choix       String?  @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([pageOrigine, createdAt])
+  @@map("contenu_rendez_vous_origines")
+}
+
+/// Proposition de l'analyste hebdomadaire : rien ne s'applique seul (§ 7.4).
+/// rgpd: technique — propositions de l'analyste hebdomadaire sur des contenus ; aucune donnée sur une personne, seul le nom du décideur de l'équipe figure
+model ContenuProposition {
+  id                 String    @id @default(cuid())
+  /// Semaine analysée (lundi, date seule).
+  semaine            DateTime  @db.Date
+  /// brief | prompt | sujet | regle-abandon
+  type               String    @db.VarChar(20)
+  role               String?   @db.VarChar(40)
+  constat            String
+  hypothese          String
+  /// Changement exact (diff du prompt ou du brief).
+  changement         String
+  effetAttendu       String?
+  risque             String?
+  critereEvaluation  String?   @db.VarChar(300)
+  /// a_relire | appliquee | refusee | reportee (STATUTS_PROPOSITION)
+  statut             String    @default("a_relire") @db.VarChar(20)
+  decidePar          String?   @db.VarChar(120)
+  decideLe           DateTime?
+  /// Version de gabarit créée à l'application (retour arrière via ContentTemplateHistory).
+  templateVersionRef String?   @db.VarChar(100)
+  resultatMesure     Json?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([semaine])
+  @@index([statut])
+  @@map("contenu_propositions")
+}
+
+/// Un rendez-vous rattaché à une présentation réservée (proposition ou ligne de réservation) constaté NON TENU
+/// à la source (Calendly canceled/no_show, Rencontre annule/absent/reporte). Qualifié par un administrateur.
+/// Sans clé étrangère (fenêtre app/worker).
+/// rgpd: technique — identifiants de présentation et de rendez-vous, dates, auteur qualifié et motif d'administrateur ; aucun nom, e-mail ni téléphone
+model AnnulationRendezVousPresentation {
+  id                String    @id @default(uuid()) @db.Uuid
+  presentationId    String    @map("presentation_id") @db.Uuid
+  rendezVousCle     String    @map("rendez_vous_cle") @db.VarChar(80)
+  prisAt            DateTime  @map("pris_at") @db.Timestamptz(3)
+  /// Date à laquelle il était FIXÉ (sert de date de tenue réputée quand Axion a annulé).
+  prevuAt           DateTime? @map("prevu_at") @db.Timestamptz(3)
+  /// Premier constat par le passage (Calendly ne donne pas la date d'annulation).
+  constateeAt       DateTime  @map("constatee_at") @db.Timestamptz(3)
+  /// canceled | no_show | annule | absent | reporte (CHECK)
+  etatSource        String    @map("etat_source") @db.VarChar(20)
+  /// axion | entreprise (CHECK) ; NULL = à qualifier
+  auteur            String?   @db.VarChar(12)
+  qualifieeAt       DateTime? @map("qualifiee_at") @db.Timestamptz(3)
+  qualifieePar      String?   @map("qualifiee_par") @db.VarChar(64)
+  motif             String?   @db.Text
+  /// Report convenu : clé du NOUVEAU rendez-vous (« calendly:<id> » | « rencontre:<id> »).
+  reportCle         String?   @map("report_cle") @db.VarChar(80)
+  reportLieAt       DateTime? @map("report_lie_at") @db.Timestamptz(3)
+  /// Axion : validation faite par le passage (évite de la rejouer).
+  validationFaiteAt DateTime? @map("validation_faite_at") @db.Timestamptz(3)
+  creeAt            DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@unique([presentationId, rendezVousCle], map: "annulations_rdv_presentation_cle_key")
+  @@index([auteur, constateeAt], map: "annulations_rdv_auteur_constatee_idx")
+  @@map("annulations_rendez_vous_presentation")
+}
+
+/// Une déclaration CONSERVÉE EN ATTENTE (contrat 2.8, art. 3.5 ; 3.3 bis c) : l'entreprise était prise.
+/// Une ligne par déclaration (la PresentationEntreprise reste ; rien n'est supprimé). Sans clé étrangère.
+/// rgpd: technique — identifiants de déclaration et d'apporteur, SIREN/SIRET de l'entreprise, horodatages et états ; aucun nom, e-mail ni téléphone
+model DeclarationEnAttente {
+  id                       String    @id @default(uuid()) @db.Uuid
+  presentationId           String    @unique @map("presentation_id") @db.Uuid
+  apporteurId              String    @map("apporteur_id") @db.Uuid
+  siren                    String    @db.Char(9)
+  siret                    String?   @db.Char(14)
+  /// Clé de file : SIRET, sinon SIREN (Q-F2).
+  cleFile                  String    @map("cle_file") @db.VarChar(14)
+  /// Horodatage de la déclaration (copie de recueAt) : il fixe le rang.
+  recueAt                  DateTime  @map("recue_at") @db.Timestamptz(3)
+  /// en_attente | informee | redeclaree | effacee | eteinte (CHECK)
+  statut                   String    @default("en_attente") @db.VarChar(16)
+  informeeAt               DateTime? @map("informee_at") @db.Timestamptz(3)
+  fenetreFinAt             DateTime? @map("fenetre_fin_at") @db.Timestamptz(3)
+  /// Prévue pour l'art. 3.7 (suspension) : nulle tant que la suspension n'existe pas dans le code.
+  fenetreSuspendueJours    Int?      @map("fenetre_suspendue_jours")
+  emailJobId               String?   @map("email_job_id") @db.VarChar(120)
+  redeclareePresentationId String?   @map("redeclaree_presentation_id") @db.Uuid
+  clotureeAt               DateTime? @map("cloturee_at") @db.Timestamptz(3)
+  creeAt                   DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@index([cleFile, statut, recueAt])
+  @@index([statut, fenetreFinAt])
+  @@map("declarations_en_attente")
+}
+
+/// rgpd: technique — texte d'article de blog public et décision d'un administrateur (identifiant seul) ; aucune donnée sur une personne cliente
+/// Réécriture d'article refusée par un contrôle (contenu, doctrine, porte qualité) : texte avant,
+/// texte après, raison. Un humain valide (publie le nouveau texte) ou rejette (garde l'ancien,
+/// la file ne retente plus). Pas de clé étrangère : la table survit à l'article.
+model RefusReecriture {
+  id         String    @id @default(uuid()) @db.Uuid
+  /// maj_articles | cas
+  source     String    @db.VarChar(20)
+  articleId  String    @map("article_id") @db.Uuid
+  slug       String    @db.VarChar(255)
+  titre      String    @db.VarChar(255)
+  texteAvant String    @map("texte_avant")
+  texteApres String    @map("texte_apres")
+  raison     String
+  /// a_valider | valide | rejete
+  statut     String    @default("a_valider") @db.VarChar(16)
+  decidePar  String?   @map("decide_par") @db.VarChar(64)
+  decideAt   DateTime? @map("decide_at") @db.Timestamptz(3)
+  creeAt     DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@index([statut, creeAt])
+  @@index([source, articleId])
+  @@map("refus_reecriture")
+}
+
+/// Plan T2 : ce que le registre public disait de l'entreprise PRÉSENTÉE au dernier contrôle (état, ville, code postal).
+/// Une ligne par présentation, sans clé étrangère (fenêtre app/worker) ; table absente tolérée (P2021).
+/// rgpd: technique — copie de données publiques du registre (SIRET, ville, code postal, état) ; pour un entrepreneur individuel, le SIRET et la ville visibles identifient la personne, mais ce sont des données publiques du registre ; aucun nom, e-mail ni téléphone ; la personne présentée est dans `presentations_entreprise`, traitée par l'export et l'effacement
+model PresentationRegistre {
+  presentationId String   @id @map("presentation_id") @db.Uuid
+  siret          String?  @db.Char(14)
+  ville          String?  @db.VarChar(120)
+  codePostal     String?  @map("code_postal") @db.VarChar(10)
+  /// active | fermee | introuvable | indisponible
+  etat           String   @db.VarChar(16)
+  controleAt     DateTime @map("controle_at") @db.Timestamptz(3)
+  creeAt         DateTime @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@index([etat])
+  @@map("presentations_registre")
+}
+
+/// Une prise en charge d'une entreprise par la Société ou ses préposés (art. 3.5) : mêmes bornes qu'un
+/// apporteur, la Société comptant pour un seul occupant. Sans clé étrangère.
+/// rgpd: technique — SIREN/SIRET, dates, administrateur auteur et motif ; aucun nom, e-mail ni téléphone
+model PriseEnChargeSociete {
+  id              String    @id @default(uuid()) @db.Uuid
+  siren           String    @db.Char(9)
+  siret           String?   @db.Char(14)
+  enregistreeAt   DateTime  @map("enregistree_at") @db.Timestamptz(3)
+  /// finReservation(enregistreeAt) : fin du 60e jour, heure de Paris.
+  reserveeJusquAt DateTime  @map("reservee_jusqu_at") @db.Timestamptz(3)
+  rendezVousAt    DateTime? @map("rendez_vous_at") @db.Timestamptz(3)
+  commandeAt      DateTime? @map("commande_at") @db.Timestamptz(3)
+  protegeeJusquAt DateTime? @map("protegee_jusqu_at") @db.Timestamptz(3)
+  prolongeeAt     DateTime? @map("prolongee_at") @db.Timestamptz(3)
+  echueAt         DateTime? @map("echue_at") @db.Timestamptz(3)
+  /// Posée quand la protection est terminée : la ligne n est plus réévaluée.
+  termineeAt      DateTime? @map("terminee_at") @db.Timestamptz(3)
+  /// Rendez-vous pris pendant les 60 jours mais pas encore tenu : suspend l échéance.
+  rendezVousPrisAt DateTime? @map("rendez_vous_pris_at") @db.Timestamptz(3)
+  parId           String    @map("par_id") @db.VarChar(64)
+  motif           String?   @db.Text
+  creeAt          DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@index([siren])
+  @@index([reserveeJusquAt])
+  @@map("prises_en_charge_societe")
+}
+
+// ─── Images d'épingle affichées sur les pages du site (plan-infographies-sur-pages, S-1) ───
+// Table ADDITIVE : aucune colonne existante modifiée ; l'ancien code (worker compris) l'ignore.
+// `type` est une chaîne, PAS une énumération : ajouter `story` (V4) ne demandera pas de migration.
+/// rgpd: technique — image d'infographie publiée sur une page du site ; la seule personne représentée est le fondateur (décision D3), jamais un client ni un tiers
+model EpingleSurPage {
+  id               String    @id @default(cuid())
+  visuelId         String    @map("visuel_id") @db.VarChar(64) // vis_…, id stable du Studio
+  index            Int       @default(0) // rang dans un carrousel
+  type             String    @default("epingle") @db.VarChar(20) // epingle | story | carrousel | video
+  chemin           String    @db.VarChar(300) // /fr/secteurs/btp
+  lienZernio       String?   @map("lien_zernio") @db.VarChar(1000)
+  imageAssetId     String    @map("image_asset_id") @db.Uuid
+  sha256           String    @db.Char(64)
+  texteAlt         String    @map("texte_alt") @db.VarChar(500)
+  legende          String    @db.VarChar(160)
+  texteInfographie String?   @map("texte_infographie") @db.Text
+  personne         String    @default("aucune") @db.VarChar(20)
+  ordre            Int       @default(0)
+  recueLe          DateTime  @default(now()) @map("recue_le") @db.Timestamptz(3)
+  majLe            DateTime  @updatedAt @map("maj_le") @db.Timestamptz(3)
+  retireeLe        DateTime? @map("retiree_le") @db.Timestamptz(3)
+
+  imageAsset ImageAsset @relation(fields: [imageAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([visuelId, index])
+  @@index([chemin, retireeLe])
+  @@index([imageAssetId])
+  @@map("epingles_sur_page")
+}
+
+// Nonces des envois signés du Studio (anti-rejeu). Purge au fil des réceptions (S-2), jamais par une tâche du worker.
+/// rgpd: technique — nonce anti-rejeu d'un envoi signé du Studio ; aucune donnée sur une personne
+model EpingleReception {
+  nonce   String   @id @db.VarChar(128)
+  recueLe DateTime @default(now()) @map("recue_le") @db.Timestamptz(3)
+
+  @@index([recueLe])
+  @@map("epingle_receptions")
 }

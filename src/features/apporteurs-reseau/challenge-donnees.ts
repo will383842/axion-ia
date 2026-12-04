@@ -11,12 +11,15 @@ import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 
 import {
   empreinteChallenge,
+  fenetreAnnonce,
+  periodeEnLettres,
   periodesSeChevauchent,
   type CritereChallenge,
   type ProduitChallenge,
   type SaisieChallenge,
   type StatutChallenge,
 } from "./challenge-regles";
+import { formulesInterdites } from "./challenge-textes-interdits";
 
 const enJour = (d: Date): string => d.toISOString().slice(0, 10);
 const deJour = (j: string): Date => new Date(`${j}T00:00:00.000Z`);
@@ -91,6 +94,91 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
   };
+}
+
+/**
+ * L'annonce du challenge du MOIS SUIVANT, dès le 20 : le challenge publié dont le premier jour
+ * tombe dans la fenêtre d'annonce, le plus proche d'abord. Hors fenêtre : `null` SANS requête (rien
+ * ne s'annonce avant le 20). L'annonce s'ajoute à l'encart en cours : elle ne le remplace pas.
+ */
+export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncartChallenge | null> {
+  const fenetre = fenetreAnnonce(aujourdhui);
+  if (fenetre === null) return null;
+  const c = await prisma.challengeApporteur.findFirst({
+    where: {
+      statut: "publie",
+      debutLe: { gte: deJour(fenetre.debutMin), lte: deJour(fenetre.debutMax) },
+    },
+    orderBy: { debutLe: "asc" },
+    select: {
+      id: true,
+      titre: true,
+      produit: true,
+      seuil: true,
+      primeHtCents: true,
+      paiementJusquAu: true,
+      debutLe: true,
+      finLe: true,
+    },
+  });
+  if (!c) return null;
+  return {
+    id: c.id,
+    titre: c.titre,
+    produit: c.produit as ProduitChallenge,
+    seuil: c.seuil,
+    primeHtCents: c.primeHtCents,
+    debutLe: enJour(c.debutLe),
+    finLe: enJour(c.finLe),
+    paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+  };
+}
+
+/** Ce que l'e-mail du contrat dit du challenge du mois : titre, période et règlement PUBLIÉS. */
+export interface VueChallengeDuMois {
+  titre: string;
+  periode: string;
+  reglement: string;
+}
+
+/**
+ * Le challenge du mois à montrer dans l'e-mail du contrat : le challenge PUBLIÉ dont la période
+ * couvre `aujourdhui` (jour de Paris par défaut), s'il passe le filtre des formules de pression.
+ * Un titre ou un règlement refusé par le filtre : AUCUN bloc (un e-mail ne porte jamais de
+ * pression ni de rareté — contrat anti-requalification). Aucun challenge publié, table illisible
+ * ou absente : `null`, jamais d'erreur : l'e-mail part sans le bloc.
+ */
+export async function lireChallengeDuMois(
+  aujourdhui: string = jourDeParis(new Date()),
+): Promise<VueChallengeDuMois | null> {
+  try {
+    const c = await prisma.challengeApporteur.findFirst({
+      where: {
+        statut: "publie",
+        debutLe: { lte: deJour(aujourdhui) },
+        finLe: { gte: deJour(aujourdhui) },
+      },
+      orderBy: { debutLe: "desc" },
+      select: { titre: true, reglement: true, debutLe: true, finLe: true },
+    });
+    if (!c) return null;
+    if (formulesInterdites(c.titre).length > 0 || formulesInterdites(c.reglement).length > 0) {
+      console.warn(
+        "[challenge] titre ou règlement refusé par le filtre des formules de pression : l'e-mail part sans le bloc",
+      );
+      return null;
+    }
+    return {
+      titre: c.titre,
+      periode: periodeEnLettres(enJour(c.debutLe), enJour(c.finLe)),
+      reglement: c.reglement,
+    };
+  } catch {
+    // Table absente ou base en panne : l'e-mail du contrat ne dépend pas du challenge. Pas
+    // d'alerte : l'espace et la console lisent la même table et signalent déjà, eux.
+    console.warn("[challenge] challenge du mois illisible : l'e-mail part sans le bloc");
+    return null;
+  }
 }
 
 type LigneLisible = {

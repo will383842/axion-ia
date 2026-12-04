@@ -23,7 +23,10 @@ import {
 } from "./habilitations";
 
 /** Les actes que seul le `super_admin` peut poser (règle du dirigeant) : une liste fermée, vérifiée ci-dessous. */
-const ACTES_SUPER_ADMIN_SEUL: ReadonlyArray<ActeEngageant> = ["valider_changement_iban"];
+const ACTES_SUPER_ADMIN_SEUL: ReadonlyArray<ActeEngageant> = [
+  "valider_changement_iban",
+  "valider_prime",
+];
 
 /** Rôles qui ne doivent JAMAIS engager l'organisme, quel que soit l'acte. */
 const ROLES_NON_ENGAGEANTS = ["secretaire", "editor", "reader"] as const;
@@ -150,6 +153,7 @@ describe("matrice d'habilitation — invariants de structure", () => {
       "revoquer_signature",
       "rouvrir_dossier",
       "valider_changement_iban",
+      "valider_prime",
     ];
     expect([...ACTES_ENGAGEANTS].sort()).toEqual(attendus.sort());
   });

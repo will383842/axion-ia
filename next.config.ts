@@ -4,6 +4,7 @@ import withBundleAnalyzer from "@next/bundle-analyzer";
 import createNextIntlPlugin from "next-intl/plugin";
 import { readdirSync } from "node:fs";
 import { etendreRedirections } from "./src/lib/redirections/etendre";
+import { REDIRECTION_SECTEURS_PRESTATIONS_VIDES } from "./src/lib/redirections/secteurs-prestations-vides";
 import { CAS_CONCRETS_AFFICHES } from "./src/content/preuves-sociales";
 
 // next-intl plugin wires `src/i18n/request.ts` so Server Components can
@@ -141,6 +142,8 @@ const nextConfig: NextConfig = {
     "ioredis",
     "otplib",
     "sharp",
+    "heic-convert",
+    "libheif-js",
     "pino",
     "@react-email/render",
     "nodemailer",
@@ -163,6 +166,19 @@ const nextConfig: NextConfig = {
     // doctrine = 1 an immutable (les hashes URL `next/image` garantissent
     // invalidation sur changement de source).
     minimumCacheTTL: 31536000,
+    // Adresses locales versionnées (?v=<empreinte>, withImageVersion, #2639) :
+    // sans localPatterns, Next 16 n'accepte que `search: ""` et répond 400 sur
+    // /_next/image. `search` est omis exprès sur la banque d'images : l'empreinte
+    // varie par image (comparaison exacte côté Next).
+    localPatterns: [
+      { pathname: "**", search: "" }, // défaut conservé : chemins nus
+      { pathname: "/image-bank/**" },
+      { pathname: "/images/**" },
+    ],
+    // ?v= est libre sur la banque d'images : on plafonne le cache disque de
+    // /_next/image (sinon 50 % du disque libre, gardé 1 an) pour qu'on ne puisse
+    // pas le remplir avec des adresses inventées. Recommandation Opus, PR #2684.
+    maximumDiskCacheSize: 2_000_000_000,
   },
   experimental: {
     // Recovery build OOM 2026-06-08 — la compilation webpack (`next build
@@ -252,6 +268,7 @@ const nextConfig: NextConfig = {
       allowedOrigins: ["axion-ia.com", "www.axion-ia.com"],
       // Candidature emploi : upload CV (≤ 8 Mo) en multipart Server Action.
       // Défaut Next = 1 Mo → relevé à 10 Mo (marge headers/champs au-delà du fichier).
+      // Lot 39 (pièces d'apporteur depuis un téléphone) : 28 Mo — 25 Mo de fichier + enveloppe.
       // ADR 0063 (documents du projet, 2026-10-01) : 16 Mo — un fichier de 15 Mo
       // au plus + l'enveloppe multipart. Réglage GLOBAL de Next (inévitable sans
       // route dédiée) : TOUTE action serveur accepte désormais 16 Mo de corps.
@@ -259,14 +276,14 @@ const nextConfig: NextConfig = {
       // à `Host`, ce qui arrête une requête croisée d'un NAVIGATEUR, pas un client
       // hors navigateur (curl, script), qui pose l'`Origin` qu'il veut. Le seul
       // rempart d'une action reste sa propre garde (session, rôle, validation).
-      bodySizeLimit: "16mb",
+      bodySizeLimit: "28mb",
     },
     // ADR 0063 — la page du projet passe par `src/proxy.ts`, qui met le corps
     // en mémoire et le TRONQUE au-delà de 10 Mo par défaut (Next 16.3,
     // `proxyClientMaxBodySize.md`) : un fichier de 12 Mo arriverait coupé. Même
     // valeur que `bodySizeLimit`. Test :
     // `src/features/dossier-client/documents/__tests__/la-limite-de-corps-laisse-passer-quinze-mo.spec.ts`.
-    proxyClientMaxBodySize: "16mb",
+    proxyClientMaxBodySize: "28mb",
   },
   // React Compiler deferred (PERF-004) — requires `babel-plugin-react-compiler`
   // devDep + Babel takeover that slows Turbopack builds. Re-evaluate Sprint 17
@@ -301,6 +318,21 @@ const nextConfig: NextConfig = {
         {
           source: "/observatoire-ia/participer",
           destination: "/fr/diagnostic#observatoire",
+          statusCode: 301,
+        },
+        // Auteur des articles (décision de Williams, 02/12/2026) : l'ancienne URL d'auteur du
+        // personnage « Manon » (404 jusqu'ici) renvoie en 301 vers la fiche de Williams Jullin.
+        // Aucune page n'est supprimée (`/fr/equipe/manon` reste servie). L'EN (désactivé)
+        // atterrit sur la cible FR, comme le fait le proxy pour tout /en/*.
+        // Garde : tests/unit/seo/auteur-articles-williams.spec.ts.
+        {
+          source: "/:locale(fr|en)/blog/auteur/manon",
+          destination: "/fr/equipe/williams",
+          statusCode: 301,
+        },
+        {
+          source: "/:locale(fr|en)/blog/author/manon",
+          destination: "/fr/equipe/williams",
           statusCode: 301,
         },
         // Cas concrets éteints (2026-11-08, retrait juridique) : URLs déjà indexées → 301 vers la
@@ -402,6 +434,45 @@ const nextConfig: NextConfig = {
           destination: "/fr/carrieres",
           permanent: true,
         },
+        // 2026-11-29 (décision de Will) : l'offre « Commercial·e terrain B2B » est retirée
+        // (elle fait doublon avec le parcours apporteur d'affaires). 301 direct vers la page
+        // apporteur, FR comme EN (EN désactivé) et sans préfixe de langue. La ligne en base
+        // n'est pas supprimée : elle passe en statut `archived` (candidatures conservées).
+        // La destination contient « apporteur » : `etendreRedirections` la laisse telle
+        // quelle (règles apporteur intouchables), d'où les formes sans langue explicites.
+        {
+          source: "/:locale(fr|en)/carrieres/business-developer-ia",
+          destination: "/fr/apporteur-affaires",
+          statusCode: 301,
+        },
+        {
+          source: "/carrieres/business-developer-ia",
+          destination: "/fr/apporteur-affaires",
+          statusCode: 301,
+        },
+        {
+          source: "/:locale(fr|en)/carrieres/business-developer-ia/postuler",
+          destination: "/fr/apporteur-affaires",
+          statusCode: 301,
+        },
+        {
+          source: "/carrieres/business-developer-ia/postuler",
+          destination: "/fr/apporteur-affaires",
+          statusCode: 301,
+        },
+        // 2026-12-03 (fiche L5) : le formulaire court des apporteurs est supprimé, donc sa page
+        // « merci » aussi. 301 permanent vers la réservation de l'échange en visio ; la
+        // destination contient « apporteur » (forme explicite sans langue, comme ci-dessus).
+        {
+          source: "/:locale(fr|en)/apporteur-affaires/merci",
+          destination: "/fr/appel/apporteur?depuis=ancien-merci",
+          permanent: true,
+        },
+        {
+          source: "/apporteur-affaires/merci",
+          destination: "/fr/appel/apporteur?depuis=ancien-merci",
+          permanent: true,
+        },
         // 2026-11-18 : la page « financement OPCO / France Travail » est retirée du site
         // (décision du dirigeant). 301 permanent vers le catalogue des formations ; ne pas
         // recréer la page ni ses liens (garde : tests/unit/ci/page-financement-retiree.spec.ts).
@@ -500,6 +571,13 @@ const nextConfig: NextConfig = {
         // circuler entre la mise en ligne du 2026-09-03 et ce renommage.
         // ⚠️ Le canal d'attribution reste `facebook` (`LEAD_APPORTEUR_SOURCE`) —
         // seul le slug public change.
+        // `/facebook/merci` : page merci supprimée (L5) → réservation de la visio,
+        // en UN saut, donc AVANT la règle générique `:rest*`.
+        {
+          source: "/:locale(fr|en)/facebook/merci",
+          destination: "/fr/appel/apporteur?depuis=ancien-merci",
+          permanent: true,
+        },
         {
           source: "/:locale(fr|en)/facebook/:rest*",
           destination: "/:locale/apporteur-affaires/:rest*",
@@ -603,6 +681,12 @@ const nextConfig: NextConfig = {
           destination: "/:locale/faq/facturation",
           permanent: true,
         },
+        // 2026-12-02 (SEO) — pages croisées /secteurs/<secteur>/<prestation> (50 URLs) quasi
+        // vides en production (~1 400 caractères) alors que des épingles Pinterest y envoient du
+        // public : 301 vers le pilier /secteurs/<secteur> (complet). Les croisées sont aussi
+        // retirées du sitemap et des liens internes. Retour : cf. PR « seo/secteurs-prestations-vides ».
+        // `etendreRedirections` génère les formes /fr, /en et sans langue en un seul saut.
+        REDIRECTION_SECTEURS_PRESTATIONS_VIDES,
         {
           source: "/:locale(fr|en)/faq/secteurs",
           destination: "/:locale/faq/secteurs-ia",

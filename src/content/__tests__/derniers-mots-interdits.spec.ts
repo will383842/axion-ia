@@ -68,13 +68,18 @@ export function lignesVisibles(source: string): { n: number; ligne: string }[] {
 
 /**
  * Fichiers lus par la garde mais volontairement écartés, avec la raison :
- *  · la page de la ville de Grenoble (Grenoble ne vit que là) ;
+ *  · la page de la ville de Grenoble et sa fiche locale (Grenoble ne vit que là) ;
  *  · `dunkerque.ts` : sa FAQ porte encore « prise en charge », mais le fichier est touché par la
  *    PR 1979 (ouverte) : à retirer de cette liste dès que cette PR est fusionnée et corrigée.
  * Les données brutes (`villes/data`, `villes/economic-data`) ne sont pas de la prose : elles
  * nomment des lieux et des employeurs, et ne sont pas lues ici.
  */
-const ECARTES: ReadonlyArray<RegExp> = [/src\/content\/villes\/copy\/grenoble\.ts$/];
+const ECARTES: ReadonlyArray<RegExp> = [
+  /src\/content\/villes\/copy\/grenoble\.ts$/,
+  /src\/content\/villes\/fiches-locales\/grenoble\.ts$/,
+  // Registre des fiches : seule la clé `grenoble` y figure, aucune prose.
+  /src\/content\/villes\/fiches-locales\/index\.ts$/,
+];
 
 const TOUS: string[] = [];
 for (const c of CIBLES) fichiers(c, TOUS);

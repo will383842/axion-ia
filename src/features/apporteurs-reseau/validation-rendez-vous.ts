@@ -34,19 +34,24 @@ import {
   rattrapageEnConflit,
 } from "./conflit-rattrapage";
 import { annoncerAttribution } from "./attribution-annonce";
+import { annoncerPropositionEcarte } from "./ecart-annonce";
+import { lireAvenantEnregistre } from "./avenant/depot";
 import { finDuNiemeJourParis } from "./regles";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
+import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
-import { presentationOccupe } from "./presentations";
 import { versReservationProvisoire } from "./regle-attribution";
 import {
   type MotifRendezVousRefuse,
   finDeProtectionRendezVous,
-  regleDe,
+  presentationOccupe,
   rendezVousRecevable,
+  versionAuMoins,
 } from "./regle-attribution";
 import { lireIdsEnGrace, tableAbsente } from "./reservation-presentation";
 import { heureConsole, lireSourceRendezVous, rendezVousNonTenu } from "./statut-rendez-vous";
+
+const UUID_ADMIN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type SourceValidation = "calendly" | "rencontre" | "saisie" | "commande";
 
@@ -103,6 +108,10 @@ export function messageMotifRefuse(motif: MotifRendezVousRefuse): string {
   return MESSAGES_MOTIF[motif];
 }
 
+/** Réservé à la console : le nom de la Société y est permis (jamais côté apporteur). */
+export const MESSAGE_SOCIETE_PREMIERE =
+  "La Société avait pris cette entreprise en charge avant cette déclaration : répondez « Pas disponible » à cet apporteur.";
+
 export const MESSAGE_AUTRE_APPORTEUR =
   "Une autre déclaration, d'un autre apporteur, occupe encore cette entreprise (plus ancienne ou déjà validée) : une entreprise n'a jamais deux apporteurs. Rien n'est validé.";
 
@@ -149,7 +158,7 @@ const MESSAGE_SANS_PROPOSITION = "Rendez-vous sans proposition : rien n'est vali
 const MESSAGE_CONCURRENCE =
   "Une autre validation est en cours sur cette entreprise : réessayez dans un instant.";
 
-const MESSAGE_DEJA_VALIDEE = "Cette entreprise est déjà validée : rien de plus à faire.";
+export const MESSAGE_DEJA_VALIDEE = "Cette entreprise est déjà validée : rien de plus à faire.";
 
 /** Sortie anticipée de la transaction : le refus voyage comme valeur, la transaction s'annule. */
 class Refus extends Error {
@@ -178,12 +187,32 @@ export async function validerParRendezVous(
   // Dates illisibles : refus net (elles ne doivent jamais ouvrir six mois de protection).
   if (!dateValide(e.tenuAt) || !dateValide(maintenant))
     return { ok: false, message: "Date du rendez-vous illisible." };
+  // Toute saisie MANUELLE exige un motif écrit : `validationMotif` est obligatoire pour la source
+  // « saisie » (les autres sources sont relues à l'outil, qui fait foi sans motif).
+  if (e.source === "saisie" && !(e.motif?.trim() ?? ""))
+    return { ok: false, message: "Indiquez le motif de cette saisie (en quelques mots)." };
   if (e.rendezVousCle) {
     // Une clé de rendez-vous sans proposition : on ne sait pas de quelle date de prise il s'agit.
     if (!e.propositionId) return { ok: false, message: MESSAGE_SANS_PROPOSITION };
   } else if (!dateValide(e.prisAt)) {
     return { ok: false, message: "Date de prise du rendez-vous illisible." };
   }
+
+  // La table des avenants peut ne pas exister (migration pas encore passée). Sous Postgres,
+  // rattraper une erreur P2021 DANS une transaction l'annule (25P02) : on lit donc l'avenant
+  // AVANT, avec le client normal, et seulement pour un contrat antérieur à 2.8 (le seul cas où
+  // un avenant enregistré peut changer le verdict).
+  const presentationAvant = await prisma.presentationEntreprise.findUnique({
+    where: { id: e.presentationId },
+    select: {
+      apporteurId: true,
+      apporteur: { select: { signatureApporteur: true } },
+    },
+  });
+  const avenant =
+    presentationAvant && !versionAuMoins(presentationAvant.apporteur.signatureApporteur, "2.8")
+      ? await lireAvenantEnregistre(presentationAvant.apporteurId)
+      : null;
 
   const avertissements: string[] = [];
   let retire = false;
@@ -236,14 +265,18 @@ export async function validerParRendezVous(
           throw new Refus(
             "Cet apporteur n'a pas de contrat signé : rien ne peut lui être attribué.",
           );
-        if (regleDe(p.apporteur.signatureApporteur, true) !== "rendez_vous")
+        // Un avenant 2.8 ENREGISTRÉ compte aussi, SANS condition de date d'effet : une présentation
+        // basculée est antérieure à l'effet mais porte déjà la ligne « rendez_vous » exigée plus haut.
+        // (Lu AVANT la transaction : voir plus haut, P2021 / 25P02.)
+        if (!versionAuMoins(p.apporteur.signatureApporteur, "2.8", avenant))
           throw new Refus(
             "Le contrat signé de cet apporteur est antérieur à la version 2.8 : il suit la confirmation habituelle.",
           );
         // Retiré du réseau : permis (le retrait ne résilie rien), mais le dirigeant le sait.
         try {
-          const retrait = await tx.apporteurReseauRetrait.findUnique({
-            where: { apporteurId: p.apporteurId },
+          const retrait = await tx.apporteurReseauRetrait.findFirst({
+            // Plan 39-2 : une fiche remise dans le réseau (remisLe daté) n'est plus classée.
+            where: { apporteurId: p.apporteurId, remisLe: null },
             select: { apporteurId: true },
           });
           if (retrait) {
@@ -340,6 +373,19 @@ export async function validerParRendezVous(
         // Sinon on ne tranche pas ici : Williams est alerté (hors transaction, ci-dessous).
         if (rattrapage && (await rattrapageEnConflit(tx, p, maintenant)))
           throw new Refus(MESSAGE_CONFLIT_RATTRAPAGE, true);
+
+        // Art. 3.5 : une déclaration reçue pendant une prise en charge de la Société est postérieure ;
+        // elle ne peut être que conservée en attente, jamais validée contre la Société. Évalué à la
+        // date de réception : c'est l'antériorité qui compte, pas l'état du jour.
+        const perim = (await lireEtablissements([p.id], tx)).get(p.id)!;
+        if (
+          await priseEnChargeSocieteOccupe(
+            { siren: p.siren, siret: perim.siret, entreprise: perim.entreprise },
+            p.recueAt,
+            tx as unknown as DbSociete,
+          )
+        )
+          throw new Refus(MESSAGE_SOCIETE_PREMIERE);
 
         // Jamais deux apporteurs : aucune autre déclaration du même périmètre ne doit occuper
         // l'entreprise (une plus ancienne qui court encore, ou une déjà validée).
@@ -486,7 +532,7 @@ export async function validerParRendezVous(
             rendezVousPrisAt: prisAt,
             rendezVousAt: tenuAt,
             rendezVousCle: e.rendezVousCle,
-            validationMotif: e.motif?.trim() || null,
+            validationMotif: e.motif?.trim().slice(0, 200) || null,
             validationSource: e.source,
             valideeAt: maintenant,
             valideeParId: e.acteurId,
@@ -505,7 +551,9 @@ export async function validerParRendezVous(
         if (confirmee.count !== 1) throw new Refus(MESSAGE_DEJA_VALIDEE);
         await tx.activityLog.create({
           data: {
-            adminUserId: e.acteurId,
+            // `activity_logs.admin_user_id` est un UUID : un acteur système (« systeme:… ») n'y
+            // entre pas ; sa trace reste dans `valideeParId` et `changes.acteurId`.
+            adminUserId: UUID_ADMIN.test(e.acteurId) ? e.acteurId : null,
             action: "presentation.validee_par_rendez_vous",
             targetType: "presentation_entreprise",
             targetId: p.id,
@@ -514,6 +562,7 @@ export async function validerParRendezVous(
               source: e.source,
               rendezVousCle: e.rendezVousCle,
               canal: e.canal ?? null,
+              acteurId: e.acteurId,
               prisAt: prisAt.toISOString(),
               prisAtSaisi,
               tenuAt: tenuAt.toISOString(),
@@ -556,24 +605,37 @@ export async function validerParRendezVous(
 }
 
 /**
- * Écarte une proposition du rapprochement. NE SUPPRIME JAMAIS : la ligne reste, datée et signée,
- * et le rapprochement ne la recrée pas. Écriture conditionnelle : un second clic ne change rien.
+ * Écarte une proposition du rapprochement. NE SUPPRIME JAMAIS : la ligne reste, datée, signée et
+ * motivée, et le rapprochement ne la recrée pas. Écriture conditionnelle : un second clic ne
+ * change rien. Le motif est obligatoire : il est journalisé dans la transaction puis transmis à
+ * l'apporteur (l'e-mail est enfilé après la transaction, jamais dedans).
  */
 export async function ecarterProposition(
   id: string,
   acteurId: string,
+  motif: string,
   maintenant: Date = new Date(),
 ): Promise<{ ok: true } | { ok: false; message: string }> {
+  const motifNettoye = motif.trim().slice(0, 200);
+  if (!motifNettoye)
+    return { ok: false, message: "Indiquez le motif de l'écartement (en quelques mots)." };
+  let presentationId: string | null = null;
   try {
     // Valider et écarter écrivent la MÊME ligne sous condition (`ecarteeAt`/`retenueAt` vides),
     // chacune dans une transaction Serializable : l'une des deux échoue (count 0 ou P2034).
     const r = await prisma.$transaction(
       async (tx) => {
+        // La proposition porte la présentation concernée : relue ici pour prévenir l'apporteur.
+        const proposition = await tx.propositionRendezVousPresentation.findUnique({
+          where: { id },
+          select: { presentationId: true },
+        });
+        if (proposition) presentationId = proposition.presentationId;
         const ecartee = await tx.propositionRendezVousPresentation.updateMany({
           where: { id, ecarteeAt: null, retenueAt: null },
-          data: { ecarteeAt: maintenant, ecarteeParId: acteurId },
+          data: { ecarteeAt: maintenant, ecarteeParId: acteurId, ecarteeMotif: motifNettoye },
         });
-        // Trace du geste (identifiants seuls) : écarter peut libérer l'entreprise.
+        // Trace du geste et du motif (jamais de donnée personnelle de l'apporteur).
         if (ecartee.count === 1)
           await tx.activityLog.create({
             data: {
@@ -581,16 +643,24 @@ export async function ecarterProposition(
               action: "presentation.proposition_ecartee",
               targetType: "proposition_rendez_vous_presentation",
               targetId: id,
-              changes: { ecarteeAt: maintenant.toISOString() },
+              changes: { ecarteeAt: maintenant.toISOString(), motif: motifNettoye },
             },
           });
         return ecartee;
       },
       { isolationLevel: "Serializable", timeout: 15_000 },
     );
-    return r.count === 1
-      ? { ok: true }
-      : { ok: false, message: "Cette proposition a déjà été traitée." };
+    if (r.count !== 1) return { ok: false, message: "Cette proposition a déjà été traitée." };
+    // Hors transaction : l'e-mail à l'apporteur est enfilé après l'écartement acté.
+    if (presentationId) {
+      const notifie = await annoncerPropositionEcarte(presentationId, motifNettoye);
+      if (notifie)
+        await prisma.propositionRendezVousPresentation.updateMany({
+          where: { id },
+          data: { ecarteeNotifieeAt: maintenant },
+        });
+    }
+    return { ok: true };
   } catch (err) {
     if (tableAbsente(err)) return { ok: false, message: "Proposition introuvable." };
     if ((err as { code?: unknown } | null)?.code === "P2034")

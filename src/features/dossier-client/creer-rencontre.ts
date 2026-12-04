@@ -193,7 +193,7 @@ export async function creerRencontre(
         throw new ErreurCreationRencontre("Une personne choisie n'appartient pas à ce client.");
       }
       const adresse = await tx.clientContactAdresse.findFirst({
-        where: { contactId },
+        where: { contactId, effaceLe: null },
         orderBy: { ajouteeLe: "asc" },
         select: { email: true },
       });

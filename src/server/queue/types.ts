@@ -179,9 +179,12 @@ export type EmailJobName =
   // Réseau d'apporteurs, démarrage manuel (2026-10-05).
   | "apporteur-dossier-lien"
   | "apporteur-dossier-a-completer"
+  | "apporteur-pieces-a-renvoyer"
   | "apporteur-dossier-refuse"
   | "apporteur-dossier-a-verifier"
   | "apporteur-dossier-recu"
+  // Chantier Kbis (#39, PR 1) : livré au worker AVANT son émetteur (PR 4).
+  | "apporteur-kbis-a-deposer"
   | "apporteur-commission-suspension"
   | "apporteur-regime-tva"
   | "apporteur-manquement"
@@ -192,6 +195,8 @@ export type EmailJobName =
   | "apporteur-compte-change"
   | "apporteur-compte-refuse"
   | "apporteur-compte-expire"
+  // Lot 39, PR 6 : la photo de la page « Équipe » est à refaire (refus d'un administrateur).
+  | "apporteur-photo-a-refaire"
   | "apporteur-commission-avoir-client"
   | "apporteur-non-commissionne"
   | "apporteur-contrat-signe"
@@ -201,6 +206,8 @@ export type EmailJobName =
   | "entreprise-prise-de-contact-apporteur"
   // Lot 7b : accusé « 60 jours, rendez-vous » (branché).
   | "apporteur-presentation-recue-rendez-vous"
+  // L4a : un rendez-vous proposé a été écarté ; le motif est transmis à l'apporteur.
+  | "apporteur-proposition-ecartee"
   | "apporteur-vigilance"
   | "apporteur-commande-signee"
   | "apporteur-commande-non-attribuee"
@@ -208,8 +215,14 @@ export type EmailJobName =
   | "apporteur-releve"
   // Relevé mensuel (lot 2, 2026-11-27) : gabarit DORMANT, sans émetteur avant le lot 4a.
   | "apporteur-releve-mensuel"
+  // File d'attente de l'article 3.5 (PR E #2464) : gabarit livré AVANT son émetteur (PR F).
+  | "apporteur-file-attente-premier-rang"
   | "apporteur-virement-fait"
   | "apporteur-lien-espace"
+  // Lot S4 (#2512) : avenant 2.8, sans émetteur avant le lot S3.
+  | "apporteur-avenant-propose"
+  | "apporteur-avenant-relance"
+  | "apporteur-avenant-enregistre"
   // Lot L4 2026-08-14 — information RGPD au stock de candidatures avant
   // intégration au vivier (lien d'opposition, fenêtre de 30 jours).
   | "vivier-information"
@@ -309,7 +322,12 @@ export type ApporteurCronJobType =
   // 2026-10-05 — démarrage manuel du réseau : protections, commissions, vigilance.
   | "reseau-quotidien"
   // 2026-10-06 — facturation des commissions dès qu'elles sont dues : toutes les heures.
-  | "reseau-facturation";
+  | "reseau-facturation"
+  // 2026-11-27 — relevé mensuel des apporteurs : le passage PRÉPARE et alerte, il n'envoie JAMAIS.
+  | "releve-mensuel"
+  // 2026-12 — relevé du dossier « Envoyés » de Zoho : e-mails écrits à la main → historique des
+  // fiches. Planifié ET consommé par le worker ; éteint par `ZOHO_ENVOYES_SYNC`.
+  | "emails-zoho-envoyes";
 
 export interface ApporteurCronJobData {
   readonly type?: ApporteurCronJobType;
@@ -329,6 +347,33 @@ export interface AlertesClientsCronJobData {
  * les 5 minutes. La charge ne porte RIEN du dossier (PA-12) : un horodatage.
  */
 export interface VisioBalayageJobData {
+  readonly tick?: string;
+}
+
+/**
+ * Pilotage SEO (P4) — file `seo-pilotage`. La charge ne porte que le nom de la tâche et un
+ * horodatage. `tache` est une CHAÎNE LIBRE à dessein : le worker ignore (journalise) toute
+ * valeur qu'il ne connaît pas, pour tolérer une app plus récente que lui.
+ */
+export interface SeoPilotageJobData {
+  readonly tache: string;
+  readonly tick?: string;
+}
+
+/** Suivi des résultats de la chaîne éditoriale (C12) : jamais de donnée de contenu dans la charge. */
+export interface ChaineSuiviJobData {
+  readonly tache: string;
+  readonly tick?: string;
+}
+
+/** Analyse hebdomadaire de la chaîne éditoriale (C15) : la charge ne porte qu'un horodatage. */
+export interface ChaineAnalyseJobData {
+  readonly tache: string;
+  readonly tick?: string;
+}
+
+/** Porte qualité — cohortes (Q12) : la charge ne porte qu'un horodatage. */
+export interface PorteCohortesJobData {
   readonly tick?: string;
 }
 

@@ -9,30 +9,51 @@
  */
 
 import type { Metadata } from "next";
+import type { Prisma } from "../../../../prisma/generated/client";
 import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
+import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
-import { buildGalleryHubGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
+import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
+import { SANS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
+import { THEMES, THEME_DES_IMAGES, VITRINES } from "@/content/galerie/classement";
+import { SectionTheme } from "@/components/galerie/SectionTheme";
+import { SommaireThemes } from "@/components/galerie/SommaireThemes";
 import {
-  type Module,
-  isValidModule,
-  getModuleLabel,
-  MODULE_LABELS_FR,
-  MODULE_LABELS_EN,
-} from "@/server/image-bank/taxonomy";
-
-type Filters = {
-  module?: string;
-  subModule?: string;
-  targetCity?: string;
-  targetRegion?: string;
-  targetSize?: string;
-  targetPersona?: string;
-  targetSector?: string;
-  targetTechno?: string;
-  page?: string;
-};
+  libelleVille,
+  nomRegion,
+  regionDeImage,
+  villesParRegion,
+} from "@/lib/galerie/villes-par-region";
+import { buildGalleryHubGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
+import { buildImageFaqJsonLd } from "@/server/image-bank/services/image-faq.service";
+import { isValidModule, type Module } from "@/server/image-bank/taxonomy";
+import {
+  FILTER_KEYS,
+  type Filters,
+  activeFreeFilters,
+  buildHubDescription,
+  buildHubH1,
+  buildHubTitle,
+  buildQueryString,
+  contenuEditorial,
+  hasUnknownFilter,
+  isBareHub,
+  libellePublic,
+  parsePageNumber,
+  vueIndexable,
+} from "./filtres";
+import {
+  type CleOffre,
+  HUB_GENERAL_FR,
+  INTROS_SECTIONS_FR,
+  LIEN_VILLES,
+  OFFRES_HUB,
+  TITRES_SECTIONS,
+} from "./hub-contenu";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const PAGE_SIZE = 24;
 
@@ -51,44 +72,39 @@ export async function generateMetadata({
   const filters = await searchParams;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
 
-  let title =
-    locale === "fr"
-      ? "Banque d'images IA — Visuels libres CC BY · Axion-IA"
-      : "AI Image Bank — Free CC BY visuals · Axion-IA";
-  const description =
-    locale === "fr"
-      ? "Banque d'images Axion-IA — IA opérationnelle, audits IA, implémentations Claude. Toutes sous licence CC BY 4.0."
-      : "Axion-IA image bank — operational AI, AI audits, Claude implementations. All under CC BY 4.0 license.";
-
-  if (filters.module && isValidModule(filters.module)) {
-    const moduleLabel = getModuleLabel(filters.module as Module, locale);
-    title =
-      locale === "fr"
-        ? `${moduleLabel} — Banque d'images | Axion-IA`
-        : `${moduleLabel} — Image bank | Axion-IA`;
-    if (filters.targetCity) {
-      title =
-        locale === "fr"
-          ? `${moduleLabel} à ${capitalizeCity(filters.targetCity)} — Banque d'images | Axion-IA`
-          : `${moduleLabel} in ${capitalizeCity(filters.targetCity)} — Image bank | Axion-IA`;
-    }
+  const pageNum = parsePageNumber(filters.page) ?? 1;
+  // G9-4 — vue filtrée sans aucune image publiée : 200 mais noindex,follow.
+  let vueSansImage = false;
+  if (!hasUnknownFilter(filters) && !isBareHub(filters, 1)) {
+    const nb = await prisma.imageAsset.count({
+      where: await whereDeVue(filters, locale),
+    });
+    vueSansImage = nb === 0;
   }
+  const title = buildHubTitle(filters, pageNum, locale);
+  const description = buildHubDescription(filters, pageNum, locale);
 
-  const canonicalPath = `/${locale}/galerie${buildQueryString(filters)}`;
-  const canonicalUrl = `${siteUrl}${canonicalPath}`;
+  // G1 — chaque page paginée FR est sa PROPRE canonique. La page 1 reste le
+  // hub nu (`/fr/galerie`), les suivantes déclarent `?page=N`. Sans cela, les
+  // pages 2 à 12 se déclaraient toutes copies de la page 1.
+  // L'EN est laissé tel quel : sa canonique ne porte toujours pas `page`.
+  const pageForCanonical = pageNum;
+  const frCanonicalUrl = `${siteUrl}/fr/galerie${buildQueryString(filters, pageForCanonical)}`;
+  const canonicalUrl =
+    locale === "fr" ? frCanonicalUrl : `${siteUrl}/${locale}/galerie${buildQueryString(filters)}`;
 
   // EN désactivé (cf. en-to-fr-redirect) → ne pas émettre l'alternate `en-US`,
   // aligné sur buildProductMetadata dans seo.ts. fr + x-default conservés.
   const languages: Record<string, string> = {
-    "fr-FR": `${siteUrl}/fr/galerie${buildQueryString(filters)}`,
-    "x-default": `${siteUrl}/fr/galerie`,
+    "fr-FR": frCanonicalUrl,
+    "x-default": locale === "fr" ? frCanonicalUrl : `${siteUrl}/fr/galerie`,
   };
   if (!isEnLocaleDisabled()) {
     languages["en-US"] = `${siteUrl}/en/gallery${buildQueryString(filters)}`;
   }
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
       canonical: canonicalUrl,
@@ -102,7 +118,9 @@ export async function generateMetadata({
       type: "website",
     },
     robots: {
-      index: true,
+      // Seules les vues avec leur propre texte s'indexent (`vueIndexable`) ; les autres
+      // restent servies, en `noindex,follow`, pour ne casser aucun lien.
+      index: !vueSansImage && vueIndexable(filters),
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
@@ -123,25 +141,31 @@ export default async function GalleryIndexPage({
 }) {
   const { locale } = await params;
   const filters = await searchParams;
-  const pageNum = Math.max(1, Number(filters.page ?? "1"));
+
+  // G1 — validation stricte AVANT toute requête : <1, non entier et écritures
+  // non canoniques (`01`, `2.5`, `+2`…) sont des 404 francs, pas des alias.
+  const pageNum = parsePageNumber(filters.page);
+  if (pageNum === null) notFound();
+
+  // G9-4 — module inconnu ou valeur mal formée : 404 franc.
+  if (hasUnknownFilter(filters)) notFound();
+
+  // L6 (décision du fondateur) — le hub nu n'a plus de liste paginée : chaque image est rangée
+  // dans une vue « voir tout » qui a sa propre canonique. `?page=N` sans filtre → 301 vers le hub.
+  if (locale === "fr" && filters.page !== undefined && !FILTER_KEYS.some((k) => filters[k])) {
+    permanentRedirect("/fr/galerie");
+  }
+
+  // L4 — hub nu FR : des sections par thème, pas une grille paginée.
+  if (locale === "fr" && isBareHub(filters, pageNum)) {
+    return pageHubEnSections(locale);
+  }
+
   const offset = (pageNum - 1) * PAGE_SIZE;
 
-  const where = {
-    deletedAt: null,
-    isActive: true,
-    publishedAt: { not: null },
-    ...(filters.module ? { module: filters.module } : {}),
-    ...(filters.subModule ? { subModule: filters.subModule } : {}),
-    ...(filters.targetCity ? { targetCity: filters.targetCity } : {}),
-    ...(filters.targetRegion ? { targetRegion: filters.targetRegion } : {}),
-    ...(filters.targetSize ? { targetSize: filters.targetSize } : {}),
-    ...(filters.targetPersona ? { targetPersona: filters.targetPersona } : {}),
-    ...(filters.targetSector ? { targetSector: filters.targetSector } : {}),
-    ...(filters.targetTechno ? { targetTechno: filters.targetTechno } : {}),
-    translations: { some: { languageCode: locale, isPublished: true } },
-  };
+  const where = await whereDeVue(filters, locale);
 
-  const [images, total] = await Promise.all([
+  const [imagesLues, total] = await Promise.all([
     prisma.imageAsset.findMany({
       where,
       orderBy: [{ isFeatured: "desc" }, { embedCount: "desc" }, { publishedAt: "desc" }],
@@ -151,33 +175,75 @@ export default async function GalleryIndexPage({
     }),
     prisma.imageAsset.count({ where }),
   ]);
+  // Montants retirés à l'affichage (cartes et alt).
+  const images = visuelsSansPrix(imagesLues);
+
+  // G1 — `> dernière page` est un 404, calculé sur le compte réel. Le plancher
+  // à 1 garde la page 1 valide quand la banque est vide.
+  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (pageNum > lastPage) notFound();
+
+  // G9-4 — vue sans image : une valeur (ville, région…) qui n'existe nulle part
+  // en base est un 404 ; une valeur réelle sans image publiée reste une page
+  // 200 en noindex,follow. Les valeurs valides viennent de la base elle-même
+  // (même source que les images), jamais d'une liste figée : on ne met pas en
+  // 404 une ville réelle.
+  if (total === 0) {
+    for (const { key, value } of activeFreeFilters(filters)) {
+      const existe = await prisma.imageAsset.count({
+        where: { [key]: value, AND: [SANS_IMAGES_RETIREES] } as Prisma.ImageAssetWhereInput,
+      });
+      if (existe === 0) notFound();
+    }
+  }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
-  const pageUrl = `${siteUrl}/${locale}/galerie${buildQueryString(filters)}`;
+  // JSON-LD aligné sur la canonique auto-référencée de la page FR servie ;
+  // l'URL JSON-LD EN reste inchangée.
+  const pageUrl = `${siteUrl}/${locale}/galerie${buildQueryString(
+    filters,
+    locale === "fr" ? pageNum : undefined,
+  )}`;
+
+  const contenu = contenuEditorial(filters, pageNum, locale);
+  const h1 = buildHubH1(filters, pageNum, locale);
+  const niveau3 = libelleNiveau3(filters, locale);
 
   const graph = buildGalleryHubGraph({
     locale,
     pageUrl,
+    ...(locale === "fr"
+      ? { pageName: h1, pageDescription: buildHubDescription(filters, pageNum, locale) }
+      : {}),
     hubModule: (["interventions", "audits", "implementations"] as const).includes(
       filters.module as "interventions" | "audits" | "implementations",
     )
       ? (filters.module as "interventions" | "audits" | "implementations")
       : null,
     totalImages: total,
-    images: images.map((i) => ({
-      id: i.id,
-      slug: i.translations[0]?.slug ?? i.id,
-      width: i.width,
-      height: i.height,
-    })),
+    images: images.map(versHubImage),
     breadcrumb: [
       { name: locale === "fr" ? "Accueil" : "Home", url: `${siteUrl}/${locale}` },
       {
         name: locale === "fr" ? "Banque d'images" : "Image bank",
         url: `${siteUrl}/${locale}/galerie`,
       },
+      // Troisième niveau : le thème, la région ou la rubrique de la vue (page 1 de la vue).
+      ...(niveau3
+        ? [{ name: niveau3, url: `${siteUrl}/${locale}/galerie${buildQueryString(filters)}` }]
+        : []),
     ],
   });
+  // FAQ visible et nœud `FAQPage` : la même liste, mot pour mot.
+  const pageGraph = contenu
+    ? {
+        ...graph,
+        "@graph": [
+          ...graph["@graph"],
+          buildImageFaqJsonLd({ pageUrl, locale, items: [...contenu.faq] }),
+        ],
+      }
+    : graph;
 
   return (
     // GEO-123 (audit GEO/AEO 2026-08-14) — conteneur de mise en page, pas un
@@ -186,39 +252,101 @@ export default async function GalleryIndexPage({
     <div className="container mx-auto px-4 py-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+        // Un texte de la base contenant `</script>` ne doit pas fermer la balise.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
       />
 
+      {niveau3 && (
+        <nav aria-label={locale === "fr" ? "Fil d'Ariane" : "Breadcrumb"} className="mb-4">
+          <ol className="flex flex-wrap items-center gap-2 text-base text-gray-600">
+            <li>
+              <Link href={`/${locale}`} className="hover:underline">
+                {locale === "fr" ? "Accueil" : "Home"}
+              </Link>
+            </li>
+            <li aria-hidden="true">›</li>
+            <li>
+              <Link href={`/${locale}/galerie`} className="hover:underline">
+                {locale === "fr" ? "Banque d'images" : "Image bank"}
+              </Link>
+            </li>
+            <li aria-hidden="true">›</li>
+            <li aria-current="page">{niveau3}</li>
+          </ol>
+        </nav>
+      )}
+
       <header className="mb-8">
-        <h1 className="mb-2 text-3xl font-bold text-gray-900">
-          {locale === "fr" ? "Banque d'images Axion-IA" : "Axion-IA Image Bank"}
-        </h1>
-        <p className="text-sm text-gray-500">
+        <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
+        <p className="text-base text-gray-500">
           {locale === "fr"
             ? `${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0`
             : `${total} royalty-free image${total > 1 ? "s" : ""} · CC BY 4.0`}
         </p>
       </header>
 
+      {contenu && (
+        <p className="mb-8 max-w-3xl text-base leading-relaxed text-gray-700">{contenu.intro}</p>
+      )}
+
       {/* Filtres par catégorie */}
       <GalleryFilters locale={locale} currentModule={filters.module ?? ""} />
 
+      {locale === "fr" && <h2 className="sr-only">{TITRES_SECTIONS.images}</h2>}
       <GalleryGrid images={images} locale={locale} />
 
-      {/* Pagination */}
+      {/* Pagination — `rel="prev"` / `rel="next"` explicites dans le corps de
+          page (G1). La page 1 n'a pas de `prev`, la dernière pas de `next`. */}
       {total > PAGE_SIZE && (
-        <nav aria-label="Pagination" className="mt-12 flex justify-center gap-2">
-          {Array.from({ length: Math.ceil(total / PAGE_SIZE) }, (_, i) => i + 1).map((p) => (
-            <Link
-              key={p}
-              href={`/${locale}/galerie?${new URLSearchParams({ ...(filters.module ? { module: filters.module } : {}), page: String(p) })}`}
-              className={`flex h-9 w-9 items-center justify-center rounded-lg border text-sm font-medium transition-colors ${pageNum === p ? "border-terracotta bg-terracotta text-white" : "hover:border-terracotta hover:text-terracotta border-gray-200 bg-white text-gray-700"}`}
-              aria-current={pageNum === p ? "page" : undefined}
-            >
-              {p}
-            </Link>
-          ))}
-        </nav>
+        <>
+          {pageNum > 1 && <link rel="prev" href={pageHref(locale, filters, pageNum - 1)} />}
+          {pageNum < lastPage && <link rel="next" href={pageHref(locale, filters, pageNum + 1)} />}
+          <nav aria-label="Pagination" className="mt-12 flex items-center justify-center gap-2">
+            {pageNum > 1 && (
+              <Link
+                rel="prev"
+                href={pageHref(locale, filters, pageNum - 1)}
+                className="hover:border-terracotta hover:text-terracotta flex h-9 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 text-base font-medium text-gray-700 transition-colors"
+              >
+                {locale === "fr" ? "Précédent" : "Previous"}
+              </Link>
+            )}
+            {Array.from({ length: lastPage }, (_, i) => i + 1).map((p) => (
+              <Link
+                key={p}
+                href={pageHref(locale, filters, p)}
+                className={`flex h-9 w-9 items-center justify-center rounded-lg border text-base font-medium transition-colors ${pageNum === p ? "border-terracotta bg-terracotta text-white" : "hover:border-terracotta hover:text-terracotta border-gray-200 bg-white text-gray-700"}`}
+                aria-current={pageNum === p ? "page" : undefined}
+              >
+                {p}
+              </Link>
+            ))}
+            {pageNum < lastPage && (
+              <Link
+                rel="next"
+                href={pageHref(locale, filters, pageNum + 1)}
+                className="hover:border-terracotta hover:text-terracotta flex h-9 items-center justify-center rounded-lg border border-gray-200 bg-white px-3 text-base font-medium text-gray-700 transition-colors"
+              >
+                {locale === "fr" ? "Suivant" : "Next"}
+              </Link>
+            )}
+          </nav>
+        </>
+      )}
+
+      {contenu && (
+        <>
+          <HubOffres rubrique={filters.module} />
+          <section className="mt-16 max-w-3xl">
+            <h2 className="mb-5 text-xl font-bold text-gray-900">{TITRES_SECTIONS.faq}</h2>
+            {contenu.faq.map((q) => (
+              <div key={q.question} className="mb-5">
+                <h3 className="mb-1 text-base font-semibold text-gray-900">{q.question}</h3>
+                <p className="text-base leading-relaxed text-gray-700">{q.answer}</p>
+              </div>
+            ))}
+          </section>
+        </>
       )}
     </div>
   );
@@ -233,20 +361,116 @@ export const revalidate = 60;
 // Helpers
 // ──────────────────────────────────────────────────────────
 
-function buildQueryString(filters: Filters): string {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(filters)) {
-    if (value && key !== "page") params.set(key, value);
-  }
-  const str = params.toString();
-  return str ? `?${str}` : "";
+/** Slugs rangés dans une tâche de la mise en place (liste fermée de `classement.ts`). */
+function slugsDuTheme(theme: string): string[] {
+  return Object.entries(THEME_DES_IMAGES)
+    .filter(([, cle]) => cle === theme)
+    .map(([slug]) => slug);
 }
 
-function capitalizeCity(slug: string): string {
-  return slug
-    .split("-")
-    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-    .join(" ");
+/** `where` d'une vue ; `idsRegion` = images de villes de la région demandée (vue `region`). */
+function buildWhere(
+  filters: Filters,
+  locale: "fr" | "en",
+  idsRegion?: string[],
+): Prisma.ImageAssetWhereInput {
+  return {
+    deletedAt: null,
+    isActive: true,
+    publishedAt: { not: null },
+    ...(filters.module ? { module: filters.module } : {}),
+    ...(filters.subModule ? { subModule: filters.subModule } : {}),
+    ...(filters.targetCity ? { targetCity: filters.targetCity } : {}),
+    ...(filters.targetRegion ? { targetRegion: filters.targetRegion } : {}),
+    ...(filters.targetSize ? { targetSize: filters.targetSize } : {}),
+    ...(filters.targetPersona ? { targetPersona: filters.targetPersona } : {}),
+    ...(filters.targetSector ? { targetSector: filters.targetSector } : {}),
+    ...(filters.targetTechno ? { targetTechno: filters.targetTechno } : {}),
+    translations: { some: { languageCode: locale, isPublished: true } },
+    AND: [
+      SANS_IMAGES_RETIREES,
+      // Décision du fondateur : les images masquées (noindex) quittent les sections, les vues
+      // « voir tout » et le JSON-LD du hub. Leur fiche reste en ligne ; rien n'est supprimé.
+      SANS_IMAGES_MASQUEES,
+      // Grenoble n'apparaît nulle part hors de sa propre fiche.
+      ...exclureGrenobleDuHub(),
+      ...(filters.theme
+        ? [
+            {
+              translations: {
+                some: { languageCode: locale, slug: { in: slugsDuTheme(filters.theme) } },
+              },
+            },
+          ]
+        : []),
+      ...(idsRegion ? [{ id: { in: idsRegion } }] : []),
+    ],
+  };
+}
+
+/** `where` complet d'une vue, région comprise (table ville → région, jamais `targetRegion`). */
+async function whereDeVue(
+  filters: Filters,
+  locale: "fr" | "en",
+): Promise<Prisma.ImageAssetWhereInput> {
+  if (!filters.region) return buildWhere(filters, locale);
+  const villes = await prisma.imageAsset.findMany({
+    where: buildWhere({ module: "ville" }, locale),
+    select: {
+      id: true,
+      module: true,
+      targetCity: true,
+      geoPlacename: true,
+      translations: { where: { languageCode: locale }, take: 1, select: { slug: true } },
+    },
+  });
+  const ids = villes
+    .filter(
+      (v) =>
+        regionDeImage({
+          slug: v.translations[0]?.slug ?? "",
+          module: v.module,
+          targetCity: v.targetCity,
+          geoPlacename: v.geoPlacename,
+        }) === filters.region,
+    )
+    .map((v) => v.id);
+  return buildWhere(filters, locale, ids);
+}
+
+/** Dernier niveau du fil d'Ariane (vue filtrée) : thème, région ou rubrique. */
+function libelleNiveau3(filters: Filters, locale: "fr" | "en"): string | null {
+  if (!filters.module || !isValidModule(filters.module)) return null;
+  if (filters.theme) return THEMES.find((t) => t.theme === filters.theme)?.titre ?? null;
+  if (filters.region) return nomRegion(filters.region);
+  return libellePublic(filters.module as Module, locale);
+}
+
+/** Image lue avec sa traduction (contrat de `GalleryGrid`). */
+type ImageLue = Prisma.ImageAssetGetPayload<{ include: { translations: true } }>;
+
+function versHubImage(i: ImageLue) {
+  return {
+    id: i.id,
+    slug: i.translations[0]?.slug ?? i.id,
+    // filePath = source de vérité du contentUrl JSON-LD (cf. buildGalleryHubGraph).
+    filePath: i.filePath,
+    width: i.width,
+    height: i.height,
+    // D3 — empreinte de contenu portée par l'URL (`?v=…`), déjà en base.
+    fileHash: i.fileHash,
+    updatedAt: i.updatedAt,
+    // Crédit et licence répétés à chaque usage de l'image (JSON-LD du hub).
+    copyrightHolder: i.copyrightHolder,
+    licenseType: i.licenseType,
+    licenseUrl: i.licenseUrl,
+    publishedAt: i.publishedAt,
+    createdAt: i.createdAt,
+  };
+}
+
+function pageHref(locale: "fr" | "en", filters: Filters, page: number): string {
+  return `/${locale}/galerie${buildQueryString(filters, page)}`;
 }
 
 // Filtres visuels par catégorie — liens URL (SSR, SEO-friendly, 0 JS)
@@ -260,12 +484,368 @@ const FILTER_MODULES = [
   "proposition",
 ] as const;
 
+// ──────────────────────────────────────────────────────────
+// Hub nu en sections (lot L4 + L5)
+// ──────────────────────────────────────────────────────────
+
+const libelleToutVoir = (n: number): string => (n > 1 ? `Voir les ${n} images` : "Voir l'image");
+
+/** Ajoute une condition au `AND` d'un `where` de `buildWhere`. */
+function avec(
+  base: Prisma.ImageAssetWhereInput,
+  extra: Prisma.ImageAssetWhereInput,
+): Prisma.ImageAssetWhereInput {
+  return { ...base, AND: [...(base.AND as Prisma.ImageAssetWhereInput[]), extra] };
+}
+
+async function pageHubEnSections(locale: "fr" | "en") {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
+  const base = buildWhere({}, locale);
+  const slugsVitrines = THEMES.flatMap((t) => [...(VITRINES[t.cle] ?? [])]);
+  const avecTraduction = {
+    translations: { where: { languageCode: locale }, take: 1 },
+  } as const;
+
+  // Trois requêtes en parallèle : les vitrines, les décomptes par rubrique, la mise en place
+  // (slugs seuls, pour compter par tâche) ; plus les images de villes (L5).
+  const [vitrinesLues, parModule, miseEnPlace, villesLues] = await Promise.all([
+    prisma.imageAsset.findMany({
+      where: avec(base, {
+        translations: { some: { languageCode: locale, slug: { in: slugsVitrines } } },
+      }),
+      include: avecTraduction,
+    }),
+    prisma.imageAsset.groupBy({ by: ["module"], where: base, _count: { _all: true } }),
+    prisma.imageAsset.findMany({
+      where: { ...base, module: "implementations" },
+      select: {
+        translations: { where: { languageCode: locale }, take: 1, select: { slug: true } },
+      },
+    }),
+    prisma.imageAsset.findMany({
+      where: { ...base, module: "ville" },
+      include: avecTraduction,
+    }),
+  ]);
+
+  const nbParModule = new Map<string, number>(
+    (parModule ?? []).map((g) => [g.module ?? "", g._count._all] as const),
+  );
+  const total = [...nbParModule.values()].reduce((a, b) => a + b, 0);
+  const nbParTheme = new Map<string, number>();
+  for (const img of miseEnPlace ?? []) {
+    const cle = THEME_DES_IMAGES[img.translations[0]?.slug ?? ""];
+    if (cle) nbParTheme.set(cle, (nbParTheme.get(cle) ?? 0) + 1);
+  }
+
+  const parSlug = new Map(
+    visuelsSansPrix(vitrinesLues ?? []).map((i) => [i.translations[0]?.slug ?? "", i] as const),
+  );
+  const vitrinesDe = (cle: string) =>
+    (VITRINES[cle] ?? []).flatMap((slug) => parSlug.get(slug) ?? []);
+
+  const villes = visuelsSansPrix(villesLues ?? []);
+  const villesParSlug = new Map(villes.map((i) => [i.translations[0]?.slug ?? "", i] as const));
+  const regions = villesParRegion(
+    villes.map((i) => ({
+      slug: i.translations[0]?.slug ?? "",
+      targetCity: i.targetCity,
+      geoPlacename: i.geoPlacename,
+      module: i.module,
+    })),
+  );
+
+  const urlVue = (f: Filters) => `/${locale}/galerie${buildQueryString(f)}`;
+  let prioriteDonnee = false;
+  const priorite = (nbImages: number): boolean => {
+    if (prioriteDonnee || nbImages === 0) return false;
+    prioriteDonnee = true;
+    return true;
+  };
+
+  type Section = { id: string; niveau: 2 | 3; titre: string; element: React.ReactNode };
+  const sectionsJsonLd: Array<{
+    name: string;
+    url: string;
+    images: ReturnType<typeof versHubImage>[];
+  }> = [];
+  const section = (args: {
+    id: string;
+    niveau: 2 | 3;
+    titre: string;
+    cle: string;
+    filtres: Filters;
+    total: number;
+  }): Section => {
+    const images = vitrinesDe(args.cle);
+    if (images.length > 0) {
+      sectionsJsonLd.push({
+        name: args.titre,
+        url: `${siteUrl}${urlVue(args.filtres)}`,
+        images: images.map(versHubImage),
+      });
+    }
+    return {
+      id: args.id,
+      niveau: args.niveau,
+      titre: args.titre,
+      element: (
+        <SectionTheme
+          key={args.id}
+          id={args.id}
+          niveau={args.niveau}
+          titre={args.titre}
+          intro={INTROS_SECTIONS_FR[args.cle]}
+          images={images}
+          total={args.total}
+          hrefToutVoir={urlVue(args.filtres)}
+          libelleToutVoir={libelleToutVoir(args.total)}
+          locale={locale}
+          premiereImagePrioritaire={priorite(images.length)}
+        />
+      ),
+    };
+  };
+
+  const rubriques = THEMES.filter((t) => t.module !== "implementations" && t.module !== "ville");
+  const taches = THEMES.filter((t) => t.module === "implementations");
+  const elements: Array<{ id: string; titre: string; noeud: React.ReactNode }> = [];
+
+  const rubriquesAvant = rubriques.filter((t) =>
+    ["interventions", "audits", "un-a-un"].includes(t.module),
+  );
+  const rubriquesApres = rubriques.filter((t) => !rubriquesAvant.includes(t));
+  const rubrique = (t: (typeof THEMES)[number]) => {
+    const sec = section({
+      id: t.cle,
+      niveau: 2,
+      titre: t.titre,
+      cle: t.cle,
+      filtres: { module: t.module },
+      total: nbParModule.get(t.module) ?? 0,
+    });
+    elements.push({ id: sec.id, titre: sec.titre, noeud: sec.element });
+  };
+  rubriquesAvant.forEach(rubrique);
+
+  // Mise en place sur mesure : un H2, puis un H3 par tâche.
+  const tachesSections = taches.map((t) =>
+    section({
+      id: t.cle,
+      niveau: 3,
+      titre: t.titre,
+      cle: t.cle,
+      filtres: { module: t.module, theme: t.theme as string },
+      total: nbParTheme.get(t.theme as string) ?? 0,
+    }),
+  );
+  elements.push({
+    id: "mise-en-place",
+    titre: "Mise en place sur mesure",
+    noeud: (
+      <section
+        key="mise-en-place"
+        id="mise-en-place"
+        aria-labelledby="mise-en-place-titre"
+        className="mt-14"
+      >
+        <h2 id="mise-en-place-titre" className="mb-3 scroll-mt-24 text-2xl font-bold text-gray-900">
+          {TITRES_SECTIONS.miseEnPlace}
+        </h2>
+        <p className="mb-2">
+          <Link
+            href={urlVue({ module: "implementations" })}
+            className="text-terracotta text-base font-semibold hover:underline"
+          >
+            {libelleToutVoir(nbParModule.get("implementations") ?? 0)}
+          </Link>
+        </p>
+        {tachesSections.map((t) => t.element)}
+      </section>
+    ),
+  });
+
+  rubriquesApres.forEach(rubrique);
+
+  // Villes rangées par région (L5) : Grenoble n'y figure jamais (règle de `villes-par-region`).
+  elements.push({
+    id: "villes",
+    titre: TITRES_SECTIONS.villes,
+    noeud: (
+      <section key="villes" id="villes" aria-labelledby="villes-titre" className="mt-14">
+        <h2 id="villes-titre" className="mb-3 scroll-mt-24 text-2xl font-bold text-gray-900">
+          {TITRES_SECTIONS.villes}
+        </h2>
+        <p className="mb-2 max-w-3xl text-base leading-relaxed text-gray-700">
+          {INTROS_SECTIONS_FR.villes}
+        </p>
+        {regions.map((r) => {
+          const vignette = r.vignette ? villesParSlug.get(r.vignette) : undefined;
+          const nb = r.villes.reduce((a, v) => a + v.nbImages, 0);
+          const titre = r.nom;
+          if (vignette) {
+            sectionsJsonLd.push({
+              name: titre,
+              url: `${siteUrl}${urlVue({ module: "ville", region: r.region })}`,
+              images: [versHubImage(vignette)],
+            });
+          }
+          return (
+            <section
+              key={r.region}
+              id={`ville-${r.region}`}
+              aria-labelledby={`ville-${r.region}-titre`}
+              className="mt-8"
+            >
+              <h3
+                id={`ville-${r.region}-titre`}
+                className="mb-3 scroll-mt-24 text-xl font-bold text-gray-900"
+              >
+                {titre}
+              </h3>
+              <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-base text-gray-700">
+                {r.villes.map((v) => (
+                  <li key={v.slugVille}>
+                    <Link
+                      href={`/${locale}/galerie/${v.ficheSlug}`}
+                      className="text-terracotta hover:underline"
+                    >
+                      {libelleVille(v)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {vignette && (
+                <GalleryGrid
+                  images={[vignette]}
+                  locale={locale}
+                  variant="section"
+                  firstImagePriority={false}
+                />
+              )}
+              <p className="mt-4">
+                <Link
+                  href={urlVue({ module: "ville", region: r.region })}
+                  className="text-terracotta text-base font-semibold hover:underline"
+                >
+                  {libelleToutVoir(nb)}
+                </Link>
+              </p>
+            </section>
+          );
+        })}
+      </section>
+    ),
+  });
+
+  const pageUrl = `${siteUrl}/${locale}/galerie`;
+  const contenu = contenuEditorial({}, 1, locale) ?? HUB_GENERAL_FR;
+  const h1 = buildHubH1({}, 1, locale);
+  const graph = buildGalleryHubGraph({
+    locale,
+    pageUrl,
+    pageName: h1,
+    pageDescription: buildHubDescription({}, 1, locale),
+    hubModule: null,
+    totalImages: total,
+    images: [],
+    sections: sectionsJsonLd,
+    breadcrumb: [
+      { name: "Accueil", url: `${siteUrl}/${locale}` },
+      { name: "Banque d'images", url: pageUrl },
+    ],
+  });
+  const pageGraph = {
+    ...graph,
+    "@graph": [
+      ...graph["@graph"],
+      buildImageFaqJsonLd({ pageUrl, locale, items: [...contenu.faq] }),
+    ],
+  };
+
+  return (
+    <div className="container mx-auto px-4 py-12">
+      <script
+        type="application/ld+json"
+        // Un texte de la base contenant `</script>` ne doit pas fermer la balise.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
+      />
+
+      <header className="mb-8">
+        <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
+        <p className="text-base text-gray-600">
+          {`${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0`}
+        </p>
+      </header>
+
+      <p className="mb-8 max-w-3xl text-base leading-relaxed text-gray-700">{contenu.intro}</p>
+
+      <SommaireThemes
+        libelle={TITRES_SECTIONS.parcourir}
+        entrees={elements.map((e) => ({ id: e.id, titre: e.titre }))}
+      />
+
+      {elements.map((e) => e.noeud)}
+
+      <HubOffres rubrique={undefined} />
+      <section className="mt-16 max-w-3xl">
+        <h2 className="mb-5 text-xl font-bold text-gray-900">{TITRES_SECTIONS.faq}</h2>
+        {contenu.faq.map((q) => (
+          <div key={q.question} className="mb-5">
+            <h3 className="mb-1 text-base font-semibold text-gray-900">{q.question}</h3>
+            <p className="text-base leading-relaxed text-gray-700">{q.answer}</p>
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+/** L'offre liée à la rubrique passe en tête ; les autres suivent. */
+const OFFRE_DE_LA_RUBRIQUE: Partial<Record<Module, CleOffre>> = {
+  audits: "audit",
+  interventions: "formations",
+  implementations: "implementation",
+  "un-a-un": "coaching",
+};
+
+function HubOffres({ rubrique }: { rubrique: string | undefined }) {
+  const enTete = rubrique ? OFFRE_DE_LA_RUBRIQUE[rubrique as Module] : undefined;
+  const offres = [...OFFRES_HUB].sort(
+    (a, b) => Number(b.cle === enTete) - Number(a.cle === enTete),
+  );
+  return (
+    <section className="mt-16">
+      <h2 className="mb-5 text-xl font-bold text-gray-900">{TITRES_SECTIONS.offres}</h2>
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {offres.map((o) => (
+          <li key={o.cle} className="rounded-xl border border-gray-100 bg-white p-4">
+            <Link href={o.href} className="text-terracotta text-base font-semibold hover:underline">
+              {o.nom}
+            </Link>
+            <p className="mt-1 text-base text-gray-600">{o.texte}</p>
+          </li>
+        ))}
+      </ul>
+      {rubrique === "ville" && (
+        <p className="mt-4">
+          <Link
+            href={LIEN_VILLES.href}
+            className="text-terracotta text-base font-semibold hover:underline"
+          >
+            {LIEN_VILLES.nom}
+          </Link>
+        </p>
+      )}
+    </section>
+  );
+}
+
 function GalleryFilters({ locale, currentModule }: { locale: "fr" | "en"; currentModule: string }) {
-  const labels = locale === "fr" ? MODULE_LABELS_FR : MODULE_LABELS_EN;
   const base = `/${locale}/galerie`;
 
   const pillCn = (active: boolean) =>
-    `inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+    `inline-flex items-center rounded-full border px-3.5 py-1.5 text-base font-medium transition-colors whitespace-nowrap ${
       active
         ? "border-terracotta bg-terracotta text-white"
         : "border-gray-200 bg-white text-gray-600 hover:border-terracotta hover:text-terracotta"
@@ -280,7 +860,7 @@ function GalleryFilters({ locale, currentModule }: { locale: "fr" | "en"; curren
         {locale === "fr" ? "Toutes" : "All"}
       </Link>
       {FILTER_MODULES.map((mod) => {
-        const label = isValidModule(mod) ? labels[mod as Module] : mod;
+        const label = isValidModule(mod) ? libellePublic(mod as Module, locale) : mod;
         return (
           <Link
             key={mod}

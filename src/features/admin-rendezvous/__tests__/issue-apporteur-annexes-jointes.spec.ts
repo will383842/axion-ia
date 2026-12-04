@@ -70,7 +70,7 @@ vi.mock("@/features/apporteurs-reseau/guide-demarrage", async (importOriginal) =
 import { DOCUMENTS_ANNEXES } from "@/features/apporteurs-reseau/documents-joints";
 import { envoyerIssue, preparerIssueApporteur } from "../issue-apporteur-envoi";
 
-const IDS = ["fiche-commissions", "livret", "guide-demarrage"];
+const IDS = ["fiche-commissions", "livret", "guide-demarrage", "fiche-loi-ia"];
 
 function dossierOuvert(statut: string) {
   h.dossier.mockResolvedValue({
@@ -96,7 +96,7 @@ beforeEach(() => {
 });
 
 describe("preparerIssueApporteur : pièces jointes de « Retenu »", () => {
-  it("« Retenu » avec dossier à signer : les trois annexes facultatives et leur liste", async () => {
+  it("« Retenu » avec dossier à signer : les quatre annexes facultatives et leur liste", async () => {
     const r = await preparer("retenu");
     expect(r.envoi?.gabarit).toBe("apporteur-issue-retenu");
     expect(r.envoi?.attachments?.map((a) => a.r2Key)).toEqual(

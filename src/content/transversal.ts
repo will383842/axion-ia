@@ -85,12 +85,12 @@ export const ABOUT_TEAM = [
     fr: {
       name: FOUNDER.displayName,
       role: FOUNDER.roleLineFr,
-      bio: "10 ans en transformation digitale, opérationnel terrain.",
+      bio: "Plus de trente ans de direction d'entreprises, l'IA appliquée à l'entreprise depuis 2023.",
     },
     en: {
       name: FOUNDER.displayName,
       role: FOUNDER.roleLineEn,
-      bio: "10 years in digital transformation, hands-on field practice.",
+      bio: "More than thirty years running companies, AI applied to business since 2023.",
     },
   },
   // City Domination 2026-05-18 P1-13 (audit A11 P0) — Manon EN bio.

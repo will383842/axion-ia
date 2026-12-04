@@ -32,6 +32,7 @@ import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
 import { Cta } from "@/components/marketing/Cta";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { ArticleCard } from "@/components/marketing/ArticleCard";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { Illustration } from "@/components/visual/Illustration";
@@ -69,6 +70,7 @@ import type { VilleContext } from "@/components/services/types";
 import { VilleCommunesProches } from "@/components/ville/VilleCommunesProches";
 import { VilleFaqGeolocalisee } from "@/components/ville/VilleFaqGeolocalisee";
 import { VilleFicheLocale } from "@/components/ville/VilleFicheLocale";
+import { LienImageVille } from "@/components/galerie/LienImageVille";
 import { ficheLocale } from "@/content/villes/fiches-locales";
 
 interface Props {
@@ -417,6 +419,11 @@ export default async function VillePage({ params }: Props) {
       {/* ── Communes voisines (liens vers des pages indexées seulement : `villes-indexees.ts`) ── */}
       <VilleCommunesProches ville={ville} isFr />
 
+      {/* G3 : fiche galerie de l'image de cette ville, seulement si la ville est indexée et la fiche indexable. */}
+      {ville.copy && isVilleIndexable(ville.slug) ? (
+        <LienImageVille villeSlug={ville.slug} villeNom={ville.nameFr} />
+      ) : null}
+
       {/* Encart « En vidéo » (ADR 0070) : lecture mise en cache par processus (jamais une requête
           par page), rien tant qu'aucune vidéo n'est publiée. */}
       <EncartEnVideo theme={THEME_GENERIQUE_VILLES} />
@@ -441,6 +448,11 @@ export default async function VillePage({ params }: Props) {
           </Container>
         </Section>
       ) : null}
+
+      <InfographiesDeLaPage
+        chemin={`/fr/implantations/${region.slug}/${ville.slug}`}
+        locale={loc}
+      />
 
       {/* ── CTA final ── */}
       <section

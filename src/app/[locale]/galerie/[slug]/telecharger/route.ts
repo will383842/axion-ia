@@ -20,11 +20,13 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
+import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { imageWatermarkService } from "@/server/image-bank/services/image-watermark.service";
 import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_SEC = 60;
@@ -71,15 +73,19 @@ export async function GET(
     );
   }
 
-  const image = await prisma.imageAsset.findFirst({
-    where: {
-      translations: { some: { slug, languageCode: locale } },
-      deletedAt: null,
-      publishedAt: { not: null },
-      isActive: true,
-    },
-    include: { translations: { where: { languageCode: locale }, take: 1 } },
-  });
+  // G9-3 : un slug renommé est aussi cherché sous son ancien nom.
+  const { ligne: image, filet } = await lireAvecFiletSlug(locale, slug, (slugLu) =>
+    prisma.imageAsset.findFirst({
+      where: {
+        translations: { some: { slug: slugLu, languageCode: locale } },
+        deletedAt: null,
+        publishedAt: { not: null },
+        isActive: true,
+        AND: [SANS_IMAGES_RETIREES],
+      },
+      include: { translations: { where: { languageCode: locale }, take: 1 } },
+    }),
+  );
 
   if (!image) {
     return NextResponse.json({ error: "Image not found" }, { status: 404 });
@@ -172,7 +178,8 @@ export async function GET(
   );
 
   const t = image.translations[0];
-  const filename = `${t?.slug ?? image.id}-${variant}.${fileExtension}`;
+  const nomFichier = filet ? slug : (t?.slug ?? image.id);
+  const filename = `${nomFichier}-${variant}.${fileExtension}`;
 
   return new NextResponse(new Uint8Array(outputBuffer), {
     status: 200,

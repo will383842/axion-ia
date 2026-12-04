@@ -132,6 +132,10 @@ export function ActionsProposition({
               jours de protection. À faire seulement si l&apos;annulation ou l&apos;erreur ne vient
               pas d&apos;Axion IA.
             </span>
+            <label className="flex basis-full flex-col gap-1">
+              <span>Motif de l&apos;écartement (200 caractères au plus)</span>
+              <textarea name="motif" required maxLength={200} rows={2} className="admin-input" />
+            </label>
             <button type="submit" className="admin-button-secondary" disabled={eEnCours}>
               Oui, l&apos;écarter
             </button>

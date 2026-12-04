@@ -20,6 +20,7 @@
 //
 // ⚠️ Atteint par le WORKER (job horaire `reseau-facturation`, tsx hors Next) : aucun `server-only`.
 
+import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { randomUUID } from "node:crypto";
 
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
@@ -65,6 +66,7 @@ import { envoyer } from "./envois";
 import { retenir, type Piece } from "./manquement";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { signalerErreurReseau } from "./signaler";
+import { horsGesteCommercial } from "./geste-commercial";
 
 /**
  * DÉCISION DU 25/11 (règle unique) : la commission suit l'argent réellement GARDÉ par Axion IA,
@@ -188,7 +190,8 @@ async function tracer(id: string, changes: Record<string, unknown>): Promise<voi
         changes: changes as object,
       },
     });
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("avoir client : trace non écrite", err);
     // La trace ne fait jamais échouer le passage.
   }
 }
@@ -257,7 +260,7 @@ async function prevenirAjustement(e: AjustementAnnonce): Promise<void> {
     if (!jobBrut) {
       signalerErreurReseau(
         "avoir client : annonce de reprise",
-        new Error(`Reprise sans identifiant (ligne ${e.ligneId}) : e-mail non envoyé.`),
+        new Error("Reprise sans identifiant : e-mail non envoyé."),
       );
       return;
     }
@@ -328,7 +331,7 @@ async function facturesDeLaCommande(factureId: string): Promise<{
     select: CHAMPS,
   })) as FactureLue[];
   const avoirs = (await prisma.factureFormation.findMany({
-    where: { avoirDeId: { in: membres.map((m) => m.id) } },
+    where: { avoirDeId: { in: membres.map((m) => m.id) }, ...(await horsGesteCommercial()) },
     select: CHAMPS,
   })) as FactureLue[];
   const total = f.devis?.montantTotalHtCents;
@@ -445,6 +448,8 @@ async function remplaceeParUneAutreLigne(
     (await prisma.commissionApporteur.findMany({
       where: {
         factureId: { in: ids },
+        // Une prime de challenge n'est jamais reprise par un avoir client.
+        activite: { not: ACTIVITE_PRIME_CHALLENGE },
         parrainage: l.parrainage,
         statut: { in: [...MODIFIABLES, "versee"] },
         montantCents: { gt: 0 },
@@ -538,7 +543,8 @@ async function tracerRemontee(id: string, changes: Record<string, unknown>): Pro
         changes: changes as object,
       },
     });
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("avoir client : trace non écrite", err);
     // La trace ne fait jamais échouer le passage.
   }
 }
@@ -739,7 +745,7 @@ export async function reprendreApresAvoirsClients(
 
   // Les factures d'origine qui portent un avoir (le statut de l'avoir est jugé plus bas).
   const avoirs = await prisma.factureFormation.findMany({
-    where: { avoirDeId: { not: null } },
+    where: { avoirDeId: { not: null }, ...(await horsGesteCommercial()) },
     select: { avoirDeId: true, devisId: true },
   });
   const origines = [...new Set(avoirs.map((a) => a.avoirDeId).filter((x): x is string => !!x))];
@@ -769,6 +775,8 @@ export async function reprendreApresAvoirsClients(
   const lignes = await prisma.commissionApporteur.findMany({
     where: {
       factureId: { in: factureIds },
+      // Une prime de challenge n'est jamais reprise par un avoir client.
+      activite: { not: ACTIVITE_PRIME_CHALLENGE },
       statut: { in: [...MODIFIABLES, "versee"] },
       montantCents: { gt: 0 },
     },

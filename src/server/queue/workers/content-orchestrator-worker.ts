@@ -45,6 +45,9 @@ import {
   type BacklogRecoverySettings,
 } from "@/server/content-gen/recovery/backlog-recovery";
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
+import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
+import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
+import { PLAN_365 } from "@/server/content-gen/plan-365/donnees";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { buildWeightedSequence } from "@/server/content-gen/scheduler/type-sequence";
 // Fix 2026-07-18 — resync des compteurs de campagne (failedCount/publishedCount).
@@ -907,6 +910,26 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       "[orchestrator] reprise du retard échouée (non bloquant):",
       err instanceof Error ? err.message : err,
     );
+  }
+
+  // Plan 365 (docs/contenu/PROD-365-BRANCHEMENT.md) : au plus UN sujet par jour de Paris, sur une
+  // place du plafond global du jour (jamais en plus). Éteint par défaut (CONTENT_PLAN_365 === "true").
+  // Placé avant le retour « aucune campagne » : le plan part même sans campagne en cours.
+  try {
+    const r = await tickPlan365(creerPortsPlan365(getContentGenQueue()), PLAN_365, globalRoom);
+    globalRoom = Math.max(0, globalRoom - r.placesConsommees);
+    if (r.issue !== "eteint") {
+      console.log(`[orchestrator] plan365 ${r.issue}${r.id ? ` ${r.id}` : ""}`);
+    }
+  } catch (err) {
+    // Échec ouvert pour les CAMPAGNES (le plan ne bloque jamais la production existante),
+    // échec fermé pour le PLAN (rien n'est enfilé). Même politique que la reprise du retard.
+    console.warn(
+      "[orchestrator] plan365 échoué (non bloquant):",
+      err instanceof Error ? err.message : err,
+    );
+    // D5 : une panne durable du plan ne doit pas rester invisible.
+    captureWorkerError("orchestrator", `${QUEUE_NAME}:plan365`, _job, err);
   }
 
   const batchSettings = await readContentGenConfig<BatchSettings>("batches", {

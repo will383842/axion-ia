@@ -10,3 +10,5 @@
  */
 export const MAX_TOKENS_PLAN_CLAUDE = 12_000;
 export const MAX_TOKENS_EXPANSION_CLAUDE = 16_000;
+/** blog_from_rss : article plus court ; 8 000 jetons de sortie ≈ 0,08 $, sous le plafond de 0,10 $ du job. */
+export const MAX_TOKENS_RSS_CLAUDE = 8_000;

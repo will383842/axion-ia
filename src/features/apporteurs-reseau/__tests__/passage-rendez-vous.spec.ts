@@ -18,6 +18,7 @@ const db = vi.hoisted(() => ({
   lignes: [] as unknown[],
   devis: [] as unknown[],
   apporteurs: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
+  avenants: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
   alertes: [] as Array<{
     gabarit: string;
     to: unknown;
@@ -26,6 +27,7 @@ const db = vi.hoisted(() => ({
   }>,
   jobIds: new Set<string>(),
   retraits: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
+  prises: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
   /** Appelé juste APRÈS une lecture des présentations : simule un autre processus qui écrit entre lecture et écriture. */
   apresLecture: null as null | ((where: Record<string, unknown>) => void),
   apresLectureRes: null as null | ((where: Record<string, unknown>) => void),
@@ -53,6 +55,7 @@ vi.mock("../facturation", () => ({
   })),
 }));
 vi.mock("../hors-grille", () => ({ alerterHorsGrille: vi.fn(async () => 0) }));
+vi.mock("../controle-registre", () => ({ controlerRegistreApporteurs: vi.fn(async () => 0) }));
 vi.mock("../manquement", () => ({ regenererAvoirsSansPiece: vi.fn(async () => 0) }));
 vi.mock("../pieces-chiffrement", () => ({ chiffrerPiecesEnClair: vi.fn(async () => 0) }));
 vi.mock("../rebonds", () => ({ idsPriseDeContactRebondie: vi.fn(async () => new Set<string>()) }));
@@ -118,6 +121,7 @@ function ok(row: Ligne, where: Ligne): boolean {
 }
 const macrotache = () => new Promise((r) => setTimeout(r, 0));
 
+vi.mock("../file-attente", () => ({ passerFileAttente: vi.fn(async () => undefined) }));
 vi.mock("@/lib/prisma", () => {
   const fake: Ligne = {
     presentationEntreprise: {
@@ -161,6 +165,8 @@ vi.mock("@/lib/prisma", () => {
         db.props.filter((r) => ok(r, a.where)).map((r) => ({ ...r })),
       ),
     },
+    // Annulations de rendez-vous (art. 3.2) : aucune dans ces scénarios.
+    annulationRendezVousPresentation: { findMany: vi.fn(async () => []) },
     factureFormation: {
       findMany: vi.fn(async (a: { where: { statut?: string; avoirDeId?: unknown } }) => {
         if (a.where.statut === "payee") return db.payees;
@@ -207,6 +213,11 @@ vi.mock("@/lib/prisma", () => {
       updateMany: vi.fn(async () => ({ count: 0 })),
       findMany: vi.fn(async () => []),
     },
+    apporteurAvenant: {
+      findMany: vi.fn(async (a: { where: Ligne }) =>
+        db.avenants.filter((x) => ok(x, a.where)).map((x) => ({ ...x })),
+      ),
+    },
     activityLog: { create: vi.fn(async () => ({})) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
     devis: {
@@ -219,12 +230,20 @@ vi.mock("@/lib/prisma", () => {
       ),
     },
     apporteurReseauRetrait: {
-      findUnique: vi.fn(
-        async (a: { where: { apporteurId: string } }) =>
-          db.retraits.find((r) => r.apporteurId === a.where.apporteurId) ?? null,
+      findFirst: vi.fn(
+        async (a: { where: { apporteurId: string; remisLe?: null } }) =>
+          db.retraits.find(
+            (r) =>
+              r.apporteurId === a.where.apporteurId && (a.where.remisLe !== null || !r.remisLe),
+          ) ?? null,
       ),
     },
     client: { findMany: vi.fn(async () => []) },
+    priseEnChargeSociete: {
+      findMany: vi.fn(async (a: { where: { siren: string } }) =>
+        db.prises.filter((x) => x.siren === a.where.siren).map((x) => ({ ...x })),
+      ),
+    },
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => {
       const avant = {
         pres: db.pres.map((x) => ({ ...x })),
@@ -247,6 +266,7 @@ import { planResiliation, executerResiliation } from "../resiliation";
 import { alerterDeclarationsSansReponse } from "../attribution-annonce";
 import { regleDe } from "../regle-attribution";
 import { envoyer } from "../envois";
+import { prisma } from "@/lib/prisma";
 
 const JOUR = 86_400_000;
 const j = (d: Date, n: number) => new Date(d.getTime() + n * JOUR);
@@ -319,8 +339,10 @@ beforeEach(() => {
     "lignes",
     "devis",
     "apporteurs",
+    "avenants",
     "alertes",
     "retraits",
+    "prises",
   ] as const)
     db[k].length = 0;
   db.jobIds.clear();
@@ -737,6 +759,17 @@ describe("commande signée pendant la réservation, sans rendez-vous", () => {
     expect(envoyer).not.toHaveBeenCalled();
   });
 
+  it("apporteur REMIS dans le réseau (remisLe daté) : l'annonce de validation part", async () => {
+    db.pres.push(pres());
+    db.res.push(reservation({ reserveeJusquAt: j(MAINT, 10) }));
+    db.devis.push(unDevis());
+    db.retraits.push({ apporteurId: "APP1", remisLe: new Date("2026-12-02") });
+    await passerReseauApporteurs(j(RECUE, 32));
+    await passerReseauApporteurs(j(RECUE, 33));
+    expect(db.pres[0]).toMatchObject({ statut: "confirmee" });
+    expect(envoyer).toHaveBeenCalled();
+  });
+
   it("une commande signée APRÈS la validation (protection en cours) reçoit bien son annonce", async () => {
     db.pres.push(
       pres({
@@ -856,6 +889,79 @@ describe("commande signée pendant la réservation, sans rendez-vous", () => {
     );
     expect(m).not.toMatch(/sans nouvelle protection/);
     expect(m).toMatch(/n'a pas pu être enregistrée/);
+  });
+});
+
+describe("B1 · une déclaration reçue PENDANT une prise en charge Société n'est jamais validée par un devis", () => {
+  it("prise en charge 01/11, déclaration reçue 15/11, devis accepté 20/11 : aucune validation, aucune annonce, pas de « commission due »", async () => {
+    const recue = new Date("2026-11-15T09:00:00Z");
+    db.prises.push({
+      siren: "123456782",
+      siret: null,
+      enregistreeAt: new Date("2026-11-01T09:00:00Z"),
+      reserveeJusquAt: new Date("2027-01-01T00:00:00Z"),
+      protegeeJusquAt: null,
+      echueAt: null,
+      rendezVousPrisAt: null,
+    });
+    db.pres.push(pres({ recueAt: recue }));
+    db.res.push(reservation({ reserveeJusquAt: new Date("2027-01-14T00:00:00Z") }));
+    db.devis.push(unDevis({ acceptedAt: new Date("2026-11-20T09:00:00Z") }));
+    await passerReseauApporteurs(new Date("2026-11-22T09:00:00Z"));
+    expect(db.pres[0]).toMatchObject({ statut: "reservee", confirmeeAt: null });
+    expect(db.res[0]!.valideeAt).toBeNull();
+    expect(envoisDe("apporteur-attribution-confirmee")).toHaveLength(0);
+    expect(envoisDe("apporteur-commande-signee")).toHaveLength(0);
+    const alertes = db.alertes.filter((a) => a.jobId === "apporteur-commande-societe-premiere-D1");
+    expect(alertes).toHaveLength(1);
+    expect(db.alertes.some((a) => a.jobId === "apporteur-commande-en-reservation-D1")).toBe(false);
+    expect(alertes.map((a) => JSON.stringify(a.payload)).join("")).not.toMatch(
+      /commission est due/,
+    );
+    expect(alertes.map((a) => JSON.stringify(a.payload)).join("")).toMatch(/Pas disponible/);
+  });
+});
+
+describe("B2 · la déclaration née EN FILE (prise en charge Société à la réception) ne rapporte rien", () => {
+  // `creerPresentation` la crée `deja_connue`, sans ligne de réservation (testé dans
+  // la-saisie-console-n-antidate-jamais.spec.ts) : ces deux tests prouvent que les chemins d'argent
+  // ne la voient pas.
+  const priseEnCharge = () =>
+    db.prises.push({
+      siren: "123456782",
+      siret: null,
+      enregistreeAt: new Date("2026-11-01T09:00:00Z"),
+      reserveeJusquAt: new Date("2027-01-01T00:00:00Z"),
+      protegeeJusquAt: null,
+      echueAt: null,
+      rendezVousPrisAt: null,
+    });
+
+  it("(a) prise en charge 01/11, déclaration 15/11, devis signé 20/11, facture soldée : AUCUNE commission", async () => {
+    priseEnCharge();
+    db.pres.push(pres({ recueAt: new Date("2026-11-15T09:00:00Z"), statut: "deja_connue" }));
+    unPaiement(new Date("2026-11-20T09:00:00Z"));
+    db.devis.push(unDevis({ acceptedAt: new Date("2026-11-20T09:00:00Z") }));
+    const b1 = await passerFacturationApporteurs(new Date("2027-03-01T09:00:00Z"));
+    const b2 = await passerReseauApporteurs(new Date("2027-03-02T09:00:00Z"));
+    expect(b1.commissionsCreees + b2.commissionsCreees).toBe(0);
+    expect(db.commissions).toHaveLength(0);
+    expect(db.pres[0]!.statut).toBe("deja_connue");
+  });
+
+  it("(b) apporteur 2.6 déclarant pendant une prise en charge, sans contact, J+60 : jamais confirmée", async () => {
+    priseEnCharge();
+    db.pres.push(
+      pres({
+        recueAt: new Date("2026-11-15T09:00:00Z"),
+        statut: "deja_connue",
+        contactEnvoyeAt: null,
+        apporteur: apporteur({ signatureApporteur: { version: "2.6" } }),
+      }),
+    );
+    const b = await passerReseauApporteurs(new Date("2027-01-20T09:00:00Z"));
+    expect(b.confirmeesTacites).toBe(0);
+    expect(db.pres[0]).toMatchObject({ statut: "deja_connue", confirmeeAt: null });
   });
 });
 
@@ -1121,5 +1227,58 @@ describe("alerte interne « déclaration sans réponse » : le texte suit la rè
     db.pres.push(pres({ recueAt: j(MAINT, -16) }));
     await alerterDeclarationsSansReponse(MAINT);
     expect(String(db.alertes[0]!.payload.message)).toMatch(/réputée confirmée/);
+  });
+});
+
+describe("surveillance du passage (#2464, points 5, 10 et 22)", () => {
+  it("point 22 : une ligne échue en erreur n'arrête pas les suivantes ; compteur et alerte", async () => {
+    db.pres.push(pres(), pres({ id: "P2" }));
+    db.res.push(reservation(), reservation({ presentationId: "P2" }));
+    vi.mocked(prisma.$transaction).mockImplementationOnce(async () => {
+      throw new Error("base indisponible");
+    });
+    const b = await passerReseauApporteurs(MAINT);
+    expect(b.erreurs).toBe(1);
+    expect(b.reservationsEchues).toBe(1);
+    expect(db.pres.map((p) => p.statut).sort()).toEqual(["reservee", "terminee"]);
+    // Rejouée : la ligne en erreur est reprise au passage suivant.
+    const b2 = await passerReseauApporteurs(j(MAINT, 1));
+    expect(b2.reservationsEchues).toBe(1);
+    expect(db.pres.map((p) => p.statut)).toEqual(["terminee", "terminee"]);
+  });
+
+  it("point 5 : une étape en erreur prévient Williams, une fois par jour, jamais l'apporteur", async () => {
+    vi.mocked(prisma.presentationReservation.findMany).mockRejectedValueOnce(new Error("boum"));
+    const b1 = await passerReseauApporteurs(MAINT);
+    expect(b1.erreurs).toBeGreaterThan(0);
+    const alertes = () =>
+      db.alertes.filter((a) => a.jobId.startsWith("apporteur-surveillance-etape-"));
+    expect(alertes().length).toBeGreaterThan(0);
+    const avant = alertes().length;
+    // Même jour, même panne : pas de seconde alerte (clé du jour).
+    vi.mocked(prisma.presentationReservation.findMany).mockRejectedValueOnce(new Error("boum"));
+    await passerReseauApporteurs(new Date(MAINT.getTime() + 3_600_000));
+    expect(alertes()).toHaveLength(avant);
+    expect(alertes().every((a) => a.to === "williams@x.test")).toBe(true);
+    expect(envoyer).not.toHaveBeenCalled();
+  });
+
+  it("point 10 : « à vérifier » depuis plus de 2 jours ouvrés alerte en interne ; avant, silence", async () => {
+    const signe = new Date("2026-12-14T09:00:00Z"); // lundi ; échéance : mercredi 16
+    const lire = vi.mocked(prisma.apporteurReseau.findMany);
+    const impl = async (a: { where?: { statut?: string } }) =>
+      a?.where?.statut === "a_verifier" ? [{ id: "APP9", signeParApporteurAt: signe }] : [];
+    lire.mockImplementation(impl as never);
+    try {
+      await passerReseauApporteurs(new Date("2026-12-16T08:00:00Z"));
+      expect(db.alertes.filter((a) => a.jobId.includes("a-verifier"))).toHaveLength(0);
+      await passerReseauApporteurs(MAINT); // 20 décembre
+      const al = db.alertes.filter((a) => a.jobId.includes("a-verifier"));
+      expect(al).toHaveLength(1);
+      expect(al[0]).toMatchObject({ gabarit: "qualiopi-alerte-interne", to: "williams@x.test" });
+      expect(envoyer).not.toHaveBeenCalled();
+    } finally {
+      lire.mockImplementation((async () => []) as never);
+    }
   });
 });

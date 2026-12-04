@@ -10,6 +10,7 @@ const etat = vi.hoisted(() => ({
   signature: null as unknown,
   envoyes: [] as Array<Record<string, unknown>>,
   apercus: [] as Array<Record<string, unknown>>,
+  reservations: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("../etablissement-presentation", async (orig) => {
@@ -48,9 +49,15 @@ vi.mock("../envois", () => ({
     return "envoye";
   }),
 }));
+vi.mock("../file-attente", () => ({
+  mettreEnAttente: vi.fn(async () => "en_attente"),
+  fenetreOuverteParUnAutre: vi.fn(async () => false),
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    $executeRaw: vi.fn(async () => 0),
     $transaction: async (f: (t: unknown) => unknown) => f(prisma),
+    presentationReservation: { findMany: vi.fn(async () => etat.reservations) },
     presentationEntreprise: {
       findUnique: vi.fn(async (a: { include?: unknown }) => {
         const base = {
@@ -110,6 +117,7 @@ beforeEach(() => {
   etat.envoyes = [];
   etat.apercus = [];
   etat.signature = null;
+  etat.reservations = [];
   delete process.env.APPORTEURS_VALIDATION_RDV;
 });
 afterEach(() => {
@@ -212,5 +220,24 @@ describe("de bout en bout : l'interrupteur ET le contrat ≥ 2.8, sinon rien ne 
     expect(r.ok).toBe(true);
     expect(etat.envoyes.map((e) => e.gabarit)).toEqual(attendu);
     expect(etat.envoyes.map((e) => e.gabarit)).not.toContain("entreprise-information-coordonnees");
+  });
+});
+
+describe("accusé d'un apporteur à avenant enregistré (signature seule 2.6)", () => {
+  it("une ligne « rendez_vous » sur la présentation : accusé de la règle rendez-vous", async () => {
+    process.env.APPORTEURS_VALIDATION_RDV = "true";
+    etat.signature = { version: "2.6" };
+    etat.reservations = [{ presentationId: "P2", regle: "rendez_vous" }];
+    const ap = await apercuReponse("P2", "bien_recu", opts);
+    expect(ap.ok).toBe(true);
+    expect(etat.apercus.map((e) => e.gabarit)).toEqual(RENDEZ_VOUS);
+  });
+
+  it("sans ligne de réservation : accusé de l'ancienne règle, inchangé", async () => {
+    process.env.APPORTEURS_VALIDATION_RDV = "true";
+    etat.signature = { version: "2.6" };
+    const ap = await apercuReponse("P2", "bien_recu", opts);
+    expect(ap.ok).toBe(true);
+    expect(etat.apercus.map((e) => e.gabarit)).toEqual(ACTUEL);
   });
 });

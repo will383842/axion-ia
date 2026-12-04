@@ -58,13 +58,14 @@ describe.each(routes)("%s", (_nom, GET) => {
 
 describe("runtime", () => {
   it.each(["src/app/llms.txt/route.ts", "src/app/llms-full.txt/route.ts"])(
-    "%s passe en nodejs avec ISR 1 h (la section lit la base)",
+    "%s passe en nodejs, rendue à la demande (les sections lisent la base ; l'ISR cuisait le build stub)",
     (f) => {
       const code = readFileSync(f, "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/^\s*\/\/.*$/gm, "");
       expect(code).toMatch(/export const runtime = "nodejs"/);
-      expect(code).toMatch(/export const revalidate = 3600/);
+      expect(code).toMatch(/export const dynamic = "force-dynamic"/);
+      expect(code).not.toMatch(/export const revalidate/);
       expect(code).not.toMatch(/runtime = "edge"/);
       expect(code).not.toMatch(/force-static/);
     },

@@ -168,6 +168,7 @@ export function FormationCategorieListing({ categorie, locale }: Props): ReactNo
 
       {/* HERO compact — le hub porte le gros hero ; ici, droit au catalogue. */}
       <Section
+        titleAs="h1"
         eyebrow={isFr ? "Catalogue formations" : "Training catalogue"}
         title={
           categorie === "metier"
@@ -186,6 +187,15 @@ export function FormationCategorieListing({ categorie, locale }: Props): ReactNo
         }`}
         contentClassName={TIGHT_X}
       >
+        <h2 className="sr-only">
+          {categorie === "metier"
+            ? isFr
+              ? "Les formations IA par métier"
+              : "AI trainings by role"
+            : isFr
+              ? "Les formations IA par secteur d'activité"
+              : "AI trainings by industry"}
+        </h2>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
           {formations.map((f) => (
             <FormationFormatCard key={f.id} formation={f} locale={locale} />

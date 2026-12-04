@@ -520,7 +520,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-dossier-lien": {
     categorie: "recrutement",
     quand:
-      "Bouton « Envoyer le lien du dossier » de la fiche apporteur, après aperçu (le lien part aussi dans l'e-mail « Retenu »)",
+      "Bouton « Envoyer le contrat et les documents » de la fiche apporteur, après aperçu (le lien part aussi dans l'e-mail « Retenu »)",
     destinataire: "l'apporteur retenu qui doit compléter son dossier",
     source: "features/apporteurs-reseau/envois.ts",
   },
@@ -529,6 +529,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Bouton « À compléter » de la vérification d'un dossier signé : pièces à retransmettre et note de Williams",
     destinataire: "l'apporteur dont le dossier est incomplet",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-pieces-a-renvoyer": {
+    categorie: "recrutement",
+    quand:
+      "Bouton « Envoyer » du bloc « Demander les pièces à l'apporteur » de la fiche, après aperçu : pièces à retransmettre et, si le registre est indisponible, justificatif d'immatriculation",
+    destinataire: "l'apporteur dont le dossier signé attend des pièces",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-dossier-refuse": {
@@ -602,6 +609,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur qui a demandé le changement",
     source: "features/apporteurs-reseau/changement-iban.ts",
   },
+  "apporteur-photo-a-refaire": {
+    categorie: "recrutement",
+    quand:
+      "Console, écran « À valider » : « Photo à refaire » sur la photo d'une page Équipe d'apporteur",
+    destinataire: "l'apporteur dont la photo est refusée",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   "apporteur-non-commissionne": {
     categorie: "recrutement",
     quand:
@@ -621,6 +635,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Console, fiche apporteur : « Changer le régime de TVA » enregistré (ou annulé avant sa date d'effet)",
     destinataire: "l'apporteur dont le régime de TVA change",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-kbis-a-deposer": {
+    categorie: "recrutement",
+    quand:
+      "Registre public muet sur le SIREN d'un dossier signé : demande d'un justificatif d'immatriculation (envoi automatique, une fois, relance à 7 jours — pas encore branché)",
+    destinataire: "l'apporteur dont le registre ne confirme pas l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-dossier-recu": {
@@ -658,6 +679,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     categorie: "recrutement",
     quand:
       "Le dirigeant écarte une entreprise présentée (démentie, déjà connue, hors champ) ; envoi éteint tant que APPORTEURS_EMAIL_REFUS n'est pas « true »",
+    destinataire: "l'apporteur qui a présenté l'entreprise",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-proposition-ecartee": {
+    categorie: "recrutement",
+    quand:
+      "Le dirigeant écarte une proposition de rendez-vous (« Ce n'est pas lui ») ; le motif saisi est transmis à l'apporteur",
     destinataire: "l'apporteur qui a présenté l'entreprise",
     source: "features/apporteurs-reseau/envois.ts",
   },
@@ -706,6 +734,34 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Pas encore émis (gabarit en attente) : à terme, bouton console « Envoyer les relevés à tout le monde », une fois par mois, pour le mois précédent",
     destinataire: "l'apporteur dont le relevé du mois a été préparé et vérifié",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-file-attente-premier-rang": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, quand une entreprise déclarée par l'apporteur redevient disponible et qu'il est au premier rang de la file d'attente",
+    destinataire: "l'apporteur au premier rang de la file d'attente de l'article 3.5",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-avenant-propose": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, console « Proposer l'avenant » (avenant 2.8)",
+    destinataire: "l'apporteur dont le contrat signé peut recevoir l'avenant",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-avenant-relance": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, console « Relancer », une seule fois, 14 jours après la proposition",
+    destinataire: "l'apporteur qui n'a pas encore répondu à l'avenant",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-avenant-enregistre": {
+    categorie: "recrutement",
+    quand:
+      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, à l'enregistrement de l'acceptation de l'avenant (date d'effet)",
+    destinataire: "l'apporteur qui a accepté l'avenant",
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-virement-fait": {

@@ -81,7 +81,7 @@ export async function GET(): Promise<Response> {
     "",
     RULE,
     "Licence : texte libre de droits pour citation et reproduction presse.",
-    "Attribution souhaitée : « Axion-IA » ou « cabinet IA Axion-IA ».",
+    "Attribution souhaitée : « Axion-IA ».",
     "",
   ].join("\n");
 

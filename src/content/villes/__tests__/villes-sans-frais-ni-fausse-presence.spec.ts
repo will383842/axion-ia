@@ -17,6 +17,7 @@ const SOURCES: ReadonlyArray<string> = [
     .filter((n) => n.endsWith(".ts") && n !== "index.ts" && n !== "types.ts")
     .map((n) => `fiches-locales/${n}`),
   "journee-ia-locale.ts",
+  "exemples-ia.ts",
 ].sort();
 
 const estCommentaire = (l: string) => /^\s*(\/\/|\/?\*)/.test(l);
@@ -363,6 +364,8 @@ describe("villes · ni frais de déplacement, ni fausse présence, ni Grenoble",
     vide(fautesPages(/Grenoble/u)));
 
   it("« Grenoble » n'apparaît que sur la page de Grenoble", () => {
-    expect(fautes(/Grenoble/u, (f) => f === "copy/grenoble.ts")).toEqual([]);
+    expect(
+      fautes(/Grenoble/u, (f) => f === "copy/grenoble.ts" || f === "fiches-locales/grenoble.ts"),
+    ).toEqual([]);
   });
 });

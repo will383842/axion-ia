@@ -3,6 +3,7 @@
 // (cf. `src/server/queue/lib/sentry-worker.ts`) : on passe donc par `captureWorkerError`,
 // qui sait résoudre la fonction par l'autre chemin et ne lève jamais.
 
+import { erreurNeutre } from "./nom-erreur-neutre";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
 /**
@@ -11,11 +12,12 @@ import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
  */
 export function signalerErreurReseau(contexte: string, err: unknown): void {
   try {
-    const source = err instanceof Error ? err : new Error(String(err));
-    const erreur = new Error(`[${contexte}] ${source.message}`);
-    erreur.name = source.name;
-    if (source.stack) erreur.stack = source.stack;
-    captureWorkerError("apporteur-crons", "apporteur-crons", undefined, erreur);
+    // NOM de l'erreur seulement : ni message, ni pile, ni jeton (voir nom-erreur-neutre.ts).
+    // Seul survit un numéro de pièce (AXI-APP-AAAA-NNNN) : motif strict, aucune donnée personnelle.
+    const pieces =
+      err instanceof Error ? [...new Set(err.message.match(/AXI-APP-\d{4}-\d{4}/g) ?? [])] : [];
+    const complet = pieces.length > 0 ? `${contexte} ${pieces.join(" ")}` : contexte;
+    captureWorkerError("apporteur-crons", "apporteur-crons", undefined, erreurNeutre(err, complet));
   } catch {
     // Observabilité : jamais bloquante.
   }

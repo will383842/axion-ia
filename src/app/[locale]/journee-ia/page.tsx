@@ -16,6 +16,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import {
@@ -52,6 +53,7 @@ import { buildProductMetadata } from "@/lib/seo";
 
 import { CarteDesGains } from "./_composants/CarteDesGains";
 import {
+  altIllustrationSecteur,
   CONTENU,
   DEBUT_PROMESSE,
   DESCRIPTION_META,
@@ -514,7 +516,7 @@ export default async function JourneeIaPage({ params }: Props) {
                 >
                   <Image
                     src={`/illustrations/secteurs/${e.image}.avif`}
-                    alt=""
+                    alt={altIllustrationSecteur(e.secteur)}
                     width={1600}
                     height={1000}
                     loading="lazy"
@@ -950,6 +952,9 @@ export default async function JourneeIaPage({ params }: Props) {
           </div>
         </Container>
       </section>
+
+      {/* Infographies reçues pour cette page — avant l'appel final. */}
+      <InfographiesDeLaPage chemin="/fr/journee-ia" locale="fr" />
 
       {/* 10. APPEL FINAL */}
       <section

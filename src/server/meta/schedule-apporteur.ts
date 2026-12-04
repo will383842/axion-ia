@@ -31,6 +31,7 @@ import { SITE_URL } from "@/lib/site-url";
 import { leadCompteChezMeta } from "@/lib/commercial-application/lead-apporteur";
 import { VSL_MERCI_PATH } from "@/lib/commercial-application/vsl-apporteur";
 import { envoyerEvenementMeta, type ResultatEnvoiMeta } from "./conversions-api";
+import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 
 export type ConsentPubFiche = "accepted" | "declined" | "unknown";
 
@@ -103,7 +104,7 @@ export async function envoyerScheduleApporteur(
     if (!fiche) return { envoye: false, motif: "fiche_introuvable" };
     details = fiche.details;
   } catch (err) {
-    console.warn("[meta-schedule] fiche illisible", err instanceof Error ? err.message : err);
+    console.warn("[meta-schedule] fiche illisible", nomErreurNeutre(err));
     return { envoye: false, motif: "base_indisponible" };
   }
 

@@ -58,9 +58,50 @@ describe("la migration du relevé mensuel est additive", () => {
       .filter((d) => /^\d{14}_/.test(d))
       .sort();
     expect(toutes).toContain(NOM);
-    // Seule la migration additive de pilotage SEO (nouvelles tables) peut la suivre.
+    // Seules les migrations additives de pilotage SEO, de robots d'IA, de chaîne éditoriale, de la porte qualité Q1, du contrôle du registre des apporteurs, des annexes versionnées, de l'invitation d'équipe, des annulations de rendez-vous et de la purge RGPD (nouvelles tables) peuvent la suivre.
     expect(toutes.slice(toutes.indexOf(NOM) + 1)).toEqual(
-      toutes.slice(toutes.indexOf(NOM) + 1).filter((d) => d.endsWith("_pilotage_seo_mesure")),
+      toutes
+        .slice(toutes.indexOf(NOM) + 1)
+        .filter((d) =>
+          [
+            "_pilotage_seo_mesure",
+            "_chaine_editoriale_tables",
+            "_porte_qualite_tables",
+            "_apporteurs_controle_registre",
+            "_apporteurs_annexes_versionnees",
+            "_team_invite_envoi",
+            "_apporteurs_annulations_rendez_vous",
+            "_pilotage_seo_robots_ia",
+            "_apporteurs_purge_rgpd",
+            "_apporteurs_rotation_rib",
+            "_apporteurs_numeros_pieces_uniques",
+            "_apporteurs_numeros_pieces_reservation",
+            "_apporteurs_challenges_primes",
+            "_apporteurs_file_attente",
+            "_apporteurs_presentation_registre",
+            "_maj_8_articles_2027",
+            "_dette_null_8_articles_2027",
+            "_team_members_page_apporteur",
+            "_g9_3_galerie_doublons_renommages",
+            "_epingles_sur_page",
+            "_image_bank_faq_liens_fiche",
+            "_piece_apporteur_type_autre",
+            "_piece_apporteur_type_photo",
+            "_emails_zoho_envoyes",
+            "_cible_effacement_zoho_envoyes",
+            "_neutralisation_sans_suppression",
+            "_cible_effacement_email_outbox",
+            "_contenu_rendez_vous_origines",
+            "_porte_qualite_content_intentions",
+            "_pilotage_seo_geo_panel",
+            "_apporteurs_avenants",
+            "_apporteurs_prise_en_charge_societe",
+            "_pilotage_seo_journal",
+            "_bing_pages_semaine",
+            "_refus_reecriture",
+            "_regroupement_articles_choisir_formation_ia",
+          ].some((s) => d.endsWith(s)),
+        ),
     );
     expect(NOM.slice(0, 14) > "20261127160000").toBe(true);
   });

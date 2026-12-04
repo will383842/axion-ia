@@ -88,8 +88,9 @@ describe("porte de qualité · critères", () => {
     const N = 400;
     const texte = (debut: number, n: number) =>
       Array.from({ length: n }, (_, i) => mot(debut + i)).join(" ");
+    const { identite: _sansIdentite, ...baseSansIdentite } = base;
     const synth = (slug: string, nom: string, prose: string): FicheLocale => ({
-      ...base,
+      ...baseSansIdentite,
       slug,
       nomVille: nom,
       prose: { tissu: prose, ecosysteme: "", zone: "" },
@@ -181,6 +182,15 @@ describe("porte de qualité · villes indexées et cliquet", () => {
     expect(new Set(VILLES_INDEXEES_SANS_FICHE).size).toBe(VILLES_INDEXEES_SANS_FICHE.length);
   });
 
+  it("cliquet à zéro : aucune fiche sous le seuil, chacune dépasse 250 mots propres", () => {
+    expect(Object.keys(FICHES_SOUS_LE_SEUIL)).toEqual([]);
+    for (const f of FICHES) {
+      expect(echecs(f.slug, FICHES_LOCALES), f.slug).toEqual([]);
+      const autres = FICHES.filter((g) => g.slug !== f.slug);
+      expect(motsPropres(f, autres), f.slug).toBeGreaterThanOrEqual(SEUILS_QUALITE.motsPropresMin);
+    }
+  });
+
   it("cliquet par contenu : fiches sous le seuil = sous-ensemble de la liste initiale (slugs et critères)", () => {
     const INITIALE: Record<string, string[]> = {
       marseille: ["M"],
@@ -206,13 +216,12 @@ describe("porte de qualité · villes indexées et cliquet", () => {
     }
   });
 
-  it("cliquet par nombre : jamais plus de 29 sans fiche, plus la seule ville du siège", () => {
+  it("cliquet par nombre : jamais plus de 13 sans fiche ; la ville du siège a désormais la sienne", () => {
     expect(VILLES_HORS_MAILLAGE.size).toBe(1);
-    expect(VILLES_INDEXEES_SANS_FICHE.length).toBeLessThanOrEqual(29);
+    expect(VILLES_INDEXEES_SANS_FICHE.length).toBeLessThanOrEqual(13);
     const sansFiche = VILLES_INDEXEES_SLUGS.filter((s) => !FICHES_LOCALES[s]);
-    expect(sansFiche.sort()).toEqual(
-      [...VILLES_INDEXEES_SANS_FICHE, ...VILLES_HORS_MAILLAGE].sort(),
-    );
+    expect(sansFiche.sort()).toEqual([...VILLES_INDEXEES_SANS_FICHE].sort());
+    for (const s of VILLES_HORS_MAILLAGE) expect(FICHES_LOCALES[s], s).toBeDefined();
   });
 
   it("cliquet par contenu : tout slug de la liste figurait dans la liste du 27/11/2026", () => {

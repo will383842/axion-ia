@@ -101,6 +101,7 @@ describe("D10 : registre muet, saisie manuelle gardée mais dossier à contrôle
     expect(r).toEqual({ ok: true });
     expect(h.enregistrerActivite.mock.calls[0]![1]).toMatchObject({
       registreIndisponible: true,
+      registreRaison: "indisponible",
       denomination: "Ma société",
       codeNaf: null,
     });
@@ -109,7 +110,10 @@ describe("D10 : registre muet, saisie manuelle gardée mais dossier à contrôle
   it("entreprise introuvable au registre : même marqueur", async () => {
     h.lireEntrepriseParSiren.mockResolvedValue({ ok: false, raison: "introuvable" });
     await enregistrerActiviteAction(formulaire());
-    expect(h.enregistrerActivite.mock.calls[0]![1].registreIndisponible).toBe(true);
+    expect(h.enregistrerActivite.mock.calls[0]![1]).toMatchObject({
+      registreIndisponible: true,
+      registreRaison: "introuvable",
+    });
   });
 
   it("registre qui répond : pas de marqueur (et un éventuel ancien est retiré)", async () => {

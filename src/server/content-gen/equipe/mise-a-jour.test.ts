@@ -200,6 +200,28 @@ describe("mise à jour de l'équipe éditoriale", () => {
     expect((await executerMiseAJour(demande(), d)).statut).toBe("relecture-humaine");
     expect(d.enregistrer).not.toHaveBeenCalled();
   });
+
+  it("porte qualité (Q15) : un refus laisse l'article en relecture humaine, rien n'est écrasé", async () => {
+    const porte = vi.fn().mockResolvedValue({ autorise: false, raison: "B01 : doctrine" });
+    const d = deps({ porte });
+    const r = await executerMiseAJour(demande(), d);
+    expect(r.statut).toBe("relecture-humaine");
+    expect(r.raison).toContain("Porte qualité");
+    expect(porte).toHaveBeenCalledWith({
+      articleId: "a1",
+      ancienHtml: HTML,
+      nouveauHtml: expect.any(String),
+    });
+    expect(d.enregistrer).not.toHaveBeenCalled();
+  });
+
+  it("porte qualité (Q15) : une autorisation laisse l'écriture se faire", async () => {
+    const porte = vi.fn().mockResolvedValue({ autorise: true });
+    const d = deps({ porte });
+    expect((await executerMiseAJour(demande(), d)).statut).toBe("mis-a-jour");
+    expect(porte).toHaveBeenCalledTimes(1);
+    expect(d.enregistrer).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("garde-fous ajoutés après relecture", () => {

@@ -214,9 +214,11 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   ),
   "apporteur-dossier-lien": "Apporteur : lien de son dossier en ligne",
   "apporteur-dossier-a-completer": "Apporteur : dossier à compléter",
+  "apporteur-pieces-a-renvoyer": "Apporteur : pièces à renvoyer",
   "apporteur-dossier-refuse": "Apporteur : dossier non retenu",
   "apporteur-dossier-a-verifier": "Alerte interne : dossier apporteur à vérifier",
   "apporteur-dossier-recu": "Apporteur : dossier bien reçu (à sa signature)",
+  "apporteur-kbis-a-deposer": "Apporteur : Kbis à déposer",
   "apporteur-non-commissionne": "Apporteur : produit hors grille constaté non commissionné (A1.7)",
   "apporteur-commission-suspension":
     "Apporteur : commission suspendue, puis libérée (contestation du client)",
@@ -228,6 +230,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-compte-change": "Apporteur : compte bancaire changé",
   "apporteur-compte-refuse": "Apporteur : changement de compte refusé",
   "apporteur-compte-expire": "Apporteur : demande de changement de compte non confirmée",
+  "apporteur-photo-a-refaire": "Apporteur : photo de la page Équipe à refaire",
   "apporteur-manquement": "Apporteur : manquement ou fraude notifié avec les faits (art. 4.5 bis)",
   "apporteur-commission-avoir-client":
     "Apporteur : commission réduite, annulée, retenue ou reprise après l'avoir du client (art. 4.5)",
@@ -244,7 +247,14 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-attribution-confirmee": "Apporteur : attribution confirmée ou protection prolongée",
   "apporteur-releve": "Apporteur : commission facturée et autofacture",
   "apporteur-releve-mensuel": "Apporteur : relevé mensuel de ses commissions (récapitulatif)",
+  "apporteur-file-attente-premier-rang":
+    "Apporteur : une entreprise qu'il avait déclarée est de nouveau disponible (file d'attente, art. 3.5)",
   "apporteur-virement-fait": "Apporteur : virement de commission confirmé",
+  "apporteur-avenant-propose":
+    "Apporteur : une mise à jour de son contrat lui est proposée (avenant 2.8)",
+  "apporteur-avenant-relance":
+    "Apporteur : rappel unique de la mise à jour de son contrat (avenant 2.8)",
+  "apporteur-avenant-enregistre": "Apporteur : son acceptation de l'avenant 2.8 est enregistrée",
   "apporteur-lien-espace":
     "Apporteur : lien de son espace, à sa demande ou envoyé depuis la console",
   "devis-envoi": "Envoi d'un devis",

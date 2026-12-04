@@ -37,6 +37,8 @@ describe("job porteur de la mise à jour réelle", () => {
     articleId: "art-1",
     titre: "Titre",
     motCle: "audit ia",
+    contentType: "blog_article",
+    datePublication: "2026-10-01T00:00:00.000Z",
     carte,
     urlDe: async () => undefined,
   };

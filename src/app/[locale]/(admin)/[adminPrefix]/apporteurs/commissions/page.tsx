@@ -40,6 +40,7 @@ import { dateFr, etatEcheances } from "@/features/apporteurs-reseau/autofacture-
 import {
   euros,
   PALIER_CONFERENCE,
+  FORFAIT_CONFERENCE_CENTS,
   PALIER_JOURNEE_IA,
   FORFAIT_JOURNEE_IA_CENTS,
   PALIERS_FORMATION,
@@ -52,6 +53,9 @@ import { CommandeAAttribuer } from "@/components/admin/apporteurs/CommandeAAttri
 import { lireCommandesAAttribuer } from "@/features/apporteurs-reseau/commandes-a-attribuer";
 import { relanceAttributionDue } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { peutEngager } from "@/server/auth/habilitations";
+import { ouvrirRibAVirerAction } from "@/features/apporteurs-reseau/actions-commissions";
+import { changementIbanActif } from "@/features/apporteurs-reseau/interrupteur-changement-iban";
+import { enrichirVirements } from "@/features/apporteurs-reseau/virement-compte";
 import { gardePage } from "@/server/auth/garde-page";
 import type { StatutCommissionApporteur } from "../../../../../../../prisma/generated/client";
 
@@ -145,6 +149,15 @@ const PALIERS = [
   },
 ];
 const PALIERS_JOURNEE_IA = PALIERS.filter((p) => p.id === PALIER_JOURNEE_IA);
+// Ligne de conférence « à qualifier » (nombre illisible au devis) : le palier conférence, sinon Journée IA.
+const PALIERS_CONFERENCE = [
+  {
+    id: PALIER_CONFERENCE,
+    libelle: "Conférence, forfait par conférence",
+    detail: `${euros(FORFAIT_CONFERENCE_CENTS)} par conférence (contrats 2.3 à 2.6, ou commande signée avant le 26/11/2026), jamais plus que le HT (quantité = nombre de conférences)`,
+  },
+  ...PALIERS_JOURNEE_IA,
+];
 
 export default async function CommissionsApporteursPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
@@ -164,6 +177,9 @@ export default async function CommissionsApporteursPage({ params, searchParams }
     lireCommissions(onglet, page),
     lireVirementsAFaire(),
   ]);
+  // Lot 7 : gel (demande de changement de compte ouverte) et compte à virer masqué, par ligne.
+  const enrichis = await enrichirVirements(virements, maintenant);
+  const controleFin4 = changementIbanActif();
   const annee = maintenant.getUTCFullYear();
 
   return (
@@ -246,37 +262,74 @@ export default async function CommissionsApporteursPage({ params, searchParams }
           </p>
         ) : (
           <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
-            {virements.map((v) => (
-              <li
-                key={v.numero}
-                className="flex flex-wrap items-center justify-between gap-[var(--space-admin-3)] py-[var(--space-admin-3)]"
-              >
-                <div>
-                  <Link
-                    href={`/fr/${adminPrefix}/apporteurs/${v.apporteurId}`}
-                    className="font-medium"
-                  >
-                    {v.apporteur}
-                  </Link>
-                  <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-                    {euros(v.totalCents)} · {v.lignes} ligne(s) ·{" "}
-                    <LienPdf numero={v.numero} base={base} />
-                  </p>
-                  <Echeances
-                    emission={v.emissionAt}
-                    maintenant={maintenant}
-                    paiementIntegral={v.paiementIntegralAt}
-                  />
-                </div>
-                {peutPayer ? (
-                  <VerserForm
-                    apporteurId={v.apporteurId}
-                    numero={v.numero}
-                    montant={euros(v.totalCents)}
-                  />
-                ) : null}
-              </li>
-            ))}
+            {virements.map((v) => {
+              const e = enrichis.get(v.numero);
+              const gel = e?.gel ?? null;
+              return (
+                <li
+                  key={v.numero}
+                  className="flex flex-wrap items-center justify-between gap-[var(--space-admin-3)] py-[var(--space-admin-3)]"
+                  style={gel ? { opacity: 0.6 } : undefined}
+                >
+                  <div>
+                    <Link
+                      href={`/fr/${adminPrefix}/apporteurs/${v.apporteurId}`}
+                      className="font-medium"
+                    >
+                      {v.apporteur}
+                    </Link>
+                    <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                      {euros(v.totalCents)} · {v.lignes} ligne(s) ·{" "}
+                      <LienPdf numero={v.numero} base={base} />
+                    </p>
+                    <Echeances
+                      emission={v.emissionAt}
+                      maintenant={maintenant}
+                      paiementIntegral={v.paiementIntegralAt}
+                    />
+                    {gel ? (
+                      <p
+                        role="status"
+                        className={`text-[length:var(--text-admin-sm)] ${gel.rouge ? "font-semibold" : ""}`}
+                        style={gel.rouge ? { color: "var(--color-admin-destructive)" } : undefined}
+                      >
+                        <strong>Virements gelés.</strong> Changement de compte demandé le{" "}
+                        {dateFr(gel.demandeeAt)}. Aucun virement ne part pour cet apporteur tant que
+                        le nouveau compte n&apos;est pas validé ou la demande refusée. Plus proche
+                        échéance parmi les lignes gelées : {dateFr(gel.plusProcheEcheance)}
+                        {gel.rouge ? " (à 5 jours ou moins, ou dépassée)" : ""}.
+                      </p>
+                    ) : e?.compteFin4 ? (
+                      <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                        Compte de la fiche : se termine par {e.compteFin4}
+                      </p>
+                    ) : null}
+                  </div>
+                  {peutPayer && !gel ? (
+                    <div className="flex flex-col gap-[var(--space-admin-2)]">
+                      <form action={ouvrirRibAVirerAction}>
+                        <input type="hidden" name="apporteurId" value={v.apporteurId} />
+                        <button type="submit" className="admin-button-secondary">
+                          Ouvrir le RIB à virer
+                        </button>
+                        <p className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+                          L&apos;IBAN n&apos;est jamais affiché dans cette page : lisez-le sur le
+                          RIB. Cette ouverture est enregistrée.
+                        </p>
+                      </form>
+                      <VerserForm
+                        apporteurId={v.apporteurId}
+                        numero={v.numero}
+                        montant={euros(v.totalCents)}
+                        fin4Exigee={controleFin4 || e?.precedentFin4 != null}
+                        compteFin4={e?.compteFin4 ?? null}
+                        precedentFin4={e?.precedentFin4 ?? null}
+                      />
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         )}
       </AdminCard>
@@ -381,8 +434,22 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                         .
                       </p>
                       {peutPayer && !c.autofactureNumero ? (
-                        <form action={annulerRealisationAction}>
+                        <form
+                          action={annulerRealisationAction}
+                          className="flex flex-wrap items-end gap-[var(--space-admin-2)]"
+                        >
                           <input type="hidden" name="id" value={c.id} />
+                          <label className="flex flex-col gap-1 text-[length:var(--text-admin-sm)]">
+                            Motif de l&apos;annulation
+                            <input
+                              type="text"
+                              name="motif"
+                              required
+                              minLength={3}
+                              maxLength={500}
+                              className="admin-input"
+                            />
+                          </label>
                           <button type="submit" className="admin-button-secondary">
                             Annuler
                           </button>
@@ -601,7 +668,10 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                 !c.parrainage &&
                 c.activite !== "formation" &&
                 peutPayer ? (
-                  <QualifierForm id={c.id} paliers={PALIERS_JOURNEE_IA} />
+                  <QualifierForm
+                    id={c.id}
+                    paliers={c.activite === "conference" ? PALIERS_CONFERENCE : PALIERS_JOURNEE_IA}
+                  />
                 ) : null}
                 {c.statut === "a_qualifier" && c.parrainage ? (
                   <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
@@ -627,7 +697,9 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                         <option value="un_a_un">1-to-1 (aucune commission)</option>
                         <option value="audit">Audit (30 %)</option>
                         <option value="implementation">Intégration (15 %)</option>
-                        <option value="conference">Conférence (aucune commission)</option>
+                        <option value="conference">
+                          Conférence (500 € par conférence en 2.6, aucune en 2.8)
+                        </option>
                         <option value="site_web">Site web (15 %)</option>
                       </select>
                     </label>

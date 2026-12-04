@@ -31,6 +31,7 @@ vi.mock("@/lib/prisma", () => ({
     presentationEntreprise: { findUnique: (...a: unknown[]) => h.presentation(...a) },
     apporteurReseau: { findUnique: (...a: unknown[]) => h.apporteur(...a) },
     emailLog: { findFirst: async () => null },
+    presentationReservation: { findMany: async () => [] },
   },
 }));
 vi.mock("../donnees", () => ({

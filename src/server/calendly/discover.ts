@@ -29,7 +29,7 @@
 // Comme le reste de `src/server/calendly/`, tout est INERTE sans
 // `CALENDLY_API_TOKEN` : aucune requête n'est émise.
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { prisma } from "@/lib/prisma";
 import { syncCalendlyEventToCrm } from "@/server/crm-sync";
 import { notifierSelonMode, type OptionsNotifier } from "@/server/notifications/mode-envoi";
@@ -331,7 +331,7 @@ export async function discoverNewCalendlyEvents(
     try {
       known = await prisma.calendlyEvent.findFirst({ where: { eventUri }, select: { id: true } });
     } catch (e) {
-      Sentry.captureException(e);
+      capturerException(e);
       return { ok: false, scanned: collection.length, created, reason: "db_read_failed" };
     }
     if (known) continue;
@@ -398,7 +398,7 @@ export async function discoverNewCalendlyEvents(
       // et notre écriture. C'est exactement le doublon que la contrainte UNIQUE
       // est là pour empêcher — pas une erreur.
       if ((e as { code?: unknown })?.code === "P2002") continue;
-      Sentry.captureException(e);
+      capturerException(e);
       return { ok: false, scanned: collection.length, created, reason: "db_write_failed" };
     }
 
@@ -499,7 +499,7 @@ export async function discoverNewCalendlyEvents(
         "calendly-discover",
       );
     } catch (e) {
-      Sentry.captureException(e);
+      capturerException(e);
     }
 
     // Couleur du format dans l'agenda Google — best-effort, jamais bloquant.
@@ -511,7 +511,7 @@ export async function discoverNewCalendlyEvents(
       try {
         await colorerReservationCalendly(start, COULEUR_GOOGLE_CANAL[format]);
       } catch (e) {
-        Sentry.captureException(e);
+        capturerException(e);
       }
     }
   }

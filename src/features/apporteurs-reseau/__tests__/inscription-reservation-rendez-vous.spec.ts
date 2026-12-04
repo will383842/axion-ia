@@ -27,6 +27,7 @@ const db = vi.hoisted(() => ({
   reservations: [] as Array<{ presentationId: string; regle: string; reserveeJusquAt: Date }>,
   etabs: new Map<string, { siret: string; entreprise: boolean; exclus: string[] }>(),
   signatures: new Map<string, unknown>(),
+  avenants: new Map<string, unknown>(),
   tableReservationAbsente: false,
   n: 0,
 }));
@@ -101,12 +102,17 @@ vi.mock("@/lib/prisma", () => ({
     },
     presentationEntreprise: presentationApi,
     presentationReservation: reservationApi,
+    apporteurAvenant: {
+      findFirst: async (a: { where: { apporteurId: string } }) =>
+        db.avenants.get(a.where.apporteurId) ?? null,
+    },
     $transaction: async (f: (t: unknown) => unknown) => {
       // Une transaction qui échoue annule tout ce qu'elle a écrit.
       const avant = [db.presentations.length, db.reservations.length, db.etabs.size] as const;
       const etabsAvant = new Map(db.etabs);
       try {
         return await f({
+          $executeRaw: async () => 0,
           presentationEntreprise: presentationApi,
           presentationReservation: reservationApi,
         });
@@ -148,6 +154,7 @@ beforeEach(() => {
   db.reservations.length = 0;
   db.etabs.clear();
   db.signatures.clear();
+  db.avenants.clear();
   db.tableReservationAbsente = false;
   db.n = 0;
   db.signatures.set(A28, { version: "2.8" });
@@ -196,6 +203,45 @@ describe("inscription de la réservation à la création", () => {
   it("table absente mais signataire 2.6 : la création réussit comme avant", async () => {
     db.tableReservationAbsente = true;
     expect((await creerPresentation(saisie(A26), T0)).ok).toBe(true);
+  });
+});
+
+describe("avenant 2.8 enregistré : la déclaration suit la 2.8 après la date d'effet", () => {
+  const avenant28 = (o: Record<string, unknown> = {}) => ({
+    statut: "enregistre",
+    enregistreAt: new Date("2026-11-01T09:00:00Z"),
+    versionCible: "2.8",
+    texteAvenant: "Avenant 2.8.",
+    ...o,
+  });
+
+  it("signataire 2.6 + avenant enregistré, déclaration APRÈS l'effet : une ligne « rendez_vous »", async () => {
+    db.avenants.set(A26, avenant28());
+    const r = await creerPresentation(saisie(A26), T0);
+    expect(r.ok).toBe(true);
+    expect(db.reservations).toHaveLength(1);
+    expect(db.reservations[0]!.regle).toBe("rendez_vous");
+    expect(db.reservations[0]!.reserveeJusquAt).toEqual(finReservation(T0));
+  });
+
+  it("avenant enregistré mais déclaration AVANT la date d'effet : aucune ligne (rien ne change)", async () => {
+    // Date d'effet FUTURE : la déclaration du jour est antérieure à l'effet.
+    db.avenants.set(A26, avenant28({ enregistreAt: new Date("2026-12-15T09:00:00Z") }));
+    const r = await creerPresentation(saisie(A26), T0);
+    expect(r.ok).toBe(true);
+    expect(db.reservations).toHaveLength(0);
+  });
+
+  it("avenant non enregistré (accepte) : aucune ligne", async () => {
+    db.avenants.set(A26, avenant28({ statut: "accepte", enregistreAt: null }));
+    const r = await creerPresentation(saisie(A26), T0);
+    expect(r.ok).toBe(true);
+    expect(db.reservations).toHaveLength(0);
+  });
+
+  it("sans avenant : signataire 2.6 inchangé (aucune ligne)", async () => {
+    expect((await creerPresentation(saisie(A26), T0)).ok).toBe(true);
+    expect(db.reservations).toHaveLength(0);
   });
 });
 

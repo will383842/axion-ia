@@ -17,9 +17,14 @@ vi.mock("@/server/notifications/dedup", () => ({
   libererDedup: (...a: unknown[]) => libererDedup(...a),
 }));
 
-import { alerterContresignature, alerterSignatureApporteur } from "../alerte-telegram";
+import {
+  alerterContresignature,
+  alerterEntreprisePresentee,
+  alerterSignatureApporteur,
+} from "../alerte-telegram";
 
 const SALON = "-100000000001";
+const SALON_PRESENTATIONS = "-100000000003";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -27,6 +32,7 @@ beforeEach(() => {
   for (const k of Object.keys(process.env)) if (k.startsWith("TELEGRAM_")) delete process.env[k];
   process.env["TELEGRAM_BOT_TOKEN"] = "123:jeton-fictif";
   process.env["TELEGRAM_CHAT_ID_APPORTEURS"] = SALON;
+  process.env["TELEGRAM_CHAT_ID_PRESENTATIONS"] = SALON_PRESENTATIONS;
   process.env["TELEGRAM_CHAT_ID_MESSAGES"] = "-100000000002";
   isDuplicate.mockResolvedValue(false);
   sendTelegramRaw.mockResolvedValue(true);
@@ -82,6 +88,55 @@ describe("alerte Telegram — signature", () => {
     delete process.env["TELEGRAM_BOT_TOKEN"];
     expect(await alerterSignatureApporteur(SIGNATURE)).toBe("non_configure");
     expect(sendTelegramRaw).not.toHaveBeenCalled();
+  });
+});
+
+describe("alerte Telegram — entreprise présentée", () => {
+  const PRESENTATION = {
+    presentationId: "pres-1",
+    denomination: "Boulangerie Martin",
+    ville: "Grenoble",
+    recueAt: new Date("2026-10-05T12:30:00Z"), // 14:30 à Paris (heure d'été)
+    prenom: "Éloïse",
+    nom: "Lefèvre",
+    lienConsole: "https://exemple.test/admin/apporteurs/entreprises?onglet=a-traiter",
+  };
+
+  it("part dans le salon Présentations, avec prénom + initiale et la date de Paris", async () => {
+    expect(await alerterEntreprisePresentee(PRESENTATION)).toBe("envoye");
+    expect(sendTelegramRaw).toHaveBeenCalledTimes(1);
+    const arg = sendTelegramRaw.mock.calls[0]![0] as { text: string; chatId: string };
+    expect(arg.chatId).toBe(SALON_PRESENTATIONS);
+    expect(arg.text).toBe(
+      "🏢 Entreprise présentée : Boulangerie Martin (Grenoble) · par Éloïse L. · le 05/10/2026 à 14:30 (Paris) · https://exemple.test/admin/apporteurs/entreprises?onglet=a-traiter",
+    );
+  });
+
+  it("🔴 aucun nom complet dans le texte", async () => {
+    await alerterEntreprisePresentee(PRESENTATION);
+    const arg = sendTelegramRaw.mock.calls[0]![0] as { text: string };
+    expect(arg.text).not.toContain("Lefèvre");
+    expect(arg.text).toContain("Éloïse L.");
+  });
+
+  it("ville absente : « ville inconnue », rien d'autre ne change", async () => {
+    await alerterEntreprisePresentee({ ...PRESENTATION, ville: null });
+    const arg = sendTelegramRaw.mock.calls[0]![0] as { text: string };
+    expect(arg.text).toContain("(ville inconnue)");
+  });
+
+  it("variable absente : rien n'est envoyé, pas de Sentry — et surtout pas dans Apporteurs", async () => {
+    delete process.env["TELEGRAM_CHAT_ID_PRESENTATIONS"];
+    expect(await alerterEntreprisePresentee(PRESENTATION)).toBe("non_configure");
+    expect(sendTelegramRaw).not.toHaveBeenCalled();
+    expect(captureMessage).not.toHaveBeenCalled();
+  });
+
+  it("idempotence : la seconde alerte de la même présentation est dédoublonnée", async () => {
+    isDuplicate.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    expect(await alerterEntreprisePresentee(PRESENTATION)).toBe("envoye");
+    expect(await alerterEntreprisePresentee(PRESENTATION)).toBe("deja_envoye");
+    expect(sendTelegramRaw).toHaveBeenCalledTimes(1);
   });
 });
 

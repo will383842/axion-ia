@@ -38,7 +38,7 @@ export async function alerterPieceVigilance(pieceId: string): Promise<boolean> {
       statut: true,
       deposeeAt: true,
       apporteurId: true,
-      apporteur: { select: { prenom: true, nom: true } },
+      apporteur: { select: { prenom: true, nom: true, statut: true } },
     },
   });
   if (!p || p.statut !== "deposee") return false;
@@ -46,15 +46,22 @@ export async function alerterPieceVigilance(pieceId: string): Promise<boolean> {
     .filter(Boolean)
     .join(" ");
   const piece = LIBELLE_PIECE[p.type as TypePiece] ?? p.type;
+  // Extrait d'immatriculation déposé AVANT la signature du contrat (lot 39) : ce n'est pas une
+  // pièce de vigilance, c'est le Kbis qui permet la contresignature quand le registre est muet.
+  const kbisAvantSignature = p.type === "immatriculation" && p.apporteur.statut !== "signe";
   const r = await enqueueEmail(
     "qualiopi-alerte-interne",
     destinataireAlertesInternes(),
     "fr",
     {
       niveau: "important",
-      code: "apporteur_piece_vigilance_deposee",
-      titre: `Pièce de vigilance déposée : ${nom || "un apporteur"}`,
-      message: `${nom || "Un apporteur"} a déposé : ${piece.toLowerCase()}. À vérifier depuis sa fiche : ses commissions en attente sont libérées dès que les deux pièces sont jugées conformes.`,
+      code: kbisAvantSignature ? "apporteur_kbis_depose" : "apporteur_piece_vigilance_deposee",
+      titre: kbisAvantSignature
+        ? `Kbis déposé : ${nom || "un apporteur"}`
+        : `Pièce de vigilance déposée : ${nom || "un apporteur"}`,
+      message: kbisAvantSignature
+        ? `${nom || "Un apporteur"} a déposé son extrait Kbis. À juger depuis sa fiche (onglet « Pièces ») : la contresignature attend ce Kbis tant que le registre public ne confirme pas le SIREN.`
+        : `${nom || "Un apporteur"} a déposé : ${piece.toLowerCase()}. À vérifier depuis sa fiche : ses commissions en attente sont libérées dès que les deux pièces sont jugées conformes.`,
       cibleType: "ApporteurReseau",
       cibleId: p.apporteurId,
       createdAt: p.deposeeAt.toLocaleDateString("fr-FR"),

@@ -74,6 +74,7 @@ export type WorkerName =
   | "observatoire-snapshot"
   // Sprint Final 2026-05-22 (P1-2 ratchet Sentry 17/33 → 33/33 audit final)
   | "google-indexing"
+  | "sitemap-submit"
   | "keyword-sync"
   | "content-monitoring"
   | "news-lifecycle"
@@ -96,6 +97,10 @@ export type WorkerName =
   // Onglet « Toutes les URLs » 2026-06-08
   | "site-route-discovery"
   | "site-route-gsc"
+  // Pilotage SEO (P4) — collecte Search Console, rattrapage, purge
+  | "seo-pilotage"
+  | "chaine-suivi"
+  | "chaine-analyse"
   // Chatbot (T-05) — ingestion RAG chat_kb_chunks
   | "chatbot-ingest"
   // Sprint v7 Phase 9 — GSC HCU monitoring daily cron
@@ -129,7 +134,13 @@ export type WorkerName =
   // Chantier visio (PR 4, 2026-09-29) — balayage du dossier client (5 min)
   | "visio-balayage"
   // Chantier visio (PR 6, 2026-09-29) — transcription et compte rendu (file `visio`)
-  | "visio";
+  | "visio"
+  // Porte qualité — cohortes (Q12, 2026-11-28) — instantané hebdomadaire (file `content-cohortes`)
+  | "content-cohortes"
+  // Réécriture des articles « cas » (2026-11-29) — une réécriture par jour (file `cas-reecriture`)
+  | "file-reecriture-cas"
+  // Mise à jour ciblée d'articles publiés (2026-11-30) — file `maj-articles`
+  | "file-maj-articles";
 
 /**
  * Resout `captureException`, en contournant les exports conditionnels du paquet.

@@ -19,6 +19,7 @@ const db = vi.hoisted(() => ({
   lignes: [] as unknown[],
   devis: [] as unknown[],
   apporteurs: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
+  avenants: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
   alertes: [] as Array<{
     gabarit: string;
     to: unknown;
@@ -57,6 +58,7 @@ vi.mock("../facturation", () => ({
   })),
 }));
 vi.mock("../hors-grille", () => ({ alerterHorsGrille: vi.fn(async () => 0) }));
+vi.mock("../controle-registre", () => ({ controlerRegistreApporteurs: vi.fn(async () => 0) }));
 vi.mock("../manquement", () => ({ regenererAvoirsSansPiece: vi.fn(async () => 0) }));
 vi.mock("../pieces-chiffrement", () => ({ chiffrerPiecesEnClair: vi.fn(async () => 0) }));
 vi.mock("../rebonds", () => ({ idsPriseDeContactRebondie: vi.fn(async () => new Set<string>()) }));
@@ -116,6 +118,7 @@ function ok(row: Ligne, where: Ligne): boolean {
 }
 const macrotache = () => new Promise((r) => setTimeout(r, 0));
 
+vi.mock("../file-attente", () => ({ passerFileAttente: vi.fn(async () => undefined) }));
 vi.mock("@/lib/prisma", () => {
   const fake: Ligne = {
     presentationEntreprise: {
@@ -175,6 +178,8 @@ vi.mock("@/lib/prisma", () => {
         db.props.filter((r) => ok(r, a.where)).map((r) => ({ ...r })),
       ),
     },
+    // Annulations de rendez-vous (art. 3.2) : aucune dans ces scénarios.
+    annulationRendezVousPresentation: { findMany: vi.fn(async () => []) },
     factureFormation: {
       findMany: vi.fn(async (a: { where: { statut?: string; avoirDeId?: unknown } }) => {
         if (a.where.statut === "payee") return db.payees;
@@ -221,6 +226,11 @@ vi.mock("@/lib/prisma", () => {
       updateMany: vi.fn(async () => ({ count: 0 })),
       findMany: vi.fn(async () => []),
     },
+    apporteurAvenant: {
+      findMany: vi.fn(async (a: { where: Ligne }) =>
+        db.avenants.filter((x) => ok(x, a.where)).map((x) => ({ ...x })),
+      ),
+    },
     activityLog: {
       create: vi.fn(async (a: { data: Ligne }) => {
         db.audit.push({ ...a.data, createdAt: new Date() });
@@ -250,6 +260,7 @@ vi.mock("@/lib/prisma", () => {
   return { prisma: fake };
 });
 
+import { TEXTE_AVENANT_2_8, TEXTE_CONTRAT_SHA256 } from "../avenant/console-texte";
 import { passerReseauApporteurs } from "../passage-quotidien";
 import {
   DELAI_MINIMAL_BASCULE_JOURS,
@@ -258,6 +269,7 @@ import {
   termeApresBascule,
 } from "../regle-attribution";
 import { idsPriseDeContactRebondie } from "../rebonds";
+import { finDuNiemeJourParis } from "../regles";
 import { envoyer } from "../envois";
 
 const JOUR = 86_400_000;
@@ -311,6 +323,7 @@ beforeEach(() => {
     "lignes",
     "devis",
     "apporteurs",
+    "avenants",
     "alertes",
     "audit",
   ] as const)
@@ -738,5 +751,112 @@ describe("étape « bascule-regle-rendez-vous »", () => {
     await passerReseauApporteurs(VINGT_SIX);
     expect(JSON.stringify(db.pres)).toBe(avant);
     expect(db.commissions).toHaveLength(0);
+  });
+});
+
+describe("avenant 2.8 enregistré : bascule datée de la date d'effet (lot S5)", () => {
+  const J = new Date("2026-09-01T09:00:00Z");
+  const signe26 = (o: Ligne = {}) =>
+    apporteur({
+      statut: "signe",
+      signatureApporteur: { version: "2.6" },
+      signeParSocieteAt: new Date("2026-08-01T09:00:00Z"),
+      ...o,
+    });
+  const avenant28 = (enregistreAt: Date, o: Ligne = {}): Ligne => ({
+    apporteurId: "APP1",
+    statut: "enregistre",
+    enregistreAt,
+    versionCible: "2.8",
+    texteAvenant: TEXTE_AVENANT_2_8,
+    texteContratSha256: TEXTE_CONTRAT_SHA256,
+    ...o,
+  });
+
+  it("saisie J, enregistrement J+50 → terme J+80, et AUCUN e-mail à l'apporteur", async () => {
+    allume();
+    db.pres.push(pres({ recueAt: J, apporteur: signe26() }));
+    db.avenants.push(avenant28(j(J, 50)));
+    const b = await passerReseauApporteurs(j(J, 50));
+    expect(b.basculees).toBe(1);
+    expect(db.res[0]!.reserveeJusquAt).toEqual(new Date("2026-11-20T22:59:59.999Z"));
+    // La bascule est MUETTE : ni `envoyer`, ni e-mail vers l'apporteur.
+    expect(vi.mocked(envoyer)).not.toHaveBeenCalled();
+    expect(db.alertes.some((a) => a.to === "a@b.fr")).toBe(false);
+  });
+
+  it("saisie J, enregistrement J+5 → terme J+60", async () => {
+    allume();
+    db.pres.push(pres({ recueAt: J, apporteur: signe26() }));
+    db.avenants.push(avenant28(j(J, 5)));
+    const b = await passerReseauApporteurs(j(J, 5));
+    expect(b.basculees).toBe(1);
+    expect(db.res[0]!.reserveeJusquAt).toEqual(new Date("2026-10-30T22:59:59.999Z"));
+  });
+
+  it("passage APRÈS la date d'effet : le terme reste daté de l'effet, pas du passage", async () => {
+    allume();
+    db.pres.push(pres({ recueAt: J, apporteur: signe26() }));
+    db.avenants.push(avenant28(j(J, 50)));
+    const b = await passerReseauApporteurs(j(J, 60));
+    expect(b.basculees).toBe(1);
+    expect(db.res[0]!.reserveeJusquAt).toEqual(new Date("2026-11-20T22:59:59.999Z"));
+  });
+
+  it("passage LONGUEMENT après l'effet : le terme écrit n'est jamais dans le passé", async () => {
+    allume();
+    const recueAt = new Date("2026-09-01T09:00:00Z");
+    const effet = j(recueAt, 50); // 21/10/2026
+    const passage = j(recueAt, 200); // 20/03/2027, bien après effet + 30 j
+    db.pres.push(pres({ recueAt, apporteur: signe26() }));
+    db.avenants.push(avenant28(effet));
+    const b = await passerReseauApporteurs(passage);
+    expect(b.basculees).toBe(1);
+    expect(db.res).toHaveLength(1);
+    // Le terme « naturel » (effet + 30 j) est passé : la bascule repart de maintenant + 30 j.
+    expect(db.res[0]!.reserveeJusquAt).toEqual(finDuNiemeJourParis(passage, 31));
+    expect(db.res[0]!.reserveeJusquAt.getTime()).toBeGreaterThan(passage.getTime());
+  });
+
+  it("sans avenant : un signataire 2.6 n'est pas basculé (non-régression)", async () => {
+    allume();
+    db.pres.push(pres({ recueAt: J, apporteur: signe26() }));
+    const b = await passerReseauApporteurs(VINGT_SIX);
+    expect(b.basculees).toBe(0);
+    expect(db.res).toHaveLength(0);
+  });
+
+  it("avenant non enregistré (accepte) : rien ne change", async () => {
+    allume();
+    db.pres.push(pres({ recueAt: J, apporteur: signe26() }));
+    db.avenants.push(avenant28(j(J, 5), { statut: "accepte", enregistreAt: null }));
+    const b = await passerReseauApporteurs(VINGT_SIX);
+    expect(b.basculees).toBe(0);
+    expect(db.res).toHaveLength(0);
+  });
+
+  it("avenant enregistré à empreinte de contrat inconnue : pas de bascule", async () => {
+    allume();
+    db.pres.push(pres({ recueAt: J, apporteur: signe26() }));
+    db.avenants.push(avenant28(j(J, 5), { texteContratSha256: "0".repeat(64) }));
+    const b = await passerReseauApporteurs(j(J, 5));
+    expect(b.basculees).toBe(0);
+    expect(db.res).toHaveLength(0);
+  });
+
+  it("signataire ≤ 2.5 : pas de bascule, la déclaration garde l'entreprise entière (objet intact)", async () => {
+    allume();
+    // Reçue le 10/11 : silence non acquis le 26/11, elle resterait « reservee » sinon.
+    const p = pres({
+      recueAt: DIX_NOV,
+      apporteur: signe26({ signatureApporteur: { version: "2.5" } }),
+    });
+    db.pres.push(p);
+    const avant = JSON.stringify(p);
+    const b = await passerReseauApporteurs(VINGT_SIX);
+    expect(b.basculees).toBe(0);
+    expect(db.res).toHaveLength(0);
+    // Rien n'est modifié : la règle d'établissement d'avant la 2.6 (entreprise entière) est intacte.
+    expect(JSON.stringify(db.pres[0])).toBe(avant);
   });
 });

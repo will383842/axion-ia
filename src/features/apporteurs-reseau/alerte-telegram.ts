@@ -1,5 +1,7 @@
-// Réseau d'apporteurs : alertes Telegram dans le salon DÉDIÉ « Apporteurs »
-// (`TELEGRAM_CHAT_ID_APPORTEURS`). Variable absente = rien n'est envoyé, sans erreur.
+// Réseau d'apporteurs : alertes Telegram dans les salons DÉDIÉS « Apporteurs »
+// (`TELEGRAM_CHAT_ID_APPORTEURS`, signature/contresignature) et « Entreprise présentée
+// par apporteur » (`TELEGRAM_CHAT_ID_PRESENTATIONS`), deux salons DISTINCTS.
+// Variable absente = rien n'est envoyé, sans erreur.
 //
 // 🔑 FAIL-SOFT : ces fonctions ne lèvent JAMAIS. Une signature ou une contresignature déjà
 // actée ne doit pas échouer parce que Telegram est muet.
@@ -17,17 +19,22 @@ import * as Sentry from "@sentry/nextjs";
 import { sendTelegramRaw } from "@/server/notifications/channels/telegram";
 import { isDuplicate, libererDedup } from "@/server/notifications/dedup";
 import { prenomEtInitiale } from "@/server/notifications/personne";
-import { resolveTelegramTarget } from "@/server/notifications/routing";
+import { resolveTelegramTarget, type TelegramGroup } from "@/server/notifications/routing";
 
 const CATEGORIE_DEDUP = "apporteurs-telegram";
 const TTL_DEDUP_SEC = 7 * 86400;
 
 type Statut = "envoye" | "deja_envoye" | "non_configure" | "echec";
 
-async function alerter(cle: string, texte: string, etape: string): Promise<Statut> {
+async function alerter(
+  cle: string,
+  texte: string,
+  etape: string,
+  groupe: TelegramGroup = "apporteurs",
+): Promise<Statut> {
   let dedupPose = false;
   try {
-    const cible = resolveTelegramTarget("apporteurs");
+    const cible = resolveTelegramTarget(groupe);
     if (!cible) return "non_configure";
     if (await isDuplicate(CATEGORIE_DEDUP, cle, TTL_DEDUP_SEC)) return "deja_envoye";
     dedupPose = true;
@@ -70,6 +77,24 @@ function signaler(etape: string, resultat: Statut): Statut {
   return resultat;
 }
 
+const FORMAT_DATE_PARIS = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+const FORMAT_HEURE_PARIS = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+/** « 05/10/2026 à 14:30 » (heure de Paris), puis « (Paris) » ajouté par l'appelant. */
+function dateHeureParis(d: Date): string {
+  return `${FORMAT_DATE_PARIS.format(d)} à ${FORMAT_HEURE_PARIS.format(d)}`;
+}
+
 /** Signature de l'apporteur. `cleSignature` = la clé d'idempotence de l'alerte e-mail. */
 export function alerterSignatureApporteur(e: {
   cleSignature: string;
@@ -82,6 +107,33 @@ export function alerterSignatureApporteur(e: {
     e.cleSignature,
     `✍️ Un apporteur a signé son contrat : ${qui}. À vérifier puis contresigner : ${e.lienConsole}`,
     "signature",
+  );
+}
+
+/**
+ * Une entreprise déclarée par un apporteur. Salon DÉDIÉ « Entreprise présentée par apporteur »
+ * (`TELEGRAM_CHAT_ID_PRESENTATIONS`), séparé du salon des signatures. Une alerte par
+ * présentation (clé `presentation-<id>`).
+ *
+ * 🔴 Prénom + initiale seulement, jamais le nom complet ni une coordonnée.
+ */
+export function alerterEntreprisePresentee(e: {
+  presentationId: string;
+  denomination: string;
+  /** `null` tant que la fiche n'a pas de ville : rendu « ville inconnue ». */
+  ville: string | null;
+  recueAt: Date;
+  prenom: string;
+  nom: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const ville = e.ville && e.ville.trim() ? e.ville.trim() : "ville inconnue";
+  return alerter(
+    `presentation-${e.presentationId}`,
+    `🏢 Entreprise présentée : ${e.denomination} (${ville}) · par ${qui} · le ${dateHeureParis(e.recueAt)} (Paris) · ${e.lienConsole}`,
+    "presentation",
+    "presentations",
   );
 }
 
@@ -102,5 +154,23 @@ export function alerterContresignature(e: {
         ? `✅ Contrat contresigné : ${qui}. L'e-mail est en attente de validation dans la console.`
         : `⚠️ Contrat contresigné : ${qui}, mais l'e-mail n'est PAS parti (${e.envoi}). À relancer depuis la console.`,
     "contresignature",
+  );
+}
+
+/**
+ * Une page « équipe » d'apporteur attend la relecture (lot 39, PR 3). Prénom + initiale seulement ; aucun lien
+ * d'espace ni jeton. Une alerte par demande (clé = fiche + minute) : un double clic n'en envoie pas deux.
+ */
+export function alerterPageEquipeAttendRelecture(e: {
+  memberId: string;
+  prenom: string;
+  nom: string;
+}): Promise<Statut> {
+  const qui = prenomEtInitiale(e.prenom, e.nom);
+  const minute = Math.floor(Date.now() / 60_000);
+  return alerter(
+    `page-equipe-${e.memberId}-${minute}`,
+    `🧑‍💼 Une page équipe attend votre relecture : ${qui} (console, Collaborateurs, À valider).`,
+    "page-equipe",
   );
 }

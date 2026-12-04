@@ -22,6 +22,9 @@ const INTERDITS: ReadonlyArray<RegExp> = [
   /brouillon/i,
   /à valider/i,
   /À CHOISIR/,
+  // Axion IA est une SAS française : « OÜ » et toute mention estonienne
+  // (Estonie/Estonia/Tallinn) sont des restes de la bascule de juin, interdits.
+  /OÜ|estonie|estonia|tallinn/i,
 ];
 
 function toutLeTexte(valeur: unknown): string {

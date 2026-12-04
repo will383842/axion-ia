@@ -17,6 +17,7 @@ const d = vi.hoisted(() => ({
   quotidien: vi.fn(),
   archivage: vi.fn(),
   annuler: vi.fn(),
+  envoyes: vi.fn(),
 }));
 
 vi.mock("bullmq", () => ({
@@ -37,6 +38,9 @@ vi.mock("@/features/commercial-application/reponses-entrantes-apporteur", () => 
   passerReponsesEntrantes: (...a: unknown[]) => d.reponses(...a),
 }));
 
+vi.mock("@/features/admin-emails/zoho-envoyes/passage", () => ({
+  passerEnvoyesZoho: (...a: unknown[]) => d.envoyes(...a),
+}));
 vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
   annulerRelancesLeadApporteur: (...a: unknown[]) => d.annuler(...a),
 }));
@@ -67,6 +71,8 @@ beforeEach(() => {
     dejaConnues: 0,
     erreurs: 0,
   });
+  d.envoyes.mockReset();
+  d.envoyes.mockResolvedValue({ lus: 0, rattaches: 0, enregistres: 0, erreurs: 0 });
   d.invitations.mockResolvedValue({ fichesCreees: 0, envoyees: 0, ecartees: {}, aReessayer: 0 });
   d.facturation.mockResolvedValue({ autofacturesEmises: 0, erreurs: 0 });
   d.quotidien.mockResolvedValue({ autofacturesEmises: 0, erreurs: 0 });
@@ -185,5 +191,45 @@ describe("🔴 la facturation des commissions : job horaire distinct du quotidie
       /type: "reseau-facturation" as const,\s*pattern: PATTERN_RESEAU_FACTURATION,\s*jobId: "apporteur-reseau-facturation-cron"/,
     );
     expect(queues).toMatch(/PATTERN_RESEAU_QUOTIDIEN = "0 7 \* \* \*"/);
+  });
+});
+
+describe("🔴 les e-mails écrits à la main dans Zoho (2026-12)", () => {
+  it("un job `emails-zoho-envoyes` relève le dossier Envoyés, et ne lance NI les rappels NI le relevé des réponses", async () => {
+    d.relances.mockClear();
+    d.reponses.mockClear();
+    d.invitations.mockClear();
+    await processeur()({ name: "emails-zoho-envoyes", data: { type: "emails-zoho-envoyes" } });
+    expect(d.envoyes).toHaveBeenCalledTimes(1);
+    expect(d.relances).not.toHaveBeenCalled();
+    expect(d.reponses).not.toHaveBeenCalled();
+    expect(d.invitations).not.toHaveBeenCalled();
+  });
+
+  it("le nom est connu du worker (sinon il serait journalisé « inconnu » et ignoré)", async () => {
+    const { NOMS_CONNUS } = await import("../apporteur-crons-worker");
+    expect(NOMS_CONNUS).toContain("emails-zoho-envoyes");
+  });
+
+  it("le programme pose le relevé à :04/:19/:34/:49, jobId stable, charge `{ type, tick }` seulement", () => {
+    const queues = readFileSync(join(process.cwd(), "src/server/queue/queues.ts"), "utf8");
+    expect(queues).toMatch(/PATTERN_EMAILS_ZOHO_ENVOYES = "4,19,34,49 \* \* \* \*"/);
+    expect(queues).toMatch(
+      /type: "emails-zoho-envoyes" as const,\s*pattern: PATTERN_EMAILS_ZOHO_ENVOYES,\s*jobId: "apporteur-emails-zoho-envoyes-cron"/,
+    );
+    // La charge posée par la boucle du programme : { type, tick } — rien d'un e-mail.
+    expect(queues).toMatch(
+      /apporteurCronsQueue\.add\(\s*type,\s*\{ type, tick: new Date\(\)\.toISOString\(\) \}/,
+    );
+  });
+
+  it("le compte rendu journalisé ne porte ni adresse ni objet", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    d.envoyes.mockResolvedValue({ lus: 41, rattaches: 3, enregistres: 3, erreurs: 0 });
+    await processeur()({ name: "emails-zoho-envoyes", data: { type: "emails-zoho-envoyes" } });
+    expect(warn).toHaveBeenCalledWith(
+      "[zoho-envoyes] 3 e-mail(s) manuel(s) rattaché(s) sur 41 lu(s)",
+    );
+    warn.mockRestore();
   });
 });
