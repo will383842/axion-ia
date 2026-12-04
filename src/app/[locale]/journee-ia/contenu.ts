@@ -39,16 +39,14 @@ export { GARANTIE, JETON_PRIX };
 export { altIllustrationSecteur } from "@/content/journee-ia-illustrations";
 export const LIBELLE_CTA = "Réserver un appel";
 
-/** Titre de la page (56 caractères) : il porte la marque, donc il est rendu tel quel. */
-export const TITRE = "Audit et formation IA en une journée pour PME · Axion-IA";
+/** Titre de la page (59 caractères) : il porte la marque, donc il est rendu tel quel. */
+export const TITRE = "Journée IA : vos gains chiffrés, dans vos locaux · Axion-IA";
 
 /** Description de la page, de l'aperçu social et de `WebPage.description` (décision 19). */
-export const DESCRIPTION_META =
-  "Audit IA le matin, formation de vos équipes l’après-midi : la Journée IA, dans vos locaux partout en France. Attestation par personne. {{PRIX}}.";
+export const DESCRIPTION_META = `Une journée dans vos locaux pour voir ce que l’IA change chez vous, service par service. Gains chiffrés dans un rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`;
 
 /** Texte alternatif de l'image d'aperçu (Open Graph et Twitter). */
-export const OG_IMAGE_ALT =
-  "La Journée IA d’Axion-IA : audit et formation IA dans vos locaux, {{PRIX}}";
+export const OG_IMAGE_ALT = "Journée IA d’Axion-IA : vos gains chiffrés, dans vos locaux, {{PRIX}}";
 
 /** Début de la promesse, mis en gras dans `GARANTIE_PHRASE`. */
 export const DEBUT_PROMESSE = "vous êtes remboursé sur demande écrite";
@@ -57,10 +55,10 @@ export const CONTENU = {
   accroche: {
     surtitre: "PME et TPE",
     titre:
-      "La Journée IA\u202f: l’audit IA de votre PME le matin, vos équipes formées l’après-midi.",
+      "La Journée IA, dans vos locaux : nous regardons comment vous travaillez, puis nous chiffrons vos gains.",
     // Mots mis en terracotta dans le titre.
-    titreAccent: "vos équipes formées l’après-midi.",
-    phrase: `Le matin, nous cartographions votre entreprise et faisons le point ensemble sur vos priorités\u202f: vos plus gros gains repérés et classés par priorité, puis chiffrés en heures et en euros dans le rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. L’après-midi, nous formons vos équipes. Dans vos locaux, partout en France.`,
+    titreAccent: "puis nous chiffrons vos gains.",
+    phrase: `La Journée IA est une journée sur place, dans vos locaux, partout en France, avec vos équipes. Le matin, nous regardons comment votre entreprise tourne vraiment et repérons vos plus gros gains. L’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`,
     cta: LIBELLE_CTA,
     lienDecide: "Déjà décidé\u202f? Fixons la date ensemble",
     microTexte:

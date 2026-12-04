@@ -71,8 +71,37 @@ export function texteAcceptation(cle: string, version: string): string | undefin
   return ACCEPTATIONS.find((a) => a.cle === cle)?.texte;
 }
 
-/** Pièces : celles qu'il faut pour signer, et l'assurance, facultative. */
-export const PIECES_POUR_SIGNER = ["identite", "rib"] as const;
+/**
+ * LA liste des pièces OBLIGATOIRES d'un apporteur (décision de Williams, 04/12/2026) : source
+ * UNIQUE. Sans l'une d'elles, l'apporteur ne peut pas signer ET Axion ne peut pas contresigner
+ * (garde dans `preparerDecision`, côté serveur ; la fiche en tire la liste « Il manque… »).
+ * Ajouter ou retirer une pièce obligatoire = ajouter ou retirer UNE ligne ici, rien d'autre.
+ * Les types viennent de `TypePiece` ; leur nom affiché vient de `LIBELLE_PIECE`.
+ */
+export const PIECES_OBLIGATOIRES = ["identite", "rib"] as const;
+
+/** Pièces qu'il faut pour signer : les pièces obligatoires (même liste, jamais une copie). */
+export const PIECES_POUR_SIGNER = PIECES_OBLIGATOIRES;
+
+/**
+ * Pièces obligatoires qui n'ont aucune version courante au dossier (fonction pure). Une pièce
+ * déposée mais pas encore jugée « conforme » n'est PAS manquante : c'est un autre contrôle.
+ */
+export function piecesObligatoiresManquantes(pieces: readonly { type: string }[]): TypePiece[] {
+  return PIECES_OBLIGATOIRES.filter((t) => !pieces.some((p) => p.type === t));
+}
+
+/** Message de refus en français simple, qui NOMME chaque pièce manquante ; `null` si rien ne manque. */
+export function messagePiecesManquantes(manquantes: readonly TypePiece[]): string | null {
+  if (manquantes.length === 0) return null;
+  const noms = manquantes.map((t) => LIBELLE_PIECE[t]);
+  const liste = noms.length === 1 ? noms[0] : `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}`;
+  return `${
+    noms.length === 1 ? "Il manque une pièce obligatoire" : "Il manque des pièces obligatoires"
+  } : ${liste}. Ajoutez-${noms.length === 1 ? "la" : "les"} dans la fiche, puis contresignez.`;
+}
+
+/** Pièces facultatives : l'assurance. */
 export const PIECES_FACULTATIVES = ["rc_pro"] as const;
 export const PIECES_VIGILANCE = ["vigilance", "immatriculation"] as const;
 export type TypePiece =

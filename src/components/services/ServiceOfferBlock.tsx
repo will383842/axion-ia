@@ -32,8 +32,7 @@ export function ServiceOfferBlock({ service }: ServiceOfferBlockProps) {
       titleEm={`« ${label} »`}
     >
       <p className="text-fg-soft -mt-10 mb-8 max-w-2xl text-lg leading-relaxed">
-        Ce sujet fait partie de notre expertise. Passez à l’action avec un accompagnement Axion-IA,
-        sur vos vrais cas.
+        Passez à l’action sur vos vrais dossiers, avec les collaborateurs d’Axion-IA.
       </p>
       <Cta href={cta.href as never} size="lg">
         {cta.labelFr} →

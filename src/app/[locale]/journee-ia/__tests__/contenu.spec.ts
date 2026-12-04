@@ -46,9 +46,9 @@ const toutLeTexte = [...textes(CONTENU), ...textes(TEXTES_ANNEXES), TITRE, DESCR
 const tout = toutLeTexte.join("\n");
 
 /** Mots visibles de CONTENU hors FAQ, re-mesurés le 09/11/2026 après la nouvelle carte des gains (était 872). */
-const MOTS_MESURES = 1013; // re-mesuré le 25/11/2026 (déduction détaillée, légende du seuil de garantie ; était 948)
+const MOTS_MESURES = 1067; // re-mesuré le 04/12/2026 (méta V1 : nouvelle accroche ; était 1013) · re-mesuré le 25/11/2026 (déduction détaillée, légende du seuil de garantie ; était 948)
 /** Mots du premier écran (l'accroche, sans le titre mis en couleur), mesurés de même. */
-const MOTS_PREMIER_ECRAN = 218; // re-mesuré le 26/11/2026 (diagnostic « gratuit et facultatif », priorités dans le rapport détaillé ; était 204)
+const MOTS_PREMIER_ECRAN = 233; // re-mesuré le 04/12/2026 (méta V1 : accroche « sur place, dans vos locaux » ; était 218) · re-mesuré le 26/11/2026 (diagnostic « gratuit et facultatif », priorités dans le rapport détaillé ; était 204)
 
 describe("Journée IA — contenu.ts", () => {
   it("les gains sont chiffrés dans le rapport, jamais « le jour même » ; l'audit dure de 2 à 4 h", () => {
@@ -283,7 +283,7 @@ describe("Journée IA — contenu.ts", () => {
   it("garde la meta description sous le plafond, titre compris", () => {
     // Le cliquet `meta-description-longueur.spec.ts` ne mesure pas une valeur calculée.
     expect(remplacerJetons(DESCRIPTION_META).length).toBeLessThanOrEqual(META_DESCRIPTION_MAX);
-    expect(TITRE).toBe("Audit et formation IA en une journée pour PME · Axion-IA");
+    expect(TITRE).toBe("Journée IA : vos gains chiffrés, dans vos locaux · Axion-IA");
     expect(TITRE.length).toBeLessThanOrEqual(60);
   });
 

@@ -1,0 +1,287 @@
+/**
+ * Tâche `mesure-effets` (P15 branché, lot 4). INJECTÉE dans le worker comme le panel GEO : le
+ * worker garde la garde d'interrupteur (`CONTENT_PILOTAGE_SEO`) et le saut « table absente ».
+ *
+ * Pour chaque modification appliquée d'un article (`SeoModification`), deux relevés :
+ *   - J+21 puis J+28 (plus 3 jours : la Search Console publie avec du retard) ;
+ *   - fenêtre « avant » = [J−31, J−3], fenêtre « après » = [J+3, J+21] ou [J+3, J+28] ;
+ *   - témoins = pages jamais modifiées récemment, tirées par `tirerGroupe` (même hachage que le
+ *     reste du pilotage), figées au premier relevé pour que J+28 compare la même population.
+ * Le verdict vient de `verdict()` (module pur). Le retour arrière n'a lieu que si
+ * `retourAutomatique(verdict, retour_auto)` : réglage `retour_auto` de `ContentGenConfig`,
+ * ÉTEINT par défaut (seul `true` ou `{ "actif": true }` l'allume).
+ *
+ * Idempotent : un relevé déjà écrit n'est jamais refait ; une mesure finale n'est jamais reprise.
+ * Aucune migration : les colonnes `mesure_avant`, `mesure_apres` et `groupe` existent déjà.
+ * Jamais de requête de recherche ni d'URL complète dans les journaux : des nombres seulement.
+ */
+import type { PrismaClient } from "../../../../prisma/generated/client";
+import { normaliserChemin } from "../donnees";
+import { ajouterJours, enDate, enJour } from "../ingestion/dates";
+import { annulerModification, type TxAnnulation } from "./annuler";
+import {
+  retourAutomatique,
+  tirerGroupe,
+  verdict,
+  type Fenetre,
+  type PageTemoin,
+  type Releve,
+  type Verdict,
+} from "./mesure";
+
+export type BaseMesure = Pick<
+  PrismaClient,
+  "seoModification" | "gscPageJour" | "contentGenConfig" | "$transaction"
+>;
+
+export type ResultatRetour = { readonly ok: true } | { readonly ok: false; readonly motif: string };
+
+export interface DepsMesure {
+  readonly prisma: BaseMesure;
+  readonly maintenant?: () => Date;
+  /** Retour arrière d'une modification (par défaut : `annulerModification` en transaction). */
+  readonly annuler?: (modificationId: string) => Promise<ResultatRetour>;
+}
+
+export type IssueMesure =
+  { readonly issue: "saute"; readonly motif: string } | { readonly issue: "fait" };
+
+export const CLE_RETOUR_AUTO = "retour_auto";
+export const DECIDE_PAR_MESURE = "mesure_auto";
+export const RELEVES_JOURS = [21, 28] as const;
+/** Retard de publication des données de la Search Console. */
+export const DELAI_DONNEES_JOURS = 3;
+const TYPE_RECHERCHE = "web";
+const MODIFICATIONS_MAX = 50;
+const TEMOINS_MAX = 30;
+const CANDIDATS_TEMOINS_MAX = 500;
+const HISTORIQUE_JOURS = 90;
+/** Une page modifiée depuis ce délai n'est jamais un témoin. */
+const EXCLUSION_TEMOIN_JOURS = 60;
+
+/** `retour_auto` : seul `true` ou `{ actif: true }` allume. Tout le reste est éteint. */
+export function retourAutoDepuisValeur(valeur: unknown): boolean {
+  if (valeur === true) return true;
+  return (
+    typeof valeur === "object" &&
+    valeur !== null &&
+    !Array.isArray(valeur) &&
+    (valeur as Record<string, unknown>)["actif"] === true
+  );
+}
+
+interface MesureAvantStockee {
+  readonly avant: Fenetre;
+  readonly temoins: ReadonlyArray<{ readonly chemin: string; readonly avant: Fenetre }>;
+}
+interface ReleveStocke {
+  readonly jour: number;
+  readonly apres: Fenetre;
+  readonly temoins: ReadonlyArray<{ readonly chemin: string; readonly apres: Fenetre }>;
+}
+export interface MesureApresStockee {
+  readonly releves: ReadonlyArray<ReleveStocke>;
+  readonly verdict: Verdict;
+  readonly final: boolean;
+  readonly retour?: string;
+}
+
+const estObjet = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+function lireAvant(v: unknown): MesureAvantStockee | null {
+  if (!estObjet(v) || !estObjet(v["avant"]) || !Array.isArray(v["temoins"])) return null;
+  return v as unknown as MesureAvantStockee;
+}
+function lireApres(v: unknown): MesureApresStockee | null {
+  if (!estObjet(v) || !Array.isArray(v["releves"])) return null;
+  return v as unknown as MesureApresStockee;
+}
+
+type Somme = {
+  chemin: string;
+  _sum: { clics: number | null; impressions: number | null; positionSum: number | null };
+};
+const enFenetre = (s: Somme["_sum"] | undefined): Fenetre => ({
+  clics: s?.clics ?? 0,
+  impressions: s?.impressions ?? 0,
+  positionSum: s?.positionSum ?? 0,
+});
+
+async function sommer(
+  prisma: BaseMesure,
+  debut: string,
+  fin: string,
+  chemins?: ReadonlyArray<string>,
+  limite?: number,
+): Promise<Map<string, Fenetre>> {
+  const lignes = (await prisma.gscPageJour.groupBy({
+    by: ["chemin"],
+    where: {
+      typeRecherche: TYPE_RECHERCHE,
+      date: { gte: enDate(debut), lte: enDate(fin) },
+      ...(chemins ? { chemin: { in: [...chemins] } } : {}),
+    },
+    _sum: { clics: true, impressions: true, positionSum: true },
+    ...(limite ? { orderBy: { _sum: { impressions: "desc" } }, take: limite } : {}),
+  } as never)) as unknown as Somme[];
+  return new Map(lignes.map((l) => [l.chemin, enFenetre(l._sum)]));
+}
+
+async function annulerParDefaut(
+  prisma: BaseMesure,
+  modificationId: string,
+): Promise<ResultatRetour> {
+  return prisma.$transaction((tx) =>
+    annulerModification(tx as unknown as TxAnnulation, modificationId, DECIDE_PAR_MESURE),
+  );
+}
+
+export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> {
+  const { prisma } = deps;
+  const maintenant = (deps.maintenant ?? (() => new Date()))();
+  const annuler = deps.annuler ?? ((id: string) => annulerParDefaut(prisma, id));
+
+  const config = await prisma.contentGenConfig.findUnique({ where: { key: CLE_RETOUR_AUTO } });
+  const retourAuto = retourAutoDepuisValeur(config?.value);
+
+  const plusTot = new Date(maintenant.getTime() - HISTORIQUE_JOURS * 24 * 3600 * 1000);
+  const mods = await prisma.seoModification.findMany({
+    where: {
+      cibleType: "article",
+      etat: { in: ["appliquee", "mesuree"] },
+      appliqueeLe: { not: null, gte: plusTot },
+    },
+    orderBy: { appliqueeLe: "asc" },
+    take: MODIFICATIONS_MAX * 4,
+    select: {
+      id: true,
+      url: true,
+      appliqueeLe: true,
+      mesureAvant: true,
+      mesureApres: true,
+    },
+  });
+
+  // Pages modifiées récemment (toutes causes) : jamais des témoins.
+  const recentes = await prisma.seoModification.findMany({
+    where: {
+      cibleType: "article",
+      proposeeLe: {
+        gte: new Date(maintenant.getTime() - EXCLUSION_TEMOIN_JOURS * 24 * 3600 * 1000),
+      },
+    },
+    select: { url: true },
+  });
+  const exclus = new Set<string>();
+  for (const r of recentes) {
+    const c = r.url ? normaliserChemin(r.url) : null;
+    if (c) exclus.add(c);
+  }
+  for (const m of mods) {
+    const c = m.url ? normaliserChemin(m.url) : null;
+    if (c) exclus.add(c);
+  }
+
+  let traitees = 0;
+  let retours = 0;
+  for (const m of mods) {
+    if (traitees >= MODIFICATIONS_MAX) break;
+    const chemin = m.url ? normaliserChemin(m.url) : null;
+    if (!chemin || !m.appliqueeLe) continue;
+    const deja = lireApres(m.mesureApres);
+    if (deja?.final) continue;
+    const faits = new Set((deja?.releves ?? []).map((r) => r.jour));
+    // Tous les relevés échus, dans l'ordre : une tâche en retard rattrape J+21 puis J+28.
+    const dus = RELEVES_JOURS.filter(
+      (k) =>
+        !faits.has(k) &&
+        maintenant.getTime() >= m.appliqueeLe!.getTime() + (k + DELAI_DONNEES_JOURS) * 864e5,
+    );
+    if (dus.length === 0) continue;
+    // Le relevé J+28 ne se fait jamais sans J+21 (deux relevés consécutifs exigés).
+    if (dus[0] !== RELEVES_JOURS.find((k) => !faits.has(k))) continue;
+    traitees += 1;
+    const jourModif = enJour(m.appliqueeLe);
+
+    // Fenêtre « avant » et témoins : figés au premier relevé.
+    let avantStocke = lireAvant(m.mesureAvant);
+    const debutAvant = ajouterJours(jourModif, -31);
+    const finAvant = ajouterJours(jourModif, -3);
+    if (!avantStocke) {
+      const pages = await sommer(prisma, debutAvant, finAvant, undefined, CANDIDATS_TEMOINS_MAX);
+      const temoins = [...pages.entries()]
+        .filter(([c]) => c !== chemin && !exclus.has(c) && tirerGroupe(c) === "temoin")
+        .slice(0, TEMOINS_MAX)
+        .map(([c, avant]) => ({ chemin: c, avant }));
+      const avantPage = (await sommer(prisma, debutAvant, finAvant, [chemin])).get(chemin) ?? {
+        clics: 0,
+        impressions: 0,
+        positionSum: 0,
+      };
+      avantStocke = { avant: avantPage, temoins };
+      await prisma.seoModification.update({
+        where: { id: m.id },
+        data: { groupe: "traite", mesureAvant: avantStocke as never },
+      });
+    }
+
+    const vide: Fenetre = { clics: 0, impressions: 0, positionSum: 0 };
+    const stockeAvant = avantStocke;
+    const chemins = [chemin, ...stockeAvant.temoins.map((t) => t.chemin)];
+    const debutApres = ajouterJours(jourModif, 3);
+    let releves: ReleveStocke[] = [...(deja?.releves ?? [])];
+    for (const jourK of dus) {
+      const apres = await sommer(prisma, debutApres, ajouterJours(jourModif, jourK), chemins);
+      releves.push({
+        jour: jourK,
+        apres: apres.get(chemin) ?? vide,
+        temoins: stockeAvant.temoins.map((t) => ({
+          chemin: t.chemin,
+          apres: apres.get(t.chemin) ?? vide,
+        })),
+      });
+    }
+    releves = releves.sort((a, b) => a.jour - b.jour);
+
+    const pourVerdict: Releve[] = releves.map((r) => ({
+      avant: stockeAvant.avant,
+      apres: r.apres,
+      temoins: r.temoins.map((t): PageTemoin => ({
+        avant: stockeAvant.temoins.find((x) => x.chemin === t.chemin)?.avant ?? vide,
+        apres: t.apres,
+      })),
+    }));
+    const v = verdict(pourVerdict);
+    const final = releves.length >= RELEVES_JOURS.length;
+
+    let retour: string | undefined;
+    if (final && retourAutomatique(v, retourAuto)) {
+      try {
+        const r = await annuler(m.id);
+        retour = r.ok ? "annulee" : r.motif;
+        if (r.ok) retours += 1;
+      } catch {
+        retour = "erreur";
+      }
+    }
+
+    const stocke: MesureApresStockee = {
+      releves,
+      verdict: v,
+      final,
+      ...(retour ? { retour } : {}),
+    };
+    await prisma.seoModification.update({
+      where: { id: m.id },
+      data: { mesureApres: stocke as never },
+    });
+  }
+
+  // eslint-disable-next-line no-console -- des nombres seulement, aucun texte ni URL
+  console.log(
+    `[seo-pilotage] mesure-effets : ${traitees} modification(s) mesurée(s), ${retours} retour(s) arrière` +
+      (retourAuto ? "" : " (retour_auto éteint)"),
+  );
+  return { issue: "fait" };
+}

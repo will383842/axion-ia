@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   const titleStr =
     loc === "fr"
-      ? "Audit IA PME et entreprise, plan d'action chiffré · Axion-IA"
+      ? "Audit IA PME : où l’IA vous fait gagner du temps · Axion-IA"
       : "Enterprise AI audit · costed action plan · Axion-IA";
   return {
     ...(await buildProductMetadata({
@@ -71,7 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: titleStr,
       description:
         loc === "fr"
-          ? "Audit IA de votre PME ou entreprise : où l'IA vous fait gagner du temps, par quoi commencer, à quel coût. Point de départ : la Journée IA, partout en France."
+          ? "Audit IA de votre PME : où l’IA vous fait gagner du temps, par quoi commencer, à quel coût. Le point de départ : la Journée IA, dans vos locaux."
           : "Enterprise AI audit across France: we map where AI saves you time and money, and you leave with a costed, prioritised action plan.",
     })),
     title: { absolute: titleStr },

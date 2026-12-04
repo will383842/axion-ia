@@ -60,7 +60,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   // ── ROI et budget ────────────────────────────────────────────────────────
   {
     id: "web-016",
-    text: "Chaque projet web IA Axion-IA démarre par un appel de cadrage gratuit et sans engagement (réservable en ligne) pour identifier les cas d'usage IA prioritaires — le chiffrage précis fait ensuite l'objet d'un devis fixe.",
+    text: "Chaque projet web IA Axion-IA démarre par un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone, sans engagement, pour identifier les cas d'usage IA prioritaires — le chiffrage précis fait ensuite l'objet d'un devis fixe.",
     source: "Axion-IA — Service Web & Digital IA 2026",
     sourceUrl: "https://axion-ia.com/appel",
     verifiedAt: "2026-08-11",

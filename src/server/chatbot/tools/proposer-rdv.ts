@@ -26,6 +26,6 @@ export function proposerRdv(rawInput: unknown): ProposerRdvResult {
       return { url: "/fr/appel", label: "Réserver un Diagnostic IA, 45 min" };
     case "audit":
     case "formation":
-      return { url: "/fr/appel", label: "Réserver un appel" };
+      return { url: "/fr/appel", label: "Réserver un Diagnostic IA gratuit, 45 min" };
   }
 }
