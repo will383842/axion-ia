@@ -399,9 +399,11 @@ export async function lireEspacePourConsole(apporteurId: string): Promise<Espace
   if (vue && (vue.restreint || etatDeLaPage(a.statut) !== "neutre")) {
     return { etat: "ouvert", dossier: vue };
   }
-  const complet = vue ?? (await lireDossier(id));
-  if (!complet) return { etat: "absent" };
-  return { etat: "ferme", prenom: complet.prenom };
+  if (vue) return { etat: "ferme", prenom: vue.prenom };
+  // Espace fermé sans dossier déjà lu : on ne lit que le prénom, sans déchiffrer le reste.
+  const p = await prisma.apporteurReseau.findUnique({ where: { id }, select: { prenom: true } });
+  if (!p) return { etat: "absent" };
+  return { etat: "ferme", prenom: decryptPii(p.prenom) ?? "" };
 }
 
 /** Faut-il demander les pièces de vigilance à cet apporteur (page « signé ») ? */

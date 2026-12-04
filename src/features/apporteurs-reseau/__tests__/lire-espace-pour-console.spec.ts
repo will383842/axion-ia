@@ -123,6 +123,7 @@ beforeEach(() => {
   argentEnJeu.mockResolvedValue(false);
   m.findUnique.mockImplementation(async (arg: { select?: unknown }) => {
     if (!m.existe) return null;
+    if (arg.select && "prenom" in (arg.select as object)) return { prenom: "enc:Marie" };
     return arg.select ? { versionLien: 3, statut: m.statut } : enregistrement();
   });
 });
@@ -210,7 +211,8 @@ describe("lireEspacePourConsole : lecture seule, aucun jeton", () => {
     const src = readFileSync(join(__dirname, "../donnees.ts"), "utf8");
     const debut = src.indexOf("export async function lireEspacePourConsole");
     const fin = src.indexOf("/** Faut-il demander les pièces de vigilance");
-    expect(debut).toBeGreaterThan(0);
+    expect(debut).toBeGreaterThanOrEqual(0);
+    expect(fin).toBeGreaterThan(debut);
     const corps = src.slice(debut, fin);
     for (const interdit of [
       "jetonDossier",
