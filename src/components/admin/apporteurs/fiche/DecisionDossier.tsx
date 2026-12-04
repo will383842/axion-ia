@@ -35,6 +35,8 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
   // Registre muet et Kbis conforme (lot 39) : case « vérifié sur le Kbis », jamais cochée d'avance.
   const [kbisACocher, setKbisACocher] = useState<string | null>(null);
   const [kbisVerifie, setKbisVerifie] = useState(false);
+  // Registre pas à jour, justificatif récent jugé Conforme : ligne de contexte (décision du 04/12).
+  const [registrePasAJour, setRegistrePasAJour] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   const fermer = () => {
     setEmail(null);
@@ -44,6 +46,7 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
     setNomVerifie(false);
     setKbisACocher(null);
     setKbisVerifie(false);
+    setRegistrePasAJour(null);
   };
 
   const preparer = (d: Decision) =>
@@ -58,6 +61,7 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
         setNomVerifie(false);
         setKbisACocher(r.kbisACocher ?? null);
         setKbisVerifie(false);
+        setRegistrePasAJour(r.registrePasAJour ?? null);
       } else {
         setRetour(r);
       }
@@ -72,6 +76,7 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
         setEmail(r.email);
         setAlerteNom(r.alerteNom ?? null);
         setKbisACocher(r.kbisACocher ?? null);
+        setRegistrePasAJour(r.registrePasAJour ?? null);
       } else {
         setRetour(r);
       }
@@ -148,11 +153,12 @@ export function DecisionDossier({ apporteurId }: { apporteurId: string }) {
             ((alerteNom !== null && !nomVerifie) || (kbisACocher !== null && !kbisVerifie))
           }
           avantEnvoi={
-            choix === "contresigner" && (alerteNom || kbisACocher) ? (
+            choix === "contresigner" && (alerteNom || kbisACocher || registrePasAJour) ? (
               <div
                 role="alert"
                 className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
               >
+                {registrePasAJour ? <p className="font-semibold">{registrePasAJour}</p> : null}
                 {alerteNom ? (
                   <>
                     <p className="font-semibold">⚠️ {alerteNom}</p>
