@@ -56,9 +56,9 @@ export async function buildKbListingMetadata(locale: string, page: number): Prom
   return buildProductMetadata({
     locale,
     path: kbPagePath(page),
-    title: `Connaissances IA · Knowledge Base · Axion-IA${suffixe}`,
+    title: `Connaissances IA${suffixe} · Axion-IA`,
     description:
-      "Base de connaissances Axion-IA — articles, méthodologies, comparatifs, playbooks et études de cas IA opérationnels pour dirigeants de TPE, PME et ETI.",
+      "Base de connaissances Axion-IA. Ce que l'IA change dans votre entreprise : exemples concrets, méthodes et repères, pour tous les décideurs.",
     alternates: { fr: kbPagePath(page), en: kbPagePath(page) },
   });
 }
@@ -127,7 +127,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
     description:
-      "Base de connaissances Axion-IA — articles, méthodologies, comparatifs, playbooks et études de cas IA opérationnels.",
+      "Base de connaissances Axion-IA. Ce que l'IA change dans votre entreprise : exemples concrets, méthodes et repères, pour tous les décideurs.",
     speakable: { selectors: ["[data-aeo='kb-intro']"] },
     hasPart: items.slice(0, 12).map((item) => ({
       "@type": "Article",
@@ -172,7 +172,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
               aria-hidden="true"
               className="bg-terracotta inline-block h-1.5 w-1.5 rounded-full"
             />
-            Knowledge Base · IA opérationnelle
+            Base de connaissances
           </HeroBadge>
           <div className="max-w-3xl">
             <h1 className="display-editorial text-fg">
@@ -185,8 +185,9 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
               data-aeo="kb-intro"
               className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
             >
-              Articles, méthodologies, comparatifs, playbooks et études de cas pour dirigeants de
-              PME et ETI. Mise à jour continue par l&apos;équipe Axion-IA.
+              Ce que l&apos;IA change dans votre entreprise : exemples concrets, méthodes et
+              repères, pour tous les décideurs, de l&apos;artisan au grand groupe. Mis à jour en
+              continu.
             </p>
           </div>
 
@@ -253,7 +254,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
       <CtaBlock
         title="Besoin d'aller plus loin"
         titleEm="qu'un article"
-        description="Réservez un audit IA flash terrain ou une intervention sur mesure."
+        description="Commencez par un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone."
         cta={
           <Cta href="/appel" size="lg">
             Réserver un appel →

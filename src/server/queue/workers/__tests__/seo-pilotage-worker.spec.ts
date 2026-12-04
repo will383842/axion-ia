@@ -96,6 +96,8 @@ describe("worker seo-pilotage", () => {
       "opportunites",
       "propositions",
       "mesure-effets",
+      "citabilite",
+      "meta-statiques",
     ]) {
       expect(await runSeoPilotageJob(job(t))).toEqual({
         issue: "saute",

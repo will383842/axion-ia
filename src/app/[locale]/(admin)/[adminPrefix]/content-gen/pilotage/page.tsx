@@ -5,7 +5,12 @@
 
 import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
-import { chargerDecisionsSeo, chargerPilotageSeo } from "@/server/actions/content-gen/pilotage";
+import {
+  chargerDecisionsSeo,
+  chargerIndexationSeo,
+  chargerPilotageSeo,
+  chargerSitemapsSeo,
+} from "@/server/actions/content-gen/pilotage";
 import { gardePage } from "@/server/auth/garde-page";
 import { PilotageV2 } from "./_v2/PilotageV2";
 
@@ -40,9 +45,13 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   const modele = await chargerPilotageSeo({ type: sp.onglet === "pages" ? sp.type : undefined });
   const decisions =
     sp.onglet === "propositions" || sp.onglet === "en_mesure" ? await chargerDecisionsSeo() : null;
+  const indexation = sp.onglet === "indexation" ? await chargerIndexationSeo() : null;
+  const sitemaps = sp.onglet === "sante" ? await chargerSitemapsSeo() : null;
   return (
     <PilotageV2
       modele={modele}
+      indexation={indexation}
+      sitemaps={sitemaps}
       decisions={decisions}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}

@@ -466,6 +466,25 @@ export function peutOuvrirDossierApporteur(
 }
 
 /**
+ * Droit de « Voir son espace » : afficher dans la console l'espace d'un apporteur tel qu'il le
+ * voit, en LECTURE SEULE (plan `docs/plans/ACCES-ESPACE-APPORTEUR-ET-HISTORIQUE-CONNEXIONS-2026-12-04.md`,
+ * § 2.3). Décision de Williams : `responsable_qualite` et `secretaire` y ont droit, comme pour
+ * les données personnelles de la fiche. Fonction à part pour pouvoir diverger sans toucher
+ * aux écrans ; elle vaut aujourd'hui `peutOuvrirDossierApporteur`.
+ */
+export function peutVoirEspaceApporteur(role: string | null | undefined): boolean {
+  return peutOuvrirDossierApporteur(role);
+}
+
+/**
+ * Droit de lire l'historique des connexions d'un apporteur (plan ACCES-ESPACE, § 2.3).
+ * Mêmes rôles que `peutVoirEspaceApporteur`, mais fonction distincte.
+ */
+export function peutVoirConnexionsApporteur(role: string | null | undefined): boolean {
+  return peutOuvrirDossierApporteur(role);
+}
+
+/**
  * Droit de voir et d'ouvrir la PHOTO d'un apporteur (console seulement).
  *
  * Règle unique, partagée par la fiche (`apporteurs/[id]/page.tsx`, qui donne ou non le lien)

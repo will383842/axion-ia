@@ -56,6 +56,7 @@ import { FAQ_GLOBAL } from "@/content/transversal";
 import { CONTENU as ACCUEIL } from "@/app/[locale]/_accueil/contenu";
 import {
   DATE_MISE_A_JOUR_LLMS,
+  enteteLlms,
   SLOGAN_LLMS,
   auFormatNorme,
   propreLlms,
@@ -125,13 +126,10 @@ const phrases = (t: string) =>
 const SECTIONS_LLMS = [
   "Par où commencer",
   "La Journée IA, offre phare",
-  "Formation, mise en place, intégration (sur devis)",
+  "Mise en place, intégration, formation (sur devis)",
   "Questions de dirigeants : réponses courtes",
   "Ressources de référence",
   "Qui sommes-nous, contact",
-  "Réseau d'apporteurs d'affaires indépendants",
-  "Rubriques de la galerie",
-  "Images phares de la galerie",
   "Blog",
   "Optional",
 ] as const;
@@ -261,7 +259,10 @@ describe("2. Format de la norme llms.txt", () => {
     // Relevé à 19 500 (03/12/2026, G9-10c) pour les images phares de la galerie, section bornée
     // elle aussi (3 fiches au plus par thème).
     expect(corps.length).toBeLessThan(19500);
-    expect(section(corps, "Images phares de la galerie").length).toBeLessThan(2000);
+    // Rubriques et images phares de la galerie : dans llms-full.txt seulement (audit M-LLMS, G2-6).
+    expect(titresH2(corps)).not.toContain("Images phares de la galerie");
+    expect(titresH2(corps)).not.toContain("Rubriques de la galerie");
+    expect(section(await lireFull(), "Images phares de la galerie").length).toBeLessThan(2000);
     expect(section(corps, "Blog").length).toBeLessThan(3200);
   });
 
@@ -621,5 +622,25 @@ describe("9. Les outils de la refonte", () => {
     expect(titres.length).toBeGreaterThanOrEqual(14);
     expect(titres).toEqual([...new Set(titres)]);
     expect(bloc.match(/^Page : https:\/\/axion-ia\.com\/fr/gm)?.length).toBe(titres.length);
+  });
+});
+
+describe("8. Audit M-LLMS (04/12/2026), phase 1", () => {
+  it("la garantie renvoie à ses conditions dans les deux fichiers", async () => {
+    for (const corps of [await lireLlms(), await lireFull()]) {
+      expect(corps).toContain(`Garantie, sous conditions : ${GARANTIE_PHRASE}`);
+      expect(corps).toContain(`${SITE}/fr/conditions-generales`);
+      expect(corps).toContain(`${SITE}/fr/tarifs`);
+      expect(corps).toContain(`${SITE}/fr/mentions-legales`);
+    }
+  });
+
+  it("l'en-tête dit start-up, collaborateurs, raison sociale et SIREN", async () => {
+    const entete = enteteLlms(SITE);
+    expect(entete).toContain("start-up française");
+    expect(entete).toContain("collaborateurs");
+    expect(entete).toContain("SIREN 108 018 631");
+    expect(entete).toContain("vos devis partent le jour même");
+    expect(entete).not.toMatch(/freelance|Grenoble|générée? par (?:une )?IA/i);
   });
 });

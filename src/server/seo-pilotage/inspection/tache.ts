@@ -4,12 +4,25 @@
  */
 import { gscInspecterUrlDetaille } from "@/server/content-gen/seo/gsc-client";
 
-import { accesLignes, chargerCandidats, type RedisPassages } from "./donnees";
+import { sendTelegram } from "@/lib/telegram";
+
+import { CLE_ENRICHIS, resumerEnrichis } from "./enrichis";
+import {
+  accesLignes,
+  chargerCandidats,
+  resumerResultatsEnrichis,
+  type RedisPassages,
+} from "./donnees";
 import { magasinQuotaRedis } from "./quota";
 import { executerRotation, type BilanRotation, type ResultatInspection } from "./rotation";
 
 type Prisma = Parameters<typeof chargerCandidats>[0];
 type RedisComplet = RedisPassages & Parameters<typeof magasinQuotaRedis>[0];
+
+/** Alerte Telegram « canonique divergente » : ÉTEINTE sauf `INDEXATION_CANONIQUE_ALERT_ENABLED=true`. */
+export function alerteCanoniqueActive(env: Readonly<Record<string, string | undefined>>): boolean {
+  return env["INDEXATION_CANONIQUE_ALERT_ENABLED"] === "true";
+}
 
 function dateOuNull(v: string | undefined): Date | null {
   if (!v) return null;
@@ -23,12 +36,20 @@ export async function inspecterAvecEtat(url: string): Promise<ResultatInspection
   const s = r.resultat?.indexStatusResult;
   return {
     etat: "ok",
+    enrichis: resumerEnrichis(r.resultat?.richResultsResult),
     resultat: {
       verdict: s?.verdict?.slice(0, 40) ?? null,
       couverture: s?.coverageState?.slice(0, 200) ?? null,
       canoniqueGoogle: s?.googleCanonical?.slice(0, 1000) ?? null,
       canoniqueDeclaree: s?.userCanonical?.slice(0, 1000) ?? null,
       dernierPassageRobot: dateOuNull(s?.lastCrawlTime),
+      robotsTxtState: s?.robotsTxtState?.slice(0, 60) ?? null,
+      pageFetchState: s?.pageFetchState?.slice(0, 60) ?? null,
+      indexingState: s?.indexingState?.slice(0, 60) ?? null,
+      // Le type de gsc-client ne décrit pas `items[].issues` : lecture élargie ici.
+      resultatsEnrichis: resumerResultatsEnrichis(
+        r.resultat?.richResultsResult as Parameters<typeof resumerResultatsEnrichis>[0],
+      ),
     },
   };
 }
@@ -46,5 +67,21 @@ export async function tacheInspection(deps: {
     chargerCandidats: () => chargerCandidats(deps.prisma, deps.redis, maintenant()),
     ...accesLignes(deps.prisma, deps.redis),
     inspecter: inspecterAvecEtat,
+    noterEnrichis: async (chemin, r) => {
+      await deps.redis.hset(CLE_ENRICHIS, chemin, JSON.stringify(r));
+    },
+    ...(alerteCanoniqueActive(process.env)
+      ? {
+          alerterCanonique: async (a) => {
+            await sendTelegram({
+              tag: "MONITORING",
+              silent: true,
+              body:
+                `*[⚠️ CANONIQUE_DIVERGENTE]* Google a choisi une autre page canonique pour ` +
+                `\`${a.chemin}\`.\nGoogle : ${a.canoniqueGoogle}\nDéclarée : ${a.canoniqueDeclaree}`,
+            });
+          },
+        }
+      : {}),
   });
 }

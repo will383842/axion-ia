@@ -72,6 +72,8 @@ describe("export GSC — pagination et options", () => {
         { keys: ["-1"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
         { keys: ["@x"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
         { keys: ["\tx"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
+        { keys: ["\rx"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
+        { keys: ["\ny"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
         { keys: ["normal"], clicks: 1, impressions: 1, ctr: 1, position: 1 },
       ],
       ["query"],
@@ -81,6 +83,11 @@ describe("export GSC — pagination et options", () => {
     expect(csv).toContain('"\'-1"');
     expect(csv).toContain('"\'@x"');
     expect(csv).toContain('"\'\tx"');
+    // \r et \n en tête : préfixés, puis aplatis en espace par la cellule.
+    // Charges distinctes : sur main, seul \r était préfixé (\n donnait " y").
+    expect(csv).toContain('"\' x"');
+    expect(csv).toContain('"\' y"');
+    expect(csv).not.toMatch(/"[\r\n]/);
     expect(csv).toContain('"normal"');
   });
 });

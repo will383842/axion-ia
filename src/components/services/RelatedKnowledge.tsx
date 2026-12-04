@@ -20,7 +20,7 @@ import type { ServiceSlug } from "@/content/knowledge/services";
 // Libellés FR propres pour le type de ressource (au lieu du slug brut
 // "industry_use_case" → "industry use case"). Défaut sobre « Ressource ».
 const TYPE_LABEL: Readonly<Record<string, string>> = {
-  industry_use_case: "Cas d'usage",
+  industry_use_case: "Exemple concret",
   case_study: "Cas concret",
   guide: "Guide",
   comparison: "Comparatif",
@@ -34,7 +34,7 @@ const TYPE_LABEL: Readonly<Record<string, string>> = {
   dept_brief: "Fonction",
   metier_brief: "Métier",
   competence_boost: "Compétence",
-  intervention_module: "Formation",
+  intervention_module: "Module",
 };
 
 interface RelatedKnowledgeProps {
