@@ -34,7 +34,7 @@
  */
 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import * as Sentry from "@sentry/nextjs";
+import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
@@ -176,7 +176,7 @@ async function alerterPlafondUneFoisParJour(deja: number, demande: number): Prom
     // Redis muet : mieux vaut une alerte de trop que pas d'alerte.
   }
   if (!premiere) return;
-  Sentry.captureMessage("Pièces jointes du contact : plafond de stockage 24 h atteint", {
+  capturerMessage("Pièces jointes du contact : plafond de stockage 24 h atteint", {
     level: "warning",
     tags: { step: "pieces-jointes", motif: "plafond-24h" },
     extra: { octetsReserves24h: deja, octetsDemandes: demande, plafond: PLAFOND_OCTETS_24H },
@@ -405,7 +405,7 @@ async function supprimerSansBruit(cle: string): Promise<void> {
     await deleteFromR2(cle);
   } catch (err) {
     // Un objet temporaire qui résiste : le nettoyage des 24 h le reprend.
-    Sentry.captureException(err, { tags: { step: "pieces-jointes", motif: "suppression" } });
+    capturerException(err, { tags: { step: "pieces-jointes", motif: "suppression" } });
   }
 }
 
@@ -415,7 +415,7 @@ async function controlerEtRanger(ligne: LigneAControler, antivirus: Antivirus): 
   try {
     verdict = await verifierObjetTemporaire(ligne, antivirus);
   } catch (err) {
-    Sentry.captureException(err, { tags: { step: "pieces-jointes", motif: "controle" } });
+    capturerException(err, { tags: { step: "pieces-jointes", motif: "controle" } });
     verdict = { statut: "non_recue" };
   }
 
@@ -436,7 +436,7 @@ async function controlerEtRanger(ligne: LigneAControler, antivirus: Antivirus): 
         },
       });
     } catch (err) {
-      Sentry.captureException(err, { tags: { step: "pieces-jointes", motif: "rangement" } });
+      capturerException(err, { tags: { step: "pieces-jointes", motif: "rangement" } });
       const refus = err instanceof ObjetR2Modifie;
       await prisma.submissionAttachment
         .update({
@@ -670,7 +670,7 @@ export async function nettoyerPiecesJointesContact(
     try {
       await accuse(id);
     } catch (err) {
-      Sentry.captureException(err, { tags: { step: "pieces-jointes", motif: "accuse-differe" } });
+      capturerException(err, { tags: { step: "pieces-jointes", motif: "accuse-differe" } });
     }
   }
 
@@ -685,7 +685,7 @@ export async function nettoyerPiecesJointesContact(
     try {
       if (await reanalyserQuarantaine(l, antivirus)) quarantaineTraitees += 1;
     } catch (err) {
-      Sentry.captureException(err, { tags: { step: "pieces-jointes", motif: "reanalyse" } });
+      capturerException(err, { tags: { step: "pieces-jointes", motif: "reanalyse" } });
     }
   }
 
@@ -741,7 +741,7 @@ export async function listerPiecesJointes(submissionId: string): Promise<
       },
     });
   } catch (err) {
-    Sentry.captureException(err, { tags: { step: "pieces-jointes", motif: "lecture" } });
+    capturerException(err, { tags: { step: "pieces-jointes", motif: "lecture" } });
     return [];
   }
 }

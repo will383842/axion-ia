@@ -35,7 +35,7 @@ import type {
   PrismaClient,
 } from "../../prisma/generated/client";
 import { Prisma as PrismaRuntime } from "../../prisma/generated/client";
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import {
   envoisDuDirigeant,
   questionnairesDuDirigeant,
@@ -180,7 +180,7 @@ export async function erasePiecesJointesContactForEmail(
     try {
       await deleteFromR2(l.cleStockage);
     } catch (err) {
-      Sentry.captureException(err, { tags: { rgpd: "art17", etape: "pieces-jointes-contact" } });
+      capturerException(err, { tags: { rgpd: "art17", etape: "pieces-jointes-contact" } });
     }
   }
   return { supprimees: lignes.length };
@@ -671,7 +671,7 @@ export async function eraseCrmOutboxForEmail(email: string): Promise<EraseCrmOut
         data: { crmInterditLe: new Date() },
       });
     } catch (e) {
-      Sentry.captureException(
+      capturerException(
         { name: e instanceof Error ? e.name : "erreur" },
         { tags: { rgpd: "art17", etape: "interdire-crm-opposition" } },
       );
@@ -3374,7 +3374,7 @@ export async function eraseReseauApporteurForEmail(
       const { deleteFromR2 } = await import("@/lib/r2-storage");
       await deleteFromR2(cle);
     } catch (err) {
-      Sentry.captureException(err, { tags: { action: "rgpd-erase", step: "pdf-apporteur-r2" } });
+      capturerException(err, { tags: { action: "rgpd-erase", step: "pdf-apporteur-r2" } });
     }
   }
   await prisma.apporteurReseau.update({

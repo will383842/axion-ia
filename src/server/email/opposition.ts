@@ -26,7 +26,7 @@
 // opaque — les deux sont lus à vie). Le préfixe permet à `/api/unsubscribe` de le
 // distinguer d'un jeton newsletter (une chaîne opaque en base).
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -70,7 +70,7 @@ async function annulerEnvoisProgrammes(email: string): Promise<void> {
     );
   } catch (e) {
     // Le nom seul : un message d'erreur peut recopier l'adresse.
-    Sentry.captureException(
+    capturerException(
       { name: e instanceof Error ? e.name : "erreur" },
       { tags: { module: "email-opposition", step: "annuler-relances" } },
     );
@@ -80,7 +80,7 @@ async function annulerEnvoisProgrammes(email: string): Promise<void> {
 /** Le nom seul : un message d'erreur peut recopier l'adresse. */
 function signaler(e: unknown, step: string): void {
   try {
-    Sentry.captureException(
+    capturerException(
       { name: e instanceof Error ? e.name : "erreur" },
       { tags: { module: "email-opposition", step } },
     );
@@ -291,7 +291,7 @@ export async function enregistrerOppositionPourAdresse(
     return { ok: true, email, dejaOpposee: false, crmAverti };
   } catch (e) {
     try {
-      Sentry.captureException(
+      capturerException(
         { name: e instanceof Error ? e.name : "erreur" },
         { tags: { module: "email-opposition", step: "enregistrer" } },
       );

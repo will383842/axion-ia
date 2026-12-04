@@ -53,7 +53,7 @@
  */
 
 import React from "react";
-import * as Sentry from "@sentry/nextjs";
+import { capturerMessage } from "@/lib/observability/sentry-capture";
 import { prisma } from "@/lib/prisma";
 import { renderPdfToBuffer } from "@/server/qualiopi/documents/render";
 import { getSignedUrlR2 } from "@/lib/r2-storage";
@@ -408,7 +408,7 @@ export async function rendreExemplaireSigne(documentGenereId: string): Promise<R
         if (r.ok) {
           choixRetenu = r.choix;
         } else {
-          Sentry.captureMessage("Choix scellé non imprimé sur l'exemplaire signé", {
+          capturerMessage("Choix scellé non imprimé sur l'exemplaire signé", {
             level: "warning",
             tags: { action: "exemplaireSigne:choix", motif: r.motif },
             extra: { documentGenereId },
