@@ -424,6 +424,8 @@ export const COPY_DEMARRAGE = {
       "Vous pouvez contester ce constat par écrit, en répondant simplement à cet e-mail. Nous vous répondrons de façon motivée dans les trente jours.",
     subjectParrain: "Une part de parrainage est retirée",
     subjectAvoir: "Votre avoir d'autofacture",
+    // Avoir seul : ce n'est pas la notification du manquement (déjà envoyée), c'est sa pièce.
+    previewAvoir: "L'avoir annoncé est joint à ce message.",
     avoir:
       "Vous trouverez ci-joint l'avoir d'autofacture annoncé dans notre précédent message, au sujet du manquement constaté (article 4.5 bis du contrat).",
     parrain:
@@ -1222,8 +1224,8 @@ export function ApporteurManquementEmail({ locale, payload }: Props) {
   return (
     <EmailLayout
       famille="B"
-      preview={p.parrain ? t.subjectParrain : t.preview}
-      title={p.parrain ? "Part de parrainage retirée" : t.title}
+      preview={p.avoirSeul ? t.previewAvoir : p.parrain ? t.subjectParrain : t.preview}
+      title={p.avoirSeul ? t.subjectAvoir : p.parrain ? "Part de parrainage retirée" : t.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"
@@ -1521,9 +1523,8 @@ function decouperAutourDuBouton(
   return { avant: net(paragraphes.slice(0, pos)), apres: net(paragraphes.slice(pos + 1)) };
 }
 
-/** La salutation rejoint le premier paragraphe (ou reste seule s'il n'y a rien avant le bouton). */
-const avecSalutation = (salut: string, paragraphes: string[]): string[] =>
-  paragraphes.length > 0 ? [`${salut} ${paragraphes[0]}`, ...paragraphes.slice(1)] : [salut];
+/** La salutation ouvre le message, SEULE sur sa ligne : une seule forme pour toute la famille apporteur. */
+const avecSalutation = (salut: string, paragraphes: string[]): string[] => [salut, ...paragraphes];
 
 export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
   const p = payload as Payload;
@@ -1547,7 +1548,6 @@ export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
       {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
       {...(apres.length > 0 ? { apresCta: <TexteLibre paragraphes={apres} /> } : {})}
     >
-      {/* Salutation et première phrase sur la MÊME ligne (résumés de boîte de réception). */}
       <TexteLibre paragraphes={avecSalutation(bonjour(prenom), avant)} />
     </EmailLayout>
   );

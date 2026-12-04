@@ -105,6 +105,7 @@ export function EntrepriseInformationCoordonneesEmail({ locale, payload }: Props
       title={t.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
+      habillageApporteur
       signature="fondateur-court"
     >
       <Text style={emailStyles.paragraphStyle}>
