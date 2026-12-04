@@ -250,7 +250,8 @@ async function main(): Promise<void> {
       break;
     }
     case "releve": {
-      // Relevé mensuel FICTIF d'un apporteur (état « préparé », jamais envoyé) : contenu calculé par le code
+      // Relevé mensuel FICTIF d'un apporteur (état « préparé » ; `envoye: true` = déjà remis, le seul état qui
+      // porte « Établir un relevé rectificatif » ; rien n'est jamais réellement envoyé) : contenu calculé par le code
       // de production sur une commission fictive, PDF rendu et déposé dans le faux R2.
       const periode = String(a["periode"] ?? "2026-10");
       const apporteurId = String(a["apporteurId"]);
@@ -319,7 +320,15 @@ async function main(): Promise<void> {
           numero,
           apporteurId,
           periode,
-          statut: "prepare",
+          statut: a["envoye"] === true ? "envoye" : "prepare",
+          ...(a["envoye"] === true
+            ? {
+                prisAt: new Date(),
+                envoyeAt: new Date(),
+                envoyePar: "e2e",
+                emailJobId: `e2e-${numero}`,
+              }
+            : {}),
           coupureAt: new Date(contenu.coupureAt),
           contenu: contenu as never,
           empreinteSha256: empreinteContenu(contenu),

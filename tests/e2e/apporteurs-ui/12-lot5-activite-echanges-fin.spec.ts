@@ -17,7 +17,8 @@ test("L5.1 « Établir un relevé rectificatif » appelle l'action serveur et n'
   page,
 }) => {
   const a = apporteurMonde("lot5-rel");
-  monde("releve", { apporteurId: a.id, periode: "2026-10" });
+  // « Établir un relevé rectificatif » n'existe que pour un relevé déjà remis (envoyé ou en échec).
+  monde("releve", { apporteurId: a.id, periode: "2026-10", envoye: true });
   await loginAsAdmin(page);
   await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${a.id}?onglet=activite`, {
     waitUntil: "domcontentloaded",

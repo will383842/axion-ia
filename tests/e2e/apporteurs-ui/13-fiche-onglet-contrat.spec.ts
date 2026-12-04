@@ -5,6 +5,7 @@
 // Données fictives, bac à sable : APPORTEUR_BAC_A_SABLE=1.
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
+import { semer } from "./outillage/aides";
 import { apporteurMonde, capturer, type ApporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
@@ -46,7 +47,10 @@ test.describe.serial("@apporteur lot 4 — fiche, onglet Contrat", () => {
   test("13.2 envoi du lien : le bouton ouvre l'aperçu (action serveur), « Annuler » le ferme sans rien envoyer", async ({
     page,
   }) => {
-    await ouvrirFiche(page, signe);
+    // Un apporteur SIGNÉ reçoit le lien de son espace (gabarit sans texte à réécrire, par conception) ;
+    // « Modifier le texte » appartient à l'e-mail du dossier en cours : on ouvre donc un dossier en cours.
+    const enCours = semer("lot4-envoi", "dossier_en_cours");
+    await ouvrirFiche(page, enCours);
     const appel = page.waitForRequest(estActionServeur);
     await page
       .getByRole("button", {
