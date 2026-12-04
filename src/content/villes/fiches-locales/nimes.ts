@@ -172,4 +172,36 @@ export const FICHE_NIMES: FicheLocale = {
       a: "Rien d’autre que vos habitudes de travail. Notez avant la journée trois ou quatre tâches qui vous coûtent du temps chaque semaine, et rassemblez des modèles de courriers ou de tableaux sans données sensibles. Les exposés théoriques ne servent guère : on part du clavier, on essaie, on corrige, puis chacun repart avec des exemples qu’il a lui-même produits.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "La Maison Carrée a été inscrite au patrimoine mondial de l’UNESCO en 2023, devenant le 51ᵉ bien français ; le comité a retenu en premier lieu l’état de conservation exceptionnel du temple et son décor très raffiné. La zone tampon englobe l’écusson et le quartier des Jardins de la Fontaine, où la Tour Magne, la plus haute tour de l’enceinte romaine, domine un jardin à la française tracé en 1745 et labellisé « jardin remarquable ».",
+        sources: [
+          "https://www.culture.gouv.fr/regions/drac-occitanie/Actualites/Actualite-a-la-une/la-maison-carree-de-nimes-inscrite-au-patrimoine-mondial-de-l-unesco",
+          "https://www.nimes.fr/fileadmin/mediatheque/maison-carree/presentation-bien/maison-carree-inscrite-unesco.pdf",
+          "https://www.tourismegard.com/fr/fiche/patrimoine-culturel/jardins-de-la-fontaine-nimes_TFO6222971/",
+        ],
+      },
+      {
+        texte:
+          "L’olive de Nîmes est une olive verte entière de la seule variété picholine, en AOP depuis octobre 2014 ; l’huile d’olive de Nîmes, elle aussi AOP, se reconnaît à la prédominance de cette variété, autour de 70 %. Le syndicat des AOC Olive et huile d’olive de Nîmes a son siège au Mas de l’Agriculture, à Nîmes. Autour de la ville, le vignoble des Costières de Nîmes bénéficie d’une AOC.",
+        sources: [
+          "https://www.inao.gouv.fr/fichier/CDCOliveDeNimes2015.pdf",
+          "https://www.inao.gouv.fr/node/4819/printable/pdf",
+          "https://extranet.inao.gouv.fr/fichier/PNO2026CDCAOPCostieresdeNimes.pdf",
+        ],
+      },
+      {
+        texte:
+          "Côté activité économique, Nîmes Métropole aménage la ZAC Mitra, sur Saint-Gilles et Garons, conçue pour des activités consommatrices d’espace comme la logistique, mais aussi pour l’industrie, l’artisanat et le tertiaire. À Manduel, la zone Magna Porta couvre 60 hectares, dont 37,8 cessibles, avec à terme 1 814 emplois directs attendus selon le dossier de presse de l’agglomération de novembre 2025.",
+        sources: [
+          "https://www.nimes-metropole.fr/fileadmin/mediatheque/Developpement-economique/Documentations/Plaquette_MITRA.pdf",
+          "https://www.nimes-metropole.fr/fileadmin/user_upload/PLAQUETTE_MITRA_FEVRIER2021.pdf",
+          "https://www.nimes-metropole.fr/fileadmin/mediatheque/canm/actualite/2025/novembre/magna-porta-dossier-presse.pdf",
+        ],
+      },
+    ],
+  },
 };

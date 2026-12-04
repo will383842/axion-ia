@@ -149,7 +149,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       orderBy: { createdAt: "desc" },
     }),
     prisma.emailOutbox.findMany({
-      where: { recipient: email },
+      where: { recipient: email, effaceLe: null },
       select: {
         template: true,
         sujet: true,

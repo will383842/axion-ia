@@ -1,5 +1,5 @@
 {
-  "total": 234,
+  "total": 233,
   "parFichier": {
     "src/app/[locale]/(admin)/[adminPrefix]/blog/BlogForm.tsx": 1,
     "src/app/[locale]/(admin)/[adminPrefix]/case-studies/CaseStudyForm.tsx": 1,
@@ -48,7 +48,7 @@
     "src/lib/knowledge/retention-policy.ts": 2,
     "src/lib/knowledge/rgpd-export.ts": 1,
     "src/lib/recrutement/vsl-etat.ts": 1,
-    "src/lib/rgpd-erase.ts": 43,
+    "src/lib/rgpd-erase.ts": 42,
     "src/lib/security/masquage-donnees-sensibles.ts": 1,
     "src/scripts/delete-landing-ville-articles.ts": 5,
     "src/server/actions/barometre-questionnaire/retirer.ts": 1,

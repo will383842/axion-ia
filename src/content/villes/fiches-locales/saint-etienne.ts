@@ -181,4 +181,37 @@ export const FICHE_SAINT_ETIENNE: FicheLocale = {
       a: "La Cité du design, Mines Saint-Étienne, l’Université Jean Monnet et le pôle CIMES, consacré à la mécanique en Auvergne-Rhône-Alpes. Ils sont cités d’après leurs sites officiels, sans accord entre eux et nous. Pour savoir ce qu’ils proposent, suivez les liens datés placés en bas de page.",
     },
   ],
+  identite: {
+    consulteLe: "2026-12-03",
+    paragraphes: [
+      {
+        texte:
+          "Le musée d’Art et d’Industrie raconte ce que Saint-Étienne a longtemps fabriqué : des armes, des rubans et des cycles. La Cité du design s’est installée sur le site de l’ancienne Manufacture d’armes, et la ville y organise la Biennale internationale design, lancée en 1998. Depuis 2010, elle appartient au réseau des Villes créatives de l’UNESCO pour le design, et c’est la seule en France à y figurer.",
+        sources: [
+          "https://pop.culture.gouv.fr/notice/museo/M1023",
+          "https://www.france.fr/en/event/saint-etienne-international-design-biennial/",
+          "https://loiretourisme.com/en/your-wishes/architecture-of-yesterday-and-today/city-of-design",
+        ],
+      },
+      {
+        texte:
+          "À Firminy, commune de la métropole, la Maison de la Culture figure au patrimoine mondial de l’UNESCO depuis juillet 2016 avec d’autres œuvres de Le Corbusier, et l’église Saint-Pierre, inaugurée en novembre 2006, complète le site. En ville, la place du Peuple servait déjà de lieu de marché et de rassemblement au XVIIᵉ siècle ; le marché de la place Jacquard figure parmi ceux que l’office de tourisme recense.",
+        sources: [
+          "https://www.france.fr/fr/article/visitez-site-corbusier-firminy/",
+          "https://www.loiretourisme.com/en/the-loire/saint-etienne-metropole/things-to-see-to-do/ensemble-le-corbusier/",
+          "https://www.loiretourisme.com/en/get-out-and-move/profiter/la-place-du-peuple-saint-etienne-en-3632751/",
+          "https://www.saint-etienne-hors-cadre.fr/en/?p=100971",
+          "https://www.loiretourisme.com/en/get-out-and-move/agenda/all-the-agenda/marche-de-jacquard-saint-etienne-en-3355307/",
+        ],
+      },
+      {
+        texte:
+          "Autour de la ville, Andrézieux-Bouthéon et La Fouillouse se partagent un site de 120 hectares consacré aux activités industrielles, où le parc d’activités ZAIN s’adresse aux PME et aux entreprises de taille intermédiaire de l’industrie. À Rive-de-Gier, la cheminée de l’aciérie compte parmi les cheminées d’usine que Saint-Étienne Métropole met en lumière, en mémoire du passé industriel du territoire.",
+        sources: [
+          "https://eco.saint-etienne-metropole.fr/en/dedicated-business-parks/",
+          "https://www.banquedesterritoires.fr/saint-etienne-metropole-pleins-feux-sur-les-cheminees-dusine-42",
+        ],
+      },
+    ],
+  },
 };

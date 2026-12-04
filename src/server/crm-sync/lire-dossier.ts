@@ -148,11 +148,18 @@ async function lireFicheComplete(
     proteger(() =>
       prisma.clientTache.count({ where: { ...ouvertes, echeanceLe: { lt: aujourdhui } } }),
     ),
-    proteger(() => prisma.emailOutbox.count({ where: { clientId, statut: "envoye" } })),
+    proteger(() =>
+      prisma.emailOutbox.count({ where: { clientId, statut: "envoye", effaceLe: null } }),
+    ),
     proteger(() => prisma.clientNote.count({ where: { clientId } })),
     proteger(() =>
       prisma.emailOutbox.findFirst({
-        where: { clientId, statut: "envoye", envoyeAt: { not: null, lte: maintenant } },
+        where: {
+          clientId,
+          statut: "envoye",
+          effaceLe: null,
+          envoyeAt: { not: null, lte: maintenant },
+        },
         orderBy: { envoyeAt: "desc" },
         select: { envoyeAt: true },
       }),
