@@ -224,6 +224,11 @@ async function main() {
         ).bingWmtGetPageStats();
         return l === null ? null : l.map(({ cle, ...r }) => ({ page: cle, ...r }));
       },
+      {
+        // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
+        mesureEffets: async (d) =>
+          (await import("@/server/seo-pilotage/actions/mesure-tache")).tacheMesureEffets(d),
+      },
     ),
     // Chaîne éditoriale (C12) — suivi des résultats. TOUJOURS démarré, ÉTEINT par défaut : sans
     // `CONTENT_CHAINE_SUIVI="true"` la tâche sort sans rien lire ; table absente = tâche sautée.
