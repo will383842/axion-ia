@@ -1,0 +1,84 @@
+import { readFileSync } from "node:fs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+const m = vi.hoisted(() => ({ connexions: vi.fn() }));
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    apporteurReseauSiret: { findUnique: async () => null },
+    apporteurReseau: {
+      findUnique: async () => ({
+        id: "11111111-1111-4111-8111-111111111111",
+        prenom: "p",
+        nom: "n",
+        email: "e",
+        telephone: null,
+        iban: null,
+        noteInterne: null,
+        signatureApporteur: null,
+        siren: "123456782",
+        denomination: "X",
+        adresse: null,
+        statut: "actif",
+        regimeTva: "franchise",
+        signeParApporteurAt: null,
+        signeParSocieteAt: null,
+      }),
+    },
+    presentationEntreprise: { findMany: async () => [] },
+    pieceApporteur: { findMany: async () => [] },
+    commissionApporteur: { findMany: async () => [] },
+    apporteurMessageRecu: { findMany: async () => [] },
+    challengePrime: { findMany: async () => [] },
+    apporteurConnexion: { findMany: (...a: unknown[]) => m.connexions(...a) },
+  },
+}));
+vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
+vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
+
+import { exporterReseauApporteurPour } from "../rgpd-reseau-apporteur";
+
+describe("export art. 15 : historique des connexions", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("restitue l'historique sans jamais demander ni rendre l'empreinte d'IP", async () => {
+    m.connexions.mockResolvedValue([
+      {
+        debutAt: new Date("2026-12-04T10:00:00Z"),
+        evenement: "ouverture",
+        nombre: 3,
+        appareil: "telephone",
+        systeme: "iOS",
+        navigateur: "Safari",
+        pays: "FR",
+        ville: "Lyon",
+      },
+    ]);
+    const r = await exporterReseauApporteurPour("a@exemple.fr");
+    expect(r.apporteur?.connexions).toHaveLength(1);
+    expect(r.apporteur?.connexions?.[0]).toMatchObject({ evenement: "ouverture", ville: "Lyon" });
+    expect(JSON.stringify(r)).not.toContain("ipHash");
+    expect(m.connexions.mock.calls[0]![0].select).not.toHaveProperty("ipHash");
+  });
+
+  it("table absente (P2021) : liste vide, l'export n'échoue pas", async () => {
+    m.connexions.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
+    const r = await exporterReseauApporteurPour("a@exemple.fr");
+    expect(r.apporteur?.connexions).toEqual([]);
+  });
+});
+
+describe("effacement : mise à l'écart, jamais de suppression", () => {
+  const src = readFileSync("src/lib/rgpd-erase.ts", "utf8");
+  it("la table est mise à l'écart (updateMany) et jamais supprimée", () => {
+    expect(src).not.toMatch(/apporteurConnexion\s*\.\s*delete/);
+    const bloc = src.slice(src.indexOf("prisma.apporteurConnexion.updateMany"));
+    expect(bloc.slice(0, 700)).toMatch(/ipHash:\s*null/);
+    expect(bloc.slice(0, 700)).toMatch(/allegeeAt:\s*new Date\(\)/);
+  });
+  it("tolère la table absente (P2021)", () => {
+    const debut = src.indexOf("prisma.apporteurConnexion.updateMany");
+    expect(src.slice(debut, debut + 900)).toContain('"P2021"');
+  });
+});
