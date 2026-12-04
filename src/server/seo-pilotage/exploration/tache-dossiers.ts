@@ -9,7 +9,7 @@
  */
 import { createHash } from "node:crypto";
 
-import type { PrismaClient } from "../../../../prisma/generated/client";
+import type { Prisma, PrismaClient } from "../../../../prisma/generated/client";
 import { collecterDossiersCloudflare, type DepsDossiersCloudflare } from "./dossiers-cloudflare";
 import { agregerParDossier } from "./dossiers";
 import { pagesSansPassage, partGaspillee } from "./gaspillage";
@@ -144,19 +144,19 @@ export async function tacheExplorationDossiers(
     where: { key: CLE_EXPLORATION_DOSSIERS },
     create: {
       key: CLE_EXPLORATION_DOSSIERS,
-      value: valeur,
+      value: valeur as unknown as Prisma.InputJsonValue,
       description: "Exploration par dossier et budget gaspillé (lot 26)",
     },
-    update: { value: valeur },
+    update: { value: valeur as unknown as Prisma.InputJsonValue },
   });
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_DOSSIERS_VUS },
     create: {
       key: CLE_DOSSIERS_VUS,
-      value: vusApres,
+      value: vusApres as unknown as Prisma.InputJsonValue,
       description: "Empreintes de chemins vus par Googlebot vérifié (lot 26)",
     },
-    update: { value: vusApres },
+    update: { value: vusApres as unknown as Prisma.InputJsonValue },
   });
   return {
     tache: "exploration-dossiers",
