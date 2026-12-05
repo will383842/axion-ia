@@ -13,7 +13,10 @@ const m = vi.hoisted(() => ({
   log: vi.fn(),
   port: { refusAvis: vi.fn() },
   revalTag: vi.fn(),
+  enqueue: vi.fn(),
+  setting: vi.fn(),
 }));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.enqueue }));
 
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: m.revalTag }));
@@ -25,7 +28,11 @@ vi.mock("@/server/reviews/photo-storage", () => ({
   deleteReviewPhotoPublic: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { customerReview: m.review, activityLog: { create: m.log } },
+  prisma: {
+    customerReview: m.review,
+    activityLog: { create: m.log },
+    siteSetting: { findUnique: m.setting },
+  },
 }));
 vi.mock("@/lib/pii-crypto", () => ({
   encryptPii: (v: string | null) => v,
@@ -39,7 +46,7 @@ import {
   rejectReviewAction,
   replyReviewAction,
 } from "@/features/admin-reviews/actions";
-import { brancherEnvoiAvis } from "../envoi-avis";
+import { brancherEnvoiAvis, debrancherEnvoiAvis } from "../envoi-avis";
 
 const EMPTY = { ok: false as const, error: "" };
 const fd = (o: Record<string, string>) => {
@@ -147,6 +154,26 @@ describe("refus avec motif", () => {
     });
     const r = await rejectReviewAction(EMPTY, fd({ id: "r1", motif: "avis_en_double" }));
     expect(r).toEqual({ ok: true });
+    expect(m.review.update).not.toHaveBeenCalled();
+  });
+
+  it("SANS branchement (port par défaut, interrupteur éteint) : enqueueEmail n'est jamais appelé", async () => {
+    debrancherEnvoiAvis();
+    m.enqueue.mockResolvedValue({ enqueued: true });
+    for (const reglage of [null, { value: false }]) {
+      m.setting.mockResolvedValue(reglage);
+      m.review.findUnique
+        .mockResolvedValueOnce(ligne({ status: "rejected" }))
+        .mockResolvedValueOnce({
+          motifRefus: "hors_sujet",
+          contactEmailEnc: "paul@societe.fr",
+          authorFirstName: "Paul",
+        });
+      expect(await rejectReviewAction(EMPTY, fd({ id: "r1", motif: "hors_sujet" }))).toEqual({
+        ok: true,
+      });
+    }
+    expect(m.enqueue).not.toHaveBeenCalled();
     expect(m.review.update).not.toHaveBeenCalled();
   });
 

@@ -1,9 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ enqueue: vi.fn() }));
+const m = vi.hoisted(() => ({ enqueue: vi.fn(), setting: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: { siteSetting: { findUnique: m.setting } } }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.enqueue }));
 
-import { brancherEnvoiAvis, debrancherEnvoiAvis, envoiAvis } from "../envoi-avis";
+import {
+  brancherEnvoiAvis,
+  debrancherEnvoiAvis,
+  ENVOI_AVIS_REEL,
+  envoiAvis,
+  PORT_INERTE,
+} from "../envoi-avis";
 
 afterEach(() => {
   debrancherEnvoiAvis();
@@ -22,9 +29,31 @@ const refus = {
 };
 
 describe("interface d'envoi du refus d'avis, branchée sur le service réel (L8)", () => {
-  it("par défaut : enfile `avis-refuse` avec le code du motif et le jobId", async () => {
+  it("par défaut (interrupteur éteint, absent ou illisible) : inerte, n'enfile rien", async () => {
     m.enqueue.mockResolvedValue({ enqueued: true });
+    m.setting.mockResolvedValue(null);
+    expect(await envoiAvis().refusAvis(refus)).toBe("non_branche");
+    m.setting.mockResolvedValue({ value: false });
+    expect(await envoiAvis().refusAvis(refus)).toBe("non_branche");
+    m.setting.mockResolvedValue({ value: "true" });
+    expect(await envoiAvis().refusAvis(refus)).toBe("non_branche");
+    m.setting.mockRejectedValue(new Error("db"));
+    expect(await envoiAvis().refusAvis(refus)).toBe("non_branche");
+    expect(await PORT_INERTE.refusAvis(refus)).toBe("non_branche");
+    expect(m.enqueue).not.toHaveBeenCalled();
+  });
+
+  it("interrupteur `avis.refus.notifier` allumé : enfile `avis-refuse`", async () => {
+    m.enqueue.mockResolvedValue({ enqueued: true });
+    m.setting.mockResolvedValue({ value: true });
     expect(await envoiAvis().refusAvis(refus)).toBe("mis_en_file");
+    expect(m.setting.mock.calls[0]![0].where.key).toBe("avis.refus.notifier");
+    expect(m.enqueue).toHaveBeenCalledTimes(1);
+  });
+
+  it("service réel : enfile `avis-refuse` avec le code du motif et le jobId", async () => {
+    m.enqueue.mockResolvedValue({ enqueued: true });
+    expect(await ENVOI_AVIS_REEL.refusAvis(refus)).toBe("mis_en_file");
     const [gabarit, to, , payload, opts] = m.enqueue.mock.calls[0]!;
     expect(gabarit).toBe("avis-refuse");
     expect(to).toBe("a@b.fr");
@@ -34,15 +63,15 @@ describe("interface d'envoi du refus d'avis, branchée sur le service réel (L8)
 
   it("file absente / en échec : non_branche, aucune preuve à poser", async () => {
     m.enqueue.mockResolvedValue({ enqueued: false });
-    expect(await envoiAvis().refusAvis(refus)).toBe("non_branche");
+    expect(await ENVOI_AVIS_REEL.refusAvis(refus)).toBe("non_branche");
   });
 
   it("opposition ou corbeille : retenu", async () => {
     m.enqueue.mockResolvedValue({ enqueued: false, retenu: true });
-    expect(await envoiAvis().refusAvis(refus)).toBe("retenu");
+    expect(await ENVOI_AVIS_REEL.refusAvis(refus)).toBe("retenu");
   });
 
-  it("brancher remplace, débrancher rétablit le service réel", () => {
+  it("brancher remplace, débrancher rétablit le port par défaut", () => {
     const port = { refusAvis: async () => "retenu" as const };
     brancherEnvoiAvis(port);
     expect(envoiAvis()).toBe(port);
