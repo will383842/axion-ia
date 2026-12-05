@@ -212,7 +212,9 @@ export function ClasserForm({ id }: { id: string }) {
           <option value="audit">Audit (30 %)</option>
           <option value="implementation">Intégration (15 %)</option>
           <option value="conference">
-            Conférence (500 € par conférence en 2.6, aucune en 2.8)
+            {
+              "Conférence (500 € par conférence en 2.6, aucune en 2.8)" /* price-exempt: règle contractuelle de commission, pas un tarif du catalogue */
+            }
           </option>
           <option value="site_web">Site web (15 %)</option>
         </select>
