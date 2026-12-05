@@ -42,8 +42,18 @@ export interface ContenuPorte {
   readonly contentType: string;
   readonly titre: string;
   readonly metaDescription: string | null;
-  /** HTML complet de la page, H1 compris. */
+  /**
+   * HTML du corps tel que le générateur le produit (et tel que la base le stocke). Il ne porte
+   * PAS le H1 : le gabarit de la page le rend à partir du titre (voir `enTetePage`). Les mots,
+   * les H2, les sources et les liens se comptent sur ce corps seul.
+   */
   readonly corpsHtml: string;
+  /**
+   * Ce que le gabarit de la page blog rend AVANT le corps : le titre en H1, puis la réponse
+   * directe. Absent = le contenu n'a pas de gabarit connu (le corps est alors la page).
+   * Seuls B11a, B11b et B11c lisent la page rendue (`pageRendue`).
+   */
+  readonly enTetePage?: string | undefined;
   readonly directAnswer: string | null;
   readonly keyTakeaway: string | null;
   /** Autres champs à passer à la doctrine (alt, JSON-LD, FAQ…), nom du champ → texte. */

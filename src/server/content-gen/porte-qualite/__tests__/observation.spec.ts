@@ -7,7 +7,8 @@ import {
   reglagesDepuisConfig,
 } from "../observation";
 import { REGLAGES_PAR_DEFAUT, ReglagesPorteSchema } from "../reglages";
-import { corpsValide, REPONSE_DIRECTE } from "./fixtures";
+import { evaluerPorte } from "../porte";
+import { contexteValide, corpsValide, REPONSE_DIRECTE } from "./fixtures";
 
 const sortie = {
   title: "Comment démarrer avec l'IA dans une PME",
@@ -57,6 +58,63 @@ describe("contenuDepuisSortie", () => {
     expect(contenuDepuisSortie("blog_article", null)).toBeNull();
     expect(contenuDepuisSortie("blog_article", "x")).toBeNull();
     expect(contenuDepuisSortie("blog_article", { title: "t" })).toBeNull();
+  });
+});
+
+describe("contenuDepuisSortie : la page telle qu'elle est rendue", () => {
+  // Le générateur interdit le <h1> dans le corps : le gabarit de la page le rend.
+  const corpsSansH1 = corpsValide()
+    .replace(/<h1>.*?<\/h1>\s*/, "")
+    .replace(/<p>[^<]*<\/p>/, "");
+  const sortieReelle = { ...sortie, bodyHtml: corpsSansH1 };
+  const verdictDe = (sortieX: unknown) => {
+    const c = contenuDepuisSortie("blog_article", sortieX)!;
+    return evaluerPorte(c, contexteValide());
+  };
+  const statut = (v: ReturnType<typeof verdictDe>, id: string) =>
+    v.criteres.find((r) => r.id === id)!.statut;
+
+  it("un corps sans H1 passe B11a, B11b et B11c : le titre est le H1, la réponse directe suit", () => {
+    expect(corpsSansH1).not.toMatch(/<h1/i);
+    const v = verdictDe(sortieReelle);
+    expect(statut(v, "B11a")).toBe("ok");
+    expect(statut(v, "B11b")).toBe("ok");
+    expect(statut(v, "B11c")).toBe("ok");
+  });
+  it("l'en-tête ne porte que le titre et la réponse directe, et laisse le corps intact", () => {
+    const c = contenuDepuisSortie("blog_article", sortieReelle)!;
+    expect(c.corpsHtml).toBe(corpsSansH1);
+    expect(c.enTetePage).toBe(
+      `<h1>${sortie.title}</h1>\n<p>${REPONSE_DIRECTE}</p>`,
+    );
+  });
+  it("ROUGIT si le corps contient un second H1 (B11a refuse, le H1 du gabarit s'ajoute)", () => {
+    const v = verdictDe({ ...sortieReelle, bodyHtml: `<h1>Autre titre</h1>${corpsSansH1}` });
+    expect(statut(v, "B11a")).toBe("echec");
+  });
+  it("sans titre, le gabarit n'a pas de H1 : B11a refuse (échec honnête)", () => {
+    const v = verdictDe({ ...sortieReelle, title: "" });
+    expect(statut(v, "B11a")).toBe("echec");
+  });
+  it("sans réponse directe, rien n'est inventé : B11c refuse", () => {
+    const v = verdictDe({ ...sortieReelle, directAnswer: "" });
+    expect(statut(v, "B11c")).toBe("echec");
+  });
+  it("une réponse directe trop courte reste refusée par B11c (seuil inchangé)", () => {
+    const v = verdictDe({ ...sortieReelle, directAnswer: "Trois mots seulement." });
+    expect(statut(v, "B11c")).toBe("echec");
+  });
+  it("B11 compte les mots du corps seul : l'en-tête ne les gonfle pas", () => {
+    const c = contenuDepuisSortie("blog_article", sortieReelle)!;
+    const v = evaluerPorte(c, contexteValide());
+    const mots = (h: string) =>
+      h
+        .replace(/<[^>]*>/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length;
+    const b11 = v.criteres.find((r) => r.id === "B11")!;
+    expect(b11.preuves).toContain(`${mots(corpsSansH1.replace(/<!--.*?-->/g, ""))} mots`);
   });
 });
 

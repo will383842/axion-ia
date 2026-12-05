@@ -108,3 +108,27 @@ export function estExterne(href: string, hotes: ReadonlyArray<string>): boolean 
   if (!/^https?:\/\//i.test(href.trim())) return false;
   return cheminInterne(href, hotes) === null;
 }
+
+const echapper = (t: string): string =>
+  t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * En-tête que le gabarit de la page blog rend avant le corps : le titre en H1, puis la réponse
+ * directe en paragraphe (bloc « Réponse rapide »). Rien d'autre : le corps du générateur ne
+ * porte jamais de H1, c'est le gabarit qui l'ajoute.
+ */
+export function enTeteDePage(titre: string, directAnswer: string | null): string {
+  const t = titre.trim();
+  const r = directAnswer?.trim() ?? "";
+  return [t ? `<h1>${echapper(t)}</h1>` : "", r ? `<p>${echapper(r)}</p>` : ""]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** La page telle qu'elle est rendue : en-tête du gabarit, puis corps. Sert à la structure des titres. */
+export function pageRendue(c: {
+  readonly corpsHtml: string;
+  readonly enTetePage?: string | undefined;
+}): string {
+  return c.enTetePage ? `${c.enTetePage}\n${c.corpsHtml}` : c.corpsHtml;
+}

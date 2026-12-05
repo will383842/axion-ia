@@ -13,6 +13,7 @@
  * critère « non évalué » (échec fermé, § 3 règle 2) ; c'est visible à l'écran, pas caché.
  */
 
+import { enTeteDePage } from "./html";
 import { evaluerPorte } from "./porte";
 import { REGLAGES_PAR_DEFAUT, ReglagesPorteSchema, type ReglagesPorte } from "./reglages";
 import type { ContenuPorte, ContextePorte, VerdictPorte } from "./types";
@@ -37,12 +38,17 @@ export function contenuDepuisSortie(
   const s = sortie as Record<string, unknown>;
   const corpsHtml = texte(s.bodyHtml);
   if (!corpsHtml) return null;
+  const titre = texte(s.title) ?? "";
+  const directAnswer = texte(s.directAnswer);
   return {
     contentType,
-    titre: texte(s.title) ?? "",
+    titre,
     metaDescription: texte(s.metaDescription),
     corpsHtml,
-    directAnswer: texte(s.directAnswer),
+    // Le générateur interdit le H1 dans le corps : le gabarit de la page le rend (titre, puis
+    // réponse directe). La porte évalue la page telle qu'elle est rendue, pas le corps nu.
+    enTetePage: enTeteDePage(titre, directAnswer),
+    directAnswer,
     keyTakeaway: texte(s.keyTakeaway),
     champsSupplementaires: champsSupplementaires(s),
     // Auteur et date sont fixés à la publication (organisation du site, jour de publication) :
