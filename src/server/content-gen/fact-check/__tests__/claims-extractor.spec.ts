@@ -1,6 +1,55 @@
 import { describe, expect, it } from "vitest";
 import { computeFactCheckScore, extractClaims, type ClaimVerdict } from "../claims-extractor";
 
+const SECTION_PLATEFORME =
+  '<section id="sources-axion"><h2>Sources</h2><ul>' +
+  '<li><a href="https://www.insee.fr/a" target="_blank" rel="noopener noreferrer">INSEE, Les PME en 2024 (consulté le 05/12/2026)</a></li>' +
+  '<li><a href="https://www.economie.gouv.fr/b" target="_blank" rel="noopener noreferrer">Bercy, Baromètre 2025 (consulté le 05/12/2026)</a></li>' +
+  "</ul></section>";
+
+describe("extractClaims : section Sources générée par la plateforme", () => {
+  it("n'extrait aucune affirmation de la liste de liens posée par appendSourcesSection", () => {
+    expect(extractClaims(`<p>L'IA aide les PME.</p>\n${SECTION_PLATEFORME}`)).toEqual([]);
+  });
+
+  it("vérifie toujours un fait placé hors de la liste de liens, même sous un titre « Sources »", () => {
+    const html = `<p>L'IA aide.</p><section id="sources-axion"><h2>Sources</h2><p>Selon l'INSEE, 75 % des PME utilisent l'IA.</p></section>`;
+    expect(extractClaims(html).some((c) => c.kind === "percentage")).toBe(true);
+  });
+
+  it("vérifie un fait glissé dans un élément de la liste (structure non conforme)", () => {
+    const html = `<section id="sources-axion"><h2>Sources</h2><ul><li>Gain de 40 % garanti</li></ul></section>`;
+    expect(extractClaims(html).some((c) => c.kind === "percentage")).toBe(true);
+  });
+
+  it("vérifie un fait ajouté après la section ou dans une section d'un autre id", () => {
+    expect(
+      extractClaims(`${SECTION_PLATEFORME}<p>Le marché pèse 12 000 € en 2024.</p>`).some(
+        (c) => c.kind === "amount",
+      ),
+    ).toBe(true);
+    const autre = SECTION_PLATEFORME.replace("sources-axion", "sources");
+    expect(extractClaims(autre).length).toBeGreaterThan(0);
+  });
+
+  it("vérifie un fait glissé dans le libellé d'un lien conforme", () => {
+    for (const libelle of [
+      "Selon la DARES, 62 % des TPE gagnent du temps",
+      "Étude : 12 000 € d'économie en 2024",
+      "3 entreprises sur 10 ont gagné",
+    ]) {
+      const html = `<section id="sources-axion"><h2>Sources</h2><ul><li><a href="https://x.fr" target="_blank" rel="noopener noreferrer">${libelle}</a></li></ul></section>`;
+      expect(extractClaims(html).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("garde les faits du corps, retire seulement la bibliographie", () => {
+    const claims = extractClaims(`<p>Le gain est de 30 % en 2025.</p>${SECTION_PLATEFORME}`);
+    expect(claims.every((c) => c.sentence.includes("30 %"))).toBe(true);
+    expect(claims.length).toBeGreaterThan(0);
+  });
+});
+
 describe("extractClaims", () => {
   it("returns empty for body with no numeric claims", () => {
     const body = "L'IA opérationnelle aide les PME. Axion-IA accompagne les dirigeants.";

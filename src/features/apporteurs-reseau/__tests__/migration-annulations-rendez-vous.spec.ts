@@ -58,6 +58,7 @@ describe("migration des annulations de rendez-vous", () => {
         !d.endsWith("_gsc_inspections_inspection_complete") &&
         !d.endsWith("_manon_sans_mention_ia") &&
         !d.endsWith("_avis_collaborateurs_invitations") &&
+        !d.endsWith("_apporteurs_challenges_annonce_affiche") &&
         !d.endsWith("_seo_meta_v3_galerie_citation"),
     );
     expect(fautives).toEqual([]);

@@ -45,6 +45,7 @@ import { prisma } from "@/lib/prisma";
 import { resolveReenqueueAction, type BullJobState } from "../queue/reenqueue-policy";
 import { isAutoRetryable, isTopicStillFresh } from "./failure-classifier";
 import { PREFIXE_CLE_PLAN_365 } from "../plan-365/plan-365";
+import { idTacheRelecture, replierEnRelectureHumaine } from "../chaine/branchement/repli-depot-io";
 import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
 
 /** Réglages de la reprise, surchargeables via la clé ContentGenConfig `backlog_recovery`. */
@@ -595,6 +596,7 @@ export async function sweepStuckJobs(
       retryCount: true,
       status: true,
       idempotencyKey: true,
+      createdBy: true,
     },
   });
 
@@ -602,6 +604,38 @@ export async function sweepStuckJobs(
   let skipped = 0;
   let closed = 0;
   for (const job of stuck) {
+    // -1. Dépôt manuel (article rédigé hors de l'application) : un texte humain n'est JAMAIS régénéré
+    //     ni clos « figé ». `running_qa` = la chaîne le relit (tâche `chaine-relecture-<id>`) : tant
+    //     que cette tâche est vivante, il est en vol ; sinon il part en relecture humaine (fiche).
+    if (job.createdBy === "depot-manuel") {
+      try {
+        const tache = await queue.getJob(idTacheRelecture(job.id));
+        const etat = tache ? await tache.getState() : null;
+        if (
+          etat === "waiting" ||
+          etat === "active" ||
+          etat === "delayed" ||
+          etat === "prioritized"
+        ) {
+          skipped++;
+        } else if (
+          job.status === "running_qa" &&
+          (await replierEnRelectureHumaine(job.id, "chaine_relecture_figee"))
+        ) {
+          closed++;
+        } else {
+          skipped++;
+        }
+      } catch (err) {
+        skipped++;
+        console.warn(
+          `[backlog-recovery] dépôt figé non traité job=${job.id}:`,
+          err instanceof Error ? err.message : err,
+        );
+      }
+      continue;
+    }
+
     // 0. Sujet du plan 365 : jamais remis en file ici (ce serait hors du compteur des 5 par jour
     //    et sans contrôle du budget, avec le plafond d'essais générique). On le passe en `failed`
     //    avec un motif que la reprise DU PLAN reconnaît : elle le reprend sous le verrou du jour

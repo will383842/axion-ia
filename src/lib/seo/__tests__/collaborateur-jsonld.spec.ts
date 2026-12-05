@@ -11,7 +11,10 @@ import { BRAND, FOUNDER_PERSON_ID } from "@/lib/brand";
 import { WILLIAMS_LEAD, WILLIAMS_DESCRIPTION_PERSON } from "@/content/equipe/williams";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
 import type { ContenuFiche, FicheCollaborateur } from "@/lib/equipe";
+import { categoriePublique } from "@/lib/equipe/depuis-membre-categorie";
+import { TEAM_CATEGORY_SLUGS } from "@/lib/equipe/donnees/categories";
 import {
+  buildAreaServed,
   buildGrapheCollaborateur,
   buildPersonCollaborateurJsonLd,
   buildProfilePageCollaborateurJsonLd,
@@ -168,7 +171,8 @@ describe("builders génériques — autre collaborateur", () => {
     expect(p.name).toBe("Camille");
     expect(p.givenName).toBe("Camille");
     expect(p["@id"]).toBe(`${SITE}/fr/equipe/camille#person`);
-    expect(p.worksFor).toEqual({ "@id": `${SITE}/#organization` });
+    expect(p.affiliation).toEqual({ "@id": `${SITE}/#organization` });
+    expect(p.worksFor).toBeUndefined();
   });
 
   it("une personne sans photo n'émet aucune image ; un partenaire est affilié, il ne « travaille pas pour »", () => {
@@ -180,28 +184,37 @@ describe("builders génériques — autre collaborateur", () => {
     expect(p.worksFor).toBeUndefined();
   });
 
-  it("areaServed : département et ville présents quand ils sont connus, jamais Grenoble", () => {
-    const p = buildPersonCollaborateurJsonLd(publique!, contenu) as Record<string, unknown>;
-    const json = JSON.stringify(p.areaServed);
-    expect(json).toContain('"name":"Département 69"');
-    expect(json).toContain('"@type":"City","name":"Lyon"');
-    const grenoble = fichePublique({ ...brute, ville: "Grenoble", departement: "38" })!;
-    const g = JSON.stringify(buildPersonCollaborateurJsonLd(grenoble, contenu).areaServed);
-    // La fiche publique écarte déjà cette ville (et son département) : rien n'en sort.
-    expect(g).not.toMatch(/Grenoble|"City"/);
+  it("aucun areaServed ni disambiguatingDescription pour un collaborateur", () => {
+    const p = buildPersonCollaborateurJsonLd(publique!, contenu);
+    expect(p.areaServed).toBeUndefined();
+    expect(p.disambiguatingDescription).toBeUndefined();
   });
 
-  it("areaServed : ni ville ni département quand ils ne sont pas renseignés", () => {
-    const { ville: _v, departement: _d, ...sansVilleBrute } = brute;
-    void _v;
-    void _d;
-    const sansLieu = fichePublique(sansVilleBrute)!;
-    const zones = buildPersonCollaborateurJsonLd(sansLieu, contenu).areaServed as Array<
-      Record<string, string>
-    >;
+  it("buildAreaServed : Lyon / 69 → ville et département", () => {
+    const zones = buildAreaServed({ ville: "Lyon", departement: "69" });
+    const json = JSON.stringify(zones);
+    expect(json).toContain('"name":"Département 69"');
+    expect(json).toContain('"@type":"City","name":"Lyon"');
+  });
+
+  it("buildAreaServed : sans lieu → France d'abord, ni ville ni département", () => {
+    const zones = buildAreaServed() as Array<Record<string, string>>;
     expect(zones.some((z) => z["@type"] === "City")).toBe(false);
     expect(JSON.stringify(zones)).not.toMatch(/Département/);
     expect(zones[0]).toEqual({ "@type": "Country", name: "France" });
+  });
+
+  it("aucune catégorie non-Williams n'a worksFor ; toutes sont affiliées à l'organisation", () => {
+    for (const categorie of TEAM_CATEGORY_SLUGS) {
+      const fiche = fichePublique({
+        ...brute,
+        categorie: categoriePublique(categorie),
+        slug: "camille",
+      })!;
+      const p = buildPersonCollaborateurJsonLd(fiche, contenu);
+      expect(p.worksFor, categorie).toBeUndefined();
+      expect(p.affiliation, categorie).toEqual({ "@id": `${SITE}/#organization` });
+    }
   });
 
   it("un seul FAQPage, @id propre, rattaché à la ProfilePage, textes = FAQ du contenu", () => {

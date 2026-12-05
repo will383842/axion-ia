@@ -30,6 +30,7 @@ describe("migration du contrôle du registre", () => {
         !d.endsWith("_apporteurs_numeros_pieces_reservation") &&
         !d.endsWith("_apporteur_connexions") &&
         !d.endsWith("_avis_collaborateurs_invitations") &&
+        !d.endsWith("_apporteurs_challenges_annonce_affiche") &&
         !d.endsWith("_apporteurs_file_attente") &&
         !d.endsWith("_porte_qualite_content_intentions") &&
         !d.endsWith("_pilotage_seo_geo_panel") &&

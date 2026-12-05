@@ -151,10 +151,12 @@ const COMMON_DISALLOW = [
 // ces deux routes, toutes deux publiques — mais le préfixe autoriserait par
 // avance toute route future ajoutée sous ce dossier, y compris une route
 // d'écriture ou d'administration. On n'ouvre que ce qu'on a vérifié.
+// `/api/equipe/photo/` : photos des pages des collaborateurs EN LIGNE (la route rend 404 sinon). À garder après C1b : les fiches hors catégorie « apporteur » et la console servent encore leurs photos ici.
 const COMMON_ALLOW = [
   "/",
   "/api/og",
   "/api/avis/photo",
+  "/api/equipe/photo/",
   "/api/markdown/",
   "/api/observatoire/export-csv",
   "/api/observatoire/export-json",
