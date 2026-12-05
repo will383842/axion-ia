@@ -77,6 +77,7 @@ describe("la migration du relevé mensuel est additive", () => {
             "_apporteurs_numeros_pieces_uniques",
             "_apporteurs_numeros_pieces_reservation",
             "_apporteurs_challenges_primes",
+            "_equipe_pages_v1a",
             "_apporteurs_file_attente",
             "_apporteurs_presentation_registre",
             "_maj_8_articles_2027",
