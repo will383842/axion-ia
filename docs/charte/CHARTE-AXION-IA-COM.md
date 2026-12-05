@@ -1,6 +1,6 @@
 # Charte Axion-IA.com : le document unique
 
-**Version 3.0, 05/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
+**Version 3.1, 05/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
 
 - Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette et chaque bloc montrés en vrai) et les aperçus `docs/charte/apercus/`.
 - Original : dans un dépôt interne.
@@ -1206,7 +1206,7 @@ Sur mocha, encre et aplat, le bouton principal devient ivoire chaud à texte bri
   <div class="w b1-g">
     <div class="b1-txt">
       <h1 id="b1-t">L’<span class="accent sou">équipe</span> près de chez vous</h1>
-      <p class="b1-sous">Formation, intégration et coaching IA pour les TPE et PME.</p>
+      <p class="b1-sous">Formation, intégration et coaching IA pour les entreprises.</p>
       <!-- B2 ici : pastilles de services + réponse courte -->
       <div class="btns">
         <a class="btn btn-p" href="#carte"
@@ -3600,7 +3600,7 @@ Sur mocha, encre et aplat, le bouton principal devient ivoire chaud à texte bri
       <div class="b18-c b18-oui">
         <h3>Pour vous si…</h3>
         <ul>
-          <li>Vous dirigez une TPE ou une PME</li>
+          <li>Vous dirigez une organisation</li>
           <li>Vos équipes passent des heures sur l’administratif</li>
           <li>Vous voulez des gains chiffrés avant de dépenser</li>
         </ul>
