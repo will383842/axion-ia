@@ -67,8 +67,11 @@ Règles de cible, refusées par le workflow si elles ne sont pas respectées :
 
 - les interrupteurs « worker » du tableau se posent avec `-f cible=worker` ;
 - `GSC_SITEMAPS_LECTURE_ENABLED` se pose avec `-f cible=site` ;
-- `CITABILITE_ENABLED`, `BING_RELEVE_ENABLED`, `MAJ_ARTICLES_OPPORTUNITES` et
-  `CONTENT_PILOTAGE_SEO` restent sur `les-deux`.
+- `CITABILITE_ENABLED`, `BING_RELEVE_ENABLED` et `MAJ_ARTICLES_OPPORTUNITES` sont refusés
+  hors de `les-deux`.
+
+Pour `CONTENT_PILOTAGE_SEO`, le workflow ne refuse rien : c'est une consigne, il se pose sur
+`les-deux` (le worker et la console le lisent).
 
 Pour lire l'état sans rien changer : `coolify-lire-drapeaux.yml`.
 
@@ -78,14 +81,15 @@ Un seul à la fois, et vérifier à l'écran du pilotage (ou dans le journal du 
 ligne « fait » apparaît avant de passer au suivant.
 
 1. `CONTENT_PILOTAGE_SEO` (les-deux), s'il n'est pas déjà allumé. Sans lui, rien d'autre ne tourne.
-2. Les mesures qui n'ont besoin d'aucune clé : `HOTE_ENABLED`, `CONTROLE_IMAGES_ENABLED`,
-   `LIENS_PILOTAGE_ENABLED`, `CITABILITE_ENABLED`.
-3. Les mesures Search Console : `GSC_TYPES_ENABLED`, `GSC_APPARENCES_ENABLED`, puis
+2. Les mesures qui n'ont besoin d'aucune clé : `CONTROLE_IMAGES_ENABLED`, `CITABILITE_ENABLED`.
+3. Les mesures Search Console : `GSC_TYPES_ENABLED`, `GSC_APPARENCES_ENABLED`, `HOTE_ENABLED`
+   (propriété Search Console ; le reste du contrôle se passe de clé), puis
    `GSC_SITEMAPS_LECTURE_ENABLED` (site) **avant** `TENDANCES_INDEXATION_ENABLED`, pour voir
    les sitemaps à l'écran avant qu'on en tienne un historique.
 4. Les mesures qui demandent une clé : `EXPLORATION_MAISON_ENABLED` puis
    `EXPLORATION_DOSSIERS_ENABLED` (Cloudflare), `SEO_SONDES_ENABLED`, `BING_RELEVE_ENABLED`,
-   `SOURCES_SITE_ENABLED` (Plausible, Sentry). Une clé absente donne « indisponible », jamais un zéro :
+   `SOURCES_SITE_ENABLED` (Plausible, Sentry), `LIENS_PILOTAGE_ENABLED` (liens entrants Bing ;
+   le graphe interne se passe de clé). Une clé absente donne « indisponible », jamais un zéro :
    ce n'est pas une panne.
 5. `MAJ_ARTICLES_ACTIVE` puis `MAJ_ARTICLES_OPPORTUNITES` : propositions à valider à la main.
 6. **En dernier**, ceux qui envoient quelque chose dehors, un par un, après avoir vu quelques
