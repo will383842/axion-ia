@@ -121,6 +121,12 @@ describe("lireReglementChallenge : un règlement annoncé est lisible (P1)", () 
     h.findFirst.mockResolvedValueOnce(lisible());
     expect(await lireReglementChallenge(ID, "2026-12-19")).toBeNull();
   });
+  it("début le 15 janvier, lu le 5 janvier : le règlement reste lisible (aucune coupure)", async () => {
+    h.findFirst.mockResolvedValueOnce(
+      lisible({ debutLe: j("2027-01-15"), finLe: j("2027-01-31") }),
+    );
+    expect(await lireReglementChallenge(ID, "2027-01-05")).toMatchObject({ debutLe: "2027-01-15" });
+  });
   it("brouillon : introuvable à toute date", async () => {
     for (const jour of ["2026-12-20", "2027-01-15"]) {
       h.findFirst.mockResolvedValueOnce(lisible({ statut: "brouillon", publieAt: null }));
