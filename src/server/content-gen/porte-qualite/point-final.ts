@@ -13,6 +13,7 @@
  * Module pur : toutes les E/S sont injectées.
  */
 
+import { factCheckClaudePasse } from "../fact-check/fact-check-claude-drapeau";
 import { CLE_COUPE_CIRCUIT } from "./coupe-circuit";
 import {
   contenuDepuisSortie,
@@ -83,9 +84,22 @@ export function evaluerB17(e: EntreeB17): ResultatB17 {
   return { statut: "ok", raison: null };
 }
 
+/** Dérogation accordée à un contenu validé par un humain (décision du propriétaire, 2026-12-05). */
+export interface DerogationHumaine {
+  readonly par: string;
+  readonly motif: string;
+  /** Critères jamais écrits au registre (`criteresAbsents`) sur lesquels la dérogation porte. */
+  readonly criteresTolerees: ReadonlyArray<string>;
+}
+
 export type IssuePointFinal =
   | { readonly action: "inerte" }
-  | { readonly action: "publier"; readonly verdict: VerdictPorte }
+  | {
+      readonly action: "publier";
+      readonly verdict: VerdictPorte;
+      /** Présent seulement si le verdict n'est PAS « publiable » et qu'un humain a validé. */
+      readonly derogation?: DerogationHumaine;
+    }
   | { readonly action: "reporter"; readonly raison: string }
   | {
       readonly action: "retenir";
@@ -95,9 +109,62 @@ export type IssuePointFinal =
       readonly verdict?: VerdictPorte;
     };
 
+/** Ligne de verdict du point final : celle de l'observation, plus la trace d'une dérogation. */
+export type LigneVerdictPointFinal = LigneVerdictEcrite & {
+  readonly decidePar?: string;
+  readonly motifDerogation?: string;
+};
+
+export type ResultatDerogation =
+  | { readonly accordee: true; readonly motif: string; readonly criteresTolerees: string[] }
+  | { readonly accordee: false; readonly refus: string };
+
+/**
+ * Dérogation pour un contenu VALIDÉ PAR UN HUMAIN. Toutes les conditions, sinon refus :
+ *  1. la vérification des faits a réussi (preuve `factCheckClaudePasse` dans la sortie) ;
+ *  2. aucun critère de la porte n'est en « echec » ;
+ *  3. les seuls motifs restants sont des critères JAMAIS ÉCRITS (`criteresAbsents`) : un critère
+ *     écrit mais non évalué, des réglages illisibles, une table absente… bloquent toujours ;
+ *  4. la note reste au-dessus du seuil de blocage.
+ * Fonction pure. Ne s'appelle que sur un verdict qui n'est pas « publiable ».
+ */
+export function evaluerDerogationHumaine(
+  verdict: VerdictPorte,
+  sortie: unknown,
+): ResultatDerogation {
+  const refus = (r: string): ResultatDerogation => ({ accordee: false, refus: r });
+  if (verdict.verdict === "publiable") return refus("verdict déjà publiable : pas de dérogation");
+  if (!factCheckClaudePasse(sortie)) return refus("vérification des faits absente ou non réussie");
+  const echecs = verdict.criteres.filter((c) => c.statut === "echec").map((c) => c.id);
+  if (echecs.length > 0) return refus(`critère(s) en échec : ${echecs.join(", ")}`);
+  const absents = new Set(verdict.criteresAbsents);
+  const ecrits = new Set(verdict.criteres.map((c) => c.id));
+  const autres = verdict.motifs.filter(
+    (m) => m.statut !== "non_evalue" || !absents.has(m.id) || ecrits.has(m.id),
+  );
+  if (autres.length > 0) {
+    return refus(`motif(s) non dérogeables : ${autres.map((m) => m.id).join(", ")}`);
+  }
+  const seuil = (verdict.seuilsFiges as { seuilBloque?: unknown }).seuilBloque;
+  if (typeof seuil !== "number" || !Number.isFinite(seuil) || !Number.isFinite(verdict.note)) {
+    return refus("seuil de blocage ou note illisible");
+  }
+  if (verdict.note < seuil) return refus(`note ${verdict.note} sous le seuil de blocage ${seuil}`);
+  const tolerees = verdict.motifs.map((m) => m.id);
+  return {
+    accordee: true,
+    criteresTolerees: tolerees,
+    motif:
+      `Validé par un humain, faits vérifiés, aucun critère en échec, note ${verdict.note} ≥ ${seuil}` +
+      (tolerees.length > 0
+        ? `. Critères jamais écrits au registre : ${tolerees.join(", ")}.`
+        : ". Aucun critère manquant ; note sous le seuil de publication seulement."),
+  };
+}
+
 export interface DepsPointFinal {
   readonly lireConfig: (cle: string) => Promise<unknown>;
-  readonly ecrireVerdict: (ligne: LigneVerdictEcrite) => Promise<unknown>;
+  readonly ecrireVerdict: (ligne: LigneVerdictPointFinal) => Promise<unknown>;
   readonly maintenant: () => Date;
   readonly journal: (message: string, detail?: Record<string, unknown>) => void;
   /** L3 : complète le contexte avec les sources réelles. Absent = contexte de base (sources indisponibles). */
@@ -127,7 +194,13 @@ const estTableAbsente = (e: unknown): boolean =>
   typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2021";
 
 export async function appliquerPointFinal(
-  entree: { readonly jobId: string; readonly contentType: string; readonly sortie: unknown },
+  entree: {
+    readonly jobId: string;
+    readonly contentType: string;
+    readonly sortie: unknown;
+    /** `ReviewQueue.reviewedBy` d'une approbation HUMAINE ; absent ou vide = publication automatique. */
+    readonly validePar?: string | null | undefined;
+  },
   deps: DepsPointFinal,
   env: Env,
 ): Promise<IssuePointFinal> {
@@ -194,8 +267,27 @@ export async function appliquerPointFinal(
       }
     }
     const verdict = evaluerPorte(contenu, contexte);
+    const validePar = typeof entree.validePar === "string" ? entree.validePar.trim() : "";
+    const derogation =
+      validePar !== "" && verdict.verdict !== "publiable"
+        ? evaluerDerogationHumaine(verdict, entree.sortie)
+        : null;
+    const accordee = derogation !== null && derogation.accordee ? derogation : null;
     try {
-      await deps.ecrireVerdict(ligneDepuisVerdict(entree.jobId, contenu, verdict, "reel"));
+      const ligne = ligneDepuisVerdict(entree.jobId, contenu, verdict, "reel");
+      await deps.ecrireVerdict(
+        accordee
+          ? {
+              ...ligne,
+              criteres: {
+                ...ligne.criteres,
+                toleres: verdict.motifs.map((m) => ({ id: m.id, raison: m.raison })),
+              },
+              decidePar: validePar.slice(0, 255),
+              motifDerogation: accordee.motif.slice(0, 600),
+            }
+          : ligne,
+      );
     } catch (e) {
       // Échec fermé : pas de trace du verdict, pas de publication.
       const absente = estTableAbsente(e);
@@ -209,6 +301,22 @@ export async function appliquerPointFinal(
       };
     }
     if (verdict.verdict === "publiable") return { action: "publier", verdict };
+    if (accordee) {
+      deps.journal("porte_point_final_derogation_humaine", {
+        jobId: entree.jobId,
+        par: validePar,
+        criteres: accordee.criteresTolerees,
+      });
+      return {
+        action: "publier",
+        verdict,
+        derogation: {
+          par: validePar,
+          motif: accordee.motif,
+          criteresTolerees: accordee.criteresTolerees,
+        },
+      };
+    }
     const ids = verdict.motifs.map((m) => m.id).join(",");
     return {
       action: "retenir",

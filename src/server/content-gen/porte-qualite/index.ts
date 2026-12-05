@@ -41,12 +41,16 @@ export {
   DRAPEAU_POINT_FINAL,
   appliquerPointFinal,
   controlerTexteHorsArticle,
+  evaluerDerogationHumaine,
   evaluerB17,
   lireCoupeCircuit,
   pointFinalActif,
 } from "./point-final";
 export type {
   ControleHorsArticle,
+  DerogationHumaine,
+  LigneVerdictPointFinal,
+  ResultatDerogation,
   DepsPointFinal,
   EntreeB17,
   IssuePointFinal,
