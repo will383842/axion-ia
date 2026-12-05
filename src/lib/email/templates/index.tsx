@@ -257,6 +257,12 @@ import {
 } from "./apporteur-coordonnees";
 import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
 import {
+  EquipePageEnLigneEmail,
+  EquipeQuestionnaireInvitationEmail,
+  equipePageEnLigneSubject,
+  equipeQuestionnaireInvitationSubject,
+} from "./equipe-collaborateur";
+import {
   ApporteurResiliationEffectiveEmail,
   apporteurResiliationEffectiveSubject,
 } from "./apporteur-resiliation-effective";
@@ -755,6 +761,15 @@ const TEMPLATES: TemplateMap = {
   "apporteur-photo-a-refaire": {
     subject: apporteurPhotoARefaireSubject,
     component: ApporteurPhotoARefaireEmail,
+  },
+  // A5a : livrés au worker AVANT leurs émetteurs (A5b).
+  "equipe-questionnaire-invitation": {
+    subject: equipeQuestionnaireInvitationSubject,
+    component: EquipeQuestionnaireInvitationEmail,
+  },
+  "equipe-page-en-ligne": {
+    subject: equipePageEnLigneSubject,
+    component: EquipePageEnLigneEmail,
   },
   "apporteur-contrat-signe": {
     subject: apporteurContratSigneSubject,

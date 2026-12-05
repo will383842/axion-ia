@@ -199,7 +199,9 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 100 : `apporteur-coordonnees-corrigees` (apporteurs, lot L8), adresse e-mail corrigée depuis la console ;
     // champs `prenom`, `pourAdresse`, `autreAdresse` et `demandeCompteAnnulee` facultatifs.
     // RELEVÉ À 104 : `apporteur-demande-avis`, `avis-demande-client`, `avis-refuse`, `avis-publie` (chantier Avis, L8) ; champs tous facultatifs.
-    expect(tous.length).toBe(104);
+    // RELEVÉ À 106 : `equipe-questionnaire-invitation`, `equipe-page-en-ligne` (pages des collaborateurs, A5a) ;
+    // champs `prenom`, `lien`, `expireLe`, `inviteId`, `memberId` ; `lienExemple` et `jetonHash` facultatifs.
+    expect(tous.length).toBe(106);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

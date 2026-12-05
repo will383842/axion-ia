@@ -40,6 +40,7 @@ import { enregistrerCopieEnvoi } from "@/server/email/copie-envoi";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
 import { codeDuPayload, erreurSansCode, payloadPourRendu } from "@/server/email/code-en-file";
 // Base seule : sûr sur le trajet du worker (cf. l'en-tête de `journal.ts`).
+import { apresEnvoiEquipe } from "@/server/equipe/apres-envoi";
 import { marquerGuideEnvoye } from "@/server/guide-ia/journal";
 import { ENTITE_GUIDE } from "@/server/guide-ia/config";
 // 🔴 `verdict-envoi`, JAMAIS `suppression` : ce dernier importe paresseusement
@@ -535,6 +536,10 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
         // qu'ICI, après l'accord du relais. Le rattrapage lit ce champ.
         if (entityType === ENTITE_GUIDE && entityId) {
           await marquerGuideEnvoye(entityId);
+        }
+        // A5a : le jeton nouveau ne vaut qu'après l'accord du relais.
+        if (template === "equipe-questionnaire-invitation" || template === "equipe-page-en-ligne") {
+          await apresEnvoiEquipe(template, payload).catch(() => undefined);
         }
       } catch (errBrut) {
         // S6b (relecture sécurité) — un envoi à code n'expose jamais son code : le message

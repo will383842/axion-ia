@@ -62,6 +62,8 @@ export const GROUPE_G7 = {
     "apporteur-avenant-relance",
     "apporteur-avenant-enregistre",
     "vivier-information",
+    "equipe-questionnaire-invitation",
+    "equipe-page-en-ligne",
   ] as const,
   dettes: {
     nonMigre: [

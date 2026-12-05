@@ -20,6 +20,9 @@ export type EmailJobName =
   // (clause 4 bis). Un formateur qui n'a rien reçu ne conteste pas, et une
   // pièce non contestée est réputée acceptée.
   | "autofacture-transmission"
+  // A5a : livrés au worker AVANT leurs émetteurs (A5b).
+  | "equipe-questionnaire-invitation"
+  | "equipe-page-en-ligne"
   | "audit-confirmed"
   | "implementation-confirmed"
   | "newsletter-confirm-optin"

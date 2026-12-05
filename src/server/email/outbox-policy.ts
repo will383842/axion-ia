@@ -232,6 +232,8 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-compte-expire": "Apporteur : demande de changement de compte non confirmée",
   "apporteur-coordonnees-corrigees": "Apporteur : adresse e-mail corrigée par la console",
   "apporteur-photo-a-refaire": "Apporteur : photo de la page Équipe à refaire",
+  "equipe-questionnaire-invitation": "Équipe : invitation au questionnaire de la page",
+  "equipe-page-en-ligne": "Équipe : page en ligne (lien de retrait)",
   "apporteur-manquement": "Apporteur : manquement ou fraude notifié avec les faits (art. 4.5 bis)",
   "apporteur-commission-avoir-client":
     "Apporteur : commission réduite, annulée, retenue ou reprise après l'avoir du client (art. 4.5)",
