@@ -9,7 +9,7 @@ export const TEXTES_PAGE = {
   ribOk: (masque: string) => `Votre RIB est bien enregistré (${masque}). Rien à faire ici.`,
   ribOkSansMasque: "Votre RIB est bien enregistré. Rien à faire ici.",
   ribLien: "Changer de compte bancaire",
-  photoTitre: "Votre photo (obligatoire)",
+  photoTitre: "Votre photo (nécessaire pour publier la page)",
   photoIntro: "Une belle photo où vous présentez bien. Elle sert à votre page.",
   photoCritereTitre: "Une bonne photo, c'est :",
   photoChoisir: "Choisir ou prendre une photo",
@@ -35,7 +35,7 @@ export const TEXTES_PAGE = {
   accordCase:
     "Je confirme la clause « Ma page dans l'équipe » et j'accepte que ma page soit créée.",
   accordAide:
-    "Cette case est obligatoire : elle confirme la clause ci-dessus. La date de votre accord est conservée.",
+    "Sans cette case, la page ne peut pas être publiée. La date de votre accord est conservée.",
   accordManque: "Cochez la case pour envoyer votre page.",
   envoyer: "Envoyer ma page pour relecture",
   envoi: "Envoi en cours…",
