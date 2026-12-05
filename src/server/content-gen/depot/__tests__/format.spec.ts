@@ -62,6 +62,18 @@ describe("lireDepotMarkdown", () => {
   });
 });
 
+describe("sources", () => {
+  it("écarte une URL qui sort de l'attribut href et échappe le titre", () => {
+    const md = markdownValide().replace(
+      /## Sources[\s\S]*$/,
+      '## Sources\n\n- [<img src=x onerror=alert(1)>](https://a.com/"onmouseover="alert(2)\n- [<b>ok</b> & co](https://b.fr/?a=1&b=2)\n',
+    );
+    const r = lireDepotMarkdown(md);
+    if (!r.ok) throw new Error(r.erreurs.join(";"));
+    expect(r.article.sources).toEqual([{ title: "ok &amp; co", url: "https://b.fr/?a=1&amp;b=2" }]);
+  });
+});
+
 describe("markdownVersHtml", () => {
   it("échappe le HTML brut et retire les liens non http(s)", () => {
     const h = markdownVersHtml("<script>alert(1)</script> [x](javascript:alert(1))");

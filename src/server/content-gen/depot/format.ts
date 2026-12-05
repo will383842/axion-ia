@@ -247,12 +247,12 @@ function lireSources(lignes: string[]): LienSourceDepot[] {
   const liens: LienSourceDepot[] = [];
   for (const l of lignes) {
     const md = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/.exec(l);
-    if (md) {
-      liens.push({ title: md[1]!.trim(), url: md[2]! });
-      continue;
-    }
     const nu = /(https?:\/\/[^\s)]+)/.exec(l);
-    if (nu) liens.push({ title: nu[1]!, url: nu[1]! });
+    const url = md ? md[2]! : nu ? nu[1]! : "";
+    // L'URL part telle quelle dans un attribut `href` : tout ce qui sort du cadre est refusé.
+    if (!url || !/^https?:\/\/[^\s"'<>`\\]+$/i.test(url)) continue;
+    const titre = md ? md[1]!.trim() : url;
+    liens.push({ title: echapper(texteBrut(titre)), url: url.replace(/&/g, "&amp;") });
   }
   return liens.filter((l, i, a) => a.findIndex((x) => x.url === l.url) === i);
 }
