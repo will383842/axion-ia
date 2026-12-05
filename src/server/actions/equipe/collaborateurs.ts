@@ -124,11 +124,7 @@ async function slugLibre(tx: Tx, slug: string, exclureId?: string): Promise<bool
   return auteur === null;
 }
 
-async function premierSlugLibre(
-  tx: Tx,
-  base: string,
-  exclureId?: string,
-): Promise<string | null> {
+async function premierSlugLibre(tx: Tx, base: string, exclureId?: string): Promise<string | null> {
   for (const candidat of candidatsSlug(base)) {
     if (!slugSchema.safeParse(candidat).success) continue;
     if (await slugLibre(tx, candidat, exclureId)) return candidat;
