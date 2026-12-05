@@ -118,13 +118,23 @@ describe("demanderAvisClient", () => {
     expect(NOW.getTime() - gte.getTime()).toBe(90 * 86_400_000);
   });
 
-  it("manuel : ignore l'interrupteur mais garde les autres gardes", async () => {
+  it("manuel : canal éteint → refus net, aucune ligne créée", async () => {
     m.reglage.mockResolvedValue({ actif: false, depuis: null });
-    const ok = await demanderAvisClient({ ...base, signal: "manuel" }, NOW);
+    const r = await demanderAvisClient({ ...base, signal: "manuel", dateSignal: NOW }, NOW);
+    expect(r).toEqual({ statut: "refusee", raison: "interrupteur_eteint" });
+    expect(m.createMany).not.toHaveBeenCalled();
+  });
+
+  it("manuel : canal allumé → crée la ligne et garde les autres gardes", async () => {
+    m.reglage.mockResolvedValue({ actif: true, depuis: new Date(NOW.getTime() - 86_400_000) });
+    const ok = await demanderAvisClient({ ...base, signal: "manuel", dateSignal: NOW }, NOW);
     expect(ok.statut).toBe("creee");
     expect(m.createMany.mock.calls[0]![0].data[0].motif).toBe("manuel");
     m.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: "x" });
-    const ko = await demanderAvisClient({ ...base, signal: "manuel", entiteId: "autre" }, NOW);
+    const ko = await demanderAvisClient(
+      { ...base, signal: "manuel", dateSignal: NOW, entiteId: "autre" },
+      NOW,
+    );
     expect(ko).toEqual({ statut: "refusee", raison: "adresse_ne_pas_solliciter" });
   });
 });

@@ -18,7 +18,9 @@
  *     qui refuse, litige) ;
  *   - jamais un financeur : le destinataire est le commanditaire du devis (M05) ;
  *   - sans adresse : raison `aucune_adresse` (M06), visible en console.
- * `manuel` (bouton de la fiche devis) ignore l'interrupteur et la date, PAS les autres gardes.
+ * `manuel` (bouton de la fiche devis) suit le MÊME interrupteur : canal éteint → refus net (aucune
+ * ligne créée, sinon elle expirerait sans bruit après l'allumage) ; canal allumé → la demande part
+ * à J+3 avec le balayage, comme les autres. La date du signal vaut « maintenant ».
  */
 
 import { randomUUID } from "node:crypto";
@@ -70,11 +72,9 @@ export async function demanderAvisClient(
   maintenant: Date = new Date(),
 ): Promise<IssueDemandeClient> {
   const manuel = d.signal === "manuel";
-  if (!manuel) {
-    const decision = decisionDemande(await lireReglageDemandes("clients"), d.dateSignal);
-    if (!decision.ok) {
-      return { statut: "refusee", raison: decision.raison as RaisonSansDemandeClient };
-    }
+  const decision = decisionDemande(await lireReglageDemandes("clients"), d.dateSignal);
+  if (!decision.ok) {
+    return { statut: "refusee", raison: decision.raison as RaisonSansDemandeClient };
   }
 
   const email = normalizeEmail(d.email ?? "");
