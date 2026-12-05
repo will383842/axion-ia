@@ -21,7 +21,7 @@ import {
 } from "./plan-365";
 import {
   CLE_ALERTE_PLAN_365,
-  CLE_REMISES_EN_JEU_PLAN_365,
+  CLE_REMISES_PLAN_365,
   type BudgetCout,
   type JobPlanVue,
 } from "./reprise";
@@ -131,6 +131,8 @@ export async function lireBudgetPlan365(
   }
 }
 
+const cleRemises = CLE_REMISES_PLAN_365;
+
 function lireIdsConfig(valeur: unknown): ReadonlySet<string> {
   const ids =
     valeur && typeof valeur === "object" && !Array.isArray(valeur)
@@ -208,7 +210,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
     },
     remisEnJeu: async () => {
       const l = await prisma.contentGenConfig.findUnique({
-        where: { key: CLE_REMISES_EN_JEU_PLAN_365 },
+        where: { key: cleRemises },
         select: { value: true },
       });
       return lireIdsConfig(l?.value);

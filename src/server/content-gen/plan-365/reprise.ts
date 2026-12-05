@@ -25,7 +25,7 @@ export const ESSAIS_REPRISE_INCONNU_MAX = 2;
 /** Marqueur écrit par la console quand une personne remet un sujet en jeu. */
 export const PREFIXE_REMISE_EN_JEU = "[remis en jeu] ";
 /** Clé `ContentGenConfig` : identifiants de sujets au titre daté périmé, remis en jeu à la main. */
-export const CLE_REMISES_EN_JEU_PLAN_365 = "plan365_remises_en_jeu";
+export const CLE_REMISES_PLAN_365 = "plan365_remises_en_jeu";
 /** Clé `ContentGenConfig` : dernière alerte « sujets reportés » (une par état et par jour). */
 export const CLE_ALERTE_PLAN_365 = "plan365_derniere_alerte";
 /**

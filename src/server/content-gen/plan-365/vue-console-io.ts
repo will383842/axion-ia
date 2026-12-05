@@ -6,8 +6,10 @@
 import { prisma } from "@/lib/prisma";
 import { PLAN_365 } from "./donnees";
 import { PREFIXE_CLE_PLAN_365 } from "./plan-365";
-import { CLE_REMISES_EN_JEU_PLAN_365, PREFIXE_REMISE_EN_JEU, type JobPlanVue } from "./reprise";
+import { CLE_REMISES_PLAN_365, PREFIXE_REMISE_EN_JEU, type JobPlanVue } from "./reprise";
 import { construireVuePlan365, type VuePlan365 } from "./vue-console";
+
+const cle = CLE_REMISES_PLAN_365;
 
 export async function lireVuePlan365(maintenant: Date = new Date()): Promise<VuePlan365> {
   const [lignes, config] = await Promise.all([
@@ -22,7 +24,7 @@ export async function lireVuePlan365(maintenant: Date = new Date()): Promise<Vue
       },
     }),
     prisma.contentGenConfig.findUnique({
-      where: { key: CLE_REMISES_EN_JEU_PLAN_365 },
+      where: { key: cle },
       select: { value: true },
     }),
   ]);
@@ -82,7 +84,7 @@ export async function remettreJobEnJeu(jobId: string): Promise<ResultatRemise> {
 export async function remettrePerimeEnJeu(idSujet: string): Promise<ResultatRemise> {
   if (!PLAN_365.some((s) => s.id === idSujet)) return { ok: false, raison: "Sujet inconnu" };
   const l = await prisma.contentGenConfig.findUnique({
-    where: { key: CLE_REMISES_EN_JEU_PLAN_365 },
+    where: { key: cle },
     select: { value: true },
   });
   const ids = (l?.value as { ids?: unknown } | null | undefined)?.ids;
@@ -90,8 +92,8 @@ export async function remettrePerimeEnJeu(idSujet: string): Promise<ResultatRemi
   if (actuels.includes(idSujet)) return { ok: true };
   const value = { ids: [...actuels, idSujet] };
   await prisma.contentGenConfig.upsert({
-    where: { key: CLE_REMISES_EN_JEU_PLAN_365 },
-    create: { key: CLE_REMISES_EN_JEU_PLAN_365, value, updatedBy: "console" },
+    where: { key: cle },
+    create: { key: cle, value, updatedBy: "console" },
     update: { value, updatedBy: "console" },
   });
   return { ok: true };
