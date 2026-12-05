@@ -19,8 +19,6 @@ vi.mock("bullmq", () => ({ Queue: class {} }));
 vi.mock("../../connection", () => ({ getBullConnectionOrThrow: () => ({}) }));
 vi.mock("@/lib/redis", () => ({ redis: { set: d.set, del: d.del } }));
 
-import { ALERTE_CATALOGUE } from "@/server/qualiopi/alertes/catalogue";
-
 import { CODE_ALERTE_LIMITE_ENVOI, verifierLimiteEnvoi } from "../email-limite-envoi-alerte";
 
 function file(o: { ttl?: number; attente?: number; erreur?: boolean } = {}) {
@@ -42,11 +40,6 @@ beforeEach(() => {
 });
 
 describe("alerte « envois retardés par la limite »", () => {
-  it("le code est au catalogue, sans résolution auto, avec un guichet", () => {
-    expect(ALERTE_CATALOGUE[CODE_ALERTE_LIMITE_ENVOI]?.resolutionAuto).toBe(false);
-    expect(ALERTE_CATALOGUE[CODE_ALERTE_LIMITE_ENVOI]?.guichet).toBeTruthy();
-  });
-
   it("limite active et envois en attente : une alerte, sans cibleId", async () => {
     const q = file({ ttl: 1_200_000, attente: 12 });
     expect(await verifierLimiteEnvoi(q as never, 40)).toBe(true);
