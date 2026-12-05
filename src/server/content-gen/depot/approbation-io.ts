@@ -1,0 +1,100 @@
+/**
+ * Dépôt — ports réels de l'approbation (Prisma + BullMQ). Aucune migration. Mêmes écritures que
+ * `approveReview` (`src/server/actions/content-gen/review.ts`) : mêmes champs, même file
+ * `content-publish`, mêmes options, même charge `{ reviewQueueId, promoteToTier1: true }`.
+ */
+
+import { Queue } from "bullmq";
+import { prisma } from "@/lib/prisma";
+import { CONTENT_GEN_JOB_OPTIONS } from "../queue/job-options";
+import { resolveReenqueueAction } from "../queue/reenqueue-policy";
+import { ecrireJournalActivite } from "../shared/activity-log-writer";
+import type { PortsApprobation } from "./approbation";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function creerPortsApprobation(): PortsApprobation {
+  return {
+    chargerJob: async (cle) => {
+      const job = await prisma.contentGenJob.findUnique({
+        where: { idempotencyKey: cle },
+        select: {
+          id: true,
+          status: true,
+          createdBy: true,
+          contentType: true,
+          outputJsonRaw: true,
+          reviewQueue: { select: { id: true, status: true } },
+        },
+      });
+      if (!job) return null;
+      const article = await prisma.article.findFirst({
+        where: { generatedByJobId: job.id },
+        select: { id: true },
+      });
+      const o = job.outputJsonRaw;
+      return {
+        id: job.id,
+        status: job.status,
+        createdBy: job.createdBy,
+        contentType: job.contentType,
+        sortie:
+          o && typeof o === "object" && !Array.isArray(o) ? (o as Record<string, unknown>) : null,
+        articleExiste: article !== null,
+        review: job.reviewQueue,
+      };
+    },
+    trouverValidateur: async (reference) => {
+      const u = await prisma.adminUser.findFirst({
+        where: UUID.test(reference) ? { id: reference } : { email: reference },
+        select: { id: true, email: true, role: true, status: true },
+      });
+      return u ? { id: u.id, email: u.email, role: u.role, actif: u.status === "active" } : null;
+    },
+    fileDisponible: () => Boolean(process.env.REDIS_URL),
+    approuver: async (reviewId, validateurId) => {
+      const r = await prisma.reviewQueue.updateMany({
+        where: { id: reviewId, status: "pending" },
+        data: {
+          status: "approved",
+          reviewedBy: validateurId,
+          reviewNotes: "[approbation en ligne de commande, dépôt]",
+          reviewedAt: new Date(),
+        },
+      });
+      return r.count > 0;
+    },
+    enfiler: async (reviewId) => {
+      const queue = new Queue("content-publish", {
+        connection: { url: process.env.REDIS_URL as string },
+        defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
+      });
+      try {
+        const bullJobId = `publish-${reviewId}`;
+        const existing = await queue.getJob(bullJobId);
+        const action = resolveReenqueueAction(existing ? await existing.getState() : null);
+        if (action === "skip-in-flight") return "deja_en_vol";
+        if (action === "remove-then-enqueue" && existing) await existing.remove();
+        await queue.add(
+          "publish",
+          { reviewQueueId: reviewId, promoteToTier1: true },
+          { jobId: bullJobId },
+        );
+        return "enfile";
+      } finally {
+        await queue.close();
+      }
+    },
+    journaliser: async ({ reviewId, validateurId, jobId, cle }) => {
+      await ecrireJournalActivite(
+        { adminUserId: validateurId, ipAddress: null, userAgent: null },
+        {
+          action: "content-gen.review.approve",
+          targetType: "ReviewQueue",
+          targetId: reviewId,
+          changes: { transition: "pending→approved", origine: "cli-depot-approuver", jobId, cle },
+        },
+      );
+    },
+  };
+}

@@ -49,7 +49,7 @@ describe("mise_a_jour : un texte conforme est autorisé", () => {
     if (r.action !== "autoriser") return;
     const ids = r.avertissements.map((m) => m.id);
     // la trace est visible : les critères non branchés sont listés, pas cachés
-    for (const id of ["B02", "B04", "B09", "B10", "B12", "B15", "B16", "B05", "B06", "B13"]) {
+    for (const id of ["B02", "B04", "B09", "B10", "B12", "B16", "B05", "B06", "B13"]) {
       expect(ids).toContain(id);
     }
     expect(r.avertissements.every((m) => /toléré/.test(m.raison))).toBe(true);

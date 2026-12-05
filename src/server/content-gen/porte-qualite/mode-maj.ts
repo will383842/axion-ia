@@ -21,7 +21,7 @@ import {
   type LigneVerdictEcrite,
 } from "./observation";
 import { DRAPEAU_POINT_FINAL, pointFinalActif } from "./point-final";
-import { nettoyer, titres } from "./html";
+import { echapper, nettoyer, titres } from "./html";
 import { evaluerPorte } from "./porte";
 import type { AuteurPorte, ContenuPorte, MotifRefus, Source, VerdictPorte } from "./types";
 
@@ -222,9 +222,6 @@ export function deciderModeMiseAJour(
     avertissements: reels.filter((m) => m.id !== "B01" && m.id !== "B03"),
   };
 }
-
-const echapper = (t: string): string =>
-  t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Corps + H1 réel de la page, si le corps n'en porte pas et que le titre est connu. */
 export function corpsAvecH1(titre: string, corps: string): string {

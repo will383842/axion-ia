@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
 import { appliquerAffichage } from "./affichage-effets";
+import { CLE_INTERRUPTEUR_REFUS } from "./envoi-avis";
 import { CLE_LIEN_GOOGLE_AVIS, validerLienGoogle } from "./interrupteur";
 
 export type EtatReglagesAvis = { ok: true; message: string } | { ok: false; error: string };
@@ -97,5 +98,43 @@ export async function enregistrerLienGoogleAction(
     };
   } catch {
     return { ok: false, error: "L'enregistrement a échoué." };
+  }
+}
+
+/**
+ * Allume ou éteint l'e-mail qui informe l'auteur d'un avis REFUSÉ (`avis.refus.notifier`).
+ *
+ * 🔴 L13 : cet interrupteur existait, éteint par défaut, sans AUCUN écran pour le changer — alors
+ * que la fiche d'un avis annonce « Motif du refus (lu par l'auteur, par e-mail) ». Un refus
+ * n'informait donc jamais personne. Il se pilote maintenant ici, comme le reste.
+ */
+export async function basculerNotificationRefusAction(
+  _prev: EtatReglagesAvis | undefined,
+  fd: FormData,
+): Promise<EtatReglagesAvis> {
+  const session = await exigerSuperAdmin();
+  if (!session) return { ok: false, error: "Seul un super administrateur peut faire cela." };
+  const actif = fd.get("actif") === "true";
+  try {
+    await prisma.siteSetting.upsert({
+      where: { key: CLE_INTERRUPTEUR_REFUS },
+      create: {
+        key: CLE_INTERRUPTEUR_REFUS,
+        value: actif,
+        category: "general",
+        description: "Informer par e-mail l'auteur d'un avis refusé — chantier Avis.",
+        updatedByAdminId: session.userId,
+      },
+      update: { value: actif, updatedByAdminId: session.userId },
+    });
+    revalidatePath(adminPath("fr", "avis/reglages"));
+    return {
+      ok: true,
+      message: actif
+        ? "L'auteur d'un avis refusé recevra un e-mail avec le motif."
+        : "L'auteur d'un avis refusé ne reçoit plus d'e-mail.",
+    };
+  } catch {
+    return { ok: false, error: "L'enregistrement a échoué. Rien n'a changé." };
   }
 }

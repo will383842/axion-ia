@@ -30,6 +30,7 @@ describe("registre CRITERES", () => {
       B01: "dur",
       B03: "dur",
       B14: "dur",
+      B15: "dur",
       B05: "derogeable",
       B06: "derogeable",
       B07: "derogeable",
