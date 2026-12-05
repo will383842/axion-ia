@@ -75,7 +75,7 @@ export const CRITERES_PHOTO: readonly CriterePhoto[] = [
   { id: "de_face", texte: "Vous êtes de face, ou presque." },
   { id: "nette", texte: "La photo est nette et bien éclairée." },
   { id: "fond_neutre", texte: "Le fond est simple et sans distraction." },
-  { id: "tenue", texte: "Votre tenue est celle que vous porteriez pour rencontrer un client." },
+  { id: "tenue", texte: "Une tenue professionnelle de votre choix." },
   {
     id: "sans_lunettes_de_soleil",
     texte: "Pas de lunettes de soleil ni de casquette qui cache le regard.",
@@ -187,6 +187,16 @@ export function momentRetraitPage(e: EntreeRetrait): DecisionRetrait {
 }
 
 /* ───────────────────────── Photo : décision de la console (lot 39, PR 6) ───────────────────────── */
+
+/** Trois exemples de bonne photo, montrés dans « Ma page ». */
+export const EXEMPLES_PHOTO: readonly string[] = [
+  "Un portrait en extérieur, à la lumière du jour, de face, les épaules visibles, sur un fond de verdure un peu flou.",
+  "Un portrait à l'intérieur, devant un mur clair, en chemise ou en pull uni, avec un léger sourire.",
+  "Un portrait pris par un proche avec un téléphone, à hauteur des yeux, près d'une fenêtre, sans contre-jour.",
+];
+
+export const PHOTO_A_EVITER =
+  "Une photo de groupe recadrée, un selfie à bout de bras, des lunettes de soleil, un logo ou un texte sur l'image.";
 
 /** Motif « autre » : la photo ne convient pas pour une raison qu'aucun critère ne dit. */
 export const MOTIF_PHOTO_AUTRE = "autre";
