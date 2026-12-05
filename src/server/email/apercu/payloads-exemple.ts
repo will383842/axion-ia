@@ -345,6 +345,10 @@ export const VARIANTES_EXEMPLE: Readonly<
     },
     "sans-coordonnees": { avecCoordonnees: false },
   },
+  // E7a : la relance J+2 est l'aperçu par défaut (`etape: "j2"`), la dernière a le sien.
+  "entreprise-demande-page-relance": {
+    j7: { etape: "j7" },
+  },
   // Demande de pièces de vigilance : la relance (« Petit rappel », objet distinct) et le
   // renouvellement semestriel de l'attestation ont chacun leur texte.
   "apporteur-vigilance": {
