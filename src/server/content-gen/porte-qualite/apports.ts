@@ -27,6 +27,30 @@ export function extraireApports(html: string): ApportMarque[] {
     .map((m) => ({ type: (m[1] ?? "").toUpperCase() as TypeApport, html: m[2] ?? "" }));
 }
 
+/**
+ * Apports à CONSERVER dans la sortie du job (`apportsMarques`) au moment où les marqueurs sont
+ * retirés du HTML publié. Le HTML publié n'en porte jamais ; la porte les relit ici (B07).
+ */
+export function apportsAConserver(htmlMarque: string): ApportMarque[] {
+  return extraireApports(htmlMarque).map((a) => ({ type: a.type, html: a.html }));
+}
+
+/** Relit `apportsMarques` d'une sortie de job : toute entrée mal formée est ignorée (jamais comptée). */
+export function lireApportsConserves(brut: unknown): ApportMarque[] {
+  if (!Array.isArray(brut)) return [];
+  const out: ApportMarque[] = [];
+  for (const e of brut) {
+    if (typeof e !== "object" || e === null) continue;
+    const { type, html } = e as { type?: unknown; html?: unknown };
+    if (typeof html !== "string" || html.trim() === "") continue;
+    if (typeof type !== "string" || !(TYPES_APPORT as ReadonlyArray<string>).includes(type)) {
+      continue;
+    }
+    out.push({ type: type as TypeApport, html });
+  }
+  return out;
+}
+
 /** Retire TOUT commentaire « apport » (ouvrant, fermant, orphelin, type inconnu, casse libre), en gardant le contenu. */
 export function retirerMarqueursApport(html: string): string {
   return html.replace(/<!--\s*\/?\s*apport(?![a-z])[\s\S]*?--!?>/gi, "");

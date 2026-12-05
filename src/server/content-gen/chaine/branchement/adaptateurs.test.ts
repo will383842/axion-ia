@@ -212,6 +212,27 @@ const contenu = (o: Partial<ContenuARelire> = {}): ContenuARelire => ({
   ...o,
 });
 
+describe("sortieDepuisContenu : apports (B07) et mot-clé (B05)", () => {
+  const B =
+    "<!--apport:B--><p>Selon l'<a href=\"https://www.insee.fr/x\">Insee</a> (2025), 18 % des PME utilisent l'IA.</p><!--/apport-->";
+  const C = "<!--apport:C--><p>L'AI Act concerne l'employeur.</p><!--/apport-->";
+
+  it("garde les apports dans la sortie, jamais dans le HTML, et pose le mot-clé principal", () => {
+    const c = contenu();
+    const r = sortieDepuisContenu(
+      { ...c, article: { ...c.article, bodyHtml: `${c.article.bodyHtml}${B}${C}` } },
+      sujet(),
+    ) as unknown as {
+      bodyHtml: string;
+      apportsMarques: Array<{ type: string }>;
+      primaryKeyword: string;
+    };
+    expect(r.bodyHtml).not.toMatch(/apport:|<!--/);
+    expect(r.apportsMarques.map((a) => a.type)).toEqual(["B", "C"]);
+    expect(r.primaryKeyword).toBe(sujet().motCle);
+  });
+});
+
 describe("sortieDepuisContenu", () => {
   it("title = la question du plan même si le titre du brief diffère, avec un avertissement journalisé", () => {
     const s = sujet();

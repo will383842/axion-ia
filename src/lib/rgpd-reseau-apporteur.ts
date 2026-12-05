@@ -75,6 +75,11 @@ export interface ExportReseauApporteur {
       readonly nbJournees: number;
       readonly creeLe: Date;
     }>;
+    /** Annonces de challenge qui le concernent (une ligne = il a été traité pour ce challenge : issue et date). */
+    readonly annoncesChallenge?: ReadonlyArray<{
+      readonly issue: string;
+      readonly creeLe: Date;
+    }>;
     /** Messages reçus de lui (e-mails, demandes d'aide) : objet, date, extrait déchiffré. */
     readonly messagesRecus?: ReadonlyArray<{
       readonly recuLe: Date;
@@ -261,6 +266,19 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : null;
+  // Annonces de challenge (fiche A1) : table pas encore migrée (fenêtre app/worker) : liste vide.
+  const annonces = a
+    ? await Promise.resolve(
+        prisma.challengeAnnonce.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { creeAt: "asc" },
+          select: { issue: true, creeAt: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   return {
     pageBrouillon: brouillon
       ? {
@@ -273,6 +291,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     pageRefus: refus ? { refuseAt: refus.refuseAt, annuleAt: refus.annuleAt } : null,
     apporteur: a
       ? {
+          annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,
             atteintLe: p.atteintLe,

@@ -4,12 +4,16 @@
 // l'apporteur sans ces pages : ce comportement est voulu, il est verrouillé ici.
 import { afterEach, describe, expect, it } from "vitest";
 
+import { challengesPrimesActifs } from "../interrupteur-challenges-primes";
+import { challengesAnnonceActifs } from "../interrupteur-challenges-annonce";
 import { challengesEspaceActifs } from "../interrupteur-challenges-espace";
 import { mesCommissionsActive } from "../interrupteur-mes-commissions";
 
 const CAS = [
   ["APPORTEUR_MES_COMMISSIONS_ENABLED", mesCommissionsActive],
   ["APPORTEUR_CHALLENGES_ESPACE_ENABLED", challengesEspaceActifs],
+  ["APPORTEUR_CHALLENGES_ANNONCE_ENABLED", challengesAnnonceActifs],
+  ["APPORTEUR_CHALLENGES_PRIMES_ENABLED", challengesPrimesActifs],
 ] as const;
 
 afterEach(() => {

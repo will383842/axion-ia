@@ -1,13 +1,40 @@
 // Garde-fous du dirigeant : un challenge est une INVITATION LIBRE (risque de salariat, §1.5).
+// Le message d'annonce unique est autorisé depuis le 05/12/2026 ; rien d'autre ne l'est.
 // Les modules qui touchent au contrat, au manquement, à la résiliation ou aux relances
 // n'importent AUCUN code de challenge ; aucun envoi d'e-mail ne vient des challenges ; aucun
 // champ de rang ou de participants.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/server/reviews/queries", () => ({
+  getPublishedReviewStats: async () => ({ count: 0, average: 0 }),
+}));
+
+import { EMAIL_TEMPLATE_NAMES } from "@/lib/email/templates";
 
 const AR = join(__dirname, "..");
 const lire = (f: string) => readFileSync(join(AR, f), "utf8");
+const SRC = join(AR, "..", "..");
+const NOM_ANNONCE = '"apporteur-challenge-annonce"';
+const IMPORT_ETAPE = /^.*from "\.\/etape-annonce-challenge";?\s*$/gm;
+const ENTREE_ETAPE = /^.*\["annonce-challenge",.*$/gm;
+const NOM_ETAPE_DU_TYPE = /^\s*\| "annonce-challenge"\s*$/gm;
+
+/** Tous les fichiers de `src/` (hors tests) qui contiennent `NOM_ANNONCE`. */
+function fichiersQuiNommentLAnnonce(dossier = SRC): string[] {
+  const trouves: string[] = [];
+  for (const e of readdirSync(dossier, { withFileTypes: true })) {
+    const chemin = join(dossier, e.name);
+    if (e.isDirectory()) {
+      if (e.name === "__tests__" || e.name === "node_modules") continue;
+      trouves.push(...fichiersQuiNommentLAnnonce(chemin));
+    } else if (/\.(ts|tsx)$/.test(e.name) && !/\.(spec|test)\./.test(e.name)) {
+      if (readFileSync(chemin, "utf8").includes(NOM_ANNONCE)) trouves.push(chemin);
+    }
+  }
+  return trouves;
+}
 const challenge = readdirSync(AR).filter(
   (f) => /^(challenge-|actions-challenges-)/.test(f) && f.endsWith(".ts"),
 );
@@ -23,8 +50,50 @@ describe("challenges : invitation libre", () => {
           x,
         ) && x.endsWith(".ts"),
     )) {
-      expect(lire(f), f).not.toMatch(/challenge/i);
+      // Seules exceptions : le nom du gabarit d'annonce (envois.ts) et, une fois l'étape posée (fiche A3), l'import
+      // de `./etape-annonce-challenge`, l'entrée `"annonce-challenge"` du passage quotidien et son nom dans le type des étapes. Rien d'autre.
+      const lu = lire(f)
+        .split(NOM_ANNONCE)
+        .join("")
+        .replace(IMPORT_ETAPE, "")
+        .replace(ENTREE_ETAPE, "")
+        .replace(NOM_ETAPE_DU_TYPE, "");
+      expect(lu, f).not.toMatch(/challenge/i);
     }
+  });
+  it("un seul nom de gabarit contient « challenge »", () => {
+    expect(EMAIL_TEMPLATE_NAMES.filter((n) => /challenge/i.test(n))).toEqual([
+      "apporteur-challenge-annonce",
+    ]);
+  });
+  it("seuls les fichiers d'inscription nomment le gabarit d'annonce ; un seul fichier pourra l'envoyer (A3)", () => {
+    const AUTORISES = [
+      "src/lib/email/templates/index.tsx",
+      "src/server/queue/types.ts",
+      "src/server/email/apercu/catalogue.ts",
+      "src/server/email/apercu/payloads-exemple.ts",
+      "src/server/email/outbox-policy.ts",
+      "src/features/apporteurs-reseau/envois.ts",
+      "src/features/apporteurs-reseau/libelle-gabarit.ts",
+      // L'unique émetteur, posé par la fiche A3 (pas encore présent : le gabarit est INERTE).
+      "src/features/apporteurs-reseau/etape-annonce-challenge.ts",
+    ];
+    const racine = join(SRC, "..");
+    const nommeurs = fichiersQuiNommentLAnnonce().map((f) => f.slice(racine.length + 1));
+    expect(nommeurs.filter((f) => !AUTORISES.includes(f))).toEqual([]);
+  });
+  it("aucun gabarit, aucune étape, aucune tâche ne mêle « challenge » à « relance », « rappel » ou « reminder »", () => {
+    const melange =
+      /challenge[\w-]*(relance|rappel|reminder)|(relance|rappel|reminder)[\w-]*challenge/i;
+    for (const f of [
+      join(SRC, "server/queue/types.ts"),
+      join(SRC, "server/queue/queues.ts"),
+      join(AR, "passage-quotidien.ts"),
+      join(AR, "envois.ts"),
+    ])
+      expect(readFileSync(f, "utf8"), f).not.toMatch(melange);
+    for (const n of EMAIL_TEMPLATE_NAMES) expect(n).not.toMatch(melange);
+    for (const f of readdirSync(AR)) expect(f).not.toMatch(melange);
   });
   it("aucun envoi d'e-mail ni mise en file depuis les challenges", () => {
     for (const f of challenge)
