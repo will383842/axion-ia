@@ -353,6 +353,8 @@ describe("🔴 les clés des annexes ne sont servies par aucune route", () => {
       // + `pieces-apercu` : la liste « Ce qui part avec cet e-mail » de l'aperçu (noms, tailles, états ; aucune clé).
       "src/features/apporteurs-reseau/pieces-apercu.ts",
       "src/features/apporteurs-reseau/signature.ts",
+      // + le suivi d'envoi de la fiche : il NOMME les pièces réellement jointes (nom de fichier → libellé) ; aucune clé.
+      "src/features/apporteurs-reseau/suivi-envoi-contrat.ts",
       "src/features/apporteurs-reseau/verification.ts",
     ]);
   });

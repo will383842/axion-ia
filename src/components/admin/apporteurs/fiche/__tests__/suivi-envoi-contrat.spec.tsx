@@ -64,7 +64,8 @@ const DU_CONTRAT: SuiviEnvoi = { ...AUCUN, envoiDossier: { le: ENVOI, emailLogId
 // Dérivé de DOCUMENTS_ANNEXES : une pièce oubliée dans le libellé fait échouer ce test.
 const LIBELLES = DOCUMENTS_ANNEXES.map((d) => d.libelleConsole);
 const LISTE_DOCUMENTS = `${LIBELLES.slice(0, -1).join(", ")} et ${LIBELLES.at(-1)}`;
-const LIBELLE_CONTRAT = `Contrat et documents envoyés le 02/10/2026 à 11:30 (${LISTE_DOCUMENTS}).`;
+// Sans lecture du contenu de l'e-mail (en file, ou copie absente) : on ne promet AUCUNE pièce.
+const LIBELLE_CONTRAT = "Lien du dossier et du contrat envoyé le 02/10/2026 à 11:30.";
 const BOUTON_CONTRAT = "Envoyer le contrat et les documents";
 const BOUTON_ESPACE = "Envoyer le lien de son espace";
 const EMAIL_APERCU = {
@@ -98,6 +99,44 @@ describe("le suivi d'envoi, affiché sans cliquer", () => {
 
   it("envoi du contrat : la date, l'heure, et les documents joints", () => {
     expect(libelleSuiviEnvoi(DU_CONTRAT, false)).toBe(LIBELLE_CONTRAT);
+  });
+
+  it("lien parti SANS pièce jointe : le bloc le dit, il n'annonce aucun document", () => {
+    const suivi: SuiviEnvoi = {
+      ...AUCUN,
+      envoiDossier: { le: ENVOI, emailLogId: "log-1", pieces: [] },
+    };
+    expect(libelleSuiviEnvoi(suivi, false)).toBe(
+      "Lien du dossier et du contrat envoyé le 02/10/2026 à 11:30, sans pièce jointe.",
+    );
+  });
+
+  it("lien parti avec ses quatre annexes : elles sont nommées, d'après les noms de fichier", () => {
+    const suivi: SuiviEnvoi = {
+      ...AUCUN,
+      envoiDossier: {
+        le: ENVOI,
+        emailLogId: "log-1",
+        pieces: LIBELLES,
+      },
+    };
+    expect(libelleSuiviEnvoi(suivi, false)).toBe(
+      `Lien du dossier et du contrat envoyé le 02/10/2026 à 11:30, avec en pièces jointes : ${LISTE_DOCUMENTS}.`,
+    );
+  });
+
+  it("lien parti avec une seule annexe : seule celle-là est nommée", () => {
+    const suivi: SuiviEnvoi = {
+      ...AUCUN,
+      envoiDossier: {
+        le: ENVOI,
+        emailLogId: "log-1",
+        pieces: [LIBELLES[1]!],
+      },
+    };
+    const l = libelleSuiviEnvoi(suivi, false);
+    expect(l).toContain(LIBELLES[1]!);
+    expect(l).not.toContain(LIBELLES[0]!);
   });
 
   it("dossier signé : la trace du contrat reste tant que l'espace n'est pas parti", () => {
@@ -171,7 +210,7 @@ describe("le bloc « Contrat et documents »", () => {
     expect(h.envoyer).not.toHaveBeenCalled();
 
     await u.click(screen.getByRole("button", { name: BOUTON_CONTRAT }));
-    const suivi = /^Contrat et documents envoyés le \d{2}\/\d{2}\/\d{4} à \d{2}:\d{2}/;
+    const suivi = /^Lien du dossier et du contrat envoyé le \d{2}\/\d{2}\/\d{4} à \d{2}:\d{2}/;
     expect(await screen.findByText(suivi)).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Contrat et documents envoyés.");
     expect(h.envoyer).toHaveBeenCalledWith(
