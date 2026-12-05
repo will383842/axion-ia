@@ -1,48 +1,11 @@
 /** Palettes de la fiche : les 12 jetons `--fiche-*`, sans bleu, contrastes WCAG. */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-
-const css = readFileSync(
-  join(process.cwd(), "src/components/equipe/palettes.module.css"),
-  "utf8",
-).replace(/\/\*[\s\S]*?\*\//g, "");
-
-const JETONS = [
-  "signature",
-  "accent",
-  "accent-fort",
-  "accent-doux",
-  "fond-fort",
-  "texte-sur-fort",
-  "fond-clair",
-  "fond-alterne",
-  "texte",
-  "texte-doux",
-  "anneau",
-  "anneau-sur-fort",
-] as const;
+import { JETONS_FICHE as JETONS, jetonsFiche, type PaletteFiche } from "@/lib/equipe/palette";
 
 const PALETTES = ["collaboratrice", "collaborateur", null] as const;
 
-/** Bloc de déclarations dont le sélecteur cible la palette (ou le repli `.fiche` seul). */
-function bloc(palette: string | null): string {
-  for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
-    const sels = (m[1] as string)
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const cible = palette === null ? ".fiche" : `.fiche[data-palette="${palette}"]`;
-    if (sels.includes(cible)) return m[2] as string;
-  }
-  throw new Error(`bloc ${palette ?? "repli"} introuvable`);
-}
-const valeurs = (palette: string | null): Record<string, string> => {
-  const out: Record<string, string> = {};
-  for (const m of bloc(palette).matchAll(/--fiche-([a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/g))
-    out[m[1] as string] = (m[2] as string).toLowerCase();
-  return out;
-};
+const valeurs = (palette: PaletteFiche | null): Record<string, string> =>
+  Object.fromEntries(Object.entries(jetonsFiche(palette)).map(([k, v]) => [k, v.toLowerCase()]));
 
 const lum = (h: string): number => {
   const [r, g, b] = [1, 3, 5].map((i) => {

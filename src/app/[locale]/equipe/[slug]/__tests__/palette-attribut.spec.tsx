@@ -56,7 +56,7 @@ const membre = (categoryAnswers: unknown) => ({
   updatedAt: D,
 });
 
-/** Parcourt l'arbre React rendu (sans le monter) et rend le div qui entoure `ProfilCollaborateur`. */
+/** Parcourt l'arbre React rendu (sans le monter) et rend l'élément `FicheAvecPalette`. */
 function racineFiche(n: ReactNode): ReactElement<Record<string, unknown>> | null {
   if (Array.isArray(n)) {
     for (const e of n) {
@@ -67,13 +67,7 @@ function racineFiche(n: ReactNode): ReactElement<Record<string, unknown>> | null
   }
   if (!isValidElement(n)) return null;
   const el = n as ReactElement<Record<string, unknown>>;
-  if (el.type === "div") {
-    const enfants = ([] as ReactNode[]).concat(el.props["children"] as ReactNode);
-    const porteLaFiche = enfants.some(
-      (c) => isValidElement(c) && (c.type as { name?: string }).name === "ProfilCollaborateur",
-    );
-    if (porteLaFiche) return el;
-  }
+  if ((el.type as { name?: string }).name === "FicheAvecPalette") return el;
   return racineFiche(el.props["children"] as ReactNode);
 }
 
@@ -91,7 +85,7 @@ describe("attribut data-palette posé par la route", () => {
       membre: membre({ commun: { presenteeComme: valeur } }),
     });
     const racine = await rendre("camille");
-    expect(racine?.props["data-palette"]).toBe(valeur);
+    expect(racine?.props["palette"]).toBe(valeur);
   });
 
   it.each([null, {}, { commun: {} }, { commun: { presenteeComme: "autre" } }])(
@@ -100,7 +94,7 @@ describe("attribut data-palette posé par la route", () => {
       resoudre.mockResolvedValue({ type: "membre", membre: membre(reponses) });
       const racine = await rendre("camille");
       expect(racine).not.toBeNull();
-      expect(racine?.props["data-palette"]).toBeUndefined();
+      expect(racine?.props["palette"]).toBeNull();
     },
   );
 
