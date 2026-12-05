@@ -59,7 +59,7 @@ beforeEach(() => {
 describe("Ma page sur le site", () => {
   it("affiche le formulaire : photo obligatoire, clause complète, case non cochée", async () => {
     const html = await rendre();
-    expect(html).toContain("Votre photo (obligatoire)");
+    expect(html).toContain("Votre photo (nécessaire pour publier la page)");
     expect(html).toContain(CLAUSE_PAGE_EQUIPE.texte.slice(0, 40).replace(/'/g, "&#x27;"));
     expect(html).toContain("Je confirme la clause");
     // La case d'accord n'est jamais cochée par défaut ; la ville non plus.
