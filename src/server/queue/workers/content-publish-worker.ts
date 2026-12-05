@@ -637,7 +637,12 @@ async function executePublishPipeline(
   // à l'instant ; décide du tier de naissance. Jamais lue dans l'entrée du job.
   let doubleConditionVerifiee = false;
   if (!existingArticle) {
-    const porte = await appliquerPointFinalPorte(cgJob.id, cgJob.contentType, output);
+    const porte = await appliquerPointFinalPorte(
+      cgJob.id,
+      cgJob.contentType,
+      output,
+      review.reviewedBy,
+    );
     doubleConditionVerifiee =
       autoPlan365 &&
       doubleConditionPlan365Verifiee({

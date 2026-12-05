@@ -31,6 +31,33 @@ docker exec -i <conteneur-worker> node_modules/.bin/tsx \
 ou vérification réussis, `2` refus (rien d'écrit, rien d'appelé), `3` vérification des faits avec
 réserve (le dépôt, lui, est fait), `1` erreur d'usage ou panne.
 
+## Approuver un job déposé (comme le bouton de la console)
+
+```bash
+# essai à blanc (par défaut) : contrôle tout, n'écrit rien, ne met rien en file
+docker exec <conteneur-worker> node_modules/.bin/tsx \
+  src/server/content-gen/depot/approuver.ts --id E01 --par prenom@axion-ia.com
+
+# approbation réelle
+docker exec <conteneur-worker> node_modules/.bin/tsx \
+  src/server/content-gen/depot/approuver.ts --id E01 --par prenom@axion-ia.com --ecrire
+```
+
+`--par` nomme le validateur (e-mail ou identifiant d'un compte administrateur actif, rôle
+`super_admin`, `admin` ou `editor`) : il devient `ReviewQueue.reviewedBy`. Le script fait ce que
+`approveReview` fait : fiche `pending → approved` (atomique), job `content-publish` mis en file
+(tier-1), ligne d'activité. **Il ne publie rien et ne contourne aucune garde** : le worker rejoue
+doctrine, fenêtre horaire, plafond du jour et porte qualité. Il refuse si la fiche n'est pas
+`pending`, si l'article existe déjà, si le validateur est inconnu ou sans droit, ou si `REDIS_URL` est
+absent (la joignabilité de Redis n'est pas testée, comme pour le bouton). Code de sortie : `0` essai ou approbation, `2` refus, `1` erreur.
+
+**Publication après validation humaine** (porte qualité, décision du 2026-12-05) : un contenu
+approuvé par un humain passe le point final seulement si la vérification des faits a réussi
+(`--verifier` AVANT d'approuver : il pose la preuve `factCheckClaudePasse`), si aucun critère n'est
+en échec, si les seuls motifs restants sont des critères jamais écrits au registre, et si la note
+reste au-dessus du seuil de blocage. La dérogation est tracée dans `content_quality_verdicts`
+(`decide_par`, `motif_derogation`). Sans validation humaine, rien ne change.
+
 ## Format du fichier
 
 Un en-tête entre deux lignes `---`, puis le corps en markdown.

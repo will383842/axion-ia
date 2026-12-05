@@ -49,6 +49,7 @@ import { Container } from "@/components/layout/Container";
 import { TeteDeParcours, SortiesDeParcours } from "@/components/booking/parcours-ui";
 import { RemonterAuMessage } from "@/components/booking/RemonterAuMessage";
 import { prisma } from "@/lib/prisma";
+import { adresseDeReprise, routePriveeDuType } from "@/server/calendly/sortie-rendez-vous";
 import { CalendlySlotPicker } from "@/components/booking/CalendlySlotPicker";
 import { fetchAvailableSlots } from "@/server/calendly/availability";
 import {
@@ -135,7 +136,9 @@ export default async function ReporterPage({ params, searchParams }: Props) {
     },
   });
   if (!rdv) return <Introuvable />;
-  if (rdv.status === "canceled") return <DejaAnnule locale={locale} />;
+  if (rdv.status === "canceled") {
+    return <DejaAnnule locale={locale} route={routePriveeDuType(rdv.typeRendezVous)} />;
+  }
 
   const format = canalDuRendezVous(rdv.location, rdv.rawPayload);
   const libelleFormat =
@@ -373,7 +376,7 @@ function Introuvable() {
   );
 }
 
-function DejaAnnule({ locale }: { locale: string }) {
+function DejaAnnule({ locale, route }: { locale: string; route: string | null }) {
   return (
     <Cadre>
       {/* ⚠️ On ne propose PAS de le déplacer : il n'y a rien à déplacer. Un
@@ -384,7 +387,9 @@ function DejaAnnule({ locale }: { locale: string }) {
         titre="Ce rendez-vous est annulé."
         sous="Il n'y a donc rien à déplacer — mais vous pouvez en reprendre un quand vous voulez."
       />
-      <SortiesDeParcours principale={{ href: "/appel", label: "Prendre un nouveau rendez-vous" }} />
+      <SortiesDeParcours
+        principale={{ href: adresseDeReprise(route), label: "Prendre un nouveau rendez-vous" }}
+      />
       <span hidden>{locale}</span>
     </Cadre>
   );
