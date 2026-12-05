@@ -123,17 +123,18 @@ export default async function MaPageApporteur({ params }: PageProps) {
         </a>
       </section>
 
-      <FormulairePage
-        ouvert={peutEnvoyer}
-        id={dossier.id}
-        jeton={jeton}
-        prenom={dossier.prenom}
-        questions={questions}
-        aDejaUnePhoto={vue.aUnePhoto && vue.etat !== "retiree" && vue.etat !== "photo_a_refaire"}
-        presentationMin={QUESTIONS_COMMUNES_V1.presentationMin}
-        criteres={CRITERES_PHOTO}
-        clause={{ titre: CLAUSE_PAGE_EQUIPE.titre, texte: CLAUSE_PAGE_EQUIPE.texte }}
-      />
+      {peutEnvoyer ? (
+        <FormulairePage
+          id={dossier.id}
+          jeton={jeton}
+          prenom={dossier.prenom}
+          questions={questions}
+          aDejaUnePhoto={vue.aUnePhoto && vue.etat !== "retiree" && vue.etat !== "photo_a_refaire"}
+          presentationMin={QUESTIONS_COMMUNES_V1.presentationMin}
+          criteres={CRITERES_PHOTO}
+          clause={{ titre: CLAUSE_PAGE_EQUIPE.titre, texte: CLAUSE_PAGE_EQUIPE.texte }}
+        />
+      ) : null}
 
       {vue.etat !== "aucune" && vue.etat !== "retiree" ? (
         <section className="mt-8" aria-labelledby="retrait-page">

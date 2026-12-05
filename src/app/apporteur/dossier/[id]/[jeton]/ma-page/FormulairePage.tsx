@@ -61,7 +61,6 @@ export function FormulairePage({
   presentationMin,
   criteres,
   clause,
-  ouvert,
 }: {
   id: string;
   jeton: string;
@@ -72,8 +71,6 @@ export function FormulairePage({
   /** Passés par la page serveur : le composant client n'importe aucune règle (poids du bundle). */
   criteres: readonly { id: string; texte: string }[];
   clause: { titre: string; texte: string };
-  /** Faux dès que la page est partie en relecture : le formulaire se retire, mais le « Merci » reste. */
-  ouvert: boolean;
 }) {
   const router = useRouter();
   const uid = useId();
@@ -134,10 +131,6 @@ export function FormulairePage({
       </p>
     );
   }
-
-  // Le rafraîchissement du serveur (`router.refresh()`) fait passer `ouvert` à faux : le composant reste
-  // monté pour que le « Merci » ne disparaisse pas avec le formulaire.
-  if (!ouvert) return null;
 
   const obligatoires = questions.filter((q) => q.obligatoire);
   const facultatives = questions.filter((q) => !q.obligatoire);
