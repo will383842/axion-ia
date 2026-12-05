@@ -95,3 +95,7 @@ export function estTailleEntreprise(v: unknown): v is TailleEntreprise {
 export function libelleTailleEntreprise(v: TailleEntreprise): string {
   return LIBELLES_TAILLE[v];
 }
+
+/** M17 — débit du dépôt d'avis : 5 / heure par jeton d'invitation, 10 / heure par adresse IP. */
+export const LIMITE_DEPOT_PAR_JETON = { limit: 5, windowSec: 3600 } as const;
+export const LIMITE_DEPOT_PAR_IP = { limit: 10, windowSec: 3600 } as const;
