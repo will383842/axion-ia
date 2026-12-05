@@ -18,6 +18,9 @@ const h = vi.hoisted(() => ({
   captureException: vi.fn(),
   messagesFindMany: vi.fn(),
   fileUpdateMany: vi.fn(),
+  brouillonFind: vi.fn(),
+  refusFind: vi.fn(),
+  annoncesFindMany: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -26,12 +29,15 @@ vi.mock("@/lib/prisma", () => ({
     apporteurReseauSiret: { findUnique: async () => null },
     // Primes de challenge (lot I, #2464) : aucune dans ces scénarios.
     challengePrime: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    challengeAnnonce: { findMany: (...a: unknown[]) => h.annoncesFindMany(...a) },
     apporteurMessageRecu: {
       findMany: (...a: unknown[]) => h.messagesFindMany(...a),
       deleteMany: async () => ({ count: 0 }),
     },
     // Historique des connexions (lot 7) : aucun dans ces scénarios.
     apporteurConnexion: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    teamPageBrouillon: { findUnique: (...a: unknown[]) => h.brouillonFind(...a) },
+    teamPageRefus: { findUnique: (...a: unknown[]) => h.refusFind(...a) },
     // File d'attente du réseau (2026-11-30) : les déclarations d'un apporteur effacé s'éteignent.
     declarationEnAttente: {
       updateMany: (...a: unknown[]) => h.fileUpdateMany(...a),
@@ -79,6 +85,11 @@ beforeEach(() => {
   h.pieceFindMany.mockResolvedValue([]);
   h.commissionFindMany.mockResolvedValue([]);
   h.fileUpdateMany.mockResolvedValue({ count: 0 });
+  h.brouillonFind.mockReset();
+  h.refusFind.mockReset();
+  h.brouillonFind.mockResolvedValue(null);
+  h.refusFind.mockResolvedValue(null);
+  h.annoncesFindMany.mockResolvedValue([]);
 });
 
 describe("effacement : la file d'attente du réseau s'éteint", () => {
@@ -254,6 +265,18 @@ describe("export art. 15 : l'apporteur retrouve tout ce qui le concerne", () => 
     });
   });
 
+  it("annonces de challenge : filtrées sur l'apporteur, restituées avec issue et date", async () => {
+    h.annoncesFindMany.mockResolvedValue([
+      { issue: "envoyee", creeAt: new Date("2027-01-02T08:00:00Z") },
+    ]);
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(h.annoncesFindMany).toHaveBeenCalledTimes(1);
+    expect(h.annoncesFindMany.mock.calls[0]![0].where).toEqual({ apporteurId: ID });
+    expect(r.apporteur!.annoncesChallenge).toEqual([
+      { issue: "envoyee", creeLe: new Date("2027-01-02T08:00:00Z") },
+    ]);
+  });
+
   it("messages reçus : table absente (P2021) → liste vide, l'export aboutit", async () => {
     h.messagesFindMany.mockRejectedValue(Object.assign(new Error("absente"), { code: "P2021" }));
     const r = await exporterReseauApporteurPour("claire@exemple.fr");
@@ -276,6 +299,33 @@ describe("export art. 15 : l'apporteur retrouve tout ce qui le concerne", () => 
     // Le texte archivé à la signature (B3) ne sort jamais dans l'export.
     expect(json).not.toContain("TEXTE COMPLET");
     expect(JSON.stringify(r.apporteur)).not.toContain("TEXTE COMPLET");
+  });
+
+  it("pages des collaborateurs : brouillon (sans le chemin de la photo) et refus sont exportés ; table absente → null", async () => {
+    const majAt = new Date("2026-12-01T10:00:00Z");
+    h.brouillonFind.mockResolvedValue({
+      reponses: { q1: "bonjour" },
+      afficherVille: true,
+      photoChemin: "abc/def.jpg",
+      majAt,
+    });
+    const refuseAt = new Date("2026-12-02T10:00:00Z");
+    h.refusFind.mockResolvedValue({ refuseAt, annuleAt: null });
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(r.pageBrouillon).toEqual({
+      reponses: { q1: "bonjour" },
+      afficherVille: true,
+      photoEnregistree: true,
+      majAt,
+    });
+    expect(JSON.stringify(r)).not.toContain("abc/def.jpg");
+    expect(r.pageRefus).toEqual({ refuseAt, annuleAt: null });
+    const absente = Object.assign(new Error("absente"), { code: "P2021" });
+    h.brouillonFind.mockRejectedValue(absente);
+    h.refusFind.mockRejectedValue(absente);
+    const r2 = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(r2.pageBrouillon).toBeNull();
+    expect(r2.pageRefus).toBeNull();
   });
 
   it("la note interne du dossier fait partie de l'export", async () => {

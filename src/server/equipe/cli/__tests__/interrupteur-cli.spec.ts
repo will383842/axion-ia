@@ -52,6 +52,9 @@ describe("commande interrupteur", () => {
   });
   it("--par absent ou inconnu → sortie 1", async () => {
     expect(await run("equipe.rappels", "allumer", "--appliquer")).toBe(1);
+    expect(sortie.join("\n")).toContain("--par");
+    expect(sortie.join("\n")).not.toContain("Clé inconnue");
+    sortie.length = 0;
     h.role = null;
     expect(await run("equipe.rappels", "allumer", "--par", "x@exemple.test", "--appliquer")).toBe(
       1,

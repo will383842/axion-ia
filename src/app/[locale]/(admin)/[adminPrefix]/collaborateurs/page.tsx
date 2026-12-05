@@ -2,6 +2,7 @@
  * Admin — fiches collaborateurs (pages publiques de l'équipe) : liste, filtres, interrupteur carte.
  * Réservé aux administrateurs. Server Component, force-dynamic, noindex.
  */
+import { compterCollaborateursAValider } from "@/server/admin/collaborateurs-nav-counts";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -65,7 +66,7 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
   let invitations: LigneInvitation[] = [];
   try {
     membres = await lire(categorie, statut);
-    aValider = await prisma.teamMember.count({ where: { status: "a_valider" } });
+    aValider = await compterCollaborateursAValider();
   } catch {
     membres = null; // table absente (migration en attente) : dit plus bas.
   }

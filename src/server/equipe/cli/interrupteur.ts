@@ -34,7 +34,7 @@ export async function lancer(
   const appliquer = args.includes("--appliquer");
   const iPar = args.indexOf("--par");
   const par = iPar >= 0 ? args[iPar + 1] : undefined;
-  const positionnels = args.filter((a, i) => !a.startsWith("--") && i !== iPar + 1);
+  const positionnels = args.filter((a, i) => !a.startsWith("--") && (iPar < 0 || i !== iPar + 1));
   const [cle, verbe] = positionnels;
 
   if (!cle || !(Object.values(CLES_EQUIPE) as string[]).includes(cle)) {

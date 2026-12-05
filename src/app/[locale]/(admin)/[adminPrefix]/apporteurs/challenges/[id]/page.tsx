@@ -100,6 +100,14 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 seuil: String(c.seuil),
                 primeHt: String(c.primeHtCents / 100),
                 reglement: c.reglement,
+                ...Object.fromEntries(
+                  (c.affiche?.cartes ?? []).map((x) => [`carte_${x.cle}`, "oui"]),
+                ),
+                virementJours: String(
+                  c.affiche?.cartes.find((x) => x.cle === "virement")?.params?.jours ?? "",
+                ),
+                virementRepere:
+                  c.affiche?.cartes.find((x) => x.cle === "virement")?.params?.repere ?? "",
               }}
             />
           </AdminCard>
@@ -108,6 +116,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
             <p className="mb-[var(--space-admin-3)]">
               Voici ce que verront les apporteurs. Enregistrez d&apos;abord toute modification.
             </p>
+            {c.paiementJusquAu === null ? (
+              <p role="alert" className="mb-[var(--space-admin-3)] font-semibold">
+                Indiquez la date limite de paiement du client avant de publier.
+              </p>
+            ) : null}
             <EncartApercu
               vue={{
                 id: c.id,
@@ -141,6 +154,12 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 <input type="checkbox" name="case3" value="oui" required />
                 <span>Les conditions sont les mêmes pour tous les apporteurs.</span>
               </label>
+              {c.affiche ? (
+                <label className="flex items-start gap-2">
+                  <input type="checkbox" name="case5" value="oui" required />
+                  <span>Chaque carte de l&apos;affiche correspond à un article du règlement.</span>
+                </label>
+              ) : null}
               {c.debutLe < aujourdhui ? (
                 <label className="flex items-start gap-2">
                   <input type="checkbox" name="case4" value="oui" required />
@@ -161,7 +180,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
             {c.statut === "publie"
               ? "Ce challenge est publié. Son règlement ne peut plus être modifié. Pour corriger une erreur avant le premier jour, archivez-le et créez-en un nouveau."
               : c.statut === "archive"
-                ? "Ce challenge est archivé : il n'est plus visible des apporteurs. Les droits déjà nés restent acquis."
+                ? c.archiveLe && c.archiveLe < c.debutLe
+                  ? "Archivé avant son premier jour : aucune prime n'est due."
+                  : c.archiveLe
+                    ? `Ce challenge est archivé : il n'est plus visible des apporteurs. Les Journées facturées jusqu'au ${dateFr(c.archiveLe)} inclus comptent encore ; les primes nées restent dues.`
+                    : "Ce challenge est archivé : il n'est plus visible des apporteurs. Les droits déjà nés restent acquis."
                 : "Ce challenge est un brouillon : seul un administrateur peut le modifier."}
           </p>
           <dl className="mt-[var(--space-admin-3)] grid gap-1">

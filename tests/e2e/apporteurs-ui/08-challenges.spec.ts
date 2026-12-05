@@ -26,6 +26,7 @@ async function remplir(
     titre: string;
     debut: string;
     fin: string;
+    paiement?: string;
     seuil: string;
     prime: string;
     reglement?: string;
@@ -34,6 +35,8 @@ async function remplir(
   await page.getByLabel(/^Titre/).fill(v.titre);
   await page.getByLabel("Premier jour (heure de Paris)").fill(v.debut);
   await page.getByLabel("Dernier jour (heure de Paris)").fill(v.fin);
+  // Sans date limite de paiement, la publication est refusée (P2).
+  await page.getByLabel("Dernier jour de paiement client").fill(v.paiement ?? jourParis(60));
   await page.getByLabel("Seuil (nombre)").fill(v.seuil);
   await page.getByLabel("Prime HT (€)").fill(v.prime);
   await page.getByLabel(/^Règlement/).fill(v.reglement ?? REGLEMENT);

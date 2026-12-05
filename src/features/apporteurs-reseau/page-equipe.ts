@@ -33,13 +33,19 @@ import {
   resoudreLieu,
   type Tx,
 } from "@/server/equipe/questionnaire/questionnaire";
-import { deposerPhotoCollaborateur, traiterPhoto } from "@/server/equipe/photo-collaborateur";
+import {
+  deposerPhotoCollaborateur,
+  traiterPhoto,
+  type AvertissementPhoto,
+} from "@/server/equipe/photo-collaborateur";
 
 import { lireDossierParLien } from "./donnees";
 import { alerterPageEquipeAttendRelecture } from "./alerte-telegram";
 import {
   CLAUSE_PAGE_EQUIPE,
+  ACCORD_PAGE_V2,
   CONSENTEMENT_PAGE_EQUIPE,
+  CONSENTEMENT_PAGE_EQUIPE_V2,
   accordPageEquipeRecevable,
   peutDemanderSaPage,
   prenomPourLaPage,
@@ -65,6 +71,8 @@ export interface DemandePage {
   readonly photo: Buffer | null;
   /** Ville affichée seulement si l'apporteur la choisit ; sinon le département. */
   readonly afficherVille?: boolean;
+  /** Version de l'accord : « v1 » (défaut, clause du contrat) ou « v2 » (accord autonome). */
+  readonly versionAccord?: "v1" | "v2";
   readonly ip: string;
   readonly userAgent: string | null;
 }
@@ -78,6 +86,8 @@ export type ResultatDemandePage =
       readonly photo: "aucune" | "deposee" | "non-appliquee" | "echec";
       /** Faux : fiche déjà publiée, rien n'a été modifié (aucune relecture à promettre). */
       readonly appliquee: boolean;
+      /** Avertissements sur la photo reçue (« petite », « floue ») : jamais bloquants. */
+      readonly avertissementsPhoto: readonly AvertissementPhoto[];
     }
   | { readonly ok: false; readonly motif: MotifRefusPage; readonly message: string };
 
@@ -141,8 +151,14 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
   }
 
   // 3. Validation stricte, avant tout effet.
+  const v2 = entree.versionAccord === "v2";
   if (!accordPageEquipeRecevable(entree.accord)) {
-    return refus("accord", "Cochez la case pour confirmer la clause « Ma page dans l'équipe ».");
+    return refus(
+      "accord",
+      v2
+        ? "Cochez la case pour donner votre accord de publication."
+        : "Cochez la case pour confirmer la clause « Ma page dans l'équipe ».",
+    );
   }
   const schema = schemaReponse("apporteur", QUESTIONNAIRE_APPORTEUR);
   if (!schema) return refus("erreur", MESSAGE_PAGE_INDISPONIBLE);
@@ -183,17 +199,20 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
   if (!simultane.allowed) {
     return refus("limite", "Votre demande est déjà en cours d'envoi. Patientez un instant.");
   }
+  let avertissementsPhoto: readonly AvertissementPhoto[] = [];
   if (entree.photo !== null) {
     if (entree.photo.length > PHOTO_QUESTIONNAIRE_MAX_OCTETS) {
       return refus("photo", "La photo dépasse 5 Mo.");
     }
     const t = await traiterPhoto(entree.photo);
     if (!t.ok) return refus("photo", t.erreur);
+    avertissementsPhoto = t.avertissements;
   }
 
   // 4. Effet : une seule transaction.
   const maintenant = new Date();
-  const accord = CONSENTEMENT_PAGE_EQUIPE;
+  const accord = v2 ? CONSENTEMENT_PAGE_EQUIPE_V2 : CONSENTEMENT_PAGE_EQUIPE;
+  const versionClause = v2 ? ACCORD_PAGE_V2.version : CLAUSE_PAGE_EQUIPE.version;
   const versionPhoto = TEAM_CONSENT_VERSION_COURANTE.photo;
   const emailHash = hashEmailForLookup(dossier.email);
   const personKey =
@@ -259,7 +278,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           publicationConsentAt: maintenant,
           publicationConsentVersion: accord.version,
           pageClauseAccordAt: maintenant,
-          pageClauseAccordVersion: CLAUSE_PAGE_EQUIPE.version,
+          pageClauseAccordVersion: versionClause,
           consentSource: SOURCE_ESPACE_APPORTEUR,
           // Jamais de LinkedIn pour un apporteur.
           linkedinUrl: null,
@@ -331,7 +350,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           questionnaireVersion: QUESTIONNAIRE_APPORTEUR,
           answers: {
             ...v,
-            clause: { version: CLAUSE_PAGE_EQUIPE.version, at: maintenant.toISOString() },
+            clause: { version: versionClause, at: maintenant.toISOString() },
           },
           status: "recue",
           ipHash: hashIp(entree.ip),
@@ -374,7 +393,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           details: {
             version: QUESTIONNAIRE_APPORTEUR,
             photo_jointe: avecPhoto,
-            clause: CLAUSE_PAGE_EQUIPE.version,
+            clause: versionClause,
             accord: accord.version,
           },
         },
@@ -485,5 +504,5 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
     }).catch(() => undefined);
   }
 
-  return { ok: true, photo, appliquee: effet.appliquee };
+  return { ok: true, photo, appliquee: effet.appliquee, avertissementsPhoto };
 }

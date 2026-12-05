@@ -156,7 +156,38 @@ describe("verifierJobDepose", () => {
   });
 });
 
+describe("texteAVerifier : section Sources de la plateforme", () => {
+  it("n'envoie à la vérification aucune ligne de la bibliographie générée, mais garde un fait hors liste", async () => {
+    const { extractClaims } = await import("../../fact-check/claims-extractor");
+    const liste =
+      '<section id="sources-axion"><h2>Sources</h2><ul><li><a href="https://x.fr" target="_blank" rel="noopener noreferrer">INSEE 2024 (consulté le 05/12/2026)</a></li></ul></section>';
+    const propre = texteAVerifier({ ...SORTIE, bodyHtml: `<p>B</p>\n${liste}` });
+    expect(extractClaims(propre)).toEqual([]);
+    const triche = texteAVerifier({
+      ...SORTIE,
+      bodyHtml: `<p>B</p>${liste}<p>Selon la DARES, 62 % des TPE ont gagné du temps.</p>`,
+    });
+    expect(extractClaims(triche).some((c) => c.kind === "percentage")).toBe(true);
+  });
+});
+
 describe("fusionnerVerdict", () => {
+  it("conserve le détail (constats) de la barrière, comme la génération", () => {
+    const detail = { contredites: 1, constats: [{ statut: "refutee", affirmation: "75 %" }] };
+    const f = fusionnerVerdict(
+      SORTIE,
+      {
+        ...OK,
+        barriere: { code: "fact-check-claude", libelle: "réserve", detail },
+      },
+      new Date("2026-12-05T10:00:00Z"),
+    );
+    const b = (f.sortie.barrieresRelecture as Array<{ code: string; detail?: unknown }>).find(
+      (x) => x.code === "fact-check-claude",
+    );
+    expect(b?.detail).toEqual(detail);
+  });
+
   it("retire une ancienne barrière fact-check et l'ancienne preuve quand la vérification aboutit", () => {
     const f = fusionnerVerdict(
       {

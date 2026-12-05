@@ -1,5 +1,7 @@
 # Refonte des gabarits d'articles du blog — PLAN (phase 1 : conception)
 
+> **Charte (2026-12-05)** : [`docs/charte/CHARTE-AXION-IA-COM.md`](../../charte/CHARTE-AXION-IA-COM.md) fait foi pour les couleurs, la typographie, le nom « Axion-IA.com » et le principe « pages visuelles d'abord ». Ce plan y est compatible (orange brique = marque ; le bleu n'est jamais une couleur de marque).
+
 Statut : conception uniquement, aucun code produit sous `src/` ni `prisma/`.
 Branche : `feat/gabarits-articles-conception`, puis `docs/gabarits-articles-v2-visuel` (révision visuelle v2). Découpage des PR : `DECOUPAGE.md`.
 

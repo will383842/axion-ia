@@ -28,6 +28,7 @@ const LIGNE = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 
@@ -44,6 +45,16 @@ describe("lireChallengeDuMois", () => {
     expect(filtre.where["statut"]).toBe("publie");
     expect(filtre.where["debutLe"]).toEqual({ lte: expect.any(Date) });
     expect(filtre.where["finLe"]).toEqual({ gte: expect.any(Date) });
+  });
+
+  it("🔴 interrupteur de l'espace éteint : aucun bloc, aucune requête (P3)", async () => {
+    h.findFirst.mockResolvedValue(LIGNE);
+    for (const v of [undefined, "TRUE", "1", " true ", "false"]) {
+      if (v === undefined) delete process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED;
+      else process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = v;
+      expect(await lireChallengeDuMois("2026-12-10")).toBeNull();
+    }
+    expect(h.findFirst).not.toHaveBeenCalled();
   });
 
   it("aucun challenge publié en cours : aucun bloc, aucune erreur", async () => {
@@ -84,6 +95,23 @@ describe("bloc « Le challenge du mois » dans l'e-mail du contrat", () => {
     expect(texte).toContain("Prime exceptionnelle de décembre");
     expect(texte).toContain("entre le 1er et le 31 décembre 2026");
     expect(texte).toContain("Rien n'est attendu de vous");
+  });
+
+  it("règlement de trois lignes : trois lignes dans le HTML, sans les coller (P3)", async () => {
+    const r = await renderEmailTemplate("apporteur-dossier-lien", "fr", {
+      ...base,
+      challengeDuMois: {
+        titre: "Prime exceptionnelle de décembre",
+        periode: "entre le 1er et le 31 décembre 2026",
+        reglement:
+          "Première ligne du règlement.\nDeuxième ligne du règlement.\nTroisième ligne du règlement.",
+      },
+    });
+    const m = r.html.match(
+      /<p[^>]*style="[^"]*white-space:\s*pre-line[^"]*"[^>]*>(Première ligne[^<]*Troisième ligne du règlement\.)<\/p>/,
+    );
+    expect(m).not.toBeNull();
+    expect(m![1]!.split("\n")).toHaveLength(3);
   });
 
   it("sans challenge dans le payload : aucun bloc", async () => {
