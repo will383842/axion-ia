@@ -23,6 +23,7 @@ import {
   modifierBrouillon,
   publierChallenge,
 } from "./challenge-donnees";
+import { CARTES_PROPRES } from "./challenge-affiche-cartes";
 import { validerSaisie } from "./challenge-regles";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
@@ -42,6 +43,9 @@ const CHAMPS_CHALLENGE = [
   "seuil",
   "primeHt",
   "reglement",
+  "virementJours",
+  "virementRepere",
+  ...Object.keys(CARTES_PROPRES).map((k) => `carte_${k}`),
 ] as const;
 
 type Session = { ok: true; adminId: string } | { ok: false; code: CodeErreur; message: string };
@@ -137,6 +141,7 @@ export async function publierChallengeAction(fd: FormData): Promise<void> {
     const r = await publierChallenge(id, s.adminId, texte(fd, "version"), {
       aujourdhui: jourParis(new Date()),
       confirmeDejaCommence: texte(fd, "case4") === "oui",
+      confirmeAffiche: texte(fd, "case5") === "oui",
     });
     if (r.ok) await tracer("challenge_apporteur.publie", id, s.adminId, {});
     else code = r.code;
