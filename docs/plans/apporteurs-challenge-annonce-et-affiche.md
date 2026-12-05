@@ -339,6 +339,7 @@ Corps (exemple avec un challenge de janvier ; les passages entre crochets vienne
 > Axion-IA annonce une prime exceptionnelle : [Prime exceptionnelle de janvier 2027].
 >
 > [Une prime de 2 000 € HT est versée à tout apporteur pour qui au moins dix Journées IA ont été
+>
 > > facturées entre le 1er et le 31 janvier 2027 et payées en entier, paiement reçu au plus tard le
 > > 31 mars 2027, à des entreprises qui lui sont attribuées selon son contrat. Cette prime ne se
 > > cumule pas avec une autre prime de challenge sur la même période.]
