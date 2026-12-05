@@ -416,7 +416,11 @@ async function main(): Promise<void> {
       // Change le statut d'un apporteur (écran déjà ouvert devenu périmé : le serveur doit refuser seul).
       await prisma.apporteurReseau.update({
         where: { id: String(a["apporteurId"]) },
-        data: { statut: String(a["statut"]) as never },
+        data: {
+          statut: String(a["statut"]) as never,
+          // Comme un vrai refus : le garde des coordonnées lit `refuseAt`.
+          ...(a["statut"] === "refuse" ? { refuseAt: new Date() } : {}),
+        },
       });
       sortie = { ok: true };
       break;
