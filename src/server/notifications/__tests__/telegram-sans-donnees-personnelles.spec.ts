@@ -123,6 +123,13 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
     excerpt: TEXTE,
     locale: "fr",
   },
+  COLLABORATOR_REVIEW_SUBMITTED: {
+    reviewId: "crev_1",
+    authorName: NOM,
+    rating: 4,
+    hasPhoto: false,
+    excerpt: TEXTE,
+  },
   PODCAST_REQUEST_SUBMITTED: {
     requestId: "pod_1",
     companyName: "Exemple SARL",
@@ -321,6 +328,7 @@ const AVEC_FICHE: NotificationCategory[] = [
   "VIDEO_EDITOR_APPLICATION_RECEIVED",
   "COMMERCIAL_APPLICATION_RECEIVED",
   "REVIEW_SUBMITTED",
+  "COLLABORATOR_REVIEW_SUBMITTED",
   "PODCAST_REQUEST_SUBMITTED",
   "NEWSLETTER_CONFIRMED",
   "GUIDE_REQUESTED",

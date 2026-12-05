@@ -45,11 +45,7 @@ export type IntentionRecherche =
 /** Liste fermée (décision de Will). Extensible par `MAJ_ARTICLES_SLUGS`. */
 export const SLUGS_MAJ_ARTICLES: ReadonlyArray<string> = [
   "ai-act-impact-eti-france-2026",
-  "audit-conformite-ai-act-france-2026",
   "formation-ia-tourcoing-top-10",
-  "formation-ia-saint-etienne-guide-pratique",
-  "formation-ia-houilles-pme",
-  "formation-ia-angers",
   "audit-conformite-ia-rgpd-gonesse",
 ];
 
@@ -58,7 +54,13 @@ export const SLUGS_MAJ_ARTICLES: ReadonlyArray<string> = [
  * « fait » est propre à chaque campagne, donc une nouvelle campagne ne le retrouverait pas).
  * Retirés aussi des extras de `MAJ_ARTICLES_SLUGS`.
  */
-export const SLUGS_DEJA_FAITS: ReadonlyArray<string> = ["3-quick-wins-ia-operationnels-2026"];
+export const SLUGS_DEJA_FAITS: ReadonlyArray<string> = [
+  "3-quick-wins-ia-operationnels-2026",
+  "audit-conformite-ai-act-france-2026",
+  "formation-ia-saint-etienne-guide-pratique",
+  "formation-ia-houilles-pme",
+  "formation-ia-angers",
+];
 
 export const MAX_ESSAIS_PAR_ARTICLE = 3;
 export const PLAFOND_MAJ_DEFAUT_USD = 60;
@@ -70,10 +72,12 @@ export const SLUGS_MAX = 100;
  * Campagne en cours : nomme les clés Redis et préfixe la raison des refus consignés. Seuls les
  * refus ainsi préfixés comptent (et sont validables).
  */
-export const CAMPAGNE_MAJ = "2026-12-faits-verifies";
+export const CAMPAGNE_MAJ = "2026-12-faits-verifies-2";
 export const FAQ_MIN_MAJ = 6;
 export const FAQ_MAX_MAJ = 8;
 export const MOTS_MIN_MAJ = 1100;
+/** Longueur demandée au rédacteur (la porte qualité garde MOTS_MIN_MAJ : aucun contrôle affaibli). */
+export const MOTS_MIN_CONSIGNE_MAJ = 1300;
 export const META_TITRE_MAX_SANS_MARQUE = 49;
 export const META_TITRE_MIN = 30;
 export const META_DESCRIPTION_MIN = 140;

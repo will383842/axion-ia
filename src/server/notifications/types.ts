@@ -268,6 +268,20 @@ export type NotificationEvent =
       };
     }
   | {
+      // Avis d'un collaborateur (chantier « Avis », L5). Table et file de modération séparées des
+      // avis clients. Aucune donnée de contact : prénom + initiale seulement.
+      category: "COLLABORATOR_REVIEW_SUBMITTED";
+      payload: {
+        reviewId: string;
+        /** Identité publique : prénom + initiale (ex. "Sami M."). */
+        authorName: string;
+        rating: number;
+        hasPhoto: boolean;
+        /** Début du commentaire (aperçu). */
+        excerpt?: string;
+      };
+    }
+  | {
       // Demande de tournage podcast dirigeant (page publique `/podcast`).
       // Offre gratuite, sans lien avec l'achat d'une formation (décision Will
       // 2026-07-21) — c'est un lead d'entrée, pas une commande.
