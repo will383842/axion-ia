@@ -9,6 +9,9 @@ import {
   appliquerPorteMiseAJour,
   type EntreePorteMiseAJour,
 } from "../mode-maj";
+import { deciderModeMiseAJour } from "../mode-maj";
+import { REGLAGES_PAR_DEFAUT } from "../reglages";
+import type { MotifRefus, VerdictPorte } from "../types";
 import { corpsValide, mots, REPONSE_DIRECTE } from "./fixtures";
 
 const ON = { [DRAPEAU_POINT_FINAL]: "true" };
@@ -146,5 +149,88 @@ describe("mise_a_jour : sans titre, le comportement d'avant est conservé", () =
     const r = await lancer(entree({ titre: "" }));
     expect(r.action).toBe("retenir");
     expect(r.action === "retenir" && r.code).toContain("B11a");
+  });
+});
+
+describe("décision : garde-fous des tolérances (verdicts construits)", () => {
+  const mk = (
+    motifs: MotifRefus[],
+    criteres: VerdictPorte["criteres"] = [],
+    absents: string[] = [],
+  ): VerdictPorte => ({
+    versionPorte: "t",
+    verdict: "bloque",
+    note: 100,
+    criteres,
+    motifs,
+    criteresAbsents: absents,
+    seuilsFiges: REGLAGES_PAR_DEFAUT,
+  });
+  const m = (id: string, statut: "echec" | "non_evalue", raison: string): MotifRefus => ({
+    id,
+    classe: "derogeable",
+    statut,
+    raison,
+  });
+  const cr = (id: string, statut: "echec" | "ok", raison: string | null, preuves: string[] = []) =>
+    ({ id, classe: "derogeable", statut, raison, preuves }) as VerdictPorte["criteres"][number];
+
+  it("B05, B06, B13 en échec réel : refusés", () => {
+    for (const id of ["B05", "B06", "B13"]) {
+      const d = deciderModeMiseAJour(mk([m(id, "echec", "défaut réel")]), "mise_a_jour");
+      expect(d.refuse).toBe(true);
+    }
+  });
+
+  it("B05, B06, B13 : erreur de critère (« Le contrôle a échoué ») refusée ; source absente tolérée", () => {
+    for (const id of ["B05", "B06", "B13"]) {
+      expect(
+        deciderModeMiseAJour(
+          mk([m(id, "non_evalue", "Le contrôle a échoué (boom).")]),
+          "mise_a_jour",
+        ).refuse,
+      ).toBe(true);
+      expect(
+        deciderModeMiseAJour(mk([m(id, "non_evalue", "Source non branchée.")]), "mise_a_jour")
+          .refuse,
+      ).toBe(false);
+    }
+  });
+
+  it("B07 : tolérance refusée si le défaut est nouveau, si aggravé, ou sans verdict d'avant", () => {
+    const motifB07 = m("B07", "echec", "Aucun apport");
+    const apres = mk([motifB07], [cr("B07", "echec", "x", ["B : vérifié"])]);
+    // sans verdict d'avant
+    expect(deciderModeMiseAJour(apres, "mise_a_jour", { verdictCorpsSeul: apres }).refuse).toBe(
+      true,
+    );
+    // défaut absent avant (B07 ok dans le texte publié) : nouveau défaut
+    const avantOk = mk([], [cr("B07", "ok", null, ["A : vérifié", "B : vérifié"])]);
+    expect(
+      deciderModeMiseAJour(apres, "mise_a_jour", { verdictCorpsSeul: apres, verdictAvant: avantOk })
+        .refuse,
+    ).toBe(true);
+    // aggravé : 1 vérifié avant, 0 après
+    const avant1 = mk([motifB07], [cr("B07", "echec", "x", ["B : vérifié"])]);
+    const apres0 = mk([motifB07], [cr("B07", "echec", "x", ["B : refus"])]);
+    expect(
+      deciderModeMiseAJour(apres0, "mise_a_jour", {
+        verdictCorpsSeul: apres0,
+        verdictAvant: avant1,
+      }).refuse,
+    ).toBe(true);
+    // même compte mais un type perdu (B avant, A après) : refusé
+    const apresA = mk([motifB07], [cr("B07", "echec", "x", ["A : vérifié"])]);
+    expect(
+      deciderModeMiseAJour(apresA, "mise_a_jour", {
+        verdictCorpsSeul: apresA,
+        verdictAvant: avant1,
+      }).refuse,
+    ).toBe(true);
+    // non aggravé : toléré
+    expect(
+      deciderModeMiseAJour(apres, "mise_a_jour", { verdictCorpsSeul: apres, verdictAvant: avant1 })
+        .refuse,
+    ).toBe(false);
   });
 });

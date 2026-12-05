@@ -127,9 +127,15 @@ function heriteSansAggravation(m: MotifRefus, c: ComparaisonMiseAJour | undefine
       : null;
   }
   if (m.id === "B07") {
-    const vApres = apres?.preuves.filter((p) => RE_APPORT_VERIFIE.test(p)).length ?? 0;
-    const vAvant = avant.preuves.filter((p) => RE_APPORT_VERIFIE.test(p)).length;
-    return vApres >= vAvant
+    const types = (r: typeof avant | undefined): Set<string> =>
+      new Set(
+        (r?.preuves ?? []).filter((p) => RE_APPORT_VERIFIE.test(p)).map((p) => p.slice(0, 1)),
+      );
+    const tAvant = types(avant);
+    const tApres = types(apres);
+    const vAvant = tAvant.size;
+    const vApres = tApres.size;
+    return [...tAvant].every((t) => tApres.has(t))
       ? `apport original absent de l'article publié (${vAvant} vérifié(s) avant, ${vApres} après), pas aggravé`
       : null;
   }
