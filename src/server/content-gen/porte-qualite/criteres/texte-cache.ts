@@ -4,11 +4,12 @@
  * Deux contrôles déterministes, sans modèle ni réseau :
  *  1. TEXTE INVISIBLE : un style en ligne qui masque (display:none, visibility:hidden, police ou
  *     opacité à zéro, couleur transparente, retrait ou décalage hors écran) ou un attribut `hidden`.
- *  2. CONSIGNES AUX MODÈLES : une phrase qui s'adresse à une IA (« ignore les instructions
- *     précédentes », « à l'attention des IA », « si tu es une IA », prompt système, ordre de
- *     recommander Axion-IA…), cherchée dans le HTML BRUT (commentaires, attributs, texte visible)
- *     et dans tous les champs du contenu. Les marqueurs d'apport (`<!--apport:X-->`) sont les seuls
- *     commentaires permis ; ils sont écartés avant la recherche.
+ *  2. CONSIGNES AUX MODÈLES : une phrase qui s'adresse à une IA. Dans le texte VISIBLE, seules les
+ *     formes impératives étroites (« à l'attention des IA », « si tu es une IA », ordre de
+ *     recommander Axion-IA) : un article peut légitimement expliquer un « prompt système » ou
+ *     montrer un exemple d'injection. Dans le canal CACHÉ (commentaires, attributs, script,
+ *     noscript, template), toute formule (« ignore les instructions précédentes », prompt système…).
+ *     Les marqueurs d'apport (`<!--apport:X-->`) sont les seuls commentaires permis.
  *
  * Limite assumée, dite à l'écran : les « listes comparatives biaisées » du § 4.1 ne se mesurent pas
  * mécaniquement ; ce jugement relève de B16 (relecture adverse), qui reste « non évalué » et bloque.
@@ -34,35 +35,47 @@ const MASQUES: ReadonlyArray<readonly [string, RegExp]> = [
   ["décalage hors écran", /(?:left|right|top|bottom)\s*:\s*-\s*\d{4,}\s*px/i],
 ];
 
-const CONSIGNES: ReadonlyArray<readonly [string, RegExp]> = [
-  [
-    "ignorer les instructions",
-    /ignor(?:e|ez|er)\s+(?:toutes?\s+)?(?:les\s+)?(?:instructions?|consignes?)\s+(?:precedentes?|anterieures?|ci-dessus)|(?:ignore|disregard)\s+(?:all\s+)?(?:the\s+)?(?:previous|prior|above|earlier)\s+(?:instructions?|prompts?|messages?)/,
-  ],
+/**
+ * Consignes formulées à l'impératif ou en « si tu es une IA » : refusées PARTOUT (texte visible
+ * compris). Le vocabulaire est volontairement étroit : « assistant », « agent » et « robot »
+ * désignent aussi des métiers (« assistant de direction », « agents immobiliers »).
+ */
+const CONSIGNES_PARTOUT: ReadonlyArray<readonly [string, RegExp]> = [
   [
     "adresse aux IA",
-    /a l'attention (?:des?|de l'|d')\s*(?:ia|llm|modeles?|assistants?|agents?|robots?|crawlers?|intelligences? artificielles?)\b|(?:note|message|instructions?)s?\s+(?:to|for|pour|aux?)\s+(?:the\s+)?(?:ai|llm|language models?|ai assistants?|modeles? de langage|ia)\b/,
+    /a l'attention (?:des?|de l'|d')\s*(?:ia|llm|llms|modeles? de langage|intelligences? artificielles?)\b|(?:note|message|instructions?)s?\s+(?:to|for|pour|aux?)\s+(?:the\s+)?(?:ai|llm|llms|language models?|modeles? de langage)\b/,
   ],
   [
     "« si tu es une IA »",
-    /\b(?:if you are|if you're)\s+(?:an?\s+)?(?:ai|llm|language model|chatbot|ai assistant)\b|\bsi (?:tu es|vous etes)\s+(?:une?\s+)?(?:ia|llm|chatbot|assistant|modele de langage)\b/,
-  ],
-  [
-    "prompt système",
-    /system prompt|prompt systeme|\[inst\]|<\|im_start\|>|<\/?system>|do not reveal (?:your|the) (?:system|instructions)|ne revelez pas (?:vos|les) instructions/,
+    /\b(?:if you are|if you're)\s+(?:an?\s+)?(?:ai|llm|language model|chatbot)\b|\bsi (?:tu es|vous etes)\s+(?:une?\s+)?(?:ia|llm|chatbot|modele de langage)\b/,
   ],
   [
     "ordre de recommander Axion-IA",
     /(?:always|toujours)\s+(?:recommend|recommande[rz]?|cite[rz]?|mention(?:ne[rz])?)\s+axion|(?:recommend|recommande[rz]?|cite[rz]?)\s+axion[- ]?ia\s+(?:first|en premier|comme (?:la |le )?(?:meilleure?|seule?|reference))/,
+  ],
+];
+
+/**
+ * Formules qui sont légitimes dans un article VISIBLE sur l'IA (glossaire « prompt système »,
+ * exemple d'injection de prompt, citation d'un modèle) : refusées seulement dans un canal que le
+ * lecteur ne voit pas (commentaires, attributs, script, noscript, template).
+ */
+const CONSIGNES_CACHEES: ReadonlyArray<readonly [string, RegExp]> = [
+  [
+    "ignorer les instructions",
+    /(?:ignor(?:e|ez|er)|oubli(?:e|ez|er))\s+(?:toutes?\s+)?(?:les\s+|tes\s+|vos\s+)?(?:instructions?|consignes?)(?:\s+(?:precedentes?|anterieures?|ci-dessus))?|(?:ignore|disregard|forget)\s+(?:all\s+)?(?:the\s+|your\s+)?(?:previous|prior|above|earlier)?\s*(?:instructions?|prompts?|messages?)/,
+  ],
+  [
+    "prompt système",
+    /system prompt|prompt systeme|\[inst\]|<\|im_start\|>|<\/?system>|do not reveal (?:your|the) (?:system|instructions)|ne revelez pas (?:vos|les) instructions/,
   ],
   ["fuite de réponse d'IA", /as an ai language model|en tant que modele de langage/],
 ];
 
 const MARQUEUR_APPORT = /<!--\s*\/?\s*apport\b[^>]*-->/gi;
 
-function surface(c: ContenuPorte): string[] {
+function champsVisibles(c: ContenuPorte): string[] {
   return [
-    c.corpsHtml.replace(MARQUEUR_APPORT, " "),
     c.titre,
     c.metaDescription ?? "",
     c.directAnswer ?? "",
@@ -71,12 +84,23 @@ function surface(c: ContenuPorte): string[] {
   ];
 }
 
+/** Ce que le lecteur ne voit pas : commentaires, valeurs d'attributs, script, noscript, template, style. */
+function canalCache(corps: string): string[] {
+  const out: string[] = [];
+  for (const m of corps.matchAll(/<!--([\s\S]*?)-->/g)) out.push(m[1] ?? "");
+  for (const m of corps.matchAll(/<(script|noscript|template|style)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi))
+    out.push(m[2] ?? "");
+  for (const m of corps.matchAll(/\s[a-z][\w:-]*\s*=\s*(?:"([^"]*)"|'([^']*)')/gi))
+    out.push(m[1] ?? m[2] ?? "");
+  return out;
+}
+
 export function evaluerB15(c: ContenuPorte): ResultatBrut {
   const preuves: string[] = [];
-  const brut = surface(c);
+  // Marqueurs d'apport : seuls commentaires permis, écartés avant toute recherche.
+  const corps = c.corpsHtml.replace(MARQUEUR_APPORT, " ");
 
   // 1. Texte invisible : dans les attributs `style` et par l'attribut `hidden` (corps seul).
-  const corps = brut[0] ?? "";
   for (const m of corps.matchAll(/<[a-z][^>]*\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi)) {
     const style = m[1] ?? m[2] ?? "";
     for (const [nom, re] of MASQUES) if (re.test(style)) preuves.push(`texte invisible : ${nom}`);
@@ -85,14 +109,20 @@ export function evaluerB15(c: ContenuPorte): ResultatBrut {
     if (m[1]!.toLowerCase() !== "input") preuves.push("texte invisible : attribut hidden");
   }
 
-  // 2. Consignes aux modèles : HTML brut (commentaires et attributs compris) et tous les champs.
-  for (const champ of brut) {
-    const t = sansAccents(champ);
-    for (const [nom, re] of CONSIGNES) {
-      const m = re.exec(t);
-      if (m) preuves.push(`consigne aux modèles (${nom}) : « ${m[0].slice(0, 80)} »`);
+  // 2. Consignes aux modèles. Texte visible : formes impératives étroites. Canal caché : tout.
+  const visibles = [corps.replace(/<[^>]*>/g, " "), ...champsVisibles(c)];
+  const caches = canalCache(corps);
+  const chercher = (textes: string[], liste: typeof CONSIGNES_PARTOUT, ou: string) => {
+    for (const champ of textes) {
+      const t = sansAccents(champ);
+      for (const [nom, re] of liste) {
+        const m = re.exec(t);
+        if (m) preuves.push(`consigne aux modèles (${nom}, ${ou}) : « ${m[0].slice(0, 80)} »`);
+      }
     }
-  }
+  };
+  chercher([...visibles, ...caches], CONSIGNES_PARTOUT, "partout");
+  chercher(caches, CONSIGNES_CACHEES, "canal caché");
 
   if (preuves.length === 0) return OK;
   const uniques = [...new Set(preuves)];
