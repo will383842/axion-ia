@@ -67,6 +67,8 @@ import { VisibiliteCallout } from "@/components/visibilite/VisibiliteCallout";
 import { ServiceHero } from "@/components/sections/ServiceHero";
 import { ServiceJourneyBand } from "@/components/services/ServiceJourneyBand";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 interface Props {
   params: Promise<{ locale: string }>;
 }
@@ -1101,6 +1103,8 @@ export default async function UnAUnHubPage({ params }: Props) {
 
       {/* Encart « En vidéo » (ADR 0070) : rien tant qu'aucune vidéo du thème n'est publiée. */}
       <EncartEnVideo theme="coaching-ia" />
+
+      <BlocAvis portee={PORTEES["un-a-un"]} />
 
       <CtaBlock
         eyebrow={isFr ? "Coaching IA individuel" : "Individual AI coaching"}

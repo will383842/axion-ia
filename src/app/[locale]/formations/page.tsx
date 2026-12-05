@@ -48,7 +48,8 @@ import {
   getFormationImageCredit,
 } from "@/content/formations/catalog-v2-facts";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
-import { ServiceReviewsSection } from "@/components/reviews/ServiceReviewsSection";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 import { formatMontantPublic } from "@/content/pricing";
 import {
   buildProductMetadata,
@@ -1558,7 +1559,7 @@ export default async function FormationsHub({ params }: Props) {
 
       {/* AVIS CLIENTS RÉELS — DB, hide-if-empty, stub-safe (jamais d'avis
           fabriqué). Même section que les autres pages service. */}
-      <ServiceReviewsSection serviceLine="interventions_formations" />
+      <BlocAvis portee={PORTEES.formations} />
 
       {/* Encart « En vidéo » (lots W3-W4, ADR 0070) : rien tant qu'aucune vidéo du thème n'est publiée. */}
       <EncartEnVideo theme="formations-ia" />

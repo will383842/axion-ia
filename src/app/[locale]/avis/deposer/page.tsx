@@ -118,7 +118,11 @@ export default async function DeposerAvisPage({ params }: Props) {
               ))}
             </ol>
             <p className="text-fg-muted text-sm">
-              Nous publions les avis positifs comme négatifs.
+              Nous publions les avis positifs comme négatifs.{" "}
+              <Link href="/avis/charte" className="text-primary underline">
+                Comment nous contrôlons les avis
+              </Link>
+              .
               {hubAvisOuvert ? (
                 <>
                   {" "}

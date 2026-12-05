@@ -9,6 +9,7 @@
 
 "use server";
 
+import { donneesPublication } from "@/lib/reviews/dates";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
@@ -76,6 +77,7 @@ const ADMIN_SELECT = {
   moderatedAt: true,
   moderationNotes: true,
   publishedAt: true,
+  premierePublicationAt: true,
   consentVersion: true,
   createdAt: true,
 } satisfies Prisma.CustomerReviewSelect;
@@ -233,7 +235,11 @@ export async function publishReviewAction(
     if (!current) return { ok: false, error: "Avis introuvable." };
 
     // Génère la photo publique optimisée si nécessaire (optionnelle → ne bloque pas)
-    const extra: Prisma.CustomerReviewUpdateManyMutationInput = { publishedAt: new Date() };
+    // `publishedAt` = dernière mise à jour ; `premierePublicationAt` posée une seule fois.
+    const extra: Prisma.CustomerReviewUpdateManyMutationInput = donneesPublication(
+      current,
+      new Date(),
+    );
     if (current.photoStoragePath && !current.photoUrl) {
       try {
         const buf = await readCv(current.photoStoragePath);

@@ -42,6 +42,8 @@ import { EFFECTIF_PLAGE_EN, EFFECTIF_PLAGE_FR } from "@/content/formations/effec
 import { SERVICE_BY_ID, serviceOfficial } from "@/content/services";
 import { faqItems as faqReference } from "@/content/questions-reference";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 // Page récap tarifs (Sprint Header refonte 2026-05-24, Will ; réalignée sur La
 // Journée IA après l'audit SEO/GEO du 11/11/2026).
 //
@@ -502,6 +504,8 @@ export default async function PricingPage({ params }: Props) {
       </Section>
 
       {/* CTA final → Contact (point d'entrée commercial canonique post-refonte) */}
+      <BlocAvis portee={PORTEES["tarifs"]} />
+
       <CtaBlock
         eyebrow={isFr ? "Prêt à démarrer ?" : "Ready to start?"}
         title={isFr ? "Un devis" : "A"}
