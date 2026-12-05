@@ -6,8 +6,11 @@ import {
   neutraliserAvisPersonneAction,
   type EtatNeutralisationAvis,
 } from "@/server/reviews/rgpd-actions";
-import { MOTIFS_EFFACEMENT_AVIS, type MotifEffacementAvis } from "@/lib/reviews/motifs-effacement";
-import { CONFIRMATION_EFFACEMENT_AVIS } from "@/lib/rgpd-avis";
+import {
+  CONFIRMATION_EFFACEMENT_AVIS,
+  MOTIFS_EFFACEMENT_AVIS,
+  type MotifEffacementAvis,
+} from "@/lib/reviews/motifs-effacement";
 
 const LIBELLES: Record<MotifEffacementAvis, string> = {
   demande_de_la_personne: "La personne le demande",

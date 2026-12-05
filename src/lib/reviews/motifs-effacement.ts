@@ -6,3 +6,6 @@ export const MOTIFS_EFFACEMENT_AVIS = [
   "autre",
 ] as const;
 export type MotifEffacementAvis = (typeof MOTIFS_EFFACEMENT_AVIS)[number];
+
+/** Phrase à saisir pour confirmer l'effacement (module sans dépendance serveur : importable côté client). */
+export const CONFIRMATION_EFFACEMENT_AVIS = "EFFACER LES AVIS";

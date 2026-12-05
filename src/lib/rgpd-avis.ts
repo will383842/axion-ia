@@ -19,7 +19,7 @@ import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 const LOT = 200;
 const LOTS_MAX = 50;
 
-export const CONFIRMATION_EFFACEMENT_AVIS = "EFFACER LES AVIS";
+export { CONFIRMATION_EFFACEMENT_AVIS } from "@/lib/reviews/motifs-effacement";
 
 export interface ExportAvis {
   readonly avisClients: ReadonlyArray<Record<string, unknown>>;
