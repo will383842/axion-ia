@@ -17,7 +17,14 @@ import {
   type CodeRefus,
   type CritereBloquant,
 } from "./codes-refus";
-import { estNonBrancheTolere } from "../porte-qualite/non-branches";
+
+/**
+ * Les six contrôles jamais écrits (décision du 2026-12-05). Copie VOLONTAIRE de
+ * `porte-qualite/non-branches.ts` : ce module est pur et n'importe que ses voisins ; un test
+ * (`non-branches-toleres.spec.ts`) garde les deux listes identiques.
+ */
+const NON_BRANCHES_TOLERES: ReadonlyArray<string> = ["B02", "B04", "B09", "B10", "B12", "B16"];
+const estNonBrancheTolere = (id: string): boolean => NON_BRANCHES_TOLERES.includes(id);
 
 // ─── Constantes (valeurs de départ des conceptions) ──────────────────────────
 

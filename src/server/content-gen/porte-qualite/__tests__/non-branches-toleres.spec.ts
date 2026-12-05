@@ -19,6 +19,15 @@ describe("liste fermée des six contrôles jamais écrits", () => {
     expect([...IDS_NON_BRANCHES_TOLERES]).toEqual(SIX);
     expect(Object.isFrozen(IDS_NON_BRANCHES_TOLERES)).toBe(true);
   });
+  it("la copie de la chaîne (module pur) est identique", () => {
+    const src = readFileSync(
+      join(process.cwd(), "src/server/content-gen/chaine/contrat-porte.ts"),
+      "utf8",
+    );
+    const m = /NON_BRANCHES_TOLERES: ReadonlyArray<string> = \[([^\]]+)\]/.exec(src);
+    expect(m).not.toBeNull();
+    expect([...m![1]!.matchAll(/"(B\d\d)"/g)].map((x) => x[1])).toEqual(SIX);
+  });
   it("aucun des six n'est écrit au registre aujourd'hui (sinon la liste est périmée)", () => {
     const ecrits = new Set(CRITERES.map((c) => c.id));
     for (const id of SIX) expect(ecrits.has(id)).toBe(false);
