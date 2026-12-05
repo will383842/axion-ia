@@ -285,6 +285,9 @@ export function dependancesFileMaj(
         select: {
           id: true,
           searchIntent: true,
+          publishedAt: true,
+          directAnswer: true,
+          keyTakeaway: true,
           translations: {
             where: { locale: "fr" },
             take: 1,
@@ -330,6 +333,9 @@ export function dependancesFileMaj(
           slug: t.slug,
           titre: t.title,
           html: t.body,
+          datePublication: a.publishedAt,
+          directAnswer: a.directAnswer,
+          keyTakeaway: a.keyTakeaway,
           intention: a.searchIntent,
           essais,
           fait,

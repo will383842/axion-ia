@@ -195,6 +195,33 @@ describe("dependancesFileCas", () => {
       );
     });
 
+    it("fournit à la porte les données réelles de l'article (date de publication, réponse directe, point clé)", async () => {
+      const cas = {
+        ...CAS,
+        datePublication: new Date("2026-10-03T08:00:00Z"),
+        directAnswer: "Réponse directe réelle.",
+        keyTakeaway: "Point clé réel.",
+      };
+      await dependancesFileCas(MAINTENANT).enregistrer({ cas, html: NOUVEAU });
+      expect(m.porte).toHaveBeenCalledWith(
+        expect.objectContaining({
+          titre: CAS.titre,
+          datePublished: "2026-10-03",
+          directAnswer: "Réponse directe réelle.",
+          keyTakeaway: "Point clé réel.",
+        }),
+        "mise_a_jour",
+      );
+    });
+
+    it("données absentes : la porte les reçoit absentes (null), jamais inventées", async () => {
+      await enregistrer();
+      expect(m.porte).toHaveBeenCalledWith(
+        expect.objectContaining({ datePublished: null, directAnswer: null, keyTakeaway: null }),
+        "mise_a_jour",
+      );
+    });
+
     it("dossier fourni : pas de nouveau dossier ; les méta partent au journal", async () => {
       const dossier = { preuves: [], refusees: 0, recherches: 1, coutUsd: 0.5, sources: [] };
       const ok = await ecrireTexteSurPorteSure({

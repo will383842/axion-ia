@@ -115,6 +115,10 @@ export interface ArticleAMettreAJour {
   readonly slug: string;
   readonly titre: string;
   readonly html: string;
+  /** Données réelles de l'article publié, pour la porte qualité (mise à jour). */
+  readonly datePublication?: Date | null;
+  readonly directAnswer?: string | null;
+  readonly keyTakeaway?: string | null;
   /** Intention de recherche enregistrée sur l'article, si elle existe. */
   readonly intention: IntentionRecherche | null;
   readonly essais: number;
