@@ -19,6 +19,57 @@ export interface TeamConsentVersion {
   readonly texte: string;
 }
 
+/**
+ * Accord de publication v2 (05/12/2026) : les huit paragraphes, source unique du texte de la preuve
+ * (`ACCORD_PAGE_V2_TEXTE`) et de l'écran (`ACCORD_PAGE_V2` de `page-equipe-regles.ts`).
+ */
+export const ACCORD_PAGE_V2_PARAGRAPHES = [
+  {
+    titre: "Ce que contient ma page.",
+    texte:
+      "Axion-IA.com crée ma page sur son site, axion-ia.com, dans la rubrique « Collaborateurs » de la page « Équipe ». Elle porte mon prénom seulement (jamais mon nom de famille), ma photo, ma ville si je l'ai choisie (sinon mon département), et mes réponses aux questions de l'écran « Ma page ».",
+  },
+  {
+    titre: "Ma photo.",
+    texte:
+      "Ma photo est publiée avec un petit logo Axion-IA.com dans un coin. L'original que j'ai remis n'est pas modifié.",
+  },
+  {
+    titre: "Les réseaux sociaux.",
+    texte:
+      "Axion-IA.com peut présenter ma page sur ses comptes LinkedIn, Instagram et Facebook, et sur le compte LinkedIn de Williams Jullin, avec mon prénom, ma photo, ma ville ou mon département, et un lien vers ma page.",
+  },
+  {
+    titre: "La reformulation.",
+    texte:
+      "Axion-IA.com peut reformuler mes réponses pour les rendre plus claires et plus faciles à trouver sur internet, sans en changer le sens et sans rien inventer. Avant la mise en ligne, je vois ma page reformulée, je peux la corriger, puis je l'envoie à Axion-IA.com. Axion-IA.com peut ensuite y faire des corrections de forme ; si elle veut changer le sens d'un passage, elle me renvoie ma page, et rien n'est publié avant que je l'aie de nouveau envoyée.",
+  },
+  {
+    titre: "Le retrait.",
+    texte:
+      "Je peux retirer ma page à tout moment, sans motif, depuis mon espace ou en écrivant à Axion-IA.com. Elle est alors retirée du site sans délai, ma photo publiée est effacée, et ses présentations sur les réseaux sociaux sont retirées. Ma page est aussi retirée à la fin de mon contrat, quelle qu'en soit la cause.",
+  },
+  {
+    titre: "Les demandes reçues.",
+    texte:
+      "Si une entreprise écrit à Axion-IA.com depuis ma page, Axion-IA.com lui répond. Axion-IA.com peut me transmettre sa demande et ses coordonnées, pour information. Je ne les utilise qu'aux seules fins de mon contrat et je les efface à la fin de celui-ci. Cette transmission ne me demande rien.",
+  },
+  {
+    titre: "Ma rémunération et mon indépendance.",
+    texte:
+      "Ma page n'a aucun effet sur ma rémunération, sauf ce que prévoit l'avenant « Demandes reçues par votre page » si je l'ai signé. Cet accord et cet avenant sont indépendants : je peux donner l'un sans l'autre. Ma page ne crée aucun lien de subordination ni de représentation entre Axion-IA.com et moi, et ne me fixe ni objectif, ni secteur, ni consigne.",
+  },
+  {
+    titre: "Mon contrat.",
+    texte:
+      "Si mon contrat contient l'article 22 ter « Ma page dans l'équipe du site », j'accepte que le présent accord le complète pour ma page : la rubrique s'appelle « Collaborateurs », et la photo avec logo, la reformulation et les réseaux sociaux décrits ci-dessus s'appliquent. Le reste de mon contrat ne change pas.",
+  },
+] as const;
+
+export const ACCORD_PAGE_V2_TEXTE = ACCORD_PAGE_V2_PARAGRAPHES.map(
+  (p) => `${p.titre} ${p.texte}`,
+).join("\n\n");
+
 export const TEAM_CONSENT_VERSIONS = {
   publication: {
     /**
@@ -30,6 +81,15 @@ export const TEAM_CONSENT_VERSIONS = {
       formRef: "team-profile-publication-apporteur",
       texte:
         "Je confirme la clause « Ma page dans l'équipe » de mon contrat : j'accepte qu'Axion IA crée ma page dans l'équipe de son site, rubrique Apporteurs d'affaires, avec mon prénom seulement (jamais mon nom de famille) et la photo que j'ai transmise avec mes pièces. Je pourrai la relire avant sa mise en ligne. Ma page est retirée et ma photo effacée à la fin de mon contrat, et je peux demander son retrait à tout moment : elle est alors retirée sans délai.",
+    },
+    /**
+     * Accord de publication v2 : autonome, valable quel que soit le contrat (2.8 ou 2.9) ; jamais lié à l'avenant
+     * des commissions. Même `formRef` que la v1, version nouvelle. `apporteurV1` reste inchangé.
+     */
+    apporteurV2: {
+      version: "team-publication-apporteur-v2",
+      formRef: "team-profile-publication-apporteur",
+      texte: ACCORD_PAGE_V2_TEXTE,
     },
     v1: {
       version: "team-publication-v1",

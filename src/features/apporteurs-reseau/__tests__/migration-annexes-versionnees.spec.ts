@@ -29,6 +29,7 @@ describe("migration apporteurs_annexes_versionnees", () => {
         !d.endsWith("_apporteurs_purge_rgpd") &&
         !d.endsWith("_manon_sans_mention_ia") &&
         !d.endsWith("_avis_collaborateurs_invitations") &&
+        !d.endsWith("_apporteurs_challenges_annonce_affiche") &&
         !d.endsWith("_apporteurs_numeros_pieces_uniques") &&
         !d.endsWith("_apporteurs_numeros_pieces_reservation") &&
         !d.endsWith("_apporteur_connexions") &&

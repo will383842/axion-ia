@@ -11,7 +11,6 @@
  *  - rien n'est écrit si une condition de publication manque (pas d'enregistrement à moitié) ;
  *  - chaque décision = au moins une ligne de `TeamMemberEvent`.
  */
-import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { NOTE_PREUVE_MIN, champsFicheSchema, idSchema } from "@/lib/equipe/console/schemas";
@@ -84,7 +83,7 @@ function entreeSansConsentement(entree: unknown, m: Fiche): unknown {
 
 async function clore(
   memberId: string,
-  statut: "validee" | "refusee",
+  statut: "appliquee" | "refusee",
   note: string | null,
 ): Promise<void> {
   try {
@@ -169,8 +168,7 @@ export async function validerEtPublier(
   if (!modifie.ok) return modifie;
   const publie = await publierCollaborateur(p.id);
   if (!publie.ok) return publie;
-  await clore(p.id, "validee", null);
-  revalidatePath("/sitemap.xml");
+  await clore(p.id, "appliquee", null);
   return { ok: true, slug: publie.slug, lienRetrait: publie.lienRetrait };
 }
 

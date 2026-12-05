@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   approuverJobDepose,
+  entreeJournalApprobation,
   type JobAApprouver,
   type PortsApprobation,
   type Validateur,
@@ -134,5 +135,46 @@ describe("approuver.ts : arguments et câblage", () => {
     expect(bouton).toContain("`publish-${reviewQueueId}`");
     expect(io).toContain('status: "pending"');
     expect(io).toContain('status: "approved"');
+  });
+});
+
+describe("journal d'activité de l'approbation (ActivityLog : colonnes UUID)", () => {
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  it("ReviewQueue.id est un cuid : jamais écrit dans target_id (@db.Uuid), gardé dans changes", () => {
+    const { entree } = entreeJournalApprobation({
+      reviewId: "cmabc123def456ghi789jkl0",
+      validateurId: "7b1f6c52-3a1e-4d57-9d8e-0a6b2f1c9e34",
+      jobId: "j1",
+      cle: "E01",
+    });
+    expect(entree.targetId == null || UUID.test(entree.targetId)).toBe(true);
+    expect(entree.targetType).toBe("ReviewQueue");
+    expect((entree.changes as Record<string, unknown>)["reviewId"]).toBe(
+      "cmabc123def456ghi789jkl0",
+    );
+    expect((entree.changes as Record<string, unknown>)["transition"]).toBe("pending→approved");
+  });
+
+  it("validateur non UUID : adminUserId null (le validateur reste lisible dans changes)", () => {
+    const { acteur, entree } = entreeJournalApprobation({
+      reviewId: "r1",
+      validateurId: "u1",
+      jobId: "j1",
+      cle: "E01",
+    });
+    expect(acteur.adminUserId).toBeNull();
+    expect((entree.changes as Record<string, unknown>)["validateurId"]).toBe("u1");
+  });
+
+  it("validateur UUID : porté tel quel par adminUserId", () => {
+    const id = "7b1f6c52-3a1e-4d57-9d8e-0a6b2f1c9e34";
+    const { acteur } = entreeJournalApprobation({
+      reviewId: "r1",
+      validateurId: id,
+      jobId: "j1",
+      cle: "E01",
+    });
+    expect(acteur.adminUserId).toBe(id);
   });
 });
