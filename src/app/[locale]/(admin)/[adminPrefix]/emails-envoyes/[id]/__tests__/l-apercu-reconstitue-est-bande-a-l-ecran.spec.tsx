@@ -14,6 +14,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+// Le bouton « Lever le blocage » importe la Server Action (garde → next-auth) : hors sujet ici.
+vi.mock("@/features/admin-emails/actions", () => ({ leverBlocageAdresseFormulaire: vi.fn() }));
+
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     submission: {

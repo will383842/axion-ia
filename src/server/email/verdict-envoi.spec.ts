@@ -88,6 +88,10 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
     expect(VARIANTE_VSL_ABANDON_DIFFEREE).toBe(VARIANTE_VSL_ABANDON);
   });
 
+  it("🔴 le premier message à l'entreprise présentée est une sollicitation soumise à l'opposition", () => {
+    expect(estSollicitationSoumiseAOpposition("entreprise-information-coordonnees", {})).toBe(true);
+  });
+
   it("l'ensemble des sollicitations n'a pas bougé", () => {
     expect([...GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION].sort()).toEqual([
       "apporteur-invitation-appel",
@@ -95,6 +99,8 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
       // 2026-09-28 — « on t'a attendu, on reprend un créneau ? » ; retenu et
       // non retenu répondent à l'échange réservé, ils n'y sont pas.
       "apporteur-issue-absent",
+      // 2026-12-04 — premier message à l'entreprise présentée : l'opposition le retient.
+      "entreprise-information-coordonnees",
       "lead-apporteur-relance",
       // 2026-10-26 — les relances du questionnaire avant audit (l'invitation et la
       // confirmation restent des messages de service).
@@ -342,7 +348,11 @@ describe("module pur — seuls la base et l'empreinte", () => {
       ...sansCommentaires.matchAll(/\bimport\s+["']([^"']+)["']/g),
       ...sansCommentaires.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g),
     ].map((m) => m[1]);
-    expect([...new Set(specs)].sort()).toEqual(["@/lib/prisma", "@/lib/security/email-hash"]);
+    expect([...new Set(specs)].sort()).toEqual([
+      "./domaine-d-envoi", // feuille pure, sans aucun import
+      "@/lib/prisma",
+      "@/lib/security/email-hash",
+    ]);
   });
 });
 
