@@ -224,7 +224,8 @@ describe("buildAdminNav SSOT", () => {
     // +2 L6/L7 (2026-12, groupe content) : « Avis collaborateurs » et « Réglages des avis » : 189 + 2 = 191.
     // +4 L14 (2026-12, groupe content) : demandes clients, demandes collaborateurs, prestations sans
     // demande, effacement des avis d'une personne : 191 + 4 = 195.
-    expect(items.length).toBe(195);
+    // +1 Plan 365 (pôle Qualité & coûts, 2026-12-05) : sujets reportés, en reprise, bloqués, périmés : 196.
+    expect(items.length).toBe(196);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -890,6 +891,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/content-gen/geo/coverage-table",
   "/content-gen/quality",
   "/content-gen/chaine-editoriale",
+  "/content-gen/plan-365",
   "/content-gen/porte-qualite",
   "/content-gen/costs",
   "/content-gen/similarity-monitor",

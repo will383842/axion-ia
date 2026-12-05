@@ -567,3 +567,31 @@ export async function alertKeywordRankDrops(
     // best-effort
   }
 }
+
+/**
+ * Plan 365 : des sujets sont reportés, en reprise ou bloqués (une alerte par état et par jour).
+ * Aucun sujet n'est perdu : ils restent visibles dans la console « Plan 365 ».
+ */
+export async function alertPlan365Reportes(
+  resume: {
+    readonly reportes: number;
+    readonly perimes: number;
+    readonly bloques: number;
+    readonly enReprise: number;
+  },
+  jour: string,
+): Promise<void> {
+  try {
+    await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[📅 PLAN 365]* au ${jour} : ${resume.reportes} sujet(s) reporté(s), ` +
+        `${resume.enReprise} en reprise automatique, ${resume.bloques} bloqué(s) à décider, ` +
+        `${resume.perimes} au titre daté périmé.\n` +
+        `Aucun n'est perdu : raison et remise en jeu dans la console.\n` +
+        `→ ${adminUrl("/plan-365")}`,
+    });
+  } catch {
+    // best-effort
+  }
+}
