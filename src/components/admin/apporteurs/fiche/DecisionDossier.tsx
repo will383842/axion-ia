@@ -35,9 +35,12 @@ const CLASSE_CASE =
 
 export function DecisionDossier({
   apporteurId,
+  peutJuger = true,
   piecesManquantes = [],
 }: {
   apporteurId: string;
+  /** Droit de décider (même garde que le serveur) : faux = aucun bouton de décision. */
+  peutJuger?: boolean;
   /** Pièces obligatoires absentes (calculées côté serveur). Le serveur refuse de toute façon. */
   piecesManquantes?: readonly TypePiece[];
 }) {
@@ -119,6 +122,7 @@ export function DecisionDossier({
       if (r.ok) fermer();
     });
 
+  if (!peutJuger) return null;
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
       <label className="flex flex-col gap-[var(--space-admin-1)]">
@@ -134,6 +138,12 @@ export function DecisionDossier({
           disabled={enCours}
         />
       </label>
+      {!email ? (
+        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+          « À compléter » passe le dossier en « à compléter » et envoie votre demande (pièces et
+          note). Pour ne relancer que des pièces, utilisez « Demander les pièces ».
+        </p>
+      ) : null}
       {!email ? (
         <div className="flex flex-wrap gap-[var(--space-admin-2)]">
           <button
