@@ -20,6 +20,7 @@ import {
   contexteDepuisEnv,
   ligneDepuisVerdict,
   reglagesDepuisConfig,
+  reglagesStockesValides,
   type LigneVerdictEcrite,
 } from "./observation";
 import { evaluerPorte } from "./porte";
@@ -246,10 +247,16 @@ export async function appliquerPointFinal(
       };
     }
     let config: unknown = null;
+    // Réglages illisibles (lecture en erreur ou valeur hors schéma) : défauts figés dans la ligne
+    // écrite, mais JAMAIS de dérogation humaine : elle serait jugée sur des seuils qui ne sont pas les réglés.
+    let reglagesLisibles = true;
     try {
       config = await deps.lireConfig("porte_qualite");
+      if (config !== null && config !== undefined && !reglagesStockesValides(config)) {
+        reglagesLisibles = false;
+      }
     } catch {
-      // Réglages illisibles : défauts (figés dans la ligne écrite).
+      reglagesLisibles = false;
     }
     let contexte = contexteDepuisEnv(reglagesDepuisConfig(config), maintenant, env);
     if (deps.enrichirContexte) {
@@ -269,7 +276,7 @@ export async function appliquerPointFinal(
     const verdict = evaluerPorte(contenu, contexte);
     const validePar = typeof entree.validePar === "string" ? entree.validePar.trim() : "";
     const derogation =
-      validePar !== "" && verdict.verdict !== "publiable"
+      validePar !== "" && reglagesLisibles && verdict.verdict !== "publiable"
         ? evaluerDerogationHumaine(verdict, entree.sortie)
         : null;
     const accordee = derogation !== null && derogation.accordee ? derogation : null;

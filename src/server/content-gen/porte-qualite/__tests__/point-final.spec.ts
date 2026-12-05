@@ -280,7 +280,7 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
     if (r.action === "retenir") expect(r.code).toContain("B05");
   });
 
-  it("REFUS : réglages illisibles, ou verdict non enregistrable", async () => {
+  it("REFUS : verdict non enregistrable", async () => {
     const r = await appliquerPointFinal(
       { ...humain, sortie: { ...sortie, ...PREUVE } },
       d({
@@ -291,6 +291,24 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
       ON,
     );
     expect(r.action).toBe("retenir");
+  });
+
+  it("REFUS : réglages illisibles (lecture en erreur, ou valeur hors schéma)", async () => {
+    const lecteurs = [
+      vi.fn(async (cle: string) => {
+        if (cle === "porte_qualite") throw new Error("lecture");
+        return null;
+      }),
+      vi.fn(async (cle: string) => (cle === "porte_qualite" ? { seuilBloque: "abc" } : null)),
+    ];
+    for (const lireConfig of lecteurs) {
+      const r = await appliquerPointFinal(
+        { ...humain, sortie: { ...sortie, ...PREUVE } },
+        d({ lireConfig }),
+        ON,
+      );
+      expect(r.action).toBe("retenir");
+    }
   });
 
   it("REFUS : le coupe-circuit s'applique comme avant (report)", async () => {

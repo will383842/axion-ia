@@ -48,8 +48,8 @@ docker exec <conteneur-worker> node_modules/.bin/tsx \
 `approveReview` fait : fiche `pending → approved` (atomique), job `content-publish` mis en file
 (tier-1), ligne d'activité. **Il ne publie rien et ne contourne aucune garde** : le worker rejoue
 doctrine, fenêtre horaire, plafond du jour et porte qualité. Il refuse si la fiche n'est pas
-`pending`, si l'article existe déjà, si le validateur est inconnu ou sans droit, ou si Redis est
-injoignable. Code de sortie : `0` essai ou approbation, `2` refus, `1` erreur.
+`pending`, si l'article existe déjà, si le validateur est inconnu ou sans droit, ou si `REDIS_URL` est
+absent (la joignabilité de Redis n'est pas testée, comme pour le bouton). Code de sortie : `0` essai ou approbation, `2` refus, `1` erreur.
 
 **Publication après validation humaine** (porte qualité, décision du 2026-12-05) : un contenu
 approuvé par un humain passe le point final seulement si la vérification des faits a réussi
