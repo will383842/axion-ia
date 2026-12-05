@@ -33,7 +33,8 @@ import {
   TEXTE_CONTRAT_SHA256,
   VERSION_AVENANT_CIBLE,
 } from "./console-texte";
-import { piecesDeLAvenantEnregistre } from "./pieces";
+import type { PieceAvenant } from "./noms-pieces";
+import { cleContratAvenant, clePreuveAvenant, piecesDeLAvenantEnregistre } from "./pieces";
 
 // ── Éligibilité ──────────────────────────────────────────────────────────
 
@@ -236,11 +237,23 @@ export async function lireEligiblesAvenant(): Promise<
   return sorties;
 }
 
-/** Le PDF de l'avenant (généré par le lot S5), servi à la console si la clé existe. */
-export async function lirePdfAvenant(apporteurId: string): Promise<Buffer | null> {
+/**
+ * Une pièce de l'avenant (le PDF de l'avenant, le contrat 2.8 accepté ou la preuve d'acceptation),
+ * servie à la console si elle existe. Toujours lue sur la ligne ACTIVE de l'apporteur demandé, avec
+ * des clés dérivées de son identifiant : jamais la pièce d'un autre apporteur.
+ */
+export async function lirePdfAvenant(
+  apporteurId: string,
+  quel: PieceAvenant = "avenant",
+): Promise<Buffer | null> {
   const ligne = await avenantActif(apporteurId);
-  if (!ligne?.pdfCle) return null;
-  return getObjectBufferR2(ligne.pdfCle);
+  if (!ligne) return null;
+  if (quel === "avenant") return ligne.pdfCle ? getObjectBufferR2(ligne.pdfCle) : null;
+  if (quel === "contrat")
+    return getObjectBufferR2(cleContratAvenant(apporteurId, ligne.texteContratSha256));
+  const sha = (ligne.preuve as { texteRempliSha256?: unknown } | null)?.texteRempliSha256;
+  if (typeof sha !== "string") return null;
+  return getObjectBufferR2(clePreuveAvenant(apporteurId, ligne.id, sha));
 }
 
 // ── Écritures ────────────────────────────────────────────────────────────

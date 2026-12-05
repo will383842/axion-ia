@@ -2,6 +2,11 @@
 import { describe, expect, it } from "vitest";
 
 import { lienPieceJointe } from "../lien-piece-jointe";
+import {
+  NOM_AVENANT_JOINT,
+  NOM_CONTRAT_2_8_JOINT,
+  NOM_PREUVE_JOINTE,
+} from "../avenant/noms-pieces";
 import { DOCUMENTS_ANNEXES, NOM_CONTRAT_APPORTEUR, NOM_CONTRAT_SIGNE } from "../documents-joints";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -38,5 +43,27 @@ describe("lienPieceJointe — pièces jointes de l'historique des e-mails", () =
     expect(lienPieceJointe(NOM_CONTRAT_SIGNE, sans)).toEqual({ etat: "reserve" });
     expect(lienPieceJointe(DOCUMENTS_ANNEXES[0]!.nomFichier, sans)).toEqual({ etat: "reserve" });
     expect(lienPieceJointe("inconnu.pdf", sans)).toEqual({ etat: "non-conservee" });
+  });
+
+  it("les trois pièces de l'avenant enregistré ouvrent la route de l'avenant de CET apporteur", () => {
+    const cas: [string, string][] = [
+      [NOM_AVENANT_JOINT, "avenant"],
+      [NOM_CONTRAT_2_8_JOINT, "contrat"],
+      [NOM_PREUVE_JOINTE, "preuve"],
+    ];
+    for (const [nom, quel] of cas) {
+      expect(lienPieceJointe(nom, tout)).toEqual({
+        etat: "lien",
+        href: `${base}/apporteurs/${ID}/avenant/pdf?quel=${quel}`,
+      });
+    }
+  });
+
+  it("les pièces de l'avenant suivent le droit « contresigner » (documents), pas celui du contrat", () => {
+    const sansDocs = { ...tout, peutOuvrirDocuments: false };
+    for (const nom of [NOM_AVENANT_JOINT, NOM_CONTRAT_2_8_JOINT, NOM_PREUVE_JOINTE])
+      expect(lienPieceJointe(nom, sansDocs)).toEqual({ etat: "reserve" });
+    const seulDocs = { ...tout, peutOuvrirContrat: false };
+    expect(lienPieceJointe(NOM_AVENANT_JOINT, seulDocs).etat).toBe("lien");
   });
 });

@@ -1094,14 +1094,14 @@ export const KW_AEO_G4: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "AI Act et formation IA obligatoire : ce que dit le règlement",
-      metaTitle: "AI Act formation obligatoire PME | Axion-IA",
+      h1: "AI Act et formation IA : ce que dit l'article 4 en 2026",
+      metaTitle: "AI Act article 4 formation IA PME | Axion-IA",
       metaDescription:
-        "Oui : l'AI Act (art. 4) impose d'assurer la 'littératie IA' de tous les employés utilisant des systèmes IA.",
+        "Art. 4 AI Act (remplacé en 2026) : des mesures pour soutenir la maîtrise de l'IA du personnel, sans niveau garanti ni certificat imposé.",
       h2Variants: [
         "L'article 4 AI Act et la littératie IA",
         "Ce qu'une formation AI Act doit couvrir",
-        "Comment documenter la conformité formation IA",
+        "Comment documenter les mesures de maîtrise de l'IA",
       ],
     },
     urlCible: "/fr/faq/formation-ia-obligatoire-ai-act",
@@ -1172,7 +1172,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
       h1: "Calendrier AI Act 2026 : les dates clés pour les PME",
       metaTitle: "AI Act 2026 : dates clés PME | Axion-IA",
       metaDescription:
-        "Dates AI Act : 2/02/2025 (interdictions, art. 4), 2/08/2025 (IA à usage général), 2/08/2026 (art. 50), 2/12/2027 (haut risque annexe III, reporté).",
+        "AI Act : 2/02/2025 (interdictions, art. 4), 2/08/2025 (IA générale), 2/08/2026 (art. 50), haut risque reporté 2/12/2027 (annexe III), 2/08/2028 (annexe I).",
       h2Variants: [
         "Chronologie AI Act 2024-2028",
         "Ce qui s'applique depuis le 2 août 2026",

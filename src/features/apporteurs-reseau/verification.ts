@@ -37,6 +37,7 @@ import { libelleIssueEnvoi } from "./libelle-issue-envoi";
 import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } from "./envois";
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
+import { demanderAvisApresContresignature } from "@/server/reviews/a-la-contresignature";
 import { type ResultatRegistre } from "./annuaire";
 import { lireRegistreUneFois } from "./registre-une-fois";
 import { verdictNomRegistre } from "./nom-registre";
@@ -806,6 +807,14 @@ export async function appliquerDecision(
       });
     } catch (err) {
       signalerErreurReseau("contresignature : alerte Telegram", err);
+    }
+    // Demande d'avis (lots L8/L9) : après la contresignature actée, jamais bloquante. Interrupteur
+    // éteint ou date antérieure à l'allumage → rien. Le service attrape déjà ses erreurs ; le
+    // try/catch couvre aussi un rejet inattendu.
+    try {
+      await demanderAvisApresContresignature(apporteurId, maintenant);
+    } catch (err) {
+      signalerErreurReseau("contresignature : demande d'avis", err);
     }
     return {
       ok: true,
