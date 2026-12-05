@@ -133,7 +133,8 @@ describe("échec fermé : un lien ou une redirection survit (audit I0b-3, B et C
     ).toEqual([...attendus].sort());
     expect(testes.length).toBeGreaterThanOrEqual(attendus.length);
     for (const [nom, html] of testes) expect([nom, html.includes("<pre")]).toEqual([nom, false]);
-    // Rend tout le catalogue : > 5 s (délai par défaut) sur un morceau de couverture chargé.
+    // Délai explicite : le test rend tout le catalogue (~3 s en local, plus de 5 s sur le runner CI
+    // chargé) ; le délai par défaut de 5 s le faisait échouer par intermittence.
   }, 60_000);
 });
 
