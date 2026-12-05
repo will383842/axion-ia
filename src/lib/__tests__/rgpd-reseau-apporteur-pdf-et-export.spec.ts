@@ -26,6 +26,7 @@ vi.mock("@/lib/prisma", () => ({
     apporteurReseauSiret: { findUnique: async () => null },
     // Primes de challenge (lot I, #2464) : aucune dans ces scénarios.
     challengePrime: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    challengeAnnonce: { findMany: async () => [] },
     apporteurMessageRecu: {
       findMany: (...a: unknown[]) => h.messagesFindMany(...a),
       deleteMany: async () => ({ count: 0 }),
