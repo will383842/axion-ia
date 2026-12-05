@@ -163,6 +163,7 @@ export function libelleMotif(motif: string | null): string {
 
 /** Ce qui manque pour signer, lu dans le dossier tel que la page le voit (IBAN masqué). */
 export function manquesDuDossier(d: {
+  telephone: string | null;
   siren: string | null;
   statutJuridique: string | null;
   regimeTva: "franchise_293b" | "assujetti" | null;
@@ -171,6 +172,7 @@ export function manquesDuDossier(d: {
   pieces: readonly PieceLue[];
 }): string[] {
   return manquesPourSigner({
+    telephone: d.telephone,
     siren: d.siren,
     statutJuridique: d.statutJuridique,
     regimeTva: d.regimeTva,

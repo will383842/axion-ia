@@ -257,6 +257,22 @@ describe("texte final : HTML, sorties vides, montants", () => {
     );
     expect(r.decision).toBe("relecture-humaine");
   });
+  it("option explicite : une amende légale passe, un prix de prestation reste refusé", async () => {
+    const lance = async (bodyHtml: string) => {
+      const { d } = deps();
+      const r = await controlerConformite(
+        { ...base, output: { ...PROPRE, bodyHtml }, env: ON, sanctionsLegalesTolerees: true },
+        d,
+      );
+      return r.constats.map((c) => c.code);
+    };
+    expect(
+      await lance("<p>Amende de 35 000 000 euros ou 7 % du chiffre d'affaires (AI Act).</p>"),
+    ).not.toContain("prix-hors-ssot");
+    expect(await lance("<p>Amende de 35 M€ ; notre audit coûte 3 500 €.</p>")).toContain(
+      "prix-hors-ssot",
+    );
+  });
   it("tout montant en euros hors source unique est refusé, même non tarifaire (choix prudent)", async () => {
     const { codes: c } = await codes({
       ...PROPRE,

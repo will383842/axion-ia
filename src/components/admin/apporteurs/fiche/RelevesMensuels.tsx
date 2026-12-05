@@ -17,9 +17,9 @@ export type CodeEtatEnvoi = "prepare" | "ecarte" | "en_file" | "envoye" | "echou
 
 const ETATS: Record<
   CodeEtatEnvoi,
-  { libelle: string; ton: "neutral" | "info" | "success" | "warning" | "destructive" }
+  { libelle: string; ton: "neutral" | "success" | "warning" | "destructive" }
 > = {
-  prepare: { libelle: "Préparé, pas encore envoyé", ton: "info" },
+  prepare: { libelle: "Préparé, pas encore envoyé", ton: "neutral" },
   ecarte: { libelle: "Écarté", ton: "neutral" },
   en_file: { libelle: "En file", ton: "warning" },
   envoye: { libelle: "Envoyé", ton: "success" },
