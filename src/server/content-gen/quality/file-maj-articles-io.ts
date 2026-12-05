@@ -88,9 +88,9 @@ export const FAITS_JURIDIQUES_MAJ =
   "Systèmes à haut risque : annexe III reportée au 2 décembre 2027, annexe I au 2 août 2028. " +
   "N'écris aucun autre calendrier, aucun plafond d'amende, aucun report ni nombre d'obligations qui ne figure pas dans le dossier de preuves, avec sa source. " +
   "N'écris jamais qu'une autorité (la CNIL en particulier) est « désignée » ou « compétente » au titre de l'AI Act : ce n'est pas établi. " +
-  "L'analyse d'impact sur les droits fondamentaux (article 27) ne concerne pas toutes les organisations : ne la généralise pas. " +
-  "Le RGPD ne s'applique qu'aux données à caractère personnel : ne l'étends pas aux autres données. Ne décris pas les sanctions du RGPD ni de l'AI Act sans source fournie. " +
-  "Renvoie, pour le détail, au texte officiel sur EUR-Lex plutôt que de le résumer de mémoire. ";
+  "Analyse d'impact sur les droits fondamentaux (article 27) : n'écris jamais que tout déployeur de système à haut risque doit la faire ; sans source dans le dossier de preuves, ne la mentionne pas. " +
+  "Le RGPD ne s'applique qu'aux données à caractère personnel : ne l'étends pas aux autres données. N'écris aucun montant ni plafond de sanction (RGPD ou AI Act) : dis seulement que des sanctions existent, sans chiffre. " +
+  "Ne crée aucun lien EUR-Lex de ta main : ne cite que des adresses présentes dans le dossier de preuves. N'écris jamais « à vérifier sur EUR-Lex » dans l'article. ";
 
 /** Interdits de forme ajoutés après la relecture de décembre 2026. */
 export const INTERDITS_FORME_MAJ =
