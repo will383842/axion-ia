@@ -9,7 +9,7 @@ import { Prisma } from "../../../prisma/generated/client";
 
 import { prisma } from "@/lib/prisma";
 
-import { afficheDepuisBase, validerAffiche } from "./challenge-affiche-cartes";
+import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
@@ -48,6 +48,8 @@ export interface VueEncartChallenge {
   debutLe: string;
   finLe: string;
   paiementJusquAu: string | null;
+  /** Cartes de l'affiche figées à la publication ; null si aucune. */
+  affiche: Affiche | null;
 }
 
 /** Ce que la page du règlement reçoit : le texte publié. */
@@ -84,6 +86,7 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
       seuil: true,
       primeHtCents: true,
       paiementJusquAu: true,
+      affiche: true,
       debutLe: true,
       finLe: true,
     },
@@ -98,6 +101,7 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    affiche: afficheDepuisBase(c.affiche),
   };
 }
 
@@ -122,6 +126,7 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
       seuil: true,
       primeHtCents: true,
       paiementJusquAu: true,
+      affiche: true,
       debutLe: true,
       finLe: true,
     },
@@ -136,6 +141,7 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    affiche: afficheDepuisBase(c.affiche),
   };
 }
 
@@ -246,6 +252,51 @@ export async function lireReglementChallenge(
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     arreteLe: c.statut === "archive" && c.archiveAt ? jourDeParis(c.archiveAt) : null,
+  };
+}
+
+/**
+ * La règle d'UN challenge lisible (même contrôle que le règlement : publié ou archivé, jamais un
+ * brouillon, premier jour passé ou annoncé), pour la page A4. Rien d'un apporteur n'est lu.
+ */
+export async function lireAfficheChallenge(
+  id: string,
+  aujourdhui: string,
+): Promise<VueEncartChallenge | null> {
+  const c = await prisma.challengeApporteur.findFirst({
+    where: { id, statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
+    select: {
+      id: true,
+      titre: true,
+      produit: true,
+      seuil: true,
+      primeHtCents: true,
+      paiementJusquAu: true,
+      affiche: true,
+      debutLe: true,
+      finLe: true,
+      statut: true,
+      publieAt: true,
+      archiveAt: true,
+    },
+  });
+  if (!c || !estLisible(c)) return null;
+  const debutLe = enJour(c.debutLe);
+  if (
+    debutLe > aujourdhui &&
+    !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui)
+  )
+    return null;
+  return {
+    id: c.id,
+    titre: c.titre,
+    produit: c.produit as ProduitChallenge,
+    seuil: c.seuil,
+    primeHtCents: c.primeHtCents,
+    debutLe,
+    finLe: enJour(c.finLe),
+    paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    affiche: afficheDepuisBase(c.affiche),
   };
 }
 
