@@ -23,6 +23,7 @@ import {
 import { computeReadabilityFr } from "../../quality/readability";
 import { buildAuxBodyText, computeSeoScore } from "../../quality/seo-score";
 import { sanitizeContentGenHtml } from "../../shared/html-sanitizer";
+import { apportsAConserver } from "../../porte-qualite/apports";
 import type { Besoin, ContenuARelire } from "../orchestrateur";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
 import { PREFIXE_REFERENCE_PLAN365, type ContextePlan365 } from "../roles/strateg-brief";
@@ -112,7 +113,13 @@ export interface SortieChaine {
   readonly journal: ReadonlyArray<string>;
 }
 
-export type SortieGeneratorChaine = GeneratorOutput & { readonly chaine: SortieChaine };
+export type SortieGeneratorChaine = GeneratorOutput & {
+  readonly chaine: SortieChaine;
+  /** Mot-clé principal : la porte (B04, B05) le relit à la publication. */
+  readonly primaryKeyword: string;
+  /** B07 : apports relevés avant l'assainissement (jamais dans le HTML publié). */
+  readonly apportsMarques: ReadonlyArray<{ readonly type: string; readonly html: string }>;
+};
 
 export interface MetaSortieChaine {
   readonly parRole?: Readonly<Partial<Record<RoleChaine, number>>>;
@@ -178,6 +185,12 @@ export function sortieDepuisContenu(
   const slug = slugify(sujet.motCle);
   const metaTitle = clampTitle(titre, 49);
 
+  // B07 : l'assainissement retire les commentaires, donc les marqueurs d'apport. On relève les
+  // apports AVANT, on les assainit un à un, et on les garde dans la sortie (jamais dans le HTML).
+  const apportsMarques = apportsAConserver(contenu.article.bodyHtml).map((a) => ({
+    type: a.type,
+    html: sanitizeContentGenHtml(a.html),
+  }));
   const assaini = sanitizeContentGenHtml(contenu.article.bodyHtml);
   const sansInterdits = retirerLiensInterdits(assaini);
   if (sansInterdits.retires > 0) journal.push(`liens_interdits_retires:${sansInterdits.retires}`);
@@ -227,6 +240,9 @@ export function sortieDepuisContenu(
     bodyText,
     faq,
     tags: [sujet.motCle],
+    // Mot-clé principal : la porte (B04, B05) le relit à la publication ; sans lui, « indisponible ».
+    primaryKeyword: sujet.motCle,
+    apportsMarques,
     indexationTier: quality >= 70 ? "tier_1_indexable" : "tier_2_noindex_follow",
     qualityScore: quality,
     seoScore: seo.score,

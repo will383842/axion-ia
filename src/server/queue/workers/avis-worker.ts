@@ -36,6 +36,22 @@ async function processJob(job: Job<AvisJobData>): Promise<void> {
     import("@/lib/prisma"),
     import("@/server/reviews/balayage-invitations"),
   ]);
+  // Les signaux de fin de prestation créent d'abord les demandes (lecture seule des prestations) ;
+  // le balayage ci-dessous les envoie à J+3. Un échec ici ne doit pas empêcher les envois dus.
+  try {
+    const { balayerSignauxFinPrestation } = await import("@/server/reviews/signaux-fin-prestation");
+    const s = await balayerSignauxFinPrestation();
+    if (s.creees + s.refusees > 0) {
+      console.warn(
+        `[avis-worker] signaux de fin de prestation : ${s.creees} demande(s) créée(s), ${s.refusees} refusée(s)`,
+      );
+    }
+  } catch (err) {
+    console.error(
+      "[avis-worker] signaux de fin de prestation :",
+      err instanceof Error ? err.name : "inconnue",
+    );
+  }
   const b = await passerBalayageInvitations(
     prisma as unknown as Parameters<typeof passerBalayageInvitations>[0],
   );
