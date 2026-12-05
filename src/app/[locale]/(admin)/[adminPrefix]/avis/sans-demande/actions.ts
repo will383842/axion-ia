@@ -13,7 +13,10 @@ import { adminPath } from "@/lib/admin-path";
 import { MOTIFS_REVOCATION_INVITATION } from "@/lib/reviews/config";
 import { effetMotifRevocation } from "@/lib/reviews/motifs-sollicitation";
 import { demanderAvisPourDevis, ecarterPrestation } from "@/server/reviews/invitations-clients";
-import { demanderAvisPourPrestation } from "@/server/reviews/signaux-fin-prestation";
+import {
+  demanderAvisPourPrestation,
+  ecarterPrestationSansDevis,
+} from "@/server/reviews/signaux-fin-prestation";
 
 const ECRAN = () => adminPath("fr", "avis/sans-demande");
 
@@ -91,10 +94,30 @@ export async function demanderAvisManuelForm(fd: FormData): Promise<void> {
 export async function nePasSolliciterForm(fd: FormData): Promise<void> {
   const userId = await superAdmin();
   const id = idSchema.safeParse(fd.get("devisId"));
-  if (!id.success) retour("Prestation introuvable.");
+  const sansDevis = z
+    .object({
+      entiteType: z.enum([
+        "TrainingSession",
+        "AuditMission",
+        "CoachingContract",
+        "CoachingSession",
+        "FactureFormation",
+      ]),
+      entiteId: z.string().uuid(),
+    })
+    .safeParse({ entiteType: fd.get("entiteType"), entiteId: fd.get("entiteId") });
+  if (!id.success && !sansDevis.success) retour("Prestation introuvable.");
   const motif = MOTIFS_REVOCATION_INVITATION.find((m) => m === fd.get("motif")) ?? "autre";
-  const r = await ecarterPrestation(id.data!, motif, "console");
-  await journal(userId, "avis.ne_pas_solliciter", id.data!, { motif, resultat: r });
+  const r = id.success
+    ? await ecarterPrestation(id.data, motif, "console")
+    : await ecarterPrestationSansDevis(
+        sansDevis.data!.entiteType,
+        sansDevis.data!.entiteId,
+        motif,
+        "console",
+      );
+  const cible = id.success ? id.data : sansDevis.data!.entiteId;
+  await journal(userId, "avis.ne_pas_solliciter", cible, { motif, resultat: r });
   revalidatePath(ECRAN());
   if (r === "ecartee")
     retour(

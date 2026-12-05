@@ -102,12 +102,14 @@ export default async function Page({ params, searchParams }: PageProps) {
                         Demander un avis
                       </button>
                     </form>
-                    {l.devisId ? (
+                    {l.devisId || l.entiteId ? (
                       <form
                         action={nePasSolliciterForm}
                         className="flex flex-col gap-2 md:flex-row md:items-end"
                       >
                         <input type="hidden" name="devisId" value={l.devisId} />
+                        <input type="hidden" name="entiteType" value={l.entiteType} />
+                        <input type="hidden" name="entiteId" value={l.entiteId} />
                         <label className="text-sm">
                           Motif
                           <select

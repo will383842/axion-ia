@@ -58,7 +58,7 @@ describe("submitReviewAction — formulaire complet (L4)", () => {
     m.create.mockResolvedValue({ id: "avis-1" });
   });
 
-  it("M17 : débit du dépôt spontané = 10 par heure et par IP (plus 2 par 10 minutes)", async () => {
+  it("M17 : débit du dépôt spontané = 10 par heure et par IP (la limite de 2 par 10 minutes est retirée)", async () => {
     await submitReviewAction(vide, formulaire());
     expect(m.rate).toHaveBeenCalledWith(expect.stringContaining("203.0.113.9"), {
       limit: 10,

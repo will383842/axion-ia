@@ -31,7 +31,7 @@ import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { JOUR_MS } from "@/lib/reviews/demandes-avis";
 import { offreDepuisDevis, type SignalFinPrestation } from "@/lib/reviews/demandes";
 import { lireReglageDemandes } from "./demandes-reglages";
-import { demanderAvisClient, type IssueDemandeClient } from "./invitations-clients";
+import { demanderAvisClient, ecarterParCle, type IssueDemandeClient } from "./invitations-clients";
 
 /** Une prestation terminée depuis plus longtemps n'est pas sollicitée automatiquement. */
 export const FENETRE_SIGNAL_JOURS = 30;
@@ -93,9 +93,12 @@ function candidat(
   dateSignal: Date,
   client: ClientLu | null,
   emailRepli: string | null = null,
+  repliEnPremier = false,
 ): CandidatFin {
   const cle = cleDePrestation(type, id, devis?.id ?? null);
-  const email = adresseUtilisable(client?.contactEmail) ?? emailRepli;
+  const contact = adresseUtilisable(client?.contactEmail);
+  // M04 (coaching) : le bénéficiaire d'abord, le contact du devis à défaut.
+  const email = repliEnPremier ? (emailRepli ?? contact) : (contact ?? emailRepli);
   return {
     ...cle,
     signal,
@@ -235,7 +238,14 @@ async function coachingsSimples(f: Fenetre): Promise<CandidatFin[]> {
       dateSeance: true,
       dateSeanceFin: true,
       beneficiaireEmail: true,
-      devis: { select: DEVIS_SELECT },
+      devis: {
+        select: {
+          ...DEVIS_SELECT,
+          coachingSessions: {
+            select: { id: true, statut: true, dateSeance: true, dateSeanceFin: true },
+          },
+        },
+      },
       client: { select: CLIENT_SELECT },
     },
   });
@@ -243,6 +253,21 @@ async function coachingsSimples(f: Fenetre): Promise<CandidatFin[]> {
   for (const s of lignes) {
     const date = s.dateSeanceFin ?? s.dateSeance;
     if (date.getTime() < f.debut.getTime() || date.getTime() > f.fin.getTime()) continue;
+    // M04 : une demande par accompagnement, à la DERNIÈRE séance du devis. Tant qu'une autre
+    // séance du même devis est à venir, le client est au milieu de son accompagnement.
+    if (
+      s.devis &&
+      devisEncoreEnCours(
+        s.devis.coachingSessions.map((k) => ({
+          id: k.id,
+          statut: k.statut,
+          dateFin: k.dateSeanceFin ?? k.dateSeance,
+        })),
+        s.id,
+        f.fin,
+      )
+    )
+      continue;
     const repli =
       s.beneficiaireEmail && isDecryptedEmailUsable(s.beneficiaireEmail)
         ? s.beneficiaireEmail
@@ -256,6 +281,7 @@ async function coachingsSimples(f: Fenetre): Promise<CandidatFin[]> {
         date,
         s.client,
         repli,
+        true,
       ),
     );
   }
@@ -282,6 +308,7 @@ async function contratsCoachingTermines(f: Fenetre): Promise<CandidatFin[]> {
           statut: true,
           dateSeance: true,
           dateSeanceFin: true,
+          beneficiaireEmail: true,
           devis: { select: DEVIS_SELECT },
         },
       },
@@ -295,9 +322,30 @@ async function contratsCoachingTermines(f: Fenetre): Promise<CandidatFin[]> {
       .map((s) => (s.dateSeanceFin ?? s.dateSeance).getTime())
       .reduce((a, b) => Math.max(a, b));
     const devis = c.sessions.find((s) => s.devis)?.devis ?? null;
+    // M04 : bénéficiaire de la dernière séance réalisée, contact du client à défaut.
+    const derniereFaite = faites.reduce((a, b) =>
+      (b.dateSeanceFin ?? b.dateSeance).getTime() >= (a.dateSeanceFin ?? a.dateSeance).getTime()
+        ? b
+        : a,
+    );
+    const repli =
+      derniereFaite.beneficiaireEmail && isDecryptedEmailUsable(derniereFaite.beneficiaireEmail)
+        ? derniereFaite.beneficiaireEmail
+        : null;
     if (c.nbSeancesMax != null && c.nbSeancesMax > 0 && faites.length >= c.nbSeancesMax) {
+      // Même fenêtre de 30 jours que les autres signaux : jamais avant l'allumage ni trop ancien.
+      if (derniere < f.debut.getTime() || derniere > f.fin.getTime()) continue;
       sortie.push(
-        candidat("CoachingContract", c.id, devis, "session_realisee", new Date(derniere), c.client),
+        candidat(
+          "CoachingContract",
+          c.id,
+          devis,
+          "session_realisee",
+          new Date(derniere),
+          c.client,
+          repli,
+          true,
+        ),
       );
       continue;
     }
@@ -308,12 +356,45 @@ async function contratsCoachingTermines(f: Fenetre): Promise<CandidatFin[]> {
       const enCours = c.sessions.some((s) => s.statut === "planifiee");
       if (!enCours && fin.getTime() >= f.debut.getTime() && fin.getTime() <= f.fin.getTime()) {
         sortie.push(
-          candidat("CoachingContract", c.id, devis, "fin_prevue_depassee", fin, c.client),
+          candidat(
+            "CoachingContract",
+            c.id,
+            devis,
+            "fin_prevue_depassee",
+            fin,
+            c.client,
+            repli,
+            true,
+          ),
         );
       }
     }
   }
   return sortie;
+}
+
+/**
+ * Un devis est « soldé et payé » quand, avoirs déduits, il est facturé jusqu'au dernier centime ET
+ * qu'aucune facture (hors avoir) n'est restée impayée. Même calcul que `planifierFacturationDevis`
+ * (`facture-libre-pur.ts`) : total HT = Σ quantité × prix unitaire HT des lignes du devis,
+ * restant = total − facturé (non annulé, avoirs négatifs inclus). Au moindre doute (lignes
+ * illisibles, total nul, sur-facturation) : faux, donc aucune sollicitation.
+ */
+export function devisSoldeEtPaye(
+  lignesDevis: unknown,
+  factures: ReadonlyArray<{ statut: string; montantHtCents: number; avoirDeId: string | null }>,
+): boolean {
+  if (!Array.isArray(lignesDevis) || lignesDevis.length === 0) return false;
+  let total = 0;
+  for (const l of lignesDevis as Array<{ quantite?: unknown; prixUnitaireHtCents?: unknown }>) {
+    if (typeof l?.quantite !== "number" || typeof l?.prixUnitaireHtCents !== "number") return false;
+    total += Math.round(l.quantite * l.prixUnitaireHtCents);
+  }
+  if (!Number.isFinite(total) || total <= 0) return false;
+  const vivantes = factures.filter((x) => x.statut !== "annulee");
+  const dejaFacture = vivantes.reduce((acc, x) => acc + x.montantHtCents, 0);
+  if (total - dejaFacture !== 0) return false;
+  return vivantes.every((x) => x.avoirDeId !== null || x.statut === "payee");
 }
 
 /** Facture FINALE entièrement payée d'une prestation qui n'a AUCUNE date (aucune session, mission, séance). */
@@ -327,6 +408,8 @@ async function facturesFinalesPayees(f: Fenetre): Promise<CandidatFin[]> {
       auditMissionId: null,
       enrollmentId: null,
       avoirDeId: null,
+      // Payée puis remboursée : un avoir (non annulé) l'annule, le client n'est pas sollicité.
+      avoirs: { none: { statut: { not: "annulee" } } },
       estImportee: false,
       clientId: { not: null },
     },
@@ -337,17 +420,18 @@ async function facturesFinalesPayees(f: Fenetre): Promise<CandidatFin[]> {
       paidAt: true,
       devisId: true,
       client: { select: CLIENT_SELECT },
+      avoirs: { where: { statut: { not: "annulee" } }, select: { id: true }, take: 1 },
       devis: {
         select: {
           id: true,
           journeeIa: true,
+          lignes: true,
           sessions: { select: { id: true }, take: 1 },
           auditMissions: { select: { id: true }, take: 1 },
           coachingSessions: { select: { id: true }, take: 1 },
           facturesFormation: {
-            where: { avoirDeId: null, statut: { notIn: ["annulee", "payee"] } },
-            select: { id: true },
-            take: 1,
+            where: { statut: { not: "annulee" } },
+            select: { id: true, statut: true, montantHtCents: true, avoirDeId: true },
           },
         },
       },
@@ -356,12 +440,13 @@ async function facturesFinalesPayees(f: Fenetre): Promise<CandidatFin[]> {
   const sortie: CandidatFin[] = [];
   for (const l of lignes) {
     if (!l.paidAt) continue;
+    if (l.avoirs.length) continue;
     const d = l.devis;
     if (d) {
-      // Une prestation datée est traitée par ses propres signaux ; une facture non soldée
-      // (acompte payé, solde à venir) n'est pas « finale ».
+      // Une prestation datée est traitée par ses propres signaux ; un devis encore partiellement
+      // facturé ou payé (acompte seul, solde à venir ou impayé, avoir) n'est pas « finale ».
       if (d.sessions.length || d.auditMissions.length || d.coachingSessions.length) continue;
-      if (d.facturesFormation.length) continue;
+      if (!devisSoldeEtPaye(d.lignes, d.facturesFormation)) continue;
     }
     sortie.push(
       candidat(
@@ -503,4 +588,32 @@ export async function demanderAvisPourPrestation(
     },
     maintenant,
   );
+}
+
+/**
+ * « Ne pas solliciter » pour une prestation SANS devis (session, mission, séance, contrat, facture
+ * seule) : le même geste que pour un devis, par la clé de la prestation, avant que le balayage ne
+ * crée la demande (remise contre témoignage, litige…). Sans migration.
+ */
+export async function ecarterPrestationSansDevis(
+  entiteType: string,
+  entiteId: string,
+  motif: "remise_temoignage" | "client_refuse" | "litige" | "autre",
+  creePar: string | null,
+  maintenant: Date = new Date(),
+): Promise<"ecartee" | "deja_traitee" | "introuvable"> {
+  const f = { debut: new Date(maintenant.getTime() - 365 * JOUR_MS), fin: maintenant };
+  const c = (await lireCandidatsFin(f)).find(
+    (x) => x.entiteType === entiteType && x.entiteId === entiteId,
+  );
+  if (!c) return "introuvable";
+  return ecarterParCle({
+    entiteType: c.entiteType,
+    entiteId: c.entiteId,
+    email: c.email,
+    dateExperience: c.dateSignal,
+    motif,
+    creePar,
+    maintenant,
+  });
 }

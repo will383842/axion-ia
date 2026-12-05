@@ -13,6 +13,8 @@ const m = vi.hoisted(() => ({
   contrats: vi.fn(),
   factures: vi.fn(),
   invitations: vi.fn(),
+  devisFindMany: vi.fn(),
+  ecarter: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -23,6 +25,7 @@ vi.mock("@/lib/prisma", () => ({
     coachingContract: { findMany: m.contrats },
     factureFormation: { findMany: m.factures },
     reviewInvitation: { findMany: m.invitations },
+    devis: { findMany: m.devisFindMany },
   },
 }));
 vi.mock("@/lib/pii-crypto", () => ({
@@ -30,12 +33,16 @@ vi.mock("@/lib/pii-crypto", () => ({
   isDecryptedEmailUsable: (v: string | null) => !!v && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
 }));
 vi.mock("../demandes-reglages", () => ({ lireReglageDemandes: m.reglage }));
-vi.mock("../invitations-clients", () => ({ demanderAvisClient: m.demander }));
+vi.mock("../invitations-clients", () => ({
+  demanderAvisClient: m.demander,
+  ecarterParCle: m.ecarter,
+}));
 
 import {
   balayerSignauxFinPrestation,
   cleDePrestation,
   devisEncoreEnCours,
+  ecarterPrestationSansDevis,
   fenetreSignal,
 } from "../signaux-fin-prestation";
 
@@ -180,6 +187,7 @@ describe("AUCUNE rétroactivité", () => {
         paidAt: new Date("2026-12-01T10:00:00Z"),
         devisId: null,
         client: CLIENT,
+        avoirs: [],
         devis: null,
       },
     ]);
@@ -190,21 +198,31 @@ describe("AUCUNE rétroactivité", () => {
 });
 
 describe("signal 4 — facture finale entièrement payée (lecture seule)", () => {
-  const facture = (devis: unknown) => ({
+  const LIGNES = [{ designation: "Prestation", quantite: 1, prixUnitaireHtCents: 100_000 }];
+  const payee = (id: string, montantHtCents: number) => ({
+    id,
+    statut: "payee",
+    montantHtCents,
+    avoirDeId: null,
+  });
+  const facture = (devis: unknown, o: Record<string, unknown> = {}) => ({
     id: "f1",
     paidAt: FIN,
     devisId: "d1",
     client: CLIENT,
+    avoirs: [],
     devis,
+    ...o,
   });
   const devisNu = {
     ...DEVIS,
+    lignes: LIGNES,
     sessions: [],
     auditMissions: [],
     coachingSessions: [],
-    facturesFormation: [],
+    facturesFormation: [payee("f1", 100_000)],
   };
-  it("prestation sans aucune date, facture soldée → une demande, signal facture_payee", async () => {
+  it("prestation sans aucune date, devis entièrement facturé et payé → une demande, signal facture_payee", async () => {
     m.factures.mockResolvedValue([facture(devisNu)]);
     await balayerSignauxFinPrestation({ maintenant: NOW });
     expect(m.demander.mock.calls[0]![0]).toMatchObject({
@@ -226,8 +244,48 @@ describe("signal 4 — facture finale entièrement payée (lecture seule)", () =
       estImportee: false,
     });
   });
-  it("acompte payé mais solde à venir → pas « finale »", async () => {
-    m.factures.mockResolvedValue([facture({ ...devisNu, facturesFormation: [{ id: "solde" }] })]);
+  it("BLOQUANT 1 — la requête exclut toute facture qui a un avoir non annulé", async () => {
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    const where = m.factures.mock.calls[0]![0].where;
+    expect(where.avoirs).toEqual({ none: { statut: { not: "annulee" } } });
+  });
+  it("BLOQUANT 1 — même si la base rend une facture portant un avoir, aucune demande", async () => {
+    m.factures.mockResolvedValue([facture(null, { devisId: null, avoirs: [{ id: "av1" }] })]);
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander).not.toHaveBeenCalled();
+  });
+  it("BLOQUANT 1 — devis dont la facture payée est annulée par un avoir (net facturé < total) → rien", async () => {
+    const avoir = { id: "av1", statut: "emise", montantHtCents: -100_000, avoirDeId: "f1" };
+    m.factures.mockResolvedValue([
+      facture({ ...devisNu, facturesFormation: [payee("f1", 100_000), avoir] }),
+    ]);
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander).not.toHaveBeenCalled();
+  });
+  it("BLOQUANT 2 — acompte seul payé, aucune facture de solde → rien", async () => {
+    m.factures.mockResolvedValue([
+      facture({ ...devisNu, facturesFormation: [payee("f1", 30_000)] }),
+    ]);
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander).not.toHaveBeenCalled();
+  });
+  it("acompte payé mais solde facturé non payé → pas « finale »", async () => {
+    const solde = { id: "solde", statut: "emise", montantHtCents: 70_000, avoirDeId: null };
+    m.factures.mockResolvedValue([
+      facture({ ...devisNu, facturesFormation: [payee("f1", 30_000), solde] }),
+    ]);
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander).not.toHaveBeenCalled();
+  });
+  it("acompte + solde tous deux payés (devis entièrement facturé) → une demande", async () => {
+    m.factures.mockResolvedValue([
+      facture({ ...devisNu, facturesFormation: [payee("f0", 30_000), payee("f1", 70_000)] }),
+    ]);
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander).toHaveBeenCalledTimes(1);
+  });
+  it("un doute sur le total du devis (lignes illisibles) → rien", async () => {
+    m.factures.mockResolvedValue([facture({ ...devisNu, lignes: "n'importe quoi" })]);
     await balayerSignauxFinPrestation({ maintenant: NOW });
     expect(m.demander).not.toHaveBeenCalled();
   });
@@ -286,6 +344,139 @@ describe("coaching : une demande par accompagnement", () => {
       entiteId: "k1",
     });
     expect(m.seances.mock.calls[0]![0].where.coachingContractId).toBeNull();
+  });
+});
+
+describe("coaching hors contrat rattaché à un devis (M04)", () => {
+  const ligne = (id: string, statut: string, jour: string) => ({
+    id,
+    statut,
+    dateSeance: new Date(`2026-12-${jour}T10:00:00Z`),
+    dateSeanceFin: null,
+  });
+  const seance = (id: string, statut: string, jour: string, o: Record<string, unknown> = {}) => ({
+    ...ligne(id, statut, jour),
+    beneficiaireEmail: null,
+    client: CLIENT,
+    ...o,
+  });
+  const devisCoaching = (autres: unknown[]) => ({ ...DEVIS, coachingSessions: autres });
+  it("BLOQUANT 3 — première séance réalisée, une autre encore à venir : aucune demande", async () => {
+    const devis = devisCoaching([ligne("k1", "realisee", "12"), ligne("k2", "planifiee", "28")]);
+    m.seances.mockResolvedValue([seance("k1", "realisee", "12", { devis })]);
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander).not.toHaveBeenCalled();
+  });
+  it("dernière séance réalisée (aucune à venir) → UNE demande, clé du devis", async () => {
+    const devis = devisCoaching([ligne("k1", "realisee", "12"), ligne("k2", "realisee", "14")]);
+    m.seances.mockResolvedValue([
+      seance("k2", "realisee", "14", { devis }),
+      seance("k1", "realisee", "12", { devis }),
+    ]);
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander).toHaveBeenCalledTimes(1);
+    expect(m.demander.mock.calls[0]![0]).toMatchObject({ entiteType: "Devis", entiteId: "d1" });
+  });
+  it("la séance à venir s'évalue sur sa fin (dateSeanceFin), pas sur son début", async () => {
+    const devis = devisCoaching([
+      ligne("k1", "realisee", "12"),
+      {
+        id: "k2",
+        statut: "planifiee",
+        dateSeance: new Date("2026-12-20T08:00:00Z"),
+        dateSeanceFin: new Date("2026-12-20T11:00:00Z"),
+      },
+    ]);
+    m.seances.mockResolvedValue([seance("k1", "realisee", "12", { devis })]);
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander).not.toHaveBeenCalled();
+  });
+  it("destinataire (M04) : le bénéficiaire d'abord, le contact du devis à défaut", async () => {
+    m.seances.mockResolvedValue([
+      seance("k1", "realisee", "12", { devis: null, beneficiaireEmail: "benef@coaching.fr" }),
+    ]);
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander.mock.calls[0]![0].email).toBe("benef@coaching.fr");
+    m.demander.mockClear();
+    m.seances.mockResolvedValue([seance("k1", "realisee", "12", { devis: null })]);
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander.mock.calls[0]![0].email).toBe("paul@societe.fr");
+  });
+});
+
+describe("contrat de coaching : la fenêtre de 30 jours tient aussi sur la branche « nombre de séances »", () => {
+  it("toutes les séances réalisées mais la dernière date de plus de 30 jours → rien", async () => {
+    m.contrats.mockResolvedValue([
+      {
+        id: "c1",
+        dateSigneeAt: new Date("2026-06-01T00:00:00Z"),
+        dureeContratMois: null,
+        nbSeancesMax: 2,
+        client: CLIENT,
+        sessions: [1, 2].map((n) => ({
+          statut: "realisee",
+          dateSeance: new Date(`2026-10-0${n}T10:00:00Z`),
+          dateSeanceFin: null,
+          devis: null,
+        })),
+      },
+    ]);
+    m.reglage.mockResolvedValue({ actif: true, depuis: new Date("2026-01-01T00:00:00Z") });
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander).not.toHaveBeenCalled();
+  });
+});
+
+describe("la liste « sans demande » est bornée", () => {
+  it("la seconde boucle respecte `limite`", async () => {
+    const { listerPrestationsSansDemande } = await import("../sans-demande");
+    m.devisFindMany.mockResolvedValue([]);
+    m.sessions.mockResolvedValue(
+      [1, 2, 3, 4, 5].map((n) =>
+        session({ id: `s${n}`, dateFin: new Date(Date.now() - n * 3_600_000) }),
+      ),
+    );
+    const lignes = await listerPrestationsSansDemande(2);
+    expect(lignes).toHaveLength(2);
+  });
+});
+
+describe("« Ne pas solliciter » pour une prestation sans devis (C10, remise contre témoignage)", () => {
+  it("écarte la prestation par sa clé, avec l'adresse connue, avant toute création automatique", async () => {
+    m.ecarter.mockResolvedValue("ecartee");
+    m.seances.mockResolvedValue([
+      {
+        id: "k1",
+        statut: "realisee",
+        dateSeance: FIN,
+        dateSeanceFin: null,
+        beneficiaireEmail: null,
+        devis: null,
+        client: CLIENT,
+      },
+    ]);
+    const r = await ecarterPrestationSansDevis(
+      "CoachingSession",
+      "k1",
+      "remise_temoignage",
+      "u1",
+      NOW,
+    );
+    expect(r).toBe("ecartee");
+    expect(m.ecarter).toHaveBeenCalledWith(
+      expect.objectContaining({
+        entiteType: "CoachingSession",
+        entiteId: "k1",
+        email: "paul@societe.fr",
+        motif: "remise_temoignage",
+      }),
+    );
+    expect(m.demander).not.toHaveBeenCalled();
+  });
+  it("prestation inconnue → rien n'est écrit", async () => {
+    const r = await ecarterPrestationSansDevis("TrainingSession", "zzz", "autre", "u1", NOW);
+    expect(r).toBe("introuvable");
+    expect(m.ecarter).not.toHaveBeenCalled();
   });
 });
 

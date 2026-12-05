@@ -59,11 +59,16 @@ export async function listerPrestationsSansDemande(limite = 100): Promise<LigneS
       client: { select: { contactEmail: true, raisonSociale: true, contactNom: true } },
     },
   });
-  if (devis.length === 0) return [];
-  const deja = await prisma.reviewInvitation.findMany({
-    where: { publicCible: "client", entiteType: "Devis", entiteId: { in: devis.map((d) => d.id) } },
-    select: { entiteId: true },
-  });
+  const deja = devis.length
+    ? await prisma.reviewInvitation.findMany({
+        where: {
+          publicCible: "client",
+          entiteType: "Devis",
+          entiteId: { in: devis.map((d) => d.id) },
+        },
+        select: { entiteId: true },
+      })
+    : [];
   const pris = new Set(deja.map((d) => d.entiteId));
   const lignes: LigneSansDemande[] = [];
   for (const d of devis) {
@@ -102,6 +107,7 @@ export async function listerPrestationsSansDemande(limite = 100): Promise<LigneS
       : [];
     for (const d of dejaIds) dejaCle.add(`${d.entiteType}:${d.entiteId}`);
     for (const c of candidats) {
+      if (lignes.length >= limite) break;
       const cle = `${c.entiteType}:${c.entiteId}`;
       if (dejaCle.has(cle)) continue;
       dejaCle.add(cle);
