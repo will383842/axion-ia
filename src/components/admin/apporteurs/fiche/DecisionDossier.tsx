@@ -11,9 +11,11 @@ import {
   apercuDecisionAction,
   appliquerDecisionAction,
 } from "@/features/apporteurs-reseau/actions-apporteurs";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import { LIBELLE_PIECE, type TypePiece } from "@/features/apporteurs-reseau/regles-dossier";
 import type { Decision } from "@/features/apporteurs-reseau/verification";
 
+import { casesAContresigner } from "@/features/apporteurs-reseau/cases-a-contresigner";
 import { useSignalerReussite } from "./BlocDecision";
 import { ApercuEmail, MessageRetour, type EmailApercu } from "./ApercuEmail";
 
@@ -29,11 +31,18 @@ const LIBELLE: Record<Decision, { bouton: string; envoyer: string }> = {
   refuser: { bouton: "Non, définitif", envoyer: "Envoyer le refus" },
 };
 
+/** Case à cocher mise en évidence : encadrée, numérotée (le serveur revérifie). */
+const CLASSE_CASE =
+  "flex items-start gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border-2 border-[color:var(--color-admin-accent)] p-[var(--space-admin-2)] font-semibold";
+
 export function DecisionDossier({
   apporteurId,
+  peutJuger = true,
   piecesManquantes = [],
 }: {
   apporteurId: string;
+  /** Droit de décider (même garde que le serveur) : faux = aucun bouton de décision. */
+  peutJuger?: boolean;
   /** Pièces obligatoires absentes (calculées côté serveur). Le serveur refuse de toute façon. */
   piecesManquantes?: readonly TypePiece[];
 }) {
@@ -54,6 +63,8 @@ export function DecisionDossier({
   // Registre pas à jour, justificatif récent jugé Conforme : ligne de contexte (décision du 04/12).
   const [registrePasAJour, setRegistrePasAJour] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
+  // Cases à cocher à montrer (nom hors registre, Kbis) : numérotées 1 et 2 dans l'ordre d'affichage.
+  const nbCases = casesAContresigner({ alerteNom, kbisACocher }).length;
   const fermer = () => {
     setEmail(null);
     setChoix(null);
@@ -68,7 +79,7 @@ export function DecisionDossier({
   const preparer = (d: Decision) =>
     demarrer(async () => {
       setRetour(null);
-      const r = await apercuDecisionAction({ apporteurId, decision: d, note });
+      const r = await appelSur(() => apercuDecisionAction({ apporteurId, decision: d, note }));
       if (r.ok) {
         setChoix(d);
         setTexte(null);
@@ -86,7 +97,9 @@ export function DecisionDossier({
     demarrer(async () => {
       if (!choix) return;
       setRetour(null);
-      const r = await apercuDecisionAction({ apporteurId, decision: choix, note, texte: t });
+      const r = await appelSur(() =>
+        apercuDecisionAction({ apporteurId, decision: choix, note, texte: t }),
+      );
       if (r.ok) {
         setTexte(t);
         setEmail(r.email);
@@ -100,19 +113,22 @@ export function DecisionDossier({
   const confirmer = () =>
     demarrer(async () => {
       if (!choix) return;
-      const r = await appliquerDecisionAction({
-        apporteurId,
-        decision: choix,
-        note,
-        texte,
-        nomVerifie,
-        kbisVerifie,
-      });
+      const r = await appelSur(() =>
+        appliquerDecisionAction({
+          apporteurId,
+          decision: choix,
+          note,
+          texte,
+          nomVerifie,
+          kbisVerifie,
+        }),
+      );
       if (r.ok) onReussite(r.message);
       else setRetour(r);
       if (r.ok) fermer();
     });
 
+  if (!peutJuger) return null;
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
       <label className="flex flex-col gap-[var(--space-admin-1)]">
@@ -128,6 +144,19 @@ export function DecisionDossier({
           disabled={enCours}
         />
       </label>
+      {!email ? (
+        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+          « À compléter » passe le dossier en « à compléter » et envoie votre demande (pièces et
+          note). Pour ne relancer que des pièces, utilisez « Demander les pièces ».
+        </p>
+      ) : null}
+      {!email ? (
+        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+          Au clic sur « {LIBELLE.contresigner.bouton} », l&apos;aperçu de l&apos;e-mail
+          s&apos;ouvre. Selon le dossier, vous devrez cocher une ou deux cases de vérification (nom
+          absent du registre, Kbis) avant de pouvoir envoyer.
+        </p>
+      ) : null}
       {!email ? (
         <div className="flex flex-wrap gap-[var(--space-admin-2)]">
           <button
@@ -157,63 +186,77 @@ export function DecisionDossier({
           </button>
         </div>
       ) : (
-        <ApercuEmail
-          email={email}
-          libelleEnvoyer={choix ? LIBELLE[choix].envoyer : "Envoyer"}
-          occupe={enCours}
-          onEnvoyer={confirmer}
-          texte={texte}
-          onActualiserTexte={actualiser}
-          onAnnuler={fermer}
-          envoiBloque={
-            choix === "contresigner" &&
-            ((alerteNom !== null && !nomVerifie) || (kbisACocher !== null && !kbisVerifie))
-          }
-          avantEnvoi={
-            choix === "contresigner" && (alerteNom || kbisACocher || registrePasAJour) ? (
-              <div
-                role="alert"
-                className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
-              >
-                {registrePasAJour ? <p className="font-semibold">{registrePasAJour}</p> : null}
-                {alerteNom ? (
-                  <>
-                    <p className="font-semibold">⚠️ {alerteNom}</p>
-                    <label className="flex items-start gap-[var(--space-admin-2)]">
-                      <input
-                        type="checkbox"
-                        checked={nomVerifie}
-                        onChange={(e) => setNomVerifie(e.target.checked)}
-                        disabled={enCours}
-                      />
-                      <span>
-                        J&apos;ai vérifié : cette personne a bien le droit d&apos;engager cette
-                        entreprise
-                      </span>
-                    </label>
-                  </>
-                ) : null}
-                {kbisACocher ? (
-                  <>
-                    <p className="font-semibold">
-                      ⚠️ Le registre public ne confirme pas ce SIREN : seul le Kbis déposé, jugé
-                      conforme, permet de contresigner.
-                    </p>
-                    <label className="flex items-start gap-[var(--space-admin-2)]">
-                      <input
-                        type="checkbox"
-                        checked={kbisVerifie}
-                        onChange={(e) => setKbisVerifie(e.target.checked)}
-                        disabled={enCours}
-                      />
-                      <span>{kbisACocher}</span>
-                    </label>
-                  </>
-                ) : null}
-              </div>
-            ) : null
-          }
-        />
+        <>
+          {choix === "contresigner" ? (
+            <p className="font-semibold text-[color:var(--color-admin-fg)]">
+              {nbCases > 0
+                ? `Pour contresigner : cochez ${nbCases > 1 ? "les deux cases" : "la case"} ci-dessous, puis cliquez sur « ${LIBELLE.contresigner.envoyer} ».`
+                : `Pour contresigner : cliquez sur « ${LIBELLE.contresigner.envoyer} ».`}
+            </p>
+          ) : null}
+          <ApercuEmail
+            email={email}
+            libelleEnvoyer={choix ? LIBELLE[choix].envoyer : "Envoyer"}
+            occupe={enCours}
+            onEnvoyer={confirmer}
+            texte={texte}
+            onActualiserTexte={actualiser}
+            onAnnuler={fermer}
+            envoiBloque={
+              choix === "contresigner" &&
+              ((alerteNom !== null && !nomVerifie) || (kbisACocher !== null && !kbisVerifie))
+            }
+            aideEnvoiBloque={
+              nbCases > 1 ? "Cochez les deux cases ci-dessus." : "Cochez la case ci-dessus."
+            }
+            avantLecteur={
+              choix === "contresigner" && (alerteNom || kbisACocher || registrePasAJour) ? (
+                <div
+                  role="alert"
+                  className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
+                >
+                  {registrePasAJour ? <p className="font-semibold">{registrePasAJour}</p> : null}
+                  {alerteNom ? (
+                    <>
+                      <p className="font-semibold">⚠️ {alerteNom}</p>
+                      <label className={CLASSE_CASE}>
+                        <b aria-hidden="true">1.</b>
+                        <input
+                          type="checkbox"
+                          checked={nomVerifie}
+                          onChange={(e) => setNomVerifie(e.target.checked)}
+                          disabled={enCours}
+                        />
+                        <span>
+                          J&apos;ai vérifié : cette personne a bien le droit d&apos;engager cette
+                          entreprise
+                        </span>
+                      </label>
+                    </>
+                  ) : null}
+                  {kbisACocher ? (
+                    <>
+                      <p className="font-semibold">
+                        ⚠️ Le registre public ne confirme pas ce SIREN : seul le Kbis déposé, jugé
+                        conforme, permet de contresigner.
+                      </p>
+                      <label className={CLASSE_CASE}>
+                        <b aria-hidden="true">{alerteNom ? 2 : 1}.</b>
+                        <input
+                          type="checkbox"
+                          checked={kbisVerifie}
+                          onChange={(e) => setKbisVerifie(e.target.checked)}
+                          disabled={enCours}
+                        />
+                        <span>{kbisACocher}</span>
+                      </label>
+                    </>
+                  ) : null}
+                </div>
+              ) : null
+            }
+          />
+        </>
       )}
       {!email && piecesManquantes.length > 0 ? (
         <div

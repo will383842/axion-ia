@@ -1,0 +1,245 @@
+/**
+ * Plan 365 — publication automatique : chaque cas de refus rougit si la garde saute.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  DRAPEAU_PUBLICATION_AUTO_PLAN_365,
+  doubleConditionPlan365Verifiee,
+  publicationAutoPlan365Allumee,
+  verifierConditionsAvantPorte,
+  verifierPorteSansTolerance,
+} from "../publication-auto";
+import { resolveJudgeOutcome } from "../../quality/judge-outcome";
+import type { IssuePointFinal } from "../../porte-qualite/point-final";
+
+const ENV_OK = {
+  CONTENT_PLAN_365_PUBLICATION_AUTO: "true",
+  CONTENT_GEN_FACTCHECK_CLAUDE: "true",
+  CONTENT_GEN_BLOG_CLAUDE: "true",
+  CONTENT_GEN_CLAUDE_TYPES: "blog_from_title",
+};
+const PLAN = { title: "T", plan365: { id: "E01" } };
+const SORTIE = {
+  factCheckClaudePasse: true,
+  bodyHtml: "<p>Le coût moyen est de 40 % en 2025.</p>",
+};
+const base = { inputPayload: PLAN, contentType: "blog_from_title", output: SORTIE, env: ENV_OK };
+
+const critere = (statut: "ok" | "echec" | "non_evalue") => ({ id: "B01", statut }) as never;
+const verdict = (v: string, motifs: unknown[] = [], statuts = ["ok"] as const) =>
+  ({
+    verdict: v,
+    motifs,
+    criteres: statuts.map(critere),
+  }) as never;
+const publier = (v: never): IssuePointFinal => ({ action: "publier", verdict: v });
+
+describe("réglage CONTENT_PLAN_365_PUBLICATION_AUTO", () => {
+  it("éteint par défaut, « true » exact seulement", () => {
+    expect(DRAPEAU_PUBLICATION_AUTO_PLAN_365).toBe("CONTENT_PLAN_365_PUBLICATION_AUTO");
+    for (const v of [undefined, "", "false", "TRUE", "1", " true", "true "]) {
+      expect(
+        publicationAutoPlan365Allumee({ [DRAPEAU_PUBLICATION_AUTO_PLAN_365]: v }),
+        `${v}`,
+      ).toBe(false);
+    }
+    expect(publicationAutoPlan365Allumee(ENV_OK)).toBe(true);
+  });
+});
+
+describe("avant la porte : origine, réglage, vérification des faits", () => {
+  it("tout réuni : autorisé", () => {
+    expect(verifierConditionsAvantPorte(base)).toEqual({ autorise: true, refus: null });
+  });
+  it("autre origine que le plan 365 : jamais, même tout allumé", () => {
+    for (const p of [{}, null, undefined, { plan365: null }, { plan365: [] }, { plan365: "x" }]) {
+      expect(verifierConditionsAvantPorte({ ...base, inputPayload: p }).refus).toBe("pas_plan_365");
+    }
+  });
+  it("réglage éteint : refus", () => {
+    const env = { ...ENV_OK, CONTENT_PLAN_365_PUBLICATION_AUTO: "false" };
+    expect(verifierConditionsAvantPorte({ ...base, env }).refus).toBe("reglage_eteint");
+  });
+  it("sans le réglage dédié (clé absente), rien ne s'ouvre", () => {
+    const env = { ...ENV_OK, CONTENT_PLAN_365_PUBLICATION_AUTO: undefined };
+    expect(verifierConditionsAvantPorte({ ...base, env }).autorise).toBe(false);
+  });
+  it("vérification des faits éteinte (un des trois drapeaux, ou type hors liste) : refus", () => {
+    for (const env of [
+      { ...ENV_OK, CONTENT_GEN_FACTCHECK_CLAUDE: "false" },
+      { ...ENV_OK, CONTENT_GEN_FACTCHECK_CLAUDE: undefined },
+      { ...ENV_OK, CONTENT_GEN_BLOG_CLAUDE: "false" },
+      { ...ENV_OK, CONTENT_GEN_CLAUDE_TYPES: "blog_article" },
+    ]) {
+      expect(verifierConditionsAvantPorte({ ...base, env }).refus).toBe("fact_check_eteint");
+    }
+  });
+  it("verdict de vérification absent, faux, en erreur ou partiel : refus", () => {
+    for (const output of [
+      undefined,
+      null,
+      {},
+      "texte",
+      { factCheckClaudePasse: false },
+      { factCheckClaudePasse: "true" },
+      { factCheckClaudePasse: 1 },
+      { factCheckClaude: { erreur: true } },
+    ]) {
+      expect(verifierConditionsAvantPorte({ ...base, output }).refus, JSON.stringify(output)).toBe(
+        "fact_check_absent",
+      );
+    }
+  });
+});
+
+describe("vérification à vide ou tronquée : le marqueur seul ne suffit pas", () => {
+  it("aucune affirmation vérifiable dans le texte : refus", () => {
+    const output = { factCheckClaudePasse: true, bodyHtml: "<p>Un texte sans aucun chiffre.</p>" };
+    expect(verifierConditionsAvantPorte({ ...base, output }).refus).toBe("fact_check_rien_verifie");
+    expect(
+      verifierConditionsAvantPorte({ ...base, output: { factCheckClaudePasse: true } }).refus,
+    ).toBe("fact_check_rien_verifie");
+  });
+  it("plafond de l'extracteur atteint (texte coupé) : refus", () => {
+    const phrases = Array.from({ length: 40 }, (_, i) => `Le taux ${i + 1} est de ${i + 1} %.`);
+    const output = { factCheckClaudePasse: true, bodyHtml: phrases.join(" ") };
+    expect(verifierConditionsAvantPorte({ ...base, output }).refus).toBe("fact_check_tronque");
+  });
+  it("les affirmations de la FAQ comptent comme celles du corps", () => {
+    const output = {
+      factCheckClaudePasse: true,
+      bodyHtml: "<p>Sans chiffre.</p>",
+      faq: [{ answer: "Le coût est de 12 % en 2025." }],
+    };
+    expect(verifierConditionsAvantPorte({ ...base, output }).autorise).toBe(true);
+  });
+});
+
+describe("la porte qualité, mode bloquant, aucun critère toléré", () => {
+  it("publiable, aucun motif, tous critères « ok » : autorisé", () => {
+    expect(verifierPorteSansTolerance(publier(verdict("publiable")))).toEqual({
+      autorise: true,
+      refus: null,
+    });
+  });
+  it("porte éteinte (inerte) : refus", () => {
+    expect(verifierPorteSansTolerance({ action: "inerte" }).refus).toBe("porte_eteinte");
+  });
+  it("report, retenue : refus", () => {
+    expect(verifierPorteSansTolerance({ action: "reporter", raison: "x" }).refus).toBe(
+      "porte_non_publiable",
+    );
+    expect(verifierPorteSansTolerance({ action: "retenir", code: "c", raison: "r" }).refus).toBe(
+      "porte_non_publiable",
+    );
+  });
+  it("verdict « a_corriger » ou « bloque » : refus", () => {
+    for (const v of ["a_corriger", "bloque"]) {
+      expect(verifierPorteSansTolerance(publier(verdict(v))).refus).toBe("porte_non_publiable");
+    }
+  });
+  it("« publiable » mais avec un motif, ou un critère non évalué / en échec : refus", () => {
+    expect(verifierPorteSansTolerance(publier(verdict("publiable", [{ id: "B05" }]))).refus).toBe(
+      "porte_critere_tolere",
+    );
+    expect(
+      verifierPorteSansTolerance(publier(verdict("publiable", [], ["ok", "non_evalue"] as never)))
+        .refus,
+    ).toBe("porte_critere_tolere");
+    expect(
+      verifierPorteSansTolerance(publier(verdict("publiable", [], ["echec"] as never))).refus,
+    ).toBe("porte_critere_tolere");
+  });
+});
+
+describe("routage du verdict du juge", () => {
+  const juge = {
+    verdict: "publish" as const,
+    judgeRan: true,
+    reachedCap: false,
+    doctrineCheckPassed: true,
+    isRss: false,
+    policies: {},
+  };
+  it("sans le drapeau plan 365, relecture (défaut)", () => {
+    expect(resolveJudgeOutcome(juge)).toBe("needs_review");
+    expect(resolveJudgeOutcome({ ...juge, plan365AutoPublication: false })).toBe("needs_review");
+  });
+  it("avec le drapeau plan 365 : approuvé, sauf blocage dur ou juge absent", () => {
+    expect(resolveJudgeOutcome({ ...juge, plan365AutoPublication: true })).toBe("approved");
+    expect(
+      resolveJudgeOutcome({ ...juge, plan365AutoPublication: true, doctrineCheckPassed: false }),
+    ).toBe("needs_review");
+    expect(
+      resolveJudgeOutcome({ ...juge, plan365AutoPublication: true, doctrineCheckPassed: null }),
+    ).toBe("approved");
+    expect(resolveJudgeOutcome({ ...juge, plan365AutoPublication: true, judgeRan: false })).toBe(
+      "needs_review",
+    );
+  });
+});
+
+describe("preuve de la double condition (naissance indexable, Q2)", () => {
+  const ok = verdict("publiable");
+  const arg = { ...base, porte: publier(ok) };
+
+  it("tout réuni : vraie", () => {
+    expect(doubleConditionPlan365Verifiee(arg)).toBe(true);
+  });
+  it("autre origine que le plan 365 : fausse", () => {
+    for (const inputPayload of [{ title: "T" }, null, { plan365: "oui" }, { plan365: [] }]) {
+      expect(doubleConditionPlan365Verifiee({ ...arg, inputPayload })).toBe(false);
+    }
+  });
+  it("un champ d'entrée qui prétend avoir tout vérifié ne suffit pas", () => {
+    const inputPayload = {
+      plan365: { id: "E01" },
+      factCheckClaudePasse: true,
+      doubleCondition: true,
+    };
+    expect(
+      doubleConditionPlan365Verifiee({
+        ...arg,
+        inputPayload,
+        output: { bodyHtml: "<p>x 40 %.</p>" },
+      }),
+    ).toBe(false);
+  });
+  it("chaque contrôle manquant : fausse", () => {
+    expect(doubleConditionPlan365Verifiee({ ...arg, env: {} })).toBe(false);
+    expect(
+      doubleConditionPlan365Verifiee({
+        ...arg,
+        env: { ...ENV_OK, CONTENT_PLAN_365_PUBLICATION_AUTO: "false" },
+      }),
+    ).toBe(false);
+    expect(
+      doubleConditionPlan365Verifiee({
+        ...arg,
+        env: { ...ENV_OK, CONTENT_GEN_FACTCHECK_CLAUDE: "false" },
+      }),
+    ).toBe(false);
+    expect(doubleConditionPlan365Verifiee({ ...arg, output: { bodyHtml: SORTIE.bodyHtml } })).toBe(
+      false,
+    );
+    expect(
+      doubleConditionPlan365Verifiee({
+        ...arg,
+        output: { ...SORTIE, bodyHtml: "<p>Bonjour.</p>" },
+      }),
+    ).toBe(false);
+  });
+  it("porte : inerte, reportée, retenue, critère toléré ou motif : fausse", () => {
+    const portes: IssuePointFinal[] = [
+      { action: "inerte" } as never,
+      { action: "reporter", raison: "x" } as never,
+      { action: "retenir", code: "c", raison: "x" } as never,
+      publier(verdict("publiable", [], ["ok", "echec"] as never)),
+      publier(verdict("publiable", [{ code: "m" }])),
+      publier(verdict("a_corriger")),
+    ];
+    for (const porte of portes) {
+      expect(doubleConditionPlan365Verifiee({ ...arg, porte })).toBe(false);
+    }
+  });
+});

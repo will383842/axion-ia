@@ -38,7 +38,7 @@ import {
   verrouillerSerieAutofacture,
 } from "./commissions";
 import { aVirerPartielCents } from "./autofacture-donnees";
-import { envoyer } from "./envois";
+import { envoyerEmailArgent } from "./envoi-argent";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { signalerErreurReseau } from "./signaler";
 
@@ -283,23 +283,26 @@ export async function prevenir(
     });
     const destinataire = a ? (decryptPii(a.email) ?? "") : "";
     if (!destinataire) return;
-    await envoyer({
-      gabarit: "apporteur-manquement",
-      destinataire,
-      payload: { contactName: decryptPii(a!.prenom) ?? "", ...payload },
-      entityType: "PresentationEntreprise",
-      entityId: presentationId,
-      jobId,
-      ...(pieces.length
-        ? {
-            attachments: pieces.map((x) => ({
-              filename: x.filename,
-              r2Key: x.r2Key,
-              contentType: "application/pdf",
-            })),
-          }
-        : {}),
-    });
+    await envoyerEmailArgent(
+      {
+        gabarit: "apporteur-manquement",
+        destinataire,
+        payload: { contactName: decryptPii(a!.prenom) ?? "", ...payload },
+        entityType: "PresentationEntreprise",
+        entityId: presentationId,
+        jobId,
+        ...(pieces.length
+          ? {
+              attachments: pieces.map((x) => ({
+                filename: x.filename,
+                r2Key: x.r2Key,
+                contentType: "application/pdf",
+              })),
+            }
+          : {}),
+      },
+      { libelle: "Manquement constaté (art. 4.5 bis), avec les faits", apporteurId },
+    );
   } catch (err) {
     // Prévenir ne doit jamais faire échouer le geste : on signale, sans donnée personnelle.
     signalerErreurReseau("manquement : e-mail non envoyé", err);

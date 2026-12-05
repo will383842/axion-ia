@@ -122,6 +122,9 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
         orderBy: { publishedAt: "asc" },
         select: {
           id: true,
+          publishedAt: true,
+          directAnswer: true,
+          keyTakeaway: true,
           translations: {
             where: { locale: "fr" },
             take: 1,
@@ -142,6 +145,9 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
           slug: t.slug,
           titre: t.title,
           html: t.body,
+          datePublication: a.publishedAt,
+          directAnswer: a.directAnswer,
+          keyTakeaway: a.keyTakeaway,
           essais,
           ...(motif ? { motifPrecedent: motif } : {}),
         });
@@ -202,8 +208,19 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
   };
 }
 
+/**
+ * Données réelles de l'article déjà publié, fournies à la porte : sans elles B08 (réponse
+ * directe), B11 (point clé) et B14 (date de publication) échouent à tort. Absentes : la porte
+ * les voit absentes et refuse, comme avant.
+ */
+export interface DonneesPageArticle {
+  readonly datePublication?: Date | null;
+  readonly directAnswer?: string | null;
+  readonly keyTakeaway?: string | null;
+}
+
 export interface EntreeEcritureSure {
-  readonly cas: Pick<CasPublie, "id" | "titre" | "html">;
+  readonly cas: Pick<CasPublie, "id" | "titre" | "html"> & DonneesPageArticle;
   readonly html: string;
   readonly contentType: string;
   readonly maintenant: Date;
@@ -217,6 +234,8 @@ export interface EntreeEcritureSure {
    * Il doit avoir été constitué pour CE même article : le texte est vérifié contre lui.
    */
   readonly dossier?: DossierPreuves;
+  /** Montants de sanctions légales tolérés (file des articles seulement). Faux par défaut. */
+  readonly sanctionsLegalesTolerees?: boolean;
   /** Méta à écrire avec le corps. Absentes : elles ne sont pas touchées. */
   readonly metaTitre?: string;
   readonly metaDescription?: string;
@@ -228,6 +247,40 @@ export interface EntreeEcritureSure {
  * (l'ancien corps est gardé dans le journal). Rend `false` à tout refus : rien n'est écrasé.
  */
 export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<boolean> {
+  return (await ecrireTexteSurPorteSureAvecMotif(e)).ecrit;
+}
+
+/** Nom d'erreur sûr pour un motif (jamais le message : il peut contenir une clé ou une réponse). */
+function nomSur(x: unknown): string {
+  const n = x instanceof Error ? x.name : "";
+  return /^[A-Za-z][A-Za-z0-9_.-]{0,59}$/.test(n) ? n : "ErreurInconnue";
+}
+
+/** Codes de constats bornés pour un motif : lettres, chiffres, `_.:-` seulement, jamais de texte d'article. */
+function codesSurs(codes: ReadonlyArray<string>): string {
+  return (
+    codes
+      .slice(0, 8)
+      .map((c) =>
+        String(c ?? "")
+          .replace(/[^A-Za-z0-9_.:-]/g, "")
+          .slice(0, 40),
+      )
+      .filter(Boolean)
+      .join(",") || "aucun"
+  );
+}
+
+export interface IssueEcritureSure {
+  readonly ecrit: boolean;
+  /** Pourquoi rien n'a été écrit : étape et codes seulement, sans contenu ni donnée personnelle. */
+  readonly motif?: string;
+}
+
+/** Comme `ecrireTexteSurPorteSure`, mais dit à quelle étape et pourquoi l'écriture a été refusée. */
+export async function ecrireTexteSurPorteSureAvecMotif(
+  e: EntreeEcritureSure,
+): Promise<IssueEcritureSure> {
   const { cas, html, maintenant, obtenirPorteur } = e;
   const cleCout = `${e.prefixeCle}:cout:${maintenant.toISOString().slice(0, 10)}`;
   const issue = await controlerMiseAJourPorte(
@@ -236,7 +289,9 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
       contentType: e.contentType,
       titre: cas.titre,
       corpsHtml: html,
-      datePublished: null,
+      datePublished: cas.datePublication ? cas.datePublication.toISOString().slice(0, 10) : null,
+      directAnswer: cas.directAnswer ?? null,
+      keyTakeaway: cas.keyTakeaway ?? null,
       dateModified: maintenant.toISOString(),
       corpsDejaPublie: cas.html,
       miseAJourDeLaPageProprietaire: true,
@@ -244,14 +299,24 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
     "mise_a_jour",
   );
   // Porte : seule une autorisation explicite écrit (retenir ET inerte = pas d'écriture).
-  if (issue.action !== "autoriser") return false;
+  if (issue.action !== "autoriser") {
+    return {
+      ecrit: false,
+      motif: `porte-qualite:${codesSurs([issue.action === "retenir" ? issue.code : issue.action])}`,
+    };
+  }
 
   const { jobId, contentType } = await obtenirPorteur();
   let coutVerif = 0;
   try {
     // Conformité (mots interdits, prix hors référentiel, tutoiement, fidélité aux sources).
     const conf = await controlerConformite(
-      { jobId, contentType, output: { title: cas.titre, bodyHtml: html } },
+      {
+        jobId,
+        contentType,
+        output: { title: cas.titre, bodyHtml: html },
+        ...(e.sanctionsLegalesTolerees === true ? { sanctionsLegalesTolerees: true } : {}),
+      },
       {
         rechercherFiches: rechercherFichesPertinentes,
         juger: jugerAvecClaude,
@@ -259,7 +324,12 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
       },
     );
     coutVerif += conf.coutUsd;
-    if (conf.decision !== "publier") return false;
+    if (conf.decision !== "publier") {
+      return {
+        ecrit: false,
+        motif: `conformite:${conf.decision}:${codesSurs(conf.constats.map((c) => c.code))}`,
+      };
+    }
     // Vérification des faits : une phrase chiffrée non confirmée par une source bloque l'écriture.
     let dossier = e.dossier;
     if (!dossier) {
@@ -273,10 +343,15 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
       dossier,
     });
     coutVerif += verif.coutUsd;
-    if (verif.aRetirer.length > 0) return false;
-  } catch {
+    if (verif.aRetirer.length > 0) {
+      return {
+        ecrit: false,
+        motif: `verification-faits:${verif.aRetirer.length}-phrases-a-retirer`,
+      };
+    }
+  } catch (err) {
     // Vérification impossible = texte NON vérifié : rien n'est écrit.
-    return false;
+    return { ecrit: false, motif: `verification-impossible:${nomSur(err)}` };
   } finally {
     if (coutVerif > 0) {
       await redis.incrbyfloat(cleCout, coutVerif);
@@ -304,10 +379,11 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
         ...(e.metaDescription !== undefined ? { metaDescription: e.metaDescription } : {}),
       });
     });
-    return true;
-  } catch {
+    return { ecrit: true };
+  } catch (err) {
     // Verrou des 28 jours ou traduction absente : on n'écrase rien, l'article reste noindex.
-    return false;
+    const corpsChange = err instanceof Error && err.message === "corps modifié depuis la lecture";
+    return { ecrit: false, motif: `ecriture-base:${corpsChange ? "corps-modifie" : nomSur(err)}` };
   }
 }
 

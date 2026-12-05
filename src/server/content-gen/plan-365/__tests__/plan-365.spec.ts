@@ -4,11 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 import {
   chargeUtilePlan365,
   debutJourParis,
+  debutMoisParisPlan365,
   cleIdempotencePlan365,
   jourParis,
   plan365Allume,
   preControleSujet,
   sujetsDus,
+  SUJETS_PLAN_PAR_JOUR,
   tickPlan365,
   type PortsPlan365,
 } from "../plan-365";
@@ -51,6 +53,13 @@ function ports(over: Partial<PortsPlan365> & { now?: string; faits?: string[] } 
       enfiles.push(s.id);
       return "enfile";
     },
+    rendreVerrouJour: async () => undefined,
+    jobsPlanTermines: async () => [],
+    reprendreJob: async () => true,
+    remisEnJeu: async () => new Set(),
+    budget: async () => "non_applicable",
+    derniereSignatureAlerte: async () => null,
+    alerter: async () => undefined,
     journal: () => undefined,
     ...over,
   };
@@ -63,6 +72,16 @@ describe("plan365Allume", () => {
     for (const v of [undefined, "", "TRUE", " true", "true ", "1", "yes", "false"]) {
       expect(plan365Allume({ CONTENT_PLAN_365: v }), String(v)).toBe(false);
     }
+  });
+});
+
+describe("SUJETS_PLAN_PAR_JOUR", () => {
+  it("vaut 5 et le verrou est demandé avec ce maximum", async () => {
+    expect(SUJETS_PLAN_PAR_JOUR).toBe(5);
+    const verrou = vi.fn(async () => true);
+    const { p } = ports({ prendreVerrouJour: verrou });
+    await tickPlan365(p, PLAN, 3);
+    expect(verrou).toHaveBeenCalledWith("2026-12-10", 5);
   });
 });
 
@@ -104,14 +123,14 @@ describe("tickPlan365", () => {
     expect(enfiler).not.toHaveBeenCalled();
   });
 
-  it("déjà un sujet aujourd'hui → deja_fait_aujourdhui malgré dix sujets dus", async () => {
+  it("déjà cinq sujets aujourd'hui → deja_fait_aujourdhui malgré dix sujets dus", async () => {
     const enfiler = vi.fn();
-    const { p } = ports({ compterPlanCreesDepuis: async () => 1, enfiler });
+    const { p } = ports({ compterPlanCreesDepuis: async () => 5, enfiler });
     expect((await tickPlan365(p, PLAN, 3)).issue).toBe("deja_fait_aujourdhui");
     expect(enfiler).not.toHaveBeenCalled();
   });
 
-  it("rattrapage : un seul sujet par jour, le plus ancien d'abord", async () => {
+  it("rattrapage : cinq sujets au plus par jour, le plus ancien d'abord", async () => {
     // Le compteur du jour est remis à zéro à chaque nouvelle journée.
     const crees: { id: string; jour: string }[] = [];
     const base = (now: string) =>
@@ -127,11 +146,15 @@ describe("tickPlan365", () => {
       }).p;
     const r1 = await tickPlan365(base("2026-12-10T10:00:00Z"), PLAN, 3);
     expect(r1).toEqual({ issue: "enfile", placesConsommees: 1, id: "C001" });
-    expect((await tickPlan365(base("2026-12-10T10:15:00Z"), PLAN, 3)).issue).toBe(
+    // Quatre autres ticks le même jour : cinq sujets en tout, jamais le même deux fois.
+    for (const h of ["10:15", "10:30", "10:45", "11:00"]) {
+      expect((await tickPlan365(base(`2026-12-10T${h}:00Z`), PLAN, 3)).issue).toBe("enfile");
+    }
+    expect((await tickPlan365(base("2026-12-10T11:15:00Z"), PLAN, 3)).issue).toBe(
       "deja_fait_aujourdhui",
     );
-    expect((await tickPlan365(base("2026-12-11T10:00:00Z"), PLAN, 3)).id).toBe("C002");
-    expect(crees.map((c) => c.id)).toEqual(["C001", "C002"]);
+    expect((await tickPlan365(base("2026-12-11T10:00:00Z"), PLAN, 3)).id).toBe("C006");
+    expect(crees.map((c) => c.id)).toEqual(["C001", "C002", "C003", "C004", "C005", "C006"]);
   });
 
   it("un sujet déjà enfilé (tous statuts) n'est jamais repris", async () => {
@@ -173,13 +196,16 @@ describe("tickPlan365", () => {
     expect(verrou).not.toHaveBeenCalled();
   });
 
-  it("une panne d'enfilage fait lever le tick (le jour est perdu, pas de rafale)", async () => {
+  it("une panne d'enfilage fait lever le tick ET rend la place du jour (aucun sujet perdu)", async () => {
+    const rendre = vi.fn(async () => undefined);
     const { p } = ports({
+      rendreVerrouJour: rendre,
       enfiler: async () => {
         throw new Error("redis");
       },
     });
     await expect(tickPlan365(p, PLAN, 3)).rejects.toThrow("redis");
+    expect(rendre).toHaveBeenCalledWith("2026-12-10");
   });
 
   it("une erreur de lecture des articles publiés n'enfile rien (fermé)", async () => {
@@ -341,5 +367,20 @@ describe("pureté", () => {
     const source = readFileSync(join(__dirname, "../plan-365.ts"), "utf8");
     expect(source).not.toMatch(/@\/server\/qualiopi/);
     expect(source).not.toMatch(/@\/lib\/prisma|@prisma|bullmq|from "next|process\.env|ioredis/);
+  });
+});
+
+describe("debutMoisParisPlan365", () => {
+  it("minuit de Paris du 1er du mois, hiver et été", () => {
+    expect(debutMoisParisPlan365(new Date("2026-12-05T10:00:00Z")).toISOString()).toBe(
+      "2026-11-30T23:00:00.000Z",
+    );
+    expect(debutMoisParisPlan365(new Date("2027-07-20T10:00:00Z")).toISOString()).toBe(
+      "2027-06-30T22:00:00.000Z",
+    );
+    // 23 h 30 UTC le 31 : déjà le 1er du mois suivant à Paris.
+    expect(debutMoisParisPlan365(new Date("2026-12-31T23:30:00Z")).toISOString()).toBe(
+      "2026-12-31T23:00:00.000Z",
+    );
   });
 });

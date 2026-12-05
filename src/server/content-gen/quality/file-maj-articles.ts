@@ -45,9 +45,17 @@ export type IntentionRecherche =
 /** Liste fermée (décision de Will). Extensible par `MAJ_ARTICLES_SLUGS`. */
 export const SLUGS_MAJ_ARTICLES: ReadonlyArray<string> = [
   "ai-act-impact-eti-france-2026",
+  "formation-ia-tourcoing-top-10",
+];
+
+/**
+ * Articles DÉJÀ réécrits et publiés : jamais refaits, quelle que soit la campagne (le marqueur
+ * « fait » est propre à chaque campagne, donc une nouvelle campagne ne le retrouverait pas).
+ * Retirés aussi des extras de `MAJ_ARTICLES_SLUGS`.
+ */
+export const SLUGS_DEJA_FAITS: ReadonlyArray<string> = [
   "3-quick-wins-ia-operationnels-2026",
   "audit-conformite-ai-act-france-2026",
-  "formation-ia-tourcoing-top-10",
   "formation-ia-saint-etienne-guide-pratique",
   "formation-ia-houilles-pme",
   "formation-ia-angers",
@@ -64,10 +72,12 @@ export const SLUGS_MAX = 100;
  * Campagne en cours : nomme les clés Redis et préfixe la raison des refus consignés. Seuls les
  * refus ainsi préfixés comptent (et sont validables).
  */
-export const CAMPAGNE_MAJ = "2026-12-faq6";
+export const CAMPAGNE_MAJ = "2026-12-faits-verifies-3";
 export const FAQ_MIN_MAJ = 6;
 export const FAQ_MAX_MAJ = 8;
 export const MOTS_MIN_MAJ = 1100;
+/** Longueur demandée au rédacteur (la porte qualité garde MOTS_MIN_MAJ : aucun contrôle affaibli). */
+export const MOTS_MIN_CONSIGNE_MAJ = 1300;
 export const META_TITRE_MAX_SANS_MARQUE = 49;
 export const META_TITRE_MIN = 30;
 export const META_DESCRIPTION_MIN = 140;
@@ -95,7 +105,9 @@ export function slugsMajArticles(env: EnvFileMaj = process.env): string[] {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  return [...new Set([...SLUGS_MAJ_ARTICLES, ...extras])].slice(0, SLUGS_MAX);
+  return [...new Set([...SLUGS_MAJ_ARTICLES, ...extras])]
+    .filter((s) => !SLUGS_DEJA_FAITS.includes(s))
+    .slice(0, SLUGS_MAX);
 }
 
 export interface ArticleAMettreAJour {
@@ -103,6 +115,10 @@ export interface ArticleAMettreAJour {
   readonly slug: string;
   readonly titre: string;
   readonly html: string;
+  /** Données réelles de l'article publié, pour la porte qualité (mise à jour). */
+  readonly datePublication?: Date | null;
+  readonly directAnswer?: string | null;
+  readonly keyTakeaway?: string | null;
   /** Intention de recherche enregistrée sur l'article, si elle existe. */
   readonly intention: IntentionRecherche | null;
   readonly essais: number;
@@ -325,14 +341,14 @@ export interface DependancesFileMaj {
   }) => Promise<TexteReecrit>;
   /** Contrôle doctrine (`checkDoctrine`) : liste des violations bloquantes, vide si conforme. */
   readonly controlerDoctrine: (html: string) => Promise<ReadonlyArray<string>>;
-  /** Écrit via la porte qualité et le verrou. Peut refuser en rendant `false`. */
+  /** Écrit via la porte qualité et le verrou. Peut refuser en rendant `false` (ou `{ ecrit: false, motif }` : étape et codes du refus). */
   readonly enregistrer: (a: {
     readonly article: ArticleAMettreAJour;
     readonly html: string;
     readonly metaTitre: string;
     readonly metaDescription: string;
     readonly dossier?: DossierPreuves;
-  }) => Promise<boolean>;
+  }) => Promise<boolean | { readonly ecrit: false; readonly motif?: string }>;
   /** Pose le marqueur « mis à jour » : l'article ne revient plus dans la file. */
   readonly marquerFait: (articleId: string) => Promise<void>;
   /**
@@ -371,6 +387,18 @@ export interface TraceMajArticle {
   /** NOM de l'erreur d'appel (jamais son message : il peut contenir une clé ou une réponse d'API). */
   readonly erreur?: string;
   readonly nbProblemes?: number;
+  /** Libellés des problèmes d'un refus (bornés, sans texte d'article ni clé). */
+  readonly problemes?: ReadonlyArray<string>;
+}
+
+/** Libellés de refus bornés pour la trace : le texte cité entre « » est masqué. */
+export function libellesPourTrace(problemes: ReadonlyArray<string>): string[] {
+  return problemes.slice(0, 8).map((p) =>
+    p
+      .replace(/«[^»]*»/g, "« … »")
+      .replace(/sk-ant-[A-Za-z0-9_-]+/g, "[clé masquée]")
+      .slice(0, 160),
+  );
 }
 
 /**
@@ -381,7 +409,11 @@ export function nomErreur(e: unknown): string {
   const n = e instanceof Error ? e.name : "";
   const nom = /^[A-Za-z][A-Za-z0-9_.-]{0,79}$/.test(n) ? n : "ErreurInconnue";
   const c = e instanceof Error ? (e as { code?: unknown }).code : undefined;
-  return typeof c === "string" && /^[A-Za-z0-9_.-]{1,60}$/.test(c) ? `${nom}:${c}` : nom;
+  const base = typeof c === "string" && /^[A-Za-z0-9_.-]{1,60}$/.test(c) ? `${nom}:${c}` : nom;
+  const detail = e instanceof Error ? (e as { detail?: unknown }).detail : undefined;
+  return base !== nom && typeof detail === "string" && /^[A-Za-z0-9_.-]{1,40}$/.test(detail)
+    ? `${base}:${detail}`
+    : base;
 }
 
 export interface ResultatMajArticle {
@@ -429,7 +461,9 @@ async function traiter(
       statut: res.statut,
       etape: res.etape,
       ...(res.erreur ? { erreur: res.erreur } : {}),
-      ...(res.problemes ? { nbProblemes: res.problemes.length } : {}),
+      ...(res.problemes
+        ? { nbProblemes: res.problemes.length, problemes: libellesPourTrace(res.problemes) }
+        : {}),
     });
   } catch {
     // La trace est une aide : sa panne ne doit pas faire échouer la file.
@@ -489,18 +523,29 @@ async function traiterSansTrace(
       coutUsd: r.coutUsd,
     };
   }
-  const ecrit = await d.enregistrer({
+  const issue = await d.enregistrer({
     article,
     html: r.html,
     metaTitre: r.metaTitre,
     metaDescription: r.metaDescription,
     ...(r.dossier ? { dossier: r.dossier } : {}),
   });
+  const ecrit = issue === true;
   if (!ecrit) {
-    await consigner(d, article, r.html, RAISON_NON_ENREGISTRE);
+    const motif =
+      typeof issue === "object" && issue.motif && /^[A-Za-z0-9_.:,-]{1,200}$/.test(issue.motif)
+        ? issue.motif
+        : undefined;
+    await consigner(
+      d,
+      article,
+      r.html,
+      motif ? `${RAISON_NON_ENREGISTRE} [${motif}]` : RAISON_NON_ENREGISTRE,
+    );
     return {
       statut: "non-enregistre",
       etape: "porte-qualite",
+      ...(motif ? { erreur: motif } : {}),
       slug: article.slug,
       coutUsd: r.coutUsd,
     };
@@ -527,7 +572,9 @@ export async function executerFileMajArticles(d: DependancesFileMaj): Promise<Re
     0,
     SLUGS_MAX,
   );
-  const slugsDuPassage = forces.length > 0 ? forces : slugsMajArticles(env);
+  const slugsDuPassage = (forces.length > 0 ? forces : slugsMajArticles(env)).filter(
+    (s) => !SLUGS_DEJA_FAITS.includes(s),
+  );
   // Lu UNE fois : `noter` écrit déjà le coût de chaque article dans le compteur du jour,
   // donc relire ce compteur à chaque tour et y ajouter `total` compterait le coût deux fois.
   const coutAvantPassage = await d.coutAujourdhuiUsd();

@@ -32,6 +32,12 @@ export interface JudgeOutcomeInput {
   readonly doctrineCheckPassed: boolean | null;
   readonly isRss: boolean;
   readonly policies: AutoPublishPolicies;
+  /**
+   * Plan 365 : les conditions de publication automatique avant la porte sont réunies
+   * (`verifierConditionsAvantPorte`). Ouvre « approuvé » pour ce seul contenu ; la porte est
+   * rejouée à la publication. Absent = faux.
+   */
+  readonly plan365AutoPublication?: boolean;
 }
 
 export type JudgeOutcome =
@@ -60,7 +66,7 @@ export function resolveJudgeOutcome(input: JudgeOutcomeInput): JudgeOutcome {
     const allowed = input.isRss
       ? autoPublicationNewsActive(input.policies)
       : autoPublicationBlogActive(input.policies);
-    return allowed ? "approved" : "needs_review";
+    return allowed || input.plan365AutoPublication === true ? "approved" : "needs_review";
   }
   return "needs_review";
 }

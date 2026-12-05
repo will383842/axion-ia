@@ -37,8 +37,9 @@ export const HERO = {
 } as const;
 
 export const FORMULAIRE = {
-  titre: "Recevez la Journée IA en une page",
-  sousTitre: "La fiche à transmettre et la phrase à dire. Aucun engagement : vous décidez après.",
+  titre: "Recevez nos formations et prestations",
+  sousTitre:
+    "Ce que vous pourrez recommander, puis votre dossier de 3 minutes. Aucun engagement : vous décidez après.",
   points: [
     "Nous vous répondons par e-mail et répondons à vos questions.",
     "Vous complétez ensuite un dossier de 3 minutes, sans CV.",

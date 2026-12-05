@@ -15,7 +15,9 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { getObjectBufferR2 } from "@/lib/r2-storage";
 
-import { envoyer } from "../envois";
+import { envoyer, type EnvoiApporteur } from "../envois";
+
+type PieceJointe = NonNullable<EnvoiApporteur["attachments"]>[number];
 import { urlDossier } from "../jeton";
 import { versionAuMoins, versionNormalisee } from "../regle-attribution";
 import {
@@ -31,6 +33,8 @@ import {
   TEXTE_CONTRAT_SHA256,
   VERSION_AVENANT_CIBLE,
 } from "./console-texte";
+import type { PieceAvenant } from "./noms-pieces";
+import { cleContratAvenant, clePreuveAvenant, piecesDeLAvenantEnregistre } from "./pieces";
 
 // ── Éligibilité ──────────────────────────────────────────────────────────
 
@@ -233,11 +237,23 @@ export async function lireEligiblesAvenant(): Promise<
   return sorties;
 }
 
-/** Le PDF de l'avenant (généré par le lot S5), servi à la console si la clé existe. */
-export async function lirePdfAvenant(apporteurId: string): Promise<Buffer | null> {
+/**
+ * Une pièce de l'avenant (le PDF de l'avenant, le contrat 2.8 accepté ou la preuve d'acceptation),
+ * servie à la console si elle existe. Toujours lue sur la ligne ACTIVE de l'apporteur demandé, avec
+ * des clés dérivées de son identifiant : jamais la pièce d'un autre apporteur.
+ */
+export async function lirePdfAvenant(
+  apporteurId: string,
+  quel: PieceAvenant = "avenant",
+): Promise<Buffer | null> {
   const ligne = await avenantActif(apporteurId);
-  if (!ligne?.pdfCle) return null;
-  return getObjectBufferR2(ligne.pdfCle);
+  if (!ligne) return null;
+  if (quel === "avenant") return ligne.pdfCle ? getObjectBufferR2(ligne.pdfCle) : null;
+  if (quel === "contrat")
+    return getObjectBufferR2(cleContratAvenant(apporteurId, ligne.texteContratSha256));
+  const sha = (ligne.preuve as { texteRempliSha256?: unknown } | null)?.texteRempliSha256;
+  if (typeof sha !== "string") return null;
+  return getObjectBufferR2(clePreuveAvenant(apporteurId, ligne.id, sha));
 }
 
 // ── Écritures ────────────────────────────────────────────────────────────
@@ -257,11 +273,16 @@ export function dateEffetEnToutesLettres(d: Date): string {
 type GabaritAvenant =
   "apporteur-avenant-propose" | "apporteur-avenant-relance" | "apporteur-avenant-enregistre";
 
-async function envoyerEmailAvenant(
+/**
+ * Ce que `envoyer` reçoit pour un e-mail d'avenant. UNE seule construction, partagée par l'envoi
+ * et par l'aperçu : l'aperçu montre exactement la charge qui partirait.
+ */
+function preparerEmailAvenant(
   a: ApporteurAvenantLu,
   gabarit: GabaritAvenant,
   extra: Record<string, unknown> = {},
   jobId?: string,
+  attachments?: PieceJointe[],
 ) {
   const lien = urlDossier(a.id, a.versionLien);
   const version = versionSignee(a.signatureApporteur);
@@ -275,14 +296,96 @@ async function envoyerEmailAvenant(
     origine: "console",
     ...extra,
   };
-  return envoyer({
+  return {
     gabarit,
     destinataire: decryptPii(a.email) ?? "",
-    entityType: "ApporteurReseau",
+    entityType: "ApporteurReseau" as const,
     entityId: a.id,
     ...(jobId ? { jobId } : {}),
+    ...(attachments ? { attachments } : {}),
     payload,
-  });
+  };
+}
+
+async function envoyerEmailAvenant(
+  a: ApporteurAvenantLu,
+  gabarit: GabaritAvenant,
+  extra: Record<string, unknown> = {},
+  jobId?: string,
+  attachments?: PieceJointe[],
+) {
+  return envoyer(preparerEmailAvenant(a, gabarit, extra, jobId, attachments));
+}
+
+export type GesteAvenant = "proposer" | "relancer" | "retirer";
+
+export type ApercuAvenant =
+  | {
+      ok: true;
+      geste: GesteAvenant;
+      /** L'e-mail tel qu'il partirait (masqué côté serveur) ; `null` quand aucun e-mail ne part. */
+      email: Awaited<ReturnType<typeof import("../apercu-envoi").apercu>> | null;
+      /** Phrases simples sur ce que le geste fait. */
+      lignes: string[];
+    }
+  | { ok: false; message: string };
+
+/**
+ * Aperçu AVANT le geste : les mêmes contrôles que le geste, le même e-mail, et rien n'est écrit ni
+ * mis en file. `apercu-envoi` est chargé à la demande : il importe `server-only`, et ce module est
+ * aussi lu hors de Next.
+ */
+export async function apercuAvenant(
+  apporteurId: string,
+  geste: GesteAvenant,
+  maintenant: Date = new Date(),
+): Promise<ApercuAvenant> {
+  const a = await lireApporteur(apporteurId);
+  if (!a) return { ok: false, message: "Apporteur inconnu." };
+  if (geste === "proposer") {
+    if (!estEligibleAvenant(a))
+      return { ok: false, message: "Cet apporteur n'est pas éligible à l'avenant 2.8." };
+    const { apercu } = await import("../apercu-envoi");
+    return {
+      ok: true,
+      geste,
+      email: await apercu(preparerEmailAvenant(a, "apporteur-avenant-propose")),
+      lignes: ["La proposition est enregistrée, puis cet e-mail part à l'apporteur."],
+    };
+  }
+  const ligne = await avenantActif(apporteurId);
+  if (!ligne || ligne.statut !== "propose")
+    return {
+      ok: false,
+      message:
+        geste === "relancer"
+          ? "Aucun avenant à relancer."
+          : "Aucune proposition en attente à retirer.",
+    };
+  if (geste === "retirer") {
+    return {
+      ok: true,
+      geste,
+      email: null,
+      lignes: [
+        "Aucun e-mail ne part.",
+        "La ligne est gardée, marquée « Retiré » ; vous pourrez proposer de nouveau (nouvel e-mail).",
+      ],
+    };
+  }
+  if (!relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)) {
+    return {
+      ok: false,
+      message: "La relance n'est possible qu'à J+14 après la proposition, une seule fois.",
+    };
+  }
+  const { apercu } = await import("../apercu-envoi");
+  return {
+    ok: true,
+    geste,
+    email: await apercu(preparerEmailAvenant(a, "apporteur-avenant-relance")),
+    lignes: ["La relance est enregistrée, puis cet e-mail part à l'apporteur. Une seule relance."],
+  };
 }
 
 /** Crée la ligne « propose » (une seule ligne active par apporteur) et met l'e-mail en file. */
@@ -412,6 +515,12 @@ export async function enregistrerAcceptationAvenant(
     return { ok: false, message: "Aucune acceptation à enregistrer." };
   }
 
+  // L'e-mail annonce « ci-joint l'avenant, le contrat 2.8 et la preuve » : les trois pièces sont
+  // assemblées (et vérifiées) AVANT toute réservation. Une pièce manquante : rien n'est écrit,
+  // rien ne part, échec visible et alerte (`piecesDeLAvenantEnregistre`).
+  const pieces = await piecesDeLAvenantEnregistre(a.id, ligne);
+  if (!pieces.ok) return { ok: false, message: pieces.message };
+
   // Réservation AVANT l'envoi : un seul clic peut passer, et la ligne est marquée
   // `enregistre` le temps de la notification. Un second clic (autre onglet, double clic)
   // trouve `count === 0` et n'envoie rien.
@@ -430,6 +539,7 @@ export async function enregistrerAcceptationAvenant(
     "apporteur-avenant-enregistre",
     { dateEffet: dateEffetEnToutesLettres(maintenant) },
     `apporteur-avenant-enregistre-${ligne.id}`,
+    pieces.pieces,
   );
   if (r !== "envoye" && r !== "en-validation") {
     await prisma.apporteurAvenant.updateMany({

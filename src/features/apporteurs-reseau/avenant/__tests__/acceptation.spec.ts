@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   changerStatut: vi.fn(),
   rendreAvenantPdf: vi.fn(),
   uploadToR2: vi.fn(),
+  poserContrat: vi.fn(async (..._a: unknown[]) => undefined),
   AvenantErreur: class AvenantErreur extends Error {
     constructor(
       readonly code: string,
@@ -42,6 +43,9 @@ vi.mock("../depot", () => ({
 }));
 vi.mock("../acceptation-pdf", () => ({
   rendreAvenantPdf: (...a: unknown[]) => h.rendreAvenantPdf(...a),
+}));
+vi.mock("../pieces", () => ({
+  poserContratAccepte: (...a: unknown[]) => h.poserContrat(...a),
 }));
 vi.mock("@/lib/r2-storage", () => ({
   uploadToR2: (...a: unknown[]) => h.uploadToR2(...a),
@@ -209,6 +213,11 @@ describe("accepter", () => {
     // ci-dessus n'a aucun champ à remplir : le remplissage est l'identité).
     expect(champs.preuve.texteRempli).toBe(TEXTE_AVENANT);
     expect(champs.preuve.texteRempliSha256).toBe(SHA);
+  });
+
+  it("au clic d'acceptation, le PDF du contrat 2.8 accepté est conservé (défaut 3)", async () => {
+    await accepter();
+    expect(h.poserContrat).toHaveBeenCalledWith(A, SHA_CONTRAT, "2.8");
   });
 
   it("fige le texte REMPLI avec la date réelle du clic et son empreinte", async () => {

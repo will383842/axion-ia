@@ -35,6 +35,7 @@ import { faqApporteurs, webPageApporteurs } from "@/components/recrutement/landi
 import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
 import { SectionsPrincipale } from "@/components/recrutement/landings/SectionsPrincipale";
 import { ShellLanding } from "@/components/recrutement/landings/ShellLanding";
+import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 
 export const revalidate = 3600;
 
@@ -51,11 +52,11 @@ function textesMeta() {
   const p = chiffresApporteurs();
   return p.commissionPublique
     ? {
-        title: `Apporteur d'affaires IA · ${p.commission} HT indicatifs · Axion IA`,
+        title: `Apporteur d'affaires IA · ${p.commission} HT indicatifs · Axion-IA`,
         description: `Vous connaissez des dirigeants de PME ? Présentez-leur la Journée IA, nous faisons le reste. ${p.commission} HT indicatifs par journée payée. Sans CV, sans frais.`,
       }
     : {
-        title: "Devenir apporteur d'affaires IA, sans CV · Axion IA",
+        title: "Devenir apporteur d'affaires IA, sans CV · Axion-IA",
         description:
           "Vous connaissez des dirigeants de PME ? Présentez-leur la Journée IA, nous faisons le reste. Une commission sur chaque journée payée. Sans CV, sans frais.",
       };
@@ -92,6 +93,7 @@ export default async function DevenirCommercialHub({ params }: Props) {
       <ShellLanding landing={LANDING_MESURE}>
         <SectionsPrincipale p={p} faq={<ListeFaq items={faq} />} />
       </ShellLanding>
+      <BlocAvisCollaborateurs />
       <CreditsPhotos />
 
       <JsonLd

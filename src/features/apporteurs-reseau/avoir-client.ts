@@ -62,7 +62,7 @@ import {
   type GrilleCommission,
 } from "./regles";
 import { litigeDisponible } from "./litige";
-import { envoyer } from "./envois";
+import { envoyerEmailArgent, signalerSiNonParti } from "./envoi-argent";
 import { retenir, type Piece } from "./manquement";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { signalerErreurReseau } from "./signaler";
@@ -196,7 +196,7 @@ async function tracer(id: string, changes: Record<string, unknown>): Promise<voi
   }
 }
 
-async function prevenirRetenue(apporteurId: string, numeroAvoir: string, avoir?: Piece) {
+export async function prevenirRetenue(apporteurId: string, numeroAvoir: string, avoir?: Piece) {
   try {
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
@@ -204,22 +204,36 @@ async function prevenirRetenue(apporteurId: string, numeroAvoir: string, avoir?:
     });
     const destinataire = a ? (decryptPii(a.email) ?? "") : "";
     if (!destinataire) return;
-    await envoyer({
-      gabarit: "apporteur-commission-avoir-client",
-      destinataire,
-      payload: { contactName: decryptPii(a!.prenom) ?? "" },
-      entityType: "ApporteurReseau",
-      entityId: apporteurId,
-      // Une clé PAR AVOIR (relecture de a1) : deux retenues sur la même autofacture, deux e-mails.
-      jobId: `apporteur-commission-avoir-client-${numeroAvoir}`,
-      ...(avoir
-        ? {
-            attachments: [
-              { filename: avoir.filename, r2Key: avoir.r2Key, contentType: "application/pdf" },
-            ],
-          }
-        : {}),
-    });
+    // Le texte dit « vous trouverez ci-joint l'avoir d'autofacture » : sans PDF d'avoir, l'e-mail ne
+    // part PAS (il promettrait une pièce absente). L'équipe est alertée et prévient à la main.
+    if (!avoir) {
+      await signalerSiNonParti(
+        "indisponible",
+        {
+          gabarit: "apporteur-commission-avoir-client",
+          entityType: "ApporteurReseau",
+          entityId: apporteurId,
+          jobId: `apporteur-commission-avoir-client-${numeroAvoir}`,
+        },
+        `Avoir d'autofacture n° ${numeroAvoir} : le PDF n'a pas pu être établi, l'e-mail « avoir joint » n'est pas parti`,
+      );
+      return;
+    }
+    await envoyerEmailArgent(
+      {
+        gabarit: "apporteur-commission-avoir-client",
+        destinataire,
+        payload: { contactName: decryptPii(a!.prenom) ?? "" },
+        entityType: "ApporteurReseau",
+        entityId: apporteurId,
+        // Une clé PAR AVOIR (relecture de a1) : deux retenues sur la même autofacture, deux e-mails.
+        jobId: `apporteur-commission-avoir-client-${numeroAvoir}`,
+        attachments: [
+          { filename: avoir.filename, r2Key: avoir.r2Key, contentType: "application/pdf" },
+        ],
+      },
+      { libelle: "Avoir client : commission retenue, avoir d'autofacture joint" },
+    );
   } catch {
     // Prévenir ne fait jamais échouer le passage.
   }
@@ -272,21 +286,24 @@ async function prevenirAjustement(e: AjustementAnnonce): Promise<void> {
     });
     const destinataire = a ? (decryptPii(a.email) ?? "") : "";
     if (!a || !destinataire) return;
-    await envoyer({
-      gabarit: "apporteur-commission-avoir-client",
-      destinataire,
-      payload: {
-        contactName: decryptPii(a.prenom) ?? "",
-        variante: e.type,
-        avant: euros(e.avantCents),
-        ...(e.apresCents !== undefined ? { apres: euros(e.apresCents) } : {}),
-        ...(e.reprisCents !== undefined ? { repris: euros(e.reprisCents) } : {}),
-        annulationLe: dateFr(e.annulationLe),
+    await envoyerEmailArgent(
+      {
+        gabarit: "apporteur-commission-avoir-client",
+        destinataire,
+        payload: {
+          contactName: decryptPii(a.prenom) ?? "",
+          variante: e.type,
+          avant: euros(e.avantCents),
+          ...(e.apresCents !== undefined ? { apres: euros(e.apresCents) } : {}),
+          ...(e.reprisCents !== undefined ? { repris: euros(e.reprisCents) } : {}),
+          annulationLe: dateFr(e.annulationLe),
+        },
+        entityType: "ApporteurReseau",
+        entityId: e.apporteurId,
+        jobId,
       },
-      entityType: "ApporteurReseau",
-      entityId: e.apporteurId,
-      jobId,
-    });
+      { libelle: "Avoir client : annonce d'un ajustement de commission" },
+    );
   } catch (err) {
     signalerErreurReseau("avoir client : annonce", err);
   }

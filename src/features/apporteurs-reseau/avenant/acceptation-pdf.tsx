@@ -156,15 +156,18 @@ function Certificat({
   versionDepart,
   versionCible,
   preuve,
+  sansSaut = false,
 }: {
   sha: string;
   versionDepart: string;
   versionCible: string;
   preuve: PreuveAvenant;
+  /** `true` : le certificat est seul dans son document (pas de saut de page avant lui). */
+  sansSaut?: boolean;
 }) {
   const libelle = (cle: string) => CASES_AVENANT.find((c) => c.cle === cle)?.texte ?? cle;
   return (
-    <View break>
+    <View break={!sansSaut}>
       <Text style={s.certifTitre}>Certificat de preuve d&apos;acceptation</Text>
       <Text style={s.p}>
         Document : avenant au contrat d&apos;apporteur d&apos;affaires, de la version{" "}
@@ -197,6 +200,73 @@ function Certificat({
         ))}
       </View>
     </View>
+  );
+}
+
+async function enBuffer(doc: React.ReactElement<React.ComponentProps<typeof Document>>) {
+  const flux = await pdf(doc).toBuffer();
+  return await new Promise<Buffer>((resolve, reject) => {
+    const morceaux: Buffer[] = [];
+    flux.on("data", (c: Buffer | Uint8Array) =>
+      morceaux.push(Buffer.isBuffer(c) ? c : Buffer.from(c)),
+    );
+    flux.on("end", () => resolve(Buffer.concat(morceaux)));
+    flux.on("error", reject);
+  });
+}
+
+/**
+ * Le texte du contrat 2.8 accepté, seul, en PDF (pièce jointe de « Votre acceptation est
+ * enregistrée »). L'empreinte porte sur le texte tel qu'il a été proposé ; seule la mise en page
+ * passe par `pourPdf`. Pas de certificat de signature : il appartient à la preuve.
+ */
+export async function rendreContratAvenantPdf(e: {
+  texte: string;
+  version: string;
+}): Promise<Buffer> {
+  const sha = empreinte(e.texte);
+  return enBuffer(
+    <Document
+      title={`Contrat d'apporteur d'affaires, version ${e.version}`}
+      author="AXION IA SAS"
+      language="fr"
+    >
+      <Page size="A4" style={s.page} wrap>
+        {blocs(pourPdf(e.texte))}
+        <View style={s.pied} fixed>
+          <Text>
+            Contrat d&apos;apporteur d&apos;affaires, version {e.version} · empreinte SHA-256 :{" "}
+            {sha.slice(0, 16)}…
+          </Text>
+          <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
+        </View>
+      </Page>
+    </Document>,
+  );
+}
+
+/** La PREUVE de l'acceptation, seule, en PDF : le certificat, avec les mêmes empreintes que l'avenant. */
+export async function rendrePreuveAvenantPdf(e: {
+  versionDepart: string;
+  versionCible: string;
+  preuve: PreuveAvenant;
+}): Promise<Buffer> {
+  return enBuffer(
+    <Document title="Preuve d'acceptation de l'avenant" author="AXION IA SAS" language="fr">
+      <Page size="A4" style={s.page} wrap>
+        <Certificat
+          sha={e.preuve.texteRempliSha256}
+          versionDepart={e.versionDepart}
+          versionCible={e.versionCible}
+          preuve={e.preuve}
+          sansSaut
+        />
+        <View style={s.pied} fixed>
+          <Text>Preuve d&apos;acceptation de l&apos;avenant · AXION IA SAS</Text>
+          <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
+        </View>
+      </Page>
+    </Document>,
   );
 }
 

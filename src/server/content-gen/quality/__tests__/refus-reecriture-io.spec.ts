@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CAMPAGNE_MAJ } from "../file-maj-articles";
 
 const h = vi.hoisted(() => {
   const refus = {
@@ -78,6 +79,12 @@ describe("refus-reecriture-io", () => {
       select: { articleId: true },
     });
     await articlesAvecRefus("maj_articles", "2026-12-faq6");
+    // (la campagne en cours est distincte : ses refus seuls comptent)
+    expect(CAMPAGNE_MAJ).not.toBe("2026-12-faq6");
+    // La campagne « faits vérifiés » (1re) est close aussi : ses refus ne comptent plus.
+    expect(CAMPAGNE_MAJ).not.toBe("2026-12-faits-verifies");
+    expect(CAMPAGNE_MAJ).not.toBe("2026-12-faits-verifies-2");
+    expect(CAMPAGNE_MAJ).toBe("2026-12-faits-verifies-3");
     expect(h.refus.findMany).toHaveBeenLastCalledWith({
       where: { source: "maj_articles", raison: { startsWith: "[2026-12-faq6]" } },
       select: { articleId: true },
@@ -92,7 +99,11 @@ describe("refus-reecriture-io", () => {
     await expect(validerRefus("r1", "u1")).rejects.toThrow(/antérieur/);
     expect(h.refus.updateMany).not.toHaveBeenCalled();
     expect(h.ecrire).not.toHaveBeenCalled();
+    // Refus de la campagne précédente (« faq6 ») : ne se valide plus.
     h.refus.findFirst.mockResolvedValue({ ...maj, raison: "[2026-12-faq6] doctrine" });
+    await expect(validerRefus("r1", "u1")).rejects.toThrow(/antérieur/);
+    expect(h.ecrire).not.toHaveBeenCalled();
+    h.refus.findFirst.mockResolvedValue({ ...maj, raison: `[${CAMPAGNE_MAJ}] doctrine` });
     await validerRefus("r1", "u1");
     expect(h.ecrire).toHaveBeenCalledTimes(1);
   });

@@ -17,6 +17,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { SectorHeroMedia } from "@/components/secteurs/SectorVisuals";
 import { CLIENT_SECTORS, getClientSector, type ClientSectorSlug } from "@/content/sectors";
+import { SECTEURS_SEO } from "@/content/sectors-seo";
 import { SECTOR_PHOTO_CREDITS } from "@/content/secteurs/sector-photos";
 import { SERVICE_DEFS } from "@/content/knowledge/services";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,8 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { porteeSecteur } from "@/lib/reviews/portees";
 // Mapping slug SERVICE_DEFS (KB) → id de service SSOT (icône + couleur d'accent).
 const SECTOR_SVC_TO_SERVICE_ID: Record<string, ServiceId> = {
   audit: "audit",
@@ -88,7 +91,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!sector) return {};
   const isFr = locale === "fr";
   const title = isFr
-    ? `IA pour ${sector.labelFr} · cas d'usage & ROI · Axion-IA`
+    ? (SECTEURS_SEO[sector.slug]?.titreMeta ??
+      `IA pour ${sector.labelFr} · cas d'usage & ROI · Axion-IA`)
     : `AI for ${sector.labelFr} · use cases & ROI · Axion-IA`;
   return {
     ...(await buildProductMetadata({
@@ -96,7 +100,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       path: `/secteurs/${sector.slug}`,
       title,
       description: isFr
-        ? `Intelligence artificielle pour ${sector.fullFr} : audit, formation, implémentation, accompagnement 1-to-1 et sites web augmentés. Cas d'usage concrets, bénéfices chiffrés et feuille de route adaptée au secteur.`
+        ? (SECTEURS_SEO[sector.slug]?.descriptionMeta ??
+          `Intelligence artificielle pour ${sector.fullFr} : audit, formation, implémentation, accompagnement 1-to-1 et sites web augmentés. Cas d'usage concrets, bénéfices chiffrés et feuille de route adaptée au secteur.`)
         : `Artificial intelligence for ${sector.fullFr}: audit, training, implementation, 1-to-1 support and AI-augmented websites. Concrete use cases, quantified benefits and a sector roadmap.`,
     })),
     title: { absolute: title },
@@ -157,10 +162,12 @@ export default async function SecteurPilier({ params }: Props) {
     locale: loc,
     path: `/secteurs/${sector.slug}`,
     name: isFr
-      ? `Intelligence artificielle pour ${sector.labelFr}`
+      ? (SECTEURS_SEO[sector.slug]?.titreMeta?.replace(/ · Axion-IA$/, "") ??
+        `Intelligence artificielle pour ${sector.labelFr}`)
       : `Artificial intelligence for ${sector.labelFr}`,
     description: isFr
-      ? `Solutions IA pour ${sector.fullFr} : audit, formation, implémentation, 1-to-1, sites web augmentés.`
+      ? (SECTEURS_SEO[sector.slug]?.descriptionMeta ??
+        `Solutions IA pour ${sector.fullFr} : audit, formation, implémentation, 1-to-1, sites web augmentés.`)
       : `AI solutions for ${sector.fullFr}: audit, training, implementation, 1-to-1, AI-augmented websites.`,
     serviceType: `AI consulting for ${sector.labelFr}`,
   });
@@ -230,12 +237,14 @@ export default async function SecteurPilier({ params }: Props) {
         eyebrow={`${sector.emoji} ${isFr ? "Secteur" : "Sector"} · ${sector.labelFr}`}
         title={
           isFr
-            ? `L'IA pour ${sector.labelFr}, sans jargon ni promesses creuses.`
+            ? (SECTEURS_SEO[sector.slug]?.h1 ??
+              `L'IA pour ${sector.labelFr}, sans jargon ni promesses creuses.`)
             : `AI for ${sector.labelFr}, without jargon or empty promises.`
         }
         description={
           isFr
-            ? `Pour ${sector.fullFr}, on part de vos contraintes réelles et de votre vocabulaire métier. Voici les 5 façons dont Axion-IA vous fait gagner du temps et de l'argent — chacune avec un gain concret et chiffré.`
+            ? (SECTEURS_SEO[sector.slug]?.reponseDirecte ??
+              `Pour ${sector.fullFr}, on part de vos contraintes réelles et de votre vocabulaire métier. Voici les 5 façons dont Axion-IA vous fait gagner du temps et de l'argent — chacune avec un gain concret et chiffré.`)
             : `For ${sector.fullFr}, we start from your real constraints and trade vocabulary. Here are the 5 ways Axion-IA saves you time and money — each with a concrete, quantified gain.`
         }
         media={
@@ -423,8 +432,8 @@ export default async function SecteurPilier({ params }: Props) {
               </h2>
               <p className="text-fg-soft mt-6 text-lg leading-relaxed">
                 {isFr
-                  ? `Avec Williams et son équipe, vous échangez en direct — pas d'intermédiaire, pas de jargon. On adapte chaque solution IA aux réalités de ${sector.fullFr}, et on vous dit honnêtement par quoi commencer.`
-                  : `With Williams and his team, you talk directly — no middleman, no jargon. We tailor every AI solution to the realities of ${sector.fullFr}, and honestly tell you where to start.`}
+                  ? `Avec Williams, vous échangez en direct — pas d'intermédiaire, pas de jargon. On adapte chaque solution IA aux réalités de ${sector.fullFr}, et on vous dit honnêtement par quoi commencer.`
+                  : `With Williams, you talk directly — no middleman, no jargon. We tailor every AI solution to the realities of ${sector.fullFr}, and honestly tell you where to start.`}
               </p>
               <p className="mt-6">
                 <Link
@@ -517,6 +526,8 @@ export default async function SecteurPilier({ params }: Props) {
           </Link>
         </div>
       </Section>
+
+      <BlocAvis portee={porteeSecteur(sector.slug)} />
 
       <StickyMobileCta
         href="/appel"

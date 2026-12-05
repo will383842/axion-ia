@@ -10,6 +10,7 @@
 // Pas d'écriture DB ici — purement read-only + ping moteurs externes.
 
 import { auth } from "@/auth";
+import { peutEcrire } from "@/server/auth/habilitations";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AdminCard } from "@/components/admin/ui";
@@ -71,6 +72,10 @@ async function pingIndexNowAction(): Promise<PingResult> {
   const session = await auth();
   if (!session?.user) {
     return { ok: false, status: 401, message: "Session expirée", urlsPinged: 0 };
+  }
+  // Une session ne suffit pas : une Server Action est appelable hors de la page.
+  if (!peutEcrire((session.user as { role?: string }).role)) {
+    return { ok: false, status: 403, message: "Droits insuffisants", urlsPinged: 0 };
   }
   if (!env.INDEXNOW_KEY) {
     return {

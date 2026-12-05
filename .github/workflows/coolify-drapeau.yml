@@ -134,8 +134,62 @@ on:
           - "MAJ_ARTICLES_ACTIVE"
           - "MAJ_ARTICLES_PAR_JOUR"
           - "CAS_REECRITURES_PAR_JOUR"
+          # Pilotage SEO : note de citabilité, relevé Bing, source d'opportunités de maj-articles.
+          # Lus par le worker (et la console pour le premier) : cible les-deux. Valeurs : true | false. ÉTEINT par défaut.
+          - "CITABILITE_ENABLED"
+          - "BING_RELEVE_ENABLED"
+          - "MAJ_ARTICLES_OPPORTUNITES"
           # Porte de qualité des pages de villes (liste générée). Valeurs : true | false. ÉTEINT par défaut.
           - "VILLES_PORTE_QUALITE_ACTIVE"
+          # Pilotage SEO & IA, interrupteurs propres des tâches du worker (docs/runbooks/R37-pilotage-seo-interrupteurs.md).
+          # Lus par le WORKER seulement : cible « worker ». Valeurs : true | false. ÉTEINTS par défaut ; ils n'agissent
+          # que si CONTENT_PILOTAGE_SEO est aussi « true ». Aucun secret ici.
+          - "CONTENT_PILOTAGE_ALERTES"
+          - "CONTROLE_IMAGES_ENABLED"
+          - "EXPLORATION_DOSSIERS_ENABLED"
+          - "EXPLORATION_MAISON_ENABLED"
+          - "GSC_APPARENCES_ENABLED"
+          - "GSC_TYPES_ENABLED"
+          - "HOTE_ENABLED"
+          - "INDEXATION_CANONIQUE_ALERT_ENABLED"
+          - "LIENS_PILOTAGE_ENABLED"
+          - "SEO_SONDES_ENABLED"
+          - "SOURCES_SITE_ENABLED"
+          - "SOURCES_SITE_INDEXNOW_ENABLED"
+          - "TENDANCES_INDEXATION_ENABLED"
+          # Lecture des sitemaps Search Console par la CONSOLE du site : cible « site » seulement.
+          - "GSC_SITEMAPS_LECTURE_ENABLED"
+          # Équipe éditoriale (docs/pilotage-seo-geo/DECOUPAGE.md) : lue par le WORKER (génération, vérification,
+          # mise à jour) ET par le SITE (données structurées des articles, console) : cible « les-deux ».
+          # Valeurs : true | false. ÉTEINT par défaut. Ne suffit pas seule : voir les prérequis de la PR.
+          - "CONTENT_EQUIPE_EDITORIALE"
+          # Plan 365 (docs/contenu/PROD-365-BRANCHEMENT.md) : lu par le tick de l'orchestrateur, donc par le
+          # WORKER seulement : cible « worker ». Valeurs : true | false. ÉTEINT par défaut. Cinq sujets au plus par jour,
+          # toujours en relecture humaine avant publication.
+          - "CONTENT_PLAN_365"
+          # Plan 365, publication automatique (docs/contenu/PROD-365-BRANCHEMENT.md § 8.4) : lu par les
+          # workers de génération, de boucle qualité et de publication, donc par le WORKER seulement :
+          # cible « worker ». Valeurs : true | false. ÉTEINT par défaut. Publie sans relecture
+          # SEULEMENT si la vérification des faits ET la porte qualité réussissent toutes les deux.
+          - "CONTENT_PLAN_365_PUBLICATION_AUTO"
+          # Vérification des faits par Claude (src/server/content-gen/fact-check/fact-check-claude-drapeau.ts) :
+          # lue par les workers (génération, vérification) ET par le site (approbation en lot,
+          # `actions/content-gen/review.ts`) : cible « les-deux ». Valeurs :
+          # true | false. ÉTEINT par défaut. N'agit qu'avec CONTENT_GEN_BLOG_CLAUDE=true et un type dans
+          # CONTENT_GEN_CLAUDE_TYPES (ces deux-là ne se posent pas ici).
+          - "CONTENT_GEN_FACTCHECK_CLAUDE"
+          # Chaîne éditoriale (docs/contenu/BRANCHEMENT-CHAINE-2026-12.md) : interrupteur général, lu par le
+          # WORKER (chaîne, analyse hebdomadaire, citations IA) ET par le SITE (console) : cible « les-deux ».
+          # Valeurs : true | false. ÉTEINT par défaut. Ne publie rien : la publication reste à la règle du plan 365.
+          - "CONTENT_CHAINE_EDITORIALE"
+          # Rôles de la chaîne : lus par l'orchestrateur du WORKER seulement : cible « worker ». true | false.
+          # Un rôle éteint = la chaîne ne démarre pas pour la voie qui en a besoin.
+          - "CONTENT_CHAINE_ROLE_STRATEG"
+          - "CONTENT_CHAINE_ROLE_COLLECTEUR"
+          - "CONTENT_CHAINE_ROLE_REDACTEUR"
+          - "CONTENT_CHAINE_ROLE_EXPERT"
+          - "CONTENT_CHAINE_ROLE_VERIFICATEUR"
+          - "CONTENT_CHAINE_ROLE_EDITEUR"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -249,6 +303,39 @@ jobs:
           # Synchro CRM v3 : site ET worker redéployés ensemble (le worker rattrape et lirait l'ancien format).
           if [[ "$CLE" =~ ^SYNCHRO_CRM_V3(_NEWSLETTER_OPTIN|_ORIGINES_SUIVANTES)?$ ]] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          if [[ "$CLE" =~ ^(CITABILITE_ENABLED|BING_RELEVE_ENABLED|MAJ_ARTICLES_OPPORTUNITES)$ ]] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          # Pilotage SEO : tâches lues par le worker seulement ; la lecture des sitemaps, par le site seulement.
+          if [[ "$CLE" =~ ^(CONTENT_PILOTAGE_ALERTES|CONTROLE_IMAGES_ENABLED|EXPLORATION_DOSSIERS_ENABLED|EXPLORATION_MAISON_ENABLED|GSC_APPARENCES_ENABLED|GSC_TYPES_ENABLED|HOTE_ENABLED|INDEXATION_CANONIQUE_ALERT_ENABLED|LIENS_PILOTAGE_ENABLED|SEO_SONDES_ENABLED|SOURCES_SITE_ENABLED|SOURCES_SITE_INDEXNOW_ENABLED|TENDANCES_INDEXATION_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          if [ "$CLE" = "GSC_SITEMAPS_LECTURE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          # Équipe éditoriale : le worker agit, le site affiche (JSON-LD, console) : toujours les deux.
+          if [ "$CLE" = "CONTENT_EQUIPE_EDITORIALE" ] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          # Plan 365 : lu par l'orchestrateur du worker seulement (jamais par le site).
+          if [ "$CLE" = "CONTENT_PLAN_365" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          # Plan 365, publication automatique : lue par les workers seulement (jamais par le site).
+          if [ "$CLE" = "CONTENT_PLAN_365_PUBLICATION_AUTO" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          # Fact-check Claude : lu par le worker ET par le site (approbation en lot).
+          if [ "$CLE" = "CONTENT_GEN_FACTCHECK_CLAUDE" ] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          # Chaîne éditoriale : l'interrupteur général est lu par le worker ET le site ; les rôles, par le worker seulement.
+          if [ "$CLE" = "CONTENT_CHAINE_EDITORIALE" ] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          if [[ "$CLE" =~ ^CONTENT_CHAINE_ROLE_(STRATEG|COLLECTEUR|REDACTEUR|EXPERT|VERIFICATEUR|EDITEUR)$ ]] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1

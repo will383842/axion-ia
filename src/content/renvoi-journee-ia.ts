@@ -20,7 +20,7 @@ import {
 } from "@/content/journee-ia-commun";
 
 /** L'ancre du lien : descriptive, jamais « en savoir plus ». */
-export const ANCRE_JOURNEE_IA = "Découvrir La Journée IA : audit et formation dans vos locaux";
+export const ANCRE_JOURNEE_IA = "Découvrir la Journée IA : gains chiffrés, dans vos locaux";
 
 export const SURTITRE_RENVOI = "Le point de départ que nous recommandons";
 

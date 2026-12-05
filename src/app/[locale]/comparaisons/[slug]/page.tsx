@@ -40,8 +40,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/comparaisons/${slug}`,
-    title: `${copy.title} · Axion-IA`,
-    description: directAnswer ?? copy.excerpt,
+    title: locale === "fr" && c.titreMeta ? c.titreMeta : `${copy.title} · Axion-IA`,
+    description:
+      locale === "fr" && c.descriptionMeta ? c.descriptionMeta : (directAnswer ?? copy.excerpt),
   });
 }
 
@@ -58,7 +59,12 @@ export default async function ComparisonPage({ params }: Props) {
 
   // Refonte templates 2026-06-22 — date de fraîcheur (fallback date éditoriale).
   const updatedAt = c.updatedAt ?? "2026-06-22";
-  const directAnswer = c.directAnswer ? pick(c.directAnswer) : copy.excerpt;
+  const directAnswer =
+    isFr && c.reponseDirecte
+      ? c.reponseDirecte
+      : c.directAnswer
+        ? pick(c.directAnswer)
+        : copy.excerpt;
   const optionAName = c.optionA ? pick(c.optionA) : "Option A";
   const optionBName = c.optionB ? pick(c.optionB) : "Option B";
   const criteria = c.criteria ?? [];

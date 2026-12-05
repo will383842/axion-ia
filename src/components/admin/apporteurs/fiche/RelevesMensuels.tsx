@@ -17,9 +17,9 @@ export type CodeEtatEnvoi = "prepare" | "ecarte" | "en_file" | "envoye" | "echou
 
 const ETATS: Record<
   CodeEtatEnvoi,
-  { libelle: string; ton: "neutral" | "info" | "success" | "warning" | "destructive" }
+  { libelle: string; ton: "neutral" | "success" | "warning" | "destructive" }
 > = {
-  prepare: { libelle: "Préparé, pas encore envoyé", ton: "info" },
+  prepare: { libelle: "Préparé, pas encore envoyé", ton: "neutral" },
   ecarte: { libelle: "Écarté", ton: "neutral" },
   en_file: { libelle: "En file", ton: "warning" },
   envoye: { libelle: "Envoyé", ton: "success" },
@@ -73,7 +73,7 @@ export function RelevesMensuels({
                 <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">Période</th>
                 <th className="pr-[var(--space-admin-3)]">Numéro</th>
                 <th className="pr-[var(--space-admin-3)]">Envoi</th>
-                <th className="pr-[var(--space-admin-3)]">Empreinte</th>
+                <th className="pr-[var(--space-admin-3)]">Code de contrôle</th>
                 <th className="pr-[var(--space-admin-3)]">PDF</th>
                 {peutRectifier ? <th>Rectificatif</th> : null}
               </tr>

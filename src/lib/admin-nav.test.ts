@@ -3,6 +3,7 @@ import { IMPRIMES } from "@/content/imprimes";
 import { QR_CATEGORIES } from "@/features/admin-qr-codes/categories";
 import {
   ADMIN_LIENS_EPINGLES,
+  ADMIN_LIENS_STUDIO,
   ID_TRAME_ECHANGE_APPORTEUR,
   buildAdminNav,
   findActiveNavHref,
@@ -219,7 +220,12 @@ describe("buildAdminNav SSOT", () => {
     // +1 Pilotage SEO & IA (P8, 2026-11-27, groupe content_gen) : 184 + 1 = 185.
     // +1 Porte qualité (observation, 2026-11-28, groupe content_gen).
     // Deux ajouts fusionnés : 184 + 2 = 186 ; + « Chaîne éditoriale » (C14) = 187.
-    expect(items.length).toBe(187);
+    // +2 AX-1 (2026-12) : « Usine à contenu (Studio) » devient trois liens Studio : 187 + 2 = 189.
+    // +2 L6/L7 (2026-12, groupe content) : « Avis collaborateurs » et « Réglages des avis » : 189 + 2 = 191.
+    // +4 L14 (2026-12, groupe content) : demandes clients, demandes collaborateurs, prestations sans
+    // demande, effacement des avis d'une personne : 191 + 4 = 195.
+    // +1 Plan 365 (pôle Qualité & coûts, 2026-12-05) : sujets reportés, en reprise, bloqués, périmés : 196.
+    expect(items.length).toBe(196);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -885,6 +891,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/content-gen/geo/coverage-table",
   "/content-gen/quality",
   "/content-gen/chaine-editoriale",
+  "/content-gen/plan-365",
   "/content-gen/porte-qualite",
   "/content-gen/costs",
   "/content-gen/similarity-monitor",
@@ -902,6 +909,12 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/categories",
   "/case-studies",
   "/avis",
+  "/avis/collaborateurs",
+  "/avis/demandes/clients",
+  "/avis/demandes/collaborateurs",
+  "/avis/sans-demande",
+  "/avis/reglages",
+  "/avis/effacement",
   "/faq",
   "/help",
   "/qualiopi/a-traiter",
@@ -930,6 +943,8 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/qualiopi/cockpit-financier",
   "https://apps.tiime.fr/companies/635824/home",
   "https://studio.axion-ia.com",
+  "https://studio.axion-ia.com/usine",
+  "https://studio.axion-ia.com/calendrier",
   "/qualiopi/baremes-opco",
   "/qualiopi/etat-des-fonds",
   "/qualiopi/indicateurs",
@@ -1108,8 +1123,17 @@ describe("menu rangé par fréquence d'usage (2026-09-28)", () => {
   it("une entrée épinglée est déclarée dans ADMIN_LIENS_EPINGLES — la barre la rend là", () => {
     const epinglees = items.filter((it) => it.epingle === true);
     // Contre-témoin : sans entrée épinglée, la boucle ne vérifierait rien.
-    expect(epinglees.map((it) => it.href)).toEqual([`${BASE}/contacts/a-traiter`]);
-    const chemins = Object.values(ADMIN_LIENS_EPINGLES).map((c) => `${BASE}${c}`);
+    expect(epinglees.map((it) => it.href)).toEqual([
+      `${BASE}/contacts/a-traiter`,
+      ADMIN_LIENS_STUDIO.studio,
+      ADMIN_LIENS_STUDIO.usine,
+      ADMIN_LIENS_STUDIO.calendrier,
+    ]);
+    // Relatif (ADMIN_LIENS_EPINGLES, préfixé) ou absolu (ADMIN_LIENS_STUDIO).
+    const chemins = [
+      ...Object.values(ADMIN_LIENS_EPINGLES).map((c) => `${BASE}${c}`),
+      ...Object.values(ADMIN_LIENS_STUDIO),
+    ];
     for (const it of epinglees) {
       expect(chemins, it.label).toContain(it.href);
     }

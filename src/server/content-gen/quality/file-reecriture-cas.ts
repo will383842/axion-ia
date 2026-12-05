@@ -43,6 +43,10 @@ export interface CasPublie {
   readonly slug: string;
   readonly titre: string;
   readonly html: string;
+  /** Données réelles de l'article publié, pour la porte qualité (mise à jour). */
+  readonly datePublication?: Date | null;
+  readonly directAnswer?: string | null;
+  readonly keyTakeaway?: string | null;
   /** Nombre d'essais de réécriture déjà faits sur cet article. */
   readonly essais: number;
   /** Motif (borné) du refus de l'essai précédent, retransmis dans la consigne de rédaction. */

@@ -137,7 +137,7 @@ describe("🔴 jamais de cul-de-sac", () => {
 
   it("après une annulation, reprendre un rendez-vous est la sortie PRINCIPALE", () => {
     const accompli = corpsDe(annuler, "Accompli");
-    expect(accompli).toMatch(/principale=\{\{ href: "\/appel"/);
+    expect(accompli).toMatch(/principale=\{\{ href: adresseDeReprise\(route\)/);
     // Le point médian entre deux liens texte se repliait en « voulez · Retour ».
     expect(accompli).not.toContain("·");
   });

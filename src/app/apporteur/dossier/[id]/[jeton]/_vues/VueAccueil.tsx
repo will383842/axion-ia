@@ -20,6 +20,7 @@ import { LIBELLE_ETAT_DECLARATION } from "@/features/apporteurs-reseau/declarati
 import { vigilanceDemandeeA, type DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
+import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import {
   etatDeLaPage,
@@ -96,7 +97,7 @@ function Vignette({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`rounded-2xl p-4 ${fond}`}>
+    <div className={`min-w-0 rounded-2xl p-4 ${fond}`}>
       <p className="text-[14px] font-semibold">{libelle}</p>
       <div className="mt-1 text-[20px] font-bold">{children}</div>
     </div>
@@ -172,6 +173,9 @@ export async function VueAccueil({
   // ni déclaration, ni dossier (les actions le refusent aussi). Sans argent en jeu, la
   // lecture a déjà rendu `null` : le lien de l'espace est coupé.
   if (dossier.restreint) {
+    // Contrat résilié : seule la vigilance reste admise, comme côté serveur (`depotAutorise`).
+    // Retiré du réseau (dossier signé) : les deux pièces, comme avant.
+    const piecesOffertes = PIECES_VIGILANCE.filter((t) => depotAutorise(dossier.statut, t));
     return (
       <Enveloppe contexte={contexte} titre={TEXTES.bonjour(dossier.prenom)}>
         <EcranEtat
@@ -180,7 +184,7 @@ export async function VueAccueil({
           ligne={TEXTES.restreintLigne}
         />
         <ul className="mt-5 grid gap-3">
-          {PIECES_VIGILANCE.map((t) => {
+          {piecesOffertes.map((t) => {
             const p = dossier.pieces.find((x) => x.type === t) ?? null;
             return (
               <Depot
@@ -445,9 +449,9 @@ export async function VueAccueil({
               {declarations.slice(0, 3).map((d) => (
                 <li
                   key={d.id}
-                  className="bg-paper border-border flex items-start justify-between gap-3 rounded-2xl border p-4"
+                  className="bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4"
                 >
-                  <p className="min-w-0 truncate text-[17px] font-bold">{d.denomination}</p>
+                  <p className="min-w-0 text-[17px] font-bold break-words">{d.denomination}</p>
                   <span className="text-fg-soft shrink-0 text-[14px] font-semibold">
                     {LIBELLE_ETAT_DECLARATION[d.etat]}
                   </span>
@@ -585,7 +589,7 @@ export async function VueAccueil({
     (dossier.regimeTva !== "assujetti" || !!dossier.numeroTva) &&
     dossier.ibanSaisi;
   const etapeInitiale =
-    !dossier.siren || dossier.nom.trim() === ""
+    !dossier.siren || dossier.nom.trim() === "" || !dossier.telephone?.trim()
       ? 1
       : !activiteFaite
         ? 2

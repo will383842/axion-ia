@@ -28,6 +28,11 @@ interface Props {
   readonly refusSuppression: string | null;
   /** Message de retour d'une action (`?retrait=` / `?retraitErreur=`). */
   readonly retour?: { readonly ok: boolean; readonly message: string } | null;
+  /**
+   * Ancre de « Résilier le contrat » sur la page, quand ce bloc existe (dossier signé).
+   * Absente : le texte s'affiche sans lien (le dossier doit d'abord être tranché).
+   */
+  readonly resiliationHref?: string | null;
 }
 
 const PETIT = "text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]";
@@ -40,6 +45,7 @@ export function RetraitDuReseau({
   effaceLe = null,
   refusSuppression,
   retour,
+  resiliationHref = null,
 }: Props) {
   return (
     <AdminCard as="section">
@@ -47,8 +53,9 @@ export function RetraitDuReseau({
 
       {retour ? (
         <p
+          id="retour-retrait"
           role={retour.ok ? "status" : "alert"}
-          className={`mb-[var(--space-admin-3)] ${retour.ok ? "admin-alert admin-alert-success" : "admin-alert admin-alert-error"}`}
+          className={`mb-[var(--space-admin-3)] scroll-mt-[var(--space-admin-6)] ${retour.ok ? "admin-alert admin-alert-success" : "admin-alert admin-alert-error"}`}
         >
           {retour.message}
         </p>
@@ -78,12 +85,19 @@ export function RetraitDuReseau({
         </form>
       ) : sousContrat ? (
         <p className="admin-alert" role="note">
-          Contrat en cours : un dossier sous contrat ne peut pas être classé. Pour y mettre fin,
-          utilisez{" "}
-          <a href="#resiliation" className="underline">
-            « Résilier le contrat »
-          </a>{" "}
-          (préavis de 30 jours, art. 11.1). Les commissions dues restent dues.
+          Contrat en cours : un dossier sous contrat ne peut pas être classé.{" "}
+          {resiliationHref ? (
+            <>
+              Pour y mettre fin, utilisez{" "}
+              <a href={resiliationHref} className="underline">
+                « Résilier le contrat »
+              </a>{" "}
+              (préavis de 30 jours, art. 11.1).
+            </>
+          ) : (
+            "Le dossier doit d'abord être tranché dans l'onglet Dossier."
+          )}{" "}
+          Les commissions dues restent dues.
         </p>
       ) : (
         <details>
@@ -99,9 +113,7 @@ export function RetraitDuReseau({
             </p>
             <label className="flex flex-col gap-1">
               <span>Motif du classement (obligatoire)</span>
-              <span className="text-fg-muted">
-                Sans nom, adresse, téléphone ni coordonnées bancaires
-              </span>
+              <span className={PETIT}>Sans nom, adresse, téléphone ni coordonnées bancaires</span>
               <textarea
                 name="motif"
                 className="admin-input"
@@ -155,7 +167,7 @@ export function RetraitDuReseau({
                 Je comprends que l&apos;effacement ne peut pas être annulé.
               </label>
               <div>
-                <button type="submit" className="admin-button">
+                <button type="submit" className="admin-button-danger">
                   Effacer le dossier
                 </button>
               </div>

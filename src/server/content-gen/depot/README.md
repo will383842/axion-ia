@@ -1,0 +1,202 @@
+# Dépôt d'un article du plan 365 rédigé hors de l'application
+
+Deux façons de produire un article du plan 365 :
+
+1. **API Claude** (chaîne existante, `CONTENT_PLAN_365`) ;
+2. **rédaction hors de l'application** (abonnement Claude de la personne), puis **dépôt** par ce
+   script dans la même chaîne de relecture.
+
+Le dépôt ne fait **aucun appel payant** par défaut (ni génération, ni Voyage ; la seule exception
+est l'option explicite `--verifier`, voir plus bas), ne lit **aucun jeton d'abonnement**, **ne
+publie rien** et ne met rien en file. Il crée un `ContentGenJob` dans le même
+état qu'un article généré en attente : `needs_review` + fiche `ReviewQueue` en attente, visible
+dans la console (relecture) avec _Publier_ / _Renvoyer_. La publication exige toujours une
+approbation humaine (garde plan 365). Aucune migration.
+
+## Lancer
+
+Depuis le serveur, dans le conteneur **worker** (il porte `src/` et `tsx`) :
+
+```bash
+# essai à blanc (par défaut) : contrôle tout, n'écrit rien
+docker exec -i <conteneur-worker> node_modules/.bin/tsx \
+  src/server/content-gen/depot/deposer.ts --id E01 < article.md
+
+# écriture réelle
+docker exec -i <conteneur-worker> node_modules/.bin/tsx \
+  src/server/content-gen/depot/deposer.ts --id E01 --ecrire < article.md
+```
+
+`--id` est l'identifiant du sujet dans le plan (`E01`, `C035`…). Code de sortie : `0` essai, dépôt
+ou vérification réussis, `2` refus (rien d'écrit, rien d'appelé), `3` vérification des faits avec
+réserve (le dépôt, lui, est fait), `1` erreur d'usage ou panne.
+
+## Approuver un job déposé (comme le bouton de la console)
+
+```bash
+# essai à blanc (par défaut) : contrôle tout, n'écrit rien, ne met rien en file
+docker exec <conteneur-worker> node_modules/.bin/tsx \
+  src/server/content-gen/depot/approuver.ts --id E01 --par prenom@axion-ia.com
+
+# approbation réelle
+docker exec <conteneur-worker> node_modules/.bin/tsx \
+  src/server/content-gen/depot/approuver.ts --id E01 --par prenom@axion-ia.com --ecrire
+```
+
+`--par` nomme le validateur (e-mail ou identifiant d'un compte administrateur actif, rôle
+`super_admin`, `admin` ou `editor`) : il devient `ReviewQueue.reviewedBy`. Le script fait ce que
+`approveReview` fait : fiche `pending → approved` (atomique), job `content-publish` mis en file
+(tier-1), ligne d'activité. **Il ne publie rien et ne contourne aucune garde** : le worker rejoue
+doctrine, fenêtre horaire, plafond du jour et porte qualité. Il refuse si la fiche n'est pas
+`pending`, si l'article existe déjà, si le validateur est inconnu ou sans droit, ou si `REDIS_URL` est
+absent (la joignabilité de Redis n'est pas testée, comme pour le bouton). Code de sortie : `0` essai ou approbation, `2` refus, `1` erreur.
+
+**Publication après validation humaine** (porte qualité, décision du 2026-12-05) : un contenu
+approuvé par un humain passe le point final seulement si la vérification des faits a réussi
+(`--verifier` AVANT d'approuver : il pose la preuve `factCheckClaudePasse`), si aucun critère n'est
+en échec, si les seuls motifs restants sont des critères jamais écrits au registre, et si la note
+reste au-dessus du seuil de blocage. La dérogation est tracée dans `content_quality_verdicts`
+(`decide_par`, `motif_derogation`). Sans validation humaine, rien ne change.
+
+## Format du fichier
+
+Un en-tête entre deux lignes `---`, puis le corps en markdown.
+
+```markdown
+---
+titre: Comment former une équipe à l'IA ?
+slug: former-equipe-ia
+meta_description: Une méta description de 140 à 160 caractères, avec le bénéfice et le mot-clé.
+mot_cle: former équipe ia
+meta_titre: Former une équipe à l'IA (facultatif, 49 car. max)
+tags: formation, ia
+reponse_directe: facultatif ; sinon le 1er paragraphe avant le premier ##
+point_cle: facultatif
+avis_expert: facultatif ; texte d'un avis, signé « Point de vue d'Axion-IA » (jamais une personne)
+---
+
+Réponse directe de 40 à 80 mots, qui contient le mot-clé (1er paragraphe avant le premier `##`).
+
+## Première section
+
+Paragraphes, **gras**, _italique_, [lien](https://exemple.fr), listes `- ` ou `1. `, citations `> `.
+
+### Sous-section
+
+## FAQ
+
+### Une question ?
+
+Réponse en texte (40 à 55 mots conseillés).
+
+### Une autre question ?
+
+Réponse.
+
+## Sources
+
+- [INSEE — titre](https://www.insee.fr/…)
+- [DARES — titre](https://dares.travail-emploi.gouv.fr/…)
+```
+
+Règles :
+
+- **Obligatoires** : `titre`, `slug` (minuscules, chiffres, tirets), `meta_description`, `mot_cle`,
+  une réponse directe, au moins une section `## …`. Clés d'en-tête acceptées sans accent ni
+  majuscule (`mot-clé` = `mot_cle`) ; toute autre clé est refusée.
+- **Titre** : le titre publié est celui du **plan** (comme à la génération) ; un titre différent
+  dans le fichier est remplacé et signalé.
+- `## FAQ` (ou `## Questions fréquentes`) : une `### Question` par entrée, réponse en dessous.
+  `## Sources` : liens `http(s)` seulement. Ces deux sections ne vont pas dans le corps ; les
+  sources sont posées en section « Sources » comme à la génération.
+- **Tableaux** : syntaxe markdown à barres (`| A | B |`, ligne `| --- | --- |`, puis les lignes) →
+  vrai `<table>` (`thead`/`tbody`), comme un article généré ; l'alignement `:--:` est ignoré. Une
+  ligne à barres sans ligne de séparation reste du texte. Les cellules acceptent gras, liens, code.
+- **Apports originaux** (critère B07 de la porte) : `<!--apport:B-->…<!--/apport-->`, type `A`
+  (exemple), `B` (chiffre sourcé, lien externe + année), `C` (angle PME française) ou `D`. Même
+  grammaire que la génération (`porte-qualite/apports.ts`, casse et espaces libres), seul HTML brut
+  accepté. La porte les lit ; ils sont **retirés avant stockage** : jamais dans `bodyHtml`,
+  `bodyText`, la FAQ, ni à l'écran. Le texte entre les marqueurs reste dans l'article. Sans
+  marqueur, B07 reste en défaut, comme à la génération (aucun critère modifié).
+- **Encadrés** : `> [!retenir]` (« À retenir »), `> [!bref]` (« En bref »), `> [!exemple]`
+  (« Exemple illustratif »), puis le contenu en lignes `> …` (paragraphes, listes ; une ligne `>`
+  vide entre un paragraphe et une liste, comme dans le corps). Rendus en
+  `<aside class="callout callout-info ax-encadre ax-retenir"><p class="callout-label">…</p>…</aside>`,
+  exactement le balisage de la consigne de génération (`ENCADRES_LISIBILITE`) : la barrière de
+  lisibilité les compte (`mesurerLisibiliteV2`) et l'assainissement les laisse intacts. Une
+  citation `> …` ordinaire reste un `<blockquote>`. Un encadré peut précéder la réponse directe.
+- Pas de `<h1>` : le titre est rendu par la page. HTML brut échappé ; le HTML final est assaini
+  comme toute sortie du générateur.
+- Conseils signalés en avertissement (sans refuser) : méta 140-160 caractères, réponse directe
+  40-80 mots, FAQ de 4 questions ou plus, au moins une source.
+
+## Contrôles (gratuits, les mêmes que la génération)
+
+Refus (rien n'est écrit) : sujet inconnu ; clé `plan365:v1:<id>` déjà prise (**jamais deux fois**,
+même annulée) ; format invalide ; sujet écarté par le pré-contrôle du plan (règles de marque,
+interdits, doublon publié) ; slug déjà publié ; **interdits de publication** sur toute la surface
+(titre, méta, slug, réponse, FAQ, corps…) ; doublon de titre avec un job récent.
+
+Déposé avec **barrières de relecture** (visibles à l'écran) : section manquante, texte trop court
+(< 850 mots), accroche trop proche d'un article publié, structure H2/H3 trop proche, soft-404.
+Notes SEO, lisibilité, qualité calculées par les mêmes fonctions ; **verdict de la porte qualité**
+consigné dans `content_quality_verdicts` (mode « ombre », comme en observation).
+
+## Parité avec un article généré (publication depuis la console)
+
+Ce que le dépôt pose, pour que le job se publie depuis la console comme un job généré :
+
+| Élément                                                                               | Dépôt                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Titre, méta titre (49 car.), méta description, slug, tags, réponse directe, point clé | repris du fichier (titre du plan imposé)                                                                                                                                                                                                                                                               |
+| FAQ (`faq` → `Article.faqJson`, base du JSON-LD FAQPage de la page)                   | `## FAQ`, avertissement sous 4 questions et si la FAQ n'est pas valide au sens de la complétude                                                                                                                                                                                                        |
+| Avis d'expert (`expertQuote`)                                                         | `avis_expert:`, signature de la marque posée par la banque (`buildExpertQuote`)                                                                                                                                                                                                                        |
+| Liens internes                                                                        | injection `injectInternalLinks` du générateur (catalogue des pages piliers) sur le titre imposé ; avertissement sous 3 liens distincts (B13) ; les liens `[x](/fr/…)` du fichier sont gardés ; à la publication, `injectDeepArticleLinks` ajoute les liens vers d'autres articles, comme pour tout job |
+| Sources / citations                                                                   | section « Sources » posée comme à la génération ; les citations sont relues du corps à la publication                                                                                                                                                                                                  |
+| Empreinte de structure (`outlineSimhash`, verdict)                                    | gardée dans la sortie (anti-doublon des articles suivants)                                                                                                                                                                                                                                             |
+| Complétude (`validateDataQuality`, drapeau `CONTENT_QUALITY_GATE_ENABLED`)            | calculée dès le dépôt et signalée en avertissement (« complétude : … »)                                                                                                                                                                                                                                |
+| Couverture                                                                            | **après l'écriture**, `selectHeroImage` (Unsplash gratuit, jamais d'image générée) est appelé avec l'identifiant du job et pose `heroImage*` dans la sortie ; aucune photo = avertissement, à poser depuis la console. Jamais en essai                                                                 |
+| Images dans le corps                                                                  | posées à la publication (`injectBodyImages`), comme tout job                                                                                                                                                                                                                                           |
+
+Volontairement **non posés** : `topicFingerprint` (embedding Voyage, payant), `kbEntryIds` (aucune
+base de connaissances n'a servi), `citations` / `selectedExternalLinkIds` (propres au générateur ;
+les liens du corps sont relus à la publication). Leur absence est tolérée par la publication.
+
+## Vérification des faits : `--verifier` (appel PAYANT, explicite)
+
+```bash
+# à l'écriture : dépose puis vérifie
+... deposer.ts --id E01 --ecrire --verifier < article.md
+# sur un job DÉJÀ déposé : sans fichier
+... deposer.ts --id E01 --verifier
+```
+
+Lance `decisionFactCheckClaude`, la vérification de la génération (Claude + recherche web), sur le
+texte que le worker envoie lui-même (titre, réponse directe, corps, réponses de la FAQ). La
+réservation de coût est celle de la plateforme (`assertPlafondsClaude` : plafonds jour et mois,
+réserve Qualiopi, suspension) ; le coût réel est soldé au registre et ajouté à `costUsd` du job.
+
+- **Rien n'est allumé** : si `CONTENT_GEN_FACTCHECK_CLAUDE`, `CONTENT_GEN_BLOG_CLAUDE` et
+  `CONTENT_GEN_CLAUDE_TYPES` (avec `blog_from_title`) ne sont pas tous actifs, la commande refuse
+  sans rien appeler.
+- Refus sans appel : job inconnu, job qui n'est pas un dépôt manuel, job publié ou plus en attente
+  de relecture, **preuve déjà présente** (pas de second appel payant), vérification déjà en cours
+  (marqueur `verificationDepot.debutLe`, 30 minutes).
+- **Verdict enregistré au même endroit que pour un job généré** (`outputJsonRaw`) : preuve
+  `factCheckClaudePasse` seulement si la vérification a abouti sans réserve ; `sourcesFactCheck`,
+  `coutFactCheckUsd` ; sinon barrière `fact-check-claude` dans `barrieresRelecture`. Une erreur de
+  l'appel ou un plafond atteint donne une barrière, jamais une preuve (échec fermé). La fiche de
+  relecture porte une note, et le journal du job une ligne.
+- En essai à blanc, `--verifier` est ignoré (rien à vérifier avant l'écriture).
+
+## Approbation humaine et point final de la porte (`CONTENT_PORTE_QUALITE`)
+
+**Non : une approbation humaine depuis la console ne peut pas être « retenue » par le point final,
+sur aucun critère.** `appliquerPointFinal` ne lit ni la fiche de relecture, ni `reviewedBy` : il
+rejoue `evaluerPorte` sur la sortie persistée, et seul le verdict `publiable` laisse passer
+(B17, coupe-circuit et plafond, mis à part : ils reportent). `bloque` et `a_corriger` sont
+retenus, le job repart en `needs_review`. La colonne « dérogeable » du registre n'est qu'un
+affichage de la console (`vue.ts`) : aucune dérogation humaine n'est lue par la publication.
+Ce que l'approbation humaine débloque, en amont, ce sont d'autres gardes du worker (relecture
+obligatoire, preuve de fact-check, plan 365) ; la porte, elle, a le dernier mot. Ce lot ne
+modifie pas la porte.

@@ -7,6 +7,7 @@ import {
   articlesAMettreAJour,
   executerFileMajArticles,
   intentionDe,
+  libellesPourTrace,
   nomErreur,
   majArticlesActive,
   majArticlesParJour,
@@ -14,9 +15,11 @@ import {
   problemesDeContenu,
   slugsMajArticles,
   MAX_ESSAIS_PAR_ARTICLE,
+  SLUGS_DEJA_FAITS,
   SLUGS_MAJ_ARTICLES,
   type ArticleAMettreAJour,
   type DependancesFileMaj,
+  type TraceMajArticle,
   RAISON_NON_ENREGISTRE,
   avecCout,
   lireSortieMaj,
@@ -167,24 +170,36 @@ function deps(over: Partial<DependancesFileMaj> = {}): DependancesFileMaj {
 }
 
 describe("liste fermée", () => {
-  it("contient exactement les 8 slugs demandés", () => {
-    expect([...SLUGS_MAJ_ARTICLES]).toEqual([
-      "ai-act-impact-eti-france-2026",
+  it("n'inclut jamais un article déjà fait, même ajouté par l'env, ni forcé", async () => {
+    expect([...SLUGS_DEJA_FAITS]).toEqual([
       "3-quick-wins-ia-operationnels-2026",
       "audit-conformite-ai-act-france-2026",
-      "formation-ia-tourcoing-top-10",
       "formation-ia-saint-etienne-guide-pratique",
       "formation-ia-houilles-pme",
       "formation-ia-angers",
       "audit-conformite-ia-rgpd-gonesse",
     ]);
+    for (const fait of SLUGS_DEJA_FAITS) {
+      expect(slugsMajArticles({ MAJ_ARTICLES_SLUGS: `${fait},autre` })).not.toContain(fait);
+      expect([...SLUGS_MAJ_ARTICLES]).not.toContain(fait);
+    }
+    const candidats = vi.fn(async (_s?: ReadonlyArray<string>) => []);
+    await executerFileMajArticles(deps({ candidats, slugsForces: [...SLUGS_DEJA_FAITS, "autre"] }));
+    expect(candidats).toHaveBeenCalledWith(["autre"]);
+  });
+
+  it("contient exactement les 2 slugs restants (les 6 publiés ne sont jamais refaits)", () => {
+    expect([...SLUGS_MAJ_ARTICLES]).toEqual([
+      "ai-act-impact-eti-france-2026",
+      "formation-ia-tourcoing-top-10",
+    ]);
   });
   it("MAJ_ARTICLES_SLUGS ajoute des slugs, sans doublon, bornée à 100", () => {
-    expect(slugsMajArticles({}).length).toBe(8);
+    expect(slugsMajArticles({}).length).toBe(2);
     const l = slugsMajArticles({ MAJ_ARTICLES_SLUGS: " x-1 ,ai-act-impact-eti-france-2026,,y-2" });
     expect(l).toContain("x-1");
     expect(l).toContain("y-2");
-    expect(l.length).toBe(10);
+    expect(l.length).toBe(4);
     const beaucoup = Array.from({ length: 300 }, (_, i) => `s-${i}`).join(",");
     expect(slugsMajArticles({ MAJ_ARTICLES_SLUGS: beaucoup }).length).toBe(100);
   });
@@ -218,15 +233,18 @@ describe("articlesAMettreAJour", () => {
   it("écarte les faits, les épuisés et les slugs hors liste, dans l'ordre de la liste", () => {
     const l = articlesAMettreAJour(
       [
-        art("formation-ia-angers"),
+        art("formation-ia-tourcoing-top-10"),
         art("ai-act-impact-eti-france-2026"),
-        art("formation-ia-houilles-pme", { fait: true }),
+        art("audit-conformite-ia-rgpd-gonesse", { fait: true }),
         art("formation-ia-tourcoing-top-10", { essais: 3 }),
         art("hors-liste"),
       ],
       SLUGS_MAJ_ARTICLES,
     );
-    expect(l.map((a) => a.slug)).toEqual(["ai-act-impact-eti-france-2026", "formation-ia-angers"]);
+    expect(l.map((a) => a.slug)).toEqual([
+      "ai-act-impact-eti-france-2026",
+      "formation-ia-tourcoing-top-10",
+    ]);
   });
 });
 
@@ -237,10 +255,10 @@ describe("intention de recherche", () => {
     );
   });
   it("devine : ville → local, sinon informationnelle", () => {
-    expect(intentionDe(art("formation-ia-angers", { titre: "Formation IA à Angers" }))).toBe(
-      "local",
-    );
-    expect(intentionDe(art("audit-conformite-ai-act-france-2026", { titre: "Audit AI Act" }))).toBe(
+    expect(
+      intentionDe(art("formation-ia-tourcoing-top-10", { titre: "Formation IA à Angers" })),
+    ).toBe("local");
+    expect(intentionDe(art("audit-conformite-ia-rgpd-gonesse", { titre: "Audit AI Act" }))).toBe(
       "informational",
     );
   });
@@ -409,7 +427,10 @@ describe("campagne", () => {
       },
       reserverQuota: async () => ++n,
       coutCampagneUsd: async () => PLAFOND_CAMPAGNE_USD - 0.5,
-      candidats: async () => [art("formation-ia-angers"), art("formation-ia-houilles-pme")],
+      candidats: async () => [
+        art("formation-ia-tourcoing-top-10"),
+        art("audit-conformite-ia-rgpd-gonesse"),
+      ],
     });
     expect((await executerFileMajArticles(d)).resultats).toHaveLength(1);
     expect(d.reecrire).toHaveBeenCalledTimes(1);
@@ -458,7 +479,9 @@ describe("executerFileMajArticles", () => {
   });
 
   it("liste épuisée : « rien à faire », aucun appel payant", async () => {
-    const d = deps({ candidats: async () => [art("formation-ia-angers", { fait: true })] });
+    const d = deps({
+      candidats: async () => [art("formation-ia-tourcoing-top-10", { fait: true })],
+    });
     const r = await executerFileMajArticles(d);
     expect(r.statut).toBe("rien-a-faire");
     expect(d.reecrire).not.toHaveBeenCalled();
@@ -509,17 +532,22 @@ describe("executerFileMajArticles", () => {
   });
 
   it("réécrit, enregistre, marque fait, et note l'essai", async () => {
-    const d = deps({ candidats: async () => [art("formation-ia-angers")] });
+    const d = deps({ candidats: async () => [art("formation-ia-tourcoing-top-10")] });
     const r = await executerFileMajArticles(d);
     expect(r.resultats[0]?.statut).toBe("mis-a-jour");
     expect(d.enregistrer).toHaveBeenCalledTimes(1);
     expect(d.marquerFait).toHaveBeenCalledTimes(1);
-    expect(d.noter).toHaveBeenCalledWith({ articleId: "formation-ia-angers", coutUsd: 0.5 });
+    expect(d.noter).toHaveBeenCalledWith({
+      articleId: "formation-ia-tourcoing-top-10",
+      coutUsd: 0.5,
+    });
   });
 
   it("l'intention est déterminée AVANT l'appel et transmise à la réécriture", async () => {
     const d = deps({
-      candidats: async () => [art("formation-ia-angers", { titre: "Formation IA Angers" })],
+      candidats: async () => [
+        art("formation-ia-tourcoing-top-10", { titre: "Formation IA Angers" }),
+      ],
     });
     await executerFileMajArticles(d);
     expect(d.reecrire).toHaveBeenCalledWith(expect.objectContaining({ intention: "local" }));
@@ -575,8 +603,8 @@ describe("executerFileMajArticles", () => {
       },
       candidats: async () => [
         art("ai-act-impact-eti-france-2026"),
-        art("formation-ia-angers"),
-        art("formation-ia-houilles-pme"),
+        art("formation-ia-tourcoing-top-10"),
+        art("audit-conformite-ia-rgpd-gonesse"),
       ],
     });
     const r = await executerFileMajArticles(d);
@@ -605,7 +633,10 @@ describe("un porteur de coût par article", () => {
         CONTENT_PORTE_QUALITE: "true",
         MAJ_ARTICLES_PAR_JOUR: "2",
       },
-      candidats: async () => [art("ai-act-impact-eti-france-2026"), art("formation-ia-angers")],
+      candidats: async () => [
+        art("ai-act-impact-eti-france-2026"),
+        art("formation-ia-tourcoing-top-10"),
+      ],
       coutAujourdhuiUsd: async () => 0,
       coutCampagneUsd: async () => 0,
       reserverQuota: async () => 1,
@@ -620,7 +651,7 @@ describe("un porteur de coût par article", () => {
 
     expect(r.resultats.map((x) => x.slug)).toEqual([
       "ai-act-impact-eti-france-2026",
-      "formation-ia-angers",
+      "formation-ia-tourcoing-top-10",
     ]);
     expect(sim.claude).toHaveBeenCalledTimes(2);
     // Le plafond d'un porteur est cumulé PAR `jobId` : un porteur partagé entre les articles
@@ -655,7 +686,7 @@ describe("amorçage : un premier passage dès la mise en ligne", () => {
     expect(h.ajouts.filter((x) => x.nom === "maj-articles-quotidienne")).toHaveLength(1);
   });
 
-  it("aucun job de campagne à part : l'amorçage traite la liste par défaut des 8 slugs", async () => {
+  it("aucun job de campagne à part : l'amorçage traite la liste par défaut des 2 slugs", async () => {
     await bootRepeatableJobs();
     expect(h.ajouts.filter((a) => a.nom === "maj-articles-campagne")).toHaveLength(0);
     // L'amorçage ne force aucun slug : le passage prend la liste fermée (et les extras de l'env).
@@ -664,7 +695,7 @@ describe("amorçage : un premier passage dès la mise en ligne", () => {
     const candidats = vi.fn(async (_slugs?: ReadonlyArray<string>) => []);
     await executerFileMajArticles(deps({ candidats }));
     expect(candidats).toHaveBeenCalledWith([...SLUGS_MAJ_ARTICLES]);
-    expect(SLUGS_MAJ_ARTICLES).toHaveLength(8);
+    expect(SLUGS_MAJ_ARTICLES).toHaveLength(2);
   });
 
   it("ajoute le passage du jour sous un jobId daté, sans toucher au cron", async () => {
@@ -782,6 +813,34 @@ describe("refus consignés pour la liste « Refusés à valider »", () => {
     expect(marquerFait).not.toHaveBeenCalled();
   });
 
+  it("écriture refusée avec motif : le motif entre dans la trace et la raison, jamais le texte", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    const tracer = vi.fn(async () => {});
+    const r = await executerFileMajArticles(
+      deps({
+        consignerRefus,
+        tracer,
+        enregistrer: async () => ({
+          ecrit: false,
+          motif: "conformite:relecture-humaine:prix-hors-ssot",
+        }),
+      }),
+    );
+    expect(r.resultats[0]).toMatchObject({
+      statut: "non-enregistre",
+      etape: "porte-qualite",
+      erreur: "conformite:relecture-humaine:prix-hors-ssot",
+    });
+    expect(tracer).toHaveBeenCalledWith(
+      expect.objectContaining({ erreur: "conformite:relecture-humaine:prix-hors-ssot" }),
+    );
+    expect(consignerRefus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        raison: `${RAISON_NON_ENREGISTRE} [conformite:relecture-humaine:prix-hors-ssot]`,
+      }),
+    );
+  });
+
   it("succès : rien n'est consigné ; une panne de la liste ne change pas le résultat", async () => {
     const consignerRefus = vi.fn(async () => {});
     await executerFileMajArticles(deps({ consignerRefus }));
@@ -844,6 +903,40 @@ describe("trace par article (M7-10)", () => {
       expect.objectContaining({ slug: "ai-act-impact-eti-france-2026", etape: "redaction" }),
     );
     expect(JSON.stringify(tracer.mock.calls)).not.toContain("SECRET");
+  });
+
+  it("le nom d'erreur porte la sous-cause sûre (reponse_invalide:max_tokens)", () => {
+    const e = Object.assign(new Error("x"), {
+      name: "FactCheckClaudeError",
+      code: "reponse_invalide",
+      detail: "max_tokens",
+    });
+    expect(nomErreur(e)).toBe("FactCheckClaudeError:reponse_invalide:max_tokens");
+    expect(nomErreur(Object.assign(e, { detail: "a b; SECRET" }))).toBe(
+      "FactCheckClaudeError:reponse_invalide",
+    );
+  });
+
+  it("un refus par contrôle garde les libellés des problèmes dans la trace, texte masqué", async () => {
+    const tracer = vi.fn(async (_t: TraceMajArticle) => {});
+    await executerFileMajArticles(
+      deps({
+        tracer,
+        reecrire: async () => ({
+          html: "<p>court</p>",
+          metaTitre: "t",
+          metaDescription: "d",
+          coutUsd: 0.1,
+        }),
+      }),
+    );
+    const t = tracer.mock.calls[0]![0];
+    expect(t.statut).toBe("refuse-par-controle");
+    expect(t.problemes?.length).toBe(t.nbProblemes);
+    expect(t.problemes?.every((p) => p.length <= 160)).toBe(true);
+    expect(libellesPourTrace(["question « Texte privé ? » en double sk-ant-SECRET"])).toEqual([
+      "question « … » en double [clé masquée]",
+    ]);
   });
 
   it("une erreur sans nom exploitable donne un nom neutre", async () => {

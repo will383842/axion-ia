@@ -50,6 +50,7 @@ import { FAQ_GLOBAL } from "@/content/transversal";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { SITE_URL } from "@/lib/seo";
+import { avisPublies } from "@/server/reviews/presence";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
@@ -99,6 +100,10 @@ export async function GET() {
     imagesPharesPourLlms(),
   ]);
   const sectionVideos = auFormatNorme(sectionVideosLlms(await videosPubliees(), SITE_URL, true));
+  // Avis clients (M20) : même règle que les pages /avis (rien tant qu'aucun avis n'est publié).
+  const sectionAvis = (await avisPublies())
+    ? `## Avis clients\n\nChaque avis est déposé par un client, relu à la main par le fondateur avant publication ; les avis positifs comme négatifs sont publiés, du plus récent au plus ancien, sans tri sur la note. Tous les avis : ${SITE_URL}/fr/avis. Règles de contrôle : ${SITE_URL}/fr/avis/charte. Flux RSS : ${SITE_URL}/fr/avis/feed.xml.\n\n`
+    : "";
 
   // `FAQ_GLOBAL` et `CASE_STUDIES` sont de la PROSE STOCKÉE : leurs montants sont écrits en
   // jetons `{{price:…}}`, résolus au rendu depuis `pricing.ts` (cf. `pricing-tokens.ts`).
@@ -180,7 +185,7 @@ Les questions fréquentes des dirigeants et de leurs équipes, chacune sur sa pa
 
 ${faqBlock}
 
-${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}## Qui sommes-nous, contact
+${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}${sectionAvis}## Qui sommes-nous, contact
 
 Axion-IA est une start-up française fondée en 2026 par ${FOUNDER.fullName}, son dirigeant ; ses collaborateurs interviennent dans les locaux des entreprises.
 

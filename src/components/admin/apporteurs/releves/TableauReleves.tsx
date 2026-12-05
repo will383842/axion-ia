@@ -1,4 +1,4 @@
-// Tableau de vérification d'une période : un relevé par ligne, EN LECTURE (aucune action ici).
+// Tableau de vérification d'une période : un relevé par ligne ; la colonne « Actions » (droit de facturation) porte Recalculer, Écarter, Rétablir et l'envoi d'un rectificatif.
 import Link from "next/link";
 
 import { AdminBadge } from "@/components/admin/ui";
@@ -16,11 +16,8 @@ const LIBELLE: Record<ReleveEcran["statut"], string> = {
   echec: "Échec",
   ecarte: "Écarté",
 };
-const TON: Record<
-  ReleveEcran["statut"],
-  "neutral" | "info" | "success" | "destructive" | "warning"
-> = {
-  prepare: "info",
+const TON: Record<ReleveEcran["statut"], "neutral" | "success" | "destructive" | "warning"> = {
+  prepare: "warning",
   envoi_en_cours: "warning",
   envoye: "success",
   echec: "destructive",
@@ -72,7 +69,7 @@ export function TableauReleves({
             <th className="pr-[var(--space-admin-3)] text-right">Viré TTC</th>
             <th className="pr-[var(--space-admin-3)] text-right">En attente HT</th>
             <th className="pr-[var(--space-admin-3)]">Statut</th>
-            <th className="pr-[var(--space-admin-3)]">Empreinte</th>
+            <th className="pr-[var(--space-admin-3)]">Code de contrôle</th>
             <th className="pr-[var(--space-admin-3)]">Aperçu</th>
             {peutAgir ? <th>Actions</th> : null}
           </tr>

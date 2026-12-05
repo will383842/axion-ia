@@ -9,11 +9,41 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { filtrerDonneesPersonnelles } from "../donnees/personnel";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { buildStub } from "../interrupteur";
+import { typePageDepuisChemin } from "../donnees/types-page";
+import {
+  CLE_FICHE_MENSUELLE,
+  etatLectureMensuelle,
+  validerDepotFiche,
+  type FicheMensuelle,
+} from "../ecran/lecture-manuelle";
+
+/** Lecture seule de Redis, où le formulaire de dépôt range la fiche mensuelle. */
+export interface RedisLecture {
+  get(cle: string): Promise<string | null>;
+}
+
+/** Fiche valable, ou exception ⇒ « indisponible » (Redis absent, muet, vide ou fiche invalide). */
+async function lireFiche(redis: RedisLecture | undefined): Promise<FicheMensuelle> {
+  if (!redis) throw new Error("redis absent");
+  const brut = await redis.get(CLE_FICHE_MENSUELLE);
+  if (brut === null) throw new Error("absente");
+  const r = validerDepotFiche(JSON.parse(brut) as unknown);
+  if (!r.ok) throw new Error("fiche invalide");
+  return r.fiche;
+}
+import { CLE_TENDANCES_INDEXATION } from "../ecran/tendances-indexation";
+import { CLE_CONFIG_HOTE } from "../hote/tache";
+import { CLE_CONFIG_SONDES } from "../sondes/tache";
+import { CLE_EXPLORATION } from "../exploration/tache";
+import { CLE_CONFIG_CITABILITE } from "../citabilite/tache";
 
 export const TAILLE_MAX_DOSSIER = 1_500_000;
 const FENETRE_JOURS = 28;
 const NB_REQUETES_MAX = 200;
 const NB_PAGES_MAX = 100;
+const NB_URLS_GEO_MAX = 2000;
+const NB_ROBOTS_MAX = 30;
+const NB_BING_MAX = 100;
 
 type Deps = Pick<
   PrismaClient,
@@ -24,6 +54,10 @@ type Deps = Pick<
   | "gscInspection"
   | "seoOpportunite"
   | "seoModification"
+  | "contentGenConfig"
+  | "geoPanelReponse"
+  | "robotIaJour"
+  | "bingPageSemaine"
 >;
 
 type Indisponible = "indisponible";
@@ -38,11 +72,54 @@ export interface Dossier {
   inspections: unknown;
   opportunites: unknown;
   modifications: unknown;
+  /** Lot 29 : relevés planifiés (sitemaps, tendances d'exclusion). */
+  sitemaps: unknown;
+  /** Lot 29 : résultats enrichis par type d'élément (dernière inspection de chaque page). */
+  ameliorations: unknown;
+  /** Lot 29 : sondes hors API (CrUX, Safe Browsing, HTTPS, vidéo). */
+  sondes: unknown;
+  exploration: unknown;
+  hote: unknown;
+  /** Lot 29 : aucun relevé de liens n'est encore stocké (la tâche `liens` ne rend qu'un compte-rendu). */
+  liens: unknown;
+  /** Lot 29 : panel GEO, robots d'IA, citabilité, Bing. Chaque source est « indisponible » seule. */
+  geo: unknown;
+  lectureManuelle: unknown;
+  /** Lot 31 : visites par page venues des moteurs et des IA (instantané `seo:sources-site`). */
+  visitesIa: unknown;
   tronque: boolean;
 }
 
 const RE_E = /@/;
 const RE_T = /(?<![0-9])(?:\+|00)?[0-9][0-9 .-]{8,}[0-9](?![0-9])/;
+
+/** Valeur JSON d'une clé `ContentGenConfig` ; absente ⇒ exception ⇒ « indisponible ». */
+async function lireConfig(prisma: Deps, key: string): Promise<unknown> {
+  const l = await prisma.contentGenConfig.findUnique({ where: { key } });
+  if (!l) throw new Error("absente");
+  return l.value;
+}
+
+/** Retire e-mails et téléphones d'une valeur JSON (dernier contrôle, comme pour les requêtes). */
+function assainir(v: unknown): unknown {
+  return JSON.parse(JSON.stringify(v), (_c, x: unknown) =>
+    typeof x === "string" && (RE_E.test(x) || RE_T.test(x)) ? "[retiré]" : x,
+  );
+}
+
+const arrondi = (n: number) => Math.round(n * 10) / 10;
+
+function urlsDe(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+}
+function cheminDe(url: string): string | null {
+  try {
+    const u = new URL(url);
+    return /(^|\.)axion-ia\.com$/.test(u.hostname) ? u.pathname : null;
+  } catch {
+    return null;
+  }
+}
 
 async function lire<T>(f: () => Promise<T>): Promise<T | Indisponible> {
   try {
@@ -56,6 +133,7 @@ export async function construireDossier(
   prisma: Deps,
   semaine: string,
   maintenant: Date = new Date(),
+  redis?: RedisLecture,
 ): Promise<Dossier> {
   const fin = enJour(maintenant);
   const debut = ajouterJours(fin, -(FENETRE_JOURS - 1));
@@ -70,13 +148,37 @@ export async function construireDossier(
     inspections: "indisponible",
     opportunites: "indisponible",
     modifications: "indisponible",
+    sitemaps: "indisponible",
+    ameliorations: "indisponible",
+    sondes: "indisponible",
+    exploration: "indisponible",
+    hote: "indisponible",
+    liens: "indisponible",
+    geo: "indisponible",
+    lectureManuelle: "indisponible",
+    visitesIa: "indisponible",
     tronque: false,
   };
   if (buildStub()) return { ...base, fenetre: null };
 
   const dates = { gte: enDate(debut), lte: enDate(fin) };
 
-  const [collecte, pages, requetes, inspections, opportunites, modifications] = await Promise.all([
+  const [
+    collecte,
+    pages,
+    requetes,
+    inspections,
+    opportunites,
+    modifications,
+    sitemaps,
+    ameliorations,
+    sondes,
+    exploration,
+    hote,
+    geo,
+    fiche,
+    visitesIa,
+  ] = await Promise.all([
     lire(async () => {
       const l = await prisma.gscImportRun.groupBy({
         by: ["statut"],
@@ -177,6 +279,157 @@ export async function construireDossier(
       });
       return l.map((x) => ({ champ: x.champ, etat: x.etat, nombre: x._count._all }));
     }),
+    lire(() => lireConfig(prisma, CLE_TENDANCES_INDEXATION).then(assainir)),
+    lire(async () => {
+      const l = await prisma.gscInspection.findMany({
+        orderBy: [{ chemin: "asc" }, { inspecteLe: "desc" }],
+        distinct: ["chemin"],
+        take: 5000,
+        select: { richResultsResult: true },
+      });
+      const parType = new Map<string, { pages: number; erreurs: number; avertissements: number }>();
+      let avecResultat = 0;
+      for (const x of l) {
+        const r = x.richResultsResult as {
+          types?: string[];
+          erreurs?: string[];
+          avertissements?: string[];
+        } | null;
+        if (!r || !Array.isArray(r.types)) continue;
+        avecResultat++;
+        for (const t of r.types) {
+          const c = parType.get(t) ?? { pages: 0, erreurs: 0, avertissements: 0 };
+          c.pages++;
+          if ((r.erreurs ?? []).some((m) => m.startsWith(`${t} :`))) c.erreurs++;
+          if ((r.avertissements ?? []).some((m) => m.startsWith(`${t} :`))) c.avertissements++;
+          parType.set(t, c);
+        }
+      }
+      // Aucune page inspectée avec résultat enrichi : source vide, pas « zéro erreur ».
+      if (l.length === 0) throw new Error("vide");
+      return {
+        pagesAvecResultat: avecResultat,
+        parType: [...parType]
+          .map(([type, c]) => ({ type, ...c }))
+          .sort((a, b) => b.erreurs - a.erreurs || b.pages - a.pages)
+          .slice(0, 50),
+      };
+    }),
+    lire(() => lireConfig(prisma, CLE_CONFIG_SONDES).then(assainir)),
+    lire(() => lireConfig(prisma, CLE_EXPLORATION).then(assainir)),
+    lire(() => lireConfig(prisma, CLE_CONFIG_HOTE).then(assainir)),
+    (async () => {
+      const [panel, robotsIa, citabilite, bing] = await Promise.all([
+        lire(async () => {
+          const l = await prisma.geoPanelReponse.findMany({
+            where: { date: dates },
+            select: { moteur: true, presente: true, rang: true, urlsCitees: true },
+            take: NB_URLS_GEO_MAX,
+          });
+          if (l.length === 0) throw new Error("vide");
+          const moteurs = new Map<
+            string,
+            { reponses: number; presentes: number; rangs: number[] }
+          >();
+          const types = new Map<string, number>();
+          for (const x of l) {
+            const m = moteurs.get(x.moteur) ?? { reponses: 0, presentes: 0, rangs: [] };
+            m.reponses++;
+            if (x.presente) m.presentes++;
+            if (x.rang !== null) m.rangs.push(x.rang);
+            moteurs.set(x.moteur, m);
+            for (const u of urlsDe(x.urlsCitees)) {
+              const c = cheminDe(u);
+              if (c === null) continue; // seules les URL du site comptent « par type de page »
+              const t = typePageDepuisChemin(c);
+              types.set(t, (types.get(t) ?? 0) + 1);
+            }
+          }
+          return {
+            parMoteur: [...moteurs].map(([moteur, m]) => ({
+              moteur,
+              reponses: m.reponses,
+              presentes: m.presentes,
+              rangMoyen: m.rangs.length
+                ? arrondi(m.rangs.reduce((a, b) => a + b, 0) / m.rangs.length)
+                : null,
+            })),
+            urlsParType: [...types]
+              .map(([type, citations]) => ({ type, citations }))
+              .sort((a, b) => b.citations - a.citations),
+          };
+        }),
+        lire(async () => {
+          const g = await prisma.robotIaJour.groupBy({
+            by: ["robot", "famille"],
+            where: { date: dates },
+            _sum: { nombre: true },
+          });
+          if (g.length === 0) throw new Error("vide");
+          return g
+            .map((x) => ({ robot: x.robot, famille: x.famille, passages: x._sum.nombre ?? 0 }))
+            .sort((a, b) => b.passages - a.passages)
+            .slice(0, NB_ROBOTS_MAX);
+        }),
+        lire(async () => {
+          const v = (await lireConfig(prisma, CLE_CONFIG_CITABILITE)) as {
+            semaine?: string;
+            moyenne?: number | null;
+            pages?: { chemin: string; score: number; penalites: string[] }[];
+          };
+          const pages = Array.isArray(v.pages) ? v.pages : [];
+          return {
+            semaine: v.semaine ?? null,
+            moyenne: v.moyenne ?? null,
+            pages: pages.length,
+            plusFaibles: [...pages]
+              .sort((a, b) => a.score - b.score)
+              .slice(0, 20)
+              .map((p) => ({ chemin: p.chemin, score: p.score, penalites: p.penalites })),
+          };
+        }),
+        lire(async () => {
+          const g = await prisma.bingPageSemaine.groupBy({
+            by: ["page"],
+            where: { semaine: dates },
+            _sum: { clics: true, impressions: true, positionSum: true },
+          });
+          if (g.length === 0) throw new Error("vide");
+          const l = g
+            .filter((x) => !RE_E.test(x.page) && !RE_T.test(x.page))
+            .map((x) => ({
+              page: x.page,
+              clics: x._sum.clics ?? 0,
+              impressions: x._sum.impressions ?? 0,
+              position:
+                (x._sum.impressions ?? 0) > 0
+                  ? arrondi((x._sum.positionSum ?? 0) / (x._sum.impressions ?? 1))
+                  : null,
+            }))
+            .sort((a, b) => b.impressions - a.impressions);
+          return {
+            total: {
+              pages: l.length,
+              clics: l.reduce((s, x) => s + x.clics, 0),
+              impressions: l.reduce((s, x) => s + x.impressions, 0),
+            },
+            principales: l.slice(0, NB_BING_MAX),
+          };
+        }),
+      ]);
+      return { panel, robotsIa, citabilite, bing };
+    })(),
+    lire(() => lireFiche(redis)),
+    lire(async () => {
+      const ligne = await prisma.contentGenConfig.findUnique({
+        where: { key: "seo:sources-site" },
+      });
+      const v = ligne?.value as { plausible?: { statut?: string; pages?: unknown } } | null;
+      // Source absente ou indisponible : « indisponible », jamais zéro.
+      if (v?.plausible?.statut !== "ok" || !Array.isArray(v.plausible.pages))
+        throw new Error("indisponible");
+      return v.plausible.pages.slice(0, NB_PAGES_MAX);
+    }),
   ]);
 
   const d: Dossier = {
@@ -187,10 +440,38 @@ export async function construireDossier(
     inspections,
     opportunites,
     modifications,
+    sitemaps,
+    ameliorations,
+    sondes,
+    exploration,
+    hote,
+    geo,
+    // Sans fiche (ou fiche vieille de 35 jours) : toutes les lignes sont « non lu », jamais « rien à signaler ».
+    // Les notes libres de la fiche peuvent citer un utilisateur : dernier contrôle e-mail/téléphone.
+    lectureManuelle: assainir(
+      etatLectureMensuelle(fiche === "indisponible" ? null : fiche, enJour(maintenant)),
+    ) as ReturnType<typeof etatLectureMensuelle>,
+    visitesIa,
   };
   d.sources = Object.fromEntries(
     (
-      ["collecte", "pages", "requetes", "inspections", "opportunites", "modifications"] as const
+      [
+        "collecte",
+        "pages",
+        "requetes",
+        "inspections",
+        "opportunites",
+        "modifications",
+        "sitemaps",
+        "ameliorations",
+        "sondes",
+        "exploration",
+        "hote",
+        "liens",
+        "geo",
+        "lectureManuelle",
+        "visitesIa",
+      ] as const
     ).map((k) => [k, d[k] === "indisponible" ? "indisponible" : "ok"]),
   );
   // Garde de taille : on réduit les listes les plus longues jusqu'à passer sous le plafond.
@@ -202,7 +483,11 @@ export async function construireDossier(
     liste.length = Math.floor(liste.length / 2);
     return true;
   };
-  while (taille() > TAILLE_MAX_DOSSIER && (reduire(d.requetes) || reduire(d.pages)))
+  const g = d.geo as { bing?: unknown; panel?: { urlsParType?: unknown[] } } | null;
+  while (
+    taille() > TAILLE_MAX_DOSSIER &&
+    (reduire(d.requetes) || reduire(d.pages) || reduire(g?.bing))
+  )
     d.tronque = true;
   return d;
 }

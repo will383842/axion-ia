@@ -2428,6 +2428,36 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    // Chantier « Avis » (L12) : `neutraliserAvisDe` (`rgpd-avis.ts`) existe mais AUCUN parcours ne
+    // l'appelle encore (ni console, ni cet effacement, ni M12 apporteur/formateur) : rattachement prévu
+    // au lot L14. Jusque-là l'effacement ne touche pas ces tables ; Will traite à la main sur demande.
+    modele: "CustomerReview",
+    motif:
+      "effacement des avis non atteignable avant le lot L14 : la neutralisation par adresse " +
+      "(`neutraliserAvisDe`) n'est branchée à aucun geste ni à aucun effacement ; l'export art. 15 " +
+      "est réel (`rgpd-avis.ts`) ; jamais supprimés (ordre permanent), mise à l'écart manuelle.",
+  },
+  {
+    // Chantier « Avis » (L12) : `neutraliserAvisDe` (`rgpd-avis.ts`) existe mais AUCUN parcours ne
+    // l'appelle encore (ni console, ni cet effacement, ni M12 apporteur/formateur) : rattachement prévu
+    // au lot L14. Jusque-là l'effacement ne touche pas ces tables ; Will traite à la main sur demande.
+    modele: "CollaboratorReview",
+    motif:
+      "effacement des avis non atteignable avant le lot L14 : la neutralisation par adresse " +
+      "(`neutraliserAvisDe`) n'est branchée à aucun geste ni à aucun effacement ; l'export art. 15 " +
+      "est réel (`rgpd-avis.ts`) ; jamais supprimés (ordre permanent), mise à l'écart manuelle.",
+  },
+  {
+    // Chantier « Avis » (L12) : `neutraliserAvisDe` (`rgpd-avis.ts`) existe mais AUCUN parcours ne
+    // l'appelle encore (ni console, ni cet effacement, ni M12 apporteur/formateur) : rattachement prévu
+    // au lot L14. Jusque-là l'effacement ne touche pas ces tables ; Will traite à la main sur demande.
+    modele: "ReviewInvitation",
+    motif:
+      "effacement des avis non atteignable avant le lot L14 : la neutralisation par adresse " +
+      "(`neutraliserAvisDe`) n'est branchée à aucun geste ni à aucun effacement ; l'export art. 15 " +
+      "est réel (`rgpd-avis.ts`) ; jamais supprimés (ordre permanent), mise à l'écart manuelle.",
+  },
+  {
     modele: "TeamMember",
     motif:
       "fiche collaborateur publiée sur le site (y compris, pour un apporteur, les colonnes de la page demandée depuis l'espace : accord de clause, état et motif de refus de la photo, choix d'afficher la ville, dates d'effacement). Effacement RÉEL sur demande, à la console (src/server/equipe/retrait/retrait.ts, effacerDefinitivement) : suppression de la fiche, de ses réponses, de ses invitations (y compris celles sans fiche, retrouvées par l'empreinte d'e-mail), de son journal et des preuves ConsentEvent « team-profile-* » liées, en une transaction ; les fichiers photo (original privé et variantes publiques) sont supprimés AVANT la transaction, et un fichier qui résiste ne bloque pas l'effacement : il est journalisé et consigné dans la trace (chemins aléatoires, sans donnée personnelle), à supprimer à la main. Seule reste une ligne d'effacement sans donnée personnelle (dates de demande et de traitement, et chemins des fichiers photo non supprimés s'il y en a). Exception décidée par le propriétaire à la règle de non-suppression ; aucun effacement automatique.",
@@ -2612,6 +2642,16 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "supprime jamais (journal en ajout seul, triggers en base) ; l'alerte à l'opérateur sur " +
       "demande d'effacement N'EXISTE PAS ENCORE (à coder en PR2/PR3) ; d'ici là Will traite " +
       "à la main, sous le drapeau d'effacement.",
+  },
+  {
+    modele: "CollaboratorReview",
+    motif:
+      "table créée par le socle des avis (lot L0), vide : aucun écran ni aucun worker ne l'alimente encore ; son effacement (art. 17) est livré avec le lot RGPD du chantier avis (L12), avant l'ouverture du moindre formulaire d'avis par invitation.",
+  },
+  {
+    modele: "ReviewInvitation",
+    motif:
+      "table créée par le socle des avis (lot L0), vide : aucun écran ni aucun worker ne l'alimente encore ; son effacement (art. 17) est livré avec le lot RGPD du chantier avis (L12), avant l'ouverture du moindre formulaire d'avis par invitation.",
   },
 ];
 
@@ -3383,6 +3423,11 @@ export async function rejouerEffacements(
 export interface EraseReseauApporteurResult {
   apporteur: "aucun" | "efface" | "conserve_obligation_legale";
   presentationsAnonymisees: number;
+  /**
+   * Lignes de l'historique de connexions MISES À L'ÉCART (colonnes descriptives vidées, ligne gardée).
+   * ⚠️ Nombre à REMONTER à Will par l'appelant : rien n'est supprimé, il décide de la suite.
+   */
+  connexionsMisesAEcart?: number;
 }
 
 export async function eraseReseauApporteurForEmail(
@@ -3433,6 +3478,28 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Historique de connexions à son espace (lot 7) : « on ne purge pas les personnes ». La demande
+  // d'effacement MET À L'ÉCART les lignes (empreinte d'IP, appareil, système, navigateur, pays et
+  // ville vidés, `allegee_at` posé), elle ne les SUPPRIME PAS ; l'appelant alerte Will avec le nombre.
+  // Table absente (fenêtre app/worker) : rien à mettre à l'écart.
+  let connexionsMisesAEcart = 0;
+  try {
+    const r = await prisma.apporteurConnexion.updateMany({
+      where: { apporteurId: a.id, allegeeAt: null },
+      data: {
+        ipHash: null,
+        appareil: null,
+        systeme: null,
+        navigateur: null,
+        pays: null,
+        ville: null,
+        allegeeAt: new Date(),
+      },
+    });
+    connexionsMisesAEcart = r.count;
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   // Les messages reçus de l'apporteur (e-mails, demandes d'aide) : supprimés dans tous les cas,
   // aucune obligation légale ne les impose (contrairement aux autofactures).
   await prisma.apporteurMessageRecu.deleteMany({
@@ -3467,6 +3534,7 @@ export async function eraseReseauApporteurForEmail(
     return {
       apporteur: "conserve_obligation_legale",
       presentationsAnonymisees: presentations.count,
+      connexionsMisesAEcart,
     };
   }
   // Dossier NON conservé par obligation légale : les PDF signés (nom tapé, identité du
@@ -3502,7 +3570,11 @@ export async function eraseReseauApporteurForEmail(
       versionLien: { increment: 1 },
     },
   });
-  return { apporteur: "efface", presentationsAnonymisees: presentations.count };
+  return {
+    apporteur: "efface",
+    presentationsAnonymisees: presentations.count,
+    connexionsMisesAEcart,
+  };
 }
 
 /** Motif posé sur un rapport avant audit mis à l'écart par une demande d'effacement. */

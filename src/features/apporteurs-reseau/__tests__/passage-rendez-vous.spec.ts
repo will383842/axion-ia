@@ -54,6 +54,7 @@ vi.mock("../facturation", () => ({
     erreurs: 0,
   })),
 }));
+vi.mock("../envoi-argent", () => ({ renvoyerEmailsArgentManques: vi.fn(async () => 0) }));
 vi.mock("../hors-grille", () => ({ alerterHorsGrille: vi.fn(async () => 0) }));
 vi.mock("../controle-registre", () => ({ controlerRegistreApporteurs: vi.fn(async () => 0) }));
 vi.mock("../manquement", () => ({ regenererAvoirsSansPiece: vi.fn(async () => 0) }));
@@ -220,6 +221,10 @@ vi.mock("@/lib/prisma", () => {
     },
     activityLog: { create: vi.fn(async () => ({})) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
+    apporteurChangementIban: {
+      updateMany: vi.fn(async () => ({ count: 0 })),
+      findMany: vi.fn(async () => []),
+    },
     devis: {
       findMany: vi.fn(async (a: { where?: Ligne }) =>
         (db.devis as Ligne[]).filter((d) => !a.where || ok(d, { acceptedAt: a.where.acceptedAt })),

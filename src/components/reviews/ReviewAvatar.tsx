@@ -61,9 +61,27 @@ export function ReviewAvatar({
         stroke={st.accent}
         strokeOpacity="0.55"
       >
-        <circle cx="50" cy="50" r="34" strokeWidth="2.5" />
-        <ellipse cx="50" cy="50" rx="34" ry="14" strokeWidth="2" />
-        <circle cx="84" cy="50" r="4.5" fill={st.accent} stroke="none" />
+        {st.motif === "orbite" ? (
+          <>
+            <circle cx="50" cy="50" r="34" strokeWidth="2.5" />
+            <ellipse cx="50" cy="50" rx="34" ry="14" strokeWidth="2" />
+            <circle cx="84" cy="50" r="4.5" fill={st.accent} stroke="none" />
+          </>
+        ) : null}
+        {st.motif === "vagues" ? (
+          <>
+            <path d="M-10 38 Q 15 18 40 38 T 90 38 T 140 38" strokeWidth="3" />
+            <path d="M-10 58 Q 15 38 40 58 T 90 58 T 140 58" strokeWidth="3" />
+            <path d="M-10 78 Q 15 58 40 78 T 90 78 T 140 78" strokeWidth="3" />
+          </>
+        ) : null}
+        {st.motif === "facettes" ? (
+          <>
+            <polygon points="50,14 86,50 50,86 14,50" strokeWidth="2.5" />
+            <polygon points="50,30 70,50 50,70 30,50" strokeWidth="2" />
+            <circle cx="50" cy="50" r="5" fill={st.accent} stroke="none" />
+          </>
+        ) : null}
       </g>
     </svg>
   );

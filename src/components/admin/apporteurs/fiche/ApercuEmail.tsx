@@ -6,11 +6,17 @@
 // avec le rendu exact, et l'envoi utilise ce texte.
 
 import type { ApercuLecteur } from "@/lib/email/apercu-lecteur";
+import dynamic from "next/dynamic";
+
+import type { PiecesApercu } from "@/features/apporteurs-reseau/pieces-apercu";
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
 import { useState, type ReactNode } from "react";
 
 /** Même borne que le serveur (`TEXTE_LIBRE_MAX`, `lib/email/templates/texte-libre-reseau`). */
 const TEXTE_MAX = 4000;
+
+/** La liste « Ce qui part avec cet e-mail », chargée à la demande (pas dans le poids de la fiche). */
+export const PiecesQuiPartent = dynamic(() => import("./PiecesQuiPartent"));
 
 export interface EmailApercu {
   gabarit?: string;
@@ -21,6 +27,8 @@ export interface EmailApercu {
   apercu: ApercuLecteur;
   /** Texte principal par défaut (texte brut) ; absent = non modifiable. */
   texteDefaut?: string;
+  /** « Ce qui part avec cet e-mail » : calculé côté serveur, par la règle de l'envoi réel. */
+  pieces?: PiecesApercu;
 }
 
 /**
@@ -124,8 +132,10 @@ export function ApercuEmail({
   onAnnuler,
   texte = null,
   onActualiserTexte,
+  avantLecteur,
   avantEnvoi,
   envoiBloque = false,
+  aideEnvoiBloque,
 }: {
   email: EmailApercu;
   libelleEnvoyer: string;
@@ -136,6 +146,10 @@ export function ApercuEmail({
   texte?: string | null;
   /** Fourni = le texte est modifiable ; rend l'aperçu avec le texte donné. */
   onActualiserTexte?: (texte: string | null) => void;
+  /** Affiché AU-DESSUS du lecteur de l'e-mail (l'encadré des cases à cocher). */
+  avantLecteur?: ReactNode;
+  /** Texte sous le bouton d'envoi grisé : dit quoi faire pour le dégriser. */
+  aideEnvoiBloque?: string;
   /** Affiché juste au-dessus du bouton d'envoi (une alerte, une case à cocher). */
   avantEnvoi?: ReactNode;
   /** Bouton d'envoi désactivé (case pas encore cochée) ; le serveur revérifie. */
@@ -146,7 +160,9 @@ export function ApercuEmail({
       aria-label="Aperçu de l'e-mail"
       className="flex flex-col gap-[var(--space-admin-3)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
     >
+      {avantLecteur}
       <LecteurEmail apercu={email.apercu} titre={`Aperçu : ${email.sujet}`} liensOuvrables />
+      {email.pieces ? <PiecesQuiPartent pieces={email.pieces} /> : null}
       {onActualiserTexte && email.texteDefaut !== undefined ? (
         <EditeurTexte
           texteDefaut={email.texteDefaut}
@@ -174,6 +190,11 @@ export function ApercuEmail({
           Annuler
         </button>
       </div>
+      {envoiBloque && aideEnvoiBloque ? (
+        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+          {aideEnvoiBloque}
+        </p>
+      ) : null}
     </section>
   );
 }

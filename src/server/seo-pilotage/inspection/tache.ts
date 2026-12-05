@@ -13,6 +13,7 @@ import {
   resumerResultatsEnrichis,
   type RedisPassages,
 } from "./donnees";
+import { cheminsEnAttenteReexploration } from "./reexploration";
 import { magasinQuotaRedis } from "./quota";
 import { executerRotation, type BilanRotation, type ResultatInspection } from "./rotation";
 
@@ -64,7 +65,23 @@ export async function tacheInspection(deps: {
     magasinQuota: magasinQuotaRedis(deps.redis),
     maintenant,
     attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-    chargerCandidats: () => chargerCandidats(deps.prisma, deps.redis, maintenant()),
+    chargerCandidats: async () => {
+      const candidats = await chargerCandidats(deps.prisma, deps.redis, maintenant());
+      // Lot 28 : les pages modifiées en attente de réexploration passent d'abord. Lecture
+      // indisponible : rotation inchangée.
+      try {
+        const attente = await cheminsEnAttenteReexploration(
+          deps.prisma as unknown as Parameters<typeof cheminsEnAttenteReexploration>[0],
+          maintenant(),
+        );
+        if (attente.size === 0) return candidats;
+        return candidats.map((c) =>
+          attente.has(c.chemin) ? { ...c, reexplorationAttendue: true } : c,
+        );
+      } catch {
+        return candidats;
+      }
+    },
     ...accesLignes(deps.prisma, deps.redis),
     inspecter: inspecterAvecEtat,
     noterEnrichis: async (chemin, r) => {

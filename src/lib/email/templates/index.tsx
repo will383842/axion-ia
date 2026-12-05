@@ -5,6 +5,7 @@
 
 import { render } from "@react-email/render";
 import { avecDonneesRendu, type FamilleEmail } from "./_layout";
+import { habillageApporteur } from "../famille-apporteur";
 import { urlOpposition } from "@/server/email/opposition-jeton";
 import type { ReactElement } from "react";
 import type { EmailJobName } from "@/server/queue/types";
@@ -233,7 +234,11 @@ import {
   apporteurAvenantProposeSubject,
   apporteurAvenantRelanceSubject,
 } from "./apporteur-avenant";
+import { ApporteurDemandeAvisEmail, apporteurDemandeAvisSubject } from "./apporteur-demande-avis";
 import { ApporteurLienEspaceEmail, apporteurLienEspaceSubject } from "./apporteur-lien-espace";
+import { AvisDemandeClientEmail, avisDemandeClientSubject } from "./avis-demande-client";
+import { AvisPublieEmail, avisPublieSubject } from "./avis-publie";
+import { AvisRefuseEmail, avisRefuseSubject } from "./avis-refuse";
 import {
   ApporteurCompteAConfirmerEmail,
   ApporteurCompteChangeEmail,
@@ -828,6 +833,23 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurLienEspaceSubject,
     component: ApporteurLienEspaceEmail,
   },
+  // Chantier Avis (L8) : livrés au worker AVANT leurs émetteurs (L9/L10/L11), interrupteurs éteints.
+  "apporteur-demande-avis": {
+    subject: apporteurDemandeAvisSubject,
+    component: ApporteurDemandeAvisEmail,
+  },
+  "avis-demande-client": {
+    subject: avisDemandeClientSubject,
+    component: AvisDemandeClientEmail,
+  },
+  "avis-refuse": {
+    subject: avisRefuseSubject,
+    component: AvisRefuseEmail,
+  },
+  "avis-publie": {
+    subject: avisPublieSubject,
+    component: AvisPublieEmail,
+  },
   "vivier-information": {
     subject: vivierInformationSubject,
     component: VivierInformationEmail,
@@ -993,6 +1015,9 @@ export async function renderEmailTemplate(
       typeof payload.lienEspace === "string"
         ? payload.lienEspace
         : null,
+    // Habillage commun de la famille apporteur : salutation, signature, mention des liens perso.
+    habillageApporteur: habillageApporteur(name, payload),
+    sansSignature: payload.sansSignature === true,
     // « Lien perdu ? » dans le pied : seulement pour un e-mail adressé à un apporteur, c'est-à-dire
     // un gabarit `apporteur-*` dont `envoyer()` a posé le lien de l'espace (2026-11-25).
     espaceApporteur:

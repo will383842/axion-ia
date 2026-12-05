@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import {
   AdminBadge,
+  AdminButton,
   AdminEmptyState,
   AdminPageHeader,
   AdminPageShell,
@@ -20,8 +21,11 @@ import {
   LIBELLE_STATUT_APPORTEUR,
   PAR_PAGE,
   compterApporteurs,
+  LIMITE_RECHERCHE,
   listerApporteurs,
+  rechercherApporteurs,
 } from "@/features/apporteurs-reseau/requetes-console";
+import { peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 import { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { gardePage } from "@/server/auth/garde-page";
@@ -89,13 +93,28 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   const ongletParDefaut = "actifs";
   const onglet =
     ONGLETS.find((o) => o.cle === sp.onglet) ?? ONGLETS.find((o) => o.cle === ongletParDefaut)!;
-  const total = compte(onglet.statuts, onglet.cle);
+  // Recherche (lot L11) : le terme vit dans l'URL (`?q=`), le serveur filtre, aucun JavaScript.
+  const q = (sp.q ?? "").trim().slice(0, 100);
+  const perimetre = onglet.cle === "retires" ? { retires: true } : { statuts: onglet.statuts };
+  // Un rôle qui n'ouvre pas le dossier ne cherche que dans ce que la liste lui montre.
+  const identiteSeulement = !peutOuvrirDossierApporteur(acces.role);
+  const trouves = q
+    ? await rechercherApporteurs({
+        ...perimetre,
+        q,
+        ...(identiteSeulement ? { identiteSeulement } : {}),
+      })
+    : null;
+  const total = trouves ? trouves.ids.length : compte(onglet.statuts, onglet.cle);
   const pages = Math.max(1, Math.ceil(total / PAR_PAGE));
   const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
-  const lignes =
-    onglet.cle === "retires"
-      ? await listerApporteurs({ retires: true, page })
-      : await listerApporteurs({ statuts: onglet.statuts, page });
+  const lignes = await listerApporteurs({
+    ...perimetre,
+    page,
+    ...(trouves ? { ids: trouves.ids } : {}),
+  });
+  const lienOnglet = (cle: string) =>
+    `${base}?onglet=${cle}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
   const avenants =
     onglet.cle === "actifs" ? await lireAvenantsDesApporteurs(lignes.map((l) => l.id)) : {};
 
@@ -133,20 +152,67 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
             href={`${base}/commissions`}
           />
         </div>
+        <p>
+          <Link href={`${base}/documents`} className="admin-button-secondary">
+            Documents envoyés aux apporteurs
+          </Link>
+        </p>
         <AdminFilterTabs
           label="Filtrer"
           current={onglet.cle}
           options={ONGLETS.map((o) => ({
             value: o.cle,
             label: o.libelle,
-            href: `${base}?onglet=${o.cle}`,
+            href: lienOnglet(o.cle),
             count: compte(o.statuts, o.cle),
           }))}
         />
+        {/* Recherche : un simple <form method="get">, comme « Chercher un client ». */}
+        <form method="get" role="search" className="flex flex-wrap gap-[var(--space-admin-2)]">
+          <input type="hidden" name="onglet" value={onglet.cle} />
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder={identiteSeulement ? "Nom ou dénomination" : "Nom, e-mail, ville ou SIREN"}
+            aria-label={
+              identiteSeulement
+                ? "Chercher un apporteur par nom ou dénomination"
+                : "Chercher un apporteur par nom, e-mail, ville ou SIREN"
+            }
+            className="admin-input min-w-[16rem] flex-1"
+          />
+          <AdminButton type="submit" variant="secondary">
+            Chercher
+          </AdminButton>
+          {q ? (
+            <Link
+              href={`${base}?onglet=${onglet.cle}`}
+              className="self-center text-[length:var(--text-admin-sm)] underline"
+            >
+              Effacer la recherche
+            </Link>
+          ) : null}
+        </form>
+        {q ? (
+          <p role="status" className="text-[length:var(--text-admin-sm)]">
+            {total === 0
+              ? `Aucun résultat pour « ${q} » dans l'onglet « ${onglet.libelle} ».`
+              : `${total} résultat${total > 1 ? "s" : ""} pour « ${q} » dans l'onglet « ${onglet.libelle} ».`}{" "}
+            Les autres onglets ne sont pas fouillés.
+            {trouves?.partielle
+              ? ` Pour le nom${identiteSeulement ? "" : " et l'e-mail"}, seules les ${LIMITE_RECHERCHE} fiches les plus récentes de l'onglet sont lues ; ${identiteSeulement ? "la dénomination est cherchée partout" : "le SIREN, l'e-mail complet, la ville et la dénomination sont cherchés partout"}.`
+              : ""}
+          </p>
+        ) : null}
         {lignes.length === 0 ? (
           <AdminEmptyState
-            title="Aucun apporteur ici pour l'instant"
-            description="Changez d'onglet, ou ouvrez un dossier avec « Nouvel apporteur »."
+            title={q ? "Aucun apporteur ne correspond" : "Aucun apporteur ici pour l'instant"}
+            description={
+              q
+                ? "Essayez un autre mot, ou un autre onglet."
+                : "Changez d'onglet, ou ouvrez un dossier avec « Nouvel apporteur »."
+            }
           />
         ) : (
           <div className="overflow-x-auto rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)]">
@@ -219,7 +285,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
           page={page}
           totalPages={pages}
           baseHref={base}
-          preservedParams={{ onglet: onglet.cle }}
+          preservedParams={q ? { onglet: onglet.cle, q } : { onglet: onglet.cle }}
         />
         {onglet.cle === "actifs" ? (
           <AdminBlocRepliable titre="Avenant 2.8">

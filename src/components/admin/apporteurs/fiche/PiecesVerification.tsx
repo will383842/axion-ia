@@ -11,6 +11,7 @@ import {
   envoyerDemandePiecesAction,
   jugerPieceAction,
 } from "@/features/apporteurs-reseau/actions-apporteurs";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import {
   LIBELLE_PIECE,
   MOTIFS_A_RETRANSMETTRE,
@@ -68,6 +69,7 @@ function LignePiece({
 }: {
   apporteurId: string;
   piece: PieceAffichee;
+  /** Jugement possible (dossier modifiable ET droit de juger). */
   modifiable: boolean;
   onRemplacer?: ((cible: CibleDepot) => void) | undefined;
 }) {
@@ -77,12 +79,14 @@ function LignePiece({
   const juger = (verdict: "conforme" | "a_retransmettre") =>
     demarrer(async () => {
       setRetour(
-        await jugerPieceAction({
-          apporteurId,
-          pieceId: piece.id,
-          verdict,
-          motif: verdict === "conforme" ? null : motif,
-        }),
+        await appelSur(() =>
+          jugerPieceAction({
+            apporteurId,
+            pieceId: piece.id,
+            verdict,
+            motif: verdict === "conforme" ? null : motif,
+          }),
+        ),
       );
     });
   const p = PASTILLE[piece.statut];
@@ -114,42 +118,16 @@ function LignePiece({
             Fichier effacé après vérification
           </span>
         ) : piece.lienOuvrir ? (
-          <>
-            <VisionneusePiece
-              lien={piece.lienOuvrir}
-              nomFichier={piece.nomFichier}
-              libelle={LIBELLE_PIECE[piece.type]}
-            />
-            <a
-              className="admin-button-secondary"
-              href={piece.lienOuvrir}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Ouvrir
-            </a>
-          </>
+          <VisionneusePiece
+            lien={piece.lienOuvrir}
+            nomFichier={piece.nomFichier}
+            libelle={LIBELLE_PIECE[piece.type]}
+          />
         ) : (
           <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
             Fichier effacé après vérification
           </span>
         )}
-        {onRemplacer ? (
-          <button
-            type="button"
-            className="admin-button-secondary"
-            aria-label={`Remplacer : ${nomPiece}`}
-            onClick={() =>
-              onRemplacer({
-                type: piece.type,
-                ...(piece.type === "autre" ? { remplaceId: piece.id } : {}),
-                ...(piece.libelle ? { libelle: piece.libelle } : {}),
-              })
-            }
-          >
-            Remplacer
-          </button>
-        ) : null}
         {modifiable && !piece.purgee ? (
           <>
             {piece.statut !== "conforme" ? (
@@ -192,9 +170,25 @@ function LignePiece({
               aria-label={`Demander de renvoyer : ${nomPiece}`}
               onClick={() => juger("a_retransmettre")}
             >
-              À retransmettre
+              Demander de renvoyer
             </button>
           </>
+        ) : null}
+        {onRemplacer && !piece.purgee ? (
+          <button
+            type="button"
+            className="admin-button-ghost"
+            aria-label={`Remplacer : ${nomPiece}`}
+            onClick={() =>
+              onRemplacer({
+                type: piece.type,
+                ...(piece.type === "autre" ? { remplaceId: piece.id } : {}),
+                ...(piece.libelle ? { libelle: piece.libelle } : {}),
+              })
+            }
+          >
+            Remplacer
+          </button>
         ) : null}
       </div>
       <MessageRetour retour={retour} />
@@ -240,7 +234,7 @@ function DemandePieces({
   const preparer = () =>
     demarrer(async () => {
       setRetour(null);
-      const r = await apercuDemandePiecesAction({ apporteurId, note: mot });
+      const r = await appelSur(() => apercuDemandePiecesAction({ apporteurId, note: mot }));
       if (r.ok) {
         setTexte(null);
         setEmail(r.email);
@@ -250,7 +244,9 @@ function DemandePieces({
   const actualiser = (t: string | null) =>
     demarrer(async () => {
       setRetour(null);
-      const r = await apercuDemandePiecesAction({ apporteurId, note: mot, texte: t });
+      const r = await appelSur(() =>
+        apercuDemandePiecesAction({ apporteurId, note: mot, texte: t }),
+      );
       if (r.ok) {
         setTexte(t);
         setEmail(r.email);
@@ -258,12 +254,14 @@ function DemandePieces({
     });
   const envoyer = () =>
     demarrer(async () => {
-      const r = await envoyerDemandePiecesAction({
-        apporteurId,
-        confirmerRenvoi: dejaLe !== null,
-        note: mot,
-        texte,
-      });
+      const r = await appelSur(() =>
+        envoyerDemandePiecesAction({
+          apporteurId,
+          confirmerRenvoi: dejaLe !== null,
+          note: mot,
+          texte,
+        }),
+      );
       if (r.ok) {
         fermer();
         onReussite(r.message);
@@ -275,6 +273,10 @@ function DemandePieces({
       className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
     >
       <h3 className="font-semibold">Demander les pièces à l&apos;apporteur</h3>
+      <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+        Un e-mail qui liste seulement les pièces à retransmettre. Pour renvoyer tout le dossier avec
+        une note, utilisez « À compléter » dans la décision.
+      </p>
       {demande.lignes.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">
           Aucune pièce à demander pour l&apos;instant.
@@ -365,10 +367,16 @@ export function PiecesVerification({
   modifiable,
   demande,
   baseEmailsEnvoyes = null,
+  peutJuger = true,
+  peutDeposer = true,
 }: {
   apporteurId: string;
   pieces: PieceAffichee[];
   modifiable: boolean;
+  /** Droit de juger (même garde que le serveur) : faux = ni Conforme ni renvoi. */
+  peutJuger?: boolean;
+  /** Droit de déposer et dossier encore ouvert : faux = ni « Déposer » ni « Remplacer ». */
+  peutDeposer?: boolean;
   /** Dossier « à vérifier » seulement : bloc « Demander les pièces à l'apporteur ». */
   demande?: DemandePiecesAffichee | undefined;
   /** Base du journal des e-mails envoyés (rôles autorisés) : lien « Voir l'e-mail envoyé ». */
@@ -388,17 +396,19 @@ export function PiecesVerification({
               key={p.id}
               apporteurId={apporteurId}
               piece={p}
-              modifiable={modifiable}
-              onRemplacer={setCible}
+              modifiable={modifiable && peutJuger}
+              onRemplacer={peutDeposer ? setCible : undefined}
             />
           ))}
         </ul>
       )}
-      <DeposerPieceAdmin
-        key={cible ? `${cible.type}-${cible.remplaceId ?? ""}` : "libre"}
-        apporteurId={apporteurId}
-        cible={cible}
-      />
+      {peutDeposer ? (
+        <DeposerPieceAdmin
+          key={cible ? `${cible.type}-${cible.remplaceId ?? ""}` : "libre"}
+          apporteurId={apporteurId}
+          cible={cible}
+        />
+      ) : null}
       {demande ? (
         <DemandePieces
           apporteurId={apporteurId}

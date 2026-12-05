@@ -36,12 +36,14 @@ import { extractAnswersText } from "@/server/calendly/api";
 import { verifyGdprToken } from "@/lib/gdpr-token";
 import { propagateGdprToCrm } from "@/server/crm-sync/gdpr";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { consommerJtiExport } from "@/lib/gdpr-jti";
 import { exportKbDataForEmail } from "@/lib/knowledge/rgpd-export";
 import { exportChatDataForEmail } from "@/lib/rgpd-export-chat";
 import { exporterDossierClientPour, NOTICE_EXCLUSIONS_DOSSIER } from "@/lib/rgpd-dossier-client";
 import { exporterReseauApporteurPour } from "@/lib/rgpd-reseau-apporteur";
 import { exporterGuideReseauPour } from "@/lib/rgpd-guide-reseau";
 import { exporterFormateurIndependantPour } from "@/lib/rgpd-formateur-independant";
+import { exporterAvisPour } from "@/lib/rgpd-avis";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { ipVisiteurOuNull } from "@/lib/client-ip";
 
@@ -66,7 +68,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
   const { email, token } = parsed.data;
 
-  // Rate limit 3/jour/email pour empêcher abus token re-use
+  const v = await verifyGdprToken(token);
+  if (!v.ok) {
+    return NextResponse.json({ ok: false, error: v.reason }, { status: 401 });
+  }
+  if (v.email !== email) {
+    return NextResponse.json({ ok: false, error: "email_mismatch" }, { status: 401 });
+  }
+
+  // Rate limit 3/jour/email — APRÈS le contrôle du jeton (comme gdpr-erase) : un faux jeton ne
+  // doit pas consommer les essais de la personne.
   const rl = await checkRateLimit(`gdpr:export:${email}`, {
     limit: 3,
     windowSec: 86_400,
@@ -76,12 +87,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
   }
 
-  const v = await verifyGdprToken(token);
-  if (!v.ok) {
-    return NextResponse.json({ ok: false, error: v.reason }, { status: 401 });
+  // Usage unique : le `jti` est consommé après la vérification et AVANT la collecte.
+  const usage = await consommerJtiExport(v.jti);
+  if (usage === "indisponible") {
+    return NextResponse.json({ ok: false, error: "service_indisponible" }, { status: 503 });
   }
-  if (v.email !== email) {
-    return NextResponse.json({ ok: false, error: "email_mismatch" }, { status: 401 });
+  if (usage === "deja_utilise") {
+    return NextResponse.json({ ok: false, error: "token_already_used" }, { status: 409 });
   }
 
   // 🔴 On interroge l'EMPREINTE, jamais `contactEmail`. Cette colonne est
@@ -342,6 +354,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // octets. `null` tant que `formateurs.dossier_en_ligne` est éteint.
   const formateurIndependant = await exporterFormateurIndependantPour(email);
 
+  // Chantier « Avis » (L12) — vos avis (clients ET collaborateurs, deux listes distinctes) et les
+  // invitations à en donner un. Jamais l'adresse chiffrée ni l'empreinte d'IP.
+  const avis = await exporterAvisPour(email);
+  avertissements.push(...avis.avertissements);
+
   // Registre de consentements (lot L4) — la PREUVE de ce que la personne a
   // accepté, et quand. Elle fait partie de « toutes les données la concernant ».
   const consentEvents = lookupHash
@@ -403,8 +420,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       adminUserId: null,
       action: "gdpr.export.delivered",
       targetType: "self_service",
-      targetId: v.jti,
+      // 🔴 L13 : la cible du journal est une colonne UUID, le `jti` du jeton fait 24 caractères
+      // hexadécimaux. L'écrire dans la cible faisait lever Prisma APRÈS la collecte : l'export
+      // rendait un 500 sans corps et la personne n'obtenait rien. Le `jti` va dans `changes`.
       changes: {
+        jti: v.jti,
         // 🔴 `D5-5-05` — même correctif que sur l'effacement : l'adresse en
         // clair a disparu du journal, qui est désormais conservé cinq ans.
         // `lookupHash` est déjà calculé plus haut pour la recherche.
@@ -580,6 +600,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     /** Votre fiche « Équipe » (page demandée depuis l'espace apporteur), si vous en avez une. */
     fichesEquipe,
     ...(formateurIndependant ? { formateurIndependant } : {}),
+    /** Vos avis clients, vos avis collaborateurs (séparés) et les invitations à donner un avis. */
+    avis: {
+      avisClients: avis.avisClients,
+      avisCollaborateurs: avis.avisCollaborateurs,
+      invitations: avis.invitations,
+    },
     consentEvents,
     /** Liste d'opposition : l'empreinte de votre adresse, si vous vous êtes opposé(e). */
     oppositions,

@@ -146,7 +146,9 @@ interface Payload {
    * signature sont conservés. Rendu comme du texte (échappé), jamais en HTML.
    */
   texteLibre?: string;
-  /** « Kbis à déposer » : 1 = la relance unique (J+7). */
+  /** Préheader facultatif (gabarit « pièces à renvoyer ») ; un ancien worker l'ignore et garde le sien. */
+  preview?: string;
+  /** « Kbis à déposer » : 1 = la relance unique (J+7). « Vigilance » : numéro de la relance (1 à 3). */
   relance?: number;
 }
 
@@ -347,11 +349,17 @@ export const COPY_DEMARRAGE = {
   },
   vigilance: {
     subject: "Deux documents pour vos commissions",
+    // Relance (1 à 3) : même demande, même base légale, mêmes pièces ; seuls l'objet, le titre et la
+    // phrase d'ouverture changent, comme pour la relance du Kbis (« Petit rappel »).
+    subjectRelance: "Petit rappel : deux documents pour vos commissions",
     title: "Deux documents à nous transmettre",
+    titleRelance: "Petit rappel : deux documents à nous transmettre",
     preview:
       "Votre attestation URSSAF et votre justificatif d'immatriculation (Kbis, extrait RNE ou avis de situation SIRENE), à déposer avec votre lien personnel.",
     premiere:
       "Bonne nouvelle : vos commissions approchent 5 000 €. À partir de ce montant, la loi nous demande deux documents (articles L.8222-1 et D.8222-5 du code du travail) :",
+    premiereRelance:
+      "Petit rappel : vos commissions approchent 5 000 €, et ces deux documents nous manquent encore. À partir de ce montant, la loi nous les demande (articles L.8222-1 et D.8222-5 du code du travail) :",
     renouvellement:
       "Votre attestation URSSAF de vigilance arrive à échéance : elle se renouvelle tous les six mois. Merci de nous transmettre la nouvelle :",
     documents: [
@@ -486,8 +494,7 @@ export const COPY_DEMARRAGE = {
     preview: "La facture du client a été annulée par un avoir.",
     texte:
       "La facture d'une commande sur laquelle vous étiez commissionné a été annulée par un avoir. Comme le prévoit votre contrat (article 4.5), la somme correspondante, déjà facturée mais pas encore versée, est annulée : vous trouverez ci-joint l'avoir d'autofacture qui la neutralise.",
-    suite:
-      "Cela ne change rien à vos autres commissions. Si vous avez une question, répondez simplement à cet e-mail.",
+    suite: "Cela ne change rien à vos autres commissions.",
     // Variantes SANS pièce jointe (lot « annonces de l'avoir client ») : aucune somme n'est demandée.
     // ⛔ Les montants viennent du payload (chaînes déjà formatées) : jamais écrits ici. Pas de délai
     // en jours : des dates. Un payload sans variante, ou de variante inconnue, garde le texte ci-dessus.
@@ -566,7 +573,7 @@ export const COPY_DEMARRAGE = {
     previewRelance:
       "Votre justificatif d'immatriculation est la seule pièce qui nous manque pour avancer.",
     paragraphes: [
-      "Merci pour votre dossier ! Pour le finaliser, il nous manque simplement un justificatif d'immatriculation de moins de 3 mois. Rien d'inquiétant : c'est une simple formalité.",
+      "Merci pour votre dossier ! Pour le finaliser, il nous manque simplement un justificatif d'immatriculation de moins de 3 mois.",
       "Vous pouvez nous envoyer un extrait Kbis, un extrait du Registre national des entreprises (RNE) ou un avis de situation SIRENE, téléchargeable en ligne en quelques minutes. Pour une société, envoyez un Kbis ou un extrait RNE (ils listent les dirigeants) ; l'avis SIRENE suffit pour une entreprise individuelle (micro-entreprise). Un PDF ou une photo bien lisible convient.",
       "{lien}",
       "Il arrive directement dans votre dossier, et nous reprenons dès réception. Merci !",
@@ -574,7 +581,6 @@ export const COPY_DEMARRAGE = {
     paragraphesRelance: [
       "Petit rappel amical : votre dossier d'apporteur attend encore un justificatif d'immatriculation de moins de 3 mois (extrait Kbis, extrait du Registre national des entreprises ou avis de situation SIRENE). C'est la seule pièce qui nous manque pour avancer de notre côté.",
       "{lien}",
-      "Si vous avez une question, répondez simplement à ce message.",
     ],
     cta: "Déposer mon justificatif",
     ceBouton: "le bouton ci-dessous",
@@ -988,7 +994,7 @@ export function ApporteurPiecesARenvoyerEmail({ locale, payload }: Props) {
   return (
     <EmailLayout
       famille="B"
-      preview={t.preview}
+      preview={typeof p.preview === "string" && p.preview.trim() !== "" ? p.preview : t.preview}
       title={t.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
@@ -1062,19 +1068,28 @@ export function ApporteurDossierRefuseEmail({ locale, payload }: Props) {
 
 // ── Vigilance (5 000 €, puis tous les 6 mois) ────────────────────────────
 
-export const apporteurVigilanceSubject = (_locale: Locale): string =>
-  COPY_DEMARRAGE.vigilance.subject;
+const estRelanceVigilance = (p: Payload | undefined): boolean =>
+  typeof p?.relance === "number" && p.relance >= 1 && p.variante !== "renouvellement";
+
+export const apporteurVigilanceSubject = (
+  _locale: Locale,
+  payload?: Record<string, unknown>,
+): string =>
+  estRelanceVigilance(payload as Payload | undefined)
+    ? COPY_DEMARRAGE.vigilance.subjectRelance
+    : COPY_DEMARRAGE.vigilance.subject;
 
 export function ApporteurVigilanceEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const t = COPY_DEMARRAGE.vigilance;
   const url = texteOuNull(p.dossierUrl);
   const renouvellement = p.variante === "renouvellement";
+  const relance = estRelanceVigilance(p);
   return (
     <EmailLayout
       famille="B"
       preview={t.preview}
-      title={t.title}
+      title={relance ? t.titleRelance : t.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"
@@ -1082,7 +1097,7 @@ export function ApporteurVigilanceEmail({ locale, payload }: Props) {
     >
       <Text style={emailStyles.paragraphStyle}>{bonjour(prenomDe(p))}</Text>
       <Text style={emailStyles.paragraphStyle}>
-        {renouvellement ? t.renouvellement : t.premiere}
+        {renouvellement ? t.renouvellement : relance ? t.premiereRelance : t.premiere}
       </Text>
       {(renouvellement ? t.documentsRenouvellement : t.documents).map((d) => (
         <Text key={d} style={puce}>
@@ -1521,9 +1536,8 @@ function decouperAutourDuBouton(
   return { avant: net(paragraphes.slice(0, pos)), apres: net(paragraphes.slice(pos + 1)) };
 }
 
-/** La salutation rejoint le premier paragraphe (ou reste seule s'il n'y a rien avant le bouton). */
-const avecSalutation = (salut: string, paragraphes: string[]): string[] =>
-  paragraphes.length > 0 ? [`${salut} ${paragraphes[0]}`, ...paragraphes.slice(1)] : [salut];
+/** La salutation ouvre le message, SEULE sur sa ligne : une seule forme pour toute la famille apporteur. */
+const avecSalutation = (salut: string, paragraphes: string[]): string[] => [salut, ...paragraphes];
 
 export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
   const p = payload as Payload;
@@ -1547,7 +1561,6 @@ export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
       {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
       {...(apres.length > 0 ? { apresCta: <TexteLibre paragraphes={apres} /> } : {})}
     >
-      {/* Salutation et première phrase sur la MÊME ligne (résumés de boîte de réception). */}
       <TexteLibre paragraphes={avecSalutation(bonjour(prenom), avant)} />
     </EmailLayout>
   );

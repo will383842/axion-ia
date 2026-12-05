@@ -278,6 +278,14 @@ export function truncateMetaDescription(d: string, max = META_DESCRIPTION_MAX): 
 // artificiellement avec du remplissage creux — on s'appuie sur des données déjà
 // présentes (title de l'article, suffixe de marque, excerpt/directAnswer).
 
+/**
+ * La marque est-elle déjà dans le titre ? Reconnaît « Axion-IA » et « Axion IA » (espace,
+ * espace insécable) : vérification en ligne du 04/12/2026, point 6 (marque doublée).
+ */
+function porteLaMarque(t: string): boolean {
+  return /Axion[-\s\u00a0\u202f]IA/i.test(t);
+}
+
 const TITLE_BRAND_SUFFIX = " · Axion-IA";
 /** En dessous, le metaTitle est considéré absent/cassé → fallback sur le title. */
 const META_TITLE_MISSING_BELOW = 30;
@@ -304,7 +312,7 @@ export function ensureArticleMetaTitle(
   // GEO-057 — `endsWith` laissait passer « … Axion-IA … » et fabriquait un
   // deuxième « · Axion-IA ». La marque ne doit apparaître qu'UNE fois, où
   // qu'elle soit déjà.
-  if (base.includes("Axion-IA")) return base;
+  if (porteLaMarque(base)) return base;
   const suffixed = `${base}${TITLE_BRAND_SUFFIX}`;
   return suffixed.length <= META_TITLE_MAX ? suffixed : base;
 }
@@ -448,7 +456,6 @@ export async function buildProductMetadata({
   // par ` · Axion-IA` contient « Axion-IA », donc le comportement existant est
   // conservé au bit près. Aucun titre ne perd sa marque : on cesse seulement de
   // l'écrire deux fois.
-  const BRAND = "Axion-IA";
   // P0 qualité 2026-06-25 — filet de sécurité longueur titre pour les ARTICLES
   // uniquement (ogType="article"). Si le titre fourni est court (< 45 car), on le
   // suffixe «  · Axion-IA » sans dépasser 60 car. Déterministe, ne touche que les
@@ -459,9 +466,7 @@ export async function buildProductMetadata({
   const suffixeDeborde =
     ogType === "article" && effectiveTitle.length + TITLE_BRAND_SUFFIX.length > META_TITLE_MAX;
   const resolvedTitle: NonNullable<Metadata["title"]> =
-    effectiveTitle.includes(BRAND) || suffixeDeborde
-      ? { absolute: effectiveTitle }
-      : effectiveTitle;
+    porteLaMarque(effectiveTitle) || suffixeDeborde ? { absolute: effectiveTitle } : effectiveTitle;
   // Sprint Web Vitals fix 2026-05-17 — normalize canonical (strip trailing
   // slash sauf root pour éviter Lighthouse `canonical` audit fail).
   // Next.js 16 defaults trailingSlash=false : `/fr/` doit pointer canonical
@@ -2225,7 +2230,7 @@ interface ReviewJsonLdInput {
    * comme host d'avis (« Type d'objet non valide pour itemReviewed »). Cf. SSOT
    * `service-lines.ts` (types productisés).
    */
-  itemReviewed: { type: "Product" | "Course" | "Organization"; name: string };
+  itemReviewed: { type: "Organization"; name: string };
   /** Date in ISO format. */
   datePublished?: string;
 }
@@ -2253,6 +2258,7 @@ export function buildReviewJsonLd({
   return {
     "@context": "https://schema.org",
     "@type": itemReviewed.type,
+    "@id": `${SITE_URL}/#organization`,
     name: itemReviewed.name,
     review: {
       "@type": "Review",

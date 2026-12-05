@@ -43,6 +43,7 @@ import {
 import { listFaqs, isFaqItemIndexable } from "@/lib/knowledge/readers";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
 import { prisma } from "@/lib/prisma";
+import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
 import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-io";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
@@ -80,6 +81,7 @@ import { barometreEstPublic } from "@/content/barometre-2027/donnees";
 import { communiqueIndexable } from "@/server/press/indexabilite";
 import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
 import { hubGuidesEstIndexable } from "@/server/content-gen/guides/hub-indexable";
+import { avisPublies } from "@/server/reviews/presence";
 
 // Next.js 16 sitemap-index pattern via `generateSitemaps()`.
 //
@@ -258,6 +260,11 @@ const EXCLUDED_FROM_INDEX: ReadonlyArray<PathnameKey> = [
   "/audit/tpe-1-jour",
   // Questionnaire du Baromètre 2027 : diffusé par lien, `noindex`, collecte permanente, sans date de fin.
   "/questionnaire-barometre-ia-2027",
+  // Vérification en ligne du 04/12/2026 : pages formulaire/utilitaire dont la balise robots est
+  // `noindex` sans condition. Le sitemap suit la balise (jamais l'inverse).
+  "/vivier-opposition",
+  "/candidature/supprimer",
+  "/completer-ma-candidature",
 ];
 
 function isSlugTemplate(key: PathnameKey): boolean {
@@ -607,7 +614,39 @@ function filterEnIfDisabled(entries: MetadataRoute.Sitemap): MetadataRoute.Sitem
     });
 }
 
+/**
+ * Garde-fou final (audit Search Console du 05/12/2026 : 48 adresses `noindex` listées dans les
+ * plans du site). Un plan du site ne liste que des pages indexables : on retire ici toute URL
+ * dont la page est `noindex` par la règle Edge (`isNoindexStubRoute`, même source que l'en-tête
+ * `X-Robots-Tag`) ou qui est une action de téléchargement (`/telecharger`, `/download`), jamais
+ * une page. Aucune page n'est supprimée ni modifiée : seule sa déclaration au plan disparaît.
+ */
+export function estIndexableAuPlan(
+  url: string,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  let chemin: string;
+  try {
+    chemin = new URL(url).pathname;
+  } catch {
+    return false;
+  }
+  if (/\/(telecharger|download)(\/|$)/.test(chemin)) return false;
+  // `env` : la porte de qualité des villes (drapeau `VILLES_PORTE_QUALITE_ACTIVE`) décide, comme
+  // l'en-tête Edge. Sans lui, une ville publiable listée par `buildServicesVillesSitemap` serait
+  // retirée à tort dès que le drapeau est allumé.
+  return !isNoindexStubRoute(chemin, env);
+}
+
 export default async function sitemap(props: {
+  id: Promise<string>;
+  strict?: boolean;
+}): Promise<MetadataRoute.Sitemap> {
+  const entrees = await construireSitemap(props);
+  return entrees.filter((e) => estIndexableAuPlan(e.url));
+}
+
+async function construireSitemap(props: {
   id: Promise<string>;
   /**
    * Mode strict (lot 9 audit blog 2026-10-24) : pour l'id `blog`, une base
@@ -631,6 +670,7 @@ export default async function sitemap(props: {
           await hubGuidesEstIndexable(),
           await fichesEquipeSitemap(),
           await dateDernierArticleBlog(),
+          await avisPublies(),
         ),
       );
     case "blog":
@@ -822,10 +862,14 @@ function buildPagesSitemap(
   hubGuidesIndexable = true,
   fichesEquipe: ReadonlyArray<{ slug: string; lastModified: Date }> = [],
   dernierArticleBlog: Date | null = null,
+  avisAffiches = true,
 ): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
   for (const key of Object.keys(routing.pathnames) as PathnameKey[]) {
     if (EXCLUDED_FROM_INDEX.includes(key)) continue;
+    // Vérification en ligne du 04/12/2026 : `/fr/avis` répond 404 tant qu'aucun avis n'est publié
+    // (règle automatique de `avisPublies`) mais figurait dans pages.xml. Il revient seul au 1er avis.
+    if (key === "/avis" && !avisAffiches) continue;
     if (isSlugTemplate(key)) continue;
     // V1-17 : hub /guides vide = noindex, donc hors pages.xml (revient seul avec le 1er guide).
     if (key === "/guides" && !hubGuidesIndexable) continue;
@@ -1081,7 +1125,15 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
       .findMany({
         where: {
           slug: { in: [...DB_BLOG_CATEGORY_SLUGS] },
-          articles: { some: { status: "published", isNews: false } },
+          // Même règle que la page `/blog/categorie/<slug>` : une catégorie sans article
+          // traduit en FR est `noindex` côté page, donc absente du plan.
+          articles: {
+            some: {
+              status: "published",
+              isNews: false,
+              translations: { some: { locale: "fr" } },
+            },
+          },
         },
         select: { slug: true },
       })

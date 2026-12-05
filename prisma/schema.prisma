@@ -1429,6 +1429,26 @@ model CustomerReview {
   consentVersion  String? @map("consent_version") @db.VarChar(60)
   source          String  @default("form") @db.VarChar(20)
 
+  // Chantier « Avis » (L0) — colonnes ajoutées, toutes nullables ou avec défaut
+  /// Prestation notée (7 valeurs, CHECK SQL ; voir src/lib/reviews/offres.ts). Remplace la lecture de `serviceLine`.
+  offre                 String?           @map("offre") @db.VarChar(40)
+  /// Mois de l'expérience (1er du mois).
+  dateExperience        DateTime?         @map("date_experience") @db.Date
+  /// "spontane" | "invitation"
+  origine               String            @default("spontane") @map("origine") @db.VarChar(20)
+  invitationId          String?           @unique @map("invitation_id") @db.Uuid
+  /// Choix de l'auteur ; true pour les avis existants.
+  entrepriseAffichee    Boolean           @default(true) @map("entreprise_affichee")
+  motifRefus            String?           @map("motif_refus") @db.VarChar(40)
+  motifRefusNotifieAt   DateTime?         @map("motif_refus_notifie_at")
+  /// Posée une fois, jamais réécrite ; `publishedAt` devient la date de mise à jour de publication.
+  premierePublicationAt DateTime?         @map("premiere_publication_at")
+  /// Fonction (métier) de l'auteur, affichée avec son accord.
+  authorRole            String?           @map("author_role") @db.VarChar(80)
+  /// "1_9" | "10_49" | "50_249" | "250_plus" (CHECK SQL).
+  companySize           String?           @map("company_size") @db.VarChar(20)
+  invitation            ReviewInvitation? @relation("CustomerReviewInvitation", fields: [invitationId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -1441,7 +1461,104 @@ model CustomerReview {
   @@index([regionSlug])
   @@index([clientSector])
   @@index([serviceLine])
+  @@index([offre])
   @@map("customer_reviews")
+}
+
+/// Avis des collaborateurs — table STRICTEMENT séparée de `customer_reviews` (jamais de jointure,
+/// jamais dans la note ni dans le balisage d'étoiles des avis clients). Pas de tri éditorial.
+/// rgpd: dossier-client — export et neutralisation : src/lib/rgpd-avis.ts ; durées : src/server/reviews/purge.ts
+model CollaboratorReview {
+  id   String @id @default(uuid()) @db.Uuid
+  slug String @unique @db.VarChar(200)
+
+  auteurPrenom        String    @map("auteur_prenom") @db.VarChar(80)
+  auteurInitiale      String    @map("auteur_initiale") @db.VarChar(4)
+  /// "apporteur" | "formateur" (CHECK SQL ; voir src/lib/reviews/roles.ts)
+  role                String    @db.VarChar(30)
+  villeNom            String?   @map("ville_nom") @db.VarChar(120)
+  /// Mois de contresignature (1er du mois).
+  collaborateurDepuis DateTime? @map("collaborateur_depuis") @db.Date
+
+  note        Int // 1..5 (CHECK SQL)
+  titre       String? @db.VarChar(160)
+  commentaire String  @db.Text
+
+  // Photo facultative (C2) : stockage privé avant validation, URL publique après.
+  photoStoragePath String? @map("photo_storage_path") @db.VarChar(512)
+  photoUrl         String? @map("photo_url") @db.VarChar(512)
+  photoAlt         String? @map("photo_alt") @db.VarChar(255)
+
+  reponse    String?   @db.Text
+  reponduAt  DateTime? @map("repondu_at")
+  reponduPar String?   @map("repondu_par") @db.VarChar(120)
+
+  status                CustomerReviewStatus @default(pending)
+  moderePar             String?              @map("modere_par") @db.VarChar(120)
+  modereAt              DateTime?            @map("modere_at")
+  motifRefus            String?              @map("motif_refus") @db.VarChar(40)
+  motifRefusNotifieAt   DateTime?            @map("motif_refus_notifie_at")
+  premierePublicationAt DateTime?            @map("premiere_publication_at")
+  publishedAt           DateTime?            @map("published_at")
+
+  invitationId String           @unique @map("invitation_id") @db.Uuid
+  invitation   ReviewInvitation @relation("CollaboratorReviewInvitation", fields: [invitationId], references: [id])
+
+  // RGPD (jamais exposé publiquement)
+  contactEmailEnc String? @map("contact_email_enc") @db.Text
+  consentVersion  String? @map("consent_version") @db.VarChar(60)
+  ipHash          String? @map("ip_hash") @db.VarChar(64)
+  /// Rattachement pour l'effacement RGPD.
+  entiteType      String? @map("entite_type") @db.VarChar(40)
+  entiteId        String? @map("entite_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status, premierePublicationAt(sort: Desc)])
+  @@index([role, status])
+  @@map("collaborator_reviews")
+}
+
+/// Invitation à donner un avis (client ou collaborateur). Un lien signé (src/lib/reviews/jeton-invitation.ts)
+/// pointe vers une ligne ; un seul avis par invitation. Idempotence : une invitation par (public, motif, entité).
+/// rgpd: dossier-client — export et neutralisation : src/lib/rgpd-avis.ts ; durées : src/server/reviews/purge.ts
+model ReviewInvitation {
+  id          String  @id @default(uuid()) @db.Uuid
+  /// "client" | "collaborateur"
+  publicCible String  @map("public") @db.VarChar(20)
+  role        String? @db.VarChar(30)
+  /// "contresignature" | "prestation_livree" | "manuel"
+  motif       String  @db.VarChar(30)
+  entiteType  String? @map("entite_type") @db.VarChar(40)
+  entiteId    String? @map("entite_id") @db.Uuid
+  offre       String? @db.VarChar(40)
+
+  emailEnc       String    @map("email_enc") @db.Text
+  emailHash      String    @map("email_hash") @db.VarChar(64)
+  prenomEnc      String?   @map("prenom_enc") @db.Text
+  entreprise     String?   @db.VarChar(200)
+  dateExperience DateTime? @map("date_experience") @db.Date
+
+  creeAt          DateTime  @default(now()) @map("cree_at")
+  envoyeeAt       DateTime? @map("envoyee_at")
+  relanceAt       DateTime? @map("relance_at")
+  relanceCount    Int       @default(0) @map("relance_count")
+  utiliseeAt      DateTime? @map("utilisee_at")
+  expireAt        DateTime  @map("expire_at")
+  revoqueeAt      DateTime? @map("revoquee_at")
+  /// "remise_temoignage" | "client_refuse" | "litige" | "autre" (bouton « Ne pas solliciter »)
+  revocationMotif String?   @map("revocation_motif") @db.VarChar(40)
+  creePar         String?   @map("cree_par") @db.VarChar(120)
+
+  avisClient        CustomerReview?     @relation("CustomerReviewInvitation")
+  avisCollaborateur CollaboratorReview? @relation("CollaboratorReviewInvitation")
+
+  @@unique([publicCible, motif, entiteType, entiteId], map: "review_invitations_public_motif_entite_key")
+  @@index([emailHash])
+  @@index([emailHash, creeAt], map: "review_invitations_email_hash_cree_at_idx")
+  @@index([publicCible, utiliseeAt, revoqueeAt, expireAt], map: "review_invitations_balayage_idx")
+  @@map("review_invitations")
 }
 
 // ============================================================
@@ -3830,11 +3947,11 @@ model ImageAsset {
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
 
-  category     ImageCategory?          @relation(fields: [categoryId], references: [id])
-  translations ImageAssetTranslation[]
-  tags         ImageAssetTag[]
-  usageLogs    ImageUsageLog[]
-  downloadLogs ImageDownloadLog[]
+  category        ImageCategory?          @relation(fields: [categoryId], references: [id])
+  translations    ImageAssetTranslation[]
+  tags            ImageAssetTag[]
+  usageLogs       ImageUsageLog[]
+  downloadLogs    ImageDownloadLog[]
   epinglesSurPage EpingleSurPage[]
 
   @@index([isActive, categoryId, sortOrder])
@@ -5401,6 +5518,7 @@ model Client {
   rapportsAvantAudit       RapportAvantAudit[]
   /// E-mails écrits à la main vers cette fiche (relation seule ; RESTRICT).
   emailsManuels            EmailManuel[]             @relation("EmailManuelClient")
+  garantiesJourneeIa       GarantieJourneeIa[]
 
   @@index([statut])
   @@index([nafCode])
@@ -5410,7 +5528,6 @@ model Client {
   // fiche absorbée par une fusion garde ses pièces et son SIREN.
   @@index([siren])
   @@map("clients")
-  garantiesJourneeIa GarantieJourneeIa[]
 }
 
 /// Devis commercial (CRM). Lignes snapshot ; pas de prix catalogue dupliqué.
@@ -5508,16 +5625,16 @@ model Devis {
 
   /// Lot 4 — signature qui porte le choix retenu (`formuleRetenue` / `choixRetenu` ci-dessus sont
   /// posés avec elle, UNE fois, à l'acceptation).
-  choixSignatureId String?            @map("choix_signature_id") @db.Uuid
-  choixSignature   DocumentSignature? @relation("DevisChoixSignature", fields: [choixSignatureId], references: [id], onDelete: Restrict)
-  commandeConsole  ConsoleCommande?
+  choixSignatureId   String?             @map("choix_signature_id") @db.Uuid
+  choixSignature     DocumentSignature?  @relation("DevisChoixSignature", fields: [choixSignatureId], references: [id], onDelete: Restrict)
+  commandeConsole    ConsoleCommande?
+  garantiesJourneeIa GarantieJourneeIa[]
 
   @@index([clientId])
   @@index([statut])
   @@index([documentGenereId])
   @@index([choixSignatureId])
   @@map("devis")
-  garantiesJourneeIa GarantieJourneeIa[]
 }
 
 /// Bibliothèque des textes du devis à formules (avantages, inconvénients, prérequis,
@@ -8794,9 +8911,11 @@ model FactureFormation {
   createdAt                     DateTime                     @default(now()) @map("created_at")
   updatedAt                     DateTime                     @updatedAt @map("updated_at")
 
-  payments          Payment[]
-  dossierPayeurs    DossierPayeur[]
-  relancesProposees RelanceProposee[]
+  payments                  Payment[]
+  dossierPayeurs            DossierPayeur[]
+  relancesProposees         RelanceProposee[]
+  garantiesJourneeIaFacture GarantieJourneeIa[] @relation("GarantieJourneeIaFacture")
+  garantiesJourneeIaAvoir   GarantieJourneeIa[] @relation("GarantieJourneeIaAvoir")
 
   @@index([sessionId])
   @@index([enrollmentId])
@@ -8812,8 +8931,6 @@ model FactureFormation {
   @@index([statut, emiseAt])
   @@index([echeanceAt])
   @@map("factures_formation")
-  garantiesJourneeIaFacture GarantieJourneeIa[] @relation("GarantieJourneeIaFacture")
-  garantiesJourneeIaAvoir   GarantieJourneeIa[] @relation("GarantieJourneeIaAvoir")
 }
 
 // ============================================================
@@ -12913,6 +13030,7 @@ model AuditMission {
   facturesFormation    FactureFormation[]
   dossiersFinancement  DossierFinancement[]
   auditTerrainSessions AuditTerrainSession[]
+  garantiesJourneeIa   GarantieJourneeIa[]
 
   @@index([clientId])
   @@index([devisId])
@@ -12921,7 +13039,6 @@ model AuditMission {
   @@index([dateDebut])
   @@index([dateDebut, dateFin])
   @@map("audit_missions")
-  garantiesJourneeIa GarantieJourneeIa[]
 }
 
 /// QR codes dynamiques (onglet admin "QR codes & liens").
@@ -16571,9 +16688,9 @@ model ApporteurReseau {
   creeAt                        DateTime              @default(now()) @map("cree_at") @db.Timestamptz(3)
   majAt                         DateTime              @updatedAt @map("maj_at") @db.Timestamptz(3)
 
-  pieces        PieceApporteur[]
-  presentations PresentationEntreprise[]
-  commissions   CommissionApporteur[]
+  pieces          PieceApporteur[]
+  presentations   PresentationEntreprise[]
+  commissions     CommissionApporteur[]
   relevesMensuels ReleveMensuelApporteur[]
 
   @@index([statut])
@@ -16608,6 +16725,42 @@ model ApporteurMessageRecu {
   @@index([apporteurId, receivedAt])
   @@index([fromEmailHash])
   @@map("apporteur_messages_recus")
+}
+
+/// Historique des connexions d'un apporteur à son espace (plan 2026-12-04, ACCES-ESPACE-…).
+/// Une ligne = une VISITE (pages à moins de 30 min d'écart, même appareil) ou un événement
+/// (échec, déconnexion, lien demandé). Sans clé étrangère (fenêtre app/worker, effacement RGPD).
+/// IP jamais en clair (`hashIp`), navigateur résumé sans version.
+/// Au bout de 12 mois (worker de rétention, `allegeeAt`) comme à l'effacement RGPD à la demande : empreinte d'IP,
+/// appareil, système, navigateur, pays et ville vidés ; la ligne reste, rattachée au dossier (la notice le dit ;
+/// aucune ligne n'est supprimée).
+/// rgpd: dossier-client
+model ApporteurConnexion {
+  id          String    @id @default(uuid()) @db.Uuid
+  apporteurId String    @map("apporteur_id") @db.Uuid
+  /// ouverture | echec_ancien_lien | echec_lien_invalide | echec_espace_ferme | deconnexion | lien_demande
+  evenement   String    @db.VarChar(30)
+  debutAt     DateTime  @default(now()) @map("debut_at") @db.Timestamptz(3)
+  /// Dernière page de la visite (ou dernière tentative regroupée). Nul = événement ponctuel.
+  finAt       DateTime? @map("fin_at") @db.Timestamptz(3)
+  /// Pages vues (ouverture) ou tentatives regroupées (échec).
+  nombre      Int       @default(1)
+  /// telephone | tablette | ordinateur | inconnu
+  appareil    String?   @db.VarChar(20)
+  systeme     String?   @db.VarChar(30)
+  navigateur  String?   @db.VarChar(30)
+  /// Logiciel de messagerie, robot, aperçu de lien : masqué par défaut dans la console.
+  automatique Boolean   @default(false)
+  pays        String?   @db.Char(2)
+  ville       String?   @db.VarChar(80)
+  ipHash      String?   @map("ip_hash") @db.VarChar(16)
+  versionLien Int?      @map("version_lien")
+  /// Allègement ou mise à l'écart (effacement RGPD) : date où les colonnes descriptives ont été vidées.
+  allegeeAt   DateTime? @map("allegee_at") @db.Timestamptz(3)
+
+  @@index([apporteurId, debutAt(sort: Desc)])
+  @@index([debutAt])
+  @@map("apporteur_connexions")
 }
 
 /// SIRET de l'établissement sous lequel l'apporteur apporte des affaires (2026-10-08) : plusieurs
@@ -16784,16 +16937,16 @@ model DevisEtablissement {
 /// « Remettre dans le réseau » supprime la ligne (l'historique vit dans le journal d'audit).
 /// rgpd: technique — état « retiré du réseau » d'un dossier : identifiant, date, administrateur auteur et motif du classement (texte libre de l'administrateur, sans donnée de la personne)
 model ApporteurReseauRetrait {
-  apporteurId String   @id @map("apporteur_id") @db.Uuid
-  retireAt    DateTime @default(now()) @map("retire_at") @db.Timestamptz(3)
+  apporteurId String    @id @map("apporteur_id") @db.Uuid
+  retireAt    DateTime  @default(now()) @map("retire_at") @db.Timestamptz(3)
   /// Identifiant de l'administrateur qui a retiré la fiche.
-  retirePar   String?  @map("retire_par") @db.VarChar(64)
+  retirePar   String?   @map("retire_par") @db.VarChar(64)
   /// Motif du classement (L2, 2026-11-25), 3 à 500 caractères. Nul pour les lignes d'avant.
-  motif       String?  @db.Text
+  motif       String?   @db.Text
   /// Plan 39-2 : date de la remise dans le réseau (la ligne est gardée, jamais supprimée). Nul = toujours classée.
   remisLe     DateTime? @map("remis_le") @db.Timestamptz(3)
   /// Plan 39-2 : administrateur qui a remis la fiche dans le réseau.
-  remisPar    String?  @map("remis_par") @db.VarChar(64)
+  remisPar    String?   @map("remis_par") @db.VarChar(64)
 
   @@map("apporteur_reseau_retrait")
 }
@@ -16994,6 +17147,45 @@ model ApporteurDocumentRemis {
   @@map("apporteur_documents_remis")
 }
 
+/// Versions d'un document envoyé aux apporteurs dont l'identifiant n'est PAS accepté par le CHECK figé de
+/// `documents_annexes_versions` (aujourd'hui : fiche-loi-ia). Même forme, mêmes garanties : clé de stockage immuable
+/// dérivée de l'empreinte, ajout seul, seule `retireeAt` passe de NULL à une date. Migration additive (table neuve).
+/// rgpd: technique — identifiant de document, empreinte, clé de stockage, taille, dates ; aucune donnée personnelle
+model DocumentEnvoyeVersion {
+  id         String    @id @default(uuid()) @db.Uuid
+  /// Identifiant de document (CHECK de format) : fiche-loi-ia aujourd'hui.
+  documentId String    @map("document_id") @db.VarChar(40)
+  sha256     String    @db.Char(64)
+  cleR2      String    @unique(map: "documents_envoyes_versions_cle_r2_key") @map("cle_r2") @db.VarChar(300)
+  taille     Int
+  deposeAt   DateTime  @default(now()) @map("depose_at") @db.Timestamptz(3)
+  deposePar  String?   @map("depose_par") @db.VarChar(64)
+  retireeAt  DateTime? @map("retiree_at") @db.Timestamptz(3)
+
+  @@unique([documentId, sha256], map: "documents_envoyes_versions_document_id_sha256_key")
+  @@index([documentId, deposeAt], map: "documents_envoyes_versions_document_id_depose_at_idx")
+  @@map("documents_envoyes_versions")
+}
+
+/// Ce qui a été REMIS à un apporteur pour les documents de `documents_envoyes_versions`. Ajout seul (déclencheurs).
+/// rgpd: technique — identifiant d'apporteur, de document, empreinte, contexte et dates ; aucun nom, e-mail ni téléphone
+model DocumentEnvoyeRemis {
+  id            String   @id @default(uuid()) @db.Uuid
+  apporteurId   String   @map("apporteur_id") @db.Uuid
+  documentId    String   @map("document_id") @db.VarChar(40)
+  versionSha256 String   @map("version_sha256") @db.Char(64)
+  cleR2         String   @map("cle_r2") @db.VarChar(300)
+  /// contrat_signe | renvoi_contrat | lien_dossier (CHECK)
+  contexte      String   @db.VarChar(30)
+  emailJobId    String?  @map("email_job_id") @db.VarChar(120)
+  remisAt       DateTime @default(now()) @map("remis_at") @db.Timestamptz(3)
+
+  @@unique([apporteurId, documentId, versionSha256, contexte, emailJobId], map: "documents_envoyes_remis_apporteur_document_version_contexte_key")
+  @@index([apporteurId, remisAt], map: "documents_envoyes_remis_apporteur_id_remis_at_idx")
+  @@index([documentId, versionSha256], map: "documents_envoyes_remis_document_id_version_sha256_idx")
+  @@map("documents_envoyes_remis")
+}
+
 enum TypePieceApporteur {
   identite
   rib
@@ -17022,28 +17214,28 @@ enum StatutPieceApporteur {
 /// 6 mois après un refus, 24 mois pour un dossier jamais signé) ou le droit à l'effacement les efface.
 /// rgpd: dossier-client
 model PieceApporteur {
-  id          String               @id @default(uuid()) @db.Uuid
-  apporteurId String               @map("apporteur_id") @db.Uuid
-  apporteur   ApporteurReseau      @relation(fields: [apporteurId], references: [id], onDelete: Restrict)
-  type        TypePieceApporteur
-  statut      StatutPieceApporteur @default(deposee)
+  id                String               @id @default(uuid()) @db.Uuid
+  apporteurId       String               @map("apporteur_id") @db.Uuid
+  apporteur         ApporteurReseau      @relation(fields: [apporteurId], references: [id], onDelete: Restrict)
+  type              TypePieceApporteur
+  statut            StatutPieceApporteur @default(deposee)
   /// Motif « à retransmettre » : illisible, perimee, mauvais_nom, incomplete, autre.
-  motif       String?              @db.VarChar(40)
-  nomFichier  String               @map("nom_fichier") @db.VarChar(200)
-  typeMime    String               @map("type_mime") @db.VarChar(80)
-  taille      Int
-  sha256      String               @db.Char(64)
+  motif             String?              @db.VarChar(40)
+  nomFichier        String               @map("nom_fichier") @db.VarChar(200)
+  typeMime          String               @map("type_mime") @db.VarChar(80)
+  taille            Int
+  sha256            String               @db.Char(64)
   /// Validité (attestation de vigilance : 6 mois).
-  expireAt    DateTime?            @map("expire_at") @db.Timestamptz(3)
-  deposeeAt   DateTime             @default(now()) @map("deposee_at") @db.Timestamptz(3)
-  verifieeAt  DateTime?            @map("verifiee_at") @db.Timestamptz(3)
-  purgeeAt    DateTime?            @map("purgee_at") @db.Timestamptz(3)
+  expireAt          DateTime?            @map("expire_at") @db.Timestamptz(3)
+  deposeeAt         DateTime             @default(now()) @map("deposee_at") @db.Timestamptz(3)
+  verifieeAt        DateTime?            @map("verifiee_at") @db.Timestamptz(3)
+  purgeeAt          DateTime?            @map("purgee_at") @db.Timestamptz(3)
   /// Remplacée par un nouveau dépôt du même type.
-  remplaceeAt DateTime?            @map("remplacee_at") @db.Timestamptz(3)
+  remplaceeAt       DateTime?            @map("remplacee_at") @db.Timestamptz(3)
   /// Libellé libre, pour le type `autre` (validé côté serveur, 2 à 120 caractères).
-  libelle     String?              @db.VarChar(120)
+  libelle           String?              @db.VarChar(120)
   /// Admin qui a déposé la pièce ; `null` = déposée par l'apporteur. Sans clé étrangère (jamais bloquant).
-  deposeeParAdminId String?        @map("deposee_par_admin_id") @db.Uuid
+  deposeeParAdminId String?              @map("deposee_par_admin_id") @db.Uuid
 
   contenu PieceApporteurContenu?
 
@@ -17214,46 +17406,46 @@ enum StatutReleveMensuel {
 /// rectificatif (`rang` + 1). Conservation alignée sur les autofactures : 10 ans après la clôture de l'exercice (L.123-22).
 /// rgpd: technique — montants, numéros de pièces et dénomination de l'entreprise présentée ; aucun contact de l'entreprise, aucune coordonnée de l'apporteur (elles ne figurent que dans le PDF)
 model ReleveMensuelApporteur {
-  id                String              @id @default(uuid()) @db.Uuid
+  id                String                   @id @default(uuid()) @db.Uuid
   /// REL-AAAA-MM-NNNN[-Rk], série distincte d'AXI-APP.
-  numero            String              @unique @db.VarChar(40)
-  apporteurId       String              @map("apporteur_id") @db.Uuid
-  apporteur         ApporteurReseau     @relation(fields: [apporteurId], references: [id], onDelete: Restrict)
+  numero            String                   @unique @db.VarChar(40)
+  apporteurId       String                   @map("apporteur_id") @db.Uuid
+  apporteur         ApporteurReseau          @relation(fields: [apporteurId], references: [id], onDelete: Restrict)
   /// AAAA-MM (mois de Paris).
-  periode           String              @db.Char(7)
+  periode           String                   @db.Char(7)
   /// 0 = origine ; k = k-ième rectificatif.
-  rang              Int                 @default(0)
-  rectifieId        String?             @map("rectifie_id") @db.Uuid
+  rang              Int                      @default(0)
+  rectifieId        String?                  @map("rectifie_id") @db.Uuid
   rectifie          ReleveMensuelApporteur?  @relation("ReleveRectifie", fields: [rectifieId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   rectificatifs     ReleveMensuelApporteur[] @relation("ReleveRectifie")
-  statut            StatutReleveMensuel @default(prepare)
-  formatVersion     Int                 @default(1) @map("format_version")
+  statut            StatutReleveMensuel      @default(prepare)
+  formatVersion     Int                      @default(1) @map("format_version")
   /// 1er M+1 00:00 Paris : instant de coupure du relevé (plan § 5.2).
-  coupureAt         DateTime            @map("coupure_at") @db.Timestamptz(3)
+  coupureAt         DateTime                 @map("coupure_at") @db.Timestamptz(3)
   contenu           Json
   /// sha256 du JSON canonique de `contenu`.
-  empreinteSha256   String              @map("empreinte_sha256") @db.Char(64)
+  empreinteSha256   String                   @map("empreinte_sha256") @db.Char(64)
   /// apporteurs/releves/<apporteurId>/<numero>-<empreinte8>.pdf : contient le numéro, jamais réécrite après l'envoi.
-  pdfR2Key          String?             @map("pdf_r2_key") @db.VarChar(300)
-  pdfSha256         String?             @map("pdf_sha256") @db.Char(64)
+  pdfR2Key          String?                  @map("pdf_r2_key") @db.VarChar(300)
+  pdfSha256         String?                  @map("pdf_sha256") @db.Char(64)
   /// Totaux dénormalisés pour les statistiques (centimes ; jamais relus pour réémettre).
-  nbLignes          Int                 @default(0) @map("nb_lignes")
-  facturesHtCents   Int                 @default(0) @map("factures_ht_cents")
-  avoirsHtCents     Int                 @default(0) @map("avoirs_ht_cents")
-  viresTtcCents     Int                 @default(0) @map("vires_ttc_cents")
-  enAttenteHtCents  Int                 @default(0) @map("en_attente_ht_cents")
-  cumulAnneeHtCents Int                 @default(0) @map("cumul_annee_ht_cents")
-  emailJobId        String?             @unique @map("email_job_id") @db.VarChar(120)
-  prepareAt         DateTime            @default(now()) @map("prepare_at") @db.Timestamptz(3)
-  prisAt            DateTime?           @map("pris_at") @db.Timestamptz(3)
-  envoyeAt          DateTime?           @map("envoye_at") @db.Timestamptz(3)
+  nbLignes          Int                      @default(0) @map("nb_lignes")
+  facturesHtCents   Int                      @default(0) @map("factures_ht_cents")
+  avoirsHtCents     Int                      @default(0) @map("avoirs_ht_cents")
+  viresTtcCents     Int                      @default(0) @map("vires_ttc_cents")
+  enAttenteHtCents  Int                      @default(0) @map("en_attente_ht_cents")
+  cumulAnneeHtCents Int                      @default(0) @map("cumul_annee_ht_cents")
+  emailJobId        String?                  @unique @map("email_job_id") @db.VarChar(120)
+  prepareAt         DateTime                 @default(now()) @map("prepare_at") @db.Timestamptz(3)
+  prisAt            DateTime?                @map("pris_at") @db.Timestamptz(3)
+  envoyeAt          DateTime?                @map("envoye_at") @db.Timestamptz(3)
   /// "console:<adminId>" (jamais "automatique" avant le lot 5).
-  envoyePar         String?             @map("envoye_par") @db.VarChar(60)
-  lotId             String?             @map("lot_id") @db.Uuid
-  motifEcart        String?             @map("motif_ecart") @db.VarChar(300)
-  erreur            String?             @db.VarChar(300)
-  creeAt            DateTime            @default(now()) @map("cree_at") @db.Timestamptz(3)
-  majAt             DateTime            @updatedAt @map("maj_at") @db.Timestamptz(3)
+  envoyePar         String?                  @map("envoye_par") @db.VarChar(60)
+  lotId             String?                  @map("lot_id") @db.Uuid
+  motifEcart        String?                  @map("motif_ecart") @db.VarChar(300)
+  erreur            String?                  @db.VarChar(300)
+  creeAt            DateTime                 @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt             DateTime                 @updatedAt @map("maj_at") @db.Timestamptz(3)
 
   @@unique([apporteurId, periode, rang])
   @@index([periode, statut])
@@ -19705,8 +19897,8 @@ model TeamMember {
   /// Date à laquelle la fiche cachée sera effacée (retrait + 30 jours) ; null = aucune échéance.
   effacementPrevuAt       DateTime? @map("effacement_prevu_at") @db.Timestamptz(3)
 
-  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   invites     TeamQuestionnaireInvite[]
   submissions TeamQuestionnaireSubmission[]
@@ -19827,19 +20019,19 @@ model RobotIaJour {
 /// `question_id` + `version` désignent la question de la liste validée par Will.
 /// rgpd: technique — questions génériques de dirigeants et URL publiques citées ; aucune donnée sur une personne
 model GeoPanelReponse {
-  id             Int      @id @default(autoincrement())
-  date           DateTime @db.Date
-  questionId     String   @map("question_id") @db.VarChar(20)
-  version        String   @db.VarChar(20)
-  moteur         String   @db.VarChar(40)
-  question       String   @db.VarChar(300)
-  urlsCitees     Json     @default("[]") @map("urls_citees")
-  domainesCites  Json     @default("[]") @map("domaines_cites")
-  presente       Boolean  @default(false)
-  rang           Int?
-  nbRecherches   Int      @default(0) @map("nb_recherches")
-  coutUsd        Float    @default(0) @map("cout_usd")
-  creeLe         DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+  id            Int      @id @default(autoincrement())
+  date          DateTime @db.Date
+  questionId    String   @map("question_id") @db.VarChar(20)
+  version       String   @db.VarChar(20)
+  moteur        String   @db.VarChar(40)
+  question      String   @db.VarChar(300)
+  urlsCitees    Json     @default("[]") @map("urls_citees")
+  domainesCites Json     @default("[]") @map("domaines_cites")
+  presente      Boolean  @default(false)
+  rang          Int?
+  nbRecherches  Int      @default(0) @map("nb_recherches")
+  coutUsd       Float    @default(0) @map("cout_usd")
+  creeLe        DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
 
   @@unique([date, questionId, version, moteur], map: "geo_panel_reponses_cle_key")
   @@index([date], map: "geo_panel_reponses_date_idx")
@@ -20183,24 +20375,24 @@ model PresentationRegistre {
 /// apporteur, la Société comptant pour un seul occupant. Sans clé étrangère.
 /// rgpd: technique — SIREN/SIRET, dates, administrateur auteur et motif ; aucun nom, e-mail ni téléphone
 model PriseEnChargeSociete {
-  id              String    @id @default(uuid()) @db.Uuid
-  siren           String    @db.Char(9)
-  siret           String?   @db.Char(14)
-  enregistreeAt   DateTime  @map("enregistree_at") @db.Timestamptz(3)
+  id               String    @id @default(uuid()) @db.Uuid
+  siren            String    @db.Char(9)
+  siret            String?   @db.Char(14)
+  enregistreeAt    DateTime  @map("enregistree_at") @db.Timestamptz(3)
   /// finReservation(enregistreeAt) : fin du 60e jour, heure de Paris.
-  reserveeJusquAt DateTime  @map("reservee_jusqu_at") @db.Timestamptz(3)
-  rendezVousAt    DateTime? @map("rendez_vous_at") @db.Timestamptz(3)
-  commandeAt      DateTime? @map("commande_at") @db.Timestamptz(3)
-  protegeeJusquAt DateTime? @map("protegee_jusqu_at") @db.Timestamptz(3)
-  prolongeeAt     DateTime? @map("prolongee_at") @db.Timestamptz(3)
-  echueAt         DateTime? @map("echue_at") @db.Timestamptz(3)
+  reserveeJusquAt  DateTime  @map("reservee_jusqu_at") @db.Timestamptz(3)
+  rendezVousAt     DateTime? @map("rendez_vous_at") @db.Timestamptz(3)
+  commandeAt       DateTime? @map("commande_at") @db.Timestamptz(3)
+  protegeeJusquAt  DateTime? @map("protegee_jusqu_at") @db.Timestamptz(3)
+  prolongeeAt      DateTime? @map("prolongee_at") @db.Timestamptz(3)
+  echueAt          DateTime? @map("echue_at") @db.Timestamptz(3)
   /// Posée quand la protection est terminée : la ligne n est plus réévaluée.
-  termineeAt      DateTime? @map("terminee_at") @db.Timestamptz(3)
+  termineeAt       DateTime? @map("terminee_at") @db.Timestamptz(3)
   /// Rendez-vous pris pendant les 60 jours mais pas encore tenu : suspend l échéance.
   rendezVousPrisAt DateTime? @map("rendez_vous_pris_at") @db.Timestamptz(3)
-  parId           String    @map("par_id") @db.VarChar(64)
-  motif           String?   @db.Text
-  creeAt          DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  parId            String    @map("par_id") @db.VarChar(64)
+  motif            String?   @db.Text
+  creeAt           DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
 
   @@index([siren])
   @@index([reserveeJusquAt])

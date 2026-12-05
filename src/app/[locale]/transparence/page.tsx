@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/transparence" : "/transparency",
     title: isFr
-      ? "Transparence IA — AI Act EU art. 50 · Axion-IA"
+      ? "Transparence sur l’usage de l’IA"
       : "AI transparency — EU AI Act art. 50 · Axion-IA",
     description: isFr
       ? "Contenus éditoriaux IA-assistés Axion-IA : politique de transparence conforme AI Act EU 2024/1689, persona Manon, sous-processeurs IA, droits RGPD."
@@ -83,14 +83,14 @@ export default async function TransparencePage({ params }: Props) {
       icon: Sparkles,
       title: isFr ? "Contenus IA-assistés" : "AI-assisted content",
       body: isFr
-        ? "Une partie des contenus éditoriaux du site (articles signés Manon, fiches villes, FAQ, guides) est rédigée par des modèles d'IA générative (OpenAI GPT-4o pour la rédaction, Perplexity Sonar pour la vérification factuelle). Chaque contenu passe ensuite par des contrôles AUTOMATISÉS avant publication — vérification factuelle, contrôle éditorial et alignement doctrine, sans relecture humaine systématique."
-        : "Part of the site's editorial content (articles signed by Manon, city pages, FAQs, guides) is written by generative AI models (OpenAI GPT-4o for drafting, Perplexity Sonar for fact-checking). Each piece then goes through AUTOMATED checks before publication — fact-checking, editorial control and doctrine alignment, without systematic human review.",
+        ? "Une partie des contenus éditoriaux du site (articles signés Manon, fiches villes, FAQ, guides) est rédigée avec l'aide de modèles d'IA (OpenAI GPT-4o pour la rédaction, Perplexity Sonar pour la vérification factuelle). Chaque contenu passe ensuite par des contrôles AUTOMATISÉS avant publication — vérification factuelle, contrôle éditorial et alignement doctrine, sans relecture humaine systématique."
+        : "Part of the site's editorial content (articles signed by Manon, city pages, FAQs, guides) is written with the help of AI models (OpenAI GPT-4o for drafting, Perplexity Sonar for fact-checking). Each piece then goes through AUTOMATED checks before publication — fact-checking, editorial control and doctrine alignment, without systematic human review.",
       links: [
         {
           href: "/equipe/manon",
           label: isFr
-            ? "Persona Manon (portrait IA disclosed)"
-            : "Manon persona (AI-disclosed portrait)",
+            ? "Manon, personnage éditorial fictif"
+            : "Manon, fictional editorial character",
         },
       ],
     },
@@ -98,8 +98,8 @@ export default async function TransparencePage({ params }: Props) {
       icon: Sparkles,
       title: isFr ? "Persona Manon — détail éditorial" : "Manon persona — editorial detail",
       body: isFr
-        ? "Manon est une persona éditoriale assistée par IA (et non une personne physique), explicitement présentée comme telle sur sa fiche /equipe/manon (portrait IA disclosed, doctrine v2.1). Sa voix est codifiée en SSOT versionné dans le repo : ton consultatif, accessible mais rigoureux, première personne du pluriel privilégiée. Sources prioritaires : INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Vocabulaire canonique : « IA » (pas « AI »), « Machine Learning (ML) ». Mots interdits : « révolutionner », « disruptif », « next-gen », « game-changer », « magique », « révolutionnaire », « garanti ». Aucun prix en dur, aucun délai chiffré, aucun numéro de téléphone — contact@axion-ia.com uniquement. Cette persona est injectée dans le system prompt de chacun des 9 générateurs (blog-article, blog-from-keywords, blog-from-title, blog-from-rss, comparison, faq-standalone, guide-pilier, landing-ville, qa-derived) et fait l'objet d'un test de couverture vitest qui interdit toute régression silencieuse."
-        : "Manon is an AI-assisted editorial persona (not a physical person), explicitly disclosed on her /equipe/manon profile (AI-disclosed portrait, doctrine v2.1). Her voice is codified in a versioned SSOT in the repository: consultative tone, accessible yet rigorous, first-person plural preferred. Priority sources: INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Canonical vocabulary: « IA » (not « AI »), « Machine Learning (ML) ». Forbidden words: « revolutionize », « disruptive », « next-gen », « game-changer », « magical », « guaranteed ». No hardcoded prices, no quantified delays, no phone number — contact@axion-ia.com only. This persona is injected into the system prompt of each of the 9 generators and is covered by a vitest test that prevents silent regressions.",
+        ? "Manon est un personnage éditorial fictif d'Axion-IA (et non une personne physique), explicitement présenté comme tel sur sa fiche /equipe/manon. Sa voix est codifiée en SSOT versionné dans le repo : ton consultatif, accessible mais rigoureux, première personne du pluriel privilégiée. Sources prioritaires : INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Vocabulaire canonique : « IA » (pas « AI »), « Machine Learning (ML) ». Mots interdits : « révolutionner », « disruptif », « next-gen », « game-changer », « magique », « révolutionnaire », « garanti ». Aucun prix en dur, aucun délai chiffré, aucun numéro de téléphone — contact@axion-ia.com uniquement. Cette persona est injectée dans le system prompt de chacun des 9 générateurs (blog-article, blog-from-keywords, blog-from-title, blog-from-rss, comparison, faq-standalone, guide-pilier, landing-ville, qa-derived) et fait l'objet d'un test de couverture vitest qui interdit toute régression silencieuse."
+        : "Manon is a fictional editorial character of Axion-IA (not a physical person), explicitly presented as such on her /equipe/manon profile. Her voice is codified in a versioned SSOT in the repository: consultative tone, accessible yet rigorous, first-person plural preferred. Priority sources: INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Canonical vocabulary: « IA » (not « AI »), « Machine Learning (ML) ». Forbidden words: « revolutionize », « disruptive », « next-gen », « game-changer », « magical », « guaranteed ». No hardcoded prices, no quantified delays, no phone number — contact@axion-ia.com only. This persona is injected into the system prompt of each of the 9 generators and is covered by a vitest test that prevents silent regressions.",
       links: [
         {
           href: "/equipe/manon",

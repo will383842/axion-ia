@@ -40,6 +40,7 @@ import {
 import { listPublishedJobOffers } from "@/lib/careers/job-offers";
 import { WORKMODE_LABELS, isNew, salaryLabel } from "@/lib/careers/format";
 import { OffersEmbedPromo } from "@/components/careers/OffersEmbedPromo";
+import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 
 export const revalidate = 3600;
 
@@ -54,9 +55,11 @@ export async function generateMetadata({
   const base = await buildProductMetadata({
     locale: locale as Locale,
     path: "/carrieres",
-    title: isFr ? "Carrières · rejoindre Axion-IA.com" : "Careers · join Axion-IA.com",
+    title: isFr
+      ? "Emploi start-up IA : nos offres ouvertes · Axion-IA"
+      : "Careers · join Axion-IA.com",
     description: isFr
-      ? "Rejoignez Axion-IA.com, le cabinet IA opérationnel. Découvrez nos offres d'emploi et postulez en quelques minutes — sur site, hybride ou remote, partout en France."
+      ? "Axion-IA, start-up française de l’IA en entreprise, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée."
       : "Join Axion-IA.com, the operational AI firm. Browse our open positions and apply in minutes — on-site, hybrid or remote across France.",
   });
   // FR-only : EN désactivé → noindex explicite (ceinture + bretelles avec le 301).
@@ -101,7 +104,7 @@ export default async function CarrieresHubPage({
   const itemList = buildItemListJsonLd({
     locale: loc,
     path: "/carrieres",
-    name: isFr ? "Offres d'emploi Axion-IA.com" : "Axion-IA.com job openings",
+    name: isFr ? "Offres d’emploi Axion-IA" : "Axion-IA.com job openings",
     items: offers.map((o, i) => ({
       url: `${SITE_URL}/${loc}/carrieres/${o.slug}`,
       name: isFr ? o.titleFr : o.titleEn,
@@ -137,7 +140,7 @@ export default async function CarrieresHubPage({
           locale: loc,
           path: "/carrieres",
           id: `${SITE_URL}/${loc}/carrieres#webpage`,
-          name: isFr ? "Carrières · Axion-IA.com" : "Careers · Axion-IA.com",
+          name: isFr ? "Emploi start-up IA · Axion-IA" : "Careers · Axion-IA.com",
           speakable: { selectors: ["h1", "[data-speakable]"] },
         })}
       />
@@ -151,12 +154,8 @@ export default async function CarrieresHubPage({
             ? `Offres d'emploi · ${all.length} poste${all.length > 1 ? "s" : ""} ouvert${all.length > 1 ? "s" : ""} 🚀`
             : `Job openings · ${all.length} open role${all.length > 1 ? "s" : ""} 🚀`
         }
-        title={
-          isFr
-            ? "Nous recrutons — venez construire l'IA qui change"
-            : "We're hiring — build the AI that"
-        }
-        titleEm={isFr ? "vraiment le quotidien des boîtes" : "actually changes how companies work"}
+        title={isFr ? "Emploi start-up IA :" : "We're hiring — build the AI that"}
+        titleEm={isFr ? "rejoignez Axion-IA" : "actually changes how companies work"}
         description={isFr ? EMPLOYER_BRAND.heroIntroFr : EMPLOYER_BRAND.heroIntroEn}
         ctas={
           <>
@@ -181,7 +180,7 @@ export default async function CarrieresHubPage({
         schemaCenterLabel={isFr ? "Votre poste" : "Your role"}
         schemaAriaLabel={
           isFr
-            ? "Les domaines où Axion-IA.com recrute : développement, IA, data, design, produit, marketing, conseil, support."
+            ? "Les domaines où Axion-IA recrute : développement, IA, data, design, produit, marketing, conseil, support."
             : "Domains where Axion-IA.com hires: development, AI, data, design, product, marketing, consulting, support."
         }
         schemaNodes={[
@@ -281,7 +280,7 @@ export default async function CarrieresHubPage({
           </p>
           <p className="text-fg-muted mt-3 max-w-3xl text-sm">
             {isFr
-              ? "Chez Axion-IA.com, le recrutement est ouvert à toutes et tous — sans discrimination. Nos intitulés de poste sont neutres et nos process inclusifs."
+              ? "Chez Axion-IA, le recrutement est ouvert à toutes et tous — sans discrimination. Nos intitulés de poste sont neutres et nos process inclusifs."
               : "At Axion-IA.com, hiring is open to everyone — without discrimination. Our job titles are neutral and our process inclusive."}
           </p>
         </Container>
@@ -643,6 +642,7 @@ export default async function CarrieresHubPage({
           </div>
         </Container>
       </Section>
+      <BlocAvisCollaborateurs />
     </>
   );
 }

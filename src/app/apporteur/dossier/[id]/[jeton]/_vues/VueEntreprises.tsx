@@ -9,7 +9,6 @@ import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 
-import { DeclarationEntreprise } from "../DeclarationEntreprise";
 import { EspaceCadre } from "../EspaceCadre";
 import { ListeDeclarations } from "../ListeDeclarations";
 import { lignesComment } from "../textes-comment";
@@ -22,9 +21,16 @@ const TITRE = "Mes entreprises";
 export async function VueEntreprises({
   dossier,
   contexte,
+  declaration,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
+  /**
+   * Le formulaire de déclaration (composant client), construit par la PAGE de l'apporteur à
+   * partir des lignes « comment ça marche » : cette vue n'importe aucun composant client, donc
+   * la page console (lecture seule) n'en embarque aucun. Ignoré en console.
+   */
+  declaration?: (lignes: ReturnType<typeof lignesComment>) => React.ReactNode;
 }): Promise<React.JSX.Element> {
   const declarations = await lireDeclarationsDe(dossier.id);
 
@@ -38,16 +44,14 @@ export async function VueEntreprises({
       titre={TITRE}
     >
       <section id="declarer" className="mt-4">
-        {contexte.mode === "apporteur" ? (
-          <DeclarationEntreprise
-            id={dossier.id}
-            jeton={contexte.jeton}
-            lignesComment={lignesComment(
+        {contexte.mode === "apporteur" && declaration ? (
+          declaration(
+            lignesComment(
               dossier.regleAttribution ?? null,
               PROTECTION_MOIS,
               RESERVATION_PROVISOIRE_JOURS,
-            )}
-          />
+            ),
+          )
         ) : (
           <ActionReservee libelle={TEXTES_VUES_CONSOLE.declarer} />
         )}

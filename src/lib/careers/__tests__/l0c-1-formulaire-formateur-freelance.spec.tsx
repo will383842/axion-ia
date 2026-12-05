@@ -201,9 +201,19 @@ describe("L0c-1 — données Google d'une offre freelance", () => {
 });
 
 const annee = (s: string) => s.replace(/20\d\d/g, "AAAA");
+// Seuls écarts admis avec le rendu d'avant : le bloc <style> (mode sombre du pied) et la classe ax-pied.
+const sansHabillageCommun = (s: string) =>
+  annee(s)
+    .replace(/<style>[\s\S]*?<\/style>/g, "")
+    .replace(/ class="ax-pied"/g, "");
 
 describe("L0c-1 — accusé F0", () => {
-  it("sans la variante « mission » : identique à l'octet près à l'accusé d'avant", async () => {
+  // RÉFÉRENCE MISE À JOUR (2026-12, finitions e-mails apporteurs, défaut n° 9) : l'accusé d'avant
+  // saluait « Bonjour Marie Dupont, » APRÈS la première phrase. Il salue désormais en tête, seule
+  // sur sa ligne, par le prénom (« Bonjour Marie, »). Seul écart de la fixture : la place et la forme
+  // de la salutation ; objet, phrases et pied sont inchangés. La garde garde son sens : sans la
+  // variante « mission », l'accusé reste celui de la référence, à l'octet près.
+  it("sans la variante « mission » : identique à l'octet près à l'accusé de référence", async () => {
     const avant = JSON.parse(
       readFileSync(join(__dirname, "fixtures", "candidature-recue-avant-l0c.json"), "utf8"),
     ) as { subject: string; html: string; text: string };
@@ -212,7 +222,7 @@ describe("L0c-1 — accusé F0", () => {
       offerTitle: "Formateur IA freelance",
     });
     expect(apres.subject).toBe(avant.subject);
-    expect(annee(apres.html)).toBe(annee(avant.html));
+    expect(sansHabillageCommun(apres.html)).toBe(sansHabillageCommun(avant.html));
     expect(annee(apres.text)).toBe(annee(avant.text));
   });
 

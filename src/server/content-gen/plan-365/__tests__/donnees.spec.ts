@@ -49,6 +49,89 @@ describe("plan 365 — données générées", () => {
     }
   });
 
+  it("quatre champs facultatifs (angle, longueur, liens, sources) : bien formés, jamais vides s'ils sont présents", () => {
+    let avecSources = 0;
+    for (const s of PLAN_365) {
+      if (s.angle !== undefined) expect(s.angle.trim().length, s.id).toBeGreaterThan(0);
+      if (s.longueurCible !== undefined) {
+        expect(Number.isInteger(s.longueurCible), s.id).toBe(true);
+        expect(s.longueurCible, s.id).toBeGreaterThan(0);
+      }
+      if (s.liensInternes !== undefined) {
+        expect(s.liensInternes.length, s.id).toBeGreaterThan(0);
+        for (const l of s.liensInternes) {
+          expect(l, s.id).toMatch(/^\/[^/\s]/);
+          expect(l, s.id).not.toMatch(/(^|\/)appel(\/|$)|calendly/i);
+        }
+        expect(new Set(s.liensInternes).size, s.id).toBe(s.liensInternes.length);
+      }
+      if (s.sourcesOfficielles !== undefined) {
+        avecSources += 1;
+        expect(s.sourcesOfficielles.length, s.id).toBeGreaterThan(0);
+        for (const x of s.sourcesOfficielles) expect(x.trim(), s.id).toBe(x);
+      }
+    }
+    // La colonne est vide pour une partie du plan : le champ est alors ABSENT, pas une liste vide.
+    expect(avecSources).toBeGreaterThan(0);
+    expect(avecSources).toBeLessThan(365);
+    expect(PLAN_365.filter((s) => s.sourcesOfficielles?.length === 0)).toEqual([]);
+  });
+
+  it("l'extension ne change aucun des champs d'origine (E01 relu à la main)", () => {
+    const e01 = PLAN_365[0]!;
+    expect(e01).toMatchObject({
+      n: 1,
+      id: "E01",
+      motCle: "travailler avec l'IA dans une PME",
+      cta: "journee-ia",
+      longueurCible: 2200,
+      liensInternes: ["/journee-ia", "/implementation/par-fonction", "/glossaire/assistant-ia"],
+    });
+    expect(e01.sourcesOfficielles).toHaveLength(2);
+    expect(e01.angle).toContain("Une semaine décrite poste par poste");
+  });
+
+  it("une colonne vide ne produit ni champ ni liste vide", () => {
+    const entete = "n;j;s;id;q;m;sec;i;mod;l;p;a;cta;liens;t;sect;pr;src;o;se;sl;al;c";
+    const ligne = (src: string, angle: string, liens: string) =>
+      [
+        1,
+        "2026-12-01",
+        "mardi",
+        "E01",
+        "Q ?",
+        "mot",
+        "",
+        "information",
+        "guide",
+        1200,
+        "",
+        angle,
+        "Diagnostic IA 45 min (échange gratuit) → /contact",
+        liens,
+        "",
+        "",
+        "",
+        src,
+        "",
+        "",
+        "",
+        "audit",
+        "PME",
+      ].join(";");
+    const [a] = construire(`${entete}\n${ligne("", "", "")}\n`);
+    expect(a).not.toHaveProperty("sourcesOfficielles");
+    expect(a).not.toHaveProperty("angle");
+    expect(a).not.toHaveProperty("liensInternes");
+    expect(a).toHaveProperty("longueurCible", 1200);
+    const [b] = construire(`${entete}\n${ligne(`"A ; B ; A"`, "Angle", "/x | /x | /y")}\n`);
+    expect(b).toMatchObject({
+      angle: "Angle",
+      sourcesOfficielles: ["A", "B"],
+      liensInternes: ["/x", "/y"],
+    });
+  });
+
   it("le script refuse un CSV malformé", () => {
     expect(() => construire("a;b\n1;2\n")).toThrow(/colonnes/);
   });

@@ -14,8 +14,18 @@ import {
   FUSEAU_SEO_PILOTAGE,
   PATTERN_SEO_CITABILITE,
   PATTERN_SEO_EXPLORATION,
+  PATTERN_SEO_EXPLORATION_DOSSIERS,
+  PATTERN_SEO_SOURCES_SITE,
+  PATTERN_SEO_ALERTES,
+  PATTERN_SEO_PROPOSITIONS_MAJ,
+  PATTERN_SEO_LIENS,
+  PATTERN_SEO_CONTROLE_IMAGES,
   PATTERN_SEO_MESURE_EFFETS,
   PATTERN_SEO_META_STATIQUES,
+  PATTERN_SEO_GSC_TYPES,
+  PATTERN_SEO_APPARENCES,
+  PATTERN_SEO_HOTE,
+  PATTERN_SEO_TENDANCES,
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
   PATTERN_SEO_SONDES,
@@ -31,6 +41,7 @@ import {
   PATTERN_SEO_RECALCUL,
   PATTERN_SEO_RATTRAPAGE,
 } from "@/server/seo-pilotage/planification";
+import { AVIS_INVITATIONS_JOB_NAME, AVIS_QUEUE_NAME } from "@/lib/reviews/demandes-avis";
 import { getBullConnection, isBullmqDisabled } from "./connection";
 import { resoudreMode, garerPourValidation } from "@/server/email/outbox-service";
 import { verdictAvantEnvoi, signalerRetenue, type MotifRetenue } from "@/server/email/suppression";
@@ -69,6 +80,7 @@ import type {
   ApporteurCronJobType,
   AlertesClientsCronJobData,
   VisioBalayageJobData,
+  AvisJobData,
   SeoPilotageJobData,
   ChaineAnalyseJobData,
   ChaineSuiviJobData,
@@ -458,6 +470,27 @@ export const seoPilotageQueue: Queue<SeoPilotageJobData> | null = connection
       },
     })
   : null;
+
+/**
+ * Chantier « Avis » (L8) — file `avis` : balayage QUOTIDIEN des invitations d'avis
+ * (`server/reviews/balayage-invitations.ts`). `connection` est nulle si `BULLMQ_DISABLED`. `attempts: 1` :
+ * un passage raté est repris le lendemain, l'état vit en base. Le balayage lit lui-même les interrupteurs
+ * `avis.demandes.*` (éteints par défaut) : producteur branché ≠ e-mail envoyé.
+ */
+export const avisQueue: Queue<AvisJobData> | null = connection
+  ? new Queue<AvisJobData>(AVIS_QUEUE_NAME, {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 7 * 24 * 3600, count: 50 },
+        removeOnFail: { age: 30 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/** Cadence du balayage des invitations d'avis : tous les jours à 9 h, heure de Paris. */
+export const PATTERN_BALAYAGE_AVIS = "0 9 * * *";
 
 /** Cadence du balayage du dossier client : toutes les 5 minutes. */
 export const PATTERN_BALAYAGE_VISIO = "*/5 * * * *";
@@ -1101,8 +1134,9 @@ async function signalerCorbeilleIndisponible(template: EmailJobName, to: string)
         `pu l'y écrire. Il n'a été ni envoyé, ni gardé : le renvoyer depuis son écran d'origine une ` +
         `fois Postgres rétabli. Tant que cette alerte est ouverte, aucun devis, convention ou facture ` +
         `n'est parti sans relecture — c'est voulu.`,
+      // `cible_id` est un UUID : pas de clé texte ici (elle est dans le message et metadata).
       cibleType: "EmailOutbox",
-      cibleId: `${template}:${to}`,
+      metadata: { template, destinataire: to },
     });
   } catch (e) {
     console.error(
@@ -1926,6 +1960,23 @@ export async function bootRepeatableJobs(): Promise<void> {
     );
   }
 
+  // ── Chantier « Avis » (L8) — balayage quotidien des invitations, 9 h Paris ──
+  // Purge EXHAUSTIVE d'abord (un seul répétable, cadence à jour), puis ajout. Interrupteurs
+  // `avis.demandes.*` éteints par défaut : le passage sort sans rien lire ni envoyer.
+  if (avisQueue) {
+    for (const existing of await avisQueue.getRepeatableJobs()) {
+      await avisQueue.removeRepeatableByKey(existing.key);
+    }
+    await avisQueue.add(
+      AVIS_INVITATIONS_JOB_NAME,
+      { tache: AVIS_INVITATIONS_JOB_NAME },
+      {
+        repeat: { pattern: PATTERN_BALAYAGE_AVIS, tz: "Europe/Paris" },
+        jobId: "avis-invitations-cron",
+      },
+    );
+  }
+
   // ── Pilotage SEO (P4) — collecte, rattrapage, purge ──────────────────────
   // Purge EXHAUSTIVE d'abord (cadences à jour), ajout TOUJOURS : l'interrupteur
   // `CONTENT_PILOTAGE_SEO` est lu par le worker, qui sort sans rien faire s'il est éteint.
@@ -1953,8 +2004,34 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "meta-statiques", pattern: PATTERN_SEO_META_STATIQUES, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 16 : à la fin.
       { tache: "exploration", pattern: PATTERN_SEO_EXPLORATION, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 26 : à la fin, éteinte par `EXPLORATION_DOSSIERS_ENABLED`.
+      {
+        tache: "exploration-dossiers",
+        pattern: PATTERN_SEO_EXPLORATION_DOSSIERS,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
       // Lot 15 : à la fin (un ancien worker ignore le nom). Éteinte par `SEO_SONDES_ENABLED`.
       { tache: "sondes", pattern: PATTERN_SEO_SONDES, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "liens", pattern: PATTERN_SEO_LIENS, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 24 : à la FIN (un ancien worker ignore les noms). Éteintes par défaut.
+      { tache: "ingestion-gsc-types", pattern: PATTERN_SEO_GSC_TYPES, tz: FUSEAU_SEO_PILOTAGE },
+      { tache: "apparences-gsc", pattern: PATTERN_SEO_APPARENCES, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 25 : à la FIN (un ancien worker ignore le nom). Éteinte par `HOTE_ENABLED`.
+      { tache: "hote", pattern: PATTERN_SEO_HOTE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 30 : à la FIN (un ancien worker ignore le nom). Éteinte par `CONTROLE_IMAGES_ENABLED`.
+      { tache: "controle-images", pattern: PATTERN_SEO_CONTROLE_IMAGES, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 31 : à la FIN (un ancien worker ignore le nom).
+      { tache: "sources-site", pattern: PATTERN_SEO_SOURCES_SITE, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 22 : à la FIN (un ancien worker ignore le nom). Éteinte par `MAJ_ARTICLES_OPPORTUNITES`.
+      { tache: "propositions-maj", pattern: PATTERN_SEO_PROPOSITIONS_MAJ, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 29 : à la FIN (un ancien worker ignore le nom). Éteinte par `TENDANCES_INDEXATION_ENABLED`.
+      {
+        tache: "tendances-indexation",
+        pattern: PATTERN_SEO_TENDANCES,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // Alertes e-mail immédiates : à la FIN (un ancien worker ignore le nom). Éteintes par `CONTENT_PILOTAGE_ALERTES`.
+      { tache: "alertes", pattern: PATTERN_SEO_ALERTES, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

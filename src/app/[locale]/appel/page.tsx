@@ -47,6 +47,8 @@ import {
   PARAM_JETON_VSL,
 } from "@/features/commercial-application/identite-reservation-vsl";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 /**
  * 15 minutes — la fraîcheur des CRÉNEAUX, pas celle du texte. Aligné sur
  * `SLOTS_REVALIDATE_SECONDS` (`src/server/calendly/availability.ts`) ; la valeur
@@ -148,6 +150,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       ogImage: `${SITE_URL}/og/pages/appel-45-min-gratuit.png`,
       ogImageWidth: 1200,
       ogImageHeight: 628,
+      // V8 : l'alt recopie ce que la carte écrit (« PARLONS DE VOTRE PROJET IA · 45 MIN · GRATUIT »).
+      ...(isFr
+        ? {
+            ogImageAlt:
+              "Williams Jullin, fondateur d'Axion-IA, et l'invitation : Parlons de votre projet IA, 45 minutes, gratuit",
+          }
+        : {}),
     })),
     title: { absolute: titleStr },
   };
@@ -672,6 +681,8 @@ function Calendrier({
           </div>
         </Container>
       </section>
+
+      <BlocAvis portee={PORTEES.appel} />
     </>
   );
 }

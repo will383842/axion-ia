@@ -23,6 +23,7 @@ import {
   lireIssueRenvoi,
   resumerEchecsRenvoyables,
 } from "@/features/admin-emails/query";
+import { adressesEnRebondDur } from "@/server/email/rebond-dur";
 import { VueEmails } from "./_components/VueEmails";
 import { EtatWebhookRebonds } from "./_components/EtatWebhookRebonds";
 import { lireDernierAppelRecu, lireDernierAppelWebhook } from "@/server/email/webhook-battement";
@@ -77,6 +78,9 @@ export default async function EmailsEnvoyesPage({
     lireDernierAppelWebhook(),
   ]);
 
+  // Adresses du lot affiché déjà revenues en erreur définitive (une seule lecture, fail-soft).
+  const adressesEnErreur = await adressesEnRebondDur(donnees.lignes.map((l) => l.recipient));
+
   return (
     <AdminPageShell width="wide">
       <EtatWebhookRebonds recu={appelRecu} authentifie={appelAuthentifie} />
@@ -87,6 +91,7 @@ export default async function EmailsEnvoyesPage({
         filtres={filtres}
         adminPrefix={adminPrefix}
         nbGabaritsDeclares={EMAIL_TEMPLATE_NAMES.length}
+        adressesEnErreur={adressesEnErreur}
       />
     </AdminPageShell>
   );

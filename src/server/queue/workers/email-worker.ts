@@ -34,6 +34,7 @@ import {
 } from "@/server/email/opposition-jeton";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
+import { demarrerSurveillanceLimite } from "./email-limite-envoi-alerte";
 import { cloturerJournal, marquerAnnule, noterTentativeEchouee } from "@/server/email/email-log";
 import { enregistrerCopieEnvoi } from "@/server/email/copie-envoi";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
@@ -149,6 +150,8 @@ async function motifDeRetenueAuDepart(data: EmailJobData): Promise<string | null
   return null;
 }
 
+import { rebondDurDepuis } from "@/server/email/rebond-dur";
+import { signalerRetenueRebondAuDepart } from "@/server/email/alerte-retenue-depart";
 import { notePiecesFacultatives, resoudrePiecesJointes } from "@/server/email/pieces-jointes";
 // Pièces jointes : extraites dans `@/server/email/pieces-jointes` (partagées avec l'aperçu de la console).
 export {
@@ -216,6 +219,8 @@ function gabaritConnu(nom: string): boolean {
     return true;
   }
 }
+
+const LIMITE_ENVOIS_PAR_HEURE = 40;
 
 export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
   const worker = new Worker<EmailJobData, void, EmailJobName>(
@@ -370,6 +375,24 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
           // Les sollicitations et gabarits relus au départ passent déjà par `verdictAvantEnvoi`.
           const trace =
             "Retenu à l'envoi : la personne a demandé l'effacement (mise à l'écart de tout envoi)";
+          if (job.id) {
+            await marquerAnnule(job.id, trace);
+          } else {
+            console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
+          }
+          retenu = true;
+        } else if ((await rebondDurDepuis(to)) !== null) {
+          // 🔴 Défaut prouvé en production : les rappels J-1 et H-1, posés des jours à l'avance,
+          // partaient vers une adresse déjà revenue en erreur DÉFINITIVE. L'enfilage ne voit que
+          // l'état de son instant ; seul le départ voit le rebond arrivé entre-temps. Tout gabarit,
+          // programmé ou non (les sollicitations passent déjà par `verdictAvantEnvoi` plus haut).
+          // Clos en « annulé », jamais en échec : l'alarme des échecs n'est pas une panne.
+          const trace = "Retenu à l'envoi : adresse en rebond définitif";
+          // Alerte qui NOMME le document manquant (dédoublonnée par adresse), sauf pour les
+          // sollicitations, déjà muettes par choix.
+          if (!estSollicitationSoumiseAOpposition(template, payload)) {
+            await signalerRetenueRebondAuDepart(to, template);
+          }
           if (job.id) {
             await marquerAnnule(job.id, trace);
           } else {
@@ -588,7 +611,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
       // 🔑 Le limiteur BullMQ DIFFÈRE la prise du job : il ne consomme pas de
       // tentative et ne déclenche aucun backoff. Un e-mail retardé par le
       // bridage n'est pas un e-mail en risque de perte.
-      limiter: { max: 40, duration: 3_600_000 },
+      limiter: { max: LIMITE_ENVOIS_PAR_HEURE, duration: 3_600_000 },
       // 8 → 2. Le débit est déjà borné au-dessus ; au-delà de 2 en parallèle on
       // ne gagne rien qu'un pic de connexions simultanées, et le transport est
       // désormais mis en pool sur 2 connexions (cf. `client.ts`) — garder les
@@ -602,6 +625,10 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
       removeOnFail: { count: 5000 },
     },
   );
+
+  // Alerte console (jamais par e-mail : il serait retenu) quand la limite retient la file.
+  const arreterSurveillanceLimite = demarrerSurveillanceLimite(LIMITE_ENVOIS_PAR_HEURE);
+  worker.on("closed", arreterSurveillanceLimite);
 
   worker.on("ready", () => {
     console.log("[email-worker] ready");

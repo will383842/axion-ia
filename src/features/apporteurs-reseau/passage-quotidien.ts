@@ -52,6 +52,7 @@ import {
   dateEnClair,
 } from "./attribution-annonce";
 import { alerteInterne } from "./alerte-interne";
+import { avertirDemandesExpirees } from "./changement-iban";
 import {
   alerterAnnulationsNonQualifiees,
   clesQuiNeRetiennentPlus,
@@ -68,6 +69,7 @@ import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { passerPrisesEnCharge } from "./prise-en-charge-societe";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
+import { renvoyerEmailsArgentManques } from "./envoi-argent";
 import { enregistrerReservation, lireReservations, tableAbsente } from "./reservation-presentation";
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import {
@@ -114,7 +116,11 @@ import { idsPriseDeContactRebondie } from "./rebonds";
 import { verifierIntegriteContrats } from "./passage-integrite-contrats";
 import { urlDossier } from "./jeton";
 import { rattraperPagesEquipeApporteurs } from "./page-equipe-retrait";
-import { executerResiliationsEchues, renvoyerEmailsEffetManques } from "./resiliation";
+import {
+  executerResiliationsEchues,
+  renvoyerEmailsEffetManques,
+  renvoyerEmailsNotificationManques,
+} from "./resiliation";
 import { alerteSurveillance } from "./surveillance-passages";
 import { signalerErreurReseau } from "./signaler";
 import {
@@ -372,8 +378,11 @@ type NomEtape =
   | "controle-registre"
   | "registre-presentations"
   | "emails-effet-resiliation"
+  | "emails-notification-resiliation"
+  | "emails-argent-a-renvoyer"
   | "pages-equipe-fin-contrat"
-  | "a-verifier-en-retard";
+  | "a-verifier-en-retard"
+  | "demandes-compte-expirees";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
   "commissions",
@@ -425,6 +434,13 @@ async function passer(
     ["resiliations-echues", async () => void (await executerResiliationsEchues(maintenant))],
     // pt 9 : l'e-mail de prise d'effet qui n'est pas parti est renvoyé (idempotent, clé de journal).
     ["emails-effet-resiliation", async () => void (await renvoyerEmailsEffetManques(maintenant))],
+    // L'e-mail de NOTIFICATION d'une résiliation qui n'est pas parti est renvoyé (même clé de journal : aucun doublon).
+    [
+      "emails-notification-resiliation",
+      async () => void (await renvoyerEmailsNotificationManques(maintenant)),
+    ],
+    // Facture de commission dont l'e-mail n'a pas pu être mis en file : renvoi (même clé de journal, mêmes pièces).
+    ["emails-argent-a-renvoyer", async () => void (await renvoyerEmailsArgentManques(maintenant))],
     // Lot 39, PR 5 : rattrapage idempotent des pages « Équipe » (apporteur résilié ou retiré du réseau, laissée par un
     // ancien worker) + alerte à Will (rien n'est supprimé) quand l'échéance de 30 jours est passée.
     [
@@ -499,6 +515,8 @@ async function passer(
     ["controle-registre", async () => void (await controlerRegistreApporteurs(maintenant))],
     // Plan T2 PR3 : complète le registre des présentations anciennes (30 au plus par passage).
     ["registre-presentations", async () => void (await completerRegistresManquants(maintenant))],
+    // Changement de compte bancaire : la demande restée sans confirmation plus de 24 h est annoncée à l'apporteur, une fois.
+    ["demandes-compte-expirees", async () => void (await avertirDemandesExpirees(maintenant))],
   ];
   for (const [nom, etape] of etapes) {
     if (seulement && !seulement.includes(nom)) continue;

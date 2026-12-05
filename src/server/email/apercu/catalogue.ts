@@ -499,9 +499,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-invitation-relance": {
     categorie: "recrutement",
     quand:
-      "J+3 puis J+7 après l'invitation à l'échange, si la personne n'a ni réservé, ni reçu de réponse, ni été archivée — passage quotidien à 10 h (Paris), deux rappels au plus",
+      "DORMANT depuis l'arrêt des rappels d'invitation du 26/10/2026 : plus aucun passage ne le programme (l'entrée répétable est retirée au démarrage du worker), donc rien ne part. Le code des rappels (J+3 puis J+7) est gardé tel quel ; le rallumer demande de reprogrammer le passage.",
     destinataire: "la personne invitée à l'échange apporteur",
-    source: "features/commercial-application/relances-invitation-apporteur.ts",
+    source: null,
   },
   "apporteur-issue-absent": {
     categorie: "recrutement",
@@ -767,7 +767,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-avenant-enregistre": {
     categorie: "recrutement",
     quand:
-      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, à l'enregistrement de l'acceptation de l'avenant (date d'effet)",
+      "À l'enregistrement de l'acceptation de l'avenant par la console (date d'effet), avec l'avenant, le contrat 2.8 et la preuve d'acceptation en pièces jointes",
     destinataire: "l'apporteur qui a accepté l'avenant",
     source: "features/apporteurs-reseau/envois.ts",
   },
@@ -958,7 +958,35 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     categorie: "divers",
     quand: "Un avis client vient d'être soumis",
     destinataire: "l'auteur de l'avis",
-    source: "features/review-submission/actions.ts",
+    source: "features/review-submission/creer-avis.ts",
+  },
+  "apporteur-demande-avis": {
+    categorie: "divers",
+    quand:
+      "Demande d'avis après la contresignature du contrat d'apporteur — balayage de 9 h, jamais avant l'interrupteur « collaborateurs »",
+    destinataire: "l'apporteur",
+    source: "server/reviews/envoi-avis.ts",
+  },
+  "avis-demande-client": {
+    categorie: "divers",
+    quand:
+      "3 jours après la fin de la prestation, puis une seule relance 10 jours plus tard — balayage de 9 h, interrupteur « clients »",
+    destinataire: "le client",
+    source: "server/reviews/envoi-avis.ts",
+  },
+  "avis-refuse": {
+    categorie: "divers",
+    quand:
+      "Avis refusé à la modération — automatique, avec le motif en clair et la possibilité de redéposer",
+    destinataire: "l'auteur de l'avis",
+    source: "server/reviews/envoi-avis.ts",
+  },
+  "avis-publie": {
+    categorie: "divers",
+    quand:
+      "Avis publié après modération — gabarit livré (L8), émetteur non encore branché : rien ne part",
+    destinataire: "l'auteur de l'avis",
+    source: null,
   },
   "roi-report": {
     categorie: "divers",

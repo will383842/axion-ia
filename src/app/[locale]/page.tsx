@@ -38,6 +38,8 @@ import { CONTENU, DESCRIPTION_META, OG_EYEBROW, OG_IMAGE_ALT, TITRE } from "./_a
 import { jsonLdAccueil, questionsAccueil } from "./_accueil/jsonld";
 import styles from "./_accueil/accueil.module.css";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 // ISR 1 h. Le contenu de la page vient de fichiers du dépôt (plus d'avis ni de prix lus
 // en base). Seules les surcharges d'aperçu social, lues par `buildProductMetadata`, sont
 // en base : la fenêtre de 3 600 s les repeuple après un déploiement (AGENTS.md, ADR 0026).
@@ -182,7 +184,7 @@ export default async function Home({ params }: HomeProps) {
                 aspectRatio="3:2"
                 filenameTarget="public/illustrations/home-hero-equipe.avif"
                 caption="L'équipe Axion-IA — l'IA au service de l'humain"
-                alt="Photo de l'équipe Axion-IA en pulls terracotta sous le logo « Axion-IA.com — L'intelligence artificielle au service de l'humain »."
+                alt="Une douzaine de personnes souriantes en pulls terracotta, réunies sur un canapé sous l'enseigne Axion-IA.com"
                 priority
                 // Audit SEO 2026-11-11 (I5) : seule image LCP de l'accueil (desktop).
                 // `priority` précharge, `fetchPriority` hisse aussi l'`<img>` elle-même.
@@ -732,6 +734,8 @@ export default async function Home({ params }: HomeProps) {
           </p>
         </Container>
       </section>
+
+      <BlocAvis portee={PORTEES["accueil"]} />
 
       {jsonLdAccueil().map((noeud, i) => (
         <JsonLd key={i} data={noeud} />

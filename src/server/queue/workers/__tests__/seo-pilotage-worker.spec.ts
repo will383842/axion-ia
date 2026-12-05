@@ -98,6 +98,13 @@ describe("worker seo-pilotage", () => {
       "mesure-effets",
       "citabilite",
       "meta-statiques",
+      "liens",
+      "ingestion-gsc-types",
+      "apparences-gsc",
+      "hote",
+      "controle-images",
+      "sources-site",
+      "alertes",
     ]) {
       expect(await runSeoPilotageJob(job(t))).toEqual({
         issue: "saute",
@@ -267,6 +274,15 @@ describe("worker seo-pilotage", () => {
     });
   });
 
+  it("exploration-dossiers : éteinte par défaut, saute sans appel réseau", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    delete process.env.EXPLORATION_DOSSIERS_ENABLED;
+    expect(await runSeoPilotageJob(job("exploration-dossiers"))).toEqual({
+      issue: "saute",
+      motif: "exploration_dossiers_eteinte",
+    });
+  });
+
   it("bing-releve : allumé sans réglage Bing ni clé, saute sans appel ni écriture", async () => {
     process.env.CONTENT_PILOTAGE_SEO = "true";
     delete process.env.BING_RELEVE_ENABLED;
@@ -371,5 +387,30 @@ describe("worker seo-pilotage", () => {
     expect(accesBase).not.toHaveBeenCalled();
     expect(tacheIngestion).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe("worker seo-pilotage — liens branchés (lot 21)", () => {
+  it("sources injectées + interrupteurs allumés : la tâche rend « fait »", async () => {
+    process.env.CONTENT_PILOTAGE_SEO = "true";
+    process.env.LIENS_PILOTAGE_ENABLED = "true";
+    process.env.BING_WMT_API_KEY = "cle-de-test";
+    try {
+      const r = await lancer(job("liens"), tachePanelGeo as never, (async () => null) as never, {
+        sourcesLiens: {
+          lireGrapheInterne: async () => [
+            { chemin: "/", liens: ["/a"] },
+            { chemin: "/a", liens: [] },
+          ],
+          lireCsv: async () => null,
+          lireLiensEntrantsBing: async () => [{ page: "/a", liens: 2 }],
+        },
+      });
+      expect(r).toEqual({ issue: "fait", tache: "liens" });
+    } finally {
+      delete process.env.CONTENT_PILOTAGE_SEO;
+      delete process.env.LIENS_PILOTAGE_ENABLED;
+      delete process.env.BING_WMT_API_KEY;
+    }
   });
 });

@@ -4,7 +4,7 @@
  * description ; la tâche `meta-statiques` en fait une ligne `SeoModification` pour que la mesure
  * d'effets J+21 / J+28 la suive comme une modification d'article.
  *
- * Entrée : `{ url: "/fr/...", champ: "title" | "description", avant, apres, misEnLigneLe:
+ * Entrée : `{ url: "/fr/...", champ: "title" | "description" | "alt", avant, apres, misEnLigneLe:
  * "AAAA-MM-JJ", pr: number }`. L'URL est RELATIVE (jamais d'URL externe), normalisée par
  * `normaliserChemin`. Une entrée invalide est ignorée (comptée), jamais une erreur : un registre
  * mal rempli ne doit pas arrêter le pilotage.
@@ -14,7 +14,7 @@ import { z } from "zod";
 import { normaliserChemin } from "../donnees";
 import registreBrut from "./registre.json";
 
-export const CHAMPS_META = ["title", "description"] as const;
+export const CHAMPS_META = ["title", "description", "alt"] as const;
 export type ChampMeta = (typeof CHAMPS_META)[number];
 
 /** `SeoModification.cibleId` est un VarChar(120). */

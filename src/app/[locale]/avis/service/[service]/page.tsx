@@ -1,21 +1,22 @@
 /**
  * Facette /avis/service/[service] — avis d'un service Axion-IA (indexable).
- * AggregateRating scopé au service → étoiles Google éligibles (Course/Product).
+ * Par OFFRE (7 valeurs, dont Journée IA et Transformation). Ordre chronologique,
+ * aucun balisage de note (la note agrégée n'est émise que sur le hub /avis).
  * notFound() si < FACET_MIN_COUNT avis (anti-thin / anti-doorway).
  */
 
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
+import { buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
 import { getPublishedReviews, getAggregateRating } from "@/server/reviews/queries";
-import { serviceAggregateJsonLd } from "@/server/reviews/jsonld";
 import { FacetReviewsPage } from "@/components/reviews/FacetReviewsPage";
 import { FACET_MIN_COUNT, noteGlobaleAffichable } from "@/lib/reviews/config";
-import { isServiceLine, getServiceLine, serviceLineLabel } from "@/lib/reviews/service-lines";
+import { getOffre } from "@/lib/reviews/offres";
+import { offreDepuisAncienSlug, offreDepuisSlug, slugFacetteOffre } from "@/lib/reviews/offre-avis";
 import { avisPublies } from "@/server/reviews/presence";
 
 interface Props {
@@ -26,8 +27,9 @@ export const revalidate = 3600;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, service } = await params;
-  if (!hasLocale(routing.locales, locale) || !isServiceLine(service)) return {};
-  const label = serviceLineLabel(service);
+  const offre = offreDepuisSlug(service);
+  if (!hasLocale(routing.locales, locale) || !offre) return {};
+  const label = getOffre(offre)!.libelle;
   return buildProductMetadata({
     locale,
     path: `/avis/service/${service}`,
@@ -44,25 +46,24 @@ export default async function AvisServiceFacetPage({ params }: Props) {
   if (!(await avisPublies())) notFound();
   const { locale, service } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  if (!isServiceLine(service)) notFound();
+  const offre = offreDepuisSlug(service);
+  if (!offre) {
+    // Anciens liens (valeur d'ancienne ligne de service) : on suit vers la nouvelle facette.
+    const ancienne = offreDepuisAncienSlug(service);
+    if (ancienne) permanentRedirect(`/${locale}/avis/service/${slugFacetteOffre(ancienne)}`);
+    notFound();
+  }
   setRequestLocale(locale);
 
   const [reviews, aggBrut] = await Promise.all([
-    getPublishedReviews({ serviceLine: service, pageSize: 48, sort: "rating_desc" }),
-    getAggregateRating({ serviceLine: service }),
+    getPublishedReviews({ offre, pageSize: 48, sort: "recent" }),
+    getAggregateRating({ offre }),
   ]);
-  // Note de la facette seulement à partir de 5 avis (règle de preuves-sociales.ts).
+  // Note de la facette (affichée, jamais balisée) seulement à partir de 5 avis.
   const agg = noteGlobaleAffichable(aggBrut);
   if (reviews.total < FACET_MIN_COUNT) notFound();
 
-  const svc = getServiceLine(service)!;
-  const label = serviceLineLabel(service);
-  const url = `${SITE_URL}/${locale}/avis/service/${service}`;
-  const serviceJsonLd = serviceAggregateJsonLd(
-    { type: svc.itemType, name: svc.schemaName },
-    agg,
-    url,
-  );
+  const label = getOffre(offre)!.libelle;
 
   return (
     <>
@@ -74,7 +75,6 @@ export default async function AvisServiceFacetPage({ params }: Props) {
           description: `Avis clients sur le service ${label} d'Axion-IA.`,
         })}
       />
-      {serviceJsonLd ? <JsonLd data={serviceJsonLd} /> : null}
       <FacetReviewsPage
         eyebrow="Avis par service"
         title="Avis clients"

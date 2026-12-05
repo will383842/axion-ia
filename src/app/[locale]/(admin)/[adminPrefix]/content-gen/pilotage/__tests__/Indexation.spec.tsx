@@ -31,7 +31,7 @@ describe("Indexation", () => {
         }}
       />,
     );
-    expect(screen.getByText("Explorées, non indexées")).toBeTruthy();
+    expect(screen.getByText("Vues par Google mais pas retenues")).toBeTruthy();
     expect(screen.getByText("https://x/g")).toBeTruthy();
     expect(screen.getByText("2 erreur(s)")).toBeTruthy();
   });
@@ -40,7 +40,7 @@ describe("Indexation", () => {
 describe("SitemapsSante", () => {
   it("éteint : n'invente aucun chiffre", () => {
     render(<SitemapsSante donnees={{ etat: "eteint" }} />);
-    expect(screen.getByText(/Lecture des sitemaps éteinte/)).toBeTruthy();
+    expect(screen.getByText(/lecture des plans du site est éteinte/)).toBeTruthy();
   });
   it("indexées inconnues : « indisponible »", () => {
     render(
