@@ -72,6 +72,11 @@ export type EmailJobName =
   // rappel a quelqu'un qui venait simplement de laisser un avis.
   | "candidature-recue"
   | "avis-recu"
+  // Chantier Avis (L8) : livrés au worker avant leurs émetteurs (L9/L10/L11).
+  | "apporteur-demande-avis"
+  | "avis-demande-client"
+  | "avis-refuse"
+  | "avis-publie"
   // Sprint X.5bis — parcours B (formulaire devis qualifié)
   | "quote-request-received"
   // Sprint X.13 (Booking V1) — paiements Stripe Checkout

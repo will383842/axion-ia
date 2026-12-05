@@ -234,7 +234,11 @@ import {
   apporteurAvenantProposeSubject,
   apporteurAvenantRelanceSubject,
 } from "./apporteur-avenant";
+import { ApporteurDemandeAvisEmail, apporteurDemandeAvisSubject } from "./apporteur-demande-avis";
 import { ApporteurLienEspaceEmail, apporteurLienEspaceSubject } from "./apporteur-lien-espace";
+import { AvisDemandeClientEmail, avisDemandeClientSubject } from "./avis-demande-client";
+import { AvisPublieEmail, avisPublieSubject } from "./avis-publie";
+import { AvisRefuseEmail, avisRefuseSubject } from "./avis-refuse";
 import {
   ApporteurCompteAConfirmerEmail,
   ApporteurCompteChangeEmail,
@@ -828,6 +832,23 @@ const TEMPLATES: TemplateMap = {
   "apporteur-lien-espace": {
     subject: apporteurLienEspaceSubject,
     component: ApporteurLienEspaceEmail,
+  },
+  // Chantier Avis (L8) : livrés au worker AVANT leurs émetteurs (L9/L10/L11), interrupteurs éteints.
+  "apporteur-demande-avis": {
+    subject: apporteurDemandeAvisSubject,
+    component: ApporteurDemandeAvisEmail,
+  },
+  "avis-demande-client": {
+    subject: avisDemandeClientSubject,
+    component: AvisDemandeClientEmail,
+  },
+  "avis-refuse": {
+    subject: avisRefuseSubject,
+    component: AvisRefuseEmail,
+  },
+  "avis-publie": {
+    subject: avisPublieSubject,
+    component: AvisPublieEmail,
   },
   "vivier-information": {
     subject: vivierInformationSubject,
