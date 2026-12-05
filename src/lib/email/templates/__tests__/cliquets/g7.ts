@@ -65,6 +65,7 @@ export const GROUPE_G7 = {
   ] as const,
   dettes: {
     nonMigre: [
+      "apporteur-demande-avis",
       "apporteur-file-attente-premier-rang",
       "apporteur-echange-confirme",
       "apporteur-echange-rappel-j1",
@@ -119,6 +120,7 @@ export const GROUPE_G7 = {
       "apporteur-avenant-enregistre",
     ],
     salutationHorsOuverture: [
+      "apporteur-demande-avis",
       "apporteur-file-attente-premier-rang",
       "apporteur-echange-confirme",
       "apporteur-echange-rappel-j1",

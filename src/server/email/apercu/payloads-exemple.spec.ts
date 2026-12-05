@@ -198,7 +198,8 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 99 : `apporteur-photo` (lot 39, PR 6), « photo à refaire » ; champs `prenom` et `motif` facultatifs.
     // RELEVÉ À 100 : `apporteur-coordonnees-corrigees` (apporteurs, lot L8), adresse e-mail corrigée depuis la console ;
     // champs `prenom`, `pourAdresse`, `autreAdresse` et `demandeCompteAnnulee` facultatifs.
-    expect(tous.length).toBe(100);
+    // RELEVÉ À 104 : `apporteur-demande-avis`, `avis-demande-client`, `avis-refuse`, `avis-publie` (chantier Avis, L8) ; champs tous facultatifs.
+    expect(tous.length).toBe(104);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

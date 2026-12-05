@@ -42,6 +42,9 @@ export const GROUPE_G2 = {
   ] as const,
   dettes: {
     nonMigre: [
+      "avis-demande-client",
+      "avis-refuse",
+      "avis-publie",
       "newsletter-confirm-optin",
       "guide-ia-envoi",
       "roi-report",

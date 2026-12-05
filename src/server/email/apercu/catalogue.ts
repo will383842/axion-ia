@@ -965,14 +965,14 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Demande d'avis après la contresignature du contrat d'apporteur — balayage de 9 h, jamais avant l'interrupteur « collaborateurs »",
     destinataire: "l'apporteur",
-    source: "server/reviews/balayage-invitations.ts",
+    source: "server/reviews/envoi-avis.ts",
   },
   "avis-demande-client": {
     categorie: "divers",
     quand:
       "3 jours après la fin de la prestation, puis une seule relance 10 jours plus tard — balayage de 9 h, interrupteur « clients »",
     destinataire: "le client",
-    source: "server/reviews/balayage-invitations.ts",
+    source: "server/reviews/envoi-avis.ts",
   },
   "avis-refuse": {
     categorie: "divers",
