@@ -398,6 +398,68 @@ export function fenetreDeConstat(
   return aujourdhui > c.finLe && aujourdhui <= lendemainDe(c.paiementJusquAu ?? c.finLe);
 }
 
+/** Jours après la date limite de paiement pendant lesquels une prime peut encore être créée (Q2). */
+export const DELAI_RATTRAPAGE_JOURS = 60;
+
+/** Début du `litigeMotif` posé par le constat sur la commission d'une prime à reprendre. */
+export const PREFIXE_MOTIF_PRIME_A_REPRENDRE = "[prime à reprendre]";
+/** Début du `motif` d'une prime remise à `validee` par le dirigeant. */
+export const PREFIXE_MOTIF_REPRISE_ABANDONNEE = "[reprise abandonnée]";
+
+/** Le jour qui suit `j` de `n` jours civils. */
+function plusJours(j: string, n: number): string {
+  const d = new Date(`${j}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Le dernier jour où une prime peut encore être CRÉÉE : le lendemain de la date limite de paiement
+ * (ou de la fin) + `DELAI_RATTRAPAGE_JOURS`. La règle de comptage ne bouge pas : seul le moment du
+ * constat change, pour qu'un passage manqué ne fasse jamais perdre une prime due.
+ */
+export function dernierJourDeCreation(c: {
+  finLe: string;
+  paiementJusquAu: string | null;
+}): string {
+  return plusJours(lendemainDe(c.paiementJusquAu ?? c.finLe), DELAI_RATTRAPAGE_JOURS);
+}
+
+/** Création permise : `finLe < aujourdhui <= dernierJourDeCreation`. */
+export function fenetreDeCreation(
+  c: { finLe: string; paiementJusquAu: string | null },
+  aujourdhui: string,
+): boolean {
+  return aujourdhui > c.finLe && aujourdhui <= dernierJourDeCreation(c);
+}
+
+/**
+ * Challenge archivé : le dernier jour qui compte est le plus petit de la fin publiée et du jour de
+ * l'archivage (jour de Paris). Un challenge publié compte jusqu'à sa fin.
+ */
+export function finEffective(c: {
+  debutLe: string;
+  finLe: string;
+  statut: string;
+  archiveJour: string | null;
+}): string {
+  if (c.statut === "archive" && c.archiveJour !== null && c.archiveJour < c.finLe)
+    return c.archiveJour;
+  return c.finLe;
+}
+
+/** Constatable : publié, ou archivé à partir de son premier jour (un archivé avant son début n'a rien fait naître). */
+export function challengeConstatable(c: {
+  debutLe: string;
+  finLe: string;
+  statut: string;
+  archiveJour: string | null;
+}): boolean {
+  if (c.statut === "publie") return true;
+  if (c.statut !== "archive") return false;
+  return c.archiveJour !== null && c.archiveJour >= c.debutLe;
+}
+
 /** Chaque apporteur qui atteint le seuil gagne : aucun palier, aucun classement. */
 export function seuilAtteint(n: number, seuil: number): boolean {
   return n >= seuil;

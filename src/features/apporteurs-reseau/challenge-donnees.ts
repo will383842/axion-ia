@@ -287,6 +287,8 @@ export interface ChallengeConsole extends SaisieChallenge {
   creeAt: Date;
   /** Version affichée : la publication refuse si la ligne a changé depuis. */
   version: string;
+  /** Jour de Paris de l'archivage ; null si non archivé. */
+  archiveLe?: string | null;
 }
 
 type Ligne = {
@@ -305,6 +307,7 @@ type Ligne = {
   publieAt: Date | null;
   creeAt: Date;
   majAt: Date;
+  archiveAt?: Date | null;
 };
 
 function versConsole(c: Ligne): ChallengeConsole {
@@ -324,6 +327,7 @@ function versConsole(c: Ligne): ChallengeConsole {
     publieAt: c.publieAt,
     creeAt: c.creeAt,
     version: c.majAt.toISOString(),
+    archiveLe: c.archiveAt ? jourDeParis(c.archiveAt) : null,
   };
 }
 

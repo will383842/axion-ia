@@ -166,7 +166,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
             {c.statut === "publie"
               ? "Ce challenge est publié. Son règlement ne peut plus être modifié. Pour corriger une erreur avant le premier jour, archivez-le et créez-en un nouveau."
               : c.statut === "archive"
-                ? "Ce challenge est archivé : il n'est plus visible des apporteurs. Les droits déjà nés restent acquis."
+                ? c.archiveLe && c.archiveLe < c.debutLe
+                  ? "Archivé avant son premier jour : aucune prime n'est due."
+                  : c.archiveLe
+                    ? `Ce challenge est archivé : il n'est plus visible des apporteurs. Les Journées facturées jusqu'au ${dateFr(c.archiveLe)} inclus comptent encore ; les primes nées restent dues.`
+                    : "Ce challenge est archivé : il n'est plus visible des apporteurs. Les droits déjà nés restent acquis."
                 : "Ce challenge est un brouillon : seul un administrateur peut le modifier."}
           </p>
           <dl className="mt-[var(--space-admin-3)] grid gap-1">
