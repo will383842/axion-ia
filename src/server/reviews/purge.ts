@@ -1,18 +1,19 @@
 // Purge des avis par durée de conservation (lot L12). Aucun `server-only` : tourne dans le WORKER.
 //
 // Règles (src/lib/reviews/durees.ts, plan §6.12) — et rien d'autre :
-//   1. invitation sans avis, créée il y a plus de 6 mois        → supprimée ;
-//      invitation reliée à un avis (la ligne doit rester)        → seules ses données de personne
-//      (adresse, prénom, entreprise) sont vidées ;
+//   1. invitation créée il y a plus de 6 mois                    → adresse, prénom, entreprise VIDÉS ;
 //   2. avis JAMAIS publié (ni `premiere_publication_at`, ni `published_at`), créé il y a plus de
-//      12 mois, statut pending/rejected/hidden/archived          → supprimé (+ photo privée) ;
+//      12 mois, statut pending/rejected/hidden/archived          → NEUTRALISÉ (nom, texte, titre,
+//      entreprise, adresse, IP remplacés ; photo privée retirée ; statut « archivé ») ;
 //   3. avis publié il y a plus de 12 mois                        → `contact_email_enc` vidé (le texte
 //      public n'est pas touché) ;
 //   4. avis publié dont l'expérience date de plus de 5 ans       → passe « archivé » (jamais supprimé).
 //
-// ⛔ Un avis publié n'est JAMAIS supprimé ici : chaque suppression filtre sur « jamais publié », dans la
-// sélection ET dans l'écriture. Mode « essai » : rien n'est écrit, seulement un décompte (sans nom).
-// Table absente (migration pas encore passée, P2021) : rien n'est fait, pas d'exception.
+// ⛔ AUCUN `delete` : le plan dit « supprimé » pour 1 et 2, mais la règle du propriétaire (cliquet 39-5,
+// `tests/unit/ci/rgpd-les-suppressions-ne-font-que-baisser.spec.ts`) est « on neutralise, on ne supprime
+// pas ». Passer à la suppression dure est une décision de Will (et un relèvement du cliquet), pas de ce lot.
+// Un avis PUBLIÉ n'est jamais neutralisé : la sélection ET l'écriture exigent « jamais publié ».
+// Mode « essai » : rien n'est écrit, seulement un décompte (sans nom). Table absente (P2021) : rien.
 import { prisma } from "@/lib/prisma";
 import { deleteCv } from "@/server/careers/cv-storage";
 import {
@@ -31,15 +32,17 @@ export const PURGE_AVIS_MAX_PAR_REGLE = 200;
 
 export interface BilanPurgeAvis {
   mode: ModePurgeAvis;
-  invitationsSupprimees: number;
   invitationsVidees: number;
-  avisClientsSupprimes: number;
-  avisCollaborateursSupprimes: number;
+  avisClientsNeutralises: number;
+  avisCollaborateursNeutralises: number;
   emailsDeContactVides: number;
   avisArchives: number;
   /** Vrai si une table manquait : aucune règle n'a tourné. */
   enAttenteDeMigration: boolean;
 }
+
+/** Texte qui remplace le nom et l'avis d'un avis jamais publié échu. */
+export const MARQUE_NEUTRALISE = "[effacé]";
 
 const NON_PUBLIES = ["pending", "rejected", "hidden", "archived"] as const;
 
@@ -53,10 +56,9 @@ export async function purgerAvis(
 ): Promise<BilanPurgeAvis> {
   const bilan: BilanPurgeAvis = {
     mode,
-    invitationsSupprimees: 0,
     invitationsVidees: 0,
-    avisClientsSupprimes: 0,
-    avisCollaborateursSupprimes: 0,
+    avisClientsNeutralises: 0,
+    avisCollaborateursNeutralises: 0,
     emailsDeContactVides: 0,
     avisArchives: 0,
     enAttenteDeMigration: false,
@@ -65,44 +67,23 @@ export async function purgerAvis(
   const ecrire = mode === "appliquer";
 
   try {
-    // 1. Invitations échues.
+    // 1. Invitations échues : les données de personne partent, la ligne (clé d'idempotence) reste.
     const limiteInv = limiteEcheance(maintenant, DUREE_INVITATION_MOIS);
     const invitations = await prisma.reviewInvitation.findMany({
-      where: { creeAt: { lt: limiteInv } },
-      select: {
-        id: true,
-        emailEnc: true,
-        avisClient: { select: { id: true } },
-        avisCollaborateur: { select: { id: true } },
-      },
+      where: { creeAt: { lt: limiteInv }, NOT: { emailEnc: "" } },
+      select: { id: true },
       orderBy: { creeAt: "asc" },
       take: PURGE_AVIS_MAX_PAR_REGLE,
     });
-    const aSupprimer = invitations.filter((i) => !i.avisClient && !i.avisCollaborateur);
-    // Déjà vidée (adresse « ») : rien à refaire.
-    const aVider = invitations.filter(
-      (i) => (i.avisClient || i.avisCollaborateur) && i.emailEnc !== "",
-    );
-    bilan.invitationsSupprimees = aSupprimer.length;
-    bilan.invitationsVidees = aVider.length;
-    if (ecrire && aSupprimer.length > 0) {
-      // Filtre répété dans l'écriture : une invitation qui vient de recevoir un avis est gardée.
-      await prisma.reviewInvitation.deleteMany({
-        where: {
-          id: { in: aSupprimer.map((i) => i.id) },
-          avisClient: { is: null },
-          avisCollaborateur: { is: null },
-        },
-      });
-    }
-    if (ecrire && aVider.length > 0) {
+    bilan.invitationsVidees = invitations.length;
+    if (ecrire && invitations.length > 0) {
       await prisma.reviewInvitation.updateMany({
-        where: { id: { in: aVider.map((i) => i.id) } },
+        where: { id: { in: invitations.map((i) => i.id) } },
         data: { emailEnc: "", prenomEnc: null, entreprise: null },
       });
     }
 
-    // 2. Avis jamais publiés, échus.
+    // 2. Avis jamais publiés, échus : neutralisés (déjà neutralisé = exclu, donc idempotent).
     const limiteNonPublie = limiteEcheance(maintenant, DUREE_AVIS_NON_PUBLIE_MOIS);
     const filtreNonPublie = {
       status: { in: [...NON_PUBLIES] },
@@ -111,29 +92,53 @@ export async function purgerAvis(
       createdAt: { lt: limiteNonPublie },
     };
     const clients = await prisma.customerReview.findMany({
-      where: filtreNonPublie,
+      where: { ...filtreNonPublie, NOT: { comment: MARQUE_NEUTRALISE } },
       select: { id: true, photoStoragePath: true },
       take: PURGE_AVIS_MAX_PAR_REGLE,
     });
-    bilan.avisClientsSupprimes = clients.length;
+    bilan.avisClientsNeutralises = clients.length;
     if (ecrire && clients.length > 0) {
-      const r = await prisma.customerReview.deleteMany({
+      const r = await prisma.customerReview.updateMany({
         where: { ...filtreNonPublie, id: { in: clients.map((c) => c.id) } },
+        data: {
+          authorFirstName: MARQUE_NEUTRALISE,
+          authorLastInitial: "",
+          comment: MARQUE_NEUTRALISE,
+          title: null,
+          companyName: null,
+          contactEmailEnc: null,
+          ipHash: null,
+          photoStoragePath: null,
+          photoUrl: null,
+          status: "archived",
+        },
       });
-      bilan.avisClientsSupprimes = r.count;
+      bilan.avisClientsNeutralises = r.count;
       for (const c of clients) await deleteCv(c.photoStoragePath).catch(() => undefined);
     }
     const collabs = await prisma.collaboratorReview.findMany({
-      where: filtreNonPublie,
+      where: { ...filtreNonPublie, NOT: { commentaire: MARQUE_NEUTRALISE } },
       select: { id: true, photoStoragePath: true },
       take: PURGE_AVIS_MAX_PAR_REGLE,
     });
-    bilan.avisCollaborateursSupprimes = collabs.length;
+    bilan.avisCollaborateursNeutralises = collabs.length;
     if (ecrire && collabs.length > 0) {
-      const r = await prisma.collaboratorReview.deleteMany({
+      const r = await prisma.collaboratorReview.updateMany({
         where: { ...filtreNonPublie, id: { in: collabs.map((c) => c.id) } },
+        data: {
+          auteurPrenom: MARQUE_NEUTRALISE,
+          auteurInitiale: "",
+          commentaire: MARQUE_NEUTRALISE,
+          titre: null,
+          villeNom: null,
+          contactEmailEnc: null,
+          ipHash: null,
+          photoStoragePath: null,
+          photoUrl: null,
+          status: "archived",
+        },
       });
-      bilan.avisCollaborateursSupprimes = r.count;
+      bilan.avisCollaborateursNeutralises = r.count;
       for (const c of collabs) await deleteCv(c.photoStoragePath).catch(() => undefined);
     }
 
