@@ -122,6 +122,9 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
         orderBy: { publishedAt: "asc" },
         select: {
           id: true,
+          publishedAt: true,
+          directAnswer: true,
+          keyTakeaway: true,
           translations: {
             where: { locale: "fr" },
             take: 1,
@@ -142,6 +145,9 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
           slug: t.slug,
           titre: t.title,
           html: t.body,
+          datePublication: a.publishedAt,
+          directAnswer: a.directAnswer,
+          keyTakeaway: a.keyTakeaway,
           essais,
           ...(motif ? { motifPrecedent: motif } : {}),
         });
@@ -202,8 +208,19 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
   };
 }
 
+/**
+ * Données réelles de l'article déjà publié, fournies à la porte : sans elles B08 (réponse
+ * directe), B11 (point clé) et B14 (date de publication) échouent à tort. Absentes : la porte
+ * les voit absentes et refuse, comme avant.
+ */
+export interface DonneesPageArticle {
+  readonly datePublication?: Date | null;
+  readonly directAnswer?: string | null;
+  readonly keyTakeaway?: string | null;
+}
+
 export interface EntreeEcritureSure {
-  readonly cas: Pick<CasPublie, "id" | "titre" | "html">;
+  readonly cas: Pick<CasPublie, "id" | "titre" | "html"> & DonneesPageArticle;
   readonly html: string;
   readonly contentType: string;
   readonly maintenant: Date;
@@ -272,7 +289,9 @@ export async function ecrireTexteSurPorteSureAvecMotif(
       contentType: e.contentType,
       titre: cas.titre,
       corpsHtml: html,
-      datePublished: null,
+      datePublished: cas.datePublication ? cas.datePublication.toISOString().slice(0, 10) : null,
+      directAnswer: cas.directAnswer ?? null,
+      keyTakeaway: cas.keyTakeaway ?? null,
       dateModified: maintenant.toISOString(),
       corpsDejaPublie: cas.html,
       miseAJourDeLaPageProprietaire: true,
