@@ -13,8 +13,12 @@ const LIGNE_DE_FRAIS =
 export const MSG_JOURNEE_IA_SANS_DEPLACEMENT =
   "Le prix de la Journée IA comprend le déplacement : retirez la ligne de frais de déplacement du devis (CGV art. 47.5).";
 
+/** « déplacement(s) compris / inclus » : le déplacement est dans le prix de la journée, ce n'est pas un frais en plus. */
+const DEPLACEMENT_COMPRIS =
+  /\bd[ée]placements?\s+(?:est\s+|sont\s+)?(?:compris|inclus)(?:es?|s)?\b/gi;
+
 export function ligneEstUnFraisDeDeplacement(designation: string): boolean {
-  return LIGNE_DE_FRAIS.test(designation);
+  return LIGNE_DE_FRAIS.test(designation.replace(DEPLACEMENT_COMPRIS, " "));
 }
 
 /** Message d'erreur si une ligne est un frais de déplacement, `null` sinon. */

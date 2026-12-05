@@ -25,6 +25,23 @@ describe("Journée IA : aucune ligne de frais de déplacement sur un devis neuf"
     },
   );
 
+  it.each([
+    "Journée IA, déplacement compris",
+    "Journée IA (déplacement inclus)",
+    "Journée IA — déplacements inclus",
+  ])("accepte « %s » : le déplacement est dans le prix de la journée", (d) => {
+    expect(ligneEstUnFraisDeDeplacement(d)).toBe(false);
+  });
+
+  it("refuse toujours une vraie ligne de frais, même si une autre ligne dit « compris »", () => {
+    expect(
+      refusFraisJourneeIa([
+        { designation: "Journée IA, déplacement compris" },
+        { designation: "Frais de déplacement" },
+      ]),
+    ).toBe(MSG_JOURNEE_IA_SANS_DEPLACEMENT);
+  });
+
   it("renvoie le message dès qu'une ligne est un frais, null sinon", () => {
     expect(refusFraisJourneeIa([{ designation: "Journée IA" }])).toBeNull();
     expect(

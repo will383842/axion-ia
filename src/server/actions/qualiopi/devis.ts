@@ -254,6 +254,18 @@ export async function createDevisAction(
   return { data: { id: created.id, numero: created.numero } };
 }
 
+/** Désignations des lignes d'un devis lues dans la colonne JSON (valeurs inattendues ignorées). */
+function designationsDesLignes(lignes: unknown): Array<{ designation: string }> {
+  if (!Array.isArray(lignes)) return [];
+  return lignes.flatMap((l) =>
+    l !== null &&
+    typeof l === "object" &&
+    typeof (l as { designation?: unknown }).designation === "string"
+      ? [{ designation: (l as { designation: string }).designation }]
+      : [],
+  );
+}
+
 /** Refus d'envoi : le message est celui affiché à l'admin ; `motif` (code court) va au journal. */
 class EnvoiRefuse extends Error {
   constructor(
@@ -393,6 +405,8 @@ export async function sendDevisAction(
             // Version lue : l'écriture finale exige qu'elle n'ait pas bougé pendant le PDF.
             updatedAt: true,
             lignes: true,
+            // Journée IA : le prix comprend le déplacement (CGV art. 47.5).
+            journeeIa: true,
             activite: true,
             refClient: true,
             replacesDevisId: true,
@@ -446,6 +460,12 @@ export async function sendDevisAction(
             `Seul un devis en brouillon peut être envoyé (statut actuel : ${devis.statut}).`,
             "statut_non_brouillon",
           );
+        }
+        // (a ter) Journée IA : un devis d'avant (ou une révision qui en recopie les lignes) peut
+        // porter une ligne de frais de déplacement ; elle ne part jamais chez le client.
+        if (devis.journeeIa === true) {
+          const refus = refusFraisJourneeIa(designationsDesLignes(devis.lignes));
+          if (refus !== null) throw new EnvoiRefuse(refus, "journee_ia_frais_deplacement");
         }
         // (a bis) Révision : la version remplacée ne doit être ni signée par le client, ni
         // acceptée, ni transformée — relu ICI, avant tout effet externe (PDF, jeton, courriel).
