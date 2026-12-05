@@ -195,7 +195,10 @@ describe("visibilité (jours civils de Paris, bornes incluses)", () => {
     expect(encartVisible({ ...c, statut: "archive" }, "2026-12-10")).toBe(false);
   });
   it("règlement : publié, lisible dès le premier jour et après la fin", () => {
-    expect(reglementVisible(c, "2026-11-30")).toBe(false);
+    // Avant le 20 : rien à lire ; dès le 20 du mois précédent : le règlement annoncé est lisible.
+    expect(reglementVisible(c, "2026-11-19")).toBe(false);
+    expect(reglementVisible(c, "2026-11-20")).toBe(true);
+    expect(reglementVisible(c, "2026-11-30")).toBe(true);
     expect(reglementVisible(c, "2027-02-01")).toBe(true);
     expect(reglementVisible({ ...c, statut: "brouillon" }, "2026-12-10")).toBe(false);
     expect(reglementVisible({ ...c, statut: "archive" }, "2027-02-01")).toBe(true);
@@ -250,5 +253,19 @@ describe("texte de l'encart", () => {
     expect(seuilUn).toContain("au moins une Journée IA a été facturée");
     expect(seuilUn).toContain("et payée en entier");
     expect(seuilUn).not.toContain("payées");
+  });
+});
+
+describe("F5 : lecture des anciennes preuves", () => {
+  it("une preuve sans `journeesDevis` ni `factureCleId` reste une preuve valide", () => {
+    const ancienne: import("../challenge-constat").PreuveJournee = {
+      factureId: "F1",
+      numero: "FA-1",
+      jourFacture: "2026-12-10",
+      journees: 2,
+      payeeIntegralementLe: "2026-12-20",
+    };
+    expect(ancienne.journeesDevis).toBeUndefined();
+    expect(ancienne.factureCleId).toBeUndefined();
   });
 });

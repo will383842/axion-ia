@@ -73,6 +73,11 @@ describe("migration chaine_editoriale_tables : additive", () => {
     `src/server/${GEN}/chaine/reserve-besoins-io.ts`,
     `src/server/${GEN}/chaine/reserve-besoins-io.test.ts`,
   ];
+  // L4 : ports réels de la voie API (brief, faits et refus d'un contenu du plan 365), éteints par
+  // défaut (`CONTENT_CHAINE_EDITORIALE`, rôles et réglage console) : un seul fichier, déclaré ici.
+  const ECRIVAINS_L4 = [`src/server/${GEN}/chaine/branchement/ports-io.ts`];
+  // L7 : panneau « Chaîne » du job et suivi (contenus en cours, alarme de la porte) : LECTURE SEULE.
+  const LECTEURS_L7 = [`src/server/${GEN}/chaine/vue-job-io.ts`];
   it("aucune écriture branchée : seul le fichier de lecture de la console touche ces tables", () => {
     const sortie = execSync(
       // C12 : le suivi des résultats (`suivi/`) est le seul lecteur/écrivain branché, et il reste
@@ -87,7 +92,9 @@ describe("migration chaine_editoriale_tables : additive", () => {
           l !== "" &&
           l !== LECTURE_SEULE &&
           !ECRIVAINS_C15.includes(l) &&
-          !ECRIVAINS_C11.includes(l),
+          !ECRIVAINS_C11.includes(l) &&
+          !ECRIVAINS_L4.includes(l) &&
+          !LECTEURS_L7.includes(l),
       );
     expect(sortie).toEqual([]);
   });
@@ -96,6 +103,14 @@ describe("migration chaine_editoriale_tables : additive", () => {
     expect(src).not.toMatch(
       /\.(create|createMany|update|updateMany|upsert|delete|deleteMany)\(|\$executeRaw|\$queryRaw/,
     );
+  });
+  it("les lectures du panneau « Chaîne » (L7) n'écrivent jamais", () => {
+    for (const f of LECTEURS_L7) {
+      const src = readFileSync(join(process.cwd(), f), "utf8");
+      expect(src).not.toMatch(
+        /\.(create|createMany|update|updateMany|upsert|delete|deleteMany)\(|\$executeRaw|\$queryRaw/,
+      );
+    }
   });
   it("tout costLedger.create/update porte un select (colonne `role` pas encore migrée : pas de P2022)", () => {
     for (const f of [

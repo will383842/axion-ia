@@ -59,6 +59,6 @@ describe("lecture des paiements en échec : aucune prime validée ne change", ()
     expect(h.e.primes[0]!["statut"]).toBe("validee");
     // Une seule alerte « constat interrompu », jamais une alerte de reprise.
     expect(h.e.alertes).toHaveLength(1);
-    expect(h.e.alertes[0]).toMatch(/^challenge-constat-interrompu:/);
+    expect(h.e.alertes[0]).toMatch(/^challenge-constat-interrompu-/);
   });
 });

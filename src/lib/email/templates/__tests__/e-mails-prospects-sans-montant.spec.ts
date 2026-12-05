@@ -51,6 +51,8 @@ const HORS_PROSPECTS: ReadonlySet<string> = new Set([
   "apporteur-vigilance",
   "apporteur-commission-avoir-client",
   "apporteur-commission-suspension",
+  // Annonce d'un challenge : apporteur SOUS CONTRAT ; le montant de la prime vient de la charge (la règle de l'encart).
+  "apporteur-challenge-annonce",
   "apporteur-non-commissionne",
   "apporteur-commande-signee",
   "apporteur-commande-non-attribuee",

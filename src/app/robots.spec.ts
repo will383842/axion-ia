@@ -93,6 +93,11 @@ describe("robots.txt — canaux d'ingestion publiés", () => {
   it("conserve /api/og — son oubli casse TOUS les aperçus sociaux", () => {
     expect(permissions("*")).toContain("/api/og");
     expect(permissions("*")).toContain("/api/avis/photo");
+    expect(permissions("*")).toContain("/api/equipe/photo/");
+  });
+
+  it("n'ouvre pas tout /api/equipe", () => {
+    expect(permissions("*")).not.toContain("/api/equipe/");
   });
 
   it("conserve /_next/image et /_next/static", () => {

@@ -272,7 +272,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         reponse:
           "{prenom} met des dirigeants en relation avec l'équipe Axion-IA et présente la Journée IA ; la suite est assurée par Axion-IA.",
         paragraphes: [
-          "{prenom} fait partie du réseau d'apporteurs d'affaires d'Axion-IA. Son rôle est de vous présenter Axion-IA lorsque l'IA peut aider votre entreprise.",
+          "{prenom} fait partie du réseau de collaborateurs d'Axion-IA.com. {prenom} vous présente Axion-IA.com lorsque l'IA peut aider votre entreprise.",
           "{prenom} ne vend pas, ne conseille pas à la place d'Axion-IA et ne remet pas de devis : ce travail est celui d'Axion-IA.",
         ],
       },
@@ -291,17 +291,17 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
       },
       {
         id: "devenir",
-        titre: "Devenir apporteur d'affaires",
+        titre: "Rejoindre le réseau des collaborateurs",
         surTitre: "Réseau",
-        question: "Comment devenir apporteur d'affaires d'Axion-IA ?",
+        question: "Comment devenir collaborateur du réseau Axion-IA.com ?",
         reponse:
-          "Axion-IA recrute des apporteurs d'affaires indépendants dans toute la France ; la page dédiée présente le rôle et la façon de candidater.",
+          "Le réseau Axion-IA.com accueille des collaborateurs partout en France ; la page dédiée présente le rôle et la façon de candidater.",
         paragraphes: [
-          "Vous connaissez des dirigeants que l'IA pourrait aider ? Axion-IA recrute des apporteurs d'affaires dans toute la France.",
+          "Vous connaissez des dirigeants que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs partout en France.",
         ],
         lien: {
           href: "/devenir-commercial-ia",
-          libelle: "Devenir apporteur d'affaires indépendant",
+          libelle: "Devenir collaborateur",
         },
       },
     ],
@@ -355,20 +355,20 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         href: "/appel",
         variante: "primaire",
       },
-      { libelle: "Devenir apporteur", href: "/devenir-commercial-ia", variante: "secondaire" },
+      { libelle: "Devenir collaborateur", href: "/devenir-commercial-ia", variante: "secondaire" },
     ],
     faq: [
       {
         id: "salarie",
         question: "Quel est le lien entre {prenom} et Axion-IA ?",
         answer:
-          "Mise en relation seulement : {prenom} fait partie du réseau d'apporteurs d'affaires d'Axion-IA et n'est pas salarié d'Axion-IA. Le devis est établi par Axion-IA.",
+          "Mise en relation seulement : {prenom} fait partie du réseau de collaborateurs d'Axion-IA.com. Le devis est établi par Axion-IA.com.",
       },
       {
         id: "devis",
         question: "Qui établit le devis et assure la prestation ?",
         answer:
-          "Axion-IA, toujours. L'apporteur présente Axion-IA ; il n'établit aucun devis et ne réalise pas la prestation.",
+          "Axion-IA.com, toujours. {prenom} présente Axion-IA.com ; {prenom} n'établit aucun devis et ne réalise pas la prestation.",
       },
       {
         id: "direct",

@@ -3,7 +3,16 @@
  * `ContentQualityVerdict` existants. Aucun appel payant, aucune file BullMQ.
  */
 
+import { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
+import { reglageConsoleAllume } from "../chaine/branchement/execution-io";
+import {
+  NOM_TACHE_RELECTURE,
+  idTacheRelecture,
+  replierEnRelectureHumaine,
+} from "../chaine/branchement/repli-depot-io";
+import { chaineDoitTraiterDepot } from "../chaine/branchement/selection";
+import { CONTENT_GEN_JOB_OPTIONS } from "../queue/job-options";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { checkDedup, checkOutlineDedup } from "../quality/dedup-guard";
 import { checkDoctrine, financementPublicAutoriseAujourdhui } from "../quality/doctrine-check";
@@ -15,6 +24,36 @@ import { MARQUEUR_FACT_CHECK_CLAUDE } from "../fact-check/fact-check-claude-drap
 import { logStep } from "../shared/generation-log";
 import { CREATEUR_DEPOT, type PortsDepot } from "./depot";
 import { DELAI_VERIFICATION_EN_COURS_MS, type PortsVerification } from "./verification";
+import type { PortsReparation } from "./reparation";
+
+/**
+ * Émission de la tâche `chaine-relecture` (lot L6b). La file reçoit UNIQUEMENT l'identifiant du job :
+ * un worker qui ne connaîtrait pas ce nom échouerait tout de suite, sans toucher au texte déposé.
+ * Un `jobId` BullMQ fixe rend l'émission idempotente. Redis absent ou en panne : `false`.
+ */
+export async function emettreChaineRelecture(
+  contentGenJobId: string,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): Promise<boolean> {
+  const url = env["REDIS_URL"];
+  if (!url) return false;
+  const queue = new Queue("content-gen", {
+    connection: { url },
+    defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
+  });
+  try {
+    await queue.add(
+      NOM_TACHE_RELECTURE,
+      { contentGenJobId },
+      { jobId: idTacheRelecture(contentGenJobId) },
+    );
+    return true;
+  } catch {
+    return false;
+  } finally {
+    await queue.close().catch(() => undefined);
+  }
+}
 
 const estContrainteUnique = (e: unknown): boolean =>
   typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2002";
@@ -76,6 +115,27 @@ export function creerPortsDepot(): PortsDepot {
         return null;
       }
     },
+    // Après la couverture (qui réécrit `outputJsonRaw`) : jamais deux écrivains en même temps.
+    finaliser: async (cle) => {
+      const job = await prisma.contentGenJob.findUnique({
+        where: { idempotencyKey: cle },
+        select: { id: true, status: true },
+      });
+      if (!job || job.status !== "running_qa") return;
+      if (!(await emettreChaineRelecture(job.id))) {
+        await replierEnRelectureHumaine(job.id, "chaine_emission_impossible");
+      }
+    },
+    declarerIntention: async (cle, motCle) => {
+      const job = await prisma.contentGenJob.findUnique({
+        where: { idempotencyKey: cle },
+        select: { id: true },
+      });
+      if (!job) return "job introuvable";
+      const { declarerIntentionReelle, libelleDeclaration } =
+        await import("../porte-qualite-contexte-reel-io");
+      return libelleDeclaration(await declarerIntentionReelle(job.id, motCle));
+    },
     corpusPublie: async () => {
       const rows = await prisma.article.findMany({
         where: {
@@ -112,6 +172,10 @@ export function creerPortsDepot(): PortsDepot {
     creer: async (d) => {
       const c = chargeUtilePlan365(d.sujet);
       const maintenant = new Date();
+      // Chaîne allumée (interrupteurs, six rôles et réglage console) : le job naît `running_qa`, SANS
+      // fiche de relecture (ni approuvable ni publiable pendant la relecture) ; la tâche suit.
+      // Éteinte : exactement le comportement d'avant (`needs_review` + fiche en attente).
+      const parChaine = chaineDoitTraiterDepot(process.env) && (await reglageConsoleAllume());
       let jobId: string;
       try {
         // Job et fiche de relecture ensemble : jamais l'un sans l'autre.
@@ -120,7 +184,7 @@ export function creerPortsDepot(): PortsDepot {
             data: {
               idempotencyKey: d.cle,
               contentType: c.contentType,
-              status: "needs_review",
+              status: parChaine ? "running_qa" : "needs_review",
               priority: 4,
               inputPayload: c.inputPayload as never,
               targetLocale: "fr",
@@ -141,7 +205,8 @@ export function creerPortsDepot(): PortsDepot {
             },
             select: { id: true },
           });
-          await tx.reviewQueue.create({ data: { jobId: job.id, status: "pending" } });
+          if (!parChaine)
+            await tx.reviewQueue.create({ data: { jobId: job.id, status: "pending" } });
           return job.id;
         });
       } catch (e) {
@@ -276,6 +341,34 @@ export function creerPortsVerification(): PortsVerification {
         cout_usd: fusion.coutUsd,
         passe: fusion.passe,
       });
+    },
+  };
+}
+
+/** Accès base de la réparation d'un job déjà déposé (B07 + B05). */
+export function creerPortsReparation(): PortsReparation {
+  return {
+    chargerJob: creerPortsVerification().chargerJob,
+    poserApports: async (jobId, apports) => {
+      await fusionnerSortie(jobId, (sortie) => ({
+        ...sortie,
+        apportsMarques: apports.map((a) => ({ type: a.type, html: a.html })),
+      }));
+    },
+    declarer: async (jobId, motCle, ecrire) => {
+      const { declarerIntention } = await import("../porte-qualite/declarer-intention");
+      const { libelleDeclaration, portsDeclarationReels } =
+        await import("../porte-qualite-contexte-reel-io");
+      const reels = portsDeclarationReels();
+      // Essai à blanc : mêmes lectures, aucune écriture.
+      const ports = ecrire
+        ? reels
+        : {
+            ...reels,
+            creer: async () => "cree" as const,
+            reserverSiLibre: async () => true,
+          };
+      return libelleDeclaration(await declarerIntention(ports, { jobId, motCle }));
     },
   };
 }
