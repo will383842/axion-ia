@@ -172,6 +172,9 @@ describe("le catalogue décrit le code réel", () => {
       // Pages collaborateurs (B3a1) : gabarit livré au worker avant son émetteur (B3a2).
       "apporteur-page-invitation",
       "cancellation-confirmed-by-user",
+      // A5a : sans émetteur avant A5b.
+      "equipe-page-en-ligne",
+      "equipe-questionnaire-invitation",
       "force-majeure-notice",
       "newsletter-confirm-optin",
       "payment-failed",

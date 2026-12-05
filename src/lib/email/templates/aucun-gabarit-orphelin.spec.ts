@@ -126,15 +126,26 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
       // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
       // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
-      "src/server/email/verdict-envoi.ts": [
-        "apporteur-invitation-relance",
-        "apporteur-page-invitation",
+      // A5a : le crochet « après l'accord du relais » nomme les deux gabarits de l'équipe pour
+      // faire ses écritures ; leur émetteur (A5b) n'existe pas encore.
+      "src/server/equipe/apres-envoi.ts": [
+        "equipe-questionnaire-invitation",
+        "equipe-page-en-ligne",
       ],
       // B3a1 : le gabarit est NOMMÉ dans les listes d'envois de l'apporteur (type, liste, « vers
       // l'apporteur ») sans être émis ; l'émetteur arrive avec B3a2.
       "src/features/apporteurs-reseau/envois.ts": ["apporteur-page-invitation"],
-      // B3a1 : libellé du gabarit dans la console des e-mails (aucun envoi).
-      "src/server/email/outbox-policy.ts": ["apporteur-page-invitation"],
+      // Libellés de la console des envois (`LIBELLE_TEMPLATE_EMAIL`) : un nom en clé, pas un appelant
+      // (A5a : gabarits de l'équipe ; B3a1 : gabarit d'invitation des pages).
+      "src/server/email/outbox-policy.ts": [
+        "equipe-questionnaire-invitation",
+        "equipe-page-en-ligne",
+        "apporteur-page-invitation",
+      ],
+      "src/server/email/verdict-envoi.ts": [
+        "apporteur-invitation-relance",
+        "apporteur-page-invitation",
+      ],
       "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
     };
     const exempte = (fichier: string, nom: string): boolean =>
