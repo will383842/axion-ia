@@ -108,6 +108,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
             <p className="mb-[var(--space-admin-3)]">
               Voici ce que verront les apporteurs. Enregistrez d&apos;abord toute modification.
             </p>
+            {c.paiementJusquAu === null ? (
+              <p role="alert" className="mb-[var(--space-admin-3)] font-semibold">
+                Indiquez la date limite de paiement du client avant de publier.
+              </p>
+            ) : null}
             <EncartApercu
               vue={{
                 id: c.id,

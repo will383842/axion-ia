@@ -200,14 +200,16 @@ export function encartVisible(
 }
 
 /**
- * La page du règlement : publié (ou archivé après publication), à partir du premier jour. Reste
+ * La page du règlement : publié (ou archivé après publication), à partir du premier jour OU dès
+ * que le challenge est annoncé (`annonceVisible`, fenêtre ouverte le 20 du mois précédent). Reste
  * lisible après la fin et après l'archivage : c'est le texte qui fonde la prime.
  */
 export function reglementVisible(
   c: { statut: StatutChallenge; debutLe: string },
   aujourdhui: string,
 ): boolean {
-  return (c.statut === "publie" || c.statut === "archive") && c.debutLe <= aujourdhui;
+  if (c.statut !== "publie" && c.statut !== "archive") return false;
+  return c.debutLe <= aujourdhui || annonceVisible(c, aujourdhui);
 }
 
 const JOURS_DU_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
