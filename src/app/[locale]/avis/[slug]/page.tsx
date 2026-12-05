@@ -73,6 +73,7 @@ const fmtNote = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (!(await avisPublies())) return { robots: { index: false, follow: false } };
   const review = await getReviewBySlug(slug);
   if (!review) {
     return { robots: { index: false, follow: false } };

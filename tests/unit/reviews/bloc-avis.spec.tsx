@@ -9,14 +9,19 @@ import {
   type FauxAvis,
 } from "@/app/[locale]/avis/__tests__/faux-prisma-avis";
 
-const h = vi.hoisted(() => ({ base: { avis: [] as unknown[] } }));
+const h = vi.hoisted(() => ({ base: { avis: [] as unknown[] }, bouton: { actif: true } }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: () => unknown) => fn }));
 vi.mock("@/lib/prisma", async () => {
-  const { fauxCustomerReview: faux } =
+  const { fauxCustomerReview: faux, fauxSiteSetting } =
     await import("@/app/[locale]/avis/__tests__/faux-prisma-avis");
-  return { prisma: { customerReview: faux(h.base as { avis: FauxAvis[] }) } };
+  return {
+    prisma: {
+      customerReview: faux(h.base as { avis: FauxAvis[] }),
+      siteSetting: fauxSiteSetting(h.bouton),
+    },
+  };
 });
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children }: { href: unknown; children?: ReactNode }) => (
@@ -31,10 +36,13 @@ vi.mock("next/image", () => ({ default: () => null }));
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PORTEES, porteeVille } from "@/lib/reviews/portees";
 import { __viderCacheAvisPublies } from "@/server/reviews/presence";
+import { viderCacheInterrupteur } from "@/server/reviews/interrupteur";
 
 function poser(avis: FauxAvis[]) {
   h.base.avis = avis;
+  h.bouton.actif = true;
   __viderCacheAvisPublies();
+  viderCacheInterrupteur();
 }
 const n = (k: number, p: Partial<FauxAvis>) => Array.from({ length: k }, () => unAvis(p));
 const rendre = async (portee: Parameters<typeof BlocAvis>[0]["portee"]) => {
@@ -62,6 +70,13 @@ describe("seuil de 3", () => {
   it("au plus 3 cartes, même avec 6 avis", async () => {
     poser(n(6, {}));
     expect((await rendre(PORTEES.accueil))!.match(/<article/g)).toHaveLength(3);
+  });
+  it("bouton général éteint + 10 avis → aucun bloc", async () => {
+    poser(n(10, {}));
+    h.bouton.actif = false;
+    __viderCacheAvisPublies();
+    viderCacheInterrupteur();
+    expect(await rendre(PORTEES.accueil)).toBeNull();
   });
   it("les avis non publiés ne comptent pas", async () => {
     poser([...n(2, {}), ...avisNonPublies()]);

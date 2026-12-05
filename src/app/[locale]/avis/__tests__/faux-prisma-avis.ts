@@ -154,3 +154,10 @@ export function fauxCustomerReview(base: { avis: FauxAvis[] }) {
     },
   };
 }
+
+/** Faux `prisma.siteSetting` : le bouton général des avis (L1) est allumé ou éteint. */
+export function fauxSiteSetting(etat: { actif?: boolean }) {
+  return {
+    findUnique: async () => (etat.actif === false ? null : { value: { actif: true } }),
+  };
+}
