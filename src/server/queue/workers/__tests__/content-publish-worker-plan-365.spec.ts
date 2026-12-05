@@ -231,6 +231,7 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
       title: "Titre",
       slug: "titre",
       body: "x",
+      bodyHtml: "<p>Le coût moyen est de 40 % en 2025.</p>",
       ...(marqueur ? { factCheckClaudePasse: true } : {}),
     } as never;
     if (!plan) r.job.inputPayload = { title: "Titre" } as never;
@@ -281,6 +282,16 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toHaveLength(1);
     expect(["relecture_humaine_plan_365", "relecture_humaine_obligatoire"]).toContain(codes()[0]);
+  });
+
+  it("politique « sans relecture » cochée, réglage éteint : le plan reste en relecture", async () => {
+    process.env.CONTENT_PLAN_365_PUBLICATION_AUTO = "false";
+    readConfigMock.mockImplementation(async (k: string, def: unknown) =>
+      k === "policies" ? POLITIQUE_LIBRE : def,
+    );
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toEqual(["relecture_humaine_plan_365"]);
   });
 
   it("vérification des faits sans verdict : jamais publié", async () => {

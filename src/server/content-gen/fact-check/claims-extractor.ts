@@ -25,7 +25,7 @@ export interface ExtractedClaim {
 }
 
 const MAX_SENTENCE_CHARS = 280;
-const MAX_CLAIMS_PER_ARTICLE = 30;
+export const MAX_CLAIMS_PER_ARTICLE = 30;
 
 const PATTERN_PERCENT = /\b\d{1,3}(?:[,.]\d{1,2})?\s*%/g;
 // Exporté pour réutilisation par le price-gate SSOT (quality/price-gate.ts).

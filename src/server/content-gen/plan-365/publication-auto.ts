@@ -17,6 +17,7 @@
  *     rendu par le point final (mode « réel », bloquant).
  */
 
+import { extractClaims, MAX_CLAIMS_PER_ARTICLE } from "../fact-check/claims-extractor";
 import {
   factCheckClaudeActif,
   factCheckClaudePasse,
@@ -37,6 +38,8 @@ export type RefusPublicationAuto =
   | "reglage_eteint"
   | "fact_check_eteint"
   | "fact_check_absent"
+  | "fact_check_rien_verifie"
+  | "fact_check_tronque"
   | "porte_eteinte"
   | "porte_non_publiable"
   | "porte_critere_tolere";
@@ -51,6 +54,23 @@ const refuse = (refus: RefusPublicationAuto): DecisionPublicationAuto => ({
   refus,
 });
 const OK: DecisionPublicationAuto = { autorise: true, refus: null };
+
+/** Texte soumis à la vérification des faits par le worker de génération (mêmes champs, même ordre). */
+function texteVerifie(output: unknown): string {
+  const o = (typeof output === "object" && output !== null ? output : {}) as Record<
+    string,
+    unknown
+  >;
+  const faq = Array.isArray(o.faq) ? o.faq : [];
+  return [
+    o.title,
+    o.directAnswer,
+    o.bodyHtml,
+    ...faq.map((f) => (f as { answer?: unknown } | null)?.answer),
+  ]
+    .filter((x): x is string => typeof x === "string")
+    .join(". ");
+}
 
 /**
  * Temps 1. Vérification des faits : le marqueur n'existe que si elle a abouti SANS réserve
@@ -67,6 +87,11 @@ export function verifierConditionsAvantPorte(args: {
   if (!publicationAutoPlan365Allumee(args.env)) return refuse("reglage_eteint");
   if (!factCheckClaudeActif(args.contentType, args.env)) return refuse("fact_check_eteint");
   if (!factCheckClaudePasse(args.output)) return refuse("fact_check_absent");
+  // Le marqueur dit « aucune réserve », pas « quelque chose a été vérifié » : sans affirmation
+  // extraite, rien n'a été vérifié ; au plafond de l'extracteur, la suite du texte ne l'a pas été.
+  const nb = extractClaims(texteVerifie(args.output)).length;
+  if (nb === 0) return refuse("fact_check_rien_verifie");
+  if (nb >= MAX_CLAIMS_PER_ARTICLE) return refuse("fact_check_tronque");
   return OK;
 }
 

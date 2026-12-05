@@ -18,7 +18,10 @@ const ENV_OK = {
   CONTENT_GEN_CLAUDE_TYPES: "blog_from_title",
 };
 const PLAN = { title: "T", plan365: { id: "E01" } };
-const SORTIE = { factCheckClaudePasse: true };
+const SORTIE = {
+  factCheckClaudePasse: true,
+  bodyHtml: "<p>Le coût moyen est de 40 % en 2025.</p>",
+};
 const base = { inputPayload: PLAN, contentType: "blog_from_title", output: SORTIE, env: ENV_OK };
 
 const critere = (statut: "ok" | "echec" | "non_evalue") => ({ id: "B01", statut }) as never;
@@ -56,7 +59,7 @@ describe("avant la porte : origine, réglage, vérification des faits", () => {
     const env = { ...ENV_OK, CONTENT_PLAN_365_PUBLICATION_AUTO: "false" };
     expect(verifierConditionsAvantPorte({ ...base, env }).refus).toBe("reglage_eteint");
   });
-  it("la case « publication sans relecture » n'ouvre rien : seul le réglage dédié compte", () => {
+  it("sans le réglage dédié (clé absente), rien ne s'ouvre", () => {
     const env = { ...ENV_OK, CONTENT_PLAN_365_PUBLICATION_AUTO: undefined };
     expect(verifierConditionsAvantPorte({ ...base, env }).autorise).toBe(false);
   });
@@ -85,6 +88,29 @@ describe("avant la porte : origine, réglage, vérification des faits", () => {
         "fact_check_absent",
       );
     }
+  });
+});
+
+describe("vérification à vide ou tronquée : le marqueur seul ne suffit pas", () => {
+  it("aucune affirmation vérifiable dans le texte : refus", () => {
+    const output = { factCheckClaudePasse: true, bodyHtml: "<p>Un texte sans aucun chiffre.</p>" };
+    expect(verifierConditionsAvantPorte({ ...base, output }).refus).toBe("fact_check_rien_verifie");
+    expect(
+      verifierConditionsAvantPorte({ ...base, output: { factCheckClaudePasse: true } }).refus,
+    ).toBe("fact_check_rien_verifie");
+  });
+  it("plafond de l'extracteur atteint (texte coupé) : refus", () => {
+    const phrases = Array.from({ length: 40 }, (_, i) => `Le taux ${i + 1} est de ${i + 1} %.`);
+    const output = { factCheckClaudePasse: true, bodyHtml: phrases.join(" ") };
+    expect(verifierConditionsAvantPorte({ ...base, output }).refus).toBe("fact_check_tronque");
+  });
+  it("les affirmations de la FAQ comptent comme celles du corps", () => {
+    const output = {
+      factCheckClaudePasse: true,
+      bodyHtml: "<p>Sans chiffre.</p>",
+      faq: [{ answer: "Le coût est de 12 % en 2025." }],
+    };
+    expect(verifierConditionsAvantPorte({ ...base, output }).autorise).toBe(true);
   });
 });
 
