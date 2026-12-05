@@ -4,6 +4,8 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { VILLES_PUBLIABLES_CAP } from "@/generated/villes-publiables";
+
 import { estIndexableAuPlan } from "../sitemap";
 
 describe("estIndexableAuPlan", () => {
@@ -15,6 +17,17 @@ describe("estIndexableAuPlan", () => {
   it("refuse les pages service × ville (noindex par décision du 18/11/2026)", () => {
     expect(estIndexableAuPlan("https://axion-ia.com/fr/audit/par-ville/lyon")).toBe(false);
     expect(estIndexableAuPlan("https://axion-ia.com/fr/formations/par-ville/lyon")).toBe(false);
+  });
+
+  it("drapeau de la porte éteint : aucune page par-ville n'est indexable", () => {
+    expect(estIndexableAuPlan("https://axion-ia.com/fr/audit/par-ville/lyon", {})).toBe(false);
+  });
+
+  it("drapeau allumé : une ville publiable reste au plan (pas de retrait à tort)", () => {
+    const ville = VILLES_PUBLIABLES_CAP[0];
+    if (!ville) return;
+    const env = { VILLES_PORTE_QUALITE_ACTIVE: "true" };
+    expect(estIndexableAuPlan(`https://axion-ia.com/fr/audit/par-ville/${ville}`, env)).toBe(true);
   });
 
   it("refuse une ville ou une région hors liste indexable", () => {
