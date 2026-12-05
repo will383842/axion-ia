@@ -4,7 +4,7 @@
  * Plafond = poids mesuré + 5 Ko (scripts/ci/plafonds-poids-apporteur.json), cliquet.
  * Réutilise la mesure de mesure-poids-routes.mjs sur le build déjà présent dans .next
  * (aucun build supplémentaire). Échoue si : une page dépasse son plafond, une page
- * n'a pas de plafond, ou aucune page n'est mesurée (build absent = rien mesuré).
+ * n'a pas de plafond, un plafond n'a pas de page mesurée, un chunk listé est absent du disque, ou aucune page n'est mesurée (build absent = rien mesuré).
  * Usage : node verifie-plafonds-apporteur.mjs [dossier-du-build=.]
  */
 import fs from "node:fs";
@@ -18,7 +18,7 @@ const dir = process.argv[2] ?? ".";
 const sortie = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "poids-apporteur-")), "m.json");
 const r = spawnSync(
   process.execPath,
-  [path.join(ici, "mesure-poids-routes.mjs"), dir, sortie, "/apporteur"],
+  [path.join(ici, "mesure-poids-routes.mjs"), dir, sortie, "/apporteur", "--strict"],
   { stdio: "inherit" },
 );
 if (r.status !== 0) process.exit(r.status ?? 1);
@@ -41,7 +41,10 @@ for (const [route, { ko }] of Object.entries(mesure).sort()) {
   } else console.log(`  ✔ ${route} ${ko} Ko ≤ ${p} Ko`);
 }
 for (const route of Object.keys(plafonds)) {
-  if (!(route in mesure)) console.warn(`  ⚠ plafond sans page mesurée : ${route} (page retirée ?)`);
+  if (!(route in mesure))
+    fautes.push(
+      `${route} : plafond sans page mesurée (page retirée ? retirer alors sa ligne de plafonds-poids-apporteur.json)`,
+    );
 }
 if (fautes.length) {
   console.error(

@@ -10,12 +10,17 @@ import path from "node:path";
 import zlib from "node:zlib";
 import vm from "node:vm";
 
-const [dir, out, prefix = "/apporteur"] = process.argv.slice(2);
+const args = process.argv.slice(2);
+// --strict : un chunk listé mais absent du disque est une FAUTE (exit 1), pas 0 octet.
+const strict = args.includes("--strict");
+const [dir, out, prefix = "/apporteur"] = args.filter((a) => a !== "--strict");
+const absents = new Set();
 const next = path.join(dir, ".next");
 const gz = new Map();
 const taille = (rel) => {
   if (!gz.has(rel)) {
     const f = path.join(next, rel);
+    if (!fs.existsSync(f)) absents.add(rel);
     gz.set(rel, fs.existsSync(f) ? zlib.gzipSync(fs.readFileSync(f), { level: 9 }).length : 0);
   }
   return gz.get(rel);
@@ -55,3 +60,10 @@ console.log(
 );
 if (!Object.keys(garde).length) console.log("Exemples :", Object.keys(routes).slice(0, 10));
 fs.writeFileSync(out, JSON.stringify(garde, null, 1));
+if (strict && absents.size) {
+  console.error(
+    `✖ ${absents.size} chunk(s) listé(s) mais absent(s) du disque (mesure sous-estimée) :\n` +
+      [...absents].sort().map((x) => "  " + x).join("\n"),
+  );
+  process.exit(1);
+}
