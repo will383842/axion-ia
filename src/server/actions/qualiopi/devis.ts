@@ -33,6 +33,7 @@ import {
   raisonEcheancierRefuse,
   TITRE_ECHEANCIER,
 } from "@/server/qualiopi/devis/assistant/conditions-prix-unique";
+import { refusFraisJourneeIa } from "@/server/qualiopi/devis/journee-ia-sans-deplacement";
 import { nextNumero } from "@/server/qualiopi/numbering/allocate";
 import { withNumberRetry } from "@/server/qualiopi/numbering/retry";
 import {
@@ -158,6 +159,9 @@ export async function createDevisAction(
   // particulières ; idempotent si l'assistant l'a déjà écrite.
   let conditionsParticulieres = v.conditionsParticulieres ?? null;
   if (v.journeeIa === true) {
+    // Le prix de la Journée IA comprend le déplacement (CGV art. 47.5) : aucune ligne de frais.
+    const refus = refusFraisJourneeIa(v.lignes);
+    if (refus !== null) return { error: refus };
     const r = conditionsAvecJourneeIa(conditionsParticulieres, true);
     if ("error" in r) return { error: r.error };
     conditionsParticulieres = r.texte;
