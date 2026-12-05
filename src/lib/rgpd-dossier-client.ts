@@ -87,6 +87,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "avenant au contrat proposé à l'apporteur (#2512, lot S1) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec la page d'acceptation et le bloc « Mes documents » (lots S2 et S6).",
   },
   {
+    modele: "TeamPageAvenant",
+    motif:
+      "avenant « Demandes reçues par votre page » proposé à l'apporteur : table créée vide par M1b ; son export (art. 15) est livré avec la page d'acceptation (E9a).",
+  },
+  {
     modele: "ApporteurIbanHistorique",
     motif:
       "l'historique de vos comptes bancaires successifs : les comptes validés vous sont rendus sur demande écrite sous un mois (contact@axion-ia.com).",
