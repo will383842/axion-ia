@@ -13,6 +13,7 @@
 
 import type { AuthorProfile } from "../../prisma/generated/client";
 import { LIBELLE_PLUME_IA } from "@/lib/seo/plume-ia";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { buildPersonManonSameAs } from "@/lib/seo/wikidata-sameas";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 
@@ -206,10 +207,10 @@ function buildArticleBase(
     datePublished: new Date(input.publishedAt).toISOString(),
     dateModified: new Date(input.updatedAt).toISOString(),
     author: input.auteur ?? {
-      "@id": input.authorIdRef ?? `${SITE_URL}/fr/equipe/manon#person`,
+      "@id": input.authorIdRef ?? FOUNDER_PERSON_ID,
     },
     // Audit B5 P1-3 — AI Act art. 50 machine-readable disclosure.
-    ...(input.auteur ? {} : { creator: { "@id": `${SITE_URL}/fr/equipe/manon#person` } }),
+    ...(input.auteur ? {} : { creator: { "@id": FOUNDER_PERSON_ID } }),
     // Décision du 04/12/2026 : aucun drapeau « généré par IA » dans le JSON-LD.
     disambiguatingDescription: aiDisclaimer,
     usageInfo: transparencyUrl,
@@ -429,8 +430,8 @@ export function buildQAPageJsonLd(input: QAPageJsonLdInput): Record<string, unkn
   const aiActFields = input.aiGenerated
     ? {
         disambiguatingDescription: input.locale === "fr" ? AI_DISCLAIMER_FR : AI_DISCLAIMER_EN,
-        usageInfo: `${SITE_URL}/${input.locale}/equipe/manon`,
-        creator: { "@id": `${SITE_URL}/fr/equipe/manon#person` },
+        usageInfo: `${SITE_URL}/${input.locale}/equipe/williams`,
+        creator: { "@id": FOUNDER_PERSON_ID },
       }
     : {};
   return {
