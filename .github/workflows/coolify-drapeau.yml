@@ -178,6 +178,18 @@ on:
           # true | false. ÉTEINT par défaut. N'agit qu'avec CONTENT_GEN_BLOG_CLAUDE=true et un type dans
           # CONTENT_GEN_CLAUDE_TYPES (ces deux-là ne se posent pas ici).
           - "CONTENT_GEN_FACTCHECK_CLAUDE"
+          # Chaîne éditoriale (docs/contenu/BRANCHEMENT-CHAINE-2026-12.md) : interrupteur général, lu par le
+          # WORKER (chaîne, analyse hebdomadaire, citations IA) ET par le SITE (console) : cible « les-deux ».
+          # Valeurs : true | false. ÉTEINT par défaut. Ne publie rien : la publication reste à la règle du plan 365.
+          - "CONTENT_CHAINE_EDITORIALE"
+          # Rôles de la chaîne : lus par l'orchestrateur du WORKER seulement : cible « worker ». true | false.
+          # Un rôle éteint = la chaîne ne démarre pas pour la voie qui en a besoin.
+          - "CONTENT_CHAINE_ROLE_STRATEG"
+          - "CONTENT_CHAINE_ROLE_COLLECTEUR"
+          - "CONTENT_CHAINE_ROLE_REDACTEUR"
+          - "CONTENT_CHAINE_ROLE_EXPERT"
+          - "CONTENT_CHAINE_ROLE_VERIFICATEUR"
+          - "CONTENT_CHAINE_ROLE_EDITEUR"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -317,6 +329,13 @@ jobs:
           # Fact-check Claude : lu par le worker ET par le site (approbation en lot).
           if [ "$CLE" = "CONTENT_GEN_FACTCHECK_CLAUDE" ] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          # Chaîne éditoriale : l'interrupteur général est lu par le worker ET le site ; les rôles, par le worker seulement.
+          if [ "$CLE" = "CONTENT_CHAINE_EDITORIALE" ] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          if [[ "$CLE" =~ ^CONTENT_CHAINE_ROLE_(STRATEG|COLLECTEUR|REDACTEUR|EXPERT|VERIFICATEUR|EDITEUR)$ ]] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
