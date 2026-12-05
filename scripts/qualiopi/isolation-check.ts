@@ -944,7 +944,7 @@ async function main(): Promise<void> {
 
   for (const f of files) {
     if (isPathAllowed(f)) continue;
-    const content = await lireFichierOuNull(process.cwd(), f);
+    const content = await lireFichierOuNull(process.cwd(), f, mode);
     if (content === null) continue;
     if (!looksLikeQualiopi(f, content)) continue;
 

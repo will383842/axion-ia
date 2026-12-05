@@ -752,7 +752,7 @@ async function main(): Promise<void> {
     if (isPathAllowed(f)) continue;
     // Lookup marqueurs content-gen dans le contenu. Illisible = erreur fatale
     // (échec fermé) ; seuls ENOENT/EISDIR n'ont pas de contenu à examiner.
-    const content = await lireFichierOuNull(process.cwd(), f);
+    const content = await lireFichierOuNull(process.cwd(), f, mode);
     if (content === null) continue;
     if (looksLikeContentGen(f, content)) {
       violations.push({

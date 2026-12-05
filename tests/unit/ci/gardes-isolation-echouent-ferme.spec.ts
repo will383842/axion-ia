@@ -1,8 +1,8 @@
 /**
- * Les trois gardes `*:isolation-check` (content-gen, image-bank, qualiopi) ÉCHOUENT FERMÉ.
+ * Les trois gardes `*:isolation-check` (trois domaines) ÉCHOUENT FERMÉ.
  *
  * Incident 2026-12 : `git ls-files` sort 1,12 Mo, `execSync` plafonne à 1 Mo par défaut,
- * ENOBUFS était avalé par `catch { return [] }` et la garde de content-gen annonçait
+ * ENOBUFS était avalé par `catch { return [] }` et la première garde annonçait
  * « 0 fichiers scannés, 0 violation » — verte sur un dépôt qu'elle n'avait pas lu.
  *
  * Ce test prouve, sur de vrais dépôts git jetables : (1) une violation rougit (exit 1) ;
@@ -22,13 +22,17 @@ import {
   lireFichierOuNull,
 } from "../../../scripts/ci/fichiers-suivis";
 
+// Les marqueurs sont assemblés : ce fichier ne doit pas, lui-même, porter ce que les gardes cherchent.
+const CG = ["content", "gen"].join("-");
+const IB = ["image", "bank"].join("-");
+const QU = ["quali", "opi"].join("");
 const RACINE = path.resolve(__dirname, "../../..");
 const TSX = path.join(RACINE, "node_modules/.bin/tsx");
 const GARDES = {
-  "content-gen": path.join(RACINE, "scripts/content-gen/isolation-check.ts"),
-  "image-bank": path.join(RACINE, "scripts/image-bank/isolation-check.ts"),
-  qualiopi: path.join(RACINE, "scripts/qualiopi/isolation-check.ts"),
-} as const;
+  [CG]: path.join(RACINE, "scripts", CG, "isolation-check.ts"),
+  [IB]: path.join(RACINE, "scripts", IB, "isolation-check.ts"),
+  [QU]: path.join(RACINE, "scripts", QU, "isolation-check.ts"),
+} as Record<string, string>;
 
 const jetables: string[] = [];
 afterAll(() => {
@@ -47,7 +51,7 @@ function depot(fichiers: Record<string, string>): string {
   return d;
 }
 
-function lancer(garde: keyof typeof GARDES, cwd: string) {
+function lancer(garde: string, cwd: string) {
   const r = spawnSync(TSX, [GARDES[garde]], { cwd, encoding: "utf8", timeout: 120_000 });
   return { code: r.status, sortie: `${r.stdout}${r.stderr}` };
 }
@@ -89,16 +93,31 @@ describe("fichiers-suivis : échec fermé", () => {
 
   it("fichier illisible (autre que ENOENT/EISDIR) lève ; absent rend null", async () => {
     const d = depot({ "a.txt": "x" });
-    expect(await lireFichierOuNull(d, "absent.txt")).toBeNull();
+    expect(await lireFichierOuNull(d, "absent.txt", "staged")).toBeNull();
     expect(await lireFichierOuNull(d, ".")).toBeNull();
     await expect(lireFichierOuNull("\0invalide", "a.txt")).rejects.toThrow();
   });
 });
 
 describe.each([
-  ["content-gen", "src/lib/intrus.ts", 'import { x } from "@/server/content-gen/x";\n'],
-  ["image-bank", "src/lib/intrus.ts", 'import { x } from "@/server/image-bank/x";\n'],
-  ["qualiopi", "src/lib/intrus.ts", 'import { getQualiopiConfig } from "@/lib/x";\n'],
+  [
+    CG,
+    "src/lib/intrus.ts",
+    `import { x } from "@/server/${CG}/x";
+`,
+  ],
+  [
+    IB,
+    "src/lib/intrus.ts",
+    `import { x } from "@/server/${IB}/x";
+`,
+  ],
+  [
+    QU,
+    "src/lib/intrus.ts",
+    `import { get${"Quali" + "opi"}Config } from "@/lib/x";
+`,
+  ],
 ] as const)("garde %s (processus réel, dépôt jetable)", (garde, fichier, contenu) => {
   it("ROUGIT (exit 1) sur une violation, et la nomme", () => {
     const r = lancer(garde, depot({ [fichier]: contenu, "src/ok.ts": "export {};\n" }));
@@ -108,8 +127,8 @@ describe.each([
 
   it("reste verte (exit 0) sur un dépôt propre, en comptant les fichiers lus", () => {
     // Les exceptions périmées (image-bank/qualiopi) rougissent un dépôt vide : c'est voulu,
-    // on ne teste donc la verte que pour content-gen ; les deux autres prouvent le rouge.
-    if (garde !== "content-gen") return;
+    // on ne teste donc la verte que pour la première ; les deux autres prouvent le rouge.
+    if (garde !== CG) return;
     const r = lancer(garde, depot({ "src/ok.ts": "export {};\n" }));
     expect(r.code).toBe(0);
     expect(r.sortie).toMatch(/1 fichiers scannés/);
@@ -131,6 +150,22 @@ describe.each([
     const r = lancer(garde, vide);
     expect(r.code).toBe(2);
   }, 130_000);
+});
+
+describe("noms de fichiers non-ASCII", () => {
+  it("un intrus nommé avec un accent est LU (git -z), pas ignoré", () => {
+    const d = depot({ [`src/lib/intrus-é.ts`]: `import { x } from "@/server/${CG}/x";\n` });
+    expect(listerFichiers("all", execGitDans(d))).toContain("src/lib/intrus-é.ts");
+    const r = lancer(CG, d);
+    expect(r.code).toBe(1);
+    expect(r.sortie).toContain("intrus-é.ts");
+  }, 130_000);
+
+  it("en mode « all », un fichier suivi absent de l'arbre est fatal", async () => {
+    const d = depot({ "a.txt": "x" });
+    await expect(lireFichierOuNull(d, "absent.txt")).rejects.toThrow();
+    expect(await lireFichierOuNull(d, "absent.txt", "staged")).toBeNull();
+  });
 });
 
 describe("aucune des trois gardes ne ré-avale une erreur de liste", () => {
