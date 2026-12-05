@@ -960,6 +960,34 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'auteur de l'avis",
     source: "features/review-submission/actions.ts",
   },
+  "apporteur-demande-avis": {
+    categorie: "divers",
+    quand:
+      "Demande d'avis après la contresignature du contrat d'apporteur — balayage de 9 h, jamais avant l'interrupteur « collaborateurs »",
+    destinataire: "l'apporteur",
+    source: "server/reviews/balayage-invitations.ts",
+  },
+  "avis-demande-client": {
+    categorie: "divers",
+    quand:
+      "3 jours après la fin de la prestation, puis une seule relance 10 jours plus tard — balayage de 9 h, interrupteur « clients »",
+    destinataire: "le client",
+    source: "server/reviews/balayage-invitations.ts",
+  },
+  "avis-refuse": {
+    categorie: "divers",
+    quand:
+      "Avis refusé à la modération — gabarit livré (L8), émetteur non encore branché : rien ne part",
+    destinataire: "l'auteur de l'avis",
+    source: null,
+  },
+  "avis-publie": {
+    categorie: "divers",
+    quand:
+      "Avis publié après modération — gabarit livré (L8), émetteur non encore branché : rien ne part",
+    destinataire: "l'auteur de l'avis",
+    source: null,
+  },
   "roi-report": {
     categorie: "divers",
     quand: "Rapport du simulateur de gains, à la demande",
