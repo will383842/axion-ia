@@ -153,7 +153,7 @@ export function AuthorByline(props: AuthorBylineProps) {
             href={authorLinkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:text-terracotta-deep mt-2 inline-flex items-center gap-1 text-xs font-medium transition-colors"
+            className="text-primary hover:text-terracotta-deep mt-1 inline-flex min-h-6 items-center gap-1 text-xs font-medium transition-colors"
           >
             LinkedIn <span aria-hidden="true">↗</span>
           </a>
