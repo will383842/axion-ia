@@ -1,8 +1,8 @@
 # Charte Axion-IA.com : le document unique
 
-**Version 2.0, 05/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
+**Version 3.0, 05/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
 
-- Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette montrée en vrai) et les aperçus `docs/charte/apercus/`.
+- Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette et chaque bloc montrés en vrai) et les aperçus `docs/charte/apercus/`.
 - Original : dans un dépôt interne.
 
 La copie du site est **publique**, car le dépôt du site est public. Elle est identique à celle-ci, sauf la liste nominative des documents internes remplacés (§ 22). Une modification se fait dans les deux à la fois (§ 17).
@@ -70,6 +70,7 @@ Une page Axion-IA.com se **regarde** avant de se lire. Le texte utile au référ
 - [ ] Aucun bleu (teinte de 170° à 260°) hors logos de réseaux tiers.
 - [ ] De l'orange brique visible sur chaque écran.
 - [ ] Couleurs d'appoint 15 % au plus, deux aplats d'appoint au plus (§ 6).
+- [ ] **Chaque section est un bloc B (§ 8 bis) ou une exception justifiée**, écrite en commentaire dans le code ; la page suit la recette de son type.
 - [ ] V1 à V12 respectées (contrôler les captures à 360 et 1440 px).
 - [ ] Un mot en italique serif de couleur par titre au plus (§ 7) ; détails modernes dans leurs maximums (§ 8.23).
 - [ ] Voix : vouvoiement, aucun mot interdit (§ 2).
@@ -89,6 +90,8 @@ Une page Axion-IA.com se **regarde** avant de se lire. Le texte utile au référ
 | Méthode (mocha)                   | « Chiffrer, Essayer, Trancher. » en trois couleurs                                                                                                                                     | D4                                   |
 | Rejoindre (ivoire)                | Carte safran inclinée, cachet framboise, 3 disques numérotés                                                                                                                           | D10, D16, D18                        |
 | FAQ (ivoire)                      | 4 questions repliables, « + » qui tourne                                                                                                                                               | V11, D22                             |
+
+En blocs (§ 8 bis) : B1 + B2, B11, B9, B19, B10 et la devise D4, B15, B12.
 
 ---
 
@@ -123,7 +126,7 @@ Une page Axion-IA.com se **regarde** avant de se lire. Le texte utile au référ
 - **Zone de protection** : un vide égal à la hauteur de la pastille tout autour.
 - **Interdits** : déformer, recolorer, ajouter une ombre, un contour ou un effet, pivoter, poser sur une photo chargée ou sur un aplat d'appoint vif (safran, braise, framboise), découper la pastille, reprendre le `#F03000` comme couleur d'interface.
 - Le « A » dessiné de certains visuels du Studio est un motif, pas le logo.
-- **Couleur du navigateur** (`theme-color`) : encre `#14100e` sur le hub ; le site porte encore `#c24a1b` (point n° 4 du § 21).
+- **Couleur du navigateur** (`theme-color`) : encre `#14100e` sur le hub ; le site porte encore `#c24a1b` (point n° 3 du § 21).
 
 ---
 
@@ -1039,7 +1042,7 @@ h1 .accent {
 ### 8.23 Règles de cumul (à respecter en plus des maximums)
 
 - **3 détails décoratifs au plus par écran**, sans compter l'italique serif des titres ni les micro-mouvements. Une composition de héros (D6) compte pour un.
-- **2 éléments inclinés au plus par écran**, angles entre −11° et +12°. Jamais de texte courant incliné : seuls titres, cachets, pilules et cartes d'appel le sont.
+- **2 éléments inclinés au plus par écran**, angles entre −11° et +12° ; une composition D6 compte pour un, les trois avis à ruban de B8 aussi. Jamais de texte courant incliné : seuls titres, cachets, pilules et cartes d'appel le sont.
 - **Un seul souligné par écran** (D1 ou D2).
 - **Liseré ivoire** (3 à 6 px) autour de tout élément posé sur un autre (arches, cachets, formes) : c'est lui qui donne l'effet « découpé ».
 - Sur **téléphone**, on retire d'abord les décors (pilules secondaires, halos), jamais le texte utile ni les boutons.
@@ -1047,11 +1050,2951 @@ h1 .accent {
 
 ---
 
+## 8 bis. Blocs visuels
+
+> Des pages qu'on **regarde**, presque sans paragraphes. Les détails du § 8 décorent ; les **blocs** portent l'information.
+
+Un bloc est une section entière d'une page : il remplace un type de texte (une procédure, un argument, une liste, une preuve) par une forme qu'on comprend d'un coup d'œil. Pour chaque bloc : un aperçu (`apercus/bNN.webp`), le code HTML et CSS à copier (jetons du § 15, **zéro JavaScript**), ce qu'il remplace, son contenu maximal, ses fonds, sa version téléphone et son accessibilité. La page `docs/charte/charte-axion-ia-com.html` les rend tous en vrai, avec une variante de fond, sans débordement à 360 px.
+
+- **Existe** : bloc extrait tel quel d'une maquette de référence (hub, contact, pages de personne v4). **[À VALIDER]** : bloc dessiné dans le même style, sans modèle dans les maquettes.
+- **Une section = un bloc.** Deux petits blocs peuvent partager un écran (B2 sous B1 ; B20 avant le pied). Toute section qui n'est pas un bloc est une **exception justifiée**, écrite en commentaire dans le code de la page (`<!-- exception charte : … -->`).
+- **Un bloc ne se répète pas** sur une page, sauf B4, B12 et B16 (deux fois au plus, sur des fonds différents). B1, B15 et B19 : une fois par page.
+- Les détails du § 8 utilisés par un bloc comptent dans les maximums du § 8.23. Les rayons sont ceux du § 9.
+- Contrastes : tous les textes des 20 blocs et de leurs variantes ont été mesurés sur la page visuelle (Chromium, 360 et 1440 px), contre la couleur réelle du fond, et contre chaque teinte d'un dégradé : aucun couple sous les seuils du § 5.4. (Seul faux positif du script : le chiffre encre posé sur le galet safran de B4, mesuré contre la carte au lieu du galet ; encre sur safran = 10,32:1.)
+
+### Le socle commun des blocs
+
+Chaque bloc est une `<section class="bloc …">` (ou un `<aside>`), avec une classe de fond. Les couleurs du bloc passent par des variables `--b-*` : changer de fond change tout le bloc d'un coup, dans les couples du § 5.4.
+
+| Classe     | Fond                    | Texte                  | Accent (titres)             | Chiffres         | Contraste du texte |
+| ---------- | ----------------------- | ---------------------- | --------------------------- | ---------------- | ------------------ |
+| (aucune)   | ivoire `#faf8f3`        | `#1a1815`              | brique `#b23f16`            | brique           | 16,69              |
+| `f-sable`  | sable `#f0e9da`         | `#1a1815`              | brique                      | brique           | 14,66              |
+| `f-peche`  | pêche `#f5e3d8`         | `#1a1815`              | brique foncé `#8c3010`      | brique foncé     | 14,22              |
+| `f-mocha`  | mocha `#2a2520`         | ivoire chaud `#f7f3ea` | corail `#eb8560`            | safran `#ffb000` | 13,70              |
+| `f-encre`  | encre `#14100e`         | ivoire chaud           | corail                      | safran           | 17,08              |
+| `f-aplat`  | dégradé brique (§ 9)    | blanc                  | jaune clair (24 px et plus) | blanc            | 4,90 au pire point |
+| `f-safran` | safran (cartes d'appel) | encre `#14100e`        | brique foncé (titres)       | encre            | 10,32              |
+
+Sur mocha, encre et aplat, le bouton principal devient ivoire chaud à texte brique foncé (7,45:1) ; sur safran, il devient encre. Texte secondaire sur mocha : `#b5aa9c` (6,64:1).
+
+```css
+/* Socle commun : chaque bloc est une <section class="bloc f-…">. Les variables --b-* suivent le fond. */
+.bloc {
+  --b-fond: var(--color-bg);
+  --b-txt: var(--color-fg);
+  --b-txt2: var(--color-fg-soft);
+  --b-acc: var(--color-terracotta);
+  --b-num: var(--color-terracotta);
+  --b-carte: var(--color-paper);
+  --b-carte-txt: var(--color-fg);
+  --b-ligne: var(--color-sand-deep);
+  --grad-vedette: linear-gradient(
+    135deg,
+    var(--color-terracotta-deep),
+    var(--color-terracotta) 60%,
+    #c24a1b
+  );
+  --grad-aplat: linear-gradient(
+    160deg,
+    var(--color-terracotta-deep),
+    var(--color-terracotta) 55%,
+    #c24a1b
+  );
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: var(--b-fond);
+  color: var(--b-txt);
+  padding-block: clamp(2.5rem, 2rem + 5.5vw, 7rem);
+}
+.bloc h2 {
+  font-size: clamp(1.85rem, 1rem + 4vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+.bloc .accent {
+  color: var(--b-acc);
+}
+.bloc .chap {
+  margin-top: 1rem;
+  max-width: 46ch;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3rem);
+  line-height: 1.45;
+}
+.f-sable {
+  --b-fond: var(--color-sand);
+}
+.f-peche {
+  --b-fond: var(--color-terracotta-soft);
+  --b-acc: var(--color-terracotta-deep);
+  --b-num: var(--color-terracotta-deep);
+}
+.f-mocha,
+.f-encre {
+  --b-fond: var(--color-mocha);
+  --b-txt: var(--color-mocha-fg);
+  --b-txt2: var(--color-mocha-fg-muted);
+  --b-acc: var(--color-terracotta-on-mocha);
+  --b-num: var(--color-pep-safran);
+  --b-carte: var(--color-mocha-soft);
+  --b-carte-txt: var(--color-mocha-fg);
+  --b-ligne: rgb(247 243 234 / 0.18);
+}
+.f-encre {
+  --b-fond: var(--color-ink);
+}
+.f-aplat {
+  --b-fond: var(--grad-aplat);
+  --b-txt: var(--color-paper);
+  --b-txt2: var(--color-paper);
+  --b-acc: var(--color-pep-jaune-clair); /* 24 px et plus seulement */
+  --b-num: var(--color-paper);
+  --b-ligne: rgb(255 255 255 / 0.35);
+}
+.f-safran {
+  --b-fond: var(--color-pep-safran);
+  --b-txt: var(--color-ink);
+  --b-txt2: var(--color-ink);
+  --b-acc: var(--color-terracotta-deep); /* titres seulement (4,50:1) */
+  --b-num: var(--color-ink);
+}
+/* Boutons du § 9 sur fond sombre, aplat brique ou safran */
+:is(.f-mocha, .f-encre, .f-aplat) .btn-p {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+:is(.f-mocha, .f-encre, .f-aplat) .btn-s {
+  border-color: currentColor;
+  color: inherit;
+}
+.f-safran .btn-p {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 599px) {
+  .btns .btn {
+    width: 100%;
+  }
+}
+```
+
+### B1. Héros à aplat débordant · existe : hub, héros
+
+![B1. Héros à aplat débordant](apercus/b01.webp)
+
+- **Remplace** : le héros blanc à titre et trois paragraphes ; la « présentation » de 120 mots en tête de page.
+- **Contenu maximal** : H1 de 6 mots au plus (2 lignes à 360 px) ; sous-titre de 15 mots au plus ; B2 dessous (4 pastilles + réponse de 40 mots) ; 2 boutons ; 1 cachet de 6 mots au plus dans le visuel.
+- **Fonds** : ivoire seulement (le visuel porte l’aplat brique). Variante sans aplat : héros mocha à halos (D14), même grille, visuel sur carte sable [À VALIDER].
+- **Téléphone** : sous 900 px, le visuel passe sous le texte et l’aplat devient une carte de 32 px de rayon ; les formes flottantes restent, les halos s’effacent d’abord. Le nom « Axion-IA.com » (12 signes insécables) déborde à 360 px au corps du H1 : il va dans le sous-titre.
+- **Accessibilité** : H1 unique ; arches, soleil et formes en `aria-hidden` ; le cachet est du texte lisible (safran, encre dessus, 10,3:1) ; boutons de 56 px.
+
+```html
+<section class="bloc b1" aria-labelledby="b1-t">
+  <div class="w b1-g">
+    <div class="b1-txt">
+      <h1 id="b1-t">L’<span class="accent sou">équipe</span> près de chez vous</h1>
+      <p class="b1-sous">Formation, intégration et coaching IA pour les TPE et PME.</p>
+      <!-- B2 ici : pastilles de services + réponse courte -->
+      <div class="btns">
+        <a class="btn btn-p" href="#carte"
+          >Trouver un collaborateur
+          <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#fleche" /></svg
+        ></a>
+        <a class="btn btn-s" href="/fr/appel">Réserver un appel</a>
+      </div>
+    </div>
+    <div class="b1-vis">
+      <div class="mosa">
+        <span class="soleil2" aria-hidden="true"></span>
+        <div class="ar ar-f a1" aria-hidden="true">
+          <svg class="sil" viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice">
+            <use href="#f2" />
+          </svg>
+        </div>
+        <div class="ar ar-m a2" aria-hidden="true">
+          <svg class="sil" viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice">
+            <use href="#m1" />
+          </svg>
+        </div>
+        <div class="ar ar-s a3" aria-hidden="true">
+          <svg class="sil" viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice">
+            <use href="#f3" />
+          </svg>
+        </div>
+        <div class="ar ar-t a4" aria-hidden="true">
+          <svg class="sil" viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice">
+            <use href="#m2" />
+          </svg>
+        </div>
+        <span class="fm fm1" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#m-spec" /></svg
+        ></span>
+        <span class="fm fm2" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#m-dev" /></svg
+        ></span>
+        <span class="fm fm3" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#m-rel" /></svg
+        ></span>
+        <span class="fm fm4" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#m-part" /></svg
+        ></span>
+        <p class="stk">
+          <span><b>12</b>collaborateurs<br />· 11 villes</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+```
+
+```css
+/* + recettes D5 (arches), D6 (mosaïque), D8 (formes), D10 (cachet), D13 (soleil) */
+.b1 {
+  --hb: clamp(2.5rem, 5vw, 5rem);
+  overflow: clip;
+  padding-block: 0.75rem var(--hb);
+}
+.b1::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(800px 480px at 10% 0, rgb(255 176 0 / 0.16), transparent 62%),
+    radial-gradient(600px 420px at 0 105%, rgb(255 79 123 / 0.1), transparent 62%);
+}
+.b1-g {
+  display: grid;
+  gap: 1.75rem;
+}
+.b1-txt {
+  min-width: 0;
+}
+.b1 h1 {
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.96;
+  font-size: clamp(3rem, 0.6rem + 14.5vw, 6.5rem);
+  overflow-wrap: break-word;
+}
+.b1 h1 .accent {
+  letter-spacing: -0.03em;
+  font-size: 1.02em;
+}
+.b1-sous {
+  margin-top: 1.1rem;
+  max-width: 20ch;
+  font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.b1 .btns {
+  margin-top: 1.5rem;
+}
+.b1-vis {
+  position: relative;
+  min-width: 0;
+  border-radius: 32px;
+  background: var(--grad-aplat);
+  padding: 1.25rem 1rem 1.5rem;
+  overflow: hidden;
+}
+.b1 .mosa {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.b1 .stk {
+  font-size: clamp(0.6875rem, 2.4vw, 0.95rem);
+}
+@media (min-width: 900px) {
+  .b1 {
+    --ext: max(var(--gut), calc((100vw - 1320px) / 2 + var(--gut)));
+  }
+  .b1-g {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 2rem;
+    align-items: center;
+    padding-top: 1.25rem;
+  }
+  .b1 h1 {
+    font-size: min(8.4vw, 7.25rem);
+  }
+  .b1-vis {
+    background: none;
+    padding: 0;
+    overflow: visible;
+    border-radius: 0;
+    align-self: stretch;
+    display: grid;
+    align-items: center;
+  }
+  .b1-vis::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -400px;
+    bottom: calc(-1 * var(--hb));
+    left: 14%;
+    right: calc(-1 * var(--ext));
+    background: var(--grad-aplat);
+    border-bottom-left-radius: 56px;
+  }
+  .b1 .mosa {
+    max-width: none;
+  }
+}
+```
+
+### B2. Réponse courte + pastilles · existe : hub, héros
+
+![B2. Réponse courte + pastilles](apercus/b02.webp)
+
+- **Remplace** : le paragraphe d’introduction et la liste de services en texte ; c’est aussi la réponse que lisent Google et les IA (V9).
+- **Contenu maximal** : 4 pastilles au plus, 1 à 2 mots chacune, une icône du § 11 ; réponse de 40 mots environ (60 au plus), 52 caractères de large, 6 lignes au plus sur téléphone.
+- **Fonds** : ivoire ou sable (pastilles pêche, texte brique foncé) ; mocha, encre ou aplat brique : pastilles ivoire chaud. La réponse n’est jamais encadrée ni posée sur un aplat d’appoint.
+- **Téléphone** : les pastilles passent à la ligne, 48 px de haut ; sous 400 px, le hub les remonte au-dessus de la réponse.
+- **Accessibilité** : liste nommée (`aria-label`) ; icônes `aria-hidden` ; cible de 48 px ; `data-answer` sur la réponse (repère des IA).
+
+```html
+<div class="bloc b2">
+  <div class="w">
+    <ul class="b2-pas" aria-label="Nos services">
+      <li>
+        <a href="/fr/journee-ia"
+          ><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-jour" /></svg
+          >Journée IA</a
+        >
+      </li>
+      <li>
+        <a href="/fr/formations"
+          ><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-form" /></svg
+          >Formation</a
+        >
+      </li>
+      <li>
+        <a href="/fr/implementation"
+          ><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-integ" /></svg
+          >Intégration</a
+        >
+      </li>
+      <li>
+        <a href="/fr/un-a-un"
+          ><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-coach" /></svg
+          >Coaching</a
+        >
+      </li>
+    </ul>
+    <p class="reponse" data-answer>
+      <span class="nw">Axion-IA.com</span> est une start-up française. Ses collaborateurs aident les
+      entreprises à passer à l’IA partout en France : vous parlez directement aux personnes qui
+      réalisent la mission, du premier contact à la mise en place.
+    </p>
+  </div>
+</div>
+```
+
+```css
+.b2 {
+  padding-block: 1.5rem;
+}
+.b2-pas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.b2-pas a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.1rem 0 0.85rem;
+  border-radius: 999px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.b2-pas a:hover {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.b2-pas .ico {
+  width: 22px;
+  height: 22px;
+  fill: none;
+}
+:is(.f-mocha, .f-encre, .f-aplat) .b2-pas a {
+  background: var(--color-mocha-fg);
+}
+.reponse {
+  margin-top: 1.25rem;
+  max-width: 52ch;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.5;
+}
+```
+
+### B3. Chiffres clés (1, 3 ou 4) · existe : pages de personne v4, « Camille en chiffres » ; cachet du hub pour un chiffre seul
+
+![B3. Chiffres clés (1, 3 ou 4)](apercus/b03.webp)
+
+- **Remplace** : un chiffre noyé dans une phrase (« depuis douze ans, elle… ») ; une liste de résultats.
+- **Contenu maximal** : 1, 3 ou 4 chiffres (jamais 2 : prendre B5) ; chiffre de 4 signes au plus ; libellé de 3 à 6 mots ; une source vérifiable par chiffre, écrite sous la grille.
+- **Fonds** : ivoire, sable ou encre ; les tuiles gardent leurs couleurs (safran, pêche, brique). Sur aplat brique, tuiles blanches seulement.
+- **Téléphone** : 2 colonnes, la première tuile en pleine largeur ; chiffres de 4,5 rem ; dès 900 px, 3 colonnes (ou 4 avec `.b3-q`).
+- **Accessibilité** : liste de définitions : `dt` = libellé, `dd` = chiffre, lus dans l’ordre « libellé, chiffre » ; unités écrites en clair ; contrastes 10,3 (safran), 14,2 (pêche), 5,81 (brique).
+
+```html
+<section class="bloc b3" aria-labelledby="b3-t">
+  <div class="w">
+    <h2 id="b3-t">En <span class="accent">chiffres</span></h2>
+    <dl class="b3-g">
+      <div class="b3-n b3-1">
+        <dt>collaborateurs dans le réseau</dt>
+        <dd>12</dd>
+      </div>
+      <div class="b3-n b3-2">
+        <dt>villes, de Lille à La Réunion</dt>
+        <dd>11</dd>
+      </div>
+      <div class="b3-n b3-3">
+        <dt>pour un premier appel gratuit</dt>
+        <dd>45<small>min</small></dd>
+      </div>
+    </dl>
+    <p class="b3-src">Chiffres d’exemple. En production : une source par chiffre.</p>
+  </div>
+</section>
+```
+
+```css
+.b3-g {
+  display: grid;
+  gap: 12px;
+  margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.b3-n {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 12rem;
+  padding: 26px 16px;
+  border-radius: 28px;
+  text-align: center;
+}
+.b3-n dt {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  max-width: 24ch;
+}
+.b3-n dd {
+  margin: 0;
+  font-size: clamp(4.5rem, 2.5rem + 9vw, 10rem);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  font-variant-numeric: lining-nums;
+}
+.b3-n small {
+  margin-left: 0.15em;
+  font-size: 0.26em;
+  letter-spacing: 0;
+}
+.b3-1 {
+  grid-column: 1 / -1;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.b3-2 {
+  background: var(--color-terracotta-soft);
+  color: var(--color-fg);
+}
+.b3-3 {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.b3-src {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+}
+@media (min-width: 900px) {
+  .b3-g {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .b3-1 {
+    grid-column: auto;
+  }
+  .b3-n {
+    min-height: 280px;
+    padding: 36px 28px;
+  }
+  .b3-g.b3-q {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .b3-q dd {
+    font-size: clamp(4rem, 1rem + 5vw, 7rem);
+  }
+}
+/* Un seul chiffre : une tuile pleine largeur, ou le cachet D10 posé sur un visuel. */
+```
+
+### B4. Étapes numérotées · existe : contact, « Ce qui se passe ensuite » (galets) ; hub, « Rejoindre » (disques)
+
+![B4. Étapes numérotées](apercus/b04.webp)
+
+- **Remplace** : une procédure racontée en paragraphe (« d’abord…, puis…, enfin… »).
+- **Contenu maximal** : 3 à 5 étapes (D18 : 5 au plus) ; titre d’étape de 6 mots au plus ; une phrase de 15 mots au plus.
+- **Fonds** : sable, ivoire, pêche ou mocha (cartes mocha doux) ; sur safran, disques encre à chiffre safran (hub).
+- **Téléphone** : une étape par ligne, galet à gauche ; dès 900 px, une colonne par étape (`--n` = nombre d’étapes).
+- **Accessibilité** : vraie liste ordonnée `<ol>` : l’ordre est lu sans les chiffres, donc les galets sont `aria-hidden`.
+
+```html
+<section class="bloc b4 f-sable" aria-labelledby="b4-t">
+  <div class="w">
+    <h2 id="b4-t">Comment ça se <span class="accent">passe</span></h2>
+    <ol class="b4-l" style="--n: 3">
+      <li>
+        <span class="b4-num" aria-hidden="true"
+          ><svg viewBox="0 0 76 76"><use href="#blob" /></svg><b>1</b></span
+        >
+        <div>
+          <h3>Vous écrivez</h3>
+          <p>Votre message arrive à <span class="nw">Axion-IA.com</span>.</p>
+        </div>
+      </li>
+      <li>
+        <span class="b4-num" aria-hidden="true"
+          ><svg viewBox="0 0 76 76"><use href="#blob" /></svg><b>2</b></span
+        >
+        <div>
+          <h3>On vous répond</h3>
+          <p>Le collaborateur de votre ville en est informé.</p>
+        </div>
+      </li>
+      <li>
+        <span class="b4-num" aria-hidden="true"
+          ><svg viewBox="0 0 76 76"><use href="#blob" /></svg><b>3</b></span
+        >
+        <div>
+          <h3>On en parle</h3>
+          <p>Un appel de 45 minutes, gratuit, si vous le souhaitez.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+```
+
+```css
+/* galet : symbole #blob de D18 */
+.b4-l {
+  list-style: none;
+  margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.b4-l li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-radius: 28px;
+  background: var(--b-carte);
+  color: var(--b-carte-txt);
+}
+.b4-num {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+}
+.b4-num svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.b4-num b {
+  position: relative;
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: var(--color-ink);
+}
+.b4-l h3 {
+  font-size: 1.25rem;
+}
+.b4-l p {
+  margin-top: 0.2rem;
+  line-height: 1.4;
+}
+@media (min-width: 900px) {
+  .b4-l {
+    grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+    gap: 20px;
+  }
+  .b4-l li {
+    grid-template-columns: 1fr;
+    align-items: start;
+    padding: 1.5rem;
+  }
+}
+```
+
+### B5. Avant / après · [À VALIDER]
+
+![B5. Avant / après](apercus/b05.webp)
+
+- **Remplace** : l’argument « vous perdez du temps, nous vous en faisons gagner » écrit en paragraphe.
+- **Contenu maximal** : 2 cartes, 3 lignes chacune (5 au plus), 8 mots au plus par ligne ; aucun chiffre de résultat hors catalogue.
+- **Fonds** : ivoire ou sable (carte « avant » sable ou blanche, carte « après » en dégradé vedette) ; sur mocha, carte « avant » mocha doux.
+- **Téléphone** : cartes l’une sous l’autre, flèche braise qui pointe vers le bas ; dès 900 px, côte à côte, flèche vers la droite.
+- **Accessibilité** : deux listes titrées par du texte (« Avant », « Après ») ; croix et coches décoratives, le sens est dans le texte ; la flèche est `aria-hidden`.
+
+```html
+<section class="bloc b5" aria-labelledby="b5-t">
+  <div class="w">
+    <h2 id="b5-t">Ce qui <span class="accent">change</span></h2>
+    <div class="b5-g">
+      <div class="b5-c b5-av">
+        <h3 class="b5-et">Avant</h3>
+        <ul>
+          <li>Des devis refaits à la main le soir</li>
+          <li>Des relances oubliées</li>
+          <li>Trois logiciels qui ne se parlent pas</li>
+        </ul>
+      </div>
+      <span class="b5-fl" aria-hidden="true"
+        ><svg viewBox="0 0 20 20"><use href="#fleche" /></svg
+      ></span>
+      <div class="b5-c b5-ap">
+        <h3 class="b5-et">Après</h3>
+        <ul>
+          <li>Des devis préparés, relus par vous</li>
+          <li>Des relances qui partent seules</li>
+          <li>Un seul tableau, toujours à jour</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+```
+
+```css
+.b5-g {
+  display: grid;
+  gap: 12px;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.b5-c {
+  border-radius: 32px;
+  padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+}
+.b5-et {
+  display: inline-block;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  border-radius: 999px;
+  padding: 0.2rem 0.85rem;
+  rotate: -3deg;
+}
+.b5-av {
+  background: var(--color-paper);
+  color: var(--color-fg);
+  --mk: var(--color-fg-soft);
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E");
+}
+:is(.f-mocha, .f-encre) .b5-av {
+  background: var(--color-mocha-soft);
+  color: var(--color-mocha-fg);
+  --mk: var(--color-mocha-fg-muted);
+}
+.b5-av .b5-et {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.b5-ap {
+  background: var(--grad-vedette);
+  color: var(--color-paper);
+  --mk: var(--color-pep-safran);
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+.b5-ap .b5-et {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.b5-c ul {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.b5-c li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.b5-c li::before {
+  content: "";
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.05em;
+  background: var(--mk);
+  mask: var(--ic) center / contain no-repeat;
+}
+.b5-fl {
+  justify-self: center;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  margin-block: -28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-pep-braise);
+  color: var(--color-ink);
+  rotate: 90deg;
+  box-shadow: 0 0 0 6px var(--b-fond);
+}
+.b5-fl svg {
+  width: 28px;
+  height: 28px;
+}
+@media (min-width: 900px) {
+  .b5-g {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .b5-fl {
+    align-self: center;
+    rotate: 0deg;
+    margin: 0 -28px;
+  }
+}
+```
+
+### B6. Comparatif visuel (2 ou 3 colonnes) · [À VALIDER]
+
+![B6. Comparatif visuel (2 ou 3 colonnes)](apercus/b06.webp)
+
+- **Remplace** : « Contrairement à…, nous… » en paragraphe ; un tableau à 10 lignes pour 3 critères qui comptent.
+- **Contenu maximal** : 2 ou 3 colonnes ; 3 à 5 critères, les mêmes et dans le même ordre dans chaque colonne, 7 mots au plus ; une seule colonne mise en avant. Au-delà de 5 critères, un vrai `<table>` (B17 ou corps d’article).
+- **Fonds** : sable ou ivoire (cartes blanches, colonne mise en avant en dégradé vedette) ; mocha (cartes mocha doux).
+- **Téléphone** : une carte sous l’autre, la colonne mise en avant en premier ; dès 900 px, côte à côte.
+- **Accessibilité** : chaque ligne dit « Oui » ou « Non » en texte masqué visuellement ; la coche et la croix ont des formes différentes (jamais la couleur seule).
+
+```html
+<section class="bloc b6 f-sable" aria-labelledby="b6-t">
+  <div class="w">
+    <h2 id="b6-t">Trois façons de <span class="accent">commencer</span></h2>
+    <div class="b6-g">
+      <article class="b6-c b6-v">
+        <p class="b6-pil">Notre façon</p>
+        <h3>Avec <span class="nw">Axion-IA.com</span></h3>
+        <ul>
+          <li class="oui"><span class="sr">Oui : </span>Les gains chiffrés avant de dépenser</li>
+          <li class="oui"><span class="sr">Oui : </span>Installé dans vos logiciels</li>
+          <li class="oui"><span class="sr">Oui : </span>Vos équipes formées</li>
+        </ul>
+      </article>
+      <article class="b6-c">
+        <h3>Un logiciel seul</h3>
+        <ul>
+          <li class="non"><span class="sr">Non : </span>Les gains chiffrés avant de dépenser</li>
+          <li class="oui"><span class="sr">Oui : </span>Installé dans vos logiciels</li>
+          <li class="non"><span class="sr">Non : </span>Vos équipes formées</li>
+        </ul>
+      </article>
+      <article class="b6-c">
+        <h3>Faire seul</h3>
+        <ul>
+          <li class="non"><span class="sr">Non : </span>Les gains chiffrés avant de dépenser</li>
+          <li class="non"><span class="sr">Non : </span>Installé dans vos logiciels</li>
+          <li class="non"><span class="sr">Non : </span>Vos équipes formées</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+```
+
+```css
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.b6-g {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.b6-c {
+  position: relative;
+  border-radius: 32px;
+  padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  background: var(--b-carte);
+  color: var(--b-carte-txt);
+  --oui: var(--color-terracotta);
+  --non: var(--color-fg-soft);
+}
+:is(.f-mocha, .f-encre) .b6-c {
+  --oui: var(--color-pep-safran);
+  --non: var(--color-mocha-fg-muted);
+}
+.b6-c h3 {
+  font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+  letter-spacing: -0.03em;
+}
+.b6-v {
+  background: var(--grad-vedette);
+  color: var(--color-paper);
+  --oui: var(--color-pep-safran);
+  box-shadow: 0 28px 50px -24px rgb(140 48 16 / 0.6);
+}
+.b6-pil {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 0.2rem 0.85rem;
+  rotate: -3deg;
+}
+.b6-c ul {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.b6-c li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.b6-c li::before {
+  content: "";
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  mask: var(--ic) center / contain no-repeat;
+  background: var(--mk);
+}
+.b6-c .oui {
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --mk: var(--oui);
+}
+.b6-c .non {
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E");
+  --mk: var(--non);
+  font-weight: 600;
+}
+@media (min-width: 900px) {
+  .b6-g {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+```
+
+### B7. Frise dans le temps · existe : pages de personne v4, « Le parcours de Camille »
+
+![B7. Frise dans le temps](apercus/b07.webp)
+
+- **Remplace** : « Après X, elle a rejoint Y, puis… » ; un historique en paragraphes.
+- **Contenu maximal** : 3 à 5 dates ; date de 11 signes au plus (« 2014 – 2026 ») ; titre de 6 mots ; une phrase de 15 mots.
+- **Fonds** : pêche, sable ou ivoire (trait brique foncé, points safran) ; mocha (trait corail, dates safran).
+- **Téléphone** : frise verticale, trait en tirets à gauche ; dès 900 px, frise horizontale (`--n` = nombre de dates).
+- **Accessibilité** : liste ordonnée, de la plus ancienne à la plus récente (ou l’inverse, mais annoncé dans le titre) ; points et trait décoratifs.
+
+```html
+<section class="bloc b7 f-peche" aria-labelledby="b7-t">
+  <div class="w">
+    <h2 id="b7-t">Le <span class="accent">parcours</span></h2>
+    <ol class="b7-f" style="--n: 3">
+      <li>
+        <span class="b7-d">2008</span>
+        <h3>BTS gestion des PME</h3>
+        <p>Une formation pensée pour les petites entreprises.</p>
+      </li>
+      <li>
+        <span class="b7-d">2014</span>
+        <h3>Négoce de matériaux</h3>
+        <p>Conseil aux artisans, au comptoir puis sur les chantiers.</p>
+      </li>
+      <li>
+        <span class="b7-d">2026</span>
+        <h3>Réseau <span class="nw">Axion-IA.com</span></h3>
+        <p>Elle présente les dirigeants qu’elle connaît.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+```
+
+```css
+.b7-f {
+  position: relative;
+  list-style: none;
+  margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 28px;
+}
+.b7-f::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 14px;
+  bottom: 14px;
+  border-left: 4px dashed var(--b-acc);
+}
+.b7-f li {
+  position: relative;
+  padding-left: 46px;
+}
+.b7-f li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  border: 4px solid var(--b-acc);
+}
+.b7-d {
+  display: block;
+  font-size: clamp(1.75rem, 1.3rem + 2vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--b-num);
+}
+.b7-f h3 {
+  margin-top: 0.4rem;
+  font-size: 1.25rem;
+}
+.b7-f p {
+  margin-top: 0.25rem;
+  max-width: 34ch;
+  line-height: 1.4;
+}
+@media (min-width: 900px) {
+  .b7-f {
+    grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+    gap: 24px;
+  }
+  .b7-f::before {
+    left: 0;
+    right: 0;
+    top: 11px;
+    bottom: auto;
+    border-left: 0;
+    border-top: 4px dashed var(--b-acc);
+  }
+  .b7-f li {
+    padding: 46px 0 0;
+  }
+}
+```
+
+### B8. Citation ou avis en grand · existe : pages de personne v4, « Ce que disent les clients » (avis à ruban) et citation à guillemets
+
+![B8. Citation ou avis en grand](apercus/b08.webp)
+
+- **Remplace** : « nos clients sont satisfaits » ; une preuve écrite en adjectifs.
+- **Contenu maximal** : avis : 3 cartes (rendues seulement s’il existe 3 avis validés), 25 mots chacun, prénom + prestation ; citation seule en grand : 30 mots au plus, une par page [À VALIDER].
+- **Fonds** : sable, ivoire ou pêche (cartes blanche, safran, pêche vive) ; mocha (mêmes cartes, texte `#1a1815`).
+- **Téléphone** : une carte par ligne ; les rotations (−1,5° à +1,2°) restent, c’est le seul élément incliné de l’écran.
+- **Accessibilité** : `figure` + `blockquote` + `figcaption` ; note en `role="img"` avec `aria-label="5 sur 5"` ; aucun JSON-LD d’avis dans ce bloc ; jamais d’avis inventé.
+
+```html
+<section class="bloc b8 f-sable" aria-labelledby="b8-t">
+  <div class="w">
+    <h2 id="b8-t">Ce que disent les <span class="accent">clients</span></h2>
+    <ul class="b8-g">
+      <li class="b8-a b8-1">
+        <figure>
+          <div class="b8-et" role="img" aria-label="5 sur 5">
+            <svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg viewBox="0 0 20 20"><use href="#st" /></svg>
+          </div>
+          <blockquote>
+            <p>Une journée très concrète, on est repartis avec trois choses à automatiser.</p>
+          </blockquote>
+          <figcaption><strong>Julien</strong>Journée IA · avis relu</figcaption>
+        </figure>
+      </li>
+      <li class="b8-a b8-2">
+        <figure>
+          <div class="b8-et" role="img" aria-label="5 sur 5">
+            <svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg viewBox="0 0 20 20"><use href="#st" /></svg>
+          </div>
+          <blockquote>
+            <p>Des explications claires, et une équipe qui a installé les outils avec nous.</p>
+          </blockquote>
+          <figcaption><strong>Sophie</strong>Formation · avis relu</figcaption>
+        </figure>
+      </li>
+      <li class="b8-a b8-3">
+        <figure>
+          <div class="b8-et" role="img" aria-label="4 sur 5">
+            <svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg viewBox="0 0 20 20"><use href="#st" /></svg
+            ><svg class="vide" viewBox="0 0 20 20"><use href="#st-v" /></svg>
+          </div>
+          <blockquote>
+            <p>Le rapport chiffré nous a aidés à choisir par où commencer.</p>
+          </blockquote>
+          <figcaption><strong>Marc</strong>Journée IA · avis relu</figcaption>
+        </figure>
+      </li>
+    </ul>
+  </div>
+</section>
+```
+
+```css
+.b8-g {
+  list-style: none;
+  margin: clamp(2rem, 4vw, 3.25rem) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 30px;
+}
+.b8-a {
+  position: relative;
+  padding: 34px 22px 22px;
+  border-radius: 28px;
+  color: var(--color-fg);
+  rotate: var(--rot, 0deg);
+  box-shadow: 0 22px 44px -26px rgb(26 24 21 / 0.7);
+}
+.b8-a::before {
+  /* ruban adhésif */
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 92px;
+  height: 26px;
+  translate: -50% 0;
+  rotate: -3deg;
+  border-radius: 6px;
+  background: var(--color-terracotta);
+  opacity: 0.9;
+}
+.b8-a figure {
+  margin: 0;
+}
+.b8-1 {
+  background: var(--color-paper);
+  --rot: -1.5deg;
+}
+.b8-2 {
+  background: var(--color-pep-safran);
+  --rot: 1.2deg;
+}
+.b8-3 {
+  background: var(--color-pep-peche);
+  --rot: -0.8deg;
+}
+.b8-et {
+  display: flex;
+  gap: 3px;
+  color: var(--color-terracotta);
+}
+.b8-2 .b8-et {
+  color: var(--color-ink);
+}
+.b8-et svg {
+  width: 24px;
+  height: 24px;
+}
+.b8-a blockquote {
+  margin: 14px 0 0;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.b8-a figcaption {
+  margin-top: 16px;
+  font-size: 0.9375rem;
+}
+.b8-a figcaption strong {
+  display: block;
+  font-size: 1.0625rem;
+}
+@media (min-width: 900px) {
+  .b8-g {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Citation seule en grand [À VALIDER] : une carte .b8-a, blockquote en clamp(1.75rem, 1.2rem + 2.6vw, 3.5rem), 800. */
+```
+
+### B9. Grille de cartes de personnes · existe : hub, « Les collaborateurs »
+
+![B9. Grille de cartes de personnes](apercus/b09.webp)
+
+- **Remplace** : une liste de noms ; un trombinoscope en tableau ; « notre équipe est composée de… ».
+- **Contenu maximal** : une carte = arche (photo ou silhouette, D5 et D7), prénom, ville, rôle (forme + libellé), étiquette, une phrase de 10 mots au plus, un lien. 12 cartes par écran au plus ; au-delà, regrouper par rôle (tuiles D21).
+- **Fonds** : ivoire ou sable ; cartes framboise douce (« elle ») ou mandarine douce (« lui ») dans la maquette du hub (point ouvert n° 1 du § 21).
+- **Téléphone** : 1 colonne, 2 dès 600 px, 3 dès 900 px, 4 dès 1200 px ; la carte entière est cliquable.
+- **Accessibilité** : le lien « Voir la page de … » porte le nom ; la silhouette est `aria-hidden` ; le rôle est écrit (forme jamais seule) ; focus visible sur la carte entière (`:has(:focus-visible)`).
+
+```html
+<section class="bloc b9" aria-labelledby="b9-t">
+  <div class="w">
+    <h2 id="b9-t">Les <span class="accent">collaborateurs</span></h2>
+    <div class="b9-g">
+      <article class="b9-c b9-f">
+        <div class="ar ar-f">
+          <svg
+            class="sil"
+            viewBox="0 0 200 250"
+            preserveAspectRatio="xMidYMax slice"
+            aria-hidden="true"
+          >
+            <use href="#f2" />
+          </svg>
+        </div>
+        <span class="b9-etq">collaboratrice</span>
+        <h3>Léa</h3>
+        <p class="b9-v">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-pin" /></svg>Bordeaux
+        </p>
+        <p class="b9-r">
+          <svg
+            class="b9-mk"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            style="color: var(--color-role-specialiste)"
+          >
+            <use href="#m-spec" /></svg
+          >Spécialiste IA
+        </p>
+        <p class="b9-p">Viticulture, hôtellerie : l’IA au service du terrain.</p>
+        <a class="b9-l" href="/fr/equipe/lea-bordeaux"
+          >Voir la page de Léa
+          <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#fleche" /></svg
+        ></a>
+      </article>
+      <article class="b9-c b9-m">
+        <div class="ar ar-m">
+          <svg
+            class="sil"
+            viewBox="0 0 200 250"
+            preserveAspectRatio="xMidYMax slice"
+            aria-hidden="true"
+          >
+            <use href="#m1" />
+          </svg>
+        </div>
+        <span class="b9-etq">collaborateur</span>
+        <h3>Julien</h3>
+        <p class="b9-v">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-pin" /></svg>Lyon
+        </p>
+        <p class="b9-r">
+          <svg
+            class="b9-mk"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            style="color: var(--color-role-developpement)"
+          >
+            <use href="#m-dev" /></svg
+          >Développeur
+        </p>
+        <p class="b9-p">Brancher l’IA dans les logiciels que vous avez déjà.</p>
+        <a class="b9-l" href="/fr/equipe/julien-lyon"
+          >Voir la page de Julien
+          <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#fleche" /></svg
+        ></a>
+      </article>
+      <article class="b9-c b9-f">
+        <div class="ar ar-f">
+          <svg
+            class="sil"
+            viewBox="0 0 200 250"
+            preserveAspectRatio="xMidYMax slice"
+            aria-hidden="true"
+          >
+            <use href="#f3" />
+          </svg>
+        </div>
+        <span class="b9-etq">collaboratrice</span>
+        <h3>Camille</h3>
+        <p class="b9-v">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-pin" /></svg>Lyon
+        </p>
+        <p class="b9-r">
+          <svg
+            class="b9-mk"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            style="color: var(--color-role-relation)"
+          >
+            <use href="#m-rel" /></svg
+          >Mise en relation
+        </p>
+        <p class="b9-p">Le BTP et l’artisanat lyonnais, de l’intérieur.</p>
+        <a class="b9-l" href="/fr/equipe/camille-lyon"
+          >Voir la page de Camille
+          <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#fleche" /></svg
+        ></a>
+      </article>
+    </div>
+  </div>
+</section>
+```
+
+```css
+/* + recettes D5 (arches) et D7 (silhouettes) */
+.b9-g {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 600px) {
+  .b9-g {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .b9-g {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .b9-g {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.b9-c {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 1.25rem 1.25rem 1.1rem;
+  border-radius: 32px;
+  color: var(--color-fg);
+}
+.b9-f {
+  --acc: var(--color-pep-framboise);
+  --vif: var(--color-pep-framboise-vif);
+  background: var(--color-pep-framboise-soft);
+}
+.b9-m {
+  --acc: var(--color-pep-mandarine-deep);
+  --vif: var(--color-pep-mandarine);
+  background: var(--color-pep-mandarine-soft);
+}
+.b9-c::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -22%;
+  top: -8%;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--vif);
+  opacity: 0.28;
+}
+.b9-c .ar {
+  width: 72%;
+  align-self: center;
+  margin-bottom: 0.6rem;
+  border: 4px solid var(--color-paper);
+}
+.b9-etq {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  background: var(--acc);
+  color: var(--color-paper);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 0.1rem 0.65rem;
+}
+.b9-c h3 {
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.6rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.b9-v,
+.b9-r {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+.b9-v svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  color: var(--acc);
+}
+.b9-mk {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.b9-p {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  max-width: 30ch;
+}
+.b9-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  margin-top: auto;
+  font-weight: 800;
+  color: var(--acc);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+.b9-l svg {
+  width: 20px;
+  height: 20px;
+}
+.b9-l::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.b9-c:has(.b9-l:focus-visible) {
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 3px;
+}
+.b9-l:focus-visible {
+  outline: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .b9-c {
+    transition: translate 0.25s;
+  }
+  .b9-c:hover {
+    translate: 0 -8px;
+  }
+}
+```
+
+### B10. Tuiles à pictogramme (vedette + 3) · existe : hub, « Ce que fait Axion-IA.com »
+
+![B10. Tuiles à pictogramme (vedette + 3)](apercus/b10.webp)
+
+- **Remplace** : la liste des services en paragraphes ; quatre sous-titres H3 suivis de texte.
+- **Contenu maximal** : 1 tuile vedette (H3 de 2 mots, 20 mots, 1 bouton, 1 pilule) + 3 tuiles (H3 de 1 à 2 mots, 15 mots, 1 lien) ; 4 tuiles au plus.
+- **Fonds** : ivoire ou sable ; tuiles pêche, mandarine douce, framboise douce ; vedette en dégradé vedette (§ 9) avec soleil (D13) ; le bout `#e2491a` de la maquette est remplacé par `#c24a1b`, car le paragraphe de la vedette passe dessus (blanc 4,04:1 mesuré).
+- **Téléphone** : une tuile sous l’autre, vedette en premier ; dès 900 px, vedette à gauche sur 3 rangs.
+- **Accessibilité** : lien étiré sur la tuile, focus sur la tuile entière ; texte blanc sur la partie foncée du dégradé seulement ; icône `aria-hidden`.
+
+```html
+<section class="bloc b10" aria-labelledby="b10-t">
+  <div class="w">
+    <h2 id="b10-t">Ce que fait <span class="accent nw">Axion-IA.com</span></h2>
+    <div class="b10-g">
+      <article class="b10-v">
+        <span class="b10-sun" aria-hidden="true"></span>
+        <span class="b10-ib" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#ico-jour" /></svg
+        ></span>
+        <span class="b10-pil">La porte d’entrée</span>
+        <h3>Journée IA</h3>
+        <p>Une journée dans vos locaux pour savoir où l’IA vous fait gagner du temps.</p>
+        <a class="btn" href="/fr/journee-ia"
+          >Découvrir la Journée IA
+          <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#fleche" /></svg
+        ></a>
+      </article>
+      <article class="b10-t b10-1">
+        <span class="b10-i" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#ico-form" /></svg
+        ></span>
+        <h3>Formation</h3>
+        <p>Vos équipes apprennent l’IA sur vos vrais cas.</p>
+        <a href="/fr/formations"
+          >Voir les formations
+          <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#fleche" /></svg
+        ></a>
+      </article>
+      <article class="b10-t b10-2">
+        <span class="b10-i" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#ico-integ" /></svg
+        ></span>
+        <h3>Intégration</h3>
+        <p>Nous branchons l’IA dans vos logiciels.</p>
+        <a href="/fr/implementation"
+          >Voir l’intégration
+          <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#fleche" /></svg
+        ></a>
+      </article>
+      <article class="b10-t b10-3">
+        <span class="b10-i" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#ico-coach" /></svg
+        ></span>
+        <h3>Coaching</h3>
+        <p>En tête à tête, à votre rythme.</p>
+        <a href="/fr/un-a-un"
+          >Voir le coaching <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#fleche" /></svg
+        ></a>
+      </article>
+    </div>
+  </div>
+</section>
+```
+
+```css
+.b10-g {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media (min-width: 900px) {
+  .b10-g {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .b10-v {
+    grid-row: span 3;
+  }
+}
+.b10-v {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  min-height: 340px;
+  padding: clamp(1.5rem, 1rem + 2.5vw, 3rem);
+  border-radius: 36px;
+  color: var(--color-paper);
+  background: var(
+    --grad-vedette
+  ); /* le hub finit sur #e2491a : blanc 4,04:1, refusé pour un texte de moins de 24 px */
+}
+.b10-sun {
+  position: absolute;
+  z-index: -1;
+  right: -18%;
+  bottom: -24%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 38%,
+    var(--color-pep-jaune-clair) 0%,
+    var(--color-pep-safran) 26%,
+    var(--color-pep-braise) 60%,
+    rgb(255 90 31 / 0) 74%
+  );
+}
+.b10-ib {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.b10-ib svg {
+  width: 42px;
+  height: 42px;
+  fill: none;
+}
+.b10-pil {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-weight: 800;
+  font-size: 0.9375rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.85rem;
+  rotate: -3deg;
+}
+.b10-v h3 {
+  font-size: clamp(2.4rem, 1.5rem + 4vw, 4.75rem);
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+.b10-v p {
+  max-width: 26ch;
+  font-size: clamp(1.15rem, 1rem + 0.7vw, 1.5rem);
+  line-height: 1.35;
+  font-weight: 600;
+}
+.b10-v .btn {
+  margin-top: auto;
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.b10-t {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  align-items: start;
+  padding: 1.25rem 1.4rem;
+  border-radius: 32px;
+  color: var(--color-fg);
+}
+.b10-i {
+  grid-row: span 3;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: var(--tc);
+  color: var(--color-paper);
+}
+.b10-i svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+}
+.b10-t h3 {
+  font-size: 1.625rem;
+  letter-spacing: -0.03em;
+}
+.b10-t p {
+  max-width: 34ch;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.b10-t a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--tt);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+.b10-t a svg {
+  width: 20px;
+  height: 20px;
+}
+.b10-t a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.b10-t:has(a:focus-visible) {
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 3px;
+}
+.b10-t a:focus-visible {
+  outline: none;
+}
+.b10-1 {
+  background: var(--color-terracotta-soft);
+  --tc: var(--color-terracotta);
+  --tt: var(--color-terracotta-deep);
+}
+.b10-2 {
+  background: var(--color-pep-mandarine-soft);
+  --tc: var(--color-role-developpement);
+  --tt: #0d5538;
+}
+.b10-3 {
+  background: var(--color-pep-framboise-soft);
+  --tc: var(--color-pep-framboise);
+  --tt: var(--color-pep-framboise);
+}
+```
+
+### B11. Carte (France, région) · existe : hub, « Où sont les collaborateurs »
+
+![B11. Carte (France, région)](apercus/b11.webp)
+
+- **Remplace** : une liste de villes en texte seul ; « nous intervenons partout en France ».
+- **Contenu maximal** : 30 points au plus ; légende de 4 lignes (les rôles), chiffre safran à droite ; 1 phrase d’accompagnement. Une carte régionale suit la même recette avec le tracé de la région.
+- **Fonds** : encre seulement (trame de points D20, halos braise et framboise D14).
+- **Téléphone** : carte pleine largeur, légende dessous ; points de 44 px de cible ; les villes proches se regroupent en une bulle chiffrée (hub).
+- **Accessibilité** : chaque point est un lien nommé « Prénom, rôle, ville » ; la carte est doublée d’une liste par région en texte (hub) ; les formes de rôle sont doublées du libellé dans la légende ; la pulsation (`onde`) est sous `prefers-reduced-motion: no-preference`.
+
+```html
+<section class="bloc b11 f-encre" aria-labelledby="b11-t">
+  <div class="w">
+    <h2 id="b11-t">Où sont les <span class="accent">collaborateurs</span></h2>
+    <div class="b11-g">
+      <div class="b11-c">
+        <svg class="b11-fr" viewBox="0 0 1000 962" aria-hidden="true"><use href="#france" /></svg>
+        <a
+          class="b11-p"
+          style="left: 63.89%; top: 52.6%; color: var(--color-role-relation)"
+          href="/fr/equipe/camille-lyon"
+          aria-label="Camille, Mise en relation, Lyon"
+          ><svg viewBox="0 0 24 24"><use href="#m-rel" /></svg
+        ></a>
+        <a
+          class="b11-p"
+          style="left: 27.72%; top: 64%; color: var(--color-role-specialiste)"
+          href="/fr/equipe/lea-bordeaux"
+          aria-label="Léa, Spécialiste IA, Bordeaux"
+          ><svg viewBox="0 0 24 24"><use href="#m-spec" /></svg
+        ></a>
+        <a
+          class="b11-p"
+          style="left: 52.1%; top: 7.51%; color: var(--color-role-developpement)"
+          href="/fr/equipe/karim-lille"
+          aria-label="Karim, Développeur, Lille"
+          ><svg viewBox="0 0 24 24"><use href="#m-dev" /></svg
+        ></a>
+        <a
+          class="b11-p"
+          style="left: 81.55%; top: 26.85%; color: var(--color-role-partenaire)"
+          href="/fr/equipe/claire-strasbourg"
+          aria-label="Claire, Partenaire, Strasbourg"
+          ><svg viewBox="0 0 24 24"><use href="#m-part" /></svg
+        ></a>
+        <a
+          class="b11-p"
+          style="left: 68.12%; top: 79.51%; color: var(--color-role-specialiste)"
+          href="/fr/equipe/mathieu-marseille"
+          aria-label="Mathieu, Spécialiste IA, Marseille"
+          ><svg viewBox="0 0 24 24"><use href="#m-spec" /></svg
+        ></a>
+        <a
+          class="b11-p"
+          style="left: 22.47%; top: 40.25%; color: var(--color-role-relation)"
+          href="/fr/equipe/thomas-nantes"
+          aria-label="Thomas, Mise en relation, Nantes"
+          ><svg viewBox="0 0 24 24"><use href="#m-rel" /></svg
+        ></a>
+      </div>
+      <div class="b11-leg">
+        <h3>Par rôle</h3>
+        <ul>
+          <li>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              style="color: var(--color-role-specialiste)"
+            >
+              <use href="#m-spec" /></svg
+            ><span>Spécialistes IA</span><b>3</b>
+          </li>
+          <li>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              style="color: var(--color-role-developpement)"
+            >
+              <use href="#m-dev" /></svg
+            ><span>Développeurs</span><b>3</b>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" style="color: var(--color-role-relation)">
+              <use href="#m-rel" /></svg
+            ><span>Mise en relation</span><b>3</b>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" style="color: var(--color-role-partenaire)">
+              <use href="#m-part" /></svg
+            ><span>Partenaires</span><b>2</b>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+```
+
+```css
+/* tracé #france : symbole de la carte du hub (viewBox 0 0 1000 962), rempli d'un dégradé ivoire → pêche */
+.b11::before,
+.b11::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 1;
+}
+.b11::before {
+  left: -10%;
+  top: -10%;
+  width: 60%;
+  background: radial-gradient(circle, rgb(255 90 31 / 0.22), transparent 65%);
+}
+.b11::after {
+  right: -12%;
+  bottom: 8%;
+  width: 55%;
+  background: radial-gradient(circle, rgb(176 23 74 / 0.28), transparent 65%);
+}
+.b11 .accent {
+  color: var(--color-pep-safran);
+}
+.b11-g {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .b11-g {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+.b11-c {
+  position: relative;
+  aspect-ratio: 1000 / 962;
+  border-radius: 36px;
+  border: 1px solid rgb(247 243 234 / 0.14);
+  background:
+    radial-gradient(rgb(247 243 234 / 0.17) 1.4px, transparent 1.6px) 0 0 / 22px 22px,
+    radial-gradient(70% 60% at 62% 45%, #3b312a, #241f1b);
+}
+.b11-fr {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  filter: drop-shadow(0 22px 22px rgb(0 0 0 / 0.5));
+}
+.b11-p {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.b11-p svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  filter: drop-shadow(0 2px 3px rgb(40 20 0 / 0.45));
+}
+.b11-p:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -2px;
+  background: rgb(255 255 255 / 0.8);
+}
+.b11-leg {
+  border-radius: 28px;
+  padding: 1.25rem;
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(247 243 234 / 0.16);
+}
+.b11-leg h3 {
+  font-size: 1.25rem;
+}
+.b11-leg ul {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.b11-leg li {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 56px;
+  padding: 0.55rem 0.9rem 0.55rem 0.7rem;
+  border-radius: 20px;
+  background: rgb(247 243 234 / 0.08);
+}
+.b11-leg li svg {
+  width: 34px;
+  height: 34px;
+  fill: currentColor;
+}
+.b11-leg span {
+  flex: 1;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.b11-leg b {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--color-pep-safran);
+}
+```
+
+### B12. Question-réponse repliable · existe : hub, « Vos questions »
+
+![B12. Question-réponse repliable](apercus/b12.webp)
+
+- **Remplace** : une FAQ dépliée de 15 questions ; les longues explications qui alourdissent la page (V11).
+- **Contenu maximal** : 4 à 6 questions visibles (8 au plus), question de 12 mots au plus, réponse de 60 mots au plus ; le texte de la réponse = le JSON-LD, au mot près.
+- **Fonds** : ivoire ou sable (cartes blanches, ouverte en pêche) ; sur mocha, cartes mocha doux, ouverte en ivoire chaud [À VALIDER].
+- **Téléphone** : titre au-dessus, cartes pleine largeur ; dès 1000 px, titre collant à gauche (4 colonnes sur 12).
+- **Accessibilité** : `<details name="faq">` natif (une seule ouverte, zéro JavaScript) ; le « + » est un décor, l’état est annoncé par l’élément natif ; cible de 60 px.
+
+```html
+<section class="bloc b12" aria-labelledby="b12-t">
+  <div class="w b12-g">
+    <h2 id="b12-t">Vos <span class="accent">questions</span></h2>
+    <div class="b12-l">
+      <details name="faq" open>
+        <summary>
+          <span>Qui travaille chez <span class="nw">Axion-IA.com</span> ?</span>
+        </summary>
+        <p>Une start-up française et ses collaborateurs, répartis partout en France.</p>
+      </details>
+      <details name="faq">
+        <summary><span>Intervenez-vous partout en France ?</span></summary>
+        <p>Oui, La Réunion comprise. Si personne n’est près de chez vous, réservez un appel.</p>
+      </details>
+      <details name="faq">
+        <summary><span>Comment contacter un collaborateur ?</span></summary>
+        <p>Depuis sa page, avec le bouton « Écrire à… ».</p>
+      </details>
+    </div>
+  </div>
+</section>
+```
+
+```css
+.b12-g {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 1000px) {
+  .b12-g {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 20px;
+  }
+  .b12-g h2 {
+    position: sticky;
+    top: 2rem;
+    align-self: start;
+  }
+}
+.b12-l {
+  display: grid;
+  gap: 12px;
+}
+.b12-l details {
+  padding: 0 clamp(1.1rem, 1rem + 1vw, 1.75rem);
+  border-radius: 26px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  box-shadow:
+    0 1px 2px rgb(42 37 32 / 0.06),
+    0 12px 24px -18px rgb(42 37 32 / 0.35);
+}
+.b12-l details[open] {
+  background: var(--color-terracotta-soft);
+}
+.b12-l summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding: 1rem 0;
+  font-weight: 800;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3rem);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.b12-l summary::-webkit-details-marker {
+  display: none;
+}
+.b12-l summary::after {
+  content: "";
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-terracotta)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E")
+    center / 20px no-repeat;
+  transition: rotate 0.25s;
+}
+.b12-l details[open] summary::after {
+  rotate: 45deg;
+}
+.b12-l details p {
+  padding-bottom: 1.25rem;
+  max-width: 62ch;
+  line-height: 1.5;
+}
+```
+
+### B13. Schéma de parcours (3 à 5 nœuds) · [À VALIDER]
+
+![B13. Schéma de parcours (3 à 5 nœuds)](apercus/b13.webp)
+
+- **Remplace** : « qui fait quoi » expliqué en paragraphe ; un organigramme en texte. Inspiré de la mise en relation des pages v4 (trajectoire D19).
+- **Contenu maximal** : 3 à 5 nœuds ; un nœud = un disque à icône, un nom de 3 mots, une ligne de 8 mots ; un seul sens de lecture.
+- **Fonds** : mocha ou encre (disques ivoire chaud, trajectoire safran) ; sable ou ivoire (disques blancs, trajectoire brique).
+- **Téléphone** : nœuds en colonne, trajectoire verticale ; dès 900 px, en ligne.
+- **Accessibilité** : liste ordonnée ; la trajectoire est un décor ; chaque nœud dit en texte qui agit.
+
+```html
+<section class="bloc b13 f-mocha" aria-labelledby="b13-t">
+  <div class="w">
+    <h2 id="b13-t">Qui fait <span class="accent">quoi</span></h2>
+    <ol class="b13-l" style="--n: 4">
+      <li>
+        <span class="b13-d" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#ico-person" /></svg
+        ></span>
+        <h3>Vous</h3>
+        <p>Vous décrivez votre besoin.</p>
+      </li>
+      <li>
+        <span class="b13-d" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#ico-pin" /></svg
+        ></span>
+        <h3>Le collaborateur</h3>
+        <p>Il fait les présentations, près de chez vous.</p>
+      </li>
+      <li>
+        <span class="b13-d" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#ico-jour" /></svg
+        ></span>
+        <h3><span class="nw">Axion-IA.com</span></h3>
+        <p>Chiffre les gains et fait la proposition.</p>
+      </li>
+      <li>
+        <span class="b13-d" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><use href="#ico-integ" /></svg
+        ></span>
+        <h3>La mission</h3>
+        <p>Formation et intégration, de A à Z.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+```
+
+```css
+.b13-l {
+  position: relative;
+  list-style: none;
+  margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 28px;
+  --trait: var(--color-terracotta);
+  --disque: var(--color-paper);
+}
+:is(.f-mocha, .f-encre) .b13-l {
+  --trait: var(--color-pep-safran);
+  --disque: var(--color-mocha-fg);
+}
+.b13-l::before {
+  /* trajectoire D19 */
+  content: "";
+  position: absolute;
+  left: 40px;
+  top: 40px;
+  bottom: 40px;
+  border-left: 6px dotted var(--trait);
+}
+.b13-l li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: center;
+}
+.b13-d {
+  grid-row: span 2;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--disque);
+  color: var(--color-terracotta-deep);
+  box-shadow:
+    0 0 0 5px var(--b-fond),
+    0 14px 22px -12px rgb(20 16 14 / 0.6);
+}
+.b13-d svg {
+  width: 40px;
+  height: 40px;
+  fill: none;
+}
+.b13-l h3 {
+  align-self: end;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  letter-spacing: -0.02em;
+}
+.b13-l p {
+  align-self: start;
+  margin-top: 0.2rem;
+  line-height: 1.4;
+  max-width: 28ch;
+}
+@media (min-width: 900px) {
+  .b13-l {
+    grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+    gap: 24px;
+  }
+  .b13-l::before {
+    left: 48px;
+    right: 48px;
+    top: 37px;
+    bottom: auto;
+    border-left: 0;
+    border-top: 6px dotted var(--trait);
+  }
+  .b13-l li {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .b13-d {
+    grid-row: auto;
+    margin-bottom: 1rem;
+  }
+}
+```
+
+### B14. Galerie de photos de terrain · [À VALIDER]
+
+![B14. Galerie de photos de terrain](apercus/b14.webp)
+
+- **Remplace** : « nous intervenons dans vos locaux » sans preuve ; une photo d’illustration de banque d’images.
+- **Contenu maximal** : 3 à 5 vraies photos (§ 10 : accord écrit, aucune banque d’images) ; légende de 10 mots au plus, lieu et prestation ; 1 grande + 2 petites, ou 1 + 4.
+- **Fonds** : sable ou ivoire (cadres blancs à liseré ivoire) ; mocha (légendes ivoire chaud).
+- **Téléphone** : photos l’une sous l’autre, la grande en premier (16:9 puis 4:5) ; dès 900 px, mosaïque 2 colonnes.
+- **Accessibilité** : `figure` + `figcaption` ; texte alternatif qui dit ce qu’on voit ; jamais de texte incrusté. Les cadres de l’aperçu sont des emplacements, pas des photos.
+
+```html
+<section class="bloc b14 f-sable" aria-labelledby="b14-t">
+  <div class="w">
+    <h2 id="b14-t">Sur le <span class="accent">terrain</span></h2>
+    <div class="b14-g">
+      <figure class="b14-f b14-1">
+        <div class="b14-img"><span>photo 16:9</span></div>
+        <figcaption>Journée IA dans un atelier de menuiserie, Rhône.</figcaption>
+      </figure>
+      <figure class="b14-f">
+        <div class="b14-img"><span>photo 4:5</span></div>
+        <figcaption>Formation d’une équipe commerciale, Lyon.</figcaption>
+      </figure>
+      <figure class="b14-f">
+        <div class="b14-img"><span>photo 4:5</span></div>
+        <figcaption>Coaching en visio.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+```
+
+```css
+.b14-g {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media (min-width: 900px) {
+  .b14-g {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .b14-1 {
+    grid-row: span 2;
+  }
+}
+.b14-f {
+  margin: 0;
+}
+.b14-img {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 5px solid var(--color-mocha-fg);
+  box-shadow: 0 22px 40px -24px rgb(30 6 0 / 0.6);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(170deg, var(--color-sand-deep), var(--color-terracotta-soft));
+}
+.b14-1 .b14-img {
+  aspect-ratio: 16 / 9;
+}
+@media (min-width: 900px) {
+  .b14-f:not(.b14-1) .b14-img {
+    aspect-ratio: 16 / 10;
+  }
+  .b14-1 .b14-img {
+    aspect-ratio: auto;
+    height: calc(100% - 2.5rem);
+  }
+}
+.b14-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.b14-img span {
+  font-weight: 800;
+  color: var(--color-fg-soft);
+  border: 2px dashed currentColor;
+  border-radius: 999px;
+  padding: 0.2rem 0.9rem;
+}
+.b14-f figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+```
+
+### B15. Bandeau d’appel (carte inclinée) · existe : hub, « Rejoindre le réseau »
+
+![B15. Bandeau d’appel (carte inclinée)](apercus/b15.webp)
+
+- **Remplace** : un bloc d’appel gris et droit ; « n’hésitez pas à nous contacter ».
+- **Contenu maximal** : H2 de 4 mots ; une phrase de 30 mots au plus ; 1 bouton ; 1 cachet de 6 mots au plus. Une seule fois par page (D16).
+- **Fonds** : la carte est safran ; la section autour est ivoire ou sable, jamais mocha (la carte doit trancher sur un fond clair).
+- **Téléphone** : inclinaison ramenée à −1,5°, bouton pleine largeur, cachet remonté dans le coin.
+- **Accessibilité** : le cachet doublé est `aria-hidden` si le texte le redit ; encre sur safran 10,3:1 ; accent brique foncé sur safran 4,50:1, titres seulement.
+
+```html
+<section class="bloc b15" aria-labelledby="b15-t">
+  <div class="w">
+    <div class="b15-c">
+      <span class="b15-stk" aria-hidden="true">Vous présentez, nous réalisons</span>
+      <h2 id="b15-t">Rejoindre le <span class="accent">réseau</span></h2>
+      <p>
+        Vous connaissez des dirigeants de TPE ou de PME ? Faites les présentations :
+        <span class="nw">Axion-IA.com</span> établit le devis et réalise la mission.
+      </p>
+      <a class="btn" href="/fr/devenir-commercial-ia"
+        >Rejoindre le réseau <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#fleche" /></svg
+      ></a>
+    </div>
+  </div>
+</section>
+```
+
+```css
+.b15 {
+  overflow: clip;
+}
+.b15-c {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 1rem + 3vw, 4rem);
+  border-radius: 40px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  rotate: -2deg;
+  box-shadow: 0 30px 50px -30px rgb(120 60 0 / 0.55);
+}
+.b15-c h2 {
+  font-size: clamp(2.2rem, 1.3rem + 4.5vw, 5rem);
+}
+.b15-c .accent {
+  color: var(--color-terracotta-deep);
+}
+.b15-c p {
+  max-width: 46ch;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.4;
+  font-weight: 600;
+}
+.b15-c .btn {
+  width: fit-content;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.b15-c .btn:hover {
+  background: var(--color-terracotta-deep);
+}
+.b15-stk {
+  position: absolute;
+  right: clamp(-0.5rem, -1vw, 0rem);
+  top: -2.2rem;
+  width: clamp(104px, 18vw, 150px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0.6rem;
+  border-radius: 50%;
+  border: 3px solid var(--color-mocha-fg);
+  background: var(--color-pep-framboise);
+  color: var(--color-paper);
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(0.8125rem, 1.2vw, 1rem);
+  line-height: 1.15;
+  rotate: 12deg;
+  box-shadow: 0 14px 22px -12px rgb(60 0 20 / 0.6);
+}
+@media (max-width: 599px) {
+  .b15-c {
+    rotate: -1.5deg;
+    padding-top: 4.5rem;
+  }
+  .b15-stk {
+    top: -2.6rem;
+    right: 0.4rem;
+  }
+  .b15-c .btn {
+    width: 100%;
+  }
+}
+```
+
+### B16. Liste à coches illustrée · [À VALIDER]
+
+![B16. Liste à coches illustrée](apercus/b16.webp)
+
+- **Remplace** : une énumération dans une phrase ; « ce qui est compris » en paragraphe ; une liste à puces grise.
+- **Contenu maximal** : 3 à 8 lignes, 10 mots au plus chacune ; un pictogramme de tête (64 px) sur une tuile à soleil ; un titre de 4 mots.
+- **Fonds** : ivoire ou sable (lignes blanches, coches safran à trait encre) ; mocha (lignes mocha doux).
+- **Téléphone** : tuile illustrée au-dessus, une ligne par coche ; dès 900 px, tuile à gauche et liste en 2 colonnes.
+- **Accessibilité** : vraie liste `<ul>` ; coche décorative ; si la liste dit ce qui est inclus, le titre le dit en toutes lettres.
+
+```html
+<section class="bloc b16" aria-labelledby="b16-t">
+  <div class="w b16-g">
+    <div class="b16-ill" aria-hidden="true">
+      <span class="b16-sun"></span><svg viewBox="0 0 24 24"><use href="#ico-jour" /></svg>
+    </div>
+    <div>
+      <h2 id="b16-t">Ce qui est <span class="accent">compris</span></h2>
+      <ul class="b16-l">
+        <li>Une journée dans vos locaux</li>
+        <li>Un entretien avec chaque équipe</li>
+        <li>Les gains chiffrés, tâche par tâche</li>
+        <li>Un rapport écrit, à garder</li>
+        <li>Un plan par ordre de priorité</li>
+        <li>Un appel de suivi</li>
+      </ul>
+    </div>
+  </div>
+</section>
+```
+
+```css
+.b16-g {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .b16-g {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 2.5rem;
+  }
+}
+.b16-ill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 1;
+  max-width: 320px;
+  border-radius: 36px;
+  display: grid;
+  place-items: center;
+  background: var(--grad-vedette);
+  color: var(--color-paper);
+}
+.b16-sun {
+  position: absolute;
+  z-index: -1;
+  right: -20%;
+  top: -20%;
+  width: 80%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 36%,
+    var(--color-pep-jaune-clair) 0%,
+    var(--color-pep-safran) 24%,
+    var(--color-pep-braise) 62%,
+    rgb(255 90 31 / 0) 74%
+  );
+}
+.b16-ill svg {
+  width: 40%;
+  height: 40%;
+  fill: none;
+}
+.b16-l {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .b16-l {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.b16-l li {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 60px;
+  padding: 0.6rem 1rem 0.6rem 0.7rem;
+  border-radius: 20px;
+  background: var(--b-carte);
+  color: var(--b-carte-txt);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.b16-l li::before {
+  content: "";
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-pep-safran)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314100e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / 22px no-repeat;
+}
+```
+
+### B17. Tableau de prix ou d’offre lisible · [À VALIDER]
+
+![B17. Tableau de prix ou d’offre lisible](apercus/b17.webp)
+
+- **Remplace** : des prix dans le texte ; un tableau de 12 lignes ; « contactez-nous pour un devis » sans repère.
+- **Contenu maximal** : 2 à 3 offres (4 au plus) ; nom de 2 mots ; « pour qui » en 8 mots ; prix tiré de `pricing.ts`, jamais écrit à la main, HT avec la TVA dite ; 3 à 5 lignes « compris » ; une seule offre mise en avant, un seul bouton (V12), les autres en lien.
+- **Fonds** : sable ou ivoire seulement (cartes blanches, offre mise en avant en dégradé vedette).
+- **Téléphone** : cartes l’une sous l’autre, offre mise en avant en premier ; dès 900 px, côte à côte. Au-delà de 5 lignes de comparaison : un vrai `<table>` défilant, `tabindex="0"` sur la zone.
+- **Accessibilité** : chaque carte est un `article` titré ; le prix est du texte (« à partir de … € HT ») ; aucune information portée par la seule couleur.
+
+```html
+<section class="bloc b17 f-sable" aria-labelledby="b17-t">
+  <div class="w">
+    <h2 id="b17-t">Nos <span class="accent">offres</span></h2>
+    <div class="b17-g">
+      <article class="b17-c b17-v">
+        <p class="b17-pil">La porte d’entrée</p>
+        <h3>Journée IA</h3>
+        <p class="b17-q">Pour savoir par où commencer.</p>
+        <p class="b17-px"><span>à partir de</span> <b>[prix]</b> € HT</p>
+        <ul>
+          <li>Une journée sur place</li>
+          <li>Les gains chiffrés</li>
+          <li>Un rapport écrit</li>
+        </ul>
+        <a class="btn btn-p" href="/fr/journee-ia">Réserver la Journée IA</a>
+      </article>
+      <article class="b17-c">
+        <h3>Formation</h3>
+        <p class="b17-q">Pour former vos équipes sur vos cas.</p>
+        <p class="b17-px"><span>à partir de</span> <b>[prix]</b> € HT</p>
+        <ul>
+          <li>Sur vos propres outils</li>
+          <li>En groupe ou en tête à tête</li>
+          <li>Attestation remise</li>
+        </ul>
+        <a class="b17-l" href="/fr/formations">Voir les formations</a>
+      </article>
+      <article class="b17-c">
+        <h3>Intégration</h3>
+        <p class="b17-q">Pour brancher l’IA dans vos logiciels.</p>
+        <p class="b17-px"><span>sur</span> <b>devis</b></p>
+        <ul>
+          <li>Étude de vos outils</li>
+          <li>Installation et essais</li>
+          <li>Suivi après la mise en route</li>
+        </ul>
+        <a class="b17-l" href="/fr/implementation">Voir l’intégration</a>
+      </article>
+    </div>
+    <p class="b17-tva">
+      Prix hors taxes ; la TVA s’ajoute au taux en vigueur. [prix] : valeur de
+      <code>pricing.ts</code>.
+    </p>
+  </div>
+</section>
+```
+
+```css
+.b17-g {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media (min-width: 900px) {
+  .b17-g {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.b17-c {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  border-radius: 32px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  --coche: var(--color-terracotta);
+}
+.b17-v {
+  background: var(--grad-vedette);
+  color: var(--color-paper);
+  --coche: var(--color-pep-safran);
+  box-shadow: 0 28px 50px -24px rgb(140 48 16 / 0.6);
+}
+.b17-v .btn-p {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.b17-pil {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-weight: 800;
+  font-size: 0.9375rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.85rem;
+  rotate: -3deg;
+}
+.b17-c h3 {
+  font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem);
+  letter-spacing: -0.04em;
+}
+.b17-q {
+  font-weight: 600;
+}
+.b17-px {
+  margin-top: 0.4rem;
+  font-weight: 700;
+}
+.b17-px span {
+  font-size: 0.9375rem;
+}
+.b17-px b {
+  font-size: clamp(2.2rem, 1.6rem + 2.5vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.b17-c ul {
+  list-style: none;
+  margin: 0.4rem 0 0.6rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.b17-c li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.b17-c li::before {
+  content: "";
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--coche);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.b17-l {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+.b17-tva {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+}
+```
+
+### B18. « Pour qui / pas pour qui » · [À VALIDER]
+
+![B18. « Pour qui / pas pour qui »](apercus/b18.webp)
+
+- **Remplace** : « notre offre s’adresse à toutes les entreprises » ; les conditions cachées dans un paragraphe.
+- **Contenu maximal** : 2 cartes, 3 à 5 lignes chacune, 10 mots au plus ; la carte « pour vous » d’abord ; ton franc, jamais de reproche.
+- **Fonds** : ivoire ou sable (« pour vous » en pêche, « pas pour vous » en blanc) ; mocha (« pour vous » ivoire chaud, « pas pour vous » mocha doux).
+- **Téléphone** : cartes l’une sous l’autre ; dès 900 px, côte à côte, la première plus large (7/5).
+- **Accessibilité** : deux listes titrées en texte ; coche et croix de formes différentes, décoratives ; le titre de chaque carte porte le sens.
+
+```html
+<section class="bloc b18" aria-labelledby="b18-t">
+  <div class="w">
+    <h2 id="b18-t">Est-ce pour <span class="accent">vous</span> ?</h2>
+    <div class="b18-g">
+      <div class="b18-c b18-oui">
+        <h3>Pour vous si…</h3>
+        <ul>
+          <li>Vous dirigez une TPE ou une PME</li>
+          <li>Vos équipes passent des heures sur l’administratif</li>
+          <li>Vous voulez des gains chiffrés avant de dépenser</li>
+        </ul>
+      </div>
+      <div class="b18-c b18-non">
+        <h3>Pas pour vous si…</h3>
+        <ul>
+          <li>Vous cherchez un logiciel sans accompagnement</li>
+          <li>Vous voulez tout automatiser en une semaine</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+```
+
+```css
+.b18-g {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media (min-width: 900px) {
+  .b18-g {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+}
+.b18-c {
+  border-radius: 32px;
+  padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+}
+.b18-c h3 {
+  font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+  letter-spacing: -0.03em;
+}
+.b18-oui {
+  background: var(--color-terracotta-soft);
+  color: var(--color-fg);
+  --mk: var(--color-terracotta-deep);
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+.b18-non {
+  background: var(--color-paper);
+  color: var(--color-fg);
+  --mk: var(--color-fg-soft);
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E");
+}
+:is(.f-mocha, .f-encre) .b18-oui {
+  background: var(--color-mocha-fg);
+}
+:is(.f-mocha, .f-encre) .b18-non {
+  background: var(--color-mocha-soft);
+  color: var(--color-mocha-fg);
+  --mk: var(--color-mocha-fg-muted);
+}
+.b18-c ul {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+}
+.b18-c li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.b18-c li::before {
+  content: "";
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--mk);
+  mask: var(--ic) center / contain no-repeat;
+}
+```
+
+### B19. Portrait du dirigeant (« Qui dirige ») · existe : hub, « Qui dirige » (ajouté : bloc utile absent de la liste)
+
+![B19. Portrait du dirigeant (« Qui dirige »)](apercus/b19.webp)
+
+- **Remplace** : « notre fondateur, fort de trente ans d’expérience… » en paragraphe ; la page « à propos » sans visage.
+- **Contenu maximal** : un portrait de la banque officielle du fondateur (§ 10 ; jamais deux fois le même sur une page) ; nom, fonction, une ligne forte de 20 mots, une phrase de 30 mots ; 1 bouton + 2 liens (V12).
+- **Fonds** : aplat brique seulement (texte blanc 5,81:1, accent jaune clair sur le titre).
+- **Téléphone** : portrait centré au-dessus, qui déborde sur la section précédente (−4,5 rem) ; texte dessous.
+- **Accessibilité** : le portrait a un texte alternatif (« Williams Jullin, fondateur d’Axion-IA.com ») ; la pilule « Fondateur » est doublée par le texte, donc `aria-hidden`. Dans l’aperçu, une silhouette tient la place de la photo.
+
+```html
+<section class="bloc b19 f-aplat" aria-labelledby="b19-t">
+  <div class="w b19-g">
+    <div class="b19-vis">
+      <span class="b19-sun" aria-hidden="true"></span>
+      <div class="b19-p">
+        <svg
+          class="sil"
+          viewBox="0 0 200 250"
+          preserveAspectRatio="xMidYMax slice"
+          aria-hidden="true"
+        >
+          <use href="#m2" /></svg
+        ><!-- en production : <img alt="Williams Jullin, fondateur" …> -->
+      </div>
+      <span class="b19-pil" aria-hidden="true">Fondateur</span>
+    </div>
+    <div>
+      <h2 id="b19-t">Qui <span class="accent">dirige</span></h2>
+      <p class="b19-nom">Williams Jullin</p>
+      <p class="b19-fn">Fondateur et dirigeant d’<span class="nw">Axion-IA.com</span></p>
+      <p class="b19-l1">
+        Plus de trente ans de direction d’entreprises ; l’IA appliquée à l’entreprise, à plein temps
+        depuis 2023.
+      </p>
+      <div class="btns">
+        <a class="btn btn-p" href="/fr/equipe/williams">Voir sa page</a>
+        <a class="b19-a" href="https://www.linkedin.com/in/williamsjullin/">Sur LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>
+```
+
+```css
+.b19 {
+  overflow-x: clip;
+}
+.b19-g {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 900px) {
+  .b19-g {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 3rem;
+  }
+}
+.b19-vis {
+  position: relative;
+  width: min(84%, 340px);
+  justify-self: center;
+}
+.b19-sun {
+  position: absolute;
+  z-index: -1;
+  right: -24%;
+  top: 12%;
+  width: 88%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 36%,
+    var(--color-pep-jaune-clair) 0%,
+    var(--color-pep-safran) 24%,
+    var(--color-pep-braise) 62%,
+    rgb(255 90 31 / 0) 74%
+  );
+}
+.b19-p {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 999px 999px 36px 36px;
+  border: 6px solid var(--color-mocha-fg);
+  background: var(--color-sand);
+  box-shadow: 0 36px 50px -26px rgb(30 6 0 / 0.8);
+}
+.b19-p img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.b19-pil {
+  position: absolute;
+  left: -8%;
+  bottom: 6%;
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+  font-weight: 800;
+  font-size: 0.9375rem;
+  border: 2px solid var(--color-pep-safran);
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  rotate: -8deg;
+}
+.b19-nom {
+  margin-top: 1.25rem;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.b19-fn {
+  margin-top: 0.35rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffe3c9;
+}
+.b19-l1 {
+  margin-top: 1.25rem;
+  max-width: 32ch;
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.b19 .btns {
+  margin-top: 1.75rem;
+  align-items: center;
+}
+.b19-a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  font-weight: 800;
+  color: var(--color-paper);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+```
+
+### B20. Note discrète (statut, transparence) · existe : hub, note de transparence et ligne de statut du pied (ajouté : obligatoire une fois par page)
+
+![B20. Note discrète (statut, transparence)](apercus/b20.webp)
+
+- **Remplace** : les mentions de statut répétées dans le texte ; les avertissements en gras au milieu de la page.
+- **Contenu maximal** : 1 à 2 phrases, 40 mots au plus : la phrase de statut du § 2, et la note de transparence s’il y a lieu. Une fois par page, en bas, avant le pied.
+- **Fonds** : sable ou ivoire seulement ; texte secondaire `#524b41` (7,12:1 sur sable, 8,10 sur ivoire), 15 px au moins.
+- **Téléphone** : pleine largeur, 62 caractères de large au plus.
+- **Accessibilité** : `aside` nommé ; aucune icône d’alerte ; c’est une information, pas un avertissement.
+
+```html
+<aside class="bloc b20 f-sable" aria-label="Statut et transparence">
+  <div class="w">
+    <p>
+      Les collaborateurs d’<span class="nw">Axion-IA.com</span> exercent sous leur propre statut
+      professionnel.
+    </p>
+  </div>
+</aside>
+```
+
+```css
+.b20 {
+  padding-block: 1.5rem;
+}
+.b20 p {
+  max-width: 62ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--b-txt2);
+}
+```
+
+### Quel contenu, quel bloc
+
+Avant d'écrire un paragraphe, chercher ici la forme qui le remplace.
+
+| Ce qu'on veut dire                                            | Bloc                                            | À ne pas faire                           |
+| ------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------- |
+| La promesse de la page                                        | B1                                              | un héros blanc à trois paragraphes       |
+| Ce que c'est, en une phrase (pour Google et les IA)           | B2 (réponse courte)                             | une introduction de 120 mots             |
+| Les services d'un coup d'œil                                  | B2 (pastilles) ou B10                           | une liste de liens en texte              |
+| Un chiffre                                                    | B3 en une tuile, ou un cachet D10 sur un visuel | un chiffre dans une phrase               |
+| Trois ou quatre chiffres                                      | B3                                              | deux chiffres (prendre B5)               |
+| Une procédure, « comment ça se passe »                        | B4 ; si plusieurs acteurs, B13                  | « d'abord…, puis…, enfin… »              |
+| Un argument (ce que l'on gagne, ce qui change)                | B5                                              | « grâce à nous, vous… »                  |
+| Un choix entre deux ou trois options                          | B6 ; des prix, B17                              | « contrairement à… »                     |
+| Une histoire, des dates                                       | B7                                              | un historique en paragraphes             |
+| Une preuve (avis, témoignage, citation)                       | B8                                              | « nos clients sont satisfaits »          |
+| Des personnes                                                 | B9 ; le dirigeant, B19                          | une liste de noms                        |
+| Une liste de 3 à 4 sujets qui ont chacun leur page            | B10                                             | quatre H3 suivis de texte                |
+| Une liste courte (3 à 8 lignes) : inclus, prérequis, critères | B16                                             | une liste à puces grise                  |
+| Des lieux                                                     | B11                                             | des villes en texte seul                 |
+| Qui fait quoi                                                 | B13                                             | un organigramme écrit                    |
+| La preuve qu'on est sur le terrain                            | B14                                             | une photo de banque d'images             |
+| L'appel à agir, une fois                                      | B15                                             | « n'hésitez pas à nous contacter »       |
+| Des prix, des offres                                          | B17                                             | des prix dans le texte                   |
+| À qui ça s'adresse, et à qui non                              | B18                                             | « pour toutes les entreprises »          |
+| Des détails utiles au référencement, une définition longue    | B12 (repliable)                                 | une FAQ dépliée                          |
+| Le statut des collaborateurs, une transparence                | B20                                             | une mention répétée au milieu de la page |
+
+### Recettes de pages
+
+Chaque recette donne la suite des blocs **écran par écran**, le fond (les fonds alternent, V5) et les détails du § 8 permis. Les blocs entre parenthèses sont facultatifs. Le nombre de mots est celui du texte **visible**, hors contenu replié (V10).
+
+**Page de service** (Journée IA, Formation, Intégration, Coaching) : environ 1 200 mots.
+
+| Écran | Bloc                   | Fond                  | Détails permis       |
+| ----- | ---------------------- | --------------------- | -------------------- |
+| 1     | B1 + B2                | ivoire + aplat brique | D1, D3, D6, D10, D14 |
+| 2     | B18                    | sable                 | D12                  |
+| 3     | B5                     | ivoire                | D17                  |
+| 4     | B4                     | mocha                 | D18                  |
+| 5     | B16                    | ivoire                | D13                  |
+| 6     | (B3)                   | encre                 | D14                  |
+| 7     | B17                    | sable                 | D12, D17             |
+| 8     | B8 (si 3 avis validés) | pêche                 | ruban de B8          |
+| 9     | B12                    | sable                 | D22                  |
+| 10    | B15                    | ivoire                | D10, D16             |
+| 11    | B20                    | sable                 | aucun                |
+
+**Page de ville** (« Formation IA à Lyon ») : environ 900 mots. Le nom de la ville est dans le H1 ; le cachet de B1 dit le nombre de collaborateurs de la ville ou du département.
+
+| Écran | Bloc                                               | Fond                  | Détails permis  |
+| ----- | -------------------------------------------------- | --------------------- | --------------- |
+| 1     | B1 + B2                                            | ivoire + aplat brique | D1, D3, D6, D10 |
+| 2     | B11 (carte de la région)                           | encre                 | D14, D20, D22   |
+| 3     | B9 (personnes de la ville)                         | ivoire                | D5, D7          |
+| 4     | B10                                                | sable                 | D13             |
+| 5     | (B14, seulement avec de vraies photos de la ville) | ivoire                | D5              |
+| 6     | B4                                                 | mocha                 | D18             |
+| 7     | (B8)                                               | pêche                 | ruban de B8     |
+| 8     | B12 (questions locales)                            | ivoire                | D22             |
+| 9     | B15                                                | sable                 | D10, D16        |
+| 10    | B20                                                | ivoire                | aucun           |
+
+**Page de métier ou de secteur** (« L'IA pour le BTP ») : environ 1 000 mots.
+
+| Écran | Bloc                              | Fond                  | Détails permis  |
+| ----- | --------------------------------- | --------------------- | --------------- |
+| 1     | B1 + B2                           | ivoire + aplat brique | D1, D3, D6, D10 |
+| 2     | B5 (les tâches du métier)         | sable                 | D17             |
+| 3     | B16 (ce que l'IA fait pour lui)   | ivoire                | D13             |
+| 4     | (B3, chiffres sourcés du secteur) | encre                 | D14             |
+| 5     | B6                                | sable                 | D12, D17        |
+| 6     | B13                               | mocha                 | D19             |
+| 7     | (B8, avis du secteur)             | pêche                 | ruban de B8     |
+| 8     | B12                               | ivoire                | D22             |
+| 9     | B15                               | sable                 | D10, D16        |
+| 10    | B20                               | ivoire                | aucun           |
+
+**Article de blog** : le squelette de `docs/design/gabarits-articles/PLAN.md` (§ 4) ne bouge pas ; les blocs y prennent leur place sans changer l'ordre du DOM ni le JSON-LD.
+
+| Partie du PLAN                                     | Bloc                                                                                                                                                                                                                       | Fond, détails                             |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| En-tête (fil, H1, chapô, une ligne de métadonnées) | en-tête sobre, **pas B1** : pas d'aplat débordant sur un article                                                                                                                                                           | ivoire ; D3 sur le H1                     |
+| Réponse directe (`AnswerCard`)                     | B2 sans pastilles ; la carte du PLAN est une **exception justifiée** à V9 (« ni encadrée »)                                                                                                                                | ivoire                                    |
+| Corps (`prose-axionia`, 68 caractères)             | encarts **dans la colonne** : B3 (`BandeauDonnees`), B4 (`ArticleEtapes`), B6 ou vrai `<table>` (`TableauDefilant`), B7 (frise d'une étude de cas), B8 citation seule (`ArticleExpertQuote`), B16 (« Avant de commencer ») | un encart tous les 300 mots environ ; D18 |
+| FAQ                                                | B12                                                                                                                                                                                                                        | sable ; D22                               |
+| Carte auteur                                       | portrait officiel n° 15 du fondateur (§ 10), ou la personne qui signe                                                                                                                                                      | ivoire                                    |
+| Encart d'action de fin                             | B15 (une fois) ; l'encart du milieu (`CtaMilieu`) reste un bandeau simple, sans inclinaison                                                                                                                                | ivoire ; D10, D16                         |
+
+Mots : le corps suit la longueur de son gabarit (PLAN) ; hors corps, 250 mots visibles au plus. Les paragraphes du corps gardent V1 (40 mots au plus).
+
+**Page d'atterrissage** (campagne, publicité) : environ 500 mots, un seul objectif, le même bouton principal partout.
+
+| Écran | Bloc                     | Fond                  | Détails permis  |
+| ----- | ------------------------ | --------------------- | --------------- |
+| 1     | B1 + B2 (sans pastilles) | ivoire + aplat brique | D1, D3, D6, D10 |
+| 2     | B5                       | sable                 | D17             |
+| 3     | B3                       | encre                 | D14             |
+| 4     | B8                       | pêche                 | ruban de B8     |
+| 5     | B4                       | mocha                 | D18             |
+| 6     | B15                      | ivoire                | D10, D16        |
+| 7     | B20                      | sable                 | aucun           |
+
+**Page de recrutement** (devenir collaborateur ou collaboratrice) : environ 900 mots. C'est la seule page où le statut se dit en clair (§ 2).
+
+| Écran | Bloc                                 | Fond                  | Détails permis  |
+| ----- | ------------------------------------ | --------------------- | --------------- |
+| 1     | B1 + B2                              | ivoire + aplat brique | D1, D3, D6, D10 |
+| 2     | B13 (vous présentez, nous réalisons) | mocha                 | D19             |
+| 3     | B18                                  | ivoire                | D12             |
+| 4     | B4 (comment on rejoint)              | sable                 | D18             |
+| 5     | B9 (ceux qui sont déjà là)           | ivoire                | D5, D7, D21     |
+| 6     | (B8, paroles de collaborateurs)      | pêche                 | ruban de B8     |
+| 7     | B12                                  | ivoire                | D22             |
+| 8     | B15                                  | sable                 | D10, D16        |
+| 9     | B20                                  | ivoire                | aucun           |
+
+**Page « à propos »** : environ 1 000 mots.
+
+| Écran | Bloc                           | Fond                  | Détails permis  |
+| ----- | ------------------------------ | --------------------- | --------------- |
+| 1     | B1 + B2                        | ivoire + aplat brique | D1, D3, D6, D10 |
+| 2     | B7 (l'histoire d'Axion-IA.com) | pêche                 | aucun           |
+| 3     | B19                            | aplat brique          | D5, D12, D13    |
+| 4     | B3                             | encre                 | D14             |
+| 5     | B10                            | ivoire                | D13             |
+| 6     | B13, ou la devise D4           | mocha                 | D4 ou D19       |
+| 7     | B9                             | ivoire                | D5, D7, D21     |
+| 8     | B12                            | sable                 | D22             |
+| 9     | B15                            | ivoire                | D10, D16        |
+| 10    | B20                            | sable                 | aucun           |
+
+---
+
 ## 9. Éléments de base
 
 | Élément                  | Recette (maquette du hub)                                                                                                                                                                                                                                                                                              |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Rayons**               | cartes 24 px (28 px dès 768 px, `--r`) ; petites cartes 20 px ; tuiles 32 à 36 px ; carte d'appel 40 px ; pilules et boutons 999 px ; disques 50 %                                                                                                                                                                     |
+| **Rayons**               | cartes 24 px (28 px dès 768 px, `--r`) ; petites cartes 20 px ; tuiles 32 à 36 px ; questions repliables 26 px (hub) ; carte d'appel 40 px ; pilules et boutons 999 px ; disques 50 %                                                                                                                                  |
 | **Rayons sur le site**   | gardes CI `radius:check` (aucune valeur arbitraire de plus de 8 px dans `src/app` et `src/components`) et `anti-hex:check` : on passe par les jetons (`rounded-xl` 20 px, `rounded-2xl` 28 px, `rounded-full`) et par `bg-pep-or`, `text-pep-prune`…                                                                   |
 | **Arc de section**       | `border-radius: 50% 50% 0 0 / var(--ed-h) var(--ed-h) 0 0`, `--ed-h: clamp(24px, 3.6vw, 48px)` (v4)                                                                                                                                                                                                                    |
 | **Dégradé vedette**      | `linear-gradient(135deg, #8c3010, #b23f16 60%, #c24a1b)` ; tuile vedette `135deg, #8c3010 0%, #b23f16 52%, #e2491a 100%`                                                                                                                                                                                               |
@@ -1070,9 +4013,9 @@ h1 .accent {
 - **Photos de personnes** : de vraies personnes, avec leur **accord écrit** ; jamais de photo d'une personne sans accord. Portrait de face ou de trois quarts, regard vers l'objectif, épaules visibles, lumière naturelle chaude, fond simple et clair. Cadrage dans une **arche** (D5), `object-position: 50% 20%`.
 - **Traitement des couleurs** : chaud et naturel, sans filtre ; blancs légèrement crème ; aucune dominante froide ou bleue ; pas de noir et blanc. On ne recolore pas une photo, on la pose sur un fond de la charte.
 - **Photos de situation** (atelier, formation, bureau) : scènes de travail. Jamais « générée par IA ».
-- **Photos du fondateur, Williams Jullin** : uniquement ses vraies photos, tirées de sa banque officielle (dépôt interne), **sans aucune mention « Mise en situation »**. **Jamais deux fois la même photo** sur une même page, un même e-mail ou un même document, et on varie d'une page à l'autre. Exception : le **portrait officiel** (photo n° 15, veste beige) pour la signature d'auteur des articles et la fiche Google. Logo jamais incrusté dans la photo (la photo seule, le logo se pose à côté). Règle propre au fondateur : la photo d'un collaborateur peut revenir plusieurs fois sur sa page.
+- **Photos du fondateur, Williams Jullin** : uniquement les photos de sa banque officielle, fournies par lui (dépôt interne), **sans aucune mention « Mise en situation »**. **Jamais deux fois la même photo** sur une même page, un même e-mail ou un même document, et on varie d'une page à l'autre. Exception : le **portrait officiel** (photo n° 15, veste beige) pour la signature d'auteur des articles et la fiche Google. Logo jamais incrusté dans la photo (la photo seule, le logo se pose à côté). Règle propre au fondateur : la photo d'un collaborateur peut revenir plusieurs fois sur sa page.
 - **Photos à fournir par la direction** (manquent encore) : un portrait de face sur fond uni clair (format 4:5) ; une photo en formation devant un groupe (16:9) ; une photo en visio (16:9) ; une photo en extérieur en ville (16:9). Elles sont rognées puis rangées dans la banque.
-- **Interdits** : photos de banque d'images (poignée de main, réunion souriante, mains sur clavier), 3D isométrique, ampoules, fusées, engrenages, cerveaux en fil de fer, réseaux lumineux, texte incrusté dans l'image, visages réalistes fabriqués.
+- **Interdits** : photos de banque d'images (poignée de main, réunion souriante, mains sur clavier), 3D isométrique, ampoules, fusées, engrenages, cerveaux en fil de fer, réseaux lumineux, texte incrusté dans l'image, visages réalistes fabriqués (la règle vise les **personnes inventées** ; elle ne concerne pas la banque du fondateur).
 - **Illustrations** : vectorielles, aplats de la charte, formes simples et un peu dessinées à la main ; reprennent les détails D7, D8, D11, D13, D19. 40 % au moins de vide. Aucun bleu.
 - **Sans photo** : silhouette (D7) dans une arche, jamais un avatar générique.
 - **Formats** : AVIF puis WebP par `next/image` ; 16:9 (héros), 1:1, 4:5 (portrait), 1200 × 630 (partage). Texte alternatif qui dit ce qu'on voit, ou `alt=""` si décoratif.
@@ -1304,35 +4247,37 @@ Page de personne :
 
 ## 16. Adapter une page existante, pas à pas
 
+Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les remplir.
+
 1. **Lire la page comme un visiteur pressé** : captures à 360 et 1440 px ; repérer les écrans où le texte occupe plus de la moitié.
-2. **Nom** : chaque « Axion-IA », « Axion IA », « AxionIA » du texte devient « Axion-IA.com » (pas les URL, pas la raison sociale).
-3. **Voix** : vouvoiement, phrases courtes, aucun mot interdit (§ 2).
-4. **Réponse courte** : environ 40 mots sous le H1 (V9).
-5. **Couper** : tout paragraphe de plus de 40 mots devient liste, carte ou deux phrases (V1) ; le reste va dans un bloc repliable ou la FAQ (V11).
-6. **Une idée, un visuel** : picto, chiffre ou pastille (V6) ; énumérations en cartes ou frise (V7).
+2. **Classer le contenu** : chaque morceau de texte reçoit son bloc avec le tableau « quel contenu, quel bloc » (§ 8 bis). Ce qui n'entre dans aucun bloc est coupé, replié (B12) ou devient une exception justifiée.
+3. **Suivre la recette** du type de page (service, ville, métier, article, atterrissage, recrutement, à propos) : ordre des blocs, fonds, détails permis, nombre de mots.
+4. **Nom** : chaque « Axion-IA », « Axion IA », « AxionIA » du texte devient « Axion-IA.com » (pas les URL, pas la raison sociale).
+5. **Voix** : vouvoiement, phrases courtes, aucun mot interdit (§ 2).
+6. **Remplir chaque bloc dans son contenu maximal** : réponse courte de 40 mots (B2, V9) ; paragraphes de 40 mots au plus (V1) ; le reste dans B12 (V11).
 7. **Titres** : 8 mots au plus (V8) ; un mot en italique serif de couleur (D3), et un souligné à la main sur le H1 (D1).
-8. **Fonds** : alternance (V5) ; une ou deux sections en aplat d'appoint ; mocha ou encre une fois sur trois environ.
+8. **Fonds** : ceux de la recette ; alternance (V5) ; deux aplats d'appoint au plus (§ 6).
 9. **Couleurs** : tout bleu devient orange brique (actions) ou mocha (fonds) ; `#c24a1b` devient `#b23f16` ; touches d'appoint par jetons `--color-pep-*` (15 % au plus).
-10. **Héros** : aplat brique débordant ou mocha avec halos, H1 en 800, un cachet ou une étiquette, deux boutons au plus.
-11. **Détails** : choisir dans le § 8, dans les maximums du § 8.23. Retirer contours noirs et capitales espacées.
-12. **Contrôler** : grille du § 1.3, contrastes du § 5.4, budgets de performance.
-13. **Livrer** une page à la fois ; garder le texte SEO, repliable ; JSON-LD au mot près.
+10. **Détails** : seulement ceux que la recette permet, dans les maximums du § 8.23. Retirer contours noirs et capitales espacées.
+11. **Contrôler** : grille du § 1.3, contrastes du § 5.4, budgets de performance, aucun débordement à 360 px.
+12. **Livrer** une page à la fois ; garder le texte SEO, repliable ; JSON-LD au mot près.
 
 ---
 
 ## 17. Gouvernance
 
-- **Version en vigueur** : 2.0 du 05/12/2026.
+- **Version en vigueur** : 3.0 du 05/12/2026.
 - **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
-- **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 change, et la liste des changements du Studio si le Studio est concerné.
+- **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 ou un bloc du § 8 bis change, et la liste des changements du Studio si le Studio est concerné.
 
 ### Journal des changements
 
-| Version | Date       | Changement                                                                                                                                                                                                                                                                                                                                               |
-| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0     | 05/12/2026 | Charte unique : règle d'or, pages visuelles d'abord, socle, palette d'appoint, contrastes, réseaux, e-mails, PDF, jetons.                                                                                                                                                                                                                                |
-| 2.0     | 05/12/2026 | Finition : 22 détails modernes du hub inventoriés (aperçu, code, usage, maximum) ; mot d'accent en Fraunces italique de couleur (correction) ; voix et ton ; logo complet ; photos et illustrations ; icônes ; déclinaisons par support (10) ; accessibilité ; gouvernance ; garde-fous proposés ; absorption de la PR #3054 ; anciennes chartes vidées. |
+| Version | Date       | Changement                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.0     | 05/12/2026 | Charte unique : règle d'or, pages visuelles d'abord, socle, palette d'appoint, contrastes, réseaux, e-mails, PDF, jetons.                                                                                                                                                                                                                                                                                      |
+| 2.0     | 05/12/2026 | Finition : 22 détails modernes du hub inventoriés (aperçu, code, usage, maximum) ; mot d'accent en Fraunces italique de couleur (correction) ; voix et ton ; logo complet ; photos et illustrations ; icônes ; déclinaisons par support (10) ; accessibilité ; gouvernance ; garde-fous proposés ; absorption de la PR #3054 ; anciennes chartes vidées.                                                       |
+| 3.0     | 05/12/2026 | Blocs visuels : nouvelle section § 8 bis (20 blocs B1 à B20, dont 13 extraits des maquettes et 7 [À VALIDER] ; aperçus, code, contenu maximal, fonds, téléphone, accessibilité) ; tableau « quel contenu, quel bloc » ; recettes de 7 types de pages ; § 1.3 et § 16 réécrits autour des blocs ; photos du fondateur précisées (§ 10) ; points ouverts réduits (§ 21) ; rayons des questions repliables (§ 9). |
 
 ---
 
@@ -1395,14 +4340,13 @@ La PR #3054 (« charte v4 » tirée du code de `/fr/equipe`) est **remplacée** 
 
 **Points ouverts** :
 
-1. **Cartes de personnes du hub** : framboise et mandarine (maquette du hub) ou famille de la personne (v4, prune ou vert) ? Proposition : la famille de la personne.
+1. **Cartes de personnes du hub** (B9) : framboise et mandarine (maquette du hub) ou famille de la personne (v4, prune ou vert) ? Proposition : la famille de la personne.
 2. **Palette du Studio** (« colonne 4 » du 07/11) : remplacée par le socle ; alignement préparé à part, appliqué après accord.
-3. **Anciens visuels de publication** (`#110A05`, `#B44F29`, Montserrat, Inter) : remplacés par le § 13.5.
-4. **Couleur du navigateur** (`theme_color`, `themeColor`, aujourd'hui `#c24a1b`) : encre `#14100e` comme le hub, ou `#b23f16` ?
-5. **Bleu du site** (`--color-primary`, environ 375 usages) : refonte page par page (§ 16).
-6. **Charte PDF Qualiopi v1** gelée (bleu `#1F5FA8`) : une v2 alignée sur le § 13.3 ?
+3. **Couleur du navigateur** (`theme_color`, `themeColor`, aujourd'hui `#c24a1b`) : encre `#14100e` comme le hub, ou `#b23f16` ?
+4. **Charte PDF Qualiopi v1** gelée (bleu `#1F5FA8`) : une v2 alignée sur le § 13.3 ?
+5. **Blocs [À VALIDER]** (§ 8 bis) : B5, B6, B13, B14, B16, B17, B18 ; et, dans des blocs existants, le héros mocha de B1, la citation seule de B8 et la FAQ sur mocha de B12.
 
-**Propositions marquées [À VALIDER]** (aucune source n'existait) : gabarit de présentation 16:9 (§ 13.4) ; ouverture, fermeture et musique des vidéos (§ 13.6) ; gabarit des visuels de challenges (§ 13.7) ; gabarit de présentation à construire « à l'extrême perfection », très visuel, après la charte (chantier à part). Signature e-mail : tranchée (§ 13.9). Cartes de visite : plus tard. Kakémonos : non.
+**Propositions marquées [À VALIDER]** : gabarit de présentation 16:9 (§ 13.4) ; ouverture, fermeture et musique des vidéos (§ 13.6) ; gabarit des visuels de challenges (§ 13.7).
 
 ## 22. Documents remplacés
 
@@ -1416,7 +4360,7 @@ Chacun est **vidé** et ne garde qu'une ligne de renvoi ici. Exception : un docu
 | `_AUDIT/visual-style-guide.md`                                                                                                          | vidé, une ligne de renvoi                                                                                    |
 | `docs/adr/0002-design-pivot-editorial-v3.md`                                                                                            | cité par du code (`src/app/[locale]/design/page.tsx`) : renvoi en tête, sections couleurs retirées           |
 | `.claude/skills/axionia-qualiopi/reference/03-design-charte.md`                                                                         | vidé, une ligne de renvoi ; ses règles PDF et supports sont reprises au § 13.3                               |
-| `docs/design/charte-v4.html` et `Design.md` v4 (PR #3054)                                                                               | **remplacés** par ce document et `docs/charte/charte-axion-ia-com.html` ; la PR sera fermée par le pilote    |
+| `docs/design/charte-v4.html` et `Design.md` v4 (PR #3054)                                                                               | **remplacés** par ce document et `docs/charte/charte-axion-ia-com.html` ; la PR est à fermer                 |
 | `docs/design/gabarits-articles/PLAN.md`, `docs/admin-design-system.md`                                                                  | compatibles ; renvoi ajouté                                                                                  |
 | `src/content/press.ts` `BRAND_PALETTE`, `src/server/qualiopi/documents/charte/v1/couleurs.ts`, gabarit d'e-mail, images OG, `admin.css` | **code** : à aligner par leurs chantiers (couleurs codées en dur)                                            |
 
