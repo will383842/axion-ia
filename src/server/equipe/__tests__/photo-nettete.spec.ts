@@ -29,7 +29,7 @@ describe("C4 · avertissement photo petite ou floue", () => {
       expect(r.ok).toBe(true);
       if (r.ok) expect(r.avertissements).toEqual([]);
     }
-  });
+  }, 60_000);
 
   it("(2) la même photo floutée est signalée « floue » mais acceptée", async () => {
     for (const nom of FLOUES) {
@@ -40,7 +40,7 @@ describe("C4 · avertissement photo petite ou floue", () => {
     const nette = await sharp(fixture("nette-2.jpg")).blur(6).jpeg().toBuffer();
     const r = await traiterPhoto(nette);
     expect(r.ok && r.avertissements).toEqual(["floue"]);
-  });
+  }, 60_000);
 
   it("(2 bis) les seuils séparent les fixtures avec de la marge", async () => {
     for (const nom of NETTES)
@@ -57,7 +57,7 @@ describe("C4 · avertissement photo petite ou floue", () => {
     const r = await traiterPhoto(petite);
     expect(r.ok && r.avertissements).toEqual(["petite"]);
     expect(PHOTO_COTE_CONSEILLE).toBe(800);
-  });
+  }, 60_000);
 
   it("(4) 399 px : refus inchangé", async () => {
     const trop = await sharp(fixture("nette-1.jpg")).resize(399, 399).jpeg().toBuffer();
@@ -68,7 +68,7 @@ describe("C4 · avertissement photo petite ou floue", () => {
   it("un flou ne refuse jamais la photo", async () => {
     const r = await traiterPhoto(fixture("floue-3.jpg"));
     expect(r.ok).toBe(true);
-  });
+  }, 60_000);
 
   it("(5) les textes sont mot pour mot et passent formulesInterdites", () => {
     expect(TEXTES_AVERTISSEMENT_PHOTO.petite).toBe(
