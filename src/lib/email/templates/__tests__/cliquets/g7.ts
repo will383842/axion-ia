@@ -16,6 +16,7 @@ export const GROUPE_G7 = {
     "candidature-commercial-confirmee",
     "lead-apporteur-recu",
     "lead-apporteur-relance",
+    "entreprise-demande-page-relance",
     "apporteur-invitation-appel",
     "apporteur-invitation-relance",
     "apporteur-issue-absent",
@@ -58,6 +59,7 @@ export const GROUPE_G7 = {
     "apporteur-virement-fait",
     "apporteur-lien-espace",
     "apporteur-demande-avis",
+    "apporteur-demande-via-page",
     // Annonce d'un challenge (A2). Dettes : `nonMigre` et `salutationHorsOuverture` seulement, comme les 48 autres
     // gabarits du groupe (le châssis n'émet pas `data-destinataire` et sépare lui-même la salutation) ; aucune autre.
     "apporteur-challenge-annonce",
@@ -76,6 +78,7 @@ export const GROUPE_G7 = {
       "candidature-commercial-confirmee",
       "lead-apporteur-recu",
       "lead-apporteur-relance",
+      "entreprise-demande-page-relance",
       "apporteur-invitation-appel",
       "apporteur-invitation-relance",
       "apporteur-issue-absent",
@@ -86,6 +89,7 @@ export const GROUPE_G7 = {
       "apporteur-kbis-a-deposer",
       "apporteur-pieces-a-renvoyer",
       "apporteur-photo-a-refaire",
+      "apporteur-demande-via-page",
       "apporteur-dossier-refuse",
       "apporteur-dossier-a-verifier",
       "apporteur-dossier-recu",
@@ -134,6 +138,7 @@ export const GROUPE_G7 = {
       "candidature-commercial-confirmee",
       "lead-apporteur-recu",
       "lead-apporteur-relance",
+      "entreprise-demande-page-relance",
       "apporteur-invitation-appel",
       "apporteur-invitation-relance",
       "apporteur-issue-absent",
@@ -144,6 +149,7 @@ export const GROUPE_G7 = {
       "apporteur-kbis-a-deposer",
       "apporteur-pieces-a-renvoyer",
       "apporteur-photo-a-refaire",
+      "apporteur-demande-via-page",
       "apporteur-dossier-refuse",
       "apporteur-dossier-recu",
       "apporteur-non-commissionne",
@@ -186,13 +192,15 @@ export const GROUPE_G7 = {
     // Les trois e-mails d'échange ne signent plus dans le corps : formule de fin seule, la
     // signature est celle de la famille (2026-12, habillage apporteur).
     signatureDansLeCorps: [],
-    repondezDansLeCorps: [],
+    // E7a : « Une simple question ? Répondez à cet e-mail. » est le texte validé de la relance.
+    repondezDansLeCorps: ["entreprise-demande-page-relance"],
     // « apporteur-issue-retenu » retiré : sa règle 2.8 ne porte plus de délai « dans les 60 jours » (le cliquet se resserre).
     delaiEnDur: ["vivier-information"],
     valeurTechnique: [
       "candidature-commercial-confirmee",
       "lead-apporteur-recu",
       "lead-apporteur-relance",
+      "entreprise-demande-page-relance",
     ],
     vocabulaire: [],
   },

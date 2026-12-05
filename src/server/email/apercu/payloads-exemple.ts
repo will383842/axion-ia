@@ -47,11 +47,13 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   amountTtc: "1 450,00 €",
   appels: 12,
   auditType: "Audit IA",
+  avecCoordonnees: true,
   bodyMarkdown: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
   bookingId: "demo-0000",
   budget: "10 000 – 25 000 €",
   calendlyUrl: "https://exemple.invalid/lien-de-demonstration",
   cancelUrl: "https://exemple.invalid/lien-de-demonstration",
+  demandeId: "demo-demande-0000",
   dossierUrl: "https://exemple.invalid/lien-de-demonstration",
   downloadToken: "jeton-de-demonstration",
   etape: "j2",
@@ -346,6 +348,25 @@ export const VARIANTES_EXEMPLE: Readonly<
   },
   "apporteur-attribution-confirmee": {
     prolongee: { variante: "prolongee" },
+  },
+  // E4a : #17 (sans coordonnées) ; la variante par défaut est #7 (avec coordonnées, valeurs fictives).
+  "apporteur-demande-via-page": {
+    "avec-coordonnees": {
+      entreprise: "Entreprise Exemple",
+      siret: "000 000 000 00000",
+      contactNom: "Alex Exemple",
+      contactTelephone: "00 00 00 00 00",
+      contactEmail: "contact@exemple.invalid",
+      ville: "Lyon",
+      message: "Bonjour, nous aimerions parler d'un projet.",
+      rappelSouhaite: true,
+      fenetreFin: "15/12",
+    },
+    "sans-coordonnees": { avecCoordonnees: false },
+  },
+  // E7a : la relance J+2 est l'aperçu par défaut (`etape: "j2"`), la dernière a le sien.
+  "entreprise-demande-page-relance": {
+    j7: { etape: "j7" },
   },
   // Demande de pièces de vigilance : la relance (« Petit rappel », objet distinct) et le
   // renouvellement semestriel de l'attestation ont chacun leur texte.

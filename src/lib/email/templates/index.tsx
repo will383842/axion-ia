@@ -261,6 +261,14 @@ import {
 } from "./apporteur-coordonnees";
 import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
 import {
+  EntrepriseDemandePageRelanceEmail,
+  entrepriseDemandePageRelanceSubject,
+} from "./entreprise-demande-page-relance";
+import {
+  ApporteurDemandeViaPageEmail,
+  apporteurDemandeViaPageSubject,
+} from "./apporteur-demande-via-page";
+import {
   ApporteurResiliationEffectiveEmail,
   apporteurResiliationEffectiveSubject,
 } from "./apporteur-resiliation-effective";
@@ -759,6 +767,14 @@ const TEMPLATES: TemplateMap = {
   "apporteur-photo-a-refaire": {
     subject: apporteurPhotoARefaireSubject,
     component: ApporteurPhotoARefaireEmail,
+  },
+  "apporteur-demande-via-page": {
+    subject: apporteurDemandeViaPageSubject,
+    component: ApporteurDemandeViaPageEmail,
+  },
+  "entreprise-demande-page-relance": {
+    subject: entrepriseDemandePageRelanceSubject,
+    component: EntrepriseDemandePageRelanceEmail,
   },
   "apporteur-contrat-signe": {
     subject: apporteurContratSigneSubject,
