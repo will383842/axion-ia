@@ -209,7 +209,7 @@ jobs:
       # Verrouillé par `tests/unit/ci/gate-a-caches-surs.spec.ts`.
       - name: Caches lint / format / types
         if: github.event_name != 'schedule'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             node_modules/.cache/eslint
