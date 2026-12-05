@@ -167,6 +167,47 @@ describe("deposerArticle", () => {
   });
 });
 
+describe("tableaux et apports dans le dépôt", () => {
+  const APPORTS =
+    "\n## Apports\n\n" +
+    "<!--apport:B-->En 2024, 37 % des PME ont utilisé l'IA ([INSEE](https://www.insee.fr/fr/x), 2024).<!--/apport-->\n\n" +
+    "<!--apport:C-->Pour une PME française, le RGPD et la CNIL imposent un registre des traitements.<!--/apport-->\n\n" +
+    "<!--apport:A-->Exemple type : une PME de 20 salariés qui forme deux référents.<!--/apport-->\n\n" +
+    "| Outil | Prix |\n| --- | --- |\n| A | 10 € |\n";
+
+  it("rend le tableau, retire les marqueurs du corps stocké, et les montre à la porte (B07)", async () => {
+    const { ports, creer } = portsFactices();
+    const r = await deposerArticle(ports, PLAN, {
+      id: "E01",
+      markdown: markdownValide({ corps: APPORTS }),
+      ecrire: true,
+    });
+    expect(r.issue).toBe("ecrit");
+    const d = (creer.mock.calls[0] as unknown[])[0] as {
+      sortie: { bodyHtml: string; bodyText: string };
+      verdictPorte: {
+        criteres: { criteres: Array<{ id: string; raison?: string | null; preuves?: string[] }> };
+      };
+    };
+    expect(d.sortie.bodyHtml).toContain("<table>");
+    expect(d.sortie.bodyHtml).not.toMatch(/<!--|apport:/i);
+    expect(d.sortie.bodyText).not.toMatch(/<!--|apport:/i);
+    const b07 = JSON.stringify(d.verdictPorte.criteres.criteres.find((c) => c.id === "B07"));
+    expect(b07).not.toContain("Aucun apport original marqué");
+  });
+
+  it("sans marqueur, B07 reste en défaut : la porte n'est pas modifiée", async () => {
+    const { ports, creer } = portsFactices();
+    await deposerArticle(ports, PLAN, { id: "E01", markdown: markdownValide(), ecrire: true });
+    const d = (creer.mock.calls[0] as unknown[])[0] as {
+      verdictPorte: { criteres: { criteres: Array<{ id: string }> } };
+    };
+    expect(JSON.stringify(d.verdictPorte.criteres.criteres.find((c) => c.id === "B07"))).toContain(
+      "Aucun apport original marqué",
+    );
+  });
+});
+
 describe("lireArguments", () => {
   it("essai à blanc par défaut, --ecrire explicite", () => {
     expect(lireArguments(["--id", "E01"])).toEqual({ id: "E01", ecrire: false });

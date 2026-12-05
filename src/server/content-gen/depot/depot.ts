@@ -24,7 +24,6 @@ import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { evaluerBarrieresRelecture } from "../quality/barrieres-publication";
 import { fautesDures, surfaceDepuisSortie } from "../quality/doctrine-surface";
 import type { DoctrineCheckResult } from "../quality/doctrine-check";
-import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import { extractMentionedCitiesFromText } from "@/lib/geo/extract-mentioned-cities";
 import {
@@ -37,7 +36,8 @@ import {
 import { evaluerPorte } from "../porte-qualite/porte";
 import { chargeUtilePlan365, cleIdempotencePlan365, preControleSujet } from "../plan-365/plan-365";
 import type { SujetPlan365 } from "../plan-365/types";
-import { lireDepotMarkdown, texteBrut } from "./format";
+import { retirerMarqueursApport } from "../porte-qualite/apports";
+import { assainirEnGardantApports, lireDepotMarkdown, texteBrut } from "./format";
 
 export const CREATEUR_DEPOT = "depot-manuel";
 
@@ -162,8 +162,13 @@ export async function deposerArticle(
   }
 
   // Corps : assaini comme toute sortie, puis section Sources posée comme à la génération.
-  let bodyHtml = sanitizeContentGenHtml(article.corpsHtml);
-  bodyHtml = appendSourcesSection(bodyHtml, article.sources);
+  //    Les marqueurs d'apport (B07) traversent l'assainissement pour la porte, puis sont retirés :
+  //    jamais stockés ni affichés (même règle que `retirerMarqueursApport` à la génération).
+  const bodyHtmlPorte = appendSourcesSection(
+    assainirEnGardantApports(article.corpsHtml),
+    article.sources,
+  );
+  const bodyHtml = retirerMarqueursApport(bodyHtmlPorte);
   const bodyText = texteBrut(bodyHtml);
   const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
   const metaTitre = clampTitle(article.metaTitre ?? titre, 49);
@@ -302,7 +307,11 @@ export async function deposerArticle(
 
   // 5. Porte qualité : verdict calculé (gratuit) et consigné comme à la génération (mode ombre).
   let verdictPorte: LigneVerdictEcrite | null = null;
-  const contenu = contenuDepuisSortie("blog_from_title", sortieComplete, ports.maintenant());
+  const contenu = contenuDepuisSortie(
+    "blog_from_title",
+    { ...sortieComplete, bodyHtml: bodyHtmlPorte },
+    ports.maintenant(),
+  );
   if (contenu) {
     const v = evaluerPorte(
       contenu,
