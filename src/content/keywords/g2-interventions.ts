@@ -1545,18 +1545,18 @@ export const KW_INTERVENTIONS_G2: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "IA et obligation de formation : ce que les employeurs doivent savoir en 2026",
+      h1: "IA et maîtrise de l'IA des équipes : ce que les employeurs doivent savoir en 2026",
       metaTitle: "Formation IA obligatoire salariés France — 2026",
       metaDescription:
         "L'article 4 de l'AI Act demande de prendre des mesures pour la maîtrise de l'IA des équipes. Ce que RH et dirigeants peuvent anticiper. Repères.",
       h2Variants: [
         "Ce que l'AI Act impose aux entreprises en matière de formation IA",
-        "Article 4 AI Act : obligation de compétence IA pour les utilisateurs de systèmes IA",
+        "Article 4 AI Act : des mesures pour soutenir la maîtrise de l'IA du personnel",
         "Comment anticiper ces obligations avant la date d'entrée en vigueur",
       ],
     },
     variables: {
-      process: "conformité AI Act art. 4 + formation salariés",
+      process: "mesures de maîtrise de l'IA (AI Act art. 4) + formation salariés",
       resultat: "entreprise conforme AI Act avant l'échéance 2026",
       chiffre: "1",
       unite: "programme de formation",
