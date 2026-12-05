@@ -11,6 +11,7 @@ import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
   refuserPrimeAction,
+  relancerConstatAction,
   validerPrimeAction,
 } from "@/features/apporteurs-reseau/actions-primes-console";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
@@ -46,6 +47,7 @@ const TON_STATUT: Readonly<Record<string, "neutral" | "warning" | "success" | "d
 const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
   validee: "Prime validée : la commission part au prochain passage horaire.",
   refusee: "Prime refusée.",
+  constat: "Constat relancé.",
 };
 
 const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
@@ -58,6 +60,7 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   registre: "L'entreprise n'est pas active au registre public.",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
   litige: "Une commission retenue est en litige.",
+  challenge_annule: "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
   source: "Le recompte est indisponible.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   technique: "Validation impossible. Réessayez.",
@@ -105,6 +108,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
 
   const peutDecider = peutEngager(acces.role, "valider_prime");
   const sp = await searchParams;
+  const finPassee = new Date().toISOString().slice(0, 10) > challenge.finLe;
   const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
 
   const primes = await prisma.challengePrime.findMany({ where: { challengeId: id } });
@@ -139,8 +143,18 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       />
       {texte(sp.retour, MESSAGES_RETOUR) ? (
         <p role="status" className="admin-alert admin-alert-success">
-          {texte(sp.retour, MESSAGES_RETOUR)}
+          {sp.retour === "constat" && /^\d{1,4}$/.test(sp.n ?? "")
+            ? `Constat relancé : ${sp.n} prime(s) créée(s).`
+            : texte(sp.retour, MESSAGES_RETOUR)}
         </p>
+      ) : null}
+      {peutDecider && finPassee ? (
+        <form action={relancerConstatAction}>
+          <input type="hidden" name="challengeId" value={id} />
+          <button type="submit" className="admin-button">
+            Relancer le constat
+          </button>
+        </form>
       ) : null}
       {texte(sp.erreur, MESSAGES_ERREUR) ? (
         <p role="alert" className="admin-alert admin-alert-error">

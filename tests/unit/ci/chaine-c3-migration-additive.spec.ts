@@ -73,6 +73,9 @@ describe("migration chaine_editoriale_tables : additive", () => {
     `src/server/${GEN}/chaine/reserve-besoins-io.ts`,
     `src/server/${GEN}/chaine/reserve-besoins-io.test.ts`,
   ];
+  // L4 : ports réels de la voie API (brief, faits et refus d'un contenu du plan 365), éteints par
+  // défaut (`CONTENT_CHAINE_EDITORIALE`, rôles et réglage console) : un seul fichier, déclaré ici.
+  const ECRIVAINS_L4 = [`src/server/${GEN}/chaine/branchement/ports-io.ts`];
   it("aucune écriture branchée : seul le fichier de lecture de la console touche ces tables", () => {
     const sortie = execSync(
       // C12 : le suivi des résultats (`suivi/`) est le seul lecteur/écrivain branché, et il reste
@@ -87,7 +90,8 @@ describe("migration chaine_editoriale_tables : additive", () => {
           l !== "" &&
           l !== LECTURE_SEULE &&
           !ECRIVAINS_C15.includes(l) &&
-          !ECRIVAINS_C11.includes(l),
+          !ECRIVAINS_C11.includes(l) &&
+          !ECRIVAINS_L4.includes(l),
       );
     expect(sortie).toEqual([]);
   });

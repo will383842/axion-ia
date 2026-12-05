@@ -74,8 +74,13 @@ describe("apporteur-challenge-annonce : le texte du plan, mot pour mot", () => {
 describe("apporteur-challenge-annonce : information, jamais pression", () => {
   it("aucune formule interdite, aucun objectif, classement, dernier, %, « N sur M », point d'exclamation", async () => {
     const { text } = await rendre(CHARGE);
-    // Le pied commun du châssis donne l'adresse de la société (« Grenoble ») : hors du corps de ce gabarit.
-    expect(formulesInterdites(text).filter((f) => f !== "« Grenoble »")).toEqual([]);
+    // Le pied commun du châssis donne l'adresse de la société (« Grenoble ») : on le retire AVANT de contrôler,
+    // et « Grenoble » dans le corps doit faire échouer le test.
+    const pied = text.indexOf("AXION IA SAS ·");
+    expect(pied).toBeGreaterThan(0);
+    const sansPied = text.slice(0, pied);
+    expect(sansPied).not.toContain("Grenoble");
+    expect(formulesInterdites(sansPied)).toEqual([]);
     expect(text).not.toMatch(/objectif|classement|dernier|%|\d+ sur \d+|!/i);
   });
   it("titre ou règle refusé par le filtre : version sans règle (salut, phrase de renvoi, bouton)", async () => {
@@ -89,6 +94,11 @@ describe("apporteur-challenge-annonce : information, jamais pression", () => {
       expect(text).toContain("Lire le règlement dans mon espace");
       expect(text).not.toMatch(/Dernière chance|Il vous reste/);
     }
+  });
+  it("la rassurance de la charge passe aussi par le filtre", async () => {
+    const { text } = await rendre({ ...CHARGE, rassurance: "Dépêchez-vous : dernière chance !" });
+    expect(text).not.toMatch(/Dépêchez|dernière chance/i);
+    expect(text).toContain("Le règlement est dans votre espace.");
   });
   it("objetLibre et texteLibre de la charge sont ignorés", async () => {
     const { subject, text } = await rendre({

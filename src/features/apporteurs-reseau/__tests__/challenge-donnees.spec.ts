@@ -50,7 +50,7 @@ const brouillon = () => ({
   titre: "Challenge de test",
   debutLe: j("2026-12-01"),
   finLe: j("2026-12-31"),
-  paiementJusquAu: null,
+  paiementJusquAu: j("2027-01-15"),
   produit: "journee-ia",
   critere: "facturees_dans_la_periode",
   seuil: 10,
@@ -62,6 +62,7 @@ const brouillon = () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
   h.ligne = brouillon();
   h.publies = [];
   h.count = 1;
@@ -102,6 +103,19 @@ describe("modification : brouillon seulement", () => {
 });
 
 describe("publication", () => {
+  it("🔴 sans date limite de paiement : refus « sans_date_limite », rien n'est écrit", async () => {
+    h.ligne = { ...brouillon(), paiementJusquAu: null };
+    const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
+    expect(r).toMatchObject({ ok: false, code: "sans_date_limite" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("avec une date limite : publié", async () => {
+    expect(await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS)).toEqual({ ok: true });
+  });
+  it("un brouillon sans date limite s'enregistre toujours", async () => {
+    const r = await modifierBrouillon(ID, { paiementJusquAu: null } as never);
+    expect(r).toEqual({ ok: true });
+  });
   it("réussit, filtre le brouillon, fige l'empreinte de la règle complète", async () => {
     const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
     expect(r).toEqual({ ok: true });
@@ -114,7 +128,7 @@ describe("publication", () => {
         titre: "Challenge de test",
         debutLe: "2026-12-01",
         finLe: "2026-12-31",
-        paiementJusquAu: null,
+        paiementJusquAu: "2027-01-15",
         produit: "journee-ia",
         critere: "facturees_dans_la_periode",
         seuil: 10,
@@ -274,7 +288,7 @@ describe("archivage et lectures", () => {
     archiveAt: null,
     ...o,
   });
-  it("règlement : cherché PAR IDENTIFIANT, publié ou archivé, publication avérée, commencé", async () => {
+  it("règlement : cherché PAR IDENTIFIANT, publié ou archivé, publication avérée", async () => {
     h.findFirst.mockResolvedValueOnce(ligne({}));
     const v = await lireReglementChallenge(ID, "2027-02-01");
     expect(v).toMatchObject({ titre: "T", reglement: "R", arreteLe: null });
@@ -282,7 +296,8 @@ describe("archivage et lectures", () => {
     expect(a.where.id).toBe(ID);
     expect(a.where.statut).toEqual({ in: ["publie", "archive"] });
     expect(a.where.publieAt).toEqual({ not: null });
-    expect(a.where.debutLe).toEqual({ lte: j("2027-02-01") });
+    // Le premier jour n'est plus filtré par la requête : il est jugé en mémoire (P1).
+    expect(a.where.debutLe).toBeUndefined();
     // plus aucun tri « le plus récent » : l'identifiant désigne le challenge
     expect(a.orderBy).toBeUndefined();
   });
@@ -361,6 +376,7 @@ describe("archivage et lectures", () => {
     const a = h.findMany.mock.calls[0]![0];
     expect(a.where.statut).toEqual({ in: ["publie", "archive"] });
     expect(a.where.publieAt).toEqual({ not: null });
+    // Le premier jour n'est plus filtré par la requête : il est jugé en mémoire (P1).
     expect(a.where.debutLe).toEqual({ lte: j("2027-02-01") });
     expect(a.orderBy).toEqual([{ debutLe: "desc" }, { publieAt: "desc" }]);
     expect(r.map((l) => l.titre)).toEqual(["Terminé", "Archivé ok"]);

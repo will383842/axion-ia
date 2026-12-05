@@ -15,7 +15,7 @@ describe("RGPD : annonces de challenge d'un apporteur", () => {
   });
   it("l'effacement les traite comme les primes : jamais supprimées (barrière « une seule fois »)", () => {
     const code = src("rgpd-erase.ts");
-    expect(code).not.toMatch(/challengeAnnonce\.(delete|deleteMany)\b/);
+    expect(code).not.toMatch(/challengeAnnonce\.(delete|deleteMany|update|updateMany)\b/);
     expect(code).toMatch(/Annonces de challenge \(fiche A1\)/);
   });
   it("le modèle ne porte ni nom, ni adresse : un identifiant, une issue, une date", () => {

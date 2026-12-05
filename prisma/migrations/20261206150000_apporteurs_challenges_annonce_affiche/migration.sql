@@ -1,7 +1,7 @@
 -- Annonce par e-mail et affiche d'un challenge (plan apporteurs-challenge-annonce-et-affiche, § 4 ; fiches A1 et A2).
 -- AJOUT SEUL : cinq colonnes nullables SANS valeur par défaut, une table neuve, aucune clé étrangère, aucune énumération Postgres.
 -- La migration n'ÉCRIT AUCUNE LIGNE : tout challenge déjà en base garde `annonce_decision` vide, donc « jamais d'annonce ».
--- Fenêtre app/worker : tout lecteur tolère la table ou la colonne absente (P2021 / P2022).
+-- Fenêtre app/worker : les lecteurs du worker et de l'export tolèrent la table absente (P2021) ; le constat des primes ne demande que ses colonnes (select), donc aucune colonne absente (P2022). La migration n'est encore appliquée nulle part.
 
 ALTER TABLE "challenges_apporteur"
   ADD COLUMN "annonce_decision" VARCHAR(20),
