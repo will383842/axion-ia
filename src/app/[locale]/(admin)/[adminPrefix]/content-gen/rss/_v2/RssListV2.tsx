@@ -60,11 +60,11 @@ export async function RssListV2({ adminPrefix }: Props): Promise<React.ReactElem
     { key: "poll", header: "Poll (min)", cell: (s) => s.pollIntervalMin },
     {
       key: "autoPublish",
-      header: "Auto-pub",
+      header: "Ancien réglage auto-pub",
       cell: (s) => (
         <AdminEtatBooleen
           actif={s.autoPublish}
-          libelles={{ vrai: "Publication automatique", faux: "Publication manuelle" }}
+          libelles={{ vrai: "Coché (sans effet)", faux: "Décoché (sans effet)" }}
         />
       ),
     },
@@ -85,7 +85,7 @@ export async function RssListV2({ adminPrefix }: Props): Promise<React.ReactElem
         title="Sources RSS"
         // « toutes les heures » contredisait la colonne « Poll (min) » juste
         // en dessous : chaque source porte son propre intervalle (60 à 180 min).
-        description={`${sources.length} source${sources.length > 1 ? "s" : ""} · les sources sont relues automatiquement, selon l'intervalle de chaque source. L'auto-publication des news est pilotée par un interrupteur unique (Réglages › Règles de publication) : la case « auto-pub » par source n'a plus d'effet.`}
+        description={`${sources.length} source${sources.length > 1 ? "s" : ""} · les sources sont relues automatiquement, selon l'intervalle de chaque source. Aucune actualité n'est publiée sans la validation explicite d'une personne : la case « auto-pub » par source est conservée mais n'a aucun effet.`}
         actions={
           <div className="flex gap-[var(--space-admin-2)]">
             <Link href={`/fr/${adminPrefix}/content-gen/rss/import`} className="admin-button-ghost">

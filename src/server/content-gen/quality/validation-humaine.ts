@@ -61,6 +61,25 @@ export type GardeChemin =
   /** Ne publie rien : répare un Article déjà publié sans toucher au statut. */
   | "sans-changement-de-statut";
 
+/**
+ * Fichiers qui ÉCRIVENT un Article sans jamais toucher à son statut (embeddings, fact-check,
+ * tier, archivage, images, journal SEO, crible). Le test vérifie qu'aucune de leurs écritures ne
+ * contient « published » ni `PublishStatus` ni (SQL brut) « status ». Tout nouveau fichier qui
+ * écrit un Article doit être classé ici ou dans `CHEMINS_PUBLICATION_ARTICLE`.
+ */
+export const ECRITURES_ARTICLE_SANS_STATUT: readonly string[] = [
+  "src/scripts/backfill-embeddings.ts",
+  "src/server/content-gen/dedup/persist-article-embedding.ts",
+  "src/server/content-gen/images/backfill-hero.ts",
+  "src/server/queue/workers/content-fact-check-worker.ts",
+  "src/server/queue/workers/content-news-lifecycle-worker.ts",
+  "src/server/queue/workers/content-tier-lifecycle-worker.ts",
+  "src/server/queue/workers/embeddings-backfill-worker.ts",
+  "src/server/seo-pilotage/actions/annuler.ts",
+  "src/server/seo-pilotage/actions/journal.ts",
+  "scripts/crible-stock-articles.ts",
+];
+
 export interface CheminPublicationArticle {
   /** Chemin du fichier, relatif à la racine du dépôt. */
   readonly fichier: string;

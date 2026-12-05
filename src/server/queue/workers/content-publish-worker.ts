@@ -357,12 +357,20 @@ async function executePublishPipeline(
       (valideurReel.role === "super_admin" ||
         valideurReel.role === "admin" ||
         valideurReel.role === "editor");
-    if (!valideurActif) {
+    // L'approbation doit porter sur la version qui se publie : si le contenu a été régénéré après
+    // le clic du valideur (même job, nouvelle version), l'ancienne approbation ne vaut rien.
+    const approbationPosterieure =
+      review.reviewedAt instanceof Date &&
+      (!(cgJob.completedAt instanceof Date) ||
+        review.reviewedAt.getTime() >= cgJob.completedAt.getTime());
+    if (!valideurActif || !approbationPosterieure) {
       await logStepError(
         cgJob.id,
         "validation",
         "Publication refusée : aucune validation humaine (valideur réel et actif requis)",
-        { validation_humaine: "absente" },
+        {
+          validation_humaine: valideurActif ? "anterieure_a_la_version" : "absente",
+        },
       );
       await prisma.contentGenJob.update({
         where: { id: cgJob.id },

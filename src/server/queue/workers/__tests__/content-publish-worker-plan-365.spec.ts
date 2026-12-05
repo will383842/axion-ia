@@ -162,8 +162,10 @@ function review(reviewedBy: string | null, plan = true) {
     id: "rq-1",
     status: "approved",
     reviewedBy,
+    reviewedAt: new Date("2026-12-02T08:30:00.000Z"),
     job: {
       id: "cg-1",
+      completedAt: new Date("2026-12-02T08:00:00.000Z"),
       contentType: "blog_from_title",
       factCheckScore: null,
       outputJsonRaw: {
@@ -269,6 +271,24 @@ describe("content-publish-worker — garde « validation humaine »", () => {
   it("identifiant bien formé mais compte introuvable → relecture", async () => {
     reviewFindMock.mockResolvedValue(review(VALIDEUR));
     adminFindMock.mockResolvedValue(null);
+    await lancer();
+    refuse();
+  });
+
+  it("approbation ANTÉRIEURE à la dernière version du contenu (régénéré après le clic) → relecture", async () => {
+    const r = review(VALIDEUR);
+    r.job.completedAt = new Date("2026-12-02T08:45:00.000Z"); // régénéré après l'approbation (08:30)
+    reviewFindMock.mockResolvedValue(r);
+    adminFindMock.mockResolvedValue({ status: "active", role: "admin" });
+    await lancer();
+    refuse();
+  });
+
+  it("fiche approuvée sans date d'approbation → relecture", async () => {
+    const r = review(VALIDEUR) as { reviewedAt: Date | null };
+    r.reviewedAt = null;
+    reviewFindMock.mockResolvedValue(r);
+    adminFindMock.mockResolvedValue({ status: "active", role: "admin" });
     await lancer();
     refuse();
   });

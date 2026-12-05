@@ -43,7 +43,7 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
     <AdminPageShell>
       <AdminPageHeader
         title="Règles de publication"
-        description="Publication automatique, seuils de score, plafonds des flux RSS, seuils de plagiat et durée de conservation des contenus de troisième niveau."
+        description="Aucun article n’est publié sans validation humaine. Seuils de score, plafonds des flux RSS, seuils de plagiat et durée de conservation des contenus de troisième niveau."
       />
 
       <AdminCard>
@@ -144,7 +144,7 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
           <div className="admin-filters-grid">
             <div className="admin-field">
               <label htmlFor="rssAutoPublishMinScore" className="admin-label">
-                RSS auto-publish min score
+                Seuil de note des actualités (sans effet sur la publication : toute actualité attend sa validation)
               </label>
               <input
                 id="rssAutoPublishMinScore"

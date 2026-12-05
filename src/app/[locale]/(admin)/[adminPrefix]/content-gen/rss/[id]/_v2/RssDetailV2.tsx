@@ -156,7 +156,8 @@ export function RssDetailV2({ adminPrefix, source }: Props): React.ReactElement 
           <div className="admin-field">
             <label className="admin-label">
               <input type="checkbox" name="autoPublish" defaultChecked={source.autoPublish} />{" "}
-              Auto-publish si score ≥ seuil
+              Ancien réglage « auto-publish » (conservé, sans effet : toute actualité attend la
+              validation d&apos;une personne)
             </label>
           </div>
           <div className="admin-field">

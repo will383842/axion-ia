@@ -129,10 +129,10 @@ export function NewsControlV2({
             </p>
             <p className="admin-meta-block">
               Toutes les actualités générées partent en relecture (/review-queue), quelle que soit
-              leur note de qualité. L’ancien interrupteur « publier automatiquement » est conservé
-              en base (actuellement {cfg.newsAutoPublish ? "coché" : "décoché"}) mais n’a plus aucun
-              effet. L&apos;anti-plagiat vs source (Jaccard {cfg.plagiarismJaccardRss}) reste
-              toujours actif.
+              leur note de qualité. L’ancien interrupteur d’auto-publication est conservé en base
+              (actuellement {cfg.newsAutoPublish ? "coché" : "décoché"}) mais n’a plus aucun effet.
+              L&apos;anti-plagiat vs source (Jaccard {cfg.plagiarismJaccardRss}) reste toujours
+              actif.
             </p>
           </div>
 
@@ -177,7 +177,7 @@ export function NewsControlV2({
         </form>
 
         <p className="admin-meta-block mt-[var(--space-admin-4)]">
-          Réglages avancés (score auto-publish, seuils anti-plagiat, rétention) :{" "}
+          Réglages avancés (seuil de note, seuils anti-plagiat, rétention) :{" "}
           <AdminButton
             href={`${base}/settings/policies`}
             variant="ghost"
