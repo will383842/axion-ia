@@ -120,14 +120,69 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     const fr = FR() ?? "";
     const en = EN() ?? "";
     expect(fr).toMatch(
-      /Durée : 12 mois ; au-delà, l'empreinte d'IP, l'appareil, le système, le navigateur, le pays et la ville sont retirés ; seuls restent la date, la nature de la visite et le nombre de pages vues, rattachés à votre dossier et conservés aussi longtemps que lui\. Si vous demandez l'effacement de votre dossier, ces mêmes informations sont retirées sans attendre, et ce qui reste suit le sort de votre dossier/,
+      /Durée : 12 mois ; au-delà, l'empreinte d'IP, l'appareil, le système, le navigateur, le pays et la ville sont retirés ; seuls restent la date et l'heure de début et de fin, la nature de l'événement \(visite, tentative d'accès, déconnexion ou demande de lien\), le nombre de pages vues ou de tentatives, l'indication d'une ouverture qui semble automatique et le numéro du lien utilisé, rattachés à votre dossier et conservés aussi longtemps que lui\. Si vous demandez l'effacement de votre dossier, ces mêmes informations sont retirées sans attendre, et ce qui reste suit le sort de votre dossier/,
     );
     expect(en).toMatch(
-      /Retention: 12 months; after that, the IP fingerprint, device, system, browser, country and city are removed; only the date, the nature of the visit and the number of pages viewed remain, attached to your file and kept as long as it is\. If you ask for your file to be erased, the same information is removed without delay, and what remains follows your file/,
+      /Retention: 12 months; after that, the IP fingerprint, device, system, browser, country and city are removed; only the start and end date and time, the nature of the event \(visit, access attempt, sign-out or link request\), the number of pages viewed or attempts, whether the opening looked automatic and the number of the link used remain, attached to your file and kept as long as it is\. If you ask for your file to be erased, the same information is removed without delay, and what remains follows your file/,
     );
     // La notice ne promet pas la suppression de la ligne : le modèle ne la supprime jamais.
     expect(fr).not.toMatch(/historique[^.]*supprimé/i);
     expect(en).not.toMatch(/history[^.]*deleted/i);
+  });
+
+  it("🔴 la notice nomme chaque champ réellement conservé après l'allègement (ApporteurConnexion)", () => {
+    // Champs du modèle : ce qui reste après l'allègement = tous sauf ipHash, appareil,
+    // systeme, navigateur, pays, ville. Si le schéma gagne un champ, ce test rougit
+    // tant qu'il n'est pas classé ici ET dit dans la notice.
+    const schema = readFileSync(join(process.cwd(), "prisma/schema.prisma"), "utf8");
+    const bloc = /model ApporteurConnexion \{([\s\S]*?)\n\}/.exec(schema)?.[1] ?? "";
+    const champs = bloc
+      .split("\n")
+      .map((l) => /^\s{2}([a-zA-Z]+)\s+\S+/.exec(l)?.[1])
+      .filter((c): c is string => Boolean(c));
+    const videes = ["ipHash", "appareil", "systeme", "navigateur", "pays", "ville"];
+    const gardees = champs.filter((c) => !videes.includes(c)).sort();
+    expect(
+      gardees,
+      "un champ conservé a été ajouté ou retiré : classez-le et mettez la notice à jour",
+    ).toEqual(
+      [
+        "allegeeAt",
+        "apporteurId",
+        "automatique",
+        "debutAt",
+        "evenement",
+        "finAt",
+        "id",
+        "nombre",
+        "versionLien",
+      ].sort(),
+    );
+    const fr = FR() ?? "";
+    const en = EN() ?? "";
+    const frReste = fr.slice(fr.indexOf("seuls restent"));
+    const enReste = en.slice(en.indexOf("only the start"));
+    for (const motif of [
+      /date et l'heure de début et de fin/, // debutAt, finAt
+      /nature de l'événement/, // evenement
+      /nombre de pages vues ou de tentatives/, // nombre
+      /ouverture qui semble automatique/, // automatique
+      /numéro du lien utilisé/, // versionLien
+    ]) {
+      expect(frReste, String(motif)).toMatch(motif);
+    }
+    for (const motif of [
+      /start and end date and time/,
+      /nature of the event/,
+      /pages viewed or attempts/,
+      /opening looked automatic/,
+      /number of the link used/,
+    ]) {
+      expect(enReste, String(motif)).toMatch(motif);
+    }
+    // Le numéro du lien est aussi annoncé dans la liste de ce qui est collecté.
+    expect(fr).toMatch(/le numéro du lien d'accès utilisé/);
+    expect(en).toMatch(/the number of the access link used/);
   });
 
   it("🔴 couplage : la durée de 12 mois n'est promise que si un module d'allègement existe dès qu'une connexion est enregistrée", () => {

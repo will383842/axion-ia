@@ -18,7 +18,9 @@ export interface PieceHistoriqueAffichee {
 
 const STATUT = { deposee: "À vérifier", conforme: "Conforme", a_retransmettre: "À retransmettre" };
 
-export function HistoriquePieces({ pieces }: { pieces: PieceHistoriqueAffichee[] }) {
+export function HistoriquePieces({ pieces: toutes }: { pieces: PieceHistoriqueAffichee[] }) {
+  // Les versions courantes sont déjà dans la liste des pièces : on ne garde que les remplacées.
+  const pieces = toutes.filter((p) => p.remplaceeLe !== null);
   if (pieces.length === 0) return null;
   return (
     <section aria-label="Historique des pièces" className="mt-[var(--space-admin-3)]">
@@ -38,7 +40,7 @@ export function HistoriquePieces({ pieces }: { pieces: PieceHistoriqueAffichee[]
                 <strong>{nom}</strong> — déposée le {p.deposeeLe}{" "}
                 {p.deposeePar ? `par ${p.deposeePar}` : "par l'apporteur"}{" "}
                 {p.type === "photo" ? "" : ` — ${STATUT[p.statut]}`}
-                {p.remplaceeLe ? ` — remplacée le ${p.remplaceeLe}` : " — version courante"}
+                {` — remplacée le ${p.remplaceeLe}`}
               </span>
               {p.purgee ? (
                 <span className="text-[color:var(--color-admin-fg-muted)]">Fichier effacé</span>

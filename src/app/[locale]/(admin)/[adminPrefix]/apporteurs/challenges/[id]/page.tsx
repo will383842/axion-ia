@@ -22,6 +22,8 @@ import {
 } from "@/features/apporteurs-reseau/challenge-regles";
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
 
@@ -47,25 +49,37 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const sp = await searchParams;
   const aujourdhui = jourParis(new Date());
   const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
+  // Les primes n'existent que pour un challenge publié ; la page des primes a ses propres gardes.
+  const lienPrimes = c.statut !== "brouillon" && challengesPrimesActifs();
+  const nbPrimes = lienPrimes
+    ? await prisma.challengePrime
+        .count({ where: { challengeId: c.id, statut: "a_valider" } })
+        .catch(() => 0)
+    : 0;
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link href={retour} className="text-[length:var(--text-admin-sm)] underline">
+        ← Challenges
+      </Link>
       <AdminPageHeader
         title={c.titre}
         description={`${LIBELLE_PRODUIT[c.produit]} · du ${dateFr(c.debutLe)} au ${dateFr(c.finLe)} · ${montantEnLettres(c.primeHtCents)} HT`}
         actions={
-          <Link href={retour} className="admin-button-secondary">
-            ← Les challenges
-          </Link>
+          lienPrimes ? (
+            <Link href={`${retour}/${c.id}/primes`} className="admin-button-secondary">
+              {nbPrimes > 0 ? `Primes à valider (${nbPrimes})` : "Primes"}
+            </Link>
+          ) : null
         }
       />
       {messageRetour(sp.retour) ? (
-        <p role="status" className="text-[color:var(--color-admin-success)]">
+        <p role="status" className="admin-alert admin-alert-success">
           {messageRetour(sp.retour)}
         </p>
       ) : null}
       {messageErreur(sp.erreur) ? (
-        <p role="alert" className="text-[color:var(--color-admin-danger)]">
+        <p role="alert" className="admin-alert admin-alert-error">
           {messageErreur(sp.erreur)}
         </p>
       ) : null}
@@ -171,28 +185,33 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
             {c.reglement}
           </pre>
-          {c.statut === "publie" && peutEcrire ? (
-            <form
-              action={archiverChallengeAction}
-              className="mt-[var(--space-admin-4)] flex flex-col gap-[var(--space-admin-2)]"
-            >
-              <input type="hidden" name="id" value={c.id} />
-              <label className="flex items-start gap-2">
-                <input type="checkbox" name="confirmer" value="oui" required />
-                <span>
-                  Je confirme l&apos;archivage : le challenge disparaît de l&apos;espace des
-                  apporteurs.
-                </span>
-              </label>
-              <div>
-                <button type="submit" className="admin-button-secondary">
-                  Archiver
-                </button>
-              </div>
-            </form>
-          ) : null}
         </AdminCard>
       )}
+      {c.statut === "publie" && peutEcrire ? (
+        <AdminCard as="section">
+          <h2 className="mb-[var(--space-admin-3)] font-semibold text-[color:var(--color-admin-accent)]">
+            Zone sensible
+          </h2>
+          <form
+            action={archiverChallengeAction}
+            className="flex flex-col gap-[var(--space-admin-2)]"
+          >
+            <input type="hidden" name="id" value={c.id} />
+            <label className="flex items-start gap-2">
+              <input type="checkbox" name="confirmer" value="oui" required />
+              <span>
+                Je confirme l&apos;archivage : le challenge disparaît de l&apos;espace des
+                apporteurs.
+              </span>
+            </label>
+            <div>
+              <button type="submit" className="admin-button-danger">
+                Archiver le challenge
+              </button>
+            </div>
+          </form>
+        </AdminCard>
+      ) : null}
     </div>
   );
 }
