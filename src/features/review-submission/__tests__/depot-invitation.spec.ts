@@ -14,6 +14,8 @@ const m = vi.hoisted(() => ({
   checkRateLimit: vi.fn(),
   syncCrm: vi.fn(),
   signalerHoneypot: vi.fn(),
+  storeCv: vi.fn(),
+  deleteCv: vi.fn(),
   ordre: [] as string[],
 }));
 
@@ -45,7 +47,7 @@ vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/server/notifications", () => ({ notify: vi.fn() }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.enqueueEmail }));
 vi.mock("@/lib/admin-path", () => ({ adminPath: () => "/admin/avis" }));
-vi.mock("@/server/careers/cv-storage", () => ({ storeCv: vi.fn() }));
+vi.mock("@/server/careers/cv-storage", () => ({ storeCv: m.storeCv, deleteCv: m.deleteCv }));
 vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: m.signalerHoneypot }));
 vi.mock("@/server/reviews/lien-google", () => ({ lireLienGoogle: async () => null }));
 
@@ -126,6 +128,20 @@ describe("deposerAvisInvitation (L4)", () => {
     expect(filtre).toMatchObject({ id: ID, utiliseeAt: null, revoqueeAt: null });
     expect(filtre.expireAt).toBeDefined();
     expect(m.create).not.toHaveBeenCalled(); // jamais hors transaction
+  });
+
+  it("jeton consommé pendant l'envoi : la photo déjà stockée est retirée", async () => {
+    m.storeCv.mockResolvedValue("prive/orpheline.jpg");
+    m.deleteCv.mockResolvedValue(undefined);
+    m.updateMany.mockResolvedValue({ count: 0 });
+    const f = formulaire(jetonValable(), { photoKind: "visage" });
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const photo = new File([jpeg], "moi.jpg", { type: "image/jpeg" });
+    Object.defineProperty(photo, "arrayBuffer", { value: async () => jpeg.buffer });
+    f.set("photo", photo);
+    const r = await deposerAvisInvitation(f);
+    expect(r).toMatchObject({ ok: false, code: "utilisee" });
+    expect(m.deleteCv).toHaveBeenCalledWith("prive/orpheline.jpg");
   });
 
   it("le leurre rempli ne crée rien", async () => {
