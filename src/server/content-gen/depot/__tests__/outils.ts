@@ -69,7 +69,12 @@ export function portsFactices(over: Partial<PortsDepot> = {}) {
     jobExistant: async () => null,
     articlesPublies: async () => [],
     doublonJobs: async () => ({ passed: true }),
-    structureTropProche: async () => false,
+    structure: async () => ({
+      tropProche: false,
+      simhash: null,
+      verdict: "ok",
+      articleProcheId: null,
+    }),
     corpusPublie: async () => new Map(),
     doctrine: async () => ({
       passed: true,
