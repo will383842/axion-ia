@@ -17,6 +17,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { readContentGenConfigDirect } from "../../config-store";
+import { PLAN_365 } from "../../plan-365/donnees";
 import { debutJourParis } from "../../plan-365/plan-365";
 import type { SujetPlan365 } from "../../plan-365/types";
 import { logStep } from "../../shared/generation-log";
@@ -55,17 +56,25 @@ export type IssueChaineJob =
 /** Issues qui ferment le dossier : au-delà, le job ne repaie rien. */
 export const ISSUES_TERMINALES: ReadonlyArray<string> = ["a_relire", "abandonne"];
 
-/** Sujet du plan 365 porté par la charge du job, ou `null` si la charge est inexploitable. */
-export function sujetDepuisCharge(inputPayload: unknown): SujetPlan365 | null {
+/**
+ * Sujet du plan 365 d'un job. La charge du job (`chargeUtilePlan365`) ne porte que l'identifiant,
+ * le mot-clé, le jour, le CTA et le modèle : la question, l'intention, la cible et les champs de
+ * cadrage viennent du PLAN lui-même, retrouvé par son identifiant. Un identifiant inconnu, ou un
+ * mot-clé de la charge qui contredit le plan, rend `null` (le job suit alors le chemin d'avant).
+ */
+export function sujetDepuisCharge(
+  inputPayload: unknown,
+  plan: ReadonlyArray<SujetPlan365> = PLAN_365,
+): SujetPlan365 | null {
   if (typeof inputPayload !== "object" || inputPayload === null) return null;
   const p = (inputPayload as Record<string, unknown>)["plan365"];
   if (typeof p !== "object" || p === null || Array.isArray(p)) return null;
-  const s = p as Record<string, unknown>;
-  const texte = (k: string) => typeof s[k] === "string" && (s[k] as string).trim() !== "";
-  if (!texte("id") || !texte("question") || !texte("motCle")) return null;
-  if (s["cta"] !== "diagnostic" && s["cta"] !== "journee-ia") return null;
-  if (!["information", "décision", "comparaison"].includes(String(s["intention"]))) return null;
-  return p as unknown as SujetPlan365;
+  const { id, motCle } = p as Record<string, unknown>;
+  if (typeof id !== "string" || id.trim() === "") return null;
+  const sujet = plan.find((s) => s.id === id.trim());
+  if (!sujet) return null;
+  if (typeof motCle === "string" && motCle.trim() !== "" && motCle !== sujet.motCle) return null;
+  return sujet;
 }
 
 /** Réglage de la console (`chaine_editoriale`) : éteint par défaut, illisible = éteint. */

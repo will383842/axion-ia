@@ -15,6 +15,8 @@ import {
   type DependancesFacade,
 } from "./execution-io";
 import { MARQUEUR_FACT_CHECK_CLAUDE } from "./adaptateurs";
+import { PLAN_365 } from "../../plan-365/donnees";
+import { chargeUtilePlan365 } from "../../plan-365/plan-365";
 
 const sujet: SujetPlan365 = {
   n: 4,
@@ -199,12 +201,35 @@ describe("produireParChaine", () => {
 });
 
 describe("sujetDepuisCharge / issueTerminaleEcrite", () => {
-  it("lit le sujet du plan, refuse une charge incomplète", () => {
-    expect(sujetDepuisCharge({ plan365: sujet })?.id).toBe("E04");
-    expect(sujetDepuisCharge({})).toBeNull();
-    expect(sujetDepuisCharge({ plan365: { ...sujet, cta: "autre" } })).toBeNull();
-    expect(sujetDepuisCharge({ plan365: { ...sujet, question: " " } })).toBeNull();
-    expect(sujetDepuisCharge(null)).toBeNull();
+  const plan = [sujet];
+  // Charge RÉELLE d'un job du plan (`chargeUtilePlan365`) : pas de question ni d'intention.
+  const charge = {
+    title: sujet.question,
+    primaryKeyword: sujet.question,
+    plan365: {
+      id: "E04",
+      n: 4,
+      jourCible: "2026-12-04",
+      motCle: sujet.motCle,
+      cta: "diagnostic",
+      modele: "guide",
+    },
+  };
+  it("retrouve le sujet complet dans le plan par son identifiant", () => {
+    expect(sujetDepuisCharge(charge, plan)).toBe(sujet);
+  });
+  it("la charge réelle d'un job du vrai plan est reconnue", () => {
+    const s = PLAN_365[3]!;
+    const c = chargeUtilePlan365(s).inputPayload;
+    expect(sujetDepuisCharge(c)?.id).toBe(s.id);
+    expect(sujetDepuisCharge(c)?.question).toBe(s.question);
+  });
+  it("refuse une charge sans plan, un identifiant inconnu ou un mot-clé contredit", () => {
+    expect(sujetDepuisCharge({}, plan)).toBeNull();
+    expect(sujetDepuisCharge(null, plan)).toBeNull();
+    expect(sujetDepuisCharge({ plan365: { id: "ZZ99" } }, plan)).toBeNull();
+    expect(sujetDepuisCharge({ plan365: { id: " " } }, plan)).toBeNull();
+    expect(sujetDepuisCharge({ plan365: { id: "E04", motCle: "autre chose" } }, plan)).toBeNull();
   });
   it("seules a_relire et abandonne ferment le dossier", () => {
     expect(issueTerminaleEcrite({ chaine: { issue: "a_relire" } })).toBe("a_relire");
