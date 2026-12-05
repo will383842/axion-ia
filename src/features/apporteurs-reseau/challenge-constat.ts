@@ -245,7 +245,19 @@ export async function constaterChallenges(
   maintenant: Date,
   options: { challengeId?: string } = {},
 ): Promise<number> {
+  return (await constaterChallengesAvecEtat(maintenant, options)).creees;
+}
+
+/**
+ * Même constat que `constaterChallenges`, mais dit si le passage a été interrompu (source manquante
+ * ou erreur) : la console ne doit pas annoncer un succès quand rien n'a été constaté.
+ */
+export async function constaterChallengesAvecEtat(
+  maintenant: Date,
+  options: { challengeId?: string } = {},
+): Promise<{ creees: number; interrompu: null | "source" | "technique" }> {
   let creees = 0;
+  let interrompu: null | "source" | "technique" = null;
   try {
     const aujourdhui = jourParisDe(maintenant);
     // Publiés, et archivés APRÈS leur premier jour : archiver ne retire aucun droit déjà né.
@@ -276,15 +288,16 @@ export async function constaterChallenges(
       challenges.filter((c) => fenetreDeConstat(periodeDe(c), aujourdhui)).map((c) => c.id),
     );
     const aConstater = challenges.filter((c) => aujourdhui > jour(c.finLe));
-    if (aConstater.length === 0) return 0;
+    if (aConstater.length === 0) return { creees: 0, interrompu };
     let lues: JourneeLue[];
     try {
       lues = await lireJournees();
     } catch (err) {
-      if (tableAbsente(err)) return creees;
+      if (tableAbsente(err)) return { creees, interrompu };
+      interrompu = "source";
       signalerErreurReseau("constat challenge : source manquante", err);
       await alerteInterne({
-        jobId: `challenge-constat-interrompu:${aujourdhui}`,
+        jobId: `challenge-constat-interrompu-${aujourdhui}`,
         code: "challenge_constat_interrompu",
         titre: "Constat des challenges interrompu",
         message:
@@ -299,7 +312,7 @@ export async function constaterChallenges(
         niveau: "critique",
         maintenant,
       });
-      return creees;
+      return { creees, interrompu };
     }
     for (const c of aConstater) {
       const periode: Periode = {
@@ -310,7 +323,7 @@ export async function constaterChallenges(
       };
       if (aujourdhui === lendemainDe(dernierJourDeCreation(periodeDe(c))) && c.paiementJusquAu) {
         await alerteInterne({
-          jobId: `challenge_rattrapage_clos:${c.id}`,
+          jobId: `challenge_rattrapage_clos-${c.id}`,
           code: "challenge_rattrapage_clos",
           titre: "Challenge : délai de rattrapage des primes terminé",
           message:
@@ -325,7 +338,7 @@ export async function constaterChallenges(
         // Règle publiée sans date limite de paiement : une vente payée après le lendemain de la fin serait
         // perdue en silence. On ne crée rien : décision de Will (cf. plan fiche 2464, lot I).
         await alerteInterne({
-          jobId: `challenge-sans-date-limite:${c.id}`,
+          jobId: `challenge-sans-date-limite-${c.id}`,
           code: "challenge_sans_date_limite",
           titre: "Challenge sans date limite de paiement : constat suspendu",
           message:
@@ -355,7 +368,7 @@ export async function constaterChallenges(
             creees += 1;
             if (!dansLaFenetreNormale.has(c.id)) {
               await alerteInterne({
-                jobId: `challenge-prime-rattrapage:${nouvelle.id}`,
+                jobId: `challenge-prime-rattrapage-${nouvelle.id}`,
                 code: "challenge_prime_rattrapage",
                 titre: "Prime de challenge créée en rattrapage",
                 message:
@@ -400,7 +413,7 @@ export async function constaterChallenges(
             },
           });
           await alerteInterne({
-            jobId: `challenge-prime-sous-le-seuil:${p.id}`,
+            jobId: `challenge-prime-sous-le-seuil-${p.id}`,
             code: "challenge_prime_sous_le_seuil",
             titre: "Prime de challenge retirée avant validation",
             message:
@@ -417,7 +430,7 @@ export async function constaterChallenges(
           data: { statut: "a_reprendre" },
         });
         await alerteInterne({
-          jobId: `challenge-prime-a-reprendre:${p.id}`,
+          jobId: `challenge-prime-a-reprendre-${p.id}`,
           code: "challenge_prime_a_reprendre",
           titre: "Prime de challenge à reprendre",
           message:
@@ -430,8 +443,9 @@ export async function constaterChallenges(
       }
     }
   } catch (err) {
-    if (tableAbsente(err)) return creees;
+    if (tableAbsente(err)) return { creees, interrompu };
+    interrompu = "technique";
     signalerErreurReseau("constat challenge", err);
   }
-  return creees;
+  return { creees, interrompu };
 }

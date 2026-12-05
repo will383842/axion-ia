@@ -77,16 +77,16 @@ describe("rattrapage du constat", () => {
     commande(h.e, { apporteurId: A1, journees: 10 });
     await constaterChallenges(new Date("2027-04-21T05:00:00Z"));
     const id = h.e.primes[0]!["id"];
-    expect(h.e.alertes.filter((a) => a === `challenge-prime-rattrapage:${id}`)).toHaveLength(1);
+    expect(h.e.alertes.filter((a) => a === `challenge-prime-rattrapage-${id}`)).toHaveLength(1);
     await constaterChallenges(new Date("2027-04-22T05:00:00Z"));
-    expect(h.e.alertes.filter((a) => a === `challenge-prime-rattrapage:${id}`)).toHaveLength(1);
+    expect(h.e.alertes.filter((a) => a === `challenge-prime-rattrapage-${id}`)).toHaveLength(1);
   });
 
   it("3 bis. une prime créée dans la fenêtre normale ne déclenche pas d'alerte de rattrapage", async () => {
     commande(h.e, { apporteurId: A1, journees: 10 });
     await constaterChallenges(new Date("2027-01-02T05:00:00Z"));
     expect(h.e.primes).toHaveLength(1);
-    expect(h.e.alertes.some((a) => a.startsWith("challenge-prime-rattrapage:"))).toBe(false);
+    expect(h.e.alertes.some((a) => a.startsWith("challenge-prime-rattrapage-"))).toBe(false);
   });
 
   it("4. au-delà du délai : aucune création, une alerte unique `challenge-rattrapage-clos`", async () => {
@@ -94,7 +94,7 @@ describe("rattrapage du constat", () => {
     await constaterChallenges(new Date("2027-06-01T05:00:00Z")); // 62 jours après le lendemain
     await constaterChallenges(new Date("2027-06-02T05:00:00Z"));
     expect(h.e.primes).toHaveLength(0);
-    expect(h.e.alertes.filter((a) => a === `challenge_rattrapage_clos:${CH}`)).toHaveLength(1);
+    expect(h.e.alertes.filter((a) => a === `challenge_rattrapage_clos-${CH}`)).toHaveLength(1);
   });
 
   it("5. une Journée payée après la date limite ne compte toujours pas", async () => {

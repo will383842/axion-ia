@@ -59,7 +59,7 @@ async function controlerUn(
 
   if (nouvel !== "active" && consecutifs >= CONTROLES_AVANT_ALERTE && !alerteeAt) {
     const partie = await alerteInterne({
-      jobId: `apporteur-registre-ferme:${a.id}:${etatDepuis.toISOString()}`,
+      jobId: `apporteur-registre-ferme-${a.id}-${etatDepuis.getTime()}`,
       code: "apporteur_registre_ferme",
       titre: "Apporteur : l'entreprise n'est plus active au registre public",
       message:

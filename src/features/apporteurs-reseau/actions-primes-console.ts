@@ -25,7 +25,7 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
-import { constaterChallenges, recompterPrime } from "./challenge-constat";
+import { constaterChallengesAvecEtat, recompterPrime } from "./challenge-constat";
 import { challengeConstatable, jourParisDe, seuilAtteint } from "./challenge-regles";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
@@ -342,7 +342,8 @@ export async function relancerConstat(
   if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
   if (!UUID.test(challengeId)) return refus("inconnu");
   try {
-    const creees = await constaterChallenges(new Date(), { challengeId });
+    const { creees, interrompu } = await constaterChallengesAvecEtat(new Date(), { challengeId });
+    if (interrompu) return refus(interrompu);
     await tracer("challenge.constat_relance", challengeId, s.adminId, { creees });
     return { ok: true, creees };
   } catch (err) {

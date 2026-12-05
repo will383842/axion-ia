@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   role: "super_admin" as string | undefined,
   constats: [] as Array<[Date, { challengeId?: string }]>,
   journal: [] as Array<Record<string, unknown>>,
+  interrompu: null as null | "source" | "technique",
 }));
 
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: h.role } }) }));
@@ -14,9 +15,9 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("../challenge-constat", () => ({
   recompterPrime: vi.fn(),
-  constaterChallenges: vi.fn(async (d: Date, o: { challengeId?: string }) => {
+  constaterChallengesAvecEtat: vi.fn(async (d: Date, o: { challengeId?: string }) => {
     h.constats.push([d, o]);
-    return 2;
+    return { creees: 2, interrompu: h.interrompu };
   }),
 }));
 vi.mock("@/lib/prisma", () => ({
@@ -35,9 +36,22 @@ beforeEach(() => {
   h.role = "super_admin";
   h.constats = [];
   h.journal = [];
+  h.interrompu = null;
 });
 
 describe("relancerConstat", () => {
+  it("refuse (source) quand le constat est interrompu : pas de faux succès, rien n'est tracé", async () => {
+    h.interrompu = "source";
+    expect(await relancerConstat(CH)).toMatchObject({ ok: false, code: "source" });
+    expect(h.journal).toHaveLength(0);
+  });
+
+  it("refuse (technique) quand le constat échoue autrement", async () => {
+    h.interrompu = "technique";
+    expect(await relancerConstat(CH)).toMatchObject({ ok: false, code: "technique" });
+    expect(h.journal).toHaveLength(0);
+  });
+
   it("refuse sans le rôle `valider_prime`, rien n'est lancé", async () => {
     h.role = "admin";
     expect(await relancerConstat(CH)).toMatchObject({ ok: false, code: "role" });
