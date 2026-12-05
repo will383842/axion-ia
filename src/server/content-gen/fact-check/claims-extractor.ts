@@ -45,8 +45,21 @@ export function splitSentences(text: string): ReadonlyArray<string> {
     .filter((s) => s.length > 0);
 }
 
+/**
+ * Section bibliographique posée par la PLATEFORME (`appendSourcesSection`) : titres de sources et
+ * « consulté le jj/mm/aaaa », jamais des affirmations. Reconnue par sa structure EXACTE (id, titre,
+ * liste de liens générés, rien d'autre) et non par un simple titre « Sources » : un rédacteur ne
+ * peut pas y cacher un fait. Tout ce qui est hors de cette liste de liens reste vérifié.
+ */
+const SECTION_SOURCES_PLATEFORME =
+  /<section id="sources-axion"><h2>Sources<\/h2><ul>(?:<li><a href="[^"<>]*" target="_blank" rel="noopener noreferrer">[^<>]*<\/a><\/li>)+<\/ul><\/section>/g;
+
+export function retirerSectionSourcesPlateforme(texte: string): string {
+  return texte.replace(SECTION_SOURCES_PLATEFORME, " ");
+}
+
 export function extractClaims(body: string): ReadonlyArray<ExtractedClaim> {
-  const sentences = splitSentences(body);
+  const sentences = splitSentences(retirerSectionSourcesPlateforme(body));
   const claims: ExtractedClaim[] = [];
   const seen = new Set<string>();
 
