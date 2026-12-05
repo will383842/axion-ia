@@ -56,9 +56,9 @@ export function BoutonEnvoyerATous({
         {echecs > 0 ? ` ; en échec : ${echecs}` : ""}.
       </p>
       {toutEnvoyeLe ? (
-        <button type="button" className="admin-button" disabled>
-          Tous les relevés de {libelleMois} sont partis le {toutEnvoyeLe}
-        </button>
+        <p role="status" className="admin-alert admin-alert-success">
+          Tous les relevés de {libelleMois} sont partis le {toutEnvoyeLe}.
+        </p>
       ) : (
         <form action={envoyer} className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
           <input type="hidden" name="periode" value={periode} />
@@ -90,7 +90,7 @@ export function BoutonEnvoyerATous({
       {echecs > 0 ? (
         <form action={renvoyer} className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
           <input type="hidden" name="periode" value={periode} />
-          <button type="submit" className="admin-button" disabled={enCoursE}>
+          <button type="submit" className="admin-button-secondary" disabled={enCoursE}>
             Renvoyer les échecs
           </button>
           <Retour etat={etatE} />

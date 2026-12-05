@@ -41,7 +41,7 @@ function dossier(over: Partial<DossierPublic> = {}): DossierPublic {
     prenom: "Éloïse",
     nom: "Lefèvre",
     email: "e@exemple.fr",
-    telephone: null,
+    telephone: "0612345678",
     siren: "732829320",
     siret: null,
     denomination: "Ma société",

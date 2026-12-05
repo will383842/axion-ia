@@ -11,7 +11,7 @@ const m = vi.hoisted(() => ({
     update: vi.fn(),
   },
   log: vi.fn(),
-  port: { demanderAvis: vi.fn(), refusAvis: vi.fn() },
+  port: { refusAvis: vi.fn() },
   revalTag: vi.fn(),
 }));
 
@@ -138,7 +138,6 @@ describe("refus avec motif", () => {
 
   it("interface non branchée : refus acté, aucune preuve d'information", async () => {
     brancherEnvoiAvis({
-      demanderAvis: async () => "non_branche",
       refusAvis: async () => "non_branche",
     });
     m.review.findUnique.mockResolvedValueOnce(ligne({ status: "rejected" })).mockResolvedValueOnce({

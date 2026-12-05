@@ -4,16 +4,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
-  reglage: vi.fn(),
+  interrupteurs: vi.fn(),
   createMany: vi.fn(),
-  update: vi.fn(),
+  findFirst: vi.fn(),
+  updateMany: vi.fn(),
   findUnique: vi.fn(),
   alerte: vi.fn(),
+  enqueue: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    reviewInvitation: { createMany: m.createMany, update: m.update },
+    reviewInvitation: {
+      createMany: m.createMany,
+      findFirst: m.findFirst,
+      updateMany: m.updateMany,
+    },
     apporteurReseau: { findUnique: m.findUnique },
   },
 }));
@@ -23,162 +29,144 @@ vi.mock("@/lib/pii-crypto", () => ({
     v == null ? v : Buffer.from(v.replace(/^enc:/, ""), "base64").toString("utf8"),
   isDecryptedEmailUsable: (v: string | null) => !!v && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
 }));
-vi.mock("../demandes-reglages", () => ({ lireReglageDemandes: m.reglage }));
+vi.mock("../interrupteurs-demandes", () => ({ lireInterrupteursDemandes: m.interrupteurs }));
 vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: m.alerte }));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.enqueue }));
 
-import { demanderAvisCollaborateur } from "../invitations";
 import { demanderAvisApresContresignature } from "../a-la-contresignature";
-import { brancherEnvoiAvis, debrancherEnvoiAvis, type EnvoiAvisPort } from "../envoi-avis";
 
 const DEPUIS = new Date("2026-12-10T08:00:00Z");
 const APRES = new Date("2026-12-11T10:00:00Z");
 const AVANT = new Date("2026-12-09T10:00:00Z");
+const ID = "11111111-1111-4111-8111-111111111111";
 
-const port = {
-  demanderAvis: vi.fn(),
-  refusAvis: vi.fn(),
-} satisfies EnvoiAvisPort;
-
-const base = {
-  role: "apporteur",
-  entiteType: "ApporteurReseau",
-  entiteId: "11111111-1111-4111-8111-111111111111",
-  email: "Julie@Exemple.fr",
-  prenom: "Julie",
-  dateEvenement: APRES,
+const apporteur = {
+  statut: "signe",
+  prenom: `enc:${Buffer.from("Julie").toString("base64")}`,
+  email: `enc:${Buffer.from("julie@exemple.fr").toString("base64")}`,
+  signeParSocieteAt: APRES,
+  resilieAt: null,
+  effaceLe: null,
 };
+
+/** Ligne telle que `envoyerInvitation` la relit après la création. */
+function ligne(id: string) {
+  return {
+    id,
+    publicCible: "collaborateur",
+    role: "apporteur",
+    motif: "contresignature",
+    entiteType: "apporteur_reseau",
+    entiteId: ID,
+    offre: null,
+    emailEnc: apporteur.email,
+    emailHash: "h",
+    prenomEnc: apporteur.prenom,
+    creeAt: APRES,
+    envoyeeAt: null,
+    relanceAt: null,
+    relanceCount: 0,
+    utiliseeAt: null,
+    expireAt: new Date(APRES.getTime() + 90 * 86_400_000),
+    revoqueeAt: null,
+  };
+}
 
 beforeEach(() => {
   vi.clearAllMocks();
   process.env.NEXT_PUBLIC_SITE_URL = "https://axion-ia.com";
-  m.reglage.mockResolvedValue({ actif: true, depuis: DEPUIS });
+  m.interrupteurs.mockResolvedValue({
+    collaborateurs: { actif: true, depuis: DEPUIS },
+    clients: { actif: false, depuis: null },
+  });
   m.createMany.mockResolvedValue({ count: 1 });
-  m.update.mockResolvedValue({});
-  port.demanderAvis.mockResolvedValue("mis_en_file");
-  brancherEnvoiAvis(port);
+  m.findFirst.mockImplementation(async (a: { where: { id?: string } }) =>
+    a.where.id ? ligne(a.where.id) : null,
+  );
+  m.updateMany.mockResolvedValue({ count: 1 });
+  m.enqueue.mockResolvedValue({ enqueued: true });
+  m.findUnique.mockResolvedValue(apporteur);
 });
 
-describe("demanderAvisCollaborateur", () => {
-  it("contresignature → 1 invitation + 1 job, envoyee_at posé", async () => {
-    const r = await demanderAvisCollaborateur(base, APRES);
-    expect(r.statut).toBe("creee");
+describe("demanderAvisApresContresignature → service réel du lot L8", () => {
+  it("apporteur contresigné → 1 invitation, 1 job `apporteur-demande-avis`", async () => {
+    const r = await demanderAvisApresContresignature(ID, APRES);
+    expect(r).toBe("envoyee");
     expect(m.createMany).toHaveBeenCalledTimes(1);
-    expect(port.demanderAvis).toHaveBeenCalledTimes(1);
-    const job = port.demanderAvis.mock.calls[0]![0];
-    expect(job.gabarit).toBe("apporteur-demande-avis");
-    expect(job.etape).toBe("demande");
-    expect(job.destinataire).toBe("julie@exemple.fr");
-    expect(job.lien).toMatch(/\/fr\/avis\/collaborateur\/[0-9a-f-]{36}\/\d+\.[\w-]{43}$/);
-    expect(job.jobId).toBe(`avis-invit-${job.invitationId}`);
-    expect(m.update).toHaveBeenCalledWith({
-      where: { id: job.invitationId },
-      data: { envoyeeAt: APRES },
-    });
+    expect(m.enqueue).toHaveBeenCalledTimes(1);
+    const [gabarit, to, , payload, opts] = m.enqueue.mock.calls[0]!;
+    expect(gabarit).toBe("apporteur-demande-avis");
+    expect(to).toBe("julie@exemple.fr");
+    expect(payload.etape).toBe("demande");
+    expect(payload.lien).toMatch(/\/fr\/avis\/collaborateur\/[0-9a-f-]{36}\/\d+\.[\w-]{43}$/);
+    expect(opts.jobId).toMatch(/^avis-invit-/);
   });
 
   it("ne stocke jamais l'adresse en clair", async () => {
-    await demanderAvisCollaborateur(base, APRES);
+    await demanderAvisApresContresignature(ID, APRES);
     const data = m.createMany.mock.calls[0]![0].data[0] as Record<string, unknown>;
     expect(JSON.stringify(data)).not.toContain("julie@exemple.fr");
     expect(data["publicCible"]).toBe("collaborateur");
     expect(data["motif"]).toBe("contresignature");
-    expect(data["skipDuplicates"]).toBeUndefined();
     expect(m.createMany.mock.calls[0]![0].skipDuplicates).toBe(true);
   });
 
-  it("rejouer (clé unique déjà prise) → aucun second job", async () => {
+  it("rejeu (clé unique déjà prise, ligne déjà envoyée) → aucun second job", async () => {
     m.createMany.mockResolvedValue({ count: 0 });
-    const r = await demanderAvisCollaborateur(base, APRES);
-    expect(r).toEqual({ statut: "deja_demandee" });
-    expect(port.demanderAvis).not.toHaveBeenCalled();
+    m.updateMany.mockResolvedValue({ count: 0 });
+    m.findFirst.mockResolvedValue(ligne("existante"));
+    expect(await demanderAvisApresContresignature(ID, APRES)).toBe("deja_demandee");
+    expect(m.enqueue).not.toHaveBeenCalled();
   });
 
   it("interrupteur éteint → 0 ligne, 0 job", async () => {
-    m.reglage.mockResolvedValue({ actif: false, depuis: null });
-    const r = await demanderAvisCollaborateur(base, APRES);
-    expect(r).toEqual({ statut: "refusee", raison: "interrupteur_eteint" });
+    m.interrupteurs.mockResolvedValue({
+      collaborateurs: { actif: false, depuis: null },
+      clients: { actif: false, depuis: null },
+    });
+    expect(await demanderAvisApresContresignature(ID, APRES)).toBe("interrupteur_eteint");
     expect(m.createMany).not.toHaveBeenCalled();
-    expect(port.demanderAvis).not.toHaveBeenCalled();
+    expect(m.enqueue).not.toHaveBeenCalled();
   });
 
   it("contrat contresigné avant la date d'allumage → 0", async () => {
-    const r = await demanderAvisCollaborateur({ ...base, dateEvenement: AVANT }, APRES);
-    expect(r).toEqual({ statut: "refusee", raison: "avant_activation" });
+    m.findUnique.mockResolvedValue({ ...apporteur, signeParSocieteAt: AVANT });
+    expect(await demanderAvisApresContresignature(ID, APRES)).toBe("anterieure_a_la_date");
     expect(m.createMany).not.toHaveBeenCalled();
   });
 
-  it("rôle non branché (formateur) ou inconnu → 0", async () => {
-    for (const role of ["formateur", "inconnu"]) {
-      const r = await demanderAvisCollaborateur({ ...base, role }, APRES);
-      expect(r).toEqual({ statut: "refusee", raison: "role_non_branche" });
-    }
-    expect(m.createMany).not.toHaveBeenCalled();
-  });
-
-  it("sans adresse exploitable → 0", async () => {
-    const r = await demanderAvisCollaborateur({ ...base, email: "  " }, APRES);
-    expect(r).toEqual({ statut: "refusee", raison: "adresse_absente" });
-  });
-
-  it("interface non branchée : la ligne existe mais rien ne part et envoyee_at reste vide", async () => {
-    debrancherEnvoiAvis();
-    const r = await demanderAvisCollaborateur(base, APRES);
-    expect(r).toMatchObject({ statut: "creee", envoi: "non_branche" });
-    expect(m.update).not.toHaveBeenCalled();
-  });
-
-  it("envoi retenu (opposition) : pas d'envoyee_at", async () => {
-    port.demanderAvis.mockResolvedValue("retenu");
-    const r = await demanderAvisCollaborateur(base, APRES);
-    expect(r).toMatchObject({ statut: "creee", envoi: "retenu" });
-    expect(m.update).not.toHaveBeenCalled();
-  });
-});
-
-describe("demanderAvisApresContresignature (accroche de verification.ts)", () => {
-  const apporteur = {
-    statut: "signe",
-    prenom: `enc:${Buffer.from("Julie").toString("base64")}`,
-    email: `enc:${Buffer.from("julie@exemple.fr").toString("base64")}`,
-    signeParSocieteAt: APRES,
-    resilieAt: null,
-    effaceLe: null,
-  };
-
-  it("apporteur contresigné → une demande", async () => {
-    m.findUnique.mockResolvedValue(apporteur);
-    const r = await demanderAvisApresContresignature("11111111-1111-4111-8111-111111111111", APRES);
-    expect(r?.statut).toBe("creee");
-    expect(port.demanderAvis).toHaveBeenCalledTimes(1);
+  it("file en échec : la prise est rendue, le balayage rattrapera", async () => {
+    m.enqueue.mockResolvedValue({ enqueued: false });
+    expect(await demanderAvisApresContresignature(ID, APRES)).toBe("en_attente");
+    expect(m.updateMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: { envoyeeAt: null } }),
+    );
   });
 
   it.each([
     ["statut ≠ signe", { statut: "a_completer" }],
     ["résilié", { resilieAt: new Date() }],
     ["effacé", { effaceLe: new Date() }],
+    ["sans date de contresignature", { signeParSocieteAt: null }],
   ])("aucun appel : %s", async (_n, surcharge) => {
     m.findUnique.mockResolvedValue({ ...apporteur, ...surcharge });
-    const r = await demanderAvisApresContresignature("x", APRES);
-    expect(r).toBeNull();
+    expect(await demanderAvisApresContresignature(ID, APRES)).toBeNull();
     expect(m.createMany).not.toHaveBeenCalled();
   });
 
   it("apporteur introuvable → rien", async () => {
     m.findUnique.mockResolvedValue(null);
-    expect(await demanderAvisApresContresignature("x", APRES)).toBeNull();
+    expect(await demanderAvisApresContresignature(ID, APRES)).toBeNull();
   });
 
-  it("erreur dans la demande → jamais d'exception, l'erreur est signalée", async () => {
-    m.findUnique.mockResolvedValue(apporteur);
+  it("erreur de lecture de l'apporteur → jamais d'exception, l'erreur est signalée", async () => {
+    m.findUnique.mockRejectedValue(new Error("base en panne"));
+    await expect(demanderAvisApresContresignature(ID, APRES)).resolves.toBeNull();
+    expect(m.alerte).toHaveBeenCalledTimes(1);
+  });
+
+  it("erreur dans le service (base) → échec doux, jamais d'exception", async () => {
     m.createMany.mockRejectedValue(new Error("base en panne"));
-    await expect(demanderAvisApresContresignature("x", APRES)).resolves.toBeNull();
-    expect(m.alerte).toHaveBeenCalledTimes(1);
-  });
-
-  it("erreur de l'interface d'envoi → jamais d'exception", async () => {
-    m.findUnique.mockResolvedValue(apporteur);
-    port.demanderAvis.mockRejectedValue(new Error("file en panne"));
-    await expect(demanderAvisApresContresignature("x", APRES)).resolves.toBeNull();
-    expect(m.alerte).toHaveBeenCalledTimes(1);
+    await expect(demanderAvisApresContresignature(ID, APRES)).resolves.toBe("erreur");
   });
 });

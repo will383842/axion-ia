@@ -23,7 +23,7 @@ import { indexerFaq, questionsAEviter, type QuestionPrise } from "./faq-doublons
 import { borneMotifRefus, consigneMotifPrecedent, SECONDES_MOTIF_REFUS } from "./motif-refus";
 import { articlesAvecRefus, consignerRefusReecriture } from "./refus-reecriture-io";
 import {
-  ecrireTexteSurPorteSure,
+  ecrireTexteSurPorteSureAvecMotif,
   preparerHtmlReecrit,
   SECONDES_2_JOURS_FILE,
 } from "./file-reecriture-cas-io";
@@ -35,6 +35,7 @@ import {
   FAQ_MIN_MAJ,
   lireSortieMaj,
   majArticlesActive,
+  MAX_ESSAIS_PAR_ARTICLE,
   META_DESCRIPTION_MAX,
   META_DESCRIPTION_MIN,
   META_TITRE_MAX_SANS_MARQUE,
@@ -147,7 +148,23 @@ const cleFait = (id: string) => `${PREFIXE}:${CAMPAGNE_MAJ}:fait:${id}`;
 const CLE_COUT_CAMPAGNE = `${PREFIXE}:${CAMPAGNE_MAJ}:cout`;
 
 const cleTrace = (id: string) => `${PREFIXE}:trace:${id}`;
+// Reprise UNIQUE après coupure par max_tokens (avant le correctif du plafond de sortie).
+const cleReprise = (id: string) => `${PREFIXE}:${CAMPAGNE_MAJ}:reprise-coupure:${id}`;
+/** Nom d'erreur tracé (`nomErreur`) d'une vérification des faits coupée par max_tokens. */
+export const ERREUR_COUPEE_MAX_TOKENS = "FactCheckClaudeError:reponse_invalide:max_tokens";
 const SECONDES_30_JOURS = 2_592_000;
+
+/** Le dernier état tracé de l'article est-il une coupure par max_tokens ? (Lecture seule.) */
+async function derniereCoupureMaxTokens(slug: string): Promise<boolean> {
+  try {
+    const brut = await redis.get(cleTrace(slug));
+    if (!brut) return false;
+    const t = JSON.parse(brut) as { statut?: unknown; erreur?: unknown };
+    return t.statut === "erreur-reecriture" && t.erreur === ERREUR_COUPEE_MAX_TOKENS;
+  } catch {
+    return false;
+  }
+}
 
 export function dependancesFileMaj(
   maintenant: Date,
@@ -226,13 +243,31 @@ export function dependancesFileMaj(
           console.log(JSON.stringify({ evt: "maj-articles.verrouille", slug: t.slug }));
           continue;
         }
+        let essais = Number(await redis.get(cleEssais(a.id))) || 0;
+        if (!fait && essais >= MAX_ESSAIS_PAR_ARTICLE && (await derniereCoupureMaxTokens(t.slug))) {
+          // Les essais brûlés par une coupure max_tokens AVANT le correctif ne doivent pas
+          // fermer l'article pour de bon : UN essai de plus, une seule fois (marqueur NX).
+          const premiere = await redis.set(
+            cleReprise(a.id),
+            maintenant.toISOString(),
+            "EX",
+            SECONDES_30_JOURS,
+            "NX",
+          );
+          if (premiere === "OK") {
+            essais = MAX_ESSAIS_PAR_ARTICLE - 1;
+            await redis.set(cleEssais(a.id), String(essais));
+            // eslint-disable-next-line no-console
+            console.log(JSON.stringify({ evt: "maj-articles.reprise-coupure", slug: t.slug }));
+          }
+        }
         lignes.push({
           id: a.id,
           slug: t.slug,
           titre: t.title,
           html: t.body,
           intention: a.searchIntent,
-          essais: Number(await redis.get(cleEssais(a.id))) || 0,
+          essais,
           fait,
           ...(motif ? { motifPrecedent: motif } : {}),
         });
@@ -316,11 +351,15 @@ export function dependancesFileMaj(
       }
     },
     controlerDoctrine: async (html) => {
-      const r = await checkDoctrine(html, { financementPublicAutorise: false });
+      const r = await checkDoctrine(html, {
+        financementPublicAutorise: false,
+        sanctionsLegalesTolerees: true,
+      });
       return r.blockingViolations.map((v) => `${v.pattern} : ${v.reason}`);
     },
-    enregistrer: async ({ article, html, metaTitre, metaDescription, dossier }) =>
-      ecrireTexteSurPorteSure({
+    enregistrer: async ({ article, html, metaTitre, metaDescription, dossier }) => {
+      const issue = await ecrireTexteSurPorteSureAvecMotif({
+        sanctionsLegalesTolerees: true,
         cas: article,
         html,
         metaTitre,
@@ -332,7 +371,20 @@ export function dependancesFileMaj(
         prefixeCle: PREFIXE,
         // Conformité et vérification comptent aussi dans le plafond de la campagne.
         clesCoutEnPlus: [CLE_COUT_CAMPAGNE],
-      }),
+      });
+      if (!issue.ecrit) {
+        // Motif exact du refus : étape et codes seulement, jamais de contenu ni de donnée personnelle.
+        // eslint-disable-next-line no-console
+        console.log(
+          JSON.stringify({
+            evt: "maj-articles.non-enregistre",
+            slug: article.slug,
+            motif: issue.motif,
+          }),
+        );
+      }
+      return issue.ecrit ? true : { ecrit: false, ...(issue.motif ? { motif: issue.motif } : {}) };
+    },
     consignerRefus: async ({ article, html, raison }) => {
       // Gardé pour l'essai suivant, avant l'écriture en base : sa panne ne doit pas le perdre.
       await redis.set(cleMotif(article.id), borneMotifRefus(raison), "EX", SECONDES_MOTIF_REFUS);

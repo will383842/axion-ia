@@ -3,7 +3,7 @@
  * transparence) : e-mail `avis-refuse` avec le motif en clair et la possibilité de redéposer,
  * puis `motif_refus_notifie_at` (preuve d'information).
  *
- * L'envoi passe par `EnvoiAvisPort` (lot L8). Non branchée ou retenue (opposition, rebond) :
+ * L'envoi passe par `EnvoiAvisPort`, branché sur le service réel du lot L8 (`avis-refuse`). Sans file ou retenue (opposition, rebond) :
  * aucune preuve n'est posée — la console peut donc distinguer « auteur informé » de « pas encore ».
  * Pour les avis collaborateurs (lot L6), appeler `envoyerRefusAvis` avec `publicCible:
  * "collaborateur"` puis poser `motif_refus_notifie_at` sur `collaborator_reviews`.

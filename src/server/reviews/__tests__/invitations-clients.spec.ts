@@ -8,7 +8,7 @@ const m = vi.hoisted(() => ({
   findFirst: vi.fn(),
   createMany: vi.fn(),
   devis: vi.fn(),
-  port: { demanderAvis: vi.fn(), refusAvis: vi.fn() },
+  port: { refusAvis: vi.fn() },
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -61,7 +61,7 @@ describe("demanderAvisClient", () => {
     expect(data.motif).toBe("prestation_livree");
     expect(data.envoyeeAt).toBeUndefined();
     expect(JSON.stringify(data)).not.toContain("client@societe.fr");
-    expect(m.port.demanderAvis).not.toHaveBeenCalled();
+    expect(m.port.refusAvis).not.toHaveBeenCalled();
   });
 
   it("deux livraisons du même devis → 1 invitation", async () => {

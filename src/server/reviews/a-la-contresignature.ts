@@ -16,12 +16,16 @@
 import { prisma } from "@/lib/prisma";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
-import { demanderAvisCollaborateur, type IssueDemande } from "./invitations";
+import {
+  demanderAvisCollaborateur,
+  type BaseInvitations,
+  type ResultatDemandeCollaborateur,
+} from "./invitations";
 
 export async function demanderAvisApresContresignature(
   apporteurId: string,
   maintenant: Date = new Date(),
-): Promise<IssueDemande | null> {
+): Promise<ResultatDemandeCollaborateur | null> {
   try {
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
@@ -38,17 +42,18 @@ export async function demanderAvisApresContresignature(
     if (!a || a.statut !== "signe" || a.resilieAt || a.effaceLe) return null;
     const email = decryptPii(a.email);
     if (!isDecryptedEmailUsable(email)) return null;
+    if (!a.signeParSocieteAt) return null;
+    // Service réel du lot L8 : interrupteur, date d'allumage, clé unique, prise conditionnelle et file.
     return await demanderAvisCollaborateur(
+      prisma as unknown as BaseInvitations,
       {
         role: "apporteur",
-        entiteType: "ApporteurReseau",
         entiteId: apporteurId,
         email,
-        prenom: decryptPii(a.prenom) || null,
-        dateEvenement: a.signeParSocieteAt,
-        creePar: "contresignature",
+        prenom: decryptPii(a.prenom) || "",
+        depuis: a.signeParSocieteAt,
       },
-      maintenant,
+      { maintenant: () => maintenant },
     );
   } catch (err) {
     signalerErreurReseau("contresignature : demande d'avis", err);

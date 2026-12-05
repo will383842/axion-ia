@@ -130,6 +130,7 @@ const dossierEnCours = () => ({
   prenom: "Camille",
   nom: "Exemplaire",
   email: "camille.exemplaire@exemple.invalid",
+  telephone: "0612345678",
   siren: "123456782",
   siret: null,
   adresse: "12 rue de l'Exemple 69001 Lyon",

@@ -167,13 +167,15 @@ export async function enregistrerCoordonneesAction(fd: FormData): Promise<Result
   const dossier = await dossierModifiableParLien(lien(fd.get("id")), lien(fd.get("jeton")));
   if (!dossier) return NEUTRE;
   const telephone = champ(fd, "telephone", 30);
-  if (telephone && !/^[0-9+().\s-]{6,30}$/.test(telephone)) {
+  // Obligatoire : un dossier sans téléphone ne doit jamais être enregistré (lecture en console, relance).
+  if (!telephone) return { ok: false, message: "Indiquez votre numéro de téléphone." };
+  if (!/^[0-9+().\s-]{6,30}$/.test(telephone)) {
     return { ok: false, message: "Ce numéro de téléphone n'est pas valide." };
   }
   const nom = nomAjoutable(dossier.nom, champ(fd, "nom", 80));
   if (!dossier.nom.trim() && !nom) return { ok: false, message: "Indiquez votre nom." };
   return enregistrerCoordonnees(dossier.id, {
-    telephone: telephone || null,
+    telephone,
     ...(nom ? { nom } : {}),
   });
 }
@@ -237,7 +239,9 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
   if (iban && !ibanValide(iban)) return { ok: false, message: TEXTES.ibanInvalide };
 
   const telephone = champ(fd, "telephone", 30);
-  if (telephone && !/^[0-9+().\s-]{6,30}$/.test(telephone)) {
+  // Obligatoire : un dossier sans téléphone ne doit jamais être enregistré (lecture en console, relance).
+  if (!telephone) return { ok: false, message: "Indiquez votre numéro de téléphone." };
+  if (!/^[0-9+().\s-]{6,30}$/.test(telephone)) {
     return { ok: false, message: "Ce numéro de téléphone n'est pas valide." };
   }
 
@@ -245,7 +249,7 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
   const nom = nomAjoutable(dossier.nom, champ(fd, "nom", 80));
 
   return enregistrerActivite(dossier.id, {
-    telephone: telephone || null,
+    telephone,
     ...(nom ? { nom } : {}),
     registreIndisponible,
     registreRaison,

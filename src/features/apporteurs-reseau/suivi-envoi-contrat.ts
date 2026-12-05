@@ -16,6 +16,7 @@ import type { EmailLogStatus } from "../../../prisma/generated/client";
 
 import { prisma } from "@/lib/prisma";
 
+import { DOCUMENTS_ANNEXES } from "./documents-joints";
 import { PREFIXE_JOB_RAPPEL_DOSSIER } from "./passage-quotidien";
 
 /** Gabarit du lien du dossier : il porte la fiche des commissions, le livret et le guide. */
@@ -69,12 +70,23 @@ export async function lireSuiviDemandePieces(apporteurId: string): Promise<{
   return { etat: etatDemandePieces(l.status), le: l.createdAt, emailLogId: l.id };
 }
 
+/** Nom de fichier joint → libellé de la console ; un fichier inconnu garde son nom. */
+export function libellePiece(nomFichier: string): string {
+  return DOCUMENTS_ANNEXES.find((d) => d.nomFichier === nomFichier)?.libelleConsole ?? nomFichier;
+}
+
 /** Un envoi retrouvé au journal, tel que la fiche l'affiche. */
 export interface EnvoiTrace {
   /** Date de la ligne du journal. */
   le: Date;
   /** Ligne du journal : « Voir l'e-mail envoyé ». */
   emailLogId: string;
+  /**
+   * Pièces réellement jointes, lues dans la copie de l'e-mail (`EmailLogContent`), nommées pour
+   * la console (« le livret » ; le nom de fichier brut si inconnu). `[]` = parti sans pièce
+   * jointe. Absent = copie pas (encore) écrite : on ne devine rien.
+   */
+  pieces?: string[];
 }
 
 export interface SuiviEnvoiContrat {
@@ -135,7 +147,18 @@ export async function lireSuiviEnvoiContrat(apporteurId: string): Promise<SuiviE
     orderBy: { createdAt: "desc" },
     // Deux relances au plus, plus les envois à la main : 20 lignes couvrent largement.
     take: 20,
-    select: { id: true, template: true, jobId: true, createdAt: true },
+    select: {
+      id: true,
+      template: true,
+      jobId: true,
+      createdAt: true,
+      contenu: { select: { attachmentNames: true } },
+    },
+  });
+  const trace = (l: (typeof lignes)[number]): EnvoiTrace => ({
+    le: l.createdAt,
+    emailLogId: l.id,
+    ...(l.contenu ? { pieces: l.contenu.attachmentNames.map(libellePiece) } : {}),
   });
   const duDossier = lignes.filter((l) => l.template !== GABARIT_LIEN_ESPACE);
   const origine = duDossier.find((l) => !(l.jobId ?? "").startsWith(PREFIXE_JOB_RAPPEL_DOSSIER));
@@ -149,8 +172,8 @@ export async function lireSuiviEnvoiContrat(apporteurId: string): Promise<SuiviE
     ),
   ].sort((x, y) => x - y);
   return {
-    envoiDossier: origine ? { le: origine.createdAt, emailLogId: origine.id } : null,
-    envoiEspace: espace ? { le: espace.createdAt, emailLogId: espace.id } : null,
+    envoiDossier: origine ? trace(origine) : null,
+    envoiEspace: espace ? trace(espace) : null,
     relances,
   };
 }

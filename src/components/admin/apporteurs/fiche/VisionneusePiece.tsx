@@ -99,7 +99,7 @@ export function VisionneusePiece({
 
   return (
     <>
-      <button type="button" className="admin-button" onClick={ouvrir}>
+      <button type="button" className="admin-button-secondary" onClick={ouvrir}>
         Agrandir
       </button>
       <dialog

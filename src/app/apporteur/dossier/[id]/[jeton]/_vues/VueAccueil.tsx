@@ -589,7 +589,7 @@ export async function VueAccueil({
     (dossier.regimeTva !== "assujetti" || !!dossier.numeroTva) &&
     dossier.ibanSaisi;
   const etapeInitiale =
-    !dossier.siren || dossier.nom.trim() === ""
+    !dossier.siren || dossier.nom.trim() === "" || !dossier.telephone?.trim()
       ? 1
       : !activiteFaite
         ? 2

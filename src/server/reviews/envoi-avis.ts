@@ -1,48 +1,54 @@
 /**
- * INTERFACE D'ENVOI DES E-MAILS D'AVIS — la frontière entre les lots L9/L10/L11 et le lot L8.
+ * Adaptateur d'envoi des e-mails du chantier « Avis » (lot L8) : l'UNIQUE endroit qui touche la file.
  *
- * Le lot L8 (autre routine, branche `feat/avis-l8`) possède la file d'envoi, les gabarits
- * (`apporteur-demande-avis`, `avis-demande-client`, `avis-refuse`), `queues.ts` et la politique
- * d'envoi. Ce fichier ne touche à rien de cela : il définit ce que les lots L9-L11 ATTENDENT
- * de L8, et un branchement par défaut qui n'envoie RIEN.
+ * Statuts rendus (le service décide quoi faire de chacun) :
+ *   · `envoye`  — la tâche est en file ;
+ *   · `retenu`  — la liste de suppression / l'opposition a retenu l'envoi : légitime, NE PAS réessayer ;
+ *   · `gare`    — la corbeille de validation l'a gardé : CONTRAIRE à la décision de Will (C10, envoi
+ *                 automatique). Signe que la ligne `outbox-policy` n'est pas posée ; à signaler, jamais réessayé ;
+ *   · `echec`   — rien n'est parti (file absente, `BULLMQ_DISABLED`, erreur) : réessayable.
  *
- * Contrat pour L8 (à reprendre tel quel dans son adaptateur) :
- *   - `demanderAvis` met UN e-mail en file, avec `jobId` pour clé d'idempotence (rejouer le
- *     même `jobId` ne doit jamais produire un second e-mail) et rend :
- *       "mis_en_file"  → le job est accepté (l'appelant pose `envoyee_at` / `relance_at`) ;
- *       "retenu"       → refusé volontairement (opposition, rebond, adresse retenue) : l'appelant
- *                        ne pose rien et ne réessaie pas ;
- *       "non_branche"  → aucun adaptateur (cas par défaut) : l'appelant ne pose rien.
- *     Toute autre issue = exception ; l'appelant l'attrape (échec doux).
- *   - gabarit « demande » collaborateur : `apporteur-demande-avis` (envoi AUTOMATIQUE, famille
- *     apporteur). Client : `avis-demande-client` (envoi AUTOMATIQUE, SANS corbeille de validation,
- *     décision de Will, plan §7 C10 ; sollicitation soumise à opposition, M06).
- *   - gabarit « refus » : `avis-refuse` (transactionnel, automatique).
- *   - chaque charge porte `gabaritRepli` (plan §3.2) ; le choix du gabarit de repli est à L8.
- *   - le lien est déjà signé et complet : L8 ne reconstruit jamais de jeton.
- *   - AUCUNE donnée de personne dans le journal.
- *
- * Branchement : L8 appelle `brancherEnvoiAvis(adaptateur)` au démarrage (worker et app),
- * ou remplace `envoiAvis()`. Tant que ce n'est pas fait, `non_branche` : aucun e-mail réel.
+ * Jamais `exigerValidation`. Aucune donnée de personne au journal.
  */
 
-export type IssueEnvoiAvis = "mis_en_file" | "retenu" | "non_branche";
+import { GABARIT_AVIS_REFUSE, type GabaritAvis } from "@/lib/reviews/demandes-avis";
 
-export interface DemandeAvisAEnvoyer {
-  readonly invitationId: string;
-  readonly publicCible: "client" | "collaborateur";
-  /** Gabarit applicatif de la demande (`apporteur-demande-avis` | `avis-demande-client`). */
-  readonly gabarit: string;
-  readonly etape: "demande" | "relance";
-  /** Adresse en clair, le temps de l'envoi seulement ; jamais journalisée. */
-  readonly destinataire: string;
-  readonly prenom: string | null;
-  /** Lien complet à jeton. */
-  readonly lien: string;
-  readonly offre: string | null;
-  readonly role: string | null;
-  readonly jobId: string;
+export type StatutEnvoiAvis = "envoye" | "retenu" | "gare" | "echec";
+
+export interface DemandeEnvoiAvis {
+  gabarit: GabaritAvis;
+  to: string;
+  payload: Record<string, unknown>;
+  jobId: string;
+  /** Identifiant de l'invitation (traçabilité `EmailLog`). */
+  entityId: string;
 }
+
+export type EnvoyerEmailAvis = (d: DemandeEnvoiAvis) => Promise<StatutEnvoiAvis>;
+
+export const envoyerEmailAvis: EnvoyerEmailAvis = async (d) => {
+  try {
+    const { enqueueEmail } = await import("@/server/queue/queues");
+    const r = await enqueueEmail(d.gabarit, d.to, "fr", d.payload, {
+      jobId: d.jobId,
+      entityType: "review_invitation",
+      entityId: d.entityId,
+    });
+    if (r.enqueued) return "envoye";
+    if (r.garePourValidation) return "gare";
+    if (r.retenu) return "retenu";
+    return "echec";
+  } catch (err) {
+    console.error("[avis] mise en file en échec :", err instanceof Error ? err.name : "inconnue");
+    return "echec";
+  }
+};
+
+// ─── Interface utilisée par la modération (lot L11) ────────────────────────────────────────────
+// Le service des demandes (`invitations.ts`) enfile directement par `envoyerEmailAvis`. Seul le
+// refus d'un avis passe par ce port, pour que les tests de modération gardent une couture.
+
+export type IssueEnvoiAvis = "mis_en_file" | "retenu" | "non_branche";
 
 export interface RefusAvisAEnvoyer {
   readonly avisId: string;
@@ -51,7 +57,7 @@ export interface RefusAvisAEnvoyer {
   readonly prenom: string | null;
   /** Code de la liste fermée (`MOTIFS_REFUS`). */
   readonly motif: string;
-  /** Texte du motif en clair, tel que l'auteur le lit. */
+  /** Texte du motif en clair (informatif ; le gabarit le recalcule depuis le code). */
   readonly motifLibelle: string;
   /** Lien pour redéposer un avis (clients) ; `null` sinon. */
   readonly lienRedepot: string | null;
@@ -59,17 +65,36 @@ export interface RefusAvisAEnvoyer {
 }
 
 export interface EnvoiAvisPort {
-  demanderAvis(d: DemandeAvisAEnvoyer): Promise<IssueEnvoiAvis>;
   refusAvis(d: RefusAvisAEnvoyer): Promise<IssueEnvoiAvis>;
 }
 
-/** Branchement par défaut : n'envoie rien. */
-export const ENVOI_AVIS_NON_BRANCHE: EnvoiAvisPort = {
-  demanderAvis: async () => "non_branche",
-  refusAvis: async () => "non_branche",
+/**
+ * Branchement réel : `avis-refuse` (transactionnel, automatique, jamais de corbeille) par la file.
+ * `envoye` → `mis_en_file` ; `gare`/`retenu` → `retenu` (rien à réessayer) ; `echec` → `non_branche`
+ * (l'appelant ne pose pas la preuve d'information et la console le montre « pas encore »).
+ * L'envoi réel reste soumis à la file : sans file (`BULLMQ_DISABLED`, build) rien ne part.
+ */
+export const ENVOI_AVIS_REEL: EnvoiAvisPort = {
+  async refusAvis(d) {
+    const statut = await envoyerEmailAvis({
+      gabarit: GABARIT_AVIS_REFUSE,
+      to: d.destinataire,
+      jobId: d.jobId,
+      entityId: d.avisId,
+      payload: {
+        prenom: d.prenom ?? "",
+        motif: d.motif,
+        publicCible: d.publicCible,
+        ...(d.lienRedepot ? { lien: d.lienRedepot } : {}),
+      },
+    });
+    if (statut === "envoye") return "mis_en_file";
+    if (statut === "echec") return "non_branche";
+    return "retenu";
+  },
 };
 
-let courant: EnvoiAvisPort = ENVOI_AVIS_NON_BRANCHE;
+let courant: EnvoiAvisPort = ENVOI_AVIS_REEL;
 
 export function brancherEnvoiAvis(port: EnvoiAvisPort): void {
   courant = port;
@@ -79,7 +104,7 @@ export function envoiAvis(): EnvoiAvisPort {
   return courant;
 }
 
-/** Pour les tests : retour au branchement par défaut. */
+/** Pour les tests : retour au branchement réel. */
 export function debrancherEnvoiAvis(): void {
-  courant = ENVOI_AVIS_NON_BRANCHE;
+  courant = ENVOI_AVIS_REEL;
 }
