@@ -87,4 +87,54 @@ describe("webhook Calendly — la ligne visée est enrichie d'abord", () => {
     expect(r.status).toBe(200);
     expect(sonder).toHaveBeenCalledTimes(1);
   });
+
+  // Simule la sémantique SQL de Prisma : `not` et `NOT` écartent les NULL ; seul `OR [{null}, {not}]` les garde.
+  function ligneTrouvee(where: Record<string, unknown>, nom: string | null): boolean {
+    const ou = where["OR"] as Array<{ inviteeName: null | { not: string } }> | undefined;
+    const non = where["NOT"] as { inviteeName: string } | undefined;
+    if (ou) {
+      return ou.some((c) =>
+        c.inviteeName === null ? nom === null : nom !== null && nom !== c.inviteeName.not,
+      );
+    }
+    if (non) return nom !== null && nom !== non.inviteeName;
+    return true;
+  }
+
+  it("ligne effacée (RGPD) : l'enrichissement n'est PAS appelé, il ne re-remplirait pas l'effacement", async () => {
+    const { ERASED_PLACEHOLDER } = await import("@/lib/rgpd-erase");
+    chercher.mockImplementationOnce(async (...a: unknown[]) => {
+      const { where } = a[0] as { where: Record<string, unknown> };
+      return ligneTrouvee(where, ERASED_PLACEHOLDER) ? { id: "ligne-effacee" } : null;
+    });
+    const r = await envoyer("invitee.canceled", { uri: INVITEE, event: EVENT });
+    expect(r.status).toBe(200);
+    expect(enrichir).not.toHaveBeenCalled();
+    expect(sonder).toHaveBeenCalledTimes(1);
+  });
+
+  it("ligne sans nom (NULL) : l'enrichissement EST appelé", async () => {
+    chercher.mockImplementationOnce(async (...a: unknown[]) => {
+      const { where } = a[0] as { where: Record<string, unknown> };
+      return ligneTrouvee(where, null) ? { id: "ligne-sans-nom" } : null;
+    });
+    await envoyer("invitee.canceled", { uri: INVITEE, event: EVENT });
+    expect(enrichir).toHaveBeenCalledWith("ligne-sans-nom", expect.anything());
+  });
+
+  it("un enrichissement qui traîne est borné : la réponse n'attend pas plus de ~3 s", async () => {
+    enrichir.mockImplementationOnce(() => new Promise(() => undefined));
+    await import("../route");
+    await import("next/server");
+    vi.useFakeTimers();
+    try {
+      const p = envoyer("invitee.canceled", { uri: INVITEE, event: EVENT });
+      await vi.advanceTimersByTimeAsync(3500);
+      const r = await p;
+      expect(r.status).toBe(200);
+      expect(sonder).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

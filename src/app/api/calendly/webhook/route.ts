@@ -41,6 +41,7 @@ import { discoverNewCalendlyEvents } from "@/server/calendly/discover";
 import { refreshUpcomingCalendlyEvents } from "@/server/calendly/refresh";
 import { enrichCalendlyEvent } from "@/server/calendly/enrich";
 import { prisma } from "@/lib/prisma";
+import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 import { invaliderCreneaux } from "@/server/calendly/revalider-creneaux";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
@@ -52,6 +53,9 @@ export const dynamic = "force-dynamic";
 
 /** Taille maximale acceptée — un webhook Calendly pèse quelques kilo-octets. */
 const MAX_BODY_BYTES = 128 * 1024;
+
+/** Temps maximal attendu pour l'enrichissement ciblé avant de passer au sondage. */
+const ENRICHISSEMENT_CIBLE_MAX_MS = 3000;
 
 /**
  * Enrichit LA ligne que le webhook désigne, avant le sondage général.
@@ -74,10 +78,26 @@ async function enrichirLaLigneVisee(body: unknown): Promise<void> {
   if (uris.length === 0) return;
   try {
     const ligne = await prisma.calendlyEvent.findFirst({
-      where: { inviteeUri: { in: uris } },
+      where: {
+        inviteeUri: { in: uris },
+        // Une ligne effacée (RGPD) ne doit jamais être re-remplie par l'enrichissement. En Prisma
+        // `not` écarte aussi les NULL : on les garde explicitement (comme `refresh.ts`).
+        OR: [{ inviteeName: null }, { inviteeName: { not: ERASED_PLACEHOLDER } }],
+      },
       select: { id: true },
     });
-    if (ligne) await enrichCalendlyEvent(ligne.id, { notifier: "apres-reponse" });
+    if (ligne) {
+      // Borné : le webhook doit répondre vite ; le sondage qui suit rattrape ce qui traîne.
+      let minuterie: ReturnType<typeof setTimeout> | undefined;
+      const butoir = new Promise<void>((resolve) => {
+        minuterie = setTimeout(resolve, ENRICHISSEMENT_CIBLE_MAX_MS);
+      });
+      try {
+        await Promise.race([enrichCalendlyEvent(ligne.id, { notifier: "apres-reponse" }), butoir]);
+      } finally {
+        clearTimeout(minuterie);
+      }
+    }
   } catch (e) {
     Sentry.captureException(e);
   }
