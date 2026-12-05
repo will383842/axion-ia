@@ -6,10 +6,11 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { lireAffichageAvis, lireLienAvisGoogle } from "@/server/reviews/interrupteur";
+import { lireNotificationRefus } from "@/server/reviews/notification-refus";
 import { statsAvisPublies } from "@/server/reviews/presence";
 import { BLOC_MIN_COUNT } from "@/lib/reviews/config";
 import { AvisSousMenu } from "../_composants/AvisSousMenu";
-import { BoutonGeneralForm, LienGoogleForm } from "./ReglagesAvisForms";
+import { BoutonGeneralForm, LienGoogleForm, NotificationRefusForm } from "./ReglagesAvisForms";
 
 export const dynamic = "force-dynamic";
 
@@ -23,10 +24,11 @@ export default async function ReglagesAvisPage({ params }: PageProps) {
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
   if ((session.user as { role?: string }).role !== "super_admin") notFound();
 
-  const [actif, lien, stats] = await Promise.all([
+  const [actif, lien, stats, refusNotifie] = await Promise.all([
     lireAffichageAvis(),
     lireLienAvisGoogle(),
     statsAvisPublies(),
+    lireNotificationRefus(),
   ]);
 
   return (
@@ -65,6 +67,19 @@ export default async function ReglagesAvisPage({ params }: PageProps) {
           {actif ? ` Avis publiés en ce moment : ${stats.count}.` : ""}
         </p>
         <BoutonGeneralForm actif={actif} />
+      </AdminCard>
+
+      <AdminCard>
+        <h2 className="text-lg font-semibold">
+          E-mail à l&apos;auteur d&apos;un avis refusé : {refusNotifie ? "allumé" : "éteint"}
+        </h2>
+        <p className="my-2 text-sm">
+          Allumé, la personne dont l&apos;avis est refusé reçoit un e-mail avec le motif que vous
+          avez choisi. Éteint, elle n&apos;est pas prévenue : l&apos;avis disparaît sans
+          explication. L&apos;allumage ne vaut que pour les prochains refus : les personnes déjà
+          refusées ne sont pas prévenues après coup.
+        </p>
+        <NotificationRefusForm actif={refusNotifie} />
       </AdminCard>
 
       <AdminCard>
