@@ -214,45 +214,29 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
     deps({}, { enrichirContexte: sourcesOk, ...surcharge });
   const humain = { ...entree, validePar: "admin-1" };
 
-  it("sans validation humaine : retenu comme avant (même avec la preuve des faits)", async () => {
+  it("sans validation humaine : publie aussi (les six jamais écrits ne bloquent plus), sans trace de dérogation", async () => {
     const dd = d();
     const r = await appliquerPointFinal({ ...entree, sortie: { ...sortie, ...PREUVE } }, dd, ON);
-    expect(r.action).toBe("retenir");
-    for (const vide of [undefined, null, "", "   "]) {
-      const r2 = await appliquerPointFinal(
-        { ...entree, sortie: { ...sortie, ...PREUVE }, validePar: vide },
-        d(),
-        ON,
-      );
-      expect(r2.action).toBe("retenir");
-    }
+    expect(r.action).toBe("publier");
     const ligne = dd.ecrireVerdict.mock.calls[0]![0] as unknown as Record<string, unknown>;
     expect(ligne.decidePar).toBeUndefined();
   });
 
-  it("validé par un humain + faits vérifiés + seulement des critères absents : publie, dérogation tracée", async () => {
+  it("validé par un humain, les six jamais écrits seuls : le verdict est publiable, aucune dérogation à tracer", async () => {
     const dd = d();
     const r = await appliquerPointFinal({ ...humain, sortie: { ...sortie, ...PREUVE } }, dd, ON);
     expect(r.action).toBe("publier");
     if (r.action !== "publier") throw new Error("inattendu");
-    expect(r.verdict.verdict).not.toBe("publiable");
-    expect(r.derogation?.par).toBe("admin-1");
-    expect(r.derogation?.criteresTolerees).toEqual(r.verdict.criteresAbsents);
+    expect(r.verdict.verdict).toBe("publiable");
+    expect(r.derogation).toBeUndefined();
     const ligne = dd.ecrireVerdict.mock.calls[0]![0] as unknown as Record<string, unknown>;
-    expect(ligne.decidePar).toBe("admin-1");
-    expect(String(ligne.motifDerogation)).toContain("Validé par un humain");
-    expect(ligne.verdict).toBe(r.verdict.verdict);
+    expect(ligne.decidePar).toBeUndefined();
+    expect(JSON.stringify(ligne.criteres)).toContain("pas encore branché");
   });
 
-  it("REFUS : vérification des faits absente", async () => {
+  it("la porte seule n'exige pas la vérification des faits : c'est la condition du plan 365 (publication-auto.ts)", async () => {
     const r = await appliquerPointFinal({ ...humain }, d(), ON);
-    expect(r.action).toBe("retenir");
-    const r2 = await appliquerPointFinal(
-      { ...humain, sortie: { ...sortie, factCheckClaudePasse: false } },
-      d(),
-      ON,
-    );
-    expect(r2.action).toBe("retenir");
+    expect(r.action).toBe("publier");
   });
 
   it("REFUS : un critère en échec (B01 : doctrine)", async () => {

@@ -17,6 +17,7 @@ import {
   type CodeRefus,
   type CritereBloquant,
 } from "./codes-refus";
+import { estNonBrancheTolere } from "../porte-qualite/non-branches";
 
 // ─── Constantes (valeurs de départ des conceptions) ──────────────────────────
 
@@ -191,6 +192,9 @@ function defautsBloquants(sortie: SortiePorte): DefautBloquant[] {
   for (const id of CRITERES_BLOQUANTS) {
     const rs = parId.get(id);
     if (!rs) {
+      // Les six contrôles jamais écrits (décision du 2026-12-05) : absents de la sortie, ils ne
+      // bloquent pas. Présents dans la sortie (donc écrits), ils sont jugés comme les autres.
+      if (estNonBrancheTolere(id)) continue;
       defauts.push({ id, etat: "non_evalue" });
       continue;
     }

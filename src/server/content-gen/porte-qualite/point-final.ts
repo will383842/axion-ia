@@ -307,6 +307,17 @@ export async function appliquerPointFinal(
         raison: "Le verdict de la porte n'a pas pu être enregistré : publication refusée.",
       };
     }
+    // Échec fermé : des réglages illisibles ne laissent rien passer. Avant la décision du 2026-12-05,
+    // les six contrôles jamais écrits bloquaient en toute circonstance et couvraient ce cas ; ils ne
+    // bloquent plus, donc la garde est posée ici, explicitement.
+    if (!reglagesLisibles) {
+      return {
+        action: "retenir",
+        code: "porte_reglages_illisibles",
+        raison: "Réglages de la porte illisibles : publication refusée.",
+        verdict,
+      };
+    }
     if (verdict.verdict === "publiable") return { action: "publier", verdict };
     if (accordee) {
       deps.journal("porte_point_final_derogation_humaine", {
