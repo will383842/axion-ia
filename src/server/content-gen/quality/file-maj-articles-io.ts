@@ -76,20 +76,27 @@ const GUIDE_INTENTION: Readonly<Record<string, string>> = {
 };
 
 /**
- * Faits juridiques à respecter (AI Act). PRUDENT : reprend les repères de la KB du dépôt
- * (`kb/interventions-formations.ts` form-059, `kb/villes-facts.ts`, `ai-act-calendrier.test.ts`)
- * et interdit le reste. ⚠️ Les textes officiels (EUR-Lex) n'ont PAS pu être lus à la rédaction de
- * ce bloc (accès bloqué) : relecture humaine sur EUR-Lex requise avant fusion.
+ * Faits juridiques à respecter (AI Act). Source officielle lue et vérifiée : règlement (UE)
+ * 2026/1744 du 8 juillet 2026, JO du 24.7.2026, en vigueur le troisième jour suivant (27.7.2026) :
+ * https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202601744
+ * - art. 1, point 5 : remplace l'article 4 du règlement 2024/1689 (obligation de moyens, qui pèse
+ *   toujours sur fournisseurs ET déployeurs, sans garantie d'un niveau précis par personne) ;
+ * - art. 113 : haut risque, annexe III au 2 décembre 2027, annexe I au 2 août 2028 ;
+ * - art. 99 modifié : intérêts des PME, jeunes pousses et petites ETI pris en compte ; nouveau 6a :
+ *   pour elles, chaque amende des §4 et §5 est plafonnée au montant le plus BAS ; les plafonds de
+ *   35 M€ / 7 % des pratiques interdites restent.
+ * Formulations prudentes : rien de plus que ces faits.
  */
 export const FAITS_JURIDIQUES_MAJ =
-  "FAITS JURIDIQUES (obligatoires, prioritaires sur le texte actuel de l'article ; libellés exacts à vérifier sur EUR-Lex) : " +
-  "le règlement (UE) 2024/1689 (AI Act) a été modifié par le règlement (UE) 2026/1744 (« omnibus numérique sur l'IA », en vigueur le 27 juillet 2026). " +
-  "Article 4 (maîtrise de l'IA) : applicable depuis le 2 février 2025, il a été réécrit dans un sens plus souple (favoriser la maîtrise de l'IA du personnel, sans devoir garantir un niveau précis à chaque personne) ; il n'est ni supprimé ni reporté. Ne le présente jamais dans sa rédaction d'origine. " +
+  "FAITS JURIDIQUES (obligatoires, prioritaires sur le texte actuel de l'article) : " +
+  "le règlement (UE) 2024/1689 (AI Act) a été modifié par le règlement (UE) 2026/1744 du 8 juillet 2026 (« omnibus numérique sur l'IA », publié au Journal officiel le 24 juillet 2026, en vigueur le 27 juillet 2026). " +
+  "Article 4 (maîtrise de l'IA) : il a été remplacé. Les fournisseurs et les déployeurs de systèmes d'IA doivent prendre des mesures pour soutenir le développement de la maîtrise de l'IA de leur personnel ; cette obligation ne les oblige pas à garantir un niveau précis de maîtrise à chaque personne. L'obligation pèse donc toujours sur les fournisseurs et les déployeurs (obligation de moyens) ; ne l'écris jamais comme supprimée, reportée ni transférée à d'autres acteurs, et ne présente jamais l'article 4 dans sa rédaction d'origine. " +
   "Systèmes à haut risque : annexe III reportée au 2 décembre 2027, annexe I au 2 août 2028. " +
-  "N'écris aucun autre calendrier, aucun plafond d'amende, aucun report ni nombre d'obligations qui ne figure pas dans le dossier de preuves, avec sa source. " +
+  "Sanctions (article 99) : le règlement 2026/1744 impose de tenir compte des intérêts des PME, des jeunes pousses et des petites entreprises de taille intermédiaire ; pour ces entreprises, chaque amende des paragraphes 4 et 5 est plafonnée au montant le plus bas des deux plafonds prévus. Les plafonds de 35 millions d'euros ou 7 % pour les pratiques interdites restent inchangés. N'écris aucun autre montant, plafond ou pourcentage d'amende de l'AI Act. " +
+  "N'écris aucun autre calendrier, aucun autre report ni nombre d'obligations qui ne figure pas dans le dossier de preuves, avec sa source. " +
   "N'écris jamais qu'une autorité (la CNIL en particulier) est « désignée » ou « compétente » au titre de l'AI Act : ce n'est pas établi. " +
   "Analyse d'impact sur les droits fondamentaux (article 27) : n'écris jamais que tout déployeur de système à haut risque doit la faire ; sans source dans le dossier de preuves, ne la mentionne pas. " +
-  "Le RGPD ne s'applique qu'aux données à caractère personnel : ne l'étends pas aux autres données. N'écris aucun montant ni plafond de sanction (RGPD ou AI Act) : dis seulement que des sanctions existent, sans chiffre. " +
+  "Le RGPD ne s'applique qu'aux données à caractère personnel : ne l'étends pas aux autres données. N'écris aucun montant ni plafond de sanction du RGPD : dis seulement que des sanctions existent, sans chiffre. " +
   "Ne crée aucun lien EUR-Lex de ta main : ne cite que des adresses présentes dans le dossier de preuves. N'écris jamais « à vérifier sur EUR-Lex » dans l'article. ";
 
 /** Interdits de forme ajoutés après la relecture de décembre 2026. */

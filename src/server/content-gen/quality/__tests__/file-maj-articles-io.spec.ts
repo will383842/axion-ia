@@ -309,6 +309,17 @@ describe("reecrire", () => {
     expect(s).toMatch(/CNIL/);
     expect(s).toContain("2026/1744");
     expect(s).toMatch(/2 décembre 2027/);
+    expect(s).toMatch(/2 août 2028/);
+    expect(s).toContain("8 juillet 2026");
+    expect(s).toMatch(/27 juillet 2026/);
+    // Article 4 : remplacé, obligation de moyens qui pèse toujours sur fournisseurs ET déployeurs.
+    expect(s).toMatch(/fournisseurs et les déployeurs/);
+    expect(s).toMatch(/obligation de moyens/);
+    expect(s).toMatch(/garantir un niveau précis/);
+    expect(s).not.toMatch(/ni supprimé ni reporté/);
+    // Article 99 : petites entreprises, plafond au montant le plus bas ; 35 M€ / 7 % inchangés.
+    expect(s).toMatch(/montant le plus bas/);
+    expect(s).toMatch(/35 millions d'euros ou 7 %/);
     expect(s).toMatch(/aucun montant en euros/);
     expect(s).toContain("{{price:journee-ia|flat}}");
     expect(s).toMatch(/TPE\/PME/);
