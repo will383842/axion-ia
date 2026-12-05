@@ -6,8 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { checkDedup, checkOutlineDedup } from "../quality/dedup-guard";
-import { checkDoctrine } from "../quality/doctrine-check";
-import { financementPublicCitable } from "@/server/qualiopi/config/financing";
+import { checkDoctrine, financementPublicAutoriseAujourdhui } from "../quality/doctrine-check";
 import { CLE_CONFIG_PORTE } from "../porte-qualite/observation";
 import { chargeUtilePlan365 } from "../plan-365/plan-365";
 import { CREATEUR_DEPOT, type PortsDepot } from "./depot";
@@ -69,7 +68,7 @@ export function creerPortsDepot(): PortsDepot {
     },
     doctrine: (texte) => checkDoctrine(texte),
     configPorte: () => readContentGenConfigDirect<unknown>(CLE_CONFIG_PORTE, {}),
-    financementPublicAutorise: () => financementPublicCitable(),
+    financementPublicAutorise: financementPublicAutoriseAujourdhui,
     creer: async (d) => {
       const c = chargeUtilePlan365(d.sujet);
       const maintenant = new Date();
