@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateDataQuality } from "../../quality/data-quality-gate";
-import { evaluerPorte, evaluerPorteAvec as evaluerBrut } from "../porte";
+import { evaluerPorteAvec as evaluerBrut } from "../porte";
 import { CRITERES } from "../registre";
 import {
   contenuValide,
