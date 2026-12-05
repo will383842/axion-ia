@@ -18,12 +18,12 @@ describe("phrasesAVerifier", () => {
   it("chaque phrase se retrouve telle quelle dans le texte brut", () => {
     for (const p of phrasesAVerifier(html)) expect(sansBalises(html)).toContain(p);
   });
-  it("plafonne à 25", () => {
+  it("ne coupe aucune phrase chiffrée (la phase B refuse le surplus)", () => {
     const beaucoup = Array.from(
       { length: 40 },
       (_, i) => `<p>La phrase numéro ${i} dépasse vingt caractères.</p>`,
     ).join("");
-    expect(phrasesAVerifier(beaucoup)).toHaveLength(25);
+    expect(phrasesAVerifier(beaucoup)).toHaveLength(40);
   });
   it("clé de quota par jour", () => {
     expect(cleQuotaMaj(new Date("2026-11-27T10:00:00Z"))).toBe("equipe-maj:quota:2026-11-27");
