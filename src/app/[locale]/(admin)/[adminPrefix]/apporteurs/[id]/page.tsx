@@ -28,6 +28,8 @@ import {
 } from "@/features/apporteurs-reseau/page-equipe-console";
 import { BlocRendezVousCalendly } from "@/components/admin/apporteurs/fiche/BlocRendezVousCalendly";
 import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche";
+import { DocumentsRemis } from "@/components/admin/apporteurs/fiche/DocumentsRemis";
+import { lireDocumentsRemisDeLApporteur } from "@/features/apporteurs-reseau/documents-annexes-console";
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
@@ -327,7 +329,14 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       });
       break;
     case "echanges":
-      contenu = await OngletEchanges({ fiche, adminPrefix, voitPii, voitEmails });
+      contenu = await OngletEchanges({
+        fiche,
+        adminPrefix,
+        voitPii,
+        voitEmails,
+        voitContratEtPieces,
+        peutAgir,
+      });
       break;
     case "connexions": {
       const numero = Number.parseInt(pageBrute ?? "1", 10);
@@ -1013,11 +1022,17 @@ async function OngletEchanges({
   adminPrefix,
   voitPii,
   voitEmails,
+  voitContratEtPieces,
+  peutAgir,
 }: {
   fiche: Fiche;
   adminPrefix: string;
   voitPii: boolean;
   voitEmails: boolean;
+  /** Droit de la route du contrat : sans lui, ses pièces jointes n'ont pas de lien. */
+  voitContratEtPieces: boolean;
+  /** Droit de la route des documents envoyés (« contresigner »). */
+  peutAgir: boolean;
 }) {
   const { dossier: d } = fiche;
   // Messages reçus (e-mails + demandes d'aide) : contenu personnel, réservé aux rôles autorisés.
@@ -1034,6 +1049,11 @@ async function OngletEchanges({
         return { emails: [], tronque: false, adresses: [] as string[] };
       })
     : { emails: [], tronque: false, adresses: [] as string[] };
+
+  // « Documents remis » : même public que l'historique des e-mails (administrateurs).
+  const documentsRemis = voitEmails
+    ? await lireDocumentsRemisDeLApporteur(d.id)
+    : { documents: [], panne: false };
 
   if (!messagesRecus && !voitEmails) return <ReserveAdmin quoi="Messages et e-mails" />;
   return (
@@ -1052,6 +1072,17 @@ async function OngletEchanges({
           adresses={historique.adresses}
           panne={panneEmails}
           base={`/fr/${adminPrefix}`}
+          apporteurId={d.id}
+          peutOuvrirContrat={voitContratEtPieces}
+          peutOuvrirDocuments={peutAgir}
+        />
+      ) : null}
+      {voitEmails ? (
+        <DocumentsRemis
+          documents={documentsRemis.documents}
+          panne={documentsRemis.panne}
+          peutOuvrir={peutAgir}
+          baseDocuments={`/fr/${adminPrefix}/apporteurs/documents`}
         />
       ) : null}
     </div>
