@@ -9,14 +9,14 @@
 
 Chaque personne ou organisation reçoit **un numéro lisible, automatique, unique, jamais modifié, jamais réutilisé**.
 
-| Rôle | Préfixe | Exemple fictif | Remarque |
-| --- | --- | --- | --- |
-| Client | `AXI-CLI-` | `AXI-CLI-005` | **Déjà en place.** Les numéros existants ne bougent pas. |
-| Apporteur | `AXI-APT-` | `AXI-APT-00001` | Surtout pas `AXI-APP-` (série des autofactures). |
-| Formateur | `AXI-FOR-` | `AXI-FOR-00001` | |
-| Stagiaire | `AXI-STA-` | `AXI-STA-00001` | |
-| Candidat | `AXI-CAN-` | `AXI-CAN-00001` | |
-| Prospect | `AXI-PRO-` | `AXI-PRO-00001` | |
+| Rôle      | Préfixe    | Exemple fictif  | Remarque                                                 |
+| --------- | ---------- | --------------- | -------------------------------------------------------- |
+| Client    | `AXI-CLI-` | `AXI-CLI-005`   | **Déjà en place.** Les numéros existants ne bougent pas. |
+| Apporteur | `AXI-APT-` | `AXI-APT-00001` | Surtout pas `AXI-APP-` (série des autofactures).         |
+| Formateur | `AXI-FOR-` | `AXI-FOR-00001` |                                                          |
+| Stagiaire | `AXI-STA-` | `AXI-STA-00001` |                                                          |
+| Candidat  | `AXI-CAN-` | `AXI-CAN-00001` |                                                          |
+| Prospect  | `AXI-PRO-` | `AXI-PRO-00001` |                                                          |
 
 Règles : 5 chiffres au moins, la largeur grandit toute seule au-delà de 99 999 ; « professionnel / particulier » est une **étiquette** sur la fiche, jamais dans le numéro ; une personne à plusieurs rôles a **plusieurs fiches reliées** (un numéro par rôle, pas de fusion) ; les fiches existantes sont numérotées **par ordre d'arrivée**, rien n'est effacé ; recherche par numéro dans la console ; numéro visible sur les fiches, les e-mails et les documents ; **on commence par les apporteurs**.
 
@@ -32,21 +32,21 @@ Règles : 5 chiffres au moins, la largeur grandit toute seule au-delà de 99 999
 
 ### 2.2 Les autres types de personnes dans le schéma
 
-| Type | Modèle | Clé naturelle | Numéro aujourd'hui | Décision proposée |
-| --- | --- | --- | --- | --- |
-| Client (entreprise ou particulier) | `Client` | SIREN, e-mails (verrous) | `AXI-CLI-NNN` | Inchangé. |
-| Apporteur | `ApporteurReseau` | `emailHash` unique, `submissionId` unique | **Aucun** (UUID seul) | `AXI-APT-`. **Premier lot.** |
-| Formateur | `Trainer` | `email` unique (citext) | **Aucun** | `AXI-FOR-`. Étiquette = `statut` (salarié, sous-traitant, dirigeant). |
-| Stagiaire | `Trainee` | `email` unique (citext) | **Aucun** | `AXI-STA-`. Étiquette professionnel/particulier à définir (cf. Q4). |
-| Candidat | `JobApplication` (une ligne par candidature, e-mail chiffré + `emailHash`) | `emailHash` | **Aucun** | `AXI-CAN-` (cf. Q2). |
-| Prospect | `ProspectionCompany` (par SIREN), `ProspectionPerson` | SIREN | **Aucun** | `AXI-PRO-`, **à la qualification seulement** (cf. Q3). |
-| Interlocuteur d'un client | `ClientContact` | rattaché à un `Client` | **Aucun** | **Pas de numéro** : il se désigne par le numéro client. |
-| Contact de formulaire | `Submission` | `contactEmailHash` | **Aucun** | **Pas de numéro** : c'est un événement, qui débouche sur un client, un apporteur ou un prospect. |
-| Collaborateur / partenaire (pages équipe) | `TeamMember` (catégories direction, apporteur, développeur, partenaire…) | slug | **Aucun** | **Pas de numéro** : profil éditorial public, pas une relation commerciale. |
-| Compte de la console | `AdminUser` | e-mail | **Aucun** | **Pas de numéro** : accès techniques. |
-| Abonné newsletter | `NewsletterSubscriber` | e-mail | **Aucun** | **Pas de numéro** : une adresse et un consentement. |
-| Salariés (écran « Salariés ») | vue employeur sur les mêmes personnes | — | — | Pas de série propre ; s'ils interviennent comme formateurs, ils ont `AXI-FOR-`. |
-| Organismes financeurs (OPCO), partenaires externes | `OpcoSuiviEntreprise`, app « Partners » (hors dépôt) | — | **Aucun** | Hors lot (cf. Q8). |
+| Type                                               | Modèle                                                                     | Clé naturelle                             | Numéro aujourd'hui    | Décision proposée                                                                                |
+| -------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------ |
+| Client (entreprise ou particulier)                 | `Client`                                                                   | SIREN, e-mails (verrous)                  | `AXI-CLI-NNN`         | Inchangé.                                                                                        |
+| Apporteur                                          | `ApporteurReseau`                                                          | `emailHash` unique, `submissionId` unique | **Aucun** (UUID seul) | `AXI-APT-`. **Premier lot.**                                                                     |
+| Formateur                                          | `Trainer`                                                                  | `email` unique (citext)                   | **Aucun**             | `AXI-FOR-`. Étiquette = `statut` (salarié, sous-traitant, dirigeant).                            |
+| Stagiaire                                          | `Trainee`                                                                  | `email` unique (citext)                   | **Aucun**             | `AXI-STA-`. Étiquette professionnel/particulier à définir (cf. Q4).                              |
+| Candidat                                           | `JobApplication` (une ligne par candidature, e-mail chiffré + `emailHash`) | `emailHash`                               | **Aucun**             | `AXI-CAN-` (cf. Q2).                                                                             |
+| Prospect                                           | `ProspectionCompany` (par SIREN), `ProspectionPerson`                      | SIREN                                     | **Aucun**             | `AXI-PRO-`, **à la qualification seulement** (cf. Q3).                                           |
+| Interlocuteur d'un client                          | `ClientContact`                                                            | rattaché à un `Client`                    | **Aucun**             | **Pas de numéro** : il se désigne par le numéro client.                                          |
+| Contact de formulaire                              | `Submission`                                                               | `contactEmailHash`                        | **Aucun**             | **Pas de numéro** : c'est un événement, qui débouche sur un client, un apporteur ou un prospect. |
+| Collaborateur / partenaire (pages équipe)          | `TeamMember` (catégories direction, apporteur, développeur, partenaire…)   | slug                                      | **Aucun**             | **Pas de numéro** : profil éditorial public, pas une relation commerciale.                       |
+| Compte de la console                               | `AdminUser`                                                                | e-mail                                    | **Aucun**             | **Pas de numéro** : accès techniques.                                                            |
+| Abonné newsletter                                  | `NewsletterSubscriber`                                                     | e-mail                                    | **Aucun**             | **Pas de numéro** : une adresse et un consentement.                                              |
+| Salariés (écran « Salariés »)                      | vue employeur sur les mêmes personnes                                      | —                                         | —                     | Pas de série propre ; s'ils interviennent comme formateurs, ils ont `AXI-FOR-`.                  |
+| Organismes financeurs (OPCO), partenaires externes | `OpcoSuiviEntreprise`, app « Partners » (hors dépôt)                       | —                                         | **Aucun**             | Hors lot (cf. Q8).                                                                               |
 
 ### 2.3 Les préfixes proposés sont-ils libres ? (grep sur tout le dépôt, hors `node_modules`)
 
@@ -55,7 +55,7 @@ Règles : 5 chiffres au moins, la largeur grandit toute seule au-delà de 99 999
   - `prisma/seeds/qualiopi/demo.ts` et `prisma/scripts/purge-demo-qualiopi.ts` : la formation de démonstration s'appelle `AXI-FOR-DEMO-001` (c'est un numéro de **formation**, pas de formateur) ;
   - la fixture de test `SessionForm.prerequis.spec.tsx` (`AXI-FOR-001`) ;
   - le test `formats.spec.ts` (`AXI-FOR-DEMO-001` face à `AXI-FORM-2026-`).
-  Aucune collision technique (le futur format `AXI-FOR-\d{5,}` ne reconnaît pas `DEMO`), mais **une confusion de lecture** : `AXI-FOR-00001` (un formateur) à côté de `AXI-FORM-2026-001` (une formation). À traiter en fiche 0.
+    Aucune collision technique (le futur format `AXI-FOR-\d{5,}` ne reconnaît pas `DEMO`), mais **une confusion de lecture** : `AXI-FOR-00001` (un formateur) à côté de `AXI-FORM-2026-001` (une formation). À traiter en fiche 0.
 - **`AXI-FORM-`** (formations) est pris et le restera : `AXI-FOR-` en est le début. **Piège** : toute recherche écrite `startsWith("AXI-FOR")` ou regex non ancrée sans tiret final avalerait les formations. Vérifié : aucun code actuel ne fait cela (toutes les comparaisons du dépôt utilisent le préfixe complet avec le tiret, ou une regex ancrée `^…$`). Un test devra l'interdire pour l'avenir.
 - **`AXI-PRJ-`** (projets, `formats.ts`) : pris, distinct de `AXI-PRO-` mais à **une lettre**. Même mesure : jamais de comparaison sans le tiret.
 - **`AXI-APP-`** (autofactures d'apporteurs, `^AXI-APP-\d{4}-\d{4,}$`, trois fichiers) est à **une lettre** d'`AXI-APT-`. Les deux formats sont structurellement disjoints (`APP-AAAA-NNNN` contre `APT-NNNNN`), donc aucun risque de collision technique ; le risque est **humain** (lire un numéro de pièce comme un numéro d'apporteur). Choix déjà fait par le dirigeant : on le garde, et on le **compense** (cf. §4.5).
@@ -183,35 +183,35 @@ Les **clients** : aucune migration de numéros. On ajoute seulement, si utile, l
 
 Chaque fiche = une PR (brouillon pendant le travail), une seule personne qui tient la file de fusion.
 
-| # | Fiche | Contenu | Dépend de | Risque |
-| --- | --- | --- | --- | --- |
-| **0** | Fondations sans effet | Module `numeros-attitres/formats.ts` + tests de disjonction ; ADR (0080, à confirmer) ; renommer la formation de démonstration `AXI-FOR-DEMO-001` **dans le seed seulement** (le script de purge continue de reconnaître l'ancien) ; fixtures de test | — | Nul : aucune base |
-| **1** | Apporteurs — base | Migration §5.3 temps 1 et 2 pour `apporteurs_reseau` : séquence, colonne, défaut, unicité, immuabilité, registre, rattrapage par ordre d'arrivée, `rollback.sql`. Tests SQL | 0 | Moyen : migration de production, tolérée app/worker par construction |
-| **2** | Apporteurs — console | Numéro sur la fiche et la liste, rôle en toutes lettres, **recherche** (⌘K + liste), garde `APT`/`APP`. Tolère `null` | 1 atterrie et vérifiée | Faible |
-| **3** | Apporteurs — e-mails, espace apporteur, documents | Variable optionnelle dans les gabarits existants ; numéro dans l'espace apporteur ; **nouvelle version** du modèle d'autofacture et du relevé mensuel (anciennes pièces intactes) | 2 | Moyen : mentions des pièces à faire valider |
-| **4** | Apporteurs — RGPD | Export art. 15 et neutralisation (`ApporteurPurgeRgpd`) : le numéro reste sur la ligne neutralisée ; tests | 1 | Faible |
-| **5** | Fiches reliées | `personne_id`, proposition automatique par e-mail, bandeau « autres fiches », prise en compte dans export et effacement | 4 | Moyen : règle de rapprochement |
-| **6** | Formateurs | Séquence/colonne/rattrapage (`trainers`), console, recherche, e-mails (lettre de mission), export | 5 | Moyen |
-| **7** | Stagiaires | Idem (`trainees`), portail stagiaire, convocations/attestations en nouvelles versions, export (`exporterDonneesStagiaire`) | 5 | Moyen : pièces Qualiopi |
-| **8** | Candidats | Idem pour les candidatures ; accusé de réception ; purges de rétention | 5, Q2 tranchée | Moyen |
-| **9** | Prospects | Numérotation **à la qualification**, jamais en collecte de masse ; console prospection | 5, Q3 tranchée | Moyen : volumes |
-| **10** | Clients — uniformisation | Aucune renumérotation ; recherche tolérante, étiquette, liens `personne_id` pour les particuliers | 5 | Faible |
-| **11** | Contracter | `NOT NULL` par table, retrait des tolérances `null` devenues inutiles, vérification en base | 1 à 9 atterries ≥ 1 créneau | Faible si 5.3 respecté |
+| #      | Fiche                                             | Contenu                                                                                                                                                                                                                                               | Dépend de                   | Risque                                                               |
+| ------ | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------- |
+| **0**  | Fondations sans effet                             | Module `numeros-attitres/formats.ts` + tests de disjonction ; ADR (0080, à confirmer) ; renommer la formation de démonstration `AXI-FOR-DEMO-001` **dans le seed seulement** (le script de purge continue de reconnaître l'ancien) ; fixtures de test | —                           | Nul : aucune base                                                    |
+| **1**  | Apporteurs — base                                 | Migration §5.3 temps 1 et 2 pour `apporteurs_reseau` : séquence, colonne, défaut, unicité, immuabilité, registre, rattrapage par ordre d'arrivée, `rollback.sql`. Tests SQL                                                                           | 0                           | Moyen : migration de production, tolérée app/worker par construction |
+| **2**  | Apporteurs — console                              | Numéro sur la fiche et la liste, rôle en toutes lettres, **recherche** (⌘K + liste), garde `APT`/`APP`. Tolère `null`                                                                                                                                 | 1 atterrie et vérifiée      | Faible                                                               |
+| **3**  | Apporteurs — e-mails, espace apporteur, documents | Variable optionnelle dans les gabarits existants ; numéro dans l'espace apporteur ; **nouvelle version** du modèle d'autofacture et du relevé mensuel (anciennes pièces intactes)                                                                     | 2                           | Moyen : mentions des pièces à faire valider                          |
+| **4**  | Apporteurs — RGPD                                 | Export art. 15 et neutralisation (`ApporteurPurgeRgpd`) : le numéro reste sur la ligne neutralisée ; tests                                                                                                                                            | 1                           | Faible                                                               |
+| **5**  | Fiches reliées                                    | `personne_id`, proposition automatique par e-mail, bandeau « autres fiches », prise en compte dans export et effacement                                                                                                                               | 4                           | Moyen : règle de rapprochement                                       |
+| **6**  | Formateurs                                        | Séquence/colonne/rattrapage (`trainers`), console, recherche, e-mails (lettre de mission), export                                                                                                                                                     | 5                           | Moyen                                                                |
+| **7**  | Stagiaires                                        | Idem (`trainees`), portail stagiaire, convocations/attestations en nouvelles versions, export (`exporterDonneesStagiaire`)                                                                                                                            | 5                           | Moyen : pièces Qualiopi                                              |
+| **8**  | Candidats                                         | Idem pour les candidatures ; accusé de réception ; purges de rétention                                                                                                                                                                                | 5, Q2 tranchée              | Moyen                                                                |
+| **9**  | Prospects                                         | Numérotation **à la qualification**, jamais en collecte de masse ; console prospection                                                                                                                                                                | 5, Q3 tranchée              | Moyen : volumes                                                      |
+| **10** | Clients — uniformisation                          | Aucune renumérotation ; recherche tolérante, étiquette, liens `personne_id` pour les particuliers                                                                                                                                                     | 5                           | Faible                                                               |
+| **11** | Contracter                                        | `NOT NULL` par table, retrait des tolérances `null` devenues inutiles, vérification en base                                                                                                                                                           | 1 à 9 atterries ≥ 1 créneau | Faible si 5.3 respecté                                               |
 
 **Ordre de mise en ligne** : 0 → 1 → (vérifier en base) → 2 → 3 et 4 (indépendantes) → 5 → 6, 7 (indépendantes) → 8, 9 → 10 → 11. Les fiches 6 à 9 peuvent aussi passer **avant** la 5 si le dirigeant préfère ; seule la fiche 11 doit rester **après** tout le reste. Aucune fusion n'est réservée à un créneau : les fusions ne déclenchent plus de build (créneaux fixes), mais on laisse un créneau complet entre « étendre » et « contracter ».
 
 ## 7. Risques et parades
 
-| Risque | Parade |
-| --- | --- |
-| Confusion `APT` / `APP` (humaine) | §4.6 : rôle toujours écrit, recherche explicite, mention sur l'autofacture |
-| Confusion `FOR` / `FORM`, `PRO` / `PRJ` | Tests d'ancrage ; aucune comparaison sans tiret ; renommage du seed |
-| Séquence qui recule après restauration | Étape de runbook + test Gate D sur le registre |
-| Ancien worker qui insère sans numéro | `DEFAULT` en base : il reçoit son numéro |
-| Rattrapage mal ordonné | Contrôle « contigu de 1 à N » + ordre déterministe (`date, id`) |
-| Pièce déjà signée modifiée par erreur | Nouvelle version de modèle seulement ; aucune régénération rétroactive |
-| Numéro lu comme donnée anonyme | Traité comme donnée personnelle (export, effacement, `rgpd:`) |
-| Prospection : 20 M de lignes numérotées d'un coup | Numérotation paresseuse (Q3) ; la séquence reste extensible |
+| Risque                                            | Parade                                                                     |
+| ------------------------------------------------- | -------------------------------------------------------------------------- |
+| Confusion `APT` / `APP` (humaine)                 | §4.6 : rôle toujours écrit, recherche explicite, mention sur l'autofacture |
+| Confusion `FOR` / `FORM`, `PRO` / `PRJ`           | Tests d'ancrage ; aucune comparaison sans tiret ; renommage du seed        |
+| Séquence qui recule après restauration            | Étape de runbook + test Gate D sur le registre                             |
+| Ancien worker qui insère sans numéro              | `DEFAULT` en base : il reçoit son numéro                                   |
+| Rattrapage mal ordonné                            | Contrôle « contigu de 1 à N » + ordre déterministe (`date, id`)            |
+| Pièce déjà signée modifiée par erreur             | Nouvelle version de modèle seulement ; aucune régénération rétroactive     |
+| Numéro lu comme donnée anonyme                    | Traité comme donnée personnelle (export, effacement, `rgpd:`)              |
+| Prospection : 20 M de lignes numérotées d'un coup | Numérotation paresseuse (Q3) ; la séquence reste extensible                |
 
 ## 8. Questions restantes (avec ma recommandation)
 
