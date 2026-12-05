@@ -103,6 +103,7 @@ function dossierComplet(over: Record<string, unknown> = {}) {
     prenom: "Éloïse",
     nom: "Lefèvre",
     email: "e@exemple.fr",
+    telephone: "0612345678",
     siren: "732829320",
     adresse: "1 rue des Alpes 38000 Grenoble",
     statutJuridique: "micro_entrepreneur",

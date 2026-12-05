@@ -41,6 +41,7 @@ export function BlocAvenant({
   ligne,
   relancePossible,
   enregistrable,
+  peutVoirPdf = true,
 }: {
   apporteurId: string;
   eligibilite: boolean;
@@ -48,6 +49,8 @@ export function BlocAvenant({
   ligne: LigneAvenantAffichee | null;
   relancePossible: boolean;
   enregistrable: boolean;
+  /** Faux pour un rôle que la route du PDF refuserait (droit « contresigner ») : lien masqué. */
+  peutVoirPdf?: boolean;
 }) {
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();
@@ -58,7 +61,10 @@ export function BlocAvenant({
   const proposable = eligibilite && (!ligne || !ACTIFS.has(ligne.statut));
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+    <div
+      id="avenant"
+      className="flex flex-col gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]"
+    >
       {retour ? (
         <p
           role={retour.ok ? "status" : "alert"}
@@ -162,9 +168,20 @@ export function BlocAvenant({
       ) : null}
 
       {ligne?.statut === "enregistre" && ligne.pdfHref ? (
-        <a className="admin-button-secondary" href={ligne.pdfHref} target="_blank" rel="noreferrer">
-          Avenant 2.8 (PDF)
-        </a>
+        peutVoirPdf ? (
+          <a
+            className="admin-button-secondary"
+            href={ligne.pdfHref}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Avenant 2.8 (PDF)
+          </a>
+        ) : (
+          <p className="text-[color:var(--color-admin-fg-muted)]">
+            PDF de l&apos;avenant : réservé à l&apos;administration.
+          </p>
+        )
       ) : null}
 
       {!proposable && !ligne ? (

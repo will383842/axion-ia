@@ -495,7 +495,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameEn:
           "The 5 visibility levers offered by Axion-IA — podcast, interviews, dedicated page, dofollow link, LinkedIn share",
         altFr:
-          "Infographie Axion-IA « La visibilité de votre entreprise, offerte » : 5 leviers autour de la marque Axion-IA.com — podcast dirigeant ou collaborateur, interviews (témoignages de participants volontaires), page dédiée à votre entreprise et votre secteur sur axion-ia.com, lien dofollow vers votre site (SEO) et relais LinkedIn auprès de notre communauté et réseau, offerts avec chaque prestation (formation, 1-to-1, audit, implémentation, site web augmenté à l'IA).",
+          "Schéma en cercle autour du logo Axion-IA : podcast, interviews, page dédiée, lien vers votre site et relais LinkedIn",
         altEn:
           "Axion-IA infographic “Your company's visibility, offered”: 5 levers around the Axion-IA.com brand — executive or employee podcast, interviews (testimonials from volunteer participants), dedicated page about your company and sector on axion-ia.com, dofollow link to your site (SEO) and LinkedIn share to our community and network, included with every service (training, 1-to-1, audit, implementation, AI-augmented website).",
         width: 1254,
@@ -520,7 +520,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Pourquoi la visibilité offerte compte — infographie Axion-IA",
         nameEn: "Why the free visibility matters — Axion-IA infographic",
         altFr:
-          "Infographie « Pourquoi ça compte » : la visibilité offerte par Axion-IA est un actif marketing durable — une valeur qui vous survit, une autorité SEO durable (backlink dofollow), la notoriété locale et nationale, la preuve sociale et la confiance, la marque employeur et le recrutement.",
+          "Infographie « Pourquoi ça compte » : valeur durable, autorité sur Google, notoriété, confiance, marque employeur",
         altEn:
           "Infographic “Why it matters”: the visibility offered by Axion-IA is a durable marketing asset — value that outlasts you, durable SEO authority (dofollow backlink), local and national awareness, social proof and trust, employer brand and hiring.",
         width: 1693,
@@ -532,7 +532,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Équipe d'entreprise mise en lumière par Axion-IA",
         nameEn: "Client company team spotlighted by Axion-IA",
         altFr:
-          "Équipe d'entreprise cliente mise en lumière par Axion-IA — la visibilité offerte (podcast, page dédiée, relais LinkedIn) renforce sa notoriété.",
+          "Un homme et une femme en tenue professionnelle se tapent dans la main à un bureau, devant un ordinateur portable",
         altEn:
           "Client company team spotlighted by Axion-IA — the free visibility (podcast, dedicated page, LinkedIn) boosts its awareness.",
         width: 1600,
@@ -543,8 +543,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         src: "/illustrations/visibilite/podcast-dirigeant-entreprise-visibilite-axion-ia.avif",
         nameFr: "Podcast dirigeant d'entreprise — visibilité Axion-IA",
         nameEn: "Company executive podcast — Axion-IA visibility",
-        altFr:
-          "Enregistrement d'un podcast d'entreprise — le dirigeant partage sa transformation IA avec Axion-IA pour gagner en visibilité.",
+        altFr: "Micro de studio sur pied articulé, sur fond sombre : prise de son d'un podcast",
         altEn:
           "Recording a corporate podcast — the executive shares their AI transformation with Axion-IA to gain visibility.",
         width: 1600,
@@ -556,7 +555,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Interview d'un collaborateur d'entreprise cliente — Axion-IA",
         nameEn: "Interview of a client-company employee — Axion-IA",
         altFr:
-          "Interview vidéo d'un collaborateur d'entreprise cliente, filmée par Axion-IA — témoignage et preuve sociale pour la visibilité de l'entreprise.",
+          "Un interviewé en chemise bleue et casque audio face à une caméra, un autre participant casqué à droite, lumière de studio",
         altEn:
           "Video interview of a client-company employee, filmed by Axion-IA — testimonial and social proof for the company's visibility.",
         width: 1600,
@@ -568,7 +567,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Page entreprise dédiée sur axion-ia.com — visibilité",
         nameEn: "Dedicated company page on axion-ia.com — visibility",
         altFr:
-          "Page entreprise dédiée sur axion-ia.com — vitrine du secteur d'activité du client, optimisée SEO et hébergée sur un domaine à forte autorité.",
+          "Ordinateur portable affichant une page web avec un canapé jaune, posé près d'un smartphone et de documents",
         altEn:
           "Dedicated company page on axion-ia.com — showcase of the client's sector, SEO-optimised and hosted on a high-authority domain.",
         width: 1600,
@@ -580,7 +579,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Backlink dofollow — autorité SEO offerte par Axion-IA",
         nameEn: "Dofollow backlink — SEO authority offered by Axion-IA",
         altFr:
-          "Tableau de bord d'analyse SEO — le backlink dofollow d'Axion-IA transmet de l'autorité de domaine et améliore le référencement Google du client.",
+          "Ordinateur portable affichant un tableau de bord de statistiques : courbes, chiffres clés et graphique en anneau",
         altEn:
           "SEO analytics dashboard — Axion-IA's dofollow backlink passes domain authority and improves the client's Google ranking.",
         width: 1600,
@@ -592,7 +591,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Relais LinkedIn d'une entreprise cliente — Axion-IA",
         nameEn: "LinkedIn share of a client company — Axion-IA",
         altFr:
-          "Relais LinkedIn d'une entreprise cliente par Axion-IA — portée organique auprès d'une audience B2B de dirigeants et décideurs.",
+          "Plusieurs personnes consultent leur smartphone, mains au premier plan, arrière-plan flou",
         altEn:
           "LinkedIn share of a client company by Axion-IA — organic reach to a B2B audience of executives and decision-makers.",
         width: 1600,
@@ -604,7 +603,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
         nameFr: "Notoriété et confiance — la visibilité offerte par Axion-IA",
         nameEn: "Awareness and trust — the visibility offered by Axion-IA",
         altFr:
-          "Poignée de main entre Axion-IA et une entreprise cliente — la visibilité offerte renforce la notoriété, la preuve sociale et la confiance.",
+          "Poignée de main entre deux personnes, manches de chemise bleue et blanche, bureau flou à l'arrière-plan",
         altEn:
           "Handshake between Axion-IA and a client company — the free visibility strengthens awareness, social proof and trust.",
         width: 1600,

@@ -41,7 +41,7 @@ export const metadata: Metadata = {
         url: `${PROD_ORIGIN}/opengraph-image`,
         width: OG_IMAGE_LARGEUR,
         height: OG_IMAGE_HAUTEUR,
-        alt: "Axion-IA — Cabinet IA opérationnel B2B",
+        alt: "Axion-IA — IA opérationnelle pour les entreprises",
         type: "image/png",
       },
     ],

@@ -1,5 +1,7 @@
 // Challenges d'apporteurs — création d'un BROUILLON. Écriture : administrateurs (`facturer`).
 
+import Link from "next/link";
+
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
 import { FormulaireChallenge } from "@/components/admin/apporteurs/challenges/FormulaireChallenge";
 import { AdminPageHeader } from "@/components/admin/ui";
@@ -28,6 +30,12 @@ export default async function NouveauChallengePage({
     );
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link
+        href={`/fr/${adminPrefix}/apporteurs/challenges`}
+        className="text-[length:var(--text-admin-sm)] underline"
+      >
+        ← Challenges
+      </Link>
       <AdminPageHeader
         title="Nouveau challenge"
         description="Enregistré en brouillon : rien n'est visible des apporteurs avant la publication."
