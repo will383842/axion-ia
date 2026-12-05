@@ -250,16 +250,6 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "prénoms) et peuvent citer d'autres personnes : réponse manuelle sous un mois, tiers " +
       "occultés (contact@axion-ia.com).",
   },
-  {
-    modele: "CollaboratorReview",
-    motif:
-      "table créée par le socle des avis (lot L0), vide : aucun écran ni aucun worker ne l'alimente encore ; son export (art. 15) est livré avec le lot RGPD du chantier avis (L12), avant l'ouverture du moindre formulaire d'avis par invitation.",
-  },
-  {
-    modele: "ReviewInvitation",
-    motif:
-      "table créée par le socle des avis (lot L0), vide : aucun écran ni aucun worker ne l'alimente encore ; son export (art. 15) est livré avec le lot RGPD du chantier avis (L12), avant l'ouverture du moindre formulaire d'avis par invitation.",
-  },
 ];
 
 /**

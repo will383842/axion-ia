@@ -34,6 +34,7 @@ const ROUTING: Record<NotificationCategory, RoutingEntry> = {
   VIDEO_EDITOR_APPLICATION_RECEIVED: { channels: ["telegram"], severity: "info" },
   COMMERCIAL_APPLICATION_RECEIVED: { channels: ["telegram"], severity: "info" },
   REVIEW_SUBMITTED: { channels: ["telegram"], severity: "info" },
+  COLLABORATOR_REVIEW_SUBMITTED: { channels: ["telegram"], severity: "info" },
   // Demande de tournage podcast (2026-07-21) — lead entrant, Telegram groupe
   // « Messages ». `rateLimitPerHour` volontairement absent : le volume attendu
   // est faible et le rate-limit IP côté Server Action suffit.
@@ -300,6 +301,7 @@ const CATEGORY_GROUP: Record<NotificationCategory, TelegramGroup> = {
 
   // ⭐ Avis clients — sortent du groupe Système, où ils n'avaient rien à faire.
   REVIEW_SUBMITTED: "avis",
+  COLLABORATOR_REVIEW_SUBMITTED: "avis",
 
   // 💬 Messages — le reste de ce qu'écrit un humain. (Le formulaire de contact
   // et le support client sont partis au salon « Clients » le 15/10.)
