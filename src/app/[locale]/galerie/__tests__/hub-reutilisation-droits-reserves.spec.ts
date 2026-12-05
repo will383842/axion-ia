@@ -49,41 +49,28 @@ describe("hub galerie : aucune invitation à réutiliser sans l'exclusion « ima
   });
 });
 
-describe("accueil presse : le bandeau banque d'images garde l'exclusion (FR et EN)", () => {
-  const cles = ["imageBankDescription", "imageBankLicenseNote"] as const;
-  const bloc = (m: unknown) =>
-    m as { presse?: Record<string, string>; press?: Record<string, string> };
-  it.each(cles)("fr %s", (cle) => {
-    const t = Object.values(fr as Record<string, Record<string, string>>)
-      .map((s) => s?.[cle])
-      .find((x) => typeof x === "string")!;
-    expect(INVITE_FR.test(t)).toBe(true);
-    expect(t).toMatch(EXCLUSION_FR);
-  });
-  it.each(cles)("en %s", (cle) => {
-    const t = Object.values(en as Record<string, Record<string, string>>)
-      .map((s) => s?.[cle])
-      .find((x) => typeof x === "string")!;
-    expect(INVITE_EN.test(t)).toBe(true);
-    expect(t).toMatch(EXCLUSION_EN);
-  });
-  void bloc;
-});
+type Blocs = Record<string, unknown>;
 
-describe("presse : méta et chapeau gardent l'exclusion", () => {
-  it("fr", () => {
-    const p = fr as unknown as { press?: Record<string, string>; presse?: Record<string, string> };
-    const bloc = Object.values(fr as Record<string, Record<string, string>>).find(
-      (s) => s && typeof s === "object" && "heroDescription" in s && "imageBankCta" in s,
-    )!;
-    void p;
-    expect(bloc.metaDescription).toMatch(EXCLUSION_FR);
-    expect(bloc.heroDescription).toMatch(EXCLUSION_FR);
-  });
-  it("en", () => {
-    const bloc = Object.values(en as Record<string, Record<string, string>>).find(
-      (s) => s && typeof s === "object" && "heroDescription" in s && "imageBankCta" in s,
-    )!;
-    expect(bloc.heroDescription).toMatch(EXCLUSION_EN);
+/** Le bloc de messages qui porte le bandeau « banque d'images » de la presse. */
+function blocPresse(messages: unknown): Record<string, string> {
+  const bloc = Object.values(messages as Blocs).find(
+    (b) => typeof b === "object" && b !== null && "imageBankCta" in b,
+  );
+  return bloc as Record<string, string>;
+}
+
+describe("presse : le bandeau banque d'images, la méta et le chapeau gardent l'exclusion", () => {
+  const frP = blocPresse(fr);
+  const enP = blocPresse(en);
+
+  it.each(["imageBankDescription", "imageBankLicenseNote", "metaDescription", "heroDescription"])(
+    "fr %s",
+    (cle) => {
+      expect(frP[cle]).toMatch(EXCLUSION_FR);
+    },
+  );
+  it.each(["imageBankDescription", "imageBankLicenseNote", "heroDescription"])("en %s", (cle) => {
+    expect(INVITE_EN.test(enP[cle]!)).toBe(true);
+    expect(enP[cle]).toMatch(EXCLUSION_EN);
   });
 });
